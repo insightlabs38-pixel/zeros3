@@ -1,0 +1,27 @@
+=== RUN   TestBacklogHDFQuery926
+=== RUN   TestBacklogHDFQuery926/test_data.h5
+    zeros3_backlog_hdfquery926_test.go:94: source924 file=test_data.h5 chunks=512 compressed=6389962 plain=35651584 skeleton=13448 units=376310 table=399152 gaps=34480 cpu=22.647797s wall=21.696947257s
+=== RUN   TestBacklogHDFQuery926/test_data.h5/raw
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=0 mode=raw pack=6450476 physical=6483968 replayCPU=47.203ms replayWall=45.941436ms
+--- FAIL: TestBacklogHDFQuery926 (22.93s)
+    --- FAIL: TestBacklogHDFQuery926/test_data.h5 (22.92s)
+        --- FAIL: TestBacklogHDFQuery926/test_data.h5/raw (1.18s)
+panic: runtime error: makeslice: cap out of range [recovered, repanicked]
+
+goroutine 18 [running]:
+testing.tRunner.func1.2({0x12679e8, 0xc079b0})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2123 +0x232
+testing.tRunner.func1()
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2126 +0x329
+panic({0x12679e8?, 0xc079b0?})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/runtime/panic.go:859 +0x125
+command-line-arguments.(*Store).readServedRange(0xf1f909c3008, 0xf1f8d16a000, 0x1070, 0xd03)
+	/tmp/zs-hdfquery926-src/zeros3.go:40183 +0x45
+command-line-arguments.TestBacklogHDFQuery926.func3.2.3({0xbb185b?, 0xf1f8cbfba00?}, 0x1070, 0xd03)
+	/tmp/zs-hdfquery926-src/zeros3_backlog_hdfquery926_test.go:197 +0x9d
+command-line-arguments.TestBacklogHDFQuery926.func3.2(0xf1f88ecafc8)
+	/tmp/zs-hdfquery926-src/zeros3_backlog_hdfquery926_test.go:284 +0x1958
+testing.tRunner(0xf1f88ecafc8, 0xf1f8c8ee240)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0xea
+created by testing.(*T).Run in goroutine 9
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x4d4

@@ -1,0 +1,252 @@
+=== RUN   TestBacklogHDFQuery926
+=== RUN   TestBacklogHDFQuery926/test_data.h5
+    zeros3_backlog_hdfquery926_test.go:94: source924 file=test_data.h5 chunks=512 compressed=6389962 plain=35651584 skeleton=13448 units=376310 table=399152 gaps=34480 cpu=19.81486s wall=19.09257839s
+=== RUN   TestBacklogHDFQuery926/test_data.h5/raw
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=0 mode=raw pack=6450476 physical=6483968 replayCPU=9.007ms replayWall=8.680839ms
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-0-0 bytes=64 stored=24237 calls=1 cpu=1.105ms wall=942.223µs alloc=243200
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-0-1 bytes=64 stored=604169 calls=4 cpu=4.367ms wall=3.321977ms alloc=1529944
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-0-2 bytes=64 stored=93972 calls=1 cpu=330µs wall=326.613µs alloc=239856
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-1-0 bytes=64 stored=24237 calls=1 cpu=733µs wall=499.043µs alloc=544688
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-1-1 bytes=64 stored=516024 calls=4 cpu=2.286ms wall=2.281625ms alloc=1487448
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-1-2 bytes=64 stored=93972 calls=1 cpu=1.148ms wall=1.000075ms alloc=242464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-2-0 bytes=64 stored=24237 calls=1 cpu=560µs wall=385.492µs alloc=544688
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-2-1 bytes=64 stored=586381 calls=4 cpu=5.246ms wall=4.360255ms alloc=1206144
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=axis-2-2 bytes=64 stored=93972 calls=1 cpu=560µs wall=371.331µs alloc=242464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=plane-0 bytes=4096 stored=24237 calls=1 cpu=616µs wall=612.525µs alloc=557104
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=plane-1 bytes=4096 stored=604169 calls=4 cpu=3.834ms wall=3.560987ms alloc=1272024
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=plane-2 bytes=4096 stored=93972 calls=1 cpu=2.299ms wall=1.128784ms alloc=525216
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=tile-0 bytes=4096 stored=24237 calls=1 cpu=1.511ms wall=969.014µs alloc=557104
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=tile-1 bytes=4096 stored=1050971 calls=8 cpu=7.741ms wall=6.490231ms alloc=2716416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=tile-2 bytes=4096 stored=222773 calls=2 cpu=1.151ms wall=1.118459ms alloc=718296
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=line-0 bytes=512 stored=188810 calls=4 cpu=2.441ms wall=2.421948ms alloc=2334680
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=line-1 bytes=512 stored=381184 calls=4 cpu=6.114ms wall=6.106632ms alloc=2066896
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=line-2 bytes=512 stored=187944 calls=2 cpu=2.065ms wall=2.061564ms alloc=2087584
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=wide-0 bytes=32768 stored=130267 calls=2 cpu=2.07ms wall=1.797284ms alloc=892800
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=wide-1 bytes=32768 stored=1602481 calls=12 cpu=10.996ms wall=9.911699ms alloc=3825952
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=raw gap=0 name=wide-2 bytes=32768 stored=267682 calls=3 cpu=2.112ms wall=1.956705ms alloc=781816
+=== RUN   TestBacklogHDFQuery926/test_data.h5/chunk
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=0 mode=chunk pack=6256955 physical=6324224 replayCPU=3.432773s replayWall=3.414327534s
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-0-0 bytes=64 stored=12487 calls=1 cpu=1.192ms wall=1.187354ms alloc=742160
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-0-1 bytes=64 stored=260040 calls=6 cpu=14.013ms wall=12.842845ms alloc=1425912
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-0-2 bytes=64 stored=19609 calls=2 cpu=906µs wall=903.836µs alloc=166128
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-1-0 bytes=64 stored=12487 calls=1 cpu=952µs wall=943.816µs alloc=132496
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-1-1 bytes=64 stored=209716 calls=6 cpu=20.952ms wall=19.786642ms alloc=2416088
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-1-2 bytes=64 stored=19609 calls=2 cpu=974µs wall=974.723µs alloc=166128
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-2-0 bytes=64 stored=12487 calls=1 cpu=2.22ms wall=2.216469ms alloc=742160
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-2-1 bytes=64 stored=339479 calls=7 cpu=6.969ms wall=6.965124ms alloc=1822008
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=axis-2-2 bytes=64 stored=19609 calls=2 cpu=2.133ms wall=2.127424ms alloc=800240
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=plane-0 bytes=4096 stored=12487 calls=1 cpu=1.665ms wall=1.17162ms alloc=754576
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=plane-1 bytes=4096 stored=260040 calls=6 cpu=10.678ms wall=9.529629ms alloc=1438328
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=plane-2 bytes=4096 stored=19609 calls=2 cpu=4.198ms wall=2.607089ms alloc=178544
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=tile-0 bytes=4096 stored=12487 calls=1 cpu=774µs wall=774.451µs alloc=144912
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=tile-1 bytes=4096 stored=502185 calls=12 cpu=15.146ms wall=14.052152ms alloc=2848512
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=tile-2 bytes=4096 stored=27223 calls=3 cpu=2.337ms wall=2.334036ms alloc=253464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=line-0 bytes=512 stored=62444 calls=5 cpu=5.469ms wall=5.462924ms alloc=1781264
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=line-1 bytes=512 stored=264755 calls=8 cpu=15.331ms wall=13.974139ms alloc=2669240
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=line-2 bytes=512 stored=104953 calls=5 cpu=8.956ms wall=6.688876ms alloc=1905128
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=wide-0 bytes=32768 stored=40252 calls=2 cpu=3.137ms wall=3.129659ms alloc=2375472
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=wide-1 bytes=32768 stored=724800 calls=17 cpu=20.025ms wall=24.721904ms alloc=5674240
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=chunk gap=0 name=wide-2 bytes=32768 stored=62477 calls=5 cpu=9.328ms wall=9.307989ms alloc=470800
+=== RUN   TestBacklogHDFQuery926/test_data.h5/row
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=0 mode=row pack=6668642 physical=6733824 replayCPU=3.502723s replayWall=3.457075042s
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-0-0 bytes=64 stored=40614 calls=2 cpu=1.064ms wall=1.058699ms alloc=831024
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-0-0 bytes=64 stored=20307 calls=1 cpu=474µs wall=475.709µs alloc=27824
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-0-0 bytes=64 stored=20307 calls=1 cpu=422µs wall=421.196µs alloc=746672
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-0-1 bytes=64 stored=86350 calls=2 cpu=4.248ms wall=4.168707ms alloc=973096
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-0-1 bytes=64 stored=43175 calls=1 cpu=3.498ms wall=2.19796ms alloc=694448
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-0-1 bytes=64 stored=43175 calls=1 cpu=3.95ms wall=2.402748ms alloc=27824
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-0-2 bytes=64 stored=34854 calls=2 cpu=653µs wall=654.889µs alloc=112176
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-0-2 bytes=64 stored=17427 calls=1 cpu=352µs wall=416.809µs alloc=27824
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-0-2 bytes=64 stored=17427 calls=1 cpu=280µs wall=277.96µs alloc=27824
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-1-0 bytes=64 stored=285409 calls=8 cpu=7.091ms wall=5.967103ms alloc=332136
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-1-0 bytes=64 stored=285409 calls=8 cpu=6.843ms wall=4.783103ms alloc=25832
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-1-0 bytes=64 stored=285409 calls=8 cpu=4.014ms wall=3.943082ms alloc=944360
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-1-1 bytes=64 stored=276267 calls=8 cpu=7.063ms wall=5.984805ms alloc=901552
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-1-1 bytes=64 stored=276267 calls=8 cpu=6.876ms wall=4.711774ms alloc=25968
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-1-1 bytes=64 stored=276267 calls=8 cpu=8.369ms wall=7.442412ms alloc=1733168
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-1-2 bytes=64 stored=249125 calls=8 cpu=9.721ms wall=8.638331ms alloc=885416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-1-2 bytes=64 stored=249125 calls=8 cpu=10.568ms wall=9.577405ms alloc=885416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-1-2 bytes=64 stored=249125 calls=8 cpu=5.372ms wall=5.237709ms alloc=885416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-2-0 bytes=64 stored=570818 calls=16 cpu=10.292ms wall=9.211317ms alloc=2111776
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-2-0 bytes=64 stored=285409 calls=8 cpu=5.319ms wall=5.313253ms alloc=1011560
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-2-0 bytes=64 stored=285409 calls=8 cpu=5.041ms wall=5.033971ms alloc=1011560
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-2-1 bytes=64 stored=612746 calls=18 cpu=15.404ms wall=14.289754ms alloc=2687160
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-2-1 bytes=64 stored=375045 calls=9 cpu=10.328ms wall=8.693814ms alloc=3458712
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-2-1 bytes=64 stored=375045 calls=9 cpu=10.29ms wall=9.21989ms alloc=356184
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=axis-2-2 bytes=64 stored=498250 calls=16 cpu=10.271ms wall=9.172268ms alloc=2732088
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=axis-2-2 bytes=64 stored=249125 calls=8 cpu=7.758ms wall=5.773851ms alloc=952616
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=axis-2-2 bytes=64 stored=249125 calls=8 cpu=7.014ms wall=5.986236ms alloc=92712
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=plane-0 bytes=4096 stored=40614 calls=2 cpu=2.131ms wall=2.129059ms alloc=1079928
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=plane-0 bytes=4096 stored=20307 calls=1 cpu=422µs wall=418.673µs alloc=66488
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=plane-0 bytes=4096 stored=20307 calls=1 cpu=518µs wall=519.586µs alloc=66488
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=plane-1 bytes=4096 stored=123452 calls=4 cpu=2.607ms wall=2.604858ms alloc=793920
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=plane-1 bytes=4096 stored=61726 calls=1 cpu=1.618ms wall=1.131ms alloc=1377712
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=plane-1 bytes=4096 stored=61726 calls=1 cpu=1.759ms wall=1.755034ms alloc=1952816
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=plane-2 bytes=4096 stored=34854 calls=2 cpu=600µs wall=597.513µs alloc=361080
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=plane-2 bytes=4096 stored=17427 calls=1 cpu=701µs wall=699.518µs alloc=66488
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=plane-2 bytes=4096 stored=17427 calls=1 cpu=1.263ms wall=1.258723ms alloc=664888
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=tile-0 bytes=4096 stored=1288108 calls=32 cpu=22.425ms wall=21.307261ms alloc=5927576
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=tile-0 bytes=4096 stored=644054 calls=16 cpu=13.349ms wall=11.982126ms alloc=386912
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=tile-0 bytes=4096 stored=644054 calls=16 cpu=16.908ms wall=15.780845ms alloc=386912
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=tile-1 bytes=4096 stored=1195600 calls=34 cpu=22.759ms wall=21.439716ms alloc=4780480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=tile-1 bytes=4096 stored=666472 calls=17 cpu=16.637ms wall=14.690856ms alloc=3708432
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=tile-1 bytes=4096 stored=666472 calls=17 cpu=17.622ms wall=15.992365ms alloc=578384
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=tile-2 bytes=4096 stored=1036488 calls=32 cpu=31.971ms wall=30.359226ms alloc=4358464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=tile-2 bytes=4096 stored=518244 calls=16 cpu=15.519ms wall=13.788417ms alloc=2102592
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=tile-2 bytes=4096 stored=518244 calls=16 cpu=15.651ms wall=14.435114ms alloc=2102592
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=line-0 bytes=512 stored=20307 calls=1 cpu=646µs wall=642.702µs alloc=739728
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=line-0 bytes=512 stored=20307 calls=1 cpu=1.155ms wall=736.092µs alloc=739728
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=line-0 bytes=512 stored=20307 calls=1 cpu=678µs wall=482.59µs alloc=20880
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=line-1 bytes=512 stored=43175 calls=1 cpu=1.617ms wall=1.614822ms alloc=146832
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=line-1 bytes=512 stored=43175 calls=1 cpu=766µs wall=765.527µs alloc=20880
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=line-1 bytes=512 stored=43175 calls=1 cpu=2.34ms wall=1.205773ms alloc=20880
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=line-2 bytes=512 stored=17427 calls=1 cpu=280µs wall=277.019µs alloc=20880
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=line-2 bytes=512 stored=17427 calls=1 cpu=383µs wall=379.624µs alloc=619280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=line-2 bytes=512 stored=17427 calls=1 cpu=1.235ms wall=717.806µs alloc=619280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=wide-0 bytes=32768 stored=2496692 calls=64 cpu=54.182ms wall=52.646333ms alloc=12717528
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=wide-0 bytes=32768 stored=1248346 calls=32 cpu=27.232ms wall=27.110839ms alloc=1713480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=wide-0 bytes=32768 stored=1248346 calls=32 cpu=28.652ms wall=27.504245ms alloc=3715016
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=wide-1 bytes=32768 stored=2470902 calls=68 cpu=47.186ms wall=45.4588ms alloc=12372960
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=wide-1 bytes=32768 stored=1345679 calls=33 cpu=35.358ms wall=34.256553ms alloc=2339888
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=wide-1 bytes=32768 stored=1345679 calls=33 cpu=29.647ms wall=28.815892ms alloc=5628784
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=0 name=wide-2 bytes=32768 stored=2320462 calls=64 cpu=48.342ms wall=47.973051ms alloc=13461280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=4096 name=wide-2 bytes=32768 stored=1160231 calls=32 cpu=21.482ms wall=21.357976ms alloc=1712544
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=0 mode=row gap=32768 name=wide-2 bytes=32768 stored=1160231 calls=32 cpu=24.641ms wall=23.468853ms alloc=1712544
+=== RUN   TestBacklogHDFQuery926/smallPtychography.hspy
+    zeros3_backlog_hdfquery926_test.go:94: source924 file=smallPtychography.hspy chunks=16 compressed=12448050 plain=15745024 skeleton=4260 units=190919 table=196212 gaps=44248 cpu=5.508908s wall=5.314149663s
+=== RUN   TestBacklogHDFQuery926/smallPtychography.hspy/raw
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=1 mode=raw pack=12473364 physical=12517376 replayCPU=30.382ms replayWall=26.354274ms
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-0-0 bytes=2048 stored=799860 calls=1 cpu=14.18ms wall=14.167007ms alloc=5614232
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-0-1 bytes=2048 stored=1781825 calls=3 cpu=26.625ms wall=25.639794ms alloc=8141296
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-0-2 bytes=2048 stored=751401 calls=1 cpu=16.106ms wall=14.492844ms alloc=5629464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-1-0 bytes=2048 stored=799860 calls=1 cpu=13.086ms wall=12.007315ms alloc=4033176
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-1-1 bytes=2048 stored=1751439 calls=3 cpu=27.607ms wall=25.501611ms alloc=8035048
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-1-2 bytes=2048 stored=751401 calls=1 cpu=13.365ms wall=12.465857ms alloc=5629464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-2-0 bytes=2048 stored=799860 calls=1 cpu=14.924ms wall=13.811616ms alloc=5652024
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-2-1 bytes=2048 stored=3453908 calls=6 cpu=54.194ms wall=52.327357ms alloc=17521752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-2-2 bytes=2048 stored=751401 calls=1 cpu=17.505ms wall=15.299121ms alloc=5629464
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-3-0 bytes=2048 stored=799860 calls=1 cpu=14.5ms wall=13.263362ms alloc=4033176
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-3-1 bytes=2048 stored=3453908 calls=6 cpu=49.349ms wall=48.089986ms alloc=17521752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=axis-3-2 bytes=2048 stored=751401 calls=1 cpu=13.177ms wall=11.839706ms alloc=4318744
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=plane-0 bytes=16384 stored=1618428 calls=2 cpu=21.964ms wall=20.854898ms alloc=9735184
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=plane-1 bytes=16384 stored=1781825 calls=3 cpu=21.514ms wall=20.092926ms alloc=8198896
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=plane-2 bytes=16384 stored=1623620 calls=2 cpu=22.099ms wall=20.619227ms alloc=8464152
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=tile-0 bytes=65536 stored=799860 calls=1 cpu=14.307ms wall=13.194322ms alloc=5932088
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=tile-1 bytes=65536 stored=3453908 calls=6 cpu=45.158ms wall=44.139916ms alloc=17801816
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=tile-2 bytes=65536 stored=751401 calls=1 cpu=12.87ms wall=12.803968ms alloc=5909528
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=line-0 bytes=32 stored=799860 calls=1 cpu=16.151ms wall=15.830164ms alloc=4027864
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=line-1 bytes=32 stored=890418 calls=2 cpu=11.289ms wall=11.848455ms alloc=4024032
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=line-2 bytes=32 stored=751401 calls=1 cpu=10.678ms wall=10.370182ms alloc=5624152
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=wide-0 bytes=262144 stored=799860 calls=1 cpu=13.047ms wall=12.971571ms alloc=5214360
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=wide-1 bytes=262144 stored=3453908 calls=6 cpu=55.879ms wall=61.246893ms alloc=18702936
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=raw gap=0 name=wide-2 bytes=262144 stored=751401 calls=1 cpu=15.258ms wall=15.162841ms alloc=5499928
+=== RUN   TestBacklogHDFQuery926/smallPtychography.hspy/chunk
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=1 mode=chunk pack=12232920 physical=12275712 replayCPU=3.323819s replayWall=3.221035055s
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-0-0 bytes=2048 stored=786080 calls=1 cpu=4.556ms wall=3.351242ms alloc=4045344
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-0-1 bytes=2048 stored=1692167 calls=3 cpu=7.067ms wall=6.022646ms alloc=5322304
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-0-2 bytes=2048 stored=723890 calls=2 cpu=4.633ms wall=3.529381ms alloc=4460480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-1-0 bytes=2048 stored=786080 calls=1 cpu=4.975ms wall=3.96566ms alloc=4045344
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-1-1 bytes=2048 stored=1615918 calls=2 cpu=7.609ms wall=6.475631ms alloc=5259912
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-1-2 bytes=2048 stored=723890 calls=2 cpu=6.045ms wall=6.497228ms alloc=4460480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-2-0 bytes=2048 stored=786080 calls=1 cpu=6.563ms wall=4.863065ms alloc=1027360
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-2-1 bytes=2048 stored=3295626 calls=6 cpu=13.484ms wall=12.401486ms alloc=4335432
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-2-2 bytes=2048 stored=723890 calls=2 cpu=3.317ms wall=3.313525ms alloc=4460480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-3-0 bytes=2048 stored=786080 calls=1 cpu=3.399ms wall=3.44599ms alloc=4045344
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-3-1 bytes=2048 stored=3295626 calls=6 cpu=13.54ms wall=12.47083ms alloc=7391048
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=axis-3-2 bytes=2048 stored=723890 calls=2 cpu=3.464ms wall=3.461028ms alloc=4460480
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=plane-0 bytes=16384 stored=1582267 calls=3 cpu=7.403ms wall=6.24987ms alloc=2442648
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=plane-1 bytes=16384 stored=1692167 calls=3 cpu=8.161ms wall=6.893242ms alloc=2144064
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=plane-2 bytes=16384 stored=1526828 calls=3 cpu=6.383ms wall=5.328288ms alloc=2141552
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=tile-0 bytes=65536 stored=786080 calls=1 cpu=5.443ms wall=4.326635ms alloc=4325408
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=tile-1 bytes=65536 stored=3295626 calls=6 cpu=13.99ms wall=12.87823ms alloc=7671112
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=tile-2 bytes=65536 stored=723890 calls=2 cpu=3.958ms wall=3.95291ms alloc=1312960
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=line-0 bytes=32 stored=786080 calls=1 cpu=4.369ms wall=3.198471ms alloc=4040032
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=line-1 bytes=32 stored=813273 calls=1 cpu=2.7ms wall=2.696442ms alloc=1020632
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=line-2 bytes=32 stored=723890 calls=2 cpu=3.074ms wall=2.948544ms alloc=4455168
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=wide-0 bytes=262144 stored=786080 calls=1 cpu=7.427ms wall=6.305152ms alloc=2208544
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=wide-1 bytes=262144 stored=3295626 calls=6 cpu=18.79ms wall=17.683644ms alloc=8572232
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=chunk gap=0 name=wide-2 bytes=262144 stored=723890 calls=2 cpu=6.619ms wall=6.615918ms alloc=2214080
+=== RUN   TestBacklogHDFQuery926/smallPtychography.hspy/row
+    zeros3_backlog_hdfquery926_test.go:225: store926 file=1 mode=row pack=12217168 physical=12267520 replayCPU=3.006388s replayWall=2.923274938s
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-0-0 bytes=2048 stored=33472 calls=1 cpu=500µs wall=496.691µs alloc=645840
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-0-0 bytes=2048 stored=33472 calls=1 cpu=216µs wall=213.913µs alloc=645840
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-0-0 bytes=2048 stored=33472 calls=1 cpu=254µs wall=233.132µs alloc=645840
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-0-1 bytes=2048 stored=51952 calls=1 cpu=198µs wall=197.769µs alloc=131152
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-0-1 bytes=2048 stored=51952 calls=1 cpu=553µs wall=547.207µs alloc=30800
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-0-1 bytes=2048 stored=51952 calls=1 cpu=182µs wall=182.295µs alloc=30800
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-0-2 bytes=2048 stored=3502 calls=1 cpu=159µs wall=160.452µs alloc=30328
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-0-2 bytes=2048 stored=3502 calls=1 cpu=125µs wall=126.581µs alloc=591352
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-0-2 bytes=2048 stored=3502 calls=1 cpu=134µs wall=131.869µs alloc=592936
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-1-0 bytes=2048 stored=459089 calls=8 cpu=1.246ms wall=1.245381ms alloc=540856
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-1-0 bytes=2048 stored=459089 calls=8 cpu=2.947ms wall=1.756463ms alloc=237112
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-1-0 bytes=2048 stored=459089 calls=8 cpu=1.526ms wall=1.52234ms alloc=237112
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-1-1 bytes=2048 stored=451488 calls=8 cpu=1.653ms wall=1.605566ms alloc=220728
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-1-1 bytes=2048 stored=451488 calls=8 cpu=2.033ms wall=1.926345ms alloc=1067832
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-1-1 bytes=2048 stored=451488 calls=8 cpu=3.197ms wall=2.112531ms alloc=220728
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-1-2 bytes=2048 stored=479599 calls=7 cpu=1.22ms wall=1.218271ms alloc=1280880
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-1-2 bytes=2048 stored=479599 calls=7 cpu=3.312ms wall=2.141695ms alloc=293744
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-1-2 bytes=2048 stored=479599 calls=7 cpu=1.345ms wall=1.321527ms alloc=293744
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-2-0 bytes=2048 stored=658663 calls=12 cpu=2.252ms wall=2.382018ms alloc=643376
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-2-0 bytes=2048 stored=459089 calls=8 cpu=1.253ms wall=1.249066ms alloc=267800
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-2-0 bytes=2048 stored=459089 calls=8 cpu=1.687ms wall=1.682242ms alloc=267800
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-2-1 bytes=2048 stored=634684 calls=12 cpu=1.97ms wall=1.968924ms alloc=630808
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-2-1 bytes=2048 stored=451488 calls=8 cpu=1.22ms wall=1.221265ms alloc=251416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-2-1 bytes=2048 stored=451488 calls=8 cpu=1.154ms wall=1.150588ms alloc=251416
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-2-2 bytes=2048 stored=598042 calls=10 cpu=2.634ms wall=2.541199ms alloc=1530504
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-2-2 bytes=2048 stored=479599 calls=7 cpu=1.211ms wall=1.208726ms alloc=324432
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-2-2 bytes=2048 stored=479599 calls=7 cpu=4.223ms wall=2.740154ms alloc=324432
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-3-0 bytes=2048 stored=658663 calls=12 cpu=2.905ms wall=2.901979ms alloc=1005504
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-3-0 bytes=2048 stored=459089 calls=8 cpu=1.677ms wall=1.665435ms alloc=282168
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-3-0 bytes=2048 stored=459089 calls=8 cpu=1.382ms wall=1.378192ms alloc=1140920
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-3-1 bytes=2048 stored=668490 calls=13 cpu=3.88ms wall=2.689543ms alloc=1317032
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-3-1 bytes=2048 stored=451488 calls=8 cpu=2.077ms wall=2.056026ms alloc=1112888
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-3-1 bytes=2048 stored=451488 calls=8 cpu=1.979ms wall=1.974452ms alloc=1112888
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=axis-3-2 bytes=2048 stored=598042 calls=10 cpu=4.417ms wall=3.260846ms alloc=1596504
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=axis-3-2 bytes=2048 stored=479599 calls=7 cpu=2.129ms wall=2.095165ms alloc=1325936
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=axis-3-2 bytes=2048 stored=479599 calls=7 cpu=1.645ms wall=1.6418ms alloc=1325936
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=plane-0 bytes=16384 stored=33472 calls=1 cpu=226µs wall=224.479µs alloc=73808
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=plane-0 bytes=16384 stored=33472 calls=1 cpu=207µs wall=204.869µs alloc=73808
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=plane-0 bytes=16384 stored=33472 calls=1 cpu=228µs wall=223.257µs alloc=688848
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=plane-1 bytes=16384 stored=113140 calls=1 cpu=556µs wall=551.242µs alloc=745432
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=plane-1 bytes=16384 stored=113140 calls=1 cpu=463µs wall=459.304µs alloc=88024
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=plane-1 bytes=16384 stored=113140 calls=1 cpu=374µs wall=370.88µs alloc=88024
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=plane-2 bytes=16384 stored=22826 calls=1 cpu=311µs wall=308.516µs alloc=73584
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=plane-2 bytes=16384 stored=22826 calls=1 cpu=165µs wall=161.364µs alloc=73584
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=plane-2 bytes=16384 stored=22826 calls=1 cpu=116µs wall=117.828µs alloc=73584
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=tile-0 bytes=65536 stored=1244025 calls=15 cpu=4.963ms wall=4.961244ms alloc=2208096
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=tile-0 bytes=65536 stored=1244025 calls=15 cpu=4.088ms wall=4.045621ms alloc=2208096
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=tile-0 bytes=65536 stored=1244025 calls=15 cpu=4.749ms wall=4.674191ms alloc=2208096
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=tile-1 bytes=65536 stored=1163035 calls=16 cpu=3.821ms wall=3.818718ms alloc=2182248
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=tile-1 bytes=65536 stored=1163035 calls=16 cpu=3.856ms wall=3.85293ms alloc=2182248
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=tile-1 bytes=65536 stored=1163035 calls=16 cpu=4.586ms wall=4.400727ms alloc=2182248
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=tile-2 bytes=65536 stored=915782 calls=15 cpu=2.493ms wall=2.491523ms alloc=791560
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=tile-2 bytes=65536 stored=915782 calls=15 cpu=2.796ms wall=2.792578ms alloc=1982728
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=tile-2 bytes=65536 stored=915782 calls=15 cpu=2.462ms wall=2.462119ms alloc=791560
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=line-0 bytes=32 stored=33472 calls=1 cpu=159µs wall=158.219µs alloc=24752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=line-0 bytes=32 stored=33472 calls=1 cpu=120µs wall=118.919µs alloc=24752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=line-0 bytes=32 stored=33472 calls=1 cpu=170µs wall=167.523µs alloc=24752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=line-1 bytes=32 stored=51952 calls=1 cpu=284µs wall=274.013µs alloc=671920
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=line-1 bytes=32 stored=51952 calls=1 cpu=322µs wall=300.524µs alloc=24752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=line-1 bytes=32 stored=51952 calls=1 cpu=283µs wall=284.209µs alloc=671920
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=line-2 bytes=32 stored=3502 calls=1 cpu=77µs wall=73.942µs alloc=24280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=line-2 bytes=32 stored=3502 calls=1 cpu=52µs wall=50.326µs alloc=24280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=line-2 bytes=32 stored=3502 calls=1 cpu=63µs wall=61.984µs alloc=24280
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=wide-0 bytes=262144 stored=2312140 calls=31 cpu=8.132ms wall=8.079044ms alloc=4257632
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=wide-0 bytes=262144 stored=2312140 calls=31 cpu=9.031ms wall=8.349603ms alloc=4270768
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=wide-0 bytes=262144 stored=2312140 calls=31 cpu=9.7ms wall=8.487195ms alloc=3181936
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=wide-1 bytes=262144 stored=2197285 calls=31 cpu=8.481ms wall=8.400275ms alloc=4246840
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=wide-1 bytes=262144 stored=2197285 calls=31 cpu=9.743ms wall=9.690868ms alloc=2941128
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=wide-1 bytes=262144 stored=2197285 calls=31 cpu=8.551ms wall=7.382005ms alloc=2923752
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=0 name=wide-2 bytes=262144 stored=1925153 calls=31 cpu=8.865ms wall=8.801025ms alloc=2603960
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=4096 name=wide-2 bytes=262144 stored=1925153 calls=31 cpu=5.887ms wall=5.306635ms alloc=2582344
+    zeros3_backlog_hdfquery926_test.go:310: query926 file=1 mode=row gap=32768 name=wide-2 bytes=262144 stored=1925153 calls=31 cpu=6.62ms wall=6.559564ms alloc=2616680
+--- PASS: TestBacklogHDFQuery926 (73.27s)
+    --- PASS: TestBacklogHDFQuery926/test_data.h5 (53.20s)
+        --- PASS: TestBacklogHDFQuery926/test_data.h5/raw (0.48s)
+        --- PASS: TestBacklogHDFQuery926/test_data.h5/chunk (17.54s)
+        --- PASS: TestBacklogHDFQuery926/test_data.h5/row (16.07s)
+    --- PASS: TestBacklogHDFQuery926/smallPtychography.hspy (20.06s)
+        --- PASS: TestBacklogHDFQuery926/smallPtychography.hspy/raw (1.19s)
+        --- PASS: TestBacklogHDFQuery926/smallPtychography.hspy/chunk (7.59s)
+        --- PASS: TestBacklogHDFQuery926/smallPtychography.hspy/row (5.94s)
+PASS

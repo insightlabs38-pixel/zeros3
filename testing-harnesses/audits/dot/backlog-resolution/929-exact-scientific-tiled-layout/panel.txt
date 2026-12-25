@@ -1,0 +1,213 @@
+=== RUN   TestBacklogHDFArrayLay929
+=== RUN   TestBacklogHDFArrayLay929/test_data.h5
+    zeros3_backlog_hdfarraylay929_test.go:126: source924 file=test_data.h5 chunks=512 compressed=6389962 plain=35651584 skeleton=13448 units=376310 table=399152 gaps=34480 cpu=18.542185s wall=17.868475154s
+=== RUN   TestBacklogHDFArrayLay929/test_data.h5/[8_32_32]-false
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=0 ext=[8 32 32] morton=false tiles=4352 pack=6363225 physical=6418432 replayCPU=4.502699s replayWall=4.390878193s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-0-0 bytes=64 tiles=1 logicalCalls=1 stored=11298 calls=1 cpu=760µs wall=758.336µs alloc=650976
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-0-1 bytes=64 tiles=4 logicalCalls=2 stored=88722 calls=2 cpu=2.066ms wall=1.935514ms alloc=1252024
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-0-2 bytes=64 tiles=1 logicalCalls=1 stored=3106 calls=1 cpu=641µs wall=642.691µs alloc=33712
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-1-0 bytes=64 tiles=1 logicalCalls=1 stored=11298 calls=1 cpu=682µs wall=657.724µs alloc=46560
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-1-1 bytes=64 tiles=4 logicalCalls=2 stored=75073 calls=3 cpu=1.537ms wall=1.519836ms alloc=176488
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-1-2 bytes=64 tiles=2 logicalCalls=2 stored=18401 calls=2 cpu=626µs wall=623.852µs alloc=667896
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-2-0 bytes=64 tiles=1 logicalCalls=1 stored=11298 calls=1 cpu=994µs wall=1.049676ms alloc=650976
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-2-1 bytes=64 tiles=4 logicalCalls=4 stored=140584 calls=5 cpu=2.97ms wall=2.830054ms alloc=1375208
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=axis-2-2 bytes=64 tiles=2 logicalCalls=2 stored=18401 calls=2 cpu=2.198ms wall=2.191706ms alloc=63864
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=plane-0 bytes=4096 tiles=4 logicalCalls=1 stored=11298 calls=1 cpu=823µs wall=796.453µs alloc=776696
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=plane-1 bytes=4096 tiles=4 logicalCalls=2 stored=88722 calls=2 cpu=1.579ms wall=1.565284ms alloc=713976
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=plane-2 bytes=4096 tiles=4 logicalCalls=2 stored=54871 calls=2 cpu=3.898ms wall=2.856525ms alloc=808840
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=tile-0 bytes=4096 tiles=2 logicalCalls=2 stored=50887 calls=2 cpu=1.167ms wall=1.168986ms alloc=845832
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=tile-1 bytes=4096 tiles=12 logicalCalls=6 stored=214972 calls=7 cpu=3.998ms wall=3.994013ms alloc=1592880
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=tile-2 bytes=4096 tiles=3 logicalCalls=3 stored=30178 calls=3 cpu=3.303ms wall=2.439295ms alloc=1306104
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=line-0 bytes=512 tiles=16 logicalCalls=1 stored=11298 calls=1 cpu=557µs wall=554.168µs alloc=185208
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=line-1 bytes=512 tiles=16 logicalCalls=1 stored=57483 calls=1 cpu=1.478ms wall=1.474798ms alloc=1766816
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=line-2 bytes=512 tiles=16 logicalCalls=1 stored=54871 calls=1 cpu=2.138ms wall=2.134885ms alloc=755440
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=wide-0 bytes=32768 tiles=4 logicalCalls=4 stored=96843 calls=4 cpu=2.567ms wall=2.562401ms alloc=928392
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=wide-1 bytes=32768 tiles=20 logicalCalls=10 stored=337100 calls=11 cpu=12.253ms wall=11.108035ms alloc=1147592
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=false name=wide-2 bytes=32768 tiles=5 logicalCalls=5 stored=63420 calls=5 cpu=4.201ms wall=4.19646ms alloc=850536
+=== RUN   TestBacklogHDFArrayLay929/test_data.h5/[8_32_32]-true
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=0 ext=[8 32 32] morton=true tiles=4352 pack=6100757 physical=6168576 replayCPU=2.999247s replayWall=2.956246741s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-0-0 bytes=64 tiles=1 logicalCalls=1 stored=10151 calls=1 cpu=662µs wall=659.687µs alloc=645280
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-0-1 bytes=64 tiles=4 logicalCalls=4 stored=188134 calls=4 cpu=7.807ms wall=5.835689ms alloc=1965856
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-0-2 bytes=64 tiles=1 logicalCalls=1 stored=2374 calls=1 cpu=276µs wall=279.142µs alloc=607792
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-1-0 bytes=64 tiles=1 logicalCalls=1 stored=10151 calls=1 cpu=573µs wall=576.17µs alloc=104608
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-1-1 bytes=64 tiles=4 logicalCalls=4 stored=131062 calls=4 cpu=3.527ms wall=3.524594ms alloc=1437880
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-1-2 bytes=64 tiles=2 logicalCalls=2 stored=10695 calls=2 cpu=629µs wall=628.69µs alloc=94320
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-2-0 bytes=64 tiles=1 logicalCalls=1 stored=10151 calls=1 cpu=839µs wall=812.487µs alloc=645280
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-2-1 bytes=64 tiles=4 logicalCalls=4 stored=210478 calls=4 cpu=3.317ms wall=3.315017ms alloc=1458272
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=axis-2-2 bytes=64 tiles=2 logicalCalls=2 stored=10695 calls=2 cpu=1.18ms wall=1.02581ms alloc=147824
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=plane-0 bytes=4096 tiles=4 logicalCalls=1 stored=10151 calls=1 cpu=688µs wall=687.599µs alloc=111480
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=plane-1 bytes=4096 tiles=4 logicalCalls=4 stored=188134 calls=4 cpu=5.639ms wall=4.572517ms alloc=1969888
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=plane-2 bytes=4096 tiles=4 logicalCalls=1 stored=2374 calls=1 cpu=396µs wall=395.778µs alloc=650368
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=tile-0 bytes=4096 tiles=2 logicalCalls=1 stored=10151 calls=1 cpu=709µs wall=766.798µs alloc=134336
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=tile-1 bytes=4096 tiles=12 logicalCalls=8 stored=359528 calls=8 cpu=6.814ms wall=6.522453ms alloc=1789248
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=tile-2 bytes=4096 tiles=3 logicalCalls=2 stored=10695 calls=2 cpu=750µs wall=748.251µs alloc=714832
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=line-0 bytes=512 tiles=16 logicalCalls=7 stored=183447 calls=8 cpu=8.63ms wall=7.557505ms alloc=2931840
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=line-1 bytes=512 tiles=16 logicalCalls=7 stored=241637 calls=7 cpu=9.163ms wall=8.098934ms alloc=1254472
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=line-2 bytes=512 tiles=16 logicalCalls=4 stored=113121 calls=4 cpu=1.932ms wall=1.902714ms alloc=253752
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=wide-0 bytes=32768 tiles=4 logicalCalls=1 stored=10151 calls=1 cpu=1.053ms wall=808.411µs alloc=136056
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=wide-1 bytes=32768 tiles=20 logicalCalls=10 stored=433217 calls=10 cpu=10.047ms wall=8.918682ms alloc=2599744
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[8 32 32] morton=true name=wide-2 bytes=32768 tiles=5 logicalCalls=2 stored=10695 calls=2 cpu=1.011ms wall=1.012579ms alloc=774008
+=== RUN   TestBacklogHDFArrayLay929/test_data.h5/[16_64_64]-false
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=0 ext=[16 64 64] morton=false tiles=576 pack=6220221 physical=6287360 replayCPU=3.892649s replayWall=3.731519911s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-0-0 bytes=64 tiles=1 logicalCalls=1 stored=12530 calls=1 cpu=1.354ms wall=1.210964ms alloc=696632
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-0-1 bytes=64 tiles=4 logicalCalls=2 stored=156880 calls=2 cpu=8.618ms wall=7.535718ms alloc=2533104
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-0-2 bytes=64 tiles=1 logicalCalls=1 stored=7316 calls=1 cpu=349µs wall=344.22µs alloc=655424
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-1-0 bytes=64 tiles=1 logicalCalls=1 stored=12530 calls=1 cpu=904µs wall=900.811µs alloc=156216
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-1-1 bytes=64 tiles=4 logicalCalls=2 stored=137815 calls=2 cpu=9.347ms wall=7.895746ms alloc=2857648
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-1-2 bytes=64 tiles=2 logicalCalls=2 stored=19721 calls=2 cpu=854µs wall=765.516µs alloc=139608
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-2-0 bytes=64 tiles=1 logicalCalls=1 stored=12530 calls=1 cpu=608µs wall=607.508µs alloc=696632
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-2-1 bytes=64 tiles=4 logicalCalls=4 stored=283263 calls=4 cpu=5.617ms wall=5.606048ms alloc=3144584
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=axis-2-2 bytes=64 tiles=2 logicalCalls=2 stored=19721 calls=2 cpu=905µs wall=813.819µs alloc=750040
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=plane-0 bytes=4096 tiles=1 logicalCalls=1 stored=12530 calls=1 cpu=1.507ms wall=1.172421ms alloc=700664
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=plane-1 bytes=4096 tiles=4 logicalCalls=2 stored=156880 calls=2 cpu=3.461ms wall=3.458855ms alloc=2537136
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=plane-2 bytes=4096 tiles=1 logicalCalls=1 stored=7316 calls=1 cpu=356µs wall=358.702µs alloc=118784
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=tile-0 bytes=4096 tiles=1 logicalCalls=1 stored=12530 calls=1 cpu=544µs wall=543.631µs alloc=160248
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=tile-1 bytes=4096 tiles=8 logicalCalls=4 stored=314861 calls=5 cpu=9.939ms wall=8.890704ms alloc=2076168
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=tile-2 bytes=4096 tiles=2 logicalCalls=2 stored=19721 calls=2 cpu=23.621ms wall=17.098683ms alloc=143640
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=line-0 bytes=512 tiles=8 logicalCalls=1 stored=23448 calls=1 cpu=1.13ms wall=1.131359ms alloc=546480
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=line-1 bytes=512 tiles=8 logicalCalls=1 stored=126053 calls=1 cpu=7.369ms wall=4.67392ms alloc=1485968
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=line-2 bytes=512 tiles=8 logicalCalls=1 stored=68997 calls=1 cpu=2.737ms wall=1.483781ms alloc=1921712
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=wide-0 bytes=32768 tiles=2 logicalCalls=2 stored=27940 calls=2 cpu=2.843ms wall=1.778447ms alloc=880528
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=wide-1 bytes=32768 tiles=12 logicalCalls=6 stored=469382 calls=8 cpu=11.707ms wall=10.555855ms alloc=4257000
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=false name=wide-2 bytes=32768 tiles=3 logicalCalls=3 stored=59060 calls=3 cpu=3.375ms wall=2.315768ms alloc=239272
+=== RUN   TestBacklogHDFArrayLay929/test_data.h5/[16_64_64]-true
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=0 ext=[16 64 64] morton=true tiles=576 pack=6162293 physical=6225920 replayCPU=4.084334s replayWall=4.047460677s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-0-0 bytes=64 tiles=1 logicalCalls=1 stored=11104 calls=1 cpu=1.144ms wall=1.069846ms alloc=685368
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-0-1 bytes=64 tiles=4 logicalCalls=4 stored=188110 calls=4 cpu=4.614ms wall=3.474989ms alloc=957808
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-0-2 bytes=64 tiles=1 logicalCalls=1 stored=25833 calls=1 cpu=1.775ms wall=1.765778ms alloc=1416888
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-1-0 bytes=64 tiles=1 logicalCalls=1 stored=11104 calls=1 cpu=598µs wall=574.408µs alloc=86968
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-1-1 bytes=64 tiles=4 logicalCalls=4 stored=182415 calls=4 cpu=3.715ms wall=3.66731ms alloc=1263944
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-1-2 bytes=64 tiles=2 logicalCalls=2 stored=36827 calls=2 cpu=3.389ms wall=2.203568ms alloc=2226000
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-2-0 bytes=64 tiles=1 logicalCalls=1 stored=11104 calls=1 cpu=744µs wall=729.783µs alloc=86968
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-2-1 bytes=64 tiles=4 logicalCalls=4 stored=280667 calls=4 cpu=5.807ms wall=4.681672ms alloc=1290280
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=axis-2-2 bytes=64 tiles=2 logicalCalls=2 stored=36827 calls=2 cpu=3.381ms wall=2.350321ms alloc=172880
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=plane-0 bytes=4096 tiles=1 logicalCalls=1 stored=11104 calls=1 cpu=594µs wall=592.875µs alloc=91000
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=plane-1 bytes=4096 tiles=4 logicalCalls=4 stored=188110 calls=4 cpu=2.504ms wall=2.50202ms alloc=1490992
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=plane-2 bytes=4096 tiles=1 logicalCalls=1 stored=25833 calls=1 cpu=816µs wall=813.549µs alloc=1420920
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=tile-0 bytes=4096 tiles=1 logicalCalls=1 stored=11104 calls=1 cpu=762µs wall=660.247µs alloc=689400
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=tile-1 bytes=4096 tiles=8 logicalCalls=8 stored=476986 calls=8 cpu=10.029ms wall=8.71905ms alloc=3930752
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=tile-2 bytes=4096 tiles=2 logicalCalls=2 stored=36827 calls=2 cpu=1.532ms wall=1.387336ms alloc=2230032
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=line-0 bytes=512 tiles=8 logicalCalls=8 stored=131955 calls=8 cpu=4.743ms wall=4.439696ms alloc=609920
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=line-1 bytes=512 tiles=8 logicalCalls=7 stored=250704 calls=8 cpu=6.017ms wall=5.795394ms alloc=1686344
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=line-2 bytes=512 tiles=8 logicalCalls=3 stored=127439 calls=3 cpu=2.054ms wall=2.05211ms alloc=2612456
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=wide-0 bytes=32768 tiles=2 logicalCalls=1 stored=11104 calls=1 cpu=663µs wall=661.669µs alloc=783608
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=wide-1 bytes=32768 tiles=12 logicalCalls=8 stored=589167 calls=9 cpu=9.674ms wall=9.648614ms alloc=4324960
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=0 ext=[16 64 64] morton=true name=wide-2 bytes=32768 tiles=3 logicalCalls=2 stored=36827 calls=2 cpu=1.362ms wall=1.358833ms alloc=2324240
+=== RUN   TestBacklogHDFArrayLay929/smallPtychography.hspy
+    zeros3_backlog_hdfarraylay929_test.go:126: source924 file=smallPtychography.hspy chunks=16 compressed=12448050 plain=15745024 skeleton=4260 units=190919 table=196212 gaps=44248 cpu=5.538314s wall=5.373215615s
+=== RUN   TestBacklogHDFArrayLay929/smallPtychography.hspy/[8_8_8_8]-false
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=1 ext=[8 8 8 8] morton=false tiles=961 pack=12207672 physical=12255232 replayCPU=4.179216s replayWall=4.048990069s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-0-0 bytes=2048 tiles=1 logicalCalls=1 stored=59945 calls=1 cpu=858µs wall=3.124119ms alloc=735552
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-0-1 bytes=2048 tiles=2 logicalCalls=1 stored=60325 calls=1 cpu=384µs wall=385.792µs alloc=59448
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-0-2 bytes=2048 tiles=2 logicalCalls=1 stored=17303 calls=1 cpu=206µs wall=211.018µs alloc=47952
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-1-0 bytes=2048 tiles=1 logicalCalls=1 stored=59945 calls=1 cpu=442µs wall=428.918µs alloc=735552
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-1-1 bytes=2048 tiles=2 logicalCalls=2 stored=178760 calls=2 cpu=741µs wall=741.3µs alloc=263904
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-1-2 bytes=2048 tiles=2 logicalCalls=2 stored=66933 calls=2 cpu=510µs wall=625.384µs alloc=735272
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-2-0 bytes=2048 tiles=1 logicalCalls=1 stored=59945 calls=1 cpu=434µs wall=434.777µs alloc=735552
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-2-1 bytes=2048 tiles=4 logicalCalls=2 stored=178760 calls=2 cpu=784µs wall=611.083µs alloc=760048
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-2-2 bytes=2048 tiles=4 logicalCalls=2 stored=91242 calls=2 cpu=796µs wall=791.716µs alloc=734040
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-3-0 bytes=2048 tiles=1 logicalCalls=1 stored=59945 calls=1 cpu=337µs wall=336.799µs alloc=735552
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-3-1 bytes=2048 tiles=4 logicalCalls=2 stored=178760 calls=2 cpu=1.038ms wall=1.040501ms alloc=226928
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=axis-3-2 bytes=2048 tiles=4 logicalCalls=2 stored=91242 calls=2 cpu=587µs wall=583.862µs alloc=734040
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=plane-0 bytes=16384 tiles=8 logicalCalls=1 stored=135946 calls=1 cpu=600µs wall=599.996µs alloc=830272
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=plane-1 bytes=16384 tiles=9 logicalCalls=1 stored=237789 calls=1 cpu=790µs wall=789.984µs alloc=1940304
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=plane-2 bytes=16384 tiles=9 logicalCalls=1 stored=87630 calls=1 cpu=402µs wall=400.885µs alloc=833432
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=tile-0 bytes=65536 tiles=4 logicalCalls=2 stored=140330 calls=2 cpu=823µs wall=823.273µs alloc=977656
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=tile-1 bytes=65536 tiles=9 logicalCalls=3 stored=327228 calls=3 cpu=1.217ms wall=1.216708ms alloc=239608
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=tile-2 bytes=65536 tiles=9 logicalCalls=3 stored=227428 calls=3 cpu=2.513ms wall=1.678595ms alloc=231880
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=line-0 bytes=32 tiles=1 logicalCalls=1 stored=59945 calls=1 cpu=712µs wall=713.218µs alloc=733504
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=line-1 bytes=32 tiles=1 logicalCalls=1 stored=60325 calls=1 cpu=353µs wall=354.776µs alloc=733504
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=line-2 bytes=32 tiles=1 logicalCalls=1 stored=17303 calls=1 cpu=516µs wall=201.725µs alloc=628888
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=wide-0 bytes=262144 tiles=16 logicalCalls=4 stored=313939 calls=4 cpu=1.539ms wall=1.720048ms alloc=817648
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=wide-1 bytes=262144 tiles=25 logicalCalls=5 stored=754384 calls=5 cpu=2.896ms wall=2.857847ms alloc=2796448
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=false name=wide-2 bytes=262144 tiles=25 logicalCalls=5 stored=499271 calls=5 cpu=1.434ms wall=1.431473ms alloc=685680
+=== RUN   TestBacklogHDFArrayLay929/smallPtychography.hspy/[8_8_8_8]-true
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=1 ext=[8 8 8 8] morton=true tiles=961 pack=12202642 physical=12251136 replayCPU=2.701878s replayWall=2.626071136s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-0-0 bytes=2048 tiles=1 logicalCalls=1 stored=17042 calls=1 cpu=231µs wall=234.855µs alloc=644744
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-0-1 bytes=2048 tiles=2 logicalCalls=2 stored=94883 calls=2 cpu=390µs wall=389.168µs alloc=245432
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-0-2 bytes=2048 tiles=2 logicalCalls=2 stored=36926 calls=2 cpu=400µs wall=396.874µs alloc=693488
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-1-0 bytes=2048 tiles=1 logicalCalls=1 stored=17042 calls=1 cpu=133µs wall=132.37µs alloc=644744
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-1-1 bytes=2048 tiles=2 logicalCalls=1 stored=94883 calls=1 cpu=319µs wall=317.429µs alloc=748448
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-1-2 bytes=2048 tiles=2 logicalCalls=1 stored=36926 calls=1 cpu=469µs wall=466.184µs alloc=657160
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-2-0 bytes=2048 tiles=1 logicalCalls=1 stored=17042 calls=1 cpu=391µs wall=388.987µs alloc=644744
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-2-1 bytes=2048 tiles=4 logicalCalls=1 stored=94883 calls=1 cpu=287µs wall=284.63µs alloc=226208
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-2-2 bytes=2048 tiles=4 logicalCalls=2 stored=101043 calls=2 cpu=812µs wall=449.319µs alloc=131528
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-3-0 bytes=2048 tiles=1 logicalCalls=1 stored=17042 calls=1 cpu=221µs wall=221.745µs alloc=644744
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-3-1 bytes=2048 tiles=4 logicalCalls=1 stored=94883 calls=1 cpu=326µs wall=326.112µs alloc=226208
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=axis-3-2 bytes=2048 tiles=4 logicalCalls=2 stored=101043 calls=2 cpu=367µs wall=367.766µs alloc=758216
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=plane-0 bytes=16384 tiles=8 logicalCalls=5 stored=313084 calls=5 cpu=722µs wall=721.019µs alloc=537600
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=plane-1 bytes=16384 tiles=9 logicalCalls=8 stored=524097 calls=8 cpu=1.741ms wall=1.738687ms alloc=1201128
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=plane-2 bytes=16384 tiles=9 logicalCalls=5 stored=201969 calls=5 cpu=2.447ms wall=1.252572ms alloc=165000
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=tile-0 bytes=65536 tiles=4 logicalCalls=1 stored=70106 calls=1 cpu=317µs wall=314.856µs alloc=833336
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=tile-1 bytes=65536 tiles=9 logicalCalls=4 stored=316614 calls=4 cpu=924µs wall=860.029µs alloc=430248
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=tile-2 bytes=65536 tiles=9 logicalCalls=1 stored=101043 calls=1 cpu=433µs wall=430.1µs alloc=851784
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=line-0 bytes=32 tiles=1 logicalCalls=1 stored=17042 calls=1 cpu=121µs wall=120.102µs alloc=56968
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=line-1 bytes=32 tiles=1 logicalCalls=1 stored=16402 calls=1 cpu=340µs wall=339.623µs alloc=658992
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=line-2 bytes=32 tiles=1 logicalCalls=1 stored=8520 calls=1 cpu=308µs wall=306.713µs alloc=46680
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=wide-0 bytes=262144 tiles=16 logicalCalls=1 stored=248645 calls=1 cpu=1.507ms wall=983.776µs alloc=2455976
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=wide-1 bytes=262144 tiles=25 logicalCalls=6 stored=584095 calls=6 cpu=1.865ms wall=1.781581ms alloc=768792
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[8 8 8 8] morton=true name=wide-2 bytes=262144 tiles=25 logicalCalls=3 stored=448428 calls=3 cpu=2.343ms wall=2.013572ms alloc=695448
+=== RUN   TestBacklogHDFArrayLay929/smallPtychography.hspy/[16_16_8_8]-false
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=1 ext=[16 16 8 8] morton=false tiles=256 pack=12211301 physical=12251136 replayCPU=3.04992s replayWall=3.007011916s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-0-0 bytes=2048 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=873µs wall=859.077µs alloc=850376
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-0-1 bytes=2048 tiles=1 logicalCalls=1 stored=112677 calls=1 cpu=396µs wall=393.174µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-0-2 bytes=2048 tiles=2 logicalCalls=1 stored=92344 calls=1 cpu=1.511ms wall=1.490211ms alloc=764848
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-1-0 bytes=2048 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=355µs wall=345.422µs alloc=132936
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-1-1 bytes=2048 tiles=1 logicalCalls=1 stored=112677 calls=1 cpu=459µs wall=453.685µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-1-2 bytes=2048 tiles=2 logicalCalls=2 stored=88035 calls=2 cpu=939µs wall=908.958µs alloc=708040
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-2-0 bytes=2048 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=570µs wall=561.388µs alloc=243528
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-2-1 bytes=2048 tiles=1 logicalCalls=1 stored=112677 calls=1 cpu=1.516ms wall=1.484988ms alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-2-2 bytes=2048 tiles=4 logicalCalls=2 stored=218181 calls=2 cpu=611µs wall=609.701µs alloc=159416
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-3-0 bytes=2048 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=330µs wall=319.924µs alloc=91976
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-3-1 bytes=2048 tiles=1 logicalCalls=1 stored=112677 calls=1 cpu=636µs wall=631.033µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=axis-3-2 bytes=2048 tiles=4 logicalCalls=2 stored=218181 calls=2 cpu=1.232ms wall=1.197969ms alloc=159416
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=plane-0 bytes=16384 tiles=4 logicalCalls=1 stored=240300 calls=1 cpu=1.199ms wall=1.186262ms alloc=2103080
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=plane-1 bytes=16384 tiles=5 logicalCalls=1 stored=348572 calls=1 cpu=1.636ms wall=1.631915ms alloc=1869584
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=plane-2 bytes=16384 tiles=5 logicalCalls=1 stored=92344 calls=1 cpu=327µs wall=324.37µs alloc=852960
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=tile-0 bytes=65536 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=554µs wall=551.283µs alloc=913864
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=tile-1 bytes=65536 tiles=4 logicalCalls=2 stored=327268 calls=2 cpu=1.057ms wall=1.053602ms alloc=543376
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=tile-2 bytes=65536 tiles=4 logicalCalls=2 stored=218181 calls=2 cpu=709µs wall=707.379µs alloc=222904
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=line-0 bytes=32 tiles=1 logicalCalls=1 stored=118410 calls=1 cpu=931µs wall=929.323µs alloc=848328
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=line-1 bytes=32 tiles=1 logicalCalls=1 stored=112677 calls=1 cpu=650µs wall=643.642µs alloc=844720
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=line-2 bytes=32 tiles=1 logicalCalls=1 stored=9438 calls=1 cpu=141µs wall=141.674µs alloc=614016
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=wide-0 bytes=262144 tiles=4 logicalCalls=2 stored=263434 calls=2 cpu=2.171ms wall=2.168506ms alloc=753520
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=wide-1 bytes=262144 tiles=9 logicalCalls=3 stored=623010 calls=3 cpu=2.185ms wall=2.181105ms alloc=2993176
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=false name=wide-2 bytes=262144 tiles=9 logicalCalls=3 stored=486549 calls=3 cpu=4.228ms wall=3.143288ms alloc=2490920
+=== RUN   TestBacklogHDFArrayLay929/smallPtychography.hspy/[16_16_8_8]-true
+    zeros3_backlog_hdfarraylay929_test.go:260: store929 file=1 ext=[16 16 8 8] morton=true tiles=256 pack=12210394 physical=12255232 replayCPU=2.958577s replayWall=2.862297103s
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-0-0 bytes=2048 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=856µs wall=824.215µs alloc=813512
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-0-1 bytes=2048 tiles=1 logicalCalls=1 stored=69985 calls=1 cpu=786µs wall=730.874µs alloc=708912
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-0-2 bytes=2048 tiles=2 logicalCalls=2 stored=69359 calls=2 cpu=1.007ms wall=818.411µs alloc=700192
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-1-0 bytes=2048 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=1.665ms wall=845.978µs alloc=813512
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-1-1 bytes=2048 tiles=1 logicalCalls=1 stored=69985 calls=1 cpu=613µs wall=525.364µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-1-2 bytes=2048 tiles=2 logicalCalls=1 stored=28923 calls=1 cpu=297µs wall=251.5µs alloc=659736
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-2-0 bytes=2048 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=1.416ms wall=796.623µs alloc=813512
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-2-1 bytes=2048 tiles=1 logicalCalls=1 stored=69985 calls=1 cpu=1.031ms wall=702.912µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-2-2 bytes=2048 tiles=4 logicalCalls=1 stored=101541 calls=1 cpu=438µs wall=435.308µs alloc=856456
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-3-0 bytes=2048 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=376µs wall=308.186µs alloc=206664
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-3-1 bytes=2048 tiles=1 logicalCalls=1 stored=69985 calls=1 cpu=313µs wall=309.828µs alloc=92464
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=axis-3-2 bytes=2048 tiles=4 logicalCalls=1 stored=101541 calls=1 cpu=567µs wall=566.856µs alloc=856456
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=plane-0 bytes=16384 tiles=4 logicalCalls=4 stored=377067 calls=4 cpu=2.16ms wall=2.156007ms alloc=1191368
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=plane-1 bytes=16384 tiles=5 logicalCalls=5 stored=527999 calls=5 cpu=2.112ms wall=2.108976ms alloc=374240
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=plane-2 bytes=16384 tiles=5 logicalCalls=5 stored=240229 calls=5 cpu=879µs wall=877.565µs alloc=164984
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=tile-0 bytes=65536 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=367µs wall=362.848µs alloc=877000
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=tile-1 bytes=65536 tiles=4 logicalCalls=4 stored=404446 calls=4 cpu=1.752ms wall=1.750204ms alloc=644064
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=tile-2 bytes=65536 tiles=4 logicalCalls=1 stored=101541 calls=1 cpu=361µs wall=359.653µs alloc=225032
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=line-0 bytes=32 tiles=1 logicalCalls=1 stored=89204 calls=1 cpu=474µs wall=472.874µs alloc=89928
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=line-1 bytes=32 tiles=1 logicalCalls=1 stored=69985 calls=1 cpu=440µs wall=437µs alloc=90416
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=line-2 bytes=32 tiles=1 logicalCalls=1 stored=8520 calls=1 cpu=109µs wall=109.105µs alloc=43648
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=wide-0 bytes=262144 tiles=4 logicalCalls=1 stored=246263 calls=1 cpu=1.428ms wall=1.425403ms alloc=1860776
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=wide-1 bytes=262144 tiles=9 logicalCalls=5 stored=661112 calls=5 cpu=5.002ms wall=3.434553ms alloc=884120
+    zeros3_backlog_hdfarraylay929_test.go:330: query929 file=1 ext=[16 16 8 8] morton=true name=wide-2 bytes=262144 tiles=9 logicalCalls=3 stored=478448 calls=3 cpu=1.991ms wall=1.988344ms alloc=692288
+--- PASS: TestBacklogHDFArrayLay929 (121.99s)
+    --- PASS: TestBacklogHDFArrayLay929/test_data.h5 (91.38s)
+        --- PASS: TestBacklogHDFArrayLay929/test_data.h5/[8_32_32]-false (17.42s)
+        --- PASS: TestBacklogHDFArrayLay929/test_data.h5/[8_32_32]-true (15.89s)
+        --- PASS: TestBacklogHDFArrayLay929/test_data.h5/[16_64_64]-false (18.11s)
+        --- PASS: TestBacklogHDFArrayLay929/test_data.h5/[16_64_64]-true (22.05s)
+    --- PASS: TestBacklogHDFArrayLay929/smallPtychography.hspy (30.61s)
+        --- PASS: TestBacklogHDFArrayLay929/smallPtychography.hspy/[8_8_8_8]-false (7.20s)
+        --- PASS: TestBacklogHDFArrayLay929/smallPtychography.hspy/[8_8_8_8]-true (5.07s)
+        --- PASS: TestBacklogHDFArrayLay929/smallPtychography.hspy/[16_16_8_8]-false (6.40s)
+        --- PASS: TestBacklogHDFArrayLay929/smallPtychography.hspy/[16_16_8_8]-true (6.56s)
+PASS

@@ -1,0 +1,38 @@
+=== RUN   TestBacklogHDFDeflate924
+    zeros3_backlog_hdfdeflate924_test.go:257: source924 file=test_data.h5 chunks=512 compressed=6389962 plain=35651584 skeleton=13448 units=376310 table=399152 gaps=34480 cpu=18.520082s wall=16.964089826s
+    zeros3_backlog_hdfdeflate924_test.go:257: source924 file=smallPtychography.hspy chunks=16 compressed=12448050 plain=15745024 skeleton=4260 units=190919 table=196212 gaps=44248 cpu=6.150585s wall=5.886037081s
+=== RUN   TestBacklogHDFDeflate924/0
+2026/12/24 10:34:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:34:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:34:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:34:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_hdfdeflate924_test.go:334: store924 mode=0 packbytes=18888677 logical=18904510 physical=18927616 records=287
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=0 file=0 rep=0 cpu=10.084ms wall=8.924223ms alloc=10918728 stored=6419313 calls=3
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=0 file=0 rep=1 cpu=14.491ms wall=12.574128ms alloc=10941632 stored=6419313 calls=3
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=0 file=1 rep=0 cpu=33.257ms wall=30.850222ms alloc=12641744 stored=12453720 calls=7
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=0 file=1 rep=1 cpu=19.539ms wall=18.409314ms alloc=12518216 stored=12453720 calls=7
+=== RUN   TestBacklogHDFDeflate924/1
+2026/12/24 10:34:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:34:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:34:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:35:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_hdfdeflate924_test.go:334: store924 mode=1 packbytes=18924941 logical=18945124 physical=19025920 records=388
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=1 file=0 rep=0 cpu=2.711729s wall=2.663852937s alloc=320086608 stored=6213317 calls=100
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=1 file=0 rep=1 cpu=2.958869s wall=2.858677075s alloc=319805160 stored=6213317 calls=100
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=1 file=1 rep=0 cpu=2.718323s wall=2.640196518s alloc=221464632 stored=12689448 calls=40
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=1 file=1 rep=1 cpu=2.522191s wall=2.444086114s alloc=221394408 stored=12689448 calls=40
+=== RUN   TestBacklogHDFDeflate924/2
+2026/12/24 10:35:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:35:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:35:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:35:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_hdfdeflate924_test.go:334: store924 mode=2 packbytes=18447951 logical=18470726 physical=18554880 records=460
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=2 file=0 rep=0 cpu=5.684959s wall=5.430817275s alloc=318365312 stored=6213317 calls=102
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=2 file=0 rep=1 cpu=2.942498s wall=2.921759607s alloc=319150560 stored=6213317 calls=102
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=2 file=1 rep=0 cpu=2.419796s wall=2.404893882s alloc=245692376 stored=12208714 calls=10
+    zeros3_backlog_hdfdeflate924_test.go:370: read924 mode=2 file=1 rep=1 cpu=2.426237s wall=2.403935478s alloc=247475528 stored=12208714 calls=10
+--- PASS: TestBacklogHDFDeflate924 (95.97s)
+    --- PASS: TestBacklogHDFDeflate924/0 (1.52s)
+    --- PASS: TestBacklogHDFDeflate924/1 (28.38s)
+    --- PASS: TestBacklogHDFDeflate924/2 (33.18s)
+PASS
