@@ -220637,7 +220637,7 @@ type PoolReply struct {
 	Free    int64  `json:"free_bytes,omitempty"`
 	Used    int64  `json:"used_bytes,omitempty"` // allocated to the store's files
 
-	States []string `json:"states,omitempty"` // look, drop: held, absent, other or damaged; drop also dropped or busy
+	States []string `json:"states,omitempty"` // look, drop: held, absent, other or damaged; drop also dropped, busy, or head: older generations are under it
 
 	Chunks int64                 `json:"chunks,omitempty"` // describe, and sample: how many are here; verify: read in this request
 	Bytes  int64                 `json:"bytes,omitempty"`
@@ -220894,6 +220894,8 @@ func (s *Store) poolDrop(p *PoolPart) (string, error) {
 		var gens []uint64
 		if gens, err = s.rootGenerations(k, p.ID); err == nil {
 			switch {
+			case len(gens) > 1 && p.Generation == gens[len(gens)-1]:
+				return "head", nil
 			case len(gens) > 1:
 				err = s.captureDrop(p.member())
 			case k == volumeKind:
@@ -221227,6 +221229,7 @@ type poolClient struct {
 	stamps  map[string]poolStamp // the copies' versions, by member
 	stale   map[string]error     // members that could not be given the newest catalog
 	reports map[string]*PoolReply
+	notes   []string
 }
 
 // poolStamp is a copy's version, kept beside it as metadata so that it can be compared without reading the copy.
@@ -221966,7 +221969,13 @@ func (p *poolClient) sweep(name string) error {
 				}
 				res, err := poolAsk(p.cfg(c.Member), PoolRequest{Op: "drop", Parts: []PoolPart{x}})
 				if err == nil && res.States[0] == "busy" {
-					err = poolErr("in use there, or the newest generation of others")
+					err = poolErr("in use there")
+				} else if err == nil && res.States[0] == "head" {
+					if slices.ContainsFunc(slices.Collect(maps.Keys(needed)), func(o PoolPart) bool { return o.Kind == x.Kind && o.ID == x.ID }) {
+						err = poolErr("it is the newest there; it can go after the older ones or once there is a newer one")
+					} else { // on top of generations that the pool did not bring: it is part of that history now
+						p.notes = append(p.notes, fmt.Sprintf("%s keeps %s, the newest generation of a history that it had before", c.Member, x))
+					}
 				}
 				if err != nil {
 					errs, ok = append(errs, fmt.Errorf("%s keeps %s: %w", c.Member, x, err)), false
@@ -222567,8 +222576,8 @@ func runPool(args []string) {
 	workers, link := f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
 	f.Parse(args[1:])
 	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	p := &poolClient{base: syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, workers: *workers, link: *link}
 	res, err := func() (any, error) {
-		p := &poolClient{base: syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, workers: *workers, link: *link}
 		err := validateWorkers(*workers)
 		if err == nil && *creds != "" {
 			p.creds, err = readPoolCredentials(*creds)
@@ -222705,6 +222714,12 @@ func runPool(args []string) {
 	}()
 	if v := reflect.ValueOf(res); res != nil && !(v.Kind() == reflect.Slice && v.IsNil()) {
 		volPrint(res)
+	}
+	for _, n := range p.notes {
+		fmt.Fprintf(os.Stderr, "zeros3: pool: note: %s\n", n)
+	}
+	for _, m := range slices.Sorted(maps.Keys(p.stale)) {
+		fmt.Fprintf(os.Stderr, "zeros3: pool: note: %s has an older copy of the catalog: %v\n", m, p.stale[m])
 	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: pool: %s\n", strings.TrimPrefix(err.Error(), "pool: "))

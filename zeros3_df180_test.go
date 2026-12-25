@@ -361,7 +361,7 @@ func TestDF180Interrupted(t *testing.T) {
 		rng := rand.New(rand.NewPCG(180, 10+seed))
 		src, a, b, c := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b"), df180Serve(t, "c")
 		x := df179Make(t, src.s, rng)
-		df180Pool(t, 2, a, b, c)
+		df180Pool(t, 2+int(seed%2), a, b, c) // with three copies b always has one
 		var names []string
 		series := ""
 		for range 2 {
@@ -378,7 +378,7 @@ func TestDF180Interrupted(t *testing.T) {
 		bad := func(r *http.Request) bool {
 			mu.Lock()
 			defer mu.Unlock()
-			return rng.IntN(40) == 0
+			return rng.IntN(40) == 0 && r.Method != http.MethodDelete // a hold that is not given up lasts two minutes
 		}
 		run := func(fn func(p *poolClient) error) {
 			t.Helper()
@@ -395,6 +395,7 @@ func TestDF180Interrupted(t *testing.T) {
 					y.set(false, nil)
 				}
 				if err == nil {
+					t.Logf("%d tries", try+1)
 					return
 				}
 				if try == 300 {
@@ -421,7 +422,9 @@ func TestDF180Interrupted(t *testing.T) {
 		for _, l := range p.cat.Lineages {
 			for _, r := range l.Roots {
 				for _, cp := range r.Copies {
-					if had := slices.ContainsFunc(r.Parts, func(x PoolPart) bool { return cp.Member == "b" && slices.Contains(before, x.Kind+":"+volKeyOf(x.ID, x.Generation)) }); had && len(cp.Made) == len(r.Parts) {
+					if had := slices.ContainsFunc(r.Parts, func(x PoolPart) bool {
+						return cp.Member == "b" && slices.Contains(before, x.Kind+":"+volKeyOf(x.ID, x.Generation))
+					}); had && len(cp.Made) == len(r.Parts) {
 						t.Errorf("%s: the pool claims what b had: %+v", r.Name, cp)
 					}
 				}
@@ -443,10 +446,14 @@ func TestDF180Interrupted(t *testing.T) {
 		})
 		for _, y := range []*df180Site{a, b, c} {
 			w := []string{}
+			got := df180Roots(t, y.s)
 			if y == b {
 				w = before
+				if len(got) > len(w) || seed%2 == 1 { // brought on top of what b had, so it stays
+					w = append(slices.Clone(w), "tree:"+volKeyOf(x.tree, 3))
+				}
 			}
-			if got := df180Roots(t, y.s); !slices.Equal(got, w) {
+			if !slices.Equal(got, w) {
 				t.Errorf("seed %d: %s has %v, want %v", seed, y.name, got, w)
 			}
 		}
