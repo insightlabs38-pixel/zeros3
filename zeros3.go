@@ -103264,6 +103264,7 @@ func tarSparse(tw *tar.Writer, w io.Writer, h *tar.Header, extents func(func(vie
 	recs := map[string]string{"GNU.sparse.major": "1", "GNU.sparse.minor": "0", "GNU.sparse.name": name,
 		"GNU.sparse.realsize": strconv.FormatInt(size, 10),
 		"mtime":               fmt.Sprintf("%d.%09d", mod.Unix(), mod.Nanosecond())}
+	maps.Copy(recs, h.PAXRecords)
 	for k, id := range map[string]int{"uid": h.Uid, "gid": h.Gid} {
 		if id > 0o7777777 {
 			recs[k] = strconv.Itoa(id)
@@ -103508,6 +103509,20 @@ func (r *FileTreeReader) Tar(path string, w io.Writer) (res FileTreeExportResult
 	first := map[uint64]string{}
 	err = r.Walk(path, func(i FileTreeInfo) error {
 		h := &tar.Header{Name: cmp.Or(i.Path, "."), Mode: int64(i.Mode), Uid: int(i.UID), Gid: int(i.GID), ModTime: i.Mtime, Format: tar.FormatPAX}
+		xs, err := r.xattrs(i.Ino)
+		if err != nil {
+			return err
+		}
+		for _, x := range xs { // as GNU tar, bsdtar and Python's tarfile know them
+			if h.PAXRecords == nil {
+				h.PAXRecords = map[string]string{}
+			}
+			if strings.Contains(x.Name, "=") {
+				res.LeftOut++
+				continue
+			}
+			h.PAXRecords["SCHILY.xattr."+x.Name] = string(x.Value)
+		}
 		switch i.Type {
 		case fs.ModeDir:
 			res.Dirs++
@@ -103518,10 +103533,27 @@ func (r *FileTreeReader) Tar(path string, w io.Writer) (res FileTreeExportResult
 			h.Typeflag, h.Linkname = tar.TypeSymlink, i.Target
 			return tw.WriteHeader(h)
 		}
+		if i.special() {
+			if i.Type == fs.ModeSocket {
+				res.LeftOut++
+				return nil // tar has no such type
+			}
+			res.Special++
+			h.Typeflag = map[fs.FileMode]byte{fs.ModeNamedPipe: tar.TypeFifo, fs.ModeDevice: tar.TypeBlock}[i.Type]
+			if h.Typeflag == 0 {
+				h.Typeflag = tar.TypeChar
+			}
+			h.Devmajor, h.Devminor = int64(i.Device>>8&0xfff), int64(i.Device&0xff|i.Device>>12&0xfff00)
+			if name, ok := first[i.Ino]; ok {
+				h.Typeflag, h.Linkname, h.PAXRecords, h.Devmajor, h.Devminor = tar.TypeLink, name, nil, 0, 0
+			}
+			first[i.Ino] = i.Path
+			return tw.WriteHeader(h)
+		}
 		res.Files++
 		if i.Nlink > 1 {
 			if name, ok := first[i.Ino]; ok {
-				h.Typeflag, h.Linkname = tar.TypeLink, name
+				h.Typeflag, h.Linkname, h.PAXRecords = tar.TypeLink, name, nil
 				return tw.WriteHeader(h)
 			}
 			first[i.Ino] = i.Path
@@ -104932,7 +104964,7 @@ type archiveNodeLine struct {
 	T        string   `json:"t"`
 	Path     string   `json:"p"`
 	Path64   []byte   `json:"p64,omitempty"` // a path that is not UTF-8
-	Type     string   `json:"y,omitempty"`   // d, f or l
+	Type     string   `json:"y,omitempty"`   // d, f or l; c, b, p or s for special files
 	Mode     string   `json:"mode,omitempty"`
 	UID      uint32   `json:"uid"`
 	GID      uint32   `json:"gid"`
@@ -104943,6 +104975,8 @@ type archiveNodeLine struct {
 	Target64 []byte   `json:"to64,omitempty"`
 	Map      [][]any  `json:"x,omitempty"`
 	Data     []byte   `json:"data,omitempty"` // a small file's bytes
+	Device   uint64   `json:"dev,omitempty"`
+	Xattrs   [][2]any `json:"xattr,omitempty"` // name and value
 }
 
 // archiveTreeRow is a path of a file tree with its extents; its key tells whether two generations agree on it.
@@ -104958,7 +104992,14 @@ func archiveTreeRow(r *FileTreeReader, i *FileTreeInfo) (ext []ftExt, key [16]by
 			h.Write(ext[k].encode())
 		}
 	}
-	return ext, [16]byte(h.Sum(nil)), nil
+	if i.Device != 0 {
+		fmt.Fprintf(h, " device %d", i.Device)
+	}
+	xs, err := r.xattrs(i.Ino)
+	for _, x := range xs {
+		fmt.Fprintf(h, " %q %x", x.Name, x.Value)
+	}
+	return ext, [16]byte(h.Sum(nil)), err
 }
 
 // tree adds one generation: the paths in which it differs from base (nil: from no tree), then its nodes.
@@ -105000,7 +105041,17 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 			}
 		}
 		l := archiveNodeLine{T: "node", Mode: fmt.Sprintf("%04o", i.Mode), UID: i.UID, GID: i.GID, Mtime: [2]int64{i.Mtime.Unix(), int64(i.Mtime.Nanosecond())},
-			Ino: i.Ino, Size: i.Size, Type: map[fs.FileMode]string{0: "f", fs.ModeDir: "d", fs.ModeSymlink: "l"}[i.Type]}
+			Ino: i.Ino, Size: i.Size, Type: string("?fdlcbps"[ftTypeOf(i.Type)]), Device: i.Device}
+		xs, err := r.xattrs(i.Ino)
+		if err != nil {
+			return err
+		}
+		for _, x := range xs {
+			l.Xattrs = append(l.Xattrs, [2]any{x.Name, x.Value})
+		}
+		if (len(xs) > 0 || i.special()) && !slices.Contains(p.hdr.Features, archiveTreeMeta) {
+			p.hdr.Features = append(p.hdr.Features, archiveTreeMeta)
+		}
 		p.group("tree "+r.root.Tree+"/"+i.Path, int(r.root.Gen))
 		l.Path, l.Path64 = text(i.Path)
 		l.Target, l.Target64 = text(i.Target)
@@ -106035,7 +106086,7 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 		return bad("archive.json is missing or not an archive's")
 	case h.Version != archiveVersion:
 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
-	case slices.ContainsFunc(h.Features, func(f string) bool { return f != archiveWoven && f != archiveHistory }):
+	case slices.ContainsFunc(h.Features, func(f string) bool { return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta }):
 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
 		return bad("the record list does not have its length")
@@ -107078,7 +107129,9 @@ UTF-8 text, one JSON object per line. The lines of all "file" objects come first
   tree      "id", "gen", "created". "node" and "gone" lines follow, one per path. "p" is the path ("p64" instead: base64
             of a path that is not UTF-8; "" is the top directory), "y" its type (d directory, f file, l symbolic
             link), "mode" (octal), "uid", "gid", "mtime" [seconds, nanoseconds], "ino" (paths of equal "ino" are hard links),
-            "size", "to" or "to64" the link's target. A file's bytes are "data" (base64) and the rows "x", as in a volume;
+            "size", "to" or "to64" the link's target. Feature "treemeta" adds the types c and b (character and block device,
+            with "dev" the number stat gives), p (FIFO) and s (socket), and "xattr", the extended attributes as
+            [name, base64 of the value], ACLs and capabilities as Linux has them. A file's bytes are "data" (base64) and the rows "x", as in a volume;
             the rest is zeros. With "base", the generation of that number comes first. A row [offset, length, "w", at,
             lanes, sources] (feature "woven") weaves runs: "sources" is [record, skip, bytes, record, skip, bytes, ...],
             and these pieces joined are S. "lanes" is [[run, stride, start], ...]. The pattern's row i is, for each lane in
@@ -107119,7 +107172,7 @@ const archiveReader = `#!/usr/bin/env python3
   zs3archive.py verify  ARCHIVE [BASE...]              every byte
 ROOT is an ID, or ID@GENERATION; without -r it is the archive's last. BASE: the archives it names as its bases.
 """
-import argparse, base64, bisect, collections, gzip, hashlib, json, lzma, os, struct, sys
+import argparse, base64, bisect, collections, gzip, hashlib, json, lzma, os, stat, struct, sys
 
 CHUNK, TEXT, HEADER, RECORDS, CATALOG, BLOCK = 1, 1, 2, 3, 4, 5
 
@@ -107151,7 +107204,7 @@ class Archive:
                 self.head = json.loads(self.stored(r).decode())
             elif r[0] == RECORDS:
                 self.recs = self.stored(r)
-        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history"}:
+        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "treemeta"}:
             raise ValueError(name + ": made for a newer reader")
         self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
         self.cache, self.places = collections.OrderedDict(), None
@@ -107488,6 +107541,13 @@ def extract_tree(rd, items, top):
                 os.mkdir(dest)
         elif l["ino"] in done:
             os.link(done[l["ino"]], dest)
+        elif l["y"] != "f":
+            kind = {"c": stat.S_IFCHR, "b": stat.S_IFBLK, "p": stat.S_IFIFO, "s": stat.S_IFSOCK}[l["y"]]
+            try:
+                os.mknod(dest, kind | 0o600, l.get("dev", 0))
+                done[l["ino"]] = dest
+            except PermissionError:
+                print("not made (needs a privilege): " + os.fsdecode(k), file=sys.stderr)
         else:
             with open(dest, "xb") as f:
                 if "data" in l:
@@ -107507,6 +107567,13 @@ def extract_tree(rd, items, top):
             made[l["ino"]] = dest
     for k in sorted(items, reverse=True):
         l, dest = items[k][1], os.path.join(top, k) if k else top
+        if not os.path.lexists(dest):
+            continue
+        for name, value in l.get("xattr", []):
+            try:
+                os.setxattr(dest, name, base64.b64decode(value), follow_symlinks=False)
+            except OSError as e:
+                print("%s: %s not set: %s" % (os.fsdecode(k), name, e.strerror), file=sys.stderr)
         if l["y"] != "l":
             os.chmod(dest, int(l["mode"], 8))
         os.utime(dest, ns=(l["mtime"][0] * 10**9 + l["mtime"][1],) * 2, follow_symlinks=False)
@@ -145425,7 +145492,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature // so do volume and file tree roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -181539,7 +181606,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature {
 			return x
 		}
 	}
@@ -202646,6 +202713,7 @@ func runNBD(args []string) {
 //	inode   number | 1               type, mode, link count, owner, size, mtime, parent, link target
 //	entry   number | 2 | name        a directory's entry: the child's type and inode number
 //	extent  number | 3 | end offset  where the bytes that end there are: inline, or a range of a chunk
+//	xattr   number | 4 | name        an extended attribute: a byte 1 and the value
 //
 // Names are entries, not identities: a rename changes two rows, whatever is
 // below, and a file keeps its inode number through renames, links and content
@@ -202693,19 +202761,26 @@ func runNBD(args []string) {
 // from the map to memory, so no generation contains it, and its chunks stay live
 // until the last handle closes. After a crash it is gone.
 //
-// Not supported, and refused or absent rather than approximated: devices, sockets
-// and FIFOs, extended attributes and ACLs, access and change times, preallocation
-// (written zeros may become holes), byte-range locks, and any permission check:
-// modes and owners are recorded, not enforced. A path is taken literally: a
-// symbolic link in the middle of one is not followed.
+// Special files and extended attributes (DF197). Devices, FIFOs and sockets are
+// inodes of their own types, a device's number is where a directory has its parent, and the
+// counters take them for files of no bytes. Extended attributes are kept as the names and bytes
+// the host gives, so ACLs ("system.posix_acl_access") and capabilities ("security.capability")
+// are among them. A generation whose tree ever had one of either has a root of version 3 and
+// needs the store feature "treemeta"; trees without are written as before.
+//
+// Not supported, and refused or absent rather than approximated: access and change
+// times, preallocation (written zeros may become holes), byte-range locks, and any
+// permission check: modes, owners and ACLs are recorded, not enforced. A path is taken
+// literally: a symbolic link in the middle of one is not followed.
 // =============================================================================
 
 const (
 	fileTreesDir    = "filetrees"
 	fileTreeFeature = "filetrees"
+	ftMetaFeature   = "treemeta" // special files, extended attributes
 	ftRootExt       = ".zft"
 	ftRootMagic     = "ZS3FTREE"
-	ftRootVersion   = 2 // 1: no woven extents, and written so while a tree has none
+	ftRootVersion   = 3 // 1: no woven extents, 2: these; written so while a tree has nothing newer. 3: a byte of flags follows
 	ftNodeMagic     = "ZFN1"
 	ftNodeHeader    = 12
 	ftRootIno       = 1
@@ -202719,10 +202794,19 @@ const (
 	ftKindInode  = 1
 	ftKindEntry  = 2
 	ftKindExtent = 3
+	ftKindXattr  = 4
 
-	ftFile = 1
-	ftDir  = 2
-	ftLink = 3
+	ftFile  = 1
+	ftDir   = 2
+	ftLink  = 3
+	ftChar  = 4 // from here on roots of version 3
+	ftBlock = 5
+	ftFifo  = 6
+	ftSock  = 7
+
+	ftFlagWoven  = 1        // of a root of version 3
+	ftMaxXattr   = 64 << 10 // bytes of a value, as Linux has it
+	ftMaxXattrNm = 255
 
 	ftInline  = 0 // extent flags
 	ftChunk   = 1
@@ -202789,7 +202873,7 @@ type ftInode struct {
 	size     int64
 	sec      int64
 	nsec     uint32
-	parent   uint64
+	parent   uint64 // of a device its number, as stat gives it
 	target   string
 }
 
@@ -202854,6 +202938,10 @@ func ftDecodeInode(v []byte) (n ftInode, err error) {
 		ok = ok && n.parent != 0 && n.target == "" && n.nlink == 1 && n.size == 0
 	case ftLink:
 		ok = ok && n.parent == 0 && len(n.target) == int(n.size) && n.size > 0 && n.size <= ftMaxTarget && strings.IndexByte(n.target, 0) < 0
+	case ftChar, ftBlock:
+		ok = ok && n.parent <= math.MaxUint32 && n.target == "" && n.size == 0
+	case ftFifo, ftSock:
+		ok = ok && n.parent == 0 && n.target == "" && n.size == 0
 	default:
 		ok = false
 	}
@@ -202868,7 +202956,7 @@ func ftEncodeEntry(typ uint8, ino uint64) []byte { return binary.AppendUvarint([
 func ftDecodeEntry(v []byte) (typ uint8, ino uint64, err error) {
 	if len(v) > 1 {
 		r := ftReader{b: v[1:]}
-		if typ, ino = v[0], r.uint(math.MaxUint64); !r.bad && len(r.b) == 0 && ino > ftRootIno && typ >= ftFile && typ <= ftLink {
+		if typ, ino = v[0], r.uint(math.MaxUint64); !r.bad && len(r.b) == 0 && ino > ftRootIno && typ >= ftFile && typ <= ftSock {
 			return typ, ino, nil
 		}
 	}
@@ -202971,6 +203059,10 @@ func ftCheckRow(k string, v []byte) (err error) {
 		case ftKindExtent:
 			_, err = ftDecodeExtent(k, v)
 			return err
+		case ftKindXattr:
+			if ftXattrNameOK(k[9:]) && len(v) > 0 && v[0] == 1 && len(v)-1 <= ftMaxXattr {
+				return nil
+			}
 		}
 	}
 	return fmt.Errorf("%w: row key", errFileTreeNode)
@@ -203721,7 +203813,7 @@ func (v *ftView) ftTouched(keys []string, total, limit int64) (int64, error) {
 
 // FileTreeCounts describes one generation's content.
 type FileTreeCounts struct {
-	Files int64 `json:"files"` // regular files, a file with several names once
+	Files int64 `json:"files"` // regular and special files, a file with several names once
 	Dirs  int64 `json:"directories"`
 	Links int64 `json:"symlinks"`
 	Bytes int64 `json:"bytes"` // the files' sizes
@@ -203739,7 +203831,8 @@ type FileTreeRoot struct {
 	Origin    [32]byte
 	Counts    FileTreeCounts
 
-	woven   bool // version 2: extents may be woven
+	woven   bool // extents may be woven
+	meta    bool // version 3: special files and extended attributes
 	nextIno uint64
 	dead    int64 // bytes of extents the runs replaced or deleted
 	tree    volRef
@@ -203785,11 +203878,16 @@ func (r *FileTreeRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, 256+len(r.runs)*37)
 	b = append(b, ftRootMagic...)
-	version := uint16(1)
+	version, flags := uint16(1), byte(0)
 	if r.woven {
-		version = ftRootVersion
+		version = 2
 	}
-	b = append(le.AppendUint16(b, version), 0, 0, 0, 0, 0, 0)
+	if r.meta {
+		if version = ftRootVersion; r.woven {
+			flags = ftFlagWoven
+		}
+	}
+	b = append(le.AppendUint16(b, version), flags, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.Tree)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -203838,7 +203936,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 		return f
 	}
 	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
-	r := &FileTreeRoot{woven: version > 1}
+	r := &FileTreeRoot{woven: version == 2 || version == 3 && b[10] == ftFlagWoven, meta: version == 3}
 	r.Tree, r.Gen = id(take(16)), u64()
 	r.Created = time.Unix(0, int64(u64())).UTC()
 	r.ParentGen = u64()
@@ -203967,6 +204065,11 @@ func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error {
 
 // ftFeatures records what a root needs of its reader, before anything publishes it.
 func (s *Store) ftFeatures(r *FileTreeRoot) error {
+	if r.meta {
+		if err := s.ensureFeature(ftMetaFeature); err != nil {
+			return err
+		}
+	}
 	if r.woven {
 		return s.ensureFeature(ftWeaveFeature)
 	}
@@ -204074,7 +204177,7 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 type FileTreeInfo struct {
 	Path   string      `json:"path"` // as asked for, or below the walked directory
 	Ino    uint64      `json:"inode"`
-	Type   fs.FileMode `json:"-"` // 0, fs.ModeDir or fs.ModeSymlink
+	Type   fs.FileMode `json:"-"` // 0, fs.ModeDir, fs.ModeSymlink, or a special file's as fs.FileMode.Type gives it
 	Mode   uint32      `json:"-"` // the twelve permission bits as in stat(2)
 	Nlink  uint32      `json:"links"`
 	UID    uint32      `json:"uid"`
@@ -204082,7 +204185,32 @@ type FileTreeInfo struct {
 	Size   int64       `json:"size"`
 	Mtime  time.Time   `json:"mtime"`
 	Target string      `json:"target,omitempty"`
+	Device uint64      `json:"device,omitempty"` // a device's number, as in stat(2)
 }
+
+// ftTypes are the types of inodes: as fs.FileMode has them, as stat(2), as a directory entry, and by name.
+var ftTypes = [...]struct {
+	mode fs.FileMode
+	stat uint32
+	ent  uint32
+	name string
+}{ftFile: {0, syscall.S_IFREG, syscall.DT_REG, "file"}, ftDir: {fs.ModeDir, syscall.S_IFDIR, syscall.DT_DIR, "directory"},
+	ftLink: {fs.ModeSymlink, syscall.S_IFLNK, syscall.DT_LNK, "symlink"}, ftChar: {fs.ModeDevice | fs.ModeCharDevice, syscall.S_IFCHR, syscall.DT_CHR, "character device"},
+	ftBlock: {fs.ModeDevice, syscall.S_IFBLK, syscall.DT_BLK, "block device"}, ftFifo: {fs.ModeNamedPipe, syscall.S_IFIFO, syscall.DT_FIFO, "fifo"},
+	ftSock: {fs.ModeSocket, syscall.S_IFSOCK, syscall.DT_SOCK, "socket"}}
+
+// ftTypeOf finds the type that ok accepts; 0: none.
+func ftTypeOf(m fs.FileMode) uint8 {
+	for t := ftFile; t <= ftSock; t++ {
+		if ftTypes[t].mode == m {
+			return uint8(t)
+		}
+	}
+	return 0
+}
+
+// special reports a device, FIFO or socket.
+func (i *FileTreeInfo) special() bool { return ftTypeOf(i.Type) > ftLink }
 
 func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
 	type plain FileTreeInfo
@@ -204091,7 +204219,7 @@ func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
 		Type string `json:"type"`
 		Mode string `json:"mode"`
 		Raw  []byte `json:"path_base64,omitempty"` // a path that is not UTF-8, which JSON text cannot hold
-	}{plain: plain(i), Type: map[fs.FileMode]string{0: "file", fs.ModeDir: "directory", fs.ModeSymlink: "symlink"}[i.Type], Mode: fmt.Sprintf("%04o", i.Mode)}
+	}{plain: plain(i), Type: ftTypes[ftTypeOf(i.Type)].name, Mode: fmt.Sprintf("%04o", i.Mode)}
 	if !utf8.ValidString(i.Path) {
 		v.Raw = []byte(i.Path)
 	}
@@ -204101,9 +204229,12 @@ func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
 func (i *FileTreeInfo) IsDir() bool { return i.Type == fs.ModeDir }
 
 func ftInfo(path string, ino uint64, n *ftInode) FileTreeInfo {
-	t := map[uint8]fs.FileMode{ftDir: fs.ModeDir, ftLink: fs.ModeSymlink}[n.typ]
-	return FileTreeInfo{Path: path, Ino: ino, Type: t, Mode: n.mode, Nlink: n.nlink, UID: n.uid, GID: n.gid, Size: n.size,
+	i := FileTreeInfo{Path: path, Ino: ino, Type: ftTypes[n.typ].mode, Mode: n.mode, Nlink: n.nlink, UID: n.uid, GID: n.gid, Size: n.size,
 		Mtime: time.Unix(n.sec, int64(n.nsec)).UTC(), Target: n.target}
+	if n.typ == ftChar || n.typ == ftBlock {
+		i.Device = n.parent
+	}
+	return i
 }
 
 func ftErr(op, path string, err error) error { return &fs.PathError{Op: op, Path: path, Err: err} }
@@ -204260,6 +204391,45 @@ func (v *ftView) extents(ino uint64, off, end int64) (out []ftExt, err error) {
 		out = append(out, e)
 	}
 	return out, it.err()
+}
+
+// FileTreeXattr is an extended attribute, as listxattr(2) and getxattr(2) give it.
+type FileTreeXattr struct {
+	Name  string `json:"name"`
+	Value []byte `json:"value"`
+}
+
+func ftXattrNameOK(n string) bool {
+	return n != "" && len(n) <= ftMaxXattrNm && strings.IndexByte(n, 0) < 0
+}
+
+func ftXattrKey(ino uint64, name string) string { return ftKey(ino, ftKindXattr) + name }
+
+// xattrs returns an inode's extended attributes in the order of their names.
+func (v *ftView) xattrs(ino uint64) (out []FileTreeXattr, err error) {
+	prefix := ftKey(ino, ftKindXattr)
+	it := v.iter(prefix)
+	for it.next() && strings.HasPrefix(it.key, prefix) {
+		out = append(out, FileTreeXattr{it.key[9:], it.val[1:]})
+	}
+	return out, it.err()
+}
+
+// Xattrs returns the extended attributes of a path, in the order of their names.
+func (r *FileTreeReader) Xattrs(path string) ([]FileTreeXattr, error) {
+	defer r.st.s.beginRead()()
+	ino, _, err := r.st.lookup("listxattr", path)
+	if err != nil {
+		return nil, err
+	}
+	return r.xattrs(ino)
+}
+
+func (r *FileTreeReader) xattrs(ino uint64) ([]FileTreeXattr, error) {
+	if !r.root.meta {
+		return nil, nil
+	}
+	return r.st.view.xattrs(ino)
 }
 
 const ftReadWindow = 4 << 20
@@ -204492,6 +204662,9 @@ func (r *FileTreeReader) openInfo(i FileTreeInfo) (*FileTreeFileReader, error) {
 	case fs.ModeSymlink:
 		return nil, ftErr("open", i.Path, syscall.ELOOP)
 	}
+	if i.special() {
+		return nil, ftErr("open", i.Path, syscall.ENXIO)
+	}
 	return &FileTreeFileReader{r, i}, nil
 }
 
@@ -204577,6 +204750,7 @@ type FileTree struct {
 	counts  FileTreeCounts
 	nextIno uint64
 	woven   bool  // the head or a mapped range has woven extents: the next root says so
+	meta    bool  // the tree has or had special files or extended attributes: so does the next root
 	dead    int64 // bytes of extents replaced or deleted since the last fold
 	staged  int64 // bytes in the open files' segs
 	listed  int   // files listed after the last flush
@@ -204644,7 +204818,7 @@ func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
 	if err != nil {
 		return nil, err
 	}
-	t.head, t.refs, t.counts, t.nextIno, t.dead, t.woven = r, slices.Clone(r.runs), r.Counts, r.nextIno, r.dead, r.woven
+	t.head, t.refs, t.counts, t.nextIno, t.dead, t.woven, t.meta = r, slices.Clone(r.runs), r.Counts, r.nextIno, r.dead, r.woven, r.meta
 	t.st = ftState{s: s, open: map[uint64]*ftOpenFile{}}
 	if t.st.view, err = s.ftOpenView(r); err != nil {
 		t.Close()
@@ -204818,6 +204992,9 @@ func (t *FileTree) add(dir uint64, name string, in ftInode) (uint64, error) {
 		t.counts.Dirs++
 	case ftLink:
 		t.counts.Links++
+	default:
+		t.counts.Files++
+		t.meta = true
 	}
 	t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(in.typ, ino))
 	t.st.view.delta.set(ftKey(ino, ftKindInode), in.encode())
@@ -204956,6 +205133,8 @@ func (t *FileTree) drop(ino uint64) error {
 		t.counts.Dirs--
 	case ftLink:
 		t.counts.Links--
+	default:
+		t.counts.Files--
 	}
 	f := t.st.open[ino]
 	delta := t.st.view.delta
@@ -204973,6 +205152,17 @@ func (t *FileTree) drop(ino uint64) error {
 		for i := range ext {
 			delta.set(ftExtentKey(ino, ext[i].end), nil)
 			t.dead += ext[i].n
+		}
+	}
+	if t.meta {
+		xs, err := t.st.view.xattrs(ino)
+		if err != nil {
+			return err
+		}
+		for _, x := range xs {
+			if delta.set(ftXattrKey(ino, x.Name), nil); f != nil && f.lost != nil {
+				f.lost.delta.set(ftXattrKey(ino, x.Name), append([]byte{1}, x.Value...))
+			}
 		}
 	}
 	if f != nil && f.handles == 0 {
@@ -205180,6 +205370,93 @@ func (t *FileTree) setAttr(ino uint64, a FileTreeAttr) error {
 	return nil
 }
 
+// Mknod makes a special file: mode has its type as fs.FileMode.Type gives it, dev a device's number as stat(2) does.
+func (t *FileTree) Mknod(path string, typ fs.FileMode, mode uint32, dev uint64) error {
+	return t.write(func() error {
+		k := ftTypeOf(typ)
+		if k <= ftLink || dev > math.MaxUint32 || dev != 0 && k != ftChar && k != ftBlock {
+			return ftErr("mknod", path, syscall.EINVAL)
+		}
+		dir, name, err := t.free("mknod", path)
+		if err != nil {
+			return err
+		}
+		in := ftNew(k, mode)
+		in.parent = dev
+		_, err = t.add(dir, name, in)
+		return err
+	})
+}
+
+// SetXattr gives a path an extended attribute, or another value of one. It means nothing to the tree.
+func (t *FileTree) SetXattr(path, name string, value []byte) error {
+	return t.write(func() error {
+		ino, _, err := t.st.lookup("setxattr", path)
+		if err != nil {
+			return err
+		}
+		if err := t.setXattr(ino, name, value); err != nil {
+			return ftErr("setxattr", path, err)
+		}
+		return nil
+	})
+}
+
+// RemoveXattr takes an extended attribute away; ENODATA if there is none.
+func (t *FileTree) RemoveXattr(path, name string) error {
+	return t.write(func() error {
+		ino, _, err := t.st.lookup("removexattr", path)
+		if err != nil {
+			return err
+		}
+		if err := t.dropXattr(ino, name); err != nil {
+			return ftErr("removexattr", path, err)
+		}
+		return nil
+	})
+}
+
+// meant is the view that has an inode's rows beside its own.
+func (t *FileTree) meant(ino uint64) *ftView {
+	if f := t.st.open[ino]; f != nil {
+		return t.rows(f)
+	}
+	return &t.st.view
+}
+
+func (t *FileTree) setXattr(ino uint64, name string, value []byte) error {
+	switch {
+	case !ftXattrNameOK(name):
+		return syscall.ERANGE
+	case len(value) > ftMaxXattr:
+		return syscall.E2BIG
+	}
+	v := t.meant(ino)
+	old, ok, err := v.get(ftXattrKey(ino, name))
+	if err != nil || ok && bytes.Equal(old[1:], value) {
+		return err
+	}
+	v.delta.set(ftXattrKey(ino, name), append([]byte{1}, value...))
+	t.meta = true
+	return nil
+}
+
+func (t *FileTree) dropXattr(ino uint64, name string) error {
+	if !ftXattrNameOK(name) {
+		return syscall.ERANGE
+	}
+	v := t.meant(ino)
+	_, ok, err := v.get(ftXattrKey(ino, name))
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return syscall.ENODATA
+	}
+	v.delta.set(ftXattrKey(ino, name), nil)
+	return nil
+}
+
 // Clone makes path a new file with the bytes and attributes of old. The two share their chunks, and nothing else.
 func (t *FileTree) Clone(old, path string) error {
 	return t.write(func() error {
@@ -205218,7 +205495,11 @@ func (t *FileTree) Clone(old, path string) error {
 		for i := range ext {
 			t.st.view.delta.set(ftExtentKey(to, ext[i].end), ext[i].encode())
 		}
-		return nil
+		xs, err := t.st.view.xattrs(ino)
+		for _, x := range xs {
+			t.st.view.delta.set(ftXattrKey(to, x.Name), append([]byte{1}, x.Value...))
+		}
+		return err
 	})
 }
 
@@ -205261,6 +205542,9 @@ func (t *FileTree) OpenFile(path string, flag int, mode uint32) (h *FileTreeFile
 			return ftErr("open", path, syscall.EISDIR)
 		case ftLink:
 			return ftErr("open", path, syscall.ELOOP)
+		case ftFile:
+		default:
+			return ftErr("open", path, syscall.ENXIO)
 		}
 		h, err = t.openIno(ino, path, flag)
 		return err
@@ -206170,7 +206454,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		}
 	}
 	folded := t.folded
-	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, woven: t.woven, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
+	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, woven: t.woven, meta: t.meta, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
 		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
 	if t.head.Gen > 0 {
 		r.ParentGen, r.Parent = t.head.Gen, t.head.commit
@@ -206269,11 +206553,21 @@ func (r *FileTreeReader) Check() error {
 				c.Dirs++
 			case ftLink:
 				c.Links++
+			default:
+				if c.Files++; !r.root.meta {
+					return bad(ino, "a special file under a root before version 3")
+				}
 			}
 			continue
 		}
 		if k != ino {
 			return bad(k, "rows without an inode row")
+		}
+		if it.key[8] == ftKindXattr {
+			if !r.root.meta {
+				return bad(ino, "an extended attribute under a root before version 3")
+			}
+			continue
 		}
 		if it.key[8] == ftKindEntry {
 			typ, child, err := ftDecodeEntry(it.val)
@@ -206301,7 +206595,7 @@ func (r *FileTreeReader) Check() error {
 			return err
 		}
 		if e.flags == ftWoven && !r.root.woven {
-			return bad(ino, "a woven extent under a root of version 1")
+			return bad(ino, "a woven extent under a root that says there is none")
 		}
 		if cur.typ != ftFile || e.start() < end || e.end > cur.size {
 			return bad(ino, "extent outside its file or over another")
@@ -206367,7 +206661,14 @@ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
 		}
 		n++
 		fmt.Fprintf(h, "%q %d %o %d %d %d %d.%09d %q %x %d\n", i.Path, uint32(i.Type), i.Mode, i.UID, i.GID, i.Size, i.Mtime.Unix(), i.Mtime.Nanosecond(), i.Target, data, same)
-		return nil
+		if i.Device != 0 {
+			fmt.Fprintf(h, "device %d\n", i.Device)
+		}
+		xs, err := r.xattrs(i.Ino)
+		for _, x := range xs {
+			fmt.Fprintf(h, "xattr %q %x\n", x.Name, x.Value)
+		}
+		return err
 	})
 	h.Sum(sum[:0])
 	return sum, err
@@ -206378,7 +206679,8 @@ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
 // FileTreeSyncOptions controls SyncDir.
 type FileTreeSyncOptions struct {
 	Checksum    bool // read files whose size and time are unchanged too
-	SkipSpecial bool // leave devices, sockets and FIFOs out instead of refusing them
+	SkipSpecial bool // leave devices, sockets and FIFOs out
+	NoXattrs    bool // do not look at extended attributes: files have those they had
 }
 
 // FileTreeSyncResult counts what SyncDir did.
@@ -206387,9 +206689,10 @@ type FileTreeSyncResult struct {
 	Created   int64    `json:"created"`
 	Updated   int64    `json:"updated"` // files whose bytes were read and stored again
 	Attrs     int64    `json:"attributes"`
+	Xattrs    int64    `json:"extended_attributes,omitempty"` // set or removed
 	Removed   int64    `json:"removed"`
 	BytesRead int64    `json:"bytes_read"`
-	Skipped   []string `json:"skipped,omitempty"`  // special files
+	Skipped   []string `json:"skipped,omitempty"`  // special files, with SkipSpecial
 	Changing  []string `json:"changing,omitempty"` // files that changed while they were read: stored as read
 }
 
@@ -206407,7 +206710,7 @@ type ftSync struct {
 }
 
 // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
-// permission bits, owners and modification times. What the host does not have is removed. A file whose size and
+// permission bits, owners, modification times and extended attributes. What the host does not have is removed. A file whose size and
 // modification time are unchanged is not read. A changed file keeps its inode number. Nothing is durable before the
 // caller commits; after an error the working state holds a part of the change, and the caller closes the writer.
 
@@ -206529,8 +206832,135 @@ func (y *ftSync) dir(host, path string, i FileTreeInfo, fi fs.FileInfo) error {
 			return err
 		}
 	}
-	return y.attrs(path, i, fi, false)
+	return y.meta(host, path, i, fi, false)
+}
 
+// meta makes attributes and extended attributes those of the host.
+func (y *ftSync) meta(host, path string, i FileTreeInfo, fi fs.FileInfo, count bool) error {
+	if err := y.attrs(path, i, fi, count); err != nil {
+		return err
+	}
+	return y.xattrs(host, path, i)
+}
+
+func (y *ftSync) xattrs(host, path string, i FileTreeInfo) error {
+	if y.opt.NoXattrs {
+		return nil
+	}
+	want, err := hostXattrs(host, i.Type == fs.ModeSymlink)
+	if err != nil {
+		return err
+	}
+	var have []FileTreeXattr
+	if y.t.meta {
+		if err := y.t.read(func() error { have, err = y.t.meant(i.Ino).xattrs(i.Ino); return err }); err != nil {
+			return err
+		}
+	}
+	for _, x := range want {
+		for len(have) > 0 && have[0].Name < x.Name {
+			if err := y.dropXattr(path, have[0].Name); err != nil {
+				return err
+			}
+			have = have[1:]
+		}
+		if len(have) > 0 && have[0].Name == x.Name {
+			same := bytes.Equal(have[0].Value, x.Value)
+			if have = have[1:]; same {
+				continue
+			}
+		}
+		y.res.Xattrs++
+		op := FileTreeOp{Op: "setxattr", Path: path, Name: x.Name, Data: x.Value}
+		y.note(op)
+		if err := y.t.SetXattr(path, x.Name, x.Value); err != nil {
+			return err
+		}
+	}
+	for _, x := range have {
+		if err := y.dropXattr(path, x.Name); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (y *ftSync) dropXattr(path, name string) error {
+	y.res.Xattrs++
+	y.note(FileTreeOp{Op: "removexattr", Path: path, Name: name})
+	return y.t.RemoveXattr(path, name)
+}
+
+// hostSelfPath gives a name under which the system calls that follow links reach path itself, a link included.
+func hostSelfPath(path string, link bool) (string, func(), error) {
+	if !link {
+		return path, func() {}, nil
+	}
+	const oPath = 0x200000
+	fd, err := syscall.Open(path, oPath|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		return "", nil, ftErr("open", path, err)
+	}
+	return fmt.Sprintf("/proc/self/fd/%d", fd), func() { syscall.Close(fd) }, nil
+}
+
+// hostXattrs reads the extended attributes of a path of the host, of a link itself, in the order of their names. A file
+// system that has none has none. The mark that a restore leaves on its directory is not content.
+func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
+	at, done, err := hostSelfPath(path, link)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	get := func(buf []byte, call func(buf []byte) (int, error)) ([]byte, error) {
+		n, err := call(buf)
+		if err == syscall.ERANGE {
+			buf = make([]byte, ftMaxXattr)
+			n, err = call(buf)
+		}
+		return buf[:max(n, 0)], err
+	}
+	var small [512]byte
+	names, err := get(small[:], func(b []byte) (int, error) { return syscall.Listxattr(at, b) })
+	if errors.Is(err, syscall.EOPNOTSUPP) || err == nil && len(names) == 0 || link && errors.Is(err, fs.ErrNotExist) { // a link, and no /proc
+		return nil, nil
+	}
+	if err != nil {
+		return nil, ftErr("listxattr", path, err)
+	}
+	for _, name := range strings.Split(strings.TrimSuffix(string(names), "\x00"), "\x00") {
+		if name == rsOrigin {
+			continue
+		}
+		v, err := get(make([]byte, 256), func(b []byte) (int, error) { return syscall.Getxattr(at, name, b) })
+		if errors.Is(err, syscall.ENODATA) || errors.Is(err, syscall.EOPNOTSUPP) { // gone meanwhile, or listed and not given
+			continue
+		}
+		if err != nil {
+			return nil, ftErr("getxattr "+name, path, err)
+		}
+		out = append(out, FileTreeXattr{name, v})
+	}
+	slices.SortFunc(out, func(a, b FileTreeXattr) int { return strings.Compare(a.Name, b.Name) })
+	return out, nil
+}
+
+// setHostXattr sets one, or removes it.
+func setHostXattr(path string, link bool, name string, value []byte, remove bool) error {
+	at, done, err := hostSelfPath(path, link)
+	if err != nil {
+		return err
+	}
+	defer done()
+	if remove {
+		err = syscall.Removexattr(at, name)
+	} else {
+		err = syscall.Setxattr(at, name, value, 0)
+	}
+	if err != nil {
+		return ftErr("setxattr "+name, path, err)
+	}
+	return nil
 }
 
 func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
@@ -206540,10 +206970,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	}
 	y.res.Seen++
 	typ := fi.Mode().Type()
-	if typ != 0 && typ != fs.ModeDir && typ != fs.ModeSymlink {
-		if !y.opt.SkipSpecial {
-			return fmt.Errorf("tree: %s is a device, socket or FIFO, which a tree does not hold (-skip-special leaves it out)", host)
-		}
+	if ftTypeOf(typ) > ftLink && y.opt.SkipSpecial {
 		y.res.Skipped = append(y.res.Skipped, path)
 		if old != nil {
 			y.res.Removed++
@@ -206598,11 +207025,40 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 		if err != nil {
 			return err
 		}
-		return y.attrs(path, i, fi, !created)
+		return y.meta(host, path, i, fi, !created)
+	}
+	st, _ := fi.Sys().(*syscall.Stat_t)
+	if typ != 0 {
+		dev := uint64(0)
+		if typ&fs.ModeDevice != 0 && st != nil {
+			dev = uint64(st.Rdev)
+		}
+		if ftTypeOf(typ) == 0 {
+			return fmt.Errorf("tree: %s is of a type a tree does not hold", host)
+		}
+		if old != nil && old.Device != dev {
+			if err := y.remove(path); err != nil {
+				return err
+			}
+			created = true
+			y.res.Updated++
+		} else if created {
+			y.res.Created++
+		}
+		if created {
+			y.note(FileTreeOp{Op: "mknod", Path: path, Type: ftTypes[ftTypeOf(typ)].name, Device: dev})
+			if err := y.t.Mknod(path, typ, 0o600, dev); err != nil {
+				return err
+			}
+		}
+		i, err := y.t.Stat(path)
+		if err != nil {
+			return err
+		}
+		return y.meta(host, path, i, fi, !created)
 	}
 
 	var id [2]uint64
-	st, _ := fi.Sys().(*syscall.Stat_t)
 	if st != nil {
 		id = [2]uint64{uint64(st.Dev), st.Ino}
 	}
@@ -206645,7 +207101,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 		if y.far != nil {
 			y.far.names[old.Ino] = path
 		}
-		return y.attrs(path, *old, fi, true)
+		return y.meta(host, path, *old, fi, true)
 	}
 	f, err := y.t.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o600)
 	if err != nil {
@@ -206667,7 +207123,10 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	}
 	if y.far != nil {
 		y.far.names[i.Ino] = path
-		return y.far.file(y, f, host, path, created, fi)
+		if err := y.far.file(y, f, host, path, created, fi); err != nil {
+			return err
+		}
+		return y.xattrs(host, path, i)
 	}
 	if fi, err = y.copy(host, path, f, i.Size); err != nil {
 		return err
@@ -206675,7 +207134,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	if i, err = f.Stat(); err != nil {
 		return err
 	}
-	return y.attrs(path, i, fi, false)
+	return y.meta(host, path, i, fi, false)
 }
 
 // copy replaces a file's bytes by those of a host file. The old bytes go range by range as the new ones come.
@@ -206778,12 +207237,16 @@ type FileTreeExportResult struct {
 	Files   int64 `json:"files"` // names of regular files, further ones as links
 	Dirs    int64 `json:"directories"`
 	Links   int64 `json:"symlinks"`
+	Special int64 `json:"special_files,omitempty"`
 	Written int64 `json:"bytes_written"` // holes are left out
+	// LeftOut counts what this export did not make: extended attributes and devices that take a privilege, which only an
+	// export with owners uses, attributes that the target cannot have, and sockets in a tar stream.
+	LeftOut int64 `json:"left_out,omitempty"`
 	kept    int64 // of Written: found in the stage
 }
 
-// Export writes the directory path of the generation as the new host directory out, with holes, links, modes and
-// times (not those of symbolic links), and with owners when asked to. Every chunk is verified as it is read. The files are written and synced in a
+// Export writes the directory path of the generation as the new host directory out, with holes, links, modes, times and
+// extended attributes, and with owners, devices and the attributes that take a privilege when asked to. Every chunk is verified as it is read. The files are written and synced in a
 // directory beside out that is renamed at the end, so out is complete or absent.
 func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExportResult, err error) {
 	return r.export(path, out, "", owners)
@@ -206857,6 +207320,7 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 	if err := l.finish(nil); err != nil {
 		return res, err
 	}
+	res.LeftOut = l.res.LeftOut
 	if err := os.Rename(stage, out); err != nil {
 		return res, err
 	}
@@ -206886,13 +207350,16 @@ type ftLayout struct {
 	files, dirs, again []FileTreeInfo // again: further names of a file
 	first              map[uint64]string
 	res                FileTreeExportResult
+	r                  *FileTreeReader
+	reuse              bool // files may come from the host with attributes of their own
+	left               atomic.Int64
 }
 
 // layOut lays out the directory path of the generation in stage, which exists. sel, if set, chooses files and links; the
 // directories are then those on the way to them. With resume, stage may hold what an interrupted run laid out of the same
 // directory: files stay for the caller to judge, further names of a file and links are made anew.
 func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel func(path string) bool) (*ftLayout, error) {
-	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}}
+	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}, r: r}
 	var way []FileTreeInfo // the directories above, not yet made
 	mkdir := func(i FileTreeInfo) error {
 		l.dirs = append(l.dirs, i)
@@ -206940,7 +207407,29 @@ func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel fun
 			}
 			return l.attrs(stage, &i)
 		}
-		l.res.Files++
+		if t := ftTypeOf(i.Type); t > ftLink {
+			if i.Type&fs.ModeDevice != 0 && !owners {
+				l.left.Add(1)
+				return nil
+			}
+			if _, ok := l.first[i.Ino]; !ok {
+				p := filepath.Join(stage, i.Path)
+				if l.res.Special++; resume {
+					os.Remove(p)
+				}
+				if err := syscall.Mknod(p, ftTypes[t].stat|0o600, int(i.Device)); err != nil {
+					return ftErr("mknod", p, err)
+				}
+				if err := l.attrs(stage, &i); err != nil {
+					return err
+				}
+				l.first[i.Ino] = i.Path
+				return nil
+			}
+			// a further name, as of a file
+		} else {
+			l.res.Files++
+		}
 		if i.Nlink > 1 {
 			if _, ok := l.first[i.Ino]; ok {
 				if l.again = append(l.again, i); resume {
@@ -206963,8 +207452,19 @@ func (l *ftLayout) attrs(at string, i *FileTreeInfo) error {
 			return err
 		}
 	}
+	if err := l.xattrs(p, i); err != nil { // after the owner, whose change clears capabilities, and while the mode is one that lets it
+		return err
+	}
 	if i.Type == fs.ModeSymlink {
-		return nil // the standard library sets no times of a link itself
+		at, done, err := hostSelfPath(p, true)
+		if err != nil {
+			return err
+		}
+		defer done()
+		if err := os.Chtimes(at, time.Time{}, i.Mtime); !errors.Is(err, fs.ErrNotExist) { // no /proc: then a link has the time it was made
+			return err
+		}
+		return nil
 	}
 	if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
 		return ftErr("chmod", p, err)
@@ -206973,6 +207473,44 @@ func (l *ftLayout) attrs(at string, i *FileTreeInfo) error {
 }
 
 // settle gives a file that is written its attributes.
+// xattrs sets the extended attributes. Those that take a privilege (all but user attributes and ACLs) are set only with owners.
+func (l *ftLayout) xattrs(p string, i *FileTreeInfo) error {
+	want, err := l.r.xattrs(i.Ino)
+	if err != nil || len(want) == 0 && !l.reuse {
+		return err
+	}
+	link := i.Type == fs.ModeSymlink
+	may := func(name string) bool {
+		return l.owners || strings.HasPrefix(name, "user.") || strings.HasPrefix(name, "system.posix_acl_")
+	}
+	if l.reuse {
+		have, err := hostXattrs(p, link)
+		if err != nil {
+			return err
+		}
+		for _, x := range have {
+			k, ok := slices.BinarySearchFunc(want, x.Name, func(w FileTreeXattr, n string) int { return strings.Compare(w.Name, n) })
+			if ok && bytes.Equal(want[k].Value, x.Value) {
+				want = slices.Delete(slices.Clone(want), k, k+1)
+			} else if !ok && may(x.Name) && x.Name != "security.selinux" { // which the system gives to every file
+				if err := setHostXattr(p, link, x.Name, nil, true); err != nil && !errors.Is(err, syscall.ENODATA) {
+					return err
+				}
+			}
+		}
+	}
+	for _, x := range want {
+		if !may(x.Name) {
+			l.left.Add(1)
+		} else if err := setHostXattr(p, link, x.Name, x.Value, false); errors.Is(err, syscall.EOPNOTSUPP) {
+			l.left.Add(1)
+		} else if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (l *ftLayout) settle(i *FileTreeInfo) error {
 	if i.Mode&0o400 != 0 {
 		return l.attrs(l.stage, i)
@@ -207008,6 +207546,7 @@ func (l *ftLayout) finish(skip []bool) error {
 			return err
 		}
 	}
+	l.res.LeftOut = l.left.Load()
 	return nil
 }
 
@@ -207313,7 +207852,7 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 
 // FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
 type FileTreeOp struct {
-	Op     string  `json:"op"` // mkdir, write, append, put, truncate, punch, rename, remove, link, symlink, clone, setattr
+	Op     string  `json:"op"` // mkdir, write, append, put, truncate, punch, rename, remove, link, symlink, clone, setattr, mknod, setxattr, removexattr
 	Path   string  `json:"path"`
 	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
 	Target string  `json:"target,omitempty"` // symlink
@@ -207329,11 +207868,16 @@ type FileTreeOp struct {
 	UID    *uint32 `json:"uid,omitempty"`
 	GID    *uint32 `json:"gid,omitempty"`
 
+	Type   string `json:"type,omitempty"`   // mknod: fifo, socket, character device or block device
+	Device uint64 `json:"device,omitempty"` // mknod: a device's number, as in stat(2)
+	Name   string `json:"name,omitempty"`   // setxattr, removexattr; the value is Text or Data
+
 	Chunks []FileTreePiece `json:"chunks,omitempty"`
 	// Names that are not UTF-8, which JSON text cannot hold, instead of Path, To and Target.
 	PathRaw   []byte `json:"path_base64,omitempty"`
 	ToRaw     []byte `json:"to_base64,omitempty"`
 	TargetRaw []byte `json:"target_base64,omitempty"`
+	NameRaw   []byte `json:"name_base64,omitempty"`
 
 	src io.Reader
 }
@@ -207378,7 +207922,7 @@ func ftAttrOp(path string, a FileTreeAttr) FileTreeOp {
 
 // Apply performs one change.
 func (t *FileTree) Apply(op *FileTreeOp) error {
-	for raw, to := range map[*[]byte]*string{&op.PathRaw: &op.Path, &op.ToRaw: &op.To, &op.TargetRaw: &op.Target} {
+	for raw, to := range map[*[]byte]*string{&op.PathRaw: &op.Path, &op.ToRaw: &op.To, &op.TargetRaw: &op.Target, &op.NameRaw: &op.Name} {
 		if len(*raw) > 0 {
 			*to = string(*raw)
 		}
@@ -207504,6 +208048,20 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 		return t.Clone(op.Path, op.To)
 	case "setattr":
 		return t.SetAttr(op.Path, a)
+	case "mknod":
+		for k := ftChar; k <= ftSock; k++ {
+			if ftTypes[k].name == op.Type {
+				return t.Mknod(op.Path, ftTypes[k].mode, or(0o644), op.Device)
+			}
+		}
+		return ftErr(op.Op, op.Path, fmt.Errorf("type %q: %w", op.Type, syscall.EINVAL))
+	case "setxattr":
+		if op.Text != nil {
+			return t.SetXattr(op.Path, op.Name, []byte(*op.Text))
+		}
+		return t.SetXattr(op.Path, op.Name, op.Data)
+	case "removexattr":
+		return t.RemoveXattr(op.Path, op.Name)
 	}
 	return ftErr("apply", op.Path, fmt.Errorf("unknown operation %q: %w", op.Op, syscall.EINVAL))
 }
@@ -207515,8 +208073,8 @@ Native file trees with immutable generations, on an offline store (-store DIR) o
 Trees are not buckets: no S3 request changes them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
   create                                  new empty tree
   import DIR                              new tree from a host directory
-  sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special);
-                                          on a server also -keep N, to drop older generations
+  sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special,
+                                          -no-xattrs); on a server also -keep N, to drop older generations
   export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream;
                                           from a server also -update, to change an existing directory (-delete)
   list | show TREE | generations TREE
@@ -207529,6 +208087,7 @@ Trees are not buckets: no S3 request changes them. Every command that changes a 
   mkdir [-p] TREE PATH | rm [-r] TREE PATH | mv TREE OLD NEW
   ln TREE OLD NEW | symlink TREE TARGET PATH | clone TREE OLD NEW
   setattr [-mode 0644] [-mtime TIME] [-uid N] [-gid N] TREE PATH
+  xattrs TREE PATH                        extended attributes, one JSON object per line, values in base64
   batch TREE                              operations from stdin, JSON lines, all or none
   fork TREE | delete TREE | retain -keep N TREE
   check TREE | digest TREE
@@ -207551,7 +208110,7 @@ var treeCommands = map[string]struct {
 }{
 	"create": {0, 0, true, true}, "import": {1, 1, true, true}, "sync": {2, 3, true, false}, "export": {1, 2, false, false},
 	"list": {0, 0, false, false}, "show": {1, 1, false, false}, "generations": {1, 1, false, false},
-	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "extents": {2, 2, false, false},
+	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "xattrs": {2, 2, false, false}, "extents": {2, 2, false, false},
 	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
 	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
 	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
@@ -207605,6 +208164,7 @@ func runTree(args []string) {
 	f.BoolVar(&a.owner, "owners", false, "export: set owners (needs the privilege)")
 	f.BoolVar(&a.sync.Checksum, "checksum", false, "sync: read files whose size and time are unchanged too")
 	f.BoolVar(&a.sync.SkipSpecial, "skip-special", false, "sync, import: leave out devices, sockets and FIFOs")
+	f.BoolVar(&a.sync.NoXattrs, "no-xattrs", false, "sync, import: do not look at extended attributes")
 	f.StringVar(&a.op.Mode, "mode", "", "octal permission bits")
 	f.StringVar(&a.op.Mtime, "mtime", "", "modification time, RFC 3339")
 	uid, gid := f.Int64("uid", -1, "owner"), f.Int64("gid", -1, "group")
@@ -207697,6 +208257,14 @@ func treeEdits(cmd string, args []string, a *treeArgs, in io.Reader) ([]FileTree
 		return nil, nil
 	}
 	return []FileTreeOp{op}, nil
+}
+
+func (r *FileTreeReader) showXattrs(path string, lines *json.Encoder) error {
+	xs, err := r.Xattrs(path)
+	for _, x := range xs {
+		err = errors.Join(err, lines.Encode(x))
+	}
+	return err
 }
 
 func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader, out io.Writer) error {
@@ -207803,6 +208371,8 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		})
 	case "stat":
 		return reader(func(r *FileTreeReader) error { return show(r.Stat(arg(1))) })
+	case "xattrs":
+		return reader(func(r *FileTreeReader) error { return r.showXattrs(arg(1), lines) })
 	case "extents", "cat":
 		return reader(func(r *FileTreeReader) error {
 			f, err := r.Open(arg(1))
@@ -207919,11 +208489,15 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 // with an extent row per chunk, whatever the length.
 //
 // Permission. The kernel checks modes and owners (default_permissions), and only
-// the mounting user may enter unless AllowOther is set. Set-id bits and devices
-// have no effect in a mount.
+// the mounting user may enter unless AllowOther is set. Set-id bits, capabilities and
+// devices have no effect in a mount.
 //
-// Not there: devices, FIFOs and sockets (EPERM), extended attributes and ACLs
-// (EOPNOTSUPP), preallocation (EOPNOTSUPP; the C library then writes zeros),
+// Extended attributes are served where the tree has some, or with Xattrs; before the
+// first write to a file the kernel then asks for its capabilities, which costs a
+// request, so other writable mounts say that they have none. ACLs are neither shown
+// nor taken, because nothing here would enforce them.
+//
+// Not there: ACLs (EOPNOTSUPP), preallocation (EOPNOTSUPP; the C library then writes zeros),
 // exchange and whiteout renames (EINVAL), O_TMPFILE. Access times are not kept;
 // the change time shown is the modification time once the kernel has forgotten its
 // own. st_blocks follows from the size, holes included. Locks hold between the
@@ -207944,6 +208518,7 @@ const (
 	fuseReaddir, fuseReleasedir, fuseFsyncdir, fuseCreate          = 28, 29, 30, 35
 	fuseDestroy, fuseIoctl, fuseBatchForget, fuseFallocate         = 38, 39, 42, 43
 	fuseReaddirplus, fuseRename2, fuseLseek, fuseCopyRange         = 44, 45, 46, 47
+	fuseSetxattr, fuseGetxattr, fuseListxattr, fuseRemovexattr     = 21, 22, 23, 24
 
 	fuseInHeader  = 40
 	fuseOutHeader = 16
@@ -207986,7 +208561,7 @@ var mountOwnMax = 256
 // fuseLeast is the length of each request's fixed part.
 var fuseLeast = map[uint32]int{fuseSetattr: 88, fuseMknod: 16, fuseMkdir: 8, fuseRename: 8, fuseLink: 8, fuseOpen: 8, fuseRead: 40,
 	fuseWrite: 40, fuseRelease: 24, fuseInit: 16, fuseReaddir: 40, fuseReleasedir: 24, fuseCreate: 16, fuseFallocate: 32, fuseReaddirplus: 40,
-	fuseRename2: 16, fuseLseek: 24, fuseCopyRange: 56}
+	fuseRename2: 16, fuseLseek: 24, fuseCopyRange: 56, fuseSetxattr: 8, fuseGetxattr: 8, fuseListxattr: 8}
 
 // mountFS is what a mount shows: inodes by number (1 is the root directory), as records of section 16za.
 type mountFS interface {
@@ -207998,6 +208573,7 @@ type mountFS interface {
 	// around widens [off, end) of a file to the chunks it touches.
 	around(ino uint64, off, end int64) (int64, int64, error)
 	seek(ino uint64, off int64, hole bool) (int64, error)
+	xattrs(ino uint64) ([]FileTreeXattr, error)
 	files() int64
 	close() error
 }
@@ -208127,6 +208703,21 @@ func (m *mountTree) seek(ino uint64, off int64, hole bool) (at int64, err error)
 		return nil
 	})
 	return at, err
+}
+
+func (m *mountTree) xattrs(ino uint64) (out []FileTreeXattr, err error) {
+	err = m.view(func() error {
+		if _, err := m.st.alive(ino); err != nil {
+			return err
+		}
+		v := &m.st.view
+		if m.w != nil {
+			v = m.w.meant(ino)
+		}
+		out, err = v.xattrs(ino)
+		return err
+	})
+	return out, err
 }
 
 func (m *mountTree) files() (n int64) {
@@ -208457,6 +209048,8 @@ func (m *mountSnap) around(ino uint64, off, end int64) (int64, int64, error) {
 	return off, end, nil
 }
 
+func (m *mountSnap) xattrs(uint64) ([]FileTreeXattr, error) { return nil, nil }
+
 func (m *mountSnap) seek(uint64, int64, bool) (int64, error) { return 0, syscall.ENOSYS }
 func (m *mountSnap) files() int64                            { return int64(len(m.nodes)) }
 func (m *mountSnap) close() error                            { return m.p.v.Close() }
@@ -208468,6 +209061,7 @@ type MountOptions struct {
 	Writable   bool          // a tree only: its writer, not a pinned generation
 	Commit     time.Duration // writable: the longest time between commits without an fsync (0: only at the end)
 	History    bool          // writable: keep every generation the mount commits
+	Xattrs     bool          // writable: take extended attributes though the tree has none yet
 	AllowOther bool          // let users other than the mounting one in, as far as modes allow
 	Catalog    bool          // a snapshot: keys that cannot be files go to .zeros3/ instead of refusing the mount
 }
@@ -208497,6 +209091,7 @@ type Mount struct {
 	gate             sync.RWMutex // held shared by requests at work
 	ended            bool         // under gate: the source is closed
 	tending          sync.WaitGroup
+	xattr            bool // extended attributes are served
 }
 
 // mountDir is an open directory. Position 1 is after ".", 2 after "..", 2+k after the k-th name; the names given so
@@ -208550,10 +209145,13 @@ func (o *fuseOut) u64(v ...uint64) {
 }
 
 func (o *fuseOut) attr(ino uint64, in *ftInode) {
-	mode := in.mode | map[uint8]uint32{ftFile: syscall.S_IFREG, ftDir: syscall.S_IFDIR, ftLink: syscall.S_IFLNK}[in.typ]
+	mode, dev := in.mode|ftTypes[in.typ].stat, uint32(0)
+	if in.typ == ftChar || in.typ == ftBlock {
+		dev = uint32(in.parent)
+	}
 	sec := uint64(in.sec)
 	o.u64(ino, uint64(in.size), uint64(in.size+511)/512, sec, sec, sec)
-	o.u32(in.nsec, in.nsec, in.nsec, mode, in.nlink, in.uid, in.gid, 0, 64<<10, 0)
+	o.u32(in.nsec, in.nsec, in.nsec, mode, in.nlink, in.uid, in.gid, dev, 64<<10, 0)
 }
 
 func (o *fuseOut) attrs(ino uint64, in *ftInode) {
@@ -208689,6 +209287,18 @@ func (m *Mount) answer(r *fuseReq) (out fuseOut, err error) {
 		if m.w == nil {
 			return nil, nil
 		}
+	case fuseGetxattr, fuseListxattr:
+		if !m.xattr {
+			return nil, syscall.ENOSYS // the kernel does not ask again, which spares every write a question
+		}
+		return m.readXattr(r)
+	case fuseSetxattr, fuseRemovexattr:
+		if !m.xattr {
+			return nil, syscall.ENOSYS
+		}
+		if m.w == nil {
+			return nil, syscall.EROFS
+		}
 	case fuseSetattr, fuseMknod, fuseMkdir, fuseSymlink, fuseUnlink, fuseRmdir, fuseRename, fuseRename2, fuseLink, fuseCreate, fuseWrite,
 		fuseFallocate, fuseCopyRange, fuseFsync, fuseFsyncdir:
 		if m.w == nil {
@@ -208742,6 +209352,14 @@ func (m *Mount) change(r *fuseReq) (out fuseOut, err error) {
 		n, err := r.names(16, 1)
 		if err != nil {
 			return nil, err
+		}
+		for k := uint8(ftChar); k <= ftSock; k++ {
+			if in := (ftInode{typ: k, mode: r.u32(0) & 0o7777}); r.u32(0)&syscall.S_IFMT == ftTypes[k].stat {
+				if k == ftChar || k == ftBlock {
+					in.parent = uint64(r.u32(4))
+				}
+				return make1(n[0], in)
+			}
 		}
 		if typ := r.u32(0) & syscall.S_IFMT; typ != 0 && typ != syscall.S_IFREG {
 			return nil, syscall.EPERM
@@ -208950,8 +209568,89 @@ func (m *Mount) change(r *fuseReq) (out fuseOut, err error) {
 		return out, err
 	case fuseFsync, fuseFsyncdir:
 		return nil, m.commit()
+	case fuseSetxattr:
+		name, value, ok := strings.Cut(string(r.b[8:]), "\x00")
+		if n := int(r.u32(0)); !ok || n > len(value) {
+			return nil, syscall.EIO
+		} else {
+			value = value[:n]
+		}
+		if !mountXattr(name) {
+			return nil, syscall.EOPNOTSUPP
+		}
+		const create, replace = 1, 2
+		return nil, t.write(func() error {
+			if _, err := t.st.alive(r.node); err != nil {
+				return err
+			}
+			_, have, err := t.meant(r.node).get(ftXattrKey(r.node, name))
+			switch how := r.u32(4); {
+			case err != nil:
+				return err
+			case have && how&create != 0:
+				return syscall.EEXIST
+			case !have && how&replace != 0:
+				return syscall.ENODATA
+			}
+			return t.setXattr(r.node, name, []byte(value))
+		})
+	case fuseRemovexattr:
+		n, err := r.names(0, 1)
+		if err == nil && !mountXattr(n[0]) {
+			err = syscall.EOPNOTSUPP
+		}
+		if err != nil {
+			return nil, err
+		}
+		return nil, t.write(func() error {
+			if _, err := t.st.alive(r.node); err != nil {
+				return err
+			}
+			return t.dropXattr(r.node, n[0])
+		})
 	}
 	return nil, nil
+}
+
+// mountXattr: which attributes a mount shows and takes. ACLs are a promise to enforce them, which a mount does not.
+func mountXattr(name string) bool { return !strings.HasPrefix(name, "system.") }
+
+func (m *Mount) readXattr(r *fuseReq) (fuseOut, error) {
+	xs, err := m.fs.xattrs(r.node)
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	if r.op == fuseListxattr {
+		for _, x := range xs {
+			if mountXattr(x.Name) {
+				out = append(append(out, x.Name...), 0)
+			}
+		}
+	} else {
+		n, err := r.names(8, 1)
+		if err != nil {
+			return nil, err
+		}
+		if !mountXattr(n[0]) {
+			return nil, syscall.EOPNOTSUPP
+		}
+		i, ok := slices.BinarySearchFunc(xs, n[0], func(x FileTreeXattr, n string) int { return strings.Compare(x.Name, n) })
+		if !ok {
+			return nil, syscall.ENODATA
+		}
+		out = xs[i].Value
+	}
+	reply := make(fuseOut, fuseOutHeader, fuseOutHeader+8+len(out))
+	switch room := int(r.u32(0)); {
+	case room == 0: // only the size is asked for
+		reply.u32(uint32(len(out)), 0)
+	case room < len(out):
+		return nil, syscall.ERANGE
+	default:
+		reply = append(reply, out...)
+	}
+	return reply, nil
 }
 
 func (m *Mount) setAttr(r *fuseReq) (fuseOut, error) {
@@ -209093,7 +209792,7 @@ func (m *Mount) readDir(r *fuseReq) (fuseOut, error) {
 			}
 		}
 		out.u64(ino, next)
-		out.u32(uint32(len(name)), map[uint8]uint32{ftFile: 8, ftDir: 4, ftLink: 10}[typ])
+		out.u32(uint32(len(name)), ftTypes[typ].ent)
 		out = append(out, name...)
 		out = append(out, make([]byte, -len(name)&7)...)
 		return nil
@@ -209282,6 +209981,7 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 			}
 			t.own = map[uint64]bool{}
 			m.w, m.fs = t, &mountTree{st: &t.st, view: t.read, w: t}
+			m.xattr = opt.Xattrs || t.meta
 			return m, nil
 		}
 		r, err := s.FileTreeOpenReader(id, gen)
@@ -209289,6 +209989,7 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 			return nil, err
 		}
 		m.fs = &mountTree{st: &r.st, r: r, view: func(fn func() error) error { defer s.beginRead()(); return fn() }}
+		m.xattr = r.root.meta
 	case "snapshot":
 		id, prefix, _ := strings.Cut(id, "/")
 		if opt.Writable {
@@ -209563,6 +210264,7 @@ func runMount(args []string) {
 	var opt MountOptions
 	f.BoolVar(&opt.Writable, "rw", false, "a tree: allow changes, committed as new generations")
 	f.DurationVar(&opt.Commit, "commit", mountCommitEvery, "-rw: longest time between commits without an fsync (0: only fsync and the end commit)")
+	f.BoolVar(&opt.Xattrs, "xattrs", false, "-rw: take extended attributes in a tree that has none yet (each write then costs a further request)")
 	f.BoolVar(&opt.History, "history", false, "-rw: keep every committed generation, not only the last")
 	f.BoolVar(&opt.AllowOther, "allow-other", false, "let other users in, as far as the files' modes allow")
 	f.BoolVar(&opt.Catalog, "catalog", false, "a snapshot: put keys that cannot be files into .zeros3/ instead of refusing")
@@ -209732,12 +210434,13 @@ func (m *Mount) Abandon() {
 // =============================================================================
 
 const (
-	ftWeaveFeature = "treeweave"
-	ftMaxLanes     = 64
-	ftMaxSources   = 1024
-	ftMaxWoven     = int64(64 << 20) // bytes of one woven extent
-	ftMaxWeaveRow  = 24 << 10        // bytes of its row that a writer accepts
-	archiveWoven   = "woven"         // the archive feature
+	ftWeaveFeature  = "treeweave"
+	ftMaxLanes      = 64
+	ftMaxSources    = 1024
+	ftMaxWoven      = int64(64 << 20) // bytes of one woven extent
+	ftMaxWeaveRow   = 24 << 10        // bytes of its row that a writer accepts
+	archiveWoven    = "woven"         // the archive feature
+	archiveTreeMeta = "treemeta"      // and that of special files and extended attributes
 )
 
 type ftLane struct{ run, stride, start int64 }
@@ -222817,7 +223520,7 @@ func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int) (pa
 			if typ == ftDir {
 				name += "/"
 			}
-			if typ != ftLink && !skip(base+name) {
+			if (typ == ftDir || typ == ftFile) && !skip(base+name) {
 				in = append(in, entry{name, typ, ino})
 			}
 			return nil
@@ -224356,6 +225059,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	if t.l, err = t.r.layOut("", t.stage, cfg.Owners, false, cfg.Files); err != nil {
 		return res, err
 	}
+	t.l.reuse = true
 	if old != nil && !cfg.Delete {
 		if err := t.extra(out); err != nil {
 			return res, err
@@ -224544,6 +225248,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	}
 	t.res.Millis.Write = lap()
 	t.res.Tree, t.res.Generation, t.res.Commitment = t.r.root.Tree, t.r.root.Gen, hex.EncodeToString(t.r.root.commit[:])
+	t.l.res.LeftOut = t.l.left.Load()
 	t.res.FileTreeExportResult = t.l.res
 	t.res.Written = t.written.Load()
 	t.res.Wire, t.res.Index = cfg.Source.counts()
@@ -239645,6 +240350,10 @@ func writeTreeError(w http.ResponseWriter, err error) {
 		{syscall.ELOOP, http.StatusBadRequest, "IsASymbolicLink"},
 		{syscall.EPERM, http.StatusBadRequest, "InvalidArgument"},
 		{syscall.EFBIG, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.E2BIG, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.ERANGE, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.ENXIO, http.StatusBadRequest, "IsASpecialFile"},
+		{syscall.ENODATA, http.StatusNotFound, "NoSuchAttribute"},
 		{syscall.ENAMETOOLONG, http.StatusBadRequest, "InvalidArgument"},
 	} {
 		if errors.As(err, &pe) && errors.Is(err, c.err) {
@@ -240204,7 +240913,7 @@ func (w *treeWork) each(fn func(op *FileTreeOp) error) error {
 	for _, x := range []struct {
 		s   *string
 		raw *[]byte
-	}{{&op.Path, &op.PathRaw}, {&op.To, &op.ToRaw}, {&op.Target, &op.TargetRaw}} {
+	}{{&op.Path, &op.PathRaw}, {&op.To, &op.ToRaw}, {&op.Target, &op.TargetRaw}, {&op.Name, &op.NameRaw}} {
 		if !utf8.ValidString(*x.s) {
 			*x.raw, *x.s = []byte(*x.s), ""
 		}
@@ -240417,7 +241126,7 @@ func (d *treeSend) try(cfg *treeSyncConfig, create bool, res *TreeSyncResult) (a
 		if t.head = r.root; cfg.Expect != 0 && r.root.Gen != cfg.Expect {
 			return false, fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, r.root.Gen, cfg.Expect)
 		}
-		t.st, t.nextIno, t.counts = r.st, r.root.nextIno, r.root.Counts
+		t.st, t.nextIno, t.counts, t.meta = r.st, r.root.nextIno, r.root.Counts, r.root.meta
 		q.Set("expect", fmt.Sprint(r.root.Gen))
 		q.Set("commitment", hex.EncodeToString(r.root.commit[:]))
 	}
@@ -240717,6 +241426,8 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 			}
 			return f.Extents(func(e FileTreeExtent) error { return lines.Encode(e) })
 		})
+	case "xattrs":
+		return reader(func(r *FileTreeReader) error { return r.showXattrs(arg(1), lines) })
 	case "check":
 		return reader(func(r *FileTreeReader) error { return ckShow(out, r.root) }) // load has checked it
 	case "cat":

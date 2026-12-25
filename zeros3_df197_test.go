@@ -669,9 +669,6 @@ func TestDF197LostAndGone(t *testing.T) {
 	}
 	mustOK(t, syscall.Mkfifo(filepath.Join(h.dir, "pipe"), 0o644))
 	cfg.Expect = 4
-	if _, err := syncTreeTo(cfg); err == nil || !strings.Contains(err.Error(), "FIFO") {
-		t.Fatal(err)
-	}
 	if g, err := s.FileTreeRootAt(r.Tree, 0); err != nil || g.Gen != 4 {
 		t.Fatal(g, err)
 	}
