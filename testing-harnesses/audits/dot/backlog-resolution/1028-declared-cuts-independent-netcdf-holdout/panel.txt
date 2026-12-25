@@ -1,0 +1,32 @@
+=== RUN   TestBacklogDeclaredCuts1028
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/0-ordinary
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=0 mode=ordinary input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=259 src_unique=259 src_unique_bytes=19018028 view_records=34 view_reused=0 align_reused=0 union_records=293 union_logical=19986620 view_new=968592 put_ns=98796607 align_ns=0 view_ns=11397363 store_file_bytes=20021668 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/0-align
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=0 mode=align input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=1009 union_logical=38030424 view_new=512 put_ns=59325413 align_ns=114354153 view_ns=8617130 store_file_bytes=38145028 store_files=10
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/0-declared
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=0 mode=declared input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=750 union_logical=19012396 view_new=512 put_ns=63550142 align_ns=0 view_ns=14149682 store_file_bytes=19099349 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/1-align
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=1 mode=align input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=1009 union_logical=38030424 view_new=512 put_ns=64134685 align_ns=119043287 view_ns=5904527 store_file_bytes=38145026 store_files=10
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/1-declared
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=1 mode=declared input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=750 union_logical=19012396 view_new=512 put_ns=61944378 align_ns=0 view_ns=11733579 store_file_bytes=19099348 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/1-ordinary
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=1 mode=ordinary input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=259 src_unique=259 src_unique_bytes=19018028 view_records=34 view_reused=0 align_reused=0 union_records=293 union_logical=19986620 view_new=968592 put_ns=77534901 align_ns=0 view_ns=9547443 store_file_bytes=20021668 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/2-declared
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=2 mode=declared input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=750 union_logical=19012396 view_new=512 put_ns=73342775 align_ns=0 view_ns=7478464 store_file_bytes=19099349 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/2-ordinary
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=2 mode=ordinary input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=259 src_unique=259 src_unique_bytes=19018028 view_records=34 view_reused=0 align_reused=0 union_records=293 union_logical=19986620 view_new=968592 put_ns=69686138 align_ns=0 view_ns=12794822 store_file_bytes=20021668 store_files=9
+=== RUN   TestBacklogDeclaredCuts1028/ersstv5.nc/2-align
+    zeros3_backlog_declaredcuts1028_test.go:71: declared1028 source=ersstv5.nc trial=2 mode=align input=19018028 catalog=1248 eligible=648 selected_ranges=64 view=968592 src_records=752 src_unique=749 src_unique_bytes=19011884 view_records=34 view_reused=968080 align_reused=0 union_records=1009 union_logical=38030424 view_new=512 put_ns=65716469 align_ns=121730942 view_ns=6598094 store_file_bytes=38145028 store_files=10
+--- PASS: TestBacklogDeclaredCuts1028 (5.33s)
+    --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc (5.33s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/0-ordinary (0.40s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/0-align (0.50s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/0-declared (1.28s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/1-align (0.53s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/1-declared (0.37s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/1-ordinary (0.34s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/2-declared (0.34s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/2-ordinary (1.03s)
+        --- PASS: TestBacklogDeclaredCuts1028/ersstv5.nc/2-align (0.51s)
+PASS
