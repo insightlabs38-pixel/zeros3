@@ -1,0 +1,5 @@
+# 416: Native object-shared volume geometry tradeoffs
+
+Exact owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Held policy result. DF140/148 actual native object-to-volume import with current extents sharing, two genuine8MiB ELF/CLDR objects and four native block geometries4/16/64/256KiB; actual 32 unaligned 4KiB writes and two retained generations. All full and 48 rotated independent 4KiB/1MiB requests exact, previous generation retained, reopen/deep. ELF initial added physical155.6/163.8/131.1/118.8KB but subsequent history114.7/73.7/106.5/524.3KB. CLDR initial4.1/45.1/53.2/49.2KB, history41/57/37/41KB (base physical itself differs by24.6KB across arms, inspect within-arm deltas). Post-edit 48 unaligned4KiB native read allocation ELF.547→12.616MB and CLDR.511→12.616MB from4 to256KiB; wall .54→6.05ms and .36→3.60ms. Small-block ordinary default valuable, larger geometry may reduce initial metadata but raises read scratch and sparse-edit cost. No auto geometry/default change. Native clipped-byte read reference418 addresses one independent cause.
+
+Reproduce exact owner and test, Go1.27 GOMAXPROCS=2, fixture root ZEROS3_BACKLOG_251_ROOT.

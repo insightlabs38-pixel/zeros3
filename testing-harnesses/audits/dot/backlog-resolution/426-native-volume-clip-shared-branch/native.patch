@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166,10 +166,10 @@
+ //   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   173628    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175948    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180695    CLI dispatch, HTTP server/startup, and main
++//   201383    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "a425d09907df02bbc9a90cc67a66575218b9faf74be6a4f920bbf60d44c33568"
+ 
+ // END rgProducerSource
+ 
+@@ -170369,6 +170369,12 @@
+ // through the serving reader, which coalesces neighbouring pack records and verifies every chunk against its digest;
+ // a chunk that several near rows name is read once, and a single row reads only its part when the record allows it.
+ func (v *volView) readBlocks(p []byte, b0 uint64, rows []volRow) error {
++	return v.readBlocksAt(p, b0, 0, rows, false)
++}
++
++// readBlocksAt clips only the requested bytes for an unaligned committed read.
++// Both variants use the same verified native stream/scatter path.
++func (v *volView) readBlocksAt(p []byte, b0 uint64, off int64, rows []volRow, clip bool) error {
+ 	type piece struct {
+ 		src, n, dst int64 // src: in the stream of chunks
+ 	}
+@@ -170382,10 +170388,21 @@
+ 			continue
+ 		}
+ 		o, n := int64(r.start-b0)<<v.geo.blockLog, r.bytes()
++		rowOff, whole := int64(r.off), r.whole()
++		if clip {
++			rowStart := int64(r.start) << v.geo.blockLog
++			lo, hi := max(off, rowStart), min(off+int64(len(p)), rowStart+n)
++			if lo >= hi {
++				continue
++			}
++			whole = whole && lo == rowStart && hi == rowStart+n
++			rowOff += lo - rowStart
++			o, n = lo-off, hi-lo
++		}
+ 		clear(p[pos:o])
+ 		pos = o + n
+ 		k := len(sm.ends)
+-		if !r.whole() { // its other parts are near, if any
++		if !whole { // its other parts are near, if any
+ 			for j := k - 1; j >= max(0, k-8); j-- {
+ 				if sm.sum(j) == r.sum {
+ 					k = j
+@@ -170397,7 +170414,7 @@
+ 			total += int64(r.clen)
+ 			sm.sums, sm.ends = append(sm.sums, r.sum[:]...), append(sm.ends, total)
+ 		}
+-		x := piece{sm.start(k) + int64(r.off), n, o}
++		x := piece{sm.start(k) + rowOff, n, o}
+ 		sorted = sorted && (len(pieces) == 0 || pieces[len(pieces)-1].src <= x.src)
+ 		pieces = append(pieces, x)
+ 	}
+@@ -170537,6 +170554,10 @@
+ 			if err := v.readBlocks(p[:n], b0, rows); err != nil {
+ 				return err
+ 			}
++		} else if patch == nil {
++			if err := v.readBlocksAt(p[:n], b0, off, rows, true); err != nil {
++				return err
++			}
+ 		} else {
+ 			buf := make([]byte, int64(b1-b0)<<v.geo.blockLog)
+ 			if err := v.readBlocks(buf, b0, rows); err != nil {

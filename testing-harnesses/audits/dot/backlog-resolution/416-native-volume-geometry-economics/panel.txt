@@ -1,0 +1,107 @@
+=== RUN   TestBacklogVolumeGeometry416
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=0 reads=48 wall=549.351µs alloc=536272
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=1 reads=48 wall=370.15µs alloc=607056
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=2 reads=48 wall=154.524µs alloc=439232
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=0 reads=48 wall=18.40185ms alloc=53127648
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=1 reads=48 wall=14.558016ms alloc=51336488
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=2 reads=48 wall=15.14859ms alloc=51262224
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=0 reads=48 wall=995.665µs alloc=547024
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=1 reads=48 wall=541.569µs alloc=584912
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=2 reads=48 wall=250.549µs alloc=439200
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=0 reads=48 wall=34.294762ms alloc=54797736
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=1 reads=48 wall=27.393916ms alloc=52380856
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=2 reads=48 wall=19.525536ms alloc=51626256
+    zeros3_backlog_volumegeometry416_test.go:147: family=ELF block=4096 source_logical=3443750 source_allocated=3469312 initial_added_logical=150306 initial_added_allocated=155648 history_added_logical=112907 history_added_allocated=114688 import=80.768526ms edit=2.602075ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=0 reads=48 wall=815.814µs alloc=1249888
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=1 reads=48 wall=1.477695ms alloc=1523112
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=2 reads=48 wall=344.701µs alloc=1042400
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=0 reads=48 wall=83.394371ms alloc=53847072
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=1 reads=48 wall=814.903064ms alloc=51737912
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=2 reads=48 wall=73.163173ms alloc=51614960
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=0 reads=48 wall=1.481788ms alloc=1243504
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=1 reads=48 wall=3.086978ms alloc=1523952
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=2 reads=48 wall=1.897617ms alloc=1042592
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=0 reads=48 wall=52.990149ms alloc=55186312
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=1 reads=48 wall=20.5516ms alloc=51884536
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=2 reads=48 wall=23.987531ms alloc=51664880
+    zeros3_backlog_volumegeometry416_test.go:147: family=ELF block=16384 source_logical=3443750 source_allocated=3469312 initial_added_logical=159634 initial_added_allocated=163840 history_added_logical=71635 history_added_allocated=73728 import=98.388826ms edit=3.404775ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=0 reads=48 wall=3.952804ms alloc=3815528
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=1 reads=48 wall=2.93801ms alloc=5721824
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=2 reads=48 wall=923.435µs alloc=3407280
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=0 reads=48 wall=26.225424ms alloc=56257992
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=1 reads=48 wall=20.22763ms alloc=54380440
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=2 reads=48 wall=15.482158ms alloc=53726160
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=0 reads=48 wall=18.130281ms alloc=3902008
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=1 reads=48 wall=18.9459ms alloc=6462984
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=2 reads=48 wall=3.657444ms alloc=3378048
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=0 reads=48 wall=50.066471ms alloc=56911792
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=1 reads=48 wall=24.018448ms alloc=53853208
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=2 reads=48 wall=17.979363ms alloc=53772496
+    zeros3_backlog_volumegeometry416_test.go:147: family=ELF block=65536 source_logical=3443751 source_allocated=3469312 initial_added_logical=126860 initial_added_allocated=131072 history_added_logical=102967 history_added_allocated=106496 import=813.240542ms edit=3.799693ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=0 reads=48 wall=8.203573ms alloc=17625216
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=1 reads=48 wall=2.798301ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=2 reads=48 wall=3.041819ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=0 reads=48 wall=24.532631ms alloc=64719528
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=1 reads=48 wall=16.081794ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=2 reads=48 wall=22.095817ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=0 reads=48 wall=8.765533ms alloc=18084936
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=1 reads=48 wall=6.046202ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=2 reads=48 wall=2.383614ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=0 reads=48 wall=16.263999ms alloc=64129344
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=1 reads=48 wall=15.168022ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=2 reads=48 wall=14.730677ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:147: family=ELF block=262144 source_logical=3443751 source_allocated=3469312 initial_added_logical=116879 initial_added_allocated=118784 history_added_logical=520377 history_added_allocated=524288 import=52.478036ms edit=41.615057ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=0 reads=48 wall=832.799µs alloc=668240
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=1 reads=48 wall=229.817µs alloc=455536
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=4096 rep=2 reads=48 wall=186.713µs alloc=437312
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=0 reads=48 wall=29.195552ms alloc=51788792
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=1 reads=48 wall=13.576773ms alloc=50984368
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=4096 gen=1 size=1048576 rep=2 reads=48 wall=27.096048ms alloc=50984368
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=0 reads=48 wall=403.28µs alloc=510864
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=1 reads=48 wall=355.908µs alloc=638224
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=4096 rep=2 reads=48 wall=148.144µs alloc=437280
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=0 reads=48 wall=25.292047ms alloc=53455160
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=1 reads=48 wall=17.377518ms alloc=51198216
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=4096 gen=2 size=1048576 rep=2 reads=48 wall=11.846086ms alloc=51172432
+    zeros3_backlog_volumegeometry416_test.go:147: family=CLDR block=4096 source_logical=405892 source_allocated=430080 initial_added_logical=-837 initial_added_allocated=4096 history_added_logical=37470 history_added_allocated=40960 import=36.067119ms edit=1.824112ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=0 reads=48 wall=1.057098ms alloc=1135984
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=1 reads=48 wall=2.678969ms alloc=1333552
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=4096 rep=2 reads=48 wall=2.144952ms alloc=1040640
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=0 reads=48 wall=27.708864ms alloc=52768808
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=1 reads=48 wall=27.002207ms alloc=51368240
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=16384 gen=1 size=1048576 rep=2 reads=48 wall=23.701136ms alloc=51368240
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=0 reads=48 wall=612.636µs alloc=1181632
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=1 reads=48 wall=463.551µs alloc=1313728
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=4096 rep=2 reads=48 wall=216.196µs alloc=1040512
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=0 reads=48 wall=21.67204ms alloc=54577592
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=1 reads=48 wall=32.238892ms alloc=51691832
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=16384 gen=2 size=1048576 rep=2 reads=48 wall=15.625018ms alloc=51515888
+    zeros3_backlog_volumegeometry416_test.go:147: family=CLDR block=16384 source_logical=379133 source_allocated=405504 initial_added_logical=40790 initial_added_allocated=45056 history_added_logical=51691 history_added_allocated=57344 import=31.436209ms edit=1.471844ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=0 reads=48 wall=2.514831ms alloc=3613664
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=1 reads=48 wall=1.920173ms alloc=4582744
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=4096 rep=2 reads=48 wall=965.419µs alloc=3382112
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=0 reads=48 wall=21.360468ms alloc=54799128
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=1 reads=48 wall=15.518182ms alloc=53714256
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=65536 gen=1 size=1048576 rep=2 reads=48 wall=19.347496ms alloc=53714256
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=0 reads=48 wall=2.285346ms alloc=3835680
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=1 reads=48 wall=2.771871ms alloc=5411744
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=4096 rep=2 reads=48 wall=541.829µs alloc=3380448
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=0 reads=48 wall=18.484506ms alloc=56334584
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=1 reads=48 wall=13.834957ms alloc=53740016
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=65536 gen=2 size=1048576 rep=2 reads=48 wall=16.878738ms alloc=53740016
+    zeros3_backlog_volumegeometry416_test.go:147: family=CLDR block=65536 source_logical=379131 source_allocated=405504 initial_added_logical=50568 initial_added_allocated=53248 history_added_logical=34353 history_added_allocated=36864 import=40.721344ms edit=9.291765ms
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=0 reads=48 wall=7.866195ms alloc=17777864
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=1 reads=48 wall=1.454237ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=4096 rep=2 reads=48 wall=1.622281ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=0 reads=48 wall=22.029744ms alloc=64189528
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=1 reads=48 wall=26.639033ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:117: geometry=262144 gen=1 size=1048576 rep=2 reads=48 wall=17.754124ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=0 reads=48 wall=8.799213ms alloc=17852072
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=1 reads=48 wall=2.728525ms alloc=12615936
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=4096 rep=2 reads=48 wall=3.600643ms alloc=12615952
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=0 reads=48 wall=24.711088ms alloc=64744768
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=1 reads=48 wall=30.266246ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:144: geometry=262144 gen=2 size=1048576 rep=2 reads=48 wall=32.099047ms alloc=63030928
+    zeros3_backlog_volumegeometry416_test.go:147: family=CLDR block=262144 source_logical=379133 source_allocated=405504 initial_added_logical=47323 initial_added_allocated=49152 history_added_logical=34542 history_added_allocated=40960 import=30.436145ms edit=11.94975ms
+--- PASS: TestBacklogVolumeGeometry416 (55.60s)
+PASS

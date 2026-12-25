@@ -1,0 +1,45 @@
+=== RUN   TestBacklogVolumeClip426AlignedHoldout
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=0 native=false reads=24 cpu=90.708ms wall=90.170364ms alloc=6814080
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=0 native=true reads=24 cpu=106.982ms wall=104.599256ms alloc=3126360
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=1 native=true reads=24 cpu=88.174ms wall=86.943547ms alloc=1815624
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=1 native=false reads=24 cpu=113.755ms wall=112.357821ms alloc=3126344
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=2 native=false reads=24 cpu=90.857ms wall=90.361033ms alloc=3126344
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=2 native=true reads=24 cpu=109.516ms wall=108.878978ms alloc=3126344
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=3 native=true reads=24 cpu=102.431ms wall=100.742285ms alloc=3126360
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=3 native=false reads=24 cpu=104.21ms wall=103.602411ms alloc=1815624
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=4 native=false reads=24 cpu=102.897ms wall=101.880299ms alloc=1815640
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=4 native=true reads=24 cpu=106.367ms wall=104.190798ms alloc=1815640
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=5 native=true reads=24 cpu=106.802ms wall=105.266123ms alloc=1815624
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=5 native=false reads=24 cpu=90.229ms wall=89.718608ms alloc=3126360
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=6 native=false reads=24 cpu=95.379ms wall=94.853167ms alloc=3126344
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=4096 rows=250 rep=6 native=true reads=24 cpu=86.628ms wall=85.301101ms alloc=3126344
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=0 native=false reads=24 cpu=115.79ms wall=113.001038ms alloc=8797992
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=0 native=true reads=24 cpu=1.000192s wall=956.195263ms alloc=4851016
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=1 native=true reads=24 cpu=120.708ms wall=116.739624ms alloc=656744
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=1 native=false reads=24 cpu=100.793ms wall=98.115105ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=2 native=false reads=24 cpu=95.465ms wall=94.793614ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=2 native=true reads=24 cpu=138.896ms wall=136.568306ms alloc=4851032
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=3 native=true reads=24 cpu=111.28ms wall=109.296918ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=3 native=false reads=24 cpu=117.901ms wall=112.674428ms alloc=656728
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=4 native=false reads=24 cpu=116.929ms wall=118.102968ms alloc=4851016
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=4 native=true reads=24 cpu=112.423ms wall=111.70187ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=5 native=true reads=24 cpu=125.083ms wall=122.909062ms alloc=4851016
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=5 native=false reads=24 cpu=109.366ms wall=107.578186ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=6 native=false reads=24 cpu=112.983ms wall=111.488594ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=65536 rows=64 rep=6 native=true reads=24 cpu=113.77ms wall=111.315255ms alloc=656712
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=0 native=false reads=24 cpu=45.287ms wall=44.987343ms alloc=8464648
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=0 native=true reads=24 cpu=4.02ms wall=3.632976ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=1 native=true reads=24 cpu=3.071ms wall=3.064518ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=1 native=false reads=24 cpu=6.103ms wall=5.038631ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=2 native=false reads=24 cpu=4.264ms wall=3.980247ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=2 native=true reads=24 cpu=4.379ms wall=3.958759ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=3 native=true reads=24 cpu=3.022ms wall=2.925669ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=3 native=false reads=24 cpu=3.67ms wall=3.627628ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=4 native=false reads=24 cpu=3.503ms wall=3.499014ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=4 native=true reads=24 cpu=2.97ms wall=2.91981ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=5 native=true reads=24 cpu=2.806ms wall=2.776914ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=5 native=false reads=24 cpu=2.916ms wall=2.909403ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=6 native=false reads=24 cpu=3.357ms wall=3.184158ms alloc=60480
+    zeros3_backlog_volumeclip426_aligned_test.go:65: geometry=262144 rows=16 rep=6 native=true reads=24 cpu=3.146ms wall=3.142596ms alloc=60480
+--- PASS: TestBacklogVolumeClip426AlignedHoldout (4.08s)
+PASS

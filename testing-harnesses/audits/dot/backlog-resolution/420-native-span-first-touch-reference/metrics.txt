@@ -1,0 +1,8 @@
+('archive', 'aligned-hot', '4096') median_ms=0.629->0.704 median_alloc=717800->717800 hits=[74, 72, 72]->[72, 70, 73]
+('archive', 'aligned-hot', '64') median_ms=0.510->0.452 median_alloc=291976->244832 hits=[70, 68, 68]->[72, 70, 72]
+('archive', 'cold-unaligned', '4096') median_ms=17.690->11.921 median_alloc=1503744->1106112 hits=[0, 0, 0]->[0, 0, 0]
+('archive', 'cold-unaligned', '64') median_ms=2.391->3.706 median_alloc=354840->346600 hits=[0, 0, 0]->[0, 0, 0]
+('materialized', 'aligned-hot', '4096') median_ms=0.412->0.498 median_alloc=838696->824424 hits=[0, 33, 4]->[6, 8, 8]
+('materialized', 'aligned-hot', '64') median_ms=0.909->0.326 median_alloc=371496->418976 hits=[23, 30, 8]->[2, 22, 2]
+('materialized', 'cold-unaligned', '4096') median_ms=0.599->0.450 median_alloc=860928->460800 hits=[0, 0, 0]->[0, 0, 0]
+('materialized', 'cold-unaligned', '64') median_ms=0.292->1.064 median_alloc=90408->82552 hits=[0, 0, 0]->[0, 0, 0]

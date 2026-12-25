@@ -1,0 +1,147 @@
+=== RUN   TestBacklogVolumeRecent423
+=== RUN   TestBacklogVolumeRecent423/Go/periodic
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=periodic lane=initial actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=false rep=0 wall=16.028149ms alloc=403864
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=true rep=0 wall=4.302105ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=true rep=1 wall=6.099228ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=false rep=1 wall=12.927502ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=false rep=2 wall=36.599151ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=initial candidate=true rep=2 wall=16.564939ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=periodic lane=packed actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=false rep=0 wall=10.085332ms alloc=424528
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=true rep=0 wall=11.159578ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=true rep=1 wall=9.527524ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=false rep=1 wall=13.246304ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=false rep=2 wall=18.544302ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=periodic lane=packed candidate=true rep=2 wall=6.130365ms alloc=116096
+=== RUN   TestBacklogVolumeRecent423/Go/real
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=real lane=initial actual_rows=119 whole_rows=119 adjacent_whole_duplicates=0 packed_rows=119 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=false rep=0 wall=165.516821ms alloc=4534448
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=true rep=0 wall=103.846296ms alloc=650624
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=true rep=1 wall=137.445671ms alloc=4845224
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=false rep=1 wall=112.918477ms alloc=650624
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=false rep=2 wall=138.989928ms alloc=650624
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=initial candidate=true rep=2 wall=98.772205ms alloc=650624
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=real lane=packed actual_rows=119 whole_rows=119 adjacent_whole_duplicates=0 packed_rows=119 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=false rep=0 wall=344.155227ms alloc=4534832
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=true rep=0 wall=410.375908ms alloc=651008
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=true rep=1 wall=1.482721951s alloc=10483488
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=false rep=1 wall=322.140061ms alloc=651008
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=false rep=2 wall=341.134427ms alloc=651200
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=real lane=packed candidate=true rep=2 wall=335.027211ms alloc=651360
+=== RUN   TestBacklogVolumeRecent423/Go/mixed
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=mixed lane=initial actual_rows=103 whole_rows=103 adjacent_whole_duplicates=0 packed_rows=103 whole_repeats=62
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=false rep=0 wall=28.78464ms alloc=1575280
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=true rep=0 wall=510.763389ms alloc=241280
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=true rep=1 wall=534.205675ms alloc=241280
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=false rep=1 wall=28.097183ms alloc=371840
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=false rep=2 wall=31.834989ms alloc=371840
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=initial candidate=true rep=2 wall=29.781694ms alloc=241280
+    zeros3_backlog_volumerecent423_test.go:95: family=Go mode=mixed lane=packed actual_rows=103 whole_rows=103 adjacent_whole_duplicates=0 packed_rows=103 whole_repeats=62
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=false rep=0 wall=26.609358ms alloc=2354752
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=true rep=0 wall=60.26601ms alloc=1649024
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=true rep=1 wall=60.965587ms alloc=1650440
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=false rep=1 wall=27.962064ms alloc=585344
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=false rep=2 wall=39.850061ms alloc=585344
+    zeros3_backlog_volumerecent423_test.go:114: family=Go mode=mixed lane=packed candidate=true rep=2 wall=53.135727ms alloc=1649024
+=== RUN   TestBacklogVolumeRecent423/ELF/periodic
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=periodic lane=initial actual_rows=273 whole_rows=273 adjacent_whole_duplicates=0 packed_rows=273 whole_repeats=254
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=false rep=0 wall=8.433291ms alloc=1119928
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=true rep=0 wall=5.375095ms alloc=503168
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=true rep=1 wall=5.945976ms alloc=503168
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=false rep=1 wall=30.737554ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=false rep=2 wall=16.713482ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=initial candidate=true rep=2 wall=9.565632ms alloc=503168
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=periodic lane=packed actual_rows=273 whole_rows=273 adjacent_whole_duplicates=0 packed_rows=273 whole_repeats=254
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=false rep=0 wall=25.774301ms alloc=1119952
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=true rep=0 wall=16.273818ms alloc=503168
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=true rep=1 wall=18.870148ms alloc=503168
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=false rep=1 wall=28.068318ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=false rep=2 wall=21.076448ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=periodic lane=packed candidate=true rep=2 wall=13.855162ms alloc=503168
+=== RUN   TestBacklogVolumeRecent423/ELF/real
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=real lane=initial actual_rows=250 whole_rows=250 adjacent_whole_duplicates=0 packed_rows=250 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=false rep=0 wall=108.433249ms alloc=4895648
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=true rep=0 wall=86.18131ms alloc=1210240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=true rep=1 wall=85.746729ms alloc=1210240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=false rep=1 wall=90.99686ms alloc=1210240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=false rep=2 wall=134.894971ms alloc=1210256
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=initial candidate=true rep=2 wall=83.543854ms alloc=1210240
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=real lane=packed actual_rows=250 whole_rows=250 adjacent_whole_duplicates=0 packed_rows=250 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=false rep=0 wall=298.201006ms alloc=4971984
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=true rep=0 wall=1.007772647s alloc=1210800
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=true rep=1 wall=327.873232ms alloc=1210640
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=false rep=1 wall=378.682041ms alloc=1210640
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=false rep=2 wall=425.614234ms alloc=1210624
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=real lane=packed candidate=true rep=2 wall=400.174888ms alloc=1210816
+=== RUN   TestBacklogVolumeRecent423/ELF/mixed
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=mixed lane=initial actual_rows=261 whole_rows=261 adjacent_whole_duplicates=0 packed_rows=261 whole_repeats=184
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=false rep=0 wall=20.043955ms alloc=2290984
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=true rep=0 wall=13.664089ms alloc=634240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=true rep=1 wall=13.324681ms alloc=634240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=false rep=1 wall=19.378425ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=false rep=2 wall=7.073359ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=initial candidate=true rep=2 wall=10.600233ms alloc=634240
+    zeros3_backlog_volumerecent423_test.go:95: family=ELF mode=mixed lane=packed actual_rows=261 whole_rows=261 adjacent_whole_duplicates=0 packed_rows=261 whole_repeats=184
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=false rep=0 wall=28.82802ms alloc=2568400
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=true rep=0 wall=12.575094ms alloc=634240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=true rep=1 wall=6.492025ms alloc=634240
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=false rep=1 wall=13.665811ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=false rep=2 wall=7.699234ms alloc=1080704
+    zeros3_backlog_volumerecent423_test.go:114: family=ELF mode=mixed lane=packed candidate=true rep=2 wall=14.732972ms alloc=634240
+=== RUN   TestBacklogVolumeRecent423/CLDR/periodic
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=periodic lane=initial actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=false rep=0 wall=7.279119ms alloc=374848
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=true rep=0 wall=5.553945ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=true rep=1 wall=10.039546ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=false rep=1 wall=13.438824ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=false rep=2 wall=6.944914ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=initial candidate=true rep=2 wall=4.974939ms alloc=116112
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=periodic lane=packed actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=false rep=0 wall=7.093499ms alloc=589976
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=true rep=0 wall=6.330588ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=true rep=1 wall=4.110445ms alloc=116096
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=false rep=1 wall=3.705033ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=false rep=2 wall=4.208684ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=periodic lane=packed candidate=true rep=2 wall=3.675609ms alloc=116096
+=== RUN   TestBacklogVolumeRecent423/CLDR/real
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=real lane=initial actual_rows=112 whole_rows=112 adjacent_whole_duplicates=0 packed_rows=112 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=false rep=0 wall=91.687163ms alloc=4639064
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=true rep=0 wall=115.205578ms alloc=654720
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=true rep=1 wall=612.508612ms alloc=654720
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=false rep=1 wall=97.125789ms alloc=654720
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=false rep=2 wall=108.198119ms alloc=654736
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=initial candidate=true rep=2 wall=89.757765ms alloc=654720
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=real lane=packed actual_rows=112 whole_rows=112 adjacent_whole_duplicates=0 packed_rows=112 whole_repeats=0
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=false rep=0 wall=182.789808ms alloc=66312960
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=true rep=0 wall=156.743677ms alloc=62283584
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=true rep=1 wall=207.796485ms alloc=62249416
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=false rep=1 wall=236.000798ms alloc=62282184
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=false rep=2 wall=162.243646ms alloc=62249416
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=real lane=packed candidate=true rep=2 wall=725.894177ms alloc=62249400
+=== RUN   TestBacklogVolumeRecent423/CLDR/mixed
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=mixed lane=initial actual_rows=100 whole_rows=100 adjacent_whole_duplicates=0 packed_rows=100 whole_repeats=62
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=false rep=0 wall=7.837604ms alloc=1553080
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=true rep=0 wall=4.081643ms alloc=175488
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=true rep=1 wall=5.307242ms alloc=175488
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=false rep=1 wall=4.922232ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=false rep=2 wall=4.605503ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=initial candidate=true rep=2 wall=5.018927ms alloc=175488
+    zeros3_backlog_volumerecent423_test.go:95: family=CLDR mode=mixed lane=packed actual_rows=100 whole_rows=100 adjacent_whole_duplicates=0 packed_rows=100 whole_repeats=62
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=false rep=0 wall=9.178477ms alloc=2713616
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=true rep=0 wall=4.602428ms alloc=175488
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=true rep=1 wall=5.083856ms alloc=175488
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=false rep=1 wall=4.83506ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=false rep=2 wall=4.922242ms alloc=339328
+    zeros3_backlog_volumerecent423_test.go:114: family=CLDR mode=mixed lane=packed candidate=true rep=2 wall=4.459524ms alloc=175488
+--- PASS: TestBacklogVolumeRecent423 (22.43s)
+    --- PASS: TestBacklogVolumeRecent423/Go/periodic (1.62s)
+    --- PASS: TestBacklogVolumeRecent423/Go/real (6.49s)
+    --- PASS: TestBacklogVolumeRecent423/Go/mixed (2.80s)
+    --- PASS: TestBacklogVolumeRecent423/ELF/periodic (1.34s)
+    --- PASS: TestBacklogVolumeRecent423/ELF/real (4.08s)
+    --- PASS: TestBacklogVolumeRecent423/ELF/mixed (2.00s)
+    --- PASS: TestBacklogVolumeRecent423/CLDR/periodic (0.20s)
+    --- PASS: TestBacklogVolumeRecent423/CLDR/real (3.40s)
+    --- PASS: TestBacklogVolumeRecent423/CLDR/mixed (0.23s)
+PASS

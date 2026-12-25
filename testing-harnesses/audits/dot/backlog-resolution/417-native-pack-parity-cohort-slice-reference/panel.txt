@@ -1,0 +1,13 @@
+=== RUN   TestBacklogParityCohort417
+=== RUN   TestBacklogParityCohort417/Go
+    zeros3_backlog_paritycohort417_test.go:254: family=Go epoch=0 actual_native_sizes=86036/311340/155245/233413 parity_full=622680 staged_bytes=622680 slice_files=40 head_bytes=5641
+    zeros3_backlog_paritycohort417_test.go:283: family=Go epoch=1 retired=0 member_bytes=86036 full_parity_bytes=622680 new_slice_bytes=196608 new_files=12 head_bytes=5646 old_head_verified=true new_head_verified=true
+    zeros3_backlog_paritycohort417_test.go:283: family=Go epoch=2 retired=2 member_bytes=155245 full_parity_bytes=622680 new_slice_bytes=327680 new_files=20 head_bytes=5673 old_head_verified=true new_head_verified=true
+=== RUN   TestBacklogParityCohort417/ELF
+    zeros3_backlog_paritycohort417_test.go:254: family=ELF epoch=0 actual_native_sizes=123683/458092/212934/317467 parity_full=916184 staged_bytes=916184 slice_files=56 head_bytes=7537
+    zeros3_backlog_paritycohort417_test.go:283: family=ELF epoch=1 retired=0 member_bytes=123683 full_parity_bytes=916184 new_slice_bytes=262144 new_files=16 head_bytes=7524 old_head_verified=true new_head_verified=true
+    zeros3_backlog_paritycohort417_test.go:283: family=ELF epoch=2 retired=2 member_bytes=212934 full_parity_bytes=916184 new_slice_bytes=425984 new_files=26 head_bytes=7519 old_head_verified=true new_head_verified=true
+--- PASS: TestBacklogParityCohort417 (4.78s)
+    --- PASS: TestBacklogParityCohort417/Go (2.19s)
+    --- PASS: TestBacklogParityCohort417/ELF (2.59s)
+PASS

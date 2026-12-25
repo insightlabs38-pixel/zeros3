@@ -1,0 +1,5 @@
+# 422: Program limits at owner default frame span
+
+Exact owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Held negative/conditional. DF131:1:3 successor410 control at actual owner AuthPolicy default 128KiB output span, native current compressed program bounds0/8/32KiB identical same match input, native stage pack/full proof/cold ranges/reopen deep exact real Go/CLDR/ELF. Native default bound0 already gives Go range program61.1KB and CLDR67.5KB versus 1MiB span 32KiB program321/377KB in410. 8KiB cap has little/no benefit on those two, ELF actual program582→155KB but total piece bytes10.76→15.82MB, whole43.0→210.0ms, allocated49.23→140.03MB. ELF32KiB program491KB, actual piece bytes10.82MB and whole68.6ms. No global bound change. Current owner frame size is significant; a genuinely distinct restart subframe must avoid extra frame metadata/base rereads. Preserve exact tested native policy and tradeoffs.
+
+Reproduce exact engine and test sources Go1.27 GOMAXPROCS=2, verified fixture root ZEROS3_BACKLOG_251_ROOT.

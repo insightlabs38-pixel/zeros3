@@ -1,0 +1,9 @@
+=== RUN   TestBacklogHandoffRead419
+    zeros3_backlog_handoffread419_test.go:134: objects=128 rep=0 native_reader_gate_refused=false close=0s seal=588.48µs sealed_shared_open=402.439µs interruption=990.919µs cancel=72.43µs native_seal_ms=0.578
+    zeros3_backlog_handoffread419_test.go:134: objects=128 rep=1 native_reader_gate_refused=false close=0s seal=658.375µs sealed_shared_open=415.929µs interruption=1.074304ms cancel=160.353µs native_seal_ms=0.650
+    zeros3_backlog_handoffread419_test.go:134: objects=128 rep=2 native_reader_gate_refused=false close=0s seal=631.674µs sealed_shared_open=627.158µs interruption=1.258832ms cancel=151.969µs native_seal_ms=0.623
+    zeros3_backlog_handoffread419_test.go:134: objects=2048 rep=0 native_reader_gate_refused=false close=0s seal=5.100218ms sealed_shared_open=3.060745ms interruption=8.160963ms cancel=731.546µs native_seal_ms=5.003
+    zeros3_backlog_handoffread419_test.go:134: objects=2048 rep=1 native_reader_gate_refused=false close=0s seal=3.523905ms sealed_shared_open=2.409ms interruption=5.932905ms cancel=124.408µs native_seal_ms=3.497
+    zeros3_backlog_handoffread419_test.go:134: objects=2048 rep=2 native_reader_gate_refused=false close=0s seal=3.217222ms sealed_shared_open=2.440509ms interruption=5.657731ms cancel=123.807µs native_seal_ms=3.174
+--- PASS: TestBacklogHandoffRead419 (3.12s)
+PASS

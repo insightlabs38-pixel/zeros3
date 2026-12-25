@@ -1,0 +1,24 @@
+=== RUN   TestBacklogDictOrder425
+    zeros3_backlog_dictorder425_test.go:82: actual dictionary=0 bytes=12789 native_records=32
+    zeros3_backlog_dictorder425_test.go:82: actual dictionary=1 bytes=3784 native_records=32
+    zeros3_backlog_dictorder425_test.go:82: actual dictionary=2 bytes=15351 native_records=32
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=group rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=236 win_bytes=31007735 full_records=0 wall=1.039351421s
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=group rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=236 win_bytes=31007735 full_records=0 wall=291.217277ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=group rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=236 win_bytes=31007735 full_records=0 wall=270.719017ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=mixed rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=221 win_bytes=29034664 full_records=0 wall=285.271935ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=mixed rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=221 win_bytes=29034664 full_records=0 wall=253.511015ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=mixed rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=221 win_bytes=29034664 full_records=0 wall=249.074205ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=sequential rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=228 win_bytes=29904801 full_records=0 wall=858.942354ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=sequential rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=228 win_bytes=29904801 full_records=0 wall=388.96333ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=false mode=sequential rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=228 win_bytes=29904801 full_records=0 wall=294.920504ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=group rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=134 win_bytes=17642686 full_records=0 wall=343.544791ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=group rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=134 win_bytes=17642686 full_records=0 wall=350.97195ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=group rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=134 win_bytes=17642686 full_records=0 wall=767.450362ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=mixed rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=210 win_bytes=27525050 full_records=0 wall=498.037562ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=mixed rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=210 win_bytes=27525050 full_records=0 wall=280.385401ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=mixed rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=210 win_bytes=27525050 full_records=0 wall=265.921654ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=sequential rep=0 pack_bytes=1508334 actual_ranges=288 win_reads=150 win_bytes=19677144 full_records=0 wall=238.639331ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=sequential rep=1 pack_bytes=1508334 actual_ranges=288 win_reads=150 win_bytes=19677144 full_records=0 wall=294.500139ms
+    zeros3_backlog_dictorder425_test.go:162: cluster=true mode=sequential rep=2 pack_bytes=1508334 actual_ranges=288 win_reads=150 win_bytes=19677144 full_records=0 wall=279.77896ms
+--- PASS: TestBacklogDictOrder425 (10.18s)
+PASS

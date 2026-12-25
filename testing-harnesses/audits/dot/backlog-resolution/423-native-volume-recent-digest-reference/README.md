@@ -1,0 +1,5 @@
+# 423: Exact recent volume chunk reuse reference
+
+Exact owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Held conditional. Successor415: bounded128 local recent slot with complete digest and chunk length compare, reuse same exactly verified stream interval, native existing partial fallback unchanged. Actual 4MiB Go/ELF/CLDR native dense/mixed/periodic volume imports, all actual packed native reads exact plus deep/reopen; genuine controls zero complete repeats, periodic Go/CLDR89 of97 rows and ELF254 of273, mixed62/62/184. Periodic allocations Go/CLDR339→116KB, ELF1.081→.503MB per16 read calls; packed periodic medians Go13.25→9.53ms, ELF25.77→16.27, CLDR4.21→4.11. Real dense controls packed walls mixed or slower; Go mixed severe wall and allocation outliers esp packed, despite exact semantics. No blanket native change. Adaptive high-repeat admission followup428 with actual independent holdout and native fallback.
+
+Reproduce exact engine and test-only clone, Go1.27 GOMAXPROCS=2 verified fixture root ZEROS3_BACKLOG_251_ROOT.

@@ -1,0 +1,5 @@
+# 418: Exact clipped native volume read reference
+
+Exact owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Strong independent reference. Strong successor to earlier native unit197 zero-only partial read, current DF151 extent format. Test-only direct clip of data row source/destination to exact requested bytes, same native verified stream/scatter, no aligned path change. Actual real ELF 8MiB sparse/dense, three geometry4/64/256KiB with two persisted generations and unaligned overwrite, all exact across 64/4096/65537/1MiB requests, reopen/deep. Dense post-edit 256KiB block/256 4KiB requests13.01→.674ms allocated68.59→.212MB; sparse15.35→.976ms allocated68.55→.141MB. 32 unaligned1MiB requests dense12.11→2.31ms allocated42.03→.089MB; 4KiB geometry dense4KiB2.27→1.92ms allocated2.343→.247MB. Native426 integration active, will restrict committed reader (no writer overlay), preserve common verified read and ordinary aligned path; no native adoption yet.
+
+Reproduce exact owner plus test-only clone, Go1.27 GOMAXPROCS=2 and fixture root ZEROS3_BACKLOG_251_ROOT.
