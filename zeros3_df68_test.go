@@ -390,7 +390,7 @@ func df68IncumbentObjectHeaders(w http.ResponseWriter, entry *objectEntry, man m
 	}
 	h["Etag"], h["Content-Length"], h["Last-Modified"], h["Accept-Ranges"] = v[1:2:2], v[2:3:3], v[3:4:4], v[4:5:5]
 	for _, kv := range man.Metadata {
-		h.Set("x-amz-meta-"+kv.Key, kv.Value)
+		h["x-amz-meta-"+strings.ToLower(kv.Key)] = []string{kv.Value} // since DF196, as S3 sends it
 	}
 }
 

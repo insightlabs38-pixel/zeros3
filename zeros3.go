@@ -41390,6 +41390,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	defer s.commitMu.Unlock()
 	view := map[viewKey]*objectEntry{} // what earlier requests of this batch will have committed
 	histView := map[string][]*historyVersionEntry{}
+	ownRows := map[string]bool{} // of histView, those that planVersionDelete copied
 	var items []item
 	var recs []journalFrameIn
 	budget := s.beginBudget()
@@ -41435,10 +41436,10 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					rows, r.err = s.histFindCK(ck)
 				}
 				if r.err == nil {
-					c, r.err = s.planVersionDelete(r, cur, rows, budget)
+					c, r.err = s.planVersionDelete(r, cur, rows, ownRows[ck], budget)
 				}
 				if r.err == nil && c != nil {
-					if view[key], histView[ck] = cur, c.rows; c.root {
+					if view[key], histView[ck], ownRows[ck] = cur, c.rows, c.own; c.root {
 						view[key] = c.set
 					}
 					items = append(items, item{r: r, existed: exists, frame: len(recs), change: c})
@@ -238655,9 +238656,31 @@ func versionNewest(rows []*historyVersionEntry) *historyVersionEntry {
 // keepVersionID names the row p of an object as its manifest is named, unless rows has that version already (it was made
 // current again as it was): then the row stays history of the store only.
 func keepVersionID(p *journalArchivedVersionPayload, rows []*historyVersionEntry) {
-	if !slices.ContainsFunc(rows, func(e *historyVersionEntry) bool { return e.versionID == p.ManifestUUID }) {
+	if versionIndex(rows, p.ManifestUUID, false) < 0 {
 		p.VersionID = p.ManifestUUID
 	}
+}
+
+// versionIndex finds a row by its ID, -1 without one. Rows are in the order of their archiving, and none was archived before its manifest was
+// made, whose time the ID begins with: so the row is looked for from that time on, where it is mostly the first (a key can have very
+// many, and a client that empties it names each). all: elsewhere, too; without it only a clock that went back can hide one.
+func versionIndex(rows []*historyVersionEntry, id string, all bool) int {
+	from := versionMinted(id) - 10
+	lo := sort.Search(len(rows), func(i int) bool { return rows[i].archivedAt.UnixMilli() >= from })
+	is := func(e *historyVersionEntry) bool { return e.versionID == id }
+	if i := slices.IndexFunc(rows[lo:], is); i >= 0 {
+		return lo + i
+	}
+	if all {
+		return slices.IndexFunc(rows[:lo], is)
+	}
+	return -1
+}
+
+// versionMinted is the time in an ID, in Unix milliseconds.
+func versionMinted(id string) int64 {
+	u, _ := nsParseUUID(id)
+	return int64(binary.BigEndian.Uint64(u[:]) >> 16)
 }
 
 // archivedIn is archivedVersionPayload for an object of b that is overwritten. Held: mu.
@@ -238782,13 +238805,15 @@ type versionChange struct {
 	set     *objectEntry
 	extends *objectEntry // the root that set replaces without a row
 	rows    []*historyVersionEntry
+	own     bool                   // rows is of this group alone, until it is applied
 	added   []*historyVersionEntry // of rows; the i-th is of the i-th frame
-	gone    [][32]byte             // manifests that nothing of this key names any more
+	gone    [][32]byte             // manifests of the versions that went
 	recs    []journalFrameIn
 }
 
-// planVersionDelete resolves r, a delete of key's object or of one version. nil: nothing to do. Held: mu and commitMu.
-func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*historyVersionEntry, budget *budgetTx) (*versionChange, error) {
+// planVersionDelete resolves r, a delete of key's object or of one version. nil: nothing to do. own: rows was made by an earlier change
+// of this group, and nobody else has it. Held: mu and commitMu.
+func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*historyVersionEntry, own bool, budget *budgetTx) (*versionChange, error) {
 	c := &versionChange{ck: nsKey(r.bucket, r.key), rows: rows}
 	deleted := func(e *objectEntry) error {
 		p := archivedVersionPayload(e, historyReasonDeleted)
@@ -238817,25 +238842,21 @@ func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*hi
 	}
 
 	top := versionNewest(rows)
-	drop := []string{}
-	var kept, out []*historyVersionEntry
-	take := func(id string) {
-		kept = kept[:0:0]
-		for _, e := range c.rows {
-			if e.versionID == id {
-				out = append(out, e)
-			} else {
-				kept = append(kept, e)
-			}
-		}
-		if len(kept) < len(c.rows) {
-			drop = append(drop, id)
-		}
-		c.rows = kept
-	}
-	take(r.version)
-	var bytes budgetVec
 	isCur := cur != nil && cur.manifestUUID == r.version
+	drop := []string{}
+	var out []*historyVersionEntry
+	take := func(i int) {
+		if i < 0 {
+			return
+		}
+		out, drop = append(out, c.rows[i]), append(drop, c.rows[i].versionID)
+		if !own {
+			c.rows, own = slices.Clone(c.rows), true
+		}
+		c.rows = slices.Delete(c.rows, i, i+1)
+	}
+	take(versionIndex(rows, r.version, !isCur))
+	var bytes budgetVec
 	switch {
 	case isCur:
 		c.root = true
@@ -238857,7 +238878,7 @@ func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*hi
 				return nil, err
 			}
 			c.recs = append(c.recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
-			take(below.versionID)
+			take(versionIndex(c.rows, below.versionID, true))
 			out = slices.DeleteFunc(out, func(e *historyVersionEntry) bool { return e == below })
 			bytes[budBytes] += below.size
 			bytes[budObjects]++
@@ -238887,13 +238908,10 @@ func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*hi
 		}
 		c.recs = append(c.recs, journalFrameIn{recType: recordTypePruneHistory, payload: payload})
 	}
-	for _, e := range out {
-		sum := e.manifestSHA256
-		if !slices.ContainsFunc(c.rows, func(e *historyVersionEntry) bool { return e.manifestSHA256 == sum }) &&
-			(c.set == nil || c.set.manifestSHA256 != sum) && (c.root || cur == nil || cur.manifestSHA256 != sum) {
-			c.gone = append(c.gone, sum)
-		}
+	for _, e := range out { // a hidden row may name the manifest still; then it is only cached no more
+		c.gone = append(c.gone, e.manifestSHA256)
 	}
+	c.own = own
 	budget.plan(r.bucket, r.key, bytes, true, nil, true)
 	return c, nil
 }
@@ -238951,7 +238969,7 @@ func (s *Store) objectVersion(bucket, key, id string) (e *objectEntry, marker bo
 		if h, err = s.ns.hist.g.decodeHistoryPoint(payload, id); err != nil {
 			return nil, false, s.ns.fail(err)
 		}
-	} else if i := slices.IndexFunc(rows, func(e *historyVersionEntry) bool { return e.versionID == id }); i >= 0 {
+	} else if i := versionIndex(rows, id, true); i >= 0 {
 		h = rows[i]
 	}
 	if h == nil || !versionShown(h) {
@@ -239199,42 +239217,57 @@ func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker stri
 		} else {
 			order = bytes.Compare(objs.key, hist.key)
 		}
-		var list []listedVersion
+		var cur *objectEntry
+		var rows []*historyVersionEntry
 		var key string
 		if order <= 0 {
 			key = string(objs.key[len(bucket)+1:])
-			cur, err := objs.value()
-			if err != nil {
+			if cur, err = objs.value(); err != nil {
 				return page, versions, s.nsFailed(err)
 			}
-			list = append(list, listedVersion{key: key, e: cur, latest: true})
-		} else {
-			key = string(hist.key[len(bucket)+1:])
 		}
 		if order >= 0 {
-			rows, err := hist.value()
-			if err != nil {
+			key = string(hist.key[len(bucket)+1:])
+			if rows, err = hist.value(); err != nil {
 				return page, versions, s.nsFailed(err)
 			}
+		}
+		add := func(v listedVersion) {
+			if page.truncated = len(page.items) == maxKeys; !page.truncated {
+				page.items = append(page.items, v)
+			}
+		}
+		if group, ok := listGroup(key, prefix, delimiter); ok {
+			if (cur != nil || versionNewest(rows) != nil) && !(grouped && group == lastGroup) {
+				add(listedVersion{key: group, prefix: true})
+				lastGroup, grouped = group, true
+			}
+		} else if key != keyMarker || idMarker != "" {
+			id, newest, behind := "", versionNewest(rows), int64(math.MaxInt64)
+			if cur != nil {
+				id, newest = cur.manifestUUID, nil
+			}
+			if key == keyMarker {
+				if id == idMarker || !versions {
+					cur = nil
+				} else if i := versionIndex(rows, idMarker, true); i >= 0 {
+					rows, cur = rows[:i], nil
+				} else { // deleted since, as by a client that lists in order to delete: go on with what is not younger
+					behind = versionMinted(idMarker)
+				}
+			}
+			if cur != nil && versionMinted(id) <= behind {
+				add(listedVersion{key: key, e: cur, latest: true})
+			}
 			for _, e := range slices.Backward(rows) {
-				if versionShown(e) && (order > 0 || e.versionID != list[0].e.manifestUUID) {
-					list = append(list, listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: len(list) == 0 && versionMarker(e)})
+				if page.truncated {
+					break
+				}
+				if versionShown(e) && e.versionID != id && versionMinted(e.versionID) <= behind {
+					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e)})
 				}
 			}
 		}
-		if group, ok := listGroup(key, prefix, delimiter); ok && len(list) > 0 {
-			if grouped && group == lastGroup {
-				list = nil
-			} else {
-				list = []listedVersion{{key: group, prefix: true}}
-				lastGroup, grouped = group, true
-			}
-		} else if key == keyMarker {
-			list = versionsBehind(list, idMarker)
-		}
-		n := min(len(list), maxKeys-len(page.items))
-		page.items = append(page.items, list[:n]...)
-		page.truncated = n < len(list)
 		if order <= 0 {
 			haveObj = objs.next() && bytes.HasPrefix(objs.key, below)
 		}
@@ -239247,27 +239280,6 @@ func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker stri
 		err = cmp.Or(err, hist.err)
 	}
 	return page, versions, s.nsFailed(err)
-}
-
-// versionsBehind drops the versions of a key up to id. If that one was deleted since, which is what a client does that lists in
-// order to delete, those minted later are dropped.
-func versionsBehind(list []listedVersion, id string) []listedVersion {
-	if id == "" {
-		return nil
-	}
-	if i := slices.IndexFunc(list, func(v listedVersion) bool { return v.e.manifestUUID == id }); i >= 0 {
-		return list[i+1:]
-	}
-	minted := func(id string) uint64 {
-		u, _ := nsParseUUID(id)
-		return binary.BigEndian.Uint64(u[:]) >> 16
-	}
-	at := minted(id)
-	i := 0
-	for i < len(list) && minted(list[i].e.manifestUUID) > at {
-		i++
-	}
-	return list[i:]
 }
 
 func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery string) {
