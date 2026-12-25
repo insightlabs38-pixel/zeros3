@@ -68345,6 +68345,8 @@ type OptSliceReport struct {
 	Applied   int        `json:"applied"`
 	Retired   int        `json:"retired"`
 	Failed    int        `json:"failed"`
+	Waiting   int        `json:"waiting,omitempty"`   // DF195: changes held back until maintenance collects a record
+	PackHeld  int        `json:"pack_held,omitempty"` // DF195: contents left to their family's pack
 	WorkBytes int64      `json:"work_bytes"`
 	Deferred  int        `json:"deferred"`
 	Pass      bool       `json:"maintenance_pass,omitempty"` // a reclaiming pass followed
@@ -68977,6 +68979,7 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 	rep.Seconds = took.Seconds()
 	rep.Nodes, rep.Changes, rep.Applied, rep.Retired, rep.Failed = or.Nodes, len(or.Changes), or.Applied, or.Retired, or.Failed
 	rep.WorkBytes, rep.Deferred, rep.Reuse = or.WorkBytes, or.Deferred, or.Reuse
+	rep.Waiting, rep.PackHeld = or.Waiting, or.PackHeld
 	if err != nil {
 		rep.Error = err.Error()
 	} else if i := slices.IndexFunc(or.Changes, func(c OptimizeChange) bool { return strings.HasPrefix(c.Status, "failed") }); i >= 0 {
@@ -147754,6 +147757,7 @@ type rgNode struct {
 	cur      *authRecord
 	live     bool
 	fixed    bool // out of scope: only its current form
+	outside  bool // a live manifest out of scope names it
 	newest   bool // newest version of its key (stays CDC under the default order)
 	extDep   int  // smallest depth of a record outside the model that names it as a base (0 = none)
 	opts     []*rgOpt
@@ -147817,6 +147821,7 @@ type rgGraph struct {
 	model       rgModel
 	encs        int
 	skipped     int
+	held        int // DF195: contents left to their family's pack
 	encNS       int64
 	parts       [][]int32
 	partOf      []int32
@@ -149415,7 +149420,8 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	}
 	for _, man := range outside {
 		sha, _ := decodeHexSHA256(man.ObjectSHA256)
-		if _, ok := g.idx[sha]; ok {
+		if i, ok := g.idx[sha]; ok {
+			g.nodes[i].outside = true
 			continue
 		}
 		if r := recs[sha]; r != nil {
@@ -150362,7 +150368,8 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	}
 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
 	comp := newCompressor(!pol.PriceCurrentStorage)
-	if pol.AllowDelta {
+	all := eligible // structural forms are offered to every content
+	if eligible = g.packHeld(eligible); pol.AllowDelta {
 		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget spends in
 		// target order; warmVerify then stops at the targets the rest of it will not reach (DF125).
 		warm := region && pol.discover == nil && !pol.noWarmVerify
@@ -150484,11 +150491,11 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	}
 	if pol.AllowRep {
 		if pol.CompiledTransforms {
-			if err := g.compiledOpts(ctx, m, eligible); err != nil {
+			if err := g.compiledOpts(ctx, m, all); err != nil {
 				return err
 			}
 		}
-		if err := g.repOpts(ctx, m, eligible); err != nil {
+		if err := g.repOpts(ctx, m, all); err != nil {
 			return err
 		}
 	}
@@ -150501,6 +150508,122 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		}
 	}
 	return g.zn7Settle(ctx, m)
+}
+
+// Admission by what the pack already holds (DF195). Maintenance packs a family of related contents together and stores what they
+// repeat once (relatedRecords, section 4b4). A delta can then save only what a content adds to that pack. For most histories of
+// text this is a few per cent of the content or less, and planning deltas for them cost one to three times the CPU of all other
+// maintenance to end with a store as large or larger and, once a pack's reference is in memory, slower reads. Deltas pay where
+// contents repeat little window by window (machine code), and where a family outgrows a pack: a coded pack above half the pack
+// size joins no other (maintRealize), so what the family repeats is stored again in each of its packs.
+//
+// The bound is taken from the fingerprints discovery has made, before a delta is matched or encoded: a content adds the chunks no
+// other content names, less what coding against the pack takes off the part whose fingerprints another content holds. The verdict
+// is one for a whole family, because a family split between a pack and deltas takes more than either.
+//
+// Only slices of the scheduler ask it: they alone run beside maintenance that packs so. An explicit pass plans everything, as do
+// profiles without a read price. A content that has a record of its own is always planned, so existing deltas are kept, moved and
+// left as before. A wrong verdict costs bytes, never content, and is taken anew when the family changes.
+const (
+	packHeldMin  = 0.05                       // of a family's bytes: what its members must add to their pack for deltas to be tried
+	packHeldRoom = defaultPackTargetBytes / 2 // distinct content one pack can hold and still grow
+)
+
+// packHeldOn is a control for tests: false plans deltas for every family.
+var packHeldOn = true
+
+// packHeld returns the contents deltas are planned for and counts the others in g.held.
+func (g *rgGraph) packHeld(eligible []int32) []int32 {
+	x, p := g.rs, g.pol
+	if !packHeldOn || !p.lean || x == nil || !packRefOn || !relatedPacks || p.PriceCurrentStorage || p.JointPlacement || p.discover != nil || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
+		return eligible
+	}
+	family := make([]int32, len(g.nodes)) // union-find; the root is the smallest index
+	for i := range family {
+		family[i] = int32(i)
+	}
+	find := func(i int32) int32 {
+		for family[i] != i {
+			family[i] = family[family[i]]
+			i = family[i]
+		}
+		return i
+	}
+	alone := map[uint64]bool{} // fingerprints of one content only
+	pairs := map[[2]int32]int{}
+	for i := 0; i < len(x.hs); {
+		j := i + 1
+		for ; j < len(x.hs) && x.hs[j] == x.hs[i]; j++ {
+			if a, b := x.nodes[j-1], x.nodes[j]; a != b {
+				pairs[[2]int32{a, b}]++
+			}
+		}
+		if x.nodes[i] == x.nodes[j-1] { // sorted by content
+			alone[x.hs[i]] = true
+		}
+		i = j
+	}
+	for q, n := range pairs { // the rule of shareLinks
+		a, b := q[0], q[1]
+		l := max(x.lvl[a], x.lvl[b])
+		if least := min(len(x.feats[a])>>(l-x.lvl[a]), len(x.feats[b])>>(l-x.lvl[b])); n >= max(2, least/rgShareLinks) {
+			a, b = find(a), find(b)
+			family[max(a, b)] = min(a, b)
+		}
+	}
+	type sums struct{ size, adds, distinct float64 }
+	fams := map[int32]*sums{}
+	seen := make([]bool, len(g.cphys))
+	planned := map[int32]bool{} // whatever its family
+	type prints struct{ n, own float64 }
+	for _, v := range eligible {
+		nd := g.nodes[v]
+		k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.chunky })
+		if k < 0 || nd.sk == nil || nd.cur != nil && nd.cur.Form != authFormPin {
+			planned[v] = true
+		}
+		if k < 0 || nd.sk == nil {
+			continue
+		}
+		o, by := nd.opts[k], map[int32]prints{}
+		for _, f := range x.feats[v] {
+			if i := rgFirstUnit(o.units, int64(f.pos)<<rsPosShift); i < len(o.pieces) {
+				t := by[o.pieces[i]]
+				t.n++
+				t.own += float64(btoi(alone[f.h]))
+				by[o.pieces[i]] = t
+			}
+		}
+		r := find(v)
+		if fams[r] == nil {
+			fams[r] = &sums{}
+		}
+		f := fams[r]
+		f.size += float64(nd.size)
+		for _, c := range o.comps {
+			if !seen[c] {
+				seen[c] = true
+				f.distinct += float64(g.clen[c])
+			}
+			if g.chunkRefs[g.csha[c]] > 1 || g.ext[c] > 0 {
+				continue // a delta would not free it
+			}
+			own := 1.0
+			if t := by[c]; t.n > 0 {
+				own = t.own / t.n
+			}
+			f.adds += float64(g.cphys[c]) * (1 - rgShared*(1-own))
+		}
+	}
+	return slices.DeleteFunc(slices.Clone(eligible), func(v int32) bool {
+		if planned[v] {
+			return false
+		}
+		f := fams[find(v)]
+		held := f.distinct <= packHeldRoom && f.adds < packHeldMin*f.size
+		g.held += btoi(held)
+		return held
+	})
 }
 
 // compiledOpts supplements discovery with a bounded bucket-local history search
@@ -153241,6 +153364,7 @@ type OptimizeReport struct {
 	Components       int              `json:"components"`
 	Encodes          int              `json:"encodes"`
 	SkippedTargets   int              `json:"skipped_targets,omitempty"`
+	PackHeld         int              `json:"pack_held,omitempty"` // DF195: contents a slice left to their family's pack
 	AnalysisReused   bool             `json:"analysis_reused,omitempty"`
 	EncodeSeconds    float64          `json:"encode_seconds"`
 	CandidateSeconds float64          `json:"candidate_seconds"`
@@ -153259,6 +153383,7 @@ type OptimizeReport struct {
 	Bridges          int              `json:"bridges"`
 	Retired          int              `json:"retired"`
 	Failed           int              `json:"failed"`
+	Waiting          int              `json:"waiting,omitempty"` // DF195: held back until a record nothing needs is collected (Blocked)
 	Written          int64            `json:"written"`
 	ApplySeconds     float64          `json:"apply_seconds"`
 	FastXDAttempts   int              `json:"fast_xd_attempts,omitempty"`
@@ -153919,7 +154044,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.Discovery = g.disc
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
-	rep.SkippedTargets = g.skipped
+	rep.SkippedTargets, rep.PackHeld = g.skipped, g.held
 	rep.WorkBytes, rep.Deferred = g.work, g.deferred
 	if pol.analyze && g.deferred > 0 && g.pc != nil && g.pc.st.Written > 0 && g.pc.st.Skipped == 0 {
 		// The finished analysis is cached, so the continuation reads it back and only the complete plan is solved
@@ -155775,6 +155900,38 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 		}
 		return -1, true
 	}
+	blockers := g.deadBlockers(e)
+	// wait holds back v and every change built on it until the records on it are collected, and returns their number.
+	wait := func(v int32, on [][32]byte) (n int) {
+		if len(on) == 0 || state[v] != "" {
+			return 0
+		}
+		b := OptimizeBlock{shas: on}
+		for _, sha := range on {
+			b.Records = append(b.Records, hex.EncodeToString(sha[:]))
+		}
+		for q := []int32{v}; len(q) > 0; q = q[1:] {
+			if state[q[0]] != "" {
+				continue
+			}
+			setStatus(q[0], "waits: a record nothing needs any more is still built on it; collection removes it")
+			n++
+			if o := g.nodes[q[0]].obj; o != nil {
+				b.Keys = append(b.Keys, o.key)
+				if sc := optScopeOf(nsKey(o.bucket, o.key)); !slices.Contains(b.scopes, sc) {
+					b.scopes = append(b.scopes, sc)
+				}
+			}
+			for _, u := range e.users[q[0]] {
+				if isChanged[u] {
+					q = append(q, u)
+				}
+			}
+		}
+		rep.Waiting += n
+		rep.Blocked = append(rep.Blocked, b)
+		return n
+	}
 	run := func(v int32) error {
 		nd, o := g.nodes[v], e.opt(v)
 		fail := func(why error) error {
@@ -155982,9 +156139,13 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 		}
 		stuck := false
 		for _, vu := range blocked {
-			setStatus(vu[0], "failed: a record outside the plan is built on it at its new depth")
-			rep.Failed++
-			pending--
+			if n := wait(vu[0], blockers(vu[0], deps, recs, finalDepth(vu[0]))); n > 0 {
+				pending -= n
+			} else if state[vu[0]] == "" {
+				setStatus(vu[0], "failed: a record outside the plan is built on it at its new depth")
+				rep.Failed++
+				pending--
+			}
 			stuck = true
 		}
 		if stuck {
@@ -156022,6 +156183,38 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 		rep.Retired++
 	}
 	return nil
+}
+
+// deadBlockers finds the records that keep a content from its new depth although nothing needs them any more (DF195): the plan
+// requires neither them nor anything built on them, no manifest names them, and they stand on disk at their old depth until
+// maintenance collects them. The search cannot see them: to it they have gone with the plan. Any other record on the content
+// (nil) is a real obstacle.
+func (g *rgGraph) deadBlockers(e *rgEval) func(v int32, deps map[[32]byte]map[[32]byte]bool, recs map[[32]byte]*authRecord, depth int) [][32]byte {
+	return func(v int32, deps map[[32]byte]map[[32]byte]bool, recs map[[32]byte]*authRecord, depth int) (on [][32]byte) {
+		var dead func(sha [32]byte, guard int) bool
+		dead = func(sha [32]byte, guard int) bool {
+			i, ok := g.idx[sha]
+			if !ok || guard > authHardDepth || g.nodes[i].live || g.nodes[i].outside || e.req[i] > 0 {
+				return false
+			}
+			for u := range deps[sha] {
+				if !dead(u, guard+1) {
+					return false
+				}
+			}
+			return true
+		}
+		for u := range deps[g.nodes[v].sha] {
+			if r := recs[u]; r == nil || int(r.Depth) > depth {
+				continue
+			} else if !dead(u, 0) {
+				return nil
+			}
+			on = append(on, u)
+		}
+		slices.SortFunc(on, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+		return on
+	}
 }
 
 // rgPrepared is a selected option's envelope encoded ahead of its publication, or the error its encoder returned.
