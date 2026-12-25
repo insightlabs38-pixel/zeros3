@@ -1,0 +1,14 @@
+# code/defects.py: one defect planted at a time, the tests of DF194 in normal mode. 13 of 13 caught; the ninth only after TestDF194PageCache was added.
+a unit's digest is not compared: caught by TestDF194Damage, TestDF194UnitDamage
+bytes after the last unit are ignored: caught by TestDF194UnitDamage
+an anchor of any length: caught by TestDF194UnitDamage
+a copy across the end of the anchor stops there: caught by TestDF194Lifecycle
+a damaged unit takes its page along: caught by TestDF194Damage
+units may follow two pages: caught by TestDF194Layout
+the match index keeps a unit's positions: caught by TestDF194UnitDamage, TestDF194Units, a panic
+no fence: caught by TestDF194Lifecycle
+copies do not prefer the anchor: caught by TestDF194PoorUnits
+whole pages are kept: caught by TestDF194PageCache
+poor units are used: caught by TestDF194Joined
+verification skips a page of units: caught by TestDF194Damage, TestDF194Joined, TestDF194Lifecycle
+a joined pack refuses units: caught by TestDF194Joined

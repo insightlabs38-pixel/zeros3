@@ -1,0 +1,26 @@
+//go:build df194lab
+
+package main
+
+import "encoding/binary"
+
+func (w *relCoder) parseLab(r *packRefEnc, b []byte) {
+	old := refPageFloor
+	_ = old
+	w.parse(r, b)
+}
+
+func (w *relCoder) programLab() []byte {
+	p := binary.AppendUvarint(w.prog[:0], uint64(len(w.c)))
+	for _, c := range w.c {
+		p = binary.AppendUvarint(p, uint64(c.lit))
+	}
+	next := 0
+	for _, c := range w.c {
+		p = binary.AppendVarint(p, int64(c.off-next))
+		p = binary.AppendUvarint(p, uint64(c.n))
+		next = c.off + c.n
+	}
+	w.prog = append(p, w.lits...)
+	return w.prog
+}

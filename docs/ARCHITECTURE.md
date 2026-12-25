@@ -480,7 +480,20 @@ grammar of two levels, bounded by construction: a record needs its own bytes, th
 context and the pages it copies from, and a page needs nothing else. What the pages are
 built from is chosen per pack among four variants (three scales of shared
 segments, with the short gaps between them) by price on a sample. Store feature
-`packref2` fences older binaries. A joined pack (`packjoin1`) holds the
+`packref2` fences older binaries.
+
+A record takes a few KiB from three or four pages, so whole pages made its first read
+dear. A reference of more than two pages therefore has an anchor (DF194): its first page
+holds the 32 to 64 KiB its other pages have most in common, chosen by coverage of
+8-byte strings, and the others (codec 16) are cut into units of 8 KiB. Each unit is
+coded with the anchor as its history and nothing else, under codes its page declares
+once, and has a digest of 16 bytes in the page's table. A copy from the anchor needs no
+unit, so records prefer it, and a unit that would supply under 512 bytes is not used. A
+read fetches the page, decodes the units it copies from, checks each against its digest,
+and still proves the record by its SHA-256; publication and `verify -deep` prove whole
+pages by the name in the index. The page cache keeps units. A page that is missed twice
+is decoded to its end while the cache has room. Store feature `packref3`.
+A joined pack (`packjoin1`) holds the
 stored records of several packs unchanged, each part led by its own reference; it is
 written only where protection sets make separate small packs dear. A pack that lost
 records to deletion is trimmed the same way (DF168): one part, its live records and its reference

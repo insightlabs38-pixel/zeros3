@@ -1179,9 +1179,14 @@ A compressed hot or warm pack whose records repeat each other's content carries
 a reference built from those repeats, and stores the records relative to it
 (store feature `packref2`). Collections of related files gain most: versioned
 schemas, locale files, build flavours of one library. The reference belongs to
-its pack and goes with it. The first read of such a record in a process also
-decodes the 64 KiB pages it copies from (about 1 ms). Builds before DF137 refuse
-a store once it holds such a pack; `ZEROS3_PACK_REFERENCE=off` keeps maintenance
+its pack and goes with it. A reference of more than 128 KiB starts with an anchor
+of 32 to 64 KiB, what its parts have in common, and the rest is in units of 8 KiB
+coded against that (store feature `packref3`). The first read of a record in a
+process decodes the anchor and the units it copies from; later reads find the
+anchor in memory (reference pages and units: at most 16 MiB, a 32nd of
+`GOMEMLIMIT` if that is less). Smaller references, and those written by builds
+before DF194, are 64 KiB pages that are decoded whole. Builds before DF137 (DF194
+for `packref3`) refuse a store once it holds such a pack; `ZEROS3_PACK_REFERENCE=off` keeps maintenance
 from writing them, and packs written before stay readable. Packs with DF132's
 form (`packref1`) stay readable and take the new form when they are rewritten.
 

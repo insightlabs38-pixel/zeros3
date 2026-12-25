@@ -1,0 +1,161 @@
+//go:build df194lab
+
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+type labRec struct {
+	e      packEntry
+	copies []refCopy
+	prog   []byte
+	ref    *packRefs
+}
+
+// labProgram decodes the program of a codec 14 record.
+func labProgram(t testing.TB, stored []byte, logical uint32, ref *packRefs) ([]byte, []refCopy) {
+	v, k := binary.Uvarint(stored)
+	prog := make([]byte, v>>2)
+	switch v & 3 {
+	case relStatic:
+		if !scDecode(prog, stored[k:]) {
+			t.Fatal("static")
+		}
+	default:
+		var dict []byte
+		if v&3 == relContext {
+			var got refGot
+			mustOK(t, ref.load(&got, []int{refMaxPages}))
+			dict = got[refMaxPages]
+		}
+		mustOK(t, inflateExact(prog, stored[k:], dict))
+	}
+	cn, k := binary.Uvarint(prog)
+	cs := make([]refCopy, cn)
+	p := prog[k:]
+	for i := range cs {
+		x, a := binary.Uvarint(p)
+		cs[i].lit, p = int(x), p[a:]
+	}
+	next := int64(0)
+	for i := range cs {
+		g, a := binary.Varint(p)
+		n, b := binary.Uvarint(p[a:])
+		p = p[a+b:]
+		cs[i].off, cs[i].n = int(next+g), int(n)
+		next += g + int64(n)
+	}
+	return prog, cs
+}
+
+func TestScreen(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	var tot [16]int64
+	hist := [8]int{}
+	hb := [8]int64{}
+	units := []int{4 << 10, 8 << 10, 16 << 10, 32 << 10, 64 << 10}
+	var touch, coded [5]int64
+	var nrel, recB, storedRel, copied, whole int64
+	var decNS, shaNS, pageB int64
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, err := readPackLayout(f, fi.Size())
+		mustOK(t, err)
+		root := fileRefs(f, es)
+		var by [16]int64
+		var refs, refStored int64
+		var perRec []int
+		for _, e := range es {
+			by[e.codec] += int64(e.stored)
+			tot[e.codec] += int64(e.stored)
+			buf := make([]byte, e.stored)
+			f.ReadAt(buf, int64(e.off))
+			if e.codec == packCodecRefPage2 {
+				refs += int64(e.logical)
+				refStored += int64(e.stored)
+				b := make([]byte, e.logical)
+				if len(buf) == len(b) {
+					copy(b, buf)
+				} else {
+					t0 := time.Now()
+					for range 5 {
+						scDecode(b, buf)
+					}
+					decNS += int64(time.Since(t0)) / 5
+					pageB += int64(e.logical)
+				}
+				t0 := time.Now()
+				for range 5 {
+					refPageSum(b)
+				}
+				shaNS += int64(time.Since(t0)) / 5
+				enc := scEncoders.Get().(*scEncoder)
+				for i, u := range units {
+					for q := 0; q < len(b); q += u {
+						w := b[q:min(q+u, len(b))]
+						coded[i] += int64(min(len(enc.block(nil, w)), len(w)))
+					}
+				}
+				scEncoders.Put(enc)
+			}
+			if e.codec != packCodecRel2 {
+				continue
+			}
+			r := root.at(e.off)
+			_, cs := labProgram(t, buf, e.logical, r)
+			nrel, recB, storedRel = nrel+1, recB+int64(e.logical), storedRel+int64(e.stored)
+			from := map[int]int{}
+			for i, u := range units {
+				seen := map[int]bool{}
+				for _, c := range cs {
+					for q := c.off / u; q <= (c.off+c.n-1)/u; q++ {
+						seen[q] = true
+						if u == 64<<10 {
+							from[q] += min(c.off+c.n, (q+1)*u) - max(c.off, q*u)
+						}
+					}
+				}
+				touch[i] += int64(len(seen) * u)
+			}
+			whole += int64(len(from))
+			perRec = append(perRec, len(from))
+			for _, n := range from {
+				copied += int64(n)
+				b := 0
+				for x := 512; n >= x && b < 7; x *= 2 {
+					b++
+				}
+				hist[b]++
+				hb[b] += int64(n)
+			}
+		}
+		slices.Sort(perRec)
+		if len(perRec) > 0 {
+			fmt.Printf("%s recs %d parts %d ref %dK stored %dK pages/rec p50 %d p90 %d max %d by codec %v\n", filepath.Base(p)[:8], len(es), len(root.parts), refs>>10, refStored>>10, perRec[len(perRec)/2], perRec[len(perRec)*9/10], perRec[len(perRec)-1], by)
+		} else {
+			fmt.Printf("%s recs %d no refs by codec %v\n", filepath.Base(p)[:8], len(es), by)
+		}
+		f.Close()
+	}
+	fmt.Println("stored by codec", tot)
+	fmt.Printf("rel recs %d logical %dK stored %dK copied %dK page touches %d\n", nrel, recB>>10, storedRel>>10, copied>>10, whole)
+	fmt.Println("bytes a record takes from a page (<512, <1K, <2K .. >=32K):", hist, "KB", func() (o [8]int64) {
+		for i := range hb {
+			o[i] = hb[i] >> 10
+		}
+		return
+	}())
+	for i, u := range units {
+		fmt.Printf("unit %2dK: decoded per record %5.1f KB (%.1f units), reference coded %d K\n", u>>10, float64(touch[i])/1024/float64(nrel), float64(touch[i])/float64(u)/float64(nrel), coded[i]>>10)
+	}
+	fmt.Printf("page decode %.0f MB/s, sha %.0f MB/s\n", float64(pageB)*1e3/float64(decNS), float64(pageB)*1e3/float64(shaNS))
+}

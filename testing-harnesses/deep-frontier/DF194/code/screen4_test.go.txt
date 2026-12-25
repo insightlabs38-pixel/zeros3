@@ -1,0 +1,174 @@
+//go:build df194lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// labPrimed codes the pages in units primed with dict under one set of tables for the pack (all) or one per page. Digests of 16 bytes and 2-byte lengths are counted.
+func labPrimed(e *scEncoder, pages [][]byte, dict []byte, unit int, all bool) int {
+	total := 0
+	var cols [5][]byte
+	raw := 0
+	flush := func(n int) {
+		c := raw
+		for _, x := range cols {
+			c += len(e.arr(nil, x))
+		}
+		if !all {
+			c = min(c, n)
+		}
+		total += c
+		cols, raw = [5][]byte{}, 0
+	}
+	for _, page := range pages {
+		for q := 0; q < len(page); q += unit {
+			u := page[q:min(q+unit, len(page))]
+			e.labFrom = len(dict)
+			e.block(nil, append(append(make([]byte, 0, len(dict)+len(u)), dict...), u...))
+			e.labFrom = 0
+			for i, c := range [][]byte{e.lits, e.tok, e.off, e.lls, e.mls} {
+				cols[i] = append(cols[i], c...)
+			}
+			raw += 16 + 2 + 4 + 5 // digest, length, counts, stream ends
+			for i := range e.x {
+				raw += len(e.x[i].b)
+			}
+		}
+		if !all {
+			flush(len(page))
+		}
+	}
+	if all {
+		flush(0)
+	}
+	return total
+}
+
+func TestScreen4(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	type arm struct {
+		unit, dict int
+		all        bool
+	}
+	arms := []arm{{8, 16, false}, {8, 32, false}, {8, 32, true}, {8, 64, false}, {8, 64, true}, {4, 32, false}, {4, 32, true}, {4, 64, true}}
+	tot := make([]int, len(arms)+1)
+	floors := [][2]int{{64, 512}, {8, 64}, {8, 128}, {8, 192}, {8, 256}, {4, 64}, {4, 128}, {4, 192}}
+	rec, units, nb := make([]int, len(floors)), make([]int, len(floors)), 0
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, err := readPackLayout(f, fi.Size())
+		mustOK(t, err)
+		root := fileRefs(f, es)
+		if len(root.pages) == 0 {
+			continue
+		}
+		var got refGot
+		var all, blocks [][]byte
+		var data []byte
+		base := 0
+		for i := range root.pages {
+			mustOK(t, root.load(&got, []int{i}))
+			all = append(all, got[i])
+			data = append(data, got[i]...)
+			base += int(root.pages[i].stored)
+			for q := 0; q < len(got[i]); q += 4 << 10 {
+				blocks = append(blocks, got[i][q:min(q+4<<10, len(got[i]))])
+			}
+		}
+		tot[0] += base
+		res := make([]int, len(arms))
+		done := make(chan bool)
+		for a, x := range arms {
+			go func() {
+				e := &scEncoder{}
+				var d []byte
+				if len(data) > 2*(x.dict<<10) {
+					d = coverPackDict(blocks, x.dict<<10)
+					res[a] = len(refBlock(d))
+				}
+				res[a] += labPrimed(e, all, d, x.unit<<10, x.all)
+				done <- true
+			}()
+		}
+		for range arms {
+			<-done
+		}
+		fmt.Printf("%s %7d %2d pages: %.1f |", filepath.Base(p)[:8], len(data), len(all), float64(base)/1024)
+		for i := range res {
+			fmt.Printf(" %.1f", float64(res[i])/1024)
+			tot[i+1] += res[i]
+		}
+		fmt.Println()
+		if len(data) < 128<<10 {
+			continue
+		}
+		var recs [][]byte
+		for _, e := range es {
+			if e.codec == packCodecRel2 {
+				buf := make([]byte, e.stored)
+				f.ReadAt(buf, int64(e.off))
+				out := make([]byte, e.logical)
+				mustOK(t, root.decode(e.codec, out, buf))
+				recs = append(recs, out)
+				if len(out) > 4096 {
+					nb++
+				}
+			}
+		}
+		r := newPackRefEnc(data)
+		for a, x := range floors {
+			go func() {
+				w := &relCoder{}
+				var progs, train [][]byte
+				for _, b := range recs {
+					w.parseLab(r, b)
+					labPrune(w, b, x[0]<<10, x[1])
+					if len(b) > 4096 {
+						seen := map[int]bool{}
+						for _, k := range w.c {
+							for u := k.off / (x[0] << 10); u <= (k.off+k.n-1)/(x[0]<<10); u++ {
+								seen[u] = true
+							}
+						}
+						units[a] += len(seen)
+					}
+					progs = append(progs, bytes.Clone(w.programLab()))
+				}
+				for i := 0; i < len(progs) && len(train) < 256; i += max(1, len(progs)/256) {
+					train = append(train, progs[i])
+				}
+				var pc *pdContext
+				if ctx := coverPackDict(train, refCtxBytes); ctx != nil {
+					pc = newPDContext(ctx)
+					rec[a] += len(refBlock(ctx))
+				}
+				for _, p := range progs {
+					if z := w.code(p, pc, true, len(p)+1); z != nil {
+						rec[a] += len(z)
+					} else {
+						rec[a] += len(p)
+					}
+				}
+				done <- true
+			}()
+		}
+		for range floors {
+			<-done
+		}
+	}
+	fmt.Printf("now %.1f K\n", float64(tot[0])/1024)
+	for i, x := range arms {
+		fmt.Printf("unit %2dK dict %dK tables of the pack %-5v %.1f K %+.1f%%\n", x.unit, x.dict, x.all, float64(tot[i+1])/1024, 100*float64(tot[i+1]-tot[0])/float64(tot[0]))
+	}
+	for i, x := range floors {
+		fmt.Printf("records: unit %2dK floor %3d: %7.1f K, units %.1f, decoded %.1f K\n", x[0], x[1], float64(rec[i])/1024, float64(units[i])/float64(nb), float64(units[i]*x[0])/float64(nb))
+	}
+}

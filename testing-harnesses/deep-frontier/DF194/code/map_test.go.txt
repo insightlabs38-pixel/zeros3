@@ -1,0 +1,101 @@
+//go:build df194lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestMap: first reads by form. For each object the best of 3: cpu ms and wall ms with files cold; the lab's counters say what was decoded.
+func TestMap(t *testing.T) {
+	dir := os.Getenv("LAB_STORE")
+	if dir == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(envInt("PROCS", 4))
+	debug.SetGCPercent(400)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	labS = s
+	m := map[string]manifestV1{}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { m[lm.key] = lm.man; return nil }))
+	var keys []string
+	for k := range m {
+		if m[k].TotalLength > 0 {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	r := rand.New(rand.NewPCG(uint64(envInt("SEED", 194)), 1))
+	// an equal share per family
+	fam := map[string][]string{}
+	for _, k := range keys {
+		f, _, _ := strings.Cut(k, "/")
+		fam[f] = append(fam[f], k)
+	}
+	per := envInt("PER", 40)
+	out, _ := os.Create(os.Getenv("LAB_OUT"))
+	defer out.Close()
+	fmt.Fprintln(out, "fam\tkey\tobj\tsize\tcpu\twall\twarm\tauth\trel\tpages\tpageKB\tusedB\topens\tus_open\tus_pages\tus_rel\tprogs\tprogKB\tpieces\tpieceKB\trecs\trecKB")
+	names := make([]string, 0)
+	for f := range fam {
+		names = append(names, f)
+	}
+	slices.Sort(names)
+	for _, f := range names {
+		ks := fam[f]
+		r.Shuffle(len(ks), func(i, j int) { ks[i], ks[j] = ks[j], ks[i] })
+		for _, k := range ks[:min(per, len(ks))] {
+			size := m[k].TotalLength
+			var ref []byte
+			for _, n := range []int64{4 << 10, 64 << 10, 1 << 20, 0} {
+				if n >= size {
+					if n != 4<<10 {
+						continue
+					}
+				}
+				if n == 0 || n > size {
+					n = size
+				}
+				off := r.Int64N(size - n + 1)
+				cpu, wall, warm := 1e9, 1e9, 1e9
+				var c labCount
+				for range 3 {
+					purge(s)
+					purgeDicts()
+					dropFiles(dir)
+					labReset()
+					c0, t0 := cpuMS(), time.Now()
+					b := readObj(t, s, m[k], off, n)
+					w := time.Since(t0).Seconds() * 1e3
+					x := cpuMS() - c0
+					if w < wall {
+						c = labTake()
+					}
+					cpu, wall = min(cpu, x), min(wall, w)
+					if ref == nil && n == size {
+						ref = bytes.Clone(b)
+					}
+					purge(s)
+					t0 = time.Now()
+					readObj(t, s, m[k], off, n)
+					warm = min(warm, time.Since(t0).Seconds()*1e3)
+				}
+				fmt.Fprintf(out, "%s\t%s\t%d\t%d\t%.3f\t%.3f\t%.3f\t%s\t%s\n", f, k, size, n, cpu, wall, warm, labForm(m[k]), c)
+			}
+		}
+	}
+}

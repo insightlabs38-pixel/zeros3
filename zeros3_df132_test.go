@@ -167,7 +167,7 @@ func TestDF132StagesPaidReference(t *testing.T) {
 	buf := make([]byte, es[0].stored)
 	_, err = f.ReadAt(buf, int64(es[0].off))
 	mustOK(t, err)
-	page, err := decodeRefRecord(es[0].codec, buf, es[0].logical, es[0].sha)
+	page, err := decodeRefRecord(es[0].codec, buf, es[0].logical, es[0].sha, nil)
 	mustOK(t, err)
 	if _, err := l.s.casStat(sha256.Sum256(page)); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("a reference page became a chunk: %v", err)
@@ -296,7 +296,7 @@ func TestDF132Damage(t *testing.T) {
 			dir := df132Store(t, objs)
 			path, es := df132Pack(t, dir)
 			ref := es[1]
-			if ref.codec != packCodecRefPage2 {
+			if ref.codec != packCodecRefPage2 && ref.codec != packCodecRefUnits {
 				t.Fatal("one page only")
 			}
 			fi, _ := os.Stat(path)

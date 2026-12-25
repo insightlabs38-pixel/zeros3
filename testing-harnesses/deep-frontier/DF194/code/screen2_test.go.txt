@@ -1,0 +1,287 @@
+//go:build df194lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"testing"
+)
+
+// labBP orders n blocks by recursive bisection so that blocks used by the same records are neighbours (Dhulipala et al., KDD 2016).
+func labBP(n int, recs [][]int32) []int32 {
+	ord := make([]int32, n)
+	for i := range ord {
+		ord[i] = int32(i)
+	}
+	of := make([][]int32, n)
+	for r, bs := range recs {
+		for _, b := range bs {
+			of[b] = append(of[b], int32(r))
+		}
+	}
+	var split func(o []int32, depth int)
+	split = func(o []int32, depth int) {
+		if len(o) <= 4 {
+			return
+		}
+		h := len(o) / 2
+		l, rr := map[int32]int{}, map[int32]int{}
+		for i, b := range o {
+			m := l
+			if i >= h {
+				m = rr
+			}
+			for _, r := range of[b] {
+				m[r]++
+			}
+		}
+		cost := func(a, na, b, nb int) float64 {
+			return float64(a)*math.Log2(float64(na)/float64(a+1)) + float64(b)*math.Log2(float64(nb)/float64(b+1))
+		}
+		type g struct {
+			b int32
+			v float64
+		}
+		for range 12 {
+			ga, gb := make([]g, 0, h), make([]g, 0, len(o)-h)
+			for i, b := range o {
+				v := 0.0
+				for _, r := range of[b] {
+					x, y := l[r], rr[r]
+					if i < h {
+						v += cost(x, h, y, len(o)-h) - cost(x-1, h, y+1, len(o)-h)
+					} else {
+						v += cost(x, h, y, len(o)-h) - cost(x+1, h, y-1, len(o)-h)
+					}
+				}
+				if i < h {
+					ga = append(ga, g{b, v})
+				} else {
+					gb = append(gb, g{b, v})
+				}
+			}
+			by := func(a, b g) int { return int(math.Copysign(1, b.v-a.v)) * b2i(a.v != b.v) }
+			slices.SortStableFunc(ga, by)
+			slices.SortStableFunc(gb, by)
+			sw := 0
+			for i := 0; i < len(ga) && i < len(gb) && ga[i].v+gb[i].v > 1e-9; i++ {
+				for _, r := range of[ga[i].b] {
+					l[r]--
+					rr[r]++
+				}
+				for _, r := range of[gb[i].b] {
+					l[r]++
+					rr[r]--
+				}
+				ga[i], gb[i] = gb[i], ga[i]
+				sw++
+			}
+			for i := range ga {
+				o[i] = ga[i].b
+			}
+			for i := range gb {
+				o[h+i] = gb[i].b
+			}
+			if sw == 0 {
+				break
+			}
+		}
+		// keep the original order inside each half where nothing says otherwise
+		slices.Sort(o[:h])
+		slices.Sort(o[h:])
+		split(o[:h], depth+1)
+		split(o[h:], depth+1)
+	}
+	split(ord, 0)
+	return ord
+}
+
+// labPrune: copies that take less than floor bytes from a unit become literals, the least useful unit first.
+func labPrune(w *relCoder, data []byte, unit, floor int) {
+	if w.copied == 0 {
+		return
+	}
+	from := map[int]int{}
+	for _, c := range w.c {
+		for o, n := c.off, c.n; n > 0; {
+			k := min(n, unit-o%unit)
+			from[o/unit] += k
+			o, n = o+k, n-k
+		}
+	}
+	kept, at, ls := w.c[:0], 0, 0
+	w.lits, w.copied = w.lits[:0], 0
+	for _, c := range w.c {
+		at += c.lit
+		if from[c.off/unit] >= floor && from[(c.off+c.n-1)/unit] >= floor {
+			w.lits = append(w.lits, data[ls:at]...)
+			kept = append(kept, refCopy{at - ls, c.n, c.off})
+			ls = at + c.n
+			w.copied += c.n
+		}
+		at += c.n
+	}
+	w.c, w.lits = kept, append(w.lits, data[ls:]...)
+}
+
+func TestScreen2(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	type cell struct {
+		pages, recs  int64
+		units, big   int64 // units touched; by records over 4 KiB
+		nbig         int64
+	}
+	type arm struct {
+		order       string
+		unit, floor int
+	}
+	arms := []arm{}
+	for _, o := range []string{"as is", "bisect"} {
+		for _, x := range [][2]int{{64, 512}, {64, 2048}, {32, 512}, {16, 512}, {16, 1024}, {8, 256}, {8, 512}, {4, 256}} {
+			arms = append(arms, arm{o, x[0] << 10, x[1]})
+		}
+	}
+	tot := make([]cell, len(arms))
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, err := readPackLayout(f, fi.Size())
+		mustOK(t, err)
+		root := fileRefs(f, es)
+		if len(root.pages) == 0 || root.size < 128<<10 {
+			continue
+		}
+		var data []byte
+		var got refGot
+		for i := range root.pages {
+			mustOK(t, root.load(&got, []int{i}))
+			data = append(data, got[i]...)
+		}
+		var recs [][]byte
+		var use [][]int32
+		const blk = 1 << 10
+		for _, e := range es {
+			if e.codec != packCodecRel2 {
+				continue
+			}
+			buf := make([]byte, e.stored)
+			f.ReadAt(buf, int64(e.off))
+			out := make([]byte, e.logical)
+			mustOK(t, root.decode(e.codec, out, buf))
+			_, cs := labProgram(t, buf, e.logical, root)
+			recs = append(recs, out)
+			var bs []int32
+			for _, c := range cs {
+				for b := c.off / blk; b <= (c.off+c.n-1)/blk; b++ {
+					bs = append(bs, int32(b))
+				}
+			}
+			slices.Sort(bs)
+			use = append(use, slices.Compact(bs))
+		}
+		f.Close()
+		alt := make([]byte, 0, len(data))
+		tail := len(data) % blk
+		for _, b := range labBP(len(data)/blk, func() [][]int32 {
+			o := make([][]int32, len(use))
+			for i, u := range use {
+				for _, b := range u {
+					if int(b) < len(data)/blk {
+						o[i] = append(o[i], b)
+					}
+				}
+			}
+			return o
+		}()) {
+			alt = append(alt, data[int(b)*blk:(int(b)+1)*blk]...)
+		}
+		alt = append(alt, data[len(data)-tail:]...)
+		res := make([]cell, len(arms))
+		var wg sync.WaitGroup
+		sem := make(chan bool, 4)
+		for a, x := range arms {
+			wg.Add(1)
+			sem <- true
+			go func() {
+				defer func() { <-sem; wg.Done() }()
+				d := data
+				if x.order == "bisect" {
+					d = alt
+				}
+				c := &res[a]
+				enc := scEncoders.Get().(*scEncoder)
+				for q := 0; q < len(d); q += x.unit {
+					w := d[q:min(q+x.unit, len(d))]
+					c.pages += int64(min(len(enc.block(nil, w)), len(w)))
+				}
+				scEncoders.Put(enc)
+				r := newPackRefEnc(d)
+				w := &relCoder{}
+				old := refPageFloor
+				_ = old
+				progs := make([][]byte, len(recs))
+				for i, b := range recs {
+					w.parseLab(r, b)
+					labPrune(w, b, x.unit, x.floor)
+					seen := map[int]bool{}
+					for _, k := range w.c {
+						for u := k.off / x.unit; u <= (k.off+k.n-1)/x.unit; u++ {
+							seen[u] = true
+						}
+					}
+					c.units += int64(len(seen))
+					if len(b) > 4096 {
+						c.nbig++
+						c.big += int64(len(seen))
+					}
+					progs[i] = bytes.Clone(w.programLab())
+				}
+				var train [][]byte
+				for i := 0; i < len(progs) && len(train) < 256; i += max(1, len(progs)/256) {
+					train = append(train, progs[i])
+				}
+				ctx := coverPackDict(train, refCtxBytes)
+				var pc *pdContext
+				if ctx != nil {
+					pc = newPDContext(ctx)
+					c.recs += int64(len(refBlock(ctx)))
+				}
+				for _, p := range progs {
+					if z := w.code(p, pc, true, len(p)+1); z != nil {
+						c.recs += int64(len(z))
+					} else {
+						c.recs += int64(len(p))
+					}
+				}
+			}()
+		}
+		wg.Wait()
+		for i := range tot {
+			tot[i].pages += res[i].pages
+			tot[i].recs += res[i].recs
+			tot[i].units += res[i].units
+			tot[i].big += res[i].big
+			tot[i].nbig += res[i].nbig
+		}
+		fmt.Printf("%s ref %dK recs %d:", filepath.Base(p)[:8], len(data)>>10, len(recs))
+		for i, x := range arms {
+			if x.floor == 512 && x.unit != 32<<10 {
+				fmt.Printf(" %s/%dK %d+%dK %.0fK", x.order[:2], x.unit>>10, res[i].pages>>10, res[i].recs>>10, float64(res[i].big*int64(x.unit))/1024/float64(max(1, res[i].nbig)))
+			}
+		}
+		fmt.Println()
+	}
+	b0 := tot[0].pages + tot[0].recs
+	for i, x := range arms {
+		c := tot[i]
+		fmt.Printf("%-7s unit %2dK floor %4d: pages %5dK records %5dK all %+.1f%% | units %5.2f, decoded %5.1f KB a record; over 4 KiB: %5.2f, %5.1f KB\n", x.order, x.unit>>10, x.floor, c.pages>>10, c.recs>>10,
+			100*float64(c.pages+c.recs-b0)/float64(b0), float64(c.units)/7000, 0.0, float64(c.big)/float64(c.nbig), float64(c.big*int64(x.unit))/1024/float64(c.nbig))
+	}
+}

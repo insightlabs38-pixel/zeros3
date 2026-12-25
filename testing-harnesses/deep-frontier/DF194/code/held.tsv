@@ -1,0 +1,16 @@
+set	family	source	package	members	n
+hold	chartjs	npm	chart.js	^package/dist/.*\.(js|cjs)$	6
+hold	mermaid	npm	mermaid	^package/dist/.*\.(js|mjs)$	4
+hold	highcharts	npm	highcharts	^package/.*\.js$	3
+hold	mathjs	npm	mathjs	^package/lib/browser/.*\.js$	7
+hold	echarts	npm	echarts	^package/dist/.*\.js$	5
+hold	antd	npm	antd	^package/dist/.*\.js$	5
+hold	datefns	npm	date-fns	^package/locale/.*\.(js|cjs)$	5
+hold	tslib	npm	typescript	^package/lib/lib\..*\.d\.ts$	6
+hold	svelte	npm	svelte	^package/compiler/.*\.js$	8
+hold	awsec2	npm	@aws-sdk/client-ec2	^package/dist-(cjs|es)/.*\.js$	4
+hold	gwapi	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	6
+hold	istiocrd	gomod	istio.io/api	/kubernetes/[^/]*\.yaml$	8
+hold	names	npm	cldr-localenames-full	^package/main/.*\.json$	4
+hold	pyyaml	pypiraw	pyyaml	*manylinux*x86_64.whl	3
+hold	lora	npm	@fontsource/lora	^package/files/.*\.woff2$	4

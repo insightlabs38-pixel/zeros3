@@ -1,0 +1,126 @@
+//go:build df194lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// TestRecode: for each pack with a reference, what choosePackReference makes of the pack's own records, with and without an anchor.
+func TestRecode(t *testing.T) {
+	refPageFloor, refAnchorGain = envInt("FLOOR", refPageFloor), envInt("GAIN", refAnchorGain)
+	refAnchorShare, refAnchorLeast = envInt("SHARE", refAnchorShare), envInt("LEAST", refAnchorLeast)
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	var sum [2][3]float64
+	var st [2]time.Duration
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, err := readPackLayout(f, fi.Size())
+		mustOK(t, err)
+		d := fileDictFunc(f, es)
+		root := fileRefs(f, es)
+		m := map[[32]byte][]byte{}
+		var batch []compactCandidate
+		for _, e := range es {
+			if isPackDict(e.codec) {
+				continue
+			}
+			buf := make([]byte, e.stored)
+			f.ReadAt(buf, int64(e.off))
+			b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, d.at(e.codec, e.off), true)
+			mustOK(t, err)
+			m[e.sha] = bytes.Clone(b)
+			batch = append(batch, compactCandidate{sum: e.sha, size: int64(e.logical)})
+		}
+		f.Close()
+		if len(root.pages) < envInt("PAGES", 3) {
+			continue
+		}
+		var line string
+		for v := range 2 {
+			packAnchorOn = v == 1
+			c := newPackCompressor()
+			c.static, c.num, c.tab = true, true, true
+			t0 := time.Now()
+			r, err := choosePackReference(batch, func(s [32]byte) ([]byte, error) { return m[s], nil }, c, nil)
+			mustOK(t, err)
+			st[v] += time.Since(t0)
+			if r == nil {
+				line += " none"
+				continue
+			}
+			var pages, recs, units, nb int
+			refs := &packRefs{}
+			for i, z := range r.pages {
+				pages += len(z)
+				refs.add(packEntry{codec: r.pageCodec(i), logical: uint32(func() int { a, b := r.span(i); return b - a }()), stored: uint32(len(z)), sha: r.sums[i]})
+				b, err := decodeRefRecord(r.pageCodec(i), z, refs.pages[i].logical, r.sums[i], func() ([]byte, error) { return r.data[:r.anchor], nil })
+				if lo, hi := r.span(i); err != nil || !bytes.Equal(b, r.data[lo:hi]) {
+					t.Fatal(p, i, err)
+				}
+			}
+			if r.ctx != nil {
+				pages += len(r.ctxZ)
+				refs.add(packEntry{codec: packCodecRefCtx, logical: uint32(len(r.ctx.data))})
+			}
+			refs.load = func(got *refGot, need []int) error {
+				for _, i := range need {
+					if i == refMaxPages {
+						got[i] = r.ctx.data
+					} else {
+						lo, hi := r.span(i)
+						got[i] = r.data[lo:hi]
+					}
+				}
+				return nil
+			}
+			w := &relCoder{}
+			for _, x := range batch {
+				b := m[x.sum]
+				z := w.encode(r, b, true, len(b))
+				if z == nil {
+					a, _ := c.encode(b)
+					if a == nil {
+						a = b
+					}
+					recs += len(a)
+					continue
+				}
+				recs += len(z)
+				out := make([]byte, len(b))
+				mustOK(t, refs.decode(packCodecRel2, out, z))
+				if !bytes.Equal(out, b) {
+					t.Fatal("record differs")
+				}
+				if len(b) > 4096 {
+					nb++
+					u := r.unit()
+					seen := map[int]bool{}
+					for _, k := range w.c {
+						for q := k.off / u; q <= (k.off+k.n-1)/u; q++ {
+							if !r.free(q) {
+								seen[q] = true
+							}
+						}
+					}
+					units += len(seen) * u
+				}
+			}
+			line += fmt.Sprintf(" | %3d pages %6.1f K records %6.1f K = %6.1f, %5.1f K a record", len(r.pages), float64(pages)/1024, float64(recs)/1024, float64(pages+recs)/1024, float64(units)/1024/float64(max(nb, 1)))
+			sum[v][0] += float64(pages) / 1024
+			sum[v][1] += float64(recs) / 1024
+			sum[v][2] += float64(units) / 1024 / float64(max(nb, 1))
+		}
+		fmt.Println(filepath.Base(p)[:8] + line)
+	}
+	for v := range 2 {
+		fmt.Printf("anchor %v: pages %.1f records %.1f all %.1f K; sum of packs' mean decode %.0f; build %v\n", v == 1, sum[v][0], sum[v][1], sum[v][0]+sum[v][1], sum[v][2], st[v])
+	}
+}
