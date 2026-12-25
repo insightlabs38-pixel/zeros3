@@ -1,0 +1,187 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+type batch692Input struct {
+	c    []compactCandidate
+	meta map[[32]byte]bool
+}
+
+func batch692Nominal(x batch692Input, target int64) (out [][]compactCandidate) {
+	var cur []compactCandidate
+	var nominal, actual int64
+	limit := target + target/8
+	for _, c := range x.c {
+		real := c.size + packRecordHeaderSize
+		charge := real
+		if x.meta[c.sum] {
+			charge = 256 + packRecordHeaderSize
+		}
+		if len(cur) > 0 && actual+real > limit {
+			out = append(out, cur)
+			cur = nil
+			nominal, actual = 0, 0
+		}
+		cur = append(cur, c)
+		nominal += charge
+		actual += real
+		if nominal >= target {
+			out = append(out, cur)
+			cur = nil
+			nominal, actual = 0, 0
+		}
+	}
+	if len(cur) > 0 {
+		if actual < target/packMinFraction && len(out) > 0 {
+			prior := int64(0)
+			for _, c := range out[len(out)-1] {
+				prior += c.size + packRecordHeaderSize
+			}
+			if prior+actual <= limit {
+				out[len(out)-1] = append(out[len(out)-1], cur...)
+				return
+			}
+		}
+		out = append(out, cur)
+	}
+	return
+}
+func batch692Signature(t *testing.T, x batch692Input, bb [][]compactCandidate) (map[int]bool, int64, int64) {
+	all := map[[32]byte]int64{}
+	for _, c := range x.c {
+		all[c.sum] = c.size
+	}
+	cuts := map[int]bool{}
+	var maxBytes, total int64
+	var data int
+	for _, b := range bb {
+		var size int64
+		for _, c := range b {
+			n, ok := all[c.sum]
+			if !ok || n != c.size {
+				t.Fatal("exact record coverage", c)
+			}
+			delete(all, c.sum)
+			size += c.size + packRecordHeaderSize
+			if !x.meta[c.sum] {
+				data++
+			}
+		}
+		cuts[data] = true
+		maxBytes = max(maxBytes, size)
+		total += size
+	}
+	if len(all) > 0 {
+		t.Fatal("lost records", len(all))
+	}
+	return cuts, maxBytes, total
+}
+func TestBacklogNativeManifestCuts692(t *testing.T) {
+	root := os.Getenv("ZEROS3_BACKLOG_692_ROOT")
+	for _, family := range []string{"fused684-study/qkv.safetensors", "wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt"} {
+		raw, e := os.ReadFile(filepath.Join(root, family))
+		if e != nil || len(raw) < 1<<20 {
+			t.Fatal(e)
+		}
+		prev := map[string]map[int]bool{}
+		for _, profile := range []string{"base", "timestamp-replay", "metadata-shift"} {
+			t.Run(filepath.Base(family)+"/"+profile, func(t *testing.T) {
+				s, e := OpenStore(t.TempDir())
+				if e != nil {
+					t.Fatal(e)
+				}
+				defer s.Close()
+				if e = s.CreateBucket("b"); e != nil {
+					t.Fatal(e)
+				}
+				seen := map[[32]byte]bool{}
+				x := batch692Input{meta: map[[32]byte]bool{}}
+				var mbytes int64
+				add := func(id [32]byte, n int64, isMeta bool) {
+					if !seen[id] {
+						seen[id] = true
+						x.c = append(x.c, compactCandidate{sum: id, size: n})
+					}
+					if isMeta {
+						x.meta[id] = true
+					}
+				}
+				for i := 0; i < 72; i++ {
+					n := (96 + i%5*37) << 10
+					off := i * 71471 % (len(raw) - n)
+					body := raw[off : off+n]
+					md := map[string]string{"class": "sample"}
+					if profile == "metadata-shift" {
+						md["label"] = strings.Repeat("x", 16+i%8*113)
+					}
+					done := s.beginOp()
+					ing, e := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(n), overlapFlush: true})
+					if e != nil {
+						done()
+						t.Fatal(e)
+					}
+					entry, e := s.commitIngested("b", fmt.Sprintf("object-%03d", i), ing, "application/octet-stream", md, putCondition{})
+					done()
+					if e != nil {
+						t.Fatal(e)
+					}
+					for _, c := range ing.chunks {
+						id, e := decodeHexSHA256(c.SHA256)
+						if e != nil {
+							t.Fatal(e)
+						}
+						add(id, c.Length, false)
+					}
+					mb, e := s.loadManifestBytes(entry.manifestUUID, entry.manifestSHA256)
+					if e != nil {
+						t.Fatal(e)
+					}
+					add(entry.manifestSHA256, int64(len(mb)), true)
+					mbytes += int64(len(mb))
+				}
+				for _, target := range []int64{1 << 20, 2 << 20, 8 << 20} {
+					for _, mode := range []string{"stock", "fixed-meta"} {
+						var bb [][]compactCandidate
+						if mode == "stock" {
+							p, tail := planPackBatches(x.c, target, target/packMinFraction)
+							bb = p
+							if len(tail) > 0 {
+								bb = append(bb, tail)
+							}
+						} else {
+							bb = batch692Nominal(x, target)
+						}
+						cuts, peak, total := batch692Signature(t, x, bb)
+						key := fmt.Sprintf("%d/%s", target, mode)
+						missing, added := 0, 0
+						if profile == "base" {
+							prev[key] = cuts
+						} else {
+							for x := range prev[key] {
+								if !cuts[x] {
+									missing++
+								}
+							}
+							for x := range cuts {
+								if !prev[key][x] {
+									added++
+								}
+							}
+						}
+						t.Logf("batchcut692 family=%s profile=%s target=%d mode=%s records=%d manifests=%d meta_bytes=%d batches=%d peak_logical=%d total_logical=%d changed_cuts=%d+%d", filepath.Base(family), profile, target, mode, len(x.c), len(x.meta), mbytes, len(bb), peak, total, missing, added)
+					}
+				}
+				if v, e := s.Verify(true); e != nil || !v.OK() {
+					t.Fatal("source whole native deep", e, v.Issues)
+				}
+			})
+		}
+	}
+}

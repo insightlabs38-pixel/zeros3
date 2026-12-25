@@ -1,0 +1,84 @@
+=== RUN   TestBacklogVolumeComposeLifecycle699
+    zeros3_backlog_volcompose699_lifecycle_test.go:139: native mixed source geometry=4096 mapped=2203648 copied=196173
+    zeros3_backlog_volcompose699_lifecycle_test.go:139: native mixed source geometry=65536 mapped=524288 copied=1875533
+{
+  "root": {
+    "block": 4096,
+    "commitment": "ccb58a7d8ce3ddae1a037a7d7c35c96a8c0739360be88cbae44d75782c1edd25",
+    "created_at": "2026-12-24T05:15:20.653981992Z",
+    "fanout": 64,
+    "format": 2,
+    "generation": 1,
+    "overlay_rows": 0,
+    "overlay_runs": 0,
+    "root_bytes": 213,
+    "size": 2399821,
+    "tree_data_blocks": 585,
+    "tree_zero_blocks": 1,
+    "volume": "01a2a679-a8c8-7df2-864a-6a4d7e1ef727"
+  },
+  "sha256": "d308e1bd1bc3d4f63cb9c4193dfac1889e9670008070322a378d8d89cc7815f5",
+  "sources": [
+    {
+      "version": "01a2a679-a826-7a54-840f-869402cb766c",
+      "etag": "dcb7cacecd96fc8c63ae75d0bb756b0a",
+      "size": 524288
+    },
+    {
+      "version": "01a2a679-a826-7a54-840f-869402cb766c",
+      "etag": "dcb7cacecd96fc8c63ae75d0bb756b0a",
+      "sha256": "e8fadf193a66851d8641486583cee06bc4d4d429f8e0e5a2a3832156b18f5e75",
+      "size": 524288
+    },
+    {
+      "version": "01a2a679-a83e-7161-ae55-50e9ff06f766",
+      "etag": "4ee1f9096d691c52abb0d5f5ed5043de",
+      "size": 524288
+    },
+    {
+      "generation": 1,
+      "commitment": "7a74a205341c5012a9881b3c12530859b3121e2cf47e31d2488c007a21d54f0b",
+      "size": 524288
+    },
+    {
+      "generation": 1,
+      "commitment": "1d4d1ac5a874481f3b17a02c73fca84d8de7142cdbca8e6799753c401c99f116",
+      "size": 295904
+    },
+    {
+      "generation": 1,
+      "commitment": "1d4d1ac5a874481f3b17a02c73fca84d8de7142cdbca8e6799753c401c99f116",
+      "size": 20
+    }
+  ],
+  "mapped_bytes": 2203648,
+  "copied_bytes": 196173
+}
+--- PASS: TestBacklogVolumeComposeLifecycle699 (0.21s)
+=== RUN   TestBacklogNativeVolumeCompose699
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=0 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=68.527ms wall=50.357783ms allocated_memory=18196608 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=0 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=36.273ms wall=27.07219ms allocated_memory=15582976 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=0 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=23.396ms wall=22.114587ms allocated_memory=14607320 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=1 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=21.051ms wall=15.180293ms allocated_memory=17025760 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=1 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=28.009ms wall=26.322417ms allocated_memory=14607320 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=1 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=45.255ms wall=31.946506ms allocated_memory=19237528 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=2 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=25.028ms wall=23.77962ms allocated_memory=14607320 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=2 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=52.799ms wall=39.800378ms allocated_memory=18197608 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=false round=2 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=20.541ms wall=14.804938ms allocated_memory=17026576 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=0 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=43.392ms wall=29.543515ms allocated_memory=22151416 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=0 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=30.291ms wall=22.92489ms allocated_memory=20648192 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=0 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=27.698ms wall=26.371611ms allocated_memory=18638048 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=1 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=39.128ms wall=29.200333ms allocated_memory=18944016 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=1 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=186.559ms wall=183.065946ms allocated_memory=18638432 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=1 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=65.513ms wall=48.701184ms allocated_memory=21894544 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:157: compose699 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=2 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=28.86ms wall=27.574483ms allocated_memory=18637696 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=2 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=49.359ms wall=34.529162ms allocated_memory=21110664 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_volcompose699_test.go:182: compose_to_volume unaligned=true round=2 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=50.066ms wall=34.495634ms allocated_memory=21696960 tree_data=1537 tree_zero=32 overlay_rows=0
+--- PASS: TestBacklogNativeVolumeCompose699 (3.02s)
+PASS

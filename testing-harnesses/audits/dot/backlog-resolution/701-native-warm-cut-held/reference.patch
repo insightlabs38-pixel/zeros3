@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -55410,6 +55410,7 @@
+ 		var batches [][]compactCandidate
+ 		for _, g := range groups {
+ 			b, tail := planPackBatches(g, target, target/packMinFraction)
++            if t!=tierCold && live.anyManifests(){backlogGroups701++;if backlogCuts701{b,tail=backlogPlan701(g,live,target)}}
+ 			if join && len(g) > 0 {
+ 				b, tail = [][]compactCandidate{g}, nil
+ 			}

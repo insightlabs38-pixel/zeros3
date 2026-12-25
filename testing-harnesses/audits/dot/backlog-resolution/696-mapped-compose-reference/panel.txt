@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeComposeMapped696
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=0 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=44.421ms wall=32.03777ms allocated_memory=18712088 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=0 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=21.457ms wall=15.550214ms allocated_memory=17287720 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=0 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=26.711ms wall=24.520849ms allocated_memory=14685272 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=1 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=22.577ms wall=15.521409ms allocated_memory=17025144 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=1 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=22.46ms wall=20.936026ms allocated_memory=14685608 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=1 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=52.373ms wall=35.105152ms allocated_memory=18975600 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=6266880 literal_or_edges=159744
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=2 arm=2 result_bytes=6426624 allocated_delta=204800 logical_file_delta=199304 cpu=23.876ms wall=21.968675ms allocated_memory=14685608 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=2 arm=0 result_bytes=6426624 allocated_delta=3764224 logical_file_delta=3756378 cpu=947.99ms wall=707.986339ms allocated_memory=19018768 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=false round=2 arm=1 result_bytes=6426624 allocated_delta=3223552 logical_file_delta=3219477 cpu=28.304ms wall=18.681049ms allocated_memory=17025032 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=0 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=46.986ms wall=31.943938ms allocated_memory=22419184 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=0 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=26.635ms wall=18.790936ms allocated_memory=18943256 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=0 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=23.413ms wall=22.163709ms allocated_memory=18715656 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=1 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=24.597ms wall=17.432654ms allocated_memory=18943592 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=1 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=25.918ms wall=23.46233ms allocated_memory=18715656 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=1 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=54.036ms wall=35.939622ms allocated_memory=21888776 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:154: compose696 mapped=5943296 literal_or_edges=479269
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=2 arm=2 result_bytes=6422565 allocated_delta=528384 logical_file_delta=522781 cpu=25.115ms wall=23.815384ms allocated_memory=18715656 tree_data=1537 tree_zero=32 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=2 arm=0 result_bytes=6422565 allocated_delta=3780608 logical_file_delta=3775672 cpu=46.35ms wall=32.481189ms allocated_memory=19808016 tree_data=1569 tree_zero=0 overlay_rows=0
+    zeros3_backlog_composemap696_test.go:179: compose_to_volume unaligned=true round=2 arm=1 result_bytes=6422565 allocated_delta=6316032 logical_file_delta=6309349 cpu=48.982ms wall=35.913302ms allocated_memory=21697344 tree_data=1537 tree_zero=32 overlay_rows=0
+--- PASS: TestBacklogNativeComposeMapped696 (2.80s)
+PASS

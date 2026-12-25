@@ -1,0 +1,75 @@
+=== RUN   TestBacklogNativeCrossLayoutRange695
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r4/tile16384
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 target=401408 carrier=247533 index=2600 plain_new_blocks=401408 delta_new_blocks=250133 plain_nodes=272 delta_nodes=404 encode=31.019421ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=1.412413ms alloc=588560
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=delta request=4096 count=32 source_logical=645120 carrier_logical=395070 wall=13.03944ms alloc=6251032
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=620.196µs alloc=2140032
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=delta request=65536 count=32 source_logical=2575104 carrier_logical=1587726 wall=67.620317ms alloc=26538896
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=plain request=401408 count=1 source_logical=0 carrier_logical=401408 wall=188.715µs alloc=403424
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=16384 mode=delta request=401408 count=1 source_logical=401408 carrier_logical=247533 wall=12.468017ms alloc=4216112
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r4/tile131072
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 target=401408 carrier=249000 index=416 plain_new_blocks=0 delta_new_blocks=249000 plain_nodes=272 delta_nodes=784 encode=7.543807ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=133.131µs alloc=167264
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=delta request=4096 count=32 source_logical=4316928 carrier_logical=2676531 wall=48.397404ms alloc=24793720
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=495.839µs alloc=2140032
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=delta request=65536 count=32 source_logical=6044416 carrier_logical=3747482 wall=90.852109ms alloc=36335056
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=plain request=401408 count=1 source_logical=0 carrier_logical=401408 wall=174.253µs alloc=403424
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=4 tile=131072 mode=delta request=401408 count=1 source_logical=401408 carrier_logical=249000 wall=10.706427ms alloc=2727952
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r16/tile16384
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 target=100352 carrier=61989 index=728 plain_new_blocks=100352 delta_new_blocks=61989 plain_nodes=132 delta_nodes=911 encode=12.698315ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=1.600047ms alloc=544568
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=delta request=4096 count=32 source_logical=621376 carrier_logical=383047 wall=22.192293ms alloc=6579200
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=895.502µs alloc=2132992
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=delta request=65536 count=32 source_logical=2649024 carrier_logical=1637890 wall=103.605993ms alloc=29607920
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=plain request=100352 count=1 source_logical=0 carrier_logical=100352 wall=434.897µs alloc=107456
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=16384 mode=delta request=100352 count=1 source_logical=100352 carrier_logical=61989 wall=9.025329ms alloc=1195184
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r16/tile131072
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 target=100352 carrier=58815 index=104 plain_new_blocks=0 delta_new_blocks=58815 plain_nodes=132 delta_nodes=285 encode=4.499265ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=2.113431ms alloc=166912
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=delta request=4096 count=32 source_logical=3211264 carrier_logical=1882080 wall=88.025386ms alloc=25104640
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=1.695831ms alloc=2132992
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=delta request=65536 count=32 source_logical=3211264 carrier_logical=1882080 wall=1.15401206s alloc=26734080
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=plain request=100352 count=1 source_logical=0 carrier_logical=100352 wall=2.572435ms alloc=107456
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.0.self_attn.q_proj.weight ranks=16 tile=131072 mode=delta request=100352 count=1 source_logical=100352 carrier_logical=58815 wall=11.142176ms alloc=876400
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r4/tile16384
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 target=2179072 carrier=1353327 index=15600 plain_new_blocks=2179072 delta_new_blocks=1368927 plain_nodes=1236 delta_nodes=1044 encode=200.365779ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=4.016966ms alloc=1276064
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=delta request=4096 count=32 source_logical=627456 carrier_logical=389432 wall=19.722082ms alloc=6593728
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=1.248054ms alloc=2571056
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=delta request=65536 count=32 source_logical=2582784 carrier_logical=1602624 wall=92.320352ms alloc=28740224
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=plain request=2179072 count=1 source_logical=0 carrier_logical=2179072 wall=1.724233ms alloc=3654456
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=16384 mode=delta request=2179072 count=1 source_logical=2179072 carrier_logical=1353327 wall=44.934715ms alloc=24664936
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r4/tile131072
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 target=2179072 carrier=1358492 index=1768 plain_new_blocks=0 delta_new_blocks=1358492 plain_nodes=1234 delta_nodes=2959 encode=38.480379ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=152.661µs alloc=167968
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=delta request=4096 count=32 source_logical=4124672 carrier_logical=2581266 wall=34.788554ms alloc=24068504
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=583.471µs alloc=2143200
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=delta request=65536 count=32 source_logical=5929216 carrier_logical=3710596 wall=43.417494ms alloc=35928304
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=plain request=2179072 count=1 source_logical=0 carrier_logical=2179072 wall=2.594828ms alloc=4383576
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=4 tile=131072 mode=delta request=2179072 count=1 source_logical=2179072 carrier_logical=1358492 wall=24.027033ms alloc=15143408
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r16/tile16384
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 target=544768 carrier=339139 index=3640 plain_new_blocks=544768 delta_new_blocks=342779 plain_nodes=405 delta_nodes=539 encode=35.687902ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=1.172851ms alloc=744800
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=delta request=4096 count=32 source_logical=623808 carrier_logical=387895 wall=9.479395ms alloc=6800872
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=443.299µs alloc=2138624
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=delta request=65536 count=32 source_logical=2560896 carrier_logical=1591971 wall=38.973043ms alloc=29332168
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=plain request=544768 count=1 source_logical=0 carrier_logical=544768 wall=202.185µs alloc=828832
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=16384 mode=delta request=544768 count=1 source_logical=544768 carrier_logical=339139 wall=7.684234ms alloc=6377384
+=== RUN   TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r16/tile131072
+    zeros3_backlog_wovenrange695_test.go:211: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 target=544768 carrier=337922 index=520 plain_new_blocks=0 delta_new_blocks=337922 plain_nodes=407 delta_nodes=1023 encode=6.300885ms
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=plain request=4096 count=32 source_logical=0 carrier_logical=131072 wall=164.268µs alloc=167264
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=delta request=4096 count=32 source_logical=4357536 carrier_logical=2703656 wall=27.937938ms alloc=31478400
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=plain request=65536 count=32 source_logical=0 carrier_logical=2097152 wall=628.729µs alloc=2138624
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=delta request=65536 count=32 source_logical=5882400 carrier_logical=3650396 wall=45.321199ms alloc=43734320
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=plain request=544768 count=1 source_logical=0 carrier_logical=544768 wall=361.897µs alloc=552352
+    zeros3_backlog_wovenrange695_test.go:238: woven_range695 tensor=model.layers.11.mlp.down_proj.weight ranks=16 tile=131072 mode=delta request=544768 count=1 source_logical=544768 carrier_logical=337922 wall=4.38357ms alloc=4471872
+--- PASS: TestBacklogNativeCrossLayoutRange695 (3.40s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r4/tile16384 (0.16s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r4/tile131072 (0.19s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r16/tile16384 (0.18s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.0.self_attn.q_proj.weight/r16/tile131072 (1.32s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r4/tile16384 (0.44s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r4/tile131072 (0.18s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r16/tile16384 (0.11s)
+    --- PASS: TestBacklogNativeCrossLayoutRange695/model.layers.11.mlp.down_proj.weight/r16/tile131072 (0.10s)
+PASS

@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeTreeFlushCost687
+=== RUN   TestBacklogNativeTreeFlushCost687/tmpfs
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=tmpfs profile=write-each commits=64 writes_per_commit=1 wall_p50=97.428µs wall_p95=1.055123ms store_p50=18.538µs meta_p50=12.098µs stage_root_p50=16.204µs data_flush_p50=9.104µs parallel_stage_p50=31.858µs publish_p50=14.963µs commit_p50=92.319µs new_blocks=262144 new_nodes=34309 roots=19645
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=tmpfs profile=write-batch8 commits=16 writes_per_commit=8 wall_p50=249.116µs wall_p95=1.27155ms store_p50=83.396µs meta_p50=26.16µs stage_root_p50=26.439µs data_flush_p50=18.828µs parallel_stage_p50=49.605µs publish_p50=18.668µs commit_p50=206.192µs new_blocks=262144 new_nodes=27321 roots=4902
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=tmpfs profile=metadata-rename commits=32 writes_per_commit=1 wall_p50=86.481µs wall_p95=508.267µs store_p50=1.272µs meta_p50=14.432µs stage_root_p50=20.791µs data_flush_p50=7.451µs parallel_stage_p50=31.758µs publish_p50=15.193µs commit_p50=80.892µs new_blocks=0 new_nodes=2048 roots=12320
+=== RUN   TestBacklogNativeTreeFlushCost687/ext4
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=ext4 profile=write-each commits=64 writes_per_commit=1 wall_p50=8.893835ms wall_p95=17.795334ms store_p50=133.752µs meta_p50=177.398µs stage_root_p50=4.863149ms data_flush_p50=3.914882ms parallel_stage_p50=5.455849ms publish_p50=1.817104ms commit_p50=8.494523ms new_blocks=262144 new_nodes=34287 roots=19645
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=ext4 profile=write-batch8 commits=16 writes_per_commit=8 wall_p50=5.235467ms wall_p95=7.224264ms store_p50=185.19µs meta_p50=60.662µs stage_root_p50=2.287545ms data_flush_p50=2.25148ms parallel_stage_p50=2.389653ms publish_p50=904.656µs commit_p50=5.059641ms new_blocks=262144 new_nodes=27305 roots=4902
+    zeros3_backlog_treeflush687_test.go:132: tree_commit_cost medium=ext4 profile=metadata-rename commits=32 writes_per_commit=1 wall_p50=2.769493ms wall_p95=6.481332ms store_p50=7.582µs meta_p50=51.869µs stage_root_p50=1.641329ms data_flush_p50=1.204754ms parallel_stage_p50=1.747424ms publish_p50=685.696µs commit_p50=2.689641ms new_blocks=0 new_nodes=2048 roots=12320
+--- PASS: TestBacklogNativeTreeFlushCost687 (1.88s)
+    --- PASS: TestBacklogNativeTreeFlushCost687/tmpfs (0.77s)
+    --- PASS: TestBacklogNativeTreeFlushCost687/ext4 (1.07s)
+PASS

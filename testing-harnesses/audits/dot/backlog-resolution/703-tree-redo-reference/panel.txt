@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeTreeJournal703
+=== RUN   TestBacklogNativeTreeJournal703/tmpfs/redo=false
+    zeros3_backlog_treejournal703_test.go:305: treejournal703 medium=tmpfs redo=false operations=64 ack_p50=92.66µs ack_p95=164.919µs ack_total=7.019129ms controlled_replay=0s finalize=0s final_gen=65 log_bytes=0 new_blocks=229376 new_nodes=30980 roots=19904
+=== RUN   TestBacklogNativeTreeJournal703/tmpfs/redo=true
+    zeros3_backlog_treejournal703_test.go:305: treejournal703 medium=tmpfs redo=true operations=64 ack_p50=6.129µs ack_p95=19.349µs ack_total=549.459µs controlled_replay=4.706876ms finalize=1.214174ms final_gen=2 log_bytes=232290 new_blocks=229376 new_nodes=5733 roots=237
+=== RUN   TestBacklogNativeTreeJournal703/ext4/redo=false
+    zeros3_backlog_treejournal703_test.go:305: treejournal703 medium=ext4 redo=false operations=64 ack_p50=3.808664ms ack_p95=8.021869ms ack_total=269.140721ms controlled_replay=0s finalize=0s final_gen=65 log_bytes=0 new_blocks=229376 new_nodes=31045 roots=19904
+=== RUN   TestBacklogNativeTreeJournal703/ext4/redo=true
+    zeros3_backlog_treejournal703_test.go:305: treejournal703 medium=ext4 redo=true operations=64 ack_p50=1.802003ms ack_p95=4.569503ms ack_total=149.209262ms controlled_replay=5.267378ms finalize=5.402977ms final_gen=2 log_bytes=232290 new_blocks=229376 new_nodes=5735 roots=237
+--- PASS: TestBacklogNativeTreeJournal703 (0.63s)
+    --- PASS: TestBacklogNativeTreeJournal703/tmpfs/redo=false (0.03s)
+    --- PASS: TestBacklogNativeTreeJournal703/tmpfs/redo=true (0.02s)
+    --- PASS: TestBacklogNativeTreeJournal703/ext4/redo=false (0.35s)
+    --- PASS: TestBacklogNativeTreeJournal703/ext4/redo=true (0.23s)
+PASS

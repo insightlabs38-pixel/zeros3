@@ -1,0 +1,102 @@
+// VolumeComposeRequest creates a new local volume from resolved immutable
+// sources, literal data and zeros. The optional SHA is the flat byte digest,
+// not the volume map commitment.
+type VolumeComposeRequest struct {
+ Version int `json:"compose_version"`
+ Sources []ComposeSource `json:"sources"`
+ Ranges []ComposeRange `json:"ranges,omitempty"`
+ Size *int64 `json:"size,omitempty"`
+ SHA256 string `json:"object_sha256,omitempty"`
+}
+type VolumeComposeResult struct {
+ Root *VolumeRoot `json:"root"`
+ SHA256 string `json:"sha256"`
+ Sources []ComposeResolved `json:"sources,omitempty"`
+ Mapped int64 `json:"mapped_bytes"`
+ Copied int64 `json:"copied_bytes"`
+}
+
+// composeVolSpan is a candidate source interval. It is a proposal, not
+// proof: an ordinary compose reader and the pinned chunk must agree on
+// every mapped byte, otherwise the ordinary writer is used.
+type composeVolSpan struct {
+ lo,hi int64
+ sum [32]byte
+ clen,off uint32
+ zero bool
+}
+
+// VolumeCompose publishes a new volume only after the complete flat byte
+// digest and optional length/digest expectation have been checked. Source
+// roots remain held through publication. It maps whole destination blocks
+// inside known source extents, writes edges and unsupported sources, and
+// never changes either source or existing volume heads.
+func (s *Store) VolumeCompose(ctx context.Context, req VolumeComposeRequest, g VolumeGeometry) (res VolumeComposeResult,err error) {
+ var want [32]byte
+ if req.Version!=composeVersion{return res,fmt.Errorf("%w: compose version %d",errCompose,req.Version)}
+ if req.SHA256!="" {if want,err=decodeHexSHA256(req.SHA256);err!=nil{return res,fmt.Errorf("%w: object_sha256: %v",errCompose,err)}}
+ if len(req.Sources)>composeMaxSources||len(req.Ranges)>composeMaxRanges{return res,fmt.Errorf("%w: more than %d sources or %d ranges",errCompose,composeMaxSources,composeMaxRanges)}
+ defer s.beginOp()()
+ held:=&composeHeld{s,map[string]*SnapshotView{},map[string]*VolumeReader{},map[string]*FileTreeReader{}}
+ defer held.close()
+ in:=make([]*composeInput,len(req.Sources));res.Sources=make([]ComposeResolved,len(in))
+ for i:=range in {
+  if err=ctx.Err();err!=nil{return res,err}
+  if in[i],res.Sources[i],err=held.open(&req.Sources[i]);err!=nil{return res,fmt.Errorf("source %d: %w",i,err)}
+  if in[i].tar!=nil{return res,fmt.Errorf("%w: volume compose needs sized sources, materialize a tar before composing it",errCompose)}
+ }
+ pieces,total,err:=composePlan(req.Ranges,in);if err!=nil{return res,err}
+ if req.Size!=nil&&total!=*req.Size{return res,fmt.Errorf("%w: %d bytes",errComposeSum,total)}
+ if err=ctx.Err();err!=nil{return res,err}
+ w,err:=s.volumeCreateWriter(total,g);if err!=nil{return res,err}
+ defer w.Close()
+ geo:=w.view.geo;bs:=geo.block();rd:=&composeReader{ctx:ctx,pieces:pieces};defer rd.close()
+ h:=sha256.New();buf:=make([]byte,1<<20);var at int64
+ read:=func(n int64)([]byte,error){if err:=ctx.Err();err!=nil{return nil,err};p:=buf[:n];if _,err:=io.ReadFull(rd,p);err!=nil{return nil,err};h.Write(p);return p,nil}
+ write:=func(p []byte)error{n,err:=w.WriteAt(p,at);if err==nil&&n!=len(p){err=io.ErrShortWrite};if err==nil{at+=int64(n);res.Copied+=int64(n)};return err}
+ copyGap:=func(end int64)error{
+  if end<at{return fmt.Errorf("%w: overlapping compose map",errCompose)}
+  for at<end{p,err:=read(min(end-at,int64(len(buf))));if err!=nil{return err};if err=write(p);err!=nil{return err}}
+  return nil
+ }
+ splice:=func(r volRow,n int64)error{w.mu.Lock();err:=w.splice(r);w.mu.Unlock();if err==nil{at+=n;res.Mapped+=n};return err}
+ for _,piece:=range pieces {
+  offer:=func(x composeVolSpan)error {
+   lo,hi:=max(x.lo,piece.off),min(x.hi,piece.off+piece.n)
+   if lo>=hi{return nil}
+   b0:=geo.blocks(max(at,piece.at+lo-piece.off));b1:=uint64(piece.at+hi-piece.off)>>geo.blockLog
+   if b0>=b1{return nil}
+   start,end:=int64(b0)*bs,int64(b1)*bs
+   var source []byte
+   var srcOff int64
+   if !x.zero {
+    srcOff=int64(x.off)+start-piece.at+piece.off-x.lo
+    if srcOff<0||srcOff+end-start>int64(x.clen)||end-start>int64(len(buf))||!s.knownPresent(x.sum,int(x.clen)){return nil}
+    var e error;source,e=s.casRead(x.sum);if e!=nil||len(source)!=int(x.clen){return nil}
+   }
+   if err:=copyGap(start);err!=nil{return err}
+   for at<end{
+    n:=min(end-at,int64(len(buf)));p,err:=read(n);if err!=nil{return err}
+    r:=volRow{start:uint64(at)>>geo.blockLog,n:uint64(n)>>geo.blockLog,kind:volZero}
+    exact:=volIsZero(p)
+    if !x.zero{
+     exact=bytes.Equal(p,source[srcOff:srcOff+n])
+     r.kind,r.sum,r.clen,r.off,r.log=volData,x.sum,x.clen,uint32(srcOff),geo.blockLog
+     srcOff+=n
+    }
+    if exact{if err=splice(r,n);err!=nil{return err}}else if err=write(p);err!=nil{return err}
+   }
+   return nil
+  }
+  switch{
+  case piece.in==nil&&piece.data==nil:
+   if err=offer(composeVolSpan{lo:piece.off,hi:piece.off+piece.n,zero:true});err!=nil{return res,err}
+  case piece.in!=nil&&piece.in.volSpans!=nil:
+   if err=piece.in.volSpans(piece.off,piece.off+piece.n,offer);err!=nil{return res,err}
+  }
+  if err=copyGap(piece.at+piece.n);err!=nil{return res,err}
+ }
+ var sum [32]byte;copy(sum[:],h.Sum(nil));if req.SHA256!=""&&sum!=want{return res,fmt.Errorf("%w: %d bytes with SHA-256 %x",errComposeSum,total,sum)}
+ if err=ctx.Err();err!=nil{return res,err}
+ res.SHA256=hex.EncodeToString(sum[:]);res.Root,err=w.Commit();return res,err
+}

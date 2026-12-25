@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeRemoteReturning686
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-false
+    zeros3_backlog_remotereturn686_test.go:161: returning_remote panel=0 held=false arrival=5513744 initial_remote_bytes=1517410 retained_remote_bytes=0 collected=1 ingest_wall=27.31615ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=0 remote_put_bytes=0 remote_gets=0 remote_get_bytes=0 remote_after_bytes=1517410
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-true
+    zeros3_backlog_remotereturn686_test.go:161: returning_remote panel=0 held=true arrival=5513744 initial_remote_bytes=1517410 retained_remote_bytes=1517410 collected=0 ingest_wall=16.441815ms ingest_gets=0 ingest_puts=0 repack_offload_objects=0 remote_puts=0 remote_put_bytes=0 remote_gets=0 remote_get_bytes=0 remote_after_bytes=1517410
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-false
+    zeros3_backlog_remotereturn686_test.go:161: returning_remote panel=1 held=false arrival=5574809 initial_remote_bytes=1517410 retained_remote_bytes=0 collected=1 ingest_wall=24.951513ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=0 remote_put_bytes=0 remote_gets=0 remote_get_bytes=0 remote_after_bytes=1532724
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-true
+    zeros3_backlog_remotereturn686_test.go:161: returning_remote panel=1 held=true arrival=5574809 initial_remote_bytes=1517410 retained_remote_bytes=1517410 collected=0 ingest_wall=34.730368ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=0 remote_put_bytes=0 remote_gets=0 remote_get_bytes=0 remote_after_bytes=2650115
+--- PASS: TestBacklogNativeRemoteReturning686 (31.43s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-0-held-false (10.00s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-0-held-true (4.70s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-1-held-false (8.83s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-1-held-true (7.88s)
+PASS

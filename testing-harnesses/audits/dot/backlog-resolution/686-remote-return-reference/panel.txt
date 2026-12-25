@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeRemoteReturning686
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-false
+    zeros3_backlog_remotereturn686_test.go:227: returning_remote panel=0 held=false arrival=5513744 initial_remote_bytes=1517410 retained_remote_bytes=0 collected=1 ingest_wall=16.669443ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=1 remote_put_bytes=1517410 remote_gets=2 remote_get_bytes=1563668 remote_after_bytes=1517410
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-true
+    zeros3_backlog_remotereturn686_test.go:227: returning_remote panel=0 held=true arrival=5513744 initial_remote_bytes=1517410 retained_remote_bytes=1517410 collected=0 ingest_wall=17.339596ms ingest_gets=0 ingest_puts=0 repack_offload_objects=0 remote_puts=0 remote_put_bytes=0 remote_gets=0 remote_get_bytes=0 remote_after_bytes=1517410
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-false
+    zeros3_backlog_remotereturn686_test.go:227: returning_remote panel=1 held=false arrival=5574809 initial_remote_bytes=1517410 retained_remote_bytes=0 collected=1 ingest_wall=69.930106ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=1 remote_put_bytes=1532724 remote_gets=2 remote_get_bytes=1578897 remote_after_bytes=1532724
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-true
+    zeros3_backlog_remotereturn686_test.go:227: returning_remote panel=1 held=true arrival=5574809 initial_remote_bytes=1517410 retained_remote_bytes=1517410 collected=0 ingest_wall=18.721102ms ingest_gets=0 ingest_puts=0 repack_offload_objects=1 remote_puts=1 remote_put_bytes=1132705 remote_gets=2 remote_get_bytes=1156730 remote_after_bytes=2650115
+--- PASS: TestBacklogNativeRemoteReturning686 (30.92s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-0-held-false (8.88s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-0-held-true (4.55s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-1-held-false (7.61s)
+    --- PASS: TestBacklogNativeRemoteReturning686/arrival-1-held-true (9.86s)
+PASS

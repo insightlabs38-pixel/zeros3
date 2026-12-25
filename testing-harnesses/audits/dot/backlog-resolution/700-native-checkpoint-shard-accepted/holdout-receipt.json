@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2/model.safetensors",
+    "revision": "eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2",
+    "tensor": "model.layers.11.self_attn.q_proj.weight",
+    "shape": [
+      896,
+      896
+    ],
+    "source_offsets": [
+      389733120,
+      391338752
+    ],
+    "range": "reused prior complete acquired tensor",
+    "sha256": "60014336c0231204e09a341535e1c490d7fefc53701c418bed28639ad8a036db"
+  },
+  {
+    "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2/model.safetensors",
+    "revision": "eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2",
+    "tensor": "model.layers.11.self_attn.k_proj.weight",
+    "shape": [
+      128,
+      896
+    ],
+    "source_offsets": [
+      387896320,
+      388125696
+    ],
+    "range": "bytes 387928608-388157983/988097824",
+    "sha256": "5f83a3dd61f11f003115afa4a9a909a77c753a73d60d165849b06a6f9ea294cd"
+  },
+  {
+    "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2/model.safetensors",
+    "revision": "eaa56b503cc0a8a4d15de1dd8bd2a7e95a716be2",
+    "tensor": "model.layers.11.self_attn.v_proj.weight",
+    "shape": [
+      128,
+      896
+    ],
+    "source_offsets": [
+      391339008,
+      391568384
+    ],
+    "range": "bytes 391371296-391600671/988097824",
+    "sha256": "79aa45660c370b35ccd411756afab71b755610d5c9f0c118d26c2fea29d7825f"
+  }
+]

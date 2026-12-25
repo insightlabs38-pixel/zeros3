@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146968,6 +146968,7 @@
+ 	cands := g.rs.rank(v, nd.size, ok, byKey[nd.obj.bucket+"\x00"+nd.obj.key], g.rsShare(v))
+ 	cands = slices.DeleteFunc(cands, func(c rsCand) bool { return c.cov < rsMinCover(nd.size) })
+ 	g.disc.RankSeconds += time.Since(t0).Seconds()
++    backlogRank698Record(g,v,byKey,cands,time.Since(t0))
+ 	return cands
+ }
+ 

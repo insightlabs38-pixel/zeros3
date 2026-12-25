@@ -1,0 +1,267 @@
+// CheckpointShardResult publishes a tensor-only safetensors checkpoint tree
+// derived from one pinned source generation. It does not copy auxiliary files
+// or represent a distributed training writer.
+type CheckpointShardResult struct {
+	Root    *FileTreeRoot     `json:"root"`
+	Ranks   int               `json:"ranks"`
+	Axis    int               `json:"axis"`
+	Tensors int               `json:"tensors"`
+	Mapped  int64             `json:"mapped_bytes"`
+	Copied  int64             `json:"copied_bytes"`
+	Headers int64             `json:"header_bytes"`
+	Commit  VolumeCommitStats `json:"stored"`
+}
+type ckShardItem struct {
+	t               *CheckpointTensor
+	from, to, shape []int64
+	off, n          int64
+}
+type ckShardWriter struct {
+	f   *FileTreeFile
+	off int64
+	ctx context.Context
+}
+
+func (w *ckShardWriter) Write(p []byte) (int, error) {
+	if err := w.ctx.Err(); err != nil {
+		return 0, err
+	}
+	n, err := w.f.WriteAt(p, w.off)
+	w.off += int64(n)
+	if err == nil && n != len(p) {
+		err = io.ErrShortWrite
+	}
+	return n, err
+}
+
+// ckShardBoundary calculates floor(d*r/ranks) without an intermediate overflow.
+func ckShardBoundary(d int64, r, ranks int) int64 {
+	hi, lo := bits.Mul64(uint64(d), uint64(r))
+	q, _ := bits.Div64(hi, lo, uint64(ranks))
+	return int64(q)
+}
+
+// ckShardMap maps a box of a known immutable source, never an unverified
+// external tensor. Unsupported arrangements are streamed by the same reader.
+// A partial map is overwritten by the fallback before publication.
+func (c *CheckpointReader) ckShardMap(ctx context.Context, b *ckBase, f *FileTreeFile, x *ckShardItem, off int64) (bool, error) {
+	t := x.t
+	at, sizes, parts := [][]int64{x.from}, [][]int64{x.shape}, []*ckPart{nil}
+	for i, p := range t.parts {
+		at, sizes, parts = append(at, t.place.at[i]), append(sizes, p.shape), append(parts, p)
+	}
+	grid, ok := ckGrid(t.Shape, t.parts[0].elem, at, sizes, parts)
+	if !ok {
+		return false, nil
+	}
+	segs, missing := ckSegments(grid[0], off, grid[1:])
+	if missing > 0 {
+		return false, fmt.Errorf("%w: %s: %d bytes outside source parts", errCheckpointIncomplete, t.Name, missing)
+	}
+	var mapped int64
+	for _, seg := range segs {
+		for _, g := range seg.split(ckPiece, ckLongRun) {
+			for pos := int64(0); pos < g.rows; {
+				if err := ctx.Err(); err != nil {
+					return false, err
+				}
+				q := g.part(pos, g.rows-pos)
+				var ex []ftExt
+				var rows int64
+				var err error
+				for {
+					done := c.r.st.s.beginRead()
+					ex, rows, err = b.extents(&c.r.st.view, &q)
+					done()
+					if err != nil {
+						return false, err
+					}
+					if len(ex) > 0 {
+						break
+					}
+					if rows <= 0 || rows >= q.rows {
+						return false, nil
+					}
+					q = q.part(0, rows)
+				}
+				if rows <= 0 || rows > q.rows {
+					return false, fmt.Errorf("checkpoint: invalid source extent coverage")
+				}
+				n := rows * q.period()
+				if err = f.mapRange(q.off, q.off+n, ex); err != nil {
+					return false, err
+				}
+				mapped += n
+				pos += rows
+			}
+		}
+	}
+	if mapped != x.n {
+		return false, fmt.Errorf("checkpoint: incomplete mapped tensor %s", t.Name)
+	}
+	return true, nil
+}
+
+// CheckpointShard writes a new safetensors group from selected complete
+// logical tensors. Each dimension that exists at axis is partitioned into
+// contiguous rank boxes; tensors without that dimension are carried once in
+// rank zero. The output uses explicit DCP_SHARDING_INFO offsets, so source
+// rank placement is not guessed. Existing roots and files remain untouched.
+func (s *Store) CheckpointShard(ctx context.Context, tree string, gen uint64, ranks, axis int, match, format string) (res CheckpointShardResult, err error) {
+	if ranks < 1 || axis < 0 {
+		return res, fmt.Errorf("checkpoint: ranks must be positive and axis nonnegative")
+	}
+	re, err := regexp.Compile(match)
+	if err != nil {
+		return res, err
+	}
+	c, err := s.CheckpointOpen(tree, gen)
+	if err != nil {
+		return res, err
+	}
+	defer c.Close()
+	var want []CheckpointTensor
+	seen := map[string]bool{}
+	maxDim := int64(1)
+	for _, t := range c.Tensors() {
+		if !re.MatchString(path.Join(t.Dir, t.Name)) || format != "" && t.Format != format {
+			continue
+		}
+		if t.Shape == nil || len(t.parts) == 0 {
+			return res, fmt.Errorf("checkpoint: %s has no complete declared shape", t.Name)
+		}
+		if t.Name == "__metadata__" {
+			return res, fmt.Errorf("checkpoint: tensor name __metadata__ is reserved by safetensors")
+		}
+		if seen[t.Name] {
+			return res, fmt.Errorf("checkpoint: %s is in several groups; select one with -match and -format", t.Name)
+		}
+		if repSTDTypeBits[t.DType] < 8 || ckBytes(t.Shape, t.parts[0].elem) < 0 {
+			return res, fmt.Errorf("checkpoint: unsupported size or dtype for %s", t.Name)
+		}
+		seen[t.Name] = true
+		want = append(want, t)
+		if axis < len(t.Shape) {
+			maxDim = max(maxDim, t.Shape[axis])
+		}
+	}
+	if len(want) == 0 {
+		return res, fmt.Errorf("checkpoint: no tensors selected")
+	}
+	if int64(ranks) > maxDim {
+		return res, fmt.Errorf("checkpoint: %d ranks exceed every selected tensor's axis length %d", ranks, maxDim)
+	}
+	slices.SortStableFunc(want, func(a, b CheckpointTensor) int { return cmp.Compare(b.parts[0].elem, a.parts[0].elem) })
+	_, ino, err := ckTreeFiles(c.r)
+	if err != nil {
+		return res, err
+	}
+	base := &ckBase{s: s, ino: ino}
+	ft, err := s.fileTreeNew()
+	if err != nil {
+		return res, err
+	}
+	defer ft.Close()
+	res.Ranks, res.Axis, res.Tensors = ranks, axis, len(want)
+	for rank := 0; rank < ranks; rank++ {
+		if err = ctx.Err(); err != nil {
+			return res, err
+		}
+		var items []ckShardItem
+		var total int64
+		header := map[string]any{}
+		meta := map[string]any{}
+		for i := range want {
+			t := &want[i]
+			from, to := make([]int64, len(t.Shape)), slices.Clone(t.Shape)
+			if axis < len(t.Shape) && t.Shape[axis] > 0 {
+				from[axis] = ckShardBoundary(t.Shape[axis], rank, ranks)
+				to[axis] = ckShardBoundary(t.Shape[axis], rank+1, ranks)
+				if from[axis] == to[axis] {
+					continue
+				}
+			} else if rank != 0 {
+				continue
+			}
+			shape := make([]int64, len(from))
+			for j := range shape {
+				shape[j] = to[j] - from[j]
+			}
+			n := ckBytes(shape, t.parts[0].elem)
+			if n < 0 || n > math.MaxInt64/2-total {
+				return res, fmt.Errorf("checkpoint: output tensor size overflow")
+			}
+			items = append(items, ckShardItem{t, from, to, shape, total, n})
+			header[t.Name] = map[string]any{"dtype": t.DType, "shape": shape, "data_offsets": []int64{total, total + n}}
+			meta[t.Name] = map[string]any{"saved_offsets": from}
+			total += n
+		}
+		if len(items) == 0 {
+			continue
+		}
+		if ranks > 1 {
+			v, e := json.Marshal(meta)
+			if e != nil {
+				return res, e
+			}
+			header["__metadata__"] = map[string]string{"DCP_SHARDING_INFO": string(v)}
+		}
+		hb, e := json.Marshal(header)
+		if e != nil {
+			return res, e
+		}
+		for len(hb)%8 != 0 {
+			hb = append(hb, ' ')
+		}
+		if int64(len(hb)) > (repSTOptions{}).norm().MaxHeader {
+			return res, fmt.Errorf("checkpoint: safetensors output header exceeds native format limit")
+		}
+		prefix := append(binary.LittleEndian.AppendUint64(nil, uint64(len(hb))), hb...)
+		res.Headers += int64(len(prefix))
+		f, e := ft.OpenFile(fmt.Sprintf("rank-%05d.safetensors", rank), os.O_CREATE|os.O_RDWR, 0600)
+		if e != nil {
+			return res, e
+		}
+		if e = func() error {
+			defer f.Close()
+			if n, e := f.WriteAt(prefix, 0); e != nil || n != len(prefix) {
+				return cmp.Or(e, io.ErrShortWrite)
+			}
+			for _, x := range items {
+				if e = ctx.Err(); e != nil {
+					return e
+				}
+				if x.n == 0 {
+					continue
+				}
+				off := int64(len(prefix)) + x.off
+				mapped, e := c.ckShardMap(ctx, base, f, &x, off)
+				if e != nil {
+					return e
+				}
+				if mapped {
+					res.Mapped += x.n
+					continue
+				}
+				w := ckShardWriter{f: f, off: off, ctx: ctx}
+				if e = c.Write(&w, x.t, x.from, x.to); e != nil {
+					return e
+				}
+				if w.off-off != x.n {
+					return io.ErrUnexpectedEOF
+				}
+				res.Copied += x.n
+			}
+			return f.Close()
+		}(); e != nil {
+			return res, e
+		}
+	}
+	if err = ctx.Err(); err != nil {
+		return res, err
+	}
+	res.Root, err = ft.Commit()
+	res.Commit = ft.LastCommit()
+	return res, err
+}
+

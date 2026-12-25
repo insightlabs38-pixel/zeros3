@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeCheckpointStream704
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r1/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=1 direct=false host_bytes=2064715 stream_bytes=0 new_blocks=2064715 new_nodes=1567 elapsed=27.026909ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r1/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=1 direct=true host_bytes=0 stream_bytes=2064715 new_blocks=2064715 new_nodes=1567 elapsed=7.398762ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r4/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=4 direct=false host_bytes=2066710 stream_bytes=0 new_blocks=2066710 new_nodes=1579 elapsed=13.260963ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r4/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=4 direct=true host_bytes=0 stream_bytes=2066710 new_blocks=2066710 new_nodes=1579 elapsed=8.983862ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r8/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=8 direct=false host_bytes=2069042 stream_bytes=0 new_blocks=2069042 new_nodes=1872 elapsed=714.625106ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r8/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=8 direct=true host_bytes=0 stream_bytes=2069042 new_blocks=2069042 new_nodes=1872 elapsed=8.381206ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r16/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=16 direct=false host_bytes=2073655 stream_bytes=0 new_blocks=2073655 new_nodes=2601 elapsed=22.133001ms
+=== RUN   TestBacklogNativeCheckpointStream704/BASE/r16/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=BASE ranks=16 direct=true host_bytes=0 stream_bytes=2073655 new_blocks=2073655 new_nodes=2601 elapsed=6.970334ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r1/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=1 direct=false host_bytes=2064715 stream_bytes=0 new_blocks=2064715 new_nodes=1246 elapsed=22.764361ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r1/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=1 direct=true host_bytes=0 stream_bytes=2064715 new_blocks=2064715 new_nodes=1246 elapsed=10.158206ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r4/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=4 direct=false host_bytes=2066710 stream_bytes=0 new_blocks=2066710 new_nodes=1441 elapsed=10.182664ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r4/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=4 direct=true host_bytes=0 stream_bytes=2066710 new_blocks=2066710 new_nodes=1441 elapsed=7.790535ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r8/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=8 direct=false host_bytes=2069042 stream_bytes=0 new_blocks=2069042 new_nodes=1772 elapsed=11.773136ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r8/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=8 direct=true host_bytes=0 stream_bytes=2069042 new_blocks=2069042 new_nodes=1772 elapsed=6.815186ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r16/direct=false
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=16 direct=false host_bytes=2073655 stream_bytes=0 new_blocks=2073655 new_nodes=2482 elapsed=15.005389ms
+=== RUN   TestBacklogNativeCheckpointStream704/INSTRUCT/r16/direct=true
+    zeros3_backlog_ckstream704_test.go:184: ckstream704 dataset=INSTRUCT ranks=16 direct=true host_bytes=0 stream_bytes=2073655 new_blocks=2073655 new_nodes=2482 elapsed=9.056587ms
+--- PASS: TestBacklogNativeCheckpointStream704 (1.52s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r1/direct=false (0.05s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r1/direct=true (0.04s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r4/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r4/direct=true (0.06s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r8/direct=false (0.91s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r8/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r16/direct=false (0.04s)
+    --- PASS: TestBacklogNativeCheckpointStream704/BASE/r16/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r1/direct=false (0.04s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r1/direct=true (0.05s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r4/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r4/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r8/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r8/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r16/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointStream704/INSTRUCT/r16/direct=true (0.03s)
+PASS

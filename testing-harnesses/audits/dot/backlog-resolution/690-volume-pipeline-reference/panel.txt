@@ -1,0 +1,147 @@
+=== RUN   TestBacklogNativeVolumePipeline690
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/4096/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=qkv.safetensors block=4096 flush=false wall=194.32182ms write_p50=943.354µs write_p95=2.378442ms seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943008 nodes=52843
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=72.429033ms p50=23.004305ms p95=23.004305ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1203 total=30.380989ms p50=13.08µs p95=56.225µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=15.97885ms p50=5.777695ms p95=5.777695ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=91.279598ms p50=31.74109ms p95=31.74109ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=155.730184ms p50=48.35176ms p95=48.35176ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=158.785728ms p50=49.898805ms p95=49.898805ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/4096/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=qkv.safetensors block=4096 flush=true wall=174.63868ms write_p50=270.95µs write_p95=18.910608ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943008 nodes=86587
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=80.533158ms p50=7.110088ms p95=11.647189ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1219 total=39.014311ms p50=14.182µs p95=55.774µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=23.087765ms p50=1.866368ms p95=3.879864ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=110.058586ms p50=9.757887ms p95=16.224678ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=126.664466ms p50=13.243295ms p95=18.176579ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=137.357745ms p50=13.611777ms p95=18.515857ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/65536/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=qkv.safetensors block=65536 flush=false wall=170.30819ms write_p50=311.1µs write_p95=7.290971ms seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943038 nodes=31508
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=67.900137ms p50=23.478312ms p95=23.478312ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=653 total=36.384255ms p50=21.302µs p95=130.267µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=33.665596ms p50=13.950628ms p95=13.950628ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=102.753696ms p50=40.56486ms p95=40.56486ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=137.640609ms p50=46.052198ms p95=46.052198ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=139.29821ms p50=46.91492ms p95=46.91492ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/65536/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=qkv.safetensors block=65536 flush=true wall=82.612008ms write_p50=138.209µs write_p95=8.296825ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943038 nodes=43096
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=40.521612ms p50=3.943165ms p95=5.173593ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=660 total=18.580393ms p50=19.009µs p95=62.655µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=17.883332ms p50=1.783248ms p95=2.165891ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=59.670206ms p50=5.892504ms p95=7.376209ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=66.247981ms p50=6.365277ms p95=8.109967ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=91.598324ms p50=6.732667ms p95=16.441063ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 flush=false wall=207.398523ms write_p50=338.331µs write_p95=979.228µs seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943040 nodes=52934
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=105.377354ms p50=20.398761ms p95=20.398761ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1202 total=39.166224ms p50=14.391µs p95=136.437µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=24.969628ms p50=6.061874ms p95=6.061874ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=134.797632ms p50=27.395857ms p95=27.395857ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=191.575539ms p50=35.152211ms p95=35.152211ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=202.443812ms p50=43.284803ms p95=43.284803ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 flush=true wall=111.666766ms write_p50=257.189µs write_p95=7.481578ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943040 nodes=86005
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=47.166008ms p50=4.439734ms p95=4.996035ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1217 total=22.080922ms p50=14.412µs p95=36.024µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=14.543052ms p50=1.413585ms p95=1.565234ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=64.705294ms p50=6.150649ms p95=7.498685ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=75.077981ms p50=6.991579ms p95=8.903326ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=85.143208ms p50=8.180194ms p95=10.11151ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 flush=false wall=109.846898ms write_p50=208.806µs write_p95=6.550893ms seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943040 nodes=31492
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=54.254323ms p50=17.901894ms p95=17.901894ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=653 total=26.981097ms p50=18.458µs p95=66.45µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=25.498066ms p50=8.485865ms p95=8.485865ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=80.892632ms p50=28.4469ms p95=28.4469ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=91.722497ms p50=32.056661ms p95=32.056661ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=99.36591ms p50=33.470076ms p95=33.470076ms
+=== RUN   TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 flush=true wall=62.627248ms write_p50=130.878µs write_p95=5.125631ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943040 nodes=43076
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=30.164986ms p50=2.859017ms p95=2.921282ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=660 total=16.395894ms p50=18.177µs p95=36.365µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=13.623202ms p50=1.358071ms p95=1.586175ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=44.906063ms p50=4.274585ms p95=5.045219ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=49.575939ms p50=4.741421ms p95=5.677424ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=57.511121ms p50=5.596722ms p95=6.897516ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/4096/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=qkv.safetensors block=4096 flush=false wall=265.11547ms write_p50=311.57µs write_p95=807.85µs seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943008 nodes=52843
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=152.417007ms p50=61.180383ms p95=61.180383ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1203 total=114.096881ms p50=15.093µs p95=701.84µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=55.722751ms p50=19.34889ms p95=19.34889ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=217.461245ms p50=86.913545ms p95=86.913545ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=234.035247ms p50=93.699051ms p95=93.699051ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=256.262209ms p50=99.751902ms p95=99.751902ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/4096/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=qkv.safetensors block=4096 flush=true wall=178.681551ms write_p50=274.715µs write_p95=16.710816ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943008 nodes=86587
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=42.932306ms p50=4.386935ms p95=4.890786ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1219 total=19.000138ms p50=10.946µs p95=32.559µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=54.839959ms p50=4.518544ms p95=8.343661ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=119.400425ms p50=11.985059ms p95=14.323641ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=130.431835ms p50=13.010137ms p95=15.271784ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=169.693479ms p50=16.647421ms p95=18.87155ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/65536/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=qkv.safetensors block=65536 flush=false wall=252.981884ms write_p50=170.388µs write_p95=552.705µs seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943038 nodes=31508
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=34.284686ms p50=11.664526ms p95=11.664526ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=653 total=17.770792ms p50=19.87µs p95=46.02µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=163.892502ms p50=21.035148ms p95=21.035148ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=212.145253ms p50=38.928839ms p95=38.928839ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=222.348541ms p50=43.192928ms p95=43.192928ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=251.235968ms p50=56.733618ms p95=56.733618ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/65536/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=qkv.safetensors block=65536 flush=true wall=180.568892ms write_p50=198.279µs write_p95=19.174211ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943038 nodes=43096
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=38.60626ms p50=3.670794ms p95=4.746703ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=660 total=20.325209ms p50=20.16µs p95=45.789µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=63.836153ms p50=5.920095ms p95=8.148351ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=125.600158ms p50=12.758848ms p95=14.337367ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=131.874765ms p50=13.246635ms p95=15.08782ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=185.949413ms p50=19.214292ms p95=23.243762ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 flush=false wall=919.675005ms write_p50=1.013791ms write_p95=5.27718ms seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943040 nodes=52934
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=97.462821ms p50=31.091513ms p95=31.091513ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1202 total=54.63587ms p50=14.322µs p95=109.815µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=82.467902ms p50=25.654408ms p95=25.654408ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=190.751042ms p50=60.181299ms p95=60.181299ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=213.402615ms p50=73.457143ms p95=73.457143ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=245.977799ms p50=84.734679ms p95=84.734679ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 flush=true wall=250.660917ms write_p50=390.82µs write_p95=20.957504ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943040 nodes=86005
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=56.897061ms p50=5.554679ms p95=7.024047ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=1217 total=25.834938ms p50=12.81µs p95=38.048µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=62.31636ms p50=5.627558ms p95=8.000056ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=183.846574ms p50=14.285408ms p95=19.64678ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=195.858539ms p50=15.925875ms p95=20.655853ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=262.369799ms p50=21.310232ms p95=39.785923ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/false
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 flush=false wall=171.789702ms write_p50=191.519µs write_p95=557.162µs seq=40 gen=4 checkpoints=3 stalls=1 flushes=0 logbytes=0 blocks=41943040 nodes=31492
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=3 total=45.072419ms p50=13.304212ms p95=13.304212ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=653 total=27.898391ms p50=22.564µs p95=58.639µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=3 total=80.687626ms p50=22.576054ms p95=22.576054ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=3 total=134.807598ms p50=39.894617ms p95=39.894617ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=3 total=146.731475ms p50=45.32599ms p95=45.32599ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=3 total=167.922583ms p50=54.896704ms p95=54.896704ms
+=== RUN   TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/true
+    zeros3_backlog_volpipe690_test.go:95: volpipe690 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 flush=true wall=213.521895ms write_p50=277.629µs write_p95=18.734408ms seq=40 gen=11 checkpoints=10 stalls=0 flushes=0 logbytes=0 blocks=41943040 nodes=43076
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=stage calls=10 total=43.375465ms p50=3.851791ms p95=5.892824ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-put calls=660 total=23.634268ms p50=18.839µs p95=83.055µs
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=sink-flush calls=10 total=64.740727ms p50=5.016611ms p95=7.58235ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=writer-commit calls=10 total=131.638966ms p50=11.268297ms p95=15.598757ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=layer-commit calls=10 total=142.892288ms p50=13.194926ms p95=16.5079ms
+    zeros3_backlog_volpipe690_test.go:106: volpipe690 phase=checkpoint calls=10 total=218.491701ms p50=19.957811ms p95=29.802923ms
+--- PASS: TestBacklogNativeVolumePipeline690 (6.09s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/4096/false (0.30s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/4096/true (0.29s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/65536/false (0.29s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/qkv.safetensors/65536/true (0.16s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/false (1.07s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/true (0.21s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/false (0.19s)
+    --- PASS: TestBacklogNativeVolumePipeline690/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/true (0.13s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/4096/false (0.37s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/4096/true (0.27s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/65536/false (0.36s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/qkv.safetensors/65536/true (0.28s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/false (1.20s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/true (0.36s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/false (0.30s)
+    --- PASS: TestBacklogNativeVolumePipeline690/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/true (0.33s)
+PASS

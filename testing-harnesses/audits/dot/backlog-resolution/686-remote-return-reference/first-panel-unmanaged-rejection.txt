@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeRemoteReturning686
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-false
+    zeros3_backlog_remotereturn686_test.go:124: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-0-held-true
+    zeros3_backlog_remotereturn686_test.go:124: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-false
+    zeros3_backlog_remotereturn686_test.go:124: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+=== RUN   TestBacklogNativeRemoteReturning686/arrival-1-held-true
+    zeros3_backlog_remotereturn686_test.go:124: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- FAIL: TestBacklogNativeRemoteReturning686 (18.93s)
+    --- FAIL: TestBacklogNativeRemoteReturning686/arrival-0-held-false (3.65s)
+    --- FAIL: TestBacklogNativeRemoteReturning686/arrival-0-held-true (5.47s)
+    --- FAIL: TestBacklogNativeRemoteReturning686/arrival-1-held-false (4.78s)
+    --- FAIL: TestBacklogNativeRemoteReturning686/arrival-1-held-true (5.01s)
+FAIL

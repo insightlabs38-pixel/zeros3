@@ -1,0 +1,145 @@
+=== RUN   TestBacklogCheckpointShardLifecycle700
+{
+  "root": {
+    "bytes": 1328,
+    "commitment": "68d2f61932fc4782d646bd09c7cc0d6c955d03d2670c01d2b907cfbf3fceb7be",
+    "created_at": "2026-12-24T05:21:41.854016816Z",
+    "directories": 1,
+    "files": 2,
+    "generation": 1,
+    "overlay_runs": 1,
+    "symlinks": 0,
+    "tree": "01a2a67f-79dd-7cf5-8ecb-8ee85eac8885"
+  },
+  "ranks": 2,
+  "axis": 1,
+  "tensors": 1,
+  "mapped_bytes": 0,
+  "copied_bytes": 1024,
+  "header_bytes": 304,
+  "stored": {
+    "generation": 1,
+    "data_blocks": 0,
+    "unchanged": 0,
+    "blocks_new": 0,
+    "block_bytes": 0,
+    "restored": 0,
+    "nodes_new": 1,
+    "node_bytes": 1498,
+    "root_bytes": 274,
+    "overlay_rows": 7,
+    "folded": false
+  }
+}
+--- PASS: TestBacklogCheckpointShardLifecycle700 (0.05s)
+=== RUN   TestBacklogNativeCheckpointShard700
+=== RUN   TestBacklogNativeCheckpointShard700/BASE
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=0 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=336 node_bytes=1755 wall=793.408µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=0 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2328 block_bytes=2328 node_bytes=2406 wall=839.868µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=0 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4664 block_bytes=4664 node_bytes=3342 wall=792.687µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=0 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9240 block_bytes=9240 node_bytes=5182 wall=1.20818ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=1 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=0 node_bytes=1755 wall=594.858µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=1 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2336 block_bytes=2336 node_bytes=5968 wall=704.934µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=1 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4672 block_bytes=4672 node_bytes=12023 wall=1.048974ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=1 axis=1 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9336 block_bytes=9336 node_bytes=23785 wall=1.489179ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=0 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=336 node_bytes=1753 wall=608.229µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=0 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2328 block_bytes=2328 node_bytes=2401 wall=950.837µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=0 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4664 block_bytes=4664 node_bytes=3333 wall=1.432543ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=0 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9240 block_bytes=9240 node_bytes=5165 wall=1.619245ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=1 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=0 node_bytes=1753 wall=673.808µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=1 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2336 block_bytes=2336 node_bytes=5973 wall=842.682µs
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=1 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4672 block_bytes=4672 node_bytes=12023 wall=2.043676ms
+=== RUN   TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=BASE source_ranks=8 axis=1 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9336 block_bytes=9336 node_bytes=23785 wall=1.334645ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=0 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=336 node_bytes=1434 wall=944.055µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=0 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2328 block_bytes=2328 node_bytes=2088 wall=897.551µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=0 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4664 block_bytes=4664 node_bytes=3022 wall=2.266758ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=0 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9240 block_bytes=9240 node_bytes=4858 wall=2.264133ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=1 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=0 node_bytes=1434 wall=496.23µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=1 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2336 block_bytes=2336 node_bytes=4873 wall=669.891µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=1 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4672 block_bytes=4672 node_bytes=9823 wall=1.038718ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=1 axis=1 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9336 block_bytes=9336 node_bytes=19271 wall=1.126742ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=0 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=336 node_bytes=1436 wall=487.836µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=0 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2328 block_bytes=2328 node_bytes=2093 wall=783.293µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=0 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4664 block_bytes=4664 node_bytes=3031 wall=1.461928ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=0 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9240 block_bytes=9240 node_bytes=4875 wall=1.622776ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r1
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=1 ranks=1 payload=2064384 mapped=2064384 copied=0 headers=336 block_bytes=0 node_bytes=1436 wall=671.374µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r4
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=1 ranks=4 payload=2064384 mapped=2064384 copied=0 headers=2336 block_bytes=2336 node_bytes=4878 wall=715.26µs
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r8
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=1 ranks=8 payload=2064384 mapped=2064384 copied=0 headers=4672 block_bytes=4672 node_bytes=9832 wall=1.037106ms
+=== RUN   TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r16
+    zeros3_backlog_ckshard700_test.go:163: shard700 dataset=INSTRUCT source_ranks=8 axis=1 ranks=16 payload=2064384 mapped=2064384 copied=0 headers=9336 block_bytes=9336 node_bytes=19271 wall=2.264279ms
+--- PASS: TestBacklogNativeCheckpointShard700 (0.56s)
+    --- PASS: TestBacklogNativeCheckpointShard700/BASE (0.29s)
+        --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1 (0.18s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r1 (0.04s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis0/r16 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-1/axis1/r16 (0.02s)
+        --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8 (0.11s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis0/r16 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/BASE/source-8/axis1/r16 (0.01s)
+    --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT (0.27s)
+        --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1 (0.13s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r1 (0.02s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis0/r16 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-1/axis1/r16 (0.02s)
+        --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8 (0.14s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis0/r16 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r1 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r4 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r8 (0.01s)
+            --- PASS: TestBacklogNativeCheckpointShard700/INSTRUCT/source-8/axis1/r16 (0.01s)
+PASS

@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -184315,7 +184315,7 @@
+ }
+ 
+ func (d *VolumeSession) recycle(b []byte) {
+-	if int64(len(d.free))<<d.geo.blockLog < volLayerBytes/4 {
++	if int64(len(d.free))<<d.geo.blockLog < backlogLayer705Limit/4 {
+ 		d.free = append(d.free, b)
+ 	}
+ }
+@@ -184471,7 +184471,7 @@
+ 			defer d.mu.Unlock()
+ 			return d.seq, nil
+ 		}
+-		if d.a.bytes(bs) >= volLayerBytes {
++		if d.a.bytes(bs) >= backlogLayer705Limit {
+ 			if d.f == nil {
+ 				d.freeze(true)
+ 			} else {
+@@ -184736,7 +184736,7 @@
+ 		rec, seq, lg := d.record(), d.seq, d.log
+ 		off := lg.size
+ 		// Freeze now, while the log has all of the layer: the next flush need not wait for the checkpoint then.
+-		if lg.size += int64(len(rec)); d.f == nil && (lg.size >= volLogBytes || d.a.bytes(d.geo.block()) >= volLayerBytes/2) {
++		if lg.size += int64(len(rec)); d.f == nil && (lg.size >= volLogBytes || d.a.bytes(d.geo.block()) >= backlogLayer705Limit/2) {
+ 			d.freeze(true)
+ 		}
+ 		d.mu.Unlock()

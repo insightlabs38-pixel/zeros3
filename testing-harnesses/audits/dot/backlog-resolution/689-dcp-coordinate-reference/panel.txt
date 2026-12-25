@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeDCPSynthesis689
+=== RUN   TestBacklogNativeDCPSynthesis689/r1/direct=false
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=1 direct=false host_bytes=2064715 header_bytes=0 mapped_extents=0 block_bytes=331 node_bytes=1611 elapsed=15.909109ms
+=== RUN   TestBacklogNativeDCPSynthesis689/r1/direct=true
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=1 direct=true host_bytes=0 header_bytes=331 mapped_extents=35 block_bytes=331 node_bytes=1748 elapsed=427.525µs
+=== RUN   TestBacklogNativeDCPSynthesis689/r4/direct=false
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=4 direct=false host_bytes=2066710 header_bytes=0 mapped_extents=0 block_bytes=2326 node_bytes=5970 elapsed=16.543167ms
+=== RUN   TestBacklogNativeDCPSynthesis689/r4/direct=true
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=4 direct=true host_bytes=0 header_bytes=2326 mapped_extents=12 block_bytes=2326 node_bytes=5970 elapsed=615.84µs
+=== RUN   TestBacklogNativeDCPSynthesis689/r8/direct=false
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=8 direct=false host_bytes=2069042 header_bytes=0 mapped_extents=0 block_bytes=4658 node_bytes=11890 elapsed=15.840902ms
+=== RUN   TestBacklogNativeDCPSynthesis689/r8/direct=true
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=8 direct=true host_bytes=0 header_bytes=4658 mapped_extents=24 block_bytes=4658 node_bytes=11890 elapsed=760.684µs
+=== RUN   TestBacklogNativeDCPSynthesis689/r16/direct=false
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=16 direct=false host_bytes=2073655 header_bytes=0 mapped_extents=0 block_bytes=9271 node_bytes=23782 elapsed=17.829148ms
+=== RUN   TestBacklogNativeDCPSynthesis689/r16/direct=true
+    zeros3_backlog_dcpsynth689_test.go:162: dcp689 ranks=16 direct=true host_bytes=0 header_bytes=9271 mapped_extents=48 block_bytes=9271 node_bytes=23782 elapsed=1.070361ms
+--- PASS: TestBacklogNativeDCPSynthesis689 (0.29s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r1/direct=false (0.05s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r1/direct=true (0.04s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r4/direct=false (0.03s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r4/direct=true (0.03s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r8/direct=false (0.04s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r8/direct=true (0.03s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r16/direct=false (0.04s)
+    --- PASS: TestBacklogNativeDCPSynthesis689/r16/direct=true (0.03s)
+PASS

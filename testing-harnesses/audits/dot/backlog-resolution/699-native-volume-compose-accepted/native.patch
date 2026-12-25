@@ -1,0 +1,440 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -172,14 +172,14 @@
+ //   175706    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+ //   177736    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+ //   178859    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   183526    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   185898    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+-//   187321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   192169    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+-//   193968    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   196453    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   197989    CLI dispatch, HTTP server/startup, and main
+-//   218689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   183556    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   185928    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
++//   187351    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   192199    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
++//   193998    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
++//   196483    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   198315    CLI dispatch, HTTP server/startup, and main
++//   219015    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "7e7356f981347dca4b2834d295e3a60831bcf061b81b6183976adcb8dd780d9f"
+ 
+ // END rgProducerSource
+ 
+@@ -183108,10 +183108,11 @@
+ 
+ const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
+ Sparse volumes with immutable generations, on an offline store (-store DIR) or through its server
+-(-endpoint URL; not import, digest and bundle-import). Volumes are not S3 objects.
++(-endpoint URL; not import, compose, digest and bundle-import). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
++  compose [-block N] RECIPE.json|-                    new volume composed from immutable source ranges
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+@@ -183167,6 +183168,8 @@
+ 		wantArg, writes, creates = false, true, true
+ 	case "import", "bundle-import":
+ 		writes, creates = true, true
++	case "compose":
++		writes = true
+ 	case "import-object":
+ 		wantArg, writes = false, true
+ 	case "compact", "write", "zero", "discard", "resize", "publish", "fork", "delete", "retain", "export-object":
+@@ -183183,6 +183186,10 @@
+ 	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
+ 	if *endpoint != "" {
++		if cmd == "compose" {
++			volFail(errors.New("volume compose: offline store only"))
++			return
++		}
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+ 		return
+@@ -183267,6 +183274,29 @@
+ 		return root(s.VolumeImport(os.Stdin, a.size, a.geo))
+ 	case "import-object":
+ 		return root(s.VolumeImportObject(a.bucket, a.key, a.geo))
++	case "compose":
++		var in io.Reader = os.Stdin
++		if arg != "-" {
++			f, e := os.Open(arg)
++			if e != nil {
++				return e
++			}
++			defer f.Close()
++			in = f
++		}
++		b, e := readAllLimited(in, composeMaxBody)
++		if e != nil {
++			return e
++		}
++		var req VolumeComposeRequest
++		if e = volJSON(b, &req); e != nil {
++			return e
++		}
++		res, e := s.VolumeCompose(context.Background(), req, a.geo)
++		if e == nil {
++			volPrint(res)
++		}
++		return e
+ 	case "compact":
+ 		if a.minLive < 1 || a.minLive > 99 {
+ 			return errors.New("compact needs -min-live between 1 and 99")
+@@ -196549,6 +196579,215 @@
+ 	op   *operation
+ }
+ 
++// VolumeComposeRequest creates a new local volume from resolved immutable
++// sources, literal data and zeros. The optional SHA is the flat byte digest,
++// not the volume map commitment.
++type VolumeComposeRequest struct {
++	Version int             `json:"compose_version"`
++	Sources []ComposeSource `json:"sources"`
++	Ranges  []ComposeRange  `json:"ranges,omitempty"`
++	Size    *int64          `json:"size,omitempty"`
++	SHA256  string          `json:"object_sha256,omitempty"`
++}
++type VolumeComposeResult struct {
++	Root    *VolumeRoot       `json:"root"`
++	SHA256  string            `json:"sha256"`
++	Sources []ComposeResolved `json:"sources,omitempty"`
++	Mapped  int64             `json:"mapped_bytes"`
++	Copied  int64             `json:"copied_bytes"`
++}
++
++// composeVolSpan is a candidate source interval. It is a proposal, not
++// proof: an ordinary compose reader and the pinned chunk must agree on
++// every mapped byte, otherwise the ordinary writer is used.
++type composeVolSpan struct {
++	lo, hi    int64
++	sum       [32]byte
++	clen, off uint32
++	zero      bool
++}
++
++// VolumeCompose publishes a new volume only after the complete flat byte
++// digest and optional length/digest expectation have been checked. Source
++// roots remain held through publication. It maps whole destination blocks
++// inside known source extents, writes edges and unsupported sources, and
++// never changes either source or existing volume heads.
++func (s *Store) VolumeCompose(ctx context.Context, req VolumeComposeRequest, g VolumeGeometry) (res VolumeComposeResult, err error) {
++	var want [32]byte
++	if req.Version != composeVersion {
++		return res, fmt.Errorf("%w: compose version %d", errCompose, req.Version)
++	}
++	if req.SHA256 != "" {
++		if want, err = decodeHexSHA256(req.SHA256); err != nil {
++			return res, fmt.Errorf("%w: object_sha256: %v", errCompose, err)
++		}
++	}
++	if len(req.Sources) > composeMaxSources || len(req.Ranges) > composeMaxRanges {
++		return res, fmt.Errorf("%w: more than %d sources or %d ranges", errCompose, composeMaxSources, composeMaxRanges)
++	}
++	defer s.beginOp()()
++	held := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
++	defer held.close()
++	in := make([]*composeInput, len(req.Sources))
++	res.Sources = make([]ComposeResolved, len(in))
++	for i := range in {
++		if err = ctx.Err(); err != nil {
++			return res, err
++		}
++		if in[i], res.Sources[i], err = held.open(&req.Sources[i]); err != nil {
++			return res, fmt.Errorf("source %d: %w", i, err)
++		}
++		if in[i].tar != nil {
++			return res, fmt.Errorf("%w: volume compose needs sized sources, materialize a tar before composing it", errCompose)
++		}
++	}
++	pieces, total, err := composePlan(req.Ranges, in)
++	if err != nil {
++		return res, err
++	}
++	if req.Size != nil && total != *req.Size {
++		return res, fmt.Errorf("%w: %d bytes", errComposeSum, total)
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	w, err := s.volumeCreateWriter(total, g)
++	if err != nil {
++		return res, err
++	}
++	defer w.Close()
++	geo := w.view.geo
++	bs := geo.block()
++	rd := &composeReader{ctx: ctx, pieces: pieces}
++	defer rd.close()
++	h := sha256.New()
++	buf := make([]byte, 1<<20)
++	var at int64
++	read := func(n int64) ([]byte, error) {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		p := buf[:n]
++		if _, err := io.ReadFull(rd, p); err != nil {
++			return nil, err
++		}
++		h.Write(p)
++		return p, nil
++	}
++	write := func(p []byte) error {
++		n, err := w.WriteAt(p, at)
++		if err == nil && n != len(p) {
++			err = io.ErrShortWrite
++		}
++		if err == nil {
++			at += int64(n)
++			res.Copied += int64(n)
++		}
++		return err
++	}
++	copyGap := func(end int64) error {
++		if end < at {
++			return fmt.Errorf("%w: overlapping compose map", errCompose)
++		}
++		for at < end {
++			p, err := read(min(end-at, int64(len(buf))))
++			if err != nil {
++				return err
++			}
++			if err = write(p); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	splice := func(r volRow, n int64) error {
++		w.mu.Lock()
++		err := w.splice(r)
++		w.mu.Unlock()
++		if err == nil {
++			at += n
++			res.Mapped += n
++		}
++		return err
++	}
++	for _, piece := range pieces {
++		offer := func(x composeVolSpan) error {
++			lo, hi := max(x.lo, piece.off), min(x.hi, piece.off+piece.n)
++			if lo >= hi {
++				return nil
++			}
++			b0 := geo.blocks(max(at, piece.at+lo-piece.off))
++			b1 := uint64(piece.at+hi-piece.off) >> geo.blockLog
++			if b0 >= b1 {
++				return nil
++			}
++			start, end := int64(b0)*bs, int64(b1)*bs
++			var source []byte
++			var srcOff int64
++			if !x.zero {
++				srcOff = int64(x.off) + start - piece.at + piece.off - x.lo
++				if srcOff < 0 || srcOff+end-start > int64(x.clen) || end-start > int64(len(buf)) || !s.knownPresent(x.sum, int(x.clen)) {
++					return nil
++				}
++				var e error
++				source, e = s.casRead(x.sum)
++				if e != nil || len(source) != int(x.clen) {
++					return nil
++				}
++			}
++			if err := copyGap(start); err != nil {
++				return err
++			}
++			for at < end {
++				n := min(end-at, int64(len(buf)))
++				p, err := read(n)
++				if err != nil {
++					return err
++				}
++				r := volRow{start: uint64(at) >> geo.blockLog, n: uint64(n) >> geo.blockLog, kind: volZero}
++				exact := volIsZero(p)
++				if !x.zero {
++					exact = bytes.Equal(p, source[srcOff:srcOff+n])
++					r.kind, r.sum, r.clen, r.off, r.log = volData, x.sum, x.clen, uint32(srcOff), geo.blockLog
++					srcOff += n
++				}
++				if exact {
++					if err = splice(r, n); err != nil {
++						return err
++					}
++				} else if err = write(p); err != nil {
++					return err
++				}
++			}
++			return nil
++		}
++		switch {
++		case piece.in == nil && piece.data == nil:
++			if err = offer(composeVolSpan{lo: piece.off, hi: piece.off + piece.n, zero: true}); err != nil {
++				return res, err
++			}
++		case piece.in != nil && piece.in.volSpans != nil:
++			if err = piece.in.volSpans(piece.off, piece.off+piece.n, offer); err != nil {
++				return res, err
++			}
++		}
++		if err = copyGap(piece.at + piece.n); err != nil {
++			return res, err
++		}
++	}
++	var sum [32]byte
++	copy(sum[:], h.Sum(nil))
++	if req.SHA256 != "" && sum != want {
++		return res, fmt.Errorf("%w: %d bytes with SHA-256 %x", errComposeSum, total, sum)
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	res.SHA256 = hex.EncodeToString(sum[:])
++	res.Root, err = w.Commit()
++	return res, err
++}
++
+ // ComposeResolved is what a source was when the object was made.
+ type ComposeResolved struct {
+ 	Version    string `json:"version,omitempty"` // object: the version read, retained as long as the source's history
+@@ -196575,11 +196814,12 @@
+ 
+ // composeInput is an open source.
+ type composeInput struct {
+-	size  int64
+-	open  func(off, n int64) io.ReadCloser
+-	chunk func(off, n int64) ([32]byte, bool) // the proven digest of exactly these bytes, once they were read
+-	tar   func(w io.Writer) error
+-	hint  int64 // of a tar's size
++	size     int64
++	open     func(off, n int64) io.ReadCloser
++	chunk    func(off, n int64) ([32]byte, bool)                       // the proven digest of exactly these bytes, once they were read
++	volSpans func(lo, hi int64, emit func(composeVolSpan) error) error // candidate native spans, not proof
++	tar      func(w io.Writer) error
++	hint     int64 // of a tar's size
+ }
+ 
+ // composePiece is a range of the result: in is nil for literal bytes (data) and zeros.
+@@ -196632,6 +196872,42 @@
+ 		}
+ 		return &composeObjectReader{objectReaderIO{rd: rd}, rd.close}
+ 	}
++	// Iterate known list rows in bounded windows. A retired/unavailable list can
++	// still be served by an authority representation, in which case the
++	// volume composer simply streams its original bytes.
++	in.volSpans = func(lo, hi int64, emit func(composeVolSpan) error) error {
++		if sm == nil {
++			m, e := s.servedManifest(uuid, sha)
++			if e != nil || m.man.TotalLength != size {
++				return nil
++			}
++			sm = m
++		}
++		for lo < hi {
++			view, e := s.listView(sm, lo, min(hi, lo+listWindow))
++			if e != nil {
++				return nil
++			}
++			start := lo
++			for i := view.locate(lo); i < view.chunkCount() && lo < hi; i++ {
++				a, b := view.start(i), view.start(i+1)
++				if b <= lo {
++					continue
++				}
++				if a > lo {
++					return nil
++				}
++				if e = emit(composeVolSpan{lo: a, hi: b, sum: view.sum(i), clen: uint32(b - a)}); e != nil {
++					return e
++				}
++				lo = b
++			}
++			if lo == start {
++				return nil
++			}
++		}
++		return nil
++	}
+ 	var view *servedManifest // the rows around the last query
+ 	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+ 		if !listed {
+@@ -196791,7 +197067,35 @@
+ 			return nil, res, err
+ 		}
+ 		res.Generation, res.Commitment, res.Size = rd.root.Gen, hex.EncodeToString(rd.root.commit[:]), rd.root.Size
+-		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }}, res, nil
++		in = &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }}
++		in.volSpans = func(lo, hi int64, emit func(composeVolSpan) error) error {
++			geo := rd.root.geo
++			b0, b1 := uint64(lo)>>geo.blockLog, geo.blocks(hi)
++			for b0 < b1 {
++				stop := min(b1, b0+1024)
++				done := s.beginRead()
++				rows, e := rd.view.rows(b0, stop)
++				done()
++				if e != nil {
++					return e
++				}
++				for _, v := range rows {
++					a, b := int64(v.start)<<geo.blockLog, min(int64(v.end())<<geo.blockLog, rd.root.Size)
++					x := composeVolSpan{lo: a, hi: b, sum: v.sum, clen: v.clen, off: v.off, zero: v.kind == volZero || v.kind == volHole}
++					if v.kind == volData {
++						x.hi = min(b, a+v.bytes())
++					}
++					if v.kind == volData || x.zero {
++						if e = emit(x); e != nil {
++							return e
++						}
++					}
++				}
++				b0 = stop
++			}
++			return nil
++		}
++		return in, res, nil
+ 	}
+ 	rd, err := composeHold(h.trees, volKey(src.Tree, src.Generation), func() (*FileTreeReader, error) { return s.FileTreeOpenReader(src.Tree, src.Generation) })
+ 	if err == nil {
+@@ -196815,6 +197119,28 @@
+ 	}
+ 	res.Size = f.Info.Size
+ 	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }}
++	in.volSpans = func(lo, hi int64, emit func(composeVolSpan) error) error {
++		for lo < hi {
++			stop := min(hi, lo+ftReadWindow)
++			done := s.beginRead()
++			rows, e := rd.st.view.extents(f.Info.Ino, lo, stop)
++			done()
++			if e != nil {
++				return e
++			}
++			for _, r := range rows {
++				if r.flags == ftChunk || r.flags == ftChunkOp {
++					a, b := r.start(), r.end
++					x := composeVolSpan{lo: a, hi: b, sum: r.sum, clen: uint32(r.clen), off: uint32(r.off)}
++					if e = emit(x); e != nil {
++						return e
++					}
++				}
++			}
++			lo = stop
++		}
++		return nil
++	}
+ 	var ext []ftExt // of the window [from, to) of the last query
+ 	var from, to int64
+ 	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
