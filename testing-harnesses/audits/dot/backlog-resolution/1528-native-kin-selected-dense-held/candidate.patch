@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -162212,6 +162212,13 @@
+ // its valid record prefix if a CRC-valid frame has a malformed tail. Spans
+ // refer to the immutable input and do not include frame headers.
+ func kinEachSpans(b []byte, fn func(k kinSketch, raw []byte), span func([]byte)) bool {
++	return kinEachSelected(b, fn, span, nil)
++}
++
++// kinEachSelected validates framing for every row, but decodes fingerprints
++// only for rows accepted by a header predicate. The predicate and callback
++// are synchronous and observe the original record order.
++func kinEachSelected(b []byte, fn func(k kinSketch, raw []byte), span func([]byte), selectRow func(kinSketch) bool) bool {
+ 	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+ 		return false
+ 	}
+@@ -162233,12 +162240,14 @@
+ 				return false
+ 			}
+ 			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+-			for i := range n {
+-				q := p[34+6*i:]
+-				fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
+-			}
+-			k.fps = fps[:n]
+-			fn(k, p[:34+6*n])
++			if selectRow == nil || selectRow(k) {
++				for i := range n {
++					q := p[34+6*i:]
++					fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
++				}
++				k.fps = fps[:n]
++				fn(k, p[:34+6*n])
++			}
+ 			p = p[34+6*n:]
+ 		}
+ 		if span != nil && len(frame) != 0 {
+@@ -162316,10 +162325,11 @@
+ 	if err != nil {
+ 		return nil, nil
+ 	}
+-	kinEach(b, func(k kinSketch, _ []byte) {
++	kinEachSelected(b, nil, nil, func(k kinSketch) bool {
+ 		if _, ok := mine[k.sha]; ok {
+ 			mine[k.sha] = true
+ 		}
++		return false
+ 	})
+ 	var at []kinSketch
+ 	var size []int64
+@@ -162363,11 +162373,9 @@
+ 			}
+ 		})
+ 	}
+-	kinEach(b, func(k kinSketch, _ []byte) {
+-		i, out := outs[k.sha]
+-		if !out && !mine[k.sha] {
+-			return // gone
+-		}
++	var i int32
++	var out bool
++	kinEachSelected(b, func(k kinSketch, _ []byte) {
+ 		j.cover(k, func(a int32, cov int64) {
+ 			if !out {
+ 				best[a] = max(best[a], cov)
+@@ -162381,8 +162389,11 @@
+ 				found[a] = found[a][:min(len(found[a]), kinBases)]
+ 			}
+ 		})
++	}, nil, func(k kinSketch) bool {
++		i, out = outs[k.sha]
++		return out || mine[k.sha] // gone rows need no decoded fingerprints
+ 	})
+-	var out []liveMan
++	var nominated []liveMan
+ 	var bytes int64
+ 	taken := map[int32]bool{}
+ 	var take func(i int32)
+@@ -162393,7 +162404,7 @@
+ 		}
+ 		taken[i] = true
+ 		bytes += lm.man.TotalLength
+-		out = append(out, lm)
++		nominated = append(nominated, lm)
+ 		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+ 		if r, err := g.s.authLoad(sha); err == nil && r != nil {
+ 			for _, b := range r.Bases {
+@@ -162410,13 +162421,13 @@
+ 			}
+ 		}
+ 	}
+-	for _, lm := range out {
++	for _, lm := range nominated {
+ 		if sc := optScopeOf(nsKey(lm.bucket, lm.key)); !slices.Contains(g.pc.near, sc) {
+ 			g.pc.near = append(g.pc.near, sc)
+ 		}
+ 	}
+-	g.nominated = len(out)
+-	return out, nil
++	g.nominated = len(nominated)
++	return nominated, nil
+ }
+ 
+ // keepKin writes the sketches of what a finished slice analysed; one over the whole store leaves only those.

@@ -1,0 +1,43 @@
+=== RUN   TestBacklogKinSelected1528
+=== RUN   TestBacklogKinSelected1528/stale-false
+    zeros3_backlog_kin1528_native_test.go:27: kin1528 actual report stale=false initial-sketches=33 nominated=1 changes=1
+=== RUN   TestBacklogKinSelected1528/stale-true
+    zeros3_backlog_kin1528_native_test.go:27: kin1528 actual report stale=true initial-sketches=33 nominated=1 changes=1
+--- PASS: TestBacklogKinSelected1528 (2.49s)
+    --- PASS: TestBacklogKinSelected1528/stale-false (0.88s)
+    --- PASS: TestBacklogKinSelected1528/stale-true (1.61s)
+=== RUN   TestBacklogKinSelectedScan1528
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=false rep=0 selected=120000 bytes=40584012 ns=26664322 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=true rep=0 selected=120000 bytes=40584012 ns=31286499 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=true rep=1 selected=120000 bytes=40584012 ns=34320255 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=false rep=1 selected=120000 bytes=40584012 ns=23581617 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=false rep=2 selected=120000 bytes=40584012 ns=25113730 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=true rep=2 selected=120000 bytes=40584012 ns=25966699 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=true rep=3 selected=120000 bytes=40584012 ns=24404760 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=255 candidate=false rep=3 selected=120000 bytes=40584012 ns=25410288 alloc=2048 checksum=12949580434224524105
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=false rep=0 selected=30023 bytes=40584012 ns=25276170 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=true rep=0 selected=30023 bytes=40584012 ns=16481353 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=true rep=1 selected=30023 bytes=40584012 ns=15362342 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=false rep=1 selected=30023 bytes=40584012 ns=26365432 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=false rep=2 selected=30023 bytes=40584012 ns=24705443 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=true rep=2 selected=30023 bytes=40584012 ns=15086386 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=true rep=3 selected=30023 bytes=40584012 ns=16078574 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=63 candidate=false rep=3 selected=30023 bytes=40584012 ns=220862053 alloc=2048 checksum=13481307053497106575
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=false rep=0 selected=12169 bytes=40584012 ns=20652227 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=true rep=0 selected=12169 bytes=40584012 ns=13682966 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=true rep=1 selected=12169 bytes=40584012 ns=14185094 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=false rep=1 selected=12169 bytes=40584012 ns=19604179 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=false rep=2 selected=12169 bytes=40584012 ns=23681547 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=true rep=2 selected=12169 bytes=40584012 ns=19876310 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=true rep=3 selected=12169 bytes=40584012 ns=16481602 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=25 candidate=false rep=3 selected=12169 bytes=40584012 ns=20656008 alloc=2048 checksum=12533866966156696187
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=false rep=0 selected=466 bytes=40584012 ns=21455365 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=true rep=0 selected=466 bytes=40584012 ns=13613331 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=true rep=1 selected=466 bytes=40584012 ns=14078203 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=false rep=1 selected=466 bytes=40584012 ns=21141482 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=false rep=2 selected=466 bytes=40584012 ns=20453972 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=true rep=2 selected=466 bytes=40584012 ns=13294369 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=true rep=3 selected=466 bytes=40584012 ns=16063941 alloc=2048 checksum=2977545702905278786
+    zeros3_backlog_kin1528_test.go:32: kin1528 threshold=0 candidate=false rep=3 selected=466 bytes=40584012 ns=20415405 alloc=2048 checksum=2977545702905278786
+--- PASS: TestBacklogKinSelectedScan1528 (2.19s)
+PASS
