@@ -1,0 +1,24 @@
+# code/defects.py on the engine before the merge: one defect at a time, TestDF191* in normal mode. "then": after a test was added.
+writers of the scope not refused | caught by TestDF191Closed
+uploads begin in a closed scope | caught by TestDF191Closed
+neighbour prefix closed | caught by TestDF191Closed
+scope stays closed | caught by TestDF191Closed, TestDF191Collected
+missing content not noticed | MISSED, then caught by TestDF191Refused
+no hold | caught by TestDF191Collected, TestDF191Restore
+budget not reserved | caught by TestDF191Budgets
+reservation left | caught by TestDF191Budgets
+state not compared | caught by TestDF191Refused
+histories asked too late | MISSED, then caught by TestDF191Refused
+chunks in any order | MISSED
+half restored owner refused by the client | caught by TestDF191Owner
+overlapping restores | caught by TestDF191Closed
+chain of a key cut | caught by TestDF191Closed, TestDF191Cut
+sizes not compared | caught by TestDF191Refused
+hold never ends | caught by TestDF191Restore
+unique bytes by version | caught by TestDF191Budgets
+account not kept | caught by TestDF191Budgets
+order of keys | caught by TestDF191Refused
+other generation taken for the same | MISSED, then caught by TestDF191Bundles
+half restored owner refused | MISSED, then caught by TestDF191Owner
+foreign bucket taken | caught by TestDF191Owner
+"chunks in any order" changes speed only: Go's source as a tree (126 MB, lzma archive of 26 MB) comes back in 1.00 and 1.01 s with the order, 3.21 and 3.25 s without (1.8 and 8.8 s of CPU).
