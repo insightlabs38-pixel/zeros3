@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativePackOccupancyScale673
+    zeros3_backlog_packoccupancy673_scale_test.go:126: large_native_pack_occupancy rep=0 options=1483 partitions=1 largest=263 scans=443452 hits=340 scanned=1488668364 active=265541578 transitions=5571537 occupancy=0.17838 bins=[0 318128 125324 0 0 0 0 0 0 0 0] instrumented_projection_time=5.345420251s optimize_wall=30.700367668s search_seconds=6.702087 planned_bytes=4994014
+    zeros3_backlog_packoccupancy673_scale_test.go:126: large_native_pack_occupancy rep=1 options=1483 partitions=1 largest=263 scans=443452 hits=340 scanned=1488668364 active=265541578 transitions=5571537 occupancy=0.17838 bins=[0 318128 125324 0 0 0 0 0 0 0 0] instrumented_projection_time=5.41805954s optimize_wall=7.066333839s search_seconds=6.582352 planned_bytes=4994014
+    zeros3_backlog_packoccupancy673_scale_test.go:176: full current/history objects exact=688
+--- PASS: TestBacklogNativePackOccupancyScale673 (49.00s)
+PASS

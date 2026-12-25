@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -147527,6 +147527,7 @@
+ 	}
+ 	// keep each prefix whose union program pays for its extra base
+ 	cur := estimate(best)
++ var prev657 *dwDcoreIndex
+ 	for n := 2; n <= len(set); n++ {
+ 		var bases []int32
+ 		for _, k := range set[:n] {
+@@ -147546,7 +147547,8 @@
+ 				break
+ 			}
+ 			var err error
+-			x, err = dwDcoreBuildIndex(xs, prm)
++			x, err = unionBuild657(prev657,xs,prm)
++ prev657=x
+ 			if err != nil {
+ 				break
+ 			}

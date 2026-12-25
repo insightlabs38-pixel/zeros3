@@ -1,0 +1,5 @@
+# Unit 666 — DF114 actual native canonical admission frontier
+Canonical containers already exist as native optional representation; DF114's reported storage advantage came with material whole-read replay cost. Test exact DF159 ordinary native AuthorityOptimize with default archive policy versus same policy Canonical=true, actual complete two released TypeScript compressed tar histories, explicit same-plaintext compressed+raw source control, and actual scientific .npy.gz corpus. Full native pack finalization/reopen, complete original bodies and selected exact ranges/deep, record optimizer plans and actual native physical/logical inventory separately, actual cold logical caches and warm read CPU/time (OS cache not cold). No new default or format until actual storage/read tradeoff supports qualified policy. Controlled raw coexistence is explicitly separate from ordinary container-only history.
+
+
+Exact original historical artifact sha256: 43cf033a083d3d86739d5a5735df200c0ec025bd2470949e7805c27c2ef1a4a6. Independent study or checkpoint; not a cumulative patch.

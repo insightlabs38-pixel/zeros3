@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativePackOccupancy673
+=== RUN   TestBacklogNativePackOccupancy673/Go-complete-history
+    zeros3_backlog_packoccupancy673_test.go:98: native_pack_occupancy family=Go-complete-history nodes=4 components=216 scans=422 hits=14 scanned=91152 active=36638 transitions=46972 occupancy=0.40194 bins=[0 0 0 270 74 60 18 0 0 0 0] instrumented_projected_time=379.747µs optimize_wall=2.741670555s plan_bytes=1753822
+=== RUN   TestBacklogNativePackOccupancy673/ELF-bounded-window
+    zeros3_backlog_packoccupancy673_test.go:98: native_pack_occupancy family=ELF-bounded-window nodes=3 components=318 scans=123 hits=15 scanned=39114 active=13221 transitions=20940 occupancy=0.33801 bins=[0 0 0 114 9 0 0 0 0 0 0] instrumented_projected_time=243.261µs optimize_wall=2.893351817s plan_bytes=2409716
+--- PASS: TestBacklogNativePackOccupancy673 (6.28s)
+    --- PASS: TestBacklogNativePackOccupancy673/Go-complete-history (3.01s)
+    --- PASS: TestBacklogNativePackOccupancy673/ELF-bounded-window (3.07s)
+PASS

@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeTSDBGeometry675
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=stock profile=cold-spread original=2948294 encoded_body=2948294 archive=1551872 selected_app_bytes=98304 physical_archive_bytes=36462264 calls=48 cpu=522.753ms wall=475.918246ms alloc=115896656
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=stock profile=warm-local original=2948294 encoded_body=2948294 archive=1551872 selected_app_bytes=98304 physical_archive_bytes=1519261 calls=2 cpu=28.343ms wall=27.157958ms alloc=6201440
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=stock profile=postings-spread original=2948294 encoded_body=2948294 archive=1551872 selected_app_bytes=98304 physical_archive_bytes=36462264 calls=48 cpu=1.126588s wall=1.009121269s alloc=115315216
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128 profile=cold-spread original=2948294 encoded_body=1206222 archive=1121792 selected_app_bytes=8556569 physical_archive_bytes=26146272 calls=48 cpu=432.047ms wall=431.060372ms alloc=122140104
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128 profile=warm-local original=2948294 encoded_body=1206222 archive=1121792 selected_app_bytes=2096328 physical_archive_bytes=1089428 calls=2 cpu=51.498ms wall=47.23663ms alloc=18870448
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128 profile=postings-spread original=2948294 encoded_body=1206222 archive=1121792 selected_app_bytes=19738704 physical_archive_bytes=26146272 calls=48 cpu=621.629ms wall=588.887823ms alloc=179915728
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page512 profile=cold-spread original=2948294 encoded_body=1145746 archive=1090560 selected_app_bytes=8426288 physical_archive_bytes=25393296 calls=48 cpu=1.468153s wall=1.313274014s alloc=117831328
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page512 profile=warm-local original=2948294 encoded_body=1145746 archive=1090560 selected_app_bytes=1913808 physical_archive_bytes=1058054 calls=2 cpu=59.627ms wall=55.744654ms alloc=17778984
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page512 profile=postings-spread original=2948294 encoded_body=1145746 archive=1090560 selected_app_bytes=19556184 physical_archive_bytes=25393296 calls=48 cpu=625.464ms wall=575.102353ms alloc=176082864
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128-post profile=cold-spread original=2948294 encoded_body=695696 archive=680448 selected_app_bytes=1236485 physical_archive_bytes=15576240 calls=48 cpu=224.437ms wall=209.792283ms alloc=57104504
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128-post profile=warm-local original=2948294 encoded_body=695696 archive=680448 selected_app_bytes=2782728 physical_archive_bytes=649010 calls=2 cpu=56.599ms wall=55.068805ms alloc=20500264
+    zeros3_backlog_tsdb675_test.go:385: native_tsdb arm=page128-post profile=postings-spread original=2948294 encoded_body=695696 archive=680448 selected_app_bytes=953460 physical_archive_bytes=15576240 calls=48 cpu=623.342ms wall=583.384452ms alloc=52889144
+--- PASS: TestBacklogNativeTSDBGeometry675 (7.25s)
+PASS

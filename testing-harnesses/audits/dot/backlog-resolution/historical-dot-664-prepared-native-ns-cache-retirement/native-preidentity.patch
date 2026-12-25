@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27725,6 +27725,11 @@
+ func (g *nsGen) release() {
+ 	if g.refs.Add(-1) == 0 {
+ 		g.f.Close()
++		// A generation's last reference is the lifetime boundary of its
++		// verified cached pages. No reader can acquire it after retirement.
++		if g.cache != nil {
++			g.cache.dropGeneration(g.id)
++		}
+ 	}
+ }
+ 
+@@ -28832,6 +28837,25 @@
+ 	}
+ }
+ 
++// dropGeneration removes only a retired generation's unreachable cache
++// entries. An acquired generation keeps its pages; returned immutable
++// slices remain valid regardless of cache residency.
++func (c *nsPageCache) dropGeneration(id uint64) {
++	for i := range c.shards {
++		sh := &c.shards[i]
++		sh.mu.Lock()
++		for k, el := range sh.m {
++			if k.gen != id {
++				continue
++			}
++			e := sh.lru.Remove(el).(*nsCacheEntry)
++			delete(sh.m, k)
++			sh.bytes -= int64(len(e.data))
++		}
++		sh.mu.Unlock()
++	}
++}
++
+ // ---- generation file: writer ----
+ 
+ type nsBucketRec struct {

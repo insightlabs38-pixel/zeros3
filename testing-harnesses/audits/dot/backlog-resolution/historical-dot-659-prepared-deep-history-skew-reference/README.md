@@ -1,0 +1,5 @@
+# Unit 659 — native history skew, composite identity and bounded pages
+Actual owned native 128-key shallow histories plus 4,096 ordinary overwrite/delete/recreate operations on a single key, exact source-derived TypeScript inputs, native current/archived metadata and complete canonical portable snapshot carrier. Compare key-only 128-key pages to exact sorted composite key/version lookup with at most 512 distinct rows and observed 64KiB decoded target (oversized single record retained, not rejected). Preserve source chronology separately by recorded sequence; do not assume opaque version ID ordering means time. Verify full source metadata, current/reason/time, complete native archive before/after, all manifests and selected original full bodies. Compare worst page bytes, metadata and random lookup costs, no production format, no weaker verification. This is not S3 Versioning/delete-marker semantics.
+
+
+Exact original historical artifact sha256: 5958fcf2354245917570be9af73f0eadea95352e5718d1b63cd0c0b4e2da2def. Independent study or checkpoint; not a cumulative patch.

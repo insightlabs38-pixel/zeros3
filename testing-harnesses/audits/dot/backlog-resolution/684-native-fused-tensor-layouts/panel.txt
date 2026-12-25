@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeFusedLayouts684
+    zeros3_backlog_fused684_test.go:135: actual_full_transpose_geometry rows=896 lanes=896 supported_lanes=64 returned_extents=0 returned_rows=0
+=== RUN   TestBacklogNativeFusedLayouts684/native-interleaved-heads
+    zeros3_backlog_fused684_test.go:257: native_fused_layout case=native-interleaved-heads target=2064384 metadata=1450 extents=36 woven=0 mapped_new_block=0 mapped_new_node=1748 stock_new_block=726625 stock_new_node=1509 mapped_wall=7.283266ms stock_wall=13.682846ms
+=== RUN   TestBacklogNativeFusedLayouts684/native-interleaved-elements
+    zeros3_backlog_fused684_test.go:257: native_fused_layout case=native-interleaved-elements target=688128 metadata=411 extents=1 woven=1 mapped_new_block=0 mapped_new_node=509 stock_new_block=688128 stock_new_node=458 mapped_wall=6.976171ms stock_wall=15.991242ms
+=== RUN   TestBacklogNativeFusedLayouts684/native-transpose-32row-tile
+    zeros3_backlog_fused684_test.go:257: native_fused_layout case=native-transpose-32row-tile target=57344 metadata=197 extents=1 woven=1 mapped_new_block=0 mapped_new_node=295 stock_new_block=57344 stock_new_node=137 mapped_wall=1.407214ms stock_wall=214.915µs
+--- PASS: TestBacklogNativeFusedLayouts684 (0.42s)
+    --- PASS: TestBacklogNativeFusedLayouts684/native-interleaved-heads (0.05s)
+    --- PASS: TestBacklogNativeFusedLayouts684/native-interleaved-elements (0.03s)
+    --- PASS: TestBacklogNativeFusedLayouts684/native-transpose-32row-tile (0.00s)
+PASS

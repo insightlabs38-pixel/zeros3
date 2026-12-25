@@ -1,0 +1,737 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95054,6 +95054,13 @@
+   repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
+   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
+   import -store DIR FILE...   add all roots to a store, with their IDs, manifests and commitments
++  history-capture -store DIR -bucket B [-prefix P] [-retry-id UUID] [-out FILE]
++       pin an exact self-contained typed version carrier; optional ordinary archive output
++  history-list -snapshot ID {-store DIR | FILE...}  JSONL source metadata in key/version order
++  history-cat -snapshot ID -key KEY [-version ID] {-store DIR | FILE...}
++       read the original current body (or specified historical version)
++History carriers are explicit ordinary snapshot interchange roots, not live history installation.
++Ordinary snapshot restore of a carrier restores carrier objects, not its original version history.
+ Give an archive together with its bases, in any order.`
+ 
+ // archiveRootFlag collects ROOT flags in order.
+@@ -95089,6 +95096,700 @@
+ func (f *stringsFlag) String() string     { return "" }
+ func (f *stringsFlag) Set(x string) error { *f = append(*f, x); return nil }
+ 
++// A history carrier is an explicit, ordinary snapshot interchange root. Its
++// authenticated index is ordinary content, and the other entries bind original
++// version manifests. It does not install history into a live destination.
++const (
++	historyCarrierPrefix      = "history-carrier-v1"
++	historyCarrierIndexKey    = historyCarrierPrefix + "/!index"
++	historyCarrierContentType = "application/vnd.zeros3.history-carrier.v1"
++	historyCarrierMagic       = "ZSHIDX1\n"
++	historyCarrierRows        = 512
++	historyCarrierPageTarget  = 64 << 10
++)
++
++type historyCarrierRow struct {
++	Key        string          `json:"key"`
++	Version    string          `json:"version_id,omitempty"`
++	Sequence   uint64          `json:"source_sequence"`
++	Current    bool            `json:"current"`
++	Reason     string          `json:"reason,omitempty"`
++	ArchivedAt time.Time       `json:"archived_at,omitempty"`
++	Entry      snapshotEntryV1 `json:"manifest"`
++}
++type historyCarrierPage struct {
++	firstKey, firstVersion, lastKey, lastVersion string
++	start, count                                 int
++	offset, stored, raw                          int64
++	sum                                          [32]byte
++}
++type historyCarrierIndex struct {
++	id, storeID, bucket, prefix string
++	sequence                    uint64
++	rows                        int
++	pages                       []historyCarrierPage
++	start                       int64 // first stored page byte, following compressed directory
++}
++type historyCarrierSummary struct {
++	SnapshotID    string        `json:"snapshot_id"`
++	SourceStoreID string        `json:"source_store_id"`
++	Bucket        string        `json:"source_bucket"`
++	Prefix        string        `json:"source_prefix"`
++	Sequence      uint64        `json:"source_sequence"`
++	Rows          int           `json:"rows"`
++	Pages         int           `json:"pages"`
++	Archive       *ArchiveStats `json:"archive,omitempty"`
++}
++
++func historyCarrierCmp(key, version, otherKey, otherVersion string) int {
++	if c := strings.Compare(key, otherKey); c != 0 {
++		return c
++	}
++	return strings.Compare(version, otherVersion)
++}
++func historyCarrierOrdinal(i int) string { return fmt.Sprintf("%s/%020d", historyCarrierPrefix, i) }
++func historyCarrierEntry(key, id string, sum [32]byte, size int64, etag, ct string) snapshotEntryV1 {
++	return snapshotEntryV1{Key: key, ManifestUUID: id, ManifestSHA256: hex.EncodeToString(sum[:]), Size: size, ETag: etag, ContentType: ct}
++}
++
++// Capture both immutable namespace views at one mutation cut. The caller
++// holds writer grace until the complete ordinary snapshot is published.
++func (s *Store) captureHistoryCarrierRows(bucket, prefix string) (rows []historyCarrierRow, seq uint64, err error) {
++	lo := nsKey(bucket, prefix)
++	s.commitMu.Lock()
++	s.mu.Lock()
++	if _, ok := s.buckets[bucket]; !ok {
++		s.mu.Unlock()
++		s.commitMu.Unlock()
++		return nil, 0, errNoSuchBucket
++	}
++	ov, releaseO, err := s.nsObjectView(lo)
++	if err != nil {
++		s.mu.Unlock()
++		s.commitMu.Unlock()
++		return nil, 0, err
++	}
++	hv, releaseH, err := s.nsHistoryView(lo)
++	if err != nil {
++		releaseO()
++		s.mu.Unlock()
++		s.commitMu.Unlock()
++		return nil, 0, err
++	}
++	seq = s.journal.nextSeq - 1
++	s.mu.Unlock()
++	s.commitMu.Unlock()
++	defer releaseO()
++	defer releaseH()
++	for ov.next() && bytes.HasPrefix(ov.key, []byte(lo)) {
++		v, e := ov.value()
++		if e != nil {
++			return nil, 0, s.nsFailed(e)
++		}
++		key := string(ov.key[len(bucket)+1:])
++		rows = append(rows, historyCarrierRow{Key: key, Sequence: v.seq, Current: true, Entry: historyCarrierEntry("", v.manifestUUID, v.manifestSHA256, v.size, v.etag, v.contentType)})
++	}
++	if e := s.nsFailed(ov.err); e != nil {
++		return nil, 0, e
++	}
++	for hv.next() && bytes.HasPrefix(hv.key, []byte(lo)) {
++		vv, e := hv.value()
++		if e != nil {
++			return nil, 0, s.nsFailed(e)
++		}
++		key := string(hv.key[len(bucket)+1:])
++		for _, v := range vv {
++			rows = append(rows, historyCarrierRow{Key: key, Version: v.versionID, Sequence: v.seq, Reason: v.reason, ArchivedAt: v.archivedAt, Entry: historyCarrierEntry("", v.manifestUUID, v.manifestSHA256, v.size, v.etag, v.contentType)})
++		}
++	}
++	if e := s.nsFailed(hv.err); e != nil {
++		return nil, 0, e
++	}
++	slices.SortFunc(rows, func(a, b historyCarrierRow) int { return historyCarrierCmp(a.Key, a.Version, b.Key, b.Version) })
++	for i := range rows {
++		r := &rows[i]
++		if i > 0 && historyCarrierCmp(rows[i-1].Key, rows[i-1].Version, r.Key, r.Version) >= 0 {
++			return nil, 0, errors.New("history carrier: duplicate version identity")
++		}
++		r.Entry.Key = historyCarrierOrdinal(i)
++	}
++	return rows, seq, nil
++}
++func historyCarrierStr(b []byte, s string) []byte {
++	b = binary.AppendUvarint(b, uint64(len(s)))
++	return append(b, s...)
++}
++func historyCarrierAppendRow(b []byte, r historyCarrierRow) ([]byte, error) {
++	if len(r.Key) > nsMaxPage {
++		return nil, errors.New("history carrier: key too large for a namespace row")
++	}
++	b = historyCarrierStr(b, r.Key)
++	b = historyCarrierStr(b, r.Version)
++	b = binary.AppendUvarint(b, r.Sequence)
++	if r.Current {
++		b = append(b, 1)
++	} else {
++		b = append(b, 0)
++	}
++	b = historyCarrierStr(b, r.Reason)
++	ts, e := r.ArchivedAt.MarshalBinary()
++	if e != nil {
++		return nil, e
++	}
++	return historyCarrierStr(b, string(ts)), nil
++}
++func historyCarrierGzip(b []byte) ([]byte, error) {
++	var out bytes.Buffer
++	g := gzip.NewWriter(&out)
++	if _, e := g.Write(b); e != nil {
++		g.Close()
++		return nil, e
++	}
++	if e := g.Close(); e != nil {
++		return nil, e
++	}
++	return out.Bytes(), nil
++}
++func historyCarrierHeader(h historyCarrierIndex) ([]byte, error) {
++	var b []byte
++	b = historyCarrierStr(b, h.id)
++	b = historyCarrierStr(b, h.storeID)
++	b = historyCarrierStr(b, h.bucket)
++	b = historyCarrierStr(b, h.prefix)
++	b = binary.AppendUvarint(b, h.sequence)
++	b = binary.AppendUvarint(b, uint64(h.rows))
++	b = binary.AppendUvarint(b, uint64(len(h.pages)))
++	for _, p := range h.pages {
++		for _, x := range []string{p.firstKey, p.firstVersion, p.lastKey, p.lastVersion} {
++			b = historyCarrierStr(b, x)
++		}
++		for _, x := range []uint64{uint64(p.start), uint64(p.count), uint64(p.offset), uint64(p.stored), uint64(p.raw)} {
++			b = binary.AppendUvarint(b, x)
++		}
++		b = append(b, p.sum[:]...)
++	}
++	z, e := historyCarrierGzip(b)
++	if e != nil {
++		return nil, e
++	}
++	out := append([]byte(nil), historyCarrierMagic...)
++	out = binary.LittleEndian.AppendUint64(out, uint64(len(z)))
++	return append(out, z...), nil
++}
++
++// Page boundaries cap rows and target decoded bytes; a single legitimate
++// large namespace row remains encodable rather than being silently omitted.
++func historyCarrierWritePages(w io.Writer, rows []historyCarrierRow) (pages []historyCarrierPage, size int64, err error) {
++	for at := 0; at < len(rows); {
++		end := at
++		var raw []byte
++		for end < len(rows) && end-at < historyCarrierRows {
++			n, e := historyCarrierAppendRow(nil, rows[end])
++			if e != nil {
++				return nil, 0, e
++			}
++			if end > at && len(raw)+len(n) > historyCarrierPageTarget {
++				break
++			}
++			raw = append(raw, n...)
++			end++
++		}
++		packed, e := historyCarrierGzip(raw)
++		if e != nil {
++			return nil, 0, e
++		}
++		if n, e := w.Write(packed); e != nil || n != len(packed) {
++			if e == nil {
++				e = io.ErrShortWrite
++			}
++			return nil, 0, e
++		}
++		pages = append(pages, historyCarrierPage{rows[at].Key, rows[at].Version, rows[end-1].Key, rows[end-1].Version, at, end - at, size, int64(len(packed)), int64(len(raw)), sha256.Sum256(packed)})
++		size += int64(len(packed))
++		at = end
++	}
++	return pages, size, nil
++}
++func (s *Store) createHistoryCarrier(bucket, prefix, id string) (historyCarrierSummary, error) {
++	if !validSnapshotRetryID(id) {
++		return historyCarrierSummary{}, errInvalidSnapshot
++	}
++	done := s.beginOp()
++	defer done()
++	existing, e := s.openHistoryCarrier(id)
++	if e == nil {
++		defer existing.close()
++		if existing.index.storeID != s.formatSnapshot().StoreID || existing.index.bucket != bucket || existing.index.prefix != prefix {
++			return historyCarrierSummary{}, errors.New("history carrier: retry scope mismatch")
++		}
++		if e = syncDir(filepath.Join(s.root, "snapshots")); e != nil {
++			return historyCarrierSummary{}, e
++		}
++		return existing.summary(), nil
++	}
++	if !errors.Is(e, errNoSuchSnapshot) {
++		return historyCarrierSummary{}, e
++	}
++	rows, seq, e := s.captureHistoryCarrierRows(bucket, prefix)
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	f, e := os.CreateTemp(filepath.Join(s.root, "tmp"), "history-carrier-*")
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	defer os.Remove(f.Name())
++	defer f.Close()
++	pages, n, e := historyCarrierWritePages(f, rows)
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	h := historyCarrierIndex{id: id, storeID: s.formatSnapshot().StoreID, bucket: bucket, prefix: prefix, sequence: seq, rows: len(rows), pages: pages}
++	head, e := historyCarrierHeader(h)
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	if _, e = f.Seek(0, io.SeekStart); e != nil {
++		return historyCarrierSummary{}, e
++	}
++	total := int64(len(head)) + n
++	ing, e := s.ingestStream(io.MultiReader(bytes.NewReader(head), f), true, ingestOptions{size: total, overlapFlush: true})
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	defer ing.finishIngest()
++	if ing.size != total {
++		return historyCarrierSummary{}, errors.New("history carrier: staged index length changed")
++	}
++	man := buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, hex.EncodeToString(ing.etagMD5[:]), historyCarrierContentType, nil)
++	man.resume = ing.resume
++	mid, sum, e := s.publishManifestJoined(man, &ing)
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	entries := make([]snapshotEntryV1, 0, len(rows)+1)
++	entries = append(entries, historyCarrierEntry(historyCarrierIndexKey, mid, sum, total, man.ETag, man.ContentType))
++	for _, r := range rows {
++		entries = append(entries, r.Entry)
++	}
++	root := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: bucket, SourcePrefix: historyCarrierPrefix, Entries: entries}
++	if _, e = s.publishSnapshotRetry(root); e != nil {
++		return historyCarrierSummary{}, e
++	}
++	// A competing ordinary publisher may own the ID; never replace or mistake
++	// its scope. The local CLI owns an exclusive store lock.
++	chosen, e := s.openHistoryCarrier(id)
++	if e != nil {
++		return historyCarrierSummary{}, e
++	}
++	defer chosen.close()
++	if chosen.index.storeID != s.formatSnapshot().StoreID || chosen.index.bucket != bucket || chosen.index.prefix != prefix {
++		return historyCarrierSummary{}, errors.New("history carrier: retry scope mismatch")
++	}
++	return chosen.summary(), nil
++}
++
++type historyCarrierReader struct {
++	root  snapshotDescriptorV1
++	index historyCarrierIndex
++	body  *authObjAt
++	store *Store
++}
++
++func historyCarrierReadString(r *bufio.Reader, limit uint64) (string, error) {
++	n, e := binary.ReadUvarint(r)
++	if e != nil {
++		return "", e
++	}
++	if n > limit {
++		return "", errors.New("history carrier: oversized index field")
++	}
++	var b strings.Builder
++	_, e = io.CopyN(&b, r, int64(n))
++	return b.String(), e
++}
++func historyCarrierReadHeader(r io.ReaderAt, total int64, root snapshotDescriptorV1) (h historyCarrierIndex, err error) {
++	if total < 16 {
++		return h, errors.New("history carrier: missing header")
++	}
++	var fixed [16]byte
++	if _, err = r.ReadAt(fixed[:], 0); err != nil {
++		return
++	}
++	if string(fixed[:8]) != historyCarrierMagic {
++		return h, errors.New("history carrier: unsupported format")
++	}
++	n := binary.LittleEndian.Uint64(fixed[8:])
++	if n == 0 || n > uint64(total-16) {
++		return h, errors.New("history carrier: invalid directory length")
++	}
++	h.start = 16 + int64(n)
++	g, e := gzip.NewReader(io.NewSectionReader(r, 16, int64(n)))
++	if e != nil {
++		return h, e
++	}
++	defer g.Close()
++	br := bufio.NewReader(g)
++	for _, p := range []*string{&h.id, &h.storeID, &h.bucket, &h.prefix} {
++		if *p, e = historyCarrierReadString(br, nsMaxPage); e != nil {
++			return h, e
++		}
++	}
++	if h.id != root.SnapshotID || h.storeID == "" || h.bucket != root.SourceBucket || root.SourcePrefix != historyCarrierPrefix {
++		return h, errors.New("history carrier: source identity mismatch")
++	}
++	if h.sequence, e = binary.ReadUvarint(br); e != nil {
++		return h, e
++	}
++	rows, e := binary.ReadUvarint(br)
++	if e != nil || len(root.Entries) == 0 || rows != uint64(len(root.Entries)-1) {
++		return h, errors.New("history carrier: row count does not match root")
++	}
++	h.rows = int(rows)
++	count, e := binary.ReadUvarint(br)
++	if e != nil || count > rows || (rows > 0 && count == 0) {
++		return h, errors.New("history carrier: invalid page count")
++	}
++	var next, offset uint64
++	for i := uint64(0); i < count; i++ {
++		var p historyCarrierPage
++		for j, x := range []*string{&p.firstKey, &p.firstVersion, &p.lastKey, &p.lastVersion} {
++			limit := uint64(nsMaxPage)
++			if j%2 == 1 {
++				limit = 36
++			}
++			if *x, e = historyCarrierReadString(br, limit); e != nil {
++				return h, e
++			}
++		}
++		var fields [5]uint64
++		for j := range fields {
++			if fields[j], e = binary.ReadUvarint(br); e != nil {
++				return h, e
++			}
++		}
++		st, num, off, stored, raw := fields[0], fields[1], fields[2], fields[3], fields[4]
++		bodyBytes := uint64(total - h.start)
++		if st != next || num == 0 || num > historyCarrierRows || num > rows-next || off != offset || off > bodyBytes || stored == 0 || stored > bodyBytes-off || raw == 0 || raw > nsMaxPage+4096 || num > 1 && raw > historyCarrierPageTarget || stored > raw+raw/16+1024 {
++			return h, errors.New("history carrier: invalid page geometry")
++		}
++		p.start, p.count, p.offset, p.stored, p.raw = int(st), int(num), int64(off), int64(stored), int64(raw)
++		if _, e = io.ReadFull(br, p.sum[:]); e != nil {
++			return h, e
++		}
++		if historyCarrierCmp(p.firstKey, p.firstVersion, p.lastKey, p.lastVersion) > 0 || !strings.HasPrefix(p.firstKey, h.prefix) || !strings.HasPrefix(p.lastKey, h.prefix) {
++			return h, errors.New("history carrier: invalid page boundary")
++		}
++		if i > 0 {
++			prev := h.pages[len(h.pages)-1]
++			if historyCarrierCmp(prev.lastKey, prev.lastVersion, p.firstKey, p.firstVersion) >= 0 {
++				return h, errors.New("history carrier: overlapping page boundaries")
++			}
++		}
++		next += num
++		offset += stored
++		h.pages = append(h.pages, p)
++	}
++	if next != rows || offset != uint64(total-h.start) {
++		return h, errors.New("history carrier: incomplete page coverage")
++	}
++	if _, e = br.ReadByte(); e != io.EOF {
++		return h, errors.New("history carrier: unexpected directory data")
++	}
++	return h, nil
++}
++func (s *Store) historyCarrierManifest(entry snapshotEntryV1) (manifestV1, error) {
++	digest, e := decodeHexSHA256(entry.ManifestSHA256)
++	if e != nil {
++		return manifestV1{}, e
++	}
++	var m manifestV1
++	if s.bundles != nil {
++		_, m, e = s.readBundleManifest(bundleManifestRef{entry.ManifestUUID, digest})
++	} else {
++		m, e = s.readVerifiedManifest(entry.ManifestUUID, digest)
++	}
++	if e != nil {
++		return m, e
++	}
++	if m.TotalLength != entry.Size {
++		return m, errors.New("history carrier: inconsistent manifest size")
++	}
++	return m, nil
++}
++func (s *Store) openHistoryCarrier(id string) (*historyCarrierReader, error) {
++	root, e := s.readSnapshot(id)
++	if e != nil {
++		return nil, e
++	}
++	if len(root.Entries) == 0 || root.SourcePrefix != historyCarrierPrefix || root.Entries[0].Key != historyCarrierIndexKey || root.Entries[0].ContentType != historyCarrierContentType {
++		return nil, errors.New("not a typed history carrier")
++	}
++	for i, x := range root.Entries[1:] {
++		if x.Key != historyCarrierOrdinal(i) {
++			return nil, errors.New("history carrier: invalid ordinal entry")
++		}
++	}
++	man, e := s.historyCarrierManifest(root.Entries[0])
++	if e != nil {
++		return nil, e
++	}
++	body := s.newAuthObjAt(man)
++	index, e := historyCarrierReadHeader(body, man.TotalLength, root)
++	if e != nil {
++		body.close()
++		return nil, e
++	}
++	return &historyCarrierReader{root: root, index: index, body: body, store: s}, nil
++}
++func (r *historyCarrierReader) close() { r.body.close() }
++func (r *historyCarrierReader) page(i int) ([]historyCarrierRow, error) {
++	h := r.index
++	if i < 0 || i >= len(h.pages) {
++		return nil, errors.New("history carrier: invalid page")
++	}
++	p := h.pages[i]
++	stored := make([]byte, p.stored)
++	if _, e := r.body.ReadAt(stored, h.start+p.offset); e != nil {
++		return nil, e
++	}
++	if sha256.Sum256(stored) != p.sum {
++		return nil, errors.New("history carrier: page digest mismatch")
++	}
++	g, e := gzip.NewReader(bytes.NewReader(stored))
++	if e != nil {
++		return nil, e
++	}
++	defer g.Close()
++	raw, e := io.ReadAll(io.LimitReader(g, p.raw+1))
++	if e != nil || int64(len(raw)) != p.raw {
++		return nil, errors.New("history carrier: invalid page length")
++	}
++	b := bufio.NewReader(bytes.NewReader(raw))
++	rows := make([]historyCarrierRow, 0, p.count)
++	for j := 0; j < p.count; j++ {
++		v := historyCarrierRow{Entry: r.root.Entries[p.start+j+1]}
++		if v.Key, e = historyCarrierReadString(b, nsMaxPage); e != nil {
++			return nil, e
++		}
++		if v.Version, e = historyCarrierReadString(b, 36); e != nil {
++			return nil, e
++		}
++		if v.Sequence, e = binary.ReadUvarint(b); e != nil || v.Sequence > h.sequence {
++			return nil, errors.New("history carrier: invalid source sequence")
++		}
++		bit, e := b.ReadByte()
++		if e != nil || bit > 1 {
++			return nil, errors.New("history carrier: invalid current flag")
++		}
++		v.Current = bit == 1
++		if v.Reason, e = historyCarrierReadString(b, 32); e != nil {
++			return nil, e
++		}
++		ts, e := historyCarrierReadString(b, 64)
++		if e != nil {
++			return nil, e
++		}
++		if e = v.ArchivedAt.UnmarshalBinary([]byte(ts)); e != nil {
++			return nil, e
++		}
++		if !strings.HasPrefix(v.Key, h.prefix) || v.Current && (v.Version != "" || v.Reason != "" || !v.ArchivedAt.IsZero()) || !v.Current && (!validSnapshotID(v.Version) || (v.Reason != historyReasonOverwritten && v.Reason != historyReasonDeleted) || v.ArchivedAt.IsZero()) {
++			return nil, errors.New("history carrier: invalid version metadata")
++		}
++		if j > 0 {
++			prev := rows[j-1]
++			if historyCarrierCmp(prev.Key, prev.Version, v.Key, v.Version) >= 0 {
++				return nil, errors.New("history carrier: unordered versions")
++			}
++		}
++		rows = append(rows, v)
++	}
++	if _, e = b.ReadByte(); e != io.EOF {
++		return nil, errors.New("history carrier: trailing row data")
++	}
++	first, last := rows[0], rows[len(rows)-1]
++	if historyCarrierCmp(first.Key, first.Version, p.firstKey, p.firstVersion) != 0 || historyCarrierCmp(last.Key, last.Version, p.lastKey, p.lastVersion) != 0 {
++		return nil, errors.New("history carrier: page boundary mismatch")
++	}
++	return rows, nil
++}
++func (r *historyCarrierReader) find(key, version string) (historyCarrierRow, error) {
++	i, ok := slices.BinarySearchFunc(r.index.pages, historyCarrierRow{Key: key, Version: version}, func(p historyCarrierPage, v historyCarrierRow) int {
++		if historyCarrierCmp(p.lastKey, p.lastVersion, v.Key, v.Version) < 0 {
++			return -1
++		}
++		if historyCarrierCmp(p.firstKey, p.firstVersion, v.Key, v.Version) > 0 {
++			return 1
++		}
++		return 0
++	})
++	if !ok {
++		return historyCarrierRow{}, errNoSuchKey
++	}
++	rows, e := r.page(i)
++	if e != nil {
++		return historyCarrierRow{}, e
++	}
++	j, ok := slices.BinarySearchFunc(rows, historyCarrierRow{Key: key, Version: version}, func(a, b historyCarrierRow) int { return historyCarrierCmp(a.Key, a.Version, b.Key, b.Version) })
++	if !ok {
++		return historyCarrierRow{}, errNoSuchKey
++	}
++	return rows[j], nil
++}
++func (r *historyCarrierReader) list(emit func(historyCarrierRow) error) error {
++	for i := range r.index.pages {
++		rows, e := r.page(i)
++		if e != nil {
++			return e
++		}
++		for _, row := range rows {
++			if e = emit(row); e != nil {
++				return e
++			}
++		}
++	}
++	return nil
++}
++func (r *historyCarrierReader) copyVersion(row historyCarrierRow, w io.Writer) error {
++	m, e := r.store.historyCarrierManifest(row.Entry)
++	if e != nil {
++		return e
++	}
++	body := r.store.newAuthObjAt(m)
++	defer body.close()
++	hash := sha256.New()
++	n, e := io.Copy(io.MultiWriter(w, hash), io.NewSectionReader(body, 0, m.TotalLength))
++	if e != nil {
++		return e
++	}
++	if n != m.TotalLength || hex.EncodeToString(hash.Sum(nil)) != m.ObjectSHA256 {
++		return errors.New("history carrier: source content identity mismatch")
++	}
++	return nil
++}
++func (r *historyCarrierReader) summary() historyCarrierSummary {
++	h := r.index
++	return historyCarrierSummary{SnapshotID: h.id, SourceStoreID: h.storeID, Bucket: h.bucket, Prefix: h.prefix, Sequence: h.sequence, Rows: h.rows, Pages: len(h.pages)}
++}
++
++func captureHistoryCarrierLocal(dir, bucket, prefix, id string) (summary historyCarrierSummary, err error) {
++	if _, e := os.Stat(filepath.Join(dir, "FORMAT.json")); e != nil {
++		return summary, e
++	}
++	lock, e := acquireStoreLock(dir, true)
++	if e != nil {
++		return summary, e
++	}
++	defer lock.release()
++	s, e := OpenStore(dir)
++	if e != nil {
++		return summary, e
++	}
++	defer func() { err = errors.Join(err, s.Close()) }()
++	return s.createHistoryCarrier(bucket, prefix, id)
++}
++func readHistoryCarrierLocalOrArchive(dir string, files []string, id string, work func(*historyCarrierReader) error) (err error) {
++	if (dir == "") == (len(files) == 0) {
++		return errors.New("history carrier: use either -store or archive files")
++	}
++	var s *Store
++	if dir != "" {
++		lock, e := acquireStoreLock(dir, false)
++		if e != nil {
++			return e
++		}
++		defer lock.release()
++		s, e = OpenStoreShared(dir)
++		if e != nil {
++			return e
++		}
++		defer func() { err = errors.Join(err, s.Close()) }()
++	} else {
++		var e error
++		s, e = openBundles(files, false)
++		if e != nil {
++			return e
++		}
++		defer closeBundles(s)
++	}
++	r, e := s.openHistoryCarrier(id)
++	if e != nil {
++		return e
++	}
++	defer r.close()
++	return work(r)
++}
++func runHistoryCarrierCLI(cmd string, args []string) error {
++	f := flag.NewFlagSet("archive "+cmd, flag.ContinueOnError)
++	dir := f.String("store", "", "local store (capture requires exclusive access)")
++	switch cmd {
++	case "history-capture":
++		bucket := f.String("bucket", "", "source bucket")
++		prefix := f.String("prefix", "", "exact source key prefix")
++		retry := f.String("retry-id", "", "UUIDv7 for durable scoped retry")
++		out := f.String("out", "", "optional ordinary portable archive output")
++		codecName := f.String("compression", "gzip", "archive codec: gzip, lzma, off")
++		if e := f.Parse(args); e != nil {
++			return e
++		}
++		codec, ok := archiveCodecs[*codecName]
++		if !ok || f.NArg() != 0 || *dir == "" || *bucket == "" || *out == "-" {
++			return errors.New("usage: zeros3 archive history-capture -store DIR -bucket NAME [-prefix P] [-retry-id UUID] [-out FILE]")
++		}
++		id := *retry
++		if id == "" {
++			id = newUUIDv7()
++		}
++		if !validSnapshotRetryID(id) {
++			return errInvalidSnapshot
++		}
++		summary, e := captureHistoryCarrierLocal(*dir, *bucket, *prefix, id)
++		if e != nil {
++			return fmt.Errorf("history capture %s: %w", id, e)
++		}
++		if *out != "" {
++			stats, e := createArchive(*dir, nil, nil, false, []archiveRoot{{Kind: "snapshot", ID: id}}, nil, *out, codec)
++			if e != nil {
++				return fmt.Errorf("history carrier %s is pinned; archive creation: %w", id, e)
++			}
++			summary.Archive = &stats
++		}
++		return json.NewEncoder(os.Stdout).Encode(summary)
++	case "history-list", "history-cat":
++		id := f.String("snapshot", "", "typed history carrier snapshot ID")
++		key := f.String("key", "", "original object key (history-cat)")
++		version := f.String("version", "", "historical version ID (empty selects current)")
++		if e := f.Parse(args); e != nil {
++			return e
++		}
++		if !validSnapshotID(*id) {
++			return errInvalidSnapshot
++		}
++		if cmd == "history-cat" && *key == "" {
++			return errors.New("history-cat requires -key")
++		}
++		if cmd == "history-cat" && *version != "" && !validSnapshotID(*version) {
++			return errors.New("invalid history version ID")
++		}
++		return readHistoryCarrierLocalOrArchive(*dir, f.Args(), *id, func(r *historyCarrierReader) error {
++			if cmd == "history-cat" {
++				v, e := r.find(*key, *version)
++				if e != nil {
++					return e
++				}
++				return r.copyVersion(v, os.Stdout)
++			}
++			enc := json.NewEncoder(os.Stdout)
++			if e := enc.Encode(r.summary()); e != nil {
++				return e
++			}
++			return r.list(func(v historyCarrierRow) error { return enc.Encode(v) })
++		})
++	default:
++		return errors.New("unknown history carrier command")
++	}
++}
++
+ func runArchive(args []string) {
+ 	usage := func() { fmt.Fprintln(os.Stderr, archiveUsage); os.Exit(2) }
+ 	fail := func(err error) {
+@@ -95104,6 +95805,10 @@
+ 	f := flag.NewFlagSet("archive "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), archiveUsage) }
+ 	switch cmd {
++	case "history-capture", "history-list", "history-cat":
++		fail(runHistoryCarrierCLI(cmd, args[1:]))
++		return
++
+ 	case "list", "cat", "extract":
+ 		runBundleView(cmd, args[1:])
+ 	case "inspect", "verify":
+@@ -142316,7 +143021,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "2444aab122db007d69b0e201cec0c73cf35c8935fa93d056b4842716ffb5cdc5"
+ 
+ // END rgProducerSource
+ 

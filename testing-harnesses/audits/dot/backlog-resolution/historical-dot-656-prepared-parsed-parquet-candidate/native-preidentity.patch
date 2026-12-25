@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101575,17 +101575,18 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu         sync.Mutex
+-	max        int64
+-	cost       int64
+-	reps       map[[32]byte]repCacheRep
+-	derived    map[[32]byte]repCacheDerived
+-	roots      map[string]repCacheRoot
+-	order      []repCacheKey // insertion order: oldest first
+-	rootTicket uint64
+-	frontDebt  int
+-	hits       atomic.Int64
+-	misses     atomic.Int64
++	mu              sync.Mutex
++	max             int64
++	cost            int64
++	reps            map[[32]byte]repCacheRep
++	derived         map[[32]byte]repCacheDerived
++	pqParsedFlights map[[32]byte]chan struct{} // optional typed cold-parse coordination; under mu
++	roots           map[string]repCacheRoot
++	order           []repCacheKey // insertion order: oldest first
++	rootTicket      uint64
++	frontDebt       int
++	hits            atomic.Int64
++	misses          atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -101783,6 +101784,7 @@
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+ 	c.rootTicket = 0
+ 	c.frontDebt = 0
++	c.pqParsedFlights = nil // detached leaders still close their own channels
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+@@ -201624,7 +201626,70 @@
+ // repSCparquetParsed returns the call's parsed recipe, kept in the read cache under the representation's digest
+ // (DF112 repDerivedOf; DF112+DF113 integration): the parse was about 22% of a warm 4 KiB read. The recipe is
+ // immutable once parsed: decoders and Expand only read it, so concurrent readers share one value.
++// repPQParsedFlight coordinates only optional immutable cache admission, not reads,
++// errors, validation, or unadmitted values. It is distinct from per-page caching.
++const repPQParsedFlightLimit = 64
++const repPQParsedFlightWait = 100 * time.Millisecond
++
++func (c *repReadCache) pqParsedFlight(id [32]byte, recipeBytes, members int) (*repPQRecipe, chan struct{}) {
++	c.mu.Lock()
++	if e, ok := c.derived[id]; ok {
++		if parsed, ok := e.v.(*repPQRecipe); ok {
++			c.hits.Add(1)
++			c.mu.Unlock()
++			return parsed, nil
++		}
++	}
++	// Tiny recipes and guaranteed non-admitted lower bounds use the ordinary parser.
++	if recipeBytes < 8<<10 || int64(recipeBytes)+32*int64(members)+128 > c.max/4 {
++		c.mu.Unlock()
++		return nil, nil
++	}
++	if old := c.pqParsedFlights[id]; old != nil {
++		c.mu.Unlock()
++		timer := time.NewTimer(repPQParsedFlightWait)
++		defer timer.Stop()
++		select {
++		case <-old:
++			// Reuse only an ordinary typed cache hit, never a shared failure/result.
++			if parsed, ok := c.getDerived(id).(*repPQRecipe); ok {
++				return parsed, nil
++			}
++		case <-timer.C:
++		}
++		return nil, nil
++	}
++	if len(c.pqParsedFlights) >= repPQParsedFlightLimit {
++		c.mu.Unlock()
++		return nil, nil
++	}
++	if c.pqParsedFlights == nil {
++		c.pqParsedFlights = make(map[[32]byte]chan struct{})
++	}
++	done := make(chan struct{})
++	c.pqParsedFlights[id] = done
++	c.mu.Unlock()
++	return nil, done
++}
++
++func (c *repReadCache) endPQParsedFlight(id [32]byte, done chan struct{}) {
++	c.mu.Lock()
++	if c.pqParsedFlights[id] == done {
++		delete(c.pqParsedFlights, id)
++	}
++	close(done)
++	c.mu.Unlock()
++}
++
+ func repSCparquetParsed(c *repCall) (*repPQRecipe, error) {
++	if c.env != nil && c.env.Cache != nil && len(c.Rep.Recipe) >= 8<<10 {
++		cache := c.env.Cache
++		if parsed, done := cache.pqParsedFlight(c.ID, len(c.Rep.Recipe), len(c.Rep.Members)); parsed != nil {
++			return parsed, nil
++		} else if done != nil {
++			defer cache.endPQParsedFlight(c.ID, done)
++		}
++	}
+ 	return repDerivedOf(c, func() (*repPQRecipe, int64, error) {
+ 		parsed, err := repSCparquetParse(c, false, 0, 0)
+ 		if err != nil {

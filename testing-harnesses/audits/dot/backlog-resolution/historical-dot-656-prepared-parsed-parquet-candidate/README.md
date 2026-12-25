@@ -1,0 +1,5 @@
+# Unit 656 — independent native parsed Parquet cache coordination
+Follow-up to 653's actual native typed parsed immutable recipe result. Exact DF159 base only. Optional coordination for larger recipes; warm same-key hit follows existing typed cache; tiny/non-admitted or full registry uses old independent parser. Bounded 64 registrations, 100 ms wait then ordinary parser; no shared errors or results distinct from ordinary cache, purge detaches leaders, unchanged digest binding, verifier and cache admission. No change to full/range verification, scoped no-cache parse, or admission budget. Actual four source-derived fixtures, same8/16 and distinct controls, warm four-root control, six paired native arms, full proof and selected range comparisons, lifecycle/timeout/race/producer identity/replay required before acceptance. This is distinct from independent 651 Brotli per-page memo work; not combined.
+
+
+Exact original historical artifact sha256: 36e8c686ad9ee9f880345498322bb974ec448d84f0872b11682421366ebd955e. Independent study or checkpoint; not a cumulative patch.

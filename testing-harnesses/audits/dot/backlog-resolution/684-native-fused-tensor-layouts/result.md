@@ -1,0 +1,6 @@
+# Unit684 — DF162 element/head permutation evidence
+Exact DF163. Actual complete pinned public Qwen2.5 layer11 BF16 Q [896,896], K/V [128,896], exact provider range receipt and subset SHA db11b2e63335e52fee44adc7058b459926296664c92a967f429db6c61aa8fed3. All mapped target bytes independently compared before native FileTree mapRange, actual persisted roots reopened and exact whole output/source deep.
+- GQA real Q7/K1/V1 head-block interleave: 2,064,384B target, 36 native mapped extents (no new woven), map metadata1450B, new block0/node1748B vs ordinary writer new block726625/node1509B; wall7.28→13.68ms mapped/stock.
+- Exact element-interleave of equally sized real Q subset/K/V: 688128B target, 1 native woven extent metadata411B, new block0/node509B vs ordinary block688128/node458B; wall6.98→15.99ms.
+- Genuine 32-row transpose tile: 57344B target, 1 woven extent metadata197B, new block0/node295B vs ordinary block57344/node137B; map1.41ms vs raw0.215ms. Whole conventional Q transpose 896 lanes exceeds existing64 lane representation; safely declined (0 extents) with valid source. Do not indiscriminately raise bound.
+Source data/recipe/test reference preserved. Strong existing-format opportunity for automatic fused QKV proposals using native exact ckSave.prove and normal fallback, including explicitly placed source and target shards. No production proposal yet.

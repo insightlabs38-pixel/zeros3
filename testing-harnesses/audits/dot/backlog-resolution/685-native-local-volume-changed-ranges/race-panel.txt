@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeVolumeChanged685
+=== RUN   TestBacklogNativeVolumeChanged685/sparse-true
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=0 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=226.84889ms alloc=1049584
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=0 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=202.525µs alloc=2448
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=1 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=202.596µs alloc=2448
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=1 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=302.856608ms alloc=1049584
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=2 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=290.803793ms alloc=1049584
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=true rep=2 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=183.187µs alloc=2448
+=== RUN   TestBacklogNativeVolumeChanged685/sparse-false
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=0 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=24.411442ms alloc=5841008
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=0 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=194.694µs alloc=2448
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=1 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=168.204µs alloc=2448
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=1 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=24.473867ms alloc=5841008
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=2 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=22.594469ms alloc=5841008
+    zeros3_backlog_volchanged685_native_test.go:216: volume_diff sparse=false rep=2 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=-1 ranges=6 blocks=6 wall=194.354µs alloc=2448
+--- PASS: TestBacklogNativeVolumeChanged685 (3.04s)
+    --- PASS: TestBacklogNativeVolumeChanged685/sparse-true (1.42s)
+    --- PASS: TestBacklogNativeVolumeChanged685/sparse-false (1.61s)
+=== RUN   TestBacklogVolumeChangedResize685
+--- PASS: TestBacklogVolumeChangedResize685 (0.01s)
+=== RUN   TestBacklogVolumeChangedCLI685
+--- PASS: TestBacklogVolumeChangedCLI685 (1.18s)
+PASS

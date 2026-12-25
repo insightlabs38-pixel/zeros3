@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeVolumeOverlayDiff678
+=== RUN   TestBacklogNativeVolumeOverlayDiff678/sparse-true
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=0 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=29.805651ms alloc=1049584
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=0 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=55.755µs alloc=2208
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=1 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=51.658µs alloc=2208
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=1 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=38.453911ms alloc=1049600
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=2 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=8192 ranges=6 blocks=6 wall=26.794484ms alloc=1049584
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=true rep=2 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=46.641µs alloc=2208
+=== RUN   TestBacklogNativeVolumeOverlayDiff678/sparse-false
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=0 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=2.600562ms alloc=5841008
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=0 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=37.757µs alloc=2208
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=1 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=83.736µs alloc=2208
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=1 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=2.585815ms alloc=5841008
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=2 arm=0 eligible=false tree_identical=true base_runs=0 target_runs=1 windows=1 ranges=6 blocks=6 wall=4.927506ms alloc=5841008
+    zeros3_backlog_voldiff678_test.go:211: volume_diff sparse=false rep=2 arm=1 eligible=true tree_identical=true base_runs=0 target_runs=1 windows=6 ranges=6 blocks=6 wall=108.024µs alloc=2208
+--- PASS: TestBacklogNativeVolumeOverlayDiff678 (0.48s)
+    --- PASS: TestBacklogNativeVolumeOverlayDiff678/sparse-true (0.26s)
+    --- PASS: TestBacklogNativeVolumeOverlayDiff678/sparse-false (0.20s)
+PASS

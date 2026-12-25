@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -194178,6 +194178,10 @@
+ 	type span struct{ first, last, at int64 } // the rows of a lane that p needs, and the lane's place in a row
+ 	src, ends := reads[0].w.src, reads[0].w.ends
+ 	used := make([]bool, len(src))
++	var exact677 []bool
++	if backlogWoven677.enabled.Load() {
++		exact677 = make([]bool, len(src))
++	}
+ 	needs := make([][]span, len(reads))
+ 	for q := range reads {
+ 		w, at := reads[q].w, reads[q].at
+@@ -194195,12 +194199,25 @@
+ 			if need[i] = x; x.first <= x.last {
+ 				for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
+ 					used[k] = true
++					if exact677 != nil {
++						a, b := w.ends[k]-w.src[k].n, w.ends[k]
++						row := x.first
++						if d := a - l.start - l.run; d >= 0 {
++							row = max(row, d/l.stride+1)
++						}
++						if row <= x.last && l.start+row*l.stride < b {
++							exact677[k] = true
++						}
++					}
+ 				}
+ 			}
+ 			o += l.run
+ 		}
+ 		needs[q] = need
+ 	}
++	if exact677 != nil {
++		backlogWoven677.observe(src, used, exact677)
++	}
+ 	put := func(v int64, b []byte) { // the bytes of S from v on
+ 		for q := range reads {
+ 			w, p, need := reads[q].w, reads[q].p, needs[q]

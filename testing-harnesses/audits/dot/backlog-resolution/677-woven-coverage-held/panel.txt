@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeWovenCoverage677
+=== RUN   TestBacklogNativeWovenCoverage677/actual-Qwen-shapes
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=8 request=4096 native_calls=33 logical_bytes=131072 stock_source_bytes=4443223 exact_source_bytes=4443223 stock_sources=43 exact_sources=43 unique_source_bytes=4443223 measured_wall=3.537993ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=8 request=65536 native_calls=37 logical_bytes=2097152 stock_source_bytes=20049217 exact_source_bytes=20049217 stock_sources=227 exact_sources=227 unique_source_bytes=20049217 measured_wall=16.564649ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=8 request=262144 native_calls=48 logical_bytes=8388608 stock_source_bytes=72279018 exact_source_bytes=72279018 stock_sources=816 exact_sources=816 unique_source_bytes=72279018 measured_wall=11.480415ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=16 request=4096 native_calls=32 logical_bytes=131072 stock_source_bytes=5371198 exact_source_bytes=5371198 stock_sources=54 exact_sources=54 unique_source_bytes=5371198 measured_wall=315.526µs
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=16 request=65536 native_calls=44 logical_bytes=2097152 stock_source_bytes=38148278 exact_source_bytes=38148278 stock_sources=449 exact_sources=449 unique_source_bytes=38148278 measured_wall=1.458002ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=actual-Qwen-shapes ranks=16 request=262144 native_calls=64 logical_bytes=8388608 stock_source_bytes=140000935 exact_source_bytes=140000935 stock_sources=1619 exact_sources=1619 unique_source_bytes=140000935 measured_wall=6.597933ms
+=== RUN   TestBacklogNativeWovenCoverage677/wide-stride-control
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=8 request=4096 native_calls=32 logical_bytes=131072 stock_source_bytes=6067008 exact_source_bytes=5901145 stock_sources=55 exact_sources=51 unique_source_bytes=6067008 measured_wall=9.089996ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=8 request=65536 native_calls=32 logical_bytes=2097152 stock_source_bytes=20541627 exact_source_bytes=18391331 stock_sources=210 exact_sources=168 unique_source_bytes=20541627 measured_wall=20.466906ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=8 request=262144 native_calls=32 logical_bytes=8388608 stock_source_bytes=71248530 exact_source_bytes=62397532 stock_sources=743 exact_sources=564 unique_source_bytes=71248530 measured_wall=7.327364ms
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=16 request=4096 native_calls=32 logical_bytes=131072 stock_source_bytes=6257570 exact_source_bytes=6060035 stock_sources=56 exact_sources=51 unique_source_bytes=6257570 measured_wall=447.586µs
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=16 request=65536 native_calls=32 logical_bytes=2097152 stock_source_bytes=37900103 exact_source_bytes=32147427 stock_sources=390 exact_sources=281 unique_source_bytes=37900103 measured_wall=924.866µs
+    zeros3_backlog_woven677_test.go:229: woven_coverage family=wide-stride-control ranks=16 request=262144 native_calls=32 logical_bytes=8388608 stock_source_bytes=138119487 exact_source_bytes=116054953 stock_sources=1455 exact_sources=1023 unique_source_bytes=138119487 measured_wall=6.481017ms
+--- PASS: TestBacklogNativeWovenCoverage677 (0.68s)
+    --- PASS: TestBacklogNativeWovenCoverage677/actual-Qwen-shapes (0.32s)
+    --- PASS: TestBacklogNativeWovenCoverage677/wide-stride-control (0.28s)
+PASS

@@ -1,0 +1,249 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -172,14 +172,14 @@
+ //   175706    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+ //   177736    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+ //   178859    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   183526    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   185898    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+-//   187321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   192169    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+-//   193968    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   196453    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   197989    CLI dispatch, HTTP server/startup, and main
+-//   218689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   183686    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   186058    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
++//   187481    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   192329    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
++//   194128    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
++//   196613    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   198149    CLI dispatch, HTTP server/startup, and main
++//   218849    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "63500fa02f9118e90779db15b8f97213eaeb115d22701e476a4b8465f9f3d248"
+ 
+ // END rgProducerSource
+ 
+@@ -180504,6 +180504,141 @@
+ 	Zero bool  `json:"zero"` // allocated, reads as zeros
+ }
+ 
++// VolumeChangedRange is a conservative byte interval of the target volume whose
++// map state differs from its base. A changed physical mapping can still contain
++// equal bytes. The target size is required separately to represent truncation.
++type VolumeChangedRange struct {
++	Off int64 `json:"offset"`
++	Len int64 `json:"length"`
++}
++
++// ChangedExtents calls fn in order for non-overlapping changed target ranges
++// between two pinned same-store volume readers. It compares verified map
++// identities, not every data byte. It includes newly grown bytes (even holes)
++// and clips ranges to the target size; callers must also honor that size.
++// A different block geometry conservatively reports the entire target.
++// This is not a substitute for deep verification of the underlying store.
++func (r *VolumeReader) ChangedExtents(base *VolumeReader, fn func(VolumeChangedRange) error) error {
++	if base == nil || base.s != r.s || fn == nil {
++		return errors.New("volume changed: two same-store readers and a callback are required")
++	}
++	if r.root.geo != base.root.geo {
++		if r.Size() != 0 {
++			return fn(VolumeChangedRange{0, r.Size()})
++		}
++		return nil
++	}
++	if r.root.commit == base.root.commit {
++		return nil
++	}
++	limit := r.root.geo.blocks(min(r.Size(), base.Size()))
++	var cur VolumeChangedRange
++	var emitErr error
++	emit := func(lo, hi int64) {
++		if emitErr != nil {
++			return
++		}
++		hi = min(hi, r.Size())
++		if lo >= hi {
++			return
++		}
++		if cur.Len > 0 && lo <= cur.Off+cur.Len {
++			cur.Len = max(cur.Off+cur.Len, hi) - cur.Off
++			return
++		}
++		if cur.Len > 0 {
++			if emitErr = fn(cur); emitErr != nil {
++				return
++			}
++		}
++		cur = VolumeChangedRange{lo, hi - lo}
++	}
++	lg := r.root.geo.blockLog
++	scan := func(lo, hi uint64) error {
++		done := r.s.beginRead()
++		now, e := r.view.rows(lo, hi)
++		was, e2 := base.view.rows(lo, hi)
++		done()
++		if err := cmp.Or(e, e2); err != nil {
++			return err
++		}
++		archiveVolDiff(now, was, lo, hi, func(x volRow) { emit(int64(x.start)<<lg, int64(x.end())<<lg) })
++		return emitErr
++	}
++	const window = 1 << 14
++	if r.root.tree == base.root.tree && r.Size() == base.Size() {
++		// Equal immutable trees plus an equal prefix of overlay runs imply
++		// equal map state outside the union of the differing run rows, holes
++		// included. Enumerate only that union; compare its actual final views.
++		type span struct{ lo, hi uint64 }
++		p := 0
++		for p < len(r.root.runs) && p < len(base.root.runs) && r.root.runs[p] == base.root.runs[p] {
++			p++
++		}
++		var affected []span
++		for _, runs := range [][][]volRow{r.view.runs[p:], base.view.runs[p:]} {
++			for _, run := range runs {
++				for _, x := range run {
++					if x.start < limit {
++						affected = append(affected, span{x.start, min(x.end(), limit)})
++					}
++				}
++			}
++		}
++		slices.SortFunc(affected, func(a, b span) int { return cmp.Compare(a.lo, b.lo) })
++		var union []span
++		for _, x := range affected {
++			if n := len(union); n > 0 && x.lo <= union[n-1].hi {
++				union[n-1].hi = max(union[n-1].hi, x.hi)
++			} else {
++				union = append(union, x)
++			}
++		}
++		for _, x := range union {
++			for at := x.lo; at < x.hi; {
++				end := min(x.hi, at/window*window+window)
++				if e := scan(at, end); e != nil {
++					return e
++				}
++				at = end
++			}
++		}
++	} else {
++		for b := uint64(0); b < limit; {
++			done := r.s.beginRead()
++			at, ok, e := r.view.next(b)
++			at2, ok2, e2 := base.view.next(b)
++			done()
++			if err := cmp.Or(e, e2); err != nil {
++				return err
++			}
++			if !ok && !ok2 {
++				break
++			}
++			if !ok || ok2 && at2 < at {
++				at = at2
++			}
++			if at >= limit {
++				break
++			}
++			b = min(limit, at/window*window+window)
++			if e := scan(at, b); e != nil {
++				return e
++			}
++		}
++	}
++	if r.Size() > base.Size() {
++		emit(base.Size(), r.Size())
++	}
++	if emitErr != nil {
++		return emitErr
++	}
++	if cur.Len > 0 {
++		return fn(cur)
++	}
++	return nil
++}
++
+ // Extents calls fn for every allocated extent, in order. It reads map nodes only.
+ func (r *VolumeReader) Extents(fn func(VolumeExtent) error) error {
+ 	const window = 1 << 14 // blocks
+@@ -183108,7 +183243,7 @@
+ 
+ const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
+ Sparse volumes with immutable generations, on an offline store (-store DIR) or through its server
+-(-endpoint URL; not import, digest and bundle-import). Volumes are not S3 objects.
++(-endpoint URL; not import, digest, changed and bundle-import). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+@@ -183120,6 +183255,7 @@
+   publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
+                                                        with -endpoint also the present state of a volume in use
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
++  changed -base N [-gen N] VOLUME                     conservative changed target ranges, local JSON lines
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
+   fork [-gen N] VOLUME                                 new volume that shares every block
+   delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
+@@ -183143,7 +183279,7 @@
+ 	f.Var(&off, "offset", "byte offset")
+ 	f.Var(&length, "length", "byte count")
+ 	gen := f.Uint64("gen", 0, "generation (0: the head)")
+-	base := f.Uint64("base", 0, "base generation of an incremental bundle")
++	base := f.Uint64("base", 0, "base generation for incremental bundle or changed ranges")
+ 	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+ 	keep := f.Int("keep", 0, "generations to keep")
+ 	minLive := f.Int("min-live", 50, "compact: percent of an extent that must still be mapped")
+@@ -183171,7 +183307,7 @@
+ 		wantArg, writes = false, true
+ 	case "compact", "write", "zero", "discard", "resize", "publish", "fork", "delete", "retain", "export-object":
+ 		writes = true
+-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
++	case "show", "generations", "read", "extents", "changed", "digest", "export", "bundle-export":
+ 	default:
+ 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+ 		os.Exit(2)
+@@ -183183,6 +183319,10 @@
+ 	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+ 		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
+ 	if *endpoint != "" {
++		if cmd == "changed" {
++			volFail(errors.New("volume changed: use an offline store, not -endpoint"))
++			return
++		}
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+ 		return
+@@ -183299,6 +183439,26 @@
+ 			volPrint(gens)
+ 		}
+ 		return err
++	case "changed":
++		if a.base == 0 {
++			return errors.New("volume changed needs -base GEN")
++		}
++		base, err := s.VolumeOpenReader(arg, a.base)
++		if err != nil {
++			return err
++		}
++		defer base.Close()
++		target, err := s.VolumeOpenReader(arg, a.gen)
++		if err != nil {
++			return err
++		}
++		defer target.Close()
++		enc := json.NewEncoder(os.Stdout)
++		bc, tc := base.root.Commitment(), target.root.Commitment()
++		if err = enc.Encode(map[string]any{"volume": target.root.Volume, "base_generation": base.root.Gen, "generation": target.root.Gen, "base_size": base.Size(), "size": target.Size(), "base_commitment": hex.EncodeToString(bc[:]), "commitment": hex.EncodeToString(tc[:])}); err != nil {
++			return err
++		}
++		return target.ChangedExtents(base, func(x VolumeChangedRange) error { return enc.Encode(x) })
+ 	case "read", "extents", "digest":
+ 		if cmd == "digest" {
+ 			sum, r, err := s.VolumeDigest(arg, a.gen)

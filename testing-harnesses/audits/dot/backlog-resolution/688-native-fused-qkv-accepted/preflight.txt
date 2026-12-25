@@ -1,0 +1,49 @@
+=== RUN   TestBacklogFused688
+=== RUN   TestBacklogFused688/BASE
+=== RUN   TestBacklogFused688/BASE/concat
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=concat logical=2064384 referenced=2064384 woven=0 compared=2068480 new_block=116 new_node=1705 save=4.757724ms
+=== RUN   TestBacklogFused688/BASE/heads
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=heads logical=2064384 referenced=2064384 woven=0 compared=4136960 new_block=116 new_node=1844 save=6.768671ms
+=== RUN   TestBacklogFused688/BASE/column-target
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=column-target logical=2064384 referenced=2064384 woven=2064384 compared=4161536 new_block=918 new_node=6679 save=11.966391ms
+=== RUN   TestBacklogFused688/BASE/column-source
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=column-source logical=2064384 referenced=2064384 woven=2064384 compared=4136960 new_block=116 new_node=1869 save=10.022446ms
+=== RUN   TestBacklogFused688/BASE/both-column
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=both-column logical=2064384 referenced=2064384 woven=2064384 compared=4161536 new_block=918 new_node=4017 save=7.881152ms
+=== RUN   TestBacklogFused688/BASE/changed
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=changed logical=2064384 referenced=1261568 woven=0 compared=8273920 new_block=194741 new_node=1755 save=10.228857ms
+=== RUN   TestBacklogFused688/BASE/ordinary-control
+    zeros3_backlog_fused688_test.go:75: fused688 family=BASE case=ordinary-control logical=2064384 referenced=0 woven=0 compared=0 new_block=726741 new_node=1520 save=7.023507ms
+=== RUN   TestBacklogFused688/INSTRUCT
+=== RUN   TestBacklogFused688/INSTRUCT/concat
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=concat logical=2064384 referenced=2064384 woven=0 compared=2068480 new_block=116 new_node=1383 save=4.721341ms
+=== RUN   TestBacklogFused688/INSTRUCT/heads
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=heads logical=2064384 referenced=2064384 woven=0 compared=4136960 new_block=116 new_node=1523 save=6.339153ms
+=== RUN   TestBacklogFused688/INSTRUCT/column-target
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=column-target logical=2064384 referenced=2064384 woven=2064384 compared=4161536 new_block=918 new_node=5571 save=8.739289ms
+=== RUN   TestBacklogFused688/INSTRUCT/column-source
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=column-source logical=2064384 referenced=2064384 woven=2064384 compared=4136960 new_block=116 new_node=1673 save=7.841962ms
+=== RUN   TestBacklogFused688/INSTRUCT/both-column
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=both-column logical=2064384 referenced=2064384 woven=2064384 compared=4161536 new_block=918 new_node=3623 save=9.24411ms
+=== RUN   TestBacklogFused688/INSTRUCT/changed
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=changed logical=2064384 referenced=1261568 woven=0 compared=8273920 new_block=110387 new_node=1478 save=24.038483ms
+=== RUN   TestBacklogFused688/INSTRUCT/ordinary-control
+    zeros3_backlog_fused688_test.go:75: fused688 family=INSTRUCT case=ordinary-control logical=2064384 referenced=0 woven=0 compared=0 new_block=550253 new_node=1295 save=4.274083ms
+--- PASS: TestBacklogFused688 (0.65s)
+    --- PASS: TestBacklogFused688/BASE (0.39s)
+        --- PASS: TestBacklogFused688/BASE/concat (0.07s)
+        --- PASS: TestBacklogFused688/BASE/heads (0.04s)
+        --- PASS: TestBacklogFused688/BASE/column-target (0.04s)
+        --- PASS: TestBacklogFused688/BASE/column-source (0.03s)
+        --- PASS: TestBacklogFused688/BASE/both-column (0.03s)
+        --- PASS: TestBacklogFused688/BASE/changed (0.03s)
+        --- PASS: TestBacklogFused688/BASE/ordinary-control (0.04s)
+    --- PASS: TestBacklogFused688/INSTRUCT (0.25s)
+        --- PASS: TestBacklogFused688/INSTRUCT/concat (0.03s)
+        --- PASS: TestBacklogFused688/INSTRUCT/heads (0.03s)
+        --- PASS: TestBacklogFused688/INSTRUCT/column-target (0.03s)
+        --- PASS: TestBacklogFused688/INSTRUCT/column-source (0.04s)
+        --- PASS: TestBacklogFused688/INSTRUCT/both-column (0.03s)
+        --- PASS: TestBacklogFused688/INSTRUCT/changed (0.05s)
+        --- PASS: TestBacklogFused688/INSTRUCT/ordinary-control (0.04s)
+PASS

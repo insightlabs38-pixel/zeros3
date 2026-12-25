@@ -1,0 +1,5 @@
+# Unit 664 — independent native namespace cache final-reference retirement
+Exact DF159, follow-up 661 actual cache retention (default32MiB 5.36MB of unreachable cached page bytes after eight ordinary generation swaps). Remove exact generation entries when native refcount reaches zero, no earlier; immutable returned slices remain valid and live/other generation entries untouched. Shard locks and existing LRU accounting only; no new per-entry metadata, global locks or policy, no new format. Native 8192-key checkpoint transitions at two cache budgets with pinned old views and concurrent current lookup, additional no-pin swap under ordinary publication, exact native whole/deep/reopen; controlled 2048/16384 entry scan overhead and other-generation membership. Normal/race, producer identity, actual replay required before acceptance.
+
+
+Exact original historical artifact sha256: 3c727f04f98df8d2b22c2404a0d6ae7674f3d01402aeefa342a837ecb620e087. Independent study or checkpoint; not a cumulative patch.

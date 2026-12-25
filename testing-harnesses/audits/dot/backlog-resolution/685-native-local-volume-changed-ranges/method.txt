@@ -1,0 +1,84 @@
+// VolumeChangedRange is a conservative byte interval of the target volume whose
+// map state differs from its base. A changed physical mapping can still contain
+// equal bytes. The target size is required separately to represent truncation.
+type VolumeChangedRange struct {
+	Off int64 `json:"offset"`
+	Len int64 `json:"length"`
+}
+
+// ChangedExtents calls fn in order for non-overlapping changed target ranges
+// between two pinned same-store volume readers. It compares verified map
+// identities, not every data byte. It includes newly grown bytes (even holes)
+// and clips ranges to the target size; callers must also honor that size.
+// A different block geometry conservatively reports the entire target.
+// This is not a substitute for deep verification of the underlying store.
+func (r *VolumeReader) ChangedExtents(base *VolumeReader, fn func(VolumeChangedRange) error) error {
+	if base == nil || base.s != r.s || fn == nil {
+		return errors.New("volume changed: two same-store readers and a callback are required")
+	}
+	if r.root.geo != base.root.geo {
+		if r.Size() != 0 { return fn(VolumeChangedRange{0,r.Size()}) }
+		return nil
+	}
+	if r.root.commit == base.root.commit { return nil }
+	limit := r.root.geo.blocks(min(r.Size(),base.Size()))
+	var cur VolumeChangedRange
+	var emitErr error
+	emit := func(lo,hi int64) {
+		if emitErr!=nil {return}
+		hi=min(hi,r.Size())
+		if lo>=hi {return}
+		if cur.Len>0 && lo<=cur.Off+cur.Len {
+			cur.Len=max(cur.Off+cur.Len,hi)-cur.Off
+			return
+		}
+		if cur.Len>0 {if emitErr=fn(cur);emitErr!=nil{return}}
+		cur=VolumeChangedRange{lo,hi-lo}
+	}
+	lg:=r.root.geo.blockLog
+	scan:=func(lo,hi uint64)error{
+		done:=r.s.beginRead()
+		now,e:=r.view.rows(lo,hi)
+		was,e2:=base.view.rows(lo,hi)
+		done()
+		if err:=cmp.Or(e,e2);err!=nil{return err}
+		archiveVolDiff(now,was,lo,hi,func(x volRow){emit(int64(x.start)<<lg,int64(x.end())<<lg)})
+		return emitErr
+	}
+	const window=1<<14
+	if r.root.tree==base.root.tree && r.Size()==base.Size() {
+		// Equal immutable trees plus an equal prefix of overlay runs imply
+		// equal map state outside the union of the differing run rows, holes
+		// included. Enumerate only that union; compare its actual final views.
+		type span struct{lo,hi uint64}
+		p:=0
+		for p<len(r.root.runs)&&p<len(base.root.runs)&&r.root.runs[p]==base.root.runs[p]{p++}
+		var affected []span
+		for _,runs:=range [][][]volRow{r.view.runs[p:],base.view.runs[p:]}{
+			for _,run:=range runs{for _,x:=range run{if x.start<limit{affected=append(affected,span{x.start,min(x.end(),limit)})}}}
+		}
+		slices.SortFunc(affected,func(a,b span)int{return cmp.Compare(a.lo,b.lo)})
+		var union []span
+		for _,x:=range affected {
+			if n:=len(union);n>0&&x.lo<=union[n-1].hi {union[n-1].hi=max(union[n-1].hi,x.hi)} else {union=append(union,x)}
+		}
+		for _,x:=range union {for at:=x.lo;at<x.hi;{end:=min(x.hi,at/window*window+window);if e:=scan(at,end);e!=nil{return e};at=end}}
+	} else {
+		for b:=uint64(0);b<limit;{
+			done:=r.s.beginRead()
+			at,ok,e:=r.view.next(b)
+			at2,ok2,e2:=base.view.next(b)
+			done()
+			if err:=cmp.Or(e,e2);err!=nil{return err}
+			if !ok&&!ok2 {break}
+			if !ok||ok2&&at2<at {at=at2}
+			if at>=limit {break}
+			b=min(limit,at/window*window+window)
+			if e:=scan(at,b);e!=nil{return e}
+		}
+	}
+	if r.Size()>base.Size(){emit(base.Size(),r.Size())}
+	if emitErr!=nil{return emitErr}
+	if cur.Len>0{return fn(cur)}
+	return nil
+}

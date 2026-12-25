@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135658,6 +135658,7 @@
+ 	cprice      []int64
+ 	cpacked     []bool
+ 	layoutOrder []int32
++	layoutRank  []int32 // inverse digest order for large joint-placement graphs
+ 	csha        [][32]byte
+ 	clen        []int64
+ 	craw        []bool  // stored (or priced) without compression
+@@ -136111,6 +136112,10 @@
+ 	noCanon                  bool // B8 incumbent: canonical options excluded
+ 	noSplice                 bool // B10 incumbent: deep-stream options excluded (the B9 plan)
+ 	layoutValid              bool
++	layoutTried              bool
++	layoutBits               []uint64 // active component ranks, maintained at exact zero crossings
++	layoutScratch            []int32  // active IDs in canonical digest order, reused across projections
++	layoutActive             int
+ 	layoutBytes, layoutWrite int64
+ 	live                     []bool  // permanently required contents (the survivor shadow: those a prune keeps)
+ 	surv                     *rgEval // DF17: the same selection's closure after a prune, while SurvivorWeight prices it
+@@ -136172,6 +136177,11 @@
+ 
+ // hold and drop charge a component that became, or is no longer, kept: its own bytes and the phrases no other kept one holds.
+ func (e *rgEval) hold(c int32) {
++	if len(e.layoutBits) != 0 && int(c) < len(e.g.layoutRank) {
++		r := e.g.layoutRank[c]
++		e.layoutBits[r>>6] |= uint64(1) << (r & 63)
++		e.layoutActive++
++	}
+ 	h := e.g.share
+ 	if h == nil {
+ 		e.bytes += e.g.cphys[c]
+@@ -136186,6 +136196,11 @@
+ }
+ 
+ func (e *rgEval) drop(c int32) {
++	if len(e.layoutBits) != 0 && int(c) < len(e.g.layoutRank) {
++		r := e.g.layoutRank[c]
++		e.layoutBits[r>>6] &^= uint64(1) << (r & 63)
++		e.layoutActive--
++	}
+ 	h := e.g.share
+ 	if h == nil {
+ 		e.bytes -= e.g.cphys[c]
+@@ -136568,6 +136583,37 @@
+ 		return e.layoutBytes, e.layoutWrite
+ 	}
+ 	g := e.g
++	if !e.layoutTried && len(g.layoutRank) != 0 {
++		e.layoutTried = true
++		// The first complete projection measures actual occupancy. Do not
++		// retain a per-evaluator bitmap for dense or small graphs.
++		for _, c := range g.layoutOrder {
++			if e.ref[c] != 0 {
++				e.layoutActive++
++			}
++		}
++		if e.layoutActive <= len(g.layoutOrder)/3 {
++			e.layoutBits = make([]uint64, (len(g.layoutOrder)+63)/64)
++			for i, c := range g.layoutOrder {
++				if e.ref[c] != 0 {
++					e.layoutBits[i>>6] |= uint64(1) << (i & 63)
++				}
++			}
++		}
++	}
++	order := g.layoutOrder
++	if len(e.layoutBits) != 0 && e.layoutActive <= len(order)/2 {
++		active := e.layoutScratch[:0]
++		for i, word := range e.layoutBits {
++			for word != 0 {
++				rank := i*64 + bits.TrailingZeros64(word)
++				active = append(active, order[rank])
++				word &= word - 1
++			}
++		}
++		e.layoutScratch = active
++		order = active
++	}
+ 	const target = 1 << 20
+ 	var packedCost, looseCost, looseTail int64
+ 	var rawAlready, rawLoose, storedAlready, storedLoose int64
+@@ -136575,7 +136621,7 @@
+ 	var deferredLoose int64
+ 	var batchAlready, batchLoose int
+ 	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
+-	for _, c := range g.layoutOrder {
++	for _, c := range order {
+ 		if e.ref[c] == 0 {
+ 			continue
+ 		}
+@@ -140083,6 +140129,12 @@
+ 			g.layoutOrder[i] = int32(i)
+ 		}
+ 		slices.SortFunc(g.layoutOrder, func(a, b int32) int { return bytes.Compare(g.csha[a][:], g.csha[b][:]) })
++		if len(g.layoutOrder) >= 1024 {
++			g.layoutRank = make([]int32, len(g.layoutOrder))
++			for i, c := range g.layoutOrder {
++				g.layoutRank[c] = int32(i)
++			}
++		}
+ 		part := make([]int32, n)
+ 		for i := range part {
+ 			part[i] = int32(i)
+@@ -142306,7 +142358,7 @@
+ 	'O': "572aa02f34d923350f24d7d65c31224860af98d27351f80ff191704b3f697399",
+ 	'P': "572aa02f34d923350f24d7d65c31224860af98d27351f80ff191704b3f697399",
+ 	'R': "dc2098364047beb84f42e2a8befb2c49578787c55ca3970ea76bab552faa188d",
+-	'S': "cac331e56ececebed82e3560bf86d624cf935cea0a713264c069fc1f959f757c",
++	'S': "e16d75c9744a4811854375f054fb0fdbd332cfd5f7157fc9862e9882efeb76ad",
+ 	'Z': "",
+ }
+ 
+@@ -142316,7 +142368,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "a6b6f8e85df1227fa62f1a18bf866d9609c0f9df39f97ae60eb620c6c546ef7a"
+ 
+ // END rgProducerSource
+ 

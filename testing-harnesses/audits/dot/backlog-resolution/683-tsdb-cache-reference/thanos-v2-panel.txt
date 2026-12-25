@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeTSDBPageCache683
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=stock profile=cold-spread archive=523264 app_bytes=262144 physical_bytes=15969952 calls=128 hits=0 misses=0 evictions=0 retained_high=0 cpu=466.835ms wall=425.151311ms alloc=282475760
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=stock profile=warm-local archive=523264 app_bytes=262144 physical_bytes=253935 calls=2 hits=0 misses=0 evictions=0 retained_high=0 cpu=26.898ms wall=23.509862ms alloc=22321112
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=stock profile=shift-three-pages archive=523264 app_bytes=262144 physical_bytes=489163 calls=3 hits=0 misses=0 evictions=0 retained_high=0 cpu=32.553ms wall=28.815088ms alloc=27784648
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=stock profile=warm-postings archive=523264 app_bytes=262144 physical_bytes=236317 calls=2 hits=0 misses=0 evictions=0 retained_high=0 cpu=10.301ms wall=8.676865ms alloc=8691208
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=uncached profile=cold-spread archive=185856 app_bytes=605727 physical_bytes=9894656 calls=128 hits=0 misses=65 evictions=0 retained_high=0 cpu=1.281273s wall=1.153855053s alloc=101356880
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=uncached profile=warm-local archive=185856 app_bytes=604096 physical_bytes=154604 calls=2 hits=0 misses=64 evictions=0 retained_high=0 cpu=530.499ms wall=515.100839ms alloc=69909544
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=uncached profile=shift-three-pages archive=185856 app_bytes=605606 physical_bytes=154604 calls=2 hits=0 misses=64 evictions=0 retained_high=0 cpu=584.192ms wall=563.278073ms alloc=74404072
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=uncached profile=warm-postings archive=185856 app_bytes=459072 physical_bytes=154604 calls=2 hits=0 misses=64 evictions=0 retained_high=0 cpu=170.67ms wall=162.859724ms alloc=34360296
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=cached profile=cold-spread archive=185856 app_bytes=605727 physical_bytes=9894656 calls=128 hits=0 misses=65 evictions=0 retained_high=159744 cpu=1.473383s wall=1.364916926s alloc=101379568
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=cached profile=warm-local archive=185856 app_bytes=9439 physical_bytes=154604 calls=2 hits=63 misses=1 evictions=0 retained_high=79880 cpu=14.192ms wall=13.072025ms alloc=1864056
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=cached profile=shift-three-pages archive=185856 app_bytes=21417 physical_bytes=154604 calls=2 hits=58 misses=6 evictions=2 retained_high=319496 cpu=67.137ms wall=65.775487ms alloc=7160608
+    zeros3_backlog_tsdbcache683_test.go:243: tsdb_page_cache mode=cached profile=warm-postings archive=185856 app_bytes=7173 physical_bytes=154604 calls=2 hits=63 misses=1 evictions=0 retained_high=42896 cpu=3.849ms wall=3.814948ms alloc=1308616
+--- PASS: TestBacklogNativeTSDBPageCache683 (5.11s)
+PASS

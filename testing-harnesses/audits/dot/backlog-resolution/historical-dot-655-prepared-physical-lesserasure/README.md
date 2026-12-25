@@ -1,0 +1,5 @@
+# Unit 655: physical selected-slice erasure geometry
+Actual healthy native sealed packs from exact TypeScript release bytes, independent complete native source proof. Compare scratch-only systematic RS (native coefficients, actual uneven columns) and the exact unit 643 two-subpacket vector reference using files with identical 16 KiB checksum granularity and independently pinned header hashes. For each logical omitted column, read only selected verified slices from unchanged healthy scratch files, verify exact reconstructed column and complete source pack. Account physical allocated blocks, logical bytes, actual read bytes/calls, and warm local wall. No damage to any persisted store, no production format or repair change. Host tmpfs results price software and file allocation only; no device or network result. Fixed test receipts and file grammar are not production authentication metadata.
+
+
+Exact original historical artifact sha256: 0afdd379d5363be02c046378a6c93bb9fa568b55ec948f876da61595e1a526a4. Independent study or checkpoint; not a cumulative patch.

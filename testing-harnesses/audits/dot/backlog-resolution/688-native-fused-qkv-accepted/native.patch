@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -177,9 +177,9 @@
+ //   187321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+ //   192169    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+ //   193968    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   196453    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   197989    CLI dispatch, HTTP server/startup, and main
+-//   218689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   196628    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   198164    CLI dispatch, HTTP server/startup, and main
++//   218864    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "2d5015f5cc80cf048a11e24bdb09670cc87f7a52f5bab595613f7c898c253392"
+ 
+ // END rgProducerSource
+ 
+@@ -195749,7 +195749,182 @@
+ 			}
+ 		}
+ 	}
+-	return nil, nil
++	return k.findFused(p, src, group, self)
++}
++
++// Fused QKV layouts are proposals only: names and dimensions choose plausible
++// row/column permutations, and the ordinary checkpoint proof compares every
++// proposed byte before a mapped extent may be published.
++type ckFusedSource struct {
++	parts  []*ckPart
++	placed ckPlaced
++}
++
++func ckFusedName(name string) (string, bool) {
++	for _, suffix := range []string{"qkv_proj.weight", "query_key_value.weight", "W_pack.weight", "Wqkv.weight", "qkv.weight", "c_attn.weight"} {
++		if name == suffix {
++			return "", true
++		}
++		if strings.HasSuffix(name, "."+suffix) {
++			return strings.TrimSuffix(name, suffix), true
++		}
++	}
++	return "", false
++}
++
++func (b *ckBase) fusedSource(p *ckPart, name string) (ckFusedSource, bool) {
++	parts := b.lookup(name)
++	if len(parts) == 0 || len(parts) > 1 && parts[0].at == nil {
++		return ckFusedSource{}, false
++	}
++	placements := ckPlacements(parts)
++	if len(placements) != 1 || len(placements[0].whole) != 2 {
++		return ckFusedSource{}, false
++	}
++	z := placements[0]
++	if z.whole[0] <= 0 || z.whole[1] <= 0 || ckBytes(z.whole, p.elem) <= 0 {
++		return ckFusedSource{}, false
++	}
++	for i, q := range parts {
++		if q.dtype != p.dtype || q.elem != p.elem || len(q.shape) != 2 || len(z.at[i]) != 2 || q.shape[0] <= 0 || q.shape[1] <= 0 || q.n != ckBytes(q.shape, q.elem) {
++			return ckFusedSource{}, false
++		}
++		if _, ok := b.ino[q.file]; !ok {
++			return ckFusedSource{}, false
++		}
++		for d := 0; d < 2; d++ {
++			if z.at[i][d] < 0 || z.at[i][d] > z.whole[d] || q.shape[d] > z.whole[d]-z.at[i][d] {
++				return ckFusedSource{}, false
++			}
++		}
++	}
++	return ckFusedSource{parts, z}, true
++}
++
++// fusedRects maps one contiguous range of output rows to the corresponding
++// source tensor row interval, clipping each declared source part. The part's
++// file position continues to identify the original immutable extent.
++func (s ckFusedSource) fusedRects(out []ckRect, dst, lo, hi int64) []ckRect {
++	for i, p := range s.parts {
++		at := s.placed.at[i]
++		a, z := max(lo, at[0]), min(hi, at[0]+p.shape[0])
++		if a >= z {
++			continue
++		}
++		width := p.shape[1] * p.elem
++		q := *p
++		q.off += (a - at[0]) * width
++		q.n = (z - a) * width
++		q.shape = []int64{z - a, p.shape[1]}
++		out = append(out, ckRect{dst + a - lo, dst + z - lo, at[1] * p.elem, (at[1] + p.shape[1]) * p.elem, &q})
++	}
++	return out
++}
++
++func ckFusedRows(src [3]ckFusedSource, head int64) []ckRect {
++	var out []ckRect
++	var dst int64
++	if head == 0 {
++		for _, s := range src {
++			n := s.placed.whole[0]
++			out = s.fusedRects(out, dst, 0, n)
++			dst += n
++		}
++		return out
++	}
++	q, k, v := src[0].placed.whole[0], src[1].placed.whole[0], src[2].placed.whole[0]
++	if k != v || q%k != 0 || k%head != 0 || head >= k {
++		return nil
++	}
++	ratio := q / k
++	for g := int64(0); g < k/head; g++ {
++		for i, s := range src {
++			n := head
++			if i == 0 {
++				n *= ratio
++			}
++			out = s.fusedRects(out, dst, g*n, (g+1)*n)
++			dst += n
++		}
++	}
++	return out
++}
++
++func (k *ckSave) findFused(p *ckPart, src *os.File, group []*ckPart, self int) ([]ckMapped, error) {
++	prefix, ok := ckFusedName(p.name)
++	if !ok || p.elem <= 0 || len(p.shape) != 2 || self < 0 || p.n != ckBytes(p.shape, p.elem) {
++		return nil, nil
++	}
++	var best []ckMapped
++	var bestN int64
++	for _, b := range k.bases {
++		for _, suffixes := range [][3]string{{"q_proj.weight", "k_proj.weight", "v_proj.weight"}, {"query.weight", "key.weight", "value.weight"}, {"q.weight", "k.weight", "v.weight"}} {
++			var parts [3]ckFusedSource
++			var rows, cols int64
++			valid := true
++			for i, suffix := range suffixes {
++				x, ok := b.fusedSource(p, prefix+suffix)
++				if !ok {
++					valid = false
++					break
++				}
++				n, c := x.placed.whole[0], x.placed.whole[1]
++				if i == 0 {
++					cols = c
++				}
++				if c != cols || n > math.MaxInt64/2-rows {
++					valid = false
++					break
++				}
++				rows += n
++				parts[i] = x
++			}
++			if !valid || ckBytes([]int64{rows, cols}, p.elem) <= 0 {
++				continue
++			}
++			for _, mine := range k.places(group) {
++				if !slices.Equal(mine.whole, []int64{rows, cols}) || len(mine.at[self]) != 2 {
++					continue
++				}
++				at := mine.at[self]
++				if at[0] < 0 || at[1] < 0 || p.shape[0] > rows-at[0] || p.shape[1] > cols-at[1] {
++					continue
++				}
++				d := ckRect{at[0], at[0] + p.shape[0], at[1] * p.elem, (at[1] + p.shape[1]) * p.elem, p}
++				// Concatenation and common head widths. Bounded proposal work,
++				// not a storage constraint: other layouts remain ordinary files.
++				for _, head := range []int64{0, 64, 128, 32, 256, 16} {
++					if head != 0 && parts[1].placed.whole[0]/head > 1024 {
++						continue
++					}
++					rects := ckFusedRows(parts, head)
++					if len(rects) == 0 {
++						continue
++					}
++					segs, _ := ckSegments(d, p.off, rects)
++					var todo []ckSeg
++					for _, g := range segs {
++						todo = append(todo, g.split(ckPiece, ckLongRun)...)
++					}
++					got, err := k.prove(b, src, todo)
++					if err != nil {
++						return nil, err
++					}
++					var n int64
++					for _, x := range got {
++						n += x.end - x.off
++					}
++					if n > bestN {
++						bestN, best = n, got
++						if n == p.n {
++							return best, nil
++						}
++					}
++				}
++			}
++		}
++	}
++	return best, nil
+ }
+ 
+ // prove compares segments with the file and returns the equal ones as extents. A few places decide first whether that is
