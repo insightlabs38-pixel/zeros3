@@ -10,12 +10,14 @@ import (
 	"io"
 	"math/rand/v2"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -668,7 +670,23 @@ func TestDF191Owner(t *testing.T) {
 		}
 		return string(b)
 	}
-	p := df181Servers(t, s, s)
+	var cutting atomic.Bool // set by the test, read by the server for another process
+	var histories atomic.Int32
+	srv, signer := newTestServerAndSignerFor(t, s)
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if cutting.Load() {
+			if r.URL.Path == zeros3RootHistoryPath && r.URL.RawQuery == "" {
+				histories.Add(1)
+			}
+			if histories.Load() > 1 {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+		}
+		srv.ServeHTTP(w, r)
+	}))
+	defer ts.Close()
+	p := &df181Pair{cb: syncClientConfig{Endpoint: ts.URL, Creds: Credentials{AccessKeyID: signer.accessKey, SecretAccessKey: signer.secretKey}, Region: signer.region}}
 	name := filepath.Join(t.TempDir(), "alpha.tar")
 	run(p, true, "archive", "-compression", "gzip", "-out", name, "alpha")
 	want, rest := df184State(t, s, roots, nil), df184State(t, s, other, nil)
@@ -682,15 +700,9 @@ func TestDF191Owner(t *testing.T) {
 	mustOK(t, err)
 	mustOK(t, s.ApplyHistoryPrune(&pr))
 
-	histories := 0 // the client is cut after the first bucket
-	p.block = func(r *http.Request) bool {
-		if r.URL.Path == zeros3RootHistoryPath && r.URL.RawQuery == "" {
-			histories++
-		}
-		return histories > 1
-	}
+	cutting.Store(true) // the client is cut after the first bucket
 	run(p, false, "restore", name)
-	p.block = nil
+	cutting.Store(false)
 	if n := b2i(s.HeadBucket(docs) == nil) + b2i(s.HeadBucket(small) == nil); n != 1 {
 		t.Fatalf("%d buckets after the cut", n)
 	}
