@@ -6,7 +6,7 @@ W = sys.argv[1]
 src = open(W + "/zeros3.go").read()
 D = [
     ("a leaf shared by catalogs of two buckets counted for one", "groups[roots[i-1].snap] != groups[cat] {", "false {"),
-    ("a base's owners do not include its dependents'", "\t\t\tu.reaching.add(x.SHA, set)\n", ""),
+    ("a base's owners do not include its dependents'", "\t\t\tu.reaching.add(x.SHA, set)\n", "\t\t\t_ = x\n"),
     ("list nodes below the root without owners", "\t\t\tu.listRows.add(c.sum, need)\n", ""),
     ("every generation counts as the head", "\t\t\t\t\tclass = usageRetained\n", ""),
     ("marks put aside are lost at the bound", "len(c.more) >= ownerMarksMax {\n\t\t\t\tc.settle(o)", "len(c.more) >= ownerMarksMax {\n\t\t\t\tc.more = c.more[:0]"),

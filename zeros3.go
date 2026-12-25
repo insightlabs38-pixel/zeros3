@@ -227149,17 +227149,17 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 // record counts under the first of these that applies, so retained is what
 // retention adds to the current state.
 //
-// Amounts are in measures that are not added to each other: unique, the
-// records' length before compression; local, bytes allocated in the store's
-// directory, with coding, below, apart; remote, bytes of offloaded packs as this store recorded them; and
-// protection, the records' part of the parity kept for their packs.
+// Amounts are in measures that are not added to each other: unique, the records'
+// length before compression; local, bytes allocated in the store's directory;
+// remote, bytes of offloaded packs as this store recorded them; and protection,
+// the records' part of the parity kept for their packs.
 //
-// A pack's records may be coded against a reference or dictionary in the same pack,
-// up to half of a store. The live records' part of it, as repack estimates it, is
-// divided among those that are coded so, by their length. That is a fair price, but
-// not what one of them would release: a phrase stays while two others use it. So it
-// is a measure of its own, "coding", and what deleting an owner releases lies
-// between its exclusive records and those with their coding.
+// Local has two parts. A pack's records may be coded against a reference or
+// dictionary in the same pack, up to half of a store. The live records' part of it,
+// as repack estimates it, is divided among those that are coded so, by their
+// length. That is a fair price, but not what one of them would release: a phrase
+// stays while two others use it. So it is a measure of its own, "coding", and what
+// deleting an owner releases is its exclusive records and some of their coding.
 //
 // Every byte allocated in the directory is in exactly one place: owned, or a
 // line for the journal, indexes, the framing of packs, dead records and so on. The

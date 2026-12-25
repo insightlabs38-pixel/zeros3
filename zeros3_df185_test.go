@@ -318,6 +318,34 @@ func df185Make(t *testing.T, s *Store, seed uint64) *df185App {
 	for _, b := range []string{"b", "alpha", "beta", "gamma"} {
 		mustOK(t, s.CreateBucket(b))
 	}
+	for _, b := range []string{"twin1", "twin2"} { // the same objects under the same names: equal catalogs
+		mustOK(t, s.CreateBucket(b))
+	}
+	for i := range 40 {
+		k := fmt.Sprint("t", i)
+		_, err := s.PutObject("twin1", k, df150Bytes(x.rng, 500+i), "", nil)
+		mustOK(t, err)
+		e, m := repManifestOf(t, s, "twin1", k)
+		_, err = s.commitObjectRoot("twin2", k, e.manifestUUID, e.manifestSHA256, m)
+		mustOK(t, err)
+	}
+	if a, b := df182Snap(t, s, "twin1", ""), df182Snap(t, s, "twin2", ""); a.Commitment != "" && df182Raw(t, s, a.SnapshotID) != nil {
+		_, c := df182Digests(t, s, a.SnapshotID)
+		if _, d := df182Digests(t, s, b.SnapshotID); c != d {
+			t.Fatal("the twins' catalogs differ")
+		}
+	}
+	for i := range 10 { // now the leaves are the snapshots' alone
+		for _, b := range []string{"twin1", "twin2"} {
+			mustOK(t, s.DeleteObject(b, fmt.Sprint("t", 4*i)))
+		}
+	}
+	keep := 0
+	for _, b := range []string{"twin1", "twin2"} {
+		plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: b, KeepLast: &keep})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&plan))
+	}
 	w, err := s.VolumeCreate(3<<20, VolumeGeometry{4096, 16})
 	mustOK(t, err)
 	x.vol = w.Volume
@@ -832,7 +860,7 @@ func TestDF185Online(t *testing.T) {
 	_, err = w.WriteAt(df150Bytes(x.rng, 400_000), 1<<20)
 	mustOK(t, err)
 	mustOK(t, w.flush())
-	if now := df185Owner(t, df185Usage(t, s), "volume:"+x.vol).Current.Referenced.Unique; now < was+400_000 {
+	if now := df185Owner(t, df185Usage(t, s), "volume:"+x.vol).Current.Referenced.Unique; now < was+390_000 { // map nodes shrink and grow by a few bytes
 		t.Fatalf("uncommitted blocks: %d, before %d", now, was)
 	}
 	mustOK(t, w.Close())
