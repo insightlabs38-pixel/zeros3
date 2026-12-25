@@ -1,0 +1,51 @@
+=== RUN   TestBacklogCheckpointPage765
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=0 mode=0 pages=19 unique=19 carrier=304092 views=5444 total=309536 fullzip=219362 fullproof=3.683324ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=0 mode=1 pages=19 unique=19 carrier=234255 views=5443 total=239698 fullzip=219362 fullproof=15.755459ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=1 mode=0 pages=20 unique=39 carrier=613175 views=11127 total=624302 fullzip=443473 fullproof=2.35754ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=1 mode=1 pages=20 unique=39 carrier=473495 views=11126 total=484621 fullzip=443473 fullproof=11.06552ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=2 mode=0 pages=20 unique=58 carrier=921149 views=16785 total=937934 fullzip=672384 fullproof=3.710405ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=2 mode=1 pages=20 unique=58 carrier=712702 views=16784 total=729486 fullzip=672384 fullproof=5.536022ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=3 mode=0 pages=20 unique=78 carrier=1242227 views=22513 total=1264740 fullzip=907949 fullproof=2.808432ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=3 mode=1 pages=20 unique=78 carrier=963814 views=22497 total=986311 fullzip=907949 fullproof=9.397694ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=4 mode=0 pages=21 unique=99 carrier=1570423 views=28444 total=1598867 fullzip=1149456 fullproof=5.112638ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=4 mode=1 pages=21 unique=99 carrier=1222463 views=28425 total=1250888 fullzip=1149456 fullproof=16.085743ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=5 mode=0 pages=21 unique=120 carrier=1905669 views=34338 total=1940007 fullzip=1397089 fullproof=5.627921ms
+    zeros3_backlog_checkpointpage765_test.go:304: page765 epoch=5 mode=1 pages=21 unique=120 carrier=1488991 views=34319 total=1523310 fullzip=1397089 fullproof=17.050236ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=0 rep=0 calls=1024 bytes=15785296 alloc=17616896 wall=15.323056ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=1 rep=0 calls=1024 bytes=15827280 alloc=17616896 wall=42.051168ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=2 rep=0 calls=1024 bytes=12572384 alloc=92608240 wall=281.076928ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=1 rep=1 calls=1024 bytes=15827280 alloc=17616896 wall=27.878981ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=2 rep=1 calls=1024 bytes=12572384 alloc=92608240 wall=184.462911ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=0 rep=1 calls=1024 bytes=15785296 alloc=17616896 wall=23.71012ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=2 rep=2 calls=1024 bytes=12572384 alloc=92608192 wall=1.311200634s
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=0 rep=2 calls=1024 bytes=15785296 alloc=17616896 wall=32.061449ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=cold-direct mode=1 rep=2 calls=1024 bytes=15827280 alloc=17616896 wall=57.805716ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=0 rep=0 calls=19 bytes=305987 alloc=343656 wall=2.618576ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=1 rep=0 calls=19 bytes=306766 alloc=343656 wall=1.500527ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=2 rep=0 calls=19 bytes=242847 alloc=1764552 wall=8.600942ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=1 rep=1 calls=19 bytes=306766 alloc=343656 wall=1.082014ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=2 rep=1 calls=19 bytes=242847 alloc=1764552 wall=3.972ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=0 rep=1 calls=19 bytes=305987 alloc=343656 wall=633.226µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=2 rep=2 calls=19 bytes=242847 alloc=1764552 wall=3.523132ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=0 rep=2 calls=19 bytes=305987 alloc=343656 wall=1.566737ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=0 profile=bounded-repeat mode=1 rep=2 calls=19 bytes=306766 alloc=343656 wall=1.151439ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=0 rep=0 calls=1024 bytes=14486088 alloc=15687680 wall=14.549367ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=1 rep=0 calls=1024 bytes=14528072 alloc=15687680 wall=20.829138ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=2 rep=0 calls=1024 bytes=12083836 alloc=87569024 wall=212.55476ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=1 rep=1 calls=1024 bytes=14528072 alloc=15687680 wall=27.772831ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=2 rep=1 calls=1024 bytes=12083836 alloc=87569024 wall=234.776701ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=0 rep=1 calls=1024 bytes=14486088 alloc=15687680 wall=13.446251ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=2 rep=2 calls=1024 bytes=12083836 alloc=87569024 wall=234.423683ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=0 rep=2 calls=1024 bytes=14486088 alloc=15687680 wall=19.7347ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=cold-direct mode=1 rep=2 calls=1024 bytes=14528072 alloc=15687680 wall=32.911337ms
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=0 rep=0 calls=2 bytes=28398 alloc=30784 wall=359.093µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=1 rep=0 calls=2 bytes=28480 alloc=30784 wall=266.132µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=2 rep=0 calls=2 bytes=23681 alloc=171424 wall=461.547µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=1 rep=1 calls=2 bytes=28480 alloc=30784 wall=669.211µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=2 rep=1 calls=2 bytes=23681 alloc=171424 wall=921.912µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=0 rep=1 calls=2 bytes=28398 alloc=30784 wall=314.025µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=2 rep=2 calls=2 bytes=23681 alloc=171424 wall=631.304µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=0 rep=2 calls=2 bytes=28398 alloc=30784 wall=334.215µs
+    zeros3_backlog_checkpointpage765_test.go:394: point765 table=1 profile=bounded-repeat mode=1 rep=2 calls=2 bytes=28480 alloc=30784 wall=493.245µs
+--- PASS: TestBacklogCheckpointPage765 (3.35s)
+PASS

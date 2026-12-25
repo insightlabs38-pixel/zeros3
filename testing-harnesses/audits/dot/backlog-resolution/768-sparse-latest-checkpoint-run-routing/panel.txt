@@ -1,0 +1,55 @@
+=== RUN   TestBacklogCheckpointRoute768
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=0 chain=1 native=608951 run=616852 filter=0 total=616852 filtertotal=0 full=608951 active=616852 merge=1.61586ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=1 chain=2 native=622294 run=23580 filter=4858 total=640432 filtertotal=4858 full=1231245 active=645290 merge=1.699126ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=2 chain=3 native=635487 run=23582 filter=4858 total=664014 filtertotal=9716 full=1866732 active=673730 merge=3.049316ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=3 chain=4 native=654333 run=31857 filter=7214 total=695871 filtertotal=16930 full=2521065 active=712801 merge=2.854952ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=4 chain=1 native=673037 run=681515 filter=0 total=1377386 filtertotal=16930 full=3194102 active=681515 merge=2.40315ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=5 chain=2 native=691601 run=31961 filter=7233 total=1409347 filtertotal=24163 full=3885703 active=720709 merge=2.170007ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=6 chain=3 native=710119 run=31938 filter=7233 total=1441285 filtertotal=31396 full=4595822 active=759880 merge=3.443671ms
+    zeros3_backlog_checkpointroute768_test.go:350: run768 epoch=7 chain=4 native=728674 run=32027 filter=7252 total=1473312 filtertotal=38648 full=5324496 active=799159 merge=7.16403ms
+    zeros3_backlog_checkpointroute768_test.go:413: route768 table=0 mode=0 entries=667 keybytes=6670 buildalloc=65144 buildwall=62.194µs
+    zeros3_backlog_checkpointroute768_test.go:413: route768 table=0 mode=1 entries=667 keybytes=6670 buildalloc=81624 buildwall=1.368958ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=0 round=0 reads=38 alloc=698368 wall=1.977372ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=1 round=0 reads=41 alloc=748160 wall=3.609853ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=2 round=0 reads=41 alloc=748160 wall=2.910846ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=3 round=0 reads=41 alloc=748160 wall=2.242427ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=1 round=1 reads=41 alloc=748160 wall=2.314806ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=2 round=1 reads=41 alloc=748160 wall=1.740448ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=3 round=1 reads=41 alloc=748160 wall=2.75436ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=0 round=1 reads=38 alloc=698368 wall=1.632226ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=2 round=2 reads=41 alloc=748160 wall=2.062846ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=3 round=2 reads=41 alloc=748160 wall=1.694088ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=0 round=2 reads=38 alloc=698368 wall=2.03883ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=1 round=2 reads=41 alloc=748160 wall=1.88006ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=3 round=3 reads=41 alloc=748160 wall=2.23168ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=0 round=3 reads=38 alloc=698368 wall=2.015414ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=1 round=3 reads=41 alloc=748160 wall=1.890966ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=2 round=3 reads=41 alloc=748160 wall=2.293894ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=0 round=4 reads=38 alloc=698368 wall=1.871146ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=1 round=4 reads=41 alloc=748160 wall=2.131759ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=2 round=4 reads=41 alloc=748160 wall=1.908443ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=0 chain=4 mode=3 round=4 reads=41 alloc=748160 wall=1.836203ms
+    zeros3_backlog_checkpointroute768_test.go:413: route768 table=1 mode=0 entries=471 keybytes=4710 buildalloc=61976 buildwall=55.464µs
+    zeros3_backlog_checkpointroute768_test.go:413: route768 table=1 mode=1 entries=471 keybytes=4710 buildalloc=74360 buildwall=134.203µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=0 round=0 reads=7 alloc=120448 wall=823.795µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=1 round=0 reads=10 alloc=125744 wall=2.115114ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=2 round=0 reads=10 alloc=125744 wall=2.610113ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=3 round=0 reads=10 alloc=125744 wall=730.954µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=1 round=1 reads=10 alloc=125744 wall=1.197539ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=2 round=1 reads=10 alloc=125744 wall=785.225µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=3 round=1 reads=10 alloc=125744 wall=759.417µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=0 round=1 reads=7 alloc=120448 wall=611.524µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=2 round=2 reads=10 alloc=125744 wall=705.355µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=3 round=2 reads=10 alloc=125744 wall=1.065789ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=0 round=2 reads=7 alloc=120448 wall=581.609µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=1 round=2 reads=10 alloc=125744 wall=956.906µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=3 round=3 reads=10 alloc=125744 wall=959.399µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=0 round=3 reads=7 alloc=120448 wall=631.103µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=1 round=3 reads=10 alloc=125744 wall=1.073321ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=2 round=3 reads=10 alloc=125744 wall=719.817µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=0 round=4 reads=7 alloc=120448 wall=755.171µs
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=1 round=4 reads=10 alloc=125744 wall=1.590703ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=2 round=4 reads=10 alloc=125744 wall=1.062495ms
+    zeros3_backlog_checkpointroute768_test.go:469: lookup768 table=1 chain=4 mode=3 round=4 reads=10 alloc=125744 wall=1.929664ms
+--- PASS: TestBacklogCheckpointRoute768 (0.56s)
+PASS

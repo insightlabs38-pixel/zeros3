@@ -1,0 +1,41 @@
+=== RUN   TestBacklogCheckpointRun766
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=0 chain=1 native=304799 run=308294 filter=0 total=308294 filtertotal=0 full=304799 active=308294 merge=6.032431ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=1 chain=2 native=309787 run=9011 filter=1722 total=317305 filtertotal=1722 full=614586 active=319027 merge=37.221935ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=2 chain=3 native=314690 run=8998 filter=1722 total=326303 filtertotal=3444 full=929276 active=329747 merge=4.790494ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=3 chain=4 native=321686 run=12258 filter=2586 total=338561 filtertotal=6030 full=1250962 active=344591 merge=1.27154ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=4 chain=1 native=328727 run=332422 filter=0 total=670983 filtertotal=6030 full=1579689 active=332422 merge=7.121665ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=5 chain=2 native=335713 run=12175 filter=2550 total=683158 filtertotal=8580 full=1915402 active=347147 merge=7.837537ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=6 chain=3 native=342680 run=12252 filter=2568 total=695410 filtertotal=11148 full=2258082 active=361967 merge=2.041333ms
+    zeros3_backlog_checkpointrun766_test.go:343: run766 epoch=7 chain=4 native=349725 run=12212 filter=2586 total=707622 filtertotal=13734 full=2607807 active=376765 merge=2.512875ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=0 round=0 reads=19 alloc=346112 wall=1.169376ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=1 round=0 reads=22 alloc=367104 wall=4.352343ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=2 round=0 reads=22 alloc=367104 wall=2.024417ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=1 round=1 reads=22 alloc=367104 wall=3.726588ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=2 round=1 reads=22 alloc=367104 wall=1.943615ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=0 round=1 reads=19 alloc=346112 wall=1.710654ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=2 round=2 reads=22 alloc=367104 wall=1.143226ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=0 round=2 reads=19 alloc=346112 wall=979.86µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=1 round=2 reads=22 alloc=367104 wall=2.554257ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=0 round=3 reads=19 alloc=346112 wall=1.092951ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=1 round=3 reads=22 alloc=367104 wall=1.994512ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=2 round=3 reads=22 alloc=367104 wall=1.433736ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=1 round=4 reads=22 alloc=367104 wall=6.070948ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=2 round=4 reads=22 alloc=367104 wall=3.163898ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=0 chain=4 mode=0 round=4 reads=19 alloc=346112 wall=1.797866ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=0 round=0 reads=3 alloc=45952 wall=953.68µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=1 round=0 reads=5 alloc=46080 wall=2.828111ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=2 round=0 reads=5 alloc=46080 wall=656.902µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=1 round=1 reads=5 alloc=46080 wall=1.194444ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=2 round=1 reads=5 alloc=46080 wall=820.389µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=0 round=1 reads=3 alloc=45952 wall=596.271µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=2 round=2 reads=5 alloc=46080 wall=927.4µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=0 round=2 reads=3 alloc=45952 wall=559.705µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=1 round=2 reads=5 alloc=46080 wall=1.425022ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=0 round=3 reads=3 alloc=45952 wall=707.518µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=1 round=3 reads=5 alloc=46080 wall=1.849894ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=2 round=3 reads=5 alloc=46080 wall=801.941µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=1 round=4 reads=5 alloc=46080 wall=2.199341ms
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=2 round=4 reads=5 alloc=46080 wall=897.225µs
+    zeros3_backlog_checkpointrun766_test.go:425: lookup766 table=1 chain=4 mode=0 round=4 reads=3 alloc=45952 wall=591.543µs
+--- PASS: TestBacklogCheckpointRun766 (1.76s)
+PASS

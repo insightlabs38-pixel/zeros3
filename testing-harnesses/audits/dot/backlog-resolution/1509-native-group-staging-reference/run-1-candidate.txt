@@ -1,0 +1,114 @@
+=== RUN   TestBacklogGroupStage1509
+=== RUN   TestBacklogGroupStage1509/1
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=initial groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=retired groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=1 pass=0 live_delta=3381376 total_alloc=15697720 gc_count=1
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=1 pass=0 staged=1 alloc=44761976 gc_inclusive_ms=31.590
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=0 groups=2 bytes=3953786 copied=2097216 gross=2905258 tomb_dropped=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=3 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=4 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=5 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact0 groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=1 pass=1 live_delta=3455960 total_alloc=15697720 gc_count=1
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=1 pass=1 staged=1 alloc=40565504 gc_inclusive_ms=40.643
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=1 groups=2 bytes=3953786 copied=2097216 gross=2905258 tomb_dropped=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=5 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=6 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=7 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact1 groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+=== RUN   TestBacklogGroupStage1509/2
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=initial groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=1 sealed=true bytes=1452629 live=524352 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=2 sealed=true bytes=1452629 live=524256 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=3 sealed=true bytes=1452662 live=524348 deciding_tomb=92 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=4 sealed=false bytes=753588 live=753572 deciding_tomb=753572 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=retired groups=4 physical=5111508 live_frame_bytes=2326528 tomb=753664 no_older_or_legacy=0 stock_victims=3 stock_victim_bytes=4357920 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=2 pass=0 live_delta=4799880 total_alloc=21867864 gc_count=2
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=2 pass=0 staged=1 alloc=49789160 gc_inclusive_ms=36.547
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=0 groups=3 bytes=3449993 copied=1572864 gross=4357920 tomb_dropped=2
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=6 sealed=false bytes=229264 live=229248 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=4 sealed=true bytes=1768100 live=1048580 deciding_tomb=753572 no_older_or_legacy=753572
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=5 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact0 groups=3 physical=3449993 live_frame_bytes=2326436 tomb=753572 no_older_or_legacy=753572 stock_victims=2 stock_victim_bytes=3220729 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=2 pass=1 live_delta=2186200 total_alloc=34029608 gc_count=2
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=2 pass=1 staged=1 alloc=48896528 gc_inclusive_ms=69.724
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=1 groups=2 bytes=1976901 copied=1343616 gross=3220729 tomb_dropped=16382
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=7 sealed=false bytes=524272 live=524256 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=6 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact1 groups=2 physical=1976901 live_frame_bytes=1572864 tomb=0 no_older_or_legacy=0 stock_victims=1 stock_victim_bytes=1452629 other_potential_frame_bytes=0
+=== RUN   TestBacklogGroupStage1509/4
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=initial groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=1 sealed=true bytes=1452629 live=262176 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=2 sealed=true bytes=1452629 live=262176 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=3 sealed=true bytes=1452662 live=262172 deciding_tomb=92 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=4 sealed=true bytes=1891670 live=1048570 deciding_tomb=1048570 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=5 sealed=false bytes=81850 live=81834 deciding_tomb=81834 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=retired groups=5 physical=6331440 live_frame_bytes=1916928 tomb=1130496 no_older_or_legacy=0 stock_victims=4 stock_victim_bytes=6249590 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=4 pass=0 live_delta=1006968 total_alloc=54621640 gc_count=3
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=4 pass=0 staged=1 alloc=66309528 gc_inclusive_ms=101.561
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=0 groups=4 bytes=868282 copied=786432 gross=6249590 tomb_dropped=22797
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=5 sealed=false bytes=868282 live=868266 deciding_tomb=81834 no_older_or_legacy=81834
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact0 groups=1 physical=868282 live_frame_bytes=868266 tomb=81834 no_older_or_legacy=81834 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=81834
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=4 pass=1 staged=0 alloc=344 gc_inclusive_ms=0.023
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=1 groups=0 bytes=868282 copied=0 gross=0 tomb_dropped=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=5 sealed=false bytes=868282 live=868266 deciding_tomb=81834 no_older_or_legacy=81834
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact1 groups=1 physical=868282 live_frame_bytes=868266 tomb=81834 no_older_or_legacy=81834 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=81834
+=== RUN   TestBacklogGroupStage1509/16
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=initial groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=4 sealed=true bytes=1891670 live=1048570 deciding_tomb=1048570 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=5 sealed=false bytes=364474 live=364458 deciding_tomb=364458 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=1 sealed=true bytes=1452629 live=65568 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=2 sealed=true bytes=1452629 live=65568 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=3 sealed=true bytes=1452662 live=65564 deciding_tomb=92 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=retired groups=5 physical=6614064 live_frame_bytes=1609728 tomb=1413120 no_older_or_legacy=0 stock_victims=4 stock_victim_bytes=6249590 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=16 pass=0 live_delta=269704 total_alloc=53474776 gc_count=2
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=16 pass=0 staged=1 alloc=55526456 gc_inclusive_ms=121.782
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=0 groups=4 bytes=561082 copied=196608 gross=6249590 tomb_dropped=22797
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=5 sealed=false bytes=561082 live=561066 deciding_tomb=364458 no_older_or_legacy=364458
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact0 groups=1 physical=561082 live_frame_bytes=561066 tomb=364458 no_older_or_legacy=364458 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=364458
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=16 pass=1 staged=0 alloc=344 gc_inclusive_ms=0.068
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=1 groups=0 bytes=561082 copied=0 gross=0 tomb_dropped=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=5 sealed=false bytes=561082 live=561066 deciding_tomb=364458 no_older_or_legacy=364458
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact1 groups=1 physical=561082 live_frame_bytes=561066 tomb=364458 no_older_or_legacy=364458 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=364458
+=== RUN   TestBacklogGroupStage1509/0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=1 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=2 sealed=true bytes=1452629 live=1048608 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=initial seq=3 sealed=false bytes=1048528 live=1048512 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=initial groups=3 physical=3953786 live_frame_bytes=3145728 tomb=0 no_older_or_legacy=0 stock_victims=2 stock_victim_bytes=2905258 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=1 sealed=true bytes=1452629 live=0 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=2 sealed=true bytes=1452629 live=0 deciding_tomb=0 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=3 sealed=true bytes=1452662 live=92 deciding_tomb=92 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=4 sealed=true bytes=1891670 live=1048570 deciding_tomb=1048570 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=retired seq=5 sealed=false bytes=458682 live=458666 deciding_tomb=458666 no_older_or_legacy=0
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=retired groups=5 physical=6708272 live_frame_bytes=1507328 tomb=1507328 no_older_or_legacy=0 stock_victims=4 stock_victim_bytes=6249590 other_potential_frame_bytes=0
+    zeros3_backlog_groupstage1509_test.go:153: groupstage1509 stage arm=candidate keep=0 pass=0 live_delta=-632 total_alloc=53104120 gc_count=2
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=0 pass=0 staged=1 alloc=53108280 gc_inclusive_ms=93.541
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=0 groups=4 bytes=458682 copied=0 gross=6249590 tomb_dropped=22797
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact0 seq=5 sealed=false bytes=458682 live=458666 deciding_tomb=458666 no_older_or_legacy=458666
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact0 groups=1 physical=458682 live_frame_bytes=458666 tomb=458666 no_older_or_legacy=458666 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=458666
+    zeros3_backlog_groupstage1509_test.go:160: groupstage1509 completion arm=candidate keep=0 pass=1 staged=0 alloc=344 gc_inclusive_ms=0.022
+    zeros3_backlog_groupstage1509_test.go:164: groupstage1509 native_compact pass=1 groups=0 bytes=458682 copied=0 gross=0 tomb_dropped=0
+    zeros3_backlog_groupstage1509_test.go:50: groupstage1509 detail phase=compact1 seq=5 sealed=false bytes=458682 live=458666 deciding_tomb=458666 no_older_or_legacy=458666
+    zeros3_backlog_groupstage1509_test.go:52: groupstage1509 phase=compact1 groups=1 physical=458682 live_frame_bytes=458666 tomb=458666 no_older_or_legacy=458666 stock_victims=0 stock_victim_bytes=0 other_potential_frame_bytes=458666
+--- PASS: TestBacklogGroupStage1509 (35.14s)
+    --- PASS: TestBacklogGroupStage1509/1 (7.25s)
+    --- PASS: TestBacklogGroupStage1509/2 (7.74s)
+    --- PASS: TestBacklogGroupStage1509/4 (6.70s)
+    --- PASS: TestBacklogGroupStage1509/16 (7.17s)
+    --- PASS: TestBacklogGroupStage1509/0 (6.27s)
+PASS
