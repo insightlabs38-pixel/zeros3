@@ -1,0 +1,17 @@
+input level arm n min_MBps median_MBps max_MBps median_CPU_ns_per_byte
+pkg/tool/linux_amd64/compile 1 A 4 232.890 262.830 272.950 3.823
+pkg/tool/linux_amd64/compile 1 B 4 193.900 207.905 225.340 4.836
+pkg/tool/linux_amd64/compile 6 A 4 233.470 271.695 297.580 3.700
+pkg/tool/linux_amd64/compile 6 B 4 193.620 227.360 278.380 4.478
+zeros3.go 1 A 4 192.580 226.115 267.920 4.440
+zeros3.go 1 B 4 246.840 253.650 262.270 3.956
+zeros3.go 6 A 4 133.140 289.525 316.680 3.476
+zeros3.go 6 B 4 192.810 239.935 304.570 4.301
+pkg/tool/linux_amd64/asm 1 A 4 189.450 228.890 246.010 4.384
+pkg/tool/linux_amd64/asm 1 B 4 188.300 205.010 240.150 4.926
+pkg/tool/linux_amd64/asm 6 A 4 166.580 219.115 256.790 4.596
+pkg/tool/linux_amd64/asm 6 B 4 149.620 174.230 229.630 5.787
+bin/go 1 A 4 193.300 253.515 257.520 3.968
+bin/go 1 B 4 162.960 231.120 240.370 4.306
+bin/go 6 A 4 166.470 214.510 239.950 4.685
+bin/go 6 B 4 154.360 171.805 253.860 5.858

@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ fan) sel='^(TestAstraDecodeFlight|TestAstraRunFlight|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF23RemoteSpanBlocked)$'; n=5;;
+ fan-race) sel='^(TestAstraDecodeFlight|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
+ fan-retired) sel='^(TestAstraRunFlight|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  attach) sel='^(TestAstraVerifiedDirectory|TestAstraNestedDestinations|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
  attach-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  attach-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
