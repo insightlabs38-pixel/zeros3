@@ -1,0 +1,14 @@
+=== RUN   TestBacklogShortlist560Synthetic
+--- PASS: TestBacklogShortlist560Synthetic (0.02s)
+=== RUN   TestBacklogShortlist560
+    zeros3_backlog_shortlist560_test.go:25: registry package=3.9.10 files=171 bytes=54144233
+    zeros3_backlog_shortlist560_test.go:25: registry package=4.0.8 files=167 bytes=56825191
+    zeros3_backlog_shortlist560_test.go:25: registry package=4.3.2 files=175 bytes=60718317
+    zeros3_backlog_shortlist560_test.go:25: registry package=4.3.3 files=175 bytes=60728449
+    zeros3_backlog_shortlist560_ref_test.go:142: rep=0 calls=147 candidates=2313 exact_hashed_bytes=4747309 stock_ns=16142533 stream_ns=5425457 stock_alloc=22495744 stream_alloc=881120 stock_malloc=1985 stream_malloc=729
+    zeros3_backlog_shortlist560_test.go:65: rep=0 plan_options=1483 actual_total_wall=24.258249478s candidate_s=23.962184 planned=3982759
+    zeros3_backlog_shortlist560_ref_test.go:142: rep=1 calls=147 candidates=2313 exact_hashed_bytes=4747309 stock_ns=26474601 stream_ns=6534930 stock_alloc=22495744 stream_alloc=881120 stock_malloc=1985 stream_malloc=729
+    zeros3_backlog_shortlist560_test.go:65: rep=1 plan_options=1483 actual_total_wall=1.385734012s candidate_s=0.995871 planned=3982759
+    zeros3_backlog_shortlist560_test.go:121: full actual TS current+history=688 exact plan; native apply 77 bytes=3982759
+--- PASS: TestBacklogShortlist560 (45.75s)
+PASS

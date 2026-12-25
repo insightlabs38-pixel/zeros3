@@ -1,0 +1,19 @@
+=== RUN   TestBacklogZN7Cache563
+    zeros3_backlog_zn7cache563_test.go:74: fixture=base-subset.safetensors actual_form=3 selected_ZN7=true bytes=11506560
+    zeros3_backlog_zn7cache563_test.go:74: fixture=instruct-subset.safetensors actual_form=1 selected_ZN7=false bytes=11506560
+    zeros3_backlog_zn7cache563_test.go:74: fixture=different-layout.safetensors actual_form=1 selected_ZN7=false bytes=9736984
+=== RUN   TestBacklogZN7Cache563/base-subset.safetensors
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=local-hot arm=retained-1MiB independent_bodies=4 reads=64 retained_body_bytes=4194304 allocated=25471104 heap_alloc_after=60082608 wall=12.451225ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=local-hot arm=retained-4MiB independent_bodies=4 reads=64 retained_body_bytes=16777216 allocated=83946032 heap_alloc_after=80673576 wall=37.094805ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=local-hot arm=retained-8MiB independent_bodies=4 reads=64 retained_body_bytes=33554432 allocated=160288856 heap_alloc_after=113014024 wall=69.092192ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=local-hot arm=direct-window independent_bodies=4 reads=64 retained_body_bytes=0 allocated=26096960 heap_alloc_after=69698776 wall=10.201072ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=two-region arm=retained-1MiB independent_bodies=4 reads=64 retained_body_bytes=4194304 allocated=297435584 heap_alloc_after=96741792 wall=76.938462ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=two-region arm=retained-4MiB independent_bodies=4 reads=64 retained_body_bytes=16777216 allocated=1107188400 heap_alloc_after=105308992 wall=255.332596ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=two-region arm=retained-8MiB independent_bodies=4 reads=64 retained_body_bytes=33554432 allocated=137665496 heap_alloc_after=117432448 wall=29.413854ms
+    zeros3_backlog_zn7cache563_test.go:135: actual_ZN7=base-subset.safetensors pattern=two-region arm=direct-window independent_bodies=4 reads=64 retained_body_bytes=0 allocated=26098496 heap_alloc_after=69162040 wall=10.106805ms
+    zeros3_backlog_zn7cache563_test.go:185: actual_served_ZN7=base-subset.safetensors window_budget=0 reads=32 hits=0 misses=0 wall=9.007449ms
+    zeros3_backlog_zn7cache563_test.go:185: actual_served_ZN7=base-subset.safetensors window_budget=4194304 reads=32 hits=28 misses=14 wall=1.461888ms
+    zeros3_backlog_zn7cache563_test.go:185: actual_served_ZN7=base-subset.safetensors window_budget=16777216 reads=32 hits=28 misses=14 wall=1.239973ms
+--- PASS: TestBacklogZN7Cache563 (7.62s)
+    --- PASS: TestBacklogZN7Cache563/base-subset.safetensors (0.52s)
+PASS

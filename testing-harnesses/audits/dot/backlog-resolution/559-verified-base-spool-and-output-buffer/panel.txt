@@ -1,0 +1,63 @@
+=== RUN   TestBacklogSegment559
+=== RUN   TestBacklogSegment559/Go
+=== RUN   TestBacklogSegment559/Go/full
+    zeros3_backlog_segment559_test.go:278: family=Go arm=full reference_input=5825365 actual_target=5825365 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=0 actual_pipe_bytes=0 allocation=1893112 receiveCPU=74.41ms wall=46.501001ms durable_exact=2
+=== RUN   TestBacklogSegment559/Go/direct
+    zeros3_backlog_segment559_test.go:278: family=Go arm=direct reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=10901 actual_pipe_bytes=5825365 allocation=33178192 receiveCPU=322.261ms wall=275.351576ms durable_exact=2
+=== RUN   TestBacklogSegment559/Go/direct-buffered
+    zeros3_backlog_segment559_test.go:278: family=Go arm=direct-buffered reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=85 actual_pipe_bytes=5825365 allocation=35759072 receiveCPU=117.539ms wall=97.622206ms durable_exact=2
+=== RUN   TestBacklogSegment559/Go/spool-tmpfs
+    zeros3_backlog_segment559_test.go:278: family=Go arm=spool-tmpfs reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 spill_written=5574809 spill_read_calls=3884 spill_read_bytes=5622139 actual_pipe_writes=7052 actual_pipe_bytes=5825365 allocation=14334672 receiveCPU=100.103ms wall=71.662405ms durable_exact=2
+=== RUN   TestBacklogSegment559/Go/spool-tmpfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=Go arm=spool-tmpfs-buffered reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 spill_written=5574809 spill_read_calls=3884 spill_read_bytes=5622139 actual_pipe_writes=89 actual_pipe_bytes=5825365 allocation=13727552 receiveCPU=70.77ms wall=55.731103ms durable_exact=2
+=== RUN   TestBacklogSegment559/Go/spool-extfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=Go arm=spool-extfs-buffered reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 spill_written=5574809 spill_read_calls=3884 spill_read_bytes=5622139 actual_pipe_writes=89 actual_pipe_bytes=5825365 allocation=14405568 receiveCPU=116.095ms wall=98.078238ms durable_exact=2
+=== RUN   TestBacklogSegment559/ELF
+=== RUN   TestBacklogSegment559/ELF/full
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=full reference_input=5445512 actual_target=5445512 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=0 actual_pipe_bytes=0 allocation=1984920 receiveCPU=52.306ms wall=36.611165ms durable_exact=2
+=== RUN   TestBacklogSegment559/ELF/direct
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=direct reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=130506 actual_pipe_bytes=5445512 allocation=75695368 receiveCPU=1.65097s wall=1.363544267s durable_exact=2
+=== RUN   TestBacklogSegment559/ELF/direct-buffered
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=direct-buffered reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=82 actual_pipe_bytes=5445512 allocation=154364216 receiveCPU=206.352ms wall=168.768419ms durable_exact=2
+=== RUN   TestBacklogSegment559/ELF/spool-tmpfs
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=spool-tmpfs reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 spill_written=5441416 spill_read_calls=44234 spill_read_bytes=4492824 actual_pipe_writes=86152 actual_pipe_bytes=5445512 allocation=11387152 receiveCPU=178.404ms wall=140.814056ms durable_exact=2
+=== RUN   TestBacklogSegment559/ELF/spool-tmpfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=spool-tmpfs-buffered reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 spill_written=5441416 spill_read_calls=44234 spill_read_bytes=4492824 actual_pipe_writes=84 actual_pipe_bytes=5445512 allocation=11463224 receiveCPU=104.726ms wall=81.879445ms durable_exact=2
+=== RUN   TestBacklogSegment559/ELF/spool-extfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=ELF arm=spool-extfs-buffered reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 spill_written=5441416 spill_read_calls=44234 spill_read_bytes=4492824 actual_pipe_writes=84 actual_pipe_bytes=5445512 allocation=10311872 receiveCPU=86.217ms wall=68.383848ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc
+=== RUN   TestBacklogSegment559/TS-tsc/full
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=full reference_input=5445193 actual_target=5445193 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=0 actual_pipe_bytes=0 allocation=1741880 receiveCPU=28.403ms wall=16.618618ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc/direct
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=direct reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=376 actual_pipe_bytes=5445193 allocation=8810128 receiveCPU=71.384ms wall=48.705362ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc/direct-buffered
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=direct-buffered reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 spill_written=0 spill_read_calls=0 spill_read_bytes=0 actual_pipe_writes=58 actual_pipe_bytes=5445193 allocation=6972512 receiveCPU=82.08ms wall=56.04633ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc/spool-tmpfs
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=spool-tmpfs reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 spill_written=5444721 spill_read_calls=204 spill_read_bytes=5444532 actual_pipe_writes=270 actual_pipe_bytes=5445193 allocation=3472832 receiveCPU=47.893ms wall=40.741717ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc/spool-tmpfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=spool-tmpfs-buffered reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 spill_written=5444721 spill_read_calls=204 spill_read_bytes=5444532 actual_pipe_writes=84 actual_pipe_bytes=5445193 allocation=3857584 receiveCPU=42.755ms wall=30.656833ms durable_exact=2
+=== RUN   TestBacklogSegment559/TS-tsc/spool-extfs-buffered
+    zeros3_backlog_segment559_test.go:278: family=TS-tsc arm=spool-extfs-buffered reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 spill_written=5444721 spill_read_calls=204 spill_read_bytes=5444532 actual_pipe_writes=84 actual_pipe_bytes=5445193 allocation=3544432 receiveCPU=66.58ms wall=47.610446ms durable_exact=2
+--- PASS: TestBacklogSegment559 (35.44s)
+    --- PASS: TestBacklogSegment559/Go (12.61s)
+        --- PASS: TestBacklogSegment559/Go/full (2.64s)
+        --- PASS: TestBacklogSegment559/Go/direct (2.21s)
+        --- PASS: TestBacklogSegment559/Go/direct-buffered (1.39s)
+        --- PASS: TestBacklogSegment559/Go/spool-tmpfs (2.29s)
+        --- PASS: TestBacklogSegment559/Go/spool-tmpfs-buffered (1.83s)
+        --- PASS: TestBacklogSegment559/Go/spool-extfs-buffered (2.09s)
+    --- PASS: TestBacklogSegment559/ELF (11.13s)
+        --- PASS: TestBacklogSegment559/ELF/full (1.99s)
+        --- PASS: TestBacklogSegment559/ELF/direct (2.76s)
+        --- PASS: TestBacklogSegment559/ELF/direct-buffered (1.25s)
+        --- PASS: TestBacklogSegment559/ELF/spool-tmpfs (1.82s)
+        --- PASS: TestBacklogSegment559/ELF/spool-tmpfs-buffered (1.72s)
+        --- PASS: TestBacklogSegment559/ELF/spool-extfs-buffered (1.04s)
+    --- PASS: TestBacklogSegment559/TS-tsc (11.70s)
+        --- PASS: TestBacklogSegment559/TS-tsc/full (2.36s)
+        --- PASS: TestBacklogSegment559/TS-tsc/direct (1.50s)
+        --- PASS: TestBacklogSegment559/TS-tsc/direct-buffered (1.75s)
+        --- PASS: TestBacklogSegment559/TS-tsc/spool-tmpfs (1.73s)
+        --- PASS: TestBacklogSegment559/TS-tsc/spool-tmpfs-buffered (1.12s)
+        --- PASS: TestBacklogSegment559/TS-tsc/spool-extfs-buffered (1.95s)
+PASS

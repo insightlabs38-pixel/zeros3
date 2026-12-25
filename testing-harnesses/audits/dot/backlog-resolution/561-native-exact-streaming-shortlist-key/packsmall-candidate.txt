@@ -1,0 +1,10 @@
+=== RUN   TestBacklogShortlist561Small
+    zeros3_backlog_shortlist561_golden_test.go:34: registry package=4.3.2 files=175 bytes=60718317
+    zeros3_backlog_shortlist561_golden_test.go:34: registry package=4.3.3 files=175 bytes=60728449
+    zeros3_backlog_shortlist561_golden_test.go:80: GOLDEN small=true packsmall=true rep=0 semantic=6650161ea6461adfed3d1c925026c858d55a94cd53a8b31018b587e7a8009157 options=83 planned=872759
+    zeros3_backlog_shortlist561_golden_test.go:81: rep=0 plan_options=83 actual_total_wall=363.723838ms candidate_s=0.356784 planned=872759
+    zeros3_backlog_shortlist561_golden_test.go:80: GOLDEN small=true packsmall=true rep=1 semantic=080b68214239b54a6d32cb4b93ff456e067ac6781982c8acdd0080eeb23e3d23 options=83 planned=872759
+    zeros3_backlog_shortlist561_golden_test.go:81: rep=1 plan_options=83 actual_total_wall=12.213646ms candidate_s=0.005795 planned=872759
+    zeros3_backlog_shortlist561_golden_test.go:137: full actual TS current+history=68 exact plan; native apply 1 bytes=872759
+--- PASS: TestBacklogShortlist561Small (3.74s)
+PASS

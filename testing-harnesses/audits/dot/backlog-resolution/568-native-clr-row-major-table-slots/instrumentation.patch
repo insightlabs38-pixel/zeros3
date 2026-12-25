@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -200592,6 +200592,96 @@
+ 	return out, nil
+ }
+ 
++var clrSlots568TestMode bool
++
++func repCLcompactTableSlotsAt568(f *repCLFile, d *repCLclrSource, dst []repCLSlot) ([]repCLSlot, error) {
++	count := 0
++	for t, tb := range f.Tables {
++		for _, cd := range repCLschema[t] {
++			if cd.K != repCLKConst {
++				if uint64(tb.Rows) > uint64((2<<20)-count) {
++					return nil, repCLlimit("table slot metadata")
++				}
++				count += int(tb.Rows)
++			}
++		}
++	}
++	if cap(dst)-len(dst) < count {
++		return nil, repCLlimit("slot capacity")
++	}
++	out := dst
++	for t := 0; t < repCLNumTables; t++ {
++		tb := &f.Tables[t]
++		if tb.Rows == 0 {
++			continue
++		}
++		ncols := 0
++		for _, cd := range repCLschema[t] {
++			if cd.K != repCLKConst { ncols++ }
++		}
++		start := len(out)
++		out = out[:start+int(tb.Rows)*ncols]
++		col := 0
++		for c, cd := range repCLschema[t] {
++			if cd.K == repCLKConst {
++				continue
++			}
++			cl := tb.Cols[c]
++			s := repCLSlot{Len: uint8(cl.W), Table: uint8(t), Col: uint8(c), Self: -1, Stream: repCLcolStream(t, cd)}
++			switch cd.K {
++			case repCLKStr:
++				s.Sp = repCLSpStr
++			case repCLKGuid:
++				s.Sp = repCLSpGuid
++			case repCLKBlob:
++				s.Sp = repCLSpBlob
++			case repCLKTable:
++				if t == repCLTNestedClass {
++					s.Sp, s.Stream = repCLSpLayout, repCLStL
++					s.Lay = repCLLNestedA
++					if c == 1 {
++						s.Lay = repCLLNestedB
++					}
++				} else {
++					s.Sp, s.Set = repCLSpRow, uint8(cd.T)
++				}
++			case repCLKCoded:
++				s.Sp, s.Set = repCLSpRow, uint8(repCLSetCoded0+cd.T)
++				if t == repCLTTypeRef || t == repCLTExportedType {
++					s.Self = int8(t)
++				}
++			case repCLKList:
++				s.Sp, s.Stream, s.Lay = repCLSpLayout, repCLStL, repCLLList
++			case repCLKRVA:
++				s.Sp, s.Stream = repCLSpLayout, repCLStL
++				switch t {
++				case repCLTMethodDef:
++					s.Lay = repCLLRVA
++				case repCLTFieldRVA:
++					s.Lay = repCLLFieldRVA
++				default:
++					s.Lay = repCLLResOff
++				}
++			}
++			for r := uint32(1); r <= tb.Rows; r++ {
++				x := s
++				x.Row = r
++				x.Off = tb.Off + int64(r-1)*int64(tb.RowSize) + int64(cl.Off)
++				if cl.W == 2 {
++					x.Val = uint32(uint16(d.col(f, t, r, c)))
++				} else {
++					x.Val = d.col(f, t, r, c)
++				}
++				out[start+int(r-1)*ncols+col] = x
++			}
++			col++
++		}
++	}
++	for i:=1;i<len(out);i++ { if out[i-1].Off > out[i].Off { repCLsortSlots(out); break } }
++	return out, nil
++}
++
++
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+ func repCLcompactILSlotsAt(d *repCLclrSource, bodies []repCLBodyInfo, dst []repCLSlot) ([]repCLSlot, error) {
+ 	count, err := repCLcompactBodySlotCount(bodies, 2<<20)
+@@ -202937,7 +203027,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	all, err := repCLcompactTableSlotsAt(f, data, make([]repCLSlot, 0, capacity))
++	slots568 := repCLcompactTableSlotsAt
++	if clrSlots568TestMode { slots568 = repCLcompactTableSlotsAt568 }
++	all, err := slots568(f, data, make([]repCLSlot, 0, capacity))
+ 	if err != nil {
+ 		return nil, err
+ 	}

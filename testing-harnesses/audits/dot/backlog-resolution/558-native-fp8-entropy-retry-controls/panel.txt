@@ -1,0 +1,59 @@
+=== RUN   TestBacklogFP8Native558
+=== RUN   TestBacklogFP8Native558/DEX
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=0 broad=false records=3 raw_pack=196892 native_pack=77245 wall=34.876037ms alloc=9113080 codecs=map[10:2 11:1]
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=0 broad=true records=3 raw_pack=196892 native_pack=77245 wall=24.223955ms alloc=2474776 codecs=map[10:2 11:1]
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=1 broad=true records=3 raw_pack=196892 native_pack=77245 wall=36.678329ms alloc=9362344 codecs=map[10:2 11:1]
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=1 broad=false records=3 raw_pack=196892 native_pack=77245 wall=35.88151ms alloc=9099944 codecs=map[10:2 11:1]
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=2 broad=false records=3 raw_pack=196892 native_pack=77245 wall=34.53995ms alloc=1948744 codecs=map[10:2 11:1]
+    zeros3_backlog_fp8native558_test.go:127: family=DEX rep=2 broad=true records=3 raw_pack=196892 native_pack=77245 wall=23.535129ms alloc=9624456 codecs=map[10:2 11:1]
+=== RUN   TestBacklogFP8Native558/ELF
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=0 broad=false records=3 raw_pack=196892 native_pack=49228 wall=41.91586ms alloc=4045768 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=0 broad=true records=3 raw_pack=196892 native_pack=49228 wall=36.227223ms alloc=8213216 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=1 broad=true records=3 raw_pack=196892 native_pack=49228 wall=31.919648ms alloc=1892408 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=1 broad=false records=3 raw_pack=196892 native_pack=49228 wall=33.84494ms alloc=8213216 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=2 broad=false records=3 raw_pack=196892 native_pack=49228 wall=28.443466ms alloc=7951248 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=ELF rep=2 broad=true records=3 raw_pack=196892 native_pack=49228 wall=38.518117ms alloc=7951024 codecs=map[10:3]
+=== RUN   TestBacklogFP8Native558/Go
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=0 broad=false records=3 raw_pack=196892 native_pack=59608 wall=41.031604ms alloc=7831392 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=0 broad=true records=3 raw_pack=196892 native_pack=59608 wall=37.520316ms alloc=1810472 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=1 broad=true records=3 raw_pack=196892 native_pack=59608 wall=41.904993ms alloc=7831168 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=1 broad=false records=3 raw_pack=196892 native_pack=59608 wall=37.071692ms alloc=7831168 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=2 broad=false records=3 raw_pack=196892 native_pack=59608 wall=38.799738ms alloc=7831168 codecs=map[10:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Go rep=2 broad=true records=3 raw_pack=196892 native_pack=59608 wall=162.262286ms alloc=13300136 codecs=map[10:3]
+=== RUN   TestBacklogFP8Native558/JustJaro/SmolLM-135M-FP8-Dynamic-Test
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=0 broad=false records=3 raw_pack=196892 native_pack=162310 wall=698.091676ms alloc=7283576 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=0 broad=true records=3 raw_pack=196892 native_pack=162310 wall=104.821388ms alloc=5548808 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=1 broad=true records=3 raw_pack=196892 native_pack=162310 wall=38.591939ms alloc=2297496 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=1 broad=false records=3 raw_pack=196892 native_pack=162310 wall=57.248239ms alloc=7042392 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=2 broad=false records=3 raw_pack=196892 native_pack=162310 wall=41.721401ms alloc=7043832 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=JustJaro/SmolLM-135M-FP8-Dynamic-Test rep=2 broad=true records=3 raw_pack=196892 native_pack=162310 wall=31.305024ms alloc=2297160 codecs=map[1:3]
+=== RUN   TestBacklogFP8Native558/Nanbeige/Nanbeige4.3-3B-FP8
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=0 broad=false records=3 raw_pack=196892 native_pack=162536 wall=34.560896ms alloc=4078472 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=0 broad=true records=3 raw_pack=196892 native_pack=162536 wall=30.479552ms alloc=2559288 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=1 broad=true records=3 raw_pack=196892 native_pack=162536 wall=33.984677ms alloc=5307352 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=1 broad=false records=3 raw_pack=196892 native_pack=162536 wall=43.930708ms alloc=4056712 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=2 broad=false records=3 raw_pack=196892 native_pack=162536 wall=32.152068ms alloc=2559288 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=Nanbeige/Nanbeige4.3-3B-FP8 rep=2 broad=true records=3 raw_pack=196892 native_pack=162536 wall=34.133912ms alloc=2559288 codecs=map[1:3]
+=== RUN   TestBacklogFP8Native558/archive
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=0 broad=false records=3 raw_pack=196892 native_pack=196892 wall=1.282978ms alloc=1947048 codecs=map[0:3]
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=0 broad=true records=3 raw_pack=196892 native_pack=196892 wall=1.062515ms alloc=1947048 codecs=map[0:3]
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=1 broad=true records=3 raw_pack=196892 native_pack=196892 wall=2.783434ms alloc=1676408 codecs=map[0:3]
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=1 broad=false records=3 raw_pack=196892 native_pack=196892 wall=1.672416ms alloc=1947048 codecs=map[0:3]
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=2 broad=false records=3 raw_pack=196892 native_pack=196892 wall=3.450993ms alloc=1947048 codecs=map[0:3]
+    zeros3_backlog_fp8native558_test.go:127: family=archive rep=2 broad=true records=3 raw_pack=196892 native_pack=196892 wall=1.030697ms alloc=1676408 codecs=map[0:3]
+=== RUN   TestBacklogFP8Native558/liodon-ai/Qwen2.5-0.5B-Instruct-FP8
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=0 broad=false records=3 raw_pack=196892 native_pack=163530 wall=23.62242ms alloc=7032568 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=0 broad=true records=3 raw_pack=196892 native_pack=163530 wall=50.709236ms alloc=7041000 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=1 broad=true records=3 raw_pack=196892 native_pack=163530 wall=26.561756ms alloc=4316200 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=1 broad=false records=3 raw_pack=196892 native_pack=163530 wall=23.289352ms alloc=2560776 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=2 broad=false records=3 raw_pack=196892 native_pack=163530 wall=25.353729ms alloc=7040552 codecs=map[1:3]
+    zeros3_backlog_fp8native558_test.go:127: family=liodon-ai/Qwen2.5-0.5B-Instruct-FP8 rep=2 broad=true records=3 raw_pack=196892 native_pack=163530 wall=24.429168ms alloc=2559336 codecs=map[1:3]
+--- PASS: TestBacklogFP8Native558 (2.55s)
+    --- PASS: TestBacklogFP8Native558/DEX (0.21s)
+    --- PASS: TestBacklogFP8Native558/ELF (0.22s)
+    --- PASS: TestBacklogFP8Native558/Go (0.40s)
+    --- PASS: TestBacklogFP8Native558/JustJaro/SmolLM-135M-FP8-Dynamic-Test (1.18s)
+    --- PASS: TestBacklogFP8Native558/Nanbeige/Nanbeige4.3-3B-FP8 (0.25s)
+    --- PASS: TestBacklogFP8Native558/archive (0.03s)
+    --- PASS: TestBacklogFP8Native558/liodon-ai/Qwen2.5-0.5B-Instruct-FP8 (0.20s)
+PASS

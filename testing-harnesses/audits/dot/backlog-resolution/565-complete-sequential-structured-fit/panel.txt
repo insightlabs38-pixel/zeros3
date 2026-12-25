@@ -1,0 +1,13 @@
+=== RUN   TestBacklogStruct565
+=== RUN   TestBacklogStruct565/1
+    zeros3_backlog_struct565_test.go:219: actual_pair=1 arm=default serialized=5294389 sha=2e6228ac35a203bac2b134ee51362b0fb485eee4938c5c405626f8f1c9ac1a87 structured=0 full_evals=0 allocation=188929640 encode_cpu=1.960903s encode_wall=1.610693767s stream_witness_calls=0 stream_positive=0
+    zeros3_backlog_struct565_test.go:219: actual_pair=1 arm=structured-stock serialized=5285078 sha=50a8deff7f6d17527f1cb62d72fd70119df0f3602180007a532228b9ffce0393 structured=1 full_evals=2 allocation=207114352 encode_cpu=2.167437s encode_wall=1.903197244s stream_witness_calls=0 stream_positive=0
+    zeros3_backlog_struct565_test.go:219: actual_pair=1 arm=structured-stream serialized=5285078 sha=50a8deff7f6d17527f1cb62d72fd70119df0f3602180007a532228b9ffce0393 structured=1 full_evals=2 allocation=197821512 encode_cpu=2.446254s encode_wall=2.064145035s stream_witness_calls=11 stream_positive=2
+=== RUN   TestBacklogStruct565/2
+    zeros3_backlog_struct565_test.go:219: actual_pair=2 arm=default serialized=2076 sha=c661dc23b82045f9a41817afd48cbe547c1fd9c7b7deb5e0b1c99b85c657c4cb structured=0 full_evals=0 allocation=91394192 encode_cpu=774.552ms encode_wall=682.346468ms stream_witness_calls=0 stream_positive=0
+    zeros3_backlog_struct565_test.go:219: actual_pair=2 arm=structured-stock serialized=2076 sha=c661dc23b82045f9a41817afd48cbe547c1fd9c7b7deb5e0b1c99b85c657c4cb structured=0 full_evals=0 allocation=92012552 encode_cpu=1.637978s encode_wall=1.434148349s stream_witness_calls=0 stream_positive=0
+    zeros3_backlog_struct565_test.go:219: actual_pair=2 arm=structured-stream serialized=2076 sha=c661dc23b82045f9a41817afd48cbe547c1fd9c7b7deb5e0b1c99b85c657c4cb structured=0 full_evals=0 allocation=91123960 encode_cpu=894.116ms encode_wall=797.486035ms stream_witness_calls=0 stream_positive=0
+--- PASS: TestBacklogStruct565 (11.04s)
+    --- PASS: TestBacklogStruct565/1 (6.31s)
+    --- PASS: TestBacklogStruct565/2 (3.40s)
+PASS

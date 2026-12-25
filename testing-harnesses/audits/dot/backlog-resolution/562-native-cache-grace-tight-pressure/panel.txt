@@ -1,0 +1,39 @@
+=== RUN   TestBacklogCacheWindow562
+=== RUN   TestBacklogCacheWindow562/1
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1040384 written=29 skipped=2 evicted=0 cpu=5.336843s wall=3.746140734s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=A1 option_hits=10 option_misses=2 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1040384 written=0 skipped=2 evicted=0 cpu=824.369ms wall=543.498264ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=757760 written=25 skipped=6 evicted=29 cpu=7.216939s wall=4.292683555s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1028096 written=2 skipped=4 evicted=0 cpu=400.576ms wall=318.428695ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=262144 written=24 skipped=7 evicted=27 cpu=3.846929s wall=2.544920924s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=749568 written=24 skipped=7 evicted=24 cpu=8.359584s wall=4.785725551s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=C1 option_hits=6 option_misses=6 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1028096 written=2 skipped=5 evicted=0 cpu=7.86305s wall=4.641458431s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=false stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=339968 written=25 skipped=6 evicted=26 cpu=3.790442s wall=2.42238088s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1040384 written=29 skipped=2 evicted=0 cpu=5.278202s wall=3.022392395s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=A1 option_hits=10 option_misses=2 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1040384 written=0 skipped=2 evicted=0 cpu=1.185948s wall=866.375455ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=757760 written=25 skipped=6 evicted=29 cpu=8.633855s wall=5.470607019s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1028096 written=2 skipped=4 evicted=0 cpu=606.973ms wall=497.80037ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=262144 written=24 skipped=7 evicted=27 cpu=6.304263s wall=3.795802441s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=749568 written=24 skipped=7 evicted=24 cpu=11.955498s wall=6.754617144s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=C1 option_hits=6 option_misses=6 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1028096 written=2 skipped=5 evicted=0 cpu=6.669755s wall=3.938067395s
+    zeros3_backlog_cachegrace562_test.go:121: budget=1 hold=true stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=339968 written=25 skipped=6 evicted=26 cpu=4.707332s wall=3.096956738s
+=== RUN   TestBacklogCacheWindow562/2
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 written=31 skipped=0 evicted=0 cpu=4.560483s wall=2.631967567s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 written=0 skipped=0 evicted=0 cpu=77.881ms wall=71.519245ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 written=31 skipped=0 evicted=31 cpu=7.663134s wall=4.427596825s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 written=0 skipped=0 evicted=0 cpu=70.246ms wall=66.886341ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=745472 written=28 skipped=3 evicted=31 cpu=4.811837s wall=3.06497452s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1662976 written=30 skipped=1 evicted=28 cpu=9.616728s wall=6.139298686s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=C1 option_hits=11 option_misses=1 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 written=1 skipped=0 evicted=0 cpu=1.832068s wall=1.383806583s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=false stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=610304 written=27 skipped=4 evicted=31 cpu=3.585427s wall=2.340269501s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 written=31 skipped=0 evicted=0 cpu=4.743996s wall=2.698617017s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 written=0 skipped=0 evicted=0 cpu=82.966ms wall=80.006585ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1826816 written=31 skipped=0 evicted=9 cpu=7.741533s wall=4.467070624s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1818624 written=0 skipped=0 evicted=1 cpu=70.792ms wall=68.129112ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=A2 option_hits=8 option_misses=4 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=610304 written=6 skipped=4 evicted=31 cpu=1.324035s wall=812.064922ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1662976 written=30 skipped=1 evicted=27 cpu=8.609795s wall=5.197932821s
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=C1 option_hits=11 option_misses=1 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 written=1 skipped=0 evicted=0 cpu=1.031768s wall=759.229535ms
+    zeros3_backlog_cachegrace562_test.go:121: budget=2 hold=true stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=610304 written=27 skipped=4 evicted=31 cpu=4.04056s wall=2.554809849s
+--- PASS: TestBacklogCacheWindow562 (88.37s)
+    --- PASS: TestBacklogCacheWindow562/1 (50.99s)
+    --- PASS: TestBacklogCacheWindow562/2 (37.01s)
+PASS

@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103892,7 +103892,14 @@
+ 			m.initAuthBody()
+ 		}
+ 		if m.abody != nil {
+-			k, err := m.abody.ReadAt(p, off)
++			var k int
++			var err error
++			if zn, ok := m.abody.(*authZN7Body); ok && backlogZBG566 != 0 && len(p) > 0 && len(p) <= 16<<10 && (backlogZBG566 == 2 || off != m.lastEnd) {
++				backstageZBGCalls566.Add(1)
++				k, err = zn.readAtMode566(p, off, true)
++			} else {
++				k, err = m.abody.ReadAt(p, off)
++			}
+ 			if err == nil || (err == io.EOF && k == len(p)) || (err == io.EOF && off+int64(k) >= m.size) {
+ 				m.lastEnd = off + int64(k)
+ 				return k, err
+@@ -162555,11 +162562,14 @@
+ func (b *authZN7Body) Size() int64 { return b.rec.Size }
+ 
+ func (b *authZN7Body) ReadAt(p []byte, off int64) (int, error) {
++	return b.readAtMode566(p, off, b.directRange)
++}
++func (b *authZN7Body) readAtMode566(p []byte, off int64, direct bool) (int, error) {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
+ 	// Small requests use the container's authenticated window directory.
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+-	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
++	if direct && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+ 		read := func(off, n int64, w io.Writer) error {
+ 			data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)

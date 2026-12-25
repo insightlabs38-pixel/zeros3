@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -154,23 +154,23 @@
+ //    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+-//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   148122    Verified decoded-window cache (B9)
+-//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   152240    Windowed and estimated similarity deltas (extracted dcore)
+-//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   183357    CLI dispatch, HTTP server/startup, and main
+-//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   140607    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   141700    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
++//   142815    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   144038    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   145475    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   146712    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   148167    Verified decoded-window cache (B9)
++//   150940    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   152285    Windowed and estimated similarity deltas (extracted dcore)
++//   154974    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   163165    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   169437    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   171658    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   176335    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   178655    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   183402    CLI dispatch, HTTP server/startup, and main
++//   204090    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -139627,11 +139627,48 @@
+ 	g.pc.put('E', t.k, w.b)
+ }
+ 
+-// shortlistKey binds a target and its ranked candidates, with every field regionCands reads.
++func rgKeyULen(v uint64) int           { return (bits.Len64(v|1) + 6) / 7 }
++func rgKeyILen(v int64) int            { return rgKeyULen(uint64(v)<<1 ^ uint64(v>>63)) }
++func rgKeySameShare(a, b []int32) bool { return len(a) > 0 && len(a) == len(b) && &a[0] == &b[0] }
++
++// shortlistKey binds a target and its ranked candidates with the original exact
++// length-prefixed byte stream; repeated immutable share vectors are encoded once.
+ func (g *rgGraph) shortlistKey(v int32, cands []rsCand) [32]byte {
++	total := 40
++	lastShareLen := 0
++	var prev []int32
++	// Length of the exact existing serialized input is required before hashing.
++	for _, c := range cands {
++		un := g.nodes[c.u]
++		total += 32 + rgKeyILen(un.size) + rgKeyILen(c.cov) + rgKeyILen(c.w) + rgKeyULen(uint64(c.lvl)) + rgKeyULen(uint64(len(c.bits)))
++		for _, x := range c.bits {
++			total += rgKeyULen(x)
++		}
++		if !rgKeySameShare(prev, c.share) {
++			lastShareLen = rgKeyULen(uint64(len(c.share)))
++			for _, x := range c.share {
++				lastShareLen += rgKeyILen(int64(x))
++			}
++			prev = c.share
++		}
++		total += lastShareLen
++	}
++	h := sha256.New()
++	h.Write(g.pc.params['D'][:])
++	h.Write([]byte{'D'})
++	var small [binary.MaxVarintLen64]byte
++	h.Write(small[:binary.PutUvarint(small[:], uint64(total))])
+ 	nd := g.nodes[v]
+-	w := rgPW{b: rgSizeKey(nd.sha, nd.size)}
++	var first [40]byte
++	copy(first[:32], nd.sha[:])
++	binary.LittleEndian.PutUint64(first[32:], uint64(nd.size))
++	h.Write(first[:])
++	var header [512]byte
++	var share [512]byte
++	w, sw := rgPW{b: header[:0]}, rgPW{b: share[:0]}
++	prev = nil
+ 	for _, c := range cands {
++		w.b = w.b[:0]
+ 		un := g.nodes[c.u]
+ 		w.sha(un.sha)
+ 		w.i(un.size)
+@@ -139642,12 +139679,20 @@
+ 		for _, x := range c.bits {
+ 			w.u(x)
+ 		}
+-		w.u(uint64(len(c.share)))
+-		for _, x := range c.share {
+-			w.i(int64(x))
++		h.Write(w.b)
++		if !rgKeySameShare(prev, c.share) {
++			sw.b = sw.b[:0]
++			sw.u(uint64(len(c.share)))
++			for _, x := range c.share {
++				sw.i(int64(x))
++			}
++			prev = c.share
+ 		}
++		h.Write(sw.b)
+ 	}
+-	return g.pc.key('D', w.b)
++	var k [32]byte
++	copy(k[:], h.Sum(nil))
++	return k
+ }
+ 
+ func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {

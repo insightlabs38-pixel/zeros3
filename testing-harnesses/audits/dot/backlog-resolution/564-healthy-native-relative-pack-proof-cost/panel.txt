@@ -1,0 +1,66 @@
+=== RUN   TestBacklogRelativeProof564
+=== RUN   TestBacklogRelativeProof564/Go/raw
+    zeros3_backlog_relativeproof564_test.go:114: family=Go arm=raw actual_pack_bytes=8423504 native_records=512 codecs=map[0:512] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=raw shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155031560 wall=64.440148ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=raw shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154681888 wall=63.495801ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=raw shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154421976 wall=58.910838ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=raw shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153157856 wall=64.905145ms
+=== RUN   TestBacklogRelativeProof564/Go/independent-block16KiB
+    zeros3_backlog_relativeproof564_test.go:114: family=Go arm=independent-block16KiB actual_pack_bytes=3021056 native_records=514 codecs=map[1:512 3:2] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=independent-block16KiB shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=157499192 wall=93.982027ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=independent-block16KiB shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=157018152 wall=102.861688ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=independent-block16KiB shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=156691096 wall=656.620147ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=independent-block16KiB shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=147881200 wall=224.426963ms
+=== RUN   TestBacklogRelativeProof564/Go/native-reference-auto
+    zeros3_backlog_relativeproof564_test.go:114: family=Go arm=native-reference-auto actual_pack_bytes=1424967 native_records=575 codecs=map[10:1 12:62 13:1 14:511] unique_chunks=512 current_tag_eligible=1
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=native-reference-auto shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=167070728 wall=83.521555ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=native-reference-auto shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=160997752 wall=59.148759ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=native-reference-auto shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=160735296 wall=71.513969ms
+    zeros3_backlog_relativeproof564_test.go:145: family=Go arm=native-reference-auto shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=160571192 wall=47.529667ms
+=== RUN   TestBacklogRelativeProof564/ELF/raw
+    zeros3_backlog_relativeproof564_test.go:114: family=ELF arm=raw actual_pack_bytes=8423504 native_records=512 codecs=map[0:512] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=raw shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155031328 wall=50.874284ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=raw shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154689840 wall=71.574111ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=raw shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154430072 wall=66.210611ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=raw shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153166016 wall=937.922416ms
+=== RUN   TestBacklogRelativeProof564/ELF/independent-block16KiB
+    zeros3_backlog_relativeproof564_test.go:114: family=ELF arm=independent-block16KiB actual_pack_bytes=4101698 native_records=514 codecs=map[1:512 3:2] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=independent-block16KiB shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155047960 wall=70.885871ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=independent-block16KiB shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154697904 wall=57.207735ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=independent-block16KiB shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154438216 wall=64.43627ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=independent-block16KiB shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153174192 wall=42.399832ms
+=== RUN   TestBacklogRelativeProof564/ELF/native-reference-auto
+    zeros3_backlog_relativeproof564_test.go:114: family=ELF arm=native-reference-auto actual_pack_bytes=1927699 native_records=575 codecs=map[10:4 12:62 13:1 14:508] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=native-reference-auto shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155047976 wall=71.98207ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=native-reference-auto shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154697936 wall=62.177684ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=native-reference-auto shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154438248 wall=88.278263ms
+    zeros3_backlog_relativeproof564_test.go:145: family=ELF arm=native-reference-auto shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153174320 wall=44.358262ms
+=== RUN   TestBacklogRelativeProof564/CLDR/raw
+    zeros3_backlog_relativeproof564_test.go:114: family=CLDR arm=raw actual_pack_bytes=8423504 native_records=512 codecs=map[0:512] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=raw shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155039160 wall=53.279701ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=raw shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154689584 wall=51.088096ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=raw shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154429880 wall=80.602345ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=raw shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153165888 wall=81.689382ms
+=== RUN   TestBacklogRelativeProof564/CLDR/independent-block16KiB
+    zeros3_backlog_relativeproof564_test.go:114: family=CLDR arm=independent-block16KiB actual_pack_bytes=850110 native_records=514 codecs=map[1:512 3:2] unique_chunks=512 current_tag_eligible=512
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=independent-block16KiB shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=155039280 wall=43.041112ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=independent-block16KiB shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=154697808 wall=47.388634ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=independent-block16KiB shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=154438056 wall=52.193515ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=independent-block16KiB shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=153174112 wall=37.22569ms
+=== RUN   TestBacklogRelativeProof564/CLDR/native-reference-auto
+    zeros3_backlog_relativeproof564_test.go:114: family=CLDR arm=native-reference-auto actual_pack_bytes=323947 native_records=548 codecs=map[10:1 12:35 13:1 14:511] unique_chunks=512 current_tag_eligible=1
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=native-reference-auto shared=false rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=164833800 wall=62.975058ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=native-reference-auto shared=false rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=161836728 wall=50.040198ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=native-reference-auto shared=true rep=0 actual_proofs=512 native_logical_fetched=8388608 allocated=161610096 wall=66.202072ms
+    zeros3_backlog_relativeproof564_test.go:145: family=CLDR arm=native-reference-auto shared=true rep=1 actual_proofs=512 native_logical_fetched=8388608 allocated=161491512 wall=55.225605ms
+--- PASS: TestBacklogRelativeProof564 (10.57s)
+    --- PASS: TestBacklogRelativeProof564/Go/raw (0.52s)
+    --- PASS: TestBacklogRelativeProof564/Go/independent-block16KiB (1.59s)
+    --- PASS: TestBacklogRelativeProof564/Go/native-reference-auto (1.17s)
+    --- PASS: TestBacklogRelativeProof564/ELF/raw (1.39s)
+    --- PASS: TestBacklogRelativeProof564/ELF/independent-block16KiB (0.64s)
+    --- PASS: TestBacklogRelativeProof564/ELF/native-reference-auto (2.65s)
+    --- PASS: TestBacklogRelativeProof564/CLDR/raw (0.49s)
+    --- PASS: TestBacklogRelativeProof564/CLDR/independent-block16KiB (0.40s)
+    --- PASS: TestBacklogRelativeProof564/CLDR/native-reference-auto (1.61s)
+PASS
