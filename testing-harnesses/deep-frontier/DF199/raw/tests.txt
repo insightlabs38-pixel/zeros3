@@ -1,0 +1,8 @@
+Own part, before the merge; engine blob ed716863bbb092e0229768d0ef1829dc2fe63fe4. Each line is one run of one test binary.
+normal:     46 pass, 1 fail; retire-all: 25 pass, 1 fail. The one failure in both is TestDF172ComposeVersions, which said that version 3 is unknown; it now says so of 4, and that 3 is known.
+Selected by name: normal TestDF199*, and what the change touches: TestDF163*, TestDF172* (compose), TestDF162* (woven extents), TestDF150{CLI,Differential,Fences,SyncAndExport,SharedHandles,SharedBytes*} (the
+writer and batches), TestDF184{View,Membership} (owners), TestDF140ImportExport, TestDF148ImportObject (volumes out of objects); retire-all TestDF199*, TestDF163*, TestDF172*.
+race detector: TestDF199{Requests,BesideMaintenance,Directories,Woven,Owner}: no report. Before that, one in TestDF199Requests itself, a switch set beside a running server; corrected.
+
+TestDF199BesideMaintenance failed once in retire-all: the stand-in gc of that lane runs in the middle of other requests (known since DF82), passes do not. It is exempt there; 60 of 60 runs
+beside real passes went well.

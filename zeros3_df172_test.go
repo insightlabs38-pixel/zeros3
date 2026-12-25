@@ -455,7 +455,8 @@ func TestDF172ComposeVersions(t *testing.T) {
 		`{"compose_version":2,"bucket":"b","key":"out","sources":[]}`:                       http.StatusOK,
 		`{"compose_version":2,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`:  http.StatusOK,
 		`{"compose_version":1,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`:  http.StatusBadRequest,
-		`{"compose_version":3,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`:  http.StatusBadRequest,
+		`{"compose_version":3,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`:  http.StatusOK,
+		`{"compose_version":4,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`:  http.StatusBadRequest,
 		`{"compose_version":-1,"bucket":"b","key":"out","sources":[],"cut_at_ranges":true}`: http.StatusBadRequest,
 	} {
 		resp, _, err := x.signAndDo(context.Background(), http.MethodPost, zeros3ComposePath, []byte(body), nil)

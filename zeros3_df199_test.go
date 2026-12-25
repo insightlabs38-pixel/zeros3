@@ -438,6 +438,11 @@ func TestDF199Requests(t *testing.T) {
 		t.Fatalf("a refused request changed something: %v %v", r, err)
 	}
 
+	few := int64(5000) // a short range is copied: it would keep a whole chunk
+	if res, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "part"}, []ComposeRange{{Source: &zero, Offset: 7, Length: &few}}, src); err != nil || res.Reused != 0 || res.Copied != few {
+		t.Fatalf("%+v %v", res, err)
+	}
+
 	// The source is the root itself, as it was: the first half of a volume goes to its middle, a file into itself.
 	half := int64(150_000)
 	res, err := df199Into(cfg, tree, []ComposeRange{{Source: &zero, Offset: half}, {Source: &zero, Length: &half}}, ComposeSource{Tree: made.Tree, Path: "f"})

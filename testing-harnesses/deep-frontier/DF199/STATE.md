@@ -14,3 +14,6 @@
 - Invariants: bytes equal to a copy through the client; all or none; `expect`; sources resolved once and held until the commit; the result depends on none of them; no format, feature or root kind.
 - Baselines: download and offline write, `volume import-object` (offline), compose to an object, mount.
 - Seam: `FileTreeOp.From/Ranges` and one line at the top of `Apply`, so DF197's batches carry them; `composeInput.refs`; compose_version 3; owner checks in `ownCompose`. Nothing persistent.
+- **Own part is done** (README, raw/). Waiting for DF196, DF197, DF198 READY; then: merge, group test, source map, producer stamps, costs of new tests, gates, publication.
+- For the merge: `FileTreeOp` has `From`, `Ranges`, `SHA256` beside DF197's fields, one line at the top of `Apply`; release `t.from` before retention in DF197's apply; DF196's flag of a bucket in
+  histories, archives and replicas; `treeMounted` for the wait in `composeWriter`; compose_version 3.

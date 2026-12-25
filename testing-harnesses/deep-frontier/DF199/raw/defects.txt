@@ -1,0 +1,16 @@
+Planted defects (code/defects.py), one at a time, TestDF199* in normal mode. Two were missed at first ("not looked up", "last block"): the tests of retired
+sources and of a grown volume were added for them. "small pieces" costs space, not correctness; an assertion was added after this run.
+
+a woven or partial extent keeps its old end        caught by TestDF199Sources, TestDF199Woven
+chunks are not looked up                           caught by TestDF199Retired
+a volume's last block reaches past its chunk       caught by TestDF199Sources
+blocks across two chunks map the first             caught by TestDF199Sources
+the offset in the chunk is that of the extent      caught by TestDF199Sources, TestDF199Requests
+holes of the source leave what was there           caught by TestDF199Sources
+woven extents are not declared                     caught by TestDF199Woven
+an owner reads others' sources                     caught by TestDF199Owner
+expect is ignored                                  caught by TestDF199Requests
+attributes of directories are lost                 caught by TestDF199Directories
+small pieces are named too                         MISSED
+nothing is named                                   caught by TestDF199Sources, TestDF199Woven
+the SHA-256 is not compared                        caught by TestDF199Requests

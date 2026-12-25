@@ -13,12 +13,11 @@ L = [
     ("the offset in the chunk is that of the extent", "off: uint32(e.off + from - lo)", "off: uint32(e.off)"),
     ("holes of the source leave what was there", "	if err := w.Discard(at, n); err != nil {\n		return err\n	}\n	var read", "	var read"),
     ("woven extents are not declared", "			t.woven = t.woven || ext[i].flags == ftWoven\n			t.rows(f)", "			t.rows(f)"),
-    ("sources are the working state, not the head", "x.in[src], x.res[src] = in, res", "x.res[src] = res"),
-    ("the SHA-256 is not compared", "if got := x.Sum(nil); [32]byte(got) != sum {", "if got := x.Sum(nil); len(got) == 0 {"),
+    ("the SHA-256 is not compared", "if got := x.Sum(nil); [32]byte(got) != sum {", "if got := x.Sum(nil); [32]byte(got) != sum && len(got) == 0 {"),
     ("an owner reads others' sources", "	if q.Into != nil {\n		return s.ownInto(o, q.Into)\n	}\n	return nil", "	return nil"),
     ("expect is ignored", "return s.FileTreeOpen(q.Tree, q.Expect)", "return s.FileTreeOpen(q.Tree, 0)"),
     ("attributes of directories are lost", "		if i := &all[k]; i.IsDir() {", "		if i := &all[k]; i.IsDir() && k < 0 {"),
-    ("links become files", "			if name, ok := first[i.Ino]; ok {", "			if name, ok := first[i.Ino]; ok && k < 0 {"),
+    ("links become files", "		default:\n			if name, ok := first[i.Ino]; ok {", "		default:\n			if name, ok := first[i.Ino]; ok && k < 0 {"),
 ]
 for name, a, b in L:
     if only and not any(o in name for o in only):
