@@ -1,0 +1,57 @@
+package main
+import("bufio";"encoding/binary";"io";"math/bits";"os";"slices";"testing")
+type dyn1532 struct{off []uint64; file *os.File; size,meta int64;shift uint}
+func buildDynamicInv1532(t *testing.T,path string,rs []kinSketch,prefix uint)*dyn1532{
+ shift:=uint(48)-prefix;nb:=1<<prefix
+ ordBits:=uint(max(1,bits.Len(uint(len(rs)-1))));if ordBits+shift>64{t.Fatal("packed geometry bound")}
+ mask:=uint64(1)<<ordBits-1
+ cnt:=make([]uint64,nb+1)
+ for _,k:=range rs{for _,f:=range k.fps{cnt[(f>>shift)+1]++}}
+ for i:=1;i<len(cnt);i++{cnt[i]+=cnt[i-1]}
+ next:=slices.Clone(cnt[:nb]);packed:=make([]uint64,cnt[nb])
+ for i,k:=range rs{for _,f:=range k.fps{p:=f>>shift;packed[next[p]]=(f&((1<<shift)-1))<<ordBits|uint64(i);next[p]++}}
+ file,e:=os.Create(path);if e!=nil{t.Fatal(e)}
+ off:=make([]uint64,nb+1)
+ headBytes:=len(off)*8
+ if _,e=file.Write(make([]byte,headBytes));e!=nil{t.Fatal(e)}
+ // Native metadata fields byte-identical to original reference; buffer
+ // writes to avoid 120k tiny writes.
+ bw:=bufio.NewWriterSize(file,1<<20)
+ for _,r:=range rs{if _,e=bw.Write(r.sha[:]);e!=nil{t.Fatal(e)};if e=bw.WriteByte(r.lvl);e!=nil{t.Fatal(e)}}
+ var bodyBytes uint64
+ var scratch [30]byte
+ for p:=0;p<nb;p++{
+  off[p]=bodyBytes
+  row:=packed[cnt[p]:cnt[p+1]];slices.Sort(row);last:=uint64(p)<<shift
+  for i:=0;i<len(row);{
+   key:=row[i]>>ordBits;f:=uint64(p)<<shift|key;j:=i+1;for j<len(row)&&row[j]>>ordBits==key{j++}
+   b:=binary.AppendUvarint(scratch[:0],f-last);b=binary.AppendUvarint(b,uint64(j-i));if _,e=bw.Write(b);e!=nil{t.Fatal(e)};bodyBytes+=uint64(len(b));last=f
+   var prev uint64;for _,r:=range row[i:j]{id:=r&mask;b=binary.AppendUvarint(scratch[:0],id-prev);if _,e=bw.Write(b);e!=nil{t.Fatal(e)};bodyBytes+=uint64(len(b));prev=id};i=j
+  }
+ }
+ off[nb]=bodyBytes;if e=bw.Flush();e!=nil{t.Fatal(e)}
+ if _,e=file.Seek(0,io.SeekStart);e!=nil{t.Fatal(e)}
+ var head []byte;for _,x:=range off{head=binary.LittleEndian.AppendUint64(head,x)}
+ if _,e=file.Write(head);e!=nil{t.Fatal(e)};if e=file.Close();e!=nil{t.Fatal(e)}
+ f,e:=os.Open(path);if e!=nil{t.Fatal(e)}
+ meta:=int64(headBytes+33*len(rs));return &dyn1532{off,f,meta+int64(bodyBytes),meta,shift}
+}
+func scoreDynamic1532(t *testing.T,iv *dyn1532,at,rs []kinSketch)(map[[2]int32]int64,int64,int64){
+ j:=newKinJoin(at);used:=map[uint64]bool{};for f:=range j.post{used[f>>iv.shift]=true}
+ counts:=map[[2]int32]int32{};var bytesRead int64;pages:=map[int64]bool{};var buf []byte
+ for k:=range used{
+  start,end:=iv.off[k],iv.off[k+1];if start==end{continue}
+  n:=int(end-start);if cap(buf)<n{buf=make([]byte,n)}else{buf=buf[:n]}
+  if _,e:=iv.file.ReadAt(buf,iv.meta+int64(start));e!=nil{t.Fatal(e)}
+  bytesRead+=int64(n);for p:=(iv.meta+int64(start))/4096;p<=(iv.meta+int64(end)-1)/4096;p++{pages[p]=true}
+  f:=k<<iv.shift;b:=buf
+  for len(b)>0{
+   d,z:=binary.Uvarint(b);if z<=0{t.Fatal("key")};b=b[z:];f+=d
+   count,z:=binary.Uvarint(b);if z<=0{t.Fatal("count")};b=b[z:]
+   var id uint64;post:=j.post[f]
+   for i:=uint64(0);i<count;i++{v,z:=binary.Uvarint(b);if z<=0{t.Fatal("ordinal")};b=b[z:];id+=v;if id>=uint64(len(rs)){t.Fatal("ordinal bounds")};for _,a:=range post{counts[[2]int32{a,int32(id)}]++}}
+  }
+ }
+ out:=map[[2]int32]int64{};for k,n:=range counts{if n>=kinShared{out[k]=int64(n)<<min(max(at[k[0]].lvl,rs[k[1]].lvl),48)}}
+ return out,bytesRead,int64(len(pages))
+}
