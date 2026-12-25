@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66389,6 +66389,40 @@
+ 	return r.readAtCtx(context.Background(), key, size, p, off, cached)
+ }
+ 
++// readCacheGaps fills the already coalesced, disjoint holes in a recall
++// scan window. A single additional worker hides one round trip while all
++// requests still pass through the shared remote/background semaphores.
++// The caller's complete pack proof is unchanged. No work outlives this call.
++func (r *remoteStore) readCacheGaps(ctx context.Context, key string, size int64, p []byte, off int64, runs [][2]int64) error {
++	ctx, cancel := context.WithCancel(ctx)
++	defer cancel()
++	var next atomic.Int64
++	var first error
++	var once sync.Once
++	worker := func() {
++		for ctx.Err() == nil {
++			i := int(next.Add(1)) - 1
++			if i >= len(runs) {
++				return
++			}
++			g := runs[i]
++			if e := r.getInto(ctx, key, size, off+g[0], [][]byte{p[g[0]:g[1]]}, nil); e != nil {
++				once.Do(func() { first = e; cancel() })
++				return
++			}
++		}
++	}
++	var wg sync.WaitGroup
++	wg.Add(1)
++	go func() { defer wg.Done(); worker() }()
++	worker()
++	wg.Wait()
++	if first != nil {
++		return first
++	}
++	return ctx.Err()
++}
++
+ // readAtCtx is readAt whose uncached GETs end when ctx does (scan windows).
+ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p []byte, off int64, cached bool) error {
+ 	if len(p) == 0 {
+@@ -66400,6 +66434,9 @@
+ 	if have, _ := ctx.Value(remoteHaveKey{}).(*atomic.Bool); have != nil && !cached {
+ 		if runs := r.fromCache(key, size, p, off); len(runs) != 1 || runs[0] != [2]int64{0, int64(len(p))} {
+ 			have.Store(true)
++			if len(runs) > 1 {
++				return r.readCacheGaps(ctx, key, size, p, off, runs)
++			}
+ 			for _, g := range runs {
+ 				if err := r.getInto(ctx, key, size, off+g[0], [][]byte{p[g[0]:g[1]]}, nil); err != nil {
+ 					return err

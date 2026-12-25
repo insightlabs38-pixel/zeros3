@@ -1,0 +1,248 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46078,6 +46078,7 @@
+ 	AuthOrphans      []string // hex content hashes
+ 	AuthLive         []string
+ 	authRoots        map[[32]byte]bool
++	authHeaders      map[[32]byte]int64 // optional offload metadata hints, verified again when stored
+ 	directChunks     *digestTable
+ 
+ 	// DF49: a mark advanced by the live graph carries its live set and manifest-UUID test here instead of the
+@@ -49115,8 +49116,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	deep            bool
++	obs             rootObserver
++	keepAuthHeaders bool
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -49156,6 +49158,9 @@
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+ 	}
++	if o.keepAuthHeaders {
++		res.authHeaders = make(map[[32]byte]int64)
++	}
+ 
+ 	// The store's logical journal: sealed history is decoded and every frame of
+ 	// it validated here too, not only the active file (DF40). It is shared with
+@@ -68775,6 +68780,136 @@
+ 	return append(head, data...), nil
+ }
+ 
++// remoteAuthHeaderIndex is an internal comparison control. Header data is
++// optional, bounded and derived from already-proven pack bytes.
++var remoteAuthHeaderIndex = true
++
++const remoteAuthHeaderBudget = 64 << 10
++
++// The first piece of a delta may contain a header; for windowed deltas a
++// small final piece may contain their table/trailer. This is only a hint.
++// No new reads or references are admitted by the mark.
++func noteRemoteAuthHeaders(rec *authRecord, out map[[32]byte]int64) {
++	if rec.Form != authFormDelta || len(rec.Pieces) == 0 {
++		return
++	}
++	p := rec.Pieces[0]
++	if p.Len > 0 && p.Len <= remoteAuthHeaderBudget {
++		out[p.SHA] = p.Len
++	}
++	if rec.Size >= authWindowMin && len(rec.Pieces) > 1 {
++		q := rec.Pieces[len(rec.Pieces)-1]
++		if q.Len > 0 && q.Len <= 4096 {
++			out[q.SHA] = q.Len
++		}
++	}
++}
++
++// addRemoteAuthHeaders keeps every standard index entry intact and adds only
++// complete verified ordinary pieces at previously unindexed offsets. The
++// existing whole-record kind remains readable by older parsers, which simply
++// do not use it for ordinary records. If the optional data cannot fit or
++// cannot be independently decoded, retain the original index.
++func addRemoteAuthHeaders(old []byte, f io.ReaderAt, entries []packEntry, objectOffset, capacity int64, hints map[[32]byte]int64) []byte {
++	if capacity <= int64(len(old)) || len(hints) == 0 {
++		return old
++	}
++	log, align := remoteRawBlockLog, (-objectOffset)&((int64(1)<<remoteRawBlockLog)-1)
++	var rows []remoteReadEntry
++	if len(old) > 0 {
++		ri, e := parseRemoteReadIndex(old)
++		if e != nil {
++			return old
++		}
++		rows = slices.Clone(ri.entries)
++		log, align = ri.rawLog, ri.align
++	}
++	occupied := make(map[uint64]bool, len(rows))
++	for _, r := range rows {
++		occupied[r.off] = true
++	}
++	base := int64(len(old))
++	if base == 0 {
++		base = remoteReadIndexHeader
++	}
++	added := int64(0)
++	limit := min(int64(remoteAuthHeaderBudget), capacity-base)
++	for _, e := range entries {
++		if occupied[e.off] || isPackDict(e.codec) || hints[e.sha] != int64(e.logical) || e.logical == 0 || e.logical > remoteAuthHeaderBudget || e.stored > remoteAuthHeaderBudget {
++			continue
++		}
++		need := int64(remoteReadIndexEntry) + int64(e.logical)
++		if need > limit-added {
++			continue
++		}
++		stored := make([]byte, e.stored)
++		if _, err := f.ReadAt(stored, int64(e.off)); err != nil {
++			continue
++		}
++		data, err := decodePackPayload(e.codec, stored, e.logical, e.sha, nil)
++		if err != nil || len(data) != int(e.logical) || sha256.Sum256(data) != e.sha {
++			continue
++		}
++		rows = append(rows, remoteReadEntry{off: e.off, kind: remoteReadRecord, data: data})
++		occupied[e.off] = true
++		added += need
++	}
++	if added == 0 {
++		return old
++	}
++	slices.SortFunc(rows, func(a, b remoteReadEntry) int { return cmp.Compare(a.off, b.off) })
++	head := []byte(remoteReadIndexMagic)
++	head = append(head, remoteReadIndexVersion, log, 0, 0)
++	head = binary.LittleEndian.AppendUint32(head, uint32(len(rows)))
++	head = binary.LittleEndian.AppendUint32(head, uint32(align))
++	for _, r := range rows {
++		head = binary.LittleEndian.AppendUint64(head, r.off)
++		head = append(head, r.kind, 0, 0, 0)
++		head = binary.LittleEndian.AppendUint32(head, uint32(len(r.data)))
++	}
++	for _, r := range rows {
++		head = append(head, r.data...)
++	}
++	if int64(len(head)) > capacity {
++		return old
++	}
++	return head
++}
++
++// seedRemoteAuthHeader uses optional index data only when the exact immutable
++// logical piece verifies against its own digest and length. A miss or any
++// damaged/unsupported index falls back to the normal remote planner and read.
++func (c *authCtx) seedRemoteAuthHeader(p authPiece) {
++	if !remoteAuthHeaderIndex || p.Len <= 0 || p.Len > remoteAuthHeaderBudget {
++		return
++	}
++	c.pmu.Lock()
++	_, have := c.pieces[p.SHA]
++	c.pmu.Unlock()
++	if have {
++		return
++	}
++	st := c.s.packSnap()
++	loc, ok := st.lookup(p.SHA)
++	if !ok || int64(loc.logical) != p.Len || isPackDict(loc.codec) {
++		return
++	}
++	path := st.packs[loc.pack].path
++	b := remoteBodyAt(path)
++	if b == nil {
++		return
++	}
++	ri := b.readIndex(path)
++	if ri == nil {
++		return
++	}
++	e, ok := ri.find(loc.off)
++	if !ok || e.kind != remoteReadRecord || int64(len(e.data)) != p.Len || sha256.Sum256(e.data) != p.SHA {
++		return
++	}
++	c.keepPiece(p, e.data, true)
++}
++
+ // parseRemoteReadIndex validates a read index; the entries alias b.
+ func parseRemoteReadIndex(b []byte) (*remoteReadIndex, error) {
+ 	bad := func(why string) (*remoteReadIndex, error) { return nil, fmt.Errorf("read index: %s", why) }
+@@ -69435,7 +69570,7 @@
+ 	skipCohorts := opt.ignoreCohorts || opt.online && remoteBundleHold > 0
+ 	owners := map[int32]map[string]struct{}{}
+ 	keptEpoch := s.offloadRootsEpoch.Load()
+-	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{keepAuthHeaders: opt.Apply && remoteAuthHeaderIndex, obs: func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		if skipCohorts {
+ 			return
+ 		}
+@@ -69458,7 +69593,7 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -69557,7 +69692,7 @@
+ 		}
+ 	}
+ 	managed, _ := readRemoteManaged(s.root)
+-	run := &offloadRun{s: s, rs: rs, online: opt.online, keep: managed != nil, parts: make(chan struct{}, remoteUploadParts)}
++	run := &offloadRun{s: s, rs: rs, online: opt.online, keep: managed != nil, parts: make(chan struct{}, remoteUploadParts), headers: rr.authHeaders}
+ 	err = run.offload(ctx, groups, fence, &rep)
+ 	rep.ReusedObjects, rep.ReusedBytes, rep.ResumedBytes = int(run.reused.Load()), run.reusedBytes.Load(), run.resumed.Load()
+ 	rep.Remote = remoteStatsDelta(rs.snapshot(), before)
+@@ -69604,12 +69739,13 @@
+ 
+ // offloadRun is one offload's shared state.
+ type offloadRun struct {
+-	s      *Store
+-	rs     *remoteStore
+-	online bool
+-	keep   bool          // a collector exists that aborts what no later run continues
+-	parts  chan struct{} // one per upload buffer in use
+-	probed atomic.Bool   // one stub read a record through the overlay
++	s       *Store
++	rs      *remoteStore
++	online  bool
++	keep    bool               // a collector exists that aborts what no later run continues
++	parts   chan struct{}      // one per upload buffer in use
++	headers map[[32]byte]int64 // optional immutable reachability interest
++	probed  atomic.Bool        // one stub read a record through the overlay
+ 
+ 	listed  sync.Once
+ 	uploads map[string]string // object key -> an open upload's id
+@@ -69999,6 +70135,8 @@
+ 		}
+ 		if !remoteReadIndexBuild {
+ 			ri = nil
++		} else if len(o.headers) > 0 {
++			ri = addRemoteAuthHeaders(ri, ob.files[i], entries[i], members[i].Offset, int64(id.offset)-packHeaderSize, o.headers)
+ 		}
+ 		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
+ 			IndexOffset: int64(id.offset), ObjectSize: ob.size, ObjectSHA256: sum}
+@@ -126835,6 +126973,12 @@
+ 		}
+ 		seen[rec.SHA] = true
+ 		if rec.Form == authFormDelta {
++			if len(rec.Pieces) > 0 {
++				c.seedRemoteAuthHeader(rec.Pieces[0])
++				if rec.Size >= authWindowMin && len(rec.Pieces) > 1 {
++					c.seedRemoteAuthHeader(rec.Pieces[len(rec.Pieces)-1])
++				}
++			}
+ 			q := newPieceSeq(c, rec.Pieces)
+ 			switch {
+ 			case top && whole:
+@@ -130702,6 +130846,9 @@
+ 	default:
+ 		a.res.AuthDeltas++
+ 	}
++	if a.res.authHeaders != nil {
++		noteRemoteAuthHeaders(rec, a.res.authHeaders)
++	}
+ 	a.res.AuthLogicalBytes += rec.Size
+ 	return int(rec.Depth), nil
+ }

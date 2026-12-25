@@ -1,0 +1,76 @@
+// remoteAuthHeaderIndex is an internal comparison control. Header data is
+// optional, bounded and derived from already-proven pack bytes.
+var remoteAuthHeaderIndex = true
+
+const remoteAuthHeaderBudget = 64 << 10
+
+// The first piece of a delta may contain a header; for windowed deltas a
+// small final piece may contain their table/trailer. This is only a hint.
+// No new reads or references are admitted by the mark.
+func noteRemoteAuthHeaders(rec *authRecord, out map[[32]byte]int64) {
+ if rec.Form != authFormDelta || len(rec.Pieces)==0{return}
+ p:=rec.Pieces[0]
+ if p.Len>0&&p.Len<=remoteAuthHeaderBudget{out[p.SHA]=p.Len}
+ if rec.Size>=authWindowMin&&len(rec.Pieces)>1{q:=rec.Pieces[len(rec.Pieces)-1];if q.Len>0&&q.Len<=4096{out[q.SHA]=q.Len}}
+}
+
+// addRemoteAuthHeaders keeps every standard index entry intact and adds only
+// complete verified ordinary pieces at previously unindexed offsets. The
+// existing whole-record kind remains readable by older parsers, which simply
+// do not use it for ordinary records. If the optional data cannot fit or
+// cannot be independently decoded, retain the original index.
+func addRemoteAuthHeaders(old []byte, f io.ReaderAt, entries []packEntry, objectOffset, capacity int64, hints map[[32]byte]int64) []byte {
+ if capacity<=int64(len(old))||len(hints)==0{return old}
+ log,align:=remoteRawBlockLog,(-objectOffset)&((int64(1)<<remoteRawBlockLog)-1)
+ var rows []remoteReadEntry
+ if len(old)>0 {
+  ri,e:=parseRemoteReadIndex(old);if e!=nil{return old}
+  rows=slices.Clone(ri.entries);log,align=ri.rawLog,ri.align
+ }
+ occupied:=make(map[uint64]bool,len(rows));for _,r:=range rows{occupied[r.off]=true}
+ base:=int64(len(old));if base==0{base=remoteReadIndexHeader}
+ added:=int64(0)
+ limit:=min(int64(remoteAuthHeaderBudget),capacity-base)
+ for _,e:=range entries{
+  if occupied[e.off]||isPackDict(e.codec)||hints[e.sha]!=int64(e.logical)||e.logical==0||e.logical>remoteAuthHeaderBudget||e.stored>remoteAuthHeaderBudget{continue}
+  need:=int64(remoteReadIndexEntry)+int64(e.logical)
+  if need>limit-added{continue}
+  stored:=make([]byte,e.stored)
+  if _,err:=f.ReadAt(stored,int64(e.off));err!=nil{continue}
+  data,err:=decodePackPayload(e.codec,stored,e.logical,e.sha,nil)
+  if err!=nil||len(data)!=int(e.logical)||sha256.Sum256(data)!=e.sha{continue}
+  rows=append(rows,remoteReadEntry{off:e.off,kind:remoteReadRecord,data:data})
+  occupied[e.off]=true;added+=need
+ }
+ if added==0{return old}
+ slices.SortFunc(rows,func(a,b remoteReadEntry)int{return cmp.Compare(a.off,b.off)})
+ head:=[]byte(remoteReadIndexMagic)
+ head=append(head,remoteReadIndexVersion,log,0,0)
+ head=binary.LittleEndian.AppendUint32(head,uint32(len(rows)))
+ head=binary.LittleEndian.AppendUint32(head,uint32(align))
+ for _,r:=range rows{
+  head=binary.LittleEndian.AppendUint64(head,r.off)
+  head=append(head,r.kind,0,0,0)
+  head=binary.LittleEndian.AppendUint32(head,uint32(len(r.data)))
+ }
+ for _,r:=range rows{head=append(head,r.data...)}
+ if int64(len(head))>capacity{return old}
+ return head
+}
+
+// seedRemoteAuthHeader uses optional index data only when the exact immutable
+// logical piece verifies against its own digest and length. A miss or any
+// damaged/unsupported index falls back to the normal remote planner and read.
+func (c *authCtx) seedRemoteAuthHeader(p authPiece) {
+ if !remoteAuthHeaderIndex||p.Len<=0||p.Len>remoteAuthHeaderBudget{return}
+ c.pmu.Lock();_,have:=c.pieces[p.SHA];c.pmu.Unlock();if have{return}
+ st:=c.s.packSnap();loc,ok:=st.lookup(p.SHA)
+ if !ok||int64(loc.logical)!=p.Len||isPackDict(loc.codec){return}
+ path:=st.packs[loc.pack].path
+ b:=remoteBodyAt(path);if b==nil{return}
+ ri:=b.readIndex(path);if ri==nil{return}
+ e,ok:=ri.find(loc.off)
+ if !ok||e.kind!=remoteReadRecord||int64(len(e.data))!=p.Len||sha256.Sum256(e.data)!=p.SHA{return}
+ c.keepPiece(p,e.data,true)
+}
+

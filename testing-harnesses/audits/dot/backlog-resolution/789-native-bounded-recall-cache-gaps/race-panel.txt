@@ -1,0 +1,47 @@
+=== RUN   TestBacklogNativeRecallLifecycle789
+=== RUN   TestBacklogNativeRecallLifecycle789/false
+    zeros3_backlog_recall_lifecycle789_test.go:183: native789 lifecycle corrupt=false packs=2 size=8395568 seeded=6560560 get_bytes=8126432 gets=2 wall=86.967811ms
+=== RUN   TestBacklogNativeRecallLifecycle789/true
+    zeros3_backlog_recall_lifecycle789_test.go:183: native789 lifecycle corrupt=true packs=2 size=8395568 seeded=6560560 get_bytes=8126432 gets=2 wall=88.423814ms
+--- PASS: TestBacklogNativeRecallLifecycle789 (3.15s)
+    --- PASS: TestBacklogNativeRecallLifecycle789/false (0.95s)
+    --- PASS: TestBacklogNativeRecallLifecycle789/true (2.12s)
+=== RUN   TestBacklogNativeRecallGaps789
+=== RUN   TestBacklogNativeRecallGaps789/go
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=none workers=1 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=33.486503ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=none workers=2 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=37.759313ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=middle workers=1 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=1 wall=36.08703ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=middle workers=2 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=2 wall=45.596696ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=islands workers=1 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=1 wall=39.131488ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=islands workers=2 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=2 wall=45.368328ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=fine workers=1 rep=0 bytes=4198736 seeded=3145728 get_requests=33 get_bytes=1053008 peak=1 wall=505.592139ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=2ms pattern=fine workers=2 rep=0 bytes=4198736 seeded=3145728 get_requests=33 get_bytes=1053008 peak=2 wall=131.576852ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=none workers=1 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=67.261329ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=none workers=2 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=50.252733ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=middle workers=1 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=1 wall=66.371705ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=middle workers=2 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=2 wall=45.437527ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=islands workers=1 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=1 wall=174.086555ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=islands workers=2 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=2 wall=106.189126ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=fine workers=1 rep=0 bytes=4198736 seeded=3145728 get_requests=1 get_bytes=4198736 peak=1 wall=58.949731ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=go rtt=20ms pattern=fine workers=2 rep=0 bytes=4198736 seeded=3145728 get_requests=1 get_bytes=4198736 peak=1 wall=70.761737ms
+=== RUN   TestBacklogNativeRecallGaps789/elf
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=none workers=1 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=50.944452ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=none workers=2 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=73.767883ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=middle workers=1 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=1 wall=46.312394ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=middle workers=2 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=2 wall=63.03277ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=islands workers=1 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=1 wall=41.163225ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=islands workers=2 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=2 wall=36.990376ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=fine workers=1 rep=0 bytes=4198736 seeded=3145728 get_requests=33 get_bytes=1053008 peak=1 wall=788.447482ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=2ms pattern=fine workers=2 rep=0 bytes=4198736 seeded=3145728 get_requests=33 get_bytes=1053008 peak=2 wall=93.46209ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=none workers=1 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=69.117175ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=none workers=2 rep=0 bytes=4198736 seeded=0 get_requests=1 get_bytes=4198736 peak=1 wall=56.781543ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=middle workers=1 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=1 wall=71.190512ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=middle workers=2 rep=0 bytes=4198736 seeded=2097152 get_requests=2 get_bytes=2101584 peak=2 wall=44.950027ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=islands workers=1 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=1 wall=169.871788ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=islands workers=2 rep=0 bytes=4198736 seeded=3281232 get_requests=7 get_bytes=917504 peak=2 wall=115.691461ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=fine workers=1 rep=0 bytes=4198736 seeded=3145728 get_requests=1 get_bytes=4198736 peak=1 wall=71.961726ms
+    zeros3_backlog_recallgaps789_test.go:200: native789 family=elf rtt=20ms pattern=fine workers=2 rep=0 bytes=4198736 seeded=3145728 get_requests=1 get_bytes=4198736 peak=1 wall=61.036776ms
+--- PASS: TestBacklogNativeRecallGaps789 (4.85s)
+    --- PASS: TestBacklogNativeRecallGaps789/go (2.27s)
+    --- PASS: TestBacklogNativeRecallGaps789/elf (2.58s)
+PASS

@@ -1,0 +1,30 @@
+// readCacheGaps fills the already coalesced, disjoint holes in a recall
+// scan window. A single additional worker hides one round trip while all
+// requests still pass through the shared remote/background semaphores.
+// The caller's complete pack proof is unchanged. No work outlives this call.
+func (r *remoteStore) readCacheGaps(ctx context.Context,key string,size int64,p []byte,off int64,runs [][2]int64)error{
+ ctx,cancel:=context.WithCancel(ctx)
+ defer cancel()
+ var next atomic.Int64
+ var first error
+ var once sync.Once
+ worker:=func(){
+  for ctx.Err()==nil {
+   i:=int(next.Add(1))-1
+   if i>=len(runs){return}
+   g:=runs[i]
+   if e:=r.getInto(ctx,key,size,off+g[0], [][]byte{p[g[0]:g[1]]},nil);e!=nil{
+    once.Do(func(){first=e;cancel()})
+    return
+   }
+  }
+ }
+ var wg sync.WaitGroup
+ wg.Add(1)
+ go func(){defer wg.Done();worker()}()
+ worker()
+ wg.Wait()
+ if first!=nil{return first}
+ return ctx.Err()
+}
+

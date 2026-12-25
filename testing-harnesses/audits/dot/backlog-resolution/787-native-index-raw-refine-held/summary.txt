@@ -1,0 +1,34 @@
+all n 60 actual_true 22 refined near 15
+stock MAE 0.0465 correct 53 fp 3 fn 4
+refined MAE 0.0326 correct 52 fp 4 fn 4
+chosen MAE 0.0442 correct 53 fp 4 fn 3
+real-go n 20 actual_true 4 refined near 3
+stock MAE 0.047 correct 18 fp 1 fn 1
+refined MAE 0.0293 correct 17 fp 2 fn 1
+chosen MAE 0.0466 correct 18 fp 1 fn 1
+real-cldr n 20 actual_true 10 refined near 7
+stock MAE 0.0532 correct 18 fp 1 fn 1
+refined MAE 0.0388 correct 16 fp 2 fn 2
+chosen MAE 0.0483 correct 17 fp 2 fn 1
+real-ts n 20 actual_true 8 refined near 5
+stock MAE 0.0393 correct 17 fp 1 fn 2
+refined MAE 0.0296 correct 19 fp 0 fn 1
+chosen MAE 0.0378 correct 18 fp 1 fn 1
+variable:true n 30 actual_true 12 refined near 7
+stock MAE 0.0444 correct 24 fp 2 fn 4
+refined MAE 0.0523 correct 25 fp 4 fn 1
+chosen MAE 0.0492 correct 25 fp 3 fn 2
+variable:false n 30 actual_true 10 refined near 8
+stock MAE 0.0486 correct 29 fp 1 fn 0
+refined MAE 0.0129 correct 27 fp 0 fn 3
+chosen MAE 0.0392 correct 28 fp 1 fn 1
+dead:true n 30 actual_true 15 refined near 9
+stock MAE 0.0368 correct 26 fp 2 fn 2
+refined MAE 0.0269 correct 27 fp 1 fn 2
+chosen MAE 0.0376 correct 26 fp 3 fn 1
+dead:false n 30 actual_true 7 refined near 6
+stock MAE 0.0562 correct 27 fp 1 fn 2
+refined MAE 0.0383 correct 25 fp 3 fn 2
+chosen MAE 0.0509 correct 27 fp 1 fn 2
+sample medians 29184.0 99584.0 times 0.8371845 3.2215565
+raw pack mismatch 0

@@ -1,0 +1,41 @@
+=== RUN   TestBacklogEnvRemote786
+=== RUN   TestBacklogEnvRemote786/go-xd
+    zeros3_backlog_envremote786_test.go:185: envremote786 family=go-xd offload_objects=1 local_header_bytes=0 remote_header_bytes=37813 carrier_bytes=37887
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=0 rep=0 wire_gets=3 wire_bytes=81920 open=6.628273ms wall=19.740963ms fetched=69200
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=1 rep=0 wire_gets=2 wire_bytes=49152 open=350.63µs wall=5.066209ms fetched=23282
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=1 rep=1 wire_gets=2 wire_bytes=65536 open=306.422µs wall=6.656165ms fetched=65536
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=0 rep=1 wire_gets=3 wire_bytes=98304 open=3.982187ms wall=12.027506ms fetched=111454
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=0 rep=2 wire_gets=3 wire_bytes=114688 open=3.959081ms wall=10.8458ms fetched=102095
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=1 rep=2 wire_gets=3 wire_bytes=98304 open=231.69µs wall=6.883439ms fetched=79334
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=1 rep=3 wire_gets=3 wire_bytes=98304 open=115.154µs wall=7.588354ms fetched=89821
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=2ms mode=0 rep=3 wire_gets=3 wire_bytes=114688 open=3.417909ms wall=9.74353ms fetched=112582
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=0 rep=0 wire_gets=3 wire_bytes=81920 open=21.234273ms wall=64.974679ms fetched=69200
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=1 rep=0 wire_gets=2 wire_bytes=49152 open=130.747µs wall=22.36714ms fetched=23282
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=1 rep=1 wire_gets=2 wire_bytes=65536 open=367.896µs wall=22.708417ms fetched=65536
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=0 rep=1 wire_gets=3 wire_bytes=98304 open=21.677153ms wall=65.912255ms fetched=111454
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=0 rep=2 wire_gets=3 wire_bytes=114688 open=21.55941ms wall=66.998572ms fetched=102095
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=1 rep=2 wire_gets=3 wire_bytes=98304 open=118.329µs wall=42.949194ms fetched=79334
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=1 rep=3 wire_gets=3 wire_bytes=98304 open=127.072µs wall=44.903217ms fetched=89821
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=go-xd rtt=20ms mode=0 rep=3 wire_gets=3 wire_bytes=114688 open=42.477046ms wall=300.958349ms fetched=112582
+=== RUN   TestBacklogEnvRemote786/elf-windowed
+    zeros3_backlog_envremote786_test.go:185: envremote786 family=elf-windowed offload_objects=8 local_header_bytes=0 remote_header_bytes=3996 carrier_bytes=4102
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=0 rep=0 wire_gets=5 wire_bytes=180224 open=13.103628ms wall=20.674585ms fetched=68116
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=1 rep=0 wire_gets=6 wire_bytes=196608 open=968.693µs wall=14.529432ms fetched=64120
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=1 rep=1 wire_gets=6 wire_bytes=245760 open=1.251931ms wall=17.047015ms fetched=177035
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=0 rep=1 wire_gets=6 wire_bytes=262144 open=4.27358ms wall=17.818204ms fetched=181031
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=0 rep=2 wire_gets=7 wire_bytes=262144 open=3.493778ms wall=17.293793ms fetched=90604
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=1 rep=2 wire_gets=6 wire_bytes=262144 open=567.137µs wall=13.864688ms fetched=86608
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=1 rep=3 wire_gets=8 wire_bytes=229376 open=876.484µs wall=25.274783ms fetched=106580
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=2ms mode=0 rep=3 wire_gets=8 wire_bytes=245760 open=3.533343ms wall=21.480873ms fetched=110576
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=0 rep=0 wire_gets=6 wire_bytes=212992 open=22.779799ms wall=44.825774ms fetched=68116
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=1 rep=0 wire_gets=6 wire_bytes=196608 open=485.744µs wall=45.147672ms fetched=64120
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=1 rep=1 wire_gets=6 wire_bytes=245760 open=734.419µs wall=70.449801ms fetched=177035
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=0 rep=1 wire_gets=6 wire_bytes=262144 open=21.58505ms wall=90.702152ms fetched=181031
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=0 rep=2 wire_gets=7 wire_bytes=262144 open=21.535145ms wall=110.816366ms fetched=90604
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=1 rep=2 wire_gets=6 wire_bytes=262144 open=281.836µs wall=67.165064ms fetched=86608
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=1 rep=3 wire_gets=7 wire_bytes=262144 open=330.98µs wall=90.736544ms fetched=106580
+    zeros3_backlog_envremote786_test.go:239: envremote786 family=elf-windowed rtt=20ms mode=0 rep=3 wire_gets=8 wire_bytes=245760 open=22.239242ms wall=133.017621ms fetched=110576
+--- PASS: TestBacklogEnvRemote786 (45.97s)
+    --- PASS: TestBacklogEnvRemote786/go-xd (10.33s)
+    --- PASS: TestBacklogEnvRemote786/elf-windowed (35.65s)
+PASS

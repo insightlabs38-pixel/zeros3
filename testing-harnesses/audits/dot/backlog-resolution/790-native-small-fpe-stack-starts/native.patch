@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "181ce79646a6a997609303765de7a373b5ca17674b99031be0c0b877813f6939"
+ 
+ // END rgProducerSource
+ 
+@@ -166102,16 +166102,28 @@
+ 		raw = append(raw, byte(acc))
+ 	}
+ 	f := ncNumcore_normFreqs(cnt)
+-	tab, err := ncNumcore_newTab(f)
+-	if err != nil {
+-		return nil, false
++	var smallStarts [256]uint16
++	var starts []uint16
++	if n <= 4096 {
++		// On small restart windows a decoder slot table costs much more
++		// than the cumulative starts the encoder actually needs.
++		starts = smallStarts[:len(f)]
++		if ncNumcore_encodeStarts(f, starts) != nil {
++			return nil, false
++		}
++	} else {
++		tab, err := ncNumcore_newTab(f)
++		if err != nil {
++			return nil, false
++		}
++		starts = tab.start
+ 	}
+ 	out := ncNumcore_appendFreqs(nil, f)
+ 	out = binary.AppendUvarint(out, uint64(len(raw)))
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+ 		s := int(syms[i])
+-		enc.put(i&1, uint32(tab.freq[s]), uint32(tab.start[s]))
++		enc.put(i&1, uint32(f[s]), uint32(starts[s]))
+ 	}
+ 	out = append(out, enc.finish()...)
+ 	return append(out, raw...), true
+@@ -167291,6 +167303,26 @@
+ 	return f
+ }
+ 
++// ncNumcore_encodeStarts writes cumulative frequencies into caller-owned
++// storage. Encoders do not need a decoder slot table or table object.
++func ncNumcore_encodeStarts(freq, starts []uint16) error {
++	if len(starts) < len(freq) {
++		return ncNumcoreErrCorrupt
++	}
++	total := 0
++	for i, f := range freq {
++		starts[i] = uint16(total)
++		total += int(f)
++		if total > ncNumcore_ransM {
++			return ncNumcoreErrCorrupt
++		}
++	}
++	if total != ncNumcore_ransM && total != 0 {
++		return ncNumcoreErrCorrupt
++	}
++	return nil
++}
++
+ func ncNumcore_newTab(freq []uint16) (*ncNumcore_ransTab, error) {
+ 	t := &ncNumcore_ransTab{freq: freq, start: make([]uint16, len(freq)+1), dec: make([]uint16, ncNumcore_ransM)}
+ 	s := 0

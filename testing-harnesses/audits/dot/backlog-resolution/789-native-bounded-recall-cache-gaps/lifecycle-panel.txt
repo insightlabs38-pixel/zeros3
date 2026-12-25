@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeRecallLifecycle789
+=== RUN   TestBacklogNativeRecallLifecycle789/false
+    zeros3_backlog_recall_lifecycle789_test.go:210: native789 lifecycle corrupt=false packs=2 size=8395568 seeded=6560560 get_bytes=1834976 gets=14 wall=24.033471ms
+=== RUN   TestBacklogNativeRecallLifecycle789/true
+    zeros3_backlog_recall_lifecycle789_test.go:210: native789 lifecycle corrupt=true packs=2 size=8395568 seeded=6560560 get_bytes=6030112 gets=16 wall=89.86681ms
+--- PASS: TestBacklogNativeRecallLifecycle789 (0.67s)
+    --- PASS: TestBacklogNativeRecallLifecycle789/false (0.27s)
+    --- PASS: TestBacklogNativeRecallLifecycle789/true (0.36s)
+PASS

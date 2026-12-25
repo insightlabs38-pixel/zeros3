@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeProjJump792
+=== RUN   TestBacklogNativeProjJump792/n11953/d0
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=0 mirror=false stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=0 mirror=true stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+=== RUN   TestBacklogNativeProjJump792/n11953/d1
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=1 mirror=false stock_rounds=8 native_rounds=7 stock_wire=2125 native_wire=3705
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=1 mirror=true stock_rounds=8 native_rounds=7 stock_wire=2157 native_wire=3737
+=== RUN   TestBacklogNativeProjJump792/n11953/d4
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=4 mirror=false stock_rounds=8 native_rounds=7 stock_wire=4321 native_wire=5511
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=4 mirror=true stock_rounds=8 native_rounds=7 stock_wire=4449 native_wire=5639
+=== RUN   TestBacklogNativeProjJump792/n11953/d32
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=32 mirror=false stock_rounds=8 native_rounds=7 stock_wire=22126 native_wire=22016
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=32 mirror=true stock_rounds=8 native_rounds=7 stock_wire=23150 native_wire=23040
+=== RUN   TestBacklogNativeProjJump792/n11953/d256
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=256 mirror=false stock_rounds=8 native_rounds=7 stock_wire=141073 native_wire=140833
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=256 mirror=true stock_rounds=8 native_rounds=7 stock_wire=149265 native_wire=149025
+=== RUN   TestBacklogNativeProjJump792/n11953/d2048
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=2048 mirror=false stock_rounds=8 native_rounds=7 stock_wire=839958 native_wire=839718
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=2048 mirror=true stock_rounds=8 native_rounds=7 stock_wire=905494 native_wire=905254
+=== RUN   TestBacklogNativeProjJump792/n100000/d0
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=0 mirror=false stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=0 mirror=true stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+=== RUN   TestBacklogNativeProjJump792/n100000/d1
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=1 mirror=false stock_rounds=8 native_rounds=7 stock_wire=2207 native_wire=3787
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=1 mirror=true stock_rounds=8 native_rounds=7 stock_wire=2239 native_wire=3819
+=== RUN   TestBacklogNativeProjJump792/n100000/d4
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=4 mirror=false stock_rounds=8 native_rounds=7 stock_wire=4283 native_wire=5603
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=4 mirror=true stock_rounds=8 native_rounds=7 stock_wire=4411 native_wire=5731
+=== RUN   TestBacklogNativeProjJump792/n100000/d32
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=32 mirror=false stock_rounds=8 native_rounds=7 stock_wire=24661 native_wire=24681
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=32 mirror=true stock_rounds=8 native_rounds=7 stock_wire=25685 native_wire=25705
+=== RUN   TestBacklogNativeProjJump792/n100000/d256
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=256 mirror=false stock_rounds=8 native_rounds=7 stock_wire=157276 native_wire=157036
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=256 mirror=true stock_rounds=8 native_rounds=7 stock_wire=165468 native_wire=165228
+=== RUN   TestBacklogNativeProjJump792/n100000/d2048
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=2048 mirror=false stock_rounds=8 native_rounds=7 stock_wire=961974 native_wire=961734
+    zeros3_backlog_projjump792_test.go:238: local792 n=100000 d=2048 mirror=true stock_rounds=8 native_rounds=7 stock_wire=1027510 native_wire=1027270
+--- PASS: TestBacklogNativeProjJump792 (8.01s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d0 (0.06s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d1 (0.04s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d4 (0.05s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d32 (0.05s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d256 (0.08s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d2048 (0.21s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d0 (0.32s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d1 (0.30s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d4 (1.31s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d32 (0.35s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d256 (0.34s)
+    --- PASS: TestBacklogNativeProjJump792/n100000/d2048 (0.60s)
+PASS

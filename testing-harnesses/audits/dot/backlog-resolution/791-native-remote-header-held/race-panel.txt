@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeRemoteHeader791
+=== RUN   TestBacklogNativeRemoteHeader791/go-xd
+    zeros3_backlog_remoteheader791_test.go:195: remoteheader791 family=go-xd offload_objects=1 local_header_bytes=0 remote_header_bytes=37813 indexed_pieces=1 reference_carrier_bytes=14695
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=go-xd rtt=2ms mode=0 rep=0 wire_gets=3 wire_bytes=81920 open=6.045961ms wall=50.117778ms fetched=69200
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=go-xd rtt=2ms mode=1 rep=0 wire_gets=3 wire_bytes=65536 open=6.358883ms wall=25.504587ms fetched=54544
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=go-xd rtt=20ms mode=0 rep=0 wire_gets=3 wire_bytes=81920 open=23.891871ms wall=83.374451ms fetched=69200
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=go-xd rtt=20ms mode=1 rep=0 wire_gets=3 wire_bytes=65536 open=22.829056ms wall=81.990552ms fetched=54544
+=== RUN   TestBacklogNativeRemoteHeader791/elf-windowed
+    zeros3_backlog_remoteheader791_test.go:195: remoteheader791 family=elf-windowed offload_objects=8 local_header_bytes=0 remote_header_bytes=3996 indexed_pieces=3 reference_carrier_bytes=4102
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=elf-windowed rtt=2ms mode=0 rep=0 wire_gets=5 wire_bytes=180224 open=7.664756ms wall=28.114813ms fetched=68116
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=elf-windowed rtt=2ms mode=1 rep=0 wire_gets=6 wire_bytes=196608 open=1.082345ms wall=28.832363ms fetched=64120
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=elf-windowed rtt=20ms mode=0 rep=0 wire_gets=6 wire_bytes=212992 open=24.407159ms wall=61.910618ms fetched=68116
+    zeros3_backlog_remoteheader791_test.go:245: remoteheader791 family=elf-windowed rtt=20ms mode=1 rep=0 wire_gets=6 wire_bytes=196608 open=1.519405ms wall=58.514162ms fetched=64120
+--- PASS: TestBacklogNativeRemoteHeader791 (579.69s)
+    --- PASS: TestBacklogNativeRemoteHeader791/go-xd (95.22s)
+    --- PASS: TestBacklogNativeRemoteHeader791/elf-windowed (484.47s)
+=== RUN   TestBacklogNativeRemoteHeaderIndex791
+--- PASS: TestBacklogNativeRemoteHeaderIndex791 (0.06s)
+PASS
