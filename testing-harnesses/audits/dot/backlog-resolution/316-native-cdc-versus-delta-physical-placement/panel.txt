@@ -1,0 +1,48 @@
+=== RUN   TestBacklogPack316
+=== RUN   TestBacklogPack316/cert-manager
+=== RUN   TestBacklogPack316/cert-manager/false
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=false root=0 bytes=948395 sha=4f5564417796742912c8a59a03ff75cb90a4725ee6a71cbd85e51b161684ac6c
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=false root=1 bytes=952239 sha=fe5b6ed2e390666c7e3d3546321d715b7d3abba66860ac29c9de45f567b7184d
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=false root=2 bytes=1010420 sha=f2c2d13fa4737b34fb9739e5623ca507b4d20e38dfbe144e90ab9b6cfc1f197b
+    zeros3_backlog_pack316_test.go:155: family=cert-manager delta=false applied=0 optimizer_component=0 actual_pack=92834 pack_records=30 packs=1 ref_records=8 ref_payload=75209 relative_records=21 relative_payload=15208 total_alloc=2945024->122880 total_logical=2918777->98555 optimizer_cpu=0s settle_cpu=1.405552s whole_cpu=16.834ms ranges_cpu=12.456ms codec_payloads raw=297 deflate=0 static=0
+=== RUN   TestBacklogPack316/cert-manager/true
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=true root=0 bytes=948395 sha=4f5564417796742912c8a59a03ff75cb90a4725ee6a71cbd85e51b161684ac6c
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=true root=1 bytes=952239 sha=fe5b6ed2e390666c7e3d3546321d715b7d3abba66860ac29c9de45f567b7184d
+    zeros3_backlog_pack316_test.go:51: family=cert-manager delta=true root=2 bytes=1010420 sha=f2c2d13fa4737b34fb9739e5623ca507b4d20e38dfbe144e90ab9b6cfc1f197b
+    zeros3_backlog_pack316_test.go:155: family=cert-manager delta=true applied=2 optimizer_component=140700 actual_pack=87358 pack_records=18 packs=2 ref_records=3 ref_payload=22413 relative_records=7 relative_payload=23056 total_alloc=2945024->245760 total_logical=2918777->196013 optimizer_cpu=614.868ms settle_cpu=145.155ms whole_cpu=10.945ms ranges_cpu=8.388ms codec_payloads raw=40505 deflate=0 static=0
+=== RUN   TestBacklogPack316/prometheus
+=== RUN   TestBacklogPack316/prometheus/false
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=false root=0 bytes=3893905 sha=fcd08834e0b34942ebf63defb055e395db95cf8bf268db7e94c8e84d47d14014
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=false root=1 bytes=3906182 sha=13fa012b8def62cbdd6e560e96884892f9c91c8507195afefbc2ebdfee2bc395
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=false root=2 bytes=4020495 sha=285195434296940a0dbf6d6591537e78196dd2ffc4fbd979cadb49b805f92deb
+    zeros3_backlog_pack316_test.go:155: family=prometheus delta=false applied=0 optimizer_component=0 actual_pack=215142 pack_records=92 packs=1 ref_records=19 ref_payload=165171 relative_records=70 relative_payload=40628 total_alloc=10563584->245760 total_logical=10528951->220866 optimizer_cpu=0s settle_cpu=627.132ms whole_cpu=22.228ms ranges_cpu=10.952ms codec_payloads raw=0 deflate=3007 static=0
+=== RUN   TestBacklogPack316/prometheus/true
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=true root=0 bytes=3893905 sha=fcd08834e0b34942ebf63defb055e395db95cf8bf268db7e94c8e84d47d14014
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=true root=1 bytes=3906182 sha=13fa012b8def62cbdd6e560e96884892f9c91c8507195afefbc2ebdfee2bc395
+    zeros3_backlog_pack316_test.go:51: family=prometheus delta=true root=2 bytes=4020495 sha=285195434296940a0dbf6d6591537e78196dd2ffc4fbd979cadb49b805f92deb
+    zeros3_backlog_pack316_test.go:155: family=prometheus delta=true applied=2 optimizer_component=385828 actual_pack=190138 pack_records=40 packs=2 ref_records=9 ref_payload=89176 relative_records=23 relative_payload=60385 total_alloc=10563584->331776 total_logical=10528951->282021 optimizer_cpu=511.347ms settle_cpu=1.192602s whole_cpu=38.034ms ranges_cpu=4.264ms codec_payloads raw=34691 deflate=3006 static=0
+=== RUN   TestBacklogPack316/formatjs
+    zeros3_backlog_pack316_test.go:33: /workspace/scratch/59970b1bf780/zeros3-recovery/ref64-structured/formatjs-locale/01 <nil>
+=== RUN   TestBacklogPack316/gateway
+=== RUN   TestBacklogPack316/gateway/false
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=false root=0 bytes=1614183 sha=5d5592a6f981268d077749ea9e2c4a7307ac0fed62bcd98077a0aae90733d5c1
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=false root=1 bytes=2307685 sha=fd5e8756e0a8b107ac34f83243387ef31283bcf4f20ac7b2beefcfc93fd87fa7
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=false root=2 bytes=2743509 sha=d49ac13d3a30568e17bb8714e8e083e42f1cec59fb0a238944d4c9b219a0de7e
+    zeros3_backlog_pack316_test.go:155: family=gateway delta=false applied=0 optimizer_component=0 actual_pack=125298 pack_records=69 packs=1 ref_records=9 ref_payload=94986 relative_records=57 relative_payload=23036 total_alloc=6012928->155648 total_logical=5982757->131021 optimizer_cpu=0s settle_cpu=434.374ms whole_cpu=11.575ms ranges_cpu=7.983ms codec_payloads raw=693 deflate=1811 static=0
+=== RUN   TestBacklogPack316/gateway/true
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=true root=0 bytes=1614183 sha=5d5592a6f981268d077749ea9e2c4a7307ac0fed62bcd98077a0aae90733d5c1
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=true root=1 bytes=2307685 sha=fd5e8756e0a8b107ac34f83243387ef31283bcf4f20ac7b2beefcfc93fd87fa7
+    zeros3_backlog_pack316_test.go:51: family=gateway delta=true root=2 bytes=2743509 sha=d49ac13d3a30568e17bb8714e8e083e42f1cec59fb0a238944d4c9b219a0de7e
+    zeros3_backlog_pack316_test.go:155: family=gateway delta=true applied=2 optimizer_component=325252 actual_pack=167458 pack_records=34 packs=2 ref_records=5 ref_payload=53944 relative_records=15 relative_payload=13363 total_alloc=6012928->315392 total_logical=5982757->262991 optimizer_cpu=577.202ms settle_cpu=214.562ms whole_cpu=22.21ms ranges_cpu=8.383ms codec_payloads raw=95868 deflate=1811 static=0
+--- FAIL: TestBacklogPack316 (4.84s)
+    --- PASS: TestBacklogPack316/cert-manager (1.82s)
+        --- PASS: TestBacklogPack316/cert-manager/false (1.19s)
+        --- PASS: TestBacklogPack316/cert-manager/true (0.62s)
+    --- PASS: TestBacklogPack316/prometheus (2.04s)
+        --- PASS: TestBacklogPack316/prometheus/false (0.61s)
+        --- PASS: TestBacklogPack316/prometheus/true (1.38s)
+    --- FAIL: TestBacklogPack316/formatjs (0.00s)
+    --- PASS: TestBacklogPack316/gateway (0.97s)
+        --- PASS: TestBacklogPack316/gateway/false (0.35s)
+        --- PASS: TestBacklogPack316/gateway/true (0.59s)
+FAIL
