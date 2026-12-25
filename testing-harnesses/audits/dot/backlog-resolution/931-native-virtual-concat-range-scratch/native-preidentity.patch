@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111203,7 +111203,10 @@
+ // digest is not re-checked (this is a range, not the whole component).
+ func concatLargeRange(c *repCall, m *repMember, pos, off, end int64, w io.Writer) error {
+ 	lo, hi := max(off-pos, 0), min(end-pos, m.Size)
+-	buf := make([]byte, 64<<10)
++	if lo >= hi {
++		return nil
++	}
++	buf := make([]byte, min(hi-lo, 64<<10))
+ 	for at := lo; at < hi; {
+ 		n := int(min(int64(len(buf)), hi-at))
+ 		if err := repReadFull(c.env.Src, m.SHA, buf[:n], at); err != nil {
