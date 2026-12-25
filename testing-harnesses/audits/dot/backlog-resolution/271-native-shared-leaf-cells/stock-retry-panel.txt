@@ -1,0 +1,15 @@
+=== RUN   TestBacklogGraph271SharedLeaves
+=== RUN   TestBacklogGraph271SharedLeaves/real-cldr-crd-concat
+    zeros3_backlog_graph271_native_test.go:154: family=real-cldr-crd-concat epoch=0 pruned=0 graph_reads=18 wall=547.206µs alloc=571880 objects=1811
+    zeros3_backlog_graph271_native_test.go:154: family=real-cldr-crd-concat epoch=1 pruned=0 graph_reads=16 wall=692.315µs alloc=522160 objects=1751
+    zeros3_backlog_graph271_native_test.go:154: family=real-cldr-crd-concat epoch=2 pruned=0 graph_reads=16 wall=532.754µs alloc=536392 objects=1775
+    zeros3_backlog_graph271_native_test.go:154: family=real-cldr-crd-concat epoch=3 pruned=0 graph_reads=17 wall=434.516µs alloc=564632 objects=1832
+=== RUN   TestBacklogGraph271SharedLeaves/zeros3
+    zeros3_backlog_graph271_native_test.go:154: family=zeros3 epoch=0 pruned=0 graph_reads=18 wall=1.704063ms alloc=2809776 objects=2595
+    zeros3_backlog_graph271_native_test.go:154: family=zeros3 epoch=1 pruned=0 graph_reads=19 wall=2.13366ms alloc=2950448 objects=2648
+    zeros3_backlog_graph271_native_test.go:154: family=zeros3 epoch=2 pruned=0 graph_reads=18 wall=1.566714ms alloc=2872056 objects=2632
+    zeros3_backlog_graph271_native_test.go:154: family=zeros3 epoch=3 pruned=0 graph_reads=16 wall=1.660466ms alloc=2558336 objects=2524
+--- PASS: TestBacklogGraph271SharedLeaves (3.24s)
+    --- PASS: TestBacklogGraph271SharedLeaves/real-cldr-crd-concat (0.59s)
+    --- PASS: TestBacklogGraph271SharedLeaves/zeros3 (2.64s)
+PASS
