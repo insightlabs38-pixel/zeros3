@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"context"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -598,4 +600,93 @@ func FuzzDF191History(f *testing.F) {
 			t.Fatalf("%v", err)
 		}
 	})
+}
+
+// TestDF191Owner: an owner that was deleted comes back whole into the store it came from while a neighbour goes on, and
+// goes to another serving store under other bucket names, also after a cut between its buckets.
+func TestDF191Owner(t *testing.T) {
+	rng := rand.New(rand.NewPCG(191, 5))
+	s := OpenStoreT(t, filepath.Join(t.TempDir(), "s"))
+	shared := df150Bytes(rng, 100_000)
+	_, roots := df184Owner(t, s, rng, "alpha", shared)
+	_, other := df184Owner(t, s, rng, "beta", shared)
+	docs, small := "alpha-docs", "alpha.small"
+	for i := range 5 {
+		_, err := s.PutObject(docs, "a/03", []byte(fmt.Sprint("version ", i)), "", nil)
+		mustOK(t, err)
+		_, err = s.PutObject(small, "k", []byte(fmt.Sprint("version ", i)), "", nil)
+		mustOK(t, err)
+	}
+	bin := buildZeros3Binary(t)
+	run := func(p *df181Pair, ok bool, args ...string) string {
+		t.Helper()
+		args = append([]string{"owner", args[0], "-endpoint", p.cb.Endpoint, "-access-key", p.cb.Creds.AccessKeyID, "-secret-key", p.cb.Creds.SecretAccessKey, "-region", p.cb.Region}, args[1:]...)
+		b, err := exec.Command(bin, args...).CombinedOutput()
+		if (err == nil) != ok {
+			t.Fatalf("%v: %v\n%s", args, err, b)
+		}
+		return string(b)
+	}
+	p := df181Servers(t, s, s)
+	name := filepath.Join(t.TempDir(), "alpha.tar")
+	run(p, true, "archive", "-compression", "gzip", "-out", name, "alpha")
+	want, rest := df184State(t, s, roots, nil), df184State(t, s, other, nil)
+	rows := map[string][]string{docs: df187Versions(t, s, docs), small: df187Versions(t, s, small)}
+	if got := run(p, false, "restore", name); !strings.Contains(got, "is attached") {
+		t.Fatal(got)
+	}
+	run(p, true, "delete", "alpha")
+	zero := 0
+	pr, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: docs, KeepLast: &zero})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&pr))
+
+	histories := 0 // the client is cut after the first bucket
+	p.block = func(r *http.Request) bool {
+		if r.URL.Path == zeros3RootHistoryPath && r.URL.RawQuery == "" {
+			histories++
+		}
+		return histories > 1
+	}
+	run(p, false, "restore", name)
+	p.block = nil
+	if n := b2i(s.HeadBucket(docs) == nil) + b2i(s.HeadBucket(small) == nil); n != 1 {
+		t.Fatalf("%d buckets after the cut", n)
+	}
+	if got := run(p, true, "restore", name); !strings.Contains(got, `"state": "attached"`) {
+		t.Fatal(got)
+	}
+	same := func(s *Store, rename map[string]string) {
+		t.Helper()
+		there, back := slices.Clone(roots), map[string]string{}
+		for old, n := range rename {
+			there[slices.Index(there, "bucket:"+old)], back[n] = "bucket:"+n, old
+		}
+		df184Same(t, "alpha", df184State(t, s, there, back), want)
+		for b, l := range rows {
+			if got := df187Versions(t, s, cmp.Or(rename[b], b)); !slices.Equal(got, l) {
+				t.Fatalf("%s: %d versions, want %d", b, len(got), len(l))
+			}
+		}
+	}
+	same(s, nil)
+	df184Same(t, "beta", df184State(t, s, other, nil), rest)
+
+	q, _, _ := df191Dest(t, false)
+	mustOK(t, q.b.CreateBucket(small)) // somebody else's
+	if got := run(q, false, "restore", name); !strings.Contains(got, "has a bucket "+small) {
+		t.Fatal(got)
+	}
+	if got := run(q, false, "restore", "-detached", name); !strings.Contains(got, "older versions") {
+		t.Fatal(got)
+	}
+	run(q, true, "restore", "-rename", small+"=renamed", name)
+	same(q.b, map[string]string{small: "renamed"})
+	q, _, _ = df191Dest(t, false)
+	run(q, true, "restore", "-detached", "-drop-history", name)
+	if q.b.HeadBucket(docs) == nil {
+		t.Fatal("a detached owner has a bucket")
+	}
+	df184Do(t, q.b, OwnerRequest{Op: "attach", Owner: "alpha"})
+	df184Same(t, "attached later", df184State(t, q.b, roots, nil), want)
 }

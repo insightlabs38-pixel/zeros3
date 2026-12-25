@@ -109554,7 +109554,26 @@ func runBundleImport(args []string) {
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
 	representations := fs.String("representations", "off", "optional representations: off, shadow or prefer")
 	pages := fs.Bool("snapshot-pages", false, "publish the imported descriptor over shared immutable pages (research)")
+	online := restoreFlags(fs)
 	fs.Parse(args)
+	if cfg, ok := online(); ok {
+		// Volumes and trees too, and a delta with its bases as further files: they are opened together.
+		names := fs.Args()
+		if *in != "" {
+			names = append(names, *in)
+		}
+		err := validateWorkers(cfg.Workers)
+		var res RestoreResult
+		if err == nil {
+			res, err = restoreFiles(cfg, names)
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: bundle import failed: %v\n", err)
+			os.Exit(1)
+		}
+		printBundleJSON(res)
+		return
+	}
 	if *in == "" {
 		fmt.Fprintln(os.Stderr, "zeros3: bundle import: -in is required")
 		os.Exit(2)
@@ -229183,7 +229202,7 @@ func ownRootKind(kind string) *rootKind {
 
 // ---- operations -------------------------------------------------------------------
 
-// OwnerRequest is one operation: create, rename, adopt, release, checkpoint, detach, attach or delete.
+// OwnerRequest is one operation: create, rename, adopt, release, checkpoint, detach, attach, restored or delete.
 type OwnerRequest struct {
 	Version int    `json:"version"`
 	Op      string `json:"op"`
@@ -229201,6 +229220,8 @@ type OwnerRequest struct {
 	// Rename gives buckets other names as they are attached.
 	Rename map[string]string `json:"rename,omitempty"`
 	Plan   bool              `json:"plan,omitempty"` // delete: only say what would go, and what is in the way
+	// Detached: restored, but not to be attached.
+	Detached bool `json:"detached,omitempty"`
 }
 
 // OwnerRoot is a root as an owner's report lists it.
@@ -229455,6 +229476,8 @@ func (s *Store) OwnerDo(q OwnerRequest) (*OwnerReport, error) {
 		if err = want(ownerDetached, ownerDetaching, ownerAttaching); err == nil {
 			err = s.ownAttach(o, q.Rename)
 		}
+	case "restored":
+		err = s.ownRestored(o, q)
 	case "delete":
 		return s.ownDelete(o, q.Plan)
 	default:
@@ -230142,19 +230165,92 @@ func (s *Store) captureNames() (map[string][]archiveRoot, error) {
 	return out, nil
 }
 
-// ownRestore imports an owner from archives and attaches it. A rerun goes on.
-func (s *Store) ownRestore(from *Store, x string, rename map[string]string, detached, dropHistory bool) (*OwnerReport, error) {
-	if err := from.ownReady(); err != nil {
+// ownOnly finds the owner x of open archives, or the only one if x is empty.
+func (s *Store) ownOnly(x string) (*owner, error) {
+	if err := s.ownReady(); err != nil {
 		return nil, err
 	}
 	if x == "" {
-		if l := slices.Collect(maps.Keys(from.owners.byID)); len(l) == 1 {
+		if l := slices.Collect(maps.Keys(s.owners.byID)); len(l) == 1 {
 			x = l[0]
 		} else {
 			return nil, ownErr("the files hold %d owners: name one", len(l))
 		}
 	}
-	src, err := from.ownFind(x)
+	return s.ownFind(x)
+}
+
+// ownParts are the roots of an owner in open archives in the order in which a store takes them: its record after what
+// that names, then the buckets with their versions, so that what attach publishes is there already. room says whether the
+// store has room for a root, a bucket under its new name.
+func (s *Store) ownParts(src *owner, rename map[string]string, detached, dropHistory bool, room func(k ownKey, name string, row *ownRow) error) ([3][]archiveRoot, error) {
+	var parts [3][]archiveRoot
+	need := map[ownKey]bool{{"tree", src.rec.ID}: true}
+	keys, rows := s.ownRows(src, "")
+	for _, k := range keys {
+		n := k.id
+		if k.kind != "bucket" {
+			need[k] = true
+		} else {
+			n = cmp.Or(rename[k.id], k.id)
+			if h := s.ownHistory(rows[k].Snapshot); h != nil && !dropHistory {
+				if detached {
+					return parts, ownErr("%s has older versions, which only an attached owner has room for: restore it attached, or -drop-history", k)
+				}
+				x, err := s.bundles.scope(h.ID)
+				if err != nil {
+					return parts, err
+				}
+				h.scope = x.in(n)
+				parts[2] = append(parts[2], *h)
+			}
+			if rows[k].Snapshot == "" || !s.ownLive(ownKey{"snapshot", rows[k].Snapshot}, nil) {
+				return parts, ownErr("the files lack the checkpoint of %s", k)
+			}
+		}
+		if err := room(k, n, rows[k]); err != nil {
+			return parts, err
+		}
+	}
+	all, err := s.archiveRoots()
+	for _, r := range all {
+		if r.ID == src.rec.ID {
+			parts[1] = append(parts[1], r)
+		} else if need[ownKey{r.Kind, r.ID}] {
+			parts[0] = append(parts[0], r)
+		}
+	}
+	return parts, err
+}
+
+// ownRestored attaches an owner whose roots came out of archives, or with detached leaves it at rest. An owner archived
+// while it was attached to this very store says that it still is.
+func (s *Store) ownRestored(o *owner, q OwnerRequest) error {
+	state := s.ownState(o)
+	if state == ownerAttached {
+		live := 0
+		keys, rows := s.ownRows(o, "bucket")
+		for _, k := range keys {
+			live += b2i(s.ownLive(k, rows[k]))
+		}
+		if live > 0 && live == len(keys) && !q.Detached && len(q.Rename) == 0 {
+			return nil // with their versions
+		} else if live > 0 {
+			return ownErr("%s is attached to this store", o.rec.Name)
+		}
+		if err := s.ownSetState(o, ownerDetached, nil); err != nil {
+			return err
+		}
+	}
+	if q.Detached {
+		return nil
+	}
+	return s.ownAttach(o, q.Rename)
+}
+
+// ownRestore imports an owner from archives and attaches it. A rerun goes on.
+func (s *Store) ownRestore(from *Store, x string, rename map[string]string, detached, dropHistory bool) (*OwnerReport, error) {
+	src, err := from.ownOnly(x)
 	if err != nil {
 		return nil, err
 	}
@@ -230170,52 +230266,28 @@ func (s *Store) ownRestore(from *Store, x string, rename map[string]string, deta
 		return nil, ownErr("the store has %s in another state", src.rec.Name)
 	} else if s.ownState(have) == ownerAttached {
 		keys, rows := s.ownRows(have, "bucket")
-		if len(keys) == 0 || slices.ContainsFunc(keys, func(k ownKey) bool { return s.ownLive(k, rows[k]) }) {
+		if !slices.ContainsFunc(keys, func(k ownKey) bool { return !s.ownLive(k, rows[k]) }) { // else deleted here, or a try that broke off
 			return nil, ownErr("%s is attached to this store", src.rec.Name)
 		}
 	}
 	if have == nil || have.commit == src.commit {
-		var histories []archiveRoot
-		need := map[ownKey]bool{{"tree", src.rec.ID}: true}
-		keys, rows := from.ownRows(src, "")
-		for _, k := range keys {
-			if k.kind == "bucket" {
-				n := cmp.Or(rename[k.id], k.id)
-				if h := from.ownHistory(rows[k].Snapshot); h != nil && !dropHistory {
-					if detached {
-						return nil, ownErr("%s has older versions, which only an attached owner has room for: restore it attached, or -drop-history", k)
-					}
-					x, err := from.bundles.scope(h.ID)
-					if err != nil {
-						return nil, err
-					}
-					h.scope = x.in(n)
-					histories = append(histories, *h)
+		parts, err := from.ownParts(src, rename, detached, dropHistory, func(k ownKey, name string, row *ownRow) error {
+			if k.kind != "bucket" {
+				if by, claimed := s.owners.by[k]; claimed && by != have {
+					return ownErr("%s has another owner here", k)
 				}
-				// One of this creation is what an earlier try brought, versions included.
-				if is, ok := s.ownBucket(n); !detached && ok && (is != ownKey{"bucket", n}.index(rows[k]) || s.owners.by[is] != nil && s.owners.by[is] != have) {
-					return nil, ownErr("the store has a bucket %s: give this one another name", n)
-				}
-				if rows[k].Snapshot == "" || !from.ownLive(ownKey{"snapshot", rows[k].Snapshot}, nil) {
-					return nil, ownErr("the files lack the checkpoint of %s", k)
-				}
-				continue
+				return nil
 			}
-			if by, claimed := s.owners.by[k]; claimed && by != have {
-				return nil, ownErr("%s has another owner here", k)
+			// One of this creation is what an earlier try brought, versions included.
+			if is, ok := s.ownBucket(name); !detached && ok && (is != ownKey{"bucket", name}.index(row) || s.owners.by[is] != nil && s.owners.by[is] != have) {
+				return ownErr("the store has a bucket %s: give this one another name", name)
 			}
-			need[k] = true
-		}
-		all, err := from.archiveRoots()
+			return nil
+		})
 		if err != nil {
 			return nil, err
 		}
-		all = slices.DeleteFunc(all, func(r archiveRoot) bool { return !need[ownKey{r.Kind, r.ID}] })
-		// The record goes last: what it names is there when it appears.
-		record := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return r.ID != src.rec.ID })
-		all = slices.DeleteFunc(all, func(r archiveRoot) bool { return r.ID == src.rec.ID })
-		// Then the buckets with their versions: what attach publishes is there already.
-		for _, part := range [][]archiveRoot{all, record, histories} {
+		for _, part := range parts {
 			if len(part) == 0 {
 				continue
 			}
@@ -230225,26 +230297,7 @@ func (s *Store) ownRestore(from *Store, x string, rename map[string]string, deta
 			fireTestHook(hookOwnerStep)
 		}
 	}
-	r, err := func() (*OwnerReport, error) {
-		w := &s.owners
-		w.mu.Lock()
-		defer w.mu.Unlock()
-		if err := s.ownLoad(); err != nil {
-			return nil, err
-		}
-		o, err := s.ownPick(src.rec.ID)
-		if err == nil && s.ownState(o) == ownerAttached { // archived while it was attached to this very store
-			err = s.ownSetState(o, ownerDetached, nil)
-		}
-		if err != nil {
-			return nil, err
-		}
-		return s.ownReport(o), nil
-	}()
-	if err != nil || detached {
-		return r, err
-	}
-	return s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "attach", Owner: src.rec.ID, Rename: rename})
+	return s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "restored", Owner: src.rec.ID, Rename: rename, Detached: detached})
 }
 
 // ownHistory finds the history as of a snapshot in open archives.
@@ -230693,7 +230746,7 @@ Owners: named holders of buckets, volumes, file trees and snapshots in one store
   detach [-drop-history] [-abort-uploads] OWNER   the last checkpoint, then take the buckets away; everything else stays
   attach [-rename OLD=NEW]... OWNER   the buckets again, as they were
   archive -out FILE [-compression lzma|gzip|off] OWNER   the whole owner as one file (see zeros3 archive); makes a checkpoint if it is attached
-  restore -store DIR [-owner OWNER] [-rename OLD=NEW]... [-detached] [-drop-history] FILE...   from archives into a stopped store, new or not
+  restore [-owner OWNER] [-rename OLD=NEW]... [-detached] [-drop-history] FILE...   from archives into a store, new or not, or a running server
   delete [-plan] [-archived FILE]... OWNER   it and all its roots. -plan: only say what goes and what is in the way.
                                   -archived: refuse unless these archives hold the owner whole, as it is now (with -store)
 Where: -endpoint URL (a running server) or -store DIR (stopped).
@@ -230724,8 +230777,8 @@ func runOwner(args []string) {
 	f.Parse(args[1:])
 	cfg, remote := online()
 	res, err := func() (any, error) {
-		if archiveSources(*dir != "", remote) != 1 || remote && (cmd == "restore" || len(archived) > 0) {
-			return nil, errors.New("give one of -store and -endpoint; restore and -archived need -store")
+		if archiveSources(*dir != "", remote) != 1 || remote && len(archived) > 0 {
+			return nil, errors.New("give one of -store and -endpoint; -archived needs -store")
 		}
 		for _, x := range rename {
 			a, b, ok := strings.Cut(x, "=")
@@ -230855,6 +230908,11 @@ func runOwner(args []string) {
 				return nil, err
 			}
 			defer closeBundles(from)
+			if remote {
+				r := &OwnerReport{}
+				q.Op, q.Owner, q.Detached = "restored", *pick, *detached
+				return r, restoreOwner(rootTransferConfig{Dest: cfg, Workers: defaultTransferWorkers}, from, q, call, r)
+			}
 			lock, err := acquireStoreLock(*dir, true)
 			if err != nil {
 				return nil, err
@@ -234175,6 +234233,65 @@ func restoreFiles(cfg rootTransferConfig, names []string, scopes ...string) (res
 		}
 	}
 	return restoreRoots(cfg, from, roots)
+}
+
+// restoreOwner brings an owner out of open archives into a running server: ownRestore from the client's side. call is a request
+// about owners.
+func restoreOwner(cfg rootTransferConfig, from *Store, q OwnerRequest, call func(method string, v url.Values, body, out any) error, r *OwnerReport) error {
+	src, err := from.ownOnly(q.Owner)
+	if err != nil {
+		return err
+	}
+	q.Owner = src.rec.ID
+	find := func(x string) (*OwnerReport, error) {
+		o := &OwnerReport{}
+		err := call(http.MethodGet, url.Values{"owner": {x}}, nil, o)
+		var no *peerRefusal
+		if errors.As(err, &no) && no.status == http.StatusNotFound {
+			return nil, nil
+		}
+		return o, err
+	}
+	have, err := find(q.Owner)
+	if err != nil {
+		return err
+	}
+	if have == nil {
+		if other, err := find(src.rec.Name); err != nil {
+			return err
+		} else if other != nil {
+			return ownErr("%s is the name of %s", src.rec.Name, other.ID)
+		}
+	} else if have.State == ownerAttached && !slices.ContainsFunc(have.Roots, func(x OwnerRoot) bool { return strings.HasPrefix(x.Root, "bucket:") && x.Missing }) {
+		return ownErr("%s is attached to this server's store", src.rec.Name)
+	} else if have.Commitment != hex.EncodeToString(src.commit[:]) && have.State != ownerAttaching {
+		return ownErr("the server's store has %s in another state", src.rec.Name)
+	}
+	if have == nil || have.State != ownerAttaching {
+		parts, err := from.ownParts(src, q.Rename, q.Detached, q.DropHistory, func(k ownKey, name string, _ *ownRow) error {
+			if k.kind != "bucket" || q.Detached || have != nil { // an earlier try may have brought it; the server compares
+				return nil
+			}
+			resp, _, err := cfg.Dest.signAndDo(context.Background(), http.MethodHead, "/"+name, nil, nil)
+			if err == nil && resp.StatusCode != http.StatusNotFound {
+				err = ownErr("the server has a bucket %s: give this one another name", name)
+			}
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		for _, part := range parts {
+			if len(part) == 0 {
+				continue
+			}
+			if _, err := restoreRoots(cfg, from, part); err != nil {
+				return err
+			}
+		}
+	}
+	q.DropHistory = false // that was the client's part
+	return call(http.MethodPost, url.Values{}, q, r)
 }
 
 // restoreFlags adds the flags of an import into a running server.
