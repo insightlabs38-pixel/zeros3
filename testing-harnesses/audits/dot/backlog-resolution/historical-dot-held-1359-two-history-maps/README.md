@@ -1,0 +1,5 @@
+# Independent 1359 two reusable per-key history ID sets (held)
+Exact DF187 candidate, actual four native archive histories, stock semantic results and deep exact. Compared to 1353 large-spare replacement, repeated-large 20-run kernel allocation fell from 10.91 MB to 4.36 MB (stock 4.36 MB) and median stock/candidate 80.1/62.1ms; hot-first allocation parity, read timing mixed on noisy machine. Whole repeat-large median118.3/110.6ms, hot-first117.7/110.8ms. Repeat-medium whole median86.8/90.5ms and small-only51.0/64.1ms; ordinary small kernel5.33/6.04ms with no alloc. Hold rather than make broad default change on marginal integrated benefit and small-group tax. Future genuinely material history path should preserve stock direct insert and clear for small groups, potentially use known run shape to route separately; do not keep tuning this high-noise path without workload evidence.
+
+
+Exact original historical artifact sha256: 05962a1f12c4fd7c29f6b707e63bc8a99a8d7cc2d27e7692476c8be6af1deeef. Independent study or checkpoint; not a cumulative patch.

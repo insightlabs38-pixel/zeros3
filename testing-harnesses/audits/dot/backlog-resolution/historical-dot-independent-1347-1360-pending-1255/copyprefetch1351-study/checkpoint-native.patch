@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137106,10 +137106,24 @@
+ 	if len(cs) > 1 || len(cs) == 1 && cs[0].n > 2*xdPieceSize { // DF125: or one COPY over several pieces
+ 		slices.SortFunc(cs, func(a, b authCopy) int { return cmp.Or(cmp.Compare(a.base, b.base), cmp.Compare(a.src, b.src)) })
+ 		// The pin pieces behind these intervals are independent reads: start them together.
+-		for _, c := range cs {
++		for j := 0; j < len(cs); {
++			c := cs[j]
++			hi, k := c.src+c.n, j+1
++			// Join only overlapping or touching prefetch intervals, and
++			// only within the original per-call prefetch budget. No gaps
++			// or new source bytes are prefetched by this optimization.
++			for k < len(cs) && cs[k].base == c.base && cs[k].src <= hi {
++				end := max(hi, cs[k].src+cs[k].n)
++				if end-c.src > authPrefetchBytes {
++					break
++				}
++				hi = end
++				k++
++			}
+ 			if pf, ok := bases[c.base].(authPrefetcher); ok {
+-				pf.prefetch(c.src, c.n)
++				pf.prefetch(c.src, hi-c.src)
+ 			}
++			j = k
+ 		}
+ 	}
+ 	for j := 0; j < len(cs); {

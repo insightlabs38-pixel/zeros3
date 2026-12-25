@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -233063,8 +233063,16 @@
+ func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+ 	defer s.beginRead()() // maintenance keeps what the listed roots need
+ 	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
++	var prevBucket, prevKey string
++	var sc *budgetScopeUse
++	have := false
+ 	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
+-		sc := t.of(bucket, key)
++		// A verified manifest emits its content rows consecutively. The
++		// captured scope table is immutable; keep just the last resolution
++		// inside this scan, with no lifetime outside it.
++		if !have || prevBucket != bucket || prevKey != key {
++			prevBucket, prevKey, sc, have = bucket, key, t.of(bucket, key), true
++		}
+ 		if sc == nil {
+ 			return
+ 		}

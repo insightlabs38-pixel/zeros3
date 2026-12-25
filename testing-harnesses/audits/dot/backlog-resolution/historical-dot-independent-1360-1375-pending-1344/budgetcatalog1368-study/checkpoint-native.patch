@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53579,6 +53579,10 @@
+ 	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
+ 	// not about list nodes, and not about the bodies and bases that serve the content (section 16zp).
+ 	content func(bucket, key string, sum [32]byte, n int64)
++	// contentUnion is for the scoped logical-byte union only: repeated
++	// identical leaf rows in the same source bucket do not change it.
++	// Other observers and root-counting scans retain their original path.
++	contentUnion bool
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
+@@ -53712,6 +53716,15 @@
+ 	// the caller is told each root or counts them by snapshot.
+ 	vols := s.captureVolumes(nil)
+ 	each := obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil
++	leafGroup := o.owners.leafGroups()
++	if o.contentUnion && o.content != nil && obs == nil && o.graph == nil && o.owners == nil && o.mark == nil && o.memo == nil && o.cur == nil && !deep && !o.keepManifests && !o.dependencies && !o.fullSnapshots {
++		// Same immutable catalog node and source bucket imply the same
++		// key/manifest tuple and therefore the identical budget scope.
++		// The native walker still checks every catalog's totals/geometry;
++		// scanVolumes retains full node verification and failure gating.
++		each = false
++		leafGroup = func(c *snapCatalog) string { return c.bucket }
++	}
+ 	if o.graph != nil {
+ 		o.graph.g.leaves = !each
+ 	}
+@@ -53749,7 +53762,7 @@
+ 	}
+ 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
+ 	byID := map[string][]snapshotRoot{}
+-	catRoots, bad := s.snapScanLeaves(vols, each, o.owners.leafGroups(), func(c *snapCatalog, key string, r *snapRow) {
++	catRoots, bad := s.snapScanLeaves(vols, each, leafGroup, func(c *snapCatalog, key string, r *snapRow) {
+ 		id := r.uuid()
+ 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
+ 		if o.graph != nil && each {
+@@ -233063,7 +233076,7 @@
+ func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+ 	defer s.beginRead()() // maintenance keeps what the listed roots need
+ 	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
+-	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
++	rr, err := s.reachabilityScanOpts(reachOpts{contentUnion: true, content: func(bucket, key string, sum [32]byte, n int64) {
+ 		sc := t.of(bucket, key)
+ 		if sc == nil {
+ 			return

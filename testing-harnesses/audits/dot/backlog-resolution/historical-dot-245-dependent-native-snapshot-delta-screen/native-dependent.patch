@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -152209,7 +152209,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "743fce352c278418cf76f3e1b3c12d634c6e5cc5969ced6e66f61ae4f7907e6a"
++const rgProducerSource = "b770549e904d0c85a142e4b35818221ce025ac010713d84229a779b9c313495c"
+ 
+ // END rgProducerSource
+ 
+@@ -221204,6 +221204,27 @@
+ 	}
+ 	return b, nil
+ }
++
++// snapSmallScreen is an inexpensive exact-byte opportunity screen, not a
++// content check. A miss keeps the ordinary chunk transfer. Avoid full delta
++// search for unrelated same-key files before spending on compressed pricing.
++func snapSmallScreen(base, target []byte) bool {
++	const width = 32
++	if len(base) < width || len(target) < 2*width {
++		return false
++	}
++	hits := 0
++	for i := 0; i < 8; i++ {
++		at := i * (len(target) - width) / 7
++		if bytes.Contains(base, target[at:at+width]) {
++			hits++
++			if hits >= 2 {
++				return true
++			}
++		}
++	}
++	return false
++}
+ func (s *Store) snapSmallOffer(id, since string, q snapSmallAsk) (out []snapSmallPacket, err error) {
+ 	if !validSnapshotID(id) || !validSnapshotID(since) || id == since || len(q.Refs) > 64 || len(q.Missing) > 4096 {
+ 		return nil, errInvalidSnapshot
+@@ -221256,8 +221277,11 @@
+ 		if e != nil {
+ 			continue
+ 		}
+-		var wantBytes int
+-		var covered [][32]byte
++		type chunkPrice struct {
++			sum [32]byte
++			n   int64
++		}
++		var pending []chunkPrice
+ 		for _, p := range m.Chunks {
+ 			sum, e := decodeHexSHA256(p.SHA256)
+ 			if e != nil {
+@@ -221266,19 +221290,15 @@
+ 			if seen[sum] || missing[sum] != p.Length {
+ 				continue
+ 			}
+-			if slices.Contains(covered, sum) {
+-				continue
+-			}
+-			w, _, n, e := s.casReadWire(sum, h, z)
+-			if e != nil || int64(n) != p.Length {
+-				continue
++			x := chunkPrice{sum, p.Length}
++			if !slices.Contains(pending, x) {
++				pending = append(pending, x)
+ 			}
+-			wantBytes += len(w)
+-			covered = append(covered, sum)
+ 		}
+-		if wantBytes == 0 {
++		if len(pending) == 0 {
+ 			continue
+ 		}
++
+ 		old, e := snapSmallRead(s, base)
+ 		if e != nil {
+ 			continue
+@@ -221287,6 +221307,22 @@
+ 		if e != nil {
+ 			continue
+ 		}
++		if !snapSmallScreen(old, cur) {
++			continue
++		}
++		var wantBytes int
++		var covered [][32]byte
++		for _, x := range pending {
++			w, _, n, e := s.casReadWire(x.sum, h, z)
++			if e != nil || int64(n) != x.n {
++				continue
++			}
++			wantBytes += len(w)
++			covered = append(covered, x.sum)
++		}
++		if wantBytes == 0 {
++			continue
++		}
+ 		delta, refs, e := xdEncode([]xdSrc{{sha: sha256.Sum256(old), data: old}}, cur, 64<<10)
+ 		if e != nil || len(refs) != 1 {
+ 			continue

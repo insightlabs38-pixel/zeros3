@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104970,6 +104970,40 @@
+ }
+ 
+ // loadScope reads a history from its catalog lines, the manifests and its snapshot, and checks it against its digest.
++// scopeHistorySeen isolates an oversized prior key from ordinary short
++// groups without throwing away that prior table if a later key truly
++// needs it. A large table is cleared once, not once per small key.
++type scopeHistorySeen struct {
++	cur, small, big map[string]bool
++	large           bool
++}
++
++func newScopeHistorySeen() scopeHistorySeen {
++	m := make(map[string]bool)
++	return scopeHistorySeen{cur: m, small: m}
++}
++func (v *scopeHistorySeen) reset() {
++	clear(v.cur)
++	if v.large {
++		v.cur = v.small
++		v.large = false
++	}
++}
++func (v *scopeHistorySeen) add(id string) {
++	if !v.large && len(v.cur) == 1024 {
++		if v.big == nil {
++			v.big = make(map[string]bool, 2048)
++		}
++		for key := range v.cur {
++			v.big[key] = true
++		}
++		clear(v.small)
++		v.cur = v.big
++		v.large = true
++	}
++	v.cur[id] = true
++}
++
+ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
+ 	r := &b.root
+ 	bad := func(format string, args ...any) (*scopeState, error) {
+@@ -104996,7 +105030,7 @@
+ 	if list != "" {
+ 		list += "/"
+ 	}
+-	ids := map[string]bool{} // of one key
++	ids := newScopeHistorySeen() // of one key
+ 	for n := r.Line + 1; n < r.Line+r.Lines; n++ {
+ 		raw, err := b.a.line(n)
+ 		if err != nil {
+@@ -105013,15 +105047,15 @@
+ 			return nil, err
+ 		}
+ 		if k := len(x.rows); k == 0 || x.rows[k-1].Key != l.Key {
+-			if clear(ids); k > 0 && x.rows[k-1].Key > l.Key {
++			if ids.reset(); k > 0 && x.rows[k-1].Key > l.Key {
+ 				return bad("its keys are out of order")
+ 			}
+ 		}
+-		if row.Key != l.Key || l.Key == "" || !strings.HasPrefix(l.Key, list) || !validSnapshotID(l.ID) || ids[l.ID] || row.Size < 0 ||
++		if row.Key != l.Key || l.Key == "" || !strings.HasPrefix(l.Key, list) || !validSnapshotID(l.ID) || ids.cur[l.ID] || row.Size < 0 ||
+ 			l.Why != historyReasonOverwritten && l.Why != historyReasonDeleted || l.At.Location() != time.UTC {
+ 			return bad("version %s of %q is not one a store can have", l.ID, l.Key)
+ 		}
+-		ids[l.ID] = true
++		ids.add(l.ID)
+ 		x.rows = append(x.rows, row)
+ 	}
+ 	if x.state = x.digest(); x.state != r.State {

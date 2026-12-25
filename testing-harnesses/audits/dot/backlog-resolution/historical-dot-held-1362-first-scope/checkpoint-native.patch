@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53579,6 +53579,11 @@
+ 	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
+ 	// not about list nodes, and not about the bodies and bases that serve the content (section 16zp).
+ 	content func(bucket, key string, sum [32]byte, n int64)
++	// contentManifest is an optional equivalent manifest-row projection.
++	// Each sound root is still independently judged before this call. The
++	// scan-local ordinal and remaining references allow exact duplicate
++	// suppression by callers; multipart still uses content.
++	contentManifest func(bucket, key string, ordinal, remaining int32, v *reachManifest)
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
+@@ -53711,7 +53716,7 @@
+ 	// count the same ones by their nodes. Of a leaf that several catalogs share the rows are taken once, unless
+ 	// the caller is told each root or counts them by snapshot.
+ 	vols := s.captureVolumes(nil)
+-	each := obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil
++	each := obs != nil || o.content != nil || o.contentManifest != nil || o.graph != nil && o.graph.g.tiers != nil
+ 	if o.graph != nil {
+ 		o.graph.g.leaves = !each
+ 	}
+@@ -53822,7 +53827,7 @@
+ 
+ 	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
+ 	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
+-	if o.expand || deep || obs != nil || o.content != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
++	if o.expand || deep || obs != nil || o.content != nil || o.contentManifest != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
+ 		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, vols, true)
+ 		return out, nil
+ 	}
+@@ -54061,7 +54066,9 @@
+ 				if o.cur != nil && st.scope == scopeCurrent {
+ 					o.cur(st.bucket, st.key, st.size, v, "")
+ 				}
+-				if o.content != nil {
++				if o.contentManifest != nil {
++					o.contentManifest(st.bucket, st.key, ui, refs[ui], v)
++				} else if o.content != nil {
+ 					prev := int64(0)
+ 					for i, end := range v.ends {
+ 						o.content(st.bucket, st.key, [32]byte(v.sums[i*32:i*32+32]), end-prev)
+@@ -233063,8 +233070,7 @@
+ func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+ 	defer s.beginRead()() // maintenance keeps what the listed roots need
+ 	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
+-	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
+-		sc := t.of(bucket, key)
++	add := func(sc *budgetScopeUse, sum [32]byte, n int64) {
+ 		if sc == nil {
+ 			return
+ 		}
+@@ -233076,7 +233082,40 @@
+ 		if _, isNew := tbl.add(sum, n); isNew {
+ 			sums[sc] += n
+ 		}
+-	}})
++	}
++	// A single exact scope per shared large manifest captures the common
++	// snapshot case irrespective of total scope count. Other scopes still
++	// visit every row, so aliases across scopes retain independent accounting.
++	var first map[int32]*budgetScopeUse
++	rr, err := s.reachabilityScanOpts(reachOpts{
++		content: func(bucket, key string, sum [32]byte, n int64) { add(t.of(bucket, key), sum, n) },
++		contentManifest: func(bucket, key string, ordinal, remaining int32, v *reachManifest) {
++			sc := t.of(bucket, key)
++			prior, seen := first[ordinal]
++			if remaining == 1 {
++				delete(first, ordinal)
++			}
++			if sc != nil && len(v.ends) >= 4 {
++				if seen && prior == sc {
++					return
++				}
++				if !seen && remaining > 1 {
++					if first == nil {
++						first = make(map[int32]*budgetScopeUse)
++					}
++					first[ordinal] = sc
++				}
++			}
++			if sc == nil {
++				return
++			}
++			prev := int64(0)
++			for i, end := range v.ends {
++				add(sc, [32]byte(v.sums[i*32:i*32+32]), end-prev)
++				prev = end
++			}
++		},
++	})
+ 	if err != nil {
+ 		return nil, err
+ 	}

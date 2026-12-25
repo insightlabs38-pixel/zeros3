@@ -1,0 +1,5 @@
+# 1362 first exact scope per shared manifest (reference held pending alternative choice)
+Exact independent DF187 candidate; same native 4/65/128-scope shared snapshots vs stock and 1356 <=64 mask reference in two paired orders. All native exact unique sums, explicit cross-scope alias, history/multipart and deep. 65-scope shared stock2.78–3.68s/mask0.85–1.97s/first0.90–1.15s; 128-scope stock2.99–3.96s/mask1.37–1.56s/first0.89–1.17s. Four-scope mask/first variable and near each other. Unique controls near parity/no universal CPU improvement, allocation unchanged. A single first scope can miss repeats in other scopes without losing correctness; current mask suppresses all below cardinality64. Hold alternative rather than proliferate overlapping variants; compare 1368 catalog sharing and retain exact per-scope proof. No cumulative or new default.
+
+
+Exact original historical artifact sha256: 3b5502c1433c019b023670b1be43c0b71e3deb8d49ff291179c47cd26a8e2c44. Independent study or checkpoint; not a cumulative patch.

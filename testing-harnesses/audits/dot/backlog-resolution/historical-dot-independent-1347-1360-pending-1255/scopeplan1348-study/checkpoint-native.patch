@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103431,7 +103431,7 @@
+ 			return false, err
+ 		}
+ 		p, err := s.planScopeImport(x)
+-		return p.create || len(p.steps) > 0, err
++		return p.create || p.steps > 0, err
+ 	}
+ 	if r.Kind == "snapshot" {
+ 		sn := v.snaps[r.ID]
+@@ -105078,10 +105078,19 @@
+ 	next *snapshotEntryV1
+ }
+ 
++// scopePlan is a complete conflict-checked plan. Keep one compact ordinal
++// per changed key, not one pointer-heavy record per publication transition.
++// The source scope is immutable, so the same transitions can be emitted
++// in their original order with only one durable group's staging memory.
+ type scopePlan struct {
+-	create   bool // the bucket
+-	steps    []scopeStep
+-	versions int
++	create          bool
++	keys            []scopePlanKey
++	ordinal         int
++	steps, versions int
++}
++type scopePlanKey struct {
++	ordinal  int
++	fromLive uint64 // high bits: first missing version, low bit: already current
+ }
+ 
+ // scopesToImport drops what does not go into a store by itself: the snapshot that belongs to a history, and a
+@@ -105204,8 +105213,9 @@
+ 	return from, true, ""
+ }
+ 
+-// add appends the steps of a key from its version from on; live: that version, or the object, is current already.
+-func (p *scopePlan) add(k scopeKey, from int, live bool) {
++// scopeKeySteps emits unchanged native transitions, from the first missing
++// version onward. Returning false stops emission without advancing more work.
++func scopeKeySteps(k scopeKey, from int, live bool, emit func(scopeStep) bool) bool {
+ 	state := func(i int) *snapshotEntryV1 {
+ 		if i < len(k.rows) {
+ 			return &k.rows[i].snapshotEntryV1
+@@ -105213,20 +105223,65 @@
+ 		return k.cur
+ 	}
+ 	if !live && state(from) != nil {
+-		p.steps = append(p.steps, scopeStep{key: k.key, next: state(from)})
++		if !emit(scopeStep{key: k.key, next: state(from)}) {
++			return false
++		}
+ 	}
+ 	for i := from; i < len(k.rows); i++ {
+ 		next := state(i + 1)
+-		p.versions++
+ 		if k.rows[i].Reason == historyReasonOverwritten && next != nil {
+-			p.steps = append(p.steps, scopeStep{k.key, &k.rows[i], next})
++			if !emit(scopeStep{k.key, &k.rows[i], next}) {
++				return false
++			}
+ 			continue
+ 		}
+-		p.steps = append(p.steps, scopeStep{k.key, &k.rows[i], nil})
+-		if next != nil {
+-			p.steps = append(p.steps, scopeStep{key: k.key, next: next})
++		if !emit(scopeStep{k.key, &k.rows[i], nil}) {
++			return false
++		}
++		if next != nil && !emit(scopeStep{key: k.key, next: next}) {
++			return false
++		}
++	}
++	return true
++}
++func (p *scopePlan) add(k scopeKey, from int, live bool) {
++	before := p.steps
++	scopeKeySteps(k, from, live, func(st scopeStep) bool {
++		p.steps++
++		if st.row != nil {
++			p.versions++
++		}
++		return true
++	})
++	if p.steps != before {
++		flag := uint64(from) << 1
++		if live {
++			flag |= 1
++		}
++		p.keys = append(p.keys, scopePlanKey{p.ordinal, flag})
++	}
++	p.ordinal++
++}
++func (p *scopePlan) walk(x *scopeState, emit func(scopeStep) bool) error {
++	next := x.keys()
++	ordinal := 0
++	for _, r := range p.keys {
++		for ordinal < r.ordinal {
++			if _, ok := next(); !ok {
++				return errors.New("scope import: plan no longer matches captured scope")
++			}
++			ordinal++
++		}
++		k, ok := next()
++		if !ok {
++			return errors.New("scope import: plan no longer matches captured scope")
++		}
++		ordinal++
++		if !scopeKeySteps(k, int(r.fromLive>>1), r.fromLive&1 != 0, emit) {
++			return nil
+ 		}
+ 	}
++	return nil
+ }
+ 
+ // importScope publishes what the store's scope lacks of x, whose content is durable. Every step checks that the key is
+@@ -105246,11 +105301,11 @@
+ 			return res, err
+ 		}
+ 	}
+-	set := map[string]bool{}
+-	for steps := p.steps; len(steps) > 0; {
+-		n := min(len(steps), scopeBatch)
++	steps := make([]scopeStep, 0, min(p.steps, scopeBatch))
++	flush := func() error {
++		n := len(steps)
+ 		reqs := make([]*rootCommitReq, n)
+-		for i, st := range steps[:n] {
++		for i, st := range steps {
+ 			r := &rootCommitReq{bucket: x.bucket, key: st.key, deleteRoot: st.next == nil}
+ 			was := ""
+ 			if st.row != nil {
+@@ -105261,7 +105316,7 @@
+ 			if st.next != nil {
+ 				r.manUUID = st.next.ManifestUUID
+ 				if r.manSHA, err = decodeHexSHA256(st.next.ManifestSHA256); err != nil {
+-					return res, err
++					return err
+ 				}
+ 				r.man = manifestV1{ManifestUUID: r.manUUID, VersionID: r.manUUID, TotalLength: st.next.Size, ETag: st.next.ETag, ContentType: st.next.ContentType}
+ 			}
+@@ -105272,7 +105327,7 @@
+ 				}
+ 				return nil
+ 			}
+-			set[key], reqs[i] = true, r
++			reqs[i] = r
+ 		}
+ 		s.submitRootCommits(reqs)
+ 		for i, r := range reqs {
+@@ -105280,14 +105335,35 @@
+ 				r.err = x.conflict(r.key, "it was deleted meanwhile")
+ 			}
+ 			if r.err != nil {
+-				return res, r.err
++				return r.err
+ 			}
+ 			res.Versions += b2i(steps[i].row != nil)
+ 		}
+-		steps = steps[n:]
+ 		fireTestHook(hookScopeBatch)
++		clear(steps)
++		steps = steps[:0]
++		return nil
++	}
++	walkErr := p.walk(x, func(st scopeStep) bool {
++		steps = append(steps, st)
++		if len(steps) == scopeBatch {
++			err = flush()
++			return err == nil
++		}
++		return true
++	})
++	if err != nil {
++		return res, err
++	}
++	if walkErr != nil {
++		return res, walkErr
++	}
++	if len(steps) > 0 {
++		if err = flush(); err != nil {
++			return res, err
++		}
+ 	}
+-	res.Objects = len(set)
++	res.Objects = len(p.keys)
+ 	return res, nil
+ }
+ 
+@@ -153536,7 +153612,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "1398e313f0bd4fef32909c57d45d154dcc104ff4e8a02520f612f6f0eaa94577"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,6 @@
+# 1366 bounded transient token memo on actual native source histories (held)
+Nine complete verified native source documents (DF179/183/187 and six Go SSA release files), 32,111,415 logical bytes and 21,717,186 distinct native chunk bytes, 235 distinct chunks. Every arm exact 46,753 term-to-document bitmask entries, full source/chunk identities and independent deep, explicit cross-boundary/all-token controls.
+8MiB estimated memo charge retains7,429,494B, 134 hits/235 misses and tokenizes only21.72MB (-32.4% bytes vs logical). 1MiB 15 hits/354 misses and little byte reduction. But 8MiB median367.19ms vs direct335.56ms and 72.8MB vs 40.1MB allocated; 64MiB adds no hit, zero-budget per-chunk tokenizer much worse. Hold: redundancy elimination alone did not improve full build. Global unique identifier dictionary/ordinal membership and bounded per-chunk integer IDs (1372) is the next independently timed reference, avoids duplicate strings and checks direct global tokenizer as stronger baseline. No persistent index, query or permission model.
+
+
+Exact original historical artifact sha256: 760bfe1f32f816519ac6f40b4d4ba614754f06ceeda9a2902d18d964f777fa9b. Independent study or checkpoint; not a cumulative patch.
