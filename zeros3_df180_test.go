@@ -173,8 +173,9 @@ func TestDF180Choose(t *testing.T) {
 	}
 	check("content", ask(1, func(c []PoolScore) { at(c, other).Held = 0.3 }), other)
 	check("too little of it", ask(1, func(c []PoolScore) { at(c, other).Held = 0.04 }), first)
-	check("overloaded", ask(1, func(c []PoolScore) { at(c, other).Held, at(c, other).Used = 0.9, 200 }), first)
-	check("overloaded, but it has all", ask(1, func(c []PoolScore) { at(c, other).Held, at(c, other).Used = 1, 200 }), other)
+	check("overloaded", ask(1, func(c []PoolScore) { at(c, other).Held, at(c, other).Used = 0.9, 500 }), first)
+	check("fuller, but not much", ask(1, func(c []PoolScore) { at(c, other).Held, at(c, other).Used = 0.9, 400 }), other)
+	check("overloaded, but it has all", ask(1, func(c []PoolScore) { at(c, other).Held, at(c, other).Used = 1, 500 }), other)
 	check("no room", ask(1, func(c []PoolScore) { at(c, first).Free = 105; at(c, other).Held = 0.1 }), other)
 	check("room for what it lacks", ask(1, func(c []PoolScore) { at(c, first).Free, at(c, first).Held = 105, 0.5 }), first)
 	check("capacity", ask(4, func(c []PoolScore) {
@@ -519,7 +520,15 @@ func TestDF180Catalog(t *testing.T) {
 	old, err := json.Marshal(q.cat)
 	mustOK(t, err)
 	stamp := q.cat.stamp()
+	for range 3 * poolVersionsKept {
+		mustOK(t, q.change(func(c *PoolCatalog) error { c.Name = "newer"; return nil }))
+	}
 	mustOK(t, q.change(func(c *PoolCatalog) error { c.Name = "newest"; return nil }))
+	for _, y := range []*df180Site{a, b, c} {
+		if l, _, err := y.s.ListVersions(poolBucket, q.cat.ID+".json"); err != nil || len(l) < poolVersionsKept || len(l) >= 2*poolVersionsKept {
+			t.Fatalf("%s keeps %d old versions of the catalog: %v", y.name, len(l), err)
+		}
+	}
 	_, err = c.s.PutObject(poolBucket, q.cat.ID+".json", old, "application/json", map[string]string{"zeros3-pool": stamp})
 	mustOK(t, err)
 	if q = df180Open(t, c); q.cat.Name != "newest" || q.stamps["c"].seq != q.cat.Seq {

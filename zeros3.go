@@ -105593,14 +105593,20 @@ func (s *Store) planBundleSnapshotFrame(d snapshotDescriptorV1, frame []byte) (b
 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
 		return sp, err
 	}
-	for _, r := range sp.refs {
-		_, m, err := s.readBundleManifest(r)
-		if err != nil {
+	for refs := sp.refs; len(refs) > 0; { // read side by side, in order otherwise
+		n := min(len(refs), 1024)
+		parts := make([][]bundleChunkDesc, n)
+		if err := exportWorkers(n, func(i int, _ []byte) error {
+			_, m, err := s.readBundleManifest(refs[i])
+			if err == nil {
+				parts[i], err = appendManifestChunks(nil, m)
+			}
+			return err
+		}); err != nil {
 			return sp, err
 		}
-		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
-			return sp, err
-		}
+		sp.plan = append(sp.plan, slices.Concat(parts...)...)
+		refs = refs[n:]
 	}
 	sp.occurrences = int64(len(sp.plan))
 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
@@ -220543,7 +220549,7 @@ func runCapture(args []string) {
 //
 // Placement. A lineage goes where its content is: a sample of its chunk digests, the lowest ones, is shown to every
 // store, and the store that has most of them gets it, the votes weighed by how full it is. Stores that are fuller than
-// the average by more than the pool's slack get nothing new. If no store has a noticeable part, a weighted rendezvous
+// the average by more than the pool's slack, a part of their capacity, get nothing new. If no store has a noticeable part, a weighted rendezvous
 // hash of the lineage's name decides. The answer is written down and stays: nothing moves because a store was added
 // or filled up. (Dong et al., FAST 2011, route pieces of streams to deduplicating nodes this way.)
 //
@@ -220568,6 +220574,7 @@ func runCapture(args []string) {
 //	   sample     how many chunks of a sample are here
 //	   verify     read and check the parts' bytes, without what the bases have; answers "next" when it takes long
 //	   drop       delete the parts, if they are what the request says
+//	   trim       retire old versions of the catalogs kept here
 // =============================================================================
 
 const (
@@ -220582,9 +220589,12 @@ const (
 	poolBodyMax     = 64 << 20
 	poolMembersMax  = 64
 	poolVoteMin     = 0.05 // of the content, for a store to be chosen for what it has
-	poolSlack       = 25   // percent over the average use
+	poolSlack       = 10   // percent of its capacity that a store may be fuller than the average
 	poolVerifySlice = 10 * time.Second
 	poolAskTimeout  = 20 * time.Second
+
+	// Each change of the catalog leaves its last version in the member's history. These many stay, to look at.
+	poolVersionsKept = 16
 )
 
 var (
@@ -220759,8 +220769,9 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 	hold := newArchivePinned()
 	defer hold.close()
 	type object struct {
-		v *SnapshotView
-		e *snapshotEntryV1
+		v    *SnapshotView
+		e    *snapshotEntryV1
+		have map[string]bool // objects that were read here before, under other manifests: poolContent
 	}
 	var objects []object
 	var chunks []bundleChunkDesc
@@ -220795,7 +220806,7 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 			chunks = append(chunks, l...)
 			continue
 		}
-		seen := map[string]bool{}
+		seen, have := map[string]bool{}, map[string]bool{}
 		if base != nil {
 			d, err := s.readSnapshot(base.ID)
 			if err != nil {
@@ -220803,6 +220814,20 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 			}
 			for i := range d.Entries {
 				seen[d.Entries[i].ManifestUUID+d.Entries[i].ManifestSHA256] = true
+			}
+			refs, err := bundleManifestRefs(d)
+			if err != nil {
+				return err
+			}
+			sums := make([]string, len(refs))
+			exportWorkers(len(refs), func(i int, _ []byte) error {
+				if _, m, err := s.readBundleManifest(refs[i]); err == nil {
+					sums[i] = poolContent(&m)
+				}
+				return nil
+			})
+			for _, x := range sums {
+				have[x] = true
 			}
 		}
 		d, err := s.readSnapshot(p.ID)
@@ -220813,7 +220838,7 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 		for i := range d.Entries {
 			if e := &d.Entries[i]; !seen[e.ManifestUUID+e.ManifestSHA256] {
 				seen[e.ManifestUUID+e.ManifestSHA256] = true
-				objects = append(objects, object{v, e})
+				objects = append(objects, object{v, e, have})
 			}
 		}
 	}
@@ -220836,6 +220861,13 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 			n = min(n, len(objects)-from)
 			err = exportWorkers(n, func(i int, buf []byte) error {
 				o := objects[from+i]
+				if len(o.have) > 0 {
+					sum, _ := decodeHexSHA256(o.e.ManifestSHA256) // checked by the descriptor's reader
+					_, m, err := s.readBundleManifest(bundleManifestRef{o.e.ManifestUUID, sum})
+					if err != nil || o.have[poolContent(&m)] {
+						return err
+					}
+				}
 				size, err := o.v.prove(o.e, buf)
 				read.Add(size)
 				return err
@@ -220864,6 +220896,15 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 	}
 	res.Bytes = read.Load()
 	return nil
+}
+
+// poolContent names what a manifest's object is made of: its digest and its chunks.
+func poolContent(m *manifestV1) string {
+	h := sha256.New()
+	for i := range m.Chunks {
+		fmt.Fprintf(h, "%s %d\n", m.Chunks[i].SHA256, m.Chunks[i].Length)
+	}
+	return m.ObjectSHA256 + string(h.Sum(nil))
 }
 
 // prove reads an entry's object and compares it with its SHA-256.
@@ -220958,6 +220999,18 @@ func (s *Store) PoolAnswer(req PoolRequest) (res PoolReply, err error) {
 				return res, err
 			}
 			res.States = append(res.States, st)
+		}
+	case "trim":
+		if s.sharedOpen {
+			return res, errors.New("pool: the store is open read-only")
+		}
+		keep := poolVersionsKept
+		plan, perr := s.PlanHistoryPrune(historyPruneOptions{Bucket: poolBucket, KeepLast: &keep})
+		if perr == nil {
+			perr = s.ApplyHistoryPrune(&plan)
+		}
+		if err = perr; errors.Is(err, errNoSuchBucket) {
+			err = nil
 		}
 	default:
 		err = fmt.Errorf("%w: pool: unknown operation %q", errVolumeArgument, req.Op)
@@ -221159,7 +221212,7 @@ type PoolScore struct {
 	Used   int64   `json:"used"`
 	Free   int64   `json:"free"`
 	Held   float64 `json:"held"` // part of the content that it has, by the sample
-	Load   float64 `json:"load"` // its use over the pool's average
+	Over   float64 `json:"over"` // how much more of its weight is used than on average, in percent of the weight
 	Chosen string  `json:"chosen,omitempty"`
 }
 
@@ -221172,9 +221225,7 @@ func poolChoose(name string, size int64, cand []PoolScore, taken []string, want,
 	}
 	for i := range cand {
 		c := &cand[i]
-		if c.Load = 1; used > 0 {
-			c.Load = float64(c.Used) / float64(max(c.Weight, 1)) / (used / weight)
-		}
+		c.Over = 100 * (float64(c.Used)/float64(max(c.Weight, 1)) - used/weight)
 	}
 	taken = slices.Clone(taken)
 	for len(out) < want {
@@ -221186,19 +221237,19 @@ func poolChoose(name string, size int64, cand []PoolScore, taken []string, want,
 			if c.Chosen != "" || slices.Contains(taken, c.Domain) || more > c.Free-c.Weight/100 || c.Used+more > c.Weight {
 				continue // the last hundredth stays free
 			}
-			// What costs nothing there overloads nothing.
-			fits := c.Load <= 1+float64(slack)/100 || c.Held >= 1
+			// Uneven use costs nothing before a store fills up, storing content again does at once; so the difference counts
+			// in parts of the capacity. What a store has already does not fill it.
+			fits := c.Over <= float64(slack) || c.Held >= 1
 			h := sha256.Sum256([]byte("zeros3/pool\x00" + name + "\x00" + c.Member))
 			straw := -float64(max(c.Weight, 1)) / math.Log((float64(binary.BigEndian.Uint64(h[:])>>11)+0.5)/(1<<53))
 			rank, by := [3]float64{0, 0, straw}, "hash"
 			switch {
 			case !fits:
-				rank, by = [3]float64{-1, -c.Load, straw}, "least used"
+				rank, by = [3]float64{-1, -c.Over, straw}, "least used"
+			case c.Held >= 1:
+				rank, by = [3]float64{1, 1, straw}, "content"
 			case c.Held >= poolVoteMin:
-				rank, by = [3]float64{1, c.Held / max(c.Load, 1), straw}, "content"
-				if c.Held >= 1 {
-					rank[1] = 1
-				}
+				rank, by = [3]float64{1, c.Held * (1 - max(c.Over, 0)/float64(slack+1)), straw}, "content"
 			}
 			if best < 0 || slices.Compare(rank[:], top[:]) > 0 {
 				best, why, top = i, by, rank
@@ -221548,6 +221599,14 @@ func (p *poolClient) spread() {
 		}
 		return err
 	})
+	if p.cat.Seq%poolVersionsKept == 0 {
+		p.each(func(m *PoolMember) error {
+			if p.away[m.Name] == nil {
+				poolAsk(p.cfg(m.Name), PoolRequest{Op: "trim"}) // the next one will do if this fails
+			}
+			return nil
+		})
+	}
 	if st := p.stamps[p.cat.Home]; p.etag != "" && st.etag != "" {
 		p.etag = st.etag // the home may be a new one
 	}
@@ -222485,7 +222544,7 @@ func (p *poolClient) rehome(name string, unreachable bool) error {
 
 const poolUsage = `usage: zeros3 pool COMMAND [flags] ...
 Which of several running stores keeps which snapshots, volume and tree generations and captures; with verified copies in different domains.
-  create -name NAME [-copies 2] [-slack 25] MEMBER...    a new pool; the first member is its home, which has the catalog
+  create -name NAME [-copies 2] [-slack 10] MEMBER...    a new pool; the first member is its home, which has the catalog
          MEMBER: NAME=URL[,domain=D][,capacity=BYTES]    domain: what fails together (default: the name)
          -allow-shared-device                            accept domains on one device (for tests: they are not independent)
   add MEMBER...               more members; nothing moves because of that
