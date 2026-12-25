@@ -49,7 +49,7 @@ Final rule, set 3 (predicted: exclusive, and with its share of references; MB):
 - A scan each time: seconds for hundreds of thousands of objects, and like any reader it holds back a maintenance pass meanwhile. At most 4 million different sets of owners; beyond that it refuses.
 - Beside a server the command reads another process's store: packs that change are retried, then reported as `changed_meanwhile_bytes`. Uncommitted volume blocks are seen only by `Store.Usage` in the server.
 - SIGKILL and power loss were not tested, since nothing is written.
-- Tests: raw/tests.txt. Planted defects: raw/defects.txt, 17; four were missed at first and led to fixtures or checks.
+- Tests: raw/tests.txt. Planted defects: raw/defects.txt, 18; four were missed at first and led to fixtures or checks.
 
 ## For DF187
 - `UsageOptions.Owner(UsageRoot) string` is the only place that knows owners. With DF184: ask its `ownerOf(kind, id)` for bucket, snapshot, volume and tree and return the name, "" for none. A snapshot may have another
