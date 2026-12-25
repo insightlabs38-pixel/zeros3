@@ -1,0 +1,12 @@
+=== RUN   TestBacklogRemoteSeed1166
+=== RUN   TestBacklogRemoteSeed1166/elf-holdout/limit=20971520/mode=0
+    zeros3_cachefloor1166_test.go:158: floor1166 phase=pre-warm avail=398934016 total=20957446144 twice_floor=419148922
+    zeros3_cachefloor1166_test.go:158: floor1166 phase=after-warm avail=398934016 total=20957446144 twice_floor=419148922
+    zeros3_cachefloor1166_test.go:158: floor1166 phase=before-verify avail=398934016 total=20957446144 twice_floor=419148922
+    zeros3_cachefloor1166_test.go:215: floor1166 native_refusals=4152 actual_min_avail=398934016 actual_max_avail=398934016 total=20957446144 twice_floor=419148922
+    zeros3_cachefloor1166_test.go:158: floor1166 phase=after-verify avail=398934016 total=20957446144 twice_floor=419148922
+    zeros3_cachefloor1166_test.go:220: charge1166 kind=elf-holdout budget=20971520 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1062 2076 0 0 2076 0 0] measured_limit=20971520 skips=2076
+    zeros3_cachefloor1166_test.go:233: remoteseed1166 kind=elf-holdout limit=20971520 mode=0 physical=16793224 hot_warm_gets=11 hot_warm_diskhits=0 verify_gets=233 verify_bytes=34065576 verify_diskwrites=0 verify_evictions=0 verify_ns=2211958480 hot_post_gets=11 hot_post_bytes=344064 hot_post_diskhits=0
+--- PASS: TestBacklogRemoteSeed1166 (4.09s)
+    --- PASS: TestBacklogRemoteSeed1166/elf-holdout/limit=20971520/mode=0 (4.04s)
+PASS

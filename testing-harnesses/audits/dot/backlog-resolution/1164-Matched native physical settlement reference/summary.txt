@@ -1,0 +1,38 @@
+plan 0 false planned 32 75 0 0 1145456 1049863
+plan 0 false applied 32 75 0 0 1145456 1049863
+repack 0 false {'records_seal_proven': 132, 'benefit_probe_bytes': 152520, 'pack_count': 1, 'packed_chunk_count': 132, 'pack_file_bytes': 7548167, 'packs_selected': 1, 'packs_fully_dead': 0, 'packs_rewritten': 1, 'records_copied': 132, 'bytes_read': 8276803, 'packs_written': 3, 'bytes_written': 1442697, 'raw_records': 36, 'compressed_records': 96, 'logical_bytes': 7526355, 'stored_bytes': 1433481, 'packs_deleted': 1, 'bytes_deleted': 7548167, 'bytes_reclaimed': 6105470}
+plan 0 false after-repack-plan 32 75 0 0 1152995 1054175
+plan 0 true planned 32 75 0 0 1145456 1049863
+plan 0 true applied 32 75 20 0 1145456 1049863
+repack 0 true {'records_seal_proven': 80, 'pack_count': 1, 'packed_chunk_count': 132, 'pack_file_bytes': 7548143, 'packs_selected': 1, 'packs_fully_dead': 0, 'packs_rewritten': 1, 'records_copied': 80, 'bytes_read': 3153432, 'packs_written': 1, 'bytes_written': 924978, 'raw_records': 36, 'compressed_records': 44, 'logical_bytes': 3153432, 'stored_bytes': 919458, 'packs_deleted': 1, 'bytes_deleted': 7548143, 'bytes_reclaimed': 6623165}
+plan 0 true after-repack-plan 32 107 0 0 1054725 1054725
+plan 256 false planned 32 75 0 0 1589487 1493894
+plan 256 false applied 32 75 0 0 1589487 1493894
+repack 256 false {'records_seal_proven': 644, 'pack_count': 1, 'packed_chunk_count': 644, 'pack_file_bytes': 8728071, 'packs_selected': 1, 'packs_fully_dead': 0, 'packs_rewritten': 1, 'records_copied': 644, 'bytes_read': 9343151, 'packs_written': 3, 'bytes_written': 1888790, 'raw_records': 291, 'compressed_records': 353, 'logical_bytes': 8596691, 'stored_bytes': 1844758, 'packs_deleted': 1, 'bytes_deleted': 8728071, 'bytes_reclaimed': 6839281}
+plan 256 false after-repack-plan 32 75 0 0 1598545 1498537
+plan 256 true planned 32 75 0 0 1589487 1493894
+plan 256 true applied 32 75 20 0 1589487 1493894
+repack 256 true {'records_seal_proven': 592, 'pack_count': 1, 'packed_chunk_count': 644, 'pack_file_bytes': 8728071, 'packs_selected': 1, 'packs_fully_dead': 0, 'packs_rewritten': 1, 'records_copied': 592, 'bytes_read': 4580223, 'packs_written': 1, 'bytes_written': 1096584, 'raw_records': 28, 'compressed_records': 564, 'logical_bytes': 4223768, 'stored_bytes': 1056248, 'packs_deleted': 1, 'bytes_deleted': 8728071, 'bytes_reclaimed': 7631487}
+plan 256 true after-repack-plan 32 107 0 0 1490464 1490464
+0 false ingested file 7550976 alloc 7577600 named 7546128 chunks 7531071 manifest 8296 journal 6324 authority 0
+0 false after-plan file 7550976 alloc 7577600 named 7546128 chunks 7531071 manifest 8296 journal 6324 authority 0
+0 false after-apply file 7550976 alloc 7577600 named 7546128 chunks 7531071 manifest 8296 journal 6324 authority 0
+0 false after-gc file 7559776 alloc 7585792 named 7554928 chunks 7539887 manifest 8280 journal 6324 authority 0
+0 false after-repack file 1454340 alloc 1478656 named 1449492 chunks 1434417 manifest 8280 journal 6324 authority 0
+0 true ingested file 7550928 alloc 7577600 named 7546080 chunks 7531047 manifest 8296 journal 6300 authority 0
+0 true after-plan file 7550928 alloc 7577600 named 7546080 chunks 7531047 manifest 8296 journal 6300 authority 0
+0 true after-apply file 7686617 alloc 7757824 named 7681753 chunks 7659161 manifest 8296 journal 6300 authority 7497
+0 true after-gc file 7695417 alloc 7766016 named 7690553 chunks 7667977 manifest 8280 journal 6300 authority 7497
+0 true after-repack file 1072270 alloc 1138688 named 1067406 chunks 1044812 manifest 8280 journal 6300 authority 7497
+256 false ingested file 8719359 alloc 8744960 named 8714511 chunks 8645183 manifest 34152 journal 34739 authority 0
+256 false after-plan file 8719359 alloc 8744960 named 8714511 chunks 8645183 manifest 34152 journal 34739 authority 0
+256 false after-apply file 8719359 alloc 8744960 named 8714511 chunks 8645183 manifest 34152 journal 34739 authority 0
+256 false after-gc file 8768095 alloc 8794112 named 8763247 chunks 8693935 manifest 34136 journal 34739 authority 0
+256 false after-repack file 1928848 alloc 1957888 named 1924000 chunks 1854667 manifest 34123 journal 34739 authority 0
+256 true ingested file 8719360 alloc 8744960 named 8714512 chunks 8645183 manifest 34152 journal 34740 authority 0
+256 true after-plan file 8719360 alloc 8744960 named 8714512 chunks 8645183 manifest 34152 journal 34740 authority 0
+256 true after-apply file 8855049 alloc 8925184 named 8850185 chunks 8773297 manifest 34152 journal 34740 authority 7497
+256 true after-gc file 8903785 alloc 8974336 named 8898921 chunks 8822049 manifest 34136 journal 34740 authority 7497
+256 true after-repack file 1272332 alloc 1339392 named 1267468 chunks 1193669 manifest 31029 journal 34740 authority 7497
+final delta 0 -382070 -339968 -26.271 -22.992
+final delta 256 -656516 -618496 -34.037 -31.59

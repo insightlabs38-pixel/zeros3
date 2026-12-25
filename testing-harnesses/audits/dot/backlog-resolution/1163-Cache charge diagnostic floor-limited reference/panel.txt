@@ -1,0 +1,27 @@
+=== RUN   TestBacklogRemoteSeed1163
+=== RUN   TestBacklogRemoteSeed1163/elf-holdout/limit=12582912/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=elf-holdout budget=12582912 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1055 2069 0 0 2069 0 0] measured_limit=12582912 skips=2069
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=elf-holdout limit=12582912 mode=0 physical=16793224 hot_warm_gets=11 hot_warm_diskhits=0 verify_gets=233 verify_bytes=33950888 verify_diskwrites=0 verify_evictions=0 verify_ns=3138518147 hot_post_gets=11 hot_post_bytes=344064 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1163/elf-holdout/limit=20971520/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=elf-holdout budget=20971520 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1060 2076 0 0 2076 0 0] measured_limit=20971520 skips=2076
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=elf-holdout limit=20971520 mode=0 physical=16793224 hot_warm_gets=11 hot_warm_diskhits=0 verify_gets=233 verify_bytes=34032808 verify_diskwrites=0 verify_evictions=0 verify_ns=2457120974 hot_post_gets=11 hot_post_bytes=344064 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1163/elf-holdout/limit=25165824/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=elf-holdout budget=25165824 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1065 2079 0 0 2079 0 0] measured_limit=25165824 skips=2079
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=elf-holdout limit=25165824 mode=0 physical=16793224 hot_warm_gets=11 hot_warm_diskhits=0 verify_gets=231 verify_bytes=34114728 verify_diskwrites=0 verify_evictions=0 verify_ns=2557448580 hot_post_gets=11 hot_post_bytes=344064 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1163/apk-holdout/limit=12582912/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=apk-holdout budget=12582912 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1070 2086 0 0 2086 0 0] measured_limit=12582912 skips=2086
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=apk-holdout limit=12582912 mode=0 physical=16792544 hot_warm_gets=10 hot_warm_diskhits=0 verify_gets=224 verify_bytes=34195808 verify_diskwrites=0 verify_evictions=0 verify_ns=2562519442 hot_post_gets=10 hot_post_bytes=262144 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1163/apk-holdout/limit=20971520/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=apk-holdout budget=20971520 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1068 2084 0 0 2084 0 0] measured_limit=20971520 skips=2084
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=apk-holdout limit=20971520 mode=0 physical=16792544 hot_warm_gets=10 hot_warm_diskhits=0 verify_gets=224 verify_bytes=34163040 verify_diskwrites=0 verify_evictions=0 verify_ns=2403015005 hot_post_gets=10 hot_post_bytes=262144 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1163/apk-holdout/limit=25165824/mode=0
+    zeros3_cachecharge1163_test.go:206: charge1163 kind=apk-holdout budget=25165824 unique_objects=8 unique_extents=136 unique_pages=1032 lower_bound_bytes=16920576 peak_charge=4096 final_charge=4096 live_slots=0 live_pages=0 no_punch=false obs=[1070 2086 0 0 2086 0 0] measured_limit=25165824 skips=2086
+    zeros3_cachecharge1163_test.go:219: remoteseed1163 kind=apk-holdout limit=25165824 mode=0 physical=16792544 hot_warm_gets=10 hot_warm_diskhits=0 verify_gets=224 verify_bytes=34195808 verify_diskwrites=0 verify_evictions=0 verify_ns=2383157241 hot_post_gets=10 hot_post_bytes=262144 hot_post_diskhits=0
+--- PASS: TestBacklogRemoteSeed1163 (24.76s)
+    --- PASS: TestBacklogRemoteSeed1163/elf-holdout/limit=12582912/mode=0 (4.94s)
+    --- PASS: TestBacklogRemoteSeed1163/elf-holdout/limit=20971520/mode=0 (3.45s)
+    --- PASS: TestBacklogRemoteSeed1163/elf-holdout/limit=25165824/mode=0 (4.35s)
+    --- PASS: TestBacklogRemoteSeed1163/apk-holdout/limit=12582912/mode=0 (3.67s)
+    --- PASS: TestBacklogRemoteSeed1163/apk-holdout/limit=20971520/mode=0 (4.62s)
+    --- PASS: TestBacklogRemoteSeed1163/apk-holdout/limit=25165824/mode=0 (3.68s)
+PASS

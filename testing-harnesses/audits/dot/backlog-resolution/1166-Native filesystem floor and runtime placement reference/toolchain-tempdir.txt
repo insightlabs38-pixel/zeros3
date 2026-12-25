@@ -1,0 +1,20 @@
+go version go1.27.0 linux/amd64
+8d2437cfdcfb82fd8807e5063783de1d50f70e589e80cad10e17d8ef23f724d9  /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go
+		pattern = removeSymbolsExcept(pattern, allowed)
+
+		c.tempDir, c.tempDirErr = os.MkdirTemp(os.Getenv("GOTMPDIR"), pattern)
+		if c.tempDirErr == nil {
+			c.Cleanup(func() {
+				if err := removeAll(c.tempDir); err != nil {
+					c.Errorf("TempDir RemoveAll cleanup: %v", err)
+				}
+			})
+		}
+	}
+
+	if c.tempDirErr == nil {
+		c.tempDirSeq++
+	}
+	seq := c.tempDirSeq
+	c.tempDirMu.Unlock()
+
