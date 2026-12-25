@@ -1,0 +1,17 @@
+=== RUN   TestBacklogSQLitePage805
+=== RUN   TestBacklogSQLitePage805//tmp/zs-sqlite445-corpus/p4096-3.sqlite
+    zeros3_backlog_sqlitepage805_test.go:213: sqlitepage805 actual_db=/tmp/zs-sqlite445-corpus/p4096-3.sqlite bytes=2981888 page_size=4096 splits=0 pages=728
+=== RUN   TestBacklogSQLitePage805//tmp/zs-sqlite445-corpus/p16384-3.sqlite
+    zeros3_backlog_sqlitepage805_test.go:213: sqlitepage805 actual_db=/tmp/zs-sqlite445-corpus/p16384-3.sqlite bytes=2408448 page_size=16384 splits=0 pages=147
+=== RUN   TestBacklogSQLitePage805//tmp/zs-sqliteprefix800-overflow/overflow-4096-1.sqlite
+    zeros3_backlog_sqlitepage805_test.go:213: sqlitepage805 actual_db=/tmp/zs-sqliteprefix800-overflow/overflow-4096-1.sqlite bytes=765952 page_size=4096 splits=180 pages=187
+=== RUN   TestBacklogSQLitePage805//tmp/zs-sqliteprefix800-overflow/overflow-16384-1.sqlite
+    zeros3_backlog_sqlitepage805_test.go:213: sqlitepage805 actual_db=/tmp/zs-sqliteprefix800-overflow/overflow-16384-1.sqlite bytes=3063808 page_size=16384 splits=180 pages=187
+--- PASS: TestBacklogSQLitePage805 (4.78s)
+    --- PASS: TestBacklogSQLitePage805//tmp/zs-sqlite445-corpus/p4096-3.sqlite (2.50s)
+    --- PASS: TestBacklogSQLitePage805//tmp/zs-sqlite445-corpus/p16384-3.sqlite (0.65s)
+    --- PASS: TestBacklogSQLitePage805//tmp/zs-sqliteprefix800-overflow/overflow-4096-1.sqlite (0.20s)
+    --- PASS: TestBacklogSQLitePage805//tmp/zs-sqliteprefix800-overflow/overflow-16384-1.sqlite (1.43s)
+=== RUN   TestBacklogSQLitePageScratchZero805
+--- PASS: TestBacklogSQLitePageScratchZero805 (0.00s)
+PASS

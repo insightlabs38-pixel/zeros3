@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103658,6 +103658,12 @@
+ // store, an optional declared length (-1 = none) and max, before allocating.
+ // The bytes are hashed against id.
+ func repReadObject(src repSource, id [32]byte, declared, max int64) ([]byte, error) {
++	return repReadObjectInto(src, id, declared, max, nil)
++}
++
++// repReadObjectInto performs the same complete size, read and digest checks;
++// its caller may provide privately owned scratch for the resulting bytes.
++func repReadObjectInto(src repSource, id [32]byte, declared, max int64, scratch []byte) ([]byte, error) {
+ 	size, err := src.Size(id)
+ 	if err != nil {
+ 		return nil, err
+@@ -103668,7 +103674,12 @@
+ 	if size > max {
+ 		return nil, fmt.Errorf("%w: %x is %d bytes (cap %d)", errRepLimit, id[:6], size, max)
+ 	}
+-	b := make([]byte, size)
++	b := scratch
++	if b == nil || int64(cap(b)) < size {
++		b = make([]byte, size)
++	} else {
++		b = b[:size]
++	}
+ 	if err := repReadFull(src, id, b, 0); err != nil {
+ 		return nil, err
+ 	}
+@@ -106303,6 +106314,38 @@
+ 	return out[lo:hi], nil
+ }
+ 
++// pageInto reconstructs a fully verified page directly into a privately
++// owned page buffer. The streaming caller writes its requested slice before
++// the next page reuses that buffer, as io.Writer forbids retaining it.
++func (rc *sqliteRecipe) pageInto(c *repCall, e sqliteEntry, idx int64, page []byte) ([]byte, error) {
++	want := rc.pageSize
++	dst := page
++	if e.split {
++		want -= 4
++		dst = page[4:]
++	}
++	body, err := repReadObjectInto(c.env.Src, e.id, -1, c.env.Limits.norm().MaxWhole, dst)
++	if err != nil {
++		return nil, err
++	}
++	if !e.split {
++		if len(body) != want {
++			return nil, repCorrupt("SQLite page component %d bytes", len(body))
++		}
++		return body, nil
++	}
++	if idx == 0 || len(body) != want {
++		return nil, repCorrupt("SQLite split page component %d bytes", len(body))
++	}
++	head := idx + 2 + e.delta
++	if head < 0 || head > 1<<32-1 {
++		return nil, repCorrupt("SQLite page %d head %d out of range", idx, head)
++	}
++	binary.BigEndian.PutUint32(page[:4], uint32(head))
++	// For an exact-size component, body aliases page[4:] by construction.
++	return page, nil
++}
++
+ func entryIDs(ents []sqliteEntry) [][32]byte {
+ 	ids := make([][32]byte, len(ents))
+ 	for i, e := range ents {
+@@ -106316,6 +106359,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	page := make([]byte, rc.pageSize)
+ 	for k := int64(0); k < int64(len(rc.nodes)); k++ {
+ 		ents, err := rc.loadNode(c, k)
+ 		if err != nil {
+@@ -106323,7 +106367,7 @@
+ 		}
+ 		c.prefetch(entryIDs(ents))
+ 		for j, e := range ents {
+-			pg, err := rc.page(c, e, k*int64(rc.fanout)+int64(j))
++			pg, err := rc.pageInto(c, e, k*int64(rc.fanout)+int64(j), page)
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -106406,6 +106450,10 @@
+ 	}
+ 	end := off + n
+ 	ps := int64(rc.pageSize)
++	var page []byte
++	if n > 0 && off/ps != (end-1)/ps && off/ps < rc.pages && min((end-1)/ps, rc.pages-1) > off/ps {
++		page = make([]byte, rc.pageSize)
++	}
+ 	for pos := off; pos < end; {
+ 		pg := pos / ps
+ 		if pg >= rc.pages { // inside the raw tail
+@@ -106441,7 +106489,16 @@
+ 		for ; pg <= last && pos < end; pg++ {
+ 			lo := pos - pg*ps
+ 			hi := min(ps, end-pg*ps)
+-			data, err := rc.pageSlice(c, ents[pg-start], pg, lo, hi)
++			var data []byte
++			var err error
++			if page == nil {
++				data, err = rc.pageSlice(c, ents[pg-start], pg, lo, hi)
++			} else {
++				data, err = rc.pageInto(c, ents[pg-start], pg, page)
++				if err == nil {
++					data = data[lo:hi]
++				}
++			}
+ 			if err != nil {
+ 				return err
+ 			}

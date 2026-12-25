@@ -1,0 +1,53 @@
+=== RUN   TestBacklogRetireKeys807
+=== RUN   TestBacklogRetireKeys807/[0_0]
+=== RUN   TestBacklogRetireKeys807/[8_8]
+=== RUN   TestBacklogRetireKeys807/[64_1]
+=== RUN   TestBacklogRetireKeys807/[64_8]
+=== RUN   TestBacklogRetireKeys807/[64_32]
+=== RUN   TestBacklogRetireKeys807/[64_64]
+=== RUN   TestBacklogRetireKeys807/[128_8]
+=== RUN   TestBacklogRetireKeys807/[128_9]
+=== RUN   TestBacklogRetireKeys807/[128_128]
+=== RUN   TestBacklogRetireKeys807/[4096_8]
+=== RUN   TestBacklogRetireKeys807/[4096_9]
+=== RUN   TestBacklogRetireKeys807/[4096_128]
+=== RUN   TestBacklogRetireKeys807/[4096_4096]
+--- PASS: TestBacklogRetireKeys807 (0.05s)
+    --- PASS: TestBacklogRetireKeys807/[0_0] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[8_8] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[64_1] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[64_8] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[64_32] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[64_64] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[128_8] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[128_9] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[128_128] (0.00s)
+    --- PASS: TestBacklogRetireKeys807/[4096_8] (0.01s)
+    --- PASS: TestBacklogRetireKeys807/[4096_9] (0.01s)
+    --- PASS: TestBacklogRetireKeys807/[4096_128] (0.01s)
+    --- PASS: TestBacklogRetireKeys807/[4096_4096] (0.02s)
+=== RUN   TestBacklogRetireKeysFailure807
+--- PASS: TestBacklogRetireKeysFailure807 (0.00s)
+=== RUN   TestBacklogRetireKeysLifecycle807
+=== RUN   TestBacklogRetireKeysLifecycle807/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt
+2026/12/24 05:57:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:57:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:57:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=0 held_reader=false deleted=1 native_retired=1
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=1 held_reader=true deleted=8 native_retired=8
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=2 held_reader=false deleted=64 native_retired=64
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=3 held_reader=true deleted=128 native_retired=128
+2026/12/24 05:57:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRetireKeysLifecycle807/real-cldr-crd-concat
+2026/12/24 05:57:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:57:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:57:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=0 held_reader=false deleted=1 native_retired=1
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=1 held_reader=true deleted=8 native_retired=8
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=2 held_reader=false deleted=64 native_retired=64
+    zeros3_backlog_retirelifecycle807_test.go:137: retirekeys807 actual phase=3 held_reader=true deleted=128 native_retired=128
+2026/12/24 05:57:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogRetireKeysLifecycle807 (3.28s)
+    --- PASS: TestBacklogRetireKeysLifecycle807/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt (1.04s)
+    --- PASS: TestBacklogRetireKeysLifecycle807/real-cldr-crd-concat (2.13s)
+PASS

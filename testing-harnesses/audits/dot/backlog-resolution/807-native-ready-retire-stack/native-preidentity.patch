@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57117,7 +57117,10 @@
+ 	defer r.mu.Unlock()
+ 	dirs := map[string]bool{}
+ 	// Hold retire.mu across readiness, order and unlinks, as before.
+-	var ready [][2]string
++	// Small ready sets need no heap backing; normal append growth
++	// handles every larger or sparse map without reserving its size.
++	var small [8][2]string
++	ready := small[:0]
+ 	for k, e := range r.m {
+ 		if e.swapped {
+ 			ready = append(ready, k)

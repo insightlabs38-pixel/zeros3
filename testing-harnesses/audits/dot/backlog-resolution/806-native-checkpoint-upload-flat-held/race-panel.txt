@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNSUpload806
+=== RUN   TestBacklogNSUpload806/[4_4_128]
+    zeros3_backlog_nsupload806_test.go:211: nsupload806 same_generation_bytes=68830 reopened_sessions=3 exact late replacement and abort
+=== RUN   TestBacklogNSUpload806/[128_128_2]
+    zeros3_backlog_nsupload806_test.go:211: nsupload806 same_generation_bytes=48666 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload806/[128_8_2]
+    zeros3_backlog_nsupload806_test.go:211: nsupload806 same_generation_bytes=16985 reopened_sessions=127 exact late replacement and abort
+--- PASS: TestBacklogNSUpload806 (0.33s)
+    --- PASS: TestBacklogNSUpload806/[4_4_128] (0.19s)
+    --- PASS: TestBacklogNSUpload806/[128_128_2] (0.09s)
+    --- PASS: TestBacklogNSUpload806/[128_8_2] (0.03s)
+PASS
