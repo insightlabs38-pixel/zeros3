@@ -1,0 +1,14 @@
+Planted one at a time, TestDF187* in both modes. Two that did not build were changed and run again; one run found a gap, closed by TestDF187Align.
+neighbour prefix taken | caught by TestDF187Continue, TestDF187Damage, TestDF187Online, TestDF187Scope
+fresh version IDs | caught by TestDF187Continue, TestDF187Damage, TestDF187Odd, TestDF187Scope
+maintenance not held | caught by TestDF187Online
+retired chunks by the live index | caught by TestDF187Online
+stray key accepted | caught by TestDF187Continue
+deleted taken for overwritten | MISSED
+state not compared | caught by TestDF187Damage
+group larger than a unit | caught by TestDF187LargeGroup
+wider snapshots not named | caught by TestDF187Scope
+other rows not compared | caught by TestDF187Align
+object not compared | caught by TestDF187Align, TestDF187Continue
+
+"deleted taken for overwritten" is no defect of the result: one PUT frame carries the deleted version instead of a DELETE and a PUT, and the scope's state is the same. The import writes the frames a store writes.

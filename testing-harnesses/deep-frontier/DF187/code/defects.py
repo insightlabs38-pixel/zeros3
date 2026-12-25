@@ -15,7 +15,7 @@ D = [
     ("state not compared", "if x.state = x.digest(); x.state != r.State {", "if x.state = x.digest(); false {"),
     ("group larger than a unit", "if s.txnOn() && txnUnitFits(recs) {", "if s.txnOn() {"),
     ("wider snapshots not named", "x.leftOut.WiderSnapshots = append(x.leftOut.WiderSnapshots, r.ID)", "_ = r"),
-    ("older history imported too", 'r.Kind == "history" && b != nil && last[scopeName(b.root.Bucket, b.root.Prefix)] != b', "false"),
+    ("older history imported too", 'r.Kind == "history" && b != nil && last[scopeName(b.root.Bucket, b.root.Prefix)] != b', 'r.Kind == "history" && b == nil'),
 ]
 for name, a, b in D:
     if len(sys.argv) > 2 and not any(x in name for x in sys.argv[2:]):

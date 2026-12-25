@@ -1,0 +1,15 @@
+Engine blob 67a3025a3b72b01fdb5108f8dcb14f50329c5062 (DF187 with DF186 merged). One test binary; each line is a run.
+normal:     38 pass, 2 skip, 0 fail, 74 s
+retire-all: 38 pass, 2 skip, 0 fail, 93 s (ZEROS3_G1_RETIRE_ALL=1)
+Selected by name: TestDF187*, the archive tests TestDF158*, publication units TestDF56* and TestDF75* (the commit path changed), TestDF179Archive, TestDF179GroupLifecycle, TestDF183CatalogTransfer.
+Race detector, TestDF187* on engine 9efc: pass, before the merge of DF186.
+TestDF186* and TestDF187* on the merged engine: pass.
+
+Seconds, normal:
+--- PASS: TestDF187Scope (1.59s)
+--- PASS: TestDF187Continue (1.05s)
+--- PASS: TestDF187Odd (0.04s)
+--- PASS: TestDF187Damage (0.37s)
+--- PASS: TestDF187Online (2.43s)
+--- PASS: TestDF187LargeGroup (0.22s)
+--- PASS: TestDF187Align (0.00s)
