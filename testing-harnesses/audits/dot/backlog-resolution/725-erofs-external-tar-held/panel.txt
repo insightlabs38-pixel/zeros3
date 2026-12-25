@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeEROFS725
+=== RUN   TestBacklogNativeEROFS725/A
+    zeros3_backlog_erofs725_test.go:282: ['Filesystem total blocks: 182 (of 512-byte blocks)', 'Filesystem total inodes: 1008', 'Filesystem total metadata blocks: 182', 'Filesystem total deduplicated bytes (of source files): 0']
+        official tar index byte-identical from header-only and actual full source payload 93184 a503c16077567fa4c64cbac2ed4a3f228eae59e4221d049bfdef0d14b85e7ef8
+        
+        official EROFS split external data extraction, all file names and full SHA PASS 673 334
+        
+    zeros3_backlog_erofs725_test.go:289: erofs725 family=A files=673 dirs=334 logical_image=63270912 original=60718647 meta=3108864 index=93184 shared=57204736 copied=3513911 native_disk_delta=5611520 wall=282.015855ms sha=f86efce17b5008ab4e2d83c148c0fadfd0fc92d0056056a17655c927a2400702
+=== RUN   TestBacklogNativeEROFS725/B
+    zeros3_backlog_erofs725_test.go:282: ['Filesystem total blocks: 147 (of 512-byte blocks)', 'Filesystem total inodes: 805', 'Filesystem total metadata blocks: 147', 'Filesystem total deduplicated bytes (of source files): 0']
+        official tar index byte-identical from header-only and actual full source payload 75264 101e06a68f87ca06390a4a562896133f4069b8421bb17513cd1b38e54eb114a8
+        
+        official EROFS split external data extraction, all file names and full SHA PASS 541 263
+        
+    zeros3_backlog_erofs725_test.go:289: erofs725 family=B files=541 dirs=263 logical_image=62627840 original=60758503 meta=2568192 index=75264 shared=57614336 copied=3144167 native_disk_delta=5074944 wall=513.705989ms sha=4538ee5a867e5f217d8cebd8264e13466fdb746c273b634c71b750c7c3f4aee1
+--- PASS: TestBacklogNativeEROFS725 (5.46s)
+    --- PASS: TestBacklogNativeEROFS725/A (2.43s)
+    --- PASS: TestBacklogNativeEROFS725/B (3.03s)
+PASS
