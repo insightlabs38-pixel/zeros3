@@ -6,3 +6,10 @@ TestDF163Transfer*, TestDF163CompressedStream, TestDF181*, TestDF183CatalogTrans
 Race detector, TestDF191*: no report in the engine. One in TestDF191Owner itself, a switch that the test set beside a running server; corrected, then none.
 
 Seconds, normal: Restore 3.5, Bundles 0.3, Refused 0.5, Closed 0.5, Cut 5.4, Collected 3.4, Budgets 0.2, Owner 1.8 (23 with the build of the binary), Damage 0.4
+
+Integrated engine (DF188, DF189, DF190 merged), before the gates:
+normal 97 pass, 0 fail; retire-all 97 pass, 0 fail: TestDF188* to TestDF191*, TestDF185*, TestDF186*, TestDF49*, TestDF104*, TestDF144*, TestDF155*, TestDF45ProducerIdentity, TestDF184View, TestDF184Crash,
+TestDF187Scope, TestDF183GroupLifecycle, TestDF187GroupLifecycle.
+race detector: TestDF191GroupLifecycle, Closed, Collected, TestDF188Followers, TestDF189RebuildDuringWrites: no report. The group test failed there once by an assertion on bytes sent: the client decides by
+timing whether compression pays. It now uses the seam for that; then 3 of 3 with the detector, 5 of 5 without, 1 of 1 retire-all.
+costs: t1run -mode normal -fresh -tests <the group's 37 new names> -add-costs: 37 pass, 37 entries added, 305 of 3508 (8.7%) without one.

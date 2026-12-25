@@ -1,0 +1,64 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"testing"
+)
+
+// TestSeed152: TestDF152ArchivePlan's second optimize after deletions, for deletion sets that a seed fixes.
+func TestSeed152(t *testing.T) {
+	from, _ := strconv.Atoi(os.Getenv("FROM"))
+	to, _ := strconv.Atoi(os.Getenv("TO"))
+	g1CDCSpecific(t, "layout")
+	l := newAuthLab(t)
+	for k, b := range df152Pool(80, 120) {
+		l.put(k, b)
+	}
+	pol := defaultServeOptimizePolicy()
+	pol.Profile = "archive"
+	_, err := l.s.AuthorityOptimize(context.Background(), pol)
+	mustOK(t, err)
+	l.s.sealSegments()
+	mustOK(t, l.s.Close())
+	_, err = gcCollect(l.dir, true)
+	mustOK(t, err)
+	_, err = compactStore(l.dir, authCompactOpts())
+	mustOK(t, err)
+	df132Repack(t, l.dir, "")
+	base, want := l.dir, l.want
+	keys := slices.Sorted(maps.Keys(want))
+	bad := 0
+	for seed := from; seed < to; seed++ {
+		dir := filepath.Join(t.TempDir(), "c")
+		mustOK(t, os.CopyFS(dir, os.DirFS(base)))
+		l.dir, l.want = dir, maps.Clone(want)
+		l.open()
+		l.optimize(pol)
+		r := rand.New(rand.NewPCG(uint64(seed), 152))
+		for _, k := range keys {
+			if r.IntN(2) == 0 {
+				mustOK(t, l.s.DeleteObject("b", k))
+				delete(l.want, k)
+			}
+		}
+		l.s.maintPruneHistory(0)
+		if rep := l.optimize(pol); rep.Failed != 0 {
+			bad++
+			for _, c := range rep.Changes {
+				if len(c.Status) > 6 && c.Status[:6] == "failed" {
+					fmt.Println("SEED", seed, c.Key, c.Status)
+				}
+			}
+		}
+		mustOK(t, l.s.Close())
+		os.RemoveAll(dir)
+	}
+	fmt.Println("RANGE", from, to, "failed", bad)
+}
