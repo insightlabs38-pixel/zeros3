@@ -1,0 +1,18 @@
+# Native two-pass compact DEX exact mask staging
+
+**Accepted independent DF147 patch**, Dot I-105/MA103 successor to held257. Owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de source de6605d6d733d87d1abbf3f839be305e9b36b86d. Exact replay ac86001f36ea012fc8e66a4982d51e1e2242f781.
+
+Retain both original native source walks, exact patch count, every generic read and validation, and all standard replay behavior. For at least 65,536 slots and a representable source size only, stage an exact 32-bit offset and palette ordinal instead of a wide patch descriptor. The palette is checked against the actual native generated mask bytes at every slot. If a value is outside the compact domain, reconstruct the already collected prefix exactly and continue the same source pass in the existing wide form. The generic wide reader and small DEX/other managed formats remain on the existing path. No new wire format, checksums, parser assumptions or source-observation shortcut.
+
+Independent two-pass reference tests four genuine DEX inputs and compares metadata, every ordered patch+mask byte and actual native offset coder. Compared to stock count-and-fill, fixed compact stage Calendar17.23→11.49MB, Loop29.99→22.32MB allocations; median wall59.99→55.77ms and113.06→102.76ms. One-pass growth remains rejected (257). Final actual native complete encoder is compared against exact source-owner encoder in the same binary, two rotated pairs per source, every component byte, metadata/cuts/sections/stats, exact ordered ReadAt request digest and count, and ordinary native complete decode back to original file. Final actual focused race covers compact Calendar and wide KISS secondary plus independent concurrent encoders; producer identity and replay pass.
+
+| Four actual files | Native full encoder stock / compact median ms | Allocated bytes stock / compact |
+|---|---:|---:|
+| Calendar |357.29 / 328.36|131073504 / 125330984|
+| KISS main |100.00 / 92.99|36347864 / 34873432|
+| KISS secondary (wide fallback) |28.14 / 22.73|9082028 / 9079312|
+| Loop |706.13 / 763.52|215926736 / 208259048|
+
+The compact stage halves descriptor backing and the full encoder saves 5.74/1.47/7.67MB on selected sources. Full CPU is improved on Calendar and KISS, Loop is noisy/mixed; do not claim universal throughput gain. Exact source calls unchanged (231,174/79,242/19,194/475,852). No claim of a new storage format or cumulative integration.
+
+Go 1.27; exact DF147 owner+native.patch and pinned sources (ZEROS3_DEX77_CORPUS). Native TestBacklogDEX259Native and TestDF45ProducerIdentity normal; focused race Calendar/KISS secondary with ZEROS3_BACKLOG_259_CONCURRENT=1. The 257/259 reference-only tests can be compiled separately for comparison.

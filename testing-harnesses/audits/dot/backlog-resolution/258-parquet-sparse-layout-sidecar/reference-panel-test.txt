@@ -1,0 +1,181 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+	"unsafe"
+)
+
+type pq258Core struct {
+	Frame, Hdr                                []byte
+	Page                                      *repPQPage
+	Len, Off, Total                           int64
+	VPos, LPos                                uint64
+	Member, Col, CompMember, Present, DictSeg int
+	Extra                                     uint32
+	Kind, Comp                                uint8
+	DictExplicit, Stream                      bool
+}
+type pq258Extra struct {
+	Lay   repPQlayout
+	Frags []uint32
+	Ckpt  []repPQckpt
+	ZCk   []repZSCheckpoint
+}
+type pq258Index struct {
+	base  []pq258Core
+	extra []pq258Extra
+}
+
+func pq258HasExtra(s *repPQSeg) bool {
+	l := &s.Lay
+	return l.Delta != nil || l.LvlExpl || l.LvlHdrs != nil || l.LvlPad != nil || l.ValExpl || l.ValWidth || l.ValBW != 0 || l.ValHdrs != nil || l.ValPad != nil || l.RepExpl || l.RepHdrs != nil || l.RepPad != nil || s.Frags != nil || s.Ckpt != nil || s.ZCk != nil
+}
+func pq258Compact(rec *repPQRecipe) *pq258Index {
+	n := 0
+	for i := range rec.Segs {
+		if pq258HasExtra(&rec.Segs[i]) {
+			n++
+		}
+	}
+	x := &pq258Index{base: make([]pq258Core, len(rec.Segs)), extra: make([]pq258Extra, 0, n)}
+	for i, s := range rec.Segs {
+		c := pq258Core{Frame: s.Frame, Hdr: s.Hdr, Page: s.Page, Len: s.Len, Off: s.Off, Total: s.Total, VPos: s.VPos, LPos: s.LPos, Member: s.Member, Col: s.Col, CompMember: s.CompMember, Present: s.Present, DictSeg: s.DictSeg, Kind: s.Kind, Comp: s.Comp, DictExplicit: s.DictExplicit, Stream: s.Stream}
+		if pq258HasExtra(&s) {
+			x.extra = append(x.extra, pq258Extra{s.Lay, s.Frags, s.Ckpt, s.ZCk})
+			c.Extra = uint32(len(x.extra))
+		}
+		x.base[i] = c
+	}
+	return x
+}
+func (x *pq258Index) at(i int) repPQSeg {
+	c := x.base[i]
+	s := repPQSeg{Frame: c.Frame, Hdr: c.Hdr, Page: c.Page, Len: c.Len, Off: c.Off, Total: c.Total, VPos: c.VPos, LPos: c.LPos, Member: c.Member, Col: c.Col, CompMember: c.CompMember, Present: c.Present, DictSeg: c.DictSeg, Kind: c.Kind, Comp: c.Comp, DictExplicit: c.DictExplicit, Stream: c.Stream}
+	if c.Extra != 0 {
+		e := &x.extra[c.Extra-1]
+		s.Lay, s.Frags, s.Ckpt, s.ZCk = e.Lay, e.Frags, e.Ckpt, e.ZCk
+	}
+	return s
+}
+func TestBacklogPQ258LayoutDirectory(t *testing.T) {
+	root := os.Getenv("ZEROS3_BACKLOG_245_ROOT")
+	files, e := filepath.Glob(filepath.Join(os.Getenv("ZEROS3_BACKLOG_245_WIDE"), "*.parquet"))
+	if e != nil || len(files) < 4 {
+		t.Fatal(e)
+	}
+	for _, p := range []string{"snappy.parquet", "small-lz4.parquet", "mixed.parquet", "small-brotli.parquet"} {
+		files = append(files, filepath.Join(root, "pq103-acquisition/fixtures", p))
+	}
+	for _, path := range files {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			raw, e := os.ReadFile(path)
+			if e != nil {
+				t.Fatal(e)
+			}
+			lim := repStructuredParquetLimits()
+			lim.Hard = true
+			comp := map[repPQID][]byte{}
+			recipe, _, _, e := repPQEncode(bytes.NewReader(raw), int64(len(raw)), repPQOptions{Limits: lim, Target: 4 << 10}, func(cl string, id repPQID, b []byte) error {
+				if sha256.Sum256(b) != [32]byte(id) {
+					t.Fatal("component identity")
+				}
+				if old, ok := comp[id]; ok {
+					if !bytes.Equal(old, b) {
+						t.Fatal("component bytes")
+					}
+				} else {
+					comp[id] = bytes.Clone(b)
+				}
+				return nil
+			})
+			if e != nil {
+				t.Fatal(e)
+			}
+			rec, e := repPQParseRecipe(recipe, lim)
+			if e != nil {
+				t.Fatal(e)
+			}
+			x := pq258Compact(rec)
+			rebuilt := *rec
+			rebuilt.Segs = make([]repPQSeg, len(rec.Segs))
+			for i := range rec.Segs {
+				rebuilt.Segs[i] = x.at(i)
+				if !reflect.DeepEqual(rec.Segs[i], rebuilt.Segs[i]) {
+					t.Fatal("exact field reconstruction", i)
+				}
+			}
+			get := func(id repPQID) ([]byte, error) {
+				b, ok := comp[id]
+				if !ok {
+					return nil, fmt.Errorf("no component")
+				}
+				return b, nil
+			}
+			var a, b bytes.Buffer
+			sa, e := repPQdecodeRange(&a, rec, get, 0, rec.Size, lim)
+			sb, e2 := repPQdecodeRange(&b, &rebuilt, get, 0, rec.Size, lim)
+			if e != nil || e2 != nil || !bytes.Equal(a.Bytes(), raw) || !bytes.Equal(a.Bytes(), b.Bytes()) || !reflect.DeepEqual(sa, sb) {
+				t.Fatal("native full", e, e2)
+			}
+			rng := rand.New(rand.NewSource(258))
+			for i := 0; i < 64; i++ {
+				off := rng.Int63n(rec.Size)
+				n := min(rec.Size-off, int64(1+rng.Intn(8192)))
+				a.Reset()
+				b.Reset()
+				aa, e := repPQdecodeRange(&a, rec, get, off, n, lim)
+				bb, e2 := repPQdecodeRange(&b, &rebuilt, get, off, n, lim)
+				if e != nil || e2 != nil || !reflect.DeepEqual(aa, bb) || !bytes.Equal(a.Bytes(), raw[off:off+n]) || !bytes.Equal(a.Bytes(), b.Bytes()) {
+					t.Fatal("native exact range", e, e2)
+				}
+			}
+			old := uintptr(len(rec.Segs)) * unsafe.Sizeof(repPQSeg{})
+			narrow := uintptr(len(x.base))*unsafe.Sizeof(pq258Core{}) + uintptr(len(x.extra))*unsafe.Sizeof(pq258Extra{})
+			t.Logf("family=%s table=%d segs=%d spill=%d stock_row_bytes=%d sidecar_row_bytes=%d base_charge=%d", filepath.Base(path), len(raw), len(rec.Segs), len(x.extra), old, narrow, rec.retained(len(recipe)))
+			indices := make([]int, 65536)
+			for i := range indices {
+				indices[i] = rng.Intn(len(rec.Segs))
+			}
+			for rep := 0; rep < 4; rep++ {
+				for _, compact := range []bool{rep%2 == 1, rep%2 == 0} {
+					runtime.GC()
+					var m, n runtime.MemStats
+					runtime.ReadMemStats(&m)
+					at := time.Now()
+					for i := 0; i < 128; i++ {
+						if compact {
+							v := pq258Compact(rec)
+							runtime.KeepAlive(v)
+						} else {
+							v := append([]repPQSeg(nil), rec.Segs...)
+							runtime.KeepAlive(v)
+						}
+					}
+					d := time.Since(at)
+					runtime.ReadMemStats(&n)
+					at = time.Now()
+					var sum int64
+					for _, i := range indices {
+						var s repPQSeg
+						if compact {
+							s = x.at(i)
+						} else {
+							s = rec.Segs[i]
+						}
+						sum += s.Off + s.Total + int64(s.Present+s.Lay.ValBW)
+					}
+					t.Logf("family=%s rep=%d compact=%t construction128=%s alloc=%d query=%s sum=%d", filepath.Base(path), rep, compact, d, n.TotalAlloc-m.TotalAlloc, time.Since(at), sum)
+				}
+			}
+		})
+	}
+}

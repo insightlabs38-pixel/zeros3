@@ -1,0 +1,91 @@
+=== RUN   TestBacklogPQ258LayoutDirectory
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-1024-nostats.parquet
+    zeros3_backlog_pq258_test.go:143: family=wide-1024-nostats.parquet table=1108922 segs=4098 spill=0 stock_row_bytes=1770336 sidecar_row_bytes=590112 base_charge=2777623
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=0 compact=false construction128=140.936603ms alloc=227541216 query=1.704415ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=0 compact=true construction128=37.078335ms alloc=76552432 query=3.673961ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=1 compact=true construction128=38.34606ms alloc=76552192 query=3.511806ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=1 compact=false construction128=130.162494ms alloc=227540992 query=1.222788ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=2 compact=false construction128=458.098402ms alloc=227541104 query=5.326947ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=2 compact=true construction128=54.034167ms alloc=76552192 query=2.9721ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=3 compact=true construction128=45.729842ms alloc=76552192 query=2.958749ms sum=25919604151
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-nostats.parquet rep=3 compact=false construction128=137.094092ms alloc=227541104 query=1.219112ms sum=25919604151
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-1024-stats.parquet
+    zeros3_backlog_pq258_test.go:143: family=wide-1024-stats.parquet table=1350591 segs=4098 spill=0 stock_row_bytes=1770336 sidecar_row_bytes=590112 base_charge=2894359
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=0 compact=false construction128=139.602656ms alloc=227541104 query=1.673998ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=0 compact=true construction128=93.127635ms alloc=76552192 query=3.333486ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=1 compact=true construction128=45.214693ms alloc=76552192 query=3.61382ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=1 compact=false construction128=165.591722ms alloc=227541104 query=1.317701ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=2 compact=false construction128=103.062848ms alloc=227540992 query=1.203408ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=2 compact=true construction128=49.110649ms alloc=76552192 query=2.89917ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=3 compact=true construction128=40.329334ms alloc=76552192 query=2.865249ms sum=29747493309
+    zeros3_backlog_pq258_test.go:176: family=wide-1024-stats.parquet rep=3 compact=false construction128=123.165736ms alloc=227540992 query=1.181165ms sum=29747493309
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-256-stats.parquet
+    zeros3_backlog_pq258_test.go:143: family=wide-256-stats.parquet table=338115 segs=1026 spill=0 stock_row_bytes=443232 sidecar_row_bytes=147744 base_charge=723991
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=0 compact=false construction128=11.736775ms alloc=57671680 query=1.374582ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=0 compact=true construction128=10.218396ms alloc=19929088 query=2.865128ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=1 compact=true construction128=10.49208ms alloc=19929088 query=2.664045ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=1 compact=false construction128=12.110344ms alloc=57671680 query=1.202732ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=2 compact=false construction128=10.100018ms alloc=57671680 query=1.17147ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=2 compact=true construction128=10.485314ms alloc=19929088 query=2.89293ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=3 compact=true construction128=11.63437ms alloc=19929088 query=2.797176ms sum=7481726314
+    zeros3_backlog_pq258_test.go:176: family=wide-256-stats.parquet rep=3 compact=false construction128=16.078099ms alloc=57671680 query=1.246443ms sum=7481726314
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-64-stats.parquet
+    zeros3_backlog_pq258_test.go:143: family=wide-64-stats.parquet table=84462 segs=258 spill=0 stock_row_bytes=111456 sidecar_row_bytes=37152 base_charge=181715
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=0 compact=false construction128=5.207698ms alloc=14680064 query=1.207204ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=0 compact=true construction128=3.440807ms alloc=5249024 query=3.036297ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=1 compact=true construction128=2.980412ms alloc=5249024 query=2.789033ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=1 compact=false construction128=5.068738ms alloc=14680064 query=1.0985ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=2 compact=false construction128=4.591636ms alloc=14680064 query=1.385453ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=2 compact=true construction128=2.845077ms alloc=5249024 query=2.888493ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=3 compact=true construction128=2.654961ms alloc=5249024 query=2.923777ms sum=1867869320
+    zeros3_backlog_pq258_test.go:176: family=wide-64-stats.parquet rep=3 compact=false construction128=4.763536ms alloc=14680064 query=1.07244ms sum=1867869320
+=== RUN   TestBacklogPQ258LayoutDirectory/snappy.parquet
+    zeros3_backlog_pq258_test.go:143: family=snappy.parquet table=205398 segs=122 spill=20 stock_row_bytes=52704 sidecar_row_bytes=23008 base_charge=85495
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=0 compact=false construction128=2.003447ms alloc=7340032 query=1.074663ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=0 compact=true construction128=1.520377ms alloc=3151872 query=3.160574ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=1 compact=true construction128=1.494302ms alloc=3151872 query=3.051169ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=1 compact=false construction128=2.203229ms alloc=7340032 query=989.836µs sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=2 compact=false construction128=2.000562ms alloc=7340032 query=1.071088ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=2 compact=true construction128=2.021665ms alloc=3151872 query=3.741582ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=3 compact=true construction128=1.712857ms alloc=3151872 query=3.077499ms sum=6426686394
+    zeros3_backlog_pq258_test.go:176: family=snappy.parquet rep=3 compact=false construction128=3.040222ms alloc=7340032 query=1.137208ms sum=6426686394
+=== RUN   TestBacklogPQ258LayoutDirectory/small-lz4.parquet
+    zeros3_backlog_pq258_test.go:143: family=small-lz4.parquet table=3495 segs=12 spill=2 stock_row_bytes=5184 sidecar_row_bytes=2272 base_charge=10437
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=0 compact=false construction128=54.582µs alloc=688128 query=982.674µs sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=0 compact=true construction128=128.664µs alloc=309248 query=3.447829ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=1 compact=true construction128=85.889µs alloc=309248 query=4.445897ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=1 compact=false construction128=640.523µs alloc=688128 query=1.343329ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=2 compact=false construction128=60.792µs alloc=688128 query=1.051889ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=2 compact=true construction128=97.798µs alloc=309248 query=3.812209ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=3 compact=true construction128=83.306µs alloc=309248 query=3.149057ms sum=96849031
+    zeros3_backlog_pq258_test.go:176: family=small-lz4.parquet rep=3 compact=false construction128=131.509µs alloc=688128 query=986.29µs sum=96849031
+=== RUN   TestBacklogPQ258LayoutDirectory/mixed.parquet
+    zeros3_backlog_pq258_test.go:143: family=mixed.parquet table=137358 segs=122 spill=16 stock_row_bytes=52704 sidecar_row_bytes=21920 base_charge=85388
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=0 compact=false construction128=1.807941ms alloc=7340032 query=10.679293ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=0 compact=true construction128=1.792793ms alloc=2988032 query=3.446597ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=1 compact=true construction128=9.057868ms alloc=2988032 query=3.408088ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=1 compact=false construction128=2.248677ms alloc=7340032 query=1.213503ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=2 compact=false construction128=2.711015ms alloc=7340032 query=1.048574ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=2 compact=true construction128=1.637164ms alloc=2988032 query=4.4357ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=3 compact=true construction128=1.944111ms alloc=2988032 query=3.311863ms sum=4279718916
+    zeros3_backlog_pq258_test.go:176: family=mixed.parquet rep=3 compact=false construction128=2.827245ms alloc=7340032 query=1.003106ms sum=4279718916
+=== RUN   TestBacklogPQ258LayoutDirectory/small-brotli.parquet
+    zeros3_backlog_pq258_test.go:143: family=small-brotli.parquet table=2695 segs=12 spill=2 stock_row_bytes=5184 sidecar_row_bytes=2272 base_charge=10437
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=0 compact=false construction128=121.494µs alloc=688128 query=1.088024ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=0 compact=true construction128=135.174µs alloc=309248 query=3.689333ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=1 compact=true construction128=155.115µs alloc=309248 query=3.643324ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=1 compact=false construction128=203.408µs alloc=688128 query=1.950396ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=2 compact=false construction128=86.441µs alloc=688128 query=1.620999ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=2 compact=true construction128=396.199µs alloc=309248 query=4.435811ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=3 compact=true construction128=177.077µs alloc=309248 query=3.091781ms sum=63270025
+    zeros3_backlog_pq258_test.go:176: family=small-brotli.parquet rep=3 compact=false construction128=127.994µs alloc=688128 query=1.522469ms sum=63270025
+--- PASS: TestBacklogPQ258LayoutDirectory (3.97s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-1024-nostats.parquet (1.19s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-1024-stats.parquet (0.94s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-256-stats.parquet (0.15s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-64-stats.parquet (0.07s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/snappy.parquet (0.14s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/small-lz4.parquet (0.04s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/mixed.parquet (1.31s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/small-brotli.parquet (0.14s)
+PASS

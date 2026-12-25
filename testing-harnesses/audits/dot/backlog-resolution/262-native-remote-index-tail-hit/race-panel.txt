@@ -1,0 +1,161 @@
+=== RUN   TestBacklogRemote262LRU
+    zeros3_backlog_remote262_test.go:181: actual_stubs=512 native_verified_index_bytes=98304
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=0 variant=0 wall=251.388246ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=0 variant=1 wall=86.908004ms alloc=16
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=0 variant=2 wall=58.200981ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=1 variant=1 wall=59.33586ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=1 variant=2 wall=79.220246ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=1 variant=0 wall=162.195887ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=2 variant=2 wall=54.057309ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=2 variant=0 wall=176.444417ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=2 variant=1 wall=49.512857ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=3 variant=0 wall=193.79632ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=3 variant=1 wall=81.841834ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=same rep=3 variant=2 wall=82.979137ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=0 variant=0 wall=204.94804ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=0 variant=1 wall=86.706726ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=0 variant=2 wall=54.235668ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=1 variant=1 wall=63.65008ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=1 variant=2 wall=54.365664ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=1 variant=0 wall=163.073682ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=2 variant=2 wall=61.696124ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=2 variant=0 wall=188.23363ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=2 variant=1 wall=69.223651ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=3 variant=0 wall=167.146474ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=3 variant=1 wall=62.709664ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=burst rep=3 variant=2 wall=60.310031ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=0 variant=0 wall=208.408215ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=0 variant=1 wall=335.392097ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=0 variant=2 wall=185.090404ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=1 variant=1 wall=209.388286ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=1 variant=2 wall=75.400829ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=1 variant=0 wall=209.555397ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=2 variant=2 wall=72.296344ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=2 variant=0 wall=209.925081ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=2 variant=1 wall=232.987381ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=3 variant=0 wall=291.660942ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=3 variant=1 wall=216.593966ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=64 pattern=random rep=3 variant=2 wall=71.642814ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=0 variant=0 wall=562.585053ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=0 variant=1 wall=49.36278ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=0 variant=2 wall=57.63759ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=1 variant=1 wall=60.482265ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=1 variant=2 wall=53.539307ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=1 variant=0 wall=278.096683ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=2 variant=2 wall=64.263607ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=2 variant=0 wall=301.23031ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=2 variant=1 wall=62.853758ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=3 variant=0 wall=261.646156ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=3 variant=1 wall=60.095211ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=same rep=3 variant=2 wall=56.099772ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=0 variant=0 wall=524.400475ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=0 variant=1 wall=87.742033ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=0 variant=2 wall=52.167875ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=1 variant=1 wall=85.099179ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=1 variant=2 wall=56.362771ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=1 variant=0 wall=531.723111ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=2 variant=2 wall=49.2787ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=2 variant=0 wall=913.312744ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=2 variant=1 wall=83.551904ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=3 variant=0 wall=513.874409ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=3 variant=1 wall=76.654124ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=burst rep=3 variant=2 wall=50.929311ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=0 variant=0 wall=554.518482ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=0 variant=1 wall=859.554315ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=0 variant=2 wall=62.076965ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=1 variant=1 wall=672.277305ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=1 variant=2 wall=64.237742ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=1 variant=0 wall=622.236671ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=2 variant=2 wall=316.037028ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=2 variant=0 wall=639.58214ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=2 variant=1 wall=613.168696ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=3 variant=0 wall=539.203859ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=3 variant=1 wall=882.991228ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=256 pattern=random rep=3 variant=2 wall=63.380894ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=0 variant=0 wall=1.27315963s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=0 variant=1 wall=55.852594ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=0 variant=2 wall=53.275102ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=1 variant=1 wall=58.277846ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=1 variant=2 wall=54.011444ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=1 variant=0 wall=953.284228ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=2 variant=2 wall=66.754605ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=2 variant=0 wall=1.299075351s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=2 variant=1 wall=61.681015ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=3 variant=0 wall=1.112095621s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=3 variant=1 wall=50.440296ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=same rep=3 variant=2 wall=53.729841ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=0 variant=0 wall=1.568736212s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=0 variant=1 wall=125.075163ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=0 variant=2 wall=59.367704ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=1 variant=1 wall=126.264287ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=1 variant=2 wall=57.455775ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=1 variant=0 wall=1.107390818s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=2 variant=2 wall=104.141399ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=2 variant=0 wall=1.518613314s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=2 variant=1 wall=117.429338ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=3 variant=0 wall=1.356890115s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=3 variant=1 wall=111.782234ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=burst rep=3 variant=2 wall=55.659359ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=0 variant=0 wall=1.376108225s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=0 variant=1 wall=1.484609656s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=0 variant=2 wall=79.971843ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=1 variant=1 wall=1.29042514s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=1 variant=2 wall=88.847737ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=1 variant=0 wall=1.807151204s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=2 variant=2 wall=99.069323ms alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=2 variant=0 wall=1.542111684s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=2 variant=1 wall=1.207441845s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=3 variant=0 wall=1.208401248s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=3 variant=1 wall=1.152811153s alloc=0
+    zeros3_backlog_remote262_test.go:237: stubs=512 pattern=random rep=3 variant=2 wall=76.3329ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=0 candidate=false wall=153.544445ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=0 candidate=true wall=48.731716ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=1 candidate=true wall=48.246194ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=1 candidate=false wall=156.028215ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=2 candidate=false wall=155.433482ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=2 candidate=true wall=51.262973ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=3 candidate=true wall=54.030286ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=same rep=3 candidate=false wall=169.383049ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=0 candidate=false wall=168.721911ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=0 candidate=true wall=53.26468ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=1 candidate=true wall=75.059251ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=1 candidate=false wall=195.813805ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=2 candidate=false wall=197.312047ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=2 candidate=true wall=61.853979ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=3 candidate=true wall=57.827981ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=burst rep=3 candidate=false wall=201.478527ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=0 candidate=false wall=183.642609ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=0 candidate=true wall=218.409776ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=1 candidate=true wall=214.638401ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=1 candidate=false wall=171.542473ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=2 candidate=false wall=193.107118ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=2 candidate=true wall=192.223709ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=3 candidate=true wall=230.755484ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=64 pattern=random rep=3 candidate=false wall=176.852657ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=0 candidate=false wall=1.105782683s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=0 candidate=true wall=50.806031ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=1 candidate=true wall=45.738991ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=1 candidate=false wall=1.225549281s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=2 candidate=false wall=974.967678ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=2 candidate=true wall=53.980584ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=3 candidate=true wall=57.270156ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=same rep=3 candidate=false wall=1.055555054s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=0 candidate=false wall=1.144852804s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=0 candidate=true wall=117.597348ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=1 candidate=true wall=101.737272ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=1 candidate=false wall=1.196018193s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=2 candidate=false wall=1.05962643s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=2 candidate=true wall=94.831802ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=3 candidate=true wall=97.106376ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=burst rep=3 candidate=false wall=980.509544ms alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=0 candidate=false wall=1.135185003s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=0 candidate=true wall=1.20956971s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=1 candidate=true wall=1.204463165s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=1 candidate=false wall=1.221247576s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=2 candidate=false wall=1.152724513s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=2 candidate=true wall=1.391919905s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=3 candidate=true wall=1.255961764s alloc=0
+    zeros3_backlog_remote262_test.go:296: native stubs=512 pattern=random rep=3 candidate=false wall=1.570728939s alloc=0
+    zeros3_backlog_remote262_test.go:359: native controlled cap=3072 actual_reads=2048 final_rows=16
+--- PASS: TestBacklogRemote262LRU (69.71s)
+PASS

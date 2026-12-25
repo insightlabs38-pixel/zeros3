@@ -1,0 +1,19 @@
+# Native remote read-index most-recent hit fast path
+
+**Accepted independent DF147 patch**, Dot REMOTE-02, exact owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de/source de6605d6d733d87d1abbf3f839be305e9b36b86d. Replay 3a4430201efdeca258b654a8e908dec24d7f6899.
+
+A hit of the already most-recently used read index has no effect on the existing LRU order. Return it under the same lock without the linear index search/delete/reappend. Every other hit, miss, native source verification, parsed read and eviction remains exactly the existing path. No new cache state memory, wire or charge change.
+
+Generate 512 genuine native raw pack-derived verified read indexes and native sparse stubs using distinct authentic Go ELF windows. Total 98,304 wire index bytes. All native index contents equal the original parsed bytes. Compare reference slice, tail-only and linked LRU on actual parsed indexes and exact final order (64/256/512 stubs). Native stock-hit oracle and candidate actual native readIndex use the identical populated verified cache, with order equality across 65,536 hits and a real controlled admission/order test of 2,048 valid stub reads at 3,072-byte cap. Normal compiled producer identity, complete reference/native race panel and separate four-reader concurrent native race passed, including real cold/evicted index reads.
+
+| Native valid warm cache, 65,536 hits | Stock / tail median ms |
+|---|---:|
+| 64 stubs, same body |32.91 / 5.40|
+| 64 stubs, burst locality |26.32 / 3.66|
+| 512 stubs, same body |179.46 / 2.73|
+| 512 stubs, burst locality |145.53 / 3.09|
+| 512 stubs, random |101.78 / 135.65|
+
+Random actual wall was host-variable and worse in this panel; pure reference random was near parity (124.59 / 127.09ms), so no random speed claim. Linked reference improves that separate route to 3.32ms with exact order, but changes cache state representation and should be a separately qualified alternative. Tail fast path is allocation-free and does not introduce memory state. These are local metadata hit costs, not end-to-end remote read throughput.
+
+Reproduce using exact owner+native.patch, pinned ELF and ZEROS3_BACKLOG_251_ROOT; TestBacklogRemote262LRU and TestDF45ProducerIdentity normal, repeat LRU and TestBacklogRemote262Concurrent with -race. Individual patch, no cumulative integration.

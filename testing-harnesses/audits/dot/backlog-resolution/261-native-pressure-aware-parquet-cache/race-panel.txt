@@ -1,0 +1,9 @@
+=== RUN   TestBacklogPQ258NativeCache
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-stats.parquet
+    zeros3_backlog_pq258_cache_test.go:129: family=wide-1024-stats.parquet compact_rows=4098 native_cache_cost=1681367
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-nostats.parquet
+    zeros3_backlog_pq258_cache_test.go:129: family=wide-1024-nostats.parquet compact_rows=4098 native_cache_cost=1564631
+--- PASS: TestBacklogPQ258NativeCache (5.50s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-stats.parquet (2.73s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-nostats.parquet (2.77s)
+PASS

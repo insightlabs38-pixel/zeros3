@@ -1,0 +1,36 @@
+=== RUN   TestBacklogPQ260Retained
+=== RUN   TestBacklogPQ260Retained/wide-1024-nostats.parquet
+    zeros3_backlog_pq260_test.go:103: family=wide-1024-nostats.parquet raw=1108922 rows=4098 old=2777623 lower=2523599 conservative=2777623 explicit=0 delta=0
+=== RUN   TestBacklogPQ260Retained/wide-1024-stats.parquet
+    zeros3_backlog_pq260_test.go:103: family=wide-1024-stats.parquet raw=1350591 rows=4098 old=2894359 lower=2640335 conservative=2894359 explicit=0 delta=0
+=== RUN   TestBacklogPQ260Retained/wide-256-stats.parquet
+    zeros3_backlog_pq260_test.go:103: family=wide-256-stats.parquet raw=338115 rows=1026 old=723991 lower=670615 conservative=734711 explicit=0 delta=10720
+=== RUN   TestBacklogPQ260Retained/wide-64-stats.parquet
+    zeros3_backlog_pq260_test.go:103: family=wide-64-stats.parquet raw=84462 rows=258 old=181715 lower=166835 conservative=182835 explicit=0 delta=1120
+=== RUN   TestBacklogPQ260Retained/large-brotli.parquet
+    zeros3_backlog_pq260_test.go:103: family=large-brotli.parquet raw=119509 rows=122 old=85380 lower=80484 conservative=86004 explicit=0 delta=624
+=== RUN   TestBacklogPQ260Retained/large-lz4.parquet
+    zeros3_backlog_pq260_test.go:103: family=large-lz4.parquet raw=205380 rows=122 old=85404 lower=80508 conservative=86028 explicit=0 delta=624
+=== RUN   TestBacklogPQ260Retained/mixed.parquet
+    zeros3_backlog_pq260_test.go:103: family=mixed.parquet raw=137358 rows=122 old=85388 lower=80492 conservative=86012 explicit=0 delta=624
+=== RUN   TestBacklogPQ260Retained/plain-lz4.parquet
+    zeros3_backlog_pq260_test.go:103: family=plain-lz4.parquet raw=199581 rows=62 old=50885 lower=48389 conservative=51509 explicit=0 delta=624
+=== RUN   TestBacklogPQ260Retained/small-brotli.parquet
+    zeros3_backlog_pq260_test.go:103: family=small-brotli.parquet raw=2695 rows=12 old=10437 lower=9981 conservative=10917 explicit=0 delta=480
+=== RUN   TestBacklogPQ260Retained/small-lz4.parquet
+    zeros3_backlog_pq260_test.go:103: family=small-lz4.parquet raw=3495 rows=12 old=10437 lower=9981 conservative=10917 explicit=0 delta=480
+=== RUN   TestBacklogPQ260Retained/snappy.parquet
+    zeros3_backlog_pq260_test.go:103: family=snappy.parquet raw=205398 rows=122 old=85495 lower=80599 conservative=86119 explicit=0 delta=624
+--- PASS: TestBacklogPQ260Retained (0.64s)
+    --- PASS: TestBacklogPQ260Retained/wide-1024-nostats.parquet (0.08s)
+    --- PASS: TestBacklogPQ260Retained/wide-1024-stats.parquet (0.09s)
+    --- PASS: TestBacklogPQ260Retained/wide-256-stats.parquet (0.02s)
+    --- PASS: TestBacklogPQ260Retained/wide-64-stats.parquet (0.01s)
+    --- PASS: TestBacklogPQ260Retained/large-brotli.parquet (0.20s)
+    --- PASS: TestBacklogPQ260Retained/large-lz4.parquet (0.05s)
+    --- PASS: TestBacklogPQ260Retained/mixed.parquet (0.12s)
+    --- PASS: TestBacklogPQ260Retained/plain-lz4.parquet (0.02s)
+    --- PASS: TestBacklogPQ260Retained/small-brotli.parquet (0.02s)
+    --- PASS: TestBacklogPQ260Retained/small-lz4.parquet (0.00s)
+    --- PASS: TestBacklogPQ260Retained/snappy.parquet (0.02s)
+PASS

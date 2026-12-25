@@ -1,0 +1,179 @@
+=== RUN   TestBacklogPQ258LayoutDirectory
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-1024-nostats.parquet
+    zeros3_backlog_pq258_test.go:91: family=wide-1024-nostats.parquet rows=4098 stock_charge=2777623 compact_charge=1597463 selected=true
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=0 compact=false whole=true wall=70.27192ms alloc=48991616
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=0 compact=true whole=true wall=74.836426ms alloc=49004000
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=1 compact=true whole=true wall=72.924719ms alloc=48997376
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=1 compact=false whole=true wall=57.716203ms alloc=49000832
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=2 compact=false whole=true wall=55.881328ms alloc=48996432
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=2 compact=true whole=true wall=65.624066ms alloc=48993792
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=3 compact=true whole=true wall=74.957425ms alloc=48993664
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=3 compact=false whole=true wall=60.801381ms alloc=48994544
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=0 compact=false whole=false wall=8.297887ms alloc=9574472
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=0 compact=true whole=false wall=7.62401ms alloc=9570560
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=1 compact=true whole=false wall=8.352751ms alloc=9574176
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=1 compact=false whole=false wall=8.971905ms alloc=9578072
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=2 compact=false whole=false wall=8.558912ms alloc=9574440
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=2 compact=true whole=false wall=9.627655ms alloc=9574440
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=3 compact=true whole=false wall=9.005311ms alloc=9577112
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-nostats.parquet rep=3 compact=false whole=false wall=8.263761ms alloc=9574472
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-1024-stats.parquet
+    zeros3_backlog_pq258_test.go:91: family=wide-1024-stats.parquet rows=4098 stock_charge=2894359 compact_charge=1714199 selected=true
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=0 compact=false whole=true wall=61.506099ms alloc=49519696
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=0 compact=true whole=true wall=65.736527ms alloc=49520184
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=1 compact=true whole=true wall=105.502855ms alloc=49515296
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=1 compact=false whole=true wall=88.886779ms alloc=49526808
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=2 compact=false whole=true wall=107.527436ms alloc=49526176
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=2 compact=true whole=true wall=140.385466ms alloc=49523360
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=3 compact=true whole=true wall=275.397257ms alloc=49523408
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=3 compact=false whole=true wall=62.738441ms alloc=49528672
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=0 compact=false whole=false wall=6.724763ms alloc=9270496
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=0 compact=true whole=false wall=6.669379ms alloc=9266880
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=1 compact=true whole=false wall=7.503959ms alloc=9273168
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=1 compact=false whole=false wall=7.339326ms alloc=9270776
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=2 compact=false whole=false wall=6.178478ms alloc=9268048
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=2 compact=true whole=false wall=7.501225ms alloc=9270496
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=3 compact=true whole=false wall=7.682188ms alloc=9266880
+    zeros3_backlog_pq258_test.go:125: family=wide-1024-stats.parquet rep=3 compact=false whole=false wall=6.990003ms alloc=9266880
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-256-stats.parquet
+    zeros3_backlog_pq258_test.go:91: family=wide-256-stats.parquet rows=1026 stock_charge=723991 compact_charge=428567 selected=true
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=0 compact=false whole=true wall=14.46302ms alloc=12394984
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=0 compact=true whole=true wall=20.757359ms alloc=12397656
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=1 compact=true whole=true wall=25.105308ms alloc=12394880
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=1 compact=false whole=true wall=19.988428ms alloc=12391320
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=2 compact=false whole=true wall=17.930106ms alloc=12397640
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=2 compact=true whole=true wall=17.003481ms alloc=12394704
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=3 compact=true whole=true wall=16.087268ms alloc=12397640
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=3 compact=false whole=true wall=18.73821ms alloc=12400328
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=0 compact=false whole=false wall=6.237547ms alloc=4363240
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=0 compact=true whole=false wall=5.138978ms alloc=4364760
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=1 compact=true whole=false wall=5.122704ms alloc=4368344
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=1 compact=false whole=false wall=4.430148ms alloc=4365688
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=2 compact=false whole=false wall=4.502052ms alloc=4364728
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=2 compact=true whole=false wall=4.31512ms alloc=4365688
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=3 compact=true whole=false wall=4.946908ms alloc=4365008
+    zeros3_backlog_pq258_test.go:125: family=wide-256-stats.parquet rep=3 compact=false whole=false wall=4.610852ms alloc=4367432
+=== RUN   TestBacklogPQ258LayoutDirectory/wide-64-stats.parquet
+    zeros3_backlog_pq258_test.go:91: family=wide-64-stats.parquet rows=258 stock_charge=181715 compact_charge=181715 selected=false
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=0 compact=false whole=true wall=3.485086ms alloc=3098496
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=0 compact=true whole=true wall=3.743887ms alloc=3098480
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=1 compact=true whole=true wall=4.008959ms alloc=3094880
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=1 compact=false whole=true wall=3.733877ms alloc=3100208
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=2 compact=false whole=true wall=4.360604ms alloc=3097536
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=2 compact=true whole=true wall=3.405496ms alloc=3098480
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=3 compact=true whole=true wall=3.97737ms alloc=3098496
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=3 compact=false whole=true wall=3.722961ms alloc=3098480
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=0 compact=false whole=false wall=3.610501ms alloc=2763520
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=0 compact=true whole=false wall=3.518137ms alloc=2764464
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=1 compact=true whole=false wall=3.485188ms alloc=2763520
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=1 compact=false whole=false wall=3.759982ms alloc=2763520
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=2 compact=false whole=false wall=4.038148ms alloc=2764448
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=2 compact=true whole=false wall=3.280898ms alloc=2760832
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=3 compact=true whole=false wall=3.574626ms alloc=2764464
+    zeros3_backlog_pq258_test.go:125: family=wide-64-stats.parquet rep=3 compact=false whole=false wall=4.287343ms alloc=2760848
+=== RUN   TestBacklogPQ258LayoutDirectory/snappy.parquet
+    zeros3_backlog_pq258_test.go:91: family=snappy.parquet rows=122 stock_charge=85495 compact_charge=85495 selected=false
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=0 compact=false whole=true wall=44.619596ms alloc=36902320
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=0 compact=true whole=true wall=46.070766ms alloc=37118384
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=1 compact=true whole=true wall=49.237157ms alloc=36316416
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=1 compact=false whole=true wall=53.900468ms alloc=35738912
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=2 compact=false whole=true wall=50.909762ms alloc=36693400
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=2 compact=true whole=true wall=40.629111ms alloc=36364616
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=3 compact=true whole=true wall=39.675575ms alloc=36188744
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=3 compact=false whole=true wall=38.130578ms alloc=36578304
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=0 compact=false whole=false wall=33.31994ms alloc=25554008
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=0 compact=true whole=false wall=41.853395ms alloc=26254520
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=1 compact=true whole=false wall=36.939585ms alloc=26130064
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=1 compact=false whole=false wall=31.069578ms alloc=26337816
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=2 compact=false whole=false wall=32.162297ms alloc=26638672
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=2 compact=true whole=false wall=31.679389ms alloc=26316512
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=3 compact=true whole=false wall=54.379481ms alloc=26824288
+    zeros3_backlog_pq258_test.go:125: family=snappy.parquet rep=3 compact=false whole=false wall=52.97781ms alloc=26026584
+=== RUN   TestBacklogPQ258LayoutDirectory/small-lz4.parquet
+    zeros3_backlog_pq258_test.go:91: family=small-lz4.parquet rows=12 stock_charge=10437 compact_charge=10437 selected=false
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=0 compact=false whole=true wall=681.524µs alloc=510008
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=0 compact=true whole=true wall=378.321µs alloc=510008
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=1 compact=true whole=true wall=484.381µs alloc=510968
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=1 compact=false whole=true wall=511.186µs alloc=509992
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=2 compact=false whole=true wall=493.154µs alloc=510952
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=2 compact=true whole=true wall=392.447µs alloc=511432
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=3 compact=true whole=true wall=426.624µs alloc=511448
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=3 compact=false whole=true wall=356.228µs alloc=509992
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=0 compact=false whole=false wall=5.101351ms alloc=4046736
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=0 compact=true whole=false wall=4.691964ms alloc=3898928
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=1 compact=true whole=false wall=4.403724ms alloc=3972656
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=1 compact=false whole=false wall=4.221634ms alloc=3898928
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=2 compact=false whole=false wall=4.228599ms alloc=3898912
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=2 compact=true whole=false wall=4.458968ms alloc=3974576
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=3 compact=true whole=false wall=5.581752ms alloc=3899872
+    zeros3_backlog_pq258_test.go:125: family=small-lz4.parquet rep=3 compact=false whole=false wall=5.912612ms alloc=3899888
+=== RUN   TestBacklogPQ258LayoutDirectory/mixed.parquet
+    zeros3_backlog_pq258_test.go:91: family=mixed.parquet rows=122 stock_charge=85388 compact_charge=85388 selected=false
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=0 compact=false whole=true wall=129.013626ms alloc=54714016
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=0 compact=true whole=true wall=135.646505ms alloc=54714864
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=1 compact=true whole=true wall=150.663432ms alloc=71631176
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=1 compact=false whole=true wall=137.925982ms alloc=71557240
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=2 compact=false whole=true wall=155.899863ms alloc=88400408
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=2 compact=true whole=true wall=144.81635ms alloc=54787616
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=3 compact=true whole=true wall=124.412295ms alloc=71631304
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=3 compact=false whole=true wall=122.780747ms alloc=54713824
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=0 compact=false whole=false wall=182.100555ms alloc=61714584
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=0 compact=true whole=false wall=180.184743ms alloc=95548336
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=1 compact=true whole=false wall=233.792301ms alloc=61935816
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=1 compact=false whole=false wall=750.667887ms alloc=95548176
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=2 compact=false whole=false wall=225.250232ms alloc=78557272
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=2 compact=true whole=false wall=244.547198ms alloc=61862200
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=3 compact=true whole=false wall=240.007218ms alloc=78704888
+    zeros3_backlog_pq258_test.go:125: family=mixed.parquet rep=3 compact=false whole=false wall=203.96492ms alloc=112390944
+=== RUN   TestBacklogPQ258LayoutDirectory/small-brotli.parquet
+    zeros3_backlog_pq258_test.go:91: family=small-brotli.parquet rows=12 stock_charge=10437 compact_charge=10437 selected=false
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=0 compact=false whole=true wall=30.038724ms alloc=222735344
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=0 compact=true whole=true wall=17.998346ms alloc=189049816
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=1 compact=true whole=true wall=19.576923ms alloc=201632448
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=1 compact=false whole=true wall=19.118602ms alloc=258551736
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=2 compact=false whole=true wall=22.932551ms alloc=205892088
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=2 compact=true whole=true wall=18.696735ms alloc=210153112
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=3 compact=true whole=true wall=17.045387ms alloc=220606184
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=3 compact=false whole=true wall=16.90172ms alloc=226996088
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=0 compact=false whole=false wall=42.376948ms alloc=323865936
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=0 compact=true whole=false wall=38.930224ms alloc=330257864
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=1 compact=true whole=false wall=37.47716ms alloc=296571104
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=1 compact=false whole=false wall=30.407255ms alloc=290180216
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=2 compact=false whole=false wall=44.42764ms alloc=344968448
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=2 compact=true whole=false wall=48.798669ms alloc=347099240
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=3 compact=true whole=false wall=50.580385ms alloc=344969256
+    zeros3_backlog_pq258_test.go:125: family=small-brotli.parquet rep=3 compact=false whole=false wall=55.272685ms alloc=285919824
+--- PASS: TestBacklogPQ258LayoutDirectory (8.19s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-1024-nostats.parquet (0.74s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-1024-stats.parquet (1.09s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-256-stats.parquet (0.27s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/wide-64-stats.parquet (0.09s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/snappy.parquet (0.82s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/small-lz4.parquet (0.07s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/mixed.parquet (4.49s)
+    --- PASS: TestBacklogPQ258LayoutDirectory/small-brotli.parquet (0.62s)
+=== RUN   TestBacklogPQ258NativeCache
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-stats.parquet
+    zeros3_backlog_pq258_cache_test.go:95: family=wide-1024-stats.parquet compact_rows=4098 native_cache_cost=1681367
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-nostats.parquet
+    zeros3_backlog_pq258_cache_test.go:95: family=wide-1024-nostats.parquet compact_rows=4098 native_cache_cost=1564631
+--- PASS: TestBacklogPQ258NativeCache (0.26s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-stats.parquet (0.14s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-nostats.parquet (0.12s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4352 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: F: 5455 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: N: 4480 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: L: 4352 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (6.28s)
+PASS

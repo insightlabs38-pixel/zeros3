@@ -1,0 +1,16 @@
+# Parquet retained capacity accounting: actual source audit
+
+**Held, negative on tested source mix; no native change.** Dot I422 reference against DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d.
+
+Compute a lower bound on actually retained parsed recipe storage using exact Go backing array capacities/struct sizes, treating inline header/frame/delta bytes as slices of the already charged raw recipe. Separately compare the existing conservative per-element charge with a capacity-based charge including owned explicit layout arrays and checkpoint descriptors. This is a memory accounting study, not a change to admission limits. Existing eleven actual Arrow tables, including wide 64/256/1024-column real-log-derived, Snappy/mixed and hard LZ4/Brotli pages, all encode through actual native codec and decode whole exactly.
+
+| Representative actual table | Existing charge | Capacity lower bound | Conservative capacity model |
+|---|---:|---:|---:|
+| wide1024 no stats |2777623|2523599|2777623|
+| wide1024 stats |2894359|2640335|2894359|
+| wide256 stats |723991|670615|734711|
+| Snappy |85495|80599|86119|
+
+Every current charge exceeded the calculated physical lower bound; none of the eleven sources generated allocated explicit layout arrays. Capacity-based conservative accounting adds 0–10,720 B across these measured tables, but the existing conservative margin more than covers observed retained geometry. There is no evidence here to increase default charge, and raw allocation lower bound is not measured GC heap/RSS. Obtain actual explicit-layout sources from independently implemented Parquet writers and validate the extra retained array term there before adoption. Preserve member/recipe validation and current admission policy.
+
+Reproduce exact owner and local test sources, pinned input SHA, TestBacklogPQ260Retained. All eleven pass; no patch.

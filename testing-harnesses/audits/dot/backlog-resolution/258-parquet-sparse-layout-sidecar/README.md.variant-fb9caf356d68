@@ -1,0 +1,19 @@
+# Parquet rare-layout sidecar: held native cache tradeoff
+
+**Held independent native implementation, not accepted as a default.** Dot I423 modern DF147 successor, exact owner source de6605d6d733d87d1abbf3f839be305e9b36b86d. Earlier broad candidate 68189897475ec37ac10fadc991ad7621ab71cb5f; partial-first candidate fe5126c8deb68ab62e40edc7f046f74740d5c0b6.
+
+The present parsed Parquet segment is 432 bytes, including large mostly-empty layouts and optional fragment/checkpoint arrays. Split the ordinary core into 144-byte rows and an ordinal into a sparse sidecar of identical optional fields. Every original field reconstructs exactly, including explicit arrays, nil states, page pointer and offsets. Reference on eight actual Arrow-produced tables (wide real-log-derived, Snappy, hard LZ4/Brotli and mixed) reconstructs the complete recipe and exact native full/64 random range bytes and stats. Wide1024 tables have 4,098 rows, zero optional spill, row backing 1,770,336→590,112 bytes; small Snappy122 rows has20 optional spills, 52,704→23,008 bytes. Index-only row lookup was slower and not an end-to-end claim.
+
+Native broad compact derived-cache implementation was exact in full/range, native cache charge and actual component proof, but whole reads regressed. Narrow candidate uses compact only on partial-first cache build, >=1024 segments and <=25% spill; broad reads after a compact hit use request-local stock materialization, while a whole-first cache stays wide. Actual two native wide representations prove correct cache identity/charge, concurrent exact ranges and whole-first/partial-first transitions; normal complete panel and compiled identity pass. The cache charge on actual 4,098-row recipes falls 2,777,623→1,597,463 and 2,894,359→1,714,199 bytes, about 41–43%.
+
+| Four whole reads / 64 ranges | Stock / partial-first compact ms | Stock / compact allocation bytes |
+|---|---:|---:|
+| Wide1024 no stats, whole after compact |86.46 / 99.65|48.99M / 56.11M|
+| Wide1024 stats, whole after compact |71.47 / 73.71|49.52M / 56.63M|
+| Wide1024 no stats, ranges |16.70 / 15.79|9.57M / 9.57M|
+| Wide1024 stats, ranges |6.79 / 7.05|9.27M / 9.27M|
+| Wide256, ranges |4.79 / 5.20|4.37M / 4.37M|
+
+Persistent memory savings are substantial, partial query wall mixed, and whole-after-compact has a real transient materialization cost. Do not choose compact by default when cache has spare capacity. Next independent successor should make it an automatic pressure/admission decision, proving real native admission and reuse where the existing budget would refuse a wide entry, and retaining ordinary cache state under ample headroom. Keep both implemented native references and actual raw measurements. No change to proof, parsing, formats or source semantics.
+
+The focused final partial-first native cache race passed both actual wide tables (4.11s). This verifies correctness, not the performance tradeoff; the native variant remains held.

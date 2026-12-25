@@ -1,0 +1,15 @@
+=== RUN   TestBacklogDEX259Native
+=== RUN   TestBacklogDEX259Native/calendar-classes.dex
+    zeros3_backlog_dex259_native_test.go:91: family=calendar-classes.dex rep=0 stock=true wall=5.549035276s alloc=136816648 source_calls=231174 meta=f3fcb77c4293fa19dd633eeb5ed2ad63649e303cdd9104ff9b5b2f2235681cbe
+    zeros3_backlog_dex259_native_test.go:91: family=calendar-classes.dex rep=0 stock=false wall=7.026057932s alloc=131074144 source_calls=231174 meta=f3fcb77c4293fa19dd633eeb5ed2ad63649e303cdd9104ff9b5b2f2235681cbe
+    zeros3_backlog_dex259_native_test.go:91: family=calendar-classes.dex rep=1 stock=false wall=5.91607351s alloc=131074032 source_calls=231174 meta=f3fcb77c4293fa19dd633eeb5ed2ad63649e303cdd9104ff9b5b2f2235681cbe
+    zeros3_backlog_dex259_native_test.go:91: family=calendar-classes.dex rep=1 stock=true wall=5.489624517s alloc=136816488 source_calls=231174 meta=f3fcb77c4293fa19dd633eeb5ed2ad63649e303cdd9104ff9b5b2f2235681cbe
+=== RUN   TestBacklogDEX259Native/kiss-classes2.dex
+    zeros3_backlog_dex259_native_test.go:91: family=kiss-classes2.dex rep=0 stock=true wall=331.617437ms alloc=9445728 source_calls=19194 meta=22425d7528c29520392116728538e8cfd13361747d44e476d1548c6a8949fe0d
+    zeros3_backlog_dex259_native_test.go:91: family=kiss-classes2.dex rep=0 stock=false wall=306.434685ms alloc=9445800 source_calls=19194 meta=22425d7528c29520392116728538e8cfd13361747d44e476d1548c6a8949fe0d
+    zeros3_backlog_dex259_native_test.go:91: family=kiss-classes2.dex rep=1 stock=false wall=342.878034ms alloc=9445800 source_calls=19194 meta=22425d7528c29520392116728538e8cfd13361747d44e476d1548c6a8949fe0d
+    zeros3_backlog_dex259_native_test.go:91: family=kiss-classes2.dex rep=1 stock=true wall=292.153543ms alloc=9445728 source_calls=19194 meta=22425d7528c29520392116728538e8cfd13361747d44e476d1548c6a8949fe0d
+--- PASS: TestBacklogDEX259Native (48.34s)
+    --- PASS: TestBacklogDEX259Native/calendar-classes.dex (45.79s)
+    --- PASS: TestBacklogDEX259Native/kiss-classes2.dex (2.55s)
+PASS
