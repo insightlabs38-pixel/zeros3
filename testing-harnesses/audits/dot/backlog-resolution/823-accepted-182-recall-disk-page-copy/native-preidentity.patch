@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66227,11 +66227,20 @@
+ 			data = pg.data
+ 		}
+ 		r.mu.Unlock()
++		direct := false
+ 		if data == nil && disk {
+-			data, _ = r.disk.get(id, idx, int(stop-start), 0) // a recall is no sign of further use
++			// The scan's window is private. A full page can be read and checked
++			// in place; a failed page remains a run the caller must fetch.
++			if at == start && next == stop {
++				data, direct = r.disk.getPage(id, idx, int(stop-start), 0, p[at-off:next-off])
++			} else {
++				data, _ = r.disk.get(id, idx, int(stop-start), 0) // a recall is no sign of further use
++			}
+ 		}
+ 		if int64(len(data)) == stop-start {
+-			copy(p[at-off:next-off], data[at-start:])
++			if !direct {
++				copy(p[at-off:next-off], data[at-start:])
++			}
+ 		} else if k := len(runs) - 1; k >= 0 && at-off-runs[k][1] < gap {
+ 			runs[k][1] = next - off
+ 		} else {
+@@ -67451,6 +67460,12 @@
+ // get returns page idx (n bytes) of object id if it is cached intact; cost is
+ // what fetching it would have been (pageCost).
+ func (c *remoteDiskCache) get(id remoteObjID, idx int64, n int, cost float32) ([]byte, bool) {
++	return c.getPage(id, idx, n, cost, nil)
++}
++
++// getPage may read directly into a private caller destination. Its caller
++// must fetch missing ranges again and may consume bytes only on success.
++func (c *remoteDiskCache) getPage(id remoteObjID, idx int64, n int, cost float32, dst []byte) ([]byte, bool) {
+ 	k, page, bit := remoteDiskAt(id, idx)
+ 	c.mu.Lock()
+ 	quiet := c.quiet[id] > 0
+@@ -67472,7 +67487,10 @@
+ 		}
+ 	}
+ 	c.mu.Unlock()
+-	buf := make([]byte, n)
++	buf := dst
++	if len(buf) != n {
++		buf = make([]byte, n)
++	}
+ 	if _, err := f.ReadAt(buf, int64(i)*c.extentBytes()+page*remotePageBytes); err == nil && remoteDiskCRC(id, idx, buf) == want {
+ 		c.stats.DiskHits.Add(1)
+ 		return buf, true

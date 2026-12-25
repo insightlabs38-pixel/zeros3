@@ -1,0 +1,27 @@
+=== RUN   TestBacklogTarSplice825
+=== RUN   TestBacklogTarSplice825/128
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=0 mode=0 archive=214016 children=2 plain=393622 table=23 pack_calls=139 pack_chunks=145 pack_stored=20670682 alloc=11095768 cpu=138.767ms wall=92.604084ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=0 mode=1 archive=214016 children=2 plain=393622 table=23 pack_calls=14 pack_chunks=23 pack_stored=1803371 alloc=8752512 cpu=115.445ms wall=68.481737ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=1 mode=1 archive=214016 children=2 plain=393622 table=23 pack_calls=14 pack_chunks=23 pack_stored=1803371 alloc=9777920 cpu=103.857ms wall=63.467937ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=1 mode=0 archive=214016 children=2 plain=393622 table=23 pack_calls=139 pack_chunks=145 pack_stored=20670682 alloc=8629624 cpu=126.291ms wall=80.387846ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=2 mode=0 archive=214016 children=2 plain=393622 table=23 pack_calls=139 pack_chunks=145 pack_stored=20670682 alloc=9274248 cpu=223.695ms wall=147.197968ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=128 rep=2 mode=1 archive=214016 children=2 plain=393622 table=23 pack_calls=14 pack_chunks=23 pack_stored=1803371 alloc=9401912 cpu=1.18451s wall=845.163944ms
+=== RUN   TestBacklogTarSplice825/512
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=0 mode=0 archive=650240 children=3 plain=917790 table=31 pack_calls=598 pack_chunks=624 pack_stored=116973312 alloc=16418584 cpu=328.794ms wall=228.394744ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=0 mode=1 archive=650240 children=3 plain=917790 table=31 pack_calls=19 pack_chunks=49 pack_stored=4935423 alloc=15480816 cpu=245.733ms wall=151.279944ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=1 mode=1 archive=650240 children=3 plain=917790 table=31 pack_calls=19 pack_chunks=49 pack_stored=4935423 alloc=15087168 cpu=239.64ms wall=144.406229ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=1 mode=0 archive=650240 children=3 plain=917790 table=31 pack_calls=598 pack_chunks=624 pack_stored=116973312 alloc=14050496 cpu=321.496ms wall=224.057473ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=2 mode=0 archive=650240 children=3 plain=917790 table=31 pack_calls=598 pack_chunks=624 pack_stored=116973312 alloc=15961136 cpu=406.878ms wall=280.537784ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=512 rep=2 mode=1 archive=650240 children=3 plain=917790 table=31 pack_calls=19 pack_chunks=49 pack_stored=4935423 alloc=15431400 cpu=308.969ms wall=183.327157ms
+=== RUN   TestBacklogTarSplice825/2048
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=0 mode=0 archive=2458624 children=9 plain=3275672 table=79 pack_calls=2398 pack_chunks=2570 pack_stored=524062346 alloc=47850744 cpu=2.193463s wall=1.723536687s
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=0 mode=1 archive=2458624 children=9 plain=3275672 table=79 pack_calls=46 pack_chunks=215 pack_stored=31892903 alloc=43893728 cpu=711.155ms wall=434.305497ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=1 mode=1 archive=2458624 children=9 plain=3275672 table=79 pack_calls=46 pack_chunks=215 pack_stored=31892903 alloc=44426432 cpu=726.733ms wall=451.273669ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=1 mode=0 archive=2458624 children=9 plain=3275672 table=79 pack_calls=2398 pack_chunks=2570 pack_stored=524062346 alloc=47229320 cpu=2.154972s wall=1.724351542s
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=2 mode=0 archive=2458624 children=9 plain=3275672 table=79 pack_calls=2398 pack_chunks=2570 pack_stored=524062346 alloc=46726232 cpu=1.111586s wall=821.069941ms
+    zeros3_backlog_tarsplice825_test.go:332: splice825 entries=2048 rep=2 mode=1 archive=2458624 children=9 plain=3275672 table=79 pack_calls=46 pack_chunks=215 pack_stored=31892903 alloc=45518256 cpu=1.798526s wall=1.303246818s
+--- PASS: TestBacklogTarSplice825 (9.92s)
+    --- PASS: TestBacklogTarSplice825/128 (1.51s)
+    --- PASS: TestBacklogTarSplice825/512 (1.44s)
+    --- PASS: TestBacklogTarSplice825/2048 (6.95s)
+PASS

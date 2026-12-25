@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "8e41f4add9ff4e8aa45be663f2260f9e161b6f5edc477c96bed54d07f1b602ef"
+ 
+ // END rgProducerSource
+ 
+@@ -158091,8 +158091,49 @@
+ 	return nil
+ }
+ 
++// tarNestedProbe retains one bounded, privately owned verified source window
++// for small TAR probes. Ordinary or external ReaderAt inputs are unchanged.
++// A speculative read error is not evidence about the exact requested range.
++type tarNestedProbe struct {
++	ra       io.ReaderAt
++	stopped  func() bool
++	size, lo int64
++	buf      []byte
++}
++
++const tarNestedProbeBytes = 64 << 10
++
++func (c *tarNestedProbe) ReadAt(p []byte, off int64) (int, error) {
++	if c.stopped != nil && c.stopped() || len(p) == 0 || len(p) > tarBlock || off < 0 || off >= c.size || int64(len(p)) > c.size-off {
++		return c.ra.ReadAt(p, off)
++	}
++	end := off + int64(len(p))
++	if off >= c.lo && end <= c.lo+int64(len(c.buf)) {
++		return copy(p, c.buf[off-c.lo:]), nil
++	}
++	lo := off / tarNestedProbeBytes * tarNestedProbeBytes
++	n := int(min(int64(tarNestedProbeBytes), c.size-lo))
++	if end > lo+int64(n) {
++		return c.ra.ReadAt(p, off)
++	}
++	if cap(c.buf) < n {
++		c.buf = make([]byte, n)
++	} else {
++		c.buf = c.buf[:n]
++	}
++	if got, err := c.ra.ReadAt(c.buf, lo); got != n || err != nil {
++		c.buf = c.buf[:0]
++		return c.ra.ReadAt(p, off)
++	}
++	c.lo = lo
++	return copy(p, c.buf[off-lo:]), nil
++}
++
+ // tarNested lists the SHA-256 of every nested container member of a tar (the units tarUnits considers).
+ func tarNested(ra io.ReaderAt, size int64) ([][32]byte, error) {
++	if m, ok := ra.(*manifestReaderAt); ok && m.size == size {
++		ra = &tarNestedProbe{ra: m, stopped: m.s.rep.stopping.Load, size: size, lo: -1}
++	}
+ 	if err := tarPrescan(ra, size); err != nil {
+ 		return nil, err
+ 	}

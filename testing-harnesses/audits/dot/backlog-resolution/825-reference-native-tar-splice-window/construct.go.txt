@@ -1,0 +1,151 @@
+func (s *Store) spliceConstructWindow825(man manifestV1, src io.ReaderAt, reserve uint64, mem map[[32]byte][]byte, opt splOpts, st *SpliceStats) (*repRoot, *repCanon, error) {
+	size := man.TotalLength
+	objSHA, err := decodeHexSHA256(man.ObjectSHA256)
+	if err != nil {
+		return nil, nil, err
+	}
+	if size < splMinUnit || size > repMaxInspect {
+		return nil, nil, errRepUnsupported
+	}
+	if st == nil {
+		st = &SpliceStats{}
+	}
+	ra := src
+	if ra == nil {
+		mra := s.newManifestReaderAt(man)
+		defer mra.close()
+		ra = mra
+	}
+	kind := spliceKind(ra, size)
+	if kind == 0 {
+		return nil, nil, errRepUnsupported
+	}
+	s.repEnsure()
+	b := s.newRepBuilder(size, s.repDescLookup, nil)
+	b.sink.Abort()
+	b.src.mem = mem
+	b.sink = b.newSink()
+	b.reserve = reserve
+	defer b.close()
+	sb := &splBuilder{s: s, b: b, mem: mem, hard: opt.hard, opt: opt, st: st}
+	defer sb.close()
+	st.Objects++
+	switch kind {
+	case 't':
+		err = sb.tarUnits(&window825{r:ra,size:size,lo:-1,window:64<<10}, size)
+	case 'p':
+		err = sb.parquetUnits(ra, size)
+	case 's':
+		err = sb.sstUnits(ra, size)
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(sb.units) == 0 {
+		return nil, nil, fmt.Errorf("%w: no decodable unit", errRepUnsupported)
+	}
+	slices.SortFunc(sb.units, func(a, b splUnit) int { return cmp.Compare(a.off, b.off) })
+	f, err := b.codecTemp()
+	if err != nil {
+		return nil, nil, err
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			repRemoveTemp(f)
+		}
+	}()
+	h := sha256.New()
+	dw := io.MultiWriter(repCodecTempWriter{s, f, reserve}, h)
+	var dn int64
+	table := append([]byte(nil), splMagic...)
+	var segs []splSeg
+	var members []repMember
+	copyRaw := func(a, n int64) error {
+		if n == 0 {
+			return nil
+		}
+		if _, err := io.Copy(dw, io.NewSectionReader(ra, a, n)); err != nil {
+			return err
+		}
+		dn += n
+		segs = append(segs, splSeg{kind: splCopy, outLen: n})
+		return nil
+	}
+	pos := int64(0)
+	for _, u := range sb.units {
+		if u.off < pos || u.off+u.n > size {
+			return nil, nil, fmt.Errorf("%w: overlapping units", errSplice)
+		}
+		if err := copyRaw(pos, u.off-pos); err != nil {
+			return nil, nil, err
+		}
+		switch u.kind {
+		case splRep:
+			if _, err := io.Copy(dw, io.NewSectionReader(u.plainF, 0, u.plainLen)); err != nil {
+				return nil, nil, err
+			}
+			segs = append(segs, splSeg{kind: splRep, plainLen: u.plainLen})
+			members = append(members, repMember{Role: repDerived, SHA: u.csha, Size: u.n, Child: u.child})
+		case splPage:
+			if _, err := dw.Write(u.plain); err != nil {
+				return nil, nil, err
+			}
+			segs = append(segs, splSeg{kind: splPage, outLen: u.n, plainLen: u.plainLen, rec: u.rec})
+		}
+		dn += u.plainLen
+		pos = u.off + u.n
+		if dn > size*splMaxExpand+1<<20 || dn > repMaxInspect {
+			return nil, nil, fmt.Errorf("%w: deep stream expands beyond %d times the object", errRepLimit, splMaxExpand)
+		}
+	}
+	if err := copyRaw(pos, size-pos); err != nil {
+		return nil, nil, err
+	}
+	table = binary.AppendUvarint(table, uint64(len(segs)))
+	for _, sg := range segs {
+		table = splAppendSeg(table, sg)
+	}
+	if len(table) > splMaxTable {
+		return nil, nil, fmt.Errorf("%w: splice table of %d bytes", errRepLimit, len(table))
+	}
+	tm, err := b.codecTable(table)
+	if err != nil {
+		return nil, nil, err
+	}
+	var dsha [32]byte
+	h.Sum(dsha[:0])
+	rep := &repObject{Kind: repKindSplice, Size: size, Recipe: binary.AppendUvarint(binary.AppendUvarint(nil, uint64(len(members))), uint64(len(tm)))}
+	rep.Members = append(append(members, tm...), repMember{Role: repBody, SHA: dsha, Size: dn})
+	id, err := b.finishRep(rep)
+	if err != nil {
+		return nil, nil, err
+	}
+	b.env.Body = func(sha [32]byte, n int64) (io.ReaderAt, error) {
+		if sha != dsha || n != dn {
+			return nil, fmt.Errorf("%w: body %x is not this build's deep stream", errRepMissing, sha[:6])
+		}
+		return f, nil
+	}
+	if err := b.proof(id, size, objSHA); err != nil {
+		return nil, nil, fmt.Errorf("splice proof: %w", err)
+	}
+	reach, err := b.env.reachable(id)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(reach.Bodies) != 1 || reach.Bodies[dsha] != dn {
+		return nil, nil, fmt.Errorf("%w: splice body references", errSplice)
+	}
+	root := &repRoot{ManifestUUID: man.ManifestUUID, ObjSHA: objSHA, ObjSize: size, Rep: id, Descs: map[[32]byte]*repDesc{}}
+	for _, oid := range reach.Order {
+		if d := b.src.desc(oid); d != nil {
+			root.Descs[oid] = d
+		}
+	}
+	st.Built++
+	st.PlainBytes += dn
+	st.TableBytes += int64(len(table))
+	keep = true
+	return root, &repCanon{SHA: dsha, Size: dn, File: f}, nil
+}

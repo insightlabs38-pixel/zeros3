@@ -1,0 +1,11 @@
+=== RUN   TestBacklogTarNestedProbe824
+=== RUN   TestBacklogTarNestedProbe824/[128_128]
+    zeros3_backlog_tarnested824_test.go:185: tar824 shape=[128 128] archive=216576 nested=2
+=== RUN   TestBacklogTarNestedProbe824/[512_4096]
+    zeros3_backlog_tarnested824_test.go:185: tar824 shape=[512 4096] archive=2655232 nested=8
+--- PASS: TestBacklogTarNestedProbe824 (1.55s)
+    --- PASS: TestBacklogTarNestedProbe824/[128_128] (0.10s)
+    --- PASS: TestBacklogTarNestedProbe824/[512_4096] (1.43s)
+=== RUN   TestBacklogTarProbeFallback824
+--- PASS: TestBacklogTarProbeFallback824 (0.00s)
+PASS

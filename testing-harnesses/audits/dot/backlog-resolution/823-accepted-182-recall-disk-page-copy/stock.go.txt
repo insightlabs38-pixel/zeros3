@@ -1,0 +1,28 @@
+func (r *remoteStore) stockFromCache823(key string, size int64, p []byte, off int64) (runs [][2]int64) {
+	id, disk := r.diskID(key)
+	gap, end := r.gapBytes(), off+int64(len(p))
+	for at := off; at < end; {
+		idx := at / remotePageBytes
+		start := idx * remotePageBytes
+		stop := min(start+remotePageBytes, size)
+		next := min(stop, end)
+		r.mu.Lock()
+		var data []byte
+		if pg := r.pages[remotePageKey{key, idx}]; pg != nil && pg.prev != nil {
+			data = pg.data
+		}
+		r.mu.Unlock()
+		if data == nil && disk {
+			data, _ = r.disk.get(id, idx, int(stop-start), 0) // a recall is no sign of further use
+		}
+		if int64(len(data)) == stop-start {
+			copy(p[at-off:next-off], data[at-start:])
+		} else if k := len(runs) - 1; k >= 0 && at-off-runs[k][1] < gap {
+			runs[k][1] = next - off
+		} else {
+			runs = append(runs, [2]int64{at - off, next - off})
+		}
+		at = next
+	}
+	return runs
+}

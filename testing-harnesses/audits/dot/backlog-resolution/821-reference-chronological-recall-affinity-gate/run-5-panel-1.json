@@ -1,0 +1,360 @@
+{
+  "name": "T065",
+  "rows": 283085,
+  "last": 607122500,
+  "cut": 303561250,
+  "ops": {
+    "PUT": 3064,
+    "GET": 280021
+  },
+  "knownObjects": 2366,
+  "fitCut": 212492875,
+  "frac": 0.5,
+  "affinityWindow": 60000,
+  "affinityNeighbors": 4,
+  "allTestGets": 109658,
+  "panels": [
+    {
+      "below": 1048576,
+      "target": 8388608,
+      "cohortMs": 86400000,
+      "gateDecisions": [
+        {
+          "cohort": 0,
+          "events": 17126,
+          "unique": 888,
+          "chosen": 2,
+          "metrics": [
+            [
+              627,
+              579,
+              4841763750,
+              4703782067
+            ],
+            [
+              287,
+              263,
+              2182620721,
+              2131919216
+            ]
+          ]
+        },
+        {
+          "cohort": 1,
+          "events": 104,
+          "unique": 8,
+          "chosen": 0,
+          "metrics": [
+            [
+              40,
+              40,
+              96540827,
+              96540827
+            ],
+            [
+              21,
+              21,
+              48686897,
+              48686897
+            ]
+          ]
+        },
+        {
+          "cohort": 2,
+          "events": 147,
+          "unique": 23,
+          "chosen": 0,
+          "metrics": [
+            [
+              44,
+              44,
+              99196752,
+              99196752
+            ],
+            [
+              20,
+              20,
+              43663474,
+              43663474
+            ]
+          ]
+        },
+        {
+          "cohort": 3,
+          "events": 94,
+          "unique": 26,
+          "chosen": 0,
+          "metrics": [
+            [
+              18,
+              18,
+              44849520,
+              44849520
+            ],
+            [
+              6,
+              6,
+              14949840,
+              14949840
+            ]
+          ]
+        }
+      ],
+      "selected": 1,
+      "objects": 1480,
+      "bytes": 628251107,
+      "cohorts": 4,
+      "trainGets": 61395,
+      "eligibleTestGets": 50981,
+      "edges": 966,
+      "bundles": [
+        86,
+        85,
+        85,
+        85
+      ],
+      "metrics": [
+        {
+          "fold": "train",
+          "windowMs": 60000,
+          "regional": false,
+          "req": 27716,
+          "individual": 21602567311,
+          "windows": 115,
+          "carrierTouches": [
+            3139,
+            8049,
+            2923,
+            2923
+          ],
+          "carrierBytes": [
+            23553621120,
+            62859929981,
+            22771212539,
+            22771212539
+          ]
+        },
+        {
+          "fold": "train",
+          "windowMs": 60000,
+          "regional": true,
+          "req": 40821,
+          "individual": 32015390011,
+          "windows": 332,
+          "carrierTouches": [
+            8724,
+            19564,
+            8252,
+            8252
+          ],
+          "carrierBytes": [
+            67418825352,
+            154194542992,
+            65615494465,
+            65615494465
+          ]
+        },
+        {
+          "fold": "train",
+          "windowMs": 3600000,
+          "regional": false,
+          "req": 11089,
+          "individual": 7696112132,
+          "windows": 26,
+          "carrierTouches": [
+            1092,
+            2079,
+            1017,
+            1017
+          ],
+          "carrierBytes": [
+            8006421129,
+            16037269412,
+            7834385902,
+            7834385902
+          ]
+        },
+        {
+          "fold": "train",
+          "windowMs": 3600000,
+          "regional": true,
+          "req": 20037,
+          "individual": 14386958183,
+          "windows": 78,
+          "carrierTouches": [
+            3136,
+            5947,
+            2969,
+            2969
+          ],
+          "carrierBytes": [
+            23688370801,
+            46402360384,
+            23318972899,
+            23318972899
+          ]
+        },
+        {
+          "fold": "test",
+          "windowMs": 60000,
+          "regional": false,
+          "req": 17286,
+          "individual": 13260118293,
+          "windows": 67,
+          "carrierTouches": [
+            2100,
+            5257,
+            1982,
+            1982
+          ],
+          "carrierBytes": [
+            14587348647,
+            40274871373,
+            14305022719,
+            14305022719
+          ]
+        },
+        {
+          "fold": "test",
+          "windowMs": 60000,
+          "regional": true,
+          "req": 25667,
+          "individual": 19661279352,
+          "windows": 201,
+          "carrierTouches": [
+            5566,
+            12706,
+            5282,
+            5282
+          ],
+          "carrierBytes": [
+            41380967943,
+            98941183174,
+            40428615025,
+            40428615025
+          ]
+        },
+        {
+          "fold": "test",
+          "windowMs": 3600000,
+          "regional": false,
+          "req": 8664,
+          "individual": 5874463853,
+          "windows": 19,
+          "carrierTouches": [
+            931,
+            1596,
+            864,
+            864
+          ],
+          "carrierBytes": [
+            6280189680,
+            11911204947,
+            6133696044,
+            6133696044
+          ]
+        },
+        {
+          "fold": "test",
+          "windowMs": 3600000,
+          "regional": true,
+          "req": 15340,
+          "individual": 10766243562,
+          "windows": 57,
+          "carrierTouches": [
+            2522,
+            4475,
+            2380,
+            2380
+          ],
+          "carrierBytes": [
+            18216195526,
+            34331199695,
+            17911033893,
+            17911033893
+          ]
+        },
+        {
+          "fold": "testLate",
+          "windowMs": 60000,
+          "regional": false,
+          "req": 8348,
+          "individual": 6366052757,
+          "windows": 33,
+          "carrierTouches": [
+            1006,
+            2573,
+            952,
+            952
+          ],
+          "carrierBytes": [
+            6947090281,
+            19706529272,
+            6839979813,
+            6839979813
+          ]
+        },
+        {
+          "fold": "testLate",
+          "windowMs": 60000,
+          "regional": true,
+          "req": 12153,
+          "individual": 9214991348,
+          "windows": 99,
+          "carrierTouches": [
+            2664,
+            6154,
+            2530,
+            2530
+          ],
+          "carrierBytes": [
+            19775735958,
+            47893992541,
+            19330738483,
+            19330738483
+          ]
+        },
+        {
+          "fold": "testLate",
+          "windowMs": 3600000,
+          "regional": false,
+          "req": 4114,
+          "individual": 2783282933,
+          "windows": 9,
+          "carrierTouches": [
+            441,
+            756,
+            409,
+            409
+          ],
+          "carrierBytes": [
+            2975202765,
+            5642339117,
+            2904553414,
+            2904553414
+          ]
+        },
+        {
+          "fold": "testLate",
+          "windowMs": 3600000,
+          "regional": true,
+          "req": 7315,
+          "individual": 5087722744,
+          "windows": 27,
+          "carrierTouches": [
+            1201,
+            2128,
+            1133,
+            1133
+          ],
+          "carrierBytes": [
+            8644403631,
+            16309457970,
+            8502763639,
+            8502763639
+          ]
+        }
+      ]
+    }
+  ]
+}

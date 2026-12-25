@@ -1,0 +1,27 @@
+=== RUN   TestBacklogCacheCopy823
+=== RUN   TestBacklogCacheCopy823/full
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=full off=0 n=2097349 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=full off=17 n=2097316 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=full off=524288 n=1048576 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=full off=2097152 n=197 missing_runs=0 origin_gets=0
+=== RUN   TestBacklogCacheCopy823/sparse
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=sparse off=0 n=2097349 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=sparse off=17 n=2097316 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=sparse off=524288 n=1048576 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=sparse off=2097152 n=197 missing_runs=1 origin_gets=1
+=== RUN   TestBacklogCacheCopy823/mixed
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=mixed off=0 n=2097349 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=mixed off=17 n=2097316 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=mixed off=524288 n=1048576 missing_runs=0 origin_gets=0
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=mixed off=2097152 n=197 missing_runs=0 origin_gets=0
+=== RUN   TestBacklogCacheCopy823/empty
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=empty off=0 n=2097349 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=empty off=17 n=2097316 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=empty off=524288 n=1048576 missing_runs=1 origin_gets=1
+    zeros3_backlog_cachecopy823_test.go:134: cache823 fixture=empty off=2097152 n=197 missing_runs=1 origin_gets=1
+--- PASS: TestBacklogCacheCopy823 (0.34s)
+    --- PASS: TestBacklogCacheCopy823/full (0.08s)
+    --- PASS: TestBacklogCacheCopy823/sparse (0.10s)
+    --- PASS: TestBacklogCacheCopy823/mixed (0.05s)
+    --- PASS: TestBacklogCacheCopy823/empty (0.09s)
+PASS
