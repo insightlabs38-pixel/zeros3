@@ -1,0 +1,362 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -177,9 +177,9 @@
+ //   187321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+ //   192169    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+ //   193968    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   196453    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   197989    CLI dispatch, HTTP server/startup, and main
+-//   218689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   196744    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   198280    CLI dispatch, HTTP server/startup, and main
++//   218980    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "2f1e6cd01ca88fe8d3d6ad8b083da9c2a95beb78ccab7c12d89600cb005efdcf"
+ 
+ // END rgProducerSource
+ 
+@@ -196271,6 +196271,292 @@
+ 	return len(want), nil
+ }
+ 
++// CheckpointStreamTensor declares an independent whole tensor shape. Axis -1
++// means the tensor is carried once in rank zero. Other axes split the
++// dimension into contiguous, deterministic rank boxes.
++type CheckpointStreamTensor struct {
++	Name  string  `json:"name"`
++	DType string  `json:"dtype"`
++	Shape []int64 `json:"shape"`
++	Axis  int     `json:"axis"`
++}
++
++// CheckpointStreamRequest describes rank-major raw payload order. Within a
++// rank tensors are ordered by descending element size, then name. The
++// expected SHA, when supplied, covers exactly that concatenated raw payload,
++// not the generated Safetensors headers.
++type CheckpointStreamRequest struct {
++	Version int                      `json:"checkpoint_stream_version"`
++	Ranks   int                      `json:"ranks"`
++	Tensors []CheckpointStreamTensor `json:"tensors"`
++	SHA256  string                   `json:"payload_sha256,omitempty"`
++}
++
++type CheckpointStreamResult struct {
++	Root    *FileTreeRoot     `json:"root"`
++	Ranks   int               `json:"ranks"`
++	Tensors int               `json:"tensors"`
++	Payload int64             `json:"payload_bytes"`
++	Headers int64             `json:"header_bytes"`
++	SHA256  string            `json:"payload_sha256"`
++	Commit  VolumeCommitStats `json:"stored"`
++}
++
++type ckStreamPart struct {
++	tensor      *CheckpointStreamTensor
++	from, shape []int64
++	off, n      int64
++}
++
++func ckStreamBoundary(d int64, r, ranks int) int64 {
++	hi, lo := bits.Mul64(uint64(d), uint64(r))
++	q, _ := bits.Div64(hi, lo, uint64(ranks))
++	return int64(q)
++}
++
++func ckStreamCount(t *CheckpointStreamTensor, ranks int) int {
++	if t.Axis < 0 || t.Shape[t.Axis] == 0 {
++		return 1
++	}
++	return int(min(int64(ranks), t.Shape[t.Axis]))
++}
++
++// CheckpointIngest writes a new tensor-only checkpoint tree from a declared
++// global layout and a raw sequential payload, without materializing host rank
++// files. All expected rank boxes, payload length and optional complete raw
++// digest must agree, and the staged native group must match the independent
++// declaration, before the single new root is published.
++func (s *Store) CheckpointIngest(ctx context.Context, src io.Reader, req CheckpointStreamRequest) (res CheckpointStreamResult, err error) {
++	if req.Version != 1 || req.Ranks < 1 || len(req.Tensors) == 0 {
++		return res, fmt.Errorf("checkpoint: invalid stream version, ranks or tensor inventory")
++	}
++	if src == nil {
++		return res, fmt.Errorf("checkpoint: stream payload reader is missing")
++	}
++	var expected [32]byte
++	if req.SHA256 != "" {
++		if expected, err = decodeHexSHA256(req.SHA256); err != nil {
++			return res, fmt.Errorf("checkpoint: payload_sha256: %w", err)
++		}
++	}
++	if len(req.Tensors) > (repSTOptions{}).norm().MaxTensors {
++		return res, fmt.Errorf("checkpoint: tensor inventory exceeds Safetensors reader limit")
++	}
++	tensors := slices.Clone(req.Tensors)
++	byName := map[string]*CheckpointStreamTensor{}
++	maxDim := int64(1)
++	var total int64
++	for i := range tensors {
++		t := &tensors[i]
++		bits := repSTDTypeBits[t.DType]
++		if t.Name == "__metadata__" || byName[t.Name] != nil || t.Shape == nil || len(t.Shape) > (repSTOptions{}).norm().MaxDims || bits < 8 || bits%8 != 0 || t.Axis < -1 || t.Axis >= len(t.Shape) {
++			return res, fmt.Errorf("checkpoint: invalid stream tensor %q", t.Name)
++		}
++		t.Shape = slices.Clone(t.Shape)
++		n := ckBytes(t.Shape, int64(bits/8))
++		if n < 0 || n > math.MaxInt64/2-total {
++			return res, fmt.Errorf("checkpoint: stream tensor size overflow: %s", t.Name)
++		}
++		total += n
++		byName[t.Name] = t
++		if t.Axis >= 0 {
++			maxDim = max(maxDim, t.Shape[t.Axis])
++		}
++	}
++	if int64(req.Ranks) > maxDim {
++		return res, fmt.Errorf("checkpoint: %d ranks exceed every partitioned tensor dimension %d", req.Ranks, maxDim)
++	}
++	// Index the elements again after sorting: pointers into a rearranged slice
++	// must not be taken as stable identities.
++	slices.SortFunc(tensors, func(a, b CheckpointStreamTensor) int {
++		return cmp.Or(cmp.Compare(repSTDTypeBits[b.DType], repSTDTypeBits[a.DType]), strings.Compare(a.Name, b.Name))
++	})
++	clear(byName)
++	for i := range tensors {
++		byName[tensors[i].Name] = &tensors[i]
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	ft, err := s.fileTreeNew()
++	if err != nil {
++		return res, err
++	}
++	defer ft.Close()
++	h := sha256.New()
++	buf := make([]byte, 1<<20)
++	files := &ckFiles{size: map[string]int64{}, open: func(name string) (ckFileReader, error) { return ft.OpenFile(name, os.O_RDONLY, 0) }}
++	res.Ranks, res.Tensors = req.Ranks, len(tensors)
++	for rank := 0; rank < req.Ranks; rank++ {
++		if err = ctx.Err(); err != nil {
++			return res, err
++		}
++		header := map[string]any{}
++		meta := map[string]any{}
++		var parts []ckStreamPart
++		var at int64
++		for i := range tensors {
++			t := &tensors[i]
++			from := make([]int64, len(t.Shape))
++			shape := slices.Clone(t.Shape)
++			if t.Axis >= 0 && shape[t.Axis] > 0 {
++				a, b := ckStreamBoundary(shape[t.Axis], rank, req.Ranks), ckStreamBoundary(shape[t.Axis], rank+1, req.Ranks)
++				if a == b {
++					continue
++				}
++				from[t.Axis], shape[t.Axis] = a, b-a
++			} else if rank != 0 {
++				continue
++			}
++			n := ckBytes(shape, int64(repSTDTypeBits[t.DType]/8))
++			if n < 0 || n > math.MaxInt64/2-at {
++				return res, fmt.Errorf("checkpoint: stream rank size overflow")
++			}
++			parts = append(parts, ckStreamPart{t, from, shape, at, n})
++			header[t.Name] = map[string]any{"dtype": t.DType, "shape": shape, "data_offsets": []int64{at, at + n}}
++			meta[t.Name] = map[string]any{"saved_offsets": from}
++			at += n
++		}
++		if len(parts) == 0 {
++			return res, fmt.Errorf("checkpoint: declared rank %d is empty", rank)
++		}
++		if req.Ranks > 1 {
++			m, e := json.Marshal(meta)
++			if e != nil {
++				return res, e
++			}
++			header["__metadata__"] = map[string]string{"DCP_SHARDING_INFO": string(m)}
++		}
++		hb, e := json.Marshal(header)
++		if e != nil {
++			return res, e
++		}
++		for len(hb)%8 != 0 {
++			hb = append(hb, ' ')
++		}
++		if int64(len(hb)) > (repSTOptions{}).norm().MaxHeader {
++			return res, fmt.Errorf("checkpoint: stream header exceeds native format limit")
++		}
++		prefix := append(binary.LittleEndian.AppendUint64(nil, uint64(len(hb))), hb...)
++		name := fmt.Sprintf("rank-%05d-of-%05d.safetensors", rank, req.Ranks)
++		f, e := ft.OpenFile(name, os.O_CREATE|os.O_RDWR, 0600)
++		if e != nil {
++			return res, e
++		}
++		if e = func() error {
++			defer f.Close()
++			if n, e := f.WriteAt(prefix, 0); e != nil || n != len(prefix) {
++				return cmp.Or(e, io.ErrShortWrite)
++			}
++			for _, part := range parts {
++				pos, left := int64(len(prefix))+part.off, part.n
++				for left > 0 {
++					if e := ctx.Err(); e != nil {
++						return e
++					}
++					k := min(left, int64(len(buf)))
++					p := buf[:k]
++					if _, e := io.ReadFull(src, p); e != nil {
++						return fmt.Errorf("checkpoint: stream rank %d tensor %s: %w", rank, part.tensor.Name, e)
++					}
++					h.Write(p)
++					n, e := f.WriteAt(p, pos)
++					if e != nil || int64(n) != k {
++						return cmp.Or(e, io.ErrShortWrite)
++					}
++					pos, left = pos+k, left-k
++					res.Payload += k
++				}
++			}
++			return f.Close()
++		}(); e != nil {
++			return res, e
++		}
++		res.Headers += int64(len(prefix))
++		files.names = append(files.names, name)
++		files.size[name] = int64(len(prefix)) + at
++	}
++	if res.Payload != total {
++		return res, fmt.Errorf("checkpoint: stream payload size %d differs from declaration %d", res.Payload, total)
++	}
++	// A closed payload stream is part of this protocol: no bytes can go
++	// unaccounted for, even when the caller did not supply a digest.
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	var extra [1]byte
++	if n, e := io.ReadFull(src, extra[:]); n != 0 || e != io.EOF {
++		return res, fmt.Errorf("checkpoint: stream must end after declared payload: %v", e)
++	}
++	var sum [32]byte
++	copy(sum[:], h.Sum(nil))
++	if req.SHA256 != "" && sum != expected {
++		return res, fmt.Errorf("checkpoint: stream payload SHA-256 differs")
++	}
++	res.SHA256 = hex.EncodeToString(sum[:])
++	slices.Sort(files.names)
++	layout, err := ckScan(files)
++	if err != nil {
++		return res, err
++	}
++	if st := layout.status(); !st.Complete {
++		return res, fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(st.Problems, "; "))
++	}
++	groups := ckGroups(layout.parts)
++	if len(groups) != 1 {
++		return res, fmt.Errorf("checkpoint: declared stream must produce one tensor group")
++	}
++	for _, g := range groups {
++		if len(g) != len(tensors) {
++			return res, fmt.Errorf("checkpoint: stream tensor inventory differs from declaration")
++		}
++		for name, parts := range g {
++			t := byName[name]
++			if t == nil || len(parts) != ckStreamCount(t, req.Ranks) {
++				return res, fmt.Errorf("checkpoint: stream rank count differs for %s", name)
++			}
++			p := ckPlacements(parts)
++			if len(p) != 1 || !slices.Equal(p[0].whole, t.Shape) {
++				return res, fmt.Errorf("checkpoint: stream whole tensor shape differs for %s", name)
++			}
++			for _, part := range parts {
++				if part.dtype != t.DType {
++					return res, fmt.Errorf("checkpoint: stream dtype differs for %s", name)
++				}
++			}
++		}
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	res.Root, err = ft.Commit()
++	res.Commit = ft.LastCommit()
++	return res, err
++}
++
++func (s *Store) checkpointIngestCommand(recipe string, in io.Reader, out io.Writer) error {
++	f, err := os.Open(recipe)
++	if err != nil {
++		return err
++	}
++	defer f.Close()
++	b, err := readAllLimited(f, ckMaxMetadata)
++	if err != nil {
++		return err
++	}
++	var req CheckpointStreamRequest
++	if err = volJSON(b, &req); err != nil {
++		return err
++	}
++	res, err := s.CheckpointIngest(context.Background(), in, req)
++	if err != nil {
++		return err
++	}
++	enc := json.NewEncoder(out)
++	enc.SetIndent("", "  ")
++	return enc.Encode(res)
++}
++
+ // ---- CLI ----------------------------------------------------------------------
+ 
+ const checkpointUsage = `usage: zeros3 checkpoint COMMAND [flags] [ARGUMENTS]
+@@ -196284,6 +196570,7 @@
+   tensors TREE                 one JSON object per line
+   cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
+   extract -out FILE [-match REGEXP] TREE    tensors, whole, as one new Safetensors file
++  ingest RECIPE.json           new declared Safetensors ranks from the raw payload on stdin
+   restore -out NEWDIR TREE     the files as they were; an incomplete group needs -partial
+ -gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
+ Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
+@@ -196324,7 +196611,7 @@
+ 			os.Exit(1)
+ 		}
+ 	}
+-	most := map[string][2]int{"save": {1, 2}, "status": {1, 1}, "tensors": {1, 1}, "cat": {2, 2}, "extract": {1, 1}, "restore": {1, 1}}
++	most := map[string][2]int{"save": {1, 2}, "status": {1, 1}, "tensors": {1, 1}, "cat": {2, 2}, "extract": {1, 1}, "restore": {1, 1}, "ingest": {1, 1}}
+ 	usage := func() { fmt.Fprintln(os.Stderr, checkpointUsage); os.Exit(2) }
+ 	if len(args) == 0 || most[args[0]] == [2]int{} {
+ 		usage()
+@@ -196348,19 +196635,23 @@
+ 	if f.NArg() < most[cmd][0] || f.NArg() > most[cmd][1] {
+ 		usage()
+ 	}
+-	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(cmd == "save" && os.IsNotExist(err)) {
++	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !((cmd == "save" || cmd == "ingest") && os.IsNotExist(err)) {
+ 		fail(err)
+ 	}
+-	lock, err := acquireStoreLock(*dir, cmd == "save")
++	lock, err := acquireStoreLock(*dir, cmd == "save" || cmd == "ingest")
+ 	fail(err)
+ 	defer lock.release()
+ 	open := OpenStoreShared
+-	if cmd == "save" {
++	if cmd == "save" || cmd == "ingest" {
+ 		open = OpenStore
+ 	}
+ 	s, err := open(*dir)
+ 	fail(err)
+-	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
++	if cmd == "ingest" {
++		err = s.checkpointIngestCommand(f.Arg(0), os.Stdin, os.Stdout)
++	} else {
++		err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
++	}
+ 	if cerr := s.Close(); err == nil {
+ 		err = cerr
+ 	}

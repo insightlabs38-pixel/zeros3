@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "aedde15be0a4c3e00d554c6567029363db8005e489fc9429bf32da8d8de7c6c8"
+ 
+ // END rgProducerSource
+ 
+@@ -190889,24 +190889,48 @@
+ 
+ // Digest returns a SHA-256 over what a user of the generation sees, whatever its representation: every path with its
+ // type, mode, owner, time and link target, the SHA-256 of every file's bytes, and which names are one file. It
+-// reads every file.
++// reads every regular inode at least once; names linked to one inode can share its content hash.
+ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
+ 	h := sha256.New()
+ 	first := map[uint64]int{}
++	// The generation is immutable for this reader. Limit outstanding hard-link
++	// hashes; a full cache simply leaves later inodes on the ordinary read path.
++	// Keep path ordinals separate: every path remains in the digest.
++	type linkDigest struct {
++		sum       [32]byte
++		remaining uint32
++	}
++	var linked map[uint64]linkDigest
+ 	buf := make([]byte, 1<<20)
+ 	n := 0
+ 	err = r.Walk("", func(i FileTreeInfo) error {
+ 		var data [32]byte
+ 		if i.Type == 0 {
+-			f, err := r.openInfo(i)
+-			if err != nil {
+-				return err
+-			}
+-			d := sha256.New()
+-			if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
+-				return fmt.Errorf("%s: %w", i.Path, err)
++			if found, ok := linked[i.Ino]; ok {
++				data = found.sum
++				if found.remaining <= 1 {
++					delete(linked, i.Ino)
++				} else {
++					found.remaining--
++					linked[i.Ino] = found
++				}
++			} else {
++				f, err := r.openInfo(i)
++				if err != nil {
++					return err
++				}
++				d := sha256.New()
++				if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
++					return fmt.Errorf("%s: %w", i.Path, err)
++				}
++				d.Sum(data[:0])
++				if _, seen := first[i.Ino]; !seen && i.Nlink > 1 && len(linked) < 4096 {
++					if linked == nil {
++						linked = make(map[uint64]linkDigest)
++					}
++					linked[i.Ino] = linkDigest{data, i.Nlink - 1}
++				}
+ 			}
+-			d.Sum(data[:0])
+ 		}
+ 		same, ok := first[i.Ino]
+ 		if !ok {

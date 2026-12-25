@@ -1,0 +1,53 @@
+=== RUN   TestBacklogCheckpointIngestLifecycle707
+--- PASS: TestBacklogCheckpointIngestLifecycle707 (0.06s)
+=== RUN   TestBacklogNativeCheckpointIngest707
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r1/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=1 direct=false payload=2064384 host_bytes=2064715 new_blocks=2064715 new_nodes=1565 wall=72.829798ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r1/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=1 direct=true payload=2064384 host_bytes=0 new_blocks=2064720 new_nodes=1579 wall=105.13442ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r4/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=4 direct=false payload=2064384 host_bytes=2066710 new_blocks=2066710 new_nodes=1579 wall=11.928363ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r4/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=4 direct=true payload=2064384 host_bytes=0 new_blocks=2066720 new_nodes=1618 wall=11.097723ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r8/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=8 direct=false payload=2064384 host_bytes=2069042 new_blocks=2069042 new_nodes=1863 wall=15.86674ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r8/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=8 direct=true payload=2064384 host_bytes=0 new_blocks=2069056 new_nodes=1938 wall=8.133252ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r16/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=16 direct=false payload=2064384 host_bytes=2073655 new_blocks=2073655 new_nodes=2584 wall=12.016175ms
+=== RUN   TestBacklogNativeCheckpointIngest707/BASE/r16/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=BASE ranks=16 direct=true payload=2064384 host_bytes=0 new_blocks=2073720 new_nodes=2731 wall=7.634979ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r1/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=1 direct=false payload=2064384 host_bytes=2064715 new_blocks=2064715 new_nodes=1246 wall=21.920853ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r1/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=1 direct=true payload=2064384 host_bytes=0 new_blocks=2064720 new_nodes=1258 wall=9.303099ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r4/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=4 direct=false payload=2064384 host_bytes=2066710 new_blocks=2066710 new_nodes=1446 wall=26.980276ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r4/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=4 direct=true payload=2064384 host_bytes=0 new_blocks=2066720 new_nodes=1485 wall=7.954942ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r8/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=8 direct=false payload=2064384 host_bytes=2069042 new_blocks=2069042 new_nodes=1781 wall=15.951217ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r8/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=8 direct=true payload=2064384 host_bytes=0 new_blocks=2069056 new_nodes=1856 wall=10.729482ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r16/direct=false
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=16 direct=false payload=2064384 host_bytes=2073655 new_blocks=2073655 new_nodes=2499 wall=13.053953ms
+=== RUN   TestBacklogNativeCheckpointIngest707/INSTRUCT/r16/direct=true
+    zeros3_backlog_ckingest707_test.go:107: ckingest707 dataset=INSTRUCT ranks=16 direct=true payload=2064384 host_bytes=0 new_blocks=2073720 new_nodes=2646 wall=8.652397ms
+--- PASS: TestBacklogNativeCheckpointIngest707 (1.44s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r1/direct=false (0.67s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r1/direct=true (0.20s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r4/direct=false (0.02s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r4/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r8/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r8/direct=true (0.04s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r16/direct=false (0.04s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/BASE/r16/direct=true (0.04s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r1/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r1/direct=true (0.05s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r4/direct=false (0.04s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r4/direct=true (0.02s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r8/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r8/direct=true (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r16/direct=false (0.03s)
+    --- PASS: TestBacklogNativeCheckpointIngest707/INSTRUCT/r16/direct=true (0.03s)
+PASS
