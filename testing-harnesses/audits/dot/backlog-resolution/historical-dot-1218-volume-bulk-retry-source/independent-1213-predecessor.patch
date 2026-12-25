@@ -1,0 +1,260 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98550,6 +98550,7 @@
+ 	archives []*archiveFile // section 15n
+ 	last     any            // the *bundleSnap or *bundleRoot of the last file named
+ 	scratch  string
++	remote   *captureReadPeer // read-only capture provider, after immutable local sources
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -98573,6 +98574,9 @@
+ 	if b, ok, err := v.record(sum); ok {
+ 		return b, err
+ 	}
++	if v.remote != nil {
++		return v.remote.chunk(sum)
++	}
+ 	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+ }
+ 
+@@ -98584,6 +98588,9 @@
+ 			return b, err
+ 		}
+ 	}
++	if !ok && v.remote != nil {
++		return v.remote.manifest(id, sha)
++	}
+ 	if !ok || sp.sha != sha {
+ 		return nil, &fs.PathError{Op: "open", Path: "manifest " + id + " in the bundles", Err: fs.ErrNotExist}
+ 	}
+@@ -220059,6 +220066,200 @@
+ 
+ // ---- restoring --------------------------------------------------------------------
+ 
++// A running capture can supply the existing read-only bundle view without
++// first copying every member. The record and selected roots are held at
++// their exact commitments until the ordinary staged restore finishes.
++const captureReadCacheBytes = 4 << 20
++
++type captureReadEntry struct {
++	sum  [32]byte
++	data []byte
++}
++type captureReadPeer struct {
++	ctx      context.Context
++	cfg      syncClientConfig
++	releases []func()
++	known    map[string][32]byte // immutable once member roots have been opened
++	mu       sync.Mutex
++	cache    map[[32]byte]*list.Element
++	lru      list.List
++	used     int64
++}
++
++func (p *captureReadPeer) close() {
++	for i := len(p.releases) - 1; i >= 0; i-- {
++		p.releases[i]()
++	}
++}
++func (p *captureReadPeer) chunk(sum [32]byte) ([]byte, error) {
++	p.mu.Lock()
++	if el := p.cache[sum]; el != nil {
++		p.lru.MoveToFront(el)
++		b := el.Value.(*captureReadEntry).data
++		p.mu.Unlock()
++		return b, nil
++	}
++	p.mu.Unlock()
++	// The existing native read checks the requested digest independently.
++	b, err := fetchRepairChunk(p.ctx, p.cfg, hex.EncodeToString(sum[:]))
++	if err != nil {
++		return nil, err
++	}
++	if len(b) > captureReadCacheBytes {
++		return b, nil
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if el := p.cache[sum]; el != nil {
++		p.lru.MoveToFront(el)
++		return el.Value.(*captureReadEntry).data, nil
++	}
++	for p.used+int64(len(b)) > captureReadCacheBytes {
++		el := p.lru.Back()
++		if el == nil {
++			break
++		}
++		x := el.Value.(*captureReadEntry)
++		p.used -= int64(len(x.data))
++		delete(p.cache, x.sum)
++		p.lru.Remove(el)
++	}
++	p.cache[sum] = p.lru.PushFront(&captureReadEntry{sum: sum, data: b})
++	p.used += int64(len(b))
++	return b, nil
++}
++func (p *captureReadPeer) manifest(id string, sum [32]byte) ([]byte, error) {
++	if want, ok := p.known[id]; !ok || want != sum {
++		return nil, errors.New("capture: manifest is not named by its held snapshot")
++	}
++	return fetchRepairManifest(p.ctx, p.cfg, id, sum)
++}
++func (p *captureReadPeer) typed(v *bundleView, kind *rootKind, id string, gen uint64, want string) error {
++	if r := v.root(kind, id, gen); r != nil {
++		if hex.EncodeToString(r.commit[:]) != want {
++			return errors.New("capture: two commitments for one generation")
++		}
++		return nil
++	}
++	if err := p.ctx.Err(); err != nil {
++		return err
++	}
++	q := url.Values{kind.name(): {id}, "generation": {fmt.Sprint(gen)}, "hold": {newUUIDv7()}}
++	raw, err := rootCall(p.cfg, http.MethodGet, q, nil, nil)
++	if err != nil {
++		return err
++	}
++	p.releases = append(p.releases, keepRootHold(p.cfg, q))
++	r, err := parseTypedRoot(raw)
++	if err != nil {
++		return err
++	}
++	if r.kind != kind || r.id != id || r.gen != gen || hex.EncodeToString(r.commit[:]) != want {
++		return errors.New("capture: source returned a different typed member")
++	}
++	v.roots[kind][id] = append(v.roots[kind][id], r)
++	return nil
++}
++func (p *captureReadPeer) snapshot(v *bundleView, m *CaptureMember) error {
++	if old := v.snaps[m.ID]; old != nil {
++		if hex.EncodeToString(old.sha[:]) != m.Commitment {
++			return errors.New("capture: two commitments for one snapshot")
++		}
++		return nil
++	}
++	if err := p.ctx.Err(); err != nil {
++		return err
++	}
++	token := newUUIDv7()
++	q := url.Values{"snapshot": {m.ID}, "hold": {token}}
++	raw, err := rootSnapCall(p.cfg, http.MethodGet, q, nil, nil)
++	if err != nil {
++		return err
++	}
++	p.releases = append(p.releases, keepHeld(p.cfg, token, func() { rootSnapCall(p.cfg, http.MethodGet, q, nil, nil) }))
++	sum := sha256.Sum256(raw)
++	if hex.EncodeToString(sum[:]) != m.Commitment {
++		return errors.New("capture: source returned a different snapshot")
++	}
++	d, err := decodeSnapshotDescriptor(raw)
++	if err != nil {
++		return err
++	}
++	if d.SnapshotID != m.ID {
++		return errors.New("capture: source returned a different snapshot ID")
++	}
++	refs, err := bundleManifestRefs(d)
++	if err != nil {
++		return err
++	}
++	for _, r := range refs {
++		if old, ok := p.known[r.uuid]; ok && old != r.sha {
++			return errors.New("capture: two commitments for one manifest")
++		}
++		p.known[r.uuid] = r.sha
++	}
++	v.snaps[m.ID] = &bundleSnap{d: d, frame: raw, sha: sum, sum: summarizeSnapshot(d)}
++	return nil
++}
++
++// captureRestoreRemote opens the exact captured record and selected roots
++// as a private read-only view. Native CaptureRestore remains responsible
++// for validation, file layout, resumable staging and final publication.
++func captureRestoreRemote(ctx context.Context, cfg syncClientConfig, series string, gen uint64, out string, parts []CapturePart, owners bool) (res CaptureRestored, err error) {
++	remote, err := captureGet(cfg, series, gen, false)
++	if err != nil {
++		return res, err
++	}
++	if remote.Series != series || gen != 0 && remote.Generation != gen || remote.Generation == 0 {
++		return res, errors.New("capture: source returned a different record")
++	}
++	if _, err := decodeHexSHA256(remote.Commitment); err != nil {
++		return res, err
++	}
++	peer := &captureReadPeer{ctx: ctx, cfg: cfg, known: map[string][32]byte{}, cache: map[[32]byte]*list.Element{}}
++	defer peer.close()
++	v := newBundleView()
++	v.remote = peer
++	if err = peer.typed(v, fileTreeKind, series, remote.Generation, remote.Commitment); err != nil {
++		return res, err
++	}
++	if v.scratch, err = os.MkdirTemp("", "zeros3-remote-capture-*"); err != nil {
++		return res, err
++	}
++	s, err := OpenStore(v.scratch)
++	if err != nil {
++		return res, errors.Join(err, v.close())
++	}
++	s.bundles, s.sharedOpen = v, true
++	defer func() { err = errors.Join(err, closeBundles(s)) }()
++	record, err := s.CaptureAt(series, remote.Generation, false)
++	if err != nil {
++		return res, err
++	}
++	if record.Commitment != remote.Commitment {
++		return res, errors.New("capture: held record has another commitment")
++	}
++	selected := map[string]bool{}
++	for _, part := range parts {
++		selected[part.Member] = true
++	}
++	for i := range record.Members {
++		m := &record.Members[i]
++		if len(parts) > 0 && !selected[m.Name] {
++			continue
++		}
++		if m.Kind == "snapshot" {
++			err = peer.snapshot(v, m)
++		} else {
++			err = peer.typed(v, m.rootKind(), m.ID, m.Generation, m.Commitment)
++		}
++		if err != nil {
++			return res, fmt.Errorf("member %s: %w", m.Name, err)
++		}
++	}
++	return s.CaptureRestore(series, record.Generation, out, parts, owners)
++}
++
+ // CapturePart is a member to restore, or the part of it below Path.
+ type CapturePart struct {
+ 	Member, Path string
+@@ -220292,6 +220493,7 @@
+   send -from URL -to URL [-wire-link-mbit N] SERIES[@N]   to another running server: only what it lacks, the record last
+   archive -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]...   as one file (see zeros3 archive)
+   restore -out DIR [-owners] SERIES[@N] [MEMBER[/PATH]...]   as files; the same command goes on after an interruption
++  restore with -endpoint reads selected members directly from the server; a local archive is an alternative for full copies.
+ Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives; these only for show, verify and restore.`
+ 
+ func captureArg(x string) (series string, gen uint64, err error) {
+@@ -220378,8 +220580,8 @@
+ 	cfg, remote := online()
+ 	res, err := func() (any, error) {
+ 		files := cmd == "show" || cmd == "verify" || cmd == "restore"
+-		if cmd != "send" && archiveSources(*dir != "", remote, len(from) > 0) != 1 || cmd != "send" && len(from) > 0 && !files || remote && (cmd == "verify" || cmd == "restore") {
+-			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 capture); a server's capture is restored from an archive of it, or with -store while it is stopped")
++		if cmd != "send" && archiveSources(*dir != "", remote, len(from) > 0) != 1 || cmd != "send" && len(from) > 0 && !files || remote && cmd == "verify" {
++			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 capture); verify uses an archive or the stopped store")
+ 		}
+ 		with := func(write bool, fn func(s *Store) (any, error)) (any, error) {
+ 			s, done, err := captureOpen(*dir, from, write)
+@@ -220517,6 +220719,9 @@
+ 				m, p, _ := strings.Cut(a, "/")
+ 				parts = append(parts, CapturePart{m, p})
+ 			}
++			if remote {
++				return captureRestoreRemote(context.Background(), cfg, series, gen, *out, parts, *owners)
++			}
+ 			return with(false, func(s *Store) (any, error) { return s.CaptureRestore(series, gen, *out, parts, *owners) })
+ 		}
+ 		usage()

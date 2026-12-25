@@ -1,0 +1,4 @@
+DF181-I1 test-only delta data plane on actual native CDC manifests from complete exact DF179/DF183 engine file revisions, sparse edits and unrelated random negative control. Compare only genuinely missing unique chunks against current native compressed wire payload, using same-key logical offset old receiver-native CAS reads and XOR/fast-DEFLATE with 45-byte additional per-record framing. Decode independently from receiver's immutable existing base, verify target SHA and exact whole receiver body, source/base deep; cost both source and receiver. No new endpoint or production target manifest publication. No WAN claims or forced acceptance.
+
+
+Exact original historical artifact sha256: 49358979b9d08581f8a9d2fd1d1154fc250a23f0a35d1ac08a405248f19c6fa4. Independent study or checkpoint; not a cumulative patch.

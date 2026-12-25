@@ -1,0 +1,50 @@
+--- a/zeros3_backlog_capturerestore1213_test.go
++++ b/zeros3_backlog_capturerestore1213_test.go
+@@ -251,6 +251,47 @@
+ 	}
+ 	t.Logf("capturerestore1213 resumed members=%d first=%s exact_files=%d", len(res.Members), res.Members[0].Status, len(got))
+ 
++	// Exercise the actual public command parser with the same owned live
++	// endpoint, using its existing signed credential flags.
++	cliOut := filepath.Join(dir, "remote-cli")
++	runCapture([]string{"restore", "-endpoint", ts.URL, "-access-key", creds.AccessKeyID, "-secret-key", creds.SecretAccessKey, "-region", "us-east-1", "-out", cliOut, fmt.Sprintf("%s@%d", cap.Series, cap.Generation), "tree/keep", "objects/keep"})
++	got, e = hashes1213(cliOut)
++	if e != nil || !reflect.DeepEqual(got, want) {
++		t.Fatal("actual CLI complete selected restore", e)
++	}
++	t.Logf("capturerestore1213 actual_cli files=%d", len(got))
++	// Independent native capture member retention is intentional: selected
++	// restoration must not require an unrelated member that has been removed.
++	snapshot := cap.Members[2]
++	if snapshot.Kind != "snapshot" {
++		t.Fatal("fixture snapshot order")
++	}
++	if e = s.deleteSnapshot(snapshot.ID); e != nil {
++		t.Fatal("native disposable snapshot retention", e)
++	}
++	check, e := s.CaptureAt(cap.Series, cap.Generation, true)
++	if e != nil || len(check.Missing) != 1 {
++		t.Fatal("expected one missing unrelated snapshot", e)
++	}
++	localTree := filepath.Join(dir, "local-tree-after-retention")
++	remoteTree := filepath.Join(dir, "remote-tree-after-retention")
++	only := []CapturePart{{Member: "tree", Path: "keep"}}
++	if _, e = s.CaptureRestore(cap.Series, cap.Generation, localTree, only, false); e != nil {
++		t.Fatal("existing selected native local restore", e)
++	}
++	if _, e = captureRestoreRemote(context.Background(), cfg, cap.Series, cap.Generation, remoteTree, only, false); e != nil {
++		t.Fatal("selected remote restore after unrelated retention", e)
++	}
++	a, e := hashes1213(localTree)
++	if e != nil {
++		t.Fatal(e)
++	}
++	b, e := hashes1213(remoteTree)
++	if e != nil || !reflect.DeepEqual(a, b) {
++		t.Fatal("exact remaining selected member", e)
++	}
++	t.Logf("capturerestore1213 unrelated_missing=%d selected_exact_files=%d", len(check.Missing), len(b))
++
+ 	vr, e := s.Verify(true)
+ 	if e != nil || !vr.OK() {
+ 		t.Fatal("native source deep", e, vr.Issues)

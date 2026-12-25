@@ -1,0 +1,160 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132650,7 +132650,7 @@
+ 	ag agLog // B9 grouped records (section 16e4)
+ 
+ 	vmu  sync.Mutex
+-	vidx map[[32]byte]authVLoc
++	vidx *authVIndex
+ 	vkey [2]uint64 // journal sequence and authority generation the index was built at
+ 	gen  atomic.Uint64
+ 
+@@ -142975,10 +142975,32 @@
+ 	off, ln int64
+ }
+ 
+-// authVirtualIndex maps the CDC chunks listed by live body-backed manifests to
+-// their position in the authoritative object. It is rebuilt on demand, never
+-// persisted, and only consulted when a chunk has no physical copy.
+-func (s *Store) authVirtualIndex() map[[32]byte]authVLoc {
++// A private body ordinal shares the 32-byte body identity across all
++// virtual chunk claims. Offset is still int64, and unusual wider lengths
++// or ordinals can retain the original value without changing lookup.
++type authVCompact struct {
++	off      int64
++	body, ln uint32
++}
++type authVIndex struct {
++	rows   map[[32]byte]authVCompact
++	bodies [][32]byte
++	wide   map[[32]byte]authVLoc
++}
++
++func (x *authVIndex) lookup(sum [32]byte) (authVLoc, bool) {
++	if v, ok := x.rows[sum]; ok {
++		return authVLoc{x.bodies[v.body], v.off, int64(v.ln)}, true
++	}
++	v, ok := x.wide[sum]
++	return v, ok
++}
++func (x *authVIndex) len() int { return len(x.rows) + len(x.wide) }
++
++// authVirtualLocs maps the CDC chunks listed by live body-backed manifests
++// to their position in the authoritative object. Immutable and cached only
++// after a complete current journal/authority generation enumeration.
++func (s *Store) authVirtualLocs() *authVIndex {
+ 	s.auth.vmu.Lock()
+ 	defer s.auth.vmu.Unlock()
+ 	s.journal.mu.Lock()
+@@ -142987,22 +143009,32 @@
+ 	if s.auth.vidx != nil && s.auth.vkey == key {
+ 		return s.auth.vidx
+ 	}
+-	have := map[[32]byte]bool{}
+ 	files, ferr := s.authFiles()
+-	for _, f := range files {
+-		have[f] = true
++	have := make(map[[32]byte]int, len(files))
++	for i, f := range files {
++		have[f] = i + 1
+ 	}
+-	idx := map[[32]byte]authVLoc{}
++	idx := &authVIndex{rows: map[[32]byte]authVCompact{}, bodies: files}
+ 	err := s.eachLiveManifest(nil, func(lm liveMan) error {
+ 		sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
+-		if err != nil || !have[sha] {
++		ordinal := have[sha]
++		if err != nil || ordinal == 0 {
+ 			return nil
+ 		}
+ 		var off int64
+ 		for _, c := range lm.man.Chunks {
+ 			if cs, err := decodeHexSHA256(c.SHA256); err == nil {
+-				if _, dup := idx[cs]; !dup {
+-					idx[cs] = authVLoc{sha, off, c.Length}
++				if _, dup := idx.rows[cs]; !dup {
++					if _, dup := idx.wide[cs]; !dup {
++						if uint64(ordinal-1) <= math.MaxUint32 && c.Length >= 0 && c.Length <= math.MaxUint32 {
++							idx.rows[cs] = authVCompact{off, uint32(ordinal - 1), uint32(c.Length)}
++						} else {
++							if idx.wide == nil {
++								idx.wide = map[[32]byte]authVLoc{}
++							}
++							idx.wide[cs] = authVLoc{sha, off, c.Length}
++						}
++					}
+ 				}
+ 			}
+ 			off += c.Length
+@@ -143017,11 +143049,25 @@
+ 	return idx
+ }
+ 
++// authVirtualIndex materializes the exact old diagnostic view on request.
++// Ordinary stat/read/import paths consult the compact immutable index.
++func (s *Store) authVirtualIndex() map[[32]byte]authVLoc {
++	x := s.authVirtualLocs()
++	out := make(map[[32]byte]authVLoc, x.len())
++	for k, v := range x.rows {
++		out[k] = authVLoc{x.bodies[v.body], v.off, int64(v.ln)}
++	}
++	for k, v := range x.wide {
++		out[k] = v
++	}
++	return out
++}
++
+ func (s *Store) authHasVirtualChunk(sum [32]byte) bool {
+ 	if !s.authMay() {
+ 		return false
+ 	}
+-	_, ok := s.authVirtualIndex()[sum]
++	_, ok := s.authVirtualLocs().lookup(sum)
+ 	return ok
+ }
+ 
+@@ -143031,7 +143077,7 @@
+ 	if err == nil || !s.authMay() {
+ 		return n, err
+ 	}
+-	if loc, ok := s.authVirtualIndex()[sum]; ok {
++	if loc, ok := s.authVirtualLocs().lookup(sum); ok {
+ 		return loc.ln, nil
+ 	}
+ 	return n, err
+@@ -143049,7 +143095,7 @@
+ 	if err == nil || !s.authMay() {
+ 		return data, false, err
+ 	}
+-	loc, ok := s.authVirtualIndex()[sum]
++	loc, ok := s.authVirtualLocs().lookup(sum)
+ 	if !ok {
+ 		return nil, false, err
+ 	}
+@@ -152209,7 +152255,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "a0447707b9fd7b71071a35d203a3fc6b3d2a7fa4d230aad3b87e38feeb80b3fa"
+ 
+ // END rgProducerSource
+ 
+@@ -208293,7 +208339,7 @@
+ 			return
+ 		}
+ 		if !node && s.authMay() { // not a node: what lies below one is found by reading it here
+-			if at, ok := s.authVirtualIndex()[c.sum]; ok && at.ln == c.n {
++			if at, ok := s.authVirtualLocs().lookup(c.sum); ok && at.ln == c.n {
+ 				made = append(made, rootVirtual{c, at})
+ 				return
+ 			}
+@@ -220668,7 +220714,7 @@
+ 		}
+ 		seen[sum] = true
+ 		if made != nil && s.authMay() {
+-			if at, ok := s.authVirtualIndex()[sum]; ok && at.ln == c.Length {
++			if at, ok := s.authVirtualLocs().lookup(sum); ok && at.ln == c.Length {
+ 				*made = append(*made, rootVirtual{chunkSum{sum, c.Length}, at})
+ 				continue
+ 			}

@@ -1,0 +1,8 @@
+# 1218 — selective native capture-volume bulk prefetch, independent successor
+
+Depends only on independently qualified1213 native direct capture restore. Patch is against that exact native replay (predecessor included as explicit dependency, not cumulative). Fresh sparse remote volume windows only; skip local, resumed, large dense contiguous writes, map rows over half the private cache, single-chunk and over record/peer limits. Actual known checked row digests/lengths, native complete bulk response proof before publishing cache entries; on failed optional prefetch discard all staged bytes and disable it, then ordinary individually verified native reads if context still live. No wire format/endpoint change or data size ceiling, current output/stage proof unchanged. Reference1215 53→10 calls/4.7x local shaping and1216 mixed benefit with dense/partial fallback. Separate normal/race of actual dense/mixed/partial/sparse native source volumes, actual peer capability omitted and local transient bulk response followed by exact ordinary fallback. Producer identity and independent replay required.
+
+Initial normal fixture had exact volume output but incorrectly expected one physical bulk HTTP attempt for persistent healthy transient503. Existing replay-safe native signAndDoStream retries up to peerAttempts=3; one rejected optional batch thus makes three physical attempts before ordinary fallback. Corrected only test oracle to peerAttempts, preserving actual initial receipt including passed producer identity. Native source is unchanged; retry compiles the same regenerated engine.
+
+
+Exact original historical artifact sha256: 82ab949e4126edd2cb175de78089a7e46fbb5c2bf3d0f2bb16a56caeff253179. Independent study or checkpoint; not a cumulative patch.

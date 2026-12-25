@@ -1,0 +1,4 @@
+DF180/DF158 native archive read-back scalability independent candidate, exact DF183. Replace linear search over every physical block on every verification step with exact binary lookup in already validated ordered index; pre-resolve verified base archive pointers once per set (not per external record). All proof and decompression unchanged. Test native 2048 /8192 /32768 visible object inputs, actual native archive and valid one-record-per-block recoding via existing archive writer, independent exact original verifier, paired full verifier, source deep. Results may hold if dense only; no production acceptance without measured end-to-end benefit and focused race/producer/replay.
+
+
+Exact original historical artifact sha256: 2c6d452a8d1244fc033ff50f50141d43644be5a4f8a924a63499a9182e75b687. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102784,6 +102784,10 @@
+ 	if len(all) != len(names) {
+ 		return nil, errors.New("archive: not an archive among the files; use `zeros3 bundle inspect -verify` for bundles")
+ 	}
++	byID := make(map[string]*archiveFile, len(all))
++	for _, a := range all {
++		byID[hex.EncodeToString(a.id[:])] = a
++	}
+ 	var out []ArchiveStats
+ 	workers := min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)
+ 	for _, a := range all {
+@@ -102791,7 +102795,10 @@
+ 		err := archiveOrdered(len(a.rows), workers, 2*workers, func(_, i int) ([]byte, error) {
+ 			r := &a.rows[i]
+ 			if r.typ == archMemberBlock {
+-				b := slices.IndexFunc(a.blocks, func(x archiveRow) bool { return x.off == r.off })
++				b, ok := slices.BinarySearchFunc(a.blocks, r.first, func(x archiveRow, first uint64) int { return cmp.Compare(x.first, first) })
++				if !ok || a.blocks[b].off != r.off {
++					return nil, archErr("%s: block is absent from its ordered index", a.name)
++				}
+ 				data, offs, err := a.decode(b)
+ 				for k := 0; err == nil && k < int(r.count); k++ {
+ 					if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(r.first)+k)) {
+@@ -102809,9 +102816,16 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		baseArchives := make([]*archiveFile, len(a.hdr.Bases))
++		for i, id := range a.hdr.Bases {
++			baseArchives[i] = byID[id]
++			if baseArchives[i] == nil {
++				return nil, archErr("%s: missing base archive %s", a.name, id)
++			}
++		}
+ 		for i := int(a.hdr.Records); i < int(a.hdr.Records+a.hdr.External); i++ {
+ 			r := a.rec(i)
+-			b := all[slices.IndexFunc(all, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == a.hdr.Bases[r[37]-1] })]
++			b := baseArchives[r[37]-1]
+ 			if k, ok := b.find((*[32]byte)(r)); !ok || b.recLen(k) != a.recLen(i) {
+ 				return nil, archErr("%s: external record %x is not in its base", a.name, r[:32])
+ 			}
+@@ -152209,7 +152223,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "082e9399ed83d0e228e681c38316358f5b0c9f430aa5b95222d70a1f8641a554"
+ 
+ // END rgProducerSource
+ 

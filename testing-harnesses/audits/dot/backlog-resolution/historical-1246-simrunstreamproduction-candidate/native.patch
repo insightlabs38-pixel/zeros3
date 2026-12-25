@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -143912,6 +143912,187 @@
+ 	}, nil
+ }
+ 
++// Merge a private verified native posting tail with bounded run cursors.
++// Each input is proved by the existing reader, and the second digest binds
++// exactly the bytes consumed by merge to that same verified input. The
++// ordinary output reader validates the final native bytes before any source
++// run can be removed. No publication or format change.
++type authSimilarityCursor struct {
++	f      *os.File
++	r      *authSimilarityRun
++	reader *bufio.Reader
++	bucket int
++	at     uint32
++	head   authSimilarityEntry
++	ok     bool
++	raw    [authSimilarityMaxEntry]byte
++	digest hash.Hash
++}
++
++func (c *authSimilarityCursor) next() error {
++	if c.at == c.r.count {
++		c.ok = false
++		return nil
++	}
++	for c.bucket+1 < len(c.r.directory) && c.at >= c.r.directory[c.bucket+1] {
++		c.bucket++
++	}
++	if _, e := io.ReadFull(c.reader, c.raw[:c.r.entry]); e != nil {
++		return e
++	}
++	feature, id, ok := c.r.posting(c.raw[:c.r.entry])
++	if !ok || id == 0 {
++		return errAuthSimilarityRun
++	}
++	c.head = authSimilarityEntry{feature | uint64(c.bucket)<<(64-c.r.prefix), id}
++	c.at++
++	c.ok = true
++	return nil
++}
++func writeAuthSimilarityMergedRun(stage string, generation uint64, desc []authSimilarityStageRun) (out authSimilarityStageRun, err error) {
++	var cs []authSimilarityCursor
++	count := 0
++	defer func() {
++		for _, c := range cs {
++			c.f.Close()
++		}
++	}()
++	for _, d := range desc {
++		f, e := os.Open(filepath.Join(stage, d.Name))
++		if e != nil {
++			return out, e
++		}
++		cs = append(cs, authSimilarityCursor{f: f})
++		st, e := f.Stat()
++		if e != nil {
++			return out, e
++		}
++		r, e := openAuthSimilarityRun(f, st.Size())
++		if e != nil {
++			return out, e
++		}
++		if r.generation != generation || r.count != d.Postings || hex.EncodeToString(r.digest[:]) != d.SHA256 {
++			return out, fmt.Errorf("input descriptor mismatch")
++		}
++		c := &cs[len(cs)-1]
++		c.r = r
++		c.digest = sha256.New()
++		if _, e = io.CopyN(c.digest, io.NewSectionReader(f, 0, r.base), r.base); e != nil {
++			return out, e
++		}
++		c.reader = bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(f, r.base, int64(r.count)*int64(r.entry)), c.digest), 64<<10)
++		if e = c.next(); e != nil {
++			return out, e
++		}
++		count += int(r.count)
++	}
++	layout := authSimilarityGeometryFor(count)
++	head := make([]byte, layout.base)
++	if layout.prefix == 16 {
++		copy(head, authSimilarityRunMagic)
++	} else {
++		copy(head, authSimilarityCompactMagic)
++		head[20] = byte(layout.prefix)
++	}
++	binary.LittleEndian.PutUint64(head[4:], generation)
++	binary.LittleEndian.PutUint64(head[12:], uint64(count))
++	f, e := os.CreateTemp(stage, "run-*.zsr")
++	if e != nil {
++		return out, e
++	}
++	defer func() {
++		f.Close()
++		if err != nil {
++			os.Remove(f.Name())
++		}
++	}()
++	if _, e = f.Write(head); e != nil {
++		return out, e
++	}
++	w := bufio.NewWriterSize(f, 64<<10)
++	var previous authSimilarityEntry
++	var raw [authSimilarityMaxEntry]byte
++	dir := 0
++	buckets := 1 << layout.prefix
++	for i := 0; i < count; i++ {
++		best := -1
++		for j, c := range cs {
++			if !c.ok {
++				continue
++			}
++			if best < 0 || c.head.feature < cs[best].head.feature || c.head.feature == cs[best].head.feature && c.head.id < cs[best].head.id {
++				best = j
++			}
++		}
++		if best < 0 {
++			return out, io.ErrUnexpectedEOF
++		}
++		v := cs[best].head
++		if i > 0 && v == previous {
++			return out, fmt.Errorf("%w: duplicate posting", errAuthSimilarityRun)
++		}
++		previous = v
++		bucket := int(v.feature >> (64 - layout.prefix))
++		for dir <= bucket {
++			binary.LittleEndian.PutUint32(head[layout.header+dir*4:], uint32(i))
++			dir++
++		}
++		binary.LittleEndian.PutUint64(raw[:8], v.feature&layout.mask)
++		binary.LittleEndian.PutUint32(raw[layout.entry-4:], v.id)
++		if _, e = w.Write(raw[:layout.entry]); e != nil {
++			return out, e
++		}
++		if e = cs[best].next(); e != nil {
++			return out, e
++		}
++	}
++	for dir <= buckets {
++		binary.LittleEndian.PutUint32(head[layout.header+dir*4:], uint32(count))
++		dir++
++	}
++	for i := range cs {
++		c := &cs[i]
++		if c.ok || c.at != c.r.count {
++			return out, errAuthSimilarityRun
++		}
++		var trailer [4]byte
++		if _, e = c.f.ReadAt(trailer[:], c.r.size-4); e != nil {
++			return out, e
++		}
++		c.digest.Write(trailer[:])
++		if !bytes.Equal(c.digest.Sum(nil), c.r.digest[:]) {
++			return out, fmt.Errorf("%w: input changed during streamed merge", errAuthSimilarityRun)
++		}
++	}
++	if e = w.Flush(); e != nil {
++		return out, e
++	}
++	if _, e = f.WriteAt(head, 0); e != nil {
++		return out, e
++	}
++	end := layout.base + int64(count)*int64(layout.entry)
++	crc := crc32.New(castagnoliTable)
++	if _, e = io.CopyN(crc, io.NewSectionReader(f, 0, end), end); e != nil {
++		return out, e
++	}
++	var trailer [4]byte
++	binary.LittleEndian.PutUint32(trailer[:], crc.Sum32())
++	if _, e = f.WriteAt(trailer[:], end); e != nil {
++		return out, e
++	}
++	if e = f.Sync(); e != nil {
++		return out, e
++	}
++	r, e := openAuthSimilarityRun(f, end+4)
++	if e != nil || int(r.count) != count {
++		return out, fmt.Errorf("final native proof %v", e)
++	}
++	if e = f.Close(); e != nil {
++		return out, e
++	}
++	return authSimilarityStageRun{Name: filepath.Base(f.Name()), Postings: r.count, SHA256: hex.EncodeToString(r.digest[:])}, nil
++}
++
+ // Compact fragmented tail runs in the staging directory without opening object bodies.
+ func compactAuthSimilarityTail(stage string, report *authSimilarityStageReport, limit int) error {
+ 	const minimumRuns = 8
+@@ -143932,16 +144113,7 @@
+ 		return nil
+ 	}
+ 	tail := report.Runs[start:]
+-	entries := make([]authSimilarityEntry, 0, count)
+-	for _, desc := range tail {
+-		path := filepath.Join(stage, desc.Name)
+-		var err error
+-		entries, err = appendAuthSimilarityRunEntries(path, report.Generation, desc, entries)
+-		if err != nil {
+-			return err
+-		}
+-	}
+-	merged, err := writeAuthSimilarityStageRun(stage, report.Generation, entries)
++	merged, err := writeAuthSimilarityMergedRun(stage, report.Generation, tail)
+ 	if err != nil {
+ 		return err
+ 	}

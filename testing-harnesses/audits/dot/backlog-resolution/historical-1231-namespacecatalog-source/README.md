@@ -1,0 +1,4 @@
+DF182-I3 namespace checkpoint as catalog economic reference. Actual current V4 checkpoint, 8192 / 32768 native visible objects with prior writes/deletes/history and multiple buckets, full versus partial independent retained-catalog coverage. Exact visible objectEntry reconstruction (including sequence) from real committed snapshot map plus compressed signed sequence sidecar, full native deep and actual checkpoint reopen. Measure current checkpoint, actual encoded object page bytes, catalog node sizes and minimal sidecar/binding, distinguish already-retained vs newly-created catalog. Remaining namespace authority (bucket creation, uploads, historical rows, log proof, atomic root ownership) not replaced and not priced as zero; lower-bound overlap only, not production format.
+
+
+Exact original historical artifact sha256: 76a1eca33d7b68cb572279463be2185ad3dddb2a88d6a720781c9f07bfd13c66. Independent study or checkpoint; not a cumulative patch.

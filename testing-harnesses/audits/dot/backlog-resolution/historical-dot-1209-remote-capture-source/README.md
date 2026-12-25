@@ -1,0 +1,6 @@
+# 1209 — actual selected capture snapshot remote read using existing native operations
+
+DF179 direct remote capture reference, no new endpoint, remote mount or published format. Actual native snapshot capture of 48 source-derived objects, 8 selected by prefix. Use existing authenticated captureGet, native snapshot root transfer descriptor with hold, independent commitment check, existing native selected manifest run query in UUID order, parseBundleManifest with exact descriptor identity, then existing individual or bounded bulk chunk fetch and complete unchanged whole object proof. All inputs and endpoints privately owned, valid healthy known references only; no repair writes. Compare actual signed source response/request body totals and calls under 0/8 ms local shaping, selection versus all objects; separate actual current full sendCapture to a scratch native destination and exact native source/destination deep. Direct read stores bounded selected bytes only in local memory and is not a restore/mount implementation. No network header/WAN claim.
+
+
+Exact original historical artifact sha256: 5224c344e51a22f059ffda0f45e9fe6240b7bc3a9e19a641156fcfc350d0d772. Independent study or checkpoint; not a cumulative patch.

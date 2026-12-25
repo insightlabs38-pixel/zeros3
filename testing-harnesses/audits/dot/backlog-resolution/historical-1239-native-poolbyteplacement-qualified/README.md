@@ -1,0 +1,4 @@
+DF180 native independent client placement candidate: existing uniform hash sample's returned verified-size byte mass rather than chunk count feeds existing byte-based missing cost estimate. No new endpoint, sample format or pool catalog; old peers omitting returned bytes retain count fallback. Actual native snapshot describe/sample signed loopback, actual dry pool placement and 4 independently held subset stores, true missing logical bytes vs existing count and exact optimum; large skew, balanced, rare-heavy and tiny exact controls, all deep. Do not equate logical missing bytes with physical storage or real failure-domain guarantees.
+
+
+Exact original historical artifact sha256: 73cbf29cb5303094162881cf8b46f6a58c6171b372b8f66ad157195ea63961cf. Independent study or checkpoint; not a cumulative patch.

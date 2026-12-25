@@ -1,0 +1,149 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70597,6 +70597,13 @@
+ 		sum := sha256.Sum256(body)
+ 		payload = hex.EncodeToString(sum[:])
+ 	}
++	return r.doAttempts(ctx, op, func() error { return r.once(ctx, method, rawURL, body, payload, hdr, handle) })
++}
++
++func (r *remoteStore) doAttempts(ctx context.Context, op string, attemptRequest func() error) error {
++	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
++		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
++	}
+ 	var last error
+ 	for attempt := range remoteAttempts {
+ 		if attempt > 0 {
+@@ -70625,7 +70632,7 @@
+ 			}
+ 			return ctx.Err()
+ 		}
+-		err := r.once(ctx, method, rawURL, body, payload, hdr, handle)
++		err := attemptRequest()
+ 		<-r.sem
+ 		if bg {
+ 			<-r.bg
+@@ -70664,13 +70671,17 @@
+ 	if err := signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
+ 		return err
+ 	}
++	return r.sendRequest(req, handle)
++}
++
++func (r *remoteStore) sendRequest(req *http.Request, handle func(*http.Response) error) error {
+ 	sent := time.Now()
+ 	resp, err := r.http.Do(req)
+ 	if err != nil {
+ 		return remoteRetryable{err}
+ 	}
+ 	defer resp.Body.Close()
+-	if method == http.MethodGet {
++	if req.Method == http.MethodGet {
+ 		r.link.sampleRTT(time.Since(sent))
+ 	}
+ 	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+@@ -70680,6 +70691,69 @@
+ 	return handle(resp)
+ }
+ 
++// A proven upload borrows immutable pack descriptors. Their owner waits until
++// every transport-owned body has closed, including a retried request.
++type remoteUploadBody struct {
++	mu     sync.Mutex
++	rd     io.Reader
++	done   func()
++	closed bool
++}
++
++// Read and Close serialize the regular-file borrow: no descriptor ownership
++// is released while a read still runs, or a later read may begin.
++func (b *remoteUploadBody) Read(p []byte) (int, error) {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	if b.closed {
++		return 0, os.ErrClosed
++	}
++	return b.rd.Read(p)
++}
++
++func (b *remoteUploadBody) Close() error {
++	b.mu.Lock()
++	if !b.closed {
++		b.closed = true
++		b.done()
++	}
++	b.mu.Unlock()
++	return nil
++}
++func (r *remoteStore) putProven(ctx context.Context, key string, size int64, payload string, src func() io.Reader) error {
++	err := r.doAttempts(ctx, "put "+key, func() error {
++		attempt, cancel := context.WithTimeout(ctx, remoteAttemptTimeout+time.Duration(size)*time.Second/remoteSlowestLink)
++		var active sync.WaitGroup
++		defer func() { cancel(); active.Wait() }()
++		create := func() (io.ReadCloser, error) {
++			active.Add(1)
++			return &remoteUploadBody{rd: src(), done: active.Done}, nil
++		}
++		body, _ := create()
++		req, err := http.NewRequestWithContext(attempt, http.MethodPut, r.objectURL(key, ""), body)
++		if err != nil {
++			body.Close()
++			return err
++		}
++		req.ContentLength = size
++		req.GetBody = create
++		if err = signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
++			body.Close()
++			return err
++		}
++		return r.sendRequest(req, func(resp *http.Response) error {
++			if resp.StatusCode != http.StatusOK {
++				return remoteStatusError(resp)
++			}
++			return nil
++		})
++	})
++	if err == nil {
++		r.stats.Puts.Add(1)
++		r.stats.PutBytes.Add(size)
++	}
++	return err
++}
+ func remoteStatusError(resp *http.Response) error {
+ 	msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+ 	if resp.StatusCode == http.StatusNotFound {
+@@ -74769,7 +74843,14 @@
+ 	}
+ 	if !there {
+ 		fireTestHook(hookRemoteBeforeUpload)
+-		if err := o.upload(ctx, key, func() io.Reader {
++		if held == nil && len(g) > 1 && ob.size <= remotePartBytes {
++			// A new bundle was already proved to name its object. The same
++			// immutable member files and trailer can be read again without a
++			// whole-object upload buffer or an additional proof pass.
++			if err := o.uploadProven(ctx, key, whole, ob.size, sum); err != nil {
++				return err
++			}
++		} else if err := o.upload(ctx, key, func() io.Reader {
+ 			if proof.at == 0 {
+ 				return io.TeeReader(whole(), proof) // one local read proves and sends
+ 			}
+@@ -75112,6 +75193,18 @@
+ 	return 0
+ }
+ 
++// uploadProven streams a freshly proved, single-PUT bundle under the same
++// upload admission as an ordinary materialized body.
++func (o *offloadRun) uploadProven(ctx context.Context, key string, src func() io.Reader, size int64, sum string) error {
++	select {
++	case o.parts <- struct{}{}:
++		defer func() { <-o.parts }()
++	case <-ctx.Done():
++		return ctx.Err()
++	}
++	return o.rs.putProven(ctx, key, size, sum, src)
++}
++
+ // upload stores what src reads (size bytes) under key: one PUT up to
+ // remotePartBytes, a multipart upload above, with remoteUploadParts buffers in
+ // use over the whole run. A multipart upload an earlier run left open is

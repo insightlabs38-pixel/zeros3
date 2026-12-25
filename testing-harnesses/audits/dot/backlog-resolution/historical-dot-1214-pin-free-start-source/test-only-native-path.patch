@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149520,6 +149520,18 @@
+ 			if !e.allowed(v, int32(o)) {
+ 				continue
+ 			}
++			if pinFreeStart1214 {
++				optional := false
++				for _, base := range opt.bases {
++					if !e.live[base] && g.nodes[base].cur != nil && g.nodes[base].extDep == 0 {
++						optional = true
++						break
++					}
++				}
++				if optional {
++					continue
++				}
++			}
+ 			switch {
+ 			case opt.kind == rgCDC || len(opt.bases) == 0:
+ 				edges = append(edges, edge{n, i, price(v, opt), v, int32(o)})
+@@ -150502,6 +150514,31 @@
+ 			}
+ 		}
+ 	}
++	if pinFreeTrial1214 {
++		present := false
++		for _, v := range part {
++			if !e.live[v] && g.nodes[v].cur != nil && g.nodes[v].extDep == 0 {
++				present = true
++				break
++			}
++		}
++		if present {
++			pinFreeTrials1214++
++			prior := e.objective()
++			inc := snapshotSel(e, part)
++			restoreSel(e, part, saved)
++			pinFreeStart1214 = true
++			e.arborescence(part)
++			pinFreeStart1214 = false
++			e.localSearch(part, g.pol.MaxEvals/4)
++			if !e.feasibleAll(part) || e.objective() >= prior {
++				restoreSel(e, part, inc)
++			} else {
++				pinFreeWins1214++
++			}
++		}
++	}
++
+ }
+ 
+ // canonIn reports whether a partition offers canonical options (B8).

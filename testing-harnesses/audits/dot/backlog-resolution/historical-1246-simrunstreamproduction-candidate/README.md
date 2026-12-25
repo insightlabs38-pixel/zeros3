@@ -1,0 +1,4 @@
+MA54-I1 independent native bounded similarity compaction. Existing native input CRC/digest/descriptor proof, bounded eight cursor merge with reusable posting scratch, second exact whole input SHA of consumed bytes, backfilled same native header/directory and existing output CRC, fsync and ordinary final native full verification before changing staging report/removing inputs. No format/query changes. Actual native 2k/8k/16k source-derived objects and native catalog, authentic regrouped posting tails, original native compaction comparator with exact bytes; local corrupted input and duplicate posting refusal preserve input files. Native source deep. Await native qualification.
+
+
+Exact original historical artifact sha256: 9b8fb88a6097e4446d214d28f3cc815495ab55bf2a4c1f2d885cd9cc5c4cd1af. Independent study or checkpoint; not a cumulative patch.

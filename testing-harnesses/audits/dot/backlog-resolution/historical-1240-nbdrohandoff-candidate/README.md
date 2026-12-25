@@ -1,0 +1,4 @@
+DF183-I2 native independent read-only NBD planned handoff functionality. Existing local NBD export uses native immutable VolumeReader and existing serveFront lifetime gate; all prior NBD framing and bounds retained, existing new connections use current store, old pinned generation retains retired directory until disconnect. Writable NBD and mounts still refuse live move. Actual negotiated NBD protocol test over net.Pipe (cloud denies Unix socket creation), two real local signed HTTP handoffs, three old sessions exact, new head exact, native destination deep, race and producer qualification. No Unix socket or kernel mount qualification claimed. Source files must remain until old clients disconnect, same pinned-read caveat as old HTTP downloads.
+
+
+Exact original historical artifact sha256: 02ca23c27a47e0146435630658b366eb10263ad0a2b84b16d08785ed66882f9a. Independent study or checkpoint; not a cumulative patch.

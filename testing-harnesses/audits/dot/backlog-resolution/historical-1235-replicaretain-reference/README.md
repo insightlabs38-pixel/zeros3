@@ -1,0 +1,4 @@
+DF181 retention-aware replicas: test-only pure prefix planning against actual native source capture history, exact native replica inventories and native local read-back records. Four real captures, lagging replica, fully current replica and actual latest-only gap; active missing/unreachable claim retains unconfirmed suffix, expiry explicit, exact IDs/commitments and known complete proof. Native guarded-prefix prune applied only to owned scratch store; retained captures and subsequent catch-up checked plus full deep. No new source-side durable claim, authentication, network API or production pruning policy. Any future implementation requires atomic source-side lease/record/expiry rules and protected ownership.
+
+
+Exact original historical artifact sha256: 40dbd3885ac792aaf9beded7679f88ffb1d48d4bd1b0c5a826f1185084b8b63a. Independent study or checkpoint; not a cumulative patch.

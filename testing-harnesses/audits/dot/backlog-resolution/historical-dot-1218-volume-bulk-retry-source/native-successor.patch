@@ -1,0 +1,168 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191818,6 +191818,7 @@
+ 		return nil, 0, 0, err
+ 	}
+ 	buf := make([]byte, volReadWindow)
++	lastWindow := int64(-1)
+ 	err = rd.Extents(func(e VolumeExtent) error {
+ 		if e.Zero {
+ 			return nil
+@@ -191835,6 +191836,19 @@
+ 				}
+ 				e.Off, n, k = e.Off+have, n-have, left
+ 			}
++			if !old && s.bundles != nil && s.bundles.remote != nil {
++				win := e.Off / volReadWindow
++				if win != lastWindow {
++					lastWindow = win
++					// Dense contiguous writes already exceed the bounded
++					// prefetch budget; leave their ordinary read unchanged.
++					if k <= captureReadPrefetchBytes {
++						if err := s.bundles.remote.prefetchVolumeWindow(rd, e.Off); err != nil {
++							return err
++						}
++					}
++				}
++			}
+ 			if _, err := rd.ReadAt(buf[:k], e.Off); err != nil {
+ 				return err
+ 			}
+@@ -220070,20 +220084,25 @@
+ // first copying every member. The record and selected roots are held at
+ // their exact commitments until the ordinary staged restore finishes.
+ const captureReadCacheBytes = 4 << 20
++const captureReadPrefetchBytes = captureReadCacheBytes / 2
+ 
+ type captureReadEntry struct {
+ 	sum  [32]byte
+ 	data []byte
+ }
+ type captureReadPeer struct {
+-	ctx      context.Context
+-	cfg      syncClientConfig
+-	releases []func()
+-	known    map[string][32]byte // immutable once member roots have been opened
+-	mu       sync.Mutex
+-	cache    map[[32]byte]*list.Element
+-	lru      list.List
+-	used     int64
++	ctx        context.Context
++	cfg        syncClientConfig
++	releases   []func()
++	known      map[string][32]byte // immutable once member roots have been opened
++	mu         sync.Mutex
++	cache      map[[32]byte]*list.Element
++	lru        list.List
++	used       int64
++	bulkOnce   sync.Once
++	bulk       bulkCaps
++	bulkOK     bool
++	bulkFailed atomic.Bool
+ }
+ 
+ func (p *captureReadPeer) close() {
+@@ -220128,6 +220147,103 @@
+ 	p.used += int64(len(b))
+ 	return b, nil
+ }
++
++// prefetchVolumeWindow uses the checked native map to collect exact known
++// chunk identities. It is optional: a failed bulk response contributes no
++// cache entries and the ordinary independently verified reads take over.
++func (p *captureReadPeer) prefetchVolumeWindow(rd *VolumeReader, off int64) error {
++	const maxBatch = int64(captureReadPrefetchBytes)
++	if p.bulkFailed.Load() {
++		return nil
++	}
++	begin := off / volReadWindow * volReadWindow
++	end := min(rd.root.Size, begin+volReadWindow)
++	geo := rd.root.geo
++	rows, err := rd.view.rows(uint64(begin>>geo.blockLog), geo.blocks(end))
++	if err != nil {
++		return err
++	}
++	seen := map[[32]byte]uint32{}
++	var descs []syncChunkDescriptor
++	var totalBytes int64
++	p.mu.Lock()
++	for _, r := range rows {
++		if r.kind != volData || p.cache[r.sum] != nil {
++			continue
++		}
++		if n, ok := seen[r.sum]; ok {
++			if n != r.clen {
++				p.mu.Unlock()
++				return errors.New("volume: inconsistent planned chunk length")
++			}
++			continue
++		}
++		seen[r.sum] = r.clen
++		totalBytes += int64(r.clen)
++		if totalBytes > maxBatch || len(descs) >= maxBulkRecords {
++			p.mu.Unlock()
++			return nil
++		} // no speculative eviction; native fallback
++		descs = append(descs, syncChunkDescriptor{hex.EncodeToString(r.sum[:]), int64(r.clen)})
++	}
++	p.mu.Unlock()
++	if len(descs) < 2 {
++		return nil
++	}
++	// Only after a useful bounded batch is known, learn the existing peer's
++	// actual bulk capability; ordinary digest fetch remains fallback.
++	p.bulkOnce.Do(func() {
++		if d, err := discoverZeroS3Sync(p.cfg); err == nil {
++			p.bulk, p.bulkOK = bulkCapsOf(d)
++		}
++	})
++	if !p.bulkOK {
++		return nil
++	}
++	if len(descs) > p.bulk.maxRecords || totalBytes > p.bulk.maxBytes {
++		return nil
++	}
++	staged := make([][]byte, len(descs))
++	err = fetchBulkChunks(p.ctx, p.cfg, descs, func(i int, b []byte) error {
++		if int64(len(b)) != descs[i].Length {
++			return errors.New("volume: bulk proof length differs")
++		}
++		staged[i] = bytes.Clone(b)
++		return nil
++	}, nil)
++	if err != nil {
++		p.bulkFailed.Store(true)
++		// No portion of a rejected batch enters the cache. If the operation
++		// is still live, ordinary digest reads independently prove the bytes.
++		return p.ctx.Err()
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	for i, b := range staged {
++		sum, err := decodeHexSHA256(descs[i].SHA256)
++		if err != nil {
++			return err
++		}
++		if el := p.cache[sum]; el != nil {
++			p.lru.MoveToFront(el)
++			continue
++		}
++		for p.used+int64(len(b)) > captureReadCacheBytes {
++			el := p.lru.Back()
++			if el == nil {
++				break
++			}
++			entry := el.Value.(*captureReadEntry)
++			p.used -= int64(len(entry.data))
++			delete(p.cache, entry.sum)
++			p.lru.Remove(el)
++		}
++		p.cache[sum] = p.lru.PushFront(&captureReadEntry{sum: sum, data: b})
++		p.used += int64(len(b))
++	}
++	return nil
++}
++
+ func (p *captureReadPeer) manifest(id string, sum [32]byte) ([]byte, error) {
+ 	if want, ok := p.known[id]; !ok || want != sum {
+ 		return nil, errors.New("capture: manifest is not named by its held snapshot")

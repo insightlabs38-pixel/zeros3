@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98113,6 +98113,11 @@
+ 	if err != nil {
+ 		return p.res, err
+ 	}
++	if bulkSnapshot1219 && s.bundles != nil && s.bundles.remote != nil {
++		if err := s.bundles.remote.prefetchSnapshot1219(v, p); err != nil {
++			return res, err
++		}
++	}
+ 	res = p.res
+ 	var st *exportStage
+ 	if stage == "" {
+@@ -220076,14 +220081,15 @@
+ 	data []byte
+ }
+ type captureReadPeer struct {
+-	ctx      context.Context
+-	cfg      syncClientConfig
+-	releases []func()
+-	known    map[string][32]byte // immutable once member roots have been opened
+-	mu       sync.Mutex
+-	cache    map[[32]byte]*list.Element
+-	lru      list.List
+-	used     int64
++	ctx               context.Context
++	cfg               syncClientConfig
++	releases          []func()
++	known             map[string][32]byte // immutable once member roots have been opened
++	mu                sync.Mutex
++	cache             map[[32]byte]*list.Element
++	lru               list.List
++	used              int64
++	manifestCache1219 map[string][]byte
+ }
+ 
+ func (p *captureReadPeer) close() {
+@@ -220132,8 +220138,140 @@
+ 	if want, ok := p.known[id]; !ok || want != sum {
+ 		return nil, errors.New("capture: manifest is not named by its held snapshot")
+ 	}
++	p.mu.Lock()
++	b := p.manifestCache1219[id]
++	p.mu.Unlock()
++	if b != nil {
++		return b, nil
++	}
+ 	return fetchRepairManifest(p.ctx, p.cfg, id, sum)
+ }
++
++// Test-only metadata and bounded payload prefetch for the exact native
++// selected snapshot export plan. Never enumerates an unrelated member.
++func (p *captureReadPeer) prefetchSnapshot1219(v *SnapshotView, plan *snapViewPlanned) error {
++	selected := map[string]bool{}
++	for _, item := range plan.items {
++		if !item.dir {
++			selected[item.ent.ManifestUUID] = true
++		}
++	}
++	if len(selected) < 2 || len(selected) > 32 {
++		return nil
++	}
++	refs, err := bundleManifestRefs(v.d)
++	if err != nil {
++		return err
++	}
++	var runs [][2]int
++	want := map[string][32]byte{}
++	for i, r := range refs {
++		if !selected[r.uuid] {
++			continue
++		}
++		want[r.uuid] = r.sha
++		if n := len(runs); n > 0 && runs[n-1][0]+runs[n-1][1] == i {
++			runs[n-1][1]++
++		} else {
++			runs = append(runs, [2]int{i, 1})
++		}
++	}
++	ask, err := json.Marshal(runs)
++	if err != nil {
++		return err
++	}
++	body, err := rootSnapCall(p.cfg, http.MethodPost, url.Values{"manifests": {v.d.SnapshotID}}, ask, nil)
++	if err != nil {
++		return p.ctx.Err()
++	}
++	if len(body) > 4<<20 {
++		return nil
++	} // reference only; production must bound the receive itself
++	mans := map[string][]byte{}
++	var descs []syncChunkDescriptor
++	seen := map[string]int64{}
++	var total int64
++	err = parseSnapManifests(body, func(r bundleManifestRef, b []byte) error {
++		expected, ok := want[r.uuid]
++		if !ok || expected != r.sha {
++			return errors.New("snapshot: unexpected selected manifest")
++		}
++		if _, ok = mans[r.uuid]; ok {
++			return errors.New("snapshot: duplicate selected manifest")
++		}
++		m, err := parseBundleManifest(r.uuid, b, r.sha)
++		if err != nil {
++			return err
++		}
++		raw, _, err := openListImage(b)
++		if err != nil {
++			return err
++		}
++		mans[r.uuid] = bytes.Clone(raw)
++		for _, c := range m.Chunks {
++			if prev, ok := seen[c.SHA256]; ok {
++				if prev != c.Length {
++					return errors.New("snapshot: inconsistent chunk length")
++				}
++				continue
++			}
++			seen[c.SHA256] = c.Length
++			total += c.Length
++			descs = append(descs, syncChunkDescriptor{c.SHA256, c.Length})
++		}
++		return nil
++	})
++	if err != nil {
++		return err
++	}
++	if len(mans) != len(want) {
++		return nil
++	}
++	p.mu.Lock()
++	p.manifestCache1219 = mans
++	p.mu.Unlock()
++	if total > captureReadCacheBytes/2 || len(descs) < 2 || len(descs) > maxBulkRecords {
++		return nil
++	}
++	d, err := discoverZeroS3Sync(p.cfg)
++	if err != nil {
++		return p.ctx.Err()
++	}
++	caps, ok := bulkCapsOf(d)
++	if !ok || len(descs) > caps.maxRecords || total > caps.maxBytes {
++		return nil
++	}
++	staged := make([][]byte, len(descs))
++	if err = fetchBulkChunks(p.ctx, p.cfg, descs, func(i int, b []byte) error { staged[i] = bytes.Clone(b); return nil }, nil); err != nil {
++		return p.ctx.Err()
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	for i, b := range staged {
++		sum, err := decodeHexSHA256(descs[i].SHA256)
++		if err != nil {
++			return err
++		}
++		if el := p.cache[sum]; el != nil {
++			p.lru.MoveToFront(el)
++			continue
++		}
++		for p.used+int64(len(b)) > captureReadCacheBytes {
++			el := p.lru.Back()
++			if el == nil {
++				break
++			}
++			x := el.Value.(*captureReadEntry)
++			p.used -= int64(len(x.data))
++			delete(p.cache, x.sum)
++			p.lru.Remove(el)
++		}
++		p.cache[sum] = p.lru.PushFront(&captureReadEntry{sum: sum, data: b})
++		p.used += int64(len(b))
++	}
++	return nil
++}
++
+ func (p *captureReadPeer) typed(v *bundleView, kind *rootKind, id string, gen uint64, want string) error {
+ 	if r := v.root(kind, id, gen); r != nil {
+ 		if hex.EncodeToString(r.commit[:]) != want {

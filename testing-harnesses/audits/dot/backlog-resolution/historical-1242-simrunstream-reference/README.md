@@ -1,0 +1,4 @@
+MA54-I1 bounded fan-in similarity posting compaction reference. Actual native source objects (2048/8192/16384) and full native verified similarity catalog/stage, regroup actual postings into eight valid immutable runs. Open and validate every input, stream full sorted entries, backfill exact native header/directory, calculate existing CRC, sync and full native re-open verify; compare byte-for-byte output and digest against current native compaction/one-run writer, three rotated arms. No input deletion in reference, no generation publication, no format or lookup changes. Charge extra complete CRC pass; held if end-to-end cost does not merit memory benefit.
+
+
+Exact original historical artifact sha256: d497d2dfc71ed5e951cfe5d5b104bc800ea34085b562719be45d896c0098e16f. Independent study or checkpoint; not a cumulative patch.

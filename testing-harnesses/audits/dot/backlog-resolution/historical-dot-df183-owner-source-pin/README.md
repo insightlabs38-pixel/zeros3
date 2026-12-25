@@ -1,0 +1,3 @@
+# Exact owner DF183 source pin, 2026-12-25 06:04 UTC check
+
+Read-only GitHub connector fetch from published research/next owner a0aeb32a4681c0bf60b7ec7102d50190fdcaf7b2 (DF180–183 integrated), actual source a15a41fbe3e366b31996f96e57332b853a3cb070. Source recovered in 25 line windows, joined with exact newline, Git blob dcbaf79327671f8c20b13daad7812cee6402e692 and SHA-256 d4dd4acb6ba990a24bae3f6d94d80089011bfc535fa5760cede31820bd77e05d. All 12 actual README/IDEAS/STATE file Git blobs checked exact from connector. Owner fast passed on fourth start after corrections, authority passed once; no claim all broader tests run. Prior independently qualified DF179 source results remain on their exact source, not silently rebased. audit/dot actual head unchanged, no writes.

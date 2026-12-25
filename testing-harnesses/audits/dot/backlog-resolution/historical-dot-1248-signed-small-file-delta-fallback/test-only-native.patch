@@ -1,0 +1,419 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -208687,16 +208687,17 @@
+ }
+ 
+ type rootTransferConfig struct {
+-	Source, Dest syncClientConfig
+-	Snapshot     bool   // ID is a snapshot; else a root of Kind
+-	Since        string // a snapshot that both should have, to send the difference (section 16zl); "": look for one
+-	Before       uint64 // of a capture: an older one that the destination has, for Since (0: look for one)
+-	Kind         *rootKind
+-	ID           string
+-	Generation   uint64 // 0: the head
+-	AsNew        bool
+-	Workers      int
+-	WireMbit     int // as replicate's
++	Source, Dest   syncClientConfig
++	Snapshot       bool   // ID is a snapshot; else a root of Kind
++	Since          string // a snapshot that both should have, to send the difference (section 16zl); "": look for one
++	Before         uint64 // of a capture: an older one that the destination has, for Since (0: look for one)
++	Kind           *rootKind
++	ID             string
++	Generation     uint64 // 0: the head
++	AsNew          bool
++	Workers        int
++	WireMbit       int // as replicate's
++	smallHints1247 []smallHint1247
+ }
+ 
+ // keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
+@@ -220873,14 +220874,342 @@
+ 	})
+ }
+ 
++func replaySmall1247(delta, base []byte, target [32]byte, n int64) ([]byte, error) {
++	const limit = 128 << 10
++	if n <= 0 || n > limit || len(base) > limit || len(delta) > limit {
++		return nil, fmt.Errorf("small envelope bound")
++	}
++	h, more, e := xdParseHeader(delta)
++	if e != nil || more || h.total != int64(len(delta)) || h.size != n || h.sha != target || len(h.frames) > 8 || len(h.bases) != 1 || h.bases[0].Size != int64(len(base)) || h.bases[0].SHA != sha256.Sum256(base) {
++		return nil, fmt.Errorf("small envelope identity")
++	}
++	out := make([]byte, n)
++	dict := func(segs []xdDictSeg) ([]byte, error) {
++		var b []byte
++		for _, v := range segs {
++			if v.base != 0 || v.off < 0 || v.n < 0 || v.off > int64(len(base)) || v.n > int64(len(base))-v.off {
++				return nil, errDelta
++			}
++			b = append(b, base[v.off:v.off+v.n]...)
++		}
++		return b, nil
++	}
++	var at int64
++	for i, f := range h.frames {
++		if f.tpos != at || f.poff < 0 || f.plen < 0 || f.poff > int64(len(delta)) || f.plen > int64(len(delta))-f.poff {
++			return nil, errDelta
++		}
++		ops, e := xdDecodeFrameWith(&h, i, delta[f.poff:f.poff+f.plen], dict)
++		if e != nil {
++			return nil, e
++		}
++		for _, o := range ops {
++			if o.tpos != at || o.n <= 0 || o.n > n-at {
++				return nil, errDelta
++			}
++			dst := out[at : at+o.n]
++			if o.base < 0 {
++				if int64(len(o.lit)) != o.n {
++					return nil, errDelta
++				}
++				copy(dst, o.lit)
++			} else {
++				if o.base != 0 || o.off < 0 || o.off > int64(len(base)) || o.n > int64(len(base))-o.off {
++					return nil, errDelta
++				}
++				copy(dst, base[o.off:o.off+o.n])
++				if len(o.res) != 0 {
++					if int64(len(o.res)) != o.n {
++						return nil, errDelta
++					}
++					for j, v := range o.res {
++						dst[j] += v
++					}
++				}
++			}
++			at += o.n
++		}
++		if at != f.tpos+f.span {
++			return nil, errDelta
++		}
++	}
++	if at != n || sha256.Sum256(out) != target {
++		return nil, errAuthMismatch
++	}
++	return out, nil
++}
++
++type smallHint1247 struct{ Key, UUID, SHA string }
++type smallAsk1247 struct {
++	Hints   []smallHint1247
++	Missing []syncChunkDescriptor
++}
++type smallPacket1247 struct {
++	Key, BaseUUID, BaseSHA, UUID, SHA string
++	Manifest, Delta                   []byte
++}
++
++const smallWireLimit1247 = 4 << 20
++
++func readSmall1247(s *Store, m manifestV1) ([]byte, error) {
++	if m.TotalLength <= 0 || m.TotalLength > 128<<10 {
++		return nil, fmt.Errorf("small file bound")
++	}
++	r := s.newAuthObjAt(m)
++	defer r.close()
++	b := make([]byte, m.TotalLength)
++	n, e := r.ReadAt(b, 0)
++	if n != len(b) || fmt.Sprintf("%x", sha256.Sum256(b)) != m.ObjectSHA256 {
++		return nil, fmt.Errorf("small body proof: %v", e)
++	}
++	return b, nil
++}
++func (s *Store) smallOffer1247(id, since string, q smallAsk1247) (out []smallPacket1247, err error) {
++	if !validSnapshotID(id) || !validSnapshotID(since) || id == since || len(q.Hints) > 64 || len(q.Missing) > 4096 {
++		return nil, errInvalidSnapshot
++	}
++	defer s.beginRead()()
++	defer s.snapPin(id)()
++	defer s.snapPin(since)()
++	missing := map[[32]byte]int64{}
++	for _, x := range q.Missing {
++		h, e := decodeHexSHA256(x.SHA256)
++		if e != nil || x.Length < 1 || x.Length > maxSyncChunkBytes {
++			return nil, errDelta
++		}
++		missing[h] = x.Length
++	}
++	z := newPackCompressor()
++	h := &packHandles{fds: &s.fds}
++	defer h.close()
++	seen := map[[32]byte]bool{}
++	var budget int
++	for _, hint := range q.Hints {
++		if !snapKeyOK(hint.Key) || !validSnapshotID(hint.UUID) {
++			continue
++		}
++		nb, ne, e := s.snapshotLookup(id, hint.Key)
++		if e != nil || ne.ManifestUUID != hint.UUID || ne.ManifestSHA256 != hint.SHA || ne.Size <= 0 || ne.Size > 128<<10 {
++			continue
++		}
++		ob, oe, e := s.snapshotLookup(since, hint.Key)
++		if e != nil || ob != nb || oe.Size <= 0 || oe.Size > 128<<10 || oe.ManifestSHA256 == ne.ManifestSHA256 {
++			continue
++		}
++		ns, e := decodeHexSHA256(ne.ManifestSHA256)
++		if e != nil {
++			continue
++		}
++		osum, e := decodeHexSHA256(oe.ManifestSHA256)
++		if e != nil {
++			continue
++		}
++		data, m, e := s.readBundleManifest(bundleManifestRef{ne.ManifestUUID, ns})
++		if e != nil {
++			continue
++		}
++		_, base, e := s.readBundleManifest(bundleManifestRef{oe.ManifestUUID, osum})
++		if e != nil {
++			continue
++		}
++		var wantBytes int
++		var covered [][32]byte
++		for _, p := range m.Chunks {
++			sum, e := decodeHexSHA256(p.SHA256)
++			if e != nil {
++				return nil, e
++			}
++			if seen[sum] || missing[sum] != p.Length {
++				continue
++			}
++			if slices.Contains(covered, sum) {
++				continue
++			}
++			w, _, n, e := s.casReadWire(sum, h, z)
++			if e != nil || int64(n) != p.Length {
++				continue
++			}
++			wantBytes += len(w)
++			covered = append(covered, sum)
++		}
++		if wantBytes == 0 {
++			continue
++		}
++		old, e := readSmall1247(s, base)
++		if e != nil {
++			continue
++		}
++		cur, e := readSmall1247(s, m)
++		if e != nil {
++			continue
++		}
++		delta, refs, e := xdEncode([]xdSrc{{sha: sha256.Sum256(old), data: old}}, cur, 64<<10)
++		if e != nil || len(refs) != 1 {
++			continue
++		}
++		packet := smallPacket1247{hint.Key, oe.ManifestUUID, oe.ManifestSHA256, ne.ManifestUUID, ne.ManifestSHA256, data, delta}
++		enc, e := json.Marshal(packet)
++		if e != nil || len(enc) >= wantBytes || budget+len(enc)+1 > smallWireLimit1247 {
++			continue
++		}
++		budget += len(enc) + 1
++		out = append(out, packet)
++		for _, sum := range covered {
++			seen[sum] = true
++		}
++	}
++	return out, nil
++}
++func (s *Store) smallImport1247(since string, packets []smallPacket1247) (out []syncChunkDescriptor, err error) {
++	if s.sharedOpen || !validSnapshotID(since) || len(packets) > 64 {
++		return nil, errDelta
++	}
++	defer s.beginOp()()
++	defer s.maintTouch()
++	defer s.snapPin(since)()
++	type item struct {
++		sum  [32]byte
++		data []byte
++	}
++	var verified []item
++	seen := map[[32]byte]bool{}
++	var budget int64
++	for _, p := range packets {
++		if !snapKeyOK(p.Key) || !validSnapshotID(p.UUID) || !validSnapshotID(p.BaseUUID) {
++			return nil, errDelta
++		}
++		_, oe, e := s.snapshotLookup(since, p.Key)
++		if e != nil || oe.ManifestUUID != p.BaseUUID || oe.ManifestSHA256 != p.BaseSHA || oe.Size <= 0 || oe.Size > 128<<10 {
++			return nil, errDelta
++		}
++		baseSHA, e := decodeHexSHA256(p.BaseSHA)
++		if e != nil {
++			return nil, e
++		}
++		targetSHA, e := decodeHexSHA256(p.SHA)
++		if e != nil {
++			return nil, e
++		}
++		_, base, e := s.readBundleManifest(bundleManifestRef{p.BaseUUID, baseSHA})
++		if e != nil {
++			return nil, e
++		}
++		m, e := parseBundleManifest(p.UUID, p.Manifest, targetSHA)
++		if e != nil || m.TotalLength <= 0 || m.TotalLength > 128<<10 {
++			return nil, errDelta
++		}
++		budget += m.TotalLength
++		if budget > 8<<20 {
++			return nil, errDelta
++		}
++		old, e := readSmall1247(s, base)
++		if e != nil {
++			return nil, e
++		}
++		sha, e := decodeHexSHA256(m.ObjectSHA256)
++		if e != nil {
++			return nil, e
++		}
++		data, e := replaySmall1247(p.Delta, old, sha, m.TotalLength)
++		if e != nil {
++			return nil, e
++		}
++		var at int64
++		for _, r := range m.Chunks {
++			sum, e := decodeHexSHA256(r.SHA256)
++			if e != nil || r.Length <= 0 || at > int64(len(data)) || r.Length > int64(len(data))-at {
++				return nil, errDelta
++			}
++			b := data[at : at+r.Length]
++			if sha256.Sum256(b) != sum {
++				return nil, errAuthMismatch
++			}
++			at += r.Length
++			if !seen[sum] && !s.knownPresent(sum, len(b)) {
++				seen[sum] = true
++				verified = append(verified, item{sum, b})
++			}
++		}
++		if at != int64(len(data)) {
++			return nil, errDelta
++		}
++	}
++	b := s.newCASBatch()
++	defer b.Abort()
++	for _, v := range verified {
++		sum, e := b.Add(v.data)
++		if e != nil || sum != v.sum {
++			return nil, errAuthMismatch
++		}
++		out = append(out, syncChunkDescriptor{hex.EncodeToString(v.sum[:]), int64(len(v.data))})
++	}
++	if e := b.Flush(); e != nil {
++		return nil, e
++	}
++	return out, nil
++}
++func trySmall1247(cfg *rootTransferConfig, body []byte, missing []syncChunkDescriptor, res *RootTransferResult) []syncChunkDescriptor {
++	if len(cfg.smallHints1247) == 0 || cfg.Since == "" || len(missing) == 0 {
++		return missing
++	}
++	refs := map[string]bool{}
++	if e := parseSnapManifests(body, func(r bundleManifestRef, _ []byte) error {
++		refs[r.uuid+hex.EncodeToString(r.sha[:])] = true
++		return nil
++	}); e != nil {
++		return missing
++	}
++	ask := smallAsk1247{Missing: missing}
++	for _, h := range cfg.smallHints1247 {
++		if refs[h.UUID+h.SHA] {
++			ask.Hints = append(ask.Hints, h)
++		}
++	}
++	if len(ask.Hints) == 0 {
++		return missing
++	}
++	req, e := json.Marshal(ask)
++	if e != nil {
++		return missing
++	}
++	var packets []smallPacket1247
++	wire, e := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"snapshot": {cfg.ID}, "since": {cfg.Since}, "form": {"small-delta-1247"}}, req, &packets)
++	if e != nil || len(packets) == 0 {
++		return missing
++	}
++	res.Wire += int64(len(wire))
++	var got []syncChunkDescriptor
++	if _, e = rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"small-delta-1247"}, "since": {cfg.Since}}, wire, &got); e != nil {
++		return missing
++	}
++	have := map[string]int64{}
++	for _, d := range got {
++		have[d.SHA256] = d.Length
++	}
++	var left []syncChunkDescriptor
++	for _, d := range missing {
++		if have[d.SHA256] == d.Length {
++			res.Chunks++
++			res.Bytes += d.Length
++		} else {
++			left = append(left, d)
++		}
++	}
++	return left
++}
++
+ // handleRootSnapshot serves zeros3RootSnapPath.
+ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+ 	s := srv.store
+-	body, ok := readBufferedBodyLimit(w, r, zeros3RootSnapPath, check, maxBundleDescriptor)
++	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from", "form", "refs")
++	limit := int64(maxBundleDescriptor)
++	if q.q.Get("form") == "small-delta-1247" || q.q.Get("import") == "small-delta-1247" {
++		limit = smallWireLimit1247
++	}
++	body, ok := readBufferedBodyLimit(w, r, zeros3RootSnapPath, check, limit)
+ 	if !ok {
+ 		return
+ 	}
+-	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from", "form", "refs")
+ 	since, at := q.q.Get("since"), int(q.num("from", false))
+ 	raw := func(b []byte) {
+ 		w.Header().Set("Content-Type", "application/octet-stream")
+@@ -220890,6 +221219,26 @@
+ 	err := q.err
+ 	switch id, from, what := q.q.Get("snapshot"), q.q.Get("manifests"), q.q.Get("import"); {
+ 	case err != nil:
++	case r.Method == http.MethodPost && q.q.Get("form") == "small-delta-1247" && validSnapshotID(id) && validSnapshotID(since):
++		var ask smallAsk1247
++		if err = volJSON(body, &ask); err == nil {
++			var packets []smallPacket1247
++			packets, err = s.smallOffer1247(id, since, ask)
++			if err == nil {
++				writeSyncJSON(w, http.StatusOK, packets)
++				return
++			}
++		}
++	case r.Method == http.MethodPost && what == "small-delta-1247" && validSnapshotID(since):
++		var packets []smallPacket1247
++		if err = volJSON(body, &packets); err == nil {
++			var got []syncChunkDescriptor
++			got, err = s.smallImport1247(since, packets)
++			if err == nil {
++				writeSyncJSON(w, http.StatusOK, got)
++				return
++			}
++		}
+ 	case r.Method == http.MethodGet && validSnapshotID(id):
+ 		var frame []byte
+ 		if token := q.q.Get("hold"); token != "" {
+@@ -221084,8 +221433,14 @@
+ 		if len(o.Missing) == 0 || try == 3 {
+ 			return fmt.Errorf("the destination still lacks %d chunks", len(o.Missing))
+ 		}
+-		if err := cfg.relay(sd, dd, o.Missing, res); err != nil {
+-			return err
++		missing := o.Missing
++		if try == 0 && since == "" {
++			missing = trySmall1247(cfg, body, missing, res)
++		}
++		if len(missing) > 0 {
++			if err := cfg.relay(sd, dd, missing, res); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ }

@@ -1,0 +1,328 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97264,7 +97264,7 @@
+ // namespace with its own flag conventions.
+ func runSnapshot(args []string) {
+ 	if len(args) == 0 {
+-		fmt.Fprintln(os.Stderr, "zeros3: snapshot requires a subcommand: create, list, show, delete, restore, export, or cat")
++		fmt.Fprintln(os.Stderr, "zeros3: snapshot requires a subcommand: create, list, show, delete, restore, export, cat, or diff")
+ 		os.Exit(2)
+ 	}
+ 	sub, rest := args[0], args[1:]
+@@ -97283,8 +97283,10 @@
+ 		runSnapshotExport(rest)
+ 	case "cat":
+ 		runSnapshotCat(rest)
++	case "diff":
++		runSnapshotDiff(rest)
+ 	default:
+-		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, restore, export, or cat)\n", sub)
++		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, restore, export, cat, or diff)\n", sub)
+ 		os.Exit(2)
+ 	}
+ }
+@@ -226301,6 +226303,304 @@
+ 	return d, err
+ }
+ 
++// Snapshot differences compare committed rows, not media health. Equal
++// immutable references can be skipped: callers wanting fresh checks of every
++// referenced byte must use verify. The stream is complete only upon success.
++type snapDiffInterval struct {
++	r      volRef
++	lo, hi string
++}
++type snapCatalogDiff struct {
++	s       *Store
++	emit    func(before, after snapshotEntryV1) error
++	skipped int
++}
++
++func (d *snapCatalogDiff) node(x snapDiffInterval) (*ftNode, error) {
++	n, err := d.s.mapNode(snapMap, x.r)
++	if err != nil {
++		return nil, err
++	}
++	if (x.lo != "" && n.keys[0] != x.lo) || (x.hi != "" && n.keys[len(n.keys)-1] >= x.hi) {
++		return nil, fmt.Errorf("%w: catalog node outside its interval", errSnapshotCorrupt)
++	}
++	return n, nil
++}
++
++// snapshotDiffRows calls emit in canonical key order. It holds both snapshot
++// roots under one read lease. emit must not reenter snapshot mutation methods.
++func (s *Store) snapshotDiffRows(oldID, newID string, emit func(before, after snapshotEntryV1) error) error {
++	if !validSnapshotID(oldID) || !validSnapshotID(newID) {
++		return errInvalidSnapshot
++	}
++	defer s.beginRead()()
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	// Both catalog roots, or the existing fully validated portable representation.
++	read := func(id string) (*snapCatalog, snapshotDescriptorV1, error) {
++		if s.bundles != nil {
++			sn, err := s.bundles.snap(id)
++			if err != nil {
++				return nil, snapshotDescriptorV1{}, err
++			}
++			if sn == nil {
++				return nil, snapshotDescriptorV1{}, errNoSuchSnapshot
++			}
++			return nil, sn.d, nil
++		}
++		c, err := s.snapCatalogAt(id)
++		if os.IsNotExist(err) {
++			err = errNoSuchSnapshot
++		}
++		if err != nil || c != nil {
++			return c, snapshotDescriptorV1{}, err
++		}
++		data, err := readBoundedFile(s.snapshotPath(id), maxSnapshotPayload+snapshotHeaderSize+4)
++		if err != nil {
++			return nil, snapshotDescriptorV1{}, err
++		}
++		d, _, err := s.decodeStoredSnapshot(data, nil)
++		if err == nil && d.SnapshotID != id {
++			err = fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
++		}
++		return nil, d, err
++	}
++	a, ad, err := read(oldID)
++	if err != nil {
++		return err
++	}
++	b, bd, err := read(newID)
++	if err != nil {
++		return err
++	}
++	if a != nil && b != nil {
++		var count int64
++		var delta int64
++		d := snapCatalogDiff{s: s, emit: func(before, after snapshotEntryV1) error {
++			if before.Key == "" {
++				count++
++			}
++			if after.Key == "" {
++				count--
++			}
++			// Sizes are nonnegative. Each difference is representable even if the
++			// combined signed sum would not be, so fail rather than silently wrap.
++			diff := after.Size - before.Size
++			if diff > 0 && delta > math.MaxInt64-diff || diff < 0 && delta < math.MinInt64-diff {
++				return fmt.Errorf("%w: difference size overflow", errSnapshotCorrupt)
++			}
++			delta += diff
++			return emit(before, after)
++		}}
++		if err = d.walk(snapDiffInterval{r: a.tree}, snapDiffInterval{r: b.tree}); err != nil {
++			return err
++		}
++		if count != b.objects-a.objects || delta != b.bytes-a.bytes {
++			return fmt.Errorf("%w: changed rows disagree with catalog totals", errSnapshotCorrupt)
++		}
++		return nil
++	}
++	if a != nil {
++		ad, err = s.snapDescriptor(a)
++		if err != nil {
++			return err
++		}
++	}
++	if b != nil {
++		bd, err = s.snapDescriptor(b)
++		if err != nil {
++			return err
++		}
++	}
++	return snapRows(ad.Entries, bd.Entries, func(i, j int) error {
++		var before, after snapshotEntryV1
++		if i >= 0 {
++			before = ad.Entries[i]
++		}
++		if j >= 0 {
++			after = bd.Entries[j]
++		}
++		if before != after {
++			return emit(before, after)
++		}
++		return nil
++	})
++}
++
++// The offline CLI emits one JSON record per changed key and a final completion
++// record. On a read or output error the stream is incomplete, and the command
++// fails. No partial stream is represented as a successful result.
++func runSnapshotDiff(args []string) {
++	f := flag.NewFlagSet("snapshot diff", flag.ExitOnError)
++	dir := f.String("store", "./zeros3-data", "path to an offline store")
++	f.Parse(args)
++	if f.NArg() != 2 {
++		fmt.Fprintln(os.Stderr, "zeros3: snapshot diff requires OLD and NEW snapshot IDs")
++		os.Exit(2)
++	}
++	s, done := openSnapshotView(*dir)
++	enc := json.NewEncoder(os.Stdout)
++	var n int64
++	err := s.snapshotDiffRows(f.Arg(0), f.Arg(1), func(before, after snapshotEntryV1) error {
++		kind, key := "modified", before.Key
++		if key == "" {
++			kind, key = "added", after.Key
++		} else if after.Key == "" {
++			kind = "removed"
++		}
++		n++
++		return enc.Encode(struct {
++			Type string `json:"type"`
++			Key  string `json:"key"`
++		}{kind, key})
++	})
++	done()
++	if err == nil {
++		err = enc.Encode(struct {
++			Type    string `json:"type"`
++			Old     string `json:"old"`
++			New     string `json:"new"`
++			Changes int64  `json:"changes"`
++		}{"complete", f.Arg(0), f.Arg(1), n})
++	}
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "zeros3: snapshot diff: %v\n", err)
++		os.Exit(1)
++	}
++}
++
++type snapDiffCursor struct {
++	d    *snapCatalogDiff
++	todo []snapDiffInterval
++	leaf *ftNode
++	at   int
++}
++
++func (c *snapDiffCursor) front() snapDiffInterval { return c.todo[len(c.todo)-1] }
++func (c *snapDiffCursor) pop()                    { c.todo = c.todo[:len(c.todo)-1] }
++func (c *snapDiffCursor) open() error {
++	x := c.front()
++	c.pop()
++	n, e := c.d.node(x)
++	if e != nil {
++		return e
++	}
++	if x.r.level == 0 {
++		c.leaf = n
++		c.at = 0
++		return nil
++	}
++	for i := len(n.kids) - 1; i >= 0; i-- {
++		hi := x.hi
++		if i+1 < len(n.keys) {
++			hi = n.keys[i+1]
++		}
++		c.todo = append(c.todo, snapDiffInterval{n.kids[i], n.keys[i], hi})
++	}
++	return nil
++}
++func (c *snapDiffCursor) key() string   { return c.leaf.keys[c.at] }
++func (c *snapDiffCursor) value() []byte { return c.leaf.vals[c.at] }
++func (c *snapDiffCursor) next() {
++	c.at++
++	if c.at == len(c.leaf.keys) {
++		c.leaf = nil
++		c.at = 0
++	}
++}
++func (c *snapDiffCursor) empty() bool { return c.leaf == nil && len(c.todo) == 0 }
++func snapDiffRow(c *snapDiffCursor) (snapshotEntryV1, error) {
++	r, e := snapDecodeRow(c.value())
++	if e != nil {
++		return snapshotEntryV1{}, e
++	}
++	return r.entry(c.key()), nil
++}
++func (d *snapCatalogDiff) walk(a, b snapDiffInterval) error {
++	x, y := snapDiffCursor{d: d}, snapDiffCursor{d: d}
++	if a.r.n != 0 {
++		x.todo = append(x.todo, a)
++	}
++	if b.r.n != 0 {
++		y.todo = append(y.todo, b)
++	}
++	for !x.empty() || !y.empty() {
++		// Both cursors are at unopened node boundaries. Skip equal complete
++		// logical intervals even when previous enclosing partitions differed.
++		if x.leaf == nil && y.leaf == nil && len(x.todo) > 0 && len(y.todo) > 0 {
++			a, b = x.front(), y.front()
++			if a == b {
++				x.pop()
++				y.pop()
++				d.skipped++
++				continue
++			}
++			if a.r.level >= b.r.level {
++				if e := x.open(); e != nil {
++					return e
++				}
++			}
++			if b.r.level >= a.r.level {
++				if e := y.open(); e != nil {
++					return e
++				}
++			}
++			continue
++		}
++		if x.leaf == nil && !x.empty() {
++			if e := x.open(); e != nil {
++				return e
++			}
++			continue
++		}
++		if y.leaf == nil && !y.empty() {
++			if e := y.open(); e != nil {
++				return e
++			}
++			continue
++		}
++		switch {
++		case y.empty() || !x.empty() && x.key() < y.key():
++			before, e := snapDiffRow(&x)
++			if e != nil {
++				return e
++			}
++			if e := d.emit(before, snapshotEntryV1{}); e != nil {
++				return e
++			}
++			x.next()
++		case x.empty() || y.key() < x.key():
++			after, e := snapDiffRow(&y)
++			if e != nil {
++				return e
++			}
++			if e := d.emit(snapshotEntryV1{}, after); e != nil {
++				return e
++			}
++			y.next()
++		default:
++			if !bytes.Equal(x.value(), y.value()) {
++				before, e := snapDiffRow(&x)
++				if e != nil {
++					return e
++				}
++				after, e := snapDiffRow(&y)
++				if e != nil {
++					return e
++				}
++				if before != after {
++					if e := d.emit(before, after); e != nil {
++						return e
++					}
++				}
++			}
++			x.next()
++			y.next()
++		}
++	}
++	return nil
++}
++
+ // snapshotLookup returns the entry of one key. In a catalog it reads the nodes on the key's path.
+ func (s *Store) snapshotLookup(id, key string) (bucket string, e snapshotEntryV1, err error) {
+ 	if !validSnapshotID(id) {

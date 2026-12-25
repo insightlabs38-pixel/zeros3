@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98540,16 +98540,17 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
+-	files    []*bundleFile
+-	snaps    map[string]*bundleSnap
+-	mans     map[string]bundleSpan                  // by manifest UUID
+-	nodes    map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+-	roots    map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+-	loadMu   sync.Mutex
+-	loaded   []*bundleSnap  // newest last
+-	archives []*archiveFile // section 15n
+-	last     any            // the *bundleSnap or *bundleRoot of the last file named
+-	scratch  string
++	files      []*bundleFile
++	snaps      map[string]*bundleSnap
++	mans       map[string]bundleSpan                  // by manifest UUID
++	nodes      map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
++	roots      map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
++	loadMu     sync.Mutex
++	loaded     []*bundleSnap  // newest last
++	archives   []*archiveFile // section 15n
++	last       any            // the *bundleSnap or *bundleRoot of the last file named
++	scratch    string
++	remote1211 func([32]byte) ([]byte, error) // test-only owned remote provider reference
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -98573,6 +98574,9 @@
+ 	if b, ok, err := v.record(sum); ok {
+ 		return b, err
+ 	}
++	if v.remote1211 != nil {
++		return v.remote1211(sum)
++	}
+ 	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+ }
+ 

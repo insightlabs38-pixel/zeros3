@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -223180,6 +223180,10 @@
+ 
+ func (p *poolClient) scoresFor(sample []syncChunkDescriptor) (out []PoolScore) {
+ 	var mu sync.Mutex
++	var sampleBytes int64
++	for _, d := range sample {
++		sampleBytes += d.Length
++	}
+ 	p.each(func(m *PoolMember) error {
+ 		rep := p.reports[m.Name]
+ 		if m.State != "" || rep == nil {
+@@ -223194,7 +223198,17 @@
+ 		} else if len(sample) == 0 {
+ 			s.Held = 1
+ 		} else {
++			// Placement charges missing *bytes*, not missing chunk names.
++			// The uniform digest sample already returns the total held
++			// logical bytes from the member. Use the same sample's byte
++			// mass, retaining old count semantics if a peer omits bytes.
++			if res.Chunks < 0 || res.Chunks > int64(len(sample)) || res.Bytes < 0 || res.Bytes > sampleBytes {
++				return poolErr("invalid sample totals from %s", m.Name)
++			}
+ 			s.Held = float64(res.Chunks) / float64(len(sample))
++			if sampleBytes > 0 && (res.Bytes > 0 || res.Chunks == 0) {
++				s.Held = float64(res.Bytes) / float64(sampleBytes)
++			}
+ 		}
+ 		mu.Lock()
+ 		out = append(out, s)

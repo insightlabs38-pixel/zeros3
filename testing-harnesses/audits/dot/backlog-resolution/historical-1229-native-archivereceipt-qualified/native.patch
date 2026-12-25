@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102124,6 +102124,10 @@
+ 	StoredContent int64         `json:"stored_content"`
+ 	StoredOther   int64         `json:"stored_other"` // everything else in the file
+ 	ArchiveBytes  int64         `json:"archive_bytes"`
++	// A successful full archive-set verification records portable pool
++	// commitments and the read-back time, not present online availability.
++	VerifiedAt    time.Time  `json:"verified_at,omitzero"`
++	VerifiedParts []PoolPart `json:"verified_parts,omitempty"`
+ }
+ 
+ type archiveOptions struct {
+@@ -102821,8 +102825,32 @@
+ 		}
+ 		st := a.stats()
+ 		st.Status = "verified"
++		// The descriptor/root identities are the same portable commitments
++		// used by pools. Derive them from this same still-open verified view,
++		// never from a fresh reopen of paths that may now name other media.
++		for _, r := range a.hdr.Roots {
++			p := PoolPart{Kind: r.Kind, ID: r.ID, Generation: r.Generation, Commitment: r.Descriptor}
++			if r.Kind != "snapshot" {
++				k := map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[r.Kind]
++				br := s.bundles.root(k, r.ID, r.Generation)
++				if br == nil {
++					return nil, archErr("%s: verified root %s disappeared", a.name, r.ID)
++				}
++				p.Commitment = hex.EncodeToString(br.commit[:])
++			}
++			if !p.valid() {
++				return nil, archErr("%s: invalid verified part %s", a.name, r.ID)
++			}
++			st.VerifiedParts = append(st.VerifiedParts, p)
++		}
+ 		out = append(out, st)
+ 	}
++	// No read-back receipt is returned if any supplied archive or its
++	// dependency fails. All records refer to the same completed full check.
++	now := time.Now().UTC()
++	for i := range out {
++		out[i].VerifiedAt = now
++	}
+ 	return out, nil
+ }
+ 

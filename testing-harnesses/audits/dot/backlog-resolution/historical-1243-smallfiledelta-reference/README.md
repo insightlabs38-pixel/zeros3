@@ -1,0 +1,4 @@
+DF181-I1 whole small-file edit envelope reference after anchor-only large-source evidence. Twelve complete actual Go1.26→1.27 release file pairs, exact official source blobs and independent source/receiver native manifests and real native compressed missing-CDC payload. Compare already existing native XD exact delta envelope (includes base/target identity), receiver's actual native staged authority proof against independent base pin, then exact requested CDC chunk reconstruction and whole target SHA. Native deep correctness, no new endpoint/format/target publication or network throughput claim; cost receiver proof and bytes separately.
+
+
+Exact original historical artifact sha256: dad727695731c0739048f6b74331361ab8808600079e5e384dad45074affbdf1. Independent study or checkpoint; not a cumulative patch.

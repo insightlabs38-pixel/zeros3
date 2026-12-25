@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53468,11 +53468,10 @@
+ 	}
+ 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
+ 	byID := map[string][]snapshotRoot{}
+-	catRoots, bad := s.snapScanLeaves(vols, each, func(c *snapCatalog, key string, r *snapRow) {
+-		id := r.uuid()
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
++	catRoots, bad := s.snapScanLeaves(vols, each, func(c *snapCatalog, key string, m snapManifest) {
++		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: m.id, sha: m.sha})
+ 		if o.graph != nil && each {
+-			byID[c.id] = append(byID[c.id], snapshotRoot{key, id, r.sha})
++			byID[c.id] = append(byID[c.id], snapshotRoot{key, m.id, m.sha})
+ 		}
+ 	})
+ 	res.SnapshotRootCount += catRoots
+@@ -226737,12 +226736,18 @@
+ // snapScanLeaves calls row for the rows of every catalog of a capture, those of a leaf that several name once (each: for every
+ // catalog), and reports catalogs that do not hold what their roots say. Nodes that cannot be read are reported where the capture
+ // is walked (scanVolumes).
+-func (s *Store) snapScanLeaves(c *volCapture, each bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
++func (s *Store) snapScanLeaves(c *volCapture, each bool, row func(cat *snapCatalog, key string, m snapManifest)) (objects int, issues []VerifyIssue) {
+ 	type count struct {
+ 		objects, bytes int64
+ 		first, last    string
++		ref            volRef
++		keys           []string
++		edges          []snapManifest
+ 	}
+ 	seen := map[[32]byte]*count{}
++	// Local cache only covers repeated leaves. Bound the retained keys and
++	// decoded manifest identities; dense first-use catalogs incur no edge cache.
++	remaining := int64(8 << 20)
+ 	for i := range c.roots {
+ 		cat := c.roots[i].snap
+ 		if cat == nil {
+@@ -226751,14 +226756,32 @@
+ 		objects += int(cat.objects)
+ 		var walk func(ref volRef) (*count, error)
+ 		walk = func(ref volRef) (*count, error) {
+-			if n := seen[ref.sum]; n != nil && !each {
+-				return n, nil
++			prior := seen[ref.sum]
++			if prior != nil && !each {
++				return prior, nil
++			}
++			if each && prior != nil && prior.ref == ref && len(prior.edges) > 0 {
++				for i, m := range prior.edges {
++					row(cat, prior.keys[i], m)
++				}
++				return prior, nil
+ 			}
+ 			n, err := s.mapNode(snapMap, ref)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			x := &count{first: n.keys[0], last: n.keys[len(n.keys)-1]}
++			x := &count{first: n.keys[0], last: n.keys[len(n.keys)-1], ref: ref}
++			if each && prior != nil && prior.ref == ref && len(n.kids) == 0 {
++				charge := int64(len(n.vals)) * 96 // slice entries + UUID and key headers
++				for _, k := range n.keys {
++					charge += int64(len(k))
++				}
++				if charge <= remaining {
++					remaining -= charge
++					x.keys = n.keys
++					x.edges = make([]snapManifest, 0, len(n.vals))
++				}
++			}
+ 			for i, k := range n.kids {
+ 				y, err := walk(k)
+ 				if err != nil {
+@@ -226778,7 +226801,11 @@
+ 				}
+ 				x.objects++
+ 				x.bytes += r.size
+-				row(cat, n.keys[i], &r)
++				m := snapManifest{r.sha, r.uuid()}
++				if x.edges != nil {
++					x.edges = append(x.edges, m)
++				}
++				row(cat, n.keys[i], m)
+ 			}
+ 			seen[ref.sum] = x
+ 			return x, nil

@@ -1,0 +1,4 @@
+MA53-I2 native independent compact authority virtual-locator value: immutable map stores int64 offset, uint32 body ordinal and length; body identities shared, exact first claim semantics and full original wider fallback preserved. All actual stat/read/import lookup paths consult compact representation; old diagnostic view can materialize exact map if needed. Existing journal/authority generation cache and partial non-cache semantics remain. Real tiny native pins and actual wide native Compose body alias, exact owner stock enumeration and location proof, native scratch GC followed by actual absent-conventional-piece fallback and deep. No production storage deletion or format changes.
+
+
+Exact original historical artifact sha256: b2ed47cea34364079d51e6744a9de385067f527ae52b08202e3804039c58231b. Independent study or checkpoint; not a cumulative patch.

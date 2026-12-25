@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191818,6 +191818,7 @@
+ 		return nil, 0, 0, err
+ 	}
+ 	buf := make([]byte, volReadWindow)
++	lastWindow := int64(-1)
+ 	err = rd.Extents(func(e VolumeExtent) error {
+ 		if e.Zero {
+ 			return nil
+@@ -191835,6 +191836,15 @@
+ 				}
+ 				e.Off, n, k = e.Off+have, n-have, left
+ 			}
++			if bulkVolume1215 && !old && s.bundles != nil && s.bundles.remote != nil {
++				win := e.Off / volReadWindow
++				if win != lastWindow {
++					if err := s.bundles.remote.prefetchVolume1215(rd, e.Off); err != nil {
++						return err
++					}
++					lastWindow = win
++				}
++			}
+ 			if _, err := rd.ReadAt(buf[:k], e.Off); err != nil {
+ 				return err
+ 			}
+@@ -220128,6 +220138,74 @@
+ 	p.used += int64(len(b))
+ 	return b, nil
+ }
++
++// Test-only resolved volume window prefetch: actual checked row geometry,
++// disjoint complete chunk identities, and immutable provider cache.
++func (p *captureReadPeer) prefetchVolume1215(rd *VolumeReader, off int64) error {
++	const maxBatch = int64(captureReadCacheBytes / 2)
++	begin := off / volReadWindow * volReadWindow
++	end := min(rd.root.Size, begin+volReadWindow)
++	geo := rd.root.geo
++	rows, err := rd.view.rows(uint64(begin>>geo.blockLog), geo.blocks(end))
++	if err != nil {
++		return err
++	}
++	seen := map[[32]byte]uint32{}
++	var descs []syncChunkDescriptor
++	var totalBytes int64
++	p.mu.Lock()
++	for _, r := range rows {
++		if r.kind != volData || p.cache[r.sum] != nil {
++			continue
++		}
++		if n, ok := seen[r.sum]; ok {
++			if n != r.clen {
++				p.mu.Unlock()
++				return errors.New("volume: inconsistent planned chunk length")
++			}
++			continue
++		}
++		seen[r.sum] = r.clen
++		totalBytes += int64(r.clen)
++		if totalBytes > maxBatch {
++			p.mu.Unlock()
++			return nil
++		} // no speculative eviction; native fallback
++		descs = append(descs, syncChunkDescriptor{hex.EncodeToString(r.sum[:]), int64(r.clen)})
++	}
++	p.mu.Unlock()
++	if len(descs) < 2 {
++		return nil
++	}
++	return fetchBulkChunks(p.ctx, p.cfg, descs, func(i int, b []byte) error {
++		sum, err := decodeHexSHA256(descs[i].SHA256)
++		if err != nil {
++			return err
++		}
++		if int64(len(b)) != descs[i].Length {
++			return errors.New("volume: bulk proof length differs")
++		}
++		p.mu.Lock()
++		defer p.mu.Unlock()
++		if el := p.cache[sum]; el != nil {
++			p.lru.MoveToFront(el)
++			return nil
++		}
++		for p.used+int64(len(b)) > captureReadCacheBytes {
++			el := p.lru.Back()
++			if el == nil {
++				break
++			}
++			x := el.Value.(*captureReadEntry)
++			p.used -= int64(len(x.data))
++			delete(p.cache, x.sum)
++			p.lru.Remove(el)
++		}
++		p.cache[sum] = p.lru.PushFront(&captureReadEntry{sum: sum, data: bytes.Clone(b)})
++		p.used += int64(len(b))
++		return nil
++	}, nil)
++}
+ func (p *captureReadPeer) manifest(id string, sum [32]byte) ([]byte, error) {
+ 	if want, ok := p.known[id]; !ok || want != sum {
+ 		return nil, errors.New("capture: manifest is not named by its held snapshot")
