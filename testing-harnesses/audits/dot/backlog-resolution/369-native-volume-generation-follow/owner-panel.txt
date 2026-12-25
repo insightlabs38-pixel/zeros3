@@ -1,0 +1,201 @@
+=== RUN   TestBacklogVolumeFollow369
+--- PASS: TestBacklogVolumeFollow369 (0.09s)
+=== RUN   TestBacklogVolumeFollow369Close
+--- PASS: TestBacklogVolumeFollow369Close (0.00s)
+=== RUN   TestBacklogVolumeFollow369IdleEpoch
+--- PASS: TestBacklogVolumeFollow369IdleEpoch (0.01s)
+=== RUN   TestDF149SessionDifferential
+=== RUN   TestDF149SessionDifferential/4096
+    zeros3_df149_test.go:252: 97 checkpoints, 103 log records, 34 generations kept
+=== RUN   TestDF149SessionDifferential/16384
+    zeros3_df149_test.go:252: 44 checkpoints, 108 log records, 36 generations kept
+--- PASS: TestDF149SessionDifferential (1.28s)
+    --- PASS: TestDF149SessionDifferential/4096 (0.90s)
+    --- PASS: TestDF149SessionDifferential/16384 (0.37s)
+=== RUN   TestDF149ConcurrentSession
+    zeros3_df149_test.go:378: {Flushes:44 LogBytes:1516840 Checkpoints:117 BlockBytes:10080256 NodeBytes:254642 Stalls:25}
+--- PASS: TestDF149ConcurrentSession (0.51s)
+=== RUN   TestDF149HelperProcess
+--- PASS: TestDF149HelperProcess (0.00s)
+=== RUN   TestDF149CrashCuts
+=== RUN   TestDF149CrashCuts/volume-log-written-0
+=== PAUSE TestDF149CrashCuts/volume-log-written-0
+=== RUN   TestDF149CrashCuts/volume-log-written-3
+=== PAUSE TestDF149CrashCuts/volume-log-written-3
+=== RUN   TestDF149CrashCuts/volume-log-written-9
+=== PAUSE TestDF149CrashCuts/volume-log-written-9
+=== RUN   TestDF149CrashCuts/volume-log-synced-0
+=== PAUSE TestDF149CrashCuts/volume-log-synced-0
+=== RUN   TestDF149CrashCuts/volume-log-synced-3
+=== PAUSE TestDF149CrashCuts/volume-log-synced-3
+=== RUN   TestDF149CrashCuts/volume-log-synced-9
+=== PAUSE TestDF149CrashCuts/volume-log-synced-9
+=== RUN   TestDF149CrashCuts/volume-log-created-0
+=== PAUSE TestDF149CrashCuts/volume-log-created-0
+=== RUN   TestDF149CrashCuts/volume-log-created-3
+=== PAUSE TestDF149CrashCuts/volume-log-created-3
+=== RUN   TestDF149CrashCuts/volume-log-created-9
+=== PAUSE TestDF149CrashCuts/volume-log-created-9
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-0
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-0
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-3
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-3
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-9
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-9
+=== RUN   TestDF149CrashCuts/volume-root-staged-0
+=== PAUSE TestDF149CrashCuts/volume-root-staged-0
+=== RUN   TestDF149CrashCuts/volume-root-staged-3
+=== PAUSE TestDF149CrashCuts/volume-root-staged-3
+=== RUN   TestDF149CrashCuts/volume-root-staged-9
+=== PAUSE TestDF149CrashCuts/volume-root-staged-9
+=== RUN   TestDF149CrashCuts/volume-root-renamed-0
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-0
+=== RUN   TestDF149CrashCuts/volume-root-renamed-3
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-3
+=== RUN   TestDF149CrashCuts/volume-root-renamed-9
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-9
+=== RUN   TestDF149CrashCuts/volume-delete-0
+=== PAUSE TestDF149CrashCuts/volume-delete-0
+=== RUN   TestDF149CrashCuts/volume-delete-3
+=== PAUSE TestDF149CrashCuts/volume-delete-3
+=== RUN   TestDF149CrashCuts/volume-delete-9
+=== PAUSE TestDF149CrashCuts/volume-delete-9
+=== RUN   TestDF149CrashCuts/two-logs-0
+=== PAUSE TestDF149CrashCuts/two-logs-0
+=== RUN   TestDF149CrashCuts/two-logs-1
+=== PAUSE TestDF149CrashCuts/two-logs-1
+=== RUN   TestDF149CrashCuts/two-logs-2
+=== PAUSE TestDF149CrashCuts/two-logs-2
+=== CONT  TestDF149CrashCuts/volume-log-written-0
+=== CONT  TestDF149CrashCuts/volume-root-staged-0
+    zeros3_df149_test.go:564: acknowledged 5, recovered 8, 1 publications
+=== CONT  TestDF149CrashCuts/two-logs-2
+=== NAME  TestDF149CrashCuts/volume-log-written-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 5, 1 publications
+=== CONT  TestDF149CrashCuts/two-logs-1
+=== NAME  TestDF149CrashCuts/two-logs-2
+    zeros3_df149_test.go:564: acknowledged 40, recovered 40, 2 publications
+=== CONT  TestDF149CrashCuts/two-logs-0
+=== NAME  TestDF149CrashCuts/two-logs-1
+    zeros3_df149_test.go:564: acknowledged 35, recovered 35, 4 publications
+=== CONT  TestDF149CrashCuts/volume-delete-9
+=== NAME  TestDF149CrashCuts/two-logs-0
+    zeros3_df149_test.go:564: acknowledged 12, recovered 12, 1 publications
+=== CONT  TestDF149CrashCuts/volume-delete-3
+=== NAME  TestDF149CrashCuts/volume-delete-9
+    zeros3_df149_test.go:564: acknowledged 101, recovered 102, 7 publications
+=== CONT  TestDF149CrashCuts/volume-delete-0
+=== NAME  TestDF149CrashCuts/volume-delete-3
+    zeros3_df149_test.go:564: acknowledged 39, recovered 39, 3 publications
+=== CONT  TestDF149CrashCuts/volume-root-renamed-9
+=== NAME  TestDF149CrashCuts/volume-delete-0
+    zeros3_df149_test.go:564: acknowledged 21, recovered 21, 3 publications
+=== NAME  TestDF149CrashCuts/volume-root-renamed-9
+    zeros3_df149_test.go:564: acknowledged 45, recovered 54, 5 publications
+=== CONT  TestDF149CrashCuts/volume-root-renamed-3
+=== CONT  TestDF149CrashCuts/volume-root-renamed-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 1, 1 publications
+=== CONT  TestDF149CrashCuts/volume-root-staged-9
+=== NAME  TestDF149CrashCuts/volume-root-renamed-3
+    zeros3_df149_test.go:564: acknowledged 29, recovered 32, 2 publications
+=== CONT  TestDF149CrashCuts/volume-root-staged-3
+=== NAME  TestDF149CrashCuts/volume-root-staged-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== CONT  TestDF149CrashCuts/volume-log-created-0
+=== NAME  TestDF149CrashCuts/volume-root-staged-3
+    zeros3_df149_test.go:564: acknowledged 19, recovered 19, 2 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-9
+=== NAME  TestDF149CrashCuts/volume-log-created-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 0, 1 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-3
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-0
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-3
+    zeros3_df149_test.go:564: acknowledged 28, recovered 28, 3 publications
+=== CONT  TestDF149CrashCuts/volume-log-created-9
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-0
+    zeros3_df149_test.go:564: acknowledged 3, recovered 3, 1 publications
+=== CONT  TestDF149CrashCuts/volume-log-created-3
+=== NAME  TestDF149CrashCuts/volume-log-created-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-0
+=== NAME  TestDF149CrashCuts/volume-log-created-3
+    zeros3_df149_test.go:564: acknowledged 6, recovered 6, 2 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-9
+=== NAME  TestDF149CrashCuts/volume-log-synced-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 6, 1 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-3
+=== NAME  TestDF149CrashCuts/volume-log-synced-9
+    zeros3_df149_test.go:564: acknowledged 29, recovered 30, 5 publications
+=== CONT  TestDF149CrashCuts/volume-log-written-9
+=== NAME  TestDF149CrashCuts/volume-log-synced-3
+    zeros3_df149_test.go:564: acknowledged 13, recovered 17, 2 publications
+=== CONT  TestDF149CrashCuts/volume-log-written-3
+=== NAME  TestDF149CrashCuts/volume-log-written-9
+    zeros3_df149_test.go:564: acknowledged 59, recovered 60, 5 publications
+=== NAME  TestDF149CrashCuts/volume-log-written-3
+    zeros3_df149_test.go:564: acknowledged 17, recovered 18, 2 publications
+--- PASS: TestDF149CrashCuts (0.00s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-0 (0.18s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-0 (0.19s)
+    --- PASS: TestDF149CrashCuts/two-logs-2 (0.12s)
+    --- PASS: TestDF149CrashCuts/two-logs-1 (0.24s)
+    --- PASS: TestDF149CrashCuts/two-logs-0 (0.22s)
+    --- PASS: TestDF149CrashCuts/volume-delete-9 (0.34s)
+    --- PASS: TestDF149CrashCuts/volume-delete-3 (0.54s)
+    --- PASS: TestDF149CrashCuts/volume-delete-0 (0.56s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-9 (0.27s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-0 (0.08s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-3 (0.23s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-9 (0.22s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-3 (0.13s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-0 (0.09s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-9 (0.21s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-3 (0.31s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-0 (0.19s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-9 (0.09s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-3 (0.10s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-0 (0.12s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-9 (0.12s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-3 (0.12s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-9 (0.10s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-3 (0.08s)
+=== RUN   TestDF149LogDamage
+=== RUN   TestDF149LogDamage/cut_in_the_magic
+=== RUN   TestDF149LogDamage/last_record_changed
+=== RUN   TestDF149LogDamage/zeros_after_it
+=== RUN   TestDF149LogDamage/cut
+=== RUN   TestDF149LogDamage/another_parent
+=== RUN   TestDF149LogDamage/empty
+=== RUN   TestDF149LogDamage/header
+=== RUN   TestDF149LogDamage/first_record
+=== RUN   TestDF149LogDamage/second_record
+=== RUN   TestDF149LogDamage/a_lost_record
+--- PASS: TestDF149LogDamage (0.03s)
+    --- PASS: TestDF149LogDamage/cut_in_the_magic (0.00s)
+    --- PASS: TestDF149LogDamage/last_record_changed (0.00s)
+    --- PASS: TestDF149LogDamage/zeros_after_it (0.00s)
+    --- PASS: TestDF149LogDamage/cut (0.00s)
+    --- PASS: TestDF149LogDamage/another_parent (0.00s)
+    --- PASS: TestDF149LogDamage/empty (0.00s)
+    --- PASS: TestDF149LogDamage/header (0.00s)
+    --- PASS: TestDF149LogDamage/first_record (0.00s)
+    --- PASS: TestDF149LogDamage/second_record (0.00s)
+    --- PASS: TestDF149LogDamage/a_lost_record (0.00s)
+=== RUN   TestDF149TailRules
+--- PASS: TestDF149TailRules (0.01s)
+=== RUN   TestDF149GenerationsAndMaintenance
+--- PASS: TestDF149GenerationsAndMaintenance (0.07s)
+=== RUN   TestDF149FailedSession
+2026/12/23 08:29:03 zeros3: volume 01a2a317-4d35-78f6-8db4-23b63cbfc772: session failed: write /tmp/TestDF149FailedSession2495689141/001/tmp/cas-1499428735.tmp: file already closed
+--- PASS: TestDF149FailedSession (0.00s)
+=== RUN   TestDF149API
+--- PASS: TestDF149API (0.56s)
+=== RUN   TestDF149HandleLifecycle
+2026/12/23 08:29:06 zeros3: volume 01a2a317-4faa-7b08-9b5e-d0d1f272faa1: the writer's handle expired after 1s without a request; closing it
+--- PASS: TestDF149HandleLifecycle (2.76s)
+=== RUN   TestDF149CLI
+    zeros3_df149_test.go:1123: build: exit status 1 Go: Unknown option: build
+--- SKIP: TestDF149CLI (0.01s)
+PASS

@@ -1,0 +1,40 @@
+=== RUN   TestBacklogMappedImport372Native
+=== RUN   TestBacklogMappedImport372Native/A
+    zeros3_backlog_mapimport372_test.go:75: native image=A mapped=56643584 copied=44019712 compared=56643584 rows=1207 incremental_logical=4978240 incremental_physical=4984832 incremental_files=3 wall=1.296227937s exact=full+ranges+deep+reopen
+=== RUN   TestBacklogMappedImport372Native/B
+    zeros3_backlog_mapimport372_test.go:75: native image=B mapped=57040896 copied=43622400 compared=57040896 rows=1079 incremental_logical=4722279 incremental_physical=4730880 incremental_files=3 wall=977.500961ms exact=full+ranges+deep+reopen
+--- PASS: TestBacklogMappedImport372Native (51.13s)
+    --- PASS: TestBacklogMappedImport372Native/A (27.66s)
+    --- PASS: TestBacklogMappedImport372Native/B (23.47s)
+=== RUN   TestBacklogMappedImport372Fallback
+--- PASS: TestBacklogMappedImport372Fallback (0.39s)
+=== RUN   TestDF148ExtentsDifferential
+=== RUN   TestDF148ExtentsDifferential/0
+    zeros3_df148_test.go:123: node forms 1111, 4541 blocks in larger chunks, 117 unchanged, 2 stored again
+=== RUN   TestDF148ExtentsDifferential/1
+    zeros3_df148_test.go:123: node forms 1111, 2835 blocks in larger chunks, 202 unchanged, 60 stored again
+=== RUN   TestDF148ExtentsDifferential/2
+    zeros3_df148_test.go:123: node forms 1111, 3603 blocks in larger chunks, 197 unchanged, 30 stored again
+=== RUN   TestDF148ExtentsDifferential/3
+    zeros3_df148_test.go:123: node forms 0101, 6449 blocks in larger chunks, 273 unchanged, 0 stored again
+--- PASS: TestDF148ExtentsDifferential (41.47s)
+    --- PASS: TestDF148ExtentsDifferential/0 (10.49s)
+    --- PASS: TestDF148ExtentsDifferential/1 (9.82s)
+    --- PASS: TestDF148ExtentsDifferential/2 (12.51s)
+    --- PASS: TestDF148ExtentsDifferential/3 (8.65s)
+=== RUN   TestDF148ReadsFirstFormat
+--- PASS: TestDF148ReadsFirstFormat (4.10s)
+=== RUN   TestDF148WriteOverDamage
+--- PASS: TestDF148WriteOverDamage (0.05s)
+=== RUN   TestDF148GraphAndDamage
+2026/12/23 08:59:19 zeros3: live graph: volume node af3447266a56 is damaged or not counted exactly; rebuilding
+    zeros3_narrow_owner_08_test.go:42: pack usages: 203 incremental, verified against the full walk
+--- PASS: TestDF148GraphAndDamage (5.55s)
+=== RUN   TestDF148ImportObject
+    zeros3_df148_test.go:639: block 4096: 100 of 100 object chunks present; 339968 bytes stored again, 961 zero blocks
+    zeros3_df148_test.go:639: block 16384: 100 of 100 object chunks present; 1359872 bytes stored again, 241 zero blocks
+--- PASS: TestDF148ImportObject (2.11s)
+=== RUN   TestDF148Compact
+    zeros3_df148_test.go:727: 8550253 of 14785047 bytes left; {Root:0xc0001a4b00 Extents:228 Bytes:8376416 Stored:2089059 InUse:0 Unmapped:6291452}
+--- PASS: TestDF148Compact (2.65s)
+PASS

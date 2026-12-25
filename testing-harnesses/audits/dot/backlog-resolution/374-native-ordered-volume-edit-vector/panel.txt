@@ -1,0 +1,228 @@
+=== RUN   TestBacklogVolumeEditVector374
+    zeros3_backlog_volbatch374_test.go:118: edits=64 group=1 signed_edit_requests=64 framed_payload=184832 edit_and_flush_wall=16.7223ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=64 group=16 signed_edit_requests=4 framed_payload=185952 edit_and_flush_wall=5.274936ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=64 group=64 signed_edit_requests=1 framed_payload=185928 edit_and_flush_wall=3.486568ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=256 group=1 signed_edit_requests=256 framed_payload=769024 edit_and_flush_wall=48.202539ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=256 group=16 signed_edit_requests=16 framed_payload=773504 edit_and_flush_wall=8.845206ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=256 group=64 signed_edit_requests=4 framed_payload=773408 edit_and_flush_wall=5.752488ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=256 group=256 signed_edit_requests=1 framed_payload=773384 edit_and_flush_wall=4.169814ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=1024 group=1 signed_edit_requests=1024 framed_payload=3077632 edit_and_flush_wall=173.510779ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=1024 group=16 signed_edit_requests=64 framed_payload=3095552 edit_and_flush_wall=43.06436ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=1024 group=64 signed_edit_requests=16 framed_payload=3095168 edit_and_flush_wall=24.549837ms exact=true
+    zeros3_backlog_volbatch374_test.go:118: edits=1024 group=256 signed_edit_requests=4 framed_payload=3095072 edit_and_flush_wall=25.450704ms exact=true
+--- PASS: TestBacklogVolumeEditVector374 (0.61s)
+=== RUN   TestBacklogVolumeEditVector374Validation
+--- PASS: TestBacklogVolumeEditVector374Validation (0.01s)
+=== RUN   TestBacklogVolumeEditVector374FlushFailure
+2026/12/23 08:47:45 zeros3: volume 01a2a328-6ca2-7773-96e8-4c0097b5d014: session failed: write /tmp/TestBacklogVolumeEditVector374FlushFailure1485396274/001/tmp/cas-3976149193.tmp: file already closed
+2026/12/23 08:47:45 zeros3: volume 01a2a328-6ca2-7773-96e8-4c0097b5d014: closing at shutdown: volume: the session failed and must be opened again: write /tmp/TestBacklogVolumeEditVector374FlushFailure1485396274/001/tmp/cas-3976149193.tmp: file already closed (flushed edits are kept)
+--- PASS: TestBacklogVolumeEditVector374FlushFailure (0.01s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4910 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4923 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+    zeros3_backlog_identity_test.go:148: L: 4910 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: F: 5825 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (9.82s)
+=== RUN   TestDF149SessionDifferential
+=== RUN   TestDF149SessionDifferential/4096
+    zeros3_df149_test.go:252: 97 checkpoints, 103 log records, 34 generations kept
+=== RUN   TestDF149SessionDifferential/16384
+    zeros3_df149_test.go:252: 44 checkpoints, 108 log records, 36 generations kept
+--- PASS: TestDF149SessionDifferential (1.14s)
+    --- PASS: TestDF149SessionDifferential/4096 (0.84s)
+    --- PASS: TestDF149SessionDifferential/16384 (0.30s)
+=== RUN   TestDF149ConcurrentSession
+    zeros3_df149_test.go:378: {Flushes:64 LogBytes:1452296 Checkpoints:126 BlockBytes:10265600 NodeBytes:262816 Stalls:34}
+--- PASS: TestDF149ConcurrentSession (0.41s)
+=== RUN   TestDF149HelperProcess
+--- PASS: TestDF149HelperProcess (0.00s)
+=== RUN   TestDF149CrashCuts
+=== RUN   TestDF149CrashCuts/volume-log-written-0
+=== PAUSE TestDF149CrashCuts/volume-log-written-0
+=== RUN   TestDF149CrashCuts/volume-log-written-3
+=== PAUSE TestDF149CrashCuts/volume-log-written-3
+=== RUN   TestDF149CrashCuts/volume-log-written-9
+=== PAUSE TestDF149CrashCuts/volume-log-written-9
+=== RUN   TestDF149CrashCuts/volume-log-synced-0
+=== PAUSE TestDF149CrashCuts/volume-log-synced-0
+=== RUN   TestDF149CrashCuts/volume-log-synced-3
+=== PAUSE TestDF149CrashCuts/volume-log-synced-3
+=== RUN   TestDF149CrashCuts/volume-log-synced-9
+=== PAUSE TestDF149CrashCuts/volume-log-synced-9
+=== RUN   TestDF149CrashCuts/volume-log-created-0
+=== PAUSE TestDF149CrashCuts/volume-log-created-0
+=== RUN   TestDF149CrashCuts/volume-log-created-3
+=== PAUSE TestDF149CrashCuts/volume-log-created-3
+=== RUN   TestDF149CrashCuts/volume-log-created-9
+=== PAUSE TestDF149CrashCuts/volume-log-created-9
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-0
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-0
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-3
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-3
+=== RUN   TestDF149CrashCuts/volume-blocks-stored-9
+=== PAUSE TestDF149CrashCuts/volume-blocks-stored-9
+=== RUN   TestDF149CrashCuts/volume-root-staged-0
+=== PAUSE TestDF149CrashCuts/volume-root-staged-0
+=== RUN   TestDF149CrashCuts/volume-root-staged-3
+=== PAUSE TestDF149CrashCuts/volume-root-staged-3
+=== RUN   TestDF149CrashCuts/volume-root-staged-9
+=== PAUSE TestDF149CrashCuts/volume-root-staged-9
+=== RUN   TestDF149CrashCuts/volume-root-renamed-0
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-0
+=== RUN   TestDF149CrashCuts/volume-root-renamed-3
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-3
+=== RUN   TestDF149CrashCuts/volume-root-renamed-9
+=== PAUSE TestDF149CrashCuts/volume-root-renamed-9
+=== RUN   TestDF149CrashCuts/volume-delete-0
+=== PAUSE TestDF149CrashCuts/volume-delete-0
+=== RUN   TestDF149CrashCuts/volume-delete-3
+=== PAUSE TestDF149CrashCuts/volume-delete-3
+=== RUN   TestDF149CrashCuts/volume-delete-9
+=== PAUSE TestDF149CrashCuts/volume-delete-9
+=== RUN   TestDF149CrashCuts/two-logs-0
+=== PAUSE TestDF149CrashCuts/two-logs-0
+=== RUN   TestDF149CrashCuts/two-logs-1
+=== PAUSE TestDF149CrashCuts/two-logs-1
+=== RUN   TestDF149CrashCuts/two-logs-2
+=== PAUSE TestDF149CrashCuts/two-logs-2
+=== CONT  TestDF149CrashCuts/volume-log-written-0
+=== CONT  TestDF149CrashCuts/volume-root-staged-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 5, 1 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-9
+=== NAME  TestDF149CrashCuts/volume-log-written-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 5, 1 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-3
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-3
+    zeros3_df149_test.go:564: acknowledged 28, recovered 28, 3 publications
+=== CONT  TestDF149CrashCuts/volume-blocks-stored-0
+=== CONT  TestDF149CrashCuts/volume-log-created-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== CONT  TestDF149CrashCuts/volume-log-created-3
+=== NAME  TestDF149CrashCuts/volume-blocks-stored-0
+    zeros3_df149_test.go:564: acknowledged 3, recovered 3, 1 publications
+=== CONT  TestDF149CrashCuts/volume-log-created-0
+=== NAME  TestDF149CrashCuts/volume-log-created-3
+    zeros3_df149_test.go:564: acknowledged 6, recovered 6, 2 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-9
+=== NAME  TestDF149CrashCuts/volume-log-created-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 0, 1 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-3
+=== NAME  TestDF149CrashCuts/volume-log-synced-9
+    zeros3_df149_test.go:564: acknowledged 29, recovered 30, 5 publications
+=== CONT  TestDF149CrashCuts/volume-log-synced-0
+=== NAME  TestDF149CrashCuts/volume-log-synced-3
+    zeros3_df149_test.go:564: acknowledged 13, recovered 17, 2 publications
+=== CONT  TestDF149CrashCuts/volume-log-written-9
+=== NAME  TestDF149CrashCuts/volume-log-synced-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 6, 1 publications
+=== CONT  TestDF149CrashCuts/volume-log-written-3
+    zeros3_df149_test.go:564: acknowledged 17, recovered 18, 2 publications
+=== CONT  TestDF149CrashCuts/volume-delete-0
+=== NAME  TestDF149CrashCuts/volume-log-written-9
+    zeros3_df149_test.go:564: acknowledged 59, recovered 60, 5 publications
+=== CONT  TestDF149CrashCuts/two-logs-2
+=== NAME  TestDF149CrashCuts/volume-delete-0
+    zeros3_df149_test.go:564: acknowledged 27, recovered 27, 3 publications
+=== CONT  TestDF149CrashCuts/two-logs-1
+=== NAME  TestDF149CrashCuts/two-logs-2
+    zeros3_df149_test.go:564: acknowledged 45, recovered 45, 2 publications
+=== CONT  TestDF149CrashCuts/two-logs-0
+=== NAME  TestDF149CrashCuts/two-logs-1
+    zeros3_df149_test.go:564: acknowledged 28, recovered 28, 4 publications
+=== CONT  TestDF149CrashCuts/volume-delete-9
+=== NAME  TestDF149CrashCuts/two-logs-0
+    zeros3_df149_test.go:564: acknowledged 12, recovered 12, 1 publications
+=== CONT  TestDF149CrashCuts/volume-delete-3
+=== NAME  TestDF149CrashCuts/volume-delete-9
+    zeros3_df149_test.go:564: acknowledged 101, recovered 102, 7 publications
+=== CONT  TestDF149CrashCuts/volume-root-renamed-0
+=== NAME  TestDF149CrashCuts/volume-delete-3
+    zeros3_df149_test.go:564: acknowledged 39, recovered 39, 3 publications
+=== CONT  TestDF149CrashCuts/volume-root-renamed-9
+=== NAME  TestDF149CrashCuts/volume-root-renamed-0
+    zeros3_df149_test.go:564: acknowledged 0, recovered 1, 1 publications
+=== CONT  TestDF149CrashCuts/volume-root-renamed-3
+=== NAME  TestDF149CrashCuts/volume-root-renamed-9
+    zeros3_df149_test.go:564: acknowledged 45, recovered 54, 5 publications
+=== CONT  TestDF149CrashCuts/volume-root-staged-9
+=== NAME  TestDF149CrashCuts/volume-root-renamed-3
+    zeros3_df149_test.go:564: acknowledged 29, recovered 32, 2 publications
+=== CONT  TestDF149CrashCuts/volume-root-staged-3
+=== NAME  TestDF149CrashCuts/volume-root-staged-9
+    zeros3_df149_test.go:564: acknowledged 30, recovered 30, 4 publications
+=== NAME  TestDF149CrashCuts/volume-root-staged-3
+    zeros3_df149_test.go:564: acknowledged 19, recovered 19, 2 publications
+--- PASS: TestDF149CrashCuts (0.00s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-0 (0.16s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-0 (0.16s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-3 (0.15s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-9 (0.15s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-9 (0.80s)
+    --- PASS: TestDF149CrashCuts/volume-blocks-stored-0 (0.97s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-3 (0.51s)
+    --- PASS: TestDF149CrashCuts/volume-log-created-0 (0.80s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-9 (0.48s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-3 (0.12s)
+    --- PASS: TestDF149CrashCuts/volume-log-synced-0 (0.33s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-3 (0.10s)
+    --- PASS: TestDF149CrashCuts/volume-log-written-9 (0.42s)
+    --- PASS: TestDF149CrashCuts/volume-delete-0 (0.21s)
+    --- PASS: TestDF149CrashCuts/two-logs-2 (0.16s)
+    --- PASS: TestDF149CrashCuts/two-logs-1 (0.15s)
+    --- PASS: TestDF149CrashCuts/two-logs-0 (0.17s)
+    --- PASS: TestDF149CrashCuts/volume-delete-9 (0.12s)
+    --- PASS: TestDF149CrashCuts/volume-delete-3 (0.11s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-0 (0.06s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-9 (0.29s)
+    --- PASS: TestDF149CrashCuts/volume-root-renamed-3 (0.30s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-9 (0.22s)
+    --- PASS: TestDF149CrashCuts/volume-root-staged-3 (0.22s)
+=== RUN   TestDF149LogDamage
+=== RUN   TestDF149LogDamage/last_record_changed
+=== RUN   TestDF149LogDamage/zeros_after_it
+=== RUN   TestDF149LogDamage/cut
+=== RUN   TestDF149LogDamage/cut_in_the_magic
+=== RUN   TestDF149LogDamage/another_parent
+=== RUN   TestDF149LogDamage/empty
+=== RUN   TestDF149LogDamage/header
+=== RUN   TestDF149LogDamage/first_record
+=== RUN   TestDF149LogDamage/second_record
+=== RUN   TestDF149LogDamage/a_lost_record
+--- PASS: TestDF149LogDamage (0.02s)
+    --- PASS: TestDF149LogDamage/last_record_changed (0.00s)
+    --- PASS: TestDF149LogDamage/zeros_after_it (0.00s)
+    --- PASS: TestDF149LogDamage/cut (0.00s)
+    --- PASS: TestDF149LogDamage/cut_in_the_magic (0.00s)
+    --- PASS: TestDF149LogDamage/another_parent (0.00s)
+    --- PASS: TestDF149LogDamage/empty (0.00s)
+    --- PASS: TestDF149LogDamage/header (0.00s)
+    --- PASS: TestDF149LogDamage/first_record (0.00s)
+    --- PASS: TestDF149LogDamage/second_record (0.00s)
+    --- PASS: TestDF149LogDamage/a_lost_record (0.00s)
+=== RUN   TestDF149TailRules
+--- PASS: TestDF149TailRules (0.01s)
+=== RUN   TestDF149GenerationsAndMaintenance
+--- PASS: TestDF149GenerationsAndMaintenance (0.07s)
+=== RUN   TestDF149FailedSession
+2026/12/23 08:48:00 zeros3: volume 01a2a328-a789-76b8-b80b-a127f67f0a09: session failed: write /tmp/TestDF149FailedSession3638090738/001/tmp/cas-1382573595.tmp: file already closed
+--- PASS: TestDF149FailedSession (0.00s)
+=== RUN   TestDF149API
+--- PASS: TestDF149API (0.52s)
+=== RUN   TestDF149HandleLifecycle
+2026/12/23 08:48:03 zeros3: volume 01a2a328-a998-7c6a-95f3-eabe02ea94ec: the writer's handle expired after 1s without a request; closing it
+--- PASS: TestDF149HandleLifecycle (2.77s)
+=== RUN   TestDF149CLI
+--- PASS: TestDF149CLI (40.67s)
+PASS

@@ -1,0 +1,193 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149,27 +149,27 @@
+ //    88615    Structural diff and inspect (introspection)
+ //    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+ //    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    93528    Portable snapshot bundles (`zeros3 bundle`)
++//    95491    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96371    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116459    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130565    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139151    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140248    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141387    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142824    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144061    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145516    Verified decoded-window cache (B9)
++//   148289    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149634    Windowed and estimated similarity deltas (extracted dcore)
++//   152314    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160501    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166773    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168994    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173671    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175991    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180738    CLI dispatch, HTTP server/startup, and main
++//   201426    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -90063,7 +90063,8 @@
+ 		magic string
+ 		root  any
+ 	}
+-	var wait []*pending
++	var all []*pending
++	var ready []int
+ 	for _, name := range names {
+ 		f, err := os.Open(name)
+ 		if err != nil {
+@@ -90075,32 +90076,65 @@
+ 		if _, err := f.ReadAt(magic, 0); err != nil && err != io.EOF {
+ 			return nil, err
+ 		}
+-		wait = append(wait, &pending{b: b, magic: string(magic)})
++		ready = append(ready, len(all))
++		all = append(all, &pending{b: b, magic: string(magic)})
+ 	}
+ 	if verify {
+ 		if err := exportWorkers(len(v.files), func(i int, buf []byte) error { return v.files[i].checkSum(buf) }); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+-	all := slices.Clone(wait)
+-	for len(wait) > 0 {
+-		var left []*pending
+-		var why error
+-		for _, p := range wait {
++	// Only revisit a delta after the exact base dependency has arrived.
++	// Preserve the old scan's successful order: later ordinals may run
++	// in this pass; earlier ones run in the next pass. This also keeps
++	// the original file precedence and the final requested root.
++	waiting := map[bundleBaseKey][]int{}
++	blocked := map[int]error{}
++	for len(ready) > 0 {
++		slices.Sort(ready)
++		var next []int
++		for len(ready) > 0 {
++			i := ready[0]
++			ready = ready[1:]
++			p := all[i]
+ 			root, err := v.add(p.b, p.magic)
+-			if errors.Is(err, errBundleBase) {
+-				left, why = append(left, p), err
++			var missing *bundleBaseWait
++			if errors.As(err, &missing) {
++				waiting[missing.key] = append(waiting[missing.key], i)
++				blocked[i] = err
+ 				continue
+ 			}
+ 			if err != nil {
+ 				return nil, fmt.Errorf("%s: %w", p.b.name, err)
+ 			}
+ 			p.root = root
++			delete(blocked, i)
++			if len(waiting) == 0 {
++				continue
++			}
++			key := bundleAddedKey(root)
++			changed := false
++			for _, j := range waiting[key] {
++				if j > i {
++					ready = append(ready, j)
++					changed = true
++				} else {
++					next = append(next, j)
++				}
++			}
++			delete(waiting, key)
++			if changed {
++				slices.Sort(ready)
++			}
+ 		}
+-		if len(left) == len(wait) {
+-			return nil, fmt.Errorf("%s: %w", left[0].b.name, why)
++		ready = next
++	}
++	if len(blocked) > 0 {
++		first, last := len(all), -1
++		for i := range blocked {
++			first, last = min(first, i), max(last, i)
+ 		}
+-		wait = left
++		return nil, fmt.Errorf("%s: %w", all[first].b.name, blocked[last])
+ 	}
+ 	if len(all) == 0 {
+ 		return nil, errors.New("no bundle files given")
+@@ -90121,6 +90155,36 @@
+ 
+ var errBundleBase = errors.New("the base of a delta bundle is not among the files")
+ 
++// bundleBaseKey binds the exact native dependency. A nil kind is a
++// snapshot descriptor; typed generation roots also bind their kind and number.
++type bundleBaseKey struct {
++	kind   *rootKind
++	id     string
++	gen    uint64
++	commit [32]byte
++}
++
++type bundleBaseWait struct{ key bundleBaseKey }
++
++func (e *bundleBaseWait) Error() string {
++	if e.key.kind == nil {
++		return fmt.Sprintf("%s: snapshot %s", errBundleBase, e.key.id)
++	}
++	return fmt.Sprintf("%s: %s generation %d", errBundleBase, e.key.id, e.key.gen)
++}
++func (e *bundleBaseWait) Unwrap() error { return errBundleBase }
++
++func bundleAddedKey(r any) bundleBaseKey {
++	switch x := r.(type) {
++	case *bundleSnap:
++		return bundleBaseKey{id: x.d.SnapshotID, commit: sha256.Sum256(x.frame)}
++	case *bundleRoot:
++		return bundleBaseKey{kind: x.kind, id: x.id, gen: x.gen, commit: x.commit}
++	default:
++		panic("unrecognized native bundle root")
++	}
++}
++
+ // checkSum compares the SHA-256 at the end of the file with that of everything before it.
+ func (b *bundleFile) checkSum(buf []byte) error {
+ 	fi, err := b.f.Stat()
+@@ -90188,7 +90252,7 @@
+ 			return nil, err
+ 		}
+ 		if base = v.snaps[h.baseID]; base == nil || sha256.Sum256(base.frame) != h.baseSHA {
+-			return nil, fmt.Errorf("%w: snapshot %s", errBundleBase, h.baseID)
++			return nil, &bundleBaseWait{bundleBaseKey{id: h.baseID, commit: h.baseSHA}}
+ 		}
+ 		descLen, manifests, chunks, refs, foot = h.descLen, h.manifests, h.chunks, true, deltaFooterMagic
+ 		if h.version == deltaChangesVersion {
+@@ -90285,7 +90349,7 @@
+ 			return nil, bundleErr("the base is not older than the generation")
+ 		}
+ 		if base := v.root(r.kind, r.id, h.baseGen); base == nil || base.commit != h.baseCommit {
+-			return nil, fmt.Errorf("%w: %s generation %d", errBundleBase, r.id, h.baseGen)
++			return nil, &bundleBaseWait{bundleBaseKey{kind: r.kind, id: r.id, gen: h.baseGen, commit: h.baseCommit}}
+ 		}
+ 	}
+ 	if old := v.root(r.kind, r.id, r.gen); old != nil && old.commit != r.commit {
