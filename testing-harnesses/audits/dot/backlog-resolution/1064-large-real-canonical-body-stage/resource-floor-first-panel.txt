@@ -1,0 +1,5 @@
+=== RUN   TestBacklogLargeCanonPipe1064
+    zeros3_backlog_largecanonpipe1064_test.go:93: largecanonpipe1064 admission refused: the store's filesystem is at its free-space floor: no space left on device (294846464 bytes free, 0 admitted in flight, 280243712 requested, floor 52257013)
+    zeros3_backlog_largecanonpipe1064_test.go:94: ordinary native space reserve denied; no floor override
+--- SKIP: TestBacklogLargeCanonPipe1064 (0.14s)
+PASS

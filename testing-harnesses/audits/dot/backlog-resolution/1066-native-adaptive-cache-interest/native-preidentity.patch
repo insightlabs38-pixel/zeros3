@@ -1,0 +1,234 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -208215,17 +208215,166 @@
+ 	orders  map[string]buildFile
+ }
+ 
++// buildNamedFile records one candidate file directory entry.
++type buildNamedFile struct {
++	dir  uint64
++	name string
++	ino  uint64
++}
++
++type buildInterest struct {
++	dirs    map[string]uint64
++	names   map[uint64]string
++	entries []buildNamedFile
++	want    map[uint64]bool
++}
++
++// buildScanAdaptive uses a cheap, conservative root-level evidence gate.
++// The ordinary full scan is retained for small, dedicated or uncertain trees.
++// Probe only direct foreign entries, not every unrelated subtree.
++func (v *ftView) buildScanAdaptive(files int64) (*buildView, error) {
++	if files < 2048 {
++		return v.buildScan()
++	}
++	threshold := max(int64(256), files/4)
++	var foreign int64
++	var dirs []uint64
++	prefix := ftKey(ftRootIno, ftKindEntry)
++	it := v.iter(prefix)
++	for it.next() {
++		if !strings.HasPrefix(it.key, prefix) {
++			break
++		}
++		typ, child, err := ftDecodeEntry(it.val)
++		if err != nil {
++			return nil, err
++		}
++		if typ == ftFile {
++			foreign++
++		}
++		if typ != ftDir {
++			continue
++		}
++		name := it.key[9:]
++		if name == buildOrderDir {
++			continue
++		}
++		var hexByte [1]byte
++		if len(name) == 2 {
++			if _, e := hex.Decode(hexByte[:], []byte(name)); e == nil {
++				continue
++			}
++		}
++		dirs = append(dirs, child)
++	}
++	if err := it.err(); err != nil {
++		return nil, err
++	}
++	for _, ino := range dirs {
++		if foreign >= threshold {
++			break
++		}
++		prefix = ftKey(ino, ftKindEntry)
++		it = v.iter(prefix)
++		for foreign < threshold && it.next() {
++			if !strings.HasPrefix(it.key, prefix) {
++				break
++			}
++			typ, _, err := ftDecodeEntry(it.val)
++			if err != nil {
++				return nil, err
++			}
++			if typ == ftFile {
++				foreign++
++			}
++		}
++		if err := it.err(); err != nil {
++			return nil, err
++		}
++	}
++	if foreign < threshold {
++		return v.buildScan()
++	}
++	interest, err := v.buildInterests()
++	if err != nil {
++		return nil, err
++	}
++	return v.buildScanFor(interest)
++}
++
++// buildInterests resolves possible cache names prior to the full validated scan.
++// Root name resolution and file-kind checks remain the same as buildScan.
++func (v *ftView) buildInterests() (*buildInterest, error) {
++	b := &buildInterest{dirs: map[string]uint64{}, names: map[uint64]string{}, want: map[uint64]bool{}}
++	prefix := ftKey(ftRootIno, ftKindEntry)
++	it := v.iter(prefix)
++	for it.next() {
++		if !strings.HasPrefix(it.key, prefix) {
++			break
++		}
++		typ, child, err := ftDecodeEntry(it.val)
++		if err != nil {
++			return nil, err
++		}
++		name := it.key[9:]
++		if typ == ftDir && (len(name) == 2 || name == buildOrderDir) {
++			b.names[child], b.dirs[name] = name, child
++		}
++	}
++	if err := it.err(); err != nil {
++		return nil, err
++	}
++	for _, ino := range slices.Sorted(maps.Keys(b.names)) {
++		dir := b.names[ino]
++		prefix = ftKey(ino, ftKindEntry)
++		it = v.iter(prefix)
++		for it.next() {
++			if !strings.HasPrefix(it.key, prefix) {
++				break
++			}
++			typ, child, err := ftDecodeEntry(it.val)
++			if err != nil {
++				return nil, err
++			}
++			if typ != ftFile {
++				continue
++			}
++			name := it.key[9:]
++			if dir != buildOrderDir {
++				var id [32]byte
++				if len(name) != 66 || name[:2] != dir || name[64] != '-' || strings.ToLower(name) != name {
++					continue
++				}
++				if _, err = hex.Decode(id[:], []byte(name[:64])); err != nil || name[65] != 'a' && name[65] != 'd' {
++					continue
++				}
++			}
++			b.want[child] = true
++			b.entries = append(b.entries, buildNamedFile{ino, name, child})
++		}
++		if err := it.err(); err != nil {
++			return nil, err
++		}
++	}
++	return b, nil
++}
++
+ // buildScan reads the whole map once.
+-func (v *ftView) buildScan() (*buildView, error) {
++func (v *ftView) buildScan() (*buildView, error) { return v.buildScanFor(nil) }
++
++// buildScanFor always decodes all the ordinary inode, entry and applicable
++// extent rows. Interest only controls which decoded files are retained.
++func (v *ftView) buildScanFor(interest *buildInterest) (*buildView, error) {
+ 	files := map[uint64]*buildFile{}
+-	type named struct {
+-		dir  uint64
+-		name string
+-		ino  uint64
+-	}
++
+ 	b := &buildView{map[string]uint64{}, map[[32]byte]buildFile{}, map[[32]byte]buildFile{}, map[string]buildFile{}}
+ 	names := map[uint64]string{}
+-	var entries []named
++	var entries []buildNamedFile
++	var active uint64
++	regular := false
++	if interest != nil {
++		names, b.dirs, entries = interest.names, interest.dirs, interest.entries
++	}
+ 	it := v.iter("")
+ 	for it.next() {
+ 		ino := ftKeyIno(it.key)
+@@ -208235,7 +208384,10 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if in.typ == ftFile {
++			if interest != nil {
++				active, regular = ino, in.typ == ftFile
++			}
++			if in.typ == ftFile && (interest == nil || interest.want[ino]) {
+ 				files[ino] = &buildFile{size: in.size, used: in.sec}
+ 			}
+ 		case ftKindEntry:
+@@ -208243,19 +208395,24 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			if interest != nil {
++				continue
++			}
+ 			name := it.key[9:]
+ 			if ino == ftRootIno && typ == ftDir && (len(name) == 2 || name == buildOrderDir) {
+ 				names[child], b.dirs[name] = name, child
+ 			} else if ino != ftRootIno && typ == ftFile {
+-				entries = append(entries, named{ino, name, child})
++				entries = append(entries, buildNamedFile{ino, name, child})
+ 			}
+ 		case ftKindExtent:
+-			if f := files[ino]; f != nil {
++			if f := files[ino]; f != nil || (interest != nil && regular && ino == active) {
+ 				e, err := ftDecodeExtent(it.key, it.val)
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				f.ext = append(f.ext, e)
++				if f != nil {
++					f.ext = append(f.ext, e)
++				}
+ 			}
+ 		}
+ 	}
+@@ -208328,7 +208485,7 @@
+ // buildIndex lists what generation r offers, the actions that job used last first.
+ func (s *Store) buildIndex(r *FileTreeReader, job string) (*buildSet, error) {
+ 	defer s.beginRead()()
+-	b, err := r.st.view.buildScan()
++	b, err := r.st.view.buildScanAdaptive(r.root.Counts.Files)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -208538,7 +208695,7 @@
+ 
+ // buildMerge applies a commit to the working state. It changes nothing if an output is unknown.
+ func (t *FileTree) buildMerge(job string, set *buildSet, exts [][]ftExt, trim time.Duration, res *BuildCommit) error {
+-	b, err := t.st.view.buildScan()
++	b, err := t.st.view.buildScanAdaptive(t.counts.Files)
+ 	if err != nil {
+ 		return err
+ 	}

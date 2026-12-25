@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "config": {
+    "mediaType": "application/vnd.oci.image.config.v1+json",
+    "digest": "sha256:98f9bb5782a822b7a796239bc6f7d3d649566e92eaa07bdd0ba0abbd7539b634",
+    "size": 6715
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200",
+      "size": 28253783
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:21ff4e041fa993ea35ea558c0d0783fb437633975d687cb2d714d11efeb38169",
+      "size": 3310
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:cc47635974ae4b586f273eb7cc56676c81b742cc6d2bec0e1e69496749c9847b",
+      "size": 51311606
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:6f708f0e62c1c673baa71af0a1dca281e4132ffe0a54caf100c31fd5b2f92389",
+      "size": 1713049
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:a2d57af1fc400d862562c5903536c9449853363937c899bd13d7e7730fb61a0c",
+      "size": 447
+    }
+  ],
+  "annotations": {
+    "com.docker.official-images.bashbrew.arch": "amd64",
+    "org.opencontainers.image.base.digest": "sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b",
+    "org.opencontainers.image.base.name": "debian:bookworm-slim",
+    "org.opencontainers.image.created": "2026-12-19T02:44:45Z",
+    "org.opencontainers.image.revision": "b2c4882ec26580c99b471818debd76e04aac40d7",
+    "org.opencontainers.image.source": "https://github.com/nodejs/docker-node.git#b2c4882ec26580c99b471818debd76e04aac40d7:24/bookworm-slim",
+    "org.opencontainers.image.url": "https://hub.docker.com/_/node",
+    "org.opencontainers.image.version": "24-bookworm-slim"
+  }
+}

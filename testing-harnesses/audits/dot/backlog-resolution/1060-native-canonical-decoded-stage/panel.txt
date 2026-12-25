@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCanonPipe1060
+=== RUN   TestBacklogCanonPipe1060/complete
+    zeros3_backlog_canonpipe1060_test.go:177: canonpipe1060 complete native original proof then staged expected-body commit bytes=5843968 chunks=69 ns=1451560332
+=== RUN   TestBacklogCanonPipe1060/cancel-before-proof
+    zeros3_backlog_canonpipe1060_test.go:130: canonpipe1060 cancelled after 5843968 decoded bytes, root absent before/after native GC, exact deep
+--- PASS: TestBacklogCanonPipe1060 (1.94s)
+    --- PASS: TestBacklogCanonPipe1060/complete (1.45s)
+    --- PASS: TestBacklogCanonPipe1060/cancel-before-proof (0.47s)
+PASS

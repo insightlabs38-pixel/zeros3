@@ -1,0 +1,1101 @@
+{
+  "reports": 20,
+  "manifest_sections": 256,
+  "layer_references": 864,
+  "unique_layer_descriptors": {
+    "blobs": 735,
+    "bytes": 30857648397
+  },
+  "eligible_linux_gzip_descriptors": {
+    "blobs": 409,
+    "bytes": 19307369127
+  },
+  "panels": [
+    {
+      "epoch": 0,
+      "all_seen": {
+        "blobs": 186,
+        "bytes": 9993030665
+      },
+      "current": {
+        "blobs": 186,
+        "bytes": 9993030665
+      },
+      "previously_seen": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "earlier_any_referenced_current": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "eligible_old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "eligible_old_only_two_samples": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_naive": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "excluded_non_linux_or_media": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "old_only_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "old_only_two_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cross_family_current_shared": {
+        "blobs": 24,
+        "bytes": 1091196031
+      },
+      "per_family": {
+        "golang:latest": {
+          "current": {
+            "blobs": 83,
+            "bytes": 7167009683
+          },
+          "old_only_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 0,
+            "bytes": 0
+          }
+        },
+        "python:3.14-slim": {
+          "current": {
+            "blobs": 48,
+            "bytes": 363759673
+          },
+          "old_only_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 0,
+            "bytes": 0
+          }
+        },
+        "node:24-bookworm-slim": {
+          "current": {
+            "blobs": 21,
+            "bytes": 256908636
+          },
+          "old_only_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 0,
+            "bytes": 0
+          }
+        },
+        "debian:bookworm-slim": {
+          "current": {
+            "blobs": 10,
+            "bytes": 153418498
+          },
+          "old_only_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 0,
+            "bytes": 0
+          }
+        },
+        "buildpack-deps:trixie": {
+          "current": {
+            "blobs": 48,
+            "bytes": 3143130206
+          },
+          "old_only_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 0,
+            "bytes": 0
+          }
+        }
+      }
+    },
+    {
+      "epoch": 1,
+      "all_seen": {
+        "blobs": 369,
+        "bytes": 16907634652
+      },
+      "current": {
+        "blobs": 186,
+        "bytes": 9926682446
+      },
+      "previously_seen": {
+        "blobs": 186,
+        "bytes": 9993030665
+      },
+      "earlier_any_referenced_current": {
+        "blobs": 3,
+        "bytes": 3012078459
+      },
+      "eligible_old_only": {
+        "blobs": 102,
+        "bytes": 4815546685
+      },
+      "eligible_old_only_two_samples": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_naive": {
+        "blobs": 102,
+        "bytes": 4815546685
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "excluded_non_linux_or_media": {
+        "blobs": 81,
+        "bytes": 2165405521
+      },
+      "old_only_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "old_only_two_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cross_family_current_shared": {
+        "blobs": 24,
+        "bytes": 1091443845
+      },
+      "per_family": {
+        "golang:latest": {
+          "current": {
+            "blobs": 83,
+            "bytes": 7094703683
+          },
+          "old_only_family": {
+            "blobs": 42,
+            "bytes": 2163798859
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 42,
+            "bytes": 2163798859
+          }
+        },
+        "python:3.14-slim": {
+          "current": {
+            "blobs": 48,
+            "bytes": 364283064
+          },
+          "old_only_family": {
+            "blobs": 32,
+            "bytes": 346232479
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 32,
+            "bytes": 346232479
+          }
+        },
+        "node:24-bookworm-slim": {
+          "current": {
+            "blobs": 21,
+            "bytes": 257596522
+          },
+          "old_only_family": {
+            "blobs": 15,
+            "bytes": 249101390
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 15,
+            "bytes": 249101390
+          }
+        },
+        "debian:bookworm-slim": {
+          "current": {
+            "blobs": 10,
+            "bytes": 153481564
+          },
+          "old_only_family": {
+            "blobs": 5,
+            "bytes": 141614908
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 5,
+            "bytes": 141614908
+          }
+        },
+        "buildpack-deps:trixie": {
+          "current": {
+            "blobs": 48,
+            "bytes": 3148061458
+          },
+          "old_only_family": {
+            "blobs": 32,
+            "bytes": 3005995080
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 32,
+            "bytes": 3005995080
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "all_seen": {
+        "blobs": 552,
+        "bytes": 23859576253
+      },
+      "current": {
+        "blobs": 186,
+        "bytes": 9964020060
+      },
+      "previously_seen": {
+        "blobs": 369,
+        "bytes": 16907634652
+      },
+      "earlier_any_referenced_current": {
+        "blobs": 3,
+        "bytes": 3012078459
+      },
+      "eligible_old_only": {
+        "blobs": 204,
+        "bytes": 9638412206
+      },
+      "eligible_old_only_two_samples": {
+        "blobs": 102,
+        "bytes": 4815546685
+      },
+      "family_only_naive": {
+        "blobs": 204,
+        "bytes": 9638412206
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "excluded_non_linux_or_media": {
+        "blobs": 162,
+        "bytes": 4257143987
+      },
+      "old_only_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "old_only_two_reappear_next": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cross_family_current_shared": {
+        "blobs": 24,
+        "bytes": 1091570138
+      },
+      "per_family": {
+        "golang:latest": {
+          "current": {
+            "blobs": 83,
+            "bytes": 7130052150
+          },
+          "old_only_family": {
+            "blobs": 84,
+            "bytes": 4328910893
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 84,
+            "bytes": 4328910893
+          }
+        },
+        "python:3.14-slim": {
+          "current": {
+            "blobs": 48,
+            "bytes": 364630121
+          },
+          "old_only_family": {
+            "blobs": 64,
+            "bytes": 693010107
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 64,
+            "bytes": 693010107
+          }
+        },
+        "node:24-bookworm-slim": {
+          "current": {
+            "blobs": 21,
+            "bytes": 257672568
+          },
+          "old_only_family": {
+            "blobs": 30,
+            "bytes": 498894644
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 30,
+            "bytes": 498894644
+          }
+        },
+        "debian:bookworm-slim": {
+          "current": {
+            "blobs": 10,
+            "bytes": 153489901
+          },
+          "old_only_family": {
+            "blobs": 10,
+            "bytes": 283292882
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 10,
+            "bytes": 283292882
+          }
+        },
+        "buildpack-deps:trixie": {
+          "current": {
+            "blobs": 48,
+            "bytes": 3149745458
+          },
+          "old_only_family": {
+            "blobs": 64,
+            "bytes": 6016943556
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 64,
+            "bytes": 6016943556
+          }
+        }
+      }
+    },
+    {
+      "epoch": 3,
+      "all_seen": {
+        "blobs": 735,
+        "bytes": 30857648397
+      },
+      "current": {
+        "blobs": 186,
+        "bytes": 10010150603
+      },
+      "previously_seen": {
+        "blobs": 552,
+        "bytes": 23859576253
+      },
+      "earlier_any_referenced_current": {
+        "blobs": 3,
+        "bytes": 3012078459
+      },
+      "eligible_old_only": {
+        "blobs": 306,
+        "bytes": 14464423436
+      },
+      "eligible_old_only_two_samples": {
+        "blobs": 204,
+        "bytes": 9638412206
+      },
+      "family_only_naive": {
+        "blobs": 306,
+        "bytes": 14464423436
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "excluded_non_linux_or_media": {
+        "blobs": 243,
+        "bytes": 6383074358
+      },
+      "cross_family_current_shared": {
+        "blobs": 24,
+        "bytes": 1093194652
+      },
+      "per_family": {
+        "golang:latest": {
+          "current": {
+            "blobs": 83,
+            "bytes": 7165348018
+          },
+          "old_only_family": {
+            "blobs": 126,
+            "bytes": 6495194524
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 126,
+            "bytes": 6495194524
+          }
+        },
+        "python:3.14-slim": {
+          "current": {
+            "blobs": 48,
+            "bytes": 366402848
+          },
+          "old_only_family": {
+            "blobs": 96,
+            "bytes": 1040133374
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 96,
+            "bytes": 1040133374
+          }
+        },
+        "node:24-bookworm-slim": {
+          "current": {
+            "blobs": 21,
+            "bytes": 258073107
+          },
+          "old_only_family": {
+            "blobs": 45,
+            "bytes": 748763943
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 45,
+            "bytes": 748763943
+          }
+        },
+        "debian:bookworm-slim": {
+          "current": {
+            "blobs": 10,
+            "bytes": 153555805
+          },
+          "old_only_family": {
+            "blobs": 15,
+            "bytes": 424979193
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 15,
+            "bytes": 424979193
+          }
+        },
+        "buildpack-deps:trixie": {
+          "current": {
+            "blobs": 48,
+            "bytes": 3159965477
+          },
+          "old_only_family": {
+            "blobs": 96,
+            "bytes": 9029562416
+          },
+          "false_cold_current_other_family": {
+            "blobs": 0,
+            "bytes": 0
+          },
+          "global_old_only_contribution": {
+            "blobs": 96,
+            "bytes": 9029562416
+          }
+        }
+      }
+    }
+  ],
+  "staggered_events": [
+    {
+      "date": "2026-09-22T22:53:21.000-07:00",
+      "family": "debian:bookworm-slim",
+      "known_families": 1,
+      "epoch": 0,
+      "current": {
+        "blobs": 10,
+        "bytes": 153418498
+      },
+      "old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-09-23T17:54:31.000-07:00",
+      "family": "node:24-bookworm-slim",
+      "known_families": 2,
+      "epoch": 0,
+      "current": {
+        "blobs": 28,
+        "bytes": 321881447
+      },
+      "old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-09-29T10:53:48.000-07:00",
+      "family": "python:3.14-slim",
+      "known_families": 3,
+      "epoch": 0,
+      "current": {
+        "blobs": 76,
+        "bytes": 685641120
+      },
+      "old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-09-29T23:53:48.000-07:00",
+      "family": "buildpack-deps:trixie",
+      "known_families": 4,
+      "epoch": 0,
+      "current": {
+        "blobs": 124,
+        "bytes": 3828771326
+      },
+      "old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-09-30T01:53:07.000-07:00",
+      "family": "golang:latest",
+      "known_families": 5,
+      "epoch": 0,
+      "current": {
+        "blobs": 186,
+        "bytes": 9993030665
+      },
+      "old_only": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-10-28T13:46:41.000-07:00",
+      "family": "buildpack-deps:trixie",
+      "known_families": 5,
+      "epoch": 1,
+      "current": {
+        "blobs": 207,
+        "bytes": 11000712261
+      },
+      "old_only": {
+        "blobs": 11,
+        "bytes": 2003244736
+      },
+      "family_only_false_cold": {
+        "blobs": 21,
+        "bytes": 1002750344
+      },
+      "new_transition_false_cold": {
+        "blobs": 21,
+        "bytes": 1002750344
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-10-28T17:56:14.000-07:00",
+      "family": "node:24-bookworm-slim",
+      "known_families": 5,
+      "epoch": 1,
+      "current": {
+        "blobs": 210,
+        "bytes": 11089845834
+      },
+      "old_only": {
+        "blobs": 23,
+        "bytes": 2163900439
+      },
+      "family_only_false_cold": {
+        "blobs": 24,
+        "bytes": 1091196031
+      },
+      "new_transition_false_cold": {
+        "blobs": 3,
+        "bytes": 88445687
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-10-29T01:54:13.000-07:00",
+      "family": "golang:latest",
+      "known_families": 5,
+      "epoch": 1,
+      "current": {
+        "blobs": 189,
+        "bytes": 10014574218
+      },
+      "old_only": {
+        "blobs": 65,
+        "bytes": 4327699298
+      },
+      "family_only_false_cold": {
+        "blobs": 3,
+        "bytes": 88445687
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-10-29T16:46:27.000-07:00",
+      "family": "python:3.14-slim",
+      "known_families": 5,
+      "epoch": 1,
+      "current": {
+        "blobs": 189,
+        "bytes": 10015097609
+      },
+      "old_only": {
+        "blobs": 97,
+        "bytes": 4673931777
+      },
+      "family_only_false_cold": {
+        "blobs": 3,
+        "bytes": 88445687
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-10-30T04:55:09.000-07:00",
+      "family": "debian:bookworm-slim",
+      "known_families": 5,
+      "epoch": 1,
+      "current": {
+        "blobs": 186,
+        "bytes": 9926682446
+      },
+      "old_only": {
+        "blobs": 102,
+        "bytes": 4815546685
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-11-25T22:01:59.000-08:00",
+      "family": "debian:bookworm-slim",
+      "known_families": 5,
+      "epoch": 2,
+      "current": {
+        "blobs": 189,
+        "bytes": 10015169012
+      },
+      "old_only": {
+        "blobs": 104,
+        "bytes": 4868746430
+      },
+      "family_only_false_cold": {
+        "blobs": 3,
+        "bytes": 88478229
+      },
+      "new_transition_false_cold": {
+        "blobs": 3,
+        "bytes": 88478229
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-11-28T10:55:50.000-08:00",
+      "family": "node:24-bookworm-slim",
+      "known_families": 5,
+      "epoch": 2,
+      "current": {
+        "blobs": 186,
+        "bytes": 9926759289
+      },
+      "old_only": {
+        "blobs": 119,
+        "bytes": 5118539684
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-11-28T10:55:53.000-08:00",
+      "family": "python:3.14-slim",
+      "known_families": 5,
+      "epoch": 2,
+      "current": {
+        "blobs": 186,
+        "bytes": 9927106346
+      },
+      "old_only": {
+        "blobs": 151,
+        "bytes": 5465317312
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-11-29T01:55:19.000-08:00",
+      "family": "golang:latest",
+      "known_families": 5,
+      "epoch": 2,
+      "current": {
+        "blobs": 207,
+        "bytes": 10965420429
+      },
+      "old_only": {
+        "blobs": 172,
+        "bytes": 6627463730
+      },
+      "family_only_false_cold": {
+        "blobs": 21,
+        "bytes": 1002965616
+      },
+      "new_transition_false_cold": {
+        "blobs": 21,
+        "bytes": 1002965616
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-11-29T20:56:20.000-08:00",
+      "family": "buildpack-deps:trixie",
+      "known_families": 5,
+      "epoch": 2,
+      "current": {
+        "blobs": 186,
+        "bytes": 9964020060
+      },
+      "old_only": {
+        "blobs": 204,
+        "bytes": 9638412206
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-12-20T03:55:14.000-08:00",
+      "family": "golang:latest",
+      "known_families": 5,
+      "epoch": 3,
+      "current": {
+        "blobs": 207,
+        "bytes": 11002400297
+      },
+      "old_only": {
+        "blobs": 225,
+        "bytes": 10801611468
+      },
+      "family_only_false_cold": {
+        "blobs": 21,
+        "bytes": 1003084369
+      },
+      "new_transition_false_cold": {
+        "blobs": 21,
+        "bytes": 1003084369
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-12-21T08:57:12.000-08:00",
+      "family": "debian:bookworm-slim",
+      "known_families": 5,
+      "epoch": 3,
+      "current": {
+        "blobs": 210,
+        "bytes": 11090951970
+      },
+      "old_only": {
+        "blobs": 227,
+        "bytes": 10854812010
+      },
+      "family_only_false_cold": {
+        "blobs": 24,
+        "bytes": 1091570138
+      },
+      "new_transition_false_cold": {
+        "blobs": 3,
+        "bytes": 88485769
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-12-23T12:58:11.000-08:00",
+      "family": "python:3.14-slim",
+      "known_families": 5,
+      "epoch": 3,
+      "current": {
+        "blobs": 210,
+        "bytes": 11092724697
+      },
+      "old_only": {
+        "blobs": 259,
+        "bytes": 11201935277
+      },
+      "family_only_false_cold": {
+        "blobs": 24,
+        "bytes": 1091570138
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-12-24T04:58:21.000-08:00",
+      "family": "buildpack-deps:trixie",
+      "known_families": 5,
+      "epoch": 3,
+      "current": {
+        "blobs": 189,
+        "bytes": 10098245348
+      },
+      "old_only": {
+        "blobs": 291,
+        "bytes": 14214554137
+      },
+      "family_only_false_cold": {
+        "blobs": 3,
+        "bytes": 88485769
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "date": "2026-12-24T09:57:22.000-08:00",
+      "family": "node:24-bookworm-slim",
+      "known_families": 5,
+      "epoch": 3,
+      "current": {
+        "blobs": 186,
+        "bytes": 10010150603
+      },
+      "old_only": {
+        "blobs": 306,
+        "bytes": 14464423436
+      },
+      "family_only_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "new_transition_false_cold": {
+        "blobs": 0,
+        "bytes": 0
+      },
+      "cold_reappears_later": {
+        "blobs": 0,
+        "bytes": 0
+      }
+    }
+  ]
+}

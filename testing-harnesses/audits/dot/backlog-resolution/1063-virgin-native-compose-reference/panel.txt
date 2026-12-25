@@ -1,0 +1,67 @@
+=== RUN   TestBacklogVirginCompose1063
+=== RUN   TestBacklogVirginCompose1063/0
+    zeros3_backlog_virgincompose1063_test.go:33: source wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 bytes=5513744
+    zeros3_backlog_virgincompose1063_test.go:33: source wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e bytes=5574809
+    zeros3_backlog_virgincompose1063_test.go:127: virgincompose1063 migration family=0 admitted=1 records=2 byform=map[delta:1 pin:1] added=34916 cdc=2332812 ns=439547824
+    zeros3_backlog_virgincompose1063_test.go:134: settled baseline ordinary={total:9577814 payload:0} delta={total:5562799 payload:32030} records=2 byform=map[delta:1 pin:1]
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 form=cdc bases=[] added=0 cdc=1157469 reason=no admissible exact representation
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e form=delta bases=[602461a07c1a] added=34916 cdc=1175343 reason=
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=0 key=1 arm=ordinary path=ordinary
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=0 source=1 form=delta chunks=20 view_ordinary bytes=1776404 reused=1776404 original_chunk_bytes=1776404 new_chunk_identity_bytes=0 ns=9935391
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=0 key=1 mode=ordinary before_total=9577814 after_total=9578870 added_total=1056 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:248: virgincompose1063 direct source=1 target_len=1776404 envelope=288 record=248 source_depth=1 prospective_price_lowerbound=6282 need=5253
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=0 key=1 arm=delta path=direct-archive-reference
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=0 source=1 form=delta chunks=20 view_delta bytes=1776404 reused=0 original_chunk_bytes=1776404 new_chunk_identity_bytes=0 ns=35175760
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=0 key=1 mode=delta before_total=5562799 after_total=5564404 added_total=1605 before_chunkfiles=32030 after_chunkfiles=32318 added_chunkfiles=288
+    zeros3_backlog_virgincompose1063_test.go:317: virgincompose1063 family=0 delta_targets=1
+=== RUN   TestBacklogVirginCompose1063/1
+    zeros3_backlog_virgincompose1063_test.go:33: source elf116-corpus/zstd-1.5.5.elf sha=d49a782af28e19a51fa982b2e4fd5d56a0f70a415e87a94e310aa41d110b135a bytes=996792
+    zeros3_backlog_virgincompose1063_test.go:33: source elf116-corpus/zstd-1.5.6.elf sha=8b0274b3dea2285375ce984def8e0eb921b310f00c72b8f19c4167a773b93725 bytes=1037544
+    zeros3_backlog_virgincompose1063_test.go:33: source elf116-corpus/zstd-1.5.7.elf sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a bytes=1042376
+    zeros3_backlog_virgincompose1063_test.go:127: virgincompose1063 migration family=1 admitted=2 records=3 byform=map[delta:2 pin:1] added=246878 cdc=1223105 ns=2059358130
+    zeros3_backlog_virgincompose1063_test.go:134: settled baseline ordinary={total:798047 payload:0} delta={total:653278 payload:244154} records=3 byform=map[delta:2 pin:1]
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=d49a782af28e19a51fa982b2e4fd5d56a0f70a415e87a94e310aa41d110b135a form=cdc bases=[] added=0 cdc=383740 reason=no admissible exact representation
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=8b0274b3dea2285375ce984def8e0eb921b310f00c72b8f19c4167a773b93725 form=delta bases=[d49a782af28e] added=136407 cdc=402160 reason=
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=1 key=1 arm=ordinary path=ordinary
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=1 source=1 form=delta chunks=5 view_ordinary bytes=300392 reused=300392 original_chunk_bytes=300392 new_chunk_identity_bytes=0 ns=4351922
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=1 key=1 mode=ordinary before_total=798047 after_total=798563 added_total=516 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:248: virgincompose1063 direct source=1 target_len=300392 envelope=127 record=246 source_depth=1 prospective_price_lowerbound=65058 need=5072
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=1 key=1 arm=delta path=direct-archive-reference
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=1 source=1 form=delta chunks=5 view_delta bytes=300392 reused=0 original_chunk_bytes=300392 new_chunk_identity_bytes=0 ns=40987759
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=1 key=1 mode=delta before_total=653278 after_total=654180 added_total=902 before_chunkfiles=244154 after_chunkfiles=244281 added_chunkfiles=127
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a form=delta bases=[8b0274b3dea2] added=110471 cdc=437205 reason=
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=1 key=2 arm=ordinary path=ordinary
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=1 source=2 form=delta chunks=4 view_ordinary bytes=242196 reused=242196 original_chunk_bytes=242196 new_chunk_identity_bytes=0 ns=3008614
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=1 key=2 mode=ordinary before_total=798563 after_total=799043 added_total=480 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=1 key=2 arm=delta path=held-depth
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=1 source=2 form=delta chunks=4 view_delta bytes=242196 reused=0 original_chunk_bytes=242196 new_chunk_identity_bytes=0 ns=31021983
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=1 key=2 mode=delta before_total=654180 after_total=763370 added_total=109190 before_chunkfiles=244281 after_chunkfiles=244281 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:317: virgincompose1063 family=1 delta_targets=2
+=== RUN   TestBacklogVirginCompose1063/2
+    zeros3_backlog_virgincompose1063_test.go:33: source dex111-corpus/loop-20300.dex sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e bytes=7853232
+    zeros3_backlog_virgincompose1063_test.go:33: source dex111-corpus/loop-20301.dex sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b bytes=7856388
+    zeros3_backlog_virgincompose1063_test.go:33: source dex111-corpus/loop-20302.dex sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 bytes=7857284
+    zeros3_backlog_virgincompose1063_test.go:127: virgincompose1063 migration family=2 admitted=2 records=3 byform=map[delta:2 pin:1] added=1149287 cdc=7473282 ns=10206169768
+    zeros3_backlog_virgincompose1063_test.go:134: settled baseline ordinary={total:21672155 payload:0} delta={total:9018894 payload:1135674} records=3 byform=map[delta:2 pin:1]
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e form=cdc bases=[] added=0 cdc=2530428 reason=no admissible exact representation
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b form=delta bases=[c8117f990124] added=666334 cdc=2356192 reason=
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=2 key=1 arm=ordinary path=ordinary
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=2 source=1 form=delta chunks=32 view_ordinary bytes=2287663 reused=2287663 original_chunk_bytes=2287663 new_chunk_identity_bytes=0 ns=18908100
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=2 key=1 mode=ordinary before_total=21672155 after_total=21673644 added_total=1489 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:248: virgincompose1063 direct source=1 target_len=2287663 envelope=418 record=249 source_depth=1 prospective_price_lowerbound=15010 need=5398
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=2 key=1 arm=delta path=direct-archive-reference
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=2 source=1 form=delta chunks=32 view_delta bytes=2287663 reused=0 original_chunk_bytes=2287663 new_chunk_identity_bytes=0 ns=90359115
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=2 key=1 mode=delta before_total=9018894 after_total=9021063 added_total=2169 before_chunkfiles=1135674 after_chunkfiles=1136092 added_chunkfiles=418
+    zeros3_backlog_virgincompose1063_test.go:138: plan sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 form=delta bases=[122a304a0d40] added=482953 cdc=2586662 reason=
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=2 key=2 arm=ordinary path=ordinary
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=2 source=2 form=delta chunks=35 view_ordinary bytes=3022785 reused=3022785 original_chunk_bytes=3022785 new_chunk_identity_bytes=0 ns=14473141
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=2 key=2 mode=ordinary before_total=21673644 after_total=21675241 added_total=1597 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:261: virgincompose1063 actual_path family=2 key=2 arm=delta path=held-depth
+    zeros3_backlog_virgincompose1063_test.go:280: virgincompose1063 family=2 source=2 form=delta chunks=35 view_delta bytes=3022785 reused=0 original_chunk_bytes=3022785 new_chunk_identity_bytes=0 ns=124999307
+    zeros3_backlog_virgincompose1063_test.go:292: settled physical family=2 key=2 mode=delta before_total=9021063 after_total=11901386 added_total=2880323 before_chunkfiles=1136092 after_chunkfiles=1136092 added_chunkfiles=0
+    zeros3_backlog_virgincompose1063_test.go:317: virgincompose1063 family=2 delta_targets=2
+--- PASS: TestBacklogVirginCompose1063 (17.88s)
+    --- PASS: TestBacklogVirginCompose1063/0 (0.86s)
+    --- PASS: TestBacklogVirginCompose1063/1 (4.54s)
+    --- PASS: TestBacklogVirginCompose1063/2 (12.48s)
+PASS

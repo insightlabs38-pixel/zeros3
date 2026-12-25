@@ -1,0 +1,11 @@
+=== RUN   TestBacklogOCIZstd1055
+    zeros3_backlog_ocizstd1055_test.go:53: ocizstd1055 native frames=75 skippable=2 blocks=[2 0 148 0] raw=2863042 plain=5843968 skeleton=22493 units=858959 parse_ns=524321046 replay_ns=331950534
+    zeros3_backlog_ocizstd1055_test.go:82: ocizstd1055 exact_tar_files=71
+=== RUN   TestBacklogOCIZstd1055/explicit-false
+    zeros3_backlog_ocizstd1055_test.go:142: ocizstd1055 native builder explicit=false accepted build_and_proof_ns=1787074409 canonical_read_ns=9274283 compressed_12_range_ns=273907424 rep_members=3 recipe=662
+=== RUN   TestBacklogOCIZstd1055/explicit-true
+    zeros3_backlog_ocizstd1055_test.go:142: ocizstd1055 native builder explicit=true accepted build_and_proof_ns=414079247 canonical_read_ns=12318314 compressed_12_range_ns=11031906 rep_members=2 recipe=514
+--- PASS: TestBacklogOCIZstd1055 (3.41s)
+    --- PASS: TestBacklogOCIZstd1055/explicit-false (2.08s)
+    --- PASS: TestBacklogOCIZstd1055/explicit-true (0.46s)
+PASS

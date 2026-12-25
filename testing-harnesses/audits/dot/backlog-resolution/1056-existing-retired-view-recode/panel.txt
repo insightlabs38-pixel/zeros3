@@ -1,0 +1,62 @@
+=== RUN   TestBacklogRetiredRecode1056
+=== RUN   TestBacklogRetiredRecode1056/0
+    zeros3_backlog_retiredrecode1056_test.go:30: source wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 bytes=5513744
+    zeros3_backlog_retiredrecode1056_test.go:30: source wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e bytes=5574809
+    zeros3_backlog_retiredrecode1056_test.go:124: retiredrecode1056 migration family=0 admitted=1 records=2 byform=map[delta:1 pin:1] added=34916 cdc=2332812 ns=1401613764
+    zeros3_backlog_retiredrecode1056_test.go:131: settled baseline ordinary={total:9577814 payload:0} delta={total:5562801 payload:32030} records=2 byform=map[delta:1 pin:1]
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 form=cdc bases=[] added=0 cdc=1157469 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e form=delta bases=[602461a07c1a] added=34916 cdc=1175343 reason=
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=0 source=1 form=delta chunks=20 view_ordinary bytes=1776404 reused=1776404 original_chunk_bytes=1776404 new_chunk_identity_bytes=0 ns=10272282
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=0 key=1 mode=ordinary before_total=9577814 after_total=9578870 added_total=1056 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=0 source=1 form=delta chunks=20 view_delta bytes=1776404 reused=0 original_chunk_bytes=1776404 new_chunk_identity_bytes=0 ns=14731662
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=0 key=1 mode=delta before_total=5562801 after_total=6746356 added_total=1183555 before_chunkfiles=32030 after_chunkfiles=32030 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:240: retiredrecode1056 view family=0 key=view-1 form=cdc bases=[] depth=0 cdc=329412 added=0 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:251: retiredrecode1056 family=0 views=1 plans=1 admitted_views=0 total_admitted=0 prior_total=6746356 after_total=6746356 reduction=0 ns=58637056
+    zeros3_backlog_retiredrecode1056_test.go:271: retiredrecode1056 family=0 delta_targets=1
+=== RUN   TestBacklogRetiredRecode1056/1
+    zeros3_backlog_retiredrecode1056_test.go:30: source elf116-corpus/zstd-1.5.5.elf sha=d49a782af28e19a51fa982b2e4fd5d56a0f70a415e87a94e310aa41d110b135a bytes=996792
+    zeros3_backlog_retiredrecode1056_test.go:30: source elf116-corpus/zstd-1.5.6.elf sha=8b0274b3dea2285375ce984def8e0eb921b310f00c72b8f19c4167a773b93725 bytes=1037544
+    zeros3_backlog_retiredrecode1056_test.go:30: source elf116-corpus/zstd-1.5.7.elf sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a bytes=1042376
+    zeros3_backlog_retiredrecode1056_test.go:124: retiredrecode1056 migration family=1 admitted=2 records=3 byform=map[delta:2 pin:1] added=246878 cdc=1223105 ns=786672474
+    zeros3_backlog_retiredrecode1056_test.go:131: settled baseline ordinary={total:798047 payload:0} delta={total:653277 payload:244154} records=3 byform=map[delta:2 pin:1]
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=d49a782af28e19a51fa982b2e4fd5d56a0f70a415e87a94e310aa41d110b135a form=cdc bases=[] added=0 cdc=383740 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=8b0274b3dea2285375ce984def8e0eb921b310f00c72b8f19c4167a773b93725 form=delta bases=[d49a782af28e] added=136407 cdc=402160 reason=
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=1 source=1 form=delta chunks=5 view_ordinary bytes=300392 reused=300392 original_chunk_bytes=300392 new_chunk_identity_bytes=0 ns=2551124
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=1 key=1 mode=ordinary before_total=798047 after_total=798563 added_total=516 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=1 source=1 form=delta chunks=5 view_delta bytes=300392 reused=0 original_chunk_bytes=300392 new_chunk_identity_bytes=0 ns=10678254
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=1 key=1 mode=delta before_total=653277 after_total=761022 added_total=107745 before_chunkfiles=244154 after_chunkfiles=244154 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a form=delta bases=[8b0274b3dea2] added=110471 cdc=437205 reason=
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=1 source=2 form=delta chunks=4 view_ordinary bytes=242196 reused=242196 original_chunk_bytes=242196 new_chunk_identity_bytes=0 ns=3024879
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=1 key=2 mode=ordinary before_total=798563 after_total=799043 added_total=480 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=1 source=2 form=delta chunks=4 view_delta bytes=242196 reused=0 original_chunk_bytes=242196 new_chunk_identity_bytes=0 ns=20816073
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=1 key=2 mode=delta before_total=761022 after_total=870212 added_total=109190 before_chunkfiles=244154 after_chunkfiles=244154 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:240: retiredrecode1056 view family=1 key=view-1 form=cdc bases=[] depth=0 cdc=107341 added=0 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:240: retiredrecode1056 view family=1 key=view-2 form=delta bases=[49222221756e] depth=1 cdc=108822 added=68117 reason=
+    zeros3_backlog_retiredrecode1056_test.go:251: retiredrecode1056 family=1 views=2 plans=2 admitted_views=1 total_admitted=1 prior_total=870212 after_total=829357 reduction=40855 ns=156594257
+    zeros3_backlog_retiredrecode1056_test.go:271: retiredrecode1056 family=1 delta_targets=2
+=== RUN   TestBacklogRetiredRecode1056/2
+    zeros3_backlog_retiredrecode1056_test.go:30: source dex111-corpus/loop-20300.dex sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e bytes=7853232
+    zeros3_backlog_retiredrecode1056_test.go:30: source dex111-corpus/loop-20301.dex sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b bytes=7856388
+    zeros3_backlog_retiredrecode1056_test.go:30: source dex111-corpus/loop-20302.dex sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 bytes=7857284
+    zeros3_backlog_retiredrecode1056_test.go:124: retiredrecode1056 migration family=2 admitted=2 records=3 byform=map[delta:2 pin:1] added=1149287 cdc=7473282 ns=10386188965
+    zeros3_backlog_retiredrecode1056_test.go:131: settled baseline ordinary={total:21672155 payload:0} delta={total:9018893 payload:1135674} records=3 byform=map[delta:2 pin:1]
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e form=cdc bases=[] added=0 cdc=2530428 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b form=delta bases=[c8117f990124] added=666334 cdc=2356192 reason=
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=2 source=1 form=delta chunks=32 view_ordinary bytes=2287663 reused=2287663 original_chunk_bytes=2287663 new_chunk_identity_bytes=0 ns=11907851
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=2 key=1 mode=ordinary before_total=21672155 after_total=21673644 added_total=1489 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=2 source=1 form=delta chunks=32 view_delta bytes=2287663 reused=0 original_chunk_bytes=2287663 new_chunk_identity_bytes=0 ns=78612473
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=2 key=1 mode=delta before_total=9018893 after_total=11200249 added_total=2181356 before_chunkfiles=1135674 after_chunkfiles=1135674 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:135: plan sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 form=delta bases=[122a304a0d40] added=482953 cdc=2586662 reason=
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=2 source=2 form=delta chunks=35 view_ordinary bytes=3022785 reused=3022785 original_chunk_bytes=3022785 new_chunk_identity_bytes=0 ns=15331055
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=2 key=2 mode=ordinary before_total=21673644 after_total=21675241 added_total=1597 before_chunkfiles=0 after_chunkfiles=0 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:202: retiredrecode1056 family=2 source=2 form=delta chunks=35 view_delta bytes=3022785 reused=0 original_chunk_bytes=3022785 new_chunk_identity_bytes=0 ns=121587656
+    zeros3_backlog_retiredrecode1056_test.go:214: settled physical family=2 key=2 mode=delta before_total=11200249 after_total=14080572 added_total=2880323 before_chunkfiles=1135674 after_chunkfiles=1135674 added_chunkfiles=0
+    zeros3_backlog_retiredrecode1056_test.go:240: retiredrecode1056 view family=2 key=view-1 form=cdc bases=[] depth=0 cdc=769694 added=0 reason=no admissible exact representation
+    zeros3_backlog_retiredrecode1056_test.go:240: retiredrecode1056 view family=2 key=view-2 form=delta bases=[fac8627837fa] depth=1 cdc=966655 added=783921 reason=
+    zeros3_backlog_retiredrecode1056_test.go:251: retiredrecode1056 family=2 views=2 plans=2 admitted_views=1 total_admitted=1 prior_total=14080572 after_total=11982732 reduction=2097840 ns=3968733545
+    zeros3_backlog_retiredrecode1056_test.go:271: retiredrecode1056 family=2 delta_targets=2
+--- PASS: TestBacklogRetiredRecode1056 (20.71s)
+    --- PASS: TestBacklogRetiredRecode1056/0 (1.83s)
+    --- PASS: TestBacklogRetiredRecode1056/1 (3.12s)
+    --- PASS: TestBacklogRetiredRecode1056/2 (15.76s)
+PASS

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "config": {
+    "mediaType": "application/vnd.oci.image.config.v1+json",
+    "digest": "sha256:ee52f16fac41ea9389b25dd115c127bd6be3d56281a87e5fcb6b23ec031dcbd0",
+    "size": 2118
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:b0a8c25fcc4a1bd6fb20746ceefa341604da76e8a8044eb166aa1ed4933a72c4",
+      "size": 49503992
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:698d49b613c78a19f8c2d838a0048c4fc6942f43eb91b6a85d83ed5b1696a360",
+      "size": 25619242
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:dd02494ead16a1ff24a4c73be11e5c9019b55a7e0ebf1eba25a4a363e9e48cc2",
+      "size": 68012946
+    },
+    {
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+      "digest": "sha256:b1f6b78086fc3a0080de98def43aec85e44468b25730b2fd3394925678353fec",
+      "size": 237546633
+    }
+  ],
+  "annotations": {
+    "com.docker.official-images.bashbrew.arch": "amd64",
+    "org.opencontainers.image.base.digest": "sha256:1d32756e550eb036b3b91b0bf4c36679d8a60626e365a7ce1b1f951637d3014a",
+    "org.opencontainers.image.base.name": "buildpack-deps:trixie-scm",
+    "org.opencontainers.image.created": "2026-12-19T04:14:17Z",
+    "org.opencontainers.image.revision": "5b1345eb26cb329b18b37ccd860f567f6eb9fa54",
+    "org.opencontainers.image.source": "https://github.com/docker-library/buildpack-deps.git#5b1345eb26cb329b18b37ccd860f567f6eb9fa54:debian/trixie",
+    "org.opencontainers.image.url": "https://hub.docker.com/_/buildpack-deps",
+    "org.opencontainers.image.version": "trixie"
+  }
+}
