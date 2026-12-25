@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107490,17 +107490,18 @@
+ 	// here only after the production representation walker tries CAS.
+ 	missing func([32]byte, int64) ([]byte, error)
+ 
+-	mu    sync.Mutex
+-	st    *packState // one locator snapshot for the whole request
+-	prs   map[int32]*packRunReader
+-	prOrd []int32
+-	bad   map[int32]bool
+-	pre   map[[32]byte][]byte // verified chunks fetched ahead
+-	preB  int
+-	last  [32]byte
+-	lastD []byte
+-	stats repReadStats
+-	codec repCodecTrace
++	mu     sync.Mutex
++	st     *packState // one locator snapshot for the whole request
++	prs    map[int32]*packRunReader
++	prOrd  []int32
++	bad    map[int32]bool
++	pre    map[[32]byte][]byte // verified chunks fetched ahead
++	preB   int
++	last   [32]byte
++	lastD  []byte
++	repeat *repRepeatCache
++	stats  repReadStats
++	codec  repCodecTrace
+ 	// rp plans offloaded chunks (DF164), built once; nil where nothing is offloaded.
+ 	rp   *remotePlanner
+ 	rpOK bool
+@@ -107554,6 +107555,7 @@
+ 	}
+ 	src.prs, src.prOrd, src.st = nil, nil, nil
+ 	src.pre, src.preB, src.lastD = nil, 0, nil
++	src.repeat = nil
+ }
+ 
+ func (src *storeRepSource) desc(id [32]byte) *repDesc {
+@@ -107883,6 +107885,69 @@
+ 	}
+ }
+ 
++// repRepeatCache retains a small request-local set of verified packed records
++// that have actually been demanded twice by isolated partial reads. It owns
++// those buffers: in particular a moved lastD is never available for reuse by
++// the single-record path. Admission history and retained bytes are both bounded.
++type repRepeatCache struct {
++	seen            map[[32]byte]bool
++	ring            [128][32]byte
++	at, used, bytes int
++	rows            []repRepeatRow
++}
++type repRepeatRow struct {
++	sum  [32]byte
++	data []byte
++}
++
++const repRepeatBytes = 4 << 20
++const repRepeatRows = 16
++
++func (r *repRepeatCache) get(sum [32]byte, length int64) []byte {
++	for i, row := range r.rows {
++		if row.sum != sum || int64(len(row.data)) != length {
++			continue
++		}
++		copy(r.rows[1:i+1], r.rows[:i])
++		r.rows[0] = row
++		return row.data
++	}
++	return nil
++}
++func (r *repRepeatCache) observe(sum [32]byte) bool {
++	if r.seen[sum] {
++		return true
++	}
++	if r.seen == nil {
++		r.seen = make(map[[32]byte]bool)
++	}
++	if r.used == len(r.ring) {
++		delete(r.seen, r.ring[r.at])
++	} else {
++		r.used++
++	}
++	r.ring[r.at] = sum
++	r.at = (r.at + 1) % len(r.ring)
++	r.seen[sum] = true
++	return false
++}
++func (r *repRepeatCache) put(sum [32]byte, data []byte) {
++	cost := cap(data)
++	if cost > repRepeatBytes {
++		return
++	}
++	for len(r.rows) > 0 && (r.bytes+cost > repRepeatBytes || len(r.rows) >= repRepeatRows) {
++		i := len(r.rows) - 1
++		r.bytes -= cap(r.rows[i].data)
++		r.rows[i] = repRepeatRow{}
++		r.rows = r.rows[:i]
++	}
++	r.rows = append(r.rows, repRepeatRow{})
++	copy(r.rows[1:], r.rows[:len(r.rows)-1])
++	r.rows[0] = repRepeatRow{sum, data}
++	r.bytes += cost
++}
++
+ func (src *storeRepSource) ReadAt(id [32]byte, p []byte, off int64) (int, error) {
+ 	src.mu.Lock()
+ 	defer src.mu.Unlock()
+@@ -107918,7 +107983,8 @@
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+ 	span := int64(len(p))
+-	if id == src.seqID && off == src.seqEnd {
++	sequential := id == src.seqID && off == src.seqEnd
++	if sequential {
+ 		span = max(span, src.seqRun)
+ 	} else {
+ 		src.seqRun = 0
+@@ -107926,6 +107992,41 @@
+ 	src.seqID, src.seqRun = id, src.seqRun+int64(len(p))
+ 	n := 0
+ 	defer func() { src.seqEnd = off + int64(n) }()
++	// Only short single-record ranges can use this repeat set. Ordinary
++	// sequential prefetch, remote reads, staged bodies and repair stay native.
++	if i < len(d.Refs) && len(p) <= 16<<10 && int64(len(p)) <= offs[i+1]-off &&
++		len(src.mem) == 0 && src.missing == nil && !src.s.hasRemoteBodies() {
++		ref := d.Refs[i]
++		if src.repeat != nil {
++			if hit := src.repeat.get(ref.SHA, int64(ref.Len)); hit != nil {
++				n = copy(p, hit[off-offs[i]:])
++				return n, nil
++			}
++		}
++		if !sequential && ref.Len > 0 && int64(ref.Len) <= repRepeatBytes {
++			if src.repeat == nil {
++				src.repeat = &repRepeatCache{}
++			}
++			if src.repeat.observe(ref.SHA) {
++				before := src.stats.StoredBytes
++				data, err := src.chunk(ref.SHA, int64(ref.Len))
++				if err != nil {
++					return 0, err
++				}
++				// A positive stored-byte delta here means chunk allocated a
++				// newly verified packed clone, not an in-memory/loose result.
++				// Move it out of lastD; future requests/reads cannot mutate
++				// a buffer this repeat set owns. No new copy is made.
++				if src.stats.StoredBytes > before && len(src.lastD) > 0 && src.last == ref.SHA &&
++					len(data) > 0 && &src.lastD[0] == &data[0] && cap(data) <= repRepeatBytes {
++					src.lastD = nil
++					src.repeat.put(ref.SHA, data)
++				}
++				n = copy(p, data[off-offs[i]:])
++				return n, nil
++			}
++		}
++	}
+ 	for ; n < len(p) && i < len(d.Refs); i++ {
+ 		ref := d.Refs[i]
+ 		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) {

@@ -1,0 +1,129 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63933,7 +63933,96 @@
+ }
+ 
+ // tierResolver maps one root (scope, bucket, key) to its requested tier.
+-type tierResolver struct{ rules [numScopes][]resolvedRule }
++type tierResolver struct {
++	rules [numScopes][]resolvedRule
++	index [numScopes]*tierScopeIndex
++}
++
++// Large canonical policies are grouped by bucket without copying the rule
++// rows. Only a large individual bucket needs the exact prefix-length index.
++type tierScopeIndex struct {
++	base    tier
++	buckets map[string]tierBucketIndex
++}
++
++type tierBucketIndex struct {
++	rows     []resolvedRule
++	prefixes map[string]tier
++	lengths  []int
++}
++
++func compileTierScope(rows []resolvedRule, base tier) *tierScopeIndex {
++	if len(rows) < 64 {
++		return nil
++	}
++	// Noncanonical in-memory callers retain original order and resolution.
++	for i := 1; i < len(rows); i++ {
++		if rows[i-1].bucket > rows[i].bucket {
++			return nil
++		}
++	}
++	idx := &tierScopeIndex{base: base, buckets: make(map[string]tierBucketIndex)}
++	for start := 0; start < len(rows); {
++		end := start + 1
++		bucket := rows[start].bucket
++		for end < len(rows) && rows[end].bucket == bucket {
++			end++
++		}
++		group := rows[start:end]
++		if bucket == "" {
++			idx.base = group[0].t
++		} else {
++			entry := tierBucketIndex{rows: group}
++			if len(group) >= 64 {
++				entry.prefixes = make(map[string]tier, len(group))
++				var seen [maxPolicyPrefixBytes + 1]bool
++				for _, r := range group {
++					if _, ok := entry.prefixes[r.prefix]; ok {
++						continue
++					}
++					n := len(r.prefix)
++					if n > maxPolicyPrefixBytes {
++						return nil
++					}
++					entry.prefixes[r.prefix] = r.t
++					if !seen[n] {
++						seen[n] = true
++						entry.lengths = append(entry.lengths, n)
++					}
++				}
++				slices.Sort(entry.lengths)
++				slices.Reverse(entry.lengths)
++			}
++			idx.buckets[bucket] = entry
++		}
++		start = end
++	}
++	return idx
++}
++
++func (idx *tierScopeIndex) resolve(bucket, key string) tier {
++	entry, ok := idx.buckets[bucket]
++	if !ok {
++		return idx.base
++	}
++	if entry.prefixes != nil {
++		for _, n := range entry.lengths {
++			if n <= len(key) {
++				if target, ok := entry.prefixes[key[:n]]; ok {
++					return target
++				}
++			}
++		}
++		return idx.base
++	}
++	best, length := idx.base, -1
++	for _, r := range entry.rows {
++		if len(r.prefix) > length && strings.HasPrefix(key, r.prefix) {
++			best, length = r.t, len(r.prefix)
++		}
++	}
++	return best
++}
+ 
+ func (p tierPolicy) resolver() tierResolver {
+ 	var rs tierResolver
+@@ -63949,6 +64038,9 @@
+ 		}
+ 		rs.rules[sc] = append(rs.rules[sc], resolvedRule{r.Bucket, r.Prefix, rank, t})
+ 	}
++	for sc := range numScopes {
++		rs.index[sc] = compileTierScope(rs.rules[sc], builtinScopeTiers[sc])
++	}
+ 	return rs
+ }
+ 
+@@ -63956,6 +64048,9 @@
+ // matching rules cannot share a rank (that would be one selector), so the
+ // choice is deterministic.
+ func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
++	if idx := rs.index[scope]; idx != nil {
++		return idx.resolve(bucket, key)
++	}
+ 	best, bestRank := builtinScopeTiers[scope], [2]int{-1, -1}
+ 	for _, r := range rs.rules[scope] {
+ 		if (r.bucket == "" || r.bucket == bucket && strings.HasPrefix(key, r.prefix)) && (r.rank[0] > bestRank[0] || r.rank[0] == bestRank[0] && r.rank[1] > bestRank[1]) {
+@@ -145232,7 +145327,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "4fd671afa7b599bb00361e9ee8a956ffb226db59e76a68763532c4070729ecbe"
+ 
+ // END rgProducerSource
+ 

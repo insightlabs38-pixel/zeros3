@@ -1,0 +1,5 @@
+# Independent unit 900 LR61 DEX-only native admission successor
+Exact original DF167, distinct from broad 897 candidate. Real broad 897 evidence shows DEX robust gains but CLR mixed after geometry guard, so restrict sparse exact prefix constructor to DEX call sites (encoder, decoder, offset classes). CLR/shared ordinary sorted path remains unchanged. Four contiguous sample windows span actual identity array to avoid late duplicate-heavy fallback allocation, full exact collision cap remains. Preserve stock sort fallback and exact prefix/ambiguity semantics, no format/verification changes. Reuse exact previously built stock corpus test binary by verified hardlink (same test source and original owner; SHA recorded), rerun two balanced whole native DEX+CLR corpus pairs; exact canonical receipts and all originals, direct geometry/shared-sorted assertions, producer identity/replay and focused race.
+
+
+Exact original historical artifact sha256: b91efb5bc73dcfbcbc11cb7889b2cad6efa60a63134d022a635019f14990150f. Independent study or checkpoint; not a cumulative patch.

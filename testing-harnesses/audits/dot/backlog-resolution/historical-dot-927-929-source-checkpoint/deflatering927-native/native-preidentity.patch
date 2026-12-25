@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115734,6 +115734,43 @@
+ // Port source: zeros3-z3/ir/stream.go
+ func repIRfreeBuf(b []byte) { repIRunitBufs.Put(&b) }
+ 
++// Small exact replay windows are private until the synchronous writer returns.
++// Workers own copies of their plaintext, and the ring validates initialized extent.
++// Retain at most two cleared rings in each 32–256 KiB size class (960 KiB total).
++var repIRReplaySmallWindows = [4]chan *repDFWindow{
++	make(chan *repDFWindow, 2), make(chan *repDFWindow, 2),
++	make(chan *repDFWindow, 2), make(chan *repDFWindow, 2),
++}
++
++func repIRReplayWindow(size int) (*repDFWindow, int) {
++	sz, class := 1<<15, 0
++	for sz < size && class < len(repIRReplaySmallWindows) {
++		sz <<= 1
++		class++
++	}
++	if class == len(repIRReplaySmallWindows) {
++		return repDFNewWindow(size), -1
++	}
++	select {
++	case w := <-repIRReplaySmallWindows[class]:
++		return w, class
++	default:
++		return repDFNewWindow(size), class
++	}
++}
++
++func repIRReleaseReplayWindow(w *repDFWindow, class int) {
++	if class < 0 {
++		return
++	}
++	clear(w.buf)
++	w.n, w.tmp = 0, nil
++	select {
++	case repIRReplaySmallWindows[class] <- w:
++	default:
++	}
++}
++
+ // Port source: zeros3-z3/ir/stream.go
+ // ReconstructStream rebuilds the DEFLATE stream from the skeleton, the units
+ // and the sequential semantic plaintext, writing to w as it goes. Memory is
+@@ -115772,7 +115809,8 @@
+ 	}
+ 	// DF107: a stream shorter than the ring is held whole (it never wraps), so a small ZIP entry no longer
+ 	// allocates and zeroes a 4 MiB ring (d-pywheel whole reads spent 48% of CPU there)
+-	win := repDFNewWindow(int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096)))
++	win, windowClass := repIRReplayWindow(int(min(int64(opt.MaxUnitPlain+2*repIRwarmMax+4096+repIRdecodeAhead), total+4096)))
++	defer repIRReleaseReplayWindow(win, windowClass)
+ 	var cc repIRcountCRC
+ 	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+ 	rd := &repIRplainFeed{r: plain, win: win}

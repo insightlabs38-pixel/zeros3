@@ -1,0 +1,42 @@
+=== RUN   TestBacklogRepLifetime950
+=== RUN   TestBacklogRepLifetime950/virtual-ELF-TAR
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-ELF-TAR kind=1 mode=whole size=33555968 calls=516 virtual=512 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=33537806 readats=20
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-ELF-TAR kind=1 mode=head4k size=4096 calls=3 virtual=1 eligible=1 repeat=0 logical=40897 repeatlogical=0 stored=18133 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-ELF-TAR kind=1 mode=mid4k size=4096 calls=2 virtual=1 eligible=1 repeat=0 logical=40237 repeatlogical=0 stored=40389 readats=2
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-ELF-TAR kind=1 mode=tail4k size=4096 calls=3 virtual=1 eligible=1 repeat=0 logical=21502 repeatlogical=0 stored=21680 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-ELF-TAR kind=1 mode=middle1m size=1048576 calls=17 virtual=16 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=1817936 readats=6
+=== RUN   TestBacklogRepLifetime950/virtual-CLDR-TAR
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-CLDR-TAR kind=1 mode=whole size=33555968 calls=516 virtual=512 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=33513028 readats=18
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-CLDR-TAR kind=1 mode=head4k size=4096 calls=3 virtual=1 eligible=1 repeat=0 logical=107231 repeatlogical=0 stored=107911 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-CLDR-TAR kind=1 mode=mid4k size=4096 calls=2 virtual=1 eligible=1 repeat=0 logical=262144 repeatlogical=0 stored=262296 readats=2
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-CLDR-TAR kind=1 mode=tail4k size=4096 calls=3 virtual=1 eligible=1 repeat=0 logical=28437 repeatlogical=0 stored=29629 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=virtual-CLDR-TAR kind=1 mode=middle1m size=1048576 calls=17 virtual=16 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=2020021 readats=5
+=== RUN   TestBacklogRepLifetime950/KISS-APK
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=KISS-APK kind=14 mode=whole size=2924358 calls=4 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=4491320 readats=7
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=KISS-APK kind=14 mode=head4k size=4096 calls=3 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=1890847 readats=5
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=KISS-APK kind=14 mode=mid4k size=4096 calls=3 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=288185 readats=4
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=KISS-APK kind=14 mode=tail4k size=4096 calls=3 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=150753 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=KISS-APK kind=14 mode=middle1m size=1048576 calls=3 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=2340590 readats=6
+=== RUN   TestBacklogRepLifetime950/zstd-targz
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=zstd-targz kind=6 mode=whole size=2434947 calls=244 virtual=0 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=9264452 readats=245
+    zeros3_backlog_replifetime950_test.go:204: lifetime950 family=zstd-targz mode=head4k unavailable
+    zeros3_backlog_replifetime950_test.go:204: lifetime950 family=zstd-targz mode=mid4k unavailable
+    zeros3_backlog_replifetime950_test.go:204: lifetime950 family=zstd-targz mode=tail4k unavailable
+    zeros3_backlog_replifetime950_test.go:204: lifetime950 family=zstd-targz mode=middle1m unavailable
+=== RUN   TestBacklogRepLifetime950/wide-Parquet
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=wide-Parquet kind=10 mode=whole size=1350591 calls=4134 virtual=3 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=1579016 readats=4134
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=wide-Parquet kind=10 mode=head4k size=4096 calls=77 virtual=1 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=290260 readats=77
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=wide-Parquet kind=10 mode=mid4k size=4096 calls=73 virtual=1 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=290204 readats=73
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=wide-Parquet kind=10 mode=tail4k size=4096 calls=2 virtual=2 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=717176 readats=3
+    zeros3_backlog_replifetime950_test.go:224: lifetime950 family=wide-Parquet kind=10 mode=middle1m size=900394 calls=4133 virtual=2 eligible=0 repeat=0 logical=0 repeatlogical=0 stored=1579016 readats=4134
+=== RUN   TestBacklogRepLifetime950/SST
+2026/12/24 11:49:02 zeros3: optional representation for manifest 01a2a8f4-c15d-7cac-91dd-5388bfee3aff skipped: representation: limit exceeded: synchronous SST Zstd frame budget
+    zeros3_backlog_replifetime950_test.go:145: native noncanonical construction unavailable: representation: limit exceeded: synchronous SST Zstd frame budget
+--- PASS: TestBacklogRepLifetime950 (7.81s)
+    --- PASS: TestBacklogRepLifetime950/virtual-ELF-TAR (0.87s)
+    --- PASS: TestBacklogRepLifetime950/virtual-CLDR-TAR (1.13s)
+    --- PASS: TestBacklogRepLifetime950/KISS-APK (1.30s)
+    --- PASS: TestBacklogRepLifetime950/zstd-targz (4.03s)
+    --- PASS: TestBacklogRepLifetime950/wide-Parquet (0.40s)
+    --- SKIP: TestBacklogRepLifetime950/SST (0.09s)
+PASS

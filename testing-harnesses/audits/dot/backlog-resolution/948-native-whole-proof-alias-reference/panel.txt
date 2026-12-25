@@ -1,0 +1,27 @@
+=== RUN   TestBacklogWholeAlias948
+=== RUN   TestBacklogWholeAlias948/512
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=0 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=6.4µs plan=297.62µs wall=51.019946ms cpu=96.945ms alloc=53305616
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=1 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=90.867µs plan=267.925µs wall=50.14886ms cpu=94.351ms alloc=53429624
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=1 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=107.683µs plan=316.168µs wall=47.563555ms cpu=89.992ms alloc=53429624
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=0 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=4.136µs plan=225.27µs wall=54.261877ms cpu=101.169ms alloc=53304624
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=0 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=29.334µs plan=328.015µs wall=559.270073ms cpu=1.126123s alloc=53304624
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=512 mode=1 requested=271 represented=271 totalrefs=988 active_refs=988 reads=662 planned_peak=1248019 stored=0 calls=0 hashed=71041024 group=3.365432ms plan=7.143589ms wall=111.97173ms cpu=201.077ms alloc=53429624
+=== RUN   TestBacklogWholeAlias948/128
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=0 requested=268 represented=268 totalrefs=1124 active_refs=1124 reads=176 planned_peak=2279361 stored=0 calls=0 hashed=70254592 group=6.4µs plan=412.353µs wall=47.091854ms cpu=81.668ms alloc=11999200
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=1 requested=268 represented=67 totalrefs=1124 active_refs=281 reads=176 planned_peak=1248019 stored=0 calls=0 hashed=17563648 group=62.054µs plan=149.095µs wall=14.781333ms cpu=26.95ms alloc=11932232
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=1 requested=268 represented=67 totalrefs=1124 active_refs=281 reads=176 planned_peak=1248019 stored=0 calls=0 hashed=17563648 group=46.35µs plan=113.491µs wall=14.085351ms cpu=26.098ms alloc=11931640
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=0 requested=268 represented=268 totalrefs=1124 active_refs=1124 reads=176 planned_peak=2279361 stored=0 calls=0 hashed=70254592 group=4.317µs plan=245.982µs wall=32.238809ms cpu=58.863ms alloc=11999680
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=0 requested=268 represented=268 totalrefs=1124 active_refs=1124 reads=176 planned_peak=2279361 stored=0 calls=0 hashed=70254592 group=3.946µs plan=245.681µs wall=31.904884ms cpu=57.812ms alloc=11999424
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=128 mode=1 requested=268 represented=67 totalrefs=1124 active_refs=281 reads=176 planned_peak=1248019 stored=0 calls=0 hashed=17563648 group=45.459µs plan=260.203µs wall=12.255689ms cpu=23ms alloc=11931640
+=== RUN   TestBacklogWholeAlias948/32
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=0 requested=304 represented=304 totalrefs=1232 active_refs=1232 reads=50 planned_peak=766884 stored=0 calls=0 hashed=79691776 group=5.678µs plan=243.778µs wall=40.530255ms cpu=69.201ms alloc=3888864
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=1 requested=304 represented=19 totalrefs=1232 active_refs=77 reads=50 planned_peak=403262 stored=0 calls=0 hashed=4980736 group=38.839µs plan=74.983µs wall=4.903525ms cpu=8.529ms alloc=3771360
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=1 requested=304 represented=19 totalrefs=1232 active_refs=77 reads=50 planned_peak=403262 stored=0 calls=0 hashed=4980736 group=37.637µs plan=72.59µs wall=113.228587ms cpu=202.097ms alloc=3771360
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=0 requested=304 represented=304 totalrefs=1232 active_refs=1232 reads=50 planned_peak=766884 stored=0 calls=0 hashed=79691776 group=476.37µs plan=20.033631ms wall=275.380459ms cpu=456.522ms alloc=3888864
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=0 requested=304 represented=304 totalrefs=1232 active_refs=1232 reads=50 planned_peak=766884 stored=0 calls=0 hashed=79691776 group=6.52µs plan=1.82099ms wall=65.012565ms cpu=107.484ms alloc=3888864
+    zeros3_backlog_wholealias948_test.go:192: alias948 uniqueinput=32 mode=1 requested=304 represented=19 totalrefs=1232 active_refs=77 reads=50 planned_peak=403262 stored=0 calls=0 hashed=4980736 group=143.617µs plan=497.762µs wall=6.919815ms cpu=12.295ms alloc=3772320
+--- PASS: TestBacklogWholeAlias948 (9.54s)
+    --- PASS: TestBacklogWholeAlias948/512 (4.17s)
+    --- PASS: TestBacklogWholeAlias948/128 (3.03s)
+    --- PASS: TestBacklogWholeAlias948/32 (2.26s)
+PASS

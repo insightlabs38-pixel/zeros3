@@ -1,0 +1,11 @@
+=== RUN   TestBacklogOutside949
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=0 manifests=512 added=512 dropped=0 distinct_bodies=128 chunks=131 edges=648 scan=2.84748ms delta=530.501µs deltaalloc=88112 full=4.588724ms fullalloc=717472
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=1 manifests=512 added=0 dropped=0 distinct_bodies=128 chunks=131 edges=648 scan=3.768752ms delta=327.815µs deltaalloc=0 full=4.340966ms fullalloc=1055456
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=2 manifests=576 added=64 dropped=0 distinct_bodies=128 chunks=131 edges=716 scan=5.062095ms delta=644.153µs deltaalloc=0 full=4.901883ms fullalloc=1124208
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=3 manifests=576 added=0 dropped=0 distinct_bodies=128 chunks=131 edges=716 scan=6.61467ms delta=237.239µs deltaalloc=0 full=4.336099ms fullalloc=1462280
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=4 manifests=576 added=0 dropped=0 distinct_bodies=128 chunks=131 edges=716 scan=144.542107ms delta=2.704394ms deltaalloc=0 full=223.519565ms fullalloc=1455320
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=5 manifests=512 added=0 dropped=64 distinct_bodies=112 chunks=115 edges=588 scan=4.759958ms delta=437.501µs deltaalloc=0 full=5.052901ms fullalloc=1027232
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=6 manifests=480 added=0 dropped=32 distinct_bodies=112 chunks=115 edges=556 scan=3.478794ms delta=326.974µs deltaalloc=0 full=9.146229ms fullalloc=657504
+    zeros3_backlog_outside949_test.go:261: delta949 epoch=7 manifests=480 added=0 dropped=0 distinct_bodies=112 chunks=115 edges=556 scan=2.941402ms delta=265.331µs deltaalloc=0 full=3.333645ms fullalloc=672864
+--- PASS: TestBacklogOutside949 (3.05s)
+PASS

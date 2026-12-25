@@ -1,0 +1,5 @@
+# Unit 903 MA19-01 compiled native tier policy population pricing
+Separate exact original DF167 from accepted dry-run binary target 890. Test-only compiled bucket grouping then either same bucket linear specificity or exact per-prefix map indexed by distinct descending lengths (no approximate matching), preserve scope default, bucket specificity and exact lexical longest-prefix/first equal rank. Actual 8 native buckets×256source windows, native histories, snapshots, active multipart, physical raw packs; actual root liveness and full dry-run JSON/human byte parity across 0/8/128/4096 requested rule sets distributed vs concentrated, compile CPU included, total CPU/wall/alloc 4 rotated triplets each. Every original native current body and deep. No changing pack/apply/policy validation or public format; material whole gain must justify additional resolver memory/compile, small rules controls.
+
+
+Exact original historical artifact sha256: 3b295f1ecc41c303f7f3c54cb8c4169c6a62de810c643b2f5781370ead7e282a. Independent study or checkpoint; not a cumulative patch.

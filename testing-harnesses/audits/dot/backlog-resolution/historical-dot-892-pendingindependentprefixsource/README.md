@@ -1,0 +1,5 @@
+# Unit 892 LR61 — collision-only exact identity prefix reference
+After lightweight native DEX profiling showed identity phases dominate above walker overhead, compare actual stock full lexicographic prefix index versus test-only K0 singleton table with sorted collision-only groups. No approximate fingerprint: exact K0 dictionary and exact full identity refinement in collision classes, canonical width/ambiguity preserved. Actual six authentic DEX releases native encoder component and metadata bytes identical; every native identity width and Put/Get checked against stock on untimed verification; both complete original decodes and four balanced repeated full native decode pairs. Measure actual fraction of collision table entries, elapsed/CPU, allocation. No new format, default or production patch; evaluate memory overhead and CLR/short/error coverage separately if favorable.
+
+
+Exact original historical artifact sha256: accd1a99f165dff4b5375a61c84075044e66221e5e571ac03acd27707b796495. Independent study or checkpoint; not a cumulative patch.

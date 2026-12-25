@@ -1,0 +1,176 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49115,6 +49115,7 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
++	obs887 func(rootScope, string, string) func([32]byte) // test-only direct validated root observer
+ 	deep bool
+ 	obs  rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+@@ -49152,6 +49153,7 @@
+ 
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
++	observed887 := obs != nil || o.obs887 != nil
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+@@ -49192,7 +49194,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if observed887 {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -49222,7 +49224,7 @@
+ 		uploads = s.reachUploadsLocked()
+ 		s.mu.Unlock()
+ 	}
+-	if obs != nil {
++	if observed887 {
+ 		slices.SortFunc(uploads, func(a, b reachUpload) int {
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID))
+ 		})
+@@ -49256,7 +49258,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if observed887 { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -49382,7 +49384,7 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
+-	actx.refold = obs != nil
++	actx.refold = observed887
+ 	if o.graph != nil {
+ 		actx.onBody = o.graph.body
+ 		rctx.onRoot = o.graph.rep
+@@ -49400,6 +49402,8 @@
+ 		return refs
+ 	}
+ 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
++		var observe887 func([32]byte)
++		if o.obs887 != nil { observe887 = o.obs887(scope,bucket,key) }
+ 		add := func(sum [32]byte, length int64) {
+ 			tbl.put(sum, length)
+ 			if direct && res.directChunks != nil {
+@@ -49412,7 +49416,9 @@
+ 				if i > 0 {
+ 					prev = m.ends[i-1]
+ 				}
+-				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
++				sum := [32]byte(m.sums[i*32:i*32+32])
++				add(sum,m.ends[i]-prev)
++				if observe887 != nil { observe887(sum) }
+ 			}
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+@@ -49422,6 +49428,9 @@
+ 		for _, c := range refs {
+ 			if d, herr := decodeHexSHA256(c.SHA256); herr == nil {
+ 				add(d, c.Length)
++				if observe887 != nil {
++					if _, canonical := hexDigest(c.SHA256); !canonical { panic("887 needs canonical root references in test-only path") }; observe887(d)
++				}
+ 			}
+ 		}
+ 		if obs != nil {
+@@ -63979,6 +63988,7 @@
+ // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
+ // then not kept (only `tier rebalance` reports them).
+ type tierTargets struct {
++	binary887 map[[32]byte]chunkWant // test-only alternate offline map
+ 	want map[string]chunkWant
+ 	pol  tierPolicy // the policy the targets resolve (online passes)
+ 	g    *liveGraph
+@@ -64024,6 +64034,10 @@
+ 			w.t, live = t, true
+ 		}
+ 		return w, live
++	}
++	if tt.binary887 != nil {
++		w, ok := tt.binary887[sum]
++		return w, ok
+ 	}
+ 	var hx [64]byte
+ 	hex.Encode(hx[:], sum[:])
+@@ -64437,6 +64451,32 @@
+ 	return out, err
+ }
+ 
++func (s *Store) scanLooseLiveTbl887(referenced *digestTable) (map[[32]byte]int64, error) {
++	out := map[[32]byte]int64{}
++	err := filepath.WalkDir(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
++		if err != nil {
++			if os.IsNotExist(err) {
++				return nil
++			}
++			return err
++		}
++		if d.IsDir() {
++			return nil
++		}
++		sum, ok := hexDigest(d.Name())
++		if !ok || !referenced.has(sum) {
++			return nil
++		}
++		info, err := d.Info()
++		if err != nil {
++			return err
++		}
++		out[sum] = info.Size()
++		return nil
++	})
++	return out, err
++}
++
+ func (s *Store) summarizeTargets(rr *reachabilityResult, tg *tierTargets, res *RebalanceResult) {
+ 	res.RootCounts = map[string]int{"current": rr.CurrentRootCount, "history": rr.HistoricalRootCount, "snapshot": rr.SnapshotRootCount, "multipart": rr.MultipartRootCount}
+ 	if rr.VolumeRootCount > 0 {
+@@ -64449,9 +64489,9 @@
+ 	for t := range numTiers {
+ 		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
+ 	}
+-	for sha, w := range tg.want {
++	add := func(w chunkWant, length int64) {
+ 		res.ChunksByTarget[w.t.String()]++
+-		res.LogicalBytesByTarget[w.t.String()] += rr.ChunkLength[sha]
++		res.LogicalBytesByTarget[w.t.String()] += length
+ 		for t := range numTiers {
+ 			if w.mask&(1<<t) != 0 {
+ 				res.ChunksRequested[t.String()]++
+@@ -64460,6 +64500,14 @@
+ 		if w.mask>>(w.t+1) != 0 {
+ 			res.ChunksPromotedBySharing++
+ 		}
++	}
++	for sha, w := range tg.want {
++		add(w, rr.ChunkLength[sha])
++	}
++	for sum, w := range tg.binary887 {
++		var length int64
++		if i := rr.tbl.find(sum); i >= 0 { length = rr.tbl.lens[i] }
++		add(w, length)
+ 	}
+ }
+ 
+@@ -64486,7 +64534,11 @@
+ 		}
+ 		s.removeStalePackStaging()
+ 	}
+-	loose, err := s.scanLooseLive(rr.ReferencedChunks)
++    var loose map[[32]byte]int64
++    var err error
++    if !opt.Apply && rr.ReferencedChunks == nil {
++        loose,err=s.scanLooseLiveTbl887(rr.tbl)
++    } else { loose,err=s.scanLooseLive(rr.ReferencedChunks) }
+ 	if err != nil {
+ 		return res, fmt.Errorf("tier rebalance: scanning chunks: %w", err)
+ 	}

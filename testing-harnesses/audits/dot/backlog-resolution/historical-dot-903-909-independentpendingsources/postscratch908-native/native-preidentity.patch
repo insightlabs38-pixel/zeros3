@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136274,7 +136274,18 @@
+ 	return r.lookupNewest(feature, min(limit, authSimilarityRunLimit))
+ }
+ 
++// similarityLookupScratch owns only ReaderAt buffers for one posting query.
++// It never caches decoded postings or verification results.
++type similarityLookupScratch struct {
++	bounds [8]byte
++	entry  [authSimilarityMaxEntry]byte
++	raw    [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++}
++
+ func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
++	return r.lookupNewestWith(feature, limit, nil)
++}
++func (r *authSimilarityRun) lookupNewestWith(feature uint64, limit int, scratch *similarityLookupScratch) ([]uint32, error) {
+ 	bucket := feature >> (64 - r.prefix)
+ 	want := feature & r.mask
+ 	if limit <= 0 {
+@@ -136284,7 +136295,12 @@
+ 	if r.directory != nil {
+ 		start, end = r.directory[bucket], r.directory[bucket+1]
+ 	} else {
+-		var bounds [8]byte
++		var bounds []byte
++		if scratch == nil {
++			bounds = make([]byte, 8)
++		} else {
++			bounds = scratch.bounds[:]
++		}
+ 		if _, err := r.src.ReadAt(bounds[:], int64(r.header)+int64(bucket)*4); err != nil {
+ 			return nil, err
+ 		}
+@@ -136298,7 +136314,12 @@
+ 		// Only the newest matches are needed. Find their upper bound, then
+ 		// read a bounded suffix which may also contain preceding features.
+ 		lo, hi := start, end
+-		var entry [authSimilarityMaxEntry]byte
++		var entry []byte
++		if scratch == nil {
++			entry = make([]byte, authSimilarityMaxEntry)
++		} else {
++			entry = scratch.entry[:]
++		}
+ 		for lo < hi {
+ 			mid := lo + (hi-lo)/2
+ 			if _, err := r.src.ReadAt(entry[:r.entry], r.base+int64(mid)*int64(r.entry)); err != nil {
+@@ -136321,7 +136342,12 @@
+ 	if n == 0 {
+ 		return nil, nil
+ 	}
+-	var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	var raw []byte
++	if scratch == nil {
++		raw = make([]byte, authSimilarityRunScanLimit*authSimilarityMaxEntry)
++	} else {
++		raw = scratch.raw[:]
++	}
+ 	if _, err := r.src.ReadAt(raw[:n*r.entry], r.base+int64(start)*int64(r.entry)); err != nil {
+ 		return nil, err
+ 	}
+@@ -137738,6 +137764,15 @@
+ }
+ 
+ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32, error) {
++	// Small generations keep the existing lazy per-read allocation behavior.
++	// A many-run query has enough independent lookups to amortize one scratch.
++	var scratch *similarityLookupScratch
++	if len(q.runs) >= 8 {
++		scratch = new(similarityLookupScratch)
++	}
++	return q.postingWindowWithScratch(feature, limit, scratch)
++}
++func (q *authSimilarityQuery) postingWindowWithScratch(feature uint64, limit int, scratch *similarityLookupScratch) ([]uint32, error) {
+ 	scanLimit := min(limit+len(q.report.retired), authSimilarityRunScanLimit)
+ 	var best []uint32
+ 	for i := len(q.runs) - 1; i >= 0; i-- {
+@@ -137745,7 +137780,7 @@
+ 		if len(best) == scanLimit && run.highestID <= best[0] {
+ 			continue
+ 		}
+-		ids, err := run.lookupNewest(feature, scanLimit)
++		ids, err := run.lookupNewestWith(feature, scanLimit, scratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}

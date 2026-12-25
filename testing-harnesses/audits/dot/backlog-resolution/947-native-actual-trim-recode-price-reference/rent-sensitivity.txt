@@ -1,0 +1,6 @@
+Illustrative CPU-rent break-even, not production price. DF171 comment values 10 ms per logical MB at 0.15 byte-days per logical byte, i.e. 15,000 byte-days/ms. Divide incremental CPU cost by actual extra bytes reclaimed. Excludes wear, future reuse, protection-set savings, remote transfers, pack count, and I/O. Only >1KiB extra savings listed.
+CLDR 25% extra 9598 bytes: 391.2 illustrative days
+CLDR 50% extra 10106 bytes: 576.1 illustrative days
+CLDR 75% extra 6906 bytes: 2087.7 illustrative days
+Go 50% extra 53576 bytes: 435.5 illustrative days
+Go 75% extra 232681 bytes: 95.9 illustrative days

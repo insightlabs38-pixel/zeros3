@@ -1,0 +1,15 @@
+family records native_source_bytes add2_bytes add24_bytes duplicate_index52_bytes add24_percent
+ELF 50 1229570 100 1200 2600 0.0976
+DEX 54 1793554 108 1296 2808 0.07226
+Go 46 1065684 92 1104 2392 0.1036
+CLDR 21 193365 42 504 1092 0.26065
+opaque 50 1514949 100 1200 2600 0.07921
+LAZ 66 4198952 132 1584 3432 0.03772
+
+Illustrative per-record metadata overhead relative to logical length (not a measured physical price):
+128 extra 2B 1.5625 extra 24B 18.75 duplicate index 52B 40.625
+1024 extra 2B 0.1953125 extra 24B 2.34375 duplicate index 52B 5.078125
+4096 extra 2B 0.048828125 extra 24B 0.5859375 duplicate index 52B 1.26953125
+16384 extra 2B 0.01220703125 extra 24B 0.146484375 duplicate index 52B 0.3173828125
+65536 extra 2B 0.0030517578125 extra 24B 0.03662109375 duplicate index 52B 0.079345703125
+262144 extra 2B 0.000762939453125 extra 24B 0.0091552734375 duplicate index 52B 0.01983642578125

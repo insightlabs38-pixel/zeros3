@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138791,6 +138791,7 @@
+ 
+ // closureKey encodes v's dependency closure under the current selection (nil: too large to cache).
+ func (e *rgEval) closureKey(v int32) []byte {
++	start889 := memo889Begin()
+ 	mm := &e.g.readMemo
+ 	mm.key, mm.seen = mm.key[:0], mm.seen[:0]
+ 	var walk func(x int32)
+@@ -138811,6 +138812,7 @@
+ 		}
+ 	}
+ 	walk(v)
++	memo889Closure(start889,len(mm.seen),len(mm.key),len(mm.seen)>rgReadMemoNodes)
+ 	if len(mm.seen) > rgReadMemoNodes {
+ 		return nil
+ 	}
+@@ -139419,21 +139421,29 @@
+ 		whole := p.WholeWeight > 0 || p.WholeBudget > 0
+ 		key := e.closureKey(v)
+ 		if c, ok := mm.m[string(key)]; key != nil && ok && (c.hasWhole || !whole) {
++			memo889Lookup(0)
+ 			mm.hits++
+ 			e.rc[v], e.wh[v] = c.sparse, 0
+ 			if whole {
+ 				e.wh[v] = c.whole
+ 			}
+ 		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
++			memo889Lookup(1)
+ 			// DF24: the same closure was priced by an earlier pass
+ 			e.rc[v], e.wh[v] = c.sparse, c.whole
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
++					memo889Reset(len(mm.m))
+ 					mm.m = make(map[string]rgReadCosts)
+ 				}
++				if memo889On {
++					_, reached889 := mm.m[string(key)]
++					memo889Insert(reached889)
++				}
+ 				mm.m[string(key)] = c
+ 			}
+ 		} else {
++			memo889Lookup(2)
+ 			mm.miss++
+ 			e.rc[v] = e.g.sparseCost(e, v)
+ 			e.wh[v] = 0
+@@ -139446,7 +139456,12 @@
+ 			}
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
++					memo889Reset(len(mm.m))
+ 					mm.m = make(map[string]rgReadCosts)
++				}
++				if memo889On {
++					_, reached889 := mm.m[string(key)]
++					memo889Insert(reached889)
+ 				}
+ 				mm.m[string(key)] = rgReadCosts{e.rc[v], e.wh[v], whole}
+ 			}

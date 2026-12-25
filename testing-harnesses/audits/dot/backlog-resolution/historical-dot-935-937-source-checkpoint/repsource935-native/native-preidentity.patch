@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105586,17 +105586,18 @@
+ 	// here only after the production representation walker tries CAS.
+ 	missing func([32]byte, int64) ([]byte, error)
+ 
+-	mu    sync.Mutex
+-	st    *packState // one locator snapshot for the whole request
+-	prs   map[int32]*packRunReader
+-	prOrd []int32
+-	bad   map[int32]bool
+-	pre   map[[32]byte][]byte // verified chunks fetched ahead
+-	preB  int
+-	last  [32]byte
+-	lastD []byte
+-	stats repReadStats
+-	codec repCodecTrace
++	mu        sync.Mutex
++	st        *packState // one locator snapshot for the whole request
++	prs       map[int32]*packRunReader
++	prOrd     []int32
++	bad       map[int32]bool
++	pre       map[[32]byte][]byte // verified chunks fetched ahead
++	preB      int
++	last      [32]byte
++	lastD     []byte
++	lastOwned bool // packed copy owned exclusively by this source; only ReadAt borrows under mu
++	stats     repReadStats
++	codec     repCodecTrace
+ 	// rp plans offloaded chunks (DF164), built once; nil where nothing is offloaded.
+ 	rp   *remotePlanner
+ 	rpOK bool
+@@ -105650,6 +105651,7 @@
+ 	}
+ 	src.prs, src.prOrd, src.st = nil, nil, nil
+ 	src.pre, src.preB, src.lastD = nil, 0, nil
++	src.lastOwned = false
+ }
+ 
+ func (src *storeRepSource) desc(id [32]byte) *repDesc {
+@@ -105809,11 +105811,21 @@
+ 		return repChunkLength(sum, d, length)
+ 	}
+ 	var data []byte
++	owned := false
+ 	if st := src.snapshot(); len(st.packs) > 0 {
+ 		if loc, ok := packPrimary(src.s, st, src.bad, sum, length); ok {
+ 			out, errs := src.readerFor(loc.pack).read([][32]byte{sum}, []packLoc{loc})
+ 			if errs[0] == nil {
+-				data = append([]byte(nil), out[0]...)
++				// ReadAt copies into the caller's buffer before the next chunk lookup. Only reuse
++				// a previously owned packed copy without pinning a disproportionately large previous allocation;
++				// never overwrite borrowed memory or a valid cached
++				// prior chunk while returning a new descriptor-length error.
++				if src.lastOwned && len(out[0]) != 0 && (length < 0 || int64(len(out[0])) == length) && cap(src.lastD) <= max(64<<10, 4*len(out[0])) {
++					data = append(src.lastD[:0], out[0]...)
++				} else {
++					data = append([]byte(nil), out[0]...)
++				}
++				owned = data != nil
+ 				src.note(sum, data, &loc)
+ 			} else {
+ 				if src.bad == nil {
+@@ -105837,7 +105849,7 @@
+ 	if length >= 0 && int64(len(data)) != length {
+ 		return nil, fmt.Errorf("%w: chunk %x is %d bytes, expected %d", errRepMismatch, sum[:6], len(data), length)
+ 	}
+-	src.last, src.lastD = sum, data
++	src.last, src.lastD, src.lastOwned = sum, data, owned
+ 	return data, nil
+ }
+ 
