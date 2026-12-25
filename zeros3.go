@@ -42995,6 +42995,17 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleRoot(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3RootCheckPath && r.Method == http.MethodGet {
+		srv.handleRootCheck(w, r, rawQuery, func() { // as an export: it holds its roots and each read registers
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
+	if rawPath == zeros3RootMendPath && r.Method == http.MethodPost {
+		srv.handleRootMend(w, r, check)
+		return
+	}
 	if rawPath == zeros3RootSnapPath {
 		srv.handleRootSnapshot(w, r, rawQuery, check)
 		return
@@ -82227,6 +82238,9 @@ type syncDiscoveryResponse struct {
 	Capture int `json:"capture,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
+	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
+	// generation needs, zeros3RootMendPath replaces damaged chunks, and captures list their generations (section 16zk).
+	Replica int `json:"replica,omitempty"`
 	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
 	TreeObjects bool `json:"tree_objects,omitempty"`
 }
@@ -83574,7 +83588,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot"}
-	d.Capture = captureVersion
+	d.Capture, d.Replica = captureVersion, replicaVersion
 	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
@@ -86053,6 +86067,7 @@ func peerReplaySafe(method, path string) bool {
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
 			strings.HasPrefix(path, zeros3RootSnapPath+"?") || // so does a snapshot
+			path == zeros3RootMendPath || // writes only what cannot be read
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
 	}
@@ -207629,11 +207644,15 @@ type RootTransferResult struct {
 	Wire   int64  `json:"wire_bytes"` // of the same to the destination, compressed; of a snapshot also its manifests
 	// Manifests counts those of a snapshot that were sent.
 	Manifests int `json:"manifests_sent,omitempty"`
+	// Since is the snapshot that a snapshot was sent as a difference to.
+	Since string `json:"since,omitempty"`
 }
 
 type rootTransferConfig struct {
 	Source, Dest syncClientConfig
-	Snapshot     bool // ID is a snapshot; else a root of Kind
+	Snapshot     bool   // ID is a snapshot; else a root of Kind
+	Since        string // a snapshot that both should have, to send the difference (section 16zk); "": look for one
+	Before       uint64 // of a capture: an older one that the destination has, for Since (0: look for one)
 	Kind         *rootKind
 	ID           string
 	Generation   uint64 // 0: the head
@@ -207697,8 +207716,11 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 				// The destination's head must be a generation of this history, which the source shows.
 				mine, serr := rootCall(cfg.Source, http.MethodGet, url.Values{cfg.Kind.name(): {r.id}, "generation": {fmt.Sprint(h.gen)}}, nil, nil)
 				if errors.As(serr, &no) && no.status == http.StatusNotFound {
-					return res, fmt.Errorf("the source no longer has generation %d, the destination's head: keep it there, or transfer as a new %s", h.gen, cfg.Kind.name())
-				} else if serr != nil {
+					if mine, serr = head, rootDescends(cfg, r, h); errors.Is(serr, errRootGap) {
+						return res, fmt.Errorf("the source no longer has generation %d, the destination's head: keep it there, or transfer as a new %s", h.gen, cfg.Kind.name())
+					}
+				}
+				if serr != nil {
 					return res, fmt.Errorf("source: %w", serr)
 				}
 				if !bytes.Equal(mine, head) {
@@ -219612,12 +219634,18 @@ func (s *Store) contentMissing(m *manifestV1, seen map[[32]byte]bool, made *[]ro
 // SnapshotImport publishes the snapshot whose descriptor is frame, if the store holds all of it. Otherwise it names the
 // manifests that it does not have with all their content.
 func (s *Store) SnapshotImport(frame []byte) (o snapshotOffer, err error) {
-	if s.sharedOpen {
-		return o, errors.New("snapshot import: the store is open read-only")
-	}
 	d, err := decodeSnapshotDescriptor(frame)
 	if err != nil {
 		return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	return s.snapshotImport(d, frame, nil)
+}
+
+// snapshotImport is SnapshotImport of d, whose frame is frame. What since, an open snapshot, names is complete: its
+// manifests are not read again.
+func (s *Store) snapshotImport(d snapshotDescriptorV1, frame []byte, since *SnapshotView) (o snapshotOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("snapshot import: the store is open read-only")
 	}
 	refs, err := bundleManifestRefs(d)
 	if err != nil {
@@ -219635,7 +219663,13 @@ func (s *Store) SnapshotImport(frame []byte) (o snapshotOffer, err error) {
 	}
 	// What the newest snapshot of the same prefix names is complete.
 	held := map[bundleManifestRef]bool{}
-	sums, err := s.listSnapshotSummaries()
+	var agreed map[string]bool // manifests whose rows are all since's own
+	var sums []snapshotSummary
+	if since != nil {
+		agreed, err = snapAgreed(&since.d, &d)
+	} else {
+		sums, err = s.listSnapshotSummaries()
+	}
 	if err != nil {
 		return o, err
 	}
@@ -219658,7 +219692,11 @@ func (s *Store) SnapshotImport(frame []byte) (o snapshotOffer, err error) {
 	mans := make([]*manifestV1, len(refs))
 	errs := make([]error, len(refs))
 	parallelForState(len(refs), maintWorkers(), 16, func() map[[32]byte]bool { return map[[32]byte]bool{} }, func(map[[32]byte]bool) {}, func(seen map[[32]byte]bool, i int) {
-		if s.mpinManifest(refs[i].uuid, refs[i].sha, ""); !s.haveManifest(refs[i]) {
+		if s.mpinManifest(refs[i].uuid, refs[i].sha, ""); agreed[refs[i].uuid] {
+			mans[i] = &manifestV1{}
+			return
+		}
+		if !s.haveManifest(refs[i]) {
 			return
 		}
 		_, m, err := s.readBundleManifest(refs[i])
@@ -219697,6 +219735,9 @@ func (s *Store) SnapshotImport(frame []byte) (o snapshotOffer, err error) {
 	}
 	for i := range d.Entries {
 		e := &d.Entries[i]
+		if agreed[e.ManifestUUID] {
+			continue
+		}
 		if m := by[e.ManifestUUID]; m.TotalLength != e.Size || m.ETag != e.ETag || m.ContentType != e.ContentType {
 			return o, fmt.Errorf("%w: key %q does not agree with its manifest", errVolumeArgument, e.Key)
 		}
@@ -219757,6 +219798,9 @@ func (s *Store) SnapshotManifests(body []byte) (o snapshotOffer, err error) {
 	im := s.newBundleImporter()
 	defer im.close()
 	im.verified = true // every manifest was checked above, and its content is here
+	// An online import is a write of this server's like any other: small manifests go into segments, whatever the store's
+	// level was, and not into a file and an fsync each (DF181).
+	im.inlineOK = s.segmentsEnabled()
 	if err := parseSnapManifests(body, func(r bundleManifestRef, data []byte) error { return im.manifest(r.uuid, data) }); err != nil {
 		return o, err
 	}
@@ -219783,7 +219827,8 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold")
+	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from")
+	since, at := q.q.Get("since"), int(q.num("from", false))
 	raw := func(b []byte) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Length", strconv.Itoa(len(b)))
@@ -219797,11 +219842,20 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 		if token := q.q.Get("hold"); token != "" {
 			err = s.holdSnapshot(id, token)
 		}
+		if err == nil && since != "" {
+			frame, err = s.snapshotDiff(id, since)
+		} else if err == nil {
+			_, frame, err = s.readSnapshotFrame(id)
+		}
 		if err == nil {
-			if _, frame, err = s.readSnapshotFrame(id); err == nil {
-				raw(frame)
-				return
-			}
+			raw(frame)
+			return
+		}
+	case r.Method == http.MethodPost && validSnapshotID(from) && since != "":
+		var b []byte
+		if b, err = s.snapshotDiffManifests(from, since, at); err == nil {
+			raw(b)
+			return
 		}
 	case r.Method == http.MethodPost && validSnapshotID(from):
 		var runs [][2]int
@@ -219814,7 +219868,9 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 		}
 	case r.Method == http.MethodPost && (what == "snapshot" || what == "manifests"):
 		var o snapshotOffer
-		if what == "snapshot" {
+		if since != "" {
+			o, err = s.snapshotImportDiff(what, since, body)
+		} else if what == "snapshot" {
 			o, err = s.SnapshotImport(body)
 		} else {
 			o, err = s.SnapshotManifests(body)
@@ -219835,7 +219891,7 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 }
 
 func rootSnapCall(cfg syncClientConfig, method string, q url.Values, body []byte, out any) ([]byte, error) {
-	resp, data, err := cfg.signAndDo(context.Background(), method, zeros3RootSnapPath+"?"+q.Encode(), body, nil)
+	resp, data, err := cfg.signAndDoLimit(context.Background(), method, zeros3RootSnapPath+"?"+q.Encode(), body, nil, maxBundleDescriptor)
 	if err != nil {
 		return nil, err
 	}
@@ -219850,6 +219906,9 @@ func rootSnapCall(cfg syncClientConfig, method string, q url.Values, body []byte
 
 // transferSnapshot brings a snapshot to another server under the same ID, sending the manifests and chunks it lacks.
 func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res RootTransferResult, err error) {
+	if done, err := transferSnapDiff(cfg, sd, dd, &res); done || err != nil {
+		return res, err
+	}
 	token := newUUIDv7()
 	q := url.Values{"snapshot": {cfg.ID}, "hold": {token}}
 	frame, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil)
@@ -219899,7 +219958,7 @@ func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res
 			if err := parseSnapManifests(body, func(bundleManifestRef, []byte) error { got++; return nil }); err != nil || got == 0 {
 				return res, fmt.Errorf("source: no manifests: %w", cmpErr(err, io.ErrUnexpectedEOF))
 			}
-			if err := sendSnapManifests(&cfg, sd, dd, body, &res); err != nil {
+			if err := sendSnapManifests(&cfg, sd, dd, body, "", &res); err != nil {
 				return res, err
 			}
 			res.Manifests += got
@@ -219916,11 +219975,16 @@ func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res
 	}
 }
 
-// sendSnapManifests gives the destination a message of manifests, after the chunks it lacks for them.
-func sendSnapManifests(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, body []byte, res *RootTransferResult) error {
+// sendSnapManifests gives the destination a message of manifests, after the chunks it lacks for them. since: they are edits of
+// that snapshot's.
+func sendSnapManifests(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, body []byte, since string, res *RootTransferResult) error {
+	q := url.Values{"import": {"manifests"}}
+	if since != "" {
+		q.Set("since", since)
+	}
 	for try := 0; ; try++ {
 		var o snapshotOffer
-		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"manifests"}}, body, &o); err != nil {
+		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, q, body, &o); err != nil {
 			return fmt.Errorf("destination: %w", err)
 		}
 		res.Wire += int64(len(body))
@@ -219959,6 +220023,16 @@ func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
 		return out, fmt.Errorf("the source no longer has all of capture %s: %s", volKey(c.Series, c.Generation), strings.Join(c.Missing, "; "))
 	}
 	out.Series, out.Generation = c.Series, c.Generation
+	since := map[string]string{} // the snapshots of the capture before
+	if cfg.Before > 0 && cfg.Before < c.Generation {
+		if was, err := captureGet(cfg.Dest, cfg.ID, cfg.Before, false); err == nil {
+			for i := range was.Members {
+				if m := &was.Members[i]; m.Kind == "snapshot" {
+					since[m.Name] = m.ID
+				}
+			}
+		}
+	}
 	step := func(kind string, id string, gen uint64) error {
 		cfg.Kind, cfg.Snapshot, cfg.ID, cfg.Generation = nil, kind == "snapshot", id, gen
 		if !cfg.Snapshot {
@@ -219971,6 +220045,7 @@ func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
 	}
 	for i := range c.Members {
 		m := &c.Members[i]
+		cfg.Since = since[m.Name]
 		if err := step(m.Kind, m.ID, m.Generation); err != nil {
 			return out, fmt.Errorf("member %s: %w", m.Name, err)
 		}
@@ -220024,14 +220099,16 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune")
-	gen, keep, look := uint64(q.num("generation", false)), q.num("prune", false), q.flag("check")
+	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune", "generations")
+	gen, keep, look, all := uint64(q.num("generation", false)), q.num("prune", false), q.flag("check"), q.flag("generations")
 	series, err := q.q.Get("series"), q.err
 	var res any
 	switch {
 	case err != nil:
 	case r.Method == http.MethodGet && series == "":
 		res, err = s.Captures()
+	case r.Method == http.MethodGet && all:
+		res, err = s.CaptureHistory(series)
 	case r.Method == http.MethodGet:
 		res, err = s.CaptureAt(series, gen, look)
 	case r.Method == http.MethodPost && series != "":
@@ -220530,6 +220607,1825 @@ func runCapture(args []string) {
 }
 
 // =============================================================================
+// 16zk. Replicas: a series of captures kept complete and proven on another server (`zeros3 replica`, DF181)
+//
+// A replica is the same series of captures (section 16zj) on a second server that the operator names. One server writes the
+// series, the other only receives it. `capture send` moves one capture; this section adds what keeping a replica
+// over many generations needs.
+//
+// Inventory. Both servers list the generations they have with their commitments. A commitment names the whole
+// content, so equal lists are equal states, and the lists say what is missing, what only the replica still has, and whether
+// the two histories have parted. Parted histories, a replica that is ahead of its source, and a gap that cannot be
+// bridged are refused; nothing is merged, and nothing is deleted at the replica except by -keep.
+//
+// Update. Missing generations go one after the other, oldest first, each as `capture send` does it: members, then the record.
+// An interrupted update therefore leaves whole older generations and chunks that the next run finds again; the
+// generation under way is not visible. A destination head that the source has pruned still serves as the base if the
+// sent generation descends from it by the parents that the roots record.
+//
+// Snapshots as differences. The descriptor of a snapshot names every key, and a client that writes everything again gives every
+// object a new manifest. A snapshot therefore travels as its difference to one that both servers have (`since`), and
+// manifests as edits of those they replace. The receiver rebuilds descriptor and manifests from its own copy
+// and accepts only the descriptor with the SHA-256 the difference names. If anything is different from what the difference
+// expects, the transfer of section 16zj takes over.
+//
+//	difference  "ZSSD0001" | SHA-256 of the old descriptor | SHA-256 of the new one | length | new descriptor without entries |
+//	            number of entries | steps until they are complete, each n<<2|kind:
+//	            0 keep n entries, 1 drop n, 2 replace n (same keys), 3 insert n; 2 and 3 are followed by n rows
+//	row         flags (1 size, 2 ETag, 4 content type as in the row it is relative to; 8 ETag is 16 bytes) | [3: bytes shared with
+//	            the key before, length, rest] | UUID (16) | manifest SHA-256 (32) | [size] | [ETag] | [content type]
+//	            relative to the replaced row (2) or to the row before (3)
+//	manifests   "ZSSM0001" | where to go on (0: that was all) | number of records | records: 0, length, manifest;
+//	            or 1 + place of the old manifest in the old snapshot's UUID order, length, edits
+//	edits       length of the result, then until it is reached: literal length, bytes, copied length, and unless that is 0 the
+//	            zigzag distance of the copy from where the last one ended plus the literal
+//
+// Integers are unsigned varints.
+//
+// Proof. That a server lists a chunk says that it once stored it. A check reads every chunk, map node and manifest that a generation
+// needs from the server's storage and hashes it, without the caches and without the repairs a read may use. With `since`
+// it reads only what that generation does not share with an older one, so checks of all generations together read
+// everything once. What it finds damaged can be replaced from the source (-mend); a healthy copy is never touched. A record file
+// at the client (-record) keeps which generations were proven, when, and against which store, so that the next update
+// checks what is new and a full pass can be asked for by age. It is evidence of a moment: storage can fail afterwards,
+// and the operating system may have answered from its page cache.
+//
+//	GET  /_zeros3/v1/capture?series=&generations=1       the series' generations and commitments
+//	GET  /_zeros3/v1/root/snapshot?snapshot=&since=      the difference
+//	POST /_zeros3/v1/root/snapshot?manifests=&since=&from=   manifests of it
+//	POST /_zeros3/v1/root/snapshot?import=&since=        either of them for the destination
+//	GET  /_zeros3/v1/root/check?KIND=&generation=&since= a check; lines of JSON, the last one is the result
+//	POST /_zeros3/v1/root/mend                           a bulk data frame: chunks whose copies cannot be read are stored again
+// =============================================================================
+
+const (
+	replicaVersion      = 1
+	zeros3RootCheckPath = "/_zeros3/v1/root/check"
+	zeros3RootMendPath  = "/_zeros3/v1/root/mend"
+
+	snapDiffMagic   = "ZSSD0001"
+	snapManMagic    = "ZSSM0001"
+	snapManRead     = 1024 // manifests read at once
+	rootDamageMax   = 4096 // damaged chunks one check names
+	rootParentsMax  = 1024
+	rootCheckReport = 2 * time.Second
+)
+
+var (
+	errRootGap    = errors.New("the source cannot show that its generation descends from the destination's head")
+	errNoSnapDiff = errors.New("the snapshot has no difference in this form")
+)
+
+// ---- snapshots as differences -------------------------------------------------------
+
+// snapRows walks the entries of two descriptors, both in key order. fn gets the places of a pair with the same key, or -1
+// for the side that lacks it.
+func snapRows(old, d []snapshotEntryV1, fn func(i, j int) error) error {
+	for i, j := 0, 0; i < len(old) || j < len(d); {
+		c := 0
+		switch {
+		case i == len(old):
+			c = 1
+		case j == len(d):
+			c = -1
+		default:
+			c = strings.Compare(old[i].Key, d[j].Key)
+		}
+		var err error
+		switch {
+		case c < 0:
+			err = fn(i, -1)
+			i++
+		case c > 0:
+			err = fn(-1, j)
+			j++
+		default:
+			err = fn(i, j)
+			i, j = i+1, j+1
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// snapAgreed returns the manifests of d of which every row is a row of the older snapshot too.
+func snapAgreed(old, d *snapshotDescriptorV1) (map[string]bool, error) {
+	out := make(map[string]bool, len(d.Entries))
+	err := snapRows(old.Entries, d.Entries, func(i, j int) error {
+		if j >= 0 && i >= 0 && old.Entries[i] == d.Entries[j] {
+			if _, ok := out[d.Entries[j].ManifestUUID]; !ok {
+				out[d.Entries[j].ManifestUUID] = true
+			}
+		} else if j >= 0 {
+			out[d.Entries[j].ManifestUUID] = false
+		}
+		return nil
+	})
+	return out, err
+}
+
+type snapStep struct{ kind, n, i, j int }
+
+// snapSteps groups the walk into runs.
+func snapSteps(old, d []snapshotEntryV1) (steps []snapStep) {
+	snapRows(old, d, func(i, j int) error {
+		kind := 2
+		switch {
+		case j < 0:
+			kind = 1
+		case i < 0:
+			kind = 3
+		case old[i] == d[j]:
+			kind = 0
+		}
+		if n := len(steps); n > 0 && steps[n-1].kind == kind {
+			steps[n-1].n++
+		} else {
+			steps = append(steps, snapStep{kind, 1, i, j})
+		}
+		return nil
+	})
+	return steps
+}
+
+// encodeSnapDiff returns d as its difference to old. Both frames are the descriptors' exact bytes.
+func encodeSnapDiff(old, d *snapshotDescriptorV1, oldFrame, frame []byte) ([]byte, error) {
+	head := *d
+	head.Entries = []snapshotEntryV1{}
+	hb, err := encodeSnapshotDescriptor(head)
+	if err != nil {
+		return nil, err
+	}
+	a, b := sha256.Sum256(oldFrame), sha256.Sum256(frame)
+	out := append(append([]byte(snapDiffMagic), a[:]...), b[:]...)
+	out = append(binary.AppendUvarint(out, uint64(len(hb))), hb...)
+	out = binary.AppendUvarint(out, uint64(len(d.Entries)))
+	text := func(s string) { out = append(binary.AppendUvarint(out, uint64(len(s))), s...) }
+	for _, st := range snapSteps(old.Entries, d.Entries) {
+		out = binary.AppendUvarint(out, uint64(st.n)<<2|uint64(st.kind))
+		for k := 0; k < st.n && st.kind >= 2; k++ {
+			e, ref := &d.Entries[st.j+k], &snapshotEntryV1{}
+			if st.kind == 2 {
+				ref = &old.Entries[st.i+k]
+			} else if st.j+k > 0 {
+				ref = &d.Entries[st.j+k-1]
+			}
+			id, ok := nsParseUUID(e.ManifestUUID)
+			sum, serr := decodeHexSHA256(e.ManifestSHA256)
+			if !ok || serr != nil {
+				return nil, errNoSnapDiff
+			}
+			var flags byte
+			etag, plain := nsParseETag(e.ETag)
+			for _, f := range []struct {
+				bit  byte
+				same bool
+			}{{1, e.Size == ref.Size}, {2, e.ETag == ref.ETag}, {4, e.ContentType == ref.ContentType}, {8, plain}} {
+				if f.same {
+					flags |= f.bit
+				}
+			}
+			if flags&2 != 0 {
+				flags &^= 8
+			}
+			out = append(out, flags)
+			if st.kind == 3 {
+				n := 0
+				for n < min(len(e.Key), len(ref.Key)) && e.Key[n] == ref.Key[n] {
+					n++
+				}
+				out = binary.AppendUvarint(out, uint64(n))
+				text(e.Key[n:])
+			}
+			out = append(append(out, id[:]...), sum[:]...)
+			if flags&1 == 0 {
+				out = binary.AppendUvarint(out, uint64(e.Size))
+			}
+			if flags&8 != 0 {
+				out = append(out, etag[:]...)
+			} else if flags&2 == 0 {
+				text(e.ETag)
+			}
+			if flags&4 == 0 {
+				text(e.ContentType)
+			}
+		}
+	}
+	// Only a descriptor that comes back byte for byte may travel this way.
+	if _, _, err := decodeSnapDiff(out, old, oldFrame); err != nil {
+		return nil, errNoSnapDiff
+	}
+	return out, nil
+}
+
+// decodeSnapDiff rebuilds a descriptor and its frame from the difference b and the older snapshot.
+func decodeSnapDiff(b []byte, old *snapshotDescriptorV1, oldFrame []byte) (d snapshotDescriptorV1, frame []byte, err error) {
+	bad := func(why string) (snapshotDescriptorV1, []byte, error) {
+		return d, nil, fmt.Errorf("%w: snapshot difference: %s", errVolumeArgument, why)
+	}
+	if len(b) < len(snapDiffMagic)+64 || string(b[:len(snapDiffMagic)]) != snapDiffMagic {
+		return bad("not one")
+	}
+	r := binaryManifestReader{rest: b[len(snapDiffMagic):]}
+	from, to := [32]byte(r.take(32)), [32]byte(r.take(32))
+	if from != sha256.Sum256(oldFrame) {
+		return d, nil, fmt.Errorf("%w: the store has snapshot %s with another descriptor", errVolumeConflict, old.SnapshotID)
+	}
+	if d, err = decodeSnapshotDescriptor(r.take(r.count(len(r.rest)))); err != nil || len(d.Entries) != 0 {
+		return bad("its head is damaged")
+	}
+	total := r.count(maxSnapshotEntries)
+	// A step costs a byte and can keep all old rows, but only once: the size of the result is bounded by both inputs.
+	d.Entries = make([]snapshotEntryV1, 0, min(total, len(old.Entries)+len(r.rest)/49))
+	at := 0
+	for len(d.Entries) < total || at < len(old.Entries) {
+		x := r.uvarint(maxSnapshotEntries<<2 | 3)
+		kind, n := int(x&3), int(x>>2)
+		if r.err != nil || n == 0 || kind != 3 && n > len(old.Entries)-at || kind != 1 && n > total-len(d.Entries) {
+			return bad("its steps do not fit")
+		}
+		switch kind {
+		case 0:
+			d.Entries = append(d.Entries, old.Entries[at:at+n]...)
+			at += n
+			continue
+		case 1:
+			at += n
+			continue
+		}
+		for range n {
+			var ref snapshotEntryV1
+			if kind == 2 {
+				ref = old.Entries[at]
+				at++
+			} else if k := len(d.Entries); k > 0 {
+				ref = d.Entries[k-1]
+			}
+			flags := r.take(1)
+			if r.err != nil || flags[0] > 15 || flags[0]&10 == 10 {
+				return bad("a row is damaged")
+			}
+			e := ref
+			if kind == 3 {
+				k := r.count(len(ref.Key))
+				e.Key = ref.Key[:k] + r.text()
+			}
+			var id, sum [36]byte
+			copy(id[:], r.take(16))
+			copy(sum[:], r.take(32))
+			e.ManifestUUID, e.ManifestSHA256 = string(nsAppendUUID(nil, id[:16])), hex.EncodeToString(sum[:32])
+			if flags[0]&1 == 0 {
+				e.Size = int64(r.uvarint(math.MaxInt64))
+			}
+			if flags[0]&8 != 0 {
+				e.ETag = hex.EncodeToString(r.take(16))
+			} else if flags[0]&2 == 0 {
+				e.ETag = r.text()
+			}
+			if flags[0]&4 == 0 {
+				e.ContentType = r.text()
+			}
+			if r.err != nil {
+				return bad("a row is damaged")
+			}
+			d.Entries = append(d.Entries, e)
+		}
+	}
+	if len(r.rest) != 0 {
+		return bad("it has a tail")
+	}
+	if frame, err = encodeSnapshotDescriptor(d); err != nil || sha256.Sum256(frame) != to {
+		return bad("its result is another descriptor")
+	}
+	if d, err = decodeSnapshotDescriptor(frame); err != nil {
+		return bad(err.Error())
+	}
+	return d, frame, nil
+}
+
+// snapshotDiff returns snapshot id as its difference to since.
+func (s *Store) snapshotDiff(id, since string) ([]byte, error) {
+	if id == since { // a client that only wants to hold it
+		return nil, nil
+	}
+	old, oldFrame, err := s.readSnapshotFrame(since)
+	if err != nil {
+		return nil, err
+	}
+	d, frame, err := s.readSnapshotFrame(id)
+	if err != nil {
+		return nil, err
+	}
+	return encodeSnapDiff(&old, &d, oldFrame, frame)
+}
+
+// snapDiffRefs returns the manifests of old in UUID order, and those of d that old does not have with, for each, the
+// place in the former of the one it replaces, or -1.
+func snapDiffRefs(old, d *snapshotDescriptorV1) (was, refs []bundleManifestRef, bases []int, err error) {
+	if was, err = bundleManifestRefs(*old); err != nil {
+		return nil, nil, nil, err
+	}
+	all, err := bundleManifestRefs(*d)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	place := make(map[string]int, len(was))
+	for i, r := range was {
+		place[r.uuid] = i
+	}
+	by := map[string]int{}
+	snapRows(old.Entries, d.Entries, func(i, j int) error {
+		if i >= 0 && j >= 0 {
+			by[d.Entries[j].ManifestUUID] = place[old.Entries[i].ManifestUUID]
+		}
+		return nil
+	})
+	for _, r := range all {
+		if i, ok := place[r.uuid]; ok && was[i] == r {
+			continue
+		}
+		at, ok := by[r.uuid]
+		if !ok {
+			at = -1
+		}
+		refs, bases = append(refs, r), append(bases, at)
+	}
+	return was, refs, bases, nil
+}
+
+// snapshotDiffManifests returns manifests that id has and since does not, beginning with the from-th.
+func (s *Store) snapshotDiffManifests(id, since string, from int) ([]byte, error) {
+	old, err := s.readSnapshot(since)
+	if err != nil {
+		return nil, err
+	}
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		return nil, err
+	}
+	was, refs, bases, err := snapDiffRefs(&old, &d)
+	if err != nil {
+		return nil, err
+	}
+	if from > len(refs) {
+		return nil, capErr("no such manifest")
+	}
+	var out []byte
+	next, size, count := 0, 0, 0
+	type record struct {
+		size int
+		b    []byte
+		err  error
+	}
+	for lo := from; lo < len(refs) && next == 0; lo += snapManRead {
+		recs := make([]record, min(snapManRead, len(refs)-lo))
+		parallelForState(len(recs), maintWorkers(), 16, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) {
+			r, at := &recs[i], bases[lo+i]
+			data, _, err := s.readBundleManifest(refs[lo+i])
+			if r.size, r.err = 72+len(data), err; err != nil {
+				return
+			}
+			if at >= 0 {
+				if base, _, err := s.readBundleManifest(was[at]); err == nil {
+					data = appendByteEdits(nil, base, data)
+				} else {
+					at = -1
+				}
+			}
+			r.b = append(binary.AppendUvarint(binary.AppendUvarint(nil, uint64(at+1)), uint64(len(data))), data...)
+		})
+		for i := range recs {
+			if recs[i].err != nil {
+				return nil, recs[i].err
+			}
+			if size += recs[i].size; count > 0 && size > snapManifestBatch {
+				next = lo + i
+				break
+			}
+			count++
+			out = append(out, recs[i].b...)
+		}
+	}
+	head := binary.AppendUvarint(binary.AppendUvarint([]byte(snapManMagic), uint64(next)), uint64(count))
+	return append(head, out...), nil
+}
+
+// appendByteEdits appends target as copies out of base and literals. Most manifests differ from the one before in place;
+// what moved is found by its 16-byte blocks.
+func appendByteEdits(out, base, target []byte) []byte {
+	const block = 16
+	out = binary.AppendUvarint(out, uint64(len(target)))
+	var index map[[block]byte]int
+	lit, last := 0, 0 // target[lit:] is not written yet; last is where the last copy ended in base
+	for p := 0; p < len(target); {
+		at, n := last+p-lit, 0
+		for at < len(base) && p+n < len(target) && at+n < len(base) && base[at+n] == target[p+n] {
+			n++
+		}
+		if n < 4 && len(target)-p >= block && p-lit >= 2*block {
+			if index == nil {
+				index = make(map[[block]byte]int, len(base)/block)
+				for i := 0; i+block <= len(base); i += block {
+					if k := [block]byte(base[i:]); index[k] == 0 {
+						index[k] = i + 1
+					}
+				}
+			}
+			if i := index[[block]byte(target[p:])]; i > 0 {
+				at, n = i-1, block
+				for at+n < len(base) && p+n < len(target) && base[at+n] == target[p+n] {
+					n++
+				}
+				for at > 0 && p > lit && base[at-1] == target[p-1] {
+					at, p, n = at-1, p-1, n+1
+				}
+			}
+		}
+		if n < 4 && p+n < len(target) {
+			p++
+			continue
+		}
+		if n > 0 {
+			out = append(binary.AppendUvarint(out, uint64(p-lit)), target[lit:p]...)
+			out = binary.AppendUvarint(out, uint64(n))
+			d := int64(at - (last + p - lit))
+			out = binary.AppendUvarint(out, uint64(d<<1)^uint64(d>>63))
+			p, last = p+n, at+n
+			lit = p
+		}
+	}
+	if lit < len(target) {
+		out = append(binary.AppendUvarint(out, uint64(len(target)-lit)), target[lit:]...)
+		out = append(out, 0)
+	}
+	return out
+}
+
+// takeByteEdits reads what appendByteEdits wrote.
+func takeByteEdits(r *binaryManifestReader, base []byte) []byte {
+	size := r.count(maxBundleManifest)
+	out := make([]byte, 0, min(size, len(base)+len(r.rest)))
+	last := 0
+	for r.err == nil && len(out) < size {
+		lit := r.take(r.count(size - len(out)))
+		out = append(out, lit...)
+		n := r.count(size - len(out))
+		if n == 0 {
+			if len(lit) == 0 {
+				r.err = io.ErrUnexpectedEOF
+			}
+			continue
+		}
+		z := r.uvarint(math.MaxUint32)
+		at := int64(last) + int64(len(lit)) + (int64(z>>1) ^ -int64(z&1))
+		if r.err != nil || at < 0 || at > int64(len(base)) || int64(n) > int64(len(base))-at {
+			r.err = io.ErrUnexpectedEOF
+			break
+		}
+		out = append(out, base[at:at+int64(n)]...)
+		last = int(at) + n
+	}
+	return out
+}
+
+// snapshotImportDiff takes a difference, or manifests of it, and goes on as if they had come whole.
+func (s *Store) snapshotImportDiff(what, since string, body []byte) (o snapshotOffer, err error) {
+	defer s.beginOp()()
+	old, err := s.SnapshotOpenView(since)
+	if err != nil {
+		return o, err
+	}
+	defer old.Close()
+	if what == "snapshot" {
+		_, oldFrame, err := s.readSnapshotFrame(since)
+		if err != nil {
+			return o, err
+		}
+		d, frame, err := decodeSnapDiff(body, &old.d, oldFrame)
+		if err != nil {
+			return o, err
+		}
+		return s.snapshotImport(d, frame, old)
+	}
+	was, err := bundleManifestRefs(old.d)
+	if err != nil {
+		return o, err
+	}
+	r := binaryManifestReader{rest: body}
+	if string(r.take(len(snapManMagic))) != snapManMagic {
+		return o, capErr("malformed list of manifests")
+	}
+	r.uvarint(maxSnapshotEntries)
+	r.uvarint(maxSnapshotEntries)
+	type record struct {
+		at        int
+		data      []byte
+		ref       bundleManifestRef
+		malformed bool
+		err       error
+	}
+	var recs []record
+	for r.err == nil && len(r.rest) > 0 {
+		at := r.count(len(was))
+		recs = append(recs, record{at: at, data: r.take(r.count(maxBundleManifest))})
+	}
+	if r.err != nil {
+		return o, capErr("malformed list of manifests")
+	}
+	var full []byte
+	for batch := range slices.Chunk(recs, snapManRead) {
+		parallelForState(len(batch), maintWorkers(), 16, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) {
+			x := &batch[i]
+			if x.at > 0 {
+				base, _, err := s.readBundleManifest(was[x.at-1])
+				if x.err = err; err != nil {
+					return // the client sends the manifests whole
+				}
+				e := binaryManifestReader{rest: x.data}
+				if x.data = takeByteEdits(&e, base); e.err != nil || len(e.rest) != 0 {
+					x.malformed = true
+					return
+				}
+			}
+			plain, _, err := openListImage(x.data)
+			var m manifestV1
+			if err == nil && isPagedManifest(plain) {
+				m, _, err = decodePagedManifest(plain, false, true, nil)
+			} else if err == nil {
+				err = unmarshalManifest(plain, &m)
+			}
+			x.malformed = err != nil || !validSnapshotUUID(m.ManifestUUID)
+			x.ref = bundleManifestRef{m.ManifestUUID, sha256.Sum256(plain)}
+		})
+		for i := range batch {
+			x := &batch[i]
+			if x.err != nil {
+				return o, x.err
+			}
+			if x.malformed {
+				return o, capErr("malformed manifest")
+			}
+			if len(full) > 0 && len(full)+72+len(x.data) > snapManifestBatch+72 {
+				return o, capErr("too many manifests in one message")
+			}
+			full = appendSnapManifest(full, x.ref, x.data)
+			x.data = nil
+		}
+	}
+	return s.SnapshotManifests(full)
+}
+
+// transferSnapDiff moves a snapshot as its difference to one that both servers have. done: it is there. Otherwise nothing
+// was published, and it goes whole; what was sent is found again.
+func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res *RootTransferResult) (done bool, err error) {
+	if sd.Replica < 1 || dd.Replica < 1 {
+		return false, nil
+	}
+	since := cfg.Since
+	if since == "" {
+		mine, err := listSnapshotsRemote(cfg.Source)
+		if err != nil {
+			return false, nil
+		}
+		theirs, err := listSnapshotsRemote(cfg.Dest)
+		if err != nil {
+			return false, nil
+		}
+		have := map[string]bool{}
+		for i := range theirs {
+			if have[theirs[i].SnapshotID] = true; theirs[i].SnapshotID == cfg.ID {
+				return false, nil // one request says whether it is the same
+			}
+		}
+		scope := slices.IndexFunc(mine, func(x snapshotSummary) bool { return x.SnapshotID == cfg.ID })
+		var at time.Time
+		for i := range mine {
+			if x := &mine[i]; scope >= 0 && have[x.SnapshotID] && x.SourceBucket == mine[scope].SourceBucket && x.SourcePrefix == mine[scope].SourcePrefix && x.CreatedAt.After(at) {
+				since, at = x.SnapshotID, x.CreatedAt
+			}
+		}
+	}
+	if since == "" || since == cfg.ID {
+		return false, nil
+	}
+	// The hold and its renewals ask for a difference to the snapshot itself, which is nothing.
+	hold := func(token, id string) (func(), error) {
+		q := url.Values{"snapshot": {id}, "since": {id}, "hold": {token}}
+		if _, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil); err != nil {
+			return nil, err
+		}
+		return keepHeld(cfg.Source, token, func() { rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil) }), nil
+	}
+	for _, id := range []string{cfg.ID, since} {
+		drop, err := hold(newUUIDv7(), id)
+		if err != nil && cfg.Since != "" { // the source no longer has that one
+			cfg.Since = ""
+			return transferSnapDiff(cfg, sd, dd, res)
+		} else if err != nil {
+			return false, nil
+		}
+		defer drop()
+	}
+	diff, err := rootSnapCall(cfg.Source, http.MethodGet, url.Values{"snapshot": {cfg.ID}, "since": {since}}, nil, nil)
+	if err != nil || len(diff) < len(snapDiffMagic)+64 {
+		return false, nil
+	}
+	for from := uint64(0); ; {
+		body, err := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"manifests": {cfg.ID}, "since": {since}, "from": {fmt.Sprint(from)}}, nil, nil)
+		if err != nil || !bytes.HasPrefix(body, []byte(snapManMagic)) {
+			return false, nil
+		}
+		r := binaryManifestReader{rest: body[len(snapManMagic):]}
+		next, count := r.uvarint(maxSnapshotEntries), r.count(maxSnapshotEntries)
+		if r.err != nil || next != 0 && next <= from {
+			return false, nil
+		}
+		if count > 0 {
+			if err := sendSnapManifests(&cfg, sd, dd, body, since, res); err != nil {
+				var no *peerRefusal
+				if errors.As(err, &no) {
+					return false, nil // whatever it is about, the whole snapshot finds it or does without
+				}
+				return false, err
+			}
+			res.Manifests += count
+		}
+		if from = next; next == 0 {
+			break
+		}
+	}
+	var o snapshotOffer
+	if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"snapshot"}, "since": {since}}, diff, &o); err != nil || o.Status == "manifests" {
+		return false, nil
+	}
+	res.Kind, res.ID, res.Commitment = "snapshot", cfg.ID, hex.EncodeToString(diff[len(snapDiffMagic)+32:len(snapDiffMagic)+64])
+	res.Wire += int64(len(diff))
+	res.Status, res.Since, res.Rounds = o.Status, since, res.Rounds+1
+	return true, nil
+}
+
+// rootDescends proves by the parents that roots record that r comes from h, a generation the source no longer has.
+func rootDescends(cfg rootTransferConfig, r, h *bundleRoot) error {
+	for range rootParentsMax {
+		gen, parent := r.parent()
+		if gen == h.gen && parent == h.commit {
+			return nil
+		}
+		if gen <= h.gen {
+			break
+		}
+		raw, err := rootCall(cfg.Source, http.MethodGet, url.Values{cfg.Kind.name(): {cfg.ID}, "generation": {fmt.Sprint(gen)}}, nil, nil)
+		var no *peerRefusal
+		if errors.As(err, &no) && no.status == http.StatusNotFound {
+			break
+		}
+		if err == nil {
+			r, err = parseTypedRoot(raw)
+		}
+		if err != nil {
+			return err
+		}
+		if r.gen != gen || r.commit != parent {
+			break
+		}
+	}
+	return errRootGap
+}
+
+func (r *bundleRoot) parent() (uint64, [32]byte) {
+	if r.vol != nil {
+		return r.vol.ParentGen, r.vol.Parent
+	}
+	return r.tree.ParentGen, r.tree.Parent
+}
+
+// ---- proof -------------------------------------------------------------------------
+
+// RootCheck is what a server found when it read what one generation or snapshot needs.
+type RootCheck struct {
+	StoreID    string `json:"store_id"`
+	Kind       string `json:"kind"`
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment"`
+	Since      string `json:"since,omitempty"` // only what this older generation or snapshot does not have was read
+	// Nodes are map nodes or manifests. Chunks and Bytes count all that was read and hashed, nodes included.
+	Nodes  int64 `json:"nodes"`
+	Chunks int64 `json:"chunks"`
+	Bytes  int64 `json:"bytes"`
+	// Damaged chunks and manifests (places in UUID order, as runs) have no readable copy. Below a damaged node nothing is known.
+	Damage    int64                 `json:"damage"`
+	Damaged   []syncChunkDescriptor `json:"damaged,omitempty"`
+	Manifests [][2]int              `json:"damaged_manifests,omitempty"`
+}
+
+func (c *RootCheck) damaged(l ...chunkSum) {
+	for _, x := range l {
+		if c.Damage++; len(c.Damaged) < rootDamageMax {
+			c.Damaged = append(c.Damaged, syncChunkDescriptor{hex.EncodeToString(x.sum[:]), x.n})
+		}
+	}
+}
+
+// rootNeeds reads the map nodes that r has and base, a complete generation or nil, does not, and lists the chunks
+// that the rows of these name and those of the nodes they replace do not.
+func (s *Store) rootNeeds(r, base *bundleRoot, res *RootCheck) (need []chunkSum) {
+	var mine, theirs [256]map[[32]byte]volRef
+	add := func(l *[256]map[[32]byte]volRef, refs []volRef) {
+		for _, ref := range refs {
+			if l[ref.level] == nil {
+				l[ref.level] = map[[32]byte]volRef{}
+			}
+			l[ref.level][ref.sum] = ref
+		}
+	}
+	root := r.refs()
+	add(&mine, root.refs)
+	if base != nil {
+		if b := base.refs(); b.geo == root.geo {
+			add(&theirs, b.refs)
+		}
+	}
+	wants, have := map[[32]byte]int64{}, map[[32]byte]bool{}
+	for level := 255; level >= 0; level-- {
+		var walk, old []volRef
+		for sum, ref := range mine[level] {
+			if theirs[level][sum] != ref {
+				walk = append(walk, ref)
+			}
+		}
+		if len(walk) > 0 || slices.ContainsFunc(mine[:level], func(m map[[32]byte]volRef) bool { return len(m) > 0 }) {
+			for sum, ref := range theirs[level] {
+				if mine[level][sum] != ref {
+					old = append(old, ref)
+				}
+			}
+		}
+		load := func(refs []volRef, visit func(ref volRef, p volParsed, err error)) {
+			for batch := range slices.Chunk(refs, volWalkBatch) {
+				ps, errs := make([]volParsed, len(batch)), make([]error, len(batch))
+				parallelForState(len(batch), rootCheckWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+					func(h *packHandles, i int) {
+						defer s.beginRead()()
+						ps[i], errs[i] = s.volParse(batch[i], root.geo, h)
+					})
+				for i := range batch {
+					visit(batch[i], ps[i], errs[i])
+				}
+			}
+		}
+		load(old, func(_ volRef, p volParsed, _ error) { // an unreadable one only saves less
+			add(&theirs, p.nodes)
+			for _, c := range p.blocks {
+				have[c.sum] = true
+			}
+		})
+		load(walk, func(ref volRef, p volParsed, err error) {
+			var be *volBaseError
+			if err != nil && !errors.As(err, &be) {
+				res.damaged(chunkSum{ref.sum, int64(ref.n)})
+				return
+			}
+			res.Nodes, res.Chunks, res.Bytes = res.Nodes+1, res.Chunks+1, res.Bytes+int64(ref.n)
+			if be != nil {
+				res.damaged(chunkSum{be.base.sum, int64(be.base.n)})
+			}
+			add(&mine, p.nodes)
+			for _, c := range p.blocks {
+				if be == nil || c.sum != be.base.sum {
+					wants[c.sum] = c.n
+				}
+			}
+		})
+		mine[level], theirs[level] = nil, nil
+	}
+	for sum, n := range wants {
+		if !have[sum] {
+			need = append(need, chunkSum{sum, n})
+		}
+	}
+	return need
+}
+
+func rootCheckWorkers() int { return max(1, runtime.GOMAXPROCS(0)/2) }
+
+// proveChunks reads chunks in the order they lie in packs and returns those without a readable copy. It asks no cache and
+// no protection set.
+func (s *Store) proveChunks(ctx context.Context, l []chunkSum, read *atomic.Int64) (bad []chunkSum, err error) {
+	type placed struct {
+		chunkSum
+		pack int32
+		off  uint64
+	}
+	at := make([]placed, len(l))
+	for i, c := range l {
+		at[i] = placed{chunkSum: c, pack: -1}
+		if loc, ok := s.packLookup(c.sum); ok {
+			at[i].pack, at[i].off = loc.pack, loc.off
+		}
+	}
+	slices.SortFunc(at, func(a, b placed) int {
+		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), bytes.Compare(a.sum[:], b.sum[:]))
+	})
+	var mu sync.Mutex
+	parallelForState(len(at), rootCheckWorkers(), 32, func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close, func(h *packHandles, i int) {
+		if ctx.Err() != nil {
+			return
+		}
+		defer s.beginRead()()
+		if b, _, err := s.casReadOrVirtualH(at[i].sum, h); err != nil || int64(len(b)) != at[i].n {
+			mu.Lock()
+			bad = append(bad, at[i].chunkSum)
+			mu.Unlock()
+			return
+		}
+		read.Add(at[i].n)
+	})
+	return bad, ctx.Err()
+}
+
+// checkSnapshot reads what snapshot v needs and since, an open snapshot or nil, does not.
+func (s *Store) checkSnapshot(ctx context.Context, v, since *SnapshotView, res *RootCheck, read *atomic.Int64) error {
+	old := &snapshotDescriptorV1{}
+	if since != nil {
+		old = &since.d
+	}
+	was, refs, bases, err := snapDiffRefs(old, &v.d)
+	if err != nil {
+		return err
+	}
+	all, err := bundleManifestRefs(v.d)
+	if err != nil {
+		return err
+	}
+	rows := map[string]*snapshotEntryV1{}
+	for i := range v.d.Entries {
+		rows[v.d.Entries[i].ManifestUUID] = &v.d.Entries[i]
+	}
+	type found struct {
+		m, base *manifestV1
+		size    int64
+		err     error
+	}
+	have, wants := map[[32]byte]bool{}, map[[32]byte]int64{}
+	users := map[[32]byte][]int{} // which manifests name a chunk; needed only where bodies stand for chunks
+	for lo := 0; lo < len(refs); lo += volWalkBatch {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		n := min(volWalkBatch, len(refs)-lo)
+		got := make([]found, n)
+		parallelForState(n, rootCheckWorkers(), 16, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) {
+			g := &got[i]
+			b, m, err := s.readBundleManifest(refs[lo+i])
+			if g.err = err; err != nil {
+				return
+			}
+			g.size, g.m = int64(len(b)), &m
+			if k := bases[lo+i]; k >= 0 {
+				if _, m, err := s.readBundleManifest(was[k]); err == nil {
+					g.base = &m
+				}
+			}
+		})
+		for i := range got {
+			g := &got[i]
+			if g.err != nil {
+				at, _ := slices.BinarySearchFunc(all, refs[lo+i], func(a, b bundleManifestRef) int { return strings.Compare(a.uuid, b.uuid) })
+				if k := len(res.Manifests); k > 0 && res.Manifests[k-1][0]+res.Manifests[k-1][1] == at {
+					res.Manifests[k-1][1]++
+				} else {
+					res.Manifests = append(res.Manifests, [2]int{at, 1})
+				}
+				res.Damage++
+				continue
+			}
+			if e := rows[refs[lo+i].uuid]; g.m.TotalLength != e.Size || g.m.ETag != e.ETag || g.m.ContentType != e.ContentType {
+				return fmt.Errorf("%w: key %q does not agree with its manifest", errSnapshotCorrupt, e.Key)
+			}
+			res.Nodes, res.Chunks, res.Bytes = res.Nodes+1, res.Chunks+1, res.Bytes+g.size
+			if g.base != nil {
+				for _, c := range g.base.Chunks {
+					if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+						have[sum] = true
+					}
+				}
+			}
+			for _, c := range g.m.Chunks {
+				sum, err := decodeHexSHA256(c.SHA256)
+				if err != nil {
+					return err
+				}
+				wants[sum] = c.Length
+				if s.authMay() {
+					users[sum] = append(users[sum], lo+i)
+				}
+			}
+		}
+	}
+	var need []chunkSum
+	for sum, n := range wants {
+		if !have[sum] {
+			need = append(need, chunkSum{sum, n})
+		}
+	}
+	bad, err := s.proveChunks(ctx, need, read)
+	if err != nil {
+		return err
+	}
+	// An object may be kept as an optimized body without its chunks. Then its content is read and proved whole.
+	whole := map[int]bool{}
+	for _, c := range bad {
+		ok := len(users[c.sum]) > 0
+		for _, i := range users[c.sum] {
+			if _, done := whole[i]; !done {
+				e := rows[refs[i].uuid]
+				if whole[i] = v.proves(e); whole[i] {
+					read.Add(e.Size)
+				}
+			}
+			ok = ok && whole[i]
+		}
+		if !ok {
+			res.damaged(c)
+		}
+	}
+	res.Chunks += int64(len(need) - len(bad))
+	return nil
+}
+
+// proves reports whether the object's content comes out with the digest its manifest has.
+func (v *SnapshotView) proves(e *snapshotEntryV1) bool {
+	f, err := v.open(e)
+	if err != nil {
+		return false
+	}
+	h := sha256.New()
+	_, err = io.Copy(h, io.NewSectionReader(f, 0, f.Size))
+	return err == nil && hex.EncodeToString(h.Sum(nil)) == f.sm.man.ObjectSHA256
+}
+
+// CheckRoot reads and proves everything that a generation or snapshot needs, or with since only what that older one of
+// the same volume, tree or scope does not have. Damage is part of the result; an error means that there is none.
+func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *atomic.Int64) (*RootCheck, error) {
+	res := &RootCheck{StoreID: s.formatSnapshot().StoreID, Kind: root.Kind, ID: root.ID}
+	if root.Kind == "snapshot" {
+		v, err := s.SnapshotOpenView(root.ID)
+		if err != nil {
+			return nil, err
+		}
+		defer v.Close()
+		_, frame, err := s.readSnapshotFrame(root.ID)
+		if err != nil {
+			return nil, err
+		}
+		sum := sha256.Sum256(frame)
+		res.Commitment = hex.EncodeToString(sum[:])
+		var old *SnapshotView
+		if since.ID != "" {
+			if old, err = s.SnapshotOpenView(since.ID); err != nil {
+				return nil, fmt.Errorf("since: %w", err)
+			}
+			defer old.Close()
+			res.Since = since.ID
+		}
+		err = s.checkSnapshot(ctx, v, old, res, read)
+		res.Bytes += read.Load()
+		return res, err
+	}
+	k := volumeKind
+	if root.Kind == "tree" {
+		k = fileTreeKind
+	}
+	open := func(gen uint64) (*bundleRoot, func() error, error) {
+		r, err := s.typedRoot(k, root.ID, gen)
+		if err != nil {
+			return nil, nil, err
+		}
+		s.vols.mu.Lock()
+		defer s.vols.mu.Unlock()
+		if _, err := s.typedRoot(k, root.ID, r.gen); err != nil {
+			return nil, nil, err
+		}
+		if s.vols.readers == nil {
+			s.vols.readers = map[string]int{}
+		}
+		key := volKey(r.id, r.gen)
+		s.vols.readers[key]++
+		return r, func() error {
+			s.vols.mu.Lock()
+			defer s.vols.mu.Unlock()
+			if s.vols.readers[key]--; s.vols.readers[key] <= 0 {
+				delete(s.vols.readers, key)
+			}
+			return nil
+		}, nil
+	}
+	r, done, err := open(root.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	res.Generation, res.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+	var base *bundleRoot
+	if since.Generation > 0 {
+		b, done, err := open(since.Generation)
+		if err != nil {
+			return nil, fmt.Errorf("since: %w", err)
+		}
+		defer done()
+		base, res.Since = b, fmt.Sprint(b.gen)
+	}
+	need := s.rootNeeds(r, base, res)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	bad, err := s.proveChunks(ctx, need, read)
+	if err != nil {
+		return nil, err
+	}
+	res.damaged(bad...)
+	res.Chunks, res.Bytes = res.Chunks+int64(len(need)-len(bad)), res.Bytes+read.Load()
+	return res, nil
+}
+
+// handleRootCheck serves zeros3RootCheckPath. release ends the request's part in the maintenance epoch.
+func (srv *Server) handleRootCheck(w http.ResponseWriter, r *http.Request, rawQuery string, release func()) {
+	s := srv.store
+	q := parseVolQuery(rawQuery, "volume", "tree", "snapshot", "generation", "since")
+	root := archiveRoot{Generation: uint64(q.num("generation", false))}
+	since := archiveRoot{}
+	for _, k := range []string{"volume", "tree", "snapshot"} {
+		if id := q.q.Get(k); id != "" {
+			if root.ID != "" || !validSnapshotUUID(id) {
+				q.err = fmt.Errorf("%w: name one volume, tree or snapshot", errVolumeArgument)
+			}
+			root.Kind, root.ID = k, id
+		}
+	}
+	if x := q.q.Get("since"); root.Kind == "snapshot" {
+		since.ID = x
+	} else if x != "" {
+		since.Generation = uint64(q.num("since", true))
+	}
+	if q.err == nil && root.ID == "" {
+		q.err = fmt.Errorf("%w: name a volume, tree or snapshot", errVolumeArgument)
+	}
+	if q.err != nil {
+		writeVolumeError(w, q.err)
+		return
+	}
+	type outcome struct {
+		res *RootCheck
+		err error
+	}
+	var read atomic.Int64
+	ch := make(chan outcome, 1)
+	go func() {
+		res, err := s.CheckRoot(r.Context(), root, since, &read)
+		ch <- outcome{res, err}
+	}()
+	enc := json.NewEncoder(w)
+	started := false
+	t := time.NewTicker(rootCheckReport)
+	defer t.Stop()
+	for {
+		select {
+		case o := <-ch:
+			switch {
+			case o.err != nil && !started:
+				if errors.Is(o.err, errNoSuchSnapshot) || errors.Is(o.err, errSnapshotCorrupt) {
+					writeSnapshotLookupError(w, o.err)
+				} else {
+					writeVolumeError(w, o.err)
+				}
+			case o.err != nil:
+				enc.Encode(map[string]string{"error": o.err.Error()})
+			default:
+				if !started {
+					w.Header().Set("Content-Type", "application/x-ndjson")
+				}
+				enc.Encode(o.res)
+			}
+			return
+		case <-t.C:
+			if !started { // by now the roots are held
+				started = true
+				release()
+				w.Header().Set("Content-Type", "application/x-ndjson")
+			}
+			enc.Encode(map[string]int64{"read": read.Load()})
+			http.NewResponseController(w).Flush()
+		}
+	}
+}
+
+// RootMended is the answer to a mend.
+type RootMended struct {
+	Chunks int `json:"chunks"`
+	Stored int `json:"stored"` // the others have a readable copy
+}
+
+// handleRootMend serves zeros3RootMendPath.
+func (srv *Server) handleRootMend(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3RootMendPath, check, bulkMaxFrameBytes)
+	if !ok {
+		return
+	}
+	defer s.beginOp()()
+	br, err := newBulkReader(bytes.NewReader(body), bulkKindData, bulkBatchLimits)
+	if err != nil {
+		writeBulkParseError(w, err)
+		return
+	}
+	var res RootMended
+	h := &packHandles{} // as a verification reads: what a protection set could still decode counts as damaged
+	defer h.close()
+	scratch := make([]byte, maxSyncChunkBytes)
+	for {
+		rec, err := br.next(scratch)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			writeBulkParseError(w, err)
+			return
+		}
+		s.mpin(rec.sum)
+		if _, rerr := s.casReadH(rec.sum, nil, h); rerr != nil {
+			if err := s.casRepairPublish(rec.sum, rec.payload); err != nil {
+				writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+				return
+			}
+			res.Stored++
+		}
+		res.Chunks++
+	}
+	if err := br.finish(); err != nil {
+		writeBulkParseError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+}
+
+// checkRemote asks a server for a check. progress hears how much it has read.
+func checkRemote(ctx context.Context, cfg syncClientConfig, root, since archiveRoot, progress func(int64)) (*RootCheck, error) {
+	q := url.Values{root.Kind: {root.ID}}
+	if root.Generation > 0 {
+		q.Set("generation", fmt.Sprint(root.Generation))
+	}
+	if since.ID != "" || since.Generation > 0 {
+		q.Set("since", cmp.Or(map[bool]string{true: since.ID}[root.Kind == "snapshot"], fmt.Sprint(since.Generation)))
+	}
+	resp, err := cfg.signAndDoStream(ctx, http.MethodGet, zeros3RootCheckPath+"?"+q.Encode(), nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return nil, nativeError(resp, b)
+	}
+	dec := json.NewDecoder(resp.Body)
+	for {
+		var x struct {
+			RootCheck
+			Read  *int64 `json:"read"`
+			Error string `json:"error"`
+		}
+		switch err := dec.Decode(&x); {
+		case err != nil:
+			return nil, fmt.Errorf("the check broke off: %w", cmpErr(err, io.ErrUnexpectedEOF))
+		case x.Error != "":
+			return nil, errors.New(x.Error)
+		case x.Read != nil:
+			if progress != nil {
+				progress(*x.Read)
+			}
+		case x.Kind != root.Kind || x.ID != root.ID || root.Generation > 0 && x.Generation != root.Generation:
+			return nil, errors.New("the server checked another root")
+		default:
+			return &x.RootCheck, nil
+		}
+	}
+}
+
+// mendRoot replaces what a check found damaged with the source's content.
+func mendRoot(ctx context.Context, src, dst syncClientConfig, sd, dd syncDiscoveryResponse, c *RootCheck) (stored int, err error) {
+	if len(c.Manifests) > 0 { // before the chunks they name are known
+		cfg := rootTransferConfig{Source: src, Dest: dst, Workers: 1}
+		ask, err := json.Marshal(c.Manifests)
+		if err != nil {
+			return 0, err
+		}
+		body, err := rootSnapCall(src, http.MethodPost, url.Values{"manifests": {c.ID}}, ask, nil)
+		if err != nil {
+			return 0, fmt.Errorf("source: %w", err)
+		}
+		if err := sendSnapManifests(&cfg, sd, dd, body, "", &RootTransferResult{}); err != nil {
+			return 0, err
+		}
+		stored++
+	}
+	if len(c.Damaged) == 0 {
+		return stored, nil
+	}
+	pol, ok := bulkRelayPolicy(sd, dd)
+	if !ok {
+		return stored, errors.New("both servers must speak the bulk protocol to mend")
+	}
+	for _, batch := range planBulkBatches(c.Damaged, pol) {
+		var frame bytes.Buffer
+		if err := fetchBulkChunks(ctx, src, batch, nil, &frame); err != nil {
+			return stored, fmt.Errorf("source: %w", err)
+		}
+		resp, data, err := dst.signAndDo(ctx, http.MethodPost, zeros3RootMendPath, frame.Bytes(), map[string]string{"Content-Type": "application/octet-stream"})
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		var m RootMended
+		if err == nil {
+			err = json.Unmarshal(data, &m)
+		}
+		if err != nil {
+			return stored, fmt.Errorf("destination: %w", err)
+		}
+		stored += m.Stored
+	}
+	return stored, nil
+}
+
+// ---- the series on two servers --------------------------------------------------------
+
+// CaptureHistory lists the captures of a series that a store has, oldest first.
+type CaptureHistory struct {
+	StoreID     string              `json:"store_id"`
+	Series      string              `json:"series"`
+	Name        string              `json:"name,omitempty"`
+	Generations []CaptureGeneration `json:"generations"`
+}
+
+type CaptureGeneration struct {
+	Generation uint64    `json:"generation"`
+	Commitment string    `json:"commitment"`
+	Captured   time.Time `json:"captured"`
+}
+
+// CaptureHistory reads the series' records. A series that the store does not have has no generations.
+func (s *Store) CaptureHistory(series string) (*CaptureHistory, error) {
+	h := &CaptureHistory{StoreID: s.formatSnapshot().StoreID, Series: series, Generations: []CaptureGeneration{}}
+	if !validSnapshotUUID(series) {
+		return nil, capErr("bad series ID")
+	}
+	gens, err := s.FileTreeGenerations(series)
+	if errors.Is(err, errNoSuchFileTree) {
+		return h, nil
+	} else if err != nil {
+		return nil, err
+	}
+	for i, g := range gens {
+		c, err := s.CaptureAt(series, g, false)
+		if errors.Is(err, errNoSuchFileTree) || errors.Is(err, errVolumeArgument) && i < len(gens)-1 {
+			continue // gone meanwhile, or from before the first capture
+		} else if err != nil {
+			return nil, err
+		}
+		h.Name = c.Name
+		h.Generations = append(h.Generations, CaptureGeneration{g, c.Commitment, c.Created})
+	}
+	return h, nil
+}
+
+func (h *CaptureHistory) at(gen uint64) *CaptureGeneration {
+	if i, ok := slices.BinarySearchFunc(h.Generations, gen, func(g CaptureGeneration, n uint64) int { return cmp.Compare(g.Generation, n) }); ok {
+		return &h.Generations[i]
+	}
+	return nil
+}
+
+func (h *CaptureHistory) head() *CaptureGeneration {
+	if n := len(h.Generations); n > 0 {
+		return &h.Generations[n-1]
+	}
+	return &CaptureGeneration{}
+}
+
+// ReplicaStatus compares a series at its source with its replica.
+type ReplicaStatus struct {
+	Series string `json:"series"`
+	Name   string `json:"name,omitempty"`
+	// State: absent (the replica has nothing), current, behind, incomplete (it has the newest record, but not all members),
+	// ahead (the replica has captures newer than the source's last: the source lost some), or diverged.
+	State       string        `json:"state"`
+	Detail      string        `json:"detail,omitempty"`
+	Source      ReplicaSide   `json:"source"`
+	Replica     ReplicaSide   `json:"replica"`
+	Missing     []uint64      `json:"missing"`                // to be sent
+	Retained    []uint64      `json:"only_at_replica"`        // pruned at the source, or never there
+	Skipped     []uint64      `json:"cannot_be_sent"`         // older than the replica's newest
+	LagSeconds  float64       `json:"lag_seconds"`            // between the instants of the two newest captures
+	Proven      *ReplicaProof `json:"proven,omitempty"`       // the newest proof in the record file that still applies
+	ProvenFully *ReplicaProof `json:"proven_fully,omitempty"` // the last complete one, the start of the chain of the newest
+}
+
+type ReplicaSide struct {
+	StoreID    string `json:"store_id"`
+	Captures   int    `json:"captures"`
+	Oldest     uint64 `json:"oldest,omitempty"`
+	Newest     uint64 `json:"newest,omitempty"`
+	Commitment string `json:"commitment,omitempty"`
+}
+
+func (h *CaptureHistory) side() ReplicaSide {
+	out := ReplicaSide{StoreID: h.StoreID, Captures: len(h.Generations), Newest: h.head().Generation, Commitment: h.head().Commitment}
+	if len(h.Generations) > 0 {
+		out.Oldest = h.Generations[0].Generation
+	}
+	return out
+}
+
+// compareReplica says how the replica's history lies to the source's.
+func compareReplica(src, dst *CaptureHistory) ReplicaStatus {
+	st := ReplicaStatus{Series: src.Series, Name: cmp.Or(src.Name, dst.Name), State: "current", Source: src.side(), Replica: dst.side(),
+		Missing: []uint64{}, Retained: []uint64{}, Skipped: []uint64{}}
+	last := dst.head()
+	for _, g := range dst.Generations {
+		if x := src.at(g.Generation); x == nil {
+			st.Retained = append(st.Retained, g.Generation)
+		} else if x.Commitment != g.Commitment && st.State != "diverged" {
+			st.State, st.Detail = "diverged", fmt.Sprintf("capture %d is another one at the replica (%.12s, at the source %.12s)", g.Generation, g.Commitment, x.Commitment)
+		}
+	}
+	for _, g := range src.Generations {
+		if g.Generation > last.Generation {
+			st.Missing = append(st.Missing, g.Generation)
+		} else if dst.at(g.Generation) == nil {
+			st.Skipped = append(st.Skipped, g.Generation)
+		}
+	}
+	if len(src.Generations) > 0 && len(dst.Generations) > 0 {
+		st.LagSeconds = max(0, src.head().Captured.Sub(last.Captured).Seconds())
+	}
+	switch {
+	case st.State == "diverged":
+	case last.Generation > src.head().Generation:
+		st.State, st.Detail = "ahead", fmt.Sprintf("the replica has capture %d, the source's newest is %d", last.Generation, src.head().Generation)
+	case len(dst.Generations) == 0:
+		st.State = "absent"
+	case len(st.Missing) > 0:
+		st.State = "behind"
+	}
+	return st
+}
+
+// ReplicaProof is a check of one capture at the replica that found everything readable and right.
+type ReplicaProof struct {
+	Generation uint64    `json:"generation"`
+	Commitment string    `json:"commitment"`
+	At         time.Time `json:"at"`
+	Since      uint64    `json:"since,omitempty"` // 0: everything was read; else what this older capture, proven before, does not have
+	Chunks     int64     `json:"chunks"`
+	Bytes      int64     `json:"bytes"`
+}
+
+// replicaRecord is the file of a client that keeps a replica.
+type replicaRecord struct {
+	Format  string         `json:"format"`
+	Version int            `json:"version"`
+	Series  string         `json:"series"`
+	Source  string         `json:"source_store,omitempty"` // the last one an update came from
+	Replica string         `json:"replica_store"`          // the proofs are about this store
+	Proofs  []ReplicaProof `json:"proofs"`                 // oldest first; one per capture
+}
+
+const replicaRecordFormat = "zeros3-replica"
+
+func readReplicaRecord(path, series string) (*replicaRecord, error) {
+	r := &replicaRecord{Format: replicaRecordFormat, Version: 1, Series: series}
+	if path == "" {
+		return r, nil
+	}
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return r, nil
+	} else if err != nil {
+		return nil, err
+	}
+	var x replicaRecord
+	if err := json.Unmarshal(b, &x); err != nil || x.Format != replicaRecordFormat {
+		return nil, fmt.Errorf("%s is not a replica's record", path)
+	}
+	if x.Version != 1 || x.Series != series {
+		return nil, fmt.Errorf("%s is the record of series %s (version %d)", path, x.Series, x.Version)
+	}
+	return &x, nil
+}
+
+func (r *replicaRecord) write(path string) error {
+	if path == "" {
+		return nil
+	}
+	b, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := writeFileDurable(filepath.Dir(path), path, append(b, '\n')); err != nil {
+		return err
+	}
+	return syncDir(filepath.Dir(path))
+}
+
+// about keeps the proofs that say something about dst: of the same store and of captures that it still has.
+func (r *replicaRecord) about(dst *CaptureHistory) {
+	if r.Replica != dst.StoreID {
+		r.Proofs = nil
+	}
+	r.Replica = dst.StoreID
+	r.Proofs = slices.DeleteFunc(r.Proofs, func(p ReplicaProof) bool {
+		g := dst.at(p.Generation)
+		return g == nil || g.Commitment != p.Commitment
+	})
+}
+
+func (r *replicaRecord) add(p ReplicaProof) {
+	r.Proofs = slices.DeleteFunc(r.Proofs, func(x ReplicaProof) bool { return x.Generation == p.Generation })
+	r.Proofs = append(r.Proofs, p)
+	slices.SortStableFunc(r.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })
+}
+
+// newest returns the newest proof, and the newest complete one at or below it.
+func (r *replicaRecord) newest() (last, full *ReplicaProof) {
+	for i := range r.Proofs {
+		p := &r.Proofs[i]
+		if last = p; p.Since == 0 && (full == nil || p.At.After(full.At)) {
+			full = p
+		}
+	}
+	return last, full
+}
+
+// ReplicaCheck is a check of one capture at a server.
+type ReplicaCheck struct {
+	ReplicaProof
+	Damage  int64        `json:"damage"`
+	Mended  int          `json:"mended,omitempty"`
+	Members []*RootCheck `json:"members"` // the last one is the record
+}
+
+type replicaConfig struct {
+	Source, Dest syncClientConfig
+	Series       string
+	Workers      int
+	WireMbit     int
+	Latest       bool          // only the newest capture
+	Verify       string        // new, full or none
+	FullEvery    time.Duration // 0: never by itself
+	Mend         bool
+	Keep         int // 0: nothing is removed
+	Record       string
+	Log          func(format string, a ...any)
+}
+
+func (c *replicaConfig) say(format string, a ...any) {
+	if c.Log != nil {
+		c.Log(format, a...)
+	}
+}
+
+func captureHistoryOf(cfg syncClientConfig, series string) (*CaptureHistory, syncDiscoveryResponse, error) {
+	d, err := discoverZeroS3Sync(cfg)
+	if err == nil && d.Replica < 1 {
+		err = errors.New("the server is too old to keep or feed a replica (`capture send` may still work)")
+	}
+	h := &CaptureHistory{}
+	if err == nil {
+		err = captureCall(cfg, http.MethodGet, url.Values{"series": {series}, "generations": {"1"}}, nil, h)
+	}
+	return h, d, err
+}
+
+// checkCaptureAt lets the destination read everything that capture gen needs, or with since only what that older one, with all its
+// members still there, does not have. With mend, what is damaged comes again from the source.
+func (c *replicaConfig) checkCaptureAt(gen, since uint64, sd, dd syncDiscoveryResponse) (out ReplicaCheck, err error) {
+	at, err := captureGet(c.Dest, c.Series, gen, true)
+	if err != nil {
+		return out, err
+	}
+	if len(at.Missing) > 0 {
+		return out, fmt.Errorf("the replica does not have all of capture %d: %s", gen, strings.Join(at.Missing, "; "))
+	}
+	old := map[string]*CaptureMember{}
+	if since > 0 {
+		was, err := captureGet(c.Dest, c.Series, since, true)
+		var no *peerRefusal
+		if errors.As(err, &no) || err == nil && len(was.Missing) > 0 {
+			since = 0 // it is no longer there to lean on
+		} else if err != nil {
+			return out, err
+		} else {
+			for i := range was.Members {
+				old[was.Members[i].Name] = &was.Members[i]
+			}
+		}
+	}
+	out.ReplicaProof = ReplicaProof{Generation: at.Generation, Commitment: at.Commitment, Since: since}
+	one := func(name string, root, base archiveRoot, commitment string) error {
+		for try := 0; ; try++ {
+			r, err := checkRemote(context.Background(), c.Dest, root, base, func(n int64) { c.say("capture %d: %s: %d MB read", gen, name, n/1e6) })
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			if r.Commitment != commitment {
+				return fmt.Errorf("%s: the replica holds %s, the record says %s", name, r.Commitment, commitment)
+			}
+			if r.Damage > 0 && c.Mend && try < 64 { // what lies below a damaged node shows only once that is mended
+				n, err := mendRoot(context.Background(), c.Source, c.Dest, sd, dd, r)
+				if out.Mended += n; err != nil {
+					return fmt.Errorf("%s: %w", name, err)
+				}
+				if n > 0 {
+					c.say("capture %d: %s: %d damaged chunks replaced", gen, name, n)
+					continue
+				}
+			}
+			out.Members = append(out.Members, r)
+			out.Damage, out.Chunks, out.Bytes = out.Damage+r.Damage, out.Chunks+r.Chunks, out.Bytes+r.Bytes
+			return nil
+		}
+	}
+	for i := range at.Members {
+		m := &at.Members[i]
+		var base archiveRoot
+		if o := old[m.Name]; o != nil && o.Kind == m.Kind && (m.Kind == "snapshot" || o.ID == m.ID) {
+			base = o.root()
+		}
+		if base.Kind != "snapshot" && base.Generation > m.Generation {
+			base = archiveRoot{}
+		}
+		if err := one("member "+m.Name, m.root(), base, m.Commitment); err != nil {
+			return out, err
+		}
+	}
+	rec := archiveRoot{Kind: "tree", ID: c.Series, Generation: at.Generation}
+	base := rec
+	base.Generation = since
+	if err := one("the record", rec, base, at.Commitment); err != nil {
+		return out, err
+	}
+	out.At = time.Now().UTC().Truncate(time.Millisecond)
+	return out, nil
+}
+
+// ReplicaUpdated reports an update. Status is the state it left.
+type ReplicaUpdated struct {
+	Status  ReplicaStatus  `json:"status"`
+	Sent    []CaptureSent  `json:"sent"`
+	Checked []ReplicaCheck `json:"checked"`
+	Pruned  *CapturePruned `json:"pruned,omitempty"`
+}
+
+var errReplicaDamage = errors.New("the replica is damaged")
+
+// updateReplica brings the destination to the source's newest capture.
+func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
+	out.Sent, out.Checked = []CaptureSent{}, []ReplicaCheck{}
+	if strings.TrimRight(c.Source.Endpoint, "/") == strings.TrimRight(c.Dest.Endpoint, "/") {
+		return out, errors.New("source and replica are the same server")
+	}
+	rec, err := readReplicaRecord(c.Record, c.Series)
+	if err != nil {
+		return out, err
+	}
+	src, sd, err := captureHistoryOf(c.Source, c.Series)
+	if err != nil {
+		return out, fmt.Errorf("source: %w", err)
+	}
+	dst, dd, err := captureHistoryOf(c.Dest, c.Series)
+	if err != nil {
+		return out, fmt.Errorf("replica: %w", err)
+	}
+	out.Status = compareReplica(src, dst)
+	switch {
+	case len(src.Generations) == 0:
+		return out, fmt.Errorf("the source has no captures of series %s", c.Series)
+	case out.Status.State == "diverged" || out.Status.State == "ahead":
+		return out, fmt.Errorf("refused, the replica is %s: %s", out.Status.State, out.Status.Detail)
+	}
+	rec.about(dst)
+	rec.Source = src.StoreID
+	proven, full := rec.newest()
+	todo := out.Status.Missing
+	if c.Latest && len(todo) > 1 {
+		todo = todo[len(todo)-1:]
+	}
+	if h := dst.head(); h.Generation > 0 { // members may have been deleted there since
+		at, err := captureGet(c.Dest, c.Series, h.Generation, true)
+		if err != nil {
+			return out, fmt.Errorf("replica: %w", err)
+		}
+		if len(at.Missing) > 0 && src.at(h.Generation) != nil && len(todo) == 0 {
+			todo = []uint64{h.Generation}
+		}
+	}
+	before := dst.head().Generation
+	check := func(gen, since uint64) error {
+		if c.Verify == "none" {
+			return nil
+		}
+		r, err := c.checkCaptureAt(gen, since, sd, dd)
+		if err != nil {
+			return fmt.Errorf("checking capture %d: %w", gen, err)
+		}
+		if out.Checked = append(out.Checked, r); r.Damage > 0 {
+			return fmt.Errorf("%w: %d chunks or manifests that capture %d needs cannot be read (-mend replaces them)", errReplicaDamage, r.Damage, gen)
+		}
+		rec.add(r.ReplicaProof)
+		return rec.write(c.Record)
+	}
+	since := func(gen uint64) uint64 { // what a check of gen may lean on
+		if p, _ := rec.newest(); p != nil && p.Generation < gen {
+			return p.Generation
+		}
+		if c.Record == "" && before < gen {
+			return before // nothing says that it was proven; the answer names it
+		}
+		return 0
+	}
+	for _, gen := range todo {
+		sent, err := sendCapture(rootTransferConfig{Source: c.Source, Dest: c.Dest, ID: c.Series, Generation: gen, Workers: c.Workers, WireMbit: c.WireMbit, Before: before})
+		if err != nil {
+			return out, fmt.Errorf("sending capture %d: %w", gen, err)
+		}
+		c.say("capture %d: %s, %d chunks, %.2f MB on the wire", gen, sent.Status, sent.Chunks, float64(sent.Wire)/1e6)
+		if g := src.at(gen); g.Commitment != sent.Members[len(sent.Members)-1].Commitment {
+			return out, fmt.Errorf("capture %d changed at the source meanwhile", gen)
+		}
+		out.Sent = append(out.Sent, sent)
+		if c.Verify == "new" {
+			if err := check(gen, since(gen)); err != nil {
+				return out, err
+			}
+		}
+		before = gen
+	}
+	if dst, _, err = captureHistoryOf(c.Dest, c.Series); err != nil {
+		return out, fmt.Errorf("replica: %w", err)
+	}
+	newest := dst.head().Generation
+	due := c.FullEvery > 0 && (full == nil || time.Since(full.At) > c.FullEvery)
+	if done := len(out.Checked) > 0 && out.Checked[len(out.Checked)-1].Since == 0; c.Verify == "full" || due && !done {
+		if err := check(newest, 0); err != nil {
+			return out, err
+		}
+	} else if c.Verify == "new" && len(out.Checked) == 0 && c.Record != "" && (proven == nil || proven.Generation < newest) {
+		if err := check(newest, since(newest)); err != nil { // sent by an update that did not get to its check
+			return out, err
+		}
+	}
+	if c.Keep > 0 {
+		var p CapturePruned
+		if err := captureCall(c.Dest, http.MethodPost, url.Values{"series": {c.Series}, "prune": {fmt.Sprint(c.Keep)}}, nil, &p); err != nil {
+			return out, fmt.Errorf("replica: %w", err)
+		}
+		out.Pruned = &p
+		if dst, _, err = captureHistoryOf(c.Dest, c.Series); err != nil {
+			return out, fmt.Errorf("replica: %w", err)
+		}
+	}
+	rec.about(dst)
+	out.Status = compareReplica(src, dst)
+	out.Status.Proven, out.Status.ProvenFully = rec.newest()
+	return out, rec.write(c.Record)
+}
+
+// replicaStatus compares without changing anything.
+func replicaStatus(c replicaConfig) (st ReplicaStatus, err error) {
+	rec, err := readReplicaRecord(c.Record, c.Series)
+	if err != nil {
+		return st, err
+	}
+	src, _, err := captureHistoryOf(c.Source, c.Series)
+	if err != nil {
+		return st, fmt.Errorf("source: %w", err)
+	}
+	dst, _, err := captureHistoryOf(c.Dest, c.Series)
+	if err != nil {
+		return st, fmt.Errorf("replica: %w", err)
+	}
+	st = compareReplica(src, dst)
+	if h := dst.head().Generation; h > 0 && (st.State == "current" || st.State == "behind") {
+		at, err := captureGet(c.Dest, c.Series, h, true)
+		if err != nil {
+			return st, fmt.Errorf("replica: %w", err)
+		}
+		if len(at.Missing) > 0 {
+			st.State, st.Detail = "incomplete", strings.Join(at.Missing, "; ")
+		}
+	}
+	if rec.about(dst); len(rec.Proofs) > 0 {
+		st.Proven, st.ProvenFully = rec.newest()
+	}
+	return st, nil
+}
+
+const replicaUsage = `usage: zeros3 replica COMMAND [flags] SERIES
+Keeps a series of captures (zeros3 capture) complete and proven on another running server. One server writes it, the replica only receives.
+  update -from URL -to URL [flags] SERIES    send the captures that the replica lacks, oldest first, and check each there
+         -record FILE        keep what was proven, so that the next check reads only what is new
+         -verify new|full|none   what the replica must read back and prove (default new)
+         -full-every 720h    also check everything if the last complete check is older
+         -mend               replace what a check finds damaged with the source's content
+         -latest             only the newest capture; the ones between can never be sent afterwards
+         -keep N             then remove older captures at the replica
+         -wire-link-mbit N   compress chunks for a link of this rate;  -workers N
+  status -from URL -to URL [-record FILE] SERIES    what is missing, what only the replica has, when it was proven
+  verify -at URL [-since N] [-record FILE] SERIES[@N]    the server reads back what the capture needs; no other server is asked
+Credentials: -access-key, -secret-key, -region; -to-access-key and -to-secret-key if the replica's differ.
+Exit status 1: refused, failed, or damage was found. The result is JSON on standard output, progress goes to standard error.`
+
+func runReplica(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, replicaUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("replica "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), replicaUsage) }
+	from, to, at := f.String("from", "", ""), f.String("to", "", ""), f.String("at", "", "")
+	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
+	c := replicaConfig{Log: func(format string, a ...any) { fmt.Fprintf(os.Stderr, "zeros3: replica: "+format+"\n", a...) }}
+	f.StringVar(&c.Record, "record", "", "")
+	f.StringVar(&c.Verify, "verify", "new", "")
+	f.DurationVar(&c.FullEvery, "full-every", 0, "")
+	f.BoolVar(&c.Mend, "mend", false, "")
+	f.BoolVar(&c.Latest, "latest", false, "")
+	f.IntVar(&c.Keep, "keep", 0, "")
+	f.IntVar(&c.WireMbit, "wire-link-mbit", 0, "")
+	f.IntVar(&c.Workers, "workers", defaultTransferWorkers, "")
+	since := f.Uint64("since", 0, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, other := online()
+	if f.NArg() != 1 || other || c.Keep < 0 || c.FullEvery < 0 || !slices.Contains([]string{"new", "full", "none"}, c.Verify) || c.Verify == "none" && (c.Mend || c.FullEvery > 0) {
+		usage()
+	}
+	series, gen, err := captureArg(f.Arg(0))
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: replica: %v\n", strings.TrimPrefix(err.Error(), "volume: "))
+			os.Exit(1)
+		}
+	}
+	fail(err)
+	fail(validateWorkers(c.Workers))
+	c.Series, c.Source, c.Dest = series, cfg, cfg
+	c.Source.Endpoint, c.Dest.Endpoint = *from, cmp.Or(*to, *at)
+	c.Dest.Creds = Credentials{AccessKeyID: cmp.Or(*toAccessKey, cfg.Creds.AccessKeyID), SecretAccessKey: cmp.Or(*toSecretKey, cfg.Creds.SecretAccessKey)}
+	if (cmd == "verify") != (*at != "") || (cmd != "verify") != (*from != "" && *to != "") || cmd != "verify" && gen != 0 {
+		usage()
+	}
+	switch cmd {
+	case "update":
+		res, err := updateReplica(c)
+		volPrint(res)
+		fail(err)
+	case "status":
+		res, err := replicaStatus(c)
+		fail(err)
+		volPrint(res)
+	case "verify":
+		rec, err := readReplicaRecord(c.Record, series)
+		fail(err)
+		h, _, err := captureHistoryOf(c.Dest, series)
+		fail(err)
+		if len(h.Generations) == 0 {
+			fail(fmt.Errorf("the server has no captures of series %s", series))
+		}
+		rec.about(h)
+		if gen = cmp.Or(gen, h.head().Generation); *since >= gen {
+			fail(fmt.Errorf("-since %d is not older than capture %d", *since, gen))
+		}
+		if c.Record != "" && *since > 0 && !slices.ContainsFunc(rec.Proofs, func(p ReplicaProof) bool { return p.Generation == *since }) {
+			fail(fmt.Errorf("the record has no proof of capture %d", *since))
+		}
+		c.Mend = false
+		res, err := c.checkCaptureAt(gen, *since, syncDiscoveryResponse{}, syncDiscoveryResponse{})
+		fail(err)
+		volPrint(res)
+		if res.Damage > 0 {
+			fail(fmt.Errorf("%w: %d chunks or manifests cannot be read", errReplicaDamage, res.Damage))
+		}
+		rec.add(res.ReplicaProof)
+		fail(rec.write(c.Record))
+	default:
+		usage()
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -220679,8 +222575,10 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
+	case "replica":
+		runReplica(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, replica, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

@@ -5,4 +5,5 @@
 - Baseline pin: research/next 7eb1be4889a1bdf8731abfcde0f8b5b5a032c772 (DF176_COMPLETE DF177_COMPLETE DF178_COMPLETE DF179_COMPLETE
   DF176_DF177_DF178_DF179_INTEGRATED, all leases released), engine blob 63c6aa212c9b0c1e1787db09a326f83eff832246.
 - Predecessor slot DF177: READY ae226f0b, lease released, merged in the pin. No recovery needed.
-- Next: map the present sync, backup and transfer paths; measure their repeated costs.
+- Done so far (section 16zk): snapshots as differences, manifests as edits; root check and mend; `zeros3 replica update|status|verify` with a record file; imported manifests go into segments.
+- Next: tests, defects, held-out plan and runs, docs, report. Lab: code/lab.py, code/countproxy.go.
