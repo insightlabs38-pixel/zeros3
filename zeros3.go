@@ -20952,8 +20952,13 @@ var mcJoin = func() (t [4 << 8]uint8) {
 		}
 		t[i] = k
 	}
+	for _, i := range []int{0x0f, 0xc4, 0xc5, 0x62} {
+		t[i] = mcEscape
+	}
 	return
 }()
+
+const mcEscape = 15 // the opcode lies in another map
 
 // join is split backwards: out from its columns, each of which it has to use up. d.val holds the values of all kinds, and at
 // says where those of each begin and end.
@@ -21000,24 +21005,28 @@ func (d *mcDecoder) code(out []byte, i int) int {
 		n += uint(lead)
 		op := uint(o[n])
 		n++
-		if op == 0x0f {
-			op = 1<<8 | uint(o[n])
-			n++
-			if op&^2 == 0x138 {
-				op = (2+op>>1&1)<<8 | uint(o[n])
-				n++
-			}
-		} else if op == 0xc5 {
-			op = 1<<8 | uint(o[n+1])
-			n += 2
-		} else if op == 0xc4 {
-			op = uint(max(1, o[n]&3))<<8 | uint(o[n+2])
-			n += 3
-		} else if op == 0x62 {
-			op = uint(max(1, o[n]&3))<<8 | uint(o[n+3])
-			n += 4
-		}
 		f := mcJoin[op&1023]
+		if f == mcEscape {
+			switch op {
+			case 0x0f:
+				op = 1<<8 | uint(o[n&15])
+				n++
+				if op&^2 == 0x138 {
+					op = (2+op>>1&1)<<8 | uint(o[n&15])
+					n++
+				}
+			case 0xc5:
+				op = 1<<8 | uint(o[(n+1)&15])
+				n += 2
+			case 0xc4:
+				op = uint(max(1, o[n&15]&3))<<8 | uint(o[(n+2)&15])
+				n += 3
+			default:
+				op = uint(max(1, o[n&15]&3))<<8 | uint(o[(n+3)&15])
+				n += 4
+			}
+			f = mcJoin[op&1023]
+		}
 		*(*[16]byte)(out[i:]) = *(*[16]byte)(o[:]) // n is at most 14, and what follows overwrites the rest
 		if f&16 != 0 {
 			r := o[n&15]
@@ -21081,7 +21090,7 @@ func (e *mcEncoder) column(dst, a []byte) []byte {
 		return dst
 	}
 	e.buf = e.sc.block(e.buf[:0], a)
-	if len(e.buf)+3 < len(dst)-n {
+	if len(e.buf)+64 < len(dst)-n { // five tables have to repay their making
 		dst = binary.AppendUvarint(append(dst[:n], 1), uint64(len(e.buf)))
 		dst = append(dst, e.buf...)
 	}
@@ -21127,12 +21136,14 @@ func (e *mcEncoder) find(p []byte) (form byte, ok, sure bool) {
 	pairs, code := 0, 0
 	for at := 0; at < len(p); at += mcWindow {
 		q := p[at:min(at+mcWindow, len(p))]
-		n := 0
+		var in [4]int
 		for i := 1; i < len(q); i++ {
 			if q[i-1]>>4 == 4 {
-				n += int(mcPair[q[i]])
+				in[i&3] += int(mcPair[q[i]])
 			}
 		}
+		// Instructions begin anywhere; pairs at every fourth byte are numbers.
+		n := (in[0] + in[1] + in[2] + in[3] - max(in[0], in[1], in[2], in[3])) * 4 / 3
 		for i, b := range q {
 			words[(at+i)&3] += int(mcTop[b])
 		}
@@ -21151,9 +21162,11 @@ func (e *mcEncoder) find(p []byte) (form byte, ok, sure bool) {
 		}
 	}
 	if n := words[best] * 4; n >= len(p)*3/10 && pairs*50 < len(p) {
-		// The bytes of a word's lanes differ in code; in text and other data all four look alike.
-		if other := (words[0] + words[1] + words[2] + words[3] - words[best]) * 4 / 3; n < other*3/2 {
-			return 0, false, false
+		// In code no other lane of the words looks so; in text all do, in numbers of 16 bits every second.
+		for i, m := range words {
+			if i != best && m*12 > n {
+				return 0, false, false
+			}
 		}
 		return byte(best+1) & 3, true, n >= len(p)*6/10
 	}
@@ -21964,9 +21977,6 @@ const packPriceLevel = 6
 // save on it (scPrice). Without that a chunk already stored would look a tenth cheaper than the delta to replace it.
 func packPriceLen(data []byte) int64 {
 	d := packDeflateLen(data)
-	if mcSure(data) {
-		return d - d/4 // code records took 0.59 to 0.74 of it on DF193's development set
-	}
 	n := nxPrice(data, d)
 	if z := tbRecord(data, int(d)); z != nil {
 		n = min(n, int64(len(z)))
