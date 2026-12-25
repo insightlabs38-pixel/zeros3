@@ -1,0 +1,53 @@
+=== RUN   TestBacklogFileTreeDiff371
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=0→0 stock_wall=2.307894ms checked_wall=1.059549ms stock_alloc=1551088 checked_alloc=246496 checked_node_reads=8
+    zeros3_backlog_ftdiff371_test.go:383: pair=0→0 levels=2/2 overlays=0/0 descriptors=0 pruned_common=1 candidate_node_reads=0 old_only=0 new_only=0 stock_wall=2.307894ms candidate_wall=3.936µs stock_alloc=1551088 candidate_alloc=0
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=0→1 stock_wall=1.712826ms checked_wall=434.105µs stock_alloc=1554248 checked_alloc=249576 checked_node_reads=9
+    zeros3_backlog_ftdiff371_test.go:383: pair=0→1 levels=2/2 overlays=0/1 descriptors=1 pruned_common=1 candidate_node_reads=1 old_only=0 new_only=1 stock_wall=1.712826ms candidate_wall=27.381µs stock_alloc=1554248 candidate_alloc=2448
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=0→2 stock_wall=1.411411ms checked_wall=6.016613ms stock_alloc=1746144 checked_alloc=603584 checked_node_reads=14
+    zeros3_backlog_ftdiff371_test.go:383: pair=0→2 levels=2/2 overlays=0/0 descriptors=5 pruned_common=442 candidate_node_reads=8 old_only=4 new_only=4 stock_wall=1.411411ms candidate_wall=1.022464ms stock_alloc=1746144 candidate_alloc=410400
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=0→3 stock_wall=7.492577ms checked_wall=5.737166ms stock_alloc=2788312 checked_alloc=1645752 checked_node_reads=29
+    zeros3_backlog_ftdiff371_test.go:383: pair=0→3 levels=2/2 overlays=0/0 descriptors=13 pruned_common=526 candidate_node_reads=24 old_only=12 new_only=12 stock_wall=7.492577ms candidate_wall=2.083216ms stock_alloc=2788312 candidate_alloc=1461072
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=0→4 stock_wall=5.268554ms checked_wall=6.0506ms stock_alloc=3489648 checked_alloc=2346512 checked_node_reads=100
+    zeros3_backlog_ftdiff371_test.go:383: pair=0→4 levels=2/2 overlays=0/0 descriptors=87 pruned_common=730 candidate_node_reads=96 old_only=9 new_only=87 stock_wall=5.268554ms candidate_wall=6.196118ms stock_alloc=3489648 candidate_alloc=2190328
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=1→0 stock_wall=3.646891ms checked_wall=250.748µs stock_alloc=1554200 checked_alloc=249528 checked_node_reads=9
+    zeros3_backlog_ftdiff371_test.go:383: pair=1→0 levels=2/2 overlays=1/0 descriptors=0 pruned_common=1 candidate_node_reads=1 old_only=1 new_only=0 stock_wall=3.646891ms candidate_wall=22.734µs stock_alloc=1554200 candidate_alloc=2400
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=1→1 stock_wall=2.253738ms checked_wall=760.558µs stock_alloc=1551248 checked_alloc=246496 checked_node_reads=8
+    zeros3_backlog_ftdiff371_test.go:383: pair=1→1 levels=2/2 overlays=1/1 descriptors=0 pruned_common=2 candidate_node_reads=0 old_only=0 new_only=0 stock_wall=2.253738ms candidate_wall=3.415µs stock_alloc=1551248 candidate_alloc=0
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=1→2 stock_wall=3.310808ms checked_wall=1.081352ms stock_alloc=1750656 checked_alloc=608016 checked_node_reads=15
+    zeros3_backlog_ftdiff371_test.go:383: pair=1→2 levels=2/2 overlays=1/0 descriptors=5 pruned_common=442 candidate_node_reads=9 old_only=5 new_only=4 stock_wall=3.310808ms candidate_wall=682.36µs stock_alloc=1750656 candidate_alloc=413432
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=1→3 stock_wall=6.559162ms checked_wall=6.364243ms stock_alloc=2790104 checked_alloc=1647464 checked_node_reads=30
+    zeros3_backlog_ftdiff371_test.go:383: pair=1→3 levels=2/2 overlays=1/0 descriptors=13 pruned_common=526 candidate_node_reads=25 old_only=13 new_only=12 stock_wall=6.559162ms candidate_wall=2.17296ms stock_alloc=2790104 candidate_alloc=1462784
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=1→4 stock_wall=8.277016ms checked_wall=4.565442ms stock_alloc=3491440 checked_alloc=2348224 checked_node_reads=101
+    zeros3_backlog_ftdiff371_test.go:383: pair=1→4 levels=2/2 overlays=1/0 descriptors=87 pruned_common=730 candidate_node_reads=97 old_only=10 new_only=87 stock_wall=8.277016ms candidate_wall=3.878019ms stock_alloc=3491440 candidate_alloc=2192040
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=2→0 stock_wall=7.813487ms checked_wall=1.545023ms stock_alloc=1746472 checked_alloc=603336 checked_node_reads=14
+    zeros3_backlog_ftdiff371_test.go:383: pair=2→0 levels=2/2 overlays=0/0 descriptors=4 pruned_common=442 candidate_node_reads=8 old_only=4 new_only=4 stock_wall=7.813487ms candidate_wall=503.78µs stock_alloc=1746472 candidate_alloc=410152
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=2→1 stock_wall=2.117136ms checked_wall=1.196513ms stock_alloc=1751272 checked_alloc=608056 checked_node_reads=15
+    zeros3_backlog_ftdiff371_test.go:383: pair=2→1 levels=2/2 overlays=0/1 descriptors=5 pruned_common=442 candidate_node_reads=9 old_only=4 new_only=5 stock_wall=2.117136ms candidate_wall=670.917µs stock_alloc=1751272 candidate_alloc=413472
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=2→2 stock_wall=2.852256ms checked_wall=341.645µs stock_alloc=1550992 checked_alloc=246400 checked_node_reads=8
+    zeros3_backlog_ftdiff371_test.go:383: pair=2→2 levels=2/2 overlays=0/0 descriptors=0 pruned_common=1 candidate_node_reads=0 old_only=0 new_only=0 stock_wall=2.852256ms candidate_wall=1.051µs stock_alloc=1550992 candidate_alloc=0
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=2→3 stock_wall=6.37608ms checked_wall=3.424621ms stock_alloc=2590768 checked_alloc=1324752 checked_node_reads=24
+    zeros3_backlog_ftdiff371_test.go:383: pair=2→3 levels=2/2 overlays=0/0 descriptors=9 pruned_common=91 candidate_node_reads=18 old_only=9 new_only=9 stock_wall=6.37608ms candidate_wall=2.966669ms stock_alloc=2590768 candidate_alloc=1092360
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=2→4 stock_wall=5.286197ms checked_wall=4.996067ms stock_alloc=3630680 checked_alloc=2488120 checked_node_reads=104
+    zeros3_backlog_ftdiff371_test.go:383: pair=2→4 levels=2/2 overlays=0/0 descriptors=89 pruned_common=728 candidate_node_reads=100 old_only=11 new_only=89 stock_wall=5.286197ms candidate_wall=5.500545ms stock_alloc=3630680 candidate_alloc=2331936
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=3→0 stock_wall=6.463409ms checked_wall=3.315035ms stock_alloc=2788312 checked_alloc=1645752 checked_node_reads=29
+    zeros3_backlog_ftdiff371_test.go:383: pair=3→0 levels=2/2 overlays=0/0 descriptors=12 pruned_common=526 candidate_node_reads=24 old_only=12 new_only=12 stock_wall=6.463409ms candidate_wall=4.639013ms stock_alloc=2788312 candidate_alloc=1461072
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=3→1 stock_wall=5.212589ms checked_wall=3.245304ms stock_alloc=2790104 checked_alloc=1647464 checked_node_reads=30
+    zeros3_backlog_ftdiff371_test.go:383: pair=3→1 levels=2/2 overlays=0/1 descriptors=13 pruned_common=526 candidate_node_reads=25 old_only=12 new_only=13 stock_wall=5.212589ms candidate_wall=2.595128ms stock_alloc=2790104 candidate_alloc=1462784
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=3→2 stock_wall=3.105603ms checked_wall=2.559554ms stock_alloc=2590768 checked_alloc=1324752 checked_node_reads=24
+    zeros3_backlog_ftdiff371_test.go:383: pair=3→2 levels=2/2 overlays=0/0 descriptors=9 pruned_common=91 candidate_node_reads=18 old_only=9 new_only=9 stock_wall=3.105603ms candidate_wall=6.556357ms stock_alloc=2590768 candidate_alloc=1092360
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=3→3 stock_wall=2.322131ms checked_wall=317.019µs stock_alloc=1550944 checked_alloc=246352 checked_node_reads=8
+    zeros3_backlog_ftdiff371_test.go:383: pair=3→3 levels=2/2 overlays=0/0 descriptors=0 pruned_common=1 candidate_node_reads=0 old_only=0 new_only=0 stock_wall=2.322131ms candidate_wall=911ns stock_alloc=1550944 candidate_alloc=0
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=3→4 stock_wall=6.838885ms checked_wall=5.938094ms stock_alloc=4238216 checked_alloc=3095656 checked_node_reads=112
+    zeros3_backlog_ftdiff371_test.go:383: pair=3→4 levels=2/2 overlays=0/0 descriptors=93 pruned_common=724 candidate_node_reads=108 old_only=15 new_only=93 stock_wall=6.838885ms candidate_wall=4.352135ms stock_alloc=4238216 candidate_alloc=2939472
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=4→0 stock_wall=5.702735ms checked_wall=4.16918ms stock_alloc=3481328 checked_alloc=2338192 checked_node_reads=100
+    zeros3_backlog_ftdiff371_test.go:383: pair=4→0 levels=2/2 overlays=0/0 descriptors=9 pruned_common=730 candidate_node_reads=96 old_only=87 new_only=9 stock_wall=5.702735ms candidate_wall=5.157371ms stock_alloc=3481328 candidate_alloc=2182008
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=4→1 stock_wall=6.057139ms checked_wall=4.696591ms stock_alloc=3483120 checked_alloc=2339904 checked_node_reads=101
+    zeros3_backlog_ftdiff371_test.go:383: pair=4→1 levels=2/2 overlays=0/1 descriptors=10 pruned_common=730 candidate_node_reads=97 old_only=87 new_only=10 stock_wall=6.057139ms candidate_wall=3.170622ms stock_alloc=3483120 candidate_alloc=2183720
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=4→2 stock_wall=7.884187ms checked_wall=4.759249ms stock_alloc=3622360 checked_alloc=2480952 checked_node_reads=104
+    zeros3_backlog_ftdiff371_test.go:383: pair=4→2 levels=2/2 overlays=0/0 descriptors=12 pruned_common=728 candidate_node_reads=100 old_only=89 new_only=11 stock_wall=7.884187ms candidate_wall=3.294313ms stock_alloc=3622360 candidate_alloc=2324768
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=4→3 stock_wall=7.156029ms checked_wall=4.81546ms stock_alloc=4229896 checked_alloc=3088488 checked_node_reads=112
+    zeros3_backlog_ftdiff371_test.go:383: pair=4→3 levels=2/2 overlays=0/0 descriptors=16 pruned_common=724 candidate_node_reads=108 old_only=93 new_only=15 stock_wall=7.156029ms candidate_wall=5.45143ms stock_alloc=4229896 candidate_alloc=2932304
+    zeros3_backlog_ftdiff371_test.go:370: checked pair=4→4 stock_wall=1.928722ms checked_wall=345.622µs stock_alloc=1560336 checked_alloc=255744 checked_node_reads=8
+    zeros3_backlog_ftdiff371_test.go:383: pair=4→4 levels=2/2 overlays=0/0 descriptors=0 pruned_common=1 candidate_node_reads=0 old_only=0 new_only=0 stock_wall=1.928722ms candidate_wall=1.903µs stock_alloc=1560336 candidate_alloc=0
+--- PASS: TestBacklogFileTreeDiff371 (3.71s)
+PASS

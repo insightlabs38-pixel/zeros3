@@ -1,0 +1,12 @@
+=== RUN   TestBacklogRemoteBundle368
+    zeros3_backlog_remotebundle368_test.go:283: native_full_bundle=4071154 trusted_compact_sidecar=29804 manifests=65 records=157 full_get_requests=1 full_get_bytes=4071154
+    zeros3_backlog_remotebundle368_test.go:401: files=1 coalesced=false requested_plain=8192 unique_encoded_chunks=1 exact_needed_payload=701 actual_signed_gets=3 actual_heads=1 actual_response_bytes=30590 wall=1.926729ms
+    zeros3_backlog_remotebundle368_test.go:401: files=1 coalesced=true requested_plain=8192 unique_encoded_chunks=1 exact_needed_payload=701 actual_signed_gets=3 actual_heads=1 actual_response_bytes=30590 wall=886.629µs
+    zeros3_backlog_remotebundle368_test.go:401: files=8 coalesced=false requested_plain=294912 unique_encoded_chunks=8 exact_needed_payload=23226 actual_signed_gets=17 actual_heads=1 actual_response_bytes=53710 wall=5.904955ms
+    zeros3_backlog_remotebundle368_test.go:401: files=8 coalesced=true requested_plain=294912 unique_encoded_chunks=8 exact_needed_payload=23226 actual_signed_gets=17 actual_heads=1 actual_response_bytes=53710 wall=3.39777ms
+    zeros3_backlog_remotebundle368_test.go:401: files=16 coalesced=false requested_plain=589824 unique_encoded_chunks=16 exact_needed_payload=48532 actual_signed_gets=33 actual_heads=1 actual_response_bytes=79696 wall=6.249255ms
+    zeros3_backlog_remotebundle368_test.go:401: files=16 coalesced=true requested_plain=589824 unique_encoded_chunks=16 exact_needed_payload=48532 actual_signed_gets=31 actual_heads=1 actual_response_bytes=79778 wall=7.519503ms
+    zeros3_backlog_remotebundle368_test.go:401: files=65 coalesced=false requested_plain=10747904 unique_encoded_chunks=157 exact_needed_payload=4034244 actual_signed_gets=223 actual_heads=1 actual_response_bytes=4072917 wall=94.696288ms
+    zeros3_backlog_remotebundle368_test.go:401: files=65 coalesced=true requested_plain=10747904 unique_encoded_chunks=157 exact_needed_payload=4034244 actual_signed_gets=104 actual_heads=1 actual_response_bytes=4077796 wall=72.717356ms
+--- PASS: TestBacklogRemoteBundle368 (0.56s)
+PASS

@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89968,13 +89968,14 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
+-	files   []*bundleFile
+-	snaps   map[string]*bundleSnap
+-	mans    map[string]bundleSpan                  // by manifest UUID
+-	nodes   map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+-	roots   map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+-	last    any                                    // the *bundleSnap or *bundleRoot of the last file named
+-	scratch string
++	backlogAdds366 int
++	files          []*bundleFile
++	snaps          map[string]*bundleSnap
++	mans           map[string]bundleSpan                  // by manifest UUID
++	nodes          map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
++	roots          map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
++	last           any                                    // the *bundleSnap or *bundleRoot of the last file named
++	scratch        string
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -90159,6 +90160,7 @@
+ 
+ // add indexes one file. errBundleBase means its base was not added yet; nothing is kept of it then.
+ func (v *bundleView) add(b *bundleFile, magic string) (root any, err error) {
++	v.backlogAdds366++
+ 	cr := &countReader{r: io.NewSectionReader(b.f, 0, math.MaxInt64)}
+ 	switch magic {
+ 	case bundleMagic, deltaMagic:

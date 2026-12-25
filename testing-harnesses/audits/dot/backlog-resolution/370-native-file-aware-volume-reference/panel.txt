@@ -1,0 +1,13 @@
+=== RUN   TestBacklogExtNative370
+=== RUN   TestBacklogExtNative370/A
+    zeros3_backlog_extnative370_test.go:338: image=A mode=fixed-volume file_objects=670 extent_count=673 mapped_bytes=0 map_rows=0 seed_logical=54032732 seed_physical=54067200 native_incremental_logical=56528480 native_incremental_physical=56532992 native_incremental_files=4 import_wall=121.392908ms full+256 ranges+deep+reopen=exact
+    zeros3_backlog_extnative370_test.go:338: image=A mode=whole-image-object-volume file_objects=670 extent_count=673 mapped_bytes=0 map_rows=0 seed_logical=54032732 seed_physical=54067200 native_incremental_logical=22078347 native_incremental_physical=22081536 native_incremental_files=2 import_wall=324.363021ms full+256 ranges+deep+reopen=exact
+    zeros3_backlog_extnative370_test.go:338: image=A mode=file-aware-volume file_objects=670 extent_count=673 mapped_bytes=56643584 map_rows=1207 seed_logical=54032732 seed_physical=54067200 native_incremental_logical=4978240 native_incremental_physical=4984832 native_incremental_files=3 import_wall=117.739283ms full+256 ranges+deep+reopen=exact
+=== RUN   TestBacklogExtNative370/B
+    zeros3_backlog_extnative370_test.go:338: image=B mode=fixed-volume file_objects=538 extent_count=541 mapped_bytes=0 map_rows=0 seed_logical=53634997 seed_physical=53669888 native_incremental_logical=57482588 native_incremental_physical=57491456 native_incremental_files=4 import_wall=236.752919ms full+256 ranges+deep+reopen=exact
+    zeros3_backlog_extnative370_test.go:338: image=B mode=whole-image-object-volume file_objects=538 extent_count=541 mapped_bytes=0 map_rows=0 seed_logical=53634997 seed_physical=53669888 native_incremental_logical=19838713 native_incremental_physical=19845120 native_incremental_files=2 import_wall=291.739044ms full+256 ranges+deep+reopen=exact
+    zeros3_backlog_extnative370_test.go:338: image=B mode=file-aware-volume file_objects=538 extent_count=541 mapped_bytes=57040896 map_rows=1079 seed_logical=53634997 seed_physical=53669888 native_incremental_logical=4722279 native_incremental_physical=4730880 native_incremental_files=3 import_wall=110.733052ms full+256 ranges+deep+reopen=exact
+--- PASS: TestBacklogExtNative370 (9.85s)
+    --- PASS: TestBacklogExtNative370/A (4.85s)
+    --- PASS: TestBacklogExtNative370/B (5.00s)
+PASS

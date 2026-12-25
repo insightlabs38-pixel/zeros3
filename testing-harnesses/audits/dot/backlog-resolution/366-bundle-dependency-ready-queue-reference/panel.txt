@@ -1,0 +1,63 @@
+=== RUN   TestBacklogBundleOpen366
+=== RUN   TestBacklogBundleOpen366/16
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=0 ready_queue=false native_add_attempts=17 open_verify_wall=22.833174ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=0 ready_queue=true native_add_attempts=17 open_verify_wall=15.291826ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=1 ready_queue=true native_add_attempts=17 open_verify_wall=6.24017ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=1 ready_queue=false native_add_attempts=17 open_verify_wall=6.694886ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=2 ready_queue=false native_add_attempts=17 open_verify_wall=4.182514ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=forward rot=2 ready_queue=true native_add_attempts=17 open_verify_wall=6.733911ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=0 ready_queue=false native_add_attempts=153 open_verify_wall=18.997645ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=0 ready_queue=true native_add_attempts=33 open_verify_wall=8.24334ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=1 ready_queue=true native_add_attempts=33 open_verify_wall=9.361843ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=1 ready_queue=false native_add_attempts=153 open_verify_wall=23.311333ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=2 ready_queue=false native_add_attempts=153 open_verify_wall=23.937317ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=reverse rot=2 ready_queue=true native_add_attempts=33 open_verify_wall=5.661277ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=0 ready_queue=false native_add_attempts=77 open_verify_wall=11.054748ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=0 ready_queue=true native_add_attempts=32 open_verify_wall=7.210055ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=1 ready_queue=true native_add_attempts=32 open_verify_wall=14.463529ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=1 ready_queue=false native_add_attempts=77 open_verify_wall=9.997232ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=2 ready_queue=false native_add_attempts=77 open_verify_wall=13.439775ms
+    zeros3_backlog_bundleopen366_test.go:289: files=17 order=shuffled rot=2 ready_queue=true native_add_attempts=32 open_verify_wall=7.065851ms
+=== RUN   TestBacklogBundleOpen366/64
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=0 ready_queue=false native_add_attempts=65 open_verify_wall=32.492217ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=0 ready_queue=true native_add_attempts=65 open_verify_wall=10.875077ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=1 ready_queue=true native_add_attempts=65 open_verify_wall=15.788761ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=1 ready_queue=false native_add_attempts=65 open_verify_wall=10.378187ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=2 ready_queue=false native_add_attempts=65 open_verify_wall=11.080117ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=forward rot=2 ready_queue=true native_add_attempts=65 open_verify_wall=11.337636ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=0 ready_queue=false native_add_attempts=2145 open_verify_wall=305.846264ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=0 ready_queue=true native_add_attempts=129 open_verify_wall=36.502241ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=1 ready_queue=true native_add_attempts=129 open_verify_wall=40.062184ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=1 ready_queue=false native_add_attempts=2145 open_verify_wall=288.494475ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=2 ready_queue=false native_add_attempts=2145 open_verify_wall=809.069501ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=reverse rot=2 ready_queue=true native_add_attempts=129 open_verify_wall=35.831709ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=0 ready_queue=false native_add_attempts=1188 open_verify_wall=168.299291ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=0 ready_queue=true native_add_attempts=129 open_verify_wall=36.117094ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=1 ready_queue=true native_add_attempts=129 open_verify_wall=27.640212ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=1 ready_queue=false native_add_attempts=1188 open_verify_wall=136.123118ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=2 ready_queue=false native_add_attempts=1188 open_verify_wall=171.369988ms
+    zeros3_backlog_bundleopen366_test.go:289: files=65 order=shuffled rot=2 ready_queue=true native_add_attempts=129 open_verify_wall=33.88184ms
+=== RUN   TestBacklogBundleOpen366/128
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=0 ready_queue=false native_add_attempts=129 open_verify_wall=47.933844ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=0 ready_queue=true native_add_attempts=129 open_verify_wall=19.200896ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=1 ready_queue=true native_add_attempts=129 open_verify_wall=19.515261ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=1 ready_queue=false native_add_attempts=129 open_verify_wall=25.212847ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=2 ready_queue=false native_add_attempts=129 open_verify_wall=34.466592ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=forward rot=2 ready_queue=true native_add_attempts=129 open_verify_wall=25.997532ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=0 ready_queue=false native_add_attempts=8385 open_verify_wall=1.924613702s
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=0 ready_queue=true native_add_attempts=257 open_verify_wall=58.09703ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=1 ready_queue=true native_add_attempts=257 open_verify_wall=63.711946ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=1 ready_queue=false native_add_attempts=8385 open_verify_wall=1.942400064s
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=2 ready_queue=false native_add_attempts=8385 open_verify_wall=1.933156865s
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=reverse rot=2 ready_queue=true native_add_attempts=257 open_verify_wall=53.672482ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=0 ready_queue=false native_add_attempts=4374 open_verify_wall=580.665526ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=0 ready_queue=true native_add_attempts=256 open_verify_wall=56.269121ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=1 ready_queue=true native_add_attempts=256 open_verify_wall=63.975644ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=1 ready_queue=false native_add_attempts=4374 open_verify_wall=527.598544ms
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=2 ready_queue=false native_add_attempts=4374 open_verify_wall=1.366406401s
+    zeros3_backlog_bundleopen366_test.go:289: files=129 order=shuffled rot=2 ready_queue=true native_add_attempts=256 open_verify_wall=61.66276ms
+--- PASS: TestBacklogBundleOpen366 (13.29s)
+    --- PASS: TestBacklogBundleOpen366/16 (0.58s)
+    --- PASS: TestBacklogBundleOpen366/64 (2.85s)
+    --- PASS: TestBacklogBundleOpen366/128 (9.64s)
+PASS
