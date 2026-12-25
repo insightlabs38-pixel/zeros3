@@ -1,0 +1,300 @@
+//go:build df185lab
+
+package main
+
+// Builds the stores of DF185's cost lab. Copy it beside zeros3.go of the tree under test:
+//   DF185_DIR=/dir DF185_KIND=objects DF185_N=300000 go test -tags df185lab -run '^TestDF185Lab$' .
+
+import (
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestDF185Lab(t *testing.T) {
+	dir, n := os.Getenv("DF185_DIR"), 0
+	n, err := strconv.Atoi(os.Getenv("DF185_N"))
+	mustOK(t, err)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	rng := rand.New(rand.NewPCG(185, 185))
+	put := func(b, k string, v []byte) {
+		if _, err := s.PutObject(b, k, v, "", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// many small PUTs, from eight goroutines, share barriers
+	each := func(n int, f func(i int)) { parallelFor(n, 32, 1, f) }
+	small := func(i int) []byte {
+		r := rand.New(rand.NewPCG(uint64(i), 7))
+		return df150Bytes(r, 200+r.IntN(800))
+	}
+	switch os.Getenv("DF185_KIND") {
+	case "objects": // N objects in 3 buckets, a tenth shared, 8 rounds of changes with a snapshot of each
+		for b := range 3 {
+			mustOK(t, s.CreateBucket(fmt.Sprint("team", b)))
+		}
+		each(n, func(i int) {
+			put(fmt.Sprint("team", i%3), fmt.Sprintf("d%d/%d", i%97, i), small(i/3*3+min(i%3, i/3%10)))
+		})
+		for r := range 8 {
+			for b := range 3 {
+				df182Snap(t, s, fmt.Sprint("team", b), "")
+			}
+			each(n/100, func(i int) { put(fmt.Sprint("team", i%3), fmt.Sprintf("d%d/%d", i%97, i), small(n*(r+1)+i)) })
+		}
+	case "alone": // N objects in N/500 buckets that share nothing
+		for b := range n / 500 {
+			mustOK(t, s.CreateBucket(fmt.Sprintf("own%05d", b)))
+		}
+		each(n, func(i int) { put(fmt.Sprintf("own%05d", i/500), fmt.Sprint(i), small(i)) })
+	case "fanin": // N buckets with the same 20 objects and one of their own; versions of half of them
+		for b := range n {
+			mustOK(t, s.CreateBucket(fmt.Sprintf("own%05d", b)))
+		}
+		each(n, func(b int) {
+			for i := range 20 {
+				put(fmt.Sprintf("own%05d", b), fmt.Sprint(i), small(i))
+			}
+			put(fmt.Sprintf("own%05d", b), "mine", small(1000+b))
+			if b%2 == 0 {
+				put(fmt.Sprintf("own%05d", b), "3", small(1000+b))
+			}
+		})
+	case "real": // see HOLDOUT.md; DF185_SRC has a directory per release, in order, and "control"
+		realStore(t, s, os.Getenv("DF185_SRC"))
+	case "forks": // N forks of a volume of 100000 blocks, a tenth of them with a change
+		v, err := s.VolumeCreate(100_000*4096, VolumeGeometry{4096, 0})
+		mustOK(t, err)
+		w, err := s.VolumeOpenWriter(v.Volume, 0)
+		mustOK(t, err)
+		b := make([]byte, 1<<20)
+		for at := int64(0); at < 100_000*4096; at += int64(len(b)) {
+			b = b[:min(int64(len(b)), 100_000*4096-at)]
+			for i := 0; i < len(b); i += 4096 {
+				for j := range 32 {
+					binary.LittleEndian.PutUint64(b[i+j*8:], rng.Uint64())
+				}
+			}
+			_, err = w.WriteAt(b, at)
+			mustOK(t, err)
+		}
+		_, err = w.Commit()
+		mustOK(t, err)
+		mustOK(t, w.Close())
+		for i := range n {
+			f, err := s.VolumeFork(v.Volume, 0)
+			mustOK(t, err)
+			if i%10 == 0 {
+				w, err := s.VolumeOpenWriter(f.Volume, 0)
+				mustOK(t, err)
+				_, err = w.WriteAt(b[:4096*5], int64(i)*4096)
+				mustOK(t, err)
+				_, err = w.Commit()
+				mustOK(t, err)
+				mustOK(t, w.Close())
+			}
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+func realFiles(t *testing.T, dir string) (names []string) {
+	mustOK(t, filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		mustOK(t, err)
+		if d.Type().IsRegular() {
+			rel, _ := filepath.Rel(dir, p)
+			names = append(names, rel)
+		}
+		return nil
+	}))
+	return names
+}
+
+func realStore(t *testing.T, s *Store, src string) {
+	ents, err := os.ReadDir(src)
+	mustOK(t, err)
+	var rel []string
+	for _, e := range ents {
+		if e.Name() != "control" {
+			rel = append(rel, filepath.Join(src, e.Name()))
+		}
+	}
+	read := func(d, f string) []byte {
+		b, err := os.ReadFile(filepath.Join(d, f))
+		mustOK(t, err)
+		return b
+	}
+	put := func(b, k string, v []byte) {
+		if _, err := s.PutObject(b, k, v, "", nil); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, b := range []string{"live", "mirror", "other"} {
+		mustOK(t, s.CreateBucket(b))
+	}
+	w := df150New(t, s)
+	was := map[string]bool{}
+	for i, d := range rel {
+		names := realFiles(t, d)
+		now := map[string]bool{}
+		for _, f := range names {
+			now[f] = true
+		}
+		parallelFor(len(names), 32, 1, func(k int) {
+			b := read(d, names[k])
+			put("live", names[k], b)
+			if i >= len(rel)-3 {
+				put("mirror", fmt.Sprintf("r%d/%s", i, names[k]), b)
+			}
+		})
+		for f := range was {
+			if !now[f] {
+				mustOK(t, s.DeleteObject("live", f))
+				mustOK(t, w.Remove(f))
+			}
+		}
+		df182Snap(t, s, "live", "")
+		for _, f := range names {
+			if !was[f] {
+				for at := 0; ; {
+					n := strings.IndexByte(f[at:], '/')
+					if n < 0 {
+						break
+					}
+					at += n + 1
+					w.Mkdir(f[:at-1], 0o755)
+				}
+			}
+			df150Put(t, w, f, read(d, f))
+		}
+		df150Commit(t, w)
+		was = now
+	}
+	mustOK(t, w.Close())
+	control := realFiles(t, filepath.Join(src, "control"))
+	parallelFor(len(control), 32, 1, func(k int) { put("other", control[k], read(filepath.Join(src, "control"), control[k])) })
+	last := rel[len(rel)-1]
+	var disk []byte
+	for _, f := range realFiles(t, last) {
+		disk = append(disk, read(last, f)...)
+		disk = append(disk, make([]byte, -len(disk)&4095)...)
+	}
+	v, err := s.VolumeCreate(int64(len(disk)), VolumeGeometry{4096, 0})
+	mustOK(t, err)
+	vw, err := s.VolumeOpenWriter(v.Volume, 0)
+	mustOK(t, err)
+	_, err = vw.WriteAt(disk, 0)
+	mustOK(t, err)
+	_, err = vw.Commit()
+	mustOK(t, err)
+	mustOK(t, vw.Close())
+	f, err := s.VolumeFork(v.Volume, 0)
+	mustOK(t, err)
+	vw, err = s.VolumeOpenWriter(f.Volume, 0)
+	mustOK(t, err)
+	_, err = vw.WriteAt(df150Bytes(rand.New(rand.NewPCG(1, 1)), 1<<20), min(8<<20, int64(len(disk)-1<<20)))
+	mustOK(t, err)
+	_, err = vw.Commit()
+	mustOK(t, err)
+	mustOK(t, vw.Close())
+}
+
+// realSettle is what an operator does, with the commands' defaults but for the threshold. DF185_BIN is the engine.
+func realSettle(t *testing.T, dir string) {
+	for _, a := range []string{"gc -apply", "repack -apply -max-live-percent 100", "compact", "gc -apply", "repack -apply -max-live-percent 100"} {
+		f := strings.Fields(a)
+		if out, err := exec.Command(os.Getenv("DF185_BIN"), append([]string{f[0], "-store", dir}, f[1:]...)...).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v %s", a, err, out)
+		}
+	}
+}
+
+// TestDF185Truth deletes each owner from a copy of the store DF185_DIR and settles it. One JSON line per owner.
+func TestDF185Truth(t *testing.T) {
+	dir := os.Getenv("DF185_DIR")
+	if os.Getenv("DF185_QUICK") == "" { // only what goes at once, on a store settled before
+		realSettle(t, dir)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	owner := func(r UsageRoot) string {
+		return map[string]string{"volume": "disk", "tree": "tree"}[r.Kind] + r.Bucket
+	}
+	rep, err := s.Usage(UsageOptions{Owner: owner})
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	aside := func(r *UsageReport) int64 { return df185Line(r, usageLineJournal) + df185Line(r, usageLineIndexes) }
+	before := df185Allocated(t, dir)
+	if before != rep.Allocated {
+		t.Fatalf("%d allocated, the report says %d", before, rep.Allocated)
+	}
+	fmt.Printf("{\"owner\":\"(store)\",\"allocated\":%d,\"records\":%d,\"coding\":%d,\"dead\":%d}\n", before, rep.Records.Local, rep.Records.Coding, df185Line(rep, usageLineDead))
+	for _, o := range append(rep.Owners, UsageOwner{Owner: "(nobody)"}) { // the control: settled again with nothing deleted
+		t.Run(o.Owner, func(t *testing.T) {
+			t.Parallel()
+			c := t.TempDir()
+			mustOK(t, exec.Command("cp", "-a", dir+"/.", c).Run())
+			s, err := OpenStore(c)
+			mustOK(t, err)
+			switch o.Owner {
+			case "(nobody)":
+			case "disk", "tree":
+				k := map[string]*rootKind{"disk": volumeKind, "tree": fileTreeKind}[o.Owner]
+				ids, err := s.rootIDs(k)
+				mustOK(t, err)
+				for _, id := range ids {
+					gens, err := s.rootGenerations(k, id)
+					mustOK(t, err)
+					mustOK(t, s.removeRoots(k, id, gens, true))
+				}
+			default:
+				sums, err := s.listSnapshotSummaries()
+				mustOK(t, err)
+				for _, sn := range sums {
+					if sn.SourceBucket == o.Owner {
+						mustOK(t, s.deleteSnapshot(sn.SnapshotID))
+					}
+				}
+				objs, err := s.snapshotNamespace()
+				mustOK(t, err)
+				parallelFor(len(objs), 32, 1, func(i int) {
+					if objs[i].bucket == o.Owner {
+						if err := s.DeleteObject(o.Owner, objs[i].key); err != nil {
+							t.Error(err)
+						}
+					}
+				})
+				keep := 0
+				plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: o.Owner, KeepLast: &keep})
+				mustOK(t, err)
+				mustOK(t, s.ApplyHistoryPrune(&plan))
+				mustOK(t, s.DeleteBucket(o.Owner))
+			}
+			gone, err := s.Usage(UsageOptions{Owner: owner}) // before anything is coded again
+			mustOK(t, err)
+			went := rep.Records.Local + rep.Records.Coding - gone.Records.Local - gone.Records.Coding
+			mustOK(t, s.Close())
+			if os.Getenv("DF185_QUICK") != "" {
+				fmt.Printf("{\"owner\":%q,\"exclusive\":%d,\"exclusive_coding\":%d,\"went\":%d}\n", o.Owner, o.Total.Exclusive.Local, o.Total.Exclusive.Coding, went)
+				return
+			}
+			realSettle(t, c)
+			s, err = OpenStore(c)
+			mustOK(t, err)
+			end, err := s.Usage(UsageOptions{Owner: owner})
+			mustOK(t, err)
+			mustOK(t, s.Close())
+			b, _ := json.Marshal(map[string]any{"owner": o.Owner, "versions": o.Total.Versions, "logical": o.Total.Logical, "referenced": o.Total.Referenced.Local + o.Total.Referenced.Coding, "exclusive": o.Total.Exclusive.Local, "exclusive_coding": o.Total.Exclusive.Coding,
+				"charged": o.Total.Charged.Local + o.Total.Charged.Coding, "went": went, "freed": before - end.Allocated, "freed_but_logs": before - aside(rep) - end.Allocated + aside(end)})
+			fmt.Println(string(b))
+		})
+	}
+}

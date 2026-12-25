@@ -346,6 +346,7 @@ Physical tiering is not exposed as AWS S3 StorageClass.
 
 ```sh
 ./zeros3 stats -store ./zeros3-data
+./zeros3 usage -store ./zeros3-data    # by bucket, volume and tree
 ./zeros3 doctor -store ./zeros3-data
 ./zeros3 verify -store ./zeros3-data
 ```

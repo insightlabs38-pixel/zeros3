@@ -1,0 +1,41 @@
+# engine blob d79be59e
+# ansible
+PASS
+{"owner":"(store)","allocated":16834560,"records":12380850,"dead":0}
+{"charged":29965,"exclusive":29922,"freed":-61440,"freed_but_logs":-49152,"logical":63168,"owner":"other","referenced":30097,"retention":0,"versions":38}
+{"charged":2202316,"exclusive":1519674,"freed":892928,"freed_but_logs":892928,"logical":117555200,"owner":"disk","referenced":4084511,"retention":8192,"versions":4}
+{"charged":0,"exclusive":0,"freed":0,"freed_but_logs":0,"logical":0,"owner":"(nobody)","referenced":0,"retention":0,"versions":0}
+{"charged":2679170,"exclusive":1891697,"freed":3932160,"freed_but_logs":1798144,"logical":41981042,"owner":"mirror","referenced":4770364,"retention":0,"versions":14880}
+{"charged":5774383,"exclusive":4944685,"freed":6696960,"freed_but_logs":4960256,"logical":69886214,"owner":"live","referenced":7907802,"retention":4313039,"versions":24770}
+{"charged":1695016,"exclusive":1031755,"freed":724992,"freed_but_logs":724992,"logical":69886214,"owner":"tree","referenced":3496192,"retention":850268,"versions":5}
+PASS
+The directory:
+  records and roots of owners  12380850
+                  directories     86016
+                      journal   4349952
+                        other      4096
+                 pack framing     13646
+                    allocated  16834560
+pin stats -bucket live:   "scope_unique_chunk_bytes": 13803193,  "scope_exclusive_chunk_bytes": 0,  "scope_shared_chunk_bytes": 13803193,
+pin stats -bucket mirror:   "scope_unique_chunk_bytes": 14482319,  "scope_exclusive_chunk_bytes": 679126,  "scope_shared_chunk_bytes": 13803193,
+pin stats -bucket other:   "scope_unique_chunk_bytes": 59193,  "scope_exclusive_chunk_bytes": 59154,  "scope_shared_chunk_bytes": 39,
+# numpy
+PASS
+{"owner":"(store)","allocated":23080960,"records":22276688,"dead":0}
+{"charged":33545,"exclusive":33545,"freed":352256,"freed_but_logs":360448,"logical":63168,"owner":"other","referenced":33545,"retention":0,"versions":38}
+{"charged":4605521,"exclusive":669500,"freed":819200,"freed_but_logs":819200,"logical":221092143,"owner":"tree","referenced":12034428,"retention":500642,"versions":4}
+{"charged":8988308,"exclusive":8683326,"freed":5033984,"freed_but_logs":5033984,"logical":229670912,"owner":"disk","referenced":9857903,"retention":8192,"versions":4}
+{"charged":3739823,"exclusive":459321,"freed":40960,"freed_but_logs":774144,"logical":165848352,"owner":"mirror","referenced":10558558,"retention":0,"versions":2513}
+{"charged":0,"exclusive":0,"freed":0,"freed_but_logs":0,"logical":0,"owner":"(nobody)","referenced":0,"retention":0,"versions":0}
+{"charged":4909491,"exclusive":926223,"freed":880640,"freed_but_logs":1216512,"logical":221092143,"owner":"live","referenced":12430996,"retention":771167,"versions":3344}
+PASS
+The directory:
+  records and roots of owners  22276688
+                  directories     86016
+                      journal    634880
+                        other      4096
+                 pack framing     79280
+                    allocated  23080960
+pin stats -bucket live:   "scope_unique_chunk_bytes": 55331840,  "scope_exclusive_chunk_bytes": 0,  "scope_shared_chunk_bytes": 55331840,
+pin stats -bucket mirror:   "scope_unique_chunk_bytes": 73359446,  "scope_exclusive_chunk_bytes": 18027606,  "scope_shared_chunk_bytes": 55331840,
+pin stats -bucket other:   "scope_unique_chunk_bytes": 59193,  "scope_exclusive_chunk_bytes": 59193,  "scope_shared_chunk_bytes": 0,

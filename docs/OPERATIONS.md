@@ -194,6 +194,45 @@ For storage accounting:
 
 Machine-readable JSON forms are available where documented by the CLI.
 
+### What each owner takes
+
+`stats -bucket` compares current objects with each other, before compression. For "who uses this disk", with versions, snapshots, volumes and file
+trees, use:
+
+```sh
+./zeros3 usage -store /srv/zeros3                      # every bucket (with its snapshots), volume and tree is an owner
+./zeros3 usage -store /srv/zeros3 -owners teams.json   # or named ones
+```
+
+```json
+{"owners": {"web": ["bucket:site", "bucket:shared/web/"], "data": ["volume:UUID", "tree:UUID"], "rest": ["*"]}}
+```
+
+A prefix ends where it is written (`shared/web/` is not `shared/website`), the longest one decides, a snapshot goes with its bucket and its rows by key, and what no
+rule names is its own owner. Without `-owners`, the owners recorded in the store (`zeros3 owner`) are reported as `owner:NAME`, a root without one by itself; `usage -owner owner:NAME` is one of them.
+
+| column | meaning | sums over owners |
+|---|---|---|
+| logical | apparent size of the versions and generations the roots name, each once | nothing in particular |
+| referenced | all records the roots reach, shared or not | counts shared records again |
+| exclusive | records nobody else reaches: they go, after `gc` and `repack`, if all of the owner's roots go | leaves shared records out |
+| and coding | their part of the references and dictionaries that packs keep to decode them. Other records use these too, so only some of it goes | the same |
+| charged | every record, with its coding, divided equally among the owners that reach it | exactly the store's records |
+
+Charging is a convention, not a measurement; `-shared separate` charges only exclusive records and shows the shared ones on a line of their own. Deleting *one* owner
+raises the charges of those who shared with it. `repack` also codes what remains anew, so the space gained can differ from exclusive in either direction: on
+twenty owners of four real stores by up to 9% of the store's records, mostly by less than 2.5%. "For retention" is the part of the charge that only older versions, snapshots and older generations need.
+
+Bytes are allocated bytes of the store's directory. Offloaded packs (their recorded length, not a provider's bill) and parity are columns of their own and are not to be
+added to them. Below the table every other allocated byte has one line (journal, indexes, framing of packs, dead records), so the table and the lines add up to what
+`du` finds. The JSON form has all amounts by reason: `current`, `retained`, `pending` (open uploads).
+
+The command reads the store like `stats`, costs about the same, may run beside a server and writes nothing. If it finds damage it says INCOMPLETE and exits with 1.
+Nothing decides by its numbers: `gc` and `repack` look for themselves.
+
+To pass numbers on to an owner, `-owner NAME` prints that owner alone, and only amounts that do not depend on others. `-charges` adds exclusive and charged; from
+these an owner can tell whether somebody else stores the same content.
+
 ## Online and offline operations
 
 The practical rule is:
@@ -767,8 +806,9 @@ policy among users who trust each other: there is one credential, and a budget i
   {"name": "rest", "members": ["*"], "max_bytes": "20GiB"}]}
 ```
 
-A member is a bucket, a bucket with the beginning of its keys, or `*` for what no other scope names; the longest that
-matches a key counts. Every limit is optional, and 0 lets nothing grow.
+A member is a bucket, a bucket with the beginning of its keys, `owner:NAME` for the buckets of a recorded owner (see "Owners"), or `*` for what no other scope names; the longest that
+matches a key counts. An owner's buckets count from the moment they are its own, also one it makes below its prefix, and until it is detached; a bucket that a scope names itself stays with that
+scope. An owner that the store does not have yet has none. `budgets status` lists them as `owner_buckets`. Every limit is optional, and 0 lets nothing grow.
 
 | limit | counts | room comes back by |
 |---|---|---|
@@ -1888,8 +1928,11 @@ zeros3 owner restore -store /srv/other -rename shop-docs=docs shop.tar
 zeros3 owner attach -endpoint "$URL" shop                        # or bring it back where it lies
 ```
 
-- **What comes back:** objects with their bytes, version IDs, times and metadata, all generations of volumes and trees, all snapshots. **Not** the older versions of objects or unfinished uploads: `detach` refuses
-  while there are any, unless you say `-drop-history` or `-abort-uploads`; `archive` of an attached owner leaves them out without a word.
+- **What comes back:** objects with their bytes, version IDs, times and metadata, all generations of volumes and trees, all snapshots, and from an archive also
+  the older versions of objects as they were at its checkpoint. A detached owner has no buckets and so no older versions: `detach` refuses while there are any, unless you say `-drop-history`, and
+  `restore -detached` likewise. Unfinished uploads never go along (`-abort-uploads`).
+- **Moving an owner out with all its versions** needs no `detach`: `archive` it, `restore` it in the other store, and `delete -archived FILE` here. If anything was written since the archive was
+  made, `delete` refuses; make a new archive with the writers stopped. Any import that a crash cut short is run again.
 - **While `detach`, `attach` or `delete` runs,** writes to these buckets get `503 SlowDown`, and downloads that began go on. Stop the writers first. Volumes and trees must not be open. After a crash writes stay refused until the command has run
   again; `attach` also undoes an interrupted `detach`.
 - **`delete -plan`** says what would go and what is in the way, such as a capture series of somebody else that names one of its volumes. Space returns with `gc`, and in a store with shared packs only with `repack`.

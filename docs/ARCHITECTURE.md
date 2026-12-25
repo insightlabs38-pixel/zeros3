@@ -538,6 +538,14 @@ Current root categories include:
 The common reachability scan is reused by verification, GC, packed live/dead
 accounting, tier policy, rebalance, and structural inspection.
 
+`usage` (DF185) runs the same scan with a set of owners in place of the mark: a
+manifest, map node, list node or body passes its owners on to what it names, and
+each is still visited once. Sets are interned, so a record costs four bytes and
+the shares follow from one pass over the distinct sets. Records are then priced
+where they lie, and every other allocated byte of the directory gets a line, so
+the report adds up to what the file system says. There is no ledger: nothing is
+stored, no commit pays for it, and no collection consults it.
+
 If an authoritative root cannot be interpreted safely, destructive GC fails
 closed rather than guessing that referenced content is dead.
 

@@ -82,6 +82,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"text/tabwriter"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -101,97 +102,101 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      680    Content-defined chunking (CDC)
-//     1469    Content-addressed chunk storage (CAS)
-//     3661    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13138    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14463    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15515    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16745    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18043    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    22428    Small-object segments (inline manifests, store level 11)
-//    24156    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    24930    Manifests (immutable, JSON)
-//    25886    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    27459    Visibility journal (append-only, checksummed)
-//    30056    Store: format, namespace, and object CRUD
-//    31008    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33921    Sealed journal history: compressed segments behind the durable log (DF40)
-//    35458    Folded journal history: runs of what a range still means (DF144)
-//    39561    Version history/restore, history pruning, ListObjectsV2
-//    40388    SigV4 authentication (header and presigned-URL)
-//    41663    Request payload checksums and S3-shaped XML error/response types
-//    42388    HTTP routing and S3 operation handlers
-//    43342    Conditional operations (PUT/GET/HEAD preconditions)
-//    43562    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    44725    Durable operation receipts (DF146)
-//    46937    CopyObject
-//    47250    Multipart upload
-//    49335    Stats and reachability scanning
-//    54815    Verify
-//    55699    Store locking and safe offline GC
-//    56049    Offline compaction (`zeros3 compact`)
-//    57833    Pack reclamation and repacking (`zeros3 repack`)
-//    60515    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    60975    Online maintenance: epochs, pins, live GC and repack (B4)
-//    66848    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    67795    Physical tiers: status and pack movement (`zeros3 tier`)
-//    68747    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    70014    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    76278    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    79975    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    81265    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    81912    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    82925    Delta sync client, credentials, and parallel transfer
-//    87802    Bulk logical-chunk transport (v2)
-//    88752    Recursive directory sync
-//    89717    Remote replication (`zeros3 replicate`)
-//    91099    Peer-assisted corruption repair (`zeros3 repair`)
-//    92085    Namespace (prefix/bucket) replication
-//    95016    Copy-on-write namespace fork (`zeros3 fork`)
-//    95224    Snapshots and restore
-//    98042    Structural diff and inspect (introspection)
-//    98610    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    99370    Bundles read in place, tar streams, online export (DF151)
-//   100860    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   106272    Portable snapshot bundles (`zeros3 bundle`)
-//   108271    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   109156    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   129397    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   130271    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   145154    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   154059    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   155267    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   156382    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   157605    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   159176    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   160413    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   161868    Verified decoded-window cache (B9)
-//   164641    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   165986    Windowed and estimated similarity deltas (extracted dcore)
-//   168675    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   176866    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   183138    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   185754    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   187784    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   188910    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   193787    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   196296    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   197719    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   202741    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   204541    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   207398    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   209050    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   210063    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   212088    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   215109    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   217414    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   219442    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   221707    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   224034    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   225922    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   227079    CLI dispatch, HTTP server/startup, and main
-//   247795    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      685    Content-defined chunking (CDC)
+//     1474    Content-addressed chunk storage (CAS)
+//     3667    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13144    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14469    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15521    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    16751    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18049    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    22434    Small-object segments (inline manifests, store level 11)
+//    24162    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    24946    Manifests (immutable, JSON)
+//    25902    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    27475    Visibility journal (append-only, checksummed)
+//    30072    Store: format, namespace, and object CRUD
+//    31027    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33940    Sealed journal history: compressed segments behind the durable log (DF40)
+//    35477    Folded journal history: runs of what a range still means (DF144)
+//    39613    Version history/restore, history pruning, ListObjectsV2
+//    40443    SigV4 authentication (header and presigned-URL)
+//    41718    Request payload checksums and S3-shaped XML error/response types
+//    42443    HTTP routing and S3 operation handlers
+//    43561    Conditional operations (PUT/GET/HEAD preconditions)
+//    43782    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    44956    Durable operation receipts (DF146)
+//    47168    CopyObject
+//    47481    Multipart upload
+//    49611    Stats and reachability scanning
+//    55125    Verify
+//    56009    Store locking and safe offline GC
+//    56359    Offline compaction (`zeros3 compact`)
+//    58143    Pack reclamation and repacking (`zeros3 repack`)
+//    60825    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    61285    Online maintenance: epochs, pins, live GC and repack (B4)
+//    67170    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    68117    Physical tiers: status and pack movement (`zeros3 tier`)
+//    69069    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    70336    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    76600    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    80297    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    81587    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    82234    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    83247    Delta sync client, credentials, and parallel transfer
+//    88149    Bulk logical-chunk transport (v2)
+//    89099    Recursive directory sync
+//    90064    Remote replication (`zeros3 replicate`)
+//    91446    Peer-assisted corruption repair (`zeros3 repair`)
+//    92432    Namespace (prefix/bucket) replication
+//    95363    Copy-on-write namespace fork (`zeros3 fork`)
+//    95571    Snapshots and restore
+//    98398    Structural diff and inspect (introspection)
+//    98966    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    99726    Bundles read in place, tar streams, online export (DF151)
+//   101236    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   104586    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   107594    Portable snapshot bundles (`zeros3 bundle`)
+//   109593    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   110478    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   130719    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   131593    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   146481    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   155386    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   156594    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   157709    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   158932    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   160503    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   161740    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   163195    Verified decoded-window cache (B9)
+//   165968    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   167313    Windowed and estimated similarity deltas (extracted dcore)
+//   170002    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   178193    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   184465    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   187081    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   189111    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   190237    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   195145    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   197665    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   199088    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   204120    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   205920    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   208777    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   210442    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   211455    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   213480    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   216501    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   218806    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   220834    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   223121    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   225448    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   227336    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   228510    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   230845    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   232128    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   233364    CLI dispatch, HTTP server/startup, and main
+//   254086    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -2631,7 +2636,7 @@ type ingestResult struct {
 	// group (publishManifestJoined) so chunks and manifest share one fsync.
 	// finish still works on its own and commits the chunks alone.
 	seg    *segSink
-	budget *budgetHold // what the body reserved (section 16zn); its commit takes it over, the request releases it
+	budget *budgetHold // what the body reserved (section 16zp); its commit takes it over, the request releases it
 }
 
 // finishIngest completes any deferred chunk publication of ing.
@@ -30330,7 +30335,7 @@ type Store struct {
 	fg              fgGate                   // requests in flight; deferred construction yields to them
 	space           spaceGate                // DF26: payload admission above a free-space floor
 	ingestSlots     slotGate                 // DF26: concurrent payload ingests
-	budgets         atomic.Pointer[budgets]  // section 16zn; nil: none
+	budgets         atomic.Pointer[budgets]  // section 16zp; nil: none
 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
 
 	// mcache holds verified, immutable served manifests for the read path
@@ -38716,7 +38721,7 @@ type publicationIntent struct {
 	check               func(*objectEntry, bool) error
 	prepare             func()
 	idempotent          bool
-	holds               []*budgetHold // reservations the commit takes over (section 16zn)
+	holds               []*budgetHold // reservations the commit takes over (section 16zp)
 }
 
 // publish owns the manifest-to-visibility state transition. An idempotent
@@ -42729,7 +42734,7 @@ func writeRequestError(w http.ResponseWriter, err error, resource string) {
 // but the body, so the gate cannot deadlock with maintenance or commits.
 //
 // Waiters queue per owner (DF186, after F51): the bucket, or the scope of a
-// budget (section 16zn). Within an owner it is first come, first served. A free
+// budget (section 16zp). Within an owner it is first come, first served. A free
 // slot goes to the waiting owner that holds the fewest for its weight, the
 // oldest waiter on a tie, so an owner with many uploads under way cannot make
 // another's first one wait behind all of its own. With one owner this is a FIFO.
@@ -53572,7 +53577,7 @@ type reachOpts struct {
 	// is structurally invalid.
 	cur func(bucket, key string, size int64, m *reachManifest, why string)
 	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
-	// not about list nodes, and not about the bodies and bases that serve the content (section 16zn).
+	// not about list nodes, and not about the bodies and bases that serve the content (section 16zp).
 	content func(bucket, key string, sum [32]byte, n int64)
 	// keepManifests retains the decoded manifest of every live root in the result
 	// (deep verification checks whole objects from them).
@@ -53594,6 +53599,8 @@ type reachOpts struct {
 	// lists out (obs, cur, keepManifests, memo) or checks payloads (deep) does so; the others read each distinct
 	// node of the paged lists once, and start again with expand when one cannot be used, for the exact issues.
 	expand bool
+	// owners (section 16zo) learns which owners reach every live record, manifest and body.
+	owners *ownerMarks
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -53742,7 +53749,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
 	byID := map[string][]snapshotRoot{}
-	catRoots, bad := s.snapScanLeaves(vols, each, func(c *snapCatalog, key string, r *snapRow) {
+	catRoots, bad := s.snapScanLeaves(vols, each, o.owners.leafGroups(), func(c *snapCatalog, key string, r *snapRow) {
 		id := r.uuid()
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
 		if o.graph != nil && each {
@@ -53769,6 +53776,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 	}
 	for _, sn := range snapSets {
+		o.owners.snapshot(sn.id, sn.bucket)
 		if sn.cat != nil {
 			continue
 		}
@@ -53865,6 +53873,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			refs[ui]++
 		}
 	}
+	own := o.owners // nil: every use of it does nothing
+	own.begin(steps, len(uniq))
 	verdicts := make([]*reachManifest, len(uniq))
 	res.ReferencedManifests = make(map[string]bool, len(uniq))
 	res.ManifestSHA = make(map[string][32]byte, len(uniq))
@@ -53913,6 +53923,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	if o.graph != nil {
 		actx.onBody = o.graph.body
 		rctx.onRoot = o.graph.rep
+	} else if own != nil {
+		actx.onBody = own.body
 	}
 	if o.dependencies && res.authPresent {
 		res.authRoots = make(map[[32]byte]bool)
@@ -53928,7 +53940,11 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	}
 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
 		add := func(sum [32]byte, length int64) {
-			tbl.put(sum, length)
+			if own == nil {
+				tbl.put(sum, length)
+			} else {
+				own.put(tbl, sum, length)
+			}
 			if direct && res.directChunks != nil {
 				res.directChunks.put(sum, length)
 			}
@@ -53980,6 +53996,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 								o.content(up.bucket, up.key, d, c.Length)
 							}
 						}
+						own.part(up.bucket, up.key, p.size)
 						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
 				}
@@ -53993,6 +54010,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				}
 				// A snapshot entry counts as a root where it was enumerated (above).
 				ui := st.aux
+				own.step(ui)
 				v := verdicts[ui]
 				var cachedSHA [32]byte // a manifest that could not be read has no digest to match
 				why := func() string {
@@ -54038,6 +54056,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 					}
 					break
 				}
+				own.version(ui, st, v)
 				o.memo.keep(st.sha, v, &res)
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
@@ -54058,8 +54077,11 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				})
 				if !handled {
 					want(st.scope, st.bucket, st.key, v, nil, true)
+				} else {
+					own.served(v)
 				}
 				if v.tree.n > 0 {
+					own.list(v.tree.sum, handled)
 					if o.mark != nil && !st.jr {
 						if o.mark.trees == nil {
 							o.mark.trees = map[[32]byte]listRef{}
@@ -54089,6 +54111,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
 				rctx.observe(st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+					own.represented(st.uuid)
 					want(st.scope, st.bucket, st.key, nil, chunks, true)
 				})
 			}
@@ -54125,6 +54148,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			return true
 		}
 		put(ref.sum, int64(ref.n))
+		own.listNode(tbl, ref, rows)
 		if res.listNodes == nil {
 			res.listNodes = newDigestTable(1024)
 		}
@@ -54151,6 +54175,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 		o.mark.vols = vols
 	}
 	s.scanVolumes(vols, &o, &res, tbl)
+	own.bodyClosures(tbl)
 	rctx.finish()
 	actx.finish()
 	if o.keepManifests {
@@ -66537,7 +66562,7 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	rep, err := r.s.maintainOnline(ctx, opt)
 	if r.keepLast >= 0 && rep.MarkSeq != planned {
 		// Versions retired after the prune was planned are due. The next write would lead to them, but with every
-		// writer at its budget (section 16zn) there is none before they go.
+		// writer at its budget (section 16zp) there is none before they go.
 		r.s.maintIdleAt.Store(nil)
 	}
 	if q := r.sched; q != nil && err == nil {
@@ -101310,6 +101335,7 @@ type archiveRoot struct {
 	Snapshot string          `json:"snapshot,omitempty"` // what was current at the same instant
 	State    string          `json:"state_sha256,omitempty"`
 	LeftOut  *archiveLeftOut `json:"left_out,omitempty"`
+	Kept     bool            `json:"of_snapshot,omitempty"` // the snapshot is a root of its own, not only this history's
 
 	scope *scopeState // of a history, and of the snapshot taken with it, that is read from a store
 }
@@ -103400,7 +103426,7 @@ type ArchiveImportResult struct {
 // archiveMissing reports whether the store lacks root r of the view, or an error if it cannot take it.
 func (s *Store) archiveMissing(v *bundleView, r archiveRoot) (bool, error) {
 	if r.Kind == "history" {
-		x, err := v.scope(r.ID)
+		x, err := v.scopeOf(&r)
 		if err != nil {
 			return false, err
 		}
@@ -103688,6 +103714,7 @@ without a store and without this program (README.txt and zs3archive.py inside).
   create {-store DIR | -endpoint URL | -from FILE...} {-all | ROOT...} {-out FILE|- | -plan}
          ROOT: -snapshot ID, -volume ID[@GEN|@all], -tree ID[@GEN|@all]; each may be repeated, without a generation the head
          -scope s3://BUCKET[/PREFIX]   all a bucket or prefix holds at one instant: objects, retained versions, its snapshots
+         -history ID     what -scope takes, as it was when the snapshot ID was taken; name the snapshot too to keep it as one
          -all            every snapshot and generation; a bucket's present objects and versions only by -scope
          -plan           write nothing, say what the archive would hold and what of a scope it cannot
          -endpoint URL   from a running server, which keeps the roots until the archive is written
@@ -103712,7 +103739,7 @@ type archiveRootFlag struct {
 func (f archiveRootFlag) String() string { return "" }
 func (f archiveRootFlag) Set(x string) error {
 	id, gen, ok := strings.Cut(x, "@")
-	if !validSnapshotID(id) || ok && f.kind == "snapshot" {
+	if !validSnapshotID(id) || ok && (f.kind == "snapshot" || f.kind == "history") {
 		return errors.New("want an ID")
 	}
 	r := archiveRoot{Kind: f.kind, ID: id}
@@ -103799,7 +103826,7 @@ func runArchive(args []string) {
 		var whole []string
 		f.Var(&from, "from", "")
 		f.Var(&base, "base", "")
-		for _, k := range []string{"snapshot", "volume", "tree"} {
+		for _, k := range []string{"snapshot", "history", "volume", "tree"} {
 			f.Var(archiveRootFlag{k, &roots, &whole}, k, "")
 		}
 		f.Func("scope", "", scopeFlag(&whole))
@@ -103855,6 +103882,26 @@ func runArchive(args []string) {
 
 // archiveSelect adds to roots every root of the store (all), or every generation of those named in whole.
 func (s *Store) archiveSelect(all bool, roots []archiveRoot, whole []string) ([]archiveRoot, error) {
+	roots = slices.Clone(roots)
+	for i := range roots { // a history is asked for by its snapshot
+		r := &roots[i]
+		if r.Kind != "history" || r.scope != nil {
+			continue
+		}
+		if v := s.bundles; v != nil {
+			for id, b := range v.scopes {
+				if b.root.Snapshot == r.ID {
+					r.ID = id
+				}
+			}
+			continue
+		}
+		x, err := s.historyAt(r.ID)
+		if err != nil {
+			return nil, err
+		}
+		r.ID, r.scope = x.id, x
+	}
 	if !all && len(whole) == 0 {
 		return roots, nil
 	}
@@ -103885,7 +103932,7 @@ func (s *Store) archiveSelect(all bool, roots []archiveRoot, whole []string) ([]
 func (s *Store) exportArchive(q url.Values, w io.Writer, release func()) error {
 	var roots []archiveRoot
 	var whole []string
-	for _, k := range []string{"snapshot", "volume", "tree"} {
+	for _, k := range []string{"snapshot", "history", "volume", "tree"} {
 		for _, x := range q[k] {
 			if err := (archiveRootFlag{k, &roots, &whole}).Set(x); err != nil {
 				return fmt.Errorf("%w: %s=%q: %v", errVolumeArgument, k, x, err)
@@ -103897,7 +103944,7 @@ func (s *Store) exportArchive(q url.Values, w io.Writer, release func()) error {
 			return fmt.Errorf("%w: scope=%q: %v", errVolumeArgument, x, err)
 		}
 	}
-	if len(whole) > 0 {
+	if len(q["scope"])+len(q["history"]) > 0 {
 		s.scopeHolds.Add(1)
 		defer s.scopeHolds.Add(-1)
 	}
@@ -104598,6 +104645,7 @@ type scopeState struct {
 	frame          []byte
 	state          string
 	leftOut        *archiveLeftOut
+	kept           bool // d is a snapshot of the store
 }
 
 func scopeName(bucket, prefix string) string {
@@ -104707,7 +104755,7 @@ func (x *scopeState) digest() string {
 
 // describe fills in what archive.json says of the history.
 func (x *scopeState) describe(r *archiveRoot) {
-	r.Bucket, r.Prefix, r.Versions, r.Snapshot, r.State, r.LeftOut, r.Bytes = x.bucket, x.prefix, len(x.rows), x.d.SnapshotID, x.state, x.leftOut, 0
+	r.Bucket, r.Prefix, r.Versions, r.Snapshot, r.State, r.LeftOut, r.Kept, r.Bytes = x.bucket, x.prefix, len(x.rows), x.d.SnapshotID, x.state, x.leftOut, x.kept, 0
 	for i := range x.rows {
 		r.Bytes += x.rows[i].Size
 	}
@@ -104735,6 +104783,9 @@ func (s *Store) scopeRoots(uri string, have []archiveRoot) (out []archiveRoot, e
 		out = append(out, archiveRoot{Kind: "history", ID: last.root.ID}, archiveRoot{Kind: "snapshot", ID: last.root.Snapshot})
 		of = func(id string) (string, string) { return v.snaps[id].sum.SourceBucket, v.snaps[id].sum.SourcePrefix }
 		for _, b := range v.scopes { // the states of others are not snapshots anyone took
+			if b.root.Kept && b != last {
+				continue
+			}
 			have = slices.DeleteFunc(slices.Clone(have), func(r archiveRoot) bool { return r.ID == b.root.Snapshot })
 		}
 	} else {
@@ -104774,6 +104825,59 @@ func (s *Store) scopeRoots(uri string, have []archiveRoot) (out []archiveRoot, e
 		}
 	}
 	return out, nil
+}
+
+// historyAt is the history of a stored snapshot's scope as it was when the snapshot was taken: what was archived later is
+// taken back. A commit gets the time of its version before it is visible, so the times only say where to look; what
+// was current then says where the key stood. (A key made and deleted within one group of commits as the snapshot was taken may
+// give its version too.)
+func (s *Store) historyAt(id string) (*scopeState, error) {
+	d, frame, err := s.readSnapshotFrame(id)
+	if err != nil {
+		return nil, err
+	}
+	now, err := s.scopeNow(d.SourceBucket, d.SourcePrefix)
+	if err != nil {
+		return nil, err
+	}
+	then := &scopeState{d: d, bucket: now.bucket, prefix: now.prefix}
+	x := &scopeState{id: newUUIDv7(), bucket: now.bucket, prefix: now.prefix, bucketCreated: now.bucketCreated, d: d, frame: frame, kept: true, leftOut: now.leftOut}
+	have, was := now.keys(), then.keys()
+	w, more := was()
+	for k, ok := have(); ok; k, ok = have() {
+		for ; more && w.key < k.key; w, more = was() {
+			return nil, archErr("%q of snapshot %s has neither an object nor a version any more: take a new one", w.key, id)
+		}
+		var cur *snapshotEntryV1
+		if more && w.key == k.key {
+			cur = w.cur
+			w, more = was()
+		}
+		n := 0
+		for n < len(k.rows) && !k.rows[n].ArchivedAt.After(d.CreatedAt) {
+			n++
+		}
+		stands := func(n int) bool { // whether cur was current once n versions had been archived
+			switch {
+			case cur == nil:
+				return n == 0 || k.rows[n-1].Reason == historyReasonDeleted
+			case n < len(k.rows):
+				return k.rows[n].snapshotEntryV1 == *cur
+			}
+			return k.cur != nil && *k.cur == *cur
+		}
+		for !stands(n) {
+			if n--; n < 0 {
+				return nil, archErr("versions of %q were pruned after snapshot %s: take a new one", k.key, id)
+			}
+		}
+		x.rows = append(x.rows, k.rows[:n]...)
+	}
+	if more {
+		return nil, archErr("%q of snapshot %s has neither an object nor a version any more: take a new one", w.key, id)
+	}
+	x.state = x.digest()
+	return x, nil
 }
 
 // snapshot reads the descriptor of a root that is a snapshot.
@@ -104849,6 +104953,22 @@ func (v *bundleView) scope(id string) (*scopeState, error) {
 	return b.x, b.err
 }
 
+// scopeOf is the state of a history among the roots of an import: as the archive has it, or as the caller changed it.
+func (v *bundleView) scopeOf(r *archiveRoot) (*scopeState, error) {
+	if r.scope != nil {
+		return r.scope, nil
+	}
+	return v.scope(r.ID)
+}
+
+// in is the state of a whole bucket under another name.
+func (x *scopeState) in(bucket string) *scopeState {
+	y := *x
+	y.bucket = bucket
+	y.state = y.digest()
+	return &y
+}
+
 // loadScope reads a history from its catalog lines, the manifests and its snapshot, and checks it against its digest.
 func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 	r := &b.root
@@ -104862,7 +104982,7 @@ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 	if sn == nil || sn.d.SourceBucket != r.Bucket || sn.d.SourcePrefix != r.Prefix || !sn.d.CreatedAt.Equal(r.Created) {
 		return bad("its snapshot %s is missing or of something else", r.Snapshot)
 	}
-	x := &scopeState{id: r.ID, bucket: r.Bucket, prefix: r.Prefix, d: sn.d, frame: sn.frame, leftOut: r.LeftOut, rows: make([]scopeRow, 0, min(r.Versions, 1<<16))}
+	x := &scopeState{id: r.ID, bucket: r.Bucket, prefix: r.Prefix, d: sn.d, frame: sn.frame, leftOut: r.LeftOut, kept: r.Kept, rows: make([]scopeRow, 0, min(r.Versions, 1<<16))}
 	raw, err := b.a.line(r.Line)
 	if err != nil {
 		return nil, err
@@ -104970,7 +105090,7 @@ func (v *bundleView) scopesToImport(roots []archiveRoot) []archiveRoot {
 	last, with := map[string]*bundleScope{}, map[string]bool{}
 	for _, r := range roots {
 		if b := v.scopes[r.ID]; r.Kind == "history" && b != nil {
-			with[b.root.Snapshot] = true
+			with[b.root.Snapshot] = !b.root.Kept
 			k := scopeName(b.root.Bucket, b.root.Prefix)
 			if x := last[k]; x == nil || cmp.Or(b.root.Created.Compare(x.root.Created), strings.Compare(b.root.ID, x.root.ID)) > 0 {
 				last[k] = b
@@ -105177,16 +105297,19 @@ func (s *Store) scopesAfterImport(v *bundleView, roots []archiveRoot, done []Sco
 		if r.Kind != "history" {
 			continue
 		}
-		b := v.scopes[r.ID].root
-		o := ScopeImport{Scope: scopeName(b.Bucket, b.Prefix)}
-		if i := slices.IndexFunc(done, func(x ScopeImport) bool { return x.Scope == o.Scope }); i >= 0 {
-			o = done[i]
-		}
-		x, err := s.scopeNow(b.Bucket, b.Prefix)
+		b, err := v.scopeOf(&r)
 		if err != nil {
 			return nil, err
 		}
-		o.State, o.Exact = x.state, x.state == b.State
+		o := ScopeImport{Scope: scopeName(b.bucket, b.prefix)}
+		if i := slices.IndexFunc(done, func(x ScopeImport) bool { return x.Scope == o.Scope }); i >= 0 {
+			o = done[i]
+		}
+		x, err := s.scopeNow(b.bucket, b.prefix)
+		if err != nil {
+			return nil, err
+		}
+		o.State, o.Exact = x.state, x.state == b.state
 		out = append(out, o)
 	}
 	return out, nil
@@ -153413,7 +153536,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
+const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
 
 // END rgProducerSource
 
@@ -193140,10 +193263,19 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 type volCapture struct {
 	roots  []volRootRefs // sorted by key
 	blocks []chunkSum    // uncommitted blocks of open writers
+	spans  []volSpan     // whose they are, in order
 	issues []VerifyIssue
 }
 
+// volSpan is the end in volCapture.blocks of what one writer has.
+type volSpan struct {
+	id   string
+	tree bool
+	end  int
+}
+
 type volRootRefs struct {
+	size int64  // a committed volume's or tree's apparent size, for accounting only
 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
 	refs []volRef
 	geo  volGeo       // zero: the roots and nodes of a file tree (section 16za); snapGeo: of a snapshot's catalog (16zm)
@@ -193221,7 +193353,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "volume:" + key, Detail: err.Error()})
 				continue
 			}
-			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs(), geo: r.geo})
+			c.roots = append(c.roots, volRootRefs{size: r.Size, key: key, refs: r.refs(), geo: r.geo})
 			commits[g] = r.commit
 			parents = append(parents, r)
 		}
@@ -193241,6 +193373,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 			c.roots = append(c.roots, volRootRefs{key: vol + "/uncommitted", refs: w.capRefs, geo: geo})
 		}
 		c.blocks = append(c.blocks, w.capSums...)
+		c.spans = append(c.spans, volSpan{vol, false, len(c.blocks)})
 	}
 	s.captureFileTrees(c, known, removed)
 	s.captureSnapCatalogs(c, known, removed)
@@ -193442,6 +193575,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		}
 	}
 	res.VolumeRootCount, res.FileTreeRootCount = c.rootCounts()
+	o.owners.typedRoots(c)
 	var refs []chunkRef
 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
@@ -193471,6 +193605,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		if g != nil {
 			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
 		}
+		o.owners.typedNode(tbl, n.ref.sum, &p)
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
 			for _, c := range p.blocks {
@@ -193482,6 +193617,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 	for _, b := range c.blocks {
 		put(b.sum, b.n)
 	}
+	o.owners.openBlocks(tbl, c)
 	if o.obs != nil && len(c.blocks) > 0 {
 		refs = refs[:0]
 		for _, b := range c.blocks {
@@ -200366,7 +200502,7 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "filetree:" + key, Detail: err.Error()})
 				continue
 			}
-			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs()})
+			c.roots = append(c.roots, volRootRefs{size: r.Counts.Bytes, key: key, refs: r.refs()})
 			commits[g] = r.commit
 			read = append(read, r)
 		}
@@ -200382,6 +200518,7 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 			c.roots = append(c.roots, volRootRefs{key: id + "/uncommitted", refs: t.capRefs})
 		}
 		c.blocks = append(c.blocks, t.capSums...)
+		c.spans = append(c.spans, volSpan{id, true, len(c.blocks)})
 	}
 }
 
@@ -228017,16 +228154,30 @@ func (s *Store) captureSnapCatalogs(c *volCapture, known map[string]volRootRefs,
 // snapScanLeaves calls row for the rows of every catalog of a capture, those of a leaf that several name once (each: for every
 // catalog), and reports catalogs that do not hold what their roots say. Nodes that cannot be read are reported where the capture
 // is walked (scanVolumes).
-func (s *Store) snapScanLeaves(c *volCapture, each bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
+//
+// With group a leaf's rows are given once for each group whose catalogs share it: a row does not say whose it is.
+func (s *Store) snapScanLeaves(c *volCapture, each bool, group func(cat *snapCatalog) string, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
 	type count struct {
 		objects, bytes int64
 		first, last    string
 	}
 	seen := map[[32]byte]*count{}
-	for i := range c.roots {
-		cat := c.roots[i].snap
+	roots := c.roots
+	groups := map[*snapCatalog]string{}
+	if group != nil {
+		roots = slices.DeleteFunc(slices.Clone(roots), func(r volRootRefs) bool { return r.snap == nil })
+		for i := range roots {
+			groups[roots[i].snap] = group(roots[i].snap)
+		}
+		slices.SortStableFunc(roots, func(a, b volRootRefs) int { return cmp.Compare(groups[a.snap], groups[b.snap]) })
+	}
+	for i := range roots {
+		cat := roots[i].snap
 		if cat == nil {
 			continue
+		}
+		if group != nil && i > 0 && groups[roots[i-1].snap] != groups[cat] {
+			clear(seen)
 		}
 		objects += int(cat.objects)
 		var walk func(ref volRef) (*count, error)
@@ -228356,1187 +228507,6 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 }
 
 // =============================================================================
-// 16zp. Budgets: what a scope of the namespace may hold and use (`serve
-// -budgets FILE`, `zeros3 budgets`, DF186)
-//
-// The operator names scopes, sets of buckets and prefixes, and gives each limits
-// on what it keeps and a share of the upload slots. A key belongs to at most
-// one scope, the longest member that matches it; keys outside every scope, and
-// servers without the flag, are not limited.
-//
-// Usage is never stored. It is a function of the namespace, taken from one
-// consistent view when the policy is attached, and then follows every commit
-// inside the commit's own critical section. So it is exact after a restart, a
-// crash or a restore, there is no counter to repair, and no format changes.
-//
-//	max_bytes           visible objects, and the parts of open multipart uploads
-//	max_objects         visible objects, and open multipart uploads
-//	max_retained_bytes  max_bytes' sum and every retained version: what a prune gives back
-//	max_staged_bytes    the parts of open multipart uploads alone
-//	max_unique_bytes    distinct chunk bytes that the scope's roots reach: visible, retained, snapshots, parts
-//
-// The first four are the sizes that clients see, whatever is shared below them.
-// The last is what the scope would hold in a store of its own, before
-// compression. Neither depends on what other scopes hold. Manifests, journal,
-// packs' own bytes, garbage and typed roots (volumes, file trees, streams) are
-// shared overhead: reported by `stats`, charged to nobody.
-//
-// Reservations. A body is admitted before it is read, and holds its declared
-// size against the limits until it is committed or fails; a body of unknown
-// size takes more as it arrives. Its commit turns the hold into usage in one
-// step. So usage and holds together never pass a limit, and an admitted upload
-// is not refused at its commit because of others. A completed multipart upload
-// needs no room: its parts have it. Everything else that makes roots (copy,
-// restore, sync, compose) is checked at the commit, where nothing is written yet.
-//
-// Refusals. 403 QuotaExceeded: what is committed leaves no room, so the
-// request cannot succeed until something is deleted, aborted or pruned, or the
-// limit is raised. 503 SlowDown: only uploads in progress, or an outdated
-// measurement, are in the way; clients retry. Nothing that does not grow a
-// scope is ever refused, also above a limit that was lowered. A budget decides
-// only about new requests: it deletes, prunes and collects nothing.
-//
-// Unique bytes need a scan. Between two scans the usage is the last result and
-// all bytes committed since: not below the truth, since sharing only makes it
-// less (but for the open chunk of an object that is appended to while something
-// else keeps its earlier state). A request that this bound has no room for starts a scan and waits for
-// it (budgetMeasureWait). Scans take at most a tenth of the time.
-//
-// Upload slots (section 10, slotGate) go to the waiting scope that holds the
-// fewest for its weight. max_uploads caps a scope, reserved_uploads keeps
-// slots free for it. A bucket outside every scope counts as a scope of its own.
-// =============================================================================
-
-const (
-	zeros3BudgetsPath = "/_zeros3/v1/budgets"
-	budgetVersion     = 1
-
-	hookBudgetAttach   = "budget-attach"   // usage is followed, the namespace not yet summed
-	hookBudgetMeasured = "budget-measured" // a scan is over, its result not yet in force
-)
-
-// The limited kinds.
-const (
-	budBytes = iota
-	budObjects
-	budRetained
-	budStaged
-	budUnique
-	budN
-)
-
-var (
-	budgetNames = [budN]string{"max_bytes", "max_objects", "max_retained_bytes", "max_staged_bytes", "max_unique_bytes"}
-
-	// Variables for tests.
-	budgetMeasureWait = 30 * time.Second
-	budgetMeasureDuty = 9 // a scan starts no sooner than this many times the last one's duration after it
-	budgetFilePoll    = time.Second
-)
-
-// budgetVec is an amount of every limited kind.
-type budgetVec [budN]int64
-
-func (v *budgetVec) add(o budgetVec) {
-	for i := range v {
-		v[i] += o[i]
-	}
-}
-
-func (v *budgetVec) sub(o budgetVec) {
-	for i := range v {
-		v[i] -= o[i]
-	}
-}
-
-// BudgetSize is a number, in JSON also a string with a unit: "750MiB", "1.5TiB", "20GB".
-type BudgetSize int64
-
-func (z *BudgetSize) UnmarshalJSON(b []byte) error {
-	var text string
-	if json.Unmarshal(b, &text) != nil {
-		n, err := strconv.ParseInt(string(b), 10, 64)
-		if err != nil || n < 0 {
-			return fmt.Errorf("%s is not a non-negative integer or a size such as \"10GiB\"", b)
-		}
-		*z = BudgetSize(n)
-		return nil
-	}
-	at := strings.IndexFunc(text, func(r rune) bool { return r != '.' && (r < '0' || r > '9') })
-	if at < 0 {
-		at = len(text)
-	}
-	units := map[string]float64{"": 1, "B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12, "PB": 1e15,
-		"KiB": 1 << 10, "MiB": 1 << 20, "GiB": 1 << 30, "TiB": 1 << 40, "PiB": 1 << 50}
-	n, err := strconv.ParseFloat(text[:at], 64)
-	u, ok := units[strings.TrimSpace(text[at:])]
-	if err != nil || !ok || n*u >= math.MaxInt64 {
-		return fmt.Errorf("%q is not a size such as \"10GiB\"", text)
-	}
-	*z = BudgetSize(n * u)
-	return nil
-}
-
-// BudgetScope is one scope of a policy. A limit that is absent does not apply; 0 lets nothing grow.
-type BudgetScope struct {
-	Name             string      `json:"name"`
-	Members          []string    `json:"members"` // "bucket", "bucket/prefix", or "*" for what no other scope names
-	MaxBytes         *BudgetSize `json:"max_bytes,omitempty"`
-	MaxObjects       *BudgetSize `json:"max_objects,omitempty"`
-	MaxRetainedBytes *BudgetSize `json:"max_retained_bytes,omitempty"`
-	MaxStagedBytes   *BudgetSize `json:"max_staged_bytes,omitempty"`
-	MaxUniqueBytes   *BudgetSize `json:"max_unique_bytes,omitempty"`
-	MaxUploads       int         `json:"max_uploads,omitempty"`      // upload slots it may hold, 0: any
-	ReservedUploads  int         `json:"reserved_uploads,omitempty"` // upload slots nobody else gets
-	Weight           int         `json:"weight,omitempty"`           // its share when scopes wait for slots, 0: 1
-}
-
-func (c *BudgetScope) limits() (max budgetVec) {
-	for i, p := range [budN]*BudgetSize{c.MaxBytes, c.MaxObjects, c.MaxRetainedBytes, c.MaxStagedBytes, c.MaxUniqueBytes} {
-		if max[i] = -1; p != nil {
-			max[i] = int64(*p)
-		}
-	}
-	return max
-}
-
-// BudgetPolicy is the file that `serve -budgets` names.
-type BudgetPolicy struct {
-	Version int           `json:"version"`
-	Scopes  []BudgetScope `json:"scopes"`
-}
-
-var errBudgetPolicy = errors.New("budgets: invalid policy")
-
-func parseBudgetPolicy(data []byte) (p BudgetPolicy, err error) {
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.DisallowUnknownFields() // a misspelt limit must not be no limit
-	if err = dec.Decode(&p); err == nil && dec.More() {
-		err = errors.New("trailing data")
-	}
-	if err != nil {
-		return p, fmt.Errorf("%w: %v", errBudgetPolicy, err)
-	}
-	if p.Version != budgetVersion {
-		return p, fmt.Errorf("%w: version %d (this build reads %d)", errBudgetPolicy, p.Version, budgetVersion)
-	}
-	names, members := map[string]bool{}, map[string]string{}
-	for _, c := range p.Scopes {
-		if c.Name == "" || len(c.Name) > 64 || strings.ContainsFunc(c.Name, unicode.IsControl) || names[c.Name] {
-			return p, fmt.Errorf("%w: scope name %q is empty, too long or used twice", errBudgetPolicy, c.Name)
-		}
-		names[c.Name] = true
-		if len(c.Members) == 0 {
-			return p, fmt.Errorf("%w: scope %q has no members", errBudgetPolicy, c.Name)
-		}
-		for _, m := range c.Members {
-			bucket, _, _ := strings.Cut(m, "/")
-			if bucket == "" || strings.Contains(m, "\x00") || strings.Contains(bucket, "*") && m != "*" {
-				return p, fmt.Errorf("%w: scope %q: member %q is not a bucket, bucket/prefix or *", errBudgetPolicy, c.Name, m)
-			}
-			if m == bucket+"/" {
-				m = bucket // the same keys
-			}
-			if other, dup := members[m]; dup {
-				return p, fmt.Errorf("%w: member %q is in scopes %q and %q", errBudgetPolicy, m, other, c.Name)
-			}
-			members[m] = c.Name
-		}
-		if c.MaxUploads < 0 || c.ReservedUploads < 0 || c.Weight < 0 || c.MaxUploads > 0 && c.ReservedUploads > c.MaxUploads {
-			return p, fmt.Errorf("%w: scope %q: max_uploads, reserved_uploads and weight must not be negative, nor more reserved than allowed", errBudgetPolicy, c.Name)
-		}
-	}
-	return p, nil
-}
-
-// budgetError refuses a request. Its text says all that an operator or client can act on.
-type budgetError struct {
-	scope, limit          string
-	max, used, held, need int64
-	soft                  bool // room may come without a delete: retry
-	why                   string
-}
-
-func (e *budgetError) Error() string {
-	t := fmt.Sprintf("scope %q: %s %d leaves no room for %d more: %d committed, %d reserved by uploads in progress", e.scope, e.limit, e.max, e.need, e.used, e.held)
-	if e.why != "" {
-		t += "; " + e.why
-	}
-	return t
-}
-
-func (e *budgetError) code() (string, int) {
-	if e.soft {
-		return "SlowDown", http.StatusServiceUnavailable
-	}
-	return "QuotaExceeded", http.StatusForbidden
-}
-
-// writeSyncBudgetError answers a native request that a budget refused, and reports whether err is that.
-func writeSyncBudgetError(w http.ResponseWriter, err error) bool {
-	var be *budgetError
-	if !errors.As(err, &be) {
-		return false
-	}
-	code, status := be.code()
-	writeSyncError(w, status, code, be.Error())
-	return true
-}
-
-// budgetScopeUse is a scope with its account. Guarded by budgets.mu.
-type budgetScopeUse struct {
-	BudgetScope
-	max  budgetVec // -1: no limit
-	used budgetVec
-	held budgetVec // by admitted uploads, and commits between their check and their journal frame
-
-	refused  [budN]int64
-	deferred int64 // answers SlowDown
-
-	// Unique bytes: used[budUnique] is measured plus since. shrunk: a root may have gone since, so that
-	// measured is no lower bound any more. The next* fields collect for the scan under way.
-	measured, since int64
-	shrunk, valid   bool
-	nextSince       int64
-	nextShrunk      bool
-	at              time.Time
-}
-
-// rootsGone notes that a snapshot was deleted: its scope may reach less than was measured.
-func (b *budgets) rootsGone() {
-	if b == nil {
-		return
-	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	for _, t := range []*budgetTable{b.cur, b.next} {
-		if t != nil {
-			for _, sc := range t.scopes {
-				sc.charge(budgetVec{}, true)
-			}
-		}
-	}
-}
-
-func (sc *budgetScopeUse) charge(d budgetVec, shrunk bool) {
-	sc.used.add(d)
-	sc.since += d[budUnique]
-	sc.nextSince += d[budUnique]
-	sc.shrunk, sc.nextShrunk = sc.shrunk || shrunk, sc.nextShrunk || shrunk
-}
-
-// refuse reports the limit that has no room for v more; own is what the request holds already. measure: a scan may
-// find room.
-func (sc *budgetScopeUse) refuse(v, own budgetVec) (e *budgetError, measure bool) {
-	for i, need := range v {
-		if need <= 0 || sc.max[i] < 0 || i != budUnique && sc.used[i]+sc.held[i]+need <= sc.max[i] {
-			continue
-		}
-		room := sc.max[i] - need - own[i] // for what others have
-		x := &budgetError{scope: sc.Name, limit: budgetNames[i], max: sc.max[i], used: sc.used[i], held: sc.held[i] - own[i], need: need + own[i]}
-		scan := false
-		switch {
-		case i != budUnique || room < 0:
-			x.soft = sc.used[i] <= room && room >= 0
-		case !sc.valid:
-			x.used, x.soft, x.why, scan = 0, true, "not measured yet", true
-		case sc.used[i]+sc.held[i]+need <= sc.max[i]:
-			continue
-		case sc.shrunk || sc.since > 0 && sc.measured <= room:
-			// The bound leaves no room, but the scope may hold less by now.
-			x.soft, x.why, scan = true, fmt.Sprintf("%d of the committed bytes came after the last measurement", sc.since), true
-		default:
-			x.soft = sc.used[i] <= room
-		}
-		if !x.soft {
-			return x, false
-		}
-		if e == nil || measure && !scan {
-			e, measure = x, scan
-		}
-	}
-	return e, measure
-}
-
-type budgetRule struct {
-	prefix string
-	sc     *budgetScopeUse
-}
-
-// budgetTable is an attached policy.
-type budgetTable struct {
-	scopes []*budgetScopeUse
-	rules  map[string][]budgetRule // by bucket, longest prefix first
-	rest   *budgetScopeUse
-	unique bool
-}
-
-func newBudgetTable(p BudgetPolicy) *budgetTable {
-	t := &budgetTable{rules: map[string][]budgetRule{}}
-	for _, c := range p.Scopes {
-		sc := &budgetScopeUse{BudgetScope: c, max: c.limits()}
-		t.scopes = append(t.scopes, sc)
-		t.unique = t.unique || sc.max[budUnique] >= 0
-		for _, m := range c.Members {
-			if m == "*" {
-				t.rest = sc
-				continue
-			}
-			bucket, prefix, _ := strings.Cut(m, "/")
-			t.rules[bucket] = append(t.rules[bucket], budgetRule{prefix, sc})
-		}
-	}
-	for _, r := range t.rules {
-		slices.SortFunc(r, func(a, b budgetRule) int { return cmp.Compare(len(b.prefix), len(a.prefix)) })
-	}
-	return t
-}
-
-func (t *budgetTable) of(bucket, key string) *budgetScopeUse {
-	if t == nil {
-		return nil
-	}
-	for _, r := range t.rules[bucket] {
-		if strings.HasPrefix(key, r.prefix) {
-			return r.sc
-		}
-	}
-	return t.rest
-}
-
-// sameScopes reports whether o divides the namespace as t does, so that usage carries over.
-func (t *budgetTable) sameScopes(o *budgetTable) bool {
-	return t != nil && slices.EqualFunc(t.scopes, o.scopes, func(a, b *budgetScopeUse) bool {
-		return a.Name == b.Name && slices.Equal(a.Members, b.Members)
-	})
-}
-
-// budgets is the policy of an open store. Lock order: Store.commitMu, Store.mu, budgets.mu.
-type budgets struct {
-	s    *Store
-	path string
-
-	load    sync.Mutex // one attach at a time
-	polled  atomic.Int64
-	polling atomic.Bool
-
-	mu       sync.Mutex
-	cur      *budgetTable // decides
-	next     *budgetTable // being attached: collects only
-	ident    fileIdent    // of the file last read
-	fileErr  string       // why it is not in force
-	holds    map[*budgetHold]struct{}
-	scan     chan struct{} // closed when the scan under way, or due, is over
-	scanErr  string
-	scanEnd  time.Time
-	scanDue  time.Time // of the one under way or due
-	scanTook time.Duration
-	scans    int64
-	wake     chan struct{} // closed by stop
-	stopped  bool
-	wg       sync.WaitGroup
-}
-
-// attachBudgets puts p in force. Commits wait only while views are taken, not while they are summed;
-// until then the policy before decides.
-func (s *Store) attachBudgets(p BudgetPolicy) error {
-	b := s.budgets.Load()
-	if b == nil {
-		b = &budgets{s: s, holds: map[*budgetHold]struct{}{}, wake: make(chan struct{})}
-		if !s.budgets.CompareAndSwap(nil, b) {
-			b = s.budgets.Load()
-		}
-	}
-	b.load.Lock()
-	defer b.load.Unlock()
-	t := newBudgetTable(p)
-	if err := s.ingestSlots.setPolicy(t); err != nil {
-		return err
-	}
-	b.mu.Lock()
-	if b.cur.sameScopes(t) {
-		for i, sc := range t.scopes { // only limits changed: the accounts stay, with the scan that may be under way
-			old := b.cur.scopes[i]
-			old.BudgetScope, old.max = sc.BudgetScope, sc.max
-		}
-		b.cur.unique = t.unique
-		b.mu.Unlock()
-		b.measureSoon()
-		return nil
-	}
-	b.mu.Unlock()
-	if err := b.sum(t); err != nil {
-		b.mu.Lock()
-		b.next = nil
-		old := b.cur
-		b.mu.Unlock()
-		s.ingestSlots.setPolicy(old)
-		return err
-	}
-	b.measureSoon()
-	return nil
-}
-
-// sum fills t from the namespace and puts it in force.
-func (b *budgets) sum(t *budgetTable) error {
-	s := b.s
-	objs, hist, release, err := func() (objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry], release func(), err error) {
-		s.commitMu.Lock()
-		defer s.commitMu.Unlock()
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		objs, relObjs, err := s.nsObjectView("")
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		hist, relHist, err := s.nsHistoryView("")
-		if err != nil {
-			relObjs()
-			return nil, nil, nil, err
-		}
-		for _, up := range s.uploads {
-			if sc := t.of(up.bucket, up.key); sc != nil {
-				n := up.staged()
-				sc.used.add(budgetVec{budBytes: n, budObjects: 1, budRetained: n, budStaged: n})
-			}
-		}
-		b.mu.Lock()
-		b.next = t // from here on every commit is added
-		b.mu.Unlock()
-		return objs, hist, func() { relObjs(); relHist() }, nil
-	}()
-	if err != nil {
-		return err
-	}
-	defer release()
-	fireTestHook(hookBudgetAttach)
-	sums := map[*budgetScopeUse]*budgetVec{}
-	add := func(ck []byte, v budgetVec) {
-		bucket, key, _ := strings.Cut(string(ck), "\x00")
-		if sc := t.of(bucket, key); sc != nil {
-			if sums[sc] == nil {
-				sums[sc] = new(budgetVec)
-			}
-			sums[sc].add(v)
-		}
-	}
-	for objs.next() {
-		e, err := objs.value()
-		if err != nil {
-			return s.nsFailed(err)
-		}
-		add(objs.key, budgetVec{budBytes: e.size, budObjects: 1, budRetained: e.size})
-	}
-	if objs.err != nil {
-		return s.nsFailed(objs.err)
-	}
-	for hist.next() {
-		list, err := hist.value()
-		if err != nil {
-			return s.nsFailed(err)
-		}
-		n := int64(0)
-		for _, e := range list {
-			n += e.size
-		}
-		add(hist.key, budgetVec{budRetained: n})
-	}
-	if hist.err != nil {
-		return s.nsFailed(hist.err)
-	}
-	// Under commitMu no commit is between its check and its end, so only uploads hold anything.
-	s.commitMu.Lock()
-	defer s.commitMu.Unlock()
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	for sc, v := range sums {
-		sc.used.add(*v)
-	}
-	for h := range b.holds {
-		if h.sc = t.of(h.bucket, h.key); h.sc != nil {
-			h.sc.held.add(h.v)
-		}
-	}
-	b.cur, b.next = t, nil
-	return nil
-}
-
-func (up *multipartUpload) staged() (n int64) {
-	for _, p := range up.parts {
-		n += p.size
-	}
-	return n
-}
-
-// ---- admission ---------------------------------------------------------------------
-
-// budgetHold is what an admitted upload has reserved. A nil one holds nothing.
-type budgetHold struct {
-	b           *budgets
-	ctx         context.Context
-	bucket, key string
-	part        bool
-	credit      int64 // bytes that the commit gives back: the object or part it replaces
-	count       int64 // objects it adds
-
-	// Guarded by b.mu.
-	sc *budgetScopeUse
-	v  budgetVec
-}
-
-// need is what a body of n bytes takes.
-func (h *budgetHold) need(n int64) budgetVec {
-	v := budgetVec{budBytes: max(0, n-h.credit), budObjects: h.count, budRetained: n, budUnique: n}
-	if h.part {
-		v[budRetained], v[budStaged] = v[budBytes], v[budBytes]
-	}
-	return v
-}
-
-// admitBudget reserves room for a body of size bytes (< 0: unknown) that will become the object, one of its
-// parts, or its next bytes. release ends the reservation, if the commit has not.
-func (s *Store) admitBudget(ctx context.Context, bucket, key string, size int64, upload string, part int, extends bool) (*budgetHold, error) {
-	b := s.budgets.Load()
-	if b == nil {
-		return nil, nil
-	}
-	b.poll()
-	b.mu.Lock()
-	sc := b.cur.of(bucket, key)
-	b.mu.Unlock()
-	if sc == nil && b.path == "" {
-		return nil, nil
-	}
-	h := &budgetHold{b: b, ctx: ctx, bucket: bucket, key: key, part: upload != ""}
-	switch {
-	case h.part:
-		s.mu.Lock()
-		if up := s.uploads[upload]; up != nil && up.parts[part] != nil {
-			h.credit = up.parts[part].size
-		}
-		s.mu.Unlock()
-	default:
-		cur, err := s.lookupObject(bucket, key)
-		if err != nil {
-			h.count = 1
-		} else if !extends {
-			h.credit = cur.size
-		}
-	}
-	if err := h.take(max(size, 0), true); err != nil {
-		return nil, err
-	}
-	return h, nil
-}
-
-// take raises the hold to what n bytes need, or refuses. Only with wait it waits for a scan: whoever has an upload
-// slot must not.
-func (h *budgetHold) take(n int64, wait bool) error {
-	b := h.b
-	var late <-chan time.Time
-	for {
-		b.mu.Lock()
-		sc := b.cur.of(h.bucket, h.key)
-		more := h.need(n)
-		if h.sc = sc; sc == nil {
-			h.v = more // for a policy attached meanwhile
-			b.holds[h] = struct{}{}
-			b.mu.Unlock()
-			return nil
-		}
-		for i := range more {
-			more[i] = max(0, more[i]-h.v[i])
-		}
-		e, measure := sc.refuse(more, h.v)
-		if e == nil {
-			sc.held.add(more)
-			h.v.add(more)
-			b.holds[h] = struct{}{}
-			if m := sc.max[budUnique]; m >= 0 && sc.valid && sc.used[budUnique]+sc.held[budUnique] > sc.measured+(m-sc.measured)/2 && sc.since > 0 {
-				b.measureLocked() // before somebody has to wait for it
-			}
-			b.mu.Unlock()
-			return nil
-		}
-		if !measure {
-			sc.count(e)
-			b.mu.Unlock()
-			return e
-		}
-		done := b.measureLocked()
-		if !wait || time.Until(b.scanDue) > budgetMeasureWait {
-			sc.count(e)
-			b.mu.Unlock()
-			return e
-		}
-		b.mu.Unlock()
-		if late == nil {
-			t := time.NewTimer(budgetMeasureWait)
-			defer t.Stop()
-			late = t.C
-		}
-		select {
-		case <-done:
-			continue
-		case <-late:
-		case <-h.ctx.Done():
-		}
-		b.mu.Lock()
-		sc.count(e)
-		b.mu.Unlock()
-		return e
-	}
-}
-
-func (sc *budgetScopeUse) count(e *budgetError) {
-	if e.soft {
-		sc.deferred++
-	} else {
-		sc.refused[slices.Index(budgetNames[:], e.limit)]++
-	}
-}
-
-func (h *budgetHold) release() {
-	if h == nil {
-		return
-	}
-	h.b.mu.Lock()
-	defer h.b.mu.Unlock()
-	h.drop()
-}
-
-// drop ends the hold. Held: b.mu.
-func (h *budgetHold) drop() (v budgetVec) {
-	if _, ok := h.b.holds[h]; !ok {
-		return v
-	}
-	delete(h.b.holds, h)
-	if v, h.v = h.v, (budgetVec{}); h.sc != nil {
-		h.sc.held.sub(v)
-	}
-	return v
-}
-
-// wrap makes a body of unknown size reserve as it arrives, in steps while there is room for them.
-func (h *budgetHold) wrap(r io.Reader, size int64) io.Reader {
-	if h == nil || size >= 0 {
-		return r
-	}
-	return &budgetReader{r: r, h: h}
-}
-
-type budgetReader struct {
-	r          io.Reader
-	h          *budgetHold
-	read, room int64
-}
-
-func (r *budgetReader) Read(p []byte) (int, error) {
-	n, err := r.r.Read(p)
-	if r.read += int64(n); r.read > r.room {
-		room := r.read + min(max(r.read, 256<<10), 8<<20)
-		if !r.h.tryTake(room) {
-			room = r.read
-			if terr := r.h.take(room, false); terr != nil {
-				return 0, terr
-			}
-		}
-		r.room = room
-	}
-	return n, err
-}
-
-// tryTake is take for room that is only convenient: it neither waits nor counts a refusal.
-func (h *budgetHold) tryTake(n int64) bool {
-	h.b.mu.Lock()
-	defer h.b.mu.Unlock()
-	more := h.need(n)
-	for i := range more {
-		more[i] = max(0, more[i]-h.v[i])
-	}
-	if h.sc != nil {
-		if e, _ := h.sc.refuse(more, h.v); e != nil {
-			return false
-		}
-		h.sc.held.add(more)
-	}
-	h.v.add(more)
-	return true
-}
-
-// ---- commits -----------------------------------------------------------------------
-
-// budgetTx is the account of one commit group, between its checks and its journal frame. A nil one
-// belongs to a store without budgets. The caller holds commitMu throughout and ends it by apply or abort.
-type budgetTx struct {
-	b  *budgets
-	es []budgetEntry
-}
-
-type budgetEntry struct {
-	bucket, key string
-	sc          *budgetScopeUse
-	held, delta budgetVec
-	shrunk      bool
-}
-
-func (s *Store) beginBudget() *budgetTx {
-	if b := s.budgets.Load(); b != nil {
-		return &budgetTx{b: b}
-	}
-	return nil
-}
-
-// put checks a commit that makes a root of size bytes the object, in place of cur (nil: none).
-func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends bool, holds []*budgetHold) error {
-	if x == nil {
-		return nil
-	}
-	d := budgetVec{budBytes: size, budObjects: 1, budRetained: size, budUnique: size}
-	if cur != nil {
-		d[budBytes] -= cur.size
-		d[budObjects] = 0
-		if extends {
-			d[budRetained] -= cur.size
-			d[budUnique] = size - cur.size
-		}
-	}
-	return x.plan(bucket, key, d, extends, holds, false)
-}
-
-// plan checks and notes a change. free: the change needs no room, whatever the bound of unique bytes says.
-func (x *budgetTx) plan(bucket, key string, d budgetVec, shrunk bool, holds []*budgetHold, free bool) error {
-	if x == nil {
-		return nil
-	}
-	b := x.b
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	sc := b.cur.of(bucket, key)
-	if sc == nil && b.next == nil {
-		return nil
-	}
-	var have budgetVec
-	for _, h := range holds {
-		if h != nil && h.sc == sc {
-			have.add(h.v)
-		}
-	}
-	if sc != nil {
-		more := d
-		for i := range more {
-			more[i] = max(0, d[i]-have[i])
-		}
-		if !free {
-			if e, measure := sc.refuse(more, have); e != nil {
-				if measure {
-					b.measureLocked()
-				}
-				sc.count(e)
-				return e
-			}
-		}
-		for _, h := range holds {
-			if h != nil {
-				h.drop()
-			}
-		}
-		have.add(more)
-		sc.held.add(have)
-	}
-	x.es = append(x.es, budgetEntry{bucket, key, sc, have, d, shrunk})
-	return nil
-}
-
-// apply makes the group's changes usage. The caller holds Store.mu since before the namespace shows them.
-func (x *budgetTx) apply() { x.end(true) }
-
-// abort drops them; after apply it does nothing.
-func (x *budgetTx) abort() { x.end(false) }
-
-func (x *budgetTx) end(ok bool) {
-	if x == nil || len(x.es) == 0 {
-		return
-	}
-	x.b.mu.Lock()
-	defer x.b.mu.Unlock()
-	for _, e := range x.es {
-		if e.sc != nil {
-			e.sc.held.sub(e.held)
-			if ok {
-				e.sc.charge(e.delta, e.shrunk)
-			}
-		}
-		if n := x.b.next.of(e.bucket, e.key); n != nil && ok {
-			n.charge(e.delta, e.shrunk)
-		}
-	}
-	x.es = nil
-}
-
-// ---- unique bytes ------------------------------------------------------------------
-
-// measureSoon starts a scan if a limit needs one that was never made.
-func (b *budgets) measureSoon() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.cur.unique && slices.ContainsFunc(b.cur.scopes, func(sc *budgetScopeUse) bool { return sc.max[budUnique] >= 0 && !sc.valid }) {
-		b.measureLocked()
-	}
-}
-
-// measureLocked returns the end of the scan under way or due, and starts one if there is none. Held: mu.
-func (b *budgets) measureLocked() <-chan struct{} {
-	if b.scan != nil {
-		return b.scan
-	}
-	done := make(chan struct{})
-	if b.stopped {
-		return done
-	}
-	b.scan = done
-	b.scanDue = b.scanEnd.Add(time.Duration(budgetMeasureDuty) * b.scanTook)
-	after := time.Until(b.scanDue)
-	b.wg.Go(func() {
-		if t := time.NewTimer(after); after > 0 {
-			select {
-			case <-t.C:
-			case <-b.wake:
-				t.Stop()
-			}
-		}
-		b.mu.Lock()
-		t, stopped := b.cur, b.stopped
-		for _, sc := range t.scopes {
-			sc.nextSince, sc.nextShrunk = 0, false
-		}
-		b.mu.Unlock()
-		var err error
-		var sums map[*budgetScopeUse]int64
-		start := time.Now()
-		if !stopped {
-			sums, err = b.s.uniqueBytes(t)
-			fireTestHook(hookBudgetMeasured)
-		}
-		b.mu.Lock()
-		defer b.mu.Unlock()
-		b.scanEnd, b.scanTook, b.scanErr = time.Now(), time.Since(start), ""
-		if err != nil {
-			b.scanErr = err.Error()
-			b.scanTook = max(b.scanTook, time.Second)
-			log.Printf("zeros3: budgets: unique bytes were not measured, the last bound stays: %v", err)
-		} else if !stopped {
-			b.scans++
-			for _, sc := range t.scopes {
-				sc.measured, sc.since, sc.shrunk, sc.valid, sc.at = sums[sc], sc.nextSince, sc.nextShrunk, true, start
-				sc.used[budUnique] = sc.measured + sc.since
-			}
-		}
-		b.scan = nil
-		close(done)
-	})
-	return done
-}
-
-// uniqueBytes sums, for each scope, the distinct chunks its roots reach. Every root there is when it begins is
-// seen, also one that moves meanwhile: visible objects are listed before retained versions.
-func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
-	defer s.beginRead()() // maintenance keeps what the listed roots need
-	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
-	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
-		sc := t.of(bucket, key)
-		if sc == nil {
-			return
-		}
-		tbl := tables[sc]
-		if tbl == nil {
-			tbl = newDigestTable(1024)
-			tables[sc] = tbl
-		}
-		if _, isNew := tbl.add(sum, n); isNew {
-			sums[sc] += n
-		}
-	}})
-	if err != nil {
-		return nil, err
-	}
-	if !rr.OK() { // what cannot be read cannot be counted
-		return nil, fmt.Errorf("the store has %d integrity issues (run verify)", len(rr.Issues))
-	}
-	return sums, nil
-}
-
-// stop ends measuring; a scan under way is waited for. The accounts stay.
-func (b *budgets) stop() {
-	if b == nil {
-		return
-	}
-	b.mu.Lock()
-	if !b.stopped {
-		b.stopped = true
-		close(b.wake)
-	}
-	b.mu.Unlock()
-	b.wg.Wait()
-}
-
-// ---- the policy file ---------------------------------------------------------------
-
-// loadBudgets attaches the policy in the file and follows the file from then on.
-func (s *Store) loadBudgets(path string) error {
-	id, p, err := readBudgetFile(path)
-	if err == nil {
-		err = s.attachBudgets(p)
-	}
-	if err != nil {
-		return fmt.Errorf("%s: %w", path, err)
-	}
-	b := s.budgets.Load()
-	b.mu.Lock()
-	b.path, b.ident = path, id
-	b.mu.Unlock()
-	b.polled.Store(time.Now().UnixNano())
-	return nil
-}
-
-func readBudgetFile(path string) (id fileIdent, p BudgetPolicy, err error) {
-	fi, err := os.Stat(path) // through a symbolic link, as configuration is often mounted
-	if err != nil {
-		return id, p, err
-	}
-	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
-		id = fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}
-	}
-	data, err := os.ReadFile(path)
-	if err == nil {
-		p, err = parseBudgetPolicy(data)
-	}
-	return id, p, err
-}
-
-// poll looks at the file at most once per budgetFilePoll, beside the request that asks.
-func (b *budgets) poll() {
-	now, last := time.Now().UnixNano(), b.polled.Load()
-	if last == 0 || now-last < int64(budgetFilePoll) || !b.polling.CompareAndSwap(false, true) {
-		return
-	}
-	b.polled.Store(now)
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.stopped {
-		b.polling.Store(false)
-		return
-	}
-	b.wg.Go(func() {
-		defer b.polling.Store(false)
-		b.reload()
-	})
-}
-
-// reload puts a changed file in force. One that cannot be read or is invalid changes nothing: the last good
-// policy stays, and the status says why.
-func (b *budgets) reload() {
-	b.mu.Lock()
-	path, seen, last := b.path, b.ident, b.fileErr
-	b.mu.Unlock()
-	if path == "" {
-		return
-	}
-	id, p, err := readBudgetFile(path)
-	if id == seen { // also the same mistake, or still no file
-		return
-	}
-	if err == nil {
-		err = b.s.attachBudgets(p)
-	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.ident, b.fileErr = id, ""
-	if err != nil {
-		if b.fileErr = err.Error(); !errors.Is(err, errBudgetPolicy) {
-			b.ident = fileIdent{} // not the file's fault: try again
-		}
-		if b.fileErr != last {
-			log.Printf("zeros3: budgets: %s is not in force, the policy before it stays: %v", path, err)
-		}
-	} else {
-		log.Printf("zeros3: budgets: %s is in force (%d scopes)", path, len(p.Scopes))
-	}
-}
-
-// ---- status ------------------------------------------------------------------------
-
-// BudgetAmounts are amounts of the five limited kinds.
-type BudgetAmounts struct {
-	Bytes         int64  `json:"bytes"`
-	Objects       int64  `json:"objects"`
-	RetainedBytes int64  `json:"retained_bytes"`
-	StagedBytes   int64  `json:"staged_bytes"`
-	UniqueBytes   *int64 `json:"unique_bytes,omitempty"` // absent: not measured
-}
-
-func (v budgetVec) amounts(unique bool) BudgetAmounts {
-	a := BudgetAmounts{v[budBytes], v[budObjects], v[budRetained], v[budStaged], nil}
-	if unique {
-		a.UniqueBytes = &v[budUnique]
-	}
-	return a
-}
-
-// BudgetScopeStatus is a scope's policy and account.
-type BudgetScopeStatus struct {
-	BudgetScope
-	Used     BudgetAmounts    `json:"used"`     // unique_bytes: the bound; with unique_since 0 it is the measured value
-	Reserved BudgetAmounts    `json:"reserved"` // by uploads in progress
-	Over     []string         `json:"over,omitempty"`
-	Refused  map[string]int64 `json:"refused,omitempty"`  // QuotaExceeded, by limit
-	Deferred int64            `json:"deferred,omitempty"` // SlowDown
-	// UniqueSince: bytes committed after the measurement, counted in full.
-	UniqueSince    int64      `json:"unique_since,omitempty"`
-	UniqueAt       *time.Time `json:"unique_measured_at,omitempty"`
-	UploadsActive  int        `json:"uploads_active"`
-	UploadsWaiting int        `json:"uploads_waiting"`
-}
-
-// BudgetStatus answers GET /_zeros3/v1/budgets.
-type BudgetStatus struct {
-	Version       int                 `json:"version"`
-	Error         string              `json:"error,omitempty"`         // the policy file is not in force, and why
-	MeasureError  string              `json:"measure_error,omitempty"` // the last scan for unique bytes failed
-	Measurements  int64               `json:"measurements"`
-	MeasureMs     int64               `json:"measure_ms"`   // the last one
-	UploadSlots   int                 `json:"upload_slots"` // -1: unbounded
-	UploadsActive int                 `json:"uploads_active"`
-	Scopes        []BudgetScopeStatus `json:"scopes"`
-}
-
-func (b *budgets) status() BudgetStatus {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	res := BudgetStatus{Version: budgetVersion, Error: b.fileErr, MeasureError: b.scanErr, Measurements: b.scans, MeasureMs: b.scanTook.Milliseconds()}
-	for _, sc := range b.cur.scopes {
-		st := BudgetScopeStatus{BudgetScope: sc.BudgetScope, Used: sc.used.amounts(sc.valid), Reserved: sc.held.amounts(sc.valid), Deferred: sc.deferred}
-		for i, n := range sc.refused {
-			if n > 0 {
-				if st.Refused == nil {
-					st.Refused = map[string]int64{}
-				}
-				st.Refused[budgetNames[i]] = n
-			}
-			if sc.max[i] >= 0 && sc.used[i] > sc.max[i] && (i != budUnique || sc.valid) {
-				st.Over = append(st.Over, budgetNames[i])
-			}
-		}
-		if sc.valid {
-			at := sc.at.UTC()
-			st.UniqueSince, st.UniqueAt = sc.since, &at
-		}
-		res.Scopes = append(res.Scopes, st)
-	}
-	g := &b.s.ingestSlots
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	res.UploadSlots, res.UploadsActive = g.n, g.active
-	for i := range res.Scopes {
-		o := slotScope(res.Scopes[i].Name)
-		res.Scopes[i].UploadsActive, res.Scopes[i].UploadsWaiting = g.held[o], len(g.queue[o])
-	}
-	return res
-}
-
-func (srv *Server) handleBudgets(w http.ResponseWriter) {
-	b := srv.store.budgets.Load()
-	if b == nil {
-		writeSyncError(w, http.StatusNotFound, "NoBudgets", "this server has no budgets (serve -budgets FILE)")
-		return
-	}
-	b.reload()
-	writeSyncJSON(w, http.StatusOK, b.status())
-}
-
-// slotOwner is who a request for the key counts as at the upload gate.
-func (s *Store) slotOwner(bucket, key string) string {
-	if b := s.budgets.Load(); b != nil {
-		b.mu.Lock()
-		defer b.mu.Unlock()
-		if sc := b.cur.of(bucket, key); sc != nil {
-			return slotScope(sc.Name)
-		}
-	}
-	return bucket
-}
-
-func slotScope(name string) string { return "scope\x00" + name }
-
-const budgetsUsage = `usage: zeros3 budgets status -endpoint URL        what each scope holds, has reserved and was refused
-       zeros3 budgets check -store DIR FILE          measure a store against a policy; nothing is changed
-Exit status 1: failed, or (check) a scope is over a limit. The policy is put in force by zeros3 serve -budgets FILE.`
-
-func runBudgets(args []string) {
-	usage := func() { fmt.Fprintln(os.Stderr, budgetsUsage); os.Exit(2) }
-	if len(args) == 0 {
-		usage()
-	}
-	f := flag.NewFlagSet("budgets "+args[0], flag.ExitOnError)
-	f.Usage = func() { fmt.Fprintln(f.Output(), budgetsUsage) }
-	dir := f.String("store", "", "")
-	online := snapshotExportFlags(f)
-	f.Parse(args[1:])
-	cfg, remote := online()
-	fail := func(err error) {
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "zeros3: budgets: %v\n", err)
-			os.Exit(1)
-		}
-	}
-	switch {
-	case args[0] == "status" && remote && *dir == "" && f.NArg() == 0:
-		resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, zeros3BudgetsPath, nil, nil, 64<<20)
-		if err == nil && resp.StatusCode != http.StatusOK {
-			err = nativeError(resp, data)
-		}
-		fail(err)
-		var st BudgetStatus
-		fail(json.Unmarshal(data, &st))
-		volPrint(st)
-	case args[0] == "check" && !remote && *dir != "" && f.NArg() == 1:
-		_, p, err := readBudgetFile(f.Arg(0))
-		fail(err)
-		s, err := OpenStoreShared(*dir)
-		fail(err)
-		defer s.Close()
-		st, err := s.checkBudgets(p)
-		fail(err)
-		volPrint(st)
-		for _, sc := range st.Scopes {
-			if len(sc.Over) > 0 {
-				s.Close()
-				fail(fmt.Errorf("scope %q is over %s", sc.Name, strings.Join(sc.Over, ", ")))
-			}
-		}
-	default:
-		usage()
-	}
-}
-
-// checkBudgets measures everything about p's scopes, unique bytes also where they are not limited.
-func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
-	if err := s.attachBudgets(p); err != nil {
-		return BudgetStatus{}, err
-	}
-	b := s.budgets.Load()
-	b.mu.Lock()
-	done := b.measureLocked()
-	b.mu.Unlock()
-	<-done
-	st := b.status()
-	if st.MeasureError != "" {
-		return st, errors.New(st.MeasureError)
-	}
-	return st, nil
-}
-
-// =============================================================================
 // 16zn. Owners: named holders of roots in one store (`zeros3 owner`, DF184)
 //
 // A store holds buckets, volumes, file trees and snapshots of many projects, and nothing in it says whose they are:
@@ -229691,6 +228661,67 @@ func (s *Store) ownEvent(k *rootKind, id string) {
 	}
 }
 
+// ownedBuckets names the buckets in the record of the owner called name, as the index has it.
+func (s *Store) ownedBuckets(name string) (out []string) {
+	w := &s.owners
+	mine := map[string]ownKey{}
+	w.idx.RLock()
+	for _, o := range w.byID {
+		if o.rec.Name != name || s.ownState(o) == ownerDetached {
+			continue
+		}
+		for k, r := range o.rows {
+			if x := k.index(r); k.kind == "bucket" && w.by[x] == o {
+				mine[k.id] = x
+			}
+		}
+	}
+	w.idx.RUnlock()
+	for _, bucket := range slices.Sorted(maps.Keys(mine)) {
+		if x, ok := s.ownBucket(bucket); !ok || x == mine[bucket] { // its own, or about to be made
+			out = append(out, bucket)
+		}
+	}
+	return out
+}
+
+// recordedOwner names the owner of a root for a usage report as the store's records have it: owner:NAME, or "" for a root
+// without an owner. An owner's record is its own. It is nil in a store without owners.
+func (s *Store) recordedOwner() (func(UsageRoot) string, error) {
+	if err := s.ownReady(); err != nil {
+		return nil, err
+	}
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	if len(w.bad) > 0 {
+		return nil, ownErr("the records of %d owners cannot be read, so their roots would be reported as nobody's (see owner list; -owners FILE does without records)", len(w.bad))
+	}
+	if len(w.byID) == 0 {
+		return nil, nil
+	}
+	of := map[ownKey]string{}
+	for id, o := range w.byID {
+		of[ownKey{"tree", id}] = budgetOwner + o.rec.Name
+		for k, r := range o.rows {
+			if w.by[k.index(r)] == o {
+				of[k.index(r)] = budgetOwner + o.rec.Name
+			}
+		}
+	}
+	bucket := map[string]string{}
+	for _, b := range s.ListBuckets() {
+		at := b.createdAt
+		bucket[b.name] = of[ownKey{"bucket", b.name}.index(&ownRow{Created: &at})]
+	}
+	return func(r UsageRoot) string {
+		if r.Kind == "bucket" {
+			return bucket[r.ID]
+		}
+		return of[ownKey{r.Kind, r.ID}]
+	}, nil
+}
+
 func (s *Store) ownReady() error {
 	w := &s.owners
 	w.idx.RLock()
@@ -229740,6 +228771,7 @@ func (s *Store) ownLoad() error {
 	w.byID, w.by, w.bad, w.gone, w.loaded = byID, by, bad, map[ownKey]bool{}, true
 	w.mine.Store(seen)
 	w.idx.Unlock()
+	s.budgetsFollowOwners()
 	for _, o := range byID {
 		if s.ownHere(o) && (o.rec.State == ownerDetaching || o.rec.State == ownerAttaching || o.rec.State == ownerDeleting) {
 			s.ownFence(o, true)
@@ -229890,6 +228922,7 @@ func (s *Store) ownCommit(o *owner, rec *OwnerRecord, set map[ownKey]*ownRow) (e
 		}
 	}
 	w.idx.Unlock()
+	s.budgetsFollowOwners()
 	if root.Gen%ownerKeep == 0 {
 		_, err = s.FileTreeRetain(o.rec.ID, ownerKeep)
 	}
@@ -230600,7 +229633,13 @@ func (s *Store) ownArchive(o *owner) (out []string, err error) {
 	keys, rows := s.ownRows(o, "")
 	for _, k := range keys {
 		switch {
-		case k.kind == "bucket" || !s.ownLive(k, rows[k]):
+		case !s.ownLive(k, rows[k]):
+		case k.kind == "bucket": // older versions, as they were at the checkpoint
+			if some, err := s.hasHistory(k.id); err != nil {
+				return nil, err
+			} else if some && rows[k].Snapshot != "" {
+				out = append(out, "history:"+rows[k].Snapshot)
+			}
 		case k.kind == "snapshot":
 			out = append(out, k.String())
 		default:
@@ -230614,6 +229653,18 @@ func (s *Store) ownArchive(o *owner) (out []string, err error) {
 		}
 	}
 	return append(out, fmt.Sprintf("tree:%s@%d", o.rec.ID, o.gen)), nil
+}
+
+func (s *Store) hasHistory(bucket string) (bool, error) {
+	lo := nsKey(bucket, "")
+	s.mu.Lock()
+	v, release, err := s.nsHistoryView(lo)
+	s.mu.Unlock()
+	if err != nil {
+		return false, err
+	}
+	defer release()
+	return v.next() && bytes.HasPrefix(v.key, []byte(lo)), s.nsFailed(v.err)
 }
 
 // ownFence refuses writes to the owner's buckets, or lets them in again. Writes under way end before it returns.
@@ -230684,7 +229735,7 @@ func (s *Store) ownDetach(o *owner, q OwnerRequest) error {
 					return err
 				}
 				if len(h) > 0 && !q.DropHistory {
-					return ownErr("%s has older versions of %d keys, which a checkpoint does not hold: prune them, or -drop-history", k, len(h))
+					return ownErr("%s has older versions of %d keys, which a checkpoint does not hold: archive the owner as it is, which takes them along, prune them, or -drop-history", k, len(h))
 				}
 			}
 			return s.ownCheckpoint(o, ownerDetaching)
@@ -231033,7 +230084,7 @@ func (s *Store) captureNames() (map[string][]archiveRoot, error) {
 }
 
 // ownRestore imports an owner from archives and attaches it. A rerun goes on.
-func (s *Store) ownRestore(from *Store, x string, rename map[string]string, detached bool) (*OwnerReport, error) {
+func (s *Store) ownRestore(from *Store, x string, rename map[string]string, detached, dropHistory bool) (*OwnerReport, error) {
 	if err := from.ownReady(); err != nil {
 		return nil, err
 	}
@@ -231065,11 +230116,25 @@ func (s *Store) ownRestore(from *Store, x string, rename map[string]string, deta
 		}
 	}
 	if have == nil || have.commit == src.commit {
+		var histories []archiveRoot
 		need := map[ownKey]bool{{"tree", src.rec.ID}: true}
 		keys, rows := from.ownRows(src, "")
 		for _, k := range keys {
 			if k.kind == "bucket" {
-				if n := cmp.Or(rename[k.id], k.id); !detached && s.HeadBucket(n) == nil {
+				n := cmp.Or(rename[k.id], k.id)
+				if h := from.ownHistory(rows[k].Snapshot); h != nil && !dropHistory {
+					if detached {
+						return nil, ownErr("%s has older versions, which only an attached owner has room for: restore it attached, or -drop-history", k)
+					}
+					x, err := from.bundles.scope(h.ID)
+					if err != nil {
+						return nil, err
+					}
+					h.scope = x.in(n)
+					histories = append(histories, *h)
+				}
+				// One of this creation is what an earlier try brought, versions included.
+				if is, ok := s.ownBucket(n); !detached && ok && (is != ownKey{"bucket", n}.index(rows[k]) || s.owners.by[is] != nil && s.owners.by[is] != have) {
 					return nil, ownErr("the store has a bucket %s: give this one another name", n)
 				}
 				if rows[k].Snapshot == "" || !from.ownLive(ownKey{"snapshot", rows[k].Snapshot}, nil) {
@@ -231090,7 +230155,8 @@ func (s *Store) ownRestore(from *Store, x string, rename map[string]string, deta
 		// The record goes last: what it names is there when it appears.
 		record := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return r.ID != src.rec.ID })
 		all = slices.DeleteFunc(all, func(r archiveRoot) bool { return r.ID == src.rec.ID })
-		for _, part := range [][]archiveRoot{all, record} {
+		// Then the buckets with their versions: what attach publishes is there already.
+		for _, part := range [][]archiveRoot{all, record, histories} {
 			if len(part) == 0 {
 				continue
 			}
@@ -231122,14 +230188,63 @@ func (s *Store) ownRestore(from *Store, x string, rename map[string]string, deta
 	return s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "attach", Owner: src.rec.ID, Rename: rename})
 }
 
-// ownIn proves that open archives hold a detached owner as it is in the store: the record and every root, by commitment.
+// ownHistory finds the history as of a snapshot in open archives.
+func (s *Store) ownHistory(snapshot string) *archiveRoot {
+	for id, b := range s.bundles.scopes {
+		if b.root.Snapshot == snapshot {
+			return &archiveRoot{Kind: "history", ID: id}
+		}
+	}
+	return nil
+}
+
+// ownBucketIn proves that open archives hold a bucket as it is now, with every version, by the checkpoint in row.
+func (s *Store) ownBucketIn(from *Store, k ownKey, row *ownRow) error {
+	now, err := s.scopeNow(k.id, "")
+	if err != nil {
+		return err
+	}
+	if now.leftOut != nil {
+		return ownErr("%s has open uploads, which no archive holds", k)
+	}
+	want := &scopeState{bucket: k.id}
+	if h := from.ownHistory(row.Snapshot); h != nil {
+		if want, err = from.bundles.scope(h.ID); err != nil {
+			return err
+		}
+	} else if sn, err := from.bundles.snap(row.Snapshot); err != nil {
+		return err
+	} else if sn == nil {
+		return ownErr("the archive does not hold %s", k)
+	} else {
+		want.d, want.bucket = sn.d, sn.d.SourceBucket
+	}
+	if want.digest() != now.digest() {
+		return ownErr("the archive does not hold %s as it is now", k)
+	}
+	return nil
+}
+
+// ownIn proves that open archives hold an owner as it is in the store: the record and every root by commitment, and
+// of an attached one every bucket with its versions. The store must have no other writer.
 func (s *Store) ownIn(from *Store, x string) error {
 	o, err := s.ownFind(x)
 	if err != nil {
 		return err
 	}
-	if st := s.ownState(o); st != ownerDetached {
-		return ownErr("%s is %s: only a detached owner can be compared with an archive", o.rec.Name, st)
+	switch st := s.ownState(o); st {
+	case ownerDetached:
+	case ownerAttached:
+		keys, rows := s.ownRows(o, "bucket")
+		for _, k := range keys {
+			if s.ownLive(k, rows[k]) {
+				if err := s.ownBucketIn(from, k, rows[k]); err != nil {
+					return err
+				}
+			}
+		}
+	default:
+		return ownErr("%s is %s: finish that first", o.rec.Name, st)
 	}
 	l, err := s.ownArchive(o)
 	if err != nil {
@@ -231137,6 +230252,9 @@ func (s *Store) ownIn(from *Store, x string) error {
 	}
 	for _, x := range l {
 		kind, rest, _ := strings.Cut(x, ":")
+		if kind == "history" {
+			continue // compared above
+		}
 		id, g, _ := strings.Cut(rest, "@")
 		gen, _ := strconv.ParseUint(g, 10, 64)
 		same := false
@@ -231336,6 +230454,14 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 				need(kind, id, none)
 			}
 		}
+		for _, x := range q["history"] {
+			need("snapshot", x, errNoSuchSnapshot)
+		}
+		for _, x := range q["scope"] {
+			if b, _, perr := parseS3DirURI(x); perr == nil { // or the export refuses it
+				need("bucket", b, errNoSuchBucket)
+			}
+		}
 		if b := q.Get("base"); validSnapshotID(b) {
 			need("snapshot", b, errNoSuchSnapshot)
 		}
@@ -231508,9 +230634,9 @@ Owners: named holders of buckets, volumes, file trees and snapshots in one store
   detach [-drop-history] [-abort-uploads] OWNER   the last checkpoint, then take the buckets away; everything else stays
   attach [-rename OLD=NEW]... OWNER   the buckets again, as they were
   archive -out FILE [-compression lzma|gzip|off] OWNER   the whole owner as one file (see zeros3 archive); makes a checkpoint if it is attached
-  restore -store DIR [-owner OWNER] [-rename OLD=NEW]... [-detached] FILE...   from archives into a stopped store, new or not
+  restore -store DIR [-owner OWNER] [-rename OLD=NEW]... [-detached] [-drop-history] FILE...   from archives into a stopped store, new or not
   delete [-plan] [-archived FILE]... OWNER   it and all its roots. -plan: only say what goes and what is in the way.
-                                  -archived: refuse unless these archives hold a detached owner whole (with -store)
+                                  -archived: refuse unless these archives hold the owner whole, as it is now (with -store)
 Where: -endpoint URL (a running server) or -store DIR (stopped).
 Any other command, or an S3 client, works on one owner with -endpoint URL/_zeros3/owner/OWNER.`
 
@@ -231685,7 +230811,7 @@ func runOwner(args []string) {
 			}
 			var r *OwnerReport
 			if err == nil {
-				r, err = s.ownRestore(from, *pick, q.Rename, *detached)
+				r, err = s.ownRestore(from, *pick, q.Rename, *detached, q.DropHistory)
 			}
 			return r, errors.Join(err, s.Close())
 		case "delete":
@@ -231713,6 +230839,2525 @@ func runOwner(args []string) {
 		os.Exit(1)
 	}
 	volPrint(res)
+}
+
+// =============================================================================
+// 16zo. Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//
+// A record of the store is there because roots need it, and roots of several
+// owners may need the same one. So "how much does X take" has more than one
+// answer, and the report gives them side by side instead of one that hides which
+// it is:
+//
+//   - versions, logical: the object versions, volume generations and tree
+//     generations X's roots name, each once, at their apparent size;
+//   - referenced: every record X's roots reach, whoever else reaches it. Sums over
+//     owners count shared records again and are never the size of anything;
+//   - exclusive: the records only X reaches. This is what deleting all of X's roots
+//     would release (after gc and repack). Sums leave out what is shared;
+//   - charged: a convention that divides everything exactly. "equal" divides each
+//     record equally among the owners that reach it (the Shapley value of the game in
+//     which a set of owners costs what it reaches); "separate" charges the exclusive
+//     part and shows the shared rest on a line of its own.
+//
+// An owner's records are split by why they are needed: current (live objects, the
+// head of a volume or tree, what a writer has not committed), retained (older
+// versions, snapshots, older generations) and pending (parts of open uploads). A
+// record counts under the first of these that applies, so retained is what
+// retention adds to the current state.
+//
+// Amounts are in measures that are not added to each other: unique, the records'
+// length before compression; local, bytes allocated in the store's directory;
+// remote, bytes of offloaded packs as this store recorded them; and protection,
+// the records' part of the parity kept for their packs.
+//
+// Local has two parts. A pack's records may be coded against a reference or
+// dictionary in the same pack, up to half of a store. The live records' part of it,
+// as repack estimates it, is divided among those that are coded so, by their
+// length. That is a fair price, but not what one of them would release: a phrase
+// stays while two others use it. So it is a measure of its own, "coding", and what
+// deleting an owner releases is its exclusive records and some of their coding.
+//
+// Every byte allocated in the directory is in exactly one place: owned, or a
+// line for the journal, indexes, the framing of packs, dead records and so on. The
+// lines and the owned bytes add up to what a walk of the directory finds.
+//
+// Method. The scan that decides what is live (section 12a) carries a set of
+// owners instead of a mark. Everything it visits once it still visits once: a
+// manifest, a map node or a body passes its set on to what it names. Sets are
+// interned as paths of a tree (parent, owner), so a record costs four bytes and
+// all sums come out of one pass over the tree. What reaches a record a second
+// time is put aside and the set is built once from all of it: adding owners one
+// by one, in the order they come, would leave a set behind for each.
+//
+// Nothing is stored, so there is nothing to reconcile and a restart changes nothing.
+// The report is not an authority: nothing is deleted or refused because of it, and
+// if the scan met damage it says that it is incomplete.
+// =============================================================================
+
+const (
+	usageCurrent = iota
+	usageRetained
+	usagePending
+	usageClasses
+)
+
+const (
+	usageVersions = iota
+	usageLogical
+	usageUnique
+	usageLocal
+	usageCoding
+	usageRemote
+	usageProtection
+	usageMeasures
+)
+
+// usageMaxSets bounds the distinct sets of owners of one report (and with them its memory). A variable for tests.
+var usageMaxSets = 1 << 22
+
+var errUsageSets = errors.New("usage: too many different sets of owners share records; name fewer owners")
+
+type usageVec [usageMeasures]int64
+
+func (v *usageVec) add(o *usageVec) {
+	for i := range v {
+		v[i] += o[i]
+	}
+}
+
+// ---- sets of owners -----------------------------------------------------------
+
+// ownerNode is a set: its parent's owners and one more, whose number is higher. Set 0 is empty.
+type ownerNode struct {
+	parent, owner, depth uint32
+	class                uint8
+}
+
+type ownerSets struct {
+	nodes []ownerNode
+	seen  []uint32 // by set: the last merge that met it
+	round uint32
+	sums  map[uint64]uint32 // set, owner and class to the set with it
+	joins map[string]uint32 // several sets, sorted, to their union
+	key   []byte
+	over  bool
+}
+
+func newOwnerSets() *ownerSets {
+	return &ownerSets{nodes: make([]ownerNode, 1, 64), sums: map[uint64]uint32{}, joins: map[string]uint32{}}
+}
+
+// push is set and an owner above all of its own.
+func (o *ownerSets) push(set, owner uint32, class uint8) uint32 {
+	key := uint64(set)<<32 | uint64(owner)<<2 | uint64(class)
+	x, ok := o.sums[key]
+	if !ok {
+		if len(o.nodes) >= usageMaxSets {
+			o.over = true
+			return set
+		}
+		x = uint32(len(o.nodes))
+		o.nodes = append(o.nodes, ownerNode{parent: set, owner: owner, depth: o.nodes[set].depth + 1, class: class})
+		o.sums[key] = x
+	}
+	return x
+}
+
+// union is the owners of all sets, each in the first class that applies. It sorts and overwrites its argument.
+func (o *ownerSets) union(sets []uint32) uint32 {
+	slices.Sort(sets)
+	sets = slices.Compact(sets)
+	if len(sets) > 0 && sets[0] == 0 {
+		sets = sets[1:]
+	}
+	if len(sets) < 2 {
+		return append(sets, 0)[0]
+	}
+	o.key = o.key[:0]
+	for _, x := range sets {
+		o.key = binary.LittleEndian.AppendUint32(o.key, x)
+	}
+	if x, ok := o.joins[string(o.key)]; ok {
+		return x
+	}
+	o.round++
+	o.seen = append(o.seen, make([]uint32, len(o.nodes)-len(o.seen))...)
+	var all []uint64 // owner and class
+	for _, x := range sets {
+		for ; x != 0 && o.seen[x] != o.round; x = o.nodes[x].parent {
+			o.seen[x] = o.round
+			all = append(all, uint64(o.nodes[x].owner)<<2|uint64(o.nodes[x].class))
+		}
+	}
+	slices.Sort(all)
+	out, last := uint32(0), uint64(math.MaxUint64)
+	for _, e := range all {
+		if e>>2 != last {
+			out, last = o.push(out, uint32(e>>2), uint8(e&3)), e>>2
+		}
+	}
+	if len(o.joins) >= 1<<20 {
+		clear(o.joins)
+	}
+	o.joins[string(o.key)] = out
+	return out
+}
+
+// ownerPile is what reached each node of a graph so far. A node takes its set when everything above it has been visited.
+type ownerPile map[[32]byte][]uint32
+
+func (p ownerPile) add(sum [32]byte, set uint32) {
+	if l := p[sum]; set != 0 && (len(l) == 0 || l[len(l)-1] != set) {
+		p[sum] = append(l, set)
+	}
+}
+
+func (p ownerPile) take(o *ownerSets, sum [32]byte) uint32 {
+	x := o.union(p[sum])
+	delete(p, sum)
+	return x
+}
+
+// ownerMarksMax bounds the marks put aside. A variable for tests.
+var ownerMarksMax = 1 << 22
+
+// ownerColumn is a set for each of many things known by number.
+type ownerColumn struct {
+	at   []uint32
+	more []uint64 // number and set, where another set was there already
+}
+
+func (c *ownerColumn) add(o *ownerSets, i int, set uint32) {
+	if i >= len(c.at) {
+		c.at = append(c.at, make([]uint32, i+1-len(c.at))...)
+	}
+	switch c.at[i] {
+	case set:
+	case 0:
+		c.at[i] = set
+	default:
+		if set != 0 {
+			if c.more = append(c.more, uint64(i)<<32|uint64(set)); len(c.more) >= ownerMarksMax {
+				c.settle(o)
+			}
+		}
+	}
+}
+
+func (c *ownerColumn) settle(o *ownerSets) {
+	slices.Sort(c.more)
+	c.more = slices.Compact(c.more)
+	var sets []uint32
+	for k := 0; k < len(c.more); {
+		i := c.more[k] >> 32
+		sets = append(sets[:0], c.at[i])
+		for ; k < len(c.more) && c.more[k]>>32 == i; k++ {
+			sets = append(sets, uint32(c.more[k]))
+		}
+		c.at[i] = o.union(sets)
+	}
+	c.more = c.more[:0]
+}
+
+// usageTotals is one owner's referenced, exclusive and charged amounts by class.
+type usageTotals struct {
+	ref, only, share [usageClasses]usageVec
+}
+
+// totals divides the amounts held by each set among its owners. A remainder of the equal division goes to the set's last owner.
+func (o *ownerSets) totals(amount []usageVec, owners int) []usageTotals {
+	out := make([]usageTotals, owners)
+	held, part := slices.Clone(amount), make([]usageVec, len(amount)) // with the sets above each
+	for i := len(amount) - 1; i > 0; i-- {
+		n, a := &o.nodes[i], &amount[i]
+		t := &out[n.owner]
+		t.ref[n.class].add(&held[i])
+		if n.depth == 1 {
+			t.only[n.class].add(a)
+		}
+		for m := range a {
+			q := a[m] / int64(n.depth)
+			part[i][m] += q
+			t.share[n.class][m] += part[i][m] + a[m] - q*int64(n.depth)
+		}
+		held[n.parent].add(&held[i])
+		part[n.parent].add(&part[i])
+	}
+	return out
+}
+
+// ---- the scan's side ----------------------------------------------------------
+
+type usageBody struct {
+	depth uint8
+	own   []chunkRef
+	bases []xdBaseRef
+}
+
+// ownerMarks is what a reachability scan learns for a report (reachOpts.owners). Its methods do nothing on nil.
+type ownerMarks struct {
+	name   func(UsageRoot) string
+	owners []string
+	byName map[string]uint32
+	byRoot map[[2]string]uint32 // without name: kind and ID
+	sets   *ownerSets
+	inline func(sha [32]byte) bool // whether a manifest is a record
+
+	at        uint32      // the set of what is being merged
+	recs      ownerColumn // by position in the scan's table
+	vers      ownerColumn // by distinct manifest
+	seen      []bool
+	mans      *digestTable // inline manifests, and their sets
+	manSets   ownerColumn
+	files     map[string]uint32 // a root's file, by its path below the store
+	logs      map[string]uint32 // a volume's directory: its flush logs
+	reaching  ownerPile         // bodies
+	bodies    map[[32]byte]uint32
+	bodyRecs  map[[32]byte]usageBody
+	listOwn   ownerPile
+	listRows  ownerPile
+	nodes     ownerPile
+	amounts   []usageVec // by set
+	snapshots [][2]string
+}
+
+func (u *ownerMarks) amount(set uint32) *usageVec {
+	if int(set) >= len(u.amounts) {
+		u.amounts = append(u.amounts, make([]usageVec, max(len(u.sets.nodes), int(set)+1)-len(u.amounts))...)
+	}
+	return &u.amounts[set]
+}
+
+func (u *ownerMarks) owner(r UsageRoot) uint32 {
+	own := r.own()
+	if u.name == nil {
+		if o, ok := u.byRoot[own]; ok {
+			return o
+		}
+	}
+	name := ""
+	if u.name != nil {
+		name = u.name(r)
+	}
+	if name == "" {
+		name = own[0] + ":" + own[1]
+	}
+	o, ok := u.byName[name]
+	if !ok {
+		o, name = uint32(len(u.owners)), strings.Clone(name)
+		u.owners = append(u.owners, name)
+		u.byName[name] = o
+	}
+	if u.name == nil {
+		u.byRoot[own] = o
+	}
+	return o
+}
+
+// leafGroups tells apart the catalogs whose rows may have different owners.
+func (u *ownerMarks) leafGroups() func(*snapCatalog) string {
+	if u == nil {
+		return nil
+	}
+	return func(c *snapCatalog) string {
+		if u.name == nil {
+			return c.bucket
+		}
+		return c.bucket + "\x00" + u.name(UsageRoot{"snapshot", c.id, c.bucket, ""})
+	}
+}
+
+func (u *ownerMarks) snapshot(id, bucket string) {
+	if u != nil {
+		u.snapshots = append(u.snapshots, [2]string{id, bucket})
+	}
+}
+
+// begin takes the roots of a scan, or of its second attempt, and gives each distinct manifest its owners.
+func (u *ownerMarks) begin(steps []reachStep, manifests int) {
+	if u == nil {
+		return
+	}
+	u.owners, u.byName, u.byRoot, u.sets = nil, map[string]uint32{}, map[[2]string]uint32{}, newOwnerSets()
+	u.at, u.recs, u.manSets, u.amounts = 0, ownerColumn{}, ownerColumn{}, nil
+	u.vers, u.seen = ownerColumn{at: make([]uint32, manifests)}, make([]bool, manifests)
+	u.mans = newDigestTable(manifests)
+	u.files, u.logs = map[string]uint32{}, map[string]uint32{}
+	u.reaching, u.bodies, u.bodyRecs = ownerPile{}, map[[32]byte]uint32{}, map[[32]byte]usageBody{}
+	u.listOwn, u.listRows, u.nodes = ownerPile{}, ownerPile{}, ownerPile{}
+	for i := range steps {
+		if st := &steps[i]; st.kind == stepManifest {
+			root, class := UsageRoot{"bucket", st.bucket, st.bucket, st.key}, uint8(usageRetained)
+			switch st.scope {
+			case scopeCurrent:
+				class = usageCurrent
+			case scopeSnapshot:
+				root.Kind, root.ID = "snapshot", st.key2
+			}
+			u.vers.add(u.sets, int(st.aux), u.sets.push(0, u.owner(root), class))
+		}
+	}
+	u.vers.settle(u.sets)
+	for _, sn := range u.snapshots {
+		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{"snapshot", sn[0], sn[1], ""}), usageRetained)
+	}
+}
+
+func (u *ownerMarks) mark(p int, set uint32) { u.recs.add(u.sets, p, set) }
+
+func (u *ownerMarks) put(tbl *digestTable, sum [32]byte, n int64) {
+	p, _ := tbl.add(sum, n)
+	u.mark(p, u.at)
+}
+
+// step begins the merge of a root's manifest, with the owners of all roots that name it.
+func (u *ownerMarks) step(ui int32) {
+	if u != nil {
+		u.at = u.vers.at[ui]
+	}
+}
+
+// version counts a sound manifest at the first root that names it. For the others nothing is left to mark.
+func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
+	if u == nil {
+		return
+	}
+	if u.seen[ui] {
+		u.at = 0
+		return
+	}
+	u.seen[ui] = true
+	a := u.amount(u.at)
+	a[usageVersions]++
+	a[usageLogical] += v.total
+	if u.inline(st.sha) {
+		p, _ := u.mans.add(st.sha, 0)
+		u.manSets.add(u.sets, p, u.at)
+	} else {
+		u.files["manifests/"+st.uuid+".json"] = u.at
+	}
+}
+
+// part begins the merge of an open upload's part.
+func (u *ownerMarks) part(bucket, key string, size int64) {
+	if u != nil {
+		u.at = u.sets.push(0, u.owner(UsageRoot{"bucket", bucket, bucket, key}), usagePending)
+		a := u.amount(u.at)
+		a[usageVersions]++
+		a[usageLogical] += size
+	}
+}
+
+func (u *ownerMarks) represented(uuid string) {
+	if u != nil && u.at != 0 {
+		u.files["representations/roots/"+uuid+".root"] = u.at
+	}
+}
+
+// served notes that a body stands for the manifest's chunks.
+func (u *ownerMarks) served(v *reachManifest) {
+	if u != nil && u.at != 0 {
+		if sha, err := decodeHexSHA256(v.objSHA); err == nil {
+			u.reaching.add(sha, u.at)
+		}
+	}
+}
+
+func (u *ownerMarks) body(rec *authRecord, own []chunkRef) {
+	u.bodyRecs[rec.SHA] = usageBody{rec.Depth, own, rec.Bases}
+}
+
+// bodyClosures passes the owners of each body on to its bases, which are less deep, and its chunks.
+func (u *ownerMarks) bodyClosures(tbl *digestTable) {
+	if u == nil {
+		return
+	}
+	order := slices.SortedFunc(maps.Keys(u.bodyRecs), func(a, b [32]byte) int {
+		return cmp.Or(cmp.Compare(u.bodyRecs[b].depth, u.bodyRecs[a].depth), bytes.Compare(a[:], b[:]))
+	})
+	for _, sha := range order {
+		b, set := u.bodyRecs[sha], u.reaching.take(u.sets, sha)
+		u.bodies[sha] = set
+		for _, x := range b.bases {
+			u.reaching.add(x.SHA, set)
+		}
+		for _, c := range b.own {
+			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+				if p := tbl.find(sum); p >= 0 {
+					u.mark(p, set)
+				}
+			}
+		}
+	}
+	u.bodyRecs = nil
+}
+
+// list notes a manifest's paged chunk list. Its rows are needed only if no body serves the manifest.
+func (u *ownerMarks) list(root [32]byte, handled bool) {
+	if u != nil && u.at != 0 {
+		u.listOwn.add(root, u.at)
+		if !handled {
+			u.listRows.add(root, u.at)
+		}
+	}
+}
+
+// listNode passes a list node's owners on. The scan visits each once, after all that name it.
+func (u *ownerMarks) listNode(tbl *digestTable, ref *listRef, rows []byte) {
+	if u == nil {
+		return
+	}
+	own, need := u.listOwn.take(u.sets, ref.sum), u.listRows.take(u.sets, ref.sum)
+	if p := tbl.find(ref.sum); p >= 0 {
+		u.mark(p, own)
+	}
+	if ref.level > 0 {
+		for p := rows; len(p) > 0; p = p[listChildRow:] {
+			c := listChild(p, ref.level-1)
+			u.listOwn.add(c.sum, own)
+			u.listRows.add(c.sum, need)
+		}
+	} else if need != 0 {
+		listRowsEach(rows, func(sum [32]byte, n int64) bool {
+			p, _ := tbl.add(sum, n)
+			u.mark(p, need)
+			return true
+		})
+	}
+}
+
+// typedRoots gives the volumes, file trees and snapshot catalogs of the capture their owners.
+func (u *ownerMarks) typedRoots(c *volCapture) {
+	if u == nil {
+		return
+	}
+	for i := range c.roots {
+		r := &c.roots[i]
+		var set uint32
+		if r.snap != nil {
+			set = u.sets.push(0, u.owner(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}), usageRetained)
+			u.files["snapshots/"+r.snap.id+".snap"] = set
+		} else {
+			kind, k := "volume", volumeKind
+			if r.geo == (volGeo{}) {
+				kind, k = "tree", fileTreeKind
+			}
+			id, gen, _ := strings.Cut(r.key, "/")
+			class := uint8(usageCurrent) // the newest generation: the roots are sorted
+			if i+1 < len(c.roots) && gen != "uncommitted" {
+				next, g, _ := strings.Cut(c.roots[i+1].key, "/")
+				if next == id && g != "uncommitted" {
+					class = usageRetained
+				}
+			}
+			owner := u.owner(UsageRoot{Kind: kind, ID: id})
+			set = u.sets.push(0, owner, class)
+			if gen != "uncommitted" {
+				u.files[k.dir+"/"+r.key+k.ext] = set
+				a := u.amount(set)
+				a[usageVersions]++
+				a[usageLogical] += r.size
+			}
+			u.logs[k.dir+"/"+id] = u.sets.push(0, owner, usageCurrent)
+		}
+		for _, ref := range r.refs {
+			u.nodes.add(ref.sum, set)
+		}
+	}
+}
+
+// typedNode passes a map node's owners on. The walk visits each once, after all that name it.
+func (u *ownerMarks) typedNode(tbl *digestTable, sum [32]byte, p *volParsed) {
+	if u == nil {
+		return
+	}
+	set := u.nodes.take(u.sets, sum)
+	u.mark(tbl.find(sum), set)
+	for _, c := range p.nodes {
+		u.nodes.add(c.sum, set)
+	}
+	for _, c := range p.blocks {
+		u.mark(tbl.find(c.sum), set)
+	}
+}
+
+func (u *ownerMarks) openBlocks(tbl *digestTable, c *volCapture) {
+	if u == nil {
+		return
+	}
+	at := 0
+	for _, sp := range c.spans {
+		kind := "volume"
+		if sp.tree {
+			kind = "tree"
+		}
+		set := u.sets.push(0, u.owner(UsageRoot{Kind: kind, ID: sp.id}), usageCurrent)
+		for _, b := range c.blocks[at:sp.end] {
+			u.mark(tbl.find(b.sum), set)
+		}
+		at = sp.end
+	}
+}
+
+// ---- the directory's side -----------------------------------------------------
+
+// The lines of a store's directory beside what owners have. Those in usageDisposable need no root and go with gc, repack, a restart or by themselves.
+const (
+	usageLineFraming   = "pack framing"       // of packs: headers, footers, padding, and what no live record is given of dictionaries
+	usageLineStubs     = "offloaded packs"    // what stays here of packs in a remote
+	usageLineOpen      = "open segments"      // room and dead records of segments still being written
+	usageLineBodies    = "body groups"        // framing and dead records of the groups of body records
+	usageLineJournal   = "journal"            // the log of every scope
+	usageLineIndexes   = "indexes"            // derived: checkpoints, locators, similarity
+	usageLineProtect   = "protection"         // parity in the directory
+	usageLineReserve   = "reserve"            // the file that keeps space for recovery
+	usageLineDirs      = "directories"        // the directories themselves
+	usageLineOther     = "other"              // configuration, locks and what is not known
+	usageLineNoOwner   = "live, no owner"     // reached, but by no root the report could name: damage
+	usageLineDead      = "dead records"       // in packs that also hold live ones or await gc; second copies too
+	usageLineUnrooted  = "unreferenced files" // of chunks, manifests, bodies and representations
+	usageLineTemporary = "temporary files"
+	usageLineCaches    = "caches"
+	usageLineUnindexed = "unindexed packs" // no index was loaded: damaged, or newer than the report
+)
+
+var usageDisposable = map[string]bool{usageLineDead: true, usageLineUnrooted: true, usageLineTemporary: true, usageLineCaches: true}
+
+// usageWalk calls f for every file and directory of dir with its path below it and its allocated bytes. A file with several
+// names in dir counts under the first.
+func usageWalk(dir string, f func(rel string, isDir bool, n int64)) error {
+	seen := map[uint64]bool{}
+	return filepath.WalkDir(dir, func(path string, e fs.DirEntry, err error) error {
+		var fi fs.FileInfo
+		if err == nil {
+			fi, err = e.Info()
+		}
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) && path != dir {
+				return nil // a server is at work
+			}
+			return err
+		}
+		var n int64
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+			if n = st.Blocks * 512; !e.IsDir() && st.Nlink > 1 {
+				if seen[st.Ino] {
+					n = 0
+				}
+				seen[st.Ino] = true
+			}
+		}
+		rel, err := filepath.Rel(dir, path)
+		f(filepath.ToSlash(rel), e.IsDir(), n)
+		return err
+	})
+}
+
+// usagePack is one pack's part in a report.
+type usagePack struct {
+	seen    bool
+	file    int64 // allocated here
+	live    int64 // bytes of its live records and of their part of context, given out so far
+	decoded int64 // length of all live records
+	users   int64 // and of those that are coded against the pack's reference or dictionaries
+	served  int64 // of these, given out so far
+	context int64 // the live records' part of the reference or dictionaries
+	parity  int64 // allocated to its protection, wherever it is
+	remote  *remoteBody
+}
+
+// usageShare is what the next n units of size get of total, if the first done had theirs. The shares of all units add up to total.
+func usageShare(total, done, n, size int64) int64 {
+	upTo := func(c int64) int64 {
+		hi, lo := bits.Mul64(uint64(total), uint64(min(c, size)))
+		q, _ := bits.Div64(hi, lo, uint64(size))
+		return int64(q)
+	}
+	if total <= 0 || size <= 0 {
+		return 0
+	}
+	return upTo(done+n) - upTo(done)
+}
+
+// usageContext is what a pack keeps to decode others of its records with: its reference (section 4b4) or dictionaries.
+func (info *packInfo) usageContext() int64 {
+	return info.dictBytes + int64(info.dicts)*info.recordBytes()
+}
+
+// usesContext reports whether a record of that codec may need them.
+func usesContext(codec byte) bool {
+	return isRelRecord(codec) || codec == packCodecPreset || codec == packCodecBlocked || codec == packCodecNative
+}
+
+// UsageRoot is a root as its owner is asked for: a key of a bucket (its object, versions and uploads), a volume, a file tree, or
+// a snapshot's row for a key ("" or the snapshot's prefix: the snapshot itself). All generations of a volume or tree are one.
+type UsageRoot struct {
+	Kind   string // bucket, volume, tree or snapshot
+	ID     string // the bucket's name, or a UUID
+	Bucket string // also of a snapshot
+	Key    string
+}
+
+// own is the root that is its own owner if nobody else is: a snapshot belongs to its bucket.
+func (r *UsageRoot) own() [2]string {
+	if r.Kind == "snapshot" {
+		return [2]string{"bucket", r.Bucket}
+	}
+	return [2]string{r.Kind, r.ID}
+}
+
+// UsageOptions says who owns what.
+type UsageOptions struct {
+	// Owner names the owner of a root. "" (or nil for all): each bucket with its snapshots, volume and tree is its own, named
+	// KIND:ID. The same root must always get the same answer, and two snapshots of a bucket that get the same one for the key ""
+	// must get the same for every key.
+	Owner func(UsageRoot) string
+	// Separate charges owners only for what they alone reach.
+	Separate bool
+}
+
+// UsageBytes is an amount in five measures. Local and Coding add up; the others are not to be added.
+type UsageBytes struct {
+	Unique int64 `json:"unique_bytes"`
+	Local  int64 `json:"local_allocated_bytes"`
+	// Coding is allocated here as well: the part, by length, of the references and dictionaries that packs keep to decode these
+	// records with. It stays as long as the pack has other users, so of what is exclusive only some of it would be released.
+	// Remote includes it.
+	Coding     int64 `json:"local_coding_bytes"`
+	Remote     int64 `json:"remote_recorded_bytes"`
+	Protection int64 `json:"protection_allocated_bytes"`
+}
+
+func (b *UsageBytes) add(o UsageBytes) {
+	b.Unique += o.Unique
+	b.Local += o.Local
+	b.Coding += o.Coding
+	b.Remote += o.Remote
+	b.Protection += o.Protection
+}
+
+func (v *usageVec) bytes() UsageBytes {
+	return UsageBytes{v[usageUnique], v[usageLocal], v[usageCoding], v[usageRemote], v[usageProtection]}
+}
+
+// UsageAmount is what an owner has for one reason, or for all.
+type UsageAmount struct {
+	Versions   int64      `json:"versions"`
+	Logical    int64      `json:"logical_bytes"`
+	Referenced UsageBytes `json:"referenced"` // shared with others or not; not additive over owners
+	Exclusive  UsageBytes `json:"exclusive"`  // reached by nobody else
+	Charged    UsageBytes `json:"charged"`    // by the report's policy
+}
+
+func (a *UsageAmount) add(o *UsageAmount) {
+	a.Versions += o.Versions
+	a.Logical += o.Logical
+	a.Referenced.add(o.Referenced)
+	a.Exclusive.add(o.Exclusive)
+	a.Charged.add(o.Charged)
+}
+
+// UsageOwner is an owner's part. The three reasons add up to Total: each record is under the first that applies.
+type UsageOwner struct {
+	Owner    string      `json:"owner"`
+	Total    UsageAmount `json:"total"`
+	Current  UsageAmount `json:"current"`
+	Retained UsageAmount `json:"retained"`
+	Pending  UsageAmount `json:"pending"`
+}
+
+// UsageLine is a part of the store's directory that no owner has.
+type UsageLine struct {
+	Name       string `json:"name"`
+	Bytes      int64  `json:"allocated_bytes"`
+	Disposable bool   `json:"disposable,omitempty"`
+}
+
+// UsageReport is what a store takes and for whom.
+type UsageReport struct {
+	StoreID string    `json:"store_id"`
+	At      time.Time `json:"at"`
+	Policy  string    `json:"shared_records"` // equal or separate
+	// Complete is false if the scan met damage: amounts then lack what damaged roots reach.
+	Complete bool          `json:"complete"`
+	Issues   []VerifyIssue `json:"issues,omitempty"` // the first few
+	// Changed is how much of the live records lay in packs that came or went meanwhile. Their local bytes are missing from owners.
+	Changed int64        `json:"changed_meanwhile_bytes,omitempty"`
+	Owners  []UsageOwner `json:"owners"`
+	// Records is every live record and root once: what the owners are charged and Shared.
+	Records UsageBytes `json:"records"`
+	Shared  UsageBytes `json:"shared_uncharged"` // policy separate only
+	// The directory: Allocated = Records.Local + Records.Coding + every line.
+	Allocated int64       `json:"allocated_bytes"`
+	Lines     []UsageLine `json:"lines"`
+	// Outside the directory. Domains is measured where a domain is present; Remote is the length of the objects that hold
+	// offloaded packs, as recorded when they were uploaded, and says nothing about what a provider counts.
+	Domains        int64    `json:"protection_domains_allocated_bytes"`
+	MissingDomains []string `json:"missing_domains,omitempty"`
+	Remote         int64    `json:"remote_objects_recorded_bytes"`
+}
+
+// Usage reports what the store holds for each owner. It reads the store as `stats` does and writes nothing. It may run beside
+// writers; a maintenance pass waits for it before it removes anything.
+func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
+	defer s.beginRead()()
+	u := &ownerMarks{name: opt.Owner, inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+	if err != nil {
+		return nil, fmt.Errorf("usage: %w", err)
+	}
+	u.recs.settle(u.sets)
+	u.manSets.settle(u.sets)
+	var r *UsageReport
+	counted := slices.Clone(u.amounts)
+	for range 4 { // again if a pack came or went, or a segment was sealed, between the index and the walk
+		u.amounts = slices.Clone(counted)
+		r = &UsageReport{StoreID: s.formatSnapshot().StoreID, At: time.Now().UTC(), Policy: "equal", Complete: rr.OK(), Issues: rr.Issues[:min(len(rr.Issues), 20)]}
+		if err := s.usageDirectory(u, &rr, r); err != nil {
+			return nil, fmt.Errorf("usage: %w", err)
+		}
+		if r.Changed == 0 {
+			break
+		}
+	}
+	if u.sets.over {
+		return nil, errUsageSets
+	}
+	u.amount(uint32(len(u.sets.nodes) - 1))
+	for i := range u.amounts[1:] {
+		r.Records.add(u.amounts[i+1].bytes())
+	}
+	if opt.Separate {
+		r.Policy = "separate"
+		r.Shared = r.Records
+	}
+	totals := u.sets.totals(u.amounts, len(u.owners))
+	for i, name := range u.owners {
+		o, t := UsageOwner{Owner: name}, &totals[i]
+		for class, a := range []*UsageAmount{&o.Current, &o.Retained, &o.Pending} {
+			ref := &t.ref[class]
+			*a = UsageAmount{ref[usageVersions], ref[usageLogical], ref.bytes(), t.only[class].bytes(), t.share[class].bytes()}
+			if opt.Separate {
+				a.Charged = a.Exclusive
+				r.Shared.Unique -= a.Exclusive.Unique
+				r.Shared.Local -= a.Exclusive.Local
+				r.Shared.Coding -= a.Exclusive.Coding
+				r.Shared.Remote -= a.Exclusive.Remote
+				r.Shared.Protection -= a.Exclusive.Protection
+			}
+			o.Total.add(a)
+		}
+		r.Owners = append(r.Owners, o)
+	}
+	slices.SortFunc(r.Owners, func(a, b UsageOwner) int { return cmp.Compare(a.Owner, b.Owner) })
+	return r, nil
+}
+
+// usageDirectory prices the live records and roots where they lie, and gives every other allocated byte a line.
+func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageReport) error {
+	st := s.packSnap()
+	packs := make([]usagePack, len(st.packs))
+	byPath := make(map[string]int, len(st.packs))
+	remote := map[string]int64{} // objects, by key
+	for i := range st.packs {
+		if p := &st.packs[i]; !st.isGone(uint32(i)) {
+			if rel, err := filepath.Rel(s.root, p.path); err == nil {
+				byPath[filepath.ToSlash(rel)] = i
+			}
+			if b := remoteBodyAt(p.path); b != nil {
+				packs[i].remote = b
+				remote[b.side.Key] = b.side.ObjectSize
+			}
+		}
+	}
+	for _, n := range remote {
+		r.Remote += n
+	}
+	if err := s.usageParity(st, packs, r); err != nil {
+		return err
+	}
+
+	lines := map[string]int64{}
+	owned := func(set uint32, n int64) {
+		if set == 0 {
+			lines[usageLineNoOwner] += n
+		} else {
+			u.amount(set)[usageLocal] += n
+		}
+	}
+	root := func(rel string, n int64) { // a file that is there only for its root
+		if set, ok := u.files[rel]; ok {
+			owned(set, n)
+		} else {
+			lines[usageLineUnrooted] += n
+		}
+	}
+	err := usageWalk(s.root, func(rel string, isDir bool, n int64) {
+		r.Allocated += n
+		if isDir {
+			lines[usageLineDirs] += n
+			return
+		}
+		if i, ok := byPath[rel]; ok {
+			packs[i].seen, packs[i].file = true, n
+			return
+		}
+		top, rest, _ := strings.Cut(rel, "/")
+		base := rel[strings.LastIndexByte(rel, '/')+1:]
+		switch top {
+		case "chunks":
+			sum, ok := hexDigest(base)
+			p := -1
+			if ok {
+				p = rr.tbl.find(sum)
+			}
+			if p < 0 {
+				lines[usageLineUnrooted] += n
+			} else if _, packed := st.lookup(sum); packed {
+				lines[usageLineDead] += n
+			} else {
+				owned(u.recs.at[p], n)
+			}
+		case "manifests", "snapshots", "representations":
+			root(rel, n)
+		case volumesDir, fileTreesDir:
+			if set, ok := u.logs[rel[:len(rel)-len(base)-1]]; ok && u.files[rel] == 0 {
+				owned(set, n)
+			} else {
+				root(rel, n)
+			}
+		case "bodies":
+			if sum, ok := hexDigest(strings.TrimSuffix(base, ".body")); !ok {
+				lines[usageLineBodies] += n
+			} else if _, known, _ := s.agLookup(sum); known { // a group's frame decides
+				lines[usageLineUnrooted] += n
+			} else if set, ok := u.bodies[sum]; ok {
+				owned(set, n)
+			} else {
+				lines[usageLineUnrooted] += n
+			}
+		case "packs", "tiers":
+			switch {
+			case strings.Contains(rel, "/tmp/"):
+				lines[usageLineTemporary] += n
+			case strings.HasSuffix(base, packFileSuffix):
+				lines[usageLineUnindexed] += n
+			default: // sidecars
+				lines[usageLineFraming] += n
+			}
+		case segDirName:
+			lines[usageLineOpen] += n
+		case "journal":
+			if why, _ := protMetaClass(rel); why == "derived" {
+				lines[usageLineIndexes] += n
+			} else {
+				lines[usageLineJournal] += n
+			}
+		case "tmp":
+			lines[usageLineTemporary] += n
+		case protLocalDir:
+			if strings.HasPrefix(rest, "tmp/") {
+				lines[usageLineTemporary] += n
+			} else {
+				lines[usageLineProtect] += n
+			}
+		case remoteDiskCacheDir, rgPlanCacheDir:
+			lines[usageLineCaches] += n
+		case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
+			lines[usageLineIndexes] += n
+		case spaceBallastName:
+			lines[usageLineReserve] += n
+		default:
+			lines[usageLineOther] += n
+		}
+	})
+	if err != nil {
+		return err
+	}
+
+	// The records. A copy other than the one that reads use is counted as dead, as repack does.
+	type place struct {
+		loc packLoc
+		in  bool // a pack that was found
+	}
+	at := make([]place, rr.tbl.len()+u.mans.len())
+	for k := range at {
+		keys, i := rr.tbl.keys, k
+		if k >= rr.tbl.len() {
+			keys, i = u.mans.keys, k-rr.tbl.len()
+		}
+		loc, ok := st.lookup(keys[i])
+		if !ok {
+			continue // a file, or missing
+		}
+		p := &packs[loc.pack]
+		if at[k] = (place{loc, p.seen}); !p.seen {
+			r.Changed += int64(loc.stored)
+			continue
+		}
+		if p.decoded += int64(loc.logical); usesContext(loc.codec) {
+			p.users += int64(loc.logical)
+		}
+	}
+	for i := range packs {
+		if p, info := &packs[i], &st.packs[i]; p.users > 0 { // the next reference is made for what is live then (livePhysical)
+			p.context = usageShare(info.usageContext(), 0, p.decoded, info.logical-info.dictBytes)
+		}
+	}
+	u.recs.at = append(u.recs.at, make([]uint32, max(rr.tbl.len()-len(u.recs.at), 0))...)
+	for k := range at {
+		var a *usageVec
+		var none usageVec
+		set := uint32(0)
+		if k < rr.tbl.len() {
+			set = u.recs.at[k]
+		} else {
+			set = u.manSets.at[k-rr.tbl.len()]
+		}
+		if a = &none; set != 0 {
+			a = u.amount(set)
+		}
+		if k < rr.tbl.len() {
+			a[usageUnique] += rr.tbl.lens[k]
+		}
+		if !at[k].in {
+			continue
+		}
+		loc := &at[k].loc
+		info, p := &st.packs[loc.pack], &packs[loc.pack]
+		n := int64(loc.stored) + info.recHdr()
+		if !info.open {
+			n += packIndexEntrySize
+		}
+		if usesContext(loc.codec) {
+			c := usageShare(p.context, p.served, int64(loc.logical), p.users)
+			p.served += int64(loc.logical)
+			if n += c; p.remote == nil {
+				a[usageLocal] -= c
+				a[usageCoding] += c
+			}
+		}
+		a[usageProtection] += usageShare(p.parity, p.live, n, info.size)
+		p.live += n
+		if p.remote != nil {
+			a[usageRemote] += n
+		} else if a[usageLocal] += n; set == 0 {
+			lines[usageLineNoOwner] += n
+		}
+	}
+	for sha, set := range u.bodies {
+		if _, known, _ := s.agLookup(sha); known {
+			n := s.agFrameBytes(sha)
+			owned(set, n)
+			lines[usageLineBodies] -= n
+		}
+	}
+	for i := range packs {
+		p, info := &packs[i], &st.packs[i]
+		switch {
+		case !p.seen:
+		case p.remote != nil:
+			lines[usageLineStubs] += p.file
+		case info.open:
+			lines[usageLineOpen] += p.file - p.live
+		default:
+			dead := info.size - packFixedBytes - p.live
+			if info.presetDict || info.tier == tierCold { // repack keeps dictionaries whole
+				dead -= info.usageContext() - p.context
+			}
+			lines[usageLineDead] += dead
+			lines[usageLineFraming] += p.file - p.live - dead
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(lines)) {
+		if n := lines[name]; n != 0 {
+			r.Lines = append(r.Lines, UsageLine{name, n, usageDisposable[name]})
+		}
+	}
+	return nil
+}
+
+// usageParity finds the parity of each pack, and what the domains outside the directory hold in all.
+func (s *Store) usageParity(st *packState, packs []usagePack, r *UsageReport) error {
+	cfg, err := readProtectConfig(s.root)
+	if err != nil || cfg == nil {
+		return err
+	}
+	p, err := openProtPlaces(s.root, cfg, false)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	r.MissingDomains = p.missing
+	of := map[string]int64{}
+	for _, d := range p.all {
+		err := usageWalk(d.dir, func(rel string, _ bool, n int64) {
+			if !d.local {
+				r.Domains += n
+			}
+			if f, ok := parseProtFileName(rel); ok {
+				of[f.id] += n
+			}
+		})
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	for i := range st.packs {
+		if id := st.packs[i].id; !st.isGone(uint32(i)) && of[id] > 0 { // a pack with a copy in another tier has one set
+			packs[i].parity = of[id]
+			delete(of, id)
+		}
+	}
+	return nil
+}
+
+// ---- owners by rule -----------------------------------------------------------
+
+// usageRules is the file of -owners: names with the roots they own. A root is "bucket:NAME", "bucket:NAME/PREFIX" for the keys
+// that begin so, "volume:ID", "tree:ID", or "*" for every root no other rule names. The longest prefix decides.
+type usageRules struct {
+	Owners map[string][]string `json:"owners"`
+
+	exact    map[string]string
+	prefixes map[string][][2]string // of a bucket: prefix and owner, longest first
+	rest     string
+}
+
+func parseUsageRules(b []byte) (*usageRules, error) {
+	var u usageRules
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&u); err != nil {
+		return nil, fmt.Errorf("usage: owners: %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("usage: owners: data after the object")
+	}
+	u.exact, u.prefixes = map[string]string{}, map[string][][2]string{}
+	for _, name := range slices.Sorted(maps.Keys(u.Owners)) {
+		if name == "" {
+			return nil, errors.New("usage: owners: an owner without a name")
+		}
+		for _, root := range u.Owners[name] {
+			kind, id, _ := strings.Cut(root, ":")
+			bucket, prefix, _ := strings.Cut(id, "/")
+			switch {
+			case root == "*" && u.rest == "":
+				u.rest = name
+				continue
+			case kind == "bucket" && bucket != "" && prefix != "":
+				if !slices.ContainsFunc(u.prefixes[bucket], func(p [2]string) bool { return p[0] == prefix }) {
+					u.prefixes[bucket] = append(u.prefixes[bucket], [2]string{prefix, name})
+					continue
+				}
+			case kind == "bucket" && bucket != "", (kind == "volume" || kind == "tree") && validSnapshotUUID(id):
+				if root = strings.TrimSuffix(root, "/"); u.exact[root] == "" {
+					u.exact[root] = name
+					continue
+				}
+			case root != "*":
+				return nil, fmt.Errorf("usage: owners: %s: %q is not bucket:NAME[/PREFIX], volume:ID, tree:ID or *", name, root)
+			}
+			return nil, fmt.Errorf("usage: owners: %q is named twice", root)
+		}
+	}
+	for _, l := range u.prefixes {
+		slices.SortFunc(l, func(a, b [2]string) int { return cmp.Compare(len(b[0]), len(a[0])) })
+	}
+	return &u, nil
+}
+
+func (u *usageRules) owner(r UsageRoot) string {
+	if r.Bucket != "" {
+		for _, p := range u.prefixes[r.Bucket] {
+			if strings.HasPrefix(r.Key, p[0]) {
+				return p[1]
+			}
+		}
+	}
+	own := r.own()
+	return cmp.Or(u.exact[own[0]+":"+own[1]], u.rest)
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+// usageOwnView is what may be given to an owner: nothing in it depends on what others store. Charges, which do, are
+// there only if asked for.
+type usageOwnView struct {
+	Owner    string                 `json:"owner"`
+	At       time.Time              `json:"at"`
+	Complete bool                   `json:"complete"`
+	Reasons  map[string]usageOwnRow `json:"reasons"`
+}
+
+type usageOwnRow struct {
+	Versions  int64       `json:"versions"`
+	Logical   int64       `json:"logical_bytes"`
+	Unique    int64       `json:"unique_bytes"`
+	Exclusive *UsageBytes `json:"exclusive,omitempty"`
+	Charged   *UsageBytes `json:"charged,omitempty"`
+}
+
+func (r *UsageReport) ownView(name string, charges bool) (*usageOwnView, error) {
+	i := slices.IndexFunc(r.Owners, func(o UsageOwner) bool { return o.Owner == name })
+	if i < 0 {
+		return nil, fmt.Errorf("usage: no root belongs to %q", name)
+	}
+	o := &r.Owners[i]
+	v := &usageOwnView{Owner: name, At: r.At, Complete: r.Complete, Reasons: map[string]usageOwnRow{}}
+	for k, a := range map[string]*UsageAmount{"total": &o.Total, "current": &o.Current, "retained": &o.Retained, "pending": &o.Pending} {
+		row := usageOwnRow{Versions: a.Versions, Logical: a.Logical, Unique: a.Referenced.Unique}
+		if charges {
+			row.Exclusive, row.Charged = &a.Exclusive, &a.Charged
+		}
+		v.Reasons[k] = row
+	}
+	return v, nil
+}
+
+func (r *UsageReport) print(w io.Writer) {
+	t := tabwriter.NewWriter(w, 0, 0, 2, ' ', tabwriter.AlignRight)
+	fmt.Fprintln(t, "owner\tversions\tlogical\treferenced\texclusive\tand coding\tcharged\tfor retention\tpending\tremote\tprotection\t")
+	here := func(b *UsageBytes) int64 { return b.Local + b.Coding }
+	for _, o := range r.Owners {
+		c := &o.Total
+		fmt.Fprintf(t, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t\n", o.Owner, c.Versions, c.Logical, here(&c.Referenced), c.Exclusive.Local, c.Exclusive.Coding, here(&c.Charged),
+			here(&o.Retained.Charged), here(&o.Pending.Charged), c.Charged.Remote, c.Charged.Protection)
+	}
+	if r.Policy == "separate" {
+		fmt.Fprintf(t, "(shared)\t\t\t\t\t\t%d\t\t\t%d\t%d\t\n", here(&r.Shared), r.Shared.Remote, r.Shared.Protection)
+	}
+	t.Flush()
+	fmt.Fprintf(w, "\nLogical is apparent size; the other columns are bytes allocated in the store's directory, remote and protection excepted.\n"+
+		"Referenced counts shared records for each owner. Without an owner its exclusive records go, and some of what packs keep to decode them (coding).\n"+
+		"Charged adds up (shared records: %s).\n\nThe directory:\n", r.Policy)
+	t.Init(w, 0, 0, 2, ' ', tabwriter.AlignRight)
+	fmt.Fprintf(t, "records and roots of owners\t%d\t\n", here(&r.Records))
+	for _, l := range r.Lines {
+		note := ""
+		if l.Disposable {
+			note = " (disposable)"
+		}
+		fmt.Fprintf(t, "%s%s\t%d\t\n", l.Name, note, l.Bytes)
+	}
+	fmt.Fprintf(t, "allocated\t%d\t\n", r.Allocated)
+	t.Flush()
+	if r.Domains > 0 || len(r.MissingDomains) > 0 {
+		fmt.Fprintf(w, "\nprotection domains, allocated: %d (%d missing)\n", r.Domains, len(r.MissingDomains))
+	}
+	if r.Remote > 0 {
+		fmt.Fprintf(w, "\nremote objects, as recorded at upload: %d\n", r.Remote)
+	}
+	if r.Changed > 0 {
+		fmt.Fprintf(w, "\npacks changed meanwhile: %d bytes of live records have no place above; run again\n", r.Changed)
+	}
+	if !r.Complete {
+		fmt.Fprintf(w, "\nINCOMPLETE: the store has damage, and what damaged roots reach is missing or not known (see verify)\n")
+		for _, i := range r.Issues {
+			fmt.Fprintf(w, "  %s: %s: %s\n", i.Kind, i.Subject, i.Detail)
+		}
+	}
+}
+
+func runUsage(args []string) {
+	fs := flag.NewFlagSet("usage", flag.ExitOnError)
+	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+	owners := fs.String("owners", "", "JSON file that names owners: {\"owners\": {\"NAME\": [\"bucket:B\", \"bucket:B/PREFIX\", \"volume:ID\", \"tree:ID\", \"*\"]}} (default: the owners recorded in the store, as owner:NAME, and every other bucket, volume and tree by itself)")
+	shared := fs.String("shared", "equal", "who is charged for records of several owners: equal (all, equally) or separate (nobody)")
+	only := fs.String("owner", "", "report only this owner, and only what does not depend on what others store")
+	charges := fs.Bool("charges", false, "with -owner: also what the owner has alone and is charged, from which it can tell whether others store the same content")
+	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+	fs.Parse(args)
+	if fs.NArg() > 0 || *shared != "equal" && *shared != "separate" || *charges && *only == "" {
+		fmt.Fprintln(os.Stderr, "zeros3: usage takes no arguments, -shared equal|separate, and -charges only with -owner")
+		os.Exit(2)
+	}
+	opt := UsageOptions{Separate: *shared == "separate"}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	if *owners != "" {
+		b, err := os.ReadFile(*owners)
+		fail(err)
+		rules, err := parseUsageRules(b)
+		fail(err)
+		opt.Owner = rules.owner
+	}
+	var r *UsageReport
+	for range 3 { // again from another open if a server replaced packs that this one lists
+		store, err := OpenStoreSharedPrefix(*storeDir)
+		if err != nil {
+			log.Fatalf("zeros3: failed to open store: %v", err)
+		}
+		warnDegraded("usage", store)
+		if *owners == "" {
+			opt.Owner, err = store.recordedOwner()
+			fail(err)
+		}
+		r, err = store.Usage(opt)
+		store.Close()
+		fail(err)
+		if r.Complete && r.Changed == 0 {
+			break
+		}
+	}
+	var out any = r
+	var err error
+	if *only != "" {
+		out, err = r.ownView(*only, *charges)
+		fail(err)
+	} else if !*asJSON {
+		r.print(os.Stdout)
+	}
+	if *asJSON || *only != "" {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		fail(enc.Encode(out))
+	}
+	if !r.Complete {
+		os.Exit(1)
+	}
+}
+
+// =============================================================================
+// 16zp. Budgets: what a scope of the namespace may hold and use (`serve
+// -budgets FILE`, `zeros3 budgets`, DF186)
+//
+// The operator names scopes, sets of buckets and prefixes, and gives each limits
+// on what it keeps and a share of the upload slots. A key belongs to at most
+// one scope, the longest member that matches it; keys outside every scope, and
+// servers without the flag, are not limited.
+//
+// Usage is never stored. It is a function of the namespace, taken from one
+// consistent view when the policy is attached, and then follows every commit
+// inside the commit's own critical section. So it is exact after a restart, a
+// crash or a restore, there is no counter to repair, and no format changes.
+//
+//	max_bytes           visible objects, and the parts of open multipart uploads
+//	max_objects         visible objects, and open multipart uploads
+//	max_retained_bytes  max_bytes' sum and every retained version: what a prune gives back
+//	max_staged_bytes    the parts of open multipart uploads alone
+//	max_unique_bytes    distinct chunk bytes that the scope's roots reach: visible, retained, snapshots, parts
+//
+// The first four are the sizes that clients see, whatever is shared below them.
+// The last is what the scope would hold in a store of its own, before
+// compression. Neither depends on what other scopes hold. Manifests, journal,
+// packs' own bytes, garbage and typed roots (volumes, file trees, streams) are
+// shared overhead: reported by `stats`, charged to nobody.
+//
+// Reservations. A body is admitted before it is read, and holds its declared
+// size against the limits until it is committed or fails; a body of unknown
+// size takes more as it arrives. Its commit turns the hold into usage in one
+// step. So usage and holds together never pass a limit, and an admitted upload
+// is not refused at its commit because of others. A completed multipart upload
+// needs no room: its parts have it. Everything else that makes roots (copy,
+// restore, sync, compose) is checked at the commit, where nothing is written yet.
+//
+// Refusals. 403 QuotaExceeded: what is committed leaves no room, so the
+// request cannot succeed until something is deleted, aborted or pruned, or the
+// limit is raised. 503 SlowDown: only uploads in progress, or an outdated
+// measurement, are in the way; clients retry. Nothing that does not grow a
+// scope is ever refused, also above a limit that was lowered. A budget decides
+// only about new requests: it deletes, prunes and collects nothing.
+//
+// Unique bytes need a scan. Between two scans the usage is the last result and
+// all bytes committed since: not below the truth, since sharing only makes it
+// less (but for the open chunk of an object that is appended to while something
+// else keeps its earlier state). A request that this bound has no room for starts a scan and waits for
+// it (budgetMeasureWait). Scans take at most a tenth of the time.
+//
+// Upload slots (section 10, slotGate) go to the waiting scope that holds the
+// fewest for its weight. max_uploads caps a scope, reserved_uploads keeps
+// slots free for it. A bucket outside every scope counts as a scope of its own.
+// =============================================================================
+
+const (
+	zeros3BudgetsPath = "/_zeros3/v1/budgets"
+	budgetVersion     = 1
+
+	hookBudgetAttach   = "budget-attach"   // usage is followed, the namespace not yet summed
+	hookBudgetMeasured = "budget-measured" // a scan is over, its result not yet in force
+)
+
+// The limited kinds.
+const (
+	budBytes = iota
+	budObjects
+	budRetained
+	budStaged
+	budUnique
+	budN
+)
+
+var (
+	budgetNames = [budN]string{"max_bytes", "max_objects", "max_retained_bytes", "max_staged_bytes", "max_unique_bytes"}
+
+	// Variables for tests.
+	budgetMeasureWait = 30 * time.Second
+	budgetMeasureDuty = 9 // a scan starts no sooner than this many times the last one's duration after it
+	budgetFilePoll    = time.Second
+)
+
+// budgetVec is an amount of every limited kind.
+type budgetVec [budN]int64
+
+func (v *budgetVec) add(o budgetVec) {
+	for i := range v {
+		v[i] += o[i]
+	}
+}
+
+func (v *budgetVec) sub(o budgetVec) {
+	for i := range v {
+		v[i] -= o[i]
+	}
+}
+
+// BudgetSize is a number, in JSON also a string with a unit: "750MiB", "1.5TiB", "20GB".
+type BudgetSize int64
+
+func (z *BudgetSize) UnmarshalJSON(b []byte) error {
+	var text string
+	if json.Unmarshal(b, &text) != nil {
+		n, err := strconv.ParseInt(string(b), 10, 64)
+		if err != nil || n < 0 {
+			return fmt.Errorf("%s is not a non-negative integer or a size such as \"10GiB\"", b)
+		}
+		*z = BudgetSize(n)
+		return nil
+	}
+	at := strings.IndexFunc(text, func(r rune) bool { return r != '.' && (r < '0' || r > '9') })
+	if at < 0 {
+		at = len(text)
+	}
+	units := map[string]float64{"": 1, "B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12, "PB": 1e15,
+		"KiB": 1 << 10, "MiB": 1 << 20, "GiB": 1 << 30, "TiB": 1 << 40, "PiB": 1 << 50}
+	n, err := strconv.ParseFloat(text[:at], 64)
+	u, ok := units[strings.TrimSpace(text[at:])]
+	if err != nil || !ok || n*u >= math.MaxInt64 {
+		return fmt.Errorf("%q is not a size such as \"10GiB\"", text)
+	}
+	*z = BudgetSize(n * u)
+	return nil
+}
+
+// BudgetScope is one scope of a policy. A limit that is absent does not apply; 0 lets nothing grow.
+type BudgetScope struct {
+	Name             string      `json:"name"`
+	Members          []string    `json:"members"` // "bucket", "bucket/prefix", "owner:NAME" for an owner's buckets (section 16zn), or "*" for what no other scope names
+	MaxBytes         *BudgetSize `json:"max_bytes,omitempty"`
+	MaxObjects       *BudgetSize `json:"max_objects,omitempty"`
+	MaxRetainedBytes *BudgetSize `json:"max_retained_bytes,omitempty"`
+	MaxStagedBytes   *BudgetSize `json:"max_staged_bytes,omitempty"`
+	MaxUniqueBytes   *BudgetSize `json:"max_unique_bytes,omitempty"`
+	MaxUploads       int         `json:"max_uploads,omitempty"`      // upload slots it may hold, 0: any
+	ReservedUploads  int         `json:"reserved_uploads,omitempty"` // upload slots nobody else gets
+	Weight           int         `json:"weight,omitempty"`           // its share when scopes wait for slots, 0: 1
+}
+
+func (c *BudgetScope) limits() (max budgetVec) {
+	for i, p := range [budN]*BudgetSize{c.MaxBytes, c.MaxObjects, c.MaxRetainedBytes, c.MaxStagedBytes, c.MaxUniqueBytes} {
+		if max[i] = -1; p != nil {
+			max[i] = int64(*p)
+		}
+	}
+	return max
+}
+
+// BudgetPolicy is the file that `serve -budgets` names.
+type BudgetPolicy struct {
+	Version int           `json:"version"`
+	Scopes  []BudgetScope `json:"scopes"`
+}
+
+var errBudgetPolicy = errors.New("budgets: invalid policy")
+
+func parseBudgetPolicy(data []byte) (p BudgetPolicy, err error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields() // a misspelt limit must not be no limit
+	if err = dec.Decode(&p); err == nil && dec.More() {
+		err = errors.New("trailing data")
+	}
+	if err != nil {
+		return p, fmt.Errorf("%w: %v", errBudgetPolicy, err)
+	}
+	if p.Version != budgetVersion {
+		return p, fmt.Errorf("%w: version %d (this build reads %d)", errBudgetPolicy, p.Version, budgetVersion)
+	}
+	names, members := map[string]bool{}, map[string]string{}
+	for _, c := range p.Scopes {
+		if c.Name == "" || len(c.Name) > 64 || strings.ContainsFunc(c.Name, unicode.IsControl) || names[c.Name] {
+			return p, fmt.Errorf("%w: scope name %q is empty, too long or used twice", errBudgetPolicy, c.Name)
+		}
+		names[c.Name] = true
+		if len(c.Members) == 0 {
+			return p, fmt.Errorf("%w: scope %q has no members", errBudgetPolicy, c.Name)
+		}
+		for _, m := range c.Members {
+			bucket, _, _ := strings.Cut(m, "/")
+			if bucket == "" || strings.Contains(m, "\x00") || strings.Contains(bucket, "*") && m != "*" {
+				return p, fmt.Errorf("%w: scope %q: member %q is not a bucket, bucket/prefix or *", errBudgetPolicy, c.Name, m)
+			}
+			if m == bucket+"/" {
+				m = bucket // the same keys
+			}
+			if other, dup := members[m]; dup {
+				return p, fmt.Errorf("%w: member %q is in scopes %q and %q", errBudgetPolicy, m, other, c.Name)
+			}
+			members[m] = c.Name
+		}
+		if c.MaxUploads < 0 || c.ReservedUploads < 0 || c.Weight < 0 || c.MaxUploads > 0 && c.ReservedUploads > c.MaxUploads {
+			return p, fmt.Errorf("%w: scope %q: max_uploads, reserved_uploads and weight must not be negative, nor more reserved than allowed", errBudgetPolicy, c.Name)
+		}
+	}
+	return p, nil
+}
+
+// budgetError refuses a request. Its text says all that an operator or client can act on.
+type budgetError struct {
+	scope, limit          string
+	max, used, held, need int64
+	soft                  bool // room may come without a delete: retry
+	why                   string
+}
+
+func (e *budgetError) Error() string {
+	t := fmt.Sprintf("scope %q: %s %d leaves no room for %d more: %d committed, %d reserved by uploads in progress", e.scope, e.limit, e.max, e.need, e.used, e.held)
+	if e.why != "" {
+		t += "; " + e.why
+	}
+	return t
+}
+
+func (e *budgetError) code() (string, int) {
+	if e.soft {
+		return "SlowDown", http.StatusServiceUnavailable
+	}
+	return "QuotaExceeded", http.StatusForbidden
+}
+
+// writeSyncBudgetError answers a native request that a budget refused, and reports whether err is that.
+func writeSyncBudgetError(w http.ResponseWriter, err error) bool {
+	var be *budgetError
+	if !errors.As(err, &be) {
+		return false
+	}
+	code, status := be.code()
+	writeSyncError(w, status, code, be.Error())
+	return true
+}
+
+// budgetScopeUse is a scope with its account. Guarded by budgets.mu.
+type budgetScopeUse struct {
+	BudgetScope
+	buckets []string  // of the owners among the members
+	max     budgetVec // -1: no limit
+	used    budgetVec
+	held    budgetVec // by admitted uploads, and commits between their check and their journal frame
+
+	refused  [budN]int64
+	deferred int64 // answers SlowDown
+
+	// Unique bytes: used[budUnique] is measured plus since. shrunk: a root may have gone since, so that
+	// measured is no lower bound any more. The next* fields collect for the scan under way.
+	measured, since int64
+	shrunk, valid   bool
+	nextSince       int64
+	nextShrunk      bool
+	at              time.Time
+}
+
+// rootsGone notes that a snapshot was deleted: its scope may reach less than was measured.
+func (b *budgets) rootsGone() {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, t := range []*budgetTable{b.cur, b.next} {
+		if t != nil {
+			for _, sc := range t.scopes {
+				sc.charge(budgetVec{}, true)
+			}
+		}
+	}
+}
+
+func (sc *budgetScopeUse) charge(d budgetVec, shrunk bool) {
+	sc.used.add(d)
+	sc.since += d[budUnique]
+	sc.nextSince += d[budUnique]
+	sc.shrunk, sc.nextShrunk = sc.shrunk || shrunk, sc.nextShrunk || shrunk
+}
+
+// refuse reports the limit that has no room for v more; own is what the request holds already. measure: a scan may
+// find room.
+func (sc *budgetScopeUse) refuse(v, own budgetVec) (e *budgetError, measure bool) {
+	for i, need := range v {
+		if need <= 0 || sc.max[i] < 0 || i != budUnique && sc.used[i]+sc.held[i]+need <= sc.max[i] {
+			continue
+		}
+		room := sc.max[i] - need - own[i] // for what others have
+		x := &budgetError{scope: sc.Name, limit: budgetNames[i], max: sc.max[i], used: sc.used[i], held: sc.held[i] - own[i], need: need + own[i]}
+		scan := false
+		switch {
+		case i != budUnique || room < 0:
+			x.soft = sc.used[i] <= room && room >= 0
+		case !sc.valid:
+			x.used, x.soft, x.why, scan = 0, true, "not measured yet", true
+		case sc.used[i]+sc.held[i]+need <= sc.max[i]:
+			continue
+		case sc.shrunk || sc.since > 0 && sc.measured <= room:
+			// The bound leaves no room, but the scope may hold less by now.
+			x.soft, x.why, scan = true, fmt.Sprintf("%d of the committed bytes came after the last measurement", sc.since), true
+		default:
+			x.soft = sc.used[i] <= room
+		}
+		if !x.soft {
+			return x, false
+		}
+		if e == nil || measure && !scan {
+			e, measure = x, scan
+		}
+	}
+	return e, measure
+}
+
+type budgetRule struct {
+	prefix string
+	sc     *budgetScopeUse
+}
+
+// budgetTable is an attached policy.
+type budgetTable struct {
+	scopes []*budgetScopeUse
+	rules  map[string][]budgetRule // by bucket, longest prefix first
+	rest   *budgetScopeUse
+	unique bool
+}
+
+// newBudgetTable divides the namespace. An owner's buckets are those of its record now; one that a scope names itself is that scope's.
+func newBudgetTable(p BudgetPolicy) *budgetTable {
+	return newOwnedBudgetTable(p, func(string) []string { return nil })
+}
+
+func newOwnedBudgetTable(p BudgetPolicy, owned func(owner string) []string) *budgetTable {
+	t := &budgetTable{rules: map[string][]budgetRule{}}
+	for _, c := range p.Scopes {
+		sc := &budgetScopeUse{BudgetScope: c, max: c.limits()}
+		t.scopes = append(t.scopes, sc)
+		t.unique = t.unique || sc.max[budUnique] >= 0
+		for _, m := range c.Members {
+			if m == "*" {
+				t.rest = sc
+				continue
+			}
+			if name, ok := strings.CutPrefix(m, budgetOwner); ok {
+				sc.buckets = append(sc.buckets, owned(name)...)
+				continue
+			}
+			bucket, prefix, _ := strings.Cut(m, "/")
+			t.rules[bucket] = append(t.rules[bucket], budgetRule{prefix, sc})
+		}
+	}
+	for _, sc := range t.scopes {
+		for _, bucket := range sc.buckets {
+			if !slices.ContainsFunc(t.rules[bucket], func(r budgetRule) bool { return r.prefix == "" }) {
+				t.rules[bucket] = append(t.rules[bucket], budgetRule{"", sc})
+			}
+		}
+	}
+	for _, r := range t.rules {
+		slices.SortFunc(r, func(a, b budgetRule) int { return cmp.Compare(len(b.prefix), len(a.prefix)) })
+	}
+	return t
+}
+
+func (t *budgetTable) of(bucket, key string) *budgetScopeUse {
+	if t == nil {
+		return nil
+	}
+	for _, r := range t.rules[bucket] {
+		if strings.HasPrefix(key, r.prefix) {
+			return r.sc
+		}
+	}
+	return t.rest
+}
+
+// sameScopes reports whether o divides the namespace as t does, so that usage carries over.
+func (t *budgetTable) sameScopes(o *budgetTable) bool {
+	return t != nil && slices.EqualFunc(t.scopes, o.scopes, func(a, b *budgetScopeUse) bool {
+		return a.Name == b.Name && slices.Equal(a.Members, b.Members) && slices.Equal(a.buckets, b.buckets)
+	})
+}
+
+// budgets is the policy of an open store. Lock order: Store.commitMu, Store.mu, budgets.mu.
+type budgets struct {
+	s    *Store
+	path string
+
+	load    sync.Mutex // one attach at a time
+	polled  atomic.Int64
+	polling atomic.Bool
+
+	mu       sync.Mutex
+	policy   BudgetPolicy // of cur, as it was read
+	cur      *budgetTable // decides
+	next     *budgetTable // being attached: collects only
+	ident    fileIdent    // of the file last read
+	fileErr  string       // why it is not in force
+	holds    map[*budgetHold]struct{}
+	scan     chan struct{} // closed when the scan under way, or due, is over
+	scanErr  string
+	scanEnd  time.Time
+	scanDue  time.Time // of the one under way or due
+	scanTook time.Duration
+	scans    int64
+	wake     chan struct{} // closed by stop
+	stopped  bool
+	wg       sync.WaitGroup
+}
+
+// attachBudgets puts p in force. Commits wait only while views are taken, not while they are summed;
+// until then the policy before decides.
+func (s *Store) attachBudgets(p BudgetPolicy) error {
+	b := s.budgets.Load()
+	if b == nil {
+		b = &budgets{s: s, holds: map[*budgetHold]struct{}{}, wake: make(chan struct{})}
+		if !s.budgets.CompareAndSwap(nil, b) {
+			b = s.budgets.Load()
+		}
+	}
+	b.load.Lock()
+	defer b.load.Unlock()
+	t := newOwnedBudgetTable(p, s.ownedBuckets)
+	if err := s.ingestSlots.setPolicy(t); err != nil {
+		return err
+	}
+	b.mu.Lock()
+	if b.cur.sameScopes(t) {
+		for i, sc := range t.scopes { // only limits changed: the accounts stay, with the scan that may be under way
+			old := b.cur.scopes[i]
+			old.BudgetScope, old.max = sc.BudgetScope, sc.max
+		}
+		b.cur.unique, b.policy = t.unique, p
+		b.mu.Unlock()
+		b.measureSoon()
+		return nil
+	}
+	b.mu.Unlock()
+	if err := b.sum(t); err != nil {
+		b.mu.Lock()
+		b.next = nil
+		old := b.cur
+		b.mu.Unlock()
+		s.ingestSlots.setPolicy(old)
+		return err
+	}
+	b.mu.Lock()
+	b.policy = p
+	b.mu.Unlock()
+	b.measureSoon()
+	return nil
+}
+
+const budgetOwner = "owner:"
+
+// budgetsFollowOwners gives scopes that name owners the buckets that the owners have now. It returns when they count, and so
+// before a bucket that an owner is about to make exists. The caller holds none of the store's locks.
+func (s *Store) budgetsFollowOwners() {
+	b := s.budgets.Load()
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	p := b.policy
+	b.mu.Unlock()
+	if !slices.ContainsFunc(p.Scopes, func(c BudgetScope) bool {
+		return slices.ContainsFunc(c.Members, func(m string) bool { return strings.HasPrefix(m, budgetOwner) })
+	}) {
+		return
+	}
+	if err := s.attachBudgets(p); err != nil {
+		log.Printf("zeros3: budgets: an owner's buckets changed, and the scopes stay as they were: %v", err)
+	}
+}
+
+// sum fills t from the namespace and puts it in force.
+func (b *budgets) sum(t *budgetTable) error {
+	s := b.s
+	objs, hist, release, err := func() (objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry], release func(), err error) {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		objs, relObjs, err := s.nsObjectView("")
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		hist, relHist, err := s.nsHistoryView("")
+		if err != nil {
+			relObjs()
+			return nil, nil, nil, err
+		}
+		for _, up := range s.uploads {
+			if sc := t.of(up.bucket, up.key); sc != nil {
+				n := up.staged()
+				sc.used.add(budgetVec{budBytes: n, budObjects: 1, budRetained: n, budStaged: n})
+			}
+		}
+		b.mu.Lock()
+		b.next = t // from here on every commit is added
+		b.mu.Unlock()
+		return objs, hist, func() { relObjs(); relHist() }, nil
+	}()
+	if err != nil {
+		return err
+	}
+	defer release()
+	fireTestHook(hookBudgetAttach)
+	sums := map[*budgetScopeUse]*budgetVec{}
+	add := func(ck []byte, v budgetVec) {
+		bucket, key, _ := strings.Cut(string(ck), "\x00")
+		if sc := t.of(bucket, key); sc != nil {
+			if sums[sc] == nil {
+				sums[sc] = new(budgetVec)
+			}
+			sums[sc].add(v)
+		}
+	}
+	for objs.next() {
+		e, err := objs.value()
+		if err != nil {
+			return s.nsFailed(err)
+		}
+		add(objs.key, budgetVec{budBytes: e.size, budObjects: 1, budRetained: e.size})
+	}
+	if objs.err != nil {
+		return s.nsFailed(objs.err)
+	}
+	for hist.next() {
+		list, err := hist.value()
+		if err != nil {
+			return s.nsFailed(err)
+		}
+		n := int64(0)
+		for _, e := range list {
+			n += e.size
+		}
+		add(hist.key, budgetVec{budRetained: n})
+	}
+	if hist.err != nil {
+		return s.nsFailed(hist.err)
+	}
+	// Under commitMu no commit is between its check and its end, so only uploads hold anything.
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for sc, v := range sums {
+		sc.used.add(*v)
+	}
+	for h := range b.holds {
+		if h.sc = t.of(h.bucket, h.key); h.sc != nil {
+			h.sc.held.add(h.v)
+		}
+	}
+	b.cur, b.next = t, nil
+	return nil
+}
+
+func (up *multipartUpload) staged() (n int64) {
+	for _, p := range up.parts {
+		n += p.size
+	}
+	return n
+}
+
+// ---- admission ---------------------------------------------------------------------
+
+// budgetHold is what an admitted upload has reserved. A nil one holds nothing.
+type budgetHold struct {
+	b           *budgets
+	ctx         context.Context
+	bucket, key string
+	part        bool
+	credit      int64 // bytes that the commit gives back: the object or part it replaces
+	count       int64 // objects it adds
+
+	// Guarded by b.mu.
+	sc *budgetScopeUse
+	v  budgetVec
+}
+
+// need is what a body of n bytes takes.
+func (h *budgetHold) need(n int64) budgetVec {
+	v := budgetVec{budBytes: max(0, n-h.credit), budObjects: h.count, budRetained: n, budUnique: n}
+	if h.part {
+		v[budRetained], v[budStaged] = v[budBytes], v[budBytes]
+	}
+	return v
+}
+
+// admitBudget reserves room for a body of size bytes (< 0: unknown) that will become the object, one of its
+// parts, or its next bytes. release ends the reservation, if the commit has not.
+func (s *Store) admitBudget(ctx context.Context, bucket, key string, size int64, upload string, part int, extends bool) (*budgetHold, error) {
+	b := s.budgets.Load()
+	if b == nil {
+		return nil, nil
+	}
+	b.poll()
+	b.mu.Lock()
+	sc := b.cur.of(bucket, key)
+	b.mu.Unlock()
+	if sc == nil && b.path == "" {
+		return nil, nil
+	}
+	h := &budgetHold{b: b, ctx: ctx, bucket: bucket, key: key, part: upload != ""}
+	switch {
+	case h.part:
+		s.mu.Lock()
+		if up := s.uploads[upload]; up != nil && up.parts[part] != nil {
+			h.credit = up.parts[part].size
+		}
+		s.mu.Unlock()
+	default:
+		cur, err := s.lookupObject(bucket, key)
+		if err != nil {
+			h.count = 1
+		} else if !extends {
+			h.credit = cur.size
+		}
+	}
+	if err := h.take(max(size, 0), true); err != nil {
+		return nil, err
+	}
+	return h, nil
+}
+
+// take raises the hold to what n bytes need, or refuses. Only with wait it waits for a scan: whoever has an upload
+// slot must not.
+func (h *budgetHold) take(n int64, wait bool) error {
+	b := h.b
+	var late <-chan time.Time
+	for {
+		b.mu.Lock()
+		sc := b.cur.of(h.bucket, h.key)
+		more := h.need(n)
+		if h.sc = sc; sc == nil {
+			h.v = more // for a policy attached meanwhile
+			b.holds[h] = struct{}{}
+			b.mu.Unlock()
+			return nil
+		}
+		for i := range more {
+			more[i] = max(0, more[i]-h.v[i])
+		}
+		e, measure := sc.refuse(more, h.v)
+		if e == nil {
+			sc.held.add(more)
+			h.v.add(more)
+			b.holds[h] = struct{}{}
+			if m := sc.max[budUnique]; m >= 0 && sc.valid && sc.used[budUnique]+sc.held[budUnique] > sc.measured+(m-sc.measured)/2 && sc.since > 0 {
+				b.measureLocked() // before somebody has to wait for it
+			}
+			b.mu.Unlock()
+			return nil
+		}
+		if !measure {
+			sc.count(e)
+			b.mu.Unlock()
+			return e
+		}
+		done := b.measureLocked()
+		if !wait || time.Until(b.scanDue) > budgetMeasureWait {
+			sc.count(e)
+			b.mu.Unlock()
+			return e
+		}
+		b.mu.Unlock()
+		if late == nil {
+			t := time.NewTimer(budgetMeasureWait)
+			defer t.Stop()
+			late = t.C
+		}
+		select {
+		case <-done:
+			continue
+		case <-late:
+		case <-h.ctx.Done():
+		}
+		b.mu.Lock()
+		sc.count(e)
+		b.mu.Unlock()
+		return e
+	}
+}
+
+func (sc *budgetScopeUse) count(e *budgetError) {
+	if e.soft {
+		sc.deferred++
+	} else {
+		sc.refused[slices.Index(budgetNames[:], e.limit)]++
+	}
+}
+
+func (h *budgetHold) release() {
+	if h == nil {
+		return
+	}
+	h.b.mu.Lock()
+	defer h.b.mu.Unlock()
+	h.drop()
+}
+
+// drop ends the hold. Held: b.mu.
+func (h *budgetHold) drop() (v budgetVec) {
+	if _, ok := h.b.holds[h]; !ok {
+		return v
+	}
+	delete(h.b.holds, h)
+	if v, h.v = h.v, (budgetVec{}); h.sc != nil {
+		h.sc.held.sub(v)
+	}
+	return v
+}
+
+// wrap makes a body of unknown size reserve as it arrives, in steps while there is room for them.
+func (h *budgetHold) wrap(r io.Reader, size int64) io.Reader {
+	if h == nil || size >= 0 {
+		return r
+	}
+	return &budgetReader{r: r, h: h}
+}
+
+type budgetReader struct {
+	r          io.Reader
+	h          *budgetHold
+	read, room int64
+}
+
+func (r *budgetReader) Read(p []byte) (int, error) {
+	n, err := r.r.Read(p)
+	if r.read += int64(n); r.read > r.room {
+		room := r.read + min(max(r.read, 256<<10), 8<<20)
+		if !r.h.tryTake(room) {
+			room = r.read
+			if terr := r.h.take(room, false); terr != nil {
+				return 0, terr
+			}
+		}
+		r.room = room
+	}
+	return n, err
+}
+
+// tryTake is take for room that is only convenient: it neither waits nor counts a refusal.
+func (h *budgetHold) tryTake(n int64) bool {
+	h.b.mu.Lock()
+	defer h.b.mu.Unlock()
+	more := h.need(n)
+	for i := range more {
+		more[i] = max(0, more[i]-h.v[i])
+	}
+	if h.sc != nil {
+		if e, _ := h.sc.refuse(more, h.v); e != nil {
+			return false
+		}
+		h.sc.held.add(more)
+	}
+	h.v.add(more)
+	return true
+}
+
+// ---- commits -----------------------------------------------------------------------
+
+// budgetTx is the account of one commit group, between its checks and its journal frame. A nil one
+// belongs to a store without budgets. The caller holds commitMu throughout and ends it by apply or abort.
+type budgetTx struct {
+	b  *budgets
+	es []budgetEntry
+}
+
+type budgetEntry struct {
+	bucket, key string
+	sc          *budgetScopeUse
+	held, delta budgetVec
+	shrunk      bool
+}
+
+func (s *Store) beginBudget() *budgetTx {
+	if b := s.budgets.Load(); b != nil {
+		return &budgetTx{b: b}
+	}
+	return nil
+}
+
+// put checks a commit that makes a root of size bytes the object, in place of cur (nil: none).
+func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends bool, holds []*budgetHold) error {
+	if x == nil {
+		return nil
+	}
+	d := budgetVec{budBytes: size, budObjects: 1, budRetained: size, budUnique: size}
+	if cur != nil {
+		d[budBytes] -= cur.size
+		d[budObjects] = 0
+		if extends {
+			d[budRetained] -= cur.size
+			d[budUnique] = size - cur.size
+		}
+	}
+	return x.plan(bucket, key, d, extends, holds, false)
+}
+
+// plan checks and notes a change. free: the change needs no room, whatever the bound of unique bytes says.
+func (x *budgetTx) plan(bucket, key string, d budgetVec, shrunk bool, holds []*budgetHold, free bool) error {
+	if x == nil {
+		return nil
+	}
+	b := x.b
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	sc := b.cur.of(bucket, key)
+	if sc == nil && b.next == nil {
+		return nil
+	}
+	var have budgetVec
+	for _, h := range holds {
+		if h != nil && h.sc == sc {
+			have.add(h.v)
+		}
+	}
+	if sc != nil {
+		more := d
+		for i := range more {
+			more[i] = max(0, d[i]-have[i])
+		}
+		if !free {
+			if e, measure := sc.refuse(more, have); e != nil {
+				if measure {
+					b.measureLocked()
+				}
+				sc.count(e)
+				return e
+			}
+		}
+		for _, h := range holds {
+			if h != nil {
+				h.drop()
+			}
+		}
+		have.add(more)
+		sc.held.add(have)
+	}
+	x.es = append(x.es, budgetEntry{bucket, key, sc, have, d, shrunk})
+	return nil
+}
+
+// apply makes the group's changes usage. The caller holds Store.mu since before the namespace shows them.
+func (x *budgetTx) apply() { x.end(true) }
+
+// abort drops them; after apply it does nothing.
+func (x *budgetTx) abort() { x.end(false) }
+
+func (x *budgetTx) end(ok bool) {
+	if x == nil || len(x.es) == 0 {
+		return
+	}
+	x.b.mu.Lock()
+	defer x.b.mu.Unlock()
+	for _, e := range x.es {
+		if e.sc != nil {
+			e.sc.held.sub(e.held)
+			if ok {
+				e.sc.charge(e.delta, e.shrunk)
+			}
+		}
+		if n := x.b.next.of(e.bucket, e.key); n != nil && ok {
+			n.charge(e.delta, e.shrunk)
+		}
+	}
+	x.es = nil
+}
+
+// ---- unique bytes ------------------------------------------------------------------
+
+// measureSoon starts a scan if a limit needs one that was never made.
+func (b *budgets) measureSoon() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.unmeasured() {
+		b.measureLocked()
+	}
+}
+
+// measureLocked returns the end of the scan under way or due, and starts one if there is none. Held: mu.
+func (b *budgets) measureLocked() <-chan struct{} {
+	if b.scan != nil {
+		return b.scan
+	}
+	done := make(chan struct{})
+	if b.stopped {
+		return done
+	}
+	b.scan = done
+	b.scanDue = b.scanEnd.Add(time.Duration(budgetMeasureDuty) * b.scanTook)
+	after := time.Until(b.scanDue)
+	b.wg.Go(func() {
+		if t := time.NewTimer(after); after > 0 {
+			select {
+			case <-t.C:
+			case <-b.wake:
+				t.Stop()
+			}
+		}
+		b.mu.Lock()
+		t, stopped := b.cur, b.stopped
+		for _, sc := range t.scopes {
+			sc.nextSince, sc.nextShrunk = 0, false
+		}
+		b.mu.Unlock()
+		var err error
+		var sums map[*budgetScopeUse]int64
+		start := time.Now()
+		if !stopped {
+			sums, err = b.s.uniqueBytes(t)
+			fireTestHook(hookBudgetMeasured)
+		}
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		b.scanEnd, b.scanTook, b.scanErr = time.Now(), time.Since(start), ""
+		if err != nil {
+			b.scanErr = err.Error()
+			b.scanTook = max(b.scanTook, time.Second)
+			log.Printf("zeros3: budgets: unique bytes were not measured, the last bound stays: %v", err)
+		} else if !stopped {
+			b.scans++
+			for _, sc := range t.scopes {
+				sc.measured, sc.since, sc.shrunk, sc.valid, sc.at = sums[sc], sc.nextSince, sc.nextShrunk, true, start
+				sc.used[budUnique] = sc.measured + sc.since
+			}
+		}
+		b.scan = nil
+		close(done)
+		if b.cur != t && !stopped && b.unmeasured() { // the scopes were divided anew meanwhile: that was for nobody
+			b.measureLocked()
+		}
+	})
+	return done
+}
+
+// unmeasured reports whether a scope with a limit on unique bytes has no measurement. Held: mu.
+func (b *budgets) unmeasured() bool {
+	return b.cur.unique && slices.ContainsFunc(b.cur.scopes, func(sc *budgetScopeUse) bool { return sc.max[budUnique] >= 0 && !sc.valid })
+}
+
+// uniqueBytes sums, for each scope, the distinct chunks its roots reach. Every root there is when it begins is
+// seen, also one that moves meanwhile: visible objects are listed before retained versions.
+func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+	defer s.beginRead()() // maintenance keeps what the listed roots need
+	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
+	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
+		sc := t.of(bucket, key)
+		if sc == nil {
+			return
+		}
+		tbl := tables[sc]
+		if tbl == nil {
+			tbl = newDigestTable(1024)
+			tables[sc] = tbl
+		}
+		if _, isNew := tbl.add(sum, n); isNew {
+			sums[sc] += n
+		}
+	}})
+	if err != nil {
+		return nil, err
+	}
+	if !rr.OK() { // what cannot be read cannot be counted
+		return nil, fmt.Errorf("the store has %d integrity issues (run verify)", len(rr.Issues))
+	}
+	return sums, nil
+}
+
+// stop ends measuring; a scan under way is waited for. The accounts stay.
+func (b *budgets) stop() {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	if !b.stopped {
+		b.stopped = true
+		close(b.wake)
+	}
+	b.mu.Unlock()
+	b.wg.Wait()
+}
+
+// ---- the policy file ---------------------------------------------------------------
+
+// loadBudgets attaches the policy in the file and follows the file from then on.
+func (s *Store) loadBudgets(path string) error {
+	id, p, err := readBudgetFile(path)
+	if err == nil {
+		err = s.ownReady()
+	}
+	if err == nil {
+		err = s.attachBudgets(p)
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	b := s.budgets.Load()
+	b.mu.Lock()
+	b.path, b.ident = path, id
+	b.mu.Unlock()
+	b.polled.Store(time.Now().UnixNano())
+	return nil
+}
+
+func readBudgetFile(path string) (id fileIdent, p BudgetPolicy, err error) {
+	fi, err := os.Stat(path) // through a symbolic link, as configuration is often mounted
+	if err != nil {
+		return id, p, err
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		id = fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}
+	}
+	data, err := os.ReadFile(path)
+	if err == nil {
+		p, err = parseBudgetPolicy(data)
+	}
+	return id, p, err
+}
+
+// poll looks at the file at most once per budgetFilePoll, beside the request that asks.
+func (b *budgets) poll() {
+	now, last := time.Now().UnixNano(), b.polled.Load()
+	if last == 0 || now-last < int64(budgetFilePoll) || !b.polling.CompareAndSwap(false, true) {
+		return
+	}
+	b.polled.Store(now)
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.stopped {
+		b.polling.Store(false)
+		return
+	}
+	b.wg.Go(func() {
+		defer b.polling.Store(false)
+		b.reload()
+	})
+}
+
+// reload puts a changed file in force. One that cannot be read or is invalid changes nothing: the last good
+// policy stays, and the status says why.
+func (b *budgets) reload() {
+	b.mu.Lock()
+	path, seen, last := b.path, b.ident, b.fileErr
+	b.mu.Unlock()
+	if path == "" {
+		return
+	}
+	id, p, err := readBudgetFile(path)
+	if id == seen { // also the same mistake, or still no file
+		return
+	}
+	if err == nil {
+		err = b.s.attachBudgets(p)
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.ident, b.fileErr = id, ""
+	if err != nil {
+		if b.fileErr = err.Error(); !errors.Is(err, errBudgetPolicy) {
+			b.ident = fileIdent{} // not the file's fault: try again
+		}
+		if b.fileErr != last {
+			log.Printf("zeros3: budgets: %s is not in force, the policy before it stays: %v", path, err)
+		}
+	} else {
+		log.Printf("zeros3: budgets: %s is in force (%d scopes)", path, len(p.Scopes))
+	}
+}
+
+// ---- status ------------------------------------------------------------------------
+
+// BudgetAmounts are amounts of the five limited kinds.
+type BudgetAmounts struct {
+	Bytes         int64  `json:"bytes"`
+	Objects       int64  `json:"objects"`
+	RetainedBytes int64  `json:"retained_bytes"`
+	StagedBytes   int64  `json:"staged_bytes"`
+	UniqueBytes   *int64 `json:"unique_bytes,omitempty"` // absent: not measured
+}
+
+func (v budgetVec) amounts(unique bool) BudgetAmounts {
+	a := BudgetAmounts{v[budBytes], v[budObjects], v[budRetained], v[budStaged], nil}
+	if unique {
+		a.UniqueBytes = &v[budUnique]
+	}
+	return a
+}
+
+// BudgetScopeStatus is a scope's policy and account.
+type BudgetScopeStatus struct {
+	BudgetScope
+	Buckets  []string         `json:"owner_buckets,omitempty"` // of the owners among the members
+	Used     BudgetAmounts    `json:"used"`                    // unique_bytes: the bound; with unique_since 0 it is the measured value
+	Reserved BudgetAmounts    `json:"reserved"`                // by uploads in progress
+	Over     []string         `json:"over,omitempty"`
+	Refused  map[string]int64 `json:"refused,omitempty"`  // QuotaExceeded, by limit
+	Deferred int64            `json:"deferred,omitempty"` // SlowDown
+	// UniqueSince: bytes committed after the measurement, counted in full.
+	UniqueSince    int64      `json:"unique_since,omitempty"`
+	UniqueAt       *time.Time `json:"unique_measured_at,omitempty"`
+	UploadsActive  int        `json:"uploads_active"`
+	UploadsWaiting int        `json:"uploads_waiting"`
+}
+
+// BudgetStatus answers GET /_zeros3/v1/budgets.
+type BudgetStatus struct {
+	Version       int                 `json:"version"`
+	Error         string              `json:"error,omitempty"`         // the policy file is not in force, and why
+	MeasureError  string              `json:"measure_error,omitempty"` // the last scan for unique bytes failed
+	Measurements  int64               `json:"measurements"`
+	MeasureMs     int64               `json:"measure_ms"`   // the last one
+	UploadSlots   int                 `json:"upload_slots"` // -1: unbounded
+	UploadsActive int                 `json:"uploads_active"`
+	Scopes        []BudgetScopeStatus `json:"scopes"`
+}
+
+func (b *budgets) status() BudgetStatus {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	res := BudgetStatus{Version: budgetVersion, Error: b.fileErr, MeasureError: b.scanErr, Measurements: b.scans, MeasureMs: b.scanTook.Milliseconds()}
+	for _, sc := range b.cur.scopes {
+		st := BudgetScopeStatus{BudgetScope: sc.BudgetScope, Buckets: sc.buckets, Used: sc.used.amounts(sc.valid), Reserved: sc.held.amounts(sc.valid), Deferred: sc.deferred}
+		for i, n := range sc.refused {
+			if n > 0 {
+				if st.Refused == nil {
+					st.Refused = map[string]int64{}
+				}
+				st.Refused[budgetNames[i]] = n
+			}
+			if sc.max[i] >= 0 && sc.used[i] > sc.max[i] && (i != budUnique || sc.valid) {
+				st.Over = append(st.Over, budgetNames[i])
+			}
+		}
+		if sc.valid {
+			at := sc.at.UTC()
+			st.UniqueSince, st.UniqueAt = sc.since, &at
+		}
+		res.Scopes = append(res.Scopes, st)
+	}
+	g := &b.s.ingestSlots
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	res.UploadSlots, res.UploadsActive = g.n, g.active
+	for i := range res.Scopes {
+		o := slotScope(res.Scopes[i].Name)
+		res.Scopes[i].UploadsActive, res.Scopes[i].UploadsWaiting = g.held[o], len(g.queue[o])
+	}
+	return res
+}
+
+func (srv *Server) handleBudgets(w http.ResponseWriter) {
+	b := srv.store.budgets.Load()
+	if b == nil {
+		writeSyncError(w, http.StatusNotFound, "NoBudgets", "this server has no budgets (serve -budgets FILE)")
+		return
+	}
+	b.reload()
+	writeSyncJSON(w, http.StatusOK, b.status())
+}
+
+// slotOwner is who a request for the key counts as at the upload gate.
+func (s *Store) slotOwner(bucket, key string) string {
+	if b := s.budgets.Load(); b != nil {
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		if sc := b.cur.of(bucket, key); sc != nil {
+			return slotScope(sc.Name)
+		}
+	}
+	return bucket
+}
+
+func slotScope(name string) string { return "scope\x00" + name }
+
+const budgetsUsage = `usage: zeros3 budgets status -endpoint URL        what each scope holds, has reserved and was refused
+       zeros3 budgets check -store DIR FILE          measure a store against a policy; nothing is changed
+Exit status 1: failed, or (check) a scope is over a limit. The policy is put in force by zeros3 serve -budgets FILE.`
+
+func runBudgets(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, budgetsUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	f := flag.NewFlagSet("budgets "+args[0], flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), budgetsUsage) }
+	dir := f.String("store", "", "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: budgets: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	switch {
+	case args[0] == "status" && remote && *dir == "" && f.NArg() == 0:
+		resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, zeros3BudgetsPath, nil, nil, 64<<20)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		fail(err)
+		var st BudgetStatus
+		fail(json.Unmarshal(data, &st))
+		volPrint(st)
+	case args[0] == "check" && !remote && *dir != "" && f.NArg() == 1:
+		_, p, err := readBudgetFile(f.Arg(0))
+		fail(err)
+		s, err := OpenStoreShared(*dir)
+		fail(err)
+		defer s.Close()
+		st, err := s.checkBudgets(p)
+		fail(err)
+		volPrint(st)
+		for _, sc := range st.Scopes {
+			if len(sc.Over) > 0 {
+				s.Close()
+				fail(fmt.Errorf("scope %q is over %s", sc.Name, strings.Join(sc.Over, ", ")))
+			}
+		}
+	default:
+		usage()
+	}
+}
+
+// checkBudgets measures everything about p's scopes, unique bytes also where they are not limited.
+func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
+	if err := s.attachBudgets(p); err != nil {
+		return BudgetStatus{}, err
+	}
+	b := s.budgets.Load()
+	b.mu.Lock()
+	done := b.measureLocked()
+	b.mu.Unlock()
+	<-done
+	st := b.status()
+	if st.MeasureError != "" {
+		return st, errors.New(st.MeasureError)
+	}
+	return st, nil
 }
 
 // =============================================================================
@@ -231783,6 +233428,8 @@ func main() {
 		runJournal(args)
 	case "stats":
 		runStats(args)
+	case "usage":
+		runUsage(args)
 	case "verify":
 		runVerify(args)
 	case "presign":
@@ -231874,7 +233521,7 @@ func main() {
 	case "budgets":
 		runBudgets(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

@@ -1,0 +1,19 @@
+# code/defects.py, engine 0c8882fb, each in its own build, ^TestDF185 in the default mode. "at first": what an earlier state of the tests said
+a leaf shared by catalogs of two buckets counted for one | caught by TestDF185Oracle (at first missed; twin buckets were added)
+a base's owners do not include its dependents' | caught by TestDF185Bodies (at first missed; more owners of one base were added)
+list nodes below the root without owners | caught by TestDF185Oracle, TestDF185Online
+every generation counts as the head | caught by TestDF185Oracle
+marks put aside are lost at the bound | caught by TestDF185Oracle, TestDF185Sets
+the class that comes last counts | caught by TestDF185Oracle, TestDF185Sets
+remainders are charged to nobody | caught by TestDF185Oracle, TestDF185Coding, TestDF185ProtectionAndRemote, TestDF185Sets
+second copies counted as owned | caught by TestDF185Coding (at first missed; a second copy was added)
+index entries not counted | caught by TestDF185Oracle, TestDF185Coding, TestDF185ProtectionAndRemote
+uncommitted blocks without an owner | caught by TestDF185Online
+offloaded records counted as local | caught by TestDF185ProtectionAndRemote
+raw records pay for references | caught by TestDF185Oracle (at first missed; the oracle now divides references too)
+references left without an owner | caught by TestDF185Oracle, TestDF185Coding
+uploads counted as current | caught by TestDF185Oracle
+damage not reported | caught by TestDF185Damage
+the own view gives charges | caught by TestDF185OwnViewAndRules
+directories not counted | caught by TestDF185Oracle, TestDF185Bodies, TestDF185Coding, TestDF185ProtectionAndRemote
+files counted under each of their names | caught by TestDF185Coding

@@ -421,12 +421,12 @@ func TestDF184Life(t *testing.T) {
 	// Into a new store, and back into the one it came from.
 	d := OpenStoreT(t, filepath.Join(dir, "d"))
 	mustOK(t, d.CreateBucket("alpha.small"))
-	if _, err := d.ownRestore(from, "", nil, false); err == nil || !strings.Contains(err.Error(), "has a bucket alpha.small") {
+	if _, err := d.ownRestore(from, "", nil, false, false); err == nil || !strings.Contains(err.Error(), "has a bucket alpha.small") {
 		t.Fatal(err)
 	}
 	mustOK(t, d.DeleteBucket("alpha.small"))
 	for _, x := range []*Store{d, s} {
-		r, err := x.ownRestore(from, "alpha", map[string]string{"papers": "p"}, false)
+		r, err := x.ownRestore(from, "alpha", map[string]string{"papers": "p"}, false, false)
 		mustOK(t, err)
 		if r.State != ownerAttached {
 			t.Fatalf("%+v", r)
@@ -437,13 +437,13 @@ func TestDF184Life(t *testing.T) {
 	// An owner archived while attached rests where it arrives, and also where it came from once it was deleted there.
 	df184Do(t, s, OwnerRequest{Op: "checkpoint", Owner: "alpha"})
 	live := archive(filepath.Join(dir, "live.tar"))
-	if _, err := s.ownRestore(live, "", nil, false); err == nil || !strings.Contains(err.Error(), "is attached") {
+	if _, err := s.ownRestore(live, "", nil, false, false); err == nil || !strings.Contains(err.Error(), "is attached") {
 		t.Fatal(err)
 	}
 	df184Do(t, s, OwnerRequest{Op: "delete", Owner: "alpha"})
 	e := OpenStoreT(t, filepath.Join(dir, "e"))
 	for _, x := range []*Store{e, s} {
-		r, err := x.ownRestore(live, "", nil, true)
+		r, err := x.ownRestore(live, "", nil, true, false)
 		if err != nil || r.State != ownerDetached {
 			t.Fatal(err, r)
 		}

@@ -70,6 +70,7 @@ ents = [
  ("Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)", "// 15l. Pinned read-only file view"),
  ("Bundles read in place, tar streams, online export (DF151)", "// 15m. Bundles read in place"),
  ("Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)", "// 15n. Portable archives"),
+ ("Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)", "// 15n2. "),
  ("Portable snapshot bundles (`zeros3 bundle`)", "// 16b. Portable snapshot bundles"),
  ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)", "// 16c. Delta (thin) snapshot bundles"),
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),
@@ -107,6 +108,8 @@ ents = [
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),
  ("Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)", "// 16zn. Owners"),
+ ("Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)", "// 16zo. "),
+ ("Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)", "// 16zp. Budgets"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

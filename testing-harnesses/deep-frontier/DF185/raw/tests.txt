@@ -1,0 +1,63 @@
+# go1.27.5, zeros3.go 0c8882fbfdd4a408d84c066aff632e052062f61a, zeros3_df185_test.go ea6a710d4ec31fd0554c0cdf0b890b6a18b8d776 (commit 4a90e97f)
+# -test.run '^(TestDF185.*|TestDF182(Model|SameID|Tiers|Damage|Forms|Transfer|Concurrent)|TestDF170(SharedNodes|DamageIsReportedAsBefore|Tiers|DriftIsCaught)|TestDF183(CatalogNodesAreProved|GroupLifecycle)|TestDF140GraphFollowsVolumes|TestDF82GraphAuthorityMatchesFullScan|TestDF82GraphRepresentationRoots|TestDF93(ReachabilityMatchesOracle|StatsSnapshotRoots)|TestDF104ScanSnapshotTables|TestStats_.*|TestConsolidationExactStatsAcrossReopen|TestConcurrency_StatsDuringWrites|TestPack_StatsAndVerifyReportPhysicalLayout|TestRepStatsFields|TestDF179OneInstant)$'
+# besides DF185's own: what reads snapshot leaves, paged lists, bodies, volume roots and stats through the changed scan
+## normal
+--- PASS: TestConsolidationExactStatsAcrossReopen (0.12s)
+--- PASS: TestDF104ScanSnapshotTables (0.20s)
+--- PASS: TestDF140GraphFollowsVolumes (0.23s)
+--- PASS: TestDF170SharedNodes (3.28s)
+--- PASS: TestDF170DamageIsReportedAsBefore (0.20s)
+--- PASS: TestDF170Tiers (0.19s)
+--- PASS: TestDF170DriftIsCaught (0.07s)
+--- PASS: TestDF179OneInstant (1.53s)
+--- PASS: TestDF182Model (1.22s)
+--- PASS: TestDF182SameID (0.02s)
+--- PASS: TestDF182Tiers (0.05s)
+--- PASS: TestDF182Concurrent (0.23s)
+--- PASS: TestDF182Damage (0.11s)
+--- PASS: TestDF182Forms (0.02s)
+--- PASS: TestDF182Transfer (0.17s)
+--- PASS: TestDF183CatalogNodesAreProved (0.17s)
+--- PASS: TestDF183GroupLifecycle (0.77s)
+--- PASS: TestDF185Oracle (2.02s)
+--- PASS: TestDF185Bodies (0.46s)
+--- PASS: TestDF185Coding (1.63s)
+--- PASS: TestDF185ProtectionAndRemote (0.23s)
+--- PASS: TestDF185Sets (0.24s)
+--- PASS: TestDF185Damage (0.08s)
+--- PASS: TestDF185Online (0.14s)
+--- PASS: TestDF185OwnViewAndRules (0.05s)
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (0.81s)
+--- PASS: TestDF82GraphRepresentationRoots (0.25s)
+--- PASS: TestDF93ReachabilityMatchesOracle (0.30s)
+--- PASS: TestDF93StatsSnapshotRoots (0.18s)
+--- PASS: TestRepStatsFields (0.05s)
+--- PASS: TestStats_ExactSharingArrangement (0.02s)
+--- PASS: TestStats_ReclaimableAfterDelete (0.01s)
+--- PASS: TestStats_JSONFieldNamesMatchSpec (0.01s)
+--- PASS: TestConcurrency_StatsDuringWrites (0.01s)
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.09s)
+PASS
+real	0m15.171s
+## ZEROS3_G1_RETIRE_ALL=1, TestDF185.*, TestDF170SharedNodes, TestDF82GraphAuthorityMatchesFullScan
+--- PASS: TestDF170SharedNodes (3.64s)
+--- PASS: TestDF185Oracle (3.98s)
+--- PASS: TestDF185Bodies (0.85s)
+--- PASS: TestDF185Coding (1.69s)
+--- PASS: TestDF185ProtectionAndRemote (1.48s)
+--- PASS: TestDF185Sets (0.40s)
+--- PASS: TestDF185Damage (0.42s)
+--- PASS: TestDF185Online (0.61s)
+--- PASS: TestDF185OwnViewAndRules (0.27s)
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (1.20s)
+PASS
+real	0m14.563s
+## race
+--- PASS: TestDF185Oracle (20.16s)
+--- PASS: TestDF185Bodies (4.74s)
+--- PASS: TestDF185Coding (18.65s)
+--- PASS: TestDF185Damage (0.40s)
+--- PASS: TestDF185Online (0.94s)
+PASS
+real	0m45.948s
+# An earlier state failed TestDF185Oracle in the second mode, now and then: the oracle did not know manifests that are coded against a reference. Corrected in the test; the engine was right.
