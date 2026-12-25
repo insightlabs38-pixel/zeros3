@@ -1,0 +1,29 @@
+=== RUN   TestBacklogSplice335Exact
+--- PASS: TestBacklogSplice335Exact (8.86s)
+=== RUN   TestBacklogSplice335Native
+=== RUN   TestBacklogSplice335Native/ascending-0
+    zeros3_backlog_splice335_test.go:207: mode=ascending rep=0 ops=4096 rows=4096 pending_sha=ddd8f004b44017c83202d9fa7e3b5cd495a31668aa28539937240aa3b99fd312 logical_sha=a3892c0c50221b6b8905af719adab9202a67a93d9fb89c2f9db054421c9875d5 stage_wall=3.11289ms alloc_bytes=761296 mallocs=15 node_bytes=39848 node_new=36 root_bytes=213 overlay=0 folded=true
+    zeros3_backlog_splice335_test.go:238: physical mode=ascending rep=0 old_data=2048 physically_missing=1024
+=== RUN   TestBacklogSplice335Native/random-0
+    zeros3_backlog_splice335_test.go:207: mode=random rep=0 ops=16000 rows=1824 pending_sha=a10fcf413ecb879c7672e5069f70a88150101aa0194b18f090c531d1c760a55c logical_sha=e0b59c4cf0124b170f75dd885636d4a6bbef2e113d1546e2a34fa2b19d8d93db stage_wall=1.322271592s alloc_bytes=518160 mallocs=22 node_bytes=3661 node_new=1 root_bytes=254 overlay=1824 folded=false
+    zeros3_backlog_splice335_test.go:238: physical mode=random rep=0 old_data=2048 physically_missing=0
+=== RUN   TestBacklogSplice335Native/random-1
+    zeros3_backlog_splice335_test.go:207: mode=random rep=1 ops=16000 rows=1816 pending_sha=31e0d8e76522c283bd6d9cdb3b4f78860774b67ec80b925e23087acde65cf81c logical_sha=1976cc8ba2104769753b7d4b76de40b6addb15016644cc87b132ff02be1f1c25 stage_wall=1.31936903s alloc_bytes=425136 mallocs=21 node_bytes=3644 node_new=1 root_bytes=254 overlay=1816 folded=false
+    zeros3_backlog_splice335_test.go:238: physical mode=random rep=1 old_data=2048 physically_missing=0
+=== RUN   TestBacklogSplice335Native/ascending-1
+    zeros3_backlog_splice335_test.go:207: mode=ascending rep=1 ops=4096 rows=4096 pending_sha=ddd8f004b44017c83202d9fa7e3b5cd495a31668aa28539937240aa3b99fd312 logical_sha=a3892c0c50221b6b8905af719adab9202a67a93d9fb89c2f9db054421c9875d5 stage_wall=5.850864ms alloc_bytes=761296 mallocs=15 node_bytes=39848 node_new=36 root_bytes=213 overlay=0 folded=true
+    zeros3_backlog_splice335_test.go:238: physical mode=ascending rep=1 old_data=2048 physically_missing=1024
+=== RUN   TestBacklogSplice335Native/ascending-2
+    zeros3_backlog_splice335_test.go:207: mode=ascending rep=2 ops=4096 rows=4096 pending_sha=ddd8f004b44017c83202d9fa7e3b5cd495a31668aa28539937240aa3b99fd312 logical_sha=a3892c0c50221b6b8905af719adab9202a67a93d9fb89c2f9db054421c9875d5 stage_wall=5.2587ms alloc_bytes=761296 mallocs=15 node_bytes=39848 node_new=36 root_bytes=213 overlay=0 folded=true
+    zeros3_backlog_splice335_test.go:238: physical mode=ascending rep=2 old_data=2048 physically_missing=1024
+=== RUN   TestBacklogSplice335Native/random-2
+    zeros3_backlog_splice335_test.go:207: mode=random rep=2 ops=16000 rows=1779 pending_sha=eae5f57ab103d71c257b5c56fc34da35e965ae6cf2c3f4bb3ee2cbf710cb9285 logical_sha=83ee47245398adee79bd9c0a8bc57b821e92aba10f5f9ade8a5d1fae4d8c4302 stage_wall=1.230742593s alloc_bytes=488032 mallocs=24 node_bytes=3571 node_new=1 root_bytes=254 overlay=1779 folded=false
+    zeros3_backlog_splice335_test.go:238: physical mode=random rep=2 old_data=2048 physically_missing=0
+--- PASS: TestBacklogSplice335Native (57.91s)
+    --- PASS: TestBacklogSplice335Native/ascending-0 (9.05s)
+    --- PASS: TestBacklogSplice335Native/random-0 (12.01s)
+    --- PASS: TestBacklogSplice335Native/random-1 (11.50s)
+    --- PASS: TestBacklogSplice335Native/ascending-1 (7.30s)
+    --- PASS: TestBacklogSplice335Native/ascending-2 (6.95s)
+    --- PASS: TestBacklogSplice335Native/random-2 (10.89s)
+PASS

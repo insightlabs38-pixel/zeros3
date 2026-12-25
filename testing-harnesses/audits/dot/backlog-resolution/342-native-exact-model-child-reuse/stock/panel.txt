@@ -1,0 +1,27 @@
+=== RUN   TestBacklogReuse342
+=== RUN   TestBacklogReuse342/ersst/stable/0
+    zeros3_backlog_reuse342_test.go:206: family=ersst rep=0 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062571 records=154 retained_physical=1797720 whole_cpu=38.823ms range_cpu=3.986ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ersst/stable/1
+    zeros3_backlog_reuse342_test.go:206: family=ersst rep=1 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062572 records=154 retained_physical=1797720 whole_cpu=57.76ms range_cpu=4.654ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ersst/stable/2
+    zeros3_backlog_reuse342_test.go:206: family=ersst rep=2 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062571 records=154 retained_physical=1797720 whole_cpu=47.082ms range_cpu=4.078ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ersst/changed
+    zeros3_backlog_reuse342_test.go:206: family=ersst rep=0 all_changed=true fixed_unique_children=5 fixed_max_hops=3 closure=4198537 physical_all=2220370 records=216 retained_physical=1802941 whole_cpu=78.986ms range_cpu=16.932ms latest_sha=62100cbdb5328df0afca3994d997014f47beca4130b14637d1dc74d5a593916d
+=== RUN   TestBacklogReuse342/ncep/stable/0
+    zeros3_backlog_reuse342_test.go:206: family=ncep rep=0 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2475258 records=170 retained_physical=2230599 whole_cpu=59.625ms range_cpu=5.071ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+=== RUN   TestBacklogReuse342/ncep/stable/1
+    zeros3_backlog_reuse342_test.go:206: family=ncep rep=1 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2544567 records=169 retained_physical=2230599 whole_cpu=49.75ms range_cpu=5.589ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+=== RUN   TestBacklogReuse342/ncep/stable/2
+    zeros3_backlog_reuse342_test.go:206: family=ncep rep=2 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2475335 records=170 retained_physical=2230599 whole_cpu=43.902ms range_cpu=5.051ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+=== RUN   TestBacklogReuse342/ncep/changed
+    zeros3_backlog_reuse342_test.go:206: family=ncep rep=0 all_changed=true fixed_unique_children=5 fixed_max_hops=3 closure=4198537 physical_all=2855821 records=263 retained_physical=2249358 whole_cpu=35.942ms range_cpu=7.12ms latest_sha=2cf3f66de717bb5ea8852d781e3241e9f5332adb266fc88ed03269ad7473e13b
+--- PASS: TestBacklogReuse342 (25.92s)
+    --- PASS: TestBacklogReuse342/ersst/stable/0 (2.59s)
+    --- PASS: TestBacklogReuse342/ersst/stable/1 (2.34s)
+    --- PASS: TestBacklogReuse342/ersst/stable/2 (2.49s)
+    --- PASS: TestBacklogReuse342/ersst/changed (2.69s)
+    --- PASS: TestBacklogReuse342/ncep/stable/0 (3.72s)
+    --- PASS: TestBacklogReuse342/ncep/stable/1 (4.69s)
+    --- PASS: TestBacklogReuse342/ncep/stable/2 (4.02s)
+    --- PASS: TestBacklogReuse342/ncep/changed (3.38s)
+PASS

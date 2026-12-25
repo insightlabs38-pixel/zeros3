@@ -1,0 +1,18 @@
+=== RUN   TestBacklogVolCompact339Native
+    zeros3_backlog_volcompact339_test.go:172: original_data=2048 physically_retired=1945 compact_gen=4 exact_sha=da83ccba3a92c1316a76efcd628a051677165dbcafcca212c3de82336b04d3ef actual_pack_bytes=242034
+--- PASS: TestBacklogVolCompact339Native (0.55s)
+=== RUN   TestBacklogVolCompact339Cuts
+=== RUN   TestBacklogVolCompact339Cuts/#00
+    zeros3_backlog_volcompact339_test.go:230: process_cut="" recovered_head=4 previous=3
+=== RUN   TestBacklogVolCompact339Cuts/volume-blocks-stored
+    zeros3_backlog_volcompact339_test.go:230: process_cut="volume-blocks-stored" recovered_head=3 previous=3
+=== RUN   TestBacklogVolCompact339Cuts/volume-root-staged
+    zeros3_backlog_volcompact339_test.go:230: process_cut="volume-root-staged" recovered_head=3 previous=3
+=== RUN   TestBacklogVolCompact339Cuts/volume-root-renamed
+    zeros3_backlog_volcompact339_test.go:230: process_cut="volume-root-renamed" recovered_head=4 previous=3
+--- PASS: TestBacklogVolCompact339Cuts (0.69s)
+    --- PASS: TestBacklogVolCompact339Cuts/#00 (0.18s)
+    --- PASS: TestBacklogVolCompact339Cuts/volume-blocks-stored (0.17s)
+    --- PASS: TestBacklogVolCompact339Cuts/volume-root-staged (0.17s)
+    --- PASS: TestBacklogVolCompact339Cuts/volume-root-renamed (0.17s)
+PASS

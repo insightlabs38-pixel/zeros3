@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191563    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -172890,23 +172890,32 @@
+ 		}
+ 		var plainSHA [32]byte
+ 		rd.h.Sum(plainSHA[:0])
+-		child := &repObject{Kind: repKindModel, Size: n}
+-		op := repMDModelOp{Tag: repMDopPlanes, W: w, E: elems, Name: repModelDigestHint + hex.EncodeToString(plainSHA[:])}
+-		if found {
+-			child.Members = append(child.Members, repMember{Role: repDerived, SHA: baseSHA, Size: n, Child: base.ID})
+-			op.Tag = repMDopXORPlanes
+-			op.Base = 0
+-		}
+-		op.Res = len(child.Members)
+-		child.Members = append(child.Members, repMember{Role: repStored, SHA: rid, Size: n})
+-		if w == 1 && !found {
+-			op.Tag = repMDopCopy
+-			op.M = op.Res
+-		}
+-		child.Recipe = repMDBuildModelRecipe([]repMDModelOp{op})
+-		cid, e := b.finishRep(child)
+-		if e != nil {
+-			return nil, e
++		var cid [32]byte
++		if found && plainSHA == baseSHA {
++			// The full plaintext was just hashed by the native stream. Reuse
++			// the already named child instead of adding an all-zero residual
++			// and another replay hop. The root's ordinary full proof still
++			// verifies its exact bytes and closure before publication.
++			cid = base.ID
++		} else {
++			child := &repObject{Kind: repKindModel, Size: n}
++			op := repMDModelOp{Tag: repMDopPlanes, W: w, E: elems, Name: repModelDigestHint + hex.EncodeToString(plainSHA[:])}
++			if found {
++				child.Members = append(child.Members, repMember{Role: repDerived, SHA: baseSHA, Size: n, Child: base.ID})
++				op.Tag = repMDopXORPlanes
++				op.Base = 0
++			}
++			op.Res = len(child.Members)
++			child.Members = append(child.Members, repMember{Role: repStored, SHA: rid, Size: n})
++			if w == 1 && !found {
++				op.Tag = repMDopCopy
++				op.M = op.Res
++			}
++			child.Recipe = repMDBuildModelRecipe([]repMDModelOp{op})
++			cid, e = b.finishRep(child)
++			if e != nil {
++				return nil, e
++			}
+ 		}
+ 		m := len(out.Members)
+ 		out.Members = append(out.Members, repMember{Role: repDerived, SHA: plainSHA, Size: n, Child: cid})

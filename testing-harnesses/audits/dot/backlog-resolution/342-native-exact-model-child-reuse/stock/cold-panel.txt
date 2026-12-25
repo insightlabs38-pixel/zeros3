@@ -1,0 +1,27 @@
+=== RUN   TestBacklogReuse342
+=== RUN   TestBacklogReuse342/ersst/stable/0
+    zeros3_backlog_reuse342_test.go:240: cold family=ersst rep=0 root_bytes=5846 roots=5 actual_store_file_bytes=2074356 allocated=2113536 cold64x4k_cpu=19.309ms cold64x64k_cpu=31.485ms cold8whole_cpu=33.868ms
+    zeros3_backlog_reuse342_test.go:279: family=ersst rep=0 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062568 records=154 retained_physical=1797720 whole_cpu=62.632ms range_cpu=6.702ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ersst/stable/1
+    zeros3_backlog_reuse342_test.go:240: cold family=ersst rep=1 root_bytes=5846 roots=5 actual_store_file_bytes=2074358 allocated=2113536 cold64x4k_cpu=33.1ms cold64x64k_cpu=42.105ms cold8whole_cpu=46.655ms
+    zeros3_backlog_reuse342_test.go:279: family=ersst rep=1 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062569 records=154 retained_physical=1797720 whole_cpu=60.407ms range_cpu=10.024ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ersst/stable/2
+    zeros3_backlog_reuse342_test.go:240: cold family=ersst rep=2 root_bytes=5846 roots=5 actual_store_file_bytes=2074359 allocated=2113536 cold64x4k_cpu=21.525ms cold64x64k_cpu=30.725ms cold8whole_cpu=48.978ms
+    zeros3_backlog_reuse342_test.go:279: family=ersst rep=2 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2062570 records=154 retained_physical=1797720 whole_cpu=57.14ms range_cpu=5.693ms latest_sha=85dd8f68b9f89b9ad5e1e249cbc80fc1107dcdbead5fcbe0642fbfe3d139ecd7
+=== RUN   TestBacklogReuse342/ncep/stable/0
+    zeros3_backlog_reuse342_test.go:240: cold family=ncep rep=0 root_bytes=8821 roots=5 actual_store_file_bytes=2559312 allocated=2596864 cold64x4k_cpu=23.954ms cold64x64k_cpu=39.913ms cold8whole_cpu=62.406ms
+    zeros3_backlog_reuse342_test.go:279: family=ncep rep=0 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2544566 records=169 retained_physical=2230599 whole_cpu=65.652ms range_cpu=6.523ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+=== RUN   TestBacklogReuse342/ncep/stable/1
+    zeros3_backlog_reuse342_test.go:240: cold family=ncep rep=1 root_bytes=8821 roots=5 actual_store_file_bytes=2492380 allocated=2527232 cold64x4k_cpu=23.992ms cold64x64k_cpu=40.124ms cold8whole_cpu=49.067ms
+    zeros3_backlog_reuse342_test.go:279: family=ncep rep=1 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2477634 records=170 retained_physical=2230599 whole_cpu=64.814ms range_cpu=9.177ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+=== RUN   TestBacklogReuse342/ncep/stable/2
+    zeros3_backlog_reuse342_test.go:240: cold family=ncep rep=2 root_bytes=8821 roots=5 actual_store_file_bytes=2492381 allocated=2527232 cold64x4k_cpu=22.234ms cold64x64k_cpu=36.865ms cold8whole_cpu=57.999ms
+    zeros3_backlog_reuse342_test.go:279: family=ncep rep=2 all_changed=false fixed_unique_children=3 fixed_max_hops=3 closure=3411675 physical_all=2477635 records=170 retained_physical=2230599 whole_cpu=61.956ms range_cpu=7.903ms latest_sha=da853314afac5638a1445c83cb2e85c317910a2b2cd963f5549f9d118ee19411
+--- PASS: TestBacklogReuse342 (22.46s)
+    --- PASS: TestBacklogReuse342/ersst/stable/0 (3.11s)
+    --- PASS: TestBacklogReuse342/ersst/stable/1 (3.12s)
+    --- PASS: TestBacklogReuse342/ersst/stable/2 (2.87s)
+    --- PASS: TestBacklogReuse342/ncep/stable/0 (5.42s)
+    --- PASS: TestBacklogReuse342/ncep/stable/1 (4.27s)
+    --- PASS: TestBacklogReuse342/ncep/stable/2 (3.65s)
+PASS

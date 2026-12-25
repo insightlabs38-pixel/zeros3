@@ -1,0 +1,41 @@
+=== RUN   TestBacklogModelPair349
+=== RUN   TestBacklogModelPair349/ersst
+    zeros3_backlog_modelpair349_test.go:126: family=ersst stock_hops=3 reuse_hops=1 stock_unique=3 reuse_unique=1 stock_pack=2062571 reuse_pack=2062883
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=0 length=4096 reuse=false reads=32 cpu=93.096ms wall=89.182773ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=0 length=4096 reuse=true reads=32 cpu=63.415ms wall=52.138581ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=1 length=65536 reuse=false reads=32 cpu=129.372ms wall=103.752494ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=1 length=65536 reuse=true reads=32 cpu=53.96ms wall=47.810946ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=2 length=4096 reuse=true reads=32 cpu=42.322ms wall=38.46171ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=2 length=4096 reuse=false reads=32 cpu=62.407ms wall=58.581807ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=3 length=65536 reuse=true reads=32 cpu=46.65ms wall=43.643337ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=3 length=65536 reuse=false reads=32 cpu=91.499ms wall=83.070582ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=4 length=4096 reuse=false reads=32 cpu=68.061ms wall=63.342147ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=4 length=4096 reuse=true reads=32 cpu=50.066ms wall=46.808195ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=5 length=65536 reuse=false reads=32 cpu=83.999ms wall=76.670408ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=5 length=65536 reuse=true reads=32 cpu=48.69ms wall=44.295646ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=6 length=4096 reuse=true reads=32 cpu=42.383ms wall=39.462336ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=6 length=4096 reuse=false reads=32 cpu=58.969ms wall=55.328102ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=7 length=65536 reuse=true reads=32 cpu=59.306ms wall=53.161294ms
+    zeros3_backlog_modelpair349_test.go:161: family=ersst rep=7 length=65536 reuse=false reads=32 cpu=82.996ms wall=75.830521ms
+=== RUN   TestBacklogModelPair349/ncep
+    zeros3_backlog_modelpair349_test.go:126: family=ncep stock_hops=3 reuse_hops=1 stock_unique=3 reuse_unique=1 stock_pack=2477146 reuse_pack=2540269
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=0 length=4096 reuse=false reads=32 cpu=63.362ms wall=61.836316ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=0 length=4096 reuse=true reads=32 cpu=66.699ms wall=60.646022ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=1 length=65536 reuse=false reads=32 cpu=106.342ms wall=90.754307ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=1 length=65536 reuse=true reads=32 cpu=58.58ms wall=49.777488ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=2 length=4096 reuse=true reads=32 cpu=33.636ms wall=33.348537ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=2 length=4096 reuse=false reads=32 cpu=104.774ms wall=98.486048ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=3 length=65536 reuse=true reads=32 cpu=85.706ms wall=80.549437ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=3 length=65536 reuse=false reads=32 cpu=1.145734s wall=928.06787ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=4 length=4096 reuse=false reads=32 cpu=94.481ms wall=89.138823ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=4 length=4096 reuse=true reads=32 cpu=50.353ms wall=47.337193ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=5 length=65536 reuse=false reads=32 cpu=140.537ms wall=131.652231ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=5 length=65536 reuse=true reads=32 cpu=106.423ms wall=102.071344ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=6 length=4096 reuse=true reads=32 cpu=43.616ms wall=41.674407ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=6 length=4096 reuse=false reads=32 cpu=118.81ms wall=112.446ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=7 length=65536 reuse=true reads=32 cpu=97.549ms wall=92.857819ms
+    zeros3_backlog_modelpair349_test.go:161: family=ncep rep=7 length=65536 reuse=false reads=32 cpu=142.326ms wall=135.06533ms
+--- PASS: TestBacklogModelPair349 (12.00s)
+    --- PASS: TestBacklogModelPair349/ersst (4.66s)
+    --- PASS: TestBacklogModelPair349/ncep (7.34s)
+PASS

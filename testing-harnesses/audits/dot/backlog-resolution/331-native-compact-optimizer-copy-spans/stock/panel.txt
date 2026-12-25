@@ -1,0 +1,19 @@
+=== RUN   TestBacklogCopy331Native
+=== RUN   TestBacklogCopy331Native/source
+    zeros3_backlog_copy331_test.go:90: family=source nodes=4 options=8 spans=5320 narrow=0 retained_copy_bytes=204672 exact_layout=7b6a54442844ca41dbb41dd153ed6627f9ea3512b2263b9988969297c250e338 exact_read_model=92710416c86229fbe0394396c6fb710ff7f7132df4b0b4b52ff377d38a3f0b75 applied=3 planned=1738279 meta=3382 writes=1739455
+=== RUN   TestBacklogCopy331Native/elf
+    zeros3_backlog_copy331_test.go:90: family=elf nodes=3 options=6 spans=619967 narrow=0 retained_copy_bytes=20594688 exact_layout=6f23124c6c76948b4d378d7facb0558caa4042e0c1ca9d1b5d0d18cd03e7d2bb exact_read_model=ba6d2e4b94622c92eb33fe57a9edb077e580fdf94e5f8c3385705ced69d45feb applied=2 planned=5194695 meta=8227 writes=5199383
+=== RUN   TestBacklogCopy331Native/crd
+    zeros3_backlog_copy331_test.go:90: family=crd nodes=4 options=8 spans=22447 narrow=0 retained_copy_bytes=860160 exact_layout=c02c50253785e28a10039097e04916bb586721c93b00e9e343e4642df970bedf exact_read_model=94cfcbf186ea69c04c866a03b011307ba2653fff78526286f4ac54adc242d441 applied=3 planned=336890 meta=1899 writes=338092
+--- PASS: TestBacklogCopy331Native (7.54s)
+    --- PASS: TestBacklogCopy331Native/source (2.17s)
+    --- PASS: TestBacklogCopy331Native/elf (4.88s)
+    --- PASS: TestBacklogCopy331Native/crd (0.49s)
+=== RUN   TestDF95ReadModelExact
+    zeros3_df95_test.go:406: 22635 reads priced
+--- PASS: TestDF95ReadModelExact (0.75s)
+=== RUN   TestDF95TouchStamps
+--- PASS: TestDF95TouchStamps (0.00s)
+=== RUN   TestDF95FirstSearch
+--- PASS: TestDF95FirstSearch (0.01s)
+PASS

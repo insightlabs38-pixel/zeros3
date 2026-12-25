@@ -1,0 +1,11 @@
+=== RUN   TestBacklogSplice335Native
+=== RUN   TestBacklogSplice335Native/ascending-0
+    zeros3_backlog_splice335_test.go:207: mode=ascending rep=0 ops=4096 rows=4096 pending_sha=ddd8f004b44017c83202d9fa7e3b5cd495a31668aa28539937240aa3b99fd312 logical_sha=a3892c0c50221b6b8905af719adab9202a67a93d9fb89c2f9db054421c9875d5 stage_wall=248.495µs alloc_bytes=761296 mallocs=15 node_bytes=39848 node_new=36 root_bytes=213 overlay=0 folded=true
+    zeros3_backlog_splice335_test.go:232: physical mode=ascending rep=0 old_data=2048 physically_missing=1024
+=== RUN   TestBacklogSplice335Native/random-0
+    zeros3_backlog_splice335_test.go:207: mode=random rep=0 ops=16000 rows=1824 pending_sha=a10fcf413ecb879c7672e5069f70a88150101aa0194b18f090c531d1c760a55c logical_sha=e0b59c4cf0124b170f75dd885636d4a6bbef2e113d1546e2a34fa2b19d8d93db stage_wall=14.047499ms alloc_bytes=343520 mallocs=14 node_bytes=3661 node_new=1 root_bytes=254 overlay=1824 folded=false
+    zeros3_backlog_splice335_test.go:230: no physical original block retirement
+--- FAIL: TestBacklogSplice335Native (1.19s)
+    --- PASS: TestBacklogSplice335Native/ascending-0 (0.51s)
+    --- FAIL: TestBacklogSplice335Native/random-0 (0.65s)
+FAIL
