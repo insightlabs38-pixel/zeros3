@@ -11052,6 +11052,7 @@ type packUsage struct {
 	optional  bool
 	mergeOnly bool // added by the small merge, not by raw compression or reclamation
 	join      bool // of a group whose records go to one pack as they are (maintJoin)
+	arrived   bool // its records are as they came, some of them coded by a client (arrivedCoded)
 	trim      bool // only its dead records go: the live ones are copied as they are (maintTrimOn)
 }
 
@@ -58456,8 +58457,9 @@ func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *
 // Raw compression screen (DF72). Ingest writes raw records on the plan that
 // maintenance compresses them later. A pack whose writer coded any record
 // holds only raw records that writer already tried and that failed to save
-// 1/16 (the DF47 carry relies on the same fact), so only fully raw packs can
-// gain from compression, and no state is needed to avoid retrying the rest.
+// 1/16 (the DF47 carry relies on the same fact), so coding can gain only in fully
+// raw packs, and no state is needed to avoid retrying the rest. The exception
+// are packs of records stored as they arrived (arrivedCoded, DF190).
 // For a fully raw pack, rawSampler estimates the fraction of its live
 // logical bytes the rewrite's codec saves from an exact sample of live
 // records, one at a random byte position in each of rawSampleStrata equal
@@ -58485,6 +58487,48 @@ var errRawSampleBudget = errors.New("raw sample budget exhausted")
 // rawCandidate reports a pack whose live records may gain from compression.
 func (u packUsage) rawCandidate() bool { return u.LiveRecords > 0 && u.CompressedRecs == 0 }
 
+// Records stored as they arrived (DF190). A client on a slow link (replicate, transfer, replicas, pools, the build cache) and a bundle bring chunks as
+// DEFLATE records, each coded alone, and the store keeps those as they came (putEncoded). What did not shrink by an eighth, or was short, came raw
+// and nobody tried it here. Such a pack was taken for one that maintenance had coded: its raw records stayed raw, and it never got a
+// reference, so a store filled by a copy stayed larger for good than its source. Now it is examined as a raw pack is, by what coding would save over what it holds,
+// and by what its records repeat of one another. The index tells: a pack this engine coded has a reference, a context or a
+// record of another codec, or the ledger names the rewrite that wrote it.
+func arrivedCoded(es []packEntry) bool {
+	coded := false
+	for _, e := range es {
+		if e.codec != packCodecRaw && e.codec != packCodecDeflate {
+			return false
+		}
+		coded = coded || e.codec == packCodecDeflate
+	}
+	return coded
+}
+
+// arrivedPack is arrivedCoded for a sealed local pack; an unreadable index is left to verify and repair.
+func (st *packState) arrivedPack(u packUsage) bool {
+	if u.LiveRecords == 0 || u.CompressedRecs == 0 || u.overhead > 0 || u.tier == tierCold || remoteBodyAt(st.packs[u.idx].path) != nil {
+		return false
+	}
+	_, es, err := loadPackFile(st.packs[u.idx].path)
+	return err == nil && arrivedCoded(es)
+}
+
+// repeated is what live records hold that an earlier record of the pack holds as well, less one standard error, by the sketch segs. Within
+// one record a coder finds repeats itself.
+func repeated(segs []sketchSeg, raw bool) float64 {
+	first := make(map[uint64]int32, len(segs))
+	var sum float64
+	n := 0
+	for _, g := range segs {
+		if rec, ok := first[g.h]; !ok {
+			first[g.h] = g.rec
+		} else if raw || rec != g.rec {
+			sum, n = sum+float64(g.cost), n+1
+		}
+	}
+	return sampled(sum, n)
+}
+
 type rawSampler struct {
 	st      *packState
 	live    *liveSet
@@ -58506,12 +58550,19 @@ func (r *rawSampler) close() { r.handles.close() }
 // most limit payload bytes (errRawSampleBudget when even the first record
 // does not fit). A pack with a coded record gains nothing (see above).
 func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
-	if u.CompressedRecs > 0 || u.LiveLogicalBytes == 0 {
+	if u.LiveLogicalBytes == 0 {
 		return 0, nil
 	}
 	_, es, err := loadPackFile(r.st.packs[u.idx].path)
 	if err != nil {
 		return 0, err
+	}
+	if u.CompressedRecs > 0 {
+		if u.tier == tierCold || !arrivedCoded(es) {
+			return 0, nil
+		}
+		defer func(v bool) { r.comp.static = v }(r.comp.static)
+		r.comp.static = packStaticRecords && r.comp.blockLog == 0 // it is all that improves on a DEFLATE record of text
 	}
 	return r.savingOf(u, es, limit)
 }
@@ -58592,7 +58643,7 @@ func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64
 			}
 			read += int64(len(data))
 			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
-				f = float64(len(data)-len(out)) / float64(len(data))
+				f = float64(max(0, int(e.stored)-len(out))) / float64(len(data)) // a raw record is stored whole
 			}
 			got[i] = f
 		}
@@ -58656,13 +58707,22 @@ func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit flo
 	r := newRawSampler(s.packSnap(), live, blockLog)
 	defer r.close()
 	for _, u := range us {
-		if chosen[u.idx] || !u.rawCandidate() {
+		arrived := !chosen[u.idx] && r.st.arrivedPack(u)
+		if chosen[u.idx] || !arrived && !u.rawCandidate() {
 			continue
 		}
 		res.RawCandidates++
 		f, err := r.saving(u, math.MaxInt64)
 		if err != nil {
 			continue // unreadable: left to verify and repair
+		}
+		if arrived && blockLog == 0 && packRefOn && u.LiveLogicalBytes >= refMinBatch {
+			// what the pack repeats, of what is left once its records are coded: the reference of the new pack holds it once
+			segs, err := r.st.sketch(u, 1, 0)
+			if err != nil {
+				continue
+			}
+			f += repeated(segs, false) / float64(u.LogicalBytes) * max(0, 1-f*float64(u.LiveLogicalBytes)/float64(max(u.LiveBytes, 1)))
 		}
 		if u.gain = u.gainOf(f); float64(u.gain) >= minBenefit*float64(u.Size) {
 			sel = append(sel, u)
@@ -58990,9 +59050,10 @@ type coldCarry struct {
 }
 
 type coldCarryRec struct {
-	f    *os.File
-	e    packEntry
-	dict [32]byte
+	f       *os.File
+	e       packEntry
+	dict    [32]byte
+	arrived bool // of a pack whose records nobody coded here (arrivedCoded)
 }
 
 type coldCarryDict struct {
@@ -59028,7 +59089,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 		}
 		if plain {
 			// A raw record is listed only from a pack its writer compressed.
-			coded := slices.ContainsFunc(es, func(e packEntry) bool { return e.codec != packCodecRaw })
+			coded, arrived := slices.ContainsFunc(es, func(e packEntry) bool { return e.codec != packCodecRaw }), arrivedCoded(es)
 			for _, e := range es {
 				if !(packSelfCoded(e.codec) || e.codec == packCodecRaw && coded) || !live.has(e.sha) {
 					continue
@@ -59039,7 +59100,7 @@ func newColdCarry(doomed []packUsage, entries map[int32][]packEntry, paths map[i
 				if !open() {
 					break
 				}
-				cc.plain[e.sha] = coldCarryRec{f: f, e: e}
+				cc.plain[e.sha] = coldCarryRec{f: f, e: e, arrived: arrived}
 			}
 			if len(es) > 0 && es[0].codec == packCodecPresetDict && u.tier != tierCold {
 				key := es[0].sha
@@ -59438,7 +59499,8 @@ func (cc *coldCarry) transportPlain(sum [32]byte, comp *packCompressor) ([]byte,
 		return nil, 0, 0, false
 	}
 	n := int(r.e.logical)
-	if comp.blockLog > 0 && n > 1<<comp.blockLog || comp.preset && n <= packPresetMaxRecord || comp.ref != nil {
+	if comp.blockLog > 0 && n > 1<<comp.blockLog || comp.preset && n <= packPresetMaxRecord || comp.ref != nil ||
+		r.arrived && (r.e.codec == packCodecRaw || comp.static && n > packPresetMaxRecord) {
 		return nil, 0, 0, false
 	}
 	payload, _, err := cc.readCarry(r)
@@ -63860,13 +63922,17 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
 	usages := s.maintPackUsages(st, live)
 	remoteClean := s.remoteCleanSelect(st, usages, opt, rep)
+	if rawOn {
+		s.packFacts(usages)
+	}
 	for _, u := range usages {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
 			continue
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
-		probe := rawOn && !reclaim && u.rawCandidate()
+		u.arrived = rawOn && s.arrived(st, u)
+		probe := rawOn && !reclaim && (u.rawCandidate() || u.arrived)
 		if c, ok := remoteClean[u.idx]; ok {
 			// A remote member is rewritten with its whole object or not at all
 			// (DF118, DF166): alone it frees no remote byte.
@@ -63897,7 +63963,6 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		sel = append(sel, u)
 	}
 	if rawOn {
-		s.packFacts(usages)
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
 		if maintTrimOn && opt.BlockLog == 0 && opt.Layout != layoutRecon {
 			for i := range sel { // also a raw pack whose dead records alone met the bar of the screen
@@ -64173,6 +64238,8 @@ type packFact struct {
 	born   uint32 // the rewrite that wrote it, among the store's (0: none): what its packs share, it left apart
 	segs   []sketchSeg
 
+	arrived uint8 // 1: arrivedPack, 2: not, 0: not looked at by this process (not in the file)
+
 	content uint64 // logical bytes the pack's reference was built for, if records left it since (trimmed)
 
 	rent float64 // byte-days held up to at
@@ -64243,6 +64310,21 @@ func (l *packLedger) of(id string) *packFact {
 	}
 	return f
 }
+
+// arrived reports whether u holds records as they arrived, some of them coded, that no rewrite has tried. The index of a pack is read once in a process.
+func (s *Store) arrived(st *packState, u packUsage) bool {
+	if u.CompressedRecs == 0 || u.LiveRecords == 0 || st.packs[u.idx].open {
+		return false
+	}
+	f := s.maintFacts.of(u.ID)
+	if f.arrived == 0 {
+		f.arrived = 2 - uint8(b2i(f.born == 0 && st.arrivedPack(u)))
+	}
+	return f.arrived == 1
+}
+
+// uncoded reports whether coding the records of u may still save something: it is raw, or as it arrived, and no rewrite tried.
+func (u packUsage) uncoded(f *packFact) bool { return (u.CompressedRecs == 0 || u.arrived) && !f.tried }
 
 func (l *packLedger) setSegs(id string, segs []sketchSeg, shift uint8) {
 	f := l.of(id)
@@ -64784,8 +64866,9 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		}
 		mix(sealedPackKey(u.tier, u.ID))
 		mix(uint64(u.Reclaimable))
+		u.arrived = s.arrived(st, u)
 		cs = append(cs, &realizeCand{u: u, f: l.of(u.ID), fixed: chosen[u.idx] && !trims[u.idx], joint: groups && u.tier == tierHot &&
-			(chosen[u.idx] || u.Size <= bytes && u.LiveLogicalBytes <= opt.TargetBytes>>btoi(u.CompressedRecs > 0))}) // coded packs of half that size are left alone
+			(chosen[u.idx] || u.Size <= bytes && u.LiveLogicalBytes <= opt.TargetBytes>>btoi(u.CompressedRecs > 0 && !u.arrived))}) // coded packs of half that size are left alone
 	}
 	report := func() {
 		if due := l.due; !due.IsZero() {
@@ -64837,7 +64920,11 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		}
 		left -= c.u.LogicalBytes
 		rep.SketchBytes += c.u.Size
-		segs, err := st.sketch(c.u, 1-float64(c.f.saving), l.shift)
+		rawLeft := 1.0
+		if c.u.CompressedRecs == 0 {
+			rawLeft -= float64(c.f.saving)
+		}
+		segs, err := st.sketch(c.u, rawLeft, l.shift)
 		if err != nil {
 			segs = nil // unreadable: left to verify and repair
 		}
@@ -64925,7 +65012,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 			continue
 		}
 		full := float64(c.size())
-		if h := st.packs[c.u.idx].heat; h != nil && c.u.CompressedRecs == 0 {
+		if h := st.packs[c.u.idx].heat; h != nil && (c.u.CompressedRecs == 0 || c.u.arrived) {
 			if n := h.Load(); n > 0 {
 				c.own -= realizeRead * float64(n) / max(watched.Hours()/24, realizeWatch.Hours()/24)
 				wake(now.Add(sketchAfter)) // reads change without a change of the packs
@@ -65011,11 +65098,11 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 }
 
 // price fills the segments of c's live records and what a rewrite of the pack alone frees: its dead bytes and, for a raw
-// pack no rewrite has tried, the larger of the sampled saving and the segments it holds more than once.
+// pack no rewrite has tried, the larger of the sampled saving and the segments it holds more than once; for one whose records are as they
+// arrived, both.
 func (c *realizeCand) price(st *packState, live *liveSet) {
 	c.own = c.dead
 	var inner float64
-	again := 0
 	if c.f.known && c.joint {
 		var es []packEntry
 		if c.u.DeadRecords > 0 {
@@ -65026,18 +65113,15 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 		if c.segs = c.f.segs; es != nil {
 			c.segs = slices.DeleteFunc(slices.Clone(c.segs), func(g sketchSeg) bool { return int(g.rec) >= len(es) || !live.has(es[g.rec].sha) })
 		}
-		if c.u.CompressedRecs == 0 && !c.f.tried {
-			seen := make(map[uint64]bool, len(c.segs))
-			for _, g := range c.segs {
-				if seen[g.h] {
-					inner, again = inner+float64(g.cost), again+1
-				}
-				seen[g.h] = true
-			}
+		if c.u.uncoded(c.f) {
+			inner = repeated(c.segs, c.u.CompressedRecs == 0)
 		}
 	}
-	if c.u.CompressedRecs == 0 && !c.f.tried {
-		c.own += max(sampled(inner, again), float64(c.f.saving)*float64(c.u.LiveLogicalBytes))
+	if saving := float64(c.f.saving) * float64(c.u.LiveLogicalBytes); !c.u.uncoded(c.f) {
+	} else if c.u.arrived { // a reference finds what records that are coded already share: both add up
+		c.own += saving + inner*max(0, 1-saving/float64(max(c.u.LiveBytes, 1)))
+	} else {
+		c.own += max(inner, saving)
 	}
 }
 
@@ -65078,11 +65162,11 @@ func deadRecords(u packUsage) int64 { return u.DeadBytes + int64(u.DeadRecords)*
 // trimGain returns what coding the live records of u again would free beyond trimming it; false if u cannot be trimmed.
 func (s *Store) trimGain(st *packState, u packUsage) (more float64, ok bool) {
 	f := s.maintFacts.of(u.ID)
-	if !u.partiallyDead() || u.tier == tierCold || u.CompressedRecs == 0 && !f.tried && f.blocks == 0 || remoteBodyAt(st.packs[u.idx].path) != nil || !joinable(st.packs[u.idx].path, map[[32]byte]bool{}) {
+	if !u.partiallyDead() || u.tier == tierCold || u.uncoded(f) && f.blocks == 0 || remoteBodyAt(st.packs[u.idx].path) != nil || !joinable(st.packs[u.idx].path, map[[32]byte]bool{}) {
 		return 0, false
 	}
 	more = staleReference(u, f)
-	if u.CompressedRecs == 0 && !f.tried {
+	if u.uncoded(f) {
 		more += float64(f.saving) * float64(u.LiveLogicalBytes)
 	}
 	return more, true
