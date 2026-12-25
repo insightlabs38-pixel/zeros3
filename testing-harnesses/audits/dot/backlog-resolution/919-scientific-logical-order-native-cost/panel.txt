@@ -1,0 +1,51 @@
+=== RUN   TestBacklogStemOrder919
+=== RUN   TestBacklogStemOrder919/0
+2026/12/24 10:25:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemorder919_test.go:306: store919 mode=0 logical=54430810 allocated=54509568 packed=54396884 records=784 compressed=26 packs=26
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=0 rep=0 cpu=35.04ms wall=33.856882ms alloc=24347144 stored=18074489 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=0 rep=1 cpu=20.087ms wall=18.754964ms alloc=24318808 stored=18074489 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=0 rep=2 cpu=20.505ms wall=19.34107ms alloc=18292280 stored=18074489 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=1 rep=0 cpu=23.859ms wall=22.708155ms alloc=18713400 stored=18156250 calls=10
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=1 rep=1 cpu=25.817ms wall=24.675897ms alloc=18357824 stored=18156250 calls=10
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=1 rep=2 cpu=23.341ms wall=20.752613ms alloc=24589008 stored=18156250 calls=10
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=2 rep=0 cpu=21.779ms wall=22.265456ms alloc=19671888 stored=18123297 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=2 rep=1 cpu=27.405ms wall=28.569342ms alloc=18333344 stored=18123297 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=0 version=2 rep=2 cpu=18.685ms wall=17.784604ms alloc=18333824 stored=18123297 calls=9
+=== RUN   TestBacklogStemOrder919/1
+2026/12/24 10:25:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemorder919_test.go:306: store919 mode=1 logical=54427480 allocated=54542336 packed=54390585 records=792 compressed=25 packs=26
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=0 rep=0 cpu=56.128ms wall=54.284987ms alloc=57487736 stored=18078161 calls=14
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=0 rep=1 cpu=48.624ms wall=52.010777ms alloc=55482640 stored=18078161 calls=14
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=0 rep=2 cpu=34.588ms wall=35.732804ms alloc=56818248 stored=15631625 calls=9
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=1 rep=0 cpu=41.817ms wall=40.568777ms alloc=57708536 stored=18152072 calls=14
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=1 rep=1 cpu=41.343ms wall=50.116136ms alloc=61633896 stored=18152072 calls=14
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=1 rep=2 cpu=243.325ms wall=227.087569ms alloc=51505128 stored=14664063 calls=8
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=2 rep=0 cpu=97.168ms wall=89.269045ms alloc=51990824 stored=18117088 calls=15
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=2 rep=1 cpu=51.719ms wall=50.009755ms alloc=54978888 stored=18117088 calls=15
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=1 version=2 rep=2 cpu=41.725ms wall=39.605111ms alloc=57156520 stored=15521975 calls=10
+=== RUN   TestBacklogStemOrder919/2
+2026/12/24 10:25:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:25:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemorder919_test.go:306: store919 mode=2 logical=54412623 allocated=54525952 packed=54375764 records=791 compressed=25 packs=26
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=0 rep=0 cpu=83.391ms wall=69.613815ms alloc=75113768 stored=18072590 calls=13
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=0 rep=1 cpu=42.988ms wall=41.611514ms alloc=74432088 stored=18072590 calls=13
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=0 rep=2 cpu=35.308ms wall=34.004416ms alloc=70150624 stored=14606513 calls=8
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=1 rep=0 cpu=40.196ms wall=38.930906ms alloc=75383328 stored=18151699 calls=13
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=1 rep=1 cpu=40.31ms wall=39.127593ms alloc=74313144 stored=18151699 calls=13
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=1 rep=2 cpu=36.908ms wall=35.851905ms alloc=74626872 stored=14664063 calls=7
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=2 rep=0 cpu=38.247ms wall=37.063785ms alloc=72186344 stored=18108263 calls=15
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=2 rep=1 cpu=44.123ms wall=42.373885ms alloc=81806256 stored=18108263 calls=15
+    zeros3_backlog_stemorder919_test.go:352: read919 mode=2 version=2 rep=2 cpu=35.753ms wall=35.441315ms alloc=75815680 stored=14638567 calls=8
+--- PASS: TestBacklogStemOrder919 (10.24s)
+    --- PASS: TestBacklogStemOrder919/0 (2.75s)
+    --- PASS: TestBacklogStemOrder919/1 (3.93s)
+    --- PASS: TestBacklogStemOrder919/2 (3.53s)
+PASS

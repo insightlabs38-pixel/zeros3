@@ -1,0 +1,126 @@
+=== RUN   TestBacklogLZ4Authority916
+=== RUN   TestBacklogLZ4Authority916/go
+=== RUN   TestBacklogLZ4Authority916/go/raw-false
+2026/12/24 10:21:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=baseline version=0 cpu=2.999ms wall=2.959129ms alloc=6937440
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=baseline version=1 cpu=4.483ms wall=4.474858ms alloc=7100976
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=baseline version=2 cpu=3.377ms wall=3.372603ms alloc=6964696
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=raw optimize=false stage=baseline logical=8362531 physical=8388608 packed=8352754 records=113 packs=3
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=go mode=raw optimize=false cpu=53.862ms wall=53.675174ms
+2026/12/24 10:21:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=final version=0 cpu=4.802ms wall=4.261676ms alloc=6937952
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=final version=1 cpu=6.497ms wall=4.788237ms alloc=7100976
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=false stage=final version=2 cpu=5.126ms wall=3.474767ms alloc=2770392
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=raw optimize=false stage=final logical=8362531 physical=8388608 packed=8352754 records=113 packs=3
+=== RUN   TestBacklogLZ4Authority916/go/raw-true
+2026/12/24 10:21:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=baseline version=0 cpu=159.076ms wall=142.714412ms alloc=6937440
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=baseline version=1 cpu=14.083ms wall=11.912571ms alloc=2906672
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=baseline version=2 cpu=80.527ms wall=76.972575ms alloc=2771600
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=raw optimize=true stage=baseline logical=8362531 physical=8388608 packed=8352754 records=113 packs=3
+    zeros3_backlog_lz4authority916_test.go:299: plan916 family=go mode=raw options=9 applied=2 retired=0 written=3036316 cpu=4.744868s wall=4.09718545s
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=raw version=0 form=1 depth=0
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=raw version=1 form=3 depth=2
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=raw version=2 form=3 depth=1
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=go mode=raw optimize=true cpu=22.331ms wall=22.129882ms
+2026/12/24 10:21:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=final version=0 cpu=10.147ms wall=5.817276ms alloc=6706432
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=final version=1 cpu=168.775ms wall=89.673776ms alloc=27788248
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=raw optimize=true stage=final version=2 cpu=60.331ms wall=34.08037ms alloc=13059680
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=raw optimize=true stage=final logical=6514568 physical=6578176 packed=5766172 records=150 packs=3
+=== RUN   TestBacklogLZ4Authority916/go/canonical-false
+2026/12/24 10:21:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=baseline version=0 cpu=86.397ms wall=80.242057ms alloc=135908192
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=baseline version=1 cpu=101.378ms wall=88.589924ms alloc=133806576
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=baseline version=2 cpu=95.239ms wall=83.427323ms alloc=129931616
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=canonical optimize=false stage=baseline logical=1892255 physical=1941504 packed=1878748 records=143 packs=4
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=go mode=canonical optimize=false cpu=904µs wall=885.948µs
+2026/12/24 10:21:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=final version=0 cpu=98.57ms wall=87.008356ms alloc=135625576
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=final version=1 cpu=86.056ms wall=78.118369ms alloc=133741264
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=false stage=final version=2 cpu=103.777ms wall=91.660832ms alloc=130004816
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=canonical optimize=false stage=final logical=1892255 physical=1941504 packed=1878748 records=143 packs=4
+=== RUN   TestBacklogLZ4Authority916/go/canonical-true
+2026/12/24 10:21:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=baseline version=0 cpu=83.236ms wall=77.269427ms alloc=135887248
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=baseline version=1 cpu=94.228ms wall=87.564795ms alloc=133925760
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=baseline version=2 cpu=88.857ms wall=80.831953ms alloc=129930672
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=canonical optimize=true stage=baseline logical=1892255 physical=1941504 packed=1878748 records=143 packs=4
+    zeros3_backlog_lz4authority916_test.go:299: plan916 family=go mode=canonical options=9 applied=2 retired=0 written=26367 cpu=651.779ms wall=446.967579ms
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=canonical version=0 form=3 depth=2
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=canonical version=1 form=1 depth=0
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=go mode=canonical version=2 form=3 depth=1
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=go mode=canonical optimize=true cpu=2.061567s wall=1.942916769s
+2026/12/24 10:21:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=final version=0 cpu=156.544ms wall=122.394257ms alloc=146985800
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=final version=1 cpu=178.147ms wall=151.929044ms alloc=143675960
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=go mode=canonical optimize=true stage=final version=2 cpu=84.509ms wall=77.086362ms alloc=133796608
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=go mode=canonical optimize=true stage=final logical=2191930 physical=2273280 packed=1731328 records=73 packs=3
+=== RUN   TestBacklogLZ4Authority916/elf
+=== RUN   TestBacklogLZ4Authority916/elf/raw-false
+2026/12/24 10:21:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=baseline version=0 cpu=6.679ms wall=6.673329ms alloc=7741904
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=baseline version=1 cpu=19.777ms wall=18.558528ms alloc=12370472
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=baseline version=2 cpu=3.405ms wall=3.39066ms alloc=3095936
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=raw optimize=false stage=baseline logical=9053202 physical=9080832 packed=9042312 records=143 packs=3
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=elf mode=raw optimize=false cpu=26.554ms wall=26.45914ms
+2026/12/24 10:21:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=final version=0 cpu=6.296ms wall=6.263871ms alloc=7742416
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=final version=1 cpu=16.168ms wall=15.052854ms alloc=12370472
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=false stage=final version=2 cpu=13.236ms wall=9.497594ms alloc=7290240
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=raw optimize=false stage=final logical=9053202 physical=9080832 packed=9042312 records=143 packs=3
+=== RUN   TestBacklogLZ4Authority916/elf/raw-true
+2026/12/24 10:21:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=baseline version=0 cpu=6.344ms wall=5.151921ms alloc=7741888
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=baseline version=1 cpu=15.425ms wall=14.30241ms alloc=12370456
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=baseline version=2 cpu=4.926ms wall=3.826258ms alloc=3095920
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=raw optimize=true stage=baseline logical=9053202 physical=9080832 packed=9042312 records=143 packs=3
+    zeros3_backlog_lz4authority916_test.go:299: plan916 family=elf mode=raw options=9 applied=2 retired=0 written=3559208 cpu=5.769774s wall=5.007419178s
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=elf mode=raw version=0 form=3 depth=1
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=elf mode=raw version=1 form=1 depth=0
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=elf mode=raw version=2 form=3 depth=1
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=elf mode=raw optimize=true cpu=17.611ms wall=14.518968ms
+2026/12/24 10:22:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=final version=0 cpu=180.996ms wall=108.08045ms alloc=22058656
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=final version=1 cpu=13.541ms wall=8.25004ms alloc=10821344
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=raw optimize=true stage=final version=2 cpu=49.989ms wall=29.420493ms alloc=13170232
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=raw optimize=true stage=final logical=6701872 physical=6766592 packed=6015468 records=178 packs=3
+=== RUN   TestBacklogLZ4Authority916/elf/canonical-false
+2026/12/24 10:22:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=baseline version=0 cpu=137.559ms wall=124.368568ms alloc=129891416
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=baseline version=1 cpu=94.35ms wall=79.649889ms alloc=112940728
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=baseline version=2 cpu=83.91ms wall=76.579372ms alloc=111249928
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=canonical optimize=false stage=baseline logical=4541775 physical=4591616 packed=4527152 records=220 packs=5
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=elf mode=canonical optimize=false cpu=915µs wall=920.38µs
+2026/12/24 10:22:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=final version=0 cpu=206.003ms wall=193.677174ms alloc=130213576
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=final version=1 cpu=90.904ms wall=85.210372ms alloc=112940712
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=false stage=final version=2 cpu=93.442ms wall=84.731619ms alloc=111634328
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=canonical optimize=false stage=final logical=4541775 physical=4591616 packed=4527152 records=220 packs=5
+=== RUN   TestBacklogLZ4Authority916/elf/canonical-true
+2026/12/24 10:22:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=baseline version=0 cpu=146.763ms wall=131.235719ms alloc=129991000
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=baseline version=1 cpu=115.982ms wall=99.400548ms alloc=113015152
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=baseline version=2 cpu=97.461ms wall=109.048454ms alloc=111633568
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=canonical optimize=true stage=baseline logical=4541775 physical=4591616 packed=4527152 records=220 packs=5
+    zeros3_backlog_lz4authority916_test.go:299: plan916 family=elf mode=canonical options=9 applied=1 retired=0 written=280140 cpu=4.899286s wall=3.331357272s
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=elf mode=canonical version=1 form=3 depth=1
+    zeros3_backlog_lz4authority916_test.go:308: root916 family=elf mode=canonical version=2 form=1 depth=0
+    zeros3_backlog_lz4authority916_test.go:315: finish916 family=elf mode=canonical optimize=true cpu=147.853ms wall=140.666781ms
+2026/12/24 10:22:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=final version=0 cpu=95.622ms wall=86.491287ms alloc=130000520
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=final version=1 cpu=96.465ms wall=75.303164ms alloc=121969360
+    zeros3_backlog_lz4authority916_test.go:268: read916 family=elf mode=canonical optimize=true stage=final version=2 cpu=77.594ms wall=67.916578ms alloc=113646512
+    zeros3_backlog_lz4authority916_test.go:232: authority916 family=elf mode=canonical optimize=true stage=final logical=5441778 physical=5521408 packed=4718961 records=235 packs=6
+--- PASS: TestBacklogLZ4Authority916 (42.00s)
+    --- PASS: TestBacklogLZ4Authority916/go (15.10s)
+        --- PASS: TestBacklogLZ4Authority916/go/raw-false (0.29s)
+        --- PASS: TestBacklogLZ4Authority916/go/raw-true (4.84s)
+        --- PASS: TestBacklogLZ4Authority916/go/canonical-false (3.42s)
+        --- PASS: TestBacklogLZ4Authority916/go/canonical-true (5.80s)
+    --- PASS: TestBacklogLZ4Authority916/elf (26.91s)
+        --- PASS: TestBacklogLZ4Authority916/elf/raw-false (1.04s)
+        --- PASS: TestBacklogLZ4Authority916/elf/raw-true (6.89s)
+        --- PASS: TestBacklogLZ4Authority916/elf/canonical-false (5.84s)
+        --- PASS: TestBacklogLZ4Authority916/elf/canonical-true (11.01s)
+PASS

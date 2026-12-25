@@ -1,0 +1,73 @@
+=== RUN   TestBacklogStemZstd920
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos1-1.zspy frames=128 explicit=false raw=218359 plain=4194304 skeleton=4821 units=28661 fallback=0 parseCPU=145.566ms parseWall=111.330117ms rawSHA=347aa43e5ef7d7236fe497e8f5e59f57ad791c7fc8c78fa5ad86cf906646e3dd plainSHA=e39a52b1310823307a6d351ec5336bc9344e689b293c9c760b6e07cdc13677ca
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos1-1.zspy frames=128 explicit=true raw=218359 plain=4194304 skeleton=4821 units=47395 fallback=0 parseCPU=50.818ms parseWall=40.679177ms rawSHA=347aa43e5ef7d7236fe497e8f5e59f57ad791c7fc8c78fa5ad86cf906646e3dd plainSHA=e39a52b1310823307a6d351ec5336bc9344e689b293c9c760b6e07cdc13677ca
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos5-1.zspy frames=128 explicit=false raw=218499 plain=4194304 skeleton=4887 units=28695 fallback=0 parseCPU=136.876ms parseWall=112.41779ms rawSHA=b0c73a543e6e4ae815a36a489a1dfbc75213ea09d144b3ed7a08530a21508c7e plainSHA=5ce81609ddbe282502430715f54b6779426d76c6230848c248220c521f2163b1
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos5-1.zspy frames=128 explicit=true raw=218499 plain=4194304 skeleton=4887 units=47721 fallback=0 parseCPU=33.339ms parseWall=30.71289ms rawSHA=b0c73a543e6e4ae815a36a489a1dfbc75213ea09d144b3ed7a08530a21508c7e plainSHA=5ce81609ddbe282502430715f54b6779426d76c6230848c248220c521f2163b1
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos6-1.zspy frames=128 explicit=false raw=217396 plain=4194304 skeleton=4822 units=29084 fallback=0 parseCPU=111.781ms parseWall=96.935853ms rawSHA=c9555a2d58a754c23e700cbb96f0a936051709f745afaf35e03cb73815914bdf plainSHA=803ae0694cef478998fa0988d50adb28f02ebd3234fbd7c22b746c7cb4898f22
+    zeros3_backlog_stemzstd920_test.go:184: source920 name=pos6-1.zspy frames=128 explicit=true raw=217396 plain=4194304 skeleton=4822 units=48447 fallback=0 parseCPU=25.879ms parseWall=24.757671ms rawSHA=c9555a2d58a754c23e700cbb96f0a936051709f745afaf35e03cb73815914bdf plainSHA=803ae0694cef478998fa0988d50adb28f02ebd3234fbd7c22b746c7cb4898f22
+=== RUN   TestBacklogStemZstd920/0
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemzstd920_test.go:265: store920 mode=0 packbytes=653812 logical=659904 allocated=684032 records=11
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=0 rep=0 cpu=526µs wall=527.927µs alloc=780880 stored=217137 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=0 rep=1 cpu=782µs wall=407.125µs alloc=454744 stored=217137 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=0 rep=2 cpu=288µs wall=151.188µs alloc=222120 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=1 rep=0 cpu=514µs wall=409.158µs alloc=495840 stored=218563 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=1 rep=1 cpu=720µs wall=406.043µs alloc=720784 stored=218563 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=1 rep=2 cpu=71µs wall=69.184µs alloc=222120 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=2 rep=0 cpu=721µs wall=431.732µs alloc=496536 stored=217460 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=2 rep=1 cpu=513µs wall=412.553µs alloc=727568 stored=217460 calls=1
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=0 ver=2 rep=2 cpu=71µs wall=68.604µs alloc=221928 stored=0 calls=0
+=== RUN   TestBacklogStemZstd920/1
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemzstd920_test.go:265: store920 mode=1 packbytes=655915 logical=664793 allocated=716800 records=42
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=0 rep=0 cpu=31.369ms wall=28.482792ms alloc=48393912 stored=218138 calls=9
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=0 rep=1 cpu=38.69ms wall=33.696887ms alloc=50864664 stored=218108 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=0 rep=2 cpu=22.393ms wall=19.56754ms alloc=45861792 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=1 rep=0 cpu=34.302ms wall=30.466523ms alloc=47799496 stored=217840 calls=7
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=1 rep=1 cpu=45.857ms wall=36.702087ms alloc=50015056 stored=217840 calls=7
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=1 rep=2 cpu=26.317ms wall=22.818852ms alloc=45936296 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=2 rep=0 cpu=29.219ms wall=25.709157ms alloc=48207200 stored=217383 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=2 rep=1 cpu=28.523ms wall=26.318864ms alloc=50948688 stored=217383 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=1 ver=2 rep=2 cpu=22.155ms wall=20.564592ms alloc=45875168 stored=0 calls=0
+=== RUN   TestBacklogStemZstd920/2
+2026/12/24 10:27:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemzstd920_test.go:265: store920 mode=2 packbytes=709500 logical=718310 allocated=770048 records=41
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=0 rep=0 cpu=35.224ms wall=27.014244ms alloc=10587776 stored=235602 calls=9
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=0 rep=1 cpu=33.266ms wall=31.840519ms alloc=13240320 stored=235572 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=0 rep=2 cpu=14.06ms wall=12.790845ms alloc=8117968 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=1 rep=0 cpu=22.568ms wall=21.667032ms alloc=10058128 stored=235786 calls=7
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=1 rep=1 cpu=22.372ms wall=21.202225ms alloc=12325648 stored=235786 calls=7
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=1 rep=2 cpu=13.855ms wall=12.665896ms alloc=8188136 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=2 rep=0 cpu=23.098ms wall=21.910704ms alloc=10518016 stored=235610 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=2 rep=1 cpu=41.433ms wall=39.139278ms alloc=13310456 stored=235610 calls=8
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=2 ver=2 rep=2 cpu=11.077ms wall=10.990971ms alloc=8127472 stored=0 calls=0
+=== RUN   TestBacklogStemZstd920/3
+2026/12/24 10:27:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:27:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_stemzstd920_test.go:265: store920 mode=3 packbytes=679669 logical=688799 allocated=745472 records=49
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=0 rep=0 cpu=42.828ms wall=39.869544ms alloc=58997184 stored=240658 calls=6
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=0 rep=1 cpu=38.152ms wall=34.042423ms alloc=62568128 stored=240628 calls=5
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=0 rep=2 cpu=44.464ms wall=38.689801ms alloc=52289008 stored=92358 calls=2
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=1 rep=0 cpu=39.852ms wall=38.491452ms alloc=60782184 stored=217791 calls=5
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=1 rep=1 cpu=46.977ms wall=42.407687ms alloc=63536064 stored=217791 calls=5
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=1 rep=2 cpu=30.826ms wall=27.042731ms alloc=50130792 stored=0 calls=0
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=2 rep=0 cpu=42.625ms wall=39.836915ms alloc=52962272 stored=218302 calls=6
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=2 rep=1 cpu=44.115ms wall=41.411483ms alloc=55180888 stored=218302 calls=6
+    zeros3_backlog_stemzstd920_test.go:307: read920 mode=3 ver=2 rep=2 cpu=25.221ms wall=23.695276ms alloc=50069456 stored=0 calls=0
+--- PASS: TestBacklogStemZstd920 (6.99s)
+    --- PASS: TestBacklogStemZstd920/0 (0.14s)
+    --- PASS: TestBacklogStemZstd920/1 (1.18s)
+    --- PASS: TestBacklogStemZstd920/2 (1.96s)
+    --- PASS: TestBacklogStemZstd920/3 (2.26s)
+PASS

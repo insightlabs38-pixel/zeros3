@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -174490,6 +174490,9 @@
+ 		return err
+ 	}
+ 	var content []byte
++	var frameBytes int
++	stream := stream913 && d.indep
++	h := newXXH913(0)
+ 	var lr hcLz4z3_linkRun
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+@@ -174511,7 +174514,7 @@
+ 			}
+ 			r.i += k
+ 		}
+-		if int64(len(content))+int64(n) > int64(lim.MaxDecoded) {
++		if int64(frameBytes)+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+ 		p := make([]byte, n)
+@@ -174521,8 +174524,13 @@
+ 		var blk []byte
+ 		sz := uint32(n)
+ 		start := len(content)
+-		content = append(content, p...)
+-		lr.ends = append(lr.ends, len(content))
++		frameBytes += len(p)
++		if stream {
++			if d.ccks { h.add(p) }
++		} else {
++			content = append(content, p...)
++			lr.ends = append(lr.ends, len(content))
++		}
+ 		if tag[0]&1 != 0 {
+ 			blk, sz = p, uint32(n)|0x80000000
+ 		} else {
+@@ -174587,7 +174595,7 @@
+ 	var c uint32
+ 	switch ck[0] {
+ 	case 1:
+-		c = hcLz4z3XXH32(content, 0)
++		if stream { c=h.sum32() } else { c = hcLz4z3XXH32(content, 0) }
+ 	case 2:
+ 		e, err := r.take(4)
+ 		if err != nil {

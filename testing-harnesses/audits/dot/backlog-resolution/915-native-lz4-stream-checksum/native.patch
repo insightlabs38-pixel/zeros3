@@ -1,0 +1,135 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "dade62196e15e561638c10b3d890efb21b6f2661749e19e317e6c36caef4a275"
+ 
+ // END rgProducerSource
+ 
+@@ -174490,6 +174490,14 @@
+ 		return err
+ 	}
+ 	var content []byte
++	// Independent frames need only a running content checksum, not a
++	// concatenated copy of every decoded block. Linked predictor histories
++	// continue to use the original frame buffer and block boundaries.
++	var independentBytes int
++	var digest hcLz4z3XXH32Stream
++	if d.indep && d.ccks {
++		digest = newHcLz4z3XXH32Stream(0)
++	}
+ 	var lr hcLz4z3_linkRun
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+@@ -174511,7 +174519,11 @@
+ 			}
+ 			r.i += k
+ 		}
+-		if int64(len(content))+int64(n) > int64(lim.MaxDecoded) {
++		frameBytes := len(content)
++		if d.indep {
++			frameBytes = independentBytes
++		}
++		if int64(frameBytes)+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+ 		p := make([]byte, n)
+@@ -174521,8 +174533,15 @@
+ 		var blk []byte
+ 		sz := uint32(n)
+ 		start := len(content)
+-		content = append(content, p...)
+-		lr.ends = append(lr.ends, len(content))
++		if d.indep {
++			independentBytes += len(p)
++			if d.ccks {
++				digest.add(p)
++			}
++		} else {
++			content = append(content, p...)
++			lr.ends = append(lr.ends, len(content))
++		}
+ 		if tag[0]&1 != 0 {
+ 			blk, sz = p, uint32(n)|0x80000000
+ 		} else {
+@@ -174587,7 +174606,11 @@
+ 	var c uint32
+ 	switch ck[0] {
+ 	case 1:
+-		c = hcLz4z3XXH32(content, 0)
++		if d.indep {
++			c = digest.sum32()
++		} else {
++			c = hcLz4z3XXH32(content, 0)
++		}
+ 	case 2:
+ 		e, err := r.take(4)
+ 		if err != nil {
+@@ -175869,6 +175892,64 @@
+ 	hcLz4z3_p32e = 374761393
+ )
+ 
++// hcLz4z3XXH32Stream computes the same XXH32 value across arbitrary
++// payload boundaries, retaining four stripe accumulators and one short tail.
++type hcLz4z3XXH32Stream struct {
++	v     [4]uint32
++	seed  uint32
++	total uint64
++	tail  [16]byte
++	n     int
++}
++
++func newHcLz4z3XXH32Stream(seed uint32) hcLz4z3XXH32Stream {
++	return hcLz4z3XXH32Stream{seed: seed, v: [4]uint32{seed + hcLz4z3_p32a + hcLz4z3_p32b, seed + hcLz4z3_p32b, seed, seed - hcLz4z3_p32a}}
++}
++func (h *hcLz4z3XXH32Stream) stripe(p []byte) {
++	for i := 0; i < 4; i++ {
++		h.v[i] = bits.RotateLeft32(h.v[i]+binary.LittleEndian.Uint32(p[4*i:])*hcLz4z3_p32b, 13) * hcLz4z3_p32a
++	}
++}
++func (h *hcLz4z3XXH32Stream) add(p []byte) {
++	h.total += uint64(len(p))
++	if h.n != 0 {
++		n := copy(h.tail[h.n:], p)
++		h.n += n
++		p = p[n:]
++		if h.n < 16 {
++			return
++		}
++		h.stripe(h.tail[:])
++		h.n = 0
++	}
++	for len(p) >= 16 {
++		h.stripe(p[:16])
++		p = p[16:]
++	}
++	h.n = copy(h.tail[:], p)
++}
++func (h *hcLz4z3XXH32Stream) sum32() uint32 {
++	x := h.seed + hcLz4z3_p32e
++	if h.total >= 16 {
++		x = bits.RotateLeft32(h.v[0], 1) + bits.RotateLeft32(h.v[1], 7) + bits.RotateLeft32(h.v[2], 12) + bits.RotateLeft32(h.v[3], 18)
++	}
++	x += uint32(h.total)
++	b := h.tail[:h.n]
++	for len(b) >= 4 {
++		x = bits.RotateLeft32(x+binary.LittleEndian.Uint32(b)*hcLz4z3_p32c, 17) * hcLz4z3_p32d
++		b = b[4:]
++	}
++	for _, c := range b {
++		x = bits.RotateLeft32(x+uint32(c)*hcLz4z3_p32e, 11) * hcLz4z3_p32a
++	}
++	x ^= x >> 15
++	x *= hcLz4z3_p32b
++	x ^= x >> 13
++	x *= hcLz4z3_p32c
++	x ^= x >> 16
++	return x
++}
++
+ // XXH32 is the xxHash 32-bit digest (LZ4 frame header, block and content checksums).
+ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
+ 	n := len(b)

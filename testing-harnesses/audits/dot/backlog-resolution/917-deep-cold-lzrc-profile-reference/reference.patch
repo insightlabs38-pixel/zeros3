@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12640,6 +12640,7 @@
+ 
+ func newLZRCEncoder() *lzrcEncoder {
+ 	e := &lzrcEncoder{Depth: 16, Nice: 48}
++	if depth917 == 1 { e.Depth = 24 } else if depth917 == 2 { e.Depth, e.Nice = 32, 64 }
+ 	for i := range e.dictHeads {
+ 		e.dictHeads[i] = make([]int32, lzrcHashLen)
+ 	}
