@@ -1,0 +1,19 @@
+=== RUN   TestBacklogKinPackedBuild1530
+=== RUN   TestBacklogKinPackedBuild1530/uniform
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=stock rep=0 bytes=63951406 ns=2277110044 alloc=458659632 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=packed rep=0 bytes=63951406 ns=943988212 alloc=70438048 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=packed rep=1 bytes=63951406 ns=733586489 alloc=70438016 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=stock rep=1 bytes=63951406 ns=2071712900 alloc=458659616 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=stock rep=2 bytes=63951406 ns=1980932603 alloc=458659616 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=uniform arm=packed rep=2 bytes=63951406 ns=810307216 alloc=70438016 sha=11e5d84473a6b716a7038db7fd91305b019c037e6c2aa9895700b456f48a5127 scores=8
+=== RUN   TestBacklogKinPackedBuild1530/clustered
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=stock rep=0 bytes=33572725 ns=2139803235 alloc=304772896 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=packed rep=0 bytes=33572725 ns=1101711984 alloc=70438016 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=packed rep=1 bytes=33572725 ns=578996642 alloc=70438016 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=stock rep=1 bytes=33572725 ns=2184240804 alloc=304772896 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=stock rep=2 bytes=33572725 ns=2043809774 alloc=304772896 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+    zeros3_backlog_kin1530_test.go:53: kin1530 cohort=clustered arm=packed rep=2 bytes=33572725 ns=611816540 alloc=70438016 sha=b2b4862f9bb1e2bf47afef3ea6aacec2a653d0411808ab587e6c218ed7dfc0a5 scores=128
+--- PASS: TestBacklogKinPackedBuild1530 (19.11s)
+    --- PASS: TestBacklogKinPackedBuild1530/uniform (10.04s)
+    --- PASS: TestBacklogKinPackedBuild1530/clustered (9.07s)
+PASS

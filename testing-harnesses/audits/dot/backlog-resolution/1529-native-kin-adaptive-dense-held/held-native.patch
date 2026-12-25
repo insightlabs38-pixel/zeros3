@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156672,7 +156672,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ac63f4baa830fe69455a053ae8fb5a5f66b165fedbbab6ef1ae2a8a69d353fa"
++const rgProducerSource = "910c0c7835a72964a48b3a1b41d52535370120b0f6632ff1e6c25d2af41d004e"
+ 
+ // END rgProducerSource
+ 
+@@ -162212,6 +162212,13 @@
+ // its valid record prefix if a CRC-valid frame has a malformed tail. Spans
+ // refer to the immutable input and do not include frame headers.
+ func kinEachSpans(b []byte, fn func(k kinSketch, raw []byte), span func([]byte)) bool {
++	return kinEachSelected(b, fn, span, nil)
++}
++
++// kinEachSelected validates framing for every row, but decodes fingerprints
++// only for rows accepted by a header predicate. The predicate and callback
++// are synchronous and observe the original record order.
++func kinEachSelected(b []byte, fn func(k kinSketch, raw []byte), span func([]byte), selectRow func(kinSketch) bool) bool {
+ 	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+ 		return false
+ 	}
+@@ -162233,12 +162240,14 @@
+ 				return false
+ 			}
+ 			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+-			for i := range n {
+-				q := p[34+6*i:]
+-				fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
++			if selectRow == nil || selectRow(k) {
++				for i := range n {
++					q := p[34+6*i:]
++					fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
++				}
++				k.fps = fps[:n]
++				fn(k, p[:34+6*n])
+ 			}
+-			k.fps = fps[:n]
+-			fn(k, p[:34+6*n])
+ 			p = p[34+6*n:]
+ 		}
+ 		if span != nil && len(frame) != 0 {
+@@ -162316,7 +162325,9 @@
+ 	if err != nil {
+ 		return nil, nil
+ 	}
++	catalogRows := 0
+ 	kinEach(b, func(k kinSketch, _ []byte) {
++		catalogRows++
+ 		if _, ok := mine[k.sha]; ok {
+ 			mine[k.sha] = true
+ 		}
+@@ -162363,7 +162374,7 @@
+ 			}
+ 		})
+ 	}
+-	kinEach(b, func(k kinSketch, _ []byte) {
++	consume := func(k kinSketch, _ []byte) {
+ 		i, out := outs[k.sha]
+ 		if !out && !mine[k.sha] {
+ 			return // gone
+@@ -162381,7 +162392,19 @@
+ 				found[a] = found[a][:min(len(found[a]), kinBases)]
+ 			}
+ 		})
+-	})
++	}
++	// A dense catalog is cheaper to decode in its normal streaming path.
++	// The number of distinct live/outside plus modeled contents is a
++	// conservative admission hint for sparse selection. Both paths validate
++	// every frame and count exactly the same current candidate fingerprints.
++	if catalogRows > 0 && len(outs)+len(mine) <= catalogRows/2 {
++		kinEachSelected(b, consume, nil, func(k kinSketch) bool {
++			_, out := outs[k.sha]
++			return out || mine[k.sha]
++		})
++	} else {
++		kinEach(b, consume)
++	}
+ 	var out []liveMan
+ 	var bytes int64
+ 	taken := map[int32]bool{}
