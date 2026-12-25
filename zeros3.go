@@ -30355,22 +30355,23 @@ type Store struct {
 	remoteViewFail time.Time
 	// rotSeq, rotSize: the active segment as the last pass's rotation check saw
 	// it (DF37; under maintMu), to tell a quiet segment from a growing one.
-	rotSeq     uint64
-	rotSize    int64
-	rotGain    segGain // DF85: the estimate for rotSeq/rotSize (a small segment's rent rule)
-	maintOwner bool
-	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
-	retire     retireSet
-	writerLock *storeLock
-	writerRole func()         // releases this opener's share of the process's writer role
-	snapPins   map[string]int // open views per snapshot (section 15l), under snapshotMu
-	sharedOpen bool           // a read-only open beside a possibly live owner (set before replay)
-	readerLock *storeLock
-	maintRun   *maintRunner
-	heal       atomic.Pointer[healer]   // online repair (section 16k; nil: not serving)
-	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
-	prices     chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
-	sniffs     chunkPriceMemo           // optimizer: format verdicts of contents by SHA-256 (sniffRep, sniffNotModel)
+	rotSeq       uint64
+	rotSize      int64
+	rotGain      segGain // DF85: the estimate for rotSeq/rotSize (a small segment's rent rule)
+	maintOwner   bool
+	openedAt     time.Time // a maintainer is the only writer: older staging files are orphans
+	retire       retireSet
+	writerLock   *storeLock
+	writerRole   func()         // releases this opener's share of the process's writer role
+	snapPins     map[string]int // open views per snapshot (section 15l), under snapshotMu
+	writingEnded bool           // endWriting ran (Close, or a live handoff)
+	sharedOpen   bool           // a read-only open beside a possibly live owner (set before replay)
+	readerLock   *storeLock
+	maintRun     *maintRunner
+	heal         atomic.Pointer[healer]   // online repair (section 16k; nil: not serving)
+	optQ         atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
+	prices       chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
+	sniffs       chunkPriceMemo           // optimizer: format verdicts of contents by SHA-256 (sniffRep, sniffNotModel)
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -38442,6 +38443,39 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
 
 // Close releases the store's open file handles.
 func (s *Store) Close() error {
+	defer s.fds.close()
+	defer closeRemoteStore(s.root) // the page cache and client live with the open store
+	if s.locRuns != nil {
+		defer s.locRuns.close()
+	}
+	if s.ordinalLocatorFile != nil {
+		defer s.ordinalLocatorFile.Close()
+	}
+	err := s.endWriting()
+	s.mu.Lock()
+	if g := s.ns.gen; g != nil {
+		s.ns.gen, s.ns.obj, s.ns.hist = nil, nil, nil
+		g.release() // readers still inside a view hold their own references
+	}
+	if s.ns.damaged == nil {
+		s.ns.damaged = errStoreClosed
+	}
+	s.mu.Unlock()
+	s.dumpReadCacheStats()
+	s.releaseWriter()
+	return err
+}
+
+// endWriting ends every background job and closes the journal and the segment
+// writer, which settles both. Reads go on: they need neither, and nothing
+// changes the directory any more. The locks stay until releaseWriter. No
+// operation that writes may be running or start later; Close and a live
+// handoff (section 13g4) see to that.
+func (s *Store) endWriting() error {
+	if s.writingEnded {
+		return nil
+	}
+	s.writingEnded = true
 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
 	s.foldStop.Store(true)
 	s.stopMaintenance()
@@ -38452,14 +38486,6 @@ func (s *Store) Close() error {
 		s.maintMu.Unlock()
 	}
 	s.locMergeStop()
-	defer s.fds.close()
-	defer closeRemoteStore(s.root) // the page cache and client live with the open store
-	if s.locRuns != nil {
-		defer s.locRuns.close()
-	}
-	if s.ordinalLocatorFile != nil {
-		defer s.ordinalLocatorFile.Close()
-	}
 	// Under mu, so no consolidation can start after the wait below begins; a
 	// running one stops at its next check and restores its overlay.
 	s.mu.Lock()
@@ -38471,21 +38497,15 @@ func (s *Store) Close() error {
 	s.prefixClosed.Store(true)
 	s.mu.Unlock()
 	s.prefixWG.Wait()
-	s.mu.Lock()
-	if g := s.ns.gen; g != nil {
-		s.ns.gen, s.ns.obj, s.ns.hist = nil, nil, nil
-		g.release() // readers still inside a view hold their own references
-	}
-	if s.ns.damaged == nil {
-		s.ns.damaged = errStoreClosed
-	}
-	s.mu.Unlock()
 	s.repQueueStop(10 * time.Second)
-	s.dumpReadCacheStats()
 	if s.segs != nil {
 		s.segs.close()
 	}
-	err := s.journal.close()
+	return s.journal.close()
+}
+
+// releaseWriter gives up the store's locks and the process's writer role.
+func (s *Store) releaseWriter() {
 	for _, l := range []*storeLock{s.writerLock, s.readerLock} {
 		if l != nil {
 			l.release()
@@ -38495,7 +38515,6 @@ func (s *Store) Close() error {
 		s.writerRole()
 	}
 	s.writerLock, s.readerLock, s.writerRole = nil, nil, nil
-	return err
 }
 
 // CreateBucket makes a bucket durably visible. It is idempotent: creating
@@ -80154,9 +80173,16 @@ type HandoffReport struct {
 	AlreadyDone     bool   `json:"already_done,omitempty"`
 	// TierLinks are tier roots that were links to other mounts in the source.
 	TierLinks []string `json:"tier_links_flattened,omitempty"`
-	SealMs    float64  `json:"seal_ms,omitempty"`
-	CopyMs    float64  `json:"copy_ms,omitempty"`
-	VerifyMs  float64  `json:"verify_ms,omitempty"`
+	// A live move (section 13g4): ProvenAheadBytes of VerifiedBytes were read
+	// back while clients still wrote, WritePauseMs is how long writes then waited.
+	Rounds           int     `json:"rounds,omitempty"`
+	ProvenAheadBytes int64   `json:"proven_ahead_bytes,omitempty"`
+	WritePauseMs     float64 `json:"write_pause_ms,omitempty"`
+	OpenMs           float64 `json:"open_ms,omitempty"`
+
+	SealMs   float64 `json:"seal_ms,omitempty"`
+	CopyMs   float64 `json:"copy_ms,omitempty"`
+	VerifyMs float64 `json:"verify_ms,omitempty"`
 }
 
 func (r *HandoffReport) from(h *handoffRecord) {
@@ -80226,6 +80252,13 @@ func handoffSeal(src string) (*handoffRecord, error) {
 		return nil, fmt.Errorf("the store is open in another process: %w", err)
 	}
 	defer writer.release()
+	return handoffRecordSeal(src, storeID, h)
+}
+
+// handoffRecordSeal writes the seal and its fence over h, an earlier handoff's
+// record or nil. The caller has settled the store and holds its lock and its
+// writer lock.
+func handoffRecordSeal(src, storeID string, h *handoffRecord) (_ *handoffRecord, err error) {
 	n := &handoffRecord{Version: handoffVersion, State: handoffSealed, StoreID: storeID, ID: randomHex(16), Source: src,
 		Created: time.Now().UTC().Format(time.RFC3339Nano)}
 	if n.Dev, n.Ino, err = rootBinding(src); err != nil {
@@ -80285,19 +80318,24 @@ func HandoffCancel(root string, confirmOnly bool) (rep HandoffReport, err error)
 	if err := h.bound(src); err != nil && !confirmOnly {
 		return rep, fmt.Errorf("%w; if it is the only copy, cancel with -confirm-only-copy", err)
 	}
-	if err := setHandoffFence(src, false); err != nil {
-		return rep, err
-	}
-	fireTestHook(hookHandoffUnfenced)
 	rep.from(h)
 	rep.State = "cancelled"
+	return rep, handoffUnseal(src, h)
+}
+
+// handoffUnseal puts back what the seal h replaced.
+func handoffUnseal(src string, h *handoffRecord) error {
+	if err := setHandoffFence(src, false); err != nil {
+		return err
+	}
+	fireTestHook(hookHandoffUnfenced)
 	if h.Previous != nil {
-		return rep, writeHandoffBytes(src, h.Previous)
+		return writeHandoffBytes(src, h.Previous)
 	}
 	if err := os.Remove(filepath.Join(src, handoffName)); err != nil {
-		return rep, err
+		return err
 	}
-	return rep, syncDir(src)
+	return syncDir(src)
 }
 
 // HandoffStatus reads a directory's record, without any lock.
@@ -80324,6 +80362,7 @@ type handoffFile struct {
 	mtime time.Time
 	sum   [32]byte // other files: SHA-256 of the source's bytes
 	data  []byte   // FORMAT.json: the bytes to stage
+	seen  bool     // staged and proven earlier in this move, and unchanged since
 }
 
 // handoffPackID is the id in a pack file's store path, or "".
@@ -80341,13 +80380,15 @@ func handoffPackID(rel string) string {
 
 // handoffList lists the store's tree under the DF119 capture's rules: regular
 // files and directories, a tier root may be a link, anything else refuses. With
-// packsOnly (a serving source) it lists the pack directories, where a file
-// may be gone again.
-func handoffList(src string, packsOnly bool) (files []handoffFile, dirs, links []string, err error) {
+// packsOnly it lists the pack directories. In a serving source a listed file may
+// be gone again.
+func handoffList(src string, packsOnly, serving bool) (files []handoffFile, dirs, links []string, err error) {
 	var walk func(rel string) error
 	walk = func(rel string) error {
 		ents, err := os.ReadDir(filepath.Join(src, rel))
-		if err != nil {
+		if serving && errors.Is(err, fs.ErrNotExist) {
+			return nil
+		} else if err != nil {
 			return err
 		}
 		for _, e := range ents {
@@ -80362,7 +80403,7 @@ func handoffList(src string, packsOnly bool) (files []handoffFile, dirs, links [
 				continue
 			}
 			fi, err := e.Info()
-			if packsOnly && errors.Is(err, fs.ErrNotExist) {
+			if serving && errors.Is(err, fs.ErrNotExist) {
 				continue
 			} else if err != nil {
 				return err
@@ -80506,8 +80547,12 @@ func handoffHash(path string, size int64, buf *[]byte) (sum [32]byte, err error)
 
 // handoffTransfer brings the staged file for f to the source's bytes: a staged
 // file that already matches is kept, anything else is written again and fsynced.
-func handoffTransfer(src, stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
+func handoffTransfer(src, stage string, f *handoffFile, buf []byte, rep *HandoffReport, seen *handoffSeen) error {
 	from, to := filepath.Join(src, f.rel), filepath.Join(stage, f.rel)
+	if seen.proven(f, from, to) {
+		atomic.AddInt64(&rep.ReusedBytes, f.size)
+		return nil
+	}
 	fi, err := os.Lstat(to)
 	staged := err == nil && fi.Mode().IsRegular() && fi.Size() == f.size
 	switch {
@@ -80583,6 +80628,10 @@ func handoffAttrs(path string, f *handoffFile) error {
 // handoffProve reads a staged file back in full, from the device where the
 // kernel takes the advice to drop its (clean, fsynced) cached pages.
 func handoffProve(stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
+	if f.seen {
+		atomic.AddInt64(&rep.ProvenAheadBytes, f.size)
+		return nil
+	}
 	p := filepath.Join(stage, f.rel)
 	atomic.AddInt64(&rep.VerifiedBytes, f.size)
 	if d, err := os.Open(p); err == nil {
@@ -80633,32 +80682,42 @@ func handoffStage(stage, src, dest, storeID string) (*handoffRecord, error) {
 	return h, syncDir(filepath.Dir(stage))
 }
 
+// handoffPaths resolves both directories of a move; dest need not exist, its
+// parent is created.
+func handoffPaths(source, dest string) (string, string, error) {
+	src, err := handoffPath(source)
+	if err != nil {
+		return "", "", err
+	}
+	if _, err := os.Stat(filepath.Join(src, "FORMAT.json")); err != nil {
+		return "", "", fmt.Errorf("%s is not a store: %w", src, err)
+	}
+	if dest, err = filepath.Abs(dest); err != nil {
+		return "", "", err
+	}
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		return "", "", err
+	}
+	parent, err := handoffPath(filepath.Dir(dest))
+	if err != nil {
+		return "", "", err
+	}
+	dest = filepath.Join(parent, filepath.Base(dest))
+	if rel, err := filepath.Rel(src, dest); err != nil || rel == "." || rel != ".." && !strings.HasPrefix(rel, "../") {
+		return "", "", errors.New("the destination must be outside the source store")
+	}
+	return src, dest, nil
+}
+
 // HandoffMove hands the store at source to dest, a new directory beside a
 // staging directory dest+".handoff". With prepareOnly it only copies packs
 // ahead of time, from a source that may be serving.
 func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err error) {
-	src, err := handoffPath(source)
+	src, dest, err := handoffPaths(source, dest)
 	if err != nil {
 		return rep, err
 	}
-	if _, err := os.Stat(filepath.Join(src, "FORMAT.json")); err != nil {
-		return rep, fmt.Errorf("%s is not a store: %w", src, err)
-	}
-	if dest, err = filepath.Abs(dest); err != nil {
-		return rep, err
-	}
-	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-		return rep, err
-	}
-	parent, err := handoffPath(filepath.Dir(dest))
-	if err != nil {
-		return rep, err
-	}
-	dest = filepath.Join(parent, filepath.Base(dest))
 	stage := dest + handoffStageSuffix
-	if rel, err := filepath.Rel(src, dest); err != nil || rel == "." || rel != ".." && !strings.HasPrefix(rel, "../") {
-		return rep, errors.New("the destination must be outside the source store")
-	}
 	l, err := handoffLock(src)
 	if err != nil {
 		return rep, err
@@ -80698,7 +80757,7 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	if err != nil {
 		return rep, err
 	}
-	files, dirs, _, err := handoffList(src, prepareOnly)
+	files, dirs, _, err := handoffList(src, prepareOnly, prepareOnly)
 	if err != nil {
 		return rep, err
 	}
@@ -80712,8 +80771,18 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	if h, err = handoffSeal(src); err != nil {
 		return rep, err
 	}
+	sealMs := msSince(start)
+	rep, err = handoffCommit(src, dest, stage, st, h, nil)
+	rep.SealMs = sealMs
+	return rep, err
+}
+
+// handoffCommit copies what the staging directory st lacks of the store sealed
+// by h, proves the copy, commits and publishes it. Files that seen vouches for
+// are not read again.
+func handoffCommit(src, dest, stage string, st, h *handoffRecord, seen *handoffSeen) (rep HandoffReport, err error) {
 	rep.from(h)
-	rep.Dest, rep.SealMs = dest, msSince(start)
+	rep.Dest = dest
 	fail := func(err error) (HandoffReport, error) {
 		return rep, fmt.Errorf("%w; nothing was handed off: %s is sealed and still owns the store (rerun, or `zeros3 handoff cancel`)", err, src)
 	}
@@ -80725,8 +80794,9 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	}
 	defer writer.release()
 
-	start = time.Now()
-	files, dirs, rep.TierLinks, err = handoffList(src, false)
+	start := time.Now()
+	files, dirs, links, err := handoffList(src, false, false)
+	rep.TierLinks = links
 	if err != nil {
 		return fail(err)
 	}
@@ -80747,7 +80817,7 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	if err := handoffTree(src, stage, files, dirs); err != nil {
 		return fail(err)
 	}
-	if err := handoffEach(files, func(f *handoffFile, buf []byte) error { return handoffTransfer(src, stage, f, buf, &rep) }); err != nil {
+	if err := handoffEach(files, func(f *handoffFile, buf []byte) error { return handoffTransfer(src, stage, f, buf, &rep, seen) }); err != nil {
 		return fail(err)
 	}
 	fireTestHook(hookHandoffCopied)
@@ -80760,7 +80830,7 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 			}
 			// The staged copy went bad since it was prepared: copy it again.
 			if err = os.Remove(filepath.Join(stage, f.rel)); err == nil {
-				if err = handoffTransfer(src, stage, f, buf, &rep); err == nil {
+				if err = handoffTransfer(src, stage, f, buf, &rep, seen); err == nil {
 					err = handoffProve(stage, f, buf, &rep)
 				}
 			}
@@ -80850,7 +80920,7 @@ func handoffPrepare(src, stage string, st *handoffRecord, files []handoffFile, d
 		}
 	}
 	err = handoffEach(files, func(f *handoffFile, buf []byte) error {
-		err := handoffTransfer(src, stage, f, buf, &rep)
+		err := handoffTransfer(src, stage, f, buf, &rep, nil)
 		if err == nil {
 			err = handoffProve(stage, f, buf, &rep)
 		}
@@ -80975,6 +81045,7 @@ func handoffOpens(stage, storeID string) error {
 
 func runHandoff(args []string) {
 	usage := "usage: zeros3 handoff prepare -store DIR -dest NEWDIR   (optional; the store may be serving)\n" +
+		"       zeros3 handoff move -store DIR -dest NEWDIR -endpoint URL [-wait 10s]   (the server at URL moves its own store and goes on serving from NEWDIR)\n" +
 		"       zeros3 handoff move -store DIR -dest NEWDIR      (seals the stopped store, copies, proves, commits; rerun after an interruption)\n" +
 		"       zeros3 handoff seal -store DIR                   (read-only from now on; `serve` still serves reads)\n" +
 		"       zeros3 handoff cancel -store DIR                 (lift a seal that no move committed)\n" +
@@ -80990,6 +81061,15 @@ func runHandoff(args []string) {
 	if sub == "prepare" || sub == "move" {
 		fs.StringVar(&dest, "dest", "", "new store directory (required)")
 	}
+	var cfg syncClientConfig
+	wait := handoffDrainWait
+	if sub == "move" {
+		fs.StringVar(&cfg.Endpoint, "endpoint", "", "the server that has the store open: it moves the store while it serves reads, and writes wait for the last step only")
+		fs.StringVar(&cfg.Creds.AccessKeyID, "access-key", defaultAccessKeyID, "-endpoint: access key ID (default: AWS_ACCESS_KEY_ID)")
+		fs.StringVar(&cfg.Creds.SecretAccessKey, "secret-key", defaultSecretAccessKey, "-endpoint: secret access key (default: AWS_SECRET_ACCESS_KEY)")
+		fs.StringVar(&cfg.Region, "region", defaultRegion, "-endpoint: SigV4 region (default: AWS_REGION)")
+		fs.DurationVar(&wait, "wait", wait, "-endpoint: longest wait for writes in progress; the move is given up after it and nothing changes")
+	}
 	only := false
 	if sub == "cancel" {
 		fs.BoolVar(&only, "confirm-only-copy", false, "state that no other copy of the sealed store exists, when its file system changed identity")
@@ -81001,14 +81081,17 @@ func runHandoff(args []string) {
 	}
 	var rep HandoffReport
 	var err error
-	switch sub {
-	case "prepare", "move":
+	switch {
+	case cfg.Endpoint != "":
+		applyCredentialEnvFallback(fs, &cfg.Creds.AccessKeyID, &cfg.Creds.SecretAccessKey, &cfg.Region)
+		rep, err = HandoffMoveLive(context.Background(), cfg, *storeDir, dest, wait, func(line string) { fmt.Fprintln(os.Stderr, "zeros3: handoff: "+line) })
+	case sub == "prepare", sub == "move":
 		rep, err = HandoffMove(*storeDir, dest, sub == "prepare")
-	case "seal":
+	case sub == "seal":
 		rep, err = HandoffSeal(*storeDir)
-	case "cancel":
+	case sub == "cancel":
 		rep, err = HandoffCancel(*storeDir, only)
-	case "status":
+	case sub == "status":
 		rep, err = HandoffStatus(*storeDir)
 	}
 	if err != nil {
@@ -81018,6 +81101,599 @@ func runHandoff(args []string) {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	enc.Encode(rep)
+}
+
+// =============================================================================
+// 13g4. A handoff inside the serving process (DF183; `zeros3 handoff move
+// -endpoint URL`)
+//
+// Section 13g3 needs the store stopped. Stopping waits for the downloads in
+// progress, new clients are refused meanwhile, and the process that serves the
+// sealed store starts with nothing cached. Here the server moves its own store
+// and changes over to the copy. The records, the commit point and the recovery
+// are those of 13g3; only who does the work and what clients see differ:
+//
+//   - Staging runs beside the clients, in rounds, over the whole tree and not
+//     only the packs, until a round finds little left to do.
+//   - The pause: requests that may write wait at the door (serveFront), those in
+//     progress finish, and the store ends its writing (endWriting) but stays
+//     open. That is the pinned view reads are served from. Then seal, the rest
+//     of the copy, the check that it opens, and the commit, as in 13g3.
+//   - The destination is opened as the writer, new requests go to it, and the
+//     waiting writes run there. A read that began on the source ends on it; the
+//     source is closed when the last one has.
+//
+// What is not read again under the pause (handoffSeen): a staged file that this
+// same command proved, if its inode, size and times are those it had before the
+// proof, and, for a file whose name does not fix its content, if those of the
+// source file are too. A source file that changed within handoffSettle of being
+// read is not trusted, since its times may be too coarse to show a second change.
+// Nothing is remembered between commands: a rerun proves everything again.
+//
+// Before the commit every failure ends with the seal lifted and the source
+// writable again, in the same process. After the commit the source never takes a
+// write: if the destination cannot be opened, reads go on from the source and
+// writes are refused until the operator resolves it. A process that dies leaves
+// the states of 13g3; `serve` on the source then serves it read-only, and the
+// same command, against that server or without -endpoint, completes the move.
+//
+// Who may ask. The request is signed like any other and must name the instance
+// of the staging directory's record, a random number in a directory that only
+// the store's user can read: the command makes the staging directory, so an S3
+// credential alone moves nothing and names no path.
+// =============================================================================
+
+const (
+	zeros3HandoffPath = "/_zeros3/v1/handoff"
+
+	handoffDrainWait  = 10 * time.Second // writes in progress when the pause begins
+	handoffHoldLimit  = 30 * time.Second // a held write is then answered 503 SlowDown
+	handoffSettle     = 2 * time.Second
+	handoffMaxRounds  = 6
+	handoffRoundBytes = 8 << 20 // a round that copied less is the last
+
+	hookHandoffPaused   = "handoff-paused"   // live: writers held, none in progress
+	hookHandoffSwitched = "handoff-switched" // live: requests go to the destination
+)
+
+// fileIdent is what changes when a file does.
+type fileIdent struct {
+	dev, ino     uint64
+	size         int64
+	mtime, ctime syscall.Timespec
+}
+
+func fileIdentOf(path string) (id fileIdent, ok bool) {
+	var st syscall.Stat_t
+	if err := syscall.Lstat(path, &st); err != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG {
+		return id, false
+	}
+	return fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}, true
+}
+
+// handoffSeen remembers the files one live move has staged and proven. A nil
+// one knows nothing.
+type handoffSeen struct {
+	mu sync.Mutex
+	m  map[string]handoffProven
+}
+
+type handoffProven struct {
+	src, staged fileIdent
+	pack        string
+	sum         [32]byte
+}
+
+// proven reports whether f is staged at to, proven, and neither copy changed
+// since; it then completes f.
+func (s *handoffSeen) proven(f *handoffFile, from, to string) bool {
+	if s == nil || f.data != nil {
+		return false
+	}
+	s.mu.Lock()
+	p, ok := s.m[f.rel]
+	s.mu.Unlock()
+	if !ok || p.pack != f.pack || p.staged.size != f.size {
+		return false
+	}
+	if id, ok := fileIdentOf(to); !ok || id != p.staged {
+		return false
+	}
+	if f.pack == "" {
+		if id, ok := fileIdentOf(from); !ok || id != p.src {
+			return false
+		}
+	}
+	f.sum, f.seen = p.sum, true
+	return true
+}
+
+// stage copies and proves one file of a serving store. A file that is gone or
+// changes while it is read is left to a later round.
+func (s *handoffSeen) stage(src, stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
+	from, to := filepath.Join(src, f.rel), filepath.Join(stage, f.rel)
+	began := time.Now()
+	before, ok := fileIdentOf(from)
+	if !ok {
+		return nil
+	}
+	f.size = before.size
+	err := os.MkdirAll(filepath.Dir(to), 0o700)
+	if err == nil {
+		err = handoffTransfer(src, stage, f, buf, rep, s)
+	}
+	if err == nil && f.seen {
+		return nil
+	}
+	var staged fileIdent
+	if err == nil {
+		staged, _ = fileIdentOf(to)
+		if err = handoffProve(stage, f, buf, rep); err != nil && f.pack != "" { // staged by an earlier command and bad since
+			if err = os.Remove(to); err == nil {
+				if err = handoffTransfer(src, stage, f, buf, rep, s); err == nil {
+					staged, _ = fileIdentOf(to)
+					err = handoffProve(stage, f, buf, rep)
+				}
+			}
+		}
+	}
+	after, ok := fileIdentOf(from)
+	if err != nil {
+		os.Remove(to)
+		if !ok || f.pack == "" && after != before {
+			return nil
+		}
+		return err
+	}
+	if f.pack == "" && (after != before || began.Sub(time.Unix(before.ctime.Unix())) < handoffSettle) {
+		return nil // staged, but to be compared again
+	}
+	s.mu.Lock()
+	s.m[f.rel] = handoffProven{src: before, staged: staged, pack: f.pack, sum: f.sum}
+	s.mu.Unlock()
+	return nil
+}
+
+// ---- the front: which store a request goes to -------------------------------------
+
+// served is one open store and what answers for it. release drops the
+// process's lock on its directory.
+type served struct {
+	store   *Store
+	srv     *Server
+	release func()
+}
+
+func (v *served) close() error {
+	err := v.store.Close()
+	v.release()
+	return err
+}
+
+// serveFront is the handler of `zeros3 serve`. It sends each request to the
+// store served now, and lets a live handoff hold writes and change that store.
+type serveFront struct {
+	open func(dir string) (*served, error)
+	busy string // why this server cannot change its store ("" if it can)
+
+	cur     atomic.Pointer[served]
+	gate    atomic.Pointer[frontGate] // set: writes wait
+	all     opGate                    // requests in progress, by the store they went to
+	writes  opGate                    // those that may write
+	moving  atomic.Bool
+	ctx     context.Context // ends when the server is told to stop
+	stop    context.CancelFunc
+	retired sync.WaitGroup
+}
+
+type frontGate struct{ open chan struct{} }
+
+func newServeFront(v *served, open func(dir string) (*served, error)) *serveFront {
+	f := &serveFront{open: open}
+	f.ctx, f.stop = context.WithCancel(context.Background())
+	f.cur.Store(v)
+	return f
+}
+
+// close closes the stores once no request is left.
+func (f *serveFront) close() error {
+	f.stop()
+	f.retired.Wait()
+	return f.cur.Load().close()
+}
+
+func (f *serveFront) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	rawPath, rawQuery := splitRawRequestURI(r.RequestURI)
+	if rawPath == zeros3HandoffPath {
+		f.handleHandoff(w, r, rawPath, rawQuery)
+		return
+	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		e, ok := f.enterWrite(r.Context())
+		if !ok {
+			w.Header().Set("Retry-After", "1")
+			writeS3Error(w, "SlowDown", "the store is being moved; retry", rawPath)
+			return
+		}
+		defer f.writes.exit(e)
+	}
+	e := f.all.enter()
+	defer f.all.exit(e)
+	f.cur.Load().srv.ServeHTTP(w, r)
+}
+
+// enterWrite counts a request that may write, after waiting for a gate to open.
+func (f *serveFront) enterWrite(ctx context.Context) (*opEpoch, bool) {
+	var limit <-chan time.Time
+	for {
+		if g := f.gate.Load(); g != nil {
+			if limit == nil {
+				t := time.NewTimer(handoffHoldLimit)
+				defer t.Stop()
+				limit = t.C
+			}
+			select {
+			case <-g.open:
+			case <-ctx.Done():
+				return nil, false
+			case <-limit:
+				return nil, false
+			}
+			continue
+		}
+		e := f.writes.enter()
+		if f.gate.Load() == nil {
+			return e, true
+		}
+		f.writes.exit(e) // the gate closed between the look and the count
+	}
+}
+
+// pause holds new writes and waits for those in progress; resume lets the held
+// ones go, to whatever store is served then.
+func (f *serveFront) pause(ctx context.Context, wait time.Duration) (resume func(), err error) {
+	g := &frontGate{open: make(chan struct{})}
+	f.gate.Store(g)
+	resume = func() { f.gate.Store(nil); close(g.open) }
+	if err := f.writes.wait(ctx, wait); err != nil {
+		resume()
+		if errors.Is(err, errMaintWait) {
+			err = fmt.Errorf("writes in progress did not finish within %s", wait)
+		}
+		return nil, err
+	}
+	return resume, nil
+}
+
+// change sends new requests to v and closes the store they went to before when
+// its last request ends.
+func (f *serveFront) change(v *served) {
+	old := f.cur.Swap(v)
+	if old.store == v.store {
+		return
+	}
+	f.retired.Go(func() {
+		for f.all.wait(context.Background(), 24*time.Hour) != nil {
+		}
+		if err := old.close(); err != nil && !errors.Is(err, os.ErrClosed) {
+			log.Printf("zeros3: closing %s: %v", old.store.root, err)
+		}
+	})
+}
+
+// ---- the move -----------------------------------------------------------------------
+
+type handoffLiveRequest struct {
+	Dest     string `json:"dest"`
+	Instance string `json:"instance"`
+	WaitMs   int64  `json:"wait_ms"`
+}
+
+// handoffLiveEvent is one line of the reply; the last has Report or Error.
+type handoffLiveEvent struct {
+	Phase  string         `json:"phase,omitempty"`
+	Report *HandoffReport `json:"report,omitempty"`
+	Error  string         `json:"error,omitempty"`
+}
+
+func (f *serveFront) handleHandoff(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string) {
+	srv := f.cur.Load().srv
+	payload, err := srv.authenticate(r, rawPath, rawQuery)
+	if err != nil {
+		code := "AccessDenied"
+		var ae *authError
+		if errors.As(err, &ae) {
+			code = ae.code
+		}
+		writeSyncError(w, http.StatusForbidden, code, err.Error())
+		return
+	}
+	check, err := parsePayloadCheck(r, payload.sha256)
+	if err == nil {
+		err = check.bindPayload(r, payload)
+	}
+	if err != nil || check.sha256 == "" || r.Method != http.MethodPost {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "a handoff is a POST with a signed payload")
+		return
+	}
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, 16<<10)
+	if !ok {
+		return
+	}
+	var req handoffLiveRequest
+	if err := json.Unmarshal(body, &req); err != nil || req.WaitMs < 0 || req.WaitMs > time.Hour.Milliseconds() {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "malformed handoff request")
+		return
+	}
+	if !f.moving.CompareAndSwap(false, true) {
+		writeSyncError(w, http.StatusConflict, "HandoffRunning", "another handoff of this server is running")
+		return
+	}
+	defer f.moving.Store(false)
+	ctx, cancel := context.WithCancel(r.Context()) // a caller that leaves gives up what is not paused yet
+	defer cancel()
+	defer context.AfterFunc(f.ctx, cancel)()
+	w.Header().Set("Content-Type", "application/x-ndjson")
+	send := func(e handoffLiveEvent) {
+		b, _ := json.Marshal(e)
+		w.Write(append(b, '\n'))
+		http.NewResponseController(w).Flush()
+	}
+	rep, err := f.move(ctx, req, func(format string, a ...any) { send(handoffLiveEvent{Phase: fmt.Sprintf(format, a...)}) })
+	if err != nil {
+		log.Printf("zeros3: handoff to %s: %v", req.Dest, err)
+		send(handoffLiveEvent{Error: err.Error()})
+		return
+	}
+	log.Printf("zeros3: the store moved to %s (handoff %s); writes waited %.0f ms", rep.Dest, rep.Handoff[:12], rep.WritePauseMs)
+	send(handoffLiveEvent{Report: &rep})
+}
+
+// move hands the served store to req.Dest and goes on serving from there.
+func (f *serveFront) move(ctx context.Context, req handoffLiveRequest, say func(format string, a ...any)) (rep HandoffReport, err error) {
+	if f.busy != "" {
+		return rep, fmt.Errorf("%s keep the store open; stop the server and move it without -endpoint", f.busy)
+	}
+	old := f.cur.Load()
+	src, dest, err := handoffPaths(old.store.root, req.Dest)
+	if err != nil {
+		return rep, err
+	}
+	stage := dest + handoffStageSuffix
+	l, err := handoffLock(src)
+	if err != nil {
+		return rep, err
+	}
+	defer l.release()
+	var st *handoffRecord
+	for _, dir := range []string{stage, dest} { // dest: committed and published before
+		if st, err = readHandoff(dir); err != nil {
+			return rep, err
+		} else if st != nil {
+			break
+		}
+	}
+	if st == nil || st.Source != src || st.Dest != dest || subtle.ConstantTimeCompare([]byte(st.Instance), []byte(req.Instance)) != 1 {
+		return rep, fmt.Errorf("%s holds no staging directory of this request for this server's store", stage)
+	}
+	h, err := readHandoff(src)
+	if err != nil {
+		return rep, err
+	}
+	seen, resume := (*handoffSeen)(nil), func() {}
+	pausedAt := time.Now()
+	fresh := h == nil || h.State == handoffOwner // else an earlier move was cut short, and this process only reads
+	if fresh {
+		if _, err := os.Lstat(dest); !errors.Is(err, fs.ErrNotExist) {
+			return rep, fmt.Errorf("%s already exists (%v)", dest, err)
+		}
+		if err := cmp.Or(handoffUnsupported(src), old.store.Degraded()); err != nil {
+			return rep, err
+		}
+		seen = &handoffSeen{m: map[string]handoffProven{}}
+		release := f.settle(ctx, old.store)
+		rep.Rounds, err = seen.rounds(ctx, src, stage, say)
+		if err != nil {
+			release()
+			return rep, err
+		}
+		say("waiting for writes in progress")
+		pausedAt = time.Now()
+		resume, err = f.pause(ctx, time.Duration(req.WaitMs)*time.Millisecond)
+		release()
+		if err != nil {
+			return rep, fmt.Errorf("%w; nothing changed", err)
+		}
+		fireTestHook(hookHandoffPaused)
+		if h, err = f.seal(old, src, h); err != nil {
+			return rep, f.goBack(old, src, nil, resume, err)
+		}
+	} else if h.State == handoffSealed {
+		if err := h.bound(src); err != nil {
+			return rep, err
+		}
+	}
+	rounds := rep.Rounds
+	if h.State == handoffMoved {
+		rep, err = handoffFinish(h, dest, stage, true)
+	} else {
+		rep, err = handoffCommit(src, dest, stage, st, h, seen)
+	}
+	rep.Rounds = rounds
+	if err != nil {
+		if !fresh {
+			return rep, err
+		}
+		return rep, f.goBack(old, src, h, resume, err)
+	}
+	start := time.Now()
+	v, err := f.open(dest)
+	if err != nil {
+		return rep, f.goBack(old, src, h, resume, fmt.Errorf("the store was handed off to %s but could not be opened there: %w", dest, err))
+	}
+	f.change(v)
+	resume()
+	rep.OpenMs, rep.WritePauseMs = msSince(start), msSince(pausedAt)
+	fireTestHook(hookHandoffSwitched)
+	return rep, nil
+}
+
+// settle keeps maintenance passes away while files are staged, so that packs are
+// not rewritten meanwhile, and seals a large active segment, which would be
+// copied again in every round and sealed under the pause.
+func (f *serveFront) settle(ctx context.Context, s *Store) (release func()) {
+	release = func() {}
+	for end := time.Now().Add(handoffDrainWait); time.Now().Before(end) && ctx.Err() == nil; time.Sleep(20 * time.Millisecond) {
+		if s.maintMu.TryLock() {
+			release = s.maintMu.Unlock
+			break
+		}
+	}
+	if s.segs != nil {
+		s.segs.rotate(func(_ uint64, _ []packEntry, size int64) bool { return size >= segMinSealBytes })
+	}
+	return release
+}
+
+// rounds stages a serving store until little changes between two looks at it.
+func (s *handoffSeen) rounds(ctx context.Context, src, stage string, say func(format string, a ...any)) (n int, err error) {
+	for n = 1; ; n++ {
+		start := time.Now()
+		files, _, _, err := handoffList(src, false, true)
+		if err == nil && n == 1 {
+			err = handoffRoom(src, stage, files)
+		}
+		if err != nil {
+			return n, err
+		}
+		var rep HandoffReport
+		if err := handoffEach(files, func(f *handoffFile, buf []byte) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			return s.stage(src, stage, f, buf, &rep)
+		}); err != nil {
+			return n, err
+		}
+		say("round %d: %d files, %d bytes copied in %.0f ms", n, len(files), rep.CopiedBytes, msSince(start))
+		if rep.CopiedBytes < handoffRoundBytes || n == handoffMaxRounds {
+			return n, syncTree(stage)
+		}
+	}
+}
+
+// seal ends old's writing and seals its directory. Up to the record this process
+// keeps the writer role, so no other process can become the writer in between.
+func (f *serveFront) seal(old *served, src string, previous *handoffRecord) (*handoffRecord, error) {
+	if err := old.store.endWriting(); err != nil {
+		return nil, err
+	}
+	old.release() // the shared lock; `repair` and other writers without the role hold one too
+	old.release = func() {}
+	lock, err := acquireStoreLock(src, true)
+	if err != nil {
+		return nil, fmt.Errorf("%w: another command is working on the store", err)
+	}
+	defer lock.release()
+	h, err := handoffRecordSeal(src, old.store.formatSnapshot().StoreID, previous)
+	if err == nil {
+		old.store.releaseWriter()
+	}
+	return h, err
+}
+
+// goBack ends a paused move that failed with cause. If the source still owns
+// the store its seal is lifted and it is opened for writing again; if not, it
+// goes on serving reads.
+func (f *serveFront) goBack(old *served, src string, h *handoffRecord, resume func(), cause error) error {
+	defer resume()
+	now, err := readHandoff(src)
+	if err == nil && now != nil && now.State == handoffSealed && (h == nil || now.ID == h.ID) {
+		err = handoffUnseal(src, now)
+	} else if err == nil && now != nil && now.State == handoffMoved {
+		f.change(&served{store: old.store, srv: f.rebuilt(old), release: old.release})
+		return fmt.Errorf("%w; the handoff is committed: this server only reads from now on; serve %s, or rerun the same move", cause, now.Dest)
+	}
+	if err == nil {
+		old.store.releaseWriter()
+		var v *served
+		if v, err = f.open(src); err == nil {
+			f.change(v)
+			return fmt.Errorf("%w; nothing was handed off and %s takes writes again", cause, src)
+		}
+	}
+	f.change(&served{store: old.store, srv: f.rebuilt(old), release: old.release})
+	return fmt.Errorf("%w; the source could not be opened for writing again (%w): this server only reads from now on; restart it", cause, err)
+}
+
+// rebuilt is old's server for a store that ended its writing.
+func (f *serveFront) rebuilt(old *served) *Server {
+	srv := NewServer(old.store, old.srv.creds, old.srv.region)
+	srv.vhostBase, srv.projections, srv.projectionMirror = old.srv.vhostBase, old.srv.projections, old.srv.projectionMirror
+	srv.readOnly = cmp.Or(srv.readOnly, "this server ended its writing for a handoff that failed")
+	return srv
+}
+
+// HandoffMoveLive asks the server at cfg.Endpoint, which has the store at source
+// open, to hand it to dest and to go on serving from there. Both directories
+// must be on this machine: the staging directory is the caller's authority.
+func HandoffMoveLive(ctx context.Context, cfg syncClientConfig, source, dest string, wait time.Duration, say func(string)) (rep HandoffReport, err error) {
+	src, dest, err := handoffPaths(source, dest)
+	if err != nil {
+		return rep, err
+	}
+	stage := dest + handoffStageSuffix
+	st, err := readHandoff(dest) // published by a move whose last steps were cut short
+	if err != nil {
+		return rep, err
+	}
+	if st == nil {
+		if _, err := os.Lstat(dest); !errors.Is(err, fs.ErrNotExist) {
+			return rep, fmt.Errorf("%s already exists (%v)", dest, err)
+		}
+		format, err := readStoreFormat(src)
+		if err != nil {
+			return rep, err
+		}
+		if st, err = readHandoff(stage); err != nil {
+			return rep, err
+		} else if st == nil || st.State != handoffOwner { // owner: committed, only the rename is missing
+			if st, err = handoffStage(stage, src, dest, format.StoreID); err != nil {
+				return rep, err
+			}
+		}
+	}
+	body, err := json.Marshal(handoffLiveRequest{Dest: dest, Instance: st.Instance, WaitMs: wait.Milliseconds()})
+	if err != nil {
+		return rep, err
+	}
+	if cfg.HTTPClient == nil {
+		cfg.HTTPClient = &http.Client{Transport: &http.Transport{DisableCompression: true}} // no limit: staging takes what it takes
+	}
+	resp, err := cfg.signAndDoStream(ctx, http.MethodPost, zeros3HandoffPath, body, nil)
+	if err != nil {
+		return rep, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return rep, fmt.Errorf("the server at %s refused (status %d): %s", cfg.Endpoint, resp.StatusCode, bytes.TrimSpace(b))
+	}
+	dec := json.NewDecoder(resp.Body)
+	for {
+		var e handoffLiveEvent
+		if err := dec.Decode(&e); err != nil {
+			return rep, fmt.Errorf("the connection ended before the result (%w); `zeros3 handoff status -store %s` tells, and the same command can be run again", err, src)
+		}
+		switch {
+		case e.Error != "":
+			return rep, errors.New(e.Error)
+		case e.Report != nil:
+			return *e.Report, nil
+		case say != nil:
+			say(e.Phase)
+		}
+	}
 }
 
 // =============================================================================
@@ -104521,99 +105197,118 @@ func runServe(args []string) {
 		os.Exit(2)
 	}
 
-	// A running server holds a SHARED advisory lock on the store for its
-	// whole lifetime -- see section 13b -- so that destructive `gc -apply`
-	// (which requires EXCLUSIVE ownership) refuses safely instead of
-	// racing a live writer, rather than the server refusing to start
-	// merely because some other ordinary reader has the store open.
-	lock, err := acquireStoreLock(*storeDir, false)
-	if err != nil {
-		log.Fatalf("zeros3: failed to acquire store lock (a destructive `gc -apply` may currently be running against this store): %v", err)
-	}
-	defer lock.release()
-
-	// A sealed or handed-off store (section 13g3) is served from a read-only
-	// open, so not a byte of it changes.
-	sealed := handoffReadOnlyReason(*storeDir)
-	if sealed != "" && (*maintMode != "off" || repSel != repModeOff || *reserveFree == 0) {
-		log.Fatalf("zeros3: serve: %s: online maintenance, -representations and -reserve-free-mib 0 need the store's writer", sealed)
-	}
-	store, err := openStoreWithFeatures(*storeDir, sealed == "", *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
-		storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals})
-	if err != nil {
-		log.Fatalf("zeros3: failed to open store: %v", err)
-	}
-	defer store.Close()
-	if sealed != "" {
-		if err := store.Degraded(); err != nil {
-			log.Fatalf("zeros3: serve: %v", err)
+	open := func(dir string) (_ *served, err error) {
+		// A running server holds a SHARED advisory lock on the store for its
+		// whole lifetime -- see section 13b -- so that destructive `gc -apply`
+		// (which requires EXCLUSIVE ownership) refuses safely instead of
+		// racing a live writer, rather than the server refusing to start
+		// merely because some other ordinary reader has the store open.
+		lock, err := acquireStoreLock(dir, false)
+		if err != nil {
+			return nil, fmt.Errorf("failed to acquire store lock (a destructive `gc -apply` may currently be running against this store): %w", err)
 		}
-		log.Printf("zeros3: %s: serving read-only (writes are refused)", sealed)
-	}
-	if ro := remoteReadOnlyReason(store.root); ro != "" {
+		var store *Store
+		defer func() {
+			if err != nil {
+				if store != nil {
+					store.Close()
+				}
+				lock.release()
+			}
+		}()
+
+		// A sealed or handed-off store (section 13g3) is served from a read-only
+		// open, so not a byte of it changes.
+		sealed := handoffReadOnlyReason(dir)
+		if sealed != "" && (*maintMode != "off" || repSel != repModeOff || *reserveFree == 0) {
+			return nil, fmt.Errorf("serve: %s: online maintenance, -representations and -reserve-free-mib 0 need the store's writer", sealed)
+		}
+		if store, err = openStoreWithFeatures(dir, sealed == "", *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
+			storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals}); err != nil {
+			return nil, fmt.Errorf("failed to open store: %w", err)
+		}
+		if sealed != "" {
+			if err := store.Degraded(); err != nil {
+				return nil, fmt.Errorf("serve: %w", err)
+			}
+			log.Printf("zeros3: %s: serving read-only (writes are refused)", sealed)
+		}
+		if ro := remoteReadOnlyReason(store.root); ro != "" {
+			if *maintMode != "off" {
+				return nil, fmt.Errorf("serve: %s: online maintenance is not allowed", ro)
+			}
+			log.Printf("zeros3: %s: serving read-only (writes are refused)", ro)
+		}
+		if *binaryManifests {
+			store.writeBinaryManifests = true
+		}
+		store.writeMetadataPages = *metadataPages
+		if *reserveFree == 0 {
+			store.space.ballast = true
+			store.keepBallast()
+		}
+		if *reserveFree >= 0 {
+			store.space.floor = *reserveFree << 20
+		}
+		store.ingestSlots.n = *maxIngest
+		if *bgYield != "off" {
+			store.backgroundYield = *bgYield
+		}
 		if *maintMode != "off" {
-			log.Fatalf("zeros3: serve: %s: online maintenance is not allowed", ro)
+			maintWorkerCap.Store(int32(min(max(*maintWorkersN, 1), 64)))
+			var q *optSched
+			if *maintMode == "optimize" {
+				pol := defaultServeOptimizePolicy()
+				pol.WorkBudget = *optWorkMiB << 20
+				q = newOptSched(pol, *optSettle, *optMaxDelay, maintOpt.DutyPercent)
+			}
+			if err := store.startMaintenanceWith(maintOpt, *maintEvery, *maintKeep, q); err != nil {
+				return nil, fmt.Errorf("maintenance: %w", err)
+			}
+			log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
 		}
-		log.Printf("zeros3: %s: serving read-only (writes are refused)", ro)
-	}
-	if *binaryManifests {
-		store.writeBinaryManifests = true
-	}
-	store.writeMetadataPages = *metadataPages
-	if *reserveFree == 0 {
-		store.space.ballast = true
-		store.keepBallast()
-	}
-	if *reserveFree >= 0 {
-		store.space.floor = *reserveFree << 20
-	}
-	store.ingestSlots.n = *maxIngest
-	if *bgYield != "off" {
-		store.backgroundYield = *bgYield
-	}
-	if *maintMode != "off" {
-		maintWorkerCap.Store(int32(min(max(*maintWorkersN, 1), 64)))
-		var q *optSched
-		if *maintMode == "optimize" {
-			pol := defaultServeOptimizePolicy()
-			pol.WorkBudget = *optWorkMiB << 20
-			q = newOptSched(pol, *optSettle, *optMaxDelay, maintOpt.DutyPercent)
+		if sealed == "" && remoteReadOnlyReason(store.root) == "" {
+			store.startHealing()
 		}
-		if err := store.startMaintenanceWith(maintOpt, *maintEvery, *maintKeep, q); err != nil {
-			log.Fatalf("zeros3: maintenance: %v", err)
+		// A long journal suffix (or no checkpoint at all) is folded and published
+		// now rather than at the next write, so the next start is a checkpoint load.
+		if sealed == "" {
+			store.nsKick()
 		}
-		log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
-	}
-	if sealed == "" && remoteReadOnlyReason(store.root) == "" {
-		store.startHealing()
-	}
-	// A long journal suffix (or no checkpoint at all) is folded and published
-	// now rather than at the next write, so the next start is a checkpoint load.
-	if sealed == "" {
-		store.nsKick()
-	}
-	store.setRepMode(repSel)
-	if repSel != repModeOff {
-		store.repEnsure()
-		if *repBuild == "deferred" {
-			store.enableRepDeferred(*repWorkers, *repQueueMax)
+		store.setRepMode(repSel)
+		if repSel != repModeOff {
+			store.repEnsure()
+			if *repBuild == "deferred" {
+				store.enableRepDeferred(*repWorkers, *repQueueMax)
+			}
 		}
+
+		srv := NewServer(store, Credentials{
+			AccessKeyID:     *accessKey,
+			SecretAccessKey: *secretKey,
+		}, *region)
+		if *namespaceProjection || *projectionMirror {
+			srv.projections = &projectionCache{}
+			srv.projectionMirror = *projectionMirror
+		}
+
+		if *vhostBase != "" {
+			srv.SetVirtualHostBase(*vhostBase)
+		}
+		return &served{store: store, srv: srv, release: lock.release}, nil
+	}
+	first, err := open(*storeDir)
+	if err != nil {
+		log.Fatalf("zeros3: %v", err)
+	}
+	store, srv := first.store, first.srv // those of the start: NBD clients and mounts keep the store in place
+	front := newServeFront(first, open)
+	defer front.close()
+	if *nbdPath != "" || len(mounts.specs) > 0 {
+		front.busy = "-nbd, -mount and -mount-rw"
 	}
 
-	srv := NewServer(store, Credentials{
-		AccessKeyID:     *accessKey,
-		SecretAccessKey: *secretKey,
-	}, *region)
-	if *namespaceProjection || *projectionMirror {
-		srv.projections = &projectionCache{}
-		srv.projectionMirror = *projectionMirror
-	}
-
-	if *vhostBase != "" {
-		srv.SetVirtualHostBase(*vhostBase)
-	}
-
-	httpServer := newHardenedHTTPServer(*addr, srv)
+	httpServer := newHardenedHTTPServer(*addr, front)
 
 	stopNBD := func(context.Context) {}
 	if *nbdPath != "" {
@@ -104681,6 +105376,7 @@ func runServe(args []string) {
 		// termination signal; the journal/CAS crash model documented in
 		// STATUS.md's "Durability contract" is the durability guarantee
 		// either way.
+		front.stop() // a handoff that is still staging gives up
 		log.Printf("zeros3: %s received, draining active requests (grace=%s)", sig, serveShutdownGrace)
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), serveShutdownGrace)
 		defer cancel()
