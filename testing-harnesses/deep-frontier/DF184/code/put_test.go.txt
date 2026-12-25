@@ -1,0 +1,37 @@
+//go:build df184lab
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+)
+
+// PUTs, GETs and snapshots of a bucket without owner; builds on the pin too. LAB184 is a copy of one store, with owners or not.
+func TestLab184Put(t *testing.T) {
+	s, err := openStoreWith(os.Getenv("LAB184"), true, true, true)
+	if err != nil { t.Fatal(err) }
+	defer s.Close()
+	NewServer(s, Credentials{}, defaultRegion)
+	if err := s.CreateBucket("plain"); err != nil { t.Fatal(err) }
+	body := make([]byte, 4096)
+	run := func(n, workers int, fn func(w, i int)) time.Duration {
+		var wg sync.WaitGroup
+		t0 := time.Now()
+		for w := range workers { wg.Go(func() { for i := range n / workers { fn(w, i) } }) }
+		wg.Wait()
+		return time.Since(t0)
+	}
+	put := func(w, i int) {
+		b := slices.Clone(body)
+		copy(b, fmt.Sprint(w, i, time.Now().UnixNano()))
+		if _, err := s.PutObject("plain", fmt.Sprintf("%d/%d", w, i), b, "", nil); err != nil { t.Error(err) }
+	}
+	one, many := run(3000, 1, put), run(40000, 16, put)
+	get := run(100000, 4, func(w, i int) { if _, err := s.lookupObject("plain", fmt.Sprintf("%d/%d", w, i%2500)); err != nil { t.Error(err) } })
+	fmt.Printf("{\"arm\":%q,\"put1_us\":%.1f,\"put16_us\":%.2f,\"lookup_us\":%.3f}\n", os.Getenv("ARM"), float64(one.Microseconds())/3000, float64(many.Microseconds())/40000, float64(get.Microseconds())/100000)
+}

@@ -1,0 +1,23 @@
+//go:build df184lab
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"syscall"
+)
+
+func lab184Alloc(p string) int64 {
+	var st syscall.Stat_t
+	if syscall.Lstat(p, &st) != nil { return 0 }
+	return st.Blocks * 512
+}
+
+func lab184Run(args ...string) error {
+	if out, err := exec.Command(os.Getenv("Z184"), args...).CombinedOutput(); err != nil {
+		return fmt.Errorf("%v: %w: %.500s", args, err, out)
+	}
+	return nil
+}

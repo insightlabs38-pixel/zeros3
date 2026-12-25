@@ -1858,6 +1858,43 @@ was made, that change is lost to the record; the data are on the members and `pu
 from you: when both can be reached again the newer epoch counts, and what the old one recorded meanwhile is dropped from the record.
 A pool is not a cluster: no S3 request is redirected, nothing fails over, and content that is not in a placed root has no copy.
 
+## Owners: whose is what in one store
+
+A store that several projects use has buckets with names, and volumes, trees and snapshots with IDs only. An owner records which of them belong together:
+
+```bash
+zeros3 owner create -endpoint "$URL" shop
+zeros3 owner adopt -endpoint "$URL" -with-snapshots shop bucket:shop-docs volume:$VOL=database tree:$TREE     # =LABEL is optional
+zeros3 owner show -endpoint "$URL" shop
+zeros3 owner list -endpoint "$URL" -unowned                      # and what belongs to nobody
+aws --endpoint-url "$URL/_zeros3/owner/shop" s3 ls                # only this owner's buckets; new ones are its own
+zeros3 volume create -endpoint "$URL/_zeros3/owner/shop" -size 10G
+```
+
+- **Nothing is guessed.** Roots have the owner that you gave them, or none. Made below the prefix they belong to the owner; so do snapshots of its buckets and forks of its volumes and trees, wherever they
+  are made. Imported and transferred roots have none until adopted. A bucket that is deleted and made again is a new one, without owner.
+- **Moving roots:** `adopt -from OTHER` takes them over, `release` gives them up. If `adopt -from` is interrupted, run it again.
+- **Below the prefix** S3 works as usual, and of zeros3's commands `volume`, `snapshot create|list|show|delete|export`, `capture`, `compose`, `append`, `archive create`, `stream`, `owner show` and
+  `sync` (which sends whole objects there). Not `replicate`, `fork`, `snapshot restore`, `transfer`, `replica`, `pool`, `gocache`, `repair`: use the store's own address.
+- **It is not access control.** The same credential reaches everything without the prefix. Do not give it to anybody who must not see the rest.
+
+Taking an owner out of a store, and putting it into this or another one:
+
+```bash
+zeros3 owner detach -endpoint "$URL" shop                        # its buckets become snapshots, their names are free
+zeros3 owner archive -endpoint "$URL" -out shop.tar shop         # one file; of an attached owner: its state now, and it stays in use
+zeros3 owner delete -store /srv/zeros3 -archived shop.tar shop   # server stopped; refuses unless the file has all of it
+zeros3 owner restore -store /srv/other -rename shop-docs=docs shop.tar
+zeros3 owner attach -endpoint "$URL" shop                        # or bring it back where it lies
+```
+
+- **What comes back:** objects with their bytes, version IDs, times and metadata, all generations of volumes and trees, all snapshots. **Not** the older versions of objects or unfinished uploads: `detach` refuses
+  while there are any, unless you say `-drop-history` or `-abort-uploads`; `archive` of an attached owner leaves them out without a word.
+- **While `detach`, `attach` or `delete` runs,** writes to these buckets get `503 SlowDown`, and downloads that began go on. Stop the writers first. Volumes and trees must not be open. After a crash writes stay refused until the command has run
+  again; `attach` also undoes an interrupted `detach`.
+- **`delete -plan`** says what would go and what is in the way, such as a capture series of somebody else that names one of its volumes. Space returns with `gc`, and in a store with shared packs only with `repack`.
+- A `checkpoint` keeps one snapshot per bucket until the next one. Those of a detached owner cannot be deleted: they are the buckets.
+
 ## Replicas: a series kept on a second server
 
 A replica is the same series of captures on another running server that you name. One server writes the series, the replica
@@ -2027,7 +2064,7 @@ Current deployment security is intentionally narrow: SigV4, one static
 credential pair, optional TLS, and content-integrity verification.
 
 ZeroS3 does not currently provide IAM/STS, per-user authorization, bucket
-policies/ACLs, KMS-backed encryption, or multi-tenant isolation.
+policies/ACLs, KMS-backed encryption, or multi-tenant isolation. Owners (above) separate projects that trust each other.
 
 See [../SECURITY.md](../SECURITY.md) for the security policy and reporting
 process.

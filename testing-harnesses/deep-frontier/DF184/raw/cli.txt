@@ -1,0 +1,47 @@
+== create
+('alpha', 'attached')
+== S3 clients (curl) below the prefix
+hello
+<Name>docs
+refused: curl: (22) The requested URL returned error: 404
+refused: curl: (22) The requested URL returned error: 409
+== zeros3's clients
+Logical scanned:     2.86 MiB
+Uploaded payload:    2.86 MiB (full PutObject fallback -- non-ZeroS3 or discovery-incompatible endpoint)
+appended 6 bytes to s3://docs/log in 1 requests: size 6, ETag "b1946ac92492d2347c6235b4d2611184"
+hello
+hello
+hello
+refused: zeros3: compose: NoSuchSource: source 0: no such key
+refused: zeros3: volume: NoSuchVolume: no such volume or generation
+ID                                    CREATED                   SOURCE                       OBJECTS       LOGICAL
+refused: zeros3: capture: NoSuchTree: tree: no such tree or generation
+refused: zeros3: transfer: source: endpoint declared delta_sync=false
+refused: Restore completed with errors.
+x/
+.zeros3/
+{"t":"2026-12-25T00:00:00Z","s":"a"}
+4
+[('bucket', 6, None), ('volume', None, 2), ('tree', None, 1), ('snapshot', 4, None)]
+== archive online, detach, delete with proof, restore elsewhere
+6
+detached
+refused: curl: (22) The requested URL returned error: 403
+refused: zeros3: owner: the archive does not hold snapshot:01a2ac57-77f2-7ba2-8f81-76941fc92892
+('deleted', 4)
+verified
+([('beta', {'bucket': 1})], {})
+('alpha', 'attached', {'bucket': 1, 'snapshot': 2, 'tree': 1, 'volume': 1})
+hello
+capture whole
+verified
+('alpha', 'attached', {'bucket': 1, 'snapshot': 2, 'tree': 1, 'volume': 1})
+hello
+capture whole
+verified
+== the build before DF184 on a store with owners
+pin verifies
+pin collects
+('detached', {'bucket': 1, 'snapshot': 2, 'tree': 1, 'volume': 1})
+attached
+done
