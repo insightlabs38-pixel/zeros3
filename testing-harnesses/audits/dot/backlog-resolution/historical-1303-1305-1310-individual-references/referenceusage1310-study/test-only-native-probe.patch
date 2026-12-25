@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15976,6 +15976,8 @@
+ 	}
+ }
+ 
++var refPhraseProbe1310 func(off, n int)
++
+ // decodeRel decodes a relative record of codec 9 into all of dst. The copy list is checked in full, against dst and the
+ // reference's size, before a page is fetched.
+ func decodeRel(dst, stored []byte, ref *packRefs) error {
+@@ -16018,6 +16020,9 @@
+ 			return bad
+ 		}
+ 		copies = append(copies, cp{at, int(n), off})
++		if probe := refPhraseProbe1310; probe != nil {
++			probe(off, int(n))
++		}
+ 		for p := off / refPageSize; p <= (off+int(n)-1)/refPageSize; p++ {
+ 			used[p] = true
+ 		}
+@@ -16113,6 +16118,9 @@
+ 			return bad
+ 		}
+ 		c.n, c.off = int(n), int(off)
++		if probe := refPhraseProbe1310; probe != nil {
++			probe(c.off, c.n)
++		}
+ 		left, lits, next = left-c.lit-c.n, lits+c.lit, off+int64(n)
+ 		for q := c.off / page; q <= (c.off+c.n-1)/page; q++ {
+ 			used[q] = true

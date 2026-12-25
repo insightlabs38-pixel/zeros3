@@ -1,0 +1,8 @@
+DF183-I2 test-only actual writable NBD planned handoff reference on exact DF183. Two stable native NBD clients share one writer export using negotiated protocol over net.Pipe (not a kernel or Unix socket mount); existing signed local HTTP live handoff twice, new native writer session bound after actual store move. Gate each operation on the existing front, including reads on the mutable device. Exact 64 concurrent acknowledged edits, FUA, flush, trim, allocated zeroes, final native reopen and full deep. Measured handoff pauses 24.356 and 14.348 ms in a single tiny local run; not a throughput claim.
+
+Open issue: first unflushed edit precedes a FUA on another request so the test does not independently establish unflushed edit survival. More importantly, source endWriting closes sessions and logs close errors instead of returning them; production requires a checked pre-seal flush and close barrier, exact committed head identity, fail-closed rebind, queued operations during barrier, rollback and process-cut qualification. Per-device operation gates do not by themselves prove whole-command framing across split NBD writes. No production patch or writable default.
+
+Primary references: https://github.com/NetworkBlockDevice/nbd/blob/master/doc/proto.md (transmission, flush/FUA, flags); https://docs.kernel.org/block/writeback_cache_control.html (durability ordering). FUSE mount semantics are separate: https://libfuse.github.io/doxygen/structfuse__lowlevel__ops.html (lookup/open/release/forget lifetimes), no mounted-file handoff claim.
+
+
+Exact original historical artifact sha256: 262138161d8909dfea9c849559e413e83e937351313973d5325b813567131fb1. Independent study or checkpoint; not a cumulative patch.

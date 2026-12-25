@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112320,7 +112320,7 @@
+ type repDesc struct {
+ 	Size int64
+ 	Refs []repChunkRef
+-	offs []int64 // cumulative start offsets, derived on demand
++	offs []int64 // cumulative start offsets at every repDescStride refs; small descriptors need none
+ }
+ 
+ func (d *repDesc) validate() error {
+@@ -112329,7 +112329,7 @@
+ 	}
+ 	defer func() {
+ 		if d.offs == nil { // computed once, before the descriptor is shared
+-			d.offs = d.computeOffsets()
++			d.offs = d.computeLookupOffsets()
+ 		}
+ 	}()
+ 	if n := len(d.Refs); n < 2 || n > repMaxDescRefs {
+@@ -112415,13 +112415,43 @@
+ 	return o
+ }
+ 
+-// offsets returns the cumulative start offset of every ref. Validated descriptors
+-// carry them; the fallback never mutates, so shared descriptors stay race-free.
+-func (d *repDesc) offsets() []int64 {
+-	if d.offs != nil {
+-		return d.offs
++// offsets returns all cumulative starts for callers that need a complete
++// projection. The serving path uses the sparse immutable lookup instead.
++func (d *repDesc) offsets() []int64 { return d.computeOffsets() }
++
++const repDescStride = 8
++
++func (d *repDesc) computeLookupOffsets() []int64 {
++	if len(d.Refs) <= repDescStride {
++		return nil
++	}
++	out := make([]int64, (len(d.Refs)+repDescStride-1)/repDescStride)
++	var off int64
++	for i, r := range d.Refs {
++		if i%repDescStride == 0 {
++			out[i/repDescStride] = off
++		}
++		off += int64(r.Len)
++	}
++	return out
++}
++
++// locate returns the containing ref and its exact logical starting offset.
++// The small view needs no table. A validated wider descriptor scans at most
++// one stride after binary search; the fallback for private unvalidated test
++// descriptors never mutates them.
++func (d *repDesc) locate(off int64) (i int, start int64) {
++	if len(d.offs) != 0 {
++		k := sort.Search(len(d.offs), func(k int) bool { return d.offs[k] > off }) - 1
++		if k >= 0 {
++			i, start = k*repDescStride, d.offs[k]
++		}
++	}
++	for i < len(d.Refs) && start+int64(d.Refs[i].Len) <= off {
++		start += int64(d.Refs[i].Len)
++		i++
+ 	}
+-	return d.computeOffsets()
++	return i, start
+ }
+ 
+ // repRoot is the optional metadata that attaches a representation to one
+@@ -113282,8 +113312,7 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
+-	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++	i, start := d.locate(off)
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+ 	span := int64(len(p))
+@@ -113301,8 +113330,10 @@
+ 			// Fetch ahead along the descriptor: one coalesced read for several chunks.
+ 			var sums [][32]byte
+ 			var lens []int64
+-			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
++			at := start
++			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && at < off+int64(n)+span; k++ {
+ 				sums, lens = append(sums, d.Refs[k].SHA), append(lens, int64(d.Refs[k].Len))
++				at += int64(d.Refs[k].Len)
+ 			}
+ 			src.prefetchSums(sums, lens)
+ 		}
+@@ -113311,10 +113342,11 @@
+ 			return n, err
+ 		}
+ 		from := int64(0)
+-		if off+int64(n) > offs[i] {
+-			from = off + int64(n) - offs[i]
++		if off+int64(n) > start {
++			from = off + int64(n) - start
+ 		}
+ 		n += copy(p[n:], data[from:])
++		start += int64(ref.Len)
+ 	}
+ 	if n < len(p) {
+ 		return n, io.EOF

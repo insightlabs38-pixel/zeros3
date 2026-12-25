@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -7440,15 +7440,17 @@
+ // to a packState pack, or to locRunDropped. Bindings never change; a reload
+ // binds the run afresh.
+ type locRunLevel struct {
+-	run      *locRun
+-	bind     []uint32
+-	dropped  int      // rows of dropped packs
+-	paths    []string // run pack -> file
+-	fds      *packFDCache
+-	views    []atomic.Pointer[packIndexView] // run pack -> its mapped index
+-	fallback atomic.Pointer[locIndex]
+-	once     sync.Once
+-	damage   func(*locRun, error)
++	run             *locRun
++	bind            []uint32
++	dropped         int      // rows of dropped packs
++	paths           []string // run pack -> file
++	fds             *packFDCache
++	views           []atomic.Pointer[packIndexView] // run pack -> its mapped index
++	fallback        atomic.Pointer[locIndex]
++	routeEpoch1291  *atomic.Uint64 // isolated routing reference
++	routeUnsafe1291 atomic.Bool
++	once            sync.Once
++	damage          func(*locRun, error)
+ 	// salvaged are the run packs whose own index is damaged (set before
+ 	// fallback); badPack is told of each.
+ 	salvaged []uint32
+@@ -7599,6 +7601,10 @@
+ 		if lv.damage != nil && len(lv.salvaged) == 0 {
+ 			lv.damage(lv.run, err)
+ 		}
++		lv.routeUnsafe1291.Store(true)
++		if lv.routeEpoch1291 != nil {
++			lv.routeEpoch1291.Add(1)
++		}
+ 		lv.fallback.Store(buildLocIndexF(recs, func(_, _ *locRec) {}, true))
+ 	})
+ 	return lv.fallback.Load()

@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103021,6 +103021,10 @@
+ 	var m manifestV1
+ 	if isPagedManifest(b) {
+ 		m, _, err = decodePagedManifest(b, false, true, nil)
++	} else if isBinaryManifest(b) {
++		// Descriptor rows need identity and text fields, not hex chunk refs.
++		// The same native decoder still checks every row and its total.
++		m, _, err = decodeBinaryManifestRows(b, false)
+ 	} else {
+ 		err = unmarshalManifest(b, &m)
+ 	}
+@@ -153536,7 +153540,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "e7a1556cc2d1a265fd266d4235b03d06f4d1cfeb14f36edee373e2403937d70c"
+ 
+ // END rgProducerSource
+ 

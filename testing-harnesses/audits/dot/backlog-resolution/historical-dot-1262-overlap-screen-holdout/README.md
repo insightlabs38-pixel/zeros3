@@ -1,0 +1,4 @@
+DF181-I1 controlled held-out opportunity recall near actual native XD envelope crossover. 64 original 64 KiB high-entropy pairs with 4/8/12/16/18/20/24/32 KiB exact contiguous overlap at independently selected base/target positions, actual native XD and local whole compressed price proxy including approximate base64+512 overhead. 32 favorable proxy cases; existing eight spread exact 32-byte screen requiring two matches misses none, one-long-match extension and one-hit variants also miss none. Not a universal recall proof or real wire result; together with 1256 real 32-pair corpus and 1259 binary controls this justifies retaining simple existing two-match optional screen in this measured scope. Any false negative simply uses original exact transfer, no data correctness change.
+
+
+Exact original historical artifact sha256: 5eb7c569c5eb77bbb0ee8953180ac86e18d8a3dbc1fc5b7a40a306596ab21e0d. Independent study or checkpoint; not a cumulative patch.

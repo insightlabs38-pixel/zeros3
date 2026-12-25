@@ -1,0 +1,5 @@
+# MA representation descriptor offset memory: held independent candidate 1333
+Exact DF187 parent ab76a5b77fc1c0747b1f549db0696255cc4de039. Real native virtual components built from 64 owner source slices plus full owner source and Go executable; 63/66 components fit the no-table case. Sparse stride-8 derived offsets 5200 to 304 bytes. Descriptor wire, every boundary, complete native bodies, deep verification and a legal 65536-row wide arithmetic control exact. Third paired panel shows identical 502 physical chunks, 61,564,919 stored bytes and 61,556,887 logical bytes per 512-request panel; comparable read allocations and variable timings. The small absolute memory saving on these actual components and mixed read CPU do not justify altering the serving lookup default. Earlier two panels retained. Preserve code as independent candidate, not accepted, not consolidated.
+
+
+Exact original historical artifact sha256: 222deb39b6fbef23979a2960fa0010acd6b3e11eb470073c70372e63145cb35a. Independent study or checkpoint; not a cumulative patch.

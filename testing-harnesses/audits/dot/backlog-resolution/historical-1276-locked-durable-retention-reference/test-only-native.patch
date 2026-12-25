@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -220195,6 +220195,11 @@
+ // were made for it, unless another capture names them. Generations an application published itself stay: they have
+ // their own retention. Members go before the record, so an interrupted prune is finished by the next.
+ func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err error) {
++	return s.capturePruneGuarded1276(series, keep, nil)
++}
++
++// Test-only exact source-owned eligibility callback under the native series lock.
++func (s *Store) capturePruneGuarded1276(series string, keep int, boundary func([]*CaptureResult) (uint64, error)) (res CapturePruned, err error) {
+ 	if keep < 1 {
+ 		return res, capErr("keep at least one")
+ 	}
+@@ -220236,6 +220241,13 @@
+ 			}
+ 		}
+ 	}
++	if boundary != nil {
++		through, e := boundary(old)
++		if e != nil {
++			return res, e
++		}
++		old = slices.DeleteFunc(old, func(r *CaptureResult) bool { return r.Generation > through })
++	}
+ 	for _, r := range old {
+ 		busy := false
+ 		for i := range r.Members {

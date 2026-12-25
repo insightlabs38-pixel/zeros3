@@ -1,0 +1,423 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101588,10 +101588,11 @@
+ // archivePlanner turns roots into numbered records, catalog lines and coded metadata. Reading the same roots from
+ // the store or from an archive of them gives the same plan, which is how an archive is verified.
+ type archivePlanner struct {
+-	s       *Store
+-	bases   *Store  // the base archives, opened together; nil: none
+-	baseNum []uint8 // of each open base archive: 1 + its place in the header
+-	hdr     archiveHeader
++	fileBases map[[32]byte]archiveCatalogBaseFile
++	s         *Store
++	bases     *Store  // the base archives, opened together; nil: none
++	baseNum   []uint8 // of each open base archive: 1 + its place in the header
++	hdr       archiveHeader
+ 
+ 	data    []archiveRec
+ 	places  []archivePlace // of data, in the first of two passes; then nil
+@@ -101611,6 +101612,154 @@
+ 	err     error
+ }
+ 
++const archiveFileCatalogRefs = "file-catalog-refs"
++
++type archiveCatalogBaseFile struct {
++	a    *archiveFile
++	slot uint8 // 1-based sorted base ID in target header
++	line uint64
++}
++
++type archiveCatalogFileRefLine struct {
++	T      string  `json:"t"`
++	N      int     `json:"n"`
++	Record int64   `json:"m"`
++	Base   uint8   `json:"file_base"`
++	Index  uint64  `json:"file_index"`
++	Parts  []int64 `json:"parts"`
++}
++
++// The file ordinal is an exact local catalog ordinal, not a record number.
++// Find only explicit base file rows, so file catalog references never chain.
++func (a *archiveFile) fileManifestRecord(n int64) (sha [32]byte, length uint32, ok bool) {
++	var i int64
++	if n < 0 {
++		// Avoid overflow on an arbitrary catalog number.
++		if n < -int64(a.hdr.External) {
++			return sha, 0, false
++		}
++		i = int64(a.hdr.Records) - 1 - n
++	} else {
++		if n >= int64(a.hdr.Records)-int64(a.content) {
++			return sha, 0, false
++		}
++		i = int64(a.content) + n
++	}
++	if i < 0 || i >= int64(len(a.recs)/archiveRecSize) || a.rec(int(i))[36] != archManifest {
++		return sha, 0, false
++	}
++	return [32]byte(a.rec(int(i))), a.recLen(int(i)), true
++}
++
++func (p *archivePlanner) buildFileBases() {
++	if p.bases == nil {
++		return
++	}
++	p.fileBases = make(map[[32]byte]archiveCatalogBaseFile, len(p.files))
++	for _, f := range p.files {
++		p.fileBases[f.sha] = archiveCatalogBaseFile{}
++	}
++	left := len(p.fileBases)
++	order := make([]int, len(p.baseNum))
++	for i := range order {
++		order[i] = i
++	}
++	slices.SortFunc(order, func(i, j int) int { return cmp.Compare(p.baseNum[i], p.baseNum[j]) })
++	for _, i := range order {
++		if left == 0 {
++			break
++		}
++		a := p.bases.bundles.archives[i]
++		relevant := false
++		for n := a.content; n < int(a.hdr.Records); n++ {
++			r := a.rec(n)
++			if r[36] == archManifest {
++				if want, ok := p.fileBases[[32]byte(r)]; ok && want.a == nil {
++					relevant = true
++					break
++				}
++			}
++		}
++		if !relevant || len(a.hdr.Roots) == 0 {
++			continue
++		}
++		n := a.hdr.Roots[0].Line
++		for _, r := range a.hdr.Roots {
++			n = min(n, r.Line)
++		}
++		// One unique manifest record per explicit file; no unbounded new
++		// collection from a claimed catalog count.
++		if n > uint64(len(a.recs)/archiveRecSize) {
++			continue
++		}
++		for j := uint64(0); j < n; j++ {
++			raw, err := a.line(j)
++			if err != nil {
++				break
++			}
++			var l struct {
++				T      string          `json:"t"`
++				N      uint64          `json:"n"`
++				Record int64           `json:"m"`
++				Base   json.RawMessage `json:"file_base"`
++			}
++			if json.Unmarshal(raw, &l) != nil || l.T != "file" || l.N != j {
++				break
++			}
++			if len(l.Base) != 0 || l.Record < 0 {
++				continue
++			}
++			sha, _, ok := a.fileManifestRecord(l.Record)
++			if !ok {
++				continue
++			}
++			if want, exists := p.fileBases[sha]; exists && want.a == nil {
++				p.fileBases[sha] = archiveCatalogBaseFile{a, p.baseNum[i], j}
++				left--
++				if left == 0 {
++					break
++				}
++			}
++		}
++	}
++}
++
++func (p *archivePlanner) fileCatalogLine(l archiveFileLine, sha [32]byte, length uint32) {
++	if p.quiet || p.fileBases == nil {
++		p.line(l)
++		return
++	}
++	b, ok := p.fileBases[sha]
++	if !ok || b.a == nil {
++		p.line(l)
++		return
++	}
++	raw, err := b.a.line(b.line)
++	if err != nil {
++		p.line(l)
++		return
++	}
++	var old archiveFileLine
++	if json.Unmarshal(raw, &old) != nil || old.T != "file" || old.N != int(b.line) {
++		p.line(l)
++		return
++	}
++	if have, n, ok := b.a.fileManifestRecord(old.Record); !ok || have != sha || n != length {
++		p.line(l)
++		return
++	}
++	// Confirm every reused semantic field, not merely the record hash.
++	// Explicit target record numbers and parts remain in the new line.
++	if old.Size != l.Size || old.SHA != l.SHA || old.ETag != l.ETag || old.Type != l.Type || old.Created != l.Created || !slices.Equal(old.Meta, l.Meta) {
++		p.line(l)
++		return
++	}
++	if !slices.Contains(p.hdr.Features, archiveFileCatalogRefs) {
++		p.hdr.Features = append(p.hdr.Features, archiveFileCatalogRefs)
++	}
++	p.line(archiveCatalogFileRefLine{"file", l.N, l.Record, b.slot, b.line, l.Parts})
++}
++
+ type archiveFileRef struct {
+ 	n           int
+ 	sha         [32]byte
+@@ -101812,7 +101961,7 @@
+ 		l.SHA = m.ObjectSHA256
+ 	}
+ 	p.files[e.ManifestUUID] = archiveFileRef{l.N, sha, m.TotalLength, strings.Clone(m.ETag), p.intern(m.ContentType)}
+-	p.line(l)
++	p.fileCatalogLine(l, sha, uint32(len(data)))
+ 	return nil
+ }
+ 
+@@ -102262,7 +102411,7 @@
+ 
+ // planArchive plans the roots. With fixed, their order and bases are taken as they are (from an archive.json);
+ // otherwise they are put in order and each gets the best base there is.
+-func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned, pinned func()) (p *archivePlanner, err error) {
++func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned, pinned func(), fileCatalogRefs ...bool) (p *archivePlanner, err error) {
+ 	p = &archivePlanner{s: s, bases: bases, num: map[[32]byte]int64{}, metaNum: map[[32]byte]uint32{}, files: map[string]archiveFileRef{}, names: map[string]string{}, groups: map[string]uint32{},
+ 		records: newArchiveSpool(codec, workers, archiveBlockBytes/4), catalog: newArchiveSpool(codec, workers, archiveBlockBytes),
+ 		hdr: archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{}, Hash: "sha256", Bases: []string{}}}
+@@ -102313,6 +102462,9 @@
+ 	if err := p.roots(roots, fixed, hold, baseHold); err != nil {
+ 		return nil, err
+ 	}
++	if len(fileCatalogRefs) > 0 && fileCatalogRefs[0] {
++		p.buildFileBases()
++	}
+ 	p.number()
+ 	if err := p.roots(roots, true, hold, baseHold); err != nil {
+ 		return nil, err
+@@ -102563,10 +102715,11 @@
+ }
+ 
+ type archiveOptions struct {
+-	codec   uint8
+-	workers int
+-	pinned  func() // called once the roots are held, before any content is read
+-	plan    bool   // only say what would be written
++	fileCatalogRefs bool // experimental native writer; explicit in qualification
++	codec           uint8
++	workers         int
++	pinned          func() // called once the roots are held, before any content is read
++	plan            bool   // only say what would be written
+ }
+ 
+ // writeArchive writes the roots of s to w.
+@@ -102578,7 +102731,7 @@
+ 	if opt.plan {
+ 		opt.codec = archDiscard
+ 	}
+-	p, err := planArchive(s, bases, roots, false, opt.codec, workers, hold, baseHold, opt.pinned)
++	p, err := planArchive(s, bases, roots, false, opt.codec, workers, hold, baseHold, opt.pinned, opt.fileCatalogRefs)
+ 	if err != nil {
+ 		return st, err
+ 	}
+@@ -103101,7 +103254,7 @@
+ 		return bad("archive.json is missing or not an archive's")
+ 	case h.Version != archiveVersion:
+ 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
+-	case slices.ContainsFunc(h.Features, func(f string) bool { return f != archiveWoven && f != archiveHistory }):
++	case slices.ContainsFunc(h.Features, func(f string) bool { return f != archiveWoven && f != archiveHistory && f != archiveFileCatalogRefs }):
+ 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
+ 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
+ 		return bad("the record list does not have its length")
+@@ -103303,7 +103456,7 @@
+ 	hold, baseHold := newArchivePinned(), newArchivePinned()
+ 	defer hold.close()
+ 	defer baseHold.close()
+-	p, err := planArchive(s, bases, a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil)
++	p, err := planArchive(s, bases, a.hdr.Roots, true, archDiscard, 1, hold, baseHold, nil, slices.Contains(a.hdr.Features, archiveFileCatalogRefs))
+ 	if err != nil {
+ 		return fmt.Errorf("%s: %w", a.name, err)
+ 	}
+@@ -103721,6 +103874,7 @@
+          -from ARCHIVE   take the roots from archives or bundles: a smaller, a merged or a self-contained archive
+          -base ARCHIVE   leave out what these archives hold; the new one needs all of them, and all of theirs, for ever
+          -compression lzma|gzip|off
++         -file-catalog-refs      compact exact file metadata references to declared bases (requires updated reader)
+   inspect FILE...        what the files hold and need
+   verify FILE...         every byte, and that nothing the roots need is missing
+   repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
+@@ -103831,11 +103985,15 @@
+ 		}
+ 		f.Func("scope", "", scopeFlag(&whole))
+ 		plan := f.Bool("plan", false, "")
++		fileRefs := f.Bool("file-catalog-refs", false, "compact file metadata with exact declared bases; older readers do not support this feature")
+ 		all := f.Bool("all", false, "")
+ 		online := snapshotExportFlags(f)
+ 		out := f.String("out", "", "")
+ 		compression := f.String("compression", "lzma", "")
+ 		f.Parse(args[1:])
++		if *fileRefs && len(base) == 0 {
++			fail(errors.New("file-catalog-refs needs at least one declared base"))
++		}
+ 		codec, ok := archiveCodecs[*compression]
+ 		if !ok || f.NArg() > 0 || (*out == "") != *plan || archiveSources(*dir != "", len(from) > 0, f.Lookup("endpoint").Value.String() != "") != 1 || *all == (len(roots)+len(whole) > 0) {
+ 			usage()
+@@ -103869,7 +104027,7 @@
+ 			volPrint(st)
+ 			return
+ 		}
+-		st, err := createArchive(*dir, from, base, *all, roots, whole, *out, codec) // no file: only the plan
++		st, err := createArchive(*dir, from, base, *all, roots, whole, *out, codec, *fileRefs) // no file: only the plan
+ 		fail(err)
+ 		if *out == "-" {
+ 			return
+@@ -104016,7 +104174,7 @@
+ 	return n
+ }
+ 
+-func createArchive(dir string, from, base []string, all bool, roots []archiveRoot, whole []string, out string, codec uint8) (st ArchiveStats, err error) {
++func createArchive(dir string, from, base []string, all bool, roots []archiveRoot, whole []string, out string, codec uint8, fileRefs ...bool) (st ArchiveStats, err error) {
+ 	var s, bases *Store
+ 	if len(from) > 0 {
+ 		if s, err = openBundles(from, false); err != nil {
+@@ -104047,10 +104205,10 @@
+ 		return st, err
+ 	}
+ 	if out == "" {
+-		return writeArchive(s, bases, roots, io.Discard, archiveOptions{plan: true})
++		return writeArchive(s, bases, roots, io.Discard, archiveOptions{plan: true, fileCatalogRefs: len(fileRefs) > 0 && fileRefs[0]})
+ 	}
+ 	err = writeStream(out, func(w io.Writer) error {
+-		st, err = writeArchive(s, bases, roots, w, archiveOptions{codec: codec})
++		st, err = writeArchive(s, bases, roots, w, archiveOptions{codec: codec, fileCatalogRefs: len(fileRefs) > 0 && fileRefs[0]})
+ 		return err
+ 	})
+ 	if st.File = out; out == "-" {
+@@ -104107,6 +104265,10 @@
+             "created", "parts": [first record, count, first record, count, ...]; the content is these
+             records joined. "sha256" is that of the content; if it is absent, the only record's is. "m" is the
+             native manifest, counted from the first record that is not content (negative: as below).
++            Feature "file-catalog-refs": a file line may instead have "file_base" (one-based index
++            into archive.json bases) and "file_index" (explicit file line number there), plus its
++            own n, m, and parts. All other fields are from that exact same native manifest's base line.
++            References do not chain: their base line is explicit. Old readers reject the feature.
+   snapshot  "id", "created", "bucket", "prefix", "keys" (how many). The lines after it, up to the next line of another
+             kind, are its keys: "key" ("k" the key, "f" the number of its file) and "gone" ("k"). With "base",
+             the snapshot of that ID comes first and these lines change it. "own" is for the native reader.
+@@ -104190,10 +104352,11 @@
+                 self.head = json.loads(self.stored(r).decode())
+             elif r[0] == RECORDS:
+                 self.recs = self.stored(r)
+-        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history"}:
++        if self.head["version"] != 1 or set(self.head["features"]) - {"woven", "history", "file-catalog-refs"}:
+             raise ValueError(name + ": made for a newer reader")
+         self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
+         self.cache, self.places = collections.OrderedDict(), None
++        self.file_content = None
+ 
+     def get(self, off, size, digest):
+         self.f.seek(off)
+@@ -104243,6 +104406,44 @@
+             self.places = {self.recs[i * 40:i * 40 + 32]: i for i in range(self.head["records"])}
+         return self.places.get(digest)
+ 
++    def manifest_identity(self, n):
++        if self.file_content is None:
++            self.file_content = next((i for i in range(self.head["records"]) if self.rec(i)[2] != CHUNK), self.head["records"])
++        if n < 0:
++            if n < -self.head["external_records"]:
++                raise ValueError("file catalog external record")
++            i = self.head["records"] - 1 - n
++        else:
++            i = self.file_content + n
++            if i >= self.head["records"]:
++                raise ValueError("file catalog manifest number")
++        digest, size, kind, _ = self.rec(i)
++        if kind != 3:
++            raise ValueError("file catalog reference is not a manifest")
++        return digest, size, kind
++
++    def base_file(self, n, cache):
++        # Retain at most four decoded catalog members across the complete
++        # base set, not a Python dictionary for every historical file.
++        for r in self.rows:
++            if r[0] != CATALOG or n < r[3] or n - r[3] >= r[2]:
++                continue
++            key = (self.id, r[3])
++            if key not in cache:
++                lines = decode(r[1], self.stored(r), r[6]).split(b"\n")[:-1]
++                if len(lines) != r[2]:
++                    raise ValueError("base file catalog member count")
++                cache[key] = lines
++                if len(cache) > 4:
++                    cache.popitem(last=False)
++            else:
++                cache.move_to_end(key)
++            l = json.loads(cache[key][n-r[3]].decode())
++            if l["t"] != "file" or l["n"] != n or "file_base" in l:
++                raise ValueError("file catalog reference is not an explicit base file")
++            return l
++        raise ValueError("missing explicit base file catalog line")
++
+     def lines(self):
+         for r in self.rows:
+             if r[0] == CATALOG:
+@@ -104259,6 +104460,7 @@
+         self.all = [Archive(n) for n in names]
+         self.a = self.all[0]
+         self.by_id = {a.id: a for a in self.all}
++        self.base_lines = collections.OrderedDict()
+         for a in self.all:
+             for b in a.head["bases"]:
+                 if b not in self.by_id:
+@@ -104290,6 +104492,19 @@
+     def roots(self):
+         return [(a, r) for a in self.order() for r in a.head["roots"]]
+ 
++    def catalog(self, a):
++        for l in a.lines():
++            if l["t"] == "file" and "file_base" in l:
++                slot = l["file_base"]
++                if slot < 1 or slot > len(a.head["bases"]) or "file-catalog-refs" not in a.head["features"]:
++                    raise ValueError("invalid file catalog reference")
++                base = self.by_id[a.head["bases"][slot - 1]]
++                b = base.base_file(l["file_index"], self.base_lines)
++                if base.manifest_identity(b["m"]) != a.manifest_identity(l["m"]):
++                    raise ValueError("file catalog reference names another manifest")
++                l = dict(b, n=l["n"], m=l["m"], parts=l["parts"])
++            yield l
++
+     def load(self, want):
+         """One root: its first line, and {key: (archive, file line)} or {path: (archive, node line)} or map rows."""
+         need, chain = want, []
+@@ -104304,7 +104519,7 @@
+         rows = []
+         for a in self.order():
+             files = {}
+-            for l in a.lines():
++            for l in self.catalog(a):
+                 t = l["t"]
+                 if t in ("snapshot", "volume", "tree", "history"):
+                     cur = (l["id"], l.get("gen", 0))
+@@ -104568,7 +104783,7 @@
+         for n in range(a.head["external_records"]):
+             if rd.number(a, -1 - n)[1] is None:
+                 raise ValueError("%s: a record its base should have is missing" % a.name)
+-        for l in a.lines():
++        for l in rd.catalog(a):
+             if l["t"] == "file" and "sha256" in l:
+                 for _ in rd.file(a, l):
+                     pass
+@@ -153536,7 +153751,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "a45cec3a8e5e874cce77f41e05a9bb8007454633716c5c3aec656e07441187ee"
+ 
+ // END rgProducerSource
+ 

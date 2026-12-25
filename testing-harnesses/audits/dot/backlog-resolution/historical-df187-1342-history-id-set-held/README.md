@@ -1,0 +1,5 @@
+# Native history per-key identity set experiment 1342, broad implementation held
+Exact DF187, standard native archive loader. Replacement of hash map with inline 8 identities then map, drop very large map on key transition. Native actual independently verified archives: hot-first8192 revisions followed by4096 ordinary keys, repeated medium groups, small-only. Exact complete state/current/retained rows, source deep, membership tests. Warm genuine rows membership-only kernel 20 repeats median hot93.85→22.32ms, medium17.03→4.64ms, small7.30→2.73ms. Whole native warm load hot108.66→100.02ms, medium59.43→65.18ms, small51.23→54.78ms, allocations essentially parity; prior whole panels mixed. Keep broad set patch held, no default. Stronger narrower opportunity is dropping only oversized map on key transition and leaving normal hash-map path unchanged. Separate native candidate1349.
+
+
+Exact original historical artifact sha256: b8ff7fa2e27ce1101aaf074b50eda553ff4e430640ecfcfc832a6290bc907d5c. Independent study or checkpoint; not a cumulative patch.

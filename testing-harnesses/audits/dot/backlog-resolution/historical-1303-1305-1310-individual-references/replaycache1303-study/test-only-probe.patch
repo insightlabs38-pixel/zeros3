@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46010,7 +46010,21 @@
+ 	return &verifiedBodyCache{cache: make(map[verifiedReplayRevision]*verifiedBody), limit: limit}
+ }
+ 
++var replayProbe1303 func(n, entries, pins int, evicted uint64, elapsed int64)
++
+ func (c *verifiedBodyCache) putLocked(key verifiedReplayRevision, data []byte, elapsed int64, price func(verifiedReplayRevision, int64, int) float64) {
++	if probe := replayProbe1303; probe != nil {
++		entries, pins := len(c.cache), 0
++		for _, body := range c.cache {
++			if body.refs > 0 {
++				pins++
++			}
++		}
++		evicted := c.stats.Evicted
++		at := time.Now()
++		defer func() { probe(cap(data), entries, pins, c.stats.Evicted-evicted, time.Since(at).Nanoseconds()) }()
++	}
++
+ 	n := cap(data)
+ 	if len(data) == 0 || n > c.limit || c.cache[key] != nil {
+ 		c.stats.Refused++

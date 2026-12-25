@@ -1,0 +1,728 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84472,7 +84472,7 @@
+ 	d.DeclaredSource = srcVersionAPI
+ 	d.SnapshotCreateID, d.Export = true, exportKinds
+ 	d.Volumes = volumeAPICaps()
+-	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog"}
++	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", snapSmallCapability}
+ 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
+ 	d.Gocache, d.TreeObjects = 1, true
+ 	d.Ranges = 1
+@@ -208687,16 +208687,18 @@
+ }
+ 
+ type rootTransferConfig struct {
+-	Source, Dest syncClientConfig
+-	Snapshot     bool   // ID is a snapshot; else a root of Kind
+-	Since        string // a snapshot that both should have, to send the difference (section 16zl); "": look for one
+-	Before       uint64 // of a capture: an older one that the destination has, for Since (0: look for one)
+-	Kind         *rootKind
+-	ID           string
+-	Generation   uint64 // 0: the head
+-	AsNew        bool
+-	Workers      int
+-	WireMbit     int // as replicate's
++	Source, Dest                    syncClientConfig
++	Snapshot                        bool   // ID is a snapshot; else a root of Kind
++	Since                           string // a snapshot that both should have, to send the difference (section 16zl); "": look for one
++	Before                          uint64 // of a capture: an older one that the destination has, for Since (0: look for one)
++	Kind                            *rootKind
++	ID                              string
++	Generation                      uint64 // 0: the head
++	AsNew                           bool
++	Workers                         int
++	WireMbit                        int // as replicate's
++	smallDeltaTried, smallBaseAsked bool
++	smallBase                       string
+ }
+ 
+ // keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
+@@ -220594,7 +220596,9 @@
+ 	// pairs of a first one and a count.
+ 	Manifests [][2]int              `json:"manifests,omitempty"`
+ 	Missing   []syncChunkDescriptor `json:"missing,omitempty"`
+-	Refs      []byte                `json:"refs,omitempty"` // of a catalog, instead of Manifests: UUID (16 bytes) and SHA-256 of each (section 16zm)
++	Refs      []byte                `json:"refs,omitempty"`       // of a catalog, instead of Manifests: UUID (16 bytes) and SHA-256 of each (section 16zm)
++	SmallBase string                `json:"small_base,omitempty"` // optional locally held older catalog, never proof of availability
++
+ }
+ 
+ var snapManifestBatch = 8 << 20 // bytes of manifests in one message, or a single larger one; tests lower it
+@@ -220873,14 +220877,598 @@
+ 	})
+ }
+ 
++func snapSmallReplay(delta, base []byte, target [32]byte, n int64) ([]byte, error) {
++	const limit = 128 << 10
++	if n <= 0 || n > limit || len(base) > limit || len(delta) > limit {
++		return nil, fmt.Errorf("small envelope bound")
++	}
++	h, more, e := xdParseHeader(delta)
++	if e != nil || more || h.total != int64(len(delta)) || h.size != n || h.sha != target || len(h.frames) > 8 || len(h.bases) != 1 || h.bases[0].Size != int64(len(base)) || h.bases[0].SHA != sha256.Sum256(base) {
++		return nil, fmt.Errorf("small envelope identity")
++	}
++	out := make([]byte, n)
++	dict := func(segs []xdDictSeg) ([]byte, error) {
++		var b []byte
++		for _, v := range segs {
++			if v.base != 0 || v.off < 0 || v.n < 0 || v.off > int64(len(base)) || v.n > int64(len(base))-v.off {
++				return nil, errDelta
++			}
++			b = append(b, base[v.off:v.off+v.n]...)
++		}
++		return b, nil
++	}
++	var at int64
++	for i, f := range h.frames {
++		if f.tpos != at || f.poff < 0 || f.plen < 0 || f.poff > int64(len(delta)) || f.plen > int64(len(delta))-f.poff {
++			return nil, errDelta
++		}
++		ops, e := xdDecodeFrameWith(&h, i, delta[f.poff:f.poff+f.plen], dict)
++		if e != nil {
++			return nil, e
++		}
++		for _, o := range ops {
++			if o.tpos != at || o.n <= 0 || o.n > n-at {
++				return nil, errDelta
++			}
++			dst := out[at : at+o.n]
++			if o.base < 0 {
++				if int64(len(o.lit)) != o.n {
++					return nil, errDelta
++				}
++				copy(dst, o.lit)
++			} else {
++				if o.base != 0 || o.off < 0 || o.off > int64(len(base)) || o.n > int64(len(base))-o.off {
++					return nil, errDelta
++				}
++				copy(dst, base[o.off:o.off+o.n])
++				if len(o.res) != 0 {
++					if int64(len(o.res)) != o.n {
++						return nil, errDelta
++					}
++					for j, v := range o.res {
++						dst[j] += v
++					}
++				}
++			}
++			at += o.n
++		}
++		if at != f.tpos+f.span {
++			return nil, errDelta
++		}
++	}
++	if at != n || sha256.Sum256(out) != target {
++		return nil, errAuthMismatch
++	}
++	return out, nil
++}
++
++var errSnapSmallBudget = errors.New("reference catalog hint budget")
++
++type snapSmallHintWalk struct {
++	s                                                                  *Store
++	old                                                                *snapCatalog
++	want                                                               map[bundleManifestRef]bool
++	got                                                                map[bundleManifestRef]bool
++	cache                                                              map[volRef]*ftNode
++	out                                                                []snapSmallHint
++	loads, lookups, rows, skips, budgetRows, budgetLoads, budgetProbes int
++}
++
++func (d *snapSmallHintWalk) node(ref volRef) (*ftNode, error) {
++	if d.lookups >= d.budgetProbes {
++		return nil, errSnapSmallBudget
++	}
++	d.lookups++
++	if n := d.cache[ref]; n != nil {
++		return n, nil
++	}
++	if d.loads >= d.budgetLoads {
++		return nil, errSnapSmallBudget
++	}
++	d.loads++
++	n, e := d.s.mapNode(snapMap, ref)
++	if e != nil {
++		return nil, e
++	}
++	d.cache[ref] = n
++	return n, nil
++}
++func (d *snapSmallHintWalk) identical(ref volRef, lo string) (bool, error) {
++	old := d.old.tree
++	for old.n != 0 && old.level >= ref.level {
++		if old == ref {
++			return true, nil
++		}
++		if old.level == ref.level || lo == "" {
++			return false, nil
++		}
++		n, e := d.node(old)
++		if e != nil {
++			return false, e
++		}
++		if lo < n.keys[0] {
++			return false, nil
++		}
++		old = n.kids[n.at(lo)]
++	}
++	return false, nil
++}
++func (d *snapSmallHintWalk) oldRow(k string) (snapRow, bool, error) {
++	for r := d.old.tree; r.n != 0; {
++		n, e := d.node(r)
++		if e != nil {
++			return snapRow{}, false, e
++		}
++		if k < n.keys[0] {
++			return snapRow{}, false, nil
++		}
++		if r.level == 0 {
++			if i, ok := slices.BinarySearch(n.keys, k); ok {
++				x, e := snapDecodeRow(n.vals[i])
++				return x, e == nil, e
++			}
++			break
++		}
++		r = n.kids[n.at(k)]
++	}
++	return snapRow{}, false, nil
++}
++func (d *snapSmallHintWalk) target(r volRef, lo, hi string) error {
++	if r.n == 0 || len(d.out) == len(d.want) {
++		return nil
++	}
++	same, e := d.identical(r, lo)
++	if e != nil {
++		return e
++	}
++	if same {
++		d.skips++
++		return nil
++	}
++	n, e := d.node(r)
++	if e != nil {
++		return e
++	}
++	if lo != "" && n.keys[0] != lo || hi != "" && n.keys[len(n.keys)-1] >= hi {
++		return fmt.Errorf("invalid target interval")
++	}
++	if r.level != 0 {
++		for i, c := range n.kids {
++			h := hi
++			if i+1 < len(n.keys) {
++				h = n.keys[i+1]
++			}
++			if e = d.target(c, n.keys[i], h); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	for i, k := range n.keys {
++		if len(d.out) == len(d.want) {
++			break
++		}
++		if d.rows >= d.budgetRows {
++			return errSnapSmallBudget
++		}
++		d.rows++
++		v, e := snapDecodeRow(n.vals[i])
++		if e != nil {
++			return e
++		}
++		ref := bundleManifestRef{v.uuid(), v.sha}
++		if !d.want[ref] || d.got[ref] || v.size <= 0 || v.size > 128<<10 {
++			continue
++		}
++		a, ok, e := d.oldRow(k)
++		if e != nil {
++			return e
++		}
++		if !ok || a.size <= 0 || a.size > 128<<10 || a.sha == v.sha {
++			continue
++		}
++		d.got[ref] = true
++		d.out = append(d.out, snapSmallHint{k, v.uuid(), hex.EncodeToString(v.sha[:])})
++	}
++	return nil
++}
++
++// Optional transfer hint: source-side catalog lookup is bounded independently
++// of the size of the source catalog. Incomplete results merely fall back to
++// ordinary chunk transfer; all returned hints are rechecked against their
++// exact source snapshot references before any envelope is encoded.
++type snapSmallRef struct {
++	UUID string `json:"uuid"`
++	SHA  string `json:"sha256"`
++}
++
++const snapSmallCapability = "snapshot-small-delta-v1"
++
++// snapSmallBaseHint is a best-effort, bounded destination hint from immutable
++// catalog headers. It must not delay ordinary transfer to enumerate or verify
++// every previous snapshot. Source and receiver still prove the exact selected
++// base and target references and body bytes. A missed hint costs only savings.
++func (s *Store) snapSmallBaseHint(raw []byte) string {
++	target, e := parseSnapCatalog(raw)
++	if e != nil {
++		return ""
++	}
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	dir, e := os.Open(filepath.Join(s.root, "snapshots"))
++	if e != nil {
++		return ""
++	}
++	defer dir.Close()
++	ents, e := dir.ReadDir(128)
++	if e != nil && e != io.EOF {
++		return ""
++	}
++	var best *snapCatalog
++	for _, entry := range ents {
++		id, ok := strings.CutSuffix(entry.Name(), ".snap")
++		if !ok || !validSnapshotID(id) || id == target.id {
++			continue
++		}
++		c, e := s.snapCatalogAt(id)
++		if e != nil || c == nil || c.bucket != target.bucket || c.prefix != target.prefix || !c.created.Before(target.created) {
++			continue
++		}
++		if best == nil || c.created.After(best.created) || c.created.Equal(best.created) && c.id > best.id {
++			best = c
++		}
++	}
++	if best != nil {
++		return best.id
++	}
++	return ""
++}
++func (s *Store) snapSmallHints(id, since string, refs []snapSmallRef) ([]snapSmallHint, error) {
++	want := map[bundleManifestRef]bool{}
++	for _, r := range refs {
++		sum, e := decodeHexSHA256(r.SHA)
++		if e != nil || !validSnapshotID(r.UUID) {
++			return nil, errDelta
++		}
++		want[bundleManifestRef{r.UUID, sum}] = true
++	}
++	if len(want) == 0 {
++		return nil, nil
++	}
++	s.snapshotMu.RLock()
++	old, oe := s.snapCatalogAt(since)
++	cur, ce := s.snapCatalogAt(id)
++	if oe == nil && ce == nil && old != nil && cur != nil {
++		if old.bucket != cur.bucket || old.prefix != cur.prefix {
++			s.snapshotMu.RUnlock()
++			return nil, nil
++		}
++		d := snapSmallHintWalk{s: s, old: old, want: want, got: map[bundleManifestRef]bool{}, cache: map[volRef]*ftNode{}, budgetRows: 8192, budgetLoads: 512, budgetProbes: 4096}
++		e := d.target(cur.tree, "", "")
++		s.snapshotMu.RUnlock()
++		if e != nil && !errors.Is(e, errSnapSmallBudget) {
++			return nil, e
++		}
++		return d.out, nil
++	}
++	s.snapshotMu.RUnlock()
++	if oe != nil || ce != nil {
++		return nil, cmp.Or(oe, ce)
++	}
++	return nil, nil // legacy or mixed descriptors retain ordinary transfer
++}
++func rootSnapSmallCall(cfg syncClientConfig, method string, q url.Values, body []byte, out any) ([]byte, error) {
++	if len(body) > snapSmallWireLimit {
++		return nil, errDelta
++	}
++	resp, data, e := cfg.signAndDoLimit(context.Background(), method, zeros3RootSnapPath+"?"+q.Encode(), body, nil, snapSmallWireLimit)
++	if e != nil {
++		return nil, e
++	}
++	if resp.StatusCode != http.StatusOK {
++		return nil, nativeError(resp, data)
++	}
++	if out != nil {
++		e = json.Unmarshal(data, out)
++	}
++	return data, e
++}
++
++type snapSmallHint struct{ Key, UUID, SHA string }
++type snapSmallAsk struct {
++	Refs    []snapSmallRef        `json:"refs"`
++	Missing []syncChunkDescriptor `json:"missing"`
++}
++type snapSmallPacket struct {
++	Key      string `json:"key"`
++	BaseUUID string `json:"base_uuid"`
++	BaseSHA  string `json:"base_sha256"`
++	UUID     string `json:"uuid"`
++	SHA      string `json:"sha256"`
++	Manifest []byte `json:"manifest"`
++	Delta    []byte `json:"delta"`
++}
++
++const snapSmallWireLimit = 4 << 20
++
++func snapSmallRead(s *Store, m manifestV1) ([]byte, error) {
++	if m.TotalLength <= 0 || m.TotalLength > 128<<10 {
++		return nil, fmt.Errorf("small file bound")
++	}
++	r := s.newAuthObjAt(m)
++	defer r.close()
++	b := make([]byte, m.TotalLength)
++	n, e := r.ReadAt(b, 0)
++	if n != len(b) || (e != nil && e != io.EOF) || fmt.Sprintf("%x", sha256.Sum256(b)) != m.ObjectSHA256 {
++		return nil, fmt.Errorf("small body proof: %v", e)
++	}
++	return b, nil
++}
++func (s *Store) snapSmallOffer(id, since string, q snapSmallAsk) (out []snapSmallPacket, err error) {
++	if !validSnapshotID(id) || !validSnapshotID(since) || id == since || len(q.Refs) > 64 || len(q.Missing) > 4096 {
++		return nil, errInvalidSnapshot
++	}
++	defer s.beginRead()()
++	defer s.snapPin(id)()
++	defer s.snapPin(since)()
++	missing := map[[32]byte]int64{}
++	for _, x := range q.Missing {
++		h, e := decodeHexSHA256(x.SHA256)
++		if e != nil || x.Length < 1 || x.Length > maxSyncChunkBytes {
++			return nil, errDelta
++		}
++		missing[h] = x.Length
++	}
++	z := newPackCompressor()
++	h := &packHandles{fds: &s.fds}
++	defer h.close()
++	seen := map[[32]byte]bool{}
++	hints, e := s.snapSmallHints(id, since, q.Refs)
++	if e != nil {
++		return nil, e
++	}
++	budget := 3
++	for _, hint := range hints {
++		if !snapKeyOK(hint.Key) || !validSnapshotID(hint.UUID) {
++			continue
++		}
++		nb, ne, e := s.snapshotLookup(id, hint.Key)
++		if e != nil || ne.ManifestUUID != hint.UUID || ne.ManifestSHA256 != hint.SHA || ne.Size <= 0 || ne.Size > 128<<10 {
++			continue
++		}
++		ob, oe, e := s.snapshotLookup(since, hint.Key)
++		if e != nil || ob != nb || oe.Size <= 0 || oe.Size > 128<<10 || oe.ManifestSHA256 == ne.ManifestSHA256 {
++			continue
++		}
++		ns, e := decodeHexSHA256(ne.ManifestSHA256)
++		if e != nil {
++			continue
++		}
++		osum, e := decodeHexSHA256(oe.ManifestSHA256)
++		if e != nil {
++			continue
++		}
++		data, m, e := s.readBundleManifest(bundleManifestRef{ne.ManifestUUID, ns})
++		if e != nil {
++			continue
++		}
++		_, base, e := s.readBundleManifest(bundleManifestRef{oe.ManifestUUID, osum})
++		if e != nil {
++			continue
++		}
++		var wantBytes int
++		var covered [][32]byte
++		for _, p := range m.Chunks {
++			sum, e := decodeHexSHA256(p.SHA256)
++			if e != nil {
++				return nil, e
++			}
++			if seen[sum] || missing[sum] != p.Length {
++				continue
++			}
++			if slices.Contains(covered, sum) {
++				continue
++			}
++			w, _, n, e := s.casReadWire(sum, h, z)
++			if e != nil || int64(n) != p.Length {
++				continue
++			}
++			wantBytes += len(w)
++			covered = append(covered, sum)
++		}
++		if wantBytes == 0 {
++			continue
++		}
++		old, e := snapSmallRead(s, base)
++		if e != nil {
++			continue
++		}
++		cur, e := snapSmallRead(s, m)
++		if e != nil {
++			continue
++		}
++		delta, refs, e := xdEncode([]xdSrc{{sha: sha256.Sum256(old), data: old}}, cur, 64<<10)
++		if e != nil || len(refs) != 1 {
++			continue
++		}
++		packet := snapSmallPacket{hint.Key, oe.ManifestUUID, oe.ManifestSHA256, ne.ManifestUUID, ne.ManifestSHA256, data, delta}
++		enc, e := json.Marshal(packet)
++		if e != nil || len(enc) >= wantBytes || budget+len(enc)+1 > snapSmallWireLimit {
++			continue
++		}
++		budget += len(enc) + 1
++		out = append(out, packet)
++		for _, sum := range covered {
++			seen[sum] = true
++		}
++	}
++	return out, nil
++}
++func (s *Store) snapSmallImport(since string, packets []snapSmallPacket) (out []syncChunkDescriptor, err error) {
++	if s.sharedOpen || !validSnapshotID(since) || len(packets) > 64 {
++		return nil, errDelta
++	}
++	defer s.beginOp()()
++	defer s.maintTouch()
++	defer s.snapPin(since)()
++	type item struct {
++		sum  [32]byte
++		data []byte
++	}
++	var verified []item
++	seen := map[[32]byte]bool{}
++	var budget int64
++	for _, p := range packets {
++		if !snapKeyOK(p.Key) || !validSnapshotID(p.UUID) || !validSnapshotID(p.BaseUUID) {
++			return nil, errDelta
++		}
++		_, oe, e := s.snapshotLookup(since, p.Key)
++		if e != nil || oe.ManifestUUID != p.BaseUUID || oe.ManifestSHA256 != p.BaseSHA || oe.Size <= 0 || oe.Size > 128<<10 {
++			return nil, errDelta
++		}
++		baseSHA, e := decodeHexSHA256(p.BaseSHA)
++		if e != nil {
++			return nil, e
++		}
++		targetSHA, e := decodeHexSHA256(p.SHA)
++		if e != nil {
++			return nil, e
++		}
++		_, base, e := s.readBundleManifest(bundleManifestRef{p.BaseUUID, baseSHA})
++		if e != nil {
++			return nil, e
++		}
++		m, e := parseBundleManifest(p.UUID, p.Manifest, targetSHA)
++		if e != nil || m.TotalLength <= 0 || m.TotalLength > 128<<10 {
++			return nil, errDelta
++		}
++		budget += m.TotalLength
++		if budget > 8<<20 {
++			return nil, errDelta
++		}
++		old, e := snapSmallRead(s, base)
++		if e != nil {
++			return nil, e
++		}
++		sha, e := decodeHexSHA256(m.ObjectSHA256)
++		if e != nil {
++			return nil, e
++		}
++		data, e := snapSmallReplay(p.Delta, old, sha, m.TotalLength)
++		if e != nil {
++			return nil, e
++		}
++		var at int64
++		for _, r := range m.Chunks {
++			sum, e := decodeHexSHA256(r.SHA256)
++			if e != nil || r.Length <= 0 || at > int64(len(data)) || r.Length > int64(len(data))-at {
++				return nil, errDelta
++			}
++			b := data[at : at+r.Length]
++			if sha256.Sum256(b) != sum {
++				return nil, errAuthMismatch
++			}
++			at += r.Length
++			if !seen[sum] && !s.knownPresent(sum, len(b)) {
++				seen[sum] = true
++				verified = append(verified, item{sum, b})
++			}
++		}
++		if at != int64(len(data)) {
++			return nil, errDelta
++		}
++	}
++	b := s.newCASBatch()
++	defer b.Abort()
++	for _, v := range verified {
++		sum, e := b.Add(v.data)
++		if e != nil || sum != v.sum {
++			return nil, errAuthMismatch
++		}
++		out = append(out, syncChunkDescriptor{hex.EncodeToString(v.sum[:]), int64(len(v.data))})
++	}
++	if e := b.Flush(); e != nil {
++		return nil, e
++	}
++	return out, nil
++}
++func trySnapSmallDelta(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, body []byte, missing []syncChunkDescriptor, res *RootTransferResult) []syncChunkDescriptor {
++	// Existing wire-link-mbit=0 means never compress. Only try under the
++	// conservatively qualified slow destination-link hint and peer capability.
++	if cfg.smallDeltaTried || cfg.WireMbit <= 0 || cfg.WireMbit > 10 || !slices.Contains(sd.RootTransfer, snapSmallCapability) || !slices.Contains(dd.RootTransfer, snapSmallCapability) || len(missing) == 0 || len(missing) > 4096 {
++		return missing
++	}
++	var logical int64
++	for _, x := range missing {
++		if x.Length <= 0 || x.Length > maxSyncChunkBytes || logical > 8<<20-x.Length {
++			return missing
++		}
++		logical += x.Length
++	}
++	if logical < 64<<10 {
++		return missing
++	}
++	ask := snapSmallAsk{Missing: missing}
++	if e := parseSnapManifests(body, func(r bundleManifestRef, _ []byte) error {
++		if len(ask.Refs) >= 64 {
++			return errDelta
++		}
++		ask.Refs = append(ask.Refs, snapSmallRef{r.uuid, hex.EncodeToString(r.sha[:])})
++		return nil
++	}); e != nil || len(ask.Refs) == 0 {
++		return missing
++	}
++	cfg.smallDeltaTried = true
++	since := cfg.Since
++	if since == "" {
++		since = cfg.smallBase
++	}
++	if since == "" || since == cfg.ID {
++		return missing
++	}
++	req, e := json.Marshal(ask)
++	if e != nil {
++		return missing
++	}
++
++	var packets []snapSmallPacket
++	wire, e := rootSnapSmallCall(cfg.Source, http.MethodPost, url.Values{"snapshot": {cfg.ID}, "since": {since}, "form": {"small-delta-v1"}}, req, &packets)
++	if e != nil || len(packets) == 0 {
++		return missing
++	}
++	res.Wire += int64(len(wire))
++	var got []syncChunkDescriptor
++	if _, e = rootSnapSmallCall(cfg.Dest, http.MethodPost, url.Values{"import": {"small-delta-v1"}, "since": {since}}, wire, &got); e != nil {
++		return missing
++	}
++	have := map[string]int64{}
++	for _, d := range got {
++		have[d.SHA256] = d.Length
++	}
++	var left []syncChunkDescriptor
++	for _, d := range missing {
++		if have[d.SHA256] == d.Length {
++			res.Chunks++
++			res.Bytes += d.Length
++		} else {
++			left = append(left, d)
++		}
++	}
++	return left
++}
++
+ // handleRootSnapshot serves zeros3RootSnapPath.
+ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+ 	s := srv.store
+-	body, ok := readBufferedBodyLimit(w, r, zeros3RootSnapPath, check, maxBundleDescriptor)
++	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from", "form", "refs")
++	limit := int64(maxBundleDescriptor)
++	if q.q.Get("form") == "small-delta-v1" || q.q.Get("import") == "small-delta-v1" {
++		limit = snapSmallWireLimit
++	}
++	body, ok := readBufferedBodyLimit(w, r, zeros3RootSnapPath, check, limit)
+ 	if !ok {
+ 		return
+ 	}
+-	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from", "form", "refs")
+ 	since, at := q.q.Get("since"), int(q.num("from", false))
+ 	raw := func(b []byte) {
+ 		w.Header().Set("Content-Type", "application/octet-stream")
+@@ -220890,6 +221478,26 @@
+ 	err := q.err
+ 	switch id, from, what := q.q.Get("snapshot"), q.q.Get("manifests"), q.q.Get("import"); {
+ 	case err != nil:
++	case r.Method == http.MethodPost && q.q.Get("form") == "small-delta-v1" && validSnapshotID(id) && validSnapshotID(since):
++		var ask snapSmallAsk
++		if err = volJSON(body, &ask); err == nil {
++			var packets []snapSmallPacket
++			packets, err = s.snapSmallOffer(id, since, ask)
++			if err == nil {
++				writeSyncJSON(w, http.StatusOK, packets)
++				return
++			}
++		}
++	case r.Method == http.MethodPost && what == "small-delta-v1" && validSnapshotID(since):
++		var packets []snapSmallPacket
++		if err = volJSON(body, &packets); err == nil {
++			var got []syncChunkDescriptor
++			got, err = s.snapSmallImport(since, packets)
++			if err == nil {
++				writeSyncJSON(w, http.StatusOK, got)
++				return
++			}
++		}
+ 	case r.Method == http.MethodGet && validSnapshotID(id):
+ 		var frame []byte
+ 		if token := q.q.Get("hold"); token != "" {
+@@ -220951,6 +221559,9 @@
+ 			o, err = s.SnapshotManifests(body)
+ 		}
+ 		if err == nil {
++			if what == "catalog" && q.q.Get("form") == "small-base-v1" && o.Status == "manifests" && len(o.Refs) > 0 && len(o.Refs) <= 64*48 {
++				o.SmallBase = s.snapSmallBaseHint(body)
++			}
+ 			writeSyncJSON(w, http.StatusOK, o)
+ 			return
+ 		}
+@@ -221084,8 +221695,14 @@
+ 		if len(o.Missing) == 0 || try == 3 {
+ 			return fmt.Errorf("the destination still lacks %d chunks", len(o.Missing))
+ 		}
+-		if err := cfg.relay(sd, dd, o.Missing, res); err != nil {
+-			return err
++		missing := o.Missing
++		if try == 0 && since == "" {
++			missing = trySnapSmallDelta(cfg, sd, dd, body, missing, res)
++		}
++		if len(missing) > 0 {
++			if err := cfg.relay(sd, dd, missing, res); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ }
+@@ -227014,9 +227631,20 @@
+ 	last, again, edits := "", 0, false
+ 	for {
+ 		var o snapshotOffer
+-		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"catalog"}}, raw, &o); err != nil {
++		offer := url.Values{"import": {"catalog"}}
++		askBase := cfg.Since == "" && !cfg.smallBaseAsked && cfg.WireMbit > 0 && cfg.WireMbit <= 10 && slices.Contains(sd.RootTransfer, snapSmallCapability) && slices.Contains(dd.RootTransfer, snapSmallCapability)
++		if askBase {
++			offer.Set("form", "small-base-v1")
++		}
++		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, offer, raw, &o); err != nil {
+ 			return false, fmt.Errorf("destination: %w", err)
+ 		}
++		if askBase && o.Status == "manifests" {
++			cfg.smallBaseAsked = true
++			if validSnapshotID(o.SmallBase) && o.SmallBase != cfg.ID {
++				cfg.smallBase = o.SmallBase
++			}
++		}
+ 		res.Wire += int64(len(raw))
+ 		first := ""
+ 		switch {

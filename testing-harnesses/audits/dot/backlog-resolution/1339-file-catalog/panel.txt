@@ -1,0 +1,10 @@
+=== RUN   TestBacklogFileCatalog1339
+    zeros3_backlog_filecatalog1339_test.go:299: filecatalog1339 base actual archive=6178816 rows=8192 current=4096 state=735678c6918efcfa9989c6a0666cc31b5498f53cd4b5b4e8590d1b9d69991d7d
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=0 edits=41 actual_archive=1761280 base_files=12288 target_files=12329 reused=12288 stock_raw=2584021 delta_raw=45296 codec=1 stock_stored=467150 delta_stored=31558 encode_ms=48.178 decode_ms=46.581
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=0 edits=41 actual_archive=1761280 base_files=12288 target_files=12329 reused=12288 stock_raw=2584021 delta_raw=45296 codec=2 stock_stored=353812 delta_stored=6534 encode_ms=48.178 decode_ms=46.581
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=1 edits=410 actual_archive=1928704 base_files=12288 target_files=12725 reused=12274 stock_raw=2664961 delta_raw=129751 codec=1 stock_stored=484334 delta_stored=50724 encode_ms=42.533 decode_ms=32.074
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=1 edits=410 actual_archive=1928704 base_files=12288 target_files=12725 reused=12274 stock_raw=2664961 delta_raw=129751 codec=2 stock_stored=371995 delta_stored=24113 encode_ms=42.533 decode_ms=32.074
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=2 edits=1638 actual_archive=2731520 base_files=12288 target_files=14321 reused=12232 stock_raw=2994649 delta_raw=470219 codec=1 stock_stored=554571 delta_stored=118208 encode_ms=40.616 decode_ms=43.138
+    zeros3_backlog_filecatalog1339_test.go:368: filecatalog1339 rep=2 edits=1638 actual_archive=2731520 base_files=12288 target_files=14321 reused=12232 stock_raw=2994649 delta_raw=470219 codec=2 stock_stored=434402 delta_stored=80358 encode_ms=40.616 decode_ms=43.138
+--- PASS: TestBacklogFileCatalog1339 (18.91s)
+PASS

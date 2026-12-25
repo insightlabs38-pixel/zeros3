@@ -1,0 +1,357 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6216,7 +6216,9 @@
+ 	// gone marks packs retired by online maintenance (section 13d2): their
+ 	// records stay in the levels but are never returned, and pack numbers stay
+ 	// stable, so a retirement is O(packs) and old snapshots keep their meaning.
+-	gone []uint64
++	gone           []uint64
++	route          atomic.Pointer[locRoute]
++	routeRequested atomic.Bool
+ }
+ 
+ func (st *packState) isGone(i uint32) bool {
+@@ -6251,12 +6253,23 @@
+ 	for _, i := range idx {
+ 		gone[i>>6] |= 1 << (uint32(i) & 63)
+ 	}
+-	return &packState{packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
++	next := &packState{packs: slices.Clip(st.packs), levels: st.levels, bad: st.bad, clash: st.clash, gone: gone}
++	next.inheritRoute(st)
++	return next
+ }
+ 
+ // best returns a digest's primary record: the hottest copy, the oldest
+ // level among equals. A hot hit ends the search.
+ func (st *packState) best(sum *[32]byte) *locRec {
++	if r := st.route.Load(); r != nil && len(r.mask) > 0 && r.valid() {
++		best := st.bestRoute(r, sum)
++		if r.valid() {
++			return best
++		}
++	}
++	return st.bestPlain(sum)
++}
++func (st *packState) bestPlain(sum *[32]byte) *locRec {
+ 	var best *locRec
+ 	for _, ix := range st.levels {
+ 		if r := st.find(ix, sum); r != nil && (best == nil || r.tier() < best.tier()) {
+@@ -6268,6 +6281,176 @@
+ 	return best
+ }
+ 
++// locRoute is a disposable exact-prefix routing accelerator for a stable
++// native persisted-run prefix. Selected runs still execute all native
++// fingerprint, index-entry digest/check and tier/retirement validation.
++// The immutable level identities, not their latest ordinal, own the mask.
++type locRoute struct {
++	levels  []*locIndex
++	epoch   *atomic.Uint64
++	version uint64
++	mask    []byte
++	width   int
++	prefix  uint
++	always  uint64
++}
++
++func locRoutePrefix(levels []*locIndex) int {
++	n := 0
++	for n < len(levels) && n < 64 && levels[n].run != nil {
++		n++
++	}
++	return n
++}
++func (r *locRoute) valid() bool { return r.epoch == nil || r.epoch.Load() == r.version }
++func (r *locRoute) matches(st *packState) bool {
++	n := locRoutePrefix(st.levels)
++	return n == len(r.levels) && slices.Equal(st.levels[:n], r.levels)
++}
++func (st *packState) inheritRoute(old *packState) {
++	if r := old.route.Load(); r != nil && r.valid() && r.matches(st) {
++		st.route.Store(r)
++	}
++}
++func (st *packState) routeWanted() bool {
++	if r := st.route.Load(); r != nil && r.valid() {
++		return false
++	}
++	if len(st.levels) < 8 || st.levels[0].run == nil || st.levels[7].run == nil {
++		return false
++	}
++	return locRoutePrefix(st.levels) >= 8
++}
++func (r *locRoute) at(i int) uint64 {
++	b := r.mask[i*r.width:]
++	switch r.width {
++	case 1:
++		return uint64(b[0])
++	case 2:
++		return uint64(binary.LittleEndian.Uint16(b))
++	case 4:
++		return uint64(binary.LittleEndian.Uint32(b))
++	default:
++		return binary.LittleEndian.Uint64(b)
++	}
++}
++func buildLocRoute(st *packState) *locRoute {
++	n := locRoutePrefix(st.levels)
++	r := &locRoute{levels: slices.Clone(st.levels[:n])}
++	if n < 8 {
++		return r
++	}
++	r.epoch = st.levels[0].run.routeEpoch
++	if r.epoch == nil {
++		return r
++	}
++	r.version = r.epoch.Load()
++	var resident int64
++	maxPrefix := uint(20)
++	for _, ix := range r.levels {
++		lv := ix.run
++		if lv.routeEpoch != r.epoch {
++			return r
++		}
++		resident += lv.run.residentBytes()
++		maxPrefix = min(maxPrefix, lv.run.nb+16)
++	}
++	r.width = 1
++	for n > 8*r.width {
++		r.width *= 2
++	}
++	// Additional disposable routing memory never exceeds the underlying
++	// resident metadata and is bounded per group; no data-size ceiling.
++	budget := min(resident, int64(512<<10))
++	if budget < int64(r.width)*256 {
++		return r
++	}
++	r.prefix = min(maxPrefix, uint(bits.Len64(uint64(budget/int64(r.width)))-1))
++	if r.prefix < 8 {
++		return r
++	}
++	r.mask = make([]byte, (1<<r.prefix)*r.width)
++	for i, ix := range r.levels {
++		lv := ix.run
++		if lv.routeUnsafe.Load() || lv.fallback.Load() != nil {
++			r.always |= uint64(1) << i
++			continue
++		}
++		run := lv.run
++		shift := run.nb + 16 - r.prefix
++		byteAt, bit := i>>3, byte(1<<(i&7))
++		for b := 0; b+1 < len(run.tbl); b++ {
++			for _, fp := range run.fps[run.tbl[b]:run.tbl[b+1]] {
++				key := (uint64(b)<<16 | uint64(fp)) >> shift
++				r.mask[int(key)*r.width+byteAt] |= bit
++			}
++		}
++	}
++	if !r.valid() {
++		return nil
++	}
++	// Dense groups seldom repay their extra cache traffic. Keep the disabled
++	// decision until the exact run group or fallback epoch changes.
++	var possible int64
++	cells := len(r.mask) / r.width
++	for i := 0; i < cells; i++ {
++		possible += int64(bits.OnesCount64(r.at(i) | r.always))
++	}
++	if possible*4 >= int64(cells)*int64(n)*3 {
++		r.mask = nil
++	}
++	return r
++}
++func (st *packState) bestRoute(r *locRoute, sum *[32]byte) *locRec {
++	p := int(binary.BigEndian.Uint64(sum[:8]) >> (64 - r.prefix))
++	mask := r.at(p) | r.always
++	var best *locRec
++	for mask != 0 {
++		i := bits.TrailingZeros64(mask)
++		mask &= mask - 1
++		if x := st.find(st.levels[i], sum); x != nil && (best == nil || x.tier() < best.tier()) {
++			best = x
++			if x.tier() == tierHot {
++				return best
++			}
++		}
++	}
++	for _, ix := range st.levels[len(r.levels):] {
++		if x := st.find(ix, sum); x != nil && (best == nil || x.tier() < best.tier()) {
++			best = x
++			if x.tier() == tierHot {
++				break
++			}
++		}
++	}
++	return best
++}
++
++// locRouteRefresh runs on the existing locator worker, outside packMu. A
++// completed mask may be attached to a new snapshot only if its exact run
++// prefix is still unchanged (resident append and retirement are safe).
++func (s *Store) locRouteRefresh() {
++	if s.loc.closing.Load() {
++		return
++	}
++	st := s.packSnap()
++	if !st.routeWanted() {
++		return
++	}
++	defer st.routeRequested.Store(false)
++	r := buildLocRoute(st)
++	if r == nil || s.loc.closing.Load() {
++		return
++	}
++	st.route.Store(r)
++	s.packMu.Lock()
++	cur := s.packSnap()
++	if r.valid() && r.matches(cur) {
++		cur.route.Store(r)
++	}
++	s.packMu.Unlock()
++}
++
+ // locBatch is the width of an interleaved lookup.
+ const locBatch = 8
+ 
+@@ -6630,9 +6813,10 @@
+ // locPublished stores next as the locator (caller holds packMu) and starts
+ // the background merger when next has work for it.
+ func (s *Store) locPublished(next *packState) {
++	next.inheritRoute(s.packSnap())
+ 	s.packSt.Store(next)
+ 	atomicMax(&s.loc.stats.MaxLevels, int64(len(next.levels)))
+-	if _, _, ok := locPlan(next.levels, s.loc.frozen, nil, true); ok || s.locRunWork(next) {
++	if _, _, ok := locPlan(next.levels, s.loc.frozen, nil, true); ok || s.locRunWork(next) || next.routeWanted() {
+ 		s.locMergeKick()
+ 	}
+ }
+@@ -6681,6 +6865,7 @@
+ 	defer m.wg.Done()
+ 	for {
+ 		if !s.locMergeOnce() && !s.locRunOnce() {
++			s.locRouteRefresh()
+ 			m.mu.Lock()
+ 			if !m.again || m.closed {
+ 				m.running = false
+@@ -6784,6 +6969,7 @@
+ 	for _, c := range clashes {
+ 		next.clash = append(next.clash, clashMessage(c[0].sum, &c[0], &c[1], next.packs))
+ 	}
++	next.inheritRoute(cur)
+ 	s.packSt.Store(next)
+ 	atomicMax(&m.stats.MaxSwapNS, time.Since(ts).Nanoseconds())
+ 	m.stats.Merges.Add(1)
+@@ -7440,15 +7626,17 @@
+ // to a packState pack, or to locRunDropped. Bindings never change; a reload
+ // binds the run afresh.
+ type locRunLevel struct {
+-	run      *locRun
+-	bind     []uint32
+-	dropped  int      // rows of dropped packs
+-	paths    []string // run pack -> file
+-	fds      *packFDCache
+-	views    []atomic.Pointer[packIndexView] // run pack -> its mapped index
+-	fallback atomic.Pointer[locIndex]
+-	once     sync.Once
+-	damage   func(*locRun, error)
++	run         *locRun
++	bind        []uint32
++	dropped     int      // rows of dropped packs
++	paths       []string // run pack -> file
++	fds         *packFDCache
++	views       []atomic.Pointer[packIndexView] // run pack -> its mapped index
++	fallback    atomic.Pointer[locIndex]
++	routeEpoch  *atomic.Uint64
++	routeUnsafe atomic.Bool
++	once        sync.Once
++	damage      func(*locRun, error)
+ 	// salvaged are the run packs whose own index is damaged (set before
+ 	// fallback); badPack is told of each.
+ 	salvaged []uint32
+@@ -7599,6 +7787,10 @@
+ 		if lv.damage != nil && len(lv.salvaged) == 0 {
+ 			lv.damage(lv.run, err)
+ 		}
++		lv.routeUnsafe.Store(true)
++		if lv.routeEpoch != nil {
++			lv.routeEpoch.Add(1)
++		}
+ 		lv.fallback.Store(buildLocIndexF(recs, func(_, _ *locRec) {}, true))
+ 	})
+ 	return lv.fallback.Load()
+@@ -8248,17 +8440,18 @@
+ // the pack identities already checked in this process (pack files are
+ // immutable and named by content, so one check per process suffices).
+ type locRunSet struct {
+-	dir      string
+-	fds      *packFDCache // the store's, which keeps the index views
+-	storeID  string
+-	writable bool
+-	mu       sync.Mutex
+-	man      locRunManifest
+-	open     map[string]*locRun
+-	ident    map[locPackKey]packIndexIdentity
+-	damaged  map[string]error
+-	stats    locRunStats
+-	badPack  func(info *packInfo, path string, err error)
++	dir        string
++	fds        *packFDCache // the store's, which keeps the index views
++	storeID    string
++	writable   bool
++	mu         sync.Mutex
++	man        locRunManifest
++	open       map[string]*locRun
++	ident      map[locPackKey]packIndexIdentity
++	damaged    map[string]error
++	stats      locRunStats
++	routeEpoch atomic.Uint64
++	badPack    func(info *packInfo, path string, err error)
+ 	// noSpill is a resident level most of whose records are in open segments,
+ 	// with the count of sealed packs then: it is not retried until a segment
+ 	// seals (background goroutine only).
+@@ -8546,6 +8739,7 @@
+ 	num := map[locPackKey]uint32{}
+ 	for _, r := range runs {
+ 		lv := newLocRunLevel(r, rs.fds, rs.onDamage)
++		lv.routeEpoch = &rs.routeEpoch
+ 		lv.badPack = rs.badPack
+ 		for k := range r.packs {
+ 			p := &r.packs[k]
+@@ -8922,6 +9116,7 @@
+ 	if out != nil {
+ 		next.clash = append(next.clash, out.clash...)
+ 	}
++	next.inheritRoute(cur)
+ 	s.packSt.Store(next)
+ 	atomicMax(&rs.stats.MaxSwapNS, time.Since(ts).Nanoseconds())
+ 	switch op.kind {
+@@ -9127,6 +9322,7 @@
+ 	}
+ 	atomicMax(&rs.stats.MaxWriteNS, time.Since(t0).Nanoseconds())
+ 	lv := newLocRunLevel(run, rs.fds, nil)
++	lv.routeEpoch = &rs.routeEpoch
+ 	for idx, k := range local {
+ 		if k > 0 {
+ 			lv.bindTo(int(k-1), uint32(idx), st.packs[idx].path)
+@@ -10986,7 +11182,11 @@
+ }
+ 
+ func (s *Store) packLookup(sum [32]byte) (packLoc, bool) {
+-	return s.packSnap().lookup(sum)
++	st := s.packSnap()
++	if st.routeWanted() && st.routeRequested.CompareAndSwap(false, true) {
++		s.locMergeKick()
++	}
++	return st.lookup(sum)
+ }
+ 
+ // packTotals returns published pack count, packed record count, and pack
+@@ -152209,7 +152409,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "4edeb50aed655e459173f5678275fa90febb6b325272279dab191a17967bba4e"
+ 
+ // END rgProducerSource
+ 

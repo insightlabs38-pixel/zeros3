@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231598,6 +231598,8 @@
+ 	Remote         int64    `json:"remote_objects_recorded_bytes"`
+ }
+ 
++var usageSharingProbe1305 func(*ownerMarks, *UsageReport)
++
+ // Usage reports what the store holds for each owner. It reads the store as `stats` does and writes nothing. It may run beside
+ // writers; a maintenance pass waits for it before it removes anything.
+ func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
+@@ -231651,6 +231653,9 @@
+ 		r.Owners = append(r.Owners, o)
+ 	}
+ 	slices.SortFunc(r.Owners, func(a, b UsageOwner) int { return cmp.Compare(a.Owner, b.Owner) })
++	if probe := usageSharingProbe1305; probe != nil {
++		probe(u, r)
++	}
+ 	return r, nil
+ }
+ 

@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -232497,6 +232497,96 @@
+ 	})
+ }
+ 
++// unchangedBudgetScopes proves which names have identical effective scope
++// membership, rather than comparing just their declared members. A change
++// to a longer prefix can move bytes out of a shorter or catch-all scope.
++// Membership is constant between prefix anchors, so the union of both
++// prefix sets (plus each bucket's root and the default) covers all keys.
++func unchangedBudgetScopes(old, next *budgetTable) map[*budgetScopeUse]*budgetScopeUse {
++	same := map[*budgetScopeUse]*budgetScopeUse{}
++	if old == nil {
++		return same
++	}
++	byName := make(map[string]*budgetScopeUse, len(old.scopes))
++	nextName := make(map[string]*budgetScopeUse, len(next.scopes))
++	for _, sc := range old.scopes {
++		byName[sc.Name] = sc
++	}
++	for _, sc := range next.scopes {
++		nextName[sc.Name] = sc
++		if prev := byName[sc.Name]; prev != nil {
++			same[sc] = prev
++		}
++	}
++	changed := func(a, b *budgetScopeUse) {
++		if a == nil && b == nil || a != nil && b != nil && a.Name == b.Name {
++			return
++		}
++		if a != nil {
++			delete(same, nextName[a.Name])
++		}
++		if b != nil {
++			delete(same, b)
++		}
++	}
++	changed(old.rest, next.rest)
++	buckets := make(map[string]struct{}, len(old.rules)+len(next.rules))
++	for bucket := range old.rules {
++		buckets[bucket] = struct{}{}
++	}
++	for bucket := range next.rules {
++		buckets[bucket] = struct{}{}
++	}
++	type winners struct{ a, b *budgetScopeUse }
++	type anchor struct {
++		prefix string
++		winners
++	}
++	for bucket := range buckets {
++		if len(same) == 0 {
++			break
++		}
++		pairs := make(map[string]winners, len(old.rules[bucket])+len(next.rules[bucket])+1)
++		pairs[""] = winners{}
++		// of uses the first matching rule. Preserve that exact first rule
++		// at a repeated anchor instead of depending on map iteration.
++		for _, rule := range old.rules[bucket] {
++			p := pairs[rule.prefix]
++			if p.a == nil {
++				p.a = rule.sc
++				pairs[rule.prefix] = p
++			}
++		}
++		for _, rule := range next.rules[bucket] {
++			p := pairs[rule.prefix]
++			if p.b == nil {
++				p.b = rule.sc
++				pairs[rule.prefix] = p
++			}
++		}
++		stack := make([]anchor, 0, 8)
++		for _, prefix := range slices.Sorted(maps.Keys(pairs)) {
++			for len(stack) > 0 && !strings.HasPrefix(prefix, stack[len(stack)-1].prefix) {
++				stack = stack[:len(stack)-1]
++			}
++			p := pairs[prefix]
++			inherited := winners{old.rest, next.rest}
++			if len(stack) > 0 {
++				inherited = stack[len(stack)-1].winners
++			}
++			if p.a == nil {
++				p.a = inherited.a
++			}
++			if p.b == nil {
++				p.b = inherited.b
++			}
++			changed(p.a, p.b)
++			stack = append(stack, anchor{prefix, p})
++		}
++	}
++	return same
++}
++
+ // budgets is the policy of an open store. Lock order: Store.commitMu, Store.mu, budgets.mu.
+ type budgets struct {
+ 	s    *Store
+@@ -232551,8 +232641,12 @@
+ 		b.measureSoon()
+ 		return nil
+ 	}
++	old := b.cur
+ 	b.mu.Unlock()
+-	if err := b.sum(t); err != nil {
++	// load serializes attachments; scope membership is immutable while
++	// the old measurement fields continue to receive committed deltas.
++	unchanged := unchangedBudgetScopes(old, t)
++	if err := b.sum(t, unchanged); err != nil {
+ 		b.mu.Lock()
+ 		b.next = nil
+ 		old := b.cur
+@@ -232590,7 +232684,7 @@
+ }
+ 
+ // sum fills t from the namespace and puts it in force.
+-func (b *budgets) sum(t *budgetTable) error {
++func (b *budgets) sum(t *budgetTable, unchanged map[*budgetScopeUse]*budgetScopeUse) error {
+ 	s := b.s
+ 	objs, hist, release, err := func() (objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry], release func(), err error) {
+ 		s.commitMu.Lock()
+@@ -232669,6 +232763,16 @@
+ 			h.sc.held.add(h.v)
+ 		}
+ 	}
++	// The old account received all successful commits through this swap.
++	// Use its conservative unique bound only where every effective key
++	// still has the same scope. The next table's ordinary counts and
++	// upload reservations remain its freshly captured and followed values.
++	// An in-flight old measurement may finish into its old table later;
++	// never transfer its unverified next* scratch.
++	for sc, prev := range unchanged {
++		sc.measured, sc.since, sc.shrunk, sc.valid, sc.at = prev.measured, prev.since, prev.shrunk, prev.valid, prev.at
++		sc.used[budUnique] = prev.used[budUnique]
++	}
+ 	b.cur, b.next = t, nil
+ 	return nil
+ }

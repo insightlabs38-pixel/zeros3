@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69223,10 +69223,111 @@
+ }
+ 
+ // tierResolver maps one root (scope, bucket, key) to its requested tier.
+-type tierResolver struct{ rules [numScopes][]resolvedRule }
++type tierResolver struct {
++	rules   [numScopes][]resolvedRule
++	indexed [numScopes]*tierScopeIndex
++}
++
++// Large scopes avoid scanning unrelated buckets and repeated prefix lengths.
++// The keys are slices of the existing rule strings, not new byte-trie nodes.
++type tierScopeIndex struct {
++	base    tier
++	buckets map[string]*tierBucketIndex
++}
++type tierBucketIndex struct {
++	rules   []resolvedRule
++	exact   map[string]tier
++	lengths []int
++}
++
++func indexTierScope(rules []resolvedRule, base tier) *tierScopeIndex {
++	idx := &tierScopeIndex{base: base, buckets: make(map[string]*tierBucketIndex)}
++	counts := make(map[string]int)
++	for _, r := range rules {
++		if r.bucket != "" {
++			counts[r.bucket]++
++		}
++	}
++	scopeSeen := false
++	for _, r := range rules {
++		if r.bucket == "" {
++			if !scopeSeen {
++				idx.base, scopeSeen = r.t, true
++			}
++			continue
++		}
++		b := idx.buckets[r.bucket]
++		if b == nil {
++			b = &tierBucketIndex{}
++			idx.buckets[r.bucket] = b
++			if n := counts[r.bucket]; n > 32 {
++				b.exact = make(map[string]tier, n)
++			} else {
++				b.rules = make([]resolvedRule, 0, n)
++			}
++		}
++		if b.exact != nil {
++			if _, ok := b.exact[r.prefix]; !ok {
++				b.exact[r.prefix] = r.t
++			}
++		} else {
++			b.rules = append(b.rules, r)
++		}
++	}
++	for _, b := range idx.buckets {
++		if b.exact == nil {
++			continue
++		}
++		var lengths [maxPolicyPrefixBytes + 1]bool
++		for prefix := range b.exact {
++			lengths[len(prefix)] = true
++		}
++		for n, yes := range lengths {
++			if yes {
++				b.lengths = append(b.lengths, n)
++			}
++		}
++	}
++	return idx
++}
++
++func (idx *tierScopeIndex) resolve(bucket, key string) tier {
++	b := idx.buckets[bucket]
++	if b == nil {
++		return idx.base
++	}
++	if b.exact != nil {
++		n := sort.Search(len(b.lengths), func(i int) bool { return b.lengths[i] > len(key) })
++		for i := n - 1; i >= 0; i-- {
++			if t, ok := b.exact[key[:b.lengths[i]]]; ok {
++				return t
++			}
++		}
++		return idx.base
++	}
++	best, rank := idx.base, -1
++	for _, r := range b.rules {
++		if len(r.prefix) > rank && strings.HasPrefix(key, r.prefix) {
++			best, rank = r.t, len(r.prefix)
++		}
++	}
++	return best
++}
+ 
+ func (p tierPolicy) resolver() tierResolver {
+ 	var rs tierResolver
++	if len(p.rules) > 64 {
++		var counts [numScopes]int
++		for _, r := range p.rules {
++			sc, _ := parseScope(r.Scope)
++			counts[sc]++
++		}
++		for sc, n := range counts {
++			if n > 64 {
++				rs.rules[sc] = make([]resolvedRule, 0, n)
++			}
++		}
++	}
+ 	for _, r := range p.rules {
+ 		sc, _ := parseScope(r.Scope)
+ 		t, _ := parseTier(r.Tier)
+@@ -69239,6 +69340,12 @@
+ 		}
+ 		rs.rules[sc] = append(rs.rules[sc], resolvedRule{r.Bucket, r.Prefix, rank, t})
+ 	}
++	for sc := range numScopes {
++		if len(rs.rules[sc]) > 64 {
++			rs.indexed[sc] = indexTierScope(rs.rules[sc], builtinScopeTiers[sc])
++			rs.rules[sc] = nil
++		}
++	}
+ 	return rs
+ }
+ 
+@@ -69246,6 +69353,9 @@
+ // matching rules cannot share a rank (that would be one selector), so the
+ // choice is deterministic.
+ func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
++	if idx := rs.indexed[scope]; idx != nil {
++		return idx.resolve(bucket, key)
++	}
+ 	best, bestRank := builtinScopeTiers[scope], [2]int{-1, -1}
+ 	for _, r := range rs.rules[scope] {
+ 		if (r.bucket == "" || r.bucket == bucket && strings.HasPrefix(key, r.prefix)) && (r.rank[0] > bestRank[0] || r.rank[0] == bestRank[0] && r.rank[1] > bestRank[1]) {
+@@ -153536,7 +153646,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "abd6899ab4b663cb9d8d217c67c502e28cc3b58076e0cd29d355ae137f01a6cd"
+ 
+ // END rgProducerSource
+ 

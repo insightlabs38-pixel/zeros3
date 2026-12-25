@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39542,6 +39542,37 @@
+ // manifest is validated the same way but only its numeric fields and creation
+ // time are returned (decodeBinaryManifestCore).
+ func (s *Store) readVerifiedManifestAs(id string, wantSHA [32]byte, h *packHandles, refs, text bool) (manifestV1, error) {
++	return s.readVerifiedManifestAsScratch(id, wantSHA, h, refs, text, nil)
++}
++
++// listManifestJSONScratch is private to a LIST page. Legacy JSON still goes
++// through the full standard decoder, including every field's type checks.
++// Only the timestamp is used, so cleared row backing arrays can be reused.
++type listManifestJSONScratch struct {
++	chunks []chunkRef
++	meta   []metadataKV
++}
++
++func (sc *listManifestJSONScratch) decode(data []byte) (manifestV1, error) {
++	m := manifestV1{Chunks: sc.chunks[:0], Metadata: sc.meta[:0]}
++	err := json.Unmarshal(data, &m)
++	if cap(m.Chunks) <= 1024 {
++		clear(m.Chunks[:cap(m.Chunks)])
++		sc.chunks = m.Chunks[:0]
++	} else {
++		sc.chunks = nil
++	}
++	if cap(m.Metadata) <= 128 {
++		clear(m.Metadata[:cap(m.Metadata)])
++		sc.meta = m.Metadata[:0]
++	} else {
++		sc.meta = nil
++	}
++	m.Chunks, m.Metadata = nil, nil
++	return m, err
++}
++
++func (s *Store) readVerifiedManifestAsScratch(id string, wantSHA [32]byte, h *packHandles, refs, text bool, sc *listManifestJSONScratch) (manifestV1, error) {
+ 	data, proven, err := s.loadManifestBytesV(id, wantSHA, h)
+ 	if err != nil {
+ 		return manifestV1{}, manifestUnavailable(err)
+@@ -39553,6 +39584,8 @@
+ 		}
+ 	} else if isBinaryManifest(data) {
+ 		man, _, err = expandManifest(data, refs, text, nil, s.listNodeStored(h), nil)
++	} else if sc != nil {
++		man, err = sc.decode(data)
+ 	} else {
+ 		err = json.Unmarshal(data, &man)
+ 	}
+@@ -39572,10 +39605,13 @@
+ // (DF123: per-row close cost two cache-mutex round trips a row, which
+ // serialized concurrent LISTs).
+ func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, error) {
++	return s.manifestCreatedAtScratch(obj, h, nil)
++}
++func (s *Store) manifestCreatedAtScratch(obj *objectEntry, h *packHandles, sc *listManifestJSONScratch) (time.Time, error) {
+ 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
+ 		return sm.man.CreatedAt, nil
+ 	}
+-	man, err := s.readVerifiedManifestAs(obj.manifestUUID, obj.manifestSHA256, h, false, false)
++	man, err := s.readVerifiedManifestAsScratch(obj.manifestUUID, obj.manifestSHA256, h, false, false, sc)
+ 	return man.CreatedAt, err
+ }
+ 
+@@ -47088,8 +47124,9 @@
+ 		h.close()
+ 		h.buf, h.out = nil, nil
+ 	}()
++	var jsonScratch listManifestJSONScratch
+ 	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, func(i int) (time.Time, error) {
+-		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
++		at, err := srv.store.manifestCreatedAtScratch(page.contents[i].entry, h, &jsonScratch)
+ 		if cap(h.buf)+cap(h.out) > 256<<10 {
+ 			h.buf, h.out = nil, nil
+ 		}
+@@ -153536,7 +153573,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "8046390093e23f4ca269764728c1fb12f1f8a198f836ebf1034a9e7d2b94d738"
+ 
+ // END rgProducerSource
+ 

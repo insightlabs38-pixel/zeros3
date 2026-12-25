@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6500,22 +6500,44 @@
+ // bestMany sets out[i] = best(&sums[i]) for every i, locBatch digests at a
+ // time (len(out) >= len(sums)).
+ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
++	if r := st.route.Load(); r != nil && len(r.mask) > 0 && r.valid() {
++		st.bestManyWithRoute(sums, out, r)
++		if r.valid() {
++			return
++		}
++	}
++	st.bestManyWithRoute(sums, out, nil)
++}
++
++func (st *packState) bestManyWithRoute(sums [][32]byte, out []*locRec, route *locRoute) {
+ 	var keys [locBatch]*[32]byte
+ 	var which [locBatch]int
+ 	var got [locBatch]*locRec
++	var masks [locBatch]uint64
+ 	for base := 0; base < len(sums); base += locBatch {
+ 		n := min(locBatch, len(sums)-base)
+ 		best := out[base : base+n]
+ 		clear(best)
+-		for _, ix := range st.levels {
++		if route != nil {
++			for k := range n {
++				p := int(binary.BigEndian.Uint64(sums[base+k][:8]) >> (64 - route.prefix))
++				masks[k] = route.at(p) | route.always
++			}
++		}
++		for level, ix := range st.levels {
++			routed := route != nil && level < len(route.levels)
++			bit := uint64(1) << (level & 63)
+ 			m := 0
+ 			for k := range n {
+-				if best[k] == nil || best[k].tier() != tierHot {
++				if (!routed || masks[k]&bit != 0) && (best[k] == nil || best[k].tier() != tierHot) {
+ 					keys[m], which[m] = &sums[base+k], k
+ 					m++
+ 				}
+ 			}
+ 			if m == 0 {
++				if routed {
++					continue
++				}
+ 				break
+ 			}
+ 			if ix.run != nil {

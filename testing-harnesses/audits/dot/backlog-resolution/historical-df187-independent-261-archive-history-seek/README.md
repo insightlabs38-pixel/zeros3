@@ -1,0 +1,6 @@
+# Independent native patch #261: DF187 archived version key seek
+Exact DF187 owner parent. Native history load verifies nondecreasing key order before publishing x.rows, with immutable authenticated state SHA. Use lower-bound search for the requested key and retain original linear version order within that key. Preserve sorted archive root traversal, first exact match and all archive/content proofs, including absent keys/versions; no new format or persistent index.
+Two actual independently verified scope archives of 4096 source-derived keys, 3 normal versions, 1024 hot-key revisions and 64 further updates: 9215/9279 retained rows, 4097 current each. Three alternating paired 7,929 queries, 2,643 full 512B bodies per arm, exact results, missing controls, hot key and duplicate histories; initial median375.141→22.955ms, final qualification median672.855→39.021ms under changing host load. Equivalent underlying native body reads; no cold archive-open speedup claimed. Native source deep, concurrent actual four readers, full focused race (including real archive and same complete query panel), final producer identity and independent exact replay passed.
+
+
+Exact original historical artifact sha256: bf9bde10e6a270e2922a69cb381470afcb53c86084c7dceb309b7f20f750fa2d. Independent study or checkpoint; not a cumulative patch.

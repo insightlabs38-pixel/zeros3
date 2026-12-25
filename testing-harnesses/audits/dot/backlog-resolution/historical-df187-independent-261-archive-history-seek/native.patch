@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105050,8 +105050,11 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		for i := range x.rows {
+-			if x.rows[i].VersionID == version && x.rows[i].Key == key {
++		// loadScope validates the nondecreasing key order before
++		// publishing x. Keep the original version order within one key.
++		i := sort.Search(len(x.rows), func(i int) bool { return x.rows[i].Key >= key })
++		for ; i < len(x.rows) && x.rows[i].Key == key; i++ {
++			if x.rows[i].VersionID == version {
+ 				return (&SnapshotView{s: s}).open(&x.rows[i].snapshotEntryV1)
+ 			}
+ 		}
+@@ -153536,7 +153539,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "3715e5d2f2ef335c57dc4dab0e874c6bb32541e508207cfac542801fa659cf98"
+ 
+ // END rgProducerSource
+ 

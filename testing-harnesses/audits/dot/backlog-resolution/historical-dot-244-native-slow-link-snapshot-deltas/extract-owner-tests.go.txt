@@ -1,0 +1,22 @@
+package main
+import("go/ast";"go/parser";"go/token";"fmt";"os";"path/filepath";"strings";"strconv";"sort")
+type file struct{path string; b []byte; ast *ast.File; names map[string]string; chosen map[ast.Decl]bool}
+type decl struct{f *file; d ast.Decl}
+func main(){
+ fs:=token.NewFileSet(); var files []*file; index:=map[string]decl{}; methods:=map[string][]decl{}
+ typeName:=func(x ast.Expr)string{if p,ok:=x.(*ast.StarExpr);ok{x=p.X};if id,ok:=x.(*ast.Ident);ok{return id.Name};return ""}
+ for _,path:=range os.Args[2:]{b,e:=os.ReadFile(path);if e!=nil{panic(e)};a,e:=parser.ParseFile(fs,path,b,0);if e!=nil{panic(e)}
+ f:=&file{path,b,a,map[string]string{},map[ast.Decl]bool{}};files=append(files,f)
+ for _,im:=range a.Imports{p,_:=strconv.Unquote(im.Path.Value);n:=filepath.Base(p);if strings.HasPrefix(n,"v")&&len(n)>1{if _,e:=strconv.Atoi(n[1:]);e==nil{n=filepath.Base(filepath.Dir(p))}};if im.Name!=nil{n=im.Name.Name};f.names[n]=string(b[fs.Position(im.Pos()).Offset:fs.Position(im.End()).Offset])}
+ for _,d:=range a.Decls{q:=decl{f,d};switch v:=d.(type){case *ast.FuncDecl:if v.Recv==nil{index[v.Name.Name]=q}else{n:=typeName(v.Recv.List[0].Type);methods[n]=append(methods[n],q)};case *ast.GenDecl:if v.Tok==token.IMPORT{continue};for _,sp:=range v.Specs{switch x:=sp.(type){case *ast.TypeSpec:index[x.Name.Name]=q;case *ast.ValueSpec:for _,n:=range x.Names{index[n.Name]=q}}}}}
+ }
+ var add func(decl)
+ add=func(q decl){if q.f==nil||q.f.chosen[q.d]{return};q.f.chosen[q.d]=true;ast.Inspect(q.d,func(n ast.Node)bool{if v,ok:=n.(*ast.Ident);ok{if d,yes:=index[v.Name];yes{add(d)};for _,d:=range methods[v.Name]{add(d)}};return true})}
+ for _,n:=range []string{"TestDF181SnapshotTransfer","TestDF182Transfer"}{add(index[n])}
+ for i,f:=range files{if len(f.chosen)==0{continue};imp:=map[string]bool{};var ds []ast.Decl
+ for _,d:=range f.ast.Decls{if f.chosen[d]{ds=append(ds,d);ast.Inspect(d,func(n ast.Node)bool{if v,ok:=n.(*ast.SelectorExpr);ok{if id,ok:=v.X.(*ast.Ident);ok{if x,ok:=f.names[id.Name];ok{imp[x]=true}}};return true})}}
+ var out strings.Builder;out.WriteString("package main\n\nimport (\n");var ims []string;for x:=range imp{ims=append(ims,x)};sort.Strings(ims);for _,x:=range ims{fmt.Fprintln(&out,x)};out.WriteString(")\n\n")
+ for _,d:=range ds{out.Write(f.b[fs.Position(d.Pos()).Offset:fs.Position(d.End()).Offset]);out.WriteString("\n\n")}
+ name:=fmt.Sprintf("owner_focus_%02d_test.go",i);if e:=os.WriteFile(filepath.Join(os.Args[1],name),[]byte(out.String()),0644);e!=nil{panic(e)};fmt.Printf("%s %s declarations=%d\n",name,f.path,len(ds))
+ }
+}

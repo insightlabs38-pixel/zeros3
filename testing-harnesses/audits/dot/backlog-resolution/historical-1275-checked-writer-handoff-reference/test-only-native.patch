@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81487,8 +81487,9 @@
+ // serveFront is the handler of `zeros3 serve`. It sends each request to the
+ // store served now, and lets a live handoff hold writes and change that store.
+ type serveFront struct {
+-	open func(dir string) (*served, error)
+-	busy string // why this server cannot change its store ("" if it can)
++	open           func(dir string) (*served, error)
++	beforeSeal1275 func(*Store) error // isolated reference seam
++	busy           string             // why this server cannot change its store ("" if it can)
+ 
+ 	cur     atomic.Pointer[served]
+ 	gate    atomic.Pointer[frontGate] // set: writes wait
+@@ -81721,6 +81722,12 @@
+ 			return rep, fmt.Errorf("%w; nothing changed", err)
+ 		}
+ 		fireTestHook(hookHandoffPaused)
++		if f.beforeSeal1275 != nil {
++			if err = f.beforeSeal1275(old.store); err != nil {
++				resume()
++				return rep, fmt.Errorf("pre-seal writer barrier: %w; nothing handed off", err)
++			}
++		}
+ 		if h, err = f.seal(old, src, h); err != nil {
+ 			return rep, f.goBack(old, src, nil, resume, err)
+ 		}

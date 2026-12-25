@@ -1,0 +1,39 @@
+=== RUN   TestBacklogSmallFileWire1253
+=== RUN   TestBacklogSmallFileWire1253/0-0
+    zeros3_backlog_smallfiledelta1253_test.go:316: incomplete optional batch refused before any missing chunks were published; valid retry exact
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=0 rep=0 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=721952 dest_out=5270 body_total=1449702 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=721064 elapsed=9.514952ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=0 rep=0 mode=candidate catalog=true source_in=1608 source_out=720872 dest_in=721952 dest_out=5270 body_total=1449702 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=721064 elapsed=13.953481ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=0 rep=0 stock=1449702 candidate=1449702 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/0-1
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=0 rep=1 mode=candidate catalog=true source_in=1608 source_out=720872 dest_in=721952 dest_out=5270 body_total=1449702 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=721064 elapsed=7.773292ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=0 rep=1 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=721952 dest_out=5270 body_total=1449702 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=721064 elapsed=8.854669ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=0 rep=1 stock=1449702 candidate=1449702 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/10-0
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=10 rep=0 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=236053 dest_out=5270 body_total=963803 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=236053 elapsed=301.596542ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=10 rep=0 mode=candidate catalog=true source_in=4810 source_out=185790 dest_in=85767 dest_out=7019 body_total=283386 requests=21 delta_source=1 delta_dest=1 native_chunks=23 native_wire=85767 elapsed=346.361922ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=10 rep=0 stock=963803 candidate=283386 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/10-1
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=10 rep=1 mode=candidate catalog=true source_in=4810 source_out=185099 dest_in=85773 dest_out=6666 body_total=282348 requests=19 delta_source=1 delta_dest=1 native_chunks=23 native_wire=85773 elapsed=212.804273ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=10 rep=1 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=236059 dest_out=5270 body_total=963809 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=236059 elapsed=271.561309ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=10 rep=1 stock=963809 candidate=282348 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/100-0
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=100 rep=0 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=255285 dest_out=5270 body_total=983035 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=255285 elapsed=94.885709ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=100 rep=0 mode=candidate catalog=true source_in=1608 source_out=720872 dest_in=237367 dest_out=5270 body_total=965117 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=237367 elapsed=90.744233ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=100 rep=0 stock=983035 candidate=965117 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/100-1
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=100 rep=1 mode=candidate catalog=true source_in=1608 source_out=720872 dest_in=237367 dest_out=5270 body_total=965117 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=237367 elapsed=108.347041ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=32 rate=100 rep=1 mode=stock catalog=true source_in=1608 source_out=720872 dest_in=237367 dest_out=5270 body_total=965117 requests=17 delta_source=0 delta_dest=0 native_chunks=23 native_wire=237367 elapsed=85.073018ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=100 rep=1 stock=965117 candidate=965117 body bytes; complete source and all destinations native deep
+=== RUN   TestBacklogSmallFileWire1253/wide-16384
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=16384 rate=10 rep=0 mode=stock catalog=true source_in=2620 source_out=798140 dest_in=309633 dest_out=7865 body_total=1118258 requests=23 delta_source=0 delta_dest=0 native_chunks=50 native_wire=309633 elapsed=376.58215ms
+    zeros3_backlog_smallfiledelta1253_test.go:347: smallwire1253 filler=16384 rate=10 rep=0 mode=candidate catalog=true source_in=5822 source_out=263318 dest_in=159599 dest_out=9618 body_total=438357 requests=27 delta_source=1 delta_dest=1 native_chunks=50 native_wire=159599 elapsed=479.054729ms
+    zeros3_backlog_smallfiledelta1253_test.go:383: matched rate=10 rep=0 stock=1118258 candidate=438357 body bytes; complete source and all destinations native deep
+--- PASS: TestBacklogSmallFileWire1253 (5.94s)
+    --- PASS: TestBacklogSmallFileWire1253/0-0 (0.17s)
+    --- PASS: TestBacklogSmallFileWire1253/0-1 (0.06s)
+    --- PASS: TestBacklogSmallFileWire1253/10-0 (0.77s)
+    --- PASS: TestBacklogSmallFileWire1253/10-1 (0.58s)
+    --- PASS: TestBacklogSmallFileWire1253/100-0 (0.26s)
+    --- PASS: TestBacklogSmallFileWire1253/100-1 (0.28s)
+    --- PASS: TestBacklogSmallFileWire1253/wide-16384 (3.82s)
+PASS

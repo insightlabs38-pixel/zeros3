@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136234,20 +136234,39 @@
+ 		err error
+ 	}
+ 	var jobs []job
++	first := -1
++	read := func(i int) bool {
++		f := d.hdr.frames[i]
++		buf := make([]byte, f.plen)
++		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
++			return false
++		}
++		jobs = append(jobs, job{i: i, buf: buf})
++		return true
++	}
+ 	for k := sort.SearchInts(d.pf, lo); k < len(d.pf) && d.pf[k] <= hi && len(jobs) < 8; k++ {
+ 		i := d.pf[k]
+-		f := d.hdr.frames[i]
+ 		if d.frames[i] != nil || d.c.pc != nil && d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0}) {
+ 			continue
+ 		}
+ 		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.progKey(), int32(i), d.c.proof}) {
+ 			continue // deep verify (DF97): decoded (or being decoded) for the pass already
+ 		}
+-		buf := make([]byte, f.plen)
+-		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
++		// A single eligible frame is lowered synchronously by loadFrame.
++		// Only fetch the first payload once another independent job exists.
++		if first < 0 && len(jobs) == 0 {
++			first = i
++			continue
++		}
++		if first >= 0 {
++			if !read(first) {
++				return
++			}
++			first = -1
++		}
++		if !read(i) {
+ 			return
+ 		}
+-		jobs = append(jobs, job{i: i, buf: buf})
+ 	}
+ 	if len(jobs) < 2 {
+ 		return

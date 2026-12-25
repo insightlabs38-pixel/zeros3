@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96134,16 +96134,41 @@
+ func (s *Store) snapshotEntriesOf(v *nsView[*objectEntry], bucket, listPrefix string) ([]snapshotEntryV1, error) {
+ 	lo := nsKey(bucket, listPrefix)
+ 	var entries []snapshotEntryV1
++	var arena snapshotHexArena
+ 	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+ 		e, err := v.value()
+ 		if err != nil {
+ 			return nil, s.nsFailed(err)
+ 		}
+-		entries = append(entries, snapshotEntryOf(string(v.key[len(bucket)+1:]), e))
++		entries = append(entries, snapshotEntryV1{Key: string(v.key[len(bucket)+1:]), ManifestUUID: e.manifestUUID, ManifestSHA256: arena.encode(e.manifestSHA256, len(entries)), Size: e.size, ETag: e.etag, ContentType: e.contentType})
+ 	}
+ 	return entries, s.nsFailed(v.err)
+ }
+ 
++// Keep repeated fixed-size digest strings in short immutable slabs. Small
++// lists retain the previous allocation shape. No mutable byte slice escapes;
++// a later short historical projection can pin at most one slab per digest.
++type snapshotHexArena struct {
++	b     strings.Builder
++	limit int
++}
++
++func (a *snapshotHexArena) encode(sum [32]byte, n int) string {
++	if n < 16 {
++		return hex.EncodeToString(sum[:])
++	}
++	if a.b.Len() == 0 || a.b.Len() == a.limit {
++		a.b.Reset()
++		a.limit = min(256, n) * 64 // grow by bounded slabs, not a 16 KiB tax on short lists
++		a.b.Grow(a.limit)
++	}
++	var h [64]byte
++	hex.Encode(h[:], sum[:])
++	at := a.b.Len()
++	a.b.Write(h[:])
++	return a.b.String()[at : at+64]
++}
++
+ func snapshotEntryOf(key string, e *objectEntry) snapshotEntryV1 {
+ 	return snapshotEntryV1{
+ 		Key:            key,
+@@ -104706,6 +104731,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	var arena snapshotHexArena
+ 	for hist.next() && bytes.HasPrefix(hist.key, []byte(lo)) {
+ 		l, err := hist.value()
+ 		if err != nil {
+@@ -104717,7 +104743,7 @@
+ 		}
+ 		key := string(hist.key[len(bucket)+1:])
+ 		for _, e := range l {
+-			x.rows = append(x.rows, scopeRow{snapshotEntryV1{key, e.manifestUUID, hex.EncodeToString(e.manifestSHA256[:]), e.size, e.etag, e.contentType},
++			x.rows = append(x.rows, scopeRow{snapshotEntryV1{key, e.manifestUUID, arena.encode(e.manifestSHA256, len(x.rows)), e.size, e.etag, e.contentType},
+ 				e.versionID, e.archivedAt.UTC(), e.reason})
+ 		}
+ 	}
+@@ -153536,7 +153562,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "0156925670b5a57dea55291bea671758fd9fb2e2aca256ddfb1acfd0ff926de4"
+ 
+ // END rgProducerSource
+ 

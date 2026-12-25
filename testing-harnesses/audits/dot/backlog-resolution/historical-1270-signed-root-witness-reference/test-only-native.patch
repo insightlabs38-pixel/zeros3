@@ -1,0 +1,435 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83121,7 +83121,8 @@
+ 	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
+ 	TreeObjects bool `json:"tree_objects,omitempty"`
+ 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
+-	Pool int `json:"pool,omitempty"`
++	Pool        int  `json:"pool,omitempty"`
++	RootWitness bool `json:"root_witness,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -84474,6 +84475,7 @@
+ 	d.Volumes = volumeAPICaps()
+ 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog"}
+ 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
++	d.RootWitness = true
+ 	d.Gocache, d.TreeObjects = 1, true
+ 	d.Ranges = 1
+ 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
+@@ -224752,6 +224754,7 @@
+ 	Damage    int64                 `json:"damage"`
+ 	Damaged   []syncChunkDescriptor `json:"damaged,omitempty"`
+ 	Manifests [][2]int              `json:"damaged_manifests,omitempty"`
++	Witness   *RootFreshWitness     `json:"witness,omitempty"`
+ }
+ 
+ func (c *RootCheck) damaged(l ...chunkSum) {
+@@ -225131,10 +225134,341 @@
+ 	return res, nil
+ }
+ 
++// Fresh content witness is an optional full read comparison, not independent
++// proof of physical placement or future durability.
++type RootFreshWitness struct {
++	Scheme  string `json:"scheme"`
++	Nonce   string `json:"nonce"`
++	Mode    string `json:"mode"`
++	Digest  string `json:"digest"`
++	Records int64  `json:"records"`
++	Bytes   int64  `json:"bytes"`
++}
++type witnessChunk1270 struct {
++	sum [32]byte
++	n   int64
++}
++
++func witnessAdd1270(m map[[32]byte]int64, sum [32]byte, n int64) error {
++	if n <= 0 {
++		return errAuthMismatch
++	}
++	if prior, ok := m[sum]; ok && prior != n {
++		return errAuthMismatch
++	}
++	m[sum] = n
++	return nil
++}
++func witnessKeys1270(m map[[32]byte]int64) [][32]byte {
++	keys := make([][32]byte, 0, len(m))
++	for x := range m {
++		keys = append(keys, x)
++	}
++	slices.SortFunc(keys, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++	return keys
++}
++func witnessWriteLen1270(h hash.Hash, b []byte) {
++	h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(b))))
++	h.Write(b)
++}
++func witnessWrite1270(h hash.Hash, out *RootFreshWitness, read *atomic.Int64, b []byte) {
++	h.Write(b)
++	out.Bytes += int64(len(b))
++	read.Add(int64(len(b)))
++}
++func (s *Store) witnessChunks1270(ctx context.Context, h hash.Hash, out *RootFreshWitness, read *atomic.Int64, need map[[32]byte]int64, virtualOK bool) error {
++	keys := witnessKeys1270(need)
++	out.Records = int64(len(keys))
++	h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(keys))))
++	ph := &packHandles{scratch: true}
++	defer ph.close()
++	var virtual map[[32]byte]authVLoc
++	auth := s.newAuthCtx()
++	defer func() { auth.close() }()
++	var lastBody [32]byte
++	haveBody := false
++	for _, sum := range keys {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		n := need[sum]
++		end := s.beginRead()
++		b, e := s.casReadH(sum, nil, ph)
++		if e != nil && virtualOK {
++			if virtual == nil {
++				virtual = s.authVirtualIndex()
++			}
++			if loc, ok := virtual[sum]; ok && loc.ln == n {
++				if haveBody && lastBody != loc.sha {
++					auth.close()
++					auth = s.newAuthCtx()
++				}
++				lastBody = loc.sha
++				haveBody = true
++				var r io.ReaderAt
++				r, _, e = auth.body(loc.sha, 0, 1)
++				if e == nil {
++					b = make([]byte, n)
++					var got int
++					got, e = r.ReadAt(b, loc.off)
++					if int64(got) != n {
++						e = io.ErrUnexpectedEOF
++					} else if e == io.EOF {
++						e = nil
++					}
++				}
++			}
++		}
++		if e != nil || int64(len(b)) != n || sha256.Sum256(b) != sum {
++			end()
++			return cmp.Or(e, errAuthMismatch)
++		}
++		h.Write(sum[:])
++		h.Write(binary.LittleEndian.AppendUint64(nil, uint64(n)))
++		witnessWrite1270(h, out, read, b)
++		end()
++	}
++	return nil
++}
++func (s *Store) snapshotWitness1270(ctx context.Context, root archiveRoot, commit string, nonce [32]byte, read *atomic.Int64) (out RootFreshWitness, e error) {
++	out.Scheme, out.Nonce = "zeros3-root-witness-v1", hex.EncodeToString(nonce[:])
++	v, e := s.SnapshotOpenView(root.ID)
++	if e != nil {
++		return out, e
++	}
++	defer v.Close()
++	_, frame, e := s.readSnapshotFrame(root.ID)
++	if e != nil || fmt.Sprintf("%x", sha256.Sum256(frame)) != commit {
++		return out, cmp.Or(e, errAuthMismatch)
++	}
++	h := hmac.New(sha256.New, nonce[:])
++	witnessWriteLen1270(h, []byte("ZeroS3 snapshot complete witness v1"))
++	witnessWriteLen1270(h, []byte(root.ID))
++	h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(frame))))
++	witnessWrite1270(h, &out, read, frame)
++	refs, e := bundleManifestRefs(v.d)
++	if e != nil {
++		return out, e
++	}
++	rows := map[string][]*snapshotEntryV1{}
++	for i := range v.d.Entries {
++		x := &v.d.Entries[i]
++		rows[x.ManifestUUID] = append(rows[x.ManifestUUID], x)
++	}
++	type bodyRef struct {
++		ref bundleManifestRef
++		n   int64
++	}
++	bodies := map[[32]byte]bodyRef{}
++	chunks := map[[32]byte]int64{}
++	var bodyBytes, chunkBytes uint64
++	h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(refs))))
++	for _, ref := range refs {
++		if e = ctx.Err(); e != nil {
++			return out, e
++		}
++		raw, m, e := s.readBundleManifest(ref)
++		if e != nil {
++			return out, e
++		}
++		for _, x := range rows[ref.uuid] {
++			if x.Size != m.TotalLength || x.ETag != m.ETag || x.ContentType != m.ContentType {
++				return out, errSnapshotCorrupt
++			}
++		}
++		sum, e := decodeHexSHA256(m.ObjectSHA256)
++		if e != nil || m.TotalLength < 0 {
++			return out, errAuthMismatch
++		}
++		if old, ok := bodies[sum]; ok {
++			if old.n != m.TotalLength {
++				return out, errAuthMismatch
++			}
++		} else {
++			if uint64(m.TotalLength) > math.MaxUint64-bodyBytes {
++				return out, errAuthMismatch
++			}
++			bodyBytes += uint64(m.TotalLength)
++			bodies[sum] = bodyRef{ref, m.TotalLength}
++		}
++		for _, c := range m.Chunks {
++			u, e := decodeHexSHA256(c.SHA256)
++			if e != nil {
++				return out, e
++			}
++			if _, ok := chunks[u]; !ok {
++				if c.Length <= 0 || uint64(c.Length) > math.MaxUint64-chunkBytes {
++					return out, errAuthMismatch
++				}
++				chunkBytes += uint64(c.Length)
++			}
++			if e = witnessAdd1270(chunks, u, c.Length); e != nil {
++				return out, e
++			}
++		}
++		witnessWriteLen1270(h, []byte(ref.uuid))
++		h.Write(ref.sha[:])
++		h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(raw))))
++		witnessWrite1270(h, &out, read, raw)
++	}
++	if chunkBytes < bodyBytes {
++		out.Mode = "snapshot-chunks"
++		witnessWriteLen1270(h, []byte(out.Mode))
++		if e = s.witnessChunks1270(ctx, h, &out, read, chunks, true); e != nil {
++			return out, e
++		}
++	} else {
++		out.Mode = "snapshot-bodies"
++		witnessWriteLen1270(h, []byte(out.Mode))
++		keys := make([][32]byte, 0, len(bodies))
++		for sum := range bodies {
++			keys = append(keys, sum)
++		}
++		slices.SortFunc(keys, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++		out.Records = int64(len(keys))
++		h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(keys))))
++		for _, sum := range keys {
++			if e = ctx.Err(); e != nil {
++				return out, e
++			}
++			b := bodies[sum]
++			_, m, e := s.readBundleManifest(b.ref)
++			if e != nil {
++				return out, e
++			}
++			sm, e := newServedManifest(m, b.ref.sha)
++			if e != nil {
++				return out, e
++			}
++			h.Write(sum[:])
++			h.Write(binary.LittleEndian.AppendUint64(nil, uint64(b.n)))
++			verify := sha256.New()
++			var n int64
++			if b.n > 0 {
++				end := s.beginRead()
++				r := s.openServedReader(sm, byteRange{start: 0, end: b.n - 1})
++				for {
++					if e = ctx.Err(); e != nil {
++						r.close()
++						end()
++						return out, e
++					}
++					p, e := r.next()
++					if e == io.EOF {
++						break
++					}
++					if e != nil || int64(len(p)) > b.n-n {
++						r.close()
++						end()
++						return out, cmp.Or(e, errAuthMismatch)
++					}
++					verify.Write(p)
++					witnessWrite1270(h, &out, read, p)
++					n += int64(len(p))
++				}
++				r.close()
++				end()
++			}
++			if n != b.n || !bytes.Equal(verify.Sum(nil), sum[:]) {
++				return out, errAuthMismatch
++			}
++		}
++	}
++	out.Digest = hex.EncodeToString(h.Sum(nil))
++	return out, nil
++}
++func (s *Store) typedWitness1270(ctx context.Context, root archiveRoot, commit string, nonce [32]byte, read *atomic.Int64) (out RootFreshWitness, e error) {
++	out.Scheme, out.Nonce, out.Mode = "zeros3-root-witness-v1", hex.EncodeToString(nonce[:]), "typed-records"
++	k := volumeKind
++	if root.Kind == "tree" {
++		k = fileTreeKind
++	}
++	if k == volumeKind {
++		r, e := s.VolumeOpenReader(root.ID, root.Generation)
++		if e != nil {
++			return out, e
++		}
++		defer r.Close()
++	} else {
++		r, e := s.FileTreeOpenReader(root.ID, root.Generation)
++		if e != nil {
++			return out, e
++		}
++		defer r.Close()
++	}
++	r, e := s.typedRoot(k, root.ID, root.Generation)
++	if e != nil || hex.EncodeToString(r.commit[:]) != commit {
++		return out, cmp.Or(e, errAuthMismatch)
++	}
++	refs := r.refs()
++	queue := append([]volRef(nil), refs.refs...)
++	nodes := map[[32]byte]volRef{}
++	needed := map[[32]byte]int64{}
++	ph := &packHandles{scratch: true}
++	defer ph.close()
++	for len(queue) > 0 {
++		if e = ctx.Err(); e != nil {
++			return out, e
++		}
++		ref := queue[len(queue)-1]
++		queue = queue[:len(queue)-1]
++		if ref.n == 0 {
++			continue
++		}
++		if old, ok := nodes[ref.sum]; ok {
++			if old != ref {
++				return out, errAuthMismatch
++			}
++			continue
++		}
++		nodes[ref.sum] = ref
++		if e = witnessAdd1270(needed, ref.sum, int64(ref.n)); e != nil {
++			return out, e
++		}
++		end := s.beginRead()
++		p, e := s.volParse(ref, refs.geo, ph)
++		end()
++		if e != nil {
++			return out, e
++		}
++		queue = append(queue, p.nodes...)
++		for _, c := range p.blocks {
++			if e = witnessAdd1270(needed, c.sum, c.n); e != nil {
++				return out, e
++			}
++		}
++	}
++	h := hmac.New(sha256.New, nonce[:])
++	witnessWriteLen1270(h, []byte("ZeroS3 typed complete root witness v1"))
++	witnessWriteLen1270(h, []byte(k.name()))
++	witnessWriteLen1270(h, []byte(root.ID))
++	h.Write(binary.LittleEndian.AppendUint64(nil, root.Generation))
++	h.Write(r.commit[:])
++	var raw []byte
++	if r.vol != nil {
++		raw = r.vol.raw
++	} else {
++		raw = r.tree.raw
++	}
++	h.Write(binary.LittleEndian.AppendUint64(nil, uint64(len(raw))))
++	witnessWrite1270(h, &out, read, raw)
++	if e = s.witnessChunks1270(ctx, h, &out, read, needed, false); e != nil {
++		return out, e
++	}
++	out.Digest = hex.EncodeToString(h.Sum(nil))
++	return out, nil
++}
++func (s *Store) freshWitness1270(ctx context.Context, root archiveRoot, commit string, nonce [32]byte, read *atomic.Int64) (RootFreshWitness, error) {
++	if root.Kind == "snapshot" {
++		return s.snapshotWitness1270(ctx, root, commit, nonce, read)
++	}
++	return s.typedWitness1270(ctx, root, commit, nonce, read)
++}
++
+ // handleRootCheck serves zeros3RootCheckPath. release ends the request's part in the maintenance epoch.
+ func (srv *Server) handleRootCheck(w http.ResponseWriter, r *http.Request, rawQuery string, release func()) {
+ 	s := srv.store
+-	q := parseVolQuery(rawQuery, "volume", "tree", "snapshot", "generation", "since")
++	q := parseVolQuery(rawQuery, "volume", "tree", "snapshot", "generation", "since", "challenge")
+ 	root := archiveRoot{Generation: uint64(q.num("generation", false))}
+ 	since := archiveRoot{}
+ 	for _, k := range []string{"volume", "tree", "snapshot"} {
+@@ -225153,6 +225487,15 @@
+ 	if q.err == nil && root.ID == "" {
+ 		q.err = fmt.Errorf("%w: name a volume, tree or snapshot", errVolumeArgument)
+ 	}
++	var nonce *[32]byte
++	if x := q.q.Get("challenge"); x != "" && q.err == nil {
++		n, e := decodeHexSHA256(x)
++		if e != nil || since.ID != "" || since.Generation != 0 {
++			q.err = fmt.Errorf("%w: challenge requires an exact 32-byte hex nonce and a full check", errVolumeArgument)
++		} else {
++			nonce = &n
++		}
++	}
+ 	if q.err != nil {
+ 		writeVolumeError(w, q.err)
+ 		return
+@@ -225165,6 +225508,16 @@
+ 	ch := make(chan outcome, 1)
+ 	go func() {
+ 		res, err := s.CheckRoot(r.Context(), root, since, &read)
++		if err == nil && nonce != nil && res.Damage == 0 {
++			// Preserve the existing full physical native check. The optional fresh
++			// content challenge has its own explicit read accounting and exact root.
++			root.Generation = res.Generation
++			var witness RootFreshWitness
++			witness, err = s.freshWitness1270(r.Context(), root, res.Commitment, *nonce, &read)
++			if err == nil {
++				res.Witness = &witness
++			}
++		}
+ 		ch <- outcome{res, err}
+ 	}()
+ 	enc := json.NewEncoder(w)
+@@ -225253,7 +225606,20 @@
+ 
+ // checkRemote asks a server for a check. progress hears how much it has read.
+ func checkRemote(ctx context.Context, cfg syncClientConfig, root, since archiveRoot, progress func(int64)) (*RootCheck, error) {
++	return checkRemoteWitness1270(ctx, cfg, root, since, nil, progress)
++}
++func checkRemoteWitness1270(ctx context.Context, cfg syncClientConfig, root, since archiveRoot, nonce *[32]byte, progress func(int64)) (*RootCheck, error) {
++
+ 	q := url.Values{root.Kind: {root.ID}}
++	if nonce != nil {
++		if e := cfg.find(); e != nil {
++			return nil, e
++		}
++		if !cfg.found.RootWitness {
++			return nil, errors.New("peer does not offer a fresh root witness")
++		}
++		q.Set("challenge", hex.EncodeToString(nonce[:]))
++	}
+ 	if root.Generation > 0 {
+ 		q.Set("generation", fmt.Sprint(root.Generation))
+ 	}
+@@ -225288,6 +225654,9 @@
+ 		case x.Kind != root.Kind || x.ID != root.ID || root.Generation > 0 && x.Generation != root.Generation:
+ 			return nil, errors.New("the server checked another root")
+ 		default:
++			if nonce != nil && x.Damage == 0 && (x.Witness == nil || x.Witness.Nonce != hex.EncodeToString(nonce[:]) || x.Witness.Scheme != "zeros3-root-witness-v1") {
++				return nil, errors.New("missing or inconsistent fresh root witness")
++			}
+ 			return &x.RootCheck, nil
+ 		}
+ 	}

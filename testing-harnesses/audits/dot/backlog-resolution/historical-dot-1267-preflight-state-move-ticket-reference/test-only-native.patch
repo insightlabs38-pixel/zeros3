@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30512,6 +30512,10 @@
+ }
+ 
+ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch) (*Store, error) {
++	return openStoreWithTicket1266(root, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags, research, nil)
++}
++func openStoreWithTicket1266(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch, ticket *replayTicket1266) (*Store, error) {
++
+ 	activateJournal := research.binary || research.multipartPages || research.multipartAdopt
+ 	activateFormat := activateJournal || research.snapshotPages
+ 	if activateFormat && !ownSegments {
+@@ -30558,7 +30562,7 @@
+ 		}
+ 	}
+ 	if err == nil {
+-		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
++		s, err = openStoreLockedTicket1266(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals, ticket)
+ 	}
+ 	if err != nil {
+ 		role()
+@@ -30623,6 +30627,102 @@
+ }
+ 
+ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool) (*Store, error) {
++	return openStoreLockedTicket1266(root, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals, nil)
++}
++
++// Test-only semantic reuse ticket, restricted to an isolated clean unsealed
++// J1 view with no published namespace checkpoint or multipart sessions. Every
++// owner lock/recovery/watermark/segment step remains the native owner's path.
++type replayTicket1266 struct {
++	off      int64
++	seq      uint64
++	crc      uint32
++	format   [32]byte
++	blocks   [][32]byte
++	buckets  map[string]*bucketEntry
++	obj      *nsOverlay[*objectEntry]
++	hist     *nsOverlay[[]*historyVersionEntry]
++	supOrder []supersededRoot
++	supIndex map[[8]byte]int
++	supFloor int64
++	supFirst int
++	supReach int64
++	supScans int
++	used     bool
++}
++
++func noCheckpoint1266(root string) bool {
++	for _, n := range []string{namespaceCheckpointName, namespaceCompactCheckpointName, nsGenName} {
++		if _, e := os.Stat(filepath.Join(root, "journal", n)); !errors.Is(e, fs.ErrNotExist) {
++			return false
++		}
++	}
++	return true
++}
++func captureTicket1266(s *Store) (*replayTicket1266, error) {
++	if !s.sharedOpen || s.Degraded() != nil || s.journal.tail != nil || s.journal.group != nil || s.journal.log.sealedEnd() != 0 || s.txnPending != 0 || s.ns.gen != nil || len(s.uploads) != 0 || !noCheckpoint1266(s.root) {
++		return nil, errors.New("ineligible replay ticket")
++	}
++	f, _, e := handoffFormat(s.root, false)
++	if e != nil {
++		return nil, e
++	}
++	off, seq := s.journal.writeOffset, s.journal.nextSeq-1
++	blocks, e := journalBlockHashes(s.journal.log, off, nil, 0)
++	if e != nil {
++		return nil, e
++	}
++	crc, e := journalLastCRC(s.journal.log, off)
++	if e != nil {
++		return nil, e
++	}
++	// The preflight has a single private lifetime; consume its logical state,
++	// not a live reader's. No sorting or duplicate overlay/map construction.
++	t := &replayTicket1266{off: off, seq: seq, crc: crc, format: sha256.Sum256(f), blocks: blocks, buckets: s.buckets, obj: s.ns.objMut, hist: s.ns.histMut}
++	s.buckets = map[string]*bucketEntry{}
++	s.ns.objMut = &nsOverlay[*objectEntry]{}
++	s.ns.histMut = &nsOverlay[[]*historyVersionEntry]{}
++	s.superseded.mu.Lock()
++	t.supOrder, t.supIndex = s.superseded.order, s.superseded.index
++	t.supFloor, t.supFirst, t.supReach, t.supScans = s.superseded.floor, s.superseded.first, s.superseded.reach, s.superseded.scans
++	s.superseded.order, s.superseded.index = nil, nil
++	s.superseded.mu.Unlock()
++
++	return t, nil
++}
++func (t *replayTicket1266) adopt(s *Store, j journalReader) bool {
++	if t.used || !noCheckpoint1266(s.root) {
++		return false
++	}
++	log, ok := j.(*journalLog)
++	if !ok || log.sealedEnd() != 0 {
++		return false
++	}
++	st, e := j.Stat()
++	if e != nil || st.Size() != t.off {
++		return false
++	}
++	f, e := os.ReadFile(filepath.Join(s.root, "FORMAT.json"))
++	if e != nil || sha256.Sum256(f) != t.format {
++		return false
++	}
++	blocks, e := journalBlockHashes(j, t.off, nil, 0)
++	if e != nil || !slices.Equal(blocks, t.blocks) {
++		return false
++	}
++	crc, e := journalLastCRC(j, t.off)
++	if e != nil || crc != t.crc {
++		return false
++	}
++	s.buckets = t.buckets
++	s.ns.objMut, s.ns.histMut = t.obj, t.hist
++	s.superseded.order, s.superseded.index = t.supOrder, t.supIndex
++	s.superseded.floor, s.superseded.first, s.superseded.reach, s.superseded.scans = t.supFloor, t.supFirst, t.supReach, t.supScans
++	t.used = true
++	return true
++}
++func openStoreLockedTicket1266(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool, ticket *replayTicket1266) (*Store, error) {
++
+ 	for _, sub := range []string{"", "journal", "chunks", "manifests", "tmp", "snapshots"} {
+ 		if err := os.MkdirAll(filepath.Join(root, sub), 0o755); err != nil {
+ 			return nil, fmt.Errorf("store: failed to create %s: %w", sub, err)
+@@ -30689,6 +30789,11 @@
+ 		storeID: format.StoreID, grouped: slices.Contains(format.Features, journalGroupFeature)}
+ 	if useCheckpoint {
+ 		opts.checkpoint = func(j journalReader) (int64, uint64, error) {
++			// Scratch-only proof of concept. A failed ticket is never treated as
++			// an adopted checkpoint; ordinary native authority checks/replay continue.
++			if ownSegments && ticket != nil && ticket.adopt(s, j) {
++				return ticket.off, ticket.seq, nil
++			}
+ 			off, seq, err := s.loadNamespaceCheckpoint(j)
+ 			if err == nil && off > 0 {
+ 				s.superseded.floor = time.Now().UnixMilli() // replay does not see the roots before off

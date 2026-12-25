@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102782,7 +102782,39 @@
+ // archiveText is a decoded catalog member.
+ type archiveText struct {
+ 	first uint64
+-	lines [][]byte
++	data  []byte
++	ends  []uint32 // inclusive of each newline, one initial zero
++	lines [][]byte // original small/sparse member representation
++}
++
++func (t *archiveText) count() uint64 {
++	if t.ends == nil {
++		return uint64(len(t.lines))
++	}
++	return uint64(len(t.ends) - 1)
++}
++func (t *archiveText) line(n uint64) []byte {
++	if t.ends == nil {
++		return t.lines[n]
++	}
++	end := t.ends[n+1] - 1
++	return t.data[t.ends[n]:end:end]
++}
++
++// The archive member raw length is bounded by maxBundleDescriptor. Capture
++// only byte offsets, leaving the full decoded data immutable, instead of
++// allocating one slice header per line. Match bytes.Split's prior count:
++// trailing bytes after the last newline are not a catalog line.
++func archiveTextOffsets(first uint64, data []byte, count uint32) *archiveText {
++	if uint64(len(data)) > math.MaxUint32 || uint64(bytes.Count(data, []byte{'\n'})) != uint64(count) {
++		return nil
++	}
++	t := &archiveText{first: first, data: data, ends: make([]uint32, 1, int(count)+1)}
++	for at := 0; len(t.ends) <= int(count); {
++		at += bytes.IndexByte(data[at:], '\n') + 1
++		t.ends = append(t.ends, uint32(at))
++	}
++	return t
+ }
+ 
+ type archiveDecoded struct {
+@@ -102883,8 +102915,8 @@
+ 	a.mu.Lock()
+ 	defer a.mu.Unlock()
+ 	for _, t := range a.text {
+-		if n-t.first < uint64(len(t.lines)) {
+-			return t.lines[n-t.first], nil
++		if n-t.first < t.count() {
++			return t.line(n - t.first), nil
+ 		}
+ 	}
+ 	for i := range a.rows {
+@@ -102899,14 +102931,23 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		t := &archiveText{r.first, bytes.Split(p, []byte{'\n'})}
+-		if t.lines = t.lines[:len(t.lines)-1]; len(t.lines) != int(r.count) {
++		var t *archiveText
++		if r.count >= 8192 {
++			t = archiveTextOffsets(r.first, p, r.count)
++		} else {
++			lines := bytes.Split(p, []byte{'\n'})
++			lines = lines[:len(lines)-1]
++			if len(lines) == int(r.count) {
++				t = &archiveText{first: r.first, lines: lines}
++			}
++		}
++		if t == nil {
+ 			break
+ 		}
+ 		if a.text = append(a.text, t); len(a.text) > 3 { // files' lines, keys' lines and one more
+ 			a.text = slices.Delete(a.text, 0, 1)
+ 		}
+-		return t.lines[n-r.first], nil
++		return t.line(n - r.first), nil
+ 	}
+ 	return nil, archErr("%s: catalog line %d is missing", a.name, n)
+ }
+@@ -153536,7 +153577,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "4b0e96f1f1dc4346478754c04ad760d5ebc361b5b4c0258732031beb2f7885bc"
+ 
+ // END rgProducerSource
+ 

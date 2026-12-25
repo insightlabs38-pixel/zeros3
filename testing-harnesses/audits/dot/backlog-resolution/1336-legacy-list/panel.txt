@@ -1,0 +1,54 @@
+=== RUN   TestBacklogListJSON1336
+=== RUN   TestBacklogListJSON1336/off
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=off row=0 refs=1 format_binary=false format_paged=false bytes=1167
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=off row=1 refs=10 format_binary=false format_paged=false bytes=2008
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=off row=2 refs=89 format_binary=false format_paged=false bytes=9386
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=true ms=9.856 alloc=2211160 mallocs=15764 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=false ms=9.500 alloc=773832 mallocs=12008 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=false ms=8.856 alloc=785288 mallocs=12139 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=true ms=9.173 alloc=2219584 mallocs=15838 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=true ms=8.718 alloc=2219584 mallocs=15838 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=false stock=false ms=10.872 alloc=785288 mallocs=12139 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=true ms=0.111 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=false ms=0.153 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=false ms=0.172 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=true ms=0.103 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=true ms=0.140 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=off warm=true stock=false ms=0.110 alloc=172816 mallocs=7 xml=78012
+=== RUN   TestBacklogListJSON1336/zmf2
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=zmf2 row=0 refs=1 format_binary=true format_paged=false bytes=669
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=zmf2 row=1 refs=10 format_binary=true format_paged=false bytes=993
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=zmf2 row=2 refs=89 format_binary=true format_paged=false bytes=3837
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=true ms=1.962 alloc=297200 mallocs=1043 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=false ms=2.441 alloc=210520 mallocs=651 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=false ms=1.960 alloc=210520 mallocs=651 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=true ms=1.971 alloc=296536 mallocs=1035 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=true ms=2.696 alloc=296536 mallocs=1035 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=false stock=false ms=1.606 alloc=210520 mallocs=651 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=true ms=0.217 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=false ms=0.146 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=false ms=0.526 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=true ms=0.297 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=true ms=0.168 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=zmf2 warm=true stock=false ms=0.177 alloc=172816 mallocs=7 xml=78012
+=== RUN   TestBacklogListJSON1336/default
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=default row=0 refs=1 format_binary=true format_paged=false bytes=473
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=default row=1 refs=10 format_binary=true format_paged=false bytes=829
+    zeros3_backlog_listjson1336_test.go:123: list1336 mode=default row=2 refs=89 format_binary=true format_paged=false bytes=3673
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=true ms=1.330 alloc=277680 mallocs=787 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=false ms=2.644 alloc=191000 mallocs=395 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=false ms=1.191 alloc=191000 mallocs=395 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=true ms=1.355 alloc=277016 mallocs=779 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=true ms=1.052 alloc=277016 mallocs=779 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=false stock=false ms=1.042 alloc=191000 mallocs=395 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=true ms=0.138 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=false ms=0.188 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=false ms=0.178 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=true ms=0.184 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=true ms=0.146 alloc=172816 mallocs=7 xml=78012
+    zeros3_backlog_listjson1336_test.go:172: list1336 mode=default warm=true stock=false ms=0.150 alloc=172816 mallocs=7 xml=78012
+--- PASS: TestBacklogListJSON1336 (2.17s)
+    --- PASS: TestBacklogListJSON1336/off (0.62s)
+    --- PASS: TestBacklogListJSON1336/zmf2 (0.65s)
+    --- PASS: TestBacklogListJSON1336/default (0.88s)
+PASS

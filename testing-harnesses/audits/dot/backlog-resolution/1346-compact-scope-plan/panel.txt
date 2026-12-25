@@ -1,0 +1,36 @@
+=== RUN   TestBacklogScopePlan1346
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=true plan_ms=0.541 alloc=1972792 retained=466944
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=false plan_ms=0.273 alloc=294088 retained=81920
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=fresh steps=13472 versions=9375 compact_keys=4097
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=false plan_ms=0.253 alloc=293688 retained=81920
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=true plan_ms=0.404 alloc=1972392 retained=466944
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=fresh steps=13472 versions=9375 compact_keys=4097
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=true plan_ms=0.767 alloc=1972792 retained=466944
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=fresh stock=false plan_ms=0.420 alloc=293688 retained=81920
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=fresh steps=13472 versions=9375 compact_keys=4097
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=true plan_ms=21.915 alloc=9897808 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=false plan_ms=17.425 alloc=9326128 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=resumed steps=160 versions=160 compact_keys=158
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=false plan_ms=16.764 alloc=9326128 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=true plan_ms=19.033 alloc=9338288 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=resumed steps=160 versions=160 compact_keys=158
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=true plan_ms=17.773 alloc=9336992 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=resumed stock=false plan_ms=18.810 alloc=9327424 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=resumed steps=160 versions=160 compact_keys=158
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=true plan_ms=20.675 alloc=9339464 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=false plan_ms=18.144 alloc=9328120 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=false plan_ms=19.247 alloc=9326824 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=true plan_ms=18.074 alloc=9337688 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=true plan_ms=19.296 alloc=9339464 retained=9696
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=conflict stock=false plan_ms=19.677 alloc=9326824 retained=4096
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=true plan_ms=19.435 alloc=9895936 retained=0
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=false plan_ms=22.911 alloc=9333824 retained=0
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=idempotent steps=0 versions=0 compact_keys=0
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=false plan_ms=17.534 alloc=9335120 retained=0
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=true plan_ms=17.524 alloc=9333824 retained=0
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=idempotent steps=0 versions=0 compact_keys=0
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=true plan_ms=40.040 alloc=9335120 retained=0
+    zeros3_backlog_scopeplan1346_test.go:219: scopeplan1346 case=idempotent stock=false plan_ms=18.824 alloc=9333824 retained=0
+    zeros3_backlog_scopeplan1346_test.go:248: scopeplan1346 case=idempotent steps=0 versions=0 compact_keys=0
+--- PASS: TestBacklogScopePlan1346 (6.61s)
+PASS
