@@ -566,6 +566,39 @@ A tier root that is a link to another mount becomes a plain directory
 - It needs free space for one more copy of the store, and the write pause
   includes one full read of the destination (about 1 s for 2 GB on the test machine).
 
+### Without stopping the server
+
+The server that has the store open can move it itself, and then goes on serving
+from the new directory, in the same process and on the same address:
+
+```bash
+export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
+./zeros3 handoff move -store /srv/old -dest /mnt/new/zeros3 -endpoint http://127.0.0.1:9000
+# from now on start the server with -store /mnt/new/zeros3
+```
+
+- The store is copied and checked while clients read and write, `prepare` is not
+  needed. Then writes wait, usually for 0.05 to 0.2 s, while the rest is copied, checked
+  and committed. No request is refused; a write that would wait over 30 s gets
+  `503 SlowDown`. Reads never wait, and a download that began before the move ends on
+  the old directory.
+- `-wait 10s` is how long the move waits for writes in progress, such as a slow
+  upload. If they take longer nothing changes; try again later or wait longer.
+- If anything fails before the commit, the server takes writes on the old directory
+  again. After the commit the rules above hold: if the new directory cannot be opened the
+  server only reads, and says so.
+- If the server dies during the move, start it again on the old directory (it is
+  read-only if it was sealed) and repeat the command, or stop it and use `move` without
+  `-endpoint`. **Change the service's `-store` when the command has succeeded**: a restart
+  on the old directory serves old data, read-only.
+- Run the command on the server's machine as a user who may write to both
+  directories. S3 credentials alone cannot move a store.
+- Open volume and file tree sessions are committed and end, as at a restart; clients
+  open them again. Servers with `-nbd`, `-mount` or `-mount-rw` refuse: stop them.
+- What the server proved during the same command is not read again while writes wait,
+  unless the file changed. `move` without `-endpoint` reads everything again.
+- Memory use can grow while both directories are open.
+
 **A source that cannot be read or stopped cannot be handed off.** Restore a
 bundle or a backup instead. That is a new, independent store: nothing stops the
 old one from taking writes if it comes back.

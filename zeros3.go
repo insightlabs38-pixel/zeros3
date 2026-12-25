@@ -65905,6 +65905,55 @@ type maintRunner struct {
 	// the next one is due (zero: none pending).
 	continued uint64
 	contAt    time.Time
+	// hold: work waits while held is open; workDone is closed when the running one ends.
+	held       chan struct{}
+	cancelWork context.CancelFunc
+	workDone   chan struct{}
+}
+
+// work runs fn, after the end of a hold.
+func (r *maintRunner) work(ctx context.Context, fn func(context.Context)) {
+	r.mu.Lock()
+	for r.held != nil {
+		held := r.held
+		r.mu.Unlock()
+		select {
+		case <-held:
+		case <-ctx.Done():
+			return
+		}
+		r.mu.Lock()
+	}
+	ctx, r.cancelWork = context.WithCancel(ctx)
+	cancel, done := r.cancelWork, make(chan struct{})
+	r.workDone = done
+	r.mu.Unlock()
+	defer close(done)
+	defer cancel()
+	fn(ctx)
+}
+
+// hold cancels the running pass, if any, waits for its end and keeps others
+// away until release. A live handoff (section 13g4) holds the runner while it
+// copies; one at a time.
+func (r *maintRunner) hold() (release func()) {
+	if r == nil {
+		return func() {}
+	}
+	r.mu.Lock()
+	r.held = make(chan struct{})
+	cancel, done := r.cancelWork, r.workDone
+	r.mu.Unlock()
+	if cancel != nil {
+		cancel()
+		<-done
+	}
+	return func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		close(r.held)
+		r.held = nil
+	}
 }
 
 // maintContinueMinGap is the least wait before a continuation pass; the gap
@@ -66071,7 +66120,7 @@ func (r *maintRunner) loop(ctx context.Context) {
 		case <-poke:
 			continue
 		case <-due:
-			r.optimizeDue(ctx)
+			r.work(ctx, func(ctx context.Context) { r.optimizeDue(ctx) })
 			continue
 		case <-contC:
 			r.mu.Lock()
@@ -66085,10 +66134,10 @@ func (r *maintRunner) loop(ctx context.Context) {
 				continue
 			}
 		case <-r.kick:
-			r.passWith(ctx, false) // an explicit request reads every manifest (DF48)
+			r.work(ctx, func(ctx context.Context) { r.passWith(ctx, false) }) // an explicit request reads every manifest (DF48)
 			continue
 		}
-		r.pass(ctx)
+		r.work(ctx, r.pass)
 	}
 }
 
@@ -80362,7 +80411,12 @@ type handoffFile struct {
 	mtime time.Time
 	sum   [32]byte // other files: SHA-256 of the source's bytes
 	data  []byte   // FORMAT.json: the bytes to stage
-	seen  bool     // staged and proven earlier in this move, and unchanged since
+	// A live move (section 13g4). seen: staged and proven earlier, and unchanged
+	// since. grows: the source may be appended to meanwhile. from: the staged
+	// bytes before it were proven earlier, tail is the digest of those after it.
+	seen, grows bool
+	from        int64
+	tail        [32]byte
 }
 
 // handoffPackID is the id in a pack file's store path, or "".
@@ -80553,6 +80607,9 @@ func handoffTransfer(src, stage string, f *handoffFile, buf []byte, rep *Handoff
 		atomic.AddInt64(&rep.ReusedBytes, f.size)
 		return nil
 	}
+	if done, err := seen.extend(f, from, to, buf, rep); done || err != nil {
+		return err
+	}
 	fi, err := os.Lstat(to)
 	staged := err == nil && fi.Mode().IsRegular() && fi.Size() == f.size
 	switch {
@@ -80596,7 +80653,7 @@ func handoffTransfer(src, stage string, f *handoffFile, buf []byte, rep *Handoff
 			return err
 		}
 		defer in.Close()
-		if fi, err := in.Stat(); err != nil || !fi.Mode().IsRegular() || fi.Size() != f.size {
+		if fi, err := in.Stat(); err != nil || !fi.Mode().IsRegular() || fi.Size() != f.size && (!f.grows || fi.Size() < f.size) {
 			return fmt.Errorf("the source file changed (%v)", err)
 		}
 		atomic.AddInt64(&rep.SourceReadBytes, f.size)
@@ -80633,7 +80690,8 @@ func handoffProve(stage string, f *handoffFile, buf []byte, rep *HandoffReport) 
 		return nil
 	}
 	p := filepath.Join(stage, f.rel)
-	atomic.AddInt64(&rep.VerifiedBytes, f.size)
+	atomic.AddInt64(&rep.ProvenAheadBytes, f.from)
+	atomic.AddInt64(&rep.VerifiedBytes, f.size-f.from)
 	if d, err := os.Open(p); err == nil {
 		const dontNeed = 4 // POSIX_FADV_DONTNEED
 		syscall.Syscall6(syscall.SYS_FADVISE64, d.Fd(), 0, 0, dontNeed, 0, 0)
@@ -80641,6 +80699,18 @@ func handoffProve(stage string, f *handoffFile, buf []byte, rep *HandoffReport) 
 	}
 	if f.pack != "" {
 		return proveHandoffPack(p, f.pack, f.size, buf)
+	}
+	if f.from > 0 {
+		h := sha256.New()
+		d, err := os.Open(p)
+		if err != nil {
+			return err
+		}
+		defer d.Close()
+		if n, err := io.CopyBuffer(h, io.NewSectionReader(d, f.from, f.size-f.from), buf); err != nil || n != f.size-f.from || [32]byte(h.Sum(nil)) != f.tail {
+			return fmt.Errorf("the staged copy differs from the source (%v)", err)
+		}
+		return nil
 	}
 	sum, err := handoffHash(p, f.size, &buf)
 	if err == nil && sum != f.sum {
@@ -81128,7 +81198,8 @@ func runHandoff(args []string) {
 // proof, and, for a file whose name does not fix its content, if those of the
 // source file are too. A source file that changed within handoffSettle of being
 // read is not trusted, since its times may be too coarse to show a second change.
-// Nothing is remembered between commands: a rerun proves everything again.
+// Such a file is hashed again; if it begins with the bytes that were proven, as a
+// journal does, only what follows them is written and read back. Nothing is remembered between commands: a rerun proves everything again.
 //
 // Before the commit every failure ends with the seal lifted and the source
 // writable again, in the same process. After the commit the source never takes a
@@ -81179,9 +81250,10 @@ type handoffSeen struct {
 }
 
 type handoffProven struct {
-	src, staged fileIdent
-	pack        string
-	sum         [32]byte
+	src    fileIdent // zero: the source may have changed while it was read
+	staged fileIdent
+	pack   string
+	sum    [32]byte
 }
 
 // proven reports whether f is staged at to, proven, and neither copy changed
@@ -81208,6 +81280,60 @@ func (s *handoffSeen) proven(f *handoffFile, from, to string) bool {
 	return true
 }
 
+// extend brings a staged file that was proven to the length f has now, if the
+// source still begins with the same bytes. It reports whether it did.
+func (s *handoffSeen) extend(f *handoffFile, from, to string, buf []byte, rep *HandoffReport) (bool, error) {
+	if s == nil || f.data != nil || f.pack != "" {
+		return false, nil
+	}
+	s.mu.Lock()
+	p, ok := s.m[f.rel]
+	s.mu.Unlock()
+	if !ok || p.pack != "" || p.staged.size == 0 || p.staged.size > f.size {
+		return false, nil
+	}
+	if id, ok := fileIdentOf(to); !ok || id != p.staged {
+		return false, nil
+	}
+	in, err := os.Open(from)
+	if err != nil {
+		return false, err
+	}
+	defer in.Close()
+	n := p.staged.size
+	h, tail := sha256.New(), sha256.New()
+	atomic.AddInt64(&rep.SourceReadBytes, f.size)
+	if _, err := io.CopyBuffer(h, struct{ io.Reader }{io.LimitReader(in, n)}, buf); err != nil {
+		return false, err
+	}
+	if [32]byte(h.Sum(nil)) != p.sum {
+		return false, nil
+	}
+	if f.size > n {
+		out, err := os.OpenFile(to, os.O_WRONLY|os.O_APPEND, 0)
+		if err != nil {
+			return false, err
+		}
+		defer out.Close()
+		k, err := io.CopyBuffer(io.MultiWriter(out, h, tail), io.LimitReader(in, f.size-n), buf)
+		if err == nil && k != f.size-n {
+			err = io.ErrUnexpectedEOF
+		}
+		if err == nil {
+			err = out.Sync()
+		}
+		if err != nil {
+			return false, err
+		}
+		atomic.AddInt64(&rep.CopiedBytes, k)
+	}
+	atomic.AddInt64(&rep.ReusedBytes, n)
+	h.Sum(f.sum[:0])
+	tail.Sum(f.tail[:0])
+	f.from = n
+	return true, handoffAttrs(to, f)
+}
+
 // stage copies and proves one file of a serving store. A file that is gone or
 // changes while it is read is left to a later round.
 func (s *handoffSeen) stage(src, stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
@@ -81217,7 +81343,7 @@ func (s *handoffSeen) stage(src, stage string, f *handoffFile, buf []byte, rep *
 	if !ok {
 		return nil
 	}
-	f.size = before.size
+	f.size, f.grows = before.size, f.pack == ""
 	err := os.MkdirAll(filepath.Dir(to), 0o700)
 	if err == nil {
 		err = handoffTransfer(src, stage, f, buf, rep, s)
@@ -81245,8 +81371,8 @@ func (s *handoffSeen) stage(src, stage string, f *handoffFile, buf []byte, rep *
 		}
 		return err
 	}
-	if f.pack == "" && (after != before || began.Sub(time.Unix(before.ctime.Unix())) < handoffSettle) {
-		return nil // staged, but to be compared again
+	if after != before || began.Sub(time.Unix(before.ctime.Unix())) < handoffSettle {
+		before = fileIdent{} // the copy is what was read, whatever the source holds by now
 	}
 	s.mu.Lock()
 	s.m[f.rel] = handoffProven{src: before, staged: staged, pack: f.pack, sum: f.sum}
@@ -81491,7 +81617,7 @@ func (f *serveFront) move(ctx context.Context, req handoffLiveRequest, say func(
 			return rep, err
 		}
 		seen = &handoffSeen{m: map[string]handoffProven{}}
-		release := f.settle(ctx, old.store)
+		release := old.store.settle()
 		rep.Rounds, err = seen.rounds(ctx, src, stage, say)
 		if err != nil {
 			release()
@@ -81540,15 +81666,9 @@ func (f *serveFront) move(ctx context.Context, req handoffLiveRequest, say func(
 
 // settle keeps maintenance passes away while files are staged, so that packs are
 // not rewritten meanwhile, and seals a large active segment, which would be
-// copied again in every round and sealed under the pause.
-func (f *serveFront) settle(ctx context.Context, s *Store) (release func()) {
-	release = func() {}
-	for end := time.Now().Add(handoffDrainWait); time.Now().Before(end) && ctx.Err() == nil; time.Sleep(20 * time.Millisecond) {
-		if s.maintMu.TryLock() {
-			release = s.maintMu.Unlock
-			break
-		}
-	}
+// sealed and copied under the pause.
+func (s *Store) settle() (release func()) {
+	release = s.maintRun.hold()
 	if s.segs != nil {
 		s.segs.rotate(func(_ uint64, _ []packEntry, size int64) bool { return size >= segMinSealBytes })
 	}
@@ -81557,6 +81677,7 @@ func (f *serveFront) settle(ctx context.Context, s *Store) (release func()) {
 
 // rounds stages a serving store until little changes between two looks at it.
 func (s *handoffSeen) rounds(ctx context.Context, src, stage string, say func(format string, a ...any)) (n int, err error) {
+	last := int64(math.MaxInt64)
 	for n = 1; ; n++ {
 		start := time.Now()
 		files, _, _, err := handoffList(src, false, true)
@@ -81576,9 +81697,10 @@ func (s *handoffSeen) rounds(ctx context.Context, src, stage string, say func(fo
 			return n, err
 		}
 		say("round %d: %d files, %d bytes copied in %.0f ms", n, len(files), rep.CopiedBytes, msSince(start))
-		if rep.CopiedBytes < handoffRoundBytes || n == handoffMaxRounds {
+		if rep.CopiedBytes < handoffRoundBytes || rep.CopiedBytes > last/2 || n == handoffMaxRounds {
 			return n, syncTree(stage)
 		}
+		last = rep.CopiedBytes
 	}
 }
 

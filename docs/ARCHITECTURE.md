@@ -1043,6 +1043,17 @@ store lock separates live serving from exclusive maintenance.
 
 ZeroS3 is not a distributed multi-writer system.
 
+### Changing the store under a server
+
+`zeros3 serve` answers through a front that sends each request to the store served now
+(DF183). A live handoff uses it to separate two roles that a stop and a start give up
+together: the **pinned view**, which only reads and can stay for as long as a download
+needs it, and the **publisher**, of which there is one at any time. The old store ends its
+writing (journal and segments closed, background jobs ended) but stays open for reads; writes
+wait at the front; the copy is committed; the new store opens as the writer and gets every
+new request. The old one is closed after its last reader. The authority stays the source's
+`HANDOFF.json`, on one machine: this is a planned move and no failover.
+
 ## Why the design stays compact
 
 Most higher-level features are compositions of a few primitives:

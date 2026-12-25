@@ -1271,6 +1271,16 @@ advertisement means use the v1 transfer endpoints.
 
 Future incompatible native-protocol evolution must use explicit versioning.
 
+## Moving the served store
+
+`POST /_zeros3/v1/handoff` is for `zeros3 handoff move -endpoint` and not for
+remote clients. The payload must be signed: `{"dest": DIR, "instance": HEX,
+"wait_ms": N}`, with the instance from the `HANDOFF.json` of the staging directory
+`DIR.handoff`, which the caller has made on the server's machine. The reply is
+newline-delimited JSON: `phase` lines, then one line with `report` or `error`.
+Other requests see no error; those other than GET and HEAD may wait, and after 30 s
+get `503 SlowDown` with `Retry-After`.
+
 ## Physical representation is never protocol state
 
 Native clients must not rely on:
