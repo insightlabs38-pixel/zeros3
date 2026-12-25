@@ -32459,6 +32459,7 @@ type Store struct {
 	protMetaFresh bool
 	volHandles    volHandleTable
 	rootHolds     rootHolds
+	treeEdits     treeEdits // requests that changed file trees (section 16zs)
 	ckLayouts     ckLayouts
 	owners        owners // named holders of roots (section 16zn)
 }
@@ -45408,6 +45409,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3GocachePath {
 		srv.handleGocache(w, r, rawQuery, check)
+		return
+	}
+	if rawPath == zeros3TreePath {
+		srv.handleTree(w, r, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3CheckpointPath {
@@ -86367,6 +86372,10 @@ type syncDiscoveryResponse struct {
 	Replica int `json:"replica,omitempty"`
 	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
 	TreeObjects bool `json:"tree_objects,omitempty"`
+	// TreeEdit (DF199) is the version of changes to file trees that zeros3TreePath takes; TreeEditEpoch names this server
+	// instance for their retries (section 16zs).
+	TreeEdit      int    `json:"tree_edit,omitempty"`
+	TreeEditEpoch string `json:"tree_edit_epoch,omitempty"`
 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
 	Pool int `json:"pool,omitempty"`
 	// Owners (DF184) is the version of requests zeros3OwnerPath answers (section 16zn). Below an owner's prefix Owner is its ID,
@@ -87732,6 +87741,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects = 1, true
+	d.TreeEdit, d.TreeEditEpoch = treeEditVersion, srv.store.treeEdits.name()
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -90212,6 +90222,7 @@ func peerReplaySafe(method, path string) bool {
 			path == zeros3RootHistoryPath || strings.HasPrefix(path, zeros3RootHistoryPath+"?") || // and a history
 			path == zeros3RootMendPath || // writes only what cannot be read
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
+			strings.HasPrefix(path, zeros3TreePath+"?") && strings.Contains(path, "request=") && strings.Contains(path, "epoch=") || // applied once, or not known
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
 	}
 	return false
@@ -204083,9 +204094,13 @@ func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
 		Type string `json:"type"`
 		Mode string `json:"mode"`
 		Raw  []byte `json:"path_base64,omitempty"` // a path that is not UTF-8, which JSON text cannot hold
+		To   []byte `json:"target_base64,omitempty"`
 	}{plain: plain(i), Type: map[fs.FileMode]string{0: "file", fs.ModeDir: "directory", fs.ModeSymlink: "symlink"}[i.Type], Mode: fmt.Sprintf("%04o", i.Mode)}
 	if !utf8.ValidString(i.Path) {
 		v.Raw = []byte(i.Path)
+	}
+	if !utf8.ValidString(i.Target) {
+		v.To = []byte(i.Target)
 	}
 	return json.Marshal(v)
 }
@@ -204577,6 +204592,8 @@ type FileTree struct {
 	broken  error
 	closed  bool
 
+	from *treeSources // what batches read out of other roots (section 16zs); nil: nothing yet
+
 	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
 	capRefs []volRef
 	capSums []chunkSum
@@ -204674,6 +204691,9 @@ func (t *FileTree) Close() error {
 		delete(s.vols.trees, t.id)
 	}
 	s.vols.mu.Unlock()
+	if t.from != nil {
+		t.from.held.close()
+	}
 	if t.head.Gen == 0 {
 		os.Remove(s.rootDir(fileTreeKind, t.id)) // empty, if a first commit failed before its rename
 	}
@@ -207171,7 +207191,7 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 
 // FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
 type FileTreeOp struct {
-	Op     string  `json:"op"` // mkdir, write, append, truncate, punch, rename, remove, link, symlink, clone, setattr
+	Op     string  `json:"op"` // mkdir, write, append, put, copy, truncate, punch, rename, remove, link, symlink, clone, setattr
 	Path   string  `json:"path"`
 	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
 	Target string  `json:"target,omitempty"` // symlink
@@ -207187,11 +207207,31 @@ type FileTreeOp struct {
 	UID    *uint32 `json:"uid,omitempty"`
 	GID    *uint32 `json:"gid,omitempty"`
 
+	Ranges []TreeRange    `json:"ranges,omitempty"` // write, append, put: the bytes, out of any root (section 16zs)
+	From   *ComposeSource `json:"from,omitempty"`   // copy: a file, or everything below a prefix or directory
+	SHA256 string         `json:"sha256,omitempty"` // put, copy of a file: refuse any other content
+
+	// Names that are not UTF-8, which JSON text cannot hold, instead of the fields above.
+	RawPath   []byte `json:"path_base64,omitempty"`
+	RawTo     []byte `json:"to_base64,omitempty"`
+	RawTarget []byte `json:"target_base64,omitempty"`
+
 	src io.Reader
 }
 
 // Apply performs one change.
 func (t *FileTree) Apply(op *FileTreeOp) error {
+	if op.RawPath != nil || op.RawTo != nil || op.RawTarget != nil {
+		o := *op
+		for raw, s := range map[*[]byte]*string{&o.RawPath: &o.Path, &o.RawTo: &o.To, &o.RawTarget: &o.Target} {
+			if *raw != nil && *s != "" {
+				return ftErr(op.Op, op.Path, errors.New("a name is given twice"))
+			} else if *raw != nil {
+				*s, *raw = string(*raw), nil
+			}
+		}
+		op = &o
+	}
 	mode, a := uint32(0), FileTreeAttr{UID: op.UID, GID: op.GID}
 	if op.Mode != "" {
 		m, err := strconv.ParseUint(op.Mode, 8, 12)
@@ -207227,9 +207267,15 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 			return t.MkdirAll(op.Path, or(0o755))
 		}
 		return t.Mkdir(op.Path, or(0o755))
-	case "write", "append":
+	case "copy":
+		return t.copyIn(op, a)
+	case "write", "append", "put":
 		src := op.src
 		switch {
+		case op.Ranges != nil:
+			if src != nil || op.File != "" || op.Text != nil || op.Data != nil {
+				return ftErr(op.Op, op.Path, errors.New("the bytes are given twice"))
+			}
 		case src != nil:
 		case op.File != "":
 			f, err := os.Open(op.File)
@@ -207243,8 +207289,21 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 		default:
 			src = bytes.NewReader(op.Data)
 		}
-		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error {
-			buf, at := make([]byte, 1<<20), op.Offset
+		if op.Op == "put" && op.Offset != 0 {
+			return ftErr("put", op.Path, errors.New("a whole content has no offset"))
+		}
+		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) (err error) {
+			at := op.Offset
+			if op.Op == "put" {
+				if err := f.Truncate(0); err != nil {
+					return err
+				}
+				defer func() {
+					if err == nil {
+						err = f.finish(op.SHA256, a)
+					}
+				}()
+			}
 			if op.Op == "append" {
 				i, err := f.Stat()
 				if err != nil {
@@ -207252,7 +207311,10 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 				}
 				at = i.Size
 			}
-			for {
+			if op.Ranges != nil {
+				return t.sources().write(f, at, op.Ranges)
+			}
+			for buf := make([]byte, 1<<20); ; {
 				n, err := io.ReadFull(src, buf)
 				if _, werr := f.WriteAt(buf[:n], at); werr != nil {
 					return werr
@@ -207295,9 +207357,9 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 // ---- CLI ----------------------------------------------------------------------
 
 const treeUsage = `usage: zeros3 tree COMMAND [flags] [ARGUMENTS]
-Native file trees with immutable generations, on an offline store (-store DIR); bundle-export and export -tar also
-from a running server (-endpoint URL). Trees are not buckets: no S3 request
-sees them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
+Native file trees with immutable generations, on an offline store (-store DIR) or through its server (-endpoint URL; not
+export -out, check, digest and bundle-import). Trees are not buckets: no S3 request changes
+them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
   create                                  new empty tree
   import DIR                              new tree from a host directory
   sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special)
@@ -207311,6 +207373,9 @@ sees them. Every command that changes a tree commits one new generation, or chan
   append TREE PATH | truncate -size N TREE PATH | punch -offset N -length N TREE PATH
   mkdir [-p] TREE PATH | rm [-r] TREE PATH | mv TREE OLD NEW
   ln TREE OLD NEW | symlink TREE TARGET PATH | clone TREE OLD NEW
+  copy [-r] TREE SOURCE PATH              new file, or directory, that shares the chunks of what the store has:
+                                          s3://BUCKET/KEY[@VERSION], snapshot:ID/KEY, volume:UUID[@GEN], tree:UUID[@GEN]/PATH
+                                          (#OFFSET+LENGTH for a part), or all below s3://BUCKET/PREFIX/, snapshot:ID[/PREFIX/], a directory
   setattr [-mode 0644] [-mtime TIME] [-uid N] [-gid N] TREE PATH
   batch TREE                              operations from stdin, JSON lines, all or none
   fork TREE | delete TREE | retain -keep N TREE
@@ -207337,7 +207402,7 @@ var treeCommands = map[string]struct {
 	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "extents": {2, 2, false, false},
 	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
 	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
-	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
+	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false}, "copy": {3, 3, true, false},
 	"setattr": {2, 2, true, false}, "batch": {1, 1, true, false}, "fork": {1, 1, true, false}, "delete": {1, 1, true, false},
 	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
 	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
@@ -207382,7 +207447,7 @@ func runTree(args []string) {
 	f.StringVar(&a.out, "out", "", "new output file or directory")
 	f.StringVar(&a.tar, "tar", "", "export: new tar file, or - for stdout")
 	f.BoolVar(&a.all, "p", false, "mkdir: make missing parents")
-	f.BoolVar(&a.op.All, "r", false, "rm: remove everything below")
+	f.BoolVar(&a.op.All, "r", false, "rm: remove everything below; copy: replace what is there")
 	f.BoolVar(&a.asNew, "as-new", false, "import the content as a new tree")
 	f.BoolVar(&a.owner, "owners", false, "export: set owners (needs the privilege)")
 	f.BoolVar(&a.sync.Checksum, "checksum", false, "sync: read files whose size and time are unchanged too")
@@ -207390,10 +207455,20 @@ func runTree(args []string) {
 	f.StringVar(&a.op.Mode, "mode", "", "octal permission bits")
 	f.StringVar(&a.op.Mtime, "mtime", "", "modification time, RFC 3339")
 	uid, gid := f.Int64("uid", -1, "owner"), f.Int64("gid", -1, "group")
+	mbit := f.Int("wire-link-mbit", -1, "with -endpoint: 0 sends content as it is, anything else compressed where that is smaller")
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
 	if f.NArg() < c.min || f.NArg() > c.max {
 		usage()
+	}
+	owners := func() {
+		f.Visit(func(x *flag.Flag) { a.sized = a.sized || x.Name == "size" })
+		for v, to := range map[*int64]**uint32{uid: &a.op.UID, gid: &a.op.GID} {
+			if *v >= 0 {
+				n := uint32(*v)
+				*to = &n
+			}
+		}
 	}
 	if cfg, ok := online(); ok {
 		switch {
@@ -207402,17 +207477,16 @@ func runTree(args []string) {
 		case cmd == "export" && a.tar != "":
 			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, 0, f.Arg(1), "tar", a.tar))
 		default:
-			treeFail(errors.New("a server gives trees only as bundle-export and export -tar"))
+			owners()
+			c, err := newTreeClient(cfg, *mbit)
+			if err == nil {
+				err = c.command(cmd, f.Args(), a, os.Stdin, os.Stdout)
+			}
+			treeFail(err)
 		}
 		return
 	}
-	f.Visit(func(x *flag.Flag) { a.sized = a.sized || x.Name == "size" })
-	for v, to := range map[*int64]**uint32{uid: &a.op.UID, gid: &a.op.GID} {
-		if *v >= 0 {
-			n := uint32(*v)
-			*to = &n
-		}
-	}
+	owners()
 	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(c.creates && os.IsNotExist(err)) {
 		treeFail(err)
 	}
@@ -207476,9 +207550,6 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		}
 		return commit(t, nil)
 	}
-	op := a.op
-	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
-	size := int64(a.size)
 	switch cmd {
 	case "create":
 		return show(s.FileTreeCreate())
@@ -207562,36 +207633,10 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 			_, err = io.CopyBuffer(struct{ io.Writer }{out}, io.NewSectionReader(f, int64(a.off), n), make([]byte, 4<<20))
 			return err
 		})
-	case "write", "append":
-		op.src = in
-		return edit(op)
 	case "put":
 		id = arg(1)
-		op.Op, op.Path, op.To, op.File = "write", arg(2), "", arg(0)
-		zero := int64(0)
-		return edit(FileTreeOp{Op: "truncate", Path: op.Path, Size: &zero, Mode: op.Mode}, op)
-	case "truncate":
-		if !a.sized {
-			return errors.New("truncate needs -size")
-		}
-		op.Size = &size
-		return edit(op)
-	case "mkdir":
-		op.All = a.all
-		return edit(op)
-	case "rm":
-		op.Op = "remove"
-		return edit(op)
-	case "mv":
-		op.Op = "rename"
-		return edit(op)
-	case "ln":
-		op.Op = "link"
-		return edit(op)
-	case "symlink":
-		op.Target, op.Path, op.To = arg(1), arg(2), ""
-		return edit(op)
-	case "punch", "clone", "setattr":
+		op := a.op
+		op.Op, op.Path, op.File = "put", arg(2), arg(0)
 		return edit(op)
 	case "batch":
 		t, err := s.FileTreeOpen(id, a.expect)
@@ -207650,6 +207695,11 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		}
 		defer f.Close()
 		return show(s.FileTreeBundleImport(f, a.asNew))
+	}
+	if ops, err := treeOps(cmd, args, a, in); err != nil {
+		return err
+	} else if ops != nil {
+		return edit(ops...)
 	}
 	return fmt.Errorf("unknown command %q", cmd)
 }
@@ -212445,6 +212495,12 @@ type composeInput struct {
 	end   func(off int64) (int64, bool)       // where the source's chunk that starts at off ends, once that was read
 	tar   func(w io.Writer) error
 	hint  int64 // of a tar's size
+
+	// refs lists what [off, off+n) is made of, for a file tree that wants to name the same chunks (section 16zs): extents at their
+	// places in the source, whose chunks are present and pinned for the running operation. An extent with ftInline is to be read. What
+	// no extent covers is a hole.
+	refs func(off, n int64) ([]ftExt, error)
+	attr func() (FileTreeAttr, error) // what a file made of the whole source takes over; nil: nothing
 }
 
 // composePiece is a range of the result: in is nil for literal bytes (data) and zeros.
@@ -212472,17 +212528,36 @@ func (s *Store) composeManifest(uuid string, sha [32]byte, size int64) *composeI
 	in := &composeInput{size: size}
 	var sm *servedManifest
 	listed := false
+	load := func() error {
+		if sm != nil {
+			return nil
+		}
+		m, err := s.servedManifest(uuid, sha)
+		if err != nil {
+			return err
+		}
+		if m.man.TotalLength != size {
+			return fmt.Errorf("compose: manifest %s holds %d bytes, its root says %d", uuid, m.man.TotalLength, size)
+		}
+		sm = m
+		return nil
+	}
+	in.refs = func(off, n int64) ([]ftExt, error) {
+		if err := load(); err != nil {
+			return nil, err
+		}
+		return s.manifestRefs(sm, off, n)
+	}
+	in.attr = func() (a FileTreeAttr, err error) {
+		if err = load(); err == nil {
+			at := sm.man.CreatedAt
+			a.Mtime = &at
+		}
+		return a, err
+	}
 	in.open = func(off, n int64) io.ReadCloser {
-		fail := func(err error) io.ReadCloser { return nopReadCloser{failedReader{err}} }
-		if sm == nil {
-			m, err := s.servedManifest(uuid, sha)
-			if err != nil {
-				return fail(err)
-			}
-			if m.man.TotalLength != size {
-				return fail(fmt.Errorf("compose: manifest %s holds %d bytes, its root says %d", uuid, m.man.TotalLength, size))
-			}
-			sm = m
+		if err := load(); err != nil {
+			return nopReadCloser{failedReader{err}}
 		}
 		rng := byteRange{off, off + n - 1}
 		var rd objectReader
@@ -212671,7 +212746,7 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 			return nil, res, err
 		}
 		res.Generation, res.Commitment, res.Size = rd.root.Gen, hex.EncodeToString(rd.root.commit[:]), rd.root.Size
-		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }}, res, nil
+		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }, refs: rd.refs}, res, nil
 	}
 	rd, err := composeHold(h.trees, volKey(src.Tree, src.Generation), func() (*FileTreeReader, error) { return s.FileTreeOpenReader(src.Tree, src.Generation) })
 	if err == nil {
@@ -212694,13 +212769,18 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 		return nil, res, err
 	}
 	res.Size = f.Info.Size
-	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }}
+	return f.composeInput(), res, nil
+}
+
+func (f *FileTreeFileReader) composeInput() (in *composeInput) {
+	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }, refs: f.refs}
+	in.attr = func() (FileTreeAttr, error) { return f.Info.attr(), nil }
 	var ext []ftExt // of the window [from, to) of the last query
 	var from, to int64
 	row := func(off int64) *ftExt { // a whole chunk that starts at off
 		if off < from || off >= to {
 			var err error
-			if ext, err = rd.st.view.extents(f.Info.Ino, off, off+ftReadWindow); err != nil {
+			if ext, err = f.r.st.view.extents(f.Info.Ino, off, off+ftReadWindow); err != nil {
 				return nil
 			}
 			from, to = off, off+ftReadWindow
@@ -212723,7 +212803,7 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 		}
 		return 0, false
 	}
-	return in, res, nil
+	return in
 }
 
 // composePlan clips the ranges and joins those that continue each other. It returns the size of the result.
@@ -233878,6 +233958,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+	"GET " + zeros3TreePath: true, "POST " + zeros3TreePath: true, "DELETE " + zeros3TreePath: true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -234012,7 +234093,7 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		}
 	case zeros3SnapshotShowPath, zeros3SnapshotDeletePath:
 		need("snapshot", q.Get("id"), errNoSuchSnapshot)
-	case zeros3CheckpointPath:
+	case zeros3CheckpointPath, zeros3TreePath:
 		need("tree", q.Get("tree"), errNoSuchFileTree)
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
@@ -234157,7 +234238,7 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Owners: d.Owners, Owner: name}
+		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, TreeEdit: d.TreeEdit, TreeEditEpoch: d.TreeEditEpoch, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -239181,6 +239262,1806 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 		dest, ok := online()
 		return rootTransferConfig{Dest: dest, Workers: *workers, WireMbit: *wire}, ok
 	}
+}
+
+// =============================================================================
+// 16zs. File trees through a running server, out of the bytes of any root (`zeros3 tree ... -endpoint`, DF199)
+//
+// Objects and volumes could be written through a server, file trees only by a mount on its machine or with the server
+// stopped, and `compose` (section 16zd) led into objects alone. Here one request makes one generation of a tree:
+//
+//   - The request is a batch of the changes that `tree batch` knows (FileTreeOp), applied in order by the one writer a
+//     tree has and committed once. All of it becomes the next generation, or nothing does.
+//   - The bytes of a file may be ranges of objects and their retained versions, of snapshots, volumes and trees, chunks
+//     that the client sent before, literal bytes and zeros. `copy` takes a whole file, or everything below a prefix or a
+//     directory. A source is resolved once and held until the commit; without a generation it is the head as it was
+//     before the request, also of the tree that is being changed.
+//   - A chunk that a range covers for at least cdcMinChunkSize is named, not copied: the content is neither read nor
+//     stored. Shorter pieces, small files that a tree keeps in its map, and chunks that the store has only inside another
+//     representation are read, verified and stored as written bytes. Object, volume and trees then share chunks and
+//     nothing else, as `tree clone` and the import of volumes from objects do.
+//   - A request that names chunks the store lacks is answered with their list and changes nothing. The client sends them
+//     and repeats it, as in the other native uploads. Until then they are garbage, and maintenance may take them: the
+//     next answer names them again.
+//   - A request is named by the client. Sent again to the same server process within treeEditKept, it gets the first
+//     reply; another process answers OutcomeUnknown, since only this memory tells an applied request from a lost one.
+//     With `expect` a second application is impossible at any time.
+//
+// The same operations work in `tree batch` on a store that is closed. Nothing on disk is new.
+// =============================================================================
+
+const (
+	zeros3TreePath    = "/_zeros3/v1/tree"
+	treeEditVersion   = 1
+	treeEditMaxBody   = 64 << 20
+	treeEditSources   = 10_000 // resolved sources that a reply lists
+	treeEditKept      = 10 * time.Minute
+	treeEditMaxKept   = 1 << 16
+	treeGenerationHdr = "X-Zeros3-Generation"
+)
+
+var (
+	treeWriterWait = 5 * time.Second // for another request's commit, which is short; tests change it
+	errTreeUnknown = errors.New("tree: the server was started again since the request was made: look whether it was applied")
+	errTreeToken   = errors.New("tree: the name of the request belongs to another one")
+)
+
+// TreeRange is one piece of a file's bytes: a range of a source, a chunk the store was sent, literal bytes, or zeros.
+type TreeRange struct {
+	From   *ComposeSource `json:"from,omitempty"`
+	Offset int64          `json:"offset,omitempty"`
+	Length *int64         `json:"length,omitempty"` // of a source: nil is to its end. Of a chunk: all of it
+	Chunk  string         `json:"chunk,omitempty"`  // SHA-256
+	Data   []byte         `json:"data,omitempty"`
+	Zeros  int64          `json:"zeros,omitempty"`
+}
+
+// treeSources reads what a writer's batch takes from other roots. Each source is resolved once.
+type treeSources struct {
+	t      *FileTree
+	held   *composeHeld
+	in     map[ComposeSource]*composeInput
+	list   []TreeEditSource
+	named  int64 // bytes taken by naming chunks
+	copied int64 // bytes read out of sources and stored like written ones
+}
+
+// TreeEditSource is a source and what it was when it was read.
+type TreeEditSource struct {
+	From ComposeSource `json:"from"`
+	ComposeResolved
+}
+
+func (t *FileTree) sources() *treeSources {
+	if t.from == nil {
+		t.from = &treeSources{t: t, held: &composeHeld{t.st.s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}},
+			in: map[ComposeSource]*composeInput{}}
+	}
+	return t.from
+}
+
+func (x *treeSources) open(src ComposeSource) (*composeInput, error) {
+	if in := x.in[src]; in != nil {
+		return in, nil
+	}
+	if src.Tar {
+		return nil, fmt.Errorf("%w: a tar stream is no source of a tree", errCompose)
+	}
+	in, res, err := x.held.open(&src)
+	if err != nil {
+		return nil, err
+	}
+	x.in[src] = in
+	x.note(src, res)
+	return in, nil
+}
+
+func (x *treeSources) note(src ComposeSource, res ComposeResolved) {
+	if len(x.list) < treeEditSources {
+		x.list = append(x.list, TreeEditSource{src, res})
+	}
+}
+
+// write puts the ranges into the file, one after the other from at on.
+func (x *treeSources) write(h *FileTreeFile, at int64, ranges []TreeRange) error {
+	s := x.t.st.s
+	for i := range ranges {
+		r := &ranges[i]
+		bad := func(why string) error {
+			return ftErr("write", h.name, fmt.Errorf("%w: range %d: %s", errCompose, i, why))
+		}
+		kinds := 0
+		for _, is := range []bool{r.From != nil, r.Chunk != "", r.Data != nil, r.Zeros != 0} {
+			if is {
+				kinds++
+			}
+		}
+		n := int64(len(r.Data))
+		switch {
+		case kinds > 1 || r.Offset < 0 || r.Zeros < 0 || r.Length != nil && *r.Length < 0:
+			return bad("one of a source, a chunk, literal bytes and zeros, and no negative numbers")
+		case r.From == nil && r.Offset != 0, r.From == nil && r.Chunk == "" && r.Length != nil:
+			return bad("only a source has an offset, and only a source and a chunk a length")
+		case r.From != nil:
+			in, err := x.open(*r.From)
+			if err != nil {
+				return ftErr("write", h.name, fmt.Errorf("range %d: %w", i, err))
+			}
+			if n = in.size - r.Offset; r.Length != nil {
+				n = min(*r.Length, n+1)
+			}
+			if n < 0 || n > in.size-r.Offset {
+				return bad("the range is outside its source")
+			}
+			if err := x.place(h, at, in, r.Offset, n, nil); err != nil {
+				return ftErr("write", h.name, fmt.Errorf("range %d: %w", i, err))
+			}
+		case r.Chunk != "":
+			sum, err := decodeHexSHA256(r.Chunk)
+			if err != nil || r.Length == nil || *r.Length < 1 || *r.Length > cdcMaxChunkSize {
+				return bad("a chunk has a SHA-256 and its length")
+			}
+			if n = *r.Length; !s.knownPresent(sum, int(n)) {
+				return bad("the store has no such chunk")
+			}
+			e := ftExt{n: n, flags: ftChunk, sum: sum, clen: n}
+			if i == len(ranges)-1 && n < cdcMaxChunkSize {
+				e.flags = ftChunkOp // most likely the end of the content cut it
+			}
+			if err := x.mapped(h, at, n, []ftExt{e.at(n)}, 0); err != nil {
+				return err
+			}
+		case r.Zeros > 0:
+			n = r.Zeros
+			if err := x.mapped(h, at, n, nil, 0); err != nil {
+				return err
+			}
+		case n > 0:
+			if _, err := h.WriteAt(r.Data, at); err != nil {
+				return err
+			}
+		}
+		at += n
+	}
+	return nil
+}
+
+// at returns the extent as one that ends at end.
+func (e ftExt) at(end int64) ftExt { e.end = end; return e }
+
+// mapped makes n bytes of the file from at on the extents, whose places are off by from-at; the rest is a hole.
+func (x *treeSources) mapped(h *FileTreeFile, at, n int64, ext []ftExt, from int64) error {
+	if at > ftMaxFile-n {
+		return syscall.EFBIG
+	}
+	for i := range ext {
+		x.named += ext[i].n
+		ext[i].end += at - from
+	}
+	if err := h.mapRange(at, at+n, ext); err != nil {
+		return err
+	}
+	t := x.t
+	return t.write(func() error { // as writeFile does: neither rows nor listed files pile up until the commit
+		if t.st.view.delta.bytes > ftDeltaBytes || len(t.st.open) > 2*t.listed+ftMaxListed {
+			return t.flush(false)
+		}
+		return nil
+	})
+}
+
+// treeRefs divides [off, off+n) of a source of size bytes into chunks to name and ranges to read. ext is what the source is made of,
+// clipped to the range. See the comment of this section for the rule.
+func treeRefs(ext []ftExt, size, off, n int64) (names []ftExt, read [][2]int64) {
+	for _, e := range ext {
+		whole := e.flags != ftInline && e.flags != ftWoven && e.off == 0 && e.n == e.clen
+		if n > ftInlineMax && e.flags != ftInline && (e.n >= cdcMinChunkSize || whole && e.end == size) {
+			names = append(names, e)
+		} else if k := len(read) - 1; k >= 0 && read[k][1] == e.start() {
+			read[k][1] = e.end
+		} else {
+			read = append(read, [2]int64{e.start(), e.end})
+		}
+	}
+	return names, read
+}
+
+// place makes n bytes of the file from at on those of the source from off on. ext, if not nil, are the source's refs there.
+func (x *treeSources) place(h *FileTreeFile, at int64, in *composeInput, off, n int64, ext []ftExt) (err error) {
+	if n == 0 {
+		return nil
+	}
+	if ext == nil {
+		if ext, err = in.refs(off, n); err != nil {
+			return err
+		}
+	}
+	names, read := treeRefs(ext, in.size, off, n)
+	if err := x.mapped(h, at, n, names, off); err != nil {
+		return err
+	}
+	if len(read) == 0 {
+		return nil
+	}
+	buf := make([]byte, min(1<<20, n))
+	for _, r := range read {
+		rd := in.open(r[0], r[1]-r[0])
+		for lo := r[0]; lo < r[1] && err == nil; {
+			p := buf[:min(int64(len(buf)), r[1]-lo)]
+			if _, err = io.ReadFull(rd, p); err == nil {
+				_, err = h.WriteAt(p, lo-off+at)
+			}
+			lo += int64(len(p))
+		}
+		if rd.Close(); err != nil {
+			return err
+		}
+		x.copied += r[1] - r[0]
+	}
+	return nil
+}
+
+// clipExt cuts an extent to [lo, hi), a part of it.
+func clipExt(e ftExt, lo, hi int64) ftExt {
+	if e.flags != ftInline {
+		if e.flags == ftChunkOp && hi < e.end {
+			e.flags = ftChunk
+		}
+		e.off, e.n = e.off+lo-e.start(), hi-lo
+		e.end = hi
+		e.trim()
+		return e
+	}
+	return ftExt{end: hi, n: hi - lo, flags: ftInline}
+}
+
+// pinned returns e if the store has its chunks, which stay until the running operation ends, and otherwise asks for its bytes.
+func (s *Store) pinned(e ftExt) ftExt {
+	ok := e.flags != ftInline
+	e.chunks(func(sum [32]byte, n int64) { ok = s.knownPresent(sum, int(n)) && ok })
+	if !ok {
+		return ftExt{end: e.end, n: e.n, flags: ftInline}
+	}
+	return e
+}
+
+// manifestRefs is composeInput.refs of an object.
+func (s *Store) manifestRefs(sm *servedManifest, off, n int64) (out []ftExt, err error) {
+	end, size := off+n, sm.man.TotalLength
+	for at := off; at < end; {
+		to := min(end, at+listWindow)
+		v, err := s.listView(sm, at, to)
+		if err != nil {
+			return nil, err
+		}
+		for i := v.locate(at); i < v.chunkCount() && at < to; i++ {
+			lo, hi := v.start(i), v.start(i)+v.length(i)
+			e := ftExt{end: hi, n: hi - lo, flags: ftChunk, sum: v.sum(i), clen: hi - lo}
+			if hi == size && e.n < cdcMaxChunkSize {
+				e.flags = ftChunkOp
+			}
+			if e = clipExt(e, max(lo, off), min(hi, end)); e.clen != cdcMaxChunkSize || e.sum != volZeroChunk() {
+				out = append(out, s.pinned(e))
+			}
+			at = hi
+		}
+		if at < to {
+			return nil, manifestUnavailable(fmt.Errorf("manifest %s has no chunk at %d", sm.man.ManifestUUID, at))
+		}
+	}
+	return out, nil
+}
+
+// refs is composeInput.refs of a volume's generation.
+func (r *VolumeReader) refs(off, n int64) (out []ftExt, err error) {
+	const window = 1 << 14 // blocks
+	defer r.s.beginRead()()
+	log := r.root.geo.blockLog
+	end := off + n
+	for b, b1 := uint64(off)>>log, r.root.geo.blocks(end); b < b1; {
+		at, ok, err := r.view.next(b)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || at >= b1 {
+			break
+		}
+		b = min(b1, at/window*window+window)
+		rows, err := r.view.rows(at, b)
+		if err != nil {
+			return nil, err
+		}
+		for _, x := range rows {
+			if x.kind != volData {
+				continue
+			}
+			e := ftExt{flags: ftChunk, sum: x.sum, clen: int64(x.clen), off: int64(x.off)}
+			lo := int64(x.start) << log
+			e.n = min(int64(x.n)<<log, e.clen-e.off) // the end of a last block has no bytes in its chunk
+			if e.end = lo + e.n; e.end <= off || lo >= end {
+				continue
+			}
+			e = clipExt(e, max(lo, off), min(e.end, end))
+			if k := len(out) - 1; k >= 0 && out[k].sum == e.sum && out[k].end == e.start() && out[k].off+out[k].n == e.off {
+				out[k].n, out[k].end = out[k].n+e.n, e.end
+				continue
+			}
+			out = append(out, e)
+		}
+	}
+	for i := range out {
+		out[i] = r.s.pinned(out[i])
+	}
+	return out, nil
+}
+
+// refs is composeInput.refs of a file of a tree's generation.
+func (f *FileTreeFileReader) refs(off, n int64) ([]ftExt, error) {
+	s := f.r.st.s
+	defer s.beginRead()()
+	ext, err := f.r.st.view.extents(f.Info.Ino, off, off+n)
+	if err != nil {
+		return nil, err
+	}
+	for i := range ext {
+		e := &ext[i]
+		*e = s.pinned(clipExt(*e, max(e.start(), off), min(e.end, off+n)))
+	}
+	return ext, nil
+}
+
+func (i *FileTreeInfo) attr() FileTreeAttr {
+	return FileTreeAttr{Mode: &i.Mode, UID: &i.UID, GID: &i.GID, Mtime: &i.Mtime}
+}
+
+// or takes from b what a does not set.
+func (a FileTreeAttr) or(b FileTreeAttr) FileTreeAttr {
+	return FileTreeAttr{Mode: cmp.Or(a.Mode, b.Mode), UID: cmp.Or(a.UID, b.UID), GID: cmp.Or(a.GID, b.GID), Mtime: cmp.Or(a.Mtime, b.Mtime)}
+}
+
+// finish proves the whole content of a file that a batch has made, if it says what it must be, and sets its attributes.
+func (h *FileTreeFile) finish(want string, a FileTreeAttr) error {
+	if want != "" {
+		sum, err := decodeHexSHA256(want)
+		if err != nil {
+			return ftErr("write", h.name, fmt.Errorf("%w: sha256: %v", errCompose, err))
+		}
+		i, err := h.Stat()
+		if err != nil {
+			return err
+		}
+		x := sha256.New()
+		if _, err := io.CopyBuffer(struct{ io.Writer }{x}, struct{ io.Reader }{io.NewSectionReader(h, 0, i.Size)}, make([]byte, 1<<20)); err != nil {
+			return err
+		}
+		if got := x.Sum(nil); [32]byte(got) != sum {
+			return ftErr("write", h.name, fmt.Errorf("%w: %d bytes with SHA-256 %x", errComposeSum, i.Size, got))
+		}
+	}
+	if a == (FileTreeAttr{}) {
+		return nil
+	}
+	return h.with(true, "setattr", func() error { return h.t.setAttr(h.f.ino, a) })
+}
+
+// ---- copies -------------------------------------------------------------------------
+
+// copyIn makes op.Path a copy of op.From: a file, or a directory with everything below it. An object becomes a file with the date
+// of its version, and what a tree has keeps all its attributes; those the operation gives go first. What is there is refused,
+// or replaced with op.All; an empty directory takes the copy of a directory.
+func (t *FileTree) copyIn(op *FileTreeOp, a FileTreeAttr) error {
+	if op.From == nil {
+		return ftErr("copy", op.Path, fmt.Errorf("%w: it needs a source", errCompose))
+	}
+	x, src := t.sources(), *op.From
+	var dir func(path string) error
+	var in *composeInput
+	switch {
+	case src.Tar:
+		return ftErr("copy", op.Path, fmt.Errorf("%w: a tar stream is no source of a tree", errCompose))
+	case src.Key == "" && (src.Bucket != "") != (src.Snapshot != "") && src.Volume == "" && src.Tree == "" && src.Version == "" && src.ETag == "" &&
+		src.Path == "" && src.Generation == 0 && src.Commitment == "":
+		dir = func(path string) error { return x.objects(path, src, a) }
+	case src.Tree != "" && src.Bucket == "" && src.Snapshot == "" && src.Volume == "" && src.Key == "" && src.Prefix == "" && src.Version == "" && src.ETag == "":
+		rd, err := composeHold(x.held.trees, volKey(src.Tree, src.Generation), func() (*FileTreeReader, error) { return t.st.s.FileTreeOpenReader(src.Tree, src.Generation) })
+		if err != nil {
+			return ftErr("copy", op.Path, err)
+		}
+		i, err := rd.Stat(src.Path)
+		if err != nil {
+			return ftErr("copy", op.Path, fmt.Errorf("the source: %w", err))
+		}
+		if i.IsDir() {
+			if err := composeCommitment(src.Commitment, rd.root.commit); err != nil {
+				return ftErr("copy", op.Path, err)
+			}
+			x.note(src, ComposeResolved{Generation: rd.root.Gen, Commitment: hex.EncodeToString(rd.root.commit[:])})
+			dir = func(path string) error { return x.tree(path, rd, src.Path, a) }
+		}
+	}
+	if dir == nil {
+		var err error
+		if in, err = x.open(src); err != nil {
+			return ftErr("copy", op.Path, err)
+		}
+	} else if op.SHA256 != "" {
+		return ftErr("copy", op.Path, fmt.Errorf("%w: sha256 is for a file", errCompose))
+	}
+	old, err := t.Stat(op.Path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+	case err != nil:
+		return err
+	case dir != nil && old.IsDir():
+		below, err := t.ReadDir(op.Path)
+		if err != nil {
+			return err
+		}
+		if len(below) > 0 && !op.All {
+			return ftErr("copy", op.Path, syscall.ENOTEMPTY)
+		}
+		for i := range below {
+			if err := t.RemoveAll(op.Path + "/" + below[i].Path); err != nil {
+				return err
+			}
+		}
+		return dir(op.Path)
+	case !op.All:
+		return ftErr("copy", op.Path, fs.ErrExist)
+	default:
+		if err := t.RemoveAll(op.Path); err != nil {
+			return err
+		}
+	}
+	if dir != nil {
+		if err := t.Mkdir(op.Path, 0o755); err != nil {
+			return err
+		}
+		return dir(op.Path)
+	}
+	if in.attr != nil {
+		b, err := in.attr()
+		if err != nil {
+			return ftErr("copy", op.Path, err)
+		}
+		a = a.or(b)
+	}
+	return x.file(op.Path, in, nil, nil, op.SHA256, a)
+}
+
+// file creates path with the whole content of a source, which data holds if it is not nil.
+func (x *treeSources) file(path string, in *composeInput, ext []ftExt, data []byte, want string, a FileTreeAttr) error {
+	f, err := x.t.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	if data != nil {
+		_, err = f.WriteAt(data, 0)
+		x.copied += int64(len(data))
+	} else {
+		err = x.place(f, 0, in, 0, in.size, ext)
+	}
+	if err == nil {
+		err = f.finish(want, a)
+	}
+	if err = errors.Join(err, f.Close()); err != nil {
+		var pe *fs.PathError
+		if errors.As(err, &pe) {
+			return err
+		}
+		return ftErr("copy", path, err)
+	}
+	return nil
+}
+
+func treeJoin(dir, name string) string {
+	if dir = strings.Trim(dir, "/"); dir == "" || name == "" {
+		return dir + name
+	}
+	return dir + "/" + name
+}
+
+// tree copies the directory from of a generation into the empty directory path.
+func (x *treeSources) tree(path string, rd *FileTreeReader, from string, a FileTreeAttr) error {
+	t := x.t
+	var all []FileTreeInfo
+	if err := rd.Walk(from, func(i FileTreeInfo) error { all = append(all, i); return nil }); err != nil {
+		return err
+	}
+	first := map[uint64]string{}
+	for k := range all {
+		i := &all[k]
+		at := treeJoin(path, i.Path)
+		b := a.or(i.attr())
+		var err error
+		switch i.Type {
+		case fs.ModeDir:
+			if i.Path != "" {
+				err = t.Mkdir(at, 0o700)
+			}
+			if err != nil {
+				return err
+			}
+			continue // its attributes come last
+		case fs.ModeSymlink:
+			if err = t.Symlink(i.Target, at); err == nil {
+				err = t.SetAttr(at, b)
+			}
+		default:
+			if name, ok := first[i.Ino]; ok {
+				err = t.Link(name, at)
+				break
+			} else if i.Nlink > 1 {
+				first[i.Ino] = at
+			}
+			var f *FileTreeFileReader
+			if f, err = rd.openInfo(*i); err == nil {
+				err = x.file(at, f.composeInput(), nil, nil, "", b)
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	for k := range slices.Backward(all) {
+		if i := &all[k]; i.IsDir() {
+			if err := t.SetAttr(treeJoin(path, i.Path), a.or(i.attr())); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// objects copies the objects below a prefix, of a bucket at one instant or of a snapshot, into the empty directory path. Keys
+// become paths as `snapshot export` makes them, and keys that cannot are refused.
+func (x *treeSources) objects(path string, src ComposeSource, a FileTreeAttr) (err error) {
+	s, t := x.t.st.s, x.t
+	var v *SnapshotView
+	opt := SnapshotExportOptions{}
+	if src.Snapshot != "" {
+		opt.Prefix = src.Prefix
+		if v, err = composeHold(x.held.snaps, src.Snapshot, func() (*SnapshotView, error) { return s.SnapshotOpenView(src.Snapshot) }); err != nil {
+			return ftErr("copy", path, err)
+		}
+	} else {
+		v = &SnapshotView{s: s}
+		if v.d.Entries, err = s.captureSnapshotEntries(src.Bucket, strings.TrimSuffix(src.Prefix, "/")); err != nil {
+			return ftErr("copy", path, err)
+		}
+		opt.Prefix = src.Prefix
+	}
+	p, err := v.planExport(opt)
+	if err != nil {
+		return ftErr("copy", path, err)
+	}
+	if len(p.items) == 0 {
+		return ftErr("copy", path, fmt.Errorf("the source: %w", errNoSuchKey))
+	}
+	x.note(src, ComposeResolved{})
+	da := a
+	da.Mode = nil // the mode asked for is the files'
+	for _, d := range p.dirs {
+		if d != snapViewMeta {
+			if err := t.Mkdir(treeJoin(path, d), 0o755); err != nil {
+				return err
+			}
+			if da != (FileTreeAttr{}) {
+				defer func() {
+					if err == nil {
+						err = t.SetAttr(treeJoin(path, d), da)
+					}
+				}()
+			}
+		}
+	}
+	files := slices.DeleteFunc(p.items, func(it snapViewItem) bool { return it.dir })
+	type ready struct {
+		in   *composeInput
+		ext  []ftExt
+		data []byte
+		a    FileTreeAttr
+		err  error
+	}
+	const batch = 1 << 10 // looked up together; the tree takes them one by one
+	for lo := 0; lo < len(files); lo += batch {
+		part := files[lo:min(lo+batch, len(files))]
+		got := make([]ready, len(part))
+		parallelFor(len(part), maintWorkers(), 4, func(i int) {
+			g, e := &got[i], part[i].ent
+			sum, err := decodeHexSHA256(e.ManifestSHA256)
+			if err != nil {
+				g.err = err
+				return
+			}
+			g.in = s.composeManifest(e.ManifestUUID, sum, e.Size)
+			if g.a, g.err = g.in.attr(); g.err != nil {
+				return
+			}
+			if e.Size > ftInlineMax {
+				g.ext, g.err = g.in.refs(0, e.Size)
+				return
+			}
+			g.data = make([]byte, e.Size)
+			if e.Size > 0 {
+				r := g.in.open(0, e.Size)
+				_, g.err = io.ReadFull(r, g.data)
+				r.Close()
+			}
+		})
+		for i := range got {
+			at := treeJoin(path, part[i].path)
+			if got[i].err != nil {
+				return ftErr("copy", at, got[i].err)
+			}
+			if err := x.file(at, got[i].in, got[i].ext, got[i].data, "", a.or(got[i].a)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// ---- requests -----------------------------------------------------------------------
+
+// TreeEdit is the body of a POST to zeros3TreePath.
+type TreeEdit struct {
+	Version int            `json:"tree_version"`
+	Tree    string         `json:"tree,omitempty"`
+	New     bool           `json:"new,omitempty"`    // Tree is the caller's new UUID; the generation is its first
+	Fork    *ComposeSource `json:"fork,omitempty"`   // alone: a new tree that shares everything with this tree and generation
+	Expect  uint64         `json:"expect,omitempty"` // refuse unless this is the head
+	Ops     []FileTreeOp   `json:"ops,omitempty"`
+	Keep    int            `json:"keep,omitempty"` // then delete all but that many of the newest generations
+}
+
+// TreeEditResult is the reply.
+type TreeEditResult struct {
+	Status     string                `json:"status"` // committed, unchanged, or missing: nothing was changed, send these chunks first
+	Tree       string                `json:"tree,omitempty"`
+	Generation uint64                `json:"generation,omitempty"`
+	Commitment string                `json:"commitment,omitempty"`
+	Missing    []syncChunkDescriptor `json:"missing,omitempty"`
+	Sources    []TreeEditSource      `json:"sources,omitempty"`
+	Named      int64                 `json:"named_bytes,omitempty"`  // of sources: in chunks that the tree names now too
+	Copied     int64                 `json:"copied_bytes,omitempty"` // of sources: read, and stored if they are new
+	Stored     *VolumeCommitStats    `json:"stored,omitempty"`
+	Dropped    int                   `json:"generations_deleted,omitempty"`
+}
+
+// treeEdits remembers the requests this process has applied.
+type treeEdits struct {
+	mu    sync.Mutex
+	epoch string
+	m     map[string]*treeEditDone
+	order []string
+}
+
+type treeEditDone struct {
+	body [32]byte
+	res  TreeEditResult
+	at   time.Time
+}
+
+func (d *treeEdits) name() string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.epoch == "" {
+		d.epoch = newUUIDv7()
+	}
+	return d.epoch
+}
+
+func (d *treeEdits) get(token string, body [32]byte) (*TreeEditResult, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	x := d.m[token]
+	if x == nil || token == "" {
+		return nil, nil
+	}
+	if x.body != body {
+		return nil, errTreeToken
+	}
+	return &x.res, nil
+}
+
+func (d *treeEdits) put(token string, body [32]byte, res TreeEditResult) {
+	if token == "" {
+		return
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.m == nil {
+		d.m = map[string]*treeEditDone{}
+	}
+	d.m[token] = &treeEditDone{body, res, time.Now()}
+	d.order = append(d.order, token)
+}
+
+// room drops what is old and reports whether another request can be remembered.
+func (d *treeEdits) room() bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for len(d.order) > 0 && time.Since(d.m[d.order[0]].at) > treeEditKept {
+		delete(d.m, d.order[0])
+		d.order = d.order[1:]
+	}
+	return len(d.order) < treeEditMaxKept
+}
+
+// treeMissing pins the chunks that the request names and returns those the store lacks.
+func (s *Store) treeMissing(q *TreeEdit) ([]syncChunkDescriptor, error) {
+	seen := map[[32]byte]bool{}
+	var out []chunkSum
+	var made []rootVirtual
+	for i := range q.Ops {
+		for j := range q.Ops[i].Ranges {
+			r := &q.Ops[i].Ranges[j]
+			if r.Chunk == "" {
+				continue
+			}
+			sum, err := decodeHexSHA256(r.Chunk)
+			if err != nil || r.Length == nil || *r.Length < 1 || *r.Length > cdcMaxChunkSize {
+				return nil, fmt.Errorf("%w: operation %d: range %d: a chunk has a SHA-256 and its length", errCompose, i+1, j)
+			}
+			if seen[sum] {
+				continue
+			}
+			if seen[sum] = true; s.knownPresent(sum, int(*r.Length)) {
+				continue
+			}
+			c := chunkSum{sum, *r.Length}
+			if s.authMay() {
+				if at, ok := s.authVirtualIndex()[sum]; ok && at.ln == c.n {
+					made = append(made, rootVirtual{c, at})
+					continue
+				}
+			}
+			out = append(out, c)
+		}
+	}
+	left, err := s.rootMake(made)
+	var list []syncChunkDescriptor
+	for _, c := range append(out, left...) {
+		list = append(list, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
+	}
+	return list, err
+}
+
+// TreeEdit applies a request. token names it, and body is the digest of what it says.
+func (s *Store) TreeEdit(ctx context.Context, q *TreeEdit, token string, body [32]byte) (res TreeEditResult, err error) {
+	switch {
+	case s.sharedOpen:
+		return res, errors.New("tree: the store is open read-only")
+	case q.Fork != nil && (q.Tree != "" || q.New || q.Expect != 0 || len(q.Ops) > 0 || q.Keep != 0 || *q.Fork != ComposeSource{Tree: q.Fork.Tree, Generation: q.Fork.Generation}):
+		return res, fmt.Errorf("%w: a fork names a tree and a generation, and changes nothing else", errVolumeArgument)
+	case q.Fork == nil && !validSnapshotUUID(q.Tree), q.New && q.Expect != 0, q.Keep < 0, isOwnerID(q.Tree):
+		return res, fmt.Errorf("%w: a request names a tree by its UUID, a new one without a generation", errVolumeArgument)
+	}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	done, err := s.treeEdits.get(token, body)
+	if err != nil {
+		return res, err
+	} else if done != nil {
+		return *done, nil
+	}
+	if !s.treeEdits.room() {
+		return res, fmt.Errorf("%w: too many requests are remembered", errSlowDown)
+	}
+	if q.Fork != nil {
+		r, err := s.FileTreeFork(q.Fork.Tree, q.Fork.Generation)
+		if err == nil {
+			res = TreeEditResult{Status: "committed", Tree: r.Tree, Generation: r.Gen, Commitment: hex.EncodeToString(r.commit[:])}
+			s.treeEdits.put(token, body, res)
+		}
+		return res, err
+	}
+	miss, err := s.treeMissing(q)
+	if err != nil || len(miss) > 0 {
+		return TreeEditResult{Status: "missing", Tree: q.Tree, Missing: miss}, err
+	}
+	var t *FileTree
+	for end := time.Now().Add(treeWriterWait); ; time.Sleep(5 * time.Millisecond) {
+		if q.New {
+			if _, err = s.FileTreeRootAt(q.Tree, 0); err == nil {
+				if done, derr := s.treeEdits.get(token, body); done != nil {
+					return *done, derr
+				}
+				return res, fmt.Errorf("%w: the tree exists", errVolumeConflict)
+			} else if errors.Is(err, errNoSuchFileTree) {
+				t, err = s.fileTreeNewAs(q.Tree)
+			}
+		} else {
+			t, err = s.FileTreeOpen(q.Tree, 0)
+		}
+		if err == nil {
+			break
+		} else if !errors.Is(err, errVolumeBusy) || time.Now().After(end) || ctx.Err() != nil {
+			return res, err
+		}
+	}
+	defer t.Close()
+	if done, err := s.treeEdits.get(token, body); err != nil { // the same request may have had the writer before
+		return res, err
+	} else if done != nil {
+		return *done, nil
+	}
+	head := t.Head()
+	if q.Expect != 0 && head.Gen != q.Expect {
+		return res, fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, head.Gen, q.Expect)
+	}
+	if q.New && head.Gen == 0 { // two requests for one new ID: the other one may have committed before this one's writer
+		if _, err := s.FileTreeRootAt(q.Tree, 0); err == nil {
+			return res, fmt.Errorf("%w: the tree exists", errVolumeConflict)
+		}
+	}
+	release, err := s.ingestSlots.acquireFor(ctx, "tree "+q.Tree)
+	if err != nil {
+		return res, err
+	}
+	defer release()
+	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
+	if err != nil {
+		return res, err
+	}
+	defer adm.release()
+	for i := range q.Ops {
+		if err = ctx.Err(); err == nil {
+			err = t.Apply(&q.Ops[i])
+		}
+		if err != nil {
+			return res, fmt.Errorf("operation %d: %w", i+1, err)
+		}
+	}
+	fireTestHook(hookTreeApplied)
+	r, err := t.Commit()
+	if err != nil {
+		return res, err
+	}
+	res = TreeEditResult{Status: "committed", Tree: r.Tree, Generation: r.Gen, Commitment: hex.EncodeToString(r.commit[:])}
+	if r.Gen == head.Gen {
+		res.Status = "unchanged"
+	} else {
+		st := t.LastCommit()
+		res.Stored = &st
+	}
+	if x := t.from; x != nil {
+		res.Sources, res.Named, res.Copied = x.list, x.named, x.copied
+		x.held.close() // the generations it read may go now
+		t.from = nil
+	}
+	s.treeEdits.put(token, body, res)
+	if q.Keep > 0 {
+		if res.Dropped, err = s.FileTreeRetain(q.Tree, q.Keep); err != nil {
+			return res, fmt.Errorf("generation %d is committed; deleting older ones: %w", r.Gen, err)
+		}
+	}
+	return res, nil
+}
+
+const hookTreeApplied = "tree-edit-applied"
+
+// treeViews are the commands of `zeros3 tree` that a server answers, with what they print.
+var treeViews = map[string]bool{"list": true, "show": true, "generations": true, "ls": true, "find": true, "stat": true, "extents": true}
+
+// treeView runs one of treeViews. It returns the generation it read, 0 where that does not matter.
+func (s *Store) treeView(o *owner, view, id, path string, gen uint64) (out []byte, at uint64, err error) {
+	var b bytes.Buffer
+	args := []string{id}
+	switch view {
+	case "list":
+		if o != nil {
+			var ids []string
+			if ids, err = s.FileTrees(); err != nil {
+				return nil, 0, err
+			}
+			rows := []*FileTreeRoot{}
+			for _, id := range ids {
+				if s.ownHas(o, "tree", id, errNoSuchFileTree) == nil {
+					if r, err := s.FileTreeRootAt(id, 0); err == nil {
+						rows = append(rows, r)
+					}
+				}
+			}
+			out, err = json.MarshalIndent(rows, "", "  ")
+			return append(out, '\n'), 0, err
+		}
+		args = nil
+	case "generations":
+	default:
+		r, err := s.FileTreeOpenReader(id, gen) // which keeps it
+		if err != nil {
+			return nil, 0, err
+		}
+		defer r.Close()
+		if gen, at = r.root.Gen, r.root.Gen; view != "show" {
+			args = append(args, path)
+		}
+	}
+	err = s.treeCommand(view, args, treeArgs{gen: gen}, nil, &b)
+	return b.Bytes(), at, err
+}
+
+// handleTree serves zeros3TreePath.
+func (srv *Server) handleTree(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s, o := srv.store, ownScope(r)
+	body, ok := readBufferedBodyLimit(w, r, zeros3TreePath, check, treeEditMaxBody)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "tree", "generation", "view", "path", "request", "epoch")
+	gen, view, err := uint64(q.num("generation", false)), cmp.Or(q.q.Get("view"), "list"), q.err
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet && treeViews[view]:
+		var out []byte
+		if out, gen, err = s.treeView(o, view, q.q.Get("tree"), q.q.Get("path"), gen); err != nil {
+			break
+		}
+		if gen != 0 {
+			w.Header().Set(treeGenerationHdr, strconv.FormatUint(gen, 10))
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if len(out) > 4<<10 && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			var z bytes.Buffer
+			g, _ := gzip.NewWriterLevel(&z, gzip.BestSpeed)
+			g.Write(out)
+			g.Close()
+			w.Header().Set("Content-Encoding", "gzip")
+			out = z.Bytes()
+		}
+		w.Header().Set("Content-Length", strconv.Itoa(len(out)))
+		w.Write(out)
+		return
+	case r.Method == http.MethodDelete && q.q.Get("tree") != "":
+		id := q.q.Get("tree")
+		if isOwnerID(id) {
+			err = ownErr("tree %s is the record of an owner", id)
+		} else if gen != 0 {
+			err = s.FileTreeDeleteGeneration(id, gen)
+		} else {
+			err = s.FileTreeDelete(id)
+		}
+		if err == nil {
+			writeSyncJSON(w, http.StatusOK, struct{}{})
+			return
+		}
+	case r.Method == http.MethodPost:
+		var e TreeEdit
+		var res TreeEditResult
+		token := q.q.Get("request")
+		if err = volJSON(body, &e); err != nil {
+			break
+		}
+		if e.Version != treeEditVersion || token != "" && !validSnapshotUUID(token) {
+			err = fmt.Errorf("%w: tree_version is %d, and a request is named by a UUID", errVolumeArgument, treeEditVersion)
+			break
+		}
+		if x := q.q.Get("epoch"); x != "" && x != s.treeEdits.name() {
+			err = errTreeUnknown
+			break
+		}
+		if err = s.ownTree(o, &e); err != nil {
+			break
+		}
+		for i := range e.Ops {
+			if e.Ops[i].File != "" {
+				err = fmt.Errorf("%w: operation %d: a file of the server's machine", errVolumeArgument, i+1)
+			}
+		}
+		if err != nil {
+			break
+		}
+		sum := sha256.New()
+		if o != nil {
+			sum.Write([]byte(o.id))
+		}
+		sum.Write(body)
+		if res, err = s.TreeEdit(r.Context(), &e, token, [32]byte(sum.Sum(nil))); err == nil {
+			writeSyncJSON(w, http.StatusOK, res)
+			fireTestHook(hookAfterAck)
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown tree operation or method")
+		return
+	}
+	writeTreeError(w, err)
+}
+
+// ownTree checks what a request reads and writes, and makes a new tree the owner's.
+func (s *Store) ownTree(o *owner, q *TreeEdit) error {
+	if o == nil {
+		return nil
+	}
+	has := func(i int, x *ComposeSource) error {
+		if x == nil {
+			return nil
+		}
+		for _, y := range []struct {
+			kind, id string
+			none     error
+		}{{"bucket", x.Bucket, errNoSuchKey}, {"snapshot", x.Snapshot, errNoSuchSnapshot}, {"volume", x.Volume, errNoSuchVolume}, {"tree", x.Tree, errNoSuchFileTree}} {
+			if y.id != "" && s.ownHas(o, y.kind, y.id, y.none) != nil {
+				return fmt.Errorf("operation %d: %w", i, y.none)
+			}
+		}
+		return nil
+	}
+	if q.Fork != nil {
+		return fmt.Errorf("%w: an owner's trees are not forked here", errVolumeArgument) // the fork's ID is not known before it exists
+	}
+	for i := range q.Ops {
+		if err := has(i+1, q.Ops[i].From); err != nil {
+			return err
+		}
+		for j := range q.Ops[i].Ranges {
+			if r := &q.Ops[i].Ranges[j]; r.Chunk != "" {
+				return fmt.Errorf("%w: operation %d: chunks are not named by their digest for a single owner", errVolumeArgument, i+1)
+			} else if err := has(i+1, r.From); err != nil {
+				return err
+			}
+		}
+	}
+	if s.ownHas(o, "tree", q.Tree, errNoSuchFileTree) == nil {
+		return nil
+	}
+	if !q.New || !validSnapshotUUID(q.Tree) || s.ownLive(ownKey{"tree", q.Tree}, nil) {
+		return errNoSuchFileTree
+	}
+	return s.ownClaims([]ownClaim{{o, ownKey{"tree", q.Tree}}})
+}
+
+func writeTreeError(w http.ResponseWriter, err error) {
+	var errno syscall.Errno
+	switch {
+	case errors.Is(err, errTreeUnknown):
+		writeSyncError(w, http.StatusConflict, "OutcomeUnknown", err.Error())
+	case errors.Is(err, errTreeToken):
+		writeSyncError(w, http.StatusBadRequest, "IdempotencyParameterMismatch", err.Error())
+	case errors.Is(err, errComposeStale):
+		writeSyncError(w, http.StatusPreconditionFailed, "SourceChanged", err.Error())
+	case errors.Is(err, errComposeSum):
+		writeSyncError(w, http.StatusConflict, "ResultMismatch", err.Error())
+	case errors.Is(err, errCompose):
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	case errors.Is(err, errSnapExportConflict):
+		writeSyncError(w, http.StatusConflict, "KeysAreNotFiles", err.Error())
+	case errors.Is(err, errNoSuchKey), errors.Is(err, errNoSuchVersion), errors.Is(err, errNoSuchSnapshot):
+		writeSyncError(w, http.StatusNotFound, "NoSuchSource", err.Error())
+	case errors.Is(err, fs.ErrExist), errors.Is(err, syscall.ENOTEMPTY):
+		writeSyncError(w, http.StatusConflict, "PathExists", err.Error())
+	case errors.Is(err, fs.ErrNotExist), errors.Is(err, syscall.ENOTDIR), errors.Is(err, syscall.ENOSPC), !errors.As(err, &errno):
+		writeVolumeError(w, err)
+	case errno == syscall.EINVAL, errno == syscall.EISDIR, errno == syscall.ELOOP, errno == syscall.ENAMETOOLONG, errno == syscall.EFBIG, errno == syscall.EBUSY, errno == syscall.EMLINK:
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	default:
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- the client's side ----------------------------------------------------------------
+
+// treeClient changes and reads file trees through a server.
+type treeClient struct {
+	cfg  syncClientConfig
+	mbit int // of the link: 0 sends chunks as they are
+	d    syncDiscoveryResponse
+	caps bulkCaps
+	sent TreeSent
+	at   map[[32]byte]buildChunkAt // where the chunks that requests name are
+}
+
+// TreeSent counts the content that a client sent.
+type TreeSent struct {
+	Chunks int   `json:"chunks"`
+	Bytes  int64 `json:"bytes"`
+	Wire   int64 `json:"wire_bytes"`
+	Rounds int   `json:"requests"` // of the change itself
+}
+
+func newTreeClient(cfg syncClientConfig, mbit int) (*treeClient, error) {
+	c := &treeClient{cfg: cfg, mbit: mbit, at: map[[32]byte]buildChunkAt{}}
+	var err error
+	if c.d, err = discoverZeroS3(cfg); err != nil {
+		return nil, err
+	}
+	var ok bool
+	if c.caps, ok = bulkCapsOf(c.d); c.d.TreeEdit < treeEditVersion || c.d.Owner == "" && (!ok || !c.d.NativeStream) {
+		return nil, errors.New("the server does not change file trees; it only gives them as bundle-export and export -tar")
+	}
+	return c, nil
+}
+
+func (c *treeClient) call(method string, q url.Values, body []byte) (*http.Response, []byte, error) {
+	resp, data, err := c.cfg.signAndDoLimit(context.Background(), method, zeros3TreePath+"?"+q.Encode(), body, nil, 1<<30)
+	if err == nil && resp.StatusCode != http.StatusOK {
+		err = nativeError(resp, data)
+	}
+	return resp, data, err
+}
+
+// edit has the server apply e, after sending the chunks it lacks. Lost replies are asked for again.
+func (c *treeClient) edit(e *TreeEdit) (res TreeEditResult, err error) {
+	e.Version = treeEditVersion
+	body, err := json.Marshal(e)
+	if err != nil {
+		return res, err
+	}
+	if len(body) > treeEditMaxBody {
+		return res, fmt.Errorf("the change takes %d bytes to describe, at most %d: make it in parts", len(body), treeEditMaxBody)
+	}
+	q := url.Values{"request": {newUUIDv7()}, "epoch": {c.d.TreeEditEpoch}}
+	for {
+		c.sent.Rounds++
+		_, data, err := c.call(http.MethodPost, q, body)
+		if err == nil {
+			res = TreeEditResult{}
+			err = json.Unmarshal(data, &res)
+		}
+		if err != nil || res.Status != "missing" {
+			return res, err
+		}
+		if c.sent.Rounds > 20 {
+			return res, errors.New("the server keeps losing what it was sent")
+		}
+		if err := c.send(res.Missing); err != nil {
+			return res, err
+		}
+	}
+}
+
+// send moves chunks, several requests at a time.
+func (c *treeClient) send(want []syncChunkDescriptor) error {
+	var batches [][]buildChunkAt
+	n := int64(math.MaxInt64)
+	for _, d := range want {
+		sum, err := decodeHexSHA256(d.SHA256)
+		x, ok := c.at[sum]
+		if err != nil || !ok || x.n != d.Length {
+			return fmt.Errorf("the server asks for chunk %s, which the change does not name", d.SHA256)
+		}
+		if k := len(batches) - 1; k < 0 || n+x.n > 4<<20 || len(batches[k]) >= maxNativeStreamRecords {
+			batches, n = append(batches, nil), 0
+		}
+		k := len(batches) - 1
+		batches[k], n = append(batches[k], x), n+x.n
+	}
+	g := &gocacheClient{ctx: context.Background(), cfg: gocacheConfig{Peer: c.cfg, Mbit: c.mbit}, caps: c.caps}
+	errs := make([]error, len(batches))
+	var failed atomic.Bool
+	parallelForState(len(batches), 4, 1, func() *packCompressor { return newBlockCompressor(true, 0) }, func(*packCompressor) {}, func(z *packCompressor, i int) {
+		if !failed.Load() {
+			if errs[i] = g.sendChunks(batches[i], z, false); errs[i] != nil {
+				failed.Store(true)
+			}
+		}
+	})
+	c.sent.Chunks += len(want)
+	c.sent.Bytes += g.stats.SentBytes
+	c.sent.Wire += g.stats.SentWire
+	return errors.Join(errs...)
+}
+
+// ranges describes the content of a file that is open for reading: zeros, small contents as they are, and chunks.
+func (c *treeClient) ranges(f *os.File, path string, size int64) (out []TreeRange, read int64, err error) {
+	if size <= ftInlineMax {
+		b := make([]byte, size)
+		n, err := f.ReadAt(b, 0)
+		if err == io.EOF {
+			err = nil // it shrank: the caller sees that
+		}
+		if n == 0 {
+			return []TreeRange{}, 0, err
+		}
+		return []TreeRange{{Data: b[:n]}}, int64(n), err
+	}
+	out = []TreeRange{}
+	at := int64(0)
+	hole := func(to int64) {
+		if to > at {
+			out = append(out, TreeRange{Zeros: to - at})
+			at = to
+		}
+	}
+	buf := make([]byte, 0, 4*cdcMaxChunkSize)
+	data := func(off, n int64) error {
+		hole(off)
+		for pos, end := off, off+n; ; { // buf holds what lies between at and pos
+			for int64(len(buf)) < cdcMaxChunkSize && pos < end {
+				p := buf[len(buf):min(int64(cap(buf)), int64(len(buf))+end-pos)]
+				k, err := f.ReadAt(p, pos)
+				buf, pos, read = buf[:len(buf)+k], pos+int64(k), read+int64(k)
+				if err == io.EOF {
+					end = pos
+				} else if err != nil {
+					return err
+				}
+			}
+			if len(buf) == 0 {
+				return nil
+			}
+			left := buf
+			for len(left) >= cdcMaxChunkSize || pos == end && len(left) > 0 {
+				b := left[:min(len(left), cdcMaxChunkSize)]
+				if n, _, _ := cdcCut(b, 0, 0); n > 0 {
+					b = b[:n]
+				}
+				n := int64(len(b))
+				if volIsZero(b) {
+					hole(at + n)
+				} else {
+					sum := sha256.Sum256(b)
+					out = append(out, TreeRange{Chunk: hex.EncodeToString(sum[:]), Length: &n})
+					if _, ok := c.at[sum]; !ok {
+						c.at[sum] = buildChunkAt{sum, path, at, n}
+					}
+					at += n
+				}
+				left = left[len(b):]
+			}
+			buf = buf[:copy(buf, left)]
+		}
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, 0, err
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Blocks*512 < size {
+		err = volDataRegions(f, size, data)
+	} else {
+		err = data(0, size)
+	}
+	hole(size)
+	return out, read, err
+}
+
+// local puts the bytes of a host file, or of what a reader gives, into an operation.
+func (c *treeClient) local(op *FileTreeOp, name string, in io.Reader) (done func(), err error) {
+	done = func() {}
+	var f *os.File
+	if in != nil {
+		if f, err = os.CreateTemp("", "zeros3-tree-*"); err != nil {
+			return done, err
+		}
+		name = f.Name()
+		done = func() { f.Close(); os.Remove(name) }
+		_, err = io.Copy(f, in)
+	} else if f, err = os.Open(name); err == nil {
+		defer f.Close()
+	}
+	if err != nil {
+		return done, err
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		return done, err
+	}
+	if !fi.Mode().IsRegular() {
+		return done, fmt.Errorf("%s is no regular file", name)
+	}
+	op.Ranges, _, err = c.ranges(f, name, fi.Size())
+	op.File = ""
+	return done, err
+}
+
+// ---- directories --------------------------------------------------------------------
+
+// treeSync plans what makes a directory of a tree equal to a host directory, as ftSync does it in an open store: the same rules, but
+// against a list of what the tree has, and as operations.
+type treeSync struct {
+	c    *treeClient
+	opt  FileTreeSyncOptions
+	res  FileTreeSyncResult
+	ops  []FileTreeOp
+	kids map[string][]*FileTreeInfo // by directory, in name order
+	inos map[[2]uint64]string       // a host file with several names: the first one's place in the tree
+	was  map[[2]uint64]uint64       // and its inode there, if it had one
+	host map[uint64][2]uint64
+}
+
+func treeOp(op, path string) FileTreeOp {
+	o := FileTreeOp{Op: op, Path: path}
+	if !utf8.ValidString(path) {
+		o.Path, o.RawPath = "", []byte(path)
+	}
+	return o
+}
+
+func (o FileTreeOp) with(a FileTreeAttr) FileTreeOp {
+	o.UID, o.GID = a.UID, a.GID
+	if a.Mode != nil {
+		o.Mode = fmt.Sprintf("%04o", *a.Mode)
+	}
+	if a.Mtime != nil {
+		o.Mtime = a.Mtime.UTC().Format(time.RFC3339Nano)
+	}
+	return o
+}
+
+func (y *treeSync) do(op FileTreeOp) { y.ops = append(y.ops, op) }
+
+func (y *treeSync) remove(path string) {
+	op := treeOp("remove", path)
+	op.All = true
+	y.do(op)
+}
+
+// differs reports whether the attributes of the host's entry are not those the tree has.
+func (y *treeSync) differs(i *FileTreeInfo, a FileTreeAttr) bool {
+	return i.Mode != *a.Mode || !i.Mtime.Equal(*a.Mtime) || a.UID != nil && (i.UID != *a.UID || i.GID != *a.GID)
+}
+
+func (y *treeSync) dir(host, path string, old *FileTreeInfo, fi fs.FileInfo) error {
+	want, err := os.ReadDir(host)
+	if err != nil {
+		return err
+	}
+	names := y.res.Created + y.res.Updated + y.res.Removed
+	var have []*FileTreeInfo
+	if old != nil {
+		have = y.kids[path]
+	}
+	base := func(i *FileTreeInfo) string { return i.Path[strings.LastIndexByte(i.Path, '/')+1:] }
+	gone := func(i *FileTreeInfo) {
+		y.res.Removed++
+		y.remove(i.Path)
+	}
+	for _, d := range want {
+		for len(have) > 0 && base(have[0]) < d.Name() {
+			gone(have[0])
+			have = have[1:]
+		}
+		var o *FileTreeInfo
+		if len(have) > 0 && base(have[0]) == d.Name() {
+			o, have = have[0], have[1:]
+		}
+		if err := y.one(filepath.Join(host, d.Name()), treeJoin(path, d.Name()), o); err != nil {
+			return err
+		}
+	}
+	for _, i := range have {
+		gone(i)
+	}
+	if a := ftHostAttr(fi); old == nil || names != y.res.Created+y.res.Updated+y.res.Removed || y.differs(old, a) {
+		y.do(treeOp("setattr", path).with(a))
+	}
+	return nil
+}
+
+func (y *treeSync) one(host, path string, old *FileTreeInfo) error {
+	fi, err := os.Lstat(host)
+	if err != nil {
+		return err
+	}
+	y.res.Seen++
+	typ, a := fi.Mode().Type(), ftHostAttr(fi)
+	if typ != 0 && typ != fs.ModeDir && typ != fs.ModeSymlink {
+		if !y.opt.SkipSpecial {
+			return fmt.Errorf("tree: %s is a device, socket or FIFO, which a tree does not hold (-skip-special leaves it out)", host)
+		}
+		y.res.Skipped = append(y.res.Skipped, path)
+		if old != nil {
+			y.res.Removed++
+			y.remove(path)
+		}
+		return nil
+	}
+	if old != nil && old.Type != typ {
+		y.remove(path)
+		old = nil
+	}
+	same := func() { // an entry that keeps its content
+		if y.differs(old, a) {
+			y.res.Attrs++
+			y.do(treeOp("setattr", path).with(a))
+		}
+	}
+	switch typ {
+	case fs.ModeDir:
+		if old == nil {
+			y.res.Created++
+			op := treeOp("mkdir", path)
+			op.Mode = "0700"
+			y.do(op)
+		}
+		return y.dir(host, path, old, fi)
+	case fs.ModeSymlink:
+		target, err := os.Readlink(host)
+		if err != nil {
+			return err
+		}
+		switch {
+		case old != nil && old.Target == target:
+			same()
+			return nil
+		case old != nil:
+			y.res.Updated++
+			y.remove(path)
+		default:
+			y.res.Created++
+		}
+		op := treeOp("symlink", path)
+		if op.Target = target; !utf8.ValidString(target) {
+			op.Target, op.RawTarget = "", []byte(target)
+		}
+		y.do(op)
+		y.do(treeOp("setattr", path).with(a))
+		return nil
+	}
+
+	var id [2]uint64
+	st, _ := fi.Sys().(*syscall.Stat_t)
+	if st != nil {
+		id = [2]uint64{uint64(st.Dev), st.Ino}
+	}
+	if old != nil {
+		if h, ok := y.host[old.Ino]; ok && h != id { // two host files now, one before
+			y.remove(path)
+			old = nil
+		}
+	}
+	if st != nil && st.Nlink > 1 {
+		if first, ok := y.inos[id]; ok { // a further name of a file already done
+			if old != nil && old.Ino == y.was[id] {
+				return nil
+			}
+			if old != nil {
+				y.remove(path)
+			}
+			y.res.Created++
+			op := treeOp("link", first)
+			if op.To = path; !utf8.ValidString(path) {
+				op.To, op.RawTo = "", []byte(path)
+			}
+			y.do(op)
+			return nil
+		}
+		y.inos[id], y.was[id] = path, 0
+	}
+	if old != nil && st != nil {
+		y.host[old.Ino] = id
+		if st.Nlink > 1 {
+			y.was[id] = old.Ino
+		}
+	}
+	if old != nil && !y.opt.Checksum && old.Size == fi.Size() && old.Mtime.Equal(fi.ModTime()) {
+		same()
+		return nil
+	}
+	if old == nil {
+		y.res.Created++
+	} else {
+		y.res.Updated++
+	}
+	f, err := os.OpenFile(host, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	before, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	op := treeOp("put", path).with(ftHostAttr(before)) // the time before the read, so that the next sync reads a changing file again
+	n := int64(0)
+	if op.Ranges, n, err = y.c.ranges(f, host, before.Size()); err != nil {
+		return err
+	}
+	y.res.BytesRead += n
+	after, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
+		y.res.Changing = append(y.res.Changing, path)
+	}
+	y.do(op)
+	return nil
+}
+
+// TreeSyncResult reports a sync through a server.
+type TreeSyncResult struct {
+	TreeEditResult
+	Sync FileTreeSyncResult `json:"sync"`
+	Sent TreeSent           `json:"sent"`
+}
+
+// syncDir makes the directory path of a tree equal to a host directory, as one generation. fresh makes the tree first. When
+// another client was faster it starts again, unless expect says which generation the change is for.
+func (c *treeClient) syncDir(dir, tree, path string, opt FileTreeSyncOptions, expect uint64, keep int, fresh bool) (res TreeSyncResult, err error) {
+	names, err := ftSplit("sync", path)
+	if err != nil {
+		return res, err
+	}
+	path = strings.Join(names, "/")
+	for try := 1; ; try++ {
+		fi, err := os.Stat(dir)
+		if err == nil && !fi.IsDir() {
+			err = ftErr("sync", dir, syscall.ENOTDIR)
+		}
+		if err != nil {
+			return res, err
+		}
+		y := &treeSync{c: c, opt: opt, kids: map[string][]*FileTreeInfo{}, inos: map[[2]uint64]string{}, was: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}}
+		e := &TreeEdit{Tree: tree, New: fresh, Expect: expect, Keep: keep}
+		var root *FileTreeInfo
+		if !fresh {
+			if e.Expect, root, err = c.list(tree, path, expect, y.kids); err != nil {
+				return res, err
+			}
+		}
+		if root != nil && root.Type != fs.ModeDir {
+			return res, ftErr("sync", path, syscall.ENOTDIR)
+		}
+		if root == nil && path != "" {
+			op := treeOp("mkdir", path)
+			op.All = true
+			y.do(op)
+		}
+		if err := y.dir(dir, path, root, fi); err != nil {
+			return res, err
+		}
+		e.Ops, res.Sync = y.ops, y.res
+		if len(e.Ops) == 0 && !fresh {
+			res.TreeEditResult = TreeEditResult{Status: "unchanged", Tree: tree, Generation: e.Expect}
+			return res, nil
+		}
+		res.TreeEditResult, err = c.edit(e)
+		res.Sent = c.sent
+		var no *peerRefusal
+		if errors.As(err, &no) && no.code == "VolumeConflict" && expect == 0 && !fresh && try < 5 {
+			continue
+		}
+		return res, err
+	}
+}
+
+// list reads what a generation has below path into kids, under full paths. It returns the entry of path itself, nil if there is none.
+func (c *treeClient) list(tree, path string, gen uint64, kids map[string][]*FileTreeInfo) (at uint64, root *FileTreeInfo, err error) {
+	resp, data, err := c.call(http.MethodGet, url.Values{"view": {"find"}, "tree": {tree}, "path": {path}, "generation": {fmt.Sprint(gen)}}, nil)
+	var no *peerRefusal
+	if errors.As(err, &no) && no.code == "NoSuchPath" {
+		if resp, _, err = c.call(http.MethodGet, url.Values{"view": {"show"}, "tree": {tree}, "generation": {fmt.Sprint(gen)}}, nil); err != nil {
+			return 0, nil, err
+		}
+		data = nil
+	} else if err != nil {
+		return 0, nil, err
+	}
+	if at, err = strconv.ParseUint(resp.Header.Get(treeGenerationHdr), 10, 64); err != nil || at == 0 {
+		return 0, nil, errors.New("the server did not say which generation it listed")
+	}
+	for dec := json.NewDecoder(bytes.NewReader(data)); ; {
+		var x struct {
+			FileTreeInfo
+			Type string `json:"type"`
+			Mode string `json:"mode"`
+			Raw  []byte `json:"path_base64"`
+			To   []byte `json:"target_base64"`
+		}
+		if err := dec.Decode(&x); err == io.EOF {
+			return at, root, nil
+		} else if err != nil {
+			return 0, nil, err
+		}
+		i := x.FileTreeInfo
+		mode, err := strconv.ParseUint(x.Mode, 8, 12)
+		typ, ok := map[string]fs.FileMode{"file": 0, "directory": fs.ModeDir, "symlink": fs.ModeSymlink}[x.Type]
+		if err != nil || !ok {
+			return 0, nil, fmt.Errorf("the server lists an entry of type %q and mode %q", x.Type, x.Mode)
+		}
+		i.Mode, i.Type = uint32(mode), typ
+		if x.Raw != nil {
+			i.Path = string(x.Raw)
+		}
+		if x.To != nil {
+			i.Target = string(x.To)
+		}
+		if i.Path == "" {
+			root = &i
+			continue
+		}
+		up := ""
+		if k := strings.LastIndexByte(i.Path, '/'); k >= 0 {
+			up = i.Path[:k]
+		}
+		i.Path = treeJoin(path, i.Path)
+		up = treeJoin(path, up)
+		kids[up] = append(kids[up], &i)
+	}
+}
+
+// parseTreeSource reads the SOURCE of `tree copy`: one of `compose`, or s3://BUCKET/PREFIX/, snapshot:ID[/PREFIX/] and tree:UUID[@GEN][/DIR] for
+// everything below.
+func parseTreeSource(arg string) (src ComposeSource, ranges []TreeRange, err error) {
+	if rest, ok := strings.CutPrefix(arg, "snapshot:"); ok && (!strings.Contains(rest, "/") || strings.HasSuffix(rest, "/")) {
+		src.Snapshot, src.Prefix, _ = strings.Cut(rest, "/")
+		return src, nil, nil
+	}
+	if strings.HasPrefix(arg, "s3://") && (strings.HasSuffix(arg, "/") || !strings.Contains(arg[5:], "/")) {
+		src.Bucket, src.Prefix, _ = strings.Cut(arg[5:], "/")
+		return src, nil, nil
+	}
+	src, rng, err := parseComposeSource(arg)
+	if err == nil && (rng.Offset != 0 || rng.Length != nil) {
+		ranges = []TreeRange{{From: &src, Offset: rng.Offset, Length: rng.Length}}
+	}
+	return src, ranges, err
+}
+
+// command runs a command of `zeros3 tree` through the server.
+func (c *treeClient) command(cmd string, args []string, a treeArgs, in io.Reader, out io.Writer) error {
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	show := func(v any, err error) error {
+		if err != nil {
+			return err
+		}
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		return enc.Encode(v)
+	}
+	id := arg(0)
+	edit := func(ops ...FileTreeOp) error {
+		return show(c.edit(&TreeEdit{Tree: id, Expect: a.expect, Ops: ops, Keep: a.keep}))
+	}
+	if treeViews[cmd] {
+		_, data, err := c.call(http.MethodGet, url.Values{"view": {cmd}, "tree": {id}, "path": {arg(1)}, "generation": {fmt.Sprint(a.gen)}}, nil)
+		if err == nil {
+			_, err = out.Write(data)
+		}
+		return err
+	}
+	switch cmd {
+	case "create":
+		return show(c.edit(&TreeEdit{Tree: newUUIDv7(), New: true}))
+	case "import":
+		return show(c.syncDir(arg(0), newUUIDv7(), "", a.sync, 0, 0, true))
+	case "sync":
+		return show(c.syncDir(arg(0), arg(1), arg(2), a.sync, a.expect, a.keep, false))
+	case "fork":
+		return show(c.edit(&TreeEdit{Fork: &ComposeSource{Tree: id, Generation: a.gen}}))
+	case "delete":
+		_, _, err := c.call(http.MethodDelete, url.Values{"tree": {id}, "generation": {fmt.Sprint(a.gen)}}, nil)
+		return err
+	case "retain":
+		if a.keep < 1 {
+			return errors.New("retain needs -keep of at least 1")
+		}
+		res, err := c.edit(&TreeEdit{Tree: id, Keep: a.keep})
+		return show(map[string]int{"deleted": res.Dropped}, err)
+	case "cat":
+		names, err := ftSplit("cat", arg(1))
+		if err != nil {
+			return err
+		}
+		for i := range names {
+			names[i] = sigv4EncodeBytes([]byte(names[i]))
+		}
+		bucket := treeBucketPrefix + id
+		if a.gen != 0 {
+			bucket += fmt.Sprintf("-%d", a.gen)
+		}
+		h := map[string]string{}
+		if a.length > 0 {
+			h["Range"] = fmt.Sprintf("bytes=%d-%d", a.off, a.off+a.length-1)
+		} else if a.off > 0 {
+			h["Range"] = fmt.Sprintf("bytes=%d-", a.off)
+		}
+		resp, err := c.cfg.signAndDoStream(context.Background(), http.MethodGet, "/"+bucket+"/"+strings.Join(names, "/"), nil, h)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
+			return nil // as the offline command: past the end there is nothing
+		}
+		if resp.StatusCode/100 != 2 {
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+			return fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(b))
+		}
+		_, err = io.Copy(out, resp.Body)
+		return err
+	case "write", "append":
+		ops, err := treeOps(cmd, args, a, nil)
+		if err != nil {
+			return err
+		}
+		done, err := c.local(&ops[0], "", in)
+		defer done()
+		if err != nil {
+			return err
+		}
+		return edit(ops...)
+	case "put":
+		id = arg(1)
+		op := treeOp("put", arg(2))
+		op.Mode = a.op.Mode
+		if _, err := c.local(&op, arg(0), nil); err != nil {
+			return err
+		}
+		return edit(op)
+	case "batch":
+		var ops []FileTreeOp
+		dec := json.NewDecoder(in)
+		dec.DisallowUnknownFields()
+		for n := 1; ; n++ {
+			var op FileTreeOp
+			err := dec.Decode(&op)
+			if err == io.EOF {
+				return edit(ops...)
+			}
+			if err == nil && op.File != "" {
+				if op.Ranges != nil || op.Text != nil || op.Data != nil {
+					err = errors.New("the bytes are given twice")
+				} else {
+					_, err = c.local(&op, op.File, nil)
+				}
+			}
+			if err != nil {
+				return fmt.Errorf("operation %d: %w", n, err)
+			}
+			ops = append(ops, op)
+		}
+	}
+	if ops, err := treeOps(cmd, args, a, nil); err != nil {
+		return err
+	} else if ops != nil {
+		return edit(ops...)
+	}
+	return fmt.Errorf("a server does not do `tree %s`; run it on the closed store", cmd)
+}
+
+// treeOps are the operations of a command that changes one thing.
+func treeOps(cmd string, args []string, a treeArgs, in io.Reader) ([]FileTreeOp, error) {
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	op := a.op
+	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
+	switch cmd {
+	case "write", "append":
+		op.src = in
+	case "truncate":
+		if !a.sized {
+			return nil, errors.New("truncate needs -size")
+		}
+		size := int64(a.size)
+		op.Size = &size
+	case "mkdir":
+		op.All = a.all
+	case "rm":
+		op.Op = "remove"
+	case "mv":
+		op.Op = "rename"
+	case "ln":
+		op.Op = "link"
+	case "symlink":
+		op.Target, op.Path, op.To = arg(1), arg(2), ""
+	case "copy":
+		src, ranges, err := parseTreeSource(arg(1))
+		if err != nil {
+			return nil, err
+		}
+		if op.Path, op.To = arg(2), ""; ranges != nil {
+			op.Op, op.Ranges = "put", ranges
+		} else {
+			op.From = &src
+		}
+	case "punch", "clone", "setattr":
+	default:
+		return nil, nil
+	}
+	return []FileTreeOp{op}, nil
 }
 
 // =============================================================================
