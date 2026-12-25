@@ -1,0 +1,4 @@
+ACCEPTED independent #299 MA25-02 exact native escaped snapshot string output. Plain fast path unchanged, valid escaped Unicode/HTML/control output directly appended, entire malformed UTF8 string uses local standard json.Marshal (initial nonidentical spelling retained). All exhaustive one/two-byte and 32768 random strings, actual 8192-row/native source frames and exact standard JSON, normal/reopen/deep, full focused race, producer and zero-fuzz replay PASS. 30s fuzz 32,629 executions PASS. Actual full native 8192-row frame paired median ASCII1.739→1.722ms (identical2,457,648B), mixed2.503→2.361ms and2,515,640→2,465,840B, Unicode4.053→2.379ms and3,408,568→2,621,488B. Field-only escaped allocation eliminated; ordinary ASCII unchanged. No serialization or format migration.
+
+
+Exact original historical artifact sha256: 3c0db464ff2fced32bac4490bea6f3b9f3155d1864f5c81673726549a9fb99ac. Independent study or checkpoint; not a cumulative patch.

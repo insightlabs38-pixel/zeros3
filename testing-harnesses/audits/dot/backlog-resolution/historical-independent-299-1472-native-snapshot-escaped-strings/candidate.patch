@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96739,8 +96739,7 @@
+ func appendSnapJSONString(b []byte, s string) []byte {
+ 	for i := 0; i < len(s); i++ {
+ 		if c := s[i]; c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+-			q, _ := json.Marshal(s) // a string always marshals
+-			return append(b, q...)
++			return appendSnapJSONEscaped(b, s, i)
+ 		}
+ 	}
+ 	b = append(b, '"')
+@@ -96748,6 +96747,63 @@
+ 	return append(b, '"')
+ }
+ 
++// appendSnapJSONEscaped matches the standard string marshaler, including
++// HTML escaping, invalid UTF-8 replacement, and the two JSONP separators.
++// start is the first byte not handled by the plain-string fast path.
++func appendSnapJSONEscaped(b []byte, s string, start int) []byte {
++	const hexDigits = "0123456789abcdef"
++	base := len(b)
++	b = append(b, '"')
++	b = append(b, s[:start]...)
++	from := start
++	for i := start; i < len(s); {
++		c := s[i]
++		if c < utf8.RuneSelf {
++			if c >= 0x20 && c != '"' && c != '\\' && c != '<' && c != '>' && c != '&' {
++				i++
++				continue
++			}
++			b = append(b, s[from:i]...)
++			switch c {
++			case '"', '\\':
++				b = append(b, '\\', c)
++			case '\b':
++				b = append(b, '\\', 'b')
++			case '\f':
++				b = append(b, '\\', 'f')
++			case '\n':
++				b = append(b, '\\', 'n')
++			case '\r':
++				b = append(b, '\\', 'r')
++			case '\t':
++				b = append(b, '\\', 't')
++			default:
++				b = append(b, '\\', 'u', '0', '0', hexDigits[c>>4], hexDigits[c&15])
++			}
++			i++
++			from = i
++			continue
++		}
++		r, n := utf8.DecodeRuneInString(s[i:])
++		if r == utf8.RuneError && n == 1 {
++			// Preserve the local standard library's exact replacement
++			// spelling for malformed strings across Go toolchains.
++			q, _ := json.Marshal(s)
++			return append(b[:base], q...)
++		}
++		if r == '\u2028' || r == '\u2029' {
++			b = append(b, s[from:i]...)
++			b = append(b, '\\', 'u', '2', '0', '2', hexDigits[r&15])
++			i += n
++			from = i
++			continue
++		}
++		i += n
++	}
++	b = append(b, s[from:]...)
++	return append(b, '"')
++}
++
+ // snapshotJSONSize is the payload size for plain strings (a capacity hint).
+ func snapshotJSONSize(d snapshotDescriptorV1) int {
+ 	n := 200 + len(d.SnapshotID) + len(d.SourceBucket) + len(d.SourcePrefix)
