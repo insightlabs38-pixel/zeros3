@@ -1,0 +1,5 @@
+# Unit686 — Duet F21-I002 native returning upload with still-owned remote data
+Exact DF163, real complete Go revision arrivals, initial signed loopback native remote offload. Compare old version pinned by genuine local snapshot versus fully pruned and physically collected remote pack; actual repeated same body and changed historical arrival. Reupload ordinary body, same native cold placement/repack and offload, measure subsequent actual remote-tier PUT/GET counts and bytes, retained bytes, store's ingress wall and exact original return/snapshot plus native deep. This does not avoid client's upload bytes, assumes no cross-tenant sharing, does not change integrity or retention policy. Distinguish network transfer savings from extra held storage byte-time. A negative due to actual placement/rewrite is valid. No outside service or credentials.
+
+
+Exact original historical artifact sha256: 2c429b347acf162c0da7f1374e804ffd95a032a67748e31b6507ec47b11eace0. Independent study or checkpoint; not a cumulative patch.

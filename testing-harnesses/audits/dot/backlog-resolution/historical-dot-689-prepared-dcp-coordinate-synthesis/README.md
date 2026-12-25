@@ -1,0 +1,4 @@
+DF162 I003: direct coordinate-driven DCP rank synthesis, exact DF163 source. Isolate the known-source reference operation from checkpoint data admission: copy no second host file, build deterministic safetensors/DCP headers, and map exact existing immutable source extents for each declared rectangular tensor shard. Native FileTree publication and full independent whole-file comparison plus deep verification. Compare conventional rank materialization plus CheckpointSave on independently seeded stores; report actual host and native new storage bytes as well as wall time. Real Qwen source tensors, controlled target layout. This is NOT an external DCP writer, nor a way to admit unverified new client data; no new API, format, or production assumption.
+
+
+Exact original historical artifact sha256: 85a9312c48c78c6b88b84f11c397e419ae58062928a0533a964d486a7ddc5713. Independent study or checkpoint; not a cumulative patch.

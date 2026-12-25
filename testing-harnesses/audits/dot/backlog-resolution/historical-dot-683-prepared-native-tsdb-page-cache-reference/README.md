@@ -1,0 +1,5 @@
+# Unit683 — bounded immutable TSDB decoded-page reference
+Exact DF163 native archive source, same two independent V2 native index fixtures from unit675 and same complete exact carrier. Test-only per-pinned-view exact source identity; cache directory once and verified original decoded pages (4 entries and 2MiB maximum, LRU, no caching oversized pages). Compare stock original archive, uncached candidate, and cached candidate under cold scattered, warm locality, shift across working set, and repeated posting range profiles. Every original full SHA/page SHA and selected original range exact; underlying native source archive proof and deep unchanged. Real physical reads, allocation, CPU, hits, misses, evictions and bounded retained bytes. No new persistent format or default. If cold/shift performance remains mixed, retain scope and avoid unconditional admission.
+
+
+Exact original historical artifact sha256: ca2885ccb14a4373404ec9901f5cdb510ab305c21ce4ed2200bd61bd0ca23cbd. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,4 @@
+Independent successor of unit683, still exact native DF163 reference, no format/default change. Two genuine V2 index sources preserved in 675/682. Compare actual native archive stock, uncached carrier, then 4/16/64 LRU entry limits under equal 2 MiB retained decoded byte budget. Cache cold-spread, warm-local, working-set shift, posting locality, and mixed 3 hot/1 scattered requests. Full original digest, each original page, each range and native deep verification. This targets observed 53 evictions with only 40.8KB retained in unit683, rather than assuming more memory inherently helps. A result that improves warm shifts but regresses cold/mixed remains conditional. Single owner reference panel, no concurrency guarantee or production cache.
+
+
+Exact original historical artifact sha256: 579905b56c585cd7150fdd9945879aeb4c839343e34d53f3caaafdc9417d3c74. Independent study or checkpoint; not a cumulative patch.

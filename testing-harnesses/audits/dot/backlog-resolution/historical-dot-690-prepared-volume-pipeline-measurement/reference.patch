@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -180588,6 +180588,7 @@
+ 
+ // put stores data under sum unless the store holds it. data must not change before flush returns.
+ func (k *volSink) put(sum [32]byte, data []byte, node bool) error {
++	defer backlogVol690Measure("sink-put", time.Now())
+ 	if _, ok := k.seen[sum]; ok {
+ 		return nil
+ 	}
+@@ -180630,6 +180631,7 @@
+ }
+ 
+ func (k *volSink) flush() error {
++	defer backlogVol690Measure("sink-flush", time.Now())
+ 	switch {
+ 	case k.pack != nil:
+ 		p := k.pack
+@@ -181385,6 +181387,7 @@
+ // ends in zeros is taken for the tail of a file: the extent ends with it and without these zeros. So the small files of
+ // an image are chunks of their own whatever lies beside them, the same chunks as those of an object with their bytes.
+ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
++	defer backlogVol690Measure("stage", time.Now())
+ 	if len(w.dirty) == 0 {
+ 		return nil, nil
+ 	}
+@@ -181650,6 +181653,7 @@
+ 
+ // commit is Commit; always also makes a generation when nothing changed.
+ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
++	defer backlogVol690Measure("writer-commit", time.Now())
+ 	w.mu.Lock()
+ 	defer w.mu.Unlock()
+ 	if err := w.usable(); err != nil {
+@@ -184233,6 +184237,7 @@
+ 
+ // checkpoint commits f as the next generation. The next log exists before that, so flushes need not wait for it.
+ func (d *VolumeSession) checkpoint(f *volLayer, old *volLog) {
++	defer backlogVol690Measure("checkpoint", time.Now())
+ 	defer d.bg.Done()
+ 	d.mu.RLock()
+ 	h := volLogHead{base: d.head.Gen + 1, prev: d.head.commit, session: d.owner, seq: f.seq, own: slices.Clone(d.own)}
+@@ -184286,6 +184291,7 @@
+ 
+ // commit applies the layer to w and publishes it, also when nothing changed: the next log names the generation.
+ func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
++	defer backlogVol690Measure("layer-commit", time.Now())
+ 	if err := volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
+ 		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
+ 			if err := put(b, l.blocks[b].d); err != nil {

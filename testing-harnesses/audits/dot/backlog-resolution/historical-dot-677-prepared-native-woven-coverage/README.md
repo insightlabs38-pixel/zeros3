@@ -1,0 +1,5 @@
+# Unit 677 — exact native checkpoint woven source coverage
+Exact DF163 new owner. Actual captured Qwen2.5-0.5B BF16 complete selected tensors from unit572 feed native CheckpointSave, full and explicitly declared column-sharded 8/16-rank layouts; controlled 64x65536 BF16 geometry reuses actual native weight bytes but is deliberately not the original model shape. Test-only counter in stock ftReadWovens records source chunk envelope vs exact arithmetic lane/source intersections and unique full source digest bytes, actual native 4KiB/64KiB/256KiB ranges and all whole rank files, deep verification. No skipped native reads, no new salvage or network path. If savings only wide control, retain as conditional lead; typical Qwen stride likely touches every source chunk. If material and exact native range evidence, consider a narrow healthy-path exact source selection with original chunk verification unchanged.
+
+
+Exact original historical artifact sha256: 31edb66548ec127009f60795dbd9a31edb9d00daa1026a0b2edaa847725d1536. Independent study or checkpoint; not a cumulative patch.

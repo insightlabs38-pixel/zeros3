@@ -1,0 +1,5 @@
+# Unit 669 — DF114 actual native canonical gzip whole-route schedule
+666 showed 72–77% storage savings but severe whole CPU. Native code already has explicit ZEROS3_GZIP_SEQUENTIAL=1 whole replay (ordinary full proof) vs default seek-generation path. Independent native source instrument only counts actual gzip seek selection; no changed production decisions. Actual canonical optimizer on same released gzip package history, raw coexistence control and scientific corpus, native re-open. Three balanced whole-read pairs per 1/2/4 Go processors, default vs sequential, reset logical caches each time, actual native whole and seek counts, complete output SHA/body and unchanged exact sparse ranges, full native deep. Test actual wall/CPU/allocation, do not claim OS cold or change default without material heldout results. No weakened full-output proof, no new format.
+
+
+Exact original historical artifact sha256: f4ddbcc5e772cad34b513929cf109ba3f502c8c12033f8dd8e3decc502019e80. Independent study or checkpoint; not a cumulative patch.

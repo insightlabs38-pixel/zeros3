@@ -1,0 +1,5 @@
+# Unit 675 — actual ordinary native archive storage/range pricing for typed TSDB index reference
+Exact DF159 unchanged. Unit 674 exact page format generated solely from original public Thanos V2 blockgen index. Test-only reconstructs authenticated original bytes through real native Store snapshot/portable archive, actual physical archive ReadAt counters, complete SHA and selected 4KiB ranges. Raw ordinary source vs independently coded 128/512-row pages retained as opaque reference bodies. Both actual physical native archives verified and source store deep, candidate semantic reconstruction verifies original whole/page SHA. Measure real physical amplification and CPU/alloc with cold-spread/warm-local, not just hypothetical compressed bytes. No producer or native format change, no TSDB query adoption until independent source diversity and read cost established.
+
+
+Exact original historical artifact sha256: 3b9fe63ac6134421836ffd3746e483fc18624324b0c3af4b31b0e100f277c1b7. Independent study or checkpoint; not a cumulative patch.

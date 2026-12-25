@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -190677,12 +190677,15 @@
+ 			t.broken = err
+ 		}
+ 	}()
++	start687 := time.Now()
+ 	s, v := t.st.s, &t.st.view
+ 	k := s.newVolSink(t.staged, &t.stats)
+ 	defer k.abort()
+ 	if err := t.store(k, true); err != nil {
+ 		return nil, err
+ 	}
++	stored687 := time.Since(start687)
++	meta687 := time.Now()
+ 	t.settle()
+ 	fold, err := t.foldNow()
+ 	if err != nil {
+@@ -190735,10 +190738,15 @@
+ 	r.seal()
+ 	var tmp string
+ 	var terr error
++	metadata687 := time.Since(meta687)
+ 	var staging sync.WaitGroup
+-	staging.Go(func() { tmp, terr = s.stageRoot(r.raw) })
++	var root687 time.Duration
++	staging.Go(func() { at := time.Now(); tmp, terr = s.stageRoot(r.raw); root687 = time.Since(at) })
++	flush687 := time.Now()
+ 	err = k.flush()
++	data687 := time.Since(flush687)
+ 	staging.Wait()
++	parallel687 := time.Since(flush687)
+ 	if err != nil {
+ 		if terr == nil {
+ 			os.Remove(tmp)
+@@ -190750,6 +190758,7 @@
+ 		os.Remove(tmp)
+ 		return nil, err
+ 	}
++	publish687 := time.Now()
+ 	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
+ 		return nil, err
+ 	}
+@@ -190759,6 +190768,7 @@
+ 		t.last.OverlayRows += len(n.keys)
+ 	}
+ 	t.head, t.folded = r, false
++	backlogTree687.record(stored687, metadata687, root687, data687, parallel687, time.Since(publish687), time.Since(start687))
+ 	return r, nil
+ }
+ 

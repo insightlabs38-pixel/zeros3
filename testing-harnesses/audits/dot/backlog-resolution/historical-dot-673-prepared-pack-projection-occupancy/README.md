@@ -1,0 +1,5 @@
+# Unit 673 — MA57 actual optimizer active pack projection occupancy
+Exact DF159. Directly resolves outstanding evidence from Dot MA57-IDEA-01, which had sparse synthetic evaluator wins but unknown real occupancy. Test-only counters inside actual native projectedPackBytes record cache misses/hits, digest-ordered scanned components, live entries, per-trial occupancy buckets, zero-crossings on component transition, instrumented projection time and full optimizer wall time. Genuine complete Go revision family and bounded ELF executable windows. Existing native policy JointPlacement explicitly selected; same exact plan logic, unchanged arithmetic, all original bodies and native deep verify. No new policy or rank storage. If sparse enough and total projection work material, follow with measured candidate cost. If dense, avoid retained rank arrays and bitmap transition overhead. Timing includes instrumentation; not a production speed claim.
+
+
+Exact original historical artifact sha256: 6599a51ff9b5f4ea999b4c27a35b602d418880ca9211ee37d578241ebe1a73c4. Independent study or checkpoint; not a cumulative patch.

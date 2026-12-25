@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -136201,9 +136201,11 @@
+ 
+ func (e *rgEval) addComps(o *rgOpt, d int32) {
+ 	e.layoutValid = false
++	changes673 := int64(0)
+ 	for _, c := range o.comps {
+ 		if d > 0 {
+ 			if e.ref[c] == 0 {
++				changes673++
+ 				e.hold(c)
+ 				e.writes += e.g.pend(c)
+ 			}
+@@ -136211,11 +136213,15 @@
+ 		} else {
+ 			e.ref[c]--
+ 			if e.ref[c] == 0 {
++				changes673++
+ 				e.drop(c)
+ 				e.writes -= e.g.pend(c)
+ 			}
+ 		}
+ 	}
++	if e.g.pol.JointPlacement {
++		backlogProjection673.transitions.Add(changes673)
++	}
+ }
+ 
+ // require changes v's requirement count; crossing zero adds or removes its selection's closure.
+@@ -136565,6 +136571,7 @@
+ // encodings chosen by repack, and unchanged namespace allocation are excluded.
+ func (e *rgEval) projectedPackBytes() (physical, rewrite int64) {
+ 	if e.layoutValid {
++		backlogProjection673.hits.Add(1)
+ 		return e.layoutBytes, e.layoutWrite
+ 	}
+ 	g := e.g
+@@ -136575,10 +136582,13 @@
+ 	var deferredLoose int64
+ 	var batchAlready, batchLoose int
+ 	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
++	active673 := 0
++	start673 := time.Now()
+ 	for _, c := range g.layoutOrder {
+ 		if e.ref[c] == 0 {
+ 			continue
+ 		}
++		active673++
+ 		if g.cpacked[c] {
+ 			rawAlready += g.clen[c] + packRecordHeaderSize
+ 			storedAlready += g.cprice[c]
+@@ -136626,6 +136636,7 @@
+ 	physical = doneAlready + doneLoose + e.meta
+ 	rewrite = doneAlready + doneLoose - deferredLoose
+ 	e.layoutValid, e.layoutBytes, e.layoutWrite = true, physical, rewrite
++	backlogProjection673.observe(len(g.layoutOrder), active673, time.Since(start673))
+ 	return physical, rewrite
+ }
+ 

@@ -1,0 +1,5 @@
+# Unit685 — native local changed-volume ranges, DF160 incremental backup foundation
+Exact DF163. Add local VolumeReader.ChangedExtents and offline CLI volume changed -base GEN [-gen GEN] VOLUME. Immutable same-tree and common overlay run prefix allow exact comparison only on union of differing verified run rows (including tombstones); existing map diff fallback where tree differs, clipping to target size. Conservative map-state ranges may contain unchanged physical bytes and are not a deep verification replacement. Growth included even for holes, truncation disclosed as target size in CLI header, different geometry conservative full target rather than artificial rejection. Callback errors propagate, no new network endpoint/format/auth behavior. Native direct functional and actual sparse/dense performance, resize, geometry, callback, local CLI receipt, producer identity, exact replay and focused race pending.
+
+
+Exact original historical artifact sha256: e1e3df5ea1b66cbb14a6cd0652ea2d348912466d7ced7080eaec78e37b9b1b8f. Independent study or checkpoint; not a cumulative patch.

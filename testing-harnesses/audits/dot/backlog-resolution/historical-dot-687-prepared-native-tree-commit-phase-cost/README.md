@@ -1,0 +1,5 @@
+# Unit687 — DF161 actual native filesystem tree commit phase cost
+Exact DF163 stock behavior; test-only wall counters for native data staging, map/metadata preparation, concurrent durable root staging + data flush (separately and overlapped total), publication and complete commit. Actual tmpfs and ext4 scratch filesystems, real Go source-derived 4KiB updates, one commit per write, eight-write batches, metadata-only rename. P50/P95 whole operation, native physical block/node/root bytes, final exact source read and native deep per configuration. This is a characterization of actual native durability path; no new flush-log format, no reduced durability, no simulated device claim. If root+directory barrier dominates, next investigate a recoverable metadata edit journal that preserves exact flush/generation semantics and checkpoints. If not material, avoid complexity.
+
+
+Exact original historical artifact sha256: 186dc4dd6ee3834cb7738394eb0761e4fca7f20bbe1996cfa36d540b333356d7. Independent study or checkpoint; not a cumulative patch.
