@@ -217,6 +217,18 @@ func TestDF191Bundles(t *testing.T) {
 	if a.commit != b.commit {
 		t.Fatal("another volume")
 	}
+	for i, s := range []*Store{src, p.b} { // both go on from there
+		w, err := s.VolumeOpenWriter(vol, 0)
+		mustOK(t, err)
+		_, err = w.WriteAt([]byte{byte(i + 1)}, 0)
+		mustOK(t, err)
+		a, err = w.Commit()
+		mustOK(t, err)
+		mustOK(t, w.Close())
+	}
+	if _, err := restoreFiles(cfg, []string{arch("parted.tar", archiveRoot{Kind: "volume", ID: vol, Generation: a.Gen})}); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("another generation of the same number: %v", err)
+	}
 	mustOK(t, p.b.Close())
 	df158Verify(t, dest)
 }
@@ -233,8 +245,15 @@ func TestDF191Refused(t *testing.T) {
 	state := func() string { return df187State1(t, p.b, "") }
 	try := func(what, says string) {
 		t.Helper()
-		was := state()
+		was, block := state(), p.block
+		p.block = func(r *http.Request) bool {
+			if strings.HasPrefix(r.URL.Path, zeros3BulkPathPrefix) || r.URL.Path == zeros3RootSnapPath && r.Method == http.MethodPost {
+				t.Errorf("%s: %s was asked for content", what, r.URL.Path)
+			}
+			return block != nil && block(r)
+		}
 		_, err := restoreFiles(cfg, []string{name})
+		p.block = block
 		if err == nil || !strings.Contains(err.Error(), says) {
 			t.Fatalf("%s: %v", what, err)
 		}
@@ -304,6 +323,27 @@ func TestDF191Refused(t *testing.T) {
 			t.Errorf("%s: %v", what, err)
 		}
 	}
+	// A manifest that is there without its content is asked for, and nothing is published.
+	bare, err := OpenStore(filepath.Join(t.TempDir(), "bare"))
+	mustOK(t, err)
+	defer bare.Close()
+	im := bare.newBundleImporter()
+	defer im.close()
+	refs, err := bundleManifestRefs(good.d)
+	mustOK(t, err)
+	for _, r := range refs {
+		data, _, err := p.b.readBundleManifest(r)
+		mustOK(t, err)
+		mustOK(t, im.manifest(r.uuid, data))
+	}
+	mustOK(t, im.settle())
+	only := *good
+	only.rows = nil
+	only.state = only.digest()
+	if o, err := bare.HistoryImport(t.Context(), &only, false); err != nil || o.Status != "manifests" || len(o.Manifests) < len(refs)-1 || bare.HeadBucket("own") == nil {
+		t.Fatalf("%v %s, %d of %d manifests", err, o.Status, len(o.Manifests), len(refs))
+	}
+
 	y := *good
 	y.bucket, y.d.Entries = "new", slices.Clone(good.d.Entries)
 	y.d.Entries[0].Size++
@@ -606,7 +646,8 @@ func FuzzDF191History(f *testing.F) {
 // goes to another serving store under other bucket names, also after a cut between its buckets.
 func TestDF191Owner(t *testing.T) {
 	rng := rand.New(rand.NewPCG(191, 5))
-	s := OpenStoreT(t, filepath.Join(t.TempDir(), "s"))
+	dir := filepath.Join(t.TempDir(), "s")
+	s := OpenStoreT(t, dir)
 	shared := df150Bytes(rng, 100_000)
 	_, roots := df184Owner(t, s, rng, "alpha", shared)
 	_, other := df184Owner(t, s, rng, "beta", shared)
@@ -689,6 +730,33 @@ func TestDF191Owner(t *testing.T) {
 	}
 	df184Do(t, q.b, OwnerRequest{Op: "attach", Owner: "alpha"})
 	df184Same(t, "attached later", df184State(t, q.b, roots, nil), want)
+
+	// The same cut with the server stopped.
+	df184Do(t, s, OwnerRequest{Op: "delete", Owner: "alpha"})
+	from := df191Files(t, name)
+	for try := range 2 {
+		mustOK(t, s.Close())
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		if try == 0 {
+			withTestHook(t, func(point string) {
+				if point == hookArchiveRoot && (s.HeadBucket(docs) == nil || s.HeadBucket(small) == nil) {
+					testHook = nil
+					panic("cut")
+				}
+			})
+			func() {
+				defer func() { recover() }()
+				s.ownRestore(from, "", nil, false, false)
+				t.Error("no cut")
+			}()
+			continue
+		}
+		_, err = s.ownRestore(from, "", nil, false, false)
+		mustOK(t, err)
+	}
+	same(s, nil)
+	mustOK(t, s.Close())
 }
 
 // TestDF191Damage: from a file with a damaged block nothing is published that needs it.
