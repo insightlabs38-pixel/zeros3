@@ -482,6 +482,10 @@ func TestDF196Meaning(t *testing.T) {
 	mustOK(t, err)
 	code("NoSuchVersion", 404, "GET", "/b/old?versionId="+rows[0].versionID, "")
 	code("NoSuchVersion", 404, "GET", "/b/old?versionId=null", "")
+	l.want(204, "DELETE", "/b/old?versionId="+rows[0].versionID, "") // names nothing
+	if got := mustVersions(t, s, "b", "old"); len(got) != 1 {
+		t.Fatal("a client deleted history it cannot see")
+	}
 	v2 := l.put("/b/old", "two")
 	if h, b := l.want(206, "GET", "/b/old?versionId="+old, "", "Range", "bytes=1-"); b != "ne" || h.Get("Content-Range") != "bytes 1-2/3" {
 		t.Fatal(b, h)
@@ -975,5 +979,53 @@ func TestDF196ListObjects(t *testing.T) {
 	l.h.ServeHTTP(rec, get)
 	if v := rec.Header()["x-amz-meta-run-id"]; len(v) != 1 || v[0] != "7" {
 		t.Fatal(rec.Header())
+	}
+}
+
+// One owner's view shows versions of its own buckets alone, also as the source of a copy. A budget counts what the namespace holds.
+func TestDF196Scopes(t *testing.T) {
+	s, _, _ := df186Store(t, `{"name":"x","members":["mine"],"max_objects":100,"max_bytes":"100000","max_retained_bytes":"100000"}`, "mine", "theirs")
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "o"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "o", Roots: []string{"bucket:mine"}})
+	l := newDF196Lab(t, s)
+	for _, b := range []string{"mine", "theirs"} {
+		l.enable(b)
+	}
+	secret := l.put("/theirs/k", "secret")
+	v := l.put("/mine/k", "own")
+	at := zeros3OwnerPrefix + "o"
+	l.want(200, "PUT", at+"/mine/c", "", "x-amz-copy-source", "/mine/k?versionId="+v)
+	l.want(404, "PUT", at+"/mine/c", "", "x-amz-copy-source", "/theirs/k?versionId="+secret)
+	for _, q := range []string{"/theirs?versions", "/theirs?versioning", "/theirs/k?versionId=" + secret} {
+		l.want(404, "GET", at+q, "")
+	}
+	l.want(404, "DELETE", at+"/theirs/k?versionId="+secret, "")
+	if _, b := l.want(200, "GET", at+"/mine?versions", ""); !strings.Contains(b, v) {
+		t.Fatal(b)
+	}
+	r := rand.New(rand.NewPCG(5, 6))
+	m := df196Model{}
+	for i := range 400 {
+		k := fmt.Sprint(r.IntN(4))
+		switch x := r.IntN(10); {
+		case x < 4:
+			body := strings.Repeat("x", r.IntN(200))
+			m.put(k, df196Version{id: l.put("/mine/"+k, body), body: body})
+		case x < 6:
+			m.put(k, df196Version{id: l.del("/mine/" + k), marker: true})
+		case len(m[k]) > 0:
+			id := m[k][r.IntN(1+r.IntN(len(m[k])))].id
+			l.want(204, "DELETE", "/mine/"+k+"?versionId="+id, "")
+			m.drop(k, id)
+		}
+		if i%20 == 19 {
+			used, held := df186Use(s, "x")
+			c := df186Count(t, s, func(bucket, _ string) bool { return bucket == "mine" })
+			for _, k := range []int{budBytes, budObjects, budRetained} {
+				if used[k] != c[k] || held[k] != 0 {
+					t.Fatalf("step %d: %v held %v, the namespace has %v", i, used, held, c)
+				}
+			}
+		}
 	}
 }

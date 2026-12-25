@@ -15,6 +15,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -159,7 +160,7 @@ func main() {
 				case "versions":
 					id = *o.VersionId
 				case "keys":
-					must(client.CopyObject(ctx, &s3.CopyObjectInput{Bucket: aws.String(bucket), Key: aws.String(old(k, tag)), CopySource: aws.String(bucket + "/" + k)}))
+					must(client.CopyObject(ctx, &s3.CopyObjectInput{Bucket: aws.String(bucket), Key: aws.String(old(k, tag)), CopySource: aws.String(source(k))}))
 				}
 				mu.Lock()
 				pos[k] = id
@@ -242,7 +243,7 @@ func main() {
 			if arm == "versions" {
 				must(client.DeleteObject(ctx, &s3.DeleteObjectInput{Bucket: aws.String(bucket), Key: &k, VersionId: aws.String(marker[k])}))
 			} else {
-				must(client.CopyObject(ctx, &s3.CopyObjectInput{Bucket: aws.String(bucket), Key: &k, CopySource: aws.String(bucket + "/" + old(k, at[last-1][k]))}))
+				must(client.CopyObject(ctx, &s3.CopyObjectInput{Bucket: aws.String(bucket), Key: &k, CopySource: aws.String(source(old(k, at[last-1][k])))}))
 			}
 		})
 	})
@@ -255,9 +256,9 @@ func main() {
 		}
 		slices.Sort(change)
 		return each(change, func(k string) {
-			src := bucket + "/" + old(k, at[1][k])
+			src := source(old(k, at[1][k]))
 			if arm == "versions" {
-				src = bucket + "/" + k + "?versionId=" + at[1][k]
+				src = source(k) + "?versionId=" + at[1][k]
 			}
 			must(client.CopyObject(ctx, &s3.CopyObjectInput{Bucket: aws.String(bucket), Key: &k, CopySource: &src}))
 		})
@@ -328,6 +329,9 @@ func main() {
 	}
 	_ = store
 }
+
+// source names an object as x-amz-copy-source wants it: Django has files called %2F.txt.
+func source(k string) string { return bucket + "/" + (&url.URL{Path: k}).EscapedPath() }
 
 func cmpOr(a, b int) int {
 	if a != 0 {

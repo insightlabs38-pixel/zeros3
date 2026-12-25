@@ -33,6 +33,7 @@ S3-compatible endpoint.
 |---|---|
 | Buckets | `ListBuckets`, `CreateBucket`, `HeadBucket`, `DeleteBucket`, `GetBucketLocation` |
 | Objects | `PutObject`, `GetObject`, `HeadObject`, `DeleteObject`, `DeleteObjects`, `ListObjectsV2`, `CopyObject` |
+| Versions | per bucket, on request: `PutBucketVersioning` (`Enabled`), `GetBucketVersioning`, `ListObjectVersions`, `versionId` on GET, HEAD, DELETE and copy sources ([below](#object-versions)) |
 | Reads | one byte range; `If-Match` / `If-None-Match` |
 | Writes | `Content-MD5`, `x-amz-checksum-{crc32,crc32c,crc64nvme,sha1,sha256}` (header or trailer), conditional PUT, append at `x-amz-write-offset-bytes` |
 | Multipart | create, upload part, copy part, list parts, list uploads, complete, abort |
@@ -41,7 +42,7 @@ S3-compatible endpoint.
 | Region | one configured server region |
 
 The profile deliberately excludes IAM/STS, policy/ACL APIs, KMS/SSE,
-AWS Versioning, lifecycle, tagging, CORS, notifications, Object Lock,
+lifecycle, tagging, CORS, notifications, Object Lock,
 website hosting, requester-pays, replication configuration, SelectObjectContent,
 and other AWS services/features layered around S3.
 
@@ -76,7 +77,10 @@ is not part of the S3 contract.
 | `HeadObject` | `HEAD /bucket/key` | same object metadata/preconditions, no body |
 | `DeleteObject` | `DELETE /bucket/key` | idempotent current-object delete |
 | `DeleteObjects` | `POST /bucket?delete` | up to 1000 keys, `Quiet`; per-key semantics, not an all-or-nothing transaction (natively there is [one](./docs/ZEROS3_PROTOCOL.md#transactions)) |
-| `ListObjectsV2` | `GET /bucket?list-type=2...` | prefix, delimiter/CommonPrefixes, max-keys, continuation token, optional `encoding-type=url` |
+| `ListObjectsV2` | `GET /bucket?list-type=2...` | prefix, delimiter/CommonPrefixes, max-keys, continuation token, `start-after`, optional `encoding-type=url` |
+| `ListObjects` | `GET /bucket` without `list-type` | as ListObjectsV2, going on from `marker`; `NextMarker` is given whenever the page is truncated |
+| `ListObjectVersions` | `GET /bucket?versions` | versions and delete markers by key, the newest first; prefix, delimiter, max-keys, `key-marker`, `version-id-marker`, `encoding-type=url` |
+| `PutBucketVersioning`, `GetBucketVersioning` | `PUT`, `GET /bucket?versioning` | `Enabled`; `Suspended` and MFA delete are refused |
 | `CopyObject` | `PUT /bucket/key` + `x-amz-copy-source` | COPY/REPLACE metadata, cross/same bucket, source ETag preconditions |
 | `CreateMultipartUpload` | `POST /bucket/key?uploads` | persistent journal-backed upload |
 | `UploadPart` | `PUT /bucket/key?partNumber=N&uploadId=ID` | replaceable part number, normal content integrity |
@@ -104,8 +108,34 @@ Each key goes through ordinary `DeleteObject` semantics:
 `DeleteObjects` is not atomic across keys; per-key failures are returned in
 the result.
 
-A non-empty `VersionId` other than `null` is rejected for that entry because
-the AWS S3 Versioning API is not implemented.
+In a bucket that keeps [versions](#object-versions) an entry without `VersionId` leaves a delete marker, and one with it
+deletes that version. Elsewhere a `VersionId` other than `null` is rejected for that entry.
+
+## Object versions
+
+`PutBucketVersioning` with `Enabled` makes a bucket keep the versions of its objects for S3 clients, as S3 does:
+
+- Every PutObject, CopyObject, CompleteMultipartUpload and append makes a version and returns its `x-amz-version-id`. A DELETE without
+  `versionId` leaves a delete marker, also where there was no object.
+- GET and HEAD take `versionId`, with ranges and conditions; naming a delete marker is 405. A key that ends in a marker is 404 with `x-amz-delete-marker: true`.
+- DELETE with `versionId` removes that version, or marker, for good. If it was the newest, the one before is the object again, under the ID and date
+  it had. Deleting a version that is not there succeeds.
+- `x-amz-copy-source: bucket/key?versionId=ID` works for CopyObject and UploadPartCopy: copying an old version onto its key makes it current again, and moves no content.
+- A bucket with versions or markers left is not empty.
+
+Differences from S3:
+
+- **Objects from before have an ID of their own**, not `null`, and `versionId=null` names nothing. What the bucket had retained before it kept versions is not
+  shown; `zeros3 versions` and `zeros3 restore` still reach it.
+- **`Suspended` is refused** (501): a bucket cannot stop. Delete by ID, or let `serve -maintenance-keep-versions N` or `zeros3 versions prune` drop old versions
+  and markers. There is no lifecycle configuration.
+- A version is written as any object, so equal contents are stored once. A retained version costs its journal row and manifest.
+- Several appends that were published together share one version; only the last of them returns an ID.
+- [Native transactions](./docs/ZEROS3_PROTOCOL.md#transactions) and `zeros3 rename` refuse to change such a bucket.
+- Operation IDs work as elsewhere; a repeated DELETE returns the marker it left. DELETE with `versionId` can be repeated as it is and refuses the header.
+- Bundles, archives and replicas of a scope keep the version IDs, not the bucket's setting: enable it at the destination.
+
+The first such bucket marks the store with the feature `objectversions`; builds before DF196 refuse it. Buckets that were not asked are as before.
 
 ## Object integrity and ETags
 
@@ -213,7 +243,7 @@ out-of-bounds ranges and failed ETag source preconditions publish no part.
 
 Supported source preconditions are `x-amz-copy-source-if-match` and
 `x-amz-copy-source-if-none-match`. Date-based source preconditions return
-`NotImplemented`. Versioned copy sources remain outside the Core Client Profile.
+`NotImplemented`.
 
 ## Range reads
 
@@ -419,14 +449,11 @@ Current intentional deviations include:
 - **CreateBucket is idempotent.** Re-creating an existing bucket succeeds.
 - **One static identity.** No IAM/STS credential/session model exists.
 - **One configured region.** There is no multi-region routing/signing model.
-- **No AWS Versioning API.** ZeroS3's retained internal history is a different
-  mechanism and is not exposed through `versionId=`, version listing, delete
-  markers, or bucket-versioning configuration.
+- **Versions only on request, and for good.** See [Object versions](#object-versions).
 - **CopyObject date preconditions are absent.** ETag source preconditions are
   supported.
 - **Same-key COPY self-copy is accepted.** ZeroS3 can publish a new current
   manifest/version rather than reproducing AWS's narrower rejection behavior.
-- **Legacy ListObjects is rejected.** Only ListObjectsV2 is in the profile.
 - **Multi-range GET is absent.**
 - **StorageClass renders as `STANDARD`.** ZeroS3 physical hot/warm/cold tiers
   are internal physical placement and are not S3 StorageClass values.
@@ -469,7 +496,7 @@ The current implementation does not provide:
 - AWS replication configuration;
 - requester pays;
 - S3 Select;
-- AWS S3 Versioning;
+- suspended S3 Versioning, MFA delete;
 - SigV4A/multi-region signing.
 
 The positive operation table above is authoritative; absence from this list

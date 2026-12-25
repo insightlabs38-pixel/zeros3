@@ -41833,9 +41833,9 @@ func (s *Store) headServed(bucket, key string) (*objectEntry, *servedManifest, e
 // =============================================================================
 // 7c. Internal object version history and restore
 //
-// This is ZeroS3-native immutable history, not the AWS S3 Versioning API:
-// no versionId= query parameter, no bucket-versioning configuration state,
-// no delete markers, no per-version DELETE. Every successful mutation that
+// This is ZeroS3-native immutable history. A bucket that is asked to
+// shows it to S3 clients as the versions of S3 Versioning, with delete
+// markers and per-version DELETE (section 16zs). Every successful mutation that
 // replaces or removes an existing current object -- ordinary PUT
 // overwrite, CopyObject overwrite, completed multipart overwrite, restore
 // over an existing object, and DELETE -- archives the object state it
@@ -45722,8 +45722,9 @@ var unsupportedBucketSubresources = []string{
 // dispatches, so a refused request never reads or mutates state. It returns
 // an S3 error code and message, or "" when the request may proceed.
 //
-// ZeroS3 keeps native history but not the S3 Versioning API (section 7c).
-// An object request naming a version is refused, never served from or
+// Versions exist for S3 clients only in a bucket that keeps them (section
+// 16zs), whose requests versionQuery takes out before. Elsewhere an object
+// request naming a version is refused, never served from or
 // applied to the current object (F24-001: DELETE ?versionId=<old> deleted
 // the current object, permanently once history was pruned). The only
 // accepted value is a single "null", the version id of an object in an
@@ -45740,7 +45741,7 @@ func refuseUnsupportedQuery(key string, q url.Values, parseErr error) (code, msg
 		names = unsupportedObjectSubresources
 		if vs, ok := q["versionId"]; ok {
 			if len(vs) != 1 || vs[0] != "null" {
-				return "InvalidArgument", "ZeroS3 does not support addressing a specific object version (versionId); history is read with `zeros3 versions` and restored with `zeros3 restore`"
+				return "InvalidArgument", "this bucket keeps no versions for S3 clients (PutBucketVersioning), and versionId names none; its history is read with `zeros3 versions` and restored with `zeros3 restore`"
 			}
 		}
 		// UploadPart and UploadPartCopy carry partNumber with uploadId;
@@ -49228,7 +49229,7 @@ func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, bod
 	for _, o := range req.Objects {
 		key := *o.Key
 		if !versions && o.VersionID != "" && o.VersionID != "null" {
-			out.Errors = append(out.Errors, deleteErrorXML{Key: key, Code: "InvalidArgument", Message: "ZeroS3 does not support deleting specific object versions"})
+			out.Errors = append(out.Errors, deleteErrorXML{Key: key, Code: "InvalidArgument", Message: "this bucket keeps no versions for S3 clients (PutBucketVersioning)"})
 			continue
 		}
 		m := mutations[accepted]
@@ -49650,8 +49651,8 @@ type copyObjectResult struct {
 
 // parseCopySource parses an x-amz-copy-source header value into a
 // bucket/key pair. AWS accepts both "/bucket/key" and "bucket/key" (an
-// optional leading slash); a "?versionId=..." suffix is rejected, since
-// ZeroS3 does not implement versioning.
+// optional leading slash); a "?versionId=..." suffix is rejected here and
+// understood by parseCopySourceVersion.
 //
 // This is deliberately NOT splitBucketKey (which strictly url.PathUnescape
 // decodes, correct for a request *path*, which the HTTP client library
@@ -238583,789 +238584,6 @@ func runRename(args []string) {
 }
 
 // =============================================================================
-// 16zs. Object versions for S3 clients (DF196)
-//
-// The store has always retained what an overwrite, a completed upload or a delete replaces (section 7c). A bucket whose
-// owner asks for it (PutBucketVersioning, Enabled) shows those states to S3 clients as versions: they are listed, read, copied and
-// deleted by ID, and a delete leaves a marker instead of nothing.
-//
-// Identity. The ID of a version is the UUID of its manifest. The object is named by it from its PUT on, the retained row
-// takes it over (keepVersionID), and it stays when a delete makes an older version current again. A row that is named as its
-// manifest is, is a version for S3; every other row has an ID that was minted when it was archived, and stays what it was, history
-// for `zeros3 versions`. So nothing has to say which rows are which, versions keep their IDs in archives and replicas, and
-// a row takes 16 bytes less than one with an ID of its own. What a bucket retained before it kept versions is not shown.
-//
-// Delete marker. A row like others: an empty object of content type versionMarkerType with a manifest of its own, which
-// has the marker's time. It is only ever in the history, never current. All that walks, folds, marks, exports or accounts
-// for retained versions needs to know nothing about markers.
-//
-// Changes, all of them ordinary frames in one commit group (section 7), so many deletes share a barrier:
-//
-//	delete                  the object's row (DELETE), the marker's row (DELETE)
-//	delete a version        a prune frame of its ID
-//	  that is current       PUT of the version below as the root, prune of that one's row; with none or a marker below,
-//	                        DELETE and prune of the version itself
-//	  marker on top         PUT of the version below it, prune of both rows
-//
-// A crash that leaves only the first frame of two (possible only where the group is no publication unit, section 4e) leaves an
-// unacknowledged request half done in a harmless way: an object deleted without a marker, or one that is current and has
-// a row of the same ID, which lists as one version and is deleted as one. The same request completes it.
-//
-// Versions are never dropped by the store itself. `versions prune` and S3 clients that delete by ID do so.
-//
-// Buckets that were never asked are served and stored exactly as before. The feature objectVersionsFeature is recorded before
-// the first such bucket is; builds that do not know it refuse the store. A bucket cannot stop keeping versions: "Suspended" would
-// need objects whose ID is "null", and is refused.
-// =============================================================================
-
-const (
-	objectVersionsFeature = "objectversions"
-	versioningEnabled     = "Enabled"
-	versionMarkerType     = "application/x-zeros3-delete-marker"
-	versionIDHeader       = "X-Amz-Version-Id"
-	versionMarkerHeader   = "X-Amz-Delete-Marker"
-	versionSourceHeader   = "X-Amz-Copy-Source-Version-Id"
-)
-
-var (
-	errNoMarker     = errors.New("versions: the bucket keeps versions, and the delete brought no marker")
-	errDeleteMarker = errors.New("the version is a delete marker")
-)
-
-// versionShown reports whether a retained row is a version for S3 clients.
-func versionShown(e *historyVersionEntry) bool { return e.versionID == e.manifestUUID }
-
-func versionMarker(e *historyVersionEntry) bool {
-	return e.size == 0 && e.contentType == versionMarkerType && versionShown(e)
-}
-
-func versionEntry(e *historyVersionEntry) *objectEntry {
-	return &objectEntry{manifestUUID: e.manifestUUID, manifestSHA256: e.manifestSHA256, size: e.size, etag: e.etag, contentType: e.contentType, seq: e.seq}
-}
-
-// versionNewest is the newest version among rows, nil without one.
-func versionNewest(rows []*historyVersionEntry) *historyVersionEntry {
-	for _, e := range slices.Backward(rows) {
-		if versionShown(e) {
-			return e
-		}
-	}
-	return nil
-}
-
-// keepVersionID names the row p of an object as its manifest is named, unless rows has that version already (it was made
-// current again as it was): then the row stays history of the store only.
-func keepVersionID(p *journalArchivedVersionPayload, rows []*historyVersionEntry) {
-	if versionIndex(rows, p.ManifestUUID, false) < 0 {
-		p.VersionID = p.ManifestUUID
-	}
-}
-
-// versionIndex finds a row by its ID, -1 without one. Rows are in the order of their archiving, and none was archived before its manifest was
-// made, whose time the ID begins with: so the row is looked for from that time on, where it is mostly the first (a key can have very
-// many, and a client that empties it names each). all: elsewhere, too; without it only a clock that went back can hide one.
-func versionIndex(rows []*historyVersionEntry, id string, all bool) int {
-	from := versionMinted(id) - 10
-	lo := sort.Search(len(rows), func(i int) bool { return rows[i].archivedAt.UnixMilli() >= from })
-	is := func(e *historyVersionEntry) bool { return e.versionID == id }
-	if i := slices.IndexFunc(rows[lo:], is); i >= 0 {
-		return lo + i
-	}
-	if all {
-		return slices.IndexFunc(rows[:lo], is)
-	}
-	return -1
-}
-
-// versionMinted is the time in an ID, in Unix milliseconds.
-func versionMinted(id string) int64 {
-	u, _ := nsParseUUID(id)
-	return int64(binary.BigEndian.Uint64(u[:]) >> 16)
-}
-
-// archivedIn is archivedVersionPayload for an object of b that is overwritten. Held: mu.
-func (s *Store) archivedIn(b *bucketEntry, key string, cur *objectEntry) (*journalArchivedVersionPayload, error) {
-	p := archivedVersionPayload(cur, historyReasonOverwritten)
-	if b.versions {
-		rows, err := s.histFind(b.name, key)
-		if err != nil {
-			return nil, fmt.Errorf("commit: reading history: %w", err)
-		}
-		keepVersionID(p, rows)
-	}
-	return p, nil
-}
-
-// keepsVersions reports whether S3 clients see the versions of a bucket.
-func (s *Store) keepsVersions(bucket string) bool {
-	if !s.anyVersions.Load() {
-		return false
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	b := s.buckets[bucket]
-	return b != nil && b.versions
-}
-
-// KeepVersions makes the versions of a bucket visible to S3 clients from now on.
-func (s *Store) KeepVersions(bucket string) error {
-	return s.submitSerialMutation(func() error {
-		s.commitMu.Lock()
-		defer s.commitMu.Unlock()
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		b := s.buckets[bucket]
-		if b == nil {
-			return errNoSuchBucket
-		}
-		if err := s.ownFenced(bucket); err != nil || b.versions {
-			return err
-		}
-		// Prune frames need their format too: later deletes must not have to raise it.
-		if err := cmp.Or(s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectVersionsFeature)); err != nil {
-			return err
-		}
-		payload, err := json.Marshal(journalCreateBucketPayload{Bucket: bucket, CreatedAt: b.createdAt, Versioning: versioningEnabled})
-		if err != nil {
-			return err
-		}
-		seq, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload)
-		if err != nil {
-			return err
-		}
-		b.versions, b.since = true, seq
-		s.anyVersions.Store(true)
-		s.nsMetadataDebtApplied()
-		return nil
-	})
-}
-
-// versionsLeft reports whether S3 clients still see a version or marker in a bucket without objects. Held: mu.
-func (s *Store) versionsLeft(bucket string) (bool, error) {
-	lo := nsKey(bucket, "")
-	v, release, err := s.nsHistoryView(lo)
-	if err != nil {
-		return false, err
-	}
-	defer release()
-	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
-		l, err := v.value()
-		if err != nil {
-			return false, s.ns.fail(err)
-		}
-		if versionNewest(l) != nil {
-			return true, nil
-		}
-	}
-	return false, s.ns.fail(v.err)
-}
-
-// takesMarker: a delete by a client. Restores and owners move rows as they are.
-func (r *rootCommitReq) takesMarker() bool {
-	return r.deleteRoot && r.row == nil && !r.restore && !r.owner
-}
-
-// stageMarkers prepares the markers that deletes in buckets with versions leave. Their manifests are written with the group.
-func (s *Store) stageMarkers(reqs []*rootCommitReq) {
-	last, keeps := "", false
-	for _, r := range reqs {
-		if !r.takesMarker() || r.version != "" || r.marker != nil {
-			continue
-		}
-		if r.bucket != last {
-			last, keeps = r.bucket, s.keepsVersions(r.bucket)
-		}
-		if !keeps {
-			continue
-		}
-		empty := md5.Sum(nil) //nolint:gosec // an S3 ETag
-		man := buildManifestV1FromRefs(nil, 0, sha256.Sum256(nil), hex.EncodeToString(empty[:]), versionMarkerType, nil)
-		r.op.stamp(&man, operationRoot)
-		var id string
-		var sum [32]byte
-		var ok bool
-		var recs []segRecord
-		if s.txnOn() {
-			id, sum, recs, ok, r.markerErr = s.prepareDeferred(man, nil)
-		}
-		if r.markerErr == nil && !ok {
-			id, sum, r.markerErr = s.publishManifest(man)
-		}
-		if r.markerErr == nil {
-			r.seg = append(r.seg, recs...)
-			r.marker = &objectEntry{manifestUUID: id, manifestSHA256: sum, etag: man.ETag, contentType: man.ContentType}
-		}
-	}
-}
-
-// versionChange is what a delete does to a key of a bucket with versions, resolved before its frames are written.
-type versionChange struct {
-	ck      string
-	root    bool // the key's root changes, to set
-	set     *objectEntry
-	extends *objectEntry // the root that set replaces without a row
-	rows    []*historyVersionEntry
-	own     bool                   // rows is of this group alone, until it is applied
-	added   []*historyVersionEntry // of rows; the i-th is of the i-th frame
-	gone    [][32]byte             // manifests of the versions that went
-	recs    []journalFrameIn
-}
-
-// planVersionDelete resolves r, a delete of key's object or of one version. nil: nothing to do. own: rows was made by an earlier change
-// of this group, and nobody else has it. Held: mu and commitMu.
-func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*historyVersionEntry, own bool, budget *budgetTx) (*versionChange, error) {
-	c := &versionChange{ck: nsKey(r.bucket, r.key), rows: rows}
-	deleted := func(e *objectEntry) error {
-		p := archivedVersionPayload(e, historyReasonDeleted)
-		keepVersionID(p, c.rows)
-		h, err := s.histPrepare(r.bucket, r.key, p, c.rows, true)
-		if err != nil {
-			return err
-		}
-		payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *p})
-		c.rows, c.added = h.list, append(c.added, h.e)
-		c.recs = append(c.recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
-		return err
-	}
-	if r.version == "" {
-		if r.marker == nil {
-			return nil, cmp.Or(r.markerErr, errNoMarker)
-		}
-		if cur != nil {
-			if err := deleted(cur); err != nil {
-				return nil, err
-			}
-			c.root = true
-			budget.plan(r.bucket, r.key, budgetVec{budBytes: -cur.size, budObjects: -1}, false, nil, true)
-		}
-		return c, deleted(r.marker)
-	}
-
-	top := versionNewest(rows)
-	isCur := cur != nil && cur.manifestUUID == r.version
-	drop := []string{}
-	var out []*historyVersionEntry
-	take := func(i int) {
-		if i < 0 {
-			return
-		}
-		out, drop = append(out, c.rows[i]), append(drop, c.rows[i].versionID)
-		if !own {
-			c.rows, own = slices.Clone(c.rows), true
-		}
-		c.rows = slices.Delete(c.rows, i, i+1)
-	}
-	take(versionIndex(rows, r.version, !isCur))
-	var bytes budgetVec
-	switch {
-	case isCur:
-		c.root = true
-		bytes[budRetained] -= cur.size
-	case len(out) == 0:
-		return nil, nil // S3 calls that a success
-	default:
-		bytes[budRetained] -= out[0].size
-		r.gone = versionMarker(out[0])
-		c.root = cur == nil && r.gone && out[0] == top
-	}
-	if c.root {
-		if below := versionNewest(c.rows); below != nil && !versionMarker(below) {
-			// It is current again, as the same version.
-			c.set, c.extends = versionEntry(below), cur
-			payload, err := s.marshalJournalPut(journalPutPayloadV2{Bucket: r.bucket, Key: r.key, ManifestUUID: below.manifestUUID,
-				Size: below.size, ETag: below.etag, ContentType: below.contentType, VersionID: below.manifestUUID}, below.manifestSHA256)
-			if err != nil {
-				return nil, err
-			}
-			c.recs = append(c.recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
-			take(versionIndex(c.rows, below.versionID, true))
-			out = slices.DeleteFunc(out, func(e *historyVersionEntry) bool { return e == below })
-			bytes[budBytes] += below.size
-			bytes[budObjects]++
-		} else if cur != nil {
-			// Out through the history, so that every frame is one that a journal has had before.
-			if err := deleted(cur); err != nil {
-				return nil, err
-			}
-			last := c.added[0]
-			c.added, c.rows = nil, c.rows[:len(c.rows)-1]
-			drop = append(drop, last.versionID)
-		}
-		if cur != nil {
-			bytes[budBytes] -= cur.size
-			bytes[budObjects]--
-			out = append(out, &historyVersionEntry{manifestSHA256: cur.manifestSHA256})
-		}
-	}
-	if len(drop) > 0 {
-		p := journalPruneHistoryPayload{Entries: []journalPruneHistoryEntry{{Bucket: r.bucket, Key: r.key, VersionIDs: drop}}}
-		if err := validatePruneHistoryPayload(p); err != nil {
-			return nil, err
-		}
-		payload, err := json.Marshal(p)
-		if err != nil {
-			return nil, err
-		}
-		c.recs = append(c.recs, journalFrameIn{recType: recordTypePruneHistory, payload: payload})
-	}
-	for _, e := range out { // a hidden row may name the manifest still; then it is only cached no more
-		c.gone = append(c.gone, e.manifestSHA256)
-	}
-	c.own = own
-	budget.plan(r.bucket, r.key, bytes, true, nil, true)
-	return c, nil
-}
-
-// apply makes the change visible; seq is of its first frame. Held: mu.
-func (c *versionChange) apply(s *Store, r *rootCommitReq, existed bool, seq uint64) {
-	for i, e := range c.added {
-		e.seq = seq + uint64(i)
-	}
-	if c.root {
-		if c.set != nil {
-			c.set.seq = seq
-		}
-		s.objSetCK(r.bucket, c.ck, c.set, existed)
-		s.superseded.add(c.extends)
-	}
-	s.histSetCK(c.ck, c.rows)
-	if len(c.gone) > 0 {
-		st := s.packSnap()
-		for _, sum := range c.gone {
-			s.retired.note(sum)
-			if loc, ok := st.lookup(sum); ok && st.packs[loc.pack].tier == tierCold {
-				s.offloadRootsEpoch.Add(1)
-			}
-		}
-		if q := s.optQ.Load(); q != nil {
-			q.notePrune(c.ck)
-		}
-	}
-	r.applied = true
-}
-
-// objectVersion finds the version id of a key in a bucket that keeps versions.
-func (s *Store) objectVersion(bucket, key, id string) (e *objectEntry, marker bool, err error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if b := s.buckets[bucket]; b == nil {
-		return nil, false, errNoSuchBucket
-	} else if !b.versions {
-		return nil, false, errNoSuchVersion
-	}
-	cur, err := s.objFind(bucket, key)
-	if err != nil {
-		return nil, false, err
-	}
-	if cur != nil && cur.manifestUUID == id {
-		return cur, false, nil
-	}
-	rows, payload, disk, err := s.histSourceCK(nsKey(bucket, key))
-	if err != nil {
-		return nil, false, err
-	}
-	var h *historyVersionEntry
-	if disk {
-		if h, err = s.ns.hist.g.decodeHistoryPoint(payload, id); err != nil {
-			return nil, false, s.ns.fail(err)
-		}
-	} else if i := versionIndex(rows, id, true); i >= 0 {
-		h = rows[i]
-	}
-	if h == nil || !versionShown(h) {
-		return nil, false, errNoSuchVersion
-	}
-	return versionEntry(h), versionMarker(h), nil
-}
-
-// versionMarkerOf is the ID of the delete marker that a key without an object ends in, "" without one.
-func (s *Store) versionMarkerOf(bucket, key string) string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if rows, err := s.histFind(bucket, key); err == nil {
-		if e := versionNewest(rows); e != nil && versionMarker(e) {
-			return e.versionID
-		}
-	}
-	return ""
-}
-
-// lookupServed is lookupObject for a GET or HEAD, which may name a version, and says in the headers which one it is.
-func (srv *Server) lookupServed(w http.ResponseWriter, r *http.Request, bucket, key string) (*objectEntry, error) {
-	s := srv.store
-	if !s.keepsVersions(bucket) {
-		return s.lookupObject(bucket, key)
-	}
-	h := w.Header()
-	if id := r.URL.Query().Get("versionId"); id != "" {
-		e, marker, err := s.objectVersion(bucket, key, id)
-		if err != nil {
-			return nil, err
-		}
-		h.Set(versionIDHeader, id)
-		if marker {
-			h.Set(versionMarkerHeader, "true")
-			h.Set("Allow", "DELETE")
-			if at, err := s.manifestCreatedAt(e, nil); err == nil {
-				h.Set("Last-Modified", at.UTC().Format(http.TimeFormat))
-			}
-			return nil, errDeleteMarker
-		}
-		return e, nil
-	}
-	e, err := s.lookupObject(bucket, key)
-	if err == nil {
-		h.Set(versionIDHeader, e.manifestUUID)
-	} else if errors.Is(err, errNoSuchKey) {
-		if id := s.versionMarkerOf(bucket, key); id != "" {
-			h.Set(versionIDHeader, id)
-			h.Set(versionMarkerHeader, "true")
-		}
-	}
-	return e, err
-}
-
-// lookupSource is lookupObject for the source of a copy.
-func (s *Store) lookupSource(bucket, key, version string) (*objectEntry, error) {
-	if version == "" {
-		return s.lookupObject(bucket, key)
-	}
-	e, marker, err := s.objectVersion(bucket, key, version)
-	if err == nil && marker {
-		err = errDeleteMarker
-	}
-	return e, err
-}
-
-// setVersion tells a client the ID of the version that its request wrote. One that was committed before the bucket kept versions
-// has none, even if the bucket does by now: it may have been replaced in between.
-func (srv *Server) setVersion(w http.ResponseWriter, bucket string, e *objectEntry) {
-	s := srv.store
-	if !s.anyVersions.Load() || e.manifestUUID == "" {
-		return
-	}
-	s.mu.Lock()
-	b := s.buckets[bucket]
-	ok := b != nil && b.versions && e.seq > b.since
-	s.mu.Unlock()
-	if ok {
-		w.Header().Set(versionIDHeader, e.manifestUUID)
-	}
-}
-
-// setReceiptVersion is setVersion for a repeated request.
-func (srv *Server) setReceiptVersion(w http.ResponseWriter, bucket, key string, rec *operationReceipt) {
-	if srv.store.keepsVersions(bucket) {
-		if _, _, err := srv.store.objectVersion(bucket, key, rec.uuid); err == nil {
-			w.Header().Set(versionIDHeader, rec.uuid)
-		}
-	}
-}
-
-// parseCopySourceVersion is parseCopySource for a source that may name a version.
-func parseCopySourceVersion(raw string) (bucket, key, version string, err error) {
-	if i := strings.IndexByte(raw, '?'); i >= 0 {
-		if v, ok := strings.CutPrefix(raw[i+1:], "versionId="); ok && v != "" && !strings.ContainsAny(v, "&=?") {
-			raw, version = raw[:i], v
-		}
-	}
-	bucket, key, err = parseCopySource(raw)
-	return bucket, key, version, err
-}
-
-// versionQuery takes from a request's query what only a bucket with versions understands. What is left is refused as ever.
-func (srv *Server) versionQuery(method, bucket, key string, q url.Values) (version string, op string) {
-	if key == "" {
-		for _, name := range []string{"versioning", "versions"} {
-			if _, ok := q[name]; ok && (method == http.MethodGet || method == http.MethodPut && name == "versioning") && srv.store.HeadBucket(bucket) == nil {
-				delete(q, name)
-				return "", name
-			}
-		}
-		return "", ""
-	}
-	if v := q["versionId"]; len(v) == 1 && v[0] != "" && !q.Has("uploadId") && !q.Has("partNumber") &&
-		(method == http.MethodGet || method == http.MethodHead || method == http.MethodDelete) && srv.store.keepsVersions(bucket) {
-		delete(q, "versionId")
-		return v[0], ""
-	}
-	return "", ""
-}
-
-func (srv *Server) handleBucketVersioning(w http.ResponseWriter, r *http.Request, bucket, rawPath string, check payloadCheck) {
-	if r.Method == http.MethodGet {
-		b := append([]byte(xml.Header), `<VersioningConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`...)
-		if srv.store.keepsVersions(bucket) {
-			b = xmlAppendElem(b, "Status", versioningEnabled)
-		}
-		writeXMLBody(w, http.StatusOK, append(b, "</VersioningConfiguration>"...))
-		return
-	}
-	body, ok := readBufferedBodyLimit(w, r, rawPath, check, 16<<10)
-	if !ok {
-		return
-	}
-	var req struct {
-		XMLName   xml.Name `xml:"VersioningConfiguration"`
-		Status    string   `xml:"Status"`
-		MfaDelete string   `xml:"MfaDelete"`
-	}
-	if err := xml.Unmarshal(body, &req); err != nil {
-		writeS3Error(w, "MalformedXML", "the VersioningConfiguration could not be parsed", rawPath)
-		return
-	}
-	switch {
-	case req.MfaDelete != "" && req.MfaDelete != "Disabled":
-		writeS3Error(w, "NotImplemented", "MFA delete is not supported by ZeroS3", rawPath)
-	case req.Status == "Suspended":
-		writeS3Error(w, "NotImplemented", "ZeroS3 cannot suspend versioning; the bucket is as it was", rawPath)
-	case req.Status != versioningEnabled:
-		writeS3Error(w, "IllegalVersioningConfigurationException", "Status must be Enabled", rawPath)
-	default:
-		if err := srv.store.KeepVersions(bucket); err != nil {
-			writeBucketOrInternalError(w, err, rawPath)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-		fireTestHook(hookAfterAck)
-	}
-}
-
-// deleteVersion deletes one version for good.
-func (srv *Server) deleteVersion(w http.ResponseWriter, r *http.Request, bucket, key, version string) {
-	if len(r.Header.Values(operationIDHeader)) > 0 {
-		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for the deletion of a version, which can be repeated as it is", "/"+bucket+"/"+key)
-		return
-	}
-	req := &rootCommitReq{bucket: bucket, key: key, deleteRoot: true, version: version}
-	srv.store.submitRootCommit(req)
-	if errors.Is(req.err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
-		req = &rootCommitReq{bucket: bucket, key: key, deleteRoot: true, version: version}
-		srv.store.submitRootCommit(req)
-	}
-	if req.err != nil {
-		writeBucketOrInternalError(w, req.err, "/"+bucket+"/"+key)
-		return
-	}
-	w.Header().Set(versionIDHeader, version)
-	if req.gone {
-		w.Header().Set(versionMarkerHeader, "true")
-	}
-	w.WriteHeader(http.StatusNoContent)
-	fireTestHook(hookAfterAck)
-}
-
-// ---- ListObjectVersions ----
-
-type listedVersion struct {
-	key            string
-	e              *objectEntry
-	latest, marker bool
-	prefix         bool // key is a common prefix
-}
-
-type listVersionsPage struct {
-	items     []listedVersion
-	truncated bool
-}
-
-// listVersions is one page of the versions below prefix, by key and then from the newest. It starts behind the version idMarker of
-// keyMarker, or behind all of them. Like ListObjectsV2 it is a consistent view of one moment.
-func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker string, maxKeys int) (page listVersionsPage, versions bool, err error) {
-	lo := nsKey(bucket, prefix)
-	from := lo
-	if keyMarker != "" {
-		from = max(lo, nsKey(bucket, keyMarker))
-		if group, ok := listGroup(keyMarker, prefix, delimiter); ok {
-			end := nsPrefixEnd(group)
-			if from = nsKey(bucket, end); end == "" {
-				from = "\xff" // behind every key
-			}
-		}
-	}
-	s.mu.Lock()
-	b := s.buckets[bucket]
-	if b == nil {
-		s.mu.Unlock()
-		return page, false, errNoSuchBucket
-	}
-	versions = b.versions
-	objs, release, err := s.nsObjectView(from)
-	var hist *nsView[[]*historyVersionEntry]
-	if err == nil {
-		defer release()
-		if versions {
-			if hist, release, err = s.nsHistoryView(from); err == nil {
-				defer release()
-			}
-		}
-	}
-	s.mu.Unlock()
-	if err != nil || maxKeys <= 0 {
-		return page, versions, err
-	}
-	below := []byte(lo)
-	haveObj := objs.next() && bytes.HasPrefix(objs.key, below)
-	haveHist := hist != nil && hist.next() && bytes.HasPrefix(hist.key, below)
-	lastGroup, grouped := "", false
-	for !page.truncated && (haveObj || haveHist) {
-		order := 0 // which of the views is at the next key
-		if !haveHist {
-			order = -1
-		} else if !haveObj {
-			order = 1
-		} else {
-			order = bytes.Compare(objs.key, hist.key)
-		}
-		var cur *objectEntry
-		var rows []*historyVersionEntry
-		var key string
-		if order <= 0 {
-			key = string(objs.key[len(bucket)+1:])
-			if cur, err = objs.value(); err != nil {
-				return page, versions, s.nsFailed(err)
-			}
-		}
-		if order >= 0 {
-			key = string(hist.key[len(bucket)+1:])
-			if rows, err = hist.value(); err != nil {
-				return page, versions, s.nsFailed(err)
-			}
-		}
-		add := func(v listedVersion) {
-			if page.truncated = len(page.items) == maxKeys; !page.truncated {
-				page.items = append(page.items, v)
-			}
-		}
-		if group, ok := listGroup(key, prefix, delimiter); ok {
-			if (cur != nil || versionNewest(rows) != nil) && !(grouped && group == lastGroup) {
-				add(listedVersion{key: group, prefix: true})
-				lastGroup, grouped = group, true
-			}
-		} else if key != keyMarker || idMarker != "" {
-			id, newest, behind := "", versionNewest(rows), int64(math.MaxInt64)
-			if cur != nil {
-				id, newest = cur.manifestUUID, nil
-			}
-			if key == keyMarker {
-				if id == idMarker || !versions {
-					cur = nil
-				} else if i := versionIndex(rows, idMarker, true); i >= 0 {
-					rows, cur = rows[:i], nil
-				} else { // deleted since, as by a client that lists in order to delete: go on with what is not younger
-					behind = versionMinted(idMarker)
-				}
-			}
-			if cur != nil && versionMinted(id) <= behind {
-				add(listedVersion{key: key, e: cur, latest: true})
-			}
-			for _, e := range slices.Backward(rows) {
-				if page.truncated {
-					break
-				}
-				if versionShown(e) && e.versionID != id && versionMinted(e.versionID) <= behind {
-					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e)})
-				}
-			}
-		}
-		if order <= 0 {
-			haveObj = objs.next() && bytes.HasPrefix(objs.key, below)
-		}
-		if order >= 0 {
-			haveHist = hist.next() && bytes.HasPrefix(hist.key, below)
-		}
-	}
-	err = objs.err
-	if hist != nil {
-		err = cmp.Or(err, hist.err)
-	}
-	return page, versions, s.nsFailed(err)
-}
-
-func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery string) {
-	res := "/" + bucket
-	_, prefix, delimiter, _, encoding, maxKeys, err := parseListObjectsV2Query(rawQuery)
-	if err != nil {
-		writeS3Error(w, "InvalidArgument", err.Error(), res)
-		return
-	}
-	q, _ := url.ParseQuery(rawQuery)
-	keyMarker, idMarker := q.Get("key-marker"), q.Get("version-id-marker")
-	if idMarker != "" && keyMarker == "" {
-		writeS3Error(w, "InvalidArgument", "a version-id marker cannot be specified without a key marker", res)
-		return
-	}
-	page, versions, err := srv.store.listVersions(bucket, prefix, delimiter, keyMarker, idMarker, maxKeys)
-	if err != nil {
-		writeBucketOrInternalError(w, err, res)
-		return
-	}
-	id := func(v *listedVersion) string {
-		if !versions {
-			return "null"
-		}
-		return v.e.manifestUUID
-	}
-	urlKeys := encoding == "url"
-	b := append(make([]byte, 0, 1024+len(page.items)*360), xml.Header+`<ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`...)
-	b = xmlAppendElem(b, "Name", bucket)
-	b = xmlAppendListKey(b, "Prefix", prefix, urlKeys)
-	b = xmlAppendListKey(b, "KeyMarker", keyMarker, urlKeys)
-	b = xmlAppendElem(b, "VersionIdMarker", idMarker)
-	if n := len(page.items); page.truncated && n > 0 {
-		last := &page.items[n-1]
-		b = xmlAppendListKey(b, "NextKeyMarker", last.key, urlKeys)
-		if !last.prefix {
-			b = xmlAppendElem(b, "NextVersionIdMarker", id(last))
-		}
-	}
-	b = xmlAppendInt(b, "MaxKeys", int64(maxKeys))
-	if delimiter != "" {
-		b = xmlAppendListKey(b, "Delimiter", delimiter, urlKeys)
-	}
-	if encoding != "" {
-		b = xmlAppendElem(b, "EncodingType", encoding)
-	}
-	b = xmlAppendBool(b, "IsTruncated", page.truncated)
-	h := &packHandles{fds: &srv.store.fds, scratch: true}
-	defer func() {
-		h.close()
-		h.buf, h.out = nil, nil
-	}()
-	for i := range page.items {
-		v := &page.items[i]
-		if v.prefix {
-			continue
-		}
-		at, err := srv.store.manifestCreatedAt(v.e, h)
-		if err != nil {
-			writeInternalError(w, err, res)
-			return
-		}
-		name := "Version"
-		if v.marker {
-			name = "DeleteMarker"
-		}
-		b = append(append(append(b, '<'), name...), '>')
-		b = xmlAppendListKey(b, "Key", v.key, urlKeys)
-		b = xmlAppendElem(b, "VersionId", id(v))
-		b = xmlAppendBool(b, "IsLatest", v.latest)
-		b = append(appendISO8601(append(b, "<LastModified>"...), at), "</LastModified>"...)
-		if !v.marker {
-			b = xmlAppendInt(xmlAppendETag(b, v.e.etag), "Size", v.e.size)
-			b = append(b, "<StorageClass>STANDARD</StorageClass>"...)
-		}
-		b = append(append(append(b, "</"...), name...), '>')
-	}
-	for i := range page.items {
-		if v := &page.items[i]; v.prefix {
-			b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", v.key, urlKeys), "</CommonPrefixes>"...)
-		}
-	}
-	writeXMLBody(w, http.StatusOK, append(b, "</ListVersionsResult>"...))
-}
-
-// =============================================================================
 // 16zr. Restore while the store serves (`archive import -endpoint`, `bundle import -endpoint`, DF191)
 //
 // Bundles and archives went into a store only while nothing else had it open. So one lost bucket cost everybody's
@@ -240188,6 +239406,802 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 		dest, ok := online()
 		return rootTransferConfig{Dest: dest, Workers: *workers, WireMbit: *wire}, ok
 	}
+}
+
+// =============================================================================
+// 16zs. Object versions for S3 clients (DF196)
+//
+// The store has always retained what an overwrite, a completed upload or a delete replaces (section 7c). A bucket whose
+// owner asks for it (PutBucketVersioning, Enabled) shows those states to S3 clients as versions: they are listed, read, copied and
+// deleted by ID, and a delete leaves a marker instead of nothing.
+//
+// Identity. The ID of a version is the UUID of its manifest. The object is named by it from its PUT on, the retained row
+// takes it over (keepVersionID), and it stays when a delete makes an older version current again. A row that is named as its
+// manifest is, is a version for S3; every other row has an ID that was minted when it was archived, and stays what it was, history
+// for `zeros3 versions`. So nothing has to say which rows are which, versions keep their IDs in archives and replicas, and
+// a row takes 16 bytes less than one with an ID of its own. What a bucket retained before it kept versions is not shown.
+//
+// Delete marker. A row like others: an empty object of content type versionMarkerType with a manifest of its own, which
+// has the marker's time. It is only ever in the history, never current. All that walks, folds, marks, exports or accounts
+// for retained versions needs to know nothing about markers.
+//
+// Changes, all of them ordinary frames in one commit group (section 7), so many deletes share a barrier:
+//
+//	delete                  the object's row (DELETE), the marker's row (DELETE)
+//	delete a version        a prune frame of its ID
+//	  that is current       PUT of the version below as the root, prune of that one's row; with none or a marker below,
+//	                        DELETE and prune of the version itself
+//	  marker on top         PUT of the version below it, prune of both rows
+//
+// A crash that leaves only the first frame of two (possible only where the group is no publication unit, section 4e) leaves an
+// unacknowledged request half done in a harmless way: an object deleted without a marker, or one that is current and has
+// a row of the same ID, which lists as one version and is deleted as one. The same request completes it.
+//
+// Versions are never dropped by the store itself. `versions prune` and S3 clients that delete by ID do so.
+//
+// Buckets that were never asked are served and stored exactly as before. The feature objectVersionsFeature is recorded before
+// the first such bucket is; builds that do not know it refuse the store. A bucket cannot stop keeping versions: "Suspended" would
+// need objects whose ID is "null", and is refused.
+// =============================================================================
+
+const (
+	objectVersionsFeature = "objectversions"
+	versioningEnabled     = "Enabled"
+	versionMarkerType     = "application/x-zeros3-delete-marker"
+	versionIDHeader       = "X-Amz-Version-Id"
+	versionMarkerHeader   = "X-Amz-Delete-Marker"
+	versionSourceHeader   = "X-Amz-Copy-Source-Version-Id"
+)
+
+var (
+	errNoMarker     = errors.New("versions: the bucket keeps versions, and the delete brought no marker")
+	errDeleteMarker = errors.New("the version is a delete marker")
+)
+
+// versionShown reports whether a retained row is a version for S3 clients.
+func versionShown(e *historyVersionEntry) bool { return e.versionID == e.manifestUUID }
+
+func versionMarker(e *historyVersionEntry) bool {
+	return e.size == 0 && e.contentType == versionMarkerType && versionShown(e)
+}
+
+func versionEntry(e *historyVersionEntry) *objectEntry {
+	return &objectEntry{manifestUUID: e.manifestUUID, manifestSHA256: e.manifestSHA256, size: e.size, etag: e.etag, contentType: e.contentType, seq: e.seq}
+}
+
+// versionNewest is the newest version among rows, nil without one.
+func versionNewest(rows []*historyVersionEntry) *historyVersionEntry {
+	for _, e := range slices.Backward(rows) {
+		if versionShown(e) {
+			return e
+		}
+	}
+	return nil
+}
+
+// keepVersionID names the row p of an object as its manifest is named, unless rows has that version already (it was made
+// current again as it was): then the row stays history of the store only.
+func keepVersionID(p *journalArchivedVersionPayload, rows []*historyVersionEntry) {
+	if versionIndex(rows, p.ManifestUUID, false) < 0 {
+		p.VersionID = p.ManifestUUID
+	}
+}
+
+// versionIndex finds a row by its ID, -1 without one. Rows are in the order of their archiving, and none was archived before its manifest was
+// made, whose time the ID begins with: so the row is looked for from that time on, where it is mostly the first (a key can have very
+// many, and a client that empties it names each). all: elsewhere, too; without it only a clock that went back can hide one.
+func versionIndex(rows []*historyVersionEntry, id string, all bool) int {
+	from := versionMinted(id) - 10
+	lo := sort.Search(len(rows), func(i int) bool { return rows[i].archivedAt.UnixMilli() >= from })
+	is := func(e *historyVersionEntry) bool { return e.versionID == id }
+	if i := slices.IndexFunc(rows[lo:], is); i >= 0 {
+		return lo + i
+	}
+	if all {
+		return slices.IndexFunc(rows[:lo], is)
+	}
+	return -1
+}
+
+// versionMinted is the time in an ID, in Unix milliseconds.
+func versionMinted(id string) int64 {
+	u, _ := nsParseUUID(id)
+	return int64(binary.BigEndian.Uint64(u[:]) >> 16)
+}
+
+// archivedIn is archivedVersionPayload for an object of b that is overwritten. Held: mu.
+func (s *Store) archivedIn(b *bucketEntry, key string, cur *objectEntry) (*journalArchivedVersionPayload, error) {
+	p := archivedVersionPayload(cur, historyReasonOverwritten)
+	if b.versions {
+		rows, err := s.histFind(b.name, key)
+		if err != nil {
+			return nil, fmt.Errorf("commit: reading history: %w", err)
+		}
+		keepVersionID(p, rows)
+	}
+	return p, nil
+}
+
+// keepsVersions reports whether S3 clients see the versions of a bucket.
+func (s *Store) keepsVersions(bucket string) bool {
+	if !s.anyVersions.Load() {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := s.buckets[bucket]
+	return b != nil && b.versions
+}
+
+// KeepVersions makes the versions of a bucket visible to S3 clients from now on.
+func (s *Store) KeepVersions(bucket string) error {
+	return s.submitSerialMutation(func() error {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		b := s.buckets[bucket]
+		if b == nil {
+			return errNoSuchBucket
+		}
+		if err := s.ownFenced(bucket); err != nil || b.versions {
+			return err
+		}
+		// Prune frames need their format too: later deletes must not have to raise it.
+		if err := cmp.Or(s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectVersionsFeature)); err != nil {
+			return err
+		}
+		payload, err := json.Marshal(journalCreateBucketPayload{Bucket: bucket, CreatedAt: b.createdAt, Versioning: versioningEnabled})
+		if err != nil {
+			return err
+		}
+		seq, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload)
+		if err != nil {
+			return err
+		}
+		b.versions, b.since = true, seq
+		s.anyVersions.Store(true)
+		s.nsMetadataDebtApplied()
+		return nil
+	})
+}
+
+// versionsLeft reports whether S3 clients still see a version or marker in a bucket without objects. Held: mu.
+func (s *Store) versionsLeft(bucket string) (bool, error) {
+	lo := nsKey(bucket, "")
+	v, release, err := s.nsHistoryView(lo)
+	if err != nil {
+		return false, err
+	}
+	defer release()
+	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+		l, err := v.value()
+		if err != nil {
+			return false, s.ns.fail(err)
+		}
+		if versionNewest(l) != nil {
+			return true, nil
+		}
+	}
+	return false, s.ns.fail(v.err)
+}
+
+// takesMarker: a delete by a client. Restores and owners move rows as they are.
+func (r *rootCommitReq) takesMarker() bool {
+	return r.deleteRoot && r.row == nil && !r.restore && !r.owner
+}
+
+// stageMarkers prepares the markers that deletes in buckets with versions leave. Their manifests are written with the group.
+func (s *Store) stageMarkers(reqs []*rootCommitReq) {
+	last, keeps := "", false
+	for _, r := range reqs {
+		if !r.takesMarker() || r.version != "" || r.marker != nil {
+			continue
+		}
+		if r.bucket != last {
+			last, keeps = r.bucket, s.keepsVersions(r.bucket)
+		}
+		if !keeps {
+			continue
+		}
+		empty := md5.Sum(nil) //nolint:gosec // an S3 ETag
+		man := buildManifestV1FromRefs(nil, 0, sha256.Sum256(nil), hex.EncodeToString(empty[:]), versionMarkerType, nil)
+		r.op.stamp(&man, operationRoot)
+		var id string
+		var sum [32]byte
+		var ok bool
+		var recs []segRecord
+		if s.txnOn() {
+			id, sum, recs, ok, r.markerErr = s.prepareDeferred(man, nil)
+		}
+		if r.markerErr == nil && !ok {
+			id, sum, r.markerErr = s.publishManifest(man)
+		}
+		if r.markerErr == nil {
+			r.seg = append(r.seg, recs...)
+			r.marker = &objectEntry{manifestUUID: id, manifestSHA256: sum, etag: man.ETag, contentType: man.ContentType}
+		}
+	}
+}
+
+// versionChange is what a delete does to a key of a bucket with versions, resolved before its frames are written.
+type versionChange struct {
+	ck      string
+	root    bool // the key's root changes, to set
+	set     *objectEntry
+	extends *objectEntry // the root that set replaces without a row
+	rows    []*historyVersionEntry
+	own     bool                   // rows is of this group alone, until it is applied
+	added   []*historyVersionEntry // of rows; the i-th is of the i-th frame
+	gone    [][32]byte             // manifests of the versions that went
+	recs    []journalFrameIn
+}
+
+// planVersionDelete resolves r, a delete of key's object or of one version. nil: nothing to do. own: rows was made by an earlier change
+// of this group, and nobody else has it. Held: mu and commitMu.
+func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*historyVersionEntry, own bool, budget *budgetTx) (_ *versionChange, err error) {
+	c := &versionChange{ck: nsKey(r.bucket, r.key), rows: rows}
+	deleted := func(e *objectEntry) error {
+		p := archivedVersionPayload(e, historyReasonDeleted)
+		keepVersionID(p, c.rows)
+		h, err := s.histPrepare(r.bucket, r.key, p, c.rows, true)
+		if err != nil {
+			return err
+		}
+		payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *p})
+		c.rows, c.added = h.list, append(c.added, h.e)
+		c.recs = append(c.recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
+		return err
+	}
+	if r.version == "" {
+		if r.marker == nil {
+			return nil, cmp.Or(r.markerErr, errNoMarker)
+		}
+		if cur != nil {
+			if err := deleted(cur); err != nil {
+				return nil, err
+			}
+			c.root = true
+			budget.plan(r.bucket, r.key, budgetVec{budBytes: -cur.size, budObjects: -1}, false, nil, true)
+		}
+		return c, deleted(r.marker)
+	}
+
+	top := versionNewest(rows)
+	isCur := cur != nil && cur.manifestUUID == r.version
+	drop := []string{}
+	var out []*historyVersionEntry
+	var taken []int
+	shared := own
+	defer func() {
+		if err != nil && shared { // the changes of this group before this one stand
+			for n, i := range slices.Backward(taken) {
+				c.rows = slices.Insert(c.rows, i, out[n])
+			}
+		}
+	}()
+	take := func(i int) {
+		if i < 0 {
+			return
+		}
+		taken = append(taken, i)
+		out, drop = append(out, c.rows[i]), append(drop, c.rows[i].versionID)
+		if !own {
+			c.rows, own = slices.Clone(c.rows), true
+		}
+		c.rows = slices.Delete(c.rows, i, i+1)
+	}
+	if i := versionIndex(rows, r.version, !isCur); i >= 0 && versionShown(rows[i]) {
+		take(i)
+	}
+	var bytes budgetVec
+	switch {
+	case isCur:
+		c.root = true
+		bytes[budRetained] -= cur.size
+	case len(out) == 0:
+		return nil, nil // S3 calls that a success
+	default:
+		bytes[budRetained] -= out[0].size
+		r.gone = versionMarker(out[0])
+		c.root = cur == nil && r.gone && out[0] == top
+	}
+	if c.root {
+		if below := versionNewest(c.rows); below != nil && !versionMarker(below) {
+			// It is current again, as the same version.
+			c.set, c.extends = versionEntry(below), cur
+			payload, err := s.marshalJournalPut(journalPutPayloadV2{Bucket: r.bucket, Key: r.key, ManifestUUID: below.manifestUUID,
+				Size: below.size, ETag: below.etag, ContentType: below.contentType, VersionID: below.manifestUUID}, below.manifestSHA256)
+			if err != nil {
+				return nil, err
+			}
+			c.recs = append(c.recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
+			take(versionIndex(c.rows, below.versionID, true))
+			bytes[budBytes] += below.size
+			bytes[budObjects]++
+		} else if cur != nil {
+			// Out through the history, so that every frame is one that a journal has had before.
+			if err := deleted(cur); err != nil {
+				return nil, err
+			}
+			last := c.added[0]
+			c.added, c.rows = nil, c.rows[:len(c.rows)-1]
+			drop = append(drop, last.versionID)
+		}
+		if cur != nil {
+			bytes[budBytes] -= cur.size
+			bytes[budObjects]--
+			out = append(out, &historyVersionEntry{manifestSHA256: cur.manifestSHA256})
+		}
+	}
+	if len(drop) > 0 {
+		p := journalPruneHistoryPayload{Entries: []journalPruneHistoryEntry{{Bucket: r.bucket, Key: r.key, VersionIDs: drop}}}
+		if err := validatePruneHistoryPayload(p); err != nil {
+			return nil, err
+		}
+		payload, err := json.Marshal(p)
+		if err != nil {
+			return nil, err
+		}
+		c.recs = append(c.recs, journalFrameIn{recType: recordTypePruneHistory, payload: payload})
+	}
+	for _, e := range out { // a hidden row may name the manifest still; then it is only cached no more
+		if c.set == nil || e.manifestSHA256 != c.set.manifestSHA256 {
+			c.gone = append(c.gone, e.manifestSHA256)
+		}
+	}
+	c.own = own
+	budget.plan(r.bucket, r.key, bytes, true, nil, true)
+	return c, nil
+}
+
+// apply makes the change visible; seq is of its first frame. Held: mu.
+func (c *versionChange) apply(s *Store, r *rootCommitReq, existed bool, seq uint64) {
+	for i, e := range c.added {
+		e.seq = seq + uint64(i)
+	}
+	if c.root {
+		if c.set != nil {
+			c.set.seq = seq
+		}
+		s.objSetCK(r.bucket, c.ck, c.set, existed)
+		s.superseded.add(c.extends)
+	}
+	s.histSetCK(c.ck, c.rows)
+	if len(c.gone) > 0 {
+		st := s.packSnap()
+		for _, sum := range c.gone {
+			s.retired.note(sum)
+			if loc, ok := st.lookup(sum); ok && st.packs[loc.pack].tier == tierCold {
+				s.offloadRootsEpoch.Add(1)
+			}
+		}
+		if q := s.optQ.Load(); q != nil {
+			q.notePrune(c.ck)
+		}
+	}
+	r.applied = true
+}
+
+// objectVersion finds the version id of a key in a bucket that keeps versions.
+func (s *Store) objectVersion(bucket, key, id string) (e *objectEntry, marker bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if b := s.buckets[bucket]; b == nil {
+		return nil, false, errNoSuchBucket
+	} else if !b.versions {
+		return nil, false, errNoSuchVersion
+	}
+	cur, err := s.objFind(bucket, key)
+	if err != nil {
+		return nil, false, err
+	}
+	if cur != nil && cur.manifestUUID == id {
+		return cur, false, nil
+	}
+	rows, payload, disk, err := s.histSourceCK(nsKey(bucket, key))
+	if err != nil {
+		return nil, false, err
+	}
+	var h *historyVersionEntry
+	if disk {
+		if h, err = s.ns.hist.g.decodeHistoryPoint(payload, id); err != nil {
+			return nil, false, s.ns.fail(err)
+		}
+	} else if i := versionIndex(rows, id, true); i >= 0 {
+		h = rows[i]
+	}
+	if h == nil || !versionShown(h) {
+		return nil, false, errNoSuchVersion
+	}
+	return versionEntry(h), versionMarker(h), nil
+}
+
+// versionMarkerOf is the ID of the delete marker that a key without an object ends in, "" without one.
+func (s *Store) versionMarkerOf(bucket, key string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if rows, err := s.histFind(bucket, key); err == nil {
+		if e := versionNewest(rows); e != nil && versionMarker(e) {
+			return e.versionID
+		}
+	}
+	return ""
+}
+
+// lookupServed is lookupObject for a GET or HEAD, which may name a version, and says in the headers which one it is.
+func (srv *Server) lookupServed(w http.ResponseWriter, r *http.Request, bucket, key string) (*objectEntry, error) {
+	s := srv.store
+	if !s.keepsVersions(bucket) {
+		return s.lookupObject(bucket, key)
+	}
+	h := w.Header()
+	if id := r.URL.Query().Get("versionId"); id != "" {
+		e, marker, err := s.objectVersion(bucket, key, id)
+		if err != nil {
+			return nil, err
+		}
+		h.Set(versionIDHeader, id)
+		if marker {
+			h.Set(versionMarkerHeader, "true")
+			h.Set("Allow", "DELETE")
+			if at, err := s.manifestCreatedAt(e, nil); err == nil {
+				h.Set("Last-Modified", at.UTC().Format(http.TimeFormat))
+			}
+			return nil, errDeleteMarker
+		}
+		return e, nil
+	}
+	e, err := s.lookupObject(bucket, key)
+	if err == nil {
+		h.Set(versionIDHeader, e.manifestUUID)
+	} else if errors.Is(err, errNoSuchKey) {
+		if id := s.versionMarkerOf(bucket, key); id != "" {
+			h.Set(versionIDHeader, id)
+			h.Set(versionMarkerHeader, "true")
+		}
+	}
+	return e, err
+}
+
+// lookupSource is lookupObject for the source of a copy.
+func (s *Store) lookupSource(bucket, key, version string) (*objectEntry, error) {
+	if version == "" {
+		return s.lookupObject(bucket, key)
+	}
+	e, marker, err := s.objectVersion(bucket, key, version)
+	if err == nil && marker {
+		err = errDeleteMarker
+	}
+	return e, err
+}
+
+// setVersion tells a client the ID of the version that its request wrote. One that was committed before the bucket kept versions
+// has none, even if the bucket does by now: it may have been replaced in between.
+func (srv *Server) setVersion(w http.ResponseWriter, bucket string, e *objectEntry) {
+	s := srv.store
+	if !s.anyVersions.Load() || e.manifestUUID == "" {
+		return
+	}
+	s.mu.Lock()
+	b := s.buckets[bucket]
+	ok := b != nil && b.versions && e.seq > b.since
+	s.mu.Unlock()
+	if ok {
+		w.Header().Set(versionIDHeader, e.manifestUUID)
+	}
+}
+
+// setReceiptVersion is setVersion for a repeated request.
+func (srv *Server) setReceiptVersion(w http.ResponseWriter, bucket, key string, rec *operationReceipt) {
+	if srv.store.keepsVersions(bucket) {
+		if _, _, err := srv.store.objectVersion(bucket, key, rec.uuid); err == nil {
+			w.Header().Set(versionIDHeader, rec.uuid)
+		}
+	}
+}
+
+// parseCopySourceVersion is parseCopySource for a source that may name a version.
+func parseCopySourceVersion(raw string) (bucket, key, version string, err error) {
+	if i := strings.IndexByte(raw, '?'); i >= 0 {
+		if v, ok := strings.CutPrefix(raw[i+1:], "versionId="); ok && v != "" && !strings.ContainsAny(v, "&=?") {
+			raw, version = raw[:i], v
+		}
+	}
+	bucket, key, err = parseCopySource(raw)
+	return bucket, key, version, err
+}
+
+// versionQuery takes from a request's query what only a bucket with versions understands. What is left is refused as ever.
+func (srv *Server) versionQuery(method, bucket, key string, q url.Values) (version string, op string) {
+	if key == "" {
+		for _, name := range []string{"versioning", "versions"} {
+			if _, ok := q[name]; ok && (method == http.MethodGet || method == http.MethodPut && name == "versioning") && srv.store.HeadBucket(bucket) == nil {
+				delete(q, name)
+				return "", name
+			}
+		}
+		return "", ""
+	}
+	if v := q["versionId"]; len(v) == 1 && v[0] != "" && !q.Has("uploadId") && !q.Has("partNumber") &&
+		(method == http.MethodGet || method == http.MethodHead || method == http.MethodDelete) && srv.store.keepsVersions(bucket) {
+		delete(q, "versionId")
+		return v[0], ""
+	}
+	return "", ""
+}
+
+func (srv *Server) handleBucketVersioning(w http.ResponseWriter, r *http.Request, bucket, rawPath string, check payloadCheck) {
+	if r.Method == http.MethodGet {
+		b := append([]byte(xml.Header), `<VersioningConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`...)
+		if srv.store.keepsVersions(bucket) {
+			b = xmlAppendElem(b, "Status", versioningEnabled)
+		}
+		writeXMLBody(w, http.StatusOK, append(b, "</VersioningConfiguration>"...))
+		return
+	}
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, 16<<10)
+	if !ok {
+		return
+	}
+	var req struct {
+		XMLName   xml.Name `xml:"VersioningConfiguration"`
+		Status    string   `xml:"Status"`
+		MfaDelete string   `xml:"MfaDelete"`
+	}
+	if err := xml.Unmarshal(body, &req); err != nil {
+		writeS3Error(w, "MalformedXML", "the VersioningConfiguration could not be parsed", rawPath)
+		return
+	}
+	switch {
+	case req.MfaDelete != "" && req.MfaDelete != "Disabled":
+		writeS3Error(w, "NotImplemented", "MFA delete is not supported by ZeroS3", rawPath)
+	case req.Status == "Suspended":
+		writeS3Error(w, "NotImplemented", "ZeroS3 cannot suspend versioning; the bucket is as it was", rawPath)
+	case req.Status != versioningEnabled:
+		writeS3Error(w, "IllegalVersioningConfigurationException", "Status must be Enabled", rawPath)
+	default:
+		if err := srv.store.KeepVersions(bucket); err != nil {
+			writeBucketOrInternalError(w, err, rawPath)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		fireTestHook(hookAfterAck)
+	}
+}
+
+// deleteVersion deletes one version for good.
+func (srv *Server) deleteVersion(w http.ResponseWriter, r *http.Request, bucket, key, version string) {
+	if len(r.Header.Values(operationIDHeader)) > 0 {
+		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for the deletion of a version, which can be repeated as it is", "/"+bucket+"/"+key)
+		return
+	}
+	req := &rootCommitReq{bucket: bucket, key: key, deleteRoot: true, version: version}
+	srv.store.submitRootCommit(req)
+	if errors.Is(req.err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
+		req = &rootCommitReq{bucket: bucket, key: key, deleteRoot: true, version: version}
+		srv.store.submitRootCommit(req)
+	}
+	if req.err != nil {
+		writeBucketOrInternalError(w, req.err, "/"+bucket+"/"+key)
+		return
+	}
+	w.Header().Set(versionIDHeader, version)
+	if req.gone {
+		w.Header().Set(versionMarkerHeader, "true")
+	}
+	w.WriteHeader(http.StatusNoContent)
+	fireTestHook(hookAfterAck)
+}
+
+// ---- ListObjectVersions ----
+
+type listedVersion struct {
+	key            string
+	e              *objectEntry
+	latest, marker bool
+	prefix         bool // key is a common prefix
+}
+
+type listVersionsPage struct {
+	items     []listedVersion
+	truncated bool
+}
+
+// listVersions is one page of the versions below prefix, by key and then from the newest. It starts behind the version idMarker of
+// keyMarker, or behind all of them. Like ListObjectsV2 it is a consistent view of one moment.
+func (s *Store) listVersions(bucket, prefix, delimiter, keyMarker, idMarker string, maxKeys int) (page listVersionsPage, versions bool, err error) {
+	lo := nsKey(bucket, prefix)
+	from := lo
+	if keyMarker != "" {
+		from = max(lo, nsKey(bucket, keyMarker))
+		if group, ok := listGroup(keyMarker, prefix, delimiter); ok {
+			end := nsPrefixEnd(group)
+			if from = nsKey(bucket, end); end == "" {
+				from = "\xff" // behind every key
+			}
+		}
+	}
+	s.mu.Lock()
+	b := s.buckets[bucket]
+	if b == nil {
+		s.mu.Unlock()
+		return page, false, errNoSuchBucket
+	}
+	versions = b.versions
+	objs, release, err := s.nsObjectView(from)
+	var hist *nsView[[]*historyVersionEntry]
+	if err == nil {
+		defer release()
+		if versions {
+			if hist, release, err = s.nsHistoryView(from); err == nil {
+				defer release()
+			}
+		}
+	}
+	s.mu.Unlock()
+	if err != nil || maxKeys <= 0 {
+		return page, versions, err
+	}
+	below := []byte(lo)
+	haveObj := objs.next() && bytes.HasPrefix(objs.key, below)
+	haveHist := hist != nil && hist.next() && bytes.HasPrefix(hist.key, below)
+	lastGroup, grouped := "", false
+	for !page.truncated && (haveObj || haveHist) {
+		order := 0 // which of the views is at the next key
+		if !haveHist {
+			order = -1
+		} else if !haveObj {
+			order = 1
+		} else {
+			order = bytes.Compare(objs.key, hist.key)
+		}
+		var cur *objectEntry
+		var rows []*historyVersionEntry
+		var key string
+		if order <= 0 {
+			key = string(objs.key[len(bucket)+1:])
+			if cur, err = objs.value(); err != nil {
+				return page, versions, s.nsFailed(err)
+			}
+		}
+		if order >= 0 {
+			key = string(hist.key[len(bucket)+1:])
+			if rows, err = hist.value(); err != nil {
+				return page, versions, s.nsFailed(err)
+			}
+		}
+		add := func(v listedVersion) {
+			if page.truncated = len(page.items) == maxKeys; !page.truncated {
+				page.items = append(page.items, v)
+			}
+		}
+		if group, ok := listGroup(key, prefix, delimiter); ok {
+			if (cur != nil || versionNewest(rows) != nil) && !(grouped && group == lastGroup) {
+				add(listedVersion{key: group, prefix: true})
+				lastGroup, grouped = group, true
+			}
+		} else if key != keyMarker || idMarker != "" {
+			id, newest, behind := "", versionNewest(rows), int64(math.MaxInt64)
+			if cur != nil {
+				id, newest = cur.manifestUUID, nil
+			}
+			if key == keyMarker {
+				if id == idMarker || !versions {
+					cur = nil
+				} else if i := versionIndex(rows, idMarker, true); i >= 0 {
+					rows, cur = rows[:i], nil
+				} else { // deleted since, as by a client that lists in order to delete: go on with what is not younger
+					behind = versionMinted(idMarker)
+				}
+			}
+			if cur != nil && versionMinted(id) <= behind {
+				add(listedVersion{key: key, e: cur, latest: true})
+			}
+			for _, e := range slices.Backward(rows) {
+				if page.truncated {
+					break
+				}
+				if versionShown(e) && e.versionID != id && versionMinted(e.versionID) <= behind {
+					add(listedVersion{key: key, e: versionEntry(e), marker: versionMarker(e), latest: e == newest && versionMarker(e)})
+				}
+			}
+		}
+		if order <= 0 {
+			haveObj = objs.next() && bytes.HasPrefix(objs.key, below)
+		}
+		if order >= 0 {
+			haveHist = hist.next() && bytes.HasPrefix(hist.key, below)
+		}
+	}
+	err = objs.err
+	if hist != nil {
+		err = cmp.Or(err, hist.err)
+	}
+	return page, versions, s.nsFailed(err)
+}
+
+func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery string) {
+	res := "/" + bucket
+	_, prefix, delimiter, _, encoding, maxKeys, err := parseListObjectsV2Query(rawQuery)
+	if err != nil {
+		writeS3Error(w, "InvalidArgument", err.Error(), res)
+		return
+	}
+	q, _ := url.ParseQuery(rawQuery)
+	keyMarker, idMarker := q.Get("key-marker"), q.Get("version-id-marker")
+	if idMarker != "" && keyMarker == "" {
+		writeS3Error(w, "InvalidArgument", "a version-id marker cannot be specified without a key marker", res)
+		return
+	}
+	page, versions, err := srv.store.listVersions(bucket, prefix, delimiter, keyMarker, idMarker, maxKeys)
+	if err != nil {
+		writeBucketOrInternalError(w, err, res)
+		return
+	}
+	id := func(v *listedVersion) string {
+		if !versions {
+			return "null"
+		}
+		return v.e.manifestUUID
+	}
+	urlKeys := encoding == "url"
+	b := append(make([]byte, 0, 1024+len(page.items)*360), xml.Header+`<ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`...)
+	b = xmlAppendElem(b, "Name", bucket)
+	b = xmlAppendListKey(b, "Prefix", prefix, urlKeys)
+	b = xmlAppendListKey(b, "KeyMarker", keyMarker, urlKeys)
+	b = xmlAppendElem(b, "VersionIdMarker", idMarker)
+	if n := len(page.items); page.truncated && n > 0 {
+		last := &page.items[n-1]
+		b = xmlAppendListKey(b, "NextKeyMarker", last.key, urlKeys)
+		if !last.prefix {
+			b = xmlAppendElem(b, "NextVersionIdMarker", id(last))
+		}
+	}
+	b = xmlAppendInt(b, "MaxKeys", int64(maxKeys))
+	if delimiter != "" {
+		b = xmlAppendListKey(b, "Delimiter", delimiter, urlKeys)
+	}
+	if encoding != "" {
+		b = xmlAppendElem(b, "EncodingType", encoding)
+	}
+	b = xmlAppendBool(b, "IsTruncated", page.truncated)
+	h := &packHandles{fds: &srv.store.fds, scratch: true}
+	defer func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}()
+	for i := range page.items {
+		v := &page.items[i]
+		if v.prefix {
+			continue
+		}
+		at, err := srv.store.manifestCreatedAt(v.e, h)
+		if err != nil {
+			writeInternalError(w, err, res)
+			return
+		}
+		name := "Version"
+		if v.marker {
+			name = "DeleteMarker"
+		}
+		b = append(append(append(b, '<'), name...), '>')
+		b = xmlAppendListKey(b, "Key", v.key, urlKeys)
+		b = xmlAppendElem(b, "VersionId", id(v))
+		b = xmlAppendBool(b, "IsLatest", v.latest)
+		b = append(appendISO8601(append(b, "<LastModified>"...), at), "</LastModified>"...)
+		if !v.marker {
+			b = xmlAppendInt(xmlAppendETag(b, v.e.etag), "Size", v.e.size)
+			b = append(b, "<StorageClass>STANDARD</StorageClass>"...)
+		}
+		b = append(append(append(b, "</"...), name...), '>')
+	}
+	for i := range page.items {
+		if v := &page.items[i]; v.prefix {
+			b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", v.key, urlKeys), "</CommonPrefixes>"...)
+		}
+	}
+	writeXMLBody(w, http.StatusOK, append(b, "</ListVersionsResult>"...))
 }
 
 // =============================================================================

@@ -154,6 +154,7 @@ understand a required format must refuse the store instead of guessing.
 | Metadata generation | 1 | DF156, in the domains of a protection set: `<set>/meta/gen-<seq>.zpg` (sealed JSON root), metadata packs as set files beside it, table pieces `ZPT1`. `PROTECT.json` is version 2 where they are kept, which builds before DF156 refuse; version 1 keeps packs only. No store feature: no reader of the store needs them |
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
 | Transaction | 1 | journal frames of type 14, `ZJT1`: changes of many objects that count once the last part is read (DF188, feature `objecttxn`, from the first transaction on) |
+| Object versions | 1 | no record of its own: `versioning` in a bucket's creation record, repeated when it begins to keep versions for S3 clients, and history rows whose version ID is their manifest's UUID; a delete marker is such a row of an empty object of type `application/x-zeros3-delete-marker`. Store feature `objectversions` (DF196) |
 | Snapshot catalog | 1 | root `ZSCR` over map nodes `ZSN1`, which are CAS records (DF182, feature `snapcatalogs`; new stores, from 32 objects; `ZEROS3_SNAPSHOT_CATALOGS=off\|on`); its portable form is the descriptor |
 | Full snapshot bundle | 1 | `.zs3b`, magic `ZS3BNDL1` |
 | Delta snapshot bundle | 1 | `.zs3d`, magic `ZS3DLTA1` |

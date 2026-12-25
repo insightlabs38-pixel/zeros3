@@ -1,7 +1,7 @@
 # DF196 state
 
 - Status: ACTIVE (contributor slot 1; group DF196-DF199; DF199 integrates and qualifies).
-- Owner token: df196-f2c0799b427b. Lease until 2026-12-26T00:21:40Z.
+- Owner token: df196-f2c0799b427b. Lease until 2026-12-26T01:07:32Z.
 - Baseline pin: research/next 4493ff8df4b14060fd37820a410437efd07f589e (DF192-DF195 COMPLETE and INTEGRATED, all leases released), engine blob e687561ede6df4cdab74ffe2b3c47e942ab2922c.
 - Predecessor slot DF192: READY 91bd703f, released, integrated in the pin. No recovery needed.
 - Scope: **object versions for S3 clients** (section 16zs). The pin retains what every overwrite and delete replaces, but no S3 client can list, read, undelete, copy or

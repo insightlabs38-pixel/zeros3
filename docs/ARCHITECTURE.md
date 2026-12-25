@@ -679,8 +679,13 @@ bucket/key -> journal -> immutable manifest -> ordinary CDC chunks      (authori
 Overwrites and deletes can retain the previous object root. History supports
 zero-copy restore and explicit pruning.
 
-History is not the AWS S3 Versioning API. Pruning retires logical roots; GC and
-repack handle physical reclamation separately.
+Pruning retires logical roots; GC and repack handle physical reclamation separately.
+
+A bucket can show its history to S3 clients as object versions (`PutBucketVersioning`, section 16zs). A version's ID is the UUID of its manifest:
+the object has it from its PUT on, its retained row keeps it, and it stays if a delete makes the version current again. A row whose ID is its manifest's is
+a version for S3; rows with an ID of their own are not. A delete marker is a row too, of an empty object with a manifest and content type of its own, so folds, marks,
+archives and accounting need to know nothing of it. Deleting a version is a prune frame, with a PUT frame of the version below where that becomes current,
+in one commit group.
 
 ### Snapshots
 

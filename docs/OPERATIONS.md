@@ -920,6 +920,22 @@ whatever the criteria say, so that a retry finds it. The plan counts such versio
 
 Pruning removes history roots, not chunk bytes.
 
+### Versions for S3 clients
+
+A bucket keeps object versions for S3 clients once one asks for it, for good ([S3_COMPAT](../S3_COMPAT.md#object-versions)):
+
+```sh
+aws --endpoint-url "$URL" s3api put-bucket-versioning --bucket data --versioning-configuration Status=Enabled
+aws --endpoint-url "$URL" s3api list-object-versions --bucket data --prefix set/
+rclone copy --s3-version-at 2026-12-01T00:00:00Z zeros3:data/set ./as-of-december       # a state of the whole prefix
+```
+
+- Nothing expires by itself. `versions prune` and `serve -maintenance-keep-versions N` drop the oldest versions *and delete markers* of every key beyond N (the object itself is
+  not counted); so do clients that delete by version ID, on the running server. Content goes with the next collection or repack.
+- A key can have very many versions, but each overwrite of a key that was not written lately reads its whole list, and so does each page of a listing: 20 ms a page at 40,000 versions.
+- `zeros3 versions` shows delete markers as such. `zeros3 restore` makes a new version, as a copy does.
+- The first such bucket marks the store with `objectversions`: builds before DF196 refuse it, and there is no way back.
+
 ### Garbage collection
 
 Inspect unreachable data:
