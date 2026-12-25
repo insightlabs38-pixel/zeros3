@@ -1,0 +1,183 @@
+=== RUN   TestBacklogPackBlocks970
+=== RUN   TestBacklogPackBlocks970/ELF
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=ELF input=6597984 native=2220697 entries=89 refrecords=0
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=1598395 livepayload=616170 geometricinterior=1339392 runs=59 largest=81920 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=1598395 livepayload=616170 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=1598395 livepayload=616170 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=1759226 livepayload=455339 geometricinterior=1490944 runs=58 largest=81920 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=1759226 livepayload=455339 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=1759226 livepayload=455339 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=1102449 livepayload=1112116 geometricinterior=831488 runs=57 largest=32768 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=1102449 livepayload=1112116 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=1102449 livepayload=1112116 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=936738 livepayload=1277827 geometricinterior=757760 runs=37 largest=57344 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=936738 livepayload=1277827 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=936738 livepayload=1277827 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=1155510 livepayload=1059055 geometricinterior=978944 runs=37 largest=81920 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=1155510 livepayload=1059055 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=1155510 livepayload=1059055 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=511163 livepayload=1703402 geometricinterior=319488 runs=35 largest=16384 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=511163 livepayload=1703402 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=511163 livepayload=1703402 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=474288 livepayload=1740277 geometricinterior=380928 runs=18 largest=57344 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=474288 livepayload=1740277 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=474288 livepayload=1740277 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=726639 livepayload=1487926 geometricinterior=638976 runs=19 largest=81920 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=726639 livepayload=1487926 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=726639 livepayload=1487926 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=157520 livepayload=2057045 geometricinterior=57344 runs=13 largest=8192 alignedpadding=181595
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=157520 livepayload=2057045 geometricinterior=0 runs=0 largest=0 alignedpadding=3683675
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=157520 livepayload=2057045 geometricinterior=0 runs=0 largest=0 alignedpadding=91108699
+=== RUN   TestBacklogPackBlocks970/DEX
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=DEX input=5117616 native=2281160 entries=71 refrecords=0
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=1689575 livepayload=586677 geometricinterior=1474560 runs=52 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=1689575 livepayload=586677 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=1689575 livepayload=586677 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=1685366 livepayload=590886 geometricinterior=1470464 runs=52 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=1685366 livepayload=590886 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=1685366 livepayload=590886 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=1235741 livepayload=1040511 geometricinterior=1011712 runs=52 largest=36864 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=1235741 livepayload=1040511 geometricinterior=0 runs=0 largest=0 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=1235741 livepayload=1040511 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=1138789 livepayload=1137463 geometricinterior=1003520 runs=35 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=1138789 livepayload=1137463 geometricinterior=0 runs=0 largest=0 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=1138789 livepayload=1137463 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=1206059 livepayload=1070193 geometricinterior=1064960 runs=34 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=1206059 livepayload=1070193 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=1206059 livepayload=1070193 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=618751 livepayload=1657501 geometricinterior=466944 runs=34 largest=24576 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=618751 livepayload=1657501 geometricinterior=0 runs=0 largest=0 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=618751 livepayload=1657501 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=633846 livepayload=1642406 geometricinterior=577536 runs=17 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=633846 livepayload=1642406 geometricinterior=0 runs=0 largest=0 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=633846 livepayload=1642406 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=770155 livepayload=1506097 geometricinterior=704512 runs=16 largest=86016 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=770155 livepayload=1506097 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=770155 livepayload=1506097 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=208446 livepayload=2067806 geometricinterior=143360 runs=16 largest=12288 alignedpadding=140388
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=208446 livepayload=2067806 geometricinterior=0 runs=0 largest=0 alignedpadding=2638948
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=208446 livepayload=2067806 geometricinterior=0 runs=0 largest=0 alignedpadding=72172644
+=== RUN   TestBacklogPackBlocks970/Go
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=Go input=5825365 native=1693444 entries=63 refrecords=0
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=1310422 livepayload=378658 geometricinterior=1114112 runs=44 largest=77824 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=1310422 livepayload=378658 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=1310422 livepayload=378658 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=1271250 livepayload=417830 geometricinterior=1073152 runs=45 largest=77824 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=1271250 livepayload=417830 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=1271250 livepayload=417830 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=843073 livepayload=846007 geometricinterior=634880 runs=44 largest=28672 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=843073 livepayload=846007 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=843073 livepayload=846007 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=865790 livepayload=823290 geometricinterior=737280 runs=29 largest=77824 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=865790 livepayload=823290 geometricinterior=65536 runs=1 largest=65536 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=865790 livepayload=823290 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=762068 livepayload=927012 geometricinterior=630784 runs=30 largest=53248 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=762068 livepayload=927012 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=762068 livepayload=927012 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=406408 livepayload=1282672 geometricinterior=274432 runs=28 largest=16384 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=406408 livepayload=1282672 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=406408 livepayload=1282672 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=382395 livepayload=1306685 geometricinterior=315392 runs=14 largest=53248 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=382395 livepayload=1306685 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=382395 livepayload=1306685 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=341085 livepayload=1347995 geometricinterior=278528 runs=14 largest=53248 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=341085 livepayload=1347995 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=341085 livepayload=1347995 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=117607 livepayload=1571473 geometricinterior=57344 runs=12 largest=8192 alignedpadding=129544
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=117607 livepayload=1571473 geometricinterior=0 runs=0 largest=0 alignedpadding=2701832
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=117607 livepayload=1571473 geometricinterior=0 runs=0 largest=0 alignedpadding=64371208
+=== RUN   TestBacklogPackBlocks970/CLDR
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=CLDR input=8388608 native=402484 entries=63 refrecords=27
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=310267 livepayload=87853 geometricinterior=118784 runs=21 largest=12288 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=310267 livepayload=87853 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=310267 livepayload=87853 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=319142 livepayload=78978 geometricinterior=131072 runs=24 largest=12288 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=319142 livepayload=78978 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=319142 livepayload=78978 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=225599 livepayload=172521 geometricinterior=49152 runs=12 largest=4096 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=225599 livepayload=172521 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=225599 livepayload=172521 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=226480 livepayload=171640 geometricinterior=90112 runs=16 largest=12288 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=226480 livepayload=171640 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=226480 livepayload=171640 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=239648 livepayload=158472 geometricinterior=114688 runs=20 largest=12288 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=239648 livepayload=158472 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=239648 livepayload=158472 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=123799 livepayload=274321 geometricinterior=8192 runs=2 largest=4096 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=123799 livepayload=274321 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=123799 livepayload=274321 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=112541 livepayload=285579 geometricinterior=45056 runs=8 largest=8192 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=112541 livepayload=285579 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=112541 livepayload=285579 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=135463 livepayload=262657 geometricinterior=73728 runs=12 largest=12288 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=135463 livepayload=262657 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=135463 livepayload=262657 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=46016 livepayload=352104 geometricinterior=0 runs=0 largest=0 alignedpadding=154840
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=46016 livepayload=352104 geometricinterior=0 runs=0 largest=0 alignedpadding=3730648
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=46016 livepayload=352104 geometricinterior=0 runs=0 largest=0 alignedpadding=65662168
+=== RUN   TestBacklogPackBlocks970/APK
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=APK input=8388608 native=3060506 entries=104 refrecords=0
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=2304263 livepayload=749091 geometricinterior=1970176 runs=73 largest=77824 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=2304263 livepayload=749091 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=2304263 livepayload=749091 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=2340483 livepayload=712871 geometricinterior=2019328 runs=74 largest=77824 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=2340483 livepayload=712871 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=2340483 livepayload=712871 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=1591170 livepayload=1462184 geometricinterior=1269760 runs=73 largest=36864 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=1591170 livepayload=1462184 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=1591170 livepayload=1462184 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=1603734 livepayload=1449620 geometricinterior=1368064 runs=49 largest=77824 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=1603734 livepayload=1449620 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=1603734 livepayload=1449620 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=1487455 livepayload=1565899 geometricinterior=1273856 runs=48 largest=77824 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=1487455 livepayload=1565899 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=1487455 livepayload=1565899 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=746385 livepayload=2306969 geometricinterior=528384 runs=47 largest=20480 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=746385 livepayload=2306969 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=746385 livepayload=2306969 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=891625 livepayload=2161729 geometricinterior=778240 runs=24 largest=77824 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=891625 livepayload=2161729 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=891625 livepayload=2161729 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=697944 livepayload=2355410 geometricinterior=589824 runs=24 largest=49152 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=697944 livepayload=2355410 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=697944 livepayload=2355410 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=258710 livepayload=2794644 geometricinterior=135168 runs=21 largest=12288 alignedpadding=207062
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=258710 livepayload=2794644 geometricinterior=0 runs=0 largest=0 alignedpadding=4155606
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=258710 livepayload=2794644 geometricinterior=0 runs=0 largest=0 alignedpadding=105998550
+=== RUN   TestBacklogPackBlocks970/LAZ
+    zeros3_backlog_packblocks970_test.go:97: blocks970 corpus=LAZ input=8388608 native=8397528 entries=130 refrecords=0
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=4096 deadpayload=6201913 livepayload=2186695 geometricinterior=5804032 runs=98 largest=139264 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=65536 deadpayload=6201913 livepayload=2186695 geometricinterior=1572864 runs=22 largest=131072 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=25 block=1048576 deadpayload=6201913 livepayload=2186695 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=4096 deadpayload=6340012 livepayload=2048596 geometricinterior=5943296 runs=97 largest=135168 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=65536 deadpayload=6340012 livepayload=2048596 geometricinterior=1507328 runs=22 largest=131072 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=25 block=1048576 deadpayload=6340012 livepayload=2048596 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=4096 deadpayload=4853079 livepayload=3535529 geometricinterior=4456448 runs=97 largest=77824 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=65536 deadpayload=4853079 livepayload=3535529 geometricinterior=458752 runs=7 largest=65536 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=25 block=1048576 deadpayload=4853079 livepayload=3535529 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=4096 deadpayload=4205547 livepayload=4183061 geometricinterior=3948544 runs=65 largest=135168 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=65536 deadpayload=4205547 livepayload=4183061 geometricinterior=1179648 runs=17 largest=131072 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=50 block=1048576 deadpayload=4205547 livepayload=4183061 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=4096 deadpayload=4276928 livepayload=4111680 geometricinterior=4009984 runs=65 largest=126976 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=65536 deadpayload=4276928 livepayload=4111680 geometricinterior=917504 runs=14 largest=65536 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=50 block=1048576 deadpayload=4276928 livepayload=4111680 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=4096 deadpayload=2507070 livepayload=5881538 geometricinterior=2248704 runs=65 largest=61440 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=65536 deadpayload=2507070 livepayload=5881538 geometricinterior=0 runs=0 largest=0 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=50 block=1048576 deadpayload=2507070 livepayload=5881538 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=4096 deadpayload=2017084 livepayload=6371524 geometricinterior=1908736 runs=32 largest=131072 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=65536 deadpayload=2017084 livepayload=6371524 geometricinterior=524288 runs=7 largest=131072 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=striped keep=75 block=1048576 deadpayload=2017084 livepayload=6371524 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=4096 deadpayload=2048914 livepayload=6339694 geometricinterior=1916928 runs=32 largest=126976 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=65536 deadpayload=2048914 livepayload=6339694 geometricinterior=458752 runs=7 largest=65536 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=clustered keep=75 block=1048576 deadpayload=2048914 livepayload=6339694 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=4096 deadpayload=868378 livepayload=7520230 geometricinterior=741376 runs=32 largest=36864 alignedpadding=266240
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=65536 deadpayload=868378 livepayload=7520230 geometricinterior=0 runs=0 largest=0 alignedpadding=4718592
+    zeros3_backlog_packblocks970_test.go:149: blocks970 mode=large-live keep=75 block=1048576 deadpayload=868378 livepayload=7520230 geometricinterior=0 runs=0 largest=0 alignedpadding=127926272
+--- PASS: TestBacklogPackBlocks970 (7.75s)
+    --- PASS: TestBacklogPackBlocks970/ELF (1.91s)
+    --- PASS: TestBacklogPackBlocks970/DEX (0.99s)
+    --- PASS: TestBacklogPackBlocks970/Go (1.98s)
+    --- PASS: TestBacklogPackBlocks970/CLDR (0.73s)
+    --- PASS: TestBacklogPackBlocks970/APK (1.97s)
+    --- PASS: TestBacklogPackBlocks970/LAZ (0.16s)
+PASS

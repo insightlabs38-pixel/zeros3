@@ -1,0 +1,37 @@
+=== RUN   TestBacklogLifeGrain976
+    zeros3_backlog_lifegrain976_test.go:227: source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 bytes=5513744
+    zeros3_backlog_lifegrain976_test.go:227: source=rg-14.1.1.elf sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 bytes=6597984
+    zeros3_backlog_lifegrain976_test.go:227: source=4.0.8.tgz sha=7a2f8d03989fd12d5aee64a3195dc0dd10127a512064b035093124b45872d03c bytes=9943352
+    zeros3_backlog_lifegrain976_test.go:227: source=p4096-0.sqlite sha=e1cc47f084e1f62d97cd900ed44f3abe2f609c31922d83c06a7ceeb28ff9860c bytes=3178496
+=== RUN   TestBacklogLifeGrain976/false
+    zeros3_backlog_lifegrain976_test.go:350: native_trace drift=false records=548 epochs=21 resurrected=0
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=65536 packs=506 bytes=25243568 allocated=26710016 conservative_allocated_byte_epochs=124702720 dead_payload_byte_epochs=2367116 mixed_live_one_step_carry_sum=2397287
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=65536 packs=496 bytes=25242768 allocated=26738688 conservative_allocated_byte_epochs=124776448 dead_payload_byte_epochs=2215989 mixed_live_one_step_carry_sum=2524518
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=65536 packs=504 bytes=25243408 allocated=26738688 conservative_allocated_byte_epochs=123777024 dead_payload_byte_epochs=1319093 mixed_live_one_step_carry_sum=1172103
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=262144 packs=121 bytes=25212768 allocated=25554944 conservative_allocated_byte_epochs=179884032 dead_payload_byte_epochs=61977892 mixed_live_one_step_carry_sum=57570395
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=262144 packs=144 bytes=25214608 allocated=25624576 conservative_allocated_byte_epochs=165171200 dead_payload_byte_epochs=47026802 mixed_live_one_step_carry_sum=43348690
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=262144 packs=145 bytes=25214688 allocated=25628672 conservative_allocated_byte_epochs=154443776 dead_payload_byte_epochs=36589304 mixed_live_one_step_carry_sum=30529519
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=524288 packs=60 bytes=25207888 allocated=25391104 conservative_allocated_byte_epochs=209809408 dead_payload_byte_epochs=92749788 mixed_live_one_step_carry_sum=71492397
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=524288 packs=96 bytes=25210768 allocated=25489408 conservative_allocated_byte_epochs=179912704 dead_payload_byte_epochs=62533211 mixed_live_one_step_carry_sum=43712089
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=524288 packs=86 bytes=25209968 allocated=25473024 conservative_allocated_byte_epochs=172924928 dead_payload_byte_epochs=55847469 mixed_live_one_step_carry_sum=35464958
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=2097152 packs=24 bytes=25205008 allocated=25255936 conservative_allocated_byte_epochs=225730560 dead_payload_byte_epochs=109841700 mixed_live_one_step_carry_sum=88608036
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=2097152 packs=48 bytes=25206928 allocated=25362432 conservative_allocated_byte_epochs=181764096 dead_payload_byte_epochs=65142784 mixed_live_one_step_carry_sum=52297728
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=2097152 packs=48 bytes=25206928 allocated=25362432 conservative_allocated_byte_epochs=175841280 dead_payload_byte_epochs=59375616 mixed_live_one_step_carry_sum=39976960
+=== RUN   TestBacklogLifeGrain976/true
+    zeros3_backlog_lifegrain976_test.go:350: native_trace drift=true records=548 epochs=21 resurrected=0
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=65536 packs=506 bytes=25243568 allocated=26710016 conservative_allocated_byte_epochs=124805120 dead_payload_byte_epochs=2583051 mixed_live_one_step_carry_sum=2352125
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=65536 packs=496 bytes=25242768 allocated=26738688 conservative_allocated_byte_epochs=124637184 dead_payload_byte_epochs=2185999 mixed_live_one_step_carry_sum=1897124
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=65536 packs=509 bytes=25243808 allocated=26742784 conservative_allocated_byte_epochs=123875328 dead_payload_byte_epochs=1515229 mixed_live_one_step_carry_sum=1363653
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=262144 packs=121 bytes=25212768 allocated=25554944 conservative_allocated_byte_epochs=179306496 dead_payload_byte_epochs=61534394 mixed_live_one_step_carry_sum=57809473
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=262144 packs=144 bytes=25214608 allocated=25624576 conservative_allocated_byte_epochs=160583680 dead_payload_byte_epochs=42686313 mixed_live_one_step_carry_sum=41509473
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=262144 packs=145 bytes=25214688 allocated=25632768 conservative_allocated_byte_epochs=162566144 dead_payload_byte_epochs=44691495 mixed_live_one_step_carry_sum=40713026
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=524288 packs=60 bytes=25207888 allocated=25391104 conservative_allocated_byte_epochs=208744448 dead_payload_byte_epochs=91855568 mixed_live_one_step_carry_sum=69942527
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=524288 packs=96 bytes=25210768 allocated=25489408 conservative_allocated_byte_epochs=166354944 dead_payload_byte_epochs=49371336 mixed_live_one_step_carry_sum=44416906
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=524288 packs=85 bytes=25209888 allocated=25464832 conservative_allocated_byte_epochs=172625920 dead_payload_byte_epochs=55730978 mixed_live_one_step_carry_sum=46862464
+    zeros3_backlog_lifegrain976_test.go:352: placement mode=arrival streams=1 target=2097152 packs=24 bytes=25205008 allocated=25255936 conservative_allocated_byte_epochs=225509376 dead_payload_byte_epochs=109766724 mixed_live_one_step_carry_sum=86618460
+    zeros3_backlog_lifegrain976_test.go:353: placement mode=fixed streams=4 target=2097152 packs=48 bytes=25206928 allocated=25362432 conservative_allocated_byte_epochs=170139648 dead_payload_byte_epochs=53739520 mixed_live_one_step_carry_sum=49545216
+    zeros3_backlog_lifegrain976_test.go:354: placement mode=adaptive streams=4 target=2097152 packs=48 bytes=25206928 allocated=25362432 conservative_allocated_byte_epochs=175550464 dead_payload_byte_epochs=59244544 mixed_live_one_step_carry_sum=50593792
+--- PASS: TestBacklogLifeGrain976 (26.50s)
+    --- PASS: TestBacklogLifeGrain976/false (11.84s)
+    --- PASS: TestBacklogLifeGrain976/true (14.62s)
+PASS

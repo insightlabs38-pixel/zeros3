@@ -1,0 +1,22 @@
+=== RUN   TestBacklogSnapCodec971
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=0 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=943 scan=138.999017ms alloc=82446912
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=1 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=943 scan=9.634881ms alloc=888704
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=2 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=943 scan=8.670475ms alloc=888704
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=0 snapshots=16 raw=5976594 wire=5976594 enc_cpu_ns=19169000 enc_wall=13.41139ms enc_alloc=33256864 dec_cpu_ns=6502000 dec_wall=5.456626ms dec_alloc=8989952
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=1 snapshots=16 raw=591893 wire=591893 enc_cpu_ns=11716000 enc_wall=10.625637ms enc_alloc=5711120 dec_cpu_ns=2828000 dec_wall=1.76162ms dec_alloc=4954792
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=2 snapshots=16 raw=5976594 wire=3690533 enc_cpu_ns=809332000 enc_wall=598.33134ms enc_alloc=42458960 dec_cpu_ns=78556000 dec_wall=64.967527ms dec_alloc=23687328
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=3 snapshots=16 raw=591893 wire=308557 enc_cpu_ns=20424000 enc_wall=18.985829ms enc_alloc=7577920 dec_cpu_ns=5525000 dec_wall=5.246573ms dec_alloc=6391672
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=1 snapshots=16 raw=591893 wire=591893 enc_cpu_ns=10710000 enc_wall=9.646398ms enc_alloc=5711120 dec_cpu_ns=2619000 dec_wall=2.610152ms dec_alloc=4954792
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=2 snapshots=16 raw=5976594 wire=3690533 enc_cpu_ns=116760000 enc_wall=81.266236ms enc_alloc=42458960 dec_cpu_ns=57573000 dec_wall=50.10754ms dec_alloc=23687328
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=3 snapshots=16 raw=591893 wire=308557 enc_cpu_ns=18680000 enc_wall=17.346578ms enc_alloc=7573184 dec_cpu_ns=5670000 dec_wall=5.656523ms dec_alloc=6391672
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=0 snapshots=16 raw=5976594 wire=5976594 enc_cpu_ns=27954000 enc_wall=16.965417ms enc_alloc=33256864 dec_cpu_ns=13121000 dec_wall=12.007524ms dec_alloc=8989952
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=2 snapshots=16 raw=5976594 wire=3690533 enc_cpu_ns=87370000 enc_wall=68.298778ms enc_alloc=42458960 dec_cpu_ns=59389000 dec_wall=52.499802ms dec_alloc=23687328
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=3 snapshots=16 raw=591893 wire=308557 enc_cpu_ns=28103000 enc_wall=26.927758ms enc_alloc=7573184 dec_cpu_ns=4479000 dec_wall=4.426395ms dec_alloc=6391672
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=0 snapshots=16 raw=5976594 wire=5976594 enc_cpu_ns=31847000 enc_wall=23.947312ms enc_alloc=33256864 dec_cpu_ns=3996000 dec_wall=3.98618ms dec_alloc=8989952
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=1 snapshots=16 raw=591893 wire=591893 enc_cpu_ns=11570000 enc_wall=10.448024ms enc_alloc=5711120 dec_cpu_ns=1183000 dec_wall=1.179471ms dec_alloc=4954792
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=3 snapshots=16 raw=591893 wire=308557 enc_cpu_ns=21084000 enc_wall=19.931977ms enc_alloc=7573184 dec_cpu_ns=8397000 dec_wall=7.331993ms dec_alloc=6391672
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=0 snapshots=16 raw=5976594 wire=5976594 enc_cpu_ns=66780000 enc_wall=38.766882ms enc_alloc=33256864 dec_cpu_ns=5587000 dec_wall=5.579421ms dec_alloc=8989952
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=1 snapshots=16 raw=591893 wire=591893 enc_cpu_ns=11175000 enc_wall=10.032992ms enc_alloc=5711120 dec_cpu_ns=1057000 dec_wall=1.052639ms dec_alloc=4954792
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=2 snapshots=16 raw=5976594 wire=3690533 enc_cpu_ns=101733000 enc_wall=80.052178ms enc_alloc=42458960 dec_cpu_ns=53851000 dec_wall=48.459054ms dec_alloc=23687328
+--- PASS: TestBacklogSnapCodec971 (9.67s)
+PASS

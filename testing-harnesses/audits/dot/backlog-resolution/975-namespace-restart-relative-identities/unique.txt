@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNSRestart975
+    zeros3_backlog_nsrestart975_fields_test.go:187: ns975 hist=false rows=8192 groups=529 pages=38 payload=573346 rawfield=131072 uuid_restart=96201 etag_global=139266 etag_local_adaptive=131072 global_tags=0 selected_savings=34871 harness_offsets=65536
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=0 alt=false cpu_ns=5628000 wall=4.5421ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=0 alt=true cpu_ns=5130000 wall=5.130167ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=1 alt=true cpu_ns=6395000 wall=5.213825ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=1 alt=false cpu_ns=3912000 wall=3.91378ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=2 alt=false cpu_ns=4087000 wall=4.087554ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=2 alt=true cpu_ns=6213000 wall=6.213785ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=3 alt=true cpu_ns=5097000 wall=4.768321ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=3 alt=false cpu_ns=5864000 wall=4.792659ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=4 alt=false cpu_ns=4340000 wall=4.340926ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=4 alt=true cpu_ns=6438000 wall=5.368217ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=5 alt=true cpu_ns=5368000 wall=5.368649ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=false trial=5 alt=false cpu_ns=4715000 wall=4.684175ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:187: ns975 hist=true rows=2048 groups=130 pages=13 payload=200704 rawfield=32768 uuid_restart=23309 etag_global=34818 etag_local_adaptive=32768 global_tags=0 selected_savings=9459 harness_offsets=16384
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=0 alt=false cpu_ns=5009000 wall=4.975213ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=0 alt=true cpu_ns=5795000 wall=5.785918ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=1 alt=true cpu_ns=6541000 wall=6.541746ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=1 alt=false cpu_ns=4227000 wall=4.187635ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=2 alt=false cpu_ns=3868000 wall=3.868553ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=2 alt=true cpu_ns=4919000 wall=4.8664ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=3 alt=true cpu_ns=4593000 wall=4.593999ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=3 alt=false cpu_ns=5950000 wall=5.9524ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=4 alt=false cpu_ns=4250000 wall=4.25052ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=4 alt=true cpu_ns=6859000 wall=6.824036ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=5 alt=true cpu_ns=5392000 wall=5.393646ms hash=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_nsrestart975_fields_test.go:210: ns975lookup hist=true trial=5 alt=false cpu_ns=4036000 wall=4.036345ms hash=0000000000000000000000000000000000000000000000000000000000000000
+--- PASS: TestBacklogNSRestart975 (0.58s)
+PASS

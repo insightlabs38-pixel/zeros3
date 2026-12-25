@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51687,6 +51687,7 @@
+ 	const flagIn, flagOut scopeFlags = 1, 2
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
++	var treeFlags map[listRef]scopeFlags // request-local, verified expanded prefixes only
+ 	var scanErr error
+ 	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+@@ -51701,7 +51702,31 @@
+ 			res.LogicalCurrentBytes += size
+ 		}
+ 		var prev int64
+-		for i := range m.ends {
++		start := 0
++		if m.expanded && m.tree.n > 0 && m.tree.rows > 0 &&
++			m.tree.rows <= int64(len(m.ends)) && m.ends[m.tree.rows-1] == m.tree.bytes {
++			flag := scopeFlags(flagOut)
++			if inScope {
++				flag = flagIn
++			}
++			done := treeFlags[m.tree]
++			if done&flag != 0 {
++				// The full native scan already validated this manifest's
++				// entire immutable list. Only the idempotent digest/flag
++				// insertion is shared; logical references still count.
++				start, prev = int(m.tree.rows), m.tree.bytes
++				if inScope {
++					res.LogicalChunkReferenceBytes += m.tree.bytes
++					res.LogicalChunkReferenceCount += m.tree.rows
++				}
++			} else if done != 0 || len(treeFlags) < 2048 {
++				if treeFlags == nil {
++					treeFlags = make(map[listRef]scopeFlags)
++				}
++				treeFlags[m.tree] = done | flag
++			}
++		}
++		for i := start; i < len(m.ends); i++ {
+ 			length := m.ends[i] - prev
+ 			prev = m.ends[i]
+ 			idx, isNew := obsTbl.add([32]byte(m.sums[i*32:i*32+32]), length)
+@@ -147173,7 +147198,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "dfb49e8db4a2610ee09c95294ee74efa2952219e5e41cae341a2cbc21d6883c7"
+ 
+ // END rgProducerSource
+ 

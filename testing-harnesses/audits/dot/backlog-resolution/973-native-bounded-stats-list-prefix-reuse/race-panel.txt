@@ -1,0 +1,43 @@
+=== RUN   TestBacklogStatsTree973
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=0 trial=0 roots=708 refs=315190 logical=27128765952 cpu_ns=209737000 wall=162.50523ms alloc=29535208
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=0 trial=1 roots=708 refs=315190 logical=27128765952 cpu_ns=222086000 wall=171.646011ms alloc=29540776
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=1 trial=0 roots=96 refs=154128 logical=13287555072 cpu_ns=199725000 wall=160.500499ms alloc=29526368
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=1 trial=1 roots=96 refs=154128 logical=13287555072 cpu_ns=229937000 wall=173.445019ms alloc=29517704
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=2 trial=0 roots=1 refs=1642 logical=138412032 cpu_ns=231168000 wall=171.596306ms alloc=29534616
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=2 trial=1 roots=1 refs=1642 logical=138412032 cpu_ns=248622000 wall=191.086098ms alloc=29518152
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=3 trial=0 roots=512 refs=512 logical=7680 cpu_ns=198739000 wall=156.578789ms alloc=29525920
+    zeros3_backlog_statstree973_test.go:175: stat973 mode=compare scope=3 trial=1 roots=512 refs=512 logical=7680 cpu_ns=1271668000 wall=1.018916561s alloc=29525336
+--- PASS: TestBacklogStatsTree973 (2.28s)
+=== RUN   TestDF93StatsSnapshotRoots
+=== RUN   TestDF93StatsSnapshotRoots/paged=false
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/loose
+2026/12/24 12:56:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/production
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/loose
+2026/12/24 12:56:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/production
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+--- PASS: TestDF93StatsSnapshotRoots (0.48s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=false (0.24s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/loose (0.13s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/production (0.11s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=true (0.24s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/loose (0.12s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/production (0.11s)
+=== RUN   TestStats_ExactSharingArrangement
+--- PASS: TestStats_ExactSharingArrangement (0.01s)
+=== RUN   TestConcurrency_StatsDuringWrites
+--- PASS: TestConcurrency_StatsDuringWrites (0.33s)
+PASS

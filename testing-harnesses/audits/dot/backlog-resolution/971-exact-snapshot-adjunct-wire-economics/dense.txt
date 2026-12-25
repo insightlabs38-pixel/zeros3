@@ -1,0 +1,22 @@
+=== RUN   TestBacklogSnapCodec971
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=0 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=36 scan=3.923345ms alloc=2274472
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=1 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=36 scan=382.668µs alloc=294736
+    zeros3_backlog_snapcodec971_test.go:159: memo971 trial=2 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=36 scan=1.209491ms alloc=302952
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=0 snapshots=4 raw=186662 wire=186662 enc_cpu_ns=386000 enc_wall=228.405µs enc_alloc=906656 dec_cpu_ns=586000 dec_wall=413.214µs dec_alloc=279072
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=1 snapshots=4 raw=190631 wire=190631 enc_cpu_ns=2468000 enc_wall=1.463029ms enc_alloc=1942480 dec_cpu_ns=203000 dec_wall=199.001µs dec_alloc=410144
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=2 snapshots=4 raw=186662 wire=114404 enc_cpu_ns=3646000 enc_wall=2.77399ms enc_alloc=1982288 dec_cpu_ns=1303000 dec_wall=1.299382ms dec_alloc=761400
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=0 mode=3 snapshots=4 raw=190631 wire=118715 enc_cpu_ns=4030000 enc_wall=3.376134ms enc_alloc=3018112 dec_cpu_ns=1345000 dec_wall=1.340524ms dec_alloc=900512
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=1 snapshots=4 raw=190631 wire=190631 enc_cpu_ns=3421000 enc_wall=2.400745ms enc_alloc=1942480 dec_cpu_ns=192000 dec_wall=188.224µs dec_alloc=410144
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=2 snapshots=4 raw=186662 wire=114404 enc_cpu_ns=2910000 enc_wall=2.190127ms enc_alloc=1982288 dec_cpu_ns=1656000 dec_wall=1.651264ms dec_alloc=761400
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=3 snapshots=4 raw=190631 wire=118715 enc_cpu_ns=3414000 enc_wall=2.885748ms enc_alloc=3018112 dec_cpu_ns=1093000 dec_wall=1.089385ms dec_alloc=900512
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=1 mode=0 snapshots=4 raw=186662 wire=186662 enc_cpu_ns=188000 enc_wall=184.178µs enc_alloc=906656 dec_cpu_ns=136000 dec_wall=111.929µs dec_alloc=279072
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=2 snapshots=4 raw=186662 wire=114404 enc_cpu_ns=4467000 enc_wall=4.637984ms enc_alloc=1982288 dec_cpu_ns=3004000 dec_wall=2.192811ms dec_alloc=761400
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=3 snapshots=4 raw=190631 wire=118715 enc_cpu_ns=4807000 enc_wall=3.678514ms enc_alloc=3018112 dec_cpu_ns=2903000 dec_wall=2.042946ms dec_alloc=900512
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=0 snapshots=4 raw=186662 wire=186662 enc_cpu_ns=286000 enc_wall=247.774µs enc_alloc=906656 dec_cpu_ns=191000 dec_wall=189.656µs dec_alloc=279072
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=2 mode=1 snapshots=4 raw=190631 wire=190631 enc_cpu_ns=1073000 enc_wall=1.067912ms enc_alloc=1942480 dec_cpu_ns=126000 dec_wall=122.746µs dec_alloc=410144
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=3 snapshots=4 raw=190631 wire=118715 enc_cpu_ns=5084000 enc_wall=3.853604ms enc_alloc=3018112 dec_cpu_ns=1179000 dec_wall=1.174484ms dec_alloc=900512
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=0 snapshots=4 raw=186662 wire=186662 enc_cpu_ns=208000 enc_wall=202.946µs enc_alloc=906656 dec_cpu_ns=173000 dec_wall=169.326µs dec_alloc=279072
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=1 snapshots=4 raw=190631 wire=190631 enc_cpu_ns=2084000 enc_wall=1.402998ms enc_alloc=1942480 dec_cpu_ns=173000 dec_wall=168.995µs dec_alloc=410144
+    zeros3_backlog_snapcodec971_wire_test.go:198: codec971 trial=3 mode=2 snapshots=4 raw=186662 wire=114404 enc_cpu_ns=3456000 enc_wall=2.486509ms enc_alloc=1982288 dec_cpu_ns=1107000 dec_wall=1.103436ms dec_alloc=761400
+--- PASS: TestBacklogSnapCodec971 (4.84s)
+PASS
