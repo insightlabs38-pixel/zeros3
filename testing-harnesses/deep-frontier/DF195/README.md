@@ -41,3 +41,25 @@ No format, feature, flag or stored form is new. Reports have `pack_held` and `wa
 - Deltas that earlier builds made stay. A family that grows past 32 MiB is planned whole at that moment, as the pin would have done all along.
 - An explicit `authority optimize` still plans every family, with the costs above.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
+
+## Integration of DF192, DF193 and DF194
+All three were READY on the common pin with released leases: 91bd703f, 30a51f59, 79ccaa5a. Each keeps its own report. Every line a branch added was looked for in the result; what is missing was reconciled as below.
+- **Allocations.** DF192: section 16e2b, `plan-cache/kin`. DF193: 4b7, pack codec 17, feature `packcode`. DF194: pack codec 16, feature `packref3`. DF195: none. All feature lists hold both.
+- **History.** DF192 and DF194 are merged. DF193 is one commit (9a9967b0), equal to a merge in content: its history holds a 5 MB wheel, which stays out of research/next.
+- **Static coder.** DF194 primes it with an anchor and reads columns by codes of the page; DF193 had split the same functions. `lz` and `sequences` now serve both; prices are set in one place.
+- **Nominations and admission.** A slice that borrows contents (DF192) judges them like its own, so a match in a family that its pack holds costs no plan: releases under digest names end 15% below the pin with 13 changes instead of
+  the 119 of DF192 alone. A slice sees at most four relatives, so of a very young family it can still plan one. DF192 marks a base of another family as live; this part's own mark for that was dropped.
+- **Code records stay on.** DF193 left the choice: 5-13% smaller stores of native files, but their cold reads take 1.2-1.9 times as long. `packCode` is the switch in the source.
+
+**Integrated engine against the pin** (held-out families in one store, text, wheels and machine code, all kept, two interleaved runs; raw/integration.txt): **store -10.6% at the end, -9.8% on average, maintenance CPU 0.97, written 0.85.**
+Reads with the packs' anchors and pages in memory: 4 KiB and 1 MiB 21-29% cheaper on average. **With every cache empty those are 12-16% dearer and whole objects 37%; whole native binaries of 10 MB take 1.9 times as long (p99 35 to 67 ms), warm or cold.**
+
+`TestDF195GroupLifecycle`: a program under an unrelated name becomes a delta on its relative, its chunks code records; documents named as badly stay in their pack, which is read by the unit; crash, deletions, rewriting; every byte
+compared, whole and in ranges.
+
+## Gates (raw/gate.txt): both clean
+Commit 38d14d99, engine e687561e; the commit after it holds only this report. Each gate was started once.
+- `scripts/validate.sh fast`: exit 0, 231 s; 3009 selected, 2717 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1001 s**; 3412 selected, 3130 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. `TestDF152ArchivePlan`, which failed DF191's gate, passes; it depends on a random
+  set, and 120 fixed sets give no refusal (pin: 3).
+- 305 of 3537 tests have no recorded cost (8.6%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.
