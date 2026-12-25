@@ -1,0 +1,9 @@
+set	family	source	package	members	n
+dev	oxlint-plat	npmset	@oxlint/{binding-linux-x64-gnu,binding-linux-arm64-gnu,binding-darwin-arm64,binding-win32-x64-msvc}	^package/.*\.node$	1
+dev	esbuild-plat	npmset	@esbuild/{linux-x64,linux-arm64}	^package/bin/esbuild$	2
+dev	numpy-so	pypi	numpy	\.so[.0-9]*$|cp313-manylinux*x86_64.whl	2
+dev	numpy-arm	pypi	numpy	\.so[.0-9]*$|cp313-manylinux*aarch64.whl	1
+dev	chartjs	npm	chart.js	^package/dist/.*\.(js|cjs)$	6
+dev	gwapi	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	6
+dev	highcharts	npm	highcharts	^package/(es-modules/masters/|es5/|modules/)?[a-z0-9-]*\.src\.js$	3
+dev	cldr-names	npm	cldr-localenames-full	^package/main/[a-zA-Z-]+/(languages|territories)\.json$	2
