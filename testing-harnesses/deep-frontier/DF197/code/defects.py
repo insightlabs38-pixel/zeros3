@@ -1,5 +1,5 @@
 import subprocess,os,shutil,sys
-S,R=sys.argv[1:3] # and, if given, words of the names to run; scratch directory, repository: plants one defect at a time and runs the DF197 tests in both storage modes
+S,R=sys.argv[1:3] # and, if given, words of the names to run; scratch directory, repository: plants one defect at a time and runs the DF197 tests in both storage modes, one build at a time (each needs 5 GB)
 src=open(R+'/zeros3.go').read()
 M={
  'an operation that fails is passed over':('if err := t.Apply(op); err != nil {\n			return fmt.Errorf("operation %d: %w", n, err)','if err := t.Apply(op); err != nil && n < 0 {\n			return fmt.Errorf("operation %d: %w", n, err)'),
@@ -43,5 +43,5 @@ def one(i,name):
             out=[l for l in r.stdout.splitlines() if l.startswith('--- FAIL') or 'panic:' in l][:1] or ['timeout']; break
     shutil.rmtree(d,ignore_errors=True); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
 from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(2) as p:
+with ThreadPoolExecutor(1) as p:
     for r in p.map(lambda x: one(*x), enumerate(k for k in M if len(sys.argv)<4 or any(w in k for w in sys.argv[3:]))): print(r,flush=True)

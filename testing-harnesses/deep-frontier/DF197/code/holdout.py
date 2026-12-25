@@ -27,8 +27,10 @@ def listing(top):  # everything about a directory that a backup should keep
     return out
 
 
-def fetch():
+def fetch(only=""):
     for name, (pkg, versions) in SETS.items():
+        if only not in ("", name):
+            continue
         prev = None
         for i, v in enumerate(versions):
             meta = json.load(urllib.request.urlopen("https://pypi.org/pypi/%s/%s/json" % (pkg, v)))
@@ -47,6 +49,14 @@ def fetch():
                             shutil.copystat(b, a)
             prev = d
             print(name, v, url["filename"], url["digests"]["sha256"], flush=True)
+    if only in ("", "system"):
+        system()
+    for name in [only] if only else list(SETS) + ["system"]:
+        for i in range(len(os.listdir(os.path.join(W, name)))):
+            json.dump(listing(os.path.join(W, name, str(i))), open(os.path.join(W, "%s-%d.json" % (name, i)), "w"))
+
+
+def system():
     for i, extra in enumerate([[], ["--include=iputils-ping,acl,systemd"]]):
         d = os.path.join(W, "system", str(i))
         os.makedirs(os.path.dirname(d), exist_ok=True)
@@ -55,9 +65,6 @@ def fetch():
     subprocess.run(["setfacl", "-m", "u:1234:rwx", d + "/srv"], check=False)
     os.setxattr(d + "/etc/hostname" if os.path.exists(d + "/etc/hostname") else d + "/etc/passwd", "user.note", b"kept\0")
     os.mkfifo(d + "/run/pipe", 0o600)
-    for name in list(SETS) + ["system"]:
-        for i in range(len(os.listdir(os.path.join(W, name)))):
-            json.dump(listing(os.path.join(W, name, str(i))), open(os.path.join(W, "%s-%d.json" % (name, i)), "w"))
 
 
 def states(name):
@@ -185,6 +192,6 @@ def run(name, mbit, rnd, arm):
 
 
 if sys.argv[6] == "fetch":
-    fetch()
+    fetch(*sys.argv[7:])  # a name of a set: only that
 else:
     run(sys.argv[7], int(sys.argv[8]), int(sys.argv[9]), sys.argv[10])

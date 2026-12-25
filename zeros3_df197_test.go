@@ -330,25 +330,41 @@ func TestDF197MapChunks(t *testing.T) {
 			df150Exact(t, s, r.Tree, r.Gen, state)
 		}
 	}
-	// Chunks that only an uncommitted map names outlive a collection.
-	body := df150Bytes(rng, 9_000_000)
-	g := df150Open(t, w, "g")
-	df175Store(t, s, map[string][]byte{"g": body})
-	cuts, _ := buildCut([32]byte{}, body, "")
-	var pieces []FileTreePiece
-	for _, p := range cuts.pieces {
-		pieces = append(pieces, FileTreePiece{SHA256: hex.EncodeToString(p.sum[:]), Length: p.n})
+	df150Commit(t, w)
+	// Chunks that only an uncommitted map names outlive a collection, which takes those that nothing names.
+	d, err := newTreeSend(df145Serve(t, s), 1, 0)
+	mustOK(t, err)
+	var pieces [2][]FileTreePiece
+	bodies := [2][]byte{df150Bytes(rng, 9_000_000), df150Bytes(rng, 9_000_000)}
+	d.begin(1)
+	for i, b := range bodies {
+		c := treeCut{fn: func(c treeChunk, _ int64) { d.add(c, treePlace{}) }}
+		_, err := c.read(bytes.NewReader(b), int64(len(b)))
+		mustOK(t, err)
+		pieces[i] = c.pieces
 	}
-	if _, err := g.MapChunks(pieces, 0); err != nil {
+	mustOK(t, d.end())
+	g := df150Open(t, w, "g")
+	if _, err := g.MapChunks(pieces[0], 0); err != nil {
 		t.Fatal(err)
 	}
-	for range 2 {
+	for range 3 {
 		_, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20})
 		mustOK(t, err)
 	}
+	gone := 0
+	for _, p := range pieces[1] {
+		sum, _ := decodeHexSHA256(p.SHA256)
+		if _, err := s.casStat(sum); err != nil {
+			gone++
+		}
+	}
+	if gone < len(pieces[1])/2 {
+		t.Fatalf("the collection took %d of %d chunks: this proves nothing", gone, len(pieces[1]))
+	}
 	df150Commit(t, w)
-	back := make([]byte, len(body))
-	if n, err := g.ReadAt(back, 0); n != len(body) || !bytes.Equal(back, body) {
+	back := make([]byte, len(bodies[0]))
+	if n, err := g.ReadAt(back, 0); n != len(back) || !bytes.Equal(back, bodies[0]) {
 		t.Fatal(n, err)
 	}
 	sum := sha256.Sum256([]byte("nowhere"))
