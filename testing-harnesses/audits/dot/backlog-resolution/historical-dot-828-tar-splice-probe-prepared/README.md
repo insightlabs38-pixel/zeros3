@@ -1,0 +1,5 @@
+# Dot MA31-2 native TAR splice unit probe
+Exact independent DF167 candidate following825 full native construction proof. Only within tarUnits, direct owned manifestReaderAt with matching size gets private64KiB small-probe window with stop delegation and discarded speculative failures; generic passthrough source remains stock, rest of spliceConstruct including raw copy and proof untouched. Independent helper tarUnitProbe to keep replay separate from 824; if both someday integrated, unify equivalent helpers at cumulative consolidation only after backlog closure. Actual native 128/512/2048 real Go/gzip archives, same exact native root/canon/component bytes/stats and whole reconstructed original, pack read counters, CPU/alloc, fallback error and stop, focused race without optional pointer-based instrumentation, identity and byte exact replay. No format or provider claim.
+
+
+Exact original historical artifact sha256: f67813e9453fd1e00c0fd0d81458c50e06153f766e995c4a702d9610ae946ba3. Independent study or checkpoint; not a cumulative patch.

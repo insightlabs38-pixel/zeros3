@@ -1,0 +1,84 @@
+=== RUN   TestBacklogPackGeometryIO881
+=== RUN   TestBacklogPackGeometryIO881/64
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=0 mode=0 requested_bytes=425984 wall=5.472444ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=0 mode=1 requested_bytes=319488 wall=3.865264ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=1 mode=1 requested_bytes=319488 wall=4.071856ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=1 mode=0 requested_bytes=425984 wall=4.32633ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=2 mode=0 requested_bytes=425984 wall=3.790291ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=2 mode=1 requested_bytes=319488 wall=4.079047ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=3 mode=1 requested_bytes=319488 wall=5.261107ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=3 mode=0 requested_bytes=425984 wall=4.371648ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=4 mode=0 requested_bytes=425984 wall=4.153709ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=4 mode=1 requested_bytes=319488 wall=5.88383ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=5 mode=1 requested_bytes=319488 wall=7.040127ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=false advised=false rep=5 mode=0 requested_bytes=425984 wall=5.112717ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=0 mode=0 requested_bytes=425984 wall=11.546832ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=0 mode=1 requested_bytes=319488 wall=10.171863ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=1 mode=1 requested_bytes=319488 wall=9.191519ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=1 mode=0 requested_bytes=425984 wall=5.813995ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=2 mode=0 requested_bytes=425984 wall=5.127589ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=2 mode=1 requested_bytes=319488 wall=6.897611ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=3 mode=1 requested_bytes=319488 wall=7.947336ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=3 mode=0 requested_bytes=425984 wall=7.658778ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=4 mode=0 requested_bytes=425984 wall=5.403876ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=4 mode=1 requested_bytes=319488 wall=9.976118ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=5 mode=1 requested_bytes=319488 wall=8.195395ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=64 rows=12274 cold_hint=true advised=true rep=5 mode=0 requested_bytes=425984 wall=5.63804ms
+    zeros3_backlog_packgeom881_test.go:314: summary881 size=64 packs=1 records=12274 file_bytes=2332952 original_index=638248 compact_fixed=478710 max_width=39
+=== RUN   TestBacklogPackGeometryIO881/512
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=0 mode=0 requested_bytes=425984 wall=2.835329ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=0 mode=1 requested_bytes=327680 wall=2.447123ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=1 mode=1 requested_bytes=327680 wall=3.472691ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=1 mode=0 requested_bytes=425984 wall=1.805404ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=2 mode=0 requested_bytes=425984 wall=3.918574ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=2 mode=1 requested_bytes=327680 wall=4.553662ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=3 mode=1 requested_bytes=327680 wall=2.607956ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=3 mode=0 requested_bytes=425984 wall=8.539108ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=4 mode=0 requested_bytes=425984 wall=3.900927ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=4 mode=1 requested_bytes=327680 wall=4.588616ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=5 mode=1 requested_bytes=327680 wall=12.395878ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=false advised=false rep=5 mode=0 requested_bytes=425984 wall=3.508034ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=0 mode=0 requested_bytes=425984 wall=7.814153ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=0 mode=1 requested_bytes=327680 wall=20.994746ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=1 mode=1 requested_bytes=327680 wall=4.335003ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=1 mode=0 requested_bytes=425984 wall=5.268852ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=2 mode=0 requested_bytes=425984 wall=5.24075ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=2 mode=1 requested_bytes=327680 wall=10.433506ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=3 mode=1 requested_bytes=327680 wall=10.972981ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=3 mode=0 requested_bytes=425984 wall=3.898224ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=4 mode=0 requested_bytes=425984 wall=3.528005ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=4 mode=1 requested_bytes=327680 wall=4.010052ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=5 mode=1 requested_bytes=327680 wall=4.441863ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=512 rows=12286 cold_hint=true advised=true rep=5 mode=0 requested_bytes=425984 wall=5.193949ms
+    zeros3_backlog_packgeom881_test.go:314: summary881 size=512 packs=1 records=12286 file_bytes=4172744 original_index=638872 compact_fixed=491464 max_width=40
+=== RUN   TestBacklogPackGeometryIO881/4096
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=0 mode=0 requested_bytes=425984 wall=3.04813ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=0 mode=1 requested_bytes=335872 wall=3.38623ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=1 mode=1 requested_bytes=335872 wall=6.421172ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=1 mode=0 requested_bytes=425984 wall=3.018837ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=2 mode=0 requested_bytes=425984 wall=5.435944ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=2 mode=1 requested_bytes=335872 wall=3.316446ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=3 mode=1 requested_bytes=335872 wall=2.304157ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=3 mode=0 requested_bytes=425984 wall=2.724261ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=4 mode=0 requested_bytes=425984 wall=1.875691ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=4 mode=1 requested_bytes=335872 wall=2.324128ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=5 mode=1 requested_bytes=335872 wall=1.841749ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=false advised=false rep=5 mode=0 requested_bytes=425984 wall=2.213871ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=0 mode=0 requested_bytes=425984 wall=66.811995ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=0 mode=1 requested_bytes=335872 wall=73.44075ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=1 mode=1 requested_bytes=335872 wall=60.415296ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=1 mode=0 requested_bytes=425984 wall=55.211727ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=2 mode=0 requested_bytes=425984 wall=52.716862ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=2 mode=1 requested_bytes=335872 wall=28.226019ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=3 mode=1 requested_bytes=335872 wall=9.243261ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=3 mode=0 requested_bytes=425984 wall=12.229396ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=4 mode=0 requested_bytes=425984 wall=12.572044ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=4 mode=1 requested_bytes=335872 wall=22.414249ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=5 mode=1 requested_bytes=335872 wall=16.595317ms
+    zeros3_backlog_packgeom881_test.go:296: io881 size=4096 rows=3072 cold_hint=true advised=true rep=5 mode=0 requested_bytes=425984 wall=17.227601ms
+    zeros3_backlog_packgeom881_test.go:314: summary881 size=4096 packs=1 records=3072 file_bytes=4713552 original_index=159744 compact_fixed=125976 max_width=41
+--- PASS: TestBacklogPackGeometryIO881 (32.35s)
+    --- PASS: TestBacklogPackGeometryIO881/64 (10.34s)
+    --- PASS: TestBacklogPackGeometryIO881/512 (15.05s)
+    --- PASS: TestBacklogPackGeometryIO881/4096 (6.95s)
+PASS

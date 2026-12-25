@@ -1,0 +1,5 @@
+# Independent native FileTree incremental transfer exact shared-base descriptor economics
+DF167 current stock ftNeeds only consults chunk refs from base leaves removed or changed by a target, while immutable unchanged leaves can also hold data reused by new files. Measure exact potential redundant descriptors from the ordinary native plan by merge against the full exact native base plan. Actual 64/512 native files sourced from real Go revision, native new root in clone/fresh/mixed 1/8-width additions, same original logical bytes; full native base descriptor proof for every omitted row (actual source SHA/length), independent base+missing coverage of full target plan, exact native target/check/deep. Extra planning CPU/alloc compared against current stock. This is offline economics, not a new bundle format or importer bypass: current native import requires exact stock plan and remains unchanged. No proposed wire modification absent material savings, compatibility, and complete qualification.
+
+
+Exact original historical artifact sha256: 0a39f2eb413a93fac6a3bebef0076bc0a8a4bdaea7ec87e846ed384ef595c53c. Independent study or checkpoint; not a cumulative patch.

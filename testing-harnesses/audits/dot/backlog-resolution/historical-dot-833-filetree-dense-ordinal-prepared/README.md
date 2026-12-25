@@ -1,0 +1,5 @@
+# Independent exact native FileTree digest inode ordinal geometry reference
+Exact DF167. Existing flat Digest stores first appearance ordinal for every inode in map; even one-name inodes must preserve exact ordinal behavior including repeated aliases. For proven dense small inode universe use private first-ordinal+1 vector only when root.nextIno in128..65536 and live counts at least half; missing/out-of-range IDs use map. No assumption of single-link semantics, no body hash memo or trust shortcut. Actual tiny file native trees 128 and4096 dense, 4096 allocated then64 retained sparse, empty4096, 16 hardlinks and symlink per fixture; exact flat native digest at every time, native deep proof. Compare complete repeated digest CPU/allocation (body hashing and formatting unchanged). Root counts are only allocation hints. Test-only reference; do not add new production policy without meaningful full native benefit. Distinct from prior hardlink and extent-vector content hash memo candidates.
+
+
+Exact original historical artifact sha256: df2239d707322ae70bfae763ed3f657e5405e65000ba14917a8ecf8453e8dcc6. Independent study or checkpoint; not a cumulative patch.

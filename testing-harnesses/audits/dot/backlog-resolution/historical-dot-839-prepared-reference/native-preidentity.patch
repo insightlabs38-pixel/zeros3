@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71685,7 +71685,24 @@
+ 	if err := g.validate(); err != nil {
+ 		return nil, err
+ 	}
+-	return sealJSON(g, &g.Sum)
++	if len(g.Roots)+len(g.Released) < 1024 {
++		return sealJSON(g, &g.Sum)
++	}
++	// The fixed registry's digest is its final field. Hash the same
++	// ordinary marshal with an empty digest, then fill that exact field
++	// instead of serializing the entire large registry a second time.
++	g.Sum = ""
++	data, err := json.Marshal(g)
++	if err != nil {
++		return nil, err
++	}
++	if !bytes.HasSuffix(data, []byte(`"sha256":""}`)) {
++		return sealJSON(g, &g.Sum)
++	}
++	sum := sha256.Sum256(data)
++	g.Sum = hex.EncodeToString(sum[:])
++	data = append(data[:len(data)-2], g.Sum...)
++	return append(data, '"', '}'), nil
+ }
+ 
+ func (g *remoteRegistry) root(id string) (remoteRootRef, bool) {

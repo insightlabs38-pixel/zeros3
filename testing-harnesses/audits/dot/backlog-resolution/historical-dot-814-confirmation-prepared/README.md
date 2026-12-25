@@ -1,0 +1,5 @@
+# One-pass native multipart checkpoint part ownership (Dot:271)
+Independent exact DF167 replacement candidate after broad 806 and sparse-early 810. 810 eliminated sparse 512/8 overhead but a 512/128 mixed fixture remained slower in initial panel with no allocation advantage. Avoid both count prepass and probabilistic fallback: preserve original exact allocation for small inventories, wide sessions and first 16 narrow nonempty sessions, then reserve disjoint capacity-clipped small slabs (32→64→128 records) for only narrow sessions. No new operational limit or part omission. Worst temporary tail <128 records, inspect mixed and near-threshold costs explicitly. Genuine native few-wide, dense narrow, sparse, mixed 25%, 24/512 threshold, 256×3 and 128×5 controls. Exact canonical generation, late mutation/abort after freeze, suffix/reopen, deep/race/identity; accept only if repeated dense allocation-call reduction and no meaningful systematic sparse or mixed overhead. No code dependency on 806/810.
+
+
+Exact original historical artifact sha256: 11ea0b32946842e4be24da532f8f9d44ce79870bcf634541893c9d03fffddebc. Independent study or checkpoint; not a cumulative patch.

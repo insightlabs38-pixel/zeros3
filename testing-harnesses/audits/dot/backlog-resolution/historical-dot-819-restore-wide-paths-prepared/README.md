@@ -1,0 +1,5 @@
+# Dot:331 actual wide native backup inventory reference
+Follow-on to 815's genuine small path count (9 native physical files regardless of 16/512/2048 ordinary object count). Independent exact DF167. Publish 16/128/2048 individually valid actual native packs on unique 1KiB genuine Go fragments, and 16 ordinary native root objects; assert physical file cardinality and check native full capture image, digest and deep verify. Same hash-map vs ordered slice/binary/merge vs transient exact component-ordered front-coded bytes, same parser, trusted digest before any membership, ordinary scratch extra path controls. No actual deletion, no persisted index or proposal until representative cost. [Go filepath.WalkDir](https://pkg.go.dev/path/filepath%40go1.27.5) sorted siblings and native comparator provide reference ordering. Real pack topology is intentionally narrow per physical pack, not the default object packing distribution.
+
+
+Exact original historical artifact sha256: 939d46656fd6a62081aa762b2e0b532635c9a86a648998ec36cc5c469aeb4d40. Independent study or checkpoint; not a cumulative patch.

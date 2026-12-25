@@ -1,0 +1,5 @@
+# Native tier move bounded copy-scratch reuse
+Independent DF167. Current movePack copy allocates1MiB even for each tiny pack and CLI batch repeats allocation. Reuse private sequential scratch only for CLI batch, narrow logical immutable pack size as buffer-capacity hint (not read limit), ordinary direct move keeps private one-call scratch. Same read-to-EOF, copy and fsync/verification/rename/source retirement hooks/order, no change in verification or remote behavior contract. Actual native valid packed Go-fragment records, 128×1,16×8,8×64 pack geometry, actual rooted normal source body per pack, complete physical verify and original chunk reads, source removal only after verified target, reopened whole native object bodies/deep. Same paired actual physical bytes and output semantics. Measure total move allocation/CPU/wall including native proof; focused race, exact replay and producer identity. No provider or device throughput claim, no new format.
+
+
+Exact original historical artifact sha256: d9807f377c169c79b2e7bba93ae2cea8459c7ef914b9709f7a07cf720d7cc190. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,48 @@
+=== RUN   TestBacklogRootMetadata880
+=== RUN   TestBacklogRootMetadata880/64
+    zeros3_backlog_rootmeta880_test.go:139: rootmeta880 size=64 frames=1088 payload_bytes=97311 manifest_bytes=92480 packed_manifests=1088 duplicated_fields_minus_framing=15232 modeled_header_index_elision=73984 actual_pack_bytes=630379
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=0 mode=0 frames=1088 alloc=260096 cpu=845µs wall=800.858µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=0 mode=1 frames=1088 alloc=1113592 cpu=13.445ms wall=11.067262ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=1 mode=1 frames=1088 alloc=1113592 cpu=6.611ms wall=6.565098ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=1 mode=0 frames=1088 alloc=260096 cpu=286µs wall=284.84µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=2 mode=0 frames=1088 alloc=260096 cpu=404µs wall=427.135µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=2 mode=1 frames=1088 alloc=1113592 cpu=5.326ms wall=5.279958ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=3 mode=1 frames=1088 alloc=1113592 cpu=4.185ms wall=4.186168ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=3 mode=0 frames=1088 alloc=260096 cpu=642µs wall=641.629µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=4 mode=0 frames=1088 alloc=260096 cpu=253µs wall=252.281µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=4 mode=1 frames=1088 alloc=1113592 cpu=6.238ms wall=6.205896ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=5 mode=1 frames=1088 alloc=1113592 cpu=7.871ms wall=7.720662ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=64 rep=5 mode=0 frames=1088 alloc=260096 cpu=245µs wall=242.757µs
+=== RUN   TestBacklogRootMetadata880/512
+    zeros3_backlog_rootmeta880_test.go:139: rootmeta880 size=512 frames=1088 payload_bytes=98448 manifest_bytes=92480 packed_manifests=1088 duplicated_fields_minus_framing=16320 modeled_header_index_elision=73984 actual_pack_bytes=1119072
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=0 mode=0 frames=1088 alloc=260096 cpu=244µs wall=248.585µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=0 mode=1 frames=1088 alloc=1113592 cpu=8.342ms wall=6.604319ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=1 mode=1 frames=1088 alloc=1113592 cpu=5.72ms wall=5.727531ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=1 mode=0 frames=1088 alloc=260096 cpu=284µs wall=284.72µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=2 mode=0 frames=1088 alloc=260096 cpu=717µs wall=717.903µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=2 mode=1 frames=1088 alloc=1113592 cpu=6.194ms wall=5.397503ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=3 mode=1 frames=1088 alloc=1113592 cpu=4.008ms wall=4.042589ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=3 mode=0 frames=1088 alloc=260096 cpu=1.388ms wall=1.387613ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=4 mode=0 frames=1088 alloc=260096 cpu=836µs wall=347.855µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=4 mode=1 frames=1088 alloc=1113592 cpu=3.973ms wall=3.968929ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=5 mode=1 frames=1088 alloc=1113592 cpu=5.751ms wall=5.710681ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=512 rep=5 mode=0 frames=1088 alloc=260096 cpu=431µs wall=432.813µs
+=== RUN   TestBacklogRootMetadata880/4096
+    zeros3_backlog_rootmeta880_test.go:139: rootmeta880 size=4096 frames=1088 payload_bytes=98432 manifest_bytes=92480 packed_manifests=1088 duplicated_fields_minus_framing=16320 modeled_header_index_elision=73984 actual_pack_bytes=5018448
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=0 mode=0 frames=1088 alloc=260096 cpu=839µs wall=841.129µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=0 mode=1 frames=1088 alloc=1113592 cpu=6.578ms wall=6.544744ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=1 mode=1 frames=1088 alloc=1113592 cpu=6.723ms wall=6.64698ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=1 mode=0 frames=1088 alloc=260096 cpu=279µs wall=276.497µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=2 mode=0 frames=1088 alloc=260096 cpu=1.222ms wall=1.224447ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=2 mode=1 frames=1088 alloc=1113592 cpu=6.357ms wall=6.309801ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=3 mode=1 frames=1088 alloc=1113592 cpu=7.238ms wall=7.177871ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=3 mode=0 frames=1088 alloc=260096 cpu=343µs wall=348.476µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=4 mode=0 frames=1088 alloc=260096 cpu=1.296ms wall=263.397µs
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=4 mode=1 frames=1088 alloc=1113592 cpu=4.702ms wall=4.681103ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=5 mode=1 frames=1088 alloc=1113592 cpu=6.642ms wall=6.696189ms
+    zeros3_backlog_rootmeta880_test.go:164: rootmeta880 timing size=4096 rep=5 mode=0 frames=1088 alloc=260096 cpu=264µs wall=262.245µs
+--- PASS: TestBacklogRootMetadata880 (14.46s)
+    --- PASS: TestBacklogRootMetadata880/64 (5.49s)
+    --- PASS: TestBacklogRootMetadata880/512 (3.74s)
+    --- PASS: TestBacklogRootMetadata880/4096 (5.22s)
+PASS

@@ -1,0 +1,5 @@
+# Large-only exact canonical registry serialization native successor
+Independent DF167 after 837. Retain original small (<1024 root and release entries) encoder; fixed native registry with large lists validates as before, marshals ordinary exact empty-digest input, SHA-256 hashes that identical serialization, fills the exact terminal SHA field, falls back to stock if layout differs. No registry grammar/decoder, owner/fence, read-back, remote endpoint or release/deletion behavior changes. Eight paired geometries including 1023/1024 threshold, mixed root/release threshold, release-only and 8192+4096, escaped/Unicode source values, real source-derived native manifest fixture but synthetic registry records. Exact complete bytes and native decoder equality normal/race, producer identity update and zero-fuzz replay. No claim of remote transaction speed. Admit only if large geometry CPU and ownership holdouts support it.
+
+
+Exact original historical artifact sha256: c0fb0bf2bd4ade0bf45adf458db2e2d93ed4d51c2741ebec8ad5728896ffbb70. Independent study or checkpoint; not a cumulative patch.

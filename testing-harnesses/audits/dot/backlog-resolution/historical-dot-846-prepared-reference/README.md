@@ -1,0 +1,5 @@
+# Native volume WAL reserve zero-fill allocation
+Independent DF167. Existing log extension explicitly writes one MiB of zeros, then data-syncs; use one immutable package-scope 1MiB zero array for identical File.WriteAt instead of allocating it for every growth. Still write every same physical byte, no sparse truncate or changed sync/ack. Static zero array adds at most 1MiB shared resident backing, not a per-log cache. Capture actual valid native VolumeSession flush records on four source-derived ext4 geometries and replay them through exact old or new native append method into independently cloned identical base using actual native header seed, complete file bytes including reserve, native scan, close/reopen actual native recovery and full exact volume digest/gen/deep. Four balanced pairs, existing source identity and focused race/exact replay. No new format, no malformed-input testing, no change to retirement or recovery.
+
+
+Exact original historical artifact sha256: 35cf35a76c47e73369d33fe8923ca491207395cc9d68ed660fcf69e38d960e58. Independent study or checkpoint; not a cumulative patch.

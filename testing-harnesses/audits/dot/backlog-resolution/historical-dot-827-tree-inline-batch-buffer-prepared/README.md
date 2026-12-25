@@ -1,0 +1,5 @@
+# Native FileTreeOp small inline write buffer (independent DF167)
+Actual tree batch Apply allocates a 1MiB temporary read buffer even for 1-byte Text/Data writes. Restrict change to known inline Text/Data only: allocate length+1 capped at1MiB (one extra byte keeps original io.ReadFull short/EOF and write-call behavior). External File and supplied Reader retain original buffer and source priority; empty/negative offset and 1MiB-boundary behavior unchanged. No direct aliasing or altered staging/metadata. Actual native 64-small-op tree batches 1/4/64KiB and mixed stream/host/Text/Data/empty/1MiB/1MiB+ controls, exact logical path/metadata/inode/payload receipts with fixed test-only clock, caller Data mutated after Apply to confirm ownership, negative error and pinned old native reader under concurrent writer; deep, identity/replay/focused race. Measure Apply CPU/allocation before unchanged native commit (not whole-device claim). No storage format or protocol change.
+
+
+Exact original historical artifact sha256: 508ddb1dc26861909e0179da6a178f8c3997e14fd73a02a147954a15200ce2d4. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30145,6 +30145,47 @@
+ 
+ // ---- consolidation and publication ----
+ 
++// nsCaptureUploads privately captures immutable parts with a one-pass narrow-row slab.
++func nsCaptureUploads(uploads map[string]*multipartUpload) []nsUploadRec {
++	var out []nsUploadRec
++	var slab []nsPartRec
++	narrow, slabSize := 0, 32
++	if len(uploads) != 0 {
++		out = make([]nsUploadRec, 0, len(uploads))
++	}
++	for id, u := range uploads {
++		rec := nsUploadRec{ID: id, Bucket: u.bucket, Key: u.key, ContentType: u.contentType, Metadata: u.metadata, Created: u.createdAt}
++		if n := len(u.parts); n != 0 {
++			// No inventory prepass. Rare/sparse and wide sessions retain exact
++			// allocation. Use small cap-clipped slabs only after observing
++			// enough narrow nonempty sessions in this capture.
++			if len(uploads) >= 128 && n <= 4 {
++				narrow++
++				if narrow > 16 {
++					if len(slab) < n {
++						slab = make([]nsPartRec, slabSize)
++						slabSize = min(128, slabSize*2)
++					}
++					rec.Parts = slab[:0:n]
++					slab = slab[n:]
++				}
++			}
++			if rec.Parts == nil {
++				rec.Parts = make([]nsPartRec, 0, n)
++			}
++		}
++		for n, p := range u.parts {
++			saved := nsPartRec{Number: n, Size: p.size, ETag: p.etag, Pages: p.pages, Proof: p.proof, Uploaded: p.uploadedAt}
++			if p.pages == "" {
++				saved.Chunks = p.chunks
++			}
++			rec.Parts = append(rec.Parts, saved)
++		}
++		out = append(out, rec)
++	}
++	return out
++}
++
+ // nsFreeze freezes the overlays and captures what a generation needs. It runs
+ // with commitMu held, so the journal and the namespace agree on one position.
+ func (s *Store) nsFreeze(publish bool) (*nsSnapshot, error) {
+@@ -30177,23 +30218,7 @@
+ 	for _, b := range s.buckets {
+ 		snap.buckets = append(snap.buckets, nsBucketRec{b.name, b.createdAt, b.count})
+ 	}
+-	if len(s.uploads) != 0 {
+-		snap.uploads = make([]nsUploadRec, 0, len(s.uploads))
+-	}
+-	for id, u := range s.uploads {
+-		rec := nsUploadRec{ID: id, Bucket: u.bucket, Key: u.key, ContentType: u.contentType, Metadata: u.metadata, Created: u.createdAt}
+-		if len(u.parts) != 0 {
+-			rec.Parts = make([]nsPartRec, 0, len(u.parts))
+-		}
+-		for n, p := range u.parts {
+-			saved := nsPartRec{Number: n, Size: p.size, ETag: p.etag, Pages: p.pages, Proof: p.proof, Uploaded: p.uploadedAt}
+-			if p.pages == "" {
+-				saved.Chunks = p.chunks
+-			}
+-			rec.Parts = append(rec.Parts, saved)
+-		}
+-		snap.uploads = append(snap.uploads, rec)
+-	}
++	snap.uploads = nsCaptureUploads(s.uploads)
+ 	if ns.gen != nil {
+ 		ns.gen.acquire()
+ 	}
+@@ -145232,7 +145257,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "e28367ad2f4ee507010bd31e266e5b5ddbd9af89caba5cbe8bc02e798116ce25"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,27 @@
+=== RUN   TestBacklogTreeCachePressure879
+    zeros3_backlog_treecache879_test.go:213: treecache879 native generation=0 levels=2 runs=0 files=32768
+    zeros3_backlog_treecache879_test.go:213: treecache879 native generation=1 levels=2 runs=0 files=32768
+    zeros3_backlog_treecache879_test.go:213: treecache879 native generation=2 levels=2 runs=0 files=32768
+    zeros3_backlog_treecache879_test.go:213: treecache879 native generation=3 levels=2 runs=0 files=32768
+    zeros3_backlog_treecache879_test.go:288: trace879 kind=stable requests=32000 pages=288643 distinct=1327 charged_distinct=27262071 actual_native_misses=1467 actual_exact_wall=2.365946102s
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=stable budget=4194304 native_miss=8551 bytes=264892333 lru_miss=6732 bytes=180982560 observed_native_miss=1467
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=stable budget=16777216 native_miss=3313 bytes=69869474 lru_miss=1664 bytes=32089036 observed_native_miss=1467
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=stable budget=33554432 native_miss=1467 bytes=29056203 lru_miss=1327 bytes=27262071 observed_native_miss=1467
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=stable budget=67108864 native_miss=1327 bytes=27262071 lru_miss=1327 bytes=27262071 observed_native_miss=1467
+    zeros3_backlog_treecache879_test.go:288: trace879 kind=shift requests=32000 pages=288697 distinct=1327 charged_distinct=27262071 actual_native_misses=1466 actual_exact_wall=561.91209ms
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=shift budget=4194304 native_miss=8570 bytes=264168631 lru_miss=6760 bytes=181729318 observed_native_miss=1466
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=shift budget=16777216 native_miss=3332 bytes=70291167 lru_miss=1661 bytes=32049626 observed_native_miss=1466
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=shift budget=33554432 native_miss=1466 bytes=29042307 lru_miss=1327 bytes=27262071 observed_native_miss=1466
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=shift budget=67108864 native_miss=1327 bytes=27262071 lru_miss=1327 bytes=27262071 observed_native_miss=1466
+    zeros3_backlog_treecache879_test.go:288: trace879 kind=uniform requests=32000 pages=289152 distinct=2114 charged_distinct=39151605 actual_native_misses=4223 actual_exact_wall=1.842877395s
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=uniform budget=4194304 native_miss=42545 bytes=1298945245 lru_miss=34113 bytes=917595557 observed_native_miss=4223
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=uniform budget=16777216 native_miss=16350 bytes=338522774 lru_miss=5615 bytes=98004610 observed_native_miss=4223
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=uniform budget=33554432 native_miss=4223 bytes=73044016 lru_miss=2117 bytes=39178341 observed_native_miss=4223
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=uniform budget=67108864 native_miss=2114 bytes=39151605 lru_miss=2114 bytes=39151605 observed_native_miss=4223
+    zeros3_backlog_treecache879_test.go:288: trace879 kind=scan-mix requests=32000 pages=291250 distinct=1713 charged_distinct=29761457 actual_native_misses=1713 actual_exact_wall=401.394234ms
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=scan-mix budget=4194304 native_miss=2152 bytes=38390257 lru_miss=2141 bytes=38087273 observed_native_miss=1713
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=scan-mix budget=16777216 native_miss=1894 bytes=32979257 lru_miss=1713 bytes=29761457 observed_native_miss=1713
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=scan-mix budget=33554432 native_miss=1713 bytes=29761457 lru_miss=1713 bytes=29761457 observed_native_miss=1713
+    zeros3_backlog_treecache879_test.go:295: cache879 kind=scan-mix budget=67108864 native_miss=1713 bytes=29761457 lru_miss=1713 bytes=29761457 observed_native_miss=1713
+--- PASS: TestBacklogTreeCachePressure879 (7.06s)
+PASS

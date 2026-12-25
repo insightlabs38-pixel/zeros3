@@ -1,0 +1,5 @@
+# Dot MA31-2 native owned TAR header probe window
+Exact independent DF167 patch after reference822. Native tarNested only wraps direct explicitly owned immutable manifestReaderAt with a 64KiB private small-probe source window when declared size matches. Generic or externally supplied ReaderAt stays stock, including tarUnits and encodeTar. Every source fetch uses existing verified manifest reader; speculative full-window error/short reads discard the window and delegate exact original request. Stop checks delegate to native reader even on cache-hit path. Complete original prescan, nested SHA hashes, exact ordered list, and all header/metadata checks unchanged. Real native packed tiny/dense fixtures and ordinary reader independence, stop/fallback, normal, focused race, producer identity, zero-fuzz replay. Accept only measured native end-to-end source cost and unchanged exact outputs; next tarUnits requires separately qualified native construction. No new format or provider claim.
+
+
+Exact original historical artifact sha256: 87e341c07dc8e5730e5da94d7a90feca036c1ee0e87ab8a11d2d54924259189a. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogTierStatusNative875
+=== RUN   TestBacklogTierStatusNative875/128
+2026/12/24 08:43:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:43:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus875_test.go:126: fixture875 tier=0 packs=2 records=128 bytes=528032
+2026/12/24 08:43:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:43:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus875_test.go:126: fixture875 tier=1 packs=2 records=128 bytes=528032
+2026/12/24 08:43:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:43:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus875_test.go:126: fixture875 tier=2 packs=2 records=128 bytes=528032
+2026/12/24 08:43:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:43:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus875_test.go:208: tierstatus875 count=128 rep=0 mode=0 loose=34 alloc=1694432 cpu=25.303ms wall=17.69924ms
+    zeros3_backlog_tierstatus875_test.go:208: tierstatus875 count=128 rep=0 mode=1 loose=34 alloc=1362496 cpu=17.862ms wall=11.941298ms
+    zeros3_backlog_tierstatus875_test.go:246: actual CLI json exact bytes=2852
+    zeros3_backlog_tierstatus875_test.go:246: actual CLI human exact bytes=650
+--- PASS: TestBacklogTierStatusNative875 (7.84s)
+    --- PASS: TestBacklogTierStatusNative875/128 (7.78s)
+PASS

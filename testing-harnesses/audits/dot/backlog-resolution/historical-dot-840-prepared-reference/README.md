@@ -1,0 +1,5 @@
+# Real release-tree holdout of exact native incremental bundle economics
+Independent DF167, follow-up 836/838. Complete three actual zstd official source-release archives (1.5.5/1.5.6/1.5.7) pinned SHA in prepare.py, safely extracted as fixture into owned temp workspace, native SyncDir with checksum enabled and ordinary root commits. Compare all three chronological release pairs, no artificial clone injection or duplicate fixture editing. Existing stock native bundle versus distinct test-only magic wrapper and exact native base inventory proof as in 838; no production integration. Four balanced rotations, each separate exact base clone, complete sender plan included in timing, actual emitted bytes, sender/receiver CPU+wall, exact root and full native flat digest and deep on reopen for every imported result. Only owned transient fixture directories removed after tests. No network measurement or format contract change.
+
+
+Exact original historical artifact sha256: 41bef9cfc6f98960711d2ca8700a23651f00f7037853f15d2ad4ecf86ab558f2. Independent study or checkpoint; not a cumulative patch.

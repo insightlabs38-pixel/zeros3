@@ -1,0 +1,5 @@
+# MA29-03 native root metadata accounting concentration
+Independent DF167 read-only accounting reference on actual native roots (real zstd tar body, actual native representation and ordinary distinct object manifests with valid native clones), 16/128/512 roots and a second epoch after native retirement of half the representations while original bodies stay reachable. Compare complete current root size/count using ordinary sorted ReadDir+Info against batched unsorted File.ReadDir(128)+same Info, retaining exact fresh file metadata calls, partial directory read behavior and foreign name filtering. No caching, persistence, broad invalidation or reduction in content verification. Native computeStats phase fraction, exact sampled complete native reads and deep verification of fixture. Measurements are native tmpfs results, not general disk throughput or entire stats acceleration; hold absent reliable CPU/allocation benefit. Distinct from earlier root catalog membership and cache experiments.
+
+
+Exact original historical artifact sha256: f8c6775b3fa9c6208f7bd627710b0289d650617db576a65b02ef49939935f467. Independent study or checkpoint; not a cumulative patch.

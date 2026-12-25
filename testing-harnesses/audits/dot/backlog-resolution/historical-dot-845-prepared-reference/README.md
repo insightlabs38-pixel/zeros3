@@ -1,0 +1,5 @@
+# Actual omitted-base receiver proof scratch and physical order
+Independent DF167 follow-up 843. Reuse exact whole 96MiB ext4 A/B image corpus, pinned decompressed SHA and native 4/64KiB target generations with actual changed blocks. Exact omitted descriptor cohort from stock delta intersected with native base full plan, proof reads from independently cloned actual base store. Compare stock fresh casRead per digest plus explicit full SHA/length versus same ordinary native casReadH with bounded private 8-handle reusable scratch and stock fallback on any error; third mode sorts only physical locator hints and reads same exact descriptors. Every original SHA/length, unique descriptor and exact coverage proved; complete actual base/target native bodies and deep. Six balanced rotations in each geometry; sender/receiver wire unchanged and no new format. This isolates only the receiver omitted-chunk proof cost, not full import, network or a new trust decision. No production code change.
+
+
+Exact original historical artifact sha256: 272892ff2bbda3b11e0db40aa8c6d1f30122c5c30fadc9b8c6090783bdb8ed22. Independent study or checkpoint; not a cumulative patch.

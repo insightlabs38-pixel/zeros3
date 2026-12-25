@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -190731,6 +190731,7 @@
+ 		if v.ft.level != int(ref.level) {
+ 			return nil, fmt.Errorf("%w: level", errFileTreeNode)
+ 		}
++		backlogFTTrace879(ref, v.ft, true)
+ 		return v.ft, nil
+ 	}
+ 	b, err := s.volLoad(ref, nil)
+@@ -190740,6 +190741,7 @@
+ 	n, err := parseFTNode(b, ref.level)
+ 	if err == nil {
+ 		s.vols.cache.put(ref.sum, volCached{ft: n})
++		backlogFTTrace879(ref, n, false)
+ 	}
+ 	return n, err
+ }
