@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94163,6 +94163,44 @@
+ func (a *archiveFile) rec(i int) []byte    { return a.recs[i*archiveRecSize:][:archiveRecSize] }
+ func (a *archiveFile) recLen(i int) uint32 { return binary.BigEndian.Uint32(a.rec(i)[32:]) }
+ 
++// sortArchiveDigests ranks the initial ordinal vector by the complete digest.
++// Large lists are partitioned by the first digest byte, then locally sorted.
++// If any equal digest exists, recreate the original ordinal input and use the
++// exact old sort, preserving its tie order for that case. No record is changed.
++func (a *archiveFile) sortArchiveDigests() {
++	compare := func(x, y uint32) int { return bytes.Compare(a.rec(int(x))[:32], a.rec(int(y))[:32]) }
++	if len(a.byDig) < 4096 {
++		slices.SortFunc(a.byDig, compare)
++		return
++	}
++	var start [257]int
++	for i := range a.byDig {
++		start[int(a.rec(i)[0])+1]++
++	}
++	for i := 1; i < len(start); i++ {
++		start[i] += start[i-1]
++	}
++	at := start
++	for i := range a.byDig {
++		b := a.rec(i)[0]
++		a.byDig[at[b]] = uint32(i)
++		at[b]++
++	}
++	for b := 0; b < 256; b++ {
++		part := a.byDig[start[b]:start[b+1]]
++		slices.SortFunc(part, compare)
++		for i := 1; i < len(part); i++ {
++			if compare(part[i-1], part[i]) == 0 {
++				for j := range a.byDig {
++					a.byDig[j] = uint32(j)
++				}
++				slices.SortFunc(a.byDig, compare)
++				return
++			}
++		}
++	}
++}
++
+ func (a *archiveFile) find(sum *[32]byte) (int, bool) {
+ 	k, ok := slices.BinarySearchFunc(a.byDig, sum, func(i uint32, y *[32]byte) int { return bytes.Compare(a.rec(int(i))[:32], y[:]) })
+ 	if !ok {
+@@ -94497,7 +94535,7 @@
+ 			a.content = i
+ 		}
+ 	}
+-	slices.SortFunc(a.byDig, func(x, y uint32) int { return bytes.Compare(a.rec(int(x))[:32], a.rec(int(y))[:32]) })
++	a.sortArchiveDigests()
+ 	for i := int(h.Records); i < int(h.Records+h.External); i++ {
+ 		if b := a.rec(i)[37]; b == 0 || int(b) > len(h.Bases) {
+ 			return bad("bad external record")

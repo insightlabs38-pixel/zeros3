@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -168632,6 +168632,7 @@
+ 
+ // writeMetaBlock is WriteMetaBlockInternal for qualities 4..9.
+ func (e *hcBrotliz3_encoder) writeMetaBlock(bytes int, isLast bool) {
++	defer func(){ captureBr642(e,bytes,isLast) }() // test-only capture of healthy exact producer commands
+ 	w := &e.w
+ 	e.stored = true
+ 	if bytes == 0 {

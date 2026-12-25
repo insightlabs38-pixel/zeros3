@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93803,9 +93803,17 @@
+ 		}
+ 		last[scope(d.SourceBucket, d.SourcePrefix)] = d
+ 	}
++	if archiveReversePath604 {
++		// Test-only native canonical numbering order: reverse path components.
++		// Keep full key identity, bucket and version ordering; old wire unchanged.
++		reverse:=map[string]string{}
++		for _,u:=range uses {if _,ok:=reverse[u.e.Key];!ok{parts:=strings.Split(u.e.Key,"/");slices.Reverse(parts);reverse[u.e.Key]=strings.Join(parts,"/")}}
++		slices.SortStableFunc(uses,func(a,b use)int{return cmp.Or(strings.Compare(a.bucket,b.bucket),strings.Compare(reverse[a.e.Key],reverse[b.e.Key]),a.order-b.order)})
++	} else {
+ 	slices.SortStableFunc(uses, func(a, b use) int {
+ 		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.e.Key, b.e.Key), a.order-b.order)
+ 	})
++	}
+ 	for i := range uses {
+ 		done := p.s.beginRead()
+ 		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)

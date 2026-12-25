@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94147,7 +94147,31 @@
+ // archiveText is a decoded catalog member.
+ type archiveText struct {
+ 	first uint64
+-	lines [][]byte
++	data  []byte
++	offs  []uint32
++}
++
++// archiveTextIndex keeps compact start offsets into the immutable decoded member.
++// Archive catalog member raw lengths are bounded by maxBundleDescriptor (< 2^32).
++// As in Split followed by dropping its final entry, only newline-terminated lines count.
++func archiveTextIndex(first uint64, data []byte, count uint32) *archiveText {
++	if bytes.Count(data, []byte{'\n'}) != int(count) {
++		return nil
++	}
++	t := &archiveText{first: first, data: data, offs: make([]uint32, int(count)+1)}
++	at := 0
++	for i := 1; i < len(t.offs); i++ {
++		at += bytes.IndexByte(data[at:], '\n') + 1
++		t.offs[i] = uint32(at)
++	}
++	return t
++}
++
++func (t *archiveText) count() int { return len(t.offs) - 1 }
++func (t *archiveText) line(n uint64) []byte {
++	i := n - t.first
++	lo, hi := t.offs[i], t.offs[i+1]-1
++	return t.data[lo:hi:hi]
+ }
+ 
+ type archiveDecoded struct {
+@@ -94248,8 +94272,8 @@
+ 	a.mu.Lock()
+ 	defer a.mu.Unlock()
+ 	for _, t := range a.text {
+-		if n-t.first < uint64(len(t.lines)) {
+-			return t.lines[n-t.first], nil
++		if n-t.first < uint64(t.count()) {
++			return t.line(n), nil
+ 		}
+ 	}
+ 	for i := range a.rows {
+@@ -94264,14 +94288,14 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		t := &archiveText{r.first, bytes.Split(p, []byte{'\n'})}
+-		if t.lines = t.lines[:len(t.lines)-1]; len(t.lines) != int(r.count) {
++		t := archiveTextIndex(r.first, p, r.count)
++		if t == nil {
+ 			break
+ 		}
+ 		if a.text = append(a.text, t); len(a.text) > 3 { // files' lines, keys' lines and one more
+ 			a.text = slices.Delete(a.text, 0, 1)
+ 		}
+-		return t.lines[n-r.first], nil
++		return t.line(n), nil
+ 	}
+ 	return nil, archErr("%s: catalog line %d is missing", a.name, n)
+ }

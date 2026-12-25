@@ -1,0 +1,8 @@
+# Unit 620 — byte/capacity-aware initial protection placement reference
+
+Relevant primary source: [PolarStore, FAST 2026](https://www.usenix.org/system/files/fast26-hu.pdf), especially sections 2.2 and 4.2. Its cluster sizing separates physical and logical utilization, which suggests a distinct test of heterogeneous capacity accounting for new protected pack sets. No claim to reproduce hardware compression or distributed placement.
+
+Owner's current initial column placement uses a digest-rotated first domain, then minimum per-set group count; it has no physical load preference inside equal-count ties. This reference prices each column using the exact owner geometry and rounded allocation. It compares current digest rotation against projected domain utilization as a secondary tie, after preserving the same minimum-group rule. Real native protected-set geometry comes from actual locally sealed and verified pack files built from three TypeScript packages and controlled compressible/incompressible bodies, using different existing test segment targets. Each reference must preserve exact allocation totals and group tolerance. Equal-capacity, heterogeneous-capacity, and correlated-group cases are intentionally hypothetical; 32 prospective arrival permutations per inventory, no real erasure write or migration, no historical rebalancing, no durability claims or provider access. A meaningful strong result could justify an isolated policy experiment only with native write/reopen/recovery and capacity reservations qualified. Current owner remains unchanged.
+
+
+Exact original historical artifact sha256: 49849ee6eb15d3a12b699903fad3f1e21a8a5e9a2ef6515538a96758f85d56e1. Independent study or checkpoint; not a cumulative patch.

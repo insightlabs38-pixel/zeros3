@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -180900,6 +180900,8 @@
+ 	broken   error
+ 	closed   bool
+ 
++	spare610 sync.Pool // test-only weak overflow after unchanged stages
++
+ 	// What the open found in the flush log (section 16z2).
+ 	online     bool // a session's writer: the session removes what a commit supersedes
+ 	logged     int  // records replayed into the working state
+@@ -181054,7 +181056,8 @@
+ 	if k := len(w.free); k > 0 {
+ 		d, w.free = w.free[k-1], w.free[:k-1]
+ 	} else {
+-		d = make([]byte, w.view.geo.block())
++		if volumeFree610==2 {if v:=w.spare610.Get();v!=nil{d=v.([]byte)}}
++		if d==nil {d = make([]byte, w.view.geo.block())}
+ 	}
+ 	if load {
+ 		if err := w.readStored(d, int64(b)<<w.view.geo.blockLog); err != nil {
+@@ -181382,7 +181385,8 @@
+ 		for i, b := range blocks {
+ 			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
+ 				if n++; drop {
+-					w.free = append(w.free, d)
++					limit:=int(min(volStageBytes,4<<20)>>w.view.geo.blockLog)
++					if volumeFree610==0 || len(w.free)<limit {w.free = append(w.free, d)} else if volumeFree610==2 {w.spare610.Put(d)}
+ 					delete(w.dirty, b)
+ 				}
+ 			}

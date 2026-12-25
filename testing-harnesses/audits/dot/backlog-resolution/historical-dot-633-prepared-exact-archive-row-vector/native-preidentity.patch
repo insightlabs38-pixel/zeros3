@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94421,8 +94421,12 @@
+ 		return nil, err
+ 	}
+ 	at := int64(0) // members lie one after the other
+-	for ; len(index) > 0; index = index[archiveRowSize:] {
+-		r := parseArchiveRow(index)
++	// The complete index digest has passed. A larger valid index benefits
++	// from an exact-sized row vector, but don't allocate it before its grammar
++	// has passed. Small indexes retain their ordinary single-pass path.
++	presize := len(index) > 1024*archiveRowSize
++	for off := 0; off < len(index); off += archiveRowSize {
++		r := parseArchiveRow(index[off:])
+ 		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
+ 			return bad("bad index")
+ 		}
+@@ -94430,7 +94434,15 @@
+ 			return bad("bad index")
+ 		}
+ 		at = r.off + r.stored
+-		a.rows = append(a.rows, r)
++		if !presize {
++			a.rows = append(a.rows, r)
++		}
++	}
++	if presize {
++		a.rows = make([]archiveRow, len(index)/archiveRowSize)
++		for i := range a.rows {
++			a.rows[i] = parseArchiveRow(index[i*archiveRowSize:])
++		}
+ 	}
+ 	return a, nil
+ }

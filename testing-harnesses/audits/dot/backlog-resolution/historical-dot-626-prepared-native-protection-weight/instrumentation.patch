@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -174145,7 +174145,8 @@
+ 			}
+ 			at := -1
+ 			for t := range n {
+-				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group]) {
++				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group] ||
++					protLoad626Enabled && loads[p.all[c].group] == loads[p.all[at].group] && protLoad626Prefer(c, at, g, j)) {
+ 					at = c
+ 				}
+ 			}

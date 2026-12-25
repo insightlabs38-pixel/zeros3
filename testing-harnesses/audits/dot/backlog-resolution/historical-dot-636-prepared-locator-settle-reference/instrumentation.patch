@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6004,6 +6004,7 @@
+ 		return next, nil
+ 	}
+ 	ix := buildLocIndexF(recs, onClash, true)
++	captureLoc636(ix) // test-only telemetry of the original immutable publish input
+ 	next.levels = locSettle(append(next.levels, ix), frozen, next.goneRec(), onClash)
+ 	return next, nil
+ }

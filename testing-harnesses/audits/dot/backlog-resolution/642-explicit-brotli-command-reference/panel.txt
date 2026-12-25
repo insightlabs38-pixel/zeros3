@@ -1,0 +1,12 @@
+=== RUN   TestBacklogBrotliCommands642
+=== RUN   TestBacklogBrotliCommands642/small-brotli
+    zeros3_backlog_brcmd642_test.go:261: real_brotli_pages corpus=small-brotli file_sha=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb native_logical_pages=10 all_brotli_pages=10 eligible=3 original=680 decoded=7222 recipe_varint=1571 recipe_deflate=852 stock_wall_3x=7.642748ms command_wall_3x=926.24µs stock_alloc_3x=38243016 command_alloc_3x=621552
+=== RUN   TestBacklogBrotliCommands642/large-brotli
+    zeros3_backlog_brcmd642_test.go:261: real_brotli_pages corpus=large-brotli file_sha=e6eaaa816e76a16af0e06854b262e1ff158ece5531ca0228543ab899d2e3e444 native_logical_pages=120 all_brotli_pages=120 eligible=46 original=88473 decoded=693959 recipe_varint=204501 recipe_deflate=118945 stock_wall_3x=345.653059ms command_wall_3x=38.999185ms stock_alloc_3x=955030184 command_alloc_3x=15573480
+=== RUN   TestBacklogBrotliCommands642/mixed
+    zeros3_backlog_brcmd642_test.go:261: real_brotli_pages corpus=mixed file_sha=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 native_logical_pages=120 all_brotli_pages=48 eligible=14 original=78362 decoded=640391 recipe_varint=171013 recipe_deflate=133980 stock_wall_3x=340.757777ms command_wall_3x=26.049471ms stock_alloc_3x=468535656 command_alloc_3x=8555976
+--- PASS: TestBacklogBrotliCommands642 (4.06s)
+    --- PASS: TestBacklogBrotliCommands642/small-brotli (0.13s)
+    --- PASS: TestBacklogBrotliCommands642/large-brotli (2.28s)
+    --- PASS: TestBacklogBrotliCommands642/mixed (1.65s)
+PASS

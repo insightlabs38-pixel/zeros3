@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -180890,6 +180890,7 @@
+ 	viewSize int64    // no block of view lies past this size
+ 	pend     []volRow // uncommitted rows; their blocks are stored
+ 	dirty    map[uint64][]byte
++	borrowed603 bool // reference-only: current synchronous complete stage
+ 	size     int64
+ 	free     [][]byte
+ 	freeExts [][]byte // buffers of volExtentBytes for assembling extents
+@@ -181118,6 +181119,21 @@
+ 	for done < len(p) {
+ 		at := off + int64(done)
+ 		in := at & (bs - 1)
++		if volumeBorrow603 && !w.online && len(w.dirty)==0 && in==0 && volStageBytes>=bs && volStageBytes%bs==0 && int64(len(p)-done)>=volStageBytes {
++			// Only the complete stage that would synchronously flush in stock WriteAt.
++			// Caller bytes must not be retained by w.free or w.dirty after return.
++			w.borrowed603=true
++			end:=done+int(volStageBytes)
++			for pos:=done;pos<end;pos+=int(bs) {
++				b:=uint64(off+int64(pos))>>w.view.geo.blockLog
++				w.dirty[b]=p[pos:pos+int(bs):pos+int(bs)]
++			}
++			done=end
++			err:=w.flush()
++			w.borrowed603=false
++			if err!=nil {clear(w.dirty);return done,err}
++			continue
++		}
+ 		n := min(bs-in, int64(len(p)-done))
+ 		d, err := w.block(uint64(at)>>w.view.geo.blockLog, n < bs)
+ 		if err != nil {
+@@ -181382,7 +181398,7 @@
+ 		for i, b := range blocks {
+ 			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
+ 				if n++; drop {
+-					w.free = append(w.free, d)
++					if !w.borrowed603 { w.free = append(w.free, d) }
+ 					delete(w.dirty, b)
+ 				}
+ 			}
+@@ -181487,7 +181503,7 @@
+ 
+ func (w *VolumeWriter) recycle(bufs [][]byte) {
+ 	limit := int(min(volStageBytes, 4<<20) >> w.view.geo.blockLog)
+-	w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...)
++	if !w.borrowed603 { w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...) }
+ 	if n := min(len(w.usedExts), max(0, 4<<20/max(volExtentBytes, 1)-len(w.freeExts))); n > 0 {
+ 		w.freeExts = append(w.freeExts, w.usedExts[:n]...)
+ 	}
