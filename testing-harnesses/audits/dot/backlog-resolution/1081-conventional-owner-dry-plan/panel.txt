@@ -1,0 +1,8 @@
+=== RUN   TestBacklogOwnerRetire1081
+2026/12/24 17:27:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:27:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:27:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_ownerretire1081_test.go:236: ownerretire1081 volume=false nonbucket_callbacks=0 payload_index=96 current_roots=84 history=18 snapshots=72 multipart=6 payload_current_only=[81920 81920 81920] payload_all_bucket=[262144 262144 262144] hypothetical_whole_pack_allowed=true pack_count=[4 7 8] pack_bytes=[132344 231704 248304]
+    zeros3_backlog_ownerretire1081_test.go:236: ownerretire1081 volume=true nonbucket_callbacks=1 payload_index=96 current_roots=84 history=18 snapshots=72 multipart=6 payload_current_only=[81920 81920 81920] payload_all_bucket=[262144 262144 262144] hypothetical_whole_pack_allowed=false pack_count=[0 0 0] pack_bytes=[0 0 0]
+--- PASS: TestBacklogOwnerRetire1081 (0.07s)
+PASS

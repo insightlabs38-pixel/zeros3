@@ -1,0 +1,16 @@
+=== RUN   TestBacklogQcowCanon1097
+=== RUN   TestBacklogQcowCanon1097/ordinary
+=== RUN   TestBacklogQcowCanon1097/canonical
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=zlib-1-0 full_actual_recipe=2968 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=zlib-6-0 full_actual_recipe=3066 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=zlib-9-0 full_actual_recipe=3152 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=zlib-6-4 full_actual_recipe=3048 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=go-1 full_actual_recipe=3552 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=go-6 full_actual_recipe=3410 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=go-9 full_actual_recipe=3372 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:278: qcowcanon1097 name=go--2 full_actual_recipe=3168 original=524288
+    zeros3_backlog_qcowcanon1097_test.go:315: qcowcanon1097 valid_variants=8 ordinary_before=3164393 ordinary_after=24306 canonical_before=63850 canonical_after=45268 complete_original_replay_ns=35505818
+--- PASS: TestBacklogQcowCanon1097 (0.43s)
+    --- PASS: TestBacklogQcowCanon1097/ordinary (0.19s)
+    --- PASS: TestBacklogQcowCanon1097/canonical (0.22s)
+PASS

@@ -1,0 +1,64 @@
+=== RUN   TestBacklogSettle1082
+=== RUN   TestBacklogSettle1082/digest-0-1
+2026/12/24 17:19:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=digest order=0 waves=1 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=0 retained_prior=0 compact_ns=25882466
+=== RUN   TestBacklogSettle1082/digest-0-2
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=digest order=0 waves=2 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=14 retained_prior=14 compact_ns=2684741
+=== RUN   TestBacklogSettle1082/digest-1-1
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=digest order=1 waves=1 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=0 retained_prior=0 compact_ns=1851284
+=== RUN   TestBacklogSettle1082/digest-1-2
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=digest order=1 waves=2 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=14 retained_prior=14 compact_ns=2620795
+=== RUN   TestBacklogSettle1082/locality-0-1
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=locality order=0 waves=1 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=0 retained_prior=0 compact_ns=1501451
+=== RUN   TestBacklogSettle1082/locality-0-2
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=locality order=0 waves=2 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=14 retained_prior=14 compact_ns=2290220
+=== RUN   TestBacklogSettle1082/locality-1-1
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=locality order=1 waves=1 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=0 retained_prior=0 compact_ns=1506934
+=== RUN   TestBacklogSettle1082/locality-1-2
+2026/12/24 17:19:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:19:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_settle1082_test.go:201: settle1082 layout=locality order=1 waves=2 objects=36 refs=151 logical=9437184 chunks=102 packs=30 records=102 bytes=7043369 object_pack_sum=52 max_object_packs=2 prior_packs=14 retained_prior=14 compact_ns=2554480
+=== NAME  TestBacklogSettle1082
+    zeros3_backlog_settle1082_test.go:212: settle1082 compare layout=digest waves=1 arrival_exact_pack_ids=true physical_equal=true
+    zeros3_backlog_settle1082_test.go:212: settle1082 compare layout=digest waves=2 arrival_exact_pack_ids=true physical_equal=true
+    zeros3_backlog_settle1082_test.go:212: settle1082 compare layout=locality waves=1 arrival_exact_pack_ids=true physical_equal=true
+    zeros3_backlog_settle1082_test.go:212: settle1082 compare layout=locality waves=2 arrival_exact_pack_ids=true physical_equal=true
+--- PASS: TestBacklogSettle1082 (1.86s)
+    --- PASS: TestBacklogSettle1082/digest-0-1 (1.08s)
+    --- PASS: TestBacklogSettle1082/digest-0-2 (0.11s)
+    --- PASS: TestBacklogSettle1082/digest-1-1 (0.12s)
+    --- PASS: TestBacklogSettle1082/digest-1-2 (0.12s)
+    --- PASS: TestBacklogSettle1082/locality-0-1 (0.10s)
+    --- PASS: TestBacklogSettle1082/locality-0-2 (0.10s)
+    --- PASS: TestBacklogSettle1082/locality-1-1 (0.10s)
+    --- PASS: TestBacklogSettle1082/locality-1-2 (0.10s)
+PASS

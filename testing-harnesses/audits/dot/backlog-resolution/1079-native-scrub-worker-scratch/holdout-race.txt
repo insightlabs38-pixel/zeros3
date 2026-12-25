@@ -1,0 +1,29 @@
+=== RUN   TestBacklogScrubScratch1079Holdout
+=== RUN   TestBacklogScrubScratch1079Holdout/131072
+2026/12/24 17:23:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:23:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=0 arm=0 ns=142206609 alloc=2094344
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=0 arm=1 ns=67695359 alloc=804736
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=1 arm=1 ns=80698982 alloc=953440
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=1 arm=0 ns=84109572 alloc=2496112
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=2 arm=0 ns=62297224 alloc=2134664
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=2 arm=1 ns=58124789 alloc=1037360
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=3 arm=1 ns=60240187 alloc=891528
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=131072 packs=11 raw=48 other=48 multi=11 trial=3 arm=0 ns=60822021 alloc=2241456
+2026/12/24 17:23:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogScrubScratch1079Holdout/524288
+2026/12/24 17:23:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:23:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=0 arm=0 ns=583285213 alloc=1710400
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=0 arm=1 ns=93625273 alloc=989208
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=1 arm=1 ns=94522550 alloc=1069952
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=1 arm=0 ns=86127338 alloc=1744128
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=2 arm=0 ns=86634404 alloc=1632400
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=2 arm=1 ns=75878929 alloc=1202472
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=3 arm=1 ns=62145142 alloc=910680
+    zeros3_backlog_scrubscratch1079_holdout_test.go:109: scrubscratch1079_holdout target=524288 packs=3 raw=48 other=48 multi=3 trial=3 arm=0 ns=65732506 alloc=1816208
+2026/12/24 17:23:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogScrubScratch1079Holdout (10.90s)
+    --- PASS: TestBacklogScrubScratch1079Holdout/131072 (5.41s)
+    --- PASS: TestBacklogScrubScratch1079Holdout/524288 (5.39s)
+PASS

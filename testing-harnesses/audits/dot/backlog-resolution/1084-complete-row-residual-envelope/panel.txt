@@ -1,0 +1,10 @@
+=== RUN   TestBacklogRowEnvelope1084
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rows122/fixtures/pdal-liblas-test-real-dev-28.bin records=6 chosen=4 fields=4 nested_bytes=[78509 78200] actual_raw_pack_bytes=[78997 78688] encode_extra_ns=62682745 decode_ns=[13426135 18036751]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rows122/fixtures/pdal-autzen-real-dev-34.bin records=6 chosen=6 fields=12 nested_bytes=[81343 76910] actual_raw_pack_bytes=[81831 77398] encode_extra_ns=50046183 decode_ns=[10945056 16440213]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rows122/fixtures/pdal-liblas-test-real-hold-28.bin records=6 chosen=1 fields=2 nested_bytes=[84182 84172] actual_raw_pack_bytes=[84670 84660] encode_extra_ns=48063110 decode_ns=[9543253 9459204]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rows122/fixtures/pdal-autzen-real-hold-34.bin records=6 chosen=6 fields=12 nested_bytes=[76636 73055] actual_raw_pack_bytes=[77124 73543] encode_extra_ns=75255276 decode_ns=[10310531 11715188]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rows122/fixtures/pdal-color-control-34.bin records=1 chosen=1 fields=5 nested_bytes=[16999 16677] actual_raw_pack_bytes=[17147 16825] encode_extra_ns=13821814 decode_ns=[1028141 1620326]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rowpredict1030-study/corpus/hlsp_tess-data-alerts_tess_phot_00025155310-s01_tess_v1_lc.fits records=5 chosen=5 fields=16 nested_bytes=[116231 115722] actual_raw_pack_bytes=[116651 116142] encode_extra_ns=209355741 decode_ns=[19135722 74496087]
+    zeros3_backlog_rowenvelope1084_test.go:287: rowenvelope1084 fixture=rowpredict1030-study/corpus/kplr010666592-2009131110544_slc.fits records=6 chosen=3 fields=8 nested_bytes=[116819 115370] actual_raw_pack_bytes=[117307 115858] encode_extra_ns=103863916 decode_ns=[13205724 9680841]
+--- PASS: TestBacklogRowEnvelope1084 (2.28s)
+PASS

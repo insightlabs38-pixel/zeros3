@@ -1,0 +1,11 @@
+=== RUN   TestBacklogImageVol1089
+=== RUN   TestBacklogImageVol1089/ordinary
+=== RUN   TestBacklogImageVol1089/4096
+    zeros3_backlog_imagevol1089_test.go:278: imagevol1089 geom=4096 ordinary_settled=1583356 canonical_settled=33878 receipt_bytes=261 build_ns=10197010 full_volume_proof_ns=2842423 replay_ns=[883915 269057]
+=== RUN   TestBacklogImageVol1089/65536
+    zeros3_backlog_imagevol1089_test.go:278: imagevol1089 geom=65536 ordinary_settled=1583356 canonical_settled=75541 receipt_bytes=258 build_ns=5736294 full_volume_proof_ns=2946760 replay_ns=[2185721 308406]
+--- PASS: TestBacklogImageVol1089 (0.07s)
+    --- PASS: TestBacklogImageVol1089/ordinary (0.04s)
+    --- PASS: TestBacklogImageVol1089/4096 (0.02s)
+    --- PASS: TestBacklogImageVol1089/65536 (0.01s)
+PASS

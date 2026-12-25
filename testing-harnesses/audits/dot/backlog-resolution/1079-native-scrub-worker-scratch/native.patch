@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4703,6 +4703,29 @@
+ // also offers the fetched body pages to the remote page cache (seed), for a
+ // deep verify whose later whole-object pass reads the same records.
+ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
++	return verifyPackFileScratch(path, accept, damaged, seed, nil)
++}
++
++// A scrub worker owns this scratch for successive complete physical proofs.
++// Keep bounded buffers only; discard transient oversized allocations.
++// The ordinary public verifier and its callback lifetimes remain unchanged.
++type packProofScratch struct {
++	reader           *bufio.Reader
++	payload, decoded []byte
++}
++
++func packProofBuffer(p *[]byte, n uint32) []byte {
++	const keep = 1 << 20
++	if n > keep {
++		return make([]byte, n)
++	}
++	if cap(*p) < int(n) {
++		*p = make([]byte, n)
++	}
++	return (*p)[:n]
++}
++
++func verifyPackFileScratch(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool, scratch *packProofScratch) (packInfo, []packEntry, error) {
+ 	info, entries, err := statPackFile(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -4734,7 +4757,19 @@
+ 	if !identity.rooted {
+ 		src = io.TeeReader(src, body)
+ 	}
+-	r := bufio.NewReaderSize(src, scanBufSize(info.size, 1<<20))
++	size := scanBufSize(info.size, 1<<20)
++	var r *bufio.Reader
++	if scratch == nil {
++		r = bufio.NewReaderSize(src, size)
++	} else {
++		if scratch.reader == nil || scratch.reader.Size() < size {
++			scratch.reader = bufio.NewReaderSize(src, size)
++		} else {
++			scratch.reader.Reset(src)
++		}
++		r = scratch.reader
++		defer r.Reset(nil)
++	}
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -4750,7 +4785,12 @@
+ 			logicalMax = max(logicalMax, e.logical)
+ 		}
+ 	}
+-	payload := make([]byte, storedMax)
++	var payload []byte
++	if scratch == nil {
++		payload = make([]byte, storedMax)
++	} else {
++		payload = packProofBuffer(&scratch.payload, storedMax)
++	}
+ 	var decoded []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+@@ -4780,7 +4820,13 @@
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+ 		if e.codec != packCodecRaw && decoded == nil && logicalMax > 0 {
+-			decoded = make([]byte, logicalMax)
++			if scratch == nil {
++				decoded = make([]byte, logicalMax)
++			} else {
++				decoded = packProofBuffer(&scratch.decoded, logicalMax)
++				// Preserve new-buffer semantics at the start of each pack.
++				clear(decoded)
++			}
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts.at(e.codec, e.off), true)
+ 		if err != nil {
+@@ -9490,7 +9536,7 @@
+ 	const maxScrubIssues = 256
+ 	var mu sync.Mutex
+ 	result.Packs = len(files)
+-	parallelFor(len(files), workers, 1, func(i int) {
++	parallelForState(len(files), workers, 1, func() *packProofScratch { return new(packProofScratch) }, func(*packProofScratch) {}, func(scratch *packProofScratch, i int) {
+ 		p := files[i]
+ 		report := func(kind string, ordinal int, record packEntry, err error) {
+ 			issue := packScrubIssue{Pack: p.scrubID(), Kind: kind, Detail: err.Error()}
+@@ -9505,7 +9551,7 @@
+ 			}
+ 			mu.Unlock()
+ 		}
+-		info, _, _ := verifyPackFileReport(p.path, nil, report)
++		info, _, _ := verifyPackFileScratch(p.path, nil, report, false, scratch)
+ 		if info.id != "" && info.id+packFileSuffix != p.name {
+ 			report("pack-name", -1, packEntry{}, errors.New("published file name differs from the declared pack identity"))
+ 		}
+@@ -151062,7 +151108,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "6235985251a7a48927c06a9f919d3aff8945fdbbf082dd4aae725e2315141b05"
+ 
+ // END rgProducerSource
+ 

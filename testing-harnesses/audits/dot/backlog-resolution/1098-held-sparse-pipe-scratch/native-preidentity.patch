@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20248,6 +20248,39 @@
+ 	}
+ }
+ 
++// A pipelined one- or two-record task owns its buffers until the consumer
++// releases it. The serial pool intentionally permits large buffers to satisfy
++// small reads, which can retain a large buffer per sparse outstanding task.
++// Keep small independently owned pipeline buffers in exact power-of-two pools
++// rather than introducing them to the ordinary serial pools.
++const pipeScratchMinLog, pipeScratchMaxLog = 12, 20
++
++type pipeScratchPool [pipeScratchMaxLog - pipeScratchMinLog + 1]sync.Pool
++
++var pipeScratchStored, pipeScratchDecoded pipeScratchPool
++
++func (p *pipeScratchPool) get(size int) []byte {
++	if size <= 0 {
++		return nil
++	}
++	log := max(pipeScratchMinLog, bits.Len(uint(size-1)))
++	if log > pipeScratchMaxLog {
++		return make([]byte, size)
++	}
++	class := 1 << log
++	if b, _ := p[log-pipeScratchMinLog].Get().(*[]byte); b != nil && cap(*b) == class {
++		return (*b)[:size]
++	}
++	return make([]byte, size, class)
++}
++func (p *pipeScratchPool) put(b []byte) {
++	n := cap(b)
++	if n < 1<<pipeScratchMinLog || n > 1<<pipeScratchMaxLog || n&(n-1) != 0 {
++		return
++	}
++	p[bits.TrailingZeros(uint(n))-pipeScratchMinLog].Put(&b)
++}
++
+ // ---- the pack descriptor cache (section 4c, F3-FS-01) ---------------------
+ //
+ // packFDCache keeps the pack and segment files the serving path reads open
+@@ -20580,8 +20613,9 @@
+ 	arena []byte
+ 	// decoded counts bytes decoded since this reader last yielded (readYieldBytes);
+ 	// noYield is set once a yield waited longer than readYieldMaxWait.
+-	decoded int
+-	noYield bool
++	decoded      int
++	noYield      bool
++	tightScratch bool // independently owned sparse pipeline task, not serial reuse
+ }
+ 
+ // readYieldBytes, when set, is how much one pack-run reader decodes and
+@@ -20658,8 +20692,13 @@
+ 		r.f.Close()
+ 		r.f, r.fPack = nil, -1
+ 	}
+-	putRunBuf(&packRunBufs, r.buf)
+-	putRunBuf(&packRunArenas, r.arena)
++	if r.tightScratch {
++		pipeScratchStored.put(r.buf)
++		pipeScratchDecoded.put(r.arena)
++	} else {
++		putRunBuf(&packRunBufs, r.buf)
++		putRunBuf(&packRunArenas, r.arena)
++	}
+ 	r.buf, r.arena = nil, nil
+ }
+ 
+@@ -20694,8 +20733,13 @@
+ 		return failAll(err)
+ 	}
+ 	if int64(cap(r.buf)) < size {
+-		putRunBuf(&packRunBufs, r.buf)
+-		r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		if r.tightScratch {
++			pipeScratchStored.put(r.buf)
++			r.buf = pipeScratchStored.get(int(size))
++		} else {
++			putRunBuf(&packRunBufs, r.buf)
++			r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		}
+ 	}
+ 	buf := r.buf[:size]
+ 	r.st.packs[first.pack].noteRead(size)
+@@ -20716,8 +20760,13 @@
+ 		}
+ 	}
+ 	if cap(r.arena) < inflate {
+-		putRunBuf(&packRunArenas, r.arena)
+-		r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		if r.tightScratch {
++			pipeScratchDecoded.put(r.arena)
++			r.arena = pipeScratchDecoded.get(inflate)
++		} else {
++			putRunBuf(&packRunArenas, r.arena)
++			r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		}
+ 	}
+ 	arena := r.arena[:inflate]
+ 	for k, l := range locs {
+@@ -81388,20 +81437,21 @@
+ }
+ 
+ type pipeReader struct {
+-	s        *Store
+-	m        *servedManifest
+-	rng      byteRange
+-	plan     *manifestReader // planner state: next chunk, offset, failed packs
+-	queue    []*pipeTask
+-	cur      *pipeTask
+-	curK     int
+-	inflight int64
+-	sem      chan struct{}
+-	cancel   chan struct{}
+-	wg       sync.WaitGroup
+-	err      error
+-	closed   bool
+-	counted  bool
++	s            *Store
++	m            *servedManifest
++	rng          byteRange
++	plan         *manifestReader // planner state: next chunk, offset, failed packs
++	queue        []*pipeTask
++	cur          *pipeTask
++	curK         int
++	inflight     int64
++	sem          chan struct{}
++	cancel       chan struct{}
++	wg           sync.WaitGroup
++	err          error
++	closed       bool
++	counted      bool
++	tightScratch bool // prefer bounded task-local buffer classes for sparse packed runs
+ }
+ 
+ // newStreamReader chooses the reader for a response. A large range is counted
+@@ -81467,7 +81517,7 @@
+ 	pl.cc = nil // large streams neither read nor fill the chunk cache
+ 	pl.maxStored = pipeRunMaxStored
+ 	pl.pr = newPackRunReader(s.packSnap(), s.packTrace, &s.fds)
+-	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
++	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true, tightScratch: true}
+ }
+ 
+ // planOnly is planRun without the I/O: it returns copies of the digests and
+@@ -81524,6 +81574,7 @@
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++	pr.tightScratch = p.tightScratch && len(t.locs) <= 2
+ 	t.pr = pr
+ 	t.data, t.errs = pr.read(t.sums, t.locs)
+ 	if tr := p.s.packTrace; tr != nil {

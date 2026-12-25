@@ -1,0 +1,37 @@
+=== RUN   TestBacklogScrubScratch1079
+=== RUN   TestBacklogScrubScratch1079/false
+2026/12/24 17:16:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:16:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=0 arm=0 ns=8191980 alloc=3650792 mallocs=4897
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=0 arm=1 ns=7907202 alloc=1462400 mallocs=4515
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=1 arm=1 ns=8854411 alloc=1478760 mallocs=4518
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=1 arm=0 ns=8894896 alloc=3642864 mallocs=4897
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=2 arm=0 ns=8126342 alloc=3651032 mallocs=4898
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=1 trial=2 arm=1 ns=8471543 alloc=1528344 mallocs=4532
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=0 arm=0 ns=5262532 alloc=3601848 mallocs=4892
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=0 arm=1 ns=5115035 alloc=1628976 mallocs=4556
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=1 arm=1 ns=4530387 alloc=1480632 mallocs=4524
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=1 arm=0 ns=6013742 alloc=3577024 mallocs=4884
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=2 arm=0 ns=6565354 alloc=3684296 mallocs=4914
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=false packs=128 raw=128 other=0 workers=4 trial=2 arm=1 ns=5620868 alloc=1468984 mallocs=4519
+2026/12/24 17:16:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogScrubScratch1079/true
+2026/12/24 17:16:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:16:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=0 arm=0 ns=97368479 alloc=4718672 mallocs=5887
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=0 arm=1 ns=101412265 alloc=2589352 mallocs=5407
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=1 arm=1 ns=91113440 alloc=2282448 mallocs=5301
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=1 arm=0 ns=87419889 alloc=4440120 mallocs=5923
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=2 arm=0 ns=89834364 alloc=4735384 mallocs=5881
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=1 trial=2 arm=1 ns=99299364 alloc=2870856 mallocs=5504
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=0 arm=0 ns=47888801 alloc=4668968 mallocs=5861
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=0 arm=1 ns=59774966 alloc=2958816 mallocs=5435
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=1 arm=1 ns=62838061 alloc=2575992 mallocs=5294
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=1 arm=0 ns=745601645 alloc=4634280 mallocs=5957
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=2 arm=0 ns=99570368 alloc=4639248 mallocs=5974
+    zeros3_backlog_scrubscratch1079_test.go:125: scrubscratch1079 compress=true packs=128 raw=0 other=128 workers=4 trial=2 arm=1 ns=58641711 alloc=2873432 mallocs=5435
+2026/12/24 17:16:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogScrubScratch1079 (9.54s)
+    --- PASS: TestBacklogScrubScratch1079/false (1.88s)
+    --- PASS: TestBacklogScrubScratch1079/true (7.65s)
+PASS

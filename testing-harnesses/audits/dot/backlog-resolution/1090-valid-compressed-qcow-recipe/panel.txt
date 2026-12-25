@@ -1,0 +1,15 @@
+=== RUN   TestBacklogQcowCompressed1090
+=== RUN   TestBacklogQcowCompressed1090/zlib-1-0
+    zeros3_backlog_qcowcompressed1090_test.go:116: qcowcompressed1090 name=zlib-1-0 clusters=3 source_stream_bytes=1972 skeleton_bytes=60 units=3 descriptor_bytes=51 opaque_zlib=1041 estimated_complete_recipe=1408 host_bytes=524288 encode_ns=4690514 replay_ns=760789
+=== RUN   TestBacklogQcowCompressed1090/zlib-6-0
+    zeros3_backlog_qcowcompressed1090_test.go:116: qcowcompressed1090 name=zlib-6-0 clusters=3 source_stream_bytes=1225 skeleton_bytes=60 units=3 descriptor_bytes=131 opaque_zlib=1041 estimated_complete_recipe=1488 host_bytes=524288 encode_ns=4924986 replay_ns=2152530
+=== RUN   TestBacklogQcowCompressed1090/zlib-9-0
+    zeros3_backlog_qcowcompressed1090_test.go:116: qcowcompressed1090 name=zlib-9-0 clusters=3 source_stream_bytes=1180 skeleton_bytes=60 units=3 descriptor_bytes=192 opaque_zlib=1041 estimated_complete_recipe=1549 host_bytes=524288 encode_ns=6467030 replay_ns=1335467
+=== RUN   TestBacklogQcowCompressed1090/zlib-6-4
+    zeros3_backlog_qcowcompressed1090_test.go:116: qcowcompressed1090 name=zlib-6-4 clusters=3 source_stream_bytes=2154 skeleton_bytes=60 units=3 descriptor_bytes=131 opaque_zlib=1039 estimated_complete_recipe=1486 host_bytes=524288 encode_ns=4407727 replay_ns=1901351
+--- PASS: TestBacklogQcowCompressed1090 (0.06s)
+    --- PASS: TestBacklogQcowCompressed1090/zlib-1-0 (0.01s)
+    --- PASS: TestBacklogQcowCompressed1090/zlib-6-0 (0.01s)
+    --- PASS: TestBacklogQcowCompressed1090/zlib-9-0 (0.01s)
+    --- PASS: TestBacklogQcowCompressed1090/zlib-6-4 (0.01s)
+PASS

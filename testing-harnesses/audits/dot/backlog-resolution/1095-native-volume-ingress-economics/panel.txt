@@ -1,0 +1,31 @@
+=== RUN   TestBacklogVolIngest1095
+=== RUN   TestBacklogVolIngest1095/imageA-4096-false
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageA geom=4096 compress=false settled=62118275 stage_ns=591147344 stage_alloc=118707520 full_read_ns=131605250 range_24_ns=588279
+    zeros3_backlog_volingest1095_test.go:207: volingest1095 repack fixture=imageA geom=4096 settled=19693883 repack_ns=7208845938 read_bytes=63638412 written_bytes=19688329 full_read_ns=290472089 range_24_ns=1219912
+=== RUN   TestBacklogVolIngest1095/imageA-4096-true
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageA geom=4096 compress=true settled=24090573 stage_ns=1923604341 stage_alloc=125152408 full_read_ns=246267685 range_24_ns=3323421
+=== RUN   TestBacklogVolIngest1095/imageA-65536-false
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageA geom=65536 compress=false settled=63570256 stage_ns=992724831 stage_alloc=106074816 full_read_ns=121278870 range_24_ns=1483111
+    zeros3_backlog_volingest1095_test.go:207: volingest1095 repack fixture=imageA geom=65536 settled=20987603 repack_ns=10898521633 read_bytes=63719018 written_bytes=20945523 full_read_ns=232034808 range_24_ns=4726370
+=== RUN   TestBacklogVolIngest1095/imageA-65536-true
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageA geom=65536 compress=true settled=23205098 stage_ns=1622756550 stage_alloc=109071800 full_read_ns=259467372 range_24_ns=56064083
+=== RUN   TestBacklogVolIngest1095/imageB-4096-false
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageB geom=4096 compress=false settled=61987860 stage_ns=613629831 stage_alloc=119034040 full_read_ns=142153744 range_24_ns=2683793
+    zeros3_backlog_volingest1095_test.go:207: volingest1095 repack fixture=imageB geom=4096 settled=21073278 repack_ns=8739294077 read_bytes=63619649 written_bytes=21067724 full_read_ns=249916863 range_24_ns=1431906
+=== RUN   TestBacklogVolIngest1095/imageB-4096-true
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=imageB geom=4096 compress=true settled=24783278 stage_ns=1940630758 stage_alloc=124309488 full_read_ns=272257973 range_24_ns=1456912
+=== RUN   TestBacklogVolIngest1095/compressed-control-4096-false
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=compressed-control geom=4096 compress=false settled=8418515 stage_ns=20598192 stage_alloc=14348624 full_read_ns=18459547 range_24_ns=2770727
+    zeros3_backlog_volingest1095_test.go:207: volingest1095 repack fixture=compressed-control geom=4096 settled=8418515 repack_ns=4874572 read_bytes=0 written_bytes=0 full_read_ns=17223744 range_24_ns=1514136
+=== RUN   TestBacklogVolIngest1095/compressed-control-4096-true
+    zeros3_backlog_volingest1095_test.go:187: volingest1095 fixture=compressed-control geom=4096 compress=true settled=8417759 stage_ns=60040521 stage_alloc=16347504 full_read_ns=14663448 range_24_ns=1289327
+--- PASS: TestBacklogVolIngest1095 (40.26s)
+    --- PASS: TestBacklogVolIngest1095/imageA-4096-false (8.78s)
+    --- PASS: TestBacklogVolIngest1095/imageA-4096-true (2.62s)
+    --- PASS: TestBacklogVolIngest1095/imageA-65536-false (12.95s)
+    --- PASS: TestBacklogVolIngest1095/imageA-65536-true (2.76s)
+    --- PASS: TestBacklogVolIngest1095/imageB-4096-false (10.27s)
+    --- PASS: TestBacklogVolIngest1095/imageB-4096-true (2.69s)
+    --- PASS: TestBacklogVolIngest1095/compressed-control-4096-false (0.10s)
+    --- PASS: TestBacklogVolIngest1095/compressed-control-4096-true (0.09s)
+PASS

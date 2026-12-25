@@ -1,0 +1,28 @@
+=== RUN   TestBacklogSeekMatch1087
+    zeros3_backlog_seekmatch1087_test.go:155: seekmatch1087 published_ns=326043759 native_reopen_verify_ns=383530286 source_bytes=102611776 index_bytes=936246 table_read=4076 table_calls=2
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=0 arm=0 source_requested=65536 calls=1 selected_sidecar=0 ns=126531
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=0 arm=1 source_requested=65536 calls=1 selected_sidecar=2 ns=121564
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=1 arm=1 source_requested=65536 calls=1 selected_sidecar=2 ns=173933
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=1 arm=0 source_requested=65536 calls=1 selected_sidecar=0 ns=110246
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=2 arm=0 source_requested=65536 calls=1 selected_sidecar=0 ns=134463
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=1000 trial=2 arm=1 source_requested=65536 calls=1 selected_sidecar=2 ns=83376
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=0 arm=1 source_requested=196608 calls=3 selected_sidecar=11511 ns=3655153
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=0 arm=0 source_requested=14811136 calls=226 selected_sidecar=0 ns=934250188
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=1 arm=0 source_requested=14811136 calls=226 selected_sidecar=0 ns=328227099
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=1 arm=1 source_requested=196608 calls=3 selected_sidecar=11511 ns=4238454
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=2 arm=1 source_requested=196608 calls=3 selected_sidecar=11511 ns=5843199
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=35030464 trial=2 arm=0 source_requested=14811136 calls=226 selected_sidecar=0 ns=318587608
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=0 arm=0 source_requested=44236800 calls=675 selected_sidecar=0 ns=1690785683
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=0 arm=1 source_requested=983040 calls=15 selected_sidecar=21972 ns=23346867
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=1 arm=1 source_requested=983040 calls=15 selected_sidecar=21972 ns=20585505
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=1 arm=0 source_requested=44236800 calls=675 selected_sidecar=0 ns=1572681551
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=2 arm=0 source_requested=44236800 calls=675 selected_sidecar=0 ns=1048110306
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=140121856 trial=2 arm=1 source_requested=983040 calls=15 selected_sidecar=21972 ns=20747892
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=0 arm=1 source_requested=1088833 calls=17 selected_sidecar=11963 ns=30518711
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=0 arm=0 source_requested=102611758 calls=1566 selected_sidecar=0 ns=3634648657
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=1 arm=0 source_requested=102611758 calls=1566 selected_sidecar=0 ns=2973162241
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=1 arm=1 source_requested=1088833 calls=17 selected_sidecar=11963 ns=23587947
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=2 arm=1 source_requested=1088833 calls=17 selected_sidecar=11963 ns=25411895
+    zeros3_backlog_seekmatch1087_test.go:215: seekmatch1087 offset=280178176 trial=2 arm=0 source_requested=102611758 calls=1566 selected_sidecar=0 ns=3198834779
+--- PASS: TestBacklogSeekMatch1087 (23.47s)
+PASS
