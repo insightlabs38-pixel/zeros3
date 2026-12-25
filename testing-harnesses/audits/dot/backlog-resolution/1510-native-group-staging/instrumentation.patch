@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -165085,6 +165085,8 @@
+ 			}
+ 		}
+ 	}
++	// Test-only measurement hook; excluded from native proposed patch.
++	fireTestHook("group-compact-staged-reference")
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
+ 	if err := s.agDropLegacy(legacy); err != nil {
+ 		return err

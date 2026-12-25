@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156672,7 +156672,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "a211544edaa211942a8235dc298ae6a925a30a4b2abd87e0eb2452373c4a0237"
+ 
+ // END rgProducerSource
+ 
+@@ -165045,6 +165045,7 @@
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+ 	for _, g := range victims {
++		firstFrame, firstCopied := len(frames), rep.BytesCopied
+ 		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
+ 		if err != nil {
+ 			return err
+@@ -165071,6 +165072,18 @@
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
+ 			rep.BytesCopied += e.loc.n
+ 		}
++		// A handful of selected frame slices can otherwise keep a whole
++		// dead victim buffer resident until the durable batch append.
++		// Compact only sparse selections, using a single owned backing.
++		if selected := rep.BytesCopied - firstCopied; len(b) >= 64<<10 && selected > 0 && selected <= int64(len(b))/4 {
++			owned := make([]byte, int(selected))
++			at := 0
++			for k := firstFrame; k < len(frames); k++ {
++				n := copy(owned[at:], frames[k])
++				frames[k] = owned[at : at+n : at+n]
++				at += n
++			}
++		}
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
+ 	if err := s.agDropLegacy(legacy); err != nil {

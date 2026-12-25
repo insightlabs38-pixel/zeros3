@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21794,14 +21794,16 @@
+ 			}
+ 			i += int(n)
+ 			k &= 15
+-			c := at[k]
+-			if uint(c) >= uint(len(val)) {
+-				return -1
++			if k != mcVNone {
++				c := at[k]
++				if uint(c) >= uint(len(val)) {
++					return -1
++				}
++				binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
++				w := mcVSize[k]
++				i += int(w)
++				at[k] = c + uint32(w+3)>>2
+ 			}
+-			binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
+-			w := mcVSize[k]
+-			i += int(w)
+-			at[k] = c + uint32(w+3)>>2
+ 		} else {
+ 			i += int(n)
+ 		}
+@@ -21820,14 +21822,18 @@
+ 			i += w
+ 			continue
+ 		}
+-		c := at[k]
+-		if uint(c) >= uint(len(val)) {
+-			return -1
++		// Kind zero is no value: its cursor stays at zero and no
++		// bytes are consumed. Later opcode/rest bytes fill out[i:].
++		if k != mcVNone {
++			c := at[k]
++			if uint(c) >= uint(len(val)) {
++				return -1
++			}
++			binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
++			w := mcVSize[k]
++			i += int(w)
++			at[k] = c + uint32(w+3)>>2
+ 		}
+-		binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
+-		w := mcVSize[k]
+-		i += int(w)
+-		at[k] = c + uint32(w+3)>>2
+ 	}
+ 	d.at, d.ops, d.rest = at, p, rest
+ 	return i
+@@ -156672,7 +156678,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "f1d0c47c5081a4e56da87a203e119b5d43bf26a5399e00610742fc24dd86deaf"
+ 
+ // END rgProducerSource
+ 
