@@ -1,0 +1,69 @@
+=== RUN   TestBacklogPQSelect1040
+=== RUN   TestBacklogPQSelect1040/plain-lz4.parquet
+=== RUN   TestBacklogPQSelect1040/plain-lz4.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/plain-lz4.parquet mode=ordinary source=199581 groups=12 columns=60 nodict=60 missed_before=51 missed_after=51 original_records=10 final_records=10 recut_reused=0 eligible_missing=16 recut_done=false views=12 view_bytes=193759 view_reused=0 view_new=178753 union_records=47 union_logical=378334 put_ns=19572146 recut_ns=0 views_ns=18956548
+=== RUN   TestBacklogPQSelect1040/plain-lz4.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/plain-lz4.parquet mode=select-4k source=199581 groups=12 columns=60 nodict=60 missed_before=51 missed_after=36 original_records=10 final_records=25 recut_reused=9064 eligible_missing=16 recut_done=true views=12 view_bytes=193759 view_reused=166492 view_new=27082 union_records=59 union_logical=417180 put_ns=18439486 recut_ns=3037186 views_ns=14995842
+=== RUN   TestBacklogPQSelect1040/plain-lz4.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/plain-lz4.parquet mode=select-16k source=199581 groups=12 columns=60 nodict=60 missed_before=51 missed_after=47 original_records=10 final_records=14 recut_reused=86992 eligible_missing=4 recut_done=true views=12 view_bytes=193759 view_reused=97719 view_new=81034 union_records=51 union_logical=393204 put_ns=17861267 recut_ns=2919653 views_ns=17538206
+=== RUN   TestBacklogPQSelect1040/large-lz4.parquet
+=== RUN   TestBacklogPQSelect1040/large-lz4.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/large-lz4.parquet mode=ordinary source=205380 groups=12 columns=60 nodict=0 missed_before=41 missed_after=41 original_records=20 final_records=20 recut_reused=0 eligible_missing=6 recut_done=false views=12 view_bytes=199055 view_reused=112975 view_new=78564 union_records=49 union_logical=283944 put_ns=18177595 recut_ns=0 views_ns=14181268
+=== RUN   TestBacklogPQSelect1040/large-lz4.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/large-lz4.parquet mode=select-4k source=205380 groups=12 columns=60 nodict=0 missed_before=41 missed_after=36 original_records=20 final_records=25 recut_reused=128860 eligible_missing=6 recut_done=true views=12 view_bytes=199055 view_reused=171736 view_new=27158 union_records=55 union_logical=309058 put_ns=15909511 recut_ns=3266106 views_ns=160534515
+=== RUN   TestBacklogPQSelect1040/large-lz4.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/large-lz4.parquet mode=select-16k source=205380 groups=12 columns=60 nodict=0 missed_before=41 missed_after=40 original_records=20 final_records=21 recut_reused=173093 eligible_missing=1 recut_done=true views=12 view_bytes=199055 view_reused=141721 view_new=49818 union_records=50 union_logical=287485 put_ns=44045034 recut_ns=8050255 views_ns=23818864
+=== RUN   TestBacklogPQSelect1040/snappy.parquet
+=== RUN   TestBacklogPQSelect1040/snappy.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/snappy.parquet mode=ordinary source=205398 groups=12 columns=60 nodict=0 missed_before=41 missed_after=41 original_records=21 final_records=21 recut_reused=0 eligible_missing=6 recut_done=false views=12 view_bytes=199032 view_reused=102794 view_new=88372 union_records=51 union_logical=293770 put_ns=14568923 recut_ns=0 views_ns=19531744
+=== RUN   TestBacklogPQSelect1040/snappy.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/snappy.parquet mode=select-4k source=205398 groups=12 columns=60 nodict=0 missed_before=41 missed_after=36 original_records=21 final_records=26 recut_reused=119102 eligible_missing=6 recut_done=true views=12 view_bytes=199032 view_reused=171563 view_new=27304 union_records=57 union_logical=318998 put_ns=21304363 recut_ns=4940115 views_ns=14655899
+=== RUN   TestBacklogPQSelect1040/snappy.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq103-acquisition/fixtures/snappy.parquet mode=select-16k source=205398 groups=12 columns=60 nodict=0 missed_before=41 missed_after=40 original_records=21 final_records=22 recut_reused=173317 eligible_missing=1 recut_done=true views=12 view_bytes=199032 view_reused=131314 view_new=59852 union_records=52 union_logical=297331 put_ns=12499263 recut_ns=3759266 views_ns=11771355
+=== RUN   TestBacklogPQSelect1040/wide-1024-nostats.parquet
+=== RUN   TestBacklogPQSelect1040/wide-1024-nostats.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-1024-nostats.parquet mode=ordinary source=1108922 groups=4 columns=4096 nodict=4096 missed_before=4048 missed_after=4048 original_records=51 final_records=51 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=1776866 view_reused=0 view_new=1776866 union_records=81 union_logical=2885788 put_ns=43293700 recut_ns=0 views_ns=39040437
+=== RUN   TestBacklogPQSelect1040/wide-1024-nostats.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-1024-nostats.parquet mode=select-4k source=1108922 groups=4 columns=4096 nodict=4096 missed_before=4048 missed_after=4048 original_records=51 final_records=51 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=1776866 view_reused=0 view_new=1776866 union_records=81 union_logical=2885788 put_ns=21134762 recut_ns=0 views_ns=34944349
+=== RUN   TestBacklogPQSelect1040/wide-1024-nostats.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-1024-nostats.parquet mode=select-16k source=1108922 groups=4 columns=4096 nodict=4096 missed_before=4048 missed_after=4048 original_records=51 final_records=51 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=1776866 view_reused=0 view_new=1776866 union_records=81 union_logical=2885788 put_ns=27332840 recut_ns=0 views_ns=35271441
+=== RUN   TestBacklogPQSelect1040/wide-256-stats.parquet
+=== RUN   TestBacklogPQSelect1040/wide-256-stats.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-256-stats.parquet mode=ordinary source=338115 groups=4 columns=1024 nodict=1024 missed_before=1010 missed_after=1010 original_records=16 final_records=16 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=496730 view_reused=0 view_new=496730 union_records=40 union_logical=834845 put_ns=17571607 recut_ns=0 views_ns=24060687
+=== RUN   TestBacklogPQSelect1040/wide-256-stats.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-256-stats.parquet mode=select-4k source=338115 groups=4 columns=1024 nodict=1024 missed_before=1010 missed_after=1010 original_records=16 final_records=16 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=496730 view_reused=0 view_new=496730 union_records=40 union_logical=834845 put_ns=17118327 recut_ns=0 views_ns=21772647
+=== RUN   TestBacklogPQSelect1040/wide-256-stats.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pq245-study/fixtures/wide-256-stats.parquet mode=select-16k source=338115 groups=4 columns=1024 nodict=1024 missed_before=1010 missed_after=1010 original_records=16 final_records=16 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=496730 view_reused=0 view_new=496730 union_records=40 union_logical=834845 put_ns=20704351 recut_ns=0 views_ns=20052037
+=== RUN   TestBacklogPQSelect1040/pa_index.parquet
+=== RUN   TestBacklogPQSelect1040/pa_index.parquet/ordinary
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pqfooter1038-study/pa_index.parquet mode=ordinary source=130023 groups=3 columns=18 nodict=0 missed_before=4 missed_after=4 original_records=16 final_records=16 recut_reused=0 eligible_missing=4 recut_done=false views=12 view_bytes=247555 view_reused=155853 view_new=47940 union_records=35 union_logical=173555 put_ns=13309216 recut_ns=0 views_ns=14917606
+=== RUN   TestBacklogPQSelect1040/pa_index.parquet/select-4k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pqfooter1038-study/pa_index.parquet mode=select-4k source=130023 groups=3 columns=18 nodict=0 missed_before=4 missed_after=0 original_records=16 final_records=20 recut_reused=88849 eligible_missing=4 recut_done=true views=12 view_bytes=247555 view_reused=194210 view_new=40060 union_records=35 union_logical=173555 put_ns=14583555 recut_ns=2131157 views_ns=16199321
+=== RUN   TestBacklogPQSelect1040/pa_index.parquet/select-16k
+    zeros3_backlog_pqselect1040_test.go:60: pqfooter1040 fixture=pqfooter1038-study/pa_index.parquet mode=select-16k source=130023 groups=3 columns=18 nodict=0 missed_before=4 missed_after=4 original_records=16 final_records=16 recut_reused=0 eligible_missing=0 recut_done=false views=12 view_bytes=247555 view_reused=155853 view_new=47940 union_records=35 union_logical=173555 put_ns=11140206 recut_ns=0 views_ns=16689996
+--- PASS: TestBacklogPQSelect1040 (2.75s)
+    --- PASS: TestBacklogPQSelect1040/plain-lz4.parquet (0.22s)
+        --- PASS: TestBacklogPQSelect1040/plain-lz4.parquet/ordinary (0.08s)
+        --- PASS: TestBacklogPQSelect1040/plain-lz4.parquet/select-4k (0.07s)
+        --- PASS: TestBacklogPQSelect1040/plain-lz4.parquet/select-16k (0.07s)
+    --- PASS: TestBacklogPQSelect1040/large-lz4.parquet (1.07s)
+        --- PASS: TestBacklogPQSelect1040/large-lz4.parquet/ordinary (0.06s)
+        --- PASS: TestBacklogPQSelect1040/large-lz4.parquet/select-4k (0.63s)
+        --- PASS: TestBacklogPQSelect1040/large-lz4.parquet/select-16k (0.37s)
+    --- PASS: TestBacklogPQSelect1040/snappy.parquet (0.22s)
+        --- PASS: TestBacklogPQSelect1040/snappy.parquet/ordinary (0.08s)
+        --- PASS: TestBacklogPQSelect1040/snappy.parquet/select-4k (0.08s)
+        --- PASS: TestBacklogPQSelect1040/snappy.parquet/select-16k (0.06s)
+    --- PASS: TestBacklogPQSelect1040/wide-1024-nostats.parquet (0.76s)
+        --- PASS: TestBacklogPQSelect1040/wide-1024-nostats.parquet/ordinary (0.31s)
+        --- PASS: TestBacklogPQSelect1040/wide-1024-nostats.parquet/select-4k (0.23s)
+        --- PASS: TestBacklogPQSelect1040/wide-1024-nostats.parquet/select-16k (0.22s)
+    --- PASS: TestBacklogPQSelect1040/wide-256-stats.parquet (0.31s)
+        --- PASS: TestBacklogPQSelect1040/wide-256-stats.parquet/ordinary (0.10s)
+        --- PASS: TestBacklogPQSelect1040/wide-256-stats.parquet/select-4k (0.10s)
+        --- PASS: TestBacklogPQSelect1040/wide-256-stats.parquet/select-16k (0.11s)
+    --- PASS: TestBacklogPQSelect1040/pa_index.parquet (0.16s)
+        --- PASS: TestBacklogPQSelect1040/pa_index.parquet/ordinary (0.05s)
+        --- PASS: TestBacklogPQSelect1040/pa_index.parquet/select-4k (0.06s)
+        --- PASS: TestBacklogPQSelect1040/pa_index.parquet/select-16k (0.05s)
+PASS

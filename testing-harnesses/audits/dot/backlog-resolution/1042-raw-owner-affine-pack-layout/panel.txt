@@ -1,0 +1,21 @@
+=== RUN   TestBacklogOwnerAffine1042
+=== RUN   TestBacklogOwnerAffine1042/1048576-global
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=1048576 mode=global chunks=147 logical=12476203 shared=2243052 packs=12 pure=2 physical=12487159 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[0 0 1220754 0] open_group_peak=1 stage_ns=502814924
+=== RUN   TestBacklogOwnerAffine1042/1048576-first-owner
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=1048576 mode=first-owner chunks=147 logical=12476203 shared=2243052 packs=13 pure=10 physical=12487239 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[0 1621875 4198772 3508628] open_group_peak=4 stage_ns=63815910
+=== RUN   TestBacklogOwnerAffine1042/1048576-final-owner
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=1048576 mode=final-owner chunks=147 logical=12476203 shared=2243052 packs=13 pure=11 physical=12487239 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[913256 1621875 4198772 3508628] open_group_peak=5 stage_ns=25458289
+=== RUN   TestBacklogOwnerAffine1042/4194304-global
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=4194304 mode=global chunks=147 logical=12476203 shared=2243052 packs=3 pure=0 physical=12486439 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[0 0 0 0] open_group_peak=1 stage_ns=29222774
+=== RUN   TestBacklogOwnerAffine1042/4194304-first-owner
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=4194304 mode=first-owner chunks=147 logical=12476203 shared=2243052 packs=4 pure=2 physical=12486519 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[0 0 4198532 3508388] open_group_peak=4 stage_ns=22894774
+=== RUN   TestBacklogOwnerAffine1042/4194304-final-owner
+    zeros3_backlog_owneraffine1042_test.go:52: owneraffine1042 target=4194304 mode=final-owner chunks=147 logical=12476203 shared=2243052 packs=5 pure=4 physical=12486599 hypothetical_exclusive=[912700 1620763 4194304 3505384] wholepack_reclaim=[913256 1621795 4198532 3508388] open_group_peak=5 stage_ns=29795761
+--- PASS: TestBacklogOwnerAffine1042 (1.47s)
+    --- PASS: TestBacklogOwnerAffine1042/1048576-global (0.95s)
+    --- PASS: TestBacklogOwnerAffine1042/1048576-first-owner (0.16s)
+    --- PASS: TestBacklogOwnerAffine1042/1048576-final-owner (0.06s)
+    --- PASS: TestBacklogOwnerAffine1042/4194304-global (0.06s)
+    --- PASS: TestBacklogOwnerAffine1042/4194304-first-owner (0.05s)
+    --- PASS: TestBacklogOwnerAffine1042/4194304-final-owner (0.07s)
+PASS

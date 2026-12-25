@@ -1,0 +1,77 @@
+=== RUN   TestBacklogCartridge1044
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=0 version=2.0.9 files=15
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=1 version=2.0.10 files=15
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=2 version=2.1.4 files=15
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=3 version=3.9.10 files=9
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=4 version=4.0.8 files=9
+    zeros3_backlog_cartridge1044_test.go:37: cartridge1044 source_epoch=5 version=4.3.3 files=9
+=== RUN   TestBacklogCartridge1044/full
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-0.tar roots=1 external=0 records=33 bytes=123904
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-1.tar roots=1 external=0 records=33 bytes=123904
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-2.tar roots=1 external=0 records=34 bytes=130048
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-3.tar roots=1 external=0 records=20 bytes=68608
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-4.tar roots=1 external=0 records=20 bytes=68608
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=full name=full-5.tar roots=1 external=0 records=20 bytes=70144
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=0 files=1 closure_bytes=123904 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=1 files=1 closure_bytes=123904 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=2 files=1 closure_bytes=130048 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=3 files=1 closure_bytes=68608 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=4 files=1 closure_bytes=68608 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=full epoch=5 files=1 closure_bytes=70144 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:71: cartridge1044 summary mode=full written=585216 cartridges=6 max_restore_files=1 mean_closure_bytes=97536 max_delay_epochs=0 encode_ns=31878711
+=== RUN   TestBacklogCartridge1044/diff2
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-0.tar roots=1 external=0 records=33 bytes=123904
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-1.tar roots=1 external=3 records=8 bytes=79360
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-2.tar roots=1 external=0 records=34 bytes=130048
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-3.tar roots=1 external=2 records=18 bytes=66048
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-4.tar roots=1 external=0 records=20 bytes=68608
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff2 name=part-5.tar roots=1 external=6 records=14 bytes=65536
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=0 files=1 closure_bytes=123904 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=1 files=2 closure_bytes=203264 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=2 files=1 closure_bytes=130048 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=3 files=2 closure_bytes=196096 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=4 files=1 closure_bytes=68608 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff2 epoch=5 files=2 closure_bytes=134144 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:71: cartridge1044 summary mode=diff2 written=533504 cartridges=6 max_restore_files=2 mean_closure_bytes=142677 max_delay_epochs=0 encode_ns=28884948
+=== RUN   TestBacklogCartridge1044/diff3
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-0.tar roots=1 external=0 records=33 bytes=123904
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-1.tar roots=1 external=3 records=8 bytes=79360
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-2.tar roots=1 external=2 records=32 bytes=127488
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-3.tar roots=1 external=0 records=20 bytes=68608
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-4.tar roots=1 external=0 records=8 bytes=58368
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=diff3 name=part-5.tar roots=1 external=6 records=14 bytes=65536
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=0 files=1 closure_bytes=123904 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=1 files=2 closure_bytes=203264 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=2 files=3 closure_bytes=330752 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=3 files=1 closure_bytes=68608 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=4 files=2 closure_bytes=126976 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=diff3 epoch=5 files=3 closure_bytes=192512 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:71: cartridge1044 summary mode=diff3 written=523264 cartridges=6 max_restore_files=3 mean_closure_bytes=174336 max_delay_epochs=0 encode_ns=40189080
+=== RUN   TestBacklogCartridge1044/group2
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=group2 name=group-0.tar roots=2 external=0 records=41 bytes=169472
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=group2 name=group-2.tar roots=2 external=0 records=52 bytes=154624
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=group2 name=group-4.tar roots=2 external=0 records=34 bytes=89600
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=0 files=1 closure_bytes=169472 delay_epochs=1
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=1 files=1 closure_bytes=169472 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=2 files=1 closure_bytes=154624 delay_epochs=1
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=3 files=1 closure_bytes=154624 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=4 files=1 closure_bytes=89600 delay_epochs=1
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group2 epoch=5 files=1 closure_bytes=89600 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:71: cartridge1044 summary mode=group2 written=413696 cartridges=3 max_restore_files=1 mean_closure_bytes=137898 max_delay_epochs=1 encode_ns=266962647
+=== RUN   TestBacklogCartridge1044/group3
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=group3 name=group-0.tar roots=3 external=0 records=73 bytes=233472
+    zeros3_backlog_cartridge1044_test.go:46: cartridge1044 file mode=group3 name=group-3.tar roots=3 external=0 records=42 bytes=107008
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=0 files=1 closure_bytes=233472 delay_epochs=2
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=1 files=1 closure_bytes=233472 delay_epochs=1
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=2 files=1 closure_bytes=233472 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=3 files=1 closure_bytes=107008 delay_epochs=2
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=4 files=1 closure_bytes=107008 delay_epochs=1
+    zeros3_backlog_cartridge1044_test.go:69: cartridge1044 restore mode=group3 epoch=5 files=1 closure_bytes=107008 delay_epochs=0
+    zeros3_backlog_cartridge1044_test.go:71: cartridge1044 summary mode=group3 written=340480 cartridges=2 max_restore_files=1 mean_closure_bytes=170240 max_delay_epochs=2 encode_ns=45280945
+--- PASS: TestBacklogCartridge1044 (2.69s)
+    --- PASS: TestBacklogCartridge1044/full (0.15s)
+    --- PASS: TestBacklogCartridge1044/diff2 (0.23s)
+    --- PASS: TestBacklogCartridge1044/diff3 (0.67s)
+    --- PASS: TestBacklogCartridge1044/group2 (0.49s)
+    --- PASS: TestBacklogCartridge1044/group3 (0.21s)
+PASS
