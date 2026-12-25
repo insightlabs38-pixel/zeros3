@@ -1,0 +1,109 @@
+=== RUN   TestBacklogReceipt362Native
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=0 native=false queries=129 hits=97 deletes=2 wall=71.583956ms alloc=5738960
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=0 native=true queries=129 hits=97 deletes=2 wall=27.224209ms alloc=96432
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=1 native=true queries=129 hits=97 deletes=2 wall=27.569309ms alloc=96432
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=1 native=false queries=129 hits=97 deletes=2 wall=60.944446ms alloc=5738960
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=2 native=false queries=129 hits=97 deletes=2 wall=70.426288ms alloc=5738960
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=2 native=true queries=129 hits=97 deletes=2 wall=44.594738ms alloc=96432
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=3 native=true queries=129 hits=97 deletes=2 wall=38.744543ms alloc=96432
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=persisted rot=3 native=false queries=129 hits=97 deletes=2 wall=86.277107ms alloc=5738960
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=0 native=false queries=130 hits=98 deletes=2 wall=2.190438ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=0 native=true queries=130 hits=98 deletes=2 wall=2.495609ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=1 native=true queries=130 hits=98 deletes=2 wall=4.141984ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=1 native=false queries=130 hits=98 deletes=2 wall=3.375827ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=2 native=false queries=130 hits=98 deletes=2 wall=2.759952ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=2 native=true queries=130 hits=98 deletes=2 wall=1.722421ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=3 native=true queries=130 hits=98 deletes=2 wall=3.673697ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=128 phase=mutable rot=3 native=false queries=130 hits=98 deletes=2 wall=2.650602ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=0 native=false queries=129 hits=97 deletes=2 wall=1.041903376s alloc=91188560
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=0 native=true queries=129 hits=97 deletes=2 wall=770.450948ms alloc=96208
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=1 native=true queries=129 hits=97 deletes=2 wall=443.348978ms alloc=96208
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=1 native=false queries=129 hits=97 deletes=2 wall=1.749272238s alloc=91188560
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=2 native=false queries=129 hits=97 deletes=2 wall=1.072794767s alloc=91188560
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=2 native=true queries=129 hits=97 deletes=2 wall=374.998155ms alloc=96208
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=3 native=true queries=129 hits=97 deletes=2 wall=639.194866ms alloc=96208
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=persisted rot=3 native=false queries=129 hits=97 deletes=2 wall=1.230095273s alloc=91188560
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=0 native=false queries=130 hits=98 deletes=2 wall=9.387244ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=0 native=true queries=130 hits=98 deletes=2 wall=9.33889ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=1 native=true queries=130 hits=98 deletes=2 wall=7.443429ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=1 native=false queries=130 hits=98 deletes=2 wall=6.793107ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=2 native=false queries=130 hits=98 deletes=2 wall=9.21926ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=2 native=true queries=130 hits=98 deletes=2 wall=6.903794ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=3 native=true queries=130 hits=98 deletes=2 wall=9.774382ms alloc=19792
+    zeros3_backlog_receipt362_test.go:232: actual_history=2048 phase=mutable rot=3 native=false queries=130 hits=98 deletes=2 wall=8.276176ms alloc=19792
+--- PASS: TestBacklogReceipt362Native (11.84s)
+=== RUN   TestBacklogReceipt362Framing
+--- PASS: TestBacklogReceipt362Framing (0.03s)
+=== RUN   TestDF146ReplayMatrix
+=== RUN   TestDF146ReplayMatrix/replayed
+=== RUN   TestDF146ReplayMatrix/checkpointed
+=== RUN   TestDF146ReplayMatrix/sealed
+=== RUN   TestDF146ReplayMatrix/folded
+=== RUN   TestDF146ReplayMatrix/foldedReplayed
+=== RUN   TestDF146ReplayMatrix/same
+--- PASS: TestDF146ReplayMatrix (3.82s)
+    --- PASS: TestDF146ReplayMatrix/replayed (0.25s)
+    --- PASS: TestDF146ReplayMatrix/checkpointed (1.00s)
+    --- PASS: TestDF146ReplayMatrix/sealed (0.36s)
+    --- PASS: TestDF146ReplayMatrix/folded (0.67s)
+    --- PASS: TestDF146ReplayMatrix/foldedReplayed (1.27s)
+    --- PASS: TestDF146ReplayMatrix/same (0.27s)
+=== RUN   TestDF146Mismatch
+--- PASS: TestDF146Mismatch (0.02s)
+=== RUN   TestDF146Refusals
+--- PASS: TestDF146Refusals (0.03s)
+=== RUN   TestDF146BatchCommit
+--- PASS: TestDF146BatchCommit (0.01s)
+=== RUN   TestDF146LongHistory
+--- PASS: TestDF146LongHistory (0.65s)
+=== RUN   TestDF146ConcurrentAttempts
+--- PASS: TestDF146ConcurrentAttempts (0.10s)
+=== RUN   TestDF146Marks
+--- PASS: TestDF146Marks (0.19s)
+=== RUN   TestDF146PruneKeepsReceipts
+--- PASS: TestDF146PruneKeepsReceipts (0.02s)
+=== RUN   TestDF146SupersededLog
+--- PASS: TestDF146SupersededLog (1.12s)
+=== RUN   TestDF146HelperProcess
+--- PASS: TestDF146HelperProcess (0.00s)
+=== RUN   TestDF146Killed
+=== RUN   TestDF146Killed/append/after-manifest-published
+=== PAUSE TestDF146Killed/append/after-manifest-published
+=== RUN   TestDF146Killed/append/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/append/after-journal-write-before-sync
+=== RUN   TestDF146Killed/append/after-journal-sync
+=== PAUSE TestDF146Killed/append/after-journal-sync
+=== RUN   TestDF146Killed/delete/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/delete/after-journal-write-before-sync
+=== RUN   TestDF146Killed/delete/after-journal-sync
+=== PAUSE TestDF146Killed/delete/after-journal-sync
+=== RUN   TestDF146Killed/put/after-manifest-published
+=== PAUSE TestDF146Killed/put/after-manifest-published
+=== RUN   TestDF146Killed/put/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/put/after-journal-write-before-sync
+=== RUN   TestDF146Killed/put/after-journal-sync
+=== PAUSE TestDF146Killed/put/after-journal-sync
+=== CONT  TestDF146Killed/append/after-journal-write-before-sync
+=== CONT  TestDF146Killed/put/after-journal-sync
+=== CONT  TestDF146Killed/put/after-journal-write-before-sync
+=== CONT  TestDF146Killed/put/after-manifest-published
+=== CONT  TestDF146Killed/delete/after-journal-sync
+=== CONT  TestDF146Killed/delete/after-journal-write-before-sync
+=== CONT  TestDF146Killed/append/after-journal-sync
+=== CONT  TestDF146Killed/append/after-manifest-published
+--- PASS: TestDF146Killed (0.00s)
+    --- PASS: TestDF146Killed/put/after-journal-sync (0.09s)
+    --- PASS: TestDF146Killed/append/after-journal-write-before-sync (0.09s)
+    --- PASS: TestDF146Killed/put/after-journal-write-before-sync (0.09s)
+    --- PASS: TestDF146Killed/put/after-manifest-published (0.09s)
+    --- PASS: TestDF146Killed/delete/after-journal-write-before-sync (0.07s)
+    --- PASS: TestDF146Killed/delete/after-journal-sync (0.07s)
+    --- PASS: TestDF146Killed/append/after-manifest-published (0.06s)
+    --- PASS: TestDF146Killed/append/after-journal-sync (0.06s)
+=== RUN   TestDF146Clients
+--- PASS: TestDF146Clients (0.12s)
+=== RUN   TestDF146AcrossHandoff
+--- PASS: TestDF146AcrossHandoff (0.04s)
+=== RUN   TestDF146JournalFrameFrom
+--- PASS: TestDF146JournalFrameFrom (0.11s)
+PASS

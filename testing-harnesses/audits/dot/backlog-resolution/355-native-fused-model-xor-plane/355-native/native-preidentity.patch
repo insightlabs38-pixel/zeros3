@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191579    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -172743,11 +172743,36 @@
+ 			if len(base) != len(raw) {
+ 				return 0, errRepMismatch
+ 			}
+-			for i := range raw {
+-				raw[i] ^= base[i]
++			switch {
++			case bytes.Equal(raw, base):
++				// Zero is invariant under the plane transform. The input is
++				// private and its plaintext digest has already been updated.
++				clear(raw)
++				r.out = raw
++			case r.width == 1:
++				for i := range raw {
++					raw[i] ^= base[i]
++				}
++				r.out = raw
++			default:
++				// This read holds exactly one (possibly short) model window.
++				// Emit XOR directly in plane order, avoiding the intermediate
++				// interleaved residual pass.
++				w := r.width
++				ne := len(raw) / w
++				out := make([]byte, len(raw))
++				for p := 0; p < w; p++ {
++					col := out[p*ne : (p+1)*ne]
++					for i := range col {
++						at := i*w + p
++						col[i] = raw[at] ^ base[at]
++					}
++				}
++				r.out = out
+ 			}
++		} else {
++			r.out = repMDPlaneChunks(raw, r.width, r.elems)
+ 		}
+-		r.out = repMDPlaneChunks(raw, r.width, r.elems)
+ 		r.pos = 0
+ 		r.off += n
+ 	}

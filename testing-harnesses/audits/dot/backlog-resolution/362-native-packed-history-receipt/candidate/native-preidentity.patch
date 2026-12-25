@@ -1,0 +1,278 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113,63 +113,63 @@
+ //    23858    Visibility journal (append-only, checksummed)
+ //    26455    Store: format, namespace, and object CRUD
+ //    27379    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    30289    Sealed journal history: compressed segments behind the durable log (DF40)
+-//    31826    Folded journal history: runs of what a range still means (DF144)
+-//    35907    Version history/restore, history pruning, ListObjectsV2
+-//    36734    SigV4 authentication (header and presigned-URL)
+-//    38009    Request payload checksums and S3-shaped XML error/response types
+-//    38734    HTTP routing and S3 operation handlers
+-//    39633    Conditional operations (PUT/GET/HEAD preconditions)
+-//    39853    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    41014    Durable operation receipts (DF146)
+-//    43217    CopyObject
+-//    43530    Multipart upload
+-//    45546    Stats and reachability scanning
+-//    50362    Verify
+-//    51246    Store locking and safe offline GC
+-//    51596    Offline compaction (`zeros3 compact`)
+-//    53371    Pack reclamation and repacking (`zeros3 repack`)
+-//    55735    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56195    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60851    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61510    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62422    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63689    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68159    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71478    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73683    Delta sync client, credentials, and parallel transfer
+-//    78513    Bulk logical-chunk transport (v2)
+-//    79454    Recursive directory sync
+-//    80419    Remote replication (`zeros3 replicate`)
+-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82787    Namespace (prefix/bucket) replication
+-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85926    Snapshots and restore
+-//    88615    Structural diff and inspect (introspection)
+-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    30391    Sealed journal history: compressed segments behind the durable log (DF40)
++//    31928    Folded journal history: runs of what a range still means (DF144)
++//    36009    Version history/restore, history pruning, ListObjectsV2
++//    36836    SigV4 authentication (header and presigned-URL)
++//    38111    Request payload checksums and S3-shaped XML error/response types
++//    38836    HTTP routing and S3 operation handlers
++//    39735    Conditional operations (PUT/GET/HEAD preconditions)
++//    39955    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41116    Durable operation receipts (DF146)
++//    43332    CopyObject
++//    43645    Multipart upload
++//    45661    Stats and reachability scanning
++//    50477    Verify
++//    51361    Store locking and safe offline GC
++//    51711    Offline compaction (`zeros3 compact`)
++//    53486    Pack reclamation and repacking (`zeros3 repack`)
++//    55850    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56310    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60966    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61625    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62537    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63804    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68274    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71593    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72798    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73798    Delta sync client, credentials, and parallel transfer
++//    78628    Bulk logical-chunk transport (v2)
++//    79569    Recursive directory sync
++//    80534    Remote replication (`zeros3 replicate`)
++//    81916    Peer-assisted corruption repair (`zeros3 repair`)
++//    82902    Namespace (prefix/bucket) replication
++//    85833    Copy-on-write namespace fork (`zeros3 fork`)
++//    86041    Snapshots and restore
++//    88730    Structural diff and inspect (introspection)
++//    89298    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    89998    Bundles read in place, tar streams, online export (DF151)
++//    93579    Portable snapshot bundles (`zeros3 bundle`)
++//    95542    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96422    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116510    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130616    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139202    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140299    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141438    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142875    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144112    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145567    Verified decoded-window cache (B9)
++//   148340    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149685    Windowed and estimated similarity deltas (extracted dcore)
++//   152365    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160552    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166824    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   169045    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173722    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176042    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180789    CLI dispatch, HTTP server/startup, and main
++//   201477    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -28631,6 +28631,108 @@
+ 	return rows[0], nil
+ }
+ 
++// decodeReceiptHistory validates the entire persisted history row, like
++// decodeHistory, but keeps only the most recent matching encoded record.
++// Native compact UUIDs are tested in their packed form; legacy texts retain
++// their literal suffix semantics. No persisted state or receipt lifetime changes.
++func receiptHistoryIdentity(r *nsReader, packed bool, op *operation, canonical bool) (u [16]byte, same bool) {
++	if packed {
++		b := r.take(16)
++		if r.err != nil {
++			return u, false
++		}
++		u = [16]byte(b)
++		if canonical {
++			return u, [8]byte(u[8:]) == op.tail
++		}
++		var scratch [36]byte
++		return u, bytes.HasSuffix(nsAppendUUID(scratch[:0], u[:]), []byte(op.suffix))
++	}
++	b := r.lenBytes()
++	u, _ = nsParseUUID(string(b))
++	return u, bytes.HasSuffix(b, []byte(op.suffix))
++}
++func (g *nsGen) decodeReceiptHistory(payload []byte, op *operation) (*historyVersionEntry, int64, error) {
++	r := nsReader{b: payload, strs: g.strs}
++	n := r.uv()
++	if r.err != nil || n == 0 || n > uint64(len(payload)) {
++		return nil, 0, errNSCorrupt
++	}
++	var seq uint64
++	var match nsHistoryPointMatch
++	var chain int64
++	held := n < receiptTailsMin
++	canonical := op.suffix == operationUUID(op.tail, operationRoot, 0)[19:]
++	for range n {
++		start, prior := r.b, seq
++		fl := r.take(1)
++		if r.err != nil {
++			return nil, 0, r.err
++		}
++		flags := fl[0]
++		seq += r.uv()
++		if flags&nsFlagUTC != 0 {
++			r.uv()
++			r.uv()
++		} else {
++			var t time.Time
++			if e := t.UnmarshalBinary(r.lenBytes()); e != nil {
++				return nil, 0, e
++			}
++		}
++		r.skipRef()
++		r.skipRef()
++		r.take(32)
++		if int64(r.uv()) < 0 {
++			r.fail()
++		}
++		// Packed UUIDs have a canonical text rendering, so the final
++		// eight raw bytes are exactly the canonical suffix identity.
++		// Legacy text still follows exact native textual suffix comparison.
++		u, same := receiptHistoryIdentity(&r, flags&nsFlagUUID != 0, op, canonical)
++		if flags&nsFlagETag != 0 {
++			r.take(16)
++		} else {
++			r.lenBytes()
++		}
++		k, ms := operationKind(u)
++		if k > operationRoot {
++			chain = max(chain, ms)
++		}
++		if (k == operationRoot || k == operationChain) && [8]byte(u[8:]) == op.tail {
++			held = true
++		}
++		if flags&nsFlagVersionID != 0 {
++			v, hit := receiptHistoryIdentity(&r, flags&nsFlagIDUUID != 0, op, canonical)
++			same = same || hit
++			k, _ := operationKind(v)
++			if (k == operationRoot || k == operationChain) && [8]byte(v[8:]) == op.tail {
++				held = true
++			}
++		}
++		if r.err != nil {
++			return nil, 0, r.err
++		}
++		if same {
++			match = nsHistoryPointMatch{raw: start[:len(start)-len(r.b)], priorSeq: prior}
++		}
++	}
++	if len(r.b) != 0 {
++		return nil, 0, errNSCorrupt
++	}
++	if !held || match.raw == nil {
++		return nil, chain, nil
++	}
++	b := make([]byte, 1, 1+len(match.raw))
++	b[0] = 1
++	rows, e := g.decodeHistory(append(b, match.raw...))
++	if e != nil {
++		return nil, 0, e
++	}
++	rows[0].seq += match.priorSeq
++	return rows[0], chain, nil
++}
++
+ // ---- page cache ----
+ 
+ type nsPageKey struct {
+@@ -41269,8 +41371,16 @@
+ 	s.mu.Lock()
+ 	cur, err := s.objFind(op.bucket, op.key)
+ 	var rows []*historyVersionEntry
++	var selected *historyVersionEntry
++	var chain int64
++	var disk bool
+ 	if err == nil {
+-		rows, err = s.histFind(op.bucket, op.key)
++		var payload []byte
++		rows, payload, disk, err = s.histSourceCK(nsKey(op.bucket, op.key))
++		if err == nil && disk {
++			selected, chain, err = s.ns.hist.g.decodeReceiptHistory(payload, op)
++			err = s.ns.fail(err)
++		}
+ 	}
+ 	s.mu.Unlock()
+ 	if err != nil {
+@@ -41280,15 +41390,20 @@
+ 		return &operationReceipt{uuid: cur.manifestUUID, etag: cur.etag, contentType: cur.contentType, size: cur.size,
+ 			manSHA: cur.manifestSHA256, retained: true}, true, nil
+ 	}
+-	held, chain := s.receiptTails.look(nsKey(op.bucket, op.key), rows, op.tail)
+-	for _, e := range slices.Backward(rows) {
+-		if !held {
+-			break
++	if !disk {
++		var held bool
++		held, chain = s.receiptTails.look(nsKey(op.bucket, op.key), rows, op.tail)
++		if held {
++			for _, e := range slices.Backward(rows) {
++				if strings.HasSuffix(e.manifestUUID, op.suffix) || strings.HasSuffix(e.versionID, op.suffix) {
++					selected = e
++					break
++				}
++			}
+ 		}
++	}
++	if e := selected; e != nil {
+ 		put := strings.HasSuffix(e.manifestUUID, op.suffix)
+-		if !put && !strings.HasSuffix(e.versionID, op.suffix) {
+-			continue
+-		}
+ 		r := &operationReceipt{uuid: e.manifestUUID, etag: e.etag, contentType: e.contentType, size: e.size,
+ 			manSHA: e.manifestSHA256, retained: true, deleted: !put}
+ 		if r.deleted {
