@@ -23,8 +23,48 @@ import (
 // DF185: storage accounting. The oracle takes the roots one by one: what a manifest's root needs from the observer that tiering
 // uses, what a volume, tree or catalog needs from the plans of bundles and transfers, and counts in maps.
 
+// df185Object is every record an object needs, by the chunk list a client is given or the body that stands for it.
+func df185Object(t testing.TB, s *Store, id, sha string) (out [][32]byte) {
+	t.Helper()
+	sum, err := decodeHexSHA256(sha)
+	mustOKTB(t, err)
+	v := s.analyzeManifest(id, sum, &packHandles{}, true)
+	if !v.ok {
+		t.Fatalf("manifest %s: %+v", id, v.issues)
+	}
+	for _, n := range v.nodes {
+		out = append(out, n.sum)
+	}
+	obj, err := decodeHexSHA256(v.objSHA)
+	mustOKTB(t, err)
+	var body func(sha [32]byte) bool
+	body = func(sha [32]byte) bool {
+		rec, err := s.authLoad(sha)
+		mustOKTB(t, err)
+		if rec == nil {
+			return false
+		}
+		own, err := s.authOwnChunks(rec)
+		mustOKTB(t, err)
+		for _, c := range own {
+			sum, _ := decodeHexSHA256(c.SHA256)
+			out = append(out, sum)
+		}
+		for _, b := range rec.Bases {
+			body(b.SHA)
+		}
+		return true
+	}
+	if !body(obj) {
+		for i := range v.ends {
+			out = append(out, [32]byte(v.sums[32*i:]))
+		}
+	}
+	return out
+}
+
 // df185Reach is digest -> owner -> the first class that applies.
-func df185Reach(t testing.TB, s *Store, owner func(kind, id, key string) string) map[[32]byte]map[string]int {
+func df185Reach(t testing.TB, s *Store, owner func(UsageRoot) string) map[[32]byte]map[string]int {
 	t.Helper()
 	out := map[[32]byte]map[string]int{}
 	add := func(o string, class int, sum [32]byte) {
@@ -38,14 +78,14 @@ func df185Reach(t testing.TB, s *Store, owner func(kind, id, key string) string)
 		}
 	}
 	_, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
-		if bucket == volTierBucket {
+		if bucket == volTierBucket || scope == scopeSnapshot {
 			return // without the root's name
 		}
-		class := map[rootScope]int{scopeCurrent: usageCurrent, scopeHistory: usageRetained, scopeSnapshot: usageRetained, scopeMultipart: usagePending}[scope]
+		class := map[rootScope]int{scopeCurrent: usageCurrent, scopeHistory: usageRetained, scopeMultipart: usagePending}[scope]
 		for _, c := range chunks {
 			sum, err := decodeHexSHA256(c.SHA256)
 			mustOKTB(t, err)
-			add(owner("bucket", bucket, key), class, sum)
+			add(owner(UsageRoot{"bucket", bucket, bucket, key}), class, sum)
 		}
 	})
 	mustOKTB(t, err)
@@ -63,7 +103,7 @@ func df185Reach(t testing.TB, s *Store, owner func(kind, id, key string) string)
 				need, err := s.poolNeeds(&PoolPart{Kind: kind, ID: id, Generation: g}, nil)
 				mustOKTB(t, err)
 				for _, c := range need {
-					add(owner(kind, id, ""), class, c.sha)
+					add(owner(UsageRoot{Kind: kind, ID: id}), class, c.sha)
 				}
 			}
 		}
@@ -72,8 +112,16 @@ func df185Reach(t testing.TB, s *Store, owner func(kind, id, key string) string)
 	mustOKTB(t, err)
 	for _, sn := range sums {
 		df182Closure(t, s, sn.SnapshotID, map[[32]byte]bool{}, func(string, [32]byte) {}, func(sum [32]byte, n int64) {
-			add(owner("bucket", sn.SourceBucket, sn.SourcePrefix), usageRetained, sum)
+			add(owner(UsageRoot{"snapshot", sn.SnapshotID, sn.SourceBucket, sn.SourcePrefix}), usageRetained, sum)
 		})
+		d, _, err := s.readSnapshotFrame(sn.SnapshotID)
+		mustOKTB(t, err)
+		for _, e := range d.Entries {
+			o := owner(UsageRoot{"snapshot", sn.SnapshotID, sn.SourceBucket, e.Key})
+			for _, sum := range df185Object(t, s, e.ManifestUUID, e.ManifestSHA256) {
+				add(o, usageRetained, sum)
+			}
+		}
 	}
 	return out
 }
@@ -115,7 +163,7 @@ func df185Owner(t testing.TB, r *UsageReport, name string) *UsageOwner {
 }
 
 // df185Check takes a report and holds it to the oracle, to the directory and to itself.
-func df185Check(t testing.TB, s *Store, name func(kind, id, key string) string) *UsageReport {
+func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageReport {
 	t.Helper()
 	r, err := s.Usage(UsageOptions{Owner: name})
 	mustOKTB(t, err)
@@ -124,7 +172,14 @@ func df185Check(t testing.TB, s *Store, name func(kind, id, key string) string) 
 	}
 	owner := name
 	if owner == nil {
-		owner = func(kind, id, _ string) string { return kind + ":" + id }
+		owner = func(UsageRoot) string { return "" }
+	}
+	given := owner
+	owner = func(r UsageRoot) string {
+		if r.Kind == "snapshot" {
+			return cmp.Or(given(r), "bucket:"+r.Bucket)
+		}
+		return cmp.Or(given(r), r.Kind+":"+r.ID)
 	}
 	type part struct{ ref, only [usageClasses]UsageBytes }
 	want, charged := map[string]*part{}, map[string]float64{}
@@ -307,6 +362,8 @@ func (x *df185App) step(t *testing.T) {
 // Reports of a store with every kind of root, by any naming of owners, before and after a restart and each kind of maintenance,
 // say what the oracle and the directory say.
 func TestDF185Oracle(t *testing.T) {
+	defer func(n int) { ownerMarksMax = n }(ownerMarksMax)
+	ownerMarksMax = 20 // most marks are settled while the scan runs
 	df182Small(t)
 	dir := t.TempDir()
 	s := df163Open(t, dir)
@@ -315,7 +372,18 @@ func TestDF185Oracle(t *testing.T) {
 	mustOK(t, err)
 	check := func() *UsageReport {
 		df185Check(t, s, rules.owner)
-		df185Check(t, s, func(kind, id, key string) string { return "all" })
+		df185Check(t, s, func(r UsageRoot) string { // snapshots with owners of their own, some by key
+			switch {
+			case r.Kind != "snapshot":
+				return ""
+			case r.ID[len(r.ID)-1] < '8':
+				return "backup"
+			case strings.HasPrefix(r.Key, "d2/"):
+				return "split"
+			}
+			return "archive"
+		})
+		df185Check(t, s, func(UsageRoot) string { return "all" })
 		return df185Check(t, s, nil)
 	}
 	for range 4 {
@@ -472,33 +540,29 @@ func dirObjects(t *testing.T, r *df22Remote) (n int64) {
 
 // Sets of owners against maps, in any order of arrival; many owners of everything stay cheap; the bound holds.
 func TestDF185Sets(t *testing.T) {
+	defer func(n, m int) { usageMaxSets, ownerMarksMax = n, m }(usageMaxSets, ownerMarksMax)
+	ownerMarksMax = 97
 	rng := rand.New(rand.NewPCG(185, 2))
 	o := newOwnerSets()
 	type model = map[uint32]uint8
-	sets, want := []uint32{0}, []model{{}}
-	amounts := map[uint32]usageVec{}
-	const owners = 40
-	for range 20_000 {
-		i := rng.IntN(len(sets))
-		m := maps.Clone(want[i])
-		var x uint32
-		if rng.IntN(2) == 0 {
-			w, c := uint32(rng.IntN(owners)), uint8(rng.IntN(usageClasses))
-			x = o.with(sets[i], w, c)
-			if old, ok := m[w]; !ok || c < old {
-				m[w] = c
-			}
-		} else {
-			j := rng.IntN(len(sets))
-			x = o.union(sets[i], sets[j])
-			for w, c := range want[j] {
-				if old, ok := m[w]; !ok || c < old {
-					m[w] = c
-				}
+	const owners, things = 40, 500
+	var col ownerColumn
+	known, sets := []model{{}}, []uint32{0}
+	want, amount := make([]model, things), make([]int64, things)
+	for i := range want {
+		want[i], amount[i] = model{}, int64(rng.IntN(5000))
+	}
+	merge := func(to, from model) {
+		for w, c := range from {
+			if old, ok := to[w]; !ok || c < old {
+				to[w] = c
 			}
 		}
-		got := model{}
-		for y, last := x, uint32(owners); y != 0; y = o.nodes[y].parent {
+	}
+	same := func(x uint32, m model) {
+		t.Helper()
+		got, last := model{}, uint32(owners)
+		for y := x; y != 0; y = o.nodes[y].parent {
 			n := o.nodes[y]
 			if got[n.owner] = n.class; n.owner >= last || int(n.depth) != len(m)-len(got)+1 {
 				t.Fatalf("set %d is not a path of owners in order", x)
@@ -508,29 +572,45 @@ func TestDF185Sets(t *testing.T) {
 		if !maps.Equal(got, m) {
 			t.Fatalf("%v, want %v", got, m)
 		}
-		a := amounts[x]
-		a[usageLocal] += int64(rng.IntN(1000))
-		amounts[x] = a
-		if len(sets) < 300 {
-			sets, want = append(sets, x), append(want, m)
-		} else {
-			k := 1 + rng.IntN(299)
-			sets[k], want[k] = x, m
-		}
 	}
+	for range 300 {
+		m := model{uint32(rng.IntN(owners)): uint8(rng.IntN(usageClasses))}
+		var x uint32
+		for w, c := range m {
+			x = o.push(0, w, c)
+		}
+		l := []uint32{x}
+		for range rng.IntN(5) {
+			k := rng.IntN(len(sets))
+			l = append(l, sets[k])
+			merge(m, known[k])
+		}
+		x = o.union(l)
+		same(x, m)
+		known, sets = append(known, m), append(sets, x)
+	}
+	for range 3000 {
+		i, k := rng.IntN(things), rng.IntN(len(sets))
+		col.add(o, i, sets[k])
+		merge(want[i], known[k])
+	}
+	col.settle(o)
 	vec := make([]usageVec, len(o.nodes))
 	var ref, only [owners][usageClasses]int64
 	var all int64
-	for x, a := range amounts {
-		n := a[usageLocal]
-		if vec[x] = a; x == 0 {
+	for i, m := range want {
+		var x uint32
+		if i < len(col.at) {
+			x = col.at[i]
+		}
+		if same(x, m); x == 0 {
 			continue
 		}
-		all += n
-		for y := x; y != 0; y = o.nodes[y].parent {
-			ref[o.nodes[y].owner][o.nodes[y].class] += n
-			if o.nodes[x].depth == 1 {
-				only[o.nodes[y].owner][o.nodes[y].class] += n
+		vec[x][usageLocal] += amount[i]
+		all += amount[i]
+		for w, c := range m {
+			if ref[w][c] += amount[i]; len(m) == 1 {
+				only[w][c] += amount[i]
 			}
 		}
 	}
@@ -546,31 +626,24 @@ func TestDF185Sets(t *testing.T) {
 		t.Fatalf("%d bytes were not charged", all)
 	}
 
-	const many = 20_000 // each has the record, as current and later as retained, and then in another order
-	o = newOwnerSets()
-	x := uint32(0)
-	for w := range uint32(many) {
-		x = o.with(x, w, usageCurrent)
-	}
-	for w := range uint32(many) {
-		if x != o.with(x, w, usageRetained) {
-			t.Fatal("another set")
+	const many = 20_000 // owners of the same 50 things, who come in any order, half of them for two reasons
+	ownerMarksMax = 1 << 22
+	o, col = newOwnerSets(), ownerColumn{}
+	for _, w := range rng.Perm(many) {
+		for i := range 50 {
+			col.add(o, i, o.push(0, uint32(w), uint8(w%2)))
+			if w%3 == 0 {
+				col.add(o, i, o.push(0, uint32(w), usagePending))
+			}
 		}
 	}
-	if len(o.nodes) != many+1 {
-		t.Fatalf("%d sets", len(o.nodes))
+	col.settle(o)
+	if n := o.nodes[col.at[49]]; n.depth != many || len(o.nodes) > 3*many {
+		t.Fatalf("%d owners, %d sets", n.depth, len(o.nodes))
 	}
-	defer func(n int) { usageMaxSets = n }(usageMaxSets)
-	usageMaxSets = len(o.nodes) + 2
-	for w := range uint32(9) {
-		o.with(0, w+1, usagePending)
-	}
-	if !o.over || len(o.nodes) > usageMaxSets {
-		t.Fatalf("%d sets, bound %d", len(o.nodes), usageMaxSets)
-	}
+	usageMaxSets = 2
 	s := df163Open(t, t.TempDir())
 	df185Make(t, s, 9)
-	usageMaxSets = 2
 	if _, err := s.Usage(UsageOptions{}); !errors.Is(err, errUsageSets) {
 		t.Fatalf("%v", err)
 	}
@@ -732,9 +805,10 @@ func TestDF185OwnViewAndRules(t *testing.T) {
 	}
 	u, err := parseUsageRules([]byte(`{"owners": {"a": ["bucket:x", "bucket:x/p/q"], "b": ["bucket:x/p", "tree:` + x.tree + `"], "c": ["*"]}}`))
 	mustOK(t, err)
-	for _, c := range [][4]string{{"bucket", "x", "k", "a"}, {"bucket", "x", "p", "b"}, {"bucket", "x", "p/q1", "a"}, {"bucket", "y", "p/q", "c"}, {"tree", x.tree, "", "b"}, {"volume", x.vol, "", "c"}} {
-		if got := u.owner(c[0], c[1], c[2]); got != c[3] {
-			t.Errorf("%v belongs to %s", c, got)
+	for r, want := range map[UsageRoot]string{{"bucket", "x", "x", "k"}: "a", {"bucket", "x", "x", "p"}: "b", {"bucket", "x", "x", "p/q1"}: "a", {"bucket", "y", "y", "p/q"}: "c",
+		{"snapshot", x.vol, "x", ""}: "a", {"snapshot", x.vol, "x", "p"}: "b", {"tree", x.tree, "", ""}: "b", {"volume", x.vol, "", ""}: "c"} {
+		if got := u.owner(r); got != want {
+			t.Errorf("%v belongs to %s", r, got)
 		}
 	}
 }

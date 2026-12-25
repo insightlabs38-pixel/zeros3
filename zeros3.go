@@ -53471,7 +53471,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
 	byID := map[string][]snapshotRoot{}
-	catRoots, bad := s.snapScanLeaves(vols, each, o.owners != nil, func(c *snapCatalog, key string, r *snapRow) {
+	catRoots, bad := s.snapScanLeaves(vols, each, o.owners.leafGroups(), func(c *snapCatalog, key string, r *snapRow) {
 		id := r.uuid()
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
 		if o.graph != nil && each {
@@ -226773,24 +226773,28 @@ func (s *Store) captureSnapCatalogs(c *volCapture, known map[string]volRootRefs,
 // catalog), and reports catalogs that do not hold what their roots say. Nodes that cannot be read are reported where the capture
 // is walked (scanVolumes).
 //
-// With byBucket a leaf's rows are given once for each bucket whose catalogs share it, since a row does not say the bucket.
-func (s *Store) snapScanLeaves(c *volCapture, each, byBucket bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
+// With group a leaf's rows are given once for each group whose catalogs share it: a row does not say whose it is.
+func (s *Store) snapScanLeaves(c *volCapture, each bool, group func(cat *snapCatalog) string, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
 	type count struct {
 		objects, bytes int64
 		first, last    string
 	}
 	seen := map[[32]byte]*count{}
 	roots := c.roots
-	if byBucket {
+	groups := map[*snapCatalog]string{}
+	if group != nil {
 		roots = slices.DeleteFunc(slices.Clone(roots), func(r volRootRefs) bool { return r.snap == nil })
-		slices.SortStableFunc(roots, func(a, b volRootRefs) int { return cmp.Compare(a.snap.bucket, b.snap.bucket) })
+		for i := range roots {
+			groups[roots[i].snap] = group(roots[i].snap)
+		}
+		slices.SortStableFunc(roots, func(a, b volRootRefs) int { return cmp.Compare(groups[a.snap], groups[b.snap]) })
 	}
 	for i := range roots {
 		cat := roots[i].snap
 		if cat == nil {
 			continue
 		}
-		if byBucket && i > 0 && roots[i-1].snap.bucket != cat.bucket {
+		if group != nil && i > 0 && groups[roots[i-1].snap] != groups[cat] {
 			clear(seen)
 		}
 		objects += int(cat.objects)
@@ -227158,7 +227162,9 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 // owners instead of a mark. Everything it visits once it still visits once: a
 // manifest, a map node or a body passes its set on to what it names. Sets are
 // interned as paths of a tree (parent, owner), so a record costs four bytes and
-// all sums come out of one pass over the tree.
+// all sums come out of one pass over the tree. What reaches a record a second
+// time is put aside and the set is built once from all of it: adding owners one
+// by one, in the order they come, would leave a set behind for each.
 //
 // Nothing is stored, so there is nothing to reconcile and a restart changes nothing.
 // The report is not an authority: nothing is deleted or refused because of it, and
@@ -227199,97 +227205,134 @@ func (v *usageVec) add(o *usageVec) {
 
 // ownerNode is a set: its parent's owners and one more, whose number is higher. Set 0 is empty.
 type ownerNode struct {
-	parent, jump uint32 // jump: an ancestor further up, so a search takes logarithmic time
-	owner, depth uint32
-	class        uint8
+	parent, owner, depth uint32
+	class                uint8
 }
 
 type ownerSets struct {
 	nodes []ownerNode
+	seen  []uint32 // by set: the last merge that met it
+	round uint32
 	sums  map[uint64]uint32 // set, owner and class to the set with it
-	joins map[uint64]uint32 // two sets to their union
+	joins map[string]uint32 // several sets, sorted, to their union
+	key   []byte
 	over  bool
 }
 
 func newOwnerSets() *ownerSets {
-	return &ownerSets{nodes: make([]ownerNode, 1, 64), sums: map[uint64]uint32{}, joins: map[uint64]uint32{}}
+	return &ownerSets{nodes: make([]ownerNode, 1, 64), sums: map[uint64]uint32{}, joins: map[string]uint32{}}
 }
 
-// upTo is the nearest ancestor of set, or set, whose owner is not above owner.
-func (o *ownerSets) upTo(set, owner uint32) uint32 {
-	for set != 0 && o.nodes[set].owner > owner {
-		if j := o.nodes[set].jump; j != 0 && o.nodes[j].owner >= owner {
-			set = j
-		} else {
-			set = o.nodes[set].parent
-		}
-	}
-	return set
-}
-
-// with is set and owner, who is in it once, for the first class that applies.
-func (o *ownerSets) with(set, owner uint32, class uint8) uint32 {
+// push is set and an owner above all of its own.
+func (o *ownerSets) push(set, owner uint32, class uint8) uint32 {
 	key := uint64(set)<<32 | uint64(owner)<<2 | uint64(class)
-	if x, ok := o.sums[key]; ok {
-		return x
-	}
-	at, out := o.upTo(set, owner), set
-	switch n := o.nodes[at]; {
-	case at != 0 && n.owner == owner && n.class <= class:
-	case at == set && (at == 0 || n.owner != owner):
+	x, ok := o.sums[key]
+	if !ok {
 		if len(o.nodes) >= usageMaxSets {
 			o.over = true
 			return set
 		}
-		d := ownerNode{parent: set, jump: set, owner: owner, depth: n.depth + 1, class: class}
-		if j := o.nodes[n.jump]; n.depth-j.depth == j.depth-o.nodes[j.jump].depth {
-			d.jump = j.jump
-		}
-		out = uint32(len(o.nodes))
-		o.nodes = append(o.nodes, d)
-	default: // the owners above it go on top again
-		var above []uint32
-		for x := set; x != at; x = o.nodes[x].parent {
-			above = append(above, x)
-		}
-		if at != 0 && n.owner == owner {
-			at = n.parent
-		}
-		out = o.with(at, owner, class)
-		for _, x := range slices.Backward(above) {
-			out = o.with(out, o.nodes[x].owner, o.nodes[x].class)
-		}
+		x = uint32(len(o.nodes))
+		o.nodes = append(o.nodes, ownerNode{parent: set, owner: owner, depth: o.nodes[set].depth + 1, class: class})
+		o.sums[key] = x
 	}
-	o.sums[key] = out
-	return out
+	return x
 }
 
-func (o *ownerSets) union(a, b uint32) uint32 {
-	switch {
-	case a == b || b == 0:
-		return a
-	case a == 0:
-		return b
-	case o.nodes[a].depth < o.nodes[b].depth || o.nodes[a].depth == o.nodes[b].depth && a < b:
-		a, b = b, a
+// union is the owners of all sets, each in the first class that applies. It sorts and overwrites its argument.
+func (o *ownerSets) union(sets []uint32) uint32 {
+	slices.Sort(sets)
+	sets = slices.Compact(sets)
+	if len(sets) > 0 && sets[0] == 0 {
+		sets = sets[1:]
 	}
-	key := uint64(a)<<32 | uint64(b)
-	if x, ok := o.joins[key]; ok {
+	if len(sets) < 2 {
+		return append(sets, 0)[0]
+	}
+	o.key = o.key[:0]
+	for _, x := range sets {
+		o.key = binary.LittleEndian.AppendUint32(o.key, x)
+	}
+	if x, ok := o.joins[string(o.key)]; ok {
 		return x
 	}
-	var more []uint32
-	for x := b; x != 0 && o.upTo(a, o.nodes[x].owner) != x; x = o.nodes[x].parent { // up to what they have in common
-		more = append(more, x)
+	o.round++
+	o.seen = append(o.seen, make([]uint32, len(o.nodes)-len(o.seen))...)
+	var all []uint64 // owner and class
+	for _, x := range sets {
+		for ; x != 0 && o.seen[x] != o.round; x = o.nodes[x].parent {
+			o.seen[x] = o.round
+			all = append(all, uint64(o.nodes[x].owner)<<2|uint64(o.nodes[x].class))
+		}
 	}
-	out := a
-	for _, x := range slices.Backward(more) {
-		out = o.with(out, o.nodes[x].owner, o.nodes[x].class)
+	slices.Sort(all)
+	out, last := uint32(0), uint64(math.MaxUint64)
+	for _, e := range all {
+		if e>>2 != last {
+			out, last = o.push(out, uint32(e>>2), uint8(e&3)), e>>2
+		}
 	}
 	if len(o.joins) >= 1<<20 {
 		clear(o.joins)
 	}
-	o.joins[key] = out
+	o.joins[string(o.key)] = out
 	return out
+}
+
+// ownerPile is what reached each node of a graph so far. A node takes its set when everything above it has been visited.
+type ownerPile map[[32]byte][]uint32
+
+func (p ownerPile) add(sum [32]byte, set uint32) {
+	if l := p[sum]; set != 0 && (len(l) == 0 || l[len(l)-1] != set) {
+		p[sum] = append(l, set)
+	}
+}
+
+func (p ownerPile) take(o *ownerSets, sum [32]byte) uint32 {
+	x := o.union(p[sum])
+	delete(p, sum)
+	return x
+}
+
+// ownerMarksMax bounds the marks put aside. A variable for tests.
+var ownerMarksMax = 1 << 22
+
+// ownerColumn is a set for each of many things known by number.
+type ownerColumn struct {
+	at   []uint32
+	more []uint64 // number and set, where another set was there already
+}
+
+func (c *ownerColumn) add(o *ownerSets, i int, set uint32) {
+	if i >= len(c.at) {
+		c.at = append(c.at, make([]uint32, i+1-len(c.at))...)
+	}
+	switch c.at[i] {
+	case set:
+	case 0:
+		c.at[i] = set
+	default:
+		if set != 0 {
+			if c.more = append(c.more, uint64(i)<<32|uint64(set)); len(c.more) >= ownerMarksMax {
+				c.settle(o)
+			}
+		}
+	}
+}
+
+func (c *ownerColumn) settle(o *ownerSets) {
+	slices.Sort(c.more)
+	c.more = slices.Compact(c.more)
+	var sets []uint32
+	for k := 0; k < len(c.more); {
+		i := c.more[k] >> 32
+		sets = append(sets[:0], c.at[i])
+		for ; k < len(c.more) && c.more[k]>>32 == i; k++ {
+			sets = append(sets, uint32(c.more[k]))
+		}
+		c.at[i] = o.union(sets)
+	}
+	c.more = c.more[:0]
 }
 
 // usageTotals is one owner's referenced, exclusive and charged amounts by class.
@@ -227329,26 +227372,27 @@ type usageBody struct {
 
 // ownerMarks is what a reachability scan learns for a report (reachOpts.owners). Its methods do nothing on nil.
 type ownerMarks struct {
-	name   func(kind, id, key string) string
+	name   func(UsageRoot) string
 	owners []string
 	byName map[string]uint32
-	byRoot map[string]uint32 // without name: "kind:id"
+	byRoot map[[2]string]uint32 // without name: kind and ID
 	sets   *ownerSets
 	inline func(sha [32]byte) bool // whether a manifest is a record
 
-	at        uint32   // the set of what is being merged
-	recs      []uint32 // by position in the scan's table
-	vers      []uint32 // by distinct manifest
+	at        uint32      // the set of what is being merged
+	recs      ownerColumn // by position in the scan's table
+	vers      ownerColumn // by distinct manifest
 	seen      []bool
 	mans      *digestTable // inline manifests, and their sets
-	manSets   []uint32
+	manSets   ownerColumn
 	files     map[string]uint32 // a root's file, by its path below the store
 	logs      map[string]uint32 // a volume's directory: its flush logs
+	reaching  ownerPile         // bodies
 	bodies    map[[32]byte]uint32
 	bodyRecs  map[[32]byte]usageBody
-	listOwn   map[[32]byte]uint32
-	listRows  map[[32]byte]uint32
-	nodes     map[[32]byte]uint32
+	listOwn   ownerPile
+	listRows  ownerPile
+	nodes     ownerPile
 	amounts   []usageVec // by set
 	snapshots [][2]string
 }
@@ -227360,27 +227404,43 @@ func (u *ownerMarks) amount(set uint32) *usageVec {
 	return &u.amounts[set]
 }
 
-func (u *ownerMarks) owner(kind, id, key string) uint32 {
-	var root string
+func (u *ownerMarks) owner(r UsageRoot) uint32 {
+	own := r.own()
 	if u.name == nil {
-		root = kind + ":" + id
-		if o, ok := u.byRoot[root]; ok {
+		if o, ok := u.byRoot[own]; ok {
 			return o
 		}
-	} else {
-		root = u.name(kind, id, key)
 	}
-	o, ok := u.byName[root]
+	name := ""
+	if u.name != nil {
+		name = u.name(r)
+	}
+	if name == "" {
+		name = own[0] + ":" + own[1]
+	}
+	o, ok := u.byName[name]
 	if !ok {
-		o = uint32(len(u.owners))
-		root = strings.Clone(root)
-		u.owners = append(u.owners, root)
-		u.byName[root] = o
+		o, name = uint32(len(u.owners)), strings.Clone(name)
+		u.owners = append(u.owners, name)
+		u.byName[name] = o
 	}
 	if u.name == nil {
-		u.byRoot[root] = o
+		u.byRoot[own] = o
 	}
 	return o
+}
+
+// leafGroups tells apart the catalogs whose rows may have different owners.
+func (u *ownerMarks) leafGroups() func(*snapCatalog) string {
+	if u == nil {
+		return nil
+	}
+	return func(c *snapCatalog) string {
+		if u.name == nil {
+			return c.bucket
+		}
+		return c.bucket + "\x00" + u.name(UsageRoot{"snapshot", c.id, c.bucket, ""})
+	}
 }
 
 func (u *ownerMarks) snapshot(id, bucket string) {
@@ -227394,35 +227454,32 @@ func (u *ownerMarks) begin(steps []reachStep, manifests int) {
 	if u == nil {
 		return
 	}
-	u.owners, u.byName, u.byRoot, u.sets = nil, map[string]uint32{}, map[string]uint32{}, newOwnerSets()
-	u.at, u.recs, u.amounts = 0, nil, nil
-	u.vers, u.seen = make([]uint32, manifests), make([]bool, manifests)
-	u.mans, u.manSets = newDigestTable(manifests), nil
+	u.owners, u.byName, u.byRoot, u.sets = nil, map[string]uint32{}, map[[2]string]uint32{}, newOwnerSets()
+	u.at, u.recs, u.manSets, u.amounts = 0, ownerColumn{}, ownerColumn{}, nil
+	u.vers, u.seen = ownerColumn{at: make([]uint32, manifests)}, make([]bool, manifests)
+	u.mans = newDigestTable(manifests)
 	u.files, u.logs = map[string]uint32{}, map[string]uint32{}
-	u.bodies, u.bodyRecs = map[[32]byte]uint32{}, map[[32]byte]usageBody{}
-	u.listOwn, u.listRows, u.nodes = map[[32]byte]uint32{}, map[[32]byte]uint32{}, map[[32]byte]uint32{}
+	u.reaching, u.bodies, u.bodyRecs = ownerPile{}, map[[32]byte]uint32{}, map[[32]byte]usageBody{}
+	u.listOwn, u.listRows, u.nodes = ownerPile{}, ownerPile{}, ownerPile{}
 	for i := range steps {
 		if st := &steps[i]; st.kind == stepManifest {
-			class := uint8(usageRetained)
-			if st.scope == scopeCurrent {
+			root, class := UsageRoot{"bucket", st.bucket, st.bucket, st.key}, uint8(usageRetained)
+			switch st.scope {
+			case scopeCurrent:
 				class = usageCurrent
+			case scopeSnapshot:
+				root.Kind, root.ID = "snapshot", st.key2
 			}
-			u.vers[st.aux] = u.sets.with(u.vers[st.aux], u.owner("bucket", st.bucket, st.key), class)
+			u.vers.add(u.sets, int(st.aux), u.sets.push(0, u.owner(root), class))
 		}
 	}
+	u.vers.settle(u.sets)
 	for _, sn := range u.snapshots {
-		u.files["snapshots/"+sn[0]+".snap"] = u.sets.with(0, u.owner("bucket", sn[1], ""), usageRetained)
+		u.files["snapshots/"+sn[0]+".snap"] = u.sets.push(0, u.owner(UsageRoot{"snapshot", sn[0], sn[1], ""}), usageRetained)
 	}
 }
 
-func (u *ownerMarks) mark(p int, set uint32) {
-	if p >= len(u.recs) {
-		u.recs = append(u.recs, make([]uint32, p+1-len(u.recs))...)
-	}
-	if old := u.recs[p]; old != set {
-		u.recs[p] = u.sets.union(old, set)
-	}
-}
+func (u *ownerMarks) mark(p int, set uint32) { u.recs.add(u.sets, p, set) }
 
 func (u *ownerMarks) put(tbl *digestTable, sum [32]byte, n int64) {
 	p, _ := tbl.add(sum, n)
@@ -227432,7 +227489,7 @@ func (u *ownerMarks) put(tbl *digestTable, sum [32]byte, n int64) {
 // step begins the merge of a root's manifest, with the owners of all roots that name it.
 func (u *ownerMarks) step(ui int32) {
 	if u != nil {
-		u.at = u.vers[ui]
+		u.at = u.vers.at[ui]
 	}
 }
 
@@ -227450,11 +227507,8 @@ func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
 	a[usageVersions]++
 	a[usageLogical] += v.total
 	if u.inline(st.sha) {
-		p, isNew := u.mans.add(st.sha, 0)
-		if isNew {
-			u.manSets = append(u.manSets, 0)
-		}
-		u.manSets[p] = u.sets.union(u.manSets[p], u.at)
+		p, _ := u.mans.add(st.sha, 0)
+		u.manSets.add(u.sets, p, u.at)
 	} else {
 		u.files["manifests/"+st.uuid+".json"] = u.at
 	}
@@ -227463,7 +227517,7 @@ func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
 // part begins the merge of an open upload's part.
 func (u *ownerMarks) part(bucket, key string, size int64) {
 	if u != nil {
-		u.at = u.sets.with(0, u.owner("bucket", bucket, key), usagePending)
+		u.at = u.sets.push(0, u.owner(UsageRoot{"bucket", bucket, bucket, key}), usagePending)
 		a := u.amount(u.at)
 		a[usageVersions]++
 		a[usageLogical] += size
@@ -227476,15 +227530,11 @@ func (u *ownerMarks) represented(uuid string) {
 	}
 }
 
-func (u *ownerMarks) join(m map[[32]byte]uint32, sum [32]byte, set uint32) {
-	m[sum] = u.sets.union(m[sum], set)
-}
-
 // served notes that a body stands for the manifest's chunks.
 func (u *ownerMarks) served(v *reachManifest) {
 	if u != nil && u.at != 0 {
 		if sha, err := decodeHexSHA256(v.objSHA); err == nil {
-			u.join(u.bodies, sha, u.at)
+			u.reaching.add(sha, u.at)
 		}
 	}
 }
@@ -227502,9 +227552,10 @@ func (u *ownerMarks) bodyClosures(tbl *digestTable) {
 		return cmp.Or(cmp.Compare(u.bodyRecs[b].depth, u.bodyRecs[a].depth), bytes.Compare(a[:], b[:]))
 	})
 	for _, sha := range order {
-		b, set := u.bodyRecs[sha], u.bodies[sha]
+		b, set := u.bodyRecs[sha], u.reaching.take(u.sets, sha)
+		u.bodies[sha] = set
 		for _, x := range b.bases {
-			u.join(u.bodies, x.SHA, set)
+			u.reaching.add(x.SHA, set)
 		}
 		for _, c := range b.own {
 			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
@@ -227520,9 +227571,9 @@ func (u *ownerMarks) bodyClosures(tbl *digestTable) {
 // list notes a manifest's paged chunk list. Its rows are needed only if no body serves the manifest.
 func (u *ownerMarks) list(root [32]byte, handled bool) {
 	if u != nil && u.at != 0 {
-		u.join(u.listOwn, root, u.at)
+		u.listOwn.add(root, u.at)
 		if !handled {
-			u.join(u.listRows, root, u.at)
+			u.listRows.add(root, u.at)
 		}
 	}
 }
@@ -227532,17 +227583,15 @@ func (u *ownerMarks) listNode(tbl *digestTable, ref *listRef, rows []byte) {
 	if u == nil {
 		return
 	}
-	own, need := u.listOwn[ref.sum], u.listRows[ref.sum]
+	own, need := u.listOwn.take(u.sets, ref.sum), u.listRows.take(u.sets, ref.sum)
 	if p := tbl.find(ref.sum); p >= 0 {
 		u.mark(p, own)
 	}
 	if ref.level > 0 {
 		for p := rows; len(p) > 0; p = p[listChildRow:] {
 			c := listChild(p, ref.level-1)
-			u.join(u.listOwn, c.sum, own)
-			if need != 0 {
-				u.join(u.listRows, c.sum, need)
-			}
+			u.listOwn.add(c.sum, own)
+			u.listRows.add(c.sum, need)
 		}
 	} else if need != 0 {
 		listRowsEach(rows, func(sum [32]byte, n int64) bool {
@@ -227562,7 +227611,7 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 		r := &c.roots[i]
 		var set uint32
 		if r.snap != nil {
-			set = u.sets.with(0, u.owner("bucket", r.snap.bucket, r.snap.prefix), usageRetained)
+			set = u.sets.push(0, u.owner(UsageRoot{"snapshot", r.snap.id, r.snap.bucket, r.snap.prefix}), usageRetained)
 			u.files["snapshots/"+r.snap.id+".snap"] = set
 		} else {
 			kind, k := "volume", volumeKind
@@ -227577,18 +227626,18 @@ func (u *ownerMarks) typedRoots(c *volCapture) {
 					class = usageRetained
 				}
 			}
-			owner := u.owner(kind, id, "")
-			set = u.sets.with(0, owner, class)
+			owner := u.owner(UsageRoot{Kind: kind, ID: id})
+			set = u.sets.push(0, owner, class)
 			if gen != "uncommitted" {
 				u.files[k.dir+"/"+r.key+k.ext] = set
 				a := u.amount(set)
 				a[usageVersions]++
 				a[usageLogical] += r.size
 			}
-			u.logs[k.dir+"/"+id] = u.sets.with(0, owner, usageCurrent)
+			u.logs[k.dir+"/"+id] = u.sets.push(0, owner, usageCurrent)
 		}
 		for _, ref := range r.refs {
-			u.join(u.nodes, ref.sum, set)
+			u.nodes.add(ref.sum, set)
 		}
 	}
 }
@@ -227598,10 +227647,10 @@ func (u *ownerMarks) typedNode(tbl *digestTable, sum [32]byte, p *volParsed) {
 	if u == nil {
 		return
 	}
-	set := u.nodes[sum]
+	set := u.nodes.take(u.sets, sum)
 	u.mark(tbl.find(sum), set)
 	for _, c := range p.nodes {
-		u.join(u.nodes, c.sum, set)
+		u.nodes.add(c.sum, set)
 	}
 	for _, c := range p.blocks {
 		u.mark(tbl.find(c.sum), set)
@@ -227618,7 +227667,7 @@ func (u *ownerMarks) openBlocks(tbl *digestTable, c *volCapture) {
 		if sp.tree {
 			kind = "tree"
 		}
-		set := u.sets.with(0, u.owner(kind, sp.id, ""), usageCurrent)
+		set := u.sets.push(0, u.owner(UsageRoot{Kind: kind, ID: sp.id}), usageCurrent)
 		for _, b := range c.blocks[at:sp.end] {
 			u.mark(tbl.find(b.sum), set)
 		}
@@ -227702,11 +227751,29 @@ func (p *usagePack) part(n, size int64) int64 {
 	return upTo(p.live+n) - upTo(p.live)
 }
 
+// UsageRoot is a root as its owner is asked for: a key of a bucket (its object, versions and uploads), a volume, a file tree, or
+// a snapshot's row for a key ("" or the snapshot's prefix: the snapshot itself). All generations of a volume or tree are one.
+type UsageRoot struct {
+	Kind   string // bucket, volume, tree or snapshot
+	ID     string // the bucket's name, or a UUID
+	Bucket string // also of a snapshot
+	Key    string
+}
+
+// own is the root that is its own owner if nobody else is: a snapshot belongs to its bucket.
+func (r *UsageRoot) own() [2]string {
+	if r.Kind == "snapshot" {
+		return [2]string{"bucket", r.Bucket}
+	}
+	return [2]string{r.Kind, r.ID}
+}
+
 // UsageOptions says who owns what.
 type UsageOptions struct {
-	// Owner names the owner of a root: kind is "bucket" (id its name, key the object's), "volume" or "tree" (id its UUID). It
-	// must give the same answer to the same question. nil: every bucket, volume and tree is an owner, named KIND:ID.
-	Owner func(kind, id, key string) string
+	// Owner names the owner of a root. "" (or nil for all): each bucket with its snapshots, volume and tree is its own, named
+	// KIND:ID. The same root must always get the same answer, and two snapshots of a bucket that get the same one for the key ""
+	// must get the same for every key.
+	Owner func(UsageRoot) string
 	// Separate charges owners only for what they alone reach.
 	Separate bool
 }
@@ -227796,6 +227863,8 @@ func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
 	if err != nil {
 		return nil, fmt.Errorf("usage: %w", err)
 	}
+	u.recs.settle(u.sets)
+	u.manSets.settle(u.sets)
 	var r *UsageReport
 	counted := slices.Clone(u.amounts)
 	for range 4 { // again if a pack came or went, or a segment was sealed, between the index and the walk
@@ -227903,7 +227972,7 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			} else if _, packed := st.lookup(sum); packed {
 				lines[usageLineDead] += n
 			} else {
-				owned(u.recs[p], n)
+				owned(u.recs.at[p], n)
 			}
 		case "manifests", "snapshots", "representations":
 			root(rel, n)
@@ -227991,12 +228060,12 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			lines[usageLineNoOwner] += n
 		}
 	}
-	u.recs = append(u.recs, make([]uint32, rr.tbl.len()-len(u.recs))...)
+	u.recs.at = append(u.recs.at, make([]uint32, max(rr.tbl.len()-len(u.recs.at), 0))...)
 	for i := range rr.tbl.keys {
-		price(&rr.tbl.keys[i], u.recs[i], rr.tbl.lens[i])
+		price(&rr.tbl.keys[i], u.recs.at[i], rr.tbl.lens[i])
 	}
 	for i := range u.mans.keys {
-		price(&u.mans.keys[i], u.manSets[i], 0)
+		price(&u.mans.keys[i], u.manSets.at[i], 0)
 	}
 	for sha, set := range u.bodies {
 		if _, known, _ := s.agLookup(sha); known {
@@ -228118,16 +228187,16 @@ func parseUsageRules(b []byte) (*usageRules, error) {
 	return &u, nil
 }
 
-func (u *usageRules) owner(kind, id, key string) string {
-	if kind == "bucket" {
-		for _, p := range u.prefixes[id] {
-			if strings.HasPrefix(key, p[0]) {
+func (u *usageRules) owner(r UsageRoot) string {
+	if r.Bucket != "" {
+		for _, p := range u.prefixes[r.Bucket] {
+			if strings.HasPrefix(r.Key, p[0]) {
 				return p[1]
 			}
 		}
 	}
-	root := kind + ":" + id
-	return cmp.Or(u.exact[root], u.rest, root)
+	own := r.own()
+	return cmp.Or(u.exact[own[0]+":"+own[1]], u.rest)
 }
 
 // ---- CLI ----------------------------------------------------------------------
