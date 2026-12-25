@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plants one defect at a time in a disposable worktree and runs the DF185 tests. usage: defects.py WORKTREE"""
+"""Plants one defect at a time in a disposable worktree and runs the DF185 tests. usage: defects.py WORKTREE [NAMES]"""
 import re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 W = sys.argv[1]
@@ -14,9 +14,9 @@ D = [
     ("remainders are charged to nobody", "part[i][m] + a[m] - q*int64(n.depth)", "part[i][m]"),
     ("second copies counted as owned", "} else if _, packed := st.lookup(sum); packed {", "} else if false {"),
     ("index entries not counted", "\t\t\tn += packIndexEntrySize\n\t\t}\n\t\tif usesC", "\t\t}\n\t\tif usesC"),
-    ("uncommitted blocks without an owner", "\t\t\tu.mark(tbl.find(b.sum), set)\n\t\t}\n\t\tat = sp.end", "\t\t}\n\t\tat = sp.end"),
+    ("uncommitted blocks without an owner", "\t\t\tu.mark(tbl.find(b.sum), set)\n\t\t}\n\t\tat = sp.end", "\t\t\tu.mark(tbl.find(b.sum), set&0)\n\t\t}\n\t\tat = sp.end"),
     ("offloaded records counted as local", "if p.remote != nil {\n\t\t\ta[usageRemote] += n", "if false {\n\t\t\ta[usageRemote] += n"),
-    ("raw records pay for references", "if usesContext(loc.codec) {\n\t\t\tn +=", "if true {\n\t\t\tn +="),
+    ("raw records pay for references", "if usesContext(loc.codec) {\n\t\t\tc := usageShare", "if true {\n\t\t\tc := usageShare"),
     ("references left without an owner", "p.users > 0 {", "false {"),
     ("uploads counted as current", "bucket, bucket, key}), usagePending)", "bucket, bucket, key}), usageCurrent)"),
     ("damage not reported", "Complete: rr.OK()", "Complete: true"),
@@ -38,5 +38,5 @@ def one(d):
     subprocess.run(["rm", "-f", exe, o, ov])
     return name + (" | caught by " + ", ".join(failed) if failed else " | caught (exit %d)" % r.returncode if r.returncode else " | MISSED")
 with ThreadPoolExecutor(2) as p:
-    for line in p.map(one, D):
+    for line in p.map(one, [d for d in D if len(sys.argv) < 3 or re.search(sys.argv[2], d[0])]):
         print(line, flush=True)

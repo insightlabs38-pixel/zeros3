@@ -595,6 +595,22 @@ func TestDF185Coding(t *testing.T) {
 	if n := now.Records.Coding; n == 0 || n > context/2 || df185Line(now, usageLineDead) < context-n {
 		t.Fatalf("a quarter is alive and has %d of %d; dead %d", n, context, df185Line(now, usageLineDead))
 	}
+
+	// A file beside the packed record is a second copy, and a file that nothing names is garbage.
+	_, m := repManifestOf(t, s, "c", "raw")
+	sum, err := decodeHexSHA256(m.Chunks[0].SHA256)
+	mustOK(t, err)
+	copied, err := s.casRead(sum)
+	mustOK(t, err)
+	for _, b := range [][]byte{copied, []byte("nobody's")} {
+		path := s.chunkPath(sha256Sum(b))
+		mustOK(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		mustOK(t, os.WriteFile(path, b, 0o644))
+	}
+	r := df185Check(t, s, nil)
+	if r.Records != now.Records || df185Line(r, usageLineDead)-df185Line(now, usageLineDead) < int64(len(copied)) || df185Line(r, usageLineUnrooted) != 4096 {
+		t.Fatalf("second copy: %+v, before %+v", r, now)
+	}
 }
 
 // Protection and offloaded packs are measures of their own, given to records exactly.
