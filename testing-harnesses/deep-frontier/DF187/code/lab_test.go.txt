@@ -1,0 +1,188 @@
+package main
+
+// The lab's store work, run as root tests of a copy of the tree (see scope.py): SCOPE_LAB=load|carve|replay|same.
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// TestScopeLabLoad puts every release of every package under SRC into STORE as versions of s3://apps/PACKAGE/PATH. Release n of
+// all packages comes before release n+1 of any, as owners write side by side.
+func TestScopeLabLoad(t *testing.T) {
+	src, dir := os.Getenv("SRC"), os.Getenv("STORE")
+	if src == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("apps"))
+	pk, err := os.ReadDir(src)
+	mustOK(t, err)
+	prev := map[string]map[string]string{}
+	for n := range 100 {
+		for _, p := range pk {
+			rel, _ := os.ReadDir(filepath.Join(src, p.Name()))
+			if n >= len(rel) || n == len(rel)-1 && os.Getenv("SKIP_LAST") != "" {
+				continue
+			}
+			write := n == len(rel)-1 || os.Getenv("ONLY_LAST") == ""
+			root, now := filepath.Join(src, p.Name(), rel[n].Name()), map[string]string{}
+			mustOK(t, filepath.WalkDir(root, func(q string, d os.DirEntry, err error) error {
+				if err != nil || d.IsDir() {
+					return err
+				}
+				b, err := os.ReadFile(q)
+				mustOK(t, err)
+				k := p.Name() + strings.TrimPrefix(q, root)
+				if now[k] = string(b); write && (prev[p.Name()][k] != string(b) || len(b) == 0) {
+					_, err = s.PutObject("apps", k, b, "", nil)
+				}
+				return err
+			}))
+			for k := range prev[p.Name()] {
+				if _, ok := now[k]; !ok && write {
+					mustOK(t, s.DeleteObject("apps", k))
+				}
+			}
+			prev[p.Name()] = now
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+// TestScopeLabCarve removes everything but OWNER's prefix from STORE, a copy: gc and repack follow by the command line.
+func TestScopeLabCarve(t *testing.T) {
+	owner, dir := os.Getenv("OWNER"), os.Getenv("STORE")
+	if owner == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	x, err := s.scopeNow("apps", "")
+	mustOK(t, err)
+	for _, e := range x.d.Entries {
+		if !strings.HasPrefix(e.Key, owner+"/") {
+			mustOK(t, s.DeleteObject("apps", e.Key))
+		}
+	}
+	x, err = s.scopeNow("apps", "")
+	mustOK(t, err)
+	var names []string
+	for _, r := range x.rows {
+		names = append(names, strings.SplitN(r.Key, "/", 2)[0]+"/")
+	}
+	slices.Sort(names)
+	zero := 0
+	for _, p := range slices.Compact(names) {
+		if p != owner+"/" {
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "apps", Prefix: p, KeepLast: &zero})
+			mustOK(t, err)
+			mustOK(t, s.ApplyHistoryPrune(&res))
+		}
+	}
+	mustOK(t, s.Close())
+}
+
+// TestScopeLabReplay writes OWNER's versions of STORE into DST in their order, as a client would: new IDs and times.
+func TestScopeLabReplay(t *testing.T) {
+	owner, dir, dst := os.Getenv("REPLAY"), os.Getenv("STORE"), os.Getenv("DST")
+	if owner == "" {
+		t.Skip()
+	}
+	s, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	d, err := OpenStore(dst)
+	mustOK(t, err)
+	mustOK(t, d.CreateBucket("apps"))
+	x, err := s.scopeNow("apps", owner)
+	mustOK(t, err)
+	put := func(e *snapshotEntryV1) {
+		sum, _ := decodeHexSHA256(e.ManifestSHA256)
+		man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
+		mustOK(t, err)
+		b, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+		mustOK(t, err)
+		_, err = d.PutObject("apps", e.Key, b, e.ContentType, nil)
+		mustOK(t, err)
+	}
+	for k, it := x.keys(), true; it; {
+		var y scopeKey
+		if y, it = k(); !it {
+			break
+		}
+		live := false
+		for i := range y.rows {
+			if put(&y.rows[i].snapshotEntryV1); y.rows[i].Reason == historyReasonDeleted {
+				mustOK(t, d.DeleteObject("apps", y.key))
+			}
+		}
+		if _ = live; y.cur != nil {
+			put(y.cur)
+		}
+	}
+	mustOK(t, d.Close())
+	mustOK(t, s.Close())
+}
+
+// TestScopeLabSame reads every version and object of OWNER in A and B and compares rows and bytes.
+func TestScopeLabSame(t *testing.T) {
+	owner := os.Getenv("SAME")
+	if owner == "" {
+		t.Skip()
+	}
+	a, err := OpenStoreShared(os.Getenv("A"))
+	mustOK(t, err)
+	defer a.Close()
+	b, err := OpenStoreShared(os.Getenv("B"))
+	mustOK(t, err)
+	defer b.Close()
+	read := func(s *Store, id string, sha [32]byte) string {
+		man, err := s.readVerifiedManifest(id, sha)
+		mustOK(t, err)
+		p, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+		mustOK(t, err)
+		return string(p)
+	}
+	x, err := a.historyRows("apps", owner+"/", "")
+	mustOK(t, err)
+	y, err := b.historyRows("apps", owner+"/", "")
+	mustOK(t, err)
+	n := 0
+	if len(x) != len(y) {
+		t.Fatalf("%d and %d keys with versions", len(x), len(y))
+	}
+	for k, l := range x {
+		if len(l) != len(y[k]) {
+			t.Fatalf("%s: %d and %d versions", k, len(l), len(y[k]))
+		}
+		for i, e := range l {
+			f := *y[k][i]
+			f.seq = e.seq
+			if f.archivedAt = f.archivedAt.UTC(); !f.archivedAt.Equal(e.archivedAt) {
+				t.Fatalf("%s: times", k)
+			}
+			if f.archivedAt = e.archivedAt; f != *e || read(a, e.manifestUUID, e.manifestSHA256) != read(b, e.manifestUUID, e.manifestSHA256) {
+				t.Fatalf("%s: version %d differs", k, i)
+			}
+			n++
+		}
+	}
+	p, err := a.captureSnapshotEntries("apps", owner)
+	mustOK(t, err)
+	q, err := b.captureSnapshotEntries("apps", owner)
+	mustOK(t, err)
+	if !slices.Equal(p, q) {
+		t.Fatal("other objects")
+	}
+	for i := range p {
+		sum, _ := decodeHexSHA256(p[i].ManifestSHA256)
+		if read(a, p[i].ManifestUUID, sum) != read(b, p[i].ManifestUUID, sum) {
+			t.Fatal(p[i].Key)
+		}
+	}
+	t.Logf("SAME versions %d objects %d", n, len(p))
+}
