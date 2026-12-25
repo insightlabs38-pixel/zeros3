@@ -1,0 +1,18 @@
+=== RUN   TestBacklogJoint777
+=== RUN   TestBacklogJoint777/qwen-general
+    zeros3_backlog_joint777_test.go:287: joint777 family=qwen-general windows=106 native_key=6568932 selected=6459818 oracle=6459818 wins=106 exact_oracle=106 cfg=[0 0 0 1 105] native_enc=355.466364ms native_dec=116.759016ms select=111.789336ms joint_enc=655.886685ms generic_dec=232.480314ms flat_dec=176.965656ms
+=== RUN   TestBacklogJoint777/qwen-coder
+    zeros3_backlog_joint777_test.go:287: joint777 family=qwen-coder windows=106 native_key=10612807 selected=9982309 oracle=9982309 wins=106 exact_oracle=106 cfg=[0 0 0 106 0] native_enc=346.286606ms native_dec=123.409973ms select=76.139669ms joint_enc=313.81324ms generic_dec=228.078992ms flat_dec=216.642459ms
+=== RUN   TestBacklogJoint777/smol
+    zeros3_backlog_joint777_test.go:287: joint777 family=smol windows=97 native_key=5291852 selected=5235635 oracle=5235635 wins=90 exact_oracle=97 cfg=[3 0 3 0 91] native_enc=342.068151ms native_dec=105.323532ms select=95.782881ms joint_enc=281.523665ms generic_dec=168.526659ms flat_dec=170.279351ms
+=== RUN   TestBacklogJoint777/pythia-early
+    zeros3_backlog_joint777_test.go:287: joint777 family=pythia-early windows=32 native_key=6929133 selected=6842100 oracle=6842100 wins=32 exact_oracle=32 cfg=[0 0 0 31 1] native_enc=93.035013ms native_dec=34.296076ms select=19.01216ms joint_enc=73.597399ms generic_dec=53.702307ms flat_dec=44.135851ms
+=== RUN   TestBacklogJoint777/pythia-late
+    zeros3_backlog_joint777_test.go:287: joint777 family=pythia-late windows=32 native_key=6146149 selected=6105296 oracle=6105296 wins=32 exact_oracle=32 cfg=[0 0 0 0 32] native_enc=228.019279ms native_dec=79.727224ms select=107.11429ms joint_enc=300.825562ms generic_dec=174.335427ms flat_dec=100.315777ms
+--- PASS: TestBacklogJoint777 (11.55s)
+    --- PASS: TestBacklogJoint777/qwen-general (3.08s)
+    --- PASS: TestBacklogJoint777/qwen-coder (2.94s)
+    --- PASS: TestBacklogJoint777/smol (2.88s)
+    --- PASS: TestBacklogJoint777/pythia-early (0.68s)
+    --- PASS: TestBacklogJoint777/pythia-late (1.98s)
+PASS

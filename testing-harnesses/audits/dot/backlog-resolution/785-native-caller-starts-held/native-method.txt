@@ -1,0 +1,14 @@
+// ncNumcore_encodeStarts writes cumulative frequencies into caller-owned
+// storage. Encoders do not need a decoder slot table or table object.
+func ncNumcore_encodeStarts(freq, starts []uint16) error {
+ if len(starts)<len(freq){return ncNumcoreErrCorrupt}
+ total:=0
+ for i,f:=range freq {
+  starts[i]=uint16(total)
+  total+=int(f)
+  if total>ncNumcore_ransM{return ncNumcoreErrCorrupt}
+ }
+ if total!=ncNumcore_ransM&&total!=0{return ncNumcoreErrCorrupt}
+ return nil
+}
+

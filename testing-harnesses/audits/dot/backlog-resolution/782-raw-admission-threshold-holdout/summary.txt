@@ -1,0 +1,10 @@
+stock n 96 MAE 0.0507 medianerr 0.03288 correct 84 fp 7 fn 5 median bytes 23552.0 median ms 0.695
+plain n 96 MAE 0.0205 medianerr 0.01261 correct 88 fp 7 fn 1 median bytes 131072.0 median ms 3.135
+probe n 96 MAE 0.03115 medianerr 0.02344 correct 89 fp 3 fn 4 median bytes 131072.0 median ms 7.118
+actual passes 24 ctx native 1 ctx proxy 1
+refinement 0.05 plain 17 correct 88 fp 7 fn 1
+refinement 0.05 probe 17 correct 89 fp 5 fn 2
+refinement 0.1 plain 31 correct 89 fp 7 fn 0
+refinement 0.1 probe 31 correct 91 fp 3 fn 2
+refinement 0.15 plain 48 correct 88 fp 8 fn 0
+refinement 0.15 probe 48 correct 89 fp 4 fn 3

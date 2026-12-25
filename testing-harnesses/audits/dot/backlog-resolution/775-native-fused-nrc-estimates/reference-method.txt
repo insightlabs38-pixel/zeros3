@@ -1,0 +1,42 @@
+// nrcEstimate predicts the payload size of a configuration from histograms (no stream built).
+func ncNumcore_nrcEstimate(c ncNumcore_nrcCfg, w int, resid []byte, er []uint8, n int) float64 {
+	cnt := make([]int, c.nc*ncNumcoreNRCSyms)
+	tot := make([]int, c.nc)
+	raw := 0
+	for i := 0; i < n; i++ {
+		r := ncNumcoreLE(resid, w, i)
+		s := ncNumcoreBitlen(r)
+		x := ncNumcore_nrcCtx(c, er[i])
+		cnt[x*ncNumcoreNRCSyms+ncNumcore_nrcSym(c, s, er[i])]++
+		tot[x]++
+		if s > 1 {
+			raw += s - 1
+		}
+	}
+	bitsTotal := float64(raw)
+	tab := 0
+	for x := 0; x < c.nc; x++ {
+		for s := 0; s < ncNumcoreNRCSyms; s++ {
+			if v := cnt[x*ncNumcoreNRCSyms+s]; v > 0 {
+				bitsTotal -= float64(v) * math.Log2(float64(v)/float64(tot[x]))
+				tab += 3
+			}
+		}
+	}
+	return bitsTotal/8 + float64(tab)
+}
+
+// NRCEncode codes residual words against prediction exponents with the best configuration.
+func ncNumcoreNRCEncode(d ncNumcoreDType, resid, pred []byte) []byte {
+	w := d.Width()
+	n := len(resid) / w
+	er, eb := ncNumcoreExps(d, pred)
+	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
+			best, bestE = c, e
+		}
+	}
+	return ncNumcore_nrcEncodeCfg(best, w, resid, er, eb, n)
+}
+

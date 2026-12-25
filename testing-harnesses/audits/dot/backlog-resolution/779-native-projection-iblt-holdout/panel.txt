@@ -1,0 +1,57 @@
+=== RUN   TestBacklogProjection779
+=== RUN   TestBacklogProjection779/n11953/d0
+    zeros3_backlog_proj779_test.go:255: projection779 native n=11953 selected=0 requested_changes=0 rounds=1 wire=300 calls=2 trees=50.433483ms compare=67.031µs
+=== RUN   TestBacklogProjection779/n11953/d4
+    zeros3_backlog_proj779_test.go:255: projection779 native n=11953 selected=6 requested_changes=4 rounds=8 wire=4422 calls=15 trees=40.206623ms compare=259.893µs
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=4 seed=1 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3690 inventory=23.860466ms encode_peel_proof=1.954743ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=4 seed=19 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3690 inventory=23.860466ms encode_peel_proof=2.878628ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=4 seed=73 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3690 inventory=23.860466ms encode_peel_proof=1.990386ms
+=== RUN   TestBacklogProjection779/n11953/d32
+    zeros3_backlog_proj779_test.go:255: projection779 native n=11953 selected=48 requested_changes=32 rounds=8 wire=22664 calls=15 trees=42.237946ms compare=525.975µs
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=32 seed=1 diff=64 edits=48 cells=96 rounds=5 approximate_wire=25047 inventory=30.717512ms encode_peel_proof=6.725978ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=32 seed=19 diff=64 edits=48 cells=192 rounds=6 approximate_wire=42135 inventory=30.717512ms encode_peel_proof=9.524144ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=32 seed=73 diff=64 edits=48 cells=96 rounds=5 approximate_wire=25047 inventory=30.717512ms encode_peel_proof=6.675422ms
+=== RUN   TestBacklogProjection779/n11953/d256
+    zeros3_backlog_proj779_test.go:255: projection779 native n=11953 selected=382 requested_changes=256 rounds=8 wire=141783 calls=15 trees=47.0055ms compare=3.401583ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=256 seed=1 diff=508 edits=382 cells=768 rounds=8 approximate_wire=212132 inventory=31.063504ms encode_peel_proof=26.971394ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=256 seed=19 diff=508 edits=382 cells=768 rounds=8 approximate_wire=212132 inventory=31.063504ms encode_peel_proof=18.057662ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=256 seed=73 diff=508 edits=382 cells=768 rounds=8 approximate_wire=212132 inventory=31.063504ms encode_peel_proof=16.262451ms
+=== RUN   TestBacklogProjection779/n11953/d2048
+    zeros3_backlog_proj779_test.go:255: projection779 native n=11953 selected=3066 requested_changes=2048 rounds=8 wire=836340 calls=15 trees=50.131632ms compare=23.944654ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=2048 seed=1 diff=4084 edits=3066 cells=6144 rounds=11 approximate_wire=1706224 inventory=24.815062ms encode_peel_proof=41.412574ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=2048 seed=19 diff=4084 edits=3066 cells=6144 rounds=11 approximate_wire=1706224 inventory=24.815062ms encode_peel_proof=57.327741ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=11953 d=2048 seed=73 diff=4084 edits=3066 cells=6144 rounds=11 approximate_wire=1706224 inventory=24.815062ms encode_peel_proof=51.022999ms
+=== RUN   TestBacklogProjection779/n100000/d0
+    zeros3_backlog_proj779_test.go:255: projection779 native n=100000 selected=0 requested_changes=0 rounds=1 wire=300 calls=2 trees=408.09101ms compare=132.22µs
+=== RUN   TestBacklogProjection779/n100000/d4
+    zeros3_backlog_proj779_test.go:255: projection779 native n=100000 selected=6 requested_changes=4 rounds=8 wire=4401 calls=15 trees=355.965365ms compare=187.934µs
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=4 seed=1 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3855 inventory=355.022973ms encode_peel_proof=18.885487ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=4 seed=19 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3855 inventory=355.022973ms encode_peel_proof=28.243075ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=4 seed=73 diff=8 edits=6 cells=24 rounds=3 approximate_wire=3855 inventory=355.022973ms encode_peel_proof=25.609802ms
+=== RUN   TestBacklogProjection779/n100000/d32
+    zeros3_backlog_proj779_test.go:255: projection779 native n=100000 selected=48 requested_changes=32 rounds=8 wire=24573 calls=15 trees=399.117888ms compare=4.709223ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=32 seed=1 diff=64 edits=48 cells=96 rounds=5 approximate_wire=26346 inventory=1.502957129s encode_peel_proof=59.408979ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=32 seed=19 diff=64 edits=48 cells=96 rounds=5 approximate_wire=26346 inventory=1.502957129s encode_peel_proof=59.20839ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=32 seed=73 diff=64 edits=48 cells=192 rounds=6 approximate_wire=43434 inventory=1.502957129s encode_peel_proof=73.669281ms
+=== RUN   TestBacklogProjection779/n100000/d256
+    zeros3_backlog_proj779_test.go:255: projection779 native n=100000 selected=384 requested_changes=256 rounds=8 wire=155768 calls=15 trees=364.375262ms compare=4.55147ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=256 seed=1 diff=512 edits=384 cells=768 rounds=8 approximate_wire=223626 inventory=332.570213ms encode_peel_proof=129.357205ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=256 seed=19 diff=512 edits=384 cells=768 rounds=8 approximate_wire=223626 inventory=332.570213ms encode_peel_proof=134.384341ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=256 seed=73 diff=512 edits=384 cells=768 rounds=8 approximate_wire=223626 inventory=332.570213ms encode_peel_proof=147.335027ms
+=== RUN   TestBacklogProjection779/n100000/d2048
+    zeros3_backlog_proj779_test.go:255: projection779 native n=100000 selected=3069 requested_changes=2048 rounds=8 wire=952800 calls=15 trees=1.648757675s compare=33.334944ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=2048 seed=1 diff=4090 edits=3069 cells=6144 rounds=11 approximate_wire=1793200 inventory=352.244997ms encode_peel_proof=240.519789ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=2048 seed=19 diff=4090 edits=3069 cells=6144 rounds=11 approximate_wire=1793200 inventory=352.244997ms encode_peel_proof=264.770563ms
+    zeros3_backlog_proj779_test.go:310: projection779 adaptive n=100000 d=2048 seed=73 diff=4090 edits=3069 cells=6144 rounds=11 approximate_wire=1793200 inventory=352.244997ms encode_peel_proof=211.094174ms
+--- PASS: TestBacklogProjection779 (12.77s)
+    --- PASS: TestBacklogProjection779/n11953/d0 (0.05s)
+    --- PASS: TestBacklogProjection779/n11953/d4 (0.07s)
+    --- PASS: TestBacklogProjection779/n11953/d32 (0.10s)
+    --- PASS: TestBacklogProjection779/n11953/d256 (0.14s)
+    --- PASS: TestBacklogProjection779/n11953/d2048 (0.25s)
+    --- PASS: TestBacklogProjection779/n100000/d0 (0.42s)
+    --- PASS: TestBacklogProjection779/n100000/d4 (0.79s)
+    --- PASS: TestBacklogProjection779/n100000/d32 (2.11s)
+    --- PASS: TestBacklogProjection779/n100000/d256 (1.12s)
+    --- PASS: TestBacklogProjection779/n100000/d2048 (2.76s)
+PASS

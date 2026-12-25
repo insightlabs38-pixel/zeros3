@@ -1,0 +1,17 @@
+=== RUN   TestBacklogEnvHead781
+=== RUN   TestBacklogEnvHead781/go-xd
+    zeros3_backlog_envhead781_test.go:240: envhead781 family=go-xd source_bytes=5825365 envelope_pieces=8 envelope_bytes=123400 header_pieces=2 complete_header_piece_bytes=37813 exact_metadata_lower_bound=226 native_open_logical_fetched=37813
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=go-xd cap=0 admitted=0 seed_payload=0 carrier=5 setup=7.09µs opens=8 logical_open_bytes=302504 logical_open_plus_range=1537551 local_wall=8.292706ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=go-xd cap=4096 admitted=0 seed_payload=0 carrier=5 setup=7.021µs opens=8 logical_open_bytes=302504 logical_open_plus_range=1537551 local_wall=6.045094ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=go-xd cap=16384 admitted=1 seed_payload=14656 carrier=14695 setup=18.769µs opens=8 logical_open_bytes=185256 logical_open_plus_range=1420303 local_wall=5.419308ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=go-xd cap=65536 admitted=2 seed_payload=37813 carrier=37887 setup=36.736µs opens=8 logical_open_bytes=0 logical_open_plus_range=1235047 local_wall=5.623347ms
+=== RUN   TestBacklogEnvHead781/elf-windowed
+    zeros3_backlog_envhead781_test.go:240: envhead781 family=elf-windowed source_bytes=35370624 envelope_pieces=828 envelope_bytes=19239633 header_pieces=3 complete_header_piece_bytes=3996 exact_metadata_lower_bound=2819 native_open_logical_fetched=3996
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=elf-windowed cap=0 admitted=0 seed_payload=0 carrier=5 setup=8.683µs opens=8 logical_open_bytes=31968 logical_open_plus_range=1452844 local_wall=8.115491ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=elf-windowed cap=4096 admitted=3 seed_payload=3996 carrier=4102 setup=11.347µs opens=8 logical_open_bytes=0 logical_open_plus_range=1420876 local_wall=5.838654ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=elf-windowed cap=16384 admitted=3 seed_payload=3996 carrier=4102 setup=10.776µs opens=8 logical_open_bytes=0 logical_open_plus_range=1420876 local_wall=10.236233ms
+    zeros3_backlog_envhead781_test.go:307: envhead781 family=elf-windowed cap=65536 admitted=3 seed_payload=3996 carrier=4102 setup=11.207µs opens=8 logical_open_bytes=0 logical_open_plus_range=1420876 local_wall=9.096456ms
+--- PASS: TestBacklogEnvHead781 (11.04s)
+    --- PASS: TestBacklogEnvHead781/go-xd (1.85s)
+    --- PASS: TestBacklogEnvHead781/elf-windowed (9.19s)
+PASS

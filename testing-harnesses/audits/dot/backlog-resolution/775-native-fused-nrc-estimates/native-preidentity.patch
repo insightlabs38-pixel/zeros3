@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163447,32 +163447,53 @@
+ 	return s
+ }
+ 
+-// nrcEstimate predicts the payload size of a configuration from histograms (no stream built).
+-func ncNumcore_nrcEstimate(c ncNumcore_nrcCfg, w int, resid []byte, er []uint8, n int) float64 {
+-	cnt := make([]int, c.nc*ncNumcoreNRCSyms)
+-	tot := make([]int, c.nc)
++// nrcEstimates aggregates shifted and unshifted symbol counts over four exponent
++// contexts in one residual pass, then derives the one-context counts by summing
++// rows. Entropy and table penalties retain each original summation order.
++func ncNumcore_nrcEstimates(w int, resid []byte, er []uint8, n int) [4]float64 {
++	var shifted, plain [4][ncNumcoreNRCSyms]int
++	var totals [4]int
+ 	raw := 0
+ 	for i := 0; i < n; i++ {
+-		r := ncNumcoreLE(resid, w, i)
+-		s := ncNumcoreBitlen(r)
+-		x := ncNumcore_nrcCtx(c, er[i])
+-		cnt[x*ncNumcoreNRCSyms+ncNumcore_nrcSym(c, s, er[i])]++
+-		tot[x]++
+-		if s > 1 {
+-			raw += s - 1
++		length := ncNumcoreBitlen(ncNumcoreLE(resid, w, i))
++		ex := er[i]
++		c := int(ex >> 4)
++		shifted[c][length+int(ex)]++
++		plain[c][length]++
++		totals[c]++
++		if length > 1 {
++			raw += length - 1
+ 		}
+ 	}
+-	bitsTotal := float64(raw)
+-	tab := 0
+-	for x := 0; x < c.nc; x++ {
+-		for s := 0; s < ncNumcoreNRCSyms; s++ {
+-			if v := cnt[x*ncNumcoreNRCSyms+s]; v > 0 {
+-				bitsTotal -= float64(v) * math.Log2(float64(v)/float64(tot[x]))
+-				tab += 3
++	var oneShift, onePlain [ncNumcoreNRCSyms]int
++	for c := 0; c < 4; c++ {
++		for j := 0; j < ncNumcoreNRCSyms; j++ {
++			oneShift[j] += shifted[c][j]
++			onePlain[j] += plain[c][j]
++		}
++	}
++	// The original estimator accumulates raw bits and entropy in context/symbol
++	// order, then charges three bytes per nonzero histogram cell.
++	score := func(rows [][ncNumcoreNRCSyms]int, totals []int) float64 {
++		bitsTotal := float64(raw)
++		tab := 0
++		for c, row := range rows {
++			for _, v := range row {
++				if v > 0 {
++					bitsTotal -= float64(v) * math.Log2(float64(v)/float64(totals[c]))
++					tab += 3
++				}
+ 			}
+ 		}
++		return bitsTotal/8 + float64(tab)
++	}
++	oneTotal := [1]int{n}
++	return [4]float64{
++		score([][ncNumcoreNRCSyms]int{oneShift}, oneTotal[:]),
++		score([][ncNumcoreNRCSyms]int{onePlain}, oneTotal[:]),
++		score(shifted[:], totals[:]),
++		score(plain[:], totals[:]),
+ 	}
+-	return bitsTotal/8 + float64(tab)
+ }
+ 
+ // NRCEncode codes residual words against prediction exponents with the best configuration.
+@@ -163480,13 +163501,15 @@
+ 	w := d.Width()
+ 	n := len(resid) / w
+ 	er, eb := ncNumcoreExps(d, pred)
+-	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+-	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+-		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
+-			best, bestE = c, e
++	configs := [4]ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}}
++	scores := ncNumcore_nrcEstimates(w, resid, er, n)
++	best := 0
++	for i := 1; i < len(scores); i++ {
++		if scores[i] < scores[best] {
++			best = i
+ 		}
+ 	}
+-	return ncNumcore_nrcEncodeCfg(best, w, resid, er, eb, n)
++	return ncNumcore_nrcEncodeCfg(configs[best], w, resid, er, eb, n)
+ }
+ 
+ func ncNumcore_nrcEncodeCfg(c ncNumcore_nrcCfg, w int, resid []byte, er []uint8, eb, n int) []byte {

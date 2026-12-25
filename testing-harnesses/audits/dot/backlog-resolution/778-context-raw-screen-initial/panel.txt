@@ -1,0 +1,147 @@
+=== RUN   TestBacklogContext778
+=== RUN   TestBacklogContext778/Apache_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=1024 mixture=0 records=167 stock=0.787231 probe=0.792435 actual=0.742568 raw=182444 independent=46967 native_context_pack=46967 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=292.161µs probe_time=10.842518ms full_context_time=5.741638ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Apache_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=1024 mixture=50 records=167 stock=0.477722 probe=0.540848 actual=0.505278 raw=182444 independent=90259 native_context_pack=90259 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=443.22µs probe_time=5.747592ms full_context_time=14.525608ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Apache_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=1024 mixture=75 records=167 stock=0.447998 probe=0.400467 actual=0.387467 raw=182444 independent=111753 native_context_pack=111753 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=643.992µs probe_time=9.909248ms full_context_time=10.401407ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Apache_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=2048 mixture=0 records=83 stock=0.865417 probe=0.867264 actual=0.836695 raw=175708 independent=28694 native_context_pack=28694 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=502.419µs probe_time=4.445785ms full_context_time=3.114034ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Apache_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=2048 mixture=50 records=83 stock=0.620056 probe=0.592697 actual=0.568654 raw=175708 independent=75791 native_context_pack=75791 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=2.021784ms probe_time=7.127401ms full_context_time=6.483573ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Apache_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Apache_2k.log width=2048 mixture=75 records=83 stock=0.389404 probe=0.473999 actual=0.441152 raw=175708 independent=98194 native_context_pack=98194 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=697.904µs probe_time=5.593128ms full_context_time=14.020594ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=1024 mixture=0 records=281 stock=0.634521 probe=0.672763 actual=0.644306 raw=306932 independent=126555 native_context_pack=109174 native_context_records=279 probe_context=true probe_bytes=131072 stock_bytes=16384 stock_time=384.692µs probe_time=6.161086ms full_context_time=12.158937ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=1024 mixture=50 records=281 stock=0.460693 probe=0.451675 actual=0.429069 raw=306932 independent=175237 native_context_pack=175237 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=568.709µs probe_time=7.614963ms full_context_time=14.18643ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=1024 mixture=75 records=281 stock=0.351379 probe=0.365845 actual=0.350560 raw=306932 independent=199334 native_context_pack=199334 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=571.133µs probe_time=5.676975ms full_context_time=11.584519ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=2048 mixture=0 records=140 stock=0.714630 probe=0.710052 actual=0.684861 raw=296320 independent=93382 native_context_pack=93382 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.255302ms probe_time=3.564364ms full_context_time=10.57442ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=2048 mixture=50 records=140 stock=0.515869 probe=0.509491 actual=0.494040 raw=296320 independent=149926 native_context_pack=149926 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=638.305µs probe_time=10.370897ms full_context_time=12.446431ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/HDFS_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=HDFS_2k.log width=2048 mixture=75 records=140 stock=0.443939 probe=0.417404 actual=0.401050 raw=296320 independent=177481 native_context_pack=177481 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.031458ms probe_time=9.981452ms full_context_time=13.912125ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=1024 mixture=0 records=309 stock=0.679321 probe=0.682587 actual=0.633025 raw=337508 independent=123857 native_context_pack=123857 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=342.467µs probe_time=6.456357ms full_context_time=16.580586ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=1024 mixture=50 records=309 stock=0.518555 probe=0.433090 actual=0.452582 raw=337508 independent=184758 native_context_pack=184758 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=538.694µs probe_time=8.043956ms full_context_time=13.278687ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=1024 mixture=75 records=309 stock=0.375000 probe=0.355942 actual=0.359141 raw=337508 independent=216295 native_context_pack=216295 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=490.111µs probe_time=9.117572ms full_context_time=17.389663ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=2048 mixture=0 records=154 stock=0.744385 probe=0.737274 actual=0.712533 raw=325944 independent=93698 native_context_pack=93698 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=560.637µs probe_time=4.473812ms full_context_time=12.369204ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=2048 mixture=50 records=154 stock=0.513306 probe=0.515274 actual=0.509330 raw=325944 independent=159931 native_context_pack=159931 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=796.513µs probe_time=8.942178ms full_context_time=15.261783ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/BGL_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=BGL_2k.log width=2048 mixture=75 records=154 stock=0.432800 probe=0.356262 actual=0.409021 raw=325944 independent=192626 native_context_pack=192626 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=813.148µs probe_time=16.424159ms full_context_time=20.838313ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=1024 mixture=0 records=375 stock=0.641357 probe=0.839007 actual=0.793642 raw=409580 independent=164864 native_context_pack=84520 native_context_records=375 probe_context=true probe_bytes=131072 stock_bytes=16384 stock_time=1.216352ms probe_time=3.633398ms full_context_time=11.368708ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=1024 mixture=50 records=375 stock=0.533447 probe=0.506136 actual=0.525587 raw=409580 independent=231200 native_context_pack=194310 native_context_records=375 probe_context=true probe_bytes=131072 stock_bytes=16384 stock_time=651.454µs probe_time=8.379832ms full_context_time=19.519596ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=1024 mixture=75 records=375 stock=0.383240 probe=0.381409 actual=0.353613 raw=409580 independent=264747 native_context_pack=264747 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=4.236184ms probe_time=24.738795ms full_context_time=45.277985ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=2048 mixture=0 records=187 stock=0.764099 probe=0.849290 actual=0.826398 raw=395772 independent=101929 native_context_pack=68707 native_context_records=187 probe_context=true probe_bytes=131072 stock_bytes=32768 stock_time=799.728µs probe_time=7.372517ms full_context_time=10.788171ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=2048 mixture=50 records=187 stock=0.597076 probe=0.495499 actual=0.525272 raw=395772 independent=187884 native_context_pack=187884 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=2.857041ms probe_time=998.293412ms full_context_time=96.687923ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Hadoop_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Hadoop_2k.log width=2048 mixture=75 records=187 stock=0.401459 probe=0.380096 actual=0.418655 raw=395772 independent=230080 native_context_pack=230080 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.318612ms probe_time=17.409277ms full_context_time=14.827177ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=1024 mixture=0 records=211 stock=0.803101 probe=0.807327 actual=0.750850 raw=230492 independent=57427 native_context_pack=57427 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=645.355µs probe_time=8.811951ms full_context_time=8.461671ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=1024 mixture=50 records=211 stock=0.582214 probe=0.556824 actual=0.510439 raw=230492 independent=112840 native_context_pack=112840 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=458.533µs probe_time=7.957306ms full_context_time=30.22781ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=1024 mixture=75 records=211 stock=0.424133 probe=0.447342 actual=0.390443 raw=230492 independent=140498 native_context_pack=140498 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=574.037µs probe_time=12.063322ms full_context_time=9.073796ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=2048 mixture=0 records=105 stock=0.855804 probe=0.857712 actual=0.828737 raw=222260 independent=38065 native_context_pack=38065 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=812.097µs probe_time=2.721611ms full_context_time=4.637766ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=2048 mixture=50 records=105 stock=0.590210 probe=0.614563 actual=0.561577 raw=222260 independent=97444 native_context_pack=97444 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=30720 stock_time=644.664µs probe_time=5.261559ms full_context_time=11.218486ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Linux_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Linux_2k.log width=2048 mixture=75 records=105 stock=0.479675 probe=0.440399 actual=0.434554 raw=222260 independent=125676 native_context_pack=125676 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=859.609µs probe_time=14.187451ms full_context_time=11.113858ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=1024 mixture=0 records=219 stock=0.699036 probe=0.753383 actual=0.711355 raw=239228 independent=82210 native_context_pack=69052 native_context_records=219 probe_context=true probe_bytes=131072 stock_bytes=16384 stock_time=325.752µs probe_time=9.137353ms full_context_time=13.434453ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=1024 mixture=50 records=219 stock=0.500916 probe=0.540634 actual=0.462985 raw=239228 independent=128469 native_context_pack=128469 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=416.81µs probe_time=7.49974ms full_context_time=23.827122ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=1024 mixture=75 records=219 stock=0.345276 probe=0.368759 actual=0.367085 raw=239228 independent=151411 native_context_pack=151411 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=967.537µs probe_time=4.726329ms full_context_time=8.684433ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=2048 mixture=0 records=109 stock=0.816040 probe=0.804169 actual=0.784084 raw=230724 independent=49817 native_context_pack=49817 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=668.31µs probe_time=8.405257ms full_context_time=4.014955ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=2048 mixture=50 records=109 stock=0.626404 probe=0.559326 actual=0.543849 raw=230724 independent=105245 native_context_pack=105245 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.080322ms probe_time=5.942797ms full_context_time=8.81196ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/OpenSSH_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=OpenSSH_2k.log width=2048 mixture=75 records=109 stock=0.380737 probe=0.444412 actual=0.426696 raw=230724 independent=132275 native_context_pack=132275 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=794.67µs probe_time=9.815697ms full_context_time=7.913864ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=1024 mixture=0 records=191 stock=0.721497 probe=0.720612 actual=0.675316 raw=208652 independent=67746 native_context_pack=67746 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=338.622µs probe_time=10.711034ms full_context_time=6.120987ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=1024 mixture=50 records=191 stock=0.582031 probe=0.530609 actual=0.471699 raw=208652 independent=110231 native_context_pack=110231 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=393.314µs probe_time=5.013233ms full_context_time=10.176071ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=1024 mixture=75 records=191 stock=0.430847 probe=0.410980 actual=0.373335 raw=208652 independent=130755 native_context_pack=130755 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=463.29µs probe_time=7.838421ms full_context_time=10.511829ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=2048 mixture=0 records=95 stock=0.793701 probe=0.785019 actual=0.765833 raw=201100 independent=47091 native_context_pack=47091 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=684.945µs probe_time=3.963918ms full_context_time=5.489373ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=2048 mixture=50 records=95 stock=0.615723 probe=0.583313 actual=0.535505 raw=201100 independent=93410 native_context_pack=93410 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.160928ms probe_time=6.173376ms full_context_time=8.950681ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Spark_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Spark_2k.log width=2048 mixture=75 records=95 stock=0.413422 probe=0.482880 actual=0.425694 raw=201100 independent=115493 native_context_pack=115493 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=685.475µs probe_time=4.263931ms full_context_time=7.384284ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/1024/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=1024 mixture=0 records=273 stock=0.708740 probe=0.789645 actual=0.742545 raw=298196 independent=105117 native_context_pack=76772 native_context_records=273 probe_context=true probe_bytes=131072 stock_bytes=16384 stock_time=397.991µs probe_time=4.326885ms full_context_time=9.013565ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/1024/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=1024 mixture=50 records=273 stock=0.529663 probe=0.484329 actual=0.460543 raw=298196 independent=160864 native_context_pack=160864 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=414.406µs probe_time=11.143151ms full_context_time=10.532821ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/1024/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=1024 mixture=75 records=273 stock=0.398010 probe=0.389328 actual=0.366651 raw=298196 independent=188862 native_context_pack=188862 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=16384 stock_time=645.134µs probe_time=10.056701ms full_context_time=22.078425ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/2048/0
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=2048 mixture=0 records=136 stock=0.798981 probe=0.794739 actual=0.766296 raw=287856 independent=67273 native_context_pack=67273 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=386.675µs probe_time=2.549341ms full_context_time=8.02059ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/2048/50
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=2048 mixture=50 records=136 stock=0.490692 probe=0.560242 actual=0.537748 raw=287856 independent=133062 native_context_pack=133062 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=810.424µs probe_time=5.58763ms full_context_time=9.474421ms threshold_stock=true threshold_probe=true threshold_actual=true
+=== RUN   TestBacklogContext778/Zookeeper_2k.log/2048/75
+    zeros3_backlog_context778_test.go:215: context778 dataset=Zookeeper_2k.log width=2048 mixture=75 records=136 stock=0.381012 probe=0.483810 actual=0.423448 raw=287856 independent=165964 native_context_pack=165964 native_context_records=0 probe_context=false probe_bytes=131072 stock_bytes=32768 stock_time=1.049966ms probe_time=5.966223ms full_context_time=14.197114ms threshold_stock=true threshold_probe=true threshold_actual=true
+--- PASS: TestBacklogContext778 (3.32s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/1024/0 (0.03s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/1024/50 (0.04s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/1024/75 (0.04s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/2048/0 (0.02s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/2048/50 (0.03s)
+    --- PASS: TestBacklogContext778/Apache_2k.log/2048/75 (0.04s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/1024/0 (0.05s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/1024/50 (0.05s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/1024/75 (0.04s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/2048/0 (0.03s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/2048/50 (0.05s)
+    --- PASS: TestBacklogContext778/HDFS_2k.log/2048/75 (0.05s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/1024/0 (0.05s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/1024/50 (0.05s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/1024/75 (0.06s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/2048/0 (0.05s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/2048/50 (0.06s)
+    --- PASS: TestBacklogContext778/BGL_2k.log/2048/75 (0.07s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/1024/0 (0.05s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/1024/50 (0.09s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/1024/75 (0.13s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/2048/0 (0.09s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/2048/50 (1.17s)
+    --- PASS: TestBacklogContext778/Hadoop_2k.log/2048/75 (0.10s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/1024/0 (0.03s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/1024/50 (0.07s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/1024/75 (0.04s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/2048/0 (0.02s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/2048/50 (0.04s)
+    --- PASS: TestBacklogContext778/Linux_2k.log/2048/75 (0.04s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/1024/0 (0.04s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/1024/50 (0.05s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/1024/75 (0.03s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/2048/0 (0.04s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/2048/50 (0.03s)
+    --- PASS: TestBacklogContext778/OpenSSH_2k.log/2048/75 (0.03s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/1024/0 (0.04s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/1024/50 (0.03s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/1024/75 (0.04s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/2048/0 (0.02s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/2048/50 (0.03s)
+    --- PASS: TestBacklogContext778/Spark_2k.log/2048/75 (0.02s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/1024/0 (0.04s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/1024/50 (0.04s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/1024/75 (0.06s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/2048/0 (0.02s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/2048/50 (0.04s)
+    --- PASS: TestBacklogContext778/Zookeeper_2k.log/2048/75 (0.04s)
+PASS

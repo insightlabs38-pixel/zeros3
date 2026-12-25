@@ -1,0 +1,15 @@
+// ncNumcore_newEncodeTab builds only cumulative frequencies, which are all
+// the rANS encoder consumes. Full decoder slot tables remain in newTab.
+func ncNumcore_newEncodeTab(freq []uint16) (*ncNumcore_ransTab,error) {
+ t:=&ncNumcore_ransTab{freq:freq,start:make([]uint16,len(freq)+1)}
+ total:=0
+ for i,f:=range freq {
+  t.start[i]=uint16(total)
+  total+=int(f)
+  if total>ncNumcore_ransM{return nil,ncNumcoreErrCorrupt}
+ }
+ if total!=ncNumcore_ransM&&total!=0{return nil,ncNumcoreErrCorrupt}
+ t.start[len(freq)]=uint16(total)
+ return t,nil
+}
+
