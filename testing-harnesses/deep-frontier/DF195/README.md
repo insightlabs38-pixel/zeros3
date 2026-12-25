@@ -5,7 +5,7 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" is in no branch; DF129, 132, 143,
 
 ## What was wrong (cost map on the pin, raw/dev.txt)
 - `serve -maintenance optimize` plans deltas for every family. Since DF152 packs store what a family repeats once, so **for most histories the plan costs 1.2 to 3 times the CPU and twice the writes of packs alone, and the
-  store ends up to 19% larger.** Seven collections in one store: 17.9 MB with the optimizer, 16.9 without.
+  store ends up to 21% larger** (held out: gateway-api 70%). Six collections in one store: 17.9 MB with the optimizer, 16.9 without.
 - Deltas do pay for machine code (esbuild -23%) and for large bundles (GitHub's API description -52%, plotly -32%, TypeScript -25%).
 - What the optimizer makes of wheels was written as loose files that do not compress, and stayed outside the packs, which are searched for repeats, for good.
 - An optimizer slice could fail a change because a record that nothing needs any more still stood on its content (DF129 saw it; it is DF191's failing `TestDF152ArchivePlan`).
@@ -18,7 +18,7 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" is in no branch; DF129, 132, 143,
 
 No format, feature, flag or stored form is new. Reports have `pack_held` and `waiting`.
 
-## Held-out results (code/HOLDOUT.md, fixed before each fetch; raw/holdout.txt; new against pin, both with the optimizer; mixes: means of two runs)
+## Held-out results (code/HOLDOUT.md, fixed before each fetch; raw/holdout.txt; new against pin, both with the optimizer; means of two runs, development: one)
 
 | | CPU | written | end | mean |
 |---|---|---|---|---|
@@ -34,10 +34,10 @@ No format, feature, flag or stored form is new. Reports have `pack_held` and `wa
 ## Tried and not kept
 - Shared prices in the serving planner (DF152's open idea): promop -25%, but esbuild +4% and three +6%, and no CPU is saved.
 - One verdict for each content: a family split between pack and deltas takes more than either (vue +13%).
-- Without the limit of a pack's room the large bundles lost 7 to 110%.
+- Without the limit of a pack's room the large bundles ended 6 to 110% larger.
 
 ## Limits
-- One host, in-process lab with a moved clock. The verdict rests on sampled fingerprints; three constants, chosen on 14 families and corrected on one.
+- One host, in-process lab with a moved clock. The verdict rests on sampled fingerprints; three constants, chosen on 16 families and corrected on one.
 - Deltas that earlier builds made stay. A family that grows past 32 MiB is planned whole at that moment, as the pin would have done all along.
 - An explicit `authority optimize` still plans every family, with the costs above.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
