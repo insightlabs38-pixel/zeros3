@@ -1,0 +1,167 @@
+=== RUN   TestBacklogStreamTimes1153Native
+=== RUN   TestBacklogStreamTimes1153Native/HDFS
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=false round=0 reps=6 alloc=3413464 ns=35592739 cpu=36916000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=true round=0 reps=6 alloc=3003640 ns=41935956 cpu=43534000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=true round=1 reps=6 alloc=2929336 ns=34399442 cpu=35779000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=false round=1 reps=6 alloc=3414648 ns=39019543 cpu=40774000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=false round=2 reps=6 alloc=3378000 ns=41584096 cpu=43114000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=true round=2 reps=6 alloc=2964784 ns=38728088 cpu=40065000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=true round=3 reps=6 alloc=2929352 ns=42012816 cpu=43997000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=1024 candidate=false round=3 reps=6 alloc=3375808 ns=38987059 cpu=40464000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=false round=0 reps=6 alloc=2350800 ns=35262731 cpu=36844000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=true round=0 reps=6 alloc=1818920 ns=38227898 cpu=39046000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=true round=1 reps=6 alloc=1818104 ns=34476764 cpu=34611000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=false round=1 reps=6 alloc=2349264 ns=32399037 cpu=32650000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=false round=2 reps=6 alloc=2349264 ns=34677037 cpu=35230000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=true round=2 reps=6 alloc=1856496 ns=34533660 cpu=34843000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=true round=3 reps=6 alloc=1818104 ns=43228873 cpu=43740000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=16384 candidate=false round=3 reps=6 alloc=2310872 ns=39300932 cpu=39507000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=false round=0 reps=6 alloc=3654616 ns=41320377 cpu=42610000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=true round=0 reps=6 alloc=3129688 ns=33906813 cpu=34996000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=true round=1 reps=6 alloc=3168080 ns=37058793 cpu=38130000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=false round=1 reps=6 alloc=3654616 ns=44534429 cpu=45455000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=false round=2 reps=6 alloc=3691752 ns=41227620 cpu=42594000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=true round=2 reps=6 alloc=3129616 ns=29979354 cpu=31731000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=true round=3 reps=6 alloc=3168080 ns=39055446 cpu=40375000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=HDFS block=65536 candidate=false round=3 reps=6 alloc=3691752 ns=42164411 cpu=43221000 records=12000
+=== RUN   TestBacklogStreamTimes1153Native/BGL
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=false round=0 reps=6 alloc=3531688 ns=17635226 cpu=20215000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=true round=0 reps=6 alloc=3084880 ns=18127374 cpu=19135000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=true round=1 reps=6 alloc=3046520 ns=16717015 cpu=17606000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=false round=1 reps=6 alloc=3532912 ns=18899165 cpu=19981000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=false round=2 reps=6 alloc=3493328 ns=14750064 cpu=15838000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=true round=2 reps=6 alloc=3083656 ns=13762862 cpu=14649000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=true round=3 reps=6 alloc=3046520 ns=15853750 cpu=17056000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=1024 candidate=false round=3 reps=6 alloc=3531672 ns=15055814 cpu=15985000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=false round=0 reps=6 alloc=2369384 ns=16311861 cpu=16885000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=true round=0 reps=6 alloc=1881472 ns=14483871 cpu=14549000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=true round=1 reps=6 alloc=1843112 ns=12307133 cpu=12481000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=false round=1 reps=6 alloc=2369384 ns=12269717 cpu=12356000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=false round=2 reps=6 alloc=2369384 ns=11843765 cpu=11925000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=true round=2 reps=6 alloc=1881472 ns=12971217 cpu=13019000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=true round=3 reps=6 alloc=1843112 ns=12034181 cpu=12348000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=16384 candidate=false round=3 reps=6 alloc=2369384 ns=12692987 cpu=12745000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=false round=0 reps=6 alloc=3631464 ns=15123447 cpu=16380000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=true round=0 reps=6 alloc=3182592 ns=18523110 cpu=20055000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=true round=1 reps=6 alloc=3105856 ns=13208685 cpu=13893000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=false round=1 reps=6 alloc=3669696 ns=24748075 cpu=25594000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=false round=2 reps=6 alloc=3668472 ns=15486775 cpu=15368000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=true round=2 reps=6 alloc=3144216 ns=25898312 cpu=27343000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=true round=3 reps=6 alloc=3107096 ns=32558073 cpu=36680000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=BGL block=65536 candidate=false round=3 reps=6 alloc=3667528 ns=33716408 cpu=39458000 records=12000
+=== RUN   TestBacklogStreamTimes1153Native/Spark
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=false round=0 reps=6 alloc=2099600 ns=303508303 cpu=351678000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=true round=0 reps=6 alloc=2135216 ns=65102296 cpu=74273000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=true round=1 reps=6 alloc=2135392 ns=37855357 cpu=39251000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=false round=1 reps=6 alloc=2136832 ns=12658986 cpu=12791000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=false round=2 reps=6 alloc=2136832 ns=17034086 cpu=14855000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=true round=2 reps=6 alloc=2135392 ns=16197639 cpu=16616000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=true round=3 reps=6 alloc=2096984 ns=16393645 cpu=16510000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=1024 candidate=false round=3 reps=6 alloc=2135560 ns=12324570 cpu=12439000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=false round=0 reps=6 alloc=1542992 ns=12466295 cpu=13177000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=true round=0 reps=6 alloc=1576288 ns=16520607 cpu=16795000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=true round=1 reps=6 alloc=1576288 ns=12173111 cpu=12285000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=false round=1 reps=6 alloc=1541720 ns=11335086 cpu=11644000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=false round=2 reps=6 alloc=1541720 ns=10547477 cpu=10620000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=true round=2 reps=6 alloc=1537880 ns=10366223 cpu=10507000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=true round=3 reps=6 alloc=1537880 ns=10568208 cpu=10599000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=16384 candidate=false round=3 reps=6 alloc=1580128 ns=15571603 cpu=15648000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=false round=0 reps=6 alloc=2790616 ns=19951987 cpu=21696000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=true round=0 reps=6 alloc=2747744 ns=24561975 cpu=26521000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=true round=1 reps=6 alloc=2785336 ns=17437717 cpu=18135000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=false round=1 reps=6 alloc=2790616 ns=12755060 cpu=13426000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=false round=2 reps=6 alloc=2753424 ns=12037738 cpu=12723000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=true round=2 reps=6 alloc=2785352 ns=12329057 cpu=13166000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=true round=3 reps=6 alloc=2747744 ns=21916554 cpu=23227000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Spark block=65536 candidate=false round=3 reps=6 alloc=2753024 ns=31131850 cpu=32728000 records=12000
+=== RUN   TestBacklogStreamTimes1153Native/Hadoop
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=false round=0 reps=6 alloc=3758416 ns=25393896 cpu=26244000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=true round=0 reps=6 alloc=3570072 ns=30312642 cpu=32446000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=true round=1 reps=6 alloc=3570056 ns=32220029 cpu=34796000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=false round=1 reps=6 alloc=3758432 ns=33420455 cpu=34497000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=false round=2 reps=6 alloc=3834056 ns=23814790 cpu=25053000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=true round=2 reps=6 alloc=3532920 ns=23233223 cpu=24577000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=true round=3 reps=6 alloc=3531584 ns=23977847 cpu=25292000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=1024 candidate=false round=3 reps=6 alloc=3834232 ns=22972609 cpu=24078000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=false round=0 reps=6 alloc=2156648 ns=33287825 cpu=33699000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=true round=0 reps=6 alloc=1886304 ns=35640092 cpu=36078000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=true round=1 reps=6 alloc=1886304 ns=24646938 cpu=24841000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=false round=1 reps=6 alloc=2195136 ns=28118689 cpu=28261000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=false round=2 reps=6 alloc=2156648 ns=30152501 cpu=30261000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=true round=2 reps=6 alloc=1886304 ns=24021974 cpu=24483000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=true round=3 reps=6 alloc=1847816 ns=27837035 cpu=28127000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=16384 candidate=false round=3 reps=6 alloc=2233904 ns=26962954 cpu=28007000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=false round=0 reps=6 alloc=3294648 ns=21963085 cpu=23043000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=true round=0 reps=6 alloc=3019712 ns=20279813 cpu=21418000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=true round=1 reps=6 alloc=2981224 ns=21544212 cpu=23358000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=false round=1 reps=6 alloc=3333152 ns=24925227 cpu=26182000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=false round=2 reps=6 alloc=3333152 ns=24532424 cpu=25855000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=true round=2 reps=6 alloc=3018360 ns=29732371 cpu=31280000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=true round=3 reps=6 alloc=3056848 ns=35610162 cpu=39706000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Hadoop block=65536 candidate=false round=3 reps=6 alloc=3293312 ns=34016726 cpu=35817000 records=12000
+=== RUN   TestBacklogStreamTimes1153Native/Zookeeper
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=false round=0 reps=6 alloc=3850600 ns=22418282 cpu=23267000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=true round=0 reps=6 alloc=3431432 ns=21186161 cpu=22244000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=true round=1 reps=6 alloc=3469920 ns=21594939 cpu=23054000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=false round=1 reps=6 alloc=3850584 ns=21385142 cpu=22895000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=false round=2 reps=6 alloc=3850600 ns=22370660 cpu=23645000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=true round=2 reps=6 alloc=3392960 ns=34457842 cpu=35672000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=true round=3 reps=6 alloc=3394296 ns=23903284 cpu=25522000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=1024 candidate=false round=3 reps=6 alloc=3849344 ns=25407231 cpu=26649000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=false round=0 reps=6 alloc=2523936 ns=24231906 cpu=24703000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=true round=0 reps=6 alloc=2020032 ns=17490170 cpu=17613000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=true round=1 reps=6 alloc=1981544 ns=17733418 cpu=18005000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=false round=1 reps=6 alloc=2485448 ns=18271661 cpu=18488000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=false round=2 reps=6 alloc=2485448 ns=18270919 cpu=18389000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=true round=2 reps=6 alloc=1981544 ns=17006010 cpu=17076000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=true round=3 reps=6 alloc=1981544 ns=17347885 cpu=17682000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=16384 candidate=false round=3 reps=6 alloc=2485448 ns=21787449 cpu=22042000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=false round=0 reps=6 alloc=3660328 ns=19211300 cpu=20184000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=true round=0 reps=6 alloc=3140776 ns=19573051 cpu=20467000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=true round=1 reps=6 alloc=3178008 ns=21797285 cpu=23229000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=false round=1 reps=6 alloc=3697464 ns=18965182 cpu=20176000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=false round=2 reps=6 alloc=3660328 ns=18944967 cpu=19803000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=true round=2 reps=6 alloc=3140760 ns=24478963 cpu=26095000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=true round=3 reps=6 alloc=3140760 ns=21199887 cpu=22520000 records=12000
+    zeros3_streamtimes1153_test.go:98: streamtimes1153 native=Zookeeper block=65536 candidate=false round=3 reps=6 alloc=3735952 ns=22032240 cpu=23023000 records=12000
+--- PASS: TestBacklogStreamTimes1153Native (3.81s)
+    --- PASS: TestBacklogStreamTimes1153Native/HDFS (1.01s)
+    --- PASS: TestBacklogStreamTimes1153Native/BGL (0.47s)
+    --- PASS: TestBacklogStreamTimes1153Native/Spark (1.01s)
+    --- PASS: TestBacklogStreamTimes1153Native/Hadoop (0.74s)
+    --- PASS: TestBacklogStreamTimes1153Native/Zookeeper (0.58s)
+=== RUN   TestBacklogStreamTimes1153Holdout
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=false round=0 reps=4 alloc=15534008 ns=83866660 cpu=90463000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=true round=0 reps=4 alloc=8968296 ns=79860455 cpu=83840000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=true round=1 reps=4 alloc=9041472 ns=157703245 cpu=172098000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=false round=1 reps=4 alloc=15459680 ns=463676545 cpu=533126000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=false round=2 reps=4 alloc=15496952 ns=89031144 cpu=94100000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=true round=2 reps=4 alloc=8966808 ns=78886104 cpu=81832000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=true round=3 reps=4 alloc=8930512 ns=74014092 cpu=77028000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=false round=3 reps=4 alloc=15534320 ns=82869124 cpu=88873000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=false round=4 reps=4 alloc=15497184 ns=78926732 cpu=86603000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=16384 candidate=true round=4 reps=4 alloc=9005432 ns=67492835 cpu=71345000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=false round=0 reps=4 alloc=16180984 ns=71979710 cpu=77641000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=true round=0 reps=4 alloc=9046720 ns=71318113 cpu=77365000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=true round=1 reps=4 alloc=9009304 ns=66197920 cpu=69817000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=false round=1 reps=4 alloc=16293088 ns=71337351 cpu=77381000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=false round=2 reps=4 alloc=16143848 ns=71673059 cpu=77350000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=true round=2 reps=4 alloc=9085416 ns=78919499 cpu=84734000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=true round=3 reps=4 alloc=9011848 ns=79640999 cpu=84036000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=false round=3 reps=4 alloc=16218096 ns=75636431 cpu=80356000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=false round=4 reps=4 alloc=16218376 ns=78594279 cpu=83977000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=65536 candidate=true round=4 reps=4 alloc=9010600 ns=74319974 cpu=77641000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=false round=0 reps=4 alloc=20563664 ns=74285833 cpu=79840000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=true round=0 reps=4 alloc=13021040 ns=76715853 cpu=82124000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=true round=1 reps=4 alloc=13020672 ns=77203122 cpu=82573000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=false round=1 reps=4 alloc=20489376 ns=77077859 cpu=84494000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=false round=2 reps=4 alloc=20527016 ns=97109563 cpu=109828000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=true round=2 reps=4 alloc=12983824 ns=84195902 cpu=90844000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=true round=3 reps=4 alloc=12984192 ns=73464207 cpu=79619000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=false round=3 reps=4 alloc=20526704 ns=78775392 cpu=84075000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=false round=4 reps=4 alloc=20601152 ns=569521557 cpu=722517000
+    zeros3_streamtimes1153_test.go:155: streamtimes1153 holdout=262144 candidate=true round=4 reps=4 alloc=12947176 ns=74162306 cpu=80818000
+--- PASS: TestBacklogStreamTimes1153Holdout (3.44s)
+=== RUN   TestBacklogStreamTimes1153Exact
+--- PASS: TestBacklogStreamTimes1153Exact (0.21s)
+PASS

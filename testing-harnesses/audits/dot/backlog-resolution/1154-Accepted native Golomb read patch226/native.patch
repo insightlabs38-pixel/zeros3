@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "46b9a11447ad1d93df69a07fae10a7dc7d03fe63f022577f04a3395dd25cb72a"
+ 
+ // END rgProducerSource
+ 
+@@ -214338,19 +214338,26 @@
+ 			if at >= end {
+ 				return true
+ 			}
+-			one := s.bits[at/8]>>(7-at%8)&1 == 1
+-			if at++; !one {
++			skip := at & 7
++			ones := bits.LeadingZeros8(^(s.bits[at/8] << skip))
++			v += uint64(ones) << s.p
++			at += ones
++			if ones != 8-skip {
++				at++ // the zero terminating the quotient
+ 				break
+ 			}
+-			v += 1 << s.p
+ 		}
+ 		if at+int(s.p) > end {
+ 			return true
+ 		}
+ 		low := uint64(0)
+-		for range s.p {
+-			low = low<<1 | uint64(s.bits[at/8]>>(7-at%8)&1)
+-			at++
++		for left := int(s.p); left > 0; {
++			free := 8 - at%8
++			take := min(free, left)
++			part := s.bits[at/8] >> (free - take)
++			low = low<<take | uint64(part)&((uint64(1)<<take)-1)
++			at += take
++			left -= take
+ 		}
+ 		if v += low; v >= want {
+ 			return v == want

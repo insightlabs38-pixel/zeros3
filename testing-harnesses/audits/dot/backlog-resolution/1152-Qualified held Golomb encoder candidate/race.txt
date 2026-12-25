@@ -1,0 +1,23 @@
+=== RUN   TestBacklogStreamGolomb1152Native
+=== RUN   TestBacklogStreamGolomb1152Native/HDFS
+=== RUN   TestBacklogStreamGolomb1152Native/BGL
+=== RUN   TestBacklogStreamGolomb1152Native/Spark
+=== RUN   TestBacklogStreamGolomb1152Native/Hadoop
+=== RUN   TestBacklogStreamGolomb1152Native/Zookeeper
+--- PASS: TestBacklogStreamGolomb1152Native (6.96s)
+    --- PASS: TestBacklogStreamGolomb1152Native/HDFS (2.36s)
+    --- PASS: TestBacklogStreamGolomb1152Native/BGL (1.39s)
+    --- PASS: TestBacklogStreamGolomb1152Native/Spark (0.62s)
+    --- PASS: TestBacklogStreamGolomb1152Native/Hadoop (0.96s)
+    --- PASS: TestBacklogStreamGolomb1152Native/Zookeeper (1.61s)
+=== RUN   TestBacklogStreamGolomb1152Exact
+--- PASS: TestBacklogStreamGolomb1152Exact (0.69s)
+=== RUN   TestBacklogStreamGolomb1152Holdout
+=== RUN   TestBacklogStreamGolomb1152Holdout/unique-short
+=== RUN   TestBacklogStreamGolomb1152Holdout/unique-long
+=== RUN   TestBacklogStreamGolomb1152Holdout/reused-medium
+--- PASS: TestBacklogStreamGolomb1152Holdout (10.49s)
+    --- PASS: TestBacklogStreamGolomb1152Holdout/unique-short (4.33s)
+    --- PASS: TestBacklogStreamGolomb1152Holdout/unique-long (3.07s)
+    --- PASS: TestBacklogStreamGolomb1152Holdout/reused-medium (3.09s)
+PASS

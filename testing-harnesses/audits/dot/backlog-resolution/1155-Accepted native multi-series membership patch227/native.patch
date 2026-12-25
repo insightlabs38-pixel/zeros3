@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "2c3f651fccd4222ea46b7fde812c653800887666ea0d9683d507a6e26f12c739"
+ 
+ // END rgProducerSource
+ 
+@@ -214359,6 +214359,54 @@
+ 	return false
+ }
+ 
++// hasAny intersects the sorted query hashes with the decoded set in one
++// pass. Mapping hashes to the set's range preserves order.
++func (s streamSet) hasAny(hashes []uint64) bool {
++	if len(hashes) == 0 || s.n == 0 {
++		return false
++	}
++	if len(hashes) == 1 {
++		return s.has(hashes[0])
++	}
++	scale := uint64(s.n) << s.p
++	i := 0
++	want, _ := bits.Mul64(hashes[i], scale)
++	at, end := 0, 8*len(s.bits)
++	v := uint64(0)
++	for range s.n {
++		for {
++			if at >= end {
++				return true
++			}
++			one := s.bits[at/8]>>(7-at%8)&1 == 1
++			if at++; !one {
++				break
++			}
++			v += 1 << s.p
++		}
++		if at+int(s.p) > end {
++			return true
++		}
++		low := uint64(0)
++		for range s.p {
++			low = low<<1 | uint64(s.bits[at/8]>>(7-at%8)&1)
++			at++
++		}
++		v += low
++		for want < v {
++			i++
++			if i >= len(hashes) {
++				return false
++			}
++			want, _ = bits.Mul64(hashes[i], scale)
++		}
++		if want == v {
++			return true
++		}
++	}
++	return false
++}
++
+ // ---- the index ----
+ 
+ // streamBlock is an index entry. off and size are in the segment.
+@@ -215647,8 +215695,9 @@
+ 	for _, s := range q.Series {
+ 		want = append(want, streamHash([]byte(s)))
+ 	}
++	slices.Sort(want)
+ 	for i, k := range blocks {
+-		if q.selects() && !(q.spans(k.spans) && (k.any || want == nil || slices.ContainsFunc(want, k.set.has))) {
++		if q.selects() && !(q.spans(k.spans) && (k.any || want == nil || k.set.hasAny(want))) {
+ 			continue
+ 		}
+ 		if n := len(out) - 1; n >= 0 {

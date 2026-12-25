@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "532c8b94993bf41ad5d72fa7512223273171d40cd93ccfca44a736c9b4e99e38"
+ 
+ // END rgProducerSource
+ 
+@@ -214268,6 +214268,49 @@
+ 	return append(out, streamSpan{lo, hi})
+ }
+ 
++// streamCoverTimes is streamCover for sorted point times. Keeping the
++// points as scalars avoids constructing a separate span per timestamp.
++func streamCoverTimes(times []int64) []streamSpan {
++	if len(times) == 0 {
++		return nil
++	}
++	type gap struct {
++		at    int
++		width uint64
++	}
++	var top [streamIntervals - 1]gap
++	n := 0
++	for i := 1; i < len(times); i++ {
++		if times[i] <= times[i-1] {
++			continue
++		}
++		g := gap{i, uint64(times[i] - times[i-1])}
++		at := n
++		for at > 0 && top[at-1].width < g.width {
++			at--
++		}
++		if at < len(top) {
++			if n < len(top) {
++				n++
++			}
++			copy(top[at+1:n], top[at:n-1])
++			top[at] = g
++		}
++	}
++	least := uint64(times[len(times)-1]-times[0]) / 8
++	for n > 0 && top[n-1].width <= least {
++		n--
++	}
++	slices.SortFunc(top[:n], func(a, b gap) int { return cmp.Compare(a.at, b.at) })
++	out := make([]streamSpan, 0, n+1)
++	lo := times[0]
++	for _, g := range top[:n] {
++		out = append(out, streamSpan{lo, times[g.at-1]})
++		lo = times[g.at]
++	}
++	return append(out, streamSpan{lo, times[len(times)-1]})
++}
++
+ func streamHash(series []byte) uint64 {
+ 	h := uint64(14695981039346656037) // FNV-1a, then a finalizer: the set wants all bits
+ 	for _, c := range series {
+@@ -214447,11 +214490,7 @@
+ 	}
+ 	slices.Sort(x.times)
+ 	x.times = slices.Compact(x.times)
+-	at := make([]streamSpan, len(x.times))
+-	for i, t := range x.times {
+-		at[i] = streamSpan{t, t}
+-	}
+-	k.spans = streamCover(at)
++	k.spans = streamCoverTimes(x.times)
+ 	if x.p.hasSeries() {
+ 		hs := make([]uint64, 0, len(x.hashes))
+ 		for h := range x.hashes {
