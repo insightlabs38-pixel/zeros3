@@ -1,0 +1,4 @@
+unit=500 recovery_start=2026-12-23T19:52:45Z
+unit=500 recovery_terminal=2026-12-23T19:54:38Z normal=0 race=0
+/workspace/scratch/59970b1bf780/zeros3-recovery/independent-resume-500-503.sh: line 16: syntax error near unexpected token `['
+/workspace/scratch/59970b1bf780/zeros3-recovery/independent-resume-500-503.sh: line 16: ` if [ "$(cat "$W/partmemo500-candidate/race-resumed.exit")" != 0 ] || ! grep -q '^--- PASS: TestBacklogPartMemo500' "$W/partmemo500-candidate/race-resumed.txt";then echo "unit=503 recovery_terminal=$(date -u +%FT%TZ) blocked=prior-native-qualification";exit 0;fi;; esac'

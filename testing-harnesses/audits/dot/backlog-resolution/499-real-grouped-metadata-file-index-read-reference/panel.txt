@@ -1,0 +1,163 @@
+=== RUN   TestBacklogMetaFrame499
+=== RUN   TestBacklogMetaFrame499/fixed-ELF
+    zeros3_backlog_metaframe499_test.go:320: source=elf116-corpus/rg-14.1.1.elf sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_metaframe499_test.go:436: native_packed_manifest_matches=768/768 actual_record_index_charge=117504
+    zeros3_backlog_metaframe499_test.go:438: native_manifest_bytes=65280 rows=768 uuid_delta_eligible=768 delta_or_raw_bytes=2298 raw_timestamp_bytes=6144
+    zeros3_backlog_metaframe499_test.go:440: group=16 native_record_charge=117504 reference_file_bytes=86131 reference_allocated=90112 index=29603 groups=48
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=37.337814ms alloc=12784
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=307.463439ms alloc=18288912
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=28265 misses=24 wall=938.638µs alloc=1143056
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=39.480649ms alloc=18289088
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=28265 misses=24 wall=1.244389ms alloc=1143056
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=6.28ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=28265 misses=24 wall=944.606µs alloc=1143056
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=562.019µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=49.663037ms alloc=18288944
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=2.550622ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=52.545459ms alloc=18288928
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=28265 misses=24 wall=813.538µs alloc=1143056
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=2.980371ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=48.74542ms alloc=18283936
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=452240 misses=384 wall=24.959181ms alloc=18283904
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=21.103809ms alloc=18283856
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=452240 misses=384 wall=31.739419ms alloc=18283888
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=1.481397ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=452240 misses=384 wall=27.08437ms alloc=18283872
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=547.307µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=23.955035ms alloc=18283872
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=505.594µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=452240 misses=384 wall=29.834203ms alloc=18283856
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=452240 misses=384 wall=18.266104ms alloc=18283872
+    zeros3_backlog_metaframe499_test.go:440: group=64 native_record_charge=117504 reference_file_bytes=78687 reference_allocated=86016 index=29315 groups=12
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=426.204µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=1582336 misses=384 wall=35.683666ms alloc=25697280
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=24724 misses=6 wall=584.372µs alloc=401520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=1582336 misses=384 wall=46.930785ms alloc=25697280
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=24724 misses=6 wall=1.03968ms alloc=401520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=477.601µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=24724 misses=6 wall=496.56µs alloc=401520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=405.693µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=1582336 misses=384 wall=45.713187ms alloc=25697280
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=448.186µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=1582336 misses=384 wall=76.993276ms alloc=25697280
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=24724 misses=6 wall=8.086038ms alloc=401520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=531.212µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=1579917 misses=384 wall=58.302053ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=1579917 misses=384 wall=48.313772ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=1579917 misses=384 wall=61.45597ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=1579917 misses=384 wall=42.31515ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=592.194µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=1579917 misses=384 wall=37.148085ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=788.801µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=1579917 misses=384 wall=40.004768ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=582.83µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=1579917 misses=384 wall=40.221565ms alloc=25675520
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=1579917 misses=384 wall=33.762474ms alloc=25675632
+    zeros3_backlog_metaframe499_test.go:440: group=256 native_record_charge=117504 reference_file_bytes=77104 reference_allocated=81920 index=29243 groups=3
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=529.589µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=6126464 misses=384 wall=125.740229ms alloc=59047024
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=31927 misses=2 wall=555.229µs alloc=307528
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=6126464 misses=384 wall=122.482285ms alloc=59046912
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=31927 misses=2 wall=471.512µs alloc=307528
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=533.716µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=31927 misses=2 wall=534.467µs alloc=307528
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=472.193µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=6126464 misses=384 wall=120.008511ms alloc=59046912
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=450.46µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=6126464 misses=384 wall=98.766735ms alloc=59047136
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=31927 misses=2 wall=575.238µs alloc=307528
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=773.789µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=6126153 misses=384 wall=110.374871ms alloc=59046936
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=5711395 misses=358 wall=117.430178ms alloc=55048952
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=6126153 misses=384 wall=203.062677ms alloc=59046936
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=5711395 misses=358 wall=671.764348ms alloc=55048952
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=6.309947ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=5711395 misses=358 wall=124.49301ms alloc=55048952
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=3.948851ms alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=6126153 misses=384 wall=139.265749ms alloc=59046936
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=631.844µs alloc=12408
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=6126153 misses=384 wall=111.959448ms alloc=59046936
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=5711395 misses=358 wall=108.688334ms alloc=55048952
+=== RUN   TestBacklogMetaFrame499/mixed-DEX
+    zeros3_backlog_metaframe499_test.go:320: source=dex111-corpus/calendar-24.dex sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_metaframe499_test.go:436: native_packed_manifest_matches=768/768 actual_record_index_charge=115408
+    zeros3_backlog_metaframe499_test.go:438: native_manifest_bytes=75032 rows=768 uuid_delta_eligible=768 delta_or_raw_bytes=2301 raw_timestamp_bytes=6144
+    zeros3_backlog_metaframe499_test.go:440: group=16 native_record_charge=115408 reference_file_bytes=95475 reference_allocated=102400 index=29603 groups=48
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=3.706605ms alloc=5194816
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=528016 misses=384 wall=13.912454ms alloc=18526224
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=33001 misses=24 wall=1.117888ms alloc=1157888
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=528016 misses=384 wall=16.894041ms alloc=18526208
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=33001 misses=24 wall=870.404µs alloc=1157888
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=16.534113ms alloc=5193880
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=33001 misses=24 wall=2.731163ms alloc=1157888
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=26.259306ms alloc=5161400
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=528016 misses=384 wall=1.204234593s alloc=18526208
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=30.126104ms alloc=5194168
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=528016 misses=384 wall=21.931248ms alloc=18526208
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=33001 misses=24 wall=762.311µs alloc=1157888
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=27.355961ms alloc=5208184
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=526992 misses=384 wall=28.256952ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=526992 misses=384 wall=23.882035ms alloc=18532400
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=526992 misses=384 wall=46.07543ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=526992 misses=384 wall=16.827861ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=6.715753ms alloc=5174856
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=526992 misses=384 wall=17.475749ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=5.768882ms alloc=5208168
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=526992 misses=384 wall=18.254886ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=4.65476ms alloc=5174856
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=526992 misses=384 wall=19.398725ms alloc=18532416
+    zeros3_backlog_metaframe499_test.go:440: group=16 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=526992 misses=384 wall=19.246423ms alloc=18532432
+    zeros3_backlog_metaframe499_test.go:440: group=64 native_record_charge=115408 reference_file_bytes=87581 reference_allocated=94208 index=29315 groups=12
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=7.176207ms alloc=5161400
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=1868224 misses=384 wall=76.613056ms alloc=27531264
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=29191 misses=6 wall=507.707µs alloc=430176
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=1868224 misses=384 wall=33.20293ms alloc=27531264
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=29191 misses=6 wall=652.495µs alloc=430176
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=4.825011ms alloc=5161384
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=29191 misses=6 wall=547.426µs alloc=430176
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=9.57154ms alloc=5194152
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=1868224 misses=384 wall=43.21176ms alloc=27531264
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=4.829814ms alloc=5161384
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=1868224 misses=384 wall=40.637373ms alloc=27531264
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=29191 misses=6 wall=888.252µs alloc=430176
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=8.045294ms alloc=5175128
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=1864543 misses=384 wall=82.225426ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=1864543 misses=384 wall=43.37081ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=1864543 misses=384 wall=51.520082ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=1864543 misses=384 wall=63.57566ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=32.873783ms alloc=5207912
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=1864543 misses=384 wall=59.001472ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=4.273925ms alloc=5174856
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=1864543 misses=384 wall=36.217233ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=8.687824ms alloc=5175144
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=1864543 misses=384 wall=73.016358ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=64 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=1864543 misses=384 wall=77.339267ms alloc=27534976
+    zeros3_backlog_metaframe499_test.go:440: group=256 native_record_charge=115408 reference_file_bytes=85272 reference_allocated=90112 index=29243 groups=3
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=15.361999ms alloc=5194440
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=1 reads=384 bytes_read_reference=7182208 misses=384 wall=201.807794ms alloc=62079040
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=0 mode=2 reads=384 bytes_read_reference=37386 misses=2 wall=892.948µs alloc=323336
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=1 reads=384 bytes_read_reference=7182208 misses=384 wall=223.749734ms alloc=62079008
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=2 reads=384 bytes_read_reference=37386 misses=2 wall=3.182806ms alloc=323336
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=10.592036ms alloc=5194440
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=2 reads=384 bytes_read_reference=37386 misses=2 wall=751.455µs alloc=323336
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=21.453166ms alloc=5161112
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=2 mode=1 reads=384 bytes_read_reference=7182208 misses=384 wall=185.984534ms alloc=62079024
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=54.001335ms alloc=5194440
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=1 reads=384 bytes_read_reference=7182208 misses=384 wall=935.806431ms alloc=62079040
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=sequential rep=3 mode=2 reads=384 bytes_read_reference=37386 misses=2 wall=573.456µs alloc=323336
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=49.737663ms alloc=5208184
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=1 reads=384 bytes_read_reference=7171776 misses=384 wall=299.222441ms alloc=62107768
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=0 mode=2 reads=384 bytes_read_reference=6686176 misses=358 wall=217.208803ms alloc=57902440
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=1 reads=384 bytes_read_reference=7171776 misses=384 wall=155.009421ms alloc=62107720
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=2 reads=384 bytes_read_reference=6686176 misses=358 wall=139.060577ms alloc=57902456
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=1 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=4.850383ms alloc=5174856
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=2 reads=384 bytes_read_reference=6686176 misses=358 wall=183.038824ms alloc=57902472
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=9.713786ms alloc=5175128
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=2 mode=1 reads=384 bytes_read_reference=7171776 misses=384 wall=184.621535ms alloc=62107736
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=0 reads=384 bytes_read_reference=0 misses=0 wall=14.973932ms alloc=5207624
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=1 reads=384 bytes_read_reference=7171776 misses=384 wall=230.624849ms alloc=62107752
+    zeros3_backlog_metaframe499_test.go:440: group=256 pattern=random rep=3 mode=2 reads=384 bytes_read_reference=6686176 misses=358 wall=170.660667ms alloc=57902488
+--- PASS: TestBacklogMetaFrame499 (11.59s)
+    --- PASS: TestBacklogMetaFrame499/fixed-ELF (4.45s)
+    --- PASS: TestBacklogMetaFrame499/mixed-DEX (7.14s)
+PASS

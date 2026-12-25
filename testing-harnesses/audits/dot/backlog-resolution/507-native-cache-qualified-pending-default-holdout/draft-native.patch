@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167794,6 +167794,9 @@
+ 	cache map[[2]int][]byte // ReadAt
+ 	read  int64             // slice bytes read
+ 	bad   int               // slices refused
++	// Last exact ordered decode basis; reader-local, immutable after construction.
++	invCols [protMaxData]int
++	inv     [][]byte
+ }
+ 
+ func (r *protReader) close() {
+@@ -167914,7 +167917,7 @@
+ 	if len(use) < r.g.k {
+ 		return nil, fmt.Errorf("protect: %d of %d needed columns are intact in slice row %d", len(use), r.g.k, s)
+ 	}
+-	inv, err := protDecoder(r.g.k, use)
++	inv, err := r.decode(use)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -167934,6 +167937,22 @@
+ 	return out, nil
+ }
+ 
++// decode reuses the last exact ordered basis for consecutive rows. The
++// reader already owns all mutable state; the matrix never depends on bytes
++// from the selected columns and is retained only after successful inversion.
++func (r *protReader) decode(use []int) ([][]byte, error) {
++	if r.inv != nil && len(use) == r.g.k && slices.Equal(r.invCols[:r.g.k], use) {
++		return r.inv, nil
++	}
++	inv, err := protDecoder(r.g.k, use)
++	if err != nil {
++		return nil, err
++	}
++	copy(r.invCols[:], use)
++	r.inv = inv
++	return inv, nil
++}
++
+ // ReadAt reads the protected pack from the set, for its header, index and footer.
+ func (r *protReader) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0

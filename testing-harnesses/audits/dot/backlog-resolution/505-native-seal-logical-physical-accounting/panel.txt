@@ -1,0 +1,27 @@
+=== RUN   TestBacklogSegmentIO505
+=== RUN   TestBacklogSegmentIO505/text-hint-false
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=segment-body <fixture>/segments/0000000000000001.sg2 calls=17 logical_bytes=4303634
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-layout <fixture>/segments/0000000000000001.sg2 calls=3 logical_bytes=40016
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-fixed <fixture>/segments/0000000000000001.sg2 calls=2 logical_bytes=80
+    zeros3_backlog_segmentio505_test.go:172: fs=ef53 kind=text hint_requested=false hint_success=0 hint_errors=[] segment_file_bytes=4303634 write_process_read_bytes=0 write_process_rchar=136 seal_process_read_bytes=0 seal_process_rchar=4343842
+=== RUN   TestBacklogSegmentIO505/text-hint-true
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-fixed <fixture>/segments/0000000000000001.sg2 calls=2 logical_bytes=80
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=segment-body <fixture>/segments/0000000000000001.sg2 calls=17 logical_bytes=4303629
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-layout <fixture>/segments/0000000000000001.sg2 calls=3 logical_bytes=40016
+    zeros3_backlog_segmentio505_test.go:172: fs=ef53 kind=text hint_requested=true hint_success=1 hint_errors=[] segment_file_bytes=4303629 write_process_read_bytes=0 write_process_rchar=146 seal_process_read_bytes=4304896 seal_process_rchar=4343848
+=== RUN   TestBacklogSegmentIO505/random-hint-false
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=segment-body <fixture>/segments/0000000000000001.sg2 calls=17 logical_bytes=4303583
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-layout <fixture>/segments/0000000000000001.sg2 calls=3 logical_bytes=40016
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-fixed <fixture>/segments/0000000000000001.sg2 calls=2 logical_bytes=80
+    zeros3_backlog_segmentio505_test.go:172: fs=ef53 kind=random hint_requested=false hint_success=0 hint_errors=[] segment_file_bytes=4303583 write_process_read_bytes=0 write_process_rchar=162 seal_process_read_bytes=0 seal_process_rchar=4343802
+=== RUN   TestBacklogSegmentIO505/random-hint-true
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-layout <fixture>/segments/0000000000000001.sg2 calls=3 logical_bytes=40016
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=staged-fixed <fixture>/segments/0000000000000001.sg2 calls=2 logical_bytes=80
+    zeros3_backlog_segmentio505_test.go:46: phase=seal logical_file=segment-body <fixture>/segments/0000000000000001.sg2 calls=17 logical_bytes=4303684
+    zeros3_backlog_segmentio505_test.go:172: fs=ef53 kind=random hint_requested=true hint_success=1 hint_errors=[] segment_file_bytes=4303684 write_process_read_bytes=0 write_process_rchar=163 seal_process_read_bytes=4304896 seal_process_rchar=4343903
+--- PASS: TestBacklogSegmentIO505 (5.10s)
+    --- PASS: TestBacklogSegmentIO505/text-hint-false (1.05s)
+    --- PASS: TestBacklogSegmentIO505/text-hint-true (1.76s)
+    --- PASS: TestBacklogSegmentIO505/random-hint-false (0.95s)
+    --- PASS: TestBacklogSegmentIO505/random-hint-true (1.32s)
+PASS

@@ -1,0 +1,5 @@
+# 504: reduced systematic parity solve (exact, held conditional)
+
+Unit504 independent reduced systematic GF solve: all 20,348 sorted native k-of-(k+4) choices at k1–16, exact full inverse vs current native reference. Go native single-loss matrix construction k4/8/16 speedup1.514/2.390/2.911x, matrix allocations halved all nine k/d configurations. d2 and d4 kernels mixed, 0.816–1.433x outside single-loss. Actual four-family complete local native pack mathematical reassembly k8/16,m2/4,4/64KiB, exact every slice and complete original with native pack verification. Full medians by geometry .846–1.144x; meaningful small-slice wins not consistent across geometries, allocation whole pack <1% reduction. HELD broad solver; single-loss actual native row path and reader-local last-pattern cache separate candidate comparison. Native normal test PASS; no prod adoption. 129 independently accepted/81 published.
+
+Native baseline DF151 41fabe8c60e7769a411d3dde0321347790e42840. Test-only source and independent algebra oracle.

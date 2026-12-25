@@ -1,0 +1,615 @@
+=== RUN   TestBacklogScalarFold501
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=0 fast=false wall=3.921967ms ns_per_B=0.233710
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=0 fast=true wall=4.126935ms ns_per_B=0.245924
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=1 fast=true wall=4.779068ms ns_per_B=0.284785
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=1 fast=false wall=3.848139ms ns_per_B=0.229311
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=2 fast=false wall=4.664967ms ns_per_B=0.277986
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=2 fast=true wall=3.551677ms ns_per_B=0.211645
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=3 fast=true wall=3.367229ms ns_per_B=0.200654
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=3 fast=false wall=4.283347ms ns_per_B=0.255245
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=4 fast=false wall=3.498998ms ns_per_B=0.208506
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=1 rep=4 fast=true wall=3.345236ms ns_per_B=0.199343
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=0 fast=false wall=8.072997ms ns_per_B=0.481071
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=0 fast=true wall=5.133002ms ns_per_B=0.305876
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=1 fast=true wall=5.911127ms ns_per_B=0.352245
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=1 fast=false wall=7.406822ms ns_per_B=0.441373
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=2 fast=false wall=5.722192ms ns_per_B=0.340986
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=2 fast=true wall=5.787339ms ns_per_B=0.344868
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=3 fast=true wall=5.145823ms ns_per_B=0.306640
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=3 fast=false wall=8.752046ms ns_per_B=0.521535
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=4 fast=false wall=7.436356ms ns_per_B=0.443133
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=2 rep=4 fast=true wall=5.55549ms ns_per_B=0.331052
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=0 fast=false wall=11.180189ms ns_per_B=0.666229
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=0 fast=true wall=11.438629ms ns_per_B=0.681629
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=1 fast=true wall=8.261026ms ns_per_B=0.492275
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=1 fast=false wall=10.883556ms ns_per_B=0.648552
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=2 fast=false wall=10.587691ms ns_per_B=0.630922
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=2 fast=true wall=8.746654ms ns_per_B=0.521214
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=3 fast=true wall=6.40379ms ns_per_B=0.381602
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=3 fast=false wall=11.95954ms ns_per_B=0.712670
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=4 fast=false wall=11.305213ms ns_per_B=0.673679
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=4096 parity=3 rep=4 fast=true wall=10.6541ms ns_per_B=0.634879
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=0 fast=false wall=4.253226ms ns_per_B=0.253265
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=0 fast=true wall=4.278394ms ns_per_B=0.254763
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=1 fast=true wall=4.419727ms ns_per_B=0.263179
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=1 fast=false wall=4.816925ms ns_per_B=0.286831
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=2 fast=false wall=4.767315ms ns_per_B=0.283877
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=2 fast=true wall=4.251909ms ns_per_B=0.253186
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=3 fast=true wall=5.342739ms ns_per_B=0.318141
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=3 fast=false wall=5.358793ms ns_per_B=0.319097
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=4 fast=false wall=5.76119ms ns_per_B=0.343059
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=1 rep=4 fast=true wall=6.096456ms ns_per_B=0.363023
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=0 fast=false wall=10.891569ms ns_per_B=0.648555
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=0 fast=true wall=9.365166ms ns_per_B=0.557663
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=1 fast=true wall=6.051788ms ns_per_B=0.360363
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=1 fast=false wall=8.836869ms ns_per_B=0.526205
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=2 fast=false wall=8.319349ms ns_per_B=0.495388
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=2 fast=true wall=9.165605ms ns_per_B=0.545780
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=3 fast=true wall=6.273412ms ns_per_B=0.373560
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=3 fast=false wall=8.965133ms ns_per_B=0.533842
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=4 fast=false wall=8.196884ms ns_per_B=0.488096
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=2 rep=4 fast=true wall=5.755632ms ns_per_B=0.342728
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=0 fast=false wall=10.99233ms ns_per_B=0.654555
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=0 fast=true wall=9.748475ms ns_per_B=0.580488
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=1 fast=true wall=9.05634ms ns_per_B=0.539273
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=1 fast=false wall=10.963076ms ns_per_B=0.652813
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=2 fast=false wall=11.578549ms ns_per_B=0.689462
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=2 fast=true wall=8.101405ms ns_per_B=0.482410
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=3 fast=true wall=8.817074ms ns_per_B=0.525026
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=3 fast=false wall=16.615603ms ns_per_B=0.989401
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=4 fast=false wall=11.263249ms ns_per_B=0.670687
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=16384 parity=3 rep=4 fast=true wall=10.397489ms ns_per_B=0.619134
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=0 fast=false wall=5.046963ms ns_per_B=0.299652
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=0 fast=true wall=5.679827ms ns_per_B=0.337227
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=1 fast=true wall=3.960274ms ns_per_B=0.235132
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=1 fast=false wall=6.315937ms ns_per_B=0.374994
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=2 fast=false wall=4.411254ms ns_per_B=0.261908
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=2 fast=true wall=5.413946ms ns_per_B=0.321441
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=3 fast=true wall=4.621872ms ns_per_B=0.274413
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=3 fast=false wall=5.282447ms ns_per_B=0.313633
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=4 fast=false wall=4.669203ms ns_per_B=0.277223
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=1 rep=4 fast=true wall=4.128298ms ns_per_B=0.245108
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=0 fast=false wall=12.652294ms ns_per_B=0.751201
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=0 fast=true wall=7.992816ms ns_per_B=0.474555
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=1 fast=true wall=9.049841ms ns_per_B=0.537314
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=1 fast=false wall=10.863647ms ns_per_B=0.645004
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=2 fast=false wall=7.860817ms ns_per_B=0.466718
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=2 fast=true wall=6.675984ms ns_per_B=0.396371
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=3 fast=true wall=5.494978ms ns_per_B=0.326252
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=3 fast=false wall=8.904858ms ns_per_B=0.528706
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=4 fast=false wall=8.594944ms ns_per_B=0.510305
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=2 rep=4 fast=true wall=7.433062ms ns_per_B=0.441321
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=0 fast=false wall=12.15896ms ns_per_B=0.721911
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=0 fast=true wall=9.371015ms ns_per_B=0.556383
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=1 fast=true wall=11.156454ms ns_per_B=0.662389
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=1 fast=false wall=18.046316ms ns_per_B=1.071459
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=2 fast=false wall=17.493017ms ns_per_B=1.038608
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=2 fast=true wall=11.446225ms ns_per_B=0.679594
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=3 fast=true wall=12.851084ms ns_per_B=0.763004
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=3 fast=false wall=22.228489ms ns_per_B=1.319766
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=4 fast=false wall=18.956004ms ns_per_B=1.125470
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=65536 parity=3 rep=4 fast=true wall=12.23773ms ns_per_B=0.726587
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=0 fast=false wall=7.434724ms ns_per_B=0.436326
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=0 fast=true wall=6.152871ms ns_per_B=0.361098
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=1 fast=true wall=5.903204ms ns_per_B=0.346445
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=1 fast=false wall=4.886711ms ns_per_B=0.286790
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=2 fast=false wall=3.716696ms ns_per_B=0.218124
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=2 fast=true wall=4.924939ms ns_per_B=0.289033
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=3 fast=true wall=5.162868ms ns_per_B=0.302997
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=3 fast=false wall=5.069997ms ns_per_B=0.297546
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=4 fast=false wall=4.386476ms ns_per_B=0.257432
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=1 rep=4 fast=true wall=4.969571ms ns_per_B=0.291652
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=0 fast=false wall=16.855741ms ns_per_B=0.989224
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=0 fast=true wall=12.555764ms ns_per_B=0.736868
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=1 fast=true wall=9.75598ms ns_per_B=0.572556
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=1 fast=false wall=12.624027ms ns_per_B=0.740874
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=2 fast=false wall=16.457048ms ns_per_B=0.965825
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=2 fast=true wall=9.875211ms ns_per_B=0.579553
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=3 fast=true wall=7.873717ms ns_per_B=0.462090
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=3 fast=false wall=6.175575ms ns_per_B=0.362430
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=4 fast=false wall=7.37919ms ns_per_B=0.433067
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=2 rep=4 fast=true wall=5.699187ms ns_per_B=0.334472
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=0 fast=false wall=21.65612ms ns_per_B=1.270947
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=0 fast=true wall=22.39753ms ns_per_B=1.314458
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=1 fast=true wall=19.538497ms ns_per_B=1.146668
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=1 fast=false wall=15.693372ms ns_per_B=0.921007
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=2 fast=false wall=15.459779ms ns_per_B=0.907298
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=2 fast=true wall=14.125458ms ns_per_B=0.828990
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=3 fast=true wall=12.174303ms ns_per_B=0.714481
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=3 fast=false wall=18.009375ms ns_per_B=1.056928
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=4 fast=false wall=32.892254ms ns_per_B=1.930369
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=ELF size=262144 parity=3 rep=4 fast=true wall=42.182347ms ns_per_B=2.475583
+    zeros3_backlog_scalarfold501_test.go:131: family=ELF source_sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 native_pack=761c25442f1b15cacb19578f99ee86e4beeb715d3c981192d2f803d95830818f size=4198736 records=64
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=36.761271ms recover=50.151007ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=24.719601ms recover=11.675131ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=14.78645ms recover=13.58071ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=14.172007ms recover=15.758223ms encode_alloc=2434080
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=11.55824ms recover=13.052782ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=15.40898ms recover=12.275438ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=16.548696ms recover=16.822746ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=12.498695ms recover=19.156139ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=15.288889ms recover=14.069618ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=14.38879ms recover=16.90878ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=16.010068ms recover=12.823455ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=12.484694ms recover=11.795398ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=17.601481ms recover=13.672458ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=12.007764ms recover=26.782405ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=34.479138ms recover=27.831311ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=2 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=21.876548ms recover=21.213296ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=36.040397ms recover=33.268922ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=28.078473ms recover=37.592031ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=44.043383ms recover=23.979644ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=33.639812ms recover=18.023268ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=25.19581ms recover=17.52082ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=27.941816ms recover=21.786261ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=29.543545ms recover=21.177412ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=28.205406ms recover=27.440009ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=44.920588ms recover=21.478566ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=26.415682ms recover=16.405434ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=26.49952ms recover=33.270393ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=106.32557ms recover=364.261313ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=59.493605ms recover=30.875153ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=28.482087ms recover=23.845191ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=23.717146ms recover=13.361503ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=ELF m=4 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=21.545267ms recover=14.321418ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=0 fast=false wall=5.554919ms ns_per_B=0.331018
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=0 fast=true wall=4.807551ms ns_per_B=0.286482
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=1 fast=true wall=5.097909ms ns_per_B=0.303785
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=1 fast=false wall=3.598044ms ns_per_B=0.214408
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=2 fast=false wall=5.951759ms ns_per_B=0.354666
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=2 fast=true wall=4.25056ms ns_per_B=0.253291
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=3 fast=true wall=4.76087ms ns_per_B=0.283701
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=3 fast=false wall=5.606817ms ns_per_B=0.334111
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=4 fast=false wall=6.618455ms ns_per_B=0.394394
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=1 rep=4 fast=true wall=3.556792ms ns_per_B=0.211950
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=0 fast=false wall=6.798016ms ns_per_B=0.405094
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=0 fast=true wall=6.790204ms ns_per_B=0.404629
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=1 fast=true wall=7.068274ms ns_per_B=0.421199
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=1 fast=false wall=9.761256ms ns_per_B=0.581674
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=2 fast=false wall=10.221245ms ns_per_B=0.609085
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=2 fast=true wall=7.213999ms ns_per_B=0.429883
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=3 fast=true wall=5.977973ms ns_per_B=0.356228
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=3 fast=false wall=9.73408ms ns_per_B=0.580055
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=4 fast=false wall=7.039261ms ns_per_B=0.419470
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=2 rep=4 fast=true wall=6.261456ms ns_per_B=0.373121
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=0 fast=false wall=13.585567ms ns_per_B=0.809565
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=0 fast=true wall=8.846159ms ns_per_B=0.527143
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=1 fast=true wall=8.491954ms ns_per_B=0.506036
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=1 fast=false wall=14.53454ms ns_per_B=0.866115
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=2 fast=false wall=14.219774ms ns_per_B=0.847358
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=2 fast=true wall=11.80651ms ns_per_B=0.703551
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=3 fast=true wall=8.75355ms ns_per_B=0.521625
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=3 fast=false wall=13.806029ms ns_per_B=0.822703
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=4 fast=false wall=13.452886ms ns_per_B=0.801659
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=4096 parity=3 rep=4 fast=true wall=8.040973ms ns_per_B=0.479162
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=0 fast=false wall=4.2747ms ns_per_B=0.254543
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=0 fast=true wall=5.177295ms ns_per_B=0.308290
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=1 fast=true wall=4.862407ms ns_per_B=0.289539
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=1 fast=false wall=4.222136ms ns_per_B=0.251413
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=2 fast=false wall=5.431573ms ns_per_B=0.323431
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=2 fast=true wall=5.522941ms ns_per_B=0.328872
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=3 fast=true wall=5.771756ms ns_per_B=0.343688
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=3 fast=false wall=4.629752ms ns_per_B=0.275685
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=4 fast=false wall=6.253489ms ns_per_B=0.372373
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=1 rep=4 fast=true wall=4.534278ms ns_per_B=0.270000
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=0 fast=false wall=6.050507ms ns_per_B=0.360286
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=0 fast=true wall=6.522811ms ns_per_B=0.388411
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=1 fast=true wall=5.331953ms ns_per_B=0.317499
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=1 fast=false wall=8.735232ms ns_per_B=0.520152
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=2 fast=false wall=8.881783ms ns_per_B=0.528879
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=2 fast=true wall=7.127654ms ns_per_B=0.424427
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=3 fast=true wall=6.743754ms ns_per_B=0.401567
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=3 fast=false wall=6.821732ms ns_per_B=0.406210
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=4 fast=false wall=8.843284ms ns_per_B=0.526587
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=2 rep=4 fast=true wall=7.081764ms ns_per_B=0.421694
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=0 fast=false wall=17.245229ms ns_per_B=1.026893
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=0 fast=true wall=9.017522ms ns_per_B=0.536962
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=1 fast=true wall=10.492846ms ns_per_B=0.624812
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=1 fast=false wall=14.188477ms ns_per_B=0.844874
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=2 fast=false wall=13.409571ms ns_per_B=0.798493
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=2 fast=true wall=11.712091ms ns_per_B=0.697414
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=3 fast=true wall=17.269982ms ns_per_B=1.028367
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=3 fast=false wall=10.761486ms ns_per_B=0.640809
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=4 fast=false wall=8.610973ms ns_per_B=0.512753
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=16384 parity=3 rep=4 fast=true wall=6.137609ms ns_per_B=0.365473
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=0 fast=false wall=3.371631ms ns_per_B=0.200183
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=0 fast=true wall=3.226192ms ns_per_B=0.191548
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=1 fast=true wall=3.572526ms ns_per_B=0.212111
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=1 fast=false wall=3.519796ms ns_per_B=0.208980
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=2 fast=false wall=3.151379ms ns_per_B=0.187106
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=2 fast=true wall=3.512535ms ns_per_B=0.208549
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=3 fast=true wall=3.47662ms ns_per_B=0.206416
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=3 fast=false wall=3.270029ms ns_per_B=0.194151
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=4 fast=false wall=3.741009ms ns_per_B=0.222114
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=1 rep=4 fast=true wall=3.598404ms ns_per_B=0.213647
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=0 fast=false wall=5.667729ms ns_per_B=0.336508
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=0 fast=true wall=5.369429ms ns_per_B=0.318798
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=1 fast=true wall=6.275268ms ns_per_B=0.372580
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=1 fast=false wall=6.356018ms ns_per_B=0.377374
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=2 fast=false wall=6.527057ms ns_per_B=0.387529
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=2 fast=true wall=5.868252ms ns_per_B=0.348414
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=3 fast=true wall=4.785377ms ns_per_B=0.284121
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=3 fast=false wall=6.423661ms ns_per_B=0.381390
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=4 fast=false wall=6.176678ms ns_per_B=0.366726
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=2 rep=4 fast=true wall=5.606613ms ns_per_B=0.332880
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=0 fast=false wall=9.49548ms ns_per_B=0.563772
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=0 fast=true wall=9.199473ms ns_per_B=0.546198
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=1 fast=true wall=7.53539ms ns_per_B=0.447397
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=1 fast=false wall=11.793149ms ns_per_B=0.700191
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=2 fast=false wall=9.139454ms ns_per_B=0.542634
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=2 fast=true wall=9.734162ms ns_per_B=0.577944
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=3 fast=true wall=11.056248ms ns_per_B=0.656440
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=3 fast=false wall=10.289711ms ns_per_B=0.610928
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=4 fast=false wall=12.152557ms ns_per_B=0.721530
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=65536 parity=3 rep=4 fast=true wall=11.323221ms ns_per_B=0.672290
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=0 fast=false wall=4.986767ms ns_per_B=0.292662
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=0 fast=true wall=7.42058ms ns_per_B=0.435496
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=1 fast=true wall=5.687775ms ns_per_B=0.333802
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=1 fast=false wall=5.193549ms ns_per_B=0.304797
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=2 fast=false wall=4.491589ms ns_per_B=0.263601
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=2 fast=true wall=3.859435ms ns_per_B=0.226501
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=3 fast=true wall=4.369034ms ns_per_B=0.256408
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=3 fast=false wall=4.251828ms ns_per_B=0.249530
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=4 fast=false wall=35.872774ms ns_per_B=2.105289
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=1 rep=4 fast=true wall=4.045967ms ns_per_B=0.237448
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=0 fast=false wall=7.461853ms ns_per_B=0.437919
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=0 fast=true wall=7.541612ms ns_per_B=0.442599
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=1 fast=true wall=7.968057ms ns_per_B=0.467627
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=1 fast=false wall=9.803788ms ns_per_B=0.575361
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=2 fast=false wall=8.301049ms ns_per_B=0.487169
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=2 fast=true wall=4.554164ms ns_per_B=0.267273
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=3 fast=true wall=4.904602ms ns_per_B=0.287840
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=3 fast=false wall=7.259607ms ns_per_B=0.426049
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=4 fast=false wall=6.190003ms ns_per_B=0.363277
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=2 rep=4 fast=true wall=4.734391ms ns_per_B=0.277850
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=0 fast=false wall=8.249602ms ns_per_B=0.484150
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=0 fast=true wall=7.388853ms ns_per_B=0.433634
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=1 fast=true wall=8.222715ms ns_per_B=0.482572
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=1 fast=false wall=9.814644ms ns_per_B=0.575998
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=2 fast=false wall=10.408008ms ns_per_B=0.610822
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=2 fast=true wall=6.802318ms ns_per_B=0.399212
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=3 fast=true wall=8.459168ms ns_per_B=0.496449
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=3 fast=false wall=9.24904ms ns_per_B=0.542804
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=4 fast=false wall=12.763255ms ns_per_B=0.749045
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=DEX size=262144 parity=3 rep=4 fast=true wall=7.134538ms ns_per_B=0.418709
+    zeros3_backlog_scalarfold501_test.go:131: family=DEX source_sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce native_pack=3d6c3adeb791853d1b9ce9fb051c4da5468fd574daca80e6c1feea4904812cca size=4198736 records=64
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=11.314939ms recover=10.691717ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=10.637145ms recover=9.989948ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=12.251476ms recover=11.119794ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=11.855204ms recover=10.203711ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=13.971417ms recover=10.143851ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=12.739619ms recover=10.434801ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=10.657901ms recover=9.926893ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=11.253907ms recover=13.397942ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=10.78275ms recover=14.451463ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=11.185257ms recover=14.170177ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=11.474865ms recover=13.988819ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=10.251627ms recover=13.08173ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=11.917749ms recover=13.488042ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=12.826935ms recover=12.679468ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=16.19944ms recover=19.441454ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=2 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=11.670354ms recover=16.7755ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=441.880823ms recover=26.320668ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=47.701488ms recover=19.576291ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=19.544309ms recover=17.068853ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=39.181539ms recover=13.277625ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=25.284323ms recover=20.441733ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=19.640003ms recover=13.004023ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=22.280118ms recover=14.473406ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=18.187691ms recover=10.55448ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=18.285739ms recover=9.84525ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=26.587561ms recover=16.427094ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=21.343625ms recover=12.97638ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=19.178323ms recover=10.445227ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=23.599711ms recover=15.757724ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=22.610207ms recover=11.419066ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=24.088157ms recover=12.497533ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=DEX m=4 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=22.493065ms recover=13.614429ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=0 fast=false wall=5.071985ms ns_per_B=0.302240
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=0 fast=true wall=5.893055ms ns_per_B=0.351168
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=1 fast=true wall=8.69255ms ns_per_B=0.517990
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=1 fast=false wall=5.210604ms ns_per_B=0.310500
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=2 fast=false wall=4.525751ms ns_per_B=0.269690
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=2 fast=true wall=4.825043ms ns_per_B=0.287525
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=3 fast=true wall=4.642046ms ns_per_B=0.276620
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=3 fast=false wall=6.141629ms ns_per_B=0.365980
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=4 fast=false wall=5.384116ms ns_per_B=0.320840
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=1 rep=4 fast=true wall=5.561585ms ns_per_B=0.331415
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=0 fast=false wall=7.999815ms ns_per_B=0.476710
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=0 fast=true wall=6.694324ms ns_per_B=0.398915
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=1 fast=true wall=5.371448ms ns_per_B=0.320085
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=1 fast=false wall=15.126396ms ns_per_B=0.901383
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=2 fast=false wall=20.401783ms ns_per_B=1.215744
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=2 fast=true wall=13.566288ms ns_per_B=0.808416
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=3 fast=true wall=13.335347ms ns_per_B=0.794655
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=3 fast=false wall=11.898118ms ns_per_B=0.709010
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=4 fast=false wall=12.120314ms ns_per_B=0.722251
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=2 rep=4 fast=true wall=8.186916ms ns_per_B=0.487859
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=0 fast=false wall=8.70585ms ns_per_B=0.518782
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=0 fast=true wall=6.682166ms ns_per_B=0.398191
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=1 fast=true wall=8.44052ms ns_per_B=0.502971
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=1 fast=false wall=8.87185ms ns_per_B=0.528674
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=2 fast=false wall=10.511766ms ns_per_B=0.626397
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=2 fast=true wall=8.289491ms ns_per_B=0.493972
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=3 fast=true wall=8.464186ms ns_per_B=0.504382
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=3 fast=false wall=15.21177ms ns_per_B=0.906471
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=4 fast=false wall=11.579287ms ns_per_B=0.690011
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=4096 parity=3 rep=4 fast=true wall=8.790759ms ns_per_B=0.523842
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=0 fast=false wall=6.808686ms ns_per_B=0.405433
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=0 fast=true wall=3.894248ms ns_per_B=0.231889
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=1 fast=true wall=7.930269ms ns_per_B=0.472220
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=1 fast=false wall=4.664471ms ns_per_B=0.277753
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=2 fast=false wall=4.543227ms ns_per_B=0.270533
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=2 fast=true wall=4.944573ms ns_per_B=0.294432
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=3 fast=true wall=3.398239ms ns_per_B=0.202353
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=3 fast=false wall=3.209064ms ns_per_B=0.191089
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=4 fast=false wall=3.174131ms ns_per_B=0.189008
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=1 rep=4 fast=true wall=4.258238ms ns_per_B=0.253563
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=0 fast=false wall=9.236842ms ns_per_B=0.550022
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=0 fast=true wall=7.238765ms ns_per_B=0.431043
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=1 fast=true wall=6.09536ms ns_per_B=0.362957
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=1 fast=false wall=6.574123ms ns_per_B=0.391466
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=2 fast=false wall=6.441873ms ns_per_B=0.383591
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=2 fast=true wall=4.947598ms ns_per_B=0.294612
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=3 fast=true wall=4.523478ms ns_per_B=0.269357
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=3 fast=false wall=6.49993ms ns_per_B=0.387048
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=4 fast=false wall=6.050783ms ns_per_B=0.360303
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=2 rep=4 fast=true wall=5.186389ms ns_per_B=0.308831
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=0 fast=false wall=10.049909ms ns_per_B=0.598437
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=0 fast=true wall=9.072844ms ns_per_B=0.540256
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=1 fast=true wall=6.623177ms ns_per_B=0.394387
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=1 fast=false wall=10.679058ms ns_per_B=0.635900
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=2 fast=false wall=10.852209ms ns_per_B=0.646211
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=2 fast=true wall=9.592629ms ns_per_B=0.571207
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=3 fast=true wall=8.284934ms ns_per_B=0.493339
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=3 fast=false wall=11.292725ms ns_per_B=0.672442
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=4 fast=false wall=13.880751ms ns_per_B=0.826550
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=16384 parity=3 rep=4 fast=true wall=10.438165ms ns_per_B=0.621556
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=0 fast=false wall=4.575606ms ns_per_B=0.271666
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=0 fast=true wall=3.871384ms ns_per_B=0.229855
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=1 fast=true wall=3.144085ms ns_per_B=0.186673
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=1 fast=false wall=8.565428ms ns_per_B=0.508553
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=2 fast=false wall=4.362905ms ns_per_B=0.259038
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=2 fast=true wall=4.003533ms ns_per_B=0.237701
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=3 fast=true wall=3.539062ms ns_per_B=0.210124
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=3 fast=false wall=4.316425ms ns_per_B=0.256278
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=4 fast=false wall=5.972445ms ns_per_B=0.354600
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=1 rep=4 fast=true wall=4.75108ms ns_per_B=0.282085
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=0 fast=false wall=5.924503ms ns_per_B=0.351754
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=0 fast=true wall=6.65828ms ns_per_B=0.395320
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=1 fast=true wall=8.201578ms ns_per_B=0.486950
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=1 fast=false wall=8.556014ms ns_per_B=0.507994
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=2 fast=false wall=8.199076ms ns_per_B=0.486801
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=2 fast=true wall=4.152176ms ns_per_B=0.246526
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=3 fast=true wall=9.731327ms ns_per_B=0.577775
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=3 fast=false wall=10.205213ms ns_per_B=0.605911
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=4 fast=false wall=6.43347ms ns_per_B=0.381973
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=2 rep=4 fast=true wall=4.572172ms ns_per_B=0.271462
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=0 fast=false wall=9.967004ms ns_per_B=0.591768
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=0 fast=true wall=7.073116ms ns_per_B=0.419950
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=1 fast=true wall=8.614392ms ns_per_B=0.511460
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=1 fast=false wall=16.475878ms ns_per_B=0.978218
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=2 fast=false wall=14.216728ms ns_per_B=0.844086
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=2 fast=true wall=7.815126ms ns_per_B=0.464005
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=3 fast=true wall=10.694442ms ns_per_B=0.634958
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=3 fast=false wall=13.007173ms ns_per_B=0.772271
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=4 fast=false wall=13.670363ms ns_per_B=0.811647
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=65536 parity=3 rep=4 fast=true wall=5.948458ms ns_per_B=0.353176
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=0 fast=false wall=4.949961ms ns_per_B=0.290502
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=0 fast=true wall=3.095692ms ns_per_B=0.181679
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=1 fast=true wall=5.899515ms ns_per_B=0.346229
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=1 fast=false wall=4.148901ms ns_per_B=0.243489
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=2 fast=false wall=3.00796ms ns_per_B=0.176530
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=2 fast=true wall=4.574685ms ns_per_B=0.268478
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=3 fast=true wall=3.091046ms ns_per_B=0.181406
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=3 fast=false wall=6.018214ms ns_per_B=0.353195
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=4 fast=false wall=6.421633ms ns_per_B=0.376871
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=1 rep=4 fast=true wall=6.345818ms ns_per_B=0.372421
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=0 fast=false wall=10.005612ms ns_per_B=0.587206
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=0 fast=true wall=4.328924ms ns_per_B=0.254054
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=1 fast=true wall=4.812243ms ns_per_B=0.282419
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=1 fast=false wall=6.034008ms ns_per_B=0.354122
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=2 fast=false wall=5.644008ms ns_per_B=0.331234
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=2 fast=true wall=4.660655ms ns_per_B=0.273523
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=3 fast=true wall=4.427222ms ns_per_B=0.259823
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=3 fast=false wall=6.279538ms ns_per_B=0.368531
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=4 fast=false wall=6.000397ms ns_per_B=0.352149
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=2 rep=4 fast=true wall=4.401564ms ns_per_B=0.258317
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=0 fast=false wall=34.704492ms ns_per_B=2.036725
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=0 fast=true wall=10.755685ms ns_per_B=0.631226
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=1 fast=true wall=10.977309ms ns_per_B=0.644232
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=1 fast=false wall=20.66463ms ns_per_B=1.212759
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=2 fast=false wall=101.909251ms ns_per_B=5.980814
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=2 fast=true wall=46.467666ms ns_per_B=2.727078
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=3 fast=true wall=116.464862ms ns_per_B=6.835049
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=3 fast=false wall=8.0693ms ns_per_B=0.473568
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=4 fast=false wall=17.512092ms ns_per_B=1.027744
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=Go size=262144 parity=3 rep=4 fast=true wall=7.861775ms ns_per_B=0.461389
+    zeros3_backlog_scalarfold501_test.go:131: family=Go source_sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c native_pack=fb68338ab1e180b30b6f32d69ce2010864e6cbbb0f34b4a1550dd5a28bd7bb7c size=4198736 records=64
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=33.693265ms recover=28.618155ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=15.197648ms recover=10.606259ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=12.033857ms recover=9.501462ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=16.690356ms recover=12.153655ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=17.647636ms recover=11.666689ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=12.010738ms recover=10.436412ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=11.118181ms recover=12.432079ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=13.689431ms recover=14.949534ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=15.521978ms recover=15.057502ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=17.110091ms recover=13.728822ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=19.953898ms recover=20.094483ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=15.031718ms recover=12.694114ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=16.484636ms recover=12.093053ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=17.922341ms recover=13.960431ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=17.674337ms recover=14.78768ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=2 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=14.617403ms recover=12.281797ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=18.304409ms recover=14.154894ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=19.73693ms recover=12.317106ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=15.323198ms recover=10.206785ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=16.350479ms recover=10.675823ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=15.256694ms recover=12.09784ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=15.464616ms recover=12.583763ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=30.108889ms recover=13.47919ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=23.337253ms recover=10.109676ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=18.670753ms recover=11.108234ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=20.576391ms recover=10.311876ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=21.352843ms recover=9.43698ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=20.425473ms recover=9.888071ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=20.627267ms recover=15.658414ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=16.618655ms recover=9.123107ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=58.236469ms recover=17.181144ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=Go m=4 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=20.348758ms recover=14.91355ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=0 fast=false wall=3.824415ms ns_per_B=0.227897
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=0 fast=true wall=5.368226ms ns_per_B=0.319893
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=1 fast=true wall=4.163357ms ns_per_B=0.248095
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=1 fast=false wall=3.784865ms ns_per_B=0.225540
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=2 fast=false wall=3.440615ms ns_per_B=0.205027
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=2 fast=true wall=3.843734ms ns_per_B=0.229048
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=3 fast=true wall=4.833289ms ns_per_B=0.288016
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=3 fast=false wall=3.477501ms ns_per_B=0.207225
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=4 fast=false wall=4.491031ms ns_per_B=0.267621
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=1 rep=4 fast=true wall=4.646867ms ns_per_B=0.276907
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=0 fast=false wall=10.486475ms ns_per_B=0.624890
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=0 fast=true wall=5.450801ms ns_per_B=0.324814
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=1 fast=true wall=5.017036ms ns_per_B=0.298966
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=1 fast=false wall=7.465754ms ns_per_B=0.444885
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=2 fast=false wall=7.323985ms ns_per_B=0.436437
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=2 fast=true wall=4.422407ms ns_per_B=0.263532
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=3 fast=true wall=5.929704ms ns_per_B=0.353352
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=3 fast=false wall=5.742521ms ns_per_B=0.342197
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=4 fast=false wall=6.864195ms ns_per_B=0.409038
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=2 rep=4 fast=true wall=4.692626ms ns_per_B=0.279634
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=0 fast=false wall=21.225251ms ns_per_B=1.264815
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=0 fast=true wall=6.977386ms ns_per_B=0.415783
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=1 fast=true wall=6.910254ms ns_per_B=0.411783
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=1 fast=false wall=12.265081ms ns_per_B=0.730877
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=2 fast=false wall=10.154393ms ns_per_B=0.605101
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=2 fast=true wall=7.851215ms ns_per_B=0.467855
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=3 fast=true wall=10.568709ms ns_per_B=0.629790
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=3 fast=false wall=16.24815ms ns_per_B=0.968229
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=4 fast=false wall=19.137538ms ns_per_B=1.140408
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=4096 parity=3 rep=4 fast=true wall=17.560217ms ns_per_B=1.046415
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=0 fast=false wall=7.520677ms ns_per_B=0.447830
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=0 fast=true wall=5.074563ms ns_per_B=0.302172
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=1 fast=true wall=3.981382ms ns_per_B=0.237077
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=1 fast=false wall=4.50935ms ns_per_B=0.268516
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=2 fast=false wall=4.298491ms ns_per_B=0.255960
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=2 fast=true wall=7.817084ms ns_per_B=0.465480
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=3 fast=true wall=4.680207ms ns_per_B=0.278690
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=3 fast=false wall=5.252872ms ns_per_B=0.312790
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=4 fast=false wall=5.70187ms ns_per_B=0.339526
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=1 rep=4 fast=true wall=8.947751ms ns_per_B=0.532807
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=0 fast=false wall=17.442444ms ns_per_B=1.038636
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=0 fast=true wall=8.815842ms ns_per_B=0.524952
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=1 fast=true wall=8.903004ms ns_per_B=0.530143
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=1 fast=false wall=15.095846ms ns_per_B=0.898905
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=2 fast=false wall=29.009986ms ns_per_B=1.727443
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=2 fast=true wall=5.889909ms ns_per_B=0.350723
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=3 fast=true wall=5.727729ms ns_per_B=0.341066
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=3 fast=false wall=10.020791ms ns_per_B=0.596703
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=4 fast=false wall=5.611323ms ns_per_B=0.334135
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=2 rep=4 fast=true wall=4.299052ms ns_per_B=0.255993
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=0 fast=false wall=8.671795ms ns_per_B=0.516375
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=0 fast=true wall=6.186462ms ns_per_B=0.368382
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=1 fast=true wall=6.720157ms ns_per_B=0.400162
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=1 fast=false wall=9.48975ms ns_per_B=0.565081
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=2 fast=false wall=8.656131ms ns_per_B=0.515442
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=2 fast=true wall=6.738124ms ns_per_B=0.401232
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=3 fast=true wall=9.700869ms ns_per_B=0.577653
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=3 fast=false wall=10.487827ms ns_per_B=0.624513
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=4 fast=false wall=10.177158ms ns_per_B=0.606014
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=16384 parity=3 rep=4 fast=true wall=49.942004ms ns_per_B=2.973871
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=0 fast=false wall=4.137228ms ns_per_B=0.245638
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=0 fast=true wall=4.952718ms ns_per_B=0.294056
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=1 fast=true wall=5.624143ms ns_per_B=0.333921
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=1 fast=false wall=3.113912ms ns_per_B=0.184881
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=2 fast=false wall=4.598949ms ns_per_B=0.273052
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=2 fast=true wall=5.151148ms ns_per_B=0.305838
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=3 fast=true wall=4.983926ms ns_per_B=0.295909
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=3 fast=false wall=9.679427ms ns_per_B=0.574694
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=4 fast=false wall=6.561754ms ns_per_B=0.389589
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=1 rep=4 fast=true wall=3.850704ms ns_per_B=0.228627
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=0 fast=false wall=7.009064ms ns_per_B=0.416147
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=0 fast=true wall=4.764194ms ns_per_B=0.282863
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=1 fast=true wall=6.330364ms ns_per_B=0.375851
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=1 fast=false wall=9.326468ms ns_per_B=0.553738
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=2 fast=false wall=7.532314ms ns_per_B=0.447214
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=2 fast=true wall=4.551482ms ns_per_B=0.270234
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=3 fast=true wall=5.077137ms ns_per_B=0.301443
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=3 fast=false wall=10.272587ms ns_per_B=0.609911
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=4 fast=false wall=8.885648ms ns_per_B=0.527565
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=2 rep=4 fast=true wall=6.875782ms ns_per_B=0.408234
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=0 fast=false wall=9.578594ms ns_per_B=0.568707
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=0 fast=true wall=6.341135ms ns_per_B=0.376490
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=1 fast=true wall=8.404701ms ns_per_B=0.499010
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=1 fast=false wall=10.951357ms ns_per_B=0.650212
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=2 fast=false wall=9.009544ms ns_per_B=0.534921
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=2 fast=true wall=8.006059ms ns_per_B=0.475342
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=3 fast=true wall=6.747228ms ns_per_B=0.400601
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=3 fast=false wall=10.547868ms ns_per_B=0.626256
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=4 fast=false wall=9.778326ms ns_per_B=0.580566
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=65536 parity=3 rep=4 fast=true wall=8.548188ms ns_per_B=0.507529
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=0 fast=false wall=4.696231ms ns_per_B=0.275611
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=0 fast=true wall=6.134864ms ns_per_B=0.360041
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=1 fast=true wall=4.651073ms ns_per_B=0.272961
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=1 fast=false wall=7.454977ms ns_per_B=0.437515
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=2 fast=false wall=3.804575ms ns_per_B=0.223282
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=2 fast=true wall=3.375787ms ns_per_B=0.198117
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=3 fast=true wall=5.962288ms ns_per_B=0.349913
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=3 fast=false wall=6.228495ms ns_per_B=0.365536
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=4 fast=false wall=6.15878ms ns_per_B=0.361444
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=1 rep=4 fast=true wall=3.999409ms ns_per_B=0.234716
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=0 fast=false wall=7.574107ms ns_per_B=0.444507
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=0 fast=true wall=6.166211ms ns_per_B=0.361880
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=1 fast=true wall=6.307946ms ns_per_B=0.370199
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=1 fast=false wall=6.689511ms ns_per_B=0.392592
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=2 fast=false wall=9.187829ms ns_per_B=0.539212
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=2 fast=true wall=5.456039ms ns_per_B=0.320202
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=3 fast=true wall=6.877095ms ns_per_B=0.403601
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=3 fast=false wall=8.276618ms ns_per_B=0.485735
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=4 fast=false wall=8.941136ms ns_per_B=0.524734
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=2 rep=4 fast=true wall=6.035824ms ns_per_B=0.354228
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=0 fast=false wall=11.906099ms ns_per_B=0.698741
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=0 fast=true wall=7.14557ms ns_per_B=0.419357
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=1 fast=true wall=11.826233ms ns_per_B=0.694054
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=1 fast=false wall=14.304215ms ns_per_B=0.839481
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=2 fast=false wall=16.406048ms ns_per_B=0.962832
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=2 fast=true wall=8.48688ms ns_per_B=0.498075
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=3 fast=true wall=8.096186ms ns_per_B=0.475146
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=3 fast=false wall=12.66225ms ns_per_B=0.743118
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=4 fast=false wall=15.72831ms ns_per_B=0.923058
+    zeros3_backlog_scalarfold501_test.go:102: kernel family=CLDR size=262144 parity=3 rep=4 fast=true wall=9.70844ms ns_per_B=0.569766
+    zeros3_backlog_scalarfold501_test.go:131: family=CLDR source_sha=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec native_pack=593c08613650461a2a990c503f297f4ba1e38537ebacb2ee5dcecdb69b142371 size=4198736 records=64
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=10.759706ms recover=13.346702ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=16.889281ms recover=13.908379ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=13.408755ms recover=19.854878ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=11.245369ms recover=16.939001ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=14.521295ms recover=12.493524ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=19.361724ms recover=16.819805ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=12.491851ms recover=13.965696ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=15.490799ms recover=11.722189ms encode_alloc=2434048
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=12.496298ms recover=12.731002ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=16.114571ms recover=12.867769ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=13.288804ms recover=16.559864ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=14.685604ms recover=12.697111ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=13.158968ms recover=16.598232ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=13.711833ms recover=14.059669ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=17.677982ms recover=20.996827ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=2 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=13.261443ms recover=14.263246ms encode_alloc=2400256
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=0 width=0 native_pack_bytes=4198736 encode=21.046437ms recover=13.813287ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=0 width=1 native_pack_bytes=4198736 encode=20.778067ms recover=21.542131ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=1 width=1 native_pack_bytes=4198736 encode=17.835104ms recover=20.002036ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=1 width=0 native_pack_bytes=4198736 encode=19.507129ms recover=10.716361ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=2 width=0 native_pack_bytes=4198736 encode=37.240033ms recover=45.505268ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=2 width=1 native_pack_bytes=4198736 encode=52.118522ms recover=710.949389ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=3 width=1 native_pack_bytes=4198736 encode=41.20858ms recover=14.207962ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=16384 rep=3 width=0 native_pack_bytes=4198736 encode=21.377187ms recover=24.861888ms encode_alloc=4564000
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=0 width=0 native_pack_bytes=4198736 encode=21.088501ms recover=18.440848ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=0 width=1 native_pack_bytes=4198736 encode=16.284127ms recover=12.446688ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=1 width=1 native_pack_bytes=4198736 encode=15.94847ms recover=9.883347ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=1 width=0 native_pack_bytes=4198736 encode=15.675779ms recover=8.595698ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=2 width=0 native_pack_bytes=4198736 encode=18.492982ms recover=10.863052ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=2 width=1 native_pack_bytes=4198736 encode=23.494053ms recover=9.3978ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=3 width=1 native_pack_bytes=4198736 encode=22.187651ms recover=16.175103ms encode_alloc=4517920
+    zeros3_backlog_scalarfold501_test.go:218: family=CLDR m=4 slice=65536 rep=3 width=0 native_pack_bytes=4198736 encode=18.964634ms recover=10.291319ms encode_alloc=4517920
+--- PASS: TestBacklogScalarFold501 (17.00s)
+PASS

@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4329,7 +4329,7 @@
+ 	disagree := errors.New("pack: staged index disagrees with the records written")
+ 	var seen packDigestSet
+ 	n := 0
+-	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
++	footerSHA, err := scanPackLayout(io505Reader{f, "staged-layout", path}, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
+ 		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw && mode != packVerifyTags {
+ 			return disagree
+ 		}
+@@ -4384,7 +4384,7 @@
+ 	}
+ 	for _, r := range fixed {
+ 		have := make([]byte, len(r.want))
+-		if _, err := f.ReadAt(have, r.off); err != nil {
++		if _, err := io505Read(f, "staged-fixed", path, have, r.off); err != nil {
+ 			return info, fmt.Errorf("pack: re-reading staged %s: %w", r.name, err)
+ 		}
+ 		if !bytes.Equal(have, r.want) {
+@@ -19870,7 +19870,7 @@
+ 			bufs[i] = getClassBuf(int(max(end-start, min(size, 2*cdcMaxChunkSize))))
+ 		}
+ 		data := (*bufs[i])[:end-start]
+-		if _, err := f.ReadAt(data, start); err != nil {
++		if _, err := io505Read(f, "segment-body", f.Name(), data, start); err != nil {
+ 			return nil, fmt.Errorf("re-reading segment bytes %d-%d: %w", start, end, err)
+ 		}
+ 		if start == 0 && !bytes.Equal(data[:packHeaderSize], want[:]) {

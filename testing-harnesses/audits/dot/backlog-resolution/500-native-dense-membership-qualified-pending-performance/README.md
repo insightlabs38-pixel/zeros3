@@ -1,0 +1,5 @@
+# 500: native narrow dense membership, qualified correctness; awaiting performance confirmation
+
+Unit500 independent narrow native dense lazy multipart membership source 581bcc0504a4ab607eb2c345786f40231c26c908: identity/final dry replay, normal and focused race PASS. Original race interrupted by runner transition after sparse arm 1; exact existing binary reran all tests with PASS (no skip, original output retained, recovered receipt 19:54:38 UTC). Strong dense read and CPU improvement but normal writer p95 9.087→15.335 ms (variable individual arms), reader p95 3.240→0.187 ms, CPU .601→.408 s. Sparse guard uses original non-indexed path; mixed host timings. Hold performance disposition until same exact source independent 503 dense balanced holdout, do not count acceptance or assemble. 128 accepted independently/81 published.
+
+Native patch exact owner DF151 41fabe8c60e7769a411d3dde0321347790e42840. Recovery script first section completed; malformed downstream case prevented queue chaining and separate syntax-checked successor script resumed 501–503. This does not affect completed 500 test receipt.

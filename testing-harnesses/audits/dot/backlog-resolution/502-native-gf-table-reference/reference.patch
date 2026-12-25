@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166822,6 +166822,15 @@
+ 
+ // protMulAdd sets dst ^= c*src over the length of src.
+ func protMulAdd(dst, src []byte, c byte) {
++	if backlogMulTable502 && c > 1 {
++		row := &mulTable502()[c]
++		dst = dst[:len(src)]
++		for i, v := range src {
++			dst[i] ^= row[v]
++		}
++		return
++	}
++
+ 	switch c {
+ 	case 0:
+ 	case 1:

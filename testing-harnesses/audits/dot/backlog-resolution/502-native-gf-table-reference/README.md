@@ -1,0 +1,5 @@
+# 502: immutable GF coefficient table (exact, held conditional)
+
+Unit502 exact immutable GF coefficient table reference, current DF151. All coefficients and 6 varied lengths exact, four real families; one-time table 65,536 B and 380 us. Kernel median 4/16/64-byte speedup 32.73/23.58/5.76x (all four families win); 4/64/256KiB 0.956/1.140/1.031x, mixed. Complete native-pack mathematical local recovery across four families, exact slice and full pack hashes, m2/m4 recovery at 4KiB median 1.272/1.128x (4/4 and 3/4, m4 one very slow .182x outlier), 16KiB 1.060/1.133x, 64KiB 1.021/.942x. Allocation unchanged after table init. Strong small-vector arithmetic opportunity, full recovery gains moderate/mixed, no universal table default. Hold full reference separately and compare direct small-size field multiply and reduced systematic matrix solve (504) independently. No format change, no production patch, 128 accepted/81 published.
+
+Native baseline owner DF151 41fabe8c60e7769a411d3dde0321347790e42840. No actual damaged store or third-party system; controlled mathematical reconstruction and native pack verification only.
