@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21374,7 +21374,9 @@
+ 		if dd > op || dd <= 0 {
+ 			return false
+ 		}
+-		if dd >= 16 && len(out)-op-ml >= scPad {
++		if ml >= 32 && dd >= ml {
++			copy(out[op:op+ml], out[op-dd:op-dd+ml])
++		} else if dd >= 16 && len(out)-op-ml >= scPad {
+ 			for k := 0; k < ml; k += 16 {
+ 				*(*[16]byte)(out[op+k:]) = *(*[16]byte)(out[op-dd+k:])
+ 			}
+@@ -156672,7 +156674,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "ed6a6637765bd0a7c1d62bae1d2c80f7cdef49f033de73364a6001715da0ac35"
+ 
+ // END rgProducerSource
+ 
