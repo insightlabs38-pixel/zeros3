@@ -1,0 +1,18 @@
+=== RUN   TestBacklogZstdSparse401Native
+    zeros3_backlog_zstdsparse401_test.go:168: family=source-4096.zst actual_short_span_ranges=24 long_controls=6 native_actual_segments=2020
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=0 sparse_partial=false ranges=30 admitted=0 expanded=0 dense=30 wall=242.031025ms allocated=455621200
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=0 sparse_partial=true ranges=30 admitted=16 expanded=2 dense=14 wall=199.035737ms allocated=359414336
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=1 sparse_partial=true ranges=30 admitted=16 expanded=2 dense=14 wall=226.681531ms allocated=359414352
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=1 sparse_partial=false ranges=30 admitted=0 expanded=0 dense=30 wall=284.9002ms allocated=455621200
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=2 sparse_partial=false ranges=30 admitted=0 expanded=0 dense=30 wall=197.239645ms allocated=455621200
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-4096.zst rep=2 sparse_partial=true ranges=30 admitted=16 expanded=2 dense=14 wall=237.90971ms allocated=359414352
+    zeros3_backlog_zstdsparse401_test.go:166: no eligible large-window model ranges; ordinary exact control
+    zeros3_backlog_zstdsparse401_test.go:168: family=source-race-1024.zst actual_short_span_ranges=0 long_controls=0 native_actual_segments=1852
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=0 sparse_partial=false ranges=8 admitted=0 expanded=0 dense=8 wall=187.635779ms allocated=213011632
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=0 sparse_partial=true ranges=8 admitted=1 expanded=0 dense=7 wall=823.599316ms allocated=204885184
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=1 sparse_partial=true ranges=8 admitted=1 expanded=0 dense=7 wall=208.639023ms allocated=204885280
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=1 sparse_partial=false ranges=8 admitted=0 expanded=0 dense=8 wall=186.577786ms allocated=213011632
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=2 sparse_partial=false ranges=8 admitted=0 expanded=0 dense=8 wall=198.81215ms allocated=213011632
+    zeros3_backlog_zstdsparse401_test.go:186: family=source-race-1024.zst rep=2 sparse_partial=true ranges=8 admitted=1 expanded=0 dense=7 wall=206.889475ms allocated=204885168
+--- PASS: TestBacklogZstdSparse401Native (19.52s)
+PASS

@@ -1,0 +1,8 @@
+# command-line-arguments [command-line-arguments.test]
+./zeros3_backlog_wholewindow403_test.go:6:2: "fmt" imported and not used
+./zeros3_backlog_wholewindow403_test.go:232:43: not enough arguments in call to ww403Measure
+	have (*testing.T, *Store, string, []byte, []byte)
+	want (*testing.T, *Store, string, []byte, []byte, *authRecord)
+./zeros3_backlog_wholewindow403_test.go:243:45: not enough arguments in call to ww403Measure
+	have (*testing.T, *Store, string, []byte, []byte)
+	want (*testing.T, *Store, string, []byte, []byte, *authRecord)

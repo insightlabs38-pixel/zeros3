@@ -1,0 +1,13 @@
+package main
+import("go/ast";"go/parser";"go/token";"os";"path/filepath";"fmt";"sort";"strconv";"strings")
+func main(){
+ src,e:=os.ReadFile(os.Args[1]);if e!=nil{panic(e)}
+ fs:=token.NewFileSet();f,e:=parser.ParseFile(fs,os.Args[1],src,0);if e!=nil{panic(e)}
+ imports:=map[string]*ast.ImportSpec{};for _,im:=range f.Imports{p,_:=strconv.Unquote(im.Path.Value);n:=filepath.Base(p);if strings.HasSuffix(p,"/v2"){n=filepath.Base(filepath.Dir(p))};if im.Name!=nil{n=im.Name.Name};imports[n]=im}
+ var ds []ast.Decl;used:=map[string]*ast.ImportSpec{}
+ for _,d:=range f.Decls{if x,ok:=d.(*ast.FuncDecl);ok&&strings.HasPrefix(x.Name.Name,"TestBulk"){ds=append(ds,d);ast.Inspect(d,func(n ast.Node)bool{if se,ok:=n.(*ast.SelectorExpr);ok{if id,ok:=se.X.(*ast.Ident);ok&&imports[id.Name]!=nil{used[id.Name]=imports[id.Name]}};return true})}}
+ var b strings.Builder;b.WriteString("package main\n\n// Exact owner TestBulk functions extracted for the isolated focused build.\nimport (\n")
+ ns:=[]string{};for n:=range used{ns=append(ns,n)};sort.Strings(ns);for _,n:=range ns{im:=used[n];if im.Name!=nil{fmt.Fprintf(&b,"%s ",im.Name.Name)};fmt.Fprintln(&b,im.Path.Value)};b.WriteString(")\n")
+ for _,d:=range ds{a,z:=fs.Position(d.Pos()).Offset,fs.Position(d.End()).Offset;b.WriteString("\n");b.Write(src[a:z]);b.WriteString("\n")}
+ if e=os.WriteFile(os.Args[2],[]byte(b.String()),0600);e!=nil{panic(e)};fmt.Println(len(ds),"exact owner tests")
+}

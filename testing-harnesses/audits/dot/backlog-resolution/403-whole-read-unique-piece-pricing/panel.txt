@@ -1,0 +1,5 @@
+=== RUN   TestBacklogWholeWindow403
+    zeros3_backlog_wholewindow403_test.go:231: family=assembled-edits native_target=104857600 native_program=76657 encode=122.969079ms whole_unique_records=955 whole_unique_bytes=96001376 window_repeated_records=1137 window_repeated_bytes=113480739 actual_native_piece_reads=1038 actual_native_piece_bytes=104240524 actual_unique=956 graph_extra=1 graph_missing=0 whole_wall=473.146113ms allocated=122801064
+    zeros3_backlog_wholewindow403_test.go:242: family=controlled-spread native_target=104857600 native_program=47637 encode=116.72375ms whole_unique_records=818 whole_unique_bytes=83936335 window_repeated_records=1129 window_repeated_bytes=130174914 actual_native_piece_reads=1030 actual_native_piece_bytes=118925916 actual_unique=819 graph_extra=1 graph_missing=0 whole_wall=178.616276ms allocated=137248192
+--- PASS: TestBacklogWholeWindow403 (6.38s)
+PASS

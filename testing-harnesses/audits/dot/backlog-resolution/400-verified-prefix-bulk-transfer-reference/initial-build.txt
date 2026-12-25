@@ -1,0 +1,4 @@
+# command-line-arguments [command-line-arguments.test]
+./zeros3_backlog_bulkresume400_test.go:159:133: not enough arguments in call to relayBulkChunks
+	have (context.Context, number, syncClientConfig, syncClientConfig, bulkPolicy, string)
+	want (context.Context, int, syncClientConfig, syncClientConfig, bulkPolicy, []syncChunkDescriptor, string)

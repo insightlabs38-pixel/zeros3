@@ -1,0 +1,13 @@
+=== RUN   TestBacklogBulkResume400
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=0 resume_prefix=false native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2099476 wall=87.00803ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=0 resume_prefix=true native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2099476 wall=90.799364ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=25 resume_prefix=false native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2624345 wall=59.19699ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=25 resume_prefix=true native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2132285 wall=27.067649ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=75 resume_prefix=false native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=3674083 wall=104.031514ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=75 resume_prefix=true native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2132295 wall=70.146676ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=95 resume_prefix=false native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=4093978 wall=48.747013ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=95 resume_prefix=true native_chunks=64 full_frame=2099476 source_fetches=2 source_response_bytes=2125738 wall=89.855457ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=100 resume_prefix=false native_chunks=64 full_frame=2099476 source_fetches=1 source_response_bytes=2099476 wall=16.471973ms exact_destination=true
+    zeros3_backlog_bulkresume400_test.go:215: owned_local_cut_fraction=100 resume_prefix=true native_chunks=64 full_frame=2099476 source_fetches=1 source_response_bytes=2099476 wall=19.477008ms exact_destination=true
+--- PASS: TestBacklogBulkResume400 (0.96s)
+PASS

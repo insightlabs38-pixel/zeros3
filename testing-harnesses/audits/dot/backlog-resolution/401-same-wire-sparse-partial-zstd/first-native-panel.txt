@@ -1,0 +1,25 @@
+=== RUN   TestBacklogZstdSparse401Model
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=65536 absolute=0 exact_chain_queries=676 dense_bytes=18874368 sparse_bytes=3145728 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=65536 absolute=4294836224 exact_chain_queries=676 dense_bytes=18874368 sparse_bytes=3145728 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=65536 absolute=4294971392 exact_chain_queries=676 dense_bytes=18874368 sparse_bytes=3145728 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=131072 absolute=0 exact_chain_queries=1352 dense_bytes=18874368 sparse_bytes=4194304 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=131072 absolute=4294836224 exact_chain_queries=1352 dense_bytes=18874368 sparse_bytes=4194304 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=131072 absolute=4294971392 exact_chain_queries=1352 dense_bytes=18874368 sparse_bytes=4194304 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=262144 absolute=0 exact_chain_queries=2703 dense_bytes=18874368 sparse_bytes=6291456 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=262144 absolute=4294836224 exact_chain_queries=2703 dense_bytes=18874368 sparse_bytes=6291456 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=262144 absolute=4294971392 exact_chain_queries=2703 dense_bytes=18874368 sparse_bytes=6291456 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=393216 absolute=0 exact_chain_queries=4054 dense_bytes=20971520 sparse_bytes=12582912 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=393216 absolute=4294836224 exact_chain_queries=4054 dense_bytes=20971520 sparse_bytes=12582912 expanded=0
+    zeros3_backlog_zstdsparse401_test.go:88: actual_plain_span=393216 absolute=4294971392 exact_chain_queries=4054 dense_bytes=20971520 sparse_bytes=12582912 expanded=0
+--- PASS: TestBacklogZstdSparse401Model (0.70s)
+=== RUN   TestBacklogZstdSparse401Native
+    zeros3_backlog_zstdsparse401_test.go:163: family=source-default.zst actual_short_span_ranges=9 long_controls=6 native_actual_segments=231
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=0 sparse_partial=false ranges=15 admitted=0 expanded=0 dense=15 wall=1.144717383s allocated=266058168
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=0 sparse_partial=true ranges=15 admitted=5 expanded=1 dense=10 wall=311.89597ms allocated=241285560
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=1 sparse_partial=true ranges=15 admitted=5 expanded=1 dense=10 wall=350.914056ms allocated=241285560
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=1 sparse_partial=false ranges=15 admitted=0 expanded=0 dense=15 wall=404.168447ms allocated=266058168
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=2 sparse_partial=false ranges=15 admitted=0 expanded=0 dense=15 wall=273.551787ms allocated=266058168
+    zeros3_backlog_zstdsparse401_test.go:181: family=source-default.zst rep=2 sparse_partial=true ranges=15 admitted=5 expanded=1 dense=10 wall=271.602841ms allocated=241285560
+    zeros3_backlog_zstdsparse401_test.go:161: no actual modeled ranges
+--- FAIL: TestBacklogZstdSparse401Native (21.34s)
+FAIL
