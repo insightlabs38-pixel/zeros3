@@ -2338,6 +2338,9 @@ func (s *Store) casWriteSum(sum [32]byte, data []byte) ([32]byte, error) {
 // that renamed the file and then failed (it removes the file before it
 // releases the claim) is never reported as present.
 func (s *Store) casStat(sum [32]byte) (int64, error) {
+	if s.bundles != nil {
+		return s.bundles.stat(sum)
+	}
 	if s.chunkRetired(sum) {
 		return 0, &fs.PathError{Op: "stat", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
 	}
@@ -30195,8 +30198,9 @@ type Store struct {
 	appendRereads, appendRewrites atomic.Int64
 	// DF146: receipts of roots that appends replaced (section 10a-ter).
 	superseded   supersededRoots
-	scopeHolds   atomic.Int64 // archives of scopes being written (section 15n2): no reclamation starts
-	receiptTails receiptTails // derived; see findReceipt
+	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zq): no reclamation starts
+	restoring    []*scopeFence // scopes closed to other writers (section 16zq); guarded by commitMu
+	receiptTails receiptTails  // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
 	prefixWG              sync.WaitGroup
@@ -38920,6 +38924,7 @@ type rootCommitReq struct {
 	check                func(cur *objectEntry, exists bool) error
 	deleteRoot           bool
 	owner                bool                           // the bucket's owner moves it, others are refused meanwhile (section 16zn)
+	restore              bool                           // its scope is closed to others, its budget reserved (section 16zq)
 	op                   *operation                     // the delete's operation, whose identity the archived version takes
 	row                  *journalArchivedVersionPayload // the archived version as another store kept it (section 15n2)
 	applied              bool
@@ -39240,6 +39245,11 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					continue
 				}
 			}
+			if !r.restore {
+				if r.err = s.scopeClosed(r.bucket, r.key); r.err != nil {
+					continue
+				}
+			}
 			key := viewKey{r.bucket, r.key}
 			cur, planned := view[key]
 			if !planned {
@@ -39307,7 +39317,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				Previous:     prev,
 			}, r.manSHA)
 			if err == nil {
-				err = budget.put(r.bucket, r.key, cur, r.man.TotalLength, extends, r.holds)
+				err = budget.put(r.bucket, r.key, cur, r.man.TotalLength, extends, r.restore, r.holds)
 			}
 			if err != nil {
 				r.err = err
@@ -39419,6 +39429,9 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
 	if _, ok := s.buckets[bucket]; !ok {
 		return nil, errNoSuchBucket
 	}
+	if err := s.scopeClosed(bucket, key); err != nil {
+		return nil, err
+	}
 	cur, err := s.objFind(bucket, key)
 	if err != nil {
 		return nil, err
@@ -39453,7 +39466,7 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
 	budget := s.beginBudget()
 	defer budget.abort()
 	if err == nil {
-		err = budget.put(bucket, key, cur, man.TotalLength, extends, holds)
+		err = budget.put(bucket, key, cur, man.TotalLength, extends, false, holds)
 	}
 	if err != nil {
 		return nil, err
@@ -43255,6 +43268,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3RootSnapPath {
 		srv.handleRootSnapshot(w, r, rawQuery, check)
+		return
+	}
+	if rawPath == zeros3RootHistoryPath && r.Method == http.MethodPost {
+		srv.handleRootHistory(w, r, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3CapturePath {
@@ -47541,7 +47558,7 @@ func (s *Store) createMultipartUpload(bucket, key, contentType string, metadata 
 	if _, ok := s.buckets[bucket]; !ok {
 		return "", errNoSuchBucket
 	}
-	if err := s.ownFenced(bucket); err != nil {
+	if err := cmpErr(s.ownFenced(bucket), s.scopeClosed(bucket, key)); err != nil {
 		return "", err
 	}
 	uploadID := newUUIDv7()
@@ -63019,7 +63036,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	defer s.retire.dropUnswapped()
 	rep.MarkSeq = ep.jSeq
 	if s.scopeHolds.Load() > 0 { // a pass that began before the scope was read has everything in its mark
-		rep.Deferred = "a scope is being archived"
+		rep.Deferred = "a scope is being archived, or roots are being restored"
 		return rep, nil
 	}
 	fireTestHook(hookMaintMarked)
@@ -84803,7 +84820,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
-	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog"}
+	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
@@ -87283,6 +87300,7 @@ func peerReplaySafe(method, path string) bool {
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
 			strings.HasPrefix(path, zeros3RootSnapPath+"?") || // so does a snapshot
+			path == zeros3RootHistoryPath || strings.HasPrefix(path, zeros3RootHistoryPath+"?") || // and a history
 			path == zeros3RootMendPath || // writes only what cannot be read
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
@@ -103217,6 +103235,24 @@ func (v *bundleView) addArchive(b *bundleFile) (root any, err error) {
 	return root, nil
 }
 
+// stat returns the length of what chunk returns.
+func (v *bundleView) stat(sum [32]byte) (int64, error) {
+	if b := v.nodes[sum]; b != nil {
+		return int64(len(b)), nil
+	}
+	for _, b := range v.files {
+		if r, ok := b.find(&sum); ok {
+			return int64(r.logical), nil
+		}
+	}
+	for _, a := range v.archives {
+		if i, ok := a.find(&sum); ok {
+			return int64(a.recLen(i)), nil
+		}
+	}
+	return 0, &fs.PathError{Op: "stat", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+}
+
 // record looks a record up in the archives of the view.
 func (v *bundleView) record(sum [32]byte) ([]byte, bool, error) {
 	for _, a := range v.archives {
@@ -103725,8 +103761,9 @@ without a store and without this program (README.txt and zs3archive.py inside).
   verify FILE...         every byte, and that nothing the roots need is missing
   repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
-  import -store DIR [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with their IDs, manifests
-         and commitments. A scope goes where the store has nothing in it, or what an earlier archive of it brought.
+  import {-store DIR | -endpoint URL} [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with
+         their IDs, manifests and commitments. A scope goes where the store has nothing in it, or what an earlier archive of
+         it brought. -endpoint: into a running server, which gets what it lacks (-workers N, -wire-link-mbit N as transfer)
 Give an archive together with its bases, in any order.`
 
 // archiveRootFlag collects ROOT flags in order.
@@ -103812,9 +103849,17 @@ func runArchive(args []string) {
 		dir := f.String("store", "./zeros3-data", "path to the store directory")
 		var scopes []string
 		f.Func("scope", "", scopeFlag(&scopes))
+		online := restoreFlags(f)
 		f.Parse(args[1:])
 		if f.NArg() == 0 {
 			usage()
+		}
+		if cfg, ok := online(); ok {
+			fail(validateWorkers(cfg.Workers))
+			res, err := restoreFiles(cfg, f.Args(), scopes...)
+			fail(err)
+			volPrint(res)
+			return
 		}
 		res, err := importArchiveFiles(*dir, f.Args(), nil, scopes...)
 		fail(err)
@@ -104996,7 +105041,7 @@ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 	if list != "" {
 		list += "/"
 	}
-	ids := map[string]bool{} // of one key
+	c := scopeCheck{list: list}
 	for n := r.Line + 1; n < r.Line+r.Lines; n++ {
 		raw, err := b.a.line(n)
 		if err != nil {
@@ -105012,16 +105057,12 @@ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 		} else if row.snapshotEntryV1, err = v.archiveEntry(b.a, l.Key, uint64(*l.File)); err != nil {
 			return nil, err
 		}
-		if k := len(x.rows); k == 0 || x.rows[k-1].Key != l.Key {
-			if clear(ids); k > 0 && x.rows[k-1].Key > l.Key {
-				return bad("its keys are out of order")
-			}
-		}
-		if row.Key != l.Key || l.Key == "" || !strings.HasPrefix(l.Key, list) || !validSnapshotID(l.ID) || ids[l.ID] || row.Size < 0 ||
-			l.Why != historyReasonOverwritten && l.Why != historyReasonDeleted || l.At.Location() != time.UTC {
+		if row.Key != l.Key {
 			return bad("version %s of %q is not one a store can have", l.ID, l.Key)
 		}
-		ids[l.ID] = true
+		if err := c.version(&row); err != nil {
+			return bad("%v", err)
+		}
 		x.rows = append(x.rows, row)
 	}
 	if x.state = x.digest(); x.state != r.State {
@@ -105232,11 +105273,17 @@ func (p *scopePlan) add(k scopeKey, from int, live bool) {
 // importScope publishes what the store's scope lacks of x, whose content is durable. Every step checks that the key is
 // where the step before left it.
 func (s *Store) importScope(x *scopeState) (res ScopeImport, err error) {
-	res.Scope = scopeName(x.bucket, x.prefix)
 	p, err := s.planScopeImport(x)
 	if err != nil {
-		return res, err
+		return ScopeImport{Scope: scopeName(x.bucket, x.prefix)}, err
 	}
+	return s.commitScope(x, p, false)
+}
+
+// commitScope commits the steps of p, all of one key in one group: clients see its last state only. online: the scope is
+// closed to others, and the budget has room.
+func (s *Store) commitScope(x *scopeState, p scopePlan, online bool) (res ScopeImport, err error) {
+	res.Scope = scopeName(x.bucket, x.prefix)
 	if p.create {
 		at := time.Now().UTC()
 		if x.bucketCreated != nil {
@@ -105249,9 +105296,12 @@ func (s *Store) importScope(x *scopeState) (res ScopeImport, err error) {
 	set := map[string]bool{}
 	for steps := p.steps; len(steps) > 0; {
 		n := min(len(steps), scopeBatch)
+		for n < len(steps) && steps[n].key == steps[n-1].key {
+			n++
+		}
 		reqs := make([]*rootCommitReq, n)
 		for i, st := range steps[:n] {
-			r := &rootCommitReq{bucket: x.bucket, key: st.key, deleteRoot: st.next == nil}
+			r := &rootCommitReq{bucket: x.bucket, key: st.key, deleteRoot: st.next == nil, restore: online}
 			was := ""
 			if st.row != nil {
 				was = st.row.ManifestUUID
@@ -196913,6 +196963,7 @@ var volErrorCodes = []struct {
 }{
 	{errNoSuchOwner, http.StatusNotFound, "NoSuchOwner"},
 	{errOwner, http.StatusConflict, "OwnerConflict"},
+	{errScopeConflict, http.StatusConflict, "ScopeConflict"},
 	{errVolumeNoHandle, http.StatusNotFound, "NoSuchHandle"},
 	{errVolumeClosed, http.StatusNotFound, "NoSuchHandle"},
 	{errNoSuchVolume, http.StatusNotFound, "NoSuchVolume"},
@@ -210088,7 +210139,8 @@ type rootTransferConfig struct {
 	Generation   uint64 // 0: the head
 	AsNew        bool
 	Workers      int
-	WireMbit     int // as replicate's
+	WireMbit     int              // as replicate's
+	order        map[[32]byte]int // the source reads chunks best in this order (nil: any)
 }
 
 // keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
@@ -210214,6 +210266,10 @@ func keepHeld(source syncClientConfig, token string, renew func()) func() {
 
 // relay brings chunks from the source to the destination and counts them.
 func (cfg *rootTransferConfig) relay(sd, dd syncDiscoveryResponse, want []syncChunkDescriptor, res *RootTransferResult) (err error) {
+	if cfg.order != nil {
+		at := func(c syncChunkDescriptor) int { sum, _ := decodeHexSHA256(c.SHA256); return cfg.order[sum] }
+		want = slices.SortedStableFunc(slices.Values(want), func(a, b syncChunkDescriptor) int { return cmp.Compare(at(a), at(b)) })
+	}
 	if cfg.WireMbit > 0 && dd.NativeStream {
 		var n int64
 		n, err = relayNativeStreams(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, want, cfg.WireMbit)
@@ -227622,6 +227678,9 @@ func (s *Store) snapCatalogOf(id string, data []byte) (*snapCatalog, error) {
 
 // snapCatalogAt reads the root of snapshot id; nil: it is stored as a descriptor.
 func (s *Store) snapCatalogAt(id string) (*snapCatalog, error) {
+	if s.bundles != nil {
+		return nil, nil // files hold descriptors
+	}
 	f, err := os.Open(s.snapshotPath(id))
 	if err != nil {
 		return nil, err
@@ -232688,8 +232747,9 @@ type budgetHold struct {
 	ctx         context.Context
 	bucket, key string
 	part        bool
-	credit      int64 // bytes that the commit gives back: the object or part it replaces
-	count       int64 // objects it adds
+	credit      int64      // bytes that the commit gives back: the object or part it replaces
+	count       int64      // objects it adds
+	whole       *budgetVec // instead: all that a restore takes (section 16zq)
 
 	// Guarded by b.mu.
 	sc *budgetScopeUse
@@ -232698,6 +232758,9 @@ type budgetHold struct {
 
 // need is what a body of n bytes takes.
 func (h *budgetHold) need(n int64) budgetVec {
+	if h.whole != nil {
+		return *h.whole
+	}
 	v := budgetVec{budBytes: max(0, n-h.credit), budObjects: h.count, budRetained: n, budUnique: n}
 	if h.part {
 		v[budRetained], v[budStaged] = v[budBytes], v[budBytes]
@@ -232900,7 +232963,7 @@ func (s *Store) beginBudget() *budgetTx {
 }
 
 // put checks a commit that makes a root of size bytes the object, in place of cur (nil: none).
-func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends bool, holds []*budgetHold) error {
+func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends, free bool, holds []*budgetHold) error {
 	if x == nil {
 		return nil
 	}
@@ -232913,7 +232976,7 @@ func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends
 			d[budUnique] = size - cur.size
 		}
 	}
-	return x.plan(bucket, key, d, extends, holds, false)
+	return x.plan(bucket, key, d, extends, holds, free)
 }
 
 // plan checks and notes a change. free: the change needs no room, whatever the bound of unique bytes says.
@@ -233358,6 +233421,772 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 		return st, errors.New(st.MeasureError)
 	}
 	return st, nil
+}
+
+// =============================================================================
+// 16zq. Restore while the store serves (`archive import -endpoint`, `bundle import -endpoint`, DF191)
+//
+// Bundles and archives went into a store only while nothing else had it open. So one lost bucket cost everybody's
+// reads and writes for as long as the import took, or a second store next to the first. Here the running server takes
+// them:
+//
+//   - The client opens the files, as every reader of them does, and offers them as a server without a socket
+//     (viewClient): what moves roots between two servers (sections 16zd, 16zj) then moves them out of a file. The
+//     destination names what it lacks, so content that others share, or that no pass has collected yet, is not sent,
+//     and a restore that broke off goes on where it was. Nothing is staged at the server but the content itself.
+//   - Manifests go first and in the archive's order, whatever roots name them, and chunks in the order they have in the
+//     file: a block of an archive is decoded about once. The roots follow and find their content there.
+//   - Until a root names it, content is garbage. The client keeps a hold (rootHolds), under which no pass starts; it ends
+//     two minutes after the client did. Without the hold the restore would still be exact, since a root is published
+//     only by the request that finds all of it, but it could go in circles.
+//   - A history (section 15n2) is one request. Its scope is closed to other writers while the server proves that
+//     every manifest and chunk is there, reserves its budget, and commits, so either nothing changes or, but for a crash,
+//     all of it. Other keys are written as always. A key appears with its last version and all older ones in one step:
+//     readers never see an old version as the current one.
+//   - After a crash the keys that were committed are there, and the same command adds the rest.
+//
+// No format, feature or root kind is new, and what the store then holds is what an import with the server stopped
+// makes: the same IDs, versions, times and commitments.
+// =============================================================================
+
+const (
+	zeros3RootHistoryPath = "/_zeros3/v1/root/history"
+
+	historyMaxText = 8 << 30 // of a history's lines, decompressed
+
+	hookRestoreFenced = "restore-fenced" // the scope is closed, nothing is committed
+	hookRestoreSent   = "restore-sent"   // client: the content is there, no root is
+)
+
+// HistoryOffer is the server's answer to a history.
+type HistoryOffer struct {
+	Status string `json:"status"` // ready (a question only), manifests, present or imported
+	// Manifests are those that the store does not have complete, by UUID.
+	Manifests []string     `json:"manifests,omitempty"`
+	Scope     *ScopeImport `json:"scope,omitempty"`
+}
+
+// historyHead is the first line of a history on its way to a server. Its versions and objects follow, a line each, as
+// state_sha256 covers them.
+type historyHead struct {
+	ID            string     `json:"id"`
+	Bucket        string     `json:"bucket"`
+	Prefix        string     `json:"prefix"`
+	BucketCreated *time.Time `json:"bucket_created,omitempty"`
+	State         string     `json:"state_sha256"`
+	Versions      int        `json:"versions"`
+	Objects       int        `json:"objects"`
+}
+
+func encodeHistory(x *scopeState) ([]byte, error) {
+	var b bytes.Buffer
+	z, err := gzip.NewWriterLevel(&b, gzip.BestSpeed)
+	if err != nil {
+		return nil, err
+	}
+	e := json.NewEncoder(z)
+	err = e.Encode(historyHead{x.id, x.bucket, x.prefix, x.bucketCreated, x.state, len(x.rows), len(x.d.Entries)})
+	for i := range x.rows {
+		err = cmpErr(err, e.Encode(&x.rows[i]))
+	}
+	for i := range x.d.Entries {
+		err = cmpErr(err, e.Encode(&x.d.Entries[i]))
+	}
+	err = cmpErr(err, z.Close())
+	return b.Bytes(), err
+}
+
+func decodeHistory(body []byte) (*scopeState, error) {
+	bad := func(format string, a ...any) (*scopeState, error) {
+		return nil, fmt.Errorf("%w: history: %s", errVolumeArgument, fmt.Sprintf(format, a...))
+	}
+	z, err := gzip.NewReader(bytes.NewReader(body))
+	if err != nil {
+		return bad("%v", err)
+	}
+	d := json.NewDecoder(io.LimitReader(z, historyMaxText))
+	d.DisallowUnknownFields()
+	var h historyHead
+	if err := d.Decode(&h); err != nil {
+		return bad("%v", err)
+	}
+	if _, _, err := parseS3DirURI(scopeName(h.Bucket, h.Prefix)); err != nil || h.Bucket == "" || strings.HasSuffix(h.Prefix, "/") || !validSnapshotID(h.ID) ||
+		h.Versions < 0 || h.Objects < 0 || h.Versions > scopeMaxRows || h.Objects > scopeMaxRows {
+		return bad("bad first line")
+	}
+	x := &scopeState{id: h.ID, bucket: h.Bucket, prefix: h.Prefix, bucketCreated: h.BucketCreated}
+	c := scopeCheck{list: h.Prefix}
+	if c.list != "" {
+		c.list += "/"
+	}
+	for range h.Versions {
+		var r scopeRow
+		if err := d.Decode(&r); err != nil {
+			return bad("version %d: %v", len(x.rows), err)
+		}
+		if err := c.version(&r); err != nil {
+			return bad("%v", err)
+		}
+		x.rows = append(x.rows, r)
+	}
+	c = scopeCheck{list: c.list}
+	for range h.Objects {
+		var e snapshotEntryV1
+		if err := d.Decode(&e); err != nil {
+			return bad("object %d: %v", len(x.d.Entries), err)
+		}
+		if err := c.object(&e); err != nil {
+			return bad("%v", err)
+		}
+		x.d.Entries = append(x.d.Entries, e)
+	}
+	if d.More() {
+		return bad("trailing data")
+	}
+	if x.state = x.digest(); x.state != h.State {
+		return bad("its lines do not give its state")
+	}
+	return x, nil
+}
+
+// scopeCheck looks at the rows of a history in their order: by key, the versions of one oldest first.
+type scopeCheck struct {
+	list string // the prefix, with its slash
+	last string
+	some bool
+	ids  map[string]bool // of the last key's versions
+}
+
+func (c *scopeCheck) entry(e *snapshotEntryV1, again bool) error {
+	_, err := decodeHexSHA256(e.ManifestSHA256)
+	if err != nil || e.Key == "" || !strings.HasPrefix(e.Key, c.list) || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+		return fmt.Errorf("%q is not a row a store can have", e.Key)
+	}
+	if c.some && (e.Key < c.last || e.Key == c.last && !again) {
+		return errors.New("its keys are out of order")
+	}
+	if !c.some || e.Key != c.last {
+		c.ids = nil
+	}
+	c.last, c.some = e.Key, true
+	return nil
+}
+
+func (c *scopeCheck) object(e *snapshotEntryV1) error { return c.entry(e, false) }
+
+func (c *scopeCheck) version(r *scopeRow) error {
+	if err := c.entry(&r.snapshotEntryV1, true); err != nil {
+		return err
+	}
+	if !validSnapshotID(r.VersionID) || c.ids[r.VersionID] || r.Reason != historyReasonOverwritten && r.Reason != historyReasonDeleted || r.ArchivedAt.Location() != time.UTC {
+		return fmt.Errorf("version %s of %q is not one a store can have", r.VersionID, r.Key)
+	}
+	if c.ids == nil {
+		c.ids = map[string]bool{}
+	}
+	c.ids[r.VersionID] = true
+	return nil
+}
+
+// ---- the server's side ------------------------------------------------------------
+
+// scopeFence is a scope that is being restored.
+type scopeFence struct{ bucket, list string }
+
+func (f *scopeFence) has(bucket, key string) bool {
+	return f.bucket == bucket && strings.HasPrefix(key, f.list)
+}
+
+// closeScope refuses writes to the scope until open is called. Writes under way end before it returns.
+func (s *Store) closeScope(bucket, prefix string) (open func(), err error) {
+	f := &scopeFence{bucket, prefix}
+	if prefix != "" {
+		f.list += "/"
+	}
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	for _, o := range s.restoring {
+		if o.bucket == bucket && (strings.HasPrefix(o.list, f.list) || strings.HasPrefix(f.list, o.list)) {
+			return nil, fmt.Errorf("%w: another restore of %s is going on", errSlowDown, scopeName(bucket, prefix))
+		}
+	}
+	s.restoring = append(s.restoring, f)
+	return func() {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		s.restoring = slices.DeleteFunc(s.restoring, func(o *scopeFence) bool { return o == f })
+	}, nil
+}
+
+// scopeClosed refuses a write to a key that is being restored. commitMu is held.
+func (s *Store) scopeClosed(bucket, key string) error {
+	for _, f := range s.restoring {
+		if f.has(bucket, key) {
+			return fmt.Errorf("%w: %s is being restored", errSlowDown, scopeName(bucket, strings.TrimSuffix(f.list, "/")))
+		}
+	}
+	return nil
+}
+
+// HistoryImport brings the store's scope to x if the store has all that this takes, and otherwise names the manifests that
+// it lacks. With ask it only looks: for a conflict, and for manifests of which it has no copy at all.
+func (s *Store) HistoryImport(ctx context.Context, x *scopeState, ask bool) (o HistoryOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("restore: the store is open read-only")
+	}
+	defer s.beginOp()()
+	if !ask {
+		open, err := s.closeScope(x.bucket, x.prefix)
+		if err != nil {
+			return o, err
+		}
+		defer open()
+		fireTestHook(hookRestoreFenced)
+	}
+	p, err := s.planScopeImport(x)
+	if err != nil {
+		return o, err
+	}
+	o.Status = "present"
+	if p.create || len(p.steps) > 0 {
+		refs, sizes, err := p.manifests()
+		if err != nil {
+			return o, err
+		}
+		var mans []*manifestV1
+		if !ask {
+			if mans, err = s.snapshotComplete(refs, nil, nil); err != nil {
+				return o, err
+			}
+		}
+		for i, r := range refs {
+			if ask && !s.haveManifest(r) || !ask && mans[i] == nil {
+				o.Manifests = append(o.Manifests, r.uuid)
+			} else if !ask && mans[i].TotalLength != sizes[r.uuid] {
+				return o, fmt.Errorf("%w: history: manifest %s is of %d bytes, not %d", errVolumeArgument, r.uuid, mans[i].TotalLength, sizes[r.uuid])
+			}
+		}
+		if o.Status = "ready"; len(o.Manifests) > 0 {
+			o.Status = "manifests"
+		}
+		if ask || len(o.Manifests) > 0 {
+			return o, nil
+		}
+		hold, err := s.reserveScope(ctx, x, &p, refs)
+		if err != nil {
+			return o, err
+		}
+		defer hold.release()
+		defer s.maintTouch()
+		done, err := s.commitScope(x, p, true)
+		if err != nil {
+			return o, err
+		}
+		o.Status, o.Scope = "imported", &done
+	}
+	now, err := s.scopeNow(x.bucket, x.prefix)
+	if err != nil {
+		return o, err
+	}
+	if o.Scope == nil {
+		o.Scope = &ScopeImport{Scope: scopeName(x.bucket, x.prefix)}
+	}
+	o.Scope.State, o.Scope.Exact = now.state, now.state == x.state
+	return o, nil
+}
+
+// manifests lists what the steps make current, with their sizes.
+func (p *scopePlan) manifests() ([]bundleManifestRef, map[string]int64, error) {
+	var d snapshotDescriptorV1
+	sizes := map[string]int64{}
+	for _, st := range p.steps {
+		if st.next == nil {
+			continue
+		}
+		if n, ok := sizes[st.next.ManifestUUID]; ok && n != st.next.Size {
+			return nil, nil, fmt.Errorf("%w: history: manifest %s has two sizes", errVolumeArgument, st.next.ManifestUUID)
+		} else if !ok {
+			d.Entries = append(d.Entries, *st.next)
+		}
+		sizes[st.next.ManifestUUID] = st.next.Size
+	}
+	refs, err := bundleManifestRefs(d)
+	if err != nil {
+		err = fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	return refs, sizes, err
+}
+
+// reserveScope holds, before the first commit, what all steps of p take of each budget, so that a restore does not
+// end half way at a limit. The commits then ask no more.
+func (s *Store) reserveScope(ctx context.Context, x *scopeState, p *scopePlan, refs []bundleManifestRef) (budgetHolds, error) {
+	b := s.budgets.Load()
+	if b == nil {
+		return nil, nil
+	}
+	b.poll()
+	type share struct {
+		key  string
+		v    budgetVec
+		mans map[string]bool
+	}
+	by := map[*budgetScopeUse]*share{}
+	at := func(key string) *share {
+		b.mu.Lock()
+		sc := b.cur.of(x.bucket, key)
+		b.mu.Unlock()
+		y := by[sc]
+		if y == nil {
+			y = &share{key: key, mans: map[string]bool{}}
+			by[sc] = y
+		}
+		return y
+	}
+	for i := 0; i < len(p.steps); {
+		st := &p.steps[i]
+		y := at(st.key)
+		if st.row != nil { // an object is there now
+			y.v[budBytes] -= st.row.Size
+			y.v[budObjects]--
+		}
+		for ; i < len(p.steps) && p.steps[i].key == st.key; i++ {
+			next := p.steps[i].next
+			if next != nil {
+				y.v[budRetained] += next.Size
+				y.mans[next.ManifestUUID] = true
+			}
+			if i+1 == len(p.steps) || p.steps[i+1].key != st.key {
+				if next != nil {
+					y.v[budBytes] += next.Size
+					y.v[budObjects]++
+				}
+			}
+		}
+	}
+	var holds budgetHolds
+	for sc, y := range by {
+		if sc == nil {
+			continue
+		}
+		if sc.max[budUnique] >= 0 { // what its versions share counts once
+			seen := map[[32]byte]bool{}
+			for _, r := range refs {
+				if !y.mans[r.uuid] {
+					continue
+				}
+				_, m, err := s.readBundleManifest(r)
+				if err != nil {
+					holds.release()
+					return nil, err
+				}
+				for _, c := range m.Chunks {
+					if sum, err := decodeHexSHA256(c.SHA256); err == nil && !seen[sum] {
+						seen[sum] = true
+						y.v[budUnique] += c.Length
+					}
+				}
+			}
+		}
+		for i := range y.v {
+			y.v[i] = max(0, y.v[i])
+		}
+		h := &budgetHold{b: b, ctx: ctx, bucket: x.bucket, key: y.key, whole: &y.v}
+		if err := h.take(0, true); err != nil {
+			holds.release()
+			return nil, err
+		}
+		holds = append(holds, h)
+	}
+	return holds, nil
+}
+
+type budgetHolds []*budgetHold
+
+func (l budgetHolds) release() {
+	for _, h := range l {
+		h.release()
+	}
+}
+
+// handleRootHistory serves zeros3RootHistoryPath: a history to publish, with ask=1 a question about one, and with
+// hold=TOKEN alone the hold that keeps content for roots to come.
+func (srv *Server) handleRootHistory(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3RootHistoryPath, check, maxBundleDescriptor)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "ask", "hold")
+	ask, token := q.flag("ask"), q.q.Get("hold")
+	err := q.err
+	if err == nil && token != "" {
+		if err = s.holdUnder("restore", token, func() (func() error, error) {
+			s.scopeHolds.Add(1)
+			return func() error { s.scopeHolds.Add(-1); return nil }, nil
+		}); err == nil {
+			writeSyncJSON(w, http.StatusOK, struct{}{})
+			return
+		}
+	} else if err == nil {
+		var x *scopeState
+		if x, err = decodeHistory(body); err == nil {
+			var o HistoryOffer
+			if o, err = s.HistoryImport(r.Context(), x, ask); err == nil {
+				writeSyncJSON(w, http.StatusOK, o)
+				return
+			}
+		}
+	}
+	writeVolumeError(w, err)
+}
+
+// ---- open bundles as a server --------------------------------------------------------
+
+// viewClient reaches the store as a server, without a socket.
+func (s *Store) viewClient() syncClientConfig {
+	creds := Credentials{AccessKeyID: "view", SecretAccessKey: newUUIDv7()}
+	return syncClientConfig{Endpoint: "http://view.invalid", Creds: creds, Region: "us-east-1",
+		HTTPClient: &http.Client{Transport: handlerTransport{NewServer(s, creds, "us-east-1")}}}
+}
+
+// handlerTransport answers requests by a handler in this process.
+type handlerTransport struct{ h http.Handler }
+
+type pipeResponse struct {
+	head   http.Header
+	status int
+	sent   http.Header
+	ready  chan struct{}
+	*io.PipeWriter
+}
+
+func (w *pipeResponse) Header() http.Header { return w.head }
+
+func (w *pipeResponse) WriteHeader(status int) {
+	if w.sent == nil {
+		w.status, w.sent = status, w.head.Clone()
+		close(w.ready)
+	}
+}
+
+func (w *pipeResponse) Write(b []byte) (int, error) {
+	w.WriteHeader(http.StatusOK)
+	return w.PipeWriter.Write(b)
+}
+
+func (t handlerTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	q := r.Clone(r.Context())
+	q.RequestURI, q.Host = r.URL.RequestURI(), cmp.Or(r.Host, r.URL.Host)
+	if q.Body == nil {
+		q.Body = http.NoBody
+	}
+	body, out := io.Pipe()
+	w := &pipeResponse{head: http.Header{}, ready: make(chan struct{}), PipeWriter: out}
+	go func() {
+		defer func() {
+			p := recover()
+			q.Body.Close()
+			if w.sent == nil && p != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+			w.WriteHeader(http.StatusOK)
+			if p != nil {
+				out.CloseWithError(io.ErrUnexpectedEOF)
+			}
+			out.Close()
+		}()
+		t.h.ServeHTTP(w, q)
+	}()
+	select {
+	case <-w.ready:
+	case <-r.Context().Done():
+		body.Close()
+		return nil, r.Context().Err()
+	}
+	n, err := strconv.ParseInt(w.sent.Get("Content-Length"), 10, 64)
+	if err != nil {
+		n = -1
+	}
+	return &http.Response{Status: fmt.Sprintf("%d %s", w.status, http.StatusText(w.status)), StatusCode: w.status, Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1,
+		Header: w.sent, Body: body, ContentLength: n, Request: r}, nil
+}
+
+// ---- the client's side --------------------------------------------------------------
+
+// RestoreResult reports what a restore into a running server did.
+type RestoreResult struct {
+	Scopes    []ScopeImport `json:"scopes,omitempty"`
+	Imported  []archiveRoot `json:"imported"`
+	Present   []archiveRoot `json:"present,omitempty"` // roots the store had, unchanged
+	Manifests int           `json:"manifests_sent"`
+	Chunks    int           `json:"chunks_sent"`
+	Bytes     int64         `json:"bytes_sent"` // of chunks
+	Wire      int64         `json:"wire_bytes"` // of chunks and manifests as they were sent
+}
+
+func rootHistCall(cfg syncClientConfig, q url.Values, body []byte) (o HistoryOffer, err error) {
+	path := zeros3RootHistoryPath
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodPost, path, body, nil, maxBundleDescriptor)
+	if err != nil {
+		return o, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return o, nativeError(resp, data)
+	}
+	return o, json.Unmarshal(data, &o)
+}
+
+// restoreRoots brings roots (nil: all) out of open bundles and archives into a running server, which cfg.Dest names.
+func restoreRoots(cfg rootTransferConfig, from *Store, roots []archiveRoot) (res RestoreResult, err error) {
+	v := from.bundles
+	res.Imported = []archiveRoot{}
+	if roots == nil {
+		if roots, err = from.archiveRoots(); err != nil {
+			return res, err
+		}
+	}
+	roots = v.scopesToImport(roots)
+	cfg.Source, cfg.AsNew, cfg.Since = from.viewClient(), false, ""
+	if err := errors.Join(cfg.Source.find(), cfg.Dest.find()); err != nil {
+		return res, err
+	}
+	sd, dd := *cfg.Source.found, *cfg.Dest.found
+	for _, r := range roots {
+		if !slices.Contains(dd.RootTransfer, r.Kind) {
+			return res, fmt.Errorf("restore: the server does not take a %s; stop it and import with -store", r.Kind)
+		}
+	}
+	// What it has, and what cannot be: before anything is sent.
+	refused := func(err error) error { return fmt.Errorf("destination: %w", err) }
+	var have map[string]bool
+	var missing []archiveRoot
+	histories := map[string][]byte{}
+	for _, r := range roots {
+		present := false
+		switch r.Kind {
+		case "history":
+			x, err := v.scopeOf(&r)
+			if err != nil {
+				return res, err
+			}
+			body, err := encodeHistory(x)
+			if err != nil {
+				return res, err
+			}
+			o, err := rootHistCall(cfg.Dest, url.Values{"ask": {"1"}}, body)
+			if err != nil {
+				return res, refused(err)
+			}
+			if present = o.Status == "present"; present {
+				res.Scopes = append(res.Scopes, *o.Scope)
+			}
+			histories[r.ID] = body
+		case "snapshot":
+			if have == nil {
+				l, err := listSnapshotsRemote(cfg.Dest)
+				if err != nil {
+					return res, refused(err)
+				}
+				have = map[string]bool{}
+				for _, s := range l {
+					have[s.SnapshotID] = true
+				}
+			}
+			present = have[r.ID] // that it is the same one is asked below
+		default:
+			if r.Generation == 0 {
+				return res, archErr("import needs a generation of %s", r.ID)
+			}
+			raw, err := rootCall(cfg.Dest, http.MethodGet, url.Values{r.Kind: {r.ID}, "generation": {fmt.Sprint(r.Generation)}}, nil, nil)
+			var no *peerRefusal
+			if err != nil && !(errors.As(err, &no) && no.status == http.StatusNotFound) {
+				return res, refused(err)
+			}
+			if present = err == nil; present && !bytes.Equal(raw, v.root(ownRootKind(r.Kind), r.ID, r.Generation).raw()) {
+				return res, fmt.Errorf("%w: the server holds a different generation %s", errVolumeConflict, volKey(r.ID, r.Generation))
+			}
+		}
+		if present && r.Kind != "snapshot" {
+			res.Present = append(res.Present, r.key())
+		} else {
+			missing = append(missing, r)
+		}
+	}
+	if len(missing) == 0 {
+		return res, nil
+	}
+	hold := newArchivePinned()
+	defer hold.close()
+	p, err := planArchive(from, nil, missing, false, archDiscard, 1, hold, hold, nil)
+	if err != nil {
+		return res, err
+	}
+	p.catalog.finish()
+
+	token := newUUIDv7()
+	keep := func() error { _, err := rootHistCall(cfg.Dest, url.Values{"hold": {token}}, nil); return err }
+	if err := keep(); err != nil {
+		return res, refused(err)
+	}
+	defer keepHeld(cfg.Dest, token, func() { keep() })()
+	cfg.order = make(map[[32]byte]int, len(p.data)+len(p.meta))
+	for _, l := range [][]archiveRec{p.data, p.meta} {
+		for i := range l {
+			cfg.order[l[i].sum] = len(cfg.order)
+		}
+	}
+	var sent RootTransferResult
+	defer func() {
+		res.Manifests, res.Chunks, res.Bytes, res.Wire = sent.Manifests, sent.Chunks, sent.Bytes, sent.Wire
+	}()
+	if err := cfg.sendManifests(from, sd, dd, p, &sent); err != nil {
+		return res, err
+	}
+	fireTestHook(hookRestoreSent)
+
+	slices.SortStableFunc(p.hdr.Roots, func(a, b archiveRoot) int { // what clients see comes last
+		return cmp.Compare(b2i(a.Kind == "history"), b2i(b.Kind == "history"))
+	})
+	for _, r := range p.hdr.Roots {
+		status := ""
+		if r.Kind == "history" {
+			o, err := cfg.sendHistory(from, sd, dd, histories[r.ID], p, &sent)
+			if err != nil {
+				return res, fmt.Errorf("history %s: %w", r.ID, err)
+			}
+			status = o.Status
+			res.Scopes = append(res.Scopes, *o.Scope)
+		} else {
+			cfg.Snapshot, cfg.ID, cfg.Generation, cfg.Kind = r.Kind == "snapshot", r.ID, r.Generation, nil
+			if !cfg.Snapshot {
+				cfg.Kind = ownRootKind(r.Kind)
+			}
+			t, err := transferRoot(cfg)
+			sent.Manifests, sent.Chunks, sent.Bytes, sent.Wire = sent.Manifests+t.Manifests, sent.Chunks+t.Chunks, sent.Bytes+t.Bytes, sent.Wire+t.Wire
+			if err != nil {
+				return res, fmt.Errorf("%s %s: %w", r.Kind, r.ID, err)
+			}
+			status = t.Status
+		}
+		if status == "present" {
+			res.Present = append(res.Present, r.key())
+		} else {
+			res.Imported = append(res.Imported, r.key())
+		}
+	}
+	return res, nil
+}
+
+// sendManifests sends the manifests of all planned snapshots and histories that the destination has no copy of, with the
+// chunks they need, in the order of the files.
+func (cfg *rootTransferConfig) sendManifests(from *Store, sd, dd syncDiscoveryResponse, p *archivePlanner, res *RootTransferResult) error {
+	size := map[[32]byte]int64{}
+	for i := range p.meta {
+		if p.meta[i].kind == archManifest {
+			size[p.meta[i].sum] = int64(p.meta[i].n)
+		}
+	}
+	var ask []syncChunkDescriptor
+	asked := map[[32]byte]bool{}
+	var ids []string
+	for id, f := range p.files {
+		if ids = append(ids, id); !asked[f.sha] && size[f.sha] > 0 && size[f.sha] <= maxSyncChunkBytes {
+			asked[f.sha] = true
+			ask = append(ask, syncChunkDescriptor{hex.EncodeToString(f.sha[:]), size[f.sha]})
+		}
+	}
+	miss, err := negotiateSyncMissing(cfg.Dest, dd, ask)
+	if err != nil {
+		return fmt.Errorf("destination: %w", err)
+	}
+	ids = slices.DeleteFunc(ids, func(id string) bool {
+		f := p.files[id]
+		return asked[f.sha] && !miss[hex.EncodeToString(f.sha[:])]
+	})
+	return cfg.sendManifestIDs(from, sd, dd, ids, p, res)
+}
+
+func (cfg *rootTransferConfig) sendManifestIDs(from *Store, sd, dd syncDiscoveryResponse, ids []string, p *archivePlanner, res *RootTransferResult) error {
+	slices.SortFunc(ids, func(a, b string) int { return cmp.Or(cmp.Compare(p.files[a].n, p.files[b].n), strings.Compare(a, b)) })
+	var msg []byte
+	n := 0
+	flush := func() error {
+		if n == 0 {
+			return nil
+		}
+		err := sendSnapManifests(cfg, sd, dd, msg, "", res)
+		res.Manifests += n
+		msg, n = msg[:0], 0
+		return err
+	}
+	for _, id := range ids {
+		f, ok := p.files[id]
+		if !ok {
+			return fmt.Errorf("the destination asks for manifest %s, which is not in the files", id)
+		}
+		data, _, err := from.readBundleManifest(bundleManifestRef{id, f.sha})
+		if err != nil {
+			return err
+		}
+		if len(msg)+len(data) > snapManifestBatch {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+		msg = appendSnapManifest(msg, bundleManifestRef{id, f.sha}, data)
+		n++
+	}
+	return flush()
+}
+
+// sendHistory offers a history until the destination has published it.
+func (cfg *rootTransferConfig) sendHistory(from *Store, sd, dd syncDiscoveryResponse, body []byte, p *archivePlanner, res *RootTransferResult) (HistoryOffer, error) {
+	for try := 0; ; try++ {
+		o, err := rootHistCall(cfg.Dest, nil, body)
+		if err != nil {
+			return o, fmt.Errorf("destination: %w", err)
+		}
+		if o.Status != "manifests" {
+			return o, nil
+		}
+		if try == 3 || len(o.Manifests) == 0 {
+			return o, fmt.Errorf("the destination still lacks %d manifests", len(o.Manifests))
+		}
+		if err := cfg.sendManifestIDs(from, sd, dd, o.Manifests, p, res); err != nil {
+			return o, err
+		}
+	}
+}
+
+// restoreFiles is restoreRoots of files, or of the scopes named.
+func restoreFiles(cfg rootTransferConfig, names []string, scopes ...string) (res RestoreResult, err error) {
+	from, err := openBundles(names, false)
+	if err != nil {
+		return res, err
+	}
+	defer closeBundles(from)
+	var roots []archiveRoot
+	if len(scopes) > 0 {
+		if roots, err = from.archiveSelect(false, nil, scopes); err != nil {
+			return res, err
+		}
+	}
+	return restoreRoots(cfg, from, roots)
+}
+
+// restoreFlags adds the flags of an import into a running server.
+func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "import into this running server instead of -store"
+	workers := f.Int("workers", defaultTransferWorkers, "with -endpoint: maximum concurrent transfers (1..32)")
+	wire := f.Int("wire-link-mbit", 0, "with -endpoint: measured link rate: compress what is sent if that saves time (0: never)")
+	return func() (rootTransferConfig, bool) {
+		dest, ok := online()
+		return rootTransferConfig{Dest: dest, Workers: *workers, WireMbit: *wire}, ok
+	}
 }
 
 // =============================================================================
