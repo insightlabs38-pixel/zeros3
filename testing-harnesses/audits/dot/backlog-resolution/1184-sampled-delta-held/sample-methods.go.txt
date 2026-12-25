@@ -1,0 +1,123 @@
+func (x *dwDcoreIndex) matchDense1184(t []byte, loc int, mask uint64) []dwDcoreOp {
+	if x.step > 0 {
+		return x.matchStep1184(t, loc, mask)
+	}
+	w := x.p.Window
+	var ops []dwDcoreOp
+	start := 0
+	stride := dwDcoreLocStride(loc)
+	var dc dwDcore_diags
+	emitLit := func(end int) {
+		if end > start {
+			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
+		}
+	}
+	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+	if len(t) >= w && len(x.table) > 0 {
+		h := x.hash0(t)
+		for i := 0; i+w <= len(t); {
+			n, back, bi, off := 0, 0, 0, int64(0)
+			if loc > 0 && hb >= 0 {
+				n, back, off = x.near(t, i, start, hb, hoff+int64(i-hend), hoff)
+				bi = hb
+			}
+			if x.sampled(h) && (stride == 1 || (i-start)%stride == 0) && dwDcore_mix64(h^0xd6e8feb86659fd93)&mask == 0 {
+				hint := int64(-1)
+				if hb >= 0 {
+					hint = x.starts[hb] + hoff + int64(i-hend)
+				}
+				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc, &dc); fn > n+loc && (loc == 0 || fn >= loc) {
+					n, back, bi, off = fn, fback, fbi, foff
+				}
+			}
+			if n >= x.p.MinCopy && (n >= w || loc > 0) {
+				s := i - back
+				emitLit(s)
+				if k := len(ops); k > 0 && ops[k-1].Base == bi && ops[k-1].Off+ops[k-1].N == off && start == s {
+					ops[k-1].N += int64(n)
+				} else {
+					ops = append(ops, dwDcoreOp{TPos: int64(s), N: int64(n), Base: bi, Off: off})
+				}
+				i = s + n
+				start = i
+				dc = dwDcore_diags{} // backward extents were bounded by the old start
+				hb, hoff, hend = bi, off+int64(n), i
+				if i+w <= len(t) {
+					h = x.hash0(t[i:])
+				}
+				continue
+			}
+			if i+w >= len(t) {
+				break
+			}
+			h = dwDcore_rollNext(h, t[i], t[i+w], w)
+			i++
+		}
+	}
+	emitLit(len(t))
+	return ops
+}
+
+func (x *dwDcoreIndex) matchStep1184(t []byte, loc int, mask uint64) []dwDcoreOp {
+	const w = dwDcoreStepWindow
+	var ops []dwDcoreOp
+	start := 0
+	var dc dwDcore_diags
+	emitLit := func(end int) {
+		if end > start {
+			ops = append(ops, dwDcoreOp{TPos: int64(start), N: int64(end - start), Base: -1, Lit: t[start:end]})
+		}
+	}
+	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+	var src []byte
+	for i := 0; ; {
+		var ahead []byte // the base after the previous COPY's diagonal at i
+		a := hoff + int64(i-hend)
+		if a < int64(len(src)) {
+			ahead = src[a:]
+		}
+		j, nearby, anchor := x.nextStep(t[i:], ahead, src[min(hoff, int64(len(src))):])
+		if j < 0 {
+			break
+		}
+		i, a = i+j, a+int64(j)
+		h := dwDcore_stepHash(t[i:])
+		n, back, bi, off := 0, 0, 0, int64(0)
+		if nearby {
+			n, back, off = x.near(t, i, start, hb, a, hoff)
+			bi = hb
+		}
+		if anchor && dwDcore_mix64(h^0xd6e8feb86659fd93)&mask == 0 {
+			hint := int64(-1)
+			if hb >= 0 {
+				hint = x.starts[hb] + a
+			}
+			if fn, fback, fbi, foff := x.bestStep(t, i, start, h, hint, loc, &dc); fn > n+loc && fn >= loc {
+				if hb >= 0 {
+					if j := x.resumes(t, i, i-fback+fn, src, a, hoff); j > 0 {
+						i += j
+						continue
+					}
+				}
+				n, back, bi, off = fn, fback, fbi, foff
+			}
+		}
+		if n < x.p.MinCopy {
+			i++
+			continue
+		}
+		s := i - back
+		emitLit(s)
+		if k := len(ops); k > 0 && ops[k-1].Base == bi && ops[k-1].Off+ops[k-1].N == off && start == s {
+			ops[k-1].N += int64(n)
+		} else {
+			ops = append(ops, dwDcoreOp{TPos: int64(s), N: int64(n), Base: bi, Off: off})
+		}
+		i = s + n
+		start = i
+		dc = dwDcore_diags{} // backward extents were bounded by the old start
+		hb, hoff, hend, src = bi, off+int64(n), i, x.bases[bi]
+	}
+	emitLit(len(t))
+	return ops
+}

@@ -1,0 +1,41 @@
+func (c *repCLCtx) BuildOwners() error {
+	f := c.F
+	spread := func(parent, list, child int) ([]uint32, error) {
+		out := make([]uint32, f.Rows(child))
+		np := f.Rows(parent)
+		for p := uint32(1); p <= np; p++ {
+			lo := c.col(parent, p, list)
+			hi := uint32(f.Rows(child)) + 1
+			if p < np {
+				hi = c.col(parent, p+1, list)
+			}
+			if lo < 1 || hi < lo || hi > f.Rows(child)+1 {
+				return nil, repCLunsup("%s list %d..%d of %d", repCLTableName(parent), lo, hi, f.Rows(child))
+			}
+			for x := lo; x < hi; x++ {
+				out[x-1] = p
+			}
+		}
+		return out, nil
+	}
+	var err error
+	if c.fieldOwner, err = spread(repCLTTypeDef, 4, repCLTField); err != nil {
+		return err
+	}
+	if c.methodOwner, err = spread(repCLTTypeDef, 5, repCLTMethodDef); err != nil {
+		return err
+	}
+	if c.paramOwner, err = spread(repCLTMethodDef, 5, repCLTParam); err != nil {
+		return err
+	}
+	c.nestedOf = make([]uint32, f.Rows(repCLTTypeDef))
+	for r := uint32(1); r <= f.Rows(repCLTNestedClass); r++ {
+		n, e := c.col(repCLTNestedClass, r, 0), c.col(repCLTNestedClass, r, 1)
+		if n == 0 || n > f.Rows(repCLTTypeDef) || e == 0 || e > f.Rows(repCLTTypeDef) || c.nestedOf[n-1] != 0 {
+			return repCLunsup("NestedClass row %d", r)
+		}
+		c.nestedOf[n-1] = e
+	}
+	return nil
+}
+

@@ -1,0 +1,43 @@
+=== RUN   TestBacklogMPRestart1185
+=== RUN   TestBacklogMPRestart1185/elf
+=== RUN   TestBacklogMPRestart1185/elf/rot=0/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=0 reopen=0 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=2480000 wall_ns=2222427 file_avail=293027840 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/elf/rot=0/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=0 reopen=1 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=248 cpu_ns=38568000 wall_ns=22389398 file_avail=293027840 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/elf/rot=1/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=1 reopen=1 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=248 cpu_ns=37035000 wall_ns=20742861 file_avail=293027840 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/elf/rot=1/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=1 reopen=0 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=2364000 wall_ns=2113683 file_avail=293027840 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/elf/rot=2/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=2 reopen=0 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=4644000 wall_ns=4205622 file_avail=293027840 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/elf/rot=2/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=elf rot=2 reopen=1 bytes=20971520 refs=248 sha_state=108 walk_places=0 walk_carry=0 payload_reads=248 cpu_ns=43502000 wall_ns=26531332 file_avail=292995072 floor=104514026 sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb
+=== RUN   TestBacklogMPRestart1185/mixed
+=== RUN   TestBacklogMPRestart1185/mixed/rot=0/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=0 reopen=0 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=2940000 wall_ns=2860410 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+=== RUN   TestBacklogMPRestart1185/mixed/rot=0/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=0 reopen=1 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=263 cpu_ns=37323000 wall_ns=20891513 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+=== RUN   TestBacklogMPRestart1185/mixed/rot=1/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=1 reopen=1 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=263 cpu_ns=38061000 wall_ns=21794703 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+=== RUN   TestBacklogMPRestart1185/mixed/rot=1/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=1 reopen=0 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=2099000 wall_ns=2034432 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+=== RUN   TestBacklogMPRestart1185/mixed/rot=2/reopen=0
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=2 reopen=0 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=6 cpu_ns=2045000 wall_ns=1943125 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+=== RUN   TestBacklogMPRestart1185/mixed/rot=2/reopen=1
+    zeros3_backlog_mprestart1185_test.go:182: prefix1185 family=mixed rot=2 reopen=1 bytes=20971520 refs=263 sha_state=108 walk_places=0 walk_carry=0 payload_reads=263 cpu_ns=37866000 wall_ns=21231887 file_avail=293027840 floor=104514026 sha=2fa8e5832caccb2ae642c6586ce136171aff2cb72e5bcbc03cd754d0c7c68a35
+--- PASS: TestBacklogMPRestart1185 (2.98s)
+    --- PASS: TestBacklogMPRestart1185/elf (1.88s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=0/reopen=0 (0.14s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=0/reopen=1 (0.17s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=1/reopen=1 (0.16s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=1/reopen=0 (0.13s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=2/reopen=0 (1.10s)
+        --- PASS: TestBacklogMPRestart1185/elf/rot=2/reopen=1 (0.17s)
+    --- PASS: TestBacklogMPRestart1185/mixed (0.94s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=0/reopen=0 (0.15s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=0/reopen=1 (0.16s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=1/reopen=1 (0.16s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=1/reopen=0 (0.15s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=2/reopen=0 (0.15s)
+        --- PASS: TestBacklogMPRestart1185/mixed/rot=2/reopen=1 (0.17s)
+PASS

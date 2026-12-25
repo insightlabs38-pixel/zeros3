@@ -1,0 +1,129 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91504,9 +91504,67 @@
+ 
+ // projectionTree keeps only the portable rows and at most 65,536 fixed
+ // leaf partitions. A changed key recomputes one leaf and four ancestors.
++
++// A small projection needs only a fraction of its fixed 65,536 leaf digests.
++// Sparse groups hold the same exact digests; promotion/demotion is private
++// representation work, never changes a root or branch response.
++const projectionSparsePromote = 2048
++const projectionSparseDemote = 512
++
++var projectionEmptyChildren [namespaceProjectionWidth][32]byte
++
++func (t *projectionTree) projectionChildren(level, parent int) *[namespaceProjectionWidth][32]byte {
++	if level == namespaceProjectionDepth && t.leafGroups != nil {
++		if g := t.leafGroups[parent]; g != nil {
++			return g
++		}
++		return &projectionEmptyChildren // read-only, callers copy before editing
++	}
++	return (*[namespaceProjectionWidth][32]byte)(t.levels[level][parent*namespaceProjectionWidth:])
++}
++
++func (t *projectionTree) setProjectionDigest(level, id int, sum [32]byte) {
++	if level != namespaceProjectionDepth || t.leafGroups == nil {
++		t.levels[level][id] = sum
++		return
++	}
++	parent, pos := id/namespaceProjectionWidth, id%namespaceProjectionWidth
++	g := t.leafGroups[parent]
++	if g == nil {
++		if sum == ([32]byte{}) { return }
++		g = new([namespaceProjectionWidth][32]byte)
++		t.leafGroups[parent] = g
++	}
++	g[pos] = sum
++	if sum == ([32]byte{}) && *g == projectionEmptyChildren {
++		t.leafGroups[parent] = nil
++	}
++}
++
++// Hysteresis charges representation conversion only after substantial distinct
++// leaf churn; a dry comparison never changes the representation.
++func (t *projectionTree) rebalanceProjectionLeaves() {
++	const depth = namespaceProjectionDepth
++	if t.leafGroups != nil {
++		if len(t.leaves) <= projectionSparsePromote { return }
++		dense := make([][32]byte, 1<<(4*depth))
++		for i, g := range t.leafGroups {
++			if g != nil { copy(dense[i*namespaceProjectionWidth:], g[:]) }
++		}
++		t.levels[depth], t.leafGroups = dense, nil
++		return
++	}
++	if len(t.leaves) > projectionSparseDemote { return }
++	old := t.levels[depth]
++	t.leafGroups = make([]*[namespaceProjectionWidth][32]byte, 1<<(4*(depth-1)))
++	for id := range t.leaves { t.setProjectionDigest(depth, id, old[id]) }
++	t.levels[depth] = nil
++}
++
+ type projectionTree struct {
+ 	boundary [32]byte
+ 	levels   [namespaceProjectionDepth + 1][][32]byte
++	leafGroups []*[namespaceProjectionWidth][32]byte // sparse leaf digests; nil for dense
+ 	leaves   map[int][]projectionRow
+ 	rows     int
+ }
+@@ -91521,7 +91579,11 @@
+ 		t.leaves[n] = append(t.leaves[n], row)
+ 	}
+ 	for level := range t.levels {
+-		t.levels[level] = make([][32]byte, 1<<(4*level))
++		if level == namespaceProjectionDepth && len(t.leaves) <= projectionSparsePromote {
++			t.leafGroups = make([]*[namespaceProjectionWidth][32]byte, 1<<(4*(level-1)))
++		} else {
++			t.levels[level] = make([][32]byte, 1<<(4*level))
++		}
+ 	}
+ 	for n, entries := range t.leaves {
+ 		slices.SortFunc(entries, func(a, b projectionRow) int { return cmp.Compare(a.key, b.key) })
+@@ -91530,12 +91592,11 @@
+ 				return nil, errProjectionProof
+ 			}
+ 		}
+-		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
++		t.setProjectionDigest(namespaceProjectionDepth, n, projectionLeaf(entries))
+ 	}
+ 	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+ 		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++			t.levels[level][n] = projectionBranch(level, t.projectionChildren(level+1, n))
+ 		}
+ 	}
+ 	t.rows = len(rows)
+@@ -91612,10 +91673,11 @@
+ 	for {
+ 		if commit {
+ 			for id, sum := range changed {
+-				t.levels[lvl][id] = sum
++				t.setProjectionDigest(lvl, id, sum)
+ 			}
+ 		}
+ 		if lvl == 0 {
++			if commit { t.rebalanceProjectionLeaves() }
+ 			return changed[0]
+ 		}
+ 		parents := make(map[int][32]byte, len(changed)/namespaceProjectionWidth+1)
+@@ -91625,7 +91687,7 @@
+ 				continue
+ 			}
+ 			start := parent * namespaceProjectionWidth
+-			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
++			children := *t.projectionChildren(lvl, parent)
+ 			for i := range children {
+ 				if s, ok := changed[start+i]; ok {
+ 					children[i] = s
+@@ -92010,7 +92072,7 @@
+ 		ids := projectionIDs(&r, len(t.levels[level]))
+ 		out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
+ 		for _, id := range ids {
+-			children := t.levels[level+1][id*namespaceProjectionWidth : (id+1)*namespaceProjectionWidth]
++			children := t.projectionChildren(level+1, id)
+ 			for _, child := range children {
+ 				out = append(out, child[:width]...)
+ 			}

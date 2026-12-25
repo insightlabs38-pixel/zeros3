@@ -1,0 +1,18 @@
+=== RUN   TestBacklogPrefixReceipt1187
+=== RUN   TestBacklogPrefixReceipt1187/zeros3
+    zeros3_backlog_prefixreceipt1187_test.go:191: prefixreceipt1187 file=zeros3 bytes=20971520 stride=5242880 count=4 full_sha=792ea5b067c752539c36fd4747b5ab673691c426b7248956dca45e6051061efb json_all=2375 compact_all=804 every4_plus_last=201 latest=201 max_places=0 max_carry=0
+=== RUN   TestBacklogPrefixReceipt1187/wide-1024-stats.parquet
+    zeros3_backlog_prefixreceipt1187_test.go:191: prefixreceipt1187 file=wide-1024-stats.parquet bytes=1350591 stride=65536 count=21 full_sha=9b45176b455b5e432f9748561223ef188ec35a6368cf6e7cd40d1a49ec2359f9 json_all=1687286 compact_all=371839 every4_plus_last=117351 latest=24748 max_places=4097 max_carry=10125
+=== RUN   TestBacklogPrefixReceipt1187/wide-1024-nostats.parquet
+    zeros3_backlog_prefixreceipt1187_test.go:191: prefixreceipt1187 file=wide-1024-nostats.parquet bytes=1108922 stride=65536 count=17 full_sha=fe9b85125a757b506ef160168744ebc6836583d46ff4e2d401d5992eebf0df9f json_all=1397438 compact_all=345840 every4_plus_last=98836 latest=24743 max_places=4097 max_carry=61325
+=== RUN   TestBacklogPrefixReceipt1187/mixed.parquet
+    zeros3_backlog_prefixreceipt1187_test.go:191: prefixreceipt1187 file=mixed.parquet bytes=137358 stride=16384 count=9 full_sha=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 json_all=17911 compact_all=6291 every4_plus_last=4196 latest=500 max_places=61 max_carry=2846
+=== RUN   TestBacklogPrefixReceipt1187/plain-lz4.parquet
+    zeros3_backlog_prefixreceipt1187_test.go:191: prefixreceipt1187 file=plain-lz4.parquet bytes=199581 stride=16384 count=13 full_sha=65f4b86ec45c9839a97236ff0fe56842beb63c754c434c7660eea684f7d9fef3 json_all=38745 compact_all=19235 every4_plus_last=15777 latest=8993 max_places=60 max_carry=8432
+--- PASS: TestBacklogPrefixReceipt1187 (0.30s)
+    --- PASS: TestBacklogPrefixReceipt1187/zeros3 (0.12s)
+    --- PASS: TestBacklogPrefixReceipt1187/wide-1024-stats.parquet (0.09s)
+    --- PASS: TestBacklogPrefixReceipt1187/wide-1024-nostats.parquet (0.08s)
+    --- PASS: TestBacklogPrefixReceipt1187/mixed.parquet (0.00s)
+    --- PASS: TestBacklogPrefixReceipt1187/plain-lz4.parquet (0.00s)
+PASS

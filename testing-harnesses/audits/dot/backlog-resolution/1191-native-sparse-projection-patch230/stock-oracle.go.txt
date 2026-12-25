@@ -1,0 +1,77 @@
+func newProjectionTreeDense1191(boundary [32]byte, rows []projectionRow) (*projectionTree, error) {
+	if len(rows) > namespaceProjectionRows {
+		return nil, errProjectionUnavailable
+	}
+	t := &projectionTree{boundary: boundary, leaves: make(map[int][]projectionRow)}
+	for _, row := range rows {
+		n := projectionLeafNumber(t.boundary, row.key)
+		t.leaves[n] = append(t.leaves[n], row)
+	}
+	for level := range t.levels {
+		t.levels[level] = make([][32]byte, 1<<(4*level))
+	}
+	for n, entries := range t.leaves {
+		slices.SortFunc(entries, func(a, b projectionRow) int { return cmp.Compare(a.key, b.key) })
+		for i := 1; i < len(entries); i++ {
+			if entries[i-1].key == entries[i].key {
+				return nil, errProjectionProof
+			}
+		}
+		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
+	}
+	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+		down := t.levels[level+1]
+		for n := range t.levels[level] {
+			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
+		}
+	}
+	t.rows = len(rows)
+	return t, nil
+}
+
+
+func (t *projectionTree) foldStock1191(leaves map[int][]projectionRow, commit bool) [32]byte {
+	if len(leaves) == 0 {
+		return t.root()
+	}
+	lvl := namespaceProjectionDepth
+	changed := make(map[int][32]byte, len(leaves))
+	for id, rows := range leaves {
+		changed[id] = projectionLeaf(rows)
+		if commit {
+			if len(rows) > 0 {
+				t.leaves[id] = rows
+			} else {
+				delete(t.leaves, id)
+			}
+		}
+	}
+	for {
+		if commit {
+			for id, sum := range changed {
+				t.levels[lvl][id] = sum
+			}
+		}
+		if lvl == 0 {
+			return changed[0]
+		}
+		parents := make(map[int][32]byte, len(changed)/namespaceProjectionWidth+1)
+		for id := range changed {
+			parent := id / namespaceProjectionWidth
+			if _, done := parents[parent]; done {
+				continue
+			}
+			start := parent * namespaceProjectionWidth
+			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
+			for i := range children {
+				if s, ok := changed[start+i]; ok {
+					children[i] = s
+				}
+			}
+			parents[parent] = projectionBranch(lvl-1, &children)
+		}
+		changed = parents
+		lvl--
+	}
+}
+

@@ -1,0 +1,17 @@
+sparse1191
+0 alloc 2237200 172816 CPU/wall 0.071 0.067 true
+64 alloc 2275192 243064 CPU/wall 0.108 0.165 true
+256 alloc 2389096 451688 CPU/wall 0.36 0.369 true
+512 alloc 2544616 728552 CPU/wall 0.866 0.742 true
+1024 alloc 2855352 1256888 CPU/wall 1.177 0.817 true
+2048 alloc 3475944 2237928 CPU/wall 0.917 0.939 true
+4096 alloc 4712792 4712792 CPU/wall 0.926 1.133 false
+65536 alloc 35748216 35748216 CPU/wall 0.966 0.983 false
+warm1191
+256 alloc 1301600 1301600 CPU/wall/branch 0.962 0.983 1.065 true
+4096 alloc 1302008 1302008 CPU/wall/branch 1.03 1.006 1.069 false
+65536 alloc 1405464 1405464 CPU/wall/branch 0.98 0.98 1.029 false
+retain1191
+256 retained per tree 2280199 343303
+2048 retained per tree 2597231 1354607
+4096 retained per tree 2956655 2956655

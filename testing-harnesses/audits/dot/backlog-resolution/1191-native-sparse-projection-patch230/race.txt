@@ -1,0 +1,156 @@
+=== RUN   TestBacklogProjectionSparse1191
+    zeros3_backlog_projsparse1191_test.go:75: source1191 wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt 4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_projsparse1191_test.go:75: source1191 dex111-corpus/calendar-25.dex 476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+    zeros3_backlog_projsparse1191_test.go:75: source1191 clr112-corpus/newtonsoft.json-13.0.4.dll 12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee
+    zeros3_backlog_projsparse1191_test.go:75: source1191 ckshard700-native/base-qkv.safetensors db11b2e63335e52fee44adc7058b459926296664c92a967f429db6c61aa8fed3
+    zeros3_backlog_projsparse1191_test.go:75: source1191 pq245-study/fixtures/wide-1024-stats.parquet 9b45176b455b5e432f9748561223ef188ec35a6368cf6e7cd40d1a49ec2359f9
+=== RUN   TestBacklogProjectionSparse1191/0
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=0 arm=0 leaves=0 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=13051000 wall_ns=10147900 alloc=2237200
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=0 arm=1 leaves=0 sparse=true groups=0 dense_leaf_len=0 cpu_ns=622000 wall_ns=614198 alloc=172816
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=1 arm=1 leaves=0 sparse=true groups=0 dense_leaf_len=0 cpu_ns=541000 wall_ns=535419 alloc=172816
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=1 arm=0 leaves=0 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=11979000 wall_ns=11947023 alloc=2237200
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=2 arm=0 leaves=0 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=8248000 wall_ns=8163045 alloc=2237200
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=2 arm=1 leaves=0 sparse=true groups=0 dense_leaf_len=0 cpu_ns=696000 wall_ns=679446 alloc=172816
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=3 arm=1 leaves=0 sparse=true groups=0 dense_leaf_len=0 cpu_ns=682000 wall_ns=656973 alloc=172816
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=3 arm=0 leaves=0 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=17554000 wall_ns=12161292 alloc=2237200
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=4 arm=0 leaves=0 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=13936000 wall_ns=13128249 alloc=2237200
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=0 rot=4 arm=1 leaves=0 sparse=true groups=0 dense_leaf_len=0 cpu_ns=638000 wall_ns=624213 alloc=172816
+=== RUN   TestBacklogProjectionSparse1191/64
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=0 arm=0 leaves=64 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=30614000 wall_ns=18887436 alloc=2275240
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=0 arm=1 leaves=64 sparse=true groups=63 dense_leaf_len=0 cpu_ns=1009000 wall_ns=999440 alloc=243064
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=1 arm=1 leaves=64 sparse=true groups=63 dense_leaf_len=0 cpu_ns=1140000 wall_ns=1128005 alloc=243064
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=1 arm=0 leaves=64 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=9225000 wall_ns=9190047 alloc=2275192
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=2 arm=0 leaves=64 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=10084000 wall_ns=10006611 alloc=2275240
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=2 arm=1 leaves=64 sparse=true groups=63 dense_leaf_len=0 cpu_ns=1203000 wall_ns=1147113 alloc=243064
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=3 arm=1 leaves=64 sparse=true groups=63 dense_leaf_len=0 cpu_ns=1107000 wall_ns=1099371 alloc=243064
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=3 arm=0 leaves=64 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=25781000 wall_ns=19147204 alloc=2275208
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=4 arm=0 leaves=64 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=13195000 wall_ns=13099115 alloc=2275192
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=64 rot=4 arm=1 leaves=64 sparse=true groups=63 dense_leaf_len=0 cpu_ns=1347000 wall_ns=1333164 alloc=243112
+=== RUN   TestBacklogProjectionSparse1191/256
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=0 arm=0 leaves=255 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=16308000 wall_ns=12000244 alloc=2389096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=0 arm=1 leaves=255 sparse=true groups=248 dense_leaf_len=0 cpu_ns=2232000 wall_ns=2225863 alloc=451688
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=1 arm=1 leaves=255 sparse=true groups=248 dense_leaf_len=0 cpu_ns=2440000 wall_ns=2431043 alloc=451688
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=1 arm=0 leaves=255 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=9281000 wall_ns=9252181 alloc=2389096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=2 arm=0 leaves=255 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=9706000 wall_ns=9672026 alloc=2389096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=2 arm=1 leaves=255 sparse=true groups=248 dense_leaf_len=0 cpu_ns=4688000 wall_ns=3327628 alloc=451736
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=3 arm=1 leaves=255 sparse=true groups=248 dense_leaf_len=0 cpu_ns=3696000 wall_ns=2680400 alloc=451688
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=3 arm=0 leaves=255 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=9197000 wall_ns=9141565 alloc=2389096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=4 arm=0 leaves=255 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=14962000 wall_ns=11895957 alloc=2389096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=256 rot=4 arm=1 leaves=255 sparse=true groups=248 dense_leaf_len=0 cpu_ns=1929000 wall_ns=1923427 alloc=451736
+=== RUN   TestBacklogProjectionSparse1191/512
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=0 arm=0 leaves=509 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=11263000 wall_ns=11184431 alloc=2544616
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=0 arm=1 leaves=509 sparse=true groups=485 dense_leaf_len=0 cpu_ns=5904000 wall_ns=5212587 alloc=728552
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=1 arm=1 leaves=509 sparse=true groups=485 dense_leaf_len=0 cpu_ns=3304000 wall_ns=3290372 alloc=728552
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=1 arm=0 leaves=509 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=11642000 wall_ns=11541290 alloc=2544616
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=2 arm=0 leaves=509 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=16229000 wall_ns=12734704 alloc=2544616
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=2 arm=1 leaves=509 sparse=true groups=485 dense_leaf_len=0 cpu_ns=3623000 wall_ns=3608723 alloc=728552
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=3 arm=1 leaves=509 sparse=true groups=485 dense_leaf_len=0 cpu_ns=3536000 wall_ns=3494290 alloc=728552
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=3 arm=0 leaves=509 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=11070000 wall_ns=10980343 alloc=2544616
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=4 arm=0 leaves=509 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=21915000 wall_ns=15596588 alloc=2544616
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=512 rot=4 arm=1 leaves=509 sparse=true groups=485 dense_leaf_len=0 cpu_ns=3286000 wall_ns=3273807 alloc=728552
+=== RUN   TestBacklogProjectionSparse1191/1024
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=0 arm=0 leaves=1013 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=21540000 wall_ns=16195935 alloc=2855464
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=0 arm=1 leaves=1013 sparse=true groups=910 dense_leaf_len=0 cpu_ns=5578000 wall_ns=5564639 alloc=1256888
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=1 arm=1 leaves=1013 sparse=true groups=910 dense_leaf_len=0 cpu_ns=5983000 wall_ns=6040698 alloc=1256888
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=1 arm=0 leaves=1013 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=12776000 wall_ns=12655454 alloc=2855352
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=2 arm=0 leaves=1013 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=21049000 wall_ns=17494396 alloc=2855352
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=2 arm=1 leaves=1013 sparse=true groups=910 dense_leaf_len=0 cpu_ns=7419000 wall_ns=7430569 alloc=1256888
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=3 arm=1 leaves=1013 sparse=true groups=910 dense_leaf_len=0 cpu_ns=7923000 wall_ns=7817763 alloc=1256888
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=3 arm=0 leaves=1013 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=28545000 wall_ns=23681831 alloc=2855464
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=4 arm=0 leaves=1013 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=17739000 wall_ns=17519374 alloc=2855352
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=1024 rot=4 arm=1 leaves=1013 sparse=true groups=910 dense_leaf_len=0 cpu_ns=10850000 wall_ns=10689193 alloc=1256888
+=== RUN   TestBacklogProjectionSparse1191/2048
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=0 arm=0 leaves=2010 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=500062000 wall_ns=327191020 alloc=3475944
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=0 arm=1 leaves=2010 sparse=true groups=1614 dense_leaf_len=0 cpu_ns=59442000 wall_ns=46232564 alloc=2237928
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=1 arm=1 leaves=2010 sparse=true groups=1614 dense_leaf_len=0 cpu_ns=16013000 wall_ns=15852575 alloc=2237928
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=1 arm=0 leaves=2010 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=40235000 wall_ns=34297849 alloc=3475944
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=2 arm=0 leaves=2010 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=28664000 wall_ns=28303905 alloc=3475944
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=2 arm=1 leaves=2010 sparse=true groups=1614 dense_leaf_len=0 cpu_ns=20865000 wall_ns=14058324 alloc=2237928
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=3 arm=1 leaves=2010 sparse=true groups=1614 dense_leaf_len=0 cpu_ns=10847000 wall_ns=10488319 alloc=2237928
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=3 arm=0 leaves=2010 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=31879000 wall_ns=23150232 alloc=3475944
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=4 arm=0 leaves=2010 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=29336000 wall_ns=29027905 alloc=3475944
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=2048 rot=4 arm=1 leaves=2010 sparse=true groups=1614 dense_leaf_len=0 cpu_ns=18226000 wall_ns=14973007 alloc=2237928
+=== RUN   TestBacklogProjectionSparse1191/4096
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=0 arm=0 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=45672000 wall_ns=39800534 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=0 arm=1 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=50718000 wall_ns=43602578 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=1 arm=1 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=29895000 wall_ns=29739701 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=1 arm=0 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=34211000 wall_ns=31076125 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=2 arm=0 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=52058000 wall_ns=44186325 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=2 arm=1 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=27659000 wall_ns=27484514 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=3 arm=1 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=35562000 wall_ns=30003789 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=3 arm=0 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=35735000 wall_ns=30370203 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=4 arm=0 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=37983000 wall_ns=33143379 alloc=4712792
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=4096 rot=4 arm=1 leaves=3941 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=44361000 wall_ns=39868781 alloc=4712792
+=== RUN   TestBacklogProjectionSparse1191/65536
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=0 arm=0 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=334951000 wall_ns=289865562 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=0 arm=1 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=329109000 wall_ns=279854790 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=1 arm=1 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=313359000 wall_ns=271811236 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=1 arm=0 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=1262787000 wall_ns=1153321106 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=2 arm=0 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=356900000 wall_ns=305407598 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=2 arm=1 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=314551000 wall_ns=279707754 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=3 arm=1 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=301400000 wall_ns=267202330 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=3 arm=0 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=327688000 wall_ns=277832258 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=4 arm=0 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=394180000 wall_ns=347802348 alloc=35748216
+    zeros3_backlog_projsparse1191_test.go:112: sparse1191 rows=65536 rot=4 arm=1 leaves=41264 sparse=false groups=0 dense_leaf_len=65536 cpu_ns=1557871000 wall_ns=1462998699 alloc=35748216
+=== NAME  TestBacklogProjectionSparse1191
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=0 to=128 prior_sparse=true after_sparse=true leaves=128 groups=126 root=90e14c552c11026426ce85c9d6750ef6be0cc018ad85b50fc1525ee9610a2af3
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=128 to=2048 prior_sparse=true after_sparse=true leaves=2010 groups=1614 root=0a90ce9aad26597000710476387dc5a6d09817a5df62090aac24ac537e002884
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=2048 to=4096 prior_sparse=true after_sparse=false leaves=3941 groups=0 root=63a286dc25732dfe32efe6ca78c2aba6505d32dc9a5ec27feb07f86680253be9
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=4096 to=1500 prior_sparse=false after_sparse=false leaves=1478 groups=0 root=a094d9e4f6db41ecc7a328352075534f09b6c41bc085a0d37094b7fa70e81d32
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=1500 to=768 prior_sparse=false after_sparse=false leaves=762 groups=0 root=49e06caa327b6fb8f7398a5483f9a31efb93ccd4b6aedfb3c85542fcee4ff2ab
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=768 to=384 prior_sparse=false after_sparse=true leaves=381 groups=369 root=c9d84d3f7353b87d980383d5a26e126d7f4a3a191825db57ef86ff3d4207e8d7
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=384 to=1024 prior_sparse=true after_sparse=true leaves=1013 groups=910 root=428fd8f523d5355122f8fae6af2c908beadf6dae86830ce4d8c85d54a4254eb7
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=1024 to=4096 prior_sparse=true after_sparse=false leaves=3941 groups=0 root=63a286dc25732dfe32efe6ca78c2aba6505d32dc9a5ec27feb07f86680253be9
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=4096 to=0 prior_sparse=false after_sparse=true leaves=0 groups=0 root=0000000000000000000000000000000000000000000000000000000000000000
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=0 to=4096 prior_sparse=true after_sparse=false leaves=3941 groups=0 root=63a286dc25732dfe32efe6ca78c2aba6505d32dc9a5ec27feb07f86680253be9
+    zeros3_backlog_projsparse1191_test.go:158: churn1191 from=4096 to=0 prior_sparse=false after_sparse=true leaves=0 groups=0 root=0000000000000000000000000000000000000000000000000000000000000000
+--- PASS: TestBacklogProjectionSparse1191 (8.50s)
+    --- PASS: TestBacklogProjectionSparse1191/0 (0.10s)
+    --- PASS: TestBacklogProjectionSparse1191/64 (0.12s)
+    --- PASS: TestBacklogProjectionSparse1191/256 (0.10s)
+    --- PASS: TestBacklogProjectionSparse1191/512 (0.12s)
+    --- PASS: TestBacklogProjectionSparse1191/1024 (0.17s)
+    --- PASS: TestBacklogProjectionSparse1191/2048 (1.17s)
+    --- PASS: TestBacklogProjectionSparse1191/4096 (0.42s)
+    --- PASS: TestBacklogProjectionSparse1191/65536 (5.29s)
+=== RUN   TestBacklogProjectionSparse1191Warm
+=== RUN   TestBacklogProjectionSparse1191Warm/256
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=0 arm=0 cpu_ns=24003000 wall_ns=23072031 alloc=1301600 branch_cpu_ns=3160000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=0 arm=1 cpu_ns=22631000 wall_ns=22099359 alloc=1301600 branch_cpu_ns=3411000 sparse=true
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=1 arm=0 cpu_ns=29331000 wall_ns=23712525 alloc=1301600 branch_cpu_ns=4059000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=1 arm=1 cpu_ns=24172000 wall_ns=20923244 alloc=1301600 branch_cpu_ns=3662000 sparse=true
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=2 arm=0 cpu_ns=26206000 wall_ns=24076797 alloc=1301600 branch_cpu_ns=3178000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=2 arm=1 cpu_ns=23679000 wall_ns=22404622 alloc=1301600 branch_cpu_ns=3551000 sparse=true
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=3 arm=0 cpu_ns=31183000 wall_ns=28591514 alloc=1301600 branch_cpu_ns=6725000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=3 arm=1 cpu_ns=28852000 wall_ns=25339503 alloc=1301600 branch_cpu_ns=5142000 sparse=true
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=4 arm=0 cpu_ns=23858000 wall_ns=22376657 alloc=1301600 branch_cpu_ns=2856000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=256 rot=4 arm=1 cpu_ns=20168000 wall_ns=18688466 alloc=1301600 branch_cpu_ns=2732000 sparse=true
+=== RUN   TestBacklogProjectionSparse1191Warm/4096
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=0 arm=0 cpu_ns=25110000 wall_ns=24500722 alloc=1302008 branch_cpu_ns=2935000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=0 arm=1 cpu_ns=21406000 wall_ns=20776346 alloc=1302008 branch_cpu_ns=3044000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=1 arm=0 cpu_ns=381852000 wall_ns=356525406 alloc=1302008 branch_cpu_ns=55365000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=1 arm=1 cpu_ns=363221000 wall_ns=341276295 alloc=1302008 branch_cpu_ns=46617000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=2 arm=0 cpu_ns=20047000 wall_ns=19521611 alloc=1302008 branch_cpu_ns=2835000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=2 arm=1 cpu_ns=19533000 wall_ns=19096583 alloc=1302008 branch_cpu_ns=3542000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=3 arm=0 cpu_ns=24649000 wall_ns=22520807 alloc=1302008 branch_cpu_ns=3110000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=3 arm=1 cpu_ns=26912000 wall_ns=24458456 alloc=1302008 branch_cpu_ns=3893000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=4 arm=0 cpu_ns=21937000 wall_ns=21412498 alloc=1302008 branch_cpu_ns=3052000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=4096 rot=4 arm=1 cpu_ns=24458000 wall_ns=23468464 alloc=1302008 branch_cpu_ns=3066000 sparse=false
+=== RUN   TestBacklogProjectionSparse1191Warm/65536
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=0 arm=0 cpu_ns=639298000 wall_ns=546284302 alloc=1405464 branch_cpu_ns=88346000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=0 arm=1 cpu_ns=605181000 wall_ns=523731693 alloc=1405464 branch_cpu_ns=52534000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=1 arm=0 cpu_ns=30763000 wall_ns=30295356 alloc=1405464 branch_cpu_ns=5650000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=1 arm=1 cpu_ns=33482000 wall_ns=32639330 alloc=1405464 branch_cpu_ns=5687000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=2 arm=0 cpu_ns=31263000 wall_ns=30992571 alloc=1405464 branch_cpu_ns=5210000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=2 arm=1 cpu_ns=30238000 wall_ns=29618165 alloc=1405464 branch_cpu_ns=5593000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=3 arm=0 cpu_ns=25615000 wall_ns=24191426 alloc=1405464 branch_cpu_ns=3195000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=3 arm=1 cpu_ns=24609000 wall_ns=23398535 alloc=1405464 branch_cpu_ns=3120000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=4 arm=0 cpu_ns=37759000 wall_ns=34337163 alloc=1405464 branch_cpu_ns=4087000 sparse=false
+    zeros3_backlog_projsparse1191_warm_test.go:86: warm1191 rows=65536 rot=4 arm=1 cpu_ns=30114000 wall_ns=27801337 alloc=1405464 branch_cpu_ns=5555000 sparse=false
+--- PASS: TestBacklogProjectionSparse1191Warm (9.43s)
+    --- PASS: TestBacklogProjectionSparse1191Warm/256 (0.46s)
+    --- PASS: TestBacklogProjectionSparse1191Warm/4096 (1.66s)
+    --- PASS: TestBacklogProjectionSparse1191Warm/65536 (7.31s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (1.63s)
+PASS
