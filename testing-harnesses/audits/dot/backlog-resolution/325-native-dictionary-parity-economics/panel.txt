@@ -1,0 +1,27 @@
+=== RUN   TestBacklogDict325
+=== RUN   TestBacklogDict325/cldr
+=== RUN   TestBacklogDict325/cldr/1048576
+    zeros3_backlog_dict325_test.go:128: family=cldr raw=1048576 records=7 full_pack=49643 dict_logical=32768 first_stored=3799 second_stored=3803 copy_wire=3871 actual_xor_sidecar=49755 protected_dual_xor=99398 hypothetical_single_xor=91656 add_xor_net_vs_unprotected=42013 dual_RS_local_blocks=73728 single_RS_local_blocks=69632 add_RS_net_vs_unprotected=16384 encode=240.832953ms
+=== RUN   TestBacklogDict325/cldr/4194304
+    zeros3_backlog_dict325_test.go:128: family=cldr raw=4194304 records=22 full_pack=182038 dict_logical=32768 first_stored=3674 second_stored=3678 copy_wire=3746 actual_xor_sidecar=182150 protected_dual_xor=364188 hypothetical_single_xor=356696 add_xor_net_vs_unprotected=174658 dual_RS_local_blocks=237568 single_RS_local_blocks=233472 add_RS_net_vs_unprotected=49152 encode=1.29006766s
+=== RUN   TestBacklogDict325/cldr/8388608
+    zeros3_backlog_dict325_test.go:128: family=cldr raw=8388608 records=38 full_pack=328247 dict_logical=131072 first_stored=13279 second_stored=13283 copy_wire=13351 actual_xor_sidecar=328359 protected_dual_xor=656606 hypothetical_single_xor=629904 add_xor_net_vs_unprotected=301657 dual_RS_local_blocks=425984 single_RS_local_blocks=401408 add_RS_net_vs_unprotected=69632 encode=1.205596851s
+=== RUN   TestBacklogDict325/source
+=== RUN   TestBacklogDict325/source/1048576
+    zeros3_backlog_dict325_test.go:128: family=source raw=1048576 records=19 full_pack=304363 dict_logical=32768 first_stored=12851 second_stored=12855 copy_wire=12923 actual_xor_sidecar=304475 protected_dual_xor=608838 hypothetical_single_xor=582992 add_xor_net_vs_unprotected=278629 dual_RS_local_blocks=393216 single_RS_local_blocks=372736 add_RS_net_vs_unprotected=65536 encode=1.013232585s
+=== RUN   TestBacklogDict325/source/4194304
+    zeros3_backlog_dict325_test.go:128: family=source raw=4194304 records=50 full_pack=1151120 dict_logical=65536 first_stored=23495 second_stored=23499 copy_wire=23567 actual_xor_sidecar=1048720 protected_dual_xor=2199840 hypothetical_single_xor=2176273 add_xor_net_vs_unprotected=1025153 dual_RS_local_blocks=1454080 single_RS_local_blocks=1421312 add_RS_net_vs_unprotected=266240 encode=2.703785394s
+=== RUN   TestBacklogDict325/science
+=== RUN   TestBacklogDict325/science/1048576
+    zeros3_backlog_dict325_test.go:128: family=science raw=1048576 records=13 full_pack=516775 dict_logical=32768 first_stored=22005 second_stored=22009 copy_wire=22077 actual_xor_sidecar=516887 protected_dual_xor=1033662 hypothetical_single_xor=989508 add_xor_net_vs_unprotected=472733 dual_RS_local_blocks=655360 single_RS_local_blocks=630784 add_RS_net_vs_unprotected=110592 encode=447.758392ms
+--- PASS: TestBacklogDict325 (7.66s)
+    --- PASS: TestBacklogDict325/cldr (3.07s)
+        --- PASS: TestBacklogDict325/cldr/1048576 (0.26s)
+        --- PASS: TestBacklogDict325/cldr/4194304 (1.40s)
+        --- PASS: TestBacklogDict325/cldr/8388608 (1.37s)
+    --- PASS: TestBacklogDict325/source (4.03s)
+        --- PASS: TestBacklogDict325/source/1048576 (1.08s)
+        --- PASS: TestBacklogDict325/source/4194304 (2.94s)
+    --- PASS: TestBacklogDict325/science (0.56s)
+        --- PASS: TestBacklogDict325/science/1048576 (0.50s)
+PASS

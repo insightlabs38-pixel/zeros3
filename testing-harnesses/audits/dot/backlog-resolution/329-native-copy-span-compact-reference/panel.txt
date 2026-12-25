@@ -1,0 +1,41 @@
+=== RUN   TestBacklogCopy329
+=== RUN   TestBacklogCopy329/source
+    zeros3_backlog_copy329_test.go:104: family=source member=0 bytes=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_copy329_test.go:104: family=source member=1 bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_copy329_test.go:104: family=source member=2 bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_copy329_test.go:104: family=source member=3 bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_copy329_test.go:153: family=source native_nodes=4 native_options=12 copied_options=8 compact_options=8 copy_rows=5320 compact_rows=5320 widest=5825365 original_array_bytes=204672 exact_compact_array_bytes=85120 hypothetical_extra_slice_bytes=288 plan=1741661
+    zeros3_backlog_copy329_test.go:193: family=source round=0 compact=false wall=10.04613ms checksum=f5f8c19fa971bb00
+    zeros3_backlog_copy329_test.go:193: family=source round=0 compact=true wall=10.834055ms checksum=f5f8c19fa971bb00
+    zeros3_backlog_copy329_test.go:193: family=source round=1 compact=true wall=6.972966ms checksum=f5f8c19fa971bb00
+    zeros3_backlog_copy329_test.go:193: family=source round=1 compact=false wall=7.608886ms checksum=f5f8c19fa971bb00
+    zeros3_backlog_copy329_test.go:193: family=source round=2 compact=false wall=6.893587ms checksum=f5f8c19fa971bb00
+    zeros3_backlog_copy329_test.go:193: family=source round=2 compact=true wall=7.892329ms checksum=f5f8c19fa971bb00
+=== RUN   TestBacklogCopy329/elf
+    zeros3_backlog_copy329_test.go:104: family=elf member=0 bytes=8388608 sha=2a63879351c200096e4a835b9551c643ef5d0c4fb5ba05139077099a3a139613
+    zeros3_backlog_copy329_test.go:104: family=elf member=1 bytes=8388608 sha=0f8a36542f8f6fba1612e30a4cdc8b985bf67d549850f31344154494b44d3314
+    zeros3_backlog_copy329_test.go:104: family=elf member=2 bytes=8388608 sha=88f8f076e557c1de3fa355d037fc44dd013fc89554fdbc570ac884dc2a2ac0dd
+    zeros3_backlog_copy329_test.go:153: family=elf native_nodes=3 native_options=9 copied_options=6 compact_options=6 copy_rows=619967 compact_rows=619967 widest=8388608 original_array_bytes=20594688 exact_compact_array_bytes=9919472 hypothetical_extra_slice_bytes=216 plan=5202922
+    zeros3_backlog_copy329_test.go:193: family=elf round=0 compact=false wall=42.273724ms checksum=16bc1bf00f0d3400
+    zeros3_backlog_copy329_test.go:193: family=elf round=0 compact=true wall=40.204571ms checksum=16bc1bf00f0d3400
+    zeros3_backlog_copy329_test.go:193: family=elf round=1 compact=true wall=34.609555ms checksum=16bc1bf00f0d3400
+    zeros3_backlog_copy329_test.go:193: family=elf round=1 compact=false wall=49.526422ms checksum=16bc1bf00f0d3400
+    zeros3_backlog_copy329_test.go:193: family=elf round=2 compact=false wall=44.199832ms checksum=16bc1bf00f0d3400
+    zeros3_backlog_copy329_test.go:193: family=elf round=2 compact=true wall=48.022207ms checksum=16bc1bf00f0d3400
+=== RUN   TestBacklogCopy329/crd
+    zeros3_backlog_copy329_test.go:104: family=crd member=0 bytes=1614183 sha=5d5592a6f981268d077749ea9e2c4a7307ac0fed62bcd98077a0aae90733d5c1
+    zeros3_backlog_copy329_test.go:104: family=crd member=1 bytes=1893203 sha=359fd4f5caf1107bb82f36f87018b80c40b9608c06bc16b0b755239cde335bfb
+    zeros3_backlog_copy329_test.go:104: family=crd member=2 bytes=2307685 sha=fd5e8756e0a8b107ac34f83243387ef31283bcf4f20ac7b2beefcfc93fd87fa7
+    zeros3_backlog_copy329_test.go:104: family=crd member=3 bytes=2743509 sha=d49ac13d3a30568e17bb8714e8e083e42f1cec59fb0a238944d4c9b219a0de7e
+    zeros3_backlog_copy329_test.go:153: family=crd native_nodes=4 native_options=12 copied_options=8 compact_options=8 copy_rows=22447 compact_rows=22447 widest=2743509 original_array_bytes=860160 exact_compact_array_bytes=359152 hypothetical_extra_slice_bytes=288 plan=338789
+    zeros3_backlog_copy329_test.go:193: family=crd round=0 compact=false wall=9.559541ms checksum=a0f14b032269d800
+    zeros3_backlog_copy329_test.go:193: family=crd round=0 compact=true wall=14.348971ms checksum=a0f14b032269d800
+    zeros3_backlog_copy329_test.go:193: family=crd round=1 compact=true wall=11.83834ms checksum=a0f14b032269d800
+    zeros3_backlog_copy329_test.go:193: family=crd round=1 compact=false wall=16.23032ms checksum=a0f14b032269d800
+    zeros3_backlog_copy329_test.go:193: family=crd round=2 compact=false wall=11.932443ms checksum=a0f14b032269d800
+    zeros3_backlog_copy329_test.go:193: family=crd round=2 compact=true wall=11.317515ms checksum=a0f14b032269d800
+--- PASS: TestBacklogCopy329 (7.14s)
+    --- PASS: TestBacklogCopy329/source (1.98s)
+    --- PASS: TestBacklogCopy329/elf (4.18s)
+    --- PASS: TestBacklogCopy329/crd (0.98s)
+PASS

@@ -1,0 +1,83 @@
+=== RUN   TestBacklogPack321
+=== RUN   TestBacklogPack321/cert-manager
+=== RUN   TestBacklogPack321/cert-manager/false
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=false group=0 records=22 sample=1 total_raw=2911981 sample_raw=2911981 total_ind=277876 sample_ind=277876 wire=92474 ref_records=8 cpu=260.274ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=false group=0 records=22 sample=2 total_raw=2911981 sample_raw=1614610 total_ind=277876 sample_ind=154845 wire=77039 ref_records=4 cpu=233.236ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=false group=0 records=22 sample=4 total_raw=2911981 sample_raw=914595 total_ind=277876 sample_ind=84895 wire=49238 ref_records=3 cpu=183.478ms
+    zeros3_backlog_pack321_test.go:179: family=cert-manager delta=false group=0 full=92474 half_raw_scale=138941 quarter_raw_scale=156768 stageCPU=676.988ms
+    zeros3_backlog_pack321_test.go:226: RESULT family=cert-manager delta=false applied=0 plan=0 full_shadow=92474 raw=2911981 independent_price=277876 half_raw=138941 quarter_raw=156768 half_ind=138249 quarter_ind=161164 actual_pack=92831 actual_alloc=122880
+=== RUN   TestBacklogPack321/cert-manager/true
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=0 records=10 sample=1 total_raw=1011347 sample_raw=1011347 total_ind=99257 sample_ind=99257 wire=46332 ref_records=3 cpu=218.566ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=0 records=10 sample=2 total_raw=1011347 sample_raw=940879 total_ind=99257 sample_ind=89597 wire=46565 ref_records=3 cpu=180.96ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=0 records=10 sample=4 total_raw=1011347 sample_raw=600330 total_ind=99257 sample_ind=54148 wire=32756 ref_records=3 cpu=123.896ms
+    zeros3_backlog_pack321_test.go:179: family=cert-manager delta=true group=0 full=46332 half_raw_scale=50052 quarter_raw_scale=55182 stageCPU=523.422ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=1 records=5 sample=1 total_raw=39578 sample_raw=39578 total_ind=40058 sample_ind=40058 wire=39998 ref_records=0 cpu=1.313ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=1 records=5 sample=2 total_raw=39578 sample_raw=18141 total_ind=40058 sample_ind=18429 wire=18425 ref_records=0 cpu=1.121ms
+    zeros3_backlog_pack321_test.go:177: family=cert-manager delta=true group=1 records=5 sample=4 total_raw=39578 sample_raw=10322 total_ind=40058 sample_ind=10418 wire=10470 ref_records=0 cpu=2.667ms
+    zeros3_backlog_pack321_test.go:179: family=cert-manager delta=true group=1 full=39998 half_raw_scale=40197 quarter_raw_scale=40145 stageCPU=5.101ms
+    zeros3_backlog_pack321_test.go:226: RESULT family=cert-manager delta=true applied=2 plan=140700 full_shadow=86330 raw=1050925 independent_price=139315 half_raw=90249 quarter_raw=95327 half_ind=91634 quarter_ind=100300 actual_pack=96591 actual_alloc=253952
+=== RUN   TestBacklogPack321/gateway
+=== RUN   TestBacklogPack321/gateway/false
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=false group=0 records=60 sample=1 total_raw=5972145 sample_raw=5972145 total_ind=913339 sample_ind=913339 wire=130041 ref_records=9 cpu=545.743ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=false group=0 records=60 sample=2 total_raw=5972145 sample_raw=3036352 total_ind=913339 sample_ind=473991 wire=97598 ref_records=7 cpu=284.44ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=false group=0 records=60 sample=4 total_raw=5972145 sample_raw=1653565 total_ind=913339 sample_ind=253839 wire=80251 ref_records=5 cpu=1.493064s
+    zeros3_backlog_pack321_test.go:179: family=gateway delta=false group=0 full=130041 half_raw_scale=191963 quarter_raw_scale=289840 stageCPU=2.323247s
+    zeros3_backlog_pack321_test.go:226: RESULT family=gateway delta=false applied=0 plan=0 full_shadow=130041 raw=5972145 independent_price=913339 half_raw=191963 quarter_raw=289840 half_ind=188062 quarter_ind=288751 actual_pack=126181 actual_alloc=155648
+=== RUN   TestBacklogPack321/gateway/true
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=0 records=18 sample=1 total_raw=1461399 sample_raw=1461399 total_ind=224214 sample_ind=224214 wire=75673 ref_records=5 cpu=199.985ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=0 records=18 sample=2 total_raw=1461399 sample_raw=1061756 total_ind=224214 sample_ind=168381 wire=64964 ref_records=4 cpu=150.95ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=0 records=18 sample=4 total_raw=1461399 sample_raw=366276 total_ind=224214 sample_ind=60956 wire=42757 ref_records=2 cpu=105.453ms
+    zeros3_backlog_pack321_test.go:179: family=gateway delta=true group=0 full=75673 half_raw_scale=89416 quarter_raw_scale=170595 stageCPU=456.388ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=1 records=11 sample=1 total_raw=95175 sample_raw=95175 total_ind=96231 sample_ind=96231 wire=96003 ref_records=0 cpu=4.339ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=1 records=11 sample=2 total_raw=95175 sample_raw=58876 total_ind=96231 sample_ind=59452 wire=59364 ref_records=0 cpu=2.085ms
+    zeros3_backlog_pack321_test.go:177: family=gateway delta=true group=1 records=11 sample=4 total_raw=95175 sample_raw=20939 total_ind=96231 sample_ind=21131 wire=21155 ref_records=0 cpu=5.329ms
+    zeros3_backlog_pack321_test.go:179: family=gateway delta=true group=1 full=96003 half_raw_scale=95963 quarter_raw_scale=96156 stageCPU=11.753ms
+    zeros3_backlog_pack321_test.go:226: RESULT family=gateway delta=true applied=2 plan=325252 full_shadow=171676 raw=1556574 independent_price=320445 half_raw=185379 quarter_raw=266751 half_ind=182593 quarter_ind=253612 actual_pack=169472 actual_alloc=315392
+=== RUN   TestBacklogPack321/formatjs
+=== RUN   TestBacklogPack321/formatjs/false
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=false group=0 records=98 sample=1 total_raw=7891329 sample_raw=7891329 total_ind=807175 sample_ind=807175 wire=321153 ref_records=41 cpu=949.828ms
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=false group=0 records=98 sample=2 total_raw=7891329 sample_raw=4555484 total_ind=807175 sample_ind=439575 wire=202851 ref_records=22 cpu=699.162ms
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=false group=0 records=98 sample=4 total_raw=7891329 sample_raw=2105940 total_ind=807175 sample_ind=198640 wire=138742 ref_records=9 cpu=1.760893s
+    zeros3_backlog_pack321_test.go:179: family=formatjs delta=false group=0 full=321153 half_raw_scale=351392 quarter_raw_scale=519890 stageCPU=3.409883s
+    zeros3_backlog_pack321_test.go:226: RESULT family=formatjs delta=false applied=0 plan=0 full_shadow=321153 raw=7891329 independent_price=807175 half_raw=351392 quarter_raw=519890 half_ind=372487 quarter_ind=563779 actual_pack=333993 actual_alloc=364544
+=== RUN   TestBacklogPack321/formatjs/true
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=0 records=50 sample=1 total_raw=4114405 sample_raw=4114405 total_ind=405545 sample_ind=405545 wire=282541 ref_records=9 cpu=1.811839s
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=0 records=50 sample=2 total_raw=4114405 sample_raw=2379842 total_ind=405545 sample_ind=228074 wire=164266 ref_records=9 cpu=528.172ms
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=0 records=50 sample=4 total_raw=4114405 sample_raw=795719 total_ind=405545 sample_ind=72109 wire=69985 ref_records=0 cpu=259.235ms
+    zeros3_backlog_pack321_test.go:179: family=formatjs delta=true group=0 full=282541 half_raw_scale=283992 quarter_raw_scale=361869 stageCPU=2.599246s
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=1 records=2 sample=1 total_raw=9622 sample_raw=9622 total_ind=9814 sample_ind=9814 wire=9838 ref_records=0 cpu=2.141ms
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=1 records=2 sample=2 total_raw=9622 sample_raw=9622 total_ind=9814 sample_ind=9814 wire=9838 ref_records=0 cpu=719µs
+    zeros3_backlog_pack321_test.go:177: family=formatjs delta=true group=1 records=2 sample=4 total_raw=9622 sample_raw=9609 total_ind=9814 sample_ind=9705 wire=9757 ref_records=0 cpu=791µs
+    zeros3_backlog_pack321_test.go:179: family=formatjs delta=true group=1 full=9838 half_raw_scale=9838 quarter_raw_scale=9770 stageCPU=3.651ms
+    zeros3_backlog_pack321_test.go:226: RESULT family=formatjs delta=true applied=1 plan=412456 full_shadow=292379 raw=4124027 independent_price=415359 half_raw=293830 quarter_raw=371639 half_ind=301924 quarter_ind=403465 actual_pack=288437 actual_alloc=454656
+=== RUN   TestBacklogPack321/cldr
+=== RUN   TestBacklogPack321/cldr/false
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=false group=0 records=106 sample=1 total_raw=8294500 sample_raw=8294500 total_ind=853919 sample_ind=853919 wire=189431 ref_records=22 cpu=879.439ms
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=false group=0 records=106 sample=2 total_raw=8294500 sample_raw=4595794 total_ind=853919 sample_ind=469188 wire=151698 ref_records=13 cpu=1.187827s
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=false group=0 records=106 sample=4 total_raw=8294500 sample_raw=2512743 total_ind=853919 sample_ind=260219 wire=113242 ref_records=10 cpu=437.257ms
+    zeros3_backlog_pack321_test.go:179: family=cldr delta=false group=0 full=189431 half_raw_scale=273784 quarter_raw_scale=373808 stageCPU=2.504523s
+    zeros3_backlog_pack321_test.go:226: RESULT family=cldr delta=false applied=0 plan=0 full_shadow=189431 raw=8294500 independent_price=853919 half_raw=273784 quarter_raw=373808 half_ind=276089 quarter_ind=371608 actual_pack=184145 actual_alloc=212992
+=== RUN   TestBacklogPack321/cldr/true
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=0 records=56 sample=1 total_raw=4147821 sample_raw=4147821 total_ind=423696 sample_ind=423696 wire=182200 ref_records=7 cpu=545.778ms
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=0 records=56 sample=2 total_raw=4147821 sample_raw=2268146 total_ind=423696 sample_ind=230961 wire=104120 ref_records=4 cpu=1.075621s
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=0 records=56 sample=4 total_raw=4147821 sample_raw=1134447 total_ind=423696 sample_ind=116436 wire=60450 ref_records=2 cpu=188.475ms
+    zeros3_backlog_pack321_test.go:179: family=cldr delta=true group=0 full=182200 half_raw_scale=190407 quarter_raw_scale=221020 stageCPU=1.809874s
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=1 records=3 sample=1 total_raw=19523 sample_raw=19523 total_ind=19811 sample_ind=19811 wire=19807 ref_records=0 cpu=1.058ms
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=1 records=3 sample=2 total_raw=19523 sample_raw=19523 total_ind=19811 sample_ind=19811 wire=19807 ref_records=0 cpu=688µs
+    zeros3_backlog_pack321_test.go:177: family=cldr delta=true group=1 records=3 sample=4 total_raw=19523 sample_raw=16552 total_ind=19811 sample_ind=16744 wire=16768 ref_records=0 cpu=1.333ms
+    zeros3_backlog_pack321_test.go:179: family=cldr delta=true group=1 full=19807 half_raw_scale=19807 quarter_raw_scale=19777 stageCPU=3.079ms
+    zeros3_backlog_pack321_test.go:226: RESULT family=cldr delta=true applied=1 plan=441219 full_shadow=202007 raw=4167344 independent_price=443507 half_raw=210214 quarter_raw=240797 half_ind=210814 quarter_ind=239808 actual_pack=202270 actual_alloc=327680
+--- PASS: TestBacklogPack321 (21.27s)
+    --- PASS: TestBacklogPack321/cert-manager (3.49s)
+        --- PASS: TestBacklogPack321/cert-manager/false (0.88s)
+        --- PASS: TestBacklogPack321/cert-manager/true (2.59s)
+    --- PASS: TestBacklogPack321/gateway (3.53s)
+        --- PASS: TestBacklogPack321/gateway/false (2.51s)
+        --- PASS: TestBacklogPack321/gateway/true (0.93s)
+    --- PASS: TestBacklogPack321/formatjs (9.10s)
+        --- PASS: TestBacklogPack321/formatjs/false (3.58s)
+        --- PASS: TestBacklogPack321/formatjs/true (3.97s)
+    --- PASS: TestBacklogPack321/cldr (5.15s)
+        --- PASS: TestBacklogPack321/cldr/false (2.57s)
+        --- PASS: TestBacklogPack321/cldr/true (2.06s)
+PASS

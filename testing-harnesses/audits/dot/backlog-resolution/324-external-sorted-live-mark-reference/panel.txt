@@ -1,0 +1,5 @@
+=== RUN   TestBacklogSpill324
+    zeros3_backlog_spill324_test.go:457: base=tmpfs current=12714 history=2334 snapshots=4000 chunks=14789 manifests=15048 unlocated_chunks=2008 packs=2 digest_arrays=1465984 results_disk_alloc=1196032 logical_temp_written=3580440 bounded_workspace_approx=106496 build=29.229341ms stock_sweep=11.976752ms spilled_sweep=35.03062ms cursor_reads=4674640 rewinds=6 point_reads=15475 point=9.765814ms
+    zeros3_backlog_spill324_test.go:457: base=workspace-ext4 current=12714 history=2334 snapshots=4000 chunks=14789 manifests=15048 unlocated_chunks=2008 packs=2 digest_arrays=1465984 results_disk_alloc=1196032 logical_temp_written=3580440 bounded_workspace_approx=106496 build=26.995913ms stock_sweep=34.601091ms spilled_sweep=14.278582ms cursor_reads=4674640 rewinds=6 point_reads=15475 point=11.259343ms
+--- PASS: TestBacklogSpill324 (2.61s)
+PASS

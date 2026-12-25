@@ -1,0 +1,25 @@
+=== RUN   TestBacklogImport326
+=== RUN   TestBacklogImport326/workspace-ext4
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=1 stage_batches=64 stage_members=64 stage_records=64 root_batches=64 stage_wall=91.55285ms stage_cpu=12.333ms publish_wall=120.809605ms publish_cpu=27.381ms allocated=397312
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=8 stage_batches=8 stage_members=8 stage_records=64 root_batches=64 stage_wall=15.558001ms stage_cpu=3.248ms publish_wall=149.590661ms publish_cpu=39.858ms allocated=397312
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=32 stage_batches=2 stage_members=2 stage_records=64 root_batches=64 stage_wall=10.682556ms stage_cpu=3.02ms publish_wall=167.075437ms publish_cpu=45.497ms allocated=393216
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=32 stage_batches=2 stage_members=2 stage_records=64 root_batches=64 stage_wall=10.463527ms stage_cpu=3.688ms publish_wall=133.733464ms publish_cpu=33.925ms allocated=393216
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=1 stage_batches=64 stage_members=64 stage_records=64 root_batches=64 stage_wall=88.208082ms stage_cpu=11.471ms publish_wall=146.9168ms publish_cpu=43.041ms allocated=397312
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=8 stage_batches=8 stage_members=8 stage_records=64 root_batches=64 stage_wall=19.842415ms stage_cpu=4.409ms publish_wall=263.505302ms publish_cpu=147.275ms allocated=397312
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=8 stage_batches=8 stage_members=8 stage_records=64 root_batches=64 stage_wall=27.133426ms stage_cpu=9.203ms publish_wall=227.233416ms publish_cpu=112.352ms allocated=393216
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=32 stage_batches=2 stage_members=2 stage_records=64 root_batches=64 stage_wall=14.803523ms stage_cpu=4.765ms publish_wall=218.441733ms publish_cpu=61.91ms allocated=393216
+    zeros3_backlog_import326_test.go:178: mount=workspace-ext4 items=64 width=1 stage_batches=64 stage_members=64 stage_records=64 root_batches=64 stage_wall=88.933616ms stage_cpu=20.433ms publish_wall=162.789096ms publish_cpu=44.654ms allocated=397312
+=== RUN   TestBacklogImport326/tmpfs-64k
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=1 stage_batches=64 stage_members=64 stage_records=70 root_batches=64 stage_wall=7.608553ms stage_cpu=7.681ms publish_wall=26.892665ms publish_cpu=28.169ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=8 stage_batches=8 stage_members=8 stage_records=70 root_batches=64 stage_wall=5.045962ms stage_cpu=5.099ms publish_wall=25.831843ms publish_cpu=25.94ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=32 stage_batches=2 stage_members=2 stage_records=70 root_batches=64 stage_wall=5.226707ms stage_cpu=5.248ms publish_wall=25.13515ms publish_cpu=26.084ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=32 stage_batches=2 stage_members=2 stage_records=70 root_batches=64 stage_wall=7.721955ms stage_cpu=7.755ms publish_wall=25.997603ms publish_cpu=27.145ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=1 stage_batches=64 stage_members=64 stage_records=70 root_batches=64 stage_wall=6.796969ms stage_cpu=6.91ms publish_wall=28.605655ms publish_cpu=30.136ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=8 stage_batches=8 stage_members=8 stage_records=70 root_batches=64 stage_wall=6.088773ms stage_cpu=6.168ms publish_wall=29.158512ms publish_cpu=31.067ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=8 stage_batches=8 stage_members=8 stage_records=70 root_batches=64 stage_wall=5.518016ms stage_cpu=5.545ms publish_wall=28.509237ms publish_cpu=29.652ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=32 stage_batches=2 stage_members=2 stage_records=70 root_batches=64 stage_wall=5.627842ms stage_cpu=5.632ms publish_wall=25.924713ms publish_cpu=27.059ms allocated=4259840
+    zeros3_backlog_import326_test.go:178: mount=tmpfs-64k items=64 width=1 stage_batches=64 stage_members=64 stage_records=70 root_batches=64 stage_wall=8.550174ms stage_cpu=8.908ms publish_wall=26.322671ms publish_cpu=27.027ms allocated=4259840
+--- PASS: TestBacklogImport326 (3.27s)
+    --- PASS: TestBacklogImport326/workspace-ext4 (2.63s)
+    --- PASS: TestBacklogImport326/tmpfs-64k (0.60s)
+PASS

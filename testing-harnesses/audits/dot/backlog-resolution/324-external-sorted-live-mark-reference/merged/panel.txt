@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSpill324
+    zeros3_backlog_spill324_test.go:506: base=tmpfs actual_sorted_merge=8.790309ms cursor_bytes=1193480 rewinds=0 ordinary_bytes=4666120 ordinary_rewinds=6 levels=4
+    zeros3_backlog_spill324_test.go:506: base=tmpfs current=12714 history=2334 snapshots=4000 chunks=14789 manifests=15048 unlocated_chunks=2008 packs=2 digest_arrays=1465984 results_disk_alloc=1196032 logical_temp_written=3580440 bounded_workspace_approx=106496 build=18.369653ms stock_sweep=8.699543ms spilled_sweep=11.47793ms cursor_reads=4666120 rewinds=6 point_reads=15475 point=6.186846ms
+    zeros3_backlog_spill324_test.go:506: base=workspace-ext4 actual_sorted_merge=8.609437ms cursor_bytes=1193480 rewinds=0 ordinary_bytes=4666120 ordinary_rewinds=6 levels=4
+    zeros3_backlog_spill324_test.go:506: base=workspace-ext4 current=12714 history=2334 snapshots=4000 chunks=14789 manifests=15048 unlocated_chunks=2008 packs=2 digest_arrays=1465984 results_disk_alloc=1196032 logical_temp_written=3580440 bounded_workspace_approx=106496 build=72.23591ms stock_sweep=8.001667ms spilled_sweep=18.718499ms cursor_reads=4666120 rewinds=6 point_reads=15475 point=9.314692ms
+--- PASS: TestBacklogSpill324 (1.82s)
+PASS

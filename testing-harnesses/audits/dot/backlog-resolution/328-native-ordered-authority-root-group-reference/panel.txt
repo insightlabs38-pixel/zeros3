@@ -1,0 +1,25 @@
+=== RUN   TestBacklogRoot328
+=== RUN   TestBacklogRoot328/workspace-ext4
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=49.391592ms root_cpu=7.033ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=9.943294ms root_cpu=2.355ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=4.786377ms root_cpu=790µs
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=4.525273ms root_cpu=1.073ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=77.59924ms root_cpu=19.479ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=8.456158ms root_cpu=2.57ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=10.358996ms root_cpu=1.739ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=5.200889ms root_cpu=1.552ms
+    zeros3_backlog_root328_test.go:166: mount=workspace-ext4 items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=45.577554ms root_cpu=6.848ms
+=== RUN   TestBacklogRoot328/tmpfs-64k
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=990.656µs root_cpu=988µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=552.103µs root_cpu=550µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=395.026µs root_cpu=391µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=508.317µs root_cpu=506µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=777.244µs root_cpu=775µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=385.722µs root_cpu=383µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=8 committed=48 rejected=16 first_seq=2 root_group_batches=8 group_members=8 segment_records=56 root_wall=564.553µs root_cpu=562µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=32 committed=48 rejected=16 first_seq=2 root_group_batches=2 group_members=2 segment_records=50 root_wall=551.643µs root_cpu=548µs
+    zeros3_backlog_root328_test.go:166: mount=tmpfs-64k items=64 width=1 committed=48 rejected=16 first_seq=2 root_group_batches=48 group_members=48 segment_records=96 root_wall=956.775µs root_cpu=955µs
+--- PASS: TestBacklogRoot328 (2.28s)
+    --- PASS: TestBacklogRoot328/workspace-ext4 (1.79s)
+    --- PASS: TestBacklogRoot328/tmpfs-64k (0.46s)
+PASS

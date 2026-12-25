@@ -1,0 +1,60 @@
+=== RUN   TestBacklogDict327
+=== RUN   TestBacklogDict327/source
+    zeros3_backlog_dict327_test.go:80: family=source train_bytes=2097152 heldout_bytes=5574809 training_native_chunk_records=30 legacy=15360 cover=32768 selected_train_cpu_like_wall=229.567583ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=none dictionary=0 charge=0 payload=178967 total=178967 raw_blocks=0 enc=425.84232ms dec=7.638082ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=selected dictionary=32768 charge=26152 payload=168103 total=194255 raw_blocks=0 enc=200.811661ms dec=7.326907ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy dictionary=15360 charge=14568 payload=171866 total=186434 raw_blocks=0 enc=160.601702ms dec=8.270844ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=cover dictionary=32768 charge=26152 payload=168103 total=194255 raw_blocks=0 enc=154.721794ms dec=7.617096ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy25-first dictionary=32768 charge=26684 payload=168516 total=195200 raw_blocks=0 enc=168.743461ms dec=7.576824ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy25-last dictionary=32768 charge=26520 payload=168704 total=195224 raw_blocks=0 enc=163.311411ms dec=6.545576ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy50-first dictionary=32768 charge=27246 payload=168684 total=195930 raw_blocks=0 enc=169.585653ms dec=9.015117ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy50-last dictionary=32768 charge=27096 payload=168742 total=195838 raw_blocks=0 enc=178.728093ms dec=7.402322ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy75-first dictionary=32768 charge=27246 payload=168684 total=195930 raw_blocks=0 enc=177.281514ms dec=7.364844ms
+    zeros3_backlog_dict327_test.go:123: family=source variant=legacy75-last dictionary=32768 charge=27096 payload=168742 total=195838 raw_blocks=0 enc=168.957098ms dec=10.481387ms
+=== RUN   TestBacklogDict327/formatjs
+    zeros3_backlog_dict327_test.go:80: family=formatjs train_bytes=277557 heldout_bytes=278661 training_native_chunk_records=4 legacy=2048 cover=32768 selected_train_cpu_like_wall=151.158282ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=none dictionary=0 charge=0 payload=52941 total=52941 raw_blocks=0 enc=144.464816ms dec=2.686069ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=selected dictionary=0 charge=0 payload=52941 total=52941 raw_blocks=0 enc=149.136102ms dec=2.876846ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy dictionary=2048 charge=1358 payload=51580 total=52938 raw_blocks=0 enc=141.22828ms dec=2.757074ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=cover dictionary=32768 charge=10142 payload=43618 total=53760 raw_blocks=0 enc=121.837563ms dec=2.667699ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy25-first dictionary=32768 charge=10430 payload=43381 total=53811 raw_blocks=0 enc=158.320026ms dec=2.288607ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy25-last dictionary=32768 charge=10376 payload=43402 total=53778 raw_blocks=0 enc=131.02557ms dec=2.445575ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy50-first dictionary=32768 charge=10430 payload=43381 total=53811 raw_blocks=0 enc=141.421349ms dec=2.494677ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy50-last dictionary=32768 charge=10376 payload=43402 total=53778 raw_blocks=0 enc=119.690705ms dec=2.528892ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy75-first dictionary=32768 charge=10430 payload=43381 total=53811 raw_blocks=0 enc=132.958914ms dec=2.711652ms
+    zeros3_backlog_dict327_test.go:123: family=formatjs variant=legacy75-last dictionary=32768 charge=10376 payload=43402 total=53778 raw_blocks=0 enc=141.679234ms dec=4.416803ms
+=== RUN   TestBacklogDict327/cldr
+    zeros3_backlog_dict327_test.go:80: family=cldr train_bytes=2097152 heldout_bytes=39883813 training_native_chunk_records=9 legacy=4608 cover=32768 selected_train_cpu_like_wall=101.29872ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=none dictionary=0 charge=0 payload=40000 total=40000 raw_blocks=0 enc=307.136239ms dec=2.054524ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=selected dictionary=32768 charge=8856 payload=33276 total=42132 raw_blocks=0 enc=107.219986ms dec=2.253425ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy dictionary=4608 charge=2348 payload=38235 total=40583 raw_blocks=0 enc=130.345707ms dec=1.862945ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=cover dictionary=32768 charge=8856 payload=33276 total=42132 raw_blocks=0 enc=100.848511ms dec=1.764727ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy25-first dictionary=32768 charge=9178 payload=33498 total=42676 raw_blocks=0 enc=85.884423ms dec=1.945351ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy25-last dictionary=32768 charge=8976 payload=33553 total=42529 raw_blocks=0 enc=82.589481ms dec=4.930106ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy50-first dictionary=32768 charge=9178 payload=33498 total=42676 raw_blocks=0 enc=102.636786ms dec=1.869809ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy50-last dictionary=32768 charge=8976 payload=33553 total=42529 raw_blocks=0 enc=99.575124ms dec=3.555821ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy75-first dictionary=32768 charge=9178 payload=33498 total=42676 raw_blocks=0 enc=75.20364ms dec=1.958348ms
+    zeros3_backlog_dict327_test.go:123: family=cldr variant=legacy75-last dictionary=32768 charge=8976 payload=33553 total=42529 raw_blocks=0 enc=77.888092ms dec=1.729132ms
+=== RUN   TestBacklogDict327/science
+    zeros3_backlog_dict327_test.go:80: family=science train_bytes=2097000 heldout_bytes=2097000 training_native_chunk_records=25 legacy=12800 cover=32768 selected_train_cpu_like_wall=148.621914ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=none dictionary=0 charge=0 payload=244502 total=244502 raw_blocks=0 enc=108.474323ms dec=9.496293ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=selected dictionary=0 charge=0 payload=244502 total=244502 raw_blocks=0 enc=95.377119ms dec=11.032016ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy dictionary=12800 charge=12848 payload=243383 total=256231 raw_blocks=0 enc=106.714707ms dec=11.118458ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=cover dictionary=32768 charge=49442 payload=242518 total=291960 raw_blocks=0 enc=95.208067ms dec=10.553377ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy25-first dictionary=32768 charge=44302 payload=243441 total=287743 raw_blocks=0 enc=99.071691ms dec=11.709212ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy25-last dictionary=32768 charge=44244 payload=242774 total=287018 raw_blocks=0 enc=432.613699ms dec=11.535756ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy50-first dictionary=32768 charge=42846 payload=243480 total=286326 raw_blocks=0 enc=171.662709ms dec=10.337025ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy50-last dictionary=32768 charge=42684 payload=243518 total=286202 raw_blocks=0 enc=97.535322ms dec=10.150323ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy75-first dictionary=32768 charge=42846 payload=243480 total=286326 raw_blocks=0 enc=81.63168ms dec=10.035837ms
+    zeros3_backlog_dict327_test.go:123: family=science variant=legacy75-last dictionary=32768 charge=42684 payload=243518 total=286202 raw_blocks=0 enc=93.755698ms dec=11.714314ms
+=== RUN   TestBacklogDict327/wheel
+    zeros3_backlog_dict327_test.go:80: family=wheel train_bytes=271105 heldout_bytes=260695 training_native_chunk_records=5 legacy=0 cover=0 selected_train_cpu_like_wall=1.376279ms
+    zeros3_backlog_dict327_test.go:123: family=wheel variant=none dictionary=0 charge=0 payload=522104 total=522104 raw_blocks=6 enc=115.950505ms dec=3.804447ms
+    zeros3_backlog_dict327_test.go:123: family=wheel variant=selected dictionary=0 charge=0 payload=522104 total=522104 raw_blocks=6 enc=120.255749ms dec=4.037128ms
+--- PASS: TestBacklogDict327 (8.57s)
+    --- PASS: TestBacklogDict327/source (2.48s)
+    --- PASS: TestBacklogDict327/formatjs (2.10s)
+    --- PASS: TestBacklogDict327/cldr (1.86s)
+    --- PASS: TestBacklogDict327/science (1.87s)
+    --- PASS: TestBacklogDict327/wheel (0.26s)
+PASS

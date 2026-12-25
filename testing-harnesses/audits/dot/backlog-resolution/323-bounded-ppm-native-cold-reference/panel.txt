@@ -1,0 +1,22 @@
+=== RUN   TestBacklogPPM323
+=== RUN   TestBacklogPPM323/source
+    zeros3_backlog_ppm323_test.go:351: family=source primed=false dict_bytes=0 dict_charge=0 native_lzrc=76563 native_enc=108.375737ms native_dec=3.126235ms ppm3=77247 ppm3_enc=96.097136ms ppm3_dec=94.439282ms ppm3_contexts=10062 ppm3_alloc=9158480 ppm5=74878 ppm5_enc=180.903678ms ppm5_dec=180.558823ms ppm5_contexts=52443 ppm5_alloc=35656064
+    zeros3_backlog_ppm323_test.go:351: family=source primed=true dict_bytes=32768 dict_charge=26362 native_lzrc=95080 native_enc=111.607708ms native_dec=2.79846ms ppm3=99001 ppm3_enc=111.180955ms ppm3_dec=136.59023ms ppm3_contexts=11961 ppm3_alloc=10491376 ppm5=94035 ppm5_enc=269.411222ms ppm5_dec=333.924401ms ppm5_contexts=66183 ppm5_alloc=61881792
+=== RUN   TestBacklogPPM323/formatjs
+    zeros3_backlog_ppm323_test.go:351: family=formatjs primed=false dict_bytes=0 dict_charge=0 native_lzrc=27011 native_enc=457.252649ms native_dec=2.430551ms ppm3=31477 ppm3_enc=45.603497ms ppm3_dec=38.658247ms ppm3_contexts=4421 ppm3_alloc=2218768 ppm5=27710 ppm5_enc=102.590258ms ppm5_dec=84.318307ms ppm5_contexts=17134 ppm5_alloc=7124976
+    zeros3_backlog_ppm323_test.go:351: family=formatjs primed=true dict_bytes=32768 dict_charge=10894 native_lzrc=32347 native_enc=84.183837ms native_dec=1.316183ms ppm3=40890 ppm3_enc=57.132998ms ppm3_dec=60.887604ms ppm3_contexts=5332 ppm3_alloc=3521120 ppm5=36130 ppm5_enc=99.425134ms ppm5_dec=116.457826ms ppm5_contexts=21561 ppm5_alloc=11197424
+=== RUN   TestBacklogPPM323/cldr-json
+    zeros3_backlog_ppm323_test.go:351: family=cldr-json primed=false dict_bytes=0 dict_charge=0 native_lzrc=16566 native_enc=39.627511ms native_dec=1.052683ms ppm3=29224 ppm3_enc=37.243703ms ppm3_dec=36.288521ms ppm3_contexts=4608 ppm3_alloc=2810832 ppm5=26903 ppm5_enc=56.984713ms ppm5_dec=54.37317ms ppm5_contexts=16733 ppm5_alloc=8401424
+    zeros3_backlog_ppm323_test.go:351: family=cldr-json primed=true dict_bytes=32768 dict_charge=8346 native_lzrc=21511 native_enc=42.269795ms native_dec=1.520672ms ppm3=36619 ppm3_enc=66.281696ms ppm3_dec=76.034117ms ppm3_contexts=6626 ppm3_alloc=4254528 ppm5=33530 ppm5_enc=87.855205ms ppm5_dec=99.618337ms ppm5_contexts=24607 ppm5_alloc=12860192
+=== RUN   TestBacklogPPM323/scientific
+    zeros3_backlog_ppm323_test.go:351: family=scientific primed=false dict_bytes=0 dict_charge=0 native_lzrc=123048 native_enc=73.691459ms native_dec=5.263709ms ppm3=158162 ppm3_enc=189.548317ms ppm3_dec=252.598074ms ppm3_contexts=49409 ppm3_alloc=38794064 ppm5=158333 ppm5_enc=919.553912ms ppm5_dec=379.164366ms ppm5_contexts=114945 ppm5_alloc=98249488
+    zeros3_backlog_ppm323_test.go:351: family=scientific primed=true dict_bytes=32768 dict_charge=43296 native_lzrc=165378 native_enc=58.548112ms native_dec=5.639731ms ppm3=195538 ppm3_enc=237.373546ms ppm3_dec=950.098407ms ppm3_contexts=49409 ppm3_alloc=40355648 ppm5=195645 ppm5_enc=455.924617ms ppm5_dec=463.587028ms ppm5_contexts=114945 ppm5_alloc=99945504
+=== RUN   TestBacklogPPM323/compressed-wheel
+    zeros3_backlog_ppm323_test.go:351: family=compressed-wheel primed=false dict_bytes=0 dict_charge=0 native_lzrc=259954 native_enc=76.108954ms native_dec=5.024147ms ppm3=262144 ppm3_enc=334.099437ms ppm3_dec=392.322528ms ppm3_contexts=49409 ppm3_alloc=40848288 ppm5=262144 ppm5_enc=1.088822691s ppm5_dec=609.407063ms ppm5_contexts=114945 ppm5_alloc=100476480
+--- PASS: TestBacklogPPM323 (11.24s)
+    --- PASS: TestBacklogPPM323/source (2.42s)
+    --- PASS: TestBacklogPPM323/formatjs (1.31s)
+    --- PASS: TestBacklogPPM323/cldr-json (0.85s)
+    --- PASS: TestBacklogPPM323/scientific (4.09s)
+    --- PASS: TestBacklogPPM323/compressed-wheel (2.58s)
+PASS

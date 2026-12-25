@@ -1,0 +1,59 @@
+=== RUN   TestBacklogTrial330
+=== RUN   TestBacklogTrial330/source
+    zeros3_backlog_trial330_test.go:84: family=source base=0 loc=0 actual6=14687 actual1=14708 encode6=15.248872ms encode1=5.446043ms
+    zeros3_backlog_trial330_test.go:84: family=source base=0 loc=16 actual6=15631 actual1=15631 encode6=10.510208ms encode1=7.59029ms
+    zeros3_backlog_trial330_test.go:84: family=source base=0 loc=32 actual6=17445 actual1=17450 encode6=14.331582ms encode1=7.773667ms
+    zeros3_backlog_trial330_test.go:84: family=source base=0 loc=64 actual6=20404 actual1=20404 encode6=11.090514ms encode1=19.60595ms
+    zeros3_backlog_trial330_test.go:84: family=source base=0 loc=128 actual6=22951 actual1=22956 encode6=13.42282ms encode1=11.064305ms
+    zeros3_backlog_trial330_test.go:84: family=source base=1 loc=0 actual6=28082 actual1=28104 encode6=21.91054ms encode1=11.705743ms
+    zeros3_backlog_trial330_test.go:84: family=source base=1 loc=16 actual6=28519 actual1=28519 encode6=18.24486ms encode1=11.532201ms
+    zeros3_backlog_trial330_test.go:84: family=source base=1 loc=32 actual6=29028 actual1=29028 encode6=29.153245ms encode1=21.805777ms
+    zeros3_backlog_trial330_test.go:84: family=source base=1 loc=64 actual6=30327 actual1=30327 encode6=17.147529ms encode1=15.523046ms
+    zeros3_backlog_trial330_test.go:84: family=source base=1 loc=128 actual6=31917 actual1=31884 encode6=30.751107ms encode1=20.069731ms
+    zeros3_backlog_trial330_test.go:111: family=source top=1 best6=14687 best_after_cheap=14687 regret_bytes=0 full_trial_encoder_wall=181.811277ms all_cheap_plus_reencode=142.419158ms
+    zeros3_backlog_trial330_test.go:111: family=source top=2 best6=14687 best_after_cheap=14687 regret_bytes=0 full_trial_encoder_wall=181.811277ms all_cheap_plus_reencode=182.152515ms
+    zeros3_backlog_trial330_test.go:111: family=source top=3 best6=14687 best_after_cheap=14687 regret_bytes=0 full_trial_encoder_wall=181.811277ms all_cheap_plus_reencode=160.261004ms
+=== RUN   TestBacklogTrial330/elf
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=0 loc=0 actual6=303830 actual1=308933 encode6=295.9356ms encode1=255.235478ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=0 loc=16 actual6=259907 actual1=261322 encode6=1.380346375s encode1=315.161186ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=0 loc=32 actual6=236442 actual1=237643 encode6=354.355233ms encode1=259.105105ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=0 loc=64 actual6=292092 actual1=292092 encode6=292.793908ms encode1=457.822041ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=0 loc=128 actual6=298184 actual1=298184 encode6=260.209099ms encode1=272.016939ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=1 loc=0 actual6=263517 actual1=264528 encode6=395.44854ms encode1=320.013046ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=1 loc=16 actual6=236117 actual1=238166 encode6=1.942785551s encode1=235.544188ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=1 loc=32 actual6=191938 actual1=190788 encode6=302.071822ms encode1=313.488214ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=1 loc=64 actual6=278221 actual1=278597 encode6=1.798494946s encode1=333.428897ms
+    zeros3_backlog_trial330_test.go:84: family=elf-type base=1 loc=128 actual6=278579 actual1=277322 encode6=326.874168ms encode1=296.65875ms
+    zeros3_backlog_trial330_test.go:111: family=elf-type top=1 best6=191938 best_after_cheap=191938 regret_bytes=0 full_trial_encoder_wall=7.349315242s all_cheap_plus_reencode=3.330696727s
+    zeros3_backlog_trial330_test.go:111: family=elf-type top=2 best6=191938 best_after_cheap=191938 regret_bytes=0 full_trial_encoder_wall=7.349315242s all_cheap_plus_reencode=4.919099364s
+    zeros3_backlog_trial330_test.go:111: family=elf-type top=3 best6=191938 best_after_cheap=191938 regret_bytes=0 full_trial_encoder_wall=7.349315242s all_cheap_plus_reencode=3.863537943s
+=== RUN   TestBacklogTrial330/gateway
+    zeros3_backlog_trial330_test.go:84: family=gateway base=0 loc=0 actual6=32513 actual1=35714 encode6=33.89173ms encode1=21.041796ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=0 loc=16 actual6=32602 actual1=36786 encode6=23.324483ms encode1=19.85978ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=0 loc=32 actual6=39584 actual1=41744 encode6=26.676705ms encode1=30.870198ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=0 loc=64 actual6=38990 actual1=39078 encode6=42.656832ms encode1=44.113501ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=0 loc=128 actual6=41188 actual1=40713 encode6=53.852098ms encode1=44.857581ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=1 loc=0 actual6=14043 actual1=14966 encode6=9.408163ms encode1=6.782403ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=1 loc=16 actual6=14034 actual1=14960 encode6=6.775572ms encode1=6.6619ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=1 loc=32 actual6=14311 actual1=15444 encode6=9.294201ms encode1=7.840521ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=1 loc=64 actual6=15109 actual1=15312 encode6=14.020888ms encode1=11.002285ms
+    zeros3_backlog_trial330_test.go:84: family=gateway base=1 loc=128 actual6=16890 actual1=16942 encode6=15.564685ms encode1=17.074675ms
+    zeros3_backlog_trial330_test.go:111: family=gateway top=1 best6=14034 best_after_cheap=14034 regret_bytes=0 full_trial_encoder_wall=235.465357ms all_cheap_plus_reencode=218.051962ms
+    zeros3_backlog_trial330_test.go:111: family=gateway top=2 best6=14034 best_after_cheap=14034 regret_bytes=0 full_trial_encoder_wall=235.465357ms all_cheap_plus_reencode=228.114498ms
+    zeros3_backlog_trial330_test.go:111: family=gateway top=3 best6=14034 best_after_cheap=14034 regret_bytes=0 full_trial_encoder_wall=235.465357ms all_cheap_plus_reencode=245.120898ms
+=== RUN   TestBacklogTrial330/cldr
+    zeros3_backlog_trial330_test.go:181: paired paths=504 source=49221b19e83a4a8c9e541a9643b591e7f37b0ffd7a2ad3db7c9c0abc3d57a2ed target=98a15abbb8029161047d05adeac826078ab2062e02fc78b6548f2366ae332f04
+    zeros3_backlog_trial330_test.go:84: family=cldr base=0 loc=0 actual6=25129 actual1=27858 encode6=32.961645ms encode1=21.440977ms
+    zeros3_backlog_trial330_test.go:84: family=cldr base=0 loc=16 actual6=27615 actual1=30604 encode6=17.973292ms encode1=15.579692ms
+    zeros3_backlog_trial330_test.go:84: family=cldr base=0 loc=32 actual6=30540 actual1=31159 encode6=20.851538ms encode1=21.650014ms
+    zeros3_backlog_trial330_test.go:84: family=cldr base=0 loc=64 actual6=27738 actual1=27738 encode6=26.855745ms encode1=20.583593ms
+    zeros3_backlog_trial330_test.go:84: family=cldr base=0 loc=128 actual6=26266 actual1=26266 encode6=40.608782ms encode1=29.891399ms
+    zeros3_backlog_trial330_test.go:111: family=cldr top=1 best6=25129 best_after_cheap=26266 regret_bytes=1137 full_trial_encoder_wall=139.251002ms all_cheap_plus_reencode=146.014786ms
+    zeros3_backlog_trial330_test.go:111: family=cldr top=2 best6=25129 best_after_cheap=26266 regret_bytes=1137 full_trial_encoder_wall=139.251002ms all_cheap_plus_reencode=168.058212ms
+    zeros3_backlog_trial330_test.go:111: family=cldr top=3 best6=25129 best_after_cheap=25129 regret_bytes=0 full_trial_encoder_wall=139.251002ms all_cheap_plus_reencode=194.34445ms
+--- PASS: TestBacklogTrial330 (24.92s)
+    --- PASS: TestBacklogTrial330/source (2.63s)
+    --- PASS: TestBacklogTrial330/elf (18.69s)
+    --- PASS: TestBacklogTrial330/gateway (1.26s)
+    --- PASS: TestBacklogTrial330/cldr (2.33s)
+PASS
