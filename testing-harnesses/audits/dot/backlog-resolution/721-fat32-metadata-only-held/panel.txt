@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeFAT721
+=== RUN   TestBacklogNativeFAT721/A
+    zeros3_backlog_fat721_test.go:258: /tmp/zs-fat721-runtime/fs/__init__.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+          __import__("pkg_resources").declare_namespace(__name__)  # type: ignore
+        independent PyFatFS + mirrored FAT, allocated chain, directory/file path and full SHA checks PASS 673 334 15513
+        
+    zeros3_backlog_fat721_test.go:265: fat721 family=A files=673 dirs=334 logical_image=314572800 original=60718647 meta=1531904 shared=57204736 copied=3513911 native_disk_delta=3350528 wall=1.236462281s sha=5bb2ca834930a40d10f3bf8c6b3d3c34d5f4d6d6b6a28260bb8ae6da1f0b3825
+=== RUN   TestBacklogNativeFAT721/B
+    zeros3_backlog_fat721_test.go:258: /tmp/zs-fat721-runtime/fs/__init__.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+          __import__("pkg_resources").declare_namespace(__name__)  # type: ignore
+        independent PyFatFS + mirrored FAT, allocated chain, directory/file path and full SHA checks PASS 541 263 15415
+        
+    zeros3_backlog_fat721_test.go:265: fat721 family=B files=541 dirs=263 logical_image=314572800 original=60758503 meta=1232896 shared=57614336 copied=3144167 native_disk_delta=3436544 wall=261.786168ms sha=e55e0f75139c47df6d1c557b5ce14c7dbcef2890673c65f8d97be9745bc45032
+--- PASS: TestBacklogNativeFAT721 (25.35s)
+    --- PASS: TestBacklogNativeFAT721/A (14.60s)
+    --- PASS: TestBacklogNativeFAT721/B (10.75s)
+PASS

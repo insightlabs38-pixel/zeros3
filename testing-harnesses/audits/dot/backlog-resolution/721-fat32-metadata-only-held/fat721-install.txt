@@ -1,0 +1,20 @@
+WARNING: The directory '/home/agent/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Collecting pyfatfs==1.1.0
+  Downloading pyfatfs-1.1.0-py3-none-any.whl.metadata (7.8 kB)
+Collecting fs~=2.4 (from pyfatfs==1.1.0)
+  Downloading fs-2.4.16-py2.py3-none-any.whl.metadata (6.3 kB)
+Collecting appdirs~=1.4.3 (from fs~=2.4->pyfatfs==1.1.0)
+  Downloading appdirs-1.4.4-py2.py3-none-any.whl.metadata (9.0 kB)
+Collecting setuptools (from fs~=2.4->pyfatfs==1.1.0)
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting six~=1.10 (from fs~=2.4->pyfatfs==1.1.0)
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Downloading pyfatfs-1.1.0-py3-none-any.whl (37 kB)
+Downloading fs-2.4.16-py2.py3-none-any.whl (135 kB)
+Downloading appdirs-1.4.4-py2.py3-none-any.whl (9.6 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 9.0 MB/s  0:00:00
+Installing collected packages: appdirs, six, setuptools, fs, pyfatfs
+
+Successfully installed appdirs-1.4.4 fs-2.4.16 pyfatfs-1.1.0 setuptools-84.2.1 six-1.17.0
