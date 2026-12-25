@@ -1,10 +1,10 @@
 package main
 
 // DF182 lab. Copy to zeros3_df182lab_test.go in a worktree of the pin and of the candidate, build a test binary of each and
-// run it with DF182LAB=scopes|hot|stores|real. It uses only what both have; snapshots go through the server's handler. One JSON line
+// run it with DF182LAB=scopes|hot|stores|real|pairs. It uses only what both have; snapshots go through the server's handler. One JSON line
 // per measurement. Every generation is compared, entry by entry, with a model kept beside the store.
 //
-//	real: DF182TREES=dir:dir... (releases of one tree) DF182DEPTH=1 (directories below it that are scopes of their own) DF182MAXSCOPES=n
+//	real: DF182TREES=dir:dir... (releases of one tree) DF182DEPTH=1 (directories below it that are scopes of their own) DF182MAXSCOPES=n DF182PAUSE=s (before snapshots)
 //	DF182DIR=tmp DF182SIZES=30000:1000:20 (keys per scope) DF182GEN=n DF182CHANGE=permille DF182NAMES=file (keys from a list)
 
 import (
@@ -255,6 +255,8 @@ func TestDF182Lab(t *testing.T) {
 		mustOK(t, s.Close())
 	case "real":
 		labReal(t, dir, rng)
+	case "pairs":
+		labPairs(t, dir, rng, names)
 	case "hot": // a small busy scope beside large quiet ones: what its commits write
 		s := b4OpenMaint(t, dir)
 		for _, sc := range scopes {
@@ -329,6 +331,62 @@ func TestDF182Lab(t *testing.T) {
 				os.RemoveAll(filepath.Join(dir, e.Name()))
 			}
 		}
+	}
+}
+
+// labPairs (the candidate only) takes the same scopes alternately in a store with catalogs and in one without, in one process:
+// creating files costs what the file system's state makes it cost, which differs between processes. Keys: DF182NAMES, scopes: DF182DEPTH.
+func labPairs(t *testing.T, dir string, rng *rand.Rand, names []string) {
+	var ss [2]*Store
+	for i, mode := range []string{"off", "on"} {
+		t.Setenv("ZEROS3_SNAPSHOT_CATALOGS", mode)
+		ss[i] = b4OpenMaint(t, filepath.Join(dir, mode))
+		mustOK(t, ss[i].CreateBucket("b"))
+		labFill(t, ss[i], &labScope{bucket: "b", etag: map[string]string{}}, names, 0)
+	}
+	depth := labEnv("DF182DEPTH", 4)
+	count := map[string]int{}
+	for _, k := range names {
+		if p := strings.Split(k, "/"); len(p) > depth {
+			count[strings.Join(p[:depth], "/")]++
+		}
+	}
+	for g := range labEnv("DF182GEN", 5) {
+		if g > 0 {
+			var ch []string
+			for range len(names) / 50 {
+				ch = append(ch, names[rng.IntN(len(names))])
+			}
+			slices.Sort(ch)
+			for i := range ss {
+				labFill(t, ss[i], &labScope{bucket: "b", etag: map[string]string{}}, slices.Compact(ch), g)
+			}
+		}
+		var cpu, ms, wr [2][2]float64 // small or not, store
+		var n [2]int
+		for j, x := range slices.Sorted(maps.Keys(count)) {
+			big := 0
+			if count[x] >= 32 {
+				big = 1
+			}
+			n[big]++
+			for k := range 2 {
+				i := (j + k) % 2
+				a := labNow()
+				labSnap(t, ss[i], "b", x)
+				b := labNow()
+				cpu[big][i] += float64((b.cpu - a.cpu).Microseconds()) / 1000
+				ms[big][i] += float64(b.at.Sub(a.at).Microseconds()) / 1000
+				wr[big][i] += float64(b.wr-a.wr) / 1000
+			}
+		}
+		for big, name := range []string{"below 32", "from 32"} {
+			fmt.Printf("gen %d scopes %-8s %4d: cpu ms off %.1f on %.1f | ms off %.1f on %.1f | written kB off %.0f on %.0f\n", g, name, n[big],
+				cpu[big][0], cpu[big][1], ms[big][0], ms[big][1], wr[big][0], wr[big][1])
+		}
+	}
+	for i := range ss {
+		mustOK(t, ss[i].Close())
 	}
 }
 
@@ -441,6 +499,7 @@ func labReal(t *testing.T, dir string, rng *rand.Rand) {
 			}
 			return map[string]any{"gen": g, "objects": len(put), "bytes": bytes, "deleted": gone, "keys": len(state)}
 		})
+		time.Sleep(time.Duration(labEnv("DF182PAUSE", 0)) * time.Second)
 		labRun("whole", func() map[string]any {
 			whole = append(whole, snap{labSnap(t, s, "b", "").SnapshotID, "", maps.Clone(state)})
 			return map[string]any{"gen": g}

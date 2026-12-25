@@ -1,0 +1,24 @@
+Lab mode `pairs`, Node.js v20.10.0's names, scopes: directories of depth 4. Two stores in one process, one without catalogs (off) and one with (on),
+take the same scopes alternately; 2% of the keys change between generations. Two runs. This was made after set 1 had shown the candidate's part snapshots
+of H3 at 2.8 times the pin's CPU. The profile put that into openat, whose cost follows the state of the file system: 0.35 ms or next to nothing per file in
+different processes, for the same number of files. A pause of 8 s before the snapshots changed nothing in either arm.
+gen 0 scopes below 32  428: cpu ms off 400.5 on 403.6 | ms off 559.6 on 564.8 | written kB off 880 on 880
+gen 0 scopes from 32    81: cpu ms off 91.3 on 127.5 | ms off 126.3 on 189.2 | written kB off 3774 on 1308
+gen 1 scopes below 32  428: cpu ms off 342.8 on 348.4 | ms off 481.5 on 481.2 | written kB off 880 on 880
+gen 1 scopes from 32    81: cpu ms off 89.8 on 115.7 | ms off 118.2 on 159.1 | written kB off 3774 on 431
+gen 2 scopes below 32  428: cpu ms off 331.5 on 332.6 | ms off 476.8 on 487.4 | written kB off 880 on 880
+gen 2 scopes from 32    81: cpu ms off 80.1 on 99.8 | ms off 115.3 on 147.5 | written kB off 3774 on 446
+gen 3 scopes below 32  428: cpu ms off 332.7 on 331.4 | ms off 496.7 on 510.6 | written kB off 880 on 880
+gen 3 scopes from 32    81: cpu ms off 80.7 on 108.4 | ms off 120.7 on 165.9 | written kB off 3774 on 471
+gen 4 scopes below 32  428: cpu ms off 235.6 on 243.0 | ms off 383.4 on 390.7 | written kB off 880 on 880
+gen 4 scopes from 32    81: cpu ms off 67.6 on 86.8 | ms off 100.8 on 132.0 | written kB off 3774 on 446
+gen 0 scopes below 32  428: cpu ms off 393.9 on 390.9 | ms off 545.9 on 557.4 | written kB off 880 on 880
+gen 0 scopes from 32    81: cpu ms off 92.7 on 135.2 | ms off 139.4 on 182.5 | written kB off 3774 on 1308
+gen 1 scopes below 32  428: cpu ms off 304.1 on 310.1 | ms off 434.4 on 446.0 | written kB off 880 on 880
+gen 1 scopes from 32    81: cpu ms off 89.8 on 89.4 | ms off 110.2 on 127.7 | written kB off 3774 on 431
+gen 2 scopes below 32  428: cpu ms off 311.5 on 315.6 | ms off 460.4 on 461.2 | written kB off 880 on 880
+gen 2 scopes from 32    81: cpu ms off 88.7 on 95.0 | ms off 115.8 on 140.7 | written kB off 3774 on 446
+gen 3 scopes below 32  428: cpu ms off 283.7 on 282.2 | ms off 446.0 on 439.2 | written kB off 880 on 880
+gen 3 scopes from 32    81: cpu ms off 71.1 on 104.0 | ms off 113.1 on 144.1 | written kB off 3774 on 471
+gen 4 scopes below 32  428: cpu ms off 211.8 on 217.2 | ms off 328.7 on 332.0 | written kB off 880 on 880
+gen 4 scopes from 32    81: cpu ms off 60.6 on 94.9 | ms off 87.7 on 121.1 | written kB off 3774 on 446

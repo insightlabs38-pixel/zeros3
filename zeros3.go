@@ -197344,7 +197344,14 @@ func (n *ftNode) rows() []ftRow {
 func (n *ftNode) of() *ftMapKind { return cmp.Or(n.kind, ftTreeMap) }
 
 func (n *ftNode) encode() []byte {
-	b := make([]byte, ftNodeHeader, 16<<10)
+	size := ftNodeHeader + 40*len(n.kids)
+	for i := range n.keys {
+		size += len(n.keys[i]) + 6
+	}
+	for i := range n.vals {
+		size += len(n.vals[i])
+	}
+	b := make([]byte, ftNodeHeader, size)
 	copy(b, n.of().magic)
 	b[4] = byte(n.level)
 	binary.LittleEndian.PutUint32(b[8:], uint32(len(n.keys)))
@@ -220829,14 +220836,16 @@ type snapRow struct {
 
 // encode returns the row's value: flags | manifest UUID | manifest SHA-256 | uvarint size | ETag (16 bytes with
 // snapEtagHex, else uvarint length and text) | content type.
-func (r *snapRow) encode() []byte {
-	b := make([]byte, 0, 80+len(r.ctype))
+func (r *snapRow) encode() []byte { return r.append(make([]byte, 0, 80+len(r.ctype))) }
+
+func (r *snapRow) append(b []byte) []byte {
+	at := len(b)
 	b = append(b, 0)
 	b = append(b, r.man[:]...)
 	b = append(b, r.sha[:]...)
 	b = binary.AppendUvarint(b, uint64(r.size))
 	if e, ok := snapEtag16(r.etag); ok {
-		b[0] = snapEtagHex
+		b[at] = snapEtagHex
 		b = append(b, e[:]...)
 	} else {
 		b = binary.AppendUvarint(b, uint64(len(r.etag)))
@@ -220880,6 +220889,12 @@ func snapDecodeRow(v []byte) (r snapRow, err error) {
 	return r, nil
 }
 
+// snapRowSize is the object size a valid row records.
+func snapRowSize(v []byte) int64 {
+	n, _ := binary.Uvarint(v[49:])
+	return int64(n)
+}
+
 func snapCheckRow(k string, v []byte) error {
 	if !snapKeyOK(k) {
 		return fmt.Errorf("%w: catalog key", errSnapshotCorrupt)
@@ -220896,13 +220911,18 @@ func (r *snapRow) entry(key string) snapshotEntryV1 {
 	return snapshotEntryV1{Key: key, ManifestUUID: r.uuid(), ManifestSHA256: hex.EncodeToString(r.sha[:]), Size: r.size, ETag: r.etag, ContentType: r.ctype}
 }
 
-// snapRowOf is the row of an object; ok is false if a catalog cannot hold it exactly.
-func snapRowOf(key, uuid string, sha [32]byte, size int64, etag, ctype string) (row ftRow, ok bool) {
+// snapRowOf is the row of an object, its value appended to *buf; ok is false if a catalog cannot hold it exactly.
+func snapRowOf(buf *[]byte, key, uuid string, sha [32]byte, size int64, etag, ctype string) (row ftRow, ok bool) {
 	r := snapRow{sha: sha, size: size, etag: etag, ctype: ctype}
 	if r.man, ok = nsParseUUID(uuid); !ok || size < 0 || !snapKeyOK(key) || !utf8.ValidString(etag) || !utf8.ValidString(ctype) {
 		return row, false
 	}
-	row = ftRow{key, r.encode()}
+	if cap(*buf)-len(*buf) < 80+len(etag)+len(ctype) { // the values of many rows share an allocation
+		*buf = make([]byte, 0, max(32<<10, 80+len(etag)+len(ctype)))
+	}
+	at := len(*buf)
+	*buf = r.append(*buf)
+	row = ftRow{key, (*buf)[at:len(*buf):len(*buf)]}
 	return row, len(key)+len(row.val) <= snapCatRowMax
 }
 
@@ -221290,9 +221310,8 @@ func (s *Store) snapCommit(d snapshotDescriptorV1, base *snapCatalog, rows []ftR
 				return true
 			}
 			if had {
-				o, _ := snapDecodeRow(old)
 				c.objects--
-				c.bytes -= o.size
+				c.bytes -= snapRowSize(old)
 			}
 			return false
 		})
@@ -221302,9 +221321,8 @@ func (s *Store) snapCommit(d snapshotDescriptorV1, base *snapCatalog, rows []ftR
 	}
 	for _, r := range rows {
 		if size += int64(len(r.key) + len(r.val)); r.val != nil {
-			n, _ := snapDecodeRow(r.val)
 			c.objects++
-			c.bytes += n.size
+			c.bytes += snapRowSize(r.val)
 		}
 	}
 	if c.objects > maxSnapshotEntries {
@@ -221348,10 +221366,11 @@ func (s *Store) snapshotForm(d snapshotDescriptorV1, frame []byte) (data []byte,
 		return asFrame()
 	}
 	rows := make([]ftRow, len(d.Entries))
+	var buf []byte
 	for i := range d.Entries {
 		e := &d.Entries[i]
 		sum, err := decodeHexSHA256(e.ManifestSHA256)
-		row, ok := snapRowOf(e.Key, e.ManifestUUID, sum, e.Size, e.ETag, e.ContentType)
+		row, ok := snapRowOf(&buf, e.Key, e.ManifestUUID, sum, e.Size, e.ETag, e.ContentType)
 		if err != nil || !ok || e.ManifestSHA256 != hex.EncodeToString(sum[:]) {
 			return asFrame()
 		}
@@ -221471,8 +221490,9 @@ func (s *Store) snapScopeRows(v *nsView[*objectEntry], lo string, skip int) (row
 		return nil, objs, err
 	}
 	rows = make([]ftRow, len(objs))
+	var buf []byte
 	for i, o := range objs {
-		row, ok := snapRowOf(o.k, o.v.manifestUUID, o.v.manifestSHA256, o.v.size, o.v.etag, o.v.contentType)
+		row, ok := snapRowOf(&buf, o.k, o.v.manifestUUID, o.v.manifestSHA256, o.v.size, o.v.etag, o.v.contentType)
 		if !ok {
 			return nil, objs, nil
 		}
@@ -221488,6 +221508,7 @@ func (s *Store) snapChanged(v *nsView[*objectEntry], skip int, changed map[strin
 	for _, l := range v.layers {
 		at.objLayers = append(at.objLayers, l.blocks)
 	}
+	var buf []byte
 	for _, ck := range slices.Sorted(maps.Keys(changed)) {
 		e, err := at.object(ck)
 		if err != nil {
@@ -221495,7 +221516,7 @@ func (s *Store) snapChanged(v *nsView[*objectEntry], skip int, changed map[strin
 		}
 		row := ftRow{key: ck[skip:]}
 		if e != nil {
-			if row, ok = snapRowOf(row.key, e.manifestUUID, e.manifestSHA256, e.size, e.etag, e.contentType); !ok {
+			if row, ok = snapRowOf(&buf, row.key, e.manifestUUID, e.manifestSHA256, e.size, e.etag, e.contentType); !ok {
 				return nil, false, nil
 			}
 		} else if !snapKeyOK(row.key) {

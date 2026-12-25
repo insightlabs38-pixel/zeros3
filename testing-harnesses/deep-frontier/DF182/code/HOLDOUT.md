@@ -22,3 +22,14 @@ Every snapshot is compared, key by key with ETags, with a model at the end, at t
 4. Bytes received by the second server for a transfer, less the chunks of new content: at most 0.3. 5. Lookup p50: at most 0.1.
 6. H3: no worse than 1.1 times the pin in CPU and bytes written (its scopes are mostly below the 32 objects of a catalog).
 7. PUTs: CPU within the A/A spread or 3%. 8. The first snapshot of a scope may cost up to 2.5 times the pin's CPU.
+
+## Set 2 (written after set 1, before its inputs were fetched)
+
+Set 1 (raw/holdout1.txt) led to one change of the engine: rows and nodes take less memory when a map is made from all rows. It also showed
+that file creation costs what the file system's state makes it cost, so many small scopes are compared in pairs in one process (lab mode `pairs`).
+
+- K1 Linux 6.6.1, 6.6.2, 6.6.3 (cdn.kernel.org), top-level directories as parts. K2 CPython 3.12.0 to 3.12.4 (python.org), the same.
+- K3 the names of Linux 6.6.1, directories of depth 3 as scopes, mode `pairs`.
+
+Expected: 1 to 5 and 7 as above for K1 and K2, except CPU of a later snapshot of K2 (some 4500 objects), at most 0.8; the first snapshot at most 2.0 times
+the pin's CPU. K3: at most 1.1 times the CPU over all scopes, at most 0.5 of the bytes. Rounds: two for K1 (large), three for K2, two runs for K3.
