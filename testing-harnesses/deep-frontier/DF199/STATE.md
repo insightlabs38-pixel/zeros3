@@ -5,11 +5,12 @@
 - Baseline pin: research/next 4493ff8df4b14060fd37820a410437efd07f589e (DF192_COMPLETE DF193_COMPLETE DF194_COMPLETE DF195_COMPLETE
   DF192_DF193_DF194_DF195_INTEGRATED, all leases released), engine blob e687561ede6df4cdab74ffe2b3c47e942ab2922c.
 - Predecessor slot DF195: COMPLETE, released, published at the pin. No recovery needed.
-- Scope: **authoring file trees through a running server from bytes of any root.** Gap on the pin: objects and volumes are written online, trees only
-  by the offline CLI or a FUSE mount on the server's machine; `compose` has no way into a tree (DF163's table: "no"), and a client elsewhere has to stop the server.
-  Built here, section 16zs: `POST /_zeros3/v1/tree` = one atomic generation from a list of changes whose bytes are ranges of objects, versions, snapshots, volumes,
-  tree files, uploaded chunks or literals, by reference where a chunk exists; `GET` lists; `zeros3 tree ... -endpoint`, with `tree sync -endpoint`. Same operations offline.
-- Compared and not taken: volumes out of ranges (writer sessions exist); tree directory to objects (flat MD5/SHA-256 force a full read; `compose` does single files).
-- Invariants: result equal to the offline path's bytes and attributes; all or none; `expect`; no store format, feature or root kind; sources held until the commit.
-- Baselines: offline `tree sync`/`import` (server stopped), local store + `transfer`, mount on the server's machine.
-- Seam: section 16zs, discovery field `tree_edit`; owner scope checks by `ownTree`. Nothing persistent.
+- **Collision resolved:** DF197 claimed online writing and syncing of trees (87c323b3, 22:23Z) before this slot's scope commit (22:25Z). The route, the client and the sync of the earlier
+  commit "trees changed through a server" are withdrawn here; DF197 keeps section 16zs, `/_zeros3/v1/tree/`, `tree -endpoint`, `put` and `chunks`.
+- Scope: **`compose` into every kind of root.** On the pin its only result is an object; nothing makes a tree file, a directory or a part of a volume out of what other roots hold
+  (DF163's table: "no"; object to volume whole and offline). Built here, section 16zu: `compose` with `into` a tree path or a volume offset, as one generation, by reference where a chunk
+  exists; whole prefixes, snapshots and directories into a tree; the same as operations (`compose`, `ranges`, `from`) of a tree batch.
+- Compared and not taken: tree directory to objects (flat MD5/SHA-256 force a full read; `compose` does single files); a universal writable alias.
+- Invariants: bytes equal to a copy through the client; all or none; `expect`; sources resolved once and held until the commit; the result depends on none of them; no format, feature or root kind.
+- Baselines: download and offline write, `volume import-object` (offline), compose to an object, mount.
+- Seam: `FileTreeOp.From/Ranges` and one line at the top of `Apply`, so DF197's batches carry them; `composeInput.refs`; compose_version 3; owner checks in `ownCompose`. Nothing persistent.

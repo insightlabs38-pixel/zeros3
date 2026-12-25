@@ -2,43 +2,50 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
 	"math/rand/v2"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 )
 
-// df199Client serves the store and returns a client of its trees.
-func df199Client(t *testing.T, cfg syncClientConfig) *treeClient {
-	t.Helper()
-	c, err := newTreeClient(cfg, 0)
-	mustOK(t, err)
-	return c
+// df199Into sends a composition into a tree or volume.
+func df199Into(cfg syncClientConfig, into ComposeInto, ranges []ComposeRange, src ...ComposeSource) (ComposeResult, error) {
+	return postCompose(cfg, &ComposeRequest{Version: 3, Into: &into, Sources: src, Ranges: ranges}, nil)
 }
 
-func df199New(t *testing.T, c *treeClient, ops ...FileTreeOp) string {
-	t.Helper()
-	res, err := c.edit(&TreeEdit{Tree: newUUIDv7(), New: true, Ops: ops})
-	mustOK(t, err)
-	if res.Status != "committed" || res.Generation != 1 {
-		t.Fatalf("a new tree: %+v", res)
+// df199Batch carries out a batch as `tree batch` does. An empty id makes a tree.
+func df199Batch(s *Store, id string, ops ...FileTreeOp) (r *FileTreeRoot, x *rootSources, err error) {
+	var t *FileTree
+	if id == "" {
+		t, err = s.fileTreeNew()
+	} else {
+		t, err = s.FileTreeOpen(id, 0)
 	}
-	return res.Tree
+	if err != nil {
+		return nil, nil, err
+	}
+	defer t.Close()
+	for i := range ops {
+		if err := t.Apply(&ops[i]); err != nil {
+			return nil, nil, err
+		}
+	}
+	r, err = t.Commit()
+	return r, t.composer().rootSources, err
 }
 
-// refused runs fn and checks the code of its refusal.
 func df199Refused(t *testing.T, err error, code string) {
 	t.Helper()
 	var no *peerRefusal
@@ -57,56 +64,64 @@ func df199Settle(t *testing.T, s *Store) {
 	}
 }
 
-// TestDF199Sources: files made of random ranges of every kind of source, of literals, zeros and sent chunks, in several requests that
-// put, write over and append, hold the bytes that a model of them says, by the raw rows too; large ranges are named and not
-// stored. With every source deleted and collected the tree still has them.
+func df199Reader(t *testing.T, s *Store, id string) *FileTreeReader {
+	t.Helper()
+	r, err := s.FileTreeOpenReader(id, 0)
+	mustOK(t, err)
+	t.Cleanup(func() { r.Close() })
+	return r
+}
+
+func df199Head(t *testing.T, s *Store, id string) uint64 {
+	t.Helper()
+	r, err := s.FileTreeRootAt(id, 0)
+	mustOK(t, err)
+	return r.Gen
+}
+
+// TestDF199Sources: files and volumes made of random ranges of every kind of source, of literals and zeros, whole, written over and
+// appended, hold the bytes that a model of them says, by the raw rows too; large ranges are named and not stored. With every source
+// deleted and collected they still do.
 func TestDF199Sources(t *testing.T) {
 	rng := rand.New(rand.NewPCG(199, 1))
 	dir := t.TempDir()
 	s := df163Open(t, dir)
 	x := df163Make(t, s, rng)
 	cfg := df145Serve(t, s)
-	c := df199Client(t, cfg)
-	sent := df150Bytes(rng, 700_000)
-	name := filepath.Join(t.TempDir(), "sent")
-	mustOK(t, os.WriteFile(name, sent, 0o600))
-	var up FileTreeOp
-	_, err := c.local(&up, name, nil)
-	mustOK(t, err)
-
-	ranges := func(n int) (out []TreeRange, want []byte) {
-		out = []TreeRange{}
-		req, _ := x.recipe(rng, n)
+	ranges := func(n int) (out []RootRange, req ComposeRequest, want []byte) {
+		req, want = x.recipe(rng, n)
+		out = []RootRange{}
 		for _, r := range req.Ranges {
-			y := TreeRange{Offset: r.Offset, Length: r.Length, Data: r.Data, Zeros: r.Zeros}
-			switch {
-			case r.Source != nil:
+			y := RootRange{Offset: r.Offset, Length: r.Length, Data: r.Data, Zeros: r.Zeros}
+			if r.Source != nil {
 				y.From = &x.src[*r.Source]
-				b := x.want[*r.Source][r.Offset:]
-				if r.Length != nil {
-					b = b[:*r.Length]
-				}
-				want = append(want, b...)
-			case r.Data != nil:
-				want = append(want, r.Data...)
-			default:
-				want = append(want, make([]byte, r.Zeros)...)
 			}
 			out = append(out, y)
 		}
-		if rng.IntN(3) == 0 {
-			out, want = append(out, up.Ranges...), append(want, sent...)
-		}
-		return out, want
+		return out, req, want
 	}
 	model := map[string][]byte{}
-	id := df199New(t, c)
-	named := int64(0)
-	for round := range 12 {
+	r, _, err := df199Batch(s, "")
+	mustOK(t, err)
+	id, named := r.Tree, int64(0)
+	for round := range 14 {
+		path := fmt.Sprint("f", rng.IntN(5))
+		if round%2 == 0 { // through the server
+			_, req, b := ranges(1 + rng.IntN(6))
+			sum, size := sha256.Sum256(b), int64(len(b))
+			res, err := postCompose(cfg, &ComposeRequest{Version: 3, Into: &ComposeInto{Tree: id, Path: path, Expect: df199Head(t, s, id), Mode: "0640"},
+				Sources: x.src, Ranges: req.Ranges, Size: &size, SHA256: hex.EncodeToString(sum[:])}, nil)
+			mustOK(t, err)
+			if res.Size != size || res.Generation != df199Head(t, s, id) || len(res.Sources) != len(x.src) {
+				t.Fatalf("%+v", res)
+			}
+			model[path], named = b, named+res.Reused
+			continue
+		}
 		var ops []FileTreeOp
 		for range 1 + rng.IntN(4) {
-			path := fmt.Sprint("f", rng.IntN(5))
-			r, b := ranges(1 + rng.IntN(6))
+			path = fmt.Sprint("f", rng.IntN(5))
+			r, _, b := ranges(1 + rng.IntN(6))
 			old, have := model[path]
 			switch k := rng.IntN(3); {
 			case k == 0 && have:
@@ -123,16 +138,13 @@ func TestDF199Sources(t *testing.T) {
 				model[path] = append(bytes.Clone(old), b...)
 			default:
 				sum := sha256.Sum256(b)
-				ops = append(ops, FileTreeOp{Op: "put", Path: path, Ranges: r, SHA256: hex.EncodeToString(sum[:]), Mode: "0640"})
+				ops = append(ops, FileTreeOp{Op: "compose", Path: path, Ranges: r, SHA256: hex.EncodeToString(sum[:]), Mode: "0640"})
 				model[path] = b
 			}
 		}
-		res, err := c.edit(&TreeEdit{Tree: id, Expect: uint64(round + 1), Ops: ops})
+		_, y, err := df199Batch(s, id, ops...)
 		mustOK(t, err)
-		if res.Generation != uint64(round+2) {
-			t.Fatalf("round %d: %+v", round, res)
-		}
-		named += res.Named
+		named += y.named
 	}
 	want := df150State{"": {typ: fs.ModeDir, mode: 0o755}}
 	for path, b := range model {
@@ -143,14 +155,72 @@ func TestDF199Sources(t *testing.T) {
 		t.Fatalf("only %d bytes were named", named)
 	}
 
-	// One large object costs a few rows, and an object that is gone from a tree's view is not missed.
-	before := x.want[0]
-	res, err := c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: "big", From: &x.src[0]}}})
+	// A volume, by blocks and at odd places, and one made of an object.
+	const size = 9<<20 + 777
+	v, err := s.VolumeCreate(size, VolumeGeometry{})
 	mustOK(t, err)
-	if res.Stored.BlockBytes != 0 || res.Named != int64(len(before)) || res.Copied != 0 || len(res.Sources) != 1 || res.Sources[0].Size != int64(len(before)) {
-		t.Fatalf("a copy of an object: %+v %+v", res, res.Stored)
+	vol := make([]byte, size)
+	named = 0
+	for range 14 {
+		_, req, b := ranges(1 + rng.IntN(5))
+		if len(b) > size {
+			continue
+		}
+		at := rng.IntN(size - len(b) + 1)
+		if rng.IntN(2) == 0 {
+			at &^= 4095
+		} else if rng.IntN(3) == 0 {
+			at = size - len(b)
+		}
+		sum := sha256.Sum256(b)
+		res, err := postCompose(cfg, &ComposeRequest{Version: 3, Into: &ComposeInto{Volume: v.Volume, Offset: int64(at)}, Sources: x.src, Ranges: req.Ranges, SHA256: hex.EncodeToString(sum[:])}, nil)
+		mustOK(t, err)
+		copy(vol[at:], b)
+		named += res.Reused
 	}
-	want["big"] = df150Entry{mode: 0o644, first: "big", data: string(before), nlink: 1}
+	if named < 4<<20 {
+		t.Fatalf("only %d bytes were named in the volume", named)
+	}
+	read := func(id string, want []byte) {
+		t.Helper()
+		r, err := s.VolumeOpenReader(id, 0)
+		mustOK(t, err)
+		defer r.Close()
+		got := make([]byte, r.Size())
+		_, err = r.ReadAt(got, 0)
+		mustOK(t, err)
+		if !bytes.Equal(got, want) {
+			i := 0
+			for i < min(len(got), len(want)) && got[i] == want[i] {
+				i++
+			}
+			t.Fatalf("the volume differs at %d of %d, %d", i, len(got), len(want))
+		}
+	}
+	read(v.Volume, vol)
+	whole, err := df199Into(cfg, ComposeInto{Volume: "new"}, nil, x.src[0])
+	mustOK(t, err)
+	big := x.want[0]
+	if whole.Generation != 1 || whole.Reused < int64(len(big))*8/10 || whole.Stored.BlockBytes > int64(len(big))/5 {
+		t.Fatalf("a volume of an object: %+v %+v", whole, whole.Stored)
+	}
+	read(whole.Volume, big)
+
+	// One large object costs a file a few rows. Its other name goes along with a new content.
+	res, err := df199Into(cfg, ComposeInto{Tree: id, Path: "big"}, nil, x.src[0])
+	mustOK(t, err)
+	if res.Stored.BlockBytes != 0 || res.Reused != int64(len(big)) || res.Copied != 0 || res.Sources[0].Size != int64(len(big)) {
+		t.Fatalf("a file of an object: %+v %+v", res, res.Stored)
+	}
+	_, _, err = df199Batch(s, id, FileTreeOp{Op: "link", Path: "f0", To: "other"})
+	if _, ok := model["f0"]; ok {
+		mustOK(t, err)
+		_, err = df199Into(cfg, ComposeInto{Tree: id, Path: "other", Mode: "0600"}, nil, x.src[2])
+		mustOK(t, err)
+		want["f0"] = df150Entry{mode: 0o600, first: "f0", data: string(x.want[2]), nlink: 2}
+		want["other"] = want["f0"]
+	}
+	want["big"] = df150Entry{mode: 0o644, first: "big", data: string(big), nlink: 1}
 	for _, src := range x.src {
 		switch {
 		case src.Bucket != "":
@@ -166,16 +236,18 @@ func TestDF199Sources(t *testing.T) {
 	b4Prune(t, s)
 	df199Settle(t, s)
 	df150Exact(t, s, id, df199Head(t, s, id), want)
+	read(v.Volume, vol)
+	read(whole.Volume, big)
 	mustOK(t, s.Close())
 	b4Verify(t, dir, nil)
 }
 
-// TestDF199Copies: a prefix of a bucket or snapshot becomes the files that `snapshot export` writes, and a directory of a tree, also of
+// TestDF199Directories: a prefix of a bucket or snapshot becomes the files that `snapshot export` writes, and a directory of a tree, also of
 // an older generation of the same one, comes with links and attributes. What is there is not overwritten unasked.
-func TestDF199Copies(t *testing.T) {
+func TestDF199Directories(t *testing.T) {
 	rng := rand.New(rand.NewPCG(199, 2))
 	s := df163Open(t, t.TempDir())
-	c := df199Client(t, df145Serve(t, s))
+	cfg := df145Serve(t, s)
 	mustOK(t, s.CreateBucket("b"))
 	for i, n := range []int{0, 1, 2048, 2049, 9000, 70_000, 900_000} {
 		_, err := s.PutObject("b", fmt.Sprintf("p/d%d/é %d", i%3, i), df150Bytes(rng, n), "", nil)
@@ -194,9 +266,11 @@ func TestDF199Copies(t *testing.T) {
 	top := want[""]
 	top.mode = 0o755
 	want[""] = top
-	id := df199New(t, c, FileTreeOp{Op: "copy", Path: "", From: &ComposeSource{Snapshot: snap, Prefix: "p/"}})
+	made, err := df199Into(cfg, ComposeInto{Tree: "new"}, nil, ComposeSource{Snapshot: snap, Prefix: "p/"})
+	mustOK(t, err)
+	id := made.Tree
 	df150Exact(t, s, id, 1, want)
-	_, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: "", From: &ComposeSource{Bucket: "b", Prefix: "p"}, All: true}}})
+	_, err = df199Into(cfg, ComposeInto{Tree: id, Replace: true}, nil, ComposeSource{Bucket: "b", Prefix: "p"})
 	mustOK(t, err)
 	df150Exact(t, s, id, 2, want)
 	r, err := s.FileTreeOpenReader(id, 2)
@@ -212,21 +286,24 @@ func TestDF199Copies(t *testing.T) {
 		}
 		return err
 	}))
-	_, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: "z"}, {Op: "copy", Path: "z/q", From: &ComposeSource{Bucket: "b", Prefix: "q/"}}}})
+	_, err = df199Into(cfg, ComposeInto{Tree: id, Path: "q"}, nil, ComposeSource{Bucket: "b", Prefix: "q/"})
 	df199Refused(t, err, "KeysAreNotFiles")
 
 	// A tree with links and odd names, then a directory of its older generation beside the new state.
 	bad := "raw \xff name"
-	res, err := c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{
-		{Op: "link", Path: "d0/é 6", To: "d1/hard"}, {Op: "symlink", Target: "../d0", Path: "d1/soft"}, {Op: "mkdir", Path: "d1/sub", Mode: "0711"},
-		{Op: "put", RawPath: []byte("d1/" + bad), Data: []byte("odd"), Mtime: "2001-02-03T04:05:06.000000007Z"}, {Op: "link", RawPath: []byte("d1/" + bad), To: "d1/even"},
-		{Op: "setattr", Path: "d1", Mode: "0750", Mtime: "2002-02-03T04:05:06Z"}}})
+	older, _, err := df199Batch(s, id,
+		FileTreeOp{Op: "link", Path: "d0/é 6", To: "d1/hard"}, FileTreeOp{Op: "symlink", Target: "../d0", Path: "d1/soft"}, FileTreeOp{Op: "mkdir", Path: "d1/sub", Mode: "0711"},
+		FileTreeOp{Op: "compose", Path: "d1/" + bad, Ranges: []RootRange{{Data: []byte("odd")}}, Mtime: "2001-02-03T04:05:06.000000007Z"}, FileTreeOp{Op: "link", Path: "d1/" + bad, To: "d1/even"},
+		FileTreeOp{Op: "setattr", Path: "d1", Mode: "0750", Mtime: "2002-02-03T04:05:06Z"})
 	mustOK(t, err)
-	_, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "remove", Path: "d1", All: true}, {Op: "mkdir", Path: "old"}}})
+	_, _, err = df199Batch(s, id, FileTreeOp{Op: "remove", Path: "d1", All: true}, FileTreeOp{Op: "mkdir", Path: "old"})
 	mustOK(t, err)
-	from := &ComposeSource{Tree: id, Generation: res.Generation, Path: "d1"}
-	res, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: "old", From: from}}})
+	from := ComposeSource{Tree: id, Generation: older.Gen, Path: "d1"}
+	res, err := df199Into(cfg, ComposeInto{Tree: id, Path: "old"}, nil, from)
 	mustOK(t, err)
+	if res.Stored.BlockBytes != 0 || res.Sources[0].Generation != older.Gen {
+		t.Fatalf("%+v %+v", res, res.Stored)
+	}
 	a, err := s.FileTreeOpenReader(id, from.Generation)
 	mustOK(t, err)
 	defer a.Close()
@@ -249,441 +326,164 @@ func TestDF199Copies(t *testing.T) {
 		}
 	}
 	for _, x := range []struct {
-		op   FileTreeOp
+		into ComposeInto
+		src  ComposeSource
 		code string
 	}{
-		{FileTreeOp{Op: "copy", Path: "old", From: from}, "PathExists"},
-		{FileTreeOp{Op: "copy", Path: "old/hard", From: &ComposeSource{Bucket: "b", Key: "q/x"}}, "PathExists"},
-		{FileTreeOp{Op: "copy", Path: "new", From: &ComposeSource{Bucket: "b", Key: "none"}}, "NoSuchSource"},
-		{FileTreeOp{Op: "copy", Path: "new", From: &ComposeSource{Bucket: "b", Prefix: "none/"}}, "NoSuchSource"},
-		{FileTreeOp{Op: "copy", Path: "new", From: &ComposeSource{Bucket: "b", Key: "q/x", ETag: "0"}}, "SourceChanged"},
-		{FileTreeOp{Op: "copy", Path: "new", From: &ComposeSource{Tree: id, Path: "none"}}, "NoSuchPath"},
-		{FileTreeOp{Op: "copy", Path: "new", From: &ComposeSource{Tree: id, Commitment: strings.Repeat("00", 32)}}, "SourceChanged"},
-		{FileTreeOp{Op: "copy", Path: "no/new", From: from}, "NoSuchPath"},
-		{FileTreeOp{Op: "copy", Path: "new"}, "InvalidArgument"},
+		{ComposeInto{Path: "old"}, from, "PathExists"},
+		{ComposeInto{Path: "old/sub"}, ComposeSource{Bucket: "b", Key: "q/x"}, "InvalidArgument"},
+		{ComposeInto{Path: "old/hard", Create: true}, ComposeSource{Bucket: "b", Key: "q/x"}, "PathExists"},
+		{ComposeInto{Path: "old/hard"}, from, "PathExists"},
+		{ComposeInto{Path: "new"}, ComposeSource{Bucket: "b", Key: "none"}, "NoSuchSource"},
+		{ComposeInto{Path: "new"}, ComposeSource{Bucket: "b", Prefix: "none/"}, "NoSuchSource"},
+		{ComposeInto{Path: "new"}, ComposeSource{Bucket: "none", Prefix: "x/"}, "NoSuchBucket"},
+		{ComposeInto{Path: "new"}, ComposeSource{Bucket: "b", Prefix: "p/", ETag: "0"}, "InvalidArgument"},
+		{ComposeInto{Path: "new"}, ComposeSource{Bucket: "b", Key: "q/x", ETag: "0"}, "SourceChanged"},
+		{ComposeInto{Path: "new"}, ComposeSource{Tree: id, Path: "none"}, "NoSuchPath"},
+		{ComposeInto{Path: "new"}, ComposeSource{Tree: id, Commitment: strings.Repeat("00", 32)}, "SourceChanged"},
+		{ComposeInto{Path: "new"}, ComposeSource{Tree: id, Tar: true}, "InvalidArgument"},
+		{ComposeInto{Path: "no/new"}, from, "NoSuchPath"},
+		{ComposeInto{Path: "../new"}, from, "InvalidArgument"},
 	} {
-		_, err := c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: "never"}, x.op}})
-		df199Refused(t, err, x.code)
-	}
-	if r, err := s.FileTreeRootAt(id, 0); err != nil || r.Gen != res.Generation {
-		t.Fatalf("a refused request changed the tree: %v %v", r, err)
-	}
-}
-
-// df199Change makes a random change in a host directory.
-func df199Change(t *testing.T, rng *rand.Rand, dir string, step int) {
-	t.Helper()
-	var all []string
-	mustOK(t, filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && p != dir {
-			all = append(all, p)
-		}
-		return err
-	}))
-	pick := func() string {
-		if len(all) == 0 {
-			return dir
-		}
-		return all[rng.IntN(len(all))]
-	}
-	place := func() string {
-		p := pick()
-		if fi, err := os.Lstat(p); err != nil || !fi.IsDir() {
-			p = filepath.Dir(p)
-		}
-		return filepath.Join(p, fmt.Sprintf("n%d-%d%s", step, rng.IntN(1000), []string{"", " x", "\xfe", "ü"}[rng.IntN(4)]))
-	}
-	p := place()
-	switch rng.IntN(11) {
-	case 0, 1, 2:
-		mustOK(t, os.WriteFile(p, df150Payload(rng, []int{0, 5, 2048, 2049, 50_000, 700_000}[rng.IntN(6)]), 0o644))
-	case 3:
-		mustOK(t, os.Mkdir(p, 0o755))
-	case 4:
-		mustOK(t, os.Symlink("to "+filepath.Base(p), p))
-	case 5: // sparse
-		f, err := os.Create(p)
-		mustOK(t, err)
-		_, err = f.WriteAt(df150Bytes(rng, 30_000), 1<<20+int64(rng.IntN(9000)))
-		mustOK(t, err)
-		mustOK(t, f.Truncate(3<<20))
-		mustOK(t, f.Close())
-	case 6, 7: // edit in place
-		if q := pick(); q != dir {
-			if fi, err := os.Lstat(q); err == nil && fi.Mode().IsRegular() {
-				f, err := os.OpenFile(q, os.O_RDWR, 0)
-				mustOK(t, err)
-				_, err = f.WriteAt(df150Bytes(rng, 100), rng.Int64N(fi.Size()+1))
-				mustOK(t, err)
-				mustOK(t, f.Close())
-			}
-		}
-	case 8:
-		if q := pick(); q != dir {
-			if fi, err := os.Lstat(q); err == nil && fi.Mode().IsRegular() {
-				mustOK(t, os.Link(q, p))
-			} else if err == nil && !strings.HasPrefix(p, q) {
-				mustOK(t, os.Rename(q, p))
-			}
-		}
-	case 9: // another type under the name
-		if q := pick(); q != dir && rng.IntN(2) == 0 {
-			mustOK(t, os.RemoveAll(q))
-			if rng.IntN(2) == 0 {
-				mustOK(t, os.Mkdir(q, 0o700))
-			} else {
-				mustOK(t, os.WriteFile(q, []byte("now a file"), 0o600))
-			}
-		}
-	case 10:
-		if q := pick(); q != dir {
-			if fi, err := os.Lstat(q); err == nil && fi.Mode()&fs.ModeSymlink == 0 {
-				mustOK(t, os.Chmod(q, fs.FileMode(0o700+rng.IntN(64))))
-			} else if err == nil {
-				mustOK(t, os.Remove(q))
-			}
+		x.into.Tree = id
+		_, err := df199Into(cfg, x.into, nil, x.src)
+		if df199Refused(t, err, x.code); df199Head(t, s, id) != res.Generation {
+			t.Fatalf("%+v changed the tree", x)
 		}
 	}
-}
-
-// TestDF199Sync: a directory that is synchronized through a server and one synchronized into an open store give trees with the same
-// digest, which covers names, links, attributes, holes and bytes, after every change; the counts agree. Nothing to do costs no request.
-func TestDF199Sync(t *testing.T) {
-	rng := rand.New(rand.NewPCG(199, 3))
-	dir := t.TempDir()
-	a, b := OpenStoreT(t, t.TempDir()), df163Open(t, t.TempDir())
-	c := df199Client(t, df145Serve(t, b))
-	w := df150New(t, a)
-	wa := func(opt FileTreeSyncOptions, path string) (FileTreeSyncResult, *FileTreeRoot) {
-		res, err := w.SyncDir(dir, path, opt)
-		mustOK(t, err)
-		return res, df150Commit(t, w)
-	}
-	wa(FileTreeSyncOptions{}, "")
-	res, err := c.syncDir(dir, newUUIDv7(), "", FileTreeSyncOptions{}, 0, 0, true)
+	// What is there gives way when asked to.
+	_, err = df199Into(cfg, ComposeInto{Tree: id, Path: "old/hard", Replace: true}, nil, from)
 	mustOK(t, err)
-	id := res.Tree
-	digest := func(s *Store, id string) [32]byte {
-		r, err := s.FileTreeOpenReader(id, 0)
-		mustOK(t, err)
-		defer r.Close()
-		mustOK(t, r.Check())
-		sum, err := r.Digest()
-		mustOK(t, err)
-		return sum
-	}
-	for step := range 60 {
-		for range 1 + rng.IntN(6) {
-			df199Change(t, rng, dir, step)
-		}
-		opt := FileTreeSyncOptions{Checksum: rng.IntN(5) == 0}
-		want, r := wa(opt, "")
-		c.sent = TreeSent{}
-		got, err := c.syncDir(dir, id, "", opt, 0, 2, false)
-		mustOK(t, err)
-		if fmt.Sprint(got.Sync) != fmt.Sprint(want) {
-			t.Fatalf("step %d: through the server %+v, into the store %+v", step, got.Sync, want)
-		}
-		if digest(a, r.Tree) != digest(b, id) {
-			x, _ := a.FileTreeOpenReader(r.Tree, 0)
-			y, _ := b.FileTreeOpenReader(id, 0)
-			t.Fatalf("step %d: another tree\n%s", step, df150Through(t, x).diff(df150Through(t, y)))
-		}
-		c.sent = TreeSent{}
-		if got, err = c.syncDir(dir, id, "", FileTreeSyncOptions{}, 0, 0, false); err != nil || got.Status != "unchanged" || c.sent.Rounds != 0 {
-			t.Fatalf("step %d: again: %+v %v", step, got, err)
-		}
-	}
-	// Into a directory that is not there yet, and from a store that has collected what it was sent before the request.
-	wa(FileTreeSyncOptions{}, "in/side")
-	_, err = c.syncDir(dir, id, "/in//side/", FileTreeSyncOptions{}, 0, 0, false)
+	_, err = df199Into(cfg, ComposeInto{Tree: id, Path: "old", Replace: true}, nil, ComposeSource{Bucket: "b", Key: "p/d1/é 1"})
 	mustOK(t, err)
-	st, dt := df150Through(t, df199Reader(t, a, w.id)), df150Through(t, df199Reader(t, b, id))
-	if d := st.diff(dt); d != "" {
-		t.Fatal(d)
+	if e := df150Through(t, df199Reader(t, s, id))["old"]; e.typ != 0 || len(e.data) != 1 {
+		t.Fatalf("%+v", e)
 	}
 }
 
-func df199Head(t *testing.T, s *Store, id string) uint64 {
-	t.Helper()
-	r, err := s.FileTreeRootAt(id, 0)
-	mustOK(t, err)
-	return r.Gen
-}
-
-func df199Reader(t *testing.T, s *Store, id string) *FileTreeReader {
-	t.Helper()
-	r, err := s.FileTreeOpenReader(id, 0)
-	mustOK(t, err)
-	t.Cleanup(func() { r.Close() })
-	return r
-}
-
-// TestDF199Requests: a request is applied once however often it arrives, all or none, against the generation it names; chunks that are
-// missing, or were collected before the request came, are asked for; other processes and other bodies do not get a request's reply.
+// TestDF199Requests: a composition is one generation or none, follows the generation it names, and is refused for what it cannot say.
 func TestDF199Requests(t *testing.T) {
 	rng := rand.New(rand.NewPCG(199, 4))
 	s := df163Open(t, t.TempDir())
 	cfg := df145Serve(t, s)
-	c := df199Client(t, cfg)
-	id := df199New(t, c, FileTreeOp{Op: "put", Path: "log", Data: []byte("a")})
-	head := func() uint64 { return df199Head(t, s, id) }
-	post := func(token, epoch, body string) (res TreeEditResult, err error) {
-		_, data, err := c.call(http.MethodPost, url.Values{"request": {token}, "epoch": {epoch}}, []byte(body))
-		if err == nil {
-			err = json.Unmarshal(data, &res)
-		}
-		return res, err
+	mustOK(t, s.CreateBucket("b"))
+	body := df150Bytes(rng, 300_000)
+	_, err := s.PutObject("b", "k", body, "", nil)
+	mustOK(t, err)
+	src := ComposeSource{Bucket: "b", Key: "k"}
+	zero, five, long := 0, int64(5), int64(300_001)
+	made, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, nil, src)
+	mustOK(t, err)
+	vol, err := df199Into(cfg, ComposeInto{Volume: "new", Offset: 4096}, []ComposeRange{{Source: &zero}, {Zeros: 10}}, src)
+	mustOK(t, err)
+	if vol.Size != 300_010 || made.Size != 300_000 {
+		t.Fatalf("%+v %+v", made, vol)
 	}
-	add := fmt.Sprintf(`{"tree_version":1,"tree":%q,"ops":[{"op":"append","path":"log","text":"b"}]}`, id)
-	token, epoch := newUUIDv7(), c.d.TreeEditEpoch
-	var wg sync.WaitGroup
-	for range 8 {
-		wg.Go(func() {
-			if res, err := post(token, epoch, add); err != nil || res.Generation != 2 || res.Status != "committed" {
-				t.Errorf("%+v %v", res, err)
-			}
-		})
-	}
-	wg.Wait()
-	if head() != 2 {
-		t.Fatalf("applied %d times", head()-1)
-	}
-	_, err := post(token, epoch, strings.Replace(add, `"b"`, `"c"`, 1))
-	df199Refused(t, err, "IdempotencyParameterMismatch")
-	_, err = post(token, newUUIDv7(), add)
-	df199Refused(t, err, "OutcomeUnknown")
-
-	one, zero := int64(1), int64(0)
-	for _, x := range []struct {
-		e    TreeEdit
+	tree := ComposeInto{Tree: made.Tree, Path: "f"}
+	at := func(i ComposeInto, fn func(*ComposeInto)) *ComposeInto { fn(&i); return &i }
+	for i, x := range []struct {
+		req  ComposeRequest
 		code string
 	}{
-		{TreeEdit{Tree: id, Expect: 1}, "VolumeConflict"},
-		{TreeEdit{Tree: id, New: true}, "VolumeConflict"},
-		{TreeEdit{Tree: newUUIDv7()}, "NoSuchTree"},
-		{TreeEdit{Tree: "x"}, "InvalidArgument"},
-		{TreeEdit{Fork: &ComposeSource{Tree: id, Path: "log"}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "write", Path: "log", File: "/etc/passwd"}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "log", Data: []byte("x"), SHA256: strings.Repeat("00", 32)}}}, "ResultMismatch"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "remove", Path: "none"}}}, "NoSuchPath"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: "log"}}}, "PathExists"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: "../x"}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "y", Ranges: []TreeRange{{Chunk: strings.Repeat("0", 64)}}}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "y", Ranges: []TreeRange{{Data: []byte("x"), Zeros: 1}}}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "y", Ranges: []TreeRange{{From: &ComposeSource{Tree: id, Path: "log"}, Offset: 3, Length: &zero}}}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "y", Ranges: []TreeRange{{From: &ComposeSource{Tree: id, Path: "log"}, Offset: 2, Length: &one}}}}}, "InvalidArgument"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "write", Path: "y", Offset: ftMaxFile, Ranges: []TreeRange{{Zeros: 1 << 40}}}}}, "InvalidArgument"},
+		{ComposeRequest{Into: at(tree, func(i *ComposeInto) { i.Expect = 2 })}, "VolumeConflict"},
+		{ComposeRequest{Into: at(tree, func(i *ComposeInto) { i.Tree = newUUIDv7() })}, "NoSuchTree"},
+		{ComposeRequest{Into: at(tree, func(i *ComposeInto) { i.Volume = vol.Volume })}, "InvalidArgument"},
+		{ComposeRequest{Into: at(tree, func(i *ComposeInto) { i.Offset = 1 })}, "InvalidArgument"},
+		{ComposeRequest{Into: at(tree, func(i *ComposeInto) { i.Mode = "9" })}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, Bucket: "b", Key: "k"}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, ContentType: "text/plain"}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, Ranges: []ComposeRange{{Source: &zero, Length: &long}}}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, Ranges: []ComposeRange{{Data: []byte("x"), Zeros: 1}}}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, Ranges: []ComposeRange{{Offset: 1}}}, "InvalidArgument"},
+		{ComposeRequest{Into: &tree, Ranges: []ComposeRange{{Zeros: ftMaxFile}, {Zeros: 1}}}, "EntityTooLarge"},
+		{ComposeRequest{Into: &tree, Size: &five}, "ResultMismatch"},
+		{ComposeRequest{Into: &tree, SHA256: strings.Repeat("00", 32)}, "ResultMismatch"},
+		{ComposeRequest{Into: &ComposeInto{Volume: vol.Volume, Expect: 7}}, "VolumeConflict"},
+		{ComposeRequest{Into: &ComposeInto{Volume: vol.Volume, Offset: 5000}}, "InvalidRange"},
+		{ComposeRequest{Into: &ComposeInto{Volume: vol.Volume, Path: "x"}}, "InvalidArgument"},
+		{ComposeRequest{Into: &ComposeInto{Volume: vol.Volume}, Size: &five}, "ResultMismatch"},
+		{ComposeRequest{Into: &ComposeInto{Volume: vol.Volume}, SHA256: strings.Repeat("00", 32)}, "ResultMismatch"},
+		{ComposeRequest{Into: &ComposeInto{Volume: "new"}, Ranges: []ComposeRange{{Source: &zero, Offset: 300_000}}}, "InvalidArgument"},
+		{ComposeRequest{Into: &ComposeInto{Volume: newUUIDv7()}}, "NoSuchVolume"},
 	} {
-		x.e.Ops = append([]FileTreeOp{{Op: "mkdir", Path: "never"}}, x.e.Ops...)
-		if x.e.Fork != nil {
-			x.e.Ops = nil
+		x.req.Version, x.req.Sources = 3, []ComposeSource{src}
+		_, err := postCompose(cfg, &x.req, nil)
+		var no *peerRefusal
+		if !errors.As(err, &no) || no.code != x.code {
+			t.Errorf("%d: %v, want %s", i, err, x.code)
 		}
-		_, err := c.edit(&x.e)
-		df199Refused(t, err, x.code)
 	}
-	if head() != 2 {
-		t.Fatal("a refused request changed the tree")
+	for h, v := range map[string]string{"If-None-Match": "*", operationIDHeader: newUUIDv7()} {
+		if _, err := postCompose(cfg, &ComposeRequest{Version: 3, Into: &tree, Sources: []ComposeSource{src}}, map[string]string{h: v}); err == nil {
+			t.Errorf("%s was ignored", h)
+		}
 	}
-	if res, err := c.edit(&TreeEdit{Tree: id}); err != nil || res.Status != "unchanged" || res.Generation != 2 {
-		t.Fatalf("an empty change: %+v %v", res, err)
+	if _, err := sendCompose(cfg, &ComposeRequest{Version: 2, Into: &tree, Sources: []ComposeSource{src}}, nil); err == nil {
+		t.Error("version 2 has no trees")
+	}
+	if r, err := s.VolumeRootAt(vol.Volume, 0); err != nil || r.Gen != 1 || df199Head(t, s, made.Tree) != 1 {
+		t.Fatalf("a refused request changed something: %v %v", r, err)
 	}
 
-	// Content that is sent, and lost to maintenance before the request that names it.
-	body := df150Bytes(rng, 600_000)
-	name := filepath.Join(t.TempDir(), "f")
-	mustOK(t, os.WriteFile(name, body, 0o600))
-	put := FileTreeOp{Op: "put", Path: "sent"}
-	_, err = c.local(&put, name, nil)
+	// The source is the root itself, as it was: the first half of a volume goes to its middle, a file into itself.
+	half := int64(150_000)
+	res, err := df199Into(cfg, tree, []ComposeRange{{Source: &zero, Offset: half}, {Source: &zero, Length: &half}}, ComposeSource{Tree: made.Tree, Path: "f"})
 	mustOK(t, err)
-	e := &TreeEdit{Tree: id, Ops: []FileTreeOp{put}, Version: 1}
-	raw, err := json.Marshal(e)
-	mustOK(t, err)
-	res, err := post(newUUIDv7(), epoch, string(raw))
-	mustOK(t, err)
-	if res.Status != "missing" || len(res.Missing) != len(put.Ranges) || head() != 2 {
+	if e := df150Through(t, df199Reader(t, s, made.Tree))["f"]; res.Generation != 2 || e.data != string(body[half:])+string(body[:half]) {
 		t.Fatalf("%+v", res)
 	}
-	mustOK(t, c.send(res.Missing))
-	dir := s.root
-	mustOK(t, s.Close())
-	s = df163Open(t, dir)
-	df199Settle(t, s)
-	at := c.at
-	cfg = df145Serve(t, s)
-	c = df199Client(t, cfg)
-	c.at = at
-	_, err = post(newUUIDv7(), epoch, string(raw))
-	df199Refused(t, err, "OutcomeUnknown") // the store was opened again
-	c.sent = TreeSent{}
-	if res, err = c.edit(e); err != nil || res.Generation != 3 || c.sent.Rounds != 2 {
-		t.Fatalf("%+v %+v %v", res, c.sent, err)
-	}
-	c.sent = TreeSent{} // now it is there
-	put.Path = "twice"
-	if _, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{put}}); err != nil || c.sent.Rounds != 1 || c.sent.Bytes != 0 {
-		t.Fatalf("%+v %v", c.sent, err)
+	_, err = df199Into(cfg, ComposeInto{Volume: vol.Volume, Offset: half, Expect: 1}, []ComposeRange{{Source: &zero, Offset: 4096, Length: &half}}, ComposeSource{Volume: vol.Volume})
+	mustOK(t, err)
+	rd, err := s.VolumeOpenReader(vol.Volume, 2)
+	mustOK(t, err)
+	got := make([]byte, half)
+	_, err = rd.ReadAt(got, half)
+	mustOK(t, err)
+	mustOK(t, rd.Close())
+	if !bytes.Equal(got, body[:half]) {
+		t.Fatal("the volume did not take its own bytes")
 	}
 
-	// A writer that stays, such as a mount.
-	was := treeWriterWait
-	treeWriterWait = 20 * time.Millisecond
-	w, err := s.FileTreeOpen(id, 0)
+	// A writer that stays, such as a mount or an NBD client, and many that do not.
+	was := composeWriterWait
+	composeWriterWait = 20 * time.Millisecond
+	w, err := s.FileTreeOpen(made.Tree, 0)
 	mustOK(t, err)
-	_, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: "never"}}})
+	_, err = df199Into(cfg, tree, nil, src)
 	df199Refused(t, err, "VolumeBusy")
 	mustOK(t, w.Close())
-	treeWriterWait = was
-
-	// Many writers of one tree; none is lost.
-	from := head()
-	for i := range 6 {
+	composeWriterWait = was
+	var wg sync.WaitGroup
+	for i := range 24 {
 		wg.Go(func() {
-			d := df199Client(t, cfg)
-			for j := range 5 {
-				if _, err := d.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "mkdir", Path: fmt.Sprintf("w%d-%d", i, j)}}}); err != nil {
-					t.Error(err)
-				}
+			if _, err := df199Into(cfg, ComposeInto{Tree: made.Tree, Path: fmt.Sprint("w", i)}, nil, src); err != nil {
+				t.Error(err)
 			}
 		})
 	}
 	wg.Wait()
-	if head() != from+30 {
-		t.Fatalf("%d generations of 30", head()-from)
+	if df199Head(t, s, made.Tree) != 26 {
+		t.Fatalf("%d generations of 26", df199Head(t, s, made.Tree))
 	}
-	res, err = c.edit(&TreeEdit{Tree: id, Keep: 1})
-	if gens, _ := s.FileTreeGenerations(id); err != nil || len(gens) != 1 {
-		t.Fatalf("%v %v", gens, err)
-	}
-	fork, err := c.edit(&TreeEdit{Fork: &ComposeSource{Tree: id}})
-	mustOK(t, err)
-	if st := df150Through(t, df199Reader(t, s, fork.Tree)); st["sent"].data != string(body) {
-		t.Fatal("the fork has something else")
-	}
-}
 
-// TestDF199Failure: a request that fails after its content was stored, and a commit that fails, leave the last generation, and the next
-// request goes on from there.
-func TestDF199Failure(t *testing.T) {
-	s := df163Open(t, t.TempDir())
-	c := df199Client(t, df145Serve(t, s))
-	id := df199New(t, c, FileTreeOp{Op: "put", Path: "f", Data: []byte("one")})
+	// A request that dies once its content is stored.
 	testHook = func(p string) {
-		if p == hookTreeApplied {
+		if p == hookComposeStored {
 			panic(http.ErrAbortHandler)
 		}
 	}
 	defer func() { testHook = nil }()
-	if _, err := c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "f", Data: []byte("two")}}}); err == nil {
-		t.Fatal("no failure")
+	for _, into := range []ComposeInto{tree, {Volume: vol.Volume}} {
+		if _, err := df199Into(cfg, into, []ComposeRange{{Data: df150Bytes(rng, 100_000)}}); err == nil {
+			t.Fatal("no failure")
+		}
 	}
 	testHook = nil
-	df150Exact(t, s, id, 1, df150State{"": {typ: fs.ModeDir, mode: 0o755}, "f": {mode: 0o644, first: "f", data: "one", nlink: 1}})
-	res, err := c.edit(&TreeEdit{Tree: id, Expect: 1, Ops: []FileTreeOp{{Op: "put", Path: "f", Data: []byte("three")}}})
-	if err != nil || res.Generation != 2 {
-		t.Fatalf("%+v %v", res, err)
-	}
-}
-
-// TestDF199Commands: every command that a server takes prints and leaves what the same command does on a closed store.
-func TestDF199Commands(t *testing.T) {
-	rng := rand.New(rand.NewPCG(199, 5))
-	at := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
-	ftNow = func() time.Time { return at }
-	defer func() { ftNow = time.Now }()
-	body := df150Bytes(rng, 200_000)
-	dir, copied := t.TempDir(), filepath.Join(t.TempDir(), "copy")
-	s, err := OpenStore(dir)
-	mustOK(t, err)
-	mustOK(t, s.CreateBucket("b"))
-	_, err = s.PutObject("b", "k/one", body, "", nil)
-	mustOK(t, err)
-	mustOK(t, s.Close())
-	mustOK(t, os.CopyFS(copied, os.DirFS(dir)))
-	a, b := OpenStoreT(t, dir), df163Open(t, copied)
-	c := df199Client(t, df145Serve(t, b))
-	name := filepath.Join(t.TempDir(), "file")
-	mustOK(t, os.WriteFile(name, body[1000:], 0o600))
-	var ida, idb string
-	run := func(in string, args ...string) (x, y string, errx, erry error) {
-		t.Helper()
-		f := treeArgs{}
-		cmd := args[0]
-		args = args[1:]
-		for len(args) > 0 && strings.HasPrefix(args[0], "-") {
-			k, v, _ := strings.Cut(args[0][1:], "=")
-			switch k {
-			case "r":
-				f.op.All = true
-			case "p":
-				f.all = true
-			case "mode":
-				f.op.Mode = v
-			case "offset":
-				mustOK(t, f.off.Set(v))
-			case "length":
-				mustOK(t, f.length.Set(v))
-			case "size":
-				mustOK(t, f.size.Set(v))
-				f.sized = true
-			case "gen":
-				fmt.Sscan(v, &f.gen)
-			}
-			args = args[1:]
+	tree.Expect = 26
+	for _, into := range []ComposeInto{tree, {Volume: vol.Volume, Expect: 2}} {
+		if _, err := df199Into(cfg, into, nil, src); err != nil {
+			t.Fatal(err)
 		}
-		with := func(id string) (out []string) {
-			for _, a := range args {
-				out = append(out, strings.ReplaceAll(a, "TREE", id))
-			}
-			return out
-		}
-		var p, q bytes.Buffer
-		errx = a.treeCommand(cmd, with(ida), f, strings.NewReader(in), &p)
-		erry = c.command(cmd, with(idb), f, strings.NewReader(in), &q)
-		return p.String(), q.String(), errx, erry
-	}
-	x, y, e1, e2 := run("", "create")
-	mustOK(t, errors.Join(e1, e2))
-	var r struct{ Tree string }
-	mustOK(t, json.Unmarshal([]byte(x), &r))
-	ida = r.Tree
-	mustOK(t, json.Unmarshal([]byte(y), &r))
-	idb = r.Tree
-	for _, l := range [][]string{
-		{"abc", "write", "-mode=0600", "TREE", "w"}, {"XY", "write", "-offset=1", "TREE", "w"}, {string(body), "append", "TREE", "w"}, {"", "put", name, "TREE", "p"},
-		{"", "mkdir", "-p", "TREE", "d/e/f"}, {"", "copy", "TREE", "s3://b/k/one", "d/one"}, {"", "copy", "TREE", "s3://b/k/", "d/all"}, {"", "copy", "TREE", "s3://b/k/one#10+40000", "d/part"},
-		{"", "copy", "-r", "TREE", "tree:TREE@4/w", "d/part"}, {"", "ln", "TREE", "p", "d/p"}, {"", "symlink", "TREE", "a/b", "d/s"}, {"", "clone", "TREE", "p", "c"},
-		{"", "punch", "-offset=100000", "-length=70000", "TREE", "c"}, {"", "truncate", "-size=150000", "TREE", "c"}, {"", "mv", "TREE", "d/e", "g"}, {"", "rm", "-r", "TREE", "g"},
-		{"", "setattr", "-mode=0400", "TREE", "p"},
-		{`{"op":"mkdir","path":"batch"} {"op":"put","path":"batch/f","file":"` + name + `"} {"op":"append","path":"batch/f","ranges":[{"from":{"bucket":"b","key":"k/one"}},{"zeros":9}]}`, "batch", "TREE"},
-		{"", "rm", "TREE", "none"}, {"", "mkdir", "TREE", "p/q"}, {"", "ls", "TREE", "d"}, {"", "find", "TREE"}, {"", "find", "-gen=5", "TREE"}, {"", "stat", "TREE", "p"}, {"", "stat", "TREE", "none"},
-		{"", "generations", "TREE"}, {"", "extents", "TREE", "batch/f"}, {"", "cat", "TREE", "batch/f"}, {"", "cat", "-offset=5", "-length=70001", "TREE", "w"}, {"", "cat", "-offset=199990", "-gen=3", "TREE", "w"},
-		{"", "cat", "-offset=99999999", "TREE", "w"},
-	} {
-		x, y, e1, e2 := run(l[0], l[1:]...)
-		if (e1 == nil) != (e2 == nil) {
-			t.Fatalf("%q: %v here, %v through the server", l[1:], e1, e2)
-		}
-		if treeViews[l[1]] || l[1] == "cat" {
-			if x != y {
-				t.Fatalf("%q prints\n%.600s\nand through the server\n%.600s", l[1:], x, y)
-			}
-		}
-	}
-	t.Run("state", func(t *testing.T) {
-		if d := df150Through(t, df199Reader(t, a, ida)).diff(df150Through(t, df199Reader(t, b, idb))); d != "" {
-			t.Fatal(d)
-		}
-	})
-	ra, _ := a.FileTreeRootAt(ida, 0)
-	rb, _ := b.FileTreeRootAt(idb, 0)
-	if ra.Gen != rb.Gen || ra.Counts != rb.Counts || ra.Gen != 19 {
-		t.Fatalf("%+v and %+v", ra, rb)
-	}
-	_, _, e1, e2 = run("", "delete", "TREE")
-	mustOK(t, errors.Join(e1, e2))
-	if _, err := b.FileTreeRootAt(idb, 0); !errors.Is(err, errNoSuchFileTree) {
-		t.Fatal(err)
 	}
 }
 
@@ -691,7 +491,6 @@ func TestDF199Commands(t *testing.T) {
 func TestDF199Woven(t *testing.T) {
 	rng := rand.New(rand.NewPCG(199, 6))
 	s := df163Open(t, t.TempDir())
-	c := df199Client(t, df145Serve(t, s))
 	src := df150Bytes(rng, 400_000)
 	w := df150New(t, s)
 	df150Put(t, w, "src", src)
@@ -701,12 +500,13 @@ func TestDF199Woven(t *testing.T) {
 	mustOK(t, err)
 	ext, err := f.refs(0, f.Info.Size)
 	mustOK(t, err)
-	first := ext[0]
+	first := slices.MaxFunc(ext, func(a, b ftExt) int { return cmp.Compare(a.n, b.n) })
 	const run, stride = 3000, 4000
 	rows := (first.n - run) / stride
 	want := make([]byte, 0, rows*run)
 	for i := range rows {
-		want = append(want, src[i*stride:i*stride+run]...)
+		at := first.start() + i*stride
+		want = append(want, src[at:at+run]...)
 	}
 	e := ftExt{end: rows * run, n: rows * run, flags: ftWoven, weave: (&ftWeave{src: []ftSource{{first.sum, first.clen, 0, first.n}}, lanes: []ftLane{{run, stride, 0}}}).seal()}
 	h := df150Open(t, w, "woven")
@@ -716,8 +516,10 @@ func TestDF199Woven(t *testing.T) {
 	id := w.id
 	mustOK(t, w.Close())
 	off, n := int64(1234), int64(len(want))-3000
-	to := df199New(t, c, FileTreeOp{Op: "copy", Path: "whole", From: &ComposeSource{Tree: id, Path: "woven"}},
-		FileTreeOp{Op: "put", Path: "part", Ranges: []TreeRange{{Data: []byte("x")}, {From: &ComposeSource{Tree: id, Path: "woven"}, Offset: off, Length: &n}}})
+	made, _, err := df199Batch(s, "", FileTreeOp{Op: "compose", Path: "whole", From: &ComposeSource{Tree: id, Path: "woven"}},
+		FileTreeOp{Op: "compose", Path: "part", Ranges: []RootRange{{Data: []byte("x")}, {From: &ComposeSource{Tree: id, Path: "woven"}, Offset: off, Length: &n}}})
+	mustOK(t, err)
+	to := made.Tree
 	df150Exact(t, s, to, 1, df150State{"": {typ: fs.ModeDir, mode: 0o755}, "whole": {mode: 0o644, first: "whole", data: string(want), nlink: 1},
 		"part": {mode: 0o644, first: "part", data: "x" + string(want[off:off+n]), nlink: 1}})
 	root, err := s.FileTreeRootAt(to, 0)
@@ -727,48 +529,42 @@ func TestDF199Woven(t *testing.T) {
 	}
 }
 
-// TestDF199Owner: below an owner's path only its roots are read and written, a new tree is its own, and content is not named by digest.
+// TestDF199Owner: below an owner's path only its roots are read and written, and a new tree or volume is its own.
 func TestDF199Owner(t *testing.T) {
 	rng := rand.New(rand.NewPCG(199, 7))
 	s := df163Open(t, t.TempDir())
 	cfg := df145Serve(t, s)
-	all := df199Client(t, cfg)
 	for _, b := range []string{"mine", "other"} {
 		mustOK(t, s.CreateBucket(b))
 		_, err := s.PutObject(b, "k", df150Bytes(rng, 100_000), "", nil)
 		mustOK(t, err)
 	}
-	other := df199New(t, all, FileTreeOp{Op: "copy", Path: "f", From: &ComposeSource{Bucket: "other", Key: "k"}})
+	mine, theirs := ComposeSource{Bucket: "mine", Key: "k"}, ComposeSource{Bucket: "other", Key: "k"}
+	other, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, nil, theirs)
+	mustOK(t, err)
 	df184Do(t, s, OwnerRequest{Op: "create", Name: "team"})
 	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "team", Roots: []string{"bucket:mine"}})
 	cfg.Endpoint += zeros3OwnerPrefix + "team"
-	c := df199Client(t, cfg)
-	id := df199New(t, c, FileTreeOp{Op: "copy", Path: "f", From: &ComposeSource{Bucket: "mine", Key: "k"}})
-	if x := s.ownerOf("tree", id); x == nil {
-		t.Fatal("the new tree has no owner")
+	a, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, nil, mine)
+	mustOK(t, err)
+	b, err := df199Into(cfg, ComposeInto{Volume: "new"}, nil, mine)
+	mustOK(t, err)
+	if s.ownerOf("tree", a.Tree) == nil || s.ownerOf("volume", b.Volume) == nil {
+		t.Fatal("a new root has no owner")
 	}
-	n := int64(1)
 	for _, x := range []struct {
-		e    TreeEdit
+		into ComposeInto
+		src  ComposeSource
 		code string
 	}{
-		{TreeEdit{Tree: other, Ops: []FileTreeOp{{Op: "mkdir", Path: "d"}}}, "NoSuchTree"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: "g", From: &ComposeSource{Bucket: "other", Key: "k"}}}}, "NoSuchSource"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: "g", From: &ComposeSource{Bucket: "other"}}}}, "NoSuchSource"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "g", Ranges: []TreeRange{{From: &ComposeSource{Tree: other, Path: "f"}}}}}}, "NoSuchTree"},
-		{TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "put", Path: "g", Ranges: []TreeRange{{Chunk: strings.Repeat("ab", 32), Length: &n}}}}}, "InvalidArgument"},
-		{TreeEdit{Fork: &ComposeSource{Tree: other}}, "InvalidArgument"},
+		{ComposeInto{Tree: other.Tree, Path: "g"}, mine, "NoSuchTree"},
+		{ComposeInto{Tree: a.Tree, Path: "g"}, theirs, "NoSuchSource"},
+		{ComposeInto{Tree: a.Tree, Path: "g"}, ComposeSource{Bucket: "other"}, "NoSuchSource"},
+		{ComposeInto{Tree: a.Tree, Path: "g"}, ComposeSource{Tree: other.Tree}, "NoSuchTree"},
+		{ComposeInto{Volume: b.Volume}, theirs, "NoSuchSource"},
 	} {
-		_, err := c.edit(&x.e)
+		_, err := df199Into(cfg, x.into, nil, x.src)
 		df199Refused(t, err, x.code)
-	}
-	_, _, err := c.call(http.MethodGet, url.Values{"view": {"find"}, "tree": {other}}, nil)
-	df199Refused(t, err, "NoSuchTree")
-	_, _, err = c.call(http.MethodDelete, url.Values{"tree": {other}}, nil)
-	df199Refused(t, err, "NoSuchTree")
-	_, data, err := c.call(http.MethodGet, url.Values{}, nil)
-	if mustOK(t, err); strings.Contains(string(data), other) || !strings.Contains(string(data), id) {
-		t.Fatalf("the list: %s", data)
 	}
 }
 
@@ -779,7 +575,9 @@ func TestDF199BesideMaintenance(t *testing.T) {
 	dir := t.TempDir()
 	s := df163Open(t, dir)
 	cfg := df145Serve(t, s)
-	id := df199New(t, df199Client(t, cfg))
+	made, _, err := df199Batch(s, "")
+	mustOK(t, err)
+	id := made.Tree
 	mustOK(t, s.CreateBucket("b"))
 	want := df150State{"": {typ: fs.ModeDir, mode: 0o755}}
 	var mu sync.Mutex
@@ -810,12 +608,11 @@ func TestDF199BesideMaintenance(t *testing.T) {
 	var wg sync.WaitGroup
 	for k := range 4 {
 		wg.Go(func() {
-			c := df199Client(t, cfg)
 			for i := k; i < len(bodies); i += 4 {
 				key := fmt.Sprint("o", i)
 				_, err := s.PutObject("b", key, bodies[i], "", nil)
 				if err == nil {
-					_, err = c.edit(&TreeEdit{Tree: id, Ops: []FileTreeOp{{Op: "copy", Path: key, From: &ComposeSource{Bucket: "b", Key: key}}}})
+					_, err = df199Into(cfg, ComposeInto{Tree: id, Path: key}, nil, ComposeSource{Bucket: "b", Key: key})
 				}
 				if err == nil {
 					err = s.DeleteObject("b", key)
