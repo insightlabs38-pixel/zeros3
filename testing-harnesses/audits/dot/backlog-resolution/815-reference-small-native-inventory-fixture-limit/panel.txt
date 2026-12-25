@@ -1,0 +1,72 @@
+=== RUN   TestBacklogRestorePaths815
+=== RUN   TestBacklogRestorePaths815/16
+    zeros3_backlog_restorepaths815_test.go:233: path815 fixture=16 actual_files=9 actual_inv_bytes=1052
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=0 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=318.601µs cpu=320µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=0 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=286.142µs cpu=286µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=0 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=184.959µs cpu=287µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=0 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=194.073µs cpu=196µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=1 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=213.532µs cpu=215µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=1 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=179.892µs cpu=183µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=1 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=200.453µs cpu=202µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=1 mode=0 calls=3 chars=303 cap=23 alloc=228816 wall=186.252µs cpu=209µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=2 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=189.396µs cpu=191µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=2 mode=3 calls=3 chars=303 cap=256 alloc=234368 wall=224.829µs cpu=226µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=2 mode=0 calls=3 chars=303 cap=23 alloc=228816 wall=166.872µs cpu=168µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=2 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=594.688µs cpu=598µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=3 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=239.091µs cpu=241µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=3 mode=0 calls=3 chars=303 cap=23 alloc=228816 wall=182.887µs cpu=185µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=3 mode=1 calls=3 chars=303 cap=512 alloc=227688 wall=199.861µs cpu=202µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=3 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=181.374µs cpu=182µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=4 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=226.882µs cpu=326µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=4 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=348.366µs cpu=428µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=4 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=227.674µs cpu=272µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=16 rep=4 mode=3 calls=3 chars=303 cap=256 alloc=234368 wall=189.536µs cpu=217µs
+=== RUN   TestBacklogRestorePaths815/512
+    zeros3_backlog_restorepaths815_test.go:233: path815 fixture=512 actual_files=9 actual_inv_bytes=1055
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=0 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=251.931µs cpu=258µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=0 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=660.527µs cpu=1.078ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=0 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=533.936µs cpu=795µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=0 mode=3 calls=3 chars=303 cap=256 alloc=234368 wall=2.417622ms cpu=2.018ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=1 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=565.834µs cpu=567µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=1 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=584.213µs cpu=587µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=1 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=3.25761ms cpu=3.26ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=1 mode=0 calls=3 chars=303 cap=23 alloc=228816 wall=1.053651ms cpu=1.047ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=2 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=2.093863ms cpu=2.094ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=2 mode=3 calls=3 chars=303 cap=256 alloc=234368 wall=2.130618ms cpu=2.058ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=2 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=911.617µs cpu=915µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=2 mode=1 calls=3 chars=303 cap=512 alloc=227688 wall=843.083µs cpu=846µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=3 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=1.004588ms cpu=1.024ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=3 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=356.639µs cpu=357µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=3 mode=1 calls=3 chars=303 cap=512 alloc=235904 wall=834.06µs cpu=837µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=3 mode=2 calls=3 chars=303 cap=512 alloc=235904 wall=535.288µs cpu=541µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=4 mode=0 calls=3 chars=303 cap=23 alloc=237032 wall=1.072099ms cpu=1.077ms
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=4 mode=1 calls=3 chars=303 cap=512 alloc=227688 wall=366.023µs cpu=368µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=4 mode=2 calls=3 chars=303 cap=512 alloc=227688 wall=675.54µs cpu=675µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=512 rep=4 mode=3 calls=3 chars=303 cap=256 alloc=226152 wall=1.399784ms cpu=1.402ms
+=== RUN   TestBacklogRestorePaths815/2048
+    zeros3_backlog_restorepaths815_test.go:233: path815 fixture=2048 actual_files=9 actual_inv_bytes=1058
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=0 mode=0 calls=3 chars=303 cap=23 alloc=229200 wall=490.33µs cpu=488µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=0 mode=1 calls=3 chars=303 cap=512 alloc=236288 wall=373.944µs cpu=372µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=0 mode=2 calls=3 chars=303 cap=512 alloc=228072 wall=196.366µs cpu=198µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=0 mode=3 calls=3 chars=303 cap=256 alloc=234752 wall=452.523µs cpu=452µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=1 mode=1 calls=3 chars=303 cap=512 alloc=236288 wall=529.82µs cpu=574µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=1 mode=2 calls=3 chars=303 cap=512 alloc=228072 wall=192.5µs cpu=193µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=1 mode=3 calls=3 chars=303 cap=256 alloc=226536 wall=971.187µs cpu=973µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=1 mode=0 calls=3 chars=303 cap=23 alloc=229200 wall=223.187µs cpu=223µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=2 mode=2 calls=3 chars=303 cap=512 alloc=236288 wall=205.44µs cpu=207µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=2 mode=3 calls=3 chars=303 cap=256 alloc=226536 wall=208.906µs cpu=209µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=2 mode=0 calls=3 chars=303 cap=23 alloc=229200 wall=366.243µs cpu=368µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=2 mode=1 calls=3 chars=303 cap=512 alloc=236288 wall=403.87µs cpu=408µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=3 mode=3 calls=3 chars=303 cap=256 alloc=226536 wall=335.908µs cpu=368µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=3 mode=0 calls=3 chars=303 cap=23 alloc=237416 wall=316.238µs cpu=317µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=3 mode=1 calls=3 chars=303 cap=512 alloc=228072 wall=217.899µs cpu=220µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=3 mode=2 calls=3 chars=303 cap=512 alloc=236288 wall=238.3µs cpu=239µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=4 mode=0 calls=3 chars=303 cap=23 alloc=237416 wall=214.564µs cpu=216µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=4 mode=1 calls=3 chars=303 cap=512 alloc=228072 wall=206.712µs cpu=208µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=4 mode=2 calls=3 chars=303 cap=512 alloc=236288 wall=387.586µs cpu=389µs
+    zeros3_backlog_restorepaths815_test.go:252: path815 fixture=2048 rep=4 mode=3 calls=3 chars=303 cap=256 alloc=234752 wall=319.683µs cpu=321µs
+--- PASS: TestBacklogRestorePaths815 (1.33s)
+    --- PASS: TestBacklogRestorePaths815/16 (0.02s)
+    --- PASS: TestBacklogRestorePaths815/512 (0.08s)
+    --- PASS: TestBacklogRestorePaths815/2048 (1.21s)
+PASS

@@ -1,0 +1,136 @@
+=== RUN   TestBacklogNSUpload814
+=== RUN   TestBacklogNSUpload814/[4_4_128]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=0 alloc=14016512 allocs=1280 lock_capture_wall=24.000979ms cpu=29.326ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=0 alloc=14016512 allocs=1280 lock_capture_wall=12.414482ms cpu=15.014ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=1 alloc=14016512 allocs=1280 lock_capture_wall=7.365218ms cpu=9.639ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=1 alloc=14016512 allocs=1280 lock_capture_wall=7.125797ms cpu=9.624ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=2 alloc=14016544 allocs=1281 lock_capture_wall=7.642818ms cpu=10.231ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=2 alloc=14016512 allocs=1280 lock_capture_wall=14.354694ms cpu=18.711ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=3 alloc=14016512 allocs=1280 lock_capture_wall=7.36936ms cpu=9.813ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=3 alloc=14016624 allocs=1281 lock_capture_wall=10.363925ms cpu=14.046ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=4 alloc=14016624 allocs=1281 lock_capture_wall=15.502143ms cpu=19.712ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=4 alloc=14016512 allocs=1280 lock_capture_wall=12.995956ms cpu=16.18ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=5 alloc=14016512 allocs=1280 lock_capture_wall=8.278518ms cpu=11.379ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=5 alloc=14016512 allocs=1280 lock_capture_wall=9.069053ms cpu=12.248ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=6 alloc=14016624 allocs=1281 lock_capture_wall=11.75128ms cpu=14.327ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=6 alloc=14016512 allocs=1280 lock_capture_wall=11.286368ms cpu=13.299ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=1 rep=7 alloc=14016512 allocs=1280 lock_capture_wall=7.112491ms cpu=9.424ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=4 nonempty=4 parts=512 mode=0 rep=7 alloc=14016512 allocs=1280 lock_capture_wall=7.701077ms cpu=9.972ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=68830 reopened_sessions=3 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_512_2]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=0 alloc=44040192 allocs=131328 lock_capture_wall=72.215383ms cpu=88.14ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=0 alloc=44564480 allocs=6656 lock_capture_wall=41.624893ms cpu=52.305ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=1 alloc=44564480 allocs=6656 lock_capture_wall=66.042175ms cpu=83.064ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=1 alloc=44040192 allocs=131328 lock_capture_wall=34.425975ms cpu=45.582ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=2 alloc=44040192 allocs=131328 lock_capture_wall=62.487514ms cpu=84.644ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=2 alloc=44564480 allocs=6656 lock_capture_wall=41.599118ms cpu=54.643ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=3 alloc=44564592 allocs=6657 lock_capture_wall=49.709559ms cpu=62.484ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=3 alloc=44040192 allocs=131328 lock_capture_wall=48.686262ms cpu=64.219ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=4 alloc=44040192 allocs=131328 lock_capture_wall=56.595852ms cpu=76.289ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=4 alloc=44564480 allocs=6656 lock_capture_wall=46.118192ms cpu=62.446ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=5 alloc=44564480 allocs=6656 lock_capture_wall=51.405259ms cpu=71.132ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=5 alloc=44040192 allocs=131328 lock_capture_wall=39.791066ms cpu=52.617ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=6 alloc=44040192 allocs=131328 lock_capture_wall=52.013685ms cpu=65.535ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=6 alloc=44564480 allocs=6656 lock_capture_wall=50.194201ms cpu=65.502ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=1 rep=7 alloc=44564480 allocs=6656 lock_capture_wall=33.464618ms cpu=44.311ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=512 parts=1024 mode=0 rep=7 alloc=44040192 allocs=131328 lock_capture_wall=33.102191ms cpu=43.184ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=191516 reopened_sessions=511 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_8_2]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=0 alloc=17203200 allocs=2304 lock_capture_wall=14.066488ms cpu=21.177ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=0 alloc=17203200 allocs=2304 lock_capture_wall=12.981849ms cpu=18.678ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=1 alloc=17203200 allocs=2304 lock_capture_wall=10.229957ms cpu=15.207ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=1 alloc=17203200 allocs=2304 lock_capture_wall=9.059924ms cpu=12.244ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=2 alloc=17203200 allocs=2304 lock_capture_wall=10.883549ms cpu=14.706ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=2 alloc=17203200 allocs=2304 lock_capture_wall=8.682729ms cpu=12.171ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=3 alloc=17203200 allocs=2304 lock_capture_wall=8.851224ms cpu=12.001ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=3 alloc=17203200 allocs=2304 lock_capture_wall=8.049572ms cpu=10.908ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=4 alloc=17203200 allocs=2304 lock_capture_wall=8.734422ms cpu=12.023ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=4 alloc=17203200 allocs=2304 lock_capture_wall=9.366357ms cpu=12.553ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=5 alloc=17203312 allocs=2305 lock_capture_wall=10.394014ms cpu=13.032ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=5 alloc=17203200 allocs=2304 lock_capture_wall=10.894136ms cpu=15.88ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=6 alloc=17203200 allocs=2304 lock_capture_wall=15.347684ms cpu=23.573ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=6 alloc=17203200 allocs=2304 lock_capture_wall=22.656303ms cpu=27.77ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=1 rep=7 alloc=17203200 allocs=2304 lock_capture_wall=10.944502ms cpu=15.084ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=8 parts=16 mode=0 rep=7 alloc=17203200 allocs=2304 lock_capture_wall=10.012809ms cpu=13.457ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=58459 reopened_sessions=511 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_128_2]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=0 alloc=23592960 allocs=33024 lock_capture_wall=27.655316ms cpu=34.059ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=0 alloc=23724032 allocs=5120 lock_capture_wall=38.269433ms cpu=50.106ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=1 alloc=23724032 allocs=5120 lock_capture_wall=19.036477ms cpu=26.766ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=1 alloc=23592960 allocs=33024 lock_capture_wall=16.94672ms cpu=23.548ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=2 alloc=23592960 allocs=33024 lock_capture_wall=18.018205ms cpu=23.061ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=2 alloc=23724032 allocs=5120 lock_capture_wall=20.096954ms cpu=25.527ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=3 alloc=23724032 allocs=5120 lock_capture_wall=16.400716ms cpu=21.432ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=3 alloc=23592960 allocs=33024 lock_capture_wall=16.181458ms cpu=21.649ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=4 alloc=23592960 allocs=33024 lock_capture_wall=16.958594ms cpu=21.897ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=4 alloc=23724032 allocs=5120 lock_capture_wall=15.548432ms cpu=20.893ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=5 alloc=23724032 allocs=5120 lock_capture_wall=13.331427ms cpu=17.643ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=5 alloc=23592960 allocs=33024 lock_capture_wall=13.588616ms cpu=18.323ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=6 alloc=23592960 allocs=33024 lock_capture_wall=12.898744ms cpu=17.123ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=6 alloc=23724032 allocs=5120 lock_capture_wall=18.553923ms cpu=24.084ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=1 rep=7 alloc=23724032 allocs=5120 lock_capture_wall=14.378795ms cpu=18.996ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=256 mode=0 rep=7 alloc=23592960 allocs=33024 lock_capture_wall=17.608346ms cpu=22.293ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=90140 reopened_sessions=511 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_24_2]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=0 alloc=18055168 allocs=6400 lock_capture_wall=22.888002ms cpu=27.888ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=0 alloc=18513920 allocs=4608 lock_capture_wall=33.272141ms cpu=45.669ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=1 alloc=18513920 allocs=4608 lock_capture_wall=132.900069ms cpu=174.879ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=1 alloc=18055168 allocs=6400 lock_capture_wall=825.06409ms cpu=1.156415s
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=2 alloc=18055168 allocs=6400 lock_capture_wall=18.082146ms cpu=26.144ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=2 alloc=18513920 allocs=4608 lock_capture_wall=14.678343ms cpu=18.72ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=3 alloc=18513920 allocs=4608 lock_capture_wall=25.60991ms cpu=30.377ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=3 alloc=18055168 allocs=6400 lock_capture_wall=8.090283ms cpu=10.397ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=4 alloc=18055168 allocs=6400 lock_capture_wall=14.312456ms cpu=17.482ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=4 alloc=18513920 allocs=4608 lock_capture_wall=9.736677ms cpu=12.166ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=5 alloc=18513920 allocs=4608 lock_capture_wall=7.740741ms cpu=9.562ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=5 alloc=18055168 allocs=6400 lock_capture_wall=9.777117ms cpu=12.6ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=6 alloc=18055168 allocs=6400 lock_capture_wall=10.266763ms cpu=12.941ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=6 alloc=18513920 allocs=4608 lock_capture_wall=13.825169ms cpu=16.334ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=1 rep=7 alloc=18513920 allocs=4608 lock_capture_wall=9.131472ms cpu=11.544ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=24 parts=48 mode=0 rep=7 alloc=18055168 allocs=6400 lock_capture_wall=9.182014ms cpu=12.301ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=62683 reopened_sessions=511 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_256_3]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=0 alloc=37748736 allocs=65792 lock_capture_wall=34.295578ms cpu=43.047ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=0 alloc=38076416 allocs=6144 lock_capture_wall=27.509584ms cpu=38.234ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=1 alloc=38076416 allocs=6144 lock_capture_wall=37.389713ms cpu=48.744ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=1 alloc=37748736 allocs=65792 lock_capture_wall=30.38518ms cpu=38.95ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=2 alloc=37748736 allocs=65792 lock_capture_wall=23.357632ms cpu=31.515ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=2 alloc=38076416 allocs=6144 lock_capture_wall=22.174209ms cpu=30.367ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=3 alloc=38076416 allocs=6144 lock_capture_wall=31.629515ms cpu=42.497ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=3 alloc=37748736 allocs=65792 lock_capture_wall=27.484863ms cpu=36.604ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=4 alloc=37748736 allocs=65792 lock_capture_wall=42.330348ms cpu=51.719ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=4 alloc=38076416 allocs=6144 lock_capture_wall=47.417419ms cpu=59.977ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=5 alloc=38076416 allocs=6144 lock_capture_wall=37.996636ms cpu=51.949ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=5 alloc=37748736 allocs=65792 lock_capture_wall=28.703655ms cpu=37.564ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=6 alloc=37748736 allocs=65792 lock_capture_wall=22.680252ms cpu=30.448ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=6 alloc=38076416 allocs=6144 lock_capture_wall=26.572579ms cpu=36.34ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=1 rep=7 alloc=38076416 allocs=6144 lock_capture_wall=20.929577ms cpu=28.433ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=256 parts=768 mode=0 rep=7 alloc=37748736 allocs=65792 lock_capture_wall=24.109844ms cpu=33.472ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=157468 reopened_sessions=511 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[512_128_5]
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=0 alloc=35651584 allocs=33024 lock_capture_wall=30.284793ms cpu=42.181ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=0 alloc=35651584 allocs=33024 lock_capture_wall=18.849324ms cpu=26.351ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=1 alloc=35651584 allocs=33024 lock_capture_wall=18.868368ms cpu=26.698ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=1 alloc=35651584 allocs=33024 lock_capture_wall=18.082646ms cpu=25.704ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=2 alloc=35651584 allocs=33024 lock_capture_wall=21.000966ms cpu=28.851ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=2 alloc=35651584 allocs=33024 lock_capture_wall=24.65311ms cpu=33.836ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=3 alloc=35651584 allocs=33024 lock_capture_wall=22.420115ms cpu=30.376ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=3 alloc=35651584 allocs=33024 lock_capture_wall=24.009417ms cpu=33.565ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=4 alloc=35651584 allocs=33024 lock_capture_wall=20.815591ms cpu=28.756ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=4 alloc=35651584 allocs=33024 lock_capture_wall=28.543356ms cpu=36.322ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=5 alloc=35651584 allocs=33024 lock_capture_wall=20.427544ms cpu=28.478ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=5 alloc=35651584 allocs=33024 lock_capture_wall=21.398832ms cpu=29.302ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=6 alloc=35651584 allocs=33024 lock_capture_wall=23.377016ms cpu=31.775ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=6 alloc=35651584 allocs=33024 lock_capture_wall=24.06425ms cpu=32.867ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=1 rep=7 alloc=35651584 allocs=33024 lock_capture_wall=18.160594ms cpu=24.732ms
+    zeros3_backlog_nsupload814_test.go:142: nsupload814 sessions=512 nonempty=128 parts=640 mode=0 rep=7 alloc=35651584 allocs=33024 lock_capture_wall=22.014928ms cpu=30.302ms
+    zeros3_backlog_nsupload814_test.go:220: nsupload814 same_generation_bytes=140444 reopened_sessions=511 exact late replacement and abort
+--- PASS: TestBacklogNSUpload814 (4.26s)
+    --- PASS: TestBacklogNSUpload814/[4_4_128] (0.29s)
+    --- PASS: TestBacklogNSUpload814/[512_512_2] (0.88s)
+    --- PASS: TestBacklogNSUpload814/[512_8_2] (0.22s)
+    --- PASS: TestBacklogNSUpload814/[512_128_2] (0.36s)
+    --- PASS: TestBacklogNSUpload814/[512_24_2] (1.26s)
+    --- PASS: TestBacklogNSUpload814/[512_256_3] (0.61s)
+    --- PASS: TestBacklogNSUpload814/[512_128_5] (0.43s)
+PASS

@@ -1,0 +1,42 @@
+=== RUN   TestBacklogTarSpans818
+=== RUN   TestBacklogTarSpans818/[128_128]
+    zeros3_backlog_tarspans818_test.go:182: tar818 shape=[128 128] archive=216576 nested=2
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=0 mode=0 calls=264 bytes=217108 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=0 alloc=422096 wall=9.54351ms cpu=10.357ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=0 mode=1 calls=135 bytes=151060 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=32 alloc=421600 wall=11.433767ms cpu=11.608ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=1 mode=1 calls=135 bytes=151060 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=32 alloc=151264 wall=9.913274ms cpu=9.964ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=1 mode=0 calls=264 bytes=217108 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=0 alloc=151728 wall=13.201674ms cpu=13.986ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=2 mode=0 calls=264 bytes=217108 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=0 alloc=422064 wall=9.912764ms cpu=9.985ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=2 mode=1 calls=135 bytes=151060 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=32 alloc=421600 wall=14.678266ms cpu=14.786ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=3 mode=1 calls=135 bytes=151060 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=32 alloc=421600 wall=15.303782ms cpu=16.043ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=3 mode=0 calls=264 bytes=217108 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=0 alloc=422448 wall=14.584715ms cpu=15.895ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=4 mode=0 calls=264 bytes=217108 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=0 alloc=151728 wall=9.550987ms cpu=9.612ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=128 ordinary=128 rep=4 mode=1 calls=135 bytes=151060 pack_calls=131 pack_chunks=133 pack_stored=12165008 tape=32 alloc=151264 wall=11.651591ms cpu=11.807ms
+=== RUN   TestBacklogTarSpans818/[4096_128]
+    zeros3_backlog_tarspans818_test.go:182: tar818 shape=[4096 128] archive=6788096 nested=64
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=0 mode=0 calls=8387 bytes=6801696 pack_calls=4472 pack_chunks=4690 pack_stored=649361655 tape=0 alloc=5033776 wall=601.898186ms cpu=609.843ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=0 mode=1 calls=4290 bytes=4704032 pack_calls=4119 pack_chunks=4395 pack_stored=616844531 tape=1024 alloc=10609776 wall=605.999214ms cpu=634.524ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=1 mode=1 calls=4290 bytes=4704032 pack_calls=4119 pack_chunks=4395 pack_stored=616844531 tape=1024 alloc=10883408 wall=1.59136404s cpu=1.814915s
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=1 mode=0 calls=8387 bytes=6801696 pack_calls=4472 pack_chunks=4690 pack_stored=649361655 tape=0 alloc=5033792 wall=633.897696ms cpu=642.717ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=2 mode=0 calls=8387 bytes=6801696 pack_calls=4472 pack_chunks=4690 pack_stored=649361655 tape=0 alloc=10810184 wall=713.73972ms cpu=729.585ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=2 mode=1 calls=4290 bytes=4704032 pack_calls=4119 pack_chunks=4395 pack_stored=616844531 tape=1024 alloc=12194848 wall=1.81382128s cpu=2.105045s
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=3 mode=1 calls=4290 bytes=4704032 pack_calls=4119 pack_chunks=4395 pack_stored=616844531 tape=1024 alloc=10880288 wall=635.58676ms cpu=649.251ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=3 mode=0 calls=8387 bytes=6801696 pack_calls=4472 pack_chunks=4690 pack_stored=649361655 tape=0 alloc=10809032 wall=530.33762ms cpu=544.321ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=4 mode=0 calls=8387 bytes=6801696 pack_calls=4472 pack_chunks=4690 pack_stored=649361655 tape=0 alloc=11083384 wall=1.689013694s cpu=1.940567s
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=4096 ordinary=128 rep=4 mode=1 calls=4290 bytes=4704032 pack_calls=4119 pack_chunks=4395 pack_stored=616844531 tape=1024 alloc=4835672 wall=944.573817ms cpu=970.313ms
+=== RUN   TestBacklogTarSpans818/[512_4096]
+    zeros3_backlog_tarspans818_test.go:182: tar818 shape=[512 4096] archive=2655232 nested=8
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=0 mode=0 calls=1554 bytes=852731 pack_calls=567 pack_chunks=1004 pack_stored=105690160 tape=0 alloc=9705736 wall=1.18088756s cpu=1.372434s
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=0 mode=1 calls=1041 bytes=590075 pack_calls=895 pack_chunks=1028 pack_stored=115939897 tape=8192 alloc=898992 wall=193.475578ms cpu=202.012ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=1 mode=1 calls=1041 bytes=590075 pack_calls=895 pack_chunks=1028 pack_stored=115939897 tape=8192 alloc=899008 wall=218.58957ms cpu=227.817ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=1 mode=0 calls=1554 bytes=852731 pack_calls=567 pack_chunks=1004 pack_stored=105690160 tape=0 alloc=774272 wall=165.621013ms cpu=171.467ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=2 mode=0 calls=1554 bytes=852731 pack_calls=567 pack_chunks=1004 pack_stored=105690160 tape=0 alloc=5238528 wall=200.24209ms cpu=202.588ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=2 mode=1 calls=1041 bytes=590075 pack_calls=895 pack_chunks=1028 pack_stored=115939897 tape=8192 alloc=5364016 wall=233.603862ms cpu=239.65ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=3 mode=1 calls=1041 bytes=590075 pack_calls=895 pack_chunks=1028 pack_stored=115939897 tape=8192 alloc=898624 wall=168.864355ms cpu=176.854ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=3 mode=0 calls=1554 bytes=852731 pack_calls=567 pack_chunks=1004 pack_stored=105690160 tape=0 alloc=5238928 wall=188.356766ms cpu=193.945ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=4 mode=0 calls=1554 bytes=852731 pack_calls=567 pack_chunks=1004 pack_stored=105690160 tape=0 alloc=774272 wall=211.984277ms cpu=216.301ms
+    zeros3_backlog_tarspans818_test.go:209: tar818 entries=512 ordinary=4096 rep=4 mode=1 calls=1041 bytes=590075 pack_calls=895 pack_chunks=1028 pack_stored=115939897 tape=8192 alloc=9831208 wall=1.134842893s cpu=1.377953s
+--- PASS: TestBacklogTarSpans818 (15.55s)
+    --- PASS: TestBacklogTarSpans818/[128_128] (0.15s)
+    --- PASS: TestBacklogTarSpans818/[4096_128] (11.26s)
+    --- PASS: TestBacklogTarSpans818/[512_4096] (4.13s)
+PASS

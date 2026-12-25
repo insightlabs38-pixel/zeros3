@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36156,30 +36156,43 @@
+ // keys' history addressable, per the package doc above.
+ func (s *Store) ListVersions(bucket, key string) ([]*historyVersionEntry, *objectEntry, error) {
+ 	s.mu.Lock()
+-	defer s.mu.Unlock()
+ 	var cur *objectEntry
+ 	var err error
+ 	if _, ok := s.buckets[bucket]; ok {
+ 		if cur, err = s.objFind(bucket, key); err != nil {
++			s.mu.Unlock()
+ 			return nil, nil, err
+ 		}
+ 	}
+ 	ck := nsKey(bucket, key)
+ 	rows, payload, disk, err := s.histSourceCK(ck)
+ 	if err != nil {
++		s.mu.Unlock()
+ 		return nil, nil, err
+ 	}
+ 	if disk {
+ 		// The decoder owns this pointer slice; only overlays need copying.
+ 		rows, err = s.ns.hist.g.decodeHistory(payload)
+ 		if err != nil {
+-			return nil, nil, s.ns.fail(err)
++			err = s.ns.fail(err)
++			s.mu.Unlock()
++			return nil, nil, err
++		}
++		// Persisted decode and sort remain on their existing path.
++		sort.Slice(rows, func(i, j int) bool { return rows[i].seq < rows[j].seq })
++		s.mu.Unlock()
++		return rows, cur, nil
++	}
++	// The pointer slice is private; entries are immutable after archival.
++	// Release the store lock before ordering the copied overlay.
++	rows = append([]*historyVersionEntry(nil), rows...)
++	s.mu.Unlock()
++	for i := 1; i < len(rows); i++ {
++		if rows[i].seq < rows[i-1].seq {
++			sort.Slice(rows, func(i, j int) bool { return rows[i].seq < rows[j].seq })
++			break
+ 		}
+-	} else {
+-		rows = append([]*historyVersionEntry(nil), rows...)
+ 	}
+-	// Use the same comparator and sorting method as the old path.
+-	sort.Slice(rows, func(i, j int) bool { return rows[i].seq < rows[j].seq })
+ 	return rows, cur, nil
+ }
+ 
+@@ -145232,7 +145245,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "69763fbc9c4318b3b8567afce55799cbc331dd957c3406b7d7348ba8ba18b8ef"
+ 
+ // END rgProducerSource
+ 

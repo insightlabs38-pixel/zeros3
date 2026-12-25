@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNSUpload814
+=== RUN   TestBacklogNSUpload814/[4_4_128]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=68830 reopened_sessions=3 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_128_2]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=48666 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_8_2]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=16985 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_128_2]#01
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=48666 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_24_2]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=21209 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_128_3]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=65434 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload814/[128_128_5]
+    zeros3_backlog_nsupload814_test.go:211: nsupload814 same_generation_bytes=98971 reopened_sessions=127 exact late replacement and abort
+--- PASS: TestBacklogNSUpload814 (1.93s)
+    --- PASS: TestBacklogNSUpload814/[4_4_128] (0.58s)
+    --- PASS: TestBacklogNSUpload814/[128_128_2] (0.11s)
+    --- PASS: TestBacklogNSUpload814/[128_8_2] (0.03s)
+    --- PASS: TestBacklogNSUpload814/[128_128_2]#01 (0.10s)
+    --- PASS: TestBacklogNSUpload814/[128_24_2] (0.04s)
+    --- PASS: TestBacklogNSUpload814/[128_128_3] (0.12s)
+    --- PASS: TestBacklogNSUpload814/[128_128_5] (0.23s)
+PASS
