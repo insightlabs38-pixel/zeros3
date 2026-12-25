@@ -959,6 +959,9 @@ func TestDF188Scopes(t *testing.T) {
 		b.ReadFrom(resp.Body)
 		return resp.StatusCode, b.String()
 	}
+	if r := l.txn(newUUIDv7(), `{"transaction_version":1,"do":[{"put":"s3://c/9","text":"too much for y"}]}`); r.code != 403 || r.outcome != operationNotApplied || !strings.Contains(r.body, "QuotaExceeded") {
+		t.Fatalf("over the budget: %+v", r)
+	}
 	if code, b := send(`{"transaction_version":1,"do":[{"move":"s3://c/2","to":"s3://c/3"}]}`); code != 200 {
 		t.Fatal(code, b)
 	}
@@ -979,6 +982,104 @@ func mustFind(t *testing.T, s *Store, name string) *owner {
 	o, err := s.ownFind(name)
 	mustOK(t, err)
 	return o
+}
+
+// What follows the store by its journal or by the keys that change follows transactions: marks beside running ones, the live graph,
+// snapshots made from logs, the changed keys of a cursor, and collection, which takes what nothing holds and no more.
+func TestDF188Followers(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // as DF49's: the graph is admitted only without authority bodies
+	df49Verify(t)
+	df182Small(t)
+	df188Parts(t, 300)
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	m, r := newDF188Model(), rand.New(rand.NewPCG(188, 49))
+	n, deltas := 0, 0
+	put := func(k string) TransactionChange {
+		n++
+		return TransactionChange{Put: "s3://" + k, Text: df188Text(fmt.Sprintf("%d %s", n, strings.Repeat("content ", r.IntN(200)))), ContentType: "a/b"}
+	}
+	round := func() {
+		a, b := "pq"[r.IntN(2):][:1], "pq"[r.IntN(2):][:1]
+		q := TransactionRequest{Do: []TransactionChange{{MovePrefix: "s3://b/" + a + "/", To: "s3://c/" + b + "/", Replace: true}}}
+		if r.IntN(2) == 0 {
+			q.Do[0] = TransactionChange{MovePrefix: "s3://c/" + a + "/", To: "s3://b/" + b + "/", Replace: true}
+		}
+		for range 5 {
+			q.Do = append(q.Do, put(fmt.Sprintf("b/new/%d/%d", n, r.IntN(9))))
+		}
+		df188Do(t, s, m, q)
+		var l TransactionRequest
+		for range 12 {
+			l.Do = append(l.Do, put(fmt.Sprintf("%c/%c/%d", "bc"[r.IntN(2)], "pq"[r.IntN(2)], n)))
+		}
+		df188Do(t, s, m, l)
+	}
+	round()
+	round()
+	snaps := map[string]map[string]string{}
+	for i := range 14 {
+		from := s.projectionCursor()
+		before := maps.Clone(m.cur)
+		rr, rep := df49MarkDuring(t, s, true, round) // transactions between the mark's first and last look at the journal
+		if rep.GraphMark == "delta" {
+			deltas++
+		}
+		rr, _ = df49Mark(t, s, true)
+		df49Check(t, s, fmt.Sprint("round ", i), rr)
+		keys, err := projectionChangedKeys(s.journal.log, projectionScope{bucket: "c"}, from, s.projectionCursor())
+		mustOK(t, err)
+		for _, l := range []map[string]df188Object{before, m.cur} {
+			for k, o := range l {
+				if c, ok := strings.CutPrefix(k, "c/"); ok && (before[k] != o || m.cur[k] != o) && !slices.Contains(keys, c) {
+					t.Fatalf("%s changed and is not among %d keys", k, len(keys))
+				}
+			}
+		}
+		id := df182Snap(t, s, "c", "").SnapshotID
+		snaps[id] = map[string]string{}
+		for k, o := range m.cur {
+			if c, ok := strings.CutPrefix(k, "c/"); ok {
+				snaps[id][c] = o.body
+			}
+		}
+		if i%4 == 3 {
+			zero := 0
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+			mustOK(t, err)
+			mustOK(t, s.ApplyHistoryPrune(&res))
+			for k := range m.hist {
+				if strings.HasPrefix(k, "b/") {
+					delete(m.hist, k)
+				}
+			}
+			_, err = s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+			df188Check(t, "collected", s, m)
+		}
+	}
+	if deltas < 8 {
+		t.Fatalf("%d delta marks", deltas)
+	}
+	check := func(what string) {
+		t.Helper()
+		df188Check(t, what, s, m)
+		for id, want := range snaps {
+			if !maps.Equal(df182Have(t, s, id), want) {
+				t.Fatalf("%s: snapshot %s is not what the bucket held", what, id)
+			}
+		}
+		rep, err := s.Verify(true)
+		if err != nil || !rep.OK() {
+			t.Fatal(what, err, rep)
+		}
+	}
+	check("online")
+	s = df184GC(t, s)
+	check("collected offline")
+	if s.root != dir {
+		t.Fatal(s.root)
+	}
 }
 
 // A store with transactions says so, a frame without the fence is damage, and parts out of place are refused.
@@ -1043,10 +1144,10 @@ func FuzzDF188Decode(f *testing.F) {
 	w.head.txn, _ = nsParseUUID(uuid)
 	odd := e(9)
 	odd.manifestUUID = "not a UUID"
-	w.add("b\x00to/1", e(1), nil)
-	w.add("b\x00from/1", nil, e(1))
-	w.add("b\x00x", e(3), e(4))
-	w.add("b\x00y", odd, nil)
+	w.add("b\x00to/1", e(1), nil, "")
+	w.add("b\x00from/1", nil, e(1), historyReasonDeleted)
+	w.add("b\x00x", e(3), e(4), historyReasonOverwritten)
+	w.add("b\x00y", odd, nil, "")
 	recs, err := w.frames()
 	if err != nil {
 		f.Fatal(err)

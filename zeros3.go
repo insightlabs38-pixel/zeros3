@@ -233552,7 +233552,7 @@ const (
 	transactionMaxBody   = 64 << 20
 	transactionMaxPut    = 1 << 20 // of one object given in the request
 	transactionMaxPuts   = 8 << 20 // of all of them
-	transactionMaxFrames = 64 << 20
+	transactionMaxFrames = 256 << 20
 	transactionMaxParts  = 1 << 14
 	transactionMaxReply  = 2 << 10 // kept in the receipt; above it without the list of objects
 	transactionKeyMax    = 1024
@@ -233568,7 +233568,7 @@ const (
 // Variables for tests.
 var (
 	transactionPartBytes = 200 << 10
-	transactionMaxRows   = 500_000
+	transactionMaxRows   = 1_000_000
 )
 
 var (
@@ -233891,17 +233891,10 @@ func (w *transactionWriter) archived(old *objectEntry, i uint64, reason string) 
 		ArchivedAt: time.Unix(w.head.sec, w.head.nano).UTC(), Reason: reason}
 }
 
-// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), and returns the version it archives
-// and the part it is in.
-func (w *transactionWriter) add(ck string, set, old *objectEntry) (prev *journalArchivedVersionPayload, part int, err error) {
+// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
+// transactionVersion of the row's index. It returns the part that holds the row.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
 	bucket, key, _ := strings.Cut(ck, "\x00")
-	reason := historyReasonOverwritten
-	if set == nil {
-		reason = historyReasonDeleted
-	}
-	if old != nil {
-		prev = w.archived(old, w.n, reason)
-	}
 	if len(w.bodies) == 0 || len(w.bodies[len(w.bodies)-1]) >= transactionPartBytes {
 		w.bodies, w.bases = append(w.bodies, nil), append(w.bases, w.n)
 		w.last, w.set = [2]string{}, nil
@@ -233942,6 +233935,10 @@ func (w *transactionWriter) add(ck string, set, old *objectEntry) (prev *journal
 	} else {
 		typ := recordTypePutObjectRootV2
 		var v any
+		var prev *journalArchivedVersionPayload
+		if old != nil {
+			prev = w.archived(old, w.n, reason)
+		}
 		if set == nil {
 			typ, v = recordTypeDeleteObjectRootV2, journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *prev}
 		} else {
@@ -233950,7 +233947,7 @@ func (w *transactionWriter) add(ck string, set, old *objectEntry) (prev *journal
 		}
 		data, err := json.Marshal(v)
 		if err != nil {
-			return nil, 0, err
+			return 0, err
 		}
 		b = binary.AppendUvarint(append(b, transactionRowRaw, typ), uint64(len(data)))
 		b = append(b, data...)
@@ -233959,9 +233956,9 @@ func (w *transactionWriter) add(ck string, set, old *objectEntry) (prev *journal
 	w.bodies[part] = b
 	w.n++
 	if w.bytes += len(b) - from; w.bytes > transactionMaxFrames {
-		return nil, 0, fmt.Errorf("%w: its record would pass %d bytes", errTransaction, transactionMaxFrames)
+		return 0, fmt.Errorf("%w: its record would pass %d bytes", errTransaction, transactionMaxFrames)
 	}
-	return prev, part, nil
+	return part, nil
 }
 
 func (w *transactionWriter) frames() ([]journalFrameIn, error) {
@@ -234152,7 +234149,7 @@ type transactionPut struct {
 func (s *Store) stagePut(c *TransactionChange) (p *transactionPut, err error) {
 	data := c.content()
 	p = &transactionPut{}
-	ing, err := s.ingestStream(bytes.NewReader(data), true, ingestOptions{size: int64(len(data))})
+	ing, err := s.ingestStream(bytes.NewReader(data), true, ingestOptions{size: int64(len(data)), overlapFlush: true})
 	if err != nil {
 		return p, err
 	}
@@ -234179,20 +234176,33 @@ func (s *Store) stagePut(c *TransactionChange) (p *transactionPut, err error) {
 // transactionPlan is what a request comes to in the present state. commitMu is held from its first look to its end.
 type transactionPlan struct {
 	s     *Store
-	cur   map[string]*objectEntry // what keys had, nil: nothing
-	set   map[string]*objectEntry
-	order []transactionStep
-	gone  map[string]bool
+	keys  map[string]*transactionKey
+	order []transactionStep // the writes
+	gone  []*transactionKey
+}
+
+type transactionKey struct {
+	ck    string
+	cur   *objectEntry // what it had, nil: nothing
+	set   *objectEntry // what it gets
+	gone  bool         // removed, unless it gets something
+	added bool         // its row is made
 }
 
 type transactionStep struct {
-	ck   string
-	from string // a moved object's old key: its row follows
+	key, from *transactionKey // from: a moved object's old key, whose row follows
 }
 
-func (p *transactionPlan) find(ck string) (*objectEntry, error) {
-	if e, ok := p.cur[ck]; ok {
-		return e, nil
+func (p *transactionPlan) remove(k *transactionKey) {
+	if !k.gone && k.cur != nil {
+		k.gone = true
+		p.gone = append(p.gone, k)
+	}
+}
+
+func (p *transactionPlan) find(ck string) (*transactionKey, error) {
+	if k := p.keys[ck]; k != nil {
+		return k, nil
 	}
 	p.s.mu.Lock()
 	defer p.s.mu.Unlock()
@@ -234201,14 +234211,16 @@ func (p *transactionPlan) find(ck string) (*objectEntry, error) {
 		return nil, fmt.Errorf("%w: %s", errNoSuchBucket, bucket)
 	}
 	e, err := p.s.objFindCK(ck)
-	if err == nil {
-		p.cur[ck] = e
+	if err != nil {
+		return nil, err
 	}
-	return e, err
+	k := &transactionKey{ck: ck, cur: e}
+	p.keys[ck] = k
+	return k, nil
 }
 
 // below calls fn for every object below a prefix, in order.
-func (p *transactionPlan) below(raw string, fn func(key string, e *objectEntry) error) error {
+func (p *transactionPlan) below(raw string, fn func(key string, k *transactionKey) error) error {
 	bucket, prefix, err := transactionName(raw, true)
 	if err != nil {
 		return err
@@ -234226,35 +234238,38 @@ func (p *transactionPlan) below(raw string, fn func(key string, e *objectEntry) 
 	}
 	defer release()
 	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
-		e, err := v.value()
-		if err != nil {
-			return p.s.nsFailed(err)
+		k := p.keys[string(v.key)]
+		if k == nil {
+			e, err := v.value()
+			if err != nil {
+				return p.s.nsFailed(err)
+			}
+			k = &transactionKey{ck: string(v.key), cur: e}
+			p.keys[k.ck] = k
 		}
-		ck := string(v.key)
-		p.cur[ck] = e
-		if len(p.cur) > 4*transactionMaxRows {
+		if len(p.keys) > 4*transactionMaxRows {
 			return txnErr("more than %d objects are concerned", 4*transactionMaxRows)
 		}
-		if err := fn(ck[len(bucket)+1:], e); err != nil {
+		if err := fn(k.ck[len(bucket)+1:], k); err != nil {
 			return err
 		}
 	}
 	return p.s.nsFailed(v.err)
 }
 
-func (p *transactionPlan) write(bucket, key string, e *objectEntry, from string) error {
-	if len(key) > max(transactionKeyMax, len(from)) {
+func (p *transactionPlan) write(bucket, key string, e *objectEntry, from *transactionKey) error {
+	if len(key) > transactionKeyMax && (from == nil || len(key) > len(from.ck)) {
 		return txnErr("the key s3://%s/%s is longer than %d bytes", bucket, key, transactionKeyMax)
 	}
-	ck := nsKey(bucket, key)
-	if _, ok := p.set[ck]; ok {
-		return txnErr("s3://%s/%s is written twice", bucket, key)
-	}
-	if _, err := p.find(ck); err != nil {
+	k, err := p.find(nsKey(bucket, key))
+	if err != nil {
 		return err
 	}
-	p.set[ck] = e
-	p.order = append(p.order, transactionStep{ck: ck, from: from})
+	if k.set != nil {
+		return txnErr("s3://%s/%s is written twice", bucket, key)
+	}
+	k.set = e
+	p.order = append(p.order, transactionStep{k, from})
 	return nil
 }
 
@@ -234265,7 +234280,7 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 			return fmt.Errorf("%w %d: "+format, append([]any{errTransactionCond, i}, a...)...)
 		}
 		if c.Empty != "" {
-			if err := p.below(c.Empty, func(key string, _ *objectEntry) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
+			if err := p.below(c.Empty, func(key string, _ *transactionKey) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
 				return err
 			}
 			continue
@@ -234274,10 +234289,12 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 		if err != nil {
 			return err
 		}
-		e, err := p.find(nsKey(bucket, key))
-		switch {
-		case err != nil:
+		k, err := p.find(nsKey(bucket, key))
+		if err != nil {
 			return err
+		}
+		e := k.cur
+		switch {
 		case c.Exists != nil && !*c.Exists:
 			if e != nil {
 				return fail("%s exists", c.Object)
@@ -234294,79 +234311,75 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 }
 
 func (p *transactionPlan) change(i int, c *TransactionChange, put *transactionPut) error {
-	one := func(raw string) (string, string, *objectEntry, error) {
+	one := func(raw string) (*transactionKey, error) {
 		bucket, key, err := transactionName(raw, false)
 		if err != nil {
-			return "", "", nil, err
+			return nil, err
 		}
-		e, err := p.find(nsKey(bucket, key))
-		if err == nil && c.IfMatch != "" && (e == nil || !strings.EqualFold(strings.Trim(c.IfMatch, `"`), e.etag)) {
+		k, err := p.find(nsKey(bucket, key))
+		if err == nil && c.IfMatch != "" && (k.cur == nil || !strings.EqualFold(strings.Trim(c.IfMatch, `"`), k.cur.etag)) {
 			err = fmt.Errorf("%w of change %d: %s has another ETag or is gone", errTransactionCond, i, raw)
 		}
-		return bucket, key, e, err
+		return k, err
 	}
-	var to, below string
-	var err error
 	switch {
 	case c.Put != "":
-		var key string
-		if to, key, err = transactionName(c.Put, false); err != nil {
+		bucket, key, err := transactionName(c.Put, false)
+		if err != nil {
 			return err
 		}
-		return p.write(to, key, put.e, "")
+		return p.write(bucket, key, put.e, nil)
 	case c.Delete != "":
-		b, k, e, err := one(c.Delete)
-		if err == nil && e != nil {
-			p.gone[nsKey(b, k)] = true
+		k, err := one(c.Delete)
+		if err == nil {
+			p.remove(k)
 		}
 		return err
 	case c.Copy != "" || c.Move != "":
 		src := c.Copy + c.Move
-		b, k, e, err := one(src)
+		k, err := one(src)
 		if err != nil {
 			return err
 		}
-		if e == nil {
+		if k.cur == nil {
 			return fmt.Errorf("%w: %s", errNoSuchKey, src)
 		}
-		if to, below, err = transactionName(c.To, false); err != nil {
-			return err
-		}
-		from := ""
-		if c.Move != "" {
-			from = nsKey(b, k)
-			p.gone[from] = true
-		}
-		return p.write(to, below, e, from)
-	case c.DeletePrefix != "":
-		b, _, err := transactionName(c.DeletePrefix, true)
+		bucket, key, err := transactionName(c.To, false)
 		if err != nil {
 			return err
 		}
-		return p.below(c.DeletePrefix, func(key string, _ *objectEntry) error {
-			p.gone[nsKey(b, key)] = true
+		var from *transactionKey
+		if c.Move != "" {
+			from = k
+			p.remove(k)
+		}
+		return p.write(bucket, key, k.cur, from)
+	case c.DeletePrefix != "":
+		return p.below(c.DeletePrefix, func(_ string, k *transactionKey) error {
+			p.remove(k)
 			return p.room()
 		})
 	}
 	src := c.CopyPrefix + c.MovePrefix
-	b, prefix, err := transactionName(src, true)
+	_, prefix, err := transactionName(src, true)
 	if err != nil {
 		return err
 	}
-	if to, below, err = transactionName(c.To, true); err != nil {
+	bucket, to, err := transactionName(c.To, true)
+	if err != nil {
 		return err
 	}
 	n := len(p.order)
-	err = p.below(src, func(key string, e *objectEntry) error {
-		from := ""
+	err = p.below(src, func(key string, k *transactionKey) error {
+		var from *transactionKey
 		if c.MovePrefix != "" {
-			from = nsKey(b, key)
-			p.gone[from] = true
+			from = k
+			p.remove(k)
 		}
-		if below+key[len(prefix):] == "" {
+		if to == "" && len(key) == len(prefix) {
 			return txnErr("change %d: %q would have an empty name", i, key)
 		}
-		if err := p.write(to, below+key[len(prefix):], e, from); err != nil {
+		if err := p.write(bucket, to+key[len(prefix):], k.cur, from); err != nil {
 			return err
 		}
 		return p.room()
@@ -234391,22 +234404,13 @@ func (p *transactionPlan) targets(do []TransactionChange) error {
 		if c.CopyPrefix == "" && c.MovePrefix == "" {
 			continue
 		}
-		b, _, err := transactionName(c.To, true)
-		if err != nil {
-			return err
-		}
-		err = p.below(c.To, func(key string, _ *objectEntry) error {
-			ck := nsKey(b, key)
-			if p.gone[ck] {
-				return nil
-			}
-			if !c.Replace {
+		if err := p.below(c.To, func(key string, k *transactionKey) error {
+			if !k.gone && !c.Replace {
 				return fmt.Errorf("%w of change %d: %s holds %q (replace takes what is there away)", errTransactionCond, i, c.To, key)
 			}
-			p.gone[ck] = true // unless it is written: then that replaces it
+			p.remove(k)
 			return p.room()
-		})
-		if err != nil {
+		}); err != nil {
 			return err
 		}
 	}
@@ -234453,17 +234457,22 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 }
 
 type transactionItem struct {
-	ck, bucket string
-	set        *objectEntry
-	existed    bool
-	hist       *histPending
-	part       int
+	key  *transactionKey
+	set  *objectEntry // a copy of its own
+	hist *histPending
+	part int
 }
 
-func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) error {
+func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) (err error) {
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
-	p := &transactionPlan{s: s, cur: map[string]*objectEntry{}, set: map[string]*objectEntry{}, gone: map[string]bool{}}
+	written := false
+	defer func() {
+		if err != nil && !written && req.op != nil {
+			req.op.minted = 0 // refused, not of unknown outcome
+		}
+	}()
+	p := &transactionPlan{s: s, keys: map[string]*transactionKey{}}
 	if err := req.names(s.ownFenced); err != nil {
 		return err
 	}
@@ -234488,57 +234497,61 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		id = newUUIDv7()
 	}
 	w.head.txn, _ = nsParseUUID(id)
-	var items []transactionItem
-	add := func(ck string, set *objectEntry) error {
-		old := p.cur[ck]
+	items := make([]transactionItem, 0, min(len(p.order)+len(p.gone), transactionMaxRows))
+	add := func(k *transactionKey) error {
 		if len(items) >= transactionMaxRows {
 			return txnErr("more than %d objects would change", transactionMaxRows)
 		}
-		prev, part, err := w.add(ck, set, old)
+		k.added = true
+		i, reason := w.n, historyReasonOverwritten
+		if k.set == nil {
+			reason = historyReasonDeleted
+		}
+		part, err := w.add(k.ck, k.set, k.cur, reason)
 		if err != nil {
 			return err
 		}
-		it := transactionItem{ck: ck, set: set, existed: old != nil, part: part}
-		it.bucket, _, _ = strings.Cut(ck, "\x00")
-		if set != nil {
-			e := *set
+		it := transactionItem{key: k, part: part}
+		if k.set != nil {
+			e := *k.set
 			it.set = &e
 			res.Written++
 			res.Bytes += e.size
 		} else {
 			res.Removed++
 		}
-		if prev != nil {
+		if old := k.cur; old != nil {
 			s.mu.Lock()
-			it.hist, err = s.histPrepareCK(ck, prev, old.manifestSHA256, nil, false)
+			prior, err := s.histFindCK(k.ck)
 			s.mu.Unlock()
+			if err != nil {
+				return err
+			}
+			v := transactionVersion(w.head.txn, i)
+			e := &historyVersionEntry{versionID: string(nsAppendUUID(nil, v[:])), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
+				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
+			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
 		}
 		items = append(items, it)
-		return err
-	}
-	remove := func(ck string) error {
-		if !p.gone[ck] || p.set[ck] != nil {
-			return nil
-		}
-		delete(p.gone, ck)
-		return add(ck, nil)
+		return nil
 	}
 	for _, st := range p.order {
-		set, old := p.set[st.ck], p.cur[st.ck]
-		if old != nil && old.manifestUUID == set.manifestUUID && old.manifestSHA256 == set.manifestSHA256 {
+		if k := st.key; k.cur != nil && k.cur.manifestUUID == k.set.manifestUUID && k.cur.manifestSHA256 == k.set.manifestSHA256 {
 			res.Unchanged++
-		} else if err := add(st.ck, set); err != nil {
+		} else if err := add(k); err != nil {
 			return err
 		}
-		if st.from != "" {
-			if err := remove(st.from); err != nil {
+		if k := st.from; k != nil && k.set == nil && !k.added {
+			if err := add(k); err != nil {
 				return err
 			}
 		}
 	}
-	for _, ck := range slices.Sorted(maps.Keys(p.gone)) {
-		if err := remove(ck); err != nil {
-			return err
+	for _, k := range p.gone {
+		if k.set == nil && !k.added {
+			if err := add(k); err != nil {
+				return err
+			}
 		}
 	}
 	budget := s.beginBudget()
@@ -234579,6 +234592,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 	if err := cmp.Or(s.ensureFeature(journalCompact2Feature), s.ensureFeature(transactionFeature)); err != nil {
 		return err
 	}
+	written = true
 	var first uint64
 	if s.txnOn() && s.journal.txnUnitFits(recs) {
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
@@ -234605,7 +234619,8 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		if it.set != nil {
 			it.set.seq = seq
 		}
-		s.objSetCK(it.bucket, it.ck, it.set, it.existed)
+		bucket, _, _ := strings.Cut(it.key.ck, "\x00")
+		s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
 		it.hist.apply(s, seq)
 	}
 	s.superseded.add(w.head.receiptEntry())
@@ -234629,19 +234644,19 @@ func (x *budgetTx) planTransaction(p *transactionPlan, items []transactionItem) 
 		sc       *budgetScopeUse
 	}
 	has := map[holding]bool{} // of the objects concerned
-	for ck, e := range p.cur {
-		if e != nil {
-			has[holding{e.manifestUUID, scope(ck)}] = true
+	for ck, k := range p.keys {
+		if k.cur != nil {
+			has[holding{k.cur.manifestUUID, scope(ck)}] = true
 		}
 	}
 	sums := map[*budgetScopeUse]*budgetVec{}
 	var es []budgetEntry
 	for i := range items {
 		it := &items[i]
-		bucket, key, _ := strings.Cut(it.ck, "\x00")
+		bucket, key, _ := strings.Cut(it.key.ck, "\x00")
 		var d budgetVec
-		sc := scope(it.ck)
-		if old := p.cur[it.ck]; old != nil {
+		sc := scope(it.key.ck)
+		if old := it.key.cur; old != nil {
 			d[budBytes], d[budObjects] = -old.size, -1
 		}
 		if it.set != nil {

@@ -38,7 +38,7 @@ func (l *labServer) start() {
 	mustOK(l.t, err)
 	addr := ln.Addr().String()
 	ln.Close()
-	l.cmd = exec.Command(l.bin, "serve", "-data-dir", l.dir, "-listen", addr, "-access-key", "lab", "-secret-key", "labsecretkey")
+	l.cmd = exec.Command(l.bin, "serve", "-store", l.dir, "-addr", addr, "-access-key", "lab", "-secret-key", "labsecretkey")
 	l.cmd.Stderr, _ = os.OpenFile(l.dir+".log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	mustOK(l.t, l.cmd.Start())
 	tr := &http.Transport{MaxIdleConnsPerHost: 64}
@@ -72,13 +72,7 @@ func (l *labServer) use() (cpu, written int64) {
 	return (u + s) * 10, written
 }
 
-func labPath(key string) string {
-	p := strings.Split("b/"+key, "/")
-	for i := range p {
-		p[i] = uriEncode(p[i], true)
-	}
-	return "/" + strings.Join(p, "/")
-}
+func labPath(key string) string { return syncObjectPath("b", key) }
 
 func (l *labServer) do(method, path string, body []byte, h map[string]string) []byte {
 	l.reqs.Add(1)
@@ -171,7 +165,7 @@ func TestDF188Lab(t *testing.T) {
 	if bin == "" {
 		t.Skip("lab")
 	}
-	arm, txn := os.Getenv("LAB_ARM"), os.Getenv("LAB_TXN") == "1"
+	arm, txn, poll := os.Getenv("LAB_ARM"), os.Getenv("LAB_TXN") == "1", os.Getenv("LAB_POLL") == "1"
 	trees := strings.Split(os.Getenv("LAB_TREES"), ",")
 	names1, data1 := labTree(t, trees[0])
 	names2, data2 := labTree(t, trees[1])
@@ -206,7 +200,7 @@ func TestDF188Lab(t *testing.T) {
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			for sides != nil && !stop.Load() {
+			for sides != nil && poll && !stop.Load() {
 				if s := sides(); s == "mixed" {
 					mixed.Add(1)
 				}
@@ -219,12 +213,12 @@ func TestDF188Lab(t *testing.T) {
 		t0 := time.Now()
 		run()
 		ms := float64(time.Since(t0).Microseconds()) / 1000
-		n := l.reqs.Load() - reqs - looks.Load()
+		n := l.reqs.Load() - reqs // with the poller's
 		cpu2, wr2 := l.use()
 		stop.Store(true)
 		<-done
-		fmt.Printf("{\"arm\":%q,\"input\":%q,\"task\":%q,\"objects\":%d,\"ms\":%.1f,\"cpu_ms\":%d,\"written\":%d,\"requests\":%d,\"mixed\":%d,\"looks\":%d}\n",
-			arm, filepath.Base(trees[0]), name, objects, ms, cpu2-cpu, wr2-wr, n, mixed.Load(), looks.Load())
+		fmt.Printf("{\"arm\":%q,\"polled\":%v,\"input\":%q,\"task\":%q,\"objects\":%d,\"ms\":%.1f,\"cpu_ms\":%d,\"written\":%d,\"requests\":%d,\"mixed\":%d,\"looks\":%d}\n",
+			arm, poll, filepath.Base(trees[0]), name, objects, ms, cpu2-cpu, wr2-wr, n, mixed.Load(), looks.Load())
 	}
 	send := func(q string) { l.do("POST", "/_zeros3/v1/transaction", []byte(q), nil) }
 	total := func(prefix string) int { // what a client that lists sees
