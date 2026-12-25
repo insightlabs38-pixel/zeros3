@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSnapOrdinal958
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=4 trial=0 roots=16384 unique=4288 graph=1702848 tuplebytes=1179648 vectorbytes=374272 wirebytes=8811 catalogwirebudget=231552 alloc=2904120 encodeCPU=5.509ms totalwall=4.676023ms decodewall=215.466µs
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=4 trial=1 roots=16384 unique=4288 graph=1702848 tuplebytes=1179648 vectorbytes=374272 wirebytes=8811 catalogwirebudget=231552 alloc=2904088 encodeCPU=2.209ms totalwall=2.475999ms decodewall=149.436µs
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=4 trial=2 roots=16384 unique=4288 graph=1702848 tuplebytes=1179648 vectorbytes=374272 wirebytes=8811 catalogwirebudget=231552 alloc=2904088 encodeCPU=1.774ms totalwall=2.024217ms decodewall=132.4µs
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=16 trial=0 roots=65536 unique=5056 graph=5000000 tuplebytes=4718592 vectorbytes=626176 wirebytes=11530 catalogwirebudget=273024 alloc=3102880 encodeCPU=3.554ms totalwall=4.572186ms decodewall=866.569µs
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=16 trial=1 roots=65536 unique=5056 graph=5000000 tuplebytes=4718592 vectorbytes=626176 wirebytes=11530 catalogwirebudget=273024 alloc=3102880 encodeCPU=5.032ms totalwall=6.116329ms decodewall=945.017µs
+    zeros3_backlog_snapordinal958_test.go:208: ordinal958 snapshots=16 trial=2 roots=65536 unique=5056 graph=5000000 tuplebytes=4718592 vectorbytes=626176 wirebytes=11530 catalogwirebudget=273024 alloc=3102880 encodeCPU=4.351ms totalwall=5.754727ms decodewall=859.829µs
+--- PASS: TestBacklogSnapOrdinal958 (10.65s)
+PASS

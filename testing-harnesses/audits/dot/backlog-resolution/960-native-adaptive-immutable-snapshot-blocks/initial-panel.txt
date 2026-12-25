@@ -1,0 +1,25 @@
+=== RUN   TestBacklogGraphSnapBlock960State
+--- PASS: TestBacklogGraphSnapBlock960State (0.00s)
+=== RUN   TestBacklogGraphSnapBlock960
+=== RUN   TestBacklogGraphSnapBlock960/false
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=snap1 mark="rebuild: no graph" snapshots=1 compact=0 roots=4096 estimate=294912 flatbytes=294912 graph=933280 wall=43.172576ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=snap12 mark="delta" snapshots=12 compact=12 roots=49152 estimate=788480 flatbytes=3538944 graph=1484736 wall=126.271519ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=reopen mark="rebuild: no graph" snapshots=12 compact=12 roots=49152 estimate=788480 flatbytes=3538944 graph=1484736 wall=139.805175ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=11 compact=11 roots=45056 estimate=745472 flatbytes=3244032 graph=1441632 wall=12.634883ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=10 compact=10 roots=40960 estimate=741376 flatbytes=2949120 graph=1437440 wall=13.127663ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=9 compact=9 roots=36864 estimate=698368 flatbytes=2654208 graph=1394336 wall=9.775093ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=add mark="delta" snapshots=10 compact=9 roots=40960 estimate=993280 flatbytes=2949120 graph=1689344 wall=15.725095ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=full-audit mark="audit" snapshots=10 compact=9 roots=40960 estimate=993280 flatbytes=2949120 graph=1689344 wall=47.35678ms
+=== RUN   TestBacklogGraphSnapBlock960/true
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=snap1 mark="rebuild: no graph" snapshots=1 compact=0 roots=1024 estimate=73728 flatbytes=73728 graph=283296 wall=12.299282ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=snap4 mark="delta" snapshots=4 compact=0 roots=4096 estimate=294912 flatbytes=294912 graph=1073600 wall=61.415308ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=reopen mark="rebuild: no graph" snapshots=4 compact=0 roots=4096 estimate=294912 flatbytes=294912 graph=1106368 wall=29.114087ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=3 compact=0 roots=3072 estimate=221184 flatbytes=221184 graph=1032544 wall=3.284741ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=2 compact=0 roots=2048 estimate=147456 flatbytes=147456 graph=958720 wall=2.950646ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=1 compact=0 roots=1024 estimate=73728 flatbytes=73728 graph=884896 wall=2.818656ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=add mark="delta" snapshots=2 compact=0 roots=2048 estimate=147456 flatbytes=147456 graph=958720 wall=6.371543ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=full-audit mark="audit" snapshots=2 compact=0 roots=2048 estimate=147456 flatbytes=147456 graph=958720 wall=19.665291ms
+--- PASS: TestBacklogGraphSnapBlock960 (17.59s)
+    --- PASS: TestBacklogGraphSnapBlock960/false (11.47s)
+    --- PASS: TestBacklogGraphSnapBlock960/true (6.10s)
+PASS

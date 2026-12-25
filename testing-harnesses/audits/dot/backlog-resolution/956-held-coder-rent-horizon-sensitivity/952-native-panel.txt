@@ -1,0 +1,39 @@
+=== RUN   TestBacklogRecode952
+=== RUN   TestBacklogRecode952/ELF
+    zeros3_backlog_recode952_test.go:93: sources952 family=ELF first=546259 second=683311 records=31/19 codecs=map[10:50]
+    zeros3_backlog_recode952_test.go:176: recode952 family=ELF live=25 records=13 logical=991628 source=1229570 native_trim_est=310817 segs=518/434 own=0.00 shared=0.00 predicted=0.00 group=0 immediate=false renteligible=false price=621634 elapsed=353.424µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=ELF live=50 records=25 logical=1911927 source=1229570 native_trim_est=594835 segs=988/828 own=0.00 shared=664.94 predicted=664.94 group=2 immediate=false renteligible=false price=1189670 elapsed=884.195µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=ELF live=75 records=38 logical=3016105 source=1229570 native_trim_est=874497 segs=1559/1317 own=0.00 shared=664.94 predicted=664.94 group=2 immediate=false renteligible=false price=1748994 elapsed=1.21206ms
+=== RUN   TestBacklogRecode952/DEX
+    zeros3_backlog_recode952_test.go:93: sources952 family=DEX first=899500 second=894054 records=30/24 codecs=map[10:43 11:11]
+    zeros3_backlog_recode952_test.go:176: recode952 family=DEX live=25 records=13 logical=788854 source=1793554 native_trim_est=306725 segs=415/302 own=0.00 shared=548.44 predicted=548.44 group=2 immediate=false renteligible=false price=613450 elapsed=501.106µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=DEX live=50 records=26 logical=1717545 source=1793554 native_trim_est=699552 segs=935/669 own=0.00 shared=11166.19 predicted=11166.19 group=2 immediate=false renteligible=false price=1399104 elapsed=924.175µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=DEX live=75 records=41 logical=2974867 source=1793554 native_trim_est=1258490 segs=1370/1428 own=0.00 shared=23617.81 predicted=23617.81 group=2 immediate=false renteligible=false price=2516980 elapsed=1.699196ms
+=== RUN   TestBacklogRecode952/Go
+    zeros3_backlog_recode952_test.go:93: sources952 family=Go first=626862 second=438822 records=30/16 codecs=map[10:46]
+    zeros3_backlog_recode952_test.go:176: recode952 family=Go live=25 records=11 logical=968428 source=1065684 native_trim_est=279066 segs=633/335 own=0.00 shared=36037.88 predicted=36037.88 group=2 immediate=false renteligible=true price=558132 elapsed=1.704915ms
+    zeros3_backlog_recode952_test.go:176: recode952 family=Go live=50 records=22 logical=1775432 source=1065684 native_trim_est=523033 segs=1152/607 own=0.00 shared=67392.50 predicted=67392.50 group=2 immediate=false renteligible=true price=1046066 elapsed=2.491804ms
+    zeros3_backlog_recode952_test.go:176: recode952 family=Go live=75 records=35 logical=2797493 source=1065684 native_trim_est=828561 segs=1713/1047 own=0.00 shared=271182.50 predicted=271182.50 group=2 immediate=true renteligible=true price=1657122 elapsed=3.530101ms
+=== RUN   TestBacklogRecode952/CLDR
+    zeros3_backlog_recode952_test.go:93: sources952 family=CLDR first=79628 second=113737 records=9/8 codecs=map[12:2 13:2 14:17]
+    zeros3_backlog_recode952_test.go:176: recode952 family=CLDR live=25 records=5 logical=1155807 source=193365 native_trim_est=63250 segs=521/380 own=14463.40 shared=7693.62 predicted=22157.03 group=2 immediate=true renteligible=true price=126500 elapsed=884.476µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=CLDR live=50 records=8 logical=1835008 source=193365 native_trim_est=94669 segs=813/573 own=11230.50 shared=10339.06 predicted=21569.56 group=2 immediate=false renteligible=true price=189338 elapsed=603.06µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=CLDR live=75 records=13 logical=3145728 source=193365 native_trim_est=148469 segs=1193/1131 own=4991.25 shared=22559.88 predicted=27551.12 group=2 immediate=false renteligible=true price=296938 elapsed=528.649µs
+=== RUN   TestBacklogRecode952/opaque
+    zeros3_backlog_recode952_test.go:93: sources952 family=opaque first=760183 second=754766 records=24/26 codecs=map[10:37 11:13]
+    zeros3_backlog_recode952_test.go:176: recode952 family=opaque live=25 records=14 logical=1208077 source=1514949 native_trim_est=404947 segs=700/527 own=0.00 shared=0.00 predicted=0.00 group=0 immediate=false renteligible=false price=809894 elapsed=422.528µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=opaque live=50 records=26 logical=2063945 source=1514949 native_trim_est=686335 segs=1085/982 own=0.00 shared=8025.56 predicted=8025.56 group=2 immediate=false renteligible=false price=1372670 elapsed=1.000451ms
+    zeros3_backlog_recode952_test.go:176: recode952 family=opaque live=75 records=39 logical=3351858 source=1514949 native_trim_est=1183435 segs=1680/1638 own=0.00 shared=18403.38 predicted=18403.38 group=2 immediate=false renteligible=false price=2366870 elapsed=1.37084ms
+=== RUN   TestBacklogRecode952/LAZ
+    zeros3_backlog_recode952_test.go:93: sources952 family=LAZ first=2099748 second=2099204 records=37/29 codecs=map[0:66]
+    zeros3_backlog_recode952_test.go:176: recode952 family=LAZ live=25 records=17 logical=1273475 source=4198952 native_trim_est=1274791 segs=540/673 own=0.00 shared=0.00 predicted=0.00 group=0 immediate=false renteligible=false price=2549582 elapsed=461.757µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=LAZ live=50 records=34 logical=2621212 source=4198952 native_trim_est=2623684 segs=1187/1388 own=0.00 shared=0.00 predicted=0.00 group=0 immediate=false renteligible=false price=5247368 elapsed=652.786µs
+    zeros3_backlog_recode952_test.go:176: recode952 family=LAZ live=75 records=50 logical=3508645 source=4198952 native_trim_est=3512205 segs=1671/1734 own=0.00 shared=0.00 predicted=0.00 group=0 immediate=false renteligible=false price=7024410 elapsed=720.559µs
+--- PASS: TestBacklogRecode952 (5.03s)
+    --- PASS: TestBacklogRecode952/ELF (1.91s)
+    --- PASS: TestBacklogRecode952/DEX (0.66s)
+    --- PASS: TestBacklogRecode952/Go (1.12s)
+    --- PASS: TestBacklogRecode952/CLDR (0.60s)
+    --- PASS: TestBacklogRecode952/opaque (0.64s)
+    --- PASS: TestBacklogRecode952/LAZ (0.11s)
+PASS

@@ -1,0 +1,22 @@
+classes: development median and maximum incremental stage+proof CPU ms per live logical MB
+raw 18.87 19.43
+relative 214.05 216.6
+selfcoded 428.3 876.16
+
+Held-out 75% actual vs estimated additional CPU, and illustrative due days (predicted gain only)
+CLDR actual_ms 961.18 mid_ms 673.35 max_ms 681.35 stock_due 10.77771067020143 candidate_due 370.95676933363336
+DEX actual_ms 648.84 mid_ms 1274.14 max_ms 2606.46 stock_due None candidate_due None
+ELF actual_ms 769.5 mid_ms 1291.8 max_ms 2642.59 stock_due None candidate_due None
+Go actual_ms 1487.69 mid_ms 1198.17 max_ms 2451.06 stock_due 0 candidate_due 135.57597213799858
+LAZ actual_ms 68.16 mid_ms 66.21 max_ms 68.19 stock_due None candidate_due None
+opaque actual_ms 1162.12 mid_ms 1435.61 max_ms 2936.77 stock_due None candidate_due None
+
+Illustrative holdout, incremental relative to trimming: fixed survival horizons; benefit minus actual CPU-priced work in byte-days.
+days stock_actions stock_net candidate_actions candidate_net no_recode_net
+7 1 -20686530 0 0 0
+30 2 -29619766 0 0 0
+90 2 -15244546 0 0 0
+180 2 6318284 1 -11978670 0
+365 2 50641879 1 31067315 0
+730 2 138091134 2 104057785 0
+2190 2 487888154 2 453854805 0

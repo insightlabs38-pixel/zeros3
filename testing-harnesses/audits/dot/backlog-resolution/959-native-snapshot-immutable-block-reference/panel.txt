@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSnapBlocks959
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=4 roots=16384 matched=11520 blocks=4096 unique=1216 retained=4864 graph=1702848 nativebytes=1179648 blockbytes=448512 alloc=533528 wall=3.050687ms cpu=4.418ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=8 roots=16384 matched=10752 blocks=2048 unique=704 retained=5632 graph=1702848 nativebytes=1179648 blockbytes=454656 alloc=542152 wall=5.567163ms cpu=7.157ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=16 roots=16384 matched=9216 blocks=1024 unique=448 retained=7168 graph=1702848 nativebytes=1179648 blockbytes=540672 alloc=618408 wall=2.368741ms cpu=4.013ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=32 roots=16384 matched=6144 blocks=512 unique=320 retained=10240 graph=1702848 nativebytes=1179648 blockbytes=749568 alloc=891816 wall=3.181133ms cpu=4.966ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=64 roots=16384 matched=4416 blocks=256 unique=187 retained=11968 graph=1702848 nativebytes=1179648 blockbytes=867840 alloc=926088 wall=3.200868ms cpu=5.025ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=4 size=128 roots=16384 matched=0 blocks=128 unique=128 retained=16384 graph=1702848 nativebytes=1179648 blockbytes=1182720 alloc=1225352 wall=3.303058ms cpu=5.16ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=4 roots=65536 matched=57600 blocks=16384 unique=1984 retained=7936 graph=5000000 nativebytes=4718592 blockbytes=964608 alloc=1157952 wall=5.570787ms cpu=8.537ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=8 roots=65536 matched=53760 blocks=8192 unique=1472 retained=11776 graph=5000000 nativebytes=4718592 blockbytes=1044480 alloc=1235616 wall=7.26222ms cpu=10.349ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=16 roots=65536 matched=46080 blocks=4096 unique=1216 retained=19456 graph=5000000 nativebytes=4718592 blockbytes=1499136 alloc=1737376 wall=5.938104ms cpu=10.94ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=32 roots=65536 matched=30720 blocks=2048 unique=1088 retained=34816 graph=5000000 nativebytes=4718592 blockbytes=2555904 alloc=3052192 wall=6.533364ms cpu=11.462ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=64 roots=65536 matched=16704 blocks=1024 unique=763 retained=48832 graph=5000000 nativebytes=4718592 blockbytes=3540480 alloc=3779408 wall=5.506029ms cpu=8.666ms
+    zeros3_backlog_snapblocks959_test.go:181: blocks959 snapshots=16 size=128 roots=65536 matched=0 blocks=512 unique=512 retained=65536 graph=5000000 nativebytes=4718592 blockbytes=4730880 alloc=4903504 wall=5.679933ms cpu=9.108ms
+--- PASS: TestBacklogSnapBlocks959 (12.51s)
+PASS

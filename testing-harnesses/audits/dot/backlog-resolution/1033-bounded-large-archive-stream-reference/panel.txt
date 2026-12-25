@@ -1,0 +1,9 @@
+=== RUN   TestBacklogLargeArchive1033
+=== RUN   TestBacklogLargeArchive1033/16777216
+    zeros3_backlog_largearchive1033_test.go:44: largearchive1033 logical=16777216 compressed=8286818 units=215 blocks=257 unit_bytes=890266 skeleton=29099 index=644 ring=1048576 encode_ns=2375832702 reconstruct_ns=1622244808 heap_start=2825104 heap_peak_sampled=19171112 alloc=60833968 compressed_sha=a649b949d6ddb8321654a8e2904e475baf70789e75bdfa3b9e3d30b521d5ff59 plain_sha=79287824ff7f12b6ea55fbc631bb388ad605034e5833a3e03b6e686065ac72cc
+=== RUN   TestBacklogLargeArchive1033/285212672
+    zeros3_backlog_largearchive1033_test.go:44: largearchive1033 logical=285212672 compressed=141946540 units=3631 blocks=4345 unit_bytes=15052096 skeleton=500193 index=10892 ring=1048576 encode_ns=34077531947 reconstruct_ns=18862178366 heap_start=2924080 heap_peak_sampled=57857160 alloc=880596152 compressed_sha=7d8de552fdae487d53d6d5593727d504a79bdb39b1c2da14adde66e6b1755e6e plain_sha=375b938b4c8904d4fee4fa409e7081786f6d14b7ded87f727602e87910f0f062
+--- PASS: TestBacklogLargeArchive1033 (56.98s)
+    --- PASS: TestBacklogLargeArchive1033/16777216 (4.00s)
+    --- PASS: TestBacklogLargeArchive1033/285212672 (52.95s)
+PASS
