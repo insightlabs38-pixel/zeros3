@@ -1,0 +1,11 @@
+=== RUN   TestBacklogZstd281Scratch
+=== RUN   TestBacklogZstd281Scratch/source-race-1024.zst
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=false rep=0 actual_range_wall=5.867513558s allocation=371451768 objects=4793 peak_idle_charge=0
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=true rep=0 actual_range_wall=5.827418882s allocation=287564936 objects=4778 peak_idle_charge=25165952
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=true rep=1 actual_range_wall=5.894203662s allocation=287565160 objects=4780 peak_idle_charge=25165952
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=false rep=1 actual_range_wall=6.439272156s allocation=371451640 objects=4791 peak_idle_charge=0
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=false rep=2 actual_range_wall=6.296499114s allocation=371451640 objects=4791 peak_idle_charge=0
+    zeros3_backlog_zstd281_test.go:124: family=source-race-1024.zst large=true rep=2 actual_range_wall=5.611295383s allocation=287564936 objects=4778 peak_idle_charge=25165952
+--- PASS: TestBacklogZstd281Scratch (78.99s)
+    --- PASS: TestBacklogZstd281Scratch/source-race-1024.zst (78.99s)
+PASS

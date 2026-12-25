@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRetry297Native
+=== RUN   TestBacklogRetry297Native/false
+    zeros3_backlog_retry297_test.go:70: stock falls back to original attempt budget 200 2
+=== RUN   TestBacklogRetry297Native/true
+    zeros3_backlog_retry297_test.go:70: stock falls back to original attempt budget 200 2
+--- FAIL: TestBacklogRetry297Native (2.11s)
+    --- FAIL: TestBacklogRetry297Native/false (1.07s)
+    --- FAIL: TestBacklogRetry297Native/true (1.03s)
+FAIL

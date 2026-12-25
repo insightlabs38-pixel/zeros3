@@ -1,0 +1,60 @@
+=== RUN   TestBacklogRent278FreshCohorts
+=== RUN   TestBacklogRent278FreshCohorts/1
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=0 keys=64 loose_count=64 loose_alloc=262144 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=15 keys=128 loose_count=128 loose_alloc=524288 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=30 keys=192 loose_count=192 loose_alloc=786432 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=45 keys=256 loose_count=256 loose_alloc=1048576 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=60 keys=320 loose_count=320 loose_alloc=1310720 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=75 keys=384 loose_count=384 loose_alloc=1572864 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=90 keys=448 loose_count=448 loose_alloc=1835008 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=105 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=120 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=180 keys=512 loose_count=0 loose_alloc=0 packed=512 dropped=512 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=240 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=360 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=480 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=720 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=1440 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=1.00 minute=2880 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:126: scale=1.00 total=512 unique=512 simulated_loose_byte_hours=4456448 final_loose=0 written=296784 packs=1
+=== RUN   TestBacklogRent278FreshCohorts/0.25
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=0 keys=64 loose_count=64 loose_alloc=262144 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=15 keys=128 loose_count=128 loose_alloc=524288 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=30 keys=192 loose_count=192 loose_alloc=786432 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=45 keys=256 loose_count=256 loose_alloc=1048576 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=60 keys=320 loose_count=320 loose_alloc=1310720 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=75 keys=384 loose_count=192 loose_alloc=786432 packed=192 dropped=192 packs=1 written=80624
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=90 keys=448 loose_count=256 loose_alloc=1048576 packed=0 dropped=0 packs=1 written=80624
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=105 keys=512 loose_count=320 loose_alloc=1310720 packed=0 dropped=0 packs=1 written=80624
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=120 keys=512 loose_count=320 loose_alloc=1310720 packed=0 dropped=0 packs=1 written=80624
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=180 keys=512 loose_count=0 loose_alloc=0 packed=320 dropped=320 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=240 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=360 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=480 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=720 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=1440 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:107: scale=0.25 minute=2880 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=2 written=296864
+    zeros3_backlog_rent278_test.go:126: scale=0.25 total=512 unique=512 simulated_loose_byte_hours=3080192 final_loose=0 written=296864 packs=2
+=== RUN   TestBacklogRent278FreshCohorts/4
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=0 keys=64 loose_count=64 loose_alloc=262144 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=15 keys=128 loose_count=128 loose_alloc=524288 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=30 keys=192 loose_count=192 loose_alloc=786432 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=45 keys=256 loose_count=256 loose_alloc=1048576 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=60 keys=320 loose_count=320 loose_alloc=1310720 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=75 keys=384 loose_count=384 loose_alloc=1572864 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=90 keys=448 loose_count=448 loose_alloc=1835008 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=105 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=120 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=180 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=240 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=360 keys=512 loose_count=512 loose_alloc=2097152 packed=0 dropped=0 packs=0 written=0
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=480 keys=512 loose_count=0 loose_alloc=0 packed=512 dropped=512 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=720 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=1440 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:107: scale=4.00 minute=2880 keys=512 loose_count=0 loose_alloc=0 packed=0 dropped=0 packs=1 written=296784
+    zeros3_backlog_rent278_test.go:126: scale=4.00 total=512 unique=512 simulated_loose_byte_hours=14942208 final_loose=0 written=296784 packs=1
+--- PASS: TestBacklogRent278FreshCohorts (16.18s)
+    --- PASS: TestBacklogRent278FreshCohorts/1 (8.16s)
+    --- PASS: TestBacklogRent278FreshCohorts/0.25 (4.90s)
+    --- PASS: TestBacklogRent278FreshCohorts/4 (3.06s)
+PASS

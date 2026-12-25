@@ -1,0 +1,75 @@
+=== RUN   TestBacklogPQ293HybridUnpack
+=== RUN   TestBacklogPQ293HybridUnpack/v1.0-NONE
+    zeros3_backlog_pq293_test.go:73: family=v1.0-NONE pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=0 rep=0 actual_decode_wall=7.037169ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=1 rep=0 actual_decode_wall=4.996296ms allocated=4742176 objects=2305
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=2 rep=0 actual_decode_wall=5.507128ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=1 rep=1 actual_decode_wall=6.007093ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=2 rep=1 actual_decode_wall=4.804316ms allocated=4742144 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=0 rep=1 actual_decode_wall=10.50098ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=2 rep=2 actual_decode_wall=3.573528ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=0 rep=2 actual_decode_wall=5.752799ms allocated=4742176 objects=2305
+    zeros3_backlog_pq293_test.go:101: family=v1.0-NONE mode=1 rep=2 actual_decode_wall=4.791827ms allocated=4742160 objects=2304
+=== RUN   TestBacklogPQ293HybridUnpack/v1.0-snappy
+    zeros3_backlog_pq293_test.go:73: family=v1.0-snappy pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=0 rep=0 actual_decode_wall=5.434368ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=1 rep=0 actual_decode_wall=4.510062ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=2 rep=0 actual_decode_wall=3.560678ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=1 rep=1 actual_decode_wall=6.285935ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=2 rep=1 actual_decode_wall=6.701752ms allocated=4742272 objects=2305
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=0 rep=1 actual_decode_wall=5.34993ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=2 rep=2 actual_decode_wall=4.8862ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=0 rep=2 actual_decode_wall=13.799512ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-snappy mode=1 rep=2 actual_decode_wall=5.255278ms allocated=4742160 objects=2304
+=== RUN   TestBacklogPQ293HybridUnpack/v1.0-zstd
+    zeros3_backlog_pq293_test.go:73: family=v1.0-zstd pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=0 rep=0 actual_decode_wall=6.098651ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=1 rep=0 actual_decode_wall=4.306229ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=2 rep=0 actual_decode_wall=3.930767ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=1 rep=1 actual_decode_wall=4.198101ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=2 rep=1 actual_decode_wall=3.506717ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=0 rep=1 actual_decode_wall=10.300798ms allocated=4742144 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=2 rep=2 actual_decode_wall=4.26403ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=0 rep=2 actual_decode_wall=13.872162ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v1.0-zstd mode=1 rep=2 actual_decode_wall=5.380757ms allocated=4742160 objects=2304
+=== RUN   TestBacklogPQ293HybridUnpack/v2.0-NONE
+    zeros3_backlog_pq293_test.go:73: family=v2.0-NONE pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=0 rep=0 actual_decode_wall=5.832519ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=1 rep=0 actual_decode_wall=4.575966ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=2 rep=0 actual_decode_wall=3.799568ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=1 rep=1 actual_decode_wall=6.066332ms allocated=4742144 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=2 rep=1 actual_decode_wall=4.793269ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=0 rep=1 actual_decode_wall=7.195638ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=2 rep=2 actual_decode_wall=4.304531ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=0 rep=2 actual_decode_wall=5.813936ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-NONE mode=1 rep=2 actual_decode_wall=4.933446ms allocated=4742160 objects=2304
+=== RUN   TestBacklogPQ293HybridUnpack/v2.0-snappy
+    zeros3_backlog_pq293_test.go:73: family=v2.0-snappy pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=0 rep=0 actual_decode_wall=7.765018ms allocated=4742272 objects=2305
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=1 rep=0 actual_decode_wall=5.634801ms allocated=4742144 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=2 rep=0 actual_decode_wall=4.151927ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=1 rep=1 actual_decode_wall=7.578406ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=2 rep=1 actual_decode_wall=6.566137ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=0 rep=1 actual_decode_wall=10.960043ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=2 rep=2 actual_decode_wall=4.929876ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=0 rep=2 actual_decode_wall=7.851609ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-snappy mode=1 rep=2 actual_decode_wall=5.231912ms allocated=4742144 objects=2304
+=== RUN   TestBacklogPQ293HybridUnpack/v2.0-zstd
+    zeros3_backlog_pq293_test.go:73: family=v2.0-zstd pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=0 rep=0 actual_decode_wall=9.253035ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=1 rep=0 actual_decode_wall=7.725148ms allocated=4742144 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=2 rep=0 actual_decode_wall=4.370761ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=1 rep=1 actual_decode_wall=4.812769ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=2 rep=1 actual_decode_wall=4.367587ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=0 rep=1 actual_decode_wall=6.128937ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=2 rep=2 actual_decode_wall=3.930627ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=0 rep=2 actual_decode_wall=5.795553ms allocated=4742160 objects=2304
+    zeros3_backlog_pq293_test.go:101: family=v2.0-zstd mode=1 rep=2 actual_decode_wall=5.103638ms allocated=4742160 objects=2304
+--- PASS: TestBacklogPQ293HybridUnpack (0.38s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v1.0-NONE (0.06s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v1.0-snappy (0.06s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v1.0-zstd (0.07s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v2.0-NONE (0.05s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v2.0-snappy (0.07s)
+    --- PASS: TestBacklogPQ293HybridUnpack/v2.0-zstd (0.06s)
+PASS

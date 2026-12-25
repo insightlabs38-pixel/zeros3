@@ -1,0 +1,65 @@
+=== RUN   TestBacklogPQ294Native
+=== RUN   TestBacklogPQ294Native/v1.0-NONE
+    zeros3_backlog_pq294_test.go:76: family=v1.0-NONE pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=0 rep=0 actual_decode_wall=7.796326ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=1 rep=0 actual_decode_wall=5.594316ms allocated=4742176 objects=2305
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=1 rep=1 actual_decode_wall=5.525904ms allocated=4742176 objects=2305
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=0 rep=1 actual_decode_wall=5.473855ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=0 rep=2 actual_decode_wall=5.570821ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-NONE mode=1 rep=2 actual_decode_wall=5.902532ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v1.0-NONE native_recipe=70603ee1484511358d2e7b2ea0d6bef767a518873ce60535ed420db8ad817df2 components=b680d97ebb4025ea9b31dca37ae10854801ffb812ff9cbd847eb94df2d4511ea pages=36 wall=11.415787ms
+=== RUN   TestBacklogPQ294Native/v1.0-snappy
+    zeros3_backlog_pq294_test.go:76: family=v1.0-snappy pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=0 rep=0 actual_decode_wall=6.12648ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=1 rep=0 actual_decode_wall=5.282346ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=1 rep=1 actual_decode_wall=5.274975ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=0 rep=1 actual_decode_wall=5.236246ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=0 rep=2 actual_decode_wall=6.494926ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-snappy mode=1 rep=2 actual_decode_wall=5.546334ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v1.0-snappy native_recipe=c28af9576986c0a9da9a532ce66e746c7bf8eba30b0f2486184792214be295c9 components=b680d97ebb4025ea9b31dca37ae10854801ffb812ff9cbd847eb94df2d4511ea pages=36 wall=19.909411ms
+=== RUN   TestBacklogPQ294Native/v1.0-zstd
+    zeros3_backlog_pq294_test.go:76: family=v1.0-zstd pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=0 rep=0 actual_decode_wall=7.008152ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=1 rep=0 actual_decode_wall=6.595258ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=1 rep=1 actual_decode_wall=4.985738ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=0 rep=1 actual_decode_wall=5.296527ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=0 rep=2 actual_decode_wall=5.057937ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v1.0-zstd mode=1 rep=2 actual_decode_wall=5.323739ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v1.0-zstd native_recipe=f5e2bda7c58fe51d99598f3a1686c57f62d530b3a468ea052c78870c47f8b724 components=838b92bf566c6278085aa86f08087f7c3858024d2ad0a16691e1e5299499ef20 pages=36 wall=749.146421ms
+=== RUN   TestBacklogPQ294Native/v2.0-NONE
+    zeros3_backlog_pq294_test.go:76: family=v2.0-NONE pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=0 rep=0 actual_decode_wall=9.847794ms allocated=4742272 objects=2305
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=1 rep=0 actual_decode_wall=7.045187ms allocated=4742272 objects=2305
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=1 rep=1 actual_decode_wall=7.3182ms allocated=4742288 objects=2305
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=0 rep=1 actual_decode_wall=5.93764ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=0 rep=2 actual_decode_wall=8.071928ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-NONE mode=1 rep=2 actual_decode_wall=6.207022ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v2.0-NONE native_recipe=63af81ca3e624fc6f35137bc6c913877536d86c0216b6b3e822fe28d14d5bf76 components=b680d97ebb4025ea9b31dca37ae10854801ffb812ff9cbd847eb94df2d4511ea pages=36 wall=11.896833ms
+=== RUN   TestBacklogPQ294Native/v2.0-snappy
+    zeros3_backlog_pq294_test.go:76: family=v2.0-snappy pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=0 rep=0 actual_decode_wall=14.712715ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=1 rep=0 actual_decode_wall=5.80856ms allocated=4742144 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=1 rep=1 actual_decode_wall=6.223382ms allocated=4742144 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=0 rep=1 actual_decode_wall=5.929112ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=0 rep=2 actual_decode_wall=5.237753ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-snappy mode=1 rep=2 actual_decode_wall=5.956313ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v2.0-snappy native_recipe=1ebf45aaf62cfae0eedc4f139740ac5e8bb8470ada314c8970b6f51c03182f81 components=b680d97ebb4025ea9b31dca37ae10854801ffb812ff9cbd847eb94df2d4511ea pages=36 wall=22.893862ms
+=== RUN   TestBacklogPQ294Native/v2.0-zstd
+    zeros3_backlog_pq294_test.go:76: family=v2.0-zstd pages=18 native_values=18000 packed_values_including_pad=12000
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=0 rep=0 actual_decode_wall=5.599745ms allocated=4742144 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=1 rep=0 actual_decode_wall=5.236181ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=1 rep=1 actual_decode_wall=5.406534ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=0 rep=1 actual_decode_wall=5.622715ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=0 rep=2 actual_decode_wall=6.46133ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:102: family=v2.0-zstd mode=1 rep=2 actual_decode_wall=5.597221ms allocated=4742160 objects=2304
+    zeros3_backlog_pq294_test.go:121: family=v2.0-zstd native_recipe=62a4d1a58eb9a7ce7634f6cd94bcfe3fa582da92ac8172ef55eb49191f2ec475 components=de6686da67a58f5554cd34d92980fb4ce0d9d55e0a2bc7369702f192935af0b5 pages=36 wall=111.218873ms
+--- PASS: TestBacklogPQ294Native (1.38s)
+    --- PASS: TestBacklogPQ294Native/v1.0-NONE (0.07s)
+    --- PASS: TestBacklogPQ294Native/v1.0-snappy (0.07s)
+    --- PASS: TestBacklogPQ294Native/v1.0-zstd (0.88s)
+    --- PASS: TestBacklogPQ294Native/v2.0-NONE (0.09s)
+    --- PASS: TestBacklogPQ294Native/v2.0-snappy (0.09s)
+    --- PASS: TestBacklogPQ294Native/v2.0-zstd (0.18s)
+=== RUN   TestBacklogPQ294Widths
+--- PASS: TestBacklogPQ294Widths (0.00s)
+PASS

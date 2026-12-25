@@ -1,0 +1,65 @@
+=== RUN   TestBacklogPQ292Widths
+--- PASS: TestBacklogPQ292Widths (0.00s)
+=== RUN   TestBacklogPQ292Native
+=== RUN   TestBacklogPQ292Native/v1.0-NONE
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=0 mode=0 wall=12.003106ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=0 mode=1 wall=13.909489ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=1 mode=1 wall=13.827006ms alloc=6291472 objects=769
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=1 mode=0 wall=10.202826ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=2 mode=0 wall=20.190466ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:136: family=v1.0-NONE actual_pages=6 values=6000 rep=2 mode=1 wall=14.395569ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:159: family=v1.0-NONE native_encode_rep=0 wall=19.077256ms recipe=6643827758143bfbd8c353b5b155b08dd00ede3f6f1f9531a0115af6f16d3d2c components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v1.0-NONE native_encode_rep=1 wall=14.590188ms recipe=6643827758143bfbd8c353b5b155b08dd00ede3f6f1f9531a0115af6f16d3d2c components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+=== RUN   TestBacklogPQ292Native/v1.0-snappy
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=0 mode=0 wall=9.667778ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=0 mode=1 wall=10.841335ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=1 mode=1 wall=12.377606ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=1 mode=0 wall=11.22817ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=2 mode=0 wall=11.535132ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:136: family=v1.0-snappy actual_pages=6 values=6000 rep=2 mode=1 wall=11.869769ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:159: family=v1.0-snappy native_encode_rep=0 wall=23.676779ms recipe=16bc5ebe41decb2b31e367b3b9c0df1e4d5c66a4dedb7e2a43147c46a9567cfd components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v1.0-snappy native_encode_rep=1 wall=19.163456ms recipe=16bc5ebe41decb2b31e367b3b9c0df1e4d5c66a4dedb7e2a43147c46a9567cfd components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+=== RUN   TestBacklogPQ292Native/v1.0-zstd
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=0 mode=0 wall=13.980558ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=0 mode=1 wall=12.159095ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=1 mode=1 wall=9.670857ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=1 mode=0 wall=10.12216ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=2 mode=0 wall=9.478118ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v1.0-zstd actual_pages=6 values=6000 rep=2 mode=1 wall=9.163271ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:159: family=v1.0-zstd native_encode_rep=0 wall=80.757697ms recipe=979a5118c98cbc5248c99ffb35562bb3a5afa3601cd90a8e2bed8c85ac85aa2d components=dbc019dd7f861ab6faf2d4ffbe8cb4b295f03e72ea4eca0f76388df9224fea74 logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v1.0-zstd native_encode_rep=1 wall=87.020883ms recipe=979a5118c98cbc5248c99ffb35562bb3a5afa3601cd90a8e2bed8c85ac85aa2d components=dbc019dd7f861ab6faf2d4ffbe8cb4b295f03e72ea4eca0f76388df9224fea74 logical_pages=6
+=== RUN   TestBacklogPQ292Native/v2.0-NONE
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=0 mode=0 wall=10.588983ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=0 mode=1 wall=19.125979ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=1 mode=1 wall=9.874801ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=1 mode=0 wall=8.96338ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=2 mode=0 wall=8.672284ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-NONE actual_pages=6 values=6000 rep=2 mode=1 wall=9.863243ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:159: family=v2.0-NONE native_encode_rep=0 wall=11.994928ms recipe=ed9a5576ae563c053fe51c3ec4b589448df4bd03cda5a8af1f42ec1af21d0197 components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v2.0-NONE native_encode_rep=1 wall=16.148457ms recipe=ed9a5576ae563c053fe51c3ec4b589448df4bd03cda5a8af1f42ec1af21d0197 components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+=== RUN   TestBacklogPQ292Native/v2.0-snappy
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=0 mode=0 wall=12.214864ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=0 mode=1 wall=12.328842ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=1 mode=1 wall=11.262542ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=1 mode=0 wall=10.587051ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=2 mode=0 wall=9.852336ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:136: family=v2.0-snappy actual_pages=6 values=6000 rep=2 mode=1 wall=10.65268ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:159: family=v2.0-snappy native_encode_rep=0 wall=23.671846ms recipe=94ba93188250afbe3995b16ce7787b13e778dd57a1c7697d30be3f4f04e87f5a components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v2.0-snappy native_encode_rep=1 wall=22.908383ms recipe=94ba93188250afbe3995b16ce7787b13e778dd57a1c7697d30be3f4f04e87f5a components=f731a5aaa25972432a7942ecd7436afe85f65c4431166673fd824be71a6caa7d logical_pages=6
+=== RUN   TestBacklogPQ292Native/v2.0-zstd
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=0 mode=0 wall=10.143202ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=0 mode=1 wall=8.558878ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=1 mode=1 wall=9.526659ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=1 mode=0 wall=8.939332ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=2 mode=0 wall=8.706791ms alloc=6291456 objects=768
+    zeros3_backlog_pq292_test.go:136: family=v2.0-zstd actual_pages=6 values=6000 rep=2 mode=1 wall=9.091933ms alloc=6291568 objects=769
+    zeros3_backlog_pq292_test.go:159: family=v2.0-zstd native_encode_rep=0 wall=82.39132ms recipe=0c1ebc4418182fef703afad67460b44c5cec930683e9a1846dfc0b6959abc92d components=dbc019dd7f861ab6faf2d4ffbe8cb4b295f03e72ea4eca0f76388df9224fea74 logical_pages=6
+    zeros3_backlog_pq292_test.go:159: family=v2.0-zstd native_encode_rep=1 wall=83.493536ms recipe=0c1ebc4418182fef703afad67460b44c5cec930683e9a1846dfc0b6959abc92d components=dbc019dd7f861ab6faf2d4ffbe8cb4b295f03e72ea4eca0f76388df9224fea74 logical_pages=6
+--- PASS: TestBacklogPQ292Native (1.39s)
+    --- PASS: TestBacklogPQ292Native/v1.0-NONE (0.13s)
+    --- PASS: TestBacklogPQ292Native/v1.0-snappy (0.13s)
+    --- PASS: TestBacklogPQ292Native/v1.0-zstd (0.31s)
+    --- PASS: TestBacklogPQ292Native/v2.0-NONE (0.11s)
+    --- PASS: TestBacklogPQ292Native/v2.0-snappy (0.13s)
+    --- PASS: TestBacklogPQ292Native/v2.0-zstd (0.56s)
+PASS
