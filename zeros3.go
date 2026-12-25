@@ -105342,10 +105342,14 @@ func runServe(args []string) {
 		// A sealed or handed-off store (section 13g3) is served from a read-only
 		// open, so not a byte of it changes.
 		sealed := handoffReadOnlyReason(dir)
-		if sealed != "" && (*maintMode != "off" || repSel != repModeOff || *reserveFree == 0) {
-			return nil, fmt.Errorf("serve: %s: online maintenance, -representations and -reserve-free-mib 0 need the store's writer", sealed)
+		// What needs the writer waits for a start, or a live handoff, that has one:
+		// a service restarted in the middle of a handoff must go on serving reads.
+		maintMode, repSel, reserveFree := *maintMode, repSel, *reserveFree
+		if sealed != "" && (maintMode != "off" || repSel != repModeOff || reserveFree == 0) {
+			log.Printf("zeros3: serve: online maintenance, -representations and -reserve-free-mib 0 are off: they need the store's writer")
+			maintMode, repSel, reserveFree = "off", repModeOff, -1
 		}
-		if store, err = openStoreWithFeatures(dir, sealed == "", *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
+		if store, err = openStoreWithFeatures(dir, sealed == "", *checkpoint, maintMode != "off", *locatorCache, *locatorTags,
 			storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals}); err != nil {
 			return nil, fmt.Errorf("failed to open store: %w", err)
 		}
@@ -105356,7 +105360,7 @@ func runServe(args []string) {
 			log.Printf("zeros3: %s: serving read-only (writes are refused)", sealed)
 		}
 		if ro := remoteReadOnlyReason(store.root); ro != "" {
-			if *maintMode != "off" {
+			if maintMode != "off" {
 				return nil, fmt.Errorf("serve: %s: online maintenance is not allowed", ro)
 			}
 			log.Printf("zeros3: %s: serving read-only (writes are refused)", ro)
@@ -105365,21 +105369,21 @@ func runServe(args []string) {
 			store.writeBinaryManifests = true
 		}
 		store.writeMetadataPages = *metadataPages
-		if *reserveFree == 0 {
+		if reserveFree == 0 {
 			store.space.ballast = true
 			store.keepBallast()
 		}
-		if *reserveFree >= 0 {
-			store.space.floor = *reserveFree << 20
+		if reserveFree >= 0 {
+			store.space.floor = reserveFree << 20
 		}
 		store.ingestSlots.n = *maxIngest
 		if *bgYield != "off" {
 			store.backgroundYield = *bgYield
 		}
-		if *maintMode != "off" {
+		if maintMode != "off" {
 			maintWorkerCap.Store(int32(min(max(*maintWorkersN, 1), 64)))
 			var q *optSched
-			if *maintMode == "optimize" {
+			if maintMode == "optimize" {
 				pol := defaultServeOptimizePolicy()
 				pol.WorkBudget = *optWorkMiB << 20
 				q = newOptSched(pol, *optSettle, *optMaxDelay, maintOpt.DutyPercent)
@@ -105387,7 +105391,7 @@ func runServe(args []string) {
 			if err := store.startMaintenanceWith(maintOpt, *maintEvery, *maintKeep, q); err != nil {
 				return nil, fmt.Errorf("maintenance: %w", err)
 			}
-			log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
+			log.Printf("zeros3: online maintenance %s every %s", maintMode, *maintEvery)
 		}
 		if sealed == "" && remoteReadOnlyReason(store.root) == "" {
 			store.startHealing()

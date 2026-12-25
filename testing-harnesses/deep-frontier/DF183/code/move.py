@@ -33,9 +33,9 @@ def run(mode, r):
     subprocess.check_call(["cp", "-a", STORE, S])
     subprocess.check_call(["sync", "-f", S])
     srv = serve(S)
-    time.sleep(1.0)
+    time.sleep(0.8)
     w = subprocess.Popen([PROBE, "watch", "-addr", f"127.0.0.1:{PORT}", "-n", N, "-size", SIZE, "-long", "150000000"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    time.sleep(2.5)
+    time.sleep(1.5)
     steps, t0 = {}, time.monotonic()
 
     def step(name, fn):
@@ -57,7 +57,7 @@ def run(mode, r):
     elif mode == "live":
         rep = step("move", lambda: h("move", "-store", S, "-dest", D, "-endpoint", f"http://127.0.0.1:{PORT}"))
     steps["total"] = round(time.monotonic() - t0, 3)
-    time.sleep(2)
+    time.sleep(1)
     w.stdin.close()
     res = json.loads(w.stdout.read())
     w.wait()

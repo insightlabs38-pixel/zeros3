@@ -162,8 +162,25 @@ func TestDF183MoveUnderClients(t *testing.T) {
 // commit the source only reads.
 func TestDF183FailuresKeepOneWriter(t *testing.T) {
 	x := df142Store(t)
-	f, cfg, stop := df183Serve(t, x.dir)
 	dst := filepath.Join(t.TempDir(), "D")
+	var cfg syncClientConfig
+	var appears atomic.Bool
+	held := make(chan error, 1)
+	withTestHook(t, func(p string) { // set before the server runs, since it reads the hook all the time
+		if !appears.Load() {
+			return
+		}
+		switch p {
+		case hookHandoffPaused:
+			go func() { _, err := df183Do(cfg, "PUT", "held", []byte("held")); held <- err }()
+		case hookHandoffVerified:
+			t.Error("verified fires after the check of the destination")
+		case hookHandoffCopied:
+			os.WriteFile(dst, nil, 0o600)
+		}
+	})
+	f, c, stop := df183Serve(t, x.dir)
+	cfg = c
 	move := func() (HandoffReport, error) {
 		return HandoffMoveLive(context.Background(), cfg, x.dir, dst, 100*time.Millisecond, nil)
 	}
@@ -204,21 +221,11 @@ func TestDF183FailuresKeepOneWriter(t *testing.T) {
 	writable("the drain limit", "after-drain")
 
 	// The destination appears before the commit: one held write must succeed on the source.
-	held := make(chan error, 1)
-	withTestHook(t, func(p string) {
-		switch p {
-		case hookHandoffPaused:
-			go func() { _, err := df183Do(cfg, "PUT", "held", []byte("held")); held <- err }()
-		case hookHandoffVerified:
-			t.Error("verified fires after the check of the destination")
-		case hookHandoffCopied:
-			os.WriteFile(dst, nil, 0o600)
-		}
-	})
+	appears.Store(true)
 	if _, err := move(); err == nil || !strings.Contains(err.Error(), "takes writes again") {
 		t.Fatalf("a move over an existing file: %v", err)
 	}
-	withTestHook(t, nil)
+	appears.Store(false)
 	if err := <-held; err != nil {
 		t.Fatalf("the held write: %v", err)
 	}

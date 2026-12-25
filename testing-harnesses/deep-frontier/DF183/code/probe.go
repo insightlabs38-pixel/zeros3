@@ -48,7 +48,15 @@ var (
 func mac(k []byte, s string) []byte { h := hmac.New(sha256.New, k); h.Write([]byte(s)); return h.Sum(nil) }
 
 func do(method, path string, body []byte) (*http.Response, error) {
-	u := (&url.URL{Scheme: "http", Host: *addr, Path: path})
+	esc := ""
+	for _, c := range []byte(path) {
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || bytes.IndexByte([]byte("/-_.~"), c) >= 0 {
+			esc += string(c)
+		} else {
+			esc += fmt.Sprintf("%%%02X", c)
+		}
+	}
+	u := (&url.URL{Scheme: "http", Host: *addr, Path: path, RawPath: esc})
 	req, err := http.NewRequest(method, u.String(), bytes.NewReader(body))
 	if err != nil {
 		return nil, err
