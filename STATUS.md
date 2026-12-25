@@ -48,6 +48,8 @@ deployment shape, and persistent-format versions. For usage, start with
   only it reaches, and an equal share of what it shares, in allocated bytes that add up to the store's directory. Nothing is stored or enforced.
 - **Scopes that leave a store:** `zeros3 archive create -scope s3://BUCKET[/PREFIX]` (DF187) takes a bucket or prefix with every retained version, their IDs and times, as one file into
   another store, says before what it holds (`-plan`), and goes on from an earlier archive. `owner archive` uses it, so an owner moves whole.
+- **Restore while serving:** `archive import`, `bundle import` and `owner restore` with `-endpoint` (DF191) bring snapshots, volumes, file trees, scopes with their versions and whole owners into a
+  running server, which gets only what it lacks. The result is that of the import with the server stopped.
 - **Transactions:** `zeros3 transaction` and `zeros3 rename` (DF188) put, copy, move and delete many objects of one server, by key and prefix, on conditions, all or none, with
   a receipt. One request each; no sessions, no volumes or file trees, one server.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
