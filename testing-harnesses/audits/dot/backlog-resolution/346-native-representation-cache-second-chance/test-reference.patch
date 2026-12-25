@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95292,6 +95292,8 @@
+ // is), so an entry never goes stale; it is only evicted for space. A hit skips
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
++var backlogSecond346 bool
++
+ type repReadCache struct {
+ 	mu         sync.Mutex
+ 	max        int64
+@@ -95313,13 +95315,15 @@
+ }
+ 
+ type repCacheDerived struct {
+-	v    any
+-	cost int64
++	v      any
++	cost   int64
++	recent bool
+ }
+ 
+ type repCacheRep struct {
+-	rep  *repObject
+-	cost int64
++	rep    *repObject
++	cost   int64
++	recent bool
+ }
+ 
+ type repCacheRoot struct {
+@@ -95327,6 +95331,7 @@
+ 	cost   int64
+ 	sig    repFileSignature
+ 	ticket uint64
++	recent bool
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -95340,6 +95345,10 @@
+ 	defer c.mu.Unlock()
+ 	if e, ok := c.reps[id]; ok {
+ 		c.hits.Add(1)
++		if backlogSecond346 && !e.recent {
++			e.recent = true
++			c.reps[id] = e
++		}
+ 		return e.rep
+ 	}
+ 	c.misses.Add(1)
+@@ -95356,7 +95365,7 @@
+ 	if _, ok := c.reps[id]; ok {
+ 		return
+ 	}
+-	c.reps[id] = repCacheRep{rep, cost}
++	c.reps[id] = repCacheRep{rep, cost, false}
+ 	c.cost += cost
+ 	c.appendOrder(repCacheKey{id: id})
+ 	c.evictLocked()
+@@ -95390,6 +95399,10 @@
+ 	defer c.mu.Unlock()
+ 	if e, ok := c.derived[id]; ok {
+ 		c.hits.Add(1)
++		if backlogSecond346 && !e.recent {
++			e.recent = true
++			c.derived[id] = e
++		}
+ 		return e.v
+ 	}
+ 	return nil
+@@ -95404,7 +95417,7 @@
+ 	if _, ok := c.derived[id]; ok {
+ 		return
+ 	}
+-	c.derived[id] = repCacheDerived{v, cost}
++	c.derived[id] = repCacheDerived{v, cost, false}
+ 	c.cost += cost
+ 	c.appendOrder(repCacheKey{id: id, derived: true})
+ 	c.evictLocked()
+@@ -95431,6 +95444,10 @@
+ 	defer c.mu.Unlock()
+ 	if e, ok := c.roots[uuid]; ok && e.sig == sig {
+ 		c.hits.Add(1)
++		if backlogSecond346 && !e.recent {
++			e.recent = true
++			c.roots[uuid] = e
++		}
+ 		return e.root
+ 	}
+ 	return nil
+@@ -95451,7 +95468,7 @@
+ 	ticket := c.rootTicket
+ 	var id [32]byte
+ 	binary.LittleEndian.PutUint64(id[:8], ticket)
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, ticket}
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, ticket, false}
+ 	c.cost += cost
+ 	c.appendOrder(repCacheKey{uuid: r.ManifestUUID, id: id})
+ 	c.evictLocked()
+@@ -95511,15 +95528,33 @@
+ 		c.frontDebt++
+ 		if k.uuid != "" {
+ 			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
++				if backlogSecond346 && e.recent {
++					e.recent = false
++					c.roots[k.uuid] = e
++					c.appendOrder(k)
++					continue
++				}
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+ 		} else if k.derived {
+ 			if e, ok := c.derived[k.id]; ok {
++				if backlogSecond346 && e.recent {
++					e.recent = false
++					c.derived[k.id] = e
++					c.appendOrder(k)
++					continue
++				}
+ 				c.cost -= e.cost
+ 				delete(c.derived, k.id)
+ 			}
+ 		} else if e, ok := c.reps[k.id]; ok {
++			if backlogSecond346 && e.recent {
++				e.recent = false
++				c.reps[k.id] = e
++				c.appendOrder(k)
++				continue
++			}
+ 			c.cost -= e.cost
+ 			delete(c.reps, k.id)
+ 		}

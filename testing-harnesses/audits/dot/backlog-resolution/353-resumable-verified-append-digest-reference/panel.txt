@@ -1,0 +1,11 @@
+=== RUN   TestBacklogDigest353
+=== RUN   TestBacklogDigest353/cldr
+    zeros3_backlog_digest353_test.go:231: family=cldr rot=0 base_bytes=67108881 exact_appends=12 shared_rows=5180 full_logical_read=813524104 resumed_logical_read=3023770 appended_hashed=1814644 full_wall=5.363696634s resumed_wall=18.966669ms full_manifest_expansion_wall=2.169352ms final_sha=47efbc6f732e85a9bf31dfe792789ca3acd81ab8af3078da36d297d1bc3b52e0
+    zeros3_backlog_digest353_test.go:231: family=cldr rot=1 base_bytes=67108881 exact_appends=12 shared_rows=5180 full_logical_read=813524104 resumed_logical_read=3023770 appended_hashed=1814644 full_wall=4.682510054s resumed_wall=13.818158ms full_manifest_expansion_wall=2.169352ms final_sha=47efbc6f732e85a9bf31dfe792789ca3acd81ab8af3078da36d297d1bc3b52e0
+=== RUN   TestBacklogDigest353/elf
+    zeros3_backlog_digest353_test.go:231: family=elf rot=0 base_bytes=67108881 exact_appends=12 shared_rows=9945 full_logical_read=813524104 resumed_logical_read=2319080 appended_hashed=1814644 full_wall=6.534953375s resumed_wall=17.890815ms full_manifest_expansion_wall=2.182729ms final_sha=216817e8c8360dfdd82a92ab1526d7147b1618f454cd9d57a3370844d843a90e
+    zeros3_backlog_digest353_test.go:231: family=elf rot=1 base_bytes=67108881 exact_appends=12 shared_rows=9945 full_logical_read=813524104 resumed_logical_read=2319080 appended_hashed=1814644 full_wall=6.828643038s resumed_wall=21.62019ms full_manifest_expansion_wall=2.182729ms final_sha=216817e8c8360dfdd82a92ab1526d7147b1618f454cd9d57a3370844d843a90e
+--- PASS: TestBacklogDigest353 (27.97s)
+    --- PASS: TestBacklogDigest353/cldr (12.01s)
+    --- PASS: TestBacklogDigest353/elf (15.97s)
+PASS

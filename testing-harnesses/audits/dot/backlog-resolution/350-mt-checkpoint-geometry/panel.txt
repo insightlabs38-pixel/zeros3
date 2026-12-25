@@ -1,0 +1,23 @@
+=== RUN   TestBacklogMT350
+=== RUN   TestBacklogMT350/32
+    zeros3_backlog_mt350_test.go:119: spacing_twists=32 output_interval_bytes=79872 native_recipe_bytes=2544 checkpoint_parts=14 raw_checkpoint_bytes=524160 actual_native_checkpoint_pack_bytes=525192 checkpoint_build_wall=7.585914ms range_bytes=4096 reads=128 read_wall=7.280133ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+    zeros3_backlog_mt350_test.go:119: spacing_twists=32 output_interval_bytes=79872 native_recipe_bytes=2544 checkpoint_parts=14 raw_checkpoint_bytes=524160 actual_native_checkpoint_pack_bytes=525192 checkpoint_build_wall=7.585914ms range_bytes=65536 reads=128 read_wall=15.573752ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+=== RUN   TestBacklogMT350/64
+    zeros3_backlog_mt350_test.go:119: spacing_twists=64 output_interval_bytes=159744 native_recipe_bytes=2544 checkpoint_parts=7 raw_checkpoint_bytes=262080 actual_native_checkpoint_pack_bytes=262636 checkpoint_build_wall=7.028947ms range_bytes=4096 reads=128 read_wall=9.568585ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+    zeros3_backlog_mt350_test.go:119: spacing_twists=64 output_interval_bytes=159744 native_recipe_bytes=2544 checkpoint_parts=7 raw_checkpoint_bytes=262080 actual_native_checkpoint_pack_bytes=262636 checkpoint_build_wall=7.028947ms range_bytes=65536 reads=128 read_wall=20.701522ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+=== RUN   TestBacklogMT350/210
+    zeros3_backlog_mt350_test.go:119: spacing_twists=210 output_interval_bytes=524160 native_recipe_bytes=2544 checkpoint_parts=2 raw_checkpoint_bytes=79872 actual_native_checkpoint_pack_bytes=80088 checkpoint_build_wall=6.767022ms range_bytes=4096 reads=128 read_wall=29.134102ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+    zeros3_backlog_mt350_test.go:119: spacing_twists=210 output_interval_bytes=524160 native_recipe_bytes=2544 checkpoint_parts=2 raw_checkpoint_bytes=79872 actual_native_checkpoint_pack_bytes=80088 checkpoint_build_wall=6.767022ms range_bytes=65536 reads=128 read_wall=52.885024ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+=== RUN   TestBacklogMT350/840
+    zeros3_backlog_mt350_test.go:119: spacing_twists=840 output_interval_bytes=2096640 native_recipe_bytes=2544 checkpoint_parts=1 raw_checkpoint_bytes=19968 actual_native_checkpoint_pack_bytes=20116 checkpoint_build_wall=4.394237ms range_bytes=4096 reads=128 read_wall=262.927783ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+    zeros3_backlog_mt350_test.go:119: spacing_twists=840 output_interval_bytes=2096640 native_recipe_bytes=2544 checkpoint_parts=1 raw_checkpoint_bytes=19968 actual_native_checkpoint_pack_bytes=20116 checkpoint_build_wall=4.394237ms range_bytes=65536 reads=128 read_wall=169.081037ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+=== RUN   TestBacklogMT350/2100
+    zeros3_backlog_mt350_test.go:119: spacing_twists=2100 output_interval_bytes=5241600 native_recipe_bytes=2544 checkpoint_parts=1 raw_checkpoint_bytes=7488 actual_native_checkpoint_pack_bytes=7636 checkpoint_build_wall=5.310822ms range_bytes=4096 reads=128 read_wall=338.274604ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+    zeros3_backlog_mt350_test.go:119: spacing_twists=2100 output_interval_bytes=5241600 native_recipe_bytes=2544 checkpoint_parts=1 raw_checkpoint_bytes=7488 actual_native_checkpoint_pack_bytes=7636 checkpoint_build_wall=5.310822ms range_bytes=65536 reads=128 read_wall=308.327148ms full_sha=8dc17a285f1fe225e0bcfc48db0bcdf9447f0293341a80342ff9faa126b4ad81
+--- PASS: TestBacklogMT350 (1.80s)
+    --- PASS: TestBacklogMT350/32 (0.09s)
+    --- PASS: TestBacklogMT350/64 (0.09s)
+    --- PASS: TestBacklogMT350/210 (0.13s)
+    --- PASS: TestBacklogMT350/840 (0.70s)
+    --- PASS: TestBacklogMT350/2100 (0.77s)
+PASS

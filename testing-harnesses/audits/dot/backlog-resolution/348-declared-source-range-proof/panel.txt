@@ -1,0 +1,17 @@
+=== RUN   TestBacklogSourceProof348
+=== RUN   TestBacklogSourceProof348/go-pcg
+    zeros3_backlog_sourceproof348_test.go:64: family=go-pcg actual_producer_bytes=67108864 whole_sha=4e1fe0d7e9443cc554981335b1bec06ad18ff0f12aa0dbf99a04f94e402c1df4 native_recipe_bytes=78 fused_generation_and_oracle_wall=386.823384ms
+    zeros3_backlog_sourceproof348_test.go:184: family=go-pcg width=4096 leaf_count=16384 proof_pages=16 root_bytes=528 actual_native_proof_pack_bytes=526052 requested_bytes=524288 generated_for_proof=1048576 proof_metadata_bytes_inspected=8456192 plain_wall=381.739µs verified_wall=12.8839ms
+    zeros3_backlog_sourceproof348_test.go:184: family=go-pcg width=65536 leaf_count=1024 proof_pages=1 root_bytes=48 actual_native_proof_pack_bytes=33029 requested_bytes=524288 generated_for_proof=8781824 proof_metadata_bytes_inspected=4397056 plain_wall=245.276µs verified_wall=27.247674ms
+    zeros3_backlog_sourceproof348_test.go:184: family=go-pcg width=262144 leaf_count=256 proof_pages=1 root_bytes=48 actual_native_proof_pack_bytes=8452 requested_bytes=524288 generated_for_proof=33816576 proof_metadata_bytes_inspected=1062912 plain_wall=317.024µs verified_wall=37.783496ms
+    zeros3_backlog_sourceproof348_test.go:184: family=go-pcg width=1048576 leaf_count=64 proof_pages=1 root_bytes=48 actual_native_proof_pack_bytes=2308 requested_bytes=524288 generated_for_proof=134217728 proof_metadata_bytes_inspected=268288 plain_wall=317.616µs verified_wall=136.891884ms
+=== RUN   TestBacklogSourceProof348/numpy-pcg
+    zeros3_backlog_sourceproof348_test.go:64: family=numpy-pcg actual_producer_bytes=67108992 whole_sha=df1878d16a53e7bdf19c67341be29b099bf97171bc8cb6f715856309bfbe9117 native_recipe_bytes=210 fused_generation_and_oracle_wall=383.977316ms
+    zeros3_backlog_sourceproof348_test.go:184: family=numpy-pcg width=4096 leaf_count=16385 proof_pages=17 root_bytes=560 actual_native_proof_pack_bytes=526184 requested_bytes=524288 generated_for_proof=1048576 proof_metadata_bytes_inspected=8460288 plain_wall=1.056797ms verified_wall=26.680859ms
+    zeros3_backlog_sourceproof348_test.go:184: family=numpy-pcg width=65536 leaf_count=1025 proof_pages=2 root_bytes=80 actual_native_proof_pack_bytes=33164 requested_bytes=524288 generated_for_proof=8781824 proof_metadata_bytes_inspected=4401152 plain_wall=2.95754ms verified_wall=115.996045ms
+    zeros3_backlog_sourceproof348_test.go:184: family=numpy-pcg width=262144 leaf_count=257 proof_pages=1 root_bytes=48 actual_native_proof_pack_bytes=8484 requested_bytes=524288 generated_for_proof=33816576 proof_metadata_bytes_inspected=1067040 plain_wall=747.866µs verified_wall=48.018172ms
+    zeros3_backlog_sourceproof348_test.go:184: family=numpy-pcg width=1048576 leaf_count=65 proof_pages=1 root_bytes=48 actual_native_proof_pack_bytes=2341 requested_bytes=524288 generated_for_proof=134217728 proof_metadata_bytes_inspected=272384 plain_wall=413.957µs verified_wall=193.958264ms
+--- PASS: TestBacklogSourceProof348 (1.95s)
+    --- PASS: TestBacklogSourceProof348/go-pcg (0.64s)
+    --- PASS: TestBacklogSourceProof348/numpy-pcg (1.31s)
+PASS

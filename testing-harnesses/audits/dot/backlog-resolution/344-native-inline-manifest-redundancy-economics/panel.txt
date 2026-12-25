@@ -1,0 +1,9 @@
+=== RUN   TestBacklogManRep344
+=== RUN   TestBacklogManRep344/1024
+    zeros3_backlog_manrep344_test.go:155: object_bytes=1024 roots=1024 native_packs=1 native_records=2050 initial_pack_bytes=807101 actual_manifest_logical=87040 original_manifest_stored_plus_index=146688 source_manifest_packs=1 largest_single_pack_manifest_roots=1024 actual_replica_pack_bytes=156752 verified_two_distinct_packs=1024 after_ordinary_cleanup_pack_bytes=807101 remaining_two_copy_manifests=0
+=== RUN   TestBacklogManRep344/4096
+    zeros3_backlog_manrep344_test.go:155: object_bytes=4096 roots=1024 native_packs=1 native_records=2050 initial_pack_bytes=2258795 actual_manifest_logical=87040 original_manifest_stored_plus_index=148244 source_manifest_packs=1 largest_single_pack_manifest_roots=1024 actual_replica_pack_bytes=156752 verified_two_distinct_packs=1024 after_ordinary_cleanup_pack_bytes=2258795 remaining_two_copy_manifests=0
+--- PASS: TestBacklogManRep344 (1.11s)
+    --- PASS: TestBacklogManRep344/1024 (0.23s)
+    --- PASS: TestBacklogManRep344/4096 (0.86s)
+PASS

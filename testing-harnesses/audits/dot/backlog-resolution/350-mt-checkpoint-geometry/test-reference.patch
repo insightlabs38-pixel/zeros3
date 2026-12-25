@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191604,8 +191604,7 @@
+ 	// MT19937 has no cheap seek. Its state is kept every srcMTEvery twists as components of the representation.
+ 	srcMTWords   = 624
+ 	srcMTState   = 4 * srcMTWords
+-	srcMTEvery   = 210 // twists: 512 KiB of output
+-	srcMTPerPart = 16  // states in one component
++	srcMTPerPart = 16 // states in one component
+ 
+ 	srcProbeSegs  = 16  // generated segments the probe digest covers
+ 	srcProbeBytes = 512 // at each end of one
+@@ -191683,6 +191682,9 @@
+ 	return b
+ }
+ 
++// Test-only alternate checkpoint spacing; new recipe formats would have to bind it.
++var srcMTEvery int64 = 210
++
+ func srcStateWords(gen byte) int {
+ 	switch gen {
+ 	case srcPCG64, srcPCG64DXSM, srcPCGGo:

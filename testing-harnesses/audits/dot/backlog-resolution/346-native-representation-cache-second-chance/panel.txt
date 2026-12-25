@@ -1,0 +1,76 @@
+=== RUN   TestBacklogRepCache346
+    zeros3_backlog_repcache346_test.go:72: native reference struct bytes rep=24 derived=32 root=56
+=== RUN   TestBacklogRepCache346/65536/scan/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=scan rep=0 second=false reads=384 hits=90 misses=768 resident=57 charged=64980 queue=57 cpu=72.294ms wall=64.28952ms alloc=47539112
+=== RUN   TestBacklogRepCache346/65536/scan/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=scan rep=0 second=true reads=384 hits=90 misses=768 resident=57 charged=64980 queue=57 cpu=86.817ms wall=78.238566ms alloc=47531272
+=== RUN   TestBacklogRepCache346/65536/scan/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=scan rep=1 second=true reads=384 hits=90 misses=768 resident=57 charged=64980 queue=57 cpu=838.735ms wall=748.03597ms alloc=47804184
+=== RUN   TestBacklogRepCache346/65536/scan/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=scan rep=1 second=false reads=384 hits=90 misses=768 resident=57 charged=64980 queue=57 cpu=163.858ms wall=149.873623ms alloc=47531256
+=== RUN   TestBacklogRepCache346/65536/mixed-hot/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=mixed-hot rep=0 second=false reads=384 hits=711 misses=481 resident=56 charged=65496 queue=56 cpu=93.454ms wall=85.492041ms alloc=63576560
+=== RUN   TestBacklogRepCache346/65536/mixed-hot/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=mixed-hot rep=0 second=true reads=384 hits=844 misses=392 resident=55 charged=64664 queue=55 cpu=94.097ms wall=85.391134ms alloc=62880776
+=== RUN   TestBacklogRepCache346/65536/mixed-hot/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=mixed-hot rep=1 second=true reads=384 hits=844 misses=392 resident=55 charged=64664 queue=55 cpu=88.27ms wall=80.609952ms alloc=62881680
+=== RUN   TestBacklogRepCache346/65536/mixed-hot/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=65536 mode=mixed-hot rep=1 second=false reads=384 hits=711 misses=481 resident=56 charged=65496 queue=56 cpu=104.252ms wall=94.884831ms alloc=63035344
+=== RUN   TestBacklogRepCache346/262144/scan/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=scan rep=0 second=false reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=63.612ms wall=56.312097ms alloc=46616488
+=== RUN   TestBacklogRepCache346/262144/scan/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=scan rep=0 second=true reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=65.634ms wall=54.972645ms alloc=46616296
+=== RUN   TestBacklogRepCache346/262144/scan/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=scan rep=1 second=true reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=79.166ms wall=73.44548ms alloc=46616488
+=== RUN   TestBacklogRepCache346/262144/scan/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=scan rep=1 second=false reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=76.041ms wall=68.909378ms alloc=46075048
+=== RUN   TestBacklogRepCache346/262144/mixed-hot/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=mixed-hot rep=0 second=false reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=150.872ms wall=130.128783ms alloc=62401224
+=== RUN   TestBacklogRepCache346/262144/mixed-hot/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=mixed-hot rep=0 second=true reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=111.194ms wall=99.877281ms alloc=62400680
+=== RUN   TestBacklogRepCache346/262144/mixed-hot/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=mixed-hot rep=1 second=true reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=107.832ms wall=92.595509ms alloc=62942272
+=== RUN   TestBacklogRepCache346/262144/mixed-hot/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=262144 mode=mixed-hot rep=1 second=false reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=170.23ms wall=153.790652ms alloc=62131176
+=== RUN   TestBacklogRepCache346/100663296/scan/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=scan rep=0 second=false reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=118.657ms wall=104.755806ms alloc=46615936
+=== RUN   TestBacklogRepCache346/100663296/scan/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=scan rep=0 second=true reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=87.595ms wall=78.562379ms alloc=46886288
+=== RUN   TestBacklogRepCache346/100663296/scan/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=scan rep=1 second=true reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=76.792ms wall=65.617904ms alloc=46075784
+=== RUN   TestBacklogRepCache346/100663296/scan/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=scan rep=1 second=false reads=384 hits=1050 misses=128 resident=192 charged=221152 queue=192 cpu=90.847ms wall=82.915091ms alloc=46616312
+=== RUN   TestBacklogRepCache346/100663296/mixed-hot/0/false
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=mixed-hot rep=0 second=false reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=98.077ms wall=87.272759ms alloc=62401424
+=== RUN   TestBacklogRepCache346/100663296/mixed-hot/0/true
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=mixed-hot rep=0 second=true reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=109.95ms wall=100.225241ms alloc=62400680
+=== RUN   TestBacklogRepCache346/100663296/mixed-hot/1/true
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=mixed-hot rep=1 second=true reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=1.174943s wall=1.034927913s alloc=62405216
+=== RUN   TestBacklogRepCache346/100663296/mixed-hot/1/false
+    zeros3_backlog_repcache346_test.go:130: budget=100663296 mode=mixed-hot rep=1 second=false reads=384 hits=1240 misses=128 resident=192 charged=221152 queue=192 cpu=110.871ms wall=101.581845ms alloc=62671192
+--- PASS: TestBacklogRepCache346 (4.14s)
+    --- PASS: TestBacklogRepCache346/65536/scan/0/false (0.07s)
+    --- PASS: TestBacklogRepCache346/65536/scan/0/true (0.08s)
+    --- PASS: TestBacklogRepCache346/65536/scan/1/true (0.75s)
+    --- PASS: TestBacklogRepCache346/65536/scan/1/false (0.15s)
+    --- PASS: TestBacklogRepCache346/65536/mixed-hot/0/false (0.09s)
+    --- PASS: TestBacklogRepCache346/65536/mixed-hot/0/true (0.09s)
+    --- PASS: TestBacklogRepCache346/65536/mixed-hot/1/true (0.08s)
+    --- PASS: TestBacklogRepCache346/65536/mixed-hot/1/false (0.10s)
+    --- PASS: TestBacklogRepCache346/262144/scan/0/false (0.06s)
+    --- PASS: TestBacklogRepCache346/262144/scan/0/true (0.06s)
+    --- PASS: TestBacklogRepCache346/262144/scan/1/true (0.07s)
+    --- PASS: TestBacklogRepCache346/262144/scan/1/false (0.07s)
+    --- PASS: TestBacklogRepCache346/262144/mixed-hot/0/false (0.13s)
+    --- PASS: TestBacklogRepCache346/262144/mixed-hot/0/true (0.10s)
+    --- PASS: TestBacklogRepCache346/262144/mixed-hot/1/true (0.09s)
+    --- PASS: TestBacklogRepCache346/262144/mixed-hot/1/false (0.16s)
+    --- PASS: TestBacklogRepCache346/100663296/scan/0/false (0.11s)
+    --- PASS: TestBacklogRepCache346/100663296/scan/0/true (0.08s)
+    --- PASS: TestBacklogRepCache346/100663296/scan/1/true (0.07s)
+    --- PASS: TestBacklogRepCache346/100663296/scan/1/false (0.08s)
+    --- PASS: TestBacklogRepCache346/100663296/mixed-hot/0/false (0.09s)
+    --- PASS: TestBacklogRepCache346/100663296/mixed-hot/0/true (0.10s)
+    --- PASS: TestBacklogRepCache346/100663296/mixed-hot/1/true (1.04s)
+    --- PASS: TestBacklogRepCache346/100663296/mixed-hot/1/false (0.10s)
+PASS

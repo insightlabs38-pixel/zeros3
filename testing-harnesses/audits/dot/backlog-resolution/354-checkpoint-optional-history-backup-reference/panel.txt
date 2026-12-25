@@ -1,0 +1,33 @@
+=== RUN   TestBacklogRunBackup354
+=== RUN   TestBacklogRunBackup354/false
+    zeros3_backlog_runbackup354_test.go:333: generation=1 optional_checkpoint_bytes=99307
+    zeros3_backlog_runbackup354_test.go:333: generation=1 seq=1026 sealed=199828 tail=198 descriptors=282 segments=1 folded_runs=0 metadata_full_bytes=105071 metadata_incremental_bytes=105071 reused_objects=0
+    zeros3_backlog_runbackup354_test.go:333: generation=2 optional_checkpoint_bytes=197876
+    zeros3_backlog_runbackup354_test.go:333: generation=2 seq=2051 sealed=402778 tail=198 descriptors=354 segments=2 folded_runs=0 metadata_full_bytes=207474 metadata_incremental_bytes=107491 reused_objects=1
+    zeros3_backlog_runbackup354_test.go:333: generation=3 optional_checkpoint_bytes=296448
+    zeros3_backlog_runbackup354_test.go:333: generation=3 seq=3076 sealed=605728 tail=198 descriptors=426 segments=3 folded_runs=0 metadata_full_bytes=309902 metadata_incremental_bytes=107588 reused_objects=2
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=1026 optional_checkpoint=false open_wall=2.34425ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=1026 optional_checkpoint=true open_wall=1.527978ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=2051 optional_checkpoint=false open_wall=5.371492ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=2051 optional_checkpoint=true open_wall=3.208576ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=3076 optional_checkpoint=false open_wall=10.705207ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=3076 optional_checkpoint=true open_wall=4.779408ms
+    zeros3_backlog_runbackup354_test.go:346: fold=false snapshots=3 cumulative_metadata_full=622447 cumulative_incremental=320150 folded_runs_total=0
+=== RUN   TestBacklogRunBackup354/true
+    zeros3_backlog_runbackup354_test.go:333: generation=2 optional_checkpoint_bytes=3732
+    zeros3_backlog_runbackup354_test.go:333: generation=2 seq=1026 sealed=106612 tail=198 descriptors=502 segments=2 folded_runs=1 metadata_full_bytes=26543 metadata_incremental_bytes=26543 reused_objects=0
+    zeros3_backlog_runbackup354_test.go:333: generation=5 optional_checkpoint_bytes=3835
+    zeros3_backlog_runbackup354_test.go:333: generation=5 seq=2051 sealed=214299 tail=198 descriptors=689 segments=3 folded_runs=2 metadata_full_bytes=29363 metadata_incremental_bytes=29363 reused_objects=0
+    zeros3_backlog_runbackup354_test.go:333: generation=8 optional_checkpoint_bytes=3935
+    zeros3_backlog_runbackup354_test.go:333: generation=8 seq=3076 sealed=321986 tail=198 descriptors=689 segments=3 folded_runs=2 metadata_full_bytes=29519 metadata_incremental_bytes=29519 reused_objects=0
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=1026 optional_checkpoint=false open_wall=1.263038ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=1026 optional_checkpoint=true open_wall=1.304921ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=2051 optional_checkpoint=false open_wall=1.977356ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=2051 optional_checkpoint=true open_wall=1.745937ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=3076 optional_checkpoint=false open_wall=2.322227ms
+    zeros3_backlog_runbackup354_test.go:344: restored_seq=3076 optional_checkpoint=true open_wall=2.351676ms
+    zeros3_backlog_runbackup354_test.go:346: fold=true snapshots=3 cumulative_metadata_full=85425 cumulative_incremental=85425 folded_runs_total=5
+--- PASS: TestBacklogRunBackup354 (0.56s)
+    --- PASS: TestBacklogRunBackup354/false (0.31s)
+    --- PASS: TestBacklogRunBackup354/true (0.23s)
+PASS

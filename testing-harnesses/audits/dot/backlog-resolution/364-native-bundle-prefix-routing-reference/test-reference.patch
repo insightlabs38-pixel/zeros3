@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89968,13 +89968,17 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
+-	files   []*bundleFile
+-	snaps   map[string]*bundleSnap
+-	mans    map[string]bundleSpan                  // by manifest UUID
+-	nodes   map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+-	roots   map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+-	last    any                                    // the *bundleSnap or *bundleRoot of the last file named
+-	scratch string
++	backlogRoute364  []uint64
++	backlogBits364   int
++	backlogProbes364 atomic.Int64
++	backlogCalls364  atomic.Int64
++	files            []*bundleFile
++	snaps            map[string]*bundleSnap
++	mans             map[string]bundleSpan                  // by manifest UUID
++	nodes            map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
++	roots            map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
++	last             any                                    // the *bundleSnap or *bundleRoot of the last file named
++	scratch          string
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -89982,19 +89986,43 @@
+ 	if b := v.nodes[sum]; b != nil {
+ 		return b, nil
+ 	}
+-	for _, b := range v.files {
+-		if r, ok := b.find(&sum); ok {
+-			p := make([]byte, r.stored)
+-			if _, err := b.f.ReadAt(p, r.off); err != nil {
+-				return nil, fmt.Errorf("%s: %w", b.name, err)
++	v.backlogCalls364.Add(1)
++	find := func(i int) (*bundleFile, *bundleRec, bool) {
++		v.backlogProbes364.Add(1)
++		b := v.files[i]
++		r, ok := b.find(&sum)
++		return b, r, ok
++	}
++	var b *bundleFile
++	var r *bundleRec
++	found := false
++	if v.backlogRoute364 != nil {
++		p := int(binary.BigEndian.Uint16(sum[:2])) >> (16 - v.backlogBits364)
++		for mask := v.backlogRoute364[p]; mask != 0; mask &= mask - 1 {
++			b, r, found = find(bits.TrailingZeros64(mask))
++			if found {
++				break
+ 			}
+-			data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
+-			if err != nil {
+-				return nil, bundleErr("%s: %v", b.name, err)
++		}
++	} else {
++		for i := range v.files {
++			b, r, found = find(i)
++			if found {
++				break
+ 			}
+-			return data, nil
+ 		}
+ 	}
++	if found {
++		p := make([]byte, r.stored)
++		if _, err := b.f.ReadAt(p, r.off); err != nil {
++			return nil, fmt.Errorf("%s: %w", b.name, err)
++		}
++		data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
++		if err != nil {
++			return nil, bundleErr("%s: %v", b.name, err)
++		}
++		return data, nil
++	}
+ 	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+ }
+ 

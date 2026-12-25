@@ -1,0 +1,117 @@
+=== RUN   TestBacklogValueCache360
+=== RUN   TestBacklogValueCache360/cldr
+    zeros3_backlog_valuecache360_test.go:222: family=cldr fixture_items=768 ordered_key_body_digest=524b7c2a3f4300c5baf45ea83f250e8f9295d3694cf4feb9bb177723fd22b290
+=== RUN   TestBacklogValueCache360/cldr/0
+    zeros3_backlog_valuecache360_test.go:245: family=cldr group=0 complete_pack_bytes=216514 native_components=732 directory_logical=47544
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=scan cache=0 requests=1536 requested_bytes=10979272 decoded_on_misses=10979272 hits=0 misses=1536 peak_decoded=0 peak_entries=0 wall=38.038686ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=scan cache=65536 requests=1536 requested_bytes=10979272 decoded_on_misses=10979272 hits=0 misses=1536 peak_decoded=65526 peak_entries=12 wall=36.817305ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=scan cache=262144 requests=1536 requested_bytes=10979272 decoded_on_misses=10979272 hits=0 misses=1536 peak_decoded=262143 peak_entries=42 wall=35.017609ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=scan cache=1048576 requests=1536 requested_bytes=10979272 decoded_on_misses=10979272 hits=0 misses=1536 peak_decoded=1048576 peak_entries=157 wall=38.937181ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=scan cache=4194304 requests=1536 requested_bytes=10979272 decoded_on_misses=10189411 hits=111 misses=1425 peak_decoded=4194301 peak_entries=595 wall=43.746704ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=zipf cache=0 requests=3072 requested_bytes=20038769 decoded_on_misses=20038769 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=225.177773ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=zipf cache=65536 requests=3072 requested_bytes=20038769 decoded_on_misses=14762364 hits=956 misses=2116 peak_decoded=65535 peak_entries=11 wall=976.122826ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=zipf cache=262144 requests=3072 requested_bytes=20038769 decoded_on_misses=9630348 hits=1712 misses=1360 peak_decoded=262138 peak_entries=41 wall=50.141374ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=zipf cache=1048576 requests=3072 requested_bytes=20038769 decoded_on_misses=5268695 hits=2339 misses=733 peak_decoded=1048570 peak_entries=153 wall=28.023536ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=zipf cache=4194304 requests=3072 requested_bytes=20038769 decoded_on_misses=3188688 hits=2626 misses=446 peak_decoded=3188688 peak_entries=446 wall=25.753914ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=hot-scan cache=0 requests=3072 requested_bytes=21068428 decoded_on_misses=21068428 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=76.945732ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=hot-scan cache=65536 requests=3072 requested_bytes=21068428 decoded_on_misses=20915768 hits=20 misses=3052 peak_decoded=65521 peak_entries=12 wall=75.629816ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=hot-scan cache=262144 requests=3072 requested_bytes=21068428 decoded_on_misses=20476267 hits=83 misses=2989 peak_decoded=262144 peak_entries=42 wall=66.05368ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=hot-scan cache=1048576 requests=3072 requested_bytes=21068428 decoded_on_misses=10543728 hits=1572 misses=1500 peak_decoded=1048564 peak_entries=156 wall=50.122338ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=0 workload=hot-scan cache=4194304 requests=3072 requested_bytes=21068428 decoded_on_misses=2750382 hits=2680 misses=392 peak_decoded=2750382 peak_entries=392 wall=39.798345ms
+=== RUN   TestBacklogValueCache360/cldr/16384
+    zeros3_backlog_valuecache360_test.go:245: family=cldr group=16384 complete_pack_bytes=196637 native_components=417 directory_logical=69292
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=scan cache=0 requests=1536 requested_bytes=10979272 decoded_on_misses=20176458 hits=0 misses=1536 peak_decoded=0 peak_entries=0 wall=54.477988ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=scan cache=65536 requests=1536 requested_bytes=10979272 decoded_on_misses=11284252 hits=640 misses=896 peak_decoded=65526 peak_entries=7 wall=31.518043ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=scan cache=262144 requests=1536 requested_bytes=10979272 decoded_on_misses=11284252 hits=640 misses=896 peak_decoded=262088 peak_entries=25 wall=35.881403ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=scan cache=1048576 requests=1536 requested_bytes=10979272 decoded_on_misses=11284252 hits=640 misses=896 peak_decoded=1048556 peak_entries=91 wall=32.355275ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=scan cache=4194304 requests=1536 requested_bytes=10979272 decoded_on_misses=10036921 hits=736 misses=800 peak_decoded=4194276 peak_entries=342 wall=35.577574ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=zipf cache=0 requests=3072 requested_bytes=20038769 decoded_on_misses=39407514 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=100.198359ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=zipf cache=65536 requests=3072 requested_bytes=20038769 decoded_on_misses=27622452 hits=924 misses=2148 peak_decoded=65529 peak_entries=6 wall=72.598726ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=zipf cache=262144 requests=3072 requested_bytes=20038769 decoded_on_misses=17370323 hits=1716 misses=1356 peak_decoded=262142 peak_entries=22 wall=72.716979ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=zipf cache=1048576 requests=3072 requested_bytes=20038769 decoded_on_misses=9463076 hits=2345 misses=727 peak_decoded=1048554 peak_entries=84 wall=61.82003ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=zipf cache=4194304 requests=3072 requested_bytes=20038769 decoded_on_misses=3963419 hits=2759 misses=313 peak_decoded=3963419 peak_entries=313 wall=37.166762ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=hot-scan cache=0 requests=3072 requested_bytes=21068428 decoded_on_misses=38596908 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=143.501197ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=hot-scan cache=65536 requests=3072 requested_bytes=21068428 decoded_on_misses=29656348 hits=680 misses=2392 peak_decoded=65498 peak_entries=7 wall=152.769606ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=hot-scan cache=262144 requests=3072 requested_bytes=21068428 decoded_on_misses=29096124 hits=730 misses=2342 peak_decoded=262084 peak_entries=23 wall=101.326334ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=hot-scan cache=1048576 requests=3072 requested_bytes=21068428 decoded_on_misses=19066024 hits=1621 misses=1451 peak_decoded=1048570 peak_entries=88 wall=997.890742ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=16384 workload=hot-scan cache=4194304 requests=3072 requested_bytes=21068428 decoded_on_misses=17468127 hits=1740 misses=1332 peak_decoded=4194291 peak_entries=328 wall=76.497278ms
+=== RUN   TestBacklogValueCache360/cldr/65536
+    zeros3_backlog_valuecache360_test.go:245: family=cldr group=65536 complete_pack_bytes=153877 native_components=85 directory_logical=74086
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=scan cache=0 requests=1536 requested_bytes=10979272 decoded_on_misses=95758550 hits=0 misses=1536 peak_decoded=0 peak_entries=0 wall=155.393612ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=scan cache=65536 requests=1536 requested_bytes=10979272 decoded_on_misses=16339580 hits=1272 misses=264 peak_decoded=65519 peak_entries=1 wall=83.62066ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=scan cache=262144 requests=1536 requested_bytes=10979272 decoded_on_misses=13054570 hits=1326 misses=210 peak_decoded=259873 peak_entries=4 wall=46.239248ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=scan cache=1048576 requests=1536 requested_bytes=10979272 decoded_on_misses=13054570 hits=1326 misses=210 peak_decoded=1042201 peak_entries=17 wall=47.895854ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=scan cache=4194304 requests=1536 requested_bytes=10979272 decoded_on_misses=9151762 hits=1389 misses=147 peak_decoded=4191712 peak_entries=67 wall=27.364216ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=zipf cache=0 requests=3072 requested_bytes=20038769 decoded_on_misses=192309108 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=578.007366ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=zipf cache=65536 requests=3072 requested_bytes=20038769 decoded_on_misses=141271555 hits=813 misses=2259 peak_decoded=65519 peak_entries=1 wall=663.023845ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=zipf cache=262144 requests=3072 requested_bytes=20038769 decoded_on_misses=85372129 hits=1706 misses=1366 peak_decoded=259921 peak_entries=4 wall=674.874003ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=zipf cache=1048576 requests=3072 requested_bytes=20038769 decoded_on_misses=43556517 hits=2376 misses=696 peak_decoded=1048497 peak_entries=17 wall=95.918021ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=zipf cache=4194304 requests=3072 requested_bytes=20038769 decoded_on_misses=8285770 hits=2939 misses=133 peak_decoded=4193232 peak_entries=67 wall=28.509729ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=hot-scan cache=0 requests=3072 requested_bytes=21068428 decoded_on_misses=191974200 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=344.792883ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=hot-scan cache=65536 requests=3072 requested_bytes=21068428 decoded_on_misses=188958552 hits=48 misses=3024 peak_decoded=65519 peak_entries=1 wall=300.540757ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=hot-scan cache=262144 requests=3072 requested_bytes=21068428 decoded_on_misses=35666892 hits=2500 misses=572 peak_decoded=259652 peak_entries=4 wall=74.965966ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=hot-scan cache=1048576 requests=3072 requested_bytes=21068428 decoded_on_misses=23601156 hits=2692 misses=380 peak_decoded=1048534 peak_entries=17 wall=59.013001ms
+    zeros3_backlog_valuecache360_test.go:266: family=cldr group=65536 workload=hot-scan cache=4194304 requests=3072 requested_bytes=21068428 decoded_on_misses=17564335 hits=2790 misses=282 peak_decoded=4189144 peak_entries=67 wall=65.641183ms
+=== RUN   TestBacklogValueCache360/wheel
+    zeros3_backlog_valuecache360_test.go:222: family=wheel fixture_items=552 ordered_key_body_digest=737f1e765051b929ca32dfd9dac5619fb1ee6d691ecc86f69c3f5cbe70c82320
+=== RUN   TestBacklogValueCache360/wheel/0
+    zeros3_backlog_valuecache360_test.go:245: family=wheel group=0 complete_pack_bytes=34448 native_components=146 directory_logical=91352
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=scan cache=0 requests=1104 requested_bytes=1360996 decoded_on_misses=1360996 hits=0 misses=1104 peak_decoded=0 peak_entries=0 wall=14.094495ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=scan cache=65536 requests=1104 requested_bytes=1360996 decoded_on_misses=164388 hits=821 misses=283 peak_decoded=65535 peak_entries=104 wall=4.942452ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=scan cache=262144 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=959 misses=145 peak_decoded=87916 peak_entries=145 wall=4.697102ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=scan cache=1048576 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=959 misses=145 peak_decoded=87916 peak_entries=145 wall=3.447442ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=scan cache=4194304 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=959 misses=145 peak_decoded=87916 peak_entries=145 wall=3.024313ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=zipf cache=0 requests=3072 requested_bytes=4368159 decoded_on_misses=4368159 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=65.797943ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=zipf cache=65536 requests=3072 requested_bytes=4368159 decoded_on_misses=66726 hits=2970 misses=102 peak_decoded=65414 peak_entries=99 wall=4.851299ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=zipf cache=262144 requests=3072 requested_bytes=4368159 decoded_on_misses=66726 hits=2970 misses=102 peak_decoded=66726 peak_entries=102 wall=5.510293ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=zipf cache=1048576 requests=3072 requested_bytes=4368159 decoded_on_misses=66726 hits=2970 misses=102 peak_decoded=66726 peak_entries=102 wall=4.810027ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=zipf cache=4194304 requests=3072 requested_bytes=4368159 decoded_on_misses=66726 hits=2970 misses=102 peak_decoded=66726 peak_entries=102 wall=6.847336ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=hot-scan cache=0 requests=3072 requested_bytes=2911819 decoded_on_misses=2911819 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=39.571809ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=hot-scan cache=65536 requests=3072 requested_bytes=2911819 decoded_on_misses=346558 hits=2698 misses=374 peak_decoded=65059 peak_entries=70 wall=8.357479ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=hot-scan cache=262144 requests=3072 requested_bytes=2911819 decoded_on_misses=73380 hits=2993 misses=79 peak_decoded=73380 peak_entries=79 wall=3.223684ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=hot-scan cache=1048576 requests=3072 requested_bytes=2911819 decoded_on_misses=73380 hits=2993 misses=79 peak_decoded=73380 peak_entries=79 wall=3.346539ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=0 workload=hot-scan cache=4194304 requests=3072 requested_bytes=2911819 decoded_on_misses=73380 hits=2993 misses=79 peak_decoded=73380 peak_entries=79 wall=3.564838ms
+=== RUN   TestBacklogValueCache360/wheel/16384
+    zeros3_backlog_valuecache360_test.go:245: family=wheel group=16384 complete_pack_bytes=23659 native_components=7 directory_logical=110091
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=scan cache=0 requests=1104 requested_bytes=1360996 decoded_on_misses=17598192 hits=0 misses=1104 peak_decoded=0 peak_entries=0 wall=63.985403ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=scan cache=65536 requests=1104 requested_bytes=1360996 decoded_on_misses=143520 hits=1094 misses=10 peak_decoded=63510 peak_entries=4 wall=2.177946ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=scan cache=262144 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1098 misses=6 peak_decoded=87916 peak_entries=6 wall=1.838143ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=scan cache=1048576 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1098 misses=6 peak_decoded=87916 peak_entries=6 wall=1.838944ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=scan cache=4194304 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1098 misses=6 peak_decoded=87916 peak_entries=6 wall=1.771934ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=zipf cache=0 requests=3072 requested_bytes=4368159 decoded_on_misses=49825956 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=173.067616ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=zipf cache=65536 requests=3072 requested_bytes=4368159 decoded_on_misses=868706 hits=3011 misses=61 peak_decoded=63528 peak_entries=4 wall=5.425996ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=zipf cache=262144 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=4.604257ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=zipf cache=1048576 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=3.847214ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=zipf cache=4194304 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=4.207538ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=hot-scan cache=0 requests=3072 requested_bytes=2911819 decoded_on_misses=49601832 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=929.239326ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=hot-scan cache=65536 requests=3072 requested_bytes=2911819 decoded_on_misses=421570 hits=3043 misses=29 peak_decoded=63510 peak_entries=4 wall=4.344475ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=hot-scan cache=262144 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=4.237289ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=hot-scan cache=1048576 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=2.591219ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=16384 workload=hot-scan cache=4194304 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3066 misses=6 peak_decoded=87916 peak_entries=6 wall=2.978854ms
+=== RUN   TestBacklogValueCache360/wheel/65536
+    zeros3_backlog_valuecache360_test.go:245: family=wheel group=65536 complete_pack_bytes=19223 native_components=3 directory_logical=110235
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=scan cache=0 requests=1104 requested_bytes=1360996 decoded_on_misses=67873008 hits=0 misses=1104 peak_decoded=0 peak_entries=0 wall=142.84312ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=scan cache=65536 requests=1104 requested_bytes=1360996 decoded_on_misses=3757096 hits=1019 misses=85 peak_decoded=64624 peak_entries=1 wall=12.575478ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=scan cache=262144 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1102 misses=2 peak_decoded=87916 peak_entries=2 wall=2.298948ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=scan cache=1048576 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1102 misses=2 peak_decoded=87916 peak_entries=2 wall=1.168362ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=scan cache=4194304 requests=1104 requested_bytes=1360996 decoded_on_misses=87916 hits=1102 misses=2 peak_decoded=87916 peak_entries=2 wall=1.16042ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=zipf cache=0 requests=3072 requested_bytes=4368159 decoded_on_misses=197119640 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=502.966043ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=zipf cache=65536 requests=3072 requested_bytes=4368159 decoded_on_misses=2965852 hits=3005 misses=67 peak_decoded=64624 peak_entries=1 wall=11.603677ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=zipf cache=262144 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=4.428862ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=zipf cache=1048576 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=4.926473ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=zipf cache=4194304 requests=3072 requested_bytes=4368159 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=5.091111ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=hot-scan cache=0 requests=3072 requested_bytes=2911819 decoded_on_misses=194185068 hits=0 misses=3072 peak_decoded=0 peak_entries=0 wall=384.304487ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=hot-scan cache=65536 requests=3072 requested_bytes=2911819 decoded_on_misses=9295804 hits=2861 misses=211 peak_decoded=64624 peak_entries=1 wall=19.84114ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=hot-scan cache=262144 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=3.257535ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=hot-scan cache=1048576 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=2.794326ms
+    zeros3_backlog_valuecache360_test.go:266: family=wheel group=65536 workload=hot-scan cache=4194304 requests=3072 requested_bytes=2911819 decoded_on_misses=87916 hits=3070 misses=2 peak_decoded=87916 peak_entries=2 wall=3.591929ms
+--- PASS: TestBacklogValueCache360 (10.92s)
+    --- PASS: TestBacklogValueCache360/cldr (8.17s)
+        --- PASS: TestBacklogValueCache360/cldr/0 (2.14s)
+        --- PASS: TestBacklogValueCache360/cldr/16384 (2.34s)
+        --- PASS: TestBacklogValueCache360/cldr/65536 (3.58s)
+    --- PASS: TestBacklogValueCache360/wheel (2.75s)
+        --- PASS: TestBacklogValueCache360/wheel/0 (0.30s)
+        --- PASS: TestBacklogValueCache360/wheel/16384 (1.23s)
+        --- PASS: TestBacklogValueCache360/wheel/65536 (1.17s)
+PASS

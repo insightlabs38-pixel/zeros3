@@ -1,0 +1,76 @@
+=== RUN   TestBacklogBudget359
+=== RUN   TestBacklogBudget359/mixed-large
+    zeros3_backlog_budget359_test.go:151: family=mixed-large input=6291456 native_pack_before=1669010 native_pack_after=1669010 actual_pack_saving=0 native_planned_saving=0 score_hint=0.00000 native_feature_cpu=32.04ms native_opt_cpu=389.455ms place_cpu=1.741897s
+=== RUN   TestBacklogBudget359/source
+    zeros3_backlog_budget359_test.go:151: family=source input=3145728 native_pack_before=358003 native_pack_after=342796 actual_pack_saving=15207 native_planned_saving=463379 score_hint=0.63542 native_feature_cpu=13.227ms native_opt_cpu=196.462ms place_cpu=249.733ms
+=== RUN   TestBacklogBudget359/rg
+    zeros3_backlog_budget359_test.go:151: family=rg input=6291456 native_pack_before=1497109 native_pack_after=1381534 actual_pack_saving=115575 native_planned_saving=573029 score_hint=0.19271 native_feature_cpu=28.146ms native_opt_cpu=1.303862s place_cpu=725.902ms
+=== RUN   TestBacklogBudget359/small-locale
+    zeros3_backlog_budget359_test.go:151: family=small-locale input=41264 native_pack_before=5060 native_pack_after=2789 actual_pack_saving=2271 native_planned_saving=1617 score_hint=0.46386 native_feature_cpu=443µs native_opt_cpu=7.853ms place_cpu=4.353ms
+=== RUN   TestBacklogBudget359/zstd
+    zeros3_backlog_budget359_test.go:151: family=zstd input=2034336 native_pack_before=566741 native_pack_after=549234 actual_pack_saving=17507 native_planned_saving=234689 score_hint=0.22968 native_feature_cpu=13.497ms native_opt_cpu=1.060069s place_cpu=241.555ms
+=== RUN   TestBacklogBudget359/gateway
+    zeros3_backlog_budget359_test.go:151: family=gateway input=1498555 native_pack_before=43724 native_pack_after=33772 actual_pack_saving=9952 native_planned_saving=107087 score_hint=0.61779 native_feature_cpu=8.337ms native_opt_cpu=67.238ms place_cpu=78.543ms
+=== RUN   TestBacklogBudget359/mixed-small
+    zeros3_backlog_budget359_test.go:151: family=mixed-small input=3145728 native_pack_before=551093 native_pack_after=551093 actual_pack_saving=0 native_planned_saving=0 score_hint=0.00000 native_feature_cpu=18.474ms native_opt_cpu=97.001ms place_cpu=1.043319s
+=== RUN   TestBacklogBudget359/elf
+    zeros3_backlog_budget359_test.go:151: family=elf input=6291456 native_pack_before=1218850 native_pack_after=1093397 actual_pack_saving=125453 native_planned_saving=1613100 score_hint=0.46354 native_feature_cpu=72.49ms native_opt_cpu=2.12521s place_cpu=427.695ms
+=== NAME  TestBacklogBudget359
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=fifo budget_pct=25 completed=2 realized_pack_saving=2271 total_pack_saving=285965 actual_charged_cpu=2.143558s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=fifo budget_pct=50 completed=5 realized_pack_saving=29730 total_pack_saving=285965 actual_charged_cpu=4.731283s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=fifo budget_pct=75 completed=7 realized_pack_saving=160512 total_pack_saving=285965 actual_charged_cpu=7.207242s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=fifo budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=largest-first budget_pct=25 completed=1 realized_pack_saving=0 total_pack_saving=285965 actual_charged_cpu=2.131352s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=largest-first budget_pct=50 completed=2 realized_pack_saving=115575 total_pack_saving=285965 actual_charged_cpu=4.161116s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=largest-first budget_pct=75 completed=3 realized_pack_saving=241028 total_pack_saving=285965 actual_charged_cpu=6.714021s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=largest-first budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=hint budget_pct=25 completed=3 realized_pack_saving=27430 total_pack_saving=285965 actual_charged_cpu=790.836ms budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=hint budget_pct=50 completed=5 realized_pack_saving=170390 total_pack_saving=285965 actual_charged_cpu=4.645365s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=hint budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.675129s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=hint budget_pct=100 completed=7 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=8.806481s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=oracle budget_pct=25 completed=3 realized_pack_saving=127798 total_pack_saving=285965 actual_charged_cpu=2.187751s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=oracle budget_pct=50 completed=4 realized_pack_saving=253251 total_pack_saving=285965 actual_charged_cpu=4.740656s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=oracle budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.488475s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=0 order=oracle budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=fifo budget_pct=25 completed=1 realized_pack_saving=0 total_pack_saving=285965 actual_charged_cpu=2.131352s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=fifo budget_pct=50 completed=3 realized_pack_saving=19778 total_pack_saving=285965 actual_charged_cpu=3.445182s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=fifo budget_pct=75 completed=6 realized_pack_saving=170390 total_pack_saving=285965 actual_charged_cpu=6.590063s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=fifo budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=largest-first budget_pct=25 completed=1 realized_pack_saving=0 total_pack_saving=285965 actual_charged_cpu=2.131352s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=largest-first budget_pct=50 completed=2 realized_pack_saving=125453 total_pack_saving=285965 actual_charged_cpu=4.684257s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=largest-first budget_pct=75 completed=4 realized_pack_saving=256235 total_pack_saving=285965 actual_charged_cpu=7.160216s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=largest-first budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=hint budget_pct=25 completed=3 realized_pack_saving=27430 total_pack_saving=285965 actual_charged_cpu=790.836ms budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=hint budget_pct=50 completed=5 realized_pack_saving=170390 total_pack_saving=285965 actual_charged_cpu=4.645365s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=hint budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.675129s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=hint budget_pct=100 completed=7 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=8.806481s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=oracle budget_pct=25 completed=3 realized_pack_saving=127798 total_pack_saving=285965 actual_charged_cpu=2.187751s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=oracle budget_pct=50 completed=4 realized_pack_saving=253251 total_pack_saving=285965 actual_charged_cpu=4.740656s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=oracle budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.488475s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=1 order=oracle budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=fifo budget_pct=25 completed=3 realized_pack_saving=17478 total_pack_saving=285965 actual_charged_cpu=1.598721s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=fifo budget_pct=50 completed=4 realized_pack_saving=142931 total_pack_saving=285965 actual_charged_cpu=4.151626s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=fifo budget_pct=75 completed=5 realized_pack_saving=258506 total_pack_saving=285965 actual_charged_cpu=6.18139s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=fifo budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=largest-first budget_pct=25 completed=0 realized_pack_saving=0 total_pack_saving=285965 actual_charged_cpu=0s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=largest-first budget_pct=50 completed=2 realized_pack_saving=241028 total_pack_saving=285965 actual_charged_cpu=4.582669s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=largest-first budget_pct=75 completed=4 realized_pack_saving=256235 total_pack_saving=285965 actual_charged_cpu=7.160216s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=largest-first budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=hint budget_pct=25 completed=3 realized_pack_saving=27430 total_pack_saving=285965 actual_charged_cpu=790.836ms budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=hint budget_pct=50 completed=5 realized_pack_saving=170390 total_pack_saving=285965 actual_charged_cpu=4.645365s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=hint budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.675129s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=hint budget_pct=100 completed=7 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=7.815449s budget=9.760147s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=oracle budget_pct=25 completed=3 realized_pack_saving=127798 total_pack_saving=285965 actual_charged_cpu=2.187751s budget=2.44003675s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=oracle budget_pct=50 completed=4 realized_pack_saving=253251 total_pack_saving=285965 actual_charged_cpu=4.740656s budget=4.8800735s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=oracle budget_pct=75 completed=6 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=6.488475s budget=7.32011025s
+    zeros3_backlog_budget359_test.go:194: offline_seed=2 order=oracle budget_pct=100 completed=8 realized_pack_saving=285965 total_pack_saving=285965 actual_charged_cpu=9.760147s budget=9.760147s
+--- PASS: TestBacklogBudget359 (16.56s)
+    --- PASS: TestBacklogBudget359/mixed-large (4.05s)
+    --- PASS: TestBacklogBudget359/source (0.80s)
+    --- PASS: TestBacklogBudget359/rg (4.42s)
+    --- PASS: TestBacklogBudget359/small-locale (0.02s)
+    --- PASS: TestBacklogBudget359/zstd (1.71s)
+    --- PASS: TestBacklogBudget359/gateway (0.22s)
+    --- PASS: TestBacklogBudget359/mixed-small (1.72s)
+    --- PASS: TestBacklogBudget359/elf (3.34s)
+PASS
