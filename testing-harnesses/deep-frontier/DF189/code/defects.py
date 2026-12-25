@@ -4,7 +4,7 @@ import re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 W = sys.argv[1]
 src = open(W + "/zeros3.go").read()
-TESTS = ("^(TestDF189(RootLog|GraphUUIDs|GraphTables|Tables|Scan|Rebuild).*|TestDF49Graph(MatchesFullScan|LooseChunkCheckedEveryMark|TransientRoots|SnapshotDelete)|TestDF49ExplicitAuditCatchesDrift|"
+TESTS = ("^(TestDF189(RootLog|GraphUUIDs|GraphTables|Tables|Scan|Rebuild|Observer).*|TestDF49Graph(MatchesFullScan|LooseChunkCheckedEveryMark|TransientRoots|SnapshotDelete)|TestDF49ExplicitAuditCatchesDrift|"
          "TestP3_ReachabilityMatchesReference_(Healthy|Damage)|TestDF104ScanSnapshotTables|TestDF170DamageIsReportedAsBefore|TestDF82GraphAuthorityMatchesFullScan|TestDF185Damage)$")
 D = [
     ("a root's own digest is not logged", "own := l.mans.shas[p] != sha\n", "own := false && l.mans.shas[p] != sha\n"),
@@ -18,7 +18,7 @@ D = [
     ("the UUID index is stale after a compaction", "\tif g.mans.compact() {\n\t\tg.byID.build(g.mans.ids, len(g.mans.ids), g.isOdd)\n\t}\n", "\tg.mans.compact()\n"),
     ("a rebuild counts a manifest's roots for its UUID only", "\t\tmore(own, -1) // the", "\t\t_ = own // the"),
     ("a rebuild forgets chunks outside the packs", "\t\t\tg.loose = append(g.loose, g.chunks.keys[i])\n\t\t}\n\t}\n\t// The live set", "\t\t}\n\t}\n\t// The live set"),
-    ("a rebuild forgets chunks of transient roots", "\t\t\ttr.chunks.put(g.chunks.keys[i], g.chunks.lens[i])\n\t\t}\n\t}\n\ttrIDs", "\t\t}\n\t}\n\ttrIDs"),
+    ("a rebuild forgets chunks of transient roots", "\t\t\ttr.chunks.put(g.chunks.keys[i], g.chunks.lens[i])\n\t\t}\n\t}\n\ttrIDs", "\t\t\t_ = i\n\t\t}\n\t}\n\ttrIDs"),
     ("a rebuild forgets manifests of transient roots", "\t\tif !g.mans.has(sha) {\n\t\t\ttr.manifests.put(sha, 0)\n\t\t}\n", "\t\t_ = sha\n"),
     ("a rebuild forgets UUIDs of transient roots", "\t\t\ttrIDs[id] = true\n\t\t}\n\t}\n\trr.graphLive", "\t\t}\n\t}\n\trr.graphLive"),
     ("a graph is built over conflicting lengths", "!rr.OK() || rr.tbl.clash ||", "!rr.OK() ||"),

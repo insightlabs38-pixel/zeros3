@@ -284,9 +284,7 @@ func TestDF189GraphTables(t *testing.T) {
 		for u, n := range want {
 			g.idSet(u, n)
 		}
-		if g.mans.compact() {
-			g.byID.build(g.mans.ids, len(g.mans.ids), g.isOdd)
-		}
+		g.compactMans()
 		if mans[sha] += uint32(d); mans[sha] == 0 {
 			delete(mans, sha)
 		}
@@ -364,5 +362,169 @@ func TestDF189Tables(t *testing.T) {
 	}
 	if tbl.put(keys[0], 6); !tbl.clash || tbl.lens[0] != 6 || tbl.len() != 1 {
 		t.Fatal("a second length went unnoticed")
+	}
+}
+
+// TestDF189RebuildDuringWrites: what is written while a mark builds the graph is live in that mark, though the graph does not
+// count it: objects, their manifests by digest and by UUID, and parts of an upload. The next mark counts it.
+func TestDF189RebuildDuringWrites(t *testing.T) {
+	df49Verify(t)
+	for _, loose := range []bool{false, true} {
+		t.Run(fmt.Sprintf("loose=%v", loose), func(t *testing.T) {
+			var s *Store
+			if loose {
+				s, _ = df49LooseStore(t)
+			} else {
+				s, _ = df48Store(t)
+			}
+			defer s.Close()
+			put := func(key string, seed, n int) {
+				_, err := s.PutObject("b", key, b4Body(seed, n), "x/y", nil)
+				mustOK(t, err)
+			}
+			for i := range 20 {
+				put(fmt.Sprintf("k%02d", i), i, 400+i)
+			}
+			upload, err := s.CreateMultipartUpload("c", "mp", "x/y", nil)
+			mustOK(t, err)
+			part := b4Body(77, 200<<10)
+			rr, rep := df49MarkDuring(t, s, true, func() {
+				for i := range 5 {
+					put(fmt.Sprintf("n%02d", i), 500+i, 600+i)
+				}
+				put("k00", 900, 450)
+				_, err := s.UploadPart("c", "mp", upload, 1, part)
+				mustOK(t, err)
+			})
+			if !rr.OK() || !strings.HasPrefix(rep.GraphMark, "rebuild") || rr.JournalRootCount != 6 || rr.MultipartRootCount != 1 || s.graph == nil {
+				t.Fatalf("mark %q, %d journal roots, %d parts, %v", rep.GraphMark, rr.JournalRootCount, rr.MultipartRootCount, rr.Issues)
+			}
+			want, err := s.reachabilityScan(false, nil)
+			mustOK(t, err)
+			live := rr.liveSet()
+			for i, sum := range want.tbl.keys {
+				p := live.chunks.find(sum)
+				if n, l := s.graph.chunks.count(sum); !live.has(sum) || n > 0 && l != want.tbl.lens[i] || n == 0 && live.chunks.lens[p] != want.tbl.lens[i] {
+					t.Fatalf("chunk %x is not live as in a full scan", sum[:4])
+				}
+			}
+			during := 0
+			for id, sha := range want.mans.all {
+				if !live.hasManifest(sha) || !live.has(sha) || !rr.refManifest(id) {
+					t.Fatalf("manifest %s is not live", id)
+				}
+				if s.graph.uuidCount(id) == 0 {
+					during++
+				}
+			}
+			if during != 6 || rr.refManifest(newUUIDv7()) || live.has(sha256.Sum256(nil)) {
+				t.Fatalf("%d manifests beside the graph's", during)
+			}
+			// The scan's own tables stay what they were when the graph goes on.
+			chunks, mans := len(rr.tbl.keys), rr.manTbl.len()
+			put("later", 901, 700)
+			next, rep := df49Mark(t, s, true)
+			if rep.GraphMark != "delta" || rr.tbl.len() != chunks || rr.manTbl.len() != mans || rr.mans.len() != mans {
+				t.Fatalf("mark %q; the first result grew", rep.GraphMark)
+			}
+			df82Check(t, s, "after", next)
+		})
+	}
+}
+
+// TestDF189ScanJudges: roots that contradict each other or what is stored get the verdicts they always got, whatever their order,
+// and no graph.
+func TestDF189ScanJudges(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline")
+	type kit struct {
+		s    *Store
+		m    manifestV1
+		id   string
+		sha  [32]byte
+		root func(key, id string, sha [32]byte, m manifestV1)
+	}
+	check := func(name string, loose bool, issues []string, do func(k kit)) {
+		t.Run(name, func(t *testing.T) {
+			var s *Store
+			if loose {
+				s, _ = df49LooseStore(t)
+			} else {
+				s, _ = df48Store(t)
+			}
+			defer s.Close()
+			_, err := s.PutObject("b", "m", b4Body(1, 300), "x/y", nil)
+			mustOK(t, err)
+			e, err := s.lookupObject("b", "m")
+			mustOK(t, err)
+			m, _, err := s.readManifestSHA(e.manifestUUID, e.manifestSHA256)
+			mustOK(t, err)
+			k := kit{s, m, e.manifestUUID, e.manifestSHA256, func(key, id string, sha [32]byte, m manifestV1) {
+				_, err := s.commitObjectRoot("b", key, id, sha, m)
+				mustOK(t, err)
+			}}
+			do(k)
+			for i := range issues {
+				issues[i] = strings.ReplaceAll(issues[i], "CHUNK", m.Chunks[0].SHA256)
+			}
+			full, err := s.reachabilityScan(false, nil)
+			mustOK(t, err)
+			rr, rep := df49Mark(t, s, true)
+			for _, r := range []reachabilityResult{full, rr} {
+				if got := normIssues(r); !slices.Equal(got, issues) {
+					t.Fatalf("issues %q, want %q", got, issues)
+				}
+				if r.manifestMap()[k.id] != k.sha {
+					t.Fatal("the sound manifest is not live by its digest")
+				}
+			}
+			if s.graph != nil || !strings.HasPrefix(rep.GraphMark, "none") {
+				t.Fatalf("mark %q", rep.GraphMark)
+			}
+		})
+	}
+	other := sha256.Sum256([]byte("another manifest"))
+	for _, key := range []string{"a", "z"} { // before the sound root and after it
+		check("digest "+key, true, []string{"corrupt|b/" + key + "|manifest file sha256 does not match this root's recorded reference"}, func(k kit) { k.root(key, k.id, other, k.m) })
+	}
+	wrong := func(k kit, key string) { // a manifest that says the chunk is one byte shorter
+		m := k.m
+		m.ManifestUUID, m.Chunks, m.TotalLength = newUUIDv7(), slices.Clone(m.Chunks), m.TotalLength-1
+		m.Chunks[0].Length--
+		id, sha, err := k.s.publishManifest(m)
+		mustOK(t, err)
+		k.root(key, id, sha, m)
+	}
+	check("length a", false, nil, func(k kit) { wrong(k, "a") }) // the last length is right: no issue, but no counts either
+	check("length z", false, []string{"missing|chunk CHUNK|chunk file does not exist"}, func(k kit) { wrong(k, "z") })
+}
+
+// TestDF189ObserverOrder: an observer hears current objects by bucket and key, then retained versions, the newest of each key first.
+func TestDF189ObserverOrder(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline")
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	var current, history []string
+	for i, at := range []string{"b/a", "b/a!", "b/b", "c/a"} {
+		for v := range 4 {
+			_, err := s.PutObject(at[:1], at[2:], b4Body(100*i+v, 100*i+v+1), "x/y", nil)
+			mustOK(t, err)
+		}
+		current = append(current, fmt.Sprintf("current %s %d", at, 100*i+4))
+		for v := range 3 {
+			history = append(history, fmt.Sprintf("history %s %d", at, 100*i+3-v))
+		}
+	}
+	for range 2 { // from the overlay, then from a generation
+		var got []string
+		_, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+			got = append(got, fmt.Sprintf("%v %s/%s %d", scope, bucket, key, chunks[0].Length))
+		})
+		mustOK(t, err)
+		if want := slices.Concat(current, history); !slices.Equal(got, want) {
+			t.Fatalf("heard %q, want %q", got, want)
+		}
+		mustOK(t, s.nsConsolidate(true))
+		mustOK(t, s.Close())
+		s = b4OpenMaint(t, dir)
 	}
 }

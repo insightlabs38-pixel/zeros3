@@ -1,0 +1,229 @@
+package main
+
+// DF189 lab. Copy to zeros3_df189lab_test.go in a worktree of the pin and of the candidate; build a test binary of each and run lab.sh.
+// It uses only functions that both have. One JSON line per measurement.
+//
+//	DF189LAB=make  DF189DIR=store DF189SHAPE=small|versions|snaps|large DF189N=objects DF189K=versions or snapshots
+//	DF189LAB=load  DF189DIR=store DF189FILES=dir:dir:... each a release: files that changed are put, one snapshot after each
+//	DF189LAB=steps DF189DIR=copy of a store (it is changed) DF189STEPS=n
+//	DF189LAB=offline DF189DIR=copy: gc, stats and usage of a closed store
+//	DF189LAB=digest DF189DIR=store: the digest of a full scan's live set, manifests, counters and issues
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func lab189Env(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func lab189Heap() (heap, peak int64) {
+	runtime.GC()
+	runtime.GC()
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "VmHWM:"); ok {
+			peak, _ = strconv.ParseInt(strings.Fields(v)[0], 10, 64)
+		}
+	}
+	return int64(m.HeapAlloc) / 1000, peak * 1024 / 1000
+}
+
+func lab189Run(name string, f func() map[string]any) {
+	runtime.GC()
+	debug.FreeOSMemory()
+	os.WriteFile("/proc/self/clear_refs", []byte("5"), 0) // the peak starts anew
+	cpu := func() time.Duration {
+		var ru syscall.Rusage
+		syscall.Getrusage(0, &ru)
+		return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	}
+	var m0, m1 runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	c, t := cpu(), time.Now()
+	out := f()
+	w, c2 := time.Since(t), cpu()
+	runtime.ReadMemStats(&m1)
+	if out == nil {
+		out = map[string]any{}
+	}
+	out["m"], out["cpu_ms"], out["wall_ms"] = name, float64((c2-c).Microseconds())/1000, float64(w.Microseconds())/1000
+	out["alloc_mb"] = float64((m1.TotalAlloc-m0.TotalAlloc)/1e4) / 100
+	out["heap_kb"], out["peak_kb"] = lab189Heap()
+	b, _ := json.Marshal(out)
+	fmt.Println(string(b))
+}
+
+func lab189Body(seed uint64, n int) []byte {
+	var k [32]byte
+	binary.LittleEndian.PutUint64(k[:], seed)
+	b := make([]byte, n)
+	rand.NewChaCha8(k).Read(b)
+	return b
+}
+
+func TestDF189Lab(t *testing.T) {
+	mode, dir := os.Getenv("DF189LAB"), os.Getenv("DF189DIR")
+	n, k, size := lab189Env("DF189N", 100000), lab189Env("DF189K", 10), lab189Env("DF189SIZE", 256)
+	put := func(s *Store, key string, b []byte) {
+		_, err := s.PutObject("b", key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	name := func(i int) string { return fmt.Sprintf("d%04d/f%07d", i/1000, i) }
+	prof := func(k string) func() {
+		f := os.Getenv(k)
+		if f == "" {
+			return func() {}
+		}
+		w, _ := os.Create(f)
+		pprof.StartCPUProfile(w)
+		return func() { pprof.StopCPUProfile(); w.Close() }
+	}
+	switch mode {
+	default:
+		t.Skip("set DF189LAB")
+	case "make":
+		s := b4OpenMaint(t, dir)
+		mustOK(t, s.CreateBucket("b"))
+		fill := func(v, step, size int) {
+			parallelFor(n/step, 8, 64, func(i int) { put(s, name(i*step), lab189Body(uint64(v*n+i*step), size)) })
+		}
+		switch os.Getenv("DF189SHAPE") {
+		case "", "small":
+			fill(0, 1, size)
+		case "versions": // k versions of each of n keys
+			for v := range k {
+				fill(v, 1, size)
+			}
+		case "snaps": // k snapshots of n objects, 1% replaced between two
+			fill(0, 1, size)
+			for v := range k {
+				df140Snap(t, s, "b")
+				fill(v+1, 100, size)
+			}
+		case "large": // n objects of 64 MB, nothing in common
+			for i := range n {
+				put(s, name(i), lab189Body(uint64(i), 64<<20))
+			}
+		}
+		mustOK(t, s.Close())
+	case "load":
+		s := b4OpenMaint(t, dir)
+		mustOK(t, s.CreateBucket("b"))
+		last := map[string][32]byte{}
+		for _, root := range strings.Split(os.Getenv("DF189FILES"), ":") {
+			seen := map[string]bool{}
+			var keys []string
+			mustOK(t, filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+				if err == nil && d.Type().IsRegular() {
+					keys = append(keys, strings.TrimPrefix(p, root+"/"))
+				}
+				return err
+			}))
+			for _, key := range keys {
+				b, err := os.ReadFile(filepath.Join(root, key))
+				mustOK(t, err)
+				seen[key] = true
+				if sum := sha256.Sum256(b); last[key] != sum {
+					last[key] = sum
+					put(s, key, b)
+				}
+			}
+			for key := range last {
+				if !seen[key] {
+					delete(last, key)
+					mustOK(t, s.DeleteObject("b", key))
+				}
+			}
+			df140Snap(t, s, "b")
+		}
+		mustOK(t, s.Close())
+	case "steps":
+		var s *Store
+		lab189Run("open", func() map[string]any { s = b4OpenMaint(t, dir); return nil })
+		mark := func(name, want string) {
+			lab189Run(name, func() map[string]any {
+				rr, rep := df49Mark(t, s, true)
+				if !rr.OK() || !strings.HasPrefix(rep.GraphMark, want) {
+					t.Fatal(name, rep.GraphMark, rr.Issues)
+				}
+				return map[string]any{"graph_kb": rep.GraphBytes / 1000}
+			})
+		}
+		stop := prof("DF189CPU")
+		mark("rebuild", "rebuild")
+		stop()
+		mark("second", "delta")
+		mark("idle", "delta")
+		at := uint64(time.Now().UnixNano())
+		for r := range lab189Env("DF189STEPS", 3) {
+			parallelFor(200, 8, 16, func(i int) { put(s, fmt.Sprintf("new%d/%d", r, i%150), lab189Body(at+uint64(r*1000+i), 700)) })
+			mark("change", "delta")
+		}
+		stop = prof("DF189CPUV")
+		lab189Run("verify", func() map[string]any {
+			res, err := s.Verify(false)
+			if err != nil || !res.OK() {
+				t.Fatal(err, res.Issues)
+			}
+			return nil
+		})
+		stop()
+		mustOK(t, s.Close())
+	case "offline":
+		lab189Run("gc", func() map[string]any { _, err := gcCollect(dir, true); mustOK(t, err); return nil })
+		s := b4OpenMaint(t, dir)
+		lab189Run("stats", func() map[string]any { _, err := s.computeStats(statsScope{}); mustOK(t, err); return nil })
+		lab189Run("usage", func() map[string]any { _, err := s.Usage(UsageOptions{}); mustOK(t, err); return nil })
+		mustOK(t, s.Close())
+	case "digest":
+		s := b4OpenMaint(t, dir)
+		h := sha256.New()
+		var rows []string
+		rr, err := s.reachabilityScanOpts(reachOpts{obs: func(sc rootScope, b, key string, cs []chunkRef) {
+			rows = append(rows, fmt.Sprintln(sc, b, key, cs))
+		}})
+		mustOK(t, err)
+		for _, r := range rows { // in the order observed
+			h.Write([]byte(r))
+		}
+		order := make([]int, rr.tbl.len())
+		for i := range order {
+			order[i] = i
+		}
+		slices.SortFunc(order, func(a, b int) int { return bytes.Compare(rr.tbl.keys[a][:], rr.tbl.keys[b][:]) })
+		for _, i := range order {
+			fmt.Fprintf(h, "%x %d\n", rr.tbl.keys[i], rr.tbl.lens[i])
+		}
+		mans := slices.Clone(rr.manTbl.keys)
+		slices.SortFunc(mans, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+		for _, m := range mans {
+			fmt.Fprintf(h, "%x\n", m)
+		}
+		fmt.Fprintln(h, rr.CurrentRootCount, rr.HistoricalRootCount, rr.SnapshotRootCount, rr.ManifestsChecked, rr.ChunksChecked, rr.Issues)
+		fmt.Printf("{\"m\":\"digest\",\"roots\":%d,\"mans\":%d,\"chunks\":%d,\"sha\":\"%x\"}\n", len(rows), len(mans), len(order), h.Sum(nil)[:12])
+		mustOK(t, s.Close())
+	}
+}

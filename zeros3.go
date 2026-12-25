@@ -50975,6 +50975,12 @@ func (g *liveGraph) setID(p int, sha [32]byte, id string) {
 	g.odd[sha], g.mans.ids[p] = id, [16]byte{}
 }
 
+func (g *liveGraph) compactMans() {
+	if g.mans.compact() {
+		g.byID.build(g.mans.ids, len(g.mans.ids), g.isOdd)
+	}
+}
+
 func (g *liveGraph) isOdd(p int) bool { return len(g.odd) > 0 && g.odd[g.mans.keys[p]] != "" }
 
 func (g *liveGraph) manifestID(p int) string {
@@ -52033,9 +52039,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	g.seq = c.seq
 	c.dirtyObj, c.dirtyHist = nil, nil
 	g.chunks.compact()
-	if g.mans.compact() {
-		g.byID.build(g.mans.ids, len(g.mans.ids), g.isOdd)
-	}
+	g.compactMans()
 	g.mu.Unlock()
 	rep.GraphRoots = d.n
 
