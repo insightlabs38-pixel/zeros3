@@ -6,4 +6,9 @@
   DF184_DF185_DF186_DF187_INTEGRATED, all leases released), engine blob 3ffafc0f1eff5536af3eed923a7f96b7bd604fae.
 - Predecessor slot DF187: COMPLETE, released, published at the pin. No recovery needed.
 - Role: integrator of DF188-DF191 and only owner of the final gates.
-- Now: reading the source and earlier reports to select the scope.
+- **Selected scope: restore while the store serves.** Every exact restore (archive import, bundle import, owner restore) needs the server stopped, so one lost
+  bucket, volume or snapshot costs everybody's reads and writes. An archive or bundle is to be received by the running server: staged with a bound, proven, content held
+  against maintenance until the roots are published, budgets and owners respected, cut imports continued.
+- Baselines: stop, `archive import`, start; import into a second store and `transfer`/`replicate`; a client that writes the objects again.
+- Invariant: nothing is published before all it needs is durable and verified; nothing of others changes; same IDs, versions and commitments as the offline import.
+- Seam: section 15n2/16b importer, one native path; no store format planned. Peers: please leave online import to this slot.
