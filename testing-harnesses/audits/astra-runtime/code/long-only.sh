@@ -11,6 +11,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func authLongIdle(/,/^func (x \*authLong) readAt(/p; /^func (x \*authLong) produce(/,/^func (s \*Store) authOpenReader(/p; /^func (s \*Store) authOpenServedFor(/,/^}/p; /^\s*\"weak\"/p'
    ;;
+ routed)
+   patches=(0005-reuse-reconstruction 0006-fit-output 0007-charge-loans 0010-scratch-lifetime 0022-destinations)
+   testfile=zeros3_astra_project_test.go
+   rev=1f09035d205fbf82c294563907f3b42ce0f36b37
+   map=-145,21
+   region='/^func (x \*authLong) readAt(/,/^}/p; /^func (x \*authLong) scatter(/,/^func (x \*authLong) checkFrames(/p'
+   ;;
  flights)
    patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights)
    testfile=zeros3_astra_interest_test.go
@@ -122,6 +129,7 @@ for patch in "${patches[@]}"; do
   case "$patch" in
     0001-*|0002-*) omit=-131,35 ;;
     0012-*) omit=-145,22 ;;
+    0022-*) omit=-146,21 ;;
     0020-*) omit=-146,21 ;;
     0014-*) omit=-132,35 ;;
     0008-*) omit=-103,63 ;;
@@ -132,6 +140,7 @@ for patch in "${patches[@]}"; do
   git apply --cached body.patch
 done
 tests=("$testfile")
+if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == flights ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go); fi
 if [[ ${1:-cache} == credit ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == pieces ]]; then tests+=(zeros3_astra_run_test.go); fi

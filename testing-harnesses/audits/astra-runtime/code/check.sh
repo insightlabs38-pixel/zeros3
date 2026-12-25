@@ -9,6 +9,7 @@ case "$2" in
  directory) sel='^(TestAstraVerifiedDirectory|TestAstraPieceSteps|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
  directory-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  directory-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
+ quota-fixture) sel='^TestAstraPackedReservation$'; n=1;;
  quota) sel='^(TestAstraPackedReservation|TestAstraRunPool|TestAstraPipeBudget|TestAstraRunFlight|TestAstraSerialWindow|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=7;;
  quota-retired) sel='^(TestAstraPackedReservation|TestAstraPipeWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  quota-race) sel='^(TestAstraPackedReservation|TestAstraRunFlight|TestAstraWindowContention|TestP2_PipeReaderCloseSemantics)$'; n=4;;
