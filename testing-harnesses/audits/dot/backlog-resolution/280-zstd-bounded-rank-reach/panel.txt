@@ -1,0 +1,33 @@
+=== RUN   TestBacklogZstd280BoundedRank
+=== RUN   TestBacklogZstd280BoundedRank/source-default.zst/0
+    zeros3_backlog_zstd280_test.go:92: family=source-default.zst bound=0 components=231 component_raw=6075089 estimated_packed=3345974 stored_recipe=1366 encode=8.571590136s reach_p95=1965744 reach_max=2021764
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=0 trial=0 wall=1.028432061s alloc=373672136 plain_fetched=23963763 unit_bytes=316723 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=0 trial=1 wall=357.1716ms alloc=373672136 plain_fetched=23963763 unit_bytes=316723 restarts=12
+=== RUN   TestBacklogZstd280BoundedRank/source-default.zst/1048576
+    zeros3_backlog_zstd280_test.go:92: family=source-default.zst bound=1048576 components=231 component_raw=6163065 estimated_packed=3451676 stored_recipe=1366 encode=7.040661185s reach_p95=1040897 reach_max=1046933
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=1048576 trial=0 wall=346.000905ms alloc=294654792 plain_fetched=15258049 unit_bytes=321268 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=1048576 trial=1 wall=301.200722ms alloc=294654792 plain_fetched=15258049 unit_bytes=321268 restarts=12
+=== RUN   TestBacklogZstd280BoundedRank/source-default.zst/262144
+    zeros3_backlog_zstd280_test.go:92: family=source-default.zst bound=262144 components=231 component_raw=6927250 estimated_packed=4185530 stored_recipe=1366 encode=4.762349853s reach_p95=259895 reach_max=261166
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=262144 trial=0 wall=277.261498ms alloc=204931016 plain_fetched=6029312 unit_bytes=363601 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-default.zst bound=262144 trial=1 wall=158.883229ms alloc=204931128 plain_fetched=6029312 unit_bytes=363601 restarts=12
+=== RUN   TestBacklogZstd280BoundedRank/source-race-1024.zst/0
+    zeros3_backlog_zstd280_test.go:92: family=source-race-1024.zst bound=0 components=1808 component_raw=1928321 estimated_packed=1341974 stored_recipe=9201 encode=2.081301912s reach_p95=1973863 reach_max=2081304
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=0 trial=0 wall=303.097758ms alloc=359353088 plain_fetched=24929263 unit_bytes=48734 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=0 trial=1 wall=328.486405ms alloc=359353088 plain_fetched=24929263 unit_bytes=48734 restarts=12
+=== RUN   TestBacklogZstd280BoundedRank/source-race-1024.zst/1048576
+    zeros3_backlog_zstd280_test.go:92: family=source-race-1024.zst bound=1048576 components=1807 component_raw=1956454 estimated_packed=1377774 stored_recipe=9201 encode=2.221732476s reach_p95=1040930 reach_max=1048025
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=1048576 trial=0 wall=202.578435ms alloc=289345248 plain_fetched=15265270 unit_bytes=49522 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=1048576 trial=1 wall=183.206919ms alloc=289345024 plain_fetched=15265270 unit_bytes=49522 restarts=12
+=== RUN   TestBacklogZstd280BoundedRank/source-race-1024.zst/262144
+    zeros3_backlog_zstd280_test.go:92: family=source-race-1024.zst bound=262144 components=1809 component_raw=2188587 estimated_packed=1612985 stored_recipe=9201 encode=1.68403947s reach_p95=260361 reach_max=262066
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=262144 trial=0 wall=79.427613ms alloc=201967104 plain_fetched=6291456 unit_bytes=55902 restarts=12
+    zeros3_backlog_zstd280_test.go:108: family=source-race-1024.zst bound=262144 trial=1 wall=79.493157ms alloc=201967104 plain_fetched=6291456 unit_bytes=55902 restarts=12
+--- PASS: TestBacklogZstd280BoundedRank (41.54s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-default.zst/0 (12.83s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-default.zst/1048576 (10.91s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-default.zst/262144 (8.14s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-race-1024.zst/0 (3.42s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-race-1024.zst/1048576 (3.72s)
+    --- PASS: TestBacklogZstd280BoundedRank/source-race-1024.zst/262144 (2.50s)
+PASS

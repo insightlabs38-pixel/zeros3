@@ -1,0 +1,27 @@
+=== RUN   TestBacklogLoose276FileCap
+=== RUN   TestBacklogLoose276FileCap/false
+    zeros3_backlog_loose276_test.go:114: cap=false pass=0 packed=1024 dropped=128 deferred=896 wall=141.531795ms read_samples=117 read_p95=162.615µs written=593488
+    zeros3_backlog_loose276_test.go:114: cap=false pass=1 packed=0 dropped=128 deferred=768 wall=21.975966ms read_samples=19 read_p95=183.287µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=2 packed=0 dropped=128 deferred=640 wall=19.644517ms read_samples=17 read_p95=33.21µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=3 packed=0 dropped=128 deferred=512 wall=31.192766ms read_samples=26 read_p95=76.014µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=4 packed=0 dropped=128 deferred=384 wall=17.73753ms read_samples=15 read_p95=14.011µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=5 packed=0 dropped=128 deferred=256 wall=11.329799ms read_samples=10 read_p95=79.229µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=6 packed=0 dropped=128 deferred=128 wall=10.242117ms read_samples=9 read_p95=16.355µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=7 packed=0 dropped=128 deferred=0 wall=10.755106ms read_samples=10 read_p95=14.052µs written=0
+    zeros3_backlog_loose276_test.go:114: cap=false pass=8 packed=0 dropped=0 deferred=0 wall=5.80389ms read_samples=5 read_p95=22.643µs written=0
+    zeros3_backlog_loose276_test.go:139: cap=false total packed=1024 dropped=1024 maxpass=141.531795ms
+=== RUN   TestBacklogLoose276FileCap/true
+    zeros3_backlog_loose276_test.go:114: cap=true pass=0 packed=128 dropped=128 deferred=896 wall=70.848653ms read_samples=35 read_p95=1.703111ms written=49680
+    zeros3_backlog_loose276_test.go:114: cap=true pass=1 packed=128 dropped=128 deferred=768 wall=43.629368ms read_samples=34 read_p95=305.06µs written=66064
+    zeros3_backlog_loose276_test.go:114: cap=true pass=2 packed=128 dropped=128 deferred=640 wall=54.071236ms read_samples=43 read_p95=227.653µs written=82448
+    zeros3_backlog_loose276_test.go:114: cap=true pass=3 packed=128 dropped=128 deferred=512 wall=34.440837ms read_samples=30 read_p95=104.648µs written=98832
+    zeros3_backlog_loose276_test.go:114: cap=true pass=4 packed=128 dropped=128 deferred=384 wall=34.886936ms read_samples=27 read_p95=52.059µs written=49680
+    zeros3_backlog_loose276_test.go:114: cap=true pass=5 packed=128 dropped=128 deferred=256 wall=32.22962ms read_samples=26 read_p95=25.058µs written=66064
+    zeros3_backlog_loose276_test.go:114: cap=true pass=6 packed=128 dropped=128 deferred=128 wall=28.238518ms read_samples=24 read_p95=31.798µs written=82448
+    zeros3_backlog_loose276_test.go:114: cap=true pass=7 packed=128 dropped=128 deferred=0 wall=164.318151ms read_samples=47 read_p95=11.175ms written=98832
+    zeros3_backlog_loose276_test.go:114: cap=true pass=8 packed=0 dropped=0 deferred=0 wall=175.603336ms read_samples=61 read_p95=7.897672ms written=0
+    zeros3_backlog_loose276_test.go:139: cap=true total packed=1024 dropped=1024 maxpass=175.603336ms
+--- PASS: TestBacklogLoose276FileCap (19.53s)
+    --- PASS: TestBacklogLoose276FileCap/false (5.09s)
+    --- PASS: TestBacklogLoose276FileCap/true (14.41s)
+PASS

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogGit284SharedCatalog
+=== RUN   TestBacklogGit284SharedCatalog/hiredis
+    zeros3_backlog_git284_test.go:203: family=hiredis version=0 pack=180529 rows=636 meta=10453 native_table_bytes=31695
+    zeros3_backlog_git284_test.go:203: family=hiredis version=1 pack=362135 rows=1506 meta=25314 native_table_bytes=75620
+    zeros3_backlog_git284_test.go:203: family=hiredis version=2 pack=549359 rows=2240 meta=37047 native_table_bytes=111853
+    zeros3_backlog_git284_test.go:203: family=hiredis version=3 pack=755339 rows=2830 meta=46827 native_table_bytes=141332
+    zeros3_backlog_git284_test.go:228: family=hiredis selective=false total_rows=7212 direct=0 shared=7212 catalog=109169 stock_raw=360500 stock_pack_estimate=286248 new_raw=242883 new_pack_estimate=183765
+    zeros3_backlog_git284_test.go:228: family=hiredis selective=true total_rows=7212 direct=1163 shared=6049 catalog=70447 stock_raw=360500 stock_pack_estimate=286248 new_raw=241876 new_pack_estimate=180223
+=== RUN   TestBacklogGit284SharedCatalog/versioned
+    zeros3_backlog_git284_test.go:203: family=versioned version=0 pack=565213 rows=28 meta=243 native_table_bytes=1184
+    zeros3_backlog_git284_test.go:203: family=versioned version=1 pack=593386 rows=56 meta=481 native_table_bytes=2360
+    zeros3_backlog_git284_test.go:203: family=versioned version=2 pack=639558 rows=84 meta=720 native_table_bytes=3538
+    zeros3_backlog_git284_test.go:203: family=versioned version=3 pack=703539 rows=112 meta=960 native_table_bytes=4718
+    zeros3_backlog_git284_test.go:228: family=versioned selective=false total_rows=280 direct=0 shared=280 catalog=3756 stock_raw=11800 stock_pack_estimate=12184 new_raw=6580 new_pack_estimate=6424
+    zeros3_backlog_git284_test.go:228: family=versioned selective=true total_rows=280 direct=28 shared=252 catalog=2816 stock_raw=11800 stock_pack_estimate=12184 new_raw=6580 new_pack_estimate=6454
+--- PASS: TestBacklogGit284SharedCatalog (1.65s)
+    --- PASS: TestBacklogGit284SharedCatalog/hiredis (0.29s)
+    --- PASS: TestBacklogGit284SharedCatalog/versioned (1.36s)
+PASS

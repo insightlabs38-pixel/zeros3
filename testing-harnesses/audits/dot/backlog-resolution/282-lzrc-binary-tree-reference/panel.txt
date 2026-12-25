@@ -1,0 +1,43 @@
+=== RUN   TestBacklogLZRC282BinaryTree
+=== RUN   TestBacklogLZRC282BinaryTree/real-json
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=16 bt=false rep=0 exact_bytes=20263 raw=0 wall=61.732221ms alloc=1255136 objects=71 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=16 bt=true rep=0 exact_bytes=20030 raw=0 wall=98.938383ms alloc=2057952 objects=74 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=32 bt=false rep=0 exact_bytes=20167 raw=0 wall=60.581128ms alloc=1255136 objects=71 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=32 bt=true rep=0 exact_bytes=19970 raw=0 wall=108.656745ms alloc=2057952 objects=74 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=16 bt=true rep=1 exact_bytes=20030 raw=0 wall=81.271796ms alloc=2057952 objects=74 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=16 bt=false rep=1 exact_bytes=20263 raw=0 wall=44.56339ms alloc=1255136 objects=71 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=32 bt=true rep=1 exact_bytes=19970 raw=0 wall=81.520421ms alloc=2057952 objects=74 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-json depth=32 bt=false rep=1 exact_bytes=20167 raw=0 wall=53.01217ms alloc=1255136 objects=71 tree_backing=0
+=== RUN   TestBacklogLZRC282BinaryTree/real-source
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=16 bt=false rep=0 exact_bytes=78353 raw=0 wall=72.846284ms alloc=1566064 objects=91 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=16 bt=true rep=0 exact_bytes=77678 raw=0 wall=86.793993ms alloc=2368864 objects=93 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=32 bt=false rep=0 exact_bytes=78018 raw=0 wall=678.414507ms alloc=1566560 objects=91 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=32 bt=true rep=0 exact_bytes=77671 raw=0 wall=106.921292ms alloc=2369376 objects=94 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=16 bt=true rep=1 exact_bytes=77678 raw=0 wall=106.580696ms alloc=2368864 objects=93 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=16 bt=false rep=1 exact_bytes=78353 raw=0 wall=93.864396ms alloc=1566048 objects=90 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=32 bt=true rep=1 exact_bytes=77671 raw=0 wall=97.44978ms alloc=2369376 objects=94 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=real-source depth=32 bt=false rep=1 exact_bytes=78018 raw=0 wall=76.748287ms alloc=1566560 objects=91 tree_backing=0
+=== RUN   TestBacklogLZRC282BinaryTree/scientific
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=16 bt=false rep=0 exact_bytes=122719 raw=0 wall=123.989804ms alloc=1895904 objects=98 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=16 bt=true rep=0 exact_bytes=123019 raw=0 wall=82.818542ms alloc=2698720 objects=101 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=32 bt=false rep=0 exact_bytes=122546 raw=0 wall=75.271595ms alloc=1896416 objects=99 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=32 bt=true rep=0 exact_bytes=122906 raw=0 wall=119.970618ms alloc=2699232 objects=102 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=16 bt=true rep=1 exact_bytes=123019 raw=0 wall=95.789731ms alloc=2698720 objects=101 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=16 bt=false rep=1 exact_bytes=122719 raw=0 wall=77.325624ms alloc=1895904 objects=98 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=32 bt=true rep=1 exact_bytes=122906 raw=0 wall=137.355329ms alloc=2699232 objects=102 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=scientific depth=32 bt=false rep=1 exact_bytes=122546 raw=0 wall=70.975291ms alloc=1896416 objects=99 tree_backing=0
+=== RUN   TestBacklogLZRC282BinaryTree/compressed-wheel
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=16 bt=false rep=0 exact_bytes=259878 raw=2 wall=120.916593ms alloc=2288864 objects=101 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=16 bt=true rep=0 exact_bytes=259873 raw=2 wall=78.001451ms alloc=3091680 objects=104 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=32 bt=false rep=0 exact_bytes=259874 raw=2 wall=122.289198ms alloc=2288864 objects=101 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=32 bt=true rep=0 exact_bytes=259873 raw=2 wall=134.574294ms alloc=3091680 objects=104 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=16 bt=true rep=1 exact_bytes=259873 raw=2 wall=524.073172ms alloc=3091680 objects=104 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=16 bt=false rep=1 exact_bytes=259878 raw=2 wall=107.841201ms alloc=2288864 objects=101 tree_backing=0
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=32 bt=true rep=1 exact_bytes=259873 raw=2 wall=89.06924ms alloc=3091680 objects=104 tree_backing=802816
+    zeros3_backlog_lzrc282_test.go:68: family=compressed-wheel depth=32 bt=false rep=1 exact_bytes=259874 raw=2 wall=111.023251ms alloc=2288864 objects=101 tree_backing=0
+--- PASS: TestBacklogLZRC282BinaryTree (4.29s)
+    --- PASS: TestBacklogLZRC282BinaryTree/real-json (0.69s)
+    --- PASS: TestBacklogLZRC282BinaryTree/real-source (1.39s)
+    --- PASS: TestBacklogLZRC282BinaryTree/scientific (0.87s)
+    --- PASS: TestBacklogLZRC282BinaryTree/compressed-wheel (1.34s)
+PASS

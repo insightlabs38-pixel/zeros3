@@ -1,0 +1,27 @@
+=== RUN   TestBacklogZstd279ModelReuse
+=== RUN   TestBacklogZstd279ModelReuse/source-default.zst
+    zeros3_backlog_zstd279_test.go:80: family=source-default.zst model_blocks=229 queries=12
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=0 wall=2.100026904s allocated=373423528 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=0 wall=726.723686ms allocated=247593736 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=0 wall=1.274514214s allocated=247593768 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=1 wall=609.92944ms allocated=247593736 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=1 wall=547.410159ms allocated=247593736 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=1 wall=1.276834219s allocated=373423512 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=2 wall=636.711063ms allocated=247593736 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=2 wall=646.782094ms allocated=373423512 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=2 wall=1.246627803s allocated=247593736 objects=4402 model_hits=5 misses=7 retained_max=25165824
+=== RUN   TestBacklogZstd279ModelReuse/source-race-1024.zst
+    zeros3_backlog_zstd279_test.go:80: family=source-race-1024.zst model_blocks=1849 queries=12
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=0 wall=528.40529ms allocated=349903768 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=0 wall=1.187967342s allocated=266017208 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=0 wall=606.877439ms allocated=266017176 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=1 wall=560.35093ms allocated=266017176 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=1 wall=1.041750094s allocated=266017176 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=1 wall=479.131806ms allocated=349903768 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=2 wall=407.901161ms allocated=266017176 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=2 wall=331.935528ms allocated=349903768 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=2 wall=321.957261ms allocated=266017176 objects=4688 model_hits=4 misses=8 retained_max=25165824
+--- PASS: TestBacklogZstd279ModelReuse (39.11s)
+    --- PASS: TestBacklogZstd279ModelReuse/source-default.zst (28.35s)
+    --- PASS: TestBacklogZstd279ModelReuse/source-race-1024.zst (10.77s)
+PASS

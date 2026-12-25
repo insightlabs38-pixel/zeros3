@@ -1,0 +1,19 @@
+=== RUN   TestBacklogGit285DeltaPrograms
+=== RUN   TestBacklogGit285DeltaPrograms/hiredis/l9
+    zeros3_backlog_git285_test.go:119: family=hiredis other=l9 matched=2839 both_delta=1856 same_base=1829 same_program=1829 changed_program=27 full_delta_mismatch=9 both_full=974 equal_zlib=0 changed_zlib=1829 eligible=80
+    zeros3_backlog_git285_test.go:235: family=hiredis other=l9 packs=833207/771700 actual_objects=2839/2839 matched_objects=2839 equal_zlib=0 changed_zlib=1829 eligible=80 selected=24 exact=24 fallback=0 addressed=27392 stock_unique=48 stock_raw=27392 stock_estimate=32000 stockrefs=1632 alt_unique=110 alt_raw=25312 alt_estimate=24974 altrefs=4956
+=== RUN   TestBacklogGit285DeltaPrograms/hiredis/narrow
+    zeros3_backlog_git285_test.go:119: family=hiredis other=narrow matched=2839 both_delta=1822 same_base=852 same_program=880 changed_program=942 full_delta_mismatch=51 both_full=966 equal_zlib=0 changed_zlib=880 eligible=30
+    zeros3_backlog_git285_test.go:235: family=hiredis other=narrow packs=833207/905072 actual_objects=2839/2839 matched_objects=2839 equal_zlib=0 changed_zlib=880 eligible=30 selected=24 exact=24 fallback=0 addressed=18663 stock_unique=48 stock_raw=18663 stock_estimate=23271 stockrefs=1632 alt_unique=112 alt_raw=15580 alt_estimate=21020 altrefs=5088
+=== RUN   TestBacklogGit285DeltaPrograms/versioned/l9
+    zeros3_backlog_git285_test.go:119: family=versioned other=l9 matched=112 both_delta=28 same_base=28 same_program=28 changed_program=0 full_delta_mismatch=0 both_full=84 equal_zlib=0 changed_zlib=28 eligible=27
+    zeros3_backlog_git285_test.go:235: family=versioned other=l9 packs=743576/694711 actual_objects=112/112 matched_objects=112 equal_zlib=0 changed_zlib=28 eligible=27 selected=24 exact=24 fallback=0 addressed=259810 stock_unique=48 stock_raw=259810 stock_estimate=264418 stockrefs=1636 alt_unique=126 alt_raw=195719 alt_estimate=136809 altrefs=5294
+=== RUN   TestBacklogGit285DeltaPrograms/versioned/narrow
+    zeros3_backlog_git285_test.go:119: family=versioned other=narrow matched=112 both_delta=25 same_base=16 same_program=16 changed_program=9 full_delta_mismatch=3 both_full=84 equal_zlib=0 changed_zlib=16 eligible=15
+    zeros3_backlog_git285_test.go:235: family=versioned other=narrow packs=743576/2301650 actual_objects=112/112 matched_objects=112 equal_zlib=0 changed_zlib=16 eligible=15 selected=15 exact=15 fallback=0 addressed=112349 stock_unique=30 stock_raw=112349 stock_estimate=115229 stockrefs=1020 alt_unique=75 alt_raw=84526 alt_estimate=61580 altrefs=3180
+--- PASS: TestBacklogGit285DeltaPrograms (3.87s)
+    --- PASS: TestBacklogGit285DeltaPrograms/hiredis/l9 (0.42s)
+    --- PASS: TestBacklogGit285DeltaPrograms/hiredis/narrow (0.28s)
+    --- PASS: TestBacklogGit285DeltaPrograms/versioned/l9 (2.35s)
+    --- PASS: TestBacklogGit285DeltaPrograms/versioned/narrow (0.81s)
+PASS

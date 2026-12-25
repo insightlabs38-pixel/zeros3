@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109658,7 +109658,14 @@
+ 		out = append(out, byte(repZStagRep+t.of-1))
+ 		return binary.AppendUvarint(out, uint64(t.ml-3))
+ 	}
+-	src := q - int64(t.of-3)
++	// Reference-only bounded rank encoding. The existing explicit raw
++    // offset tag is used, retaining the ordinary decoder and exact output.
++    if backlogZS280Reach>0 && int64(t.of-3)>backlogZS280Reach {
++      out=append(out,repZStagRaw)
++      out=binary.AppendUvarint(out,uint64(t.of))
++      return binary.AppendUvarint(out,uint64(t.ml-3))
++    }
++    src := q - int64(t.of-3)
+ 	rank, found := 0, false
+ 	m.walk(v, q, func(s int64) bool {
+ 		if s == src {

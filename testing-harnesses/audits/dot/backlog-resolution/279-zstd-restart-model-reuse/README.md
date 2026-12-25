@@ -1,0 +1,5 @@
+# Reusing exact native Zstd restart models
+
+Held strong DF107 reference. Real compressed source default and 1024-byte-block held-out source, actual native canonical representation, complete source SHA proof and exact compressed-byte ranges. Reference copies only native range orchestration/entry and injects a single exclusive owner scratch model, 64 MiB cap, exact shape (window + ring) and full reset versus reset only head (fresh links are initialized before reachability). No global retention/native change. Two real source families, 229 and 1849 native modeled blocks, 12 random late ranges, three interleaved repeats.
+
+Default source: 5 shape hits/12 reads, 373.42→247.59 MB aggregate allocation (-33.7%), retained max25.17 MB; medians fresh1.277s/clear-both0.727s/clear-head0.637s. 1024-byte source:4 hits,349.90→266.02 MB (-24.0%), retained25.17 MB; wall mixed fresh0.479s/clear-both0.560s/clear-head0.607s. Every range exactly matches original. Retained memory must be fully priced in an existing cache budget; reuse only exclusive loan with purge and pressure handling. No production default yet.

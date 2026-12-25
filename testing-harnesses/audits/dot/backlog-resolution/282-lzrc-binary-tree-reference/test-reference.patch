@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12520,6 +12520,7 @@
+ 	// so starting a block costs nothing (headPos).
+ 	head2, head3, head4 []int32
+ 	gen                 int32
++	bt282Head, bt282Left, bt282Right []int32
+ 	chain               []int32 // window position + 1 of the previous occurrence with the same 4-byte hash
+ 	dictHeads           [3][]int32
+ 	dictModel           *lzrcModel // the model blocks start from (nil: reset)
+@@ -12660,7 +12661,7 @@
+ }
+ 
+ // insert adds window position i (which needs 4 bytes) to the hash tables.
+-func (e *lzrcEncoder) insert(i int) {
++func (e *lzrcEncoder) insert282Base(i int) {
+ 	b := e.win[i:]
+ 	s2 := uint32(b[0]) | uint32(b[1])<<8
+ 	s3, s4 := lzrcH3(b), lzrcH4(b)
+@@ -12672,6 +12673,63 @@
+ 	e.head2[s2], e.head3[s3], e.head4[s4] = v, v, v
+ }
+ 
++// Reference-only BT4 alternative, unprimed blocks only. The ordinary hash
++// chain remains maintained as a control, so timings include its overhead.
++func (e *lzrcEncoder) insert(i int) {
++    if backlogLZRC282BT && e.dict==0 && e.bt282Head!=nil {
++        e.bt282Insert(i,0,nil,1)
++    }
++    e.insert282Base(i)
++}
++func (e *lzrcEncoder) bt282Insert(i,outputLimit int,ms []lzrcMatch,best int) []lzrcMatch {
++    h:=lzrcH4(e.win[i:])
++    cur:=e.bt282Head[h]
++    e.bt282Head[h]=int32(i+1)
++    left,right:=&e.bt282Left[i],&e.bt282Right[i]
++    lim:=min(lzrcMaxMatch,len(e.win)-i)
++    for d:=e.Depth;cur>0&&d>0;d-- {
++        j:=int(cur)-1
++        if j>=i {break}
++        n:=lzrcCommon(e.win[j:],e.win[i:],lim)
++        if got:=min(n,outputLimit);got>best {
++            best=got
++            ms=append(ms,lzrcMatch{uint32(got),uint32(i-j)})
++        }
++        if n==lim {
++            *left,*right=e.bt282Left[j],e.bt282Right[j]
++            return ms
++        }
++        if e.win[j+n]<e.win[i+n] {
++            *left=cur
++            left=&e.bt282Right[j]
++            cur=*left
++        } else {
++            *right=cur
++            right=&e.bt282Left[j]
++            cur=*right
++        }
++    }
++    *left,*right=0,0
++    return ms
++}
++func (e *lzrcEncoder) find282BT(i,limit int) []lzrcMatch {
++    ms:=e.matches[:0];b:=e.win[i:];best:=1
++    s2:=uint32(b[0])|uint32(b[1])<<8
++    s3:=lzrcH3(b)
++    a,c:=e.headPos(e.head2[s2],0,s2),e.headPos(e.head3[s3],1,s3)
++    for step,v:=range [2]int{a,c}{
++      if step==1&&v==a||v<=0||v>i {continue}
++      if n:=lzrcCommon(e.win[v-1:],b,limit);n>best{
++        best=n;ms=append(ms,lzrcMatch{uint32(n),uint32(i-v+1)})
++      }
++    }
++    ms=e.bt282Insert(i,limit,ms,best)
++    e.insert282Base(i)
++    e.matches=ms
++    for len(ms)>0&&ms[0].len==2&&ms[0].dist>128{ms=ms[1:]}
++    return ms
++}
++
+ func lzrcCommon(a, b []byte, limit int) int {
+ 	n := 0
+ 	for n+8 <= limit {
+@@ -12690,6 +12748,8 @@
+ // find returns the matches at window position i, strictly increasing in
+ // length, and inserts i. The position must have 4 readable bytes.
+ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
++    if backlogLZRC282BT && e.dict==0 && e.bt282Head!=nil{return e.find282BT(i,limit)}
++
+ 	ms := e.matches[:0]
+ 	w := e.win
+ 	b := w[i:]
+@@ -12872,6 +12932,11 @@
+ 		e.chain = c
+ 	}
+ 	e.chain = e.chain[:len(e.win)]
++    if backlogLZRC282BT && e.dict==0 {
++      if e.bt282Head==nil{e.bt282Head=make([]int32,lzrcHashLen)}else{clear(e.bt282Head)}
++      e.bt282Left=slices.Grow(e.bt282Left[:0],len(e.win))[:len(e.win)]
++      e.bt282Right=slices.Grow(e.bt282Right[:0],len(e.win))[:len(e.win)]
++    }
+ 	e.reset()
+ 	e.rc.reset(dst[len(dst):])
+ 	start := len(dst)

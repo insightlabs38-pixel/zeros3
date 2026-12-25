@@ -1,0 +1,3 @@
+# Folded journal retained-row column transform
+
+Held negative reference on exact DF147. Independent from earlier dense sealed journal experiment. Real 4096 native puts per history, CLDR-derived bodies, 16/512/4096 key cohorts, native sealed segments, actual planner and keep output. Match stock row framing, 256 KiB block target and DEFLATE level. Separate record type bytes, sequence delta varints, length varints and payload bytes, with actual column headers included. Reconstruct canonical bytes, verify SHA-256 and run original native scan on every block. Deep Verify passes all three histories. Hot and unique cohorts slightly larger, mixed saves below 0.5%; encode latency mixed or worse. No native format change.

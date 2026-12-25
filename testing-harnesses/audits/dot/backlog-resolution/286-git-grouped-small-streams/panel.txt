@@ -1,0 +1,19 @@
+=== RUN   TestBacklogGit286GroupedSmallStreams
+=== RUN   TestBacklogGit286GroupedSmallStreams/hiredis
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=512 target=8192 original_components=3268 grouped_members=2817 groups=40 directory_bytes=189552 original_logical=1051936 new_logical=1241488 original_estimate=1365664 new_estimate=1183970
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=512 target=32768 original_components=3268 grouped_members=2817 groups=12 directory_bytes=190948 original_logical=1051936 new_logical=1242884 original_estimate=1365664 new_estimate=1188051
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=512 target=65536 original_components=3268 grouped_members=2817 groups=8 directory_bytes=191675 original_logical=1051936 new_logical=1243611 original_estimate=1365664 new_estimate=1195459
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=2048 target=8192 original_components=3268 grouped_members=3200 groups=81 directory_bytes=215556 original_logical=1051936 new_logical=1267492 original_estimate=1365664 new_estimate=1166962
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=2048 target=32768 original_components=3268 grouped_members=3200 groups=22 directory_bytes=217322 original_logical=1051936 new_logical=1269258 original_estimate=1365664 new_estimate=1164354
+    zeros3_backlog_git286_test.go:182: family=hiredis threshold=2048 target=65536 original_components=3268 grouped_members=3200 groups=11 directory_bytes=218241 original_logical=1051936 new_logical=1270177 original_estimate=1365664 new_estimate=1173220
+=== RUN   TestBacklogGit286GroupedSmallStreams/versioned
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=512 target=8192 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=512 target=32768 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=512 target=65536 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=2048 target=8192 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=2048 target=32768 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+    zeros3_backlog_git286_test.go:182: family=versioned threshold=2048 target=65536 original_components=112 grouped_members=84 groups=4 directory_bytes=5652 original_logical=702694 new_logical=708346 original_estimate=713446 new_estimate=708159
+--- PASS: TestBacklogGit286GroupedSmallStreams (2.54s)
+    --- PASS: TestBacklogGit286GroupedSmallStreams/hiredis (0.78s)
+    --- PASS: TestBacklogGit286GroupedSmallStreams/versioned (1.76s)
+PASS

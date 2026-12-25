@@ -1,0 +1,21 @@
+=== RUN   TestBacklogWait274
+=== RUN   TestBacklogWait274/4/poll5ms
+    zeros3_backlog_wait274_test.go:177: streams=4 mode=poll5ms verified_ranges=96 namespace_checks=284 waits=188 observation_relative_to_ack_p50=3.060599ms p95=4.543012ms (negative means visible before append returned)
+=== RUN   TestBacklogWait274/4/global
+    zeros3_backlog_wait274_test.go:177: streams=4 mode=global verified_ranges=96 namespace_checks=437 waits=341 observation_relative_to_ack_p50=28.833µs p95=86.475µs (negative means visible before append returned)
+=== RUN   TestBacklogWait274/4/key
+    zeros3_backlog_wait274_test.go:177: streams=4 mode=key verified_ranges=96 namespace_checks=192 waits=96 observation_relative_to_ack_p50=22.795µs p95=83.701µs (negative means visible before append returned)
+=== RUN   TestBacklogWait274/16/poll5ms
+    zeros3_backlog_wait274_test.go:177: streams=16 mode=poll5ms verified_ranges=384 namespace_checks=1126 waits=742 observation_relative_to_ack_p50=2.890141ms p95=5.648123ms (negative means visible before append returned)
+=== RUN   TestBacklogWait274/16/global
+    zeros3_backlog_wait274_test.go:177: streams=16 mode=global verified_ranges=384 namespace_checks=3780 waits=3396 observation_relative_to_ack_p50=32.354µs p95=181.544µs (negative means visible before append returned)
+=== RUN   TestBacklogWait274/16/key
+    zeros3_backlog_wait274_test.go:177: streams=16 mode=key verified_ranges=384 namespace_checks=768 waits=384 observation_relative_to_ack_p50=15.143µs p95=123.877µs (negative means visible before append returned)
+--- PASS: TestBacklogWait274 (0.85s)
+    --- PASS: TestBacklogWait274/4/poll5ms (0.14s)
+    --- PASS: TestBacklogWait274/4/global (0.13s)
+    --- PASS: TestBacklogWait274/4/key (0.13s)
+    --- PASS: TestBacklogWait274/16/poll5ms (0.14s)
+    --- PASS: TestBacklogWait274/16/global (0.14s)
+    --- PASS: TestBacklogWait274/16/key (0.14s)
+PASS

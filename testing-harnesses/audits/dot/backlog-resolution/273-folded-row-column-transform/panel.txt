@@ -1,0 +1,36 @@
+=== RUN   TestBacklogFold273Columns
+=== RUN   TestBacklogFold273Columns/16
+    zeros3_backlog_fold273_test.go:224: keys=16 kept=4081 blocks=2 canonical=417074 original=326093 columns=326288 (includes headers)
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=0 encode_mode=0 wall=38.938335ms bytes=1304372
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=0 encode_mode=1 wall=45.498775ms bytes=1305152
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=1 encode_mode=1 wall=35.166926ms bytes=1305152
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=1 encode_mode=0 wall=38.723559ms bytes=1304372
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=2 encode_mode=0 wall=34.596395ms bytes=1304372
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=2 encode_mode=1 wall=34.192234ms bytes=1305152
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=3 encode_mode=1 wall=33.284262ms bytes=1305152
+    zeros3_backlog_fold273_test.go:246: keys=16 rep=3 encode_mode=0 wall=32.602883ms bytes=1304372
+=== RUN   TestBacklogFold273Columns/512
+    zeros3_backlog_fold273_test.go:224: keys=512 kept=3585 blocks=2 canonical=409406 original=318835 columns=317280 (includes headers)
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=0 encode_mode=0 wall=30.989291ms bytes=1275340
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=0 encode_mode=1 wall=37.827486ms bytes=1269120
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=1 encode_mode=1 wall=38.600819ms bytes=1269120
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=1 encode_mode=0 wall=30.368248ms bytes=1275340
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=2 encode_mode=0 wall=42.080211ms bytes=1275340
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=2 encode_mode=1 wall=37.369644ms bytes=1269120
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=3 encode_mode=1 wall=37.132786ms bytes=1269120
+    zeros3_backlog_fold273_test.go:246: keys=512 rep=3 encode_mode=0 wall=29.5427ms bytes=1275340
+=== RUN   TestBacklogFold273Columns/4096
+    zeros3_backlog_fold273_test.go:224: keys=4096 kept=4097 blocks=2 canonical=338921 original=271248 columns=271477 (includes headers)
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=0 encode_mode=0 wall=33.107466ms bytes=1084992
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=0 encode_mode=1 wall=27.17299ms bytes=1085908
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=1 encode_mode=1 wall=33.423643ms bytes=1085908
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=1 encode_mode=0 wall=33.248229ms bytes=1084992
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=2 encode_mode=0 wall=31.081755ms bytes=1084992
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=2 encode_mode=1 wall=36.032845ms bytes=1085908
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=3 encode_mode=1 wall=30.098269ms bytes=1085908
+    zeros3_backlog_fold273_test.go:246: keys=4096 rep=3 encode_mode=0 wall=25.976754ms bytes=1084992
+--- PASS: TestBacklogFold273Columns (2.39s)
+    --- PASS: TestBacklogFold273Columns/16 (1.41s)
+    --- PASS: TestBacklogFold273Columns/512 (0.49s)
+    --- PASS: TestBacklogFold273Columns/4096 (0.44s)
+PASS

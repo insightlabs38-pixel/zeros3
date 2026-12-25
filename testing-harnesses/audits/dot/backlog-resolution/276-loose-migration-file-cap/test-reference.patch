@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59428,7 +59428,7 @@
+ 		take, beyond := 0, 0
+ 		var next time.Time
+ 		for k, c := range cands {
+-			if total+packed+c.size+recCost > maxBytes {
++			if total+packed+c.size+recCost > maxBytes || backlogLoose276Cap && opt.MaxDeletes > 0 && len(batch)+k >= opt.MaxDeletes {
+ 				beyond = len(cands) - k
+ 				break
+ 			}

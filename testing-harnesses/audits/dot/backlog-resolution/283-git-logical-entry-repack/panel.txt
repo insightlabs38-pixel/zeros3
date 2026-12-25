@@ -1,0 +1,9 @@
+=== RUN   TestBacklogGit283LogicalEntries
+=== RUN   TestBacklogGit283LogicalEntries/hiredis
+    zeros3_backlog_git283_test.go:198: family=hiredis packs=7222945/6287569 actual_objects=2839/2839 matched_full=2839 equal_zlib=0 changed_zlib=2839 eligible=872 selected=24 exact=24 fallback=0 addressed=370984 stock_unique=48 stock_raw=370984 stock_estimate=375592 stockrefs=1635 alt_unique=140 alt_raw=628820 alt_estimate=186032 altrefs=5791
+=== RUN   TestBacklogGit283LogicalEntries/versioned
+    zeros3_backlog_git283_test.go:198: family=versioned packs=16751589/15094707 actual_objects=112/112 matched_full=112 equal_zlib=0 changed_zlib=112 eligible=28 selected=4 exact=4 fallback=0 addressed=4631612 stock_unique=8 stock_raw=4631612 stock_estimate=4632380 stockrefs=280 alt_unique=577 alt_raw=10603035 alt_estimate=2134905 altrefs=20130
+--- PASS: TestBacklogGit283LogicalEntries (11.75s)
+    --- PASS: TestBacklogGit283LogicalEntries/hiredis (2.44s)
+    --- PASS: TestBacklogGit283LogicalEntries/versioned (9.31s)
+PASS

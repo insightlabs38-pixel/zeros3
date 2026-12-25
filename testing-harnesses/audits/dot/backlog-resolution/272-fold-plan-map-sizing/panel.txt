@@ -1,0 +1,48 @@
+=== RUN   TestBacklogFold272Hint
+=== RUN   TestBacklogFold272Hint/16
+    zeros3_backlog_fold272_test.go:69: actual live_keys=16 rows=4097 segments=1 input=733284 saved=364586
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=0 hint=-1 wall=22.85795ms alloc=12910336 objects=400
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=0 hint=16 wall=20.960184ms alloc=12898576 objects=369
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=0 hint=4097 wall=22.124563ms alloc=19171968 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=1 hint=16 wall=22.210492ms alloc=12898560 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=1 hint=4097 wall=29.774787ms alloc=19171968 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=1 hint=-1 wall=18.441962ms alloc=12910336 objects=400
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=2 hint=4097 wall=22.266537ms alloc=19171968 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=2 hint=-1 wall=16.254639ms alloc=12910336 objects=400
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=2 hint=16 wall=15.332776ms alloc=12898560 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=3 hint=-1 wall=15.78596ms alloc=12910336 objects=400
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=3 hint=16 wall=16.138232ms alloc=12898560 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=16 rows=4097 rep=3 hint=4097 wall=15.80541ms alloc=19171968 objects=592
+=== RUN   TestBacklogFold272Hint/512
+    zeros3_backlog_fold272_test.go:69: actual live_keys=512 rows=4097 segments=1 input=692379 saved=320851
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=0 hint=-1 wall=26.428592ms alloc=13695232 objects=560
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=0 hint=512 wall=19.641306ms alloc=13007104 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=0 hint=4097 wall=18.762292ms alloc=18516608 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=1 hint=512 wall=15.592801ms alloc=13007104 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=1 hint=4097 wall=21.387541ms alloc=18516608 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=1 hint=-1 wall=28.643656ms alloc=13695232 objects=560
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=2 hint=4097 wall=27.241505ms alloc=18516608 objects=592
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=2 hint=-1 wall=39.845037ms alloc=13695232 objects=560
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=2 hint=512 wall=35.661799ms alloc=13007104 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=3 hint=-1 wall=33.96961ms alloc=13695232 objects=560
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=3 hint=512 wall=15.685812ms alloc=13007104 objects=368
+    zeros3_backlog_fold272_test.go:93: keys=512 rows=4097 rep=3 hint=4097 wall=20.48021ms alloc=18516608 objects=592
+=== RUN   TestBacklogFold272Hint/4096
+    zeros3_backlog_fold272_test.go:69: actual live_keys=4096 rows=4097 segments=1 input=359406 saved=0
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=0 hint=-1 wall=21.567222ms alloc=19319168 objects=896
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=0 hint=4096 wall=16.731954ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=0 hint=4097 wall=15.807016ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=1 hint=4096 wall=19.992107ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=1 hint=4097 wall=17.413794ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=1 hint=-1 wall=45.324757ms alloc=19319168 objects=896
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=2 hint=4097 wall=18.732928ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=2 hint=-1 wall=27.561595ms alloc=19319168 objects=896
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=2 hint=4096 wall=22.322415ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=3 hint=-1 wall=30.892188ms alloc=19319168 objects=896
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=3 hint=4096 wall=20.207899ms alloc=13121536 objects=432
+    zeros3_backlog_fold272_test.go:93: keys=4096 rows=4097 rep=3 hint=4097 wall=15.246928ms alloc=13121536 objects=432
+--- PASS: TestBacklogFold272Hint (2.63s)
+    --- PASS: TestBacklogFold272Hint/16 (0.46s)
+    --- PASS: TestBacklogFold272Hint/512 (1.60s)
+    --- PASS: TestBacklogFold272Hint/4096 (0.54s)
+PASS
