@@ -34,6 +34,7 @@ D = [  # name, old text, new text; MUT(name) is true when the defect is on
  ("caps are ignored", "if p.max > 0 && held >= p.max {", "if p.max > 0 && held >= p.max && !MUT {"),
  ("a waiter that leaves keeps a slot", "	if i < 0 {\n		release() //", "	if i < 0 && !MUT {\n		release() //"),
  ("hopeless requests scan", "sc.since > 0 && sc.measured <= room:", "MUT || sc.since > 0 && sc.measured <= room:"),
+ ("late versions wait for the next write", "r.keepLast >= 0 && rep.MarkSeq != planned {", "r.keepLast >= 0 && rep.MarkSeq != planned && !MUT {"),
  ("a bad file lifts the limits", "	if err == nil {\n		err = b.s.attachBudgets(p)\n	}\n	b.mu.Lock()", "	if err == nil || MUT {\n		if e := b.s.attachBudgets(p); err == nil {\n			err = e\n		}\n	}\n	b.mu.Lock()"),
 ]
 d = os.path.join(work, "mut"); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
@@ -59,7 +60,7 @@ func mutN(i int) int64 {
 open(d + "/zeros3.go", "w").write(z)
 subprocess.run(["go", "test", "-c", "-o", work + "/mut.bin", "."], cwd=d, check=True)
 def one(i):
-    r = subprocess.run([work + "/mut.bin", "-test.run", "^TestDF186", "-test.timeout", "20s"], cwd=d, env=dict(os.environ, DF186_MUT=str(i)), capture_output=True, text=True, errors="replace")
+    r = subprocess.run([work + "/mut.bin", "-test.run", "^TestDF186", "-test.timeout", "40s"], cwd=d, env=dict(os.environ, DF186_MUT=str(i)), capture_output=True, text=True, errors="replace")
     t = r.stdout + r.stderr
     by = re.findall(r"--- FAIL: (\w+)", t) or (["timeout"] if "timed out" in t else ["panic"] if r.returncode else [])
     return i, by

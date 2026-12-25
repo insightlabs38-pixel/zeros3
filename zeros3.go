@@ -62170,6 +62170,7 @@ func (r *MaintReport) filesDeleted() int {
 // ---- the pass -------------------------------------------------------------
 
 const (
+	hookMaintPruned           = "maint-pruned" // a pass has pruned history, its mark is not taken
 	hookMaintMarked           = "maint-marked"
 	hookMaintReconciled       = "maint-reconciled"
 	hookMaintCarried          = "maint-carried"
@@ -66469,12 +66470,19 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	r.mu.Lock()
 	r.running = true
 	r.mu.Unlock()
+	_, planned := r.s.journalEnd()
 	if r.keepLast >= 0 {
 		r.s.maintPruneHistory(r.keepLast)
+		fireTestHook(hookMaintPruned)
 	}
 	opt := r.opt
 	opt.reuse = scheduled
 	rep, err := r.s.maintainOnline(ctx, opt)
+	if r.keepLast >= 0 && rep.MarkSeq != planned {
+		// Versions retired after the prune was planned are due. The next write would lead to them, but with every
+		// writer at its budget (section 16zn) there is none before they go.
+		r.s.maintIdleAt.Store(nil)
+	}
 	if q := r.sched; q != nil && err == nil {
 		q.removed(&rep)
 		q.release(func(sha [32]byte) (bool, error) {

@@ -953,3 +953,35 @@ func TestDF186Maintenance(t *testing.T) {
 		}
 	}
 }
+
+// A version that is retired between a pass's prune and its mark is pruned by the next pass, though nothing is written any
+// more: a scope at its limit writes nothing until then.
+func TestDF186PruneBesideFullScope(t *testing.T) {
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.attachBudgets(df186Policy(t, `{"name":"team","members":["b"],"max_retained_bytes":10}`)))
+	srv, signer := newTestServerAndSignerFor(t, s)
+	df186Want(t, srv, signer, "PUT", "/b/k", []byte("12345"), 200, "")
+	var once sync.Once
+	full := make(chan struct{})
+	testHook = func(p string) {
+		if p == hookMaintPruned {
+			once.Do(func() {
+				df186Want(t, srv, signer, "PUT", "/b/k", []byte("67890"), 200, "")
+				close(full)
+			})
+		}
+	}
+	defer func() { s.stopMaintenance(); testHook = nil }()
+	mustOK(t, s.startMaintenanceWith(defaultMaintOptions(), 10*time.Millisecond, 0, nil))
+	<-full
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if st, _, _ := df26Do(t, srv, signer, "PUT", "/b/k", []byte("abcde")); st == 200 {
+			return
+		} else if time.Now().After(end) {
+			t.Fatal("the scope stays full")
+		}
+	}
+}
