@@ -1,0 +1,37 @@
+=== RUN   TestBacklogBundleLookup1140
+    zeros3_bundlelookup1140_test.go:63: source sha=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117
+=== RUN   TestBacklogBundleLookup1140/8
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=9 records=91 real=91 router_bytes=364 build_ns=11577
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=0 requests=2184 alloc=0 ns=437641 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=0 requests=2184 alloc=0 ns=1003996 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=1 requests=2184 alloc=0 ns=129546 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=1 requests=2184 alloc=0 ns=1140463 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=2 requests=2184 alloc=0 ns=572525 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=2 requests=2184 alloc=0 ns=78158 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=3 requests=2184 alloc=0 ns=94352 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=3 requests=2184 alloc=0 ns=649841 checksum=5916
+=== RUN   TestBacklogBundleLookup1140/32
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=33 records=188 real=188 router_bytes=752 build_ns=15744
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=0 requests=4512 alloc=0 ns=3486467 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=0 requests=4512 alloc=0 ns=293754 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=1 requests=4512 alloc=0 ns=188705 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=1 requests=4512 alloc=0 ns=3313505 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=2 requests=4512 alloc=0 ns=3678125 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=2 requests=4512 alloc=0 ns=280984 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=3 requests=4512 alloc=0 ns=217469 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=3 requests=4512 alloc=0 ns=2875693 checksum=44268
+=== RUN   TestBacklogBundleLookup1140/96
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=97 records=453 real=453 router_bytes=1812 build_ns=248725
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=0 requests=10872 alloc=0 ns=23162942 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=0 requests=10872 alloc=0 ns=437511 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=1 requests=10872 alloc=0 ns=547386 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=1 requests=10872 alloc=0 ns=21230042 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=2 requests=10872 alloc=0 ns=21642115 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=2 requests=10872 alloc=0 ns=344851 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=3 requests=10872 alloc=0 ns=615769 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=3 requests=10872 alloc=0 ns=22205346 checksum=285696
+--- PASS: TestBacklogBundleLookup1140 (2.47s)
+    --- PASS: TestBacklogBundleLookup1140/8 (0.18s)
+    --- PASS: TestBacklogBundleLookup1140/32 (0.31s)
+    --- PASS: TestBacklogBundleLookup1140/96 (1.94s)
+PASS

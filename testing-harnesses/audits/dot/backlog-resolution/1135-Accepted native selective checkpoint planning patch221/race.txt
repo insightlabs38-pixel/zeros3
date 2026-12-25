@@ -1,0 +1,111 @@
+=== RUN   TestBacklogCKBox1135
+=== RUN   TestBacklogCKBox1135/base-qkv.safetensors
+=== RUN   TestBacklogCKBox1135/base-qkv.safetensors/extended=false
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=0 reps=25 alloc=197200 ns=733948
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=0 reps=25 alloc=62000 ns=318110
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=1 reps=25 alloc=62000 ns=252982
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=1 reps=25 alloc=197200 ns=652565
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=2 reps=25 alloc=197200 ns=522529
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=2 reps=25 alloc=62000 ns=231790
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=3 reps=25 alloc=62000 ns=284490
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=3 reps=25 alloc=197200 ns=625114
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=0 reps=25 alloc=246400 ns=645514
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=0 reps=25 alloc=128000 ns=419684
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=1 reps=25 alloc=128000 ns=446184
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=1 reps=25 alloc=246400 ns=712846
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=2 reps=25 alloc=246400 ns=655229
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=2 reps=25 alloc=128000 ns=434776
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=3 reps=25 alloc=128000 ns=416268
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=3 reps=25 alloc=246400 ns=593606
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=0 reps=3 alloc=36384 ns=139771
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=0 reps=3 alloc=24192 ns=131519
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=1 reps=3 alloc=24192 ns=137097
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=1 reps=3 alloc=36384 ns=157407
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=2 reps=3 alloc=36384 ns=146231
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=2 reps=3 alloc=24192 ns=118970
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=3 reps=3 alloc=24192 ns=119000
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=3 reps=3 alloc=36384 ns=145820
+=== RUN   TestBacklogCKBox1135/base-qkv.safetensors/extended=true
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=0 reps=25 alloc=13235000 ns=58050028
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=0 reps=25 alloc=62000 ns=299963
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=1 reps=25 alloc=62000 ns=650692
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=1 reps=25 alloc=13235000 ns=56008300
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=2 reps=25 alloc=13235000 ns=47324517
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=2 reps=25 alloc=62000 ns=211900
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=3 reps=25 alloc=62000 ns=215956
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=3 reps=25 alloc=13235000 ns=45740098
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=0 reps=25 alloc=13284312 ns=45971212
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=0 reps=25 alloc=128000 ns=526465
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=1 reps=25 alloc=128000 ns=392563
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=1 reps=25 alloc=13284200 ns=44733253
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=2 reps=25 alloc=13284200 ns=45254120
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=2 reps=25 alloc=128000 ns=1075824
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=3 reps=25 alloc=128000 ns=434947
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=3 reps=25 alloc=13284312 ns=44179848
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=0 reps=3 alloc=4377144 ns=15601981
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=0 reps=3 alloc=3410832 ns=11214515
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=1 reps=3 alloc=3410832 ns=11471474
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=1 reps=3 alloc=4377144 ns=13846590
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=2 reps=3 alloc=4377144 ns=14258442
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=2 reps=3 alloc=3410832 ns=10461318
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=3 reps=3 alloc=3410832 ns=9985019
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=3 reps=3 alloc=4377144 ns=15028555
+=== RUN   TestBacklogCKBox1135/instruct-qkv.safetensors
+=== RUN   TestBacklogCKBox1135/instruct-qkv.safetensors/extended=false
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=0 reps=25 alloc=197200 ns=598294
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=0 reps=25 alloc=62000 ns=371200
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=1 reps=25 alloc=62000 ns=801145
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=1 reps=25 alloc=197200 ns=631895
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=2 reps=25 alloc=197200 ns=526896
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=2 reps=25 alloc=62000 ns=272422
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=true round=3 reps=25 alloc=62000 ns=220744
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=one candidate=false round=3 reps=25 alloc=197200 ns=520926
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=0 reps=25 alloc=246400 ns=665375
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=0 reps=25 alloc=128000 ns=388076
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=1 reps=25 alloc=128000 ns=406925
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=1 reps=25 alloc=246400 ns=666857
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=2 reps=25 alloc=246400 ns=592424
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=2 reps=25 alloc=128000 ns=380654
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=true round=3 reps=25 alloc=128000 ns=376328
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=two candidate=false round=3 reps=25 alloc=246400 ns=591854
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=0 reps=3 alloc=36384 ns=127442
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=0 reps=3 alloc=24192 ns=133432
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=1 reps=3 alloc=24192 ns=114142
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=1 reps=3 alloc=36384 ns=124978
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=2 reps=3 alloc=36384 ns=134082
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=2 reps=3 alloc=24192 ns=130206
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=true round=3 reps=3 alloc=24192 ns=124357
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=false tensors=6 query=all candidate=false round=3 reps=3 alloc=36384 ns=136116
+=== RUN   TestBacklogCKBox1135/instruct-qkv.safetensors/extended=true
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=0 reps=25 alloc=13235000 ns=45383200
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=0 reps=25 alloc=62000 ns=247614
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=1 reps=25 alloc=62000 ns=209967
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=1 reps=25 alloc=13235000 ns=43804701
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=2 reps=25 alloc=13235000 ns=42563807
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=2 reps=25 alloc=62000 ns=263708
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=true round=3 reps=25 alloc=62000 ns=255475
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=one candidate=false round=3 reps=25 alloc=13235000 ns=47467518
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=0 reps=25 alloc=13284200 ns=47293485
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=0 reps=25 alloc=128000 ns=446554
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=1 reps=25 alloc=128000 ns=427566
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=1 reps=25 alloc=13284200 ns=52945860
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=2 reps=25 alloc=13284200 ns=46732102
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=2 reps=25 alloc=128000 ns=459143
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=true round=3 reps=25 alloc=128000 ns=464782
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=two candidate=false round=3 reps=25 alloc=13284200 ns=44999451
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=0 reps=3 alloc=4377144 ns=18172228
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=0 reps=3 alloc=3410832 ns=27018857
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=1 reps=3 alloc=3410832 ns=20318784
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=1 reps=3 alloc=4377144 ns=18410492
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=2 reps=3 alloc=4377144 ns=19266004
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=2 reps=3 alloc=3410832 ns=15013673
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=true round=3 reps=3 alloc=3410832 ns=21029938
+    zeros3_ckbox1135_test.go:112: ckbox1135 extended=true tensors=518 query=all candidate=false round=3 reps=3 alloc=4377144 ns=18790872
+--- PASS: TestBacklogCKBox1135 (6.12s)
+    --- PASS: TestBacklogCKBox1135/base-qkv.safetensors (3.27s)
+        --- PASS: TestBacklogCKBox1135/base-qkv.safetensors/extended=false (0.70s)
+        --- PASS: TestBacklogCKBox1135/base-qkv.safetensors/extended=true (2.55s)
+    --- PASS: TestBacklogCKBox1135/instruct-qkv.safetensors (2.85s)
+        --- PASS: TestBacklogCKBox1135/instruct-qkv.safetensors/extended=false (0.40s)
+        --- PASS: TestBacklogCKBox1135/instruct-qkv.safetensors/extended=true (2.43s)
+PASS

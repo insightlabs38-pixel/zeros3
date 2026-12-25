@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "e27686beb954775d8cd6c69d86483c541d970655386bca97f40dbce944f8e906"
+ 
+ // END rgProducerSource
+ 
+@@ -205668,19 +205668,23 @@
+ 		return cmp.Or(strings.Compare(a.dir, b.dir), cmp.Compare(a.kind, b.kind))
+ 	}) {
+ 		for _, name := range slices.Sorted(maps.Keys(c.groups[key])) {
+-			p := c.groups[key][name]
+-			t := CheckpointTensor{Name: name, Dir: strings.TrimSuffix(key.dir, "/"), Format: ckFormats[key.kind], DType: p[0].dtype, Parts: len(p), parts: p}
+-			// The order of files is good enough for a guess that is checked, not for an answer.
+-			if x := ckPlacements(p); len(x) == 1 && (len(p) == 1 || p[0].at != nil) {
+-				t.place = x[0]
+-				t.Shape = append([]int64{}, x[0].whole...)
+-			}
+-			out = append(out, t)
++			out = append(out, ckTensorDescription(key, name, c.groups[key][name]))
+ 		}
+ 	}
+ 	return out
+ }
+ 
++// ckTensorDescription computes the placement only for the tensor being described.
++func ckTensorDescription(key ckKey, name string, p []*ckPart) CheckpointTensor {
++	t := CheckpointTensor{Name: name, Dir: strings.TrimSuffix(key.dir, "/"), Format: ckFormats[key.kind], DType: p[0].dtype, Parts: len(p), parts: p}
++	// The order of files is good enough for a guess that is checked, not for an answer.
++	if x := ckPlacements(p); len(x) == 1 && (len(p) == 1 || p[0].at != nil) {
++		t.place = x[0]
++		t.Shape = append([]int64{}, x[0].whole...)
++	}
++	return t
++}
++
+ // CheckpointBox asks for a tensor or a box [From, To) of it (absent: all of it), under the name As (absent: its own).
+ type CheckpointBox struct {
+ 	Name   string  `json:"name"`
+@@ -205880,19 +205884,47 @@
+ 
+ // Boxes finds the tensors that a request names.
+ func (c *CheckpointReader) Boxes(want []CheckpointBox) ([]ckBox, error) {
+-	by := map[string][]CheckpointTensor{}
+-	for _, t := range c.Tensors() {
+-		by[t.Name] = append(by[t.Name], t)
++	names := make(map[string]bool, len(want))
++	for _, x := range want {
++		names[x.Name] = true
++	}
++	by := make(map[string][]CheckpointTensor, len(names))
++	for _, key := range slices.SortedFunc(maps.Keys(c.groups), func(a, b ckKey) int {
++		return cmp.Or(strings.Compare(a.dir, b.dir), cmp.Compare(a.kind, b.kind))
++	}) {
++		group := c.groups[key]
++		add := func(name string, p []*ckPart) {
++			if len(p) != 0 {
++				by[name] = append(by[name], ckTensorDescription(key, name, p))
++			}
++		}
++		if len(names) < len(group) {
++			for name := range names {
++				add(name, group[name])
++			}
++		} else {
++			for name, p := range group {
++				if names[name] {
++					add(name, p)
++				}
++			}
++		}
+ 	}
+ 	out := make([]ckBox, len(want))
+ 	for i, x := range want {
+-		found := slices.DeleteFunc(slices.Clone(by[x.Name]), func(t CheckpointTensor) bool {
+-			return x.Dir != "" && t.Dir != x.Dir || x.Format != "" && t.Format != x.Format
+-		})
+-		if len(found) != 1 {
+-			return nil, fmt.Errorf("%w: %d tensors are named %q (a directory and a format choose one)", errCheckpointChoice, len(found), path.Join(x.Dir, x.Name))
++		var selected *CheckpointTensor
++		count := 0
++		for j := range by[x.Name] {
++			t := &by[x.Name][j]
++			if (x.Dir == "" || t.Dir == x.Dir) && (x.Format == "" || t.Format == x.Format) {
++				selected = t
++				count++
++			}
++		}
++		if count != 1 {
++			return nil, fmt.Errorf("%w: %d tensors are named %q (a directory and a format choose one)", errCheckpointChoice, count, path.Join(x.Dir, x.Name))
+ 		}
+-		b, err := found[0].box(x.From, x.To)
++		b, err := selected.box(x.From, x.To)
+ 		if err != nil {
+ 			return nil, err
+ 		}

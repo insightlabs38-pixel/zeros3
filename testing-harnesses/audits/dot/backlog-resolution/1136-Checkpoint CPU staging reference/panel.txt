@@ -1,0 +1,23 @@
+=== RUN   TestBacklogCKStage1136
+=== RUN   TestBacklogCKStage1136/base-qkv.safetensors
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=0 reps=3 bytes=2064720 alloc=25727384 ns=7183629
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=0 reps=3 bytes=2064720 alloc=21010072 ns=4740983
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=1 reps=3 bytes=2064720 alloc=8425776 ns=3064792
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=1 reps=3 bytes=2064720 alloc=34119856 ns=9237485
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=2 reps=3 bytes=2064720 alloc=38313480 ns=14847554
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=2 reps=3 bytes=2064720 alloc=16816728 ns=4549338
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=3 reps=3 bytes=2064720 alloc=16817144 ns=4233491
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=3 reps=3 bytes=2064720 alloc=29923664 ns=6795619
+=== RUN   TestBacklogCKStage1136/instruct-qkv.safetensors
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=0 reps=3 bytes=2064720 alloc=34112912 ns=10647019
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=0 reps=3 bytes=2064720 alloc=16809592 ns=4661551
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=1 reps=3 bytes=2064720 alloc=21032568 ns=6853596
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=1 reps=3 bytes=2064720 alloc=38306688 ns=8854623
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=2 reps=3 bytes=2064720 alloc=38335640 ns=24488594
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=2 reps=3 bytes=2064720 alloc=21004024 ns=5867293
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=true round=3 reps=3 bytes=2064720 alloc=8419952 ns=3863052
+    zeros3_ckstage1136_test.go:203: ckstage1136 direct=false round=3 reps=3 bytes=2064720 alloc=38306568 ns=12168991
+--- PASS: TestBacklogCKStage1136 (0.28s)
+    --- PASS: TestBacklogCKStage1136/base-qkv.safetensors (0.13s)
+    --- PASS: TestBacklogCKStage1136/instruct-qkv.safetensors (0.15s)
+PASS

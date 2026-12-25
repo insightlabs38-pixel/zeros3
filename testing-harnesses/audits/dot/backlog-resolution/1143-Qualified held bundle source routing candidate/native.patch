@@ -1,0 +1,129 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98540,16 +98540,71 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
+-	files    []*bundleFile
+-	snaps    map[string]*bundleSnap
+-	mans     map[string]bundleSpan                  // by manifest UUID
+-	nodes    map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+-	roots    map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+-	loadMu   sync.Mutex
+-	loaded   []*bundleSnap  // newest last
+-	archives []*archiveFile // section 15n
+-	last     any            // the *bundleSnap or *bundleRoot of the last file named
+-	scratch  string
++	files       []*bundleFile
++	snaps       map[string]*bundleSnap
++	mans        map[string]bundleSpan                  // by manifest UUID
++	nodes       map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
++	roots       map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
++	loadMu      sync.Mutex
++	loaded      []*bundleSnap  // newest last
++	archives    []*archiveFile // section 15n
++	last        any            // the *bundleSnap or *bundleRoot of the last file named
++	scratch     string
++	chunkRoutes []uint32 // sorted prefix/file incidence; nil means use ordinary search
++}
++
++// planChunkRoutes constructs a compact prefix-to-file incidence table when the
++// ordinary bundle inventories are numerous and the table is likely selective.
++// It is an optional read acceleration, not an archive format or a file limit.
++func (v *bundleView) planChunkRoutes() {
++	if len(v.files) < 8 || len(v.files) > 1<<16 {
++		return
++	}
++	var n uint64
++	for _, b := range v.files {
++		n += uint64(len(b.sums))
++	}
++	// Avoid an extra index on collections whose average prefix space is dense.
++	budget := int64(64 << 20) // optional acceleration; ordinary reads do not depend on it
++	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
++		budget = min(budget, lim/32)
++	}
++	if n == 0 || n > uint64(len(v.files))*(1<<14) || n > uint64(budget/4) {
++		return
++	}
++	a := make([]uint32, 0, int(n))
++	for i, b := range v.files {
++		prev := uint32(1 << 16)
++		for _, sum := range b.sums {
++			p := uint32(binary.BigEndian.Uint16(sum[:2]))
++			if p != prev {
++				a = append(a, p<<16|uint32(i))
++				prev = p
++			}
++		}
++	}
++	slices.Sort(a)
++	v.chunkRoutes = a
++}
++
++func (v *bundleView) findChunk(sum *[32]byte) (*bundleFile, *bundleRec) {
++	if a := v.chunkRoutes; a != nil {
++		p := uint32(binary.BigEndian.Uint16(sum[:2])) << 16
++		i := sort.Search(len(a), func(i int) bool { return a[i] >= p })
++		for ; i < len(a) && a[i]&0xffff0000 == p; i++ {
++			b := v.files[int(a[i]&0xffff)]
++			if r, ok := b.find(sum); ok {
++				return b, r
++			}
++		}
++		return nil, nil
++	}
++	for _, b := range v.files {
++		if r, ok := b.find(sum); ok {
++			return b, r
++		}
++	}
++	return nil, nil
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -98557,18 +98612,16 @@
+ 	if b := v.nodes[sum]; b != nil {
+ 		return b, nil
+ 	}
+-	for _, b := range v.files {
+-		if r, ok := b.find(&sum); ok {
+-			p := make([]byte, r.stored)
+-			if _, err := b.f.ReadAt(p, r.off); err != nil {
+-				return nil, fmt.Errorf("%s: %w", b.name, err)
+-			}
+-			data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
+-			if err != nil {
+-				return nil, bundleErr("%s: %v", b.name, err)
+-			}
+-			return data, nil
++	if b, r := v.findChunk(&sum); r != nil {
++		p := make([]byte, r.stored)
++		if _, err := b.f.ReadAt(p, r.off); err != nil {
++			return nil, fmt.Errorf("%s: %w", b.name, err)
+ 		}
++		data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
++		if err != nil {
++			return nil, bundleErr("%s: %v", b.name, err)
++		}
++		return data, nil
+ 	}
+ 	if b, ok, err := v.record(sum); ok {
+ 		return b, err
+@@ -98693,6 +98746,7 @@
+ 	if len(all) == 0 {
+ 		return nil, errors.New("no bundle files given")
+ 	}
++	v.planChunkRoutes()
+ 	v.last = all[len(all)-1].root
+ 	if v.scratch, err = os.MkdirTemp("", "zeros3-bundles-*"); err != nil {
+ 		return nil, err
+@@ -151227,7 +151281,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "6f57214e9a0a1a744de639e530ca8f9518fb8b5a5622ce4eb7537f16eb047a8d"
+ 
+ // END rgProducerSource
+ 

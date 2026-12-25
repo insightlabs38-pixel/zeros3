@@ -1,0 +1,35 @@
+=== RUN   TestBacklogStreamCompose1133
+=== RUN   TestBacklogStreamCompose1133/HDFS
+=== RUN   TestBacklogStreamCompose1133/HDFS/compose=false
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=HDFS compose=false original_file_bytes=287848 complete_source_bytes=287848 before_store=293833 settled_store=68803 before_fs_alloc=319488 settled_fs_alloc=94208 reused_bytes=0 operation_wall_ns=17330293
+=== RUN   TestBacklogStreamCompose1133/HDFS/compose=true
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=HDFS compose=true original_file_bytes=287848 complete_source_bytes=287848 before_store=293833 settled_store=57399 before_fs_alloc=319488 settled_fs_alloc=81920 reused_bytes=287848 operation_wall_ns=115276430
+=== RUN   TestBacklogStreamCompose1133/Spark
+=== RUN   TestBacklogStreamCompose1133/Spark/compose=false
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=Spark compose=false original_file_bytes=196268 complete_source_bytes=196268 before_store=202117 settled_store=25278 before_fs_alloc=229376 settled_fs_alloc=49152 reused_bytes=0 operation_wall_ns=15822742
+=== RUN   TestBacklogStreamCompose1133/Spark/compose=true
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=Spark compose=true original_file_bytes=196268 complete_source_bytes=196268 before_store=202117 settled_store=16984 before_fs_alloc=229376 settled_fs_alloc=40960 reused_bytes=196268 operation_wall_ns=11177532
+=== RUN   TestBacklogStreamCompose1133/BGL-prefix
+=== RUN   TestBacklogStreamCompose1133/BGL-prefix/compose=false
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=BGL-prefix compose=false original_file_bytes=317150 complete_source_bytes=316965 before_store=322898 settled_store=53560 before_fs_alloc=348160 settled_fs_alloc=77824 reused_bytes=0 operation_wall_ns=20164874
+=== RUN   TestBacklogStreamCompose1133/BGL-prefix/compose=true
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=BGL-prefix compose=true original_file_bytes=317150 complete_source_bytes=316965 before_store=322897 settled_store=51656 before_fs_alloc=348160 settled_fs_alloc=77824 reused_bytes=316965 operation_wall_ns=14841926
+=== RUN   TestBacklogStreamCompose1133/Zookeeper-prefix
+=== RUN   TestBacklogStreamCompose1133/Zookeeper-prefix/compose=false
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=Zookeeper-prefix compose=false original_file_bytes=279891 complete_source_bytes=279737 before_store=285670 settled_store=39851 before_fs_alloc=311296 settled_fs_alloc=65536 reused_bytes=0 operation_wall_ns=14480034
+=== RUN   TestBacklogStreamCompose1133/Zookeeper-prefix/compose=true
+    zeros3_backlog_streamcompose1133_test.go:206: streamcompose1133 family=Zookeeper-prefix compose=true original_file_bytes=279891 complete_source_bytes=279737 before_store=285669 settled_store=28558 before_fs_alloc=311296 settled_fs_alloc=53248 reused_bytes=279737 operation_wall_ns=15553350
+--- PASS: TestBacklogStreamCompose1133 (2.27s)
+    --- PASS: TestBacklogStreamCompose1133/HDFS (1.25s)
+        --- PASS: TestBacklogStreamCompose1133/HDFS/compose=false (0.47s)
+        --- PASS: TestBacklogStreamCompose1133/HDFS/compose=true (0.78s)
+    --- PASS: TestBacklogStreamCompose1133/Spark (0.32s)
+        --- PASS: TestBacklogStreamCompose1133/Spark/compose=false (0.20s)
+        --- PASS: TestBacklogStreamCompose1133/Spark/compose=true (0.11s)
+    --- PASS: TestBacklogStreamCompose1133/BGL-prefix (0.36s)
+        --- PASS: TestBacklogStreamCompose1133/BGL-prefix/compose=false (0.17s)
+        --- PASS: TestBacklogStreamCompose1133/BGL-prefix/compose=true (0.18s)
+    --- PASS: TestBacklogStreamCompose1133/Zookeeper-prefix (0.35s)
+        --- PASS: TestBacklogStreamCompose1133/Zookeeper-prefix/compose=false (0.21s)
+        --- PASS: TestBacklogStreamCompose1133/Zookeeper-prefix/compose=true (0.13s)
+PASS

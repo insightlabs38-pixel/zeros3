@@ -1,0 +1,73 @@
+=== RUN   TestBacklogBundleLookup1140
+    zeros3_bundlelookup1140_test.go:63: source sha=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117
+=== RUN   TestBacklogBundleLookup1140/8
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=9 records=91 real=91 router_bytes=364 build_ns=8663
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=0 requests=2184 alloc=0 ns=664465 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=0 requests=2184 alloc=0 ns=138640 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=1 requests=2184 alloc=0 ns=77127 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=1 requests=2184 alloc=16 ns=1294138 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=2 requests=2184 alloc=0 ns=453826 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=2 requests=2184 alloc=0 ns=178911 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=9 round=3 requests=2184 alloc=0 ns=147123 checksum=5916
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=9 round=3 requests=2184 alloc=0 ns=920032 checksum=5916
+=== RUN   TestBacklogBundleLookup1140/32
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=33 records=188 real=188 router_bytes=752 build_ns=31348
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=0 requests=4512 alloc=0 ns=2695057 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=0 requests=4512 alloc=0 ns=196697 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=1 requests=4512 alloc=0 ns=308577 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=1 requests=4512 alloc=0 ns=3321995 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=2 requests=4512 alloc=0 ns=3303177 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=2 requests=4512 alloc=0 ns=164579 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=33 round=3 requests=4512 alloc=0 ns=292673 checksum=44268
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=33 round=3 requests=4512 alloc=0 ns=2846175 checksum=44268
+=== RUN   TestBacklogBundleLookup1140/96
+    zeros3_bundlelookup1140_test.go:167: bundlelookup1140 files=97 records=453 real=453 router_bytes=1812 build_ns=53240
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=0 requests=10872 alloc=0 ns=21506320 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=0 requests=10872 alloc=0 ns=388547 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=1 requests=10872 alloc=0 ns=331972 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=1 requests=10872 alloc=0 ns=20667761 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=2 requests=10872 alloc=0 ns=20051138 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=2 requests=10872 alloc=0 ns=444453 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=true files=97 round=3 requests=10872 alloc=0 ns=456741 checksum=285696
+    zeros3_bundlelookup1140_test.go:189: bundlelookup1140 route=false files=97 round=3 requests=10872 alloc=0 ns=21507351 checksum=285696
+--- PASS: TestBacklogBundleLookup1140 (2.38s)
+    --- PASS: TestBacklogBundleLookup1140/8 (0.12s)
+    --- PASS: TestBacklogBundleLookup1140/32 (0.33s)
+    --- PASS: TestBacklogBundleLookup1140/96 (1.89s)
+=== RUN   TestBacklogBundleLookup1143
+=== RUN   TestBacklogBundleLookup1143/3
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=false round=0 route_bytes=0 open_ns=9561683 read_ns=11638654 total_alloc=24096816
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=true round=0 route_bytes=0 open_ns=9306617 read_ns=13531942 total_alloc=24107720
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=true round=1 route_bytes=0 open_ns=8288632 read_ns=13750804 total_alloc=24116272
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=false round=1 route_bytes=0 open_ns=6587119 read_ns=14395138 total_alloc=24099248
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=false round=2 route_bytes=0 open_ns=7848151 read_ns=12151530 total_alloc=24083320
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=4 candidate=true round=2 route_bytes=0 open_ns=7574847 read_ns=12255832 total_alloc=24149024
+=== RUN   TestBacklogBundleLookup1143/16
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=false round=0 route_bytes=492 open_ns=32316381 read_ns=23321395 total_alloc=176299440
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=true round=0 route_bytes=492 open_ns=28428730 read_ns=21853734 total_alloc=176299264
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=true round=1 route_bytes=492 open_ns=31117667 read_ns=23951768 total_alloc=176299816
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=false round=1 route_bytes=492 open_ns=24367948 read_ns=24229178 total_alloc=176299448
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=false round=2 route_bytes=492 open_ns=25215440 read_ns=28375179 total_alloc=176299480
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=17 candidate=true round=2 route_bytes=492 open_ns=27746138 read_ns=22603619 total_alloc=176308824
+=== RUN   TestBacklogBundleLookup1143/64
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=false round=0 route_bytes=1280 open_ns=236044990 read_ns=84162291 total_alloc=2277358264
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=true round=0 route_bytes=1280 open_ns=1012008433 read_ns=79398906 total_alloc=2277357832
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=true round=1 route_bytes=1280 open_ns=251622923 read_ns=89253028 total_alloc=2277366168
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=false round=1 route_bytes=1280 open_ns=281585222 read_ns=73635671 total_alloc=2277355680
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=false round=2 route_bytes=1280 open_ns=244697039 read_ns=75595390 total_alloc=2277392016
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=65 candidate=true round=2 route_bytes=1280 open_ns=236697703 read_ns=68300764 total_alloc=2277357312
+=== RUN   TestBacklogBundleLookup1143/96
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=false round=0 route_bytes=1812 open_ns=502266344 read_ns=123869766 total_alloc=5023514688
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=true round=0 route_bytes=1812 open_ns=546917330 read_ns=96480853 total_alloc=5023483296
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=true round=1 route_bytes=1812 open_ns=1654733764 read_ns=133282074 total_alloc=5023526704
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=false round=1 route_bytes=1812 open_ns=675952676 read_ns=105604660 total_alloc=5023486248
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=false round=2 route_bytes=1812 open_ns=1426285536 read_ns=131773405 total_alloc=5023519808
+    zeros3_bundlelookup1143_test.go:126: bundlelookup1143 files=97 candidate=true round=2 route_bytes=1812 open_ns=532998839 read_ns=100321441 total_alloc=5023529208
+--- PASS: TestBacklogBundleLookup1143 (10.86s)
+    --- PASS: TestBacklogBundleLookup1143/3 (0.20s)
+    --- PASS: TestBacklogBundleLookup1143/16 (0.42s)
+    --- PASS: TestBacklogBundleLookup1143/64 (3.04s)
+    --- PASS: TestBacklogBundleLookup1143/96 (7.16s)
+=== RUN   TestBacklogBundleLookup1143Dense
+--- PASS: TestBacklogBundleLookup1143Dense (0.00s)
+PASS
