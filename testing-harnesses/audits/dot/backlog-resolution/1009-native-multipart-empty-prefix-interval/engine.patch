@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45191,7 +45191,10 @@
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
+-	if maxUploads <= 0 {
++	// A marker above the prefix and outside its entire contiguous key
++	// interval excludes every matching upload, including grouped keys.
++	// Exact key/ID continuation remains unchanged when it is inside.
++	if maxUploads <= 0 || prefix != "" && keyMarker > prefix && !strings.HasPrefix(keyMarker, prefix) {
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, nil
+ 	}

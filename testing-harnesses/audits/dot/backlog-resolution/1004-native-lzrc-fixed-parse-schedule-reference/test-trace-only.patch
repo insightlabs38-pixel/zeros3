@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13045,7 +13045,12 @@
+ 	e.low = (e.low & 0x00FFFFFF) << 8
+ }
+ 
++var rcBitTrace1004 func(*uint16, uint32) // test-only fixed-parse trace
++
+ func (e *rcEnc) bit(p *uint16, b uint32) {
++	if rcBitTrace1004 != nil {
++		rcBitTrace1004(p, b)
++	}
+ 	bound := (e.rng >> rcProbBits) * uint32(*p)
+ 	if b == 0 {
+ 		e.rng = bound
+@@ -13061,7 +13066,12 @@
+ 	}
+ }
+ 
++var rcDirectTrace1004 func(uint32, uint32) // test-only fixed-parse trace
++
+ func (e *rcEnc) direct(v, n uint32) {
++	if rcDirectTrace1004 != nil {
++		rcDirectTrace1004(v, n)
++	}
+ 	for n > 0 {
+ 		n--
+ 		e.rng >>= 1

@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45191,7 +45191,10 @@
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
+-	if maxUploads <= 0 {
++	// A marker above the prefix and outside its entire contiguous key
++	// interval excludes every matching upload, including grouped keys.
++	// Exact key/ID continuation remains unchanged when it is inside.
++	if maxUploads <= 0 || prefix != "" && keyMarker > prefix && !strings.HasPrefix(keyMarker, prefix) {
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, nil
+ 	}
+@@ -147173,7 +147176,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "17a26a5e865045a24dd46d9dc8624d0090de1e9bcf77bdb7377e671f01a6c122"
+ 
+ // END rgProducerSource
+ 

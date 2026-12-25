@@ -1,0 +1,9 @@
+=== RUN   TestBacklogDirectSpill1005
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=128 trial=0 manifests=4608 refs=4608 distinct=4608 runs=42 merge_passes=2 written=552960 final_bytes=184320 producer_alloc=11956208 wall_ns=55004022 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=128 trial=1 manifests=4608 refs=4608 distinct=4608 runs=42 merge_passes=2 written=552960 final_bytes=184320 producer_alloc=11956632 wall_ns=39958649 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=512 trial=0 manifests=4608 refs=4608 distinct=4608 runs=11 merge_passes=2 written=532480 final_bytes=184320 producer_alloc=10539288 wall_ns=37562330 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=512 trial=1 manifests=4608 refs=4608 distinct=4608 runs=11 merge_passes=2 written=532480 final_bytes=184320 producer_alloc=10539336 wall_ns=39130920 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=2048 trial=0 manifests=4608 refs=4608 distinct=4608 runs=4 merge_passes=1 written=368640 final_bytes=184320 producer_alloc=9453800 wall_ns=33253453 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+    zeros3_backlog_directspill1005_test.go:367: spill1005 mode=many cap=2048 trial=1 manifests=4608 refs=4608 distinct=4608 runs=4 merge_passes=1 written=368640 final_bytes=184320 producer_alloc=9454008 wall_ns=34896099 output_sha=83137797e39fd81e9ef109e61f910b50f0c42c6ae04aa983ade2ad520dc5fd65
+--- PASS: TestBacklogDirectSpill1005 (14.51s)
+PASS

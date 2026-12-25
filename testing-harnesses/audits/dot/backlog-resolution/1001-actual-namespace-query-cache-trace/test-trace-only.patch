@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28506,7 +28506,12 @@
+ 	return 0
+ }
+ 
++var nsPageTrace1001 func(uint64, uint32, bool, uint32) // test-only trace hook
++
+ func (t *nsTable) page(i int) ([]byte, error) {
++	if nsPageTrace1001 != nil {
++		nsPageTrace1001(t.g.id, uint32(i), t.hist, t.dir.Len[i])
++	}
+ 	g := t.g
+ 	ck := nsPageKey{g.id, uint32(i), t.hist}
+ 	if b := g.cache.get(ck); b != nil {
