@@ -240541,6 +240541,11 @@ type ociBlob struct {
 	close  func()
 }
 
+// ociRebuildRate is about how many bytes of a blob are rebuilt in a second.
+func ociRebuildRate(workers int) float64 {
+	return 4e6 * float64(min(cmp.Or(workers, 4), runtime.GOMAXPROCS(0), 4))
+}
+
 // blob finds what a digest names in a generation (0: the head). diff allows it to be a layer's DiffID.
 func (c *ociClient) blob(ctx context.Context, gen uint64, sum [32]byte, diff bool) (b *ociBlob, err error) {
 	h, hold := hex.EncodeToString(sum[:]), newUUIDv7()
@@ -240562,7 +240567,7 @@ func (c *ociClient) blob(ctx context.Context, gen uint64, sum [32]byte, diff boo
 	if raw.how != ociAbsent {
 		b.file, b.size = raw, raw.size
 	}
-	// Both ways are there: the blob costs the link its size, the recipe what the cache lacks of the layer, and the time of a compressor.
+	// Both ways may be there: the blob costs the link its size, the recipe what the cache lacks of the layer, and the time of a compressor.
 	mbit := int64(max(c.peer.mbit, 0))
 	if c.cfg.Mbit < 0 {
 		mbit = c.link.Load()
@@ -240584,7 +240589,7 @@ func (c *ociClient) blob(ctx context.Context, gen uint64, sum [32]byte, diff boo
 				lacks += x.n
 			}
 		}
-		if lacks > b.size { // about half of it on the link, against all of the blob
+		if link := float64(mbit) / 8 * 1e6; float64(b.size)/link <= max(float64(lacks)/2/link, float64(b.size)/ociRebuildRate(c.workers)) {
 			return b, nil
 		}
 		b.file = nil
