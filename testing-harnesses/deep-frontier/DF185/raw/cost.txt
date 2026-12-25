@@ -1,0 +1,37 @@
+# pin a0aeb32a, engine blob 0c8882fbfdd4a408d84c066aff632e052062f61a; medians, 4 vCPU, warm page cache
+small      pin stats        wall      20 ms  cpu      28 ms  peak     21 MB
+small      pin stats again  wall      19 ms  cpu      28 ms  peak     21 MB
+small      new stats        wall      19 ms  cpu      27 ms  peak     23 MB
+small      usage            wall      20 ms  cpu      28 ms  peak     24 MB
+forks      pin stats        wall     121 ms  cpu     183 ms  peak     53 MB
+forks      pin stats again  wall     123 ms  cpu     183 ms  peak     53 MB
+forks      new stats        wall     115 ms  cpu     176 ms  peak     54 MB
+forks      usage            wall     226 ms  cpu     335 ms  peak     63 MB
+alone      pin stats        wall     664 ms  cpu    1026 ms  peak    157 MB
+alone      pin stats again  wall     680 ms  cpu    1083 ms  peak    185 MB
+alone      new stats        wall     647 ms  cpu    1020 ms  peak    158 MB
+alone      usage            wall     632 ms  cpu     982 ms  peak    155 MB
+fanin      pin stats        wall     632 ms  cpu     987 ms  peak    154 MB
+fanin      pin stats again  wall     641 ms  cpu     976 ms  peak    153 MB
+fanin      new stats        wall     580 ms  cpu     909 ms  peak    155 MB
+fanin      usage            wall     826 ms  cpu    1233 ms  peak    173 MB
+S-ansible  pin stats        wall     477 ms  cpu    1111 ms  peak    158 MB
+S-ansible  pin stats again  wall     481 ms  cpu    1135 ms  peak    156 MB
+S-ansible  new stats        wall     481 ms  cpu    1105 ms  peak    158 MB
+S-ansible  usage            wall     495 ms  cpu    1131 ms  peak    163 MB
+S-numpy    pin stats        wall      65 ms  cpu     128 ms  peak     43 MB
+S-numpy    pin stats again  wall      69 ms  cpu     136 ms  peak     44 MB
+S-numpy    new stats        wall      67 ms  cpu     140 ms  peak     44 MB
+S-numpy    usage            wall      69 ms  cpu     136 ms  peak     45 MB
+S-mkdocs-material pin stats        wall     739 ms  cpu    1318 ms  peak    236 MB
+S-mkdocs-material pin stats again  wall     695 ms  cpu    1250 ms  peak    227 MB
+S-mkdocs-material new stats        wall     690 ms  cpu    1297 ms  peak    232 MB
+S-mkdocs-material usage            wall     705 ms  cpu    1296 ms  peak    234 MB
+S-scipy    pin stats        wall     129 ms  cpu     265 ms  peak     63 MB
+S-scipy    pin stats again  wall     123 ms  cpu     260 ms  peak     63 MB
+S-scipy    new stats        wall     116 ms  cpu     244 ms  peak     64 MB
+S-scipy    usage            wall     123 ms  cpu     244 ms  peak     65 MB
+obj300k    pin stats        wall    5045 ms  cpu    7842 ms  peak    953 MB
+obj300k    pin stats again  wall    4906 ms  cpu    7464 ms  peak    947 MB
+obj300k    new stats        wall    4776 ms  cpu    7260 ms  peak    951 MB
+obj300k    usage            wall    5091 ms  cpu    7855 ms  peak   1002 MB

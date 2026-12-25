@@ -21,7 +21,8 @@ D = [
     ("uploads counted as current", "bucket, bucket, key}), usagePending)", "bucket, bucket, key}), usageCurrent)"),
     ("damage not reported", "Complete: rr.OK()", "Complete: true"),
     ("the own view gives charges", "\t\tif charges {\n\t\t\trow.Excl", "\t\tif true {\n\t\t\trow.Excl"),
-    ("files with several names counted twice, directories not", "if n = st.Blocks * 512; !e.IsDir()", "if n = st.Blocks * 512; e.IsDir() {\n\t\t\t\tn = 0\n\t\t\t} else if"),
+    ("directories not counted", "if n = st.Blocks * 512; !e.IsDir() && st.Nlink > 1 {", "if n = st.Blocks * 512; e.IsDir() {\n\t\t\t\tn = 0\n\t\t\t} else if st.Nlink > 1 {"),
+    ("files counted under each of their names", "\t\t\t\tif seen[st.Ino] {", "\t\t\t\tif false {"),
 ]
 def one(d):
     name, a, b = d

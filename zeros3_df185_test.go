@@ -142,8 +142,9 @@ func df185Allocated(t testing.TB, dir string) (n int64) {
 	return n
 }
 
-// df185Coding divides each pack's reference: the live records' part of it by length, among those that are programs over it.
-func df185Coding(t testing.TB, s *Store, rr reachabilityResult, reach map[[32]byte]map[string]int) map[string]float64 {
+// df185Coding divides each pack's reference: the live records' part of it by length, among those that are programs over it. What
+// chunks have is returned by owner, what all manifests have in one sum.
+func df185Coding(t testing.TB, s *Store, rr reachabilityResult, reach map[[32]byte]map[string]int) (out map[string]float64, manifests float64) {
 	st := s.packSnap()
 	live, users := map[int32]float64{}, map[int32]float64{}
 	for _, tbl := range []*digestTable{rr.tbl, rr.manTbl} {
@@ -170,7 +171,12 @@ func df185Coding(t testing.TB, s *Store, rr reachabilityResult, reach map[[32]by
 		}
 		part[i] *= live[i] / float64(p.logical-p.dictBytes)
 	}
-	out := map[string]float64{}
+	for _, sum := range rr.manTbl.keys {
+		if loc, ok := st.lookup(sum); ok && loc.codec == packCodecRel2 {
+			manifests += part[loc.pack] * float64(loc.logical) / users[loc.pack]
+		}
+	}
+	out = map[string]float64{}
 	for sum, owners := range reach {
 		if loc, ok := st.lookup(sum); ok && loc.codec == packCodecRel2 {
 			for o := range owners {
@@ -178,14 +184,16 @@ func df185Coding(t testing.TB, s *Store, rr reachabilityResult, reach map[[32]by
 			}
 		}
 	}
-	return out
+	return out, manifests
 }
 
 // df185Users counts the live records of a pack that are coded against its reference.
 func df185Users(st *packState, rr reachabilityResult, pack int32) (n int) {
-	for _, sum := range rr.tbl.keys {
-		if loc, ok := st.lookup(sum); ok && loc.pack == pack && isRelRecord(loc.codec) {
-			n++
+	for _, tbl := range []*digestTable{rr.tbl, rr.manTbl} {
+		for _, sum := range tbl.keys {
+			if loc, ok := st.lookup(sum); ok && loc.pack == pack && isRelRecord(loc.codec) {
+				n++
+			}
 		}
 	}
 	return n
@@ -259,11 +267,11 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 			charged[o] += float64(b.Unique) / float64(len(owners))
 		}
 	}
-	coding := df185Coding(t, s, rr, reach)
+	coding, manifests := df185Coding(t, s, rr, reach)
 	var sum UsageBytes
 	for _, o := range r.Owners {
-		if d := float64(o.Total.Referenced.Coding) - coding[o.Owner]; d > float64(len(reach)) || d < -float64(len(reach)) {
-			t.Fatalf("%s has %d bytes of references, the oracle says %f", o.Owner, o.Total.Referenced.Coding, coding[o.Owner])
+		if d := float64(o.Total.Referenced.Coding) - coding[o.Owner]; d > float64(len(reach))+manifests || d < -float64(len(reach)) {
+			t.Fatalf("%s has %d bytes of references, the oracle says %f, and %f for manifests", o.Owner, o.Total.Referenced.Coding, coding[o.Owner], manifests)
 		}
 		w := want[o.Owner]
 		if w == nil {
@@ -653,6 +661,7 @@ func TestDF185Coding(t *testing.T) {
 		path := s.chunkPath(sha256Sum(b))
 		mustOK(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		mustOK(t, os.WriteFile(path, b, 0o644))
+		mustOK(t, os.Link(path, filepath.Join(s.root, "tmp", filepath.Base(path)))) // under its first name only
 	}
 	r := df185Check(t, s, nil)
 	if r.Records != now.Records || df185Line(r, usageLineDead)-df185Line(now, usageLineDead) < int64(len(copied)) || df185Line(r, usageLineUnrooted) != 4096 {
