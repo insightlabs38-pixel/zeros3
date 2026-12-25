@@ -1,0 +1,1 @@
+Exact read-only owner baseline DF188–191; source and report SHA pinned separately. All files fetched through GitHub connector; engine blob and each report independently verified. Owner reports fast clean, one preexisting authority failure in TestDF152ArchivePlan; not clean qualification. Existing independent DF187 patches not rebased or consolidated.

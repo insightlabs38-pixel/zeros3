@@ -1,0 +1,4 @@
+PASS actual DF191 healthy strict unchanged-since directory scope witness. 8192 native current keys +8192 retained; exact full state SHA oracle. Empty suffix median .018 vs28.144ms /4328 vs11,973,424B allocation; 64 similarly named neighbor writes .095 vs30.815ms /42,240 vs11,973,424B; 1024 neighbor .711 vs27.435ms /675,120 vs11,973,424B; actual neighbor multipart move .749 vs26.634ms /770,888B; crossing into scope correctly invalidates .835 vs29.655ms /858,992 vs11,982,672B. Three repetitions, native deep. This is strict no relevant change since pinned cut, not generic history-state equality after ABA, no actual native admission/transaction condition, no network/API. Existing transactionParts exact replay, fold/unknown/incomplete fallback retained.
+
+
+Exact original historical artifact sha256: 89697e272f33a1eac8ff4cc96b2c95abd11b464071730554d9c344d79ec53b98. Independent study or checkpoint; not a cumulative patch.

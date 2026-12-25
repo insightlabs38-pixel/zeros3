@@ -1,0 +1,4 @@
+PASS actual DF191 immutable namespace capture across native transaction journal frames. Native 192-key prefix move plus delete and fresh put plus ordinary write produced 14 transaction parts, 386 complete emitted ordinary changes, 387 distinct source/destination/other dirty keys. No changes emitted from incomplete transaction before final part. Captured 582 current/history root identities/digests exactly equal earlier native scopeNow; later transaction/writes and namespace swap gave598 different roots. Native deep passed. Log's 20.419ms label includes projection, comparison and independent deep (not seek-only measurement). Test-only no snapshot/upload/typed/cursor admission claim. Original unavailable test PutObject shim compile failure saved; direct native ingest/commit fixed it.
+
+
+Exact original historical artifact sha256: e9a1d41ab21c6b7db8fd88dbfcc66b30abf09b9c61f2e671d5a9936207aaf21f. Independent study or checkpoint; not a cumulative patch.

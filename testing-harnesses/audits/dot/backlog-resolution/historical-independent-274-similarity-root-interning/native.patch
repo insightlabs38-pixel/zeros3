@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145031,18 +145031,83 @@
+ 	return n
+ }
+ 
++// similarityRootOverlap samples exact unchanged entries in consecutive
++// same-scope snapshots. This only decides whether an optimization is
++// worthwhile; it does not establish or replace any manifest proof.
++func similarityRootOverlap(snaps []snapshotDescriptorV1) bool {
++	if len(snaps) < 2 {
++		return false
++	}
++	for i := 1; i < min(len(snaps), 5); i++ {
++		a, b := &snaps[i-1], &snaps[i]
++		if a.SourceBucket != b.SourceBucket || a.SourcePrefix != b.SourcePrefix || len(a.Entries) < 256 || len(b.Entries) < 256 {
++			continue
++		}
++		same, tested := 0, 0
++		for j := 0; j < len(a.Entries); j += max(1, len(a.Entries)/64) {
++			row := &a.Entries[j]
++			at, ok := slices.BinarySearchFunc(b.Entries, row.Key, func(e snapshotEntryV1, k string) int { return cmp.Compare(e.Key, k) })
++			tested++
++			if ok && b.Entries[at].ManifestUUID == row.ManifestUUID && b.Entries[at].ManifestSHA256 == row.ManifestSHA256 {
++				same++
++			}
++		}
++		if tested >= 32 && same*2 >= tested {
++			return true
++		}
++	}
++	return false
++}
++
++type similarityRootIntern struct {
++	roots *authRoots
++	bySHA map[[32]byte]int
++	limit int
++}
++
++func (r *similarityRootIntern) add(uuid string, sha [32]byte) {
++	if i, ok := r.bySHA[sha]; ok {
++		x := r.roots.refs[i]
++		if uuid == string(r.roots.arena[x.off:x.off+uint32(x.n)]) {
++			return
++		}
++		// A different UUID must never be treated as the same manifest,
++		// even when supplied with an identical digest.
++	} else if len(r.bySHA) < r.limit {
++		r.bySHA[sha] = r.roots.len()
++	}
++	r.roots.add(uuid, sha)
++}
++
+ func (s *Store) authSimilarityRoots(snapshots []snapshotDescriptorV1) (*authRoots, error) {
+ 	roots := &authRoots{}
+ 	if err := s.addNamespaceRoots(roots); err != nil {
+ 		return nil, err
+ 	}
++	var intern *similarityRootIntern
++	if similarityRootOverlap(snapshots) {
++		// Namespace roots are already captured; retain their first exact
++		// digest/UUID ordinal and add at most one extra namespace-sized
++		// set of snapshot-only identities, never an unbounded snapshot map.
++		n := roots.len()
++		intern = &similarityRootIntern{roots: roots, bySHA: make(map[[32]byte]int, n), limit: max(256, 2*n)}
++		for i, row := range roots.refs {
++			if _, ok := intern.bySHA[row.sha]; !ok {
++				intern.bySHA[row.sha] = i
++			}
++		}
++	}
+ 	for _, snap := range snapshots {
+ 		for _, entry := range snap.Entries {
+ 			sum, err := decodeHexSHA256(entry.ManifestSHA256)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			roots.add(entry.ManifestUUID, sum)
++			if intern != nil {
++				intern.add(entry.ManifestUUID, sum)
++			} else {
++				roots.add(entry.ManifestUUID, sum)
++			}
+ 		}
+ 	}
+ 	roots.sort()
+@@ -153536,7 +153601,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "31719a653e903bce9b4483dac300eed4a2063744274bd95c1613e514ee6b7d8c"
+ 
+ // END rgProducerSource
+ 

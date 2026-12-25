@@ -1,0 +1,4 @@
+PASS actual exact owner DF187 immutable cut reference. Capture object/history views and exact journal sequence/offset together, then 64 later writes/16 deletes and persisted namespace swap before projecting 128 dirty keys including consecutive absent keys. 384 root identities/digests match old native full census, independently different later live 448 roots. Seek .474ms and 232280 B allocated for this private stage. Native deep pass. Test-only under healthy registered operation, no simultaneous maintenance/prune/snapshot/upload admission or cursor transaction claim, no production patch. DF191 transaction-aware successor 1402 separately under test.
+
+
+Exact original historical artifact sha256: 9cac75cf38ea5af5a1d994b9b03c2565860cee9dea2305ef81166ae9ca3f66a8. Independent study or checkpoint; not a cumulative patch.

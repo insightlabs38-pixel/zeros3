@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47189,6 +47189,53 @@
+ 	metadataDirectiveReplace
+ )
+ 
++// copyDateCondition applies source-side dates to the already captured
++// immutable source revision, never a second source lookup.
++type copyDateCondition struct {
++	modified, unmodified       time.Time
++	hasModified, hasUnmodified bool
++}
++
++func parseCopyDates(h http.Header) (copyDateCondition, error) {
++	var out copyDateCondition
++	for _, v := range []struct {
++		name string
++		dst  *time.Time
++		has  *bool
++	}{
++		{"X-Amz-Copy-Source-If-Modified-Since", &out.modified, &out.hasModified},
++		{"X-Amz-Copy-Source-If-Unmodified-Since", &out.unmodified, &out.hasUnmodified},
++	} {
++		vals := h.Values(v.name)
++		if len(vals) == 0 {
++			continue
++		}
++		if len(vals) != 1 {
++			return copyDateCondition{}, errConditionMalformed
++		}
++		t, err := http.ParseTime(strings.TrimSpace(vals[0]))
++		if err != nil {
++			return copyDateCondition{}, errConditionMalformed
++		}
++		*v.dst = t.UTC()
++		*v.has = true
++	}
++	return out, nil
++}
++func (v copyDateCondition) check(created time.Time, hasMatch, hasNone bool) error {
++	if !v.hasModified && !v.hasUnmodified {
++		return nil
++	}
++	modified := created.UTC().Truncate(time.Second)
++	if !hasMatch && v.hasUnmodified && modified.After(v.unmodified) {
++		return errPreconditionFailed
++	}
++	if !hasNone && v.hasModified && !modified.After(v.modified) {
++		return errPreconditionFailed
++	}
++	return nil
++}
++
+ // CopyObjectRequest describes one validated CopyObject call.
+ type CopyObjectRequest struct {
+ 	SrcBucket, SrcKey string
+@@ -47206,7 +47253,8 @@
+ 	SrcIfMatchETag     string
+ 	SrcIfNoneMatchETag string
+ 
+-	op *operation
++	srcDates copyDateCondition
++	op       *operation
+ }
+ 
+ // CopyObject publishes a new root at (DstBucket,DstKey) that reconstructs
+@@ -47244,6 +47292,9 @@
+ 	if err != nil {
+ 		return nil, manifestV1{}, err
+ 	}
++	if err = req.srcDates.check(srcMan.CreatedAt, req.SrcIfMatchETag != "", req.SrcIfNoneMatchETag != ""); err != nil {
++		return nil, manifestV1{}, err
++	}
+ 	if handled, aerr := s.authAvailable(srcMan); aerr != nil {
+ 		return nil, manifestV1{}, fmt.Errorf("copy: source authoritative body is not available: %w", aerr)
+ 	} else if !handled {
+@@ -47421,6 +47472,11 @@
+ 		}
+ 		req.SrcIfNoneMatchETag = etag
+ 	}
++	req.srcDates, err = parseCopyDates(r.Header)
++	if err != nil {
++		writeS3Error(w, "InvalidArgument", err.Error(), "/"+dstBucket+"/"+dstKey)
++		return
++	}
+ 	if directive == metadataDirectiveReplace {
+ 		contentType := r.Header.Get("Content-Type")
+ 		if contentType == "" {
+@@ -49404,11 +49460,10 @@
+ 		writeGetObjectError(w, srcBucket, srcKey, err)
+ 		return
+ 	}
+-	for _, header := range []string{"X-Amz-Copy-Source-If-Unmodified-Since", "X-Amz-Copy-Source-If-Modified-Since"} {
+-		if r.Header.Get(header) != "" {
+-			writeS3Error(w, "NotImplemented", "date-based copy preconditions are unsupported", resource)
+-			return
+-		}
++	dates, err := parseCopyDates(r.Header)
++	if err != nil {
++		writeS3Error(w, "InvalidArgument", err.Error(), resource)
++		return
+ 	}
+ 	conditionRequest := r.Clone(r.Context())
+ 	conditionRequest.Header = make(http.Header)
+@@ -49423,6 +49478,10 @@
+ 		writeS3Error(w, "PreconditionFailed", "copy source precondition failed", resource)
+ 		return
+ 	}
++	if err = dates.check(man.man.CreatedAt, cond.ifMatchETag != "", cond.ifNoneMatchETag != ""); err != nil {
++		writeS3Error(w, "PreconditionFailed", "copy source precondition failed", resource)
++		return
++	}
+ 	rng := byteRange{start: 0, end: entry.size - 1}
+ 	if raw := r.Header.Get("X-Amz-Copy-Source-Range"); raw != "" {
+ 		bounds := strings.Split(strings.TrimPrefix(raw, "bytes="), "-")
+@@ -153536,7 +153595,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "b5fb464a67a1ae66d1bb8eb1978e8b12ea095fbeeb721e797d0c4e001b79f5c0"
+ 
+ // END rgProducerSource
+ 

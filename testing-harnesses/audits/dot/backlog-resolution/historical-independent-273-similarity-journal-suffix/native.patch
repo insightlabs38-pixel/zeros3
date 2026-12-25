@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145389,11 +145389,17 @@
+ 		case recordTypePutObjectRootV2:
+ 			var p journalPutPayloadV2
+ 			if journalIsBinPut(r.payload) {
+-				sum, err := decodeJournalBinPut(r.payload, &p)
++				// The full compact decoder validates the previous root too.
++				// This suffix projection needs neither predecessor text
++				// nor a hex encode/decode round trip for the new digest.
++				var previous journalArchivedVersionPayload
++				var previousSHA [32]byte
++				sum, _, err := decodeJournalBinPutTo(r.payload, &p, &previous, &previousSHA, nil, nil)
+ 				if err != nil {
+ 					return err
+ 				}
+-				p.ManifestSHA256 = hex.EncodeToString(sum[:])
++				roots.add(p.ManifestUUID, sum)
++				return nil
+ 			} else if err := json.Unmarshal(r.payload, &p); err != nil {
+ 				return err
+ 			}
+@@ -153536,7 +153542,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "653fdc481d5a48c139b9c5fa123ecda6ea89dbb6d08d3e8608cde591fff034a7"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46517,6 +46517,20 @@
+ 	}
+ }
+ 
++// headRangeLength implements the S3 metadata-only single-range
++// behavior while retaining the existing unsupported-range handling.
++func headRangeLength(r *http.Request, size int64) (int64, bool) {
++	if raw := r.Header.Get("Range"); raw != "" {
++		rng, present, satisfiable := parseRangeSpec(raw, size)
++		if present {
++			if !satisfiable {
++				return 0, false
++			}
++			return rng.end - rng.start + 1, true
++		}
++	}
++	return size, true
++}
+ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, bucket, key string) {
+ 	cond, err := parseGetCondition(r)
+ 	if err != nil {
+@@ -46532,10 +46546,19 @@
+ 		}
+ 		var man *servedManifest
+ 		if man, err = srv.store.servedManifest(entry.manifestUUID, entry.manifestSHA256); err == nil {
+-			writeObjectHeaders(w, entry, man.man)
+ 			if outcome == getConditionNotModified {
++				writeObjectHeaders(w, entry, man.man)
+ 				w.WriteHeader(http.StatusNotModified)
+ 			} else {
++				n, ok := headRangeLength(r, entry.size)
++				if !ok {
++					writeS3ErrorStatusOnly(w, "InvalidRange")
++					return
++				}
++				writeObjectHeaders(w, entry, man.man)
++				if n != entry.size {
++					w.Header().Set("Content-Length", strconv.FormatInt(n, 10))
++				}
+ 				w.WriteHeader(http.StatusOK)
+ 			}
+ 			return
+@@ -218927,10 +218950,20 @@
+ 		return
+ 	}
+ 	head := manifestV1{CreatedAt: info.Mtime}
+-	if outcome == getConditionNotModified || r.Method == http.MethodHead {
++	if outcome == getConditionNotModified {
++		writeObjectHeaders(w, entry, head)
++		w.WriteHeader(http.StatusNotModified)
++		return
++	}
++	if r.Method == http.MethodHead {
++		n, ok := headRangeLength(r, entry.size)
++		if !ok {
++			fail("InvalidRange", "the requested range is not satisfiable")
++			return
++		}
+ 		writeObjectHeaders(w, entry, head)
+-		if outcome == getConditionNotModified {
+-			w.WriteHeader(http.StatusNotModified)
++		if n != entry.size {
++			w.Header().Set("Content-Length", strconv.FormatInt(n, 10))
+ 		}
+ 		return
+ 	}

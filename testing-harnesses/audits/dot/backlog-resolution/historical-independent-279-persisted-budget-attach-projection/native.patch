@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32142,6 +32142,42 @@
+ 	return dst
+ }
+ 
++// namespaceObjectSize reads only accounting size while validating the same
++// complete row framing, dictionary references and identity lengths.
++func namespaceObjectSize(payload []byte, strs []string) (int64, error) {
++	r := nsReader{b: payload, strs: strs}
++	r.skipRef()
++	fl := r.take(1)
++	if r.err != nil {
++		return 0, r.err
++	}
++	r.take(sha256.Size)
++	size := int64(r.uv())
++	r.uv()
++	if fl[0]&nsFlagUUID != 0 {
++		r.take(16)
++	} else {
++		r.lenBytes()
++	}
++	if fl[0]&nsFlagETag != 0 {
++		r.take(16)
++	} else {
++		r.lenBytes()
++	}
++	if r.err != nil || len(r.b) != 0 || size < 0 {
++		return 0, errNSCorrupt
++	}
++	return size, nil
++}
++
++// namespaceHistorySize uses the full row scanner (including exact legacy
++// time errors) without constructing retained-version objects or strings.
++func namespaceHistorySize(payload []byte, strs []string) (int64, error) {
++	var total int64
++	_, _, err := scanNamespaceHistoryProjected(payload, nil, strs, nil, "", false, true, &total)
++	return total, err
++}
++
+ // objectRoot extracts the manifest UUID and digest of an object row without
+ // decoding the rest, validating it as decodeObject would. The UUID is appended
+ // to dst. strs is the generation's dictionary.
+@@ -32177,6 +32213,10 @@
+ // scanNamespaceHistory validates each row's framing. The point path retains
+ // one encoded row rather than allocating strings or objects for every row.
+ func scanNamespaceHistory(payload, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte), wanted string, point, exactErrors bool) ([]byte, nsHistoryPointMatch, error) {
++	return scanNamespaceHistoryProjected(payload, scratch, strs, fn, wanted, point, exactErrors, nil)
++}
++
++func scanNamespaceHistoryProjected(payload, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte), wanted string, point, exactErrors bool, total *int64) ([]byte, nsHistoryPointMatch, error) {
+ 	var result nsHistoryPointMatch
+ 	var previousSeq uint64
+ 	var wantedUUID [16]byte
+@@ -32217,12 +32257,16 @@
+ 		r.skipRef()
+ 		var sha [32]byte
+ 		copy(sha[:], r.take(sha256.Size))
+-		if int64(r.uv()) < 0 {
++		size := int64(r.uv())
++		if size < 0 {
+ 			r.fail()
+ 		}
++		if total != nil {
++			*total += size
++		}
+ 		var version []byte
+ 		packed := flags&nsFlagUUID != 0
+-		if point {
++		if point || total != nil {
+ 			if packed {
+ 				version = r.take(16)
+ 			} else {
+@@ -153536,7 +153580,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "da68dd363cba93cee42de01bd6bba28a6a9d6f21f5b97b9f486d247dd565cba1"
+ 
+ // END rgProducerSource
+ 
+@@ -232592,11 +232636,15 @@
+ // sum fills t from the namespace and puts it in force.
+ func (b *budgets) sum(t *budgetTable) error {
+ 	s := b.s
++	var strs []string
+ 	objs, hist, release, err := func() (objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry], release func(), err error) {
+ 		s.commitMu.Lock()
+ 		defer s.commitMu.Unlock()
+ 		s.mu.Lock()
+ 		defer s.mu.Unlock()
++		if s.ns.gen != nil {
++			strs = s.ns.gen.strs
++		}
+ 		objs, relObjs, err := s.nsObjectView("")
+ 		if err != nil {
+ 			return nil, nil, nil, err
+@@ -232633,24 +232681,34 @@
+ 		}
+ 	}
+ 	for objs.next() {
+-		e, err := objs.value()
++		var n int64
++		var err error
++		if objs.from >= 0 {
++			n = objs.val.size
++		} else {
++			n, err = namespaceObjectSize(objs.payload, strs)
++		}
+ 		if err != nil {
+ 			return s.nsFailed(err)
+ 		}
+-		add(objs.key, budgetVec{budBytes: e.size, budObjects: 1, budRetained: e.size})
++		add(objs.key, budgetVec{budBytes: n, budObjects: 1, budRetained: n})
+ 	}
+ 	if objs.err != nil {
+ 		return s.nsFailed(objs.err)
+ 	}
+ 	for hist.next() {
+-		list, err := hist.value()
++		var n int64
++		var err error
++		if hist.from >= 0 {
++			for _, e := range hist.val {
++				n += e.size
++			}
++		} else {
++			n, err = namespaceHistorySize(hist.payload, strs)
++		}
+ 		if err != nil {
+ 			return s.nsFailed(err)
+ 		}
+-		n := int64(0)
+-		for _, e := range list {
+-			n += e.size
+-		}
+ 		add(hist.key, budgetVec{budRetained: n})
+ 	}
+ 	if hist.err != nil {

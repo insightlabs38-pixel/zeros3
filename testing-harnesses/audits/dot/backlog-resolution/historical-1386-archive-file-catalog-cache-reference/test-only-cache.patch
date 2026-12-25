@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101614,10 +101614,16 @@
+ 
+ const archiveFileCatalogRefs = "file-catalog-refs"
+ 
++// Test-only instrumentation for the bounded exact base descriptor cache.
++var archiveCatalogCacheLimit1386 int64
++var archiveCatalogCacheCharged1386 int64
++var archiveCatalogCacheHits1386 int
++
+ type archiveCatalogBaseFile struct {
+ 	a    *archiveFile
+ 	slot uint8 // 1-based sorted base ID in target header
+ 	line uint64
++ cached *archiveFileLine
+ }
+ 
+ type archiveCatalogFileRefLine struct {
+@@ -101660,6 +101666,7 @@
+ 		p.fileBases[f.sha] = archiveCatalogBaseFile{}
+ 	}
+ 	left := len(p.fileBases)
++ archiveCatalogCacheCharged1386,archiveCatalogCacheHits1386=0,0
+ 	order := make([]int, len(p.baseNum))
+ 	for i := range order {
+ 		order[i] = i
+@@ -101714,7 +101721,20 @@
+ 				continue
+ 			}
+ 			if want, exists := p.fileBases[sha]; exists && want.a == nil {
+-				p.fileBases[sha] = archiveCatalogBaseFile{a, p.baseNum[i], j}
++				entry:=archiveCatalogBaseFile{a:a,slot:p.baseNum[i],line:j}
++                if archiveCatalogCacheCharged1386 < archiveCatalogCacheLimit1386 {
++                    var full archiveFileLine
++                    if json.Unmarshal(raw,&full)==nil && full.T=="file" && full.N==int(j) {
++                        // Retain only exact fields needed by the original comparison.
++                        full.Parts=nil
++                        charge:=int64(256+len(full.T)+len(full.SHA)+len(full.ETag)+len(full.Type)+cap(full.Meta)*32)
++                        for _,kv:=range full.Meta{charge+=int64(len(kv[0])+len(kv[1]))}
++                        if charge<=archiveCatalogCacheLimit1386-archiveCatalogCacheCharged1386{
++                          entry.cached=&full;archiveCatalogCacheCharged1386+=charge
++                        }
++                    }
++                }
++                p.fileBases[sha] = entry
+ 				left--
+ 				if left == 0 {
+ 					break
+@@ -101734,16 +101754,12 @@
+ 		p.line(l)
+ 		return
+ 	}
+-	raw, err := b.a.line(b.line)
+-	if err != nil {
+-		p.line(l)
+-		return
+-	}
+ 	var old archiveFileLine
+-	if json.Unmarshal(raw, &old) != nil || old.T != "file" || old.N != int(b.line) {
+-		p.line(l)
+-		return
+-	}
++    if b.cached!=nil {old=*b.cached;archiveCatalogCacheHits1386++} else {
++       raw,err:=b.a.line(b.line)
++       if err!=nil{p.line(l);return}
++       if json.Unmarshal(raw,&old)!=nil||old.T!="file"||old.N!=int(b.line){p.line(l);return}
++    }
+ 	if have, n, ok := b.a.fileManifestRecord(old.Record); !ok || have != sha || n != length {
+ 		p.line(l)
+ 		return

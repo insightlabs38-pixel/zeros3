@@ -1,0 +1,5 @@
+# Transparent portable record-table projection calibration (1389)
+Model only, not an actual native archive. Authentic exact DF187 8,393,282 source bytes sliced into 131,072 SHA rows at actual 40-byte archive-record geometry (130,848 distinct digests, 5.24 MB input table). Stock full Python digest→ordinal map vs target-interest scan preserving exact last-occurrence semantics and missing control. 5 repetitions of timing and separate tracemalloc panel, 17.93 MB full index resident vs 321 B / 2.18 KB / 34.10 KB / 544.73 KB for 2/17/257/4,097 query keys. Small-query model median22.86–26.40ms vs34.89–43.90ms; 65,537 query keys regressed49.65ms vs36.39ms, large native query should fall back. Input table memory excluded, full catalog and native body absent; do not claim whole archive RSS/speed. Actual native incremental selected-file successor1390 separately queued.
+
+
+Exact original historical artifact sha256: f9eb6a39677cd34994ef234fd940d166bd3e6a65a89ae61e4208ed45aad347d6. Independent study or checkpoint; not a cumulative patch.

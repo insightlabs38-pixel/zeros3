@@ -1,0 +1,4 @@
+PASS actual native DF191 16384-key move,145 journal transaction parts,2,371,690B payload,32,768 emitted ordinary rows. Exact stream SHA/seq/type/length and count stock vs scratch spool, no early emission, incomplete cleanup, native deep. Stock median10.451ms and7,919,968B cumulative alloc; private spool13.477ms,7,949,104B,2,373,430B disposable writes. Candidate avoids retained entire cloned parts by replaying one staged payload at a time, but preloaded actual reference inputs remain outside measured stage, no actual whole-process peak reduction claim. Hold as severe-memory-pressure reference, not default. 1420 independent two actual authoritative journal reads plus exact per-part witness may remove temporary writes, no production claim.
+
+
+Exact original historical artifact sha256: c3eb6eb9dc3cbc6ff1f680b04f2feb8806d38cdc6a20930b1c55cd251a721347. Independent study or checkpoint; not a cumulative patch.

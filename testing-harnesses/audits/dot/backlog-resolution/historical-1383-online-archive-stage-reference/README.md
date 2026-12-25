@@ -1,0 +1,5 @@
+# Actual local bounded archive-stage reference (1383)
+DF187-I1 test-only staged stream under caller-reserved cap, exact byte count and complete SHA, fsync closed private temp file, no native publication on rejected truncated/canceled/over-reservation inputs. Actual 422,400-byte native archive (1,536 records, retained history and snapshot), bounded stage 0.353 ms then ordinary native independently verified import ~59.85 ms on open healthy target concurrent with 128 untouched neighboring ordinary writes. Exact current and retained native version identities and source/target deep pass. One small local panel, no large network performance claim, production online endpoint absent. Native import is not atomic across roots; future same-scope conflicts/budget partial continuation test1394 complements this, no claim yet about authorization, simultaneous GC or power durability.
+
+
+Exact original historical artifact sha256: 1623265c803504d9d08f6954c0aa23637381c50bce4ce498e6cd2e42f0797b0c. Independent study or checkpoint; not a cumulative patch.

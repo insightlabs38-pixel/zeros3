@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104170,6 +104170,15 @@
+ 		return nil, errors.New("archive: not an archive among the files; use `zeros3 bundle inspect -verify` for bundles")
+ 	}
+ 	var out []ArchiveStats
++	// Resolve named archive identities once, preserving the first-copy
++	// semantics of the former linear search.
++	byID := make(map[string]*archiveFile, len(all))
++	for _, a := range all {
++		id := hex.EncodeToString(a.id[:])
++		if byID[id] == nil {
++			byID[id] = a
++		}
++	}
+ 	workers := min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)
+ 	for _, a := range all {
+ 		catalog := sha256.New()
+@@ -104194,9 +104203,16 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		base := make([]*archiveFile, len(a.hdr.Bases))
++		for i, id := range a.hdr.Bases {
++			base[i] = byID[id]
++			if base[i] == nil {
++				return nil, archErr("%s: external base is absent", a.name)
++			}
++		}
+ 		for i := int(a.hdr.Records); i < int(a.hdr.Records+a.hdr.External); i++ {
+ 			r := a.rec(i)
+-			b := all[slices.IndexFunc(all, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == a.hdr.Bases[r[37]-1] })]
++			b := base[int(r[37])-1]
+ 			if k, ok := b.find((*[32]byte)(r)); !ok || b.recLen(k) != a.recLen(i) {
+ 				return nil, archErr("%s: external record %x is not in its base", a.name, r[:32])
+ 			}

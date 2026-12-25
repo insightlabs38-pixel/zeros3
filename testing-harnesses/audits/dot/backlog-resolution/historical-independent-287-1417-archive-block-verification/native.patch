@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104176,7 +104176,15 @@
+ 		err := archiveOrdered(len(a.rows), workers, 2*workers, func(_, i int) ([]byte, error) {
+ 			r := &a.rows[i]
+ 			if r.typ == archMemberBlock {
+-				b := slices.IndexFunc(a.blocks, func(x archiveRow) bool { return x.off == r.off })
++				// openArchive validated unique, contiguous first-record
++				// ordinals and arranged blocks in that order. Resolve the
++				// physical row without a linear scan of every other block.
++				b, ok := slices.BinarySearchFunc(a.blocks, r.first, func(x archiveRow, first uint64) int {
++					return cmp.Compare(x.first, first)
++				})
++				if !ok || a.blocks[b] != *r {
++					return nil, archErr("%s: block index disagrees with member", a.name)
++				}
+ 				data, offs, err := a.decode(b)
+ 				for k := 0; err == nil && k < int(r.count); k++ {
+ 					if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(r.first)+k)) {
+@@ -154500,7 +154508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "4b7cf8621c0ffbc35467e9f6fd43c0ce8ee7bfd10f530eeb460636100134b3df"
+ 
+ // END rgProducerSource
+ 

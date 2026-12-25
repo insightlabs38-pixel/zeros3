@@ -1,0 +1,4 @@
+PASS actual native DF191 ordinary manifest, volume gen1/2 and tree gen1/2 descriptors, verified source identity and native deep. Detached private pointer prototype: 21 actual SIGKILL process cuts at 7 stages×3. Before kill and after reopen, every visible head exactly prior generation for cuts1–5 or new at cuts6–7, all typed/ordinary descriptor ID/hash exact. Private serial writer, fsync staged files and directory then head rename; no native multi-root state, closure publication, concurrent writers or true power loss claim. Existing native root files and journal still separate; production needs explicit format/root reader/recovery/owner/GC/budget integration.
+
+
+Exact original historical artifact sha256: d371f54e4e34c45c5493af841c69f5a3af43975af0ec4fce8f0699a7e810bfb0. Independent study or checkpoint; not a cumulative patch.

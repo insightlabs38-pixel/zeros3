@@ -1,0 +1,4 @@
+Actual exact DF187 scope diagnostic using 4 native buckets and 12,288 roots including current/history/snapshots; 5,813 distinct logical content digests, 33,199,320 logical union bytes. All 15 scope combinations checked against exact native unique oracles. Across 16 deterministic seeds, ordinary 1/16 sampling relative MAE 21.36%, p95 51.70%; preserving records >=64KiB exactly at 1/16 smaller-row sample improves to MAE 9.54%, p95 25.53%, worst 61.83%, 510 sampled vs 5813 full, modeled 24,477 vs 279,024 bytes. At 1/64 and 1/256 error rises. Explicit diagnostics only, not quota, physical reclamation, GC or admission authority. No production code accepted.
+
+
+Exact original historical artifact sha256: 7da48329b54963cbd9a881b6c505ec7ddd815add3c314bab0ce191b1fae1f235. Independent study or checkpoint; not a cumulative patch.

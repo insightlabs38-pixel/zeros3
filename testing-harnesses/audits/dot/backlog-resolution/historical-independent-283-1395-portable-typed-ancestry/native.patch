@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104304,6 +104304,12 @@
+                 if old[1].get("descriptor_sha256") != r.get("descriptor_sha256"):
+                     raise ValueError("snapshot identity differs between archives")
+                 continue
++            if old is not None and old[1]["kind"] == r["kind"] in ("tree", "volume"):
++                # The native view retains the first immutable generation.
++                # Compare exact record identity before ignoring a repeat.
++                if old[0].rec(old[1]["record"])[:3] != a.rec(r["record"])[:3]:
++                    raise ValueError("typed root identity differs between archives")
++                continue
+             roots[k] = (a, r)
+         selected = None
+         while need is not None:
+@@ -153557,7 +153563,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2cc40a5de695d51a2986d731a746f03bb46bd74f507bc2e62200ebe8e719f00"
++const rgProducerSource = "aae5076db291cc36312787ab3faf601f0f54491f9bb33ce1bbad14545ae14d36"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104176,7 +104176,15 @@
+ 		err := archiveOrdered(len(a.rows), workers, 2*workers, func(_, i int) ([]byte, error) {
+ 			r := &a.rows[i]
+ 			if r.typ == archMemberBlock {
+-				b := slices.IndexFunc(a.blocks, func(x archiveRow) bool { return x.off == r.off })
++				// openArchive validated unique, contiguous first-record
++				// ordinals and arranged blocks in that order. Resolve the
++				// physical row without a linear scan of every other block.
++				b, ok := slices.BinarySearchFunc(a.blocks, r.first, func(x archiveRow, first uint64) int {
++					return cmp.Compare(x.first, first)
++				})
++				if !ok || a.blocks[b] != *r {
++					return nil, archErr("%s: block index disagrees with member", a.name)
++				}
+ 				data, offs, err := a.decode(b)
+ 				for k := 0; err == nil && k < int(r.count); k++ {
+ 					if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(r.first)+k)) {

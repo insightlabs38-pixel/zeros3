@@ -1,0 +1,4 @@
+Test-only selected record query-interest lookup against #276 baseline, actual native 16,384 source-slice objects and 4 MiB selected alias; base32817 records, target1, 48 external selected records. Both portable selected output checksums and full verify pass. Median old wall233.1ms, candidate261.2ms, candidate outlier827.9ms; measured Python self ru_maxrss154–181MiB both arms (likely noisy/inherited high-water; does not isolate dictionary savings). No whole-process RSS reduction or reliable speed gain, held. Original missing external time tool failure preserved and replaced with same Python self receipt for both variants. A future benchmark may use fresh small-parent exec and Python-specific allocation metrics, only if practical full-stage profile warrants it.
+
+
+Exact original historical artifact sha256: c7acb60d3ec59a5f6113cd11843aaccd81db51ef48d5640e1343bf29824d7a4c. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,4 @@
+PASS actual DF191 native catalogue equality reference, 8192 current keys. Unchanged .071ms/21,096B vs full2.391ms/4.760MB; neighbor128 .081 vs1.665ms same allocation; actual move out rejects .099ms, move back exact current state succeeds despite history change .067ms/54,136B vs full1.482ms/4.760MB. 64 overwrites reject .146ms/65,312B vs full1.499ms/4.760MB. After newer snapshot changes tracked base, old snapshot properly falls back, reference median9.34ms/8.583MB vs full current-only scan1.995ms/4.760MB (full snapshot decoding charged in fallback). Complete independent native snapshot/current entries oracle and deep. No actual transaction predicate, no generic history equality, and current ephemeral tracking must be proven complete across owner/bucket, lifecycle and concurrency before production.
+
+
+Exact original historical artifact sha256: 598d98dc2b30dfd96d1da201e0c0ab2b9a6b8349d5fd2b85d54be6b32d808a15. Independent study or checkpoint; not a cumulative patch.

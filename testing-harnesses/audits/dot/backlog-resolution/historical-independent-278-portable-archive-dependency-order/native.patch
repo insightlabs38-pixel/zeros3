@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104275,16 +104275,29 @@
+         a, n = self.number(a, n)
+         return a.record(n)
+ 
+-    def order(self):  # bases first
+-        out = []
+-
+-        def add(a):
+-            for b in a.head["bases"]:
+-                add(self.by_id[b])
+-            if a not in out:
+-                out.append(a)
+-        for a in self.all:
+-            add(a)
++    def order(self):  # base-first deterministic order, each dependency once
++        out, done, active = [], set(), set()
++        for root in self.all:
++            if root in done:
++                continue
++            active.add(root)
++            stack = [(root, 0)]
++            while stack:
++                a, i = stack[-1]
++                if i == len(a.head["bases"]):
++                    stack.pop()
++                    active.remove(a)
++                    done.add(a)
++                    out.append(a)
++                    continue
++                stack[-1] = (a, i + 1)
++                b = self.by_id[a.head["bases"][i]]
++                if b in done:
++                    continue
++                if b in active:
++                    raise ValueError("archive dependency order is inconsistent")
++                active.add(b)
++                stack.append((b, 0))
+         return out
+ 
+     def roots(self):
+@@ -153536,7 +153549,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "e23dc0acf27474e0511919b1022366633b191de4c96481765a65b1f3194ab263"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,5 @@
+# Exact term-ordinal cache continuation (1372)
+Reference only. Actual nine verified native DF179/183/187 and authentic Go compiler SSA source documents, 32.11 MB logical / 21.72 MB unique content, 235 native distinct chunks. Every arm matches 46,753 distinct terms and exact per-document membership with independent direct global tokenizer. Transient global exact term ordinals, per-chunk unique term IDs and generation-mark scratch; no persistent index or native production change. 1 MiB and above gives 134 cache hits, 235 misses, candidate charged 1.05–1.46 MB. Direct median 204.70 ms /10.55 MB allocated; 1 MiB median 266.04 ms /14.34 MB; 4 MiB median 182.64 ms but severe 970ms noise; 8 MiB median 188.70 ms/14.36 MB. A weak CPU benefit at wide caps is not reliable, and allocation increases 36%. Smaller budget and disabled controls provided; hold rather than promote.
+
+
+Exact original historical artifact sha256: abea944dd7f76e35bcbfcf39128ca440fa99b0fd7eb10feeac0de786ae387beb. Independent study or checkpoint; not a cumulative patch.

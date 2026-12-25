@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104304,6 +104304,12 @@
+                 if old[1].get("descriptor_sha256") != r.get("descriptor_sha256"):
+                     raise ValueError("snapshot identity differs between archives")
+                 continue
++            if old is not None and old[1]["kind"] == r["kind"] in ("tree", "volume"):
++                # The native view retains the first immutable generation.
++                # Compare exact record identity before ignoring a repeat.
++                if old[0].rec(old[1]["record"])[:3] != a.rec(r["record"])[:3]:
++                    raise ValueError("typed root identity differs between archives")
++                continue
+             roots[k] = (a, r)
+         selected = None
+         while need is not None:

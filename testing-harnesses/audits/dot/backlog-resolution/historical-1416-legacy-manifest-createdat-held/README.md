@@ -1,0 +1,4 @@
+PASS actual DF191 forced legacy JSON ordinary manifests with verified real owner source bodies repeat1/8/32 (8.50/68.0/272.0MB logical,89/705/2817 native chunks; manifests8754/66260/263420B). All exact CreatedAt, malformed/unknown/duplicate/null/type error-presence controls, native deep. Eight decode medians stock→candidate .431→.974ms, 2.637→4.283ms, 8.990→20.800ms. Large cumulative allocation2.295→.997MB (-56.5%) but slower every size; small allocation74→109KB. Held, no signed LIST or RSS benefit claim, no production parser or format change. Modern binary already has exact lightweight path, legacy narrow and not worth default slowdown.
+
+
+Exact original historical artifact sha256: ee9bed1f5fab715b0f90caba17ecf19d4d5cb564cff48eb46687bd6c7746dc71. Independent study or checkpoint; not a cumulative patch.

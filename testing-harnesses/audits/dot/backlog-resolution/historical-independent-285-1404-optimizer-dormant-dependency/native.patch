@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -147748,22 +147748,23 @@
+ }
+ 
+ type rgNode struct {
+-	sha      [32]byte
+-	size     int64
+-	obj      *authObj // nil: a record no live manifest in scope names
+-	cur      *authRecord
+-	live     bool
+-	fixed    bool // out of scope: only its current form
+-	newest   bool // newest version of its key (stays CDC under the default order)
+-	extDep   int  // smallest depth of a record outside the model that names it as a base (0 = none)
+-	opts     []*rgOpt
+-	curOpt   int32
+-	sk       []uint64
+-	cdcRead  float64
+-	cdcWhole float64
+-	canon    *repCanon // B8: the planning copy of a canonical stream (synthetic manifest in obj)
+-	deep     bool      // B10: a deep stream (never analyzed for units itself)
+-	exeNorm  bool      // DF109: a normalized executable stream (pairs only with other such streams)
++	sha       [32]byte
++	size      int64
++	obj       *authObj // nil: a record no live manifest in scope names
++	cur       *authRecord
++	live      bool
++	fixed     bool    // out of scope: only its current form
++	newest    bool    // newest version of its key (stays CDC under the default order)
++	extDep    int     // smallest depth of a record outside the model that names it as a base (0 = none)
++	diskUsers []int32 // modeled nonlive records that currently name it; not all will be rewritten
++	opts      []*rgOpt
++	curOpt    int32
++	sk        []uint64
++	cdcRead   float64
++	cdcWhole  float64
++	canon     *repCanon // B8: the planning copy of a canonical stream (synthetic manifest in obj)
++	deep      bool      // B10: a deep stream (never analyzed for units itself)
++	exeNorm   bool      // DF109: a normalized executable stream (pairs only with other such streams)
+ }
+ 
+ // rgModel is the calibrated read-cost model (µs): a cold record fetch and a decoded byte.
+@@ -148553,17 +148554,37 @@
+ 	return true
+ }
+ 
+-// nodeOK checks one required node's own constraints.
++// nodeOK checks the selected required closure and the records that remain on disk.
+ func (e *rgEval) nodeOK(x int32) bool {
+ 	g := e.g
++	nd := g.nodes[x]
+ 	if e.req[x] == 0 {
++		// The selection is not published for this node. Its existing record
++		// still constrains any base whose selected record will be published.
++		if nd.cur != nil && !nd.live {
++			for _, b := range nd.cur.Bases {
++				if i, ok := g.idx[b.SHA]; ok && e.req[i] > 0 {
++					if bd := e.depth(i); bd < 0 || bd >= int(nd.cur.Depth) {
++						return false
++					}
++				}
++			}
++		}
+ 		return true
+ 	}
+ 	d := e.depth(x)
+ 	if d < 0 || d > authHardDepth {
+ 		return false
+ 	}
+-	nd, o := g.nodes[x], e.opt(x)
++	o := e.opt(x)
++	// A dormant modeled dependent is not in the planned closure, but its
++	// recorded edge remains until collection. This is a publication
++	// constraint, not a permanent requirement for retained-byte pricing.
++	for _, u := range nd.diskUsers {
++		if e.req[u] == 0 && d >= int(g.nodes[u].cur.Depth) {
++			return false
++		}
++	}
+ 	pd := d
+ 	if o.canon {
+ 		pd-- // B8: the policy limits delta chains; a wrapper's replay is priced by the read model
+@@ -149392,6 +149413,14 @@
+ 	g.extBy = map[int32][][32]byte{}
+ 	for sha, r := range recs {
+ 		if modeled[sha] {
++			u := g.idx[sha]
++			if !g.nodes[u].live {
++				for _, b := range r.Bases {
++					if i, ok := g.idx[b.SHA]; ok {
++						g.nodes[i].diskUsers = append(g.nodes[i].diskUsers, u)
++					}
++				}
++			}
+ 			continue
+ 		}
+ 		for _, b := range r.Bases {
+@@ -154490,7 +154519,7 @@
+ 	'O': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
+ 	'P': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
+ 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
+-	'S': "a11a4c87412eb17cced0bbbbcea508034f75d9ebd1c5f16db5b1988846e8546f",
++	'S': "7c7ef3ce0c29b24883621a0e1e382c42460c49fddd7be54c8e994e4ad0962e6c",
+ 	'Z': "",
+ }
+ 
+@@ -154500,7 +154529,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "acf357d126649de34f101479d2adca51846d82631e3e74cde7fea457086d4076"
+ 
+ // END rgProducerSource
+ 

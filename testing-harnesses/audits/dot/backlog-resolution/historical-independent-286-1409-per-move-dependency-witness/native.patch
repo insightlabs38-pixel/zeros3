@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -148255,6 +148255,8 @@
+ 	queued                   []bool
+ 	dep                      []int8
+ 	depOK                    []bool
++	diskTouch                bool // check dormant dependency constraints affected by requirement crossings
++	diskTouched              map[int32]struct{}
+ 	phrases                  []int32 // DF152: by shared phrase, the kept components holding it
+ 	evals                    int64
+ 	tmp                      *rgTouch
+@@ -148271,10 +148273,13 @@
+ 
+ func newRGEval(g *rgGraph, sel []int32) *rgEval {
+ 	live := make([]bool, len(g.nodes))
++	diskTouch := false
+ 	for i, nd := range g.nodes {
+ 		live[i] = nd.live
++		diskTouch = diskTouch || len(nd.diskUsers) != 0
+ 	}
+ 	e := newRGEvalLive(g, sel, live)
++	e.diskTouch = diskTouch
+ 	if g.pol.SurvivorWeight > 0 && g.survives != nil {
+ 		e.surv = newRGEvalLive(g, sel, g.survivorMask())
+ 	}
+@@ -148376,6 +148381,15 @@
+ 	was := e.req[v] > 0
+ 	e.req[v] += d
+ 	now := e.req[v] > 0
++	if was != now && e.diskTouch && !e.g.nodes[v].live && e.g.nodes[v].cur != nil {
++		// Releasing or reinstating a selected dependency changes
++		// which of its existing edges must remain on disk, even
++		// when it is no longer reachable from the moved node.
++		if e.diskTouched == nil {
++			e.diskTouched = map[int32]struct{}{}
++		}
++		e.diskTouched[v] = struct{}{}
++	}
+ 	if was != now && e.sel[v] >= 0 {
+ 		o := e.opt(v)
+ 		if now {
+@@ -148537,6 +148551,15 @@
+ // feasible checks depth, cycles, kept records' recorded depths, outside dependents and the read budget
+ // for v and everything built on it.
+ func (e *rgEval) feasible(v int32) bool {
++	// Accumulate crossings through compound moves until verified.
++	// A rejected intermediate leaves the witness pending for its
++	// rollback or repair; no store or objective state is mutated here.
++	for u := range e.diskTouched {
++		if !e.nodeOK(u) {
++			return false
++		}
++	}
++	clear(e.diskTouched)
+ 	stack := []int32{v}
+ 	seen := map[int32]bool{}
+ 	for len(stack) > 0 {
+@@ -154519,7 +154542,7 @@
+ 	'O': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
+ 	'P': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
+ 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
+-	'S': "7c7ef3ce0c29b24883621a0e1e382c42460c49fddd7be54c8e994e4ad0962e6c",
++	'S': "727bc110e11b7b7a61fe8f4ec5720071b69238951b3cae180643f6b1346ac081",
+ 	'Z': "",
+ }
+ 
+@@ -154529,7 +154552,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "acf357d126649de34f101479d2adca51846d82631e3e74cde7fea457086d4076"
++const rgProducerSource = "7f5828c4193a94349d33b53b65a157c7024b81e35257af3f1a4f14ae91578098"
+ 
+ // END rgProducerSource
+ 

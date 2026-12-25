@@ -1,0 +1,5 @@
+# Confirmed portable typed generation ancestry defect, 1384 reference
+Exact qualified #276 snapshot ancestry baseline. Actual valid native base A generation1, B generation2 relative to A, C generation3 relative to A+B, D independent full repeat of generation2. All four native archives independently verified, combined native verification and exact Go tree/volume generation3 bytes passed. The embedded #276 Python reader retained the later D occurrence for gen2 and applied its older edits after C's gen3; **both selected tree and volume output were incorrect with successful exit**. Test-only first canonical typed generation occurrence and exact raw root record digest comparison corrected both byte-for-byte. No fabricated invalid archive and no change to native archive format. The distinct follow-up1395 applies the correction relative to #276 and qualifies four argument orders, legitimate divergent successor rejection and original snapshot regression.
+
+
+Exact original historical artifact sha256: 56aa3c765d63ec6bfe0a484ca12113d8a129bb591d7d4a10af5198c658dd5923. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104292,24 +104292,43 @@
+ 
+     def load(self, want):
+         """One root: its first line, and {key: (archive, file line)} or {path: (archive, node line)} or map rows."""
+-        need, chain = want, []
+-        roots = {(r["id"], r.get("generation", 0)): r for _, r in self.roots()}
++        need, chain, visited = want, set(), set()
++        roots = {}
++        for a, r in self.roots():  # bases precede their dependent archives
++            k = (r["id"], r.get("generation", 0))
++            old = roots.get(k)
++            if old is not None and old[1]["kind"] == r["kind"] == "snapshot":
++                # Like the native bundle view, keep the first occurrence
++                # of an immutable snapshot. Later repeats may use another
++                # encoding of the same descriptor and refer to that base.
++                if old[1].get("descriptor_sha256") != r.get("descriptor_sha256"):
++                    raise ValueError("snapshot identity differs between archives")
++                continue
++            roots[k] = (a, r)
++        selected = None
+         while need is not None:
+             if need not in roots:
+                 raise ValueError("no such root: %s@%d" % need)
+-            chain.append(need)
+-            base = roots[need].get("base")
+-            need = None if not base else (base, 0) if roots[need]["kind"] == "snapshot" else (need[0], int(base))
++            if need in visited:
++                raise ValueError("archive root ancestry is inconsistent")
++            visited.add(need)
++            a, r = roots[need]
++            here = (a.id, r["line"])
++            if selected is None:
++                selected = here
++            chain.add(here)
++            base = r.get("base")
++            need = None if not base else (base, 0) if r["kind"] == "snapshot" else (need[0], int(base))
+         head, items, cur = None, {}, None
+         rows = []
+         for a in self.order():
+             files = {}
+-            for l in a.lines():
++            for n, l in enumerate(a.lines()):
+                 t = l["t"]
+                 if t in ("snapshot", "volume", "tree", "history"):
+-                    cur = (l["id"], l.get("gen", 0))
++                    cur = (a.id, n)
+                     if cur in chain:
+-                        head = l if cur == want else head
++                        head = l if cur == selected else head
+                     else:
+                         cur = None
+                 elif t == "file":
+@@ -104326,6 +104345,8 @@
+                     del items[l["k"].encode() if "k" in l else raw(l, "p")]
+                 elif t == "map":
+                     rows += [(a, r) for r in l["rows"]]
++        if head is None:
++            raise ValueError("archive root catalog is missing")
+         return head, rows if head["t"] == "volume" else items
+ 
+     def file(self, a, l):  # an object's bytes, checked
+@@ -153536,7 +153557,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "a2cc40a5de695d51a2986d731a746f03bb46bd74f507bc2e62200ebe8e719f00"
+ 
+ // END rgProducerSource
+ 

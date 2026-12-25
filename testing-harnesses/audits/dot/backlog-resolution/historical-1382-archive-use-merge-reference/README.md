@@ -1,0 +1,6 @@
+# Bounded archive use-list k-way merge reference (1382)
+Exact DF187 in test-only copies of native snapshot planning. Merge already sorted retained/current/snapshot runs with exact stable source ordinal ties; monotonic validation, original stable sort fallback for small/unsorted/high fan-in. Actual 4,096 current keys ×3 source versions, 32 deletes, native historical+snapshot roots and real multi-chunk bodies, full archive8,522,240B/25,531 records, incremental2,029,056B/824 records, exact first numbering and whole second-pass catalog/record plan, native verify and deep. Direct stable pointer tie and unsorted fallback control exact.
+Full quiet phase allocation66.679→62.468MB (~6.3%) but median197.009→227.356ms, noisy first stock1.56s; incremental warm stock64.89–65.07→61.62MB and median249.045→215.275ms, no reliable universal total CPU improvement. Hold rather than introduce heap/ordering complexity. Simpler presized original stable-sort buffer1393 queued to isolate most of allocation benefit. No production format/code/default.
+
+
+Exact original historical artifact sha256: e0bd6fb46f0725df92e8f45d28750421575cf158c29435923926e4ecb9d19f9f. Independent study or checkpoint; not a cumulative patch.

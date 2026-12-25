@@ -1,0 +1,7 @@
+# Independent 1378: avoid discarded archive catalog fields during numbering
+Exact owner: DF187 integrated source ab76a5b77fc1c0747b1f549db0696255cc4de039, engine 3ffafc0f1eff5536af3eed923a7f96b7bd604fae. No cumulative integration.
+In the quiet numbering pass only, preserve verified file/chunk reads, numbering, virtual locators, file identities, and exact line counts; do not allocate catalog metadata/run arrays or materialize history/root rows that are never emitted. Emitting pass and archive format unchanged.
+Native fixture: 4096 keys, three versions, 12698 files, snapshots and deletes; 34004 full rows, 12833 records, 29908 incremental rows, 414 records; exact stock plan/catalog/wire within each paired run and native archive verification. Final normal full allocated 66.784 MB vs 60.841 MB, 489011 vs 408008 mallocs; incremental warm 64.993 vs 59.571 MB, 480947 vs 408117 mallocs. Timing noisy, no CPU speed claim. Final focused DF158Rows, DF187 Scope/Continue/Odd/LargeGroup/Align, mixed tree/volume portable and own panel pass; same tests under race with producer identity pass. Exact patch dry-run/apply with no fuzz and byte comparison. No full authority gate claimed. Apply only to exact owner, separately from other candidates.
+
+
+Exact original historical artifact sha256: 9af6b913c2c47ca4a304081c70f6f5e3501e2cd20022c69a4ff3bb5c682c871f. Independent study or checkpoint; not a cumulative patch.
