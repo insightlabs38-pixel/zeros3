@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io/fs"
 	"math/rand/v2"
-	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -205,6 +204,20 @@ func TestDF199Sources(t *testing.T) {
 		t.Fatalf("a volume of an object: %+v %+v", whole, whole.Stored)
 	}
 	read(whole.Volume, big)
+
+	// The last block of an object's volume ends with the object, also when the volume has grown since.
+	short := x.want[4]
+	grown, err := df199Into(cfg, ComposeInto{Volume: "new"}, nil, x.src[4])
+	mustOK(t, err)
+	vw, err := s.VolumeOpenWriter(grown.Volume, 0)
+	mustOK(t, err)
+	mustOK(t, vw.Resize(1<<20))
+	_, err = vw.Commit()
+	mustOK(t, err)
+	mustOK(t, vw.Close())
+	_, err = df199Into(cfg, ComposeInto{Tree: id, Path: "grown"}, nil, ComposeSource{Volume: grown.Volume})
+	mustOK(t, err)
+	want["grown"] = df150Entry{mode: 0o644, first: "grown", data: string(short) + string(make([]byte, 1<<20-len(short))), nlink: 1}
 
 	// One large object costs a file a few rows. Its other name goes along with a new content.
 	res, err := df199Into(cfg, ComposeInto{Tree: id, Path: "big"}, nil, x.src[0])
@@ -467,18 +480,22 @@ func TestDF199Requests(t *testing.T) {
 	}
 
 	// A request that dies once its content is stored.
-	testHook = func(p string) {
-		if p == hookComposeStored {
-			panic(http.ErrAbortHandler)
-		}
-	}
-	defer func() { testHook = nil }()
 	for _, into := range []ComposeInto{tree, {Volume: vol.Volume}} {
-		if _, err := df199Into(cfg, into, []ComposeRange{{Data: df150Bytes(rng, 100_000)}}); err == nil {
-			t.Fatal("no failure")
-		}
+		func() {
+			defer func() {
+				testHook = nil
+				if recover() == nil {
+					t.Error("no failure")
+				}
+			}()
+			testHook = func(p string) {
+				if p == hookComposeStored {
+					panic("cut")
+				}
+			}
+			s.Compose(context.Background(), ComposeRequest{Into: &into, Ranges: []ComposeRange{{Data: df150Bytes(rng, 100_000)}}})
+		}()
 	}
-	testHook = nil
 	tree.Expect = 26
 	for _, into := range []ComposeInto{tree, {Volume: vol.Volume, Expect: 2}} {
 		if _, err := df199Into(cfg, into, nil, src); err != nil {
@@ -576,6 +593,8 @@ func TestDF199Owner(t *testing.T) {
 // TestDF199BesideMaintenance: requests that name chunks of objects which are deleted at the same time, while passes delete whatever nothing
 // names: what was acknowledged is there.
 func TestDF199BesideMaintenance(t *testing.T) {
+	// The stand-in gc of the retire-everything hook runs in the middle of other requests (DF82's note); passes wait for them, which is what is tested.
+	g1CDCSpecific(t, "collection beside writers")
 	rng := rand.New(rand.NewPCG(199, 8))
 	dir := t.TempDir()
 	s := df163Open(t, dir)
@@ -637,6 +656,57 @@ func TestDF199BesideMaintenance(t *testing.T) {
 	<-passes
 	df199Settle(t, s)
 	df150Exact(t, s, id, df199Head(t, s, id), want)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, nil)
+}
+
+// TestDF199Retired: objects that the optimizer keeps as deltas, without chunks of their own, are read and stored again where they go; a tree or volume
+// never names a chunk that is not there.
+func TestDF199Retired(t *testing.T) {
+	rng := rand.New(rand.NewPCG(199, 9))
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	base := make([]byte, 900_000)
+	for i := range base {
+		base[i] = byte(rng.Uint32() % 7)
+	}
+	want := df150State{"": {typ: fs.ModeDir, mode: 0o755}}
+	for i := range 6 {
+		v := slices.Clone(base)
+		for range 20 {
+			v[rng.IntN(len(v))] = byte(rng.Uint32())
+		}
+		k := fmt.Sprint("o", i)
+		_, err := s.PutObject("b", k, v, "", nil)
+		mustOK(t, err)
+		want[k] = df150Entry{mode: 0o644, nlink: 1, first: k, data: string(v)}
+	}
+	_, err := s.AuthorityOptimize(context.Background(), OptimizePolicy{AuthPolicy: AuthPolicy{Order: "oldest", MaxDepth: 2, AllowDelta: true, AllowRep: true, Apply: true}})
+	mustOK(t, err)
+	df199Settle(t, s)
+	r, x, err := df199Batch(s, "", FileTreeOp{Op: "compose", From: &ComposeSource{Bucket: "b"}})
+	mustOK(t, err)
+	if x.copied < int64(len(base)) {
+		t.Fatalf("%d bytes were copied: no object is without its chunks, the test shows nothing", x.copied)
+	}
+	df150Exact(t, s, r.Tree, 1, want)
+	for k, e := range want {
+		if e.typ != 0 {
+			continue
+		}
+		res, err := s.Compose(context.Background(), ComposeRequest{Into: &ComposeInto{Volume: "new"}, Sources: []ComposeSource{{Bucket: "b", Key: k}}})
+		mustOK(t, err)
+		rd, err := s.VolumeOpenReader(res.Volume, 0)
+		mustOK(t, err)
+		got := make([]byte, len(e.data))
+		_, err = rd.ReadAt(got, 0)
+		mustOK(t, err)
+		mustOK(t, rd.Close())
+		if string(got) != e.data {
+			t.Fatalf("the volume of %s is another", k)
+		}
+	}
 	mustOK(t, s.Close())
 	b4Verify(t, dir, nil)
 }

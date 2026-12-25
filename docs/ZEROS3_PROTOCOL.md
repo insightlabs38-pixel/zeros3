@@ -1032,7 +1032,7 @@ Errors: `NoSuchVolume`, `NoSuchHandle` (404), `VolumeBusy`, `VolumeConflict`,
 
 ## Composing an object
 
-A server that advertises `"compose": 1` or more makes one object out of ranges of what it already holds; no content passes
+A server that advertises `"compose": 1` or more makes one object (from 3 on also a tree file, a directory or a part of a volume) out of ranges of what it already holds; no content passes
 through the client. `POST /_zeros3/v1/compose`:
 
 ```json
@@ -1068,6 +1068,35 @@ through the client. `POST /_zeros3/v1/compose`:
 
 Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument`, `EntityTooLarge`; 404 `NoSuchSource`,
 `NoSuchVolume`, `NoSuchTree`, `NoSuchPath`, `NoSuchBucket`; 409 `KeysAreNotFiles`; 412 `PreconditionFailed`.
+
+### Into a file tree or a volume
+
+From version 3 on, `into` takes the place of `bucket` and `key`, and the result is one new generation of a tree or a volume:
+
+```json
+{"compose_version": 3, "into": {"tree": "<UUID>", "path": "etc/app.conf", "expect": 7, "mode": "0640"}, "sources": [...], "ranges": [...]}
+{"compose_version": 3, "into": {"tree": "new"}, "sources": [{"snapshot": "<ID>", "prefix": "release/"}]}
+{"compose_version": 3, "into": {"volume": "<UUID>", "offset": 1048576}, "sources": [{"bucket": "b", "key": "disk.raw"}]}
+```
+
+- **Sources and ranges** are those above, tar streams excepted. A source without a generation is the head before the request, also of the root that is written.
+- **Tree.** The path's parent must exist. A file that is there gets the new content and keeps its other names; `"create": true` refuses it (409 `PathExists`). One whole source gives the file its attributes: a
+  tree file all of them, an object the date of its version. `mode` (octal) and `mtime` (RFC 3339) go first.
+- **Directories.** One source alone, without ranges, may stand for all below it: `{"bucket": B, "prefix": "p/"}` (at one instant), `{"snapshot": ID, "prefix": "p/"}`, or a tree and the `path` of a directory. Keys
+  become paths as in `snapshot export`, or the request is refused with `KeysAreNotFiles`. It goes to a new path or an empty directory; `"replace": true` removes first what is there.
+- **Volume.** The bytes go to `offset` on; a volume is not grown for them (416 `InvalidRange`). `"new"` makes one of just these bytes, with blocks of 4096.
+- **By reference.** Chunks of which a range covers at least 16 KiB (tree) or whole blocks (volume) are named by the new generation, not read or stored: `reused_bytes`. The rest is read, verified and stored if it is
+  new: `copied_bytes`. The new root depends on no source, only on chunks, which it keeps.
+- `expect` refuses any other head: 409 `VolumeConflict`. A request with it cannot be applied twice, so it may be repeated after a lost reply. `X-Zeros3-Operation-Id`, `If-Match`, `If-None-Match`,
+  `content_type`, `metadata` and `cut_at_ranges` are for objects and are refused.
+- `size` and `object_sha256` are checked for files and volumes; the latter reads the result once.
+- A tree or volume that a mount, an NBD client or a session has open for writing answers 409 `VolumeBusy`; the commits of other requests are waited for.
+
+The reply has `tree` or `volume`, `generation`, `commitment`, `size`, `sources`, `reused_bytes`, `copied_bytes` and `stored`, what the commit wrote.
+
+In a batch of a tree the operation `compose` does the same for one path, with `from` (one source) or `ranges`, whose elements name their source themselves:
+`{"op": "compose", "path": "a", "ranges": [{"from": {"bucket": "b", "key": "k"}, "offset": 10, "length": 5000}, {"data": "<base64>"}, {"zeros": 512}]}`. `write` (with `offset`) and `append` take `ranges` too.
+`all` is `replace`, and `sha256` is checked.
 
 ## Transactions
 

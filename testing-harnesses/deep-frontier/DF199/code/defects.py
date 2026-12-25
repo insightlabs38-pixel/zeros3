@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""defects.py WORKTREE  plants one defect at a time in a copy of the tree and runs TestDF199* on it. Prints caught or MISSED."""
+"""defects.py WORKTREE [NAME...]  plants one defect at a time in a copy of the tree and runs TestDF199* on it. Prints caught or MISSED."""
 import subprocess, sys
-wt = sys.argv[1]
+wt, only = sys.argv[1], sys.argv[2:]
 src = open(wt + "/zeros3.go").read()
 L = [
     ("a woven or partial extent keeps its old end", "		e.off, e.n = e.off+lo-e.start(), hi-lo\n		e.end = hi\n		e.trim()", "		e.off, e.n = e.off, hi-lo\n		e.end = hi\n		e.trim()"),
     ("chunks are not looked up", "	e.chunks(func(sum [32]byte, n int64) { ok = s.knownPresent(sum, int(n)) && ok })\n	if !ok {", "	if !ok {"),
-    ("small pieces are named too", "(e.n >= cdcMinChunkSize || whole && e.end == size)", "(e.n >= 1)"),
-    ("nothing is named", "(e.n >= cdcMinChunkSize || whole && e.end == size)", "(e.n < 0)"),
+    ("small pieces are named too", "(e.n >= cdcMinChunkSize || whole && e.end == size)", "(e.n >= 1 || whole)"),
+    ("nothing is named", "(e.n >= cdcMinChunkSize || whole && e.end == size)", "(e.n < 0 && whole)"),
     ("a volume's last block reaches past its chunk", "min(int64(x.n)<<log, e.clen-e.off)", "int64(x.n)<<log"),
     ("blocks across two chunks map the first", "		b0, b1 := geo.blocks(lo), uint64(hi)>>geo.blockLog\n		if hi == w.Size() {", "		b0, b1 := geo.blocks(lo), geo.blocks(hi)\n		if hi == w.Size() {"),
     ("the offset in the chunk is that of the extent", "off: uint32(e.off + from - lo)", "off: uint32(e.off)"),
@@ -21,6 +21,8 @@ L = [
     ("links become files", "			if name, ok := first[i.Ino]; ok {", "			if name, ok := first[i.Ino]; ok && k < 0 {"),
 ]
 for name, a, b in L:
+    if only and not any(o in name for o in only):
+        continue
     assert src.count(a) == 1, (name, src.count(a))
     open(wt + "/zeros3.go", "w").write(src.replace(a, b))
     p = subprocess.run(["go", "test", "-count=1", "-timeout", "120s", "-run", "^TestDF199", "."], cwd=wt, capture_output=True, text=True)

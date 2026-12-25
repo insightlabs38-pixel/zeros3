@@ -240056,11 +240056,6 @@ func (s *Store) composeInto(ctx context.Context, req *ComposeRequest) (res Compo
 		}
 	}
 	defer s.maintTouch()
-	release, err := s.ingestSlots.acquireFor(ctx, "into "+q.Tree+q.Volume)
-	if err != nil {
-		return res, err
-	}
-	defer release()
 	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
 	if err != nil {
 		return res, err
@@ -240109,6 +240104,11 @@ func (s *Store) composeTree(ctx context.Context, req *ComposeRequest, ranges []R
 		return nil, err
 	}
 	defer t.Close()
+	release, err := s.ingestSlots.acquireFor(ctx, "into "+t.id) // after the writer: who waits for that takes no slot
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	x := t.composer()
 	if q.Create {
 		if i, err := t.Stat(q.Path); err == nil && !(i.IsDir() && q.Tree == composeNew) {
@@ -240170,6 +240170,11 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 		return x, err
 	}
 	defer w.Close()
+	release, err := s.ingestSlots.acquireFor(ctx, "into "+w.vol) // after the writer: who waits for that takes no slot
+	if err != nil {
+		return x, err
+	}
+	defer release()
 	if size := w.Size(); q.Offset > size || total > size-q.Offset {
 		return x, fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, total, q.Offset, size)
 	}

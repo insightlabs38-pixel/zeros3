@@ -1815,8 +1815,20 @@ zeros3 compose -tar tree:UUID@2/src s3://releases/src.tar            # or snapsh
 zeros3 compose -recipe request.json s3://b/shard.tar                 # literal bytes, conditions: ZEROS3_PROTOCOL.md
 ```
 
-The result is an ordinary object with its own history, and depends on none of its sources. It goes into S3 names only:
-volumes and trees are not written this way. What it stores is what is new to the store in content-defined chunks. Parts
+It also writes into file trees and volumes, as one new generation:
+
+```sh
+zeros3 compose s3://b/release-7/ tree:new                             # all objects below a prefix as a new tree
+zeros3 compose -replace snapshot:ID/site/ tree:UUID/www               # a directory in the place of what is there
+zeros3 compose tree:UUID@3/etc/app.conf tree:UUID/etc/app.conf        # a file back from an older generation
+zeros3 compose -expect 12 s3://b/head volume:OTHER#0+4096 tree:UUID/f # ranges, if the head is generation 12
+zeros3 compose s3://images/disk.raw volume:new                        # or volume:UUID#OFFSET, into one that is there
+```
+
+Trees and volumes name the chunks that they take and copy little: a prefix of 7000 objects becomes a tree in 0.1 s, and nothing passes through the client. They keep these
+chunks, also when all sources are deleted. A range that takes a part of a chunk keeps all of it. `zeros3 tree batch` has the operation `compose` for many paths in one generation.
+
+An object made this way is an ordinary one with its own history, and depends on none of its sources. What it stores is what is new to the store in content-defined chunks. Parts
 of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
 mostly stored again until maintenance packs them together.
 
@@ -1878,10 +1890,10 @@ must be a generation the source still has, or `-as-new` makes a new volume or tr
 
 | from \ into | object | volume | tree |
 |---|---|---|---|
-| object, version, snapshot entry | `compose` (any ranges), `CopyObject` (whole) | `volume import-object` (offline, whole) | through a mount, or `tree write` |
-| volume generation | `compose`, `volume export-object` | `volume fork` | through a mount |
-| tree file, checkpoint file | `compose` | no | `tree batch` (`clone`), `cp` in a mount |
-| whole snapshot or tree | `compose -tar` | no | `tree fork` |
+| object, version, snapshot entry | `compose` (any ranges), `CopyObject` (whole) | `compose` | `compose` |
+| volume generation | `compose`, `volume export-object` | `compose`, `volume fork` | `compose` |
+| tree file, checkpoint file | `compose` | `compose` | `compose`, `tree batch` (`clone`), `cp` in a mount |
+| all below a prefix, snapshot or directory | `compose -tar` | no | `compose`; a whole tree also `tree fork` |
 
 ## Captures: one application, one instant
 
