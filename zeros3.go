@@ -219550,7 +219550,7 @@ type snapshotOffer struct {
 	Missing   []syncChunkDescriptor `json:"missing,omitempty"`
 }
 
-const snapManifestBatch = 8 << 20 // bytes of manifests in one message, or a single larger one
+var snapManifestBatch = 8 << 20 // bytes of manifests in one message, or a single larger one; tests lower it
 
 // snapManifestMessage is a list of manifests: UUID (36) | SHA-256 | u32 length | the bundle's form of it.
 func appendSnapManifest(b []byte, r bundleManifestRef, data []byte) []byte {
@@ -220753,7 +220753,7 @@ func snapSteps(old, d []snapshotEntryV1) (steps []snapStep) {
 // encodeSnapDiff returns d as its difference to old. Both frames are the descriptors' exact bytes.
 func encodeSnapDiff(old, d *snapshotDescriptorV1, oldFrame, frame []byte) ([]byte, error) {
 	head := *d
-	head.Entries = []snapshotEntryV1{}
+	head.Entries = d.Entries[:0:0] // none, written as d writes them
 	hb, err := encodeSnapshotDescriptor(head)
 	if err != nil {
 		return nil, err
@@ -220838,7 +220838,9 @@ func decodeSnapDiff(b []byte, old *snapshotDescriptorV1, oldFrame []byte) (d sna
 	}
 	total := r.count(maxSnapshotEntries)
 	// A step costs a byte and can keep all old rows, but only once: the size of the result is bounded by both inputs.
-	d.Entries = make([]snapshotEntryV1, 0, min(total, len(old.Entries)+len(r.rest)/49))
+	if total > 0 {
+		d.Entries = make([]snapshotEntryV1, 0, min(total, len(old.Entries)+len(r.rest)/49))
+	}
 	at := 0
 	for len(d.Entries) < total || at < len(old.Entries) {
 		x := r.uvarint(maxSnapshotEntries<<2 | 3)
@@ -220870,7 +220872,7 @@ func decodeSnapDiff(b []byte, old *snapshotDescriptorV1, oldFrame []byte) (d sna
 			e := ref
 			if kind == 3 {
 				k := r.count(len(ref.Key))
-				e.Key = ref.Key[:k] + r.text()
+				e.Key = ref.Key[:k] + string(r.take(r.count(len(r.rest)))) // a shared part can end inside a character
 			}
 			var id, sum [36]byte
 			copy(id[:], r.take(16))
@@ -221244,11 +221246,7 @@ func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res 
 		}
 		if count > 0 {
 			if err := sendSnapManifests(&cfg, sd, dd, body, since, res); err != nil {
-				var no *peerRefusal
-				if errors.As(err, &no) {
-					return false, nil // whatever it is about, the whole snapshot finds it or does without
-				}
-				return false, err
+				return false, nil // whatever it is about, the whole snapshot finds it or does without
 			}
 			res.Manifests += count
 		}
@@ -221411,8 +221409,8 @@ func (s *Store) rootNeeds(r, base *bundleRoot, res *RootCheck) (need []chunkSum)
 
 func rootCheckWorkers() int { return max(1, runtime.GOMAXPROCS(0)/2) }
 
-// proveChunks reads chunks in the order they lie in packs and returns those without a readable copy. It asks no cache and
-// no protection set.
+// proveChunks reads chunks in the order they lie in packs and returns those without a readable copy. It asks no cache, no
+// protection set and no optimized body.
 func (s *Store) proveChunks(ctx context.Context, l []chunkSum, read *atomic.Int64) (bad []chunkSum, err error) {
 	type placed struct {
 		chunkSum
@@ -221435,7 +221433,7 @@ func (s *Store) proveChunks(ctx context.Context, l []chunkSum, read *atomic.Int6
 			return
 		}
 		defer s.beginRead()()
-		if b, _, err := s.casReadOrVirtualH(at[i].sum, h); err != nil || int64(len(b)) != at[i].n {
+		if b, err := s.casReadH(at[i].sum, nil, h); err != nil || int64(len(b)) != at[i].n {
 			mu.Lock()
 			bad = append(bad, at[i].chunkSum)
 			mu.Unlock()
@@ -221541,9 +221539,8 @@ func (s *Store) checkSnapshot(ctx context.Context, v, since *SnapshotView, res *
 		ok := len(users[c.sum]) > 0
 		for _, i := range users[c.sum] {
 			if _, done := whole[i]; !done {
-				e := rows[refs[i].uuid]
-				if whole[i] = v.proves(e); whole[i] {
-					read.Add(e.Size)
+				if whole[i], err = v.provesBody(ctx, rows[refs[i].uuid], read); err != nil {
+					return err
 				}
 			}
 			ok = ok && whole[i]
@@ -221554,6 +221551,41 @@ func (s *Store) checkSnapshot(ctx context.Context, v, since *SnapshotView, res *
 	}
 	res.Chunks += int64(len(need) - len(bad))
 	return nil
+}
+
+// provesBody reports whether the store has an optimized body for the object, all of whose parts can be read, and the content that
+// comes out of it is the object's.
+func (v *SnapshotView) provesBody(ctx context.Context, e *snapshotEntryV1, read *atomic.Int64) (bool, error) {
+	f, err := v.open(e)
+	if err != nil {
+		return false, nil
+	}
+	sha, err := decodeHexSHA256(f.sm.man.ObjectSHA256)
+	if err != nil {
+		return false, nil
+	}
+	recs, err := v.s.authClosureOrder(sha, nil)
+	if err != nil || len(recs) == 0 {
+		return false, nil
+	}
+	parts := map[[32]byte]int64{}
+	for _, r := range recs {
+		l, err := v.s.authRecordChunks(r)
+		if err != nil {
+			return false, nil
+		}
+		for _, c := range l {
+			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+				parts[sum] = c.Length
+			}
+		}
+	}
+	var l []chunkSum
+	for sum, n := range parts {
+		l = append(l, chunkSum{sum, n})
+	}
+	bad, err := v.s.proveChunks(ctx, l, read)
+	return err == nil && len(bad) == 0 && v.proves(e), err // the content may come from a cache, its parts did not
 }
 
 // proves reports whether the object's content comes out with the digest its manifest has.
@@ -221919,16 +221951,15 @@ type ReplicaStatus struct {
 	Name   string `json:"name,omitempty"`
 	// State: absent (the replica has nothing), current, behind, incomplete (it has the newest record, but not all members),
 	// ahead (the replica has captures newer than the source's last: the source lost some), or diverged.
-	State       string        `json:"state"`
-	Detail      string        `json:"detail,omitempty"`
-	Source      ReplicaSide   `json:"source"`
-	Replica     ReplicaSide   `json:"replica"`
-	Missing     []uint64      `json:"missing"`                // to be sent
-	Retained    []uint64      `json:"only_at_replica"`        // pruned at the source, or never there
-	Skipped     []uint64      `json:"cannot_be_sent"`         // older than the replica's newest
-	LagSeconds  float64       `json:"lag_seconds"`            // between the instants of the two newest captures
-	Proven      *ReplicaProof `json:"proven,omitempty"`       // the newest proof in the record file that still applies
-	ProvenFully *ReplicaProof `json:"proven_fully,omitempty"` // the last complete one, the start of the chain of the newest
+	State      string        `json:"state"`
+	Detail     string        `json:"detail,omitempty"`
+	Source     ReplicaSide   `json:"source"`
+	Replica    ReplicaSide   `json:"replica"`
+	Missing    []uint64      `json:"missing"`          // to be sent
+	Retained   []uint64      `json:"only_at_replica"`  // pruned at the source, or never there
+	Skipped    []uint64      `json:"cannot_be_sent"`   // older than the replica's newest
+	LagSeconds float64       `json:"lag_seconds"`      // between the instants of the two newest captures
+	Proven     *ReplicaProof `json:"proven,omitempty"` // the newest proof in the record file that still applies
 }
 
 type ReplicaSide struct {
@@ -221986,7 +222017,10 @@ type ReplicaProof struct {
 	Generation uint64    `json:"generation"`
 	Commitment string    `json:"commitment"`
 	At         time.Time `json:"at"`
-	Since      uint64    `json:"since,omitempty"` // 0: everything was read; else what this older capture, proven before, does not have
+	Since      uint64    `json:"since,omitempty"` // 0: everything was read; else what this older capture does not have
+	// OldestRead is when the oldest of the reads that this proof stands on ended: its own, and by way of Since those of
+	// earlier proofs. Absent: Since had no proof.
+	OldestRead time.Time `json:"oldest_read,omitzero"`
 	Chunks     int64     `json:"chunks"`
 	Bytes      int64     `json:"bytes"`
 }
@@ -222050,21 +222084,24 @@ func (r *replicaRecord) about(dst *CaptureHistory) {
 	})
 }
 
-func (r *replicaRecord) add(p ReplicaProof) {
+func (r *replicaRecord) add(p *ReplicaProof) {
+	if p.OldestRead = p.At; p.Since > 0 {
+		p.OldestRead = time.Time{}
+		if i := slices.IndexFunc(r.Proofs, func(x ReplicaProof) bool { return x.Generation == p.Since }); i >= 0 {
+			p.OldestRead = r.Proofs[i].OldestRead
+		}
+	}
 	r.Proofs = slices.DeleteFunc(r.Proofs, func(x ReplicaProof) bool { return x.Generation == p.Generation })
-	r.Proofs = append(r.Proofs, p)
+	r.Proofs = append(r.Proofs, *p)
 	slices.SortStableFunc(r.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })
 }
 
-// newest returns the newest proof, and the newest complete one at or below it.
-func (r *replicaRecord) newest() (last, full *ReplicaProof) {
-	for i := range r.Proofs {
-		p := &r.Proofs[i]
-		if last = p; p.Since == 0 && (full == nil || p.At.After(full.At)) {
-			full = p
-		}
+// newest returns the newest proof, or nil.
+func (r *replicaRecord) newest() *ReplicaProof {
+	if n := len(r.Proofs); n > 0 {
+		return &r.Proofs[n-1]
 	}
-	return last, full
+	return nil
 }
 
 // ReplicaCheck is a check of one capture at a server.
@@ -222216,7 +222253,7 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 	}
 	rec.about(dst)
 	rec.Source = src.StoreID
-	proven, full := rec.newest()
+	proven := rec.newest()
 	todo := out.Status.Missing
 	if c.Latest && len(todo) > 1 {
 		todo = todo[len(todo)-1:]
@@ -222239,14 +222276,16 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 		if err != nil {
 			return fmt.Errorf("checking capture %d: %w", gen, err)
 		}
+		if r.Damage == 0 {
+			rec.add(&r.ReplicaProof)
+		}
 		if out.Checked = append(out.Checked, r); r.Damage > 0 {
 			return fmt.Errorf("%w: %d chunks or manifests that capture %d needs cannot be read (-mend replaces them)", errReplicaDamage, r.Damage, gen)
 		}
-		rec.add(r.ReplicaProof)
 		return rec.write(c.Record)
 	}
 	since := func(gen uint64) uint64 { // what a check of gen may lean on
-		if p, _ := rec.newest(); p != nil && p.Generation < gen {
+		if p := rec.newest(); p != nil && p.Generation < gen {
 			return p.Generation
 		}
 		if c.Record == "" && before < gen {
@@ -222275,8 +222314,9 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 		return out, fmt.Errorf("replica: %w", err)
 	}
 	newest := dst.head().Generation
-	due := c.FullEvery > 0 && (full == nil || time.Since(full.At) > c.FullEvery)
-	if done := len(out.Checked) > 0 && out.Checked[len(out.Checked)-1].Since == 0; c.Verify == "full" || due && !done {
+	last := rec.newest()
+	due := c.FullEvery > 0 && (last == nil || last.Generation != newest || time.Since(last.OldestRead) > c.FullEvery)
+	if c.Verify == "full" || due {
 		if err := check(newest, 0); err != nil {
 			return out, err
 		}
@@ -222297,7 +222337,7 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 	}
 	rec.about(dst)
 	out.Status = compareReplica(src, dst)
-	out.Status.Proven, out.Status.ProvenFully = rec.newest()
+	out.Status.Proven = rec.newest()
 	return out, rec.write(c.Record)
 }
 
@@ -222325,9 +222365,8 @@ func replicaStatus(c replicaConfig) (st ReplicaStatus, err error) {
 			st.State, st.Detail = "incomplete", strings.Join(at.Missing, "; ")
 		}
 	}
-	if rec.about(dst); len(rec.Proofs) > 0 {
-		st.Proven, st.ProvenFully = rec.newest()
-	}
+	rec.about(dst)
+	st.Proven = rec.newest()
 	return st, nil
 }
 
@@ -222336,7 +222375,7 @@ Keeps a series of captures (zeros3 capture) complete and proven on another runni
   update -from URL -to URL [flags] SERIES    send the captures that the replica lacks, oldest first, and check each there
          -record FILE        keep what was proven, so that the next check reads only what is new
          -verify new|full|none   what the replica must read back and prove (default new)
-         -full-every 720h    also check everything if the last complete check is older
+         -full-every 720h    check everything if the newest capture's proof stands on a read older than that
          -mend               replace what a check finds damaged with the source's content
          -latest             only the newest capture; the ones between can never be sent afterwards
          -keep N             then remove older captures at the replica
@@ -222414,11 +222453,13 @@ func runReplica(args []string) {
 		c.Mend = false
 		res, err := c.checkCaptureAt(gen, *since, syncDiscoveryResponse{}, syncDiscoveryResponse{})
 		fail(err)
+		if res.Damage == 0 {
+			rec.add(&res.ReplicaProof)
+		}
 		volPrint(res)
 		if res.Damage > 0 {
 			fail(fmt.Errorf("%w: %d chunks or manifests cannot be read", errReplicaDamage, res.Damage))
 		}
-		rec.add(res.ReplicaProof)
 		fail(rec.write(c.Record))
 	default:
 		usage()
