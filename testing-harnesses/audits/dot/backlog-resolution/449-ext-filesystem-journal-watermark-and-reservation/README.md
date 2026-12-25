@@ -1,0 +1,5 @@
+# 449: ext filesystem watermark and journal reserve
+
+D56-S ext-family actual host filesystem (statfs 0xef53) follow-up Units438/439: native exact 96 × 1 KiB writes, 1/8 clients, steady/idle then reopen/deep; 3 rotated reps. Process write_bytes median lazy/sync 565,248/954,368 (single both), 229,376/303,104 (8 steady), 262,144/356,352 (8 idle). Single steady p50 2.18/4.73 ms, p95 13.90/19.51 ms; 8 steady p50 5.03/11.51 ms, p95 116.15/50.20 ms, mixed tails. This is Linux process write_bytes, not device-level or power-loss evidence. Native journal KEEP_SIZE reservation 1 MiB leaves exact EOF 27,732 and exact reopen; increases physical 28,672→1,052,672, median total .767→.845s incl reservation, no adoption. No existing durability or format contract changed; retain existing qualified policies and treat hardware/writeback effects distinctly.
+
+Exact owner DF151 source 41fabe8c60e7769a411d3dde0321347790e42840; native tests require local ext-family filesystem and free-space margin. No disk pressure or live production state.

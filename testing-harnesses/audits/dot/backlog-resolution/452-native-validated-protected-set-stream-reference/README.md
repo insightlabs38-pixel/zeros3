@@ -1,0 +1,5 @@
+# 452: native validated root streaming reference
+
+DF43 D43-I8/DF48 D48-I5 native validated-root read-only exact merge reference. Three encoded and fully native-decoded synthetic 100k/1M-entry manifests, 0/50/95% overlap, sorted membership 100k queries, exact receipt of ID/first-root sizes/count/digest and explicit earliest-root tie. At 1M entries per root, median incremental merge alloc 120,004,928→632 bytes in all overlap arms (still retains validated input runs, not total-memory claim), wall 309→340 ms disjoint,237→306ms half overlap,308→246ms high overlap. At 100k, 12,001,600→632B, CPU 23.58→24.67/18.27→20.57/22.05→22.54ms. Synthetic IDs have long common suffix; uniform SHA-256 ID holdout required before native recommendation. Does not contact endpoint, perform deletion, alter authority or claim real listing order. Only all-roots-validated read-only stream; further architecture must preserve complete registry/root validation and pagination semantics before any collection.
+
+Exact DF151 owner engine 41fabe8c60e7769a411d3dde0321347790e42840 and test-only reference, Go1.27.

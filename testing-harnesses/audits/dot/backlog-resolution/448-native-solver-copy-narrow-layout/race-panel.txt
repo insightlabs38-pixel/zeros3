@@ -1,0 +1,115 @@
+=== RUN   TestBacklogCopyNarrow448Geometry
+--- PASS: TestBacklogCopyNarrow448Geometry (0.12s)
+=== RUN   TestBacklogCopyNarrow448Native
+=== RUN   TestBacklogCopyNarrow448Native/Go
+    zeros3_backlog_copynarrow448_test.go:194: family=Go wide=true peak_wide=177280 peak_narrow=0 plan=1644128 native_records=3 hits=2 misses=0 elapsed=16.813614149s search_seconds=0.197927 heap_MiB=67
+    zeros3_backlog_copynarrow448_test.go:194: family=Go wide=false peak_wide=0 peak_narrow=68960 plan=1644128 native_records=3 hits=2 misses=0 elapsed=13.557341575s search_seconds=0.193541 heap_MiB=78
+=== RUN   TestBacklogCopyNarrow448Native/ELF
+    zeros3_backlog_copynarrow448_test.go:194: family=ELF wide=true peak_wide=12853248 peak_narrow=0 plan=4582985 native_records=3 hits=2 misses=0 elapsed=1m56.392998387s search_seconds=11.165704 heap_MiB=82
+    zeros3_backlog_copynarrow448_test.go:194: family=ELF wide=false peak_wide=0 peak_narrow=5705184 plan=4582985 native_records=3 hits=2 misses=0 elapsed=2m3.803820405s search_seconds=9.597975 heap_MiB=78
+=== RUN   TestBacklogCopyNarrow448Native/DEX
+    zeros3_backlog_copynarrow448_test.go:194: family=DEX wide=true peak_wide=15859712 peak_narrow=0 plan=4430589 native_records=3 hits=2 misses=0 elapsed=1m34.326803274s search_seconds=7.175785 heap_MiB=99
+panic: test timed out after 10m0s
+	running tests:
+		TestBacklogCopyNarrow448Native (10m0s)
+		TestBacklogCopyNarrow448Native/DEX (3m26s)
+
+goroutine 812 [running]:
+testing.(*M).startAlarm.func1()
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2959 +0x605
+created by time.goFunc
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/time/sleep.go:182 +0x45
+
+goroutine 1 [chan receive, 9 minutes]:
+testing.(*T).Run(0xc000167448, {0x15800ca, 0x1e}, 0x1fafc60)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2266 +0xb3e
+testing.runTests.func1(0xc000167448)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2742 +0x85
+testing.tRunner(0xc000167448, 0xc0001c9a40)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21d
+testing.runTests({0x0, 0x0}, {0x0, 0x0}, 0xc000142f60, {0x267c998, 0x10, 0x10}, {0xc2c31f2f800fb380, 0x8bb3476ade, ...})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2740 +0x9ea
+testing.(*M).Run(0xc0001ae5a0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2600 +0xf45
+main.main()
+	_testmain.go:78 +0x165
+
+goroutine 26 [chan receive, 3 minutes]:
+testing.(*T).Run(0xc000166b48, {0x15663fa, 0x3}, 0xc00247c340)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2266 +0xb3e
+command-line-arguments.TestBacklogCopyNarrow448Native(0xc000166b48)
+	/tmp/zs-copynarrow448-native/zeros3_backlog_copynarrow448_test.go:75 +0x3d4
+testing.tRunner(0xc000166b48, 0x1fafc60)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21d
+created by testing.(*T).Run in goroutine 1
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0xb13
+
+goroutine 598 [sync.WaitGroup.Wait]:
+sync.runtime_SemacquireWaitGroup(0x492c9f?, 0xa0?)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/runtime/sema.go:114 +0x2e
+sync.(*WaitGroup).Wait(0xc000019160)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/sync/waitgroup.go:206 +0xc5
+command-line-arguments.rgParallel(0x2, 0x2, 0xc00010ad20)
+	/tmp/zs-copynarrow448-native/zeros3.go:133950 +0x285
+command-line-arguments.(*rgGraph).prepareDeltas(0xc002030008, {0x1fadbd8, 0xc0000289b0}, 0xc00232a8c0, {0xc000019038, 0x2, 0x2}, 0x1, 0xc0022eab48)
+	/tmp/zs-copynarrow448-native/zeros3.go:138906 +0xc05
+command-line-arguments.(*rgGraph).apply.func10(0x1)
+	/tmp/zs-copynarrow448-native/zeros3.go:138659 +0x24d4
+command-line-arguments.(*rgGraph).apply(0xc002030008, {0x1fadbd8, 0xc0000289b0}, 0xc00232a8c0, 0xc0022ece38)
+	/tmp/zs-copynarrow448-native/zeros3.go:138793 +0x2658
+command-line-arguments.(*Store).AuthorityOptimize(_, {_, _}, {{0x0, 0x2, {0x1567709, 0x6}, 0x2, 0x2, 0x3, ...}, ...})
+	/tmp/zs-copynarrow448-native/zeros3.go:136865 +0x2d4c
+command-line-arguments.TestBacklogCopyNarrow448Native.func1.1(0xc0022efe30, 0x0, 0xc0022efd28, 0xc0022efd30, 0xc0022efce0, {{0x15663fa, 0x3}, {0xc0001767e0, 0x3, 0x3}}, ...)
+	/tmp/zs-copynarrow448-native/zeros3_backlog_copynarrow448_test.go:118 +0x9c8
+command-line-arguments.TestBacklogCopyNarrow448Native.func1(0xc001cda488)
+	/tmp/zs-copynarrow448-native/zeros3_backlog_copynarrow448_test.go:195 +0x465
+testing.tRunner(0xc001cda488, 0xc00247c340)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21d
+created by testing.(*T).Run in goroutine 26
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0xb13
+
+goroutine 824 [runnable]:
+command-line-arguments.xdResidProgram({0xc00bb56000, 0x181d, 0xe000?}, 0xc0000954e8, 0xc000095610)
+	/tmp/zs-copynarrow448-native/zeros3.go:117150 +0x8c5
+command-line-arguments.xdFramePayload(0xc00b8c2798, {0xc01469d52b, 0x20019, 0x47abd9}, {0xc000142258, 0x1, 0xfb04bc38?}, 0xc0000954e8, 0xc000095610, 0x0, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:117283 +0x77c
+command-line-arguments.xdEncodeFramed({0xc00243ce80, 0x1, 0x116835ef?}, {0xc010f30000, 0x24dd8, 0x26b38a0?}, {0xc01439a000, 0x77e104, 0x77e104}, {0x12, ...}, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:117013 +0x1aa6
+command-line-arguments.xdEncodeOpsPol({0xc00243ce80, 0x1, 0x1}, {0xc010f30000, 0x24dd8, 0x24dd8}, {0xc01439a000, 0x77e104, 0x77e104}, {0x12, ...}, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:116890 +0x319
+command-line-arguments.(*rgGraph).encodeBlob(0xc002030008, {0x1fadbd8, 0xc0000289b0}, 0xc0001aeaa0, 0xc001cda6c8, 0x0)
+	/tmp/zs-copynarrow448-native/zeros3.go:139108 +0x156b
+command-line-arguments.(*rgGraph).prepareDeltas.func1(0x0)
+	/tmp/zs-copynarrow448-native/zeros3.go:138909 +0x295
+command-line-arguments.rgParallel.func1()
+	/tmp/zs-copynarrow448-native/zeros3.go:133946 +0xa5
+created by command-line-arguments.rgParallel in goroutine 598
+	/tmp/zs-copynarrow448-native/zeros3.go:133939 +0x159
+
+goroutine 825 [runnable]:
+compress/flate.(*fastGen).matchLenLimited(0xc008042000?, 0x1453f, 0x1452b, {0xc008340000, 0x14efa, 0x4fffb})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/compress/flate/deflatefast.go:110 +0xf3
+compress/flate.(*fastEncL6).encode(0xc008042000, 0xc008000068, {0xc0041f8000, 0x4efb, 0xffff})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/compress/flate/level6.go:161 +0x1a16
+compress/flate.(*compressor).deflateFast(0xc008000000)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/compress/flate/deflate.go:663 +0x176
+compress/flate.(*compressor).close(0xc008000000)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/compress/flate/deflate.go:793 +0xdd
+compress/flate.(*Writer).Close(...)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/compress/flate/deflate.go:884
+command-line-arguments.xdDeflate({0xc000e3a000, 0x14efa, 0x18000}, 0x6)
+	/tmp/zs-copynarrow448-native/zeros3.go:116526 +0xc5
+command-line-arguments.xdFramePayload(0xc00012d270, {0xc014cbcfb0, 0x20007, 0x5da500}, {0xc000016018, 0x1, 0x10000003110000?}, 0xc0000994e8, 0xc000099610, 0x0, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:117284 +0x7e5
+command-line-arguments.xdEncodeFramed({0xc00243ce40, 0x1, 0x116835ef?}, {0xc009a84000, 0x21de9, 0x26b38a0?}, {0xc014b1a000, 0x77d4b0, 0x77d4b0}, {0xc8, ...}, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:117013 +0x1aa6
+command-line-arguments.xdEncodeOpsPol({0xc00243ce40, 0x1, 0x1}, {0xc009a84000, 0x21de9, 0x21de9}, {0xc014b1a000, 0x77d4b0, 0x77d4b0}, {0xc8, ...}, ...)
+	/tmp/zs-copynarrow448-native/zeros3.go:116890 +0x319
+command-line-arguments.(*rgGraph).encodeBlob(0xc002030008, {0x1fadbd8, 0xc0000289b0}, 0xc0001aea00, 0xc001cda248, 0x0)
+	/tmp/zs-copynarrow448-native/zeros3.go:139108 +0x156b
+command-line-arguments.(*rgGraph).prepareDeltas.func1(0x1)
+	/tmp/zs-copynarrow448-native/zeros3.go:138909 +0x295
+command-line-arguments.rgParallel.func1()
+	/tmp/zs-copynarrow448-native/zeros3.go:133946 +0xa5
+created by command-line-arguments.rgParallel in goroutine 598
+	/tmp/zs-copynarrow448-native/zeros3.go:133939 +0x159

@@ -1,0 +1,89 @@
+=== RUN   TestBacklogMatchedLit450Equivalence
+--- PASS: TestBacklogMatchedLit450Equivalence (0.05s)
+=== RUN   TestBacklogMatchedLit450Actual
+=== RUN   TestBacklogMatchedLit450Actual/real-json
+    zeros3_backlog_matchedlit450_test.go:79: fixture=real-json len=41980965 SHA256=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=0 wall=52.498346ms alloc=1021600 bytes=21157 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=1 wall=44.325507ms alloc=1038016 bytes=21157 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=1 wall=50.429011ms alloc=1038016 bytes=21157 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=0 wall=43.114419ms alloc=1021632 bytes=21157 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=0 wall=45.555434ms alloc=1021632 bytes=21157 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=1 wall=49.132094ms alloc=1038016 bytes=21157 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=1 wall=44.983136ms alloc=1038016 bytes=21157 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=0 wall=51.463033ms alloc=1021632 bytes=21157 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=4 mode=2 wall=48.034737ms alloc=1038016 bytes=21157 fallback=0 cache=16384 hits=97111 misses=32764
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=0 wall=52.816967ms alloc=1333184 bytes=17437 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=1 wall=48.439086ms alloc=1349568 bytes=17437 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=1 wall=52.280767ms alloc=1349568 bytes=17437 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=0 wall=40.827066ms alloc=1333184 bytes=17437 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=0 wall=53.717647ms alloc=1333184 bytes=17437 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=1 wall=50.053265ms alloc=1349568 bytes=17437 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=1 wall=65.420364ms alloc=1349568 bytes=17437 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=0 wall=40.460242ms alloc=1333184 bytes=17437 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=4 mode=2 wall=50.195764ms alloc=1349568 bytes=17437 fallback=0 cache=16384 hits=74411 misses=30348
+=== RUN   TestBacklogMatchedLit450Actual/real-source
+    zeros3_backlog_matchedlit450_test.go:79: fixture=real-source len=5825365 SHA256=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=0 wall=85.39546ms alloc=1386416 bytes=77440 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=1 wall=91.849664ms alloc=1402816 bytes=77440 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=1 wall=98.402621ms alloc=1402816 bytes=77440 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=0 wall=89.172441ms alloc=1386464 bytes=77440 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=0 wall=101.62083ms alloc=1386432 bytes=77440 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=1 wall=87.757861ms alloc=1402816 bytes=77440 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=1 wall=131.200121ms alloc=1402816 bytes=77440 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=0 wall=640.819416ms alloc=1386432 bytes=77440 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=4 mode=2 wall=174.325528ms alloc=1402816 bytes=77440 fallback=0 cache=16384 hits=154000 misses=43482
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=0 wall=240.643477ms alloc=1715904 bytes=74120 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=1 wall=121.293646ms alloc=1732288 bytes=74120 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=1 wall=128.382589ms alloc=1732288 bytes=74120 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=0 wall=170.380281ms alloc=1715904 bytes=74120 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=0 wall=142.732732ms alloc=1715904 bytes=74120 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=1 wall=112.430525ms alloc=1732288 bytes=74120 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=1 wall=96.110488ms alloc=1732288 bytes=74120 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=0 wall=97.753057ms alloc=1715904 bytes=74120 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=4 mode=2 wall=104.106148ms alloc=1732288 bytes=74120 fallback=0 cache=16384 hits=167679 misses=46327
+=== RUN   TestBacklogMatchedLit450Actual/scientific
+    zeros3_backlog_matchedlit450_test.go:79: fixture=scientific len=4194000 SHA256=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=0 wall=70.637616ms alloc=1781408 bytes=125183 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=1 wall=54.155487ms alloc=1797824 bytes=125183 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=1 wall=739.223098ms alloc=1797824 bytes=125183 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=0 wall=69.637902ms alloc=1781440 bytes=125183 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=0 wall=81.081388ms alloc=1781440 bytes=125183 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=1 wall=81.998803ms alloc=1797824 bytes=125183 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=1 wall=100.185709ms alloc=1797824 bytes=125183 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=0 wall=107.572151ms alloc=1781440 bytes=125183 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=4 mode=2 wall=109.839834ms alloc=1797824 bytes=125183 fallback=0 cache=16384 hits=20117 misses=29380
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=0 wall=129.465038ms alloc=2117056 bytes=124981 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=1 wall=159.851246ms alloc=2133440 bytes=124981 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=1 wall=165.028653ms alloc=2133440 bytes=124981 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=0 wall=129.009294ms alloc=2117056 bytes=124981 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=0 wall=170.100033ms alloc=2117056 bytes=124981 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=1 wall=113.36076ms alloc=2133440 bytes=124981 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=1 wall=73.634765ms alloc=2133440 bytes=124981 fallback=0 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=0 wall=89.005732ms alloc=2117056 bytes=124981 fallback=0 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=4 mode=2 wall=123.517774ms alloc=2133440 bytes=124981 fallback=0 cache=16384 hits=20346 misses=29348
+=== RUN   TestBacklogMatchedLit450Actual/compressed-wheel
+    zeros3_backlog_matchedlit450_test.go:79: fixture=compressed-wheel len=271105 SHA256=8a893cc101149f80a653f82062ebc95b34525a2614382e1da5458fe7c6997249
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=0 wall=1.369175051s alloc=2289072 bytes=260086 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=0 mode=1 wall=230.458016ms alloc=2305472 bytes=260086 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=1 wall=158.527017ms alloc=2305472 bytes=260086 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=1 mode=0 wall=82.705289ms alloc=2289088 bytes=260086 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=0 wall=87.787833ms alloc=2289088 bytes=260086 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=2 mode=1 wall=101.59048ms alloc=2305472 bytes=260086 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=1 wall=77.940256ms alloc=2305488 bytes=260086 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=3 mode=0 wall=101.25224ms alloc=2289088 bytes=260086 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=false rep=4 mode=2 wall=106.635597ms alloc=2305472 bytes=260086 fallback=2 cache=16384 hits=3662 misses=4103
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=0 wall=150.95782ms alloc=2624960 bytes=259901 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=0 mode=1 wall=215.389874ms alloc=2641360 bytes=259901 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=1 wall=137.884753ms alloc=2641360 bytes=259901 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=1 mode=0 wall=119.490558ms alloc=2624960 bytes=259901 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=0 wall=827.084328ms alloc=2624976 bytes=259901 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=2 mode=1 wall=163.083559ms alloc=2641344 bytes=259901 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=1 wall=95.612914ms alloc=2641344 bytes=259901 fallback=2 cache=16384 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=3 mode=0 wall=114.858008ms alloc=2624976 bytes=259901 fallback=2 cache=0 hits=0 misses=0
+    zeros3_backlog_matchedlit450_test.go:147: dict=true rep=4 mode=2 wall=102.99564ms alloc=2641344 bytes=259901 fallback=2 cache=16384 hits=3798 misses=4313
+--- PASS: TestBacklogMatchedLit450Actual (12.70s)
+    --- PASS: TestBacklogMatchedLit450Actual/real-json (1.84s)
+    --- PASS: TestBacklogMatchedLit450Actual/real-source (3.34s)
+    --- PASS: TestBacklogMatchedLit450Actual/scientific (2.96s)
+    --- PASS: TestBacklogMatchedLit450Actual/compressed-wheel (4.55s)
+PASS

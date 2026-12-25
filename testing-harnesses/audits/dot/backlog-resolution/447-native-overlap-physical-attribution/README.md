@@ -1,0 +1,5 @@
+# 447: overlap and physical cost attribution
+
+F19 followup to Unit435: exact current native forced minBenefit0 optimization/settlement on 4 related real historical pairs and unrelated DEX. All full/deep exact. Physical total before→after Go 1,736,704→1,961,984; ELF 2,555,904→2,719,744; DLL 249,856→364,544; DEX 1,089,536→1,175,552. Excluding advisory plan-cache bytes actual footprint declines Go 1,736,704→1,675,264 (3.5%), ELF 2,555,904→2,301,952 (9.9%), DLL 249,856→245,760 (1.6%), DEX 1,089,536→819,200 (24.8%). Unrelated no delta or non-cache change, cache alone adds 331,776 B. ELF/DEX related share zero exact CDC rows yet favorable native delta physical ex-cache; sketch distinguishes them, but costs 45.4/17.0 ms on these pairs. Plan-cache lifecycle is substantial confounder, not permission to discard durable or authoritative state. No universal threshold or default change; next evaluate long-generation cache retention vs recomputation and physical bytes, keep exact proof.
+
+Exact owner DF151 source 41fabe8c60e7769a411d3dde0321347790e42840, Go1.27; ZEROS3_BACKLOG_251_ROOT.

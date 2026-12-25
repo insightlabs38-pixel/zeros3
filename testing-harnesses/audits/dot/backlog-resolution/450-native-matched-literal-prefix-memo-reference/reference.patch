@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12546,6 +12546,8 @@
+ 	litMemo  [(1 << lzrcLitBits) * 256]uint32
+ 	litStamp [(1 << lzrcLitBits) * 256]uint32
+ 	litGen   uint32
++	matched450 []backlogMatched450Entry
++	matched450Hits, matched450Misses uint64
+ 
+ 	Depth, Nice int // match finder chain depth and the length taken at once
+ 
+@@ -12773,6 +12775,28 @@
+ 	return s
+ }
+ 
++// Test-only direct-mapped table: during parse, the fixed model prices
++// a matched literal according to context, current byte and the first
++// differing bit. The match suffix after that bit does not affect price.
++type backlogMatched450Entry struct { tag uint64; price uint32 }
++var backlogMatched450Mode int
++func (e *lzrcEncoder) matchedPrice450(state uint32, prev, cur, match byte) uint32 {
++ if state < 7 || backlogMatched450Mode == 0 { return e.litPrice(state, prev, cur, match) }
++ key := uint32(prev)>>(8-lzrcLitBits)<<12 | uint32(cur)<<4 | uint32(bits.LeadingZeros8(cur^match))
++ tag := uint64(e.litGen)<<32 | uint64(key)
++ if e.matched450 == nil {e.matched450=make([]backlogMatched450Entry,1024)}
++ i := (key*2654435761)>>22
++ slot := &e.matched450[i]
++ if slot.tag==tag {
++  if backlogMatched450Mode==2 {e.matched450Hits++}
++  return slot.price
++ }
++ if backlogMatched450Mode==2 {e.matched450Misses++}
++ p := e.litPrice(state,prev,cur,match)
++ *slot=backlogMatched450Entry{tag,p}
++ return p
++}
++
+ func (e *lzrcEncoder) encodeLit(state uint32, prev, cur, match byte) {
+ 	probs := e.p.lit[0x300*(uint32(prev)>>(8-lzrcLitBits)):][:0x300]
+ 	if state < 7 {
+@@ -12932,7 +12956,7 @@
+ 		return ready
+ 	}
+ 	ps := uint32(j) & (lzrcPosStates - 1)
+-	p += rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litPrice(st, w[j-1], w[j], w[j-int(d)])
++	p += rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.matchedPrice450(st, w[j-1], w[j], w[j-int(d)])
+ 	st = lzrcLitState(st)
+ 	j++
+ 	ps = uint32(j) & (lzrcPosStates - 1)
+@@ -12963,6 +12987,7 @@
+ 	e.litGen++
+ 	if e.litGen == 0 {
+ 		clear(e.litStamp[:])
++		clear(e.matched450)
+ 		e.litGen = 1
+ 	}
+ 	last := horizon
+@@ -13026,7 +13051,7 @@
+ 			}
+ 			lit = e.litMemo[x]
+ 		} else {
+-			lit = e.litPrice(st, prev, e.win[i], mb)
++			lit = e.matchedPrice450(st, prev, e.win[i], mb)
+ 		}
+ 		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + lit
+ 		nextLit := lp < opts[k+1].price // node k+1 is reached by a literal (or short rep) from here

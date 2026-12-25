@@ -1,0 +1,5 @@
+# 450: matched literal prefix memo exact reference
+
+D51-I7 exact matched-literal prefix key (previous-byte context, cur, first differing bit via leading zeros of XOR), validated across 3 random models × 8 contexts × 256² pair checks and generation wrap. Direct 1024-slot 16 KiB cache during fixed parse/tail only; exact native encoded bytes/fallback and decoded output across real JSON, Go source, scientific array, and wheel; with/without dict and four rotated reps, independent hit counters. Median wall JSON no/with dict ratios .970/1.093; Go .997/.746; array 1.201/1.057; wheel 1.376/1.113. Matched hit fractions JSON 75/71%, Go 78/78%, array 41/41%, wheel 47/47%. No general speedup, 16 KiB extra per encoder. Held reference, not native accepted: workload-gated variants must earn overhead against same proof, not change codec bytes.
+
+Apply reference.patch only to exact owner DF151 engine 41fabe8c60e7769a411d3dde0321347790e42840 in a scratch test; Go1.27, ZEROS3_BACKLOG_251_ROOT. Reference instrumentation is not production patch.

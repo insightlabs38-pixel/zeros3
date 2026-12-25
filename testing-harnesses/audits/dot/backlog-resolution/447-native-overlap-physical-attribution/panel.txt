@@ -1,0 +1,28 @@
+=== RUN   TestBacklogOverlapCost447
+=== RUN   TestBacklogOverlapCost447/Go-control
+    zeros3_backlog_overlapcost447_test.go:88: base=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 target=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_overlapcost447_test.go:165: family=Go-control before_alloc=map[FORMAT.json:4096 journal:16384 packs:1708032 segments.lock:0 tiers:8192] after_alloc=map[FORMAT.json:4096 bodies:4096 chunks:16384 journal:16384 packs:1626112 plan-cache:286720 segments.lock:0 tiers:8192] without_plan_cache=1736704→1675264
+    zeros3_backlog_overlapcost447_test.go:166: family=Go-control base_rows=60 target_rows=60 coverage=1527768 unique=1527768 frac=0.274048 sketch=0.992188 overlap_time=14.862µs sketch_time=41.933046ms opt_time=409.20427ms native_current=2779151 native_planned=1634762 diff=1144389 deltas=1 reps=0 applied=1 before_logical=1711539 after_logical=1913330 before_physical=1736704 after_physical=1961984
+=== RUN   TestBacklogOverlapCost447/ELF-holdout
+    zeros3_backlog_overlapcost447_test.go:88: base=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 target=elf116-corpus/rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_overlapcost447_test.go:165: family=ELF-holdout before_alloc=map[FORMAT.json:4096 journal:16384 packs:2527232 segments.lock:0 tiers:8192] after_alloc=map[FORMAT.json:4096 bodies:4096 journal:16384 packs:2269184 plan-cache:417792 segments.lock:0 tiers:8192] without_plan_cache=2555904→2301952
+    zeros3_backlog_overlapcost447_test.go:166: family=ELF-holdout base_rows=64 target_rows=61 coverage=0 unique=0 frac=0.000000 sketch=0.546875 overlap_time=55.955µs sketch_time=45.430647ms opt_time=3.005241985s native_current=4216475 native_planned=2418023 diff=1798452 deltas=1 reps=0 applied=1 before_logical=2532327 after_logical=2681885 before_physical=2555904 after_physical=2719744
+=== RUN   TestBacklogOverlapCost447/DLL-holdout
+    zeros3_backlog_overlapcost447_test.go:88: base=clr112-corpus/system.text.json-8.0.5.dll bytes=580360 sha=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce target=clr112-corpus/system.text.json-8.0.6.dll bytes=580408 sha=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8
+    zeros3_backlog_overlapcost447_test.go:165: family=DLL-holdout before_alloc=map[FORMAT.json:4096 journal:16384 packs:221184 segments.lock:0 tiers:8192] after_alloc=map[FORMAT.json:4096 bodies:4096 chunks:12288 journal:16384 packs:200704 plan-cache:118784 segments.lock:0 tiers:8192] without_plan_cache=249856→245760
+    zeros3_backlog_overlapcost447_test.go:166: family=DLL-holdout base_rows=6 target_rows=6 coverage=44743 unique=44743 frac=0.077089 sketch=0.843750 overlap_time=842ns sketch_time=9.404359ms opt_time=162.565746ms native_current=395404 native_planned=212242 diff=183162 deltas=1 reps=0 applied=1 before_logical=224156 after_logical=324433 before_physical=249856 after_physical=364544
+=== RUN   TestBacklogOverlapCost447/DEX-holdout
+    zeros3_backlog_overlapcost447_test.go:88: base=dex111-corpus/kiss-228.dex bytes=1408232 sha=706c511f2dd925ac5c0d8dc42d6adbee12e6a64292c4b35794bfe11b9051b429 target=dex111-corpus/kiss-229.dex bytes=1410932 sha=59ff9e6ab0814d23f1de0d59abead538c5c831f464d64e6729b7ac82f0beafb4
+    zeros3_backlog_overlapcost447_test.go:165: family=DEX-holdout before_alloc=map[FORMAT.json:4096 journal:16384 packs:1060864 segments.lock:0 tiers:8192] after_alloc=map[FORMAT.json:4096 bodies:4096 journal:16384 packs:786432 plan-cache:356352 segments.lock:0 tiers:8192] without_plan_cache=1089536→819200
+    zeros3_backlog_overlapcost447_test.go:166: family=DEX-holdout base_rows=13 target_rows=14 coverage=0 unique=0 frac=0.000000 sketch=0.164062 overlap_time=4.166µs sketch_time=16.9685ms opt_time=1.304895337s native_current=1239688 native_planned=853716 diff=385972 deltas=1 reps=0 applied=1 before_logical=1064698 after_logical=1129408 before_physical=1089536 after_physical=1175552
+=== RUN   TestBacklogOverlapCost447/DEX-unrelated
+    zeros3_backlog_overlapcost447_test.go:88: base=dex111-corpus/calendar-25.dex bytes=5116428 sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce target=dex111-corpus/loop-20302.dex bytes=7857284 sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03
+    zeros3_backlog_overlapcost447_test.go:165: family=DEX-unrelated before_alloc=map[FORMAT.json:4096 journal:16384 packs:4833280 segments.lock:0 tiers:8192] after_alloc=map[FORMAT.json:4096 journal:16384 packs:4833280 plan-cache:331776 segments.lock:0 tiers:8192] without_plan_cache=4861952→4861952
+    zeros3_backlog_overlapcost447_test.go:166: family=DEX-unrelated base_rows=63 target_rows=104 coverage=0 unique=0 frac=0.000000 sketch=0.000000 overlap_time=29.775µs sketch_time=73.290145ms opt_time=188.605622ms native_current=4831098 native_planned=4831098 diff=0 deltas=0 reps=0 applied=0 before_logical=4838454 after_logical=5160765 before_physical=4861952 after_physical=5193728
+--- PASS: TestBacklogOverlapCost447 (26.73s)
+    --- PASS: TestBacklogOverlapCost447/Go-control (5.26s)
+    --- PASS: TestBacklogOverlapCost447/ELF-holdout (9.13s)
+    --- PASS: TestBacklogOverlapCost447/DLL-holdout (1.62s)
+    --- PASS: TestBacklogOverlapCost447/DEX-holdout (5.61s)
+    --- PASS: TestBacklogOverlapCost447/DEX-unrelated (5.10s)
+PASS
