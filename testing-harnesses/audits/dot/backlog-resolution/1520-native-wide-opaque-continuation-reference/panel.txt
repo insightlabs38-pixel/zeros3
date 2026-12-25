@@ -1,0 +1,27 @@
+=== RUN   TestBacklogOpaqueContinuation1520
+=== RUN   TestBacklogOpaqueContinuation1520/old-wide
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-wide pass=0 loose-before=256 probed=64 known-opaque=64 known-bytes=524288 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-wide pass=1 loose-before=256 probed=64 known-opaque=128 known-bytes=1048576 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-wide pass=2 loose-before=256 probed=64 known-opaque=64 known-bytes=524288 packed=128 deferred=0 due=none idle=false idle-due=none packs-written=1
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-wide pass=3 loose-before=256 probed=64 known-opaque=128 known-bytes=1048576 packed=0 deferred=0 due=none idle=true idle-due=2026-12-29T22:06:03Z packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-wide pass=4 loose-before=256 probed=0 known-opaque=0 known-bytes=0 packed=128 deferred=0 due=none idle=false idle-due=none packs-written=1
+2026/12/25 17:06:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueContinuation1520/young-wide
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=young-wide pass=0 loose-before=256 probed=64 known-opaque=64 known-bytes=524288 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=young-wide pass=1 loose-before=256 probed=64 known-opaque=128 known-bytes=1048576 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=young-wide pass=2 loose-before=256 probed=64 known-opaque=192 known-bytes=1572864 packed=0 deferred=0 due=2026-12-25T23:06:04Z idle=true idle-due=2026-12-25T23:06:04Z packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=young-wide pass=3 loose-before=256 probed=64 known-opaque=256 known-bytes=2097152 packed=0 deferred=0 due=2026-12-25T23:06:04Z idle=true idle-due=2026-12-25T23:06:04Z packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=young-wide pass=4 loose-before=256 probed=0 known-opaque=256 known-bytes=2097152 packed=0 deferred=0 due=2026-12-25T23:06:04Z idle=true idle-due=2026-12-25T23:06:04Z packs-written=0
+2026/12/25 17:06:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueContinuation1520/old-under
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-under pass=0 loose-before=96 probed=64 known-opaque=64 known-bytes=524288 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-under pass=1 loose-before=96 probed=32 known-opaque=96 known-bytes=786432 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-under pass=2 loose-before=96 probed=0 known-opaque=96 known-bytes=786432 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-under pass=3 loose-before=96 probed=0 known-opaque=96 known-bytes=786432 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1520_test.go:32: opaque1520 cohort=old-under pass=4 loose-before=96 probed=0 known-opaque=96 known-bytes=786432 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+2026/12/25 17:06:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogOpaqueContinuation1520 (0.48s)
+    --- PASS: TestBacklogOpaqueContinuation1520/old-wide (0.24s)
+    --- PASS: TestBacklogOpaqueContinuation1520/young-wide (0.17s)
+    --- PASS: TestBacklogOpaqueContinuation1520/old-under (0.07s)
+PASS

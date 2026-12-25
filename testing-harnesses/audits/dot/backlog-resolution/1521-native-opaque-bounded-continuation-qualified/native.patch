@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68508,6 +68508,7 @@
+ 	}
+ 	// small files pay by the slack of their last block alone; bulky ones pay only if they compress (DF116).
+ 	var small, bulky, opaque []looseCand
++	var opaquePotential int64
+ 	var redundant []looseRedundant
+ 	st := s.packSnap()
+ 	recCost := packRecHdr(s.packFormatV2()) + packIndexEntrySize
+@@ -68544,8 +68545,10 @@
+ 				small = append(small, c)
+ 			} else if compresses, known := v.compresses[sum]; opt.Compress && maintLooseSampleOn && (compresses || !known) {
+ 				bulky = append(bulky, c)
++				opaquePotential = min(relatedMin, opaquePotential+c.size)
+ 			} else if known {
+ 				opaque = append(opaque, c)
++				opaquePotential = min(relatedMin, opaquePotential+c.size)
+ 			}
+ 		}
+ 	}
+@@ -68558,7 +68561,8 @@
+ 	var total int64 // stored bytes of the batch
+ 	slices.SortFunc(bulky, func(a, b looseCand) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+ 	probeCandidates, beforeProbe := bulky, rep.LooseProbed
+-	bulky, err := s.looseCompressible(bulky, opt.BlockLog, checkpoint, rep)
++	opaqueProbe := maintPackOpaqueOn && packRefOn && opt.BlockLog == 0 && opaquePotential >= relatedMin && maxBytes > relatedMin+recCost
++	bulky, err := s.looseCompressible(bulky, opt.BlockLog, checkpoint, rep, opaqueProbe)
+ 	if err != nil {
+ 		return redundant, err
+ 	}
+@@ -68764,13 +68768,15 @@
+ // loose and uncompressed for good. Each file is told from two blocks of it and remembered for the process
+ // (looseInv.compresses). Digest order is a random sample: while nearly all of it, or nothing, compresses, the
+ // rest is taken to be alike, and a pass that found nothing leaves the next files of the order to the next pass.
+-func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport) ([]looseCand, error) {
++func (s *Store) looseCompressible(cands []looseCand, blockLog uint8, checkpoint func() error, rep *MaintReport, opaqueProbe bool) ([]looseCand, error) {
+ 	v, comp := &s.linv, newBlockCompressor(true, blockLog)
+ 	if v.compresses == nil {
+ 		v.compresses = map[[32]byte]bool{}
+ 	}
+ 	var keep []looseCand
+ 	probed, hits, rest := 0, 0, 0
++	var opaqueRun bool
++	var probeBytes int64
+ 	buf := make([]byte, 2*4096)
+ 	for i, c := range cands {
+ 		ok, known := v.compresses[c.sum]
+@@ -68779,7 +68785,21 @@
+ 				return slices.Concat(keep, cands[i:]), nil
+ 			}
+ 			if probed == looseProbeSample && hits < 2 {
+-				continue
++				opaqueRun = true
++			}
++			if opaqueRun {
++				// A large opaque family now earns a pack. Keep probing
++				// this homogeneous sample within the existing sampled
++				// byte budget instead of repeating one mark per 64
++				// small files. Below the admission floor, keep the
++				// original short probe and idle behavior.
++				if !opaqueProbe {
++					continue
++				}
++				if probeBytes+min(c.size, int64(len(buf))) > looseSampleMax {
++					rest++
++					continue
++				}
+ 			}
+ 			if probed >= looseProbeFiles {
+ 				rest++
+@@ -68794,6 +68814,7 @@
+ 			if err != nil {
+ 				continue // left to a later pass, if the file is still there
+ 			}
++			probeBytes += int64(n)
+ 			_, codec := comp.encodeIndependent(buf[:n])
+ 			ok = codec != packCodecRaw
+ 			v.compresses[c.sum] = ok
+@@ -156684,7 +156705,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ae7e2f4905dd40a6229b1492927aae96b0d5d3e8e6533520e8b572d914682726"
++const rgProducerSource = "cb19d2826aaeae991d803106f2bb5df71abe6bcb293263503b11773cafff3284"
+ 
+ // END rgProducerSource
+ 
