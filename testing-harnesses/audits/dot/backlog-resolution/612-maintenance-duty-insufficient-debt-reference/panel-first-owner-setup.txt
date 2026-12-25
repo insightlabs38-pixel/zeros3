@@ -1,0 +1,38 @@
+=== RUN   TestBacklogMaintDuty612
+    zeros3_backlog_maintduty612_test.go:8: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_maintduty612_test.go:8: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_maintduty612_test.go:8: source_version=4.3.3 files=94 logical=10485359
+=== RUN   TestBacklogMaintDuty612/readers2-arm25
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=2 arm=25 keys=12 logical=9766537 pruned=24 whole_n=792 range_n=2377 whole_p99=4.979759ms range_p99=3.871937ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers2-arm50
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=2 arm=50 keys=12 logical=9766537 pruned=24 whole_n=1210 range_n=3627 whole_p99=3.029885ms range_p99=2.032209ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers2-arm75
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=2 arm=75 keys=12 logical=9766537 pruned=24 whole_n=1026 range_n=3077 whole_p99=3.884006ms range_p99=2.318362ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers2-arm0
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=2 arm=0 keys=12 logical=9766537 pruned=24 whole_n=235 range_n=702 whole_p99=18.260865ms range_p99=5.734203ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers8-arm25
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=8 arm=25 keys=12 logical=9766537 pruned=24 whole_n=1259 range_n=3780 whole_p99=6.027412ms range_p99=5.570552ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers8-arm50
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=8 arm=50 keys=12 logical=9766537 pruned=24 whole_n=1394 range_n=4180 whole_p99=5.345522ms range_p99=4.375718ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers8-arm75
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=8 arm=75 keys=12 logical=9766537 pruned=24 whole_n=306 range_n=923 whole_p99=44.391867ms range_p99=35.765041ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+=== RUN   TestBacklogMaintDuty612/readers8-arm0
+    zeros3_backlog_maintduty612_test.go:36: baseline readers=8 arm=0 keys=12 logical=9766537 pruned=24 whole_n=1278 range_n=3833 whole_p99=6.272287ms range_p99=5.904987ms
+    zeros3_backlog_maintduty612_test.go:40: maintenance maintenance: the store was not opened for online maintenance
+--- FAIL: TestBacklogMaintDuty612 (10.69s)
+    --- FAIL: TestBacklogMaintDuty612/readers2-arm25 (1.78s)
+    --- FAIL: TestBacklogMaintDuty612/readers2-arm50 (0.88s)
+    --- FAIL: TestBacklogMaintDuty612/readers2-arm75 (0.68s)
+    --- FAIL: TestBacklogMaintDuty612/readers2-arm0 (1.80s)
+    --- FAIL: TestBacklogMaintDuty612/readers8-arm25 (0.86s)
+    --- FAIL: TestBacklogMaintDuty612/readers8-arm50 (0.72s)
+    --- FAIL: TestBacklogMaintDuty612/readers8-arm75 (1.75s)
+    --- FAIL: TestBacklogMaintDuty612/readers8-arm0 (0.85s)
+FAIL

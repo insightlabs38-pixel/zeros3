@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93803,12 +93803,19 @@
+ 		}
+ 		last[scope(d.SourceBucket, d.SourcePrefix)] = d
+ 	}
++	groupKey:=func(u use)string{
++		if archiveRelativePrefix605 {
++			prefix:=strings.TrimSuffix(roots[u.order].Prefix,"/")
++			if prefix!="" { if rel,ok:=strings.CutPrefix(u.e.Key,prefix+"/");ok {return rel} }
++		}
++		return u.e.Key
++	}
+ 	slices.SortStableFunc(uses, func(a, b use) int {
+-		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.e.Key, b.e.Key), a.order-b.order)
++		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(groupKey(a), groupKey(b)), a.order-b.order, strings.Compare(a.e.Key,b.e.Key))
+ 	})
+ 	for i := range uses {
+ 		done := p.s.beginRead()
+-		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		p.group(uses[i].bucket+"\x00"+groupKey(uses[i]), uses[i].order)
+ 		err := p.file(uses[i].e)
+ 		done()
+ 		if err != nil {

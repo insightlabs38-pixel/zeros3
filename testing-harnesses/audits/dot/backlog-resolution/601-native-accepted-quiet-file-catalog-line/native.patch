@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93227,21 +93227,32 @@
+ 			return err
+ 		}
+ 	}
+-	l := archiveFileLine{T: "file", N: len(p.files), Record: rec, Size: m.TotalLength, ETag: m.ETag, Type: m.ContentType, Created: m.CreatedAt, Parts: []int64{}}
+-	for _, kv := range m.Metadata {
+-		l.Meta = append(l.Meta, [2]string{kv.Key, kv.Value})
++	n := len(p.files)
++	var l archiveFileLine
++	if !p.quiet {
++		l = archiveFileLine{T: "file", N: n, Record: rec, Size: m.TotalLength, ETag: m.ETag, Type: m.ContentType, Created: m.CreatedAt, Parts: []int64{}}
++		for _, kv := range m.Metadata {
++			l.Meta = append(l.Meta, [2]string{kv.Key, kv.Value})
++		}
+ 	}
+ 	off := int64(0)
+ 	for _, c := range m.Chunks {
+ 		p.at(off, m.TotalLength)
+ 		off += c.Length
+ 		sum, _ := decodeHexSHA256(c.SHA256) // checked by readBundleManifest
+-		l.Parts = archiveRuns(l.Parts, p.ref(sum, uint32(c.Length)))
++		at := p.ref(sum, uint32(c.Length))
++		if !p.quiet {
++			l.Parts = archiveRuns(l.Parts, at)
++		}
++	}
++	p.files[e.ManifestUUID] = archiveFileRef{n, sha, m.TotalLength, strings.Clone(m.ETag), p.intern(m.ContentType)}
++	if p.quiet {
++		p.line(nil) // only the line count is needed on the first pass
++		return nil
+ 	}
+ 	if len(m.Chunks) != 1 || m.Chunks[0].SHA256 != m.ObjectSHA256 {
+ 		l.SHA = m.ObjectSHA256
+ 	}
+-	p.files[e.ManifestUUID] = archiveFileRef{l.N, sha, m.TotalLength, strings.Clone(m.ETag), p.intern(m.ContentType)}
+ 	p.line(l)
+ 	return nil
+ }
+@@ -142316,7 +142327,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "8a85268b694ed6d60820d049b4068694cf09cf632c027bd21f7828deeb0c1547"
+ 
+ // END rgProducerSource
+ 

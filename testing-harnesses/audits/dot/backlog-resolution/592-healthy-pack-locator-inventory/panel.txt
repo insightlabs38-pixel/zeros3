@@ -1,0 +1,30 @@
+=== RUN   TestBacklogLocatorCoverage592
+=== RUN   TestBacklogLocatorCoverage592/Go/raw
+    zeros3_backlog_locatorcoverage592_test.go:107: family=Go arm=raw indexed_data_exact=128/128 internal_inventory_exact=0/0 pack_bytes=2105936 records=128
+=== RUN   TestBacklogLocatorCoverage592/Go/independent-block16KiB
+    zeros3_backlog_locatorcoverage592_test.go:107: family=Go arm=independent-block16KiB indexed_data_exact=128/128 internal_inventory_exact=2/2 pack_bytes=809498 records=130
+=== RUN   TestBacklogLocatorCoverage592/Go/native-reference-auto
+    zeros3_backlog_locatorcoverage592_test.go:107: family=Go arm=native-reference-auto indexed_data_exact=128/128 internal_inventory_exact=16/16 pack_bytes=362661 records=144
+=== RUN   TestBacklogLocatorCoverage592/ELF/raw
+    zeros3_backlog_locatorcoverage592_test.go:107: family=ELF arm=raw indexed_data_exact=128/128 internal_inventory_exact=0/0 pack_bytes=2105936 records=128
+=== RUN   TestBacklogLocatorCoverage592/ELF/independent-block16KiB
+    zeros3_backlog_locatorcoverage592_test.go:107: family=ELF arm=independent-block16KiB indexed_data_exact=128/128 internal_inventory_exact=2/2 pack_bytes=804116 records=130
+=== RUN   TestBacklogLocatorCoverage592/ELF/native-reference-auto
+    zeros3_backlog_locatorcoverage592_test.go:107: family=ELF arm=native-reference-auto indexed_data_exact=128/128 internal_inventory_exact=16/16 pack_bytes=350669 records=144
+=== RUN   TestBacklogLocatorCoverage592/CLDR/raw
+    zeros3_backlog_locatorcoverage592_test.go:107: family=CLDR arm=raw indexed_data_exact=128/128 internal_inventory_exact=0/0 pack_bytes=2105936 records=128
+=== RUN   TestBacklogLocatorCoverage592/CLDR/independent-block16KiB
+    zeros3_backlog_locatorcoverage592_test.go:107: family=CLDR arm=independent-block16KiB indexed_data_exact=128/128 internal_inventory_exact=2/2 pack_bytes=259322 records=130
+=== RUN   TestBacklogLocatorCoverage592/CLDR/native-reference-auto
+    zeros3_backlog_locatorcoverage592_test.go:107: family=CLDR arm=native-reference-auto indexed_data_exact=128/128 internal_inventory_exact=10/10 pack_bytes=68234 records=138
+--- PASS: TestBacklogLocatorCoverage592 (4.38s)
+    --- PASS: TestBacklogLocatorCoverage592/Go/raw (0.08s)
+    --- PASS: TestBacklogLocatorCoverage592/Go/independent-block16KiB (0.14s)
+    --- PASS: TestBacklogLocatorCoverage592/Go/native-reference-auto (0.29s)
+    --- PASS: TestBacklogLocatorCoverage592/ELF/raw (0.08s)
+    --- PASS: TestBacklogLocatorCoverage592/ELF/independent-block16KiB (0.19s)
+    --- PASS: TestBacklogLocatorCoverage592/ELF/native-reference-auto (0.48s)
+    --- PASS: TestBacklogLocatorCoverage592/CLDR/raw (2.03s)
+    --- PASS: TestBacklogLocatorCoverage592/CLDR/independent-block16KiB (0.33s)
+    --- PASS: TestBacklogLocatorCoverage592/CLDR/native-reference-auto (0.54s)
+PASS

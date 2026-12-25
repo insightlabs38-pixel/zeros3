@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142316,7 +142316,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "190dce0a52c605591e012ed071693289fc62363d2e843ef385f24779648a93fc"
+ 
+ // END rgProducerSource
+ 
+@@ -180900,6 +180900,9 @@
+ 	broken   error
+ 	closed   bool
+ 
++	// Only while all dirty buffers belong to one synchronous full-stage WriteAt.
++	borrowedStage bool
++
+ 	// What the open found in the flush log (section 16z2).
+ 	online     bool // a session's writer: the session removes what a commit supersedes
+ 	logged     int  // records replayed into the working state
+@@ -181118,6 +181121,15 @@
+ 	for done < len(p) {
+ 		at := off + int64(done)
+ 		in := at & (bs - 1)
++		if !w.online && len(w.dirty) == 0 && in == 0 && volStageBytes >= bs && volStageBytes%bs == 0 && int64(len(p)-done) >= volStageBytes {
++			end := done + int(volStageBytes)
++			err := w.writeCompleteStage(p[done:end], at)
++			done = end
++			if err != nil {
++				return done, err
++			}
++			continue
++		}
+ 		n := min(bs-in, int64(len(p)-done))
+ 		d, err := w.block(uint64(at)>>w.view.geo.blockLog, n < bs)
+ 		if err != nil {
+@@ -181134,6 +181146,23 @@
+ 	return done, nil
+ }
+ 
++// writeCompleteStage uses caller-owned bytes only for the stage that
++// WriteAt would already flush synchronously. The dirty map must be empty
++// on entry; no borrowed slice can survive the flush, including an error.
++func (w *VolumeWriter) writeCompleteStage(p []byte, off int64) error {
++	w.borrowedStage = true
++	defer func() {
++		clear(w.dirty)
++		w.borrowedStage = false
++	}()
++	bs := int(w.view.geo.block())
++	for at := 0; at < len(p); at += bs {
++		b := uint64(off+int64(at)) >> w.view.geo.blockLog
++		w.dirty[b] = p[at : at+bs : at+bs]
++	}
++	return w.flush()
++}
++
+ // WriteZeroes makes [off, off+n) read as zeros and keeps it allocated.
+ func (w *VolumeWriter) WriteZeroes(off, n int64) error { return w.clear(off, n, volZero) }
+ 
+@@ -181382,7 +181411,9 @@
+ 		for i, b := range blocks {
+ 			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
+ 				if n++; drop {
+-					w.free = append(w.free, d)
++					if !w.borrowedStage {
++						w.free = append(w.free, d)
++					}
+ 					delete(w.dirty, b)
+ 				}
+ 			}
+@@ -181487,7 +181518,9 @@
+ 
+ func (w *VolumeWriter) recycle(bufs [][]byte) {
+ 	limit := int(min(volStageBytes, 4<<20) >> w.view.geo.blockLog)
+-	w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...)
++	if !w.borrowedStage {
++		w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...)
++	}
+ 	if n := min(len(w.usedExts), max(0, 4<<20/max(volExtentBytes, 1)-len(w.freeExts))); n > 0 {
+ 		w.freeExts = append(w.freeExts, w.usedExts[:n]...)
+ 	}

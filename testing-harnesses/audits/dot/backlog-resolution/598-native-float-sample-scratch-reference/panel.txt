@@ -1,0 +1,15 @@
+=== RUN   TestBacklogZN7Sample598
+=== RUN   TestBacklogZN7Sample598/instruct-subset.safetensors
+    zeros3_backlog_zn7sample598_test.go:45: arm=stock serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=12 full_eval=0 picks=[0 0 0 0] base_slots=[] source_calls=2264 source_requested=27330400 allocation=241468904 cpu=2.306414s wall=2.072688745s
+    zeros3_backlog_zn7sample598_test.go:45: arm=reuse serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=12 full_eval=0 picks=[0 0 0 0] base_slots=[] source_calls=2264 source_requested=27330400 allocation=187765408 cpu=2.258155s wall=1.986900545s
+    zeros3_backlog_zn7sample598_test.go:45: arm=reuse-repeat serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=12 full_eval=0 picks=[0 0 0 0] base_slots=[] source_calls=2264 source_requested=27330400 allocation=240067944 cpu=2.306958s wall=2.099258004s
+    zeros3_backlog_zn7sample598_test.go:45: arm=stock-repeat serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=12 full_eval=0 picks=[0 0 0 0] base_slots=[] source_calls=2264 source_requested=27330400 allocation=191211760 cpu=2.275355s wall=2.063497986s
+=== RUN   TestBacklogZN7Sample598/coder-instruct-subset.safetensors
+    zeros3_backlog_zn7sample598_test.go:45: arm=stock serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=12 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] source_calls=2158 source_requested=13797216 allocation=198755600 cpu=2.283859s wall=2.063318569s
+    zeros3_backlog_zn7sample598_test.go:45: arm=reuse serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=12 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] source_calls=2158 source_requested=13797216 allocation=197018672 cpu=1.261919s wall=1.173291969s
+    zeros3_backlog_zn7sample598_test.go:45: arm=reuse-repeat serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=12 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] source_calls=2158 source_requested=13797216 allocation=184403824 cpu=1.313674s wall=1.238564465s
+    zeros3_backlog_zn7sample598_test.go:45: arm=stock-repeat serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=12 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] source_calls=2158 source_requested=13797216 allocation=152170984 cpu=1.945335s wall=1.760685959s
+--- PASS: TestBacklogZN7Sample598 (22.44s)
+    --- PASS: TestBacklogZN7Sample598/instruct-subset.safetensors (10.15s)
+    --- PASS: TestBacklogZN7Sample598/coder-instruct-subset.safetensors (7.76s)
+PASS

@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93973,11 +93973,14 @@
+ 	for _, m := range []struct {
+ 		typ  uint8
+ 		data []byte
+-	}{{archMemberText, []byte(archiveReadme)}, {archMemberText, []byte(archiveReader)}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, p.recordList()}} {
++	}{{archMemberText, []byte(archiveReadme)}, {archMemberText, []byte(archiveReader)}, {archMemberHeader, append(head, '\n')}} {
+ 		if err := plain(m.typ, m.data); err != nil {
+ 			return st, err
+ 		}
+ 	}
++	if err := aw.putRecords(p); err != nil {
++		return st, err
++	}
+ 	for _, b := range p.catalog.finish() {
+ 		b.typ = archMemberCatalog
+ 		if err := aw.member(b.archiveRow, b.data); err != nil {
+@@ -94063,16 +94066,62 @@
+ 	return aw
+ }
+ 
+-func (aw *archiveWriter) put(name string, data []byte) (off int64, err error) {
+-	h := &tar.Header{Typeflag: tar.TypeReg, Name: archivePrefix + name, Mode: 0o444, Size: int64(len(data)), ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR}
++func (aw *archiveWriter) startMember(name string, size int64) (int64, error) {
++	h := &tar.Header{Typeflag: tar.TypeReg, Name: archivePrefix + name, Mode: 0o444, Size: size, ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR}
+ 	if err := aw.tw.WriteHeader(h); err != nil {
+ 		return 0, err
+ 	}
+-	off = aw.cw.n
++	return aw.cw.n, nil
++}
++
++func (aw *archiveWriter) put(name string, data []byte) (off int64, err error) {
++	if off, err = aw.startMember(name, int64(len(data))); err != nil {
++		return 0, err
++	}
+ 	_, err = aw.tw.Write(data)
+ 	return off, err
+ }
+ 
++// putRecords emits the same canonical records.bin member, hashing it as it
++// is written. The index entry is appended only after the entire member succeeds.
++func (aw *archiveWriter) putRecords(p *archivePlanner) error {
++	n := int64(archiveRecSize) * (int64(len(p.data)) + int64(len(p.meta)) + int64(len(p.ext)))
++	aw.count[archMemberRecords]++
++	off, err := aw.startMember("records.bin", n)
++	if err != nil {
++		return err
++	}
++	h := sha256.New()
++	w := io.MultiWriter(aw.tw, h)
++	buf := make([]byte, 0, int(min(n, int64(1024*archiveRecSize))))
++	flush := func() error {
++		if len(buf) == 0 {
++			return nil
++		}
++		_, err := w.Write(buf)
++		buf = buf[:0]
++		return err
++	}
++	for _, list := range [][]archiveRec{p.data, p.meta, p.ext} {
++		for _, r := range list {
++			buf = binary.BigEndian.AppendUint32(append(buf, r.sum[:]...), r.n)
++			buf = append(buf, r.kind, r.base, 0, 0)
++			if len(buf) == cap(buf) {
++				if err := flush(); err != nil {
++					return err
++				}
++			}
++		}
++	}
++	if err := flush(); err != nil {
++		return err
++	}
++	r := archiveRow{typ: archMemberRecords, off: off, stored: n, raw: n}
++	copy(r.sha[:], h.Sum(nil))
++	aw.index = r.append(aw.index)
++	return nil
++}
++
+ func (aw *archiveWriter) member(r archiveRow, data []byte) (err error) {
+ 	k := aw.count[r.typ]
+ 	aw.count[r.typ]++

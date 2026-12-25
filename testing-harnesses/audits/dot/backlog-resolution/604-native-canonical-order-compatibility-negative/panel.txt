@@ -1,0 +1,47 @@
+=== RUN   TestBacklogNativeArchivePath604
+=== RUN   TestBacklogNativeArchivePath604/new-relocated
+    zeros3_backlog_archivepath604_test.go:10: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivepath604_test.go:10: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivepath604_test.go:10: source_version=4.3.3 files=94 logical=10485359
+=== RUN   TestBacklogNativeArchivePath604/new-relocated/0
+    zeros3_backlog_archivepath604_test.go:42: mode=new-relocated arm=0 native_total=3883008 content=3782019 other=100989 roots=3 files=283 cold_p95_decoded=4186555 cpu=28.952555s wall=27.349199862s archive_id=cbf750e8f5db5e1ec381bab3cce2410f8f22e5556b47e991e7660420c70b02dd
+=== RUN   TestBacklogNativeArchivePath604/new-relocated/1
+    zeros3_backlog_archivepath604_test.go:32: native independent verifier bundle is invalid: archive: /tmp/TestBacklogNativeArchivePath604new-relocated13538884664/001/archive.tar: its records are not exactly those its roots need
+=== RUN   TestBacklogNativeArchivePath604/new-stable
+    zeros3_backlog_archivepath604_test.go:10: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivepath604_test.go:10: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivepath604_test.go:10: source_version=4.3.3 files=94 logical=10485359
+=== RUN   TestBacklogNativeArchivePath604/new-stable/0
+    zeros3_backlog_archivepath604_test.go:42: mode=new-stable arm=0 native_total=1876992 content=1775688 other=101304 roots=3 files=310 cold_p95_decoded=4916049 cpu=7.95812s wall=7.87931698s archive_id=8ceeba2b9d90802b769f30e769069574e32c8f0b91eea91c7494c33d8aa04446
+=== RUN   TestBacklogNativeArchivePath604/new-stable/1
+    zeros3_backlog_archivepath604_test.go:32: native independent verifier bundle is invalid: archive: /tmp/TestBacklogNativeArchivePath604new-stable11072473602/001/archive.tar: its records are not exactly those its roots need
+=== RUN   TestBacklogNativeArchivePath604/old-relocated
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.1.4 files=38 logical=10288347
+=== RUN   TestBacklogNativeArchivePath604/old-relocated/0
+    zeros3_backlog_archivepath604_test.go:42: mode=old-relocated arm=0 native_total=1698816 content=1639631 other=59185 roots=3 files=101 cold_p95_decoded=8270187 cpu=10.114963s wall=9.961118892s archive_id=6ce5e8c44ed1ec0fd16219459e2899e62a5b7dd5a825ec8cffe0c1a67edf8505
+=== RUN   TestBacklogNativeArchivePath604/old-relocated/1
+    zeros3_backlog_archivepath604_test.go:32: native independent verifier bundle is invalid: archive: /tmp/TestBacklogNativeArchivePath604old-relocated1317386562/001/archive.tar: its records are not exactly those its roots need
+=== RUN   TestBacklogNativeArchivePath604/old-stable
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivepath604_test.go:10: source_version=2.1.4 files=38 logical=10288347
+=== RUN   TestBacklogNativeArchivePath604/old-stable/0
+    zeros3_backlog_archivepath604_test.go:42: mode=old-stable arm=0 native_total=1321984 content=1263545 other=58439 roots=3 files=103 cold_p95_decoded=8214486 cpu=5.729453s wall=5.682095055s archive_id=4c2afcd5f6662ee24ae5b1a7f011daba03f0cff3a5fce8594467e2ea9e7f6c36
+=== RUN   TestBacklogNativeArchivePath604/old-stable/1
+    zeros3_backlog_archivepath604_test.go:32: native independent verifier bundle is invalid: archive: /tmp/TestBacklogNativeArchivePath604old-stable12261110555/001/archive.tar: its records are not exactly those its roots need
+--- FAIL: TestBacklogNativeArchivePath604 (94.94s)
+    --- FAIL: TestBacklogNativeArchivePath604/new-relocated (44.88s)
+        --- PASS: TestBacklogNativeArchivePath604/new-relocated/0 (29.11s)
+        --- FAIL: TestBacklogNativeArchivePath604/new-relocated/1 (14.61s)
+    --- FAIL: TestBacklogNativeArchivePath604/new-stable (17.07s)
+        --- PASS: TestBacklogNativeArchivePath604/new-stable/0 (9.03s)
+        --- FAIL: TestBacklogNativeArchivePath604/new-stable/1 (7.14s)
+    --- FAIL: TestBacklogNativeArchivePath604/old-relocated (19.56s)
+        --- PASS: TestBacklogNativeArchivePath604/old-relocated/0 (10.65s)
+        --- FAIL: TestBacklogNativeArchivePath604/old-relocated/1 (8.42s)
+    --- FAIL: TestBacklogNativeArchivePath604/old-stable (13.43s)
+        --- PASS: TestBacklogNativeArchivePath604/old-stable/0 (6.20s)
+        --- FAIL: TestBacklogNativeArchivePath604/old-stable/1 (6.83s)
+FAIL

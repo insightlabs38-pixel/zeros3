@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93973,11 +93973,14 @@
+ 	for _, m := range []struct {
+ 		typ  uint8
+ 		data []byte
+-	}{{archMemberText, []byte(archiveReadme)}, {archMemberText, []byte(archiveReader)}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, p.recordList()}} {
++	}{{archMemberText, []byte(archiveReadme)}, {archMemberText, []byte(archiveReader)}, {archMemberHeader, append(head, '\n')}} {
+ 		if err := plain(m.typ, m.data); err != nil {
+ 			return st, err
+ 		}
+ 	}
++	if archiveRecordStream600 {
++		if err := streamArchiveRecords600(aw, p); err != nil { return st, err }
++	} else if err := plain(archMemberRecords, p.recordList()); err != nil { return st, err }
+ 	for _, b := range p.catalog.finish() {
+ 		b.typ = archMemberCatalog
+ 		if err := aw.member(b.archiveRow, b.data); err != nil {

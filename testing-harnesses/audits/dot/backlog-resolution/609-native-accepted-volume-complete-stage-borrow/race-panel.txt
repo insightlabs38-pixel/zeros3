@@ -1,0 +1,38 @@
+=== RUN   TestBacklogVolumeStage609
+    zeros3_backlog_volumeborrow609_test.go:11: source logical=33558528 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4 stage=33554432
+=== RUN   TestBacklogVolumeStage609/pack
+=== RUN   TestBacklogVolumeStage609/pack/block65536-arm0
+    zeros3_backlog_volumeborrow609_test.go:36: mode=pack block=65536 arm=0 round=0 write_alloc=36393776 allocs=6946 cpu=268.293ms wall=186.506605ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=pack block=65536 arm=0 round=1 write_alloc=35409984 allocs=1144 cpu=128.282ms wall=89.027528ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+=== RUN   TestBacklogVolumeStage609/pack/block65536-arm1
+    zeros3_backlog_volumeborrow609_test.go:36: mode=pack block=65536 arm=1 round=0 write_alloc=2899760 allocs=6424 cpu=271.297ms wall=163.475791ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=pack block=65536 arm=1 round=1 write_alloc=2182032 allocs=636 cpu=44.56ms wall=24.592731ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+=== RUN   TestBacklogVolumeStage609/segment
+=== RUN   TestBacklogVolumeStage609/segment/block65536-arm0
+    zeros3_backlog_volumeborrow609_test.go:36: mode=segment block=65536 arm=0 round=0 write_alloc=47617120 allocs=3114 cpu=214.148ms wall=188.455637ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=segment block=65536 arm=0 round=1 write_alloc=36301312 allocs=787 cpu=810.312ms wall=733.142612ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+=== RUN   TestBacklogVolumeStage609/segment/block65536-arm1
+    zeros3_backlog_volumeborrow609_test.go:36: mode=segment block=65536 arm=1 round=0 write_alloc=9924576 allocs=2601 cpu=278.143ms wall=244.93765ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=segment block=65536 arm=1 round=1 write_alloc=2810624 allocs=275 cpu=73.235ms wall=43.286307ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+=== RUN   TestBacklogVolumeStage609/loose
+=== RUN   TestBacklogVolumeStage609/loose/block65536-arm0
+2026/12/23 19:43:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_volumeborrow609_test.go:36: mode=loose block=65536 arm=0 round=0 write_alloc=36790912 allocs=30965 cpu=269.044ms wall=179.341498ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=loose block=65536 arm=0 round=1 write_alloc=34318664 allocs=4059 cpu=92.8ms wall=68.69421ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+2026/12/23 19:43:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogVolumeStage609/loose/block65536-arm1
+2026/12/23 19:43:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_volumeborrow609_test.go:36: mode=loose block=65536 arm=1 round=0 write_alloc=3305192 allocs=30465 cpu=257.114ms wall=169.194385ms data_blocks=513 unchanged=0 blocks_new=513 block_bytes=33558527 gen=2 sha=a49c81bf9a5a5c0e818c5daea30f50525085ef8f4026cc39d7cacf0fe19140d4
+    zeros3_backlog_volumeborrow609_test.go:36: mode=loose block=65536 arm=1 round=1 write_alloc=826712 allocs=3534 cpu=55.066ms wall=34.348705ms data_blocks=513 unchanged=0 blocks_new=32 block_bytes=2097152 gen=3 sha=7c8f6dda376071c3c5a86150d544e38b40329ec64bf7dc923c2cd6a5f4f7ad05
+2026/12/23 19:43:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogVolumeStage609 (18.94s)
+    --- PASS: TestBacklogVolumeStage609/pack (7.21s)
+        --- PASS: TestBacklogVolumeStage609/pack/block65536-arm0 (3.08s)
+        --- PASS: TestBacklogVolumeStage609/pack/block65536-arm1 (4.13s)
+    --- PASS: TestBacklogVolumeStage609/segment (4.82s)
+        --- PASS: TestBacklogVolumeStage609/segment/block65536-arm0 (2.35s)
+        --- PASS: TestBacklogVolumeStage609/segment/block65536-arm1 (2.47s)
+    --- PASS: TestBacklogVolumeStage609/loose (6.19s)
+        --- PASS: TestBacklogVolumeStage609/loose/block65536-arm0 (2.78s)
+        --- PASS: TestBacklogVolumeStage609/loose/block65536-arm1 (3.41s)
+PASS

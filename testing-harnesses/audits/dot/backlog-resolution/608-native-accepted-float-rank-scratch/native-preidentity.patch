@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -161855,26 +161855,61 @@
+ 			spans = ncNumcore_rowSpans(n, t.Cols, want)
+ 		}
+ 		var tw []byte
+-		for _, sp := range spans {
+-			b, err := e.readTarget(t, sp[0], int(sp[1]-sp[0]))
+-			if err != nil {
+-				return 0, err
++		if !needRows {
++			var total int64
++			for _, sp := range spans {
++				total += (sp[1] - sp[0]) * w
+ 			}
+-			tw = append(tw, b...)
+-		}
+-		direct := ncNumcore_fpeProxy(t.DT, tw)
+-		for i := range list {
+-			var pred []byte
++			tw = make([]byte, total)
++			var pos int64
+ 			for _, sp := range spans {
+-				b, err := ncNumcore_readRef(e.ctx, list[i].src, &ncNumcoreRef{Slot: uint8(list[i].c.Slot), TIdx: uint32(list[i].c.TIdx), Perm: list[i].c.Perm}, sp[0], int(sp[1]-sp[0]), t.DT, false)
+-				if err != nil {
++				count := (sp[1] - sp[0]) * w
++				if err := ncNumcore_readFull(e.tgt, tw[pos:pos+count], t.Off+sp[0]*w); err != nil {
+ 					return 0, err
+ 				}
+-				p, err := ncNumcore_predWindow(nil, t.DT, b, sp[0], int(sp[1]-sp[0]), t.Cols)
++				pos += count
++			}
++		} else {
++			for _, sp := range spans {
++				b, err := e.readTarget(t, sp[0], int(sp[1]-sp[0]))
+ 				if err != nil {
+ 					return 0, err
+ 				}
+-				pred = append(pred, p...)
++				tw = append(tw, b...)
++			}
++		}
++		direct := ncNumcore_fpeProxy(t.DT, tw)
++		for i := range list {
++			var pred []byte
++			ref := &ncNumcoreRef{Slot: uint8(list[i].c.Slot), TIdx: uint32(list[i].c.TIdx), Perm: list[i].c.Perm}
++			_, raw := list[i].src.(ncNumcoreRawSource)
++			if !needRows && raw && list[i].dt == t.DT && ref.Perm.Kind == 0 {
++				// The same-dtype identity predictor copies the read bytes exactly.
++				pred = make([]byte, len(tw))
++				var pos int64
++				for _, sp := range spans {
++					count := (sp[1] - sp[0]) * w
++					b, err := ncNumcore_readRefInto(e.ctx, list[i].src, ref, sp[0], int(sp[1]-sp[0]), t.DT, false, pred[pos:pos+count])
++					if err != nil {
++						return 0, err
++					}
++					if b.DT != t.DT || b.n() != int(sp[1]-sp[0]) {
++						return 0, ncNumcoreErrFormat7
++					}
++					pos += count
++				}
++			} else {
++				for _, sp := range spans {
++					b, err := ncNumcore_readRef(e.ctx, list[i].src, ref, sp[0], int(sp[1]-sp[0]), t.DT, false)
++					if err != nil {
++						return 0, err
++					}
++					p, err := ncNumcore_predWindow(nil, t.DT, b, sp[0], int(sp[1]-sp[0]), t.Cols)
++					if err != nil {
++						return 0, err
++					}
++					pred = append(pred, p...)
++				}
+ 			}
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+@@ -164873,6 +164908,12 @@
+ // a float tensor with the same element count semantics; for opaque copies lo/n are bytes of an
+ // identical-dtype tensor; for quant derivations the base is the float source.
+ func ncNumcore_readRef(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool) (ncNumcoreBase, error) {
++	return ncNumcore_readRefInto(ctx, src, ref, lo, n, tdt, quant, nil)
++}
++
++// readRefInto optionally fills the caller's exact-size buffer after the same
++// source, shape and range checks as readRef.
++func ncNumcore_readRefInto(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool, buf []byte) (ncNumcoreBase, error) {
+ 	dt, size, cols, ok := src.Info(int(ref.TIdx))
+ 	if !ok {
+ 		return ncNumcoreBase{}, ncNumcoreErrMissing7
+@@ -164890,7 +164931,11 @@
+ 	if lo < 0 || n < 0 || int64(n) > (size/w)-lo {
+ 		return ncNumcoreBase{}, ncNumcoreErrFormat7
+ 	}
+-	buf := make([]byte, int64(n)*w)
++	if buf == nil {
++		buf = make([]byte, int64(n)*w)
++	} else if int64(len(buf)) != int64(n)*w {
++		return ncNumcoreBase{}, ncNumcoreErrFormat7
++	}
+ 	if ref.Perm.Kind == 0 {
+ 		if err := src.ReadTensor(ctx, int(ref.TIdx), lo*w, buf); err != nil {
+ 			return ncNumcoreBase{}, err

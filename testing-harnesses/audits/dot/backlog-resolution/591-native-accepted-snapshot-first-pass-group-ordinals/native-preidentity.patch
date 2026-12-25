@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93030,21 +93030,22 @@
+ 	baseNum []uint8 // of each open base archive: 1 + its place in the header
+ 	hdr     archiveHeader
+ 
+-	data    []archiveRec
+-	places  []archivePlace // of data, in the first of two passes; then nil
+-	now     archivePlace   // where refs come from
+-	groups  map[string]uint32
+-	meta    []archiveRec
+-	ext     []archiveRec
+-	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+-	metaNum map[[32]byte]uint32
+-	records *archiveSpool // meta records
+-	catalog *archiveSpool
+-	lines   int64
+-	quiet   bool                      // the first pass: no lines, no metadata kept
+-	files   map[string]archiveFileRef // by manifest UUID
+-	names   map[string]string
+-	err     error
++	data           []archiveRec
++	places         []archivePlace // of data, in the first of two passes; then nil
++	now            archivePlace   // where refs come from
++	groups         map[string]uint32
++	snapshotGroups uint32
++	meta           []archiveRec
++	ext            []archiveRec
++	num            map[[32]byte]int64 // data records and external ones as the catalog names them
++	metaNum        map[[32]byte]uint32
++	records        *archiveSpool // meta records
++	catalog        *archiveSpool
++	lines          int64
++	quiet          bool                      // the first pass: no lines, no metadata kept
++	files          map[string]archiveFileRef // by manifest UUID
++	names          map[string]string
++	err            error
+ }
+ 
+ type archiveFileRef struct {
+@@ -93087,6 +93088,9 @@
+ 	g, ok := p.groups[name]
+ 	if !ok {
+ 		g = uint32(len(p.groups))
++		if p.quiet {
++			g += p.snapshotGroups
++		}
+ 		p.groups[name] = g
+ 	}
+ 	p.now = archivePlace{group: g, version: uint32(version)}
+@@ -93806,15 +93810,26 @@
+ 	slices.SortStableFunc(uses, func(a, b use) int {
+ 		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.e.Key, b.e.Key), a.order-b.order)
+ 	})
++	var snapshotGroup uint32
+ 	for i := range uses {
+ 		done := p.s.beginRead()
+-		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		if p.quiet {
++			if i > 0 && (uses[i].bucket != uses[i-1].bucket || uses[i].e.Key != uses[i-1].e.Key) {
++				snapshotGroup++
++			}
++			p.now = archivePlace{group: snapshotGroup, version: uint32(uses[i].order)}
++		} else {
++			p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		}
+ 		err := p.file(uses[i].e)
+ 		done()
+ 		if err != nil {
+ 			return fmt.Errorf("archive: key %q: %w", uses[i].e.Key, err)
+ 		}
+ 	}
++	if p.quiet && len(uses) > 0 {
++		p.snapshotGroups = snapshotGroup + 1
++	}
+ 	for i := range roots {
+ 		r := &roots[i]
+ 		if r.Kind != "snapshot" {

@@ -1,0 +1,59 @@
+=== RUN   TestBacklogArchiveAdmit599
+=== RUN   TestBacklogArchiveAdmit599/version-renamed
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archiveadmit599_test.go:87: native input=29871636 records=448 stock_stored=3782019 stock_archive_bytes=3883008 read_cpu=127.002ms read_wall=105.002908ms
+    zeros3_backlog_archiveadmit599_test.go:91: cohort_graph groups=168 wholly_grouped_files=280 files=283 cpu=164.857ms wall=154.968595ms
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=0 bytes=1866771 stock=339955 proposed=202172 ratio=0.594702 cpu_stock=1.597368s cpu_proposed=561.984ms predicted_saving_ge10=true
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=1 bytes=1866771 stock=349051 proposed=226605 ratio=0.649203 cpu_stock=1.436901s cpu_proposed=809.615ms predicted_saving_ge10=true
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=0 bytes=3733760 stock=619089 proposed=364749 ratio=0.589171 cpu_stock=2.145347s cpu_proposed=909.118ms predicted_saving_ge10=true
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=1 bytes=3733760 stock=621885 proposed=387474 ratio=0.623064 cpu_stock=1.686604s cpu_proposed=859.517ms predicted_saving_ge10=true
+    zeros3_backlog_archiveadmit599_test.go:121: path_full_payload_only=2757485 blocks=8 p95_content_decoded=4189476 plan_cpu=301µs encode_decode_cpu=12.253879s
+    zeros3_backlog_archiveadmit599_test.go:150: stock_p95_content_decoded=4186555
+    zeros3_backlog_archiveadmit599_test.go:153: portable_reference native_archive_bytes=3883008 reference_tar_bytes=2215424 content_bytes=2105339 directory_bytes=4361 portable_reader_bytes=3140 roots=3 p95_content_decoded=4194186 verified_root_receipts=map[01a2a568-64d4-7c8f-9698-c2a2702e5a46:cd0e64b319155ac8f0b9f00900e89d63ad527ba0d5053408948dbcbe8af8c259 01a2a568-65fe-728f-9a30-22328b3b6453:eb10c880da003f95397a5470d1bebbe11daf850f4e7cfd4785de83567b496895 01a2a568-6717-78c6-882a-0a3171a0903f:f9a1a36b2e15b2310ceef7a239e4adc9c2d0bcd2390ffb609c8750d00512db1f]
+=== RUN   TestBacklogArchiveAdmit599/stable-path
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archiveadmit599_test.go:87: native input=29871636 records=448 stock_stored=1775688 stock_archive_bytes=1876992 read_cpu=705.481ms read_wall=564.236662ms
+    zeros3_backlog_archiveadmit599_test.go:91: cohort_graph groups=168 wholly_grouped_files=307 files=310 cpu=131.364ms wall=129.929974ms
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=0 bytes=1866771 stock=180547 proposed=220460 ratio=1.221067 cpu_stock=436.884ms cpu_proposed=446.172ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=1 bytes=1866771 stock=208375 proposed=236762 ratio=1.136230 cpu_stock=394.198ms cpu_proposed=546.068ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=0 bytes=3733760 stock=323008 proposed=399688 ratio=1.237394 cpu_stock=795.802ms cpu_proposed=1.038945s predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=1 bytes=3733760 stock=350776 proposed=414382 ratio=1.181329 cpu_stock=933.829ms cpu_proposed=992.637ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:121: path_full_payload_only=2757418 blocks=8 p95_content_decoded=4936829 plan_cpu=164µs encode_decode_cpu=12.741541s
+    zeros3_backlog_archiveadmit599_test.go:150: stock_p95_content_decoded=4916049
+    zeros3_backlog_archiveadmit599_test.go:153: portable_reference native_archive_bytes=1876992 reference_tar_bytes=2535424 content_bytes=2426075 directory_bytes=4361 portable_reader_bytes=3140 roots=3 p95_content_decoded=4194186 verified_root_receipts=map[01a2a569-4ad5-7214-ae4d-2c7f72f6a3b8:43f09befdd57885d020858afba93927f275d58f236eafe91929b096602e745e8 01a2a569-4c01-7b9e-b888-986a2edb36f4:52e6f516ed14a7c36c020e715f93d9b1f39747f3255b6e284e1d554415392d73 01a2a569-4d0d-7757-b57a-a78d8678a546:9ccf6f99a31b09f8e7f6bf9f4135efb730cc50fc46955ddf0af08620abe935f9]
+=== RUN   TestBacklogArchiveAdmit599/heldout-renamed
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_archiveadmit599_test.go:87: native input=12918341 records=205 stock_stored=1639631 stock_archive_bytes=1698816 read_cpu=48.391ms read_wall=43.809777ms
+    zeros3_backlog_archiveadmit599_test.go:91: cohort_graph groups=72 wholly_grouped_files=93 files=101 cpu=78.552ms wall=64.415994ms
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=0 bytes=807303 stock=140355 proposed=130316 ratio=0.928474 cpu_stock=215.476ms cpu_proposed=246.878ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=1 bytes=807303 stock=138958 proposed=132124 ratio=0.950820 cpu_stock=342.242ms cpu_proposed=223.974ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=0 bytes=1614708 stock=259336 proposed=241298 ratio=0.930445 cpu_stock=610.196ms cpu_proposed=596.945ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=1 bytes=1614708 stock=249613 proposed=236634 ratio=0.948004 cpu_stock=556.926ms cpu_proposed=589.303ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:121: path_full_payload_only=1607199 blocks=4 p95_content_decoded=4644449 plan_cpu=438µs encode_decode_cpu=6.365313s
+    zeros3_backlog_archiveadmit599_test.go:150: stock_p95_content_decoded=8270187
+    zeros3_backlog_archiveadmit599_test.go:153: portable_reference native_archive_bytes=1698816 reference_tar_bytes=1434624 content_bytes=1368542 directory_bytes=2627 portable_reader_bytes=3140 roots=3 p95_content_decoded=6790062 verified_root_receipts=map[01a2a569-e3b1-7801-930e-2223a951bb5f:083c5a66ced931dc4853f9389c80ea0a0b5c5884af0bf0e8252febaa8d10988b 01a2a569-e40c-7b88-8bc6-878c8f927228:85aa64b2cbc79f93ef802daade47d9cf271623f431be6edcd1fde6642c1c04d4 01a2a569-e487-7a70-b44b-01a55d7dfe8c:8ca9f6a4296427c3cebf29ffd17946d48322417e4d384df32c5fb6f529e67597]
+=== RUN   TestBacklogArchiveAdmit599/heldout-stable-path
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archiveadmit599_test.go:9: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_archiveadmit599_test.go:87: native input=12918341 records=205 stock_stored=1263545 stock_archive_bytes=1321984 read_cpu=44.076ms read_wall=36.036959ms
+    zeros3_backlog_archiveadmit599_test.go:91: cohort_graph groups=72 wholly_grouped_files=94 files=103 cpu=66.927ms wall=51.312068ms
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=0 bytes=807303 stock=122051 proposed=127857 ratio=1.047570 cpu_stock=241.951ms cpu_proposed=280.325ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=16 phase=1 bytes=807303 stock=128717 proposed=130181 ratio=1.011374 cpu_stock=776.847ms cpu_proposed=346.235ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=0 bytes=1614708 stock=226788 proposed=234649 ratio=1.034662 cpu_stock=1.261605s cpu_proposed=1.156605s predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:103: sample denominator=8 phase=1 bytes=1614708 stock=229550 proposed=231448 ratio=1.008268 cpu_stock=788.676ms cpu_proposed=906.324ms predicted_saving_ge10=false
+    zeros3_backlog_archiveadmit599_test.go:121: path_full_payload_only=1607205 blocks=4 p95_content_decoded=4644449 plan_cpu=351µs encode_decode_cpu=7.836464s
+    zeros3_backlog_archiveadmit599_test.go:150: stock_p95_content_decoded=8214486
+    zeros3_backlog_archiveadmit599_test.go:153: portable_reference native_archive_bytes=1321984 reference_tar_bytes=1480192 content_bytes=1414111 directory_bytes=2628 portable_reader_bytes=3140 roots=3 p95_content_decoded=8307854 verified_root_receipts=map[01a2a56a-3ec8-70f3-a2d4-782ec54f459a:baea32b9739ac862698cd5f4a057f64c11324947ef1e68a7f45f6337f26615c5 01a2a56a-3f65-7e07-bdc7-bde4b00a6115:0a7eb462780edb8439e8a4342b4bae99a5891b1299609741682ec3ac68ac3628 01a2a56a-4091-7baa-9c1d-c4d390cba1a3:be7f680539fe3c32b40d7664f2171c20aaf9fe6bf6689f54739648c94dedf0e5]
+--- PASS: TestBacklogArchiveAdmit599 (149.40s)
+    --- PASS: TestBacklogArchiveAdmit599/version-renamed (58.88s)
+    --- PASS: TestBacklogArchiveAdmit599/stable-path (39.29s)
+    --- PASS: TestBacklogArchiveAdmit599/heldout-renamed (23.29s)
+    --- PASS: TestBacklogArchiveAdmit599/heldout-stable-path (27.94s)
+PASS

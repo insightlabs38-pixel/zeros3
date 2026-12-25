@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93927,6 +93927,27 @@
+ 	return out
+ }
+ 
++// recordsEqual compares the complete canonical record list in its exact
++// persisted byte order without materializing a second copy.
++func (p *archivePlanner) recordsEqual(have []byte) bool {
++	n := int64(len(p.data)) + int64(len(p.meta)) + int64(len(p.ext))
++	if int64(len(have)) != n*archiveRecSize {
++		return false
++	}
++	at := 0
++	for _, list := range [][]archiveRec{p.data, p.meta, p.ext} {
++		for _, r := range list {
++			row := have[at : at+archiveRecSize]
++			if !bytes.Equal(row[:32], r.sum[:]) || binary.BigEndian.Uint32(row[32:36]) != r.n ||
++				row[36] != r.kind || row[37] != r.base || row[38] != 0 || row[39] != 0 {
++				return false
++			}
++			at += archiveRecSize
++		}
++	}
++	return true
++}
++
+ // ---- writing ------------------------------------------------------------------
+ 
+ // ArchiveStats describes a written or an opened archive.
+@@ -94671,7 +94692,7 @@
+ 	want, _ := json.Marshal(p.hdr)
+ 	have, _ := json.Marshal(a.hdr)
+ 	switch {
+-	case !bytes.Equal(p.recordList(), a.recs) || !bytes.Equal(want, have):
++	case !p.recordsEqual(a.recs) || !bytes.Equal(want, have):
+ 		return archErr("%s: its records are not exactly those its roots need", a.name)
+ 	case !bytes.Equal(p.catalog.raw.Sum(nil), catalog):
+ 		return archErr("%s: the catalog does not describe the roots", a.name)
+@@ -142316,7 +142337,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "f32d2c7be4e4987691bfbc02ef0e2528d32d889bab16313c8af7d128a7cc842d"
+ 
+ // END rgProducerSource
+ 
