@@ -72,7 +72,9 @@ func df170Same(t *testing.T, s *Store, name string) (shared, whole reachabilityR
 			m := map[[32]byte]int64{}
 			if d != nil {
 				for i, k := range d.keys {
-					m[k] = d.lens[i]
+					if m[k] = 0; d.lens != nil { // a set of manifests has no lengths
+						m[k] = d.lens[i]
+					}
 				}
 			}
 			return m
@@ -86,7 +88,7 @@ func df170Same(t *testing.T, s *Store, name string) (shared, whole reachabilityR
 		}
 		if !maps.Equal(table(shared.tbl), table(whole.tbl)) || !maps.Equal(table(shared.manTbl), table(whole.manTbl)) ||
 			!maps.Equal(table(shared.listNodes), table(whole.listNodes)) || !maps.Equal(table(shared.directChunks), table(whole.directChunks)) ||
-			!maps.Equal(shared.ReferencedManifests, whole.ReferencedManifests) || shared.ManifestsChecked != whole.ManifestsChecked ||
+			!maps.Equal(shared.manifestMap(), whole.manifestMap()) || shared.ManifestsChecked != whole.ManifestsChecked ||
 			shared.ChunksChecked != whole.ChunksChecked || !reflect.DeepEqual(issues(shared), issues(whole)) ||
 			shared.deletionSafe() != whole.deletionSafe() || !maps.Equal(maps.Collect(slices.All(shared.volumeNodesUnread)), maps.Collect(slices.All(whole.volumeNodesUnread))) {
 			t.Fatalf("%s (dependencies %v): the shared scan differs: %d/%d chunks, %d/%d nodes, issues %v and %v", name, dep,
@@ -229,7 +231,7 @@ func TestDF170DamageIsReportedAsBefore(t *testing.T) {
 		}
 		// The mark's scan starts again from the roots it captured: it must know every one of them.
 		if len(rr.Issues) != len(whole.Issues) || rr.CurrentRootCount != whole.CurrentRootCount || rr.HistoricalRootCount != whole.HistoricalRootCount ||
-			rr.SnapshotRootCount != whole.SnapshotRootCount || !maps.Equal(rr.ReferencedManifests, whole.ReferencedManifests) || rr.JournalOK != whole.JournalOK {
+			rr.SnapshotRootCount != whole.SnapshotRootCount || !maps.Equal(rr.manifestMap(), whole.manifestMap()) || rr.JournalOK != whole.JournalOK {
 			t.Fatalf("victim %d: the mark found %d issues, %d current roots; the scan %d and %d", i, len(rr.Issues), rr.CurrentRootCount, len(whole.Issues), whole.CurrentRootCount)
 		}
 		mustOK(t, s.Close())

@@ -289,6 +289,22 @@ func df104Graph(t *testing.T, s *Store, full bool) *liveGraph {
 	b := &graphBuilder{g: newLiveGraph(0)}
 	_, err := s.reachabilityScanOpts(reachOpts{graph: b, fullSnapshots: full})
 	mustOK(t, err)
+	// The graph has the scan's chunk table (DF189), some of whose digests come from maps: bring them into one order.
+	old := b.g.chunks
+	old.fit()
+	order := make([]int, len(old.keys))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortFunc(order, func(x, y int) int { return slices.Compare(old.keys[x][:], old.keys[y][:]) })
+	b.g.chunks = newRCTable(len(order), false)
+	for _, i := range order {
+		p := b.g.chunks.slot(old.keys[i])
+		b.g.chunks.lens[p] = old.lens[i]
+		if !b.g.chunks.add(p, int64(old.cnt[i])) {
+			t.Fatal("chunk count")
+		}
+	}
 	return b.g
 }
 

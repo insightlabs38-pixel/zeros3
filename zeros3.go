@@ -25899,7 +25899,13 @@ func (s *Store) loadManifestBytesV(id string, sha [32]byte, h *packHandles) ([]b
 		return data, err == nil, err
 	}
 	var recErr error
-	if _, ok := s.packLookup(sha); ok {
+	st := s.packSnap()
+	if loc, ok := st.lookup(sha); ok {
+		if loc.tier == tierHot && !s.chunkRetired(sha) { // the copy casReadH would look up again and try first
+			if data, err := st.readPackedT(sha, loc, h, s.packTrace); err == nil {
+				return data, true, nil
+			}
+		}
 		data, err := s.casReadH(sha, nil, h)
 		if err == nil {
 			return data, true, nil
@@ -31841,6 +31847,20 @@ func (v *nsView[V]) next() bool {
 			return true
 		}
 	}
+}
+
+// rows is at most how many rows the view has.
+func (v *nsView[V]) rows() int {
+	n := 0
+	if v.base.t != nil {
+		n = v.base.t.dir.Rows
+	}
+	for _, l := range v.layers {
+		for _, b := range l.blocks {
+			n += len(b)
+		}
+	}
+	return n
 }
 
 // seek repositions the view at the first live row >= k (k beyond the current row).
@@ -49980,9 +50000,9 @@ func (s *Store) scanChunkFilesTbl(live *digestTable) (fileScanTotals, error) {
 
 // scanManifestFiles walks store/manifests and classifies every published
 // manifest file's bytes as reachable or not, by its UUID filename.
-func (s *Store) scanManifestFiles(reachable map[string]bool) (fileScanTotals, error) {
+func (s *Store) scanManifestFiles(reachable *manifestSet) (fileScanTotals, error) {
 	return walkFileBytes(filepath.Join(s.root, "manifests"), func(name string) bool {
-		return !reachable[strings.TrimSuffix(name, ".json")]
+		return !reachable.has(strings.TrimSuffix(name, ".json"))
 	})
 }
 
@@ -50021,8 +50041,8 @@ func fileSizeOrZero(path string) (int64, error) {
 // Future root categories (e.g. an M6 sync-session root) can be added here
 // as a fourth enumeration loop without touching any consumer.
 //
-// Two related but distinct sets come out of this: ReferencedManifests/
-// ReferencedChunks (everything ANY live root points to, whether or not
+// Two related but distinct sets come out of this: mans and
+// ReferencedChunks or tbl (everything ANY live root points to, whether or not
 // that specific manifest/chunk file is actually intact -- this is the
 // set that must never be deleted, so a corrupt-but-still-referenced chunk
 // file is protected exactly like a healthy one) and ValidChunks (the
@@ -50108,11 +50128,10 @@ type reachabilityResult struct {
 	ChunksChecked    int
 
 	// Chunk maps are read-only after the scan; healthy scans share their sets.
-	ReferencedManifests map[string]bool     // manifest UUID -> true; every manifest any live root points to
-	ManifestSHA         map[string][32]byte // manifest UUID -> the SHA-256 its roots record (names an inline manifest record)
-	ReferencedChunks    map[string]bool     // hex sha256 -> true; every chunk any live, readable manifest/part points to
-	ChunkLength         map[string]int64    // hex sha256 -> best-known length, from the reference (not disk)
-	ValidChunks         map[string]bool     // read-only subset; aliases ReferencedChunks when all chunks pass
+	mans             *manifestSet     // every manifest any live root points to, by UUID, with the SHA-256 its roots record (names an inline manifest record)
+	ReferencedChunks map[string]bool  // hex sha256 -> true; every chunk any live, readable manifest/part points to
+	ChunkLength      map[string]int64 // hex sha256 -> best-known length, from the reference (not disk)
+	ValidChunks      map[string]bool  // read-only subset; aliases ReferencedChunks when all chunks pass
 
 	// unreadManifests (DF120): every live manifest the scan could not use because it is missing, unreadable
 	// or does not hash to the digest its roots record (UUID -> that digest). Its chunks are absent from
@@ -50168,7 +50187,7 @@ func (r *reachabilityResult) refManifest(uuid string) bool {
 	if r.graphRefs != nil {
 		return r.graphRefs(uuid)
 	}
-	return r.ReferencedManifests[uuid]
+	return r.mans.has(uuid)
 }
 
 // OK reports whether the authoritative live root set is fully valid: every
@@ -50225,15 +50244,15 @@ func (r reachabilityResult) damagedDigests() [][32]byte {
 // (liveManifestMarker+hex) and the bare marker, so usage statistics can tell
 // manifest records from chunk records without a second structure.
 func (rr *reachabilityResult) live() map[string]bool {
-	if len(rr.ManifestSHA) == 0 {
+	if rr.mans == nil || rr.mans.len() == 0 {
 		return rr.ReferencedChunks
 	}
-	m := make(map[string]bool, len(rr.ReferencedChunks)+2*len(rr.ManifestSHA)+1)
+	m := make(map[string]bool, len(rr.ReferencedChunks)+2*rr.mans.len()+1)
 	for k := range rr.ReferencedChunks {
 		m[k] = true
 	}
 	m[liveManifestMarker] = true
-	for _, sha := range rr.ManifestSHA {
+	for _, sha := range rr.mans.all {
 		h := hex.EncodeToString(sha[:])
 		m[h] = true
 		m[liveManifestMarker+h] = true
@@ -50503,58 +50522,36 @@ var graphLogCap = 1 << 18
 
 // rcTable is a digest table with a count per entry. Entries whose count fell to zero stay (has is false) until
 // they outnumber the live ones; compaction then rebuilds the table.
+//
+// DF189: the digests, their lengths and the index are a digestTable. A graph under construction shares its scan's, so what
+// the scan finds live is held once; cnt may then be shorter than keys (a digest without a count is not live here).
 type rcTable struct {
-	keys  [][32]byte
-	lens  []int64
-	cnt   []uint32
-	ids   [][16]byte // optional: one UUID per entry (manifests)
-	aux   []uint64   // with ids (manifests, DF82): the object digest's first 8 bytes, low bit 1 when served by a body
-	hw    []tierHW   // optional (DF117, a graph that tracks tiers): the count's hot and warm shares
-	slots []uint32
-	mask  uint64
-	seed  uint64
-	live  int
+	*digestTable
+	cnt  []uint32
+	ids  [][16]byte // optional: one UUID per entry (manifests, which have no lengths)
+	aux  []uint64   // with ids (manifests, DF82): the object digest's first 8 bytes, low bit 1 when served by a body
+	hw   []tierHW   // optional (DF117, a graph that tracks tiers): the count's hot and warm shares
+	live int
 }
 
 func newRCTable(hint int, ids bool) *rcTable {
-	t := &rcTable{seed: digestSeed}
-	n := 16
-	for n < 2*hint {
-		n <<= 1
-	}
-	t.slots, t.mask = make([]uint32, n), uint64(n-1)
-	t.keys, t.lens, t.cnt = make([][32]byte, 0, hint), make([]int64, 0, hint), make([]uint32, 0, hint)
+	t := &rcTable{digestTable: newDigestTable(hint), cnt: make([]uint32, 0, hint)}
 	if ids {
+		t.lens = nil
 		t.ids = make([][16]byte, 0, hint)
 		t.aux = make([]uint64, 0, hint)
 	}
 	return t
 }
 
-func (t *rcTable) hash(sum *[32]byte) uint64 {
-	return (binary.LittleEndian.Uint64(sum[:8]) ^ t.seed) * 0x9e3779b97f4a7c15 >> 7
-}
-
-func (t *rcTable) find(sum [32]byte) int {
-	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
-		p := t.slots[h]
-		if p == 0 {
-			return -1
-		}
-		if t.keys[p-1] == sum {
-			return int(p - 1)
-		}
-	}
-}
-
 func (t *rcTable) has(sum [32]byte) bool {
 	i := t.find(sum)
-	return i >= 0 && t.cnt[i] > 0
+	return i >= 0 && i < len(t.cnt) && t.cnt[i] > 0
 }
 
 // count returns the count and length of sum (0, 0 when absent).
 func (t *rcTable) count(sum [32]byte) (uint32, int64) {
-	if i := t.find(sum); i >= 0 {
+	if i := t.find(sum); i >= 0 && i < len(t.cnt) {
 		return t.cnt[i], t.lens[i]
 	}
 	return 0, 0
@@ -50562,38 +50559,47 @@ func (t *rcTable) count(sum [32]byte) (uint32, int64) {
 
 // slot returns the position of sum, inserting it with count zero.
 func (t *rcTable) slot(sum [32]byte) int {
-	if 2*(len(t.keys)+1) > len(t.slots) {
-		t.grow()
+	if n := len(t.keys); n == cap(t.keys) && n >= 1<<12 {
+		t.room(n / 16)
 	}
-	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
-		p := t.slots[h]
-		if p == 0 {
-			t.keys, t.lens, t.cnt = append(t.keys, sum), append(t.lens, 0), append(t.cnt, 0)
-			if t.hw != nil {
-				t.hw = append(t.hw, tierHW{})
-			}
-			if t.ids != nil {
-				t.ids = append(t.ids, [16]byte{})
-				t.aux = append(t.aux, 0)
-			}
-			t.slots[h] = uint32(len(t.keys))
-			return len(t.keys) - 1
-		}
-		if t.keys[p-1] == sum {
-			return int(p - 1)
-		}
+	i, _ := t.place(sum)
+	if i >= len(t.cnt) {
+		t.fit()
+	}
+	return i
+}
+
+// room moves the table to memory with room for n digests more. A graph stays, so it grows in small steps; append would leave a
+// quarter unused.
+func (t *rcTable) room(n int) {
+	n += len(t.keys)
+	t.keys = append(make([][32]byte, 0, n), t.keys...)
+	t.cnt = append(make([]uint32, 0, n), t.cnt...)
+	if t.lens != nil {
+		t.lens = append(make([]int64, 0, n), t.lens...)
+	}
+	if t.hw != nil {
+		t.hw = append(make([]tierHW, 0, n), t.hw...)
+	}
+	if t.ids != nil {
+		t.ids = append(make([][16]byte, 0, n), t.ids...)
+		t.aux = append(make([]uint64, 0, n), t.aux...)
 	}
 }
 
-func (t *rcTable) grow() {
-	n := 2 * len(t.slots)
-	t.slots, t.mask = make([]uint32, n), uint64(n-1)
-	for i := range t.keys {
-		h := t.hash(&t.keys[i]) & t.mask
-		for t.slots[h] != 0 {
-			h = (h + 1) & t.mask
-		}
-		t.slots[h] = uint32(i + 1)
+// fit gives every digest a count.
+func (t *rcTable) fit() {
+	n := len(t.keys)
+	if n > cap(t.cnt) && n < cap(t.keys) {
+		t.cnt = slices.Grow(t.cnt, cap(t.keys)-len(t.cnt)) // as long as the shared keys will be
+	}
+	t.cnt = append(t.cnt, make([]uint32, max(n-len(t.cnt), 0))...)
+	if t.hw != nil {
+		t.hw = append(t.hw, make([]tierHW, max(n-len(t.hw), 0))...)
+	}
+	if t.ids != nil {
+		t.ids = append(t.ids, make([][16]byte, max(n-len(t.ids), 0))...)
+		t.aux = append(t.aux, make([]uint64, max(n-len(t.aux), 0))...)
 	}
 }
 
@@ -50613,10 +50619,10 @@ func (t *rcTable) add(i int, d int64) bool {
 	return true
 }
 
-// compact drops zero-count entries once they outnumber the live ones (amortized O(1) per change).
-func (t *rcTable) compact() {
+// compact drops zero-count entries once they outnumber the live ones (amortized O(1) per change), and reports it.
+func (t *rcTable) compact() bool {
 	if dead := len(t.keys) - t.live; dead < 4096 || dead < t.live {
-		return
+		return false
 	}
 	nt := newRCTable(t.live, t.ids != nil)
 	if t.hw != nil {
@@ -50625,7 +50631,10 @@ func (t *rcTable) compact() {
 	for i := range t.keys {
 		if t.cnt[i] > 0 {
 			p := nt.slot(t.keys[i])
-			nt.cnt[p], nt.lens[p] = t.cnt[i], t.lens[i]
+			nt.cnt[p] = t.cnt[i]
+			if t.lens != nil {
+				nt.lens[p] = t.lens[i]
+			}
 			if t.hw != nil {
 				nt.hw[p] = t.hw[i]
 			}
@@ -50636,6 +50645,7 @@ func (t *rcTable) compact() {
 	}
 	nt.live = t.live
 	*t = *nt
+	return true
 }
 
 func (t *rcTable) bytes() int64 {
@@ -50828,7 +50838,11 @@ type liveGraph struct {
 	chunks *rcTable            // count: closure entries naming the chunk
 	mans   *rcTable            // count: roots naming the manifest; ids: one of their UUIDs
 	odd    map[[32]byte]string // manifests whose root UUID is not canonical
-	uuids  map[[16]byte]uint32 // roots naming each manifest UUID
+	// DF189: the roots naming each manifest UUID. A UUID nearly always names one manifest, whose count is then its own: byID finds
+	// that manifest by its entry in mans.ids, and idMore has what the UUID's count differs from it by (absent: nothing). A
+	// UUID that another manifest has in byID already is in odd.
+	byID   idIndex
+	idMore map[[16]byte]int64
 	oddIDs map[string]uint32
 	snaps  map[string]graphSnap // snapshot ID -> its fingerprint and roots
 	sroots int                  // snapshot roots kept (bounded by graphSnapRootCap)
@@ -50989,7 +51003,7 @@ var graphAuthOn = true
 
 func newLiveGraph(hint int) *liveGraph {
 	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
-		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{},
+		idMore: map[[16]byte]int64{}, oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{},
 		bodies: map[[32]byte]*graphBody{}, zero: map[[32]byte]bool{}, reps: map[string]*graphRep{}, repZero: map[string]bool{}}
 }
 
@@ -51014,54 +51028,119 @@ func (g *liveGraph) anyManifests() bool {
 func (g *liveGraph) refUUID(id string) bool {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	if u, ok := nsParseUUID(id); ok {
-		return g.uuids[u] > 0
-	}
-	return g.oddIDs[id] > 0
+	return g.uuidCount(id) > 0
 }
 
-// addUUID changes the root count of a manifest UUID; false on underflow.
-func (g *liveGraph) addUUID(id string, d int64) bool {
-	if u, ok := nsParseUUID(id); ok {
-		n := int64(g.uuids[u]) + d
-		if n < 0 || n > math.MaxUint32 {
-			return false
-		}
-		if n == 0 {
-			delete(g.uuids, u)
-		} else {
-			g.uuids[u] = uint32(n)
-		}
-		return true
+// idAt is the position of the manifest that byID gives for a UUID, or -1.
+func (g *liveGraph) idAt(u [16]byte) int {
+	p := g.byID.find(g.mans.ids, &u)
+	if p >= 0 && len(g.odd) > 0 && g.odd[g.mans.keys[p]] != "" {
+		return -1
 	}
-	n := int64(g.oddIDs[id]) + d
-	if n < 0 || n > math.MaxUint32 {
-		return false
+	return p
+}
+
+func (g *liveGraph) idCount(u [16]byte) int64 {
+	n := g.idMore[u]
+	if p := g.idAt(u); p >= 0 {
+		n += int64(g.mans.cnt[p])
+	}
+	return n
+}
+
+// idSet makes n the root count of a UUID, after the counts of the manifests have been set.
+func (g *liveGraph) idSet(u [16]byte, n int64) {
+	if p := g.idAt(u); p >= 0 {
+		n -= int64(g.mans.cnt[p])
 	}
 	if n == 0 {
-		delete(g.oddIDs, id)
+		delete(g.idMore, u)
 	} else {
-		g.oddIDs[id] = uint32(n)
+		g.idMore[u] = n
 	}
-	return true
 }
 
 func (g *liveGraph) uuidCount(id string) int64 {
-	if u, ok := nsParseUUID(id); ok {
-		return int64(g.uuids[u])
+	if u, ok := indexUUID(id); ok {
+		return g.idCount(u)
 	}
 	return int64(g.oddIDs[id])
 }
 
-// setID records a UUID through which manifest position p can be read.
-func (g *liveGraph) setID(p int, sha [32]byte, id string) {
-	if u, ok := nsParseUUID(id); ok {
-		g.mans.ids[p] = u
-		delete(g.odd, sha)
-		return
+// uuidCounts calls f for every UUID that roots name, with their number, until f returns false.
+func (g *liveGraph) uuidCounts(f func(id string, n int64) bool) {
+	for p := range g.mans.ids {
+		if u := g.mans.ids[p]; g.idAt(u) == p {
+			if n := g.idCount(u); n != 0 && !f(string(nsAppendUUID(nil, u[:])), n) {
+				return
+			}
+		}
 	}
-	g.odd[sha] = id
+	for u, n := range g.idMore {
+		if g.idAt(u) < 0 && !f(string(nsAppendUUID(nil, u[:])), n) {
+			return
+		}
+	}
+	for id, n := range g.oddIDs {
+		if !f(id, int64(n)) {
+			return
+		}
+	}
 }
+
+// countID counts one more root that names UUID id for the manifest at p, whose count has it already.
+func (g *liveGraph) countID(p int, id string) bool {
+	u, ok := indexUUID(id)
+	if !ok {
+		if g.oddIDs[id] == math.MaxUint32 {
+			return false
+		}
+		g.oddIDs[id]++
+	}
+	if ok && g.mans.ids[p] == u && g.idAt(u) == p {
+		return true
+	}
+	more := func(u [16]byte, d int64) {
+		if d += g.idMore[u]; d == 0 {
+			delete(g.idMore, u)
+		} else {
+			g.idMore[u] = d
+		}
+	}
+	if ok {
+		more(u, 1)
+	}
+	if own := g.mans.ids[p]; own != [16]byte{} && g.idAt(own) == p {
+		more(own, -1) // the manifest's count is not this UUID's
+	}
+	return true
+}
+
+// setID records a UUID through which manifest position p can be read. The caller settles the counts of both UUIDs with idSet
+// if p had another one.
+func (g *liveGraph) setID(p int, sha [32]byte, id string) {
+	if u, ok := indexUUID(id); ok {
+		delete(g.odd, sha)
+		if g.mans.ids[p] == u && g.idAt(u) == p {
+			return
+		}
+		g.mans.ids[p] = [16]byte{}
+		if g.idAt(u) < 0 {
+			g.mans.ids[p] = u
+			g.byID.put(g.mans.ids, p, g.isOdd)
+			return
+		}
+	}
+	g.odd[sha], g.mans.ids[p] = id, [16]byte{}
+}
+
+func (g *liveGraph) compactMans() {
+	if g.mans.compact() {
+		g.byID.build(g.mans.ids, len(g.mans.ids), g.isOdd)
+	}
+}
+
+func (g *liveGraph) isOdd(p int) bool { return len(g.odd) > 0 && g.odd[g.mans.keys[p]] != "" }
 
 func (g *liveGraph) manifestID(p int) string {
 	if id, ok := g.odd[g.mans.keys[p]]; ok {
@@ -51072,7 +51151,7 @@ func (g *liveGraph) manifestID(p int) string {
 
 // bytes estimates the graph's heap: its tables, maps and the loose list.
 func (g *liveGraph) bytes() int64 {
-	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.byID.slots))*4 + int64(len(g.idMore))*48 + int64(len(g.oddIDs)+len(g.odd))*96 +
 		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
 	for _, b := range g.bodies {
 		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
@@ -51226,6 +51305,29 @@ type graphBuilder struct {
 	// the manifest's final tier at install.
 	servedBy map[[32]byte][32]byte
 	trees    map[[32]byte]listRef // DF170: the paged manifests' lists, counted by addLists
+	adopted  bool                 // the manifest table has the positions of the scan's set
+	packs    *packState           // the locator the scan checked its chunks in, and
+	loose    []uint32             // the chunks, by position, that it does not have
+}
+
+// adopt makes the scan's tables the graph's (DF189): what the scan finds live is entered once, and the graph only counts it.
+// The scan does not enter anything after graphInstall.
+func (b *graphBuilder) adopt(mans *manifestSet, chunks *digestTable) {
+	g, n := b.g, mans.len()
+	g.chunks = &rcTable{digestTable: chunks}
+	if g.tiers != nil {
+		g.chunks.hw = []tierHW{}
+	}
+	keys, ok := indexDigests(mans.shas)
+	if !ok {
+		return // two UUIDs name one manifest: the graph has its own table
+	}
+	b.adopted = true
+	g.mans = &rcTable{digestTable: keys, cnt: make([]uint32, n), ids: mans.ids, aux: make([]uint64, n)}
+	if g.tiers != nil {
+		g.mans.hw = make([]tierHW, n)
+	}
+	g.byID = mans.byID
 }
 
 // trackTiers makes the graph under construction keep the tier projection of policy pol.
@@ -51317,18 +51419,25 @@ func (b *graphBuilder) body(rec *authRecord, own []chunkRef) {
 
 // root adds one persistent root whose manifest v the scan verified; handled: its object is served by a body.
 // t is the root's requested tier (a tracked graph).
-func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled bool, t tier) {
+// at is the manifest's position in the scan's set.
+func (b *graphBuilder) root(at int32, sha [32]byte, id string, v *reachManifest, handled bool, t tier) {
 	if b.bad != "" {
 		return
 	}
 	g := b.g
-	p := g.mans.slot(sha)
+	p := int(at)
+	if !b.adopted || g.mans.keys[p] != sha {
+		p = g.mans.slot(sha)
+	}
 	first := g.mans.cnt[p] == 0
 	var was tier
 	if g.tiers != nil && !first {
 		was = g.mans.tierAt(p)
 	}
-	if !g.mans.add(p, 1) || !g.addUUID(id, 1) {
+	if first {
+		g.setID(p, sha, id)
+	}
+	if !g.mans.add(p, 1) || !g.countID(p, id) {
 		b.bad = "count overflow"
 		return
 	}
@@ -51360,7 +51469,6 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 	if !first {
 		return
 	}
-	g.setID(p, sha, id)
 	obj, err := decodeHexSHA256(v.objSHA)
 	if err != nil {
 		if handled {
@@ -51427,24 +51535,47 @@ func (g *liveGraph) packsLost(st *packState) bool {
 // graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.
 func (s *Store) graphInstall(ep *maintEpoch, b *graphBuilder, rr *reachabilityResult) bool {
 	s.graphDrop()
-	if b == nil || b.bad != "" || !rr.OK() || (rr.authPresent || rr.RepRoots > 0) && !graphAuthOn || len(rr.RepFaults) > 0 ||
+	if b == nil || b.bad != "" || !rr.OK() || rr.tbl.clash || b.packs == nil || (rr.authPresent || rr.RepRoots > 0) && !graphAuthOn || len(rr.RepFaults) > 0 ||
 		ep.cap == nil || !s.graphAdmitted() || !b.installBodies(rr) || !b.installReps(rr) {
 		return false
 	}
 	g := b.g
+	own := *g.chunks.digestTable // the graph enters more digests; the scan's result keeps its view
+	g.chunks.digestTable = &own
+	g.chunks.fit()
+	for _, t := range []*rcTable{g.chunks, g.mans} {
+		if n := len(t.keys); cap(t.keys)-n > n/8+1<<12 { // grown by append, for a scan that ends now
+			t.room(n / 32)
+		}
+	}
 	g.cap, ep.cap = ep.cap, nil
 	g.seq = g.cap.seq
 	g.cap.dirtyObj, g.cap.dirtyHist = nil, nil
-	st := s.packSnap()
-	g.packs = graphPackSet(st)
-	for i := range g.chunks.keys {
-		if g.chunks.cnt[i] == 0 {
-			continue
-		}
-		if loc, ok := st.lookup(g.chunks.keys[i]); !ok || int64(loc.logical) != g.chunks.lens[i] {
+	g.packs = graphPackSet(b.packs)
+	for _, i := range b.loose {
+		if g.chunks.cnt[i] > 0 {
 			g.loose = append(g.loose, g.chunks.keys[i])
 		}
 	}
+	// The live set is the graph's and what only this mark's transient roots reach, as after a delta mark: later marks
+	// change the tables that the scan's result shares, under the graph's lock.
+	tr := &liveSet{chunks: newDigestTable(0), manifests: newDigestTable(0), g: g}
+	for i, n := range g.chunks.cnt {
+		if n == 0 {
+			tr.chunks.put(g.chunks.keys[i], g.chunks.lens[i])
+		}
+	}
+	trIDs := map[string]bool{}
+	for id, sha := range rr.mans.all {
+		if !g.mans.has(sha) {
+			tr.manifests.put(sha, 0)
+		}
+		if g.uuidCount(id) == 0 {
+			trIDs[id] = true
+		}
+	}
+	rr.graphLive = tr
+	rr.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
 	s.graph = g
 	return true
 }
@@ -52007,6 +52138,25 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			graphFlip(g.flipC, sum)
 		}
 	}
+	ids := map[[16]byte]int64{} // the new count of every UUID that a root or a changed manifest names
+	for id, net := range d.ids {
+		if u, ok := indexUUID(id); ok {
+			ids[u] = g.idCount(u) + net
+		} else if n := int64(g.oddIDs[id]) + net; n == 0 {
+			delete(g.oddIDs, id)
+		} else {
+			g.oddIDs[id] = uint32(n)
+		}
+	}
+	for sha := range d.mans {
+		if p := g.mans.find(sha); p >= 0 {
+			if u := g.mans.ids[p]; u != [16]byte{} {
+				if _, ok := ids[u]; !ok {
+					ids[u] = g.idCount(u)
+				}
+			}
+		}
+	}
 	for sha, e := range d.mans {
 		if e.net == 0 && !e.set {
 			continue
@@ -52024,8 +52174,8 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			graphFlip(g.flipM, sha)
 		}
 	}
-	for id, net := range d.ids {
-		g.addUUID(id, net)
+	for u, n := range ids {
+		g.idSet(u, n)
 	}
 	for id, c := range uuidT {
 		g.tiers.setUUID(id, c)
@@ -52048,7 +52198,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	g.seq = c.seq
 	c.dirtyObj, c.dirtyHist = nil, nil
 	g.chunks.compact()
-	g.mans.compact()
+	g.compactMans()
 	g.mu.Unlock()
 	rep.GraphRoots = d.n
 
@@ -53003,14 +53153,17 @@ func graphAudit(g *liveGraph, tr *liveSet, trIDs map[string]bool, scan *reachabi
 		return "audit: extra manifests"
 	}
 	inG = 0
-	for id := range scan.ReferencedManifests {
-		if g.refUUID(id) {
+	for id := range scan.mans.all {
+		if g.uuidCount(id) > 0 {
 			inG++
 		} else if !trIDs[id] {
 			return "audit: manifest UUID missing"
 		}
 	}
-	if inG != len(g.uuids)+len(g.oddIDs) {
+	for range g.uuidCounts {
+		inG--
+	}
+	if inG != 0 {
 		return "audit: extra manifest UUIDs"
 	}
 	return ""
@@ -53690,18 +53843,17 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles, expan
 // reachBlock is the number of distinct manifests analysed before their verdicts are merged.
 var reachBlock = 32768 // a variable so tests can shrink it
 
-// reachStep is one live root, in the order the scan visits roots.
+// reachStep is one live root, in the order the scan visits roots, as a rootLogCursor reads it.
 type reachStep struct {
 	kind  uint8 // stepManifest, stepMultipart or stepIssue
 	scope rootScope
 	jr    bool  // a root of a reconciled journal frame (online maintenance)
 	aux   int32 // manifest roots: position among the distinct manifests; issue steps: index into the issues
-	uuid  string
 	sha   [32]byte
-	size  int64 // current roots: the size the namespace records
-	// bucket and key name the root; for history and snapshot roots, key2 is the
-	// version id or the snapshot id (it shares the strings the namespace holds)
-	bucket, key, key2 string
+	size  int64          // current roots: the size the namespace records
+	name  []byte         // the root's bucket, a NUL and its key
+	key2  []byte         // history and snapshot roots: the version ID (nil: the manifest's UUID) or the snapshot ID
+	cur   *rootLogCursor // names are strings only when somebody asks
 }
 
 const (
@@ -53710,14 +53862,33 @@ const (
 	stepIssue
 )
 
+func (st *reachStep) uuid() string { return st.cur.l.mans.id(int(st.aux)) }
+
+// names returns the bucket and the key.
+func (st *reachStep) names() (bucket, key string) {
+	b, k, _ := bytes.Cut(st.name, []byte{0})
+	if st.cur.bucket != string(b) {
+		st.cur.bucket = string(b)
+	}
+	return st.cur.bucket, string(k)
+}
+
+func (st *reachStep) second() string {
+	if st.key2 == nil {
+		return st.uuid()
+	}
+	return string(st.key2)
+}
+
 func (st *reachStep) subject() string {
+	bucket, key := st.names()
 	switch st.scope {
 	case scopeHistory:
-		return fmt.Sprintf("history:%s/%s@%s", st.bucket, st.key, st.key2)
+		return fmt.Sprintf("history:%s/%s@%s", bucket, key, st.second())
 	case scopeSnapshot:
-		return "snapshot:" + st.key2 + ":" + st.key
+		return "snapshot:" + st.second() + ":" + key
 	}
-	return st.bucket + "/" + st.key
+	return bucket + "/" + key
 }
 
 // reachabilityScan is the scan itself. It returns the result without the hex
@@ -53776,10 +53947,7 @@ type maintMark struct {
 
 func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	deep, obs := o.deep, o.obs
-	res := reachabilityResult{
-		ReferencedManifests: map[string]bool{},
-		ManifestSHA:         map[string][32]byte{},
-	}
+	res := reachabilityResult{}
 
 	// The store's logical journal: sealed history is decoded and every frame of
 	// it validated here too, not only the active file (DF40). It is shared with
@@ -53804,32 +53972,44 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// multipart, snapshots, then retained history. Within a category the order
 	// is deterministic when an observer is attached; GC and verify only take
 	// the union, so order is otherwise moot.
-	var steps []reachStep
+	roots := &rootLog{}
 	var ups []reachUpload    // the multipart step's sessions
 	var issues []VerifyIssue // so do issue steps
-	var curObjs []namespaceObject
-	if o.mark != nil {
-		curObjs, err = s.collectObjects(o.mark.ep.objs)
-	} else {
-		curObjs, err = s.snapshotNamespace()
+	addIssue := func(iss VerifyIssue) {
+		issues = append(issues, iss)
+		roots.other(stepIssue, len(issues)-1)
 	}
-	if err != nil {
-		return reachabilityResult{}, err
+	var name []byte
+	named := func(bucket, key string) []byte {
+		name = append(append(append(name[:0], bucket...), 0), key...)
+		return name
 	}
-	if obs != nil {
-		sort.Slice(curObjs, func(i, j int) bool {
-			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
-		})
+	{
+		// Rows are already in order of bucket and key, which is the order an observer is promised.
+		view, release := (*nsView[*objectEntry])(nil), func() {}
+		if o.mark != nil {
+			view = o.mark.ep.objs
+		} else {
+			s.mu.Lock()
+			view, release, err = s.nsObjectView("")
+			s.mu.Unlock()
+			if err != nil {
+				return reachabilityResult{}, err
+			}
+		}
+		roots.mans.reserve(view.rows())
+		for view.next() {
+			e, verr := view.value()
+			if err = verr; err != nil {
+				break
+			}
+			roots.root(scopeCurrent, false, view.key, "", e.manifestUUID, e.manifestSHA256, e.size)
+		}
+		release()
+		if err = s.nsFailed(cmp.Or(err, view.err)); err != nil {
+			return reachabilityResult{}, err
+		}
 	}
-	nRoots := len(curObjs) + 1 // and the multipart run
-	if o.mark != nil {
-		nRoots += len(o.mark.mans)
-	}
-	steps = make([]reachStep, 0, nRoots)
-	for _, o := range curObjs {
-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
-	}
-	curObjs = nil
 	var uploads []reachUpload
 	if o.mark != nil {
 		for _, r := range o.mark.mans {
@@ -53838,7 +54018,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				return reachabilityResult{}, fmt.Errorf("reachability: journal root %s/%s: %w", r.Bucket, r.Key, herr)
 			}
 			res.JournalRootCount++
-			steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, jr: true, bucket: r.Bucket, key: r.Key, uuid: r.ManifestUUID, sha: sha})
+			roots.root(scopeCurrent, true, named(r.Bucket, r.Key), "", r.ManifestUUID, sha, 0)
 		}
 		uploads = append(slices.Clip(o.mark.ep.uploads), o.mark.parts...)
 	} else {
@@ -53854,7 +54034,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	if len(uploads) > 0 {
 		// One step for every session (MA3268): in enumeration order multipart is one consecutive run.
 		ups = uploads
-		steps = append(steps, reachStep{kind: stepMultipart, scope: scopeMultipart})
+		roots.other(stepMultipart, 0)
 	}
 	// Root category 4 (section 15h): durable namespace snapshots, read fresh off
 	// disk (never cached -- see Store.snapshotMu's doc comment). A corrupt or
@@ -53879,46 +54059,34 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	} else {
 		snapSets, snapIssues = s.scanSnapshotRoots()
 	}
-	var histObjs []historyNamespaceObject
+	// The history's view is taken here, after the snapshots were read.
+	hist, releaseHist := (*nsView[[]*historyVersionEntry])(nil), func() {}
 	if o.mark != nil {
-		histObjs, err = s.collectHistory(o.mark.ep.hist)
+		hist = o.mark.ep.hist
 	} else {
-		histObjs, err = s.snapshotHistory()
+		s.mu.Lock()
+		hist, releaseHist, err = s.nsHistoryView("")
+		s.mu.Unlock()
+		if err != nil {
+			return reachabilityResult{}, err
+		}
 	}
-	if err != nil {
-		return reachabilityResult{}, err
-	}
-	if obs != nil { // newest retained version first
-		sort.Slice(histObjs, func(i, j int) bool {
-			a, b := histObjs[i], histObjs[j]
-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
-		})
-	}
-	n := len(snapIssues) + len(histObjs)
-	for i := range snapSets {
-		n += len(snapSets[i].roots)
-	}
-	for i := range validSnaps {
-		n += len(validSnaps[i].Entries)
-	}
-	steps = slices.Grow(steps, n)
+	defer func() { releaseHist() }()
 	for _, iss := range snapIssues {
-		issues = append(issues, iss)
-		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		addIssue(iss)
 	}
 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
 	byID := map[string][]snapshotRoot{}
 	catRoots, bad := s.snapScanLeaves(vols, each, o.owners.leafGroups(), func(c *snapCatalog, key string, r *snapRow) {
 		id := r.uuid()
-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
+		roots.root(scopeSnapshot, false, named(c.bucket, key), c.id, id, r.sha, 0)
 		if o.graph != nil && each {
 			byID[c.id] = append(byID[c.id], snapshotRoot{key, id, r.sha})
 		}
 	})
 	res.SnapshotRootCount += catRoots
 	for _, iss := range bad {
-		issues = append(issues, iss)
-		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+		addIssue(iss)
 	}
 	isCat := map[string]bool{}
 	for i := range vols.roots {
@@ -53947,7 +54115,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 		for _, se := range sn.roots {
 			res.SnapshotRootCount++
-			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+			roots.root(scopeSnapshot, false, named(sn.bucket, se.key), sn.id, se.uuid, se.sha, 0)
 		}
 	}
 	snapSets = nil
@@ -53966,28 +54134,39 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
 			sum, herr := decodeHexSHA256(se.ManifestSHA256)
 			if herr != nil {
-				issues = append(issues, VerifyIssue{Kind: "invalid", Subject: subject, Detail: "snapshot entry has a malformed manifest sha256: " + herr.Error()})
-				steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+				addIssue(VerifyIssue{Kind: "invalid", Subject: subject, Detail: "snapshot entry has a malformed manifest sha256: " + herr.Error()})
 				continue
 			}
-			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
+			roots.root(scopeSnapshot, false, named(snap.SourceBucket, se.Key), snap.SnapshotID, se.ManifestUUID, sum, 0)
 		}
 	}
 	validSnaps = nil
-	for _, o := range histObjs {
-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
+	for hist.next() {
+		list, verr := hist.value()
+		if err = verr; err != nil {
+			break
+		}
+		if obs != nil { // newest retained version first
+			list = slices.Clone(list)
+			slices.SortStableFunc(list, func(a, b *historyVersionEntry) int { return cmp.Compare(b.seq, a.seq) })
+		}
+		for _, e := range list {
+			roots.root(scopeHistory, false, hist.key, e.versionID, e.manifestUUID, e.manifestSHA256, 0)
+		}
 	}
-	histObjs = nil
+	if err = s.nsFailed(cmp.Or(err, hist.err)); err != nil {
+		return reachabilityResult{}, err
+	}
 
 	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
 	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
 	if o.expand || deep || obs != nil || o.content != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
-		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, vols, true)
+		out, _ := s.reachabilitySettle(o, res, roots, ups, issues, vols, true)
 		return out, nil
 	}
 	base := res
 	base.Issues = slices.Clip(res.Issues)
-	out, ok := s.reachabilitySettle(o, res, steps, ups, issues, vols, false)
+	out, ok := s.reachabilitySettle(o, res, roots, ups, issues, vols, false)
 	if !ok {
 		if o.graph != nil {
 			o.graph.bad, o.graph = "chunk list", nil
@@ -53995,14 +54174,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		if o.mark != nil {
 			o.mark.trees = nil
 		}
-		out, _ = s.reachabilitySettle(o, base, steps, ups, issues, vols, true)
+		out, _ = s.reachabilitySettle(o, base, roots, ups, issues, vols, true)
 	}
 	return out, nil
 }
 
 // reachabilitySettle is a scan from its enumerated roots on: stages 2 and 3 and the chunk pass. It fails, only without
 // expand, when a node of a paged list cannot be used.
-func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []reachStep, ups []reachUpload, issues []VerifyIssue, vols *volCapture, expand bool) (reachabilityResult, bool) {
+func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *rootLog, ups []reachUpload, issues []VerifyIssue, vols *volCapture, expand bool) (reachabilityResult, bool) {
 	deep, obs := o.deep, o.obs
 	var lists listEdges
 
@@ -54013,37 +54192,27 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	// soon as the last root naming its manifest has been merged, so memory holds one
 	// block of verdicts (plus those of manifests that several roots share), not one
 	// per manifest in the store.
-	var uniq []int32 // step index of the first root naming each UUID
-	var refs []int32 // how many roots name it
-	{
-		first := make(map[string]int32, len(steps))
-		for i := range steps {
-			if steps[i].kind != stepManifest {
-				continue
-			}
-			ui, dup := first[steps[i].uuid]
-			if !dup {
-				ui = int32(len(uniq))
-				first[steps[i].uuid] = ui
-				uniq = append(uniq, int32(i))
-				refs = append(refs, 0)
-			}
-			steps[i].aux = ui
-			refs[ui]++
-		}
-	}
 	own := o.owners // nil: every use of it does nothing
-	own.begin(steps, len(uniq))
-	verdicts := make([]*reachManifest, len(uniq))
-	res.ReferencedManifests = make(map[string]bool, len(uniq))
-	res.ManifestSHA = make(map[string][32]byte, len(uniq))
+	own.begin(roots)
+	mans := &roots.mans
+	left := slices.Clone(roots.refs)   // how many roots yet to be merged name each manifest
+	first := 0                         // the block's first manifest
+	verdicts := []*reachManifest{}     // of the block
+	held := map[int32]*reachManifest{} // of earlier manifests that more roots name
+	usable, seenManifest := make([]bool, mans.len()), make([]bool, mans.len())
+	claimed := map[int32][32]byte{} // the digest that a sound root records, when the UUID's first root records another
+	tbl := newDigestTable(mans.len())
+	if o.graph != nil {
+		o.graph.adopt(mans, tbl)
+	}
 	analyzeBlock := func(ub, ue int) {
 		// Inline manifests are records of packs: visit them in physical order so a
 		// worker's run of consecutive manifests lives in one pack.
+		first, verdicts = ub, make([]*reachManifest, ue-ub)
 		visit := make([]int32, 0, ue-ub)
 		for i := ub; i < ue; i++ {
-			if v := o.memo.reuse(steps[uniq[i]].sha); v != nil {
-				verdicts[i] = v // DF48: a verified closure of the previous mark; nothing to read
+			if v := o.memo.reuse(mans.shas[i]); v != nil {
+				verdicts[i-ub] = v // DF48: a verified closure of the previous mark; nothing to read
 				continue
 			}
 			visit = append(visit, int32(i))
@@ -54054,28 +54223,31 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				off  uint64
 			}
 			where := make([]pos, ue-ub)
-			for _, i := range visit {
-				if loc, ok := ps.lookup(steps[uniq[i]].sha); ok {
-					where[int(i)-ub] = pos{loc.pack, loc.off}
-				} else {
-					where[int(i)-ub] = pos{-1, 0} // a manifest file
-				}
-			}
+			const part = 1024
+			parallelForState((ue-ub+part-1)/part, maintWorkers(), 1, func() []*locRec { return make([]*locRec, part) }, func([]*locRec) {},
+				func(recs []*locRec, k int) {
+					lo := k * part
+					hi := min(lo+part, ue-ub)
+					ps.bestMany(mans.shas[ub+lo:ub+hi], recs[:hi-lo])
+					for i, r := range recs[:hi-lo] {
+						if where[lo+i].pack = -1; r != nil { // else a manifest file
+							loc := r.loc()
+							where[lo+i] = pos{loc.pack, loc.off}
+						}
+					}
+				})
 			slices.SortFunc(visit, func(a, b int32) int {
 				return cmp.Or(cmp.Compare(where[int(a)-ub].pack, where[int(b)-ub].pack), cmp.Compare(where[int(a)-ub].off, where[int(b)-ub].off), cmp.Compare(a, b))
 			})
 		}
 		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 			func(h *packHandles, k int) {
-				i := visit[k]
-				st := &steps[uniq[i]]
-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h, expand)
+				i := int(visit[k])
+				verdicts[i-ub] = s.analyzeManifest(mans.id(i), mans.shas[i], h, expand)
 			})
 	}
 
 	// Stage 3: merge in enumeration order.
-	tbl := newDigestTable(len(uniq))
-	seenManifest := make([]bool, len(uniq))
 	rctx := s.newRepReachCtx(&res)
 	actx := s.newAuthReachCtx(&res)
 	actx.refold = obs != nil
@@ -54130,9 +54302,12 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			obs(scope, bucket, key, refs)
 		}
 	}
-	mergeSteps := func(lo, hi int) {
-		for si := lo; si < hi; si++ {
-			st := &steps[si]
+	// mergeSteps merges the steps up to the first that names a manifest not analysed so far (ue is their number).
+	at := rootLogCursor{l: roots}
+	more := at.next()
+	st := &at.st
+	mergeSteps := func(ue int) {
+		for ; more && (st.kind != stepManifest || int(st.aux) < ue); more = at.next() {
 			switch st.kind {
 			case stepIssue:
 				iss := issues[st.aux]
@@ -54170,13 +54345,27 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				// A snapshot entry counts as a root where it was enumerated (above).
 				ui := st.aux
 				own.step(ui)
-				v := verdicts[ui]
+				v := held[ui]
+				if int(ui) >= first {
+					v = verdicts[int(ui)-first]
+				}
+				uuid := mans.id(int(ui))
+				hear := func(m *reachManifest, why string) {
+					if o.cur != nil && st.scope == scopeCurrent {
+						bucket, key := st.names()
+						o.cur(bucket, key, st.size, m, why)
+					}
+				}
+				var bucket, key string // for those that are told each root
+				if obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil {
+					bucket, key = st.names()
+				}
 				var cachedSHA [32]byte // a manifest that could not be read has no digest to match
 				why := func() string {
 					if len(v.issues) > 0 {
 						return v.issues[0].Detail
 					}
-					return "manifest " + st.uuid + " hash mismatch"
+					return "manifest " + uuid + " hash mismatch"
 				}
 				if !seenManifest[ui] {
 					seenManifest[ui] = true
@@ -54184,10 +54373,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 						res.addIssue(iss.Kind, st.subject(), iss.Detail)
 					}
 					if !v.loaded {
-						res.noteUnreadManifest(st.uuid, st.sha)
-						if o.cur != nil && st.scope == scopeCurrent {
-							o.cur(st.bucket, st.key, st.size, nil, why())
-						}
+						res.noteUnreadManifest(uuid, st.sha)
+						hear(nil, why())
 						break // unreadable: the issue above is all there is to say about this root
 					}
 					res.ManifestsChecked++
@@ -54196,46 +54383,42 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 					cachedSHA = v.sha
 				}
 				if cachedSHA != st.sha {
-					res.noteUnreadManifest(st.uuid, st.sha)
+					res.noteUnreadManifest(uuid, st.sha)
 					res.addIssue("corrupt", st.subject(), "manifest file sha256 does not match this root's recorded reference")
-					if o.cur != nil && st.scope == scopeCurrent {
-						o.cur(st.bucket, st.key, st.size, nil, "manifest "+st.uuid+" hash mismatch")
-					}
+					hear(nil, "manifest "+uuid+" hash mismatch")
 					break
 				}
 				if !v.ok {
 					if len(v.nodes) > 0 { // unreadable list nodes: a peer may have them (repairLevels)
-						want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
+						want(st.scope, bucket, key, nil, nodeRefs(v), true)
 						for _, n := range v.nodes {
 							res.volumeNodesUnread = append(res.volumeNodesUnread, n.sum)
 						}
 					}
-					if o.cur != nil && st.scope == scopeCurrent {
-						o.cur(st.bucket, st.key, st.size, nil, why())
-					}
+					hear(nil, why())
 					break
 				}
 				own.version(ui, st, v)
 				o.memo.keep(st.sha, v, &res)
-				if o.cur != nil && st.scope == scopeCurrent {
-					o.cur(st.bucket, st.key, st.size, v, "")
-				}
+				hear(v, "")
 				if o.content != nil {
 					prev := int64(0)
 					for i, end := range v.ends {
-						o.content(st.bucket, st.key, [32]byte(v.sums[i*32:i*32+32]), end-prev)
+						o.content(bucket, key, [32]byte(v.sums[i*32:i*32+32]), end-prev)
 						prev = end
 					}
 				}
-				res.ReferencedManifests[st.uuid] = true
-				res.ManifestSHA[st.uuid] = st.sha
+				usable[ui] = true
+				if mans.shas[ui] != st.sha {
+					claimed[ui] = st.sha
+				}
 				// A manifest whose content has a valid authoritative body is rooted through
 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
 				handled := actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
-					want(st.scope, st.bucket, st.key, nil, chunks, false)
+					want(st.scope, bucket, key, nil, chunks, false)
 				})
 				if !handled {
-					want(st.scope, st.bucket, st.key, v, nil, true)
+					want(st.scope, bucket, key, v, nil, true)
 				} else {
 					own.served(v)
 				}
@@ -54256,7 +54439,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 					}
 				}
 				if len(v.nodes) > 0 {
-					want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
+					want(st.scope, bucket, key, nil, nodeRefs(v), true)
 					if res.listNodes == nil {
 						res.listNodes = newDigestTable(1024)
 					}
@@ -54265,34 +54448,38 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 					}
 				}
 				if o.graph != nil && !st.jr {
-					o.graph.root(st.sha, st.uuid, v, handled, o.graph.g.rootTier(st.scope, st.bucket, st.key))
+					o.graph.root(ui, st.sha, uuid, v, handled, o.graph.g.rootTier(st.scope, bucket, key))
 				}
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
-				rctx.observe(st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
-					own.represented(st.uuid)
-					want(st.scope, st.bucket, st.key, nil, chunks, true)
+				rctx.observe(uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+					own.represented(uuid)
+					want(st.scope, bucket, key, nil, chunks, true)
 				})
 			}
 			if st.kind == stepManifest {
-				if refs[st.aux]--; refs[st.aux] == 0 && !o.keepManifests {
-					verdicts[st.aux] = nil // the last root naming this manifest has been merged
+				if left[st.aux]--; left[st.aux] == 0 && !o.keepManifests { // the last root naming this manifest
+					if int(st.aux) >= first {
+						verdicts[int(st.aux)-first] = nil
+					} else {
+						delete(held, st.aux)
+					}
 				}
 			}
 		}
 	}
-	si := 0
-	for ub := 0; ub < len(uniq); ub += reachBlock {
-		ue := min(ub+reachBlock, len(uniq))
+	for ub := 0; ub < mans.len(); ub += reachBlock {
+		ue := min(ub+reachBlock, mans.len())
 		analyzeBlock(ub, ue)
-		end := len(steps)
-		if ue < len(uniq) {
-			end = int(uniq[ue]) // everything before the next block's first manifest names only manifests analysed so far
+		mergeSteps(ue)
+		for i, v := range verdicts {
+			if v != nil {
+				held[int32(ub+i)] = v
+			}
 		}
-		mergeSteps(si, end)
-		si = end
+		first, verdicts = ue, nil
 	}
-	mergeSteps(si, len(steps))
+	mergeSteps(mans.len()) // the steps of a store without manifests
 	// DF170: the paged lists. A graph under construction counts their nodes; what it does not count (a list only
 	// this mark's transient roots name, every list without a graph) is visited once.
 	node := func(ref *listRef, st listState, rows []byte) {
@@ -54335,23 +54522,42 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	}
 	s.scanVolumes(vols, &o, &res, tbl)
 	own.bodyClosures(tbl)
-	rctx.finish()
 	actx.finish()
 	if o.keepManifests {
-		res.manifests = make(map[string]*reachManifest, len(res.ReferencedManifests))
-		for i := range steps {
-			if st := &steps[i]; st.kind == stepManifest && res.ReferencedManifests[st.uuid] {
-				res.manifests[st.uuid] = verdicts[st.aux]
+		res.manifests = make(map[string]*reachManifest, len(held))
+		for i, v := range held {
+			if usable[i] {
+				res.manifests[mans.id(int(i))] = v
 			}
 		}
 	}
-	verdicts = nil
+	held = nil
+	for i, sha := range claimed { // two roots disagree: an issue, so the graph that shares the set is not used
+		mans.shas[i] = sha
+	}
+	if slices.Contains(usable, false) {
+		for i := range usable {
+			usable[i] = !usable[i]
+		}
+		mans.bad = usable
+	}
+
+	res.mans = mans
+	rctx.finish()
 
 	// One unified chunk existence/integrity pass over every distinct referenced
 	// digest, regardless of which root category claimed it.
 	res.ChunksChecked = tbl.len()
-	bad, remote := s.checkChunksProven(tbl, deep)
-	res.remotePacks = remote
+	var bad []chunkFailure
+	if deep {
+		bad, res.remotePacks = s.checkChunksProven(tbl, true)
+	} else {
+		var st *packState
+		var loose []uint32
+		if bad, st, loose = s.checkChunksPresent(tbl); o.graph != nil {
+			o.graph.packs, o.graph.loose = st, loose
+		}
+	}
 	res.invalidChunks = make([]uint32, 0, len(bad))
 	for _, b := range bad {
 		res.addIssue(b.kind, "chunk "+hex.EncodeToString(tbl.keys[b.idx][:]), b.detail)
@@ -54366,9 +54572,12 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 		}
 	}
 	res.tbl = tbl
-	res.manTbl = newDigestTable(len(res.ManifestSHA))
-	for _, sha := range res.ManifestSHA {
-		res.manTbl.put(sha, 0)
+	if o.graph != nil && o.graph.adopted && mans.bad == nil && len(claimed) == 0 {
+		res.manTbl = o.graph.g.mans.digestTable
+		own := *res.manTbl // the graph enters more digests
+		o.graph.g.mans.digestTable = &own
+	} else {
+		res.manTbl = mans.digests()
 	}
 	return res, true
 }
@@ -54422,6 +54631,42 @@ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure 
 	return bad
 }
 
+// checkChunksPresent is checkChunksParallel for a check that reads no payload. It returns the snapshot of the locator it
+// asked, and the digests that no pack of it has, which were looked for beside the packs (DF189).
+func (s *Store) checkChunksPresent(tbl *digestTable) (bad []chunkFailure, st *packState, loose []uint32) {
+	const part = 256
+	st = s.packSnap()
+	n := tbl.len()
+	var mu sync.Mutex
+	parallelForState((n+part-1)/part, maintWorkers(), 1, func() []*locRec { return make([]*locRec, part) }, func([]*locRec) {},
+		func(recs []*locRec, k int) {
+			lo := k * part
+			hi := min(lo+part, n)
+			if recs = recs[:hi-lo]; testHook != nil {
+				clear(recs)
+			} else {
+				st.bestMany(tbl.keys[lo:hi], recs)
+			}
+			for i, r := range recs {
+				i += lo
+				if r != nil {
+					if loc := r.loc(); int64(loc.logical) == tbl.lens[i] {
+						continue
+					}
+				}
+				kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], false, nil)
+				mu.Lock()
+				loose = append(loose, uint32(i))
+				if kind != "" {
+					bad = append(bad, chunkFailure{uint32(i), kind, detail})
+				}
+				mu.Unlock()
+			}
+		})
+	slices.SortFunc(bad, func(a, b chunkFailure) int { return cmp.Compare(a.idx, b.idx) })
+	return bad, st, loose
+}
+
 // checkChunksProven is checkChunksParallel that also returns, for a deep
 // check, the verdict of every offloaded pack it proved whole (by path).
 //
@@ -54437,9 +54682,13 @@ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure 
 // dropped, so its chunks are read again from the object and reported one by
 // one exactly as before.
 func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, map[string]error) {
+	if !deep {
+		bad, _, _ := s.checkChunksPresent(tbl)
+		return bad, nil
+	}
 	var proven []bool
 	var remote map[string]error
-	if deep && remoteDeepStream && remoteBodyCount.Load() > 0 {
+	if remoteDeepStream && remoteBodyCount.Load() > 0 {
 		proven, remote = s.proveRemotePacks(tbl)
 	}
 	n := tbl.len()
@@ -54447,7 +54696,7 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, 
 	for i := range order {
 		order[i] = uint32(i)
 	}
-	if deep && n > 1 {
+	if n > 1 {
 		type pos struct {
 			pack uint32
 			off  uint64
@@ -54465,10 +54714,7 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, 
 	}
 	var mu sync.Mutex
 	var bad []chunkFailure
-	block := 256
-	if deep {
-		block = 16
-	}
+	const block = 16
 	// A deep check verifies each record and drops its bytes: reads reuse the
 	// handles' buffers (DF88: they were most of a deep scan's allocation).
 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
@@ -54477,7 +54723,7 @@ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, 
 			if proven != nil && proven[i] {
 				return
 			}
-			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], true, h); kind != "" {
 				mu.Lock()
 				bad = append(bad, chunkFailure{i, kind, detail})
 				mu.Unlock()
@@ -54580,10 +54826,11 @@ func (r *reachabilityResult) materializeChunkMaps() {
 
 type digestTable struct {
 	keys  [][32]byte
-	lens  []int64
+	lens  []int64  // nil: a set without lengths (live manifests), filled by place only
 	slots []uint32 // position+1 of the digest hashed here, 0 when free
 	mask  uint64
 	seed  uint64
+	clash bool // put replaced a length by another one
 }
 
 // digestSeed varies per process; it is a probe-order salt, not a secret.
@@ -54626,33 +54873,35 @@ func (t *digestTable) has(sum [32]byte) bool { return t.find(sum) >= 0 }
 // put records sum with length; a repeated digest takes the latest length, the
 // way assignment to the map it replaces did.
 func (t *digestTable) put(sum [32]byte, length int64) {
-	if 2*(len(t.keys)+1) > len(t.slots) {
-		t.grow()
+	i, fresh := t.place(sum)
+	if !fresh && t.lens[i] != length {
+		t.clash = true
 	}
-	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
-		p := t.slots[h]
-		if p == 0 {
-			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
-			t.slots[h] = uint32(len(t.keys))
-			return
-		}
-		if t.keys[p-1] == sum {
-			t.lens[p-1] = length
-			return
-		}
-	}
+	t.lens[i] = length
 }
 
 // add records sum with length unless it is present, and returns its position
 // and whether it was new.
 func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
+	i, fresh := t.place(sum)
+	if fresh {
+		t.lens[i] = length
+	}
+	return i, fresh
+}
+
+// place returns the position of sum and whether it had to be entered (with length 0).
+func (t *digestTable) place(sum [32]byte) (int, bool) {
 	if 2*(len(t.keys)+1) > len(t.slots) {
 		t.grow()
 	}
 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
 		p := t.slots[h]
 		if p == 0 {
-			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+			t.keys = append(t.keys, sum)
+			if t.lens != nil {
+				t.lens = append(t.lens, 0)
+			}
 			t.slots[h] = uint32(len(t.keys))
 			return len(t.keys) - 1, true
 		}
@@ -54660,6 +54909,26 @@ func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
 			return int(p - 1), false
 		}
 	}
+}
+
+// indexDigests is a set over keys, which it shares and which must not change after; ok is false when two are equal.
+func indexDigests(keys [][32]byte) (t *digestTable, ok bool) {
+	t = &digestTable{seed: digestSeed, keys: keys}
+	n := 16
+	for n < 2*len(keys) {
+		n <<= 1
+	}
+	t.slots, t.mask = make([]uint32, n), uint64(n-1)
+	for i := range keys {
+		h := t.hash(&keys[i]) & t.mask
+		for ; t.slots[h] != 0; h = (h + 1) & t.mask {
+			if keys[t.slots[h]-1] == keys[i] {
+				return nil, false
+			}
+		}
+		t.slots[h] = uint32(i + 1)
+	}
+	return t, true
 }
 
 func (t *digestTable) grow() {
@@ -54672,6 +54941,335 @@ func (t *digestTable) grow() {
 		}
 		t.slots[h] = uint32(i + 1)
 	}
+}
+
+// ---- the roots of a scan (DF189) ---------------------------------------------
+//
+// A scan enumerates its roots before it reads a manifest, and reads the enumeration again when it judges, to give each
+// issue its subject. As text in an array that was 250 bytes for each root and twice as much for the manifests' tables,
+// 1.4 GB resident for a million small objects. A rootLog holds the roots as the bytes they differ in, in enumeration order: a tag, the
+// key against the key before it, and the manifest, which is nearly always the next new one. A cursor reads them back in
+// order, as often as needed. The manifests are a manifestSet: UUID and digest of each once, found by UUID. It becomes
+// the result's set of live manifests and the graph's table; none of these copies it.
+
+// idIndex finds positions in a list of UUIDs. An entry that was given another UUID since is not found by the old one.
+type idIndex struct {
+	slots []uint32 // position+1, 0 when free
+	mask  uint64
+	n     int // slots taken
+}
+
+// indexUUID is a UUID as an index keeps it. The nil UUID marks entries without one, so it is not canonical here.
+func indexUUID(id string) (u [16]byte, ok bool) {
+	u, ok = nsParseUUID(id)
+	return u, ok && u != [16]byte{}
+}
+
+func (x *idIndex) hash(u *[16]byte) uint64 {
+	hi, lo := bits.Mul64(binary.LittleEndian.Uint64(u[:8])^digestSeed, binary.LittleEndian.Uint64(u[8:])^0x9e3779b97f4a7c15)
+	return hi ^ lo
+}
+
+func (x *idIndex) find(ids [][16]byte, u *[16]byte) int {
+	if len(x.slots) == 0 {
+		return -1
+	}
+	for h := x.hash(u) & x.mask; ; h = (h + 1) & x.mask {
+		p := x.slots[h]
+		if p == 0 {
+			return -1
+		}
+		if int(p) <= len(ids) && ids[p-1] == *u {
+			return int(p - 1)
+		}
+	}
+}
+
+// put enters position p, whose UUID is not found yet. When the index grows, entries that skip names are left out.
+func (x *idIndex) put(ids [][16]byte, p int, skip func(int) bool) {
+	if 2*(x.n+1) > len(x.slots) {
+		x.build(ids, max(len(ids), 8), skip) // with p, unless the caller reserved
+		if x.find(ids, &ids[p]) == p {
+			return
+		}
+	}
+	x.enter(ids, p)
+}
+
+func (x *idIndex) enter(ids [][16]byte, p int) {
+	h := x.hash(&ids[p]) & x.mask
+	for x.slots[h] != 0 {
+		h = (h + 1) & x.mask
+	}
+	x.slots[h] = uint32(p + 1)
+	x.n++
+}
+
+// build makes the index of ids anew, with room for hint of them.
+func (x *idIndex) build(ids [][16]byte, hint int, skip func(int) bool) {
+	n := 16
+	for n < 2*(hint+1) {
+		n <<= 1
+	}
+	x.slots, x.mask, x.n = make([]uint32, n), uint64(n-1), 0
+	for p := range ids {
+		if ids[p] != [16]byte{} && (skip == nil || !skip(p)) {
+			x.enter(ids, p)
+		}
+	}
+}
+
+// manifestSet is the distinct manifests that a scan's roots name, by UUID, in the order the roots name them first.
+type manifestSet struct {
+	ids   [][16]byte // nil: in odd
+	shas  [][32]byte // the digest its roots record
+	byID  idIndex
+	odd   map[string]int32 // UUIDs that are not canonical
+	oddID map[int32]string
+	bad   []bool // of a scan's result: named, but not usable (nil: none)
+}
+
+func (m *manifestSet) len() int { return len(m.ids) }
+
+// reserve makes room for n manifests.
+func (m *manifestSet) reserve(n int) {
+	m.ids, m.shas = make([][16]byte, 0, n), make([][32]byte, 0, n)
+	m.byID.build(nil, n, nil)
+}
+
+// at is the position of a UUID, or -1.
+func (m *manifestSet) at(id string) int {
+	if u, ok := indexUUID(id); ok {
+		return m.byID.find(m.ids, &u)
+	}
+	if p, ok := m.odd[id]; ok {
+		return int(p)
+	}
+	return -1
+}
+
+// add returns the position of a UUID, entered with digest sha if it is new.
+func (m *manifestSet) add(id string, sha [32]byte) (int, bool) {
+	if p := m.at(id); p >= 0 {
+		return p, false
+	}
+	p := len(m.ids)
+	u, ok := indexUUID(id)
+	m.ids, m.shas = append(m.ids, u), append(m.shas, sha)
+	if ok {
+		m.byID.put(m.ids, p, nil)
+		return p, true
+	}
+	m.ids[p] = [16]byte{}
+	if m.odd == nil {
+		m.odd, m.oddID = map[string]int32{}, map[int32]string{}
+	}
+	id = strings.Clone(id)
+	m.odd[id], m.oddID[int32(p)] = int32(p), id
+	return p, true
+}
+
+func (m *manifestSet) id(p int) string {
+	if m.ids[p] == [16]byte{} {
+		return m.oddID[int32(p)]
+	}
+	return string(nsAppendUUID(make([]byte, 0, 36), m.ids[p][:]))
+}
+
+// has reports a usable manifest.
+func (m *manifestSet) has(id string) bool {
+	if m == nil {
+		return false
+	}
+	p := m.at(id)
+	return p >= 0 && (m.bad == nil || !m.bad[p])
+}
+
+// all calls f for every usable manifest, in order.
+func (m *manifestSet) all(f func(id string, sha [32]byte) bool) {
+	if m == nil {
+		return
+	}
+	for p := range m.ids {
+		if (m.bad == nil || !m.bad[p]) && !f(m.id(p), m.shas[p]) {
+			return
+		}
+	}
+}
+
+// digests is the set of the usable manifests' digests. It shares them when each is there once.
+func (m *manifestSet) digests() *digestTable {
+	if m.bad == nil {
+		if t, ok := indexDigests(m.shas); ok {
+			return t
+		}
+	}
+	t := newDigestTable(len(m.shas))
+	t.lens = nil
+	for p := range m.shas {
+		if m.bad == nil || !m.bad[p] {
+			t.place(m.shas[p])
+		}
+	}
+	return t
+}
+
+// rootLog is the enumeration of a scan's roots.
+type rootLog struct {
+	mans  manifestSet
+	refs  []uint32 // roots naming each manifest
+	pages [][]byte
+	name  []byte // of the last step: bucket, NUL, key
+	key2  string
+}
+
+// A step's tag: the kind in the low two bits, the scope in the next two.
+const (
+	rootTagJournal = 1 << (4 + iota)
+	rootTagNew     // the manifest is the next new one; otherwise its position follows
+	rootTagSHA     // the root records another digest than the first that names the UUID
+	rootTagSameID  // key2 is the manifest's UUID
+)
+
+const rootPageMax = 1 << 20
+
+// room returns the last page, with room for n bytes more.
+func (l *rootLog) room(n int) *[]byte {
+	k := len(l.pages)
+	if k == 0 || cap(l.pages[k-1])-len(l.pages[k-1]) < n {
+		size := 4 << 10
+		if k > 0 {
+			size = min(2*cap(l.pages[k-1]), rootPageMax)
+		}
+		l.pages = append(l.pages, make([]byte, 0, max(size, n)))
+		k++
+	}
+	return &l.pages[k-1]
+}
+
+// other appends a step that is no manifest.
+func (l *rootLog) other(kind uint8, aux int) {
+	b := l.room(1 + binary.MaxVarintLen64)
+	*b = binary.AppendUvarint(append(*b, kind), uint64(aux))
+}
+
+func sharedPrefix[A, B string | []byte](a A, b B) int {
+	n := min(len(a), len(b))
+	for i := range n {
+		if a[i] != b[i] {
+			return i
+		}
+	}
+	return n
+}
+
+// root appends a root: name is its bucket, a NUL and its key.
+func (l *rootLog) root(scope rootScope, journal bool, name []byte, key2, uuid string, sha [32]byte, size int64) {
+	p, fresh := l.mans.add(uuid, sha)
+	if fresh {
+		l.refs = append(l.refs, 0)
+	}
+	l.refs[p]++
+	tag := stepManifest | uint8(scope)<<2
+	if journal {
+		tag |= rootTagJournal
+	}
+	if fresh {
+		tag |= rootTagNew
+	}
+	own := l.mans.shas[p] != sha
+	if own {
+		tag |= rootTagSHA
+	}
+	same := key2 != "" && key2 == uuid
+	if same {
+		tag |= rootTagSameID
+	}
+	at := l.room(len(name) + len(key2) + 32 + 8*binary.MaxVarintLen64)
+	b := append(*at, tag)
+	if !fresh {
+		b = binary.AppendUvarint(b, uint64(p))
+	}
+	if own {
+		b = append(b, sha[:]...)
+	}
+	b = binary.AppendUvarint(b, uint64(size))
+	n := sharedPrefix(l.name, name)
+	b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(n)), uint64(len(name)-n))
+	b = append(b, name[n:]...)
+	l.name = append(l.name[:n], name[n:]...)
+	if !same {
+		n := sharedPrefix(l.key2, key2)
+		b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(n)), uint64(len(key2)-n))
+		b = append(b, key2[n:]...)
+		l.key2 = key2
+	}
+	*at = b
+}
+
+// rootLogCursor reads a log from its beginning. st is valid until the next step.
+type rootLogCursor struct {
+	l      *rootLog
+	page   int
+	b      []byte
+	fresh  int32 // the next new manifest
+	st     reachStep
+	key2   []byte
+	bucket string
+}
+
+func (c *rootLogCursor) uv() int {
+	x, n := binary.Uvarint(c.b)
+	c.b = c.b[n:]
+	return int(x)
+}
+
+func (c *rootLogCursor) front(to []byte) []byte {
+	keep, n := c.uv(), c.uv()
+	to = append(to[:keep], c.b[:n]...)
+	c.b = c.b[n:]
+	return to
+}
+
+// next moves to the next step; false at the end.
+func (c *rootLogCursor) next() bool {
+	for len(c.b) == 0 {
+		if c.page == len(c.l.pages) {
+			return false
+		}
+		c.b = c.l.pages[c.page]
+		c.page++
+	}
+	st := &c.st
+	tag := c.b[0]
+	c.b = c.b[1:]
+	if st.kind = tag & 3; st.kind != stepManifest {
+		st.aux = int32(c.uv())
+		return true
+	}
+	st.scope, st.jr = rootScope(tag>>2&3), tag&rootTagJournal != 0
+	if tag&rootTagNew != 0 {
+		st.aux = c.fresh
+		c.fresh++
+	} else {
+		st.aux = int32(c.uv())
+	}
+	if tag&rootTagSHA != 0 {
+		st.sha = [32]byte(c.b[:32])
+		c.b = c.b[32:]
+	} else {
+		st.sha = c.l.mans.shas[st.aux]
+	}
+	st.size = int64(c.uv())
+	st.name = c.front(st.name)
+	if tag&rootTagSameID != 0 {
+		st.key2 = nil
+	} else {
+		c.key2 = c.front(c.key2)
+		st.key2 = c.key2
+	}
+	st.cur = c
+	return true
 }
 
 // liveSet answers "must this digest be kept?" for pack maintenance: a live
@@ -55200,7 +55798,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	if err != nil {
 		return StatsResult{}, fmt.Errorf("stats: scanning chunks: %w", err)
 	}
-	manifestScan, err := s.scanManifestFiles(rr.ReferencedManifests)
+	manifestScan, err := s.scanManifestFiles(rr.mans)
 	if err != nil {
 		return StatsResult{}, fmt.Errorf("stats: scanning manifests: %w", err)
 	}
@@ -55225,7 +55823,7 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	// The 16-byte header of an open segment is attributed to them as well.
 	inlineManifestBytes := int64(res.OpenSegments) * packHeaderSize
 	pst := s.packSnap()
-	for _, sha := range rr.ManifestSHA {
+	for _, sha := range rr.mans.all {
 		if loc, ok := pst.lookup(sha); ok {
 			inlineManifestBytes += int64(loc.stored) + pst.locEntry(sha, loc).recHdr()
 		}
@@ -55431,7 +56029,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
 	if serr != nil {
 		return res, nil, fmt.Errorf("verify: scanning chunks: %w", serr)
 	}
-	manifestScan, merr := s.scanManifestFiles(rr.ReferencedManifests)
+	manifestScan, merr := s.scanManifestFiles(rr.mans)
 	if merr != nil {
 		return res, nil, fmt.Errorf("verify: scanning manifests: %w", merr)
 	}
@@ -56399,7 +56997,7 @@ func (store *Store) gcOffline(apply bool) (GCResult, error) {
 		}
 		res.ManifestsScanned++
 		uuid := strings.TrimSuffix(d.Name(), ".json")
-		if rr.ReferencedManifests[uuid] {
+		if rr.mans.has(uuid) {
 			return nil
 		}
 		res.ManifestsUnreachable++
@@ -118339,11 +118937,11 @@ func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
 	if cl, ok := rc.byUUID[uuid]; ok {
 		return cl
 	}
+	if !rc.s.rep.mayHaveRoots.Load() {
+		return nil // and nothing to remember for each manifest
+	}
 	var cl *repClosure
 	defer func() { rc.byUUID[uuid] = cl }()
-	if !rc.s.rep.mayHaveRoots.Load() {
-		return nil
-	}
 	root, err := rc.s.loadRepRoot(uuid)
 	if err != nil {
 		if !os.IsNotExist(err) {
@@ -118444,7 +119042,7 @@ func (rc *repReachCtx) finish() {
 	files, _ := rc.s.repRootFiles()
 	res.RepRootFiles = len(files)
 	for _, u := range files {
-		if !res.ReferencedManifests[u] {
+		if !res.mans.has(u) {
 			res.RepOrphanRoots = append(res.RepOrphanRoots, u)
 		}
 	}
@@ -118465,7 +119063,11 @@ func (s *Store) repOrphanRootBytes(uuids []string) (n int64) {
 // length and SHA-256 with its root and the authoritative object. Roots that
 // reachability already reported are not reported twice.
 func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResult) {
-	uuids := slices.Sorted(maps.Keys(rr.ReferencedManifests))
+	uuids := make([]string, 0, rr.mans.len())
+	for u := range rr.mans.all {
+		uuids = append(uuids, u)
+	}
+	slices.Sort(uuids)
 	type outcome struct {
 		kind, detail string // an issue, or both empty when exact
 		skipped      bool
@@ -231583,25 +232185,27 @@ func (u *ownerMarks) snapshot(id, bucket string) {
 }
 
 // begin takes the roots of a scan, or of its second attempt, and gives each distinct manifest its owners.
-func (u *ownerMarks) begin(steps []reachStep, manifests int) {
+func (u *ownerMarks) begin(roots *rootLog) {
 	if u == nil {
 		return
 	}
 	u.owners, u.byName, u.byRoot, u.sets = nil, map[string]uint32{}, map[[2]string]uint32{}, newOwnerSets()
 	u.at, u.recs, u.manSets, u.amounts = 0, ownerColumn{}, ownerColumn{}, nil
+	manifests := roots.mans.len()
 	u.vers, u.seen = ownerColumn{at: make([]uint32, manifests)}, make([]bool, manifests)
 	u.mans = newDigestTable(manifests)
 	u.files, u.logs = map[string]uint32{}, map[string]uint32{}
 	u.reaching, u.bodies, u.bodyRecs = ownerPile{}, map[[32]byte]uint32{}, map[[32]byte]usageBody{}
 	u.listOwn, u.listRows, u.nodes = ownerPile{}, ownerPile{}, ownerPile{}
-	for i := range steps {
-		if st := &steps[i]; st.kind == stepManifest {
-			root, class := UsageRoot{"bucket", st.bucket, st.bucket, st.key}, uint8(usageRetained)
+	for c := (rootLogCursor{l: roots}); c.next(); {
+		if st := &c.st; st.kind == stepManifest {
+			bucket, key := st.names()
+			root, class := UsageRoot{"bucket", bucket, bucket, key}, uint8(usageRetained)
 			switch st.scope {
 			case scopeCurrent:
 				class = usageCurrent
 			case scopeSnapshot:
-				root.Kind, root.ID = "snapshot", st.key2
+				root.Kind, root.ID = "snapshot", st.second()
 			}
 			u.vers.add(u.sets, int(st.aux), u.sets.push(0, u.owner(root), class))
 		}
@@ -231643,7 +232247,7 @@ func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
 		p, _ := u.mans.add(st.sha, 0)
 		u.manSets.add(u.sets, p, u.at)
 	} else {
-		u.files["manifests/"+st.uuid+".json"] = u.at
+		u.files["manifests/"+st.uuid()+".json"] = u.at
 	}
 }
 

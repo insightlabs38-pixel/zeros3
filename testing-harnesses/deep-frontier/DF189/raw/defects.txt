@@ -1,0 +1,21 @@
+# code/defects.py: one defect planted at a time, 20 in all. The seven marked * were missed by the tests there were and by the first of this batch; tests were added.
+a root's own digest is not logged | TestDF189RootLog
+a verdict is dropped before its last root | TestDF104ScanSnapshotTables
+verdicts are not kept for roots of later blocks | TestP3_ReachabilityMatchesReference_Healthy
+* the digest of the first root is reported, not the sound one | TestDF189ScanJudges
+unusable manifests count as live | TestP3_ReachabilityMatchesReference_Damage
+UUID counts beside their manifest are not settled | TestDF189GraphUUIDs
+only the UUIDs of changed roots are settled | TestDF189GraphUUIDs
+a UUID another manifest has is indexed twice | TestDF189GraphTables
+* the UUID index is stale after a compaction | TestDF189GraphTables
+a rebuild counts a manifest's roots for its UUID only | TestDF189GraphUUIDs
+a rebuild forgets chunks outside the packs | TestDF49GraphLooseChunkCheckedEveryMark
+a rebuild forgets chunks of transient roots | TestDF189RebuildDuringWrites
+* a rebuild forgets manifests of transient roots | TestDF189RebuildDuringWrites
+* a rebuild forgets UUIDs of transient roots | TestDF189RebuildDuringWrites
+* a graph is built over conflicting lengths | TestDF189ScanJudges
+* the presence check ignores lengths | TestDF189ScanJudges
+chunks no pack has are not looked for | TestDF49GraphLooseChunkCheckedEveryMark, TestP3_ReachabilityMatchesReference_Damage
+the graph enters its digests in the scan's result | TestDF189RebuildDuringWrites
+* an observer hears the oldest version first | TestDF189ObserverOrder
+issues name the key of the step before | TestDF189RootLog, TestDF189ScanJudges, TestP3_ReachabilityMatchesReference_Healthy

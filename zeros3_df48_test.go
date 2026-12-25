@@ -158,8 +158,8 @@ func TestDF48MemoMarkMatchesFullScan(t *testing.T) {
 
 // manTblHas reports whether the mark found manifest digest sha live.
 func (r reachabilityResult) manTblHas(sha [32]byte) (int, bool) {
-	for uuid, sum := range r.ManifestSHA {
-		if sum == sha && r.ReferencedManifests[uuid] {
+	for uuid, sum := range r.manifestMap() {
+		if sum == sha && r.refManifest(uuid) {
 			return 0, true
 		}
 	}
