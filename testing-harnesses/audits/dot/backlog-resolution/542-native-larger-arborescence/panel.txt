@@ -1,0 +1,10 @@
+=== RUN   TestBacklogArbor542
+    zeros3_backlog_arbor542_test.go:25: registry package=3.9.10 files=171 bytes=54144233
+    zeros3_backlog_arbor542_test.go:25: registry package=4.0.8 files=167 bytes=56825191
+    zeros3_backlog_arbor542_test.go:25: registry package=4.3.2 files=175 bytes=60718317
+    zeros3_backlog_arbor542_test.go:25: registry package=4.3.3 files=175 bytes=60728449
+    zeros3_backlog_arbor542_test.go:80: rep=0 actual_calls=8 max_n=66 max_edges=651 max_levels=7 scans=6600 chosen=261 solver_ns=147653 search_s=0.194003 candidate_s=27.080128 wall=27.420182296s partitions=84 largest=65 actual_options=1483 planned=3982759
+    zeros3_backlog_arbor542_test.go:80: rep=1 actual_calls=7 max_n=66 max_edges=651 max_levels=7 scans=6535 chosen=254 solver_ns=181164 search_s=0.211203 candidate_s=1.859288 wall=2.134432663s partitions=84 largest=65 actual_options=1483 planned=3982759
+    zeros3_backlog_arbor542_test.go:136: full actual TS current+history=688 exact plan; native apply 77 bytes=3982759
+--- PASS: TestBacklogArbor542 (55.95s)
+PASS

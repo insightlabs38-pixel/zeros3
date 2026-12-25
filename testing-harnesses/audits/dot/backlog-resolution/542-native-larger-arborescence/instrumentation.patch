@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -135652,7 +135652,25 @@
+ 	w        float64
+ }
+ 
++// Test-only actual planner geometry instrumentation, no selection change.
++type backlogArbor491Event struct {
++	n, edges, levels, scans, selected int
++	ns                                int64
++}
++
++var backlogArbor491 []backlogArbor491Event
++var backlogArbor491Mu sync.Mutex
++
+ func rgEdmonds(n, root int, edges []rgEdge) []int {
++	start491 := time.Now()
++	event491 := backlogArbor491Event{n: n, edges: len(edges)}
++	defer func() {
++		event491.ns = time.Since(start491).Nanoseconds()
++		backlogArbor491Mu.Lock()
++		backlogArbor491 = append(backlogArbor491, event491)
++		backlogArbor491Mu.Unlock()
++	}()
++
+ 	type ce struct {
+ 		from, to int
+ 		w        float64
+@@ -135672,6 +135690,7 @@
+ 	var levels []level
+ 	N, r := n, root
+ 	for {
++		event491.scans += len(cur)
+ 		in := make([]int, N)
+ 		inW := make([]float64, N)
+ 		for i := range in {
+@@ -135733,6 +135752,8 @@
+ 				}
+ 				ids = out
+ 			}
++			event491.levels = len(levels)
++			event491.selected = len(ids)
+ 			return ids
+ 		}
+ 		for v := range N {

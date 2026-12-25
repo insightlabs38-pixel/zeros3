@@ -1,0 +1,150 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -152,25 +152,25 @@
+ //    94421    Portable snapshot bundles (`zeros3 bundle`)
+ //    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+-//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   148122    Verified decoded-window cache (B9)
+-//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   152240    Windowed and estimated similarity deltas (extracted dcore)
+-//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   183357    CLI dispatch, HTTP server/startup, and main
+-//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   117403    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   131751    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   140613    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   141706    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
++//   142821    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   144044    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   145481    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   146718    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   148173    Verified decoded-window cache (B9)
++//   150946    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   152291    Windowed and estimated similarity deltas (extracted dcore)
++//   154980    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   163171    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   169443    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   171664    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   176341    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   178661    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   183408    CLI dispatch, HTTP server/startup, and main
++//   204096    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -103741,9 +103741,22 @@
+ // retained history, snapshot) names. An invalid snapshot descriptor is
+ // skipped (reachability reports it); an unreadable namespace is an error.
+ func (s *Store) liveManifestUUIDs() (map[string]bool, error) {
+-	live := map[string]bool{}
++	return s.liveManifestUUIDsFor(nil)
++}
++
++// liveManifestUUIDsFor can limit the returned map to an existing interest
++// set. False entries name an interest not found in the authoritative walk.
++func (s *Store) liveManifestUUIDsFor(interest map[string]bool) (map[string]bool, error) {
++	live := interest
++	if live == nil {
++		live = map[string]bool{}
++	}
+ 	if err := s.nsEachRoot(nil, func(_ bool, _, uuid []byte, _ [32]byte) error {
+-		live[string(uuid)] = true
++		if interest == nil {
++			live[string(uuid)] = true
++		} else if _, ok := live[string(uuid)]; ok {
++			live[string(uuid)] = true
++		}
+ 		return nil
+ 	}); err != nil {
+ 		return nil, err
+@@ -103751,12 +103764,51 @@
+ 	snaps, _ := s.scanSnapshots()
+ 	for _, sn := range snaps {
+ 		for _, e := range sn.Entries {
+-			live[e.ManifestUUID] = true
++			if interest == nil {
++				live[e.ManifestUUID] = true
++			} else if _, ok := live[e.ManifestUUID]; ok {
++				live[e.ManifestUUID] = true
++			}
+ 		}
+ 	}
+ 	return live, nil
+ }
+ 
++// repLiveRootFiles avoids materializing UUIDs for conventional objects when
++// there are few representation roots. A newly published root between the
++// two inventories may be live, so take the original live-first path in
++// that case (or on an initial listing error). Keep the full namespace and
++// snapshot walk, including its original error behavior.
++func (s *Store) repLiveRootFiles(list func() ([]string, error)) (map[string]bool, []string, error) {
++	full := func() (map[string]bool, []string, error) {
++		live, err := s.liveManifestUUIDs()
++		if err != nil {
++			return nil, nil, err
++		}
++		files, _ := list()
++		return live, files, nil
++	}
++	first, err := list()
++	if err != nil {
++		return full()
++	}
++	interest := make(map[string]bool, len(first))
++	for _, u := range first {
++		interest[u] = false
++	}
++	live, err := s.liveManifestUUIDsFor(interest)
++	if err != nil {
++		return nil, nil, err
++	}
++	files, _ := list()
++	for _, u := range files {
++		if _, ok := interest[u]; !ok {
++			return full()
++		}
++	}
++	return live, files, nil
++}
++
+ // repEnsure builds the derived state from the live roots once. A root that
+ // cannot be read is skipped here (reachability reports it); this state is only
+ // an accelerator.
+@@ -103769,14 +103821,13 @@
+ 	if s.rep.built.Load() {
+ 		return
+ 	}
+-	live, err := s.liveManifestUUIDs()
++	live, files, err := s.repLiveRootFiles(s.repRootFiles)
+ 	if err != nil {
+ 		// Not marked built: the next use retries instead of serving a catalog
+ 		// that silently lacks the roots of an unread namespace page.
+ 		log.Printf("zeros3: representation state not built: %v", err)
+ 		return
+ 	}
+-	files, _ := s.repRootFiles()
+ 	desc := map[[32]byte]*repDesc{}
+ 	seen := map[[32]byte]bool{}
+ 	var reps [][32]byte
+@@ -138719,7 +138770,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3a387cbeb3f96826c5e8c664f76c09581c1b25ce5a0b8a14e151aa81e8f916f4"
++const rgProducerSource = "597618d0fe994d22160c9a6de77a16c49235f2552cf6bb9cc1164d878d71f608"
+ 
+ // END rgProducerSource
+ 

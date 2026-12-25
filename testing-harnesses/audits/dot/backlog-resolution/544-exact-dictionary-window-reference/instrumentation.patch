@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118609,22 +118609,7 @@
+ 		score[k] = len(l)
+ 	}
+ 	nb := int64(xdDictMax / block)
+-	best, bk := 0, xdBlockKey{}
+-	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
+-			}
+-		}
+-	}
++	best, bk := window544Choose(score, nb)
+ 	if best == 0 {
+ 		return nil
+ 	}

@@ -1,0 +1,59 @@
+=== RUN   TestBacklogWindow544Exact
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=false rep=0 stock=12.599µs sorted=3.465µs
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=false rep=1 stock=11.707µs sorted=1.613µs
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=false rep=2 stock=11.778µs sorted=1.562µs
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=true rep=0 stock=9.405µs sorted=1.302µs
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=true rep=1 stock=10.055µs sorted=1.272µs
+    zeros3_backlog_window544_test.go:145: score_n=16 dense=true rep=2 stock=9.154µs sorted=871ns
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=false rep=0 stock=312.422µs sorted=31.347µs
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=false rep=1 stock=291.39µs sorted=29.815µs
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=false rep=2 stock=476.48µs sorted=35.273µs
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=true rep=0 stock=313.584µs sorted=30.025µs
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=true rep=1 stock=252.061µs sorted=30.176µs
+    zeros3_backlog_window544_test.go:145: score_n=256 dense=true rep=2 stock=273.633µs sorted=29.385µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=false rep=0 stock=11.843718ms sorted=950.436µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=false rep=1 stock=10.457915ms sorted=633.377µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=false rep=2 stock=8.676865ms sorted=748.401µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=true rep=0 stock=8.968285ms sorted=645.315µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=true rep=1 stock=13.389231ms sorted=677.643µs
+    zeros3_backlog_window544_test.go:145: score_n=4096 dense=true rep=2 stock=8.215789ms sorted=796.673µs
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=false rep=0 stock=1.089833569s sorted=79.998323ms
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=false rep=1 stock=331.075891ms sorted=39.964545ms
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=false rep=2 stock=360.660933ms sorted=49.04576ms
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=true rep=0 stock=754.8092ms sorted=27.116242ms
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=true rep=1 stock=902.190798ms sorted=68.798813ms
+    zeros3_backlog_window544_test.go:145: score_n=65536 dense=true rep=2 stock=466.018551ms sorted=37.858532ms
+--- PASS: TestBacklogWindow544Exact (5.34s)
+=== RUN   TestBacklogWindow544Native
+=== RUN   TestBacklogWindow544Native/Go
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=false rep=0 sorted=false envelope=117676 actual_window_calls=9 total_score_keys=91274 max_score_keys=10530 window_wall=249.81474ms total_cpu=2.505406s total_wall=2.421888787s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=false rep=0 sorted=true envelope=117676 actual_window_calls=9 total_score_keys=91274 max_score_keys=10530 window_wall=22.762892ms total_cpu=2.253152s total_wall=2.128879448s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=false rep=1 sorted=true envelope=117676 actual_window_calls=9 total_score_keys=91274 max_score_keys=10530 window_wall=26.697604ms total_cpu=1.412167s total_wall=1.392168709s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=false rep=1 sorted=false envelope=117676 actual_window_calls=9 total_score_keys=91274 max_score_keys=10530 window_wall=282.310368ms total_cpu=2.859169s total_wall=2.658516472s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=true rep=0 sorted=false envelope=115697 actual_window_calls=9 total_score_keys=90948 max_score_keys=10526 window_wall=242.503338ms total_cpu=3.292135s total_wall=3.069423787s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=true rep=0 sorted=true envelope=115697 actual_window_calls=9 total_score_keys=90948 max_score_keys=10526 window_wall=27.970309ms total_cpu=1.819056s total_wall=1.757813821s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=true rep=1 sorted=true envelope=115697 actual_window_calls=9 total_score_keys=90948 max_score_keys=10526 window_wall=19.658823ms total_cpu=2.526841s total_wall=2.332594084s
+    zeros3_backlog_window544_test.go:202: family=Go reused_pair_program=true rep=1 sorted=false envelope=115697 actual_window_calls=9 total_score_keys=90948 max_score_keys=10526 window_wall=266.408927ms total_cpu=3.404528s total_wall=3.075455915s
+=== RUN   TestBacklogWindow544Native/ELF
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=false rep=0 sorted=false envelope=482055 actual_window_calls=49 total_score_keys=191379 max_score_keys=7173 window_wall=501.958009ms total_cpu=4.419145s total_wall=4.150384299s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=false rep=0 sorted=true envelope=482055 actual_window_calls=49 total_score_keys=191379 max_score_keys=7173 window_wall=58.241847ms total_cpu=3.399164s total_wall=3.146332647s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=false rep=1 sorted=true envelope=482055 actual_window_calls=49 total_score_keys=191379 max_score_keys=7173 window_wall=39.354052ms total_cpu=2.641956s total_wall=2.493170209s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=false rep=1 sorted=false envelope=482055 actual_window_calls=49 total_score_keys=191379 max_score_keys=7173 window_wall=476.365552ms total_cpu=3.879463s total_wall=3.575261599s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=true rep=0 sorted=false envelope=469133 actual_window_calls=47 total_score_keys=177720 max_score_keys=7136 window_wall=569.194336ms total_cpu=4.606125s total_wall=4.326991352s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=true rep=0 sorted=true envelope=469133 actual_window_calls=47 total_score_keys=177720 max_score_keys=7136 window_wall=50.41574ms total_cpu=4.357404s total_wall=4.029161096s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=true rep=1 sorted=true envelope=469133 actual_window_calls=47 total_score_keys=177720 max_score_keys=7136 window_wall=69.699435ms total_cpu=3.739647s total_wall=3.450910403s
+    zeros3_backlog_window544_test.go:202: family=ELF reused_pair_program=true rep=1 sorted=false envelope=469133 actual_window_calls=47 total_score_keys=177720 max_score_keys=7136 window_wall=641.383654ms total_cpu=5.136518s total_wall=4.771937533s
+=== RUN   TestBacklogWindow544Native/DEX
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=false rep=0 sorted=false envelope=155243 actual_window_calls=26 total_score_keys=78802 max_score_keys=4623 window_wall=388.02274ms total_cpu=2.766586s total_wall=2.522902996s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=false rep=0 sorted=true envelope=155243 actual_window_calls=26 total_score_keys=78802 max_score_keys=4623 window_wall=25.30152ms total_cpu=2.773869s total_wall=2.13981588s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=false rep=1 sorted=true envelope=155243 actual_window_calls=26 total_score_keys=78802 max_score_keys=4623 window_wall=27.144969ms total_cpu=1.448909s total_wall=1.357888934s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=false rep=1 sorted=false envelope=155243 actual_window_calls=26 total_score_keys=78802 max_score_keys=4623 window_wall=239.375299ms total_cpu=2.251455s total_wall=2.114162445s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=true rep=0 sorted=false envelope=154890 actual_window_calls=25 total_score_keys=56782 max_score_keys=3715 window_wall=201.054016ms total_cpu=1.880932s total_wall=1.7552424s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=true rep=0 sorted=true envelope=154890 actual_window_calls=25 total_score_keys=56782 max_score_keys=3715 window_wall=15.152136ms total_cpu=1.890958s total_wall=1.729995204s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=true rep=1 sorted=true envelope=154890 actual_window_calls=25 total_score_keys=56782 max_score_keys=3715 window_wall=16.761966ms total_cpu=1.970656s total_wall=1.786376368s
+    zeros3_backlog_window544_test.go:202: family=DEX reused_pair_program=true rep=1 sorted=false envelope=154890 actual_window_calls=25 total_score_keys=56782 max_score_keys=3715 window_wall=203.315837ms total_cpu=2.035434s total_wall=1.761527796s
+--- PASS: TestBacklogWindow544Native (68.18s)
+    --- PASS: TestBacklogWindow544Native/Go (19.67s)
+    --- PASS: TestBacklogWindow544Native/ELF (32.35s)
+    --- PASS: TestBacklogWindow544Native/DEX (16.15s)
+PASS

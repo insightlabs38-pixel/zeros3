@@ -1,0 +1,45 @@
+=== RUN   TestBacklogSegment551
+=== RUN   TestBacklogSegment551/Go
+=== RUN   TestBacklogSegment551/Go/full
+    zeros3_backlog_segment551_test.go:245: family=Go arm=full reference_input=5825365 actual_target=5825365 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 fetched_calls=0 fetched_bytes=0 max_refs=0 allocation=1895160 receiveCPU=39.159ms wall=24.077766ms durable_exact=2
+=== RUN   TestBacklogSegment551/Go/256KiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=Go arm=256KiB-64KiB reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3857 base_copy_logical=5622139 fetched_calls=688 fetched_bytes=45027481 max_refs=668 allocation=53899016 receiveCPU=110.034ms wall=89.942944ms durable_exact=2
+=== RUN   TestBacklogSegment551/Go/1MiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=Go arm=1MiB-64KiB reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 fetched_calls=399 fetched_bytes=26087577 max_refs=1232 allocation=43133456 receiveCPU=112.724ms wall=97.222718ms durable_exact=2
+=== RUN   TestBacklogSegment551/Go/1MiB-256KiB
+    zeros3_backlog_segment551_test.go:245: family=Go arm=1MiB-256KiB reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 fetched_calls=120 fetched_bytes=30880203 max_refs=1221 allocation=23996376 receiveCPU=107.64ms wall=91.373349ms durable_exact=2
+=== RUN   TestBacklogSegment551/ELF
+=== RUN   TestBacklogSegment551/ELF/full
+    zeros3_backlog_segment551_test.go:245: family=ELF arm=full reference_input=5445512 actual_target=5445512 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 fetched_calls=0 fetched_bytes=0 max_refs=0 allocation=1984904 receiveCPU=43.243ms wall=27.207381ms durable_exact=2
+=== RUN   TestBacklogSegment551/ELF/256KiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=ELF arm=256KiB-64KiB reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44237 base_copy_logical=4492824 fetched_calls=381 fetched_bytes=24905608 max_refs=4994 allocation=35860040 receiveCPU=242.693ms wall=201.188322ms durable_exact=2
+=== RUN   TestBacklogSegment551/ELF/1MiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=ELF arm=1MiB-64KiB reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 fetched_calls=193 fetched_bytes=12584840 max_refs=14214 allocation=29027624 receiveCPU=132.392ms wall=113.771343ms durable_exact=2
+=== RUN   TestBacklogSegment551/ELF/1MiB-256KiB
+    zeros3_backlog_segment551_test.go:245: family=ELF arm=1MiB-256KiB reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 fetched_calls=64 fetched_bytes=16586392 max_refs=14206 allocation=23312432 receiveCPU=134.829ms wall=112.563533ms durable_exact=2
+=== RUN   TestBacklogSegment551/TS-tsc
+=== RUN   TestBacklogSegment551/TS-tsc/full
+    zeros3_backlog_segment551_test.go:245: family=TS-tsc arm=full reference_input=5445193 actual_target=5445193 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 fetched_calls=0 fetched_bytes=0 max_refs=0 allocation=1742664 receiveCPU=23.745ms wall=13.384294ms durable_exact=2
+=== RUN   TestBacklogSegment551/TS-tsc/256KiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=TS-tsc arm=256KiB-64KiB reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=142 base_copy_logical=5444532 fetched_calls=131 fetched_bytes=8524913 max_refs=47 allocation=13381200 receiveCPU=74.942ms wall=54.871645ms durable_exact=2
+=== RUN   TestBacklogSegment551/TS-tsc/1MiB-64KiB
+    zeros3_backlog_segment551_test.go:245: family=TS-tsc arm=1MiB-64KiB reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 fetched_calls=113 fetched_bytes=7345265 max_refs=59 allocation=14372744 receiveCPU=67.017ms wall=53.426642ms durable_exact=2
+=== RUN   TestBacklogSegment551/TS-tsc/1MiB-256KiB
+    zeros3_backlog_segment551_test.go:245: family=TS-tsc arm=1MiB-256KiB reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 fetched_calls=40 fetched_bytes=10425457 max_refs=47 allocation=11419928 receiveCPU=63.842ms wall=48.171094ms durable_exact=2
+--- PASS: TestBacklogSegment551 (23.38s)
+    --- PASS: TestBacklogSegment551/Go (7.52s)
+        --- PASS: TestBacklogSegment551/Go/full (1.93s)
+        --- PASS: TestBacklogSegment551/Go/256KiB-64KiB (1.25s)
+        --- PASS: TestBacklogSegment551/Go/1MiB-64KiB (1.94s)
+        --- PASS: TestBacklogSegment551/Go/1MiB-256KiB (2.25s)
+    --- PASS: TestBacklogSegment551/ELF (8.64s)
+        --- PASS: TestBacklogSegment551/ELF/full (2.25s)
+        --- PASS: TestBacklogSegment551/ELF/256KiB-64KiB (2.29s)
+        --- PASS: TestBacklogSegment551/ELF/1MiB-64KiB (2.24s)
+        --- PASS: TestBacklogSegment551/ELF/1MiB-256KiB (1.41s)
+    --- PASS: TestBacklogSegment551/TS-tsc (7.22s)
+        --- PASS: TestBacklogSegment551/TS-tsc/full (1.37s)
+        --- PASS: TestBacklogSegment551/TS-tsc/256KiB-64KiB (1.72s)
+        --- PASS: TestBacklogSegment551/TS-tsc/1MiB-64KiB (1.74s)
+        --- PASS: TestBacklogSegment551/TS-tsc/1MiB-256KiB (1.16s)
+PASS

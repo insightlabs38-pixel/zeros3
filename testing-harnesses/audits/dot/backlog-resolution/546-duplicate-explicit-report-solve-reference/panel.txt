@@ -1,0 +1,30 @@
+=== RUN   TestBacklogReport546
+    zeros3_backlog_report546_test.go:28: registry package=3.9.10 files=171 bytes=54144233
+    zeros3_backlog_report546_test.go:28: registry package=4.0.8 files=167 bytes=56825191
+    zeros3_backlog_report546_test.go:28: registry package=4.3.2 files=175 bytes=60718317
+=== RUN   TestBacklogReport546/current
+    zeros3_backlog_report546_test.go:78: alg=current rep=0 reuse=false options=258 evals=0 planned=1616266 search_s=0.011450 read_hits=123 read_misses=0 total_cpu=172.51ms total_wall=141.94345ms
+    zeros3_backlog_report546_test.go:78: alg=current rep=0 reuse=true options=258 evals=0 planned=1616266 search_s=0.022485 read_hits=123 read_misses=0 total_cpu=172.477ms total_wall=150.265862ms
+    zeros3_backlog_report546_test.go:78: alg=current rep=1 reuse=true options=258 evals=0 planned=1616266 search_s=0.008358 read_hits=123 read_misses=0 total_cpu=155.322ms total_wall=129.967741ms
+    zeros3_backlog_report546_test.go:78: alg=current rep=1 reuse=false options=258 evals=0 planned=1616266 search_s=0.013694 read_hits=123 read_misses=0 total_cpu=1.102321s total_wall=965.300201ms
+    zeros3_backlog_report546_test.go:78: alg=current rep=2 reuse=false options=258 evals=0 planned=1616266 search_s=0.008394 read_hits=123 read_misses=0 total_cpu=143.155ms total_wall=123.203708ms
+    zeros3_backlog_report546_test.go:78: alg=current rep=2 reuse=true options=258 evals=0 planned=1616266 search_s=0.006701 read_hits=123 read_misses=0 total_cpu=153.749ms total_wall=133.378962ms
+=== RUN   TestBacklogReport546/local
+    zeros3_backlog_report546_test.go:78: alg=local rep=0 reuse=false options=258 evals=248 planned=1477901 search_s=0.015032 read_hits=123 read_misses=0 total_cpu=122.546ms total_wall=104.405429ms
+    zeros3_backlog_report546_test.go:78: alg=local rep=0 reuse=true options=258 evals=248 planned=1477901 search_s=0.008874 read_hits=123 read_misses=0 total_cpu=129.848ms total_wall=106.776303ms
+    zeros3_backlog_report546_test.go:78: alg=local rep=1 reuse=true options=258 evals=248 planned=1477901 search_s=0.006189 read_hits=123 read_misses=0 total_cpu=104.88ms total_wall=86.778222ms
+    zeros3_backlog_report546_test.go:78: alg=local rep=1 reuse=false options=258 evals=248 planned=1477901 search_s=0.014119 read_hits=123 read_misses=0 total_cpu=117.563ms total_wall=97.689027ms
+    zeros3_backlog_report546_test.go:78: alg=local rep=2 reuse=false options=258 evals=248 planned=1477901 search_s=0.015584 read_hits=123 read_misses=0 total_cpu=131.039ms total_wall=110.710604ms
+    zeros3_backlog_report546_test.go:78: alg=local rep=2 reuse=true options=258 evals=248 planned=1477901 search_s=0.006587 read_hits=123 read_misses=0 total_cpu=169.933ms total_wall=144.598018ms
+=== RUN   TestBacklogReport546/global
+    zeros3_backlog_report546_test.go:78: alg=global rep=0 reuse=false options=258 evals=6030 planned=1460837 search_s=0.019123 read_hits=138 read_misses=0 total_cpu=144.544ms total_wall=124.555619ms
+    zeros3_backlog_report546_test.go:78: alg=global rep=0 reuse=true options=258 evals=6030 planned=1460837 search_s=0.014677 read_hits=138 read_misses=0 total_cpu=173.941ms total_wall=147.282412ms
+    zeros3_backlog_report546_test.go:78: alg=global rep=1 reuse=true options=258 evals=6030 planned=1460837 search_s=0.017519 read_hits=138 read_misses=0 total_cpu=126.269ms total_wall=105.679602ms
+    zeros3_backlog_report546_test.go:78: alg=global rep=1 reuse=false options=258 evals=6030 planned=1460837 search_s=0.027386 read_hits=138 read_misses=0 total_cpu=164.858ms total_wall=138.695351ms
+    zeros3_backlog_report546_test.go:78: alg=global rep=2 reuse=false options=258 evals=6030 planned=1460837 search_s=0.030600 read_hits=138 read_misses=0 total_cpu=1.375966s total_wall=1.239304768s
+    zeros3_backlog_report546_test.go:78: alg=global rep=2 reuse=true options=258 evals=6030 planned=1460837 search_s=0.024605 read_hits=138 read_misses=0 total_cpu=229.052ms total_wall=203.405046ms
+--- PASS: TestBacklogReport546 (11.26s)
+    --- PASS: TestBacklogReport546/current (4.08s)
+    --- PASS: TestBacklogReport546/local (0.76s)
+    --- PASS: TestBacklogReport546/global (2.07s)
+PASS

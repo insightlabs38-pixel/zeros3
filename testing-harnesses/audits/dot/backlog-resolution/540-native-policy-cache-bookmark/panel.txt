@@ -1,0 +1,13 @@
+=== RUN   TestBacklogCacheWindow540
+    zeros3_backlog_cachewindow540_test.go:128: hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 bookmark=0 cpu=4.723757s wall=3.152615954s
+    zeros3_backlog_cachewindow540_test.go:128: hold=false stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 bookmark=0 cpu=63.86ms wall=58.223271ms
+    zeros3_backlog_cachewindow540_test.go:128: hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 bookmark=0 cpu=8.153108s wall=4.822859597s
+    zeros3_backlog_cachewindow540_test.go:128: hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 bookmark=0 cpu=74.706ms wall=71.843055ms
+    zeros3_backlog_cachewindow540_test.go:128: hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 bookmark=0 cpu=5.667072s wall=3.922208352s
+    zeros3_backlog_cachewindow540_test.go:128: hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 bookmark=0 cpu=5.076005s wall=2.811697628s
+    zeros3_backlog_cachewindow540_test.go:128: hold=true stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 bookmark=0 cpu=62.559ms wall=59.902874ms
+    zeros3_backlog_cachewindow540_test.go:128: hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1572864 bookmark=1155072 cpu=5.603192s wall=3.480469887s
+    zeros3_backlog_cachewindow540_test.go:128: hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1572864 bookmark=1155072 cpu=71.288ms wall=68.687927ms
+    zeros3_backlog_cachewindow540_test.go:128: hold=true stage=A2 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 bookmark=0 cpu=65.856ms wall=60.154822ms
+--- PASS: TestBacklogCacheWindow540 (19.44s)
+PASS

@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139628,7 +139628,7 @@
+ }
+ 
+ // shortlistKey binds a target and its ranked candidates, with every field regionCands reads.
+-func (g *rgGraph) shortlistKey(v int32, cands []rsCand) [32]byte {
++func (g *rgGraph) shortlistKey550Stock(v int32, cands []rsCand) [32]byte {
+ 	nd := g.nodes[v]
+ 	w := rgPW{b: rgSizeKey(nd.sha, nd.size)}
+ 	for _, c := range cands {
+@@ -139650,6 +139650,10 @@
+ 	return g.pc.key('D', w.b)
+ }
+ 
++func (g *rgGraph) shortlistKey(v int32, cands []rsCand) [32]byte {
++	return backlogShortlist550(g, v, cands)
++}
++
+ func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {
+ 	var w rgPW
+ 	w.shas(g.nodeSHAs(cs.singles))

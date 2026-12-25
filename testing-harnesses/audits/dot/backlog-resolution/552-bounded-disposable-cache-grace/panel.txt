@@ -1,0 +1,57 @@
+=== RUN   TestBacklogCacheWindow552
+=== RUN   TestBacklogCacheWindow552/4
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=4.755896s wall=2.836745756s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=75.163ms wall=69.783806ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=7.251809s wall=4.304490477s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=93.239ms wall=88.774029ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=4.098795s wall=2.390251092s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=8.267369s wall=4.838405852s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=92.664ms wall=86.635715ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=false stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=3.702979s wall=2.47155393s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=3.827868s wall=2.443461727s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=63.302ms wall=59.718848ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2043904 cpu=6.990938s wall=4.02897344s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2043904 cpu=75.323ms wall=72.438197ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=A2 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1662976 cpu=353.551ms wall=269.72374ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=2297856 cpu=8.42441s wall=5.500437794s
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=2297856 cpu=99.205ms wall=86.457784ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=4 hold=true stage=A3 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1658880 cpu=328.219ms wall=250.756416ms
+=== RUN   TestBacklogCacheWindow552/16
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=3.15314s wall=1.866067093s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=53.041ms wall=49.261781ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=5.236034s wall=3.257472563s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=67.397ms wall=65.597394ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=3.31598s wall=2.107110997s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=7.486275s wall=4.475379736s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=91.796ms wall=86.580945ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=false stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=3.044228s wall=1.88577644s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=3.638225s wall=2.141819989s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=77.467ms wall=70.487739ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2727936 cpu=6.646501s wall=3.801985625s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2727936 cpu=80.016ms wall=76.525976ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=A2 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=2727936 cpu=73.381ms wall=67.02572ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=3850240 cpu=8.101519s wall=4.607079891s
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=3850240 cpu=94.382ms wall=88.019515ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=16 hold=true stage=A3 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=3235840 cpu=67.22ms wall=60.835974ms
+=== RUN   TestBacklogCacheWindow552/64
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=3.428381s wall=2.213390922s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=61.474ms wall=58.755741ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=5.89107s wall=3.400228091s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=1568768 cpu=66.822ms wall=63.224453ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=A2 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=3.565054s wall=2.120472517s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=8.588365s wall=5.098612531s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=1802240 cpu=106.302ms wall=96.074818ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=false stage=A3 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1150976 cpu=4.003244s wall=2.460335051s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=A0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=3.807602s wall=2.454403469s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=A1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=1155072 cpu=78.942ms wall=66.88168ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=B0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2727936 cpu=5.481434s wall=3.395250811s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=B1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6157931 cache=2727936 cpu=424.923ms wall=400.335604ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=A2 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=2727936 cpu=187.148ms wall=176.810336ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=C0 option_hits=0 option_misses=12 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=3850240 cpu=8.317059s wall=5.164272414s
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=C1 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=30 planned=6143446 cache=3850240 cpu=93.327ms wall=85.473027ms
+    zeros3_backlog_cachegrace552_test.go:121: budget=64 hold=true stage=A3 option_hits=12 option_misses=0 layout_hits=0 layout_misses=0 options=18 planned=6169972 cache=3235840 cpu=70.792ms wall=65.120795ms
+--- PASS: TestBacklogCacheWindow552 (82.72s)
+    --- PASS: TestBacklogCacheWindow552/4 (30.04s)
+    --- PASS: TestBacklogCacheWindow552/16 (24.91s)
+    --- PASS: TestBacklogCacheWindow552/64 (27.61s)
+PASS

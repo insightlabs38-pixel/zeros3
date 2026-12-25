@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -138183,6 +138183,7 @@
+ 		rep.LargestPartition = max(rep.LargestPartition, len(p))
+ 	}
+ 	t1 := time.Now()
++	var e *rgEval
+ 	if !pol.lean {
+ 		rep.CDCOnly = ec.state("cdc", true)
+ 		t1 = time.Now()
+@@ -138190,10 +138191,21 @@
+ 		rep.Current = cur.state("current", true)
+ 		loc, _ := g.solve("local", pol.ReadWeight)
+ 		rep.Local = loc.state("local", true)
++		if reportReuse546 {
++			switch pol.Algorithm {
++			case "current":
++				e, rep.Planned = cur, rep.Current
++			case "local":
++				e, rep.Planned = loc, rep.Local
++			}
++		}
+ 	}
+-	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
+-	if !pol.lean {
+-		rep.Planned = e.state(pol.Algorithm, true)
++	oracled := 0
++	if e == nil {
++		e, oracled = g.solve(pol.Algorithm, pol.ReadWeight)
++		if !pol.lean {
++			rep.Planned = e.state(pol.Algorithm, true)
++		}
+ 	}
+ 	rep.Evals = e.evals
+ 	if pol.Algorithm != "current" && pol.Algorithm != "local" {

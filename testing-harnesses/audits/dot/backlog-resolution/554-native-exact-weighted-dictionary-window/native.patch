@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -153,24 +153,24 @@
+ //    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+-//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   148122    Verified decoded-window cache (B9)
+-//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   152240    Windowed and estimated similarity deltas (extracted dcore)
+-//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   183357    CLI dispatch, HTTP server/startup, and main
+-//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   131728    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   140590    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   141683    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
++//   142798    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   144021    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   145458    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   146695    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   148150    Verified decoded-window cache (B9)
++//   150923    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   152268    Windowed and estimated similarity deltas (extracted dcore)
++//   154957    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   163148    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   169420    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   171641    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   176318    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   178638    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   183385    CLI dispatch, HTTP server/startup, and main
++//   204073    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -118599,32 +118599,60 @@
+ 	return x.segs(chosen, block)
+ }
+ 
++// xdWindowScore keeps the weight beside its sortable block position, so
++// dictionary-window scoring does not need a second hash table.
++type xdWindowScore struct {
++	key    xdBlockKey
++	weight int
++}
++
++func xdBestDictionaryWindow(rows []xdWindowScore, nb int64) (best int, bk xdBlockKey) {
++	slices.SortFunc(rows, func(a, b xdWindowScore) int {
++		return cmp.Or(cmp.Compare(a.key.base, b.key.base), cmp.Compare(a.key.blk, b.key.blk))
++	})
++	for start := 0; start < len(rows); {
++		end := start + 1
++		for end < len(rows) && rows[end].key.base == rows[start].key.base {
++			end++
++		}
++		// Exactly the original two streams of candidate starts. Each weighted
++		// block enters and leaves each moving window at most once.
++		for _, shift := range []int64{0, nb - 1} {
++			lo, hi, sum := start, start, 0
++			for _, r := range rows[start:end] {
++				s := r.key.blk - shift
++				if s < 0 {
++					continue
++				}
++				for hi < end && rows[hi].key.blk < s+nb {
++					sum += rows[hi].weight
++					hi++
++				}
++				for lo < hi && rows[lo].key.blk < s {
++					sum -= rows[lo].weight
++					lo++
++				}
++				k := xdBlockKey{r.key.base, s}
++				if sum > best || sum == best && sum > 0 && (k.base < bk.base || k.base == bk.base && k.blk < bk.blk) {
++					best, bk = sum, k
++				}
++			}
++		}
++		start = end
++	}
++	return
++}
++
+ // window returns the xdDictMax window, aligned to 1 KiB, whose blocks hold the most needed grams
+ // (summed per block).
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+ 	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
++	rows := make([]xdWindowScore, 0, len(by))
+ 	for k, l := range by {
+-		score[k] = len(l)
+-	}
+-	nb := int64(xdDictMax / block)
+-	best, bk := 0, xdBlockKey{}
+-	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
+-			}
+-		}
++		rows = append(rows, xdWindowScore{k, len(l)})
+ 	}
++	best, bk := xdBestDictionaryWindow(rows, int64(xdDictMax/block))
+ 	if best == 0 {
+ 		return nil
+ 	}
+@@ -138706,8 +138734,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "a0d6e45e64b5a335ef750016bcabcde71e260aa30e2a4bd684608c5601d2cc73",
+-	'P': "a0d6e45e64b5a335ef750016bcabcde71e260aa30e2a4bd684608c5601d2cc73",
++	'O': "e54c0aed92db5b87df065d33e64457e68df0cd53a59c43c67562adcccdfd9fb0",
++	'P': "e54c0aed92db5b87df065d33e64457e68df0cd53a59c43c67562adcccdfd9fb0",
+ 	'R': "dc2098364047beb84f42e2a8befb2c49578787c55ca3970ea76bab552faa188d",
+ 	'S': "cac331e56ececebed82e3560bf86d624cf935cea0a713264c069fc1f959f757c",
+ 	'Z': "",
+@@ -138719,7 +138747,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3a387cbeb3f96826c5e8c664f76c09581c1b25ce5a0b8a14e151aa81e8f916f4"
++const rgProducerSource = "64ad4edbc322ace8e558c9f4946e22be1d2f13480d4ca0f2c97d9455f60748bc"
+ 
+ // END rgProducerSource
+ 

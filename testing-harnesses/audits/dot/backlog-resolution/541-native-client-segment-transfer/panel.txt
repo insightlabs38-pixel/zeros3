@@ -1,0 +1,19 @@
+=== RUN   TestBacklogSegment541
+=== RUN   TestBacklogSegment541/Go
+    zeros3_backlog_segment541_test.go:77: family=Go base=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e target=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_segment541_test.go:166: RESULT family=Go full_input=5825365 target_records=63 missing_records=40 missing_logical=4385108 native_missing_pack=1277944 directory=2241 native_missing_total=1280185 segment=108374 chunkCPU=22.838ms native_pack_enc=801.126ms native_pack_dec=19.701ms segment_buildCPU=131.187ms independent_reconstructCPU=32.634ms exact_ranges=16
+=== RUN   TestBacklogSegment541/ELF
+    zeros3_backlog_segment541_test.go:77: family=ELF base=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 target=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_segment541_test.go:166: RESULT family=ELF full_input=5445512 target_records=61 missing_records=61 missing_logical=5445512 native_missing_pack=1979340 directory=2172 native_missing_total=1981512 segment=536311 chunkCPU=28.283ms native_pack_enc=1.816184s native_pack_dec=41.153ms segment_buildCPU=578.313ms independent_reconstructCPU=55.2ms exact_ranges=16
+=== RUN   TestBacklogSegment541/zstd-tar
+    zeros3_backlog_segment541_test.go:77: family=zstd-tar base=8816640 sha=89f406d3b7a499e935882397536642d394f52b085281072e44aaada0550c19c2 target=8919040 sha=f1cb05ca79a264c240772c789429fc6ecd0d9e5fcd8be5fdeb98338841d65d2c
+    zeros3_backlog_segment541_test.go:166: RESULT family=zstd-tar full_input=8919040 target_records=81 missing_records=72 missing_logical=8441826 native_missing_pack=2016595 directory=2872 native_missing_total=2019467 segment=97489 chunkCPU=41.166ms native_pack_enc=2.319269s native_pack_dec=33.91ms segment_buildCPU=120.956ms independent_reconstructCPU=31.77ms exact_ranges=16
+=== RUN   TestBacklogSegment541/TS-tsc
+    zeros3_backlog_segment541_test.go:77: family=TS-tsc base=5444721 sha=a9f6021a93904b72bcb46581398c7358633436e4d9c825fd0072c1b3d48b10c3 target=5445193 sha=c58168d4add063b45a8241ec549f5f91c1e613325c24a8cfb8b7c113d38276e3
+    zeros3_backlog_segment541_test.go:166: RESULT family=TS-tsc full_input=5445193 target_records=57 missing_records=11 missing_logical=1468454 native_missing_pack=219003 directory=2032 native_missing_total=221035 segment=1011 chunkCPU=31.021ms native_pack_enc=321.301ms native_pack_dec=3.164ms segment_buildCPU=48.427ms independent_reconstructCPU=15.156ms exact_ranges=16
+--- PASS: TestBacklogSegment541 (7.98s)
+    --- PASS: TestBacklogSegment541/Go (1.04s)
+    --- PASS: TestBacklogSegment541/ELF (2.48s)
+    --- PASS: TestBacklogSegment541/zstd-tar (2.69s)
+    --- PASS: TestBacklogSegment541/TS-tsc (1.78s)
+PASS

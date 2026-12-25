@@ -1,0 +1,27 @@
+=== RUN   TestBacklogSegment545
+=== RUN   TestBacklogSegment545/Go
+=== RUN   TestBacklogSegment545/Go/false
+    zeros3_backlog_segment545_test.go:183: family=Go delta=false reference_input=5825365 actual_target=5825365 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 allocation=1892216 receiveCPU=40.104ms wall=24.177563ms durable_exact=2
+=== RUN   TestBacklogSegment545/Go/true
+    zeros3_backlog_segment545_test.go:183: family=Go delta=true reference_input=108374 actual_target=5825365 base_proof_bytes=5574809 base_copy_calls=3840 base_copy_logical=5622139 allocation=34768248 receiveCPU=2.054153s wall=1.564941977s durable_exact=2
+=== RUN   TestBacklogSegment545/ELF
+=== RUN   TestBacklogSegment545/ELF/false
+    zeros3_backlog_segment545_test.go:183: family=ELF delta=false reference_input=5445512 actual_target=5445512 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 allocation=1984920 receiveCPU=125.186ms wall=87.88644ms durable_exact=2
+=== RUN   TestBacklogSegment545/ELF/true
+    zeros3_backlog_segment545_test.go:183: family=ELF delta=true reference_input=536311 actual_target=5445512 base_proof_bytes=5441416 base_copy_calls=44227 base_copy_logical=4492824 allocation=133310232 receiveCPU=593.212ms wall=487.029627ms durable_exact=2
+=== RUN   TestBacklogSegment545/TS-tsc
+=== RUN   TestBacklogSegment545/TS-tsc/false
+    zeros3_backlog_segment545_test.go:183: family=TS-tsc delta=false reference_input=5445193 actual_target=5445193 base_proof_bytes=0 base_copy_calls=0 base_copy_logical=0 allocation=1744024 receiveCPU=37.827ms wall=21.729585ms durable_exact=2
+=== RUN   TestBacklogSegment545/TS-tsc/true
+    zeros3_backlog_segment545_test.go:183: family=TS-tsc delta=true reference_input=1011 actual_target=5445193 base_proof_bytes=5444721 base_copy_calls=127 base_copy_logical=5444532 allocation=8735640 receiveCPU=90.844ms wall=64.804521ms durable_exact=2
+--- PASS: TestBacklogSegment545 (17.30s)
+    --- PASS: TestBacklogSegment545/Go (6.90s)
+        --- PASS: TestBacklogSegment545/Go/false (1.49s)
+        --- PASS: TestBacklogSegment545/Go/true (4.42s)
+    --- PASS: TestBacklogSegment545/ELF (4.30s)
+        --- PASS: TestBacklogSegment545/ELF/false (2.11s)
+        --- PASS: TestBacklogSegment545/ELF/true (1.71s)
+    --- PASS: TestBacklogSegment545/TS-tsc (6.10s)
+        --- PASS: TestBacklogSegment545/TS-tsc/false (2.56s)
+        --- PASS: TestBacklogSegment545/TS-tsc/true (1.98s)
+PASS

@@ -1,0 +1,48 @@
+rep=0 arm=stock
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=2.722921s total_wall=2.510419337s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=1.073056s total_wall=1.011721408s
+--- PASS: TestBacklogWindow548Golden (5.23s)
+    --- PASS: TestBacklogWindow548Golden/DEX (5.23s)
+PASS
+rep=0 arm=candidate
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=1.117695s total_wall=1.055132281s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=2.032245s total_wall=1.863029622s
+--- PASS: TestBacklogWindow548Golden (4.90s)
+    --- PASS: TestBacklogWindow548Golden/DEX (4.90s)
+PASS
+rep=1 arm=candidate
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=2.903507s total_wall=2.470531873s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=868.725ms total_wall=794.802412ms
+--- PASS: TestBacklogWindow548Golden (3.68s)
+    --- PASS: TestBacklogWindow548Golden/DEX (3.68s)
+PASS
+rep=1 arm=stock
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=3.134388s total_wall=2.818212879s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=2.136743s total_wall=1.923855506s
+--- PASS: TestBacklogWindow548Golden (5.20s)
+    --- PASS: TestBacklogWindow548Golden/DEX (5.20s)
+PASS
+rep=2 arm=stock
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=2.053206s total_wall=1.903058191s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=778.875ms total_wall=730.855615ms
+--- PASS: TestBacklogWindow548Golden (3.15s)
+    --- PASS: TestBacklogWindow548Golden/DEX (3.15s)
+PASS
+rep=2 arm=candidate
+=== RUN   TestBacklogWindow548Golden
+=== RUN   TestBacklogWindow548Golden/DEX
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=false envelope=155243 sha=8e56dfff956cd051dce1444d5bf1f71620cf5a3a08b38338c59a7530f4a4a31e total_cpu=2.240672s total_wall=2.03969018s
+    zeros3_backlog_window548_golden_test.go:52: GOLDEN family=DEX reused_pair_program=true envelope=154890 sha=1723a81a821abd54d78658e7fa7d66f1ddf6f103caf6c501294bfa059104877e total_cpu=1.763985s total_wall=1.587132485s
+--- PASS: TestBacklogWindow548Golden (4.05s)
+    --- PASS: TestBacklogWindow548Golden/DEX (4.05s)
+PASS

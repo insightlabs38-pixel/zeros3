@@ -1,0 +1,45 @@
+=== RUN   TestBacklogZipSeek555
+=== RUN   TestBacklogZipSeek555/calendar-23.apk/false
+    zeros3_backlog_zipseek555_test.go:137: fixture=dex111-corpus/calendar-23.apk stored=false entry_output=2522592 plaintext=5117616 units=242 persisted_index=0
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=false cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=541836984 wall=6.13013829s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=false cold=true seek=true restarts=12 units=1596 unit_bytes=282876 plain_bytes=33554432 output_bytes=15663826 alloc=268482456 wall=7.603145685s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=false cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=514221968 wall=6.235990785s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=false cold=false seek=true restarts=12 units=270 unit_bytes=52751 plain_bytes=8912896 output_bytes=2480254 alloc=61950288 wall=1.656182145s
+=== RUN   TestBacklogZipSeek555/calendar-23.apk/true
+    zeros3_backlog_zipseek555_test.go:137: fixture=dex111-corpus/calendar-23.apk stored=true entry_output=2522592 plaintext=5117616 units=242 persisted_index=721
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=true cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=532655512 wall=5.826749421s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=true cold=true seek=true restarts=12 units=44 unit_bytes=9709 plain_bytes=4456448 output_bytes=229525 alloc=59482560 wall=185.956507ms
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=true cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=490944192 wall=5.506874344s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/calendar-23.apk stored=true cold=false seek=true restarts=12 units=44 unit_bytes=9709 plain_bytes=4456448 output_bytes=229525 alloc=30261328 wall=203.245888ms
+=== RUN   TestBacklogZipSeek555/kiss-228.apk/false
+    zeros3_backlog_zipseek555_test.go:137: fixture=dex111-corpus/kiss-228.apk stored=false entry_output=651982 plaintext=1408232 units=65 persisted_index=0
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=false cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=174729104 wall=1.152101751s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=false cold=true seek=true restarts=12 units=381 unit_bytes=79484 plain_bytes=10254008 output_bytes=4066042 alloc=111974024 wall=1.380690275s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=false cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=157180648 wall=1.186808843s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=false cold=false seek=true restarts=12 units=110 unit_bytes=23092 plain_bytes=4525364 output_bytes=700237 alloc=41705208 wall=252.55983ms
+=== RUN   TestBacklogZipSeek555/kiss-228.apk/true
+    zeros3_backlog_zipseek555_test.go:137: fixture=dex111-corpus/kiss-228.apk stored=true entry_output=651982 plaintext=1408232 units=65 persisted_index=187
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=true cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=172040272 wall=1.246372545s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=true cold=true seek=true restarts=12 units=38 unit_bytes=9698 plain_bytes=3145728 output_bytes=117358 alloc=28542472 wall=110.510005ms
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=true cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=155477584 wall=1.128172932s
+    zeros3_backlog_zipseek555_test.go:195: fixture=dex111-corpus/kiss-228.apk stored=true cold=false seek=true restarts=12 units=38 unit_bytes=9698 plain_bytes=3145728 output_bytes=117358 alloc=19418728 wall=156.570501ms
+=== RUN   TestBacklogZipSeek555/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl/false
+    zeros3_backlog_zipseek555_test.go:137: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=false entry_output=450581 plaintext=1548728 units=59 persisted_index=0
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=false cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=144884240 wall=1.007648638s
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=false cold=true seek=true restarts=12 units=337 unit_bytes=61623 plain_bytes=10151208 output_bytes=2817357 alloc=83743296 wall=1.022523663s
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=false cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=136503248 wall=1.077103272s
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=false cold=false seek=true restarts=12 units=112 unit_bytes=18494 plain_bytes=5401044 output_bytes=491024 alloc=31646280 wall=497.044131ms
+=== RUN   TestBacklogZipSeek555/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl/true
+    zeros3_backlog_zipseek555_test.go:137: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=true entry_output=450581 plaintext=1548728 units=59 persisted_index=167
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=true cold=true seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=121899840 wall=1.143509218s
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=true cold=true seek=true restarts=12 units=39 unit_bytes=6979 plain_bytes=3145728 output_bytes=89887 alloc=17445240 wall=490.016591ms
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=true cold=false seek=false restarts=0 units=0 unit_bytes=0 plain_bytes=0 output_bytes=0 alloc=141558264 wall=1.199351246s
+    zeros3_backlog_zipseek555_test.go:195: fixture=reference51/extra-multidict/7.2.0/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl stored=true cold=false seek=true restarts=12 units=39 unit_bytes=6979 plain_bytes=3145728 output_bytes=89887 alloc=13337448 wall=111.481298ms
+--- PASS: TestBacklogZipSeek555 (61.42s)
+    --- PASS: TestBacklogZipSeek555/calendar-23.apk/false (27.33s)
+    --- PASS: TestBacklogZipSeek555/calendar-23.apk/true (16.96s)
+    --- PASS: TestBacklogZipSeek555/kiss-228.apk/false (5.48s)
+    --- PASS: TestBacklogZipSeek555/kiss-228.apk/true (3.84s)
+    --- PASS: TestBacklogZipSeek555/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl/false (4.23s)
+    --- PASS: TestBacklogZipSeek555/multidict-7.2.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl/true (3.56s)
+PASS

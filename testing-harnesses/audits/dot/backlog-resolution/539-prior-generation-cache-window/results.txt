@@ -1,0 +1,9 @@
+actual_exact_plan_hashes 24
+actual_rollback_18 e2 23.961247999999998 3.390869000000002 0 773 773 0 12214272 98336768
+actual_all_retention_extra_byte_epochs 994553856 full_trace_CPU 348.19689500000004 310.00894600000004
+window=1 epochs=[15] previous_dir_upper_bytes=26468352 max_extra_byte_epochs=26468352 actual_keep_everything_excess=71753728 reaches_observed_rollback=False
+window=2 epochs=[15, 16] previous_dir_upper_bytes=26468352 max_extra_byte_epochs=52936704 actual_keep_everything_excess=157814784 reaches_observed_rollback=False
+window=3 epochs=[15, 16, 17] previous_dir_upper_bytes=26468352 max_extra_byte_epochs=79405056 actual_keep_everything_excess=243884032 reaches_observed_rollback=True
+window=4 epochs=[15, 16, 17, 18] previous_dir_upper_bytes=26468352 max_extra_byte_epochs=105873408 actual_keep_everything_excess=330006528 reaches_observed_rollback=True
+conditional_epoch_18_CPU_saving 20.570378999999996
+current_owner_scope: key parameters are per kind; exact previous generation usage needs explicit retained-key metadata, cannot infer from opaque digest filenames. This is a storage upper bound, no prediction of equal hit rates or current-owner CPU.

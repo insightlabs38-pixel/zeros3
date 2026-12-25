@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145113,7 +145113,7 @@
+ 		_, err := w.Write(buf)
+ 		return err
+ 	}
+-	if (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
++	if !zipNoSeek555 && (lo > 0 || hi < s.outLen) && len(s.units) > 1 {
+ 		// DF107: a part of an entry is regenerated from the nearest unit whose offset is stored or was learned,
+ 		// up to the range end; a whole entry is replayed serially below (F34: parallel pieces cost 1.6x)
+ 		z, err := zipSeekRejectedBacking(c, k, s, rejected)
