@@ -1,0 +1,75 @@
+# offline settled pass on a copy of the pin store, 2026-12-24T17:26:41Z, bin 72fc3746ab76
+before 455408005
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 22020 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.07 s cpu 0.09 s maxrss 30868 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 21896 KB
+after 455404849
+result           OK
+# offline canon pass on a copy of the pin store, 2026-12-24T17:26:42Z, bin 72fc3746ab76
+before 455408005
+optimize rc 0 wall 60.27 s cpu 154.64 s maxrss 505788 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 21772 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.07 s cpu 0.08 s maxrss 30476 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 21772 KB
+after 456877519
+result           OK
+# offline archive pass on a copy of the pin store, 2026-12-24T17:27:44Z, bin 72fc3746ab76
+before 455408005
+optimize rc 0 wall 90.48 s cpu 230.81 s maxrss 495964 KB
+gc -apply rc 0 wall 0.11 s cpu 0.13 s maxrss 29116 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.16 s cpu 0.18 s maxrss 34540 KB
+gc -apply rc 0 wall 0.09 s cpu 0.11 s maxrss 26760 KB
+after 400842723
+result           OK
+pin        named e0 azure-cli:2.93.0                     sent= 154.3MB alloc= 155.11MB bodies=None maint=2.3s cpu=2.8s passes=1
+pin        named e1 azure-cli:2.94.0                     sent= 154.4MB alloc= 304.64MB bodies=None maint=4.8s cpu=4.9s passes=1
+pin        named e2 azure-cli:2.94.1                     sent= 154.4MB alloc= 455.54MB bodies=None maint=11.2s cpu=13.2s passes=1
+pin        named END logical=463.1MB alloc=455.54MB quiet_alloc=455.54MB quiet_s=4.9 quiet_cpu=0.5 hwm=653MB
+pin        named READS first=0.42s cpu=0.90 p95=109ms warm=0.36s 4k p50/p95/p99=0.34/0.52/0.69 1m p50/p95=2.1/3.3 hwm=90MB
+pin        named verify-deep ok=True 0.6s
+store      how  pass       n   MB wire    wall s   srv CPU   cli CPU      MB/s
+cli-archive dec  cold       1     686.1     4.272      4.29      1.81      36.1
+cli-archive dec  warm       3     686.1     3.964      3.95      1.42      39.0
+cli-archive gz   cold       1     154.4     6.312      7.52      4.13      24.5
+cli-archive gz   warm       3     154.4     6.017      7.23      4.02      25.7
+cli-canon  dec  cold       1     686.1     4.704      4.37      1.80      32.8
+cli-canon  dec  warm       3     686.1     4.493      4.15      1.53      34.4
+cli-canon  gz   cold       1     154.4     3.951      0.27      3.94      39.1
+cli-canon  gz   warm       3     154.4     3.765      0.21      3.74      41.0
+cli-pin    dec  cold       1     686.1     4.281      4.00      1.65      36.1
+cli-pin    dec  warm       3     686.1     4.245      3.90      1.40      36.4
+cli-pin    gz   cold       1     154.4     3.595      0.26      3.58      43.0
+cli-pin    gz   warm       3     154.4     3.732      0.21      3.70      41.4
+files cli-archive n=26 bytes=20.1MB wall p50=5.56ms p95=144.99ms max=3190.6ms total=3.51s srvCPU=3.83s
+files cli-canon  n=26 bytes=20.1MB wall p50=7.35ms p95=859.88ms max=3204.7ms total=4.46s srvCPU=4.82s
+files cli-pin    n=26 bytes=20.1MB wall p50=7.67ms p95=629.80ms max=2588.9ms total=3.63s srvCPU=4.04s
+index cli-pin    azure-cli/2.94.1/layer0                          entries=2296 json=332KB wall=947ms srvCPU=1.03s
+index cli-pin    azure-cli/2.94.1/layer1                          entries=28188 json=6567KB wall=4849ms srvCPU=5.41s
+index cli-canon  azure-cli/2.94.1/layer0                          entries=2296 json=332KB wall=918ms srvCPU=0.99s
+index cli-canon  azure-cli/2.94.1/layer1                          entries=28188 json=6567KB wall=4768ms srvCPU=5.24s
+index cli-archive azure-cli/2.94.1/layer0                          entries=2296 json=332KB wall=270ms srvCPU=0.76s
+index cli-archive azure-cli/2.94.1/layer1                          entries=28188 json=6567KB wall=4712ms srvCPU=5.20s
+cli-archive-from1 gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.62s srv= 8.57s cli= 4.09s
+cli-archive-from1 gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 5.96s srv= 6.69s cli= 3.98s
+cli-archive-from1 inc rep0 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=22.74s srv=35.40s cli= 1.73s
+cli-archive-from1 inc rep1 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=22.77s srv=35.58s cli= 1.57s
+cli-archive-from2 gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.83s srv= 7.87s cli= 4.43s
+cli-archive-from2 gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.06s srv= 7.04s cli= 3.90s
+cli-archive-from2 inc rep0 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=23.16s srv=36.03s cli= 1.70s
+cli-archive-from2 inc rep1 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=22.42s srv=35.18s cli= 1.65s
+cli-canon-from1 gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.25s srv= 0.31s cli= 4.25s
+cli-canon-from1 gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.91s srv= 0.28s cli= 3.96s
+cli-canon-from1 inc rep0 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=24.20s srv=37.00s cli= 1.66s
+cli-canon-from1 inc rep1 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=24.29s srv=37.34s cli= 1.53s
+cli-canon-from2 gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.79s srv= 0.29s cli= 3.79s
+cli-canon-from2 gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.95s srv= 0.28s cli= 4.02s
+cli-canon-from2 inc rep0 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=23.13s srv=35.63s cli= 1.60s
+cli-canon-from2 inc rep1 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=23.64s srv=36.11s cli= 1.54s
+cli-pin-from1  gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.25s srv= 0.32s cli= 4.25s
+cli-pin-from1  gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.09s srv= 0.26s cli= 4.18s
+cli-pin-from1  inc rep0 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=23.19s srv=35.91s cli= 1.58s
+cli-pin-from1  inc rep1 wire= 311.3MB reqs=1766 skipped=0 fetched= 309.3MB model(gz1)=  97.1MB model(per-file gz6)=  92.7MB wall=23.49s srv=36.41s cli= 1.56s
+cli-pin-from2  gz  rep0 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.03s srv= 0.32s cli= 4.02s
+cli-pin-from2  gz  rep1 wire= 154.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.74s srv= 0.27s cli= 3.82s
+cli-pin-from2  inc rep0 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=22.69s srv=35.13s cli= 1.49s
+cli-pin-from2  inc rep1 wire= 293.5MB reqs=1732 skipped=0 fetched= 291.5MB model(gz1)=  90.5MB model(per-file gz6)=  86.4MB wall=22.89s srv=35.64s cli= 1.48s

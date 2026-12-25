@@ -1,0 +1,51 @@
+=== RUN   TestBacklogPQFooter1038
+=== RUN   TestBacklogPQFooter1038/plain-lz4.parquet
+=== RUN   TestBacklogPQFooter1038/plain-lz4.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/plain-lz4.parquet mode=ordinary source=199581 groups=12 columns=60 nodict=60 missed_before=51 missed_after=51 original_records=10 final_records=10 recut_reused=0 view_bytes=165491 view_reused=0 view_new=165310 union_records=37 union_logical=364891 put_ns=10368911 recut_ns=0 views_ns=4823045
+=== RUN   TestBacklogPQFooter1038/plain-lz4.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/plain-lz4.parquet mode=footer-recut source=199581 groups=12 columns=60 nodict=60 missed_before=51 missed_after=36 original_records=10 final_records=26 recut_reused=0 view_bytes=165491 view_reused=151671 view_new=13639 union_records=51 union_logical=412801 put_ns=10442324 recut_ns=3118075 views_ns=4034931
+=== RUN   TestBacklogPQFooter1038/large-lz4.parquet
+=== RUN   TestBacklogPQFooter1038/large-lz4.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/large-lz4.parquet mode=ordinary source=205380 groups=12 columns=60 nodict=0 missed_before=41 missed_after=41 original_records=20 final_records=20 recut_reused=0 view_bytes=170528 view_reused=105078 view_new=65293 union_records=39 union_logical=270673 put_ns=8632240 recut_ns=0 views_ns=5352245
+=== RUN   TestBacklogPQFooter1038/large-lz4.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/large-lz4.parquet mode=footer-recut source=205380 groups=12 columns=60 nodict=0 missed_before=41 missed_after=36 original_records=20 final_records=26 recut_reused=105078 view_bytes=170528 view_reused=156484 view_new=13887 union_records=46 union_logical=295787 put_ns=8112595 recut_ns=2221866 views_ns=4162763
+=== RUN   TestBacklogPQFooter1038/snappy.parquet
+=== RUN   TestBacklogPQFooter1038/snappy.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/snappy.parquet mode=ordinary source=205398 groups=12 columns=60 nodict=0 missed_before=41 missed_after=41 original_records=21 final_records=21 recut_reused=0 view_bytes=170370 view_reused=95172 view_new=75037 union_records=41 union_logical=280435 put_ns=110589579 recut_ns=0 views_ns=86052003
+=== RUN   TestBacklogPQFooter1038/snappy.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq103-acquisition/fixtures/snappy.parquet mode=footer-recut source=205398 groups=12 columns=60 nodict=0 missed_before=41 missed_after=36 original_records=21 final_records=27 recut_reused=95172 view_bytes=170370 view_reused=156240 view_new=13969 union_records=48 union_logical=305663 put_ns=15474877 recut_ns=4479928 views_ns=5047685
+=== RUN   TestBacklogPQFooter1038/wide-1024-nostats.parquet
+=== RUN   TestBacklogPQFooter1038/wide-1024-nostats.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq245-study/fixtures/wide-1024-nostats.parquet mode=ordinary source=1108922 groups=4 columns=4096 nodict=4096 missed_before=4048 missed_after=4048 original_records=51 final_records=51 recut_reused=0 view_bytes=821446 view_reused=0 view_new=821446 union_records=62 union_logical=1930368 put_ns=38764869 recut_ns=0 views_ns=16461380
+=== RUN   TestBacklogPQFooter1038/wide-1024-nostats.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq245-study/fixtures/wide-1024-nostats.parquet mode=footer-recut source=1108922 groups=4 columns=4096 nodict=4096 missed_before=4048 missed_after=4096 original_records=51 final_records=14 recut_reused=318279 view_bytes=821446 view_reused=0 view_new=821446 union_records=74 union_logical=2721011 put_ns=22428697 recut_ns=13338039 views_ns=18028584
+=== RUN   TestBacklogPQFooter1038/wide-256-stats.parquet
+=== RUN   TestBacklogPQFooter1038/wide-256-stats.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq245-study/fixtures/wide-256-stats.parquet mode=ordinary source=338115 groups=4 columns=1024 nodict=1024 missed_before=1010 missed_after=1010 original_records=16 final_records=16 recut_reused=0 view_bytes=239573 view_reused=0 view_new=239573 union_records=22 union_logical=577688 put_ns=12827977 recut_ns=0 views_ns=5110541
+=== RUN   TestBacklogPQFooter1038/wide-256-stats.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pq245-study/fixtures/wide-256-stats.parquet mode=footer-recut source=338115 groups=4 columns=1024 nodict=1024 missed_before=1010 missed_after=1024 original_records=16 final_records=4 recut_reused=110988 view_bytes=239573 view_reused=0 view_new=239573 union_records=25 union_logical=804815 put_ns=10479501 recut_ns=6090019 views_ns=6467641
+=== RUN   TestBacklogPQFooter1038/pa_index.parquet
+=== RUN   TestBacklogPQFooter1038/pa_index.parquet/ordinary
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pqfooter1038-study/pa_index.parquet mode=ordinary source=130023 groups=3 columns=18 nodict=0 missed_before=4 missed_after=4 original_records=16 final_records=16 recut_reused=0 view_bytes=148111 view_reused=109363 view_new=29535 union_records=24 union_logical=155150 put_ns=12480423 recut_ns=0 views_ns=3824887
+=== RUN   TestBacklogPQFooter1038/pa_index.parquet/footer-recut
+    zeros3_backlog_pqfooter1038_test.go:55: pqfooter1038 fixture=pqfooter1038-study/pa_index.parquet mode=footer-recut source=130023 groups=3 columns=18 nodict=0 missed_before=4 missed_after=0 original_records=16 final_records=20 recut_reused=88849 view_bytes=148111 view_reused=116685 view_new=23190 union_records=26 union_logical=156685 put_ns=14315349 recut_ns=1427506 views_ns=4781502
+--- PASS: TestBacklogPQFooter1038 (1.67s)
+    --- PASS: TestBacklogPQFooter1038/plain-lz4.parquet (0.08s)
+        --- PASS: TestBacklogPQFooter1038/plain-lz4.parquet/ordinary (0.04s)
+        --- PASS: TestBacklogPQFooter1038/plain-lz4.parquet/footer-recut (0.04s)
+    --- PASS: TestBacklogPQFooter1038/large-lz4.parquet (0.07s)
+        --- PASS: TestBacklogPQFooter1038/large-lz4.parquet/ordinary (0.03s)
+        --- PASS: TestBacklogPQFooter1038/large-lz4.parquet/footer-recut (0.04s)
+    --- PASS: TestBacklogPQFooter1038/snappy.parquet (0.94s)
+        --- PASS: TestBacklogPQFooter1038/snappy.parquet/ordinary (0.82s)
+        --- PASS: TestBacklogPQFooter1038/snappy.parquet/footer-recut (0.06s)
+    --- PASS: TestBacklogPQFooter1038/wide-1024-nostats.parquet (0.38s)
+        --- PASS: TestBacklogPQFooter1038/wide-1024-nostats.parquet/ordinary (0.22s)
+        --- PASS: TestBacklogPQFooter1038/wide-1024-nostats.parquet/footer-recut (0.14s)
+    --- PASS: TestBacklogPQFooter1038/wide-256-stats.parquet (0.11s)
+        --- PASS: TestBacklogPQFooter1038/wide-256-stats.parquet/ordinary (0.05s)
+        --- PASS: TestBacklogPQFooter1038/wide-256-stats.parquet/footer-recut (0.06s)
+    --- PASS: TestBacklogPQFooter1038/pa_index.parquet (0.09s)
+        --- PASS: TestBacklogPQFooter1038/pa_index.parquet/ordinary (0.04s)
+        --- PASS: TestBacklogPQFooter1038/pa_index.parquet/footer-recut (0.05s)
+PASS
