@@ -1,0 +1,24 @@
+=== RUN   TestBacklogSharedBr468
+=== RUN   TestBacklogSharedBr468/plain
+    zeros3_backlog_sharedbr468_test.go:45: extension=false encoded=536839 raw=2097152 native_error=<nil> exact=true wall=21.624078ms oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=2097152 dict1=0 dict2=0 encoded=536839 encode_cpu=0.108708 decode_cpu=0.009152 exact=yes
+=== RUN   TestBacklogSharedBr468/ordinary-far
+    zeros3_backlog_sharedbr468_test.go:45: extension=false encoded=1106783 raw=19922944 native_error=<nil> exact=true wall=136.681222ms oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=19922944 dict1=0 dict2=0 encoded=1106783 encode_cpu=0.250279 decode_cpu=0.019479 exact=yes
+=== RUN   TestBacklogSharedBr468/large-far
+    zeros3_backlog_sharedbr468_test.go:45: extension=true encoded=694016 raw=19922944 native_error=brotliz3: corrupt stream exact=false wall=18.327µs oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=large input=19922944 dict1=0 dict2=0 encoded=694016 encode_cpu=0.781919 decode_cpu=0.055321 exact=yes
+=== RUN   TestBacklogSharedBr468/ordinary-shared
+    zeros3_backlog_sharedbr468_test.go:45: extension=false encoded=57967 raw=196608 native_error=<nil> exact=true wall=1.359002ms oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=196608 dict1=0 dict2=0 encoded=57967 encode_cpu=0.015762 decode_cpu=0.001229 exact=yes
+=== RUN   TestBacklogSharedBr468/shared
+    zeros3_backlog_sharedbr468_test.go:45: extension=true encoded=18027 raw=196608 native_error=brotliz3: corrupt stream exact=false wall=20.811µs oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=196608 dict1=262144 dict2=0 encoded=18027 encode_cpu=0.010436 decode_cpu=0.000491 exact=yes
+=== RUN   TestBacklogSharedBr468/ordinary-multi
+    zeros3_backlog_sharedbr468_test.go:45: extension=false encoded=65713 raw=327680 native_error=<nil> exact=true wall=1.716081ms oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=327680 dict1=0 dict2=0 encoded=65713 encode_cpu=0.010692 decode_cpu=0.002650 exact=yes
+=== RUN   TestBacklogSharedBr468/multi
+    zeros3_backlog_sharedbr468_test.go:45: extension=true encoded=18166 raw=327680 native_error=brotliz3: corrupt stream exact=false wall=26.119µs oracle=lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=327680 dict1=262144 dict2=262144 encoded=18166 encode_cpu=0.009056 decode_cpu=0.000230 exact=yes
+--- PASS: TestBacklogSharedBr468 (0.19s)
+    --- PASS: TestBacklogSharedBr468/plain (0.02s)
+    --- PASS: TestBacklogSharedBr468/ordinary-far (0.16s)
+    --- PASS: TestBacklogSharedBr468/large-far (0.01s)
+    --- PASS: TestBacklogSharedBr468/ordinary-shared (0.00s)
+    --- PASS: TestBacklogSharedBr468/shared (0.00s)
+    --- PASS: TestBacklogSharedBr468/ordinary-multi (0.00s)
+    --- PASS: TestBacklogSharedBr468/multi (0.00s)
+PASS

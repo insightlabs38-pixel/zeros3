@@ -1,0 +1,3 @@
+# 472: targeted native CDC store qualification for candidate470
+
+Draft follow-through, no run or result yet. Exact 470 native candidate engine plus its preserved owner-stock cut oracle and actual fragment reader; normal full native ingest/commit of low entropy and independently different real Go/DEX objects. Verify exact owner chunks/offsets and object digest before commit; native full/range/deep after commit and reopen. Native candidate remains provisional until 470 normal+focused race AND this actual store verification pass. Queue after471 to avoid concurrent major compilation. Separate receipts, same candidate patch, not a cumulative integration.

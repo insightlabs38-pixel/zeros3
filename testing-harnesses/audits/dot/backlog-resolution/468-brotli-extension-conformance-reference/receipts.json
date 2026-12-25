@@ -1,0 +1,79 @@
+[
+  {
+    "name": "plain",
+    "input": "plain.bin",
+    "output": "plain.br",
+    "extension": false,
+    "encoded_sha": "1276bb95259140777b7ee2a5b3d2f43914d10023da2a9ae49dabd6e1dd04b350",
+    "raw_sha": "898e72391e61e266504bd20d53a83648437828d4da15889218b233e201b0633e",
+    "dictionary1": "-",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=2097152 dict1=0 dict2=0 encoded=536839 encode_cpu=0.108708 decode_cpu=0.009152 exact=yes"
+  },
+  {
+    "name": "ordinary-far",
+    "input": "far.bin",
+    "output": "ordinary-far.br",
+    "extension": false,
+    "encoded_sha": "77f967469e0c6fa488994088e5da372a5673554e195d44ec1a27e3886152799e",
+    "raw_sha": "138ac1e5728246a15d256334ed1a175134c6ea6c0cab107f991259f37c5b6dfa",
+    "dictionary1": "-",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=19922944 dict1=0 dict2=0 encoded=1106783 encode_cpu=0.250279 decode_cpu=0.019479 exact=yes"
+  },
+  {
+    "name": "large-far",
+    "input": "far.bin",
+    "output": "large-far.br",
+    "extension": true,
+    "encoded_sha": "2c4d0810ec48a64d5065370785ce09ab56c82d9bab5931183ffeaee4a7d7e363",
+    "raw_sha": "138ac1e5728246a15d256334ed1a175134c6ea6c0cab107f991259f37c5b6dfa",
+    "dictionary1": "-",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=large input=19922944 dict1=0 dict2=0 encoded=694016 encode_cpu=0.781919 decode_cpu=0.055321 exact=yes"
+  },
+  {
+    "name": "ordinary-shared",
+    "input": "shared.bin",
+    "output": "ordinary-shared.br",
+    "extension": false,
+    "encoded_sha": "d5055f453965ed0d503cc156ddc75fde9d2dfc929d03aa46e4962d300af83c27",
+    "raw_sha": "5fbbc4360bf4e834818a4745fe7ee28557f2dde2d4ed43903e56382aff8410a8",
+    "dictionary1": "-",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=196608 dict1=0 dict2=0 encoded=57967 encode_cpu=0.015762 decode_cpu=0.001229 exact=yes"
+  },
+  {
+    "name": "shared",
+    "input": "shared.bin",
+    "output": "shared.br",
+    "extension": true,
+    "encoded_sha": "384ce4e3131323acf432a3e94f5f0fc548224f8f58ddc40bc3d361cd42bc4337",
+    "raw_sha": "5fbbc4360bf4e834818a4745fe7ee28557f2dde2d4ed43903e56382aff8410a8",
+    "dictionary1": "dict1",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=196608 dict1=262144 dict2=0 encoded=18027 encode_cpu=0.010436 decode_cpu=0.000491 exact=yes"
+  },
+  {
+    "name": "ordinary-multi",
+    "input": "multi.bin",
+    "output": "ordinary-multi.br",
+    "extension": false,
+    "encoded_sha": "682621f44ce7c1f97a91780b2e0f231f377d2ace264ea1878836dbbe92ac17d0",
+    "raw_sha": "d98850cbadabf3469478c17bff212c88f0c2b205a5ef4e4d0af97d23e2b56522",
+    "dictionary1": "-",
+    "dictionary2": "-",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=327680 dict1=0 dict2=0 encoded=65713 encode_cpu=0.010692 decode_cpu=0.002650 exact=yes"
+  },
+  {
+    "name": "multi",
+    "input": "multi.bin",
+    "output": "multi.br",
+    "extension": true,
+    "encoded_sha": "9fe60ef73eef98bebdb13a97b30d1c644c2ca9d8f22ceb1ee9cb1c6972350c7f",
+    "raw_sha": "d98850cbadabf3469478c17bff212c88f0c2b205a5ef4e4d0af97d23e2b56522",
+    "dictionary1": "dict1",
+    "dictionary2": "dict2",
+    "oracle": "lib_enc_version=1001000 lib_dec_version=1001000 mode=ordinary input=327680 dict1=262144 dict2=262144 encoded=18166 encode_cpu=0.009056 decode_cpu=0.000230 exact=yes"
+  }
+]

@@ -1,0 +1,17 @@
+=== RUN   TestBacklogCDCWord470Exact
+--- PASS: TestBacklogCDCWord470Exact (1.92s)
+=== RUN   TestBacklogCDCWord470NativeChunkerHoldout
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[1 7 31 257 4093 65536] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[3 79 511 16379] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[1048576] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[1 7 31 257 4093 65536] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[3 79 511 16379] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[1048576] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[1 7 31 257 4093 65536] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[3 79 511 16379] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[1048576] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[1 7 31 257 4093 65536] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[3 79 511 16379] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[1048576] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+--- PASS: TestBacklogCDCWord470NativeChunkerHoldout (2.33s)
+PASS

@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -743,6 +743,14 @@
+ // instead of four dependent shift-adds; indexing from zero below len(p)-3
+ // proves every load in bounds.
+ func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
++	// Select only a different arithmetic implementation, never a cut rule.
++	// Samples predict a repeated four-byte prefix, not the state or result.
++	if len(p) >= 256 {
++		w := binary.LittleEndian.Uint32(p)
++		if w == binary.LittleEndian.Uint32(p[16:]) && w == binary.LittleEndian.Uint32(p[64:]) {
++			return cdcScanRepeatedWord(p, hash, mask)
++		}
++	}
+ 	j := 0
+ 	for ; j < len(p)-3; j += 4 {
+ 		g0, g1, g2, g3 := gearTable[p[j]], gearTable[p[j+1]], gearTable[p[j+2]], gearTable[p[j+3]]
+@@ -750,6 +758,49 @@
+ 		t2 := t1<<1 + g2
+ 		t3 := t2<<1 + g3
+ 		h0 := hash<<1 + g0
++		h1 := hash<<2 + t1
++		h2 := hash<<3 + t2
++		h3 := hash<<4 + t3
++		if h0&mask == 0 {
++			return j, h0
++		}
++		if h1&mask == 0 {
++			return j + 1, h1
++		}
++		if h2&mask == 0 {
++			return j + 2, h2
++		}
++		if h3&mask == 0 {
++			return j + 3, h3
++		}
++		hash = h3
++	}
++	for ; j < len(p); j++ {
++		hash = hash<<1 + gearTable[p[j]]
++		if hash&mask == 0 {
++			return j, hash
++		}
++	}
++	return -1, hash
++}
++
++// cdcScanRepeatedWord memoizes only exact gear prefix sums for an identical
++// consecutive word. It still evaluates the complete rolling state and mask
++// after every byte; varying words and the tail use the same recurrence.
++func cdcScanRepeatedWord(p []byte, hash, mask uint64) (int, uint64) {
++	var last uint32
++	var t0, t1, t2, t3 uint64
++	j := 0
++	for ; j < len(p)-3; j += 4 {
++		w := binary.LittleEndian.Uint32(p[j:])
++		if j == 0 || w != last {
++			t0 = gearTable[byte(w)]
++			t1 = t0<<1 + gearTable[byte(w>>8)]
++			t2 = t1<<1 + gearTable[byte(w>>16)]
++			t3 = t2<<1 + gearTable[byte(w>>24)]
++			last = w
++		}
++		h0 := hash<<1 + t0
+ 		h1 := hash<<2 + t1
+ 		h2 := hash<<3 + t2
+ 		h3 := hash<<4 + t3

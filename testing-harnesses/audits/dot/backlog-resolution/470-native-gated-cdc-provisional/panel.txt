@@ -1,0 +1,163 @@
+=== RUN   TestBacklogCDCWord470Exact
+--- PASS: TestBacklogCDCWord470Exact (0.10s)
+=== RUN   TestBacklogCDCWord470Actual
+=== RUN   TestBacklogCDCWord470Actual/zero
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=0 rep=0 bytes=67108864 cuts=256 wall=35.537084ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=3 rep=0 bytes=67108864 cuts=256 wall=21.530007ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=3 rep=1 bytes=67108864 cuts=256 wall=25.078279ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=0 rep=1 bytes=67108864 cuts=256 wall=33.378236ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=0 rep=2 bytes=67108864 cuts=256 wall=39.111102ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=3 rep=2 bytes=67108864 cuts=256 wall=24.342623ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=3 rep=3 bytes=67108864 cuts=256 wall=22.31389ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=0 rep=3 bytes=67108864 cuts=256 wall=32.087256ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=0 rep=4 bytes=67108864 cuts=256 wall=49.426802ms
+    zeros3_backlog_cdcword470_test.go:224: family=zero mode=3 rep=4 bytes=67108864 cuts=256 wall=40.486863ms
+=== RUN   TestBacklogCDCWord470Actual/period2
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=0 rep=0 bytes=67108864 cuts=256 wall=38.588613ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=3 rep=0 bytes=67108864 cuts=256 wall=31.756307ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=3 rep=1 bytes=67108864 cuts=256 wall=25.731911ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=0 rep=1 bytes=67108864 cuts=256 wall=35.292216ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=0 rep=2 bytes=67108864 cuts=256 wall=33.30147ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=3 rep=2 bytes=67108864 cuts=256 wall=26.349814ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=3 rep=3 bytes=67108864 cuts=256 wall=23.655111ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=0 rep=3 bytes=67108864 cuts=256 wall=34.987916ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=0 rep=4 bytes=67108864 cuts=256 wall=33.932853ms
+    zeros3_backlog_cdcword470_test.go:224: family=period2 mode=3 rep=4 bytes=67108864 cuts=256 wall=25.932458ms
+=== RUN   TestBacklogCDCWord470Actual/period4
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=0 rep=0 bytes=67108864 cuts=256 wall=37.139175ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=3 rep=0 bytes=67108864 cuts=256 wall=21.190875ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=3 rep=1 bytes=67108864 cuts=256 wall=20.728607ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=0 rep=1 bytes=67108864 cuts=256 wall=36.071873ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=0 rep=2 bytes=67108864 cuts=256 wall=33.121258ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=3 rep=2 bytes=67108864 cuts=256 wall=21.203123ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=3 rep=3 bytes=67108864 cuts=256 wall=23.292709ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=0 rep=3 bytes=67108864 cuts=256 wall=36.892457ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=0 rep=4 bytes=67108864 cuts=256 wall=36.406979ms
+    zeros3_backlog_cdcword470_test.go:224: family=period4 mode=3 rep=4 bytes=67108864 cuts=256 wall=24.039732ms
+=== RUN   TestBacklogCDCWord470Actual/period5
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=0 rep=0 bytes=67108800 cuts=256 wall=39.60081ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=3 rep=0 bytes=67108800 cuts=256 wall=33.093856ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=3 rep=1 bytes=67108800 cuts=256 wall=36.838715ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=0 rep=1 bytes=67108800 cuts=256 wall=43.860932ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=0 rep=2 bytes=67108800 cuts=256 wall=35.461126ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=3 rep=2 bytes=67108800 cuts=256 wall=36.691919ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=3 rep=3 bytes=67108800 cuts=256 wall=35.209771ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=0 rep=3 bytes=67108800 cuts=256 wall=36.814949ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=0 rep=4 bytes=67108800 cuts=256 wall=34.058392ms
+    zeros3_backlog_cdcword470_test.go:224: family=period5 mode=3 rep=4 bytes=67108800 cuts=256 wall=38.118823ms
+=== RUN   TestBacklogCDCWord470Actual/two-symbol
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=0 rep=0 bytes=67108864 cuts=1008 wall=35.625418ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=3 rep=0 bytes=67108864 cuts=1008 wall=31.595479ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=3 rep=1 bytes=67108864 cuts=1008 wall=27.007948ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=0 rep=1 bytes=67108864 cuts=1008 wall=30.591919ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=0 rep=2 bytes=67108864 cuts=1008 wall=29.511363ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=3 rep=2 bytes=67108864 cuts=1008 wall=31.715178ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=3 rep=3 bytes=67108864 cuts=1008 wall=47.562401ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=0 rep=3 bytes=67108864 cuts=1008 wall=38.483615ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=0 rep=4 bytes=67108864 cuts=1008 wall=30.229275ms
+    zeros3_backlog_cdcword470_test.go:224: family=two-symbol mode=3 rep=4 bytes=67108864 cuts=1008 wall=29.326114ms
+=== RUN   TestBacklogCDCWord470Actual/random
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=0 rep=0 bytes=67108864 cuts=992 wall=40.172685ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=3 rep=0 bytes=67108864 cuts=992 wall=40.133581ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=3 rep=1 bytes=67108864 cuts=992 wall=38.65051ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=0 rep=1 bytes=67108864 cuts=992 wall=39.163153ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=0 rep=2 bytes=67108864 cuts=992 wall=35.546359ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=3 rep=2 bytes=67108864 cuts=992 wall=30.604547ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=3 rep=3 bytes=67108864 cuts=992 wall=31.575817ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=0 rep=3 bytes=67108864 cuts=992 wall=41.523156ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=0 rep=4 bytes=67108864 cuts=992 wall=32.572089ms
+    zeros3_backlog_cdcword470_test.go:224: family=random mode=3 rep=4 bytes=67108864 cuts=992 wall=31.507204ms
+=== RUN   TestBacklogCDCWord470Actual/sparse
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=0 rep=0 bytes=67108864 cuts=272 wall=79.659196ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=3 rep=0 bytes=67108864 cuts=272 wall=572.549729ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=3 rep=1 bytes=67108864 cuts=272 wall=32.102056ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=0 rep=1 bytes=67108864 cuts=272 wall=35.362865ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=0 rep=2 bytes=67108864 cuts=272 wall=32.802309ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=3 rep=2 bytes=67108864 cuts=272 wall=28.469312ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=3 rep=3 bytes=67108864 cuts=272 wall=26.173436ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=0 rep=3 bytes=67108864 cuts=272 wall=36.614851ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=0 rep=4 bytes=67108864 cuts=272 wall=39.120328ms
+    zeros3_backlog_cdcword470_test.go:224: family=sparse mode=3 rep=4 bytes=67108864 cuts=272 wall=28.903911ms
+=== RUN   TestBacklogCDCWord470Actual/Go
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=0 rep=0 bytes=67108864 cuts=752 wall=30.429337ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=3 rep=0 bytes=67108864 cuts=752 wall=35.076515ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=3 rep=1 bytes=67108864 cuts=752 wall=29.886944ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=0 rep=1 bytes=67108864 cuts=752 wall=33.095909ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=0 rep=2 bytes=67108864 cuts=752 wall=30.018663ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=3 rep=2 bytes=67108864 cuts=752 wall=32.844713ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=3 rep=3 bytes=67108864 cuts=752 wall=30.19445ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=0 rep=3 bytes=67108864 cuts=752 wall=33.281296ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=0 rep=4 bytes=67108864 cuts=752 wall=31.763736ms
+    zeros3_backlog_cdcword470_test.go:224: family=Go mode=3 rep=4 bytes=67108864 cuts=752 wall=31.686385ms
+=== RUN   TestBacklogCDCWord470Actual/ELF
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=0 rep=0 bytes=67108864 cuts=848 wall=37.314272ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=3 rep=0 bytes=67108864 cuts=848 wall=30.413924ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=3 rep=1 bytes=67108864 cuts=848 wall=30.013806ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=0 rep=1 bytes=67108864 cuts=848 wall=29.421868ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=0 rep=2 bytes=67108864 cuts=848 wall=30.335195ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=3 rep=2 bytes=67108864 cuts=848 wall=28.626129ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=3 rep=3 bytes=67108864 cuts=848 wall=33.256729ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=0 rep=3 bytes=67108864 cuts=848 wall=29.910569ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=0 rep=4 bytes=67108864 cuts=848 wall=42.337272ms
+    zeros3_backlog_cdcword470_test.go:224: family=ELF mode=3 rep=4 bytes=67108864 cuts=848 wall=38.927475ms
+=== RUN   TestBacklogCDCWord470Actual/CLDR
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=0 rep=0 bytes=67108864 cuts=320 wall=34.549625ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=3 rep=0 bytes=67108864 cuts=320 wall=38.656454ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=3 rep=1 bytes=67108864 cuts=320 wall=35.755772ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=0 rep=1 bytes=67108864 cuts=320 wall=33.413367ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=0 rep=2 bytes=67108864 cuts=320 wall=35.856745ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=3 rep=2 bytes=67108864 cuts=320 wall=37.646862ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=3 rep=3 bytes=67108864 cuts=320 wall=32.640693ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=0 rep=3 bytes=67108864 cuts=320 wall=34.461086ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=0 rep=4 bytes=67108864 cuts=320 wall=39.860698ms
+    zeros3_backlog_cdcword470_test.go:224: family=CLDR mode=3 rep=4 bytes=67108864 cuts=320 wall=36.188744ms
+--- PASS: TestBacklogCDCWord470Actual (5.02s)
+    --- PASS: TestBacklogCDCWord470Actual/zero (0.36s)
+    --- PASS: TestBacklogCDCWord470Actual/period2 (0.76s)
+    --- PASS: TestBacklogCDCWord470Actual/period4 (0.36s)
+    --- PASS: TestBacklogCDCWord470Actual/period5 (0.43s)
+    --- PASS: TestBacklogCDCWord470Actual/two-symbol (0.38s)
+    --- PASS: TestBacklogCDCWord470Actual/random (0.41s)
+    --- PASS: TestBacklogCDCWord470Actual/sparse (0.98s)
+    --- PASS: TestBacklogCDCWord470Actual/Go (0.40s)
+    --- PASS: TestBacklogCDCWord470Actual/ELF (0.40s)
+    --- PASS: TestBacklogCDCWord470Actual/CLDR (0.43s)
+=== RUN   TestBacklogCDCWord470NativeChunkerHoldout
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[1 7 31 257 4093 65536] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[3 79 511 16379] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=0 bytes=5574809 exact_chunks=60 fragmentation=[1048576] sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[1 7 31 257 4093 65536] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[3 79 511 16379] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=1 bytes=6597984 exact_chunks=89 fragmentation=[1048576] sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[1 7 31 257 4093 65536] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[3 79 511 16379] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=2 bytes=5116432 exact_chunks=59 fragmentation=[1048576] sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[1 7 31 257 4093 65536] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[3 79 511 16379] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_cdcword470_test.go:319: holdout=3 bytes=3869000 exact_chunks=58 fragmentation=[1048576] sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+--- PASS: TestBacklogCDCWord470NativeChunkerHoldout (0.31s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: L: 4906 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4920 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+    zeros3_backlog_identity_test.go:148: F: 5822 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: K: 4906 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (9.49s)
+=== RUN   TestDF58ExactBoundaries
+--- PASS: TestDF58ExactBoundaries (3.14s)
+=== RUN   TestDF58ResumeState
+--- PASS: TestDF58ResumeState (1.64s)
+=== RUN   TestDF58ReaderEdges
+--- PASS: TestDF58ReaderEdges (0.01s)
+=== RUN   TestDF58IngestPaths
+--- PASS: TestDF58IngestPaths (0.34s)
+PASS
