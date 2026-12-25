@@ -1,0 +1,19 @@
+=== RUN   TestBacklogBundleRoot383
+    zeros3_backlog_bundleroot383_test.go:206: type=volumes actual_roots=129 lane=head queries=20000 stock_median=182.673132ms native_median=4.020144ms stock_alloc=81920000 native_alloc=0
+    zeros3_backlog_bundleroot383_test.go:206: type=volumes actual_roots=129 lane=mixed queries=20000 stock_median=16.070271ms native_median=10.341179ms stock_alloc=647168 native_alloc=0
+    zeros3_backlog_bundleroot383_test.go:206: type=filetrees actual_roots=129 lane=head queries=20000 stock_median=174.890981ms native_median=4.158112ms stock_alloc=81920000 native_alloc=0
+    zeros3_backlog_bundleroot383_test.go:206: type=filetrees actual_roots=129 lane=mixed queries=20000 stock_median=17.66765ms native_median=9.988426ms stock_alloc=581632 native_alloc=0
+--- PASS: TestBacklogBundleRoot383 (5.95s)
+=== RUN   TestDF151BundlesInPlace
+--- PASS: TestDF151BundlesInPlace (21.51s)
+=== RUN   TestDF151BundleRefusals
+--- PASS: TestDF151BundleRefusals (4.30s)
+=== RUN   TestDF151ExportNames
+--- PASS: TestDF151ExportNames (0.39s)
+=== RUN   TestDF151SparseTar
+--- PASS: TestDF151SparseTar (0.03s)
+=== RUN   TestDF151OnlineExport
+--- PASS: TestDF151OnlineExport (29.82s)
+=== RUN   TestDF151CLI
+--- PASS: TestDF151CLI (1.91s)
+PASS

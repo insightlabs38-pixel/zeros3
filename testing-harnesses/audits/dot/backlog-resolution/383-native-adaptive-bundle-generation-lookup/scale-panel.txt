@@ -1,0 +1,8 @@
+=== RUN   TestBacklogBundleRoot383Scale
+    zeros3_backlog_bundleroot383_scale_test.go:125: actual_native_bundle_roots=8 queries=100000 linear_median=1.258621ms generic_binary_median=4.735279ms manual_binary_median=1.966669ms
+    zeros3_backlog_bundleroot383_scale_test.go:125: actual_native_bundle_roots=32 queries=100000 linear_median=1.924395ms generic_binary_median=4.894269ms manual_binary_median=3.226221ms
+    zeros3_backlog_bundleroot383_scale_test.go:125: actual_native_bundle_roots=129 queries=100000 linear_median=4.096666ms generic_binary_median=7.118828ms manual_binary_median=4.599014ms
+    zeros3_backlog_bundleroot383_scale_test.go:125: actual_native_bundle_roots=257 queries=100000 linear_median=6.493263ms generic_binary_median=7.70983ms manual_binary_median=5.825995ms
+    zeros3_backlog_bundleroot383_scale_test.go:125: actual_native_bundle_roots=513 queries=100000 linear_median=16.151034ms generic_binary_median=17.664494ms manual_binary_median=6.790472ms
+--- PASS: TestBacklogBundleRoot383Scale (0.94s)
+PASS

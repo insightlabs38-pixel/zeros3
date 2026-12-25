@@ -1,0 +1,201 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166,10 +166,10 @@
+ //   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   173775    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176095    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180842    CLI dispatch, HTTP server/startup, and main
++//   201530    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "721b0a6a2b3870a163fb213d061f5fa37a04bb67a0303d8d58b6739594811796"
+ 
+ // END rgProducerSource
+ 
+@@ -172528,6 +172528,174 @@
+ 	return w.Commit()
+ }
+ 
++// VolumeComposeObject identifies a range of one exact current object root.
++// ManifestSHA256 binds the source version; a name alone is not enough.
++type VolumeComposeObject struct {
++	Bucket, Key    string
++	ManifestSHA256 [32]byte
++	Offset         int64
++}
++
++// VolumeComposeExtent supplies either literal bytes or an object range at a
++// logical image offset. Unspecified image ranges are holes (zero bytes).
++type VolumeComposeExtent struct {
++	Offset, Length int64
++	Literal        []byte
++	Object         *VolumeComposeObject
++}
++
++type VolumeComposeResult struct {
++	Root                                                        *VolumeRoot
++	ReferencedBytes, CopiedObjectBytes, LiteralBytes, HoleBytes int64
++	ReferencedRows                                              int
++}
++
++// VolumeCompose creates a new typed volume from ordered disjoint literal and
++// verified object ranges, without constructing a complete source image. A
++// source must still have its specified exact manifest identity when resolved.
++// Full destination blocks within a present, verified original chunk share that
++// chunk. Other bytes are read through the object's ordinary verified reader,
++// including partial boundaries and authoritative representations. Publication
++// occurs only when the ordinary new volume commit succeeds.
++//
++// This is an image composition API, not a filesystem parser or format. The
++// caller determines the metadata and layout. It uses one object manifest and
++// bounded source data buffers in addition to the normal volume writer.
++func (s *Store) VolumeCompose(size int64, g VolumeGeometry, extents []VolumeComposeExtent) (res VolumeComposeResult, err error) {
++	if size <= 0 || size > volMaxSize {
++		return res, fmt.Errorf("volume: size %d is outside 1..%d bytes", size, volMaxSize)
++	}
++	last := int64(0)
++	res.HoleBytes = size
++	for _, x := range extents {
++		if x.Offset < last || x.Offset > size || x.Length <= 0 || x.Length > size-x.Offset {
++			return res, fmt.Errorf("%w: invalid or overlapping composition extent", errVolumeRange)
++		}
++		last = x.Offset + x.Length
++		res.HoleBytes -= x.Length
++		if x.Object == nil {
++			if int64(len(x.Literal)) != x.Length {
++				return res, fmt.Errorf("%w: literal length", errVolumeRange)
++			}
++		} else if len(x.Literal) != 0 || x.Object.Offset < 0 || x.Object.Offset > math.MaxInt64-x.Length || x.Object.ManifestSHA256 == ([32]byte{}) {
++			return res, fmt.Errorf("%w: invalid composition object source", errVolumeRange)
++		}
++	}
++	defer s.beginOp()()
++	w, err := s.volumeCreateWriter(size, g)
++	if err != nil {
++		return res, err
++	}
++	defer w.Close()
++	geo := w.view.geo
++	bs := geo.block()
++	for _, x := range extents {
++		if x.Object == nil {
++			for at := int64(0); at < x.Length; {
++				n := min(int64(1<<20), x.Length-at)
++				if _, err = w.WriteAt(x.Literal[at:at+n], x.Offset+at); err != nil {
++					return res, err
++				}
++				at += n
++			}
++			res.LiteralBytes += x.Length
++			continue
++		}
++		src := x.Object
++		obj, e := s.lookupObject(src.Bucket, src.Key)
++		if e != nil {
++			return res, e
++		}
++		if obj.manifestSHA256 != src.ManifestSHA256 {
++			return res, fmt.Errorf("%w: object source changed", errVolumeConflict)
++		}
++		man, e := s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
++		if e != nil {
++			return res, e
++		}
++		sm, e := newServedManifest(man, obj.manifestSHA256)
++		if e != nil {
++			return res, e
++		}
++		if src.Offset > sm.man.TotalLength || x.Length > sm.man.TotalLength-src.Offset {
++			return res, fmt.Errorf("%w: object source range", errVolumeRange)
++		}
++		end := src.Offset + x.Length
++		at := x.Offset
++		copyGap := func(to int64) error {
++			if to < at {
++				return fmt.Errorf("%w: overlapping composed blocks", errVolumeRange)
++			}
++			for at < to {
++				n := min(int64(1<<20), to-at)
++				lo := src.Offset + (at - x.Offset)
++				b, e := s.readServedRange(sm, lo, lo+n)
++				if e != nil {
++					return e
++				}
++				if int64(len(b)) != n {
++					return io.ErrUnexpectedEOF
++				}
++				if _, e = w.WriteAt(b, at); e != nil {
++					return e
++				}
++				at += n
++				res.CopiedObjectBytes += n
++			}
++			return nil
++		}
++		for i := sm.locate(src.Offset); i < sm.chunkCount(); i++ {
++			lo, hi := sm.start(i), sm.start(i+1)
++			if lo >= end {
++				break
++			}
++			a, b := max(lo, src.Offset), min(hi, end)
++			if a >= b || hi-lo > cdcMaxChunkSize {
++				continue
++			}
++			p0, p1 := x.Offset+(a-src.Offset), x.Offset+(b-src.Offset)
++			b0, b1 := geo.blocks(p0), uint64(p1)>>geo.blockLog
++			if b0 >= b1 {
++				continue
++			}
++			sum := sm.sum(i)
++			if !s.knownPresent(sum, int(hi-lo)) {
++				continue
++			}
++			raw, e := s.casRead(sum) // the actual original chunk is verified
++			if e != nil {
++				return res, e
++			}
++			if int64(len(raw)) != hi-lo {
++				return res, fmt.Errorf("%w: object chunk length", errVolumeRoot)
++			}
++			pos := int64(b0) * bs
++			if e = copyGap(pos); e != nil {
++				return res, e
++			}
++			off := pos - x.Offset + src.Offset - lo
++			row := volRow{start: b0, n: b1 - b0, kind: volData, sum: sum, clen: uint32(hi - lo), off: uint32(off), log: geo.blockLog}
++			if sum == volZeroChunk() && hi-lo == cdcMaxChunkSize {
++				row = volRow{start: b0, n: b1 - b0, kind: volZero}
++			}
++			w.mu.Lock()
++			e = w.splice(row)
++			w.mu.Unlock()
++			if e != nil {
++				return res, e
++			}
++			at = int64(b1) * bs
++			res.ReferencedBytes += int64(b1-b0) * bs
++			res.ReferencedRows++
++		}
++		if e = copyGap(x.Offset + x.Length); e != nil {
++			return res, e
++		}
++	}
++	res.Root, err = w.Commit()
++	return res, err
++}
++
+ // volZeroChunk is the digest of a longest chunk of zeros, which is what a long hole of an image becomes in an object.
+ var volZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
+ 
