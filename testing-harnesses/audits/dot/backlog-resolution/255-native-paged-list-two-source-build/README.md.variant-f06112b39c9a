@@ -1,0 +1,20 @@
+# Build native paged list nodes from two immutable row sources
+
+**Accepted independent native DF147 patch**, owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de, source de6605d6d733d87d1abbf3f839be305e9b36b86d. Exact replay ceabcb3d632d382bae38da223d7d71e032d560fb. Not dependent on 251 or 253.
+
+Treat the already validated existing right-edge rows and appended rows as one read-only sequence. Preserve the existing row order, node-cut rule, lengths, node SHA and returned component order. Copy only the final owned node records, instead of also allocating a joined row array at every tree level. Neither source row slice is modified. Keep the original node getter, validation and all persistence behavior.
+
+The independent reference panel compares the old implementation, reuse-only-when-no-old-edge, and two-source forms on actual DF147 32 MiB CLDR/128 MiB ELF lists (212/1,628 rows and 6/24 native nodes). Larger controlled geometry repeats the measured metadata rows without claiming additional stored logical objects. All variants retain exactly equal refs and ordered serialized nodes. The final native panel adds 1/8/16/64-row fresh and extension controls, 8 further actual object appends, four independent concurrent native builders, complete source SHA via ordinary native serving and deep Verify. Compiled producer identity and focused race actual and small geometry lanes pass.
+
+| Eight repeated builds | Stock / native median ms | Allocated bytes stock / native |
+|---|---:|---:|
+| CLDR actual 212-row extension | 0.146 / 0.134 | 178560 / 99200 |
+| ELF actual 1,628-row extension | 0.814 / 1.379 | 1181568 / 638848 |
+| CLDR 4,096-row extension | 1.801 / 1.162 | 2829696 / 1551744 |
+| ELF 4,096-row extension | 2.710 / 1.441 | 2756224 / 1478272 |
+| CLDR 65,536-row extension | 44.169 / 33.838 | 44193280 / 24727224 |
+| ELF 65,536-row extension | 52.000 / 27.568 | 42456832 / 23122176 |
+
+Allocation savings persist at 1–262,144 rows; large geometry approximately 44–46%. Small timing is mixed and host-variable, including slower actual ELF extension and noisy 16-row trials. The initial independent actual ELF extension was 0.750 / 0.649 ms, so do not claim a reliable small-append wall improvement. The strongest evidence is removal of the entire intermediate join and consistent allocation reduction, with all format bytes identical. Large controlled geometry is not end-to-end storage or device performance.
+
+Reproduce Go 1.27 against exact owner plus native.patch. Set ZEROS3_BACKLOG_251_ROOT. TestBacklogList255Construction and TestDF45ProducerIdentity normal, with ZEROS3_BACKLOG_255_FOCUSED=1 for the race panel (real and 1/8/16/64/4,096-row controls; all large controlled cases in normal). Reference code and raw reference data are supplementary.

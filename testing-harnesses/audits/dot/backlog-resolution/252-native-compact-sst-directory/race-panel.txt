@@ -1,0 +1,13 @@
+=== RUN   TestBacklogSST252WideFallback
+--- PASS: TestBacklogSST252WideFallback (0.00s)
+=== RUN   TestBacklogSST252TinyFallback
+--- PASS: TestBacklogSST252TinyFallback (0.00s)
+=== RUN   TestBacklogSST252NativeCache
+=== RUN   TestBacklogSST252NativeCache/snappy-logs.sst
+    zeros3_backlog_sst252_cache_test.go:100: native table=snappy-logs.sst blocks=185 cache_cost=94325
+=== RUN   TestBacklogSST252NativeCache/snappy-source4k.sst
+    zeros3_backlog_sst252_cache_test.go:100: native table=snappy-source4k.sst blocks=7837 cache_cost=2085419
+--- PASS: TestBacklogSST252NativeCache (18.72s)
+    --- PASS: TestBacklogSST252NativeCache/snappy-logs.sst (0.26s)
+    --- PASS: TestBacklogSST252NativeCache/snappy-source4k.sst (18.46s)
+PASS

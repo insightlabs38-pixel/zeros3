@@ -1,0 +1,18 @@
+# Reserve exact whole paged manifest view capacity
+
+**Accepted independent native DF147 patch**, owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de and engine de6605d6d733d87d1abbf3f839be305e9b36b86d. Exact replay 1983de22c263e5f97182e48be44174f56c9b84a3. Not dependent on mark patch251.
+
+When the request covers the entire immutable list tree and its validated row count is at most 65,536, reserve the exact existing digest and cumulative-end backing capacity before the existing walk. If the requested range includes the tail, include its exact row count. Small partial ranges, tail-only ranges, and larger trees retain the incumbent incremental behavior. Every existing node access, parse, validation and returned field remains identical. No cache, wire format or publication change.
+
+Actual DF147 native 32MiB CLDR and 128MiB ELF objects, four further appends (212/1,628 tree rows respectively), exact whole and tree-only materialization, tail-boundary cases and 80 randomized ranges. Compare every returned view field against the exact existing native implementation in the same binary. Check real byte ranges through native serving, actual whole streamed SHA against source bytes, four concurrent independent view computations, normal compiled producer identity and final race test on both source families. The earlier reference panel is preserved separately.
+
+| 128 repeated view constructions | Stock / reserve median ms | Allocated bytes stock / reserve |
+|---|---:|---:|
+| CLDR whole | 2.174 / 0.952 | 4992000 / 1359872 |
+| ELF whole | 11.874 / 3.777 | 32386056 / 9306112 |
+| CLDR tree only | 1.008 / 0.514 | 3779584 / 1179648 |
+| ELF tree only | 8.419 / 4.415 | 32386064 / 9306112 |
+
+Whole view allocation falls 71–73%; observed metadata construction wall falls 56–68%. Tail and partial range controls allocate the same bytes. These are metadata view construction costs, not end-to-end throughput claims; source bytes separately verified. Native replay and final race receipts included. No cumulative or full gate claim.
+
+Reproduce with Go 1.27, exact owner and native.patch, accompanying native tests and fixture SHA. Set ZEROS3_BACKLOG_251_ROOT; run TestBacklogView253WholeAndRange and TestDF45ProducerIdentity; repeat the first with -race. Reference source is supplementary and is not required when compiling the native patch.

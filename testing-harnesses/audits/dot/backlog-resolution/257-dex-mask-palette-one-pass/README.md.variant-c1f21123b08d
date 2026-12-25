@@ -1,0 +1,16 @@
+# One-pass compact DEX mask-palette staging
+
+**Held reference, not a native patch**, Dot I-105/MA103. DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d.
+
+Existing native DEX walker/canonical mask callback generates exact descriptors on four real upstream DEX images. Intern the actual width and exact five-byte mask into a small palette, retain a uint32 offset and uint8 palette ordinal per patch. No approximation or change in mask bytes. Compare exact metadata and ordered patch fields, complete masked and header-excised view SHA, 512 random reads per view and actual native offset-class construction. The reference view retains the existing read behavior and sorted patch intervals. No claim of native whole-encoder integration.
+
+| Family | Actual slots | Exact patterns | Stock / compact descriptor bytes | Stock / one-pass hinted allocation |
+|---|---:|---:|---:|---:|
+| Calendar |717828|8|11485248 / 5742672|17232296 / 26735040|
+| KISS main |184637|6|2954192 / 1477132|4297112 / 7139776|
+| KISS secondary |45751|6|732016 / 366044|1309592 / 1768384|
+| Loop |958319|8|15333104 / 7666600|29987240 / 37278144|
+
+The exact compact descriptor array is approximately half the stock bytes, but one-pass geometric growth allocates substantially more than the stock count-then-fill path; the simple file-size hint also loses on every fixture. Hinted median wall Calendar70.7→55.2ms, Loop104.3→93.8ms, KISS17.95→16.22/4.94→4.09ms, but allocation and source-observation tradeoffs do not justify a new one-pass default. Generic source passes and existing validation must be retained. Next independent study: two-pass exact-capacity compact palette with original observations, rather than adopting the one-pass growth mechanism.
+
+Reproduce against the exact owner engine and test files; ZEROS3_DEX77_CORPUS names the pinned DEX source directory. TestBacklogDEX257PatchPalette passes all four. No cumulative integration or production format claim.

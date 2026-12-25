@@ -1,0 +1,73 @@
+=== RUN   TestBacklogView253WholeAndRange
+=== RUN   TestBacklogView253WholeAndRange/real-cldr-crd-concat
+    zeros3_backlog_view253_test.go:81: family=real-cldr-crd-concat tree_rows=212 total=33570816
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=0 candidate=false time=2.550249ms alloc=4992016
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=0 candidate=true time=1.01985ms alloc=1359872
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=1 candidate=true time=677.102µs alloc=1359872
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=1 candidate=false time=1.539834ms alloc=4992000
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=2 candidate=false time=1.678734ms alloc=4992000
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=2 candidate=true time=622.319µs alloc=1359872
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=3 candidate=true time=628.949µs alloc=1359872
+    zeros3_backlog_view253_test.go:104: span={0 33570816} rep=3 candidate=false time=1.402778ms alloc=4992000
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=0 candidate=false time=1.176015ms alloc=3779584
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=0 candidate=true time=922.884µs alloc=1179648
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=1 candidate=true time=568.208µs alloc=1179648
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=1 candidate=false time=1.308064ms alloc=3779584
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=2 candidate=false time=1.640136ms alloc=3779584
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=2 candidate=true time=972.047µs alloc=1179648
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=3 candidate=true time=640.357µs alloc=1179648
+    zeros3_backlog_view253_test.go:104: span={0 33274455} rep=3 candidate=false time=1.310168ms alloc=3779584
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=0 candidate=false time=31.928µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=0 candidate=true time=15.103µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=1 candidate=true time=10.596µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=1 candidate=false time=13.08µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=2 candidate=false time=16.175µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=2 candidate=true time=19.099µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=3 candidate=true time=11.227µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={33274455 33570816} rep=3 candidate=false time=16.815µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=0 candidate=false time=640.917µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=0 candidate=true time=774.889µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=1 candidate=true time=543.42µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=1 candidate=false time=478.292µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=2 candidate=false time=722.22µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=2 candidate=true time=540.115µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=3 candidate=true time=921.872µs alloc=1395712
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=3 candidate=false time=567.566µs alloc=1395712
+=== RUN   TestBacklogView253WholeAndRange/zeros3
+    zeros3_backlog_view253_test.go:81: family=zeros3 tree_rows=1628 total=134234112
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=0 candidate=false time=11.7851ms alloc=32386048
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=0 candidate=true time=5.505756ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=1 candidate=true time=3.033739ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=1 candidate=false time=11.348481ms alloc=32386064
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=2 candidate=false time=16.274287ms alloc=32386064
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=2 candidate=true time=5.160079ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=3 candidate=true time=7.552831ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134234112} rep=3 candidate=false time=30.356072ms alloc=32386064
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=0 candidate=false time=245.623174ms alloc=32386048
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=0 candidate=true time=24.896612ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=1 candidate=true time=26.502686ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=1 candidate=false time=17.604069ms alloc=32386048
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=2 candidate=false time=9.465237ms alloc=32386064
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=2 candidate=true time=3.350788ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=3 candidate=true time=3.715639ms alloc=9306112
+    zeros3_backlog_view253_test.go:104: span={0 134000260} rep=3 candidate=false time=12.68586ms alloc=32386064
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=0 candidate=false time=17.446µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=0 candidate=true time=10.976µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=1 candidate=true time=14.793µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=1 candidate=false time=11.528µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=2 candidate=false time=14.251µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=2 candidate=true time=13.12µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=3 candidate=true time=13.09µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={134000260 134234112} rep=3 candidate=false time=12.309µs alloc=40960
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=0 candidate=false time=1.47722ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=0 candidate=true time=1.603169ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=1 candidate=true time=1.414556ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=1 candidate=false time=1.347604ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=2 candidate=false time=1.407645ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=2 candidate=true time=2.021932ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=3 candidate=true time=1.86857ms alloc=3763200
+    zeros3_backlog_view253_test.go:104: span={0 16777216} rep=3 candidate=false time=1.566645ms alloc=3763200
+--- PASS: TestBacklogView253WholeAndRange (2.16s)
+    --- PASS: TestBacklogView253WholeAndRange/real-cldr-crd-concat (0.45s)
+    --- PASS: TestBacklogView253WholeAndRange/zeros3 (1.71s)
+PASS

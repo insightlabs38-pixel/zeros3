@@ -1,0 +1,18 @@
+# Selective direct reference materialization from native paged lists
+
+**Accepted independent DF147 patch**, owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de, source de6605d6d733d87d1abbf3f839be305e9b36b86d. Final exact replay 058e18a0cba2450d2bc26a9b2db2259ebe31c270; earlier broad reference d2a821fc8a50c539812a664efccd6af33482e7d4 is separately retained.
+
+For a fully decoded reference request that does not need the packed binary row array, stream each validated leaf's chunk lengths and exact hexadecimal digest into the ordinary contiguous reference array and digest slab. Apply only to 1,024–65,536 rows; other sizes use the original materializing helper without a second header parse. Keep the packed-row return path unchanged for its existing callers. Route existing whole-manifest, paged verified refs and bundle image decoding through the direct path. Every node read, parse, order and full surrounding verification remains identical; no format or persistent data change.
+
+Actual CLDR and ELF DF147 objects 32/128MiB, 12 appended roots/family with 2,658/19,650 rows total, exact all reference fields in both text/numeric modes plus ordered getter identity. Test the ordinary packed-row branch separately, actual wholeManifest, verified readManifestSHA and bundle image parse, native CopyObject and deep Verify, concurrent independent request handles. Final normal compiled producer identity and final focused race passed on both actual families.
+
+| 16×12 actual manifest expansions | Stock / narrow median ms | Allocated bytes stock / narrow |
+|---|---:|---:|
+| ELF fresh handles | 50.17 / 52.29 | 54746112 / 42163424 |
+| ELF shared scan memo | 24.48 / 21.32 | 41675688 / 29092832 |
+| CLDR fresh (fallback) | 11.76 / 10.57 | 7593984 / 7593984 |
+| CLDR shared (fallback) | 4.19 / 4.30 | 5780608 / 5780608 |
+
+Selected large reference construction saves 23–30% allocation; shared memo median improves 13%, fresh wall is about 4% slower in the final panel. Broad reference covered the smaller CLDR path but showed inconsistent/slower wall in the native trial, so the final threshold preserves old behavior there. No end-to-end throughput claim. Exact native patch replay and final race logs included.
+
+Reproduce Go 1.27 and exact owner plus final native.patch, with ZEROS3_BACKLOG_251_ROOT pointing at pinned sources. Run TestBacklogManifest256Refs, TestDF45ProducerIdentity, and focused race TestBacklogManifest256Refs. No cumulative integration.

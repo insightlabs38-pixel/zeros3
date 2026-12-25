@@ -1,0 +1,41 @@
+=== RUN   TestBacklogManifest256Refs
+=== RUN   TestBacklogManifest256Refs/real-cldr-crd-concat
+    zeros3_backlog_manifest256_test.go:140: family=real-cldr-crd-concat actual_roots=12 rows=2658
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=false rep=0 wall=64.40049ms alloc=7593984
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=true rep=0 wall=64.156301ms alloc=6021120
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=true rep=1 wall=65.687365ms alloc=6021232
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=false rep=1 wall=65.744542ms alloc=7593984
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=false rep=2 wall=67.309376ms alloc=7593984
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=true rep=2 wall=69.812835ms alloc=6021120
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=true rep=3 wall=80.11277ms alloc=6021120
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=false candidate=false rep=3 wall=76.345468ms alloc=7593984
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=false rep=0 wall=55.952892ms alloc=5780608
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=true rep=0 wall=52.424871ms alloc=4207744
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=true rep=1 wall=81.860277ms alloc=4207744
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=false rep=1 wall=62.007478ms alloc=5780608
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=false rep=2 wall=64.706758ms alloc=5780608
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=true rep=2 wall=72.993467ms alloc=4207744
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=true rep=3 wall=72.133838ms alloc=4207744
+    zeros3_backlog_manifest256_test.go:173: family=real-cldr-crd-concat shared=true candidate=false rep=3 wall=61.694099ms alloc=5780608
+=== RUN   TestBacklogManifest256Refs/zeros3
+    zeros3_backlog_manifest256_test.go:140: family=zeros3 actual_roots=12 rows=19650
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=false rep=0 wall=974.07674ms alloc=54746112
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=true rep=0 wall=557.493812ms alloc=42163200
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=true rep=1 wall=500.662006ms alloc=42163200
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=false rep=1 wall=496.07944ms alloc=54746112
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=false rep=2 wall=916.246084ms alloc=54746112
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=true rep=2 wall=570.978335ms alloc=42163200
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=true rep=3 wall=569.59018ms alloc=42163200
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=false candidate=false rep=3 wall=496.346454ms alloc=54746112
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=false rep=0 wall=735.445011ms alloc=41675520
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=true rep=0 wall=421.836827ms alloc=29092608
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=true rep=1 wall=415.849332ms alloc=29092832
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=false rep=1 wall=558.739596ms alloc=41675632
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=false rep=2 wall=900.486204ms alloc=41675520
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=true rep=2 wall=474.978417ms alloc=29092608
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=true rep=3 wall=441.684681ms alloc=29092608
+    zeros3_backlog_manifest256_test.go:173: family=zeros3 shared=true candidate=false rep=3 wall=502.7826ms alloc=41675520
+--- PASS: TestBacklogManifest256Refs (16.46s)
+    --- PASS: TestBacklogManifest256Refs/real-cldr-crd-concat (2.68s)
+    --- PASS: TestBacklogManifest256Refs/zeros3 (13.78s)
+PASS

@@ -1,0 +1,225 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108,63 +108,63 @@
+ //    20547    Unified publication units: one-barrier commit groups, journal redo (DF56)
+ //    21321    Manifests (immutable, JSON)
+ //    22273    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+-//    23846    Visibility journal (append-only, checksummed)
+-//    26443    Store: format, namespace, and object CRUD
+-//    27364    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    30274    Sealed journal history: compressed segments behind the durable log (DF40)
+-//    31811    Folded journal history: runs of what a range still means (DF144)
+-//    35891    Version history/restore, history pruning, ListObjectsV2
+-//    36718    SigV4 authentication (header and presigned-URL)
+-//    37993    Request payload checksums and S3-shaped XML error/response types
+-//    38718    HTTP routing and S3 operation handlers
+-//    39602    Conditional operations (PUT/GET/HEAD preconditions)
+-//    39822    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    40983    Durable operation receipts (DF146)
+-//    43186    CopyObject
+-//    43499    Multipart upload
+-//    45515    Stats and reachability scanning
+-//    50334    Verify
+-//    51216    Store locking and safe offline GC
+-//    51564    Offline compaction (`zeros3 compact`)
+-//    53339    Pack reclamation and repacking (`zeros3 repack`)
+-//    55703    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56163    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60819    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    23894    Visibility journal (append-only, checksummed)
++//    26491    Store: format, namespace, and object CRUD
++//    27412    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    30322    Sealed journal history: compressed segments behind the durable log (DF40)
++//    31859    Folded journal history: runs of what a range still means (DF144)
++//    35941    Version history/restore, history pruning, ListObjectsV2
++//    36768    SigV4 authentication (header and presigned-URL)
++//    38043    Request payload checksums and S3-shaped XML error/response types
++//    38768    HTTP routing and S3 operation handlers
++//    39652    Conditional operations (PUT/GET/HEAD preconditions)
++//    39872    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41033    Durable operation receipts (DF146)
++//    43236    CopyObject
++//    43549    Multipart upload
++//    45565    Stats and reachability scanning
++//    50384    Verify
++//    51266    Store locking and safe offline GC
++//    51614    Offline compaction (`zeros3 compact`)
++//    53389    Pack reclamation and repacking (`zeros3 repack`)
++//    55753    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56213    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60869    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61528    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62440    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63704    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68174    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71493    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72698    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73698    Delta sync client, credentials, and parallel transfer
++//    78513    Bulk logical-chunk transport (v2)
++//    79454    Recursive directory sync
++//    80419    Remote replication (`zeros3 replicate`)
++//    81801    Peer-assisted corruption repair (`zeros3 repair`)
++//    82787    Namespace (prefix/bucket) replication
++//    85718    Copy-on-write namespace fork (`zeros3 fork`)
++//    85926    Snapshots and restore
++//    88605    Structural diff and inspect (introspection)
++//    89173    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91810    Portable snapshot bundles (`zeros3 bundle`)
++//    93749    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94629    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114717    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128823    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137409    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138506    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139645    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141082    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142319    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143774    Verified decoded-window cache (B9)
++//   146547    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147892    Windowed and estimated similarity deltas (extracted dcore)
++//   150572    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165031    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167252    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170918    CLI dispatch, HTTP server/startup, and main
++//   191604    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -22247,7 +22247,7 @@
+ // wholeManifest is unmarshalManifest that also reads a paged manifest's nodes.
+ func (s *Store) wholeManifest(data []byte) (m manifestV1, err error) {
+ 	if isPagedManifest(data) {
+-		m, _, err = expandManifest(data, true, true, nil, s.listNodeStored(nil), nil)
++		m, err = expandManifestRefs(data, true, s.listNodeStored(nil))
+ 		return m, err
+ 	}
+ 	return m, unmarshalManifest(data, &m)
+@@ -22647,9 +22647,13 @@
+ 	if err != nil {
+ 		return m, nil, err
+ 	}
++	return expandManifestRows(m, tail, refs, get, visit)
++}
++
++func expandManifestRows(m manifestV1, tail []byte, refs bool, get listGetter, visit func(*listRef, []byte, error)) (manifestV1, []byte, error) {
+ 	l := &m.pages.list
+ 	rows := make([]byte, 0, min(int(l.rows), 1<<16)*manifestBinChunk+len(tail)) // a longer claim is allocated as its leaves are read
+-	err = listWalk(l, 0, 0, l.bytes, get, func(r *listRef, data, nodeRows []byte, _ int64, err error) {
++	err := listWalk(l, 0, 0, l.bytes, get, func(r *listRef, data, nodeRows []byte, _ int64, err error) {
+ 		if visit != nil {
+ 			visit(r, data, err)
+ 		}
+@@ -22668,6 +22672,50 @@
+ 	return m, rows, nil
+ }
+ 
++func expandManifestRefs(data []byte, text bool, get listGetter) (manifestV1, error) {
++	if !isPagedManifest(data) {
++		m, _, e := expandManifest(data, true, text, nil, get, nil)
++		return m, e
++	}
++	m, tail, e := decodePagedManifest(data, false, text, nil)
++	if e != nil {
++		return m, e
++	}
++	l := &m.pages.list
++	if l.rows+int64(len(tail)/manifestBinChunk) > 1<<16 {
++		m, _, e = expandManifestRows(m, tail, true, get, nil)
++		return m, e
++	}
++	n := int(l.rows) + len(tail)/manifestBinChunk
++	refs := make([]chunkRef, 0, n)
++	var digest strings.Builder
++	digest.Grow(2 * sha256.Size * n)
++	add := func(rows []byte) {
++		for ; len(rows) > 0; rows = rows[manifestBinChunk:] {
++			var h [2 * sha256.Size]byte
++			hex.Encode(h[:], rows[:sha256.Size])
++			digest.Write(h[:])
++			refs = append(refs, chunkRef{Length: int64(binary.LittleEndian.Uint32(rows[sha256.Size:]))})
++		}
++	}
++	e = listWalk(l, 0, 0, l.bytes, get, func(r *listRef, _, rows []byte, _ int64, e error) {
++		if e == nil && r.level == 0 {
++			add(rows)
++		}
++	})
++	if e != nil {
++		return m, e
++	}
++	add(tail)
++	all := digest.String()
++	for i := range refs {
++		refs[i].SHA256 = all[i*2*sha256.Size : (i+1)*2*sha256.Size]
++	}
++	m.pages = nil
++	m.Chunks = refs
++	return m, nil
++}
++
+ // listNodeStored returns a getter of verified nodes from storage. h, when not nil, also keeps the nodes read
+ // through it, so a scan reads a node that several of its manifests share about once.
+ func (s *Store) listNodeStored(h *packHandles) listGetter {
+@@ -35829,6 +35877,8 @@
+ 		if man, _, err = decodePagedManifest(data, false, text, nil); err == nil {
+ 			man.pages = nil
+ 		}
++	} else if isPagedManifest(data) {
++		man, err = expandManifestRefs(data, text, s.listNodeStored(h))
+ 	} else if isBinaryManifest(data) {
+ 		man, _, err = expandManifest(data, refs, text, nil, s.listNodeStored(h), nil)
+ 	} else {
+@@ -91878,7 +91928,7 @@
+ 		return m, bundleErr("manifest %s does not match its recorded sha256", uuid)
+ 	}
+ 	if nodes != nil {
+-		m, _, err = expandManifest(data, true, true, nil, listNodesFrom(nodes), nil)
++		m, err = expandManifestRefs(data, true, listNodesFrom(nodes))
+ 	} else {
+ 		err = unmarshalManifest(data, &m)
+ 	}
+@@ -135530,7 +135580,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "11ee73fdfa69a5c4e448ea1106df6b3b4f9bb8542ac99a2a2150b650d74d8544"
+ 
+ // END rgProducerSource
+ 

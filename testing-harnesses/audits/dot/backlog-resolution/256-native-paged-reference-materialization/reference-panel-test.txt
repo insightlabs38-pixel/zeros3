@@ -1,0 +1,114 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestBacklogManifest256Refs(t *testing.T) {
+	root := os.Getenv("ZEROS3_BACKLOG_251_ROOT")
+	for _, v := range []struct {
+		path string
+		size int
+	}{
+		{"ingest84/corpus/real-cldr-crd-concat", 32 << 20},
+		{"exe71/f6020da0439d4ae0cfb017bd66b943afba88cefd/zeros3", 128 << 20},
+	} {
+		t.Run(filepath.Base(v.path), func(t *testing.T) {
+			raw, e := os.ReadFile(filepath.Join(root, v.path))
+			if e != nil {
+				t.Fatal(e)
+			}
+			body := make([]byte, v.size)
+			for off := 0; off < len(body); {
+				off += copy(body[off:], raw)
+			}
+			s, e := OpenStore(t.TempDir())
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			if e = s.CreateBucket("b"); e != nil {
+				t.Fatal(e)
+			}
+			ent, e := s.appendObject(appendRequest{bucket: "b", key: "log", size: int64(len(body))}, bytes.NewReader(body))
+			if e != nil {
+				t.Fatal(e)
+			}
+			var roots [][]byte
+			totalRows := 0
+			for i := 0; i < 12; i++ {
+				data, e := s.loadManifestBytes(ent.manifestUUID, ent.manifestSHA256)
+				if e != nil || !isPagedManifest(data) {
+					t.Fatal("actual native paged", e)
+				}
+				roots = append(roots, data)
+				extra := raw[i*2048 : (i+1)*2048]
+				ent, e = s.appendObject(appendRequest{bucket: "b", key: "log", off: ent.size, size: int64(len(extra))}, bytes.NewReader(extra))
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+			for _, text := range []bool{false, true} {
+				for _, data := range roots {
+					var getsA, getsB [][32]byte
+					get := s.listNodeStored(nil)
+					a, _, e := expandManifest(data, true, text, nil, func(r *listRef) ([]byte, error) { getsA = append(getsA, r.sum); return get(r) }, nil)
+					if e != nil {
+						t.Fatal(e)
+					}
+					b, e := expandManifest256Refs(data, text, func(r *listRef) ([]byte, error) { getsB = append(getsB, r.sum); return get(r) })
+					if e != nil || !reflect.DeepEqual(a, b) || !reflect.DeepEqual(getsA, getsB) {
+						t.Fatal("exact refs and node order", e)
+					}
+					if text {
+						totalRows += len(a.Chunks)
+					}
+				}
+			}
+			t.Logf("family=%s actual_roots=%d rows=%d", filepath.Base(v.path), len(roots), totalRows)
+			for _, shared := range []bool{false, true} {
+				for rep := 0; rep < 4; rep++ {
+					for _, fast := range []bool{rep%2 == 1, rep%2 == 0} {
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						at := time.Now()
+						for round := 0; round < 16; round++ {
+							var h *packHandles
+							if shared {
+								h = &packHandles{}
+							}
+							get := s.listNodeStored(h)
+							for _, data := range roots {
+								var m manifestV1
+								var e error
+								if fast {
+									m, e = expandManifest256Refs(data, true, get)
+								} else {
+									m, _, e = expandManifest(data, true, true, nil, get, nil)
+								}
+								if e != nil {
+									t.Fatal(e)
+								}
+								runtime.KeepAlive(m)
+							}
+							if h != nil {
+								h.close()
+							}
+						}
+						d := time.Since(at)
+						runtime.ReadMemStats(&b)
+						t.Logf("family=%s shared=%t candidate=%t rep=%d wall=%s alloc=%d", fmt.Sprint(filepath.Base(v.path)), shared, fast, rep, d, b.TotalAlloc-a.TotalAlloc)
+					}
+				}
+			}
+		})
+	}
+}
