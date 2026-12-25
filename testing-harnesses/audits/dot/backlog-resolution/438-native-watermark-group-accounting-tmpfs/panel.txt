@@ -1,0 +1,75 @@
+=== RUN   TestBacklogWatermark438
+=== RUN   TestBacklogWatermark438/1/steady/0/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=1 rep=0 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=17.887µs p95=93.642µs elapsed=5.667157ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/steady/0/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=1 rep=0 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=16.975µs p95=105.419µs elapsed=3.6432ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/steady/1/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=1 rep=1 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=15.854µs p95=151.689µs elapsed=3.983248ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/steady/1/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=1 rep=1 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=18.528µs p95=228.295µs elapsed=5.291104ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/steady/2/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=1 rep=2 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=17.266µs p95=130.567µs elapsed=3.701969ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/steady/2/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=1 rep=2 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=294 wchars=193126 p50=16.074µs p95=125.409µs elapsed=3.783403ms gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/0/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=1 rep=0 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=382 wchars=193830 p50=398.622µs p95=28.791971ms elapsed=3.069798754s gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/0/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=1 rep=0 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=386 wchars=193862 p50=699.396µs p95=5.159089ms elapsed=3.072620794s gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/1/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=1 rep=1 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=390 wchars=193894 p50=853.429µs p95=114.074803ms elapsed=4.018376747s gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/1/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=1 rep=1 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=380 wchars=193814 p50=586.846µs p95=8.684126ms elapsed=2.762479168s gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/2/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=1 rep=2 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=380 wchars=193814 p50=501.077µs p95=13.93929ms elapsed=2.979982054s gather_waits=0
+=== RUN   TestBacklogWatermark438/1/idle-burst/2/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=1 rep=2 groups=96 frames=96 slot_payload=49152 page_upper_bound=393216 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=377 wchars=193790 p50=975.973µs p95=11.790145ms elapsed=3.232835203s gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/0/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=8 rep=0 groups=81 frames=96 slot_payload=41472 page_upper_bound=331776 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=249 wchars=183511 p50=22.123µs p95=9.431737ms elapsed=17.123269ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/0/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=8 rep=0 groups=37 frames=96 slot_payload=18944 page_upper_bound=151552 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=118 wchars=155315 p50=202.622µs p95=5.498397ms elapsed=15.565116ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/1/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=8 rep=1 groups=55 frames=96 slot_payload=28160 page_upper_bound=225280 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=171 wchars=166845 p50=241.359µs p95=2.562299ms elapsed=11.692515ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/1/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=8 rep=1 groups=46 frames=96 slot_payload=23552 page_upper_bound=188416 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=144 wchars=161076 p50=129.565µs p95=2.454551ms elapsed=7.434471ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/2/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=steady clients=8 rep=2 groups=27 frames=96 slot_payload=13824 page_upper_bound=110592 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=87 wchars=148897 p50=121.504µs p95=739.567µs elapsed=4.155614ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/steady/2/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=steady clients=8 rep=2 groups=32 frames=96 slot_payload=16384 page_upper_bound=131072 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=102 wchars=152102 p50=118.079µs p95=1.713031ms elapsed=4.671599ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/0/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=8 rep=0 groups=54 frames=96 slot_payload=27648 page_upper_bound=221184 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=178 wchars=166284 p50=323.774µs p95=3.596805ms elapsed=323.643525ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/0/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=8 rep=0 groups=37 frames=96 slot_payload=18944 page_upper_bound=151552 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=130 wchars=155411 p50=2.81173ms p95=11.578481ms elapsed=407.872052ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/1/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=8 rep=1 groups=40 frames=96 slot_payload=20480 page_upper_bound=163840 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=136 wchars=157310 p50=433.635µs p95=2.988532ms elapsed=325.961365ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/1/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=8 rep=1 groups=59 frames=96 slot_payload=30208 page_upper_bound=241664 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=193 wchars=169489 p50=249.417µs p95=6.204488ms elapsed=337.670153ms gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/2/lazy
+    zeros3_backlog_watermark438_test.go:115: mode=lazy pattern=idle-burst clients=8 rep=2 groups=46 frames=96 slot_payload=23552 page_upper_bound=188416 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=156 wchars=161172 p50=2.830975ms p95=297.198579ms elapsed=1.049705246s gather_waits=0
+=== RUN   TestBacklogWatermark438/8/idle-burst/2/sync
+    zeros3_backlog_watermark438_test.go:115: mode=sync pattern=idle-burst clients=8 rep=2 groups=60 frames=96 slot_payload=30720 page_upper_bound=245760 journal_append_bytes=10272 proc_write_bytes=0 proc_syscw=197 wchars=170138 p50=1.133275ms p95=6.741959ms elapsed=365.367904ms gather_waits=0
+--- PASS: TestBacklogWatermark438 (23.61s)
+    --- PASS: TestBacklogWatermark438/1/steady/0/lazy (0.02s)
+    --- PASS: TestBacklogWatermark438/1/steady/0/sync (0.01s)
+    --- PASS: TestBacklogWatermark438/1/steady/1/sync (0.01s)
+    --- PASS: TestBacklogWatermark438/1/steady/1/lazy (0.02s)
+    --- PASS: TestBacklogWatermark438/1/steady/2/lazy (0.01s)
+    --- PASS: TestBacklogWatermark438/1/steady/2/sync (0.01s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/0/lazy (3.09s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/0/sync (3.17s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/1/sync (4.12s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/1/lazy (2.85s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/2/lazy (3.09s)
+    --- PASS: TestBacklogWatermark438/1/idle-burst/2/sync (3.85s)
+    --- PASS: TestBacklogWatermark438/8/steady/0/lazy (0.06s)
+    --- PASS: TestBacklogWatermark438/8/steady/0/sync (0.04s)
+    --- PASS: TestBacklogWatermark438/8/steady/1/sync (0.04s)
+    --- PASS: TestBacklogWatermark438/8/steady/1/lazy (0.02s)
+    --- PASS: TestBacklogWatermark438/8/steady/2/lazy (0.02s)
+    --- PASS: TestBacklogWatermark438/8/steady/2/sync (0.01s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/0/lazy (0.34s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/0/sync (0.45s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/1/sync (0.35s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/1/lazy (0.37s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/2/lazy (1.25s)
+    --- PASS: TestBacklogWatermark438/8/idle-burst/2/sync (0.38s)
+PASS

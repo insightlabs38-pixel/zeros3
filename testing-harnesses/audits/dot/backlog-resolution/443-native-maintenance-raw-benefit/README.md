@@ -1,0 +1,5 @@
+# 443: native maintenance raw benefit
+
+Native maintenance raw pack benefit threshold accepted, independent DF151 patch f5b5fda652f6ec141f5b61a86e4eca625880424d. Nil preserves historic default .25; explicit zero skips only sealed fully-raw pack screening, not general maintenance. Finite range validated. Existing CLI default preserved; explicit -maintenance-raw-min-benefit. Actual real compressible pack 1,343,720 to 452,991 bytes, one rewrite; high then lower threshold reused prior sample with zero new probe bytes, off then default and invalid then default each 143,360 probe bytes. Unchanged DF72 suite including concurrent serving and process cuts, selected DF85, actual panel and DF45 producer identity pass; focused race panel pass; exact zero-fuzz replay. No default format or threshold change.
+
+Apply native.patch to exact owner DF151 engine 41fabe8c60e7769a411d3dde0321347790e42840. Run the included actual panel and unchanged owner tests with Go1.27. Supporting owner source identities are recorded.

@@ -1,0 +1,55 @@
+=== RUN   TestBacklogOptionNarrow440
+=== RUN   TestBacklogOptionNarrow440/Go
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=0 narrow=false model_wall=367.977µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=0 narrow=true model_wall=352.774µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=1 narrow=true model_wall=396.4µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=1 narrow=false model_wall=722.303µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=2 narrow=false model_wall=395.187µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=2 narrow=true model_wall=322.277µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=3 narrow=true model_wall=379.674µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=3 narrow=false model_wall=387.005µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=4 narrow=false model_wall=308.406µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:283: family=Go repeat=4 narrow=true model_wall=330.119µs checksum=130268393472
+    zeros3_backlog_optionnarrow440_test.go:286: family=Go actual_copy_rows=4310 wide_copy=137920 narrow_copy=68960 actual_prog_rows=7532 wide_prog=120512 narrow_prog=90384 expanded=9 refused=0 plan_bytes=1644128
+=== RUN   TestBacklogOptionNarrow440/ELF
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=0 narrow=false model_wall=5.910067ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=0 narrow=true model_wall=4.334677ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=1 narrow=true model_wall=4.571245ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=1 narrow=false model_wall=6.104471ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=2 narrow=false model_wall=5.89879ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=2 narrow=true model_wall=4.900001ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=3 narrow=true model_wall=3.35016ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=3 narrow=false model_wall=5.464123ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=4 narrow=false model_wall=7.524636ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:283: family=ELF repeat=4 narrow=true model_wall=5.440938ms checksum=2061125483353
+    zeros3_backlog_optionnarrow440_test.go:286: family=ELF actual_copy_rows=356574 wide_copy=11410368 narrow_copy=5705184 actual_prog_rows=749327 wide_prog=11989232 narrow_prog=8991924 expanded=9 refused=0 plan_bytes=4582985
+=== RUN   TestBacklogOptionNarrow440/DLL
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=0 narrow=false model_wall=2.726228ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=0 narrow=true model_wall=3.540298ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=1 narrow=true model_wall=2.261932ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=1 narrow=false model_wall=2.425263ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=2 narrow=false model_wall=2.108545ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=2 narrow=true model_wall=1.954362ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=3 narrow=true model_wall=2.016476ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=3 narrow=false model_wall=1.997427ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=4 narrow=false model_wall=1.976245ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:283: family=DLL repeat=4 narrow=true model_wall=1.847811ms checksum=224354986404
+    zeros3_backlog_optionnarrow440_test.go:286: family=DLL actual_copy_rows=38277 wide_copy=1224864 narrow_copy=612432 actual_prog_rows=80330 wide_prog=1285280 narrow_prog=963960 expanded=7 refused=0 plan_bytes=427572
+=== RUN   TestBacklogOptionNarrow440/DEX
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=0 narrow=false model_wall=9.88465ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=0 narrow=true model_wall=5.175346ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=1 narrow=true model_wall=3.724783ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=1 narrow=false model_wall=6.173747ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=2 narrow=false model_wall=4.446235ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=2 narrow=true model_wall=3.905416ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=3 narrow=true model_wall=3.263616ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=3 narrow=false model_wall=5.059623ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=4 narrow=false model_wall=4.760661ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:283: family=DEX repeat=4 narrow=true model_wall=5.729726ms checksum=2963559725584
+    zeros3_backlog_optionnarrow440_test.go:286: family=DEX actual_copy_rows=446991 wide_copy=14303712 narrow_copy=7151856 actual_prog_rows=904857 wide_prog=14477712 narrow_prog=10858284 expanded=6 refused=0 plan_bytes=4430589
+--- PASS: TestBacklogOptionNarrow440 (13.22s)
+    --- PASS: TestBacklogOptionNarrow440/Go (2.01s)
+    --- PASS: TestBacklogOptionNarrow440/ELF (5.78s)
+    --- PASS: TestBacklogOptionNarrow440/DLL (1.15s)
+    --- PASS: TestBacklogOptionNarrow440/DEX (4.27s)
+PASS

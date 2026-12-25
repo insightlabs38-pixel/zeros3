@@ -1,0 +1,57 @@
+=== RUN   TestBacklogSnapBase437
+=== RUN   TestBacklogSnapBase437/Go
+    zeros3_backlog_snapbase437_test.go:30: family=Go base=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 target=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e bytes=5513744/5574809
+=== RUN   TestBacklogSnapBase437/Go/no-snapshot
+    zeros3_backlog_snapbase437_test.go:115: plan arm=no-snapshot live=1 nodes=1 current=1620303 planned=1620303 deltas=0 changes=[] wall=269.802588ms
+    zeros3_backlog_snapbase437_test.go:130: retained arm=no-snapshot base_dependency=false before_logical=1626852 before_allocated=1650688 after_logical=1759910 after_allocated=1789952
+=== RUN   TestBacklogSnapBase437/Go/snapshot
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot base_dependency=false before_logical=1713062 before_allocated=1744896 after_logical=1713062 after_allocated=1744896
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot logical=1626868 allocated=1650688
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot current=1620303 planned=1620303 logical=1759926 allocated=1789952
+=== RUN   TestBacklogSnapBase437/Go/snapshot-optimized
+    zeros3_backlog_snapbase437_test.go:115: plan arm=snapshot-optimized live=2 nodes=2 current=2778945 planned=1634556 deltas=1 changes=[{SHA:602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 Key:lineage From:cdc To:delta-local32 Bases:[4d4a1dfb12f6] Depth:1 Status:done}] wall=262.917377ms
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot-optimized base_dependency=false before_logical=1713060 before_allocated=1744896 after_logical=1914776 after_allocated=1970176
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot-optimized logical=1902259 allocated=1945600
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot-optimized current=1622509 planned=1622509 logical=1762769 allocated=1798144
+=== RUN   TestBacklogSnapBase437/ELF
+    zeros3_backlog_snapbase437_test.go:30: family=ELF base=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 target=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 bytes=5441416/5445512
+=== RUN   TestBacklogSnapBase437/ELF/no-snapshot
+    zeros3_backlog_snapbase437_test.go:115: plan arm=no-snapshot live=1 nodes=1 current=1980968 planned=1980968 deltas=0 changes=[] wall=59.262967ms
+    zeros3_backlog_snapbase437_test.go:130: retained arm=no-snapshot base_dependency=false before_logical=1987540 before_allocated=2011136 after_logical=2113939 after_allocated=2142208
+=== RUN   TestBacklogSnapBase437/ELF/snapshot
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot base_dependency=false before_logical=2532974 before_allocated=2564096 after_logical=2532974 after_allocated=2564096
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot logical=1987555 allocated=2011136
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot current=1980968 planned=1980968 logical=2113954 allocated=2142208
+=== RUN   TestBacklogSnapBase437/ELF/snapshot-optimized
+    zeros3_backlog_snapbase437_test.go:115: plan arm=snapshot-optimized live=2 nodes=2 current=4216475 planned=2418023 deltas=1 changes=[{SHA:0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 Key:lineage From:cdc To:delta-local32 Bases:[ebeaf56f8a25] Depth:1 Status:done}] wall=3.339070961s
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot-optimized base_dependency=false before_logical=2532976 before_allocated=2564096 after_logical=2683411 after_allocated=2727936
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot-optimized logical=2398230 allocated=2437120
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot-optimized current=1983209 planned=1983209 logical=2117487 allocated=2150400
+=== RUN   TestBacklogSnapBase437/DLL
+    zeros3_backlog_snapbase437_test.go:30: family=DLL base=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 target=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee bytes=705296/717736
+=== RUN   TestBacklogSnapBase437/DLL/no-snapshot
+    zeros3_backlog_snapbase437_test.go:115: plan arm=no-snapshot live=1 nodes=1 current=249531 planned=249531 deltas=0 changes=[] wall=75.22054ms
+    zeros3_backlog_snapbase437_test.go:130: retained arm=no-snapshot base_dependency=false before_logical=255669 before_allocated=278528 after_logical=325297 after_allocated=352256
+=== RUN   TestBacklogSnapBase437/DLL/snapshot
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot base_dependency=false before_logical=506335 before_allocated=536576 after_logical=506335 after_allocated=536576
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot logical=255669 allocated=278528
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot current=249531 planned=249531 logical=325297 allocated=352256
+=== RUN   TestBacklogSnapBase437/DLL/snapshot-optimized
+    zeros3_backlog_snapbase437_test.go:115: plan arm=snapshot-optimized live=2 nodes=2 current=499511 planned=392788 deltas=1 changes=[{SHA:8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 Key:lineage From:cdc To:delta-local32 Bases:[12246aa5e142] Depth:1 Status:done}] wall=608.259222ms
+    zeros3_backlog_snapbase437_test.go:130: retained arm=snapshot-optimized base_dependency=false before_logical=506335 before_allocated=536576 after_logical=530936 after_allocated=589824
+    zeros3_backlog_snapbase437_test.go:147: released arm=snapshot-optimized logical=413916 allocated=458752
+    zeros3_backlog_snapbase437_test.go:155: released_replan arm=snapshot-optimized current=249947 planned=249947 logical=326906 allocated=360448
+--- PASS: TestBacklogSnapBase437 (36.96s)
+    --- PASS: TestBacklogSnapBase437/Go (13.51s)
+        --- PASS: TestBacklogSnapBase437/Go/no-snapshot (2.74s)
+        --- PASS: TestBacklogSnapBase437/Go/snapshot (5.37s)
+        --- PASS: TestBacklogSnapBase437/Go/snapshot-optimized (5.38s)
+    --- PASS: TestBacklogSnapBase437/ELF (19.32s)
+        --- PASS: TestBacklogSnapBase437/ELF/no-snapshot (2.67s)
+        --- PASS: TestBacklogSnapBase437/ELF/snapshot (6.18s)
+        --- PASS: TestBacklogSnapBase437/ELF/snapshot-optimized (10.45s)
+    --- PASS: TestBacklogSnapBase437/DLL (4.13s)
+        --- PASS: TestBacklogSnapBase437/DLL/no-snapshot (0.98s)
+        --- PASS: TestBacklogSnapBase437/DLL/snapshot (1.11s)
+        --- PASS: TestBacklogSnapBase437/DLL/snapshot-optimized (2.03s)
+PASS

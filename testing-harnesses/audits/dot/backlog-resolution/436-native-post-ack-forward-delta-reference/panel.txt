@@ -1,0 +1,103 @@
+=== RUN   TestBacklogForward436
+=== RUN   TestBacklogForward436/Go
+    zeros3_backlog_forward436_test.go:51: input=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 len=5513744
+    zeros3_backlog_forward436_test.go:51: input=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e len=5574809
+    zeros3_backlog_forward436_test.go:51: input=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c len=5599275
+=== RUN   TestBacklogForward436/Go/baseline
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=baseline index=0 logical=1609682 allocated=1634304
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=baseline index=1 logical=2784866 allocated=2813952
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=baseline index=2 logical=3247386 allocated=3280896
+    zeros3_backlog_forward436_test.go:236: final family=Go arm=baseline logical=3247386 physical=3280896 cumulative_put=177.779567ms added_work=0s
+=== RUN   TestBacklogForward436/Go/forward
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=forward index=0 logical=1609682 allocated=1634304
+    zeros3_backlog_forward436_test.go:198: family=Go index=1 depth=1 delta_price=30065 incremental_CDC_price=1175343 envelope=27437 accepted=true encode_prove_publish=2.051010115s native_put=17.271164ms
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=forward index=1 logical=1642330 allocated=1675264
+    zeros3_backlog_forward436_test.go:198: family=Go index=2 depth=2 delta_price=10748 incremental_CDC_price=463779 envelope=10401 accepted=true encode_prove_publish=824.598427ms native_put=21.097572ms
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=forward index=2 logical=1655693 allocated=1695744
+    zeros3_backlog_forward436_test.go:236: final family=Go arm=forward logical=1655693 physical=1695744 cumulative_put=60.295781ms added_work=2.875608542s
+=== RUN   TestBacklogForward436/Go/deferred
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=deferred index=0 logical=1609682 allocated=1634304
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=deferred index=1 logical=2784866 allocated=2813952
+    zeros3_backlog_forward436_test.go:213: stage family=Go arm=deferred index=2 logical=3247386 allocated=3280896
+    zeros3_backlog_forward436_test.go:236: final family=Go arm=deferred logical=2070485 physical=2134016 cumulative_put=220.871276ms added_work=1.467568083s
+=== RUN   TestBacklogForward436/ELF
+    zeros3_backlog_forward436_test.go:51: input=elf116-corpus/rg-14.1.1.elf sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 len=6597984
+    zeros3_backlog_forward436_test.go:51: input=elf116-corpus/rg-15.0.0.elf sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 len=5441416
+    zeros3_backlog_forward436_test.go:51: input=elf116-corpus/rg-15.1.0.elf sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 len=5445512
+=== RUN   TestBacklogForward436/ELF/baseline
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=baseline index=0 logical=2229953 allocated=2256896
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=baseline index=1 logical=4228542 allocated=4259840
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=baseline index=2 logical=6210712 allocated=6246400
+    zeros3_backlog_forward436_test.go:236: final family=ELF arm=baseline logical=6210712 physical=6246400 cumulative_put=58.262638ms added_work=0s
+=== RUN   TestBacklogForward436/ELF/forward
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=forward index=0 logical=2229953 allocated=2256896
+    zeros3_backlog_forward436_test.go:198: family=ELF index=1 depth=1 delta_price=1526697 incremental_CDC_price=2131384 envelope=1515467 accepted=true encode_prove_publish=15.946912374s native_put=16.248415ms
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=forward index=1 logical=3758117 allocated=3792896
+    zeros3_backlog_forward436_test.go:198: family=ELF index=2 depth=2 delta_price=292020 incremental_CDC_price=2116091 envelope=289327 accepted=true encode_prove_publish=4.861051876s native_put=24.285501ms
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=forward index=2 logical=4052511 allocated=4087808
+    zeros3_backlog_forward436_test.go:236: final family=ELF arm=forward logical=4052511 physical=4087808 cumulative_put=81.806283ms added_work=20.80796425s
+=== RUN   TestBacklogForward436/ELF/deferred
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=deferred index=0 logical=2229952 allocated=2256896
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=deferred index=1 logical=4228541 allocated=4259840
+    zeros3_backlog_forward436_test.go:213: stage family=ELF arm=deferred index=2 logical=6210711 allocated=6246400
+    zeros3_backlog_forward436_test.go:236: final family=ELF arm=deferred logical=5204087 physical=5259264 cumulative_put=62.966938ms added_work=3.46003767s
+=== RUN   TestBacklogForward436/DLL
+    zeros3_backlog_forward436_test.go:51: input=clr112-corpus/newtonsoft.json-13.0.2.dll sha=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f len=705296
+    zeros3_backlog_forward436_test.go:51: input=clr112-corpus/newtonsoft.json-13.0.3.dll sha=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 len=705296
+    zeros3_backlog_forward436_test.go:51: input=clr112-corpus/newtonsoft.json-13.0.4.dll sha=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee len=717736
+=== RUN   TestBacklogForward436/DLL/baseline
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=baseline index=0 logical=255844 allocated=282624
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=baseline index=1 logical=506252 allocated=536576
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=baseline index=2 logical=756195 allocated=786432
+    zeros3_backlog_forward436_test.go:236: final family=DLL arm=baseline logical=756195 physical=786432 cumulative_put=14.601711ms added_work=0s
+=== RUN   TestBacklogForward436/DLL/forward
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=forward index=0 logical=255844 allocated=282624
+    zeros3_backlog_forward436_test.go:198: family=DLL index=1 depth=1 delta_price=16986 incremental_CDC_price=258613 envelope=16206 accepted=true encode_prove_publish=358.561685ms native_put=4.550912ms
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=forward index=1 logical=273451 allocated=311296
+    zeros3_backlog_forward436_test.go:198: family=DLL index=2 depth=2 delta_price=113648 incremental_CDC_price=260490 envelope=112780 accepted=true encode_prove_publish=1.370766669s native_put=10.40943ms
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=forward index=2 logical=387200 allocated=442368
+    zeros3_backlog_forward436_test.go:236: final family=DLL arm=forward logical=387200 physical=442368 cumulative_put=19.237742ms added_work=1.729328354s
+=== RUN   TestBacklogForward436/DLL/deferred
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=deferred index=0 logical=255844 allocated=282624
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=deferred index=1 logical=506252 allocated=536576
+    zeros3_backlog_forward436_test.go:213: stage family=DLL arm=deferred index=2 logical=756195 allocated=786432
+    zeros3_backlog_forward436_test.go:236: final family=DLL arm=deferred logical=654502 physical=712704 cumulative_put=14.020655ms added_work=1.242474436s
+=== RUN   TestBacklogForward436/DEX
+    zeros3_backlog_forward436_test.go:51: input=dex111-corpus/loop-20300.dex sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e len=7853232
+    zeros3_backlog_forward436_test.go:51: input=dex111-corpus/loop-20301.dex sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b len=7856388
+    zeros3_backlog_forward436_test.go:51: input=dex111-corpus/loop-20302.dex sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 len=7857284
+=== RUN   TestBacklogForward436/DEX/baseline
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=baseline index=0 logical=2572506 allocated=2596864
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=baseline index=1 logical=4957984 allocated=4984832
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=baseline index=2 logical=7171829 allocated=7204864
+    zeros3_backlog_forward436_test.go:236: final family=DEX arm=baseline logical=7171829 physical=7204864 cumulative_put=78.921087ms added_work=0s
+=== RUN   TestBacklogForward436/DEX/forward
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=forward index=0 logical=2572506 allocated=2596864
+    zeros3_backlog_forward436_test.go:198: family=DEX index=1 depth=1 delta_price=656140 incremental_CDC_price=2580476 envelope=647298 accepted=true encode_prove_publish=16.198298791s native_put=19.836911ms
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=forward index=1 logical=3231745 allocated=3260416
+    zeros3_backlog_forward436_test.go:198: family=DEX index=2 depth=2 delta_price=482819 incremental_CDC_price=2402125 envelope=478434 accepted=true encode_prove_publish=10.44657436s native_put=24.739406ms
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=forward index=2 logical=3718111 allocated=3751936
+    zeros3_backlog_forward436_test.go:236: final family=DEX arm=forward logical=3718111 physical=3751936 cumulative_put=114.172369ms added_work=26.644873151s
+=== RUN   TestBacklogForward436/DEX/deferred
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=deferred index=0 logical=2572506 allocated=2596864
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=deferred index=1 logical=4957984 allocated=4984832
+    zeros3_backlog_forward436_test.go:213: stage family=DEX arm=deferred index=2 logical=7171829 allocated=7204864
+    zeros3_backlog_forward436_test.go:236: final family=DEX arm=deferred logical=4970521 physical=5038080 cumulative_put=73.413021ms added_work=10.155873025s
+--- PASS: TestBacklogForward436 (122.60s)
+    --- PASS: TestBacklogForward436/Go (22.07s)
+        --- PASS: TestBacklogForward436/Go/baseline (7.52s)
+        --- PASS: TestBacklogForward436/Go/forward (6.77s)
+        --- PASS: TestBacklogForward436/Go/deferred (7.06s)
+    --- PASS: TestBacklogForward436/ELF (41.41s)
+        --- PASS: TestBacklogForward436/ELF/baseline (7.01s)
+        --- PASS: TestBacklogForward436/ELF/forward (25.03s)
+        --- PASS: TestBacklogForward436/ELF/deferred (9.34s)
+    --- PASS: TestBacklogForward436/DLL (4.60s)
+        --- PASS: TestBacklogForward436/DLL/baseline (0.60s)
+        --- PASS: TestBacklogForward436/DLL/forward (2.05s)
+        --- PASS: TestBacklogForward436/DLL/deferred (1.94s)
+    --- PASS: TestBacklogForward436/DEX (54.53s)
+        --- PASS: TestBacklogForward436/DEX/baseline (6.58s)
+        --- PASS: TestBacklogForward436/DEX/forward (29.39s)
+        --- PASS: TestBacklogForward436/DEX/deferred (18.48s)
+PASS

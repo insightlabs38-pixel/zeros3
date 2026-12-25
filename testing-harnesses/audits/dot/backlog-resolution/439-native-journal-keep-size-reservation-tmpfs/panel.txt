@@ -1,0 +1,21 @@
+=== RUN   TestBacklogJournalReserve439
+=== RUN   TestBacklogJournalReserve439/0/false
+    zeros3_backlog_journalreserve439_test.go:107: reserve=false rep=0 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=4096 physical_end=28672 physical_reopen=28672 reservation=0s wall=19.092525ms total=19.092525ms p50=19.77µs p95=235.345µs
+=== RUN   TestBacklogJournalReserve439/0/true
+    zeros3_backlog_journalreserve439_test.go:107: reserve=true rep=0 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=1052672 physical_end=1052672 physical_reopen=1052672 reservation=113.141µs wall=21.619941ms total=21.733082ms p50=17.706µs p95=404.35µs
+=== RUN   TestBacklogJournalReserve439/1/true
+    zeros3_backlog_journalreserve439_test.go:107: reserve=true rep=1 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=1052672 physical_end=1052672 physical_reopen=1052672 reservation=1.515989ms wall=40.102515ms total=41.618504ms p50=23.245µs p95=725.555µs
+=== RUN   TestBacklogJournalReserve439/1/false
+    zeros3_backlog_journalreserve439_test.go:107: reserve=false rep=1 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=4096 physical_end=28672 physical_reopen=28672 reservation=0s wall=16.662562ms total=16.662562ms p50=18.588µs p95=305.12µs
+=== RUN   TestBacklogJournalReserve439/2/false
+    zeros3_backlog_journalreserve439_test.go:107: reserve=false rep=2 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=4096 physical_end=28672 physical_reopen=28672 reservation=0s wall=7.348946ms total=7.348946ms p50=15.433µs p95=96.346µs
+=== RUN   TestBacklogJournalReserve439/2/true
+    zeros3_backlog_journalreserve439_test.go:107: reserve=true rep=2 logical_before=84 logical_end=27732 logical_reopen=27732 physical_before=4096 physical_reserved=1052672 physical_end=1052672 physical_reopen=1052672 reservation=76.305µs wall=9.779745ms total=9.85605ms p50=16.375µs p95=156.517µs
+--- PASS: TestBacklogJournalReserve439 (0.28s)
+    --- PASS: TestBacklogJournalReserve439/0/false (0.04s)
+    --- PASS: TestBacklogJournalReserve439/0/true (0.05s)
+    --- PASS: TestBacklogJournalReserve439/1/true (0.08s)
+    --- PASS: TestBacklogJournalReserve439/1/false (0.04s)
+    --- PASS: TestBacklogJournalReserve439/2/false (0.03s)
+    --- PASS: TestBacklogJournalReserve439/2/true (0.05s)
+PASS

@@ -1,0 +1,36 @@
+=== RUN   TestBacklogMarkBudget441
+=== RUN   TestBacklogMarkBudget441/cal-small
+    zeros3_backlog_markbudget441_test.go:136: family=cal-small rep=0 current=256 history=0 snapshot=0 manifest_checked=256 chunks_checked=256 actual_ingest_rows=256 unique_ingest_chunks=256 heap_before=38528752 sampled_peak_extra=438712 allocated=438712 elapsed=946.961µs calibrated_root_only=438712 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-small rep=1 current=256 history=0 snapshot=0 manifest_checked=256 chunks_checked=256 actual_ingest_rows=256 unique_ingest_chunks=256 heap_before=35008520 sampled_peak_extra=425216 allocated=425216 elapsed=4.60714ms calibrated_root_only=438712 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-small rep=2 current=256 history=0 snapshot=0 manifest_checked=256 chunks_checked=256 actual_ingest_rows=256 unique_ingest_chunks=256 heap_before=35008760 sampled_peak_extra=425152 allocated=425152 elapsed=903.096µs calibrated_root_only=438712 model_with_rows=0
+=== RUN   TestBacklogMarkBudget441/cal-many
+    zeros3_backlog_markbudget441_test.go:136: family=cal-many rep=0 current=1024 history=0 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=38180448 sampled_peak_extra=1850344 allocated=1850344 elapsed=15.956356ms calibrated_root_only=1850344 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-many rep=1 current=1024 history=0 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=35470928 sampled_peak_extra=1803912 allocated=1803912 elapsed=7.66599ms calibrated_root_only=1850344 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-many rep=2 current=1024 history=0 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=35471152 sampled_peak_extra=1803896 allocated=1803896 elapsed=3.143522ms calibrated_root_only=1850344 model_with_rows=0
+=== RUN   TestBacklogMarkBudget441/cal-chunk-rich
+    zeros3_backlog_markbudget441_test.go:136: family=cal-chunk-rich rep=0 current=16 history=0 snapshot=0 manifest_checked=16 chunks_checked=103 actual_ingest_rows=800 unique_ingest_chunks=103 heap_before=37486944 sampled_peak_extra=123312 allocated=123312 elapsed=303.559µs calibrated_root_only=28912 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-chunk-rich rep=1 current=16 history=0 snapshot=0 manifest_checked=16 chunks_checked=103 actual_ingest_rows=800 unique_ingest_chunks=103 heap_before=37001240 sampled_peak_extra=130336 allocated=130336 elapsed=625.907µs calibrated_root_only=28912 model_with_rows=0
+    zeros3_backlog_markbudget441_test.go:136: family=cal-chunk-rich rep=2 current=16 history=0 snapshot=0 manifest_checked=16 chunks_checked=103 actual_ingest_rows=800 unique_ingest_chunks=103 heap_before=37001096 sampled_peak_extra=122184 allocated=122184 elapsed=237.088µs calibrated_root_only=28912 model_with_rows=0
+=== RUN   TestBacklogMarkBudget441/hold-history
+    zeros3_backlog_markbudget441_test.go:136: family=hold-history rep=0 current=128 history=896 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=40286336 sampled_peak_extra=1919888 allocated=1919888 elapsed=4.660672ms calibrated_root_only=1850344 model_with_rows=2017174
+    zeros3_backlog_markbudget441_test.go:136: family=hold-history rep=1 current=128 history=896 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=37604584 sampled_peak_extra=1902320 allocated=1902320 elapsed=6.655493ms calibrated_root_only=1850344 model_with_rows=2017174
+    zeros3_backlog_markbudget441_test.go:136: family=hold-history rep=2 current=128 history=896 snapshot=0 manifest_checked=1024 chunks_checked=1024 actual_ingest_rows=1024 unique_ingest_chunks=1024 heap_before=37604584 sampled_peak_extra=1894072 allocated=1894072 elapsed=4.294839ms calibrated_root_only=1850344 model_with_rows=2017174
+=== RUN   TestBacklogMarkBudget441/hold-many-chunks
+    zeros3_backlog_markbudget441_test.go:136: family=hold-many-chunks rep=0 current=32 history=32 snapshot=0 manifest_checked=64 chunks_checked=195 actual_ingest_rows=1613 unique_ingest_chunks=195 heap_before=41539008 sampled_peak_extra=285384 allocated=285384 elapsed=78.753227ms calibrated_root_only=115646 model_with_rows=378436
+    zeros3_backlog_markbudget441_test.go:136: family=hold-many-chunks rep=1 current=32 history=32 snapshot=0 manifest_checked=64 chunks_checked=195 actual_ingest_rows=1613 unique_ingest_chunks=195 heap_before=41261504 sampled_peak_extra=280264 allocated=280264 elapsed=2.795334ms calibrated_root_only=115646 model_with_rows=378436
+    zeros3_backlog_markbudget441_test.go:136: family=hold-many-chunks rep=2 current=32 history=32 snapshot=0 manifest_checked=64 chunks_checked=195 actual_ingest_rows=1613 unique_ingest_chunks=195 heap_before=41261504 sampled_peak_extra=280264 allocated=280264 elapsed=1.50902ms calibrated_root_only=115646 model_with_rows=378436
+=== RUN   TestBacklogMarkBudget441/hold-snapshot
+    zeros3_backlog_markbudget441_test.go:69: <nil> 0
+=== RUN   TestBacklogMarkBudget441/hold-small
+    zeros3_backlog_markbudget441_test.go:136: family=hold-small rep=0 current=512 history=0 snapshot=0 manifest_checked=512 chunks_checked=512 actual_ingest_rows=512 unique_ingest_chunks=512 heap_before=42277848 sampled_peak_extra=7784240 allocated=7784240 elapsed=3.072913ms calibrated_root_only=925172 model_with_rows=1008587
+    zeros3_backlog_markbudget441_test.go:136: family=hold-small rep=1 current=512 history=0 snapshot=0 manifest_checked=512 chunks_checked=512 actual_ingest_rows=512 unique_ingest_chunks=512 heap_before=42258712 sampled_peak_extra=7757168 allocated=7757168 elapsed=4.091783ms calibrated_root_only=925172 model_with_rows=1008587
+    zeros3_backlog_markbudget441_test.go:136: family=hold-small rep=2 current=512 history=0 snapshot=0 manifest_checked=512 chunks_checked=512 actual_ingest_rows=512 unique_ingest_chunks=512 heap_before=42258712 sampled_peak_extra=7757168 allocated=7757168 elapsed=6.002684ms calibrated_root_only=925172 model_with_rows=1008587
+--- FAIL: TestBacklogMarkBudget441 (10.25s)
+    --- PASS: TestBacklogMarkBudget441/cal-small (0.09s)
+    --- PASS: TestBacklogMarkBudget441/cal-many (1.26s)
+    --- PASS: TestBacklogMarkBudget441/cal-chunk-rich (4.20s)
+    --- PASS: TestBacklogMarkBudget441/hold-history (0.24s)
+    --- PASS: TestBacklogMarkBudget441/hold-many-chunks (3.91s)
+    --- FAIL: TestBacklogMarkBudget441/hold-snapshot (0.01s)
+    --- PASS: TestBacklogMarkBudget441/hold-small (0.49s)
+FAIL

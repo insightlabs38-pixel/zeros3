@@ -1,0 +1,43 @@
+=== RUN   TestBacklogOverlap435
+=== RUN   TestBacklogOverlap435/Go
+    zeros3_backlog_overlap435_test.go:90: base=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 target=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_overlap435_test.go:165: family=Go base_rows=60 target_rows=60 coverage=1527768 unique=1527768 frac=0.274048 sketch=0.992188 overlap_time=14.823µs sketch_time=217.702202ms opt_time=439.101157ms native_current=2778945 native_planned=1634556 diff=1144389 deltas=1 reps=0 applied=1 before_logical=1712309 after_logical=1913998 before_physical=1740800 after_physical=1966080
+=== RUN   TestBacklogOverlap435/Go-holdout
+    zeros3_backlog_overlap435_test.go:90: base=wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741 target=base151/zeros3.go bytes=6690101 sha=d4e28c2983f98d5575f253e508752df469800593f8a10cacd80d1ea4713fe235
+    zeros3_backlog_overlap435_test.go:165: family=Go-holdout base_rows=60 target_rows=71 coverage=740650 unique=740650 frac=0.110708 sketch=0.851562 overlap_time=22.144µs sketch_time=84.743775ms opt_time=1.363263742s native_current=3358201 native_planned=1977954 diff=1380247 deltas=1 reps=0 applied=1 before_logical=2091025 after_logical=2297185 before_physical=2117632 after_physical=2347008
+=== RUN   TestBacklogOverlap435/ELF-rg
+    zeros3_backlog_overlap435_test.go:90: base=elf116-corpus/rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 target=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_overlap435_test.go:165: family=ELF-rg base_rows=89 target_rows=64 coverage=0 unique=0 frac=0.000000 sketch=0.078125 overlap_time=11.277µs sketch_time=43.53202ms opt_time=5.840731065s native_current=4379738 native_planned=4125379 diff=254359 deltas=1 reps=0 applied=1 before_logical=3999786 after_logical=4161686 before_physical=4026368 after_physical=4210688
+=== RUN   TestBacklogOverlap435/ELF-zstd
+    zeros3_backlog_overlap435_test.go:90: base=elf116-corpus/zstd-1.5.5.elf bytes=996792 sha=d49a782af28e19a51fa982b2e4fd5d56a0f70a415e87a94e310aa41d110b135a target=elf116-corpus/zstd-1.5.7.elf bytes=1042376 sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a
+    zeros3_backlog_overlap435_test.go:165: family=ELF-zstd base_rows=12 target_rows=13 coverage=0 unique=0 frac=0.000000 sketch=0.265625 overlap_time=3.245µs sketch_time=9.143496ms opt_time=1.458419421s native_current=852305 native_planned=627050 diff=225255 deltas=1 reps=0 applied=1 before_logical=660731 after_logical=813952 before_physical=684032 after_physical=856064
+=== RUN   TestBacklogOverlap435/DLL-newtonsoft
+    zeros3_backlog_overlap435_test.go:90: base=clr112-corpus/newtonsoft.json-13.0.2.dll bytes=705296 sha=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f target=clr112-corpus/newtonsoft.json-13.0.4.dll bytes=717736 sha=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee
+    zeros3_backlog_overlap435_test.go:165: family=DLL-newtonsoft base_rows=11 target_rows=9 coverage=0 unique=0 frac=0.000000 sketch=0.156250 overlap_time=4.086µs sketch_time=8.986503ms opt_time=2.143438848s native_current=511652 native_planned=397163 diff=114489 deltas=1 reps=0 applied=1 before_logical=451223 after_logical=531691 before_physical=475136 after_physical=585728
+=== RUN   TestBacklogOverlap435/DEX-calendar
+    zeros3_backlog_overlap435_test.go:90: base=dex111-corpus/calendar-23.dex bytes=5117616 sha=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a target=dex111-corpus/calendar-25.dex bytes=5116428 sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+    zeros3_backlog_overlap435_test.go:165: family=DEX-calendar base_rows=71 target_rows=63 coverage=91965 unique=91965 frac=0.017974 sketch=0.148438 overlap_time=11.858µs sketch_time=46.384713ms opt_time=3.748926132s native_current=4625842 native_planned=3368406 diff=1257436 deltas=1 reps=0 applied=1 before_logical=4362877 after_logical=3605927 before_physical=4390912 after_physical=3649536
+=== RUN   TestBacklogOverlap435/DEX-loop
+    zeros3_backlog_overlap435_test.go:90: base=dex111-corpus/loop-20300.dex bytes=7853232 sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e target=dex111-corpus/loop-20302.dex bytes=7857284 sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03
+    zeros3_backlog_overlap435_test.go:165: family=DEX-loop base_rows=96 target_rows=104 coverage=408581 unique=408581 frac=0.052000 sketch=0.218750 overlap_time=14.432µs sketch_time=46.126467ms opt_time=4.855308829s native_current=5136943 native_planned=3637267 diff=1499676 deltas=1 reps=0 applied=1 before_logical=4406397 after_logical=3860131 before_physical=4431872 after_physical=3907584
+=== RUN   TestBacklogOverlap435/ELF-unrelated
+    zeros3_backlog_overlap435_test.go:90: base=elf116-corpus/zstd-1.5.7.elf bytes=1042376 sha=1fd78afc493e58799aa1674b4631bd7475bb0b6e5b51b6fb9b64b6794629751a target=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_overlap435_test.go:165: family=ELF-unrelated base_rows=13 target_rows=64 coverage=0 unique=0 frac=0.000000 sketch=0.000000 overlap_time=4.086µs sketch_time=23.447195ms opt_time=108.527397ms native_current=2416093 native_planned=2416093 diff=0 deltas=0 reps=0 applied=0 before_logical=2422728 after_logical=2645568 before_physical=2449408 after_physical=2678784
+=== RUN   TestBacklogOverlap435/DLL-unrelated
+    zeros3_backlog_overlap435_test.go:90: base=clr112-corpus/newtonsoft.json-13.0.4.dll bytes=717736 sha=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee target=clr112-corpus/system.text.json-8.0.6.dll bytes=580408 sha=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8
+    zeros3_backlog_overlap435_test.go:165: family=DLL-unrelated base_rows=9 target_rows=6 coverage=0 unique=0 frac=0.000000 sketch=0.007812 overlap_time=2.814µs sketch_time=6.520121ms opt_time=487.032695ms native_current=447763 native_planned=447763 diff=0 deltas=0 reps=0 applied=0 before_logical=453886 after_logical=575776 before_physical=479232 after_physical=606208
+=== RUN   TestBacklogOverlap435/DEX-unrelated
+    zeros3_backlog_overlap435_test.go:90: base=dex111-corpus/calendar-25.dex bytes=5116428 sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce target=dex111-corpus/loop-20302.dex bytes=7857284 sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03
+    zeros3_backlog_overlap435_test.go:165: family=DEX-unrelated base_rows=63 target_rows=104 coverage=0 unique=0 frac=0.000000 sketch=0.000000 overlap_time=11.427µs sketch_time=48.933375ms opt_time=834.300979ms native_current=4831098 native_planned=4831098 diff=0 deltas=0 reps=0 applied=0 before_logical=4839119 after_logical=5161430 before_physical=4866048 after_physical=5197824
+--- PASS: TestBacklogOverlap435 (64.08s)
+    --- PASS: TestBacklogOverlap435/Go (7.11s)
+    --- PASS: TestBacklogOverlap435/Go-holdout (7.19s)
+    --- PASS: TestBacklogOverlap435/ELF-rg (14.04s)
+    --- PASS: TestBacklogOverlap435/ELF-zstd (2.60s)
+    --- PASS: TestBacklogOverlap435/DLL-newtonsoft (3.38s)
+    --- PASS: TestBacklogOverlap435/DEX-calendar (11.22s)
+    --- PASS: TestBacklogOverlap435/DEX-loop (12.42s)
+    --- PASS: TestBacklogOverlap435/ELF-unrelated (2.15s)
+    --- PASS: TestBacklogOverlap435/DLL-unrelated (1.00s)
+    --- PASS: TestBacklogOverlap435/DEX-unrelated (2.97s)
+PASS
