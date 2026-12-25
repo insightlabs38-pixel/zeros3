@@ -1,0 +1,34 @@
+passes: none
+caught: delete gives nothing back: TestDF186AccountIsTheNamespace, TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile, TestDF186Limits, TestDF186UniqueBytes
+caught: a failed group keeps its room: TestDF186FailedCommit
+caught: a commit leaves the hold: TestDF186Contention
+caught: prune is not charged: TestDF186AccountIsTheNamespace, TestDF186Limits, TestDF186UniqueBytes
+caught: commits during an attach are lost: TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile
+caught: reservations are ignored: TestDF186Reservations, TestDF186UnknownSize, TestDF186Contention
+caught: a commit ignores its own hold: TestDF186Limits, TestDF186Reservations, TestDF186UnknownSize, TestDF186Contention, TestDF186UniqueBytes, TestDF186PolicyFile, TestDF186NativeWriters
+caught: commits during a scan are lost: TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile
+caught: bytes are not added between scans: TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile, TestDF186UniqueBytes
+caught: a prune does not date the measurement: TestDF186UniqueBytes
+caught: a deleted snapshot does not: TestDF186UniqueBytes
+caught: snapshots are not scanned: TestDF186UniqueBytes
+caught: completion can be refused: TestDF186UniqueBytes
+caught: completion leaves the parts: TestDF186AccountIsTheNamespace, TestDF186Limits
+caught: abort leaves the parts: TestDF186AccountIsTheNamespace
+caught: a part replaced counts twice: TestDF186AccountIsTheNamespace, TestDF186Limits
+caught: no room for a part in its place: TestDF186Limits
+caught: no room for an object in its place: TestDF186Limits, TestDF186UnknownSize
+caught: unknown sizes are not followed: timeout
+caught: a new policy forgets uploads: TestDF186AccountIsTheNamespace, TestDF186Reservations
+caught: open uploads are not summed: TestDF186AccountIsTheNamespace
+caught: history is not summed: TestDF186AccountIsTheNamespace
+caught: an append counts as an overwrite: TestDF186AccountIsTheNamespace, TestDF186NativeWriters
+caught: the shortest member wins: TestDF186AccountIsTheNamespace, TestDF186CommitsMeanwhile, TestDF186CommitsMeanwhile
+caught: a broken upload keeps its room: TestDF186Reservations, TestDF186UnknownSize
+caught: weights are ignored: TestDF186SlotShares
+caught: reserved slots are not kept: TestDF186SlotShares
+caught: caps are ignored: TestDF186SlotShares
+caught: a waiter that leaves keeps a slot: TestDF186SlotShares
+caught: hopeless requests scan: TestDF186UniqueBytes
+caught: late versions wait for the next write: TestDF186PruneBesideFullScope
+caught: a bad file lifts the limits: TestDF186PolicyFile
+wrong: 0

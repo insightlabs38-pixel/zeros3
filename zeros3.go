@@ -2630,7 +2630,8 @@ type ingestResult struct {
 	// written: the manifest commit adds its record to the same segment commit
 	// group (publishManifestJoined) so chunks and manifest share one fsync.
 	// finish still works on its own and commits the chunks alone.
-	seg *segSink
+	seg    *segSink
+	budget *budgetHold // what the body reserved (section 16zn); its commit takes it over, the request releases it
 }
 
 // finishIngest completes any deferred chunk publication of ing.
@@ -30329,6 +30330,7 @@ type Store struct {
 	fg              fgGate                   // requests in flight; deferred construction yields to them
 	space           spaceGate                // DF26: payload admission above a free-space floor
 	ingestSlots     slotGate                 // DF26: concurrent payload ingests
+	budgets         atomic.Pointer[budgets]  // section 16zn; nil: none
 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
 
 	// mcache holds verified, immutable served manifests for the read path
@@ -38284,6 +38286,10 @@ func (s *Store) removeHistoryLocked(p journalPruneHistoryPayload) (removed int, 
 // planHistoryRemoval resolves every row a prune frame changes without changing
 // any; the returned apply cannot fail. Held: mu.
 func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(), removed int, err error) {
+	return s.planHistoryRemovalFor(p, nil)
+}
+
+func (s *Store) planHistoryRemovalFor(p journalPruneHistoryPayload, budget *budgetTx) (apply func(), removed int, err error) {
 	type change struct {
 		ck   string
 		kept []*historyVersionEntry
@@ -38305,9 +38311,11 @@ func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(), 
 		}
 		kept := make([]*historyVersionEntry, 0, len(old))
 		var gone [][32]byte
+		var bytes int64
 		for _, h := range old {
 			if drop[h.versionID] {
 				removed++
+				bytes += h.size
 				gone = append(gone, h.manifestSHA256)
 				continue
 			}
@@ -38316,6 +38324,7 @@ func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(), 
 		if len(kept) != len(old) {
 			pending[ck] = kept
 			changes = append(changes, change{ck, kept, gone})
+			budget.plan(e.Bucket, e.Key, budgetVec{budRetained: -bytes}, true, nil, true)
 		}
 	}
 	// A digest stays referenced while a kept row or the key's current root names it (a restore re-references
@@ -38473,6 +38482,7 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
 
 // Close releases the store's open file handles.
 func (s *Store) Close() error {
+	s.budgets.Load().stop()
 	defer s.fds.close()
 	defer closeRemoteStore(s.root) // the page cache and client live with the open store
 	if s.locRuns != nil {
@@ -38687,7 +38697,7 @@ func (s *Store) commitIngestedOp(bucket, key string, ing ingestResult, contentTy
 	op.stamp(&man, operationRoot)
 	man.VerifiedIngest = s.writeMultipartAdopt
 	man.resume = ing.resume
-	intent := publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, prepare: func() { s.maybeBuildRep(man) }}
+	intent := publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, prepare: func() { s.maybeBuildRep(man) }, holds: []*budgetHold{ing.budget}}
 	if !cond.isZero() {
 		intent.check = cond.check
 	}
@@ -38705,6 +38715,7 @@ type publicationIntent struct {
 	check               func(*objectEntry, bool) error
 	prepare             func()
 	idempotent          bool
+	holds               []*budgetHold // reservations the commit takes over (section 16zn)
 }
 
 // publish owns the manifest-to-visibility state transition. An idempotent
@@ -38778,7 +38789,7 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		}
 		if ok {
 			fireTestHook(hookAfterManifestPublished)
-			r := &rootCommitReq{bucket: i.bucket, key: i.key, manUUID: id, manSHA: sum, man: i.man, check: i.check, seg: recs}
+			r := &rootCommitReq{bucket: i.bucket, key: i.key, manUUID: id, manSHA: sum, man: i.man, check: i.check, seg: recs, holds: i.holds}
 			if alreadyOrdered {
 				// DF105: an idempotent publication already holds its place in the commit queue (a serial
 				// slot, where commitMu is free). It commits there as a one-member root group, so its
@@ -38816,10 +38827,10 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		i.prepare()
 	}
 	if alreadyOrdered {
-		return s.commitObjectRootSerialLocked(i.bucket, i.key, id, sum, i.man, i.check)
+		return s.commitObjectRootSerialLocked(i.bucket, i.key, id, sum, i.man, i.check, i.holds...)
 	}
 	if i.upload == "" {
-		return s.commitObjectRootChecked(i.bucket, i.key, id, sum, i.man, i.check)
+		return s.commitObjectRootChecked(i.bucket, i.key, id, sum, i.man, i.check, i.holds...)
 	}
 	var entry *objectEntry
 	err = s.submitSerialMutation(func() error {
@@ -38882,11 +38893,11 @@ func (s *Store) commitObjectRoot(bucket, key, manUUID string, manSHA [32]byte, m
 // against the current root can never be invalidated by a concurrent
 // writer racing in between. A non-nil error from check aborts the commit
 // without writing anything.
-func (s *Store) commitObjectRootChecked(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error) (*objectEntry, error) {
+func (s *Store) commitObjectRootChecked(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error, holds ...*budgetHold) (*objectEntry, error) {
 	if pubAblate.serialCommit {
-		return s.commitObjectRootSerial(bucket, key, manUUID, manSHA, man, check)
+		return s.commitObjectRootSerial(bucket, key, manUUID, manSHA, man, check, holds...)
 	}
-	r := &rootCommitReq{bucket: bucket, key: key, manUUID: manUUID, manSHA: manSHA, man: man, check: check}
+	r := &rootCommitReq{bucket: bucket, key: key, manUUID: manUUID, manSHA: manSHA, man: man, check: check, holds: holds}
 	s.submitRootCommit(r)
 	if r.err != nil {
 		return nil, r.err
@@ -38907,6 +38918,7 @@ type rootCommitReq struct {
 	applied              bool
 	serial               func() error
 	seg                  []segRecord // records published with the group's unit (section 4e)
+	holds                []*budgetHold
 	entry                *objectEntry
 	err                  error
 	done                 chan struct{}
@@ -39206,6 +39218,8 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	histView := map[string][]*historyVersionEntry{}
 	var items []item
 	var recs []journalFrameIn
+	budget := s.beginBudget()
+	defer budget.abort()
 	func() {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -39264,6 +39278,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					r.err = err
 					continue
 				}
+				budget.plan(r.bucket, r.key, budgetVec{budBytes: -cur.size, budObjects: -1}, false, nil, true)
 				view[key], histView[ck] = nil, hist.list
 				items = append(items, item{r, hist, exists, nil})
 				recs = append(recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
@@ -39279,6 +39294,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				VersionID:    r.man.VersionID,
 				Previous:     prev,
 			}, r.manSHA)
+			if err == nil {
+				err = budget.put(r.bucket, r.key, cur, r.man.TotalLength, extends, r.holds)
+			}
 			if err != nil {
 				r.err = err
 				continue
@@ -39342,6 +39360,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	// Past the durability boundary nothing may fail: every lookup was resolved above.
+	budget.apply()
 	for i, it := range items {
 		r := it.r
 		seq := first + uint64(i)
@@ -39356,11 +39375,11 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 }
 
 // commitObjectRootSerial disables combining for the serialcommit ablation.
-func (s *Store) commitObjectRootSerial(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error) (*objectEntry, error) {
+func (s *Store) commitObjectRootSerial(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error, holds ...*budgetHold) (*objectEntry, error) {
 	var entry *objectEntry
 	err := s.submitSerialMutation(func() error {
 		var err error
-		entry, err = s.commitObjectRootSerialLocked(bucket, key, manUUID, manSHA, man, check)
+		entry, err = s.commitObjectRootSerialLocked(bucket, key, manUUID, manSHA, man, check, holds...)
 		return err
 	})
 	if err != nil {
@@ -39370,7 +39389,7 @@ func (s *Store) commitObjectRootSerial(bucket, key, manUUID string, manSHA [32]b
 	return entry, nil
 }
 
-func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error) (*objectEntry, error) {
+func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA [32]byte, man manifestV1, check func(cur *objectEntry, exists bool) error, holds ...*budgetHold) (*objectEntry, error) {
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 	s.mu.Lock()
@@ -39419,6 +39438,11 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
 		VersionID:    man.VersionID,
 		Previous:     prevPayload,
 	}, manSHA)
+	budget := s.beginBudget()
+	defer budget.abort()
+	if err == nil {
+		err = budget.put(bucket, key, cur, man.TotalLength, extends, holds)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -39426,6 +39450,7 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
 	if err != nil {
 		return nil, fmt.Errorf("journal append failed: %w", err)
 	}
+	budget.apply()
 	entry := &objectEntry{
 		manifestUUID:   manUUID,
 		manifestSHA256: manSHA,
@@ -40209,13 +40234,16 @@ func (s *Store) commitPruneFrame(res *HistoryPruneResult, p journalPruneHistoryP
 	defer s.commitMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	apply, removed, err := s.planHistoryRemoval(p)
+	budget := s.beginBudget()
+	defer budget.abort()
+	apply, removed, err := s.planHistoryRemovalFor(p, budget)
 	if err != nil {
 		return err
 	}
 	if _, err := s.appendMutationFrameLocked(recordTypePruneHistory, payload); err != nil {
 		return err
 	}
+	budget.apply()
 	apply()
 	res.VersionsPruned += removed
 	// DF41: a prune removes dependents; the family's plan may now be held back by nothing.
@@ -42013,7 +42041,7 @@ func s3ErrorStatus(code string) int {
 	case "NoSuchBucket", "NoSuchKey":
 		return http.StatusNotFound
 	case "InvalidAccessKeyId", "SignatureDoesNotMatch", "AccessDenied", "RequestTimeTooSkewed",
-		"AuthorizationHeaderMalformed", "XAmzContentSHA256Mismatch":
+		"AuthorizationHeaderMalformed", "XAmzContentSHA256Mismatch", "QuotaExceeded":
 		return http.StatusForbidden
 	case "NoSuchUpload":
 		return http.StatusNotFound
@@ -42616,11 +42644,23 @@ func (b bodyReader) Read(p []byte) (int, error) {
 // request's declared checksums against the digests accumulated during
 // that same pass. Verification precedes any manifest or journal write, so
 // a payload that fails it is never visible; its chunks are unreachable.
-func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap bool, part int, tap *multipartHashTap) (ingestResult, error) {
+//
+// The body becomes the object bucket/key or, with upload, its given part. The
+// caller releases the result's budget once it has committed or given up.
+func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, bucket, key, upload string, check payloadCheck, overlap bool, part int, tap *multipartHashTap) (_ ingestResult, err error) {
 	if r.ContentLength > maxStreamedBodySize {
 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
 	}
-	release, err := srv.store.ingestSlots.acquire(r.Context())
+	hold, err := srv.store.admitBudget(r.Context(), bucket, key, r.ContentLength, upload, part, false)
+	if err != nil {
+		return ingestResult{}, err
+	}
+	defer func() {
+		if err != nil {
+			hold.release()
+		}
+	}()
+	release, err := srv.store.ingestSlots.acquireFor(r.Context(), srv.store.slotOwner(bucket, key))
 	if err != nil {
 		return ingestResult{}, err
 	}
@@ -42630,7 +42670,7 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 		return ingestResult{}, err
 	}
 	defer adm.release()
-	body := io.Reader(bodyReader{adm.wrap(http.MaxBytesReader(w, r.Body, maxStreamedBodySize))})
+	body := hold.wrap(bodyReader{adm.wrap(http.MaxBytesReader(w, r.Body, maxStreamedBodySize))}, r.ContentLength)
 	ck := check.checksumHash(true)
 	if ck != nil {
 		body = io.TeeReader(body, ck)
@@ -42647,6 +42687,7 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 		return ingestResult{}, err
 	}
 	tap.finish(&ing)
+	ing.budget = hold
 	return ing, nil
 }
 
@@ -42672,23 +42713,40 @@ func writeRequestError(w http.ResponseWriter, err error, resource string) {
 
 // slotGate bounds concurrent object-payload ingests (PutObject, UploadPart).
 // Each holds CDC, digest and pack-writer buffers of a few MiB, so this bound,
-// not the number of open connections, sets their memory. Waiters queue FIFO
-// (a channel's blocked senders are served in order) for at most wait, then
-// get 503 SlowDown, which SDKs retry with backoff; a client that goes away
-// leaves the queue. No slot is held while waiting for anything but the
-// body, so the gate cannot deadlock with maintenance or commits.
+// not the number of open connections, sets their memory. Waiters queue for at
+// most wait, then get 503 SlowDown, which SDKs retry with backoff; a client
+// that goes away leaves the queue. No slot is held while waiting for anything
+// but the body, so the gate cannot deadlock with maintenance or commits.
+//
+// Waiters queue per owner (DF186, after F51): the bucket, or the scope of a
+// budget (section 16zn). Within an owner it is first come, first served. A free
+// slot goes to the waiting owner that holds the fewest for its weight, the
+// oldest waiter on a tie, so an owner with many uploads under way cannot make
+// another's first one wait behind all of its own. With one owner this is a FIFO.
 type slotGate struct {
-	once  sync.Once
-	n     int // 0: 4 per CPU, at least 8; <0: unbounded
-	wait  time.Duration
-	slots chan struct{}
-	waits atomic.Int64 // requests that had to queue
-	shed  atomic.Int64 // requests refused after waiting
+	once   sync.Once
+	n      int // 0: 4 per CPU, at least 8; <0: unbounded
+	wait   time.Duration
+	mu     sync.Mutex
+	active int
+	held   map[string]int           // slots by owner
+	queue  map[string][]*slotWaiter // by owner, oldest first
+	policy map[string]slotPolicy    // owners with one
+	seq    uint64
+	waits  atomic.Int64 // requests that had to queue
+	shed   atomic.Int64 // requests refused after waiting
+}
+
+type slotPolicy struct{ max, reserve, weight int }
+
+type slotWaiter struct {
+	seq     uint64
+	granted chan struct{} // closed when the slot is this waiter's
 }
 
 var errSlowDown = errors.New("too many object uploads in progress; retry with backoff")
 
-func (g *slotGate) acquire(ctx context.Context) (func(), error) {
+func (g *slotGate) init() {
 	g.once.Do(func() {
 		if g.n == 0 {
 			g.n = max(8, 4*runtime.GOMAXPROCS(0))
@@ -42696,29 +42754,126 @@ func (g *slotGate) acquire(ctx context.Context) (func(), error) {
 		if g.wait == 0 {
 			g.wait = 30 * time.Second
 		}
-		if g.n > 0 {
-			g.slots = make(chan struct{}, g.n)
-		}
+		g.held, g.queue = map[string]int{}, map[string][]*slotWaiter{}
 	})
-	if g.slots == nil {
-		return func() {}, nil
+}
+
+// setPolicy takes the upload shares of a budget policy; slots already given stay with their holders.
+func (g *slotGate) setPolicy(t *budgetTable) error {
+	g.init()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	policy, reserved := map[string]slotPolicy{}, 0
+	if t != nil {
+		for _, sc := range t.scopes {
+			policy[slotScope(sc.Name)] = slotPolicy{sc.MaxUploads, sc.ReservedUploads, max(1, sc.Weight)}
+			reserved += sc.ReservedUploads
+		}
 	}
-	select {
-	case g.slots <- struct{}{}:
-		return func() { <-g.slots }, nil
-	default:
+	if g.n > 0 && reserved >= g.n {
+		return fmt.Errorf("%w: %d upload slots are reserved, the server has %d and must keep one for the rest (-max-concurrent-uploads)", errBudgetPolicy, reserved, g.n)
 	}
+	g.policy = policy
+	g.dispatch()
+	return nil
+}
+
+// free reports whether owner may take a slot now. Held: mu.
+func (g *slotGate) free(owner string) bool {
+	p, held := g.policy[owner], g.held[owner]
+	if p.max > 0 && held >= p.max {
+		return false
+	}
+	if g.n < 0 {
+		return true
+	}
+	kept := 0 // for others
+	if held >= p.reserve {
+		for o, q := range g.policy {
+			kept += max(0, q.reserve-g.held[o])
+		}
+	}
+	return g.active+kept < g.n
+}
+
+func (g *slotGate) acquire(ctx context.Context) (func(), error) { return g.acquireFor(ctx, "") }
+
+func (g *slotGate) acquireFor(ctx context.Context, owner string) (func(), error) {
+	g.init()
+	release := sync.OnceFunc(func() {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		g.active--
+		if g.held[owner]--; g.held[owner] == 0 {
+			delete(g.held, owner)
+		}
+		g.dispatch()
+	})
+	g.mu.Lock()
+	// Whoever waits could not take a slot when the last one became free.
+	if len(g.queue[owner]) == 0 && g.free(owner) {
+		g.active++
+		g.held[owner]++
+		g.mu.Unlock()
+		return release, nil
+	}
+	g.seq++
+	w := &slotWaiter{seq: g.seq, granted: make(chan struct{})}
+	g.queue[owner] = append(g.queue[owner], w)
+	g.mu.Unlock()
 	g.waits.Add(1)
 	t := time.NewTimer(g.wait)
 	defer t.Stop()
 	select {
-	case g.slots <- struct{}{}:
-		return func() { <-g.slots }, nil
+	case <-w.granted:
+		return release, nil
 	case <-t.C:
 	case <-ctx.Done():
 	}
+	g.mu.Lock()
+	q := g.queue[owner]
+	i := slices.Index(q, w)
+	if i >= 0 {
+		if q = slices.Delete(q, i, i+1); len(q) == 0 {
+			delete(g.queue, owner)
+		} else {
+			g.queue[owner] = q
+		}
+	}
+	g.mu.Unlock()
+	if i < 0 {
+		release() // granted as the wait ended: pass it on
+	}
 	g.shed.Add(1)
 	return nil, errSlowDown
+}
+
+// dispatch gives free slots to waiters until none may take one. Held: mu.
+func (g *slotGate) dispatch() {
+	for {
+		next, share, found := "", 0.0, false
+		for o, q := range g.queue {
+			if !g.free(o) {
+				continue
+			}
+			v := float64(g.held[o]) / float64(max(1, g.policy[o].weight))
+			if !found || v < share || v == share && q[0].seq < g.queue[next][0].seq {
+				next, share, found = o, v, true
+			}
+		}
+		if !found {
+			return
+		}
+		q := g.queue[next]
+		if len(q) == 1 {
+			delete(g.queue, next)
+		} else {
+			g.queue[next] = q[1:]
+		}
+		g.active++
+		g.held[next]++
+		close(q[0].granted)
+	}
 }
 
 // writeInternalError renders a store failure: out of space is 507
@@ -42731,6 +42886,11 @@ func writeInternalError(w http.ResponseWriter, err error, resource string) {
 	}
 	if errors.Is(err, errSlowDown) {
 		writeS3Error(w, "SlowDown", err.Error(), resource)
+		return
+	}
+	if be := (*budgetError)(nil); errors.As(err, &be) {
+		code, _ := be.code()
+		writeS3Error(w, code, be.Error(), resource)
 		return
 	}
 	if code := operationErrorCode(err); code != "" {
@@ -43072,6 +43232,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3PoolPath && r.Method == http.MethodPost {
 		srv.handlePool(w, r, check)
+		return
+	}
+	if rawPath == zeros3BudgetsPath && r.Method == http.MethodGet {
+		srv.handleBudgets(w)
 		return
 	}
 	if rawPath == zeros3GocachePath {
@@ -43549,12 +43713,13 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
-	ing, err := srv.ingestRequestBody(w, r, check, true, 0, nil)
+	ing, err := srv.ingestRequestBody(w, r, bucket, key, "", check, true, 0, nil)
 	if err != nil {
 		op.header(w, err)
 		writeRequestError(w, err, resource)
 		return
 	}
+	defer ing.budget.release()
 	entry, err := srv.store.commitIngestedOp(bucket, key, ing, contentType, metadata, cond, op)
 	if err == nil {
 		op.done(true)
@@ -43963,6 +44128,7 @@ type appendRequest struct {
 	contentType string
 	metadata    map[string]string
 	staged      func() // gives up the ingest slot once the body is in memory (may be nil)
+	budget      *budgetHold
 }
 
 func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bucket, key string, check payloadCheck, cond putCondition, offText []string) {
@@ -44059,7 +44225,13 @@ func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req append
 			return nil, err
 		}
 	}
-	release, err := s.ingestSlots.acquire(r.Context())
+	hold, err := s.admitBudget(r.Context(), req.bucket, req.key, req.size, "", 0, true)
+	if err != nil {
+		return nil, err
+	}
+	defer hold.release()
+	req.budget = hold
+	release, err := s.ingestSlots.acquireFor(r.Context(), s.slotOwner(req.bucket, req.key))
 	if err != nil {
 		return nil, err
 	}
@@ -44071,7 +44243,7 @@ func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req append
 	}
 	defer adm.release()
 	req.staged = release
-	return s.appendObject(req, bodyReader{adm.wrap(body)})
+	return s.appendObject(req, hold.wrap(bodyReader{adm.wrap(body)}, req.size))
 }
 
 // small reports whether the body is appended from memory.
@@ -44326,7 +44498,11 @@ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*ap
 	man.resume = digestResumeOf(st.sha, st.md5, open)
 	man = s.pageManifest(man)
 	st.stable = len(man.Chunks) - open
-	entry, _, err := s.publish(publicationIntent{bucket: first.bucket, key: first.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
+	holds := make([]*budgetHold, len(members))
+	for i, m := range members {
+		holds[i] = m.req.budget
+	}
+	entry, _, err := s.publish(publicationIntent{bucket: first.bucket, key: first.key, man: man, ingested: &ing, holds: holds, check: func(now *objectEntry, exists bool) error {
 		if exists != (cur != nil) || exists && now.manifestSHA256 != baseSHA {
 			return errInvalidWriteOffset
 		}
@@ -47334,9 +47510,15 @@ func (s *Store) createMultipartUpload(bucket, key, contentType string, metadata 
 	if err != nil {
 		return "", err
 	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	if err := budget.plan(bucket, key, budgetVec{budObjects: 1}, false, nil, false); err != nil {
+		return "", err
+	}
 	if _, err := s.appendMutationFrameLocked(recordTypeCreateMultipartUpload, payload); err != nil {
 		return "", err
 	}
+	budget.apply()
 	flatMetadata := map[string]string{}
 	for _, kv := range md {
 		flatMetadata[kv.Key] = kv.Value
@@ -47841,7 +48023,7 @@ func (s *Store) commitPart(bucket, key, uploadID string, partNumber int, ing ing
 			partNumber: partNumber, size: ing.size, etag: etag, chunks: ing.chunks, pages: record.Pages,
 			proof: ing.partProof, state: ing.partState, uploadedAt: uploadedAt,
 			formatCuts: ing.formatCuts, noted: ing.noted,
-		}, payload)
+		}, payload, ing.budget)
 	})
 	if err != nil {
 		return "", err
@@ -47851,7 +48033,7 @@ func (s *Store) commitPart(bucket, key, uploadID string, partNumber int, ing ing
 	return etag, nil
 }
 
-func (s *Store) commitPartRecord(bucket, key, uploadID string, part *multipartPart, payload []byte) error {
+func (s *Store) commitPartRecord(bucket, key, uploadID string, part *multipartPart, payload []byte, hold *budgetHold) error {
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 	s.mu.Lock()
@@ -47860,9 +48042,19 @@ func (s *Store) commitPartRecord(bucket, key, uploadID string, part *multipartPa
 	if err != nil {
 		return err
 	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	n := part.size
+	if old := up.parts[part.partNumber]; old != nil {
+		n -= old.size
+	}
+	if err := budget.plan(bucket, key, budgetVec{budBytes: n, budRetained: n, budStaged: n, budUnique: part.size}, n < part.size, []*budgetHold{hold}, false); err != nil {
+		return err
+	}
 	if _, err := s.appendMutationFrameLocked(recordTypeUploadPart, payload); err != nil {
 		return err
 	}
+	budget.apply()
 	up.parts[part.partNumber] = part
 	if pf := up.prefix; pf != nil && part.partNumber <= len(pf.parts) {
 		// A hashed part was replaced: the chain continues from its predecessor.
@@ -47959,16 +48151,22 @@ func (s *Store) abortMultipartUpload(bucket, key, uploadID string) error {
 	defer s.commitMu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, err := s.lookupUploadLocked(bucket, key, uploadID); err != nil {
+	up, err := s.lookupUploadLocked(bucket, key, uploadID)
+	if err != nil {
 		return err
 	}
 	payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: uploadID})
 	if err != nil {
 		return err
 	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	n := up.staged()
+	budget.plan(bucket, key, budgetVec{budBytes: -n, budObjects: -1, budRetained: -n, budStaged: -n}, true, nil, true)
 	if _, err := s.appendMutationFrameLocked(recordTypeAbortMultipartUpload, payload); err != nil {
 		return err
 	}
+	budget.apply()
 	delete(s.uploads, uploadID)
 	s.nsMetadataDebtApplied()
 	return nil
@@ -48894,7 +49092,8 @@ func (s *Store) commitMultipartRoot(bucket, key, uploadID, manUUID string, manSH
 	// commitObjectRoot re-checks bucket existence: a concurrent Abort or a
 	// second, racing Complete may have already retired this upload while
 	// the (unlocked) re-chunking work above was running.
-	if _, err := s.lookupUploadLocked(bucket, key, uploadID); err != nil {
+	up, err := s.lookupUploadLocked(bucket, key, uploadID)
+	if err != nil {
 		return nil, err
 	}
 	if _, ok := s.buckets[bucket]; !ok {
@@ -48925,10 +49124,21 @@ func (s *Store) commitMultipartRoot(bucket, key, uploadID, manUUID string, manSH
 	if err != nil {
 		return nil, err
 	}
+	// The parts have the room already; the object's chunks are new to the bound of unique bytes.
+	n := up.staged()
+	d := budgetVec{budBytes: man.TotalLength - n, budRetained: man.TotalLength - n, budStaged: -n, budUnique: man.TotalLength}
+	if prev != nil {
+		d[budBytes] -= prev.size
+		d[budObjects] = -1
+	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	budget.plan(bucket, key, d, true, nil, true)
 	seq, err := s.appendMutationFrameLocked(recordTypeCompleteMultipartUploadV2, payload)
 	if err != nil {
 		return nil, fmt.Errorf("journal append failed: %w", err)
 	}
+	budget.apply()
 	entry := &objectEntry{
 		manifestUUID: manUUID, manifestSHA256: manSHA,
 		size: man.TotalLength, etag: man.ETag, contentType: man.ContentType, seq: seq,
@@ -49097,11 +49307,12 @@ func (srv *Server) handleUploadPart(w http.ResponseWriter, r *http.Request, buck
 	}
 
 	tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
-	ing, err := srv.ingestRequestBody(w, r, check, false, partNumber, tap)
+	ing, err := srv.ingestRequestBody(w, r, bucket, key, uploadID, check, false, partNumber, tap)
 	if err != nil {
 		writeRequestError(w, err, "/"+bucket+"/"+key)
 		return
 	}
+	defer ing.budget.release()
 	etag, err := srv.store.commitPart(bucket, key, uploadID, partNumber, ing)
 	if err != nil {
 		writeMultipartError(w, err, "/"+bucket+"/"+key)
@@ -49188,6 +49399,12 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		writeS3Error(w, "EntityTooLarge", "copy part exceeds 5 GiB", resource)
 		return
 	}
+	hold, err := srv.store.admitBudget(r.Context(), bucket, key, rng.end-rng.start+1, uploadID, partNumber, false)
+	if err != nil {
+		writeInternalError(w, err, resource)
+		return
+	}
+	defer hold.release()
 	var ing ingestResult
 	var adopted bool
 	if rng.start == 0 && rng.end == entry.size-1 {
@@ -49207,6 +49424,7 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		}
 		tap.finish(&ing)
 	}
+	ing.budget = hold
 	etag, err := srv.store.commitPart(bucket, key, uploadID, partNumber, ing)
 	if err != nil {
 		writeMultipartError(w, err, resource)
@@ -53315,6 +53533,9 @@ type reachOpts struct {
 	// when its manifest could not be read, did not match the recorded digest or
 	// is structurally invalid.
 	cur func(bucket, key string, size int64, m *reachManifest, why string)
+	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
+	// not about list nodes, and not about the bodies and bases that serve the content (section 16zn).
+	content func(bucket, key string, sum [32]byte, n int64)
 	// keepManifests retains the decoded manifest of every live root in the result
 	// (deep verification checks whole objects from them).
 	keepManifests bool
@@ -53445,7 +53666,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// count the same ones by their nodes. Of a leaf that several catalogs share the rows are taken once, unless
 	// the caller is told each root or counts them by snapshot.
 	vols := s.captureVolumes(nil)
-	each := obs != nil || o.graph != nil && o.graph.g.tiers != nil
+	each := obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil
 	if o.graph != nil {
 		o.graph.g.leaves = !each
 	}
@@ -53555,7 +53776,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 
 	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
 	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
-	if o.expand || deep || obs != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
+	if o.expand || deep || obs != nil || o.content != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
 		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, vols, true)
 		return out, nil
 	}
@@ -53711,11 +53932,15 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 						subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
 						valid := p.chunks[:0:0]
 						for i, c := range p.chunks {
-							if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
+							d, herr := decodeHexSHA256(c.SHA256)
+							if herr != nil {
 								res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
 								continue
 							}
 							valid = append(valid, c)
+							if o.content != nil {
+								o.content(up.bucket, up.key, d, c.Length)
+							}
 						}
 						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
@@ -53778,6 +54003,13 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				o.memo.keep(st.sha, v, &res)
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
+				}
+				if o.content != nil {
+					prev := int64(0)
+					for i, end := range v.ends {
+						o.content(st.bucket, st.key, [32]byte(v.sums[i*32:i*32+32]), end-prev)
+						prev = end
+					}
 				}
 				res.ReferencedManifests[st.uuid] = true
 				res.ManifestSHA[st.uuid] = st.sha
@@ -61953,6 +62185,7 @@ func (r *MaintReport) filesDeleted() int {
 // ---- the pass -------------------------------------------------------------
 
 const (
+	hookMaintPruned           = "maint-pruned" // a pass has pruned history, its mark is not taken
 	hookMaintMarked           = "maint-marked"
 	hookMaintReconciled       = "maint-reconciled"
 	hookMaintCarried          = "maint-carried"
@@ -66256,12 +66489,19 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	r.mu.Lock()
 	r.running = true
 	r.mu.Unlock()
+	_, planned := r.s.journalEnd()
 	if r.keepLast >= 0 {
 		r.s.maintPruneHistory(r.keepLast)
+		fireTestHook(hookMaintPruned)
 	}
 	opt := r.opt
 	opt.reuse = scheduled
 	rep, err := r.s.maintainOnline(ctx, opt)
+	if r.keepLast >= 0 && rep.MarkSeq != planned {
+		// Versions retired after the prune was planned are due. The next write would lead to them, but with every
+		// writer at its budget (section 16zn) there is none before they go.
+		r.s.maintIdleAt.Store(nil)
+	}
 	if q := r.sched; q != nil && err == nil {
 		q.removed(&rep)
 		q.release(func(sha [32]byte) (bool, error) {
@@ -85339,6 +85579,7 @@ func (srv *Server) commitSyncManifest(w http.ResponseWriter, req syncCommitReque
 			writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
 		case errors.Is(err, errSyncConflict):
 			writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
+		case writeSyncBudgetError(w, err):
 		default:
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 		}
@@ -85958,6 +86199,7 @@ func (srv *Server) nsSettle(req nsBatchRequest, e *nsEntry, r *rootCommitReq, ou
 				writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
 			case errors.Is(err, errSyncConflict):
 				writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "destination changed since sync began")
+			case writeSyncBudgetError(w, err):
 			default:
 				writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			}
@@ -97029,6 +97271,7 @@ func (s *Store) deleteSnapshot(id string) error {
 	s.offloadRootsEpoch.Add(1)
 	s.snapMemoForget(id)
 	s.maintTouch()
+	s.budgets.Load().rootsGone()
 	return syncDir(filepath.Join(s.root, "snapshots"))
 }
 
@@ -106267,7 +106510,8 @@ func runServe(args []string) {
 	multipartPages := fs.Bool("multipart-pages", false, "write immutable multipart chunk-list pages outside opt-in J2 groups (research)")
 	multipartAdopt := fs.Bool("multipart-adopt", false, "retain multipart SHA frontier evidence and adopt verified chunk lists (research)")
 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
-	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait in order up to 30 s, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
+	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait up to 30 s, scopes and buckets in turn, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
+	budgetFile := fs.String("budgets", "", "limit what scopes of the namespace may hold and their share of upload slots, by this policy file (see `zeros3 budgets`); a changed file is put in force within about a second of use")
 	var mounts serveMounts
 	fs.Func("mount", "show a file tree or snapshot of this store read-only on a directory while serving: DIR=SOURCE, with SOURCE as for `zeros3 mount`; repeatable (Linux)", mounts.flag(false))
 	fs.Func("mount-rw", "as -mount, for changing a file tree: DIR=tree:ID", mounts.flag(true))
@@ -106415,6 +106659,11 @@ func runServe(args []string) {
 			store.space.floor = reserveFree << 20
 		}
 		store.ingestSlots.n = *maxIngest
+		if *budgetFile != "" {
+			if err := store.loadBudgets(*budgetFile); err != nil {
+				return nil, fmt.Errorf("serve: -budgets: %w", err)
+			}
+		}
 		if *bgYield != "off" {
 			store.backgroundYield = *bgYield
 		}
@@ -196462,6 +196711,9 @@ var volErrorCodes = []struct {
 }
 
 func writeVolumeError(w http.ResponseWriter, err error) {
+	if writeSyncBudgetError(w, err) {
+		return
+	}
 	status, code := http.StatusInternalServerError, "InternalError"
 	for _, c := range volErrorCodes {
 		if errors.Is(err, c.err) {
@@ -208868,12 +209120,8 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 			return res, fmt.Errorf("source %d: %w", i, err)
 		}
 	}
-	release, err := s.ingestSlots.acquire(ctx)
-	if err != nil {
-		return res, err
-	}
-	defer release()
 	var src io.Reader
+	size := int64(-1) // of the result, if it is known before it is read
 	rd := &composeReader{ctx: ctx}
 	defer rd.close()
 	opt := ingestOptions{overlapFlush: true}
@@ -208892,7 +209140,8 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 		// Its size is known once it ends. A short one is ingested as a body of that size, a longer one into packs.
 		head := make([]byte, appendBufferedBytes)
 		n, rerr := io.ReadFull(pr, head)
-		if src, opt.size = bytes.NewReader(head[:n]), int64(n); rerr == nil {
+		if src, opt.size, size = bytes.NewReader(head[:n]), int64(n), int64(n); rerr == nil {
+			size = -1
 			src, opt.size = io.LimitReader(io.MultiReader(src, pr), maxStreamedBodySize+1), max(in[0].hint, int64(directPackTarget))
 		} else if rerr != io.EOF && rerr != io.ErrUnexpectedEOF {
 			return res, rerr
@@ -208907,17 +209156,29 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 		if req.Size != nil && *req.Size != opt.size {
 			return res, fmt.Errorf("%w: %d bytes", errComposeSum, opt.size)
 		}
+		size = opt.size
 		res.Pieces, src, opt.known = len(rd.pieces), rd, rd.known
 	}
+	hold, err := s.admitBudget(ctx, req.Bucket, req.Key, size, "", 0, false)
+	if err != nil {
+		return res, err
+	}
+	defer hold.release()
+	release, err := s.ingestSlots.acquireFor(ctx, s.slotOwner(req.Bucket, req.Key))
+	if err != nil {
+		return res, err
+	}
+	defer release()
 	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
 	if err != nil {
 		return res, err
 	}
 	defer adm.release()
-	ing, err := s.ingestStream(src, true, opt)
+	ing, err := s.ingestStream(hold.wrap(src, size), true, opt)
 	if err != nil {
 		return res, err
 	}
+	ing.budget = hold
 	switch {
 	case ing.size > maxStreamedBodySize:
 		err = &http.MaxBytesError{Limit: maxStreamedBodySize}
@@ -227962,6 +228223,1187 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 }
 
 // =============================================================================
+// 16zn. Budgets: what a scope of the namespace may hold and use (`serve
+// -budgets FILE`, `zeros3 budgets`, DF186)
+//
+// The operator names scopes, sets of buckets and prefixes, and gives each limits
+// on what it keeps and a share of the upload slots. A key belongs to at most
+// one scope, the longest member that matches it; keys outside every scope, and
+// servers without the flag, are not limited.
+//
+// Usage is never stored. It is a function of the namespace, taken from one
+// consistent view when the policy is attached, and then follows every commit
+// inside the commit's own critical section. So it is exact after a restart, a
+// crash or a restore, there is no counter to repair, and no format changes.
+//
+//	max_bytes           visible objects, and the parts of open multipart uploads
+//	max_objects         visible objects, and open multipart uploads
+//	max_retained_bytes  max_bytes' sum and every retained version: what a prune gives back
+//	max_staged_bytes    the parts of open multipart uploads alone
+//	max_unique_bytes    distinct chunk bytes that the scope's roots reach: visible, retained, snapshots, parts
+//
+// The first four are the sizes that clients see, whatever is shared below them.
+// The last is what the scope would hold in a store of its own, before
+// compression. Neither depends on what other scopes hold. Manifests, journal,
+// packs' own bytes, garbage and typed roots (volumes, file trees, streams) are
+// shared overhead: reported by `stats`, charged to nobody.
+//
+// Reservations. A body is admitted before it is read, and holds its declared
+// size against the limits until it is committed or fails; a body of unknown
+// size takes more as it arrives. Its commit turns the hold into usage in one
+// step. So usage and holds together never pass a limit, and an admitted upload
+// is not refused at its commit because of others. A completed multipart upload
+// needs no room: its parts have it. Everything else that makes roots (copy,
+// restore, sync, compose) is checked at the commit, where nothing is written yet.
+//
+// Refusals. 403 QuotaExceeded: what is committed leaves no room, so the
+// request cannot succeed until something is deleted, aborted or pruned, or the
+// limit is raised. 503 SlowDown: only uploads in progress, or an outdated
+// measurement, are in the way; clients retry. Nothing that does not grow a
+// scope is ever refused, also above a limit that was lowered. A budget decides
+// only about new requests: it deletes, prunes and collects nothing.
+//
+// Unique bytes need a scan. Between two scans the usage is the last result and
+// all bytes committed since: not below the truth, since sharing only makes it
+// less (but for the open chunk of an object that is appended to while something
+// else keeps its earlier state). A request that this bound has no room for starts a scan and waits for
+// it (budgetMeasureWait). Scans take at most a tenth of the time.
+//
+// Upload slots (section 10, slotGate) go to the waiting scope that holds the
+// fewest for its weight. max_uploads caps a scope, reserved_uploads keeps
+// slots free for it. A bucket outside every scope counts as a scope of its own.
+// =============================================================================
+
+const (
+	zeros3BudgetsPath = "/_zeros3/v1/budgets"
+	budgetVersion     = 1
+
+	hookBudgetAttach   = "budget-attach"   // usage is followed, the namespace not yet summed
+	hookBudgetMeasured = "budget-measured" // a scan is over, its result not yet in force
+)
+
+// The limited kinds.
+const (
+	budBytes = iota
+	budObjects
+	budRetained
+	budStaged
+	budUnique
+	budN
+)
+
+var (
+	budgetNames = [budN]string{"max_bytes", "max_objects", "max_retained_bytes", "max_staged_bytes", "max_unique_bytes"}
+
+	// Variables for tests.
+	budgetMeasureWait = 30 * time.Second
+	budgetMeasureDuty = 9 // a scan starts no sooner than this many times the last one's duration after it
+	budgetFilePoll    = time.Second
+)
+
+// budgetVec is an amount of every limited kind.
+type budgetVec [budN]int64
+
+func (v *budgetVec) add(o budgetVec) {
+	for i := range v {
+		v[i] += o[i]
+	}
+}
+
+func (v *budgetVec) sub(o budgetVec) {
+	for i := range v {
+		v[i] -= o[i]
+	}
+}
+
+// BudgetSize is a number, in JSON also a string with a unit: "750MiB", "1.5TiB", "20GB".
+type BudgetSize int64
+
+func (z *BudgetSize) UnmarshalJSON(b []byte) error {
+	var text string
+	if json.Unmarshal(b, &text) != nil {
+		n, err := strconv.ParseInt(string(b), 10, 64)
+		if err != nil || n < 0 {
+			return fmt.Errorf("%s is not a non-negative integer or a size such as \"10GiB\"", b)
+		}
+		*z = BudgetSize(n)
+		return nil
+	}
+	at := strings.IndexFunc(text, func(r rune) bool { return r != '.' && (r < '0' || r > '9') })
+	if at < 0 {
+		at = len(text)
+	}
+	units := map[string]float64{"": 1, "B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12, "PB": 1e15,
+		"KiB": 1 << 10, "MiB": 1 << 20, "GiB": 1 << 30, "TiB": 1 << 40, "PiB": 1 << 50}
+	n, err := strconv.ParseFloat(text[:at], 64)
+	u, ok := units[strings.TrimSpace(text[at:])]
+	if err != nil || !ok || n*u >= math.MaxInt64 {
+		return fmt.Errorf("%q is not a size such as \"10GiB\"", text)
+	}
+	*z = BudgetSize(n * u)
+	return nil
+}
+
+// BudgetScope is one scope of a policy. A limit that is absent does not apply; 0 lets nothing grow.
+type BudgetScope struct {
+	Name             string      `json:"name"`
+	Members          []string    `json:"members"` // "bucket", "bucket/prefix", or "*" for what no other scope names
+	MaxBytes         *BudgetSize `json:"max_bytes,omitempty"`
+	MaxObjects       *BudgetSize `json:"max_objects,omitempty"`
+	MaxRetainedBytes *BudgetSize `json:"max_retained_bytes,omitempty"`
+	MaxStagedBytes   *BudgetSize `json:"max_staged_bytes,omitempty"`
+	MaxUniqueBytes   *BudgetSize `json:"max_unique_bytes,omitempty"`
+	MaxUploads       int         `json:"max_uploads,omitempty"`      // upload slots it may hold, 0: any
+	ReservedUploads  int         `json:"reserved_uploads,omitempty"` // upload slots nobody else gets
+	Weight           int         `json:"weight,omitempty"`           // its share when scopes wait for slots, 0: 1
+}
+
+func (c *BudgetScope) limits() (max budgetVec) {
+	for i, p := range [budN]*BudgetSize{c.MaxBytes, c.MaxObjects, c.MaxRetainedBytes, c.MaxStagedBytes, c.MaxUniqueBytes} {
+		if max[i] = -1; p != nil {
+			max[i] = int64(*p)
+		}
+	}
+	return max
+}
+
+// BudgetPolicy is the file that `serve -budgets` names.
+type BudgetPolicy struct {
+	Version int           `json:"version"`
+	Scopes  []BudgetScope `json:"scopes"`
+}
+
+var errBudgetPolicy = errors.New("budgets: invalid policy")
+
+func parseBudgetPolicy(data []byte) (p BudgetPolicy, err error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields() // a misspelt limit must not be no limit
+	if err = dec.Decode(&p); err == nil && dec.More() {
+		err = errors.New("trailing data")
+	}
+	if err != nil {
+		return p, fmt.Errorf("%w: %v", errBudgetPolicy, err)
+	}
+	if p.Version != budgetVersion {
+		return p, fmt.Errorf("%w: version %d (this build reads %d)", errBudgetPolicy, p.Version, budgetVersion)
+	}
+	names, members := map[string]bool{}, map[string]string{}
+	for _, c := range p.Scopes {
+		if c.Name == "" || len(c.Name) > 64 || strings.ContainsFunc(c.Name, unicode.IsControl) || names[c.Name] {
+			return p, fmt.Errorf("%w: scope name %q is empty, too long or used twice", errBudgetPolicy, c.Name)
+		}
+		names[c.Name] = true
+		if len(c.Members) == 0 {
+			return p, fmt.Errorf("%w: scope %q has no members", errBudgetPolicy, c.Name)
+		}
+		for _, m := range c.Members {
+			bucket, _, _ := strings.Cut(m, "/")
+			if bucket == "" || strings.Contains(m, "\x00") || strings.Contains(bucket, "*") && m != "*" {
+				return p, fmt.Errorf("%w: scope %q: member %q is not a bucket, bucket/prefix or *", errBudgetPolicy, c.Name, m)
+			}
+			if m == bucket+"/" {
+				m = bucket // the same keys
+			}
+			if other, dup := members[m]; dup {
+				return p, fmt.Errorf("%w: member %q is in scopes %q and %q", errBudgetPolicy, m, other, c.Name)
+			}
+			members[m] = c.Name
+		}
+		if c.MaxUploads < 0 || c.ReservedUploads < 0 || c.Weight < 0 || c.MaxUploads > 0 && c.ReservedUploads > c.MaxUploads {
+			return p, fmt.Errorf("%w: scope %q: max_uploads, reserved_uploads and weight must not be negative, nor more reserved than allowed", errBudgetPolicy, c.Name)
+		}
+	}
+	return p, nil
+}
+
+// budgetError refuses a request. Its text says all that an operator or client can act on.
+type budgetError struct {
+	scope, limit          string
+	max, used, held, need int64
+	soft                  bool // room may come without a delete: retry
+	why                   string
+}
+
+func (e *budgetError) Error() string {
+	t := fmt.Sprintf("scope %q: %s %d leaves no room for %d more: %d committed, %d reserved by uploads in progress", e.scope, e.limit, e.max, e.need, e.used, e.held)
+	if e.why != "" {
+		t += "; " + e.why
+	}
+	return t
+}
+
+func (e *budgetError) code() (string, int) {
+	if e.soft {
+		return "SlowDown", http.StatusServiceUnavailable
+	}
+	return "QuotaExceeded", http.StatusForbidden
+}
+
+// writeSyncBudgetError answers a native request that a budget refused, and reports whether err is that.
+func writeSyncBudgetError(w http.ResponseWriter, err error) bool {
+	var be *budgetError
+	if !errors.As(err, &be) {
+		return false
+	}
+	code, status := be.code()
+	writeSyncError(w, status, code, be.Error())
+	return true
+}
+
+// budgetScopeUse is a scope with its account. Guarded by budgets.mu.
+type budgetScopeUse struct {
+	BudgetScope
+	max  budgetVec // -1: no limit
+	used budgetVec
+	held budgetVec // by admitted uploads, and commits between their check and their journal frame
+
+	refused  [budN]int64
+	deferred int64 // answers SlowDown
+
+	// Unique bytes: used[budUnique] is measured plus since. shrunk: a root may have gone since, so that
+	// measured is no lower bound any more. The next* fields collect for the scan under way.
+	measured, since int64
+	shrunk, valid   bool
+	nextSince       int64
+	nextShrunk      bool
+	at              time.Time
+}
+
+// rootsGone notes that a snapshot was deleted: its scope may reach less than was measured.
+func (b *budgets) rootsGone() {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, t := range []*budgetTable{b.cur, b.next} {
+		if t != nil {
+			for _, sc := range t.scopes {
+				sc.charge(budgetVec{}, true)
+			}
+		}
+	}
+}
+
+func (sc *budgetScopeUse) charge(d budgetVec, shrunk bool) {
+	sc.used.add(d)
+	sc.since += d[budUnique]
+	sc.nextSince += d[budUnique]
+	sc.shrunk, sc.nextShrunk = sc.shrunk || shrunk, sc.nextShrunk || shrunk
+}
+
+// refuse reports the limit that has no room for v more; own is what the request holds already. measure: a scan may
+// find room.
+func (sc *budgetScopeUse) refuse(v, own budgetVec) (e *budgetError, measure bool) {
+	for i, need := range v {
+		if need <= 0 || sc.max[i] < 0 || i != budUnique && sc.used[i]+sc.held[i]+need <= sc.max[i] {
+			continue
+		}
+		room := sc.max[i] - need - own[i] // for what others have
+		x := &budgetError{scope: sc.Name, limit: budgetNames[i], max: sc.max[i], used: sc.used[i], held: sc.held[i] - own[i], need: need + own[i]}
+		scan := false
+		switch {
+		case i != budUnique || room < 0:
+			x.soft = sc.used[i] <= room && room >= 0
+		case !sc.valid:
+			x.used, x.soft, x.why, scan = 0, true, "not measured yet", true
+		case sc.used[i]+sc.held[i]+need <= sc.max[i]:
+			continue
+		case sc.shrunk || sc.since > 0 && sc.measured <= room:
+			// The bound leaves no room, but the scope may hold less by now.
+			x.soft, x.why, scan = true, fmt.Sprintf("%d of the committed bytes came after the last measurement", sc.since), true
+		default:
+			x.soft = sc.used[i] <= room
+		}
+		if !x.soft {
+			return x, false
+		}
+		if e == nil || measure && !scan {
+			e, measure = x, scan
+		}
+	}
+	return e, measure
+}
+
+type budgetRule struct {
+	prefix string
+	sc     *budgetScopeUse
+}
+
+// budgetTable is an attached policy.
+type budgetTable struct {
+	scopes []*budgetScopeUse
+	rules  map[string][]budgetRule // by bucket, longest prefix first
+	rest   *budgetScopeUse
+	unique bool
+}
+
+func newBudgetTable(p BudgetPolicy) *budgetTable {
+	t := &budgetTable{rules: map[string][]budgetRule{}}
+	for _, c := range p.Scopes {
+		sc := &budgetScopeUse{BudgetScope: c, max: c.limits()}
+		t.scopes = append(t.scopes, sc)
+		t.unique = t.unique || sc.max[budUnique] >= 0
+		for _, m := range c.Members {
+			if m == "*" {
+				t.rest = sc
+				continue
+			}
+			bucket, prefix, _ := strings.Cut(m, "/")
+			t.rules[bucket] = append(t.rules[bucket], budgetRule{prefix, sc})
+		}
+	}
+	for _, r := range t.rules {
+		slices.SortFunc(r, func(a, b budgetRule) int { return cmp.Compare(len(b.prefix), len(a.prefix)) })
+	}
+	return t
+}
+
+func (t *budgetTable) of(bucket, key string) *budgetScopeUse {
+	if t == nil {
+		return nil
+	}
+	for _, r := range t.rules[bucket] {
+		if strings.HasPrefix(key, r.prefix) {
+			return r.sc
+		}
+	}
+	return t.rest
+}
+
+// sameScopes reports whether o divides the namespace as t does, so that usage carries over.
+func (t *budgetTable) sameScopes(o *budgetTable) bool {
+	return t != nil && slices.EqualFunc(t.scopes, o.scopes, func(a, b *budgetScopeUse) bool {
+		return a.Name == b.Name && slices.Equal(a.Members, b.Members)
+	})
+}
+
+// budgets is the policy of an open store. Lock order: Store.commitMu, Store.mu, budgets.mu.
+type budgets struct {
+	s    *Store
+	path string
+
+	load    sync.Mutex // one attach at a time
+	polled  atomic.Int64
+	polling atomic.Bool
+
+	mu       sync.Mutex
+	cur      *budgetTable // decides
+	next     *budgetTable // being attached: collects only
+	ident    fileIdent    // of the file last read
+	fileErr  string       // why it is not in force
+	holds    map[*budgetHold]struct{}
+	scan     chan struct{} // closed when the scan under way, or due, is over
+	scanErr  string
+	scanEnd  time.Time
+	scanDue  time.Time // of the one under way or due
+	scanTook time.Duration
+	scans    int64
+	wake     chan struct{} // closed by stop
+	stopped  bool
+	wg       sync.WaitGroup
+}
+
+// attachBudgets puts p in force. Commits wait only while views are taken, not while they are summed;
+// until then the policy before decides.
+func (s *Store) attachBudgets(p BudgetPolicy) error {
+	b := s.budgets.Load()
+	if b == nil {
+		b = &budgets{s: s, holds: map[*budgetHold]struct{}{}, wake: make(chan struct{})}
+		if !s.budgets.CompareAndSwap(nil, b) {
+			b = s.budgets.Load()
+		}
+	}
+	b.load.Lock()
+	defer b.load.Unlock()
+	t := newBudgetTable(p)
+	if err := s.ingestSlots.setPolicy(t); err != nil {
+		return err
+	}
+	b.mu.Lock()
+	if b.cur.sameScopes(t) {
+		for i, sc := range t.scopes { // only limits changed: the accounts stay, with the scan that may be under way
+			old := b.cur.scopes[i]
+			old.BudgetScope, old.max = sc.BudgetScope, sc.max
+		}
+		b.cur.unique = t.unique
+		b.mu.Unlock()
+		b.measureSoon()
+		return nil
+	}
+	b.mu.Unlock()
+	if err := b.sum(t); err != nil {
+		b.mu.Lock()
+		b.next = nil
+		old := b.cur
+		b.mu.Unlock()
+		s.ingestSlots.setPolicy(old)
+		return err
+	}
+	b.measureSoon()
+	return nil
+}
+
+// sum fills t from the namespace and puts it in force.
+func (b *budgets) sum(t *budgetTable) error {
+	s := b.s
+	objs, hist, release, err := func() (objs *nsView[*objectEntry], hist *nsView[[]*historyVersionEntry], release func(), err error) {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		objs, relObjs, err := s.nsObjectView("")
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		hist, relHist, err := s.nsHistoryView("")
+		if err != nil {
+			relObjs()
+			return nil, nil, nil, err
+		}
+		for _, up := range s.uploads {
+			if sc := t.of(up.bucket, up.key); sc != nil {
+				n := up.staged()
+				sc.used.add(budgetVec{budBytes: n, budObjects: 1, budRetained: n, budStaged: n})
+			}
+		}
+		b.mu.Lock()
+		b.next = t // from here on every commit is added
+		b.mu.Unlock()
+		return objs, hist, func() { relObjs(); relHist() }, nil
+	}()
+	if err != nil {
+		return err
+	}
+	defer release()
+	fireTestHook(hookBudgetAttach)
+	sums := map[*budgetScopeUse]*budgetVec{}
+	add := func(ck []byte, v budgetVec) {
+		bucket, key, _ := strings.Cut(string(ck), "\x00")
+		if sc := t.of(bucket, key); sc != nil {
+			if sums[sc] == nil {
+				sums[sc] = new(budgetVec)
+			}
+			sums[sc].add(v)
+		}
+	}
+	for objs.next() {
+		e, err := objs.value()
+		if err != nil {
+			return s.nsFailed(err)
+		}
+		add(objs.key, budgetVec{budBytes: e.size, budObjects: 1, budRetained: e.size})
+	}
+	if objs.err != nil {
+		return s.nsFailed(objs.err)
+	}
+	for hist.next() {
+		list, err := hist.value()
+		if err != nil {
+			return s.nsFailed(err)
+		}
+		n := int64(0)
+		for _, e := range list {
+			n += e.size
+		}
+		add(hist.key, budgetVec{budRetained: n})
+	}
+	if hist.err != nil {
+		return s.nsFailed(hist.err)
+	}
+	// Under commitMu no commit is between its check and its end, so only uploads hold anything.
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for sc, v := range sums {
+		sc.used.add(*v)
+	}
+	for h := range b.holds {
+		if h.sc = t.of(h.bucket, h.key); h.sc != nil {
+			h.sc.held.add(h.v)
+		}
+	}
+	b.cur, b.next = t, nil
+	return nil
+}
+
+func (up *multipartUpload) staged() (n int64) {
+	for _, p := range up.parts {
+		n += p.size
+	}
+	return n
+}
+
+// ---- admission ---------------------------------------------------------------------
+
+// budgetHold is what an admitted upload has reserved. A nil one holds nothing.
+type budgetHold struct {
+	b           *budgets
+	ctx         context.Context
+	bucket, key string
+	part        bool
+	credit      int64 // bytes that the commit gives back: the object or part it replaces
+	count       int64 // objects it adds
+
+	// Guarded by b.mu.
+	sc *budgetScopeUse
+	v  budgetVec
+}
+
+// need is what a body of n bytes takes.
+func (h *budgetHold) need(n int64) budgetVec {
+	v := budgetVec{budBytes: max(0, n-h.credit), budObjects: h.count, budRetained: n, budUnique: n}
+	if h.part {
+		v[budRetained], v[budStaged] = v[budBytes], v[budBytes]
+	}
+	return v
+}
+
+// admitBudget reserves room for a body of size bytes (< 0: unknown) that will become the object, one of its
+// parts, or its next bytes. release ends the reservation, if the commit has not.
+func (s *Store) admitBudget(ctx context.Context, bucket, key string, size int64, upload string, part int, extends bool) (*budgetHold, error) {
+	b := s.budgets.Load()
+	if b == nil {
+		return nil, nil
+	}
+	b.poll()
+	b.mu.Lock()
+	sc := b.cur.of(bucket, key)
+	b.mu.Unlock()
+	if sc == nil && b.path == "" {
+		return nil, nil
+	}
+	h := &budgetHold{b: b, ctx: ctx, bucket: bucket, key: key, part: upload != ""}
+	switch {
+	case h.part:
+		s.mu.Lock()
+		if up := s.uploads[upload]; up != nil && up.parts[part] != nil {
+			h.credit = up.parts[part].size
+		}
+		s.mu.Unlock()
+	default:
+		cur, err := s.lookupObject(bucket, key)
+		if err != nil {
+			h.count = 1
+		} else if !extends {
+			h.credit = cur.size
+		}
+	}
+	if err := h.take(max(size, 0), true); err != nil {
+		return nil, err
+	}
+	return h, nil
+}
+
+// take raises the hold to what n bytes need, or refuses. Only with wait it waits for a scan: whoever has an upload
+// slot must not.
+func (h *budgetHold) take(n int64, wait bool) error {
+	b := h.b
+	var late <-chan time.Time
+	for {
+		b.mu.Lock()
+		sc := b.cur.of(h.bucket, h.key)
+		more := h.need(n)
+		if h.sc = sc; sc == nil {
+			h.v = more // for a policy attached meanwhile
+			b.holds[h] = struct{}{}
+			b.mu.Unlock()
+			return nil
+		}
+		for i := range more {
+			more[i] = max(0, more[i]-h.v[i])
+		}
+		e, measure := sc.refuse(more, h.v)
+		if e == nil {
+			sc.held.add(more)
+			h.v.add(more)
+			b.holds[h] = struct{}{}
+			if m := sc.max[budUnique]; m >= 0 && sc.valid && sc.used[budUnique]+sc.held[budUnique] > sc.measured+(m-sc.measured)/2 && sc.since > 0 {
+				b.measureLocked() // before somebody has to wait for it
+			}
+			b.mu.Unlock()
+			return nil
+		}
+		if !measure {
+			sc.count(e)
+			b.mu.Unlock()
+			return e
+		}
+		done := b.measureLocked()
+		if !wait || time.Until(b.scanDue) > budgetMeasureWait {
+			sc.count(e)
+			b.mu.Unlock()
+			return e
+		}
+		b.mu.Unlock()
+		if late == nil {
+			t := time.NewTimer(budgetMeasureWait)
+			defer t.Stop()
+			late = t.C
+		}
+		select {
+		case <-done:
+			continue
+		case <-late:
+		case <-h.ctx.Done():
+		}
+		b.mu.Lock()
+		sc.count(e)
+		b.mu.Unlock()
+		return e
+	}
+}
+
+func (sc *budgetScopeUse) count(e *budgetError) {
+	if e.soft {
+		sc.deferred++
+	} else {
+		sc.refused[slices.Index(budgetNames[:], e.limit)]++
+	}
+}
+
+func (h *budgetHold) release() {
+	if h == nil {
+		return
+	}
+	h.b.mu.Lock()
+	defer h.b.mu.Unlock()
+	h.drop()
+}
+
+// drop ends the hold. Held: b.mu.
+func (h *budgetHold) drop() (v budgetVec) {
+	if _, ok := h.b.holds[h]; !ok {
+		return v
+	}
+	delete(h.b.holds, h)
+	if v, h.v = h.v, (budgetVec{}); h.sc != nil {
+		h.sc.held.sub(v)
+	}
+	return v
+}
+
+// wrap makes a body of unknown size reserve as it arrives, in steps while there is room for them.
+func (h *budgetHold) wrap(r io.Reader, size int64) io.Reader {
+	if h == nil || size >= 0 {
+		return r
+	}
+	return &budgetReader{r: r, h: h}
+}
+
+type budgetReader struct {
+	r          io.Reader
+	h          *budgetHold
+	read, room int64
+}
+
+func (r *budgetReader) Read(p []byte) (int, error) {
+	n, err := r.r.Read(p)
+	if r.read += int64(n); r.read > r.room {
+		room := r.read + min(max(r.read, 256<<10), 8<<20)
+		if !r.h.tryTake(room) {
+			room = r.read
+			if terr := r.h.take(room, false); terr != nil {
+				return 0, terr
+			}
+		}
+		r.room = room
+	}
+	return n, err
+}
+
+// tryTake is take for room that is only convenient: it neither waits nor counts a refusal.
+func (h *budgetHold) tryTake(n int64) bool {
+	h.b.mu.Lock()
+	defer h.b.mu.Unlock()
+	more := h.need(n)
+	for i := range more {
+		more[i] = max(0, more[i]-h.v[i])
+	}
+	if h.sc != nil {
+		if e, _ := h.sc.refuse(more, h.v); e != nil {
+			return false
+		}
+		h.sc.held.add(more)
+	}
+	h.v.add(more)
+	return true
+}
+
+// ---- commits -----------------------------------------------------------------------
+
+// budgetTx is the account of one commit group, between its checks and its journal frame. A nil one
+// belongs to a store without budgets. The caller holds commitMu throughout and ends it by apply or abort.
+type budgetTx struct {
+	b  *budgets
+	es []budgetEntry
+}
+
+type budgetEntry struct {
+	bucket, key string
+	sc          *budgetScopeUse
+	held, delta budgetVec
+	shrunk      bool
+}
+
+func (s *Store) beginBudget() *budgetTx {
+	if b := s.budgets.Load(); b != nil {
+		return &budgetTx{b: b}
+	}
+	return nil
+}
+
+// put checks a commit that makes a root of size bytes the object, in place of cur (nil: none).
+func (x *budgetTx) put(bucket, key string, cur *objectEntry, size int64, extends bool, holds []*budgetHold) error {
+	if x == nil {
+		return nil
+	}
+	d := budgetVec{budBytes: size, budObjects: 1, budRetained: size, budUnique: size}
+	if cur != nil {
+		d[budBytes] -= cur.size
+		d[budObjects] = 0
+		if extends {
+			d[budRetained] -= cur.size
+			d[budUnique] = size - cur.size
+		}
+	}
+	return x.plan(bucket, key, d, extends, holds, false)
+}
+
+// plan checks and notes a change. free: the change needs no room, whatever the bound of unique bytes says.
+func (x *budgetTx) plan(bucket, key string, d budgetVec, shrunk bool, holds []*budgetHold, free bool) error {
+	if x == nil {
+		return nil
+	}
+	b := x.b
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	sc := b.cur.of(bucket, key)
+	if sc == nil && b.next == nil {
+		return nil
+	}
+	var have budgetVec
+	for _, h := range holds {
+		if h != nil && h.sc == sc {
+			have.add(h.v)
+		}
+	}
+	if sc != nil {
+		more := d
+		for i := range more {
+			more[i] = max(0, d[i]-have[i])
+		}
+		if !free {
+			if e, measure := sc.refuse(more, have); e != nil {
+				if measure {
+					b.measureLocked()
+				}
+				sc.count(e)
+				return e
+			}
+		}
+		for _, h := range holds {
+			if h != nil {
+				h.drop()
+			}
+		}
+		have.add(more)
+		sc.held.add(have)
+	}
+	x.es = append(x.es, budgetEntry{bucket, key, sc, have, d, shrunk})
+	return nil
+}
+
+// apply makes the group's changes usage. The caller holds Store.mu since before the namespace shows them.
+func (x *budgetTx) apply() { x.end(true) }
+
+// abort drops them; after apply it does nothing.
+func (x *budgetTx) abort() { x.end(false) }
+
+func (x *budgetTx) end(ok bool) {
+	if x == nil || len(x.es) == 0 {
+		return
+	}
+	x.b.mu.Lock()
+	defer x.b.mu.Unlock()
+	for _, e := range x.es {
+		if e.sc != nil {
+			e.sc.held.sub(e.held)
+			if ok {
+				e.sc.charge(e.delta, e.shrunk)
+			}
+		}
+		if n := x.b.next.of(e.bucket, e.key); n != nil && ok {
+			n.charge(e.delta, e.shrunk)
+		}
+	}
+	x.es = nil
+}
+
+// ---- unique bytes ------------------------------------------------------------------
+
+// measureSoon starts a scan if a limit needs one that was never made.
+func (b *budgets) measureSoon() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.cur.unique && slices.ContainsFunc(b.cur.scopes, func(sc *budgetScopeUse) bool { return sc.max[budUnique] >= 0 && !sc.valid }) {
+		b.measureLocked()
+	}
+}
+
+// measureLocked returns the end of the scan under way or due, and starts one if there is none. Held: mu.
+func (b *budgets) measureLocked() <-chan struct{} {
+	if b.scan != nil {
+		return b.scan
+	}
+	done := make(chan struct{})
+	if b.stopped {
+		return done
+	}
+	b.scan = done
+	b.scanDue = b.scanEnd.Add(time.Duration(budgetMeasureDuty) * b.scanTook)
+	after := time.Until(b.scanDue)
+	b.wg.Go(func() {
+		if t := time.NewTimer(after); after > 0 {
+			select {
+			case <-t.C:
+			case <-b.wake:
+				t.Stop()
+			}
+		}
+		b.mu.Lock()
+		t, stopped := b.cur, b.stopped
+		for _, sc := range t.scopes {
+			sc.nextSince, sc.nextShrunk = 0, false
+		}
+		b.mu.Unlock()
+		var err error
+		var sums map[*budgetScopeUse]int64
+		start := time.Now()
+		if !stopped {
+			sums, err = b.s.uniqueBytes(t)
+			fireTestHook(hookBudgetMeasured)
+		}
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		b.scanEnd, b.scanTook, b.scanErr = time.Now(), time.Since(start), ""
+		if err != nil {
+			b.scanErr = err.Error()
+			b.scanTook = max(b.scanTook, time.Second)
+			log.Printf("zeros3: budgets: unique bytes were not measured, the last bound stays: %v", err)
+		} else if !stopped {
+			b.scans++
+			for _, sc := range t.scopes {
+				sc.measured, sc.since, sc.shrunk, sc.valid, sc.at = sums[sc], sc.nextSince, sc.nextShrunk, true, start
+				sc.used[budUnique] = sc.measured + sc.since
+			}
+		}
+		b.scan = nil
+		close(done)
+	})
+	return done
+}
+
+// uniqueBytes sums, for each scope, the distinct chunks its roots reach. Every root there is when it begins is
+// seen, also one that moves meanwhile: visible objects are listed before retained versions.
+func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+	defer s.beginRead()() // maintenance keeps what the listed roots need
+	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
+	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
+		sc := t.of(bucket, key)
+		if sc == nil {
+			return
+		}
+		tbl := tables[sc]
+		if tbl == nil {
+			tbl = newDigestTable(1024)
+			tables[sc] = tbl
+		}
+		if _, isNew := tbl.add(sum, n); isNew {
+			sums[sc] += n
+		}
+	}})
+	if err != nil {
+		return nil, err
+	}
+	if !rr.OK() { // what cannot be read cannot be counted
+		return nil, fmt.Errorf("the store has %d integrity issues (run verify)", len(rr.Issues))
+	}
+	return sums, nil
+}
+
+// stop ends measuring; a scan under way is waited for. The accounts stay.
+func (b *budgets) stop() {
+	if b == nil {
+		return
+	}
+	b.mu.Lock()
+	if !b.stopped {
+		b.stopped = true
+		close(b.wake)
+	}
+	b.mu.Unlock()
+	b.wg.Wait()
+}
+
+// ---- the policy file ---------------------------------------------------------------
+
+// loadBudgets attaches the policy in the file and follows the file from then on.
+func (s *Store) loadBudgets(path string) error {
+	id, p, err := readBudgetFile(path)
+	if err == nil {
+		err = s.attachBudgets(p)
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	b := s.budgets.Load()
+	b.mu.Lock()
+	b.path, b.ident = path, id
+	b.mu.Unlock()
+	b.polled.Store(time.Now().UnixNano())
+	return nil
+}
+
+func readBudgetFile(path string) (id fileIdent, p BudgetPolicy, err error) {
+	fi, err := os.Stat(path) // through a symbolic link, as configuration is often mounted
+	if err != nil {
+		return id, p, err
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		id = fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}
+	}
+	data, err := os.ReadFile(path)
+	if err == nil {
+		p, err = parseBudgetPolicy(data)
+	}
+	return id, p, err
+}
+
+// poll looks at the file at most once per budgetFilePoll, beside the request that asks.
+func (b *budgets) poll() {
+	now, last := time.Now().UnixNano(), b.polled.Load()
+	if last == 0 || now-last < int64(budgetFilePoll) || !b.polling.CompareAndSwap(false, true) {
+		return
+	}
+	b.polled.Store(now)
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.stopped {
+		b.polling.Store(false)
+		return
+	}
+	b.wg.Go(func() {
+		defer b.polling.Store(false)
+		b.reload()
+	})
+}
+
+// reload puts a changed file in force. One that cannot be read or is invalid changes nothing: the last good
+// policy stays, and the status says why.
+func (b *budgets) reload() {
+	b.mu.Lock()
+	path, seen, last := b.path, b.ident, b.fileErr
+	b.mu.Unlock()
+	if path == "" {
+		return
+	}
+	id, p, err := readBudgetFile(path)
+	if id == seen { // also the same mistake, or still no file
+		return
+	}
+	if err == nil {
+		err = b.s.attachBudgets(p)
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.ident, b.fileErr = id, ""
+	if err != nil {
+		if b.fileErr = err.Error(); !errors.Is(err, errBudgetPolicy) {
+			b.ident = fileIdent{} // not the file's fault: try again
+		}
+		if b.fileErr != last {
+			log.Printf("zeros3: budgets: %s is not in force, the policy before it stays: %v", path, err)
+		}
+	} else {
+		log.Printf("zeros3: budgets: %s is in force (%d scopes)", path, len(p.Scopes))
+	}
+}
+
+// ---- status ------------------------------------------------------------------------
+
+// BudgetAmounts are amounts of the five limited kinds.
+type BudgetAmounts struct {
+	Bytes         int64  `json:"bytes"`
+	Objects       int64  `json:"objects"`
+	RetainedBytes int64  `json:"retained_bytes"`
+	StagedBytes   int64  `json:"staged_bytes"`
+	UniqueBytes   *int64 `json:"unique_bytes,omitempty"` // absent: not measured
+}
+
+func (v budgetVec) amounts(unique bool) BudgetAmounts {
+	a := BudgetAmounts{v[budBytes], v[budObjects], v[budRetained], v[budStaged], nil}
+	if unique {
+		a.UniqueBytes = &v[budUnique]
+	}
+	return a
+}
+
+// BudgetScopeStatus is a scope's policy and account.
+type BudgetScopeStatus struct {
+	BudgetScope
+	Used     BudgetAmounts    `json:"used"`     // unique_bytes: the bound; with unique_since 0 it is the measured value
+	Reserved BudgetAmounts    `json:"reserved"` // by uploads in progress
+	Over     []string         `json:"over,omitempty"`
+	Refused  map[string]int64 `json:"refused,omitempty"`  // QuotaExceeded, by limit
+	Deferred int64            `json:"deferred,omitempty"` // SlowDown
+	// UniqueSince: bytes committed after the measurement, counted in full.
+	UniqueSince    int64      `json:"unique_since,omitempty"`
+	UniqueAt       *time.Time `json:"unique_measured_at,omitempty"`
+	UploadsActive  int        `json:"uploads_active"`
+	UploadsWaiting int        `json:"uploads_waiting"`
+}
+
+// BudgetStatus answers GET /_zeros3/v1/budgets.
+type BudgetStatus struct {
+	Version       int                 `json:"version"`
+	Error         string              `json:"error,omitempty"`         // the policy file is not in force, and why
+	MeasureError  string              `json:"measure_error,omitempty"` // the last scan for unique bytes failed
+	Measurements  int64               `json:"measurements"`
+	MeasureMs     int64               `json:"measure_ms"`   // the last one
+	UploadSlots   int                 `json:"upload_slots"` // -1: unbounded
+	UploadsActive int                 `json:"uploads_active"`
+	Scopes        []BudgetScopeStatus `json:"scopes"`
+}
+
+func (b *budgets) status() BudgetStatus {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	res := BudgetStatus{Version: budgetVersion, Error: b.fileErr, MeasureError: b.scanErr, Measurements: b.scans, MeasureMs: b.scanTook.Milliseconds()}
+	for _, sc := range b.cur.scopes {
+		st := BudgetScopeStatus{BudgetScope: sc.BudgetScope, Used: sc.used.amounts(sc.valid), Reserved: sc.held.amounts(sc.valid), Deferred: sc.deferred}
+		for i, n := range sc.refused {
+			if n > 0 {
+				if st.Refused == nil {
+					st.Refused = map[string]int64{}
+				}
+				st.Refused[budgetNames[i]] = n
+			}
+			if sc.max[i] >= 0 && sc.used[i] > sc.max[i] && (i != budUnique || sc.valid) {
+				st.Over = append(st.Over, budgetNames[i])
+			}
+		}
+		if sc.valid {
+			at := sc.at.UTC()
+			st.UniqueSince, st.UniqueAt = sc.since, &at
+		}
+		res.Scopes = append(res.Scopes, st)
+	}
+	g := &b.s.ingestSlots
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	res.UploadSlots, res.UploadsActive = g.n, g.active
+	for i := range res.Scopes {
+		o := slotScope(res.Scopes[i].Name)
+		res.Scopes[i].UploadsActive, res.Scopes[i].UploadsWaiting = g.held[o], len(g.queue[o])
+	}
+	return res
+}
+
+func (srv *Server) handleBudgets(w http.ResponseWriter) {
+	b := srv.store.budgets.Load()
+	if b == nil {
+		writeSyncError(w, http.StatusNotFound, "NoBudgets", "this server has no budgets (serve -budgets FILE)")
+		return
+	}
+	b.reload()
+	writeSyncJSON(w, http.StatusOK, b.status())
+}
+
+// slotOwner is who a request for the key counts as at the upload gate.
+func (s *Store) slotOwner(bucket, key string) string {
+	if b := s.budgets.Load(); b != nil {
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		if sc := b.cur.of(bucket, key); sc != nil {
+			return slotScope(sc.Name)
+		}
+	}
+	return bucket
+}
+
+func slotScope(name string) string { return "scope\x00" + name }
+
+const budgetsUsage = `usage: zeros3 budgets status -endpoint URL        what each scope holds, has reserved and was refused
+       zeros3 budgets check -store DIR FILE          measure a store against a policy; nothing is changed
+Exit status 1: failed, or (check) a scope is over a limit. The policy is put in force by zeros3 serve -budgets FILE.`
+
+func runBudgets(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, budgetsUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	f := flag.NewFlagSet("budgets "+args[0], flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), budgetsUsage) }
+	dir := f.String("store", "", "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: budgets: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	switch {
+	case args[0] == "status" && remote && *dir == "" && f.NArg() == 0:
+		resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, zeros3BudgetsPath, nil, nil, 64<<20)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		fail(err)
+		var st BudgetStatus
+		fail(json.Unmarshal(data, &st))
+		volPrint(st)
+	case args[0] == "check" && !remote && *dir != "" && f.NArg() == 1:
+		_, p, err := readBudgetFile(f.Arg(0))
+		fail(err)
+		s, err := OpenStoreShared(*dir)
+		fail(err)
+		defer s.Close()
+		st, err := s.checkBudgets(p)
+		fail(err)
+		volPrint(st)
+		for _, sc := range st.Scopes {
+			if len(sc.Over) > 0 {
+				s.Close()
+				fail(fmt.Errorf("scope %q is over %s", sc.Name, strings.Join(sc.Over, ", ")))
+			}
+		}
+	default:
+		usage()
+	}
+}
+
+// checkBudgets measures everything about p's scopes, unique bytes also where they are not limited.
+func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
+	if err := s.attachBudgets(p); err != nil {
+		return BudgetStatus{}, err
+	}
+	b := s.budgets.Load()
+	b.mu.Lock()
+	done := b.measureLocked()
+	b.mu.Unlock()
+	<-done
+	st := b.status()
+	if st.MeasureError != "" {
+		return st, errors.New(st.MeasureError)
+	}
+	return st, nil
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -228115,8 +229557,10 @@ func main() {
 		runPool(args)
 	case "replica":
 		runReplica(args)
+	case "budgets":
+		runBudgets(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

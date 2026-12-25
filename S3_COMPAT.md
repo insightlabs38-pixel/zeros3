@@ -441,6 +441,7 @@ Current intentional deviations include:
   5 GiB for typical content) is refused with `EntityTooLarge` before anything
   is recorded; an earlier part with the same number is kept. Smaller parts
   avoid it. Out-of-line part lists are planned.
+- **Budgets are `403 QuotaExceeded`.** Only with `serve -budgets`; AWS has none. `503 SlowDown` if uploads in progress hold the room.
 - **Out of space is `507 InsufficientStorage`.** AWS never reports it.
   `PutObject` and `UploadPart` are refused before the body is read when its
   declared length would leave less than the free-space floor (`serve

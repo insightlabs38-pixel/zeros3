@@ -1375,6 +1375,18 @@ A new client implementation should proceed in this order:
 The golden vector suite covers tricky raw-path/query/signing cases and should be
 preferred over developing canonicalization only against friendly object names.
 
+## Budgets
+
+`GET /_zeros3/v1/budgets` answers, on a server with `-budgets`, the policy in force and its accounts, else 404 `NoBudgets`:
+
+```text
+{"version": 1, "error", "measure_error", "measurements", "measure_ms", "upload_slots", "uploads_active",
+ "scopes": [{"name", "members", the limits, "used": {"bytes", "objects", "retained_bytes", "staged_bytes", "unique_bytes"}, "reserved": {the same},
+   "over": [limits], "refused": {limit: count}, "deferred", "unique_since", "unique_measured_at", "uploads_active", "uploads_waiting"}]}
+```
+
+Any request that makes a root may be refused with 403 `QuotaExceeded` (do not retry) or 503 `SlowDown` (retry). In a batch it is the answer of the one item.
+
 ## Security considerations
 
 - native endpoints require normal SigV4 authentication;

@@ -748,10 +748,59 @@ writes again (a failed journal `fsync`, unlike `ENOSPC` on write, still
 requires a restart).
 
 Memory for uploads follows `-max-concurrent-uploads` (default 4 per CPU, at
-least 8): further `PutObject`/`UploadPart` bodies wait their turn, in order,
-for up to 30 s and then get `503 SlowDown`, which SDKs retry with backoff.
+least 8): further `PutObject`/`UploadPart` bodies wait their turn, buckets
+(or budget scopes) sharing the slots and each in order, for up to 30 s and then
+get `503 SlowDown`, which SDKs retry with backoff.
 Each running upload holds a few MiB of chunking, digest and pack buffers.
 GET memory is not bounded by this setting.
+
+### Budgets for buckets and prefixes
+
+`serve -budgets FILE` limits what named scopes of the namespace may hold, and divides the upload slots among them. It is a
+policy among users who trust each other: there is one credential, and a budget is no access control.
+
+```json
+{"version": 1, "scopes": [
+  {"name": "builds", "members": ["ci", "shared/builds/"], "max_bytes": "200GiB", "max_objects": 500000, "max_uploads": 8},
+  {"name": "models", "members": ["models"], "max_unique_bytes": "2TiB", "max_staged_bytes": "100GiB"},
+  {"name": "web", "members": ["web"], "max_retained_bytes": "50GiB", "reserved_uploads": 2},
+  {"name": "rest", "members": ["*"], "max_bytes": "20GiB"}]}
+```
+
+A member is a bucket, a bucket with the beginning of its keys, or `*` for what no other scope names; the longest that
+matches a key counts. Every limit is optional, and 0 lets nothing grow.
+
+| limit | counts | room comes back by |
+|---|---|---|
+| `max_bytes` | visible objects, parts of open multipart uploads | DELETE, a smaller overwrite, abort |
+| `max_objects` | visible objects, open multipart uploads | DELETE, abort |
+| `max_retained_bytes` | the bytes of `max_bytes` and every retained version | history prune, abort |
+| `max_staged_bytes` | parts of open multipart uploads | complete, abort |
+| `max_unique_bytes` | distinct chunk bytes of visible, retained and snapshot content and of parts, before compression | prune, snapshot delete |
+
+- **Which one.** Every overwrite and DELETE keeps the old version until it is pruned, so `max_bytes` alone does not bound
+  the disk; `max_retained_bytes` does, and `max_unique_bytes` does it without charging a scope for what it shares with itself.
+  None depends on other scopes. Manifests, journal, garbage, volumes, file trees and streams are charged to nobody:
+  the free-space floor above remains the guard of the disk.
+- **Refusals** come before the body is read, except from native sync, whose chunks travel before its commit is checked.
+  `403 QuotaExceeded`: something must be deleted, pruned or raised first. `503 SlowDown`: only uploads in progress or an old
+  measurement are in the way, and SDKs retry. An upload that was admitted has its room until it ends, and a multipart upload
+  whose parts were taken always completes. DELETE, abort, prune and whatever else does not grow the scope always work, also
+  above a limit that was lowered. A budget never deletes anything.
+- **Unique bytes are measured by a scan** like that of `stats`, at the start and when what was committed since might not fit.
+  Requests that need a scan wait for it up to 30 s. Scans take at most a tenth of the time, so in a large store that is
+  nearly full, writers may see `503` for some minutes.
+- **Upload slots** (`-max-concurrent-uploads`) that become free go to the waiting scope with the fewest for its `weight`, with or
+  without a policy; a bucket in no scope counts as one. `max_uploads` caps a scope, and `reserved_uploads` keeps slots free
+  for it, which then nobody else uses.
+- **Changing it.** Replace the file (write a new one and rename it): uploads and `budgets status` notice within about a second. A
+  file with a mistake changes nothing, and the status says why. Usage is taken from the namespace at every start, and
+  nothing about budgets is stored. Offline commands that write into the store are not limited.
+
+```sh
+zeros3 budgets check -store ./zeros3-data budgets.json    # what the scopes hold now, unique bytes included; exit 1 if over
+zeros3 budgets status -endpoint http://127.0.0.1:9000     # used, reserved, refused, slots
+```
 
 ### Append workloads
 
