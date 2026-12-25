@@ -10,7 +10,7 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, loopback. "Atlas" is in no branch; DF142,
 - Compared and not taken: opening a moved store once instead of twice (DF183; a shorter pause of a rare planned move); reading one bucket straight out of a domain's generation (DF156; `protect restore`
   gives the whole store in seconds); shipping the journal between generations (bounds loss, but the content must go along: a second replication).
 
-## What was built (zeros3.go, section 16zq before the merge; OPERATIONS "Into a running server", PROTOCOL "Histories")
+## What was built (zeros3.go, section 16zr; OPERATIONS "Into a running server", PROTOCOL "Histories")
 1. **`archive import`, `bundle import` and `owner restore` take `-endpoint`.** The client opens the files and serves them, in its own process, as a source of the existing transfers between servers. The
    server names what it lacks; nothing is staged there but content. Manifests and chunks go in the archive's order, so a block is decoded about once (3.2 times faster, raw/defects.txt).
 2. **A history is one request.** Its scope is closed to other writers (`503 SlowDown`) while the server proves that all content is there, reserves every budget and commits. All steps of a key are in
