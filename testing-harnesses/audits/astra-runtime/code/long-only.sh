@@ -11,6 +11,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func authLongIdle(/,/^func (x \*authLong) readAt(/p; /^func (x \*authLong) produce(/,/^func (s \*Store) authOpenReader(/p; /^func (s \*Store) authOpenServedFor(/,/^}/p; /^\s*\"weak\"/p'
    ;;
+ directory)
+   patches=(0024-directory)
+   testfile=zeros3_astra_attach_test.go
+   rev=aea6bbec07c9381bc377d356b12130da1171dbae
+   map=-146,21
+   region='/^type xdDirectory struct {/,/^type authDeltaBody struct {/p; /^func (c \*authCtx) newDelta(/,/^}/p; /^type xdProgCache struct {/,/^}/p; /^func (c \*xdProgCache) purge(/,/^}/p; /^func (c \*xdProgCache) dropTagged(/,/^}/p; /^\s*"weak"/p'
+   ;;
  routed)
    patches=(0005-reuse-reconstruction 0006-fit-output 0007-charge-loans 0010-scratch-lifetime 0022-destinations)
    testfile=zeros3_astra_project_test.go
@@ -139,6 +146,12 @@ for patch in "${patches[@]}"; do
   awk -v map="$omit" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
   git apply --cached body.patch
 done
+if [[ ${1:-cache} == directory ]];then
+ git checkout-index -- zeros3.go
+ sed -i '/^\s*"uuid"$/a\	"weak"' zeros3.go
+ grep -Fx '	"weak"' zeros3.go >&2
+ git add -- zeros3.go
+fi
 tests=("$testfile")
 if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == flights ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go); fi
@@ -147,7 +160,7 @@ if [[ ${1:-cache} == pieces ]]; then tests+=(zeros3_astra_run_test.go); fi
 if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi
 if [[ ${1:-cache} == edges ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go); fi
 if [[ ${1:-cache} == interior ]]; then tests+=(zeros3_astra_long_test.go); fi
-git checkout-index -- zeros3.go "${tests[@]}"
+git checkout-index -f -- zeros3.go "${tests[@]}"
 python3 "$base/testing-harnesses/z4/c1/srcmap.py" zeros3.go
 git add -- zeros3.go
 [[ $(git rev-parse :$testfile) == $(git rev-parse "$rev:$testfile") ]]
