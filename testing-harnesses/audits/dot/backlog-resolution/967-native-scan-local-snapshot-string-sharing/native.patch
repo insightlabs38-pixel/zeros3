@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92688,7 +92688,11 @@
+ 	out := make([]snapshotRootSet, len(entries))
+ 	for i, e := range entries {
+ 		if e.desc != nil {
+-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
++			var prev []snapshotRoot
++			if i > 0 && out[i-1].bucket == e.desc.SourceBucket {
++				prev = out[i-1].roots
++			}
++			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsSharingPrevious(e.desc, prev)}
+ 			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
+ 		} else {
+ 			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
+@@ -92697,6 +92701,36 @@
+ 	return out, issues
+ }
+ 
++// snapshotRootsSharingPrevious builds the root table from the current verified
++// descriptor, reusing only equal immutable strings in the previous table of
++// this scan. No new store state, lifetime, ownership or proof is required.
++func snapshotRootsSharingPrevious(d *snapshotDescriptorV1, prev []snapshotRoot) []snapshotRoot {
++	if len(prev) == 0 || len(d.Entries) == 0 || prev[len(prev)-1].key < d.Entries[0].Key ||
++		d.Entries[len(d.Entries)-1].Key < prev[0].key {
++		return snapshotRootsOf(d)
++	}
++	out := make([]snapshotRoot, 0, len(d.Entries))
++	q := 0
++	for _, e := range d.Entries {
++		sum, err := decodeHexSHA256(e.ManifestSHA256)
++		if err != nil {
++			continue
++		}
++		key, uuid := e.Key, e.ManifestUUID
++		for q < len(prev) && prev[q].key < key {
++			q++
++		}
++		if q < len(prev) && prev[q].key == key {
++			key = prev[q].key
++			if prev[q].uuid == uuid {
++				uuid = prev[q].uuid
++			}
++		}
++		out = append(out, snapshotRoot{key: key, uuid: uuid, sha: sum})
++	}
++	return out
++}
++
+ // snapshotRootsOf lists a descriptor's entries as roots; an entry whose manifest digest does not decode
+ // (none in a valid descriptor) names no manifest and is left out.
+ func snapshotRootsOf(d *snapshotDescriptorV1) []snapshotRoot {
+@@ -147173,7 +147207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "8f9c26a5973554e3967b371ed7a21a3c78d259e8106c65bf907675c5fff98ef4"
+ 
+ // END rgProducerSource
+ 

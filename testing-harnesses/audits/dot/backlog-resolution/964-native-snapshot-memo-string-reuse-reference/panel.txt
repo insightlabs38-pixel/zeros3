@@ -1,0 +1,8 @@
+=== RUN   TestBacklogSnapMemo964
+    zeros3_backlog_snapmemo964_test.go:142: memo964 trial=0 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=953 scan=115.008579ms alloc=82393712
+    zeros3_backlog_snapmemo964_test.go:142: memo964 trial=1 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=953 scan=8.465605ms alloc=898560
+    zeros3_backlog_snapmemo964_test.go:142: memo964 trial=2 snapshots=16 roots=65664 memocount=16 rootbytes=7945344 pages=953 scan=8.592507ms alloc=898560
+    zeros3_backlog_snapmemo964_test.go:199: intern964 roots=65664 unique_keys=4592 unique_uuids=5069 unique_tuples=5069 nativebytes=7945344 strings_only=4481412 tuples_plus_vectors=865988 catalogalloc=4052952 build_verify=10.226855ms
+    zeros3_backlog_snapmemo964_test.go:260: merge964 keys=61072 uuids=60595 originalStringStarts=3742848 mergedStringStarts=278916 estimated_rowbytes=4202496 merge=3.020341ms
+--- PASS: TestBacklogSnapMemo964 (13.05s)
+PASS

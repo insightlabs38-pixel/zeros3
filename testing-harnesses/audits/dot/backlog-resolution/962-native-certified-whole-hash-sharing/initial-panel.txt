@@ -1,0 +1,33 @@
+=== RUN   TestBacklogWholeAlias962
+=== RUN   TestBacklogWholeAlias962/512
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=67108864 mode=0 members=271 alias=0 savedhash=0 refs=988 reads=662 planpeak=1248019 cert=5.989µs wall=55.855319ms cpu=105.635ms alloc=53224384
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=67108864 mode=1 members=271 alias=0 savedhash=0 refs=988 reads=662 planpeak=1248019 cert=30.026µs wall=50.719245ms cpu=96.015ms alloc=53279408
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=67108864 mode=1 members=271 alias=0 savedhash=0 refs=988 reads=662 planpeak=1248019 cert=26.701µs wall=49.570673ms cpu=93.822ms alloc=53278560
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=67108864 mode=0 members=271 alias=0 savedhash=0 refs=988 reads=662 planpeak=1248019 cert=2.494µs wall=65.824289ms cpu=115.38ms alloc=53223776
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=0 mode=0 members=271 alias=0 savedhash=0 refs=988 reads=988 planpeak=0 cert=1.713µs wall=94.843962ms cpu=160.612ms alloc=74692544
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=0 mode=1 members=271 alias=0 savedhash=0 refs=988 reads=988 planpeak=0 cert=3.535µs wall=532.396436ms cpu=1.024287s alloc=74692128
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=0 mode=1 members=271 alias=0 savedhash=0 refs=988 reads=988 planpeak=0 cert=2.774µs wall=89.953493ms cpu=171.668ms alloc=74692128
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=512 budget=0 mode=0 members=271 alias=0 savedhash=0 refs=988 reads=988 planpeak=0 cert=2.493µs wall=67.035716ms cpu=122.79ms alloc=74692288
+=== RUN   TestBacklogWholeAlias962/128
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=67108864 mode=0 members=268 alias=0 savedhash=0 refs=1124 reads=176 planpeak=2279361 cert=4.937µs wall=37.214342ms cpu=64.357ms alloc=11918976
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=67108864 mode=1 members=268 alias=201 savedhash=52690944 refs=1124 reads=176 planpeak=2279361 cert=211.099µs wall=23.569876ms cpu=35.352ms alloc=12086688
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=67108864 mode=1 members=268 alias=201 savedhash=52690944 refs=1124 reads=176 planpeak=2279361 cert=187.573µs wall=22.843549ms cpu=35.203ms alloc=12087648
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=67108864 mode=0 members=268 alias=0 savedhash=0 refs=1124 reads=176 planpeak=2279361 cert=3.224µs wall=34.457695ms cpu=61.584ms alloc=11919456
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=0 mode=0 members=268 alias=0 savedhash=0 refs=1124 reads=1124 planpeak=0 cert=3.325µs wall=449.589522ms cpu=847.484ms alloc=74101648
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=0 mode=1 members=268 alias=0 savedhash=0 refs=1124 reads=1124 planpeak=0 cert=3.495µs wall=71.771784ms cpu=135.631ms alloc=74102192
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=0 mode=1 members=268 alias=0 savedhash=0 refs=1124 reads=1124 planpeak=0 cert=2.985µs wall=69.578437ms cpu=124.976ms alloc=74101712
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=128 budget=0 mode=0 members=268 alias=0 savedhash=0 refs=1124 reads=1124 planpeak=0 cert=2.624µs wall=56.631646ms cpu=108.012ms alloc=74101648
+=== RUN   TestBacklogWholeAlias962/32
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=67108864 mode=0 members=304 alias=0 savedhash=0 refs=1232 reads=50 planpeak=766884 cert=5.869µs wall=33.107467ms cpu=57.755ms alloc=3810496
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=67108864 mode=1 members=304 alias=285 savedhash=74711040 refs=1232 reads=50 planpeak=766884 cert=159.02µs wall=4.963304ms cpu=8.429ms alloc=3944576
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=67108864 mode=1 members=304 alias=285 savedhash=74711040 refs=1232 reads=50 planpeak=766884 cert=215.796µs wall=6.293663ms cpu=10.03ms alloc=3944352
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=67108864 mode=0 members=304 alias=0 savedhash=0 refs=1232 reads=50 planpeak=766884 cert=2.093µs wall=38.280567ms cpu=63.684ms alloc=3810608
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=0 mode=0 members=304 alias=0 savedhash=0 refs=1232 reads=1232 planpeak=0 cert=3.505µs wall=66.03362ms cpu=128.479ms alloc=83187280
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=0 mode=1 members=304 alias=0 savedhash=0 refs=1232 reads=1232 planpeak=0 cert=3.035µs wall=66.976694ms cpu=124.915ms alloc=83186496
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=0 mode=1 members=304 alias=0 savedhash=0 refs=1232 reads=1232 planpeak=0 cert=2.704µs wall=513.042342ms cpu=936.791ms alloc=83186384
+    zeros3_backlog_wholealias962_test.go:166: cert962 uniqueinput=32 budget=0 mode=0 members=304 alias=0 savedhash=0 refs=1232 reads=1232 planpeak=0 cert=4.317µs wall=154.222987ms cpu=288.719ms alloc=83186320
+--- PASS: TestBacklogWholeAlias962 (9.57s)
+    --- PASS: TestBacklogWholeAlias962/512 (4.57s)
+    --- PASS: TestBacklogWholeAlias962/128 (2.39s)
+    --- PASS: TestBacklogWholeAlias962/32 (2.46s)
+PASS

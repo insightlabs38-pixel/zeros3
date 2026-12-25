@@ -1,0 +1,41 @@
+=== RUN   TestBacklogSnapMemo967
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=0 snapshots=8 roots=8256 memocount=8 rootbytes=998976 pages=127 scan=105.38499ms alloc=9965632
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=1 snapshots=8 roots=8256 memocount=8 rootbytes=998976 pages=127 scan=3.629738ms alloc=379072
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=2 snapshots=8 roots=8256 memocount=8 rootbytes=998976 pages=127 scan=4.232258ms alloc=370856
+    zeros3_backlog_snaplocal967_test.go:206: actual967 geometry= roots=8256 rowbytes=528384 stringBacking=79788 estimate=608172
+--- PASS: TestBacklogSnapMemo967 (4.81s)
+=== RUN   TestDF93SnapshotRootMemo
+=== RUN   TestDF93SnapshotRootMemo/paged=false
+=== RUN   TestDF93SnapshotRootMemo/paged=true
+--- PASS: TestDF93SnapshotRootMemo (0.90s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=false (0.44s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=true (0.46s)
+=== RUN   TestDF93StatsSnapshotRoots
+=== RUN   TestDF93StatsSnapshotRoots/paged=false
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/loose
+2026/12/24 13:01:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/production
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/loose
+2026/12/24 13:01:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/production
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+--- PASS: TestDF93StatsSnapshotRoots (1.90s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=false (1.37s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/loose (0.35s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/production (1.02s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=true (0.53s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/loose (0.32s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/production (0.21s)
+PASS

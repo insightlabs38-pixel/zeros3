@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52566,6 +52566,82 @@
+ // workers goroutines (a window of 2*workers reads, each at most one chunk),
+ // and every member is hashed in order by one of workers hashers. report is
+ // called by the member's hasher, at most once per member.
++// wholeHashAliases certifies when two members will receive the very same
++// verified reads in the same order. It never changes the read plan. Exact
++// reference/read-ID equality and representative-before-alias feed order are
++// required in addition to equal expected whole length and hash.
++func wholeHashAliases(ms []wholeMember, p *wholePlan) []int {
++	if len(ms) < 2 || len(p.reads) == len(p.seqR) || len(p.seqR) > wholePlanRefs {
++		return nil
++	}
++	type key struct {
++		want  [32]byte
++		total int64
++	}
++	counts := make(map[key]int, len(ms))
++	duplicate := false
++	for _, m := range ms {
++		k := key{m.want, m.total}
++		counts[k]++
++		duplicate = duplicate || counts[k] > 1
++	}
++	if !duplicate {
++		return nil
++	}
++	ids := make([][]int32, len(ms))
++	positions := make([][]int, len(ms))
++	for q, j := range p.seqM {
++		m := ms[j]
++		if counts[key{m.want, m.total}] > 1 {
++			ids[j] = append(ids[j], p.seqR[q])
++			positions[j] = append(positions[j], q)
++		}
++	}
++	type signature struct {
++		k   key
++		ord [32]byte
++	}
++	seen := map[signature]int{}
++	out := make([]int, len(ms))
++	var scratch []byte
++	have := false
++	for j, m := range ms {
++		out[j] = j
++		if len(ids[j]) == 0 || len(ids[j]) != len(m.refs) {
++			continue
++		}
++		scratch = scratch[:0]
++		for i, id := range ids[j] {
++			scratch = binary.LittleEndian.AppendUint32(scratch, uint32(id))
++			scratch = binary.LittleEndian.AppendUint32(scratch, m.refs[i])
++		}
++		k := signature{key{m.want, m.total}, sha256.Sum256(scratch)}
++		prior, ok := seen[k]
++		if !ok {
++			seen[k] = j
++			continue
++		}
++		if !slices.Equal(ids[j], ids[prior]) || !slices.Equal(m.refs, ms[prior].refs) {
++			continue
++		}
++		before := true
++		for i, q := range positions[j] {
++			if positions[prior][i] >= q {
++				before = false
++				break
++			}
++		}
++		if before {
++			out[j] = prior
++			have = true
++		}
++	}
++	if !have {
++		return nil
++	}
++	return out
++}
++
+ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, workers int, report func(j int, kind, detail string)) {
+ 	type state struct {
+ 		hs       hash.Hash
+@@ -52574,6 +52650,13 @@
+ 		failed   bool
+ 	}
+ 	states := make([]state, len(ms))
++	aliases := wholeHashAliases(ms, p)
++	var sums [][32]byte
++	var finished []bool
++	if aliases != nil {
++		sums = make([][32]byte, len(ms))
++		finished = make([]bool, len(ms))
++	}
+ 	feed := func(j int, data []byte, err error) {
+ 		st := &states[j]
+ 		m := &ms[j]
+@@ -52587,18 +52670,38 @@
+ 			report(j, "corrupt", "chunk "+hex.EncodeToString(tbl.keys[m.refs[i]][:])+" could not be re-read for whole-object verification: "+err.Error())
+ 			return
+ 		}
+-		if st.hs == nil {
+-			st.hs = sha256.New()
++		leader := j
++		if aliases != nil {
++			leader = aliases[j]
++		}
++		if leader == j {
++			if st.hs == nil {
++				st.hs = sha256.New()
++			}
++			st.hs.Write(data)
+ 		}
+-		st.hs.Write(data)
+ 		st.streamed += int64(len(data))
+ 		if int(st.i) < len(m.refs) {
+ 			return
+ 		}
++		var sum [32]byte
++		if leader == j {
++			sum = [32]byte(st.hs.Sum(nil))
++			if aliases != nil {
++				sums[j] = sum
++				finished[j] = true
++			}
++		} else {
++			if !finished[leader] {
++				report(j, "corrupt", "internal whole-object hash sharing invariant")
++				return
++			}
++			sum = sums[leader]
++		}
+ 		switch {
+ 		case st.streamed != m.total:
+ 			report(j, "corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", st.streamed, m.total))
+-		case [32]byte(st.hs.Sum(nil)) != m.want:
++		case sum != m.want:
+ 			report(j, "corrupt", "whole-object sha256 does not match manifest object_sha256")
+ 		}
+ 		st.hs = nil
+@@ -52716,7 +52819,11 @@
+ 			mu.Unlock()
+ 			next++
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++		lane := int(j)
++		if aliases != nil {
++			lane = aliases[j]
++		}
++		chans[lane%workers] <- job{int32(j), data[r], errs[r]}
+ 		if left[r]--; left[r] == 0 {
+ 			data[r] = nil
+ 		}

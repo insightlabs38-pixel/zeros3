@@ -1,0 +1,75 @@
+=== RUN   TestBacklogJournalBuf966
+=== RUN   TestBacklogJournalBuf966/small
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=0 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=3.995866ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=0 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.439675ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=1 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.212892ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=1 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=3.626973ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=2 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=1.666988ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=2 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=3.865248ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=3 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.137599ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=3 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=3.270691ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=4 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=4.944589ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=4 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.150928ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=5 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=5.473829ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=5 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=2.157118ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=6 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=2.409134ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=6 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.522139ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=7 alternate=true records=3072 file=1102896 borrowed=1056896 alloc=1097968 wall=1.948724ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=small trial=7 alternate=false records=3072 file=1102896 borrowed=0 alloc=1097968 wall=1.894211ms
+=== RUN   TestBacklogJournalBuf966/medium
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=0 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=6.764899ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=0 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237248 wall=6.529133ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=1 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=5.591407ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=1 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=6.008236ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=2 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=15.870012ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=2 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=6.477224ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=3 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=8.866655ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=3 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=12.735908ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=4 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=6.83279ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=4 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=5.075076ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=5 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=6.175427ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=5 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=5.252393ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=6 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=8.444656ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=6 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=7.585136ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=7 alternate=true records=12288 file=4402224 borrowed=3668480 alloc=1237232 wall=5.840537ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=medium trial=7 alternate=false records=12288 file=4402224 borrowed=0 alloc=1237232 wall=7.253021ms
+=== RUN   TestBacklogJournalBuf966/wide
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=0 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=38.972256ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=0 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=29.180365ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=1 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=33.868281ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=1 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=24.166412ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=2 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=30.240988ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=2 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=22.962313ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=3 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=22.722095ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=3 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=29.373217ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=4 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=40.287106ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=4 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=34.124239ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=5 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=28.126724ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=5 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=26.429686ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=6 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=21.960331ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=6 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=38.526268ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=7 alternate=true records=49152 file=17599536 borrowed=5866496 alloc=1786096 wall=29.110922ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=wide trial=7 alternate=false records=49152 file=17599536 borrowed=0 alloc=1786096 wall=33.977242ms
+=== RUN   TestBacklogJournalBuf966/mixed
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=0 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=13.912645ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=0 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=10.878692ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=1 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=10.059424ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=1 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=8.285604ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=2 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=8.053605ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=2 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=15.664512ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=3 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=8.238034ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=3 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=8.475912ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=4 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=13.447562ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=4 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=11.157743ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=5 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=14.469936ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=5 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=8.153755ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=6 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=29.298384ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=6 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=32.389334ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=7 alternate=true records=15936 file=5708208 borrowed=3141376 alloc=1974512 wall=981.095144ms
+    zeros3_backlog_journalbuf966_test.go:143: mode=mixed trial=7 alternate=false records=15936 file=5708208 borrowed=0 alloc=1999088 wall=93.196205ms
+--- PASS: TestBacklogJournalBuf966 (2.46s)
+    --- PASS: TestBacklogJournalBuf966/small (0.09s)
+    --- PASS: TestBacklogJournalBuf966/medium (0.19s)
+    --- PASS: TestBacklogJournalBuf966/wide (0.77s)
+    --- PASS: TestBacklogJournalBuf966/mixed (1.42s)
+PASS

@@ -1,0 +1,105 @@
+=== RUN   TestBacklogStatsTree969
+=== RUN   TestBacklogStatsTree969/A
+    zeros3_backlog_statstree969_test.go:228: stat969 family=A roots=50 paged=50 distinct=2
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=0 alt=false rows=82100 stockrows=82100 cpu_ns=2109000 wall=2.100432ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=0 alt=true rows=3380 stockrows=82100 cpu_ns=180000 wall=178.92µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=1 alt=true rows=3380 stockrows=82100 cpu_ns=300000 wall=232.862µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=1 alt=false rows=82100 stockrows=82100 cpu_ns=1527000 wall=1.520316ms alloc=77496
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=2 alt=false rows=82100 stockrows=82100 cpu_ns=1101000 wall=1.097608ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=2 alt=true rows=3380 stockrows=82100 cpu_ns=220000 wall=119.31µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=3 alt=true rows=3380 stockrows=82100 cpu_ns=174000 wall=97.257µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=3 alt=false rows=82100 stockrows=82100 cpu_ns=1925000 wall=1.447406ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=4 alt=false rows=82100 stockrows=82100 cpu_ns=1055000 wall=957.717µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=4 alt=true rows=3380 stockrows=82100 cpu_ns=90000 wall=88.975µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=5 alt=true rows=3380 stockrows=82100 cpu_ns=245000 wall=147.203µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=5 alt=false rows=82100 stockrows=82100 cpu_ns=1383000 wall=1.37724ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=6 alt=false rows=82100 stockrows=82100 cpu_ns=1740000 wall=1.460676ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=6 alt=true rows=3380 stockrows=82100 cpu_ns=185000 wall=184.579µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=7 alt=true rows=3380 stockrows=82100 cpu_ns=93000 wall=89.465µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=7 alt=false rows=82100 stockrows=82100 cpu_ns=1592000 wall=1.076185ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=0 alt=false rows=82100 stockrows=82100 cpu_ns=1209000 wall=1.205291ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=0 alt=true rows=6660 stockrows=82100 cpu_ns=369000 wall=363.85µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=1 alt=true rows=6660 stockrows=82100 cpu_ns=203000 wall=198.239µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=1 alt=false rows=82100 stockrows=82100 cpu_ns=1694000 wall=1.45029ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=2 alt=false rows=82100 stockrows=82100 cpu_ns=940000 wall=915.813µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=2 alt=true rows=6660 stockrows=82100 cpu_ns=625000 wall=372.152µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=3 alt=true rows=6660 stockrows=82100 cpu_ns=471000 wall=254.324µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=3 alt=false rows=82100 stockrows=82100 cpu_ns=2937000 wall=1.808121ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=4 alt=false rows=82100 stockrows=82100 cpu_ns=1332000 wall=1.126ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=4 alt=true rows=6660 stockrows=82100 cpu_ns=190000 wall=165.721µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=5 alt=true rows=6660 stockrows=82100 cpu_ns=462000 wall=253.843µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=5 alt=false rows=82100 stockrows=82100 cpu_ns=1394000 wall=1.179562ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=6 alt=false rows=82100 stockrows=82100 cpu_ns=976000 wall=969.745µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=6 alt=true rows=6660 stockrows=82100 cpu_ns=237000 wall=230.829µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=7 alt=true rows=6660 stockrows=82100 cpu_ns=154000 wall=150.136µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=7 alt=false rows=82100 stockrows=82100 cpu_ns=1361000 wall=1.173102ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=0 alt=false rows=82100 stockrows=82100 cpu_ns=1309000 wall=1.088373ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=0 alt=true rows=5020 stockrows=82100 cpu_ns=262000 wall=144.888µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=1 alt=true rows=5020 stockrows=82100 cpu_ns=141000 wall=139.801µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=1 alt=false rows=82100 stockrows=82100 cpu_ns=2793000 wall=1.721845ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=2 alt=false rows=82100 stockrows=82100 cpu_ns=1320000 wall=1.074884ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=2 alt=true rows=5020 stockrows=82100 cpu_ns=222000 wall=153.562µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=3 alt=true rows=5020 stockrows=82100 cpu_ns=232000 wall=231.159µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=3 alt=false rows=82100 stockrows=82100 cpu_ns=1894000 wall=1.640748ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=4 alt=false rows=82100 stockrows=82100 cpu_ns=1391000 wall=1.174504ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=4 alt=true rows=5020 stockrows=82100 cpu_ns=130000 wall=125.63µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=5 alt=true rows=5020 stockrows=82100 cpu_ns=118000 wall=114.123µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=5 alt=false rows=82100 stockrows=82100 cpu_ns=1019000 wall=1.015764ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=6 alt=false rows=82100 stockrows=82100 cpu_ns=974000 wall=970.385µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=6 alt=true rows=5020 stockrows=82100 cpu_ns=121000 wall=117.427µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=7 alt=true rows=5020 stockrows=82100 cpu_ns=121000 wall=116.756µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=7 alt=false rows=82100 stockrows=82100 cpu_ns=1032000 wall=1.028203ms alloc=77464
+=== RUN   TestBacklogStatsTree969/B
+    zeros3_backlog_statstree969_test.go:228: stat969 family=B roots=50 paged=50 distinct=2
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=0 alt=false rows=78450 stockrows=78450 cpu_ns=947000 wall=891.557µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=0 alt=true rows=3186 stockrows=78450 cpu_ns=197000 wall=185.32µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=1 alt=true rows=3186 stockrows=78450 cpu_ns=110000 wall=103.937µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=1 alt=false rows=78450 stockrows=78450 cpu_ns=1657000 wall=1.61572ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=2 alt=false rows=78450 stockrows=78450 cpu_ns=1520000 wall=1.280604ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=2 alt=true rows=3186 stockrows=78450 cpu_ns=130000 wall=91.428µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=3 alt=true rows=3186 stockrows=78450 cpu_ns=122000 wall=120.942µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=3 alt=false rows=78450 stockrows=78450 cpu_ns=2404000 wall=2.040092ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=4 alt=false rows=78450 stockrows=78450 cpu_ns=1064000 wall=1.058489ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=4 alt=true rows=3186 stockrows=78450 cpu_ns=274000 wall=272.271µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=5 alt=true rows=3186 stockrows=78450 cpu_ns=274000 wall=221.124µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=5 alt=false rows=78450 stockrows=78450 cpu_ns=1004000 wall=955.804µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=6 alt=false rows=78450 stockrows=78450 cpu_ns=2799000 wall=1.762923ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=6 alt=true rows=3186 stockrows=78450 cpu_ns=125000 wall=119.971µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=7 alt=true rows=3186 stockrows=78450 cpu_ns=107000 wall=101.904µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope=""/""/"" trial=7 alt=false rows=78450 stockrows=78450 cpu_ns=1032000 wall=1.027772ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=0 alt=false rows=78450 stockrows=78450 cpu_ns=1725000 wall=1.657734ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=0 alt=true rows=6322 stockrows=78450 cpu_ns=222000 wall=220.553µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=1 alt=true rows=6322 stockrows=78450 cpu_ns=260000 wall=157.427µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=1 alt=false rows=78450 stockrows=78450 cpu_ns=1492000 wall=1.311681ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=2 alt=false rows=78450 stockrows=78450 cpu_ns=1253000 wall=1.245791ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=2 alt=true rows=6322 stockrows=78450 cpu_ns=165000 wall=161.854µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=3 alt=true rows=6322 stockrows=78450 cpu_ns=237000 wall=174.794µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=3 alt=false rows=78450 stockrows=78450 cpu_ns=3317000 wall=3.252792ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=4 alt=false rows=78450 stockrows=78450 cpu_ns=1014000 wall=1.008143ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=4 alt=true rows=6322 stockrows=78450 cpu_ns=184000 wall=179.762µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=5 alt=true rows=6322 stockrows=78450 cpu_ns=238000 wall=176.076µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=5 alt=false rows=78450 stockrows=78450 cpu_ns=1356000 wall=1.327475ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=6 alt=false rows=78450 stockrows=78450 cpu_ns=1173000 wall=1.168214ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=6 alt=true rows=6322 stockrows=78450 cpu_ns=233000 wall=189.837µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=7 alt=true rows=6322 stockrows=78450 cpu_ns=345000 wall=253.413µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/"inside/"/"" trial=7 alt=false rows=78450 stockrows=78450 cpu_ns=1183000 wall=1.178249ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=0 alt=false rows=78450 stockrows=78450 cpu_ns=971000 wall=964.537µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=0 alt=true rows=4754 stockrows=78450 cpu_ns=99000 wall=95.844µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=1 alt=true rows=4754 stockrows=78450 cpu_ns=172000 wall=171.319µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=1 alt=false rows=78450 stockrows=78450 cpu_ns=993000 wall=989.154µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=2 alt=false rows=78450 stockrows=78450 cpu_ns=1380000 wall=1.149366ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=2 alt=true rows=4754 stockrows=78450 cpu_ns=120000 wall=116.987µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=3 alt=true rows=4754 stockrows=78450 cpu_ns=288000 wall=132.861µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=3 alt=false rows=78450 stockrows=78450 cpu_ns=1522000 wall=1.413895ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=4 alt=false rows=78450 stockrows=78450 cpu_ns=1206000 wall=1.199181ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=4 alt=true rows=4754 stockrows=78450 cpu_ns=339000 wall=200.583µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=5 alt=true rows=4754 stockrows=78450 cpu_ns=205000 wall=145.43µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=5 alt=false rows=78450 stockrows=78450 cpu_ns=2501000 wall=2.493326ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=6 alt=false rows=78450 stockrows=78450 cpu_ns=2069000 wall=2.060852ms alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=6 alt=true rows=4754 stockrows=78450 cpu_ns=183000 wall=179.211µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=7 alt=true rows=4754 stockrows=78450 cpu_ns=147000 wall=142.705µs alloc=77464
+    zeros3_backlog_statstree969_test.go:253: stat969 scope="b"/""/"source/0" trial=7 alt=false rows=78450 stockrows=78450 cpu_ns=988000 wall=984.087µs alloc=77464
+--- PASS: TestBacklogStatsTree969 (3.39s)
+    --- PASS: TestBacklogStatsTree969/A (1.94s)
+    --- PASS: TestBacklogStatsTree969/B (1.44s)
+PASS

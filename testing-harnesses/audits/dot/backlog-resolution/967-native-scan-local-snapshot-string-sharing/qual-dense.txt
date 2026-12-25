@@ -1,0 +1,23 @@
+=== RUN   TestBacklogSnapMemo967
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=0 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=34 scan=3.482419ms alloc=2272056
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=1 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=34 scan=500.466µs alloc=301736
+    zeros3_backlog_snaplocal967_test.go:167: memo967 trial=2 snapshots=4 roots=2048 memocount=4 rootbytes=247808 pages=34 scan=691.073µs alloc=293504
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=0 alternate=false reps=8 cpu_ns=1119000 wall=916.044µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=0 alternate=true reps=8 cpu_ns=1343000 wall=1.213072ms alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=1 alternate=true reps=8 cpu_ns=963000 wall=919.308µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=1 alternate=false reps=8 cpu_ns=827000 wall=822.803µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=2 alternate=false reps=8 cpu_ns=897000 wall=893.319µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=2 alternate=true reps=8 cpu_ns=824000 wall=819.838µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=3 alternate=true reps=8 cpu_ns=704000 wall=702.531µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=3 alternate=false reps=8 cpu_ns=717000 wall=708.61µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=4 alternate=false reps=8 cpu_ns=665000 wall=661.84µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=4 alternate=true reps=8 cpu_ns=733000 wall=729.301µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=5 alternate=true reps=8 cpu_ns=747000 wall=706.767µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=5 alternate=false reps=8 cpu_ns=717000 wall=713.288µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=6 alternate=false reps=8 cpu_ns=862000 wall=856.393µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=6 alternate=true reps=8 cpu_ns=673000 wall=670.563µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=7 alternate=true reps=8 cpu_ns=794000 wall=790.133µs alloc=1049344
+    zeros3_backlog_snaplocal967_cost_test.go:50: direct967 trial=7 alternate=false reps=8 cpu_ns=797000 wall=793.598µs alloc=1049344
+    zeros3_backlog_snaplocal967_test.go:206: actual967 geometry=1 roots=2048 rowbytes=131072 stringBacking=116736 estimate=247808
+--- PASS: TestBacklogSnapMemo967 (6.95s)
+PASS

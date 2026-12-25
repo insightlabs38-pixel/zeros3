@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27505,8 +27505,9 @@
+ 	snapshotMu    sync.RWMutex
+ 	snapMemoMu    sync.Mutex
+ 	snapMemo      map[string]*snapshotMemo
+-	snapMemoPages int   // page digests held by snapMemo
+-	snapRootBytes int64 // estimated bytes of the root tables memos hold (DF93)
++	snapMemoPages int    // page digests held by snapMemo
++	snapRootBytes int64  // estimated bytes of the root tables memos hold (DF93)
++	snapRootLast  string // most recently retained immutable root table
+ 
+ 	// packSt is the pack locator snapshot (section 4b). It is an
+ 	// acceleration structure rebuilt from the immutable packs at open and
+@@ -92625,6 +92626,9 @@
+ 	s.snapMemo[id] = m
+ 	s.snapMemoPages += len(m.pages)
+ 	s.snapRootBytes += m.rootBytes
++	if m.roots != nil {
++		s.snapRootLast = id
++	}
+ }
+ 
+ func (s *Store) snapMemoDropLocked(id string) {
+@@ -92632,6 +92636,9 @@
+ 		s.snapMemoPages -= len(old.pages)
+ 		s.snapRootBytes -= old.rootBytes
+ 		delete(s.snapMemo, id)
++		if s.snapRootLast == id {
++			s.snapRootLast = ""
++		}
+ 	}
+ }
+ 
+@@ -92656,6 +92663,7 @@
+ 	c.roots, c.rootBytes = roots, cost
+ 	s.snapMemo[id] = &c
+ 	s.snapRootBytes += cost
++	s.snapRootLast = id
+ }
+ 
+ // snapshotRootSet is one valid snapshot as roots: its ID, source bucket and entries.
+@@ -92688,7 +92696,7 @@
+ 	out := make([]snapshotRootSet, len(entries))
+ 	for i, e := range entries {
+ 		if e.desc != nil {
+-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
++			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, s.snapshotRootsWithStrings(e.desc)}
+ 			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
+ 		} else {
+ 			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
+@@ -92697,6 +92705,42 @@
+ 	return out, issues
+ }
+ 
++// snapshotRootsWithStrings constructs a private new table exactly as
++// snapshotRootsOf does, but reuses equal immutable strings from a previously
++// published table of the same bucket. The previous table may be replaced while
++// building: the local reference keeps it alive and nothing mutates its rows.
++// The current descriptor supplies every digest and determines every row. No
++// cache/validation budget is relaxed or proof taken from the earlier table.
++func (s *Store) snapshotRootsWithStrings(d *snapshotDescriptorV1) []snapshotRoot {
++	s.snapMemoMu.Lock()
++	last := s.snapMemo[s.snapRootLast]
++	s.snapMemoMu.Unlock()
++	if last == nil || last.summary.SourceBucket != d.SourceBucket || len(last.roots) == 0 {
++		return snapshotRootsOf(d)
++	}
++	prev := last.roots
++	out := make([]snapshotRoot, 0, len(d.Entries))
++	q := 0
++	for _, e := range d.Entries {
++		sum, err := decodeHexSHA256(e.ManifestSHA256)
++		if err != nil {
++			continue
++		}
++		key, uuid := e.Key, e.ManifestUUID
++		for q < len(prev) && prev[q].key < key {
++			q++
++		}
++		if q < len(prev) && prev[q].key == key {
++			key = prev[q].key
++			if prev[q].uuid == uuid {
++				uuid = prev[q].uuid
++			}
++		}
++		out = append(out, snapshotRoot{key: key, uuid: uuid, sha: sum})
++	}
++	return out
++}
++
+ // snapshotRootsOf lists a descriptor's entries as roots; an entry whose manifest digest does not decode
+ // (none in a valid descriptor) names no manifest and is left out.
+ func snapshotRootsOf(d *snapshotDescriptorV1) []snapshotRoot {

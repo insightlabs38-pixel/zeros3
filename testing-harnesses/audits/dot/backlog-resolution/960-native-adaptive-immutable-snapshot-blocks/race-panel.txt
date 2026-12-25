@@ -1,0 +1,35 @@
+=== RUN   TestBacklogGraphSnapBlock960State
+--- PASS: TestBacklogGraphSnapBlock960State (0.00s)
+=== RUN   TestBacklogGraphSnapBlock960
+=== RUN   TestBacklogGraphSnapBlock960/false
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=snap1 mark="rebuild: no graph" snapshots=1 compact=0 roots=1024 estimate=73728 flatbytes=73728 graph=283296 wall=52.480944ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=snap6 mark="delta" snapshots=6 compact=6 roots=6144 estimate=278528 flatbytes=442368 graph=562816 wall=117.345034ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=reopen mark="rebuild: no graph" snapshots=6 compact=6 roots=6144 estimate=278528 flatbytes=442368 graph=562816 wall=200.497689ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=5 compact=5 roots=5120 estimate=238592 flatbytes=368640 graph=522784 wall=14.176076ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=4 compact=4 roots=4096 estimate=234528 flatbytes=294912 graph=518624 wall=17.595864ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=drop mark="delta" snapshots=3 compact=3 roots=3072 estimate=194592 flatbytes=221184 graph=478592 wall=9.869774ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=add mark="delta" snapshots=4 compact=3 roots=4096 estimate=268320 flatbytes=294912 graph=552416 wall=48.121722ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=false stage=full-audit mark="audit" snapshots=4 compact=3 roots=4096 estimate=268320 flatbytes=294912 graph=552416 wall=57.529556ms
+=== RUN   TestBacklogGraphSnapBlock960/true
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=snap1 mark="rebuild: no graph" snapshots=1 compact=0 roots=256 estimate=18432 flatbytes=18432 graph=63648 wall=9.147036ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=snap3 mark="delta" snapshots=3 compact=0 roots=768 estimate=55296 flatbytes=55296 graph=198112 wall=36.258954ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=reopen mark="rebuild: no graph" snapshots=3 compact=0 roots=768 estimate=55296 flatbytes=55296 graph=198112 wall=30.064596ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=2 compact=0 roots=512 estimate=36864 flatbytes=36864 graph=179584 wall=5.691724ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=1 compact=0 roots=256 estimate=18432 flatbytes=18432 graph=161056 wall=6.999043ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=drop mark="delta" snapshots=0 compact=0 roots=0 estimate=0 flatbytes=0 graph=142528 wall=4.120211ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=add mark="delta" snapshots=1 compact=0 roots=256 estimate=18432 flatbytes=18432 graph=161056 wall=6.393284ms
+    zeros3_backlog_snapblocks960_test.go:216: native960 dense=true stage=full-audit mark="audit" snapshots=1 compact=0 roots=256 estimate=18432 flatbytes=18432 graph=161056 wall=19.771354ms
+--- PASS: TestBacklogGraphSnapBlock960 (7.17s)
+    --- PASS: TestBacklogGraphSnapBlock960/false (5.32s)
+    --- PASS: TestBacklogGraphSnapBlock960/true (1.83s)
+=== RUN   TestDF117GraphTiersMatchOracle
+    zeros3_narrow_owner_01_test.go:371: 35 delta marks agreed with the oracle; 13 live records, 4 representation roots
+    zeros3_narrow_owner_01_test.go:379: pack classes: 0 incremental passes, verified against fresh classes
+    zeros3_narrow_owner_06_test.go:48: pack usages: 51 incremental, verified against the full walk
+--- PASS: TestDF117GraphTiersMatchOracle (3.19s)
+=== RUN   TestDF170Tiers
+--- PASS: TestDF170Tiers (1.82s)
+=== RUN   TestDF49GraphSnapshotDelete
+    zeros3_narrow_owner_06_test.go:48: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestDF49GraphSnapshotDelete (0.13s)
+PASS

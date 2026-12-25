@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSnapCDC963
+    zeros3_backlog_snapcdc963_test.go:176: churn963 snapshots=16 rootcounts=[4096 4112 4096 4112 4096 4112 4096 4112 4096 4112 4096 4112 4096 4112 4096 4112] roots=65664 distincttuples=5069 nativegraph=4959168
+    zeros3_backlog_snapcdc963_test.go:250: split963 cdc=false avg=8 roots=65664 shared=0 blocks=8208 unique=8208 retained=65664 native=4727808 structural=5056128 alloc=9129728 build=16.130129ms
+    zeros3_backlog_snapcdc963_test.go:250: split963 cdc=true avg=4 roots=65664 shared=50157 blocks=13309 unique=2608 retained=15507 native=4727808 structural=1306432 alloc=5447688 build=16.957594ms
+    zeros3_backlog_snapcdc963_test.go:250: split963 cdc=true avg=8 roots=65664 shared=39305 blocks=6047 unique=2014 retained=26359 native=4727808 structural=2010672 alloc=4241096 build=21.336483ms
+    zeros3_backlog_snapcdc963_test.go:250: split963 cdc=true avg=16 roots=65664 shared=26125 blocks=3004 unique=1526 retained=39539 native=4727808 structural=2919672 alloc=4154976 build=19.600832ms
+    zeros3_backlog_snapcdc963_test.go:250: split963 cdc=true avg=32 roots=65664 shared=11694 blocks=1436 unique=1055 retained=53970 native=4727808 structural=3931088 alloc=4731104 build=9.496176ms
+--- PASS: TestBacklogSnapCDC963 (16.34s)
+PASS
