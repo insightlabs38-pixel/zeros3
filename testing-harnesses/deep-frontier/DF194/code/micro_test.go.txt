@@ -1,0 +1,103 @@
+//go:build df194lab
+
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestMicro(t *testing.T) {
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	var plain, sum, codes, one, all, usum time.Duration
+	var np, nu, nupage int
+	var visits, pagesV, recs int
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, _ := readPackLayout(f, fi.Size())
+		root := fileRefs(f, es)
+		fmt.Print(filepath.Base(p)[:6], " recs ", len(es), " pages ", len(root.pages), " anchored ", root.anchored(), "; ")
+		if len(root.pages) == 0 {
+			continue
+		}
+		var got refGot
+		mustOK(t, root.load(&got, []int{0}))
+		anchor := got[0]
+		for i, e := range root.pages {
+			z := make([]byte, e.stored)
+			f.ReadAt(z, int64(e.off))
+			if e.stored == e.logical {
+				continue
+			}
+			mustOK(t, root.load(&got, []int{i}))
+			pg := got[i]
+			out := make([]byte, len(pg))
+			q := refBlock(pg)
+			t0 := time.Now()
+			for range 20 {
+				scDecode(out, q)
+			}
+			plain += time.Since(t0) / 20
+			t0 = time.Now()
+			for range 20 {
+				refPageSum(out)
+			}
+			sum += time.Since(t0) / 20
+			np++
+			if e.codec != packCodecRefUnits {
+				continue
+			}
+			nupage++
+			un := (len(pg) + refUnitSize - 1) / refUnitSize
+			nu += un
+			dst := func(u int) []byte { return out[u*refUnitSize : min((u+1)*refUnitSize, len(out))] }
+			t0 = time.Now()
+			for range 20 {
+				decodeRefUnits(z, len(pg), anchor, 0, dst)
+			}
+			codes += time.Since(t0) / 20
+			t0 = time.Now()
+			for range 20 {
+				decodeRefUnits(z, len(pg), anchor, 1, dst)
+			}
+			one += time.Since(t0) / 20
+			t0 = time.Now()
+			for range 20 {
+				decodeRefUnits(z, len(pg), anchor, ^uint64(0), dst)
+			}
+			all += time.Since(t0) / 20
+			t0 = time.Now()
+			for range 20 {
+				refUnitSum(out[:min(len(out), refUnitSize)])
+			}
+			usum += time.Since(t0) / 20
+		}
+		for _, e := range es {
+			if e.codec != packCodecRel2 || e.logical < 4096 {
+				continue
+			}
+			buf := make([]byte, e.stored)
+			f.ReadAt(buf, int64(e.off))
+			r := root.at(e.off)
+			_, cs := labProgram(t, buf, e.logical, r)
+			u, g := map[int]bool{}, map[int]bool{}
+			for _, c := range cs {
+				for q := c.off / r.unit(); q <= (c.off+c.n-1)/r.unit(); q++ {
+					if !r.anchored() || q >= 8 {
+						u[q], g[q*r.unit()/refPage2Size] = true, true
+					}
+				}
+			}
+			recs, visits, pagesV = recs+1, visits+len(u), pagesV+len(g)
+		}
+		f.Close()
+	}
+	us := func(d time.Duration, n int) float64 { return float64(d.Nanoseconds()) / 1e3 / float64(max(n, 1)) }
+	fmt.Printf("\nplain page: decode %.1f us, sum %.1f | anchored: codes %.1f, codes+1 unit %.1f, all units %.1f a page (%d), unit sum %.1f\nrecords over 4K: %d, units %.1f in %.1f pages\n",
+		us(plain, np), us(sum, np), us(codes, nupage), us(one, nupage), us(all, nupage), nupage, us(usum, nupage), recs, float64(visits)/float64(recs), float64(pagesV)/float64(recs))
+}

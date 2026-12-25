@@ -1,0 +1,79 @@
+//go:build df194lab
+
+package main
+
+import (
+	"container/list"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"syscall"
+	"testing"
+)
+
+func mustOK(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func envInt(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func cpuMS() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e6
+}
+
+func purge(s *Store) {
+	s.purgeReadCaches()
+	c := &refPageCache
+	c.mu.Lock()
+	c.m, c.n = map[refPageKey]*list.Element{}, 0
+	c.lru.Init()
+	c.mu.Unlock()
+}
+
+func purgeDicts() {
+	packDicts.Lock()
+	clear(packDicts.m)
+	packDicts.order = nil
+	packDicts.Unlock()
+}
+
+func dropFiles(dir string) {
+	for _, d := range []string{"packs", "bodies", "segments", "manifests"} {
+		filepath.WalkDir(filepath.Join(dir, d), func(p string, e fs.DirEntry, err error) error {
+			if err == nil && !e.IsDir() {
+				if f, err := os.Open(p); err == nil {
+					syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0)
+					f.Close()
+				}
+			}
+			return nil
+		})
+	}
+}
+
+func readObj(t testing.TB, s *Store, man manifestV1, off, n int64) []byte {
+	rd := s.openObjectReader(man, byteRange{off, off + n - 1})
+	defer rd.close()
+	var out []byte
+	for {
+		b, err := rd.next()
+		if err == io.EOF {
+			return out
+		}
+		mustOK(t, err)
+		out = append(out, b...)
+	}
+}
+

@@ -1,0 +1,71 @@
+//go:build df194lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"testing"
+	"time"
+)
+
+// TestLoop: reads of SIZE KiB at fixed random places of random objects with the process caches emptied before each read (files stay in the page cache); page tables are kept unless DICTS=1.
+func TestLoop(t *testing.T) {
+	dir := os.Getenv("LAB_STORE")
+	if dir == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(envInt("PROCS", 4))
+	debug.SetGCPercent(envInt("GC", 100))
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	labS = s
+	var mans []manifestV1
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		if lm.man.TotalLength > 0 {
+			mans = append(mans, lm.man)
+		}
+		return nil
+	}))
+	slices.SortFunc(mans, func(a, b manifestV1) int { return int(a.TotalLength - b.TotalLength) })
+	r := rand.New(rand.NewPCG(194, 7))
+	want := int64(envInt("SIZE", 4)) << 10
+	min_ := int64(envInt("MIN", 0)) << 10
+	k := 0
+	for k < len(mans) && mans[k].TotalLength < min_ {
+		k++
+	}
+	mans = mans[k:]
+	n := envInt("N", 4000)
+	lat := make([]float64, 0, n)
+	c0 := cpuMS()
+	var spent float64
+	var ms0, ms1 runtime.MemStats
+	runtime.ReadMemStats(&ms0)
+	for range n {
+		m := mans[r.IntN(len(mans))]
+		z := min(want, m.TotalLength)
+		off := r.Int64N(m.TotalLength - z + 1)
+		purge(s)
+		if envInt("DICTS", 0) == 1 {
+			purgeDicts()
+		}
+		x0 := time.Now()
+		readObj(t, s, m, off, z)
+		d := time.Since(x0).Seconds() * 1e6
+		spent += d
+		lat = append(lat, d)
+	}
+	runtime.ReadMemStats(&ms1)
+	c := (cpuMS() - c0) * 1e3 / float64(n)
+	slices.Sort(lat)
+	fmt.Printf("LOOP %s size %dK min %dK: cpu %.0f us, wall mean %.0f p50 %.0f p90 %.0f p99 %.0f, alloc %.0f KB\n", os.Getenv("ARM"), want>>10, min_>>10, c, spent/float64(n), lat[n/2], lat[n*9/10], lat[n*99/100], float64(ms1.TotalAlloc-ms0.TotalAlloc)/1024/float64(n))
+}
