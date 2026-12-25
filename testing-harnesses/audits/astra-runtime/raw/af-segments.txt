@@ -1,0 +1,84 @@
+key=compile pass=0 off=0 size=262144 waitedUS=0
+key=compile pass=0 off=262144 size=1048576 waitedUS=596
+key=compile pass=0 off=1310720 size=7081985 waitedUS=20239
+key=compile pass=0 off=8392705 size=4194304 waitedUS=22559
+key=compile pass=0 off=12587009 size=5471023 waitedUS=22589
+key=compile pass=0 off=18058032 size=4194336 waitedUS=13164
+key=compile pass=0 off=22252368 size=5986530 waitedUS=26934
+key=compile verified=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b cache={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:3148 Misses:0 Admits:0 Evictions:0 Waits:0}
+key=compile pass=1 off=0 size=262144 waitedUS=0
+key=compile pass=1 off=262144 size=1048576 waitedUS=5328
+key=compile pass=1 off=1310720 size=7081985 waitedUS=13311
+key=compile pass=1 off=8392705 size=4194304 waitedUS=17021
+key=compile pass=1 off=12587009 size=5471023 waitedUS=20674
+key=compile pass=1 off=18058032 size=4194336 waitedUS=16493
+key=compile pass=1 off=22252368 size=5986530 waitedUS=30245
+key=compile verified=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b cache={Entries:3144 Bytes:9550704 Budget:16777216 Hits:0 First:3148 Misses:3148 Admits:3144 Evictions:0 Waits:0}
+key=compile pass=2 off=0 size=262144 waitedUS=0
+key=compile pass=2 off=262144 size=1048576 waitedUS=297
+key=compile pass=2 off=1310720 size=7081985 waitedUS=21960
+key=compile pass=2 off=8392705 size=4194304 waitedUS=24250
+key=compile pass=2 off=12587009 size=5471023 waitedUS=12022
+key=compile pass=2 off=18058032 size=4194336 waitedUS=5537
+key=compile pass=2 off=22252368 size=5986530 waitedUS=10215
+key=compile verified=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b cache={Entries:3144 Bytes:9550704 Budget:16777216 Hits:3144 First:3152 Misses:3148 Admits:3144 Evictions:0 Waits:0}
+key=compile body=*main.authDeltaBody
+key=compile i=2 offset=4097 span=4194304 plen=1793661 mode=1 ops=1 cost=4194479 literal=4194304 copied=0 residual=0 uncachedUS=13660
+key=compile i=3 offset=4198401 span=4194304 plen=1232168 mode=1 ops=1 cost=4194479 literal=4194304 copied=0 residual=0 uncachedUS=12736
+key=compile i=4 offset=8392705 span=4194304 plen=1704197 mode=1 ops=1 cost=4194479 literal=4194304 copied=0 residual=0 uncachedUS=17853
+key=compile i=5 offset=12587009 span=439216 plen=184655 mode=1 ops=1 cost=439390 literal=439216 copied=0 residual=0 uncachedUS=2158
+key=compile i=79 offset=13029364 span=495909 plen=169289 mode=1 ops=1 cost=496083 literal=495909 copied=0 residual=0 uncachedUS=1655
+key=compile i=727 offset=13863728 span=4194304 plen=1875131 mode=1 ops=1 cost=4194479 literal=4194304 copied=0 residual=0 uncachedUS=16677
+key=compile i=728 offset=18058032 span=823203 plen=562034 mode=1 ops=1 cost=823377 literal=823203 copied=0 residual=0 uncachedUS=3411
+key=compile i=730 offset=18881256 span=1816302 plen=587668 mode=1 ops=1 cost=1816476 literal=1816302 copied=0 residual=0 uncachedUS=4631
+key=compile i=123489 offset=26193968 span=2044930 plen=320328 mode=1 ops=1 cost=2045104 literal=2044930 copied=0 residual=0 uncachedUS=6260
+key=compile small=123481 large=9 oversized=4
+key=go pass=0 off=0 size=262144 waitedUS=0
+key=go pass=0 off=262144 size=1048576 waitedUS=287
+key=go pass=0 off=1310720 size=6565361 waitedUS=19919
+key=go pass=0 off=7876081 size=5006102 waitedUS=25067
+key=go pass=0 off=12882183 size=4260005 waitedUS=18246
+key=go verified=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 cache={Entries:3144 Bytes:9550704 Budget:16777216 Hits:3144 First:5645 Misses:3148 Admits:3144 Evictions:0 Waits:0}
+key=go pass=1 off=0 size=262144 waitedUS=0
+key=go pass=1 off=262144 size=1048576 waitedUS=844
+key=go pass=1 off=1310720 size=6565361 waitedUS=24280
+key=go pass=1 off=7876081 size=5006102 waitedUS=21315
+key=go pass=1 off=12882183 size=4260005 waitedUS=22838
+key=go verified=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 cache={Entries:5634 Bytes:15909320 Budget:16777216 Hits:3144 First:5645 Misses:5641 Admits:5634 Evictions:0 Waits:0}
+key=go pass=2 off=0 size=262144 waitedUS=0
+key=go pass=2 off=262144 size=1048576 waitedUS=1161
+key=go pass=2 off=1310720 size=6565361 waitedUS=14499
+key=go pass=2 off=7876081 size=5006102 waitedUS=16990
+key=go pass=2 off=12882183 size=4260005 waitedUS=4420
+key=go verified=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 cache={Entries:5634 Bytes:15909320 Budget:16777216 Hits:5634 First:5648 Misses:5641 Admits:5634 Evictions:0 Waits:0}
+key=go body=*main.authDeltaBody
+key=go i=2 offset=4097 span=4194304 plen=1895689 mode=1 ops=1 cost=4194479 literal=4194304 copied=0 residual=0 uncachedUS=15317
+key=go i=3 offset=4198401 span=3677680 plen=1645536 mode=1 ops=1 cost=3677855 literal=3677680 copied=0 residual=0 uncachedUS=16084
+key=go i=16 offset=7876597 span=439998 plen=170018 mode=1 ops=1 cost=440172 literal=439998 copied=0 residual=0 uncachedUS=1863
+key=go i=920 offset=8444192 span=3090379 plen=1619493 mode=1 ops=1 cost=3090554 literal=3090379 copied=0 residual=0 uncachedUS=12294
+key=go i=922 offset=11534592 span=1347591 plen=520538 mode=1 ops=1 cost=1347765 literal=1347591 copied=0 residual=0 uncachedUS=3708
+key=go i=11477 offset=15876144 span=1266044 plen=263887 mode=1 ops=1 cost=1266218 literal=1266044 copied=0 residual=0 uncachedUS=3173
+key=go small=11472 large=6 oversized=3
+key=vet pass=0 off=0 size=262144 waitedUS=0
+key=vet pass=0 off=262144 size=1048576 waitedUS=1187
+key=vet pass=0 off=1310720 size=5300059 waitedUS=9953
+key=vet pass=0 off=6610779 size=2616818 waitedUS=10020
+key=vet verified=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 cache={Entries:5634 Bytes:15909320 Budget:16777216 Hits:5634 First:7172 Misses:5641 Admits:5634 Evictions:0 Waits:0}
+key=vet pass=1 off=0 size=262144 waitedUS=0
+key=vet pass=1 off=262144 size=1048576 waitedUS=923
+key=vet pass=1 off=1310720 size=5300059 waitedUS=11997
+key=vet pass=1 off=6610779 size=2616818 waitedUS=27256
+key=vet verified=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 cache={Entries:6630 Bytes:16777096 Budget:16777216 Hits:5634 First:7172 Misses:7165 Admits:7157 Evictions:527 Waits:0}
+key=vet pass=2 off=0 size=262144 waitedUS=0
+key=vet pass=2 off=262144 size=1048576 waitedUS=690
+key=vet pass=2 off=1310720 size=5300059 waitedUS=1606
+key=vet pass=2 off=6610779 size=2616818 waitedUS=6189
+key=vet verified=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 cache={Entries:6630 Bytes:16777096 Budget:16777216 Hits:7157 First:7173 Misses:7165 Admits:7157 Evictions:527 Waits:0}
+key=vet body=*main.authDeltaBody
+key=vet i=2 offset=4097 span=3757488 plen=1751967 mode=1 ops=1 cost=3757663 literal=3757488 copied=0 residual=0 uncachedUS=48384
+key=vet i=65 offset=3764224 span=467284 plen=174251 mode=1 ops=1 cost=467458 literal=467284 copied=0 residual=0 uncachedUS=17529
+key=vet i=696 offset=5041520 span=1569259 plen=846655 mode=1 ops=1 cost=1569433 literal=1569259 copied=0 residual=0 uncachedUS=36370
+key=vet i=698 offset=6610800 span=605199 plen=245703 mode=1 ops=1 cost=605373 literal=605199 copied=0 residual=0 uncachedUS=7732
+key=vet i=6574 offset=8638512 span=589085 plen=126162 mode=1 ops=1 cost=589259 literal=589085 copied=0 residual=0 uncachedUS=9855
+key=vet small=6570 large=5 oversized=1
+PASS
