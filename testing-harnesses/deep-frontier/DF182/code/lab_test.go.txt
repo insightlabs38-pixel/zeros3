@@ -4,7 +4,7 @@ package main
 // run it with DF182LAB=scopes|hot|stores|real|pairs. It uses only what both have; snapshots go through the server's handler. One JSON line
 // per measurement. Every generation is compared, entry by entry, with a model kept beside the store.
 //
-//	real: DF182TREES=dir:dir... (releases of one tree) DF182DEPTH=1 (directories below it that are scopes of their own) DF182MAXSCOPES=n DF182PAUSE=s (before snapshots)
+//	real: DF182TREES=dir:dir... (releases of one tree) DF182DEPTH=1 (directories below it that are scopes of their own) DF182MAXSCOPES=n DF182PAUSE=s (before snapshots) DF182MODES=off:on (pairs: the two stores)
 //	DF182DIR=tmp DF182SIZES=30000:1000:20 (keys per scope) DF182GEN=n DF182CHANGE=permille DF182NAMES=file (keys from a list)
 
 import (
@@ -338,9 +338,9 @@ func TestDF182Lab(t *testing.T) {
 // creating files costs what the file system's state makes it cost, which differs between processes. Keys: DF182NAMES, scopes: DF182DEPTH.
 func labPairs(t *testing.T, dir string, rng *rand.Rand, names []string) {
 	var ss [2]*Store
-	for i, mode := range []string{"off", "on"} {
+	for i, mode := range strings.Split(cmpStr(os.Getenv("DF182MODES"), "off:on"), ":") {
 		t.Setenv("ZEROS3_SNAPSHOT_CATALOGS", mode)
-		ss[i] = b4OpenMaint(t, filepath.Join(dir, mode))
+		ss[i] = b4OpenMaint(t, filepath.Join(dir, fmt.Sprint(i, mode)))
 		mustOK(t, ss[i].CreateBucket("b"))
 		labFill(t, ss[i], &labScope{bucket: "b", etag: map[string]string{}}, names, 0)
 	}
@@ -381,7 +381,7 @@ func labPairs(t *testing.T, dir string, rng *rand.Rand, names []string) {
 			}
 		}
 		for big, name := range []string{"below 32", "from 32"} {
-			fmt.Printf("gen %d scopes %-8s %4d: cpu ms off %.1f on %.1f | ms off %.1f on %.1f | written kB off %.0f on %.0f\n", g, name, n[big],
+			fmt.Printf("gen %d scopes %-8s %4d: cpu ms first %.1f second %.1f | ms first %.1f second %.1f | written kB first %.0f second %.0f\n", g, name, n[big],
 				cpu[big][0], cpu[big][1], ms[big][0], ms[big][1], wr[big][0], wr[big][1])
 		}
 	}

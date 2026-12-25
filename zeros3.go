@@ -33386,8 +33386,8 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 	}
 	s.ns.objMut.set(ck, e)
 	s.ns.noteDirty(&s.ns.dirtyObj, ck)
-	if s.snapScopes.n > 0 {
-		s.snapScopes.note(bucket, ck)
+	if len(s.snapScopes.by) > 0 {
+		s.snapScopes.note(ck)
 	}
 	s.nsMaybeConsolidate()
 	if q := s.optQ.Load(); q != nil {
@@ -220797,17 +220797,16 @@ func runCapture(args []string) {
 // =============================================================================
 
 const (
-	snapCatFeature  = "snapcatalogs"
-	snapCatMagic    = "ZSCR"
-	snapCatVersion  = 1
-	snapCatFixed    = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 37 + 2 + 2 + 4
-	snapCatNameMax  = 4096 // bytes of a bucket's name, a prefix or a key
-	snapCatRootMax  = snapCatFixed + 2*snapCatNameMax
-	snapCatRowMax   = 8 << 10 // key and value of a row; others are left to the descriptor
-	snapCatGen      = 1       // the generation number under which reachability names a snapshot
-	snapEtagHex     = 1       // row flag: the ETag is the hexadecimal form of 16 bytes
-	snapScopeMax    = 1024    // scopes whose changes are logged
-	snapScopeBucket = 64      // of them in one bucket: every PUT looks at each
+	snapCatFeature = "snapcatalogs"
+	snapCatMagic   = "ZSCR"
+	snapCatVersion = 1
+	snapCatFixed   = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 37 + 2 + 2 + 4
+	snapCatNameMax = 4096 // bytes of a bucket's name, a prefix or a key
+	snapCatRootMax = snapCatFixed + 2*snapCatNameMax
+	snapCatRowMax  = 8 << 10 // key and value of a row; others are left to the descriptor
+	snapCatGen     = 1       // the generation number under which reachability names a snapshot
+	snapEtagHex    = 1       // row flag: the ETag is the hexadecimal form of 16 bytes
+	snapScopeMax   = 4096    // scopes whose changes are logged
 )
 
 // Bounds; variables so that tests and the lab can move them.
@@ -221177,24 +221176,29 @@ func (s *Store) snapshotLookup(id, key string) (bucket string, e snapshotEntryV1
 
 // snapScope is a scope whose last catalog the store knows, and the keys set in it since. Store.mu guards it.
 type snapScope struct {
-	bucket, lo string // lo: the namespace key every object of the scope starts with
-	base       *snapCatalog
-	keys       map[string]struct{} // namespace keys
-	over       bool                // more than were worth keeping
-	busy       bool                // a snapshot that will be the next base is being made
-	used       uint64
+	lo   string // the namespace key every object of the scope starts with
+	base *snapCatalog
+	keys map[string]struct{} // namespace keys
+	over bool                // more than were worth keeping
+	busy bool                // a snapshot that will be the next base is being made
+	used uint64
 }
 
+// snapScopes are the logs, by lo. As lo ends with the NUL after the bucket's name or with a slash, a key's scopes are found
+// by its own prefixes, however many scopes there are.
 type snapScopes struct {
-	by    map[string][]*snapScope // per bucket
-	n     int
+	by    map[string]*snapScope
 	clock uint64
 }
 
 // note logs a key set in the namespace. Held: mu.
-func (t *snapScopes) note(bucket, ck string) {
-	for _, sc := range t.by[bucket] {
-		if sc.over || !strings.HasPrefix(ck, sc.lo) {
+func (t *snapScopes) note(ck string) {
+	for i := strings.IndexByte(ck, 0); i >= 0 && i < len(ck); i++ {
+		if ck[i] != 0 && ck[i] != '/' {
+			continue
+		}
+		sc := t.by[ck[:i+1]]
+		if sc == nil || sc.over {
 			continue
 		}
 		if sc.keys[ck] = struct{}{}; len(sc.keys) > snapScopeKeys && (sc.base == nil || int64(len(sc.keys)) > sc.base.objects/4) {
@@ -221203,64 +221207,19 @@ func (t *snapScopes) note(bucket, ck string) {
 	}
 }
 
-func (t *snapScopes) find(bucket, lo string) *snapScope {
-	for _, sc := range t.by[bucket] {
-		if sc.lo == lo {
-			return sc
-		}
-	}
-	return nil
-}
-
-func (t *snapScopes) drop(sc *snapScope) {
-	l := t.by[sc.bucket]
-	i := slices.Index(l, sc)
-	if i < 0 {
-		return
-	}
-	t.n--
-	if l = slices.Delete(l, i, i+1); len(l) == 0 {
-		delete(t.by, sc.bucket)
-	} else {
-		t.by[sc.bucket] = l
-	}
-}
-
 // begin starts a new log for the scope and hands over the finished one: the base and the changed keys, or nil if there is none
 // that is complete. mine is the log's owner, who calls end; nil while another snapshot of the scope is being made. Held: mu.
-func (t *snapScopes) begin(bucket, lo string) (mine *snapScope, base *snapCatalog, keys map[string]struct{}) {
-	sc := t.find(bucket, lo)
+func (t *snapScopes) begin(lo string) (mine *snapScope, base *snapCatalog, keys map[string]struct{}) {
+	sc := t.by[lo]
 	if sc != nil && sc.busy {
 		return nil, nil, nil
 	}
 	if sc == nil {
-		oldest := func(l []*snapScope, o *snapScope) *snapScope {
-			for _, x := range l {
-				if !x.busy && (o == nil || x.used < o.used) {
-					o = x
-				}
-			}
-			return o
-		}
-		var o *snapScope
-		if l := t.by[bucket]; len(l) >= snapScopeBucket {
-			o = oldest(l, nil)
-		} else if t.n >= snapScopeMax {
-			for _, l := range t.by {
-				o = oldest(l, o)
-			}
-		}
-		if o != nil {
-			t.drop(o)
-		} else if len(t.by[bucket]) >= snapScopeBucket || t.n >= snapScopeMax {
-			return nil, nil, nil
-		}
 		if t.by == nil {
-			t.by = map[string][]*snapScope{}
+			t.by = map[string]*snapScope{}
 		}
-		sc = &snapScope{bucket: bucket, lo: lo, over: true}
-		t.by[bucket] = append(t.by[bucket], sc)
-		t.n++
+		sc = &snapScope{lo: lo, over: true}
+		t.by[lo] = sc
 	}
 	if !sc.over {
 		base, keys = sc.base, sc.keys
@@ -221270,6 +221229,24 @@ func (t *snapScopes) begin(bucket, lo string) (mine *snapScope, base *snapCatalo
 	return sc, base, keys
 }
 
+// end gives a log its base, or ends it: without a catalog there is nothing to compare with. Only a log that stays takes the
+// place of the one used longest ago. Held: mu.
+func (t *snapScopes) end(sc *snapScope, c *snapCatalog) {
+	if sc.busy, sc.base = false, c; c == nil {
+		delete(t.by, sc.lo)
+		return
+	}
+	for len(t.by) > snapScopeMax {
+		var old *snapScope
+		for _, x := range t.by {
+			if !x.busy && (old == nil || x.used < old.used) {
+				old = x
+			}
+		}
+		delete(t.by, old.lo) // there is one: sc is not busy
+	}
+}
+
 // snapScopeEnd gives the log its base, or ends it: without a catalog there is nothing to compare with.
 func (s *Store) snapScopeEnd(sc *snapScope, c *snapCatalog) {
 	if sc == nil {
@@ -221277,9 +221254,7 @@ func (s *Store) snapScopeEnd(sc *snapScope, c *snapCatalog) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if sc.busy, sc.base = false, c; c == nil {
-		s.snapScopes.drop(sc)
-	}
+	s.snapScopes.end(sc, c)
 }
 
 // ---- publication --------------------------------------------------------------
@@ -221425,7 +221400,7 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 		s.mu.Unlock()
 		return snapshotSummary{}, err
 	}
-	sc, base, changed := s.snapScopes.begin(d.SourceBucket, lo)
+	sc, base, changed := s.snapScopes.begin(lo)
 	s.mu.Unlock()
 	var c *snapCatalog
 	defer func() { s.snapScopeEnd(sc, c) }()

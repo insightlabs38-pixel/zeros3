@@ -276,7 +276,7 @@ ordered map from key to manifest, size, ETag and content type.
 - The map's nodes (`ZSN1`, about 2 KB) are ordinary CAS records, built like those of file trees. A hash of the keys decides where a node ends, so
   equal scopes have equal maps whatever their history was, in any store: `content` in a snapshot's summary is the digest of the map, `commitment` that
   of the root. A generation shares every node below which nothing changed.
-- The store logs which keys of a scope were set since its last catalog (in memory, up to 4096 or a quarter of the scope, 1024 scopes). The next snapshot
+- The store logs which keys of a scope were set since its last catalog (in memory, up to 4096 or a quarter of the scope, 4096 scopes). The next snapshot
   looks those up in one view of the namespace and rewrites the paths they are on. Without a log, as after a restart, the map is
   built from all rows and only its new nodes are written. The nodes are durable before the root's rename publishes the snapshot.
 - Nodes are live with the snapshots that name them. The live graph counts a leaf's manifests once per live leaf, so a scheduled pass

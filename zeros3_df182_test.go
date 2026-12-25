@@ -207,7 +207,7 @@ func TestDF182Model(t *testing.T) {
 		}
 		sc := scopes[rng.IntN(len(scopes))]
 		s.mu.Lock()
-		if x := s.snapScopes.find(sc.bucket, nsKey(sc.bucket, map[bool]string{true: sc.prefix + "/"}[sc.prefix != ""])); x != nil && !x.over {
+		if x := s.snapScopes.by[nsKey(sc.bucket, map[bool]string{true: sc.prefix + "/"}[sc.prefix != ""])]; x != nil && !x.over {
 			incremental++
 		}
 		s.mu.Unlock()
@@ -698,8 +698,8 @@ func TestDF182Forms(t *testing.T) {
 		_, err := s.PutObject("b", fmt.Sprintf("p%d/k%02d", i%2, i), fmt.Append(nil, i), "text/plain", nil)
 		mustOK(t, err)
 	}
-	if sum := df182Snap(t, s, "b", "p0"); sum.Commitment != "" || s.snapScopes.n != 0 || slices.Contains(s.format.Features, snapCatFeature) {
-		t.Fatalf("a small scope: %+v, %d logs", sum, s.snapScopes.n)
+	if sum := df182Snap(t, s, "b", "p0"); sum.Commitment != "" || len(s.snapScopes.by) != 0 || slices.Contains(s.format.Features, snapCatFeature) {
+		t.Fatalf("a small scope: %+v, %d logs", sum, len(s.snapScopes.by))
 	}
 	entries, err := s.captureSnapshotEntries("b", "")
 	mustOK(t, err)
@@ -756,44 +756,55 @@ func TestDF182Forms(t *testing.T) {
 	}
 }
 
-// TestDF182Log: logs are bounded in scopes and keys, one snapshot at a time owns one, and what they miss is built from the rows.
+// TestDF182Log: logs are bounded in scopes and keys, one snapshot at a time owns one, a key is in the logs of all scopes that hold it
+// and in no other, and scopes that keep no catalog push none out.
 func TestDF182Log(t *testing.T) {
 	var l snapScopes
 	cat := &snapCatalog{objects: 10}
-	for i := range snapScopeBucket + 5 {
-		sc, base, _ := l.begin("b", fmt.Sprintf("b\x00%03d/", i))
+	for i := range snapScopeMax + 5 {
+		lo := fmt.Sprintf("b\x00%05d/", i)
+		sc, base, _ := l.begin(lo)
 		if sc == nil || base != nil {
 			t.Fatal("a new scope")
 		}
-		if again, _, _ := l.begin("b", sc.lo); again != nil {
+		if again, _, _ := l.begin(lo); again != nil {
 			t.Fatal("two owners of a log")
 		}
-		sc.busy, sc.base = false, cat
+		l.end(sc, cat)
 	}
-	if l.n != snapScopeBucket || l.find("b", "b\x00000/") != nil || l.find("b", "b\x00005/") == nil {
-		t.Fatalf("%d logs", l.n)
+	if len(l.by) != snapScopeMax || l.by["b\x0000004/"] != nil || l.by["b\x0000005/"] == nil {
+		t.Fatalf("%d logs", len(l.by))
 	}
-	l.note("b", "b\x00005/x")
-	l.note("b", "b\x00005/x")
-	l.note("b", "b\x000050")
-	l.note("c", "b\x00005/y")
-	sc, base, keys := l.begin("b", "b\x00005/")
-	if base != cat || len(keys) != 1 {
+	for i := range 20 {
+		sc, _, _ := l.begin(fmt.Sprintf("small\x00%d/", i))
+		l.end(sc, nil)
+	}
+	if len(l.by) != snapScopeMax || l.by["b\x0000005/"] == nil {
+		t.Fatal("scopes without a catalog took the place of others")
+	}
+	whole, _, _ := l.begin("b\x00")
+	l.end(whole, cat)
+	below, _, _ := l.begin("b\x0000100/d/")
+	l.end(below, cat)
+	for _, k := range []string{"00100/x", "00100/x", "00100/d/e/f", "001000", "00100/d"} {
+		l.note("b\x00" + k)
+	}
+	l.note("c\x0000100/y")
+	for lo, n := range map[string]int{"b\x00": 4, "b\x0000100/": 3, "b\x0000100/d/": 1, "b\x0000101/": 0} {
+		if got := len(l.by[lo].keys); got != n {
+			t.Fatalf("%q: %d keys, want %d", lo, got, n)
+		}
+	}
+	sc, base, keys := l.begin("b\x0000100/")
+	if base != cat || len(keys) != 3 {
 		t.Fatalf("logged %v", keys)
 	}
 	for i := range snapScopeKeys + 1 { // while the snapshot is being made
-		l.note("b", fmt.Sprint("b\x00005/", i))
+		l.note(fmt.Sprint("b\x0000100/", i))
 	}
-	sc.busy = false
-	if _, base, _ = l.begin("b", "b\x00005/"); base != nil {
+	l.end(sc, cat)
+	if _, base, _ = l.begin("b\x0000100/"); base != nil {
 		t.Fatal("a log that lost keys has a base")
-	}
-	for i := range 2 * snapScopeMax {
-		sc, _, _ := l.begin(fmt.Sprint("n", i), "x")
-		sc.busy = false
-	}
-	if n := 0; l.n != snapScopeMax {
-		t.Fatalf("%d logs, %d", l.n, n)
 	}
 }
 

@@ -3,7 +3,8 @@ import subprocess,sys,os,shutil
 from concurrent.futures import ThreadPoolExecutor
 R,W=sys.argv[1]+'/',sys.argv[2]+'/'; src=open(R+'zeros3.go').read()
 M=[
-("a changed key is not logged",'	if s.snapScopes.n > 0 {\n','	if s.snapScopes.n > 0 && e != nil {\n'),
+("a changed key is not logged",'	if len(s.snapScopes.by) > 0 {\n','	if len(s.snapScopes.by) > 0 && e != nil {\n'),
+("a key is logged for its innermost scope only",'		sc := t.by[ck[:i+1]]\n		if sc == nil || sc.over {\n','		sc := t.by[ck[:i+1]]\n		if sc == nil || sc.over || strings.IndexByte(ck[i+1:], 47) >= 0 {\n'),
 ("a log that lost keys is used",'sc.over, sc.keys = true, nil','sc.keys = map[string]struct{}{}'),
 ("the log starts after the view, not with it",'	if !sc.over {\n		base, keys = sc.base, sc.keys\n	}','	if !sc.over {\n		base, keys = sc.base, sc.keys\n		for k := range keys {\n			delete(keys, k)\n			break\n		}\n	}'),
 ("a deleted base is not noticed",'	if c, err := s.snapCatalogAt(base.id); err != nil || c == nil || c.commit != base.commit {\n		s.snapBaseMu','	if false {\n		s.snapBaseMu'),

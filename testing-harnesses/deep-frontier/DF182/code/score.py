@@ -17,7 +17,7 @@ W=[('put later','cpu'),('put first','cpu'),('whole snapshot first','cpu'),('whol
 ('part snapshots first','cpu'),('part snapshots first','wr_kb'),('part snapshots later','cpu'),('part snapshots later','ms'),('part snapshots later','wr_kb'),('mark first','cpu'),('mark later','cpu'),('mark later','ms'),('mark later','rd_kb'),('mark later','graph_kb'),
 ('transfer first','cpu'),('transfer first','ms'),('transfer first','beyond_content_kb'),('transfer later','cpu'),('transfer later','ms'),('transfer later','beyond_content_kb'),('lookups','p50_us'),('lookups','p99_us'),
 ('disk','kb'),('disk','heap_kb'),('open','cpu'),('mark-restart','cpu'),('verify','cpu'),('mark-deleted','cpu')]
-for i in('H1','H2','H3'):
+for i in sorted({r['in'] for r in R}):
     print(i)
     for p,k in W:
         a,b,c=(med(i,p,k,x) for x in('pin','cand','pin2'))
