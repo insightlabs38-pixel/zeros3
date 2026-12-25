@@ -1,0 +1,193 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123,48 +123,48 @@
+ //    43186    CopyObject
+ //    43499    Multipart upload
+ //    45515    Stats and reachability scanning
+-//    50334    Verify
+-//    51216    Store locking and safe offline GC
+-//    51564    Offline compaction (`zeros3 compact`)
+-//    53339    Pack reclamation and repacking (`zeros3 repack`)
+-//    55703    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56163    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60819    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    50379    Verify
++//    51261    Store locking and safe offline GC
++//    51609    Offline compaction (`zeros3 compact`)
++//    53384    Pack reclamation and repacking (`zeros3 repack`)
++//    55748    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56208    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60864    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61523    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62435    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63699    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68169    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71488    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72693    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73693    Delta sync client, credentials, and parallel transfer
++//    78508    Bulk logical-chunk transport (v2)
++//    79449    Recursive directory sync
++//    80414    Remote replication (`zeros3 replicate`)
++//    81796    Peer-assisted corruption repair (`zeros3 repair`)
++//    82782    Namespace (prefix/bucket) replication
++//    85713    Copy-on-write namespace fork (`zeros3 fork`)
++//    85921    Snapshots and restore
++//    88600    Structural diff and inspect (introspection)
++//    89168    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91805    Portable snapshot bundles (`zeros3 bundle`)
++//    93744    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94624    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114712    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128818    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137404    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138501    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139640    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141077    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142314    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143769    Verified decoded-window cache (B9)
++//   146542    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147887    Windowed and estimated similarity deltas (extracted dcore)
++//   150567    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158754    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165026    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167247    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170913    CLI dispatch, HTTP server/startup, and main
++//   191599    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -48801,20 +48801,63 @@
+ 		// field is materialized; the object digest is the only one the scan keeps.
+ 		var obj []byte
+ 		var lost []graphRef
+-		bm, rows, err := expandManifest(data, false, false, &obj, s.listNodeStored(h), func(r *listRef, _ []byte, err error) {
++		visit := func(r *listRef, _ []byte, err error) {
+ 			ref := graphRef{sum: r.sum, n: int64(r.n)}
+ 			m.nodes = append(m.nodes, ref)
+ 			if err != nil {
+ 				lost = append(lost, ref)
+ 				bad(fmt.Sprintf("chunk list node %x: %v", r.sum, err))
+ 			}
+-		})
++		}
++		var bm manifestV1
++		var rows []byte
++		var err error
++		paged := isPagedManifest(data)
++		if paged {
++			// The mark needs only its final compact digest/end arrays.
++			// Walk and validate every stored node just as expandManifest
++			// does, but copy each checked leaf directly into those arrays.
++			bm, rows, err = decodePagedManifest(data, false, false, &obj)
++			if err == nil && bm.pages.list.rows > 1<<16 {
++				// Keep the existing incremental-growth path for longer
++				// claims and its exact post-walk retained-array accounting.
++				paged = false
++				bm, rows, err = expandManifest(data, false, false, &obj, s.listNodeStored(h), visit)
++			} else if err == nil {
++				l := &bm.pages.list
++				n := int(l.rows) + len(rows)/manifestBinChunk
++				m.sums, m.ends = make([]byte, 0, 32*n), make([]int64, 0, n)
++				var end int64
++				take := func(rows []byte) {
++					for len(rows) > 0 {
++						m.sums = append(m.sums, rows[:32]...)
++						end += int64(binary.LittleEndian.Uint32(rows[32:]))
++						m.ends = append(m.ends, end)
++						rows = rows[manifestBinChunk:]
++					}
++				}
++				err = listWalk(l, 0, 0, l.bytes, s.listNodeStored(h), func(r *listRef, node, leaf []byte, _ int64, err error) {
++					visit(r, node, err)
++					if err == nil && r.level == 0 {
++						take(leaf)
++					}
++				})
++				if err == nil {
++					take(rows)
++					bm.pages = nil
++				}
++			}
++		} else {
++			bm, rows, err = expandManifest(data, false, false, &obj, s.listNodeStored(h), visit)
++		}
+ 		if len(lost) > 0 {
+ 			m.nodes = lost
++			m.sums, m.ends = nil, nil
+ 			return m
+ 		}
+ 		if err != nil {
+ 			m.nodes = nil
++			m.sums, m.ends = nil, nil
+ 			bad("manifest binary does not parse: " + err.Error())
+ 			return m
+ 		}
+@@ -48822,14 +48865,16 @@
+ 			var h [2 * sha256.Size]byte
+ 			bm.ObjectSHA256 = string(hex.AppendEncode(h[:0], obj))
+ 		}
+-		n := len(rows) / manifestBinChunk
+-		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+-		var end int64
+-		for i := range n {
+-			row := rows[i*manifestBinChunk:]
+-			copy(m.sums[i*32:], row[:32])
+-			end += int64(binary.LittleEndian.Uint32(row[32:]))
+-			m.ends[i] = end
++		if !paged {
++			n := len(rows) / manifestBinChunk
++			m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
++			var end int64
++			for i := range n {
++				row := rows[i*manifestBinChunk:]
++				copy(m.sums[i*32:], row[:32])
++				end += int64(binary.LittleEndian.Uint32(row[32:]))
++				m.ends[i] = end
++			}
+ 		}
+ 		man, fast = bm, true
+ 	} else if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+@@ -135530,7 +135575,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "bc29c836bab2de5cbdc420cd1966f7fe26964d581328e406240d8ae88482c65f"
+ 
+ // END rgProducerSource
+ 
