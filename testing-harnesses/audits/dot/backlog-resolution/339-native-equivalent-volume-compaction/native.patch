@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163,8 +163,8 @@
+ //   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   170886    CLI dispatch, HTTP server/startup, and main
++//   191572    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "4759641a5a03b2b0ade4e601c9896238ea3ca2d9033b2a54e5180330f7c3a00e"
+ 
+ // END rgProducerSource
+ 
+@@ -168044,6 +168044,19 @@
+ 	return n, nil
+ }
+ 
++// VolumeCompact folds the current generation's overlay into its map and
++// publishes an equivalent new generation. It never removes a generation;
++// callers may explicitly retain fewer generations afterwards. An already
++// folded head is returned unchanged. The expected generation guards edits.
++func (s *Store) VolumeCompact(vol string, expect uint64) (*VolumeRoot, error) {
++	w, err := s.VolumeOpenWriter(vol, expect)
++	if err != nil {
++		return nil, err
++	}
++	defer w.Close()
++	return w.commit(true)
++}
++
+ // VolumeDelete removes a volume. Generations go oldest first, so a crash leaves the head in place.
+ func (s *Store) VolumeDelete(vol string) error {
+ 	gens, err := s.VolumeGenerations(vol)
+@@ -169356,13 +169369,15 @@
+ 
+ // Commit publishes the staged changes as the next generation and returns its root. Without changes it returns the
+ // head. After an error the writer is unusable and the volume's durable head is what a new open finds.
+-func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
++func (w *VolumeWriter) Commit() (*VolumeRoot, error) { return w.commit(false) }
++
++func (w *VolumeWriter) commit(compact bool) (r *VolumeRoot, err error) {
+ 	w.mu.Lock()
+ 	defer w.mu.Unlock()
+ 	if err := w.usable(); err != nil {
+ 		return nil, err
+ 	}
+-	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 {
++	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 && (!compact || len(w.view.runs) == 0) {
+ 		return w.head, nil
+ 	}
+ 	defer w.s.beginOp()()
+@@ -169385,7 +169400,7 @@
+ 		rows += len(run)
+ 		counts = append(counts, len(run))
+ 	}
+-	fold := w.foldNow(rows)
++	fold := compact || w.foldNow(rows)
+ 	if !fold && len(w.pend) > 0 {
+ 		run, i := w.pend, len(w.view.runs)
+ 		for i > 0 && len(w.view.runs[i-1]) <= 2*len(run) {
+@@ -170550,6 +170565,7 @@
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+   zero|discard -offset N -length N [-expect GEN] VOLUME
+   resize -size N [-expect GEN] VOLUME
++  compact [-expect GEN] VOLUME                        fold overlay into an equivalent new generation; keep old generations
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
+   fork [-gen N] VOLUME                                 new volume that shares every block
+@@ -170591,7 +170607,7 @@
+ 		wantArg, writes, creates = false, true, true
+ 	case "import", "bundle-import":
+ 		writes, creates = true, true
+-	case "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
++	case "write", "zero", "discard", "resize", "compact", "fork", "delete", "retain", "export-object":
+ 		writes = true
+ 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
+ 	default:
+@@ -170730,6 +170746,8 @@
+ 		return edit(func(w *VolumeWriter) error { return w.Discard(a.off, a.length) })
+ 	case "resize":
+ 		return edit(func(w *VolumeWriter) error { return w.Resize(a.size) })
++	case "compact":
++		return root(s.VolumeCompact(arg, a.expect))
+ 	case "fork":
+ 		return root(s.VolumeFork(arg, a.gen))
+ 	case "delete":
