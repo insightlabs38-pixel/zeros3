@@ -1,0 +1,4 @@
+Actual native 40 protected ~1MiB logical packs,179 heavily interleaved pieces,15360 exact entries, three of four shared-device logical domains. Four rotating arms median wall / cumulative alloc: unlimited stock 14.871ms/11,212,824B, #290 bounded reference18.671ms/14,164,812B, private disk spool16.101ms/11,226,608B, bounded verified memory grouping12.589ms/11,171,456B. Grouping high1 reader/40 opens vs bounded16/88, exact held decoded piece bytes851484 and helper1435896B, no disk. Four pairs include one noisy in-memory slow arm, median ~32.6% faster than bounded and ~21.1% lower allocations; no universal speed claim. Small1024B budget ineligible control; no native change. Targeted #290 successor 1437 pending strict budget and actual fallback/normal/race.
+
+
+Exact original historical artifact sha256: 92c090cf6a2e6e905292222bb22426e33edefbc445d60903d12fb91e429372ca. Independent study or checkpoint; not a cumulative patch.

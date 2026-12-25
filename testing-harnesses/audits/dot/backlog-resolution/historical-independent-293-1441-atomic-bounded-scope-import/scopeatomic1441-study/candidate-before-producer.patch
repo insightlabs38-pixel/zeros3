@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39365,6 +39365,13 @@
+ // readers keep running during the fsync and see the namespace as it was
+ // before this batch until every frame of it is durable.
+ func (s *Store) runRootCommits(batch []*rootCommitReq) {
++	_ = s.runRootCommitsMode(batch, false)
++}
++
++// atomicScope is reserved for one already budget-reserved, fenced scope
++// submission. Unlike ordinary group commit every request must prepare before
++// any journal frame is written; the raw transaction preserves archive history.
++func (s *Store) runRootCommitsMode(batch []*rootCommitReq, atomicScope bool) error {
+ 	type viewKey struct{ bucket, key string }
+ 	type item struct {
+ 		r       *rootCommitReq
+@@ -39489,8 +39496,41 @@
+ 			recs = append(recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
+ 		}
+ 	}()
++	var parts []int
++	if atomicScope {
++		var failure error
++		for _, r := range batch {
++			if r.err != nil {
++				failure = r.err
++				break
++			}
++		}
++		if failure == nil && len(items) != len(batch) {
++			failure = errScopeConflict
++		}
++		if failure != nil {
++			for _, r := range batch {
++				r.entry = nil
++				r.err = failure
++			}
++			return failure
++		}
++		keys := make([]string, len(items))
++		for i, it := range items {
++			keys[i] = nsKey(it.r.bucket, it.r.key)
++		}
++		var err error
++		recs, parts, err = scopeTransactionFrames(recs, keys)
++		if err != nil {
++			for _, r := range batch {
++				r.entry = nil
++				r.err = err
++			}
++			return err
++		}
++	}
+ 	if len(recs) == 0 {
+-		return
++		return nil
+ 	}
+ 	var segRecs []segRecord
+ 	for _, it := range items {
+@@ -39498,6 +39538,9 @@
+ 	}
+ 	var first uint64
+ 	var err error
++	if atomicScope {
++		fireTestHook(hookScopeAtomicPlanned)
++	}
+ 	t0 := time.Now()
+ 	if s.txnOn() && s.journal.txnUnitFits(recs) {
+ 		// One barrier: the members' records and the unit, in one segment commit (section 4e).
+@@ -39522,7 +39565,10 @@
+ 				req.err = fmt.Errorf("journal append failed: %w", err)
+ 			}
+ 		}
+-		return
++		return err
++	}
++	if atomicScope {
++		fireTestHook(hookScopeAtomicDurable)
+ 	}
+ 	s.commits.mu.Lock()
+ 	s.commits.gather.took(time.Since(t0))
+@@ -39534,6 +39580,9 @@
+ 	for i, it := range items {
+ 		r := it.r
+ 		seq := first + uint64(i)
++		if atomicScope {
++			seq = first + uint64(parts[i])
++		}
+ 		if r.entry != nil {
+ 			r.entry.seq = seq
+ 		}
+@@ -39542,6 +39591,7 @@
+ 		s.superseded.add(it.extends)
+ 		r.applied = true
+ 	}
++	return nil
+ }
+ 
+ // commitObjectRootSerial disables combining for the serialcommit ablation.
+@@ -105998,7 +106048,8 @@
+ 	Versions int    `json:"versions_added"`
+ 	Objects  int    `json:"objects_set"` // current objects set, deleted ones included
+ 	State    string `json:"state_sha256"`
+-	Exact    bool   `json:"exact"` // the store's scope now has the archive's state
++	Exact    bool   `json:"exact"`            // the store's scope now has the archive's state
++	Atomic   bool   `json:"atomic,omitempty"` // the existing scope was published as one replay-atomic transaction
+ }
+ 
+ // scopeStep brings a key from one state to the next: archives the version row, if there was one, and makes next
+@@ -106160,6 +106211,84 @@
+ 	}
+ }
+ 
++var errScopeAtomicSize = errors.New("archive import: the scope transaction exceeds its journal framing budget")
++
++const hookScopeAtomicPlanned = "scope-atomic-planned"
++const hookScopeAtomicDurable = "scope-atomic-durable"
++
++// scopeTransactionFrames wraps the ordinary V2 root records without changing
++// their exact archived-version metadata. Different keys may be interleaved,
++// but each key's successive steps occupy successively numbered parts, so
++// journal history sequences stay unique per key.
++func scopeTransactionFrames(recs []journalFrameIn, keys []string) ([]journalFrameIn, []int, error) {
++	if len(recs) != len(keys) || len(recs) == 0 || len(recs) > transactionMaxRows {
++		return nil, nil, errScopeAtomicSize
++	}
++	var layers [][]int
++	depth := map[string]int{}
++	for i, k := range keys {
++		n := depth[k]
++		depth[k] = n + 1
++		for len(layers) <= n {
++			layers = append(layers, nil)
++		}
++		layers[n] = append(layers[n], i)
++	}
++	var bodies [][]byte
++	var bases []uint64
++	parts := make([]int, len(recs))
++	var n uint64
++	var size int
++	for _, layer := range layers {
++		var body []byte
++		base := n
++		flush := func() {
++			if len(body) > 0 {
++				bodies = append(bodies, body)
++				bases = append(bases, base)
++				body = nil
++				base = n
++			}
++		}
++		for _, i := range layer {
++			f := recs[i]
++			if f.recType != recordTypePutObjectRootV2 && f.recType != recordTypeDeleteObjectRootV2 {
++				return nil, nil, errScopeConflict
++			}
++			var hdr [12]byte
++			raw := binary.AppendUvarint(append(hdr[:0], transactionRowRaw, f.recType), uint64(len(f.payload)))
++			if len(body) > 0 && len(body)+len(raw)+len(f.payload) > transactionPartBytes {
++				flush()
++			}
++			if len(raw)+len(f.payload) > maxJournalPayload-128 || size > transactionMaxFrames-len(raw)-len(f.payload) {
++				return nil, nil, errScopeAtomicSize
++			}
++			parts[i] = len(bodies)
++			body = append(append(body, raw...), f.payload...)
++			n++
++			size += len(raw) + len(f.payload)
++		}
++		flush()
++	}
++	if len(bodies) >= transactionMaxParts {
++		return nil, nil, errScopeAtomicSize
++	}
++	now := time.Now().UTC()
++	id, _ := nsParseUUID(newUUIDv7())
++	out := make([]journalFrameIn, len(bodies))
++	encoded := 0
++	for i, b := range bodies {
++		h := transactionHead{txn: id, sec: now.Unix(), nano: int64(now.Nanosecond()), part: i, parts: len(bodies), base: bases[i]}
++		payload := append(h.encode(), b...)
++		if len(payload) > maxJournalPayload || encoded > transactionMaxFrames-len(payload) {
++			return nil, nil, errScopeAtomicSize
++		}
++		encoded += len(payload)
++		out[i] = journalFrameIn{recType: recordTypeTransaction, payload: payload}
++	}
++	return out, parts, nil
++}
++
+ // importScope publishes what the store's scope lacks of x, whose content is durable. Every step checks that the key is
+ // where the step before left it.
+ func (s *Store) importScope(x *scopeState) (res ScopeImport, err error) {
+@@ -106214,7 +106343,25 @@
+ 			}
+ 			set[key], reqs[i] = true, r
+ 		}
+-		s.submitRootCommits(reqs)
++		// Upgrade only the existing one-group online restore on an already
++		// transaction-enabled store. Larger scopes and new buckets retain
++		// the established incremental restore and compatibility boundary.
++		atomicScope := online && !p.create && len(p.steps) > 1 && len(p.steps) <= scopeBatch && s.hasFeature(transactionFeature)
++		if atomicScope {
++			err := s.submitSerialMutation(func() error { return s.runRootCommitsMode(reqs, true) })
++			if errors.Is(err, errScopeAtomicSize) {
++				for _, r := range reqs {
++					r.err, r.entry, r.applied = nil, nil, false
++				}
++				s.submitRootCommits(reqs)
++			} else if err != nil {
++				return res, err
++			} else {
++				res.Atomic = true
++			}
++		} else {
++			s.submitRootCommits(reqs)
++		}
+ 		for i, r := range reqs {
+ 			if r.err == nil && !r.applied {
+ 				r.err = x.conflict(r.key, "it was deleted meanwhile")

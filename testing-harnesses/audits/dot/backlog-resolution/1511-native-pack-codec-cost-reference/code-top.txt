@@ -1,0 +1,39 @@
+File: testbin
+Build ID: 66b6230126c32f256a6576b21ae45dfc7e5bf1cc
+Type: cpu
+Time: 2026-12-25 16:09:11 EST
+Duration: 16.82s, Total samples = 16.69s (99.23%)
+Showing nodes accounting for 16.22s, 97.18% of 16.69s total
+Dropped 84 nodes (cum <= 0.08s)
+Showing top 30 nodes out of 39
+      flat  flat%   sum%        cum   cum%
+     5.24s 31.40% 31.40%      5.32s 31.88%  command-line-arguments.(*mcDecoder).code
+     2.93s 17.56% 48.95%      5.53s 33.13%  command-line-arguments.(*mcDecoder).block
+     1.14s  6.83% 55.78%      1.14s  6.83%  memeqbody
+     1.01s  6.05% 61.83%      1.01s  6.05%  crypto/internal/fips140/sha256.blockSHANI
+     0.91s  5.45% 67.29%      1.23s  7.37%  command-line-arguments.scStreams
+     0.76s  4.55% 71.84%      0.89s  5.33%  command-line-arguments.scTable
+     0.55s  3.30% 75.13%      0.65s  3.89%  command-line-arguments.scCopy
+     0.53s  3.18% 78.31%      1.88s 11.26%  command-line-arguments.scGetStreams
+     0.47s  2.82% 81.13%     14.16s 84.84%  command-line-arguments.mcDecode
+     0.44s  2.64% 83.76%      0.57s  3.42%  command-line-arguments.scValues
+     0.42s  2.52% 86.28%      0.42s  2.52%  encoding/binary.littleEndian.Uint64 (inline)
+     0.34s  2.04% 88.32%      0.62s  3.71%  command-line-arguments.scGetLens
+     0.32s  1.92% 90.23%      0.32s  1.92%  command-line-arguments.scRepeats
+     0.25s  1.50% 91.73%      0.25s  1.50%  runtime.memmove
+     0.22s  1.32% 93.05%      0.28s  1.68%  command-line-arguments.scLoad (inline)
+     0.17s  1.02% 94.07%      0.19s  1.14%  command-line-arguments.mcWords
+     0.17s  1.02% 95.09%      0.18s  1.08%  runtime.asyncPreempt
+     0.12s  0.72% 95.81%      3.37s 20.19%  command-line-arguments.(*scDecoder).arr
+     0.07s  0.42% 96.23%      1.63s  9.77%  command-line-arguments.(*scDecoder).sequences
+     0.03s  0.18% 96.41%      1.30s  7.79%  command-line-arguments.(*scDecoder).column
+     0.03s  0.18% 96.58%     16.48s 98.74%  command-line-arguments.TestBacklogPackCodec1511
+     0.03s  0.18% 96.76%      0.12s  0.72%  runtime.mcall
+     0.02s  0.12% 96.88%     15.24s 91.31%  command-line-arguments.decodePackPayload (inline)
+     0.02s  0.12% 97.00%     15.22s 91.19%  command-line-arguments.decodePackPayloadD
+     0.01s  0.06% 97.06%      5.33s 31.94%  command-line-arguments.(*mcDecoder).join
+     0.01s  0.06% 97.12%      1.04s  6.23%  crypto/sha256.Sum256
+     0.01s  0.06% 97.18%      0.10s   0.6%  runtime.newstack
+         0     0% 97.18%      1.14s  6.83%  bytes.Equal (inline)
+         0     0% 97.18%      2.56s 15.34%  command-line-arguments.(*mcDecoder).column
+         0     0% 97.18%      1.95s 11.68%  command-line-arguments.(*scDecoder).lz

@@ -1,0 +1,6 @@
+# Independent #289 / 1424: bundle scratch read-only ownership
+Exact DF191 owner. openBundles is a read-only view of immutable bundle files; the temporary store used to acquire an owner writer then set sharedOpen. Use the existing OpenStoreShared path directly for the private scratch only. Default scratch census five files/5064 logical bytes including txn.key, visibility.ack and segments.lock → two files/410 bytes, writer role absent. J2 scratch three→two files, same 369 bytes, writer role absent. No changes to persistent user store, bundle format or verification.
+Actual native paired archive with retained history/snapshots, sparse volume/tree and ordinary snapshot+delta bundles. Exact native bodies, history state, archive re-export, actual native import/deep, scratch cleanup. Six balanced default pairs: archive open medians 2.547→2.633ms and ordinary bundle 6.505→6.597ms (mixed, no speed claim). Median alloc archive 13.064→13.046MB, ordinary 12.9515→12.9440MB. This is a read-only lifecycle simplification, not a performance claim. Grouped J2 actual mixed archive/delta and scratch census, native race/producer and zero-fuzz source replay pass. No full owner gate.
+
+
+Exact original historical artifact sha256: abf206f7921f3208e8d1b4362a0cfe32cc5b6241c48ff83108f407d734b60b44. Independent study or checkpoint; not a cumulative patch.

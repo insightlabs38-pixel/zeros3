@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39521,6 +39521,18 @@
+ 		}
+ 		var err error
+ 		recs, parts, err = scopeTransactionFrames(recs, keys)
++		if err == nil {
++			total := int64(0)
++			for _, f := range recs {
++				total += int64(journalHeaderSize + len(f.payload) + 4)
++			}
++			// Never turn an oversized speculative atomic preparation into
++			// a grouped append failure. No frame has yet been published.
++			if s.journal.group != nil && (len(recs) > maxJournalGroupN || total+int64(journalGroupBegin+journalGroupFooter) > maxJournalGroup) ||
++				len(batch) > scopeBatch && total > maxJournalGroup/2 {
++				err = errScopeAtomicSize
++			}
++		}
+ 		if err != nil {
+ 			for _, r := range batch {
+ 				r.entry = nil
+@@ -105600,7 +105612,9 @@
+ 	scopeMaxRows   = 1 << 30
+ )
+ 
+-var scopeBatch = 2048 // journal frames of one durable group of an import; less in tests
++const scopeBatchDefault = 2048
++
++var scopeBatch = scopeBatchDefault // journal frames of one ordinary durable group of an import; less in tests
+ 
+ var errScopeConflict = errors.New("the store holds something else there")
+ 
+@@ -106289,6 +106303,32 @@
+ 	return out, parts, nil
+ }
+ 
++// scopeAtomicExtendFits is a conservative preparation budget, not an
++// import size limit. The ordinary bounded groups remain available if the
++// complete raw frames do not fit, including on grouped journal stores.
++func scopeAtomicExtendFits(x *scopeState, p scopePlan) bool {
++	if scopeBatch < scopeBatchDefault || len(p.steps) > transactionMaxRows {
++		return false
++	}
++	var total int64
++	for _, st := range p.steps {
++		// JSON escaping is at most six bytes per input byte; fixed fields,
++		// UUID repetitions and frame overhead have a conservative reserve.
++		n := int64(256) + 6*(int64(len(x.bucket))+int64(len(st.key)))
++		if r := st.row; r != nil {
++			n += 6 * (int64(len(r.ManifestUUID)) + int64(len(r.ManifestSHA256)) + int64(len(r.ETag)) + int64(len(r.ContentType)) + int64(len(r.VersionID)) + int64(len(r.Reason)))
++		}
++		if r := st.next; r != nil {
++			n += 6 * (2*int64(len(r.ManifestUUID)) + int64(len(r.ManifestSHA256)) + int64(len(r.ETag)) + int64(len(r.ContentType)))
++		}
++		if n > maxJournalGroup/2-total {
++			return false
++		}
++		total += n
++	}
++	return true
++}
++
+ // importScope publishes what the store's scope lacks of x, whose content is durable. Every step checks that the key is
+ // where the step before left it.
+ func (s *Store) importScope(x *scopeState) (res ScopeImport, err error) {
+@@ -106313,8 +106353,14 @@
+ 		}
+ 	}
+ 	set := map[string]bool{}
++	atomicAllowed := online && !p.create && len(p.steps) > 1 && s.hasFeature(transactionFeature) &&
++		(len(p.steps) <= scopeBatch || scopeAtomicExtendFits(x, p))
+ 	for steps := p.steps; len(steps) > 0; {
+ 		n := min(len(steps), scopeBatch)
++		atomicScope := atomicAllowed && len(steps) == len(p.steps)
++		if atomicScope {
++			n = len(steps)
++		}
+ 		for n < len(steps) && steps[n].key == steps[n-1].key {
+ 			n++
+ 		}
+@@ -106343,13 +106389,16 @@
+ 			}
+ 			set[key], reqs[i] = true, r
+ 		}
+-		// Upgrade only the existing one-group online restore on an already
+-		// transaction-enabled store. Larger scopes and new buckets retain
+-		// the established incremental restore and compatibility boundary.
+-		atomicScope := online && !p.create && len(p.steps) > 1 && len(p.steps) <= scopeBatch && s.hasFeature(transactionFeature)
+ 		if atomicScope {
+ 			err := s.submitSerialMutation(func() error { return s.runRootCommitsMode(reqs, true) })
+ 			if errors.Is(err, errScopeAtomicSize) {
++				// A full-scope attempt may be larger than an ordinary J2
++				// group. Retry with the original group geometry, never the
++				// uncommitted oversized request slice.
++				if n > scopeBatch {
++					atomicAllowed = false
++					continue
++				}
+ 				for _, r := range reqs {
+ 					r.err, r.entry, r.applied = nil, nil, false
+ 				}

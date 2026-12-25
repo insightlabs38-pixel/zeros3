@@ -1,0 +1,36 @@
+File: testbin
+Build ID: 66b6230126c32f256a6576b21ae45dfc7e5bf1cc
+Type: cpu
+Time: 2026-12-25 16:09:40 EST
+Duration: 6.40s, Total samples = 6.39s (99.89%)
+Showing nodes accounting for 6.34s, 99.22% of 6.39s total
+Dropped 28 nodes (cum <= 0.03s)
+      flat  flat%   sum%        cum   cum%
+     1.76s 27.54% 27.54%      1.88s 29.42%  command-line-arguments.scCopy
+     1.08s 16.90% 44.44%      1.08s 16.90%  crypto/internal/fips140/sha256.blockSHANI
+     1.06s 16.59% 61.03%      1.19s 18.62%  command-line-arguments.scStreams
+     0.54s  8.45% 69.48%      0.54s  8.45%  memeqbody
+     0.53s  8.29% 77.78%      0.56s  8.76%  command-line-arguments.scRepeats
+     0.41s  6.42% 84.19%      0.49s  7.67%  command-line-arguments.scValues
+     0.23s  3.60% 87.79%      1.57s 24.57%  command-line-arguments.(*scDecoder).sequences
+     0.14s  2.19% 89.98%      0.16s  2.50%  command-line-arguments.scGetLens
+     0.13s  2.03% 92.02%      0.13s  2.03%  runtime.memmove
+     0.10s  1.56% 93.58%      0.10s  1.56%  encoding/binary.littleEndian.Uint64 (inline)
+     0.07s  1.10% 94.68%      0.10s  1.56%  command-line-arguments.scTable
+     0.07s  1.10% 95.77%      0.07s  1.10%  runtime.asyncPreempt
+     0.05s  0.78% 96.56%      0.05s  0.78%  command-line-arguments.scLoad (inline)
+     0.05s  0.78% 97.34%      0.05s  0.78%  encoding/binary.Uvarint (inline)
+     0.04s  0.63% 97.97%      0.04s  0.63%  math/bits.LeadingZeros64 (inline)
+     0.03s  0.47% 98.44%      1.22s 19.09%  command-line-arguments.scGetStreams
+     0.02s  0.31% 98.75%      4.72s 73.87%  command-line-arguments.scDecode
+     0.01s  0.16% 98.90%      4.70s 73.55%  command-line-arguments.(*scDecoder).lz
+     0.01s  0.16% 99.06%      6.37s 99.69%  command-line-arguments.TestBacklogPackCodec1511
+     0.01s  0.16% 99.22%      5.82s 91.08%  command-line-arguments.decodePackPayload (inline)
+         0     0% 99.22%      0.54s  8.45%  bytes.Equal (inline)
+         0     0% 99.22%      1.47s 23.00%  command-line-arguments.(*scDecoder).arr
+         0     0% 99.22%      1.47s 23.00%  command-line-arguments.(*scDecoder).column
+         0     0% 99.22%      5.81s 90.92%  command-line-arguments.decodePackPayloadD
+         0     0% 99.22%      1.08s 16.90%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 99.22%      1.08s 16.90%  crypto/internal/fips140/sha256.block
+         0     0% 99.22%      1.09s 17.06%  crypto/sha256.Sum256
+         0     0% 99.22%      6.37s 99.69%  testing.tRunner

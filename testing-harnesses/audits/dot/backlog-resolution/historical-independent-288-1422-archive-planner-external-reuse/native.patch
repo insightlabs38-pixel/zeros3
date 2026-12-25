@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102501,22 +102501,23 @@
+ 	baseNum []uint8 // of each open base archive: 1 + its place in the header
+ 	hdr     archiveHeader
+ 
+-	data    []archiveRec
+-	places  []archivePlace // of data, in the first of two passes; then nil
+-	now     archivePlace   // where refs come from
+-	groups  map[string]uint32
+-	meta    []archiveRec
+-	ext     []archiveRec
+-	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+-	metaNum map[[32]byte]uint32
+-	records *archiveSpool // meta records
+-	catalog *archiveSpool
+-	lines   int64
+-	quiet   bool                      // the first pass: no lines, no metadata kept
+-	files   map[string]archiveFileRef // by manifest UUID
+-	names   map[string]string
+-	virtual map[[32]byte]authVLoc // where the content lies in objects, if the store may have it only there
+-	err     error
++	data     []archiveRec
++	places   []archivePlace // of data, in the first of two passes; then nil
++	now      archivePlace   // where refs come from
++	groups   map[string]uint32
++	meta     []archiveRec
++	ext      []archiveRec
++	priorExt []archiveRec       // first-pass external rows, reused only on exact identity
++	num      map[[32]byte]int64 // data records and external ones as the catalog names them
++	metaNum  map[[32]byte]uint32
++	records  *archiveSpool // meta records
++	catalog  *archiveSpool
++	lines    int64
++	quiet    bool                      // the first pass: no lines, no metadata kept
++	files    map[string]archiveFileRef // by manifest UUID
++	names    map[string]string
++	virtual  map[[32]byte]authVLoc // where the content lies in objects, if the store may have it only there
++	err      error
+ }
+ 
+ type archiveFileRef struct {
+@@ -102543,8 +102544,8 @@
+ 	if at, ok := p.num[sum]; ok {
+ 		return at
+ 	}
+-	if p.base(&sum) > 0 {
+-		return p.external(sum, n, archChunk)
++	if base := p.externalBase(sum, n, archChunk); base > 0 {
++		return p.external(sum, n, archChunk, base)
+ 	}
+ 	at := int64(len(p.data)) // in the first pass; the second finds every number
+ 	p.data, p.num[sum] = append(p.data, archiveRec{sum: sum, n: n, kind: archChunk}), at
+@@ -102580,16 +102581,30 @@
+ 		data[i] = p.data[x.rec]
+ 		p.num[data[i].sum] = int64(i)
+ 	}
+-	p.data, p.places, p.groups, p.ext, p.meta = data, nil, map[string]uint32{}, nil, nil
++	p.priorExt = p.ext
++	p.data, p.places, p.groups, p.ext, p.meta = data, nil, map[string]uint32{}, p.ext[:0], nil
+ 	clear(p.metaNum)
+ 	clear(p.files)
+ 	p.lines, p.quiet = 0, false
+ }
+ 
+-func (p *archivePlanner) external(sum [32]byte, n uint32, kind uint8) int64 {
++// externalBase reuses a first-pass ordinal only for the very same immutable
++// external record. A changed encounter order or record falls back to the
++// ordinary first-match base search.
++func (p *archivePlanner) externalBase(sum [32]byte, n uint32, kind uint8) uint8 {
++	if i := len(p.ext); i < len(p.priorExt) {
++		r := p.priorExt[i]
++		if r.sum == sum && r.n == n && r.kind == kind && r.base > 0 {
++			return r.base
++		}
++	}
++	return p.base(&sum)
++}
++
++func (p *archivePlanner) external(sum [32]byte, n uint32, kind, base uint8) int64 {
+ 	at, ok := p.num[sum]
+ 	if !ok {
+-		p.ext = append(p.ext, archiveRec{sum: sum, n: n, kind: kind, base: p.base(&sum)})
++		p.ext = append(p.ext, archiveRec{sum: sum, n: n, kind: kind, base: base})
+ 		at = -int64(len(p.ext))
+ 		p.num[sum] = at
+ 	}
+@@ -102687,8 +102702,8 @@
+ 		return err
+ 	}
+ 	var rec int64
+-	if p.base(&sha) > 0 {
+-		rec = p.external(sha, uint32(len(data)), archManifest)
++	if base := p.externalBase(sha, uint32(len(data)), archManifest); base > 0 {
++		rec = p.external(sha, uint32(len(data)), archManifest, base)
+ 	} else if _, err := p.native(archManifest, sha, func() ([]byte, error) { return data, nil }); err != nil {
+ 		return err
+ 	} else {
+@@ -103225,6 +103240,7 @@
+ 	if err := p.roots(roots, true, hold, baseHold); err != nil {
+ 		return nil, err
+ 	}
++	p.priorExt = nil
+ 	if p.err != nil {
+ 		return nil, p.err
+ 	}
+@@ -154500,7 +154516,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "2dc7c156ed04d9d5c23d23e5c99d09035e636b8ee6a2b93a65002d4a8c22a296"
+ 
+ // END rgProducerSource
+ 

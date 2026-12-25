@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100721,16 +100721,40 @@
+ 	}
+ 	v.loadMu.Lock()
+ 	defer v.loadMu.Unlock()
+-	if x := v.loadedSnap(id); x != nil {
+-		return x, nil
++	for i, x := range v.loaded {
++		if x.sum.SnapshotID == id {
++			copy(v.loaded[i:], v.loaded[i+1:])
++			v.loaded[len(v.loaded)-1] = x
++			return x, nil
++		}
+ 	}
+ 	x := &bundleSnap{sum: sn.sum, sha: sn.sha, a: sn.a, root: sn.root}
+-	if err := v.loadArchiveSnapshot(x); err != nil {
++	var seed *bundleSnap
++	if err := v.loadArchiveSnapshotSeed(x, &seed); err != nil {
+ 		return nil, err
+ 	}
+-	if v.loaded = append(v.loaded, x); len(v.loaded) > 3 {
+-		v.loaded = slices.Delete(v.loaded, 0, 1)
++	if len(v.loaded) == 3 {
++		evict := 0
++		// If all slots are from distinct scopes, a newly reconstructed
++		// descendant replaces its actual same-scope ancestor rather
++		// than dropping an unrelated scope's reconstruction seed.
++		sameScope := func(a, b *bundleSnap) bool {
++			return a.root.Bucket == b.root.Bucket && a.root.Prefix == b.root.Prefix
++		}
++		if seed != nil && sameScope(x, seed) &&
++			!sameScope(v.loaded[0], v.loaded[1]) &&
++			!sameScope(v.loaded[0], v.loaded[2]) &&
++			!sameScope(v.loaded[1], v.loaded[2]) {
++			for i, old := range v.loaded {
++				if old == seed {
++					evict = i
++					break
++				}
++			}
++		}
++		v.loaded = slices.Delete(v.loaded, evict, evict+1)
+ 	}
++	v.loaded = append(v.loaded, x)
+ 	return x, nil
+ }
+ 
+@@ -103821,6 +103845,9 @@
+ 
+ // loadArchiveSnapshot builds a snapshot's descriptor from its catalog lines, those of its bases and the manifests.
+ func (v *bundleView) loadArchiveSnapshot(sn *bundleSnap) error {
++	return v.loadArchiveSnapshotSeed(sn, nil)
++}
++func (v *bundleView) loadArchiveSnapshotSeed(sn *bundleSnap, used **bundleSnap) error {
+ 	type item struct {
+ 		a *archiveFile
+ 		l archiveKeyLine
+@@ -103850,6 +103877,9 @@
+ 		}
+ 		if x = v.loadedSnap(x.root.Base); x != nil {
+ 			seed = x.d.Entries
++			if used != nil {
++				*used = x
++			}
+ 			break
+ 		}
+ 		x = base

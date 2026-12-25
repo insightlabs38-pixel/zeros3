@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29338,17 +29338,25 @@
+ 		return nil, err
+ 	}
+ 	rec.Quarantine = q
+-	tail := make([]byte, rec.Bytes)
+-	if _, err := f.ReadAt(tail, d.Offset); err != nil && err != io.EOF {
+-		return nil, err
+-	}
+-	sum := sha256.Sum256(tail)
+-	rec.SHA256 = hex.EncodeToString(sum[:])
+ 	out, err := os.OpenFile(filepath.Join(q, "tail.bin"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if _, err := out.Write(tail); err == nil {
++	// Quarantine the exact source bytes with bounded scratch before any
++	// truncation. A shorter source cannot be described by a valid receipt.
++	h := sha256.New()
++	if rec.Bytes < 0 {
++		err = io.ErrUnexpectedEOF
++	} else {
++		n, copyErr := io.CopyBuffer(io.MultiWriter(out, h), io.NewSectionReader(f, d.Offset, rec.Bytes),
++			make([]byte, int(min(max(1, rec.Bytes), 256<<10))))
++		err = copyErr
++		if err == nil && n != rec.Bytes {
++			err = io.ErrUnexpectedEOF
++		}
++	}
++	if err == nil {
++		rec.SHA256 = hex.EncodeToString(h.Sum(nil))
+ 		err = out.Sync()
+ 	}
+ 	if cerr := out.Close(); err == nil {

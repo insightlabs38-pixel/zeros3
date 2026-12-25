@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33847,6 +33847,12 @@
+ 
+ // nsMergeOver returns base with every entry of top applied on a copy.
+ func nsMergeOver[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
++	// Failed generation builds can leave many writes in a new overlay.
++	// For broad updates merge the immutable sorted blocks in one pass,
++	// rather than repeatedly shifting each block in a full clone.
++	if base.m == nil && top.m == nil && top.n >= max(512, base.n/8) {
++		return nsMergeOverLinear(base, top)
++	}
+ 	out := base.clone()
+ 	for _, b := range top.blocks {
+ 		for _, e := range b {
+@@ -33855,6 +33861,45 @@
+ 	}
+ 	return out
+ }
++
++func nsMergeOverLinear[V any](base, top *nsOverlay[V]) *nsOverlay[V] {
++	out := &nsOverlay[V]{}
++	const fill = nsBlockMax * 3 / 4
++	a, b := nsOvIter[V]{blocks: base.blocks}, nsOvIter[V]{blocks: top.blocks}
++	emit := func(e nsKV[V]) {
++		if len(out.blocks) == 0 || len(out.blocks[len(out.blocks)-1]) == fill {
++			out.blocks = append(out.blocks, make([]nsKV[V], 0, fill))
++			out.bgen = append(out.bgen, 0)
++		}
++		i := len(out.blocks) - 1
++		out.blocks[i] = append(out.blocks[i], e)
++		out.n++
++	}
++	for a.valid() && b.valid() {
++		x, y := a.cur(), b.cur()
++		switch strings.Compare(x.k, y.k) {
++		case -1:
++			emit(x)
++			a.next()
++		case 0:
++			emit(y)
++			a.next()
++			b.next()
++		default:
++			emit(y)
++			b.next()
++		}
++	}
++	for a.valid() {
++		emit(a.cur())
++		a.next()
++	}
++	for b.valid() {
++		emit(b.cur())
++		b.next()
++	}
++	return out
++}
+ 
+ func (s *Store) nsBuild(snap *nsSnapshot) (*nsGen, error) {
+ 	if snap.publish {

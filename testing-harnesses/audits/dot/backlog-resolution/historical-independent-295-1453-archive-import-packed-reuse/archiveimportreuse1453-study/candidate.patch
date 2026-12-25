@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104418,6 +104418,12 @@
+ // Everything is checked against its digest and stored before the first root is published; roots then appear one by
+ // one, older generations first. A rerun after an interruption adds what is missing.
+ func (s *Store) importArchives(from *Store, roots []archiveRoot) (res ArchiveImportResult, err error) {
++	return s.importArchivesMode(from, roots, true)
++}
++
++// importArchivesMode uses an optional packed-membership encoding hint. The
++// consumer retains the native existence, full proof and repair decisions.
++func (s *Store) importArchivesMode(from *Store, roots []archiveRoot, allowPackedHint bool) (res ArchiveImportResult, err error) {
+ 	v := from.bundles
+ 	if s.sharedOpen || v == nil || len(v.archives) != len(v.files) {
+ 		return res, errors.New("archive import: needs a writable store and archive files only")
+@@ -104510,18 +104516,30 @@
+ 	im := s.newBundleImporter()
+ 	defer im.close()
+ 	im.setPayload(payload)
++	// Only probe per-record membership on substantial imports with a
++	// sampled majority already in the destination's packed locator.
++	// A hint is never a proof and may be stale by the ordered consume.
++	packedHint := false
++	if allowPackedHint && len(p.data) >= 64 {
++		hits := 0
++		for i := 0; i < 64; i++ {
++			if _, ok := s.packLookup(p.data[i*len(p.data)/64].sum); ok {
++				hits++
++			}
++		}
++		packedHint = hits >= 32
++	}
+ 	type coded struct {
+ 		kind          int
+ 		sum           [32]byte
+ 		data, payload []byte
+ 		codec         byte
++		deferred      bool
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)
+ 	comps := make([]*packCompressor, workers)
++	var late *packCompressor
+ 	err = archiveOrdered(len(jobs), workers, 2*workers, func(w, i int) (out []coded, err error) {
+-		if comps[w] == nil {
+-			comps[w] = newCompressor(true)
+-		}
+ 		j := &jobs[i]
+ 		data, offs, err := j.a.decode(j.block)
+ 		if err != nil {
+@@ -104534,9 +104552,17 @@
+ 				return nil, archErr("%s: record %d does not match its digest", j.a.name, x.rec)
+ 			}
+ 			if x.kind != archManifest {
+-				payload, codec := comps[w].encode(c.data)
+-				if c.payload, c.codec = c.data, codec; codec != packCodecRaw {
+-					c.payload = bytes.Clone(payload)
++				if packedHint {
++					_, c.deferred = s.packLookup(c.sum)
++				}
++				if !c.deferred {
++					if comps[w] == nil {
++						comps[w] = newCompressor(true)
++					}
++					payload, codec := comps[w].encode(c.data)
++					if c.payload, c.codec = c.data, codec; codec != packCodecRaw {
++						c.payload = bytes.Clone(payload)
++					}
+ 				}
+ 			}
+ 			out = append(out, c)
+@@ -104547,7 +104573,11 @@
+ 			c := &recs[i]
+ 			if c.kind != archManifest {
+ 				s.mpin(c.sum)
+-				if err := im.record(c.sum, c.data, c.payload, c.codec); err != nil {
++				var lazy **packCompressor
++				if c.deferred {
++					lazy = &late
++				}
++				if err := im.recordWithCompression(c.sum, c.data, c.payload, c.codec, lazy); err != nil {
+ 					return err
+ 				}
+ 				continue
+@@ -109919,6 +109949,9 @@
+ }
+ 
+ func (im *bundleImporter) record(sum [32]byte, data, payload []byte, codec byte) error {
++	return im.recordWithCompression(sum, data, payload, codec, nil)
++}
++func (im *bundleImporter) recordWithCompression(sum [32]byte, data, payload []byte, codec byte, lazy **packCompressor) error {
+ 	s := im.s
+ 	im.res.LogicalBytes += int64(len(data))
+ 	if _, serr := s.casStat(sum); serr == nil {
+@@ -109943,6 +109976,12 @@
+ 	} else if !os.IsNotExist(serr) {
+ 		return serr
+ 	} else {
++		if lazy != nil {
++			if *lazy == nil {
++				*lazy = newCompressor(true)
++			}
++			payload, codec = (*lazy).encode(data)
++		}
+ 		if im.sink == nil {
+ 			im.sink = im.newSink()
+ 		}
+@@ -154500,7 +154539,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "9443b31739fbd1b423e8ad4598bb4a700a75f633187650da7630778805891f59"
+ 
+ // END rgProducerSource
+ 

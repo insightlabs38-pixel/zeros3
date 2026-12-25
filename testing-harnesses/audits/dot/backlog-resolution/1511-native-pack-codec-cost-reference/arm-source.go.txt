@@ -1,0 +1,3 @@
+package main
+import("crypto/sha256";"encoding/json";"fmt")
+func main(){ b,_:=json.Marshal(map[string]int{"native":42});fmt.Printf("%x\n",sha256.Sum256(b)) }

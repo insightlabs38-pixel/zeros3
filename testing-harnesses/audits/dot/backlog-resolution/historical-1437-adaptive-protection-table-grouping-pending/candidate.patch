@@ -1,0 +1,121 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -188557,6 +188557,24 @@
+ 		next[i] = n
+ 		last[g.Table[i].Pack] = i
+ 	}
++	// Heavy interleaving otherwise reopens immutable metadata packs. When
++	// the actual verified pieces fit in a small private budget, read each
++	// pack once and retain the pieces in their original table order.
++	active, peak := 0, 0
++	for i, t := range g.Table {
++		if last[t.Pack] == i {
++			active++
++			peak = max(peak, active)
++		}
++		if next[i] == len(g.Table) {
++			active--
++		}
++	}
++	if peak > maxReaders {
++		if tab, ok, err := protGenTableGrouped(g, sets, mp, packs, 16<<20); ok || err != nil {
++			return tab, err
++		}
++	}
+ 	var ents []protMetaEnt
+ 	for i, t := range g.Table {
+ 		x := open[t.Pack]
+@@ -188614,6 +188632,93 @@
+ 	return ents, nil
+ }
+ 
++// protGenTableGrouped reads a pack once when the complete table's decoded
++// pieces and simple ordinal/group bookkeeping fit a bounded private budget.
++// The declared byte count is only an admission hint: recheck actual record
++// sizes before allocating, and fall back to the bounded-reader path if needed.
++// Every returned piece still uses the native pack and payload checks.
++func protGenTableGrouped(g *protGeneration, sets map[string][]*protSet, mp *protPlaces, ids map[uint64]string, budget int64) (ents []protMetaEnt, eligible bool, err error) {
++	if int64(len(g.Table)) > budget/48 {
++		return nil, false, nil
++	}
++	room := budget - int64(len(g.Table))*48 // retained raw pieces plus ordinal/group storage
++	declared := int64(0)
++	for _, t := range g.Table {
++		if t.Bytes <= 0 || t.Bytes > room-declared {
++			return nil, false, nil
++		}
++		declared += t.Bytes
++	}
++	pieces := make([][]byte, len(g.Table))
++	groups := make(map[uint64][]int)
++	var order []uint64
++	for i, t := range g.Table {
++		if groups[t.Pack] == nil {
++			order = append(order, t.Pack)
++		}
++		groups[t.Pack] = append(groups[t.Pack], i)
++	}
++	for _, n := range order {
++		ok, err := func() (bool, error) {
++			id, ok := ids[n]
++			if !ok {
++				return false, fmt.Errorf("%w: table pack is absent", errProtTable)
++			}
++			r, _, es, err := protSetReadAny(id, sets, mp)
++			if err != nil {
++				return false, fmt.Errorf("metadata pack %s: %w", id, err)
++			}
++			defer r.close()
++			index := make(map[[32]byte]packEntry, len(es))
++			for _, e := range es {
++				index[e.sha] = e
++			}
++			dict := fileDictFunc(r, es)
++			for _, i := range groups[n] {
++				sum, err := decodeHexSHA256(g.Table[i].Sum)
++				if err != nil {
++					return false, err
++				}
++				e, ok := index[sum]
++				if !ok {
++					return false, fmt.Errorf("%w: a piece is not in its pack", errProtTable)
++				}
++				if int64(e.logical) > room || int64(e.stored) > budget {
++					return false, nil
++				}
++				b := make([]byte, e.stored)
++				if _, err := r.ReadAt(b, int64(e.off)); err != nil {
++					return false, err
++				}
++				raw, err := decodePackPayloadD(e.codec, b, e.logical, e.sha, nil, dict, true)
++				if err != nil {
++					return false, err
++				}
++				if int64(len(raw)) > room {
++					return false, nil
++				}
++				room -= int64(len(raw))
++				pieces[i] = raw
++			}
++			return true, nil
++		}()
++		if err != nil {
++			return nil, true, err
++		}
++		if !ok {
++			return nil, false, nil
++		}
++	}
++	for i, b := range pieces {
++		ents, err = decodeProtTable(b, ents)
++		if err != nil {
++			return nil, true, err
++		}
++		pieces[i] = nil
++	}
++	return ents, true, nil
++}
++
+ // ---- capture --------------------------------------------------------------------------------------------------------
+ 
+ type protMetaReport struct {

@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31155,11 +31155,20 @@
+ 
+ func newBulkOverlay[V any]() *nsOverlay[V] { return &nsOverlay[V]{m: map[string]V{}} }
+ 
+-// seal turns a bulk-load overlay into sorted blocks.
++// nsSealKeySort is varied by focused replay qualification.
++var nsSealKeySort = true
++
++// seal turns a bulk-load overlay into sorted blocks. Large bulk overlays
++// sort keys rather than key/value pairs, then allocate independently
++// owned blocks; no one large backing array survives a later block edit.
+ func (o *nsOverlay[V]) seal() {
+ 	if o.m == nil {
+ 		return
+ 	}
++	if nsSealKeySort && len(o.m) >= 4096 {
++		o.sealKeys()
++		return
++	}
+ 	kv := make([]nsKV[V], 0, len(o.m))
+ 	for k, v := range o.m {
+ 		kv = append(kv, nsKV[V]{k, v})
+@@ -31176,6 +31185,29 @@
+ 	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))
+ 	for i := range o.bgen {
+ 		o.bgen[i] = o.epoch
++	}
++}
++
++func (o *nsOverlay[V]) sealKeys() {
++	keys := make([]string, 0, len(o.m))
++	for k := range o.m {
++		keys = append(keys, k)
++	}
++	slices.Sort(keys)
++	const fill = nsBlockMax * 3 / 4
++	o.blocks = make([][]nsKV[V], 0, (len(keys)+fill-1)/fill)
++	for lo := 0; lo < len(keys); lo += fill {
++		part := keys[lo:min(lo+fill, len(keys))]
++		block := make([]nsKV[V], len(part))
++		for i, k := range part {
++			block[i] = nsKV[V]{k, o.m[k]}
++		}
++		o.blocks = append(o.blocks, block)
++	}
++	o.n, o.m = len(keys), nil
++	o.lgen, o.bgen = o.epoch, make([]uint64, len(o.blocks))
++	for i := range o.bgen {
++		o.bgen[i] = o.epoch
+ 	}
+ }
+ 

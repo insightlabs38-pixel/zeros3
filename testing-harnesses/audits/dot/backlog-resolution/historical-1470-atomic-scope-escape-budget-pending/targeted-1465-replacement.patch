@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106303,6 +106303,25 @@
+ 	return out, parts, nil
+ }
+ 
++// scopeAtomicTextBudget bounds encoding of a string in either journal
++// representation, including invalid UTF-8 replacement and JSON escaping.
++// Common ASCII UUIDs/digests/keys do not expand sixfold.
++func scopeAtomicTextBudget(s string) int64 {
++	n := int64(len(s))
++	for i := range len(s) {
++		c := s[i]
++		switch {
++		case c < 0x20 || c == '<' || c == '>' || c == '&':
++			n += 5
++		case c == '"' || c == '\\':
++			n++
++		case c >= 0x80:
++			n += 2
++		}
++	}
++	return n
++}
++
+ // scopeAtomicExtendFits is a conservative preparation budget, not an
+ // import size limit. The ordinary bounded groups remain available if the
+ // complete raw frames do not fit, including on grouped journal stores.
+@@ -106312,14 +106331,14 @@
+ 	}
+ 	var total int64
+ 	for _, st := range p.steps {
+-		// JSON escaping is at most six bytes per input byte; fixed fields,
+-		// UUID repetitions and frame overhead have a conservative reserve.
+-		n := int64(256) + 6*(int64(len(x.bucket))+int64(len(st.key)))
++		// Fixed field names, numbers, timestamps, framing, and punctuation
++		// fit the reserve; charge both exact archived and current strings.
++		n := int64(512) + scopeAtomicTextBudget(x.bucket) + scopeAtomicTextBudget(st.key)
+ 		if r := st.row; r != nil {
+-			n += 6 * (int64(len(r.ManifestUUID)) + int64(len(r.ManifestSHA256)) + int64(len(r.ETag)) + int64(len(r.ContentType)) + int64(len(r.VersionID)) + int64(len(r.Reason)))
++			n += scopeAtomicTextBudget(r.ManifestUUID) + scopeAtomicTextBudget(r.ManifestSHA256) + scopeAtomicTextBudget(r.ETag) + scopeAtomicTextBudget(r.ContentType) + scopeAtomicTextBudget(r.VersionID) + scopeAtomicTextBudget(r.Reason)
+ 		}
+ 		if r := st.next; r != nil {
+-			n += 6 * (2*int64(len(r.ManifestUUID)) + int64(len(r.ManifestSHA256)) + int64(len(r.ETag)) + int64(len(r.ContentType)))
++			n += 2*scopeAtomicTextBudget(r.ManifestUUID) + scopeAtomicTextBudget(r.ManifestSHA256) + scopeAtomicTextBudget(r.ETag) + scopeAtomicTextBudget(r.ContentType)
+ 		}
+ 		if n > maxJournalGroup/2-total {
+ 			return false

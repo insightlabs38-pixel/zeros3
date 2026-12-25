@@ -1,0 +1,4 @@
+PASS, exact 24 actual stored blocks and 35,497,839 further verified content bytes per arm, independent preverified directory block. Native decode sees only arrived requests at nonpreemptible block boundaries. Four paired rounds per lane. Clustered stock/candidate first 33.218/37.031ms, request p95 38.685/41.217, full 788.232/985.551. Dispersed first 78.000/32.951, p50 370.676/306.836, p95 1117.528/977.512, max 1236.835/1007.097, full 1271.837/1145.566. Late first 1028.021/69.033, p50 860.356/25.526, p95 995.893/222.613, max 1028.021/260.770, full 1028.025/776.574. All allocation medians ~141.462MB. Severe host variability, no throughput claim; late-tail benefit strong, clustered policy needs selection/skip; not actual durable hydration, parallel streaming service, or production admission.
+
+
+Exact original historical artifact sha256: ae93cc9ca385b72ac18938e4c10e4a57bf618f923595f483aaa1ca7e58973199. Independent study or checkpoint; not a cumulative patch.

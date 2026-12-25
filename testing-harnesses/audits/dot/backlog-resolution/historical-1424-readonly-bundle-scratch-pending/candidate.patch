@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100917,7 +100917,7 @@
+ 	if v.scratch, err = os.MkdirTemp("", "zeros3-bundles-*"); err != nil {
+ 		return nil, err
+ 	}
+-	s, err := OpenStore(v.scratch)
++	s, err := OpenStoreShared(v.scratch)
+ 	if err != nil {
+ 		return nil, err
+ 	}

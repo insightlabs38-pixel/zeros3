@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -154500,7 +154500,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "48e4a487bf14d7da6604d9572f161855a139ff91e9f28c3c3541f570e5bbb066"
+ 
+ // END rgProducerSource
+ 
+@@ -188526,46 +188526,90 @@
+ 
+ // protGenTable reads a generation's table from the metadata sets.
+ func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) ([]protMetaEnt, error) {
+-	open := map[uint64]*protReader{}
+-	index := map[uint64]map[[32]byte]packEntry{}
+-	list := map[uint64][]packEntry{}
++	// Table pieces can reference many generations' packs. Retain only a
++	// bounded set of verified readers, closing at last use or evicting the
++	// one whose next use is furthest away. Pack identity and all piece
++	// checks remain the same; eviction never rejects a generation.
++	const maxReaders = 16
++	type reader struct {
++		r     *protReader
++		index map[[32]byte]packEntry
++		dict  packDictFunc
++		next  int
++	}
++	open := make(map[uint64]*reader)
+ 	defer func() {
+ 		for _, r := range open {
+-			r.close()
++			r.r.close()
+ 		}
+ 	}()
++	packs := make(map[uint64]string, len(g.Packs))
++	for _, p := range g.Packs {
++		packs[p.N] = p.ID
++	}
++	next := make([]int, len(g.Table))
++	last := make(map[uint64]int)
++	for i := len(g.Table) - 1; i >= 0; i-- {
++		n, ok := last[g.Table[i].Pack]
++		if !ok {
++			n = len(g.Table)
++		}
++		next[i] = n
++		last[g.Table[i].Pack] = i
++	}
+ 	var ents []protMetaEnt
+-	for _, t := range g.Table {
+-		if open[t.Pack] == nil {
+-			i := slices.IndexFunc(g.Packs, func(p protGenPack) bool { return p.N == t.Pack })
+-			r, _, es, err := protSetReadAny(g.Packs[i].ID, sets, mp)
++	for i, t := range g.Table {
++		x := open[t.Pack]
++		if x == nil {
++			id, ok := packs[t.Pack]
++			if !ok {
++				return nil, fmt.Errorf("%w: table pack is absent", errProtTable)
++			}
++			if len(open) >= maxReaders {
++				var victim uint64
++				far := -1
++				for k, v := range open {
++					if v.next > far {
++						victim, far = k, v.next
++					}
++				}
++				open[victim].r.close()
++				delete(open, victim)
++			}
++			r, _, es, err := protSetReadAny(id, sets, mp)
+ 			if err != nil {
+-				return nil, fmt.Errorf("metadata pack %s: %w", g.Packs[i].ID, err)
++				return nil, fmt.Errorf("metadata pack %s: %w", id, err)
+ 			}
+-			open[t.Pack], list[t.Pack], index[t.Pack] = r, es, map[[32]byte]packEntry{}
++			x = &reader{r: r, index: make(map[[32]byte]packEntry, len(es)), dict: fileDictFunc(r, es)}
+ 			for _, e := range es {
+-				index[t.Pack][e.sha] = e
++				x.index[e.sha] = e
+ 			}
++			open[t.Pack] = x
+ 		}
++		x.next = next[i]
+ 		sum, err := decodeHexSHA256(t.Sum)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		e, ok := index[t.Pack][sum]
++		e, ok := x.index[sum]
+ 		if !ok {
+ 			return nil, fmt.Errorf("%w: a piece is not in its pack", errProtTable)
+ 		}
+ 		buf := make([]byte, e.stored)
+-		if _, err := open[t.Pack].ReadAt(buf, int64(e.off)); err != nil {
++		if _, err := x.r.ReadAt(buf, int64(e.off)); err != nil {
+ 			return nil, err
+ 		}
+-		b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, fileDictFunc(open[t.Pack], list[t.Pack]), true)
++		b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, x.dict, true)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		if ents, err = decodeProtTable(b, ents); err != nil {
+ 			return nil, err
+ 		}
++		if x.next == len(g.Table) {
++			x.r.close()
++			delete(open, t.Pack)
++		}
+ 	}
+ 	return ents, nil
+ }

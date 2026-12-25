@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -187567,6 +187567,13 @@
+ // protWritePack stages the pack a set protects: slices keep accepts (it fills b with them) as they are, the others
+ // from the set. publish gets the staged file only after a read of it has proven it to be that pack, byte for byte.
+ func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool, publish func(staged string, info packInfo, entries []packEntry) error) (int, error) {
++	return protWritePackStaged(r, tmp, keep, publish, true)
++}
++
++// protWritePackStaged may omit the durability barrier only when the rebuilt
++// pack is an intermediate file whose verified contents will be copied into
++// separately synced destination files before any publication.
++func protWritePackStaged(r *protReader, tmp string, keep func(j, s int, b []byte) bool, publish func(staged string, info packInfo, entries []packEntry) error, durable bool) (int, error) {
+ 	if err := os.MkdirAll(tmp, 0o755); err != nil {
+ 		return 0, err
+ 	}
+@@ -187616,7 +187623,11 @@
+ 			r.rebuilt += int64(len(b))
+ 		}
+ 	}
+-	if err := errors.Join(stage.Sync(), stage.Close()); err != nil {
++	var syncErr error
++	if durable {
++		syncErr = stage.Sync()
++	}
++	if err := errors.Join(syncErr, stage.Close()); err != nil {
+ 		return 0, err
+ 	}
+ 	// The id is a digest of the whole body, so a file that matches it is the pack its publisher verified record by record.
+@@ -189804,7 +189815,7 @@
+ 	}()
+ 	var mu sync.Mutex
+ 	// rebuild writes the pack id at to, from the first of its sets that gives it back whole.
+-	rebuild := func(id string, sets map[string][]*protSet, from *protPlaces, to string) error {
++	rebuild := func(id string, sets map[string][]*protSet, from *protPlaces, to string, durable bool) error {
+ 		var first error
+ 		for _, ps := range sets[id] {
+ 			if !ps.decodable(from) {
+@@ -189815,7 +189826,7 @@
+ 				first = cmp.Or(first, err)
+ 				continue
+ 			}
+-			_, err = protWritePack(r, work, nil, func(staged string, _ packInfo, _ []packEntry) error { return os.Rename(staged, to) })
++			_, err = protWritePackStaged(r, work, nil, func(staged string, _ packInfo, _ []packEntry) error { return os.Rename(staged, to) }, durable)
+ 			mu.Lock()
+ 			rep.HelperBytes, rep.Refused = rep.HelperBytes+r.read, rep.Refused+r.bad
+ 			mu.Unlock()
+@@ -189878,7 +189889,7 @@
+ 			return rep, vr, err
+ 		}
+ 		path := filepath.Join(work, m.ID)
+-		if err := rebuild(m.ID, metaSets, mp, path); err != nil {
++		if err := rebuild(m.ID, metaSets, mp, path, false); err != nil {
+ 			refuse("metadata pack "+m.ID, err)
+ 			continue
+ 		}
+@@ -189916,7 +189927,7 @@
+ 		e := packs[i]
+ 		id := handoffPackID(e.path)
+ 		path := filepath.Join(stage, e.path)
+-		if err := rebuild(id, packSets, p, path); err != nil {
++		if err := rebuild(id, packSets, p, path, true); err != nil {
+ 			refuse("pack "+id, err)
+ 		} else if allocatedSize(path) != e.size {
+ 			refuse("pack "+id, errors.New("it has another size"))

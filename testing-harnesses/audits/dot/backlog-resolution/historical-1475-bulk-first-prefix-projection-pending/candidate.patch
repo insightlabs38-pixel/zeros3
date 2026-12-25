@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31145,12 +31145,13 @@
+ // them as shared and copies on write: the block list once per snapshot, and a
+ // block the first time it changes after one (bgen[i] < epoch means shared).
+ type nsOverlay[V any] struct {
+-	blocks [][]nsKV[V]
+-	n      int
+-	m      map[string]V // bulk-load mode (replay): unordered until seal
+-	bgen   []uint64     // per block: the epoch in which this overlay last copied it
+-	lgen   uint64       // the epoch in which the block list was last copied
+-	epoch  uint64       // incremented by every snapshot
++	blocks         [][]nsKV[V]
++	n              int
++	m              map[string]V // bulk-load mode (replay): unordered until seal
++	bulkListProbed bool         // one selective listing capture before the ordinary seal
++	bgen           []uint64     // per block: the epoch in which this overlay last copied it
++	lgen           uint64       // the epoch in which the block list was last copied
++	epoch          uint64       // incremented by every snapshot
+ }
+ 
+ func newBulkOverlay[V any]() *nsOverlay[V] { return &nsOverlay[V]{m: map[string]V{}} }
+@@ -33704,6 +33705,37 @@
+ 	return newNSView(ns.obj, lo, nsObjDead, dec, layers...), release, nil
+ }
+ 
++// A replay-only in-memory bulk overlay need not sort its full namespace for
++// one selective first listing. Bound the copied rows and permit only one
++// probe per bulk overlay; any later ordered operation uses the normal seal.
++// A persisted or frozen layer keeps the ordinary error/merge path.
++var nsBulkListProbe = true // focused native fixture ablation
++func (s *Store) nsObjectListView(from, prefix string) (*nsView[*objectEntry], func(), error) {
++	ns := &s.ns
++	o := ns.objMut
++	if nsBulkListProbe && ns.damaged == nil && ns.gen == nil && ns.obj == nil && ns.objFrozen == nil && o.m != nil &&
++		!o.bulkListProbed && o.n >= 4096 {
++		o.bulkListProbed = true
++		limit := max(256, o.n/16)
++		var rows []nsKV[*objectEntry]
++		for k, v := range o.m {
++			if k >= from && strings.HasPrefix(k, prefix) {
++				if len(rows) >= limit {
++					return s.nsObjectView(from)
++				}
++				rows = append(rows, nsKV[*objectEntry]{k, v})
++			}
++		}
++		slices.SortFunc(rows, func(a, b nsKV[*objectEntry]) int { return strings.Compare(a.k, b.k) })
++		var blocks [][]nsKV[*objectEntry]
++		for b := range slices.Chunk(rows, nsBlockMax) {
++			blocks = append(blocks, b)
++		}
++		return newNSView(ns.obj, from, nsObjDead, nil, blocks), func() {}, nil
++	}
++	return s.nsObjectView(from)
++}
++
+ func (s *Store) nsHistoryView(lo string) (*nsView[[]*historyVersionEntry], func(), error) {
+ 	ns := &s.ns
+ 	if ns.damaged != nil {
+@@ -40537,7 +40569,7 @@
+ 		s.mu.Unlock()
+ 		return page, err
+ 	}
+-	view, release, err := s.nsObjectView(from)
++	view, release, err := s.nsObjectListView(from, lo)
+ 	s.mu.Unlock()
+ 	if err != nil {
+ 		return page, err
