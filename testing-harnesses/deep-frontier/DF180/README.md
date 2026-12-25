@@ -37,8 +37,8 @@ Exact chunk sets, the engine's rule, means over 20 namings of the stores (raw/pl
 | lineage by hash | 2.23 | 2.26 | 2.37 | 17% |
 | **lineage by content (built)** | **2.00**, fullest 1.75 of average | 2.15, 1.30 | 2.28, 1.61 | 17% |
 
-- **Overhead over the bare transfer: a third** (10.1 against 7.6 s for 30 roots, one copy), the proof and the catalog. Most of the rest is the import of manifests, 0.4 s for 6700. Putting everything again: 0.4 s, nothing sent. `status -deep` 2.9 s.
-- Catalog: 460 bytes a root. A change with 1000 roots takes 30 ms, with 10 000 260 ms (4.6 MB written to each member; raw/catalog.txt).
+- **Overhead over the bare transfer: a third** (10.1 against 7.6 s for 30 roots, one copy; raw/overhead.txt), the proof and the catalog. Most of the rest is the import of manifests, 0.4 s for 6700. Putting everything again: 0.4 s, nothing sent. `status -deep` 2.9 s.
+- Catalog: 460 bytes a root. A change with 1000 roots takes 30 ms, with 10 000 240 ms (4.6 MB written to each member; raw/catalog.txt).
 
 **Expectations.** Met: 1, 2 for the lineage hash, 4, 6, 7, the second half of 5. **Missed:** a hash by root was to cost 1.4 times content at 4 stores (1.34; 1.59 at 8); at 60% and 8 stores the fullest had 1.61 times the average, not 1.4; a pool of 4 sent 0.927 of the hash's bytes, not 0.92.
 
@@ -52,8 +52,9 @@ Copying a directory stays 6-7 times faster if everything may stop and everything
 - What two pools, or a pool and other users, do to one member is not coordinated beyond "drop only what this pool made". Device identity needs /proc. Loss of a member was a stopped process and a deleted directory; cuts were failed requests, not power loss.
 
 ## Checks and handoff
-Tests: raw/tests.txt (both storage modes, race detector). Planted defects: raw/defects.txt. Real processes, old builds, damage and loss: code/cli.sh, raw/cli.txt. The held-out engine is 38338ca7; the candidate adds smaller verification
-batches, a check of order when two clients put at once, and a note on unfinished drains. No gate was run.
+Tests: raw/tests.txt (both storage modes, race detector). Planted defects: all 18 caught at the end, raw/defects.txt; looking for them found two of the engine, both fixed. Real processes, old builds, damage and loss: code/cli.sh, raw/cli.txt. The held-out engine is 38338ca7. The candidate e43cef2f fixes a root
+left behind when two that share it are forgotten in one pass, and opening a pool that others keep changing; it verifies in smaller batches, checks the order again when two clients put at once, and notes unfinished drains. It
+sends the same bytes in the same time (raw/engines.txt, last line of raw/held.jsonl). No gate was run.
 - **Taken:** section 16zk, command `pool`, `/_zeros3/v1/pool`, discovery `pool`, bucket `zeros3-pool`. One row in srcmap.py; its lines and the producer stamp are not regenerated.
 - **DF181 (incremental updates):** `poolClient.reconcile` is the one place that brings roots, `poolBases` names what a member proved before. The largest cost left is manifests rewritten for unchanged objects. **DF182 (metadata):** `change` and `spread` are the only writers of the
   catalog; one object per lineage would take the cost of a change from the pool's size to the lineage's. **DF183 (reads, handoff):** `holders(root)` gives reachable verified members, least used first; `poolChoose` is pure. A new kind of root needs cases in `poolLook`, `poolNeeds`, `poolRootAt`.
