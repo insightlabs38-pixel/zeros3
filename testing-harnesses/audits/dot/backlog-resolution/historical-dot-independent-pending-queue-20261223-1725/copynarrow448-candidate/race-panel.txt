@@ -1,0 +1,8 @@
+=== RUN   TestBacklogCopyNarrow448Geometry
+--- PASS: TestBacklogCopyNarrow448Geometry (0.12s)
+=== RUN   TestBacklogCopyNarrow448Native
+=== RUN   TestBacklogCopyNarrow448Native/Go
+    zeros3_backlog_copynarrow448_test.go:194: family=Go wide=true peak_wide=177280 peak_narrow=0 plan=1644128 native_records=3 hits=2 misses=0 elapsed=16.813614149s search_seconds=0.197927 heap_MiB=67
+    zeros3_backlog_copynarrow448_test.go:194: family=Go wide=false peak_wide=0 peak_narrow=68960 plan=1644128 native_records=3 hits=2 misses=0 elapsed=13.557341575s search_seconds=0.193541 heap_MiB=78
+=== RUN   TestBacklogCopyNarrow448Native/ELF
+    zeros3_backlog_copynarrow448_test.go:194: family=ELF wide=true peak_wide=12853248 peak_narrow=0 plan=4582985 native_records=3 hits=2 misses=0 elapsed=1m56.392998387s search_seconds=11.165704 heap_MiB=82

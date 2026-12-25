@@ -1,0 +1,221 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// Exact per-byte state/decision: only four table values and their derived
+// prefixes are reused when the next 32-bit word equals the previous one.
+// No mask test, byte, or state transition is skipped.
+func cdcScan458(p []byte, hash, mask uint64, mode int) (int, uint64) {
+	if mode == 0 {
+		return cdcScan(p, hash, mask)
+	}
+	if mode == 2 {
+		if len(p) < 256 {
+			return cdcScan(p, hash, mask)
+		}
+		w := binary.LittleEndian.Uint32(p)
+		if w != binary.LittleEndian.Uint32(p[16:]) || w != binary.LittleEndian.Uint32(p[64:]) {
+			return cdcScan(p, hash, mask)
+		}
+	}
+	var last uint32
+	var t0, t1, t2, t3 uint64
+	j := 0
+	for ; j < len(p)-3; j += 4 {
+		w := binary.LittleEndian.Uint32(p[j:])
+		if j == 0 || w != last {
+			t0 = gearTable[byte(w)]
+			t1 = t0<<1 + gearTable[byte(w>>8)]
+			t2 = t1<<1 + gearTable[byte(w>>16)]
+			t3 = t2<<1 + gearTable[byte(w>>24)]
+			last = w
+		}
+		h0 := hash<<1 + t0
+		h1 := hash<<2 + t1
+		h2 := hash<<3 + t2
+		h3 := hash<<4 + t3
+		if h0&mask == 0 {
+			return j, h0
+		}
+		if h1&mask == 0 {
+			return j + 1, h1
+		}
+		if h2&mask == 0 {
+			return j + 2, h2
+		}
+		if h3&mask == 0 {
+			return j + 3, h3
+		}
+		hash = h3
+	}
+	for ; j < len(p); j++ {
+		hash = hash<<1 + gearTable[p[j]]
+		if hash&mask == 0 {
+			return j, hash
+		}
+	}
+	return -1, hash
+}
+func cdcCut458(d []byte, i int, hash uint64, mode int) (int, int, uint64) {
+	if len(d) <= i {
+		return 0, i, hash
+	}
+	if i < cdcMinChunkSize-cdcMaskLookback {
+		if len(d) < cdcMinChunkSize {
+			return 0, i, hash
+		}
+		i, hash = cdcMinChunkSize-cdcMaskLookback, 0
+		for ; i < cdcMinChunkSize-1; i++ {
+			hash = hash<<1 + gearTable[d[i]]
+		}
+	}
+	if i < cdcTargetChunkSize-1 {
+		end := min(len(d), cdcTargetChunkSize-1)
+		j, h := cdcScan458(d[i:end], hash, cdcMaskS, mode)
+		if j >= 0 {
+			return i + j + 1, 0, 0
+		}
+		i, hash = end, h
+	}
+	j, h := cdcScan458(d[i:], hash, cdcMaskL, mode)
+	if j >= 0 {
+		return i + j + 1, 0, 0
+	}
+	if len(d) == cdcMaxChunkSize {
+		return len(d), 0, 0
+	}
+	return 0, len(d), h
+}
+func TestBacklogCDCWord458Exact(t *testing.T) {
+	rng := rand.New(rand.NewPCG(458, 151))
+	for i := 0; i < 30000; i++ {
+		n := rng.IntN(1100)
+		p := make([]byte, n)
+		period := 1 + rng.IntN(8)
+		for j := range p {
+			if i%3 == 0 && j >= period {
+				p[j] = p[j%period]
+			} else {
+				p[j] = byte(rng.Uint32())
+			}
+		}
+		mask := []uint64{cdcMaskS, cdcMaskL, 0, ^uint64(0), rng.Uint64()}[i%5]
+		hash := rng.Uint64()
+		a, b := cdcScan(p, hash, mask)
+		for mode := 1; mode <= 2; mode++ {
+			c, d := cdcScan458(p, hash, mask, mode)
+			if a != c || b != d {
+				t.Fatal("exact index and full rolling state", i, mode, a, c, b, d)
+			}
+		}
+	}
+}
+func cdc458Whole(p []byte, mode int) (int, uint64) {
+	var cuts int
+	var sum uint64
+	for off := 0; off < len(p); {
+		d := p[off:min(len(p), off+cdcMaxChunkSize)]
+		n, _, h := cdcCut458(d, 0, 0, mode)
+		if n == 0 {
+			n = len(d)
+		}
+		off += n
+		cuts++
+		sum = sum*1099511628211 + uint64(off) + h
+	}
+	return cuts, sum
+}
+func cdc458Stream(t *testing.T, p []byte, mode int) {
+	t.Helper()
+	rng := rand.New(rand.NewPCG(458, 19))
+	off := 0
+	for off < len(p) {
+		extent := min(len(p)-off, cdcMaxChunkSize)
+		at1, at2 := 0, 0
+		var h1, h2 uint64
+		for end := min(extent, 1+rng.IntN(65536)); ; end = min(extent, end+1+rng.IntN(65536)) {
+			d := p[off : off+end]
+			a, x, h := cdcCut(d, at1, h1)
+			b, y, k := cdcCut458(d, at2, h2, mode)
+			if a != b || x != y || h != k {
+				t.Fatal("stream exact", mode, off, end, a, b, x, y, h, k)
+			}
+			at1, at2, h1, h2 = x, y, h, k
+			if a > 0 {
+				off += a
+				break
+			}
+			if end == extent {
+				off += extent
+				break
+			}
+		}
+	}
+}
+func TestBacklogCDCWord458Actual(t *testing.T) {
+	root := os.Getenv("ZEROS3_BACKLOG_251_ROOT")
+	const size = 4 << 20
+	r := rand.New(rand.NewPCG(458, 151))
+	random := make([]byte, size)
+	two := make([]byte, size)
+	sparse := make([]byte, size)
+	for i := range random {
+		random[i] = byte(r.Uint32())
+		two[i] = byte(r.Uint32() & 1)
+	}
+	for i := 0; i < len(sparse); i += 16381 {
+		copy(sparse[i:], random[i:min(len(sparse), i+512)])
+	}
+	families := []struct {
+		name string
+		p    []byte
+	}{{"zero", make([]byte, size)}, {"period2", bytes.Repeat([]byte{173, 92}, size/2)}, {"period4", bytes.Repeat([]byte{1, 173, 92, 45}, size/4)}, {"period5", bytes.Repeat([]byte{1, 2, 173, 92, 45}, size/5)}, {"two-symbol", two}, {"random", random}, {"sparse", sparse}}
+	for _, p := range []struct{ name, path string }{{"Go", "wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt"}, {"ELF", "elf116-corpus/rg-15.1.0.elf"}, {"CLDR", "ingest84/corpus/real-cldr-crd-concat"}} {
+		b, e := os.ReadFile(filepath.Join(root, p.path))
+		if e != nil {
+			t.Fatal(e)
+		}
+		families = append(families, struct {
+			name string
+			p    []byte
+		}{p.name, b[:min(size, len(b))]})
+	}
+	for _, f := range families {
+		t.Run(f.name, func(t *testing.T) {
+			a, b := cdc458Whole(f.p, 0)
+			for mode := 1; mode <= 2; mode++ {
+				c, d := cdc458Whole(f.p, mode)
+				if a != c || b != d {
+					t.Fatal("whole boundary/state", mode)
+				}
+				cdc458Stream(t, f.p, mode)
+			}
+			for rep := 0; rep < 5; rep++ {
+				for j := 0; j < 3; j++ {
+					mode := (rep + j) % 3
+					at := time.Now()
+					var sum uint64
+					var cuts int
+					for i := 0; i < 16; i++ {
+						c, d := cdc458Whole(f.p, mode)
+						cuts += c
+						sum += d
+					}
+					w := time.Since(at)
+					if cuts != 16*a || sum != 16*b {
+						t.Fatal("same benchmark result")
+					}
+					t.Logf("family=%s mode=%d rep=%d bytes=%d cuts=%d wall=%s", f.name, mode, rep, len(f.p)*16, cuts, w)
+				}
+			}
+		})
+	}
+}

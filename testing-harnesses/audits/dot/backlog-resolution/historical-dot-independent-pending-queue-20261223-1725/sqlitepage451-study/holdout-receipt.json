@@ -1,0 +1,70 @@
+{
+  "sqlite": "3.55.0",
+  "source_sha": "fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec",
+  "files": [
+    {
+      "file": "p4096-0.sqlite",
+      "op": "baseline",
+      "pages": 545,
+      "rows": 512,
+      "bytes": 2232320,
+      "sha256": "c25496ca4c9f3ea30889b62a1248828a943286acbc341688515b58a1669c399b"
+    },
+    {
+      "file": "p4096-1.sqlite",
+      "op": "sparse payload and index updates",
+      "pages": 545,
+      "rows": 512,
+      "bytes": 2232320,
+      "sha256": "aa6e0b22e8a0198bf80703ac63be9e2b23a6e80a011b74b43f9e714ef3a8d7a5"
+    },
+    {
+      "file": "p4096-2.sqlite",
+      "op": "append and delete, retain free pages",
+      "pages": 685,
+      "rows": 548,
+      "bytes": 2805760,
+      "sha256": "bc217a253805752e9ab3ec3989ed43bd5d61afd3f455e32e3f4316c70309aa5d"
+    },
+    {
+      "file": "p4096-3.sqlite",
+      "op": "VACUUM",
+      "pages": 572,
+      "rows": 548,
+      "bytes": 2342912,
+      "sha256": "9959ceb8c0bbf0c5b3d1e5b777e59666b590dbc6775f43c8f9e7885d03ecc22f"
+    },
+    {
+      "file": "p16384-0.sqlite",
+      "op": "baseline",
+      "pages": 189,
+      "rows": 512,
+      "bytes": 3096576,
+      "sha256": "2a18d2f81a2a2be9379c2cc53efc0634135c6e6c30ab1c684b6b514eb1b9c633"
+    },
+    {
+      "file": "p16384-1.sqlite",
+      "op": "sparse payload and index updates",
+      "pages": 189,
+      "rows": 512,
+      "bytes": 3096576,
+      "sha256": "9b588b145da23175f3bb918995498ca111eceb3d6fcfc6b5390f3fe73c58e4f2"
+    },
+    {
+      "file": "p16384-2.sqlite",
+      "op": "append and delete, retain free pages",
+      "pages": 240,
+      "rows": 548,
+      "bytes": 3932160,
+      "sha256": "5de17bfcf20141620a00170e6f8ca9131b95873bb1032136b9ab719e0e33eddf"
+    },
+    {
+      "file": "p16384-3.sqlite",
+      "op": "VACUUM",
+      "pages": 195,
+      "rows": 548,
+      "bytes": 3194880,
+      "sha256": "7ae58530374ed7ff57dc8abc7749fcdc39fe2f1a103619780a7503f944cdd94f"
+    }
+  ]
+}

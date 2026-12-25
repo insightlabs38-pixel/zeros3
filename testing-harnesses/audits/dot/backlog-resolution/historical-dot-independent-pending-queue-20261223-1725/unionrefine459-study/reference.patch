@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134086,6 +134086,9 @@
+ 
+ // memOpts encodes in-memory deltas of v against each candidate (plain and locality-aware programs) and
+ // refines the best single-base program with a second base.
++// Test-only additional union candidate for non-region serial refinement.
++var backlogUnion459 bool
++var backlogUnion459Builds, backlogUnion459Adds atomic.Int64
+ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCandSet, comp *packCompressor) error {
+ 	nd := g.nodes[v]
+ 	cands := cs.singles
+@@ -134251,6 +134254,16 @@
+ 				if err := enc(emit, slices.Clone(srcs), slices.Clone(bases), ops, 0, false); err != nil {
+ 					return err
+ 				}
++				if backlogUnion459 {
++					xs := make([][]byte,len(srcs))
++					for i,src := range srcs {xs[i]=src.data}
++					if x, err := dwDcoreBuildIndex(xs,prm); err==nil {
++						backlogUnion459Builds.Add(1)
++						n:=len(nd.opts)
++						if err:=enc(emit,slices.Clone(srcs),slices.Clone(bases),x.MatchLocal(target,0),0,true);err!=nil{return err}
++						backlogUnion459Adds.Add(int64(len(nd.opts)-n))
++					}
++				}
+ 			}
+ 		}
+ 	}

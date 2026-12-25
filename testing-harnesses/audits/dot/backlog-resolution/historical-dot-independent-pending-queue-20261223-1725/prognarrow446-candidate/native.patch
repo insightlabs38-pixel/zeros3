@@ -1,0 +1,213 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -154,22 +154,22 @@
+ //    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   139154    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140251    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141390    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142827    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144064    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145519    Verified decoded-window cache (B9)
++//   148292    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149637    Windowed and estimated similarity deltas (extracted dcore)
++//   152317    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160504    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166776    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168997    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173674    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175994    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180741    CLI dispatch, HTTP server/startup, and main
++//   201429    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130690,20 +130690,21 @@
+ 	compiled    *compiledAuthCandidate
+ 	compiledCPU []float64
+ 	cur         bool
+-	structured  bool       // legacy Parquet or SST: large requests materialize a delta base
+-	chunky      bool       // pieces are CDC chunks (restartable blocks apply)
+-	replay      byte       // B8 read model: the codec a read of this option replays
+-	plain       int64      // decoded plaintext size of a replayed container
+-	canon       bool       // a canonical wrapper: its base is the container's stream
+-	splice      bool       // B10: a deep-stream representation (kind 16) over its base
+-	rfix        float64    // B10: modeled fixed replay of a sparse read (µs, splice)
+-	segs        []rgSeg    // B10: the splice table, for the read model
+-	id          [32]byte   // DF24: identity of the option's immutable part (zero: unknown)
+-	prog        []rgProgOp // DF53: the trial's program (no literal bytes), so apply need not re-match; nil: match
+-	joint       *rgJoint   // DF138: the option is membership in this block
+-	zn7         bool       // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
+-	pq          bool       // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
+-	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
++	structured  bool         // legacy Parquet or SST: large requests materialize a delta base
++	chunky      bool         // pieces are CDC chunks (restartable blocks apply)
++	replay      byte         // B8 read model: the codec a read of this option replays
++	plain       int64        // decoded plaintext size of a replayed container
++	canon       bool         // a canonical wrapper: its base is the container's stream
++	splice      bool         // B10: a deep-stream representation (kind 16) over its base
++	rfix        float64      // B10: modeled fixed replay of a sparse read (µs, splice)
++	segs        []rgSeg      // B10: the splice table, for the read model
++	id          [32]byte     // DF24: identity of the option's immutable part (zero: unknown)
++	prog        []rgProgOp   // DF53: wide retained trial program; both program slices nil means match
++	prog32      []rgProg32Op // exact narrow program, used only when every copy offset fits
++	joint       *rgJoint     // DF138: the option is membership in this block
++	zn7         bool         // DF110: a ZN7 container predicted from its bases (apply runs the numeric encoder)
++	pq          bool         // DF113: a Parquet representation (kind 10): a sparse read re-encodes its pages
++	csegs       []rgSeg      // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
+ }
+ 
+ // pin reports a kept pin. Publishing a content's CDC option while something depends on it writes that same pin, so the two
+@@ -130719,7 +130720,14 @@
+ 	base int32
+ }
+ 
+-// rgProgBudget bounds the bytes of retained programs per optimizer pass. A program past the budget is not kept
++// rgProg32Op is the exact narrow counterpart of rgProgOp; only the copy's
++// offset is narrowed, and literals still name the freshly read target.
++type rgProg32Op struct {
++	off, n uint32
++	base   int32
++}
++
++// rgProgBudget bounds the original wide cost of retained programs per optimizer pass. A program past the budget is not kept
+ // and its option is matched again at apply, as before DF53; which programs are kept never changes an output.
+ const rgProgBudget = 32 << 20
+ 
+@@ -130736,6 +130744,15 @@
+ 	if len(ops) == 0 || g.progBytes+n > rgProgBudget {
+ 		return
+ 	}
++	// Small programs keep their old layout: the extra slice in rgOpt is
++	// recovered only on larger programs. The wide budget preserves admission.
++	if len(ops) >= 32 && rgProgTamper == nil {
++		if p := rgCompact32(ops); p != nil {
++			g.progBytes += n
++			o.prog32 = p
++			return
++		}
++	}
+ 	p := rgCompact(ops)
+ 	if p == nil {
+ 		return
+@@ -130768,6 +130785,25 @@
+ 	return p
+ }
+ 
++// rgCompact32 retains a trial without an intermediate wide allocation. The
++// existing wide path handles every valid program outside the narrow geometry.
++func rgCompact32(ops []dwDcoreOp) []rgProg32Op {
++	for _, op := range ops {
++		if op.N <= 0 || op.N > math.MaxUint32 || op.Base > math.MaxInt32 || op.Base < math.MinInt32 ||
++			op.Base >= 0 && (op.Off < 0 || op.Off > math.MaxUint32) {
++			return nil
++		}
++	}
++	p := make([]rgProg32Op, len(ops))
++	for i, op := range ops {
++		p[i] = rgProg32Op{n: uint32(op.N), base: int32(op.Base)}
++		if op.Base >= 0 {
++			p[i].off = uint32(op.Off)
++		}
++	}
++	return p
++}
++
+ // progOps expands a retained program over the target's verified bytes: literals become slices of target.
+ // A program that does not tile the target or reads outside a base is refused (nil): the caller matches again.
+ func rgProgOps(p []rgProgOp, target []byte, bases [][]byte) []dwDcoreOp {
+@@ -130794,6 +130830,32 @@
+ 	return ops
+ }
+ 
++// rgProgOps32 expands a narrow program with the same tiling and copy bounds
++// as rgProgOps. The selected envelope still has to match its priced digest.
++func rgProgOps32(p []rgProg32Op, target []byte, bases [][]byte) []dwDcoreOp {
++	ops := make([]dwDcoreOp, len(p))
++	var pos int64
++	for i, q := range p {
++		n, off := int64(q.n), int64(q.off)
++		if pos+n > int64(len(target)) {
++			return nil
++		}
++		ops[i] = dwDcoreOp{TPos: pos, N: n, Base: int(q.base)}
++		if q.base < 0 {
++			ops[i].Base, ops[i].Lit = -1, target[pos:pos+n]
++		} else if int(q.base) >= len(bases) || off+n > int64(len(bases[q.base])) {
++			return nil
++		} else {
++			ops[i].Off = off
++		}
++		pos += n
++	}
++	if pos != int64(len(target)) {
++		return nil
++	}
++	return ops
++}
++
+ // rgSeg is one splice segment as the read model sees it: output and deep-stream spans and its replay.
+ type rgSeg struct {
+ 	out, outLen, plain, plainLen int64
+@@ -137245,8 +137307,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
+-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
++	'O': "75b274089995fbbf79f1b784784dc9281c2e71be22996d7a6d5ce51e8f5ceaf0",
++	'P': "75b274089995fbbf79f1b784784dc9281c2e71be22996d7a6d5ce51e8f5ceaf0",
+ 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+ 	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
+ 	'Z': "",
+@@ -137258,7 +137320,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "ff454221e7805ec67f71eb39520169d7ffbd2c01cbe3e77d1a378377fa1fa85a"
+ 
+ // END rgProducerSource
+ 
+@@ -138405,7 +138467,7 @@
+ 		sel := e.opt(int32(v))
+ 		for _, o := range nd.opts {
+ 			if o != sel {
+-				o.prog = nil
++				o.prog, o.prog32 = nil, nil
+ 			}
+ 		}
+ 	}
+@@ -139015,8 +139077,13 @@
+ 	// new index and match. It is a search result only: the envelope must still equal the planned one, and the
+ 	// record is proved by decoding before it is published. A program that does not reproduce the envelope is
+ 	// dropped and the option is matched again, as without one.
+-	if o.prog != nil && !g.pol.noProgReuse {
+-		if ops = rgProgOps(o.prog, target, xs); ops != nil {
++	if (o.prog != nil || o.prog32 != nil) && !g.pol.noProgReuse {
++		if o.prog32 != nil {
++			ops = rgProgOps32(o.prog32, target, xs)
++		} else {
++			ops = rgProgOps(o.prog, target, xs)
++		}
++		if ops != nil {
+ 			blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
+ 			if err == nil && sha256.Sum256(blob) == o.sum {
+ 				rgProgHits.Add(1)
