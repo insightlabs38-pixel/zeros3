@@ -32,6 +32,9 @@ no "$Z" capture show -endpoint $B $C
 K="-from-access-key $AWS_ACCESS_KEY_ID -from-secret-key $AWS_SECRET_ACCESS_KEY -to-access-key $AWS_ACCESS_KEY_ID -to-secret-key $AWS_SECRET_ACCESS_KEY"
 no "$Z" transfer -from $A -to $U $K -volume $V
 S=$("$Z" snapshot list -endpoint $A | awk 'NR==2{print $1}'); no "$Z" snapshot restore -endpoint $A $S s3://docs/r
+"$Z" snapshot export -endpoint $A -tar snap.tar $S >/dev/null; tar tf snap.tar | head -2
+"$Z" stream append -endpoint $A f s3://docs/st >/dev/null; "$Z" stream read -endpoint $A s3://docs/st
+"$Z" archive create -endpoint $A -all -compression off -out mine.tar | j 'len(d["roots"])'
 "$Z" owner show -endpoint $U alpha | j '[(r["root"].split(":")[0],r.get("objects"),r.get("head")) for r in d["roots"]]'
 say "archive online, detach, delete with proof, restore elsewhere"
 "$Z" owner archive -endpoint $U -out live.tar alpha | j 'len(d["roots"])'

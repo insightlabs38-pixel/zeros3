@@ -1,0 +1,23 @@
+== create
+('alpha', 'attached')
+== S3 clients (curl) below the prefix
+hello
+<Name>docs
+refused: curl: (22) The requested URL returned error: 404
+refused: curl: (22) The requested URL returned error: 409
+== zeros3's clients
+Logical scanned:     2.86 MiB
+Uploaded payload:    2.86 MiB (full PutObject fallback -- non-ZeroS3 or discovery-incompatible endpoint)
+appended 6 bytes to s3://docs/log in 1 requests: size 6, ETag "b1946ac92492d2347c6235b4d2611184"
+hello
+hello
+hello
+refused: zeros3: compose: NoSuchSource: source 0: no such key
+refused: zeros3: volume: NoSuchVolume: no such volume or generation
+ID                                    CREATED                   SOURCE                       OBJECTS       LOGICAL
+refused: zeros3: capture: NoSuchTree: tree: no such tree or generation
+refused: zeros3: transfer: source: endpoint declared delta_sync=false
+refused: Restore completed with errors.
+x/
+.zeros3/
+zeros3: stream: the rule is either a pattern with a group called time, or the JSON fields of time and series

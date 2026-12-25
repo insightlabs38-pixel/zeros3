@@ -227707,6 +227707,9 @@ func (s *Store) ownClaims(l []ownClaim) error {
 
 // ownDerived gives a root that is made from another one the same owner, if that has one.
 func (s *Store) ownDerived(fromKind, from, kind, id string) error {
+	if err := s.ownReady(); err != nil { // no reason to refuse a snapshot
+		log.Printf("zeros3: %s %s gets no owner: %v", kind, id, err)
+	}
 	if o := s.ownerOf(fromKind, from); o != nil {
 		return s.ownClaims([]ownClaim{{o, ownKey{kind, id}}})
 	}

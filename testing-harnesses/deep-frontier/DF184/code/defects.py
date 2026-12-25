@@ -28,6 +28,8 @@ D = [
  ("export takes any root", 'need(kind, id, none)\n\t\t\t}\n\t\t}\n\t\tif b := q.Get("base")', '_, _ = id, none\n\t\t\t}\n\t\t}\n\t\tif b := q.Get("base")'),
  ("a volume made in a view has no owner", "s.volumeCreateFor(ownScope(r), req.Size", "s.volumeCreateFor(nil, req.Size"),
  ("a foreign change of a record is not noticed", "s.owners.events.Add(1)", "_ = id"),
+ ("a group too large for a unit fails", "if size > maxPackedChunkBytes {", "if size < 0 {"),
+ ("the second half of a large group is dropped", "s.runRootGroup(batch[len(batch)/2:])", ""),
  ("unknown files are lost", 'if rec != nil {\n\t\tif err := put(ownerFile, rec); err != nil {', 'if rec != nil {\n\t\tt.Remove("quota.json")\n\t\tif err := put(ownerFile, rec); err != nil {'),
 ]
 os.makedirs(work, exist_ok=True)
