@@ -841,6 +841,13 @@ use hold still while their layers are frozen, and under the locks for the public
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
 
+### Pools
+
+A pool (section 16zk, DF180) records which of several stores keep which immutable roots. The unit of placement is the lineage, all generations of a volume, tree or series or all snapshots
+of a prefix: each member has complete closures and its own collector, and no garbage collection crosses stores. A sample of the closure's chunk digests finds the store that has most of the content; the choice is
+recorded, not computed again. Intent has one writer, a catalog object at the home member under conditional writes, with an epoch that a takeover raises; presence is what
+the members answer for a commitment. It is no store format or feature: older builds read every member, and cannot be members.
+
 ### Ordered streams
 
 A stream (section 16zh, DF177) is a convention over ordinary objects, kept by its client: segments grown by appends, an

@@ -1,0 +1,29 @@
+# code/defects.py: 18 planted. First run: 3 not noticed and 2 plants that did not build; the tests were extended and one defect of the engine was found with them (a root shared by two that are forgotten in one pass stayed behind). Second run, of those and their neighbours, on the extended tests:
+caught  copies share a domain: TestDF180Choose
+(a plant that did not build)
+caught  fuller stores attract as well: TestDF180Choose
+caught  another store at the address is taken: TestDF180Catalog
+caught  a home that lost its state keeps it: TestDF180Catalog
+MISSED  epochs do not count: 
+caught  two homes are not noticed: TestDF180Catalog
+caught  the catalog is written without a condition: TestDF180Catalog
+(a plant that did not build)
+MISSED  needed parts are dropped: 
+MISSED  a kept part is nobody's: 
+caught  a drained member gives up at once: TestDF180Lifecycle
+caught  copies count unread: TestDF180Damage
+MISSED  verify trusts the index: 
+caught  other content under a name is held: TestDF180Refusals
+caught  old catalogs pile up: TestDF180Catalog
+caught  unknown fields are lost: TestDF180Catalog
+caught  an unreachable member is replaced: TestDF180Lifecycle
+# second run
+caught  a full store is chosen: TestDF180Choose
+caught  epochs do not count: TestDF180Catalog
+caught  the pool claims what was there: TestDF180Interrupted
+caught  needed parts are dropped: TestDF180Catalog TestDF180Lifecycle
+caught  a kept part is nobody's: TestDF180Lifecycle
+caught  verify trusts the index: TestDF180Damage
+caught  unknown fields are lost: TestDF180Catalog
+caught  an unreachable member is replaced: TestDF180Lifecycle
+# TestDF180Catalog under 'needed parts are dropped' was another defect of the engine: opening a pool failed while others kept changing it. Fixed; 54 runs beside each other pass.

@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1,
+  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1, "pool": 1,
   "ranges": 1, "tree_objects": true,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1146,6 +1146,29 @@ The client chooses both UUIDs; an operation that was done answers with its captu
 `members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
 returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
+
+## Pool members
+
+`"pool": 1` announces `POST /_zeros3/v1/pool`, by which a client asks a store about roots. The body names an operation and parts, each a snapshot or
+one generation with its commitment (of a snapshot the SHA-256 of its descriptor):
+
+```json
+{"version": 1, "op": "verify", "parts": [{"kind": "volume", "id": "UUID", "generation": 3, "commitment": "HEX"}], "bases": [{"kind": "volume", "id": "UUID", "generation": 2, "commitment": "HEX"}], "from": 0}
+```
+
+| op | answer, beside `store_id` |
+|---|---|
+| `report` | `device` (equal for two stores on one device of one running system), `total_bytes`, `free_bytes`, `used_bytes` |
+| `look` | `states`, by part: `held`, `absent`, `other` (something else has the name), `damaged` (the root cannot be read) |
+| `describe` | `chunks` and `bytes` of the parts together, and `sample`: up to 256 chunks with the lowest digests |
+| `sample` | `chunks`, `bytes`: how much of the given `sample` the store has |
+| `verify` | reads the content, except what `bases` (by place, already verified) have. `bytes` read, `damage` if something is wrong; with `next`, repeat with `from=next` |
+| `drop` | deletes parts if they are what the request says: `dropped`, `absent`, `other`, `busy`, or `head` for the newest of several generations |
+| `trim` | retires old versions of pool catalogs |
+
+Unknown fields and versions are refused. All may be repeated. The catalog is an ordinary object, `zeros3-pool/<pool ID>.json`, JSON with `"format": "zeros3-pool", "version": 1`, with
+`epoch seq home` in the metadata `zeros3-pool`. It is changed at the home under `If-Match` with `seq` one higher, and then copied to the other members. A client
+goes by the greatest epoch, then `seq`, that any member shows. A reader refuses versions and fields that it does not know.
 
 ## Many ranges of an object
 

@@ -1,0 +1,40 @@
+== a member of the pin's build is refused
+zeros3: pool: o: http://127.0.0.1:19805 does not offer pools: a newer zeros3 is needed there
+== domains on one device are refused
+zeros3: pool: the files of b are on a device that domain a uses too: give it that domain, or say -allow-shared-device
+== create
+['current', 'current', 'current']
+== where it would go
+[('a', ''), ('b', 'hash'), ('c', 'hash')]
+== put
+['c', 'b'] [('b', 14776183, 14776183), ('c', 14776183, 14776183)]
+== where: c b
+== source deleted
+== b: 512 bytes of its largest file damaged
+status exits 0
+zeros3: pool: not every root has its verified copies
+status -deep exits 1: {'b': 'pool: damaged: chunk 1e760d054c8b0f1abbdd842ce13eb98ff21bae1561a1884b8904b90eb750e8ce: pack: chunk 1e760d054c8b0f1abbdd842ce13eb98ff21bae1561a1
+== repair -from c beside the server of b
+  -from string
+  -store string
+Payload fetched:     52.00 KiB
+Affected objects:    0
+
+Post-repair verify:  OK
+whole 1 of 1
+== b is lost
+zeros3: pool: b: Post "http://127.0.0.1:19803/_zeros3/v1/pool": dial tcp 127.0.0.1:19803: connect: connection refused
+[('c', 'a', 14776183)]
+whole 1 of 1 ['one device holds the files of a, c: these are not independent, whatever the domains say']
+== back into a new store, by the ordinary restore
+1
+equal
+result           OK
+== forget
+{
+  "forgotten": "capture:01a2ab46-75b0-78bb-bd4e-dd920f553e4d"
+}
+[]
+[]
+== the pin's build reads a member
+result           OK

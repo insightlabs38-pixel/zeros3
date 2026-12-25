@@ -1,0 +1,226 @@
+package main
+
+// Lab of DF180, not part of the root suite: copy to the repository root as zeros3_df180lab_test.go.
+//   LAB_STORE=DIR go test -run TestDF180Lab/place   exact chunk sets of a store's snapshots, placed by the engine's own rule and by others
+//   go test -run TestDF180Lab/catalog               what a change costs with 100 to 10 000 roots
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+type labRoot struct {
+	lineage string
+	chunks  []bundleChunkDesc
+	size    int64
+}
+
+func TestDF180Lab(t *testing.T) {
+	t.Run("place", labPlace)
+	t.Run("catalog", labCatalog)
+}
+
+func labPlace(t *testing.T) {
+	dir := os.Getenv("LAB_STORE")
+	if dir == "" {
+		t.Skip()
+	}
+	s, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	defer s.Close()
+	l, err := s.listSnapshotSummaries()
+	mustOK(t, err)
+	slices.SortFunc(l, func(a, b snapshotSummary) int { return a.CreatedAt.Compare(b.CreatedAt) })
+	var roots []labRoot
+	unique := map[[32]byte]int64{}
+	for _, x := range l {
+		c, err := s.poolNeeds(&PoolPart{Kind: "snapshot", ID: x.SnapshotID}, nil)
+		mustOK(t, err)
+		r := labRoot{lineage: strings.TrimSuffix("snapshot:"+x.SourceBucket+"/"+x.SourcePrefix, "/"), chunks: c}
+		for _, y := range c {
+			r.size += int64(y.length)
+			unique[y.sha] = int64(y.length)
+		}
+		roots = append(roots, r)
+	}
+	var one int64
+	for _, n := range unique {
+		one += n
+	}
+	fmt.Printf("roots %d unique %d chunks %d\n", len(roots), one, len(unique))
+	const copies = 2
+	for _, n := range []int{4, 8} {
+		for _, full := range []int{1, 60, 80} { // percent of the capacity that perfectly shared content would take
+			weight := int64(copies*float64(one)/float64(n)) * 100 / int64(full)
+			for _, arm := range []string{"chunks", "root", "lineage", "content", "content-5", "content-20", "content-none"} {
+				if arm == "chunks" && full > 1 {
+					continue
+				}
+				// Means over 20 namings of the stores: the hash decides much with few lineages.
+				var total, skew, worst, any, refused float64
+				const names = 20
+				for seed := range names {
+					has := make([]map[[32]byte]bool, n)
+					used := make([]int64, n)
+					for i := range has {
+						has[i] = map[[32]byte]bool{}
+					}
+					put := func(i int, c bundleChunkDesc) {
+						if !has[i][c.sha] {
+							has[i][c.sha] = true
+							used[i] += int64(c.length)
+						}
+					}
+					where := map[string][]string{}
+					at := map[string]int{}
+					score := func(sample []bundleChunkDesc) (out []PoolScore) {
+						for i := range has {
+							c := PoolScore{Member: fmt.Sprintf("s%d-%d", seed, i), Domain: fmt.Sprint(i), Weight: weight, Used: used[i], Free: weight - used[i]}
+							at[c.Member] = i
+							for _, x := range sample {
+								if has[i][x.sha] {
+									c.Held += 1 / float64(len(sample))
+								}
+							}
+							if arm == "root" || arm == "lineage" { // the hash, and no store too full
+								c.Held = 0
+							}
+							out = append(out, c)
+						}
+						return out
+					}
+					slack := map[string]int{"content-5": 5, "content-20": 20, "content-none": 1 << 30}[arm]
+					if slack == 0 {
+						slack = poolSlack
+					}
+					place := make([][]int, len(roots))
+					for ri := range roots {
+						r := &roots[ri]
+						if arm == "chunks" {
+							for _, c := range r.chunks {
+								type straw struct {
+									h uint64
+									i int
+								}
+								var st []straw
+								for i := range n {
+									h := sha256.Sum256(append(binary.BigEndian.AppendUint64(nil, uint64(seed<<8|i)), c.sha[:]...))
+									st = append(st, straw{binary.BigEndian.Uint64(h[:]), i})
+								}
+								slices.SortFunc(st, func(a, b straw) int { return int(b.h>>33) - int(a.h>>33) })
+								for _, x := range st[:copies] {
+									put(x.i, c)
+								}
+							}
+							continue
+						}
+						name := r.lineage
+						if arm == "root" {
+							name = fmt.Sprint(name, ri)
+						}
+						if where[name] == nil {
+							where[name] = poolChoose(name, r.size, score(r.chunks[:min(poolSampleMax, len(r.chunks))]), nil, copies, slack)
+							refused += float64(copies - len(where[name]))
+						}
+						for _, m := range where[name] {
+							place[ri] = append(place[ri], at[m])
+							for _, c := range r.chunks {
+								put(at[m], c)
+							}
+						}
+					}
+					var sum int64
+					for _, u := range used {
+						sum += u
+					}
+					total += float64(sum) / float64(one)
+					skew += float64(slices.Max(used)) / (float64(sum) / float64(n))
+					// Every pair of stores lost at once: how many of the roots have a chunk that is gone.
+					pairs, hurt, mean := 0, 0, 0.0
+					for a := range n {
+						for b := a + 1; b < n; b++ {
+							lost := 0
+							for ri := range roots {
+								gone := false
+								if arm == "chunks" {
+									gone = slices.ContainsFunc(roots[ri].chunks, func(c bundleChunkDesc) bool { return has[a][c.sha] && has[b][c.sha] })
+								} else {
+									gone = slices.Contains(place[ri], a) && slices.Contains(place[ri], b)
+								}
+								if gone {
+									lost++
+								}
+							}
+							pairs++
+							if lost > 0 {
+								hurt++
+							}
+							mean += float64(lost) / float64(len(roots))
+						}
+					}
+					any += float64(hurt) / float64(pairs)
+					worst += mean / float64(pairs)
+				}
+				fmt.Printf("stores %d at %2d%% %-13s stored/unique %.3f  fullest/average %.3f  pairs whose loss hurts %.2f  roots hurt by a lost pair %.3f  copies without room %.2f\n",
+					n, full, arm, total/names, skew/names, any/names, worst/names, refused/names)
+			}
+		}
+	}
+}
+
+func labCatalog(t *testing.T) {
+	home, b := df180Serve(t, "a"), df180Serve(t, "b")
+	for _, n := range []int{100, 1000, 10_000} {
+		p := df180Pool(t, 2, home, b)
+		mustOK(t, p.change(func(c *PoolCatalog) error {
+			for i := range n / 10 {
+				id := newUUIDv7()
+				l := PoolLineage{Name: "volume:" + id, Members: []string{"a", "b"}}
+				for g := range 10 {
+					h := sha256.Sum256(fmt.Append(nil, i, g))
+					l.Roots = append(l.Roots, PoolRoot{Name: fmt.Sprintf("volume:%s@%d", id, g+1), Parts: []PoolPart{{"volume", id, uint64(g + 1), hex.EncodeToString(h[:])}},
+						Chunks: 1000, Bytes: 1 << 30, Added: time.Now().UTC(), Copies: []PoolCopy{{"a", []int{0}, time.Now().UTC()}, {"b", []int{0}, time.Now().UTC()}}})
+				}
+				c.Lineages = append(c.Lineages, l)
+			}
+			return nil
+		}))
+		var opened, changed []float64
+		used := home.s.allocatedBytes()
+		for range 15 {
+			at := time.Now()
+			q := &poolClient{base: home.cfg}
+			mustOK(t, q.open(home.cfg.Endpoint, p.cat.ID))
+			opened = append(opened, time.Since(at).Seconds()*1000)
+			at = time.Now()
+			mustOK(t, q.change(func(c *PoolCatalog) error { c.Lineages[0].Roots[0].Chunks++; return nil }))
+			changed = append(changed, time.Since(at).Seconds()*1000)
+		}
+		slices.Sort(opened)
+		slices.Sort(changed)
+		used = home.s.allocatedBytes() - used
+		st := p.stamps["a"]
+		_, cat, err := poolFetch(home.cfg, p.cat.ID, false)
+		mustOK(t, err)
+		size := len(must180(jsonMarshal180(cat)))
+		fmt.Printf("roots %d catalog %d bytes, open %.1f ms, change with one copy %.1f ms, the home grows %d bytes a change (%v)\n", n, size, opened[7], changed[7], used/15, st.seq)
+	}
+}
+
+func jsonMarshal180(v any) ([]byte, error) { return json.Marshal(v) }
+
+func must180(b []byte, err error) []byte {
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
