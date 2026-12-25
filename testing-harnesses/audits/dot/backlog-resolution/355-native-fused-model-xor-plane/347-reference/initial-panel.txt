@@ -1,0 +1,48 @@
+=== RUN   TestBacklogPlane347
+=== RUN   TestBacklogPlane347/ersst
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=0 fast=false blocks=8 bytes=8388608 cpu=61.161ms wall=51.370961ms alloc=53985104 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=0 fast=true blocks=8 bytes=8388608 cpu=38.503ms wall=32.300516ms alloc=44849280 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=1 fast=true blocks=8 bytes=8388608 cpu=56.539ms wall=44.890703ms alloc=44849280 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=1 fast=false blocks=8 bytes=8388608 cpu=64.477ms wall=56.552759ms alloc=53237888 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=2 fast=false blocks=8 bytes=8388608 cpu=59.055ms wall=50.579451ms alloc=53237888 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=identical rot=2 fast=true blocks=8 bytes=8388608 cpu=37.063ms wall=29.86179ms alloc=44849280 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=0 fast=false blocks=8 bytes=8388608 cpu=68.64ms wall=57.827374ms alloc=53237888 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=0 fast=true blocks=8 bytes=8388608 cpu=57.39ms wall=50.582716ms alloc=46946432 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=1 fast=true blocks=8 bytes=8388608 cpu=76.47ms wall=66.392003ms alloc=46952008 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=1 fast=false blocks=8 bytes=8388608 cpu=67.283ms wall=52.738594ms alloc=53237888 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=2 fast=false blocks=8 bytes=8388608 cpu=62.395ms wall=54.587412ms alloc=53237888 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:106: family=ersst mode=mixed rot=2 fast=true blocks=8 bytes=8388608 cpu=42.495ms wall=34.783784ms alloc=46946432 residual=86244e6fee5a5e5d726ec05de5e116209421422188b22c438b7ab61b37923161
+    zeros3_backlog_plane347_test.go:97: representation: limit exceeded: aggregate decoded bytes 0
+=== RUN   TestBacklogPlane347/ncep
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=0 fast=false blocks=8 bytes=8388608 cpu=53.125ms wall=44.590995ms alloc=51743640 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=0 fast=true blocks=8 bytes=8388608 cpu=32.66ms wall=27.479263ms alloc=42228736 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=1 fast=true blocks=8 bytes=8388608 cpu=35.733ms wall=28.006842ms alloc=42228736 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=1 fast=false blocks=8 bytes=8388608 cpu=63.301ms wall=50.889719ms alloc=50617344 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=2 fast=false blocks=8 bytes=8388608 cpu=55.353ms wall=45.156725ms alloc=50617344 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=identical rot=2 fast=true blocks=8 bytes=8388608 cpu=33.64ms wall=26.862988ms alloc=42228784 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=0 fast=false blocks=8 bytes=8388608 cpu=48.002ms wall=39.785718ms alloc=50617344 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=0 fast=true blocks=8 bytes=8388608 cpu=43.935ms wall=37.762941ms alloc=44325888 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=1 fast=true blocks=8 bytes=8388608 cpu=42.96ms wall=35.07815ms alloc=44325888 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=1 fast=false blocks=8 bytes=8388608 cpu=51.552ms wall=43.134695ms alloc=50617344 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=2 fast=false blocks=8 bytes=8388608 cpu=47.743ms wall=40.579658ms alloc=50617344 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:106: family=ncep mode=mixed rot=2 fast=true blocks=8 bytes=8388608 cpu=35.468ms wall=30.22944ms alloc=44325888 residual=c1f6c5fc1a33881676e81af10c3cfa67b9fab1b9b4cb874e6a0f418b065241b7
+    zeros3_backlog_plane347_test.go:97: representation: limit exceeded: aggregate decoded bytes 0
+=== RUN   TestBacklogPlane347/rasm
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=0 fast=false blocks=8 bytes=8388608 cpu=928.283ms wall=795.275774ms alloc=51709400 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=0 fast=true blocks=8 bytes=8388608 cpu=50.854ms wall=46.098374ms alloc=42236416 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=1 fast=true blocks=8 bytes=8388608 cpu=40.917ms wall=36.462311ms alloc=42236416 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=1 fast=false blocks=8 bytes=8388608 cpu=43.811ms wall=40.860101ms alloc=50625024 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=2 fast=false blocks=8 bytes=8388608 cpu=69.697ms wall=64.444625ms alloc=50625024 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=identical rot=2 fast=true blocks=8 bytes=8388608 cpu=28.266ms wall=24.717075ms alloc=42236416 residual=30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=0 fast=false blocks=8 bytes=8388608 cpu=69.799ms wall=65.744325ms alloc=50625024 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=0 fast=true blocks=8 bytes=8388608 cpu=45.224ms wall=37.823562ms alloc=44333568 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=1 fast=true blocks=8 bytes=8388608 cpu=59.958ms wall=50.908367ms alloc=44333568 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=1 fast=false blocks=8 bytes=8388608 cpu=52.913ms wall=46.786087ms alloc=50625024 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=2 fast=false blocks=8 bytes=8388608 cpu=90.704ms wall=79.403848ms alloc=50625136 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:106: family=rasm mode=mixed rot=2 fast=true blocks=8 bytes=8388608 cpu=44.636ms wall=39.22148ms alloc=44333680 residual=2d818736ab766bcb1c2939b54bde1a6f767e54e746800398a71d84e1695d2eb9
+    zeros3_backlog_plane347_test.go:97: representation: limit exceeded: aggregate decoded bytes 0
+--- FAIL: TestBacklogPlane347 (2.60s)
+    --- FAIL: TestBacklogPlane347/ersst (0.66s)
+    --- FAIL: TestBacklogPlane347/ncep (0.51s)
+    --- FAIL: TestBacklogPlane347/rasm (1.43s)
+FAIL

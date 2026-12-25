@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191565    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "5c32dea5c97af7def30f02f744cc79e848f6e0285de24abaa8b1dde3188e87ce"
+ 
+ // END rgProducerSource
+ 
+@@ -172735,6 +172735,7 @@
+ 			return 0, err
+ 		}
+ 		r.h.Write(raw)
++		identical := false
+ 		if r.base != nil {
+ 			base, e := repMDReadModelRange(r.base, r.off, n)
+ 			if e != nil {
+@@ -172743,11 +172744,21 @@
+ 			if len(base) != len(raw) {
+ 				return 0, errRepMismatch
+ 			}
+-			for i := range raw {
+-				raw[i] ^= base[i]
++			identical = bytes.Equal(raw, base)
++			if !identical {
++				for i := range raw {
++					raw[i] ^= base[i]
++				}
+ 			}
+ 		}
+-		r.out = repMDPlaneChunks(raw, r.width, r.elems)
++		if identical {
++			// A zero residual is invariant under the byte-plane transform.
++			// raw is our private, already-hashed input window.
++			clear(raw)
++			r.out = raw
++		} else {
++			r.out = repMDPlaneChunks(raw, r.width, r.elems)
++		}
+ 		r.pos = 0
+ 		r.off += n
+ 	}
