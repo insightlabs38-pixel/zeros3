@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ interest) sel='^(TestAstraRunFlight|TestAstraPipeBudget|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestDF23RemoteSpanBlocked)$'; n=7;;
+ interest-retired) sel='^(TestAstraRunFlight|TestAstraPipeBudget)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ interest-race) sel='^(TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  runshare) sel='^(TestAstraRunFlight|TestAstraPipeBudget|TestAstraSerialWindow|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestDF23RemoteSpanBlocked|TestPackRun_BadPackStopsFurtherRuns)$'; n=9;;
  runshare-retired) sel='^(TestAstraRunFlight|TestAstraPipeBudget)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  runshare-race) sel='^(TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;

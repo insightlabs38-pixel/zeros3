@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ credit)
+   patches=(0005-reuse-reconstruction 0006-fit-output 0007-charge-loans 0010-scratch-lifetime 0020-credit)
+   testfile=zeros3_astra_credit_test.go
+   rev=82cb097564a6f91542061508fa614a2835b8d0f1
+   map=-145,21
+   region='/^func authLongIdle(/,/^func (x \*authLong) readAt(/p; /^func (x \*authLong) produce(/,/^func (s \*Store) authOpenReader(/p; /^func (s \*Store) authOpenServedFor(/,/^}/p; /^\s*\"weak\"/p'
+   ;;
  pieces)
    patches=(0017-frame-run 0018-pieces)
    testfile=zeros3_astra_direct_test.go
@@ -108,6 +115,7 @@ for patch in "${patches[@]}"; do
   case "$patch" in
     0001-*|0002-*) omit=-131,35 ;;
     0012-*) omit=-145,22 ;;
+    0020-*) omit=-146,21 ;;
     0008-*) omit=-103,63 ;;
   esac
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
@@ -116,6 +124,7 @@ for patch in "${patches[@]}"; do
   git apply --cached body.patch
 done
 tests=("$testfile")
+if [[ ${1:-cache} == credit ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == pieces ]]; then tests+=(zeros3_astra_run_test.go); fi
 if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi
 if [[ ${1:-cache} == edges ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go); fi
