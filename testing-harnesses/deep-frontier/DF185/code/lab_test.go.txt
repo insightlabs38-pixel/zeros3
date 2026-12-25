@@ -220,7 +220,9 @@ func realSettle(t *testing.T, dir string) {
 // TestDF185Truth deletes each owner from a copy of the store DF185_DIR and settles it. One JSON line per owner.
 func TestDF185Truth(t *testing.T) {
 	dir := os.Getenv("DF185_DIR")
-	realSettle(t, dir)
+	if os.Getenv("DF185_QUICK") == "" { // only what goes at once, on a store settled before
+		realSettle(t, dir)
+	}
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	owner := func(r UsageRoot) string {
@@ -276,7 +278,14 @@ func TestDF185Truth(t *testing.T) {
 				mustOK(t, s.ApplyHistoryPrune(&plan))
 				mustOK(t, s.DeleteBucket(o.Owner))
 			}
+			gone, err := s.Usage(UsageOptions{Owner: owner}) // before anything is coded again
+			mustOK(t, err)
+			went := rep.Records.Local + rep.Records.Coding - gone.Records.Local - gone.Records.Coding
 			mustOK(t, s.Close())
+			if os.Getenv("DF185_QUICK") != "" {
+				fmt.Printf("{\"owner\":%q,\"exclusive\":%d,\"exclusive_coding\":%d,\"went\":%d}\n", o.Owner, o.Total.Exclusive.Local, o.Total.Exclusive.Coding, went)
+				return
+			}
 			realSettle(t, c)
 			s, err = OpenStore(c)
 			mustOK(t, err)
@@ -284,7 +293,7 @@ func TestDF185Truth(t *testing.T) {
 			mustOK(t, err)
 			mustOK(t, s.Close())
 			b, _ := json.Marshal(map[string]any{"owner": o.Owner, "versions": o.Total.Versions, "logical": o.Total.Logical, "referenced": o.Total.Referenced.Local + o.Total.Referenced.Coding, "exclusive": o.Total.Exclusive.Local, "exclusive_coding": o.Total.Exclusive.Coding,
-				"charged": o.Total.Charged.Local + o.Total.Charged.Coding, "freed": before - end.Allocated, "freed_but_logs": before - aside(rep) - end.Allocated + aside(end)})
+				"charged": o.Total.Charged.Local + o.Total.Charged.Coding, "went": went, "freed": before - end.Allocated, "freed_but_logs": before - aside(rep) - end.Allocated + aside(end)})
 			fmt.Println(string(b))
 		})
 	}

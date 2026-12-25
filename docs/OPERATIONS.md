@@ -215,8 +215,9 @@ rule names is its own owner.
 |---|---|---|
 | logical | apparent size of the versions and generations the roots name, each once | nothing in particular |
 | referenced | all records the roots reach, shared or not | counts shared records again |
-| exclusive | records nobody else reaches: what goes, after `gc` and `repack`, if all of the owner's roots go | leaves shared records out |
-| charged | every record divided equally among the owners that reach it | exactly the store's records |
+| exclusive | records nobody else reaches: they go, after `gc` and `repack`, if all of the owner's roots go | leaves shared records out |
+| and coding | their part of the references and dictionaries that packs keep to decode them. Other records use these too, so only some of it goes | the same |
+| charged | every record, with its coding, divided equally among the owners that reach it | exactly the store's records |
 
 Charging is a convention, not a measurement; `-shared separate` charges only exclusive records and shows the shared ones on a line of their own. Deleting *one* owner
 raises the charges of those who shared with it. "For retention" is the part of the charge that only older versions, snapshots and older generations need.

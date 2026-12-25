@@ -515,6 +515,7 @@ func TestDF185Bodies(t *testing.T) {
 
 // What packs keep to decode others of their records with goes to those records, not to raw ones, and to the dead what is theirs.
 func TestDF185Coding(t *testing.T) {
+	g1CDCSpecific(t, "layout")
 	objs := df132Collection(185, 400)
 	keys := df132Keys(objs)
 	dir := df132Store(t, objs)
