@@ -2,7 +2,7 @@ Engine blob 67a3025a3b72b01fdb5108f8dcb14f50329c5062 (DF187 with DF186 merged). 
 normal:     38 pass, 2 skip, 0 fail, 74 s
 retire-all: 38 pass, 2 skip, 0 fail, 93 s (ZEROS3_G1_RETIRE_ALL=1)
 Selected by name: TestDF187*, the archive tests TestDF158*, publication units TestDF56* and TestDF75* (the commit path changed), TestDF179Archive, TestDF179GroupLifecycle, TestDF183CatalogTransfer.
-Race detector, TestDF187*: pass, on a build before the merge of DF186 whose blob was not recorded; run again on the integrated engine, see gate.txt.
+Race detector, TestDF187*: pass, on a build before the merge of DF186 whose blob was not recorded.
 TestDF186* and TestDF187* on the merged engine: pass.
 
 Seconds, normal:
@@ -13,3 +13,8 @@ Seconds, normal:
 --- PASS: TestDF187Online (2.43s)
 --- PASS: TestDF187LargeGroup (0.22s)
 --- PASS: TestDF187Align (0.00s)
+
+Integrated engine 3ffafc0f1eff5536af3eed923a7f96b7bd604fae (DF184, DF185, DF186 merged):
+normal 90 pass, 2 skip, 109 s; retire-all 90 pass, 2 skip, 144 s: TestDF184* to TestDF187*, TestDF45ProducerIdentity, TestDF158*, TestDF56*, TestDF75*, TestDF104*, TestDF182*, TestB4OpGate*, TestDF179Archive, TestDF179GroupLifecycle, TestDF183CatalogTransfer, TestDeleteObjects_*, TestFB04_DeleteObjectsSyncCount
+race detector, 15 of DF184-DF187 (all of DF187): 15 pass, no report
+costs: t1run -mode normal -fresh -tests <the group's 38 new names> -add-costs: 38 pass, 38 entries added, 305 of 3471 (8.8%) without one

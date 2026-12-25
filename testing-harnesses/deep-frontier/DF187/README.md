@@ -51,3 +51,20 @@ NumPy, in the set already, took its place. Its two wheels share a third of their
 - One host, local file systems, cuts at hooks; no power loss. Import and plan hold the scope's metadata in memory. The catalog of a history is written whole each time, also with `-base`.
 - A source that pruned all of a key's versions since the last import cannot be continued; the import says so.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
+
+## Integration of DF184, DF185 and DF186
+All three were READY on the common pin with released leases; merged heads 3c9fb1dc, 3e5a6168, 39dcd66a. Each keeps its own report. Every line a branch added was looked for in the result; what is missing was reconciled as follows.
+- **Allocations.** All but DF185 had taken section 16zn. Now DF187 15n2, DF184 16zn (`owner`, `/_zeros3/v1/owner`, `/_zeros3/owner/`), DF185 16zo (`usage`), DF186 16zp (`budgets`, `/_zeros3/v1/budgets`, `QuotaExceeded`).
+  No store feature, format field or root kind is new; the archive feature `history` is.
+- **Two repairs of one defect.** DF184 split a too large commit group into halves, this branch gives it two barriers. The second is kept: a group is judged once, which budgets need. DF184's test of it stands.
+- **An owner's archive lost older versions**, as its report says. `owner archive` now takes each bucket's history as it was at the checkpoint, though clients write on (`archive create -history SNAPSHOT`); `owner restore` puts it back, under
+  another bucket name too; `restore -detached` refuses it unless `-drop-history`, as `detach` does. `owner delete -archived` accepts an attached owner if the file has it as it is now. So an owner moves whole, without `detach`.
+- **Budgets can name an owner** (`owner:NAME`). The scope has its buckets before a new one exists, and loses them when they are released or detached. A scan that such a change overtook is repeated; before, the scope stayed unmeasured until a request was turned away.
+- **`usage` reports recorded owners** as `owner:NAME` unless a file names others.
+- **Below an owner's path** the new parameters `scope` and `history` are checked: they would have let another owner's bucket out.
+
+`TestDF187GroupLifecycle`: an owner with buckets, volume, tree and snapshots beside a neighbour that shares content with it. Its budget follows its buckets and refuses; **the plans of its buckets and the budget's scan give the same number of bytes**, and
+accounting has these, its volume and its tree, with the shared 300 kB not exclusive; it is archived while written, restored elsewhere after a cut with every version equal, measured there at the same number, and deleted at the source only by an archive that is current.
+
+Not supported: online restore, versions of a detached owner, budgets for volumes and trees, a budget per owner beyond its buckets. One credential reaches all of it: none of this is access control.
+On the integrated engine Jinja2 and Django gave the same bytes and times within a tenth (raw/held_integrated.jsonl, one round).

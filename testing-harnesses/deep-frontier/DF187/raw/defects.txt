@@ -13,3 +13,15 @@ object not compared | caught by TestDF187Align, TestDF187Continue
 older history imported too | caught by TestDF187Continue
 
 "deleted taken for overwritten" is no defect of the result: one PUT frame carries the deleted version instead of a DELETE and a PUT, and the scope's state is the same. The import writes the frames a store writes.
+
+Where DF184-DF187 meet (code/defects_group.py), TestDF187* on the joined engine; one did not build and was planted in another form:
+a scope of others leaves by an owner's path | caught by TestDF187GroupLifecycle
+a history of others leaves by an owner's path | caught by TestDF187GroupLifecycle
+an owner's archive forgets versions | caught by TestDF187GroupLifecycle
+history as it is now, not at the checkpoint | caught by TestDF187GroupLifecycle, TestDF187HistoryAt
+archive time alone decides | caught by TestDF187HistoryAt
+restore after a cut refused | caught by TestDF187GroupLifecycle
+budgets do not follow owners | caught by TestDF187GroupLifecycle
+an overtaken scan is not repeated | caught by TestDF187GroupLifecycle
+delete trusts an older archive | caught by TestDF187GroupLifecycle
+usage without recorded owners | caught by TestDF187GroupLifecycle
