@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativePagedTree730
+=== RUN   TestBacklogNativePagedTree730/A
+=== RUN   TestBacklogNativePagedTree730/A/stream
+    zeros3_backlog_pagedtree730_test.go:267: family=A fixture=bin/zeros3 source=34354520 logical=138412032 mode=stream list_rows=1640 tail_rows=2 mapped=0 extents=0 alloc=730397528 wall=1.464319233s sha=7930d37d7300746900830024476348860c862052deff150a7642df6f4ff2869a
+=== RUN   TestBacklogNativePagedTree730/A/flatten
+    zeros3_backlog_pagedtree730_test.go:267: family=A fixture=bin/zeros3 source=34354520 logical=138412032 mode=flatten list_rows=1640 tail_rows=2 mapped=138412032 extents=1642 alloc=1851344 wall=437.074571ms sha=7930d37d7300746900830024476348860c862052deff150a7642df6f4ff2869a
+=== RUN   TestBacklogNativePagedTree730/A/walk
+    zeros3_backlog_pagedtree730_test.go:267: family=A fixture=bin/zeros3 source=34354520 logical=138412032 mode=walk list_rows=1640 tail_rows=2 mapped=138412032 extents=1642 alloc=1552144 wall=399.576565ms sha=7930d37d7300746900830024476348860c862052deff150a7642df6f4ff2869a
+=== RUN   TestBacklogNativePagedTree730/B
+=== RUN   TestBacklogNativePagedTree730/B/stream
+    zeros3_backlog_pagedtree730_test.go:267: family=B fixture=bin/zeros3 source=35370624 logical=138412032 mode=stream list_rows=1568 tail_rows=1 mapped=0 extents=0 alloc=728377384 wall=1.523462977s sha=5665f09f6b5817cfa75c608364f57ca2719036665caf51d3bbbcbbb1ef1d5152
+=== RUN   TestBacklogNativePagedTree730/B/flatten
+    zeros3_backlog_pagedtree730_test.go:267: family=B fixture=bin/zeros3 source=35370624 logical=138412032 mode=flatten list_rows=1568 tail_rows=1 mapped=138412032 extents=1569 alloc=1940992 wall=374.326324ms sha=5665f09f6b5817cfa75c608364f57ca2719036665caf51d3bbbcbbb1ef1d5152
+=== RUN   TestBacklogNativePagedTree730/B/walk
+    zeros3_backlog_pagedtree730_test.go:267: family=B fixture=bin/zeros3 source=35370624 logical=138412032 mode=walk list_rows=1568 tail_rows=1 mapped=138412032 extents=1569 alloc=1630512 wall=404.373795ms sha=5665f09f6b5817cfa75c608364f57ca2719036665caf51d3bbbcbbb1ef1d5152
+--- PASS: TestBacklogNativePagedTree730 (10.79s)
+    --- PASS: TestBacklogNativePagedTree730/A (5.48s)
+        --- PASS: TestBacklogNativePagedTree730/A/stream (2.20s)
+        --- PASS: TestBacklogNativePagedTree730/A/flatten (1.07s)
+        --- PASS: TestBacklogNativePagedTree730/A/walk (2.07s)
+    --- PASS: TestBacklogNativePagedTree730/B (5.31s)
+        --- PASS: TestBacklogNativePagedTree730/B/stream (2.15s)
+        --- PASS: TestBacklogNativePagedTree730/B/flatten (1.00s)
+        --- PASS: TestBacklogNativePagedTree730/B/walk (2.01s)
+PASS

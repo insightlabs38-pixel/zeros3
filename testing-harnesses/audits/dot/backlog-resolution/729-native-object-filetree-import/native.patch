@@ -1,0 +1,329 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "621550878f907c4038f1cb8e1acef4a8038ac4d644fd8f959a656570b55306f6"
+ 
+ // END rgProducerSource
+ 
+@@ -191805,6 +191805,249 @@
+ 
+ // ---- CLI ----------------------------------------------------------------------
+ 
++// FileTreeObjectImportEntry creates one new regular file from an existing
++// object or snapshot entry. Existing paths are never replaced.
++type FileTreeObjectImportEntry struct {
++	Path   string        `json:"path"`
++	Source ComposeSource `json:"source"`
++	SHA256 string        `json:"sha256,omitempty"`
++	Mode   *uint32       `json:"mode,omitempty"`
++	Mtime  *time.Time    `json:"mtime,omitempty"`
++}
++type FileTreeObjectImportRequest struct {
++	Version int                         `json:"import_version"`
++	Tree    string                      `json:"tree,omitempty"`
++	Expect  uint64                      `json:"expect,omitempty"`
++	Entries []FileTreeObjectImportEntry `json:"entries"`
++}
++type FileTreeObjectImportResult struct {
++	Root    *FileTreeRoot     `json:"root"`
++	Mapped  int64             `json:"mapped_bytes"`
++	Copied  int64             `json:"copied_bytes"`
++	Sources []ComposeResolved `json:"sources"`
++}
++
++// treeImportRows tries ordinary physical chunk extents. The source bytes
++// must actually be checked through CAS, not merely reconstructed from a
++// representation which could leave the listed chunks unavailable. A missing
++// physical row leaves the verified normal streaming path available.
++func (s *Store) treeImportRows(ctx context.Context, sm *servedManifest, handles *packHandles, size int64) (rows []ftExt, sum [32]byte, ok bool, err error) {
++	if size <= ftInlineMax || sm.list != nil || sm.base != 0 || sm.man.TotalLength != size || sm.chunkCount() == 0 || sm.start(sm.chunkCount()) != size {
++		return nil, sum, false, nil
++	}
++	h := sha256.New()
++	for i := range sm.chunkCount() {
++		if err = ctx.Err(); err != nil {
++			return nil, sum, false, err
++		}
++		n := sm.length(i)
++		if n <= 0 || n > cdcMaxChunkSize || !s.knownPresent(sm.sum(i), int(n)) {
++			return nil, sum, false, nil
++		}
++		id := sm.sum(i)
++		data, e := s.casReadH(id, nil, handles)
++		if e != nil || int64(len(data)) != n {
++			return nil, sum, false, nil
++		}
++		h.Write(data)
++		flag := uint8(ftChunk)
++		if i+1 == sm.chunkCount() {
++			flag = ftChunkOp
++		}
++		rows = append(rows, ftExt{end: sm.start(i + 1), n: n, flags: flag, sum: id, clen: n})
++	}
++	h.Sum(sum[:0])
++	return rows, sum, true, nil
++}
++
++func treeImportMatch(want string, have [32]byte) error {
++	if want == "" {
++		return nil
++	}
++	got, e := decodeHexSHA256(want)
++	if e != nil {
++		return e
++	}
++	if have != got {
++		return fmt.Errorf("%w: object SHA-256 %x", errComposeSum, have)
++	}
++	return nil
++}
++
++// FileTreeImportObjects copies exact object identities into a new tree or one
++// new generation of an existing tree, creating parent directories as needed.
++// Sources are resolved once and held through publication, with ordinary
++// reader fallback for incomplete/virtual/inline manifests. No destination
++// root is published until every source byte and requested flat identity has
++// been checked. The source namespace is not modified.
++func (s *Store) FileTreeImportObjects(ctx context.Context, req FileTreeObjectImportRequest) (res FileTreeObjectImportResult, err error) {
++	if req.Version != 1 || len(req.Entries) == 0 || req.Tree == "" && req.Expect != 0 {
++		return res, fmt.Errorf("tree object-import: version 1 and nonempty entries, expect only for existing tree")
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	defer s.beginOp()()
++	hold := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
++	defer hold.close()
++	// Resolve and validate all source and path identities before opening the destination.
++	inputs := make([]*composeInput, len(req.Entries))
++	res.Sources = make([]ComposeResolved, len(inputs))
++	for i, e := range req.Entries {
++		if err = ctx.Err(); err != nil {
++			return res, err
++		}
++		names, verr := ftSplit("object-import", e.Path)
++		if verr != nil {
++			return res, verr
++		}
++		if len(names) == 0 || e.Mode != nil && *e.Mode > 0o7777 {
++			return res, fmt.Errorf("tree object-import: invalid path or mode")
++		}
++		if e.Source.Tree != "" || e.Source.Volume != "" || e.Source.Tar || e.Source.Bucket == "" && e.Source.Snapshot == "" {
++			return res, fmt.Errorf("tree object-import: entry %d needs an object or snapshot entry", i)
++		}
++		if e.SHA256 != "" {
++			if _, err = decodeHexSHA256(e.SHA256); err != nil {
++				return res, err
++			}
++		}
++		if inputs[i], res.Sources[i], err = hold.open(&e.Source); err != nil {
++			return res, fmt.Errorf("tree object-import: source %d: %w", i, err)
++		}
++		if inputs[i].size < 0 || inputs[i].size > ftMaxFile {
++			return res, fmt.Errorf("tree object-import: source %d unsupported size", i)
++		}
++	}
++	var w *FileTree
++	if req.Tree == "" {
++		w, err = s.fileTreeNew()
++	} else {
++		w, err = s.FileTreeOpen(req.Tree, req.Expect)
++	}
++	if err != nil {
++		return res, err
++	}
++	defer w.Close()
++	handles := &packHandles{scratch: true}
++	defer handles.close()
++	buf := make([]byte, 1<<20)
++	for i, e := range req.Entries {
++		if err = ctx.Err(); err != nil {
++			return res, err
++		}
++		in := inputs[i]
++		sm, e2 := s.servedManifest(in.manifestUUID, in.manifestSHA)
++		if e2 != nil {
++			return res, e2
++		}
++		if sm.man.TotalLength != in.size {
++			return res, fmt.Errorf("tree object-import: source size changed")
++		}
++		names, _ := ftSplit("object-import", e.Path) // validated during resolution
++		if p := strings.Join(names[:len(names)-1], "/"); p != "" {
++			if err = w.MkdirAll(p, 0o755); err != nil {
++				return res, err
++			}
++		}
++		mode := uint32(0o644)
++		if e.Mode != nil {
++			mode = *e.Mode
++		}
++		rows, sum, ok, e2 := s.treeImportRows(ctx, sm, handles, in.size)
++		if e2 != nil {
++			return res, e2
++		}
++		if ok {
++			if err = treeImportMatch(sm.man.ObjectSHA256, sum); err != nil {
++				return res, err
++			}
++			if err = treeImportMatch(e.SHA256, sum); err != nil {
++				return res, err
++			}
++			if err = w.write(func() error {
++				if in.size > ftMaxBytes-w.counts.Bytes {
++					return syscall.ENOSPC
++				}
++				dir, name, e2 := w.free("object-import", e.Path)
++				if e2 != nil {
++					return e2
++				}
++				node := ftNew(ftFile, mode)
++				node.size = in.size
++				ino, e2 := w.add(dir, name, node)
++				if e2 != nil {
++					return e2
++				}
++				for _, row := range rows {
++					w.st.view.delta.set(ftExtentKey(ino, row.end), row.encode())
++				}
++				w.counts.Bytes += in.size
++				if w.st.view.delta.bytes > ftDeltaBytes {
++					return w.flush(false)
++				}
++				return nil
++			}); err != nil {
++				return res, err
++			}
++			res.Mapped += in.size
++		} else {
++			// Existing writer/reader path, including authenticated alternative bodies,
++			// inline files, paged manifests and zero-length objects.
++			f, e2 := w.OpenFile(e.Path, os.O_CREATE|os.O_EXCL|os.O_RDWR, mode)
++			if e2 != nil {
++				return res, e2
++			}
++			e2 = func() (err error) {
++				defer func() { err = errors.Join(err, f.Close()) }()
++				h := sha256.New()
++				if in.size > 0 {
++					r := in.open(0, in.size)
++					defer func() { err = errors.Join(err, r.Close()) }()
++					for off := int64(0); off < in.size; {
++						if e2 := ctx.Err(); e2 != nil {
++							return e2
++						}
++						n := min(int64(len(buf)), in.size-off)
++						if _, e2 := io.ReadFull(r, buf[:n]); e2 != nil {
++							return e2
++						}
++						h.Write(buf[:n])
++						k, e2 := f.WriteAt(buf[:n], off)
++						if e2 != nil {
++							return e2
++						}
++						if int64(k) != n {
++							return io.ErrShortWrite
++						}
++						off += n
++					}
++				}
++				h.Sum(sum[:0])
++				if e2 := treeImportMatch(sm.man.ObjectSHA256, sum); e2 != nil {
++					return e2
++				}
++				return treeImportMatch(e.SHA256, sum)
++			}()
++			if e2 != nil {
++				return res, e2
++			}
++			res.Copied += in.size
++		}
++		if e.Mtime != nil {
++			if err = w.SetAttr(e.Path, FileTreeAttr{Mtime: e.Mtime}); err != nil {
++				return res, err
++			}
++		}
++		res.Sources[i].SHA256 = hex.EncodeToString(sum[:])
++	}
++	if err = ctx.Err(); err != nil {
++		return res, err
++	}
++	res.Root, err = w.Commit()
++	return res, err
++}
++
+ const treeUsage = `usage: zeros3 tree COMMAND [flags] [ARGUMENTS]
+ Native file trees with immutable generations, on an offline store (-store DIR); bundle-export and export -tar also
+ from a running server (-endpoint URL). Trees are not buckets: no S3 request
+@@ -191819,6 +192062,7 @@
+   cat [-offset N] [-length N] TREE PATH   bytes to stdout
+   write [-offset N] TREE PATH             stdin into the file, which is created if missing
+   put FILE TREE PATH                      a host file as the file's whole content
++  object-import RECIPE.json|-             atomically create files from local object/snapshot sources
+   append TREE PATH | truncate -size N TREE PATH | punch -offset N -length N TREE PATH
+   mkdir [-p] TREE PATH | rm [-r] TREE PATH | mv TREE OLD NEW
+   ln TREE OLD NEW | symlink TREE TARGET PATH | clone TREE OLD NEW
+@@ -191846,7 +192090,7 @@
+ 	"create": {0, 0, true, true}, "import": {1, 1, true, true}, "sync": {2, 3, true, false}, "export": {1, 2, false, false},
+ 	"list": {0, 0, false, false}, "show": {1, 1, false, false}, "generations": {1, 1, false, false},
+ 	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "extents": {2, 2, false, false},
+-	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
++	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "object-import": {1, 1, true, false}, "append": {2, 2, true, false},
+ 	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
+ 	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
+ 	"setattr": {2, 2, true, false}, "batch": {1, 1, true, false}, "fork": {1, 1, true, false}, "delete": {1, 1, true, false},
+@@ -191991,6 +192235,22 @@
+ 	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
+ 	size := int64(a.size)
+ 	switch cmd {
++	case "object-import":
++		var body []byte
++		var err error
++		if id == "-" {
++			body, err = io.ReadAll(in)
++		} else {
++			body, err = os.ReadFile(id)
++		}
++		if err != nil {
++			return err
++		}
++		var req FileTreeObjectImportRequest
++		if err = volJSON(body, &req); err != nil {
++			return err
++		}
++		return show(s.FileTreeImportObjects(context.Background(), req))
+ 	case "create":
+ 		return show(s.FileTreeCreate())
+ 	case "import", "sync":
+@@ -196575,11 +196835,13 @@
+ 
+ // composeInput is an open source.
+ type composeInput struct {
+-	size  int64
+-	open  func(off, n int64) io.ReadCloser
+-	chunk func(off, n int64) ([32]byte, bool) // the proven digest of exactly these bytes, once they were read
+-	tar   func(w io.Writer) error
+-	hint  int64 // of a tar's size
++	size         int64
++	manifestUUID string // object/snapshot source resolved by composeHeld
++	manifestSHA  [32]byte
++	open         func(off, n int64) io.ReadCloser
++	chunk        func(off, n int64) ([32]byte, bool) // the proven digest of exactly these bytes, once they were read
++	tar          func(w io.Writer) error
++	hint         int64 // of a tar's size
+ }
+ 
+ // composePiece is a range of the result: in is nil for literal bytes (data) and zeros.
+@@ -196604,7 +196866,7 @@
+ // composeManifest is a source that has a manifest. Chunks are proven one by one only by the reader of the chunk list,
+ // which is not used where another representation serves the content.
+ func (s *Store) composeManifest(uuid string, sha [32]byte, size int64) *composeInput {
+-	in := &composeInput{size: size}
++	in := &composeInput{size: size, manifestUUID: uuid, manifestSHA: sha}
+ 	var sm *servedManifest
+ 	listed := false
+ 	in.open = func(off, n int64) io.ReadCloser {

@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeObjectTree729
+=== RUN   TestBacklogNativeObjectTree729/A
+=== RUN   TestBacklogNativeObjectTree729/A/direct=false
+    zeros3_backlog_objecttree729_test.go:218: tree729 family=A direct=false logical=60686229 mapped=0 copied=60686229 disk_delta=110592 wall=3.396699946s alloc=380139952 digest=4118ab79433ab10293cd0872300ed893bbc28f9ff8f4cc4f16321de9ac39feab
+=== RUN   TestBacklogNativeObjectTree729/A/direct=true
+    zeros3_backlog_objecttree729_test.go:218: tree729 family=A direct=true logical=60686229 mapped=60685702 copied=527 disk_delta=106496 wall=1.302044501s alloc=6072192 digest=def99df8ea02d9905d2ee5d4432660be1df3dbdd8ad9b92c0393b9957d6e21a1
+=== RUN   TestBacklogNativeObjectTree729/B
+=== RUN   TestBacklogNativeObjectTree729/B/direct=false
+    zeros3_backlog_objecttree729_test.go:218: tree729 family=B direct=false logical=60721861 mapped=0 copied=60721861 disk_delta=94208 wall=3.650289553s alloc=376686808 digest=3394f4e306dd3d93756792d7cbe35f458836874035ffc181409d2eee593e2154
+=== RUN   TestBacklogNativeObjectTree729/B/direct=true
+    zeros3_backlog_objecttree729_test.go:218: tree729 family=B direct=true logical=60721861 mapped=60721145 copied=716 disk_delta=90112 wall=288.981618ms alloc=5474240 digest=fa119c95b7f3dbb953b3728001b3a1f1e584127b8e16bccd815b1f95520f71c3
+--- PASS: TestBacklogNativeObjectTree729 (36.82s)
+    --- PASS: TestBacklogNativeObjectTree729/A (21.77s)
+        --- PASS: TestBacklogNativeObjectTree729/A/direct=false (10.94s)
+        --- PASS: TestBacklogNativeObjectTree729/A/direct=true (10.83s)
+    --- PASS: TestBacklogNativeObjectTree729/B (15.05s)
+        --- PASS: TestBacklogNativeObjectTree729/B/direct=false (9.66s)
+        --- PASS: TestBacklogNativeObjectTree729/B/direct=true (5.39s)
+=== RUN   TestBacklogObjectTreeLifecycle729
+--- PASS: TestBacklogObjectTreeLifecycle729 (0.20s)
+PASS

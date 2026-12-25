@@ -1,0 +1,41 @@
+=== RUN   TestBacklogNativeTreeChanges732
+=== RUN   TestBacklogNativeTreeChanges732/A
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=0 fast=false changes=0 read=154577052 vector=0 skipped=0 compared=673 alloc=120606328 wall=309.164957ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=0 fast=true changes=0 read=0 vector=111576 skipped=673 compared=0 alloc=2571968 wall=5.023639ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=1 fast=true changes=0 read=0 vector=111576 skipped=673 compared=0 alloc=2571968 wall=3.462958ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=1 fast=false changes=0 read=154577052 vector=0 skipped=0 compared=673 alloc=101182424 wall=242.345946ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=2 fast=false changes=0 read=154577052 vector=0 skipped=0 compared=673 alloc=112882328 wall=1.183610092s
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=2 fast=true changes=0 read=0 vector=111576 skipped=673 compared=0 alloc=2571968 wall=9.3277ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=3 fast=true changes=0 read=0 vector=111576 skipped=673 compared=0 alloc=2571968 wall=6.596939ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=same round=3 fast=false changes=0 read=154577052 vector=0 skipped=0 compared=673 alloc=112257152 wall=300.631039ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=0 fast=false changes=10 read=74840524 vector=0 skipped=0 compared=671 alloc=55683592 wall=100.632825ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=0 fast=true changes=10 read=22299236 vector=64616 skipped=669 compared=2 alloc=3259288 wall=33.024023ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=1 fast=true changes=10 read=22299236 vector=64616 skipped=669 compared=2 alloc=3246048 wall=22.337659ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=1 fast=false changes=10 read=74840524 vector=0 skipped=0 compared=671 alloc=52410424 wall=83.826897ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=2 fast=false changes=10 read=74840524 vector=0 skipped=0 compared=671 alloc=52266280 wall=90.978505ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=2 fast=true changes=10 read=22299236 vector=64616 skipped=669 compared=2 alloc=3246048 wall=25.435925ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=3 fast=true changes=10 read=22299236 vector=64616 skipped=669 compared=2 alloc=3246048 wall=27.576103ms
+    zeros3_backlog_treechanges732_test.go:264: family=A panel=changed round=3 fast=false changes=10 read=74840524 vector=0 skipped=0 compared=671 alloc=51696952 wall=82.976782ms
+    zeros3_backlog_treechanges732_test.go:278: exact semantic changes [{bin modify true false false} {bin/renamed add false false false} {bin/zeros3 remove false false false} {links modify true false false} {links/first modify true false true} {links/newclone add false false false} {links/second remove false false false} {links/symlink add false false false} {src/new.go modify true true false} {src/old.go modify true false true}]
+=== RUN   TestBacklogNativeTreeChanges732/B
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=0 fast=false changes=0 read=155393688 vector=0 skipped=0 compared=541 alloc=112395176 wall=300.791963ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=0 fast=true changes=0 read=0 vector=102350 skipped=541 compared=0 alloc=1808928 wall=2.652993ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=1 fast=true changes=0 read=0 vector=102350 skipped=541 compared=0 alloc=1808928 wall=344.069039ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=1 fast=false changes=0 read=155393688 vector=0 skipped=0 compared=541 alloc=103304800 wall=558.752995ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=2 fast=false changes=0 read=155393688 vector=0 skipped=0 compared=541 alloc=112500376 wall=288.872508ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=2 fast=true changes=0 read=0 vector=102350 skipped=541 compared=0 alloc=1808928 wall=3.447494ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=3 fast=true changes=0 read=0 vector=102350 skipped=541 compared=0 alloc=1808928 wall=2.176051ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=same round=3 fast=false changes=0 read=155393688 vector=0 skipped=0 compared=541 alloc=109129632 wall=253.422236ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=0 fast=false changes=10 read=73502822 vector=0 skipped=0 compared=539 alloc=43670592 wall=82.476411ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=0 fast=true changes=10 read=23301460 vector=55318 skipped=537 compared=2 alloc=2801672 wall=23.346468ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=1 fast=true changes=10 read=23301460 vector=55318 skipped=537 compared=2 alloc=2518096 wall=22.095436ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=1 fast=false changes=10 read=73502822 vector=0 skipped=0 compared=539 alloc=41714752 wall=91.030759ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=2 fast=false changes=10 read=73502822 vector=0 skipped=0 compared=539 alloc=40836280 wall=95.785991ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=2 fast=true changes=10 read=23301460 vector=55318 skipped=537 compared=2 alloc=2518096 wall=30.108413ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=3 fast=true changes=10 read=23301460 vector=55318 skipped=537 compared=2 alloc=2518112 wall=25.749962ms
+    zeros3_backlog_treechanges732_test.go:264: family=B panel=changed round=3 fast=false changes=10 read=73502822 vector=0 skipped=0 compared=539 alloc=40059648 wall=99.845139ms
+    zeros3_backlog_treechanges732_test.go:278: exact semantic changes [{bin modify true false false} {bin/renamed add false false false} {bin/zeros3 remove false false false} {links modify true false false} {links/first modify true false true} {links/newclone add false false false} {links/second remove false false false} {links/symlink add false false false} {src/new.go modify true true false} {src/old.go modify true false true}]
+--- PASS: TestBacklogNativeTreeChanges732 (6.01s)
+    --- PASS: TestBacklogNativeTreeChanges732/A (3.22s)
+    --- PASS: TestBacklogNativeTreeChanges732/B (2.79s)
+PASS
