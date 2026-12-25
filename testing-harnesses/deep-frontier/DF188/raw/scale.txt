@@ -1,0 +1,17 @@
+Engine d1f7949e. In process, synthetic names, two runs; one reader and one writer probe beside the change; copies on 16 goroutines.
+n=100     copy+delete  wall      8.8 ms  cpu     13.2 ms  longest read    0.3 ms  longest write     1.5 ms  journal 318 B/object  settled: history  0.06 MB store    0.2 MB, replay    2.8 ms
+n=100     transaction  wall      2.4 ms  cpu      1.6 ms  longest read    0.0 ms  longest write     2.1 ms  journal 183 B/object  settled: history  0.05 MB store    0.1 MB, replay    2.1 ms
+n=1000    copy+delete  wall     46.3 ms  cpu     78.6 ms  longest read    3.8 ms  longest write     5.7 ms  journal 316 B/object  settled: history  0.39 MB store    1.3 MB, replay   13.2 ms
+n=1000    transaction  wall      8.7 ms  cpu     10.2 ms  longest read    0.4 ms  longest write     8.9 ms  journal 182 B/object  settled: history  0.28 MB store    0.9 MB, replay    7.0 ms
+n=10000   copy+delete  wall    559.1 ms  cpu    731.8 ms  longest read    7.2 ms  longest write    10.0 ms  journal 315 B/object  settled: history  1.79 MB store   10.7 MB, replay   30.1 ms
+n=10000   transaction  wall     81.1 ms  cpu    109.5 ms  longest read    6.1 ms  longest write    81.8 ms  journal 182 B/object  settled: history  1.68 MB store    7.5 MB, replay   28.0 ms
+n=100000  copy+delete  wall   5432.0 ms  cpu   8016.0 ms  longest read   22.6 ms  longest write    24.7 ms  journal 315 B/object  settled: history 16.31 MB store  108.3 MB, replay  134.1 ms
+n=100000  transaction  wall    739.8 ms  cpu   1071.0 ms  longest read   91.3 ms  longest write   739.3 ms  journal 182 B/object  settled: history 16.20 MB store   76.4 MB, replay  107.4 ms
+n=100     copy+delete  wall      8.3 ms  cpu     14.1 ms  longest read    0.5 ms  longest write     1.5 ms  journal 317 B/object  settled: history  0.06 MB store    0.2 MB, replay    2.6 ms
+n=100     transaction  wall      2.4 ms  cpu      3.5 ms  longest read    0.1 ms  longest write     1.9 ms  journal 185 B/object  settled: history  0.05 MB store    0.1 MB, replay    2.3 ms
+n=1000    copy+delete  wall     65.7 ms  cpu     92.2 ms  longest read    5.0 ms  longest write     7.6 ms  journal 316 B/object  settled: history  0.39 MB store    1.3 MB, replay   12.1 ms
+n=1000    transaction  wall      8.0 ms  cpu      9.8 ms  longest read    0.1 ms  longest write     8.0 ms  journal 182 B/object  settled: history  0.28 MB store    0.9 MB, replay   11.7 ms
+n=10000   copy+delete  wall    477.8 ms  cpu    726.2 ms  longest read    7.1 ms  longest write     9.1 ms  journal 315 B/object  settled: history  1.79 MB store   10.7 MB, replay   20.1 ms
+n=10000   transaction  wall     65.1 ms  cpu     89.6 ms  longest read    8.1 ms  longest write    65.6 ms  journal 182 B/object  settled: history  1.68 MB store    7.5 MB, replay   18.2 ms
+n=100000  copy+delete  wall   5201.4 ms  cpu   7740.2 ms  longest read   13.6 ms  longest write    61.2 ms  journal 315 B/object  settled: history 16.31 MB store  108.3 MB, replay  155.0 ms
+n=100000  transaction  wall    823.8 ms  cpu   1125.4 ms  longest read  100.0 ms  longest write   824.5 ms  journal 182 B/object  settled: history 16.20 MB store   76.4 MB, replay  161.8 ms
