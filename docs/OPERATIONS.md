@@ -1800,6 +1800,23 @@ volumes and trees are not written this way. What it stores is what is new to the
 of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
 mostly stored again until maintenance packs them together.
 
+### Changing many objects at once
+
+`zeros3 rename` and `zeros3 transaction` change objects of a running server all or none, in one durable step (protocol: "Transactions"). Nothing is copied, and no reader sees a part of it:
+
+```sh
+zeros3 rename -endpoint "$URL" s3://b/runs/tmp-42/ s3://b/runs/2026-12-25/            # all objects below; refused if something is there
+zeros3 rename -endpoint "$URL" -replace s3://b/site/staging/ s3://b/site/current/     # staging takes the place of all of current
+zeros3 transaction -endpoint "$URL" -dry-run change.json                              # check conditions, count what would change
+zeros3 transaction -endpoint "$URL" change.json
+```
+
+- A command retries a lost reply by itself. Run it again with the same `-operation-id` if it was killed: what was applied is found, not repeated.
+- What was replaced or moved away stays as retained versions of the old names until `prune`, and takes their journal rows, no content.
+- The first transaction marks the store with the feature `objecttxn`: builds before DF188 then refuse it. `zeros3 journal unseal` (offline) writes a journal
+  of single changes, with the same state and versions, and takes the mark away.
+- Moving 100,000 objects takes a little under a second, in which other writes wait. Divide very large moves if that is too long.
+
 ### Views of datasets
 
 A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does

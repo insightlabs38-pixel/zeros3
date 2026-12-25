@@ -1,0 +1,22 @@
+Defects planted in the engine by code/defects.py, TestDF188 run on each (engines 005cbad1 to d1f7949e)
+apply-each-part: caught by TestDF188CutJournal, TestDF188Followers, TestDF188Format, TestDF188Killed, TestDF188Model, TestDF188Units
+no-fence: caught by TestDF188CutJournal, TestDF188Followers, TestDF188Format, TestDF188Killed, TestDF188Model, TestDF188Readers, TestDF188Receipts, TestDF188Restored, TestDF188Units
+seal-between-parts: caught by TestDF188Model
+fold-drops-receipt: caught by TestDF188Receipts
+receipt-not-in-memory: caught by TestDF188Receipts
+digest-ignored: caught by TestDF188Receipts
+replace-forgets: caught by TestDF188Followers, TestDF188Meaning, TestDF188Model
+move-removes-target: caught by TestDF188Meaning, TestDF188Model
+versions-lost: caught by TestDF188CutJournal, TestDF188Followers, TestDF188Killed, TestDF188Meaning, TestDF188Model, TestDF188Scopes
+version-ids-differ: caught by TestDF188Followers, TestDF188Model
+undone-after-durable: caught by TestDF188Units
+no-budget-hold: caught by TestDF188Scopes
+scan-skips-transactions: caught by TestDF188Followers
+gap-accepted: caught by TestDF188Format
+fence-ignored: caught by TestDF188Scopes
+owner-scope-open: caught by TestDF188Scopes
+unit-tail: caught by TestDF188Restored
+rows-not-counted: caught by TestDF188Restored
+
+First run: scan-skips-transactions SURVIVED; TestDF188Followers now compares the roots that a mark reconciles. A planted 'pending parts kept after another record' is
+equivalent (the sequence check refuses what it would let through) and was replaced by gap-accepted.

@@ -1,0 +1,11 @@
+rename against the pin's server: exit 1                                                zeros3: rename: the server does not change several objects in one transaction
+rename of the pin's objects: exit 0                                                    {"transaction":"01a2ad73-9dc5-77ed-8aae-5abb7aa8866f","written":5,"removed":5,"bytes":35,"operation":"applied"}
+rename onto an object: exit 1                                                          zeros3: rename: PreconditionFailed: conditional write: precondition failed: condition 0: s
+dry run: exit 0                                                                        {"written":1,"removed":1,"bytes":5,"dry_run":true}
+transaction: exit 0                                                                    "operation":"applied"}
+again after SIGKILL and restart: exit 0                                                "operation":"replayed"}
+the pin's build on the store: exit 1                                                   2026/12/25 13:46:05 zeros3: failed to open store: store: the store requires the "objecttxn" feature, which this build do
+verify -deep: exit 0                                                                   
+journal seal -fold: exit 0                                                             
+journal unseal: exit 0                                                                 FORMAT.json has no objecttxn
+the pin's verify -deep afterwards: exit 0                                              result           OK

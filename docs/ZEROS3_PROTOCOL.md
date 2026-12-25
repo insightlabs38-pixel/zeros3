@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 2, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
+  "compose": 2, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -408,7 +408,7 @@ x-zeros3-operation-id: 019b4a33-5b1c-7f0e-9c55-0f6d3c1b2a77     (a UUIDv7, lower
 ```
 
 goes with PutObject (also at a write offset, and at `/_zeros3/v1/append`), CopyObject,
-CompleteMultipartUpload and DeleteObject. In a v1 commit, and in each entry of a v3
+CompleteMultipartUpload and DeleteObject, and with a [transaction](#transactions). In a v1 commit, and in each entry of a v3
 commit batch, it is the field `"operation_id"`. A server that supports it advertises
 `"operation_window_seconds"`. **An older server ignores the header and may apply a
 retry twice**: check `/info`, or that the reply carries `x-zeros3-operation`. Any other
@@ -1068,6 +1068,45 @@ through the client. `POST /_zeros3/v1/compose`:
 
 Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument`, `EntityTooLarge`; 404 `NoSuchSource`,
 `NoSuchVolume`, `NoSuchTree`, `NoSuchPath`, `NoSuchBucket`; 409 `KeysAreNotFiles`; 412 `PreconditionFailed`.
+
+## Transactions
+
+A server that advertises `"transaction": 1` changes many objects at once, all or none. `POST /_zeros3/v1/transaction`:
+
+```json
+{"transaction_version": 1,
+ "if": [
+   {"object": "s3://b/table/CURRENT", "etag": "..."},
+   {"object": "s3://b/table/LOCK", "exists": false},
+   {"empty": "s3://b/table/v8/"}],
+ "do": [
+   {"move_prefix": "s3://b/staging/42/", "to": "s3://b/table/v8/"},
+   {"put": "s3://b/table/CURRENT", "text": "v8", "content_type": "text/plain", "metadata": {"by": "job 42"}},
+   {"copy": "s3://b/a", "to": "s3://b/c"}, {"move": "s3://b/x", "to": "s3://b/y", "if_match": "..."},
+   {"delete": "s3://b/old"}, {"copy_prefix": "s3://b/p/", "to": "s3://other/p/", "replace": true}, {"delete_prefix": "s3://b/tmp/"}]}
+```
+
+- **Meaning.** Conditions and sources are read in the state before the transaction, and each key is written at most once, so the changes have no
+  order: two objects can trade names, and a prefix can move below itself. A key that is both removed and written is written. A reader, a listing page,
+  a snapshot or a restart after a crash finds the state before or after.
+- **Copies and moves** take the version as it is, with ETag, metadata and `Last-Modified`; no content or manifest is read or written, whatever the size. (`CopyObject` makes a
+  new version with a new date.) What a write replaces, and what a delete or move removes, stays as a retained version, as after the single requests.
+- **Prefixes** are any beginning of a key; the rest of the name stays. A `*_prefix` source without objects is 404. Below the destination nothing may be left
+  that the transaction does not take away itself: 412, unless `replace` is true, which removes all that is not written.
+- **Conditions**: `etag`, `version_id` (as native object descriptors give it) and `exists` of an object; `empty` of a prefix. Copy, move and delete also take `if_match`.
+  A condition that does not hold is 412 `PreconditionFailed` and names it. Deleting what is not there is no error.
+- **Puts** carry `text` or `base64`, up to 1 MiB each and 8 MiB together. Put larger objects first, by any S3 client, under names that nobody reads, and move them.
+- **Limits**: 1,000,000 changed keys (a move changes two), names of 1024 bytes, 64 MiB of request. While a transaction is planned and made durable other writes wait, readers do not:
+  a little under a second for 100,000 moved objects.
+- `X-Zeros3-Operation-Id` names the whole transaction ([receipts](#operation-receipts)): sent again, it gets the first reply and changes nothing. The same ID with
+  another body is 400 `IdempotencyParameterMismatch`.
+- `"dry_run": true` checks everything and counts, and changes nothing.
+
+The reply: `{"transaction": "<UUID>", "written": 812, "removed": 811, "unchanged": 0, "bytes": 73400320, "objects": [{"object", "etag", "version_id", "size"}], "operation": "applied"}`.
+`objects` lists the puts; a repeated request may leave it out where there are many. Without `transaction` nothing had to change. Other errors: 400 `InvalidArgument` (also for unknown fields),
+404 `NoSuchKey`, `NoSuchBucket`; 403 `QuotaExceeded`, judged for the transaction as a whole.
+
+This is no isolation between several requests of one client: read first, then state what was read as conditions. Volumes, file trees and bucket creation take no part.
 
 ## Moving a volume or tree generation between servers
 

@@ -297,6 +297,10 @@ const (
 	// PUT archived, without the root that a later record replaced.
 	recordTypeArchivedRow = byte(13)
 
+	// recordTypeTransaction (DF188) is one part of a transaction: changes of many keys that
+	// take effect together, when its last part is read (section 16zq).
+	recordTypeTransaction = byte(14)
+
 	// maxBufferedBodySize bounds the structured (XML/JSON) request bodies
 	// that are read fully into memory. maxStreamedBodySize bounds one
 	// streamed PutObject/UploadPart body at S3's own 5 GiB single-request
@@ -24409,21 +24413,18 @@ func (s *Store) txnOn() bool {
 // commitTxn writes recs and the unit for frames in one segment commit. The
 // returned function releases the unit's segment for sealing (section 4e).
 func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint64, n int, tail []byte) (func(bool), error) {
-	data := encodeTxnUnit(s.txnKey, s.txnTag, txnUnit{off: off, first: first, n: uint32(n), tail: tail, frames: frames})
-	all := make([]segRecord, 0, len(recs)+1)
-	all = append(all, recs...)
-	ref := &segUnitRef{}
-	all = append(all, segRecord{sum: sha256.Sum256(data), data: data, unit: ref})
-	s.txnUnits.Add(1)
 	m := s.segs
+	var refs []*segUnitRef
 	release := func(ok bool) {
 		m.mu.Lock()
-		if seg := ref.seg; seg != nil {
-			if !ok {
-				seg.noSeal = true
+		for _, ref := range refs {
+			if seg := ref.seg; seg != nil {
+				if !ok {
+					seg.noSeal = true
+				}
+				seg.units--
+				ref.seg = nil
 			}
-			seg.units--
-			ref.seg = nil
 		}
 		m.cond.Broadcast()
 		m.mu.Unlock()
@@ -24434,24 +24435,73 @@ func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint
 			release(false)
 		}
 	}()
-	if err := m.commit(all); err != nil {
-		var undone *segWriteUndone
-		handed = true
-		release(errors.As(err, &undone))
+	// Frames that one unit does not hold take several, each of whole frames and each naming the bytes before it, as
+	// if they had been committed one after the other. Up to txnBatchBytes of them share a barrier.
+	all, size, batches := slices.Clone(recs), 0, 0
+	commit := func() error {
+		err := m.commit(all)
+		if err != nil {
+			var undone *segWriteUndone
+			ok := errors.As(err, &undone)
+			if ok && batches > 0 { // but units before it are durable: the caller must not reuse their offsets
+				ok, err = false, fmt.Errorf("after %d durable batches of units: %v", batches, err)
+			}
+			handed = true
+			release(ok)
+		}
+		all, size, batches = nil, 0, batches+1
+		return err
+	}
+	whole := tail
+	for at := 0; at < len(frames); {
+		end, k := len(frames), n
+		if txnFixedBytes+txnTailBytes+len(frames)-at > maxPackedChunkBytes && n > 1 {
+			end, k = at, 0
+			for k < n {
+				next := end + journalHeaderSize + int(binary.BigEndian.Uint32(frames[end+16:])) + 4
+				if k > 0 && txnFixedBytes+txnTailBytes+next-at > maxPackedChunkBytes {
+					break
+				}
+				end, k = next, k+1
+			}
+		}
+		data := encodeTxnUnit(s.txnKey, s.txnTag, txnUnit{off: off + int64(at), first: first, n: uint32(k), tail: whole, frames: frames[at:end]})
+		if size > 0 && size+len(data) > txnBatchBytes {
+			if err := commit(); err != nil {
+				return nil, err
+			}
+		}
+		ref := &segUnitRef{}
+		refs = append(refs, ref)
+		all = append(all, segRecord{sum: sha256.Sum256(data), data: data, unit: ref})
+		s.txnUnits.Add(1)
+		size += len(data)
+		first, n, at = first+uint64(k), n-k, end
+		whole = frames[max(0, end-txnTailBytes):end]
+	}
+	if err := commit(); err != nil {
 		return nil, err
 	}
 	handed = true
 	return release, nil
 }
 
-// txnUnitFits reports whether a unit of these frames is a record a segment takes. A group that is larger, such as a
-// request that deletes a thousand long keys, is written with a barrier for its records and one for its frames.
-func txnUnitFits(recs []journalFrameIn) bool {
+const txnBatchBytes = 4 << 20
+
+// txnUnitFits reports whether units hold these frames: each fits in a record that a segment takes, and in a grouped
+// journal, whose frames are written as one block, all of them do.
+func (j *Journal) txnUnitFits(recs []journalFrameIn) bool {
 	n := txnFixedBytes + txnTailBytes + journalGroupBegin + journalGroupFooter
 	for i := range recs {
-		n += journalHeaderSize + len(recs[i].payload) + 4
+		k := journalHeaderSize + len(recs[i].payload) + 4
+		if n+k > maxPackedChunkBytes {
+			return false
+		}
+		if j.group != nil {
+			n += k
+		}
 	}
-	return n <= maxPackedChunkBytes
+	return true
 }
 
 // segWriteUndone is a segment write or fsync failure whose batch was durably cut away:
@@ -29565,7 +29615,7 @@ func journalKnownType(t byte) bool {
 	case recordTypeCreateBucket, recordTypePutObjectRoot, recordTypeDeleteObjectRoot, recordTypeDeleteBucket,
 		recordTypeCreateMultipartUpload, recordTypeUploadPart, recordTypeAbortMultipartUpload, recordTypeCompleteMultipartUpload,
 		recordTypePutObjectRootV2, recordTypeCompleteMultipartUploadV2, recordTypeDeleteObjectRootV2,
-		recordTypePruneHistory:
+		recordTypePruneHistory, recordTypeTransaction:
 		return true
 	}
 	return false
@@ -30197,10 +30247,12 @@ type Store struct {
 	appendIDs                     sync.Map
 	lanes                         appendLanes
 	appendRereads, appendRewrites atomic.Int64
-	// DF146: receipts of roots that appends replaced (section 10a-ter).
+	replayParts                   transactionParts // section 16zq: of a transaction whose last part replay has not read yet
+	txnRows                       atomic.Int64     // rows of transactions since the last seal, about
+	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
 	superseded   supersededRoots
-	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zq): no reclamation starts
-	restoring    []*scopeFence // scopes closed to other writers (section 16zq); guarded by commitMu
+	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
+	restoring    []*scopeFence // scopes closed to other writers (section 16zr); guarded by commitMu
 	receiptTails receiptTails  // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
@@ -35118,7 +35170,8 @@ func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSe
 		return nil
 	}
 	var hdr [journalHeaderSize]byte
-	for at < limit && at < segEnd {
+	open := false // a transaction's next part follows: a segment holds all of them, so that a fold sees them together
+	for at < limit && (at < segEnd || open) {
 		if _, err := io.ReadFull(r, hdr[:]); err != nil {
 			return m, nil, fmt.Errorf("journal seal: read at %d: %w", at, err)
 		}
@@ -35142,7 +35195,8 @@ func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSe
 		if crc32.Checksum(fb[:journalHeaderSize+plen], castagnoliTable) != binary.BigEndian.Uint32(fb[journalHeaderSize+plen:]) {
 			return m, nil, fmt.Errorf("journal seal: frame %d at offset %d fails its CRC", seq+1, at)
 		}
-		stat.add(hdr[6], int(plen))
+		stat.add(hdr[6], fb[journalHeaderSize:journalHeaderSize+plen])
+		open = hdr[6] == recordTypeTransaction && transactionPartOpen(fb[journalHeaderSize:journalHeaderSize+plen])
 		at += journalHeaderSize + plen + 4
 		seq++
 	}
@@ -35411,7 +35465,8 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 	if !pending {
 		rep.Bytes, rep.SealedEnd = fi.Size(), l.sealedEnd()
 	}
-	if l.folded() {
+	rewrite := l.folded() || !pending && slices.Contains(format.Features, transactionFeature) // into records that stand alone (section 16zq)
+	if rewrite {
 		if err := unfold(root, format, l, &rep); err != nil {
 			return rep, err
 		}
@@ -35457,11 +35512,11 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		}
 		rep.Quarantine = q
 	}
-	if format.sealEligible() || slices.Contains(format.Features, journalFoldFeature) {
+	if format.sealEligible() || slices.Contains(format.Features, journalFoldFeature) || rewrite || pending {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && f == transactionFeature
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -35677,7 +35732,9 @@ func (l *journalLog) scanRun(st *sealState, seg *sealSegRef, keep bool, fn func(
 			return n, fnErr, err
 		}
 		if prev, err = scanRunBlock(data, prev, seg.meta.LastSeq, func(rec journalRecord) error {
-			n++
+			if n++; rec.seq < seg.meta.FirstSeq {
+				return errors.New("sequence out of range")
+			}
 			if fnErr == nil {
 				if keep {
 					rec.payload = bytes.Clone(rec.payload)
@@ -35694,7 +35751,8 @@ func (l *journalLog) scanRun(st *sealState, seg *sealSegRef, keep bool, fn func(
 
 // scanRunBlock decodes the rows of one block: the record type, the sequence as
 // the distance from the previous row, the payload length and the payload.
-// Sequences rise strictly from prev and end at last or below.
+// Sequences rise from prev and end at last or below; those of the rows that one
+// transaction left are equal.
 func scanRunBlock(b []byte, prev, last uint64, fn func(journalRecord) error) (uint64, error) {
 	for len(b) > 0 {
 		typ := b[0]
@@ -35702,7 +35760,7 @@ func scanRunBlock(b []byte, prev, last uint64, fn func(journalRecord) error) (ui
 			return prev, fmt.Errorf("unknown record type %d", typ)
 		}
 		d, n := binary.Uvarint(b[1:])
-		if n <= 0 || d == 0 || d > last-prev {
+		if n <= 0 || d > last-prev {
 			return prev, errors.New("sequence out of range")
 		}
 		b = b[1+n:]
@@ -35794,7 +35852,13 @@ func decodeArchivedRow(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern,
 // segment holds and how many of them set something the namespace holds once.
 type foldStat struct{ rows, sets int64 }
 
-func (f *foldStat) add(typ byte, plen int) {
+func (f *foldStat) add(typ byte, payload []byte) {
+	plen := len(payload)
+	if typ == recordTypeTransaction {
+		rows, sets := transactionPartStat(payload)
+		f.rows, f.sets = f.rows+rows, f.sets+sets
+		return
+	}
 	f.rows++
 	switch typ {
 	case recordTypePutObjectRoot, recordTypePutObjectRootV2, recordTypeDeleteObjectRoot,
@@ -35811,13 +35875,15 @@ func (f *foldStat) add(typ byte, plen int) {
 func (s *Store) foldScan(st *sealState, lo, hi int, fn func(ord int64, rec journalRecord) error) error {
 	l := s.journal.log
 	var ord int64
-	next := func(rec journalRecord) error {
+	var parts transactionParts
+	one := func(rec journalRecord) error {
 		if ord&4095 == 0 && s.foldStop.Load() {
 			return errFoldStopped
 		}
 		ord++
 		return fn(ord-1, rec)
 	}
+	next := func(rec journalRecord) error { return parts.feed(rec, one) }
 	for _, seg := range st.segs[lo:hi] {
 		if s.foldStop.Load() {
 			return errFoldStopped
@@ -35837,7 +35903,7 @@ func (s *Store) foldScan(st *sealState, lo, hi int, fn func(ord int64, rec journ
 			return err
 		}
 	}
-	return nil
+	return s.foldScanEnd(st, hi, &parts)
 }
 
 // foldExcess estimates how many sealed rows are superseded: what they set, less
@@ -35849,7 +35915,7 @@ func (s *Store) foldExcess(st *sealState) (int64, error) {
 		if seg.stat == nil {
 			stat := &foldStat{}
 			if err := s.foldScan(st, i, i+1, func(_ int64, rec journalRecord) error {
-				stat.add(rec.recType, len(rec.payload))
+				stat.add(rec.recType, rec.payload)
 				return nil
 			}); err != nil {
 				return 0, err
@@ -35892,6 +35958,7 @@ func (s *Store) foldCuts(cur *sealState, at, limit int64, limitSeq uint64, any b
 	if cur != nil {
 		frames -= int64(cur.desc.LastSeq)
 	}
+	frames += s.txnRows.Swap(0) // a transaction's frame sets many
 	// The new frames are not typed yet: count each as setting one thing.
 	old, err := s.foldExcess(cur)
 	if err != nil {
@@ -35989,6 +36056,7 @@ type foldRow struct {
 	upload          string
 	part            int
 	prune           *journalPruneHistoryPayload
+	expired         bool // a transaction's receipt that nobody may ask for any more
 }
 
 func skipJournalBinRoot(r *binaryManifestReader, v2 bool) (version []byte, root [16]byte) {
@@ -36015,6 +36083,26 @@ func skipJournalBinRoot(r *binaryManifestReader, v2 bool) (version []byte, root 
 	}
 	r.textBytes()
 	return version, root
+}
+
+// foldScanEnd accepts a transaction without its last part at the end of a range only if the journal goes on
+// without that part: a crash cut it off, and nothing of it ever took effect.
+func (s *Store) foldScanEnd(st *sealState, hi int, parts *transactionParts) error {
+	if len(parts.recs) == 0 || hi >= len(st.segs) || st.segs[hi].meta.Run {
+		return nil
+	}
+	m := &st.segs[hi].meta
+	first := true
+	_, fnErr, err := scanJournalFrames(verifiedSealReader{s.journal.log, st}, m.Start, m.End, m.FirstSeq-1, false, func(rec journalRecord) error {
+		if first && rec.recType == recordTypeTransaction {
+			if h, _, err := parseTransactionPart(rec.payload); err != nil || h.part != 0 {
+				return errTransactionPart
+			}
+		}
+		first = false
+		return nil
+	})
+	return cmp.Or(fnErr, err)
 }
 
 // readFoldRow classifies rec. A record it does not know is an error: the range
@@ -36111,6 +36199,12 @@ func (h *foldHasher) readFoldRow(rec journalRecord, out *foldRow) error {
 			return err
 		}
 		out.prune = &p
+	case recordTypeTransaction:
+		p, _, err := parseTransactionPart(rec.payload)
+		if err != nil {
+			return err
+		}
+		out.expired = h.receipt(p.txn) == 0
 	default:
 		return fmt.Errorf("journal fold: record type %d", rec.recType)
 	}
@@ -36174,6 +36268,10 @@ func (s *Store) planFold(st *sealState, lo, hi int) (*foldPlan, error) {
 			if pass == 0 {
 				plan.in += int64(size)
 				if plan.base && row.prune != nil {
+					plan.saved += int64(size)
+				}
+				if row.expired {
+					plan.drop.set(ord)
 					plan.saved += int64(size)
 				}
 				if row.upload != "" {
@@ -36442,7 +36540,7 @@ func (s *Store) writeRun(dir string, st *sealState, lo, hi int, plan *foldPlan) 
 		block.Write(head)
 		block.Write(row.payload)
 		prev = row.seq
-		stat.add(row.recType, len(row.payload))
+		stat.add(row.recType, row.payload)
 		return nil
 	}); err != nil {
 		return m, nil, err
@@ -36778,7 +36876,7 @@ type unfoldMarker struct {
 // they name offsets of the journal that is about to be replaced.
 func unfoldPrepare(root string) error {
 	format, err := readStoreFormat(root)
-	if err != nil || !slices.Contains(format.Features, journalFoldFeature) {
+	if err != nil || !slices.Contains(format.Features, journalFoldFeature) && !slices.Contains(format.Features, transactionFeature) {
 		return err
 	}
 	if _, err := os.Lstat(filepath.Join(root, "journal", unfoldPending)); err == nil {
@@ -36791,6 +36889,9 @@ func unfoldPrepare(root string) error {
 	s.sealSegments()
 	if err := s.Close(); err != nil {
 		return err
+	}
+	if !slices.Contains(format.Features, txnPubFeature) {
+		return nil // it never had units, nor the key to read them
 	}
 	units, err := txnUnitsOf(root, format, false, nil)
 	if err == nil && len(units) > 0 {
@@ -36823,7 +36924,11 @@ func unfold(root string, format storeFormat, l *journalLog, rep *UnsealReport) e
 	if err != nil {
 		return err
 	}
-	sc, applyErr, err := scanJournalRange(l, 0, fi.Size(), 0, false, func(rec journalRecord) error {
+	var parts transactionParts
+	one := func(rec journalRecord) error {
+		if rec.recType == recordTypeTransaction { // a receipt; the changes come as records of their own
+			return nil
+		}
 		if rec.recType == recordTypeArchivedRow {
 			var p journalDeleteObjectPayloadV2
 			sum, err := decodeArchivedRow(rec.payload, &p, nil, nil)
@@ -36854,7 +36959,8 @@ func unfold(root string, format storeFormat, l *journalLog, rep *UnsealReport) e
 		n += int64(len(frame))
 		_, err := w.Write(frame)
 		return err
-	})
+	}
+	sc, applyErr, err := scanJournalRange(l, 0, fi.Size(), 0, false, func(rec journalRecord) error { return parts.feed(rec, one) })
 	if err = cmp.Or(err, applyErr); err != nil {
 		return err
 	}
@@ -37946,6 +38052,17 @@ func (s *Store) objExistsCK(ck string) (bool, error) {
 // applyRecord folds one already-validated journal record into the
 // in-memory namespace during replay.
 func (s *Store) applyRecord(rec journalRecord) error {
+	if rec.recType == recordTypeTransaction && !s.hasFeature(transactionFeature) && !(s.refreshSharedFormat() && s.hasFeature(transactionFeature)) {
+		return fmt.Errorf("seq %d: transaction lacks its required format marker", rec.seq)
+	}
+	if rec.recType == recordTypeTransaction {
+		s.txnRows.Add(int64(len(rec.payload)) / transactionRowBytes)
+	}
+	return s.replayParts.feed(rec, s.applyOneRecord)
+}
+
+// applyOneRecord is applyRecord for a record that stands alone.
+func (s *Store) applyOneRecord(rec journalRecord) error {
 	switch rec.recType {
 	case recordTypeCreateBucket:
 		var p journalCreateBucketPayload
@@ -38231,6 +38348,12 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		if _, err := s.removeHistoryLocked(p); err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
+	case recordTypeTransaction: // what is left of it once its changes went ahead: the receipt
+		h, _, err := parseTransactionPart(rec.payload)
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
+		s.superseded.add(h.receiptEntry())
 	default:
 		return fmt.Errorf("seq %d: unknown record type %d", rec.seq, rec.recType)
 	}
@@ -38927,7 +39050,7 @@ type rootCommitReq struct {
 	check                func(cur *objectEntry, exists bool) error
 	deleteRoot           bool
 	owner                bool                           // the bucket's owner moves it, others are refused meanwhile (section 16zn)
-	restore              bool                           // its scope is closed to others, its budget reserved (section 16zq)
+	restore              bool                           // its scope is closed to others, its budget reserved (section 16zr)
 	op                   *operation                     // the delete's operation, whose identity the archived version takes
 	row                  *journalArchivedVersionPayload // the archived version as another store kept it (section 15n2)
 	applied              bool
@@ -39354,7 +39477,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	var first uint64
 	var err error
 	t0 := time.Now()
-	if s.txnOn() && txnUnitFits(recs) {
+	if s.txnOn() && s.journal.txnUnitFits(recs) {
 		// One barrier: the members' records and the unit, in one segment commit (section 4e).
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
 			return s.commitTxn(segRecs, frames, off, seq, n, tail)
@@ -43223,7 +43346,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// URL, so it needs neither path-style nor virtual-hosted-style
 	// resolution. Authentication above already covers it identically to
 	// every ordinary S3 request.
-	if strings.HasPrefix(rawPath, "/_zeros3/") && operationUnsupported(r, rawPath == zeros3AppendPath || rawPath == zeros3ComposePath) {
+	if strings.HasPrefix(rawPath, "/_zeros3/") && operationUnsupported(r, rawPath == zeros3AppendPath || rawPath == zeros3ComposePath || rawPath == zeros3TransactionPath) {
 		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for this operation", rawPath)
 		return
 	}
@@ -43252,6 +43375,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3ComposePath && r.Method == http.MethodPost {
 		srv.handleCompose(w, r, check)
+		return
+	}
+	if rawPath == zeros3TransactionPath && r.Method == http.MethodPost {
+		srv.handleTransaction(w, r, check)
 		return
 	}
 	if rawPath == zeros3RootPath {
@@ -45515,8 +45642,19 @@ func (s *Store) readSuperseded(l *supersededRoots, tail [8]byte, end int64) (hit
 			live[ck] = &r
 		}
 	}
-	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, func(rec journalRecord) (err error) {
+	parts := transactionParts{lenient: true} // the first frame may be in the middle of one
+	one := func(rec journalRecord) (err error) {
 		switch rec.recType {
+		case recordTypeTransaction:
+			h, _, err := parseTransactionPart(rec.payload)
+			if err != nil {
+				return err
+			}
+			e := h.receiptEntry()
+			witness(e.manifestUUID)
+			if r, ok := newSupersededRoot(e.manifestUUID, e.etag, e.contentType, e.size); ok {
+				lost(&r)
+			}
 		case recordTypePutObjectRootV2:
 			var p journalPutPayloadV2
 			if journalIsBinPut(rec.payload) {
@@ -45558,7 +45696,8 @@ func (s *Store) readSuperseded(l *supersededRoots, tail [8]byte, end int64) (hit
 			}
 		}
 		return err
-	})
+	}
+	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, func(rec journalRecord) error { return parts.feed(rec, one) })
 	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
 		err = errors.New("journal: damaged")
 	}
@@ -61903,7 +62042,8 @@ func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot,
 		return nil, nil, nil
 	}
 	f := s.journal.log
-	_, last, _, applyErr, err := replayJournalRange(f, start, end, prev, false, func(rec journalRecord) error {
+	var txn transactionParts
+	_, last, _, applyErr, err := replayJournalRange(f, start, end, prev, false, txn.each(func(rec journalRecord) error {
 		switch rec.recType {
 		case recordTypePutObjectRoot, recordTypePutObjectRootV2, recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2, recordTypeUploadPart:
 		default:
@@ -61930,7 +62070,7 @@ func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot,
 			mans = append(mans, r)
 		}
 		return nil
-	})
+	}))
 	if err == nil && applyErr == nil && last == prev && end > start {
 		err = errors.New("journal reconciliation read no frame")
 	}
@@ -67749,7 +67889,8 @@ func (q *optSched) resume(end projectionCursor) error {
 		if end.offset-from.offset > optProgressTail {
 			return errors.New("too much of the journal is new")
 		}
-		last, seq, n, appErr, err := replayJournalRange(l, from.offset, end.offset, from.seq, false, func(rec journalRecord) error {
+		var parts transactionParts
+		last, seq, n, appErr, err := replayJournalRange(l, from.offset, end.offset, from.seq, false, parts.each(func(rec journalRecord) error {
 			if rec.recType == recordTypePruneHistory {
 				p, err := parsePruneHistoryPayload(rec.payload)
 				for _, e := range p.Entries {
@@ -67764,7 +67905,7 @@ func (q *optSched) resume(end projectionCursor) error {
 				}
 			}
 			return err
-		})
+		}))
 		// Folded history holds fewer records than sequence numbers, or rows that are no frames.
 		if err != nil || appErr != nil || last != end.offset || seq != end.seq || uint64(n) != end.seq-from.seq {
 			return errors.Join(errors.New("the journal after the settled position is folded or cannot be read"), err, appErr)
@@ -83593,6 +83734,8 @@ type syncDiscoveryResponse struct {
 	// generations zeros3RootPath sends and takes (section 16zd).
 	Compose      int      `json:"compose,omitempty"`
 	RootTransfer []string `json:"root_transfer,omitempty"`
+	// Transaction (DF188) is the version of requests zeros3TransactionPath carries out (section 16zq).
+	Transaction int `json:"transaction,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
 	Gocache int `json:"gocache,omitempty"`
 	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
@@ -84966,6 +85109,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
+	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
@@ -93084,7 +93228,7 @@ func journalRootKey(rec journalRecord) (bucket, key string, ok bool, err error) 
 	case recordTypePutObjectRoot, recordTypeDeleteObjectRoot,
 		recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2:
 	case recordTypeCreateBucket, recordTypeDeleteBucket, recordTypeCreateMultipartUpload, recordTypeUploadPart,
-		recordTypeAbortMultipartUpload, recordTypePruneHistory:
+		recordTypeAbortMultipartUpload, recordTypePruneHistory, recordTypeTransaction: // of the last only its receipt gets here
 		return "", "", false, nil // none removes a current key without a root mutation
 	default:
 		return "", "", false, errProjectionStale
@@ -93112,13 +93256,14 @@ func projectionChangedKeys(f io.ReaderAt, scope projectionScope, from, to projec
 		}
 		return nil
 	}
-	end, seq, n, appErr, err := replayJournalRange(f, from.offset, to.offset, from.seq, false, func(rec journalRecord) error {
+	var parts transactionParts
+	end, seq, n, appErr, err := replayJournalRange(f, from.offset, to.offset, from.seq, false, parts.each(func(rec journalRecord) error {
 		bucket, key, ok, err := journalRootKey(rec)
 		if err != nil || !ok {
 			return err
 		}
 		return add(bucket, key)
-	})
+	}))
 	if err != nil || appErr != nil || end != to.offset || seq != to.seq || uint64(n) != to.seq-from.seq {
 		return nil, errors.Join(errProjectionStale, err, appErr)
 	}
@@ -142647,7 +142792,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
@@ -145597,7 +145742,8 @@ func similarityJournalAdditions(f io.ReaderAt, prior, current authSimilarityStag
 			return roots, false, false // a run holds the net effect, not every addition
 		}
 	}
-	end, seq, _, applyErr, err := replayJournalRange(f, prior.JournalEnd, current.JournalEnd, prior.JournalSeq, false, func(r journalRecord) error {
+	var parts transactionParts
+	end, seq, _, applyErr, err := replayJournalRange(f, prior.JournalEnd, current.JournalEnd, prior.JournalSeq, false, parts.each(func(r journalRecord) error {
 		var uuid, digest string
 		switch r.recType {
 		case recordTypePutObjectRootV2:
@@ -145619,7 +145765,7 @@ func similarityJournalAdditions(f io.ReaderAt, prior, current authSimilarityStag
 			}
 			uuid, digest = p.ManifestUUID, p.ManifestSHA256
 		case recordTypeCreateBucket, recordTypeDeleteBucket, recordTypeDeleteObjectRootV2,
-			recordTypeCreateMultipartUpload, recordTypeUploadPart, recordTypeAbortMultipartUpload:
+			recordTypeCreateMultipartUpload, recordTypeUploadPart, recordTypeAbortMultipartUpload, recordTypeTransaction:
 			return nil
 		case recordTypePruneHistory:
 			pruned = true
@@ -145633,7 +145779,7 @@ func similarityJournalAdditions(f io.ReaderAt, prior, current authSimilarityStag
 		}
 		roots.add(uuid, sum)
 		return nil
-	})
+	}))
 	return roots, pruned, err == nil && applyErr == nil && end == current.JournalEnd && seq == current.JournalSeq
 }
 
@@ -178210,7 +178356,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature {
 			return x
 		}
 	}
@@ -230551,7 +230697,7 @@ func ownScope(r *http.Request) *owner {
 // compositions where their bodies are read.
 var ownerOps = map[string]bool{
 	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
-	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true,
+	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
@@ -230834,7 +230980,7 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Owners: d.Owners, Owner: name}
+		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -232952,7 +233098,7 @@ type budgetHold struct {
 	part        bool
 	credit      int64      // bytes that the commit gives back: the object or part it replaces
 	count       int64      // objects it adds
-	whole       *budgetVec // instead: all that a restore takes (section 16zq)
+	whole       *budgetVec // instead: all that a restore takes (section 16zr)
 
 	// Guarded by b.mu.
 	sc *budgetScopeUse
@@ -233627,7 +233773,1414 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 }
 
 // =============================================================================
-// 16zq. Restore while the store serves (`archive import -endpoint`, `bundle import -endpoint`, DF191)
+// 16zq. Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//
+// POST /_zeros3/v1/transaction puts, copies, moves and deletes objects, by key and by prefix, all or none, on conditions
+// about any keys. Whatever reads the store, now, after a crash, or in a replay of its journal, finds the state before or after.
+//
+// Meaning. Conditions and sources are read in the state before the transaction, and every key is written at most once, so
+// changes have no order: two objects can trade names, and a prefix can move below itself. A key that is both removed and
+// written is written. What a write replaces and what a delete or move removes is a retained version, as after the
+// single operations. A copied or moved object is the same version under another name: it keeps its manifest, and with it ETag,
+// metadata and Last-Modified. So nothing is read or written for it but a row of the namespace, whatever its size.
+//
+// Record. A transaction is one or more consecutive journal frames of type 14, its parts:
+//
+//	"ZJT1", UUID, time (seconds, nanoseconds), index of the part, number of parts, index of its first row,
+//	the receipt (first part only), rows
+//
+// A row holds a key, as what it does not share with the last one of its kind; the root it gets, if any; and the root it had,
+// which is archived with the transaction's time and a version ID that follows from UUID and index. The old root of a moved
+// object is the new root in the row before and is not repeated. A root of a shape that this form does not hold makes its row an
+// ordinary record.
+//
+//   - Atomicity. Replay collects parts and applies them when it has read the last. A part that is not followed by the next one
+//     was cut off by a crash before the acknowledgement, and means nothing: it stays in the journal, and later frames
+//     follow it. Nothing has to be cut away or undone, so size is no matter of recovery.
+//   - Each part fits a publication unit (section 4e). A crash in the middle therefore leaves whole parts, never a torn frame.
+//   - Everything else that reads the journal (folds, receipts, reconciliation, caches) is handed the changes as the
+//     ordinary records they stand for (transactionParts.feed). A fold keeps of them what it would of those, as ordinary rows,
+//     which then share a sequence. A seal never ends a segment between two parts.
+//   - The store feature "objecttxn" is recorded before the first such frame. Builds that do not know it refuse the store.
+//
+// Receipt. With an operation ID (section 10a-ter) the transaction's UUID is marked by it, and its first part holds a digest of the
+// request and the reply. A repeated request gets that reply and changes nothing. It is found as the receipts of appends are:
+// in memory, or by reading the end of the journal once.
+//
+// Cost under locks: other writers wait while the transaction is planned and made durable, readers only while it is
+// applied, in memory. transactionMaxRows bounds both.
+//
+// Prior art: the pieces are those of write-ahead logging with redo only. Iceberg and Delta commit many files by one conditional
+// swap of a pointer, for readers that follow the pointer; here readers of plain object names see the change at once.
+// =============================================================================
+
+const (
+	zeros3TransactionPath = "/_zeros3/v1/transaction"
+	transactionVersionAPI = 1
+	transactionFeature    = "objecttxn"
+	transactionMagic      = "ZJT1"
+
+	transactionMaxBody   = 64 << 20
+	transactionMaxPut    = 1 << 20 // of one object given in the request
+	transactionMaxPuts   = 8 << 20 // of all of them
+	transactionMaxFrames = 256 << 20
+	transactionMaxParts  = 1 << 14
+	transactionMaxReply  = 2 << 10 // kept in the receipt; above it without the list of objects
+	transactionKeyMax    = 1024
+	transactionRowBytes  = 90 // about, of a moved object's rows
+
+	transactionRowSet  = 1 // the key gets a root
+	transactionRowOld  = 2 // it had one
+	transactionRowSame = 4 // and that is the root set by the row before
+	transactionRowRaw  = 8 // an ordinary record instead
+
+	hookTransactionPlanned = "transaction-planned" // checked, nothing written
+)
+
+// Variables for tests.
+var (
+	transactionPartBytes = 200 << 10
+	transactionMaxRows   = 1_000_000
+)
+
+var (
+	errTransactionPart = errors.New("journal: a transaction's part without the ones before it")
+	errTransaction     = errors.New("transaction")
+	errTransactionCond = fmt.Errorf("%w: condition", errPreconditionFailed)
+)
+
+func (s *Store) hasFeature(name string) bool {
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return slices.Contains(s.format.Features, name)
+}
+
+// ---- the record ---------------------------------------------------------------------
+
+// transactionHead is what precedes a part's rows.
+type transactionHead struct {
+	txn         [16]byte
+	sec         int64
+	nano        int64
+	part, parts int
+	base        uint64 // index of the first row
+	receipt     bool
+	digest      [32]byte // of the request
+	reply       []byte
+}
+
+func (h *transactionHead) encode() []byte {
+	b := append([]byte(transactionMagic), h.txn[:]...)
+	b = binary.AppendVarint(b, h.sec)
+	b = binary.AppendUvarint(b, uint64(h.nano))
+	b = binary.AppendUvarint(b, uint64(h.part))
+	b = binary.AppendUvarint(b, uint64(h.parts))
+	b = binary.AppendUvarint(b, h.base)
+	if !h.receipt {
+		return append(b, 0)
+	}
+	b = append(append(b, 1), h.digest[:]...)
+	return append(binary.AppendUvarint(b, uint64(len(h.reply))), h.reply...)
+}
+
+// parseTransactionPart reads a part's head; rows is the rest.
+func parseTransactionPart(b []byte) (h transactionHead, rows []byte, err error) {
+	bad := func() (transactionHead, []byte, error) {
+		return h, nil, errors.New("journal: malformed transaction part")
+	}
+	if len(b) > maxJournalPayload || !bytes.HasPrefix(b, []byte(transactionMagic)) {
+		return bad()
+	}
+	r := binaryManifestReader{rest: b[len(transactionMagic):]}
+	copy(h.txn[:], r.take(16))
+	zig := r.uvarint(math.MaxUint64)
+	h.sec = int64(zig>>1) ^ -int64(zig&1)
+	h.nano = int64(r.count(999999999))
+	h.part = r.count(transactionMaxParts)
+	h.parts = r.count(transactionMaxParts)
+	h.base = r.uvarint(math.MaxUint32)
+	flag := r.take(1)
+	if r.err != nil || flag[0] > 1 || h.part >= h.parts || h.sec < -62167219200 || h.sec > 253402300799 || flag[0] == 1 && h.part != 0 {
+		return bad()
+	}
+	if h.receipt = flag[0] == 1; h.receipt {
+		copy(h.digest[:], r.take(sha256.Size))
+		h.reply = r.take(r.count(math.MaxInt32))
+	}
+	if r.err != nil {
+		return bad()
+	}
+	return h, r.rest, nil
+}
+
+// receiptEntry is the receipt in the form that supersededRoots keeps, nil without one.
+func (h *transactionHead) receiptEntry() *objectEntry {
+	if !h.receipt {
+		return nil
+	}
+	return &objectEntry{manifestUUID: string(nsAppendUUID(nil, h.txn[:])), etag: hex.EncodeToString(h.digest[:]), contentType: string(h.reply)}
+}
+
+// transactionPartOpen reports whether another part follows.
+func transactionPartOpen(b []byte) bool {
+	h, _, err := parseTransactionPart(b)
+	return err == nil && h.part+1 < h.parts
+}
+
+// transactionVersion is the ID of the version that row i of a transaction archives.
+func transactionVersion(txn [16]byte, i uint64) (u [16]byte) {
+	b := binary.BigEndian.AppendUint64(append(make([]byte, 0, 25), txn[:]...), i)
+	for try := byte(0); ; try++ {
+		sum := sha256.Sum256(append(b, try))
+		copy(u[:], sum[:])
+		copy(u[:6], txn[:6]) // its time
+		u[6], u[8] = 0x70|u[6]&0x0f, 0x80|u[8]&0x3f
+		if k, _ := operationKind(u); k == operationNone {
+			return u
+		}
+	}
+}
+
+// transactionRow is one row; its slices last until the next one is read.
+type transactionRow struct {
+	op      byte
+	index   uint64
+	key     []byte // bucket, NUL, key
+	set     []byte // a compact root (version 2)
+	old     []byte
+	recType byte // of a raw row
+	payload []byte
+}
+
+type transactionRows struct {
+	r     binaryManifestReader
+	last  [2][]byte // the key before, by whether its row sets a root
+	set   []byte
+	index uint64
+}
+
+func (t *transactionRows) root() []byte {
+	from := t.r.rest
+	skipJournalBinRoot(&t.r, true)
+	if t.r.err != nil {
+		return nil
+	}
+	b := from[:len(from)-len(t.r.rest)]
+	if b[0]&journalBinVersion != 0 {
+		t.r.err = errors.New("a root with a version of its own")
+	}
+	return b
+}
+
+// next reads a row; false at the end or, with an error, where the rows stop making sense.
+func (t *transactionRows) next(row *transactionRow) (bool, error) {
+	if len(t.r.rest) == 0 {
+		return false, nil
+	}
+	*row = transactionRow{op: t.r.take(1)[0], index: t.index}
+	t.index++
+	if row.op == transactionRowRaw {
+		if b := t.r.take(1); t.r.err == nil {
+			row.recType = b[0]
+		}
+		row.payload = t.r.take(t.r.count(maxJournalPayload))
+		if t.r.err == nil && row.recType != recordTypePutObjectRootV2 && row.recType != recordTypeDeleteObjectRootV2 {
+			t.r.err = errors.New("unknown record")
+		}
+		t.set = nil
+	} else {
+		kind := &t.last[row.op&transactionRowSet]
+		shared := t.r.count(len(*kind))
+		*kind = append((*kind)[:shared], t.r.take(t.r.count(maxJournalPayload))...)
+		row.key = *kind
+		set := t.set
+		t.set = nil
+		if row.op&transactionRowSet != 0 {
+			row.set = t.root()
+			t.set = row.set
+		}
+		if row.op&transactionRowSame != 0 {
+			row.old = set
+		} else if row.op&transactionRowOld != 0 {
+			row.old = t.root()
+		}
+		i := bytes.IndexByte(row.key, 0)
+		if row.op > transactionRowSet|transactionRowOld|transactionRowSame || row.op&(transactionRowSet|transactionRowOld) == 0 ||
+			row.op&transactionRowSame != 0 && (row.op&transactionRowOld == 0 || set == nil) || t.r.err == nil && (i < 1 || i+1 == len(row.key)) {
+			t.r.err = errors.New("impossible row")
+		}
+	}
+	if t.r.err != nil {
+		return false, fmt.Errorf("journal: transaction row %d: %w", row.index, t.r.err)
+	}
+	return true, nil
+}
+
+// record is the ordinary record that the row stands for.
+func (h *transactionHead) record(row *transactionRow, seq uint64) journalRecord {
+	if row.op == transactionRowRaw {
+		return journalRecord{seq: seq, recType: row.recType, payload: bytes.Clone(row.payload)}
+	}
+	i := bytes.IndexByte(row.key, 0)
+	b := make([]byte, 0, len(row.key)+len(row.set)+len(row.old)+48)
+	typ := recordTypeDeleteObjectRootV2
+	if row.set != nil {
+		typ, b = recordTypePutObjectRootV2, append(b, journalBinPut2...)
+	} else {
+		b = append(b, journalBinDelete...)
+	}
+	b = append(binary.AppendUvarint(b, uint64(i)), row.key[:i]...)
+	b = append(binary.AppendUvarint(b, uint64(len(row.key)-i-1)), row.key[i+1:]...)
+	if row.set != nil {
+		b = append(b, row.set...)
+		if row.old == nil {
+			return journalRecord{seq: seq, recType: typ, payload: append(b, 0)}
+		}
+		b = append(b, 1)
+	}
+	version := transactionVersion(h.txn, row.index)
+	const fixed = 1 + 16 + sha256.Size
+	_, n := binary.Uvarint(row.old[fixed:]) // the size
+	b = append(append(b, row.old[0]|journalBinVersion), row.old[1:fixed+n]...)
+	b = append(append(b, version[:]...), row.old[fixed+n:]...)
+	b = binary.AppendVarint(b, h.sec)
+	return journalRecord{seq: seq, recType: typ, payload: binary.AppendUvarint(b, uint64(h.nano))}
+}
+
+func transactionPartStat(b []byte) (rows, sets int64) {
+	h, rest, err := parseTransactionPart(b)
+	if err != nil {
+		return 1, 0
+	}
+	if h.receipt {
+		rows++
+	}
+	var row transactionRow
+	t := transactionRows{r: binaryManifestReader{rest: rest}}
+	for {
+		if ok, err := t.next(&row); !ok || err != nil {
+			return rows, sets
+		}
+		rows++
+		if row.op&transactionRowSet != 0 || row.recType == recordTypePutObjectRootV2 {
+			sets++
+		}
+	}
+}
+
+// transactionParts turns a scan of the journal into one of ordinary records.
+type transactionParts struct {
+	recs    []journalRecord // the parts read so far of a transaction whose last is still to come
+	txn     [16]byte
+	parts   int
+	lenient bool // the scan may begin in the middle of a transaction, which is then passed over
+}
+
+func (g *transactionParts) each(fn func(journalRecord) error) func(journalRecord) error {
+	return func(rec journalRecord) error { return g.feed(rec, fn) }
+}
+
+// feed hands rec to fn, or, once a transaction is complete, its receipt (a record of type 14 without rows) and its changes.
+func (g *transactionParts) feed(rec journalRecord, fn func(journalRecord) error) error {
+	if rec.recType != recordTypeTransaction {
+		g.recs = nil // cut off by a crash
+		return fn(rec)
+	}
+	h, _, err := parseTransactionPart(rec.payload)
+	if err != nil {
+		return fmt.Errorf("seq %d: %w", rec.seq, err)
+	}
+	if h.part == 0 {
+		g.recs, g.txn, g.parts = nil, h.txn, h.parts
+	} else if len(g.recs) == 0 || h.part != len(g.recs) || h.txn != g.txn || h.parts != g.parts || rec.seq != g.recs[0].seq+uint64(h.part) {
+		if g.recs = nil; g.lenient {
+			return nil
+		}
+		return fmt.Errorf("seq %d: %w", rec.seq, errTransactionPart)
+	}
+	if h.parts > 1 {
+		rec.payload = bytes.Clone(rec.payload)
+	}
+	if g.recs = append(g.recs, rec); len(g.recs) < g.parts {
+		return nil
+	}
+	recs := g.recs
+	g.recs = nil
+	want := uint64(0)
+	for _, rec := range recs {
+		h, rest, err := parseTransactionPart(rec.payload)
+		if err == nil && h.base != want {
+			err = errors.New("journal: a transaction's rows are not consecutive")
+		}
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
+		if h.receipt {
+			head := h
+			head.part, head.parts = 0, 1
+			if err := fn(journalRecord{seq: rec.seq, recType: recordTypeTransaction, payload: head.encode()}); err != nil {
+				return err
+			}
+		}
+		var row transactionRow
+		t := transactionRows{r: binaryManifestReader{rest: rest}, index: h.base}
+		for {
+			ok, err := t.next(&row)
+			if err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
+			}
+			if !ok {
+				break
+			}
+			if err := fn(h.record(&row, rec.seq)); err != nil {
+				return err
+			}
+		}
+		want = t.index
+	}
+	return nil
+}
+
+// transactionWriter makes the parts.
+type transactionWriter struct {
+	head   transactionHead // of the transaction: UUID, time, receipt
+	bodies [][]byte
+	bases  []uint64
+	last   [2]string
+	set    *objectEntry // of the row before, in its compact form
+	n      uint64
+	bytes  int
+}
+
+func transactionRoot(e *objectEntry) []byte {
+	return appendJournalBinRoot(nil, e.manifestUUID, e.manifestUUID, e.etag, e.contentType, e.size, e.manifestSHA256, true)
+}
+
+func (w *transactionWriter) archived(old *objectEntry, i uint64, reason string) *journalArchivedVersionPayload {
+	v := transactionVersion(w.head.txn, i)
+	return &journalArchivedVersionPayload{VersionID: string(nsAppendUUID(nil, v[:])), ManifestUUID: old.manifestUUID,
+		ManifestSHA256: hex.EncodeToString(old.manifestSHA256[:]), Size: old.size, ETag: old.etag, ContentType: old.contentType,
+		ArchivedAt: time.Unix(w.head.sec, w.head.nano).UTC(), Reason: reason}
+}
+
+// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
+// transactionVersion of the row's index. It returns the part that holds the row.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
+	bucket, key, _ := strings.Cut(ck, "\x00")
+	if len(w.bodies) == 0 || len(w.bodies[len(w.bodies)-1]) >= transactionPartBytes {
+		w.bodies, w.bases = append(w.bodies, nil), append(w.bases, w.n)
+		w.last, w.set = [2]string{}, nil
+	}
+	part = len(w.bodies) - 1
+	b := w.bodies[part]
+	from := len(b)
+	op, setRoot, oldRoot := byte(0), []byte(nil), []byte(nil)
+	compact := utf8.ValidString(bucket) && utf8.ValidString(key)
+	if set != nil {
+		op, setRoot = transactionRowSet, transactionRoot(set)
+		compact = compact && setRoot != nil
+	}
+	if old != nil {
+		op |= transactionRowOld
+		if w.set != nil && *w.set == *old {
+			op |= transactionRowSame
+		} else {
+			oldRoot = transactionRoot(old)
+			compact = compact && oldRoot != nil
+		}
+	}
+	if compact {
+		last := &w.last[op&transactionRowSet]
+		shared := 0
+		for shared < min(len(*last), len(ck)) && (*last)[shared] == ck[shared] {
+			shared++
+		}
+		*last = ck
+		b = binary.AppendUvarint(append(b, op), uint64(shared))
+		b = append(binary.AppendUvarint(b, uint64(len(ck)-shared)), ck[shared:]...)
+		b = append(append(b, setRoot...), oldRoot...)
+		if w.set = nil; set != nil {
+			e := *set
+			e.seq = 0
+			w.set = &e
+		}
+	} else {
+		typ := recordTypePutObjectRootV2
+		var v any
+		var prev *journalArchivedVersionPayload
+		if old != nil {
+			prev = w.archived(old, w.n, reason)
+		}
+		if set == nil {
+			typ, v = recordTypeDeleteObjectRootV2, journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *prev}
+		} else {
+			v = journalPutPayloadV2{Bucket: bucket, Key: key, ManifestUUID: set.manifestUUID, ManifestSHA256: hex.EncodeToString(set.manifestSHA256[:]),
+				Size: set.size, ETag: set.etag, ContentType: set.contentType, VersionID: set.manifestUUID, Previous: prev}
+		}
+		data, err := json.Marshal(v)
+		if err != nil {
+			return 0, err
+		}
+		b = binary.AppendUvarint(append(b, transactionRowRaw, typ), uint64(len(data)))
+		b = append(b, data...)
+		w.set = nil
+	}
+	w.bodies[part] = b
+	w.n++
+	if w.bytes += len(b) - from; w.bytes > transactionMaxFrames {
+		return 0, fmt.Errorf("%w: its record would pass %d bytes", errTransaction, transactionMaxFrames)
+	}
+	return part, nil
+}
+
+func (w *transactionWriter) frames() ([]journalFrameIn, error) {
+	recs := make([]journalFrameIn, len(w.bodies))
+	for i, b := range w.bodies {
+		h := w.head
+		h.part, h.parts, h.base = i, len(w.bodies), w.bases[i]
+		h.receipt = h.receipt && i == 0
+		recs[i] = journalFrameIn{recType: recordTypeTransaction, payload: append(h.encode(), b...)}
+	}
+	if len(recs) >= transactionMaxParts {
+		return nil, fmt.Errorf("%w: too many parts", errTransaction)
+	}
+	return recs, nil
+}
+
+// ---- requests ------------------------------------------------------------------------
+
+// TransactionRequest is the body of a request.
+type TransactionRequest struct {
+	Version int                    `json:"transaction_version"`
+	If      []TransactionCondition `json:"if,omitempty"`
+	Do      []TransactionChange    `json:"do"`
+	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
+
+	op     *operation
+	digest [32]byte
+}
+
+// TransactionCondition is about one object, or says that nothing is below a prefix.
+type TransactionCondition struct {
+	Object    string `json:"object,omitempty"` // s3://BUCKET/KEY
+	ETag      string `json:"etag,omitempty"`
+	VersionID string `json:"version_id,omitempty"`
+	Exists    *bool  `json:"exists,omitempty"`
+	Empty     string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
+}
+
+// TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
+type TransactionChange struct {
+	Put          string `json:"put,omitempty"` // s3://BUCKET/KEY
+	Copy         string `json:"copy,omitempty"`
+	Move         string `json:"move,omitempty"`
+	Delete       string `json:"delete,omitempty"`
+	CopyPrefix   string `json:"copy_prefix,omitempty"` // s3://BUCKET/PREFIX
+	MovePrefix   string `json:"move_prefix,omitempty"`
+	DeletePrefix string `json:"delete_prefix,omitempty"`
+
+	To      string `json:"to,omitempty"`       // of copies and moves
+	Replace bool   `json:"replace,omitempty"`  // *_prefix: what else is below To goes; without it nothing may be there
+	IfMatch string `json:"if_match,omitempty"` // copy, move, delete: the object's ETag
+
+	Text        *string           `json:"text,omitempty"` // put: the content, or
+	Base64      []byte            `json:"base64,omitempty"`
+	ContentType string            `json:"content_type,omitempty"`
+	Metadata    map[string]string `json:"metadata,omitempty"`
+}
+
+// TransactionResult is the reply.
+type TransactionResult struct {
+	Transaction string              `json:"transaction,omitempty"` // its UUID; none if nothing had to change
+	Written     int64               `json:"written"`               // keys that got another object
+	Removed     int64               `json:"removed"`               // keys that are gone
+	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
+	Bytes       int64               `json:"bytes"`                 // of the objects written
+	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
+	DryRun      bool                `json:"dry_run,omitempty"`
+	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
+}
+
+type TransactionObject struct {
+	Object    string `json:"object"`
+	ETag      string `json:"etag"`
+	VersionID string `json:"version_id"`
+	Size      int64  `json:"size"`
+}
+
+func txnErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTransaction}, a...)...)
+}
+
+// transactionName splits s3://BUCKET/REST exactly: a prefix may be empty, and slashes stay as they are.
+func transactionName(raw string, prefix bool) (bucket, key string, err error) {
+	rest, ok := strings.CutPrefix(raw, "s3://")
+	bucket, key, slash := strings.Cut(rest, "/")
+	if !ok || bucket == "" || !slash || key == "" && !prefix || !utf8.ValidString(raw) || strings.IndexByte(bucket, 0) >= 0 {
+		return "", "", txnErr("%q is not s3://BUCKET/%s", raw, map[bool]string{false: "KEY", true: "PREFIX"}[prefix])
+	}
+	return bucket, key, nil
+}
+
+// names calls fn for every bucket the request names.
+func (q *TransactionRequest) names(fn func(bucket string) error) error {
+	one := func(raw string) error {
+		if raw == "" {
+			return nil
+		}
+		b, _, err := transactionName(raw, true)
+		if err != nil {
+			return err
+		}
+		return fn(b)
+	}
+	for i := range q.If {
+		if err := cmp.Or(one(q.If[i].Object), one(q.If[i].Empty)); err != nil {
+			return err
+		}
+	}
+	for i := range q.Do {
+		c := &q.Do[i]
+		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix, c.To} {
+			if err := one(x); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func (q *TransactionRequest) check() error {
+	if len(q.Do) == 0 {
+		return txnErr("no change is asked for")
+	}
+	for i := range q.If {
+		c := &q.If[i]
+		facts := 0
+		for _, x := range []bool{c.ETag != "", c.VersionID != "", c.Exists != nil} {
+			if x {
+				facts++
+			}
+		}
+		if (c.Object == "") == (c.Empty == "") || c.Empty != "" && facts != 0 || c.Object != "" && facts == 0 ||
+			c.Exists != nil && !*c.Exists && facts > 1 {
+			return txnErr("condition %d is neither object with etag, version_id or exists, nor empty", i)
+		}
+	}
+	total := 0
+	for i := range q.Do {
+		c := &q.Do[i]
+		verbs := 0
+		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix} {
+			if x != "" {
+				verbs++
+			}
+		}
+		moves := c.Copy != "" || c.Move != "" || c.CopyPrefix != "" || c.MovePrefix != ""
+		prefix := c.CopyPrefix != "" || c.MovePrefix != ""
+		switch {
+		case verbs != 1:
+			return txnErr("change %d needs one of put, copy, move, delete, copy_prefix, move_prefix, delete_prefix", i)
+		case moves != (c.To != ""):
+			return txnErr("change %d: to belongs to copies and moves, and they need it", i)
+		case c.Replace && !prefix:
+			return txnErr("change %d: replace belongs to copy_prefix and move_prefix", i)
+		case c.IfMatch != "" && c.Copy == "" && c.Move == "" && c.Delete == "":
+			return txnErr("change %d: if_match belongs to copy, move and delete", i)
+		case c.Put == "" && (c.Text != nil || c.Base64 != nil || c.ContentType != "" || c.Metadata != nil):
+			return txnErr("change %d: only a put has content, a type or metadata", i)
+		case c.Put != "" && c.Text != nil && c.Base64 != nil:
+			return txnErr("change %d: text and base64", i)
+		}
+		if n := len(c.content()); n > transactionMaxPut {
+			return txnErr("change %d: %d bytes in the request; put more than %d under a name of its own first, and move it here", i, n, transactionMaxPut)
+		} else if total += n; total > transactionMaxPuts {
+			return txnErr("more than %d bytes of objects in the request", transactionMaxPuts)
+		}
+	}
+	return q.names(func(string) error { return nil })
+}
+
+func (c *TransactionChange) content() []byte {
+	if c.Text != nil {
+		return []byte(*c.Text)
+	}
+	return c.Base64
+}
+
+// ---- execution -----------------------------------------------------------------------
+
+type transactionPut struct {
+	e    *objectEntry
+	man  manifestV1
+	recs []segRecord
+}
+
+// stagePut stores a given object's content and manifest; the root is still to come. Budgets are asked at the commit, about
+// all changes together: another one may make the room.
+func (s *Store) stagePut(c *TransactionChange) (p *transactionPut, err error) {
+	data := c.content()
+	p = &transactionPut{}
+	ing, err := s.ingestStream(bytes.NewReader(data), true, ingestOptions{size: int64(len(data)), overlapFlush: true})
+	if err != nil {
+		return p, err
+	}
+	defer ing.finishIngest()
+	p.man = buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, hex.EncodeToString(ing.etagMD5[:]),
+		cmp.Or(c.ContentType, "application/octet-stream"), c.Metadata)
+	p.man.VerifiedIngest, p.man.resume = s.writeMultipartAdopt, ing.resume
+	var id string
+	var sum [32]byte
+	ok := false
+	if s.txnOn() {
+		id, sum, p.recs, ok, err = s.prepareDeferred(p.man, &ing)
+	}
+	if err == nil && !ok {
+		id, sum, err = s.publishManifestJoined(p.man, &ing)
+	}
+	if err != nil {
+		return p, err
+	}
+	p.e = &objectEntry{manifestUUID: id, manifestSHA256: sum, size: p.man.TotalLength, etag: p.man.ETag, contentType: p.man.ContentType}
+	return p, nil
+}
+
+// transactionPlan is what a request comes to in the present state. commitMu is held from its first look to its end.
+type transactionPlan struct {
+	s     *Store
+	keys  map[string]*transactionKey
+	order []transactionStep // the writes
+	gone  []*transactionKey
+}
+
+type transactionKey struct {
+	ck    string
+	cur   *objectEntry // what it had, nil: nothing
+	set   *objectEntry // what it gets
+	gone  bool         // removed, unless it gets something
+	added bool         // its row is made
+}
+
+type transactionStep struct {
+	key, from *transactionKey // from: a moved object's old key, whose row follows
+}
+
+func (p *transactionPlan) remove(k *transactionKey) {
+	if !k.gone && k.cur != nil {
+		k.gone = true
+		p.gone = append(p.gone, k)
+	}
+}
+
+func (p *transactionPlan) find(ck string) (*transactionKey, error) {
+	if k := p.keys[ck]; k != nil {
+		return k, nil
+	}
+	p.s.mu.Lock()
+	defer p.s.mu.Unlock()
+	bucket, _, _ := strings.Cut(ck, "\x00")
+	if p.s.buckets[bucket] == nil {
+		return nil, fmt.Errorf("%w: %s", errNoSuchBucket, bucket)
+	}
+	e, err := p.s.objFindCK(ck)
+	if err != nil {
+		return nil, err
+	}
+	k := &transactionKey{ck: ck, cur: e}
+	p.keys[ck] = k
+	return k, nil
+}
+
+// below calls fn for every object below a prefix, in order.
+func (p *transactionPlan) below(raw string, fn func(key string, k *transactionKey) error) error {
+	bucket, prefix, err := transactionName(raw, true)
+	if err != nil {
+		return err
+	}
+	lo := nsKey(bucket, prefix)
+	p.s.mu.Lock()
+	if p.s.buckets[bucket] == nil {
+		p.s.mu.Unlock()
+		return fmt.Errorf("%w: %s", errNoSuchBucket, bucket)
+	}
+	v, release, err := p.s.nsObjectView(lo)
+	p.s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	defer release()
+	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+		k := p.keys[string(v.key)]
+		if k == nil {
+			e, err := v.value()
+			if err != nil {
+				return p.s.nsFailed(err)
+			}
+			k = &transactionKey{ck: string(v.key), cur: e}
+			p.keys[k.ck] = k
+		}
+		if len(p.keys) > 4*transactionMaxRows {
+			return txnErr("more than %d objects are concerned", 4*transactionMaxRows)
+		}
+		if err := fn(k.ck[len(bucket)+1:], k); err != nil {
+			return err
+		}
+	}
+	return p.s.nsFailed(v.err)
+}
+
+func (p *transactionPlan) write(bucket, key string, e *objectEntry, from *transactionKey) error {
+	if len(key) > transactionKeyMax && (from == nil || len(key) > len(from.ck)) {
+		return txnErr("the key s3://%s/%s is longer than %d bytes", bucket, key, transactionKeyMax)
+	}
+	k, err := p.find(nsKey(bucket, key))
+	if err != nil {
+		return err
+	}
+	if k.set != nil {
+		return txnErr("s3://%s/%s is written twice", bucket, key)
+	}
+	k.set = e
+	p.order = append(p.order, transactionStep{k, from})
+	return nil
+}
+
+func (p *transactionPlan) conditions(l []TransactionCondition) error {
+	for i := range l {
+		c := &l[i]
+		fail := func(format string, a ...any) error {
+			return fmt.Errorf("%w %d: "+format, append([]any{errTransactionCond, i}, a...)...)
+		}
+		if c.Empty != "" {
+			if err := p.below(c.Empty, func(key string, _ *transactionKey) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
+				return err
+			}
+			continue
+		}
+		bucket, key, err := transactionName(c.Object, false)
+		if err != nil {
+			return err
+		}
+		k, err := p.find(nsKey(bucket, key))
+		if err != nil {
+			return err
+		}
+		e := k.cur
+		switch {
+		case c.Exists != nil && !*c.Exists:
+			if e != nil {
+				return fail("%s exists", c.Object)
+			}
+		case e == nil:
+			return fail("%s does not exist", c.Object)
+		case c.ETag != "" && !strings.EqualFold(strings.Trim(c.ETag, `"`), e.etag):
+			return fail("%s has ETag %s", c.Object, e.etag)
+		case c.VersionID != "" && c.VersionID != e.manifestUUID:
+			return fail("%s is version %s", c.Object, e.manifestUUID)
+		}
+	}
+	return nil
+}
+
+func (p *transactionPlan) change(i int, c *TransactionChange, put *transactionPut) error {
+	one := func(raw string) (*transactionKey, error) {
+		bucket, key, err := transactionName(raw, false)
+		if err != nil {
+			return nil, err
+		}
+		k, err := p.find(nsKey(bucket, key))
+		if err == nil && c.IfMatch != "" && (k.cur == nil || !strings.EqualFold(strings.Trim(c.IfMatch, `"`), k.cur.etag)) {
+			err = fmt.Errorf("%w of change %d: %s has another ETag or is gone", errTransactionCond, i, raw)
+		}
+		return k, err
+	}
+	switch {
+	case c.Put != "":
+		bucket, key, err := transactionName(c.Put, false)
+		if err != nil {
+			return err
+		}
+		return p.write(bucket, key, put.e, nil)
+	case c.Delete != "":
+		k, err := one(c.Delete)
+		if err == nil {
+			p.remove(k)
+		}
+		return err
+	case c.Copy != "" || c.Move != "":
+		src := c.Copy + c.Move
+		k, err := one(src)
+		if err != nil {
+			return err
+		}
+		if k.cur == nil {
+			return fmt.Errorf("%w: %s", errNoSuchKey, src)
+		}
+		bucket, key, err := transactionName(c.To, false)
+		if err != nil {
+			return err
+		}
+		var from *transactionKey
+		if c.Move != "" {
+			from = k
+			p.remove(k)
+		}
+		return p.write(bucket, key, k.cur, from)
+	case c.DeletePrefix != "":
+		return p.below(c.DeletePrefix, func(_ string, k *transactionKey) error {
+			p.remove(k)
+			return p.room()
+		})
+	}
+	src := c.CopyPrefix + c.MovePrefix
+	_, prefix, err := transactionName(src, true)
+	if err != nil {
+		return err
+	}
+	bucket, to, err := transactionName(c.To, true)
+	if err != nil {
+		return err
+	}
+	n := len(p.order)
+	err = p.below(src, func(key string, k *transactionKey) error {
+		var from *transactionKey
+		if c.MovePrefix != "" {
+			from = k
+			p.remove(k)
+		}
+		if to == "" && len(key) == len(prefix) {
+			return txnErr("change %d: %q would have an empty name", i, key)
+		}
+		if err := p.write(bucket, to+key[len(prefix):], k.cur, from); err != nil {
+			return err
+		}
+		return p.room()
+	})
+	if err == nil && len(p.order) == n {
+		err = fmt.Errorf("%w: nothing is below %s", errNoSuchKey, src)
+	}
+	return err
+}
+
+func (p *transactionPlan) room() error {
+	if len(p.order)+len(p.gone) > 2*transactionMaxRows {
+		return txnErr("more than %d objects would change", transactionMaxRows)
+	}
+	return nil
+}
+
+// targets deals with what is below the destinations of prefixes, once all changes are known.
+func (p *transactionPlan) targets(do []TransactionChange) error {
+	for i := range do {
+		c := &do[i]
+		if c.CopyPrefix == "" && c.MovePrefix == "" {
+			continue
+		}
+		if err := p.below(c.To, func(key string, k *transactionKey) error {
+			if !k.gone && !c.Replace {
+				return fmt.Errorf("%w of change %d: %s holds %q (replace takes what is there away)", errTransactionCond, i, c.To, key)
+			}
+			p.remove(k)
+			return p.room()
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Transact carries out req (comment of this section).
+func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res TransactionResult, err error) {
+	if err := req.check(); err != nil {
+		return res, err
+	}
+	defer s.beginOp()()
+	puts := make([]*transactionPut, len(req.Do))
+	for i := range req.Do {
+		c := &req.Do[i]
+		if c.Put == "" {
+			continue
+		}
+		if req.DryRun {
+			puts[i] = &transactionPut{e: &objectEntry{size: int64(len(c.content()))}}
+			continue
+		}
+		if puts[i], err = s.stagePut(c); err != nil {
+			return res, err
+		}
+		res.Objects = append(res.Objects, TransactionObject{Object: c.Put, ETag: puts[i].e.etag, VersionID: puts[i].e.manifestUUID, Size: puts[i].e.size})
+	}
+	if err := ctx.Err(); err != nil {
+		return res, err
+	}
+	err = s.submitSerialMutation(func() error { return s.commitTransaction(&req, puts, &res) })
+	if err != nil {
+		return TransactionResult{}, err
+	}
+	fireTestHook(hookAfterApplyBeforeResponse)
+	for i, p := range puts {
+		if p != nil && !req.DryRun {
+			b, k, _ := transactionName(req.Do[i].Put, false)
+			s.maybeBuildRep(p.man)
+			s.repAfterCommit(b, k, p.man)
+		}
+	}
+	return res, nil
+}
+
+type transactionItem struct {
+	key  *transactionKey
+	set  *objectEntry // a copy of its own
+	hist *histPending
+	part int
+}
+
+func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) (err error) {
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	written := false
+	defer func() {
+		if err != nil && !written && req.op != nil {
+			req.op.minted = 0 // refused, not of unknown outcome
+		}
+	}()
+	p := &transactionPlan{s: s, keys: map[string]*transactionKey{}}
+	if err := req.names(s.ownFenced); err != nil {
+		return err
+	}
+	if err := p.conditions(req.If); err != nil {
+		return err
+	}
+	for i := range req.Do {
+		if err := p.change(i, &req.Do[i], puts[i]); err != nil {
+			return err
+		}
+	}
+	if err := p.targets(req.Do); err != nil {
+		return err
+	}
+
+	now := time.Now().UTC()
+	w := transactionWriter{head: transactionHead{sec: now.Unix(), nano: int64(now.Nanosecond())}}
+	id := ""
+	if req.op != nil {
+		id = req.op.uuid(operationRoot)
+	} else {
+		id = newUUIDv7()
+	}
+	w.head.txn, _ = nsParseUUID(id)
+	items := make([]transactionItem, 0, min(len(p.order)+len(p.gone), transactionMaxRows))
+	add := func(k *transactionKey) error {
+		if bucket, key, _ := strings.Cut(k.ck, "\x00"); len(s.restoring) > 0 {
+			if err := s.scopeClosed(bucket, key); err != nil {
+				return err
+			}
+		}
+		if len(items) >= transactionMaxRows {
+			return txnErr("more than %d objects would change", transactionMaxRows)
+		}
+		k.added = true
+		i, reason := w.n, historyReasonOverwritten
+		if k.set == nil {
+			reason = historyReasonDeleted
+		}
+		part, err := w.add(k.ck, k.set, k.cur, reason)
+		if err != nil {
+			return err
+		}
+		it := transactionItem{key: k, part: part}
+		if k.set != nil {
+			e := *k.set
+			it.set = &e
+			res.Written++
+			res.Bytes += e.size
+		} else {
+			res.Removed++
+		}
+		if old := k.cur; old != nil {
+			s.mu.Lock()
+			prior, err := s.histFindCK(k.ck)
+			s.mu.Unlock()
+			if err != nil {
+				return err
+			}
+			v := transactionVersion(w.head.txn, i)
+			e := &historyVersionEntry{versionID: string(nsAppendUUID(nil, v[:])), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
+				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
+			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+		}
+		items = append(items, it)
+		return nil
+	}
+	for _, st := range p.order {
+		if k := st.key; k.cur != nil && k.cur.manifestUUID == k.set.manifestUUID && k.cur.manifestSHA256 == k.set.manifestSHA256 {
+			res.Unchanged++
+		} else if err := add(k); err != nil {
+			return err
+		}
+		if k := st.from; k != nil && k.set == nil && !k.added {
+			if err := add(k); err != nil {
+				return err
+			}
+		}
+	}
+	for _, k := range p.gone {
+		if k.set == nil && !k.added {
+			if err := add(k); err != nil {
+				return err
+			}
+		}
+	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	var segRecs []segRecord
+	for _, x := range puts {
+		if x != nil {
+			segRecs = append(segRecs, x.recs...)
+		}
+	}
+	if err := budget.planTransaction(p, items); err != nil {
+		return err
+	}
+	res.DryRun = req.DryRun
+	if len(items) == 0 || req.DryRun {
+		return nil
+	}
+	res.Transaction = id
+	if req.op != nil {
+		w.head.receipt, w.head.digest = true, req.digest
+		reply := *res
+		data, err := json.Marshal(reply)
+		if err == nil && len(data) > transactionMaxReply {
+			reply.Objects = nil
+			data, err = json.Marshal(reply)
+		}
+		if err != nil {
+			return err
+		}
+		w.head.reply = data
+	}
+	recs, err := w.frames()
+	if err != nil {
+		return err
+	}
+	fireTestHook(hookTransactionPlanned)
+	// The fences are durable before the first frame is. Folds and replays hand on the rows in the compact forms.
+	if err := cmp.Or(s.ensureFeature(journalCompact2Feature), s.ensureFeature(transactionFeature)); err != nil {
+		return err
+	}
+	written = true
+	var first uint64
+	if s.txnOn() && s.journal.txnUnitFits(recs) {
+		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
+			return s.commitTxn(segRecs, frames, off, seq, n, tail)
+		})
+	} else {
+		if len(segRecs) > 0 {
+			err = s.segs.commit(segRecs)
+		}
+		if err == nil {
+			first, err = s.journal.appendFrames(recs)
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("journal append failed: %w", err)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// Past the durability boundary nothing may fail: every lookup was resolved above.
+	budget.apply()
+	for i := range items {
+		it := &items[i]
+		seq := first + uint64(it.part)
+		if it.set != nil {
+			it.set.seq = seq
+		}
+		bucket, _, _ := strings.Cut(it.key.ck, "\x00")
+		s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
+		it.hist.apply(s, seq)
+	}
+	s.superseded.add(w.head.receiptEntry())
+	s.txnRows.Add(int64(len(items)))
+	return nil
+}
+
+// planTransaction checks the sum of a transaction's changes per scope: what it moves within one takes no room there.
+func (x *budgetTx) planTransaction(p *transactionPlan, items []transactionItem) error {
+	if x == nil {
+		return nil
+	}
+	b := x.b
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	scope := func(ck string) *budgetScopeUse {
+		bucket, key, _ := strings.Cut(ck, "\x00")
+		return b.cur.of(bucket, key)
+	}
+	type holding struct {
+		manifest string
+		sc       *budgetScopeUse
+	}
+	has := map[holding]bool{} // of the objects concerned
+	for ck, k := range p.keys {
+		if k.cur != nil {
+			has[holding{k.cur.manifestUUID, scope(ck)}] = true
+		}
+	}
+	sums := map[*budgetScopeUse]*budgetVec{}
+	var es []budgetEntry
+	for i := range items {
+		it := &items[i]
+		bucket, key, _ := strings.Cut(it.key.ck, "\x00")
+		var d budgetVec
+		sc := scope(it.key.ck)
+		if old := it.key.cur; old != nil {
+			d[budBytes], d[budObjects] = -old.size, -1
+		}
+		if it.set != nil {
+			d.add(budgetVec{budBytes: it.set.size, budObjects: 1, budRetained: it.set.size, budUnique: it.set.size})
+			if has[holding{it.set.manifestUUID, sc}] {
+				d[budUnique] = 0 // another name for what the scope holds
+			}
+		}
+		if sc != nil {
+			if sums[sc] == nil {
+				sums[sc] = &budgetVec{}
+			}
+			sums[sc].add(d)
+		}
+		es = append(es, budgetEntry{bucket: bucket, key: key, sc: sc, delta: d})
+	}
+	for sc, d := range sums {
+		for i := range d {
+			d[i] = max(0, d[i])
+		}
+		if e, measure := sc.refuse(*d, budgetVec{}); e != nil {
+			if measure {
+				b.measureLocked()
+			}
+			sc.count(e)
+			return e
+		}
+	}
+	for sc, d := range sums { // held until the namespace shows the changes, as plan does
+		sc.held.add(*d)
+		es = append(es, budgetEntry{sc: sc, held: *d})
+	}
+	x.es = es
+	return nil
+}
+
+// ---- service and command line ----------------------------------------------------------
+
+func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3TransactionPath, check, transactionMaxBody)
+	if !ok {
+		return
+	}
+	var req TransactionRequest
+	err := volJSON(body, &req) // an unknown field could be a condition
+	if err == nil && req.Version != transactionVersionAPI {
+		err = txnErr("transaction_version must be %d", transactionVersionAPI)
+	}
+	if err == nil {
+		if o := ownScope(r); o != nil {
+			err = req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) })
+		}
+	}
+	if err != nil {
+		writeTransactionError(w, err)
+		return
+	}
+	req.digest = sha256.Sum256(body)
+	op, err := srv.requestOperation(r, "", "", "transaction")
+	if req.DryRun && op != nil {
+		op, err = nil, txnErr("a dry run has no operation ID: it changes nothing")
+	}
+	defer op.end()
+	var res TransactionResult
+	var rec *operationReceipt
+	if err == nil && op != nil {
+		req.op = op
+		rec, err = op.beginTransaction(req.digest)
+	}
+	if err == nil && rec != nil {
+		err = json.Unmarshal([]byte(rec.contentType), &res)
+	} else if err == nil {
+		if res, err = srv.store.Transact(r.Context(), req); err == nil {
+			op.done(res.Transaction != "")
+		}
+	}
+	op.header(w, err)
+	if err != nil {
+		writeTransactionError(w, err)
+		return
+	}
+	if op != nil {
+		res.Operation = op.outcome
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+	fireTestHook(hookAfterAck)
+}
+
+// beginTransaction is begin for a transaction, whose receipt is its own (comment of this section).
+func (op *operation) beginTransaction(digest [32]byte) (*operationReceipt, error) {
+	s := op.s
+	if _, busy := s.appendIDs.LoadOrStore(op.tail, struct{}{}); busy {
+		return nil, errOperationBusy
+	}
+	op.held = true
+	since := op.ms - operationSkew.Milliseconds()
+	old, known := s.superseded.find(op.tail, since)
+	if old == nil && !known {
+		old, known = s.scanSuperseded(op.tail, since)
+	}
+	switch {
+	case old != nil && old.etag != hex.EncodeToString(digest[:]):
+		return nil, errOperationMismatch
+	case old != nil:
+		op.outcome = operationReplayed
+		return &operationReceipt{uuid: string(nsAppendUUID(nil, old.uuid[:])), contentType: old.contentType}, nil
+	case !known || op.expired():
+		op.outcome = operationUnknown
+		return nil, errOperationUnavailable
+	}
+	op.outcome = operationNotApplied
+	return nil, nil
+}
+
+func writeTransactionError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, errPreconditionFailed):
+		writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", err.Error())
+	case errors.Is(err, errTransaction):
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	case errors.Is(err, errNoSuchKey):
+		writeSyncError(w, http.StatusNotFound, "NoSuchKey", err.Error())
+	case errors.Is(err, errOperationUnavailable):
+		writeSyncError(w, http.StatusConflict, operationErrorCode(err), err.Error())
+	case operationErrorCode(err) != "":
+		writeSyncError(w, http.StatusBadRequest, operationErrorCode(err), err.Error())
+	default:
+		writeVolumeError(w, err)
+	}
+}
+
+// postTransaction sends a transaction until its outcome is known: with id a repeated request changes nothing.
+func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (res TransactionResult, err error) {
+	d, err := discoverZeroS3(cfg)
+	if err != nil {
+		return res, err
+	}
+	if d.Transaction < transactionVersionAPI {
+		return res, errors.New("the server does not change several objects in one transaction")
+	}
+	req.Version = transactionVersionAPI
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	h := map[string]string{"Content-Type": "application/json"}
+	if !req.DryRun {
+		h[operationIDHeader] = cmp.Or(id, newUUIDv7())
+	}
+	for try := 1; ; try++ {
+		resp, data, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3TransactionPath, body, h)
+		switch {
+		case err == nil && resp.StatusCode == http.StatusOK:
+			return res, json.Unmarshal(data, &res)
+		case err == nil && !peerStatusRetryable(resp.StatusCode):
+			return res, nativeError(resp, data)
+		case err == nil:
+			err = nativeError(resp, data)
+		}
+		if try >= peerAttempts || !peerBackoff(context.Background(), try) {
+			return res, err
+		}
+	}
+}
+
+func transactionCommand(args []string, name, usage string, more func(*flag.FlagSet) func() (*TransactionRequest, error)) {
+	f := flag.NewFlagSet(name, flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(f)
+	id := f.String("operation-id", "", operationIDUsage)
+	dry := f.Bool("dry-run", false, "check the conditions and count what would change")
+	request := more(f)
+	f.Usage = func() {
+		fmt.Fprintln(f.Output(), usage)
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	req, err := request()
+	if req == nil && err == nil {
+		f.Usage()
+		os.Exit(2)
+	}
+	var res TransactionResult
+	if err == nil {
+		req.DryRun = req.DryRun || *dry
+		cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+		res, err = postTransaction(cfg, req, *id)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %s: %v\n", name, err)
+		os.Exit(1)
+	}
+	volPrint(res)
+}
+
+func runTransaction(args []string) {
+	transactionCommand(args, "transaction", "usage: zeros3 transaction [flags] {FILE | -}  (JSON: conditions and changes of many objects, all or none; docs/OPERATIONS.md)",
+		func(f *flag.FlagSet) func() (*TransactionRequest, error) {
+			return func() (*TransactionRequest, error) {
+				if f.NArg() != 1 {
+					return nil, nil
+				}
+				in := io.Reader(os.Stdin)
+				if name := f.Arg(0); name != "-" {
+					file, err := os.Open(name)
+					if err != nil {
+						return nil, err
+					}
+					defer file.Close()
+					in = file
+				}
+				b, err := readAllLimited(in, transactionMaxBody)
+				if err != nil {
+					return nil, err
+				}
+				req := &TransactionRequest{}
+				return req, volJSON(b, req)
+			}
+		})
+}
+
+func runRename(args []string) {
+	transactionCommand(args, "rename", "usage: zeros3 rename [flags] s3://BUCKET/KEY s3://BUCKET/KEY  or  s3://BUCKET/PREFIX/ s3://BUCKET/PREFIX/  (at once, without copying)",
+		func(f *flag.FlagSet) func() (*TransactionRequest, error) {
+			replace := f.Bool("replace", false, "take away what is at the new name (it stays as retained versions); without it, that refuses the rename")
+			return func() (*TransactionRequest, error) {
+				if f.NArg() != 2 {
+					return nil, nil
+				}
+				from, to := f.Arg(0), f.Arg(1)
+				if strings.HasSuffix(from, "/") != strings.HasSuffix(to, "/") {
+					return nil, errors.New("both names or neither end with a slash: with it, all objects below are renamed")
+				}
+				req := &TransactionRequest{Do: []TransactionChange{{Move: from, To: to}}}
+				if strings.HasSuffix(from, "/") {
+					req.Do[0] = TransactionChange{MovePrefix: from, To: to, Replace: *replace}
+				} else if no := false; !*replace {
+					req.If = []TransactionCondition{{Object: to, Exists: &no}}
+				}
+				return req, nil
+			}
+		})
+}
+
+// =============================================================================
+// 16zr. Restore while the store serves (`archive import -endpoint`, `bundle import -endpoint`, DF191)
 //
 // Bundles and archives went into a store only while nothing else had it open. So one lost bucket cost everybody's
 // reads and writes for as long as the import took, or a second store next to the first. Here the running server takes
@@ -234611,8 +236164,12 @@ func main() {
 		runOwner(args)
 	case "budgets":
 		runBudgets(args)
+	case "transaction":
+		runTransaction(args)
+	case "rename":
+		runRename(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

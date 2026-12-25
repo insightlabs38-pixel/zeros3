@@ -1,0 +1,131 @@
+package main
+
+// DF188 scale lab (synthetic names): copy to the root as zz_scale_test.go and run with SCALE=1000,100000 -test.run TestDF188Scale -test.v
+
+import (
+	"context"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func scaleCPU() time.Duration {
+	var r syscall.Rusage
+	syscall.Getrusage(0, &r)
+	return time.Duration(r.Utime.Nano() + r.Stime.Nano())
+}
+
+func scaleDu(dir, sub string) (n int64) {
+	filepath.WalkDir(filepath.Join(dir, sub), func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			n += allocatedBytes(p)
+		}
+		return nil
+	})
+	return n
+}
+
+func TestDF188Scale(t *testing.T) {
+	if os.Getenv("SCALE") == "" {
+		t.Skip("lab")
+	}
+	for _, x := range strings.Split(os.Getenv("SCALE"), ",") {
+		var n int
+		fmt.Sscan(x, &n)
+		for _, mode := range []string{"copy+delete", "transaction"} {
+			if mode == "copy+delete" && n > 100_000 {
+				continue
+			}
+			scaleRun(t, n, mode)
+		}
+	}
+}
+
+func scaleRun(t *testing.T, n int, mode string) {
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	var wg sync.WaitGroup
+	for w := range 16 { // small objects of their own, each with its manifest
+		wg.Go(func() {
+			for i := w; i < n; i += 16 {
+				if _, err := s.PutObject("b", fmt.Sprintf("from/dir%03d/part-%06d-c000.snappy.parquet", i/500, i), fmt.Appendf(nil, "object %d", i), "application/octet-stream", nil); err != nil {
+					t.Error(err)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	mustOK(t, s.nsConsolidate(true))
+	var stop atomic.Bool
+	var rd, wr atomic.Int64
+	probe := func(worst *atomic.Int64, fn func()) {
+		wg.Go(func() {
+			for !stop.Load() {
+				t0 := time.Now()
+				fn()
+				worst.Store(max(worst.Load(), int64(time.Since(t0))))
+				time.Sleep(200 * time.Microsecond)
+			}
+		})
+	}
+	probe(&rd, func() { s.lookupObject("b", "none") })
+	probe(&wr, func() { s.PutObject("b", "probe", []byte("x"), "", nil) })
+	time.Sleep(20 * time.Millisecond)
+	rd.Store(0)
+	wr.Store(0)
+	j, c, t0 := s.journal.end.Load(), scaleCPU(), time.Now()
+	if mode == "transaction" {
+		_, err = s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{MovePrefix: "s3://b/from/", To: "s3://b/to/"}}})
+		mustOK(t, err)
+	} else {
+		var in sync.WaitGroup
+		name := func(i int) string { return fmt.Sprintf("dir%03d/part-%06d-c000.snappy.parquet", i/500, i) }
+		for w := range 16 {
+			in.Go(func() {
+				for i := w; i < n; i += 16 {
+					if _, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: "from/" + name(i), DstBucket: "b", DstKey: "to/" + name(i)}); err != nil {
+						t.Error(err)
+					}
+				}
+			})
+		}
+		in.Wait()
+		for i := 0; i < n; i += 1000 {
+			var l []*rootCommitReq
+			for k := i; k < min(n, i+1000); k++ {
+				l = append(l, &rootCommitReq{bucket: "b", key: "from/" + name(k), deleteRoot: true})
+			}
+			s.submitRootCommits(l)
+		}
+	}
+	took, cpu := time.Since(t0), scaleCPU()-c
+	per := (s.journal.end.Load() - j) / int64(n)
+	stop.Store(true)
+	wg.Wait()
+	s.maintPruneHistory(0)
+	mustOK(t, s.nsConsolidate(true))
+	for range 2 {
+		_, err = s.maintainJournalSeal(1)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	settled, all := scaleDu(dir, "journal"), scaleDu(dir, "")
+	t0 = time.Now()
+	s, err = openStore(dir, true, false)
+	mustOK(t, err)
+	open := time.Since(t0)
+	mustOK(t, s.Close())
+	fmt.Printf("n=%-7d %-12s wall %8.1f ms  cpu %8.1f ms  longest read %6.1f ms  longest write %7.1f ms  journal %3d B/object  settled: history %5.2f MB store %6.1f MB, replay %6.1f ms\n",
+		n, mode, took.Seconds()*1e3, cpu.Seconds()*1e3, float64(rd.Load())/1e6, float64(wr.Load())/1e6, per, float64(settled)/1e6, float64(all)/1e6, open.Seconds()*1e3)
+}
