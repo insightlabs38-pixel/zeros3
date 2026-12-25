@@ -143,6 +143,18 @@
   "s": 0,
   "rss_mib": 20
  },
+ "FuzzDF180Catalog": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "FuzzDF181Parsers": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "FuzzDF182Catalog": {
+  "s": 0,
+  "rss_mib": 21
+ },
  "FuzzDF19Inflate": {
   "s": 0.05,
   "cpu": 0.03,
@@ -5797,6 +5809,179 @@
   "cpu": 0.16,
   "rss_mib": 188,
   "disk_mib": 14
+ },
+ "TestDF180Catalog": {
+  "s": 2.08,
+  "cpu": 0.42,
+  "rss_mib": 79
+ },
+ "TestDF180Choose": {
+  "s": 0.04,
+  "cpu": 0.05,
+  "rss_mib": 23
+ },
+ "TestDF180Damage": {
+  "s": 0.84,
+  "cpu": 0.66,
+  "rss_mib": 102
+ },
+ "TestDF180Interrupted": {
+  "s": 3.23,
+  "cpu": 2.76,
+  "rss_mib": 226
+ },
+ "TestDF180Lifecycle": {
+  "s": 2.54,
+  "cpu": 2.15,
+  "rss_mib": 170
+ },
+ "TestDF180Refusals": {
+  "s": 0.13,
+  "cpu": 0.09,
+  "rss_mib": 38
+ },
+ "TestDF181CheckAndMend": {
+  "s": 0.6,
+  "cpu": 0.52,
+  "rss_mib": 78
+ },
+ "TestDF181CheckBodies": {
+  "s": 0.38,
+  "cpu": 0.39,
+  "rss_mib": 69
+ },
+ "TestDF181CheckProtected": {
+  "s": 0.14,
+  "cpu": 0.1,
+  "rss_mib": 34
+ },
+ "TestDF181Differences": {
+  "s": 0.19,
+  "cpu": 0.19,
+  "rss_mib": 31
+ },
+ "TestDF181Prune": {
+  "s": 0.32,
+  "cpu": 0.18,
+  "rss_mib": 47
+ },
+ "TestDF181Record": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 21
+ },
+ "TestDF181Replica": {
+  "s": 1.32,
+  "cpu": 1.02,
+  "rss_mib": 124
+ },
+ "TestDF181SnapshotTransfer": {
+  "s": 1.1,
+  "cpu": 0.91,
+  "rss_mib": 140
+ },
+ "TestDF181StreamBeforeItsRow": {
+  "s": 0.69,
+  "cpu": 0.51,
+  "rss_mib": 39
+ },
+ "TestDF182Base": {
+  "s": 0.23,
+  "cpu": 0.08,
+  "rss_mib": 34
+ },
+ "TestDF182Concurrent": {
+  "s": 0.57,
+  "cpu": 0.44,
+  "rss_mib": 47
+ },
+ "TestDF182Cuts": {
+  "s": 0.21,
+  "cpu": 0.11,
+  "rss_mib": 33
+ },
+ "TestDF182Damage": {
+  "s": 0.23,
+  "cpu": 0.17,
+  "rss_mib": 36
+ },
+ "TestDF182Forms": {
+  "s": 0.06,
+  "cpu": 0.03,
+  "rss_mib": 26
+ },
+ "TestDF182Log": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 21
+ },
+ "TestDF182Model": {
+  "s": 2.51,
+  "cpu": 1.99,
+  "rss_mib": 47
+ },
+ "TestDF182Portable": {
+  "s": 0.29,
+  "cpu": 0.18,
+  "rss_mib": 51
+ },
+ "TestDF182SameID": {
+  "s": 0.08,
+  "cpu": 0.04,
+  "rss_mib": 30
+ },
+ "TestDF182Tiers": {
+  "s": 0.12,
+  "cpu": 0.08,
+  "rss_mib": 32
+ },
+ "TestDF182Transfer": {
+  "s": 0.31,
+  "cpu": 0.23,
+  "rss_mib": 56
+ },
+ "TestDF183Authority": {
+  "s": 0.08,
+  "cpu": 0.07,
+  "rss_mib": 39
+ },
+ "TestDF183CatalogNodesAreProved": {
+  "s": 0.44,
+  "cpu": 0.28,
+  "rss_mib": 76
+ },
+ "TestDF183CatalogTransfer": {
+  "s": 0.67,
+  "cpu": 0.3,
+  "rss_mib": 62
+ },
+ "TestDF183Child": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "TestDF183Crash": {
+  "s": 0,
+  "rss_mib": 149
+ },
+ "TestDF183FailuresKeepOneWriter": {
+  "s": 0.53,
+  "cpu": 0.24,
+  "rss_mib": 48
+ },
+ "TestDF183GroupLifecycle": {
+  "s": 1.24,
+  "cpu": 0.87,
+  "rss_mib": 127
+ },
+ "TestDF183MoveUnderClients": {
+  "s": 1.15,
+  "cpu": 1.84,
+  "rss_mib": 286
+ },
+ "TestDF183SeenTrustsNothingThatChanged": {
+  "s": 2.15,
+  "cpu": 0.04,
+  "rss_mib": 23
  },
  "TestDF18Admission": {
   "s": 0,

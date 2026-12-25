@@ -6,4 +6,5 @@
   DF176_DF177_DF178_DF179_INTEGRATED, all leases released), engine blob 63c6aa212c9b0c1e1787db09a326f83eff832246.
 - Predecessor slot DF179: COMPLETE, released, published at the pin. No recovery needed.
 - Own part READY on engine blob f9283435 (README, raw/). Section 13g4, route /_zeros3/v1/handoff; no format or feature. Costs of new tests: from the gate preparation.
-- Now: DF180 f90d918d, DF181 c1934a4f, DF182 43d7e736 verified READY and released on the pin; integrating (merge order 180, 181, 182; sections 16zk, 16zl, 16zm).
+- Merged, each READY on that pin with its lease released: DF180 f90d918d, DF181 c1934a4f, DF182 43d7e736. Sections 16zk, 16zl, 16zm.
+- Frozen integrated candidate: the commit that has this line. Gates in /tmp/zeros3-validate: fast, then authority, one start each; then report, receipts and publication.
