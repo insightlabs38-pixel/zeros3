@@ -1,0 +1,61 @@
+=== RUN   TestBacklogTierStatus867
+=== RUN   TestBacklogTierStatus867/128
+2026/12/24 08:25:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:25:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=0 packs=2 records=128 bytes=528032
+2026/12/24 08:25:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:25:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=1 packs=2 records=128 bytes=528032
+2026/12/24 08:25:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=2 packs=2 records=128 bytes=528032
+2026/12/24 08:26:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=0 mode=0 loose=33 alloc=1423296 cpu=7.286ms wall=5.028915ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=0 mode=1 loose=33 alloc=1107792 cpu=8.816ms wall=5.462685ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=1 mode=1 loose=33 alloc=1096624 cpu=6.453ms wall=4.136667ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=1 mode=0 loose=33 alloc=1415432 cpu=7.011ms wall=5.292693ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=2 mode=0 loose=33 alloc=1407216 cpu=6.699ms wall=4.128876ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=2 mode=1 loose=33 alloc=1107792 cpu=5.83ms wall=3.982675ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=3 mode=1 loose=33 alloc=1096624 cpu=5.298ms wall=3.494037ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=3 mode=0 loose=33 alloc=1401744 cpu=6.942ms wall=5.17101ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=4 mode=0 loose=33 alloc=1418176 cpu=6.413ms wall=4.47628ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=4 mode=1 loose=33 alloc=1091360 cpu=5.111ms wall=3.397962ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=5 mode=1 loose=33 alloc=1091360 cpu=9.24ms wall=7.544133ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=5 mode=0 loose=33 alloc=1415432 cpu=6.99ms wall=5.586967ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=6 mode=0 loose=33 alloc=1401744 cpu=5.727ms wall=3.823996ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=6 mode=1 loose=33 alloc=1091360 cpu=4.642ms wall=2.966219ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=7 mode=1 loose=33 alloc=1107792 cpu=5.448ms wall=3.812007ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=128 rep=7 mode=0 loose=33 alloc=1407200 cpu=5.137ms wall=3.535319ms
+=== RUN   TestBacklogTierStatus867/1024
+2026/12/24 08:26:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=0 packs=16 records=1024 bytes=4260096
+2026/12/24 08:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=1 packs=16 records=1024 bytes=4260096
+2026/12/24 08:26:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:121: fixture867 tier=2 packs=16 records=1024 bytes=4260096
+2026/12/24 08:26:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:26:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=0 mode=0 loose=257 alloc=11499960 cpu=48.02ms wall=30.928309ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=0 mode=1 loose=257 alloc=8746224 cpu=53.441ms wall=31.140141ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=1 mode=1 loose=257 alloc=8749176 cpu=53.672ms wall=31.472151ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=1 mode=0 loose=257 alloc=11323752 cpu=59.86ms wall=40.716176ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=2 mode=0 loose=257 alloc=11325984 cpu=43.902ms wall=28.301081ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=2 mode=1 loose=257 alloc=8732744 cpu=39.34ms wall=23.947636ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=3 mode=1 loose=257 alloc=8738520 cpu=36.755ms wall=22.645017ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=3 mode=0 loose=257 alloc=11323240 cpu=43.161ms wall=27.342613ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=4 mode=0 loose=257 alloc=11334200 cpu=39.931ms wall=25.448613ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=4 mode=1 loose=257 alloc=8732760 cpu=41.95ms wall=26.302427ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=5 mode=1 loose=257 alloc=8733256 cpu=33.436ms wall=20.573863ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=5 mode=0 loose=257 alloc=11323224 cpu=39.85ms wall=25.024292ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=6 mode=0 loose=257 alloc=11334200 cpu=41.389ms wall=26.554583ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=6 mode=1 loose=257 alloc=8732744 cpu=42.563ms wall=25.53642ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=7 mode=1 loose=257 alloc=8733256 cpu=42.489ms wall=24.630722ms
+    zeros3_backlog_tierstatus867_test.go:190: tierstatus867 count=1024 rep=7 mode=0 loose=257 alloc=11317768 cpu=48.205ms wall=30.923021ms
+--- PASS: TestBacklogTierStatus867 (66.26s)
+    --- PASS: TestBacklogTierStatus867/128 (11.14s)
+    --- PASS: TestBacklogTierStatus867/1024 (55.08s)
+PASS

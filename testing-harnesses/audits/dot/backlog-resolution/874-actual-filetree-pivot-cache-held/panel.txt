@@ -1,0 +1,27 @@
+=== RUN   TestBacklogTreeCache874
+    zeros3_backlog_treecache874_test.go:198: treecache874 native generation=0 levels=1 runs=0 files=4096
+    zeros3_backlog_treecache874_test.go:198: treecache874 native generation=1 levels=1 runs=0 files=4096
+    zeros3_backlog_treecache874_test.go:198: treecache874 native generation=2 levels=1 runs=0 files=4096
+    zeros3_backlog_treecache874_test.go:198: treecache874 native generation=3 levels=1 runs=0 files=4096
+    zeros3_backlog_treecache874_test.go:264: trace874 kind=stable requests=10000 pages=60241 distinct=269 charged_distinct=4985885 actual_exact_wall=49.078413ms
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=stable budget=262144 native_miss=11095 bytes=396967219 lru_miss=6744 bytes=254749565 hint_miss=5441 bytes=221546222 bypass=4368
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=stable budget=1048576 native_miss=1995 bytes=58934057 lru_miss=1371 bytes=34815239 hint_miss=2304 bytes=59615296 bypass=1804
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=stable budget=4194304 native_miss=438 bytes=7914918 lru_miss=272 bytes=5041013 hint_miss=295 bytes=5374815 bypass=41
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=stable budget=33554432 native_miss=269 bytes=4985885 lru_miss=269 bytes=4985885 hint_miss=269 bytes=4985885 bypass=0
+    zeros3_backlog_treecache874_test.go:264: trace874 kind=shift requests=10000 pages=60225 distinct=269 charged_distinct=4985885 actual_exact_wall=50.390368ms
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=shift budget=262144 native_miss=10334 bytes=354260665 lru_miss=6290 bytes=243461430 hint_miss=5239 bytes=214881850 bypass=3393
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=shift budget=1048576 native_miss=1997 bytes=57535996 lru_miss=1383 bytes=34868456 hint_miss=2385 bytes=58579584 bypass=1885
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=shift budget=4194304 native_miss=441 bytes=7946022 lru_miss=272 bytes=5041013 hint_miss=294 bytes=5383370 bypass=41
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=shift budget=33554432 native_miss=269 bytes=4985885 lru_miss=269 bytes=4985885 hint_miss=269 bytes=4985885 bypass=0
+    zeros3_backlog_treecache874_test.go:264: trace874 kind=uniform requests=10000 pages=60414 distinct=317 charged_distinct=5391783 actual_exact_wall=81.938642ms
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=uniform budget=262144 native_miss=18781 bytes=745764743 lru_miss=17166 bytes=665983348 hint_miss=22181 bytes=716456867 bypass=20739
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=uniform budget=1048576 native_miss=9453 bytes=275102676 lru_miss=6668 bytes=174660033 hint_miss=11755 bytes=253209734 bypass=11248
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=uniform budget=4194304 native_miss=1763 bytes=30397499 lru_miss=478 bytes=7372689 hint_miss=597 bytes=9278633 bypass=181
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=uniform budget=33554432 native_miss=317 bytes=5391783 lru_miss=317 bytes=5391783 hint_miss=317 bytes=5391783 bypass=0
+    zeros3_backlog_treecache874_test.go:264: trace874 kind=scan-mix requests=10000 pages=60918 distinct=268 charged_distinct=4622774 actual_exact_wall=107.967584ms
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=scan-mix budget=262144 native_miss=9536 bytes=221966112 lru_miss=5670 bytes=136805390 hint_miss=14947 bytes=362276197 bypass=14470
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=scan-mix budget=1048576 native_miss=910 bytes=14263867 lru_miss=532 bytes=9403458 hint_miss=3374 bytes=84680795 bypass=3180
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=scan-mix budget=4194304 native_miss=375 bytes=6615511 lru_miss=268 bytes=4622774 hint_miss=268 bytes=4622774 bypass=0
+    zeros3_backlog_treecache874_test.go:272: cache874 kind=scan-mix budget=33554432 native_miss=268 bytes=4622774 lru_miss=268 bytes=4622774 hint_miss=268 bytes=4622774 bypass=0
+--- PASS: TestBacklogTreeCache874 (2.03s)
+PASS

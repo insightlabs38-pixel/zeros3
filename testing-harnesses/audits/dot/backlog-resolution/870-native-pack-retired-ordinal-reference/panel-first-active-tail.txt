@@ -1,0 +1,12 @@
+=== RUN   TestBacklogPackEpochs870
+    zeros3_backlog_packepochs870_test.go:32: epoch870 step=1 slots=2 cap=2 gone=0 gone_strings=0 live_strings=484 nominal_slot_bytes=256 live_sealed=2 live_records=27 live_pack_bytes=103077 locator_levels=2 bitmap_bytes=0 heap=7638232
+    zeros3_backlog_packepochs870_test.go:96: retirement870 step=1 retired=0 gross=0
+    zeros3_backlog_packepochs870_test.go:32: epoch870 step=32 slots=34 cap=34 gone=31 gone_strings=7502 live_strings=636 nominal_slot_bytes=4352 live_sealed=2 live_records=35 live_pack_bytes=105613 locator_levels=3 bitmap_bytes=8 heap=7756936
+    zeros3_backlog_packepochs870_test.go:96: retirement870 step=32 retired=31 gross=2234790
+    zeros3_backlog_packepochs870_test.go:32: epoch870 step=64 slots=66 cap=66 gone=63 gone_strings=15246 live_strings=636 nominal_slot_bytes=8448 live_sealed=2 live_records=35 live_pack_bytes=105613 locator_levels=2 bitmap_bytes=16 heap=7899976
+    zeros3_backlog_packepochs870_test.go:96: retirement870 step=64 retired=63 gross=4546934
+    zeros3_backlog_packepochs870_test.go:32: epoch870 step=128 slots=130 cap=130 gone=127 gone_strings=30734 live_strings=636 nominal_slot_bytes=16640 live_sealed=2 live_records=35 live_pack_bytes=105613 locator_levels=4 bitmap_bytes=24 heap=8257808
+    zeros3_backlog_packepochs870_test.go:96: retirement870 step=128 retired=127 gross=9171171
+    zeros3_backlog_packepochs870_test.go:155: physical totals changed 2 3 35 43 105613 108229
+--- FAIL: TestBacklogPackEpochs870 (8.75s)
+FAIL

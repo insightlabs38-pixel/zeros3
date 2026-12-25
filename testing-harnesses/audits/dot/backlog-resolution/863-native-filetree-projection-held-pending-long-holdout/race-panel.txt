@@ -1,0 +1,23 @@
+=== RUN   TestBacklogFTProjection863
+    zeros3_backlog_ftprojection863_test.go:366: edges863 fixture=Qwen-base nodes=1 bytes=7661 block_edges=165 woven_rows=0
+    zeros3_backlog_ftprojection863_test.go:366: edges863 timing fixture=Qwen-base rep=0 mode=0 loops=1 rows=165 alloc=32808 cpu=215µs wall=217.428µs
+    zeros3_backlog_ftprojection863_test.go:366: edges863 timing fixture=Qwen-base rep=0 mode=1 loops=1 rows=165 alloc=21520 cpu=160µs wall=162.686µs
+    zeros3_backlog_ftprojection863_test.go:366: ordinary863 timing fixture=Qwen-base rep=0 mode=0 loops=1 rows=168 alloc=11336 cpu=124µs wall=123.317µs
+    zeros3_backlog_ftprojection863_test.go:366: ordinary863 timing fixture=Qwen-base rep=0 mode=1 loops=1 rows=168 alloc=11336 cpu=161µs wall=163.377µs
+    zeros3_backlog_ftprojection863_test.go:374: edges863 fixture=Qwen-rank8 nodes=4 bytes=54545 block_edges=1360 woven_rows=40
+    zeros3_backlog_ftprojection863_test.go:374: edges863 timing fixture=Qwen-rank8 rep=0 mode=0 loops=1 rows=1363 alloc=338416 cpu=1.335ms wall=1.333706ms
+    zeros3_backlog_ftprojection863_test.go:374: edges863 timing fixture=Qwen-rank8 rep=0 mode=1 loops=1 rows=1363 alloc=241392 cpu=870µs wall=870.846µs
+    zeros3_backlog_ftprojection863_test.go:374: ordinary863 timing fixture=Qwen-rank8 rep=0 mode=0 loops=1 rows=68 alloc=97296 cpu=582µs wall=583.452µs
+    zeros3_backlog_ftprojection863_test.go:374: ordinary863 timing fixture=Qwen-rank8 rep=0 mode=1 loops=1 rows=68 alloc=97296 cpu=1.851ms wall=1.009756ms
+    zeros3_backlog_ftprojection863_test.go:374: edges863 fixture=Qwen-rank16 nodes=13 bytes=109371 block_edges=2719 woven_rows=80
+    zeros3_backlog_ftprojection863_test.go:374: edges863 timing fixture=Qwen-rank16 rep=0 mode=0 loops=1 rows=2731 alloc=697456 cpu=2.964ms wall=2.968715ms
+    zeros3_backlog_ftprojection863_test.go:374: edges863 timing fixture=Qwen-rank16 rep=0 mode=1 loops=1 rows=2731 alloc=502904 cpu=2.027ms wall=2.033142ms
+    zeros3_backlog_ftprojection863_test.go:374: ordinary863 timing fixture=Qwen-rank16 rep=0 mode=0 loops=1 rows=141 alloc=195440 cpu=1.213ms wall=1.215567ms
+    zeros3_backlog_ftprojection863_test.go:374: ordinary863 timing fixture=Qwen-rank16 rep=0 mode=1 loops=1 rows=141 alloc=195440 cpu=1.101ms wall=1.105581ms
+    zeros3_backlog_ftprojection863_test.go:402: edges863 fixture=real-ELF-mixed-small-files nodes=4 bytes=36095 block_edges=307 woven_rows=0
+    zeros3_backlog_ftprojection863_test.go:402: edges863 timing fixture=real-ELF-mixed-small-files rep=0 mode=0 loops=1 rows=310 alloc=107184 cpu=1.271ms wall=1.244511ms
+    zeros3_backlog_ftprojection863_test.go:402: edges863 timing fixture=real-ELF-mixed-small-files rep=0 mode=1 loops=1 rows=310 alloc=34880 cpu=625µs wall=624.804µs
+    zeros3_backlog_ftprojection863_test.go:402: ordinary863 timing fixture=real-ELF-mixed-small-files rep=0 mode=0 loops=1 rows=1156 alloc=72592 cpu=995µs wall=843.525µs
+    zeros3_backlog_ftprojection863_test.go:402: ordinary863 timing fixture=real-ELF-mixed-small-files rep=0 mode=1 loops=1 rows=1156 alloc=72592 cpu=948µs wall=948.944µs
+--- PASS: TestBacklogFTProjection863 (4.86s)
+PASS

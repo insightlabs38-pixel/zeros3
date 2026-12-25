@@ -1,0 +1,27 @@
+=== RUN   TestBacklogPackGeometry871
+=== RUN   TestBacklogPackGeometry871/64
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=64 native_rows=1536 step=0 width=39 stock_index=79872 modeled_index=59928 stock_lookup=46.64µs candidate_lookup=400.104µs
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=64 native_rows=1536 step=64 width=35 stock_index=79872 modeled_index=53976 stock_lookup=52.96µs candidate_lookup=8.198972ms
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=64 native_rows=1536 step=256 width=35 stock_index=79872 modeled_index=53832 stock_lookup=53.421µs candidate_lookup=27.238465ms
+    zeros3_backlog_packgeom871_test.go:208: summary871 size=64 packs=1 records=1536 file_bytes=291920 original_index=79872 compact_fixed=59928 restart64=53976 restart256=53832 max_width=39
+=== RUN   TestBacklogPackGeometry871/512
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=512 native_rows=1536 step=0 width=40 stock_index=79872 modeled_index=61464 stock_lookup=46.55µs candidate_lookup=450.901µs
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=512 native_rows=1536 step=64 width=36 stock_index=79872 modeled_index=55512 stock_lookup=51.638µs candidate_lookup=8.292573ms
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=512 native_rows=1536 step=256 width=36 stock_index=79872 modeled_index=55368 stock_lookup=132.91µs candidate_lookup=37.367906ms
+    zeros3_backlog_packgeom871_test.go:208: summary871 size=512 packs=1 records=1536 file_bytes=521808 original_index=79872 compact_fixed=61464 restart64=55512 restart256=55368 max_width=40
+=== RUN   TestBacklogPackGeometry871/4096
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=4096 native_rows=1536 step=0 width=41 stock_index=79872 modeled_index=63000 stock_lookup=42.043µs candidate_lookup=394.045µs
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=4096 native_rows=1536 step=64 width=37 stock_index=79872 modeled_index=57048 stock_lookup=51.058µs candidate_lookup=7.804915ms
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=4096 native_rows=1536 step=256 width=37 stock_index=79872 modeled_index=56904 stock_lookup=52.339µs candidate_lookup=35.316546ms
+    zeros3_backlog_packgeom871_test.go:208: summary871 size=4096 packs=1 records=1536 file_bytes=2356816 original_index=79872 compact_fixed=63000 restart64=57048 restart256=56904 max_width=41
+=== RUN   TestBacklogPackGeometry871/65536
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=65536 native_rows=481 step=0 width=42 stock_index=25012 modeled_index=20226 stock_lookup=49.285µs candidate_lookup=690.903µs
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=65536 native_rows=481 step=64 width=38 stock_index=25012 modeled_index=18366 stock_lookup=50.166µs candidate_lookup=7.2193ms
+    zeros3_backlog_packgeom871_test.go:202: packgeom871 size=65536 native_rows=481 step=256 width=38 stock_index=25012 modeled_index=18318 stock_lookup=72.64µs candidate_lookup=34.995867ms
+    zeros3_backlog_packgeom871_test.go:208: summary871 size=65536 packs=1 records=481 file_bytes=8294616 original_index=25012 compact_fixed=20226 restart64=18366 restart256=18318 max_width=42
+--- PASS: TestBacklogPackGeometry871 (5.09s)
+    --- PASS: TestBacklogPackGeometry871/64 (0.73s)
+    --- PASS: TestBacklogPackGeometry871/512 (2.01s)
+    --- PASS: TestBacklogPackGeometry871/4096 (1.95s)
+    --- PASS: TestBacklogPackGeometry871/65536 (0.39s)
+PASS

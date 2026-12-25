@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59141,6 +59141,9 @@
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
++		if !opt.Placement && !opt.RecompressRaw && !opt.Compress && opt.Layout == layoutDigest {
++			return s.maintFitSpace(selectMaintRewriteBytesBounded(sel, opt.MaxRewriteBytes, rep), rep)
++		}
+ 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+@@ -60512,17 +60515,7 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
+-	slices.SortStableFunc(packs, func(a, b packUsage) int {
+-		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+-			return n
+-		}
+-		ax := float64(a.benefit()) / float64(max(1, a.Size))
+-		bx := float64(b.benefit()) / float64(max(1, b.Size))
+-		if n := cmp.Compare(bx, ax); n != 0 {
+-			return n
+-		}
+-		return cmp.Compare(b.benefit(), a.benefit())
+-	})
++	slices.SortStableFunc(packs, compareMaintRewrite)
+ 	selected := packs[:0]
+ 	for _, p := range packs {
+ 		if p.fullyDead() {
+@@ -60537,6 +60530,107 @@
+ 		}
+ 		selected = append(selected, p)
+ 	}
++	return selected
++}
++
++func compareMaintRewrite(a, b packUsage) int {
++	if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
++		return n
++	}
++	ax := float64(a.benefit()) / float64(max(1, a.Size))
++	bx := float64(b.benefit()) / float64(max(1, b.Size))
++	if n := cmp.Compare(bx, ax); n != 0 {
++		return n
++	}
++	return cmp.Compare(b.benefit(), a.benefit())
++}
++
++// selectMaintRewriteBytesBounded improves the small ordinary local raw-pack
++// case without spending more estimated staging space than ratio-greedy.
++// Larger or grouped inputs keep the existing selection. Fully dead sources
++// are still free to select, and ties deliberately use the original choice.
++func selectMaintRewriteBytesBounded(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
++	stock := func() []packUsage { return selectMaintRewriteBytes(packs, budget, rep) }
++	if len(packs) < 2 || len(packs) > 24 || budget <= 0 || rep.RewriteSourceBytes != 0 {
++		return stock()
++	}
++	for _, p := range packs {
++		if p.tier != tierHot || p.join || p.mergeOnly || p.optional || p.ref ||
++			p.Size <= 0 || p.Size > 1<<40 || p.benefit() < 0 || p.benefit() > p.Size ||
++			p.LiveBytes < 0 || p.LiveBytes > p.Size || p.overhead < 0 || p.overhead > p.Size ||
++			p.LiveRecords < 0 || int64(p.LiveRecords) > p.Size/packRecordBytesMin+1 ||
++			!p.fullyDead() && !p.partiallyDead() {
++			return stock()
++		}
++	}
++	slices.SortStableFunc(packs, compareMaintRewrite)
++	stage := func(p packUsage) int64 {
++		return p.LiveBytes + p.overhead + int64(p.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
++	}
++	var greedyCost, greedyGain, greedyStage, totalCost int64
++	for _, p := range packs {
++		if p.fullyDead() {
++			continue
++		}
++		totalCost += p.Size
++		if p.Size <= budget-greedyCost {
++			greedyCost += p.Size
++			greedyGain += p.benefit()
++			greedyStage += stage(p)
++		}
++	}
++	if totalCost <= budget {
++		return stock()
++	}
++	type point struct {
++		cost, gain, stage int64
++		mask              uint32
++	}
++	frontier := []point{{}}
++	const maxPoints = 4096
++	for i, p := range packs {
++		if p.fullyDead() || p.Size > budget {
++			continue
++		}
++		next := make([]point, 0, 2*len(frontier))
++		next = append(next, frontier...)
++		for _, v := range frontier {
++			if p.Size <= budget-v.cost {
++				next = append(next, point{v.cost + p.Size, v.gain + p.benefit(), v.stage + stage(p), v.mask | uint32(1)<<i})
++			}
++		}
++		slices.SortFunc(next, func(a, b point) int {
++			return cmp.Or(cmp.Compare(a.cost, b.cost), cmp.Compare(b.gain, a.gain), cmp.Compare(a.stage, b.stage), cmp.Compare(a.mask, b.mask))
++		})
++		frontier = next[:0]
++		best := int64(-1)
++		for _, v := range next {
++			if v.gain > best {
++				frontier = append(frontier, v)
++				best = v.gain
++			}
++		}
++		if len(frontier) > maxPoints {
++			return stock()
++		}
++	}
++	best := frontier[len(frontier)-1]
++	if best.gain <= greedyGain || best.stage > greedyStage {
++		return stock()
++	}
++	selected := packs[:0]
++	for i, p := range packs {
++		if p.fullyDead() {
++			rep.DeadSourceBytes += p.Size
++		} else if best.mask&(uint32(1)<<i) != 0 {
++			rep.RewriteSourceBytes += p.Size
++		} else {
++			rep.PacksDeferred++
++			rep.DeferredSourceBytes += p.Size
++			continue
++		}
++		selected = append(selected, p)
++	}
+ 	return selected
+ }
+ 

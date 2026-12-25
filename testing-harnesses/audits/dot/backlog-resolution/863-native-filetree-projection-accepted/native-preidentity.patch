@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -190647,6 +190647,13 @@
+ 
+ // parseFTNode validates every property readers rely on. The node keeps b.
+ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
++	return parseFTNodeProjected(b, level, nil)
++}
++
++// parseFTNodeProjected is the one validating reader for decoded nodes and
++// reachability edges. A projection only retains children and chunk edges;
++// the ordinary decoded-node path owns every key and keeps the values in b.
++func parseFTNodeProjected(b []byte, level uint8, edges *volParsed) (*ftNode, error) {
+ 	bad := func(why string) (*ftNode, error) { return nil, fmt.Errorf("%w: %s", errFileTreeNode, why) }
+ 	if len(b) < ftNodeHeader || len(b) > cdcMaxChunkSize || string(b[:4]) != ftNodeMagic || b[4] != level || b[5]|b[6]|b[7] != 0 {
+ 		return bad("header")
+@@ -190657,25 +190664,32 @@
+ 	if count == 0 || count > len(r.b)/3 {
+ 		return bad("entry count")
+ 	}
+-	n := &ftNode{level: int(level), keys: make([]string, count)}
++	var n *ftNode
++	var kids []volRef
+ 	if inner {
+-		n.kids = make([]volRef, count)
+-	} else {
+-		n.vals = make([][]byte, count)
++		kids = make([]volRef, count)
++	}
++	if edges == nil {
++		n = &ftNode{level: int(level), keys: make([]string, count), kids: kids}
++		if !inner {
++			n.vals = make([][]byte, count)
++		}
+ 	}
+-	var key []byte
+-	prev := ""
++	var prev []byte
+ 	for i := range count {
+-		s := int(r.uint(uint64(len(prev))))
++		p := int(r.uint(uint64(len(prev))))
+ 		f := r.take(int(r.uint(9 + ftMaxName)))
+-		if r.bad || len(f) == 0 || s < len(prev) && f[0] <= prev[s] {
+-			return bad("key order") // the first differing byte must be greater; equal would share more
++		if r.bad || len(f) == 0 || p < len(prev) && f[0] <= prev[p] {
++			return bad("key order") // first differing byte must be greater; equal would share more
++		}
++		prev = append(prev[:p], f...)
++		var key string
++		if n != nil {
++			n.keys[i] = string(prev)
++			key = n.keys[i]
+ 		}
+-		key = append(append(key[:0], prev[:s]...), f...)
+-		n.keys[i] = string(key)
+-		prev = n.keys[i]
+ 		if inner {
+-			c := &n.kids[i]
++			c := &kids[i]
+ 			copy(c.sum[:], r.take(32))
+ 			c.n, c.level = uint32(r.uint(cdcMaxChunkSize)), level-1
+ 			if r.bad || c.n <= ftNodeHeader || len(prev) < 9 {
+@@ -190693,35 +190707,39 @@
+ 		if v == 0 {
+ 			return bad("value")
+ 		}
+-		n.vals[i] = r.take(int(v - 1))
++		data := r.take(int(v - 1))
+ 		if r.bad {
+ 			return bad("value")
+ 		}
+-		if err := ftCheckRow(prev, n.vals[i]); err != nil {
++		if n != nil {
++			n.vals[i] = data
++		} else {
++			key = string(prev)
++		}
++		if edges != nil && len(key) >= 9 && ftKeyIno(key) >= ftRootIno && key[8] == ftKindExtent {
++			e, err := ftDecodeExtent(key, data)
++			if err != nil {
++				return nil, err
++			}
++			e.chunks(func(sum [32]byte, n int64) { edges.blocks = append(edges.blocks, chunkSum{sum, n}) })
++		} else if err := ftCheckRow(key, data); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+ 	if len(r.b) != 0 || r.bad {
+ 		return bad("trailing bytes")
+ 	}
++	if edges != nil {
++		edges.nodes = kids
++		return nil, nil
++	}
+ 	return n.charge(), nil
+ }
+ 
+ // ftParseEdges lists what a node names, for reachability.
+ func ftParseEdges(b []byte, level uint8) (p volParsed, err error) {
+-	n, err := parseFTNode(b, level)
+-	if err != nil {
+-		return p, err
+-	}
+-	p.nodes = n.kids
+-	for i, v := range n.vals {
+-		if k := n.keys[i]; len(v) > 0 && k[8] == ftKindExtent && v[0] != ftInline {
+-			e, err := ftDecodeExtent(k, v)
+-			if err != nil {
+-				return p, err
+-			}
+-			e.chunks(func(sum [32]byte, n int64) { p.blocks = append(p.blocks, chunkSum{sum, n}) })
+-		}
++	if _, err := parseFTNodeProjected(b, level, &p); err != nil {
++		return volParsed{}, err
+ 	}
+ 	return p, nil
+ }
