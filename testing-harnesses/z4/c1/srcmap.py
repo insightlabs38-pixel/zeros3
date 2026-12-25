@@ -114,6 +114,7 @@ ents = [
  ("Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)", "// 16zp. Budgets"),
  ("Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)", "// 16zq. Transactions"),
  ("Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)", "// 16zr. Restore"),
+ ("File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)", "// 16zs. File trees"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

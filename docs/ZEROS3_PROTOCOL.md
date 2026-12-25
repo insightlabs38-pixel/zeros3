@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 2, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true,
+  "ranges": 1, "tree_objects": true, "tree_api": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1029,6 +1029,56 @@ after `last_sequence` again, in order, and has lost nothing. Otherwise somebody 
 Errors: `NoSuchVolume`, `NoSuchHandle` (404), `VolumeBusy`, `VolumeConflict`,
 `ReadOnlyHandle` (409), `InvalidRange` (416), `InvalidArgument` (400), `SessionFailed`,
 `VolumeLogDamaged` (500), `TooManyHandles`, `SlowDown` (503), `InsufficientStorage` (507).
+
+## Tree endpoints
+
+A server that advertises `tree_api` takes changes of file trees (see [ARCHITECTURE.md](./ARCHITECTURE.md#file-trees)) while it runs.
+All paths start with `/_zeros3/v1/tree/`; requests are signed as usual. An unknown parameter or field is refused, never ignored.
+
+| Request | Meaning |
+|---|---|
+| `GET list`, `GET show?tree=[&generation=]`, `GET generations?tree=` | committed state |
+| `GET stat?tree=[&generation=][&path=]` | one path: `inode`, `type`, `mode`, `links`, `uid`, `gid`, `size`, `mtime`, `target`, `device` |
+| `GET ls?tree=[&generation=][&path=][&after=][&limit=]` | `entries` of a directory in the byte order of their names; with `more`, go on with `after` the last name and the `generation` of the answer |
+| `POST apply?tree=[&create=1][&expect=[&commitment=]][&keep=][&deflate=1]` | the body, a batch, becomes one generation |
+| `POST create`, `POST fork?tree=[&generation=]` | a new tree, empty or sharing everything with that generation |
+| `POST retain?tree=&keep=`, `DELETE delete?tree=[&generation=]` | old generations, or the tree |
+
+Content is read under S3 names ([below](#reading-a-generation-of-a-file-tree)).
+
+**Batches.** The body is a sequence of JSON objects, at most 64 MiB as sent; with `deflate=1` it is a raw DEFLATE stream (RFC 1951).
+The operations take effect in order, and all of them or none. Each names a `path` from the top of the tree; `..` is refused and symbolic links are not followed.
+
+| `op` | Fields |
+|---|---|
+| `mkdir` | `mode`; with `all` missing parents too, and an existing directory is no error |
+| `put` | the whole content of a file, made if missing: bytes at `offset`, then its `size` (without one: where the bytes end), then `mode`, `uid`, `gid`, `mtime`, each if given |
+| `write`, `append` | bytes at `offset`, or at the end; `mode` only for a file that is made |
+| `truncate` `size`, `punch` `offset` `length` | cut or lengthen; make a hole |
+| `rename`, `link`, `clone` | `to`; as rename(2), link(2), and a copy that shares the chunks |
+| `symlink` | `target` |
+| `remove` | with `all` everything below, and a missing path is no error |
+| `setattr` | `mode`, `uid`, `gid`, `mtime` |
+| `mknod` | `type`: `fifo`, `socket`, `character device` or `block device`; `mode`; `device`, the number as stat(2) gives it |
+| `setxattr`, `removexattr` | `name`, and the value as `text` or `data` |
+
+`mode` is octal text. `mtime` is RFC 3339, or `@SECONDS.NANOSECONDS` with nine digits, which are added to the seconds also before 1970. Names that are not UTF-8 go as `path_base64`, `to_base64`,
+`target_base64` and `name_base64` instead. Files a batch makes belong to the user the server runs as, unless `uid` and `gid` say otherwise.
+
+**Content.** Bytes are `text`, `data` (base64) or `chunks`: a list of `{"sha256", "length"}` for a chunk the store has, of at most
+`max_chunk_bytes`, and `{"length"}` for a hole. Cut by CDC v1 ([ARCHITECTURE.md](./ARCHITECTURE.md)), a file shares its chunks with equal objects;
+`"open": true` marks a last chunk that no cut ended, which a later append may then join. What a file already has at the same place stays as it is.
+Before anything changes the server looks for every chunk named. If it lacks some it answers `{"status": "missing", "missing": [{"sha256", "length"}...]}`,
+at most 10 000 of them: send those (bulk upload or `PUT chunks`), then the same batch again. A chunk that nothing names yet can be collected in between, so a client must be ready to be asked twice.
+
+**Answers.** `{"status": "committed", "root", "operations", "generations_deleted"}`, durable; `unchanged` if there was nothing to do. With `expect` the head must be
+that generation, and that very one with `commitment`, or `VolumeConflict`; without it batches of several clients follow each other. `create=1` makes the batch
+generation 1 of a new tree whose ID, a UUID, the client chooses. `keep=N` then deletes all but the newest N generations, except those in use.
+An answer that is lost says nothing; a client that must know uses `expect` and looks at the head.
+
+Errors: `NoSuchTree`, `NoSuchPath`, `NoSuchAttribute` (404), `VolumeConflict`, `VolumeBusy` (a mount or a long writer has the tree), `PathExists`,
+`DirectoryNotEmpty` (409), `NotADirectory`, `IsADirectory`, `IsASymbolicLink`, `IsASpecialFile`, `InvalidArgument` (400), `SlowDown` (503), `InsufficientStorage` (507). The message names the operation by its number.
+The API is not served below an owner's prefix.
 
 ## Composing an object
 

@@ -103264,6 +103264,9 @@ func tarSparse(tw *tar.Writer, w io.Writer, h *tar.Header, extents func(func(vie
 	recs := map[string]string{"GNU.sparse.major": "1", "GNU.sparse.minor": "0", "GNU.sparse.name": name,
 		"GNU.sparse.realsize": strconv.FormatInt(size, 10),
 		"mtime":               fmt.Sprintf("%d.%09d", mod.Unix(), mod.Nanosecond())}
+	if sec, nsec := mod.Unix(), mod.Nanosecond(); sec < 0 && nsec > 0 { // the record is one decimal number: before 1970 the fraction counts down
+		recs["mtime"] = fmt.Sprintf("-%d.%09d", -(sec + 1), 1e9-nsec)
+	}
 	maps.Copy(recs, h.PAXRecords)
 	for k, id := range map[string]int{"uid": h.Uid, "gid": h.Gid} {
 		if id > 0o7777777 {
@@ -205962,7 +205965,7 @@ func (t *FileTree) mapChunks(f *ftOpenFile, name string, ps []FileTreePiece, off
 	f.in.touch()
 	f.changed = true
 	t.st.s.vols.mu.Lock()
-	t.capSums = append(slices.Clip(t.capSums), sums...) // until a flush lists them with the rest
+	t.capSums = append(t.capSums, sums...) // until a flush lists them with the rest; captures copy it
 	t.st.s.vols.mu.Unlock()
 	return end - off, t.sized(f, max(f.in.size, end))
 }

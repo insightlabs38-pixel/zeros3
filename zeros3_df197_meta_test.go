@@ -177,6 +177,7 @@ func df197Special(t *testing.T, dir string, rng *rand.Rand) {
 		mustOK(t, syscall.Setxattr(at(x.path), x.name, x.value, 0))
 	}
 	mustOK(t, os.Chtimes(at("whiteout"), time.Unix(5, 6), time.Unix(5, 6)))
+	mustOK(t, os.Chtimes(at("ping"), time.Unix(-7, 250), time.Unix(-7, 250)))
 }
 
 func df197States(t *testing.T, s *Store, id string, gen uint64, dir string) {
@@ -330,6 +331,9 @@ func TestDF197Meta(t *testing.T) {
 		want := maps.Clone(owned)
 		delete(want, "sock")
 		want.same(t, "tar", df197HostMeta(t, to))
+		if fi, err := os.Stat(filepath.Join(to, "ping")); err != nil || !fi.ModTime().Equal(time.Unix(-7, 250)) { // a sparse member
+			t.Fatal(fi.ModTime(), err)
+		}
 	}
 	mustOK(t, rd.Close())
 	if py, err := exec.LookPath("python3"); err == nil {
