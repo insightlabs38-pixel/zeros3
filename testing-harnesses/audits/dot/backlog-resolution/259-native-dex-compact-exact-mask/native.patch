@@ -1,0 +1,224 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191676    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "4ab9e614635781516a9803757bdb29ebf50f69f3303fec754c4a4f1e6cecaf3c"
+ 
+ // END rgProducerSource
+ 
+@@ -183445,6 +183445,8 @@
+ 	r       io.ReaderAt
+ 	spans   []repIXviewSpan
+ 	patches []repIXPatch
++	compact []repDXPackedMask
++	palette []repDXMaskPattern
+ 	size    int64
+ }
+ 
+@@ -183511,17 +183513,32 @@
+ 		if got != len(dst) {
+ 			return n + got, io.ErrUnexpectedEOF
+ 		}
+-		j := sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
+-		for ; j < len(v.patches) && v.patches[j].Off < file+take; j++ {
+-			p := &v.patches[j]
+-			a, z := p.Off, p.Off+int64(p.Len)
+-			if a < file {
+-				a = file
+-			}
+-			if z > file+take {
+-				z = file + take
++		if v.compact == nil {
++			j := sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++			for ; j < len(v.patches) && v.patches[j].Off < file+take; j++ {
++				p := &v.patches[j]
++				a, z := p.Off, p.Off+int64(p.Len)
++				if a < file {
++					a = file
++				}
++				if z > file+take {
++					z = file + take
++				}
++				copy(dst[a-file:z-file], p.Bytes[a-p.Off:z-p.Off])
++			}
++		} else {
++			j := sort.Search(len(v.compact), func(j int) bool { return int64(v.compact[j].off)+int64(v.palette[v.compact[j].code].n) > file })
++			for ; j < len(v.compact) && int64(v.compact[j].off) < file+take; j++ {
++				p := repDXUnpackMask(v.compact[j], v.palette)
++				a, z := p.Off, p.Off+int64(p.Len)
++				if a < file {
++					a = file
++				}
++				if z > file+take {
++					z = file + take
++				}
++				copy(dst[a-file:z-file], p.Bytes[a-p.Off:z-p.Off])
+ 			}
+-			copy(dst[a-file:z-file], p.Bytes[a-p.Off:z-p.Off])
+ 		}
+ 		n += int(take)
+ 		off += take
+@@ -183532,6 +183549,83 @@
+ 	return n, nil
+ }
+ 
++// A DEX field is at a 32-bit file offset. The byte pattern is exact, not a predictor.
++type repDXMaskPattern struct {
++	b [5]byte
++	n uint8
++}
++type repDXPackedMask struct {
++	off  uint32
++	code uint8
++}
++
++func repDXUnpackMask(p repDXPackedMask, palette []repDXMaskPattern) repIXPatch {
++	x := palette[p.code]
++	return repIXPatch{Off: int64(p.off), Bytes: x.b, Len: x.n}
++}
++func repDXFixedMaskPalette() []repDXMaskPattern {
++	p := make([]repDXMaskPattern, 20)
++	for n := 1; n <= 5; n++ {
++		for k := 0; k < 4; k++ {
++			var b [5]byte
++			if k >= 2 {
++				for i := 0; i < n-1; i++ {
++					b[i] = 0x80
++				}
++			}
++			if k&1 != 0 {
++				b[0] |= 1
++			}
++			p[(n-1)*4+k] = repDXMaskPattern{b, uint8(n)}
++		}
++	}
++	return p
++}
++func repDXMaskCode(p []repDXMaskPattern, b [5]byte, n uint8) (uint8, bool) {
++	if n == 0 || n > 5 {
++		return 0, false
++	}
++	var k uint8
++	switch b[0] {
++	case 0:
++		k = 0
++	case 1:
++		k = 1
++	case 0x80:
++		k = 2
++	case 0x81:
++		k = 3
++	default:
++		return 0, false
++	}
++	code := 4*(n-1) + k
++	return code, p[code] == (repDXMaskPattern{b, n})
++}
++
++func repDXCompactWindowView(r io.ReaderAt, size int64, excised []repIXSpan, patches []repDXPackedMask, palette []repDXMaskPattern) (*repIXWindowView, error) {
++	if len(patches) > 4<<20 {
++		return nil, repIXbad("masked view limits")
++	}
++	v, err := repIXNewWindowView(r, size, excised, nil)
++	if err != nil {
++		return nil, err
++	}
++	v.compact, v.palette = patches, palette
++	sort.SliceStable(v.compact, func(i, j int) bool { return v.compact[i].off < v.compact[j].off })
++	end := int64(0)
++	for _, packed := range v.compact {
++		if int(packed.code) >= len(palette) {
++			return nil, repIXbad("mask geometry")
++		}
++		p := repDXUnpackMask(packed, palette)
++		if p.Len == 0 || p.Len > 5 || p.Off < end || p.Off > size || int64(p.Len) > size-p.Off {
++			return nil, repIXbad("mask geometry")
++		}
++		end = p.Off + int64(p.Len)
++	}
++	return v, nil
++}
++
+ // Port source: zeros3-z3/idxref/window.go
+ // FNVRange hashes a range in bounded windows, identical to FNV64 over its bytes.
+ func repIXFNVRange(r io.ReaderAt, start, end int64, scratch []byte) (uint64, error) {
+@@ -184959,26 +185053,54 @@
+ 	}
+ 	// masked payload and per-slot reference bytes
+ 	mOff, mLen := f.mapSpan()
+-	patches := make([]repIXPatch, slotCount)
++	var patches []repIXPatch
++	var compact []repDXPackedMask
++	var palette []repDXMaskPattern
++	if slotCount >= 65536 && f.Size >= 0 && uint64(f.Size) <= math.MaxUint32 {
++		compact = make([]repDXPackedMask, slotCount)
++		palette = repDXFixedMaskPalette()
++	} else {
++		patches = make([]repIXPatch, slotCount)
++	}
+ 	patchIndex := 0
+ 	if _, err := repDXwalkAtVisit(f, r, repDXWalkOpts{Offsets: true, Debug: true}, func(s repDXSlot) error {
+-		if patchIndex >= len(patches) {
++		if patchIndex >= slotCount {
+ 			return repDXbad("source changed during analysis")
+ 		}
+ 		var b [5]byte
+ 		local := s
+ 		local.Off = 0
+ 		repDXMaskSlot(b[:s.Len], &local)
++		if compact != nil {
++			code, ok := repDXMaskCode(palette, b, s.Len)
++			if ok && s.Off >= 0 && uint64(s.Off) <= math.MaxUint32 {
++				compact[patchIndex] = repDXPackedMask{uint32(s.Off), code}
++				patchIndex++
++				return nil
++			}
++			// Preserve the exact prefix and continue this same observed pass in the wide form.
++			patches = make([]repIXPatch, slotCount)
++			for i := 0; i < patchIndex; i++ {
++				patches[i] = repDXUnpackMask(compact[i], palette)
++			}
++			compact, palette = nil, nil
++		}
+ 		patches[patchIndex] = repIXPatch{Off: s.Off, Len: s.Len, Bytes: b}
+ 		patchIndex++
+ 		return nil
+ 	}, false); err != nil {
+ 		return nil, err
+ 	}
+-	if patchIndex != len(patches) {
++	if patchIndex != slotCount {
+ 		return nil, repDXbad("source changed during analysis")
+ 	}
+-	masked, err := repIXNewWindowView(r, f.Size, nil, patches)
++	view := func(excised []repIXSpan) (*repIXWindowView, error) {
++		if compact != nil {
++			return repDXCompactWindowView(r, f.Size, excised, compact, palette)
++		}
++		return repIXNewWindowView(r, f.Size, excised, patches)
++	}
++	masked, err := view(nil)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -184992,7 +185114,7 @@
+ 	if cfg.Observe != nil {
+ 		cfg.Observe("offsets")
+ 	}
+-	payload, err := repIXNewWindowView(r, f.Size, []repIXSpan{{Off: 0, Len: repDXHeaderSize}, {Off: mOff, Len: mLen}}, patches)
++	payload, err := view([]repIXSpan{{Off: 0, Len: repDXHeaderSize}, {Off: mOff, Len: mLen}})
+ 	if err != nil {
+ 		return nil, err
+ 	}
