@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191564    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "b7465d92688eee7d2fa3960682e35ba4c5fae3eb4ac0e9487eab6c57a1c1bebf"
+ 
+ // END rgProducerSource
+ 
+@@ -177534,12 +177534,22 @@
+ 			}
+ 			packed := b[pos : pos+size]
+ 			pos += size
++			// Width is at most 32, and the complete miniblock above has
++			// already been length-checked. Consume its LSB-first bytes once.
++			var acc uint64
++			var have uint
++			at := 0
++			w := uint(width)
++			mask := uint64(1)<<w - 1
+ 			for j := 0; j < per && len(out) < count; j++ {
+-				var v uint64
+-				for bit := 0; bit < int(width); bit++ {
+-					at := j*int(width) + bit
+-					v |= uint64(packed[at/8]>>uint(at%8)&1) << uint(bit)
+-				}
++				for have < w {
++					acc |= uint64(packed[at]) << have
++					at++
++					have += 8
++				}
++				v := acc & mask
++				acc >>= w
++				have -= w
+ 				// Parquet INT32 delta arithmetic wraps modulo 2^32. Lengths themselves
+ 				// must remain nonnegative; signed overflow cannot allocate a huge record.
+ 				last = int64(int32(uint32(last) + uint32(mind) + uint32(v)))
