@@ -1,0 +1,33 @@
+=== RUN   TestBacklogArchiveOrder585
+=== RUN   TestBacklogArchiveOrder585/stable-path
+    zeros3_backlog_archivecohort585_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivecohort585_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivecohort585_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archivecohort585_test.go:87: native input=29871636 records=448 stock_stored=1775688 stock_archive_bytes=1876992 read_cpu=107.029ms read_wall=94.689839ms
+    zeros3_backlog_archivecohort585_test.go:91: cohort_graph links=20190 suppressed_features=67 groups_2m=168 wholly_grouped_files_2m=307 groups_4m=165 wholly_grouped_files_4m=307 files=310 cpu=172.774ms wall=169.706083ms
+    zeros3_backlog_archivecohort585_test.go:98: arm=stock blocks=8 stored=1775688 tar_content_bytes=1782272 file_content_decode_p50=4129450 p95=4916049 cpu=11.309406s wall=10.767254153s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort2m blocks=8 stored=2426075 tar_content_bytes=2432000 file_content_decode_p50=4191712 p95=4194186 cpu=13.649053s wall=13.283691392s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort4m blocks=8 stored=2582759 tar_content_bytes=2588672 file_content_decode_p50=4191712 p95=4194186 cpu=10.77474s wall=10.703566512s
+=== RUN   TestBacklogArchiveOrder585/version-renamed
+    zeros3_backlog_archivecohort585_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivecohort585_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivecohort585_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archivecohort585_test.go:87: native input=29871636 records=448 stock_stored=3782019 stock_archive_bytes=3883008 read_cpu=84.757ms read_wall=73.957905ms
+    zeros3_backlog_archivecohort585_test.go:91: cohort_graph links=20190 suppressed_features=67 groups_2m=168 wholly_grouped_files_2m=280 groups_4m=165 wholly_grouped_files_4m=280 files=283 cpu=135.554ms wall=132.907445ms
+    zeros3_backlog_archivecohort585_test.go:98: arm=stock blocks=8 stored=3782019 tar_content_bytes=3787776 file_content_decode_p50=4151367 p95=4186555 cpu=19.722143s wall=19.417280537s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort2m blocks=8 stored=2105339 tar_content_bytes=2111488 file_content_decode_p50=4191703 p95=4194186 cpu=7.770179s wall=7.663508001s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort4m blocks=8 stored=2588238 tar_content_bytes=2593792 file_content_decode_p50=4191703 p95=4194186 cpu=12.634905s wall=12.426396476s
+=== RUN   TestBacklogArchiveOrder585/heldout-renamed
+    zeros3_backlog_archivecohort585_test.go:9: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivecohort585_test.go:9: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivecohort585_test.go:9: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_archivecohort585_test.go:87: native input=12918341 records=205 stock_stored=1639631 stock_archive_bytes=1698816 read_cpu=44.79ms read_wall=43.68136ms
+    zeros3_backlog_archivecohort585_test.go:91: cohort_graph links=7726 suppressed_features=16 groups_2m=72 wholly_grouped_files_2m=93 groups_4m=65 wholly_grouped_files_4m=99 files=101 cpu=41.726ms wall=36.342021ms
+    zeros3_backlog_archivecohort585_test.go:98: arm=stock blocks=4 stored=1639631 tar_content_bytes=1643008 file_content_decode_p50=4183457 p95=8270187 cpu=7.578565s wall=7.477303379s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort2m blocks=4 stored=1368542 tar_content_bytes=1371648 file_content_decode_p50=4150226 p95=6790062 cpu=7.407441s wall=7.297025103s
+    zeros3_backlog_archivecohort585_test.go:98: arm=cohort4m blocks=4 stored=1589875 tar_content_bytes=1593344 file_content_decode_p50=4126245 p95=4145484 cpu=8.555845s wall=8.398114613s
+--- PASS: TestBacklogArchiveOrder585 (138.26s)
+    --- PASS: TestBacklogArchiveOrder585/stable-path (47.23s)
+    --- PASS: TestBacklogArchiveOrder585/version-renamed (58.54s)
+    --- PASS: TestBacklogArchiveOrder585/heldout-renamed (32.50s)
+PASS

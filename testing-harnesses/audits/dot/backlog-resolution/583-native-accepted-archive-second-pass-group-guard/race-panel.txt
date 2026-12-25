@@ -1,0 +1,11 @@
+=== RUN   TestBacklogArchiveGroups583
+=== RUN   TestBacklogArchiveGroups583/2048
+    zeros3_backlog_archivegroups583_test.go:20: actual_snapshot round=0 entries=2048
+    zeros3_backlog_archivegroups583_test.go:20: actual_snapshot round=1 entries=2048
+    zeros3_backlog_archivegroups583_test.go:29: plan n=2048 round=0 arm=0 groups_retained=3 records=2251 allocation=28057776 allocs=191079 cpu=411.546ms wall=379.784062ms exact_sha=fe32bfb142a5b6a61f55f983cc6161733e0862bf5f5bd18381d26788c59ce01d
+    zeros3_backlog_archivegroups583_test.go:29: plan n=2048 round=0 arm=1 groups_retained=3 records=2251 allocation=28077232 allocs=191077 cpu=502.078ms wall=469.487805ms exact_sha=fe32bfb142a5b6a61f55f983cc6161733e0862bf5f5bd18381d26788c59ce01d
+    zeros3_backlog_archivegroups583_test.go:36: archive n=2048 arm=0 native_id=898659c88018c76133805a7b2eaa55e51a1f5d9458af9736c07999ee827834ca sha=64504d8d8e82b8bf4485b36a777b71c01921ddfba53f85a5c69519c561c235d9 bytes=1249280
+    zeros3_backlog_archivegroups583_test.go:36: archive n=2048 arm=1 native_id=898659c88018c76133805a7b2eaa55e51a1f5d9458af9736c07999ee827834ca sha=64504d8d8e82b8bf4485b36a777b71c01921ddfba53f85a5c69519c561c235d9 bytes=1249280
+--- PASS: TestBacklogArchiveGroups583 (9.18s)
+    --- PASS: TestBacklogArchiveGroups583/2048 (9.17s)
+PASS

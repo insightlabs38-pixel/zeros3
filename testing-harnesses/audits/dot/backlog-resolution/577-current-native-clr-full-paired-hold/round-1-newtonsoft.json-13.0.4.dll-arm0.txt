@@ -1,0 +1,16 @@
+=== RUN   TestBacklogCLRSlots574
+=== RUN   TestBacklogCLRSlots574/newtonsoft.json-13.0.4.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=19.017ms wall=15.506211ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=14.467ms wall=13.434271ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=26.506ms wall=23.909068ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=36.241ms wall=35.065617ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65672 cpu=30.631ms wall=23.531518ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=11.316ms wall=11.137329ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=12.213ms wall=12.089318ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=11.954ms wall=11.325404ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=newtonsoft.json-13.0.4.dll meta=0692c4d8b17a7e78d231cef746ac135c25ca06fb9f235e0ce01b79a52bc2af25 stream=113f470bafedffd76670683cdfd763f9fc43cb8504a804ecc0f339b2ce6f342e
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=717736 stream=930258 meta=845 geomSHA=fdee878a7e120127305feaf86c68d3cf874cf93f16cf5b425d8aa96caf5c6f07 originalSHA=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee source_calls=38110 source_bytes=5062157 allocation=63417808 cpu=251.145ms wall=232.276274ms
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=717736 stream=930258 meta=845 geomSHA=fdee878a7e120127305feaf86c68d3cf874cf93f16cf5b425d8aa96caf5c6f07 originalSHA=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee source_calls=38110 source_bytes=5062157 allocation=63416984 cpu=188.495ms wall=174.263196ms
+--- PASS: TestBacklogCLRSlots574 (0.87s)
+    --- PASS: TestBacklogCLRSlots574/newtonsoft.json-13.0.4.dll (0.87s)
+PASS

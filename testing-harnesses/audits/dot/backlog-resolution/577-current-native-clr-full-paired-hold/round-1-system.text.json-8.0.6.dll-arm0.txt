@@ -1,0 +1,16 @@
+=== RUN   TestBacklogCLRSlots574
+=== RUN   TestBacklogCLRSlots574/system.text.json-8.0.6.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=8.983ms wall=8.27244ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=8.476ms wall=7.931554ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=8.057ms wall=7.977364ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65656 cpu=8.852ms wall=7.999527ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=7.206ms wall=7.193509ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=7.573ms wall=7.525661ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=8.466ms wall=7.729249ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=6.802ms wall=6.723038ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=system.text.json-8.0.6.dll meta=c2bcc8e5e34cd7ee391f42348501caa3a8936f03d74137812ac51852040e0383 stream=2660d028c9cf5081cecaef217a78072dc9788b1c0a232b8b4edd040ee74ddfbd
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=580408 stream=737006 meta=845 geomSHA=b19e0e34aff862eb4f6f05fa976dbb79c61aef1127b5eb659920a89fc7b6e216 originalSHA=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8 source_calls=29360 source_bytes=18717750 allocation=50000984 cpu=164.868ms wall=147.52661ms
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=580408 stream=737006 meta=845 geomSHA=b19e0e34aff862eb4f6f05fa976dbb79c61aef1127b5eb659920a89fc7b6e216 originalSHA=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8 source_calls=29360 source_bytes=18717750 allocation=49963096 cpu=159.808ms wall=142.765776ms
+--- PASS: TestBacklogCLRSlots574 (0.55s)
+    --- PASS: TestBacklogCLRSlots574/system.text.json-8.0.6.dll (0.55s)
+PASS

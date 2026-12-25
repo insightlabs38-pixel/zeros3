@@ -1,0 +1,53 @@
+=== RUN   TestBacklogBitDistance584
+=== RUN   TestBacklogBitDistance584/instruct-subset.safetensors
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=3.91473 full_bits=3.71813
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=3.91162 full_bits=3.88516
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=3.89984 full_bits=3.93512
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=base-subset.safetensors sampled_bits=3.73254 full_bits=3.73174
+    zeros3_backlog_bitdistance584_test.go:32: candidate=base-subset.safetensors equal_tensor_sample=3.86469 weighted_sample=3.79525
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.45148 full_bits=5.41878
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.36493 full_bits=5.45151
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.45825 full_bits=5.53230
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.48785 full_bits=5.51729
+    zeros3_backlog_bitdistance584_test.go:32: candidate=coder-base-subset.safetensors equal_tensor_sample=5.44063 weighted_sample=5.46544
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=coder-instruct-subset.safetensors sampled_bits=5.53619 full_bits=5.48931
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=coder-instruct-subset.safetensors sampled_bits=5.49603 full_bits=5.53317
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=coder-instruct-subset.safetensors sampled_bits=5.53967 full_bits=5.63307
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=coder-instruct-subset.safetensors sampled_bits=5.62701 full_bits=5.62648
+    zeros3_backlog_bitdistance584_test.go:32: candidate=coder-instruct-subset.safetensors equal_tensor_sample=5.54973 weighted_sample=5.59034
+    zeros3_backlog_bitdistance584_test.go:34: rank_target=instruct-subset.safetensors candidate_names=[base-subset.safetensors coder-base-subset.safetensors coder-instruct-subset.safetensors] sampled_avg=[3.7952549821239407 5.465441687632415 5.590336169226695] full_avg=[3.7724548783198397 5.499576891882945 5.599916767554479] sample_requested=786432 sample_cpu=2.571751s sample_wall=2.256845083s resident_full_oracle_cpu=266.102ms resident_full_oracle_wall=265.598784ms combined_measure_cpu=2.851469s combined_wall=2.535777559s
+    zeros3_backlog_bitdistance584_test.go:35: sampled_model_top1=base-subset.safetensors
+    zeros3_backlog_bitdistance584_test.go:52: arm=native-all3 serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=12 full_eval=0 picks=[0 0 0 0] base_slots=[] allocation=212197064 cpu=3.340931s wall=2.679458163s
+    zeros3_backlog_bitdistance584_test.go:52: arm=native-exhaustive3 serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=0 full_eval=16 picks=[0 0 0 0] base_slots=[] allocation=680345768 cpu=4.859023s wall=4.111461534s
+    zeros3_backlog_bitdistance584_test.go:52: arm=sampled-per-tensor-top1 serialized=6571564 sha=3e0ba951c2c9674f41a57fb7a88b107d89ff8e704b060481d00b64793e4026aa candidates=3 sampled_eval=4 full_eval=0 picks=[0 0 0 0] base_slots=[] allocation=201425824 cpu=2.000175s wall=1.759803755s
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-base-subset.safetensors serialized=6571492 sha=6762beb075d35c9b23cc37d5963dc950bb7500a86d030ee92bc211ddff891bc9 candidates=1 sampled_eval=4 full_eval=0 picks=[0 0 0 0] base_slots=[] allocation=180155328 cpu=1.967891s wall=1.696550807s
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-coder-base-subset.safetensors serialized=9079503 sha=863ca09f5a835979c57d52dcc6cb1f0bb6577ca838fc698cf0986d3b67269908 candidates=1 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=135834912 cpu=683.859ms wall=634.894983ms
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-coder-instruct-subset.safetensors serialized=9079503 sha=ab68e2409a9531649078de060d349e3009c019f2c4de6c66dd9cbb08262e8cab candidates=1 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=148965544 cpu=2.153685s wall=1.784684681s
+=== RUN   TestBacklogBitDistance584/coder-instruct-subset.safetensors
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=5.54590 full_bits=5.49213
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=5.48700 full_bits=5.52915
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=base-subset.safetensors sampled_bits=5.54498 full_bits=5.63947
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=base-subset.safetensors sampled_bits=5.60406 full_bits=5.62268
+    zeros3_backlog_bitdistance584_test.go:32: candidate=base-subset.safetensors equal_tensor_sample=5.54549 weighted_sample=5.57626
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=instruct-subset.safetensors sampled_bits=5.53619 full_bits=5.48931
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=instruct-subset.safetensors sampled_bits=5.49603 full_bits=5.53317
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=instruct-subset.safetensors sampled_bits=5.53967 full_bits=5.63307
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=instruct-subset.safetensors sampled_bits=5.62701 full_bits=5.62648
+    zeros3_backlog_bitdistance584_test.go:32: candidate=instruct-subset.safetensors equal_tensor_sample=5.54973 weighted_sample=5.59034
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.0.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.48901 full_bits=5.42995
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.19702 full_bits=5.27086
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.23.self_attn.q_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.36987 full_bits=5.51953
+    zeros3_backlog_bitdistance584_test.go:30: tensor=model.layers.11.mlp.down_proj.weight candidate=coder-base-subset.safetensors sampled_bits=5.57947 full_bits=5.54093
+    zeros3_backlog_bitdistance584_test.go:32: candidate=coder-base-subset.safetensors equal_tensor_sample=5.40884 weighted_sample=5.49849
+    zeros3_backlog_bitdistance584_test.go:34: rank_target=coder-instruct-subset.safetensors candidate_names=[base-subset.safetensors instruct-subset.safetensors coder-base-subset.safetensors] sampled_avg=[5.576264979475636 5.590336169226695 5.498493776483051] full_avg=[5.598082313814694 5.599916767554479 5.493181353331189] sample_requested=786432 sample_cpu=394.477ms sample_wall=388.471587ms resident_full_oracle_cpu=49.028ms resident_full_oracle_wall=48.847069ms combined_measure_cpu=445.987ms combined_wall=439.558632ms
+    zeros3_backlog_bitdistance584_test.go:35: sampled_model_top1=coder-base-subset.safetensors
+    zeros3_backlog_bitdistance584_test.go:52: arm=native-all3 serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=12 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=191682664 cpu=2.260722s wall=2.079668679s
+    zeros3_backlog_bitdistance584_test.go:52: arm=native-exhaustive3 serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=0 full_eval=16 picks=[-1 -1 -1 -1] base_slots=[] allocation=684796744 cpu=3.264049s wall=3.074782676s
+    zeros3_backlog_bitdistance584_test.go:52: arm=sampled-per-tensor-top1 serialized=9089234 sha=dc4a710a468cc754648a9460fc7c91688397fdcc5d702d72a9ec0fa3a2a2cedf candidates=3 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=152230224 cpu=1.708764s wall=1.503702543s
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-base-subset.safetensors serialized=9089162 sha=8f85f6bec2d9d5ed3a5e6a5d0f41a9497672e06b687f176b5d67a654d342c15e candidates=1 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=122819008 cpu=799.868ms wall=740.161434ms
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-instruct-subset.safetensors serialized=9089162 sha=eaa2e43cbb5b9f3b9dc41b4b7118be88e1cd04e360821a6a25f82ea7518e0721 candidates=1 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=144327864 cpu=1.336744s wall=1.150831372s
+    zeros3_backlog_bitdistance584_test.go:52: arm=single-coder-base-subset.safetensors serialized=9089162 sha=1a7e7e034da25d4bcec6ddb0408d1a150b91d520b733212f70760aa3beb17c46 candidates=1 sampled_eval=4 full_eval=0 picks=[-1 -1 -1 -1] base_slots=[] allocation=150241248 cpu=926.376ms wall=868.936173ms
+--- PASS: TestBacklogBitDistance584 (34.50s)
+    --- PASS: TestBacklogBitDistance584/instruct-subset.safetensors (17.52s)
+    --- PASS: TestBacklogBitDistance584/coder-instruct-subset.safetensors (10.65s)
+PASS

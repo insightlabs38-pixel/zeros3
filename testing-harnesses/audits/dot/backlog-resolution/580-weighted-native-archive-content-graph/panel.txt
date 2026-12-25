@@ -1,0 +1,33 @@
+=== RUN   TestBacklogArchiveOrder580
+=== RUN   TestBacklogArchiveOrder580/stable-path
+    zeros3_backlog_archivegraph580_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivegraph580_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivegraph580_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archivegraph580_test.go:68: native input=29871636 records=448 stock_stored=1775688 stock_archive_bytes=1876992 read_cpu=82.31ms read_wall=74.569293ms
+    zeros3_backlog_archivegraph580_test.go:73: weighted_graph links=20190 suppressed_features=67 graph_and_order_cpu=136.379ms graph_and_order_wall=114.170285ms
+    zeros3_backlog_archivegraph580_test.go:80: arm=stock blocks=8 stored=1775688 tar_content_bytes=1782272 file_content_decode_p50=4129450 p95=4916049 cpu=9.690788s wall=9.36314207s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-graph blocks=8 stored=1728078 tar_content_bytes=1734656 file_content_decode_p50=4193498 p95=8388321 cpu=8.223752s wall=8.024946449s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-plus-file-adjacency blocks=8 stored=1740161 tar_content_bytes=1745408 file_content_decode_p50=4193435 p95=8387712 cpu=12.127182s wall=11.732905475s
+=== RUN   TestBacklogArchiveOrder580/version-renamed
+    zeros3_backlog_archivegraph580_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivegraph580_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivegraph580_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archivegraph580_test.go:68: native input=29871636 records=448 stock_stored=3782019 stock_archive_bytes=3883008 read_cpu=98.96ms read_wall=77.139048ms
+    zeros3_backlog_archivegraph580_test.go:73: weighted_graph links=20190 suppressed_features=67 graph_and_order_cpu=127.015ms graph_and_order_wall=122.458737ms
+    zeros3_backlog_archivegraph580_test.go:80: arm=stock blocks=8 stored=3782019 tar_content_bytes=3787776 file_content_decode_p50=4151367 p95=4186555 cpu=18.308664s wall=18.055102235s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-graph blocks=8 stored=1732559 tar_content_bytes=1738752 file_content_decode_p50=4193917 p95=8388321 cpu=7.444436s wall=7.430564569s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-plus-file-adjacency blocks=8 stored=1766711 tar_content_bytes=1772544 file_content_decode_p50=4194157 p95=8387712 cpu=7.77187s wall=7.680982535s
+=== RUN   TestBacklogArchiveOrder580/heldout-renamed
+    zeros3_backlog_archivegraph580_test.go:9: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivegraph580_test.go:9: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivegraph580_test.go:9: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_archivegraph580_test.go:68: native input=12918341 records=205 stock_stored=1639631 stock_archive_bytes=1698816 read_cpu=33.995ms read_wall=27.640869ms
+    zeros3_backlog_archivegraph580_test.go:73: weighted_graph links=7726 suppressed_features=16 graph_and_order_cpu=46.688ms graph_and_order_wall=40.789403ms
+    zeros3_backlog_archivegraph580_test.go:80: arm=stock blocks=4 stored=1639631 tar_content_bytes=1643008 file_content_decode_p50=4183457 p95=8270187 cpu=8.154901s wall=8.052016469s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-graph blocks=4 stored=986161 tar_content_bytes=989696 file_content_decode_p50=4193828 p95=12580720 cpu=4.708212s wall=4.629656948s
+    zeros3_backlog_archivegraph580_test.go:80: arm=weighted-feature-plus-file-adjacency blocks=4 stored=1022502 tar_content_bytes=1025536 file_content_decode_p50=4194146 p95=12572293 cpu=5.327392s wall=5.228921924s
+--- PASS: TestBacklogArchiveOrder580 (122.66s)
+    --- PASS: TestBacklogArchiveOrder580/stable-path (40.31s)
+    --- PASS: TestBacklogArchiveOrder580/version-renamed (54.40s)
+    --- PASS: TestBacklogArchiveOrder580/heldout-renamed (27.95s)
+PASS

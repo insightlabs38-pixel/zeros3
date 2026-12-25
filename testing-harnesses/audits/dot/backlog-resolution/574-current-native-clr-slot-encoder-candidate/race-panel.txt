@@ -1,0 +1,68 @@
+=== RUN   TestBacklogCLRSlots574
+=== RUN   TestBacklogCLRSlots574/newtonsoft.json-13.0.2.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=58505 source_calls=14 source_bytes=917504 allocation=65640 cpu=110.986ms wall=109.111776ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=58505 source_calls=14 source_bytes=917504 allocation=65536 cpu=14.618ms wall=13.725966ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=58505 source_calls=14 source_bytes=917504 allocation=65536 cpu=11.512ms wall=11.338247ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=58505 source_calls=14 source_bytes=917504 allocation=65640 cpu=111.679ms wall=111.258463ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=58505 source_calls=14 source_bytes=917504 allocation=65672 cpu=147.084ms wall=145.524554ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=58505 source_calls=14 source_bytes=917504 allocation=65536 cpu=156.392ms wall=146.041765ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=58505 source_calls=14 source_bytes=917504 allocation=65536 cpu=32.826ms wall=32.534312ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=58505 source_calls=14 source_bytes=917504 allocation=65640 cpu=127.946ms wall=126.452418ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=newtonsoft.json-13.0.2.dll meta=38fa0c56e8b2a685825be4932f0bd73572ac1d4805bb275408053baa9fc3168b stream=2327a7258609f551dc27d13baa67232662481ad87ee65de7dbee56c5e6c35a3e
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=705296 stream=912653 meta=845 geomSHA=3c1a9d2d41b2c887595f4480a8424795deea7ca94564c8a80ace3f8b5cd34ecf originalSHA=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f source_calls=37228 source_bytes=4953925 allocation=67058824 cpu=3.217482s wall=2.951237542s
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=705296 stream=912653 meta=845 geomSHA=3c1a9d2d41b2c887595f4480a8424795deea7ca94564c8a80ace3f8b5cd34ecf originalSHA=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f source_calls=37228 source_bytes=4953925 allocation=67058496 cpu=2.986819s wall=2.819781458s
+=== RUN   TestBacklogCLRSlots574/newtonsoft.json-13.0.3.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=58508 source_calls=14 source_bytes=917504 allocation=65640 cpu=134.538ms wall=132.904919ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=58508 source_calls=14 source_bytes=917504 allocation=65536 cpu=17.192ms wall=17.012267ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=58508 source_calls=14 source_bytes=917504 allocation=65536 cpu=13.696ms wall=13.527333ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=58508 source_calls=14 source_bytes=917504 allocation=65640 cpu=159.474ms wall=147.94826ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=58508 source_calls=14 source_bytes=917504 allocation=65640 cpu=123.812ms wall=122.517888ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=58508 source_calls=14 source_bytes=917504 allocation=65536 cpu=14.131ms wall=13.892988ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=58508 source_calls=14 source_bytes=917504 allocation=65536 cpu=24.765ms wall=22.102905ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=58508 source_calls=14 source_bytes=917504 allocation=65640 cpu=124.143ms wall=123.261005ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=newtonsoft.json-13.0.3.dll meta=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd stream=f5c804f6f17ce22d473c82d46514c29c8523a83e6f67a9567d2608e26815b7ee
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=705296 stream=912659 meta=845 geomSHA=620380115b96db9658bc477efd425d388829f8a4136cb448f5fbd4d15503f2e4 originalSHA=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 source_calls=37228 source_bytes=4953950 allocation=67059744 cpu=4.134136s wall=3.861985216s
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=705296 stream=912659 meta=845 geomSHA=620380115b96db9658bc477efd425d388829f8a4136cb448f5fbd4d15503f2e4 originalSHA=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 source_calls=37228 source_bytes=4953950 allocation=67058800 cpu=2.859156s wall=2.72261587s
+=== RUN   TestBacklogCLRSlots574/newtonsoft.json-13.0.4.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=537.161ms wall=495.38312ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65536 cpu=78.95ms wall=57.987282ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65536 cpu=27.39ms wall=27.165693ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=143.108ms wall=141.553235ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=135.165ms wall=134.362247ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65536 cpu=23.122ms wall=21.757782ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=60613 source_calls=14 source_bytes=917504 allocation=65536 cpu=20.94ms wall=18.349259ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=60613 source_calls=14 source_bytes=917504 allocation=65640 cpu=140.286ms wall=138.112751ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=newtonsoft.json-13.0.4.dll meta=0692c4d8b17a7e78d231cef746ac135c25ca06fb9f235e0ce01b79a52bc2af25 stream=113f470bafedffd76670683cdfd763f9fc43cb8504a804ecc0f339b2ce6f342e
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=717736 stream=930258 meta=845 geomSHA=fdee878a7e120127305feaf86c68d3cf874cf93f16cf5b425d8aa96caf5c6f07 originalSHA=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee source_calls=38110 source_bytes=5062157 allocation=67732616 cpu=3.029203s wall=2.75628926s
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=717736 stream=930258 meta=845 geomSHA=fdee878a7e120127305feaf86c68d3cf874cf93f16cf5b425d8aa96caf5c6f07 originalSHA=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee source_calls=38110 source_bytes=5062157 allocation=67731560 cpu=2.976745s wall=2.820099397s
+=== RUN   TestBacklogCLRSlots574/system.text.json-8.0.5.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=43796 source_calls=16 source_bytes=1048576 allocation=65640 cpu=114.158ms wall=112.957574ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=43796 source_calls=16 source_bytes=1048576 allocation=65536 cpu=20.24ms wall=19.320339ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=43796 source_calls=16 source_bytes=1048576 allocation=65536 cpu=42.928ms wall=35.19364ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=43796 source_calls=16 source_bytes=1048576 allocation=65640 cpu=133.951ms wall=129.773804ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=43796 source_calls=16 source_bytes=1048576 allocation=65640 cpu=87.122ms wall=86.568249ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=43796 source_calls=16 source_bytes=1048576 allocation=65536 cpu=19.471ms wall=18.228124ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=43796 source_calls=16 source_bytes=1048576 allocation=65536 cpu=29.13ms wall=32.781399ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=43796 source_calls=16 source_bytes=1048576 allocation=65640 cpu=160.769ms wall=158.845087ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=system.text.json-8.0.5.dll meta=1fe1788c94d2f77a1e42c0a6458b5a980ff64f3280ee8663e1849f6a11902e05 stream=f03032b70f814f3b30a934ed48c46adcdb396d69739ee00c83db181b37d3e7c3
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=580360 stream=736966 meta=845 geomSHA=08dbde8bf560d818bf012e034d5a9aa8ee42745595fe8702f9925e5d9240c196 originalSHA=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce source_calls=29360 source_bytes=18653809 allocation=53015152 cpu=2.89872s wall=2.617749571s
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=580360 stream=736966 meta=845 geomSHA=08dbde8bf560d818bf012e034d5a9aa8ee42745595fe8702f9925e5d9240c196 originalSHA=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce source_calls=29360 source_bytes=18653809 allocation=53008696 cpu=1.695183s wall=1.611471573s
+=== RUN   TestBacklogCLRSlots574/system.text.json-8.0.6.dll
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=79.652ms wall=78.66292ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=0 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65536 cpu=19.677ms wall=15.277491ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65536 cpu=11.143ms wall=11.014561ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=1 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=97.007ms wall=96.290041ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=79.437ms wall=76.354897ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=2 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65536 cpu=11.194ms wall=11.08026ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=1 rows=43794 source_calls=16 source_bytes=1048576 allocation=65536 cpu=10.866ms wall=10.346652ms
+    zeros3_backlog_clrslots574_test.go:85: slots round=3 arm=0 rows=43794 source_calls=16 source_bytes=1048576 allocation=65640 cpu=97.129ms wall=93.925083ms
+    zeros3_backlog_clrslots574_test.go:120: GOLDEN name=system.text.json-8.0.6.dll meta=c2bcc8e5e34cd7ee391f42348501caa3a8936f03d74137812ac51852040e0383 stream=2660d028c9cf5081cecaef217a78072dc9788b1c0a232b8b4edd040ee74ddfbd
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=0 raw=580408 stream=737006 meta=845 geomSHA=b19e0e34aff862eb4f6f05fa976dbb79c61aef1127b5eb659920a89fc7b6e216 originalSHA=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8 source_calls=29360 source_bytes=18717750 allocation=53008760 cpu=1.509288s wall=1.473010618s
+    zeros3_backlog_clrslots574_test.go:141: native round=0 arm=1 raw=580408 stream=737006 meta=845 geomSHA=b19e0e34aff862eb4f6f05fa976dbb79c61aef1127b5eb659920a89fc7b6e216 originalSHA=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8 source_calls=29360 source_bytes=18717750 allocation=52971152 cpu=1.843372s wall=1.802118798s
+--- PASS: TestBacklogCLRSlots574 (48.03s)
+    --- PASS: TestBacklogCLRSlots574/newtonsoft.json-13.0.2.dll (11.77s)
+    --- PASS: TestBacklogCLRSlots574/newtonsoft.json-13.0.3.dll (11.14s)
+    --- PASS: TestBacklogCLRSlots574/newtonsoft.json-13.0.4.dll (11.37s)
+    --- PASS: TestBacklogCLRSlots574/system.text.json-8.0.5.dll (7.92s)
+    --- PASS: TestBacklogCLRSlots574/system.text.json-8.0.6.dll (5.83s)
+PASS

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogArchiveOrder590
+=== RUN   TestBacklogArchiveOrder590/version-renamed
+    zeros3_backlog_archiveportable590_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archiveportable590_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archiveportable590_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archiveportable590_test.go:87: native input=29871636 records=448 stock_stored=3782019 stock_archive_bytes=3883008 read_cpu=399.257ms read_wall=386.204275ms
+    zeros3_backlog_archiveportable590_test.go:91: cohort_graph groups=168 wholly_grouped_files=280 files=283 cpu=172.6ms wall=162.59151ms
+    zeros3_backlog_archiveportable590_test.go:120: portable_reference native_archive_bytes=3883008 reference_tar_bytes=2215424 content_bytes=2105339 directory_bytes=4361 portable_reader_bytes=3140 roots=3 p95_content_decoded=4194186 verified_root_receipts=map[01a2a553-6764-7d8a-bbca-29c5dca217c2:cd0e64b319155ac8f0b9f00900e89d63ad527ba0d5053408948dbcbe8af8c259 01a2a553-68df-7e02-8960-b92fff519d70:eb10c880da003f95397a5470d1bebbe11daf850f4e7cfd4785de83567b496895 01a2a553-6a14-79f9-88c3-1c7c9852ad24:f9a1a36b2e15b2310ceef7a239e4adc9c2d0bcd2390ffb609c8750d00512db1f]
+=== RUN   TestBacklogArchiveOrder590/heldout-renamed
+    zeros3_backlog_archiveportable590_test.go:9: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archiveportable590_test.go:9: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archiveportable590_test.go:9: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_archiveportable590_test.go:87: native input=12918341 records=205 stock_stored=1639631 stock_archive_bytes=1698816 read_cpu=38.131ms read_wall=36.5105ms
+    zeros3_backlog_archiveportable590_test.go:91: cohort_graph groups=72 wholly_grouped_files=93 files=101 cpu=78.436ms wall=73.408506ms
+    zeros3_backlog_archiveportable590_test.go:120: portable_reference native_archive_bytes=1698816 reference_tar_bytes=1434624 content_bytes=1368542 directory_bytes=2627 portable_reader_bytes=3140 roots=3 p95_content_decoded=6790062 verified_root_receipts=map[01a2a554-1416-71b7-af6f-8ef30823c014:083c5a66ced931dc4853f9389c80ea0a0b5c5884af0bf0e8252febaa8d10988b 01a2a554-14be-7d63-85dd-2c933c0d926c:85aa64b2cbc79f93ef802daade47d9cf271623f431be6edcd1fde6642c1c04d4 01a2a554-1885-7fdc-9f8a-68bf0fcb70bf:8ca9f6a4296427c3cebf29ffd17946d48322417e4d384df32c5fb6f529e67597]
+--- PASS: TestBacklogArchiveOrder590 (65.29s)
+    --- PASS: TestBacklogArchiveOrder590/version-renamed (44.34s)
+    --- PASS: TestBacklogArchiveOrder590/heldout-renamed (20.96s)
+PASS

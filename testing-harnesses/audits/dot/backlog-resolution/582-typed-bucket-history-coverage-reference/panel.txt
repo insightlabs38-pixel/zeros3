@@ -1,0 +1,6 @@
+=== RUN   TestBacklogArchiveHistory582
+    zeros3_backlog_archivehistory582_test.go:41: actual_snapshot_archive scope=first-last roots=2 manifests=729 chunks=716 archive_bytes=839168 content_bytes=676309
+    zeros3_backlog_archivehistory582_test.go:41: actual_snapshot_archive scope=every-phase roots=4 manifests=1420 chunks=1055 archive_bytes=1193472 content_bytes=936529
+    zeros3_backlog_archivehistory582_test.go:65: history_ref keys=384 archived_versions=1152 deleted_reason=77 current=345 rows=1497 absent_first_last=768 absent_every_phase=77 unique_manifests=1497 unique_chunks=1088 raw_content=4425859 extra_raw_first_last=1516593 extra_raw_every_phase=134146 raw_native_manifest_bytes=127245 raw_native_node_bytes=0 proposed_descriptor_raw=627501 proposed_descriptor_gzip=167559
+--- PASS: TestBacklogArchiveHistory582 (0.65s)
+PASS

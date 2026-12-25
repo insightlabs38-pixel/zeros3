@@ -1,0 +1,11 @@
+=== RUN   TestBacklogBundleManifest594
+=== RUN   TestBacklogBundleManifest594/2048
+    zeros3_backlog_bundlemanifest594_test.go:106: actual_snapshot round=0 entries=2048
+    zeros3_backlog_bundlemanifest594_test.go:106: actual_snapshot round=1 entries=2048
+    zeros3_backlog_bundlemanifest594_test.go:179: plan n=2048 round=0 arm=0 records=2251 allocation=41728784 allocs=194155 cpu=2.727532s wall=2.334357271s exact_sha=3455b268edc6de12881dcec26c9689f900355d0c9166afcfa7c78ef79a82d899
+    zeros3_backlog_bundlemanifest594_test.go:179: plan n=2048 round=0 arm=1 records=2251 allocation=42174816 allocs=194367 cpu=2.390115s wall=2.080177418s exact_sha=3455b268edc6de12881dcec26c9689f900355d0c9166afcfa7c78ef79a82d899
+    zeros3_backlog_bundlemanifest594_test.go:218: archive n=2048 arm=0 native_id=2f42d50c0928dd73deb8cd9987fb32327436d6b43a5e309477e242fbc6a988e9 sha=7200adc3df241ba9fd0a3a939b9d4d8ae7324d809ba4e3e6d79267ee8a9ad5a4 bytes=1304576
+    zeros3_backlog_bundlemanifest594_test.go:218: archive n=2048 arm=1 native_id=2f42d50c0928dd73deb8cd9987fb32327436d6b43a5e309477e242fbc6a988e9 sha=7200adc3df241ba9fd0a3a939b9d4d8ae7324d809ba4e3e6d79267ee8a9ad5a4 bytes=1304576
+--- PASS: TestBacklogBundleManifest594 (19.72s)
+    --- PASS: TestBacklogBundleManifest594/2048 (19.71s)
+PASS

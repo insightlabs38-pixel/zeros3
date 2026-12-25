@@ -1,0 +1,33 @@
+# Held-out run 1 (engine be2dc2a6, HOLDOUT.md): target of 15% on mix MISSED (-1.6%, 10 days: -1.9%). katex-fonts +3.9% (limit 3%).
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+mix            base     23362   5130  0.22  28709  27793  26737   9452   13.7  0.10  58r 61r 119r 305r 1134r 6268r 7229r 7613r
+mix            new      23339   4559  0.20  28115  27354  28387  10578   13.9  0.11  58r 1641r 6270r 7230r 7592r
+pyyaml-whl     base     17621   3424  0.19  21152  20143      0   3420    0.1  0.02  4428 6241 6531
+pyyaml-whl     new      17613   2576  0.15  20296  19647  10921   4838    0.2  0.02  6531 10664
+cffi-whl       base      3086   3129  1.01   6318   6306   3084   7075    1.6  0.01  915r 1043r 1050r
+cffi-whl       new       3113   1270  0.41   4485   4989   6222   8375    1.8  0.01  3022r
+reactdom       base      1513   1532  1.01   3160   2958   5047   5118    8.4  0.04  326r 1147r
+reactdom       new       1499   1516  1.01   3129   2932   5032   5101    8.1  0.04  326r 1118r
+moment-locale  base       164    174  1.06    485    487    311    332    0.6  0.01  20 137r
+moment-locale  new        162    168  1.04    477    489    345    365    0.6  0.01  155r
+certmanager-crdbase       127    135  1.06    369    353    434    461    1.5  0.00  120r
+certmanager-crdnew        123    127  1.03    356    342    432    453    1.5  0.01  117r
+bootstrap-dist base       319    352  1.10    782    761   1031   1092    2.7  0.01  33r 64r 81r 122r
+bootstrap-dist new        311    315  1.01    737    733   1340   1410    2.9  0.01  301r
+katex-fonts    base       803    823  1.03   1745   1743    797    821    0.6  0.01  9 768r
+katex-fonts    new        799    815  1.02   1733   1810    796   1374    0.6  0.01  9 767r
+## d10 (mix)
+mix            base     23331   5124  0.22  28672  25674  27026   8874   14.9  0.11  58r 61r 119r 305r 1134r 6270r 7231r 7590r
+mix            new      23319   4239  0.18  27775  25190  48663  13151   18.5  0.10  98r 101r 244r 326r 7151r 7245r 7589r
+## keep2 (mix)
+mix            base       999   1028  1.03   2454   4982  18667   7712   10.5  0.02  58r 88r 126r 694r
+mix            new        995   1016  1.02   2437   4424  26886   7888   14.6  0.02  126r 146r 694r
+## none (mix)
+mix            base     23351      0  0.00  23556  22501  27040      0   15.6  0.11  58r 61r 136r 305r 1134r 6268r 7230r 7590r
+mix            new      23331      0  0.00  23536  22484  27022      0   14.9  0.10  58r 61r 119r 305r 1134r 6269r 7228r 7589r
+## dom (mix)
+mix            base     23339  35201  1.51  58757  56123  27028  40748   14.9  0.11  58r 61r 120r 305r 1134r 6269r 7230r 7592r
+mix            new      23347  35197  1.51  58761  56137  27331  41205   15.0  0.11  256r 305r 1134r 6270r 7230r 7590r
+## katex-fonts again, 6 interleaved runs each, byte-days per day in KB (nothing is joined in either; one rewrite falls a day earlier or later)
+base: [1890, 1840, 1731, 1731, 1840, 1899]
+new: [1731, 1743, 1743, 1743, 1850, 1731]

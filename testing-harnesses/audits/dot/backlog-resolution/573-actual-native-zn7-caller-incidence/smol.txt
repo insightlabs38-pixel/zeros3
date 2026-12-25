@@ -1,0 +1,8 @@
+=== RUN   TestBacklogZN7Incidence573
+    zeros3_backlog_zn7incidence573_test.go:79: selected_ZN7=1
+    zeros3_backlog_zn7incidence573_test.go:84: workflow=native-model-layout calls=3 logical_bytes=1540 direct=0 small_retained=3 first=1 span_hit=2 span_miss=0 large=0 cpu=77.314ms wall=41.937644ms
+    zeros3_backlog_zn7incidence573_test.go:84: workflow=native-optimizer-plan calls=16 logical_bytes=11508108 direct=0 small_retained=4 first=2 span_hit=2 span_miss=0 large=12 cpu=881.798ms wall=633.15481ms
+    zeros3_backlog_zn7incidence573_test.go:84: workflow=native-deep calls=44 logical_bytes=11506560 direct=0 small_retained=0 first=0 span_hit=0 span_miss=0 large=44 cpu=317.002ms wall=163.574908ms
+    zeros3_backlog_zn7incidence573_test.go:84: workflow=native-served-whole calls=1 logical_bytes=11506560 direct=0 small_retained=0 first=0 span_hit=0 span_miss=0 large=1 cpu=281.01ms wall=176.573571ms
+--- PASS: TestBacklogZN7Incidence573 (9.06s)
+PASS

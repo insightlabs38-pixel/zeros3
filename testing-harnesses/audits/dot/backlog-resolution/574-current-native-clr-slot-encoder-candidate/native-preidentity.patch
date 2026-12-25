@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -207662,13 +207662,40 @@
+ // BlobBytes returns the content of the blob entry at heap offset off.
+ func repCLcompactTableSlotsAt(f *repCLFile, d *repCLclrSource, dst []repCLSlot) ([]repCLSlot, error) {
+ 	count := 0
++	// The parsed table stream is usually disjoint and in physical row order.
++	// Keep the original append/stable-sort path for any nonmonotone geometry
++	// or a caller-owned nonempty prefix, without changing the source read order.
++	rowMajor := len(dst) == 0
++	var stride [repCLNumTables]int
++	var prevEnd int64
+ 	for t, tb := range f.Tables {
+-		for _, cd := range repCLschema[t] {
++		first, end := -1, 0
++		for c, cd := range repCLschema[t] {
+ 			if cd.K != repCLKConst {
+ 				if uint64(tb.Rows) > uint64((2<<20)-count) {
+ 					return nil, repCLlimit("table slot metadata")
+ 				}
+ 				count += int(tb.Rows)
++				stride[t]++
++				if rowMajor && tb.Rows != 0 {
++					cl := tb.Cols[c]
++					if cl.Off < end || cl.W <= 0 || cl.Off > tb.RowSize || cl.W > tb.RowSize-cl.Off {
++						rowMajor = false
++					} else {
++						if first < 0 {
++							first = cl.Off
++						}
++						end = cl.Off + cl.W
++					}
++				}
++			}
++		}
++		if rowMajor && tb.Rows != 0 && first >= 0 {
++			lo, hi := tb.Off+int64(first), tb.Off+int64(tb.Rows-1)*int64(tb.RowSize)+int64(end)
++			if lo < prevEnd || hi <= lo {
++				rowMajor = false
++			} else {
++				prevEnd = hi
+ 			}
+ 		}
+ 	}
+@@ -207681,6 +207708,10 @@
+ 		if tb.Rows == 0 {
+ 			continue
+ 		}
++		start, col := len(out), 0
++		if rowMajor {
++			out = out[:start+int(tb.Rows)*stride[t]]
++		}
+ 		for c, cd := range repCLschema[t] {
+ 			if cd.K == repCLKConst {
+ 				continue
+@@ -207731,11 +207762,18 @@
+ 				} else {
+ 					x.Val = d.col(f, t, r, c)
+ 				}
+-				out = append(out, x)
++				if rowMajor {
++					out[start+int(r-1)*stride[t]+col] = x
++				} else {
++					out = append(out, x)
++				}
+ 			}
++			col++
+ 		}
+ 	}
+-	repCLsortSlots(out)
++	if !rowMajor {
++		repCLsortSlots(out)
++	}
+ 	return out, nil
+ }
+ 

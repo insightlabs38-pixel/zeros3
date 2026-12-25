@@ -1,0 +1,26 @@
+local set model: nominal KiB rounded observed pack sizes, default k<=16 and m2 base. Includes actual primary size plus parity set allocation.
+mix               base_m2= 28457984 new_m2= 27900928 new_m3= 30100480 new_m4= 31734784 m3_ratio=1.0577 m4_ratio=1.1151 published_base_set=5253120 model_base_set=5124096 published_new_set=4668416 model_new_set=4562944
+  endpoint_sensitivity m3,m4: [1.0581, 1.0576, 1.1156, 1.115]
+pyyaml-whl        base_m2= 21037056 new_m2= 20184064 new_m3= 21433344 new_m4= 22686720 m3_ratio=1.0188 m4_ratio=1.0784 published_base_set=3506176 model_base_set=3424256 published_new_set=2637824 model_new_set=2576384
+  endpoint_sensitivity m3,m4: [1.0193, 1.0188, 1.0789, 1.0784]
+cffi-whl          base_m2=  6209536 new_m2=  4360192 new_m3=  4982784 new_m4=  5609472 m3_ratio=0.8024 m4_ratio=0.9034 published_base_set=3204096 model_base_set=3129344 published_new_set=1300480 model_new_set=1265664
+  endpoint_sensitivity m3,m4: [0.8027, 0.8022, 0.9036, 0.9031]
+reactdom          base_m2=  3040256 new_m2=  2977792 new_m3=  2994176 new_m4=  2985984 m3_ratio=0.9848 m4_ratio=0.9821 published_base_set=1568768 model_base_set=1531904 published_new_set=1552384 model_new_set=1499136
+  endpoint_sensitivity m3,m4: [0.9848, 0.9849, 0.9821, 0.9822]
+moment-locale     base_m2=   340992 new_m2=   326656 new_m3=   322560 new_m4=   326656 m3_ratio=0.9459 m4_ratio=0.9580 published_base_set=178176 model_base_set=180224 published_new_set=172032 model_new_set=167936
+  endpoint_sensitivity m3,m4: [0.9721, 0.9433, 0.9845, 0.9552]
+certmanager-crd   base_m2=   249856 new_m2=   246784 new_m3=   246784 new_m4=   254976 m3_ratio=0.9877 m4_ratio=1.0205 published_base_set=138240 model_base_set=126976 published_new_set=130048 model_new_set=126976
+  endpoint_sensitivity m3,m4: [0.9877, 0.9565, 1.0206, 0.9881]
+bootstrap-dist    base_m2=   651264 new_m2=   623616 new_m3=   631808 new_m4=   623616 m3_ratio=0.9701 m4_ratio=0.9575 published_base_set=360448 model_base_set=344064 published_new_set=322560 model_new_set=315392
+  endpoint_sensitivity m3,m4: [0.9805, 0.9537, 0.987, 0.9414]
+katex-fonts       base_m2=  1610752 new_m2=  1609728 new_m3=  1605632 new_m4=  1609728 m3_ratio=0.9968 m4_ratio=0.9994 published_base_set=842752 model_base_set=815104 published_new_set=834560 model_new_set=815104
+  endpoint_sensitivity m3,m4: [1.0019, 0.9918, 1.0045, 0.9943]
+counterfactual six domains, same rounded local-test packs, protection class m2/3/4 with corresponding K=4/3/2; domain primary copy only, no availability inference.
+mix               new_m2=0.9980 new_m3=1.3300 new_m4=1.9935
+pyyaml-whl        new_m2=0.9986 new_m3=1.3317 new_m4=1.9968
+cffi-whl          new_m2=0.9913 new_m3=1.3243 new_m4=1.9826
+reactdom          new_m2=0.9788 new_m3=1.3057 new_m4=1.9382
+moment-locale     new_m2=0.8889 new_m3=1.1528 new_m4=1.7222
+certmanager-crd   new_m2=0.9808 new_m3=1.2500 new_m4=1.8269
+bootstrap-dist    new_m2=0.8561 new_m3=1.1439 new_m4=1.6763
+katex-fonts       new_m2=1.0000 new_m3=1.3234 new_m4=1.9703

@@ -1,0 +1,27 @@
+=== RUN   TestBacklogBundleManifest587
+=== RUN   TestBacklogBundleManifest587/2048
+    zeros3_backlog_bundlemanifest587_test.go:21: actual_snapshot round=0 entries=2048
+    zeros3_backlog_bundlemanifest587_test.go:21: actual_snapshot round=1 entries=2048
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=0 arm=0 reused_native_manifests=0 records=2251 allocation=34944992 allocs=182938 cpu=1.140908s wall=907.845461ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=0 arm=1 reused_native_manifests=4608 records=2251 allocation=34786120 allocs=177508 cpu=163.077ms wall=125.650146ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=1 arm=1 reused_native_manifests=4608 records=2251 allocation=34797624 allocs=177534 cpu=151.787ms wall=123.516481ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=1 arm=0 reused_native_manifests=0 records=2251 allocation=34914704 allocs=182459 cpu=150.458ms wall=119.455787ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=2 arm=0 reused_native_manifests=0 records=2251 allocation=34914824 allocs=182458 cpu=173.03ms wall=137.271565ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=2048 round=2 arm=1 reused_native_manifests=4608 records=2251 allocation=34781544 allocs=177505 cpu=194.152ms wall=139.87227ms exact_sha=776179fac9bb4ba1aa490d865497ee13f3eff0cecab13475c6b703fcaaa5f782
+    zeros3_backlog_bundlemanifest587_test.go:37: archive n=2048 arm=0 native_id=b73252f21928cc9a5eaf0a83d8108e463ec98edd8f049e969eda90a5b66bab53 sha=4e71b44ca93a58b6110da01a1ff0600356f83f62167465317b7e7731826d0e63 bytes=1299968
+    zeros3_backlog_bundlemanifest587_test.go:37: archive n=2048 arm=1 native_id=b73252f21928cc9a5eaf0a83d8108e463ec98edd8f049e969eda90a5b66bab53 sha=4e71b44ca93a58b6110da01a1ff0600356f83f62167465317b7e7731826d0e63 bytes=1299968
+=== RUN   TestBacklogBundleManifest587/8192
+    zeros3_backlog_bundlemanifest587_test.go:21: actual_snapshot round=0 entries=8192
+    zeros3_backlog_bundlemanifest587_test.go:21: actual_snapshot round=1 entries=8192
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=0 arm=0 reused_native_manifests=0 records=9075 allocation=114532672 allocs=744726 cpu=882.116ms wall=733.641424ms exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=0 arm=1 reused_native_manifests=18432 records=9075 allocation=109364056 allocs=689406 cpu=1.665012s wall=1.416781681s exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=1 arm=1 reused_native_manifests=18432 records=9075 allocation=109363808 allocs=689404 cpu=610.032ms wall=503.705412ms exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=1 arm=0 reused_native_manifests=0 records=9075 allocation=114524960 allocs=744702 cpu=495.872ms wall=424.460058ms exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=2 arm=0 reused_native_manifests=0 records=9075 allocation=114524960 allocs=744702 cpu=2.012737s wall=1.746342421s exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:30: plan n=8192 round=2 arm=1 reused_native_manifests=18432 records=9075 allocation=109364056 allocs=689406 cpu=492.412ms wall=405.450931ms exact_sha=6c47976c5e5dd98a39a7a1eb7ac5cc05ef95db32f7037ce96a3d7b2767c63b2e
+    zeros3_backlog_bundlemanifest587_test.go:37: archive n=8192 arm=0 native_id=ad09932f517535a7548457a874209e2a5e1ae38d914817aada95b2d64c76f005 sha=bf31cb6814047b6fe4d6bda4db6547997ba77922669958f1392c9d690ec37406 bytes=3712512
+    zeros3_backlog_bundlemanifest587_test.go:37: archive n=8192 arm=1 native_id=ad09932f517535a7548457a874209e2a5e1ae38d914817aada95b2d64c76f005 sha=bf31cb6814047b6fe4d6bda4db6547997ba77922669958f1392c9d690ec37406 bytes=3712512
+--- PASS: TestBacklogBundleManifest587 (13.30s)
+    --- PASS: TestBacklogBundleManifest587/2048 (2.72s)
+    --- PASS: TestBacklogBundleManifest587/8192 (10.58s)
+PASS

@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166154,6 +166154,16 @@
+ func (b *authZN7Body) ReadAt(p []byte, off int64) (int, error) {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
++	if incidence573Enabled.Load() && off>=0 && off<b.rec.Size && len(p)>0 {
++		incidence573Calls.Add(1)
++		incidence573Bytes.Add(int64(len(p)))
++		if b.directRange { incidence573Direct.Add(1) } else {
++			if len(p)<=16<<10 {
++				incidence573Small.Add(1)
++				if b.boff<0 {incidence573First.Add(1)} else if off>=b.boff && off+min(int64(len(p)),b.rec.Size-off)<=b.boff+int64(len(b.buf)) {incidence573Hit.Add(1)} else {incidence573Miss.Add(1)}
++			} else {incidence573Large.Add(1)}
++		}
++	}
+ 	// Small requests use the container's authenticated window directory.
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+ 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {

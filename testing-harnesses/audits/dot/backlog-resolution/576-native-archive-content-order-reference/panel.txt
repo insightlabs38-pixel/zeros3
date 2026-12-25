@@ -1,0 +1,13 @@
+=== RUN   TestBacklogArchiveOrder576
+=== RUN   TestBacklogArchiveOrder576/version-renamed
+    zeros3_backlog_archiveorder576_test.go:9: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archiveorder576_test.go:9: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archiveorder576_test.go:9: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_archiveorder576_test.go:37: native input=29871636 records=448 stock_stored=3782019 stock_archive_bytes=3883008 sketch_cpu=267.21ms sketch_wall=238.198236ms
+    zeros3_backlog_archiveorder576_test.go:47: cluster_groups=150 records=448
+    zeros3_backlog_archiveorder576_test.go:54: arm=stock blocks=8 stored=3782019 tar_content_bytes=3787776 file_content_decode_p50=4151367 p95=4186555 cpu=17.564183s wall=17.220169765s
+    zeros3_backlog_archiveorder576_test.go:54: arm=sketch-sort blocks=8 stored=2095250 tar_content_bytes=2101760 file_content_decode_p50=1051973 p95=16343958 cpu=7.833437s wall=7.775523312s
+    zeros3_backlog_archiveorder576_test.go:54: arm=paired-band-clusters blocks=8 stored=1890359 tar_content_bytes=1897472 file_content_decode_p50=4172638 p95=8364856 cpu=7.630737s wall=7.520774363s
+--- PASS: TestBacklogArchiveOrder576 (54.99s)
+    --- PASS: TestBacklogArchiveOrder576/version-renamed (54.99s)
+PASS

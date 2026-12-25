@@ -1,0 +1,21 @@
+=== RUN   TestBacklogSealReuse575
+=== RUN   TestBacklogSealReuse575/typescript
+    zeros3_backlog_sealreuse575_test.go:19: corpus=typescript objects=126 logical_bytes=908522
+    zeros3_backlog_sealreuse575_test.go:42: generation=1 captured_segments=1 meta_new=969035 meta_written=297830 pack_written=0
+    zeros3_backlog_sealreuse575_test.go:49: native_seal prefix=952781 tail=19720 metadata_pieces=15 sealed_sha=dc95779232267586ed0e9384f437c2629a24c331d7fc6c5c888e085753825e4f native_geometry_alloc=1486848
+    zeros3_backlog_sealreuse575_test.go:54: reference_economics match=1 reusable_prefix=952781 mandatory_tail=19720 new_pack_geom_alloc=1486848 old_metadata_geom_alloc=315392 incremental_old_pin_geom_alloc=0 actual_second_pack_written=195805 actual_second_meta_written=4422
+=== RUN   TestBacklogSealReuse575/go
+    zeros3_backlog_sealreuse575_test.go:19: corpus=go objects=298 logical_bytes=3144742
+    zeros3_backlog_sealreuse575_test.go:42: generation=1 captured_segments=1 meta_new=3285500 meta_written=1741273 pack_written=0
+    zeros3_backlog_sealreuse575_test.go:49: native_seal prefix=3249924 tail=46864 metadata_pieces=50 sealed_sha=3bfa9baa8fa7295e35983ccc3d555504f9fdece5145cc9c3515c3009e28bb79b native_geometry_alloc=4976640
+    zeros3_backlog_sealreuse575_test.go:54: reference_economics match=1 reusable_prefix=3249924 mandatory_tail=46864 new_pack_geom_alloc=4976640 old_metadata_geom_alloc=1753088 incremental_old_pin_geom_alloc=0 actual_second_pack_written=1498077 actual_second_meta_written=4674
+=== RUN   TestBacklogSealReuse575/clr
+    zeros3_backlog_sealreuse575_test.go:19: corpus=clr objects=384 logical_bytes=3141296
+    zeros3_backlog_sealreuse575_test.go:42: generation=1 captured_segments=1 meta_new=3123544 meta_written=2188038 pack_written=0
+    zeros3_backlog_sealreuse575_test.go:49: native_seal prefix=3079104 tail=58720 metadata_pieces=47 sealed_sha=caf9d52b92a89554ebe5c2170a8720ac1e5315224e8da2aa2a023bf012b07efc native_geometry_alloc=4734976
+    zeros3_backlog_sealreuse575_test.go:54: reference_economics match=1 reusable_prefix=3079104 mandatory_tail=58720 new_pack_geom_alloc=4734976 old_metadata_geom_alloc=2199552 incremental_old_pin_geom_alloc=0 actual_second_pack_written=1252577 actual_second_meta_written=4428
+--- PASS: TestBacklogSealReuse575 (3.76s)
+    --- PASS: TestBacklogSealReuse575/typescript (0.51s)
+    --- PASS: TestBacklogSealReuse575/go (2.39s)
+    --- PASS: TestBacklogSealReuse575/clr (0.87s)
+PASS
