@@ -1,0 +1,5 @@
+# Unit 910 — LR48 LZ4 independent-frame canonical archive integration boundary
+Read-only exact DF167 source and primary specification; evidence 896,901,907 and pending909. No new production code.
+
+## Result
+Unit 910 LR48 architecture follow-up: independent source/qualification design, no implementation. Actual native frame analyzer/replayer already exists but no top-level LZ4 frame repKind/consumer. Map existing finite decoder, builder/discovery/canonical eligibility, authenticated plaintext/body links, exact independent-block header/footer and recipe proof, repSeeker/read model, new capability floor and authority/GC/bundle lifecycle. Actual 907 storage −41.2/−18.1% under explicit full native recompression; 896 raw range costs and pending909 compressed range costs prevent blanket default. Proposed automatic archive admission only after native exact root/feature compatibility and full/range/retirement/cut proof; linked frames stay whole/fallback. Preserve design and current evidence, no format number, weakened checksum or production branch change.

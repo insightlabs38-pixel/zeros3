@@ -1,0 +1,81 @@
+=== RUN   TestBacklogUploadCounts905
+=== RUN   TestBacklogUploadCounts905/0
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=0 mode=0 loops=32 rebuildcpu=1µs rebuildwall=3.926µs cpu=5.421ms wall=41.158938ms alloc=58176
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=0 mode=0 loops=64 cpu=15.967ms wall=108.927307ms alloc=166048
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=0 mode=1 loops=32 rebuildcpu=0s rebuildwall=1.092µs cpu=6.016ms wall=51.841857ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=0 mode=1 loops=64 cpu=10.629ms wall=94.751133ms alloc=160168
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=1 mode=1 loops=32 rebuildcpu=1µs rebuildwall=2.193µs cpu=4.721ms wall=31.336384ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=1 mode=1 loops=64 cpu=12.161ms wall=122.392407ms alloc=159976
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=1 mode=0 loops=32 rebuildcpu=1µs rebuildwall=851ns cpu=18.358ms wall=355.306519ms alloc=57640
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=1 mode=0 loops=64 cpu=263.583ms wall=427.818301ms alloc=160904
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=2 mode=0 loops=32 rebuildcpu=2µs rebuildwall=4.627µs cpu=9.604ms wall=60.432951ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=2 mode=0 loops=64 cpu=14.982ms wall=106.382069ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=2 mode=1 loops=32 rebuildcpu=1µs rebuildwall=1.543µs cpu=8.368ms wall=71.087681ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=2 mode=1 loops=64 cpu=12.531ms wall=112.450948ms alloc=160360
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=3 mode=1 loops=32 rebuildcpu=2µs rebuildwall=1.032µs cpu=6.395ms wall=52.829403ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=3 mode=1 loops=64 cpu=17.597ms wall=119.194093ms alloc=160168
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=0 pair=3 mode=0 loops=32 rebuildcpu=0s rebuildwall=530ns cpu=3.995ms wall=39.27317ms alloc=57240
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=0 pair=3 mode=0 loops=64 cpu=12.903ms wall=95.731899ms alloc=160152
+    zeros3_backlog_uploadcount905_test.go:175: native905 n=0 exact active count after native complete/expiry/delete/recreate/reopen
+=== RUN   TestBacklogUploadCounts905/128
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=0 mode=0 loops=32 rebuildcpu=1µs rebuildwall=5.678µs cpu=9.707ms wall=209.766599ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=0 mode=0 loops=64 cpu=15.709ms wall=255.039721ms alloc=160920
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=0 mode=1 loops=32 rebuildcpu=29µs rebuildwall=27.622µs cpu=5.438ms wall=38.490268ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=0 mode=1 loops=64 cpu=8.302ms wall=76.651203ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=1 mode=1 loops=32 rebuildcpu=15µs rebuildwall=3.826µs cpu=4.676ms wall=43.433829ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=1 mode=1 loops=64 cpu=10.424ms wall=120.145865ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=1 mode=0 loops=32 rebuildcpu=1µs rebuildwall=971ns cpu=11.831ms wall=80.362528ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=1 mode=0 loops=64 cpu=12.227ms wall=129.327ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=2 mode=0 loops=32 rebuildcpu=20µs rebuildwall=731ns cpu=5.349ms wall=63.144396ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=2 mode=0 loops=64 cpu=19.154ms wall=148.125344ms alloc=161704
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=2 mode=1 loops=32 rebuildcpu=30µs rebuildwall=29.495µs cpu=73.808ms wall=154.147049ms alloc=57016
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=2 mode=1 loops=64 cpu=189.005ms wall=323.856589ms alloc=159960
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=3 mode=1 loops=32 rebuildcpu=4µs rebuildwall=7.421µs cpu=6.636ms wall=53.535739ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=3 mode=1 loops=64 cpu=14.001ms wall=120.993079ms alloc=161528
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=128 pair=3 mode=0 loops=32 rebuildcpu=1µs rebuildwall=1.292µs cpu=5.425ms wall=56.782383ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=128 pair=3 mode=0 loops=64 cpu=8.356ms wall=87.433752ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:175: native905 n=128 exact active count after native complete/expiry/delete/recreate/reopen
+=== RUN   TestBacklogUploadCounts905/4096
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=0 mode=0 loops=32 rebuildcpu=3µs rebuildwall=300.324µs cpu=14.627ms wall=71.800613ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=0 mode=0 loops=64 cpu=19.243ms wall=123.189444ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=0 mode=1 loops=32 rebuildcpu=478µs rebuildwall=477.872µs cpu=6.983ms wall=71.533895ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=0 mode=1 loops=64 cpu=26.423ms wall=326.468179ms alloc=161528
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=1 mode=1 loops=32 rebuildcpu=289µs rebuildwall=265.441µs cpu=15.327ms wall=169.456084ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=1 mode=1 loops=64 cpu=19.368ms wall=151.298221ms alloc=159960
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=1 mode=0 loops=32 rebuildcpu=1µs rebuildwall=1.913µs cpu=70.751ms wall=139.067503ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=1 mode=0 loops=64 cpu=14.23ms wall=114.53621ms alloc=161704
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=2 mode=0 loops=32 rebuildcpu=1µs rebuildwall=571ns cpu=8.839ms wall=54.658334ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=2 mode=0 loops=64 cpu=19.12ms wall=128.950705ms alloc=161528
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=2 mode=1 loops=32 rebuildcpu=464µs rebuildwall=464.151µs cpu=5.133ms wall=52.396673ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=2 mode=1 loops=64 cpu=14.142ms wall=113.804135ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=3 mode=1 loops=32 rebuildcpu=211µs rebuildwall=212.521µs cpu=4.059ms wall=40.480826ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=3 mode=1 loops=64 cpu=11.41ms wall=115.498148ms alloc=159768
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=4096 pair=3 mode=0 loops=32 rebuildcpu=1µs rebuildwall=1.842µs cpu=10.669ms wall=55.287113ms alloc=57640
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=4096 pair=3 mode=0 loops=64 cpu=15.196ms wall=130.146602ms alloc=160904
+    zeros3_backlog_uploadcount905_test.go:175: native905 n=4096 exact active count after native complete/expiry/delete/recreate/reopen
+=== RUN   TestBacklogUploadCounts905/16384
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=0 mode=0 loops=32 rebuildcpu=2µs rebuildwall=136.175µs cpu=43.473ms wall=111.313205ms alloc=57016
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=0 mode=0 loops=64 cpu=14.066ms wall=97.045454ms alloc=159768
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=0 mode=1 loops=32 rebuildcpu=2.17ms rebuildwall=1.949439ms cpu=7.073ms wall=65.409242ms alloc=57240
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=0 mode=1 loops=64 cpu=13.978ms wall=102.431719ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=1 mode=1 loops=32 rebuildcpu=1.249ms rebuildwall=1.221418ms cpu=6.607ms wall=53.497183ms alloc=57240
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=1 mode=1 loops=64 cpu=43.414ms wall=264.802618ms alloc=160744
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=1 mode=0 loops=32 rebuildcpu=2µs rebuildwall=4.847µs cpu=445.499ms wall=513.598234ms alloc=57240
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=1 mode=0 loops=64 cpu=55.144ms wall=273.653064ms alloc=160696
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=2 mode=0 loops=32 rebuildcpu=0s rebuildwall=661ns cpu=78.649ms wall=183.643517ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=2 mode=0 loops=64 cpu=18.915ms wall=137.017752ms alloc=159960
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=2 mode=1 loops=32 rebuildcpu=1.922ms rebuildwall=1.864767ms cpu=19.636ms wall=111.654419ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=2 mode=1 loops=64 cpu=25.313ms wall=161.8919ms alloc=160152
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=3 mode=1 loops=32 rebuildcpu=2.305ms rebuildwall=2.090397ms cpu=12.108ms wall=113.898728ms alloc=56840
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=3 mode=1 loops=64 cpu=24.464ms wall=186.352996ms alloc=159768
+    zeros3_backlog_uploadcount905_test.go:105: delete905 n=16384 pair=3 mode=0 loops=32 rebuildcpu=2µs rebuildwall=6.61µs cpu=50.824ms wall=116.651396ms alloc=57640
+    zeros3_backlog_uploadcount905_test.go:117: mutate905 n=16384 pair=3 mode=0 loops=64 cpu=16.483ms wall=133.339934ms alloc=160520
+    zeros3_backlog_uploadcount905_test.go:175: native905 n=16384 exact active count after native complete/expiry/delete/recreate/reopen
+--- PASS: TestBacklogUploadCounts905 (33.68s)
+    --- PASS: TestBacklogUploadCounts905/0 (1.98s)
+    --- PASS: TestBacklogUploadCounts905/128 (2.19s)
+    --- PASS: TestBacklogUploadCounts905/4096 (6.72s)
+    --- PASS: TestBacklogUploadCounts905/16384 (22.79s)
+=== RUN   TestBacklogUploadCountReplacement905
+--- PASS: TestBacklogUploadCountReplacement905 (0.00s)
+PASS

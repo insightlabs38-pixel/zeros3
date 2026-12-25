@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26751,6 +26751,7 @@
+ 	// domain avoids a whole second class of cross-namespace race to reason
+ 	// about (e.g. a bucket delete racing an upload's completion).
+ 	uploads map[string]*multipartUpload
++	uploadCounts905 map[string]int // test-only derived bucket session count
+ 
+ 	// ns holds the visible objects and every retained historical version
+ 	// (section 7a), keyed by bucket and key and ordered oldest-first per key
+@@ -33619,6 +33620,7 @@
+ 		uploads[r.ID] = u
+ 	}
+ 	s.buckets, s.uploads = buckets, uploads
++	s.uploadCounts905=nil
+ 	s.ns.gen = g
+ 	s.ns.obj, s.ns.hist = g.tables()
+ 	s.ns.nsNotePublished(m.Offset, g.f)
+@@ -33804,6 +33806,7 @@
+ 		return 0, 0, errors.New("checkpoint: trailing namespace data")
+ 	}
+ 	s.buckets, s.uploads = staged.buckets, staged.uploads
++	s.uploadCounts905=nil
+ 	s.ns.objMut, s.ns.histMut = staged.ns.objMut, staged.ns.histMut
+ 	return hdr.Offset, hdr.Sequence, nil
+ }
+@@ -33910,6 +33913,7 @@
+ 				partNumber: part.Number, size: part.Size, etag: part.ETag, chunks: part.Chunks, uploadedAt: part.Uploaded,
+ 			}
+ 		}
++		s.trackUpload905(row.ID,u.bucket)
+ 		s.uploads[row.ID] = u
+ 	}
+ 	return nil
+@@ -34488,6 +34492,7 @@
+ 		for _, kv := range p.Metadata {
+ 			metadata[kv.Key] = kv.Value
+ 		}
++		s.trackUpload905(p.UploadID,p.Bucket)
+ 		s.uploads[p.UploadID] = &multipartUpload{
+ 			uploadID: p.UploadID, bucket: p.Bucket, key: p.Key,
+ 			contentType: p.ContentType, metadata: metadata, createdAt: p.CreatedAt,
+@@ -34520,6 +34525,7 @@
+ 		if _, ok := s.uploads[p.UploadID]; !ok {
+ 			return fmt.Errorf("seq %d: abort-multipart-upload for unknown upload %q", rec.seq, p.UploadID)
+ 		}
++		s.trackRemove905(p.UploadID)
+ 		delete(s.uploads, p.UploadID)
+ 	case recordTypeCompleteMultipartUpload:
+ 		var p journalCompleteMultipartPayload
+@@ -34547,6 +34553,7 @@
+ 		}); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
++		s.trackRemove905(p.UploadID)
+ 		delete(s.uploads, p.UploadID)
+ 	case recordTypePutObjectRootV2:
+ 		var p journalPutPayloadV2
+@@ -34648,6 +34655,7 @@
+ 		}); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
++		s.trackRemove905(p.UploadID)
+ 		delete(s.uploads, p.UploadID)
+ 	case recordTypeDeleteObjectRootV2:
+ 		var p journalDeleteObjectPayloadV2
+@@ -35111,10 +35119,14 @@
+ 	// to publish into (commitObjectRoot's own re-check would then simply
+ 	// fail the eventual Complete call, but refusing the delete up front is
+ 	// both more honest and matches real S3's behavior).
++	if uploadCounts905Mode {
++		if s.countUpload905(name)>0{return errBucketNotEmpty}
++	}else{
+ 	for _, up := range s.uploads {
+ 		if up.bucket == name {
+ 			return errBucketNotEmpty
+ 		}
++	}
+ 	}
+ 	payload, err := json.Marshal(journalDeleteBucketPayload{Bucket: name})
+ 	if err != nil {
+@@ -43756,6 +43768,7 @@
+ 	for _, kv := range md {
+ 		flatMetadata[kv.Key] = kv.Value
+ 	}
++	s.trackUpload905(uploadID,bucket)
+ 	s.uploads[uploadID] = &multipartUpload{
+ 		uploadID: uploadID, bucket: bucket, key: key,
+ 		contentType: contentType, metadata: flatMetadata, createdAt: createdAt,
+@@ -44383,6 +44396,7 @@
+ 	if _, err := s.appendMutationFrameLocked(recordTypeAbortMultipartUpload, payload); err != nil {
+ 		return err
+ 	}
++	s.trackRemove905(uploadID)
+ 	delete(s.uploads, uploadID)
+ 	s.nsMetadataDebtApplied()
+ 	return nil
+@@ -45280,6 +45294,7 @@
+ 		size: man.TotalLength, etag: man.ETag, contentType: man.ContentType, seq: seq,
+ 	}
+ 	s.objSet(bucket, key, entry, prev != nil)
++	s.trackRemove905(uploadID)
+ 	delete(s.uploads, uploadID)
+ 	hist.apply(s, seq)
+ 	return entry, nil

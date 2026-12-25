@@ -1,0 +1,8 @@
+=== RUN   TestBacklogTierGraph911
+    zeros3_backlog_tiergraph911_test.go:106: tiergraph911 stage=initial mark=rebuild: no graph livechunks=256 roots=256 history=0 snapshots=256
+    zeros3_backlog_tiergraph911_test.go:113: tiergraph911 stage=delta mark=delta livechunks=280 roots=256 history=24 snapshots=512
+    zeros3_backlog_tiergraph911_test.go:114: tiergraph911 stage=audit mark=audit livechunks=280 roots=256 history=24 snapshots=512
+    zeros3_backlog_tiergraph911_test.go:117: tiergraph911 stage=policy-replacement mark=rebuild: tier policy livechunks=280 roots=256 history=24 snapshots=512
+    zeros3_backlog_tiergraph911_test.go:118: tiergraph911 stage=new-policy-delta mark=delta livechunks=280 roots=256 history=24 snapshots=512
+--- PASS: TestBacklogTierGraph911 (0.65s)
+PASS

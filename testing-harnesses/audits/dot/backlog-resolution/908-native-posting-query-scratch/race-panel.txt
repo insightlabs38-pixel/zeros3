@@ -1,0 +1,34 @@
+=== RUN   TestBacklogPostScratch908
+    zeros3_backlog_postscratch908_test.go:138: actual908 objects=2048 live=1536 retired=512 postings=32768 distinct=9438 topfrequency=75
+=== RUN   TestBacklogPostScratch908/1
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=hot lim=4 pair=0 mode=0 queries=256 readcalls=4016 readbytes=401808 alloc=640360 cpu=16.471ms wall=15.328021ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=hot lim=4 pair=0 mode=1 queries=256 readcalls=4016 readbytes=401808 alloc=620544 cpu=15.492ms wall=14.422234ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=hot lim=64 pair=0 mode=0 queries=256 readcalls=4016 readbytes=401808 alloc=673128 cpu=15.809ms wall=15.65855ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=hot lim=64 pair=0 mode=1 queries=256 readcalls=4016 readbytes=401808 alloc=620544 cpu=13.653ms wall=13.595045ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=uniform lim=4 pair=0 mode=0 queries=256 readcalls=3873 readbytes=395186 alloc=550152 cpu=13.988ms wall=13.570949ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=uniform lim=4 pair=0 mode=1 queries=256 readcalls=3873 readbytes=395186 alloc=530480 cpu=13.374ms wall=12.704391ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=uniform lim=64 pair=0 mode=0 queries=256 readcalls=3873 readbytes=395186 alloc=550496 cpu=11.994ms wall=11.805413ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=uniform lim=64 pair=0 mode=1 queries=256 readcalls=3873 readbytes=395186 alloc=530480 cpu=11.519ms wall=11.383716ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=mixed lim=4 pair=0 mode=0 queries=256 readcalls=2931 readbytes=298958 alloc=417272 cpu=8.722ms wall=8.645422ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=mixed lim=4 pair=0 mode=1 queries=256 readcalls=2931 readbytes=298958 alloc=398592 cpu=9.929ms wall=9.739735ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=mixed lim=64 pair=0 mode=0 queries=256 readcalls=2931 readbytes=298958 alloc=417480 cpu=9.613ms wall=9.548345ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=1 profile=mixed lim=64 pair=0 mode=1 queries=256 readcalls=2931 readbytes=298958 alloc=398592 cpu=9.146ms wall=9.070234ms
+    zeros3_backlog_postscratch908_test.go:266: concurrent908 parts=1 workers=8 exact
+=== RUN   TestBacklogPostScratch908/64
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=hot lim=4 pair=0 mode=0 queries=256 readcalls=159824 readbytes=22539328 alloc=30860136 cpu=1.578928s wall=1.400482824s
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=hot lim=4 pair=0 mode=1 queries=256 readcalls=159824 readbytes=22539328 alloc=5754880 cpu=949.957ms wall=935.807197ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=hot lim=64 pair=0 mode=0 queries=256 readcalls=159824 readbytes=22539328 alloc=30892904 cpu=752.843ms wall=727.480894ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=hot lim=64 pair=0 mode=1 queries=256 readcalls=159824 readbytes=22539328 alloc=5754880 cpu=1.412269s wall=1.368059269s
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=uniform lim=4 pair=0 mode=0 queries=256 readcalls=131312 readbytes=19460340 alloc=29420816 cpu=670.108ms wall=638.73713ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=uniform lim=4 pair=0 mode=1 queries=256 readcalls=131312 readbytes=19460340 alloc=4671064 cpu=1.300784s wall=1.2506557s
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=uniform lim=64 pair=0 mode=0 queries=256 readcalls=131312 readbytes=19460340 alloc=29421160 cpu=734.108ms wall=706.60297ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=uniform lim=64 pair=0 mode=1 queries=256 readcalls=131312 readbytes=19460340 alloc=4671064 cpu=621.316ms wall=611.925619ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=mixed lim=4 pair=0 mode=0 queries=256 readcalls=101293 readbytes=14660611 alloc=22303032 cpu=1.1388s wall=1.020676828s
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=mixed lim=4 pair=0 mode=1 queries=256 readcalls=101293 readbytes=14660611 alloc=3707584 cpu=631.66ms wall=618.046972ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=mixed lim=64 pair=0 mode=0 queries=256 readcalls=101293 readbytes=14660611 alloc=22303240 cpu=532.776ms wall=511.80502ms
+    zeros3_backlog_postscratch908_test.go:232: scratch908 parts=64 profile=mixed lim=64 pair=0 mode=1 queries=256 readcalls=101293 readbytes=14660611 alloc=3707584 cpu=457.804ms wall=451.961532ms
+    zeros3_backlog_postscratch908_test.go:266: concurrent908 parts=64 workers=8 exact
+--- PASS: TestBacklogPostScratch908 (20.56s)
+    --- PASS: TestBacklogPostScratch908/1 (0.22s)
+    --- PASS: TestBacklogPostScratch908/64 (10.66s)
+PASS

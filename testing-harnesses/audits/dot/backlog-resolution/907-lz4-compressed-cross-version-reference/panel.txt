@@ -1,0 +1,105 @@
+=== RUN   TestBacklogLZ4Archive907
+=== RUN   TestBacklogLZ4Archive907/go
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=go version=0 raw=2719416 plain=5513744 recipe=615 index=6895 blocks=85 rawsha=d5a1fecdda52f2356106fe3fc6bb75601d405d39a5240245913847063e57b750 plainsha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=go version=1 raw=2878917 plain=5825365 recipe=644 index=7215 blocks=89 rawsha=d660f0affb51f4a7a79789457fe19365620751d237823f45aa9a7ae7c15897cd plainsha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=go version=2 raw=2746497 plain=5574809 recipe=622 index=6975 blocks=86 rawsha=efa40d27f0ee578bd0eb7bde4c387d32b003955672de3aef7a4042b4c8543aab plainsha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+=== RUN   TestBacklogLZ4Archive907/go/true-0
+2026/12/24 09:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:42:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=0 version=0 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=0 version=0 records=38 compressed=38
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=0 version=0 storelogical=2284582 allocated=2301952 increment=2301952 packed=2277898 packs=2 newlypacked=0
+2026/12/24 09:43:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=0 version=1 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=0 version=1 records=77 compressed=77
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=0 version=1 storelogical=4695439 allocated=4718592 increment=2416640 packed=4687167 packs=4 newlypacked=0
+2026/12/24 09:43:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=0 version=2 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=0 version=2 records=113 compressed=113
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=0 version=2 storelogical=6995842 allocated=7024640 increment=2306048 packed=6986090 packs=6 newlypacked=0
+=== RUN   TestBacklogLZ4Archive907/go/true-1
+2026/12/24 09:43:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=1 version=0 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=1 version=0 records=62 compressed=62
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=1 version=0 storelogical=1613237 allocated=1638400 increment=1638400 packed=1605357 packs=4 newlypacked=1
+2026/12/24 09:43:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=1 version=1 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=1 version=1 records=118 compressed=118
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=1 version=1 storelogical=3201357 allocated=3244032 increment=1605632 packed=3190636 packs=8 newlypacked=1
+2026/12/24 09:43:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=go mode=1 version=2 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=go mode=1 version=2 records=143 compressed=143
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=go compress=true mode=1 version=2 storelogical=4076998 allocated=4132864 increment=888832 packed=4063544 packs=11 newlypacked=1
+=== RUN   TestBacklogLZ4Archive907/elf
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=elf version=0 raw=3518968 plain=6597984 recipe=728 index=8175 blocks=101 rawsha=1fad94a6277943e6bb4cb55b76c38d5966f51c7e7b9ae081edcabc91b449e91a plainsha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=elf version=1 raw=3068338 plain=5441416 recipe=608 index=6815 blocks=84 rawsha=fa2090bb90b5173666b9c3df04527351c2751a0e3b6f27acb9eb8fdc46bf0bda plainsha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_lz4archive907_test.go:196: source907 family=elf version=2 raw=3069464 plain=5445512 recipe=608 index=6815 blocks=84 rawsha=149b2c558a0db0163f81f2fac88b14d15f0044a57e3a02dfffb1e1053cbd42ae plainsha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+=== RUN   TestBacklogLZ4Archive907/elf/true-0
+2026/12/24 09:43:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=0 version=0 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=0 version=0 records=52 compressed=52
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=0 version=0 storelogical=2738009 allocated=2756608 increment=2756608 packed=2730806 packs=2 newlypacked=0
+2026/12/24 09:43:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=0 version=1 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=0 version=1 records=96 compressed=96
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=0 version=1 storelogical=5186845 allocated=5210112 increment=2453504 packed=5177874 packs=4 newlypacked=0
+2026/12/24 09:43:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=0 version=2 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=0 version=2 records=143 compressed=143
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=0 version=2 storelogical=7637253 allocated=7667712 increment=2457600 packed=7626406 packs=6 newlypacked=0
+=== RUN   TestBacklogLZ4Archive907/elf/true-1
+2026/12/24 09:43:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=1 version=0 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=1 version=0 records=91 compressed=91
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=1 version=0 storelogical=2234137 allocated=2265088 increment=2265088 packed=2225213 packs=4 newlypacked=1
+2026/12/24 09:43:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=1 version=1 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=1 version=1 records=157 compressed=157
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=1 version=1 storelogical=4236526 allocated=4284416 increment=2019328 packed=4224725 packs=8 newlypacked=1
+2026/12/24 09:43:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:43:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:239: recompress907 family=elf mode=1 version=2 selected=1 rewritten=1 kept=0
+2026/12/24 09:43:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4archive907_test.go:258: codec907 family=elf mode=1 version=2 records=220 compressed=220
+    zeros3_backlog_lz4archive907_test.go:300: archive907 family=elf compress=true mode=1 version=2 storelogical=6222500 allocated=6283264 increment=1998848 packed=6207930 packs=12 newlypacked=1
+--- PASS: TestBacklogLZ4Archive907 (22.38s)
+    --- PASS: TestBacklogLZ4Archive907/go (9.80s)
+        --- PASS: TestBacklogLZ4Archive907/go/true-0 (2.84s)
+        --- PASS: TestBacklogLZ4Archive907/go/true-1 (5.84s)
+    --- PASS: TestBacklogLZ4Archive907/elf (12.58s)
+        --- PASS: TestBacklogLZ4Archive907/elf/true-0 (3.16s)
+        --- PASS: TestBacklogLZ4Archive907/elf/true-1 (8.54s)
+PASS

@@ -1,0 +1,120 @@
+=== RUN   TestBacklogTierPolicy911
+2026/12/24 10:04:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:05:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 10:05:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogTierPolicy911/0-distributed
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=89µs cpu=336.739ms wall=214.042774ms alloc=7896672
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=9µs cpu=241.153ms wall=154.833045ms alloc=7655816
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=8µs cpu=142.564ms wall=97.009787ms alloc=7664032
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=4µs cpu=127.21ms wall=84.325561ms alloc=7664032
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=3µs cpu=295.956ms wall=194.615544ms alloc=7664032
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=30µs cpu=144.579ms wall=95.438159ms alloc=7664032
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=117µs cpu=116.9ms wall=75.814458ms alloc=7664024
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=12µs cpu=118.782ms wall=76.811965ms alloc=7663552
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=7µs cpu=111.503ms wall=73.122237ms alloc=7664024
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=127.682ms wall=86.132364ms alloc=7655816
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=11µs cpu=548.47ms wall=480.627599ms alloc=7649040
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=distributed actualrules=0 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=16µs cpu=215.185ms wall=134.281486ms alloc=7655816
+=== RUN   TestBacklogTierPolicy911/0-onebucket
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=9µs cpu=106.62ms wall=69.829363ms alloc=7664024
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=6µs cpu=92.521ms wall=63.64331ms alloc=7655816
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=6µs cpu=97.158ms wall=63.833614ms alloc=7655328
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=105.974ms wall=69.014343ms alloc=7664032
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=4µs cpu=111.593ms wall=70.671019ms alloc=7663544
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=4µs cpu=114.744ms wall=74.655502ms alloc=7655808
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=102.756ms wall=69.669628ms alloc=7655816
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=4µs cpu=106.785ms wall=67.836979ms alloc=7663544
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=4µs cpu=99.861ms wall=63.316593ms alloc=7655808
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=114.239ms wall=80.554946ms alloc=7664024
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=107.157ms wall=70.855389ms alloc=7655336
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=0 shape=onebucket actualrules=0 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=5µs cpu=105.192ms wall=69.222782ms alloc=7664032
+=== RUN   TestBacklogTierPolicy911/8-distributed
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=16µs cpu=123.026ms wall=81.394965ms alloc=7688056
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=22µs cpu=177.412ms wall=113.965319ms alloc=7679840
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=32µs cpu=159.098ms wall=110.534688ms alloc=7688056
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=28µs cpu=144.245ms wall=97.986052ms alloc=7688056
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=27µs cpu=172.557ms wall=113.041142ms alloc=7688048
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=32µs cpu=134.138ms wall=88.364582ms alloc=7679840
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=28µs cpu=156.423ms wall=101.631496ms alloc=7679840
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=21µs cpu=476.188ms wall=430.170056ms alloc=7671624
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=159µs cpu=179.505ms wall=118.234742ms alloc=7679840
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=27µs cpu=123.303ms wall=81.031727ms alloc=7679840
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=30µs cpu=103.009ms wall=67.101303ms alloc=7688056
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=distributed actualrules=12 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=57µs cpu=109.059ms wall=72.018974ms alloc=7671144
+=== RUN   TestBacklogTierPolicy911/8-onebucket
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=19µs cpu=116.618ms wall=75.043663ms alloc=7670152
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=15µs cpu=130.158ms wall=89.738176ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=48µs cpu=125.467ms wall=83.214512ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=25µs cpu=140.195ms wall=97.656244ms alloc=7677888
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=15µs cpu=127.637ms wall=92.173473ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=29µs cpu=112.712ms wall=74.834557ms alloc=7686576
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=21µs cpu=147.265ms wall=100.460293ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=26µs cpu=114.106ms wall=77.543449ms alloc=7686096
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=15µs cpu=173.45ms wall=118.818379ms alloc=7670152
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=23µs cpu=142.979ms wall=101.548437ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=30µs cpu=132.208ms wall=88.365877ms alloc=7686584
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=8 shape=onebucket actualrules=6 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=175µs cpu=126.695ms wall=89.292713ms alloc=7686584
+=== RUN   TestBacklogTierPolicy911/128-distributed
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=73µs cpu=149.185ms wall=110.128851ms alloc=7702392
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=53µs cpu=123.34ms wall=85.821892ms alloc=7694880
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=101µs cpu=197.79ms wall=125.49054ms alloc=7703088
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=48µs cpu=1.477724s wall=797.987184ms alloc=7694168
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=245µs cpu=140.654ms wall=94.9881ms alloc=7702392
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=67µs cpu=151.009ms wall=103.61671ms alloc=7694880
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=87µs cpu=161.119ms wall=115.403276ms alloc=7703096
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=117µs cpu=173.852ms wall=115.692832ms alloc=7702656
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=40µs cpu=152.282ms wall=95.82597ms alloc=7694176
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=50µs cpu=160.372ms wall=103.448031ms alloc=7694880
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=50µs cpu=170.568ms wall=103.961842ms alloc=7703096
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=distributed actualrules=132 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=46µs cpu=147.082ms wall=91.240199ms alloc=7702392
+=== RUN   TestBacklogTierPolicy911/128-onebucket
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=53µs cpu=133.118ms wall=89.975784ms alloc=7702392
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=63µs cpu=162.786ms wall=101.443483ms alloc=7706704
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=96µs cpu=153.39ms wall=100.967143ms alloc=7706704
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=44µs cpu=203.457ms wall=134.904578ms alloc=7702392
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=34µs cpu=135.335ms wall=85.762677ms alloc=7702392
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=91µs cpu=127.988ms wall=90.534333ms alloc=7698008
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=103µs cpu=207.821ms wall=129.434546ms alloc=7698488
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=81µs cpu=117.465ms wall=79.683541ms alloc=7694176
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=48µs cpu=754.997ms wall=634.100242ms alloc=7704312
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=342µs cpu=210.399ms wall=131.624744ms alloc=7698488
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=73µs cpu=132.452ms wall=85.757739ms alloc=7706704
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=128 shape=onebucket actualrules=81 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=160µs cpu=163.677ms wall=109.726421ms alloc=7702392
+=== RUN   TestBacklogTierPolicy911/4096-distributed
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=2.039ms cpu=522.297ms wall=414.765978ms alloc=8449296
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=2.634ms cpu=143.688ms wall=99.22396ms alloc=8659680
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=2.649ms cpu=137.706ms wall=94.702609ms alloc=8667896
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=2.275ms cpu=583.091ms wall=511.988592ms alloc=8449776
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.61ms cpu=883.685ms wall=835.396047ms alloc=8442048
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=8.296ms cpu=178.685ms wall=125.757042ms alloc=8659672
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=2.814ms cpu=142.555ms wall=93.271021ms alloc=8667888
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=3.616ms cpu=406.404ms wall=362.153285ms alloc=8448824
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.731ms cpu=428.752ms wall=384.230568ms alloc=8449304
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=3.201ms cpu=117.262ms wall=76.988641ms alloc=8667888
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=3.412ms cpu=162.19ms wall=109.244744ms alloc=8667888
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=distributed actualrules=4100 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.723ms cpu=487.808ms wall=422.935682ms alloc=8441080
+=== RUN   TestBacklogTierPolicy911/4096-onebucket
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=0 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=3.399ms cpu=361.238ms wall=318.24324ms alloc=8440608
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=0 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=3.735ms cpu=147.902ms wall=102.154356ms alloc=8667112
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=1 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=3.04ms cpu=130.451ms wall=85.251875ms alloc=8667104
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=1 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.571ms cpu=517.646ms wall=448.206044ms alloc=8449296
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=2 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.396ms cpu=472.798ms wall=407.655369ms alloc=8441088
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=2 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=5.357ms cpu=157.543ms wall=110.959924ms alloc=8667112
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=3 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=4.978ms cpu=153.308ms wall=101.617821ms alloc=8658896
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=3 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.04ms cpu=504.959ms wall=461.319406ms alloc=8449296
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=4 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=2.434ms cpu=515.313ms wall=433.424862ms alloc=8449304
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=4 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=2.283ms cpu=155.595ms wall=98.671408ms alloc=8658896
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=5 mode=1 roots=2048 history=121 snapshots=512 multipart=1 compile=3.516ms cpu=200.547ms wall=129.697331ms alloc=8658888
+    zeros3_backlog_tierpolicy911_test.go:187: policy911 n=4096 shape=onebucket actualrules=4049 rep=5 mode=0 roots=2048 history=121 snapshots=512 multipart=1 compile=1.342ms cpu=563.715ms wall=487.809115ms alloc=8449784
+--- PASS: TestBacklogTierPolicy911 (40.26s)
+    --- PASS: TestBacklogTierPolicy911/0-distributed (1.85s)
+    --- PASS: TestBacklogTierPolicy911/0-onebucket (0.86s)
+    --- PASS: TestBacklogTierPolicy911/8-distributed (1.54s)
+    --- PASS: TestBacklogTierPolicy911/8-onebucket (1.14s)
+    --- PASS: TestBacklogTierPolicy911/128-distributed (1.99s)
+    --- PASS: TestBacklogTierPolicy911/128-onebucket (1.84s)
+    --- PASS: TestBacklogTierPolicy911/4096-distributed (3.67s)
+    --- PASS: TestBacklogTierPolicy911/4096-onebucket (3.28s)
+=== RUN   TestBacklogTierPolicyLexical911
+--- PASS: TestBacklogTierPolicyLexical911 (0.07s)
+PASS
