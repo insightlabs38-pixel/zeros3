@@ -1,0 +1,43 @@
+=== RUN   TestBacklogOverlay753
+=== RUN   TestBacklogOverlay753/A
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=0 probes=0 alloc=5353560 wall=7.373208ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=0 probes=33 alloc=7072 wall=76.876µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=1 probes=33 alloc=7072 wall=61.083µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=1 probes=0 alloc=5353560 wall=6.990829ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=2 probes=0 alloc=5353560 wall=10.883024ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=2 probes=33 alloc=7072 wall=61.573µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=0 probes=0 alloc=5353560 wall=5.937718ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=0 probes=257 alloc=47520 wall=242.086µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=1 probes=257 alloc=47520 wall=186.071µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=1 probes=0 alloc=5353560 wall=5.473235ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=2 probes=0 alloc=5353560 wall=4.971326ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=2 probes=257 alloc=47520 wall=201.335µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=0 probes=0 alloc=5353560 wall=5.586556ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=0 probes=4097 alloc=754080 wall=2.607743ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=1 probes=4097 alloc=754080 wall=2.464747ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=1 probes=0 alloc=5353560 wall=4.975733ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=2 probes=0 alloc=5353560 wall=4.721919ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=2 probes=4097 alloc=754080 wall=3.257014ms
+=== RUN   TestBacklogOverlay753/B
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=0 probes=0 alloc=5353560 wall=10.774889ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=0 probes=33 alloc=7072 wall=46.981µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=1 probes=33 alloc=7072 wall=72.239µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=1 probes=0 alloc=5353560 wall=5.763604ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=0 round=2 probes=0 alloc=5353560 wall=6.728943ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=32 mode=1 round=2 probes=33 alloc=7072 wall=66.29µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=0 probes=0 alloc=5353560 wall=4.870292ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=0 probes=257 alloc=47520 wall=218.1µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=1 probes=257 alloc=47520 wall=206.202µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=1 probes=0 alloc=5353560 wall=5.219061ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=0 round=2 probes=0 alloc=5353560 wall=7.511341ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=256 mode=1 round=2 probes=257 alloc=47520 wall=274.896µs
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=0 probes=0 alloc=5353560 wall=5.840149ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=0 probes=4097 alloc=754080 wall=3.025815ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=1 probes=4097 alloc=754080 wall=7.250101ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=1 probes=0 alloc=5353560 wall=8.491848ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=0 round=2 probes=0 alloc=5353560 wall=5.564182ms
+    zeros3_backlog_overlay747_test.go:441: wide753 n=4096 mode=1 round=2 probes=4097 alloc=754080 wall=2.681464ms
+--- PASS: TestBacklogOverlay753 (1.84s)
+    --- PASS: TestBacklogOverlay753/A (0.57s)
+    --- PASS: TestBacklogOverlay753/B (1.27s)
+PASS

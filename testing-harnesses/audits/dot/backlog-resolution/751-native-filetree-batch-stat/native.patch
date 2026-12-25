@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "f10d2cf37e744a0d5a9ff1563e6660b55740f13b8f1259b0a719b758a96a2a05"
+ 
+ // END rgProducerSource
+ 
+@@ -189098,6 +189098,94 @@
+ 	return r.st.stat(path)
+ }
+ 
++// FileTreeStatResult is one original-order result of StatMany. Err is the
++// exact per-path stat error, independent of the operation-level context error.
++type FileTreeStatResult struct {
++	Path string
++	Info FileTreeInfo
++	Err  error
++}
++
++// StatMany resolves paths against one pinned immutable generation. It reuses
++// only successful directory-prefix resolutions within this call and returns
++// results in original order, including duplicate paths and per-path errors.
++// On cancellation it returns no incomplete result set. Like Stat, it does not
++// follow symlinks. It retains no cache after return.
++func (r *FileTreeReader) StatMany(ctx context.Context, paths []string) ([]FileTreeStatResult, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	defer r.st.s.beginRead()()
++	type step struct {
++		ino uint64
++		typ uint8
++	}
++	var order []int
++	if len(paths) >= 64 && !sort.StringsAreSorted(paths) {
++		order = make([]int, len(paths))
++		for i := range order {
++			order[i] = i
++		}
++		sort.Slice(order, func(i, j int) bool { return paths[order[i]] < paths[order[j]] })
++	}
++	out := make([]FileTreeStatResult, len(paths))
++	steps := []step{{ftRootIno, ftDir}}
++	var prev []string
++	for at := range paths {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		j := at
++		if order != nil {
++			j = order[at]
++		}
++		p := paths[j]
++		res := &out[j]
++		res.Path = p
++		names, err := ftSplit("stat", p)
++		if err != nil {
++			res.Err = err
++			continue
++		}
++		same := 0
++		for same < len(prev) && same < len(names) && prev[same] == names[same] {
++			same++
++		}
++		steps = steps[:same+1]
++		success := same
++		for _, n := range names[same:] {
++			x := steps[len(steps)-1]
++			if x.typ != ftDir {
++				err = ftErr("stat", p, syscall.ENOTDIR)
++				break
++			}
++			typ, ino, ok, e := r.st.entry(x.ino, n)
++			if e != nil {
++				err = e
++				break
++			}
++			if !ok {
++				err = ftErr("stat", p, fs.ErrNotExist)
++				break
++			}
++			steps = append(steps, step{ino, typ})
++			success++
++		}
++		prev = names[:success]
++		if err != nil {
++			res.Err = err
++			continue
++		}
++		x := steps[len(steps)-1]
++		in, err := r.st.inode(x.ino)
++		res.Info, res.Err = ftInfo(p, x.ino, &in), err
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
+ // ReadDir returns a directory's entries, in the byte order of their names, with their attributes.
+ func (r *FileTreeReader) ReadDir(path string) ([]FileTreeInfo, error) {
+ 	defer r.st.s.beginRead()()
+@@ -191816,6 +191904,7 @@
+   list | show TREE | generations TREE
+   ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
+   stat TREE PATH | extents TREE PATH
++  stat-many TREE [PATH...]               JSON results; no paths: JSON strings from stdin
+   cat [-offset N] [-length N] TREE PATH   bytes to stdout
+   write [-offset N] TREE PATH             stdin into the file, which is created if missing
+   put FILE TREE PATH                      a host file as the file's whole content
+@@ -191827,7 +191916,7 @@
+   fork TREE | delete TREE | retain -keep N TREE
+   check TREE | digest TREE
+   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+--gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
++-gen N reads an older generation (show, ls, find, stat, stat-many, extents, cat, export, fork, check, digest, bundle-export, delete);
+ -expect N refuses a change unless the head is generation N. Flags come before the arguments.`
+ 
+ func treeFail(err error) {
+@@ -191845,7 +191934,7 @@
+ }{
+ 	"create": {0, 0, true, true}, "import": {1, 1, true, true}, "sync": {2, 3, true, false}, "export": {1, 2, false, false},
+ 	"list": {0, 0, false, false}, "show": {1, 1, false, false}, "generations": {1, 1, false, false},
+-	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "extents": {2, 2, false, false},
++	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "stat-many": {1, int(^uint(0) >> 1), false, false}, "extents": {2, 2, false, false},
+ 	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
+ 	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
+ 	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
+@@ -192057,6 +192146,88 @@
+ 		})
+ 	case "stat":
+ 		return reader(func(r *FileTreeReader) error { return show(r.Stat(arg(1))) })
++	case "stat-many":
++		return reader(func(r *FileTreeReader) error {
++			// Bounded batches permit a long stream without retaining all paths.
++			// Explicit arguments preserve native non-UTF8 paths; stdin accepts
++			// JSON strings, one value per path.
++			const batchSize = 1024
++			failed := false
++			emit := func(paths []string) error {
++				rows, err := r.StatMany(context.Background(), paths)
++				if err != nil {
++					return err
++				}
++				for _, row := range rows {
++					v := struct {
++						Path  string        `json:"path"`
++						Raw   []byte        `json:"path_base64,omitempty"`
++						Info  *FileTreeInfo `json:"info,omitempty"`
++						Error string        `json:"error,omitempty"`
++					}{Path: row.Path}
++					if !utf8.ValidString(row.Path) {
++						v.Raw = []byte(row.Path)
++					}
++					if row.Err != nil {
++						failed = true
++						v.Error = row.Err.Error()
++					} else {
++						v.Info = &row.Info
++					}
++					if err := lines.Encode(v); err != nil {
++						return err
++					}
++				}
++				return nil
++			}
++			if len(args) > 1 {
++				paths := args[1:]
++				for len(paths) > 0 {
++					n := min(len(paths), batchSize)
++					if err := emit(paths[:n]); err != nil {
++						return err
++					}
++					paths = paths[n:]
++				}
++			} else {
++				dec := json.NewDecoder(in)
++				paths := make([]string, 0, batchSize)
++				for {
++					var raw json.RawMessage
++					err := dec.Decode(&raw)
++					if err == io.EOF {
++						break
++					}
++					if err != nil {
++						return err
++					}
++					if len(raw) == 0 || raw[0] != '"' {
++						return errors.New("stat-many expects JSON strings")
++					}
++					var path string
++					if err := json.Unmarshal(raw, &path); err != nil {
++						return err
++					}
++					paths = append(paths, path)
++					if len(paths) == batchSize {
++						if err := emit(paths); err != nil {
++							return err
++						}
++						clear(paths)
++						paths = paths[:0]
++					}
++				}
++				if len(paths) > 0 {
++					if err := emit(paths); err != nil {
++						return err
++					}
++				}
++			}
++			if failed {
++				return errors.New("one or more stat-many paths failed")
++			}
++			return nil
++		})
+ 	case "extents", "cat":
+ 		return reader(func(r *FileTreeReader) error {
+ 			f, err := r.Open(arg(1))

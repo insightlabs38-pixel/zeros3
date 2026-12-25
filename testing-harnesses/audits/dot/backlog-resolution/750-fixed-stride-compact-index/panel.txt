@@ -1,0 +1,91 @@
+=== RUN   TestBacklogFixedIndex750
+=== RUN   TestBacklogFixedIndex750/A/small=true
+    zeros3_backlog_index750_test.go:190: family=A small=true crc=false count=26532 native_bytes=1379664 compact_bytes=981716 pack_bytes=7377577 row=37 widths=23/8/8/0
+    zeros3_backlog_index750_test.go:190: family=A small=true crc=true count=26532 native_bytes=1379664 compact_bytes=1087844 pack_bytes=7377577 row=41 widths=23/8/8/0
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=2.31145ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=1 round=0 calls=4096 bytes=151552 alloc=64 wall=2.194273ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=2 round=0 calls=4096 bytes=167936 alloc=80 wall=2.39705ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=1 round=1 calls=4096 bytes=151552 alloc=64 wall=3.210057ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=2 round=1 calls=4096 bytes=167936 alloc=64 wall=2.526004ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=2.623122ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=2 round=2 calls=4096 bytes=167936 alloc=64 wall=2.030897ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=2.707238ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=random mode=1 round=2 calls=4096 bytes=151552 alloc=64 wall=2.249126ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=737.173µs
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=1 round=0 calls=4096 bytes=151552 alloc=64 wall=918.677µs
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=2 round=0 calls=4096 bytes=167936 alloc=64 wall=1.054593ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=1 round=1 calls=4096 bytes=151552 alloc=64 wall=1.184118ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=2 round=1 calls=4096 bytes=167936 alloc=64 wall=919.048µs
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=780.859µs
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=2 round=2 calls=4096 bytes=167936 alloc=64 wall=4.785707ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=1.256247ms
+    zeros3_backlog_index750_test.go:241: family=A small=true profile=sequential mode=1 round=2 calls=4096 bytes=151552 alloc=64 wall=1.580867ms
+=== RUN   TestBacklogFixedIndex750/A/small=false
+    zeros3_backlog_index750_test.go:190: family=A small=false crc=false count=1203 native_bytes=62556 compact_bytes=48152 pack_bytes=33961268 row=40 widths=26/16/16/0
+    zeros3_backlog_index750_test.go:190: family=A small=false crc=true count=1203 native_bytes=62556 compact_bytes=52964 pack_bytes=33961268 row=44 widths=26/16/16/0
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=1.105489ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=1 round=0 calls=4096 bytes=163840 alloc=64 wall=1.529089ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=2 round=0 calls=4096 bytes=180224 alloc=64 wall=3.15826ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=1 round=1 calls=4096 bytes=163840 alloc=64 wall=1.05276ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=2 round=1 calls=4096 bytes=180224 alloc=64 wall=1.414846ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=1.235345ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=2 round=2 calls=4096 bytes=180224 alloc=64 wall=1.403129ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=986.31µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=random mode=1 round=2 calls=4096 bytes=163840 alloc=64 wall=1.770624ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=1.567317ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=1 round=0 calls=4096 bytes=163840 alloc=64 wall=842.302µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=2 round=0 calls=4096 bytes=180224 alloc=64 wall=937.045µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=1 round=1 calls=4096 bytes=163840 alloc=64 wall=1.156466ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=2 round=1 calls=4096 bytes=180224 alloc=64 wall=957.366µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=808.47µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=2 round=2 calls=4096 bytes=180224 alloc=64 wall=1.233412ms
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=760.178µs
+    zeros3_backlog_index750_test.go:241: family=A small=false profile=sequential mode=1 round=2 calls=4096 bytes=163840 alloc=64 wall=1.246783ms
+=== RUN   TestBacklogFixedIndex750/B/small=true
+    zeros3_backlog_index750_test.go:190: family=B small=true crc=false count=27749 native_bytes=1442948 compact_bytes=1026745 pack_bytes=7710659 row=37 widths=23/8/8/0
+    zeros3_backlog_index750_test.go:190: family=B small=true crc=true count=27749 native_bytes=1442948 compact_bytes=1137741 pack_bytes=7710659 row=41 widths=23/8/8/0
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=1.787589ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=1 round=0 calls=4096 bytes=151552 alloc=64 wall=1.793298ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=2 round=0 calls=4096 bytes=167936 alloc=64 wall=2.925848ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=1 round=1 calls=4096 bytes=151552 alloc=64 wall=2.236587ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=2 round=1 calls=4096 bytes=167936 alloc=64 wall=1.912318ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=2.709742ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=2 round=2 calls=4096 bytes=167936 alloc=64 wall=1.436419ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=1.497602ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=random mode=1 round=2 calls=4096 bytes=151552 alloc=64 wall=1.710703ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=716.973µs
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=1 round=0 calls=4096 bytes=151552 alloc=64 wall=926.92µs
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=2 round=0 calls=4096 bytes=167936 alloc=64 wall=1.004577ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=1 round=1 calls=4096 bytes=151552 alloc=64 wall=1.091939ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=2 round=1 calls=4096 bytes=167936 alloc=64 wall=1.27792ms
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=762.251µs
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=2 round=2 calls=4096 bytes=167936 alloc=64 wall=863.724µs
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=733.328µs
+    zeros3_backlog_index750_test.go:241: family=B small=true profile=sequential mode=1 round=2 calls=4096 bytes=151552 alloc=64 wall=959.919µs
+=== RUN   TestBacklogFixedIndex750/B/small=false
+    zeros3_backlog_index750_test.go:190: family=B small=false crc=false count=1234 native_bytes=64168 compact_bytes=49392 pack_bytes=34946712 row=40 widths=26/16/16/0
+    zeros3_backlog_index750_test.go:190: family=B small=false crc=true count=1234 native_bytes=64168 compact_bytes=54328 pack_bytes=34946712 row=44 widths=26/16/16/0
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=806.007µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=1 round=0 calls=4096 bytes=163840 alloc=64 wall=1.126812ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=2 round=0 calls=4096 bytes=180224 alloc=64 wall=1.23124ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=1 round=1 calls=4096 bytes=163840 alloc=64 wall=1.495679ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=2 round=1 calls=4096 bytes=180224 alloc=64 wall=1.302787ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=1.009284ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=2 round=2 calls=4096 bytes=180224 alloc=64 wall=1.344526ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=986.74µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=random mode=1 round=2 calls=4096 bytes=163840 alloc=64 wall=1.408257ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=0 round=0 calls=4096 bytes=212992 alloc=64 wall=959.559µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=1 round=0 calls=4096 bytes=163840 alloc=64 wall=1.013641ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=2 round=0 calls=4096 bytes=180224 alloc=64 wall=822.552µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=1 round=1 calls=4096 bytes=163840 alloc=64 wall=794.339µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=2 round=1 calls=4096 bytes=180224 alloc=64 wall=847.841µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=0 round=1 calls=4096 bytes=212992 alloc=64 wall=819.828µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=2 round=2 calls=4096 bytes=180224 alloc=64 wall=1.317149ms
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=0 round=2 calls=4096 bytes=212992 alloc=64 wall=762.412µs
+    zeros3_backlog_index750_test.go:241: family=B small=false profile=sequential mode=1 round=2 calls=4096 bytes=163840 alloc=64 wall=892.427µs
+--- PASS: TestBacklogFixedIndex750 (0.52s)
+    --- PASS: TestBacklogFixedIndex750/A/small=true (0.14s)
+    --- PASS: TestBacklogFixedIndex750/A/small=false (0.16s)
+    --- PASS: TestBacklogFixedIndex750/B/small=true (0.10s)
+    --- PASS: TestBacklogFixedIndex750/B/small=false (0.12s)
+PASS

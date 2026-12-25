@@ -1,0 +1,53 @@
+// FileTreeStatResult is one original-order result of StatMany. Err is the
+// exact per-path stat error, independent of the operation-level context error.
+type FileTreeStatResult struct {
+ Path string
+ Info FileTreeInfo
+ Err error
+}
+
+// StatMany resolves paths against one pinned immutable generation. It reuses
+// only successful directory-prefix resolutions within this call and returns
+// results in original order, including duplicate paths and per-path errors.
+// On cancellation it returns no incomplete result set. Like Stat, it does not
+// follow symlinks. It retains no cache after return.
+func (r *FileTreeReader) StatMany(ctx context.Context, paths []string) ([]FileTreeStatResult,error) {
+ if err:=ctx.Err();err!=nil{return nil,err}
+ defer r.st.s.beginRead()()
+ type step struct{ino uint64;typ uint8}
+ var order []int
+ if len(paths)>=64 && !sort.StringsAreSorted(paths){
+  order=make([]int,len(paths))
+  for i:=range order{order[i]=i}
+  sort.Slice(order,func(i,j int)bool{return paths[order[i]]<paths[order[j]]})
+ }
+ out:=make([]FileTreeStatResult,len(paths))
+ steps:=[]step{{ftRootIno,ftDir}}
+ var prev []string
+ for at:=range paths {
+  if err:=ctx.Err();err!=nil{return nil,err}
+  j:=at;if order!=nil{j=order[at]}
+  p:=paths[j];res:=&out[j];res.Path=p
+  names,err:=ftSplit("stat",p)
+  if err!=nil{res.Err=err;continue}
+  same:=0
+  for same<len(prev)&&same<len(names)&&prev[same]==names[same]{same++}
+  steps=steps[:same+1];success:=same
+  for _,n:=range names[same:] {
+   x:=steps[len(steps)-1]
+   if x.typ!=ftDir{err=ftErr("stat",p,syscall.ENOTDIR);break}
+   typ,ino,ok,e:=r.st.entry(x.ino,n)
+   if e!=nil{err=e;break}
+   if !ok{err=ftErr("stat",p,fs.ErrNotExist);break}
+   steps=append(steps,step{ino,typ});success++
+  }
+  prev=names[:success]
+  if err!=nil{res.Err=err;continue}
+  x:=steps[len(steps)-1]
+  in,err:=r.st.inode(x.ino)
+  res.Info,res.Err=ftInfo(p,x.ino,&in),err
+ }
+ if err:=ctx.Err();err!=nil{return nil,err}
+ return out,nil
+}
+

@@ -1,0 +1,57 @@
+=== RUN   TestBacklogOverlay747
+=== RUN   TestBacklogOverlay747/A
+    zeros3_backlog_overlay747_test.go:435: family=A exact_visible=36 digest=9b1a88249745a44187d8d070f812b43cce648c9d93f9bca781e735f8dab9f12b
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=false rep=0 scanned=1037 alloc=1004368 wall=1.071788ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=false rep=1 scanned=1037 alloc=1004384 wall=1.124007ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=false rep=2 scanned=1037 alloc=1004368 wall=1.124338ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=true rep=0 scanned=23 alloc=8936 wall=92.219µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=true rep=1 scanned=23 alloc=8936 wall=329.087µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=1 lazy=true rep=2 scanned=23 alloc=8936 wall=49.575µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=0 scanned=1037 alloc=1004368 wall=1.215595ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=1 scanned=1037 alloc=1004368 wall=1.8872ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=2 scanned=1037 alloc=1004368 wall=1.139731ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=0 scanned=58 alloc=39472 wall=173.522µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=1 scanned=58 alloc=39472 wall=152.821µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=2 scanned=58 alloc=39472 wall=233.513µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=0 scanned=1037 alloc=1004368 wall=1.693007ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=1 scanned=1037 alloc=1004368 wall=1.317209ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=2 scanned=1037 alloc=1004368 wall=1.392662ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=0 scanned=58 alloc=39472 wall=127.993µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=1 scanned=58 alloc=39472 wall=145.73µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=2 scanned=58 alloc=39472 wall=195.755µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=0 scanned=1037 alloc=1004368 wall=2.710682ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=1 scanned=1037 alloc=1004368 wall=1.818135ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=false rep=2 scanned=1037 alloc=1004368 wall=3.552443ms
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=0 scanned=58 alloc=39472 wall=288.886µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=1 scanned=58 alloc=39472 wall=172.11µs
+    zeros3_backlog_overlay747_test.go:468: family=A lookup=31 lazy=true rep=2 scanned=58 alloc=39472 wall=264.519µs
+=== RUN   TestBacklogOverlay747/B
+    zeros3_backlog_overlay747_test.go:435: family=B exact_visible=46 digest=adb6c52e07fd6b628dd23b3ed9560e4e28935b61ffb9096580a7e10daa037bf8
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=false rep=0 scanned=834 alloc=666704 wall=1.696461ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=false rep=1 scanned=834 alloc=666704 wall=1.210437ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=false rep=2 scanned=834 alloc=666704 wall=1.136716ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=true rep=0 scanned=23 alloc=8936 wall=128.384µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=true rep=1 scanned=23 alloc=8936 wall=72.039µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=1 lazy=true rep=2 scanned=23 alloc=8936 wall=74.072µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=false rep=0 scanned=834 alloc=666704 wall=927.22µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=false rep=1 scanned=834 alloc=666704 wall=1.388827ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=false rep=2 scanned=834 alloc=666704 wall=1.632995ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=true rep=0 scanned=68 alloc=53640 wall=237.919µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=true rep=1 scanned=68 alloc=53640 wall=189.777µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=32 lazy=true rep=2 scanned=68 alloc=53640 wall=223.728µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=0 scanned=834 alloc=666704 wall=1.74278ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=1 scanned=834 alloc=666704 wall=2.107071ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=2 scanned=834 alloc=666704 wall=1.805926ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=0 scanned=68 alloc=55808 wall=201.284µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=1 scanned=68 alloc=55808 wall=196.076µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=2 scanned=68 alloc=55808 wall=183.547µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=0 scanned=834 alloc=666704 wall=1.43797ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=1 scanned=834 alloc=666704 wall=1.048253ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=false rep=2 scanned=834 alloc=666704 wall=1.047982ms
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=0 scanned=68 alloc=55808 wall=298.02µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=1 scanned=68 alloc=55808 wall=153.712µs
+    zeros3_backlog_overlay747_test.go:468: family=B lookup=41 lazy=true rep=2 scanned=68 alloc=55808 wall=176.596µs
+--- PASS: TestBacklogOverlay747 (1.12s)
+    --- PASS: TestBacklogOverlay747/A (0.58s)
+    --- PASS: TestBacklogOverlay747/B (0.53s)
+PASS

@@ -1,0 +1,63 @@
+	case "stat-many":
+		return reader(func(r *FileTreeReader) error {
+			// Bounded batches permit a long stream without retaining all paths.
+			// Explicit arguments preserve native non-UTF8 paths; stdin accepts
+			// JSON strings, one value per path.
+			const batchSize = 1024
+			failed := false
+			emit := func(paths []string) error {
+				rows, err := r.StatMany(context.Background(), paths)
+				if err != nil {
+					return err
+				}
+				for _, row := range rows {
+					v := struct {
+						Path string `json:"path"`
+						Raw []byte `json:"path_base64,omitempty"`
+						Info *FileTreeInfo `json:"info,omitempty"`
+						Error string `json:"error,omitempty"`
+					}{Path: row.Path}
+					if !utf8.ValidString(row.Path) {
+						v.Raw = []byte(row.Path)
+					}
+					if row.Err != nil {
+						failed = true
+						v.Error = row.Err.Error()
+					} else {
+						v.Info = &row.Info
+					}
+					if err := lines.Encode(v); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+			if len(args)>1 {
+				paths := args[1:]
+				for len(paths)>0 {
+					n:=min(len(paths),batchSize)
+					if err:=emit(paths[:n]);err!=nil{return err}
+					paths=paths[n:]
+				}
+			} else {
+				dec:=json.NewDecoder(in)
+				paths:=make([]string,0,batchSize)
+				for {
+					var raw json.RawMessage
+					err:=dec.Decode(&raw)
+					if err==io.EOF{break}
+					if err!=nil{return err}
+					if len(raw)==0 || raw[0]!='"'{return errors.New("stat-many expects JSON strings")}
+					var path string
+					if err:=json.Unmarshal(raw,&path);err!=nil{return err}
+					paths=append(paths,path)
+					if len(paths)==batchSize {
+						if err:=emit(paths);err!=nil{return err}
+						clear(paths);paths=paths[:0]
+					}
+				}
+				if len(paths)>0{if err:=emit(paths);err!=nil{return err}}
+			}
+			if failed{return errors.New("one or more stat-many paths failed")}
+			return nil
+		})

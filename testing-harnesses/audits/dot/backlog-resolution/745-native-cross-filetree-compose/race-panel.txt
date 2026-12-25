@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeTreeCompose745
+=== RUN   TestBacklogNativeTreeCompose745/mode=0
+    zeros3_backlog_treecompose745_test.go:414: treecompose745 mode=0 files=1212 aliases=2 dirs=599 links=2 mapped=0 copied=166362696 physical_checked=0 alloc=854811784 disk_delta=733184 wall=9.81645474s digest=1b1fc87d67f503973274fa18d3320830e124c1183aaf92054211d028b9b289a1
+=== RUN   TestBacklogNativeTreeCompose745/mode=1
+    zeros3_backlog_treecompose745_test.go:414: treecompose745 mode=1 files=1212 aliases=2 dirs=599 links=2 mapped=166362696 copied=0 physical_checked=95012165 alloc=7739960 disk_delta=204800 wall=1.15999036s digest=1b1fc87d67f503973274fa18d3320830e124c1183aaf92054211d028b9b289a1
+=== RUN   TestBacklogNativeTreeCompose745/mode=2
+    zeros3_backlog_treecompose745_test.go:414: treecompose745 mode=2 files=1212 aliases=2 dirs=599 links=2 mapped=166362696 copied=0 physical_checked=0 alloc=8816432 disk_delta=204800 wall=598.729372ms digest=1b1fc87d67f503973274fa18d3320830e124c1183aaf92054211d028b9b289a1
+--- PASS: TestBacklogNativeTreeCompose745 (46.45s)
+    --- PASS: TestBacklogNativeTreeCompose745/mode=0 (22.89s)
+    --- PASS: TestBacklogNativeTreeCompose745/mode=1 (12.83s)
+    --- PASS: TestBacklogNativeTreeCompose745/mode=2 (10.73s)
+=== RUN   TestBacklogTreeComposeLifecycle745
+--- PASS: TestBacklogTreeComposeLifecycle745 (0.06s)
+=== RUN   TestBacklogTreeComposeMissing745
+--- PASS: TestBacklogTreeComposeMissing745 (0.01s)
+PASS

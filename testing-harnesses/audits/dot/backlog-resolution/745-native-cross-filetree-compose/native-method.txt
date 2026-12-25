@@ -1,0 +1,200 @@
+// FileTreeComposePart names one immutable source subtree and its new path.
+// Hard links are preserved within that part, not across separate copies.
+type FileTreeComposePart struct {
+ Tree string `json:"tree"`
+ Generation uint64 `json:"generation,omitempty"`
+ Commitment string `json:"commitment,omitempty"`
+ Path string `json:"path,omitempty"`
+ Destination string `json:"destination"`
+}
+type FileTreeComposeRequest struct {
+ Version int `json:"compose_version"`
+ Tree string `json:"tree,omitempty"`
+ Expect uint64 `json:"expect,omitempty"`
+ Sources []FileTreeComposePart `json:"sources"`
+}
+type FileTreeComposeResult struct{
+ Root *FileTreeRoot `json:"root"`
+ Sources []FileTreeComposePart `json:"sources"`
+ Mapped int64 `json:"mapped_bytes"`
+ Copied int64 `json:"copied_bytes"`
+}
+
+var errTreeComposePhysical=errors.New("tree compose: physical source not available")
+
+// ftComposeRows visits the complete extent rows of a pinned file, with no
+// full-vector allocation. The usual native row decoder and logical geometry
+// checks are retained; gaps are holes.
+func (r *FileTreeReader) ftComposeRows(ctx context.Context,i FileTreeInfo,visit func(ftExt)error)error{
+ prefix:=ftKey(i.Ino,ftKindExtent)
+ it:=r.st.view.iter(ftExtentKey(i.Ino,1))
+ var prior int64
+ for it.next()&&strings.HasPrefix(it.key,prefix){
+  if err:=ctx.Err();err!=nil{return err}
+  e,err:=ftDecodeExtent(it.key,it.val);if err!=nil{return err}
+  if e.start()<prior||e.end>i.Size||e.flags==ftWoven&&!r.root.woven{return fmt.Errorf("%w: invalid source extent geometry",errFileTreeNode)}
+  prior=e.end
+  if err=visit(e);err!=nil{return err}
+ }
+ return it.err()
+}
+
+type ftComposeProof struct{
+ handles packHandles
+ seen map[[32]byte]int64
+}
+func (p *ftComposeProof) check(s *Store,x ftExt)error{
+ var first error
+ x.chunks(func(sum [32]byte,n int64){
+  if first!=nil{return}
+  if have,ok:=p.seen[sum];ok{
+   if have!=n{first=fmt.Errorf("%w: inconsistent source chunk length",errFileTreeNode)}
+   return
+  }
+  if !s.knownPresent(sum,int(n)){first=errTreeComposePhysical;return}
+  b,e:=s.casReadH(sum,nil,&p.handles)
+  if e!=nil||int64(len(b))!=n{first=errTreeComposePhysical;return}
+  if len(p.seen)<4096{p.seen[sum]=n}
+ })
+ return first
+}
+
+func ftComposeAttrs(w *FileTree,path string,i FileTreeInfo)error{
+ return w.SetAttr(path,FileTreeAttr{Mode:&i.Mode,UID:&i.UID,GID:&i.GID,Mtime:&i.Mtime})
+}
+
+// ftComposeFold applies the existing unpublished delta memory policy even
+// when the batch consists of directories, empty or directly mapped files.
+func ftComposeFold(w *FileTree)error{
+ return w.write(func()error{
+  if w.st.view.delta.bytes>ftDeltaBytes{return w.flush(false)}
+  return nil
+ })
+}
+
+func (s *Store) ftComposeRegular(ctx context.Context,w *FileTree,r *FileTreeReader,i FileTreeInfo,path string,p *ftComposeProof,buf *[]byte)(mapped bool,err error){
+ // First verify every physical chunk and keep its existing maintenance pin
+ // until the destination names it. Missing physical material is not invented;
+ // use the existing verified ordinary reader, which decides availability.
+ e:=r.ftComposeRows(ctx,i,func(x ftExt)error{return p.check(s,x)})
+ if e!=nil&&!errors.Is(e,errTreeComposePhysical){return false,e}
+ mapped=e==nil
+ f,err:=w.OpenFile(path,os.O_CREATE|os.O_EXCL|os.O_RDWR,i.Mode);if err!=nil{return false,err}
+ defer func(){err=errors.Join(err,f.Close())}()
+ if mapped{
+  batch:=make([]ftExt,0,64)
+  flush:=func()error{
+   if len(batch)==0{return nil}
+   if e:=f.mapRange(batch[0].start(),batch[len(batch)-1].end,batch);e!=nil{return e}
+   batch=batch[:0]
+   return ftComposeFold(w)
+  }
+  err=r.ftComposeRows(ctx,i,func(row ftExt)error{
+   batch=append(batch,row)
+   if len(batch)>=64||row.end-batch[0].start()>=4<<20{return flush()}
+   return nil
+  })
+  if err!=nil{return false,err}
+  if err=flush();err!=nil{return false,err}
+ }else{
+  rd,e:=r.openInfo(i);if e!=nil{return false,e}
+  if *buf==nil{*buf=make([]byte,1<<20)}
+  // Preserve existing logical holes: write only the ranges the source maps.
+  err=r.ftComposeRows(ctx,i,func(row ftExt)error{
+   for at:=row.start();at<row.end;{
+    if e:=ctx.Err();e!=nil{return e}
+    b:=(*buf)[:min(int64(len(*buf)),row.end-at)]
+    n,e:=rd.ReadAt(b,at);if e!=nil{return e};if n!=len(b){return io.ErrUnexpectedEOF}
+    n,e=f.WriteAt(b,at);if e!=nil{return e};if n!=len(b){return io.ErrShortWrite}
+    at+=int64(n)
+   }
+   return nil
+  })
+  if err!=nil{return false,err}
+ }
+ return mapped,f.Truncate(i.Size)
+}
+
+// FileTreeCompose creates new paths from pinned immutable local FileTree
+// subtrees in one new or existing destination generation. A source part is
+// copied into a new path; no existing destination subtree is overwritten.
+// Direct physical extent reuse preserves holes, attributes and woven rows;
+// each part has its own link grouping. No root is published on any failure.
+func (s *Store) FileTreeCompose(ctx context.Context,req FileTreeComposeRequest)(res FileTreeComposeResult,err error){
+ if req.Version!=1||len(req.Sources)==0||req.Tree==""&&req.Expect!=0{return res,errors.New("tree compose: version 1 and nonempty sources, expect only for existing tree")}
+ if err=ctx.Err();err!=nil{return res,err}
+ defer s.beginOp()()
+ readers:=map[string]*FileTreeReader{}
+ defer func(){for _,r:=range readers{r.Close()}}()
+ inputs:=make([]*FileTreeReader,len(req.Sources))
+ res.Sources=make([]FileTreeComposePart,len(req.Sources))
+ for i,p:=range req.Sources{
+  if err=ctx.Err();err!=nil{return res,err}
+  from,e:=ftSplit("tree compose",p.Path);if e!=nil{return res,e}
+  to,e:=ftSplit("tree compose",p.Destination);if e!=nil{return res,e}
+  if p.Tree==""||len(to)==0{return res,errors.New("tree compose: source tree and non-root destination required")}
+  p.Path,p.Destination=strings.Join(from,"/"),strings.Join(to,"/")
+  r,e:=composeHold(readers,volKey(p.Tree,p.Generation),func()(*FileTreeReader,error){return s.FileTreeOpenReader(p.Tree,p.Generation)})
+  if e!=nil{return res,e}
+  if e=composeCommitment(p.Commitment,r.root.commit);e!=nil{return res,e}
+  if _,e=r.Stat(p.Path);e!=nil{return res,e}
+  p.Generation,p.Commitment=r.root.Gen,hex.EncodeToString(r.root.commit[:])
+  res.Sources[i],inputs[i]=p,r
+ }
+ var w *FileTree
+ if req.Tree==""{w,err=s.fileTreeNew()}else{w,err=s.FileTreeOpen(req.Tree,req.Expect)}
+ if err!=nil{return res,err};defer w.Close()
+ proof:=&ftComposeProof{handles:packHandles{scratch:true},seen:map[[32]byte]int64{}}
+ defer proof.handles.close()
+ var buf []byte
+ for j,p:=range res.Sources{
+  if err=ctx.Err();err!=nil{return res,err}
+  r:=inputs[j]
+  names,_:=ftSplit("tree compose",p.Destination)
+  if len(names)>1{if err=w.MkdirAll(strings.Join(names[:len(names)-1],"/"),0o755);err!=nil{return res,err}}
+  // Walk is depth-first; restore directory metadata only once traversal
+  // leaves its subtree, retaining a stack rather than the whole directory list.
+  var dirs []FileTreeInfo
+  endDirs:=func(path string)error{
+   for len(dirs)>0{
+    last:=dirs[len(dirs)-1]
+    if path==last.Path||strings.HasPrefix(path,last.Path+"/"){break}
+    if e:=ftComposeAttrs(w,last.Path,last);e!=nil{return e}
+    dirs=dirs[:len(dirs)-1]
+   }
+   return nil
+  }
+  aliases:=map[uint64]string{}
+  err=r.Walk(p.Path,func(i FileTreeInfo)error{
+   if e:=ctx.Err();e!=nil{return e}
+   path:=p.Destination;if i.Path!=""{path+="/"+i.Path}
+   if e:=endDirs(path);e!=nil{return e}
+   if i.Type==fs.ModeDir{
+    if e:=w.Mkdir(path,i.Mode);e!=nil{return e}
+    i.Path=path;dirs=append(dirs,i)
+    return ftComposeFold(w)
+   }
+   if first,ok:=aliases[i.Ino];ok{
+    if e:=w.Link(first,path);e!=nil{return e}
+   }else{
+    if i.Nlink>1{aliases[i.Ino]=path}
+    switch i.Type{
+    case fs.ModeSymlink:
+     if e:=w.Symlink(i.Target,path);e!=nil{return e}
+    case 0:
+     mapped,e:=s.ftComposeRegular(ctx,w,r,i,path,proof,&buf);if e!=nil{return e}
+     if mapped{res.Mapped+=i.Size}else{res.Copied+=i.Size}
+    default:return fmt.Errorf("tree compose: unsupported source type %v",i.Type)
+    }
+   }
+   if e:=ftComposeAttrs(w,path,i);e!=nil{return e}
+   return ftComposeFold(w)
+  })
+  if err!=nil{return res,err}
+  if err=endDirs("");err!=nil{return res,err}
+ }
+ if err=ctx.Err();err!=nil{return res,err}
+ res.Root,err=w.Commit()
+ return res,err
+}
+
