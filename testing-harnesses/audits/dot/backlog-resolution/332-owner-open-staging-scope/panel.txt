@@ -1,0 +1,43 @@
+=== RUN   TestBacklogTmp332
+=== RUN   TestBacklogTmp332/16
+2026/12/23 06:45:17 zeros3: removed 2 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=16 old_pack_removed_on_open=2 removed_in_maintenance=14 reclaimed_logical=65536 shared_open=389.368µs ordinary_open=487.796µs exclusive_open=521.177µs native_sweep=65.909µs kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/512
+2026/12/23 06:45:17 zeros3: removed 64 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=512 old_pack_removed_on_open=64 removed_in_maintenance=448 reclaimed_logical=2097152 shared_open=496.359µs ordinary_open=896.093µs exclusive_open=1.024476ms native_sweep=2.046479ms kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/4096
+2026/12/23 06:45:17 zeros3: removed 512 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=4096 old_pack_removed_on_open=512 removed_in_maintenance=3584 reclaimed_logical=16777216 shared_open=581.969µs ordinary_open=6.725392ms exclusive_open=2.144167ms native_sweep=19.399678ms kept=4 dirty_due=true
+--- PASS: TestBacklogTmp332 (0.14s)
+    --- PASS: TestBacklogTmp332/16 (0.01s)
+    --- PASS: TestBacklogTmp332/512 (0.02s)
+    --- PASS: TestBacklogTmp332/4096 (0.11s)
+=== RUN   TestBacklogTmp332
+=== RUN   TestBacklogTmp332/16
+2026/12/23 06:45:17 zeros3: removed 2 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=16 old_pack_removed_on_open=2 removed_in_maintenance=14 reclaimed_logical=65536 shared_open=708.84µs ordinary_open=377.82µs exclusive_open=687.643µs native_sweep=63.626µs kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/512
+2026/12/23 06:45:17 zeros3: removed 64 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=512 old_pack_removed_on_open=64 removed_in_maintenance=448 reclaimed_logical=2097152 shared_open=928.973µs ordinary_open=880.73µs exclusive_open=488.237µs native_sweep=1.829882ms kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/4096
+2026/12/23 06:45:17 zeros3: removed 512 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=4096 old_pack_removed_on_open=512 removed_in_maintenance=3584 reclaimed_logical=16777216 shared_open=1.155995ms ordinary_open=8.21476ms exclusive_open=1.999208ms native_sweep=26.92945ms kept=4 dirty_due=true
+--- PASS: TestBacklogTmp332 (0.12s)
+    --- PASS: TestBacklogTmp332/16 (0.01s)
+    --- PASS: TestBacklogTmp332/512 (0.02s)
+    --- PASS: TestBacklogTmp332/4096 (0.09s)
+=== RUN   TestBacklogTmp332
+=== RUN   TestBacklogTmp332/16
+2026/12/23 06:45:17 zeros3: removed 2 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=16 old_pack_removed_on_open=2 removed_in_maintenance=14 reclaimed_logical=65536 shared_open=342.067µs ordinary_open=1.232946ms exclusive_open=351.771µs native_sweep=64.507µs kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/512
+2026/12/23 06:45:17 zeros3: removed 64 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=512 old_pack_removed_on_open=64 removed_in_maintenance=448 reclaimed_logical=2097152 shared_open=473.585µs ordinary_open=1.035743ms exclusive_open=816.152µs native_sweep=2.543209ms kept=4 dirty_due=true
+=== RUN   TestBacklogTmp332/4096
+2026/12/23 06:45:17 zeros3: removed 512 abandoned pack staging file(s)
+    zeros3_backlog_tmp332_test.go:137: stale=4096 old_pack_removed_on_open=512 removed_in_maintenance=3584 reclaimed_logical=16777216 shared_open=844.615µs ordinary_open=6.835378ms exclusive_open=1.647627ms native_sweep=24.709729ms kept=4 dirty_due=true
+--- PASS: TestBacklogTmp332 (0.11s)
+    --- PASS: TestBacklogTmp332/16 (0.01s)
+    --- PASS: TestBacklogTmp332/512 (0.02s)
+    --- PASS: TestBacklogTmp332/4096 (0.09s)
+PASS

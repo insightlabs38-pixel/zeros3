@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114791,7 +114791,12 @@
+ 	xdFlatePools[xdFlateSlot(level)].Put(w)
+ }
+ 
++var backlogTrial330Level = 6 // test-only reference
++
+ func xdDeflate(b []byte, level int) []byte {
++	if level == 6 {
++		level = backlogTrial330Level
++	}
+ 	var out bytes.Buffer
+ 	w := xdFlateGet(level, &out)
+ 	_, _ = w.Write(b)
+@@ -115496,7 +115501,7 @@
+ // xdDeflateDict is xdDeflate primed with dict.
+ func xdDeflateDict(b, dict []byte) []byte {
+ 	var out bytes.Buffer
+-	w, _ := flate.NewWriterDict(&out, 6, dict)
++	w, _ := flate.NewWriterDict(&out, backlogTrial330Level, dict)
+ 	_, _ = w.Write(b)
+ 	_ = w.Close()
+ 	return out.Bytes()
