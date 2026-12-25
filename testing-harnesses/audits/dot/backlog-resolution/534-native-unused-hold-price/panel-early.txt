@@ -1,0 +1,16 @@
+=== RUN   TestBacklogUnused534
+=== RUN   TestBacklogUnused534/early
+    zeros3_backlog_unused534_test.go:116: registry package=2.0.9 files=47 bytes=18961830
+    zeros3_backlog_unused534_test.go:116: registry package=2.1.4 files=50 bytes=22408882
+    zeros3_backlog_unused534_test.go:116: registry package=2.0.10 files=46 bytes=18963085
+=== RUN   TestBacklogUnused534/early/fulltrue/resfalse
+    zeros3_backlog_unused534_test.go:206: family=early full=true reservoir=false arrival=false total=1667072 payload=1613824 plan=1521624 deltas=19 maintCPU=9.697988s wall=6.29721308s
+    zeros3_backlog_unused534_test.go:266: UNUSED family=early full=true reservoir=false m0=1667072 p0=1613824 maintCPU=9.697988s exact_objects=96
+=== RUN   TestBacklogUnused534/early/fulltrue/restrue
+    zeros3_backlog_unused534_test.go:206: family=early full=true reservoir=true arrival=false total=1753088 payload=1683456 plan=1591698 deltas=30 maintCPU=16.063041s wall=10.508999748s
+    zeros3_backlog_unused534_test.go:266: UNUSED family=early full=true reservoir=true m0=1753088 p0=1683456 maintCPU=16.063041s exact_objects=143
+--- PASS: TestBacklogUnused534 (19.50s)
+    --- PASS: TestBacklogUnused534/early (19.50s)
+        --- PASS: TestBacklogUnused534/early/fulltrue/resfalse (6.72s)
+        --- PASS: TestBacklogUnused534/early/fulltrue/restrue (11.53s)
+PASS

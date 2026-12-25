@@ -1,0 +1,83 @@
+=== RUN   TestBacklogCompose536
+=== RUN   TestBacklogCompose536/Go
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=0 reuse=false target=5825365 ops=9516 copied=5614548 envelope=117676 matchCPU=8.847ms encodeCPU=3.236966s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=0 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111531 matchCPU=5.153ms encodeCPU=3.581221s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=0 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111764 matchCPU=13.916ms encodeCPU=4.951565s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=0 reuse=false sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=27.916ms encodeCPU=11.769752s total_envelope=340971
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=0 reuse=true target=5825365 ops=9510 copied=5620395 envelope=115697 matchCPU=311µs encodeCPU=3.552796s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=0 reuse=true target=5825365 ops=9551 copied=5639631 envelope=108863 matchCPU=210µs encodeCPU=4.23281s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=0 reuse=true target=5825365 ops=9551 copied=5639631 envelope=109080 matchCPU=522µs encodeCPU=5.446565s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=0 reuse=true sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=1.043ms encodeCPU=13.232171s total_envelope=333640
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=1 reuse=true target=5825365 ops=9510 copied=5620395 envelope=115697 matchCPU=2.09ms encodeCPU=3.387762s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=1 reuse=true target=5825365 ops=9551 copied=5639631 envelope=108863 matchCPU=260µs encodeCPU=3.389679s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=1 reuse=true target=5825365 ops=9551 copied=5639631 envelope=109080 matchCPU=716µs encodeCPU=6.072258s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=1 reuse=true sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=3.066ms encodeCPU=12.849699s total_envelope=333640
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=1 reuse=false target=5825365 ops=9516 copied=5614548 envelope=117676 matchCPU=10.98ms encodeCPU=2.733586s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=1 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111531 matchCPU=9.244ms encodeCPU=1.788683s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=1 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111764 matchCPU=33.82ms encodeCPU=2.472537s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=1 reuse=false sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=54.044ms encodeCPU=6.994806s total_envelope=340971
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=2 reuse=false target=5825365 ops=9516 copied=5614548 envelope=117676 matchCPU=7.111ms encodeCPU=1.573812s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=2 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111531 matchCPU=6.053ms encodeCPU=1.561758s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=2 reuse=false target=5825365 ops=9551 copied=5632126 envelope=111764 matchCPU=10.529ms encodeCPU=1.982467s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=2 reuse=false sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=23.693ms encodeCPU=5.118037s total_envelope=340971
+    zeros3_backlog_compose536_test.go:217: family=Go set=0 rep=2 reuse=true target=5825365 ops=9510 copied=5620395 envelope=115697 matchCPU=287µs encodeCPU=2.291521s
+    zeros3_backlog_compose536_test.go:217: family=Go set=1 rep=2 reuse=true target=5825365 ops=9551 copied=5639631 envelope=108863 matchCPU=314µs encodeCPU=1.934154s
+    zeros3_backlog_compose536_test.go:217: family=Go set=2 rep=2 reuse=true target=5825365 ops=9551 copied=5639631 envelope=109080 matchCPU=383µs encodeCPU=2.02695s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=Go rep=2 reuse=true sets=3 singleCPU=227.6ms retained_op_bytes=1278704 composeCPU=984µs encodeCPU=6.252625s total_envelope=333640
+=== RUN   TestBacklogCompose536/ELF
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=0 reuse=false target=5445512 ops=109783 copied=4376324 envelope=482055 matchCPU=137.327ms encodeCPU=3.867475s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=0 reuse=false sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=137.327ms encodeCPU=3.867475s total_envelope=482055
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=0 reuse=true target=5445512 ops=112149 copied=4459218 envelope=469133 matchCPU=25.868ms encodeCPU=3.747551s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=0 reuse=true sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=25.868ms encodeCPU=3.747551s total_envelope=469133
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=1 reuse=true target=5445512 ops=112149 copied=4459218 envelope=469133 matchCPU=13.923ms encodeCPU=4.05559s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=1 reuse=true sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=13.923ms encodeCPU=4.05559s total_envelope=469133
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=1 reuse=false target=5445512 ops=109783 copied=4376324 envelope=482055 matchCPU=144.348ms encodeCPU=2.98139s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=1 reuse=false sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=144.348ms encodeCPU=2.98139s total_envelope=482055
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=2 reuse=false target=5445512 ops=109783 copied=4376324 envelope=482055 matchCPU=106.858ms encodeCPU=4.373397s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=2 reuse=false sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=106.858ms encodeCPU=4.373397s total_envelope=482055
+    zeros3_backlog_compose536_test.go:217: family=ELF set=0 rep=2 reuse=true target=5445512 ops=112149 copied=4459218 envelope=469133 matchCPU=17.328ms encodeCPU=4.504359s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=ELF rep=2 reuse=true sets=1 singleCPU=487.102ms retained_op_bytes=7271936 composeCPU=17.328ms encodeCPU=4.504359s total_envelope=469133
+=== RUN   TestBacklogCompose536/DEX
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=0 reuse=false target=5116428 ops=81097 copied=4661041 envelope=155243 matchCPU=30.557ms encodeCPU=1.188021s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=0 reuse=false sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=30.557ms encodeCPU=1.188021s total_envelope=155243
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=0 reuse=true target=5116428 ops=82574 copied=4712348 envelope=154890 matchCPU=10.207ms encodeCPU=1.36019s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=0 reuse=true sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=10.207ms encodeCPU=1.36019s total_envelope=154890
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=1 reuse=true target=5116428 ops=82574 copied=4712348 envelope=154890 matchCPU=13.09ms encodeCPU=2.066218s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=1 reuse=true sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=13.09ms encodeCPU=2.066218s total_envelope=154890
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=1 reuse=false target=5116428 ops=81097 copied=4661041 envelope=155243 matchCPU=37.053ms encodeCPU=1.424665s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=1 reuse=false sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=37.053ms encodeCPU=1.424665s total_envelope=155243
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=2 reuse=false target=5116428 ops=81097 copied=4661041 envelope=155243 matchCPU=69.225ms encodeCPU=1.851174s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=2 reuse=false sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=69.225ms encodeCPU=1.851174s total_envelope=155243
+    zeros3_backlog_compose536_test.go:217: family=DEX set=0 rep=2 reuse=true target=5116428 ops=82574 copied=4712348 envelope=154890 matchCPU=5.454ms encodeCPU=1.988379s
+    zeros3_backlog_compose536_test.go:219: TOTAL family=DEX rep=2 reuse=true sets=1 singleCPU=475.85ms retained_op_bytes=5000688 composeCPU=5.454ms encodeCPU=1.988379s total_envelope=154890
+=== RUN   TestBacklogCompose536/controlled-mixed
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=0 reuse=false target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=266.411ms encodeCPU=2.49097s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=0 reuse=false target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=32.654ms encodeCPU=1.50173s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=0 reuse=false target=4194304 ops=201 copied=4194093 envelope=885 matchCPU=72.664ms encodeCPU=132.924ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=0 reuse=false sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=371.729ms encodeCPU=4.125624s total_envelope=1185530
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=0 reuse=true target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=19µs encodeCPU=1.887835s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=0 reuse=true target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=14µs encodeCPU=1.816219s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=0 reuse=true target=4194304 ops=194 copied=4194206 envelope=855 matchCPU=63µs encodeCPU=205.443ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=0 reuse=true sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=96µs encodeCPU=3.909497s total_envelope=1185500
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=1 reuse=true target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=35µs encodeCPU=2.785886s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=1 reuse=true target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=14µs encodeCPU=2.45766s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=1 reuse=true target=4194304 ops=194 copied=4194206 envelope=855 matchCPU=28µs encodeCPU=93.639ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=1 reuse=true sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=77µs encodeCPU=5.337185s total_envelope=1185500
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=1 reuse=false target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=66.083ms encodeCPU=2.939337s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=1 reuse=false target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=39.532ms encodeCPU=1.388981s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=1 reuse=false target=4194304 ops=201 copied=4194093 envelope=885 matchCPU=65.635ms encodeCPU=136.99ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=1 reuse=false sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=171.25ms encodeCPU=4.465308s total_envelope=1185530
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=2 reuse=false target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=51.121ms encodeCPU=2.733139s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=2 reuse=false target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=34.688ms encodeCPU=1.838022s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=2 reuse=false target=4194304 ops=201 copied=4194093 envelope=885 matchCPU=71.935ms encodeCPU=179.137ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=2 reuse=false sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=157.744ms encodeCPU=4.750298s total_envelope=1185530
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=0 rep=2 reuse=true target=4194304 ops=171 copied=2820622 envelope=702906 matchCPU=258µs encodeCPU=2.056303s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=1 rep=2 reuse=true target=4194304 ops=112 copied=2818028 envelope=481739 matchCPU=17µs encodeCPU=1.271021s
+    zeros3_backlog_compose536_test.go:217: family=controlled-mixed set=2 rep=2 reuse=true target=4194304 ops=194 copied=4194206 envelope=855 matchCPU=37µs encodeCPU=762.413ms
+    zeros3_backlog_compose536_test.go:219: TOTAL family=controlled-mixed rep=2 reuse=true sets=3 singleCPU=688.743ms retained_op_bytes=31248 composeCPU=312µs encodeCPU=4.089737s total_envelope=1185500
+--- PASS: TestBacklogCompose536 (114.79s)
+    --- PASS: TestBacklogCompose536/Go (54.11s)
+    --- PASS: TestBacklogCompose536/ELF (23.66s)
+    --- PASS: TestBacklogCompose536/DEX (10.14s)
+    --- PASS: TestBacklogCompose536/controlled-mixed (26.87s)
+PASS

@@ -1,0 +1,51 @@
+=== RUN   TestBacklogOfflineRent524
+=== RUN   TestBacklogOfflineRent524/ELF/10pct-fresh/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=10pct-fresh rent_arm=false data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=0.50 rent=57582 price=2106016 eligible=false selected=2 threshold=75 dry_reclaimed=21703 actual_reclaimed=21703 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=8.009ms wall=7.944305ms verified=57
+=== RUN   TestBacklogOfflineRent524/ELF/10pct-fresh/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=10pct-fresh rent_arm=true data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=0.50 rent=57582 price=2106016 eligible=false selected=2 threshold=75 dry_reclaimed=21703 actual_reclaimed=21703 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=1.426ms wall=1.38938ms verified=57
+=== RUN   TestBacklogOfflineRent524/ELF/10pct-old/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=10pct-old rent_arm=false data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=28.00 rent=3224592 price=2106016 eligible=true selected=2 threshold=75 dry_reclaimed=21703 actual_reclaimed=21703 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=2.324ms wall=2.298734ms verified=57
+=== RUN   TestBacklogOfflineRent524/ELF/10pct-old/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=10pct-old rent_arm=true data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=28.00 rent=3224592 price=2106016 eligible=true selected=3 threshold=100 dry_reclaimed=136947 actual_reclaimed=136947 physical_delta=134683 bytes_written=946565 bytes_read=938733 cpu=5.31ms wall=4.045719ms verified=57
+=== RUN   TestBacklogOfflineRent524/ELF/20pct-old/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=20pct-old rent_arm=false data_pack_before=1053008 live=835584 reclaim_est=213876 observed_days=14.00 rent=2994264 price=2106016 eligible=true selected=2 threshold=75 dry_reclaimed=24493 actual_reclaimed=24493 physical_delta=20357 bytes_written=7883 bytes_read=4335 cpu=1.497ms wall=1.454408ms verified=51
+=== RUN   TestBacklogOfflineRent524/ELF/20pct-old/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=20pct-old rent_arm=true data_pack_before=1053008 live=835584 reclaim_est=213876 observed_days=14.00 rent=2994264 price=2106016 eligible=true selected=3 threshold=100 dry_reclaimed=238449 actual_reclaimed=238449 physical_delta=234313 bytes_written=846935 bytes_read=839919 cpu=6.465ms wall=5.663279ms verified=51
+=== RUN   TestBacklogOfflineRent524/ELF/40pct-fresh/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=40pct-fresh rent_arm=false data_pack_before=1053008 live=622592 reclaim_est=427752 observed_days=0.50 rent=213876 price=2106016 eligible=false selected=3 threshold=75 dry_reclaimed=458370 actual_reclaimed=458370 physical_delta=450178 bytes_written=631070 bytes_read=625822 cpu=5.641ms wall=4.334049ms verified=38
+=== RUN   TestBacklogOfflineRent524/ELF/40pct-fresh/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=ELF cohort=40pct-fresh rent_arm=true data_pack_before=1053008 live=622592 reclaim_est=427752 observed_days=0.50 rent=213876 price=2106016 eligible=false selected=3 threshold=75 dry_reclaimed=458370 actual_reclaimed=458370 physical_delta=450178 bytes_written=631070 bytes_read=625822 cpu=4.043ms wall=3.327192ms verified=38
+=== RUN   TestBacklogOfflineRent524/CLDR/10pct-fresh/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=10pct-fresh rent_arm=false data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=0.50 rent=57582 price=2106016 eligible=false selected=2 threshold=75 dry_reclaimed=21703 actual_reclaimed=21703 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=1.817ms wall=1.767281ms verified=57
+=== RUN   TestBacklogOfflineRent524/CLDR/10pct-fresh/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=10pct-fresh rent_arm=true data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=0.50 rent=57582 price=2106016 eligible=false selected=2 threshold=75 dry_reclaimed=21703 actual_reclaimed=21703 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=2.673ms wall=2.40803ms verified=57
+=== RUN   TestBacklogOfflineRent524/CLDR/10pct-old/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=10pct-old rent_arm=false data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=28.00 rent=3224592 price=2106016 eligible=true selected=2 threshold=75 dry_reclaimed=21696 actual_reclaimed=21696 physical_delta=19439 bytes_written=8801 bytes_read=4845 cpu=1.499ms wall=1.459656ms verified=57
+=== RUN   TestBacklogOfflineRent524/CLDR/10pct-old/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=10pct-old rent_arm=true data_pack_before=1053008 live=933888 reclaim_est=115164 observed_days=28.00 rent=3224592 price=2106016 eligible=true selected=3 threshold=100 dry_reclaimed=136940 actual_reclaimed=136940 physical_delta=134683 bytes_written=946565 bytes_read=938733 cpu=6.819ms wall=5.200214ms verified=57
+=== RUN   TestBacklogOfflineRent524/CLDR/20pct-old/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=20pct-old rent_arm=false data_pack_before=1053008 live=835584 reclaim_est=213876 observed_days=14.00 rent=2994264 price=2106016 eligible=true selected=2 threshold=75 dry_reclaimed=24480 actual_reclaimed=24480 physical_delta=20357 bytes_written=7883 bytes_read=4335 cpu=1.352ms wall=1.302809ms verified=51
+=== RUN   TestBacklogOfflineRent524/CLDR/20pct-old/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=20pct-old rent_arm=true data_pack_before=1053008 live=835584 reclaim_est=213876 observed_days=14.00 rent=2994264 price=2106016 eligible=true selected=3 threshold=100 dry_reclaimed=238436 actual_reclaimed=238436 physical_delta=234313 bytes_written=846935 bytes_read=839919 cpu=4.16ms wall=3.359833ms verified=51
+=== RUN   TestBacklogOfflineRent524/CLDR/40pct-fresh/rentfalse
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=40pct-fresh rent_arm=false data_pack_before=1053008 live=622592 reclaim_est=427752 observed_days=0.50 rent=213876 price=2106016 eligible=false selected=3 threshold=75 dry_reclaimed=458344 actual_reclaimed=458344 physical_delta=450178 bytes_written=631070 bytes_read=625822 cpu=3.942ms wall=3.424325ms verified=38
+=== RUN   TestBacklogOfflineRent524/CLDR/40pct-fresh/renttrue
+    zeros3_backlog_offlinerent524_test.go:185: family=CLDR cohort=40pct-fresh rent_arm=true data_pack_before=1053008 live=622592 reclaim_est=427752 observed_days=0.50 rent=213876 price=2106016 eligible=false selected=3 threshold=75 dry_reclaimed=458344 actual_reclaimed=458344 physical_delta=450178 bytes_written=631070 bytes_read=625822 cpu=3.948ms wall=3.38818ms verified=38
+--- PASS: TestBacklogOfflineRent524 (1.37s)
+    --- PASS: TestBacklogOfflineRent524/ELF/10pct-fresh/rentfalse (0.71s)
+    --- PASS: TestBacklogOfflineRent524/ELF/10pct-fresh/renttrue (0.05s)
+    --- PASS: TestBacklogOfflineRent524/ELF/10pct-old/rentfalse (0.05s)
+    --- PASS: TestBacklogOfflineRent524/ELF/10pct-old/renttrue (0.04s)
+    --- PASS: TestBacklogOfflineRent524/ELF/20pct-old/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/ELF/20pct-old/renttrue (0.03s)
+    --- PASS: TestBacklogOfflineRent524/ELF/40pct-fresh/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/ELF/40pct-fresh/renttrue (0.04s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/10pct-fresh/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/10pct-fresh/renttrue (0.05s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/10pct-old/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/10pct-old/renttrue (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/20pct-old/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/20pct-old/renttrue (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/40pct-fresh/rentfalse (0.03s)
+    --- PASS: TestBacklogOfflineRent524/CLDR/40pct-fresh/renttrue (0.03s)
+PASS

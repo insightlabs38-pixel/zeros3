@@ -1,0 +1,37 @@
+=== RUN   TestBacklogReturn532
+=== RUN   TestBacklogReturn532/ELF/holdfalse
+    zeros3_backlog_return532_test.go:239: family=ELF hold=false returned_compact_packs=2 returned_compact_bytes=4199224 chunks=70
+    zeros3_backlog_return532_test.go:258: family=ELF hold=false pack_tier=cold size=2099952 live_records=40 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=ELF hold=false pack_tier=cold size=7144 live_records=32 live_manifests=32
+    zeros3_backlog_return532_test.go:258: family=ELF hold=false pack_tier=cold size=2099272 live_records=30 live_manifests=0
+    zeros3_backlog_return532_test.go:264: family=ELF hold=false actual_new_offload=2 kept_metadata=1
+    zeros3_backlog_return532_test.go:287: family=ELF hold=false original_remote=4199224 reserved_bytes=0 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[4 2 0 4437847 4199224] proof=[97 0 0 11668656 0] new_offload_packs=2 new_offload_bytes=4199224 final_remote=4199224 wall=92.125283ms exact=32
+=== RUN   TestBacklogReturn532/ELF/holdtrue
+    zeros3_backlog_return532_test.go:239: family=ELF hold=true returned_compact_packs=1 returned_compact_bytes=399507 chunks=4
+    zeros3_backlog_return532_test.go:258: family=ELF hold=true pack_tier=cold size=7144 live_records=32 live_manifests=32
+    zeros3_backlog_return532_test.go:258: family=ELF hold=true pack_tier=cold size=399507 live_records=4 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=ELF hold=true pack_tier=cold size=2099272 live_records=28 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=ELF hold=true pack_tier=cold size=2099952 live_records=38 live_manifests=0
+    zeros3_backlog_return532_test.go:264: family=ELF hold=true actual_new_offload=1 kept_metadata=1
+    zeros3_backlog_return532_test.go:287: family=ELF hold=true original_remote=4199224 reserved_bytes=4199224 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[2 1 0 530595 399507] proof=[101 0 0 12067875 0] new_offload_packs=1 new_offload_bytes=399507 final_remote=4598731 wall=30.735116ms exact=32
+=== RUN   TestBacklogReturn532/DEX/holdfalse
+    zeros3_backlog_return532_test.go:239: family=DEX hold=false returned_compact_packs=2 returned_compact_bytes=4199904 chunks=80
+    zeros3_backlog_return532_test.go:258: family=DEX hold=false pack_tier=cold size=2099952 live_records=40 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=DEX hold=false pack_tier=cold size=7632 live_records=32 live_manifests=32
+    zeros3_backlog_return532_test.go:258: family=DEX hold=false pack_tier=cold size=2099952 live_records=40 live_manifests=0
+    zeros3_backlog_return532_test.go:264: family=DEX hold=false actual_new_offload=2 kept_metadata=1
+    zeros3_backlog_return532_test.go:287: family=DEX hold=false original_remote=4199904 reserved_bytes=0 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[4 2 0 4242082 4199904] proof=[111 0 0 12193488 0] new_offload_packs=2 new_offload_bytes=4199904 final_remote=4199904 wall=105.576711ms exact=32
+=== RUN   TestBacklogReturn532/DEX/holdtrue
+    zeros3_backlog_return532_test.go:239: family=DEX hold=true returned_compact_packs=1 returned_compact_bytes=193091 chunks=4
+    zeros3_backlog_return532_test.go:258: family=DEX hold=true pack_tier=cold size=2099952 live_records=38 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=DEX hold=true pack_tier=cold size=193091 live_records=4 live_manifests=0
+    zeros3_backlog_return532_test.go:258: family=DEX hold=true pack_tier=cold size=7632 live_records=32 live_manifests=32
+    zeros3_backlog_return532_test.go:258: family=DEX hold=true pack_tier=cold size=2099952 live_records=38 live_manifests=0
+    zeros3_backlog_return532_test.go:264: family=DEX hold=true actual_new_offload=1 kept_metadata=1
+    zeros3_backlog_return532_test.go:287: family=DEX hold=true original_remote=4199904 reserved_bytes=4199904 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[2 1 0 217672 193091] proof=[115 0 0 12386291 0] new_offload_packs=1 new_offload_bytes=193091 final_remote=4392995 wall=37.649615ms exact=32
+--- PASS: TestBacklogReturn532 (1.00s)
+    --- PASS: TestBacklogReturn532/ELF/holdfalse (0.27s)
+    --- PASS: TestBacklogReturn532/ELF/holdtrue (0.19s)
+    --- PASS: TestBacklogReturn532/DEX/holdfalse (0.28s)
+    --- PASS: TestBacklogReturn532/DEX/holdtrue (0.23s)
+PASS

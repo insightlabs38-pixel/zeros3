@@ -1,0 +1,96 @@
+=== RUN   TestBacklogRefFloor538
+=== RUN   TestBacklogRefFloor538/ELF/floor512
+    zeros3_backlog_reffloor538_test.go:169: family=ELF floor=512 packs=1 relative=1019 pack_file_bytes=1759537
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=512 mode=cold-page-cache reads=128 p95=2.489345ms load_calls=511 need_pages=417 miss_pages=290 actual_read_calls=290 actual_encoded_bytes=5640546 decoded_pages=290 logical_decoded=12544592 gather_runs=258 gather_bytes=5641058 sum_read_wall=3.781124ms sum_decode_wall=80.587579ms
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=512 mode=warm-repeat reads=128 p95=19.229µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/ELF/floor128
+    zeros3_backlog_reffloor538_test.go:169: family=ELF floor=128 packs=1 relative=1022 pack_file_bytes=1750112
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=128 mode=cold-page-cache reads=128 p95=3.308152ms load_calls=511 need_pages=418 miss_pages=291 actual_read_calls=291 actual_encoded_bytes=5534552 decoded_pages=291 logical_decoded=12308400 gather_runs=259 gather_bytes=5535064 sum_read_wall=4.021008ms sum_decode_wall=107.392208ms
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=128 mode=warm-repeat reads=128 p95=15.643µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/ELF/floor2048
+    zeros3_backlog_reffloor538_test.go:169: family=ELF floor=2048 packs=1 relative=996 pack_file_bytes=1955410
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=2048 mode=cold-page-cache reads=128 p95=760.599µs load_calls=499 need_pages=397 miss_pages=276 actual_read_calls=276 actual_encoded_bytes=4968898 decoded_pages=276 logical_decoded=11713780 gather_runs=251 gather_bytes=4969298 sum_read_wall=1.477784ms sum_decode_wall=41.938612ms
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=2048 mode=warm-repeat reads=128 p95=18.067µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/ELF/floor4096
+    zeros3_backlog_reffloor538_test.go:169: family=ELF floor=4096 packs=1 relative=980 pack_file_bytes=2170892
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=4096 mode=cold-page-cache reads=128 p95=2.433585ms load_calls=471 need_pages=353 miss_pages=248 actual_read_calls=248 actual_encoded_bytes=4443794 decoded_pages=248 logical_decoded=9874830 gather_runs=238 gather_bytes=4443954 sum_read_wall=2.581048ms sum_decode_wall=72.09658ms
+    zeros3_backlog_reffloor538_test.go:211: family=ELF floor=4096 mode=warm-repeat reads=128 p95=14.232µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/DEX/floor512
+    zeros3_backlog_reffloor538_test.go:169: family=DEX floor=512 packs=1 relative=1016 pack_file_bytes=2075576
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=512 mode=cold-page-cache reads=128 p95=1.087733ms load_calls=511 need_pages=415 miss_pages=288 actual_read_calls=288 actual_encoded_bytes=6329708 decoded_pages=288 logical_decoded=12512970 gather_runs=257 gather_bytes=6330204 sum_read_wall=2.599128ms sum_decode_wall=53.255645ms
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=512 mode=warm-repeat reads=128 p95=39.57µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/DEX/floor128
+    zeros3_backlog_reffloor538_test.go:169: family=DEX floor=128 packs=1 relative=1022 pack_file_bytes=2027362
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=128 mode=cold-page-cache reads=128 p95=924.857µs load_calls=511 need_pages=416 miss_pages=289 actual_read_calls=289 actual_encoded_bytes=5939839 decoded_pages=289 logical_decoded=11923146 gather_runs=257 gather_bytes=5940351 sum_read_wall=1.978593ms sum_decode_wall=48.668838ms
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=128 mode=warm-repeat reads=128 p95=14.622µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/DEX/floor2048
+    zeros3_backlog_reffloor538_test.go:169: family=DEX floor=2048 packs=1 relative=991 pack_file_bytes=2271381
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=2048 mode=cold-page-cache reads=128 p95=2.546466ms load_calls=495 need_pages=392 miss_pages=272 actual_read_calls=272 actual_encoded_bytes=5630642 decoded_pages=272 logical_decoded=11533760 gather_runs=248 gather_bytes=5631026 sum_read_wall=3.684565ms sum_decode_wall=100.338706ms
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=2048 mode=warm-repeat reads=128 p95=15.964µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/DEX/floor4096
+    zeros3_backlog_reffloor538_test.go:169: family=DEX floor=4096 packs=1 relative=450 pack_file_bytes=2536651
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=4096 mode=cold-page-cache reads=128 p95=14.50107ms load_calls=221 need_pages=235 miss_pages=235 actual_read_calls=235 actual_encoded_bytes=4864009 decoded_pages=235 logical_decoded=9944512 gather_runs=221 gather_bytes=4864233 sum_read_wall=32.45509ms sum_decode_wall=214.098915ms
+    zeros3_backlog_reffloor538_test.go:211: family=DEX floor=4096 mode=warm-repeat reads=128 p95=12.348µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/Go/floor512
+    zeros3_backlog_reffloor538_test.go:169: family=Go floor=512 packs=1 relative=1017 pack_file_bytes=1375532
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=512 mode=cold-page-cache reads=128 p95=1.037567ms load_calls=512 need_pages=414 miss_pages=286 actual_read_calls=286 actual_encoded_bytes=4274342 decoded_pages=286 logical_decoded=12382448 gather_runs=256 gather_bytes=4274822 sum_read_wall=1.315977ms sum_decode_wall=52.446488ms
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=512 mode=warm-repeat reads=128 p95=37.897µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/Go/floor128
+    zeros3_backlog_reffloor538_test.go:169: family=Go floor=128 packs=1 relative=1023 pack_file_bytes=1337004
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=128 mode=cold-page-cache reads=128 p95=1.472764ms load_calls=512 need_pages=423 miss_pages=295 actual_read_calls=295 actual_encoded_bytes=4745775 decoded_pages=295 logical_decoded=12984499 gather_runs=264 gather_bytes=4746271 sum_read_wall=6.680385ms sum_decode_wall=66.356399ms
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=128 mode=warm-repeat reads=128 p95=22.464µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/Go/floor2048
+    zeros3_backlog_reffloor538_test.go:169: family=Go floor=2048 packs=1 relative=992 pack_file_bytes=1503580
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=2048 mode=cold-page-cache reads=128 p95=1.026791ms load_calls=500 need_pages=396 miss_pages=274 actual_read_calls=274 actual_encoded_bytes=3836444 decoded_pages=274 logical_decoded=11613364 gather_runs=250 gather_bytes=3836828 sum_read_wall=1.165928ms sum_decode_wall=48.079836ms
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=2048 mode=warm-repeat reads=128 p95=13.71µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/Go/floor4096
+    zeros3_backlog_reffloor538_test.go:169: family=Go floor=4096 packs=1 relative=453 pack_file_bytes=1682609
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=4096 mode=cold-page-cache reads=128 p95=581.908µs load_calls=226 need_pages=241 miss_pages=241 actual_read_calls=241 actual_encoded_bytes=3290919 decoded_pages=241 logical_decoded=10187956 gather_runs=226 gather_bytes=3291159 sum_read_wall=1.047731ms sum_decode_wall=34.46737ms
+    zeros3_backlog_reffloor538_test.go:211: family=Go floor=4096 mode=warm-repeat reads=128 p95=71.348µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/CLDR/floor512
+    zeros3_backlog_reffloor538_test.go:169: family=CLDR floor=512 packs=1 relative=1023 pack_file_bytes=363214
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=512 mode=cold-page-cache reads=128 p95=1.012479ms load_calls=512 need_pages=598 miss_pages=470 actual_read_calls=470 actual_encoded_bytes=2233525 decoded_pages=470 logical_decoded=23785220 gather_runs=428 gather_bytes=2234197 sum_read_wall=1.589016ms sum_decode_wall=51.861556ms
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=512 mode=warm-repeat reads=128 p95=17.697µs load_calls=2 need_pages=2 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+=== RUN   TestBacklogRefFloor538/CLDR/floor128
+    zeros3_backlog_reffloor538_test.go:169: family=CLDR floor=128 packs=1 relative=1024 pack_file_bytes=348981
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=128 mode=cold-page-cache reads=128 p95=1.061703ms load_calls=512 need_pages=847 miss_pages=719 actual_read_calls=719 actual_encoded_bytes=3531749 decoded_pages=719 logical_decoded=36840086 gather_runs=614 gather_bytes=3533429 sum_read_wall=1.338041ms sum_decode_wall=75.539052ms
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=128 mode=warm-repeat reads=128 p95=9.414µs load_calls=0 need_pages=0 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+    zeros3_backlog_reffloor538_test.go:213: sampled native reads did not select relative entries
+=== RUN   TestBacklogRefFloor538/CLDR/floor2048
+    zeros3_backlog_reffloor538_test.go:169: family=CLDR floor=2048 packs=1 relative=1020 pack_file_bytes=387583
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=2048 mode=cold-page-cache reads=128 p95=568.308µs load_calls=510 need_pages=443 miss_pages=316 actual_read_calls=316 actual_encoded_bytes=1255580 decoded_pages=316 logical_decoded=14357483 gather_runs=305 gather_bytes=1255756 sum_read_wall=630.01µs sum_decode_wall=30.883304ms
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=2048 mode=warm-repeat reads=128 p95=39.9µs load_calls=2 need_pages=2 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+=== RUN   TestBacklogRefFloor538/CLDR/floor4096
+    zeros3_backlog_reffloor538_test.go:169: family=CLDR floor=4096 packs=1 relative=1017 pack_file_bytes=417428
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=4096 mode=cold-page-cache reads=128 p95=1.071428ms load_calls=506 need_pages=402 miss_pages=277 actual_read_calls=277 actual_encoded_bytes=1119166 decoded_pages=277 logical_decoded=11796718 gather_runs=270 gather_bytes=1119278 sum_read_wall=913.178µs sum_decode_wall=34.525918ms
+    zeros3_backlog_reffloor538_test.go:211: family=CLDR floor=4096 mode=warm-repeat reads=128 p95=13.099µs load_calls=2 need_pages=2 miss_pages=0 actual_read_calls=0 actual_encoded_bytes=0 decoded_pages=0 logical_decoded=0 gather_runs=0 gather_bytes=0 sum_read_wall=0s sum_decode_wall=0s
+--- PASS: TestBacklogRefFloor538 (31.14s)
+    --- PASS: TestBacklogRefFloor538/ELF/floor512 (2.78s)
+    --- PASS: TestBacklogRefFloor538/ELF/floor128 (2.46s)
+    --- PASS: TestBacklogRefFloor538/ELF/floor2048 (2.50s)
+    --- PASS: TestBacklogRefFloor538/ELF/floor4096 (2.93s)
+    --- PASS: TestBacklogRefFloor538/DEX/floor512 (2.69s)
+    --- PASS: TestBacklogRefFloor538/DEX/floor128 (2.17s)
+    --- PASS: TestBacklogRefFloor538/DEX/floor2048 (3.14s)
+    --- PASS: TestBacklogRefFloor538/DEX/floor4096 (2.42s)
+    --- PASS: TestBacklogRefFloor538/Go/floor512 (1.10s)
+    --- PASS: TestBacklogRefFloor538/Go/floor128 (1.66s)
+    --- PASS: TestBacklogRefFloor538/Go/floor2048 (1.20s)
+    --- PASS: TestBacklogRefFloor538/Go/floor4096 (1.74s)
+    --- PASS: TestBacklogRefFloor538/CLDR/floor512 (0.77s)
+    --- PASS: TestBacklogRefFloor538/CLDR/floor128 (1.38s)
+    --- PASS: TestBacklogRefFloor538/CLDR/floor2048 (0.76s)
+    --- PASS: TestBacklogRefFloor538/CLDR/floor4096 (1.40s)
+PASS

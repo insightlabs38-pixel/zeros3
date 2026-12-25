@@ -1,0 +1,15 @@
+=== RUN   TestBacklogReturn529
+=== RUN   TestBacklogReturn529/ELF/holdfalse
+    zeros3_backlog_return529_test.go:264: family=ELF hold=false original_remote=4199224 reserved_bytes=0 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[0 0 0 0 0] proof=[0 0 0 0 0] new_offload_packs=0 new_offload_bytes=0 final_remote=0 wall=60.237368ms exact=32
+=== RUN   TestBacklogReturn529/ELF/holdtrue
+    zeros3_backlog_return529_test.go:264: family=ELF hold=true original_remote=4199224 reserved_bytes=4199224 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[0 0 0 0 0] proof=[93 0 0 11001306 0] new_offload_packs=0 new_offload_bytes=0 final_remote=4199224 wall=23.698843ms exact=32
+=== RUN   TestBacklogReturn529/DEX/holdfalse
+    zeros3_backlog_return529_test.go:264: family=DEX hold=false original_remote=4199904 reserved_bytes=0 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[0 0 0 0 0] proof=[0 0 0 0 0] new_offload_packs=0 new_offload_bytes=0 final_remote=0 wall=48.782363ms exact=32
+=== RUN   TestBacklogReturn529/DEX/holdtrue
+    zeros3_backlog_return529_test.go:264: family=DEX hold=true original_remote=4199904 reserved_bytes=4199904 client_return_input=4194304 ingest(get,put,del,getB,putB)=[0 0 0 0 0] place=[0 0 0 0 0] proof=[107 0 0 11938970 0] new_offload_packs=0 new_offload_bytes=0 final_remote=4199904 wall=164.610728ms exact=32
+--- PASS: TestBacklogReturn529 (1.94s)
+    --- PASS: TestBacklogReturn529/ELF/holdfalse (0.26s)
+    --- PASS: TestBacklogReturn529/ELF/holdtrue (0.21s)
+    --- PASS: TestBacklogReturn529/DEX/holdfalse (0.21s)
+    --- PASS: TestBacklogReturn529/DEX/holdtrue (1.25s)
+PASS

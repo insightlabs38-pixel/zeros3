@@ -1,0 +1,29 @@
+=== RUN   TestBacklogFamilyRef533
+    zeros3_backlog_familyref533_test.go:181: actual_version=3.9.10 complete_selected_members=61
+    zeros3_backlog_familyref533_test.go:181: actual_version=4.0.8 complete_selected_members=58
+    zeros3_backlog_familyref533_test.go:181: actual_version=4.3.2 complete_selected_members=66
+    zeros3_backlog_familyref533_test.go:181: actual_version=4.3.3 complete_selected_members=66
+    zeros3_backlog_familyref533_test.go:197: actual_owner_groups=5 distinct_records=397 unique_logical=28498424 family_wall=99.023563ms
+    zeros3_backlog_familyref533_test.go:252: group=0 pack=0 records=19 raw=694136 independent=694136 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=694136 wall=760.891671ms
+    zeros3_backlog_familyref533_test.go:252: group=0 pack=1 records=34 raw=991049 independent=991049 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=991049 wall=1.957357736s
+    zeros3_backlog_familyref533_test.go:252: group=0 pack=2 records=8 raw=294315 independent=294315 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=294315 wall=400.352255ms
+    zeros3_backlog_familyref533_test.go:254: GROUP group=0 packs=3 raw_sum=1979500 independent_sum=1979500 causal_named_price=1979500
+    zeros3_backlog_familyref533_test.go:252: group=1 pack=0 records=87 raw=165251 independent=63801 independent_rel=87 ref_pages=5 page_bytes=42314 anchor_physical=0 anchor_rel=0 best_named_price=63801 wall=253.569047ms
+    zeros3_backlog_familyref533_test.go:254: GROUP group=1 packs=1 raw_sum=165251 independent_sum=63801 causal_named_price=63801
+    zeros3_backlog_familyref533_test.go:252: group=2 pack=0 records=22 raw=350872 independent=157522 independent_rel=22 ref_pages=13 page_bytes=140497 anchor_physical=0 anchor_rel=0 best_named_price=157522 wall=1.396636104s
+    zeros3_backlog_familyref533_test.go:252: group=2 pack=1 records=9 raw=148284 independent=132246 independent_rel=8 ref_pages=5 page_bytes=60047 anchor_physical=156862 anchor_rel=9 best_named_price=16917 wall=454.394002ms
+    zeros3_backlog_familyref533_test.go:254: GROUP group=2 packs=2 raw_sum=499156 independent_sum=289768 causal_named_price=174439
+    zeros3_backlog_familyref533_test.go:252: group=3 pack=0 records=50 raw=395020 independent=150171 independent_rel=50 ref_pages=13 page_bytes=134555 anchor_physical=0 anchor_rel=0 best_named_price=150171 wall=667.472874ms
+    zeros3_backlog_familyref533_test.go:254: GROUP group=3 packs=1 raw_sum=395020 independent_sum=150171 causal_named_price=150171
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=0 records=21 raw=337271 independent=337271 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=337271 wall=1.919393837s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=1 records=19 raw=324761 independent=324761 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=324761 wall=1.192942153s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=2 records=26 raw=354063 independent=354063 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=354063 wall=2.166518408s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=3 records=17 raw=321534 independent=321534 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=321534 wall=1.944333147s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=4 records=31 raw=341253 independent=341253 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=341253 wall=1.053456126s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=5 records=18 raw=343394 independent=343394 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=343394 wall=1.751155027s
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=6 records=28 raw=330461 independent=330461 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=330461 wall=939.447973ms
+    zeros3_backlog_familyref533_test.go:252: group=4 pack=7 records=8 raw=177263 independent=177263 independent_rel=0 ref_pages=0 page_bytes=0 anchor_physical=0 anchor_rel=0 best_named_price=177263 wall=1.565710384s
+    zeros3_backlog_familyref533_test.go:254: GROUP group=4 packs=8 raw_sum=2530000 independent_sum=2530000 causal_named_price=2530000
+    zeros3_backlog_familyref533_test.go:274: TOTAL members=252 distinct_records=397 raw=5568927 independent=5013240 causal_named_price=4897911
+--- PASS: TestBacklogFamilyRef533 (20.97s)
+PASS

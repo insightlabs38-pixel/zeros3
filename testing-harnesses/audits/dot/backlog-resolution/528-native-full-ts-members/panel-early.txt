@@ -1,0 +1,29 @@
+=== RUN   TestBacklogTypeScript528
+=== RUN   TestBacklogTypeScript528/early
+    zeros3_backlog_ts528_test.go:116: registry package=2.1.4 files=50 bytes=22408882
+    zeros3_backlog_ts528_test.go:116: registry package=2.1.1 files=49 bytes=21946346
+    zeros3_backlog_ts528_test.go:116: registry package=2.0.10 files=46 bytes=18963085
+    zeros3_backlog_ts528_test.go:116: registry package=2.0.9 files=47 bytes=18961830
+=== RUN   TestBacklogTypeScript528/early/fullfalse/resfalse
+    zeros3_backlog_ts528_test.go:206: family=early full=false reservoir=false arrival=false total=851968 payload=819200 plan=716315 deltas=2 maintCPU=4.5969s wall=3.437155254s
+    zeros3_backlog_ts528_test.go:206: family=early full=false reservoir=false arrival=true total=1867776 payload=1835008 plan=1145037 deltas=2 maintCPU=5.759412s wall=4.104178027s
+    zeros3_backlog_ts528_test.go:266: RESULT family=early full=false reservoir=false m0=851968 m1=1867776 p0=819200 p1=1835008 maintCPU=10.356312s exact_objects=6
+=== RUN   TestBacklogTypeScript528/early/fullfalse/restrue
+    zeros3_backlog_ts528_test.go:206: family=early full=false reservoir=true arrival=false total=1134592 payload=1097728 plan=1029349 deltas=4 maintCPU=6.774135s wall=5.087654037s
+    zeros3_backlog_ts528_test.go:206: family=early full=false reservoir=true arrival=true total=1372160 payload=1331200 plan=1235215 deltas=6 maintCPU=8.374206s wall=5.752211264s
+    zeros3_backlog_ts528_test.go:266: RESULT family=early full=false reservoir=true m0=1134592 m1=1372160 p0=1097728 p1=1331200 maintCPU=15.148341s exact_objects=8
+=== RUN   TestBacklogTypeScript528/early/fulltrue/resfalse
+    zeros3_backlog_ts528_test.go:206: family=early full=true reservoir=false arrival=false total=1290240 payload=1236992 plan=1031261 deltas=18 maintCPU=5.817312s wall=3.672070555s
+    zeros3_backlog_ts528_test.go:206: family=early full=true reservoir=false arrival=true total=1875968 payload=1802240 plan=1591580 deltas=29 maintCPU=14.991593s wall=10.278891156s
+    zeros3_backlog_ts528_test.go:266: RESULT family=early full=true reservoir=false m0=1290240 m1=1875968 p0=1236992 p1=1802240 maintCPU=20.808905s exact_objects=143
+=== RUN   TestBacklogTypeScript528/early/fulltrue/restrue
+    zeros3_backlog_ts528_test.go:206: family=early full=true reservoir=true arrival=false total=1597440 payload=1527808 plan=1446481 deltas=29 maintCPU=16.736405s wall=11.137367283s
+    zeros3_backlog_ts528_test.go:206: family=early full=true reservoir=true arrival=true total=1974272 payload=1880064 plan=1750571 deltas=44 maintCPU=15.47671s wall=9.95931576s
+    zeros3_backlog_ts528_test.go:266: RESULT family=early full=true reservoir=true m0=1597440 m1=1974272 p0=1527808 p1=1880064 maintCPU=32.213115s exact_objects=192
+--- PASS: TestBacklogTypeScript528 (57.46s)
+    --- PASS: TestBacklogTypeScript528/early (57.46s)
+        --- PASS: TestBacklogTypeScript528/early/fullfalse/resfalse (8.45s)
+        --- PASS: TestBacklogTypeScript528/early/fullfalse/restrue (11.13s)
+        --- PASS: TestBacklogTypeScript528/early/fulltrue/resfalse (15.07s)
+        --- PASS: TestBacklogTypeScript528/early/fulltrue/restrue (22.29s)
+PASS

@@ -1,0 +1,49 @@
+=== RUN   TestBacklogReroot525
+=== RUN   TestBacklogReroot525/Go
+    zeros3_backlog_reroot525_test.go:56: family=Go input=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt plain=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_reroot525_test.go:56: family=Go input=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt plain=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_reroot525_test.go:56: family=Go input=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt plain=5599275 sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c
+    zeros3_backlog_reroot525_test.go:56: family=Go input=wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt plain=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_reroot525_test.go:56: family=Go input=wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt plain=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_reroot525_test.go:71: family=Go segment=1 bytes=28827 build_cpu=113.733ms
+    zeros3_backlog_reroot525_test.go:71: family=Go segment=2 bytes=11640 build_cpu=69.171ms
+    zeros3_backlog_reroot525_test.go:71: family=Go segment=3 bytes=2420 build_cpu=64.183ms
+    zeros3_backlog_reroot525_test.go:71: family=Go segment=4 bytes=108949 build_cpu=119.278ms
+    zeros3_backlog_reroot525_test.go:105: family=Go floor=0 retained_versions=4 pack=1753797 directory=2704 total=1756501 pack_encode_cpu=1.007662s pack_decode_cpu=24.776ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=0 shared_verified_base=false input_read_calls=4 input_bytes=22054976 all_leaf_sha=4 wall=55.5621ms cpu=61.044ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=0 shared_verified_base=true input_read_calls=1 input_bytes=5513744 all_leaf_sha=4 wall=915.804479ms cpu=1.002486s
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=1 shared_verified_base=true input_read_calls=1 input_bytes=5513744 all_leaf_sha=4 wall=226.814521ms cpu=266.146ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=1 shared_verified_base=false input_read_calls=4 input_bytes=22054976 all_leaf_sha=4 wall=122.319559ms cpu=124.554ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=2 shared_verified_base=false input_read_calls=4 input_bytes=22054976 all_leaf_sha=4 wall=97.569802ms cpu=113.62ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=0 rep=2 shared_verified_base=true input_read_calls=1 input_bytes=5513744 all_leaf_sha=4 wall=100.776071ms cpu=106.34ms
+    zeros3_backlog_reroot525_test.go:105: family=Go floor=1 retained_versions=4 pack=1742120 directory=2632 total=1744752 pack_encode_cpu=2.74399s pack_decode_cpu=60.116ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=0 shared_verified_base=false input_read_calls=4 input_bytes=22299236 all_leaf_sha=4 wall=75.452487ms cpu=83.083ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=0 shared_verified_base=true input_read_calls=1 input_bytes=5574809 all_leaf_sha=4 wall=27.805236ms cpu=27.524ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=1 shared_verified_base=true input_read_calls=1 input_bytes=5574809 all_leaf_sha=4 wall=34.850038ms cpu=36.727ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=1 shared_verified_base=false input_read_calls=4 input_bytes=22299236 all_leaf_sha=4 wall=58.310721ms cpu=69.619ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=2 shared_verified_base=false input_read_calls=4 input_bytes=22299236 all_leaf_sha=4 wall=69.034919ms cpu=72.03ms
+    zeros3_backlog_reroot525_test.go:155: family=Go floor=1 rep=2 shared_verified_base=true input_read_calls=1 input_bytes=5574809 all_leaf_sha=4 wall=37.27791ms cpu=40.247ms
+=== RUN   TestBacklogReroot525/zstd-tar
+    zeros3_backlog_reroot525_test.go:56: family=zstd-tar input=elf116-corpus/zstd-1.5.5.tar.gz plain=8499200 sha=c0ebb9f43b745c2e004178e301498e41ca9f3bf6391ff7677cb2c82b9b8c1820
+    zeros3_backlog_reroot525_test.go:56: family=zstd-tar input=elf116-corpus/zstd-1.5.6.tar.gz plain=8816640 sha=89f406d3b7a499e935882397536642d394f52b085281072e44aaada0550c19c2
+    zeros3_backlog_reroot525_test.go:56: family=zstd-tar input=elf116-corpus/zstd-1.5.7.tar.gz plain=8919040 sha=f1cb05ca79a264c240772c789429fc6ecd0d9e5fcd8be5fdeb98338841d65d2c
+    zeros3_backlog_reroot525_test.go:71: family=zstd-tar segment=1 bytes=120090 build_cpu=235.406ms
+    zeros3_backlog_reroot525_test.go:71: family=zstd-tar segment=2 bytes=97489 build_cpu=146.021ms
+    zeros3_backlog_reroot525_test.go:105: family=zstd-tar floor=0 retained_versions=2 pack=2545637 directory=3069 total=2548706 pack_encode_cpu=2.856096s pack_decode_cpu=33.65ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=0 shared_verified_base=false input_read_calls=2 input_bytes=16998400 all_leaf_sha=2 wall=52.755114ms cpu=55.844ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=0 shared_verified_base=true input_read_calls=1 input_bytes=8499200 all_leaf_sha=2 wall=34.544297ms cpu=37.069ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=1 shared_verified_base=true input_read_calls=1 input_bytes=8499200 all_leaf_sha=2 wall=34.57805ms cpu=38.665ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=1 shared_verified_base=false input_read_calls=2 input_bytes=16998400 all_leaf_sha=2 wall=52.9043ms cpu=56.398ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=2 shared_verified_base=false input_read_calls=2 input_bytes=16998400 all_leaf_sha=2 wall=49.086944ms cpu=51.906ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=0 rep=2 shared_verified_base=true input_read_calls=1 input_bytes=8499200 all_leaf_sha=2 wall=49.699955ms cpu=52.589ms
+    zeros3_backlog_reroot525_test.go:105: family=zstd-tar floor=1 retained_versions=2 pack=2461642 directory=3032 total=2464674 pack_encode_cpu=2.951427s pack_decode_cpu=38.4ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=0 shared_verified_base=false input_read_calls=2 input_bytes=17633280 all_leaf_sha=2 wall=42.897045ms cpu=48.031ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=0 shared_verified_base=true input_read_calls=1 input_bytes=8816640 all_leaf_sha=2 wall=28.683384ms cpu=33.236ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=1 shared_verified_base=true input_read_calls=1 input_bytes=8816640 all_leaf_sha=2 wall=27.289846ms cpu=30.464ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=1 shared_verified_base=false input_read_calls=2 input_bytes=17633280 all_leaf_sha=2 wall=40.715344ms cpu=46.141ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=2 shared_verified_base=false input_read_calls=2 input_bytes=17633280 all_leaf_sha=2 wall=39.633765ms cpu=43.61ms
+    zeros3_backlog_reroot525_test.go:155: family=zstd-tar floor=1 rep=2 shared_verified_base=true input_read_calls=1 input_bytes=8816640 all_leaf_sha=2 wall=31.331555ms cpu=31.491ms
+--- PASS: TestBacklogReroot525 (12.90s)
+    --- PASS: TestBacklogReroot525/Go (6.09s)
+    --- PASS: TestBacklogReroot525/zstd-tar (6.81s)
+PASS
