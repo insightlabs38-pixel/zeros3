@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -181003,6 +181003,8 @@
+ 	mu   sync.Mutex
+ 	head *VolumeRoot // Gen 0: nothing committed yet
+ 
++	backlog713Borrowed bool // test-reference: all dirty buffers are frozen-session-owned
++
+ 	// The working state: view (the head's map, or an uncommitted tree after a fold), then pend, then dirty.
+ 	view     volView
+ 	refs     []volRef // view's runs
+@@ -181472,8 +181474,10 @@
+ 			w.freeExts, w.usedExts = append(w.freeExts, w.usedExts...), w.usedExts[:0]
+ 		}
+ 	}
+-	for _, b := range order {
+-		bufs = append(bufs, w.dirty[b])
++	if !w.backlog713Borrowed {
++		for _, b := range order {
++			bufs = append(bufs, w.dirty[b])
++		}
+ 	}
+ 	w.pend = volMerge(w.pend, rows)
+ 	clear(w.dirty)
+@@ -181502,7 +181506,9 @@
+ 		for i, b := range blocks {
+ 			if d := w.dirty[b]; bytes.Equal(d, buf[int64(i)*bs:int64(i+1)*bs]) && !volIsZero(d) {
+ 				if n++; drop {
+-					w.free = append(w.free, d)
++					if !w.backlog713Borrowed {
++						w.free = append(w.free, d)
++					}
+ 					delete(w.dirty, b)
+ 				}
+ 			}
+@@ -184286,6 +184292,34 @@
+ 
+ // commit applies the layer to w and publishes it, also when nothing changed: the next log names the generation.
+ func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
++	if backlog713Enable.Load() {
++		// All bytes belong to the already-frozen layer until checkpoint returns;
++		// stage may read but never recycle them. Other layouts retain stock path.
++		w.mu.Lock()
++		bs := w.view.geo.block()
++		eligible := w.online && w.usable() == nil && !w.keep && w.head != nil && !w.folded && len(w.pend) == 0 && l.size == w.size && l.size == w.head.Size && len(l.rows) == 0 && len(w.dirty) == 0 && len(l.blocks) > 0 && int64(len(l.blocks))*bs < volStageBytes
++		if eligible {
++			for b, x := range l.blocks {
++				if x == nil || int64(len(x.d)) != bs || b >= uint64(l.size/bs) {
++					eligible = false
++					break
++				}
++			}
++		}
++		if eligible {
++			w.backlog713Borrowed = true
++			for b, x := range l.blocks {
++				w.dirty[b] = x.d
++			}
++			backlog713Bytes.Add(int64(len(l.blocks)) * bs)
++		}
++		w.mu.Unlock()
++		if eligible {
++			defer func() { w.mu.Lock(); clear(w.dirty); w.backlog713Borrowed = false; w.mu.Unlock() }()
++			return w.commit(true)
++		}
++		backlog713Fallback.Add(1)
++	}
+ 	if err := volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
+ 		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
+ 			if err := put(b, l.blocks[b].d); err != nil {

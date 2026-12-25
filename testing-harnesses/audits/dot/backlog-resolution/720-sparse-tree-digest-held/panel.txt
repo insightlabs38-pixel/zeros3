@@ -1,0 +1,83 @@
+=== RUN   TestBacklogNativeTreeSparse720
+=== RUN   TestBacklogNativeTreeSparse720/qkv.safetensors/empty-hole
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1123280 ns=109968274
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=0 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050776 ns=111229975
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=1 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050760 ns=86984827
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1122592 ns=110153920
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1123280 ns=108222713
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=empty-hole rep=2 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050088 ns=92283478
+=== RUN   TestBacklogNativeTreeSparse720/qkv.safetensors/very-sparse
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1149824 ns=106724187
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=0 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1117656 ns=90893167
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=1 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1388664 ns=119811044
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1148704 ns=90696481
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1419728 ns=98681217
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=very-sparse rep=2 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1117656 ns=89707757
+=== RUN   TestBacklogNativeTreeSparse720/qkv.safetensors/quarter-data
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=0 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1241840 ns=57790063
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=0 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1203192 ns=52685088
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=1 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1202344 ns=54737934
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=1 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1241840 ns=49263351
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=2 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1241168 ns=52331711
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=quarter-data rep=2 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1202760 ns=64551617
+=== RUN   TestBacklogNativeTreeSparse720/qkv.safetensors/dense
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=0 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1259184 ns=12340894
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=0 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1259416 ns=13591814
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=1 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1258744 ns=13316257
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=1 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1258448 ns=12856343
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=2 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1259120 ns=15482168
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=dense rep=2 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1259416 ns=12786953
+=== RUN   TestBacklogNativeTreeSparse720/qkv.safetensors/fragment-cap
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4794856 ns=344514912
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=0 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4242336 ns=140393287
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=1 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4512560 ns=109375895
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4252280 ns=118192904
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4522344 ns=139932932
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=qkv.safetensors profile=fragment-cap rep=2 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4780832 ns=107943968
+=== RUN   TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/empty-hole
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1122592 ns=127698042
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=0 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050088 ns=117760893
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=1 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050760 ns=103517535
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1123280 ns=115432011
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1123280 ns=135291823
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=empty-hole rep=2 sparse=true logical=134217728 read=0 zeros=134217728 ranges=0 used=1 alloc=1050088 ns=108466041
+=== RUN   TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/very-sparse
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1149392 ns=144314032
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=0 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1118760 ns=136472501
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=1 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1388248 ns=103759195
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1149808 ns=176780626
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=1419296 ns=140665162
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=very-sparse rep=2 sparse=true logical=134217728 read=262144 zeros=133955584 ranges=64 used=1 alloc=1388680 ns=116040519
+=== RUN   TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/quarter-data
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=0 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1243376 ns=109228393
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=0 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1203624 ns=57909478
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=1 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1204296 ns=71068203
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=1 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1242704 ns=70102428
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=2 sparse=false logical=67108864 read=67108864 zeros=0 ranges=0 used=0 alloc=1242704 ns=754363757
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=quarter-data rep=2 sparse=true logical=67108864 read=16777216 zeros=50331648 ranges=16 used=1 alloc=1204296 ns=100707795
+=== RUN   TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/dense
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=0 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193136 ns=15575032
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=0 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193400 ns=13367451
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=1 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193400 ns=14347930
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=1 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193808 ns=15710406
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=2 sparse=false logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193136 ns=13821847
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=dense rep=2 sparse=true logical=16777216 read=16777216 zeros=0 ranges=0 used=0 alloc=1193400 ns=14091123
+=== RUN   TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/fragment-cap
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=0 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=3635624 ns=117927881
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=0 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=3889712 ns=119177582
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=1 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=4158648 ns=149973331
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=1 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=3900000 ns=124884529
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=2 sparse=false logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=3897624 ns=187067416
+    zeros3_backlog_treesparse720_test.go:238: tree720 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=fragment-cap rep=2 sparse=true logical=134217728 read=134217728 zeros=0 ranges=0 used=0 alloc=3886608 ns=127988843
+--- PASS: TestBacklogNativeTreeSparse720 (11.37s)
+    --- PASS: TestBacklogNativeTreeSparse720/qkv.safetensors/empty-hole (0.94s)
+    --- PASS: TestBacklogNativeTreeSparse720/qkv.safetensors/very-sparse (1.44s)
+    --- PASS: TestBacklogNativeTreeSparse720/qkv.safetensors/quarter-data (0.69s)
+    --- PASS: TestBacklogNativeTreeSparse720/qkv.safetensors/dense (0.26s)
+    --- PASS: TestBacklogNativeTreeSparse720/qkv.safetensors/fragment-cap (1.89s)
+    --- PASS: TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/empty-hole (1.08s)
+    --- PASS: TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/very-sparse (1.68s)
+    --- PASS: TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/quarter-data (1.71s)
+    --- PASS: TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/dense (0.42s)
+    --- PASS: TestBacklogNativeTreeSparse720/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/fragment-cap (1.20s)
+PASS

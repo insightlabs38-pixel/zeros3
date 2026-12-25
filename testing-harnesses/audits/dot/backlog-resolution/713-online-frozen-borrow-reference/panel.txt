@@ -1,0 +1,147 @@
+=== RUN   TestBacklogNativeOnlineBorrow713
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=4096 rep=0 borrow=false first_wall=176.640485ms second_wall=44.008029ms first_alloc=82020672 second_alloc=30791512 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=4096 rep=0 borrow=true first_wall=108.739787ms second_wall=43.232154ms first_alloc=48099656 second_alloc=17776792 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=4096 rep=1 borrow=true first_wall=113.481864ms second_wall=60.122805ms first_alloc=47839880 second_alloc=17776808 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=4096 rep=1 borrow=false first_wall=179.811783ms second_wall=75.176831ms first_alloc=82006360 second_alloc=30782976 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=65536 rep=0 borrow=false first_wall=99.725362ms second_wall=34.368944ms first_alloc=76091000 second_alloc=25416232 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=65536 rep=0 borrow=true first_wall=64.912599ms second_wall=10.580389ms first_alloc=41996072 second_alloc=12819984 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=65536 rep=1 borrow=true first_wall=65.823745ms second_wall=10.678132ms first_alloc=42512400 second_alloc=12820920 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=continuous block=65536 rep=1 borrow=false first_wall=100.233405ms second_wall=19.909705ms first_alloc=76076264 second_alloc=25416552 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=small-flushed block=4096 rep=0 borrow=false first_wall=40.689394ms second_wall=22.86197ms first_alloc=31921384 second_alloc=12485480 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=small-flushed block=4096 rep=0 borrow=true first_wall=28.061051ms second_wall=28.089009ms first_alloc=22659864 second_alloc=16739304 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=small-flushed block=4096 rep=1 borrow=true first_wall=33.461222ms second_wall=19.22084ms first_alloc=22922400 second_alloc=16730408 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=qkv.safetensors profile=small-flushed block=4096 rep=1 borrow=false first_wall=36.007548ms second_wall=26.517586ms first_alloc=31399768 second_alloc=14582520 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=0 borrow=false first_wall=109.571512ms second_wall=41.556549ms first_alloc=81745288 second_alloc=30483096 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=0 borrow=true first_wall=119.200105ms second_wall=30.811888ms first_alloc=48620952 second_alloc=17475752 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=1 borrow=true first_wall=87.718981ms second_wall=40.401145ms first_alloc=48096344 second_alloc=17476592 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=1 borrow=false first_wall=87.634784ms second_wall=34.534836ms first_alloc=81741304 second_alloc=30483096 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=0 borrow=false first_wall=60.171427ms second_wall=14.14035ms first_alloc=76087856 second_alloc=25416744 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=0 borrow=true first_wall=56.961239ms second_wall=9.794793ms first_alloc=42515000 second_alloc=12829472 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=1 borrow=true first_wall=52.655432ms second_wall=9.347526ms first_alloc=42777176 second_alloc=12829280 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=1 borrow=false first_wall=60.698428ms second_wall=12.916707ms first_alloc=75294960 second_alloc=25407072 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=0 borrow=false first_wall=31.573072ms second_wall=15.794214ms first_alloc=31139176 second_alloc=13106680 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=0 borrow=true first_wall=30.618712ms second_wall=17.90197ms first_alloc=22140008 second_alloc=16846448 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=1 borrow=true first_wall=27.985014ms second_wall=18.256671ms first_alloc=22399392 second_alloc=16835984 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=tmpfs source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=1 borrow=false first_wall=40.719347ms second_wall=27.608386ms first_alloc=31400376 second_alloc=12583240 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=4096 rep=0 borrow=false first_wall=1.088727997s second_wall=41.051473ms first_alloc=82782896 second_alloc=30782360 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=4096 rep=0 borrow=true first_wall=148.994747ms second_wall=33.521686ms first_alloc=48428048 second_alloc=17795552 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=4096 rep=1 borrow=true first_wall=131.222766ms second_wall=44.726272ms first_alloc=48361744 second_alloc=17775432 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=4096 rep=1 borrow=false first_wall=929.932972ms second_wall=46.351762ms first_alloc=82783328 second_alloc=30783296 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943008 nodes=52843 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=65536 rep=0 borrow=false first_wall=202.131743ms second_wall=34.975378ms first_alloc=76632912 second_alloc=25408016 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=65536 rep=0 borrow=true first_wall=128.426425ms second_wall=15.588911ms first_alloc=42511792 second_alloc=12819432 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=65536 rep=1 borrow=true first_wall=101.090546ms second_wall=21.546364ms first_alloc=41992984 second_alloc=12818944 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=continuous block=65536 rep=1 borrow=false first_wall=171.991783ms second_wall=18.752584ms first_alloc=76338024 second_alloc=25406928 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943038 nodes=31508 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=small-flushed block=4096 rep=0 borrow=false first_wall=101.732521ms second_wall=25.36021ms first_alloc=30610040 second_alloc=13020760 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=small-flushed block=4096 rep=0 borrow=true first_wall=79.888076ms second_wall=32.911862ms first_alloc=22135400 second_alloc=17264320 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=small-flushed block=4096 rep=1 borrow=true first_wall=93.336263ms second_wall=31.678007ms first_alloc=22397744 second_alloc=16739320 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=qkv.safetensors profile=small-flushed block=4096 rep=1 borrow=false first_wall=101.877525ms second_wall=24.982801ms first_alloc=31398376 second_alloc=12475496 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392702 nodes=8006 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=0 borrow=false first_wall=130.353952ms second_wall=63.157806ms first_alloc=81741912 second_alloc=30483096 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=0 borrow=true first_wall=167.279195ms second_wall=38.413732ms first_alloc=48098944 second_alloc=17466904 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=1 borrow=true first_wall=264.626221ms second_wall=60.877441ms first_alloc=48105568 second_alloc=17468392 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=4096 rep=1 borrow=false first_wall=147.220714ms second_wall=40.969807ms first_alloc=81995760 second_alloc=30482832 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=52934 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=0 borrow=false first_wall=126.118057ms second_wall=23.547505ms first_alloc=76077312 second_alloc=25406736 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=0 borrow=true first_wall=93.337465ms second_wall=20.682859ms first_alloc=41724232 second_alloc=12819576 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=1 borrow=true first_wall=111.688687ms second_wall=21.852059ms first_alloc=42517712 second_alloc=12819984 first_borrow=41943040 second_borrow=16777216 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=continuous block=65536 rep=1 borrow=false first_wall=122.29677ms second_wall=19.100274ms first_alloc=76076056 second_alloc=25406944 first_borrow=0 second_borrow=0 fallback=0 seq1=40 seq2=56 checkpoints=4 stalls=1 blocks=41943040 nodes=31492 log=0
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=0 borrow=false first_wall=113.52124ms second_wall=57.63494ms first_alloc=31398936 second_alloc=12591312 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=0 borrow=true first_wall=63.657076ms second_wall=27.044012ms first_alloc=22137216 second_alloc=16835576 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/true
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=1 borrow=true first_wall=56.367772ms second_wall=21.86152ms first_alloc=22137176 second_alloc=17369256 first_borrow=8388608 second_borrow=0 fallback=1 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+=== RUN   TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/false
+    zeros3_backlog_onlineborrow713_test.go:141: online713 medium=ext4 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=small-flushed block=4096 rep=1 borrow=false first_wall=100.866035ms second_wall=31.723955ms first_alloc=31136264 second_alloc=13116224 first_borrow=0 second_borrow=0 fallback=0 seq1=2048 seq2=4099 checkpoints=2 stalls=0 blocks=8392704 nodes=8083 log=8406784
+--- PASS: TestBacklogNativeOnlineBorrow713 (27.82s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/0/false (1.87s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/0/true (0.54s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/1/true (0.68s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/4096/1/false (1.60s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/0/false (0.53s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/0/true (0.40s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/1/true (1.38s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/continuous/65536/1/false (0.45s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/0/false (0.14s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/0/true (0.13s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/1/true (0.13s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/qkv.safetensors/small-flushed/4096/1/false (0.16s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/false (1.59s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/true (0.52s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/true (0.42s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/false (0.39s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/false (1.29s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/true (0.35s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/true (0.32s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/false (0.36s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/false (0.12s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/true (0.13s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/true (0.11s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/tmpfs/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/false (0.14s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/0/false (1.59s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/0/true (0.49s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/1/true (0.49s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/4096/1/false (1.44s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/0/false (0.53s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/0/true (0.41s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/1/true (0.49s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/continuous/65536/1/false (0.96s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/0/false (0.21s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/0/true (0.19s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/1/true (0.21s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/qkv.safetensors/small-flushed/4096/1/false (0.22s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/false (1.39s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/0/true (0.58s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/true (0.70s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/4096/1/false (1.06s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/false (0.43s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/0/true (0.37s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/true (0.42s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/continuous/65536/1/false (0.95s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/false (0.32s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/0/true (0.16s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/true (0.15s)
+    --- PASS: TestBacklogNativeOnlineBorrow713/ext4/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/small-flushed/4096/1/false (0.22s)
+PASS

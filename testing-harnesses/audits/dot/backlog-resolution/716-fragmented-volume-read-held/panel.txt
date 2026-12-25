@@ -1,0 +1,163 @@
+=== RUN   TestBacklogNativeVolumeSelect716
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/alternate
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=0 selected=false calls=0 ranges=0 alloc=12539192 ns=35116452
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=0 selected=true calls=8 ranges=4096 alloc=1157760 ns=8744576
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=1 selected=true calls=8 ranges=4096 alloc=1157760 ns=9440245
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=1 selected=false calls=0 ranges=0 alloc=3603968 ns=9815072
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=2 selected=false calls=0 ranges=0 alloc=3603968 ns=12158071
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=2 selected=true calls=8 ranges=4096 alloc=1157760 ns=10323505
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=3 selected=true calls=8 ranges=4096 alloc=1157760 ns=13327953
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=alternate rep=3 selected=false calls=0 ranges=0 alloc=3603968 ns=13865859
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/clustered
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=0 selected=false calls=0 ranges=0 alloc=10089672 ns=27923810
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=0 selected=true calls=8 ranges=1024 alloc=699008 ns=9832718
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=1 selected=true calls=8 ranges=1024 alloc=699008 ns=16130110
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=1 selected=false calls=0 ranges=0 alloc=1135744 ns=10260304
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=2 selected=false calls=0 ranges=0 alloc=1135744 ns=12083668
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=2 selected=true calls=8 ranges=1024 alloc=699008 ns=10266724
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=3 selected=true calls=8 ranges=1024 alloc=699008 ns=8619076
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=clustered rep=3 selected=false calls=0 ranges=0 alloc=1135744 ns=8860722
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/few
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=0 selected=false calls=0 ranges=0 alloc=12166816 ns=52389400
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=0 selected=true calls=0 ranges=0 alloc=508040 ns=37404044
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=1 selected=true calls=0 ranges=0 alloc=508040 ns=35427551
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=1 selected=false calls=0 ranges=0 alloc=508040 ns=37709131
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=2 selected=false calls=0 ranges=0 alloc=508040 ns=39473421
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=2 selected=true calls=0 ranges=0 alloc=508040 ns=37551999
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=3 selected=true calls=0 ranges=0 alloc=508040 ns=40086595
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=few rep=3 selected=false calls=0 ranges=0 alloc=4702344 ns=37541744
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/all-staged
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=0 selected=false calls=0 ranges=0 alloc=0 ns=5128274
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=0 selected=true calls=0 ranges=0 alloc=0 ns=4760188
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=1 selected=true calls=0 ranges=0 alloc=0 ns=5642981
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=1 selected=false calls=0 ranges=0 alloc=0 ns=5862553
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=2 selected=false calls=0 ranges=0 alloc=0 ns=5321636
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=2 selected=true calls=0 ranges=0 alloc=0 ns=5205181
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=3 selected=true calls=0 ranges=0 alloc=0 ns=13690745
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=4096 profile=all-staged rep=3 selected=false calls=0 ranges=0 alloc=0 ns=10317640
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/alternate
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=0 selected=false calls=0 ranges=0 alloc=4712168 ns=14674251
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=0 selected=true calls=8 ranges=256 alloc=151936 ns=6744715
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=1 selected=true calls=8 ranges=256 alloc=151936 ns=5136567
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=1 selected=false calls=0 ranges=0 alloc=183808 ns=6004348
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=2 selected=false calls=0 ranges=0 alloc=183808 ns=5802713
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=2 selected=true calls=8 ranges=256 alloc=151936 ns=5114713
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=3 selected=true calls=8 ranges=256 alloc=151936 ns=5132932
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=alternate rep=3 selected=false calls=0 ranges=0 alloc=183808 ns=5129937
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/clustered
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=0 selected=false calls=0 ranges=0 alloc=7470456 ns=22781954
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=0 selected=true calls=8 ranges=64 alloc=229800 ns=11785649
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=1 selected=true calls=8 ranges=64 alloc=229800 ns=12259654
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=1 selected=false calls=0 ranges=0 alloc=1502312 ns=11004518
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=2 selected=false calls=0 ranges=0 alloc=191592 ns=10497973
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=2 selected=true calls=8 ranges=64 alloc=229800 ns=10490112
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=3 selected=true calls=8 ranges=64 alloc=229800 ns=10154625
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=clustered rep=3 selected=false calls=0 ranges=0 alloc=1502312 ns=12558525
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/few
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=0 selected=false calls=0 ranges=0 alloc=12236608 ns=33903083
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=0 selected=true calls=0 ranges=0 alloc=280072 ns=27813382
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=1 selected=true calls=0 ranges=0 alloc=4474376 ns=34631919
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=1 selected=false calls=0 ranges=0 alloc=280072 ns=34498017
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=2 selected=false calls=0 ranges=0 alloc=4474376 ns=33123230
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=2 selected=true calls=0 ranges=0 alloc=280072 ns=37430996
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=3 selected=true calls=0 ranges=0 alloc=4474376 ns=31035679
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=few rep=3 selected=false calls=0 ranges=0 alloc=4474376 ns=29732420
+=== RUN   TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/all-staged
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=0 selected=false calls=0 ranges=0 alloc=0 ns=6624440
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=0 selected=true calls=0 ranges=0 alloc=0 ns=4506916
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=1 selected=true calls=0 ranges=0 alloc=0 ns=4497092
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=1 selected=false calls=0 ranges=0 alloc=0 ns=4915534
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=2 selected=false calls=0 ranges=0 alloc=0 ns=4524793
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=2 selected=true calls=0 ranges=0 alloc=0 ns=5899679
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=3 selected=true calls=0 ranges=0 alloc=0 ns=5761881
+    zeros3_backlog_volselect716_test.go:238: vol716 source=qkv.safetensors block=65536 profile=all-staged rep=3 selected=false calls=0 ranges=0 alloc=0 ns=4225230
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/alternate
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=0 selected=false calls=0 ranges=0 alloc=12563328 ns=107942698
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=0 selected=true calls=8 ranges=4096 alloc=1162752 ns=13042236
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=1 selected=true calls=8 ranges=4096 alloc=1162752 ns=10527358
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=1 selected=false calls=0 ranges=0 alloc=3603968 ns=11897677
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=2 selected=false calls=0 ranges=0 alloc=3603968 ns=12357832
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=2 selected=true calls=8 ranges=4096 alloc=1162752 ns=12924998
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=3 selected=true calls=8 ranges=4096 alloc=1162752 ns=13340187
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=alternate rep=3 selected=false calls=0 ranges=0 alloc=3603968 ns=10593909
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/clustered
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=0 selected=false calls=0 ranges=0 alloc=10039976 ns=32340588
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=0 selected=true calls=8 ranges=1024 alloc=5036168 ns=28500560
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=1 selected=true calls=8 ranges=1024 alloc=841864 ns=33946589
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=1 selected=false calls=0 ranges=0 alloc=1149608 ns=16590599
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=2 selected=false calls=0 ranges=0 alloc=1149608 ns=11626909
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=2 selected=true calls=8 ranges=1024 alloc=5036168 ns=36888386
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=3 selected=true calls=8 ranges=1024 alloc=5036168 ns=29591673
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=clustered rep=3 selected=false calls=0 ranges=0 alloc=1149608 ns=13336479
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/few
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=0 selected=false calls=0 ranges=0 alloc=12541736 ns=54696469
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=0 selected=true calls=0 ranges=0 alloc=477080 ns=47997793
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=1 selected=true calls=0 ranges=0 alloc=477064 ns=56237247
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=1 selected=false calls=0 ranges=0 alloc=4671368 ns=55986307
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=2 selected=false calls=0 ranges=0 alloc=4671384 ns=52258598
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=2 selected=true calls=0 ranges=0 alloc=477064 ns=61386633
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=3 selected=true calls=0 ranges=0 alloc=4671368 ns=61112498
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=few rep=3 selected=false calls=0 ranges=0 alloc=4671368 ns=44985905
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/all-staged
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=0 selected=false calls=0 ranges=0 alloc=0 ns=8428038
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=0 selected=true calls=0 ranges=0 alloc=0 ns=8230529
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=1 selected=true calls=0 ranges=0 alloc=0 ns=10422936
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=1 selected=false calls=0 ranges=0 alloc=0 ns=29556845
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=2 selected=false calls=0 ranges=0 alloc=0 ns=11073982
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=2 selected=true calls=0 ranges=0 alloc=0 ns=6216568
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=3 selected=true calls=0 ranges=0 alloc=0 ns=11987507
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=4096 profile=all-staged rep=3 selected=false calls=0 ranges=0 alloc=0 ns=7564454
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/alternate
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=0 selected=false calls=0 ranges=0 alloc=4582704 ns=18779770
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=0 selected=true calls=8 ranges=256 alloc=153864 ns=9425154
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=1 selected=true calls=8 ranges=256 alloc=424200 ns=8168877
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=1 selected=false calls=0 ranges=0 alloc=457416 ns=7371642
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=2 selected=false calls=0 ranges=0 alloc=457416 ns=8234505
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=2 selected=true calls=8 ranges=256 alloc=153864 ns=14633479
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=3 selected=true calls=8 ranges=256 alloc=153864 ns=7132311
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=alternate rep=3 selected=false calls=0 ranges=0 alloc=187080 ns=17739599
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/clustered
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=0 selected=false calls=0 ranges=0 alloc=7592664 ns=25996980
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=0 selected=true calls=8 ranges=64 alloc=220904 ns=12019561
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=1 selected=true calls=8 ranges=64 alloc=1531624 ns=18930392
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=1 selected=false calls=0 ranges=0 alloc=173352 ns=26074126
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=2 selected=false calls=0 ranges=0 alloc=173352 ns=10499616
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=2 selected=true calls=8 ranges=64 alloc=220904 ns=11000943
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=3 selected=true calls=8 ranges=64 alloc=1531624 ns=11461428
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=clustered rep=3 selected=false calls=0 ranges=0 alloc=173352 ns=8117519
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/few
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=0 selected=false calls=0 ranges=0 alloc=12474824 ns=46311056
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=0 selected=true calls=0 ranges=0 alloc=5734536 ns=41121424
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=1 selected=true calls=0 ranges=0 alloc=5734536 ns=34898521
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=1 selected=false calls=0 ranges=0 alloc=229512 ns=805687051
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=2 selected=false calls=0 ranges=0 alloc=229512 ns=27775445
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=2 selected=true calls=0 ranges=0 alloc=229512 ns=28776826
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=3 selected=true calls=0 ranges=0 alloc=5734536 ns=42465844
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=few rep=3 selected=false calls=0 ranges=0 alloc=5734536 ns=29453799
+=== RUN   TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/all-staged
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=0 selected=false calls=0 ranges=0 alloc=0 ns=8957166
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=0 selected=true calls=0 ranges=0 alloc=0 ns=6543206
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=1 selected=true calls=0 ranges=0 alloc=0 ns=6835032
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=1 selected=false calls=0 ranges=0 alloc=0 ns=5287154
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=2 selected=false calls=0 ranges=0 alloc=0 ns=4768201
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=2 selected=true calls=0 ranges=0 alloc=0 ns=5136186
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=3 selected=true calls=0 ranges=0 alloc=0 ns=3887711
+    zeros3_backlog_volselect716_test.go:238: vol716 source=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt block=65536 profile=all-staged rep=3 selected=false calls=0 ranges=0 alloc=0 ns=3964988
+--- PASS: TestBacklogNativeVolumeSelect716 (5.52s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/alternate (0.28s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/clustered (0.16s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/few (0.39s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/4096/all-staged (0.14s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/alternate (0.12s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/clustered (0.16s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/few (0.32s)
+    --- PASS: TestBacklogNativeVolumeSelect716/qkv.safetensors/65536/all-staged (0.12s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/alternate (1.08s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/clustered (0.28s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/few (0.53s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/4096/all-staged (0.20s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/alternate (0.18s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/clustered (0.21s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/few (1.17s)
+    --- PASS: TestBacklogNativeVolumeSelect716/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/65536/all-staged (0.15s)
+PASS
