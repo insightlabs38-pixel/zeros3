@@ -1147,6 +1147,26 @@ The client chooses both UUIDs; an operation that was done answers with its captu
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
 returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
 
+## Replicas: differences, checks, mending
+
+`"replica": 1` announces the following; the formats are in `zeros3.go`, section 16zk.
+
+```text
+GET  /_zeros3/v1/capture?series=UUID&generations=1                 {"store_id", "name", "generations": [{"generation", "commitment", "captured"}]}
+GET  /_zeros3/v1/root/snapshot?snapshot=ID&since=OLD[&hold=TOKEN]  the descriptor as its difference to that of OLD (ID itself: nothing, renews the hold)
+POST /_zeros3/v1/root/snapshot?manifests=ID&since=OLD&from=N       the manifests that OLD does not have, as edits of those they replace
+POST /_zeros3/v1/root/snapshot?import=manifests|snapshot&since=OLD  either of them for a server that has OLD; answers as without since
+GET  /_zeros3/v1/root/check?volume|tree|snapshot=ID[&generation=N][&since=G|OLD]
+POST /_zeros3/v1/root/mend                                         a bulk data frame; {"chunks", "stored"}
+```
+
+- A difference names the SHA-256 of the old and of the new descriptor. The receiver accepts nothing else: 409 `VolumeConflict` if its OLD is another one, 400 if
+  the result is. A client then sends the snapshot whole. The old snapshot counts as complete; its manifests are not read again.
+- A check reads what the generation needs, or with `since` only what the older one does not have, from storage, without caches, protection sets or
+  optimized bodies in place of parts. The answer is lines of JSON: `{"read": BYTES}` every two seconds, then the result with `store_id`, `commitment`, `nodes`,
+  `chunks`, `bytes`, `damage` and up to 4096 `damaged` chunks and the places of `damaged_manifests`. A line with `error`, or no last line, is no result. A read-only server answers, too.
+- A mend stores a chunk only if none of its copies can be read. Damaged manifests go through `import=manifests`.
+
 ## Many ranges of an object
 
 Discovery announces `"ranges": 1`.

@@ -36,6 +36,8 @@ deployment shape, and persistent-format versions. For usage, start with
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
 - **Captures:** `zeros3 capture` (DF179) records buckets, volumes and trees of one application at one instant of one server, and sends,
   archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
+- **Replicas:** `zeros3 replica` (DF181) keeps a series of captures on a second server the operator names: missing generations in order, each read back
+  and proven there, damage replaced on request. Asynchronous, one writing server, no failover.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores

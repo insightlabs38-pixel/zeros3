@@ -243,8 +243,8 @@ func TestDF181SnapshotTransfer(t *testing.T) {
 		_, err := a.PutObject("b", k, v, "text/x", map[string]string{"k": k})
 		mustOK(t, err)
 	}
-	content := map[string][]byte{"long": df150Bytes(rng, 30<<20)}
-	for i := range 500 {
+	content := map[string][]byte{"long": df150Bytes(rng, 12<<20)}
+	for i := range 200 {
 		content[fmt.Sprintf("d%d/%03d", i%7, i)] = df150Bytes(rng, 200+rng.IntN(3000))
 	}
 	write := func() {
@@ -265,7 +265,7 @@ func TestDF181SnapshotTransfer(t *testing.T) {
 		return res
 	}
 	s0 := df140Snap(t, a, "b")
-	if r := send(s0, ""); r.Since != "" || r.Manifests != 501 {
+	if r := send(s0, ""); r.Since != "" || r.Manifests != 201 {
 		t.Fatalf("%+v", r)
 	}
 	if l, err := os.ReadDir(filepath.Join(b.root, "manifests")); err != nil || len(l) > 1 {
@@ -280,12 +280,12 @@ func TestDF181SnapshotTransfer(t *testing.T) {
 	put("d1/new", content["d1/new"])
 	s1 := df140Snap(t, a, "b")
 	r := send(s1, "")
-	if r.Since != s0 || r.Manifests != 502 || r.Bytes < 4000 || r.Bytes > 5000 || p.up > 100_000 {
+	if r.Since != s0 || r.Manifests != 202 || r.Bytes < 4000 || r.Bytes > 5000 || p.up > 50_000 {
 		t.Fatalf("%+v, %d bytes up", r, p.up)
 	}
 	snapManifestBatch = batch
 	put("d2/002", []byte("edited"))
-	long := slices.Insert(slices.Clone(content["long"]), 9<<20, []byte("in the middle")...)
+	long := slices.Insert(slices.Clone(content["long"]), 4<<20, []byte("in the middle")...)
 	put("long", long)
 	mustOK(t, a.DeleteObject("b", "d3/003"))
 	s2 := df140Snap(t, a, "b")
@@ -371,8 +371,6 @@ func TestDF181CheckAndMend(t *testing.T) {
 	if len(res.Sent) != 2 || len(res.Checked) != 2 || res.Checked[0].Since != 0 || res.Checked[1].Since != 1 {
 		t.Fatalf("%+v", res)
 	}
-	sd, err := discoverZeroS3Sync(p.ca)
-	mustOK(t, err)
 
 	needs := func(m *CaptureMember) map[[32]byte]bool { // what the export of the member would hold
 		out := map[[32]byte]bool{}
@@ -432,7 +430,7 @@ func TestDF181CheckAndMend(t *testing.T) {
 				t.Fatalf("%s, %d: %+v, %+v", m.Name, k, full, part)
 			}
 			before := b.packSnap()
-			n, err := mendRoot(context.Background(), p.ca, p.cb, sd, sd, full)
+			n, err := mendRoot(context.Background(), p.ca, p.cb, full)
 			mustOK(t, err)
 			if n != 1 || b.packSnap() != before {
 				t.Fatalf("%d chunks mended", n)
@@ -440,7 +438,7 @@ func TestDF181CheckAndMend(t *testing.T) {
 			if again := df181Check(t, b, m.root(), archiveRoot{}); again.Damage != 0 {
 				t.Fatalf("%+v", again)
 			}
-			if n, err = mendRoot(context.Background(), p.ca, p.cb, sd, sd, full); err != nil || n != 0 {
+			if n, err = mendRoot(context.Background(), p.ca, p.cb, full); err != nil || n != 0 {
 				t.Fatalf("a healthy copy was replaced: %d, %v", n, err)
 			}
 		}
@@ -741,7 +739,7 @@ func TestDF181Prune(t *testing.T) {
 	if st, err := replicaStatus(c2); err != nil || st.State != "incomplete" {
 		t.Fatalf("%+v %v", st, err)
 	}
-	if _, err := c2.checkCaptureAt(at.Generation, 0, syncDiscoveryResponse{}, syncDiscoveryResponse{}); err == nil {
+	if _, err := c2.checkCaptureAt(at.Generation, 0); err == nil {
 		t.Fatal("a capture without its member was proven")
 	}
 	r, err = updateReplica(c2)

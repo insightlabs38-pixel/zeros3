@@ -31,7 +31,15 @@ func main() {
 			return
 		}
 		time.Sleep(*delay)
-		up := &reader{r: r.Body}
+		mu.Lock()
+		c := stats[r.URL.Path]
+		if c == nil {
+			c = &count{}
+			stats[r.URL.Path] = c
+		}
+		c.Requests++
+		mu.Unlock()
+		up := &reader{r: r.Body, mu: &mu, n: &c.Up} // counted as it flows, so that a request cut short counts as far as it went
 		q := r.Clone(r.Context())
 		q.RequestURI, q.URL.Scheme, q.URL.Host, q.Body = "", "http", *to, io.NopCloser(up)
 		if r.ContentLength == 0 {
@@ -47,25 +55,20 @@ func main() {
 			w.Header()[k] = v
 		}
 		w.WriteHeader(resp.StatusCode)
-		down, _ := io.Copy(w, resp.Body)
-		mu.Lock()
-		defer mu.Unlock()
-		c := stats[r.URL.Path]
-		if c == nil {
-			c = &count{}
-			stats[r.URL.Path] = c
-		}
-		c.Requests, c.Up, c.Down = c.Requests+1, c.Up+up.n, c.Down+down
+		io.Copy(w, &reader{r: resp.Body, mu: &mu, n: &c.Down})
 	}))
 }
 
 type reader struct {
-	r io.Reader
-	n int64
+	r  io.Reader
+	mu *sync.Mutex
+	n  *int64
 }
 
 func (r *reader) Read(p []byte) (int, error) {
 	n, err := r.r.Read(p)
-	r.n += int64(n)
+	r.mu.Lock()
+	*r.n += int64(n)
+	r.mu.Unlock()
 	return n, err
 }

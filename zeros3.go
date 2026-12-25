@@ -85689,6 +85689,8 @@ type syncClientConfig struct {
 	// operations: the destination keeps receipts, so every commit gets an ID and a lost reply is asked for again.
 	OperationID string
 	operations  bool
+	// found is the endpoint's discovery for a command that sends many requests; nil: ask.
+	found *syncDiscoveryResponse
 }
 
 func (cfg syncClientConfig) client() *http.Client {
@@ -86259,6 +86261,9 @@ func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path stri
 // fall back to an ordinary PutObject (B5), which is exactly what syncFile
 // does.
 func discoverZeroS3Sync(cfg syncClientConfig) (syncDiscoveryResponse, error) {
+	if cfg.found != nil {
+		return *cfg.found, nil
+	}
 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SyncInfoPath, nil, nil)
 	if err != nil {
 		return syncDiscoveryResponse{}, fmt.Errorf("discovery request failed: %w: %w", errPeerNoAnswer, err)
@@ -220002,6 +220007,19 @@ func sendSnapManifests(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, bo
 
 // ---- moving a capture -------------------------------------------------------------
 
+// find asks for the endpoint's discovery once.
+func (cfg *syncClientConfig) find() error {
+	if cfg.found != nil {
+		return nil
+	}
+	d, err := discoverZeroS3Sync(*cfg)
+	if err != nil {
+		return fmt.Errorf("%s: %w", cfg.Endpoint, err)
+	}
+	cfg.found = &d
+	return nil
+}
+
 // CaptureSent reports a capture that was brought to another server.
 type CaptureSent struct {
 	Series     string               `json:"series"`
@@ -220015,6 +220033,9 @@ type CaptureSent struct {
 
 // sendCapture brings the members and then the record of a capture to the destination.
 func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
+	if err := errors.Join(cfg.Source.find(), cfg.Dest.find()); err != nil {
+		return out, err
+	}
 	c, err := captureGet(cfg.Source, cfg.ID, cfg.Generation, true)
 	if err != nil {
 		return out, fmt.Errorf("source: %w", err)
@@ -221212,28 +221233,19 @@ func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res 
 	if since == "" || since == cfg.ID {
 		return false, nil
 	}
-	// The hold and its renewals ask for a difference to the snapshot itself, which is nothing.
-	hold := func(token, id string) (func(), error) {
-		q := url.Values{"snapshot": {id}, "since": {id}, "hold": {token}}
-		if _, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil); err != nil {
-			return nil, err
-		}
-		return keepHeld(cfg.Source, token, func() { rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil) }), nil
-	}
-	for _, id := range []string{cfg.ID, since} {
-		drop, err := hold(newUUIDv7(), id)
-		if err != nil && cfg.Since != "" { // the source no longer has that one
+	token := newUUIDv7()
+	diff, err := rootSnapCall(cfg.Source, http.MethodGet, url.Values{"snapshot": {cfg.ID}, "since": {since}, "hold": {token}}, nil, nil)
+	if err != nil || len(diff) < len(snapDiffMagic)+64 {
+		var no *peerRefusal
+		if cfg.Since != "" && errors.As(err, &no) { // the source no longer has that one
 			cfg.Since = ""
 			return transferSnapDiff(cfg, sd, dd, res)
-		} else if err != nil {
-			return false, nil
 		}
-		defer drop()
-	}
-	diff, err := rootSnapCall(cfg.Source, http.MethodGet, url.Values{"snapshot": {cfg.ID}, "since": {since}}, nil, nil)
-	if err != nil || len(diff) < len(snapDiffMagic)+64 {
 		return false, nil
 	}
+	defer keepHeld(cfg.Source, token, func() { // a difference to the snapshot itself is nothing, but renews
+		rootSnapCall(cfg.Source, http.MethodGet, url.Values{"snapshot": {cfg.ID}, "since": {cfg.ID}, "hold": {token}}, nil, nil)
+	})()
 	for from := uint64(0); ; {
 		body, err := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"manifests": {cfg.ID}, "since": {since}, "from": {fmt.Sprint(from)}}, nil, nil)
 		if err != nil || !bytes.HasPrefix(body, []byte(snapManMagic)) {
@@ -221846,7 +221858,11 @@ func checkRemote(ctx context.Context, cfg syncClientConfig, root, since archiveR
 }
 
 // mendRoot replaces what a check found damaged with the source's content.
-func mendRoot(ctx context.Context, src, dst syncClientConfig, sd, dd syncDiscoveryResponse, c *RootCheck) (stored int, err error) {
+func mendRoot(ctx context.Context, src, dst syncClientConfig, c *RootCheck) (stored int, err error) {
+	if err := errors.Join(src.find(), dst.find()); err != nil {
+		return 0, err
+	}
+	sd, dd := *src.found, *dst.found
 	if len(c.Manifests) > 0 { // before the chunks they name are known
 		cfg := rootTransferConfig{Source: src, Dest: dst, Workers: 1}
 		ask, err := json.Marshal(c.Manifests)
@@ -221860,7 +221876,7 @@ func mendRoot(ctx context.Context, src, dst syncClientConfig, sd, dd syncDiscove
 		if err := sendSnapManifests(&cfg, sd, dd, body, "", &RootTransferResult{}); err != nil {
 			return 0, err
 		}
-		stored++
+		parseSnapManifests(body, func(bundleManifestRef, []byte) error { stored++; return nil })
 	}
 	if len(c.Damaged) == 0 {
 		return stored, nil
@@ -222132,21 +222148,21 @@ func (c *replicaConfig) say(format string, a ...any) {
 	}
 }
 
-func captureHistoryOf(cfg syncClientConfig, series string) (*CaptureHistory, syncDiscoveryResponse, error) {
-	d, err := discoverZeroS3Sync(cfg)
-	if err == nil && d.Replica < 1 {
+func captureHistoryOf(cfg *syncClientConfig, series string) (*CaptureHistory, error) {
+	err := cfg.find()
+	if err == nil && cfg.found.Replica < 1 {
 		err = errors.New("the server is too old to keep or feed a replica (`capture send` may still work)")
 	}
 	h := &CaptureHistory{}
 	if err == nil {
-		err = captureCall(cfg, http.MethodGet, url.Values{"series": {series}, "generations": {"1"}}, nil, h)
+		err = captureCall(*cfg, http.MethodGet, url.Values{"series": {series}, "generations": {"1"}}, nil, h)
 	}
-	return h, d, err
+	return h, err
 }
 
 // checkCaptureAt lets the destination read everything that capture gen needs, or with since only what that older one, with all its
 // members still there, does not have. With mend, what is damaged comes again from the source.
-func (c *replicaConfig) checkCaptureAt(gen, since uint64, sd, dd syncDiscoveryResponse) (out ReplicaCheck, err error) {
+func (c *replicaConfig) checkCaptureAt(gen, since uint64) (out ReplicaCheck, err error) {
 	at, err := captureGet(c.Dest, c.Series, gen, true)
 	if err != nil {
 		return out, err
@@ -222179,7 +222195,7 @@ func (c *replicaConfig) checkCaptureAt(gen, since uint64, sd, dd syncDiscoveryRe
 				return fmt.Errorf("%s: the replica holds %s, the record says %s", name, r.Commitment, commitment)
 			}
 			if r.Damage > 0 && c.Mend && try < 64 { // what lies below a damaged node shows only once that is mended
-				n, err := mendRoot(context.Background(), c.Source, c.Dest, sd, dd, r)
+				n, err := mendRoot(context.Background(), c.Source, c.Dest, r)
 				if out.Mended += n; err != nil {
 					return fmt.Errorf("%s: %w", name, err)
 				}
@@ -222236,11 +222252,11 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 	if err != nil {
 		return out, err
 	}
-	src, sd, err := captureHistoryOf(c.Source, c.Series)
+	src, err := captureHistoryOf(&c.Source, c.Series)
 	if err != nil {
 		return out, fmt.Errorf("source: %w", err)
 	}
-	dst, dd, err := captureHistoryOf(c.Dest, c.Series)
+	dst, err := captureHistoryOf(&c.Dest, c.Series)
 	if err != nil {
 		return out, fmt.Errorf("replica: %w", err)
 	}
@@ -222272,7 +222288,7 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 		if c.Verify == "none" {
 			return nil
 		}
-		r, err := c.checkCaptureAt(gen, since, sd, dd)
+		r, err := c.checkCaptureAt(gen, since)
 		if err != nil {
 			return fmt.Errorf("checking capture %d: %w", gen, err)
 		}
@@ -222310,7 +222326,7 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 		}
 		before = gen
 	}
-	if dst, _, err = captureHistoryOf(c.Dest, c.Series); err != nil {
+	if dst, err = captureHistoryOf(&c.Dest, c.Series); err != nil {
 		return out, fmt.Errorf("replica: %w", err)
 	}
 	newest := dst.head().Generation
@@ -222331,7 +222347,7 @@ func updateReplica(c replicaConfig) (out ReplicaUpdated, err error) {
 			return out, fmt.Errorf("replica: %w", err)
 		}
 		out.Pruned = &p
-		if dst, _, err = captureHistoryOf(c.Dest, c.Series); err != nil {
+		if dst, err = captureHistoryOf(&c.Dest, c.Series); err != nil {
 			return out, fmt.Errorf("replica: %w", err)
 		}
 	}
@@ -222347,11 +222363,11 @@ func replicaStatus(c replicaConfig) (st ReplicaStatus, err error) {
 	if err != nil {
 		return st, err
 	}
-	src, _, err := captureHistoryOf(c.Source, c.Series)
+	src, err := captureHistoryOf(&c.Source, c.Series)
 	if err != nil {
 		return st, fmt.Errorf("source: %w", err)
 	}
-	dst, _, err := captureHistoryOf(c.Dest, c.Series)
+	dst, err := captureHistoryOf(&c.Dest, c.Series)
 	if err != nil {
 		return st, fmt.Errorf("replica: %w", err)
 	}
@@ -222438,7 +222454,7 @@ func runReplica(args []string) {
 	case "verify":
 		rec, err := readReplicaRecord(c.Record, series)
 		fail(err)
-		h, _, err := captureHistoryOf(c.Dest, series)
+		h, err := captureHistoryOf(&c.Dest, series)
 		fail(err)
 		if len(h.Generations) == 0 {
 			fail(fmt.Errorf("the server has no captures of series %s", series))
@@ -222451,7 +222467,7 @@ func runReplica(args []string) {
 			fail(fmt.Errorf("the record has no proof of capture %d", *since))
 		}
 		c.Mend = false
-		res, err := c.checkCaptureAt(gen, *since, syncDiscoveryResponse{}, syncDiscoveryResponse{})
+		res, err := c.checkCaptureAt(gen, *since)
 		fail(err)
 		if res.Damage == 0 {
 			rec.add(&res.ReplicaProof)

@@ -836,6 +836,9 @@ they are stored. Each is decoded and compared with its digest on the way.
 
 ### Captures
 
+A replica (section 16zk, DF181) is a series of captures on a second server. Commitments make its state comparable without trusting it, a check
+reads its storage without trusting its index, and `since` limits both to what two generations do not share. The receiver never merges.
+
 A capture (section 16zj, DF179) names roots of several kinds that were seen at one instant. Two locks make the instant: sessions of volumes in
 use hold still while their layers are frozen, and under the locks for the publication of roots and for the namespace the heads and the buckets are read. Storing comes after. The record
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its

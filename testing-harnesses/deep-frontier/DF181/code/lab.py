@@ -53,6 +53,7 @@ class Server:
         self.p.wait(120)
         if self.relay:
             self.relay.kill()
+            self.relay.wait()
 
 
 def cli(z, *args, ok=True):
@@ -66,7 +67,7 @@ def cli(z, *args, ok=True):
         out, err = out.read(), err.read()
     if p.returncode and ok:
         raise RuntimeError(f"{args}: {err}")
-    return out, dict(wall=round(wall, 3), cpu=round(use.ru_utime + use.ru_stime, 2), rss=use.ru_maxrss // 1024, code=p.returncode, err=err)
+    return out, dict(wall=round(wall, 3), cpu=round(use.ru_utime + use.ru_stime, 2), code=p.returncode, err=err)
 
 
 def total(*stats):
