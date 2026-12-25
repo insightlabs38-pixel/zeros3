@@ -403,10 +403,9 @@ func TestDF184Life(t *testing.T) {
 	c := df179Take(t, s, "", CaptureMember{Name: "v", Kind: "volume", ID: vol})
 	df184Refused(t, s, OwnerRequest{Op: "delete", Owner: "alpha"}, "capture series "+c.Series)
 	mustOK(t, s.FileTreeDelete(c.Series))
-	if r := df184Do(t, s, OwnerRequest{Op: "delete", Owner: "alpha", Plan: true}); len(r.Roots) != 7 || len(r.Blockers) > 0 { // volume, fork, tree, snapshot, two of the checkpoint, papers' own none
-		if len(r.Roots) != 6 {
-			t.Fatalf("%+v", r)
-		}
+	// The volume, its fork, the tree, the snapshot and two of the checkpoint.
+	if r := df184Do(t, s, OwnerRequest{Op: "delete", Owner: "alpha", Plan: true}); len(r.Roots) != 6 || len(r.Blockers) > 0 {
+		t.Fatalf("%+v", r)
 	}
 	df184Do(t, s, OwnerRequest{Op: "delete", Owner: "alpha"})
 	if _, err := s.ownFind("alpha"); !errors.Is(err, errNoSuchOwner) {
