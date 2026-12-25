@@ -94961,16 +94961,20 @@ func (s *Store) snapshotEntriesOf(v *nsView[*objectEntry], bucket, listPrefix st
 		if err != nil {
 			return nil, s.nsFailed(err)
 		}
-		entries = append(entries, snapshotEntryV1{
-			Key:            string(v.key[len(bucket)+1:]),
-			ManifestUUID:   e.manifestUUID,
-			ManifestSHA256: hex.EncodeToString(e.manifestSHA256[:]),
-			Size:           e.size,
-			ETag:           e.etag,
-			ContentType:    e.contentType,
-		})
+		entries = append(entries, snapshotEntryOf(string(v.key[len(bucket)+1:]), e))
 	}
 	return entries, s.nsFailed(v.err)
+}
+
+func snapshotEntryOf(key string, e *objectEntry) snapshotEntryV1 {
+	return snapshotEntryV1{
+		Key:            key,
+		ManifestUUID:   e.manifestUUID,
+		ManifestSHA256: hex.EncodeToString(e.manifestSHA256[:]),
+		Size:           e.size,
+		ETag:           e.etag,
+		ContentType:    e.contentType,
+	}
 }
 
 // publishSnapshot durably writes d's encoding to store/snapshots/, using
@@ -96397,6 +96401,10 @@ func printSnapshotSummary(w io.Writer, s snapshotSummary) {
 	fmt.Fprintf(w, "Source:             %s/%s\n", s.SourceBucket, s.SourcePrefix)
 	fmt.Fprintf(w, "Objects:            %d\n", s.ObjectCount)
 	fmt.Fprintf(w, "Logical bytes:      %s\n", humanBytes(s.LogicalBytes))
+	if s.Commitment != "" {
+		fmt.Fprintf(w, "Commitment:         %s\n", s.Commitment)
+		fmt.Fprintf(w, "Content:            %s\n", s.Content)
+	}
 }
 
 func printSnapshotList(w io.Writer, list []snapshotSummary) {
@@ -221344,7 +221352,7 @@ func (s *Store) snapshotForm(d snapshotDescriptorV1, frame []byte) (data []byte,
 		e := &d.Entries[i]
 		sum, err := decodeHexSHA256(e.ManifestSHA256)
 		row, ok := snapRowOf(e.Key, e.ManifestUUID, sum, e.Size, e.ETag, e.ContentType)
-		if err != nil || !ok || e.ManifestSHA256 != strings.ToLower(e.ManifestSHA256) {
+		if err != nil || !ok || e.ManifestSHA256 != hex.EncodeToString(sum[:]) {
 			return asFrame()
 		}
 		rows[i] = row
@@ -221418,8 +221426,19 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 				}
 			}
 		}
-		if d.Entries, err = s.snapshotEntriesOf(v, d.SourceBucket, listPrefix); err != nil {
+		rows, objs, err := s.snapScopeRows(v, lo, len(d.SourceBucket)+1)
+		if err != nil {
 			return nil, snapshotSummary{}, err
+		}
+		if rows != nil {
+			made, err := s.snapCommit(d, nil, rows)
+			if err != nil {
+				return nil, snapshotSummary{}, err
+			}
+			return made, made.summary(), publish(d.SnapshotID, made.raw)
+		}
+		for _, o := range objs {
+			d.Entries = append(d.Entries, snapshotEntryOf(o.k, o.v))
 		}
 		data, made, err := s.snapshotForm(d, nil)
 		if err != nil {
@@ -221436,6 +221455,30 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 	}
 	c = made
 	return sum, nil
+}
+
+// snapScopeRows reads the objects of a scope from the view, and makes them rows if they are to be a catalog: rows is nil if they
+// are too few or one of them cannot be a row. The names of the namespace start with skip bytes of the bucket's name.
+func (s *Store) snapScopeRows(v *nsView[*objectEntry], lo string, skip int) (rows []ftRow, objs []nsKV[*objectEntry], err error) {
+	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+		e, err := v.value()
+		if err != nil {
+			return nil, nil, s.nsFailed(err)
+		}
+		objs = append(objs, nsKV[*objectEntry]{string(v.key[skip:]), e})
+	}
+	if err := s.nsFailed(v.err); err != nil || len(objs) < snapCatMin {
+		return nil, objs, err
+	}
+	rows = make([]ftRow, len(objs))
+	for i, o := range objs {
+		row, ok := snapRowOf(o.k, o.v.manifestUUID, o.v.manifestSHA256, o.v.size, o.v.etag, o.v.contentType)
+		if !ok {
+			return nil, objs, nil
+		}
+		rows[i] = row
+	}
+	return rows, objs, nil
 }
 
 // snapChanged looks the changed keys up in the view, whose keys start with skip bytes of the bucket's name. It is not ok if a

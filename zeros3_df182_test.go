@@ -287,6 +287,87 @@ func TestDF182Model(t *testing.T) {
 	}
 }
 
+// TestDF182SameID: a snapshot that is deleted and comes back under its ID with other content, as an import may bring it, between two
+// marks: the graph counts the new one.
+func TestDF182SameID(t *testing.T) {
+	g1CDCSpecific(t, "graph")
+	df49Verify(t)
+	df182Small(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	put := func(round int) {
+		for i := range 30 {
+			_, err := s.PutObject("b", fmt.Sprintf("k%02d", i), fmt.Append(nil, round, i), "", nil)
+			mustOK(t, err)
+		}
+	}
+	put(0)
+	id := df182Snap(t, s, "b", "").SnapshotID
+	df49Mark(t, s, true)
+	put(1)
+	next, err := s.captureSnapshotEntries("b", "")
+	mustOK(t, err)
+	put(2)
+	mustOK(t, s.deleteSnapshot(id))
+	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: next}))
+	rr, rep := df49Mark(t, s, true)
+	if rep.GraphMark != "delta" {
+		t.Fatalf("mark %q", rep.GraphMark)
+	}
+	df49Check(t, s, "the same ID", rr)
+}
+
+// TestDF182Base: the snapshot that the next one is made from may be gone, with its nodes collected; then the map is made from all
+// rows. And while one is being made from it, it is not deleted: a collection that began before would miss nodes that only it names.
+func TestDF182Base(t *testing.T) {
+	df182Small(t)
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	put := func(k, v string) {
+		_, err := s.PutObject("b", k, []byte(v), "", nil)
+		mustOK(t, err)
+	}
+	for i := range 200 {
+		put(fmt.Sprintf("k%03d", i), fmt.Sprint(i))
+	}
+	mustOK(t, s.deleteSnapshot(df182Snap(t, s, "b", "").SnapshotID))
+	s.sealSegments()
+	for range 2 {
+		_, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 100, TargetBytes: 1 << 20})
+		mustOK(t, err)
+	}
+	put("k100", "new")
+	s.vols.cache = volCache{}
+	id := df182Snap(t, s, "b", "").SnapshotID
+	s.vols.cache = volCache{}
+	if got := df182Have(t, s, id); len(got) != 200 || got["k100"] != "new" {
+		t.Fatalf("%d objects", len(got))
+	}
+
+	put("k101", "new")
+	deleted, early := make(chan error, 1), false
+	withTestHook(t, func(p string) {
+		if p == hookSnapCatalogNodes {
+			go func() { deleted <- s.deleteSnapshot(id) }()
+			time.Sleep(100 * time.Millisecond)
+			_, err := os.Stat(s.snapshotPath(id))
+			early = err != nil
+		}
+	})
+	next := df182Snap(t, s, "b", "").SnapshotID
+	mustOK(t, <-deleted)
+	if _, err := s.readSnapshot(id); early || !errors.Is(err, errNoSuchSnapshot) {
+		t.Fatalf("the base was deleted before the snapshot made from it was there (%v), or not after: %v", early, err)
+	}
+	if got := df182Have(t, s, next); len(got) != 200 || got["k101"] != "new" {
+		t.Fatalf("%d objects", len(got))
+	}
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("verify: %v %+v", err, res)
+	}
+}
+
 // TestDF182Tiers: a graph that follows tiers counts the entries of every snapshot, each with its own bucket's rule.
 func TestDF182Tiers(t *testing.T) {
 	g1CDCSpecific(t, "tiers")

@@ -2,13 +2,16 @@
 
 Development used synthetic key names (lab modes scopes, hot, stores). Held out: real trees with their real names, contents and changes.
 
-**Inputs** (GitHub source archives by tag, one object per regular file)
-- H1 Node.js v20.10.0, v20.11.0, v20.12.0, v20.13.0, v20.14.0, v20.15.0: one large scope and its parts.
-- H2 Django 5.0, 5.0.1, 5.0.2, 5.0.3, 5.0.4, 5.0.5: a middle-sized one with few changes.
-- H3 the DefinitelyTyped repository's `types/` as many scopes: one prefix per package, at two commits, 2000 packages at most (by name order).
+**Inputs** (release sources from the projects' own sites, one object per regular file; code/ holds no copy)
+- H1 Node.js v20.10.0 to v20.15.0, six releases (nodejs.org/dist): one large scope and its parts.
+- H2 Django 5.0 to 5.0.5, six releases (PyPI sdists): a middle-sized one with few changes.
+- H3 Node.js v20.10.0 and v20.15.0 with every directory of depth 4 as a scope of its own (at most 2000): many scopes.
+
+Changed before any run: the plan first named GitHub archives, and DefinitelyTyped's packages for H3. This session's GitHub access does not cover
+other repositories, so those that had been downloaded were deleted unused, and these sources took their place.
 
 **Procedure** (lab mode `real`): each release replaces the one before in one bucket (changed files are put, missing ones deleted). After each:
-a snapshot of the bucket and one of every top-level directory (H3: of every package), a mark, and a transfer of the bucket's snapshot to a second
+a snapshot of the bucket and one of every top-level directory (H3: every directory of depth 4), a mark, and a transfer of the bucket's snapshot to a second
 server on loopback. After the last: random single-key lookups in an old snapshot, close, open, mark, verify, deletion of the oldest snapshots, mark.
 Every snapshot is compared, key by key with ETags, with a model at the end, at the source; the transferred ones at the destination too.
 
