@@ -8,6 +8,7 @@ tmp=$(mktemp -d "${TMPDIR:?}/trial.XXXXXX")
 export GIT_INDEX_FILE=$tmp/index
 case "$1" in
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
+ AH) patch=AH-interest; name=interest; stamp=ah; base=73e29987af6d727304d3c2160adf7494971707c3 ;;
  AE) patch=AE-runs; name=runshare; stamp=ae; base=73e29987af6d727304d3c2160adf7494971707c3 ;;
  AD) patch=../0020-credit; name=credit; stamp=ad; base=73e29987af6d727304d3c2160adf7494971707c3 ;;
  AA) patch=AA-serial; name=serialbatch; stamp=aa; base=a44cfbfad77c7741f902d969c16b5944b84092ab ;;
