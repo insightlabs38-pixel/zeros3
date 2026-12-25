@@ -1,0 +1,20 @@
+TestAstraWindowCredits
+TestAstraRunFlight
+TestDF125OverlappedReads
+TestP2_PipeliningIsAdaptiveToActiveStreams
+TestPackRun_BadPackStopsFurtherRuns
+TestPackRun_HTTPCorruptionNeverReachesClient
+=== RUN   TestAstraWindowCredits
+--- PASS: TestAstraWindowCredits (0.01s)
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.09s)
+=== RUN   TestDF125OverlappedReads
+--- PASS: TestDF125OverlappedReads (3.33s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.09s)
+=== RUN   TestPackRun_BadPackStopsFurtherRuns
+--- PASS: TestPackRun_BadPackStopsFurtherRuns (0.05s)
+=== RUN   TestPackRun_HTTPCorruptionNeverReachesClient
+2026/12/24 22:02:46 zeros3: GET /b/rand aborted mid-stream: chunk read failed: pack: chunk 33eb8370c1735b4791a473feb4d1392392a9408f28b98ba531c7907c6ab2a364 is corrupt (content hash mismatch)
+--- PASS: TestPackRun_HTTPCorruptionNeverReachesClient (0.05s)
+PASS
