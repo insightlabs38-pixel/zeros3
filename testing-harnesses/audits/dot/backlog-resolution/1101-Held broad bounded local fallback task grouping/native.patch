@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81388,20 +81388,21 @@
+ }
+ 
+ type pipeReader struct {
+-	s        *Store
+-	m        *servedManifest
+-	rng      byteRange
+-	plan     *manifestReader // planner state: next chunk, offset, failed packs
+-	queue    []*pipeTask
+-	cur      *pipeTask
+-	curK     int
+-	inflight int64
+-	sem      chan struct{}
+-	cancel   chan struct{}
+-	wg       sync.WaitGroup
+-	err      error
+-	closed   bool
+-	counted  bool
++	s          *Store
++	m          *servedManifest
++	rng        byteRange
++	plan       *manifestReader // planner state: next chunk, offset, failed packs
++	queue      []*pipeTask
++	cur        *pipeTask
++	curK       int
++	inflight   int64
++	sem        chan struct{}
++	cancel     chan struct{}
++	wg         sync.WaitGroup
++	err        error
++	closed     bool
++	counted    bool
++	groupLoose bool // bounded batches of ordinary single-chunk fallback reads
+ }
+ 
+ // newStreamReader chooses the reader for a response. A large range is counted
+@@ -81467,7 +81468,7 @@
+ 	pl.cc = nil // large streams neither read nor fill the chunk cache
+ 	pl.maxStored = pipeRunMaxStored
+ 	pl.pr = newPackRunReader(s.packSnap(), s.packTrace, &s.fds)
+-	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
++	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true, groupLoose: true}
+ }
+ 
+ // planOnly is planRun without the I/O: it returns copies of the digests and
+@@ -81491,6 +81492,26 @@
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+ 		} else {
+ 			t.sums = [][32]byte{p.m.sum(i)}
++			// Small consecutive fallback records do not need one task and goroutine each.
++			// Stop before a packed primary, so existing run planning remains unchanged.
++			// The original casRead still proves each record independently.
++			if p.groupLoose {
++				const maxLooseTaskBytes, maxLooseTaskChunks = 64 << 10, 8
++				logical := p.m.length(i)
++				for next := i + 1; next < p.m.chunkCount() && p.m.start(next) <= p.rng.end && t.n < maxLooseTaskChunks; next++ {
++					n := p.m.length(next)
++					if logical+n > maxLooseTaskBytes || p.inflight+logical+n > pipeInflightBytes {
++						break
++					}
++					sum := p.m.sum(next)
++					if _, ok := pl.primary(sum, n); ok {
++						break
++					}
++					t.sums = append(t.sums, sum)
++					t.n++
++					logical += n
++				}
++			}
+ 		}
+ 		for k := 0; k < t.n; k++ {
+ 			t.bytes += p.m.length(i + k)
+@@ -81519,8 +81540,22 @@
+ 	default:
+ 	}
+ 	if t.locs == nil {
+-		data, err := p.s.casRead(t.sums[0])
+-		t.data, t.errs = [][]byte{data}, []error{err}
++		if t.n == 1 {
++			data, err := p.s.casRead(t.sums[0])
++			t.data, t.errs = [][]byte{data}, []error{err}
++			return
++		}
++		t.data = make([][]byte, 0, t.n)
++		t.errs = make([]error, 0, t.n)
++		for _, sum := range t.sums {
++			select {
++			case <-p.cancel:
++				return
++			default:
++			}
++			data, err := p.s.casRead(sum)
++			t.data, t.errs = append(t.data, data), append(t.errs, err)
++		}
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
+@@ -151062,7 +151097,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "471ce8b7fa4a541d1b7de0e212b64bb2e53b95bcefd78f1037416c18db999457"
+ 
+ // END rgProducerSource
+ 

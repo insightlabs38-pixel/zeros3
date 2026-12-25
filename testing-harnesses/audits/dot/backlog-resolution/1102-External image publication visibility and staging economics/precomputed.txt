@@ -1,0 +1,5 @@
+imageA a1 delta_bytes 36864 prep_ms 696.761 sparse_copy_ms 232.239 edit_sync_ms 27.239 hash_ms 172.902 publish_ms 11.506 full_materialize_ms 413.499 full_proof_ms 286.384 full_bytes 63381504
+a1 a2 delta_bytes 5857280 prep_ms 542.901 sparse_copy_ms 55.089 edit_sync_ms 28.741 hash_ms 166.991 publish_ms 10.136 full_materialize_ms 356.79 full_proof_ms 121.345 full_bytes 63696896
+a2 a3 delta_bytes 12288 prep_ms 688.119 sparse_copy_ms 64.938 edit_sync_ms 29.691 hash_ms 82.918 publish_ms 7.461 full_materialize_ms 348.196 full_proof_ms 81.619 full_bytes 63696896
+a3 imageB delta_bytes 63692800 prep_ms 984.51 sparse_copy_ms 56.602 edit_sync_ms 52.207 hash_ms 94.472 publish_ms 7.603 full_materialize_ms 341.213 full_proof_ms 82.627 full_bytes 62914560
+PASS exact all four targets; precomputation is independent gzip source oracle, not measured native source retrieval

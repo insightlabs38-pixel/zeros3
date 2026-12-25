@@ -1,0 +1,46 @@
+go version go1.27.0 linux/amd64
+TRIAL 0 heap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=3571712 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=84440 Rss=2760704 Pss=2756608 Pss_Anon=1056768 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2756608
+SAMPLE retained /memory/classes/heap/objects:bytes=24685136 /memory/classes/heap/released:bytes=4055040 /memory/classes/total:bytes=33380616 /gc/heap/live:bytes=24685520 Rss=27635712 Pss=27631616 Pss_Anon=25931776 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=27631616
+SAMPLE released /memory/classes/heap/objects:bytes=93256 /memory/classes/heap/released:bytes=28712960 /memory/classes/total:bytes=33380616 /gc/heap/live:bytes=93640 Rss=3039232 Pss=3035136 Pss_Anon=1335296 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3035136
+MODE heap bytes=24592323 checksum=757390
+TRIAL 0 mmap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=3506176 /memory/classes/total:bytes=7952648 /gc/heap/live:bytes=83784 Rss=2809856 Pss=2805760 Pss_Anon=1105920 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2805760
+SAMPLE retained /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=3432448 /memory/classes/total:bytes=7952648 /gc/heap/live:bytes=93928 Rss=27557888 Pss=27553792 Pss_Anon=1261568 Pss_File=24592384 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=24592384 Private_Dirty=2961408
+SAMPLE released /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=3481600 /memory/classes/total:bytes=8222984 /gc/heap/live:bytes=93928 Rss=3043328 Pss=3039232 Pss_Anon=1339392 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3039232
+MODE mmap bytes=24592323 checksum=765867
+TRIAL 0 read
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=3596288 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=83784 Rss=2699264 Pss=2695168 Pss_Anon=995328 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2695168
+SAMPLE retained /memory/classes/heap/objects:bytes=158792 /memory/classes/heap/released:bytes=3465216 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=159176 Rss=2940928 Pss=2936832 Pss_Anon=1236992 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2936832
+SAMPLE released /memory/classes/heap/objects:bytes=93272 /memory/classes/heap/released:bytes=3571712 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=93656 Rss=2916352 Pss=2912256 Pss_Anon=1212416 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2912256
+MODE read bytes=24592323 checksum=765867
+TRIAL 1 heap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=7700480 /memory/classes/total:bytes=12146952 /gc/heap/live:bytes=83784 Rss=2809856 Pss=2805760 Pss_Anon=1105920 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2805760
+SAMPLE retained /memory/classes/heap/objects:bytes=24685136 /memory/classes/heap/released:bytes=8175616 /memory/classes/total:bytes=37644568 /gc/heap/live:bytes=24685520 Rss=27742208 Pss=27738112 Pss_Anon=26038272 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=27738112
+SAMPLE released /memory/classes/heap/objects:bytes=93256 /memory/classes/heap/released:bytes=29704192 /memory/classes/total:bytes=37644568 /gc/heap/live:bytes=93640 Rss=6266880 Pss=6262784 Pss_Anon=4562944 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=6262784
+MODE heap bytes=24592323 checksum=757390
+TRIAL 1 mmap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=7700480 /memory/classes/total:bytes=12146952 /gc/heap/live:bytes=83784 Rss=2801664 Pss=2797568 Pss_Anon=1097728 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2797568
+SAMPLE retained /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=7626752 /memory/classes/total:bytes=12146952 /gc/heap/live:bytes=93928 Rss=27553792 Pss=27549696 Pss_Anon=1257472 Pss_File=24592384 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=24592384 Private_Dirty=2957312
+SAMPLE released /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=7675904 /memory/classes/total:bytes=12409096 /gc/heap/live:bytes=93928 Rss=3022848 Pss=3018752 Pss_Anon=1318912 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3018752
+MODE mmap bytes=24592323 checksum=765867
+TRIAL 1 read
+SAMPLE before /memory/classes/heap/objects:bytes=88720 /memory/classes/heap/released:bytes=3432448 /memory/classes/total:bytes=8018184 /gc/heap/live:bytes=89104 Rss=2838528 Pss=2834432 Pss_Anon=1134592 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2834432
+SAMPLE retained /memory/classes/heap/objects:bytes=164112 /memory/classes/heap/released:bytes=3301376 /memory/classes/total:bytes=8018184 /gc/heap/live:bytes=164496 Rss=3063808 Pss=3059712 Pss_Anon=1359872 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3059712
+SAMPLE released /memory/classes/heap/objects:bytes=98688 /memory/classes/heap/released:bytes=3416064 /memory/classes/total:bytes=8288520 /gc/heap/live:bytes=99072 Rss=3067904 Pss=3063808 Pss_Anon=1363968 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3063808
+MODE read bytes=24592323 checksum=765867
+TRIAL 2 heap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=3579904 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=83784 Rss=2715648 Pss=2711552 Pss_Anon=1011712 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2711552
+SAMPLE retained /memory/classes/heap/objects:bytes=24685136 /memory/classes/heap/released:bytes=4055040 /memory/classes/total:bytes=33380616 /gc/heap/live:bytes=24685520 Rss=27639808 Pss=27635712 Pss_Anon=25935872 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=27635712
+SAMPLE released /memory/classes/heap/objects:bytes=93256 /memory/classes/heap/released:bytes=28729344 /memory/classes/total:bytes=33380616 /gc/heap/live:bytes=93640 Rss=3014656 Pss=3010560 Pss_Anon=1310720 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3010560
+MODE heap bytes=24592323 checksum=757390
+TRIAL 2 mmap
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=7700480 /memory/classes/total:bytes=12212488 /gc/heap/live:bytes=83784 Rss=2809856 Pss=2805760 Pss_Anon=1105920 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2805760
+SAMPLE retained /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=7626752 /memory/classes/total:bytes=12212488 /gc/heap/live:bytes=93928 Rss=27557888 Pss=27553792 Pss_Anon=1261568 Pss_File=24592384 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=24592384 Private_Dirty=2961408
+SAMPLE released /memory/classes/heap/objects:bytes=93544 /memory/classes/heap/released:bytes=7675904 /memory/classes/total:bytes=12482824 /gc/heap/live:bytes=93928 Rss=3043328 Pss=3039232 Pss_Anon=1339392 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=3039232
+MODE mmap bytes=24592323 checksum=765867
+TRIAL 2 read
+SAMPLE before /memory/classes/heap/objects:bytes=83400 /memory/classes/heap/released:bytes=3596288 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=83784 Rss=2707456 Pss=2703360 Pss_Anon=1003520 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2703360
+SAMPLE retained /memory/classes/heap/objects:bytes=158792 /memory/classes/heap/released:bytes=3465216 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=159176 Rss=2928640 Pss=2924544 Pss_Anon=1224704 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2924544
+SAMPLE released /memory/classes/heap/objects:bytes=93256 /memory/classes/heap/released:bytes=3579904 /memory/classes/total:bytes=8214792 /gc/heap/live:bytes=93640 Rss=2920448 Pss=2916352 Pss_Anon=1216512 Pss_File=0 Pss_Shmem=1699840 Shared_Clean=4096 Shared_Dirty=0 Private_Clean=0 Private_Dirty=2916352
+MODE read bytes=24592323 checksum=765867

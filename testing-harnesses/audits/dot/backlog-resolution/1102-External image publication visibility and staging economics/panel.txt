@@ -1,0 +1,14 @@
+BASE imageA (63373312, 0.6137678909872193)
+FULL a1 63381504 689.481 physical 63385600
+STAGE imageA a1 sparse-copy clone_ms 147.029 edit_scan_sync_ms 587.249 changed_bytes 36864 verify_ms 192.996 pub_ms 2.757 physical 63385600
+BASE a1 (63381504, 0.39904163498431444)
+FULL a2 63696896 572.617 physical 63700992
+STAGE a1 a2 sparse-copy clone_ms 127.763 edit_scan_sync_ms 597.448 changed_bytes 5857280 verify_ms 112.796 pub_ms 0.866 physical 63700992
+BASE a3 (63696896, 0.3868571119965054)
+FULL imageB 62914560 537.875 physical 62918656
+STAGE a3 imageB sparse-copy clone_ms 90.253 edit_scan_sync_ms 649.947 changed_bytes 63692800 verify_ms 123.44 pub_ms 1.591 physical 63700992
+CUT copy exit 21 visible imageA stage_exists True
+CUT first-edit exit 22 visible imageA stage_exists True
+CUT verified-stage exit 23 visible imageA stage_exists True
+CUT rename exit 24 visible a1 stage_exists False
+PASS: all file identities and process visibility; no simulated power loss

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogBallast1106
+2026/12/24 18:06:34 zeros3: released the 2097152-byte space ballast: maintenance needs room to seal and collect
+    zeros3_backlog_ballast1106_test.go:108: ballast1106 deletes=64 cumulative_logical_delta=24896 cumulative_allocated_delta=24576 batch_allocated_delta=24576 files_delta=0
+    zeros3_backlog_ballast1106_test.go:108: ballast1106 deletes=128 cumulative_logical_delta=49792 cumulative_allocated_delta=49152 batch_allocated_delta=24576 files_delta=0
+    zeros3_backlog_ballast1106_test.go:108: ballast1106 deletes=256 cumulative_logical_delta=99584 cumulative_allocated_delta=98304 batch_allocated_delta=49152 files_delta=0
+    zeros3_backlog_ballast1106_test.go:108: ballast1106 deletes=338 cumulative_logical_delta=131482 cumulative_allocated_delta=131072 batch_allocated_delta=32768 files_delta=0
+    zeros3_backlog_ballast1106_test.go:147: ballast1106 reserve_logical=2097152 reserve_allocated=2097152 create_ns=1381075 release_ns=154284 seal_ns=15437241 seal_allocated_delta=81920 total_delete_seal_allocated_delta=212992
+--- PASS: TestBacklogBallast1106 (0.17s)
+PASS
