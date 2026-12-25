@@ -100,7 +100,7 @@ func TestDF195PackHeld(t *testing.T) {
 	}
 	l.put("near/7", append(slices.Clone(near[6]), "a line more\n"...))
 	l.settle()
-	if n := l.records("near/"); n < made || l.q.st.Last.PackHeld == 0 {
+	if n, held := l.records("near/"), l.q.st.Last.PackHeld; n < made || held == 0 || held > 8-made { // what has a record is planned as before
 		t.Fatalf("%d records, %d before; %+v", n, made, l.q.st.Last)
 	}
 	l.check()

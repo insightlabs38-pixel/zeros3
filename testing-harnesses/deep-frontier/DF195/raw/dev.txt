@@ -1,0 +1,91 @@
+Lab: DF168's scheduler on a moved clock. o1: optimizer on, o0: off. KB = 10^3 allocated bytes without the plan cache; CPU of maintenance. new: the engine of commit aee027cda unless said.
+
+## development families alone, pin (70/30 days)
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+charset-kpin-o0    1   16951  11944   9297     3       0257197.00  13410    7.6    36.4  10.0  0.02  rent 10
+charset-kpin-o1    1   16951  13128   9842     1       067198.00  14029    7.4    37.1   8.0  0.04  other 1,
+charset-kshare-o1  1   16951  13136   9862     1       067198.00  14033    7.7    37.0   8.0  0.04  other 1,
+cldr-k  pin-o0    1   15984    532    487     0       0    0.00    532    2.1     9.6   3.0  0.02  other 1, 
+cldr-k  pin-o1    1   15984    532    487     0       0    0.00    532    5.8    14.2   3.0  0.02  other 1, 
+cldr-k  share-o1  1   15984    532    487     0       0    0.00    532    5.5    14.2   3.0  0.02  other 1, 
+esbuild-kpin-o0    1   67560  13054  10981     1       0100955.00  13054   26.3    91.7  26.0  0.13  raw 2, 
+esbuild-kpin-o1    1   67560  10097   8673     1       098515.00  13095   39.2    91.9  10.0  0.38  raw 3, 0
+esbuild-kshare-o1  1   67560  10514   9109   163       016328368.00  11964   48.2   118.9   6.0  0.33  raw 2
+k8sapi-kpin-o0    1   13225    463    378     0       0    0.00    463    3.2    15.6   2.0  0.02  raw 1, 0.
+k8sapi-kpin-o1    1   13225    463    379     0       0    0.00    463    6.8    22.8   2.0  0.02  raw 1, 0.
+k8sapi-kshare-o1  1   13225    459    376     0       0    0.00    459    7.0    22.8   2.0  0.02  raw 1, 0.
+lodash-kpin-o0    1   10904   2757   2197     0       0    0.00   2757    3.9    19.3   2.0  0.06  raw 3, 0.
+lodash-kpin-o1    1   10904   2839   2259     3       0278400.00   2871    4.6    20.2   6.0  0.10  raw 1, 0
+lodash-kshare-o1  1   10904   2814   2267     0       0    0.00   2839    5.4    20.9   4.0  0.08  raw 1, 0.
+promop-kpin-o0    1   44202    582    489     0       0    0.00    582    8.1    36.6   1.0  0.03  raw 2, 0.
+promop-kshare-o1  1   44202    528    475    15       01499904.00    647   21.0    49.8   2.0  0.07  rent 2,
+promop-kpin-o1    1   44202    705    599    31       03069870.00    819   22.5    57.7   6.0  0.10  rent 4,
+three-k pin-o0    1   53924   2273   2089     0       0    0.00   2273   12.9    42.5   5.0  0.08  raw 1, 0.
+three-k pin-o1    1   53924   2056   1915    80       08012684.00   2290   21.6    63.1   6.0  0.12  rent 5,
+three-k share-o1  1   53924   2179   1991    31       03126529.00   2183   18.8    50.0   4.0  0.09  raw 1, 
+vue-k   pin-o0    1   25087    987    796     0       0    0.00    987    9.0    26.3   4.0  0.03  raw 1, 0.
+vue-k   pin-o1    1   25087   1036    810    12       01154477.00   1081   11.8    38.6   8.0  0.05  rent 1,
+vue-k   share-o1  1   25087   1016    816     7       0723897.00   1126   19.4    43.7   9.0  0.05  rent 3, 
+
+## pin, larger families (60/20 days)
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+mermaid-kpin-o0    1  129474  10613   7382     1       0108228.00  11747   46.9   138.1  18.0  0.42  raw 1, 
+mermaid-kpin-o1    1  129474   8364   5993   205       016425956.00  10306   80.8   184.7   5.0  0.39  raw 1
+octo-k  pin-o0    1  138854   3035   2790     1       0102465.00   3035    5.2    95.6   4.0  0.19  raw 2, 0
+octo-k  pin-o1    1  138854   1446   1439     1       0102465.00   2044   33.4   140.1   6.0  0.24  raw 2, 0
+pdfjs-k pin-o0    1   88259   4784   4034     0       0    0.00   5935   34.0   117.0  14.0  0.11  raw 1, 0.
+pdfjs-k pin-o1    1   88259   4194   3483   203       016216450.00   4645   61.3   154.4   4.0  0.23  rent 6
+rollup-kpin-o1    1   17894   2142   1765     1       049608.00   2146    3.5    16.9   6.0  0.07  raw 1, 0.
+rollup-kpin-o0    1   17894   2290   1875     1       049608.00   2294    6.1    15.4   9.0  0.04  raw 1, 0.
+tsc-k   pin-o0    1   76654   2666   2538     3       0200640.00   2666    9.7    53.1  10.0  0.09  raw 1, 0
+tsc-k   pin-o1    1   76654   1999   1962     1       042560.00   2429   30.9    95.3   5.0  0.16  repeat 4,
+
+## final rule on all of them
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+babel-k v3-o1     1   67210   2679   2334    99       07882124.00   3523   39.3    86.0   9.0  0.19  raw 2, 
+chartjs-kv3-o1     1   10710    463    393     0       0    0.00    463    4.8    12.4   3.0  0.01  raw 1, 0
+cldr-k  v3-o1     1   15984    528    484     0       0    0.00    528    3.3    10.1   3.0  0.03  other 1, 
+datefns-kv3-o1     1    8129   1356   1218     0       0    0.00   1356    1.2     6.9   4.0  0.03  other 1,
+dts-k   v3-o1     1   16349   1163   1053     0       0    0.00   1163    3.7    12.5   2.0  0.03  other 1, 
+esbuild-kv3-o1     1   67560  10097   8673     1       098515.00  13095   46.2    91.9  10.0  0.35  raw 3, 0
+gwapi-k v3-o1     1   14258    381    306     0       0    0.00    381    4.0    15.7   1.0  0.02  raw 1, 0.
+k8sapi-kv3-o1     1   13225    463    378     0       0    0.00    463    5.1    16.6   2.0  0.02  raw 1, 0.
+lodash-kv3-o1     1   10904   2703   2213     0       0    0.00   2871    6.5    21.3   3.0  0.12  raw 3, 0.
+mermaid-kv3-o1     1  129474   8090   5946   239       019146834.00   9921  124.0   180.6   4.0  0.57  raw 1
+octo-k  v3-o1     1  138854   1446   1439     1       0102465.00   2044   37.1   140.1   6.0  0.27  raw 2, 0
+pdfjs-k v3-o1     1   88259   4104   3493   176       014096014.00   4383   65.5   146.3   4.0  0.23  rent 3
+promop-kv3-o1     1   44202    582    489     0       0    0.00    582   10.6    37.8   1.0  0.04  raw 2, 0.
+rollup-kv3-o1     1   17894   2142   1840     1       062328.00   2146    4.4    16.9   6.0  0.09  raw 1, 0.
+svelte-kv3-o1     1    7038    512    438    15       01171868.00    512    4.0    10.7   5.0  0.02  raw 2, 
+three-k v3-o1     1   53924   2306   2092     0       0    0.00   2306   18.6    49.7   6.0  0.11  raw 1, 0.
+tsc-k   v3-o1     1   76654   1999   1962     1       042560.00   2433   35.2    95.3   5.0  0.19  repeat 4,
+vue-k   v3-o1     1   25087   1032    806     0       0    0.00   1040   14.8    32.1   7.0  0.05  repeat 5,
+
+## mixes, 90/30 days, final engine beside the pin
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+d-kept  new-o1    1  140862  17215  12808    29       03506924.00  17547   53.1   192.2  23.0  0.30  raw 11,
+d-kept  pin-o1    1  140862  17887  13572    83       09912685.00  18637   88.3   341.2  14.0  0.42  raw 5, 
+d-win   new-o1    1       0   1151   6408   192   29672    0.78  13066   56.2   258.3   0.0  0.00  raw 12, 0
+d-win   pin-o1    1       0   1122   6636   163   22181    0.88  13328   87.4   407.1   0.0  0.00  other 1, 
+
+## mixes, first engine, and packs alone (o0)
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+d-kept  new-o1    1  140862  17957  13582    28       03319134.00  18551   60.6   189.9  21.0  0.30  raw 8, 
+d-kept  pin-o1    1  140862  17928  13667    92       011055014.00  18723   97.6   342.4  13.0  0.41  raw 5,
+d-kept  pin-o0    1  140862  16867  13040     1       0168544.00  18182   45.7   160.0  22.0  0.24  raw 9, 0
+d-win   new-o1    1       0   1143   6634   176   24054    0.88  14017   62.7   245.1   0.0  0.00  other 3, 
+d-win   pin-o1    1       0   1122   6725   171   22385    0.91  15294   96.3   406.2   0.0  0.00  other 2, 
+d-win   pin-o0    1       0   1073   6344   102   32480    0.38  13079   42.8   187.4   0.0  0.00  other 2, 
+
+## opaque loose files: new2 packs them, new does not
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: pas
+charset-knew-o1    1   16951  13128   9841     1       067198.00  14025    7.6    37.0   8.0  0.04  other 1,
+charset-kloose-o1  1   16951  12079   9026     2       0213427.00  12976    7.9    47.0   7.0  0.04  other 1
+charset-knew2-o1   1   16951  12128   9065     1       067198.00  13029    7.9    41.0  11.0  0.05  other 1,
+inter-k new2-o1   1   13995   4096   3425    98       09781938.00   4096    0.7     5.3   8.0  0.01  raw 5, 
+orjson-knew-o1    1    7336   6685   4748     3       0301476.00   6885    5.0    17.8   4.0  0.01  rent 6, 
+orjson-kloose-o1  1    7336   6619   4730     3       0292201.00   6926    5.0    17.6   5.0  0.01  raw 1, 0
+orjson-knew2-o1   1    7336   6574   4731     3       0301476.00   6877    5.4    17.7   4.0  0.01  rent 6, 
+rollup-knew2-o1   1   17894   2142   1840     1       062328.00   2146    3.6    16.9   6.0  0.08  raw 1, 0.
+swc-k   new2-o1   1   42760  41300  37246     1       0111696.00  42508    6.0    85.6   8.0  0.05  rent 4, 
+vue-k   new2-o1   1   25087   1036    807     0       0    0.00   1044   13.7    31.6   7.0  0.04  other 1, 

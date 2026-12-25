@@ -1,0 +1,8 @@
+Own part, engine blob dde34e5c55ebbf97c52f50f3ba02fb42f3e83905 (before the merge). One test binary, both modes side by side, 166 s.
+normal:     126 pass, 0 fail, 0 skip
+retire-all: 126 pass, 0 fail, 0 skip (ZEROS3_G1_RETIRE_ALL=1)
+All tests of the files df195, df24, df27, df41, df45, df54, df101, df116, df125, df126, df128, df129, df152, df155, df171, df190 and b6: slices, plan cache, loose files, pack ledger, plans.
+Race detector: TestDF195*, TestDF101LoosePackConcurrentIO, TestDF27ShutdownDuringSlice: no report, 55 s.
+The refusal of TestDF152ArchivePlan: DF191's code/seed152_test.go.txt, seeds 0 to 119, retire-all: pin 3 failed (5, 46, 85), new 0.
+Fixtures: six tests of what follows a delta plan (DF27 OnlineOptimizeChurn, ShutdownDuringSlice; DF155 and DF171 GroupLifecycle; DF171 SettledFamilies, Resume) use small text families, which slices now leave to
+packs: they call planEveryFamily, no assertion changed. TestDF126LooseProbeMemo counts probes and assumed that opaque files stay loose: it switches their packing off, no assertion changed.
