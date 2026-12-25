@@ -1,0 +1,83 @@
+=== RUN   TestBacklogBufferBurst625
+=== RUN   TestBacklogBufferBurst625/100663296-true
+=== RUN   TestBacklogBufferBurst625/100663296-true/0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=0 index=0 active_alloc=16595776 active_gc=0 wall=647.064551ms idle_heap=39627344 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=0 index=1 active_alloc=6614920 active_gc=0 wall=150.48007ms idle_heap=39661928 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=0 index=2 active_alloc=7395856 active_gc=0 wall=137.01139ms idle_heap=39704656 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=true arm=0 requested=216 active_alloc=30606552 active_gc=0 active_wall=934.556011ms p95=235.732477ms idle_peak=39704656 baseline_heap=39542056 hits=167 misses=32
+=== RUN   TestBacklogBufferBurst625/100663296-true/1
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=1 index=0 active_alloc=23832840 active_gc=0 wall=158.563129ms idle_heap=45890864 retained=6250496
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=1 index=1 active_alloc=3199808 active_gc=0 wall=136.669409ms idle_heap=45926536 retained=6250496
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=1 index=2 active_alloc=3242176 active_gc=0 wall=136.062922ms idle_heap=45969296 retained=6250496
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=true arm=1 requested=216 active_alloc=30274824 active_gc=0 active_wall=431.29546ms p95=70.517839ms idle_peak=45969296 baseline_heap=39587080 hits=197 misses=14
+=== RUN   TestBacklogBufferBurst625/100663296-true/2
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=2 index=0 active_alloc=29700600 active_gc=0 wall=154.105511ms idle_heap=39637960 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=2 index=1 active_alloc=5804168 active_gc=0 wall=798.612529ms idle_heap=39671144 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=true arm=2 index=2 active_alloc=7380800 active_gc=0 wall=171.525329ms idle_heap=39710080 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=true arm=2 requested=216 active_alloc=42885568 active_gc=0 active_wall=1.124243369s p95=154.538735ms idle_peak=39710080 baseline_heap=39591000 hits=185 misses=29
+=== RUN   TestBacklogBufferBurst625/100663296-false
+=== RUN   TestBacklogBufferBurst625/100663296-false/0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=0 index=0 active_alloc=37608648 active_gc=1 wall=178.14836ms idle_heap=39703096 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=0 index=1 active_alloc=32070560 active_gc=0 wall=156.861519ms idle_heap=39791720 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=0 index=2 active_alloc=22917280 active_gc=0 wall=152.481302ms idle_heap=39880344 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=false arm=0 requested=216 active_alloc=92596488 active_gc=1 active_wall=487.491181ms p95=48.907265ms idle_peak=39880344 baseline_heap=39594456 hits=274 misses=124
+=== RUN   TestBacklogBufferBurst625/100663296-false/1
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=1 index=0 active_alloc=33052184 active_gc=0 wall=691.019152ms idle_heap=50119360 retained=10403840
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=1 index=1 active_alloc=17607336 active_gc=0 wall=262.552879ms idle_heap=50281992 retained=10485760
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=1 index=2 active_alloc=11531072 active_gc=0 wall=147.144907ms idle_heap=50370864 retained=10485760
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=false arm=1 requested=216 active_alloc=62190592 active_gc=0 active_wall=1.100716938s p95=107.325916ms idle_peak=50370864 baseline_heap=39618872 hits=376 misses=33
+=== RUN   TestBacklogBufferBurst625/100663296-false/2
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=2 index=0 active_alloc=31791448 active_gc=1 wall=175.996859ms idle_heap=39715624 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=2 index=1 active_alloc=30393976 active_gc=0 wall=159.537861ms idle_heap=39796272 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=100663296 repeat=false arm=2 index=2 active_alloc=20702120 active_gc=0 wall=154.554034ms idle_heap=39880104 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=100663296 repeat=false arm=2 requested=216 active_alloc=82887544 active_gc=1 active_wall=490.088754ms p95=56.103977ms idle_peak=39880104 baseline_heap=39619096 hits=307 misses=91
+=== RUN   TestBacklogBufferBurst625/201326592-true
+=== RUN   TestBacklogBufferBurst625/201326592-true/0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=0 index=0 active_alloc=29688776 active_gc=0 wall=153.824047ms idle_heap=39665752 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=0 index=1 active_alloc=7923880 active_gc=0 wall=127.825093ms idle_heap=39700544 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=0 index=2 active_alloc=7946288 active_gc=0 wall=139.68396ms idle_heap=39737616 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=true arm=0 requested=216 active_alloc=45558944 active_gc=0 active_wall=421.3331ms p95=77.876894ms idle_peak=39737616 baseline_heap=39621856 hits=193 misses=35
+=== RUN   TestBacklogBufferBurst625/201326592-true/1
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=1 index=0 active_alloc=29035896 active_gc=0 wall=169.103596ms idle_heap=46442552 retained=6774784
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=1 index=1 active_alloc=3230504 active_gc=0 wall=131.702657ms idle_heap=46477376 retained=6774784
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=1 index=2 active_alloc=3224696 active_gc=0 wall=136.368641ms idle_heap=46514760 retained=6774784
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=true arm=1 requested=216 active_alloc=35491096 active_gc=0 active_wall=437.174894ms p95=66.064824ms idle_peak=46514760 baseline_heap=39621984 hits=202 misses=15
+=== RUN   TestBacklogBufferBurst625/201326592-true/2
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=2 index=0 active_alloc=12735760 active_gc=0 wall=139.230089ms idle_heap=39667152 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=2 index=1 active_alloc=7914408 active_gc=0 wall=126.724611ms idle_heap=39702584 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=true arm=2 index=2 active_alloc=6918136 active_gc=0 wall=127.325699ms idle_heap=39740112 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=true arm=2 requested=216 active_alloc=27568304 active_gc=0 active_wall=393.280399ms p95=58.766732ms idle_peak=39740112 baseline_heap=39622160 hits=165 misses=26
+=== RUN   TestBacklogBufferBurst625/201326592-false
+=== RUN   TestBacklogBufferBurst625/201326592-false/0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=0 index=0 active_alloc=38028680 active_gc=1 wall=168.294573ms idle_heap=39718312 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=0 index=1 active_alloc=32733480 active_gc=1 wall=151.055678ms idle_heap=39792136 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=0 index=2 active_alloc=22638440 active_gc=0 wall=139.903932ms idle_heap=39875024 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=false arm=0 requested=216 active_alloc=93400600 active_gc=2 active_wall=459.254183ms p95=46.44027ms idle_peak=39875024 baseline_heap=39622096 hits=279 misses=123
+=== RUN   TestBacklogBufferBurst625/201326592-false/1
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=1 index=0 active_alloc=33163160 active_gc=0 wall=228.39185ms idle_heap=50484856 retained=10764288
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=1 index=1 active_alloc=21044840 active_gc=0 wall=218.647631ms idle_heap=50970552 retained=11173888
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=1 index=2 active_alloc=12269664 active_gc=0 wall=201.336905ms idle_heap=51062328 retained=11173888
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=false arm=1 requested=216 active_alloc=66477664 active_gc=0 active_wall=648.376386ms p95=60.692311ms idle_peak=51062328 baseline_heap=39622704 hits=373 misses=35
+=== RUN   TestBacklogBufferBurst625/201326592-false/2
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=2 index=0 active_alloc=30359192 active_gc=0 wall=173.764429ms idle_heap=39720656 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=2 index=1 active_alloc=26787200 active_gc=0 wall=156.034594ms idle_heap=39796336 retained=0
+    zeros3_backlog_bufburst625_test.go:137: burst limit=201326592 repeat=false arm=2 index=2 active_alloc=20980352 active_gc=0 wall=155.11412ms idle_heap=39886128 retained=0
+    zeros3_backlog_bufburst625_test.go:140: aggregate limit=201326592 repeat=false arm=2 requested=216 active_alloc=78126744 active_gc=0 active_wall=484.913143ms p95=50.304204ms idle_peak=39886128 baseline_heap=39623168 hits=311 misses=87
+--- PASS: TestBacklogBufferBurst625 (18.14s)
+    --- PASS: TestBacklogBufferBurst625/100663296-true (4.03s)
+        --- PASS: TestBacklogBufferBurst625/100663296-true/0 (1.40s)
+        --- PASS: TestBacklogBufferBurst625/100663296-true/1 (1.01s)
+        --- PASS: TestBacklogBufferBurst625/100663296-true/2 (1.61s)
+    --- PASS: TestBacklogBufferBurst625/100663296-false (4.72s)
+        --- PASS: TestBacklogBufferBurst625/100663296-false/0 (1.18s)
+        --- PASS: TestBacklogBufferBurst625/100663296-false/1 (1.81s)
+        --- PASS: TestBacklogBufferBurst625/100663296-false/2 (1.73s)
+    --- PASS: TestBacklogBufferBurst625/201326592-true (3.58s)
+        --- PASS: TestBacklogBufferBurst625/201326592-true/0 (0.98s)
+        --- PASS: TestBacklogBufferBurst625/201326592-true/1 (1.61s)
+        --- PASS: TestBacklogBufferBurst625/201326592-true/2 (0.99s)
+    --- PASS: TestBacklogBufferBurst625/201326592-false (5.80s)
+        --- PASS: TestBacklogBufferBurst625/201326592-false/0 (2.47s)
+        --- PASS: TestBacklogBufferBurst625/201326592-false/1 (2.22s)
+        --- PASS: TestBacklogBufferBurst625/201326592-false/2 (1.11s)
+PASS

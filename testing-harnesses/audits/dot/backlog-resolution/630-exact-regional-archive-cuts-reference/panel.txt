@@ -1,0 +1,18 @@
+=== RUN   TestBacklogArchiveHybrid630
+=== RUN   TestBacklogArchiveHybrid630/typescript-1
+    zeros3_backlog_archivehybrid630_test.go:363: actual_hybrid family=typescript codec=1 stock_bytes=3276800 group_bytes=3278336 hybrid_bytes=3276800 regions=1 choose_stock=1 choose_group=0 priced_savings=0 encode_stock_cpu=296.028ms encode_group_cpu=233.699ms copy_wall=6.197243ms exact_id=43e4bfaebd72daf222113979b2a748358ebcb82aef5b8bdf02c45b5af3f7f548
+=== RUN   TestBacklogArchiveHybrid630/typescript-2
+    zeros3_backlog_archivehybrid630_test.go:363: actual_hybrid family=typescript codec=2 stock_bytes=2356736 group_bytes=2461184 hybrid_bytes=2356736 regions=1 choose_stock=1 choose_group=0 priced_savings=0 encode_stock_cpu=11.99638s encode_group_cpu=14.406992s copy_wall=10.681439ms exact_id=177a8570d2c475ee1b4bf8b86777256f05d73b7c5e5d0b0470beabf91f4c46f4
+=== RUN   TestBacklogArchiveHybrid630/sqlite-1
+    zeros3_backlog_archivehybrid630_test.go:363: actual_hybrid family=sqlite codec=1 stock_bytes=2504704 group_bytes=2505216 hybrid_bytes=2504704 regions=1 choose_stock=1 choose_group=0 priced_savings=0 encode_stock_cpu=166.795ms encode_group_cpu=164.902ms copy_wall=3.62895ms exact_id=54047144a40b1e773aeacec4fbad7cba0b1e1be5eeb7be218349222ebf696a66
+=== RUN   TestBacklogArchiveHybrid630/sqlite-2
+    zeros3_backlog_archivehybrid630_test.go:363: actual_hybrid family=sqlite codec=2 stock_bytes=1289216 group_bytes=1905664 hybrid_bytes=1289216 regions=1 choose_stock=1 choose_group=0 priced_savings=0 encode_stock_cpu=6.787652s encode_group_cpu=9.974314s copy_wall=7.416969ms exact_id=b9dbb5211455bd17d75f8f9b4f83f610446f9be4b8b2f29f855df836d7c3dfd3
+=== RUN   TestBacklogArchiveHybrid630/safetensors-1
+    zeros3_backlog_archivehybrid630_test.go:363: actual_hybrid family=safetensors codec=1 stock_bytes=26821120 group_bytes=26821120 hybrid_bytes=26821120 regions=7 choose_stock=7 choose_group=0 priced_savings=0 encode_stock_cpu=197.84ms encode_group_cpu=183.773ms copy_wall=76.430457ms exact_id=80d7d7609822df5895159129124f830402739f7cdfaecfaa726a6d161053e052
+--- PASS: TestBacklogArchiveHybrid630 (49.20s)
+    --- PASS: TestBacklogArchiveHybrid630/typescript-1 (2.32s)
+    --- PASS: TestBacklogArchiveHybrid630/typescript-2 (27.48s)
+    --- PASS: TestBacklogArchiveHybrid630/sqlite-1 (0.75s)
+    --- PASS: TestBacklogArchiveHybrid630/sqlite-2 (17.04s)
+    --- PASS: TestBacklogArchiveHybrid630/safetensors-1 (1.61s)
+PASS

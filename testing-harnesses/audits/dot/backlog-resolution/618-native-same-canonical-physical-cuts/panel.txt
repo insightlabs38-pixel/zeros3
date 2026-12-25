@@ -1,0 +1,59 @@
+=== RUN   TestBacklogNativeArchiveCut618
+=== RUN   TestBacklogNativeArchiveCut618/new-relocated
+    zeros3_backlog_archivecut618_test.go:10: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivecut618_test.go:10: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivecut618_test.go:10: source_version=4.3.3 files=94 logical=10485359
+=== RUN   TestBacklogNativeArchiveCut618/new-relocated/0
+    zeros3_backlog_archivecut618_test.go:43: mode=new-relocated arm=0 native_total=3883008 content=3782019 other=100989 roots=3 files=283 cold_p95_decoded=4186555 cpu=17.809518s wall=17.207742019s archive_id=0c538a1cb3375c808c6b784921070d6f8e0761da607b5eac55943abbe730c15a
+=== RUN   TestBacklogNativeArchiveCut618/new-relocated/1
+    zeros3_backlog_archivecut618_test.go:43: mode=new-relocated arm=1 native_total=4021248 content=3913794 other=107454 roots=3 files=283 cold_p95_decoded=2096307 cpu=18.088089s wall=17.473023824s archive_id=b48ea4efac2bd0f447bea39b52c57705473456d4792d8f6e6ed95f416b13e3ef
+=== RUN   TestBacklogNativeArchiveCut618/new-relocated/2
+    zeros3_backlog_archivecut618_test.go:43: mode=new-relocated arm=2 native_total=3881984 content=3781250 other=100734 roots=3 files=283 cold_p95_decoded=4186555 cpu=18.736942s wall=18.373312621s archive_id=0dd6259fa843b96f1b1478f33c3e742602b9990a4d7f76dd03539b3f67dab0e6
+=== RUN   TestBacklogNativeArchiveCut618/new-stable
+    zeros3_backlog_archivecut618_test.go:10: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_archivecut618_test.go:10: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_archivecut618_test.go:10: source_version=4.3.3 files=94 logical=10485359
+=== RUN   TestBacklogNativeArchiveCut618/new-stable/0
+    zeros3_backlog_archivecut618_test.go:43: mode=new-stable arm=0 native_total=1876992 content=1775688 other=101304 roots=3 files=310 cold_p95_decoded=4916049 cpu=9.540045s wall=9.348501006s archive_id=a1f823931db67fc2e61e8300a08c29e4ba8edf47e8675674c3fc468a7c49b0d8
+=== RUN   TestBacklogNativeArchiveCut618/new-stable/1
+    zeros3_backlog_archivecut618_test.go:43: mode=new-stable arm=1 native_total=2151424 content=2043588 other=107836 roots=3 files=310 cold_p95_decoded=3991237 cpu=7.177258s wall=7.023608568s archive_id=9f6fb3cd980221f537e8f2df3cec7bc2aa179af58728123f09e5ef948f7fddca
+=== RUN   TestBacklogNativeArchiveCut618/new-stable/2
+    zeros3_backlog_archivecut618_test.go:43: mode=new-stable arm=2 native_total=1866240 content=1765656 other=100584 roots=3 files=310 cold_p95_decoded=4193300 cpu=6.110509s wall=6.031716042s archive_id=5c8ca95fc49412802cafb84144805b60207374ae41c0ac61a595f8734a95a780
+=== RUN   TestBacklogNativeArchiveCut618/old-relocated
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.1.4 files=38 logical=10288347
+=== RUN   TestBacklogNativeArchiveCut618/old-relocated/0
+    zeros3_backlog_archivecut618_test.go:43: mode=old-relocated arm=0 native_total=1698816 content=1639631 other=59185 roots=3 files=101 cold_p95_decoded=8270187 cpu=8.279501s wall=8.161493677s archive_id=eede707253b70ee1725438c9e4fa50e88100d480a16f82aab621562d05ad8194
+=== RUN   TestBacklogNativeArchiveCut618/old-relocated/1
+    zeros3_backlog_archivecut618_test.go:43: mode=old-relocated arm=1 native_total=1794560 content=1733709 other=60851 roots=3 files=101 cold_p95_decoded=5915770 cpu=5.463415s wall=5.356665195s archive_id=70fc215717530c43ebfdf7cac04298f6024f1fc5f730dd05e629244cf59a70dd
+=== RUN   TestBacklogNativeArchiveCut618/old-relocated/2
+    zeros3_backlog_archivecut618_test.go:43: mode=old-relocated arm=2 native_total=1746944 content=1687980 other=58964 roots=3 files=101 cold_p95_decoded=4169147 cpu=6.955932s wall=6.871477659s archive_id=db7045e0ce1c31e3d6600768c4d47f8dc410d5e9b0c62da1009aa1024d337330
+=== RUN   TestBacklogNativeArchiveCut618/old-stable
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_archivecut618_test.go:10: source_version=2.1.4 files=38 logical=10288347
+=== RUN   TestBacklogNativeArchiveCut618/old-stable/0
+    zeros3_backlog_archivecut618_test.go:43: mode=old-stable arm=0 native_total=1321984 content=1263545 other=58439 roots=3 files=103 cold_p95_decoded=8214486 cpu=5.419305s wall=5.330739734s archive_id=6d6c7a3cb0745f40113e91cc3c7028c68c201de4b8f901d309a8c7ca5a0f6bf5
+=== RUN   TestBacklogNativeArchiveCut618/old-stable/1
+    zeros3_backlog_archivecut618_test.go:43: mode=old-stable arm=1 native_total=1409024 content=1347292 other=61732 roots=3 files=103 cold_p95_decoded=8809399 cpu=4.313153s wall=4.262796125s archive_id=3a2b07a78a009e50c363761b951280002d1e91a74333f9b74b4e88ea43ca96b5
+=== RUN   TestBacklogNativeArchiveCut618/old-stable/2
+    zeros3_backlog_archivecut618_test.go:43: mode=old-stable arm=2 native_total=1321984 content=1263545 other=58439 roots=3 files=103 cold_p95_decoded=8214486 cpu=5.552075s wall=5.524832404s archive_id=6d6c7a3cb0745f40113e91cc3c7028c68c201de4b8f901d309a8c7ca5a0f6bf5
+--- PASS: TestBacklogNativeArchiveCut618 (121.27s)
+    --- PASS: TestBacklogNativeArchiveCut618/new-relocated (56.54s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-relocated/0 (18.05s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-relocated/1 (18.42s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-relocated/2 (19.21s)
+    --- PASS: TestBacklogNativeArchiveCut618/new-stable (25.78s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-stable/0 (10.26s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-stable/1 (7.77s)
+        --- PASS: TestBacklogNativeArchiveCut618/new-stable/2 (6.76s)
+    --- PASS: TestBacklogNativeArchiveCut618/old-relocated (22.11s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-relocated/0 (8.66s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-relocated/1 (5.73s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-relocated/2 (7.33s)
+    --- PASS: TestBacklogNativeArchiveCut618/old-stable (16.84s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-stable/0 (5.74s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-stable/1 (4.73s)
+        --- PASS: TestBacklogNativeArchiveCut618/old-stable/2 (5.95s)
+PASS

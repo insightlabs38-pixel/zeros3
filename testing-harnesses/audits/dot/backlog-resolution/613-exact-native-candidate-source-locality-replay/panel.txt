@@ -1,0 +1,46 @@
+=== RUN   TestBacklogCandidateLocal613
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=2.0.9 files=32 logical=10485677
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=2.0.10 files=31 logical=10484910
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=2.1.4 files=38 logical=10288347
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=3.9.10 files=91 logical=10484553
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=4.0.8 files=98 logical=10485104
+    zeros3_backlog_candidatelocal613_test.go:8: source_version=4.3.3 files=94 logical=10485359
+    zeros3_backlog_candidatelocal613_test.go:35: actual source logical=61679998 roots=97
+=== RUN   TestBacklogCandidateLocal613/bounded-newest
+    zeros3_backlog_candidatelocal613_test.go:41: observed budget=33554432 events=353 groups=87 candidate_groups=80 actual_hits=266 misses=87 decoded_bytes=49608744 plans=87 plan_sha=1f4952b0d502e35bf683754f5710f56cfada40dd3e68384c2452569d8d2497ae
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=canonical hits=211 misses=142 decoded_bytes=133235127
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=resident-first hits=219 misses=134 decoded_bytes=102591220
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=reverse hits=213 misses=140 decoded_bytes=117199383
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+=== RUN   TestBacklogCandidateLocal613/unlimited-newest
+    zeros3_backlog_candidatelocal613_test.go:41: observed budget=100663296 events=353 groups=87 candidate_groups=80 actual_hits=266 misses=87 decoded_bytes=49608744 plans=87 plan_sha=1f4952b0d502e35bf683754f5710f56cfada40dd3e68384c2452569d8d2497ae
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=canonical hits=211 misses=142 decoded_bytes=133235127
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=resident-first hits=219 misses=134 decoded_bytes=102591220
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=16777216 mode=reverse hits=213 misses=140 decoded_bytes=117199383
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=33554432 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=67108864 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=canonical hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=resident-first hits=266 misses=87 decoded_bytes=49608744
+    zeros3_backlog_candidatelocal613_test.go:42: replay actual_trace budget=100663296 mode=reverse hits=266 misses=87 decoded_bytes=49608744
+--- PASS: TestBacklogCandidateLocal613 (58.89s)
+    --- PASS: TestBacklogCandidateLocal613/bounded-newest (34.30s)
+    --- PASS: TestBacklogCandidateLocal613/unlimited-newest (21.46s)
+PASS

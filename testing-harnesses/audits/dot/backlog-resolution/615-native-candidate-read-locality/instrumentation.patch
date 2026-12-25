@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -130620,6 +130620,7 @@
+ 		return m.processWindowed(i, o, plan, finish)
+ 	}
+ 	target, err := m.source(o.man)
++	if trace615Active && err==nil { trace615Append(m.wc,i,true,o.sha,len(target)) }
+ 	if err != nil {
+ 		plan.Reason = "unreadable: " + err.Error()
+ 		finish(plan)
+@@ -130639,6 +130640,7 @@
+ 			if err != nil {
+ 				continue
+ 			}
++			if trace615Active { trace615Append(m.wc,i,false,bo.sha,len(b)) }
+ 			srcs = append(srcs, xdSrc{bo.sha, b})
+ 			idxs = append(idxs, j)
+ 		}

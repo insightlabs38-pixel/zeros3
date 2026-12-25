@@ -1,0 +1,18 @@
+=== RUN   TestBacklogProtectionLoad620
+    zeros3_backlog_protload620_test.go:168: real_native cohort=0 target_bytes=262144 source_bytes=2933932 actual_packs=27 actual_pack_bytes=10375847 deep=true
+    zeros3_backlog_protload620_test.go:168: real_native cohort=1 target_bytes=1048576 source_bytes=9581106 actual_packs=15 actual_pack_bytes=17055400 deep=true
+    zeros3_backlog_protload620_test.go:168: real_native cohort=2 target_bytes=4194304 source_bytes=10627663 actual_packs=5 actual_pack_bytes=18106627 deep=true
+    zeros3_backlog_protload620_test.go:231: reference cohort=0 profile=equal actual_packs=27 trials=32 lower_peak=32 mean_peak_ratio=0.865417 mean_deviation_ratio=0.170649
+    zeros3_backlog_protload620_test.go:231: reference cohort=0 profile=heterogeneous actual_packs=27 trials=32 lower_peak=32 mean_peak_ratio=0.584647 mean_deviation_ratio=0.302040
+    zeros3_backlog_protload620_test.go:231: reference cohort=0 profile=paired actual_packs=27 trials=32 lower_peak=32 mean_peak_ratio=0.567554 mean_deviation_ratio=0.232669
+    zeros3_backlog_protload620_test.go:231: reference cohort=1 profile=equal actual_packs=15 trials=32 lower_peak=32 mean_peak_ratio=0.911747 mean_deviation_ratio=0.321944
+    zeros3_backlog_protload620_test.go:231: reference cohort=1 profile=heterogeneous actual_packs=15 trials=32 lower_peak=32 mean_peak_ratio=0.609426 mean_deviation_ratio=0.311933
+    zeros3_backlog_protload620_test.go:231: reference cohort=1 profile=paired actual_packs=15 trials=32 lower_peak=32 mean_peak_ratio=0.531694 mean_deviation_ratio=0.221674
+    zeros3_backlog_protload620_test.go:231: reference cohort=2 profile=equal actual_packs=5 trials=32 lower_peak=32 mean_peak_ratio=0.783299 mean_deviation_ratio=0.109002
+    zeros3_backlog_protload620_test.go:231: reference cohort=2 profile=heterogeneous actual_packs=5 trials=32 lower_peak=32 mean_peak_ratio=0.677403 mean_deviation_ratio=0.317857
+    zeros3_backlog_protload620_test.go:231: reference cohort=2 profile=paired actual_packs=5 trials=32 lower_peak=32 mean_peak_ratio=0.517158 mean_deviation_ratio=0.257955
+    zeros3_backlog_protload620_test.go:231: reference cohort=3 profile=equal actual_packs=47 trials=32 lower_peak=32 mean_peak_ratio=0.951282 mean_deviation_ratio=0.415605
+    zeros3_backlog_protload620_test.go:231: reference cohort=3 profile=heterogeneous actual_packs=47 trials=32 lower_peak=32 mean_peak_ratio=0.654444 mean_deviation_ratio=0.315354
+    zeros3_backlog_protload620_test.go:231: reference cohort=3 profile=paired actual_packs=47 trials=32 lower_peak=32 mean_peak_ratio=0.565089 mean_deviation_ratio=0.240269
+--- PASS: TestBacklogProtectionLoad620 (1.77s)
+PASS

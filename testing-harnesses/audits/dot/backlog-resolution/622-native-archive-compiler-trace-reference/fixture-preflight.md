@@ -1,0 +1,1 @@
+Prepared-only fixture correction from unit619: source capture appends a delimiter; trim trailing slash when calling snapshot capture and recording source prefix. No test run or production change yet. Prior prepared source retained.

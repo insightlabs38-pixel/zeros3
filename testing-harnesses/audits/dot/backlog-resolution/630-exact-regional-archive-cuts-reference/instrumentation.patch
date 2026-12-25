@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93032,6 +93032,7 @@
+ 
+ 	data    []archiveRec
+ 	places  []archivePlace // of data, in the first of two passes; then nil
++	groups618 []int // test-only first-pass canonical data group boundaries
+ 	now     archivePlace   // where refs come from
+ 	groups  map[string]uint32
+ 	meta    []archiveRec
+@@ -93105,6 +93106,7 @@
+ 	data := make([]archiveRec, len(p.data))
+ 	clear(p.num)
+ 	for i, x := range p.places {
++		if archiveCut618==2 && (i==0 || x.group!=p.places[i-1].group) {p.groups618=append(p.groups618,i)}
+ 		data[i] = p.data[x.rec]
+ 		p.num[data[i].sum] = int64(i)
+ 	}
+@@ -93998,8 +94000,19 @@
+ 	}
+ 	st = ArchiveStats{Status: "written", Bases: p.hdr.Bases, Roots: p.hdr.Roots, Records: p.hdr.Records, External: p.hdr.External}
+ 	var cuts []int // the first record of each data block, and the end
++	limit:=archiveBlockBytes
++	if archiveCut618==1 {limit=2<<20}
++	group:=0
+ 	for i, size := 0, 0; i < len(p.data); i++ {
+-		if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes {
++		if archiveCut618==2 && group<len(p.groups618) && p.groups618[group]==i {
++			end:=len(p.data)
++			if group+1<len(p.groups618){end=p.groups618[group+1]}
++			var bytes int64
++			for k:=i;k<end;k++ {bytes+=int64(p.data[k].n)}
++			if bytes<=int64(limit) && size>0 && int64(size)+bytes>int64(limit) {size=limit} // close before the complete group in ordinary cut below
++			group++
++		}
++		if n := int(p.data[i].n); len(cuts) == 0 || size+n > limit {
+ 			cuts, size = append(cuts, i), n
+ 		} else {
+ 			size += n

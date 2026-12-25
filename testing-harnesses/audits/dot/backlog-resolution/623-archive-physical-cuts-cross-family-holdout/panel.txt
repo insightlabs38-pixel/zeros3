@@ -1,0 +1,43 @@
+=== RUN   TestBacklogArchiveCutRead623
+=== RUN   TestBacklogArchiveCutRead623/typescript-1
+=== RUN   TestBacklogArchiveCutRead623/typescript-1/0
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=typescript codec=1 arm=0 samples=12 archive_bytes=3276800 data_bytes=3218674 cold_p50_ns=23015681 cold_p95_ns=39970846 warm_p95_ns=10562970 cold_cpu=294.116ms
+=== RUN   TestBacklogArchiveCutRead623/typescript-1/2
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=typescript codec=1 arm=2 samples=12 archive_bytes=3278336 data_bytes=3219406 cold_p50_ns=22912731 cold_p95_ns=52171722 warm_p95_ns=19235515 cold_cpu=290.709ms
+=== RUN   TestBacklogArchiveCutRead623/typescript-2
+=== RUN   TestBacklogArchiveCutRead623/typescript-2/0
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=typescript codec=2 arm=0 samples=12 archive_bytes=2356736 data_bytes=2298956 cold_p50_ns=27343826 cold_p95_ns=58757722 warm_p95_ns=10287454 cold_cpu=429.452ms
+=== RUN   TestBacklogArchiveCutRead623/typescript-2/2
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=typescript codec=2 arm=2 samples=12 archive_bytes=2461184 data_bytes=2402051 cold_p50_ns=26872242 cold_p95_ns=62363153 warm_p95_ns=9001942 cold_cpu=361.725ms
+=== RUN   TestBacklogArchiveCutRead623/sqlite-1
+=== RUN   TestBacklogArchiveCutRead623/sqlite-1/0
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=sqlite codec=1 arm=0 samples=4 archive_bytes=2504704 data_bytes=2467000 cold_p50_ns=61900734 cold_p95_ns=62786682 warm_p95_ns=8568076 cold_cpu=225.586ms
+=== RUN   TestBacklogArchiveCutRead623/sqlite-1/2
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=sqlite codec=1 arm=2 samples=4 archive_bytes=2505216 data_bytes=2467127 cold_p50_ns=53881743 cold_p95_ns=57896759 warm_p95_ns=7971585 cold_cpu=178.698ms
+=== RUN   TestBacklogArchiveCutRead623/sqlite-2
+=== RUN   TestBacklogArchiveCutRead623/sqlite-2/0
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=sqlite codec=2 arm=0 samples=4 archive_bytes=1289216 data_bytes=1251539 cold_p50_ns=68891537 cold_p95_ns=78023358 warm_p95_ns=7316414 cold_cpu=269.974ms
+=== RUN   TestBacklogArchiveCutRead623/sqlite-2/2
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=sqlite codec=2 arm=2 samples=4 archive_bytes=1905664 data_bytes=1867885 cold_p50_ns=105360249 cold_p95_ns=246469381 warm_p95_ns=18678576 cold_cpu=523.14ms
+=== RUN   TestBacklogArchiveCutRead623/safetensors-1
+=== RUN   TestBacklogArchiveCutRead623/safetensors-1/0
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=safetensors codec=1 arm=0 samples=2 archive_bytes=26821120 data_bytes=26761351 cold_p50_ns=69952682 cold_p95_ns=69952682 warm_p95_ns=41116206 cold_cpu=133.148ms
+=== RUN   TestBacklogArchiveCutRead623/safetensors-1/2
+    zeros3_backlog_archivecut623_test.go:258: actual_native family=safetensors codec=1 arm=2 samples=2 archive_bytes=26821120 data_bytes=26761351 cold_p50_ns=64059083 cold_p95_ns=64059083 warm_p95_ns=27105381 cold_cpu=119.381ms
+--- PASS: TestBacklogArchiveCutRead623 (53.94s)
+    --- PASS: TestBacklogArchiveCutRead623/typescript-1 (3.10s)
+        --- PASS: TestBacklogArchiveCutRead623/typescript-1/0 (0.90s)
+        --- PASS: TestBacklogArchiveCutRead623/typescript-1/2 (1.85s)
+    --- PASS: TestBacklogArchiveCutRead623/typescript-2 (32.30s)
+        --- PASS: TestBacklogArchiveCutRead623/typescript-2/0 (15.89s)
+        --- PASS: TestBacklogArchiveCutRead623/typescript-2/2 (15.99s)
+    --- PASS: TestBacklogArchiveCutRead623/sqlite-1 (1.41s)
+        --- PASS: TestBacklogArchiveCutRead623/sqlite-1/0 (0.69s)
+        --- PASS: TestBacklogArchiveCutRead623/sqlite-1/2 (0.62s)
+    --- PASS: TestBacklogArchiveCutRead623/sqlite-2 (14.78s)
+        --- PASS: TestBacklogArchiveCutRead623/sqlite-2/0 (6.78s)
+        --- PASS: TestBacklogArchiveCutRead623/sqlite-2/2 (7.91s)
+    --- PASS: TestBacklogArchiveCutRead623/safetensors-1 (2.34s)
+        --- PASS: TestBacklogArchiveCutRead623/safetensors-1/0 (0.95s)
+        --- PASS: TestBacklogArchiveCutRead623/safetensors-1/2 (1.18s)
+PASS

@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94416,21 +94416,55 @@
+ 		return bad("its last member is damaged")
+ 	}
+ 	a = &archiveFile{f: f, name: name, size: size, id: id}
+-	index, err := a.member(&archiveRow{off: end.Offset, stored: end.Size, sha: id})
+-	if err != nil {
+-		return nil, err
+-	}
+ 	at := int64(0) // members lie one after the other
+-	for ; len(index) > 0; index = index[archiveRowSize:] {
+-		r := parseArchiveRow(index)
+-		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
+-			return bad("bad index")
++	consume := func(index []byte) error {
++		for ; len(index) > 0; index = index[archiveRowSize:] {
++			r := parseArchiveRow(index)
++			if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
++				return archErr("%s: bad index", name)
++			}
++			if r.typ == 0 || r.typ > archMemberBlock || (r.typ == archMemberHeader || r.typ == archMemberRecords) && (r.codec != archRaw || r.raw != r.stored) {
++				return archErr("%s: bad index", name)
++			}
++			at = r.off + r.stored
++			a.rows = append(a.rows, r)
++		}
++		return nil
++	}
++	const indexWindow = 1024 * archiveRowSize
++	if end.Size <= indexWindow {
++		index, err := a.member(&archiveRow{off: end.Offset, stored: end.Size, sha: id})
++		if err != nil {
++			return nil, err
++		}
++		if err = consume(index); err != nil {
++			return nil, err
++		}
++	} else {
++		// Large indexes are transient during open. Read/hash the exact original
++		// bytes once in row-aligned windows, retaining only parsed rows.
++		// A grammar error is reported only after the complete digest succeeds,
++		// in the same order as the original checked-member reader.
++		h := sha256.New()
++		buf := make([]byte, indexWindow)
++		var parseErr error
++		for off := int64(0); off < end.Size; {
++			b := buf[:min(int64(len(buf)), end.Size-off)]
++			if _, err := f.ReadAt(b, end.Offset+off); err != nil {
++				return nil, fmt.Errorf("%s: %w", name, cmpErr(err, io.ErrUnexpectedEOF))
++			}
++			h.Write(b)
++			if parseErr == nil {
++				parseErr = consume(b)
++			}
++			off += int64(len(b))
++		}
++		if !bytes.Equal(h.Sum(nil), id[:]) {
++			return bad("%d bytes at %d are damaged (SHA-256 mismatch)", end.Size, end.Offset)
+ 		}
+-		if r.typ == 0 || r.typ > archMemberBlock || (r.typ == archMemberHeader || r.typ == archMemberRecords) && (r.codec != archRaw || r.raw != r.stored) {
+-			return bad("bad index")
++		if parseErr != nil {
++			return nil, parseErr
+ 		}
+-		at = r.off + r.stored
+-		a.rows = append(a.rows, r)
+ 	}
+ 	return a, nil
+ }
+@@ -142316,7 +142350,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "82309edee3677aaf991b210086eb4a0ba244557ec2b66095298728fe824b93ee"
+ 
+ // END rgProducerSource
+ 

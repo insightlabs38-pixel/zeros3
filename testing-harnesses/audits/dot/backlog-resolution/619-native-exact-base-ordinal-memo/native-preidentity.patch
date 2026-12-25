@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94590,6 +94590,16 @@
+ 
+ // ---- verification ---------------------------------------------------------------
+ 
++// archiveVerificationBase resolves each referenced base ordinal once in a verification.
++func archiveVerificationBase(all []*archiveFile, a *archiveFile, cache *[256]*archiveFile, n uint8) *archiveFile {
++	if b := cache[n]; b != nil {
++		return b
++	}
++	b := all[slices.IndexFunc(all, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == a.hdr.Bases[n-1] })]
++	cache[n] = b
++	return b
++}
++
+ // verifyArchives reads every byte of the archives, which must include their bases: every member against the index,
+ // every record against its digest, every external record in its base. Then it plans each archive again from its own
+ // roots and compares: the records are exactly those the roots need, and the catalog says what the roots say.
+@@ -94628,9 +94638,10 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		var verifiedBases [256]*archiveFile // per archive; base IDs are immutable for this verification
+ 		for i := int(a.hdr.Records); i < int(a.hdr.Records+a.hdr.External); i++ {
+ 			r := a.rec(i)
+-			b := all[slices.IndexFunc(all, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == a.hdr.Bases[r[37]-1] })]
++			b := archiveVerificationBase(all, a, &verifiedBases, r[37])
+ 			if k, ok := b.find((*[32]byte)(r)); !ok || b.recLen(k) != a.recLen(i) {
+ 				return nil, archErr("%s: external record %x is not in its base", a.name, r[:32])
+ 			}

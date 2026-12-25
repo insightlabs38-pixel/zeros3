@@ -1,0 +1,19 @@
+=== RUN   TestBacklogArchiveIndexNative627
+=== RUN   TestBacklogArchiveIndexNative627/2048
+    zeros3_backlog_archiveindex627_test.go:121: actual_snapshot round=0 entries=2049
+    zeros3_backlog_archiveindex627_test.go:121: actual_snapshot round=1 entries=2049
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=0 round=0 allocation=11176 allocs=17 cpu=108µs wall=102.615µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=1 round=0 allocation=11176 allocs=17 cpu=205µs wall=181.875µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=1 round=1 allocation=5880 allocs=11 cpu=128µs wall=126.23µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=0 round=1 allocation=11176 allocs=17 cpu=169µs wall=166.902µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=0 round=2 allocation=11176 allocs=17 cpu=113µs wall=113.021µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=stock.tar rows=12 index_bytes=864 archive_bytes=20812288 arm=1 round=2 allocation=11176 allocs=17 cpu=119µs wall=115.975µs
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=0 round=0 allocation=768552 allocs=26 cpu=2.78ms wall=2.770865ms
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=1 round=0 allocation=653896 allocs=27 cpu=3.174ms wall=2.775201ms
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=1 round=1 allocation=648600 allocs=21 cpu=2.318ms wall=2.307464ms
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=0 round=1 allocation=763256 allocs=20 cpu=2.259ms wall=2.249276ms
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=0 round=2 allocation=768552 allocs=26 cpu=3.046ms wall=2.763794ms
+    zeros3_backlog_archiveindex627_test.go:272: native_index n=2048 path=reblocked.tar rows=2547 index_bytes=183384 archive_bytes=24957952 arm=1 round=2 allocation=653896 allocs=27 cpu=3.13ms wall=3.113943ms
+--- PASS: TestBacklogArchiveIndexNative627 (7.29s)
+    --- PASS: TestBacklogArchiveIndexNative627/2048 (7.29s)
+PASS

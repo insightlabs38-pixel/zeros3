@@ -1,0 +1,25 @@
+=== RUN   TestBacklogArchiveAggregateCache629
+    zeros3_backlog_archivecache629_test.go:198: native archive inventory archives=8 actual_logical_bytes=114738021 accessible_content_blocks=25
+=== RUN   TestBacklogArchiveAggregateCache629/broad
+    zeros3_backlog_archivecache629_test.go:260: native actual mode=broad requests=100 hits=75 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=broad budget=16777216 hits=0 misses=100 decoded=335200440 stored=57294008 peak_raw_cache=16743402
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=broad budget=33554432 hits=0 misses=100 decoded=335200440 stored=57294008 peak_raw_cache=33202978
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=broad budget=67108864 hits=0 misses=100 decoded=335200440 stored=57294008 peak_raw_cache=67056708
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=broad budget=134217728 hits=75 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+=== RUN   TestBacklogArchiveAggregateCache629/hot-shift
+    zeros3_backlog_archivecache629_test.go:260: native actual mode=hot-shift requests=121 hits=96 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=hot-shift budget=16777216 hits=0 misses=121 decoded=403693854 stored=69092596 peak_raw_cache=16577038
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=hot-shift budget=33554432 hits=84 misses=37 decoded=127050618 stored=21680320 peak_raw_cache=33069902
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=hot-shift budget=67108864 hits=84 misses=37 decoded=127050618 stored=21680320 peak_raw_cache=67056708
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=hot-shift budget=134217728 hits=96 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+=== RUN   TestBacklogArchiveAggregateCache629/scan-then-hot
+    zeros3_backlog_archivecache629_test.go:260: native actual mode=scan-then-hot requests=156 hits=131 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=scan-then-hot budget=16777216 hits=0 misses=156 decoded=519629264 stored=88902192 peak_raw_cache=16743402
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=scan-then-hot budget=33554432 hits=49 misses=107 decoded=358254043 stored=61245031 peak_raw_cache=33202978
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=scan-then-hot budget=67108864 hits=49 misses=107 decoded=358254043 stored=61245031 peak_raw_cache=67056708
+    zeros3_backlog_archivecache629_test.go:266: modeled aggregate mode=scan-then-hot budget=134217728 hits=131 misses=25 decoded=83800110 stored=14323502 peak_raw_cache=83800110
+--- PASS: TestBacklogArchiveAggregateCache629 (7.61s)
+    --- PASS: TestBacklogArchiveAggregateCache629/broad (1.22s)
+    --- PASS: TestBacklogArchiveAggregateCache629/hot-shift (0.41s)
+    --- PASS: TestBacklogArchiveAggregateCache629/scan-then-hot (0.42s)
+PASS

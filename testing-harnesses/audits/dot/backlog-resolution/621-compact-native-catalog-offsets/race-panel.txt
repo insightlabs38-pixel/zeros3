@@ -1,0 +1,20 @@
+=== RUN   TestBacklogArchiveLineNative621
+=== RUN   TestBacklogArchiveLineNative621/2048
+    zeros3_backlog_archiveline621_test.go:120: actual_snapshot round=0 entries=2049
+    zeros3_backlog_archiveline621_test.go:120: actual_snapshot round=1 entries=2049
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=0 round=0 allocation=114688 allocs=1 cpu=11.413ms wall=7.733758ms check=968188750
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=1 round=0 allocation=19136 allocs=2 cpu=3.379ms wall=2.48972ms check=968188750
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=1 round=1 allocation=19136 allocs=2 cpu=12.894ms wall=9.071483ms check=968188750
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=0 round=1 allocation=114688 allocs=1 cpu=1.15ms wall=1.14552ms check=968188750
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=0 round=2 allocation=114688 allocs=1 cpu=895µs wall=892.217µs check=968188750
+    zeros3_backlog_archiveline621_test.go:285: line_index lines=4619 bytes=643827 arm=1 round=2 allocation=19136 allocs=2 cpu=633µs wall=609.57µs check=968188750
+    zeros3_backlog_archiveline621_test.go:220: actual_native_catalog n=2048 lines=4619 raw_bytes=643827
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=0 arm=0 bytes=20813312 allocation=67961304 allocs=187968 cpu=2.848478s wall=2.189705796s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=0 arm=1 bytes=20813312 allocation=68378560 allocs=188424 cpu=2.893515s wall=2.381101786s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=1 arm=1 bytes=20813312 allocation=68512704 allocs=188572 cpu=2.420794s wall=1.946020006s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=1 arm=0 bytes=20813312 allocation=68044592 allocs=187820 cpu=1.655463s wall=1.239662704s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=2 arm=0 bytes=20813312 allocation=68018072 allocs=188147 cpu=3.177537s wall=1.951457481s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+    zeros3_backlog_archiveline621_test.go:233: native_verify_candidate_repeat n=2048 round=2 arm=1 bytes=20813312 allocation=67921824 allocs=187784 cpu=2.621187s wall=1.89473374s archive_id=57954513ddcc41d218e93f67a6b56abed556e997d35417683a2cd21b1676ca64
+--- PASS: TestBacklogArchiveLineNative621 (19.53s)
+    --- PASS: TestBacklogArchiveLineNative621/2048 (19.53s)
+PASS

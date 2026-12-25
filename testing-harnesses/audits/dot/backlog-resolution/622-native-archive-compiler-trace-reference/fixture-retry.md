@@ -1,0 +1,1 @@
+All 20 real local CLI traces succeeded. First Go test compile failed due two unrelated fixture imports (fmt unused, time missing). Corrected only imports, retain original trace receipts without rerunning, no owner change.

@@ -1,0 +1,77 @@
+=== RUN   TestBacklogVolumeRope628
+=== RUN   TestBacklogVolumeRope628/4096-ascending
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=0 round=0 edits=4096 exact_rows=4096 leaves=0 wall=957.525µs alloc=1859392 allocs=8207
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=1 round=0 edits=4096 exact_rows=4096 leaves=0 wall=131.939µs alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=2 round=0 edits=4096 exact_rows=4096 leaves=15 wall=484.021µs alloc=854088 allocs=41
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=0 round=1 edits=4096 exact_rows=4096 leaves=0 wall=2.118108ms alloc=1859392 allocs=8207
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=1 round=1 edits=4096 exact_rows=4096 leaves=0 wall=699.867µs alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=ascending arm=2 round=1 edits=4096 exact_rows=4096 leaves=15 wall=3.110817ms alloc=854088 allocs=41
+=== RUN   TestBacklogVolumeRope628/4096-random
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=0 round=0 edits=6144 exact_rows=2296 leaves=0 wall=34.489645ms alloc=3840832 allocs=18405
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=1 round=0 edits=6144 exact_rows=2296 leaves=0 wall=9.84183ms alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=2 round=0 edits=6144 exact_rows=2296 leaves=10 wall=8.225039ms alloc=2010952 allocs=92
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=0 round=1 edits=6144 exact_rows=2296 leaves=0 wall=16.312769ms alloc=3840832 allocs=18405
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=1 round=1 edits=6144 exact_rows=2296 leaves=0 wall=9.513814ms alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=random arm=2 round=1 edits=6144 exact_rows=2296 leaves=10 wall=6.016043ms alloc=2010952 allocs=92
+=== RUN   TestBacklogVolumeRope628/4096-wide
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=0 round=0 edits=6147 exact_rows=2299 leaves=0 wall=10.489288ms alloc=3841664 allocs=18412
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=1 round=0 edits=6147 exact_rows=2299 leaves=0 wall=18.924633ms alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=2 round=0 edits=6147 exact_rows=2299 leaves=10 wall=4.813167ms alloc=2010952 allocs=92
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=0 round=1 edits=6147 exact_rows=2299 leaves=0 wall=28.81662ms alloc=3841664 allocs=18412
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=1 round=1 edits=6147 exact_rows=2299 leaves=0 wall=10.640236ms alloc=1073088 allocs=16
+    zeros3_backlog_volrope628_test.go:272: geometry n=4096 pattern=wide arm=2 round=1 edits=6147 exact_rows=2299 leaves=10 wall=17.240161ms alloc=2010952 allocs=92
+=== RUN   TestBacklogVolumeRope628/16384-ascending
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=0 round=0 edits=16384 exact_rows=16384 leaves=0 wall=4.743842ms alloc=7716672 allocs=32788
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=1 round=0 edits=16384 exact_rows=16384 leaves=0 wall=622.901µs alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=2 round=0 edits=16384 exact_rows=16384 leaves=63 wall=1.081984ms alloc=3319112 allocs=127
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=0 round=1 edits=16384 exact_rows=16384 leaves=0 wall=4.337669ms alloc=7716672 allocs=32788
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=1 round=1 edits=16384 exact_rows=16384 leaves=0 wall=1.385212ms alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=ascending arm=2 round=1 edits=16384 exact_rows=16384 leaves=63 wall=1.122144ms alloc=3319112 allocs=127
+=== RUN   TestBacklogVolumeRope628/16384-random
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=0 round=0 edits=24576 exact_rows=9220 leaves=0 wall=121.992643ms alloc=15672768 allocs=73611
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=1 round=0 edits=24576 exact_rows=9220 leaves=0 wall=135.46219ms alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=2 round=0 edits=24576 exact_rows=9220 leaves=42 wall=24.498258ms alloc=8646248 allocs=355
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=0 round=1 edits=24576 exact_rows=9220 leaves=0 wall=139.353785ms alloc=15672768 allocs=73611
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=1 round=1 edits=24576 exact_rows=9220 leaves=0 wall=150.647368ms alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=random arm=2 round=1 edits=24576 exact_rows=9220 leaves=42 wall=24.034109ms alloc=8646248 allocs=355
+=== RUN   TestBacklogVolumeRope628/16384-wide
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=0 round=0 edits=24579 exact_rows=9223 leaves=0 wall=182.544207ms alloc=15673600 allocs=73618
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=1 round=0 edits=24579 exact_rows=9223 leaves=0 wall=149.150207ms alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=2 round=0 edits=24579 exact_rows=9223 leaves=42 wall=21.664335ms alloc=8646248 allocs=355
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=0 round=1 edits=24579 exact_rows=9223 leaves=0 wall=158.768589ms alloc=15673600 allocs=73618
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=1 round=1 edits=24579 exact_rows=9223 leaves=0 wall=140.291116ms alloc=4571072 allocs=21
+    zeros3_backlog_volrope628_test.go:272: geometry n=16384 pattern=wide arm=2 round=1 edits=24579 exact_rows=9223 leaves=42 wall=18.625222ms alloc=8646248 allocs=355
+=== RUN   TestBacklogVolumeRope628/65536-ascending
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=0 round=0 edits=65536 exact_rows=65536 leaves=0 wall=26.880206ms alloc=32776000 allocs=131098
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=1 round=0 edits=65536 exact_rows=65536 leaves=0 wall=5.198459ms alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=2 round=0 edits=65536 exact_rows=65536 leaves=255 wall=11.496033ms alloc=13179592 allocs=465
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=0 round=1 edits=65536 exact_rows=65536 leaves=0 wall=24.236514ms alloc=32776000 allocs=131098
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=1 round=1 edits=65536 exact_rows=65536 leaves=0 wall=4.539614ms alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=ascending arm=2 round=1 edits=65536 exact_rows=65536 leaves=255 wall=6.601887ms alloc=13179592 allocs=465
+=== RUN   TestBacklogVolumeRope628/65536-random
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=0 round=0 edits=98304 exact_rows=36470 leaves=0 wall=8.72125472s alloc=64585024 allocs=294400
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=1 round=0 edits=98304 exact_rows=36470 leaves=0 wall=7.357536855s alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=2 round=0 edits=98304 exact_rows=36470 leaves=155 wall=226.88223ms alloc=32433560 allocs=1307
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=0 round=1 edits=98304 exact_rows=36470 leaves=0 wall=7.009870433s alloc=64585024 allocs=294400
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=1 round=1 edits=98304 exact_rows=36470 leaves=0 wall=6.44472254s alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=random arm=2 round=1 edits=98304 exact_rows=36470 leaves=155 wall=154.153476ms alloc=32433560 allocs=1307
+=== RUN   TestBacklogVolumeRope628/65536-wide
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=0 round=0 edits=98307 exact_rows=36473 leaves=0 wall=6.751935834s alloc=64585856 allocs=294407
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=1 round=0 edits=98307 exact_rows=36473 leaves=0 wall=5.868493518s alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=2 round=0 edits=98307 exact_rows=36473 leaves=155 wall=583.780169ms alloc=32433560 allocs=1307
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=0 round=1 edits=98307 exact_rows=36473 leaves=0 wall=6.515005607s alloc=64585856 allocs=294407
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=1 round=1 edits=98307 exact_rows=36473 leaves=0 wall=7.030202285s alloc=20193216 allocs=27
+    zeros3_backlog_volrope628_test.go:272: geometry n=65536 pattern=wide arm=2 round=1 edits=98307 exact_rows=36473 leaves=155 wall=170.297975ms alloc=32433560 allocs=1307
+=== NAME  TestBacklogVolumeRope628
+    zeros3_backlog_volrope628_test.go:355: actual native pending edits=8192 final_rows=2799 allocated_extents=1400 generation=2 exact_full_bytes=67108864 deep=true
+--- PASS: TestBacklogVolumeRope628 (101.61s)
+    --- PASS: TestBacklogVolumeRope628/4096-ascending (0.05s)
+    --- PASS: TestBacklogVolumeRope628/4096-random (0.86s)
+    --- PASS: TestBacklogVolumeRope628/4096-wide (0.16s)
+    --- PASS: TestBacklogVolumeRope628/16384-ascending (0.12s)
+    --- PASS: TestBacklogVolumeRope628/16384-random (1.08s)
+    --- PASS: TestBacklogVolumeRope628/16384-wide (1.92s)
+    --- PASS: TestBacklogVolumeRope628/65536-ascending (0.64s)
+    --- PASS: TestBacklogVolumeRope628/65536-random (54.63s)
+    --- PASS: TestBacklogVolumeRope628/65536-wide (42.01s)
+PASS

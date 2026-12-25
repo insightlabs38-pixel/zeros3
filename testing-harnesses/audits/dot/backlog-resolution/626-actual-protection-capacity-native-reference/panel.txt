@@ -1,0 +1,30 @@
+=== RUN   TestBacklogProtectionNative626
+    zeros3_backlog_protload626_test.go:173: real_native cohort=0 target_bytes=262144 source_bytes=2933932 actual_packs=27 actual_pack_bytes=10375847 deep=true
+    zeros3_backlog_protload626_test.go:173: real_native cohort=1 target_bytes=1048576 source_bytes=9581106 actual_packs=15 actual_pack_bytes=17055400 deep=true
+    zeros3_backlog_protload626_test.go:173: real_native cohort=2 target_bytes=4194304 source_bytes=10627663 actual_packs=5 actual_pack_bytes=18106627 deep=true
+=== RUN   TestBacklogProtectionNative626/equal
+=== RUN   TestBacklogProtectionNative626/equal/0
+    zeros3_backlog_protload626_test.go:345: actual_native profile=equal arm=0 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=10194944 min_norm=7557120 dev=926421 write_wall=183.352662ms domain_bytes=[7557120 7720960 9342976 9637888 7782400 8433664 10194944 9105408] exact_full=true
+=== RUN   TestBacklogProtectionNative626/equal/1
+    zeros3_backlog_protload626_test.go:345: actual_native profile=equal arm=1 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=8806400 min_norm=8609792 dev=70140 write_wall=239.539496ms domain_bytes=[8761344 8802304 8712192 8622080 8704000 8757248 8609792 8806400] exact_full=true
+=== RUN   TestBacklogProtectionNative626/heterogeneous
+=== RUN   TestBacklogProtectionNative626/heterogeneous/0
+    zeros3_backlog_protload626_test.go:345: actual_native profile=heterogeneous arm=0 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=10194944 min_norm=3035136 dev=2945211 write_wall=179.764133ms domain_bytes=[7557120 7720960 9342976 9637888 7782400 8433664 10194944 9105408] exact_full=true
+=== RUN   TestBacklogProtectionNative626/heterogeneous/1
+    zeros3_backlog_protload626_test.go:345: actual_native profile=heterogeneous arm=1 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=5861376 min_norm=3902123 dev=900217 write_wall=203.901515ms domain_bytes=[5836800 11489280 5861376 11706368 5861376 11476992 5836800 11706368] exact_full=true
+=== RUN   TestBacklogProtectionNative626/paired
+=== RUN   TestBacklogProtectionNative626/paired/0
+    zeros3_backlog_protload626_test.go:345: actual_native profile=paired arm=0 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=10678272 min_norm=2375680 dev=3815024 write_wall=176.635633ms domain_bytes=[9560064 7970816 9674752 7127040 10006528 7356416 10678272 7401472] exact_full=true
+=== RUN   TestBacklogProtectionNative626/paired/1
+    zeros3_backlog_protload626_test.go:345: actual_native profile=paired arm=1 packs=47 column_files=282 source_bytes=45537874 written=68966922 nominal_alloc=69742592 actual_disk=69775360 peak_norm=5865472 min_norm=3902123 dev=901046 write_wall=1.116814563s domain_bytes=[5836800 11481088 5844992 11706368 5861376 11472896 5865472 11706368] exact_full=true
+--- PASS: TestBacklogProtectionNative626 (4.87s)
+    --- PASS: TestBacklogProtectionNative626/equal (1.64s)
+        --- PASS: TestBacklogProtectionNative626/equal/0 (1.17s)
+        --- PASS: TestBacklogProtectionNative626/equal/1 (0.47s)
+    --- PASS: TestBacklogProtectionNative626/heterogeneous (0.85s)
+        --- PASS: TestBacklogProtectionNative626/heterogeneous/0 (0.43s)
+        --- PASS: TestBacklogProtectionNative626/heterogeneous/1 (0.42s)
+    --- PASS: TestBacklogProtectionNative626/paired (1.82s)
+        --- PASS: TestBacklogProtectionNative626/paired/0 (0.42s)
+        --- PASS: TestBacklogProtectionNative626/paired/1 (1.40s)
+PASS

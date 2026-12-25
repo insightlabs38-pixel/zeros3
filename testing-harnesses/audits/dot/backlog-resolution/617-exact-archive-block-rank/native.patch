@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94212,6 +94212,17 @@
+ 	return b
+ }
+ 
++// blockForMember finds the same block row through the canonical record
++// ordering instead of scanning all blocks by physical offset. openArchive
++// establishes the contiguous non-empty ranges; retain exact row binding.
++func (a *archiveFile) blockForMember(r *archiveRow) int {
++	b := a.blockOf(int(r.first))
++	if b >= len(a.blocks) || a.blocks[b] != *r {
++		return -1
++	}
++	return b
++}
++
+ // record returns a copy of record i, checked against its digest.
+ func (a *archiveFile) record(i int) ([]byte, error) {
+ 	b := a.blockOf(i)
+@@ -94610,7 +94621,10 @@
+ 		err := archiveOrdered(len(a.rows), workers, 2*workers, func(_, i int) ([]byte, error) {
+ 			r := &a.rows[i]
+ 			if r.typ == archMemberBlock {
+-				b := slices.IndexFunc(a.blocks, func(x archiveRow) bool { return x.off == r.off })
++				b := a.blockForMember(r)
++				if b < 0 {
++					return nil, archErr("%s: block member does not match its record range", a.name)
++				}
+ 				data, offs, err := a.decode(b)
+ 				for k := 0; err == nil && k < int(r.count); k++ {
+ 					if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(r.first)+k)) {
+@@ -142316,7 +142330,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "3d052d9f13a31ea2f6c4bb59a47c246d117f310d5d0df013c4cde5137f319b46"
+ 
+ // END rgProducerSource
+ 
