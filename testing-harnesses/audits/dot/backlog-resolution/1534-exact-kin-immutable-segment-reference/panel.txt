@@ -1,0 +1,24 @@
+=== RUN   TestBacklogKinSegments1534
+    zeros3_backlog_kin1534_test.go:15: kin1534 base records=120000 bytes=34053954 build_ms=569
+    zeros3_backlog_kin1534_test.go:26: kin1534 segments=1 records=120064 forward=50186764 base=34053954 tail_bytes=33519 update_build_ms=0 query_read=268822 query_pages=562 exact_scores=133
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=1 rep=0 query_ns=2463692
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=1 rep=1 query_ns=2963577
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=1 rep=2 query_ns=2637414
+    zeros3_backlog_kin1534_test.go:26: kin1534 segments=4 records=120256 forward=50267020 base=34053954 tail_bytes=134044 update_build_ms=4 query_read=362859 query_pages=592 exact_scores=134
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=4 rep=0 query_ns=3501320
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=4 rep=1 query_ns=2285032
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=4 rep=2 query_ns=2963136
+    zeros3_backlog_kin1534_test.go:26: kin1534 segments=16 records=121024 forward=50588044 base=34053954 tail_bytes=536003 update_build_ms=9 query_read=736306 query_pages=700 exact_scores=135
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=16 rep=0 query_ns=5633109
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=16 rep=1 query_ns=5402202
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=16 rep=2 query_ns=5094416
+    zeros3_backlog_kin1534_test.go:26: kin1534 segments=64 records=124096 forward=51872140 base=34053954 tail_bytes=2144432 update_build_ms=27 query_read=2230687 query_pages=1132 exact_scores=136
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=64 rep=0 query_ns=13999710
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=64 rep=1 query_ns=13502137
+    zeros3_backlog_kin1534_test.go:27: kin1534 segments=64 rep=2 query_ns=13808781
+    zeros3_backlog_kin1534_test.go:28: kin1534 rebuilt records=124096 bytes=35434046 build_ms=444 read=249720 pages=543
+    zeros3_backlog_kin1534_test.go:28: kin1534 rebuilt rep=0 query_ns=1568089
+    zeros3_backlog_kin1534_test.go:28: kin1534 rebuilt rep=1 query_ns=1687289
+    zeros3_backlog_kin1534_test.go:28: kin1534 rebuilt rep=2 query_ns=1812698
+--- PASS: TestBacklogKinSegments1534 (3.34s)
+PASS

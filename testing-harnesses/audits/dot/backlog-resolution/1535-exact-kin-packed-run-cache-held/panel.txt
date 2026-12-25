@@ -1,0 +1,33 @@
+=== RUN   TestBacklogKinPackedRunCache1535
+=== RUN   TestBacklogKinPackedRunCache1535/uniform
+    zeros3_backlog_kin1535_test.go:12: kin1535 cohort=uniform grouped=63951406 packed=53095397 read=5750612 pages=1824 scores=8
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=grouped rep=0 ns=21730680 alloc=168752
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=packed rep=0 ns=30479888 alloc=399608
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=cached rep=0 ns=25801127 alloc=324520
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=cached rep=1 ns=29232119 alloc=334312
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=packed rep=1 ns=23631802 alloc=357608
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=grouped rep=1 ns=25515126 alloc=232240
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=grouped rep=2 ns=25087023 alloc=250672
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=packed rep=2 ns=34436254 alloc=321960
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=cached rep=2 ns=29462632 alloc=361384
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=cached rep=3 ns=27665728 alloc=334312
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=packed rep=3 ns=21726062 alloc=349160
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=uniform arm=grouped rep=3 ns=23664902 alloc=185136
+=== RUN   TestBacklogKinPackedRunCache1535/clustered
+    zeros3_backlog_kin1535_test.go:12: kin1535 cohort=clustered grouped=33572725 packed=29742657 read=2996374 pages=1157 scores=128
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=grouped rep=0 ns=11520140 alloc=193232
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=packed rep=0 ns=16395852 alloc=274792
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=cached rep=0 ns=14958142 alloc=279528
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=cached rep=1 ns=16305796 alloc=245608
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=packed rep=1 ns=15313228 alloc=246760
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=grouped rep=1 ns=13710842 alloc=185040
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=grouped rep=2 ns=11754664 alloc=201424
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=packed rep=2 ns=18026876 alloc=260328
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=cached rep=2 ns=15294360 alloc=233064
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=cached rep=3 ns=17332402 alloc=246760
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=packed rep=3 ns=16686122 alloc=272616
+    zeros3_backlog_kin1535_test.go:17: kin1535 cohort=clustered arm=grouped rep=3 ns=12668202 alloc=152272
+--- PASS: TestBacklogKinPackedRunCache1535 (5.41s)
+    --- PASS: TestBacklogKinPackedRunCache1535/uniform (3.11s)
+    --- PASS: TestBacklogKinPackedRunCache1535/clustered (2.30s)
+PASS
