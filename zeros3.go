@@ -30410,6 +30410,7 @@ type Store struct {
 	volHandles    volHandleTable
 	rootHolds     rootHolds
 	ckLayouts     ckLayouts
+	owners        owners // named holders of roots (section 16zn)
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -38891,6 +38892,7 @@ type rootCommitReq struct {
 	man                  manifestV1
 	check                func(cur *objectEntry, exists bool) error
 	deleteRoot           bool
+	owner                bool       // the bucket's owner moves it, others are refused meanwhile (section 16zn)
 	op                   *operation // the delete's operation, whose identity the archived version takes
 	applied              bool
 	serial               func() error
@@ -39201,6 +39203,11 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 			if _, ok := s.buckets[r.bucket]; !ok {
 				r.err = errNoSuchBucket
 				continue
+			}
+			if !r.owner {
+				if r.err = s.ownFenced(r.bucket); r.err != nil {
+					continue
+				}
 			}
 			key := viewKey{r.bucket, r.key}
 			cur, planned := view[key]
@@ -42002,7 +42009,7 @@ func s3ErrorStatus(code string) int {
 		return http.StatusForbidden
 	case "NoSuchUpload":
 		return http.StatusNotFound
-	case "BucketNotEmpty", "OperationReceiptUnavailable":
+	case "BucketNotEmpty", "BucketAlreadyExists", "OperationReceiptUnavailable":
 		return http.StatusConflict
 	case "MethodNotAllowed":
 		return http.StatusMethodNotAllowed
@@ -42436,6 +42443,9 @@ func NewServer(store *Store, creds Credentials, region string) *Server {
 	srv := &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
 	if store != nil {
 		srv.readOnly = cmp.Or(handoffReadOnlyReason(store.root), remoteReadOnlyReason(store.root))
+		if err := store.ownReady(); err != nil { // before the first write: buckets that a crash left half moved stay closed
+			log.Printf("zeros3: reading the owners: %v", err)
+		}
 	}
 	return srv
 }
@@ -42991,6 +43001,25 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if strings.HasPrefix(rawPath, zeros3OwnerPrefix) { // one owner's view, by the path that was signed (section 16zn)
+		full := rawPath
+		if r, rawPath, err = srv.ownRoute(r, rawPath); err != nil {
+			if strings.HasPrefix(rawPath, "/_zeros3/") {
+				writeVolumeError(w, err)
+			} else {
+				writeS3Error(w, "AccessDenied", err.Error(), full)
+			}
+			return
+		}
+		if strings.HasPrefix(rawPath, "/_zeros3/") && srv.ownAdmit(w, r, rawPath) {
+			return
+		}
+	}
+	if rawPath == zeros3OwnerPath {
+		srv.handleOwner(w, r, rawQuery, check)
+		return
+	}
+
 	// The ZeroS3 delta-sync extension (section 15, M6) lives entirely under
 	// its own reserved path namespace, checked before any bucket/key
 	// parsing -- it never overloads a real S3 operation or path shape, and
@@ -43127,7 +43156,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// non-empty bucket name.
 		if rawPath == "/" || rawPath == "" {
 			if r.Method == http.MethodGet {
-				srv.handleListBuckets(w)
+				srv.handleListBuckets(w, ownScope(r))
 				return
 			}
 			writeS3Error(w, "MethodNotAllowed", "unsupported operation for this path", rawPath)
@@ -43154,6 +43183,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeS3Error(w, code, msg, rawPath)
 		}
+		return
+	}
+	if ownScope(r) != nil && srv.ownS3(w, r, bucket, key, rawPath) {
 		return
 	}
 	if strings.HasPrefix(bucket, treeBucketPrefix) && srv.handleTreeBucket(w, r, bucket, key, mpQuery, rawQuery) {
@@ -43289,8 +43321,11 @@ func (srv *Server) handleCreateBucket(w http.ResponseWriter, bucket string) {
 	fireTestHook(hookAfterAck)
 }
 
-func (srv *Server) handleListBuckets(w http.ResponseWriter) {
+func (srv *Server) handleListBuckets(w http.ResponseWriter, o *owner) {
 	buckets := srv.store.ListBuckets()
+	if o != nil {
+		buckets = slices.DeleteFunc(buckets, func(b bucketEntry) bool { return srv.store.ownHas(o, "bucket", b.name, errNoSuchBucket) != nil })
+	}
 	result := listAllMyBucketsResult{Buckets: make([]xmlBucket, len(buckets))}
 	for i, b := range buckets {
 		result.Buckets[i] = xmlBucket{Name: b.name, CreationDate: iso8601(b.createdAt)}
@@ -47309,6 +47344,9 @@ func (s *Store) createMultipartUpload(bucket, key, contentType string, metadata 
 	defer s.mu.Unlock()
 	if _, ok := s.buckets[bucket]; !ok {
 		return "", errNoSuchBucket
+	}
+	if err := s.ownFenced(bucket); err != nil {
+		return "", err
 	}
 	uploadID := newUUIDv7()
 	md := sortedMetadataKV(metadata)
@@ -83122,6 +83160,10 @@ type syncDiscoveryResponse struct {
 	TreeObjects bool `json:"tree_objects,omitempty"`
 	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
 	Pool int `json:"pool,omitempty"`
+	// Owners (DF184) is the version of requests zeros3OwnerPath answers (section 16zn). Below an owner's prefix Owner is its ID,
+	// and what is not served there is not announced.
+	Owners int    `json:"owners,omitempty"`
+	Owner  string `json:"owner,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -83799,9 +83841,14 @@ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, err
 // for negotiate and chunk-upload are irrelevant (CAS is store-wide, not
 // per-bucket -- section 4); commit carries them in its JSON body.
 func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawPath string, body []byte) {
+	o := ownScope(r)
+	if err := srv.store.ownBody(o, body); err != nil {
+		writeVolumeError(w, err)
+		return
+	}
 	switch {
 	case rawPath == zeros3SyncInfoPath && r.Method == http.MethodGet:
-		srv.handleSyncDiscovery(w)
+		srv.handleSyncDiscovery(w, o)
 	case rawPath == zeros3SyncObjectPath && r.Method == http.MethodGet:
 		srv.handleSyncDescribeObject(w, r, true)
 	case rawPath == zeros3SyncNegotiatePath && r.Method == http.MethodPost:
@@ -83823,7 +83870,7 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 	case rawPath == zeros3SnapshotCreatePath && r.Method == http.MethodPost:
 		srv.handleSnapshotCreate(w, body)
 	case rawPath == zeros3SnapshotListPath && r.Method == http.MethodGet:
-		srv.handleSnapshotList(w)
+		srv.handleSnapshotList(w, o)
 	case rawPath == zeros3SnapshotShowPath && r.Method == http.MethodGet:
 		srv.handleSnapshotShow(w, r)
 	case rawPath == zeros3SnapshotDeletePath && r.Method == http.MethodDelete:
@@ -84447,7 +84494,7 @@ func (srv *Server) handleSyncChunkDownload(w http.ResponseWriter, hexDigest, man
 // unauthenticated... no -- it still runs through srv.authenticate like
 // every other request (ServeHTTP calls that before dispatch ever reaches
 // here), so an unauthorized caller never learns even this much.
-func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	authority := srv.store.AuthorityCaps()
 	d := syncDiscoveryResponse{
 		Protocol:          zeros3SyncProtocolVersion,
@@ -84479,6 +84526,9 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
+	if d.Owners = ownerVersion; o != nil {
+		d.ownDiscovery(o.id)
+	}
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -86069,8 +86119,13 @@ func (srv *Server) handleSnapshotCreateID(w http.ResponseWriter, body []byte) {
 // UUIDv7). Per listSnapshots' own doc comment, a corrupt entry anywhere
 // in the catalog fails the whole listing rather than silently omitting
 // it.
-func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+func (srv *Server) handleSnapshotList(w http.ResponseWriter, o *owner) {
 	summaries, err := srv.store.listSnapshotSummaries()
+	if o != nil {
+		summaries = slices.DeleteFunc(summaries, func(d snapshotSummary) bool {
+			return srv.store.ownHas(o, "snapshot", d.SnapshotID, errNoSuchSnapshot) != nil
+		})
+	}
 	if err != nil {
 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
 		return
@@ -96977,6 +97032,13 @@ func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snap
 // under the same snapshotMu write lock create/list/show/read all
 // respect, so a concurrent reader can never observe a half-removed file.
 func (s *Store) deleteSnapshot(id string) error {
+	if err := s.ownNeeds(id); err != nil {
+		return err
+	}
+	return s.dropSnapshot(id)
+}
+
+func (s *Store) dropSnapshot(id string) error {
 	if !validSnapshotID(id) {
 		return fmt.Errorf("%w: %q", errInvalidSnapshot, id)
 	}
@@ -97007,6 +97069,7 @@ func (s *Store) deleteSnapshot(id string) error {
 		}
 		return err
 	}
+	s.ownGone("snapshot", id)
 	s.offloadRootsEpoch.Add(1)
 	s.snapMemoForget(id)
 	s.maintTouch()
@@ -190082,6 +190145,7 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 	if err != nil {
 		return err
 	}
+	s.ownEvent(k, id)
 	s.maintTouch()
 	fireTestHook(hookVolumeRootRenamed)
 	return syncDir(dir)
@@ -190105,6 +190169,9 @@ func (s *Store) VolumeFork(vol string, gen uint64) (*VolumeRoot, error) {
 	r := *rd.root
 	r.OriginVol, r.OriginGen, r.Origin = r.Volume, r.Gen, r.commit
 	r.Volume, r.Gen, r.ParentGen, r.Parent, r.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
+	if err := s.ownDerived("volume", vol, "volume", r.Volume); err != nil {
+		return nil, err
+	}
 	return &r, s.volPublish(&r, nil)
 }
 
@@ -190190,6 +190257,10 @@ func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) er
 	}()
 	s.offloadRootsEpoch.Add(1)
 	s.maintTouch()
+	if all {
+		s.ownEvent(k, vol)
+		s.ownGone(map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree"}[k], vol)
+	}
 	if err != nil {
 		return err
 	}
@@ -191129,11 +191200,21 @@ type VolumeWriter struct {
 
 // VolumeCreate publishes generation 1 of a new, empty volume.
 func (s *Store) VolumeCreate(size int64, g VolumeGeometry) (*VolumeRoot, error) {
+	return s.volumeCreateFor(nil, size, g)
+}
+
+// volumeCreateFor is VolumeCreate for an owner (section 16zn), if not nil.
+func (s *Store) volumeCreateFor(o *owner, size int64, g VolumeGeometry) (*VolumeRoot, error) {
 	w, err := s.volumeCreateWriter(size, g)
 	if err != nil {
 		return nil, err
 	}
 	defer w.Close()
+	if o != nil {
+		if err := s.ownClaims([]ownClaim{{o, ownKey{"volume", w.head.Volume}}}); err != nil {
+			return nil, err
+		}
+	}
 	return w.Commit()
 }
 
@@ -195553,6 +195634,8 @@ var volErrorCodes = []struct {
 	status int
 	code   string
 }{
+	{errNoSuchOwner, http.StatusNotFound, "NoSuchOwner"},
+	{errOwner, http.StatusConflict, "OwnerConflict"},
 	{errVolumeNoHandle, http.StatusNotFound, "NoSuchHandle"},
 	{errVolumeClosed, http.StatusNotFound, "NoSuchHandle"},
 	{errNoSuchVolume, http.StatusNotFound, "NoSuchVolume"},
@@ -195681,6 +195764,9 @@ func (srv *Server) handleVolume(w http.ResponseWriter, r *http.Request, rawPath,
 // volumeOp runs one operation. A nil reply without an error means that it wrote the response.
 func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery string, body []byte) (any, error) {
 	s, t := srv.store, &srv.store.volHandles
+	if err := srv.ownVolume(ownScope(r), op, rawQuery, body); err != nil {
+		return nil, err
+	}
 	query := func(allowed ...string) *volQuery { return parseVolQuery(rawQuery, allowed...) }
 	commit := func(root *VolumeRoot, seq uint64, err error) (any, error) {
 		if err != nil {
@@ -195751,6 +195837,9 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 			return nil, q.err
 		}
 		rows, err := s.volumeHeads()
+		if o := ownScope(r); o != nil {
+			rows = slices.DeleteFunc(rows, func(r *VolumeRoot) bool { return s.ownHas(o, "volume", r.Volume, errNoSuchVolume) != nil })
+		}
 		return map[string]any{"volumes": rows}, err
 	case "GET show":
 		q := query("volume", "generation")
@@ -195777,7 +195866,7 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 		if _, err := req.geo(); err != nil || req.Size <= 0 || req.Size > volMaxSize {
 			return nil, fmt.Errorf("%w: size %d, block %d, fanout %d", errVolumeArgument, req.Size, req.Block, req.Fanout)
 		}
-		return volReply(s.VolumeCreate(req.Size, req.VolumeGeometry))
+		return volReply(s.volumeCreateFor(ownScope(r), req.Size, req.VolumeGeometry))
 	case "POST open":
 		var req volOpenRequest
 		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
@@ -199028,6 +199117,9 @@ func (s *Store) FileTreeFork(id string, gen uint64) (*FileTreeRoot, error) {
 	defer rd.Close()
 	defer s.beginOp()()
 	r := rd.root.adopt()
+	if err := s.ownDerived("tree", id, "tree", r.Tree); err != nil {
+		return nil, err
+	}
 	return r, s.ftPublish(r, nil)
 }
 
@@ -199088,6 +199180,9 @@ func (s *Store) FileTreeRetain(id string, keep int) (int, error) {
 
 // FileTreeDelete removes a tree, oldest generation first, so a crash leaves the head in place.
 func (s *Store) FileTreeDelete(id string) error {
+	if isOwnerID(id) {
+		return ownErr("tree %s is the record of an owner: zeros3 owner delete", id)
+	}
 	gens, err := s.FileTreeGenerations(id)
 	if err != nil {
 		return err
@@ -199686,6 +199781,9 @@ func (s *Store) fileTreeNew() (*FileTree, error) { return s.fileTreeNewAs(newUUI
 
 // FileTreeOpen opens the tree's only writer on its head. expect, when not zero, is the generation the head must be.
 func (s *Store) FileTreeOpen(id string, expect uint64) (*FileTree, error) {
+	if isOwnerID(id) {
+		return nil, ownErr("tree %s is the record of an owner; `zeros3 owner` changes it", id)
+	}
 	return s.ftWriter(&FileTreeRoot{Tree: id}, expect)
 }
 
@@ -208065,6 +208163,10 @@ func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check p
 	err := volJSON(body, &req) // a field this build does not know would change the bytes meant
 	if err != nil || req.Version < 1 || req.Version > composeVersion || req.CutAtRanges && req.Version < 2 || req.Bucket == "" || req.Key == "" {
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a compose request names a compose_version up to %d, a bucket and a key: %v", composeVersion, err))
+		return
+	}
+	if err := srv.store.ownCompose(ownScope(r), &req); err != nil {
+		writeComposeError(w, err)
 		return
 	}
 	if req.cond, err = parsePutCondition(r); err != nil {
@@ -220007,6 +220109,9 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 	if req.Version != captureVersion || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 {
 		return nil, capErr("needs version %d, the series' and the operation's UUIDs", captureVersion)
 	}
+	if isOwnerID(req.Series) {
+		return nil, capErr("%s is the ID of an owner", req.Series)
+	}
 	if s.sharedOpen {
 		return nil, errors.New("capture: the store is open read-only")
 	}
@@ -220054,6 +220159,18 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 		return nil, err
 	}
 	rec.Created = c.at
+	var claims []ownClaim // snapshots belong to whom their buckets do
+	for i := range rec.Members {
+		if m := &rec.Members[i]; m.Kind == "snapshot" {
+			m.ID = newUUIDv7()
+			if o := s.ownerOf("bucket", m.Bucket); o != nil {
+				claims = append(claims, ownClaim{o, ownKey{"snapshot", m.ID}})
+			}
+		}
+	}
+	if err := s.ownClaims(claims); err != nil {
+		return nil, err
+	}
 
 	// From here on, what was made is removed again if the capture is not published.
 	hold := newArchivePinned()
@@ -220149,7 +220266,7 @@ func (s *Store) captureSnapshot(m *CaptureMember, c *captureCut, i int) error {
 	if err != nil {
 		return err
 	}
-	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: c.at,
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: cmp.Or(m.ID, newUUIDv7()), CreatedAt: c.at,
 		SourceBucket: m.Bucket, SourcePrefix: m.Prefix, Entries: entries}
 	frame, err := encodeSnapshotDescriptor(d)
 	if err != nil {
@@ -221213,7 +221330,11 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	switch {
 	case err != nil:
 	case r.Method == http.MethodGet && series == "":
-		res, err = s.Captures()
+		var l []*CaptureResult
+		if l, err = s.Captures(); ownScope(r) != nil {
+			l = slices.DeleteFunc(l, func(c *CaptureResult) bool { return s.ownHas(ownScope(r), "tree", c.Series, errNoSuchFileTree) != nil })
+		}
+		res = l
 	case r.Method == http.MethodGet && all:
 		res, err = s.CaptureHistory(series)
 	case r.Method == http.MethodGet:
@@ -221226,6 +221347,9 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	case r.Method == http.MethodPost:
 		var req CaptureRequest
 		if err = volJSON(body, &req); err == nil {
+			err = s.ownCapture(ownScope(r), &req)
+		}
+		if err == nil {
 			res, err = s.CaptureTake(req, release)
 		}
 	default:
@@ -226544,6 +226668,9 @@ func (s *Store) snapCatalogsHead(d snapshotDescriptorV1) bool {
 // createSnapshot captures the scope d names as it is at one moment and publishes it with publish.
 func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, data []byte) error) (snapshotSummary, error) {
 	defer s.beginOp()()
+	if err := s.ownDerived("bucket", d.SourceBucket, "snapshot", d.SnapshotID); err != nil {
+		return snapshotSummary{}, err
+	}
 	if s.writeSnapshotPages || !s.snapCatalogsHead(d) {
 		var err error
 		if d.Entries, err = s.captureSnapshotEntries(d.SourceBucket, d.SourcePrefix); err != nil {
@@ -227076,6 +227203,2181 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 }
 
 // =============================================================================
+// 16zn. Owners: named holders of roots in one store (`zeros3 owner`, DF184)
+//
+// A store holds buckets, volumes, file trees and snapshots of many projects, and nothing in it says whose they are:
+// volumes and trees have IDs only, and a prefix in a name is a habit, not a fact. An owner is that fact. It is a
+// named list of roots, kept in the store, changed only by operations that say so.
+//
+// Record. An owner is a small file tree whose ID is a UUID of version 8 that begins with ownerTag. Its head holds
+// owner.json and one file per root it owns, bucket/NAME, volume/ID, tree/ID or snapshot/ID, with JSON or empty. A
+// change costs what changed in it and appears with one commit. Files with other names are kept as they are.
+// There is no store format, feature or root kind for owners. Older builds see a tree, and do not extend what it lists.
+//
+// What belongs to an owner:
+//   - A root has one owner or none. Roots from before, and all that nobody assigned, have none. Nothing is inferred from names or content.
+//   - A bucket is meant by its name and the instant it was created: one made later under that name is another bucket.
+//     A volume, tree or snapshot is meant by its ID, all its generations included.
+//   - A snapshot of an owned bucket and a fork of an owned volume or tree get its owner, and the row is written first: a
+//     crash leaves a row without a root, which means nothing. Imports and transfers get none.
+//   - Content has no owner. Chunks are shared between all roots of the store, and live as long as any root names them.
+//
+// Requests below /_zeros3/owner/NAME (or its ID) see one owner only: its roots exist, others do not, and what is made there is the
+// owner's. The prefix is part of the signed path. ownerOps lists what is served there; all else is refused, in particular
+// whatever takes or tells digests of content. This narrows what the store's one credential reaches. It is no access control:
+// the same credential reaches everything without the prefix.
+//
+// Life. Buckets live in the store's one namespace, so an owner with buckets is attached to a store. A checkpoint records one
+// instant of all its roots, as a capture does, with a snapshot per bucket. detach makes the last checkpoint and then
+// removes the buckets: what stays are immutable roots and free names. attach publishes them again from the snapshots, with the
+// manifests they had, under the same or other names. An archive of a checkpoint's roots with the record itself is the whole owner, and
+// restores into any store as a detached one. While buckets are taken away or put back, writes to them are refused, also after a crash
+// until the same command, or attach, finishes.
+//
+//	GET  /_zeros3/v1/owner[?owner=]     all owners, or one with its roots; below an owner's prefix that one
+//	POST /_zeros3/v1/owner              OwnerRequest
+// =============================================================================
+
+const (
+	zeros3OwnerPath   = "/_zeros3/v1/owner"
+	zeros3OwnerPrefix = "/_zeros3/owner/"
+	ownerTag          = "7a336f77" // "z3ow"
+	ownerFormat       = "zeros3-owner"
+	ownerVersion      = 1
+	ownerFile         = "owner.json"
+	ownerKeep         = 8 // generations of a record
+	ownerBatch        = 4096
+
+	ownerAttached  = "attached"
+	ownerDetached  = "detached"
+	ownerDetaching = "detaching"
+	ownerAttaching = "attaching"
+	ownerDeleting  = "deleting"
+)
+
+var (
+	errNoSuchOwner  = errors.New("no such owner")
+	errOwner        = errors.New("owner")
+	ownerKinds      = []string{"bucket", "volume", "tree", "snapshot"}
+	errOwnerSame    = errors.New("the object is there already")
+	errOwnerChanged = errors.New("an object changed after the checkpoint")
+)
+
+const hookOwnerStep = "owner-step"
+
+func ownErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errOwner}, a...)...)
+}
+
+func isOwnerID(id string) bool {
+	return validSnapshotUUID(id) && strings.HasPrefix(id, ownerTag) && id[14] == '8'
+}
+
+func newOwnerID() string {
+	b := []byte(ownerTag + uuid.New().String()[8:])
+	b[14] = '8'
+	return string(b)
+}
+
+// OwnerRecord is owner.json.
+type OwnerRecord struct {
+	Format     string     `json:"format"`
+	Version    int        `json:"version"`
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Note       string     `json:"note,omitempty"`
+	Created    time.Time  `json:"created"`
+	State      string     `json:"state"`
+	Store      string     `json:"store"` // whose namespace has the buckets; in any other store the owner is detached
+	Checkpoint *time.Time `json:"checkpoint,omitempty"`
+}
+
+// ownRow is what a record says of a root. Generation, Commitment, Snapshot and Objects are of the last checkpoint.
+type ownRow struct {
+	Label      string     `json:"label,omitempty"`
+	Created    *time.Time `json:"created,omitempty"` // of a bucket
+	Snapshot   string     `json:"snapshot,omitempty"`
+	Generation uint64     `json:"generation,omitempty"`
+	Commitment string     `json:"commitment,omitempty"`
+	Objects    int64      `json:"objects,omitempty"`
+	State      bool       `json:"checkpoint,omitempty"` // a snapshot that a checkpoint made
+}
+
+type ownKey struct{ kind, id string }
+
+func (k ownKey) String() string { return k.kind + ":" + k.id }
+
+func (k ownKey) path() string { return k.kind + "/" + url.PathEscape(k.id) }
+
+// index is how a row is found: a bucket by name and creation.
+func (k ownKey) index(r *ownRow) ownKey {
+	if k.kind == "bucket" && r.Created != nil {
+		k.id += "\x00" + r.Created.UTC().Format(time.RFC3339Nano)
+	}
+	return k
+}
+
+func parseOwnKey(x string) (k ownKey, err error) {
+	kind, id, _ := strings.Cut(x, ":")
+	if kind == "bucket" && id != "" && id != "." && id != ".." || slices.Contains(ownerKinds[1:], kind) && validSnapshotUUID(id) && !isOwnerID(id) {
+		return ownKey{kind, id}, nil
+	}
+	return k, fmt.Errorf("%w: %q is not bucket:NAME, volume:UUID, tree:UUID or snapshot:UUID", errVolumeArgument, x)
+}
+
+// owner is a loaded record. rec and rows are replaced or changed under owners.idx.
+type owner struct {
+	id     string // never changes
+	rec    OwnerRecord
+	gen    uint64
+	commit [32]byte
+	rows   map[ownKey]*ownRow
+}
+
+// owners is the store's index of them. It is read on first use, and again when a record was published or removed other
+// than by ownCommit (an import, a transfer).
+type owners struct {
+	mu     sync.Mutex   // one change at a time
+	idx    sync.RWMutex // the fields below
+	loaded bool
+	byID   map[string]*owner
+	by     map[ownKey]*owner // by ownKey.index; nil: more than one owner claims it
+	bad    map[string]error  // records that cannot be read
+	gone   map[ownKey]bool   // roots that were removed; the next commits drop their rows
+
+	events, mine atomic.Int64    // publications of records, and those of ownCommit
+	fence        map[string]bool // buckets on their way in or out; under Store.commitMu
+}
+
+// ownEvent notes that a tree got a generation, or was removed.
+func (s *Store) ownEvent(k *rootKind, id string) {
+	if k == fileTreeKind && isOwnerID(id) {
+		s.owners.events.Add(1)
+	}
+}
+
+func (s *Store) ownReady() error {
+	w := &s.owners
+	w.idx.RLock()
+	ok := w.loaded && w.events.Load() == w.mine.Load()
+	w.idx.RUnlock()
+	if ok {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return s.ownLoad()
+}
+
+// ownLoad reads the records that changed. w.mu is held.
+func (s *Store) ownLoad() error {
+	w := &s.owners
+	seen := w.events.Load()
+	if w.loaded && seen == w.mine.Load() {
+		return nil
+	}
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return err
+	}
+	byID, by, bad := map[string]*owner{}, map[ownKey]*owner{}, map[string]error{}
+	for _, id := range ids {
+		if !isOwnerID(id) {
+			continue
+		}
+		o, err := s.ownRead(id, w.byID[id])
+		if errors.Is(err, errNoSuchFileTree) {
+			continue
+		} else if err != nil {
+			bad[id] = err
+			continue
+		}
+		byID[id] = o
+		for k, r := range o.rows {
+			if x := k.index(r); by[x] != nil {
+				by[x] = nil
+			} else if _, twice := by[x]; !twice {
+				by[x] = o
+			}
+		}
+	}
+	w.idx.Lock()
+	w.byID, w.by, w.bad, w.gone, w.loaded = byID, by, bad, map[ownKey]bool{}, true
+	w.mine.Store(seen)
+	w.idx.Unlock()
+	for _, o := range byID {
+		if s.ownHere(o) && (o.rec.State == ownerDetaching || o.rec.State == ownerAttaching || o.rec.State == ownerDeleting) {
+			s.ownFence(o, true)
+		}
+	}
+	return nil
+}
+
+// ownRead reads a record's head; have is what was read before, if anything.
+func (s *Store) ownRead(id string, have *owner) (*owner, error) {
+	rd, err := s.FileTreeOpenReader(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	if have != nil && have.commit == rd.root.commit {
+		return have, nil
+	}
+	read := func(path string, v any) error {
+		f, err := rd.Open(path)
+		if err != nil || f.Info.Size == 0 {
+			return err
+		}
+		if f.Info.Size > 64<<10 {
+			return fmt.Errorf("%s is too large", path)
+		}
+		b := make([]byte, f.Info.Size)
+		if _, err = f.ReadAt(b, 0); err != nil && err != io.EOF {
+			return err
+		}
+		return json.Unmarshal(b, v)
+	}
+	o := &owner{id: id, gen: rd.root.Gen, commit: rd.root.commit, rows: map[ownKey]*ownRow{}}
+	if err := read(ownerFile, &o.rec); err != nil {
+		return nil, fmt.Errorf("owner %s: %w", id, err)
+	}
+	if o.rec.Format != ownerFormat || o.rec.ID != id || o.rec.Version != ownerVersion {
+		return nil, fmt.Errorf("owner %s: not a record of version %d", id, ownerVersion)
+	}
+	for _, kind := range ownerKinds {
+		l, err := rd.ReadDir(kind)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		} else if err != nil {
+			return nil, fmt.Errorf("owner %s: %w", id, err)
+		}
+		for _, f := range l {
+			name := path.Base(f.Path)
+			root, err := url.PathUnescape(name)
+			row := &ownRow{}
+			if err == nil && f.Size > 0 {
+				err = read(kind+"/"+name, row)
+			}
+			if err == nil && (kind == "bucket") != (row.Created != nil) {
+				err = errors.New("incomplete")
+			}
+			if err != nil {
+				return nil, fmt.Errorf("owner %s: %s/%s: %w", id, kind, name, err)
+			}
+			o.rows[ownKey{kind, root}] = row
+		}
+	}
+	return o, nil
+}
+
+// ownCommit publishes a change of a record: rec if not nil, and rows (nil: dropped). w.mu is held.
+func (s *Store) ownCommit(o *owner, rec *OwnerRecord, set map[ownKey]*ownRow) (err error) {
+	w := &s.owners
+	set = maps.Clone(set)
+	if set == nil {
+		set = map[ownKey]*ownRow{}
+	}
+	w.idx.RLock()
+	for k := range w.gone {
+		if _, asked := set[k]; !asked && o.rows[k] != nil {
+			set[k] = nil
+		}
+	}
+	w.idx.RUnlock()
+	var t *FileTree
+	if o.gen == 0 {
+		t, err = s.fileTreeNewAs(o.rec.ID)
+	} else {
+		t, err = s.ftWriter(&FileTreeRoot{Tree: o.rec.ID}, o.gen)
+	}
+	if err != nil {
+		return err
+	}
+	defer t.Close()
+	put := func(path string, v any) error {
+		f, err := t.OpenFile(path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+		if err != nil {
+			return err
+		}
+		b, err := json.Marshal(v)
+		if err == nil && string(b) != "{}" {
+			_, err = f.WriteAt(b, 0)
+		}
+		return errors.Join(err, f.Close())
+	}
+	if rec != nil {
+		if err := put(ownerFile, rec); err != nil {
+			return err
+		}
+	}
+	made := map[string]bool{}
+	for k, r := range set {
+		if r == nil {
+			if o.rows[k] != nil {
+				err = t.Remove(k.path())
+			}
+		} else {
+			if !made[k.kind] {
+				made[k.kind], err = true, t.MkdirAll(k.kind, 0o755)
+			}
+			if err == nil {
+				err = put(k.path(), r)
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("owner %s: %s: %w", o.rec.Name, k, err)
+		}
+	}
+	root, err := t.Commit()
+	if err != nil {
+		w.idx.Lock()
+		w.loaded = false // it may be published
+		w.idx.Unlock()
+		return err
+	}
+	w.idx.Lock()
+	if root.Gen != o.gen {
+		w.mine.Add(1)
+	}
+	o.gen, o.commit = root.Gen, root.commit
+	if rec != nil {
+		o.rec = *rec
+	}
+	w.byID[o.rec.ID] = o
+	for k, r := range set {
+		if was := o.rows[k]; was != nil && w.by[k.index(was)] == o {
+			delete(w.by, k.index(was))
+		}
+		if delete(o.rows, k); r != nil {
+			o.rows[k], w.by[k.index(r)] = r, o
+		} else {
+			delete(w.gone, k)
+		}
+	}
+	w.idx.Unlock()
+	if root.Gen%ownerKeep == 0 {
+		_, err = s.FileTreeRetain(o.rec.ID, ownerKeep)
+	}
+	return err
+}
+
+func (s *Store) ownHere(o *owner) bool { return o.rec.Store == s.formatSnapshot().StoreID }
+
+// ownState is the owner's state in this store.
+func (s *Store) ownState(o *owner) string {
+	if !s.ownHere(o) {
+		return ownerDetached
+	}
+	return o.rec.State
+}
+
+// ownFind returns the owner with that name or ID.
+func (s *Store) ownFind(x string) (*owner, error) {
+	if err := s.ownReady(); err != nil {
+		return nil, err
+	}
+	return s.ownPick(x)
+}
+
+func (s *Store) ownPick(x string) (*owner, error) {
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	if o := w.byID[x]; o != nil {
+		return o, nil
+	}
+	if err := w.bad[x]; err != nil {
+		return nil, err
+	}
+	for _, o := range w.byID {
+		if o.rec.Name == x {
+			return o, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: %q", errNoSuchOwner, x)
+}
+
+// ownBucket is a live bucket's key in the index.
+func (s *Store) ownBucket(name string) (ownKey, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := s.buckets[name]
+	if b == nil {
+		return ownKey{}, false
+	}
+	return ownKey{"bucket", name}.index(&ownRow{Created: &b.createdAt}), true
+}
+
+// ownerOf returns the owner of a root, nil if it has none. The caller holds none of the store's locks.
+func (s *Store) ownerOf(kind, id string) *owner {
+	if err := s.ownReady(); err != nil {
+		return nil
+	}
+	w := &s.owners
+	w.idx.RLock()
+	some := len(w.by) > 0
+	w.idx.RUnlock()
+	if !some {
+		return nil
+	}
+	k := ownKey{kind, id}
+	if kind == "bucket" {
+		ok := false
+		if k, ok = s.ownBucket(id); !ok {
+			return nil
+		}
+	}
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	return w.by[k]
+}
+
+type ownClaim struct {
+	o   *owner
+	key ownKey
+}
+
+// ownClaims writes rows for roots that are about to be made.
+func (s *Store) ownClaims(l []ownClaim) error {
+	if len(l) == 0 {
+		return nil
+	}
+	w := &s.owners
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := s.ownLoad(); err != nil {
+		return err
+	}
+	sets := map[string]map[ownKey]*ownRow{}
+	for _, c := range l {
+		if _, taken := w.by[c.key]; taken {
+			return ownErr("%s has an owner already", c.key)
+		}
+		id := c.o.id
+		if sets[id] == nil {
+			sets[id] = map[ownKey]*ownRow{}
+		}
+		sets[id][c.key] = &ownRow{}
+	}
+	for id, set := range sets {
+		o := w.byID[id]
+		if o == nil {
+			return fmt.Errorf("%w: it was deleted", errNoSuchOwner)
+		}
+		if o.rec.State == ownerDeleting && s.ownHere(o) {
+			return ownErr("%s is being deleted", o.rec.Name)
+		}
+		if err := s.ownCommit(o, nil, set); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ownDerived gives a root that is made from another one the same owner, if that has one.
+func (s *Store) ownDerived(fromKind, from, kind, id string) error {
+	if o := s.ownerOf(fromKind, from); o != nil {
+		return s.ownClaims([]ownClaim{{o, ownKey{kind, id}}})
+	}
+	return nil
+}
+
+// ownGone notes that a root was removed. IDs are not used twice, so its row does no harm until it goes.
+func (s *Store) ownGone(kind, id string) {
+	w := &s.owners
+	w.idx.Lock()
+	if w.by[ownKey{kind, id}] != nil {
+		w.gone[ownKey{kind, id}] = true
+	}
+	w.idx.Unlock()
+}
+
+// ownNeeds reports that a detached owner has its bucket's content only in this snapshot.
+func (s *Store) ownNeeds(snap string) error {
+	o := s.ownerOf("snapshot", snap)
+	if o == nil {
+		return nil
+	}
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	if st := s.ownState(o); st == ownerAttached || st == ownerDeleting {
+		return nil
+	}
+	for k, r := range o.rows {
+		if k.kind == "bucket" && r.Snapshot == snap {
+			return fmt.Errorf("%w: it is bucket %s of the detached owner %s", errSnapshotBusy, k.id, o.rec.Name)
+		}
+	}
+	return nil
+}
+
+// ownRows returns the owner's rows of a kind ("": all), in order.
+func (s *Store) ownRows(o *owner, kind string) (keys []ownKey, rows map[ownKey]*ownRow) {
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	rows = map[ownKey]*ownRow{}
+	for k, r := range o.rows {
+		if kind == "" || k.kind == kind {
+			c := *r
+			keys, rows[k] = append(keys, k), &c
+		}
+	}
+	slices.SortFunc(keys, func(a, b ownKey) int {
+		return cmp.Or(cmp.Compare(slices.Index(ownerKinds, a.kind), slices.Index(ownerKinds, b.kind)), strings.Compare(a.id, b.id))
+	})
+	return keys, rows
+}
+
+// ownLive reports whether the root that a row means is in the store.
+func (s *Store) ownLive(k ownKey, r *ownRow) bool {
+	switch k.kind {
+	case "bucket":
+		x, ok := s.ownBucket(k.id)
+		return ok && x == k.index(r)
+	case "snapshot":
+		if s.bundles != nil {
+			return s.bundles.snaps[k.id] != nil
+		}
+		_, err := os.Lstat(s.snapshotPath(k.id))
+		return err == nil
+	}
+	g, err := s.rootGenerations(ownRootKind(k.kind), k.id)
+	return err == nil && len(g) > 0
+}
+
+func ownRootKind(kind string) *rootKind {
+	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[kind]
+}
+
+// ---- operations -------------------------------------------------------------------
+
+// OwnerRequest is one operation: create, rename, adopt, release, checkpoint, detach, attach or delete.
+type OwnerRequest struct {
+	Version int    `json:"version"`
+	Op      string `json:"op"`
+	Owner   string `json:"owner,omitempty"` // name or ID; for create the ID that the new one gets
+	Name    string `json:"name,omitempty"`
+	Note    string `json:"note,omitempty"`
+	// Roots are KIND:ID, for adopt also KIND:ID=LABEL. From is the owner they are taken from, if they have one. Snapshots: with
+	// each bucket also the snapshots of it that have no owner.
+	Roots     []string `json:"roots,omitempty"`
+	From      string   `json:"from,omitempty"`
+	Snapshots bool     `json:"with_snapshots,omitempty"`
+	// DropHistory and AbortUploads let detach remove what a checkpoint does not hold.
+	DropHistory  bool `json:"drop_history,omitempty"`
+	AbortUploads bool `json:"abort_uploads,omitempty"`
+	// Rename gives buckets other names as they are attached.
+	Rename map[string]string `json:"rename,omitempty"`
+	Plan   bool              `json:"plan,omitempty"` // delete: only say what would go, and what is in the way
+}
+
+// OwnerRoot is a root as an owner's report lists it.
+type OwnerRoot struct {
+	Root       string     `json:"root"`
+	Label      string     `json:"label,omitempty"`
+	Missing    bool       `json:"missing,omitempty"` // the record names it, the store does not have it
+	Created    *time.Time `json:"created,omitempty"`
+	Head       uint64     `json:"head,omitempty"`
+	Count      int        `json:"generations,omitempty"`
+	Objects    int64      `json:"objects,omitempty"`
+	Uploads    int        `json:"uploads,omitempty"`
+	Source     string     `json:"source,omitempty"` // of a snapshot
+	Bytes      int64      `json:"logical_bytes,omitempty"`
+	Snapshot   string     `json:"snapshot,omitempty"` // of a bucket, at the last checkpoint
+	Checkpoint bool       `json:"checkpoint,omitempty"`
+}
+
+// OwnerReport describes an owner.
+type OwnerReport struct {
+	ID         string         `json:"id"`
+	Name       string         `json:"name"`
+	Note       string         `json:"note,omitempty"`
+	State      string         `json:"state"`
+	Created    time.Time      `json:"created"`
+	Checkpoint *time.Time     `json:"checkpoint,omitempty"`
+	Generation uint64         `json:"generation"`
+	Commitment string         `json:"commitment"`
+	Counts     map[string]int `json:"counts"`
+	Roots      []OwnerRoot    `json:"roots,omitempty"`
+	// Blockers are why delete refuses.
+	Blockers []string `json:"blockers,omitempty"`
+	// Archive names the generations and snapshots that together are the owner, for an archive.
+	Archive []string `json:"archive,omitempty"`
+}
+
+// OwnerList is every owner, and how much has none.
+type OwnerList struct {
+	Owners  []*OwnerReport    `json:"owners"`
+	Damaged map[string]string `json:"damaged,omitempty"`
+	Unowned []string          `json:"unowned,omitempty"`
+	Count   map[string]int    `json:"unowned_counts"`
+}
+
+func (s *Store) ownReport(o *owner) *OwnerReport {
+	keys, _ := s.ownRows(o, "")
+	w := &s.owners
+	w.idx.RLock()
+	defer w.idx.RUnlock()
+	r := &OwnerReport{ID: o.rec.ID, Name: o.rec.Name, Note: o.rec.Note, State: s.ownState(o), Created: o.rec.Created, Checkpoint: o.rec.Checkpoint,
+		Generation: o.gen, Commitment: hex.EncodeToString(o.commit[:]), Counts: map[string]int{}}
+	for _, k := range keys {
+		r.Counts[k.kind]++
+	}
+	return r
+}
+
+// Owners lists the owners by name. unowned also names every root without one.
+func (s *Store) Owners(unowned bool) (*OwnerList, error) {
+	if err := s.ownReady(); err != nil {
+		return nil, err
+	}
+	w := &s.owners
+	w.idx.RLock()
+	all := slices.Collect(maps.Values(w.byID))
+	l := &OwnerList{Owners: []*OwnerReport{}, Count: map[string]int{}}
+	for id, err := range w.bad {
+		if l.Damaged == nil {
+			l.Damaged = map[string]string{}
+		}
+		l.Damaged[id] = err.Error()
+	}
+	w.idx.RUnlock()
+	for _, o := range all {
+		l.Owners = append(l.Owners, s.ownReport(o))
+	}
+	slices.SortFunc(l.Owners, func(a, b *OwnerReport) int {
+		return cmp.Or(strings.Compare(a.Name, b.Name), strings.Compare(a.ID, b.ID))
+	})
+	var free []ownKey
+	for _, b := range s.ListBuckets() {
+		free = append(free, ownKey{"bucket", b.name})
+	}
+	for _, kind := range ownerKinds[1:3] {
+		ids, err := s.rootIDs(ownRootKind(kind))
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			if !isOwnerID(id) {
+				free = append(free, ownKey{kind, id})
+			}
+		}
+	}
+	snaps, err := s.ownSnapshotIDs()
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range snaps {
+		free = append(free, ownKey{"snapshot", id})
+	}
+	for _, k := range free {
+		if s.ownerOf(k.kind, k.id) == nil {
+			if l.Count[k.kind]++; unowned {
+				l.Unowned = append(l.Unowned, k.String())
+			}
+		}
+	}
+	return l, nil
+}
+
+// ownSnapshotIDs lists the snapshots without reading them.
+func (s *Store) ownSnapshotIDs() (out []string, err error) {
+	if s.bundles != nil {
+		return s.archiveSnapshotIDs()
+	}
+	ents, err := os.ReadDir(filepath.Join(s.root, "snapshots"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	for _, e := range ents {
+		if id, ok := strings.CutSuffix(e.Name(), ".snap"); ok && validSnapshotID(id) {
+			out = append(out, id)
+		}
+	}
+	return out, err
+}
+
+// OwnerShow describes an owner and each of its roots.
+func (s *Store) OwnerShow(x string) (*OwnerReport, error) {
+	o, err := s.ownFind(x)
+	if err != nil {
+		return nil, err
+	}
+	r := s.ownReport(o)
+	keys, rows := s.ownRows(o, "")
+	uploads := map[string]int{}
+	for _, u := range s.reachableUploads() {
+		uploads[u]++
+	}
+	for _, k := range keys {
+		row := rows[k]
+		x := OwnerRoot{Root: k.String(), Label: row.Label, Created: row.Created, Snapshot: row.Snapshot, Checkpoint: row.State}
+		if !s.ownLive(k, row) {
+			x.Missing, x.Objects = true, row.Objects
+			r.Roots = append(r.Roots, x)
+			continue
+		}
+		switch k.kind {
+		case "bucket":
+			s.mu.Lock()
+			if b := s.buckets[k.id]; b != nil {
+				x.Objects = int64(b.count)
+			}
+			s.mu.Unlock()
+			x.Uploads = uploads[k.id]
+		case "snapshot":
+			d, err := s.readSnapshotSummary(k.id)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", k, err)
+			}
+			x.Created, x.Objects, x.Bytes, x.Source = &d.CreatedAt, int64(d.ObjectCount), d.LogicalBytes, strings.TrimSuffix(d.SourceBucket+"/"+d.SourcePrefix, "/")
+		default:
+			gens, err := s.rootGenerations(ownRootKind(k.kind), k.id)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", k, err)
+			}
+			h, err := s.typedRoot(ownRootKind(k.kind), k.id, 0)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", k, err)
+			}
+			if x.Count, x.Head = len(gens), h.gen; h.vol != nil {
+				x.Created, x.Bytes = &h.vol.Created, h.vol.Size
+			} else {
+				x.Created, x.Bytes = &h.tree.Created, h.tree.Counts.Bytes
+			}
+		}
+		r.Roots = append(r.Roots, x)
+	}
+	return r, nil
+}
+
+// reachableUploads names the bucket of every open multipart upload.
+func (s *Store) reachableUploads() (out []string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.uploads {
+		out = append(out, u.bucket)
+	}
+	return out
+}
+
+// OwnerDo runs one operation.
+func (s *Store) OwnerDo(q OwnerRequest) (*OwnerReport, error) {
+	if q.Version != ownerVersion {
+		return nil, fmt.Errorf("%w: owner requests have version %d", errVolumeArgument, ownerVersion)
+	}
+	if s.sharedOpen {
+		return nil, errors.New("owner: the store is open read-only")
+	}
+	w := &s.owners
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	defer s.beginOp()()
+	if err := s.ownLoad(); err != nil {
+		return nil, err
+	}
+	if q.Op == "create" {
+		return s.ownCreate(q)
+	}
+	o, err := s.ownPick(q.Owner)
+	if err != nil {
+		return nil, err
+	}
+	state := s.ownState(o)
+	want := func(ok ...string) error {
+		if !slices.Contains(ok, state) {
+			return ownErr("%s is %s, and %s needs it %s", o.rec.Name, state, q.Op, strings.Join(ok, " or "))
+		}
+		return nil
+	}
+	switch q.Op {
+	case "rename":
+		if err = s.ownNameFree(q.Name); err == nil {
+			rec := o.rec
+			rec.Name = q.Name
+			err = s.ownCommit(o, &rec, nil)
+		}
+	case "adopt":
+		if err = want(ownerAttached); err == nil {
+			err = s.ownAdopt(o, q)
+		}
+	case "release":
+		if err = want(ownerAttached); err == nil {
+			err = s.ownRelease(o, q.Roots)
+		}
+	case "checkpoint":
+		if err = want(ownerAttached); err == nil {
+			err = s.ownCheckpoint(o, ownerAttached)
+		}
+		if err != nil {
+			return nil, err
+		}
+		r := s.ownReport(o)
+		r.Archive, err = s.ownArchive(o)
+		return r, err
+	case "detach":
+		if err = want(ownerAttached, ownerDetaching); err == nil {
+			err = s.ownDetach(o, q)
+		}
+	case "attach":
+		if err = want(ownerDetached, ownerDetaching, ownerAttaching); err == nil {
+			err = s.ownAttach(o, q.Rename)
+		}
+	case "delete":
+		return s.ownDelete(o, q.Plan)
+	default:
+		err = fmt.Errorf("%w: unknown owner operation %q", errVolumeArgument, q.Op)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return s.ownReport(o), nil
+}
+
+func (s *Store) ownNameFree(name string) error {
+	if !validBuildJob(name) || validSnapshotUUID(name) {
+		return fmt.Errorf("%w: an owner's name is 1 to 64 letters, digits, '.', '_' or '-', and no UUID", errVolumeArgument)
+	}
+	if o, err := s.ownPick(name); err == nil {
+		return ownErr("%s is the name of %s", name, o.rec.ID)
+	}
+	return nil
+}
+
+func (s *Store) ownCreate(q OwnerRequest) (*OwnerReport, error) {
+	id := cmp.Or(q.Owner, newOwnerID())
+	if !isOwnerID(id) || len(q.Note) > 4096 {
+		return nil, fmt.Errorf("%w: %q is no owner's ID, or the note is longer than 4096 bytes", errVolumeArgument, id)
+	}
+	if o, err := s.ownPick(id); err == nil && o.rec.Name == q.Name {
+		return s.ownReport(o), nil // the same request again
+	} else if err == nil || !errors.Is(err, errNoSuchOwner) {
+		return nil, ownErr("%s exists", id)
+	}
+	if err := s.ownNameFree(q.Name); err != nil {
+		return nil, err
+	}
+	o := &owner{id: id, rows: map[ownKey]*ownRow{}, rec: OwnerRecord{Format: ownerFormat, Version: ownerVersion, ID: id, Name: q.Name, Note: q.Note, Created: time.Now().UTC(),
+		State: ownerAttached, Store: s.formatSnapshot().StoreID}}
+	if err := s.ownCommit(o, &o.rec, nil); err != nil {
+		return nil, err
+	}
+	return s.ownReport(o), nil
+}
+
+func (s *Store) ownAdopt(o *owner, q OwnerRequest) error {
+	var from *owner
+	if q.From != "" {
+		var err error
+		if from, err = s.ownPick(q.From); err != nil {
+			return err
+		}
+		if st := s.ownState(from); from == o || st != ownerAttached {
+			return ownErr("%s is the owner itself or %s", from.rec.Name, st)
+		}
+	}
+	set, drop := map[ownKey]*ownRow{}, map[ownKey]*ownRow{}
+	add := func(k ownKey, label string) error {
+		row, x := &ownRow{Label: label}, k
+		if k.kind == "bucket" {
+			s.mu.Lock()
+			b := s.buckets[k.id]
+			s.mu.Unlock()
+			if b == nil {
+				return fmt.Errorf("%w: %s", errNoSuchBucket, k.id)
+			}
+			at := b.createdAt
+			row.Created = &at
+			x = k.index(row)
+		} else if !s.ownLive(k, row) {
+			return ownErr("the store has no %s", k)
+		}
+		was, claimed := s.owners.by[x]
+		switch {
+		case claimed && was == nil:
+			return ownErr("%s is in the records of more than one owner: release it from them", k)
+		case was == o:
+			old := *o.rows[k]
+			old.Label = cmp.Or(label, old.Label)
+			row = &old
+		case was != nil && was != from:
+			return ownErr("%s belongs to %s", k, was.rec.Name)
+		case was != nil:
+			if label == "" {
+				row.Label = was.rows[k].Label
+			}
+			drop[k] = nil
+		}
+		set[k] = row
+		return nil
+	}
+	for _, x := range q.Roots {
+		name, label, _ := strings.Cut(x, "=")
+		k, err := parseOwnKey(name)
+		if err == nil && len(label) > 256 {
+			err = fmt.Errorf("%w: the label is too long", errVolumeArgument)
+		}
+		if err == nil {
+			err = add(k, label)
+		}
+		if err != nil {
+			return err
+		}
+		if k.kind != "bucket" || !q.Snapshots {
+			continue
+		}
+		l, err := s.listSnapshotSummaries()
+		if err != nil {
+			return err
+		}
+		for _, d := range l {
+			y := ownKey{"snapshot", d.SnapshotID}
+			if was, claimed := s.owners.by[y]; d.SourceBucket == k.id && (!claimed || was != nil && was == from) {
+				if err := add(y, ""); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	if len(set) == 0 {
+		return fmt.Errorf("%w: name roots to adopt", errVolumeArgument)
+	}
+	if len(drop) > 0 { // first out, then in: a crash between leaves them without an owner, and the same command goes on
+		if err := s.ownCommit(from, nil, drop); err != nil {
+			return err
+		}
+		fireTestHook(hookOwnerStep)
+	}
+	return s.ownCommit(o, nil, set)
+}
+
+func (s *Store) ownRelease(o *owner, roots []string) error {
+	set, shared := map[ownKey]*ownRow{}, false
+	for _, x := range roots {
+		k, err := parseOwnKey(x)
+		if err != nil {
+			return err
+		}
+		if o.rows[k] == nil {
+			return ownErr("%s does not have %s", o.rec.Name, k)
+		}
+		if by, claimed := s.owners.by[k.index(o.rows[k])]; claimed && by == nil {
+			shared = true
+		}
+		set[k] = nil
+	}
+	if len(set) == 0 {
+		return fmt.Errorf("%w: name roots to release", errVolumeArgument)
+	}
+	if err := s.ownCommit(o, nil, set); err != nil {
+		return err
+	}
+	if !shared {
+		return nil
+	}
+	s.owners.idx.Lock() // another owner's claim may count now
+	s.owners.loaded = false
+	s.owners.idx.Unlock()
+	return s.ownLoad()
+}
+
+// ownCheckpoint records one instant of all roots, and leaves the record in state.
+func (s *Store) ownCheckpoint(o *owner, state string) error {
+	keys, rows := s.ownRows(o, "")
+	set := map[ownKey]*ownRow{}
+	old := map[string]bool{}
+	var ms []CaptureMember
+	var of []ownKey
+	claims := map[ownKey]*ownRow{}
+	for _, k := range keys {
+		if !s.ownLive(k, rows[k]) {
+			set[k] = nil
+			continue
+		}
+		m := CaptureMember{Name: k.String(), Kind: k.kind, ID: k.id}
+		switch k.kind {
+		case "snapshot":
+			if rows[k].State {
+				old[k.id] = true
+			}
+			continue
+		case "bucket":
+			m.Kind, m.Bucket, m.ID = "snapshot", k.id, newUUIDv7()
+			claims[ownKey{"snapshot", m.ID}] = &ownRow{State: true}
+		}
+		ms, of = append(ms, m), append(of, k)
+	}
+	c, err := s.captureCut(ms)
+	if err != nil {
+		return err
+	}
+	defer c.release()
+	if err := c.settle(); err != nil {
+		return err
+	}
+	if len(claims) > 0 {
+		if err := s.ownCommit(o, nil, claims); err != nil {
+			return err
+		}
+	}
+	for i := range ms {
+		m, row := &ms[i], *rows[of[i]]
+		if m.Kind == "snapshot" {
+			if err := s.captureSnapshot(m, c, i); err != nil {
+				return fmt.Errorf("%s: %w", of[i], err)
+			}
+			row.Snapshot, row.Objects = m.ID, m.Files
+		} else {
+			r := c.heads[m.ID]
+			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil {
+				return err
+			}
+			m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+		}
+		row.Generation, row.Commitment = m.Generation, m.Commitment
+		set[of[i]] = &row
+	}
+	fireTestHook(hookOwnerStep)
+	rec := o.rec
+	at := c.at
+	if at.IsZero() {
+		at = time.Now().UTC()
+	}
+	rec.Checkpoint, rec.State = &at, state
+	if err := s.ownCommit(o, &rec, set); err != nil {
+		return err
+	}
+	for id := range old {
+		if err := s.dropSnapshot(id); err != nil && !errors.Is(err, errSnapshotBusy) && !errors.Is(err, errNoSuchSnapshot) {
+			return err
+		}
+	}
+	return nil
+}
+
+// ownArchive names all that an archive of the owner needs, the record last.
+func (s *Store) ownArchive(o *owner) (out []string, err error) {
+	keys, rows := s.ownRows(o, "")
+	for _, k := range keys {
+		switch {
+		case k.kind == "bucket" || !s.ownLive(k, rows[k]):
+		case k.kind == "snapshot":
+			out = append(out, k.String())
+		default:
+			gens, err := s.rootGenerations(ownRootKind(k.kind), k.id)
+			if err != nil {
+				return nil, err
+			}
+			for _, g := range gens {
+				out = append(out, fmt.Sprintf("%s@%d", k, g))
+			}
+		}
+	}
+	return append(out, fmt.Sprintf("tree:%s@%d", o.rec.ID, o.gen)), nil
+}
+
+// ownFence refuses writes to the owner's buckets, or lets them in again. Writes under way end before it returns.
+func (s *Store) ownFence(o *owner, on bool) {
+	keys, rows := s.ownRows(o, "bucket")
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	f := maps.Clone(s.owners.fence)
+	if f == nil {
+		f = map[string]bool{}
+	}
+	for _, k := range keys {
+		if delete(f, k.id); on && s.ownLive(k, rows[k]) {
+			f[k.id] = true
+		}
+	}
+	s.owners.fence = f
+}
+
+// ownFenced refuses a write to a bucket on its way in or out. commitMu is held.
+func (s *Store) ownFenced(bucket string) error {
+	if s.owners.fence[bucket] {
+		return fmt.Errorf("%w: the bucket is being detached, attached or deleted (zeros3 owner)", errSlowDown)
+	}
+	return nil
+}
+
+func (s *Store) ownSetState(o *owner, state string, set map[ownKey]*ownRow) error {
+	rec := o.rec
+	rec.State, rec.Store = state, s.formatSnapshot().StoreID
+	return s.ownCommit(o, &rec, set)
+}
+
+// ownIdle refuses to take away what is in use.
+func (s *Store) ownIdle(o *owner) (busy []string) {
+	keys, _ := s.ownRows(o, "")
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	for _, k := range keys {
+		in := s.vols.writers[k.id] != nil || s.vols.trees[k.id] != nil
+		for r, n := range s.vols.readers {
+			in = in || n > 0 && strings.HasPrefix(r, k.id)
+		}
+		if k.kind != "bucket" && k.kind != "snapshot" && in {
+			busy = append(busy, k.String()+" is open")
+		}
+	}
+	return busy
+}
+
+func (s *Store) ownDetach(o *owner, q OwnerRequest) error {
+	keys, rows := s.ownRows(o, "bucket")
+	if o.rec.State != ownerDetaching {
+		if busy := s.ownIdle(o); len(busy) > 0 {
+			return ownErr("%s cannot be detached: %s", o.rec.Name, strings.Join(busy, "; "))
+		}
+		s.ownFence(o, true)
+		err := func() error {
+			for _, k := range keys {
+				if !s.ownLive(k, rows[k]) {
+					continue
+				}
+				if n := len(s.ownUploads(k.id)); n > 0 && !q.AbortUploads {
+					return ownErr("%s has %d open uploads, which a checkpoint does not hold: finish them, or -abort-uploads", k, n)
+				}
+				h, err := s.historyRows(k.id, "", "")
+				if err != nil {
+					return err
+				}
+				if len(h) > 0 && !q.DropHistory {
+					return ownErr("%s has older versions of %d keys, which a checkpoint does not hold: prune them, or -drop-history", k, len(h))
+				}
+			}
+			return s.ownCheckpoint(o, ownerDetaching)
+		}()
+		if err != nil && o.rec.State != ownerDetaching {
+			s.ownFence(o, false)
+		}
+		if err != nil {
+			return err
+		}
+		fireTestHook(hookOwnerStep)
+	}
+	keys, rows = s.ownRows(o, "bucket")
+	for _, k := range keys {
+		if s.ownLive(k, rows[k]) {
+			d, err := s.readSnapshot(rows[k].Snapshot)
+			if err != nil {
+				return err
+			}
+			if err := s.ownEmpty(k.id, append([]snapshotEntryV1{}, d.Entries...)); err != nil {
+				return fmt.Errorf("%s: %w", k, err)
+			}
+		}
+	}
+	if err := s.ownSetState(o, ownerDetached, nil); err != nil {
+		return err
+	}
+	s.ownFence(o, false)
+	return nil
+}
+
+func (s *Store) ownUploads(bucket string) (out []*multipartUpload) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.uploads {
+		if u.bucket == bucket {
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
+// ownEmpty removes a fenced bucket with its uploads and history. Every object must be the one in want, unless that is nil.
+func (s *Store) ownEmpty(bucket string, want []snapshotEntryV1) error {
+	for _, u := range s.ownUploads(bucket) {
+		if err := s.AbortMultipartUpload(bucket, u.key, u.uploadID); err != nil && !errors.Is(err, errNoSuchUpload) {
+			return err
+		}
+	}
+	remove := func(reqs []*rootCommitReq) error {
+		s.submitRootCommits(reqs)
+		for _, r := range reqs {
+			if r.err != nil {
+				return fmt.Errorf("%s: %w", r.key, r.err)
+			}
+		}
+		fireTestHook(hookOwnerStep)
+		return nil
+	}
+	if want != nil {
+		for part := range slices.Chunk(want, ownerBatch) {
+			reqs := make([]*rootCommitReq, len(part))
+			for i := range part {
+				e := &part[i]
+				reqs[i] = &rootCommitReq{bucket: bucket, key: e.Key, deleteRoot: true, owner: true, check: func(cur *objectEntry, _ bool) error {
+					if cur.manifestUUID != e.ManifestUUID || hex.EncodeToString(cur.manifestSHA256[:]) != e.ManifestSHA256 {
+						return errOwnerChanged
+					}
+					return nil
+				}}
+			}
+			if err := remove(reqs); err != nil {
+				return err
+			}
+		}
+	}
+	for want == nil {
+		var reqs []*rootCommitReq
+		s.mu.Lock()
+		v, release, err := s.nsObjectView(nsKey(bucket, ""))
+		s.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		for lo := []byte(nsKey(bucket, "")); len(reqs) < ownerBatch && v.next() && bytes.HasPrefix(v.key, lo); {
+			reqs = append(reqs, &rootCommitReq{bucket: bucket, key: string(v.key[len(lo):]), deleteRoot: true, owner: true})
+		}
+		err = s.nsFailed(v.err)
+		if release(); err != nil {
+			return err
+		}
+		if len(reqs) == 0 {
+			break
+		}
+		if err := remove(reqs); err != nil {
+			return err
+		}
+	}
+	s.mu.Lock()
+	b := s.buckets[bucket]
+	left := b != nil && b.count > 0
+	s.mu.Unlock()
+	if left {
+		return fmt.Errorf("%w: attach the owner, then detach it again", errOwnerChanged)
+	}
+	h, err := s.historyRows(bucket, "", "")
+	if err != nil {
+		return err
+	}
+	p := HistoryPruneResult{Bucket: bucket}
+	for _, key := range slices.Sorted(maps.Keys(h)) {
+		for _, e := range h[key] {
+			p.Versions = append(p.Versions, historyPruneVersion{Bucket: bucket, Key: key, VersionID: e.versionID, Size: e.size, ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256})
+		}
+	}
+	if err := s.ApplyHistoryPrune(&p); err != nil {
+		return err
+	}
+	if err := s.DeleteBucket(bucket); err != nil && !errors.Is(err, errNoSuchBucket) {
+		return err
+	}
+	fireTestHook(hookOwnerStep)
+	return nil
+}
+
+func (s *Store) ownAttach(o *owner, rename map[string]string) error {
+	keys, rows := s.ownRows(o, "")
+	state := s.ownState(o)
+	if len(rename) > 0 && state != ownerDetached {
+		return ownErr("%s is %s: attach it without other names first", o.rec.Name, state)
+	}
+	set, names := map[ownKey]*ownRow{}, map[string]bool{}
+	for old := range rename {
+		if rows[ownKey{"bucket", old}] == nil {
+			return ownErr("%s has no bucket %s", o.rec.Name, old)
+		}
+	}
+	for _, k := range keys {
+		if by, claimed := s.owners.by[k]; claimed && by != o {
+			return ownErr("%s has another owner", k)
+		}
+		if k.kind != "bucket" {
+			continue
+		}
+		to := k
+		if n := rename[k.id]; n != "" {
+			to.id = n
+			set[k] = cmp.Or(set[k], nil)
+		}
+		if names[to.id] {
+			return ownErr("two buckets would be %s", to.id)
+		}
+		if _, err := parseOwnKey(to.String()); err != nil {
+			return err
+		}
+		names[to.id], set[to] = true, rows[k]
+		if x, ok := s.ownBucket(to.id); ok && x != to.index(rows[k]) {
+			return ownErr("the store has another bucket %s: give this one another name", to.id)
+		}
+		if rows[k].Snapshot == "" {
+			return ownErr("%s has no checkpoint", k)
+		}
+		if err := s.snapshotStatErr(rows[k].Snapshot); err != nil {
+			return fmt.Errorf("%s: %w", k, err)
+		}
+	}
+	if err := s.ownSetState(o, ownerAttaching, set); err != nil {
+		return err
+	}
+	fireTestHook(hookOwnerStep)
+	keys, rows = s.ownRows(o, "bucket")
+	for _, k := range keys {
+		s.commitMu.Lock() // refused before it exists
+		f := maps.Clone(s.owners.fence)
+		if f == nil {
+			f = map[string]bool{}
+		}
+		f[k.id] = true
+		s.owners.fence = f
+		s.commitMu.Unlock()
+		if err := s.submitSerialMutation(func() error { return s.createBucketAt(k.id, *rows[k].Created) }); err != nil {
+			return err
+		}
+		if !s.ownLive(k, rows[k]) {
+			return ownErr("another bucket %s was made meanwhile", k.id)
+		}
+		d, err := s.readSnapshot(rows[k].Snapshot)
+		if err != nil {
+			return err
+		}
+		for part := range slices.Chunk(d.Entries, ownerBatch) {
+			reqs := make([]*rootCommitReq, len(part))
+			for i := range part {
+				e := &part[i]
+				sum, err := decodeHexSHA256(e.ManifestSHA256)
+				if err != nil {
+					return err
+				}
+				reqs[i] = &rootCommitReq{bucket: k.id, key: e.Key, manUUID: e.ManifestUUID, manSHA: sum, owner: true,
+					man: manifestV1{VersionID: e.ManifestUUID, ManifestUUID: e.ManifestUUID, TotalLength: e.Size, ETag: e.ETag, ContentType: e.ContentType},
+					check: func(_ *objectEntry, exists bool) error {
+						if exists {
+							return errOwnerSame
+						}
+						return nil
+					}}
+			}
+			s.submitRootCommits(reqs)
+			for _, r := range reqs {
+				if r.err != nil && !errors.Is(r.err, errOwnerSame) {
+					return fmt.Errorf("%s: %s: %w", k, r.key, r.err)
+				}
+			}
+			fireTestHook(hookOwnerStep)
+		}
+	}
+	if err := s.ownSetState(o, ownerAttached, nil); err != nil {
+		return err
+	}
+	s.ownFence(o, false)
+	return nil
+}
+
+func (s *Store) snapshotStatErr(id string) error {
+	_, err := s.readSnapshotSummary(id)
+	return err
+}
+
+// ownDelete removes the owner with all its roots, the record last. Content that no other root names is freed by the next collection.
+func (s *Store) ownDelete(o *owner, plan bool) (*OwnerReport, error) {
+	r := s.ownReport(o)
+	keys, rows := s.ownRows(o, "")
+	resume := s.ownState(o) == ownerDeleting
+	if !resume {
+		r.Blockers = s.ownIdle(o)
+		mine := map[archiveRoot]string{}
+		for _, k := range keys {
+			if by, claimed := s.owners.by[k.index(rows[k])]; claimed && by != o {
+				r.Blockers = append(r.Blockers, k.String()+" is in the records of more than one owner")
+			}
+			if k.kind != "bucket" {
+				mine[archiveRoot{Kind: k.kind, ID: k.id}] = k.String()
+			}
+		}
+		l, err := s.captureNames()
+		if err != nil {
+			return nil, err
+		}
+		for series, roots := range l {
+			for _, x := range roots {
+				if name := mine[x]; name != "" && mine[archiveRoot{Kind: "tree", ID: series}] == "" {
+					r.Blockers = append(r.Blockers, fmt.Sprintf("capture series %s, which is not the owner's, names %s", series, name))
+				}
+			}
+		}
+		slices.Sort(r.Blockers)
+	}
+	for _, k := range keys {
+		if s.ownLive(k, rows[k]) {
+			r.Roots = append(r.Roots, OwnerRoot{Root: k.String(), Label: rows[k].Label})
+		}
+	}
+	if plan {
+		return r, nil
+	}
+	if len(r.Blockers) > 0 {
+		return nil, ownErr("%s cannot be deleted: %s", o.rec.Name, strings.Join(r.Blockers, "; "))
+	}
+	if !resume {
+		s.ownFence(o, true)
+		if err := s.ownSetState(o, ownerDeleting, nil); err != nil {
+			s.ownFence(o, false)
+			return nil, err
+		}
+		fireTestHook(hookOwnerStep)
+	}
+	for _, k := range keys {
+		if !s.ownLive(k, rows[k]) {
+			continue
+		}
+		var err error
+		switch k.kind {
+		case "bucket":
+			err = s.ownEmpty(k.id, nil)
+		case "volume":
+			err = s.VolumeDelete(k.id)
+		case "tree":
+			err = s.FileTreeDelete(k.id)
+		case "snapshot":
+			err = s.dropSnapshot(k.id)
+		}
+		if err != nil && !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) && !errors.Is(err, errNoSuchSnapshot) {
+			return nil, fmt.Errorf("%s: %w (the same command goes on)", k, err)
+		}
+		fireTestHook(hookOwnerStep)
+	}
+	gens, err := s.FileTreeGenerations(o.rec.ID)
+	if err == nil {
+		err = s.removeRoots(fileTreeKind, o.rec.ID, gens, true)
+	}
+	if err != nil {
+		return nil, err
+	}
+	s.ownFence(o, false)
+	w := &s.owners
+	w.idx.Lock()
+	w.loaded = false
+	w.idx.Unlock()
+	r.State = "deleted"
+	return r, s.ownLoad()
+}
+
+// captureNames maps every series of captures to the roots that its generations name, without generation numbers.
+func (s *Store) captureNames() (map[string][]archiveRoot, error) {
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]archiveRoot{}
+	for _, id := range ids {
+		if isOwnerID(id) {
+			continue
+		}
+		gens, err := s.FileTreeGenerations(id)
+		if errors.Is(err, errNoSuchFileTree) {
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		slices.Reverse(gens)
+		for _, g := range gens {
+			c, err := s.CaptureAt(id, g, false)
+			if errors.Is(err, errVolumeArgument) || errors.Is(err, errNoSuchFileTree) {
+				break
+			} else if err != nil {
+				return nil, err
+			}
+			for i := range c.Members {
+				if x := (archiveRoot{Kind: c.Members[i].Kind, ID: c.Members[i].ID}); !slices.Contains(out[id], x) {
+					out[id] = append(out[id], x)
+				}
+			}
+		}
+	}
+	return out, nil
+}
+
+// ownRestore imports an owner from archives and attaches it. A rerun goes on.
+func (s *Store) ownRestore(from *Store, x string, rename map[string]string, detached bool) (*OwnerReport, error) {
+	if err := from.ownReady(); err != nil {
+		return nil, err
+	}
+	if x == "" {
+		if l := slices.Collect(maps.Keys(from.owners.byID)); len(l) == 1 {
+			x = l[0]
+		} else {
+			return nil, ownErr("the files hold %d owners: name one", len(l))
+		}
+	}
+	src, err := from.ownFind(x)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.ownReady(); err != nil {
+		return nil, err
+	}
+	have, err := s.ownPick(src.rec.ID)
+	if err != nil {
+		if err := s.ownNameFree(src.rec.Name); err != nil {
+			return nil, err
+		}
+	} else if have.commit != src.commit && s.ownState(have) != ownerAttaching {
+		return nil, ownErr("the store has %s in another state", src.rec.Name)
+	} else if s.ownState(have) == ownerAttached {
+		keys, rows := s.ownRows(have, "bucket")
+		if len(keys) == 0 || slices.ContainsFunc(keys, func(k ownKey) bool { return s.ownLive(k, rows[k]) }) {
+			return nil, ownErr("%s is attached to this store", src.rec.Name)
+		}
+	}
+	if have == nil || have.commit == src.commit {
+		need := map[ownKey]bool{{"tree", src.rec.ID}: true}
+		keys, rows := from.ownRows(src, "")
+		for _, k := range keys {
+			if k.kind == "bucket" {
+				if n := cmp.Or(rename[k.id], k.id); !detached && s.HeadBucket(n) == nil {
+					return nil, ownErr("the store has a bucket %s: give this one another name", n)
+				}
+				if rows[k].Snapshot == "" || !from.ownLive(ownKey{"snapshot", rows[k].Snapshot}, nil) {
+					return nil, ownErr("the files lack the checkpoint of %s", k)
+				}
+				continue
+			}
+			if by, claimed := s.owners.by[k]; claimed && by != have {
+				return nil, ownErr("%s has another owner here", k)
+			}
+			need[k] = true
+		}
+		all, err := from.archiveRoots()
+		if err != nil {
+			return nil, err
+		}
+		all = slices.DeleteFunc(all, func(r archiveRoot) bool { return !need[ownKey{r.Kind, r.ID}] })
+		// The record goes last: what it names is there when it appears.
+		record := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return r.ID != src.rec.ID })
+		all = slices.DeleteFunc(all, func(r archiveRoot) bool { return r.ID == src.rec.ID })
+		for _, part := range [][]archiveRoot{all, record} {
+			if len(part) == 0 {
+				continue
+			}
+			if _, err := s.importArchives(from, part); err != nil {
+				return nil, err
+			}
+			fireTestHook(hookOwnerStep)
+		}
+	}
+	r, err := func() (*OwnerReport, error) {
+		w := &s.owners
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		if err := s.ownLoad(); err != nil {
+			return nil, err
+		}
+		o, err := s.ownPick(src.rec.ID)
+		if err == nil && s.ownState(o) == ownerAttached { // archived while it was attached to this very store
+			err = s.ownSetState(o, ownerDetached, nil)
+		}
+		if err != nil {
+			return nil, err
+		}
+		return s.ownReport(o), nil
+	}()
+	if err != nil || detached {
+		return r, err
+	}
+	return s.OwnerDo(OwnerRequest{Version: ownerVersion, Op: "attach", Owner: src.rec.ID, Rename: rename})
+}
+
+// ownIn proves that open archives hold a detached owner as it is in the store: the record and every root, by commitment.
+func (s *Store) ownIn(from *Store, x string) error {
+	o, err := s.ownFind(x)
+	if err != nil {
+		return err
+	}
+	if st := s.ownState(o); st != ownerDetached {
+		return ownErr("%s is %s: only a detached owner can be compared with an archive", o.rec.Name, st)
+	}
+	l, err := s.ownArchive(o)
+	if err != nil {
+		return err
+	}
+	for _, x := range l {
+		kind, rest, _ := strings.Cut(x, ":")
+		id, g, _ := strings.Cut(rest, "@")
+		gen, _ := strconv.ParseUint(g, 10, 64)
+		same := false
+		if kind == "snapshot" {
+			_, frame, err := s.readSnapshotFrame(id)
+			if err != nil {
+				return err
+			}
+			sn := from.bundles.snaps[id]
+			same = sn != nil && sn.sha == sha256.Sum256(frame)
+		} else {
+			r, err := s.typedRoot(ownRootKind(kind), id, gen)
+			if err != nil {
+				return err
+			}
+			b := from.bundles.root(ownRootKind(kind), id, gen)
+			same = b != nil && b.commit == r.commit
+		}
+		if !same {
+			return ownErr("the archive does not hold %s", x)
+		}
+	}
+	return nil
+}
+
+// ---- requests of one owner ----------------------------------------------------------
+
+type ownScopeKey struct{}
+
+// ownScope is the owner whose prefix the request came by, nil for a request to the store.
+func ownScope(r *http.Request) *owner {
+	o, _ := r.Context().Value(ownScopeKey{}).(*owner)
+	return o
+}
+
+// ownerOps are the native operations below an owner's prefix, beside S3. Each is checked by ownAdmit, volumes, captures and
+// compositions where their bodies are read.
+var ownerOps = map[string]bool{
+	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
+	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true,
+	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
+	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
+	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+}
+
+// ownRoute finds the owner in a path, and the path below its prefix.
+func (srv *Server) ownRoute(r *http.Request, rawPath string) (*http.Request, string, error) {
+	name, rest, _ := strings.Cut(strings.TrimPrefix(rawPath, zeros3OwnerPrefix), "/")
+	rest = "/" + rest
+	o, err := srv.store.ownFind(name)
+	if err != nil {
+		return nil, rest, err
+	}
+	srv.store.owners.idx.RLock()
+	st := srv.store.ownState(o)
+	srv.store.owners.idx.RUnlock()
+	if st != ownerAttached && rest != zeros3OwnerPath {
+		return nil, rest, ownErr("%s is %s", name, st)
+	}
+	return r.WithContext(context.WithValue(r.Context(), ownScopeKey{}, o)), rest, nil
+}
+
+// ownHas returns none unless the root is the owner's. A nil owner has all.
+func (s *Store) ownHas(o *owner, kind, id string, none error) error {
+	if o != nil {
+		if x := s.ownerOf(kind, id); x == nil || x.id != o.id {
+			return none
+		}
+	}
+	return nil
+}
+
+// ownS3 checks an S3 request, with the bucket of a copy's source. It reports whether it answered.
+func (srv *Server) ownS3(w http.ResponseWriter, r *http.Request, bucket, key, rawPath string) bool {
+	o, s := ownScope(r), srv.store
+	refuse := func(name string) bool {
+		if s.ownHas(o, "bucket", name, errNoSuchBucket) == nil {
+			return false
+		}
+		if id, _, ok := treeBucket(name); ok && r.Method != http.MethodPut && s.HeadBucket(name) != nil && s.ownHas(o, "tree", id, errNoSuchBucket) == nil {
+			return false
+		}
+		if r.Method == http.MethodHead {
+			writeS3ErrorStatusOnly(w, "NoSuchBucket")
+		} else {
+			writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", rawPath)
+		}
+		return true
+	}
+	if key == "" && r.Method == http.MethodPut {
+		if err := s.ownCreateBucket(o, bucket); errors.Is(err, errOwner) {
+			writeS3Error(w, "BucketAlreadyExists", "the store has a bucket of that name", rawPath)
+		} else if err != nil {
+			writeS3Error(w, "InternalError", err.Error(), rawPath)
+		} else {
+			w.Header().Set("Location", "/"+bucket)
+			w.WriteHeader(http.StatusOK)
+		}
+		return true
+	}
+	if refuse(bucket) {
+		return true
+	}
+	if src := r.Header.Get("x-amz-copy-source"); src != "" {
+		if b, _, err := parseCopySource(src); err == nil {
+			return refuse(b)
+		}
+	}
+	return false
+}
+
+// ownCreateBucket makes a bucket of the owner. The row says when it will have been created, and is there first.
+func (s *Store) ownCreateBucket(o *owner, name string) error {
+	if s.ownHas(o, "bucket", name, errNoSuchBucket) == nil {
+		return nil
+	}
+	if _, err := parseOwnKey("bucket:" + name); err != nil {
+		return err
+	}
+	if s.HeadBucket(name) == nil {
+		return ownErr("bucket %s exists", name)
+	}
+	w := &s.owners
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := s.ownLoad(); err != nil {
+		return err
+	}
+	id := o.id
+	if o = w.byID[id]; o == nil || s.ownState(o) != ownerAttached {
+		return fmt.Errorf("%w: it was detached or deleted", errNoSuchOwner)
+	}
+	at := time.Now().UTC().Round(0)
+	k, row := ownKey{"bucket", name}, &ownRow{Created: &at}
+	if x, ok := s.ownBucket(name); ok { // made while this waited
+		if w.by[x] == o {
+			return nil
+		}
+		return ownErr("bucket %s exists", name)
+	}
+	if err := s.ownCommit(o, nil, map[ownKey]*ownRow{k: row}); err != nil {
+		return err
+	}
+	fireTestHook(hookOwnerStep)
+	if err := s.submitSerialMutation(func() error { return s.createBucketAt(name, at) }); err != nil {
+		return err
+	}
+	if !s.ownLive(k, row) {
+		return ownErr("bucket %s exists", name)
+	}
+	return nil
+}
+
+// ownAdmit checks a native request by its query. It reports whether it answered.
+func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath string) bool {
+	o, s := ownScope(r), srv.store
+	if !ownerOps[r.Method+" "+rawPath] && !strings.HasPrefix(rawPath, zeros3VolumePrefix) {
+		writeSyncError(w, http.StatusNotImplemented, "NotImplemented", "not served for a single owner")
+		return true
+	}
+	q := r.URL.Query()
+	var err error
+	need := func(kind, id string, none error) {
+		if err == nil && id != "" {
+			err = s.ownHas(o, kind, id, none)
+		}
+	}
+	switch rawPath {
+	case zeros3SyncObjectPath, zeros3RangesPath, zeros3AppendPath, zeros3OperationPath:
+		need("bucket", q.Get("bucket"), errNoSuchBucket)
+		if src := q.Get("copy-source"); src != "" {
+			if b, _, perr := parseCopySource(src); perr == nil {
+				need("bucket", b, errNoSuchBucket)
+			}
+		}
+	case zeros3SnapshotShowPath, zeros3SnapshotDeletePath:
+		need("snapshot", q.Get("id"), errNoSuchSnapshot)
+	case zeros3CheckpointPath:
+		need("tree", q.Get("tree"), errNoSuchFileTree)
+	case zeros3CapturePath:
+		need("tree", q.Get("series"), errNoSuchFileTree)
+	case zeros3ExportPath:
+		if q.Get("all") == "1" { // of the owner
+			var l []string
+			if l, err = s.ownArchive(o); err == nil {
+				q.Del("all")
+				for _, x := range l[:len(l)-1] {
+					kind, id, _ := strings.Cut(x, ":")
+					q.Add(kind, id)
+				}
+				r.URL.RawQuery = q.Encode()
+			}
+		}
+		for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree} {
+			for _, x := range q[kind] {
+				id, _, _ := strings.Cut(x, "@")
+				need(kind, id, none)
+			}
+		}
+		if b := q.Get("base"); validSnapshotID(b) {
+			need("snapshot", b, errNoSuchSnapshot)
+		}
+	case zeros3OwnerPath:
+		var res *OwnerReport
+		if res, err = s.OwnerShow(o.id); err == nil {
+			writeSyncJSON(w, http.StatusOK, res)
+			return true
+		}
+	}
+	if errors.Is(err, errNoSuchSnapshot) {
+		writeSnapshotLookupError(w, err)
+	} else if err != nil {
+		writeVolumeError(w, err)
+	}
+	return err != nil
+}
+
+// ownBody checks a native request by what its body names.
+func (s *Store) ownBody(o *owner, body []byte) error {
+	if o == nil || len(body) == 0 {
+		return nil
+	}
+	var x struct {
+		Volume string `json:"volume"`
+		Bucket string `json:"bucket"`
+	}
+	if json.Unmarshal(body, &x) != nil {
+		return nil // refused by the operation
+	}
+	if x.Volume != "" && s.ownHas(o, "volume", x.Volume, errNoSuchVolume) != nil {
+		return errNoSuchVolume
+	}
+	if x.Bucket != "" {
+		return s.ownHas(o, "bucket", x.Bucket, errNoSuchBucket)
+	}
+	return nil
+}
+
+// ownVolume checks a request to the volume API.
+func (srv *Server) ownVolume(o *owner, op, rawQuery string, body []byte) error {
+	if o == nil {
+		return nil
+	}
+	s := srv.store
+	q, _ := url.ParseQuery(rawQuery)
+	for _, v := range q["volume"] {
+		if err := s.ownHas(o, "volume", v, errNoSuchVolume); err != nil {
+			return err
+		}
+	}
+	for _, h := range q["handle"] {
+		s.volHandles.mu.Lock()
+		x := s.volHandles.m[h]
+		s.volHandles.mu.Unlock()
+		if x == nil || s.ownHas(o, "volume", x.req.Volume, errVolumeNoHandle) != nil {
+			return errVolumeNoHandle
+		}
+	}
+	if op == "PUT write" || op == "POST publish" { // data, or a note
+		return nil
+	}
+	return s.ownBody(o, body)
+}
+
+// ownCompose checks what a composition reads and writes.
+func (s *Store) ownCompose(o *owner, q *ComposeRequest) error {
+	if o == nil {
+		return nil
+	}
+	if err := s.ownHas(o, "bucket", q.Bucket, errNoSuchBucket); err != nil {
+		return err
+	}
+	for i := range q.Sources {
+		x := &q.Sources[i]
+		for _, y := range []struct {
+			kind, id string
+			none     error
+		}{{"bucket", x.Bucket, errNoSuchKey}, {"snapshot", x.Snapshot, errNoSuchSnapshot}, {"volume", x.Volume, errNoSuchVolume}, {"tree", x.Tree, errNoSuchFileTree}} {
+			if y.id != "" && s.ownHas(o, y.kind, y.id, y.none) != nil {
+				return fmt.Errorf("source %d: %w", i, y.none)
+			}
+		}
+	}
+	return nil
+}
+
+// ownCapture checks a capture's members, and makes a new series the owner's.
+func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
+	if o == nil {
+		return nil
+	}
+	for i := range q.Members {
+		m := &q.Members[i]
+		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree}[m.Kind]
+		if kind == "snapshot" {
+			kind, id, none = "bucket", m.Bucket, errNoSuchBucket
+		}
+		if none != nil && s.ownHas(o, kind, id, none) != nil {
+			return fmt.Errorf("member %s: %w", m.Name, none)
+		}
+	}
+	if s.ownHas(o, "tree", q.Series, errNoSuchFileTree) == nil {
+		return nil
+	}
+	if !q.New || !validSnapshotUUID(q.Series) || s.ownLive(ownKey{"tree", q.Series}, nil) {
+		return errNoSuchFileTree
+	}
+	return s.ownClaims([]ownClaim{{o, ownKey{"tree", q.Series}}})
+}
+
+// ownDiscovery leaves of a server's capabilities what is served for a single owner.
+func (d *syncDiscoveryResponse) ownDiscovery(name string) {
+	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
+		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
+		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Owners: d.Owners, Owner: name}
+}
+
+// handleOwner serves zeros3OwnerPath for the store.
+func (srv *Server) handleOwner(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3OwnerPath, check, 8<<20)
+	if !ok {
+		return
+	}
+	s := srv.store
+	q := parseVolQuery(rawQuery, "owner", "unowned", "archive")
+	free, arch := q.flag("unowned"), q.flag("archive")
+	var res any
+	err := q.err
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet && q.q.Get("owner") == "":
+		res, err = s.Owners(free)
+	case r.Method == http.MethodGet:
+		var x *OwnerReport
+		if x, err = s.OwnerShow(q.q.Get("owner")); err == nil && arch {
+			var o *owner
+			if o, err = s.ownFind(x.ID); err == nil {
+				x.Archive, err = s.ownArchive(o)
+			}
+		}
+		res = x
+	case r.Method == http.MethodPost:
+		var req OwnerRequest
+		if err = volJSON(body, &req); err == nil {
+			res, err = s.OwnerDo(req)
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown owner operation or method")
+		return
+	}
+	if err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+}
+
+// ---- CLI ----------------------------------------------------------------------------
+
+const ownerUsage = `usage: zeros3 owner COMMAND [flags] ...
+Owners: named holders of buckets, volumes, file trees and snapshots in one store. OWNER is a name or an ID.
+  create [-note TEXT] NAME        prints the ID
+  list [-unowned]                 all owners; -unowned also names what has none
+  show OWNER                      its roots
+  rename OWNER NAME
+  adopt [-from OWNER] [-with-snapshots] OWNER ROOT[=LABEL]...   ROOT: bucket:NAME, volume:UUID, tree:UUID, snapshot:UUID
+  release OWNER ROOT...           the roots stay, without an owner
+  checkpoint OWNER                record one instant of all of it, with a snapshot of every bucket
+  detach [-drop-history] [-abort-uploads] OWNER   the last checkpoint, then take the buckets away; everything else stays
+  attach [-rename OLD=NEW]... OWNER   the buckets again, as they were
+  archive -out FILE [-compression lzma|gzip|off] OWNER   the whole owner as one file (see zeros3 archive); makes a checkpoint if it is attached
+  restore -store DIR [-owner OWNER] [-rename OLD=NEW]... [-detached] FILE...   from archives into a stopped store, new or not
+  delete [-plan] [-archived FILE]... OWNER   it and all its roots. -plan: only say what goes and what is in the way.
+                                  -archived: refuse unless these archives hold a detached owner whole (with -store)
+Where: -endpoint URL (a running server) or -store DIR (stopped).
+Any other command, or an S3 client, works on one owner with -endpoint URL/_zeros3/owner/OWNER.`
+
+func runOwner(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, ownerUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("owner "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), ownerUsage) }
+	dir := f.String("store", "", "")
+	q := OwnerRequest{Version: ownerVersion, Op: cmd}
+	f.StringVar(&q.Note, "note", "", "")
+	f.StringVar(&q.From, "from", "", "")
+	f.BoolVar(&q.Snapshots, "with-snapshots", false, "")
+	f.BoolVar(&q.DropHistory, "drop-history", false, "")
+	f.BoolVar(&q.AbortUploads, "abort-uploads", false, "")
+	f.BoolVar(&q.Plan, "plan", false, "")
+	unowned, detached, out := f.Bool("unowned", false, ""), f.Bool("detached", false, ""), f.String("out", "", "")
+	pick, compression := f.String("owner", "", ""), f.String("compression", "lzma", "")
+	var rename, archived stringsFlag
+	f.Var(&rename, "rename", "")
+	f.Var(&archived, "archived", "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	res, err := func() (any, error) {
+		if archiveSources(*dir != "", remote) != 1 || remote && (cmd == "restore" || len(archived) > 0) {
+			return nil, errors.New("give one of -store and -endpoint; restore and -archived need -store")
+		}
+		for _, x := range rename {
+			a, b, ok := strings.Cut(x, "=")
+			if !ok || a == "" || b == "" {
+				return nil, fmt.Errorf("-rename %q is not OLD=NEW", x)
+			}
+			if q.Rename == nil {
+				q.Rename = map[string]string{}
+			}
+			q.Rename[a] = b
+		}
+		n := map[string]int{"list": 0, "show": 1, "create": 1, "checkpoint": 1, "detach": 1, "attach": 1, "archive": 1, "delete": 1, "rename": 2, "adopt": -2, "release": -2, "restore": -1}
+		want, known := n[cmd]
+		if !known || want >= 0 && f.NArg() != want || f.NArg() < -want {
+			usage()
+		}
+		with := func(write bool, fn func(s *Store) (any, error)) (any, error) {
+			s, done, err := captureOpen(*dir, nil, write)
+			if err != nil {
+				return nil, err
+			}
+			r, err := fn(s)
+			return r, errors.Join(err, done())
+		}
+		call := func(method string, v url.Values, body any, out any) error {
+			d, err := discoverZeroS3Sync(cfg)
+			if err != nil {
+				return err
+			}
+			if d.Owners < ownerVersion {
+				return errors.New("the server does not know owners")
+			}
+			var b []byte
+			if body != nil {
+				if b, err = json.Marshal(body); err != nil {
+					return err
+				}
+			}
+			resp, data, err := cfg.signAndDo(context.Background(), method, zeros3OwnerPath+"?"+v.Encode(), b, nil)
+			if err != nil {
+				return err
+			}
+			if resp.StatusCode != http.StatusOK {
+				return nativeError(resp, data)
+			}
+			return json.Unmarshal(data, out)
+		}
+		do := func(q OwnerRequest) (*OwnerReport, error) {
+			r := &OwnerReport{}
+			if remote {
+				return r, call(http.MethodPost, url.Values{}, q, r)
+			}
+			_, err := with(true, func(s *Store) (_ any, err error) { r, err = s.OwnerDo(q); return nil, err })
+			return r, err
+		}
+		show := func(x string, arch bool) (*OwnerReport, error) {
+			r := &OwnerReport{}
+			if remote {
+				return r, call(http.MethodGet, url.Values{"owner": {x}, "archive": {map[bool]string{true: "1", false: "0"}[arch]}}, nil, r)
+			}
+			_, err := with(false, func(s *Store) (_ any, err error) {
+				if r, err = s.OwnerShow(x); err == nil && arch {
+					var o *owner
+					if o, err = s.ownFind(x); err == nil {
+						r.Archive, err = s.ownArchive(o)
+					}
+				}
+				return nil, err
+			})
+			return r, err
+		}
+		if q.Owner = f.Arg(0); len(f.Args()) > 1 {
+			q.Roots = f.Args()[1:]
+		}
+		switch cmd {
+		case "list":
+			l := &OwnerList{}
+			if remote {
+				v := url.Values{}
+				if *unowned {
+					v.Set("unowned", "1")
+				}
+				return l, call(http.MethodGet, v, nil, l)
+			}
+			return with(false, func(s *Store) (any, error) { return s.Owners(*unowned) })
+		case "show":
+			return show(q.Owner, false)
+		case "create":
+			q.Owner, q.Name = newOwnerID(), f.Arg(0)
+		case "rename":
+			q.Name, q.Roots = f.Arg(1), nil
+		case "archive":
+			codec, ok := archiveCodecs[*compression]
+			if !ok || *out == "" {
+				usage()
+			}
+			r, err := show(q.Owner, true)
+			if err == nil && r.State == ownerAttached {
+				q.Op = "checkpoint"
+				r, err = do(q)
+			}
+			if err != nil {
+				return nil, err
+			}
+			if r.State != ownerAttached && r.State != ownerDetached {
+				return nil, ownErr("%s is %s", r.Name, r.State)
+			}
+			if remote {
+				v := url.Values{"compression": {*compression}}
+				for _, x := range r.Archive {
+					kind, id, _ := strings.Cut(x, ":")
+					v.Add(kind, id)
+				}
+				return fetchArchive(cfg, v, *out)
+			}
+			var roots []archiveRoot
+			for _, x := range r.Archive {
+				kind, id, _ := strings.Cut(x, ":")
+				if err := (archiveRootFlag{kind: kind, to: &roots}).Set(id); err != nil {
+					return nil, err
+				}
+			}
+			return createArchive(*dir, nil, nil, false, roots, nil, *out, codec)
+		case "restore":
+			from, err := openBundles(f.Args(), false)
+			if err != nil {
+				return nil, err
+			}
+			defer closeBundles(from)
+			lock, err := acquireStoreLock(*dir, true)
+			if err != nil {
+				return nil, err
+			}
+			defer lock.release()
+			_, serr := os.Lstat(filepath.Join(*dir, "FORMAT.json"))
+			s, err := OpenStore(*dir)
+			if err != nil {
+				return nil, err
+			}
+			if os.IsNotExist(serr) {
+				err = s.selectImportFormat()
+			}
+			var r *OwnerReport
+			if err == nil {
+				r, err = s.ownRestore(from, *pick, q.Rename, *detached)
+			}
+			return r, errors.Join(err, s.Close())
+		case "delete":
+			if len(archived) > 0 {
+				if _, err := verifyArchives(archived); err != nil {
+					return nil, err
+				}
+				from, err := openBundles(archived, false)
+				if err != nil {
+					return nil, err
+				}
+				defer closeBundles(from)
+				return with(true, func(s *Store) (any, error) {
+					if err := s.ownIn(from, q.Owner); err != nil {
+						return nil, err
+					}
+					return s.OwnerDo(q)
+				})
+			}
+		}
+		return do(q)
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+		os.Exit(1)
+	}
+	volPrint(res)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -227229,8 +229531,10 @@ func main() {
 		runPool(args)
 	case "replica":
 		runReplica(args)
+	case "owner":
+		runOwner(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, replica, owner, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
