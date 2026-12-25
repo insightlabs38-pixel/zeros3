@@ -894,7 +894,7 @@ func TestDF196Seams(t *testing.T) {
 		_, sum, err := d.publishManifest(man)
 		mustOK(t, err)
 		if fmt.Sprintf("%x", sum) != row.ManifestSHA256 {
-			t.Skip("another manifest form")
+			t.Fatal("the copy of a manifest has another digest")
 		}
 	}
 	mustOK2(d.importScope(x))

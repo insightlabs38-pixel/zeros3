@@ -1,0 +1,132 @@
+Engine 24f486fbd50d17e30227ef68bf73d3838c43fc4a against the pin e687561e; medians of three rounds; rows are arm value. plain-pin2 is the pin a second time (A/A).
+## django.jsonl
+load               wall_ms    keys-pin 1767  versions-new 1079  plain-pin 1005  plain-new 1027  plain-pin2 997
+load               requests   keys-pin 14422  versions-new 7211  plain-pin 7211  plain-new 7211  plain-pin2 7211
+load               cpu_s      keys-pin 2.26  versions-new 1.37  plain-pin 1.32  plain-new 1.34  plain-pin2 1.31
+load               written    keys-pin 7.26589e+07  versions-new 6.36805e+07  plain-pin 6.37952e+07  plain-new 6.37379e+07  plain-pin2 6.37624e+07
+load               p50_us     keys-pin 3401  versions-new 1835  plain-pin 1719  plain-new 1728  plain-pin2 1700
+load               p99_us     keys-pin 7898  versions-new 6202  plain-pin 5371  plain-new 5200  plain-pin2 5384
+load               hwm_kb     keys-pin 47564  versions-new 41836  plain-pin 38768  plain-new 41828  plain-pin2 39272
+read-current       wall_ms    keys-pin 477  versions-new 489  plain-pin 480  plain-new 467  plain-pin2 473
+read-current       requests   keys-pin 6820  versions-new 6820  plain-pin 6820  plain-new 6820  plain-pin2 6820
+read-current       cpu_s      keys-pin 0.51  versions-new 0.54  plain-pin 0.53  plain-new 0.51  plain-pin2 0.51
+read-current       written    keys-pin 0  versions-new 0  plain-pin 0  plain-new 0  plain-pin2 0
+read-current       p50_us     keys-pin 669  versions-new 687  plain-pin 679  plain-new 677  plain-pin2 663
+read-current       p99_us     keys-pin 4061  versions-new 3774  plain-pin 3832  plain-new 3553  plain-pin2 3770
+read-old           wall_ms    keys-pin 444  versions-new 493
+read-old           requests   keys-pin 6801  versions-new 6801
+read-old           cpu_s      keys-pin 0.47  versions-new 0.53
+read-old           written    keys-pin 0  versions-new 0
+read-old           p50_us     keys-pin 646  versions-new 692
+read-old           p99_us     keys-pin 3531  versions-new 4120
+list               wall_ms    keys-pin 65  versions-new 82
+list               requests   keys-pin 8  versions-new 8
+list               cpu_s      keys-pin 0.02  versions-new 0.03
+list               written    keys-pin 0  versions-new 0
+undelete-0         wall_ms    keys-pin 0  versions-new 0
+undelete-0         requests   keys-pin 0  versions-new 0
+undelete-0         cpu_s      keys-pin 0  versions-new 0
+undelete-0         written    keys-pin 0  versions-new 0
+rollback           wall_ms    keys-pin 28  versions-new 30
+rollback           requests   keys-pin 229  versions-new 229
+rollback           cpu_s      keys-pin 0.03  versions-new 0.03
+rollback           written    keys-pin 323584  versions-new 303104
+rollback           p50_us     keys-pin 1393  versions-new 1635
+rollback           p99_us     keys-pin 4243  versions-new 3318
+read-rolled-back   wall_ms    keys-pin 453  versions-new 471
+read-rolled-back   requests   keys-pin 6801  versions-new 6801
+read-rolled-back   cpu_s      keys-pin 0.47  versions-new 0.47
+read-rolled-back   written    keys-pin 0  versions-new 0
+read-rolled-back   p50_us     keys-pin 638  versions-new 687
+read-rolled-back   p99_us     keys-pin 3489  versions-new 3582
+expire             wall_ms    keys-pin 65  versions-new 82
+expire             requests   keys-pin 9  versions-new 9
+expire             cpu_s      keys-pin 0.01  versions-new 0.02
+expire             written    keys-pin 20480  versions-new 36864
+expire             hwm_kb     keys-pin 82200  versions-new 74868
+read-after         wall_ms    keys-pin 511  versions-new 532
+read-after         requests   keys-pin 6801  versions-new 6801
+read-after         cpu_s      keys-pin 0.49  versions-new 0.5
+read-after         written    keys-pin 0  versions-new 0
+read-after         p50_us     keys-pin 688  versions-new 718
+read-after         p99_us     keys-pin 3981  versions-new 4266
+settled            allocated  keys-pin 1.45613e+07  versions-new 1.30785e+07  plain-pin 1.31768e+07  plain-new 1.30662e+07  plain-pin2 1.30785e+07
+settled            journal    keys-pin 1.11821e+06  versions-new 659456  plain-pin 622592  plain-new 622592  plain-pin2 622592
+settled            start_ms   keys-pin 42  versions-new 43  plain-pin 44  plain-new 44  plain-pin2 42
+## datefns.jsonl
+load               wall_ms    keys-pin 1494  versions-new 816  plain-pin 824  plain-new 821  plain-pin2 873
+load               requests   keys-pin 12488  versions-new 6244  plain-pin 6244  plain-new 6244  plain-pin2 6244
+load               cpu_s      keys-pin 1.84  versions-new 1.02  plain-pin 1.03  plain-new 1.02  plain-pin2 1.07
+load               written    keys-pin 3.97066e+07  versions-new 3.21618e+07  plain-pin 3.22888e+07  plain-new 3.21577e+07  plain-pin2 3.23011e+07
+load               p50_us     keys-pin 3354  versions-new 1563  plain-pin 1513  plain-new 1605  plain-pin2 1676
+load               p99_us     keys-pin 8163  versions-new 6108  plain-pin 6047  plain-new 5397  plain-pin2 6502
+load               hwm_kb     keys-pin 57424  versions-new 49624  plain-pin 52100  plain-new 51284  plain-pin2 49524
+read-current       wall_ms    keys-pin 340  versions-new 327  plain-pin 327  plain-new 318  plain-pin2 336
+read-current       requests   keys-pin 4782  versions-new 4782  plain-pin 4782  plain-new 4782  plain-pin2 4782
+read-current       cpu_s      keys-pin 0.37  versions-new 0.34  plain-pin 0.35  plain-new 0.34  plain-pin2 0.37
+read-current       written    keys-pin 0  versions-new 0  plain-pin 0  plain-new 0  plain-pin2 0
+read-current       p50_us     keys-pin 621  versions-new 650  plain-pin 646  plain-new 630  plain-pin2 619
+read-current       p99_us     keys-pin 4650  versions-new 3995  plain-pin 4084  plain-new 4086  plain-pin2 4155
+read-old           wall_ms    keys-pin 241  versions-new 253
+read-old           requests   keys-pin 4321  versions-new 4321
+read-old           cpu_s      keys-pin 0.25  versions-new 0.25
+read-old           written    keys-pin 0  versions-new 0
+read-old           p50_us     keys-pin 525  versions-new 538
+read-old           p99_us     keys-pin 3161  versions-new 3306
+list               wall_ms    keys-pin 54  versions-new 77
+list               requests   keys-pin 7  versions-new 7
+list               cpu_s      keys-pin 0.02  versions-new 0.02
+list               written    keys-pin 0  versions-new 0
+undelete-0         wall_ms    keys-pin 0  versions-new 0
+undelete-0         requests   keys-pin 0  versions-new 0
+undelete-0         cpu_s      keys-pin 0  versions-new 0
+undelete-0         written    keys-pin 0  versions-new 0
+rollback           wall_ms    keys-pin 28  versions-new 25
+rollback           requests   keys-pin 219  versions-new 219
+rollback           cpu_s      keys-pin 0.04  versions-new 0.03
+rollback           written    keys-pin 274432  versions-new 266240
+rollback           p50_us     keys-pin 1731  versions-new 1391
+rollback           p99_us     keys-pin 4576  versions-new 4014
+read-rolled-back   wall_ms    keys-pin 260  versions-new 251
+read-rolled-back   requests   keys-pin 4321  versions-new 4321
+read-rolled-back   cpu_s      keys-pin 0.25  versions-new 0.25
+read-rolled-back   written    keys-pin 0  versions-new 0
+read-rolled-back   p50_us     keys-pin 574  versions-new 550
+read-rolled-back   p99_us     keys-pin 3058  versions-new 3082
+expire             wall_ms    keys-pin 57  versions-new 75
+expire             requests   keys-pin 8  versions-new 8
+expire             cpu_s      keys-pin 0.01  versions-new 0.02
+expire             written    keys-pin 8192  versions-new 28672
+expire             hwm_kb     keys-pin 76488  versions-new 61980
+read-after         wall_ms    keys-pin 278  versions-new 280
+read-after         requests   keys-pin 4321  versions-new 4321
+read-after         cpu_s      keys-pin 0.26  versions-new 0.26
+read-after         written    keys-pin 0  versions-new 0
+read-after         p50_us     keys-pin 585  versions-new 567
+read-after         p99_us     keys-pin 3375  versions-new 3665
+settled            allocated  keys-pin 5.77536e+06  versions-new 4.88243e+06  plain-pin 4.76774e+06  plain-new 4.78003e+06  plain-pin2 4.79232e+06
+settled            journal    keys-pin 1.03219e+06  versions-new 970752  plain-pin 937984  plain-new 937984  plain-pin2 937984
+settled            start_ms   keys-pin 42  versions-new 41  plain-pin 43  plain-new 43  plain-pin2 44
+## deletes.jsonl
+put-all            wall_ms    plain-pin 523  plain-new 522  versions-new 561
+put-all            requests   plain-pin 4317  plain-new 4317  versions-new 4317
+put-all            cpu_s      plain-pin 0.67  plain-new 0.65  versions-new 0.71
+put-all            written    plain-pin 9.26925e+06  plain-new 9.55187e+06  versions-new 9.37165e+06
+put-all            p50_us     plain-pin 1525  plain-new 1543  versions-new 1679
+put-all            p99_us     plain-pin 5268  plain-new 5301  versions-new 4905
+delete-all         wall_ms    plain-pin 357  plain-new 365  versions-new 407
+delete-all         requests   plain-pin 4317  plain-new 4317  versions-new 4317
+delete-all         cpu_s      plain-pin 0.39  plain-new 0.41  versions-new 0.49
+delete-all         written    plain-pin 4.6039e+06  plain-new 4.68582e+06  versions-new 6.33651e+06
+delete-all         p50_us     plain-pin 1072  plain-new 1093  versions-new 1235
+delete-all         p99_us     plain-pin 3019  plain-new 3214  versions-new 3555
+put-again          wall_ms    plain-pin 459  plain-new 475  versions-new 483
+put-again          requests   plain-pin 4317  plain-new 4317  versions-new 4317
+put-again          cpu_s      plain-pin 0.53  plain-new 0.56  versions-new 0.59
+put-again          written    plain-pin 5.21421e+06  plain-new 5.19782e+06  versions-new 5.15277e+06
+put-again          p50_us     plain-pin 1336  plain-new 1373  versions-new 1389
+put-again          p99_us     plain-pin 4139  plain-new 4257  versions-new 4144
+delete-by-1000     wall_ms    plain-pin 28  plain-new 27  versions-new 51
+delete-by-1000     requests   plain-pin 5  plain-new 5  versions-new 5
+delete-by-1000     cpu_s      plain-pin 0.04  plain-new 0.03  versions-new 0.06
+delete-by-1000     written    plain-pin 1.32301e+06  plain-new 1.32301e+06  versions-new 3.21126e+06

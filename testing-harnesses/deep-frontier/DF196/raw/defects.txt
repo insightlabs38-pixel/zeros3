@@ -1,0 +1,44 @@
+Planted defects (code/defects.py), one at a time in zeros3.go, against the DF196 tests. First run on the tests before the last additions:
+id-not-kept: caught by TestDF196Killed, TestDF196Meaning, TestDF196Model, TestDF196Receipts
+id-kept-twice: caught by TestDF196Killed
+batch-forgets-object: caught by TestDF196Concurrent, TestDF196Model
+promoted-row-stays: caught by TestDF196Killed, TestDF196Model, TestDF196Scopes
+promotes-below-lower-marker: BUILD FAILED FAIL	zeros3 [build failed]
+./zeros3.go:239670:2: declared and not used: top
+never-undeletes: BUILD FAILED FAIL	zeros3 [build failed]
+./zeros3.go:239670:2: declared and not used: top
+current-not-pruned: caught by TestDF196Model
+promotes-marker: caught by TestDF196Model
+hidden-row-deleted: caught by TestDF196Meaning
+hidden-row-served: caught by TestDF196Meaning
+upload-without-id: BUILD FAILED FAIL	zeros3 [build failed]
+./zeros3.go:51498:2: declared and not used: b
+append-without-row: caught by TestDF196Model
+replay-forgets-setting: caught by TestDF196Killed
+checkpoint-forgets-setting: caught by TestDF196Model, TestDF196Seams
+no-fence: caught by TestDF196Seams
+bucket-gone-with-versions: SURVIVED
+owner-scope-open: caught by TestDF196Scopes
+receipt-of-a-put: caught by TestDF196Receipts
+copy-scope-without-version: SURVIVED
+early-id: SURVIVED
+transaction-allowed: caught by TestDF196Meaning
+marker-served: caught by TestDF196Killed, TestDF196Meaning, TestDF196Model, TestDF196Seams
+latest-of-a-deleted-key: caught by TestDF196Killed, TestDF196Model, TestDF196Seams
+resume-skips: caught by TestDF196Killed, TestDF196Model, TestDF196Seams
+resume-repeats-group: caught by TestDF196ListObjects
+resume-skips-group: caught by TestDF196ListObjects
+budget-of-old-version: caught by TestDF196Scopes
+budget-of-promotion: caught by TestDF196Scopes
+metadata-names: caught by TestDF196ListObjects
+23 of 29 caught
+
+After tests for the survivors and repair of the three that did not compile (all six caught):
+copy-scope-without-version: caught by TestDF196Receipts
+bucket-gone-with-versions: caught by TestDF196Meaning
+early-id: caught by TestDF196Meaning
+never-undeletes: caught by TestDF196Killed, TestDF196Meaning, TestDF196Model
+upload-without-id: caught by TestDF196Model
+promotes-below-lower-marker: caught by TestDF196Meaning
+
+29 of 29.

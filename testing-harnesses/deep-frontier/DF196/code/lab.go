@@ -134,6 +134,34 @@ func main() {
 	at := make([]map[string]string, len(rels))
 	marker := map[string]string{} // of the files that are gone
 	var mu sync.Mutex
+	if os.Getenv("LAB_DELETES") != "" { // beyond HOLDOUT.md: what a delete costs that leaves a marker
+		var keys []string
+		for k := range rels[0].files {
+			keys = append(keys, k)
+		}
+		slices.Sort(keys)
+		put := func(k string) {
+			must(client.PutObject(ctx, &s3.PutObjectInput{Bucket: aws.String(bucket), Key: &k, Body: bytes.NewReader(must(os.ReadFile(filepath.Join(rels[0].dir, k))))}))
+		}
+		step("put-all", func() []time.Duration { return each(keys, put) })
+		step("delete-all", func() []time.Duration {
+			return each(keys, func(k string) {
+				must(client.DeleteObject(ctx, &s3.DeleteObjectInput{Bucket: aws.String(bucket), Key: &k}))
+			})
+		})
+		step("put-again", func() []time.Duration { return each(keys, put) })
+		step("delete-by-1000", func() []time.Duration {
+			for c := range slices.Chunk(keys, 1000) {
+				ids := make([]types.ObjectIdentifier, len(c))
+				for i := range c {
+					ids[i].Key = &c[i]
+				}
+				must(client.DeleteObjects(ctx, &s3.DeleteObjectsInput{Bucket: aws.String(bucket), Delete: &types.Delete{Objects: ids, Quiet: aws.Bool(true)}}))
+			}
+			return nil
+		})
+		return
+	}
 	step("load", func() (lat []time.Duration) {
 		now := map[string][32]byte{}
 		pos := map[string]string{}
