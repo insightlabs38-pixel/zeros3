@@ -1,0 +1,167 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140,36 +140,36 @@
+ //    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    73683    Delta sync client, credentials, and parallel transfer
+ //    78513    Bulk logical-chunk transport (v2)
+-//    79454    Recursive directory sync
+-//    80419    Remote replication (`zeros3 replicate`)
+-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82787    Namespace (prefix/bucket) replication
+-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85926    Snapshots and restore
+-//    88615    Structural diff and inspect (introspection)
+-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    79509    Recursive directory sync
++//    80474    Remote replication (`zeros3 replicate`)
++//    81856    Peer-assisted corruption repair (`zeros3 repair`)
++//    82842    Namespace (prefix/bucket) replication
++//    85773    Copy-on-write namespace fork (`zeros3 fork`)
++//    85981    Snapshots and restore
++//    88670    Structural diff and inspect (introspection)
++//    89238    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    89938    Bundles read in place, tar streams, online export (DF151)
++//    93519    Portable snapshot bundles (`zeros3 bundle`)
++//    95482    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96362    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116450    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130556    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139142    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140239    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141378    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142815    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144052    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145507    Verified decoded-window cache (B9)
++//   148280    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149625    Windowed and estimated similarity deltas (extracted dcore)
++//   152305    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160492    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166764    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168985    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173662    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175982    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180729    CLI dispatch, HTTP server/startup, and main
++//   201417    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -79298,6 +79298,69 @@
+ 	return nil
+ }
+ 
++// fetchRelayFrame builds one complete canonical data frame from the source.
++// On a short transport response, only independently verified records of its
++// prefix are retained. A suffix is requested by the same content identities;
++// no partial upload is sent to the destination. All requests still require an
++// exact response ending, and a digest/framing/application failure is terminal.
++func fetchRelayFrame(ctx context.Context, src syncClientConfig, batch []syncChunkDescriptor, frame *bytes.Buffer) error {
++	done, valid := 0, bulkHeaderLen
++	for attempt := 1; ; attempt++ {
++		first := done
++		var err error
++		if first == 0 {
++			frame.Reset()
++			// Normal path forwards the already-verified wire representation
++			// without an extra payload copy. The emit counts only complete
++			// native digest-verified records, not raw bytes read by the tee.
++			err = fetchBulkChunks(ctx, src, batch, func(i int, data []byte) error {
++				if i != done {
++					return errBulkFraming
++				}
++				done++
++				valid += bulkDescLen + len(data)
++				return nil
++			}, frame)
++		} else {
++			frame.Truncate(valid)
++			err = fetchBulkChunks(ctx, src, batch[first:], func(i int, data []byte) error {
++				at := first + i
++				if at != done {
++					return errBulkFraming
++				}
++				sum, _, err := normalizedSyncDigest(batch[at].SHA256, batch[at].Length)
++				if err != nil {
++					return err
++				}
++				var desc [bulkDescLen]byte
++				frame.Write(appendBulkDesc(desc[:0], sum, len(data)))
++				frame.Write(data)
++				done++
++				valid += bulkDescLen + len(data)
++				return nil
++			}, nil)
++		}
++		if err == nil {
++			if done != len(batch) || int64(frame.Len()) != bulkFrameSize(bulkKindData, batch) {
++				return errBulkFraming
++			}
++			return nil
++		}
++		if !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(ctx, attempt) {
++			return err
++		}
++		if done == len(batch) {
++			// A complete last verified record does not excuse a missing EOF.
++			// Request it again instead of accepting an unproved frame ending.
++			done--
++			valid -= bulkDescLen + int(batch[done].Length)
++		}
++		if done == 0 {
++			valid = bulkHeaderLen
++		}
++	}
++}
++
+ // relayBulkChunks moves want from src to dst in planned batches, each
+ // fetched, verified and uploaded as one transferWork under the shared
+ // byte budget. The first failure cancels the rest (all-or-nothing before
+@@ -79318,16 +79381,8 @@
+ 				buf := getBulkFrame(size)
+ 				defer putBulkFrame(buf)
+ 				frame := bytes.NewBuffer(buf)
+-				for attempt := 1; ; attempt++ {
+-					frame.Reset()
+-					err := fetchBulkChunks(ctx, src, batch, nil, frame)
+-					if err == nil {
+-						break
+-					}
+-					// A frame cut short is fetched again whole (DF124); nothing of it was used.
+-					if !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(ctx, attempt) {
+-						return fmt.Errorf("%s: fetching %d chunks from source: %w", who, len(batch), err)
+-					}
++				if err := fetchRelayFrame(ctx, src, batch, frame); err != nil {
++					return fmt.Errorf("%s: fetching %d chunks from source: %w", who, len(batch), err)
+ 				}
+ 				if err := uploadBulkFrame(ctx, dst, frame.Bytes()); err != nil {
+ 					return fmt.Errorf("%s: uploading %d chunks to destination: %w", who, len(batch), err)
+@@ -137258,7 +137313,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "85907dea7a401395d875d2bada043ff8c008270abf8052815c1fed94ddc52a4c"
+ 
+ // END rgProducerSource
+ 

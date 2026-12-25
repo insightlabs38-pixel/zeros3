@@ -1,0 +1,15 @@
+=== RUN   TestBacklogCompressionHint406
+=== RUN   TestBacklogCompressionHint406/Go
+    zeros3_backlog_compresshint406_test.go:148: family=Go native_unique_chunks=71 bytes=6690101 sample_bytes=581632 exact_bits=71 memory_probe=7.782358ms memory_alloc=345344 disk_probe=8.925053ms disk_alloc=372040 whole_encode=73.825589ms whole_saving=4580546 sample_false_negative=0 sample_false_positive=0 missed_saving=0 histogram_false_negative=0 histogram_false_positive=0
+=== RUN   TestBacklogCompressionHint406/CLDR
+    zeros3_backlog_compresshint406_test.go:148: family=CLDR native_unique_chunks=72 bytes=16777216 sample_bytes=589824 exact_bits=72 memory_probe=3.924455ms memory_alloc=330752 disk_probe=4.809014ms disk_alloc=358976 whole_encode=90.765813ms whole_saving=15464257 sample_false_negative=0 sample_false_positive=0 missed_saving=0 histogram_false_negative=0 histogram_false_positive=0
+=== RUN   TestBacklogCompressionHint406/ELF
+    zeros3_backlog_compresshint406_test.go:148: family=ELF native_unique_chunks=192 bytes=16777216 sample_bytes=1572864 exact_bits=192 memory_probe=25.732567ms memory_alloc=690816 disk_probe=32.201282ms disk_alloc=766080 whole_encode=228.609774ms whole_saving=9234288 sample_false_negative=0 sample_false_positive=0 missed_saving=0 histogram_false_negative=0 histogram_false_positive=0
+=== RUN   TestBacklogCompressionHint406/gzip
+    zeros3_backlog_compresshint406_test.go:148: family=gzip native_unique_chunks=251 bytes=16777216 sample_bytes=2056192 exact_bits=251 memory_probe=4.284658ms memory_alloc=709776 disk_probe=8.32678ms disk_alloc=808168 whole_encode=50.493551ms whole_saving=46920 sample_false_negative=0 sample_false_positive=0 missed_saving=0 histogram_false_negative=0 histogram_false_positive=14
+--- PASS: TestBacklogCompressionHint406 (0.89s)
+    --- PASS: TestBacklogCompressionHint406/Go (0.13s)
+    --- PASS: TestBacklogCompressionHint406/CLDR (0.21s)
+    --- PASS: TestBacklogCompressionHint406/ELF (0.38s)
+    --- PASS: TestBacklogCompressionHint406/gzip (0.18s)
+PASS

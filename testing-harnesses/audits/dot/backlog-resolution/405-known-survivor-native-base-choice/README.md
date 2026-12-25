@@ -1,0 +1,5 @@
+# 405: Actual native survivor-price retention
+
+Exact DF151 owner source blob 41fabe8c60e7769a411d3dde0321347790e42840. Held negative boundary. DF125:3:11 existing owner-native SurvivorWeight/SurvivorKeep (DF17), not a new objective. Actual distinct-key chronological history of four genuine Go revisions and three authentic 8MiB ELF windows. Weights0/1/4, same native archive optimizer, newest-first base choices and exact actual two-survivor deletion, history pruning, placement, all bodies exact before/after, deep and reopen. Go all identical plan1731472B, survivor1717171B, 0 retired pins, 3 deltas, physical2412544→2387968B. ELF all identical plan5129020, survivor4475309, 0 pins, 2 deltas, before6721536→6127616 allocated. Weight does not help these already newest-oriented families. Existing objective handles known distinct-key family horizon, but true version-retention policy inference not addressed. Hold default. A useful follow-up is a real lineage with incumbent pinned old bases (not artificially constructing a favorable policy).
+
+Reproduce original test on exact engine Go1.27, GOMAXPROCS=2, fixture root ZEROS3_BACKLOG_251_ROOT.

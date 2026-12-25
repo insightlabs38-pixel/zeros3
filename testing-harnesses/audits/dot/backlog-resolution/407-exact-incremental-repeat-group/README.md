@@ -1,0 +1,5 @@
+# 407: Exact incremental group selection
+
+Exact owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Held reference. Exact deterministic incremental reference for existing DF137 repeatGroup: dyadic arithmetic gate ensures all scaled sums under 2^53, stable native tie order, exact original fallback outside this domain. 1,200 randomized property cases plus actual 32 native verified compressed-pack sketches from authentic Go/CLDR/ELF/gzip fixtures, exact complete gain vector and selection across 8/16/32 packs, fixed/dead/mixed cases. Eight-pack mixed/fixed pruned three packs: median wall 3.729→2.131 and4.173→3.468ms, allocation2.710→1.181MB per10 calls. All-admitted 8/16/32 lanes slower and higher allocation (32 mixed4.228→9.064ms). Held conditional; avoid global extra work. Test lazy/ordinary first iteration or simpler map reuse, against independent many-pruned actual pack inputs. No persistent/proof/selection change.
+
+Reproduce exact owner plus test source, Go1.27 GOMAXPROCS=2 and fixture root ZEROS3_BACKLOG_251_ROOT.
