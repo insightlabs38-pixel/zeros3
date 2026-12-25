@@ -1,0 +1,7 @@
+=== RUN   TestBacklogVolumePendingLeaves634
+=== RUN   TestBacklogVolumePendingLeaves634/4096-random
+    zeros3_backlog_volrope634_test.go:251: native_exact bs=4096 pattern=random edits=12000 logical=134217728 extents=6036 digest=6e96a714bd68a27a90da3ccbd6c69a34a1ebdb9395e76fa3b68f2a81e1d108c5 extent_digest=a17218449f4a2df622aecc3d59a5fa675423eeb26fa359f9549341e3609f47f8 graph_digest=aa58ba8328c88beea869cec972337269fa11c993ed92f7abbbb7c22f8ae495c9 overlay_rows=0 folded=true
+    zeros3_backlog_volrope634_test.go:252: native_measure bs=4096 pattern=random candidate=true promoted=true edit_wall=586.828782ms commit_wall=49.540535ms active_alloc=14042048 active_allocs=39029
+--- PASS: TestBacklogVolumePendingLeaves634 (0.99s)
+    --- PASS: TestBacklogVolumePendingLeaves634/4096-random (0.97s)
+PASS

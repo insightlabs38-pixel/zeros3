@@ -1,0 +1,15 @@
+=== RUN   TestBacklogVolumePendingLeaves634
+=== RUN   TestBacklogVolumePendingLeaves634/4096-random
+    zeros3_backlog_volrope634_test.go:251: native_exact bs=4096 pattern=random edits=12000 logical=134217728 extents=6036 digest=6e96a714bd68a27a90da3ccbd6c69a34a1ebdb9395e76fa3b68f2a81e1d108c5 extent_digest=a17218449f4a2df622aecc3d59a5fa675423eeb26fa359f9549341e3609f47f8 graph_digest=aa58ba8328c88beea869cec972337269fa11c993ed92f7abbbb7c22f8ae495c9 overlay_rows=0 folded=true
+    zeros3_backlog_volrope634_test.go:252: native_measure bs=4096 pattern=random candidate=true promoted=true edit_wall=28.205839ms commit_wall=8.718843ms active_alloc=12533448 active_allocs=38928
+=== RUN   TestBacklogVolumePendingLeaves634/4096-ascending
+    zeros3_backlog_volrope634_test.go:251: native_exact bs=4096 pattern=ascending edits=12000 logical=134217728 extents=6042 digest=6e96a714bd68a27a90da3ccbd6c69a34a1ebdb9395e76fa3b68f2a81e1d108c5 extent_digest=b917d310a2420363445b5f523cb102ccd25a3071d200cb88cec354bfc40c609c graph_digest=3743d269bb9d01d2d20ab83fa221f92b24c4e5b1388d0448ab6e02de2c5edb02 overlay_rows=0 folded=true
+    zeros3_backlog_volrope634_test.go:252: native_measure bs=4096 pattern=ascending candidate=true promoted=false edit_wall=23.220935ms commit_wall=17.259345ms active_alloc=9503928 active_allocs=26879
+=== RUN   TestBacklogVolumePendingLeaves634/65536-random
+    zeros3_backlog_volrope634_test.go:251: native_exact bs=65536 pattern=random edits=7000 logical=1073741824 extents=3253 digest=be71eaa5989032017f02dde865e9f7884e89f087b94af603cc0b13af29657e98 extent_digest=9036635ad99e8ba369cd2dc2aa4a0d1b7d2cb6ababb1055079eddd1e1805039a graph_digest=601a0c5326c49b526e76f5edecaa615919ba894a2da144fd85b92a1b4e236473 overlay_rows=4860 folded=true
+    zeros3_backlog_volrope634_test.go:252: native_measure bs=65536 pattern=random candidate=true promoted=true edit_wall=36.385622ms commit_wall=17.05366ms active_alloc=62921912 active_allocs=23970
+--- PASS: TestBacklogVolumePendingLeaves634 (1.99s)
+    --- PASS: TestBacklogVolumePendingLeaves634/4096-random (0.82s)
+    --- PASS: TestBacklogVolumePendingLeaves634/4096-ascending (0.26s)
+    --- PASS: TestBacklogVolumePendingLeaves634/65536-random (0.89s)
+PASS

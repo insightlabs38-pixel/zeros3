@@ -1,0 +1,11 @@
+=== RUN   TestBacklogLessVector637
+=== RUN   TestBacklogLessVector637/4
+    zeros3_backlog_less637_test.go:347: local_less_reference k=4 m=2 alpha=2 source_pack=1170941 real_sha=ec9ce1f51e1c5d47c62fdddd575588819e618bde29dba416844b6df50895f8fa subpacket=147456 mds_rank_cases=15 single_exact=6 double_exact=15 native_nominal_payload=1760765 equal_padded_payload=1769472 sum_single_read_bytes=5308416 optimistic_rs_lower_bytes=7034353 read_ratio=0.754642 min_ratio=0.750000 max_ratio=0.755577 mean_seek=5.00 encode_wall=3.413766ms single_repair_wall=6.381227ms
+    zeros3_backlog_less637_test.go:347: local_less_reference k=4 m=2 alpha=2 source_pack=1170941 real_sha=a7762fc1386edc12b7d9721abcc26cac8572870d7e40d4eb67a514bc8081bde7 subpacket=147456 mds_rank_cases=15 single_exact=6 double_exact=15 native_nominal_payload=1760765 equal_padded_payload=1769472 sum_single_read_bytes=5308416 optimistic_rs_lower_bytes=7034353 read_ratio=0.754642 min_ratio=0.750000 max_ratio=0.755577 mean_seek=5.00 encode_wall=3.153879ms single_repair_wall=9.518586ms
+=== RUN   TestBacklogLessVector637/6
+    zeros3_backlog_less637_test.go:347: local_less_reference k=6 m=2 alpha=2 source_pack=1170941 real_sha=ec9ce1f51e1c5d47c62fdddd575588819e618bde29dba416844b6df50895f8fa subpacket=98304 mds_rank_cases=28 single_exact=8 double_exact=28 native_nominal_payload=1564157 equal_padded_payload=1572864 sum_single_read_bytes=6881280 optimistic_rs_lower_bytes=9376235 read_ratio=0.733907 min_ratio=0.671624 max_ratio=0.755577 mean_seek=7.00 encode_wall=2.233443ms single_repair_wall=10.337723ms
+    zeros3_backlog_less637_test.go:347: local_less_reference k=6 m=2 alpha=2 source_pack=1170941 real_sha=a7762fc1386edc12b7d9721abcc26cac8572870d7e40d4eb67a514bc8081bde7 subpacket=98304 mds_rank_cases=28 single_exact=8 double_exact=28 native_nominal_payload=1564157 equal_padded_payload=1572864 sum_single_read_bytes=6881280 optimistic_rs_lower_bytes=9376235 read_ratio=0.733907 min_ratio=0.671624 max_ratio=0.755577 mean_seek=7.00 encode_wall=2.485564ms single_repair_wall=8.456321ms
+--- PASS: TestBacklogLessVector637 (0.41s)
+    --- PASS: TestBacklogLessVector637/4 (0.14s)
+    --- PASS: TestBacklogLessVector637/6 (0.20s)
+PASS

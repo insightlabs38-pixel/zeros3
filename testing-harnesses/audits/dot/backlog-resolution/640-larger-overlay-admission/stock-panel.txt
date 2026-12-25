@@ -1,0 +1,23 @@
+=== RUN   TestBacklogVolumePendingLeaves640
+=== RUN   TestBacklogVolumePendingLeaves640/4096-random-12000
+    zeros3_backlog_volrope640_test.go:251: native_exact bs=4096 pattern=random edits=12000 logical=134217728 extents=6036 digest=6e96a714bd68a27a90da3ccbd6c69a34a1ebdb9395e76fa3b68f2a81e1d108c5 extent_digest=a17218449f4a2df622aecc3d59a5fa675423eeb26fa359f9549341e3609f47f8 graph_digest=aa58ba8328c88beea869cec972337269fa11c993ed92f7abbbb7c22f8ae495c9 overlay_rows=0 folded=true
+    zeros3_backlog_volrope640_test.go:252: native_measure bs=4096 pattern=random edits=12000 candidate=false promoted=false edit_wall=68.765222ms commit_wall=9.026993ms active_alloc=12355912 active_allocs=38845
+=== RUN   TestBacklogVolumePendingLeaves640/4096-ascending-12000
+    zeros3_backlog_volrope640_test.go:251: native_exact bs=4096 pattern=ascending edits=12000 logical=134217728 extents=6042 digest=6e96a714bd68a27a90da3ccbd6c69a34a1ebdb9395e76fa3b68f2a81e1d108c5 extent_digest=b917d310a2420363445b5f523cb102ccd25a3071d200cb88cec354bfc40c609c graph_digest=3743d269bb9d01d2d20ab83fa221f92b24c4e5b1388d0448ab6e02de2c5edb02 overlay_rows=0 folded=true
+    zeros3_backlog_volrope640_test.go:252: native_measure bs=4096 pattern=ascending edits=12000 candidate=false promoted=false edit_wall=11.028645ms commit_wall=259.634565ms active_alloc=9287624 active_allocs=26865
+=== RUN   TestBacklogVolumePendingLeaves640/65536-random-7000
+    zeros3_backlog_volrope640_test.go:251: native_exact bs=65536 pattern=random edits=7000 logical=1073741824 extents=3253 digest=be71eaa5989032017f02dde865e9f7884e89f087b94af603cc0b13af29657e98 extent_digest=9036635ad99e8ba369cd2dc2aa4a0d1b7d2cb6ababb1055079eddd1e1805039a graph_digest=601a0c5326c49b526e76f5edecaa615919ba894a2da144fd85b92a1b4e236473 overlay_rows=4860 folded=true
+    zeros3_backlog_volrope640_test.go:252: native_measure bs=65536 pattern=random edits=7000 candidate=false promoted=false edit_wall=95.489572ms commit_wall=19.987766ms active_alloc=63291704 active_allocs=23960
+=== RUN   TestBacklogVolumePendingLeaves640/4096-random-7000
+    zeros3_backlog_volrope640_test.go:251: native_exact bs=4096 pattern=random edits=7000 logical=67108864 extents=3436 digest=ed0fae19013a901432127b0062f99027290fd6244b58206eff56039bd55785af extent_digest=2778f8d622079509318bdf1baa8888b245123a2848f9cd6d3d0d4b2cd832933b graph_digest=8eb5c12d155cf8833c28b68d17268c5ab821e36ec0cf72dc6b2ea33a3960ac6d overlay_rows=4750 folded=true
+    zeros3_backlog_volrope640_test.go:252: native_measure bs=4096 pattern=random edits=7000 candidate=false promoted=false edit_wall=17.877222ms commit_wall=2.919709ms active_alloc=8838984 active_allocs=23865
+=== RUN   TestBacklogVolumePendingLeaves640/65536-random-12000
+    zeros3_backlog_volrope640_test.go:251: native_exact bs=65536 pattern=random edits=12000 logical=2147483648 extents=5874 digest=bd0f7bfa2265e65cc57387ca01a10e0b915f18904c85ce52aa96253b8f0df958 extent_digest=7c48a6e05414bcf16f8f7703b31ec8149d0967f39ab85c084c8ffa04179d7d47 graph_digest=81b0586c50eb917223af93d113795c1b9a6d5b357e223284f03730e6253bbd1f overlay_rows=0 folded=true
+    zeros3_backlog_volrope640_test.go:252: native_measure bs=65536 pattern=random edits=12000 candidate=false promoted=false edit_wall=49.838766ms commit_wall=19.558606ms active_alloc=68883528 active_allocs=39008
+--- PASS: TestBacklogVolumePendingLeaves640 (5.08s)
+    --- PASS: TestBacklogVolumePendingLeaves640/4096-random-12000 (0.25s)
+    --- PASS: TestBacklogVolumePendingLeaves640/4096-ascending-12000 (1.18s)
+    --- PASS: TestBacklogVolumePendingLeaves640/65536-random-7000 (1.04s)
+    --- PASS: TestBacklogVolumePendingLeaves640/4096-random-7000 (0.09s)
+    --- PASS: TestBacklogVolumePendingLeaves640/65536-random-12000 (2.49s)
+PASS

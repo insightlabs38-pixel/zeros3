@@ -1,0 +1,10 @@
+=== RUN   TestBacklogProtectionBalanced632
+=== RUN   TestBacklogProtectionBalanced632/8-pairedfalse
+    zeros3_backlog_protload632_test.go:205: native protection pass domains=8 round=0 covered=11 uncovered=30 encoded_bytes=11434855 more=true
+    zeros3_backlog_protload632_test.go:205: native protection pass domains=8 round=1 covered=19 uncovered=22 encoded_bytes=9381848 more=true
+    zeros3_backlog_protload632_test.go:205: native protection pass domains=8 round=2 covered=35 uncovered=6 encoded_bytes=12537963 more=true
+    zeros3_backlog_protload632_test.go:205: native protection pass domains=8 round=3 covered=41 uncovered=0 encoded_bytes=2478190 more=false
+    zeros3_backlog_protload632_test.go:281: native balance domains=8 paired=false real_packs=41 column_files=246 full_source_bytes=35832856 nominal_bytes=54984704 stock_peak=8560640 native_peak=6885376 stock_distribution=[5337088 4329472 5861376 7720960 7696384 8024064 8560640 7454720] native_distribution=[6873088 6868992 6885376 6877184 6860800 6860800 6885376 6873088]
+--- PASS: TestBacklogProtectionBalanced632 (7.89s)
+    --- PASS: TestBacklogProtectionBalanced632/8-pairedfalse (7.88s)
+PASS

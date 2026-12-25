@@ -1,0 +1,95 @@
+=== RUN   TestBacklogSealReuse639
+=== RUN   TestBacklogSealReuse639/typescript/stable=true
+    zeros3_backlog_sealepochs639_test.go:103: corpus=typescript objects=126 logical_bytes=908522
+    zeros3_backlog_sealepochs639_test.go:208: generation=1 captured_segments=1 meta_new=969095 meta_written=297889 pack_written=0
+    zeros3_backlog_sealepochs639_test.go:254: native_seal prefix=952781 tail=19720 metadata_pieces=15 sealed_sha=003a6c058c3b9e71218a776596593afa36bb42cec3b1dd918ebe3f4aa763fe5d native_geometry_alloc=1486848
+    zeros3_backlog_sealepochs639_test.go:284: reference_economics match=1 reusable_prefix=952781 mandatory_tail=19720 new_pack_geom_alloc=1486848 old_metadata_geom_alloc=315392 incremental_old_pin_geom_alloc=0 actual_second_pack_written=1473309 actual_second_meta_written=3483
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=0 pack=1486848 metadata=327680 total=1814528
+    zeros3_backlog_sealepochs639_test.go:436: epoch=0 stable=true gen=2 exact_original_sealed=1/1 metadata_original_named=1 total_native_nominal=1814528 old_sets_actual_nominal=315392 old_sets_absent_nominal=0 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=0
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=1 pack=1486848 metadata=57344 total=1544192
+    zeros3_backlog_sealepochs639_test.go:436: epoch=1 stable=true gen=3 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1544192 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=39562
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=2 pack=1486848 metadata=122880 total=1609728
+    zeros3_backlog_sealepochs639_test.go:436: epoch=2 stable=true gen=4 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1609728 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=47146
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=3 pack=1486848 metadata=77824 total=1564672
+    zeros3_backlog_sealepochs639_test.go:436: epoch=3 stable=true gen=5 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1564672 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=63502
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=4 pack=1486848 metadata=167936 total=1654784
+    zeros3_backlog_sealepochs639_test.go:436: epoch=4 stable=true gen=6 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1654784 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=71144
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=5 pack=1486848 metadata=106496 total=1593344
+    zeros3_backlog_sealepochs639_test.go:436: epoch=5 stable=true gen=7 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1593344 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=88257
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=6 pack=1486848 metadata=221184 total=1708032
+    zeros3_backlog_sealepochs639_test.go:436: epoch=6 stable=true gen=8 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1708032 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=94763
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=7 pack=1486848 metadata=131072 total=1617920
+    zeros3_backlog_sealepochs639_test.go:436: epoch=7 stable=true gen=9 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=1617920 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=315392 pack_written=0 meta_written=113500
+    zeros3_backlog_sealepochs639_test.go:456: epoch_summary stable=true original_identity_epochs=8/8 extra_pin_nominal_byte_epochs_upper=2207744 original_new_pack_nominal=1486848 prefix=952781 tail=19720
+=== RUN   TestBacklogSealReuse639/typescript/stable=false
+    zeros3_backlog_sealepochs639_test.go:103: corpus=typescript objects=126 logical_bytes=908522
+    zeros3_backlog_sealepochs639_test.go:208: generation=1 captured_segments=1 meta_new=969101 meta_written=298060 pack_written=0
+    zeros3_backlog_sealepochs639_test.go:254: native_seal prefix=952781 tail=19720 metadata_pieces=15 sealed_sha=5a9cf04042a5c3a8aaae63fa116d1d6d6d59904e2953b7ba905d56e6fc0c79b1 native_geometry_alloc=1486848
+    zeros3_backlog_sealepochs639_test.go:284: reference_economics match=1 reusable_prefix=952781 mandatory_tail=19720 new_pack_geom_alloc=1486848 old_metadata_geom_alloc=315392 incremental_old_pin_geom_alloc=0 actual_second_pack_written=1473309 actual_second_meta_written=3474
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=0 pack=1486848 metadata=327680 total=1814528
+    zeros3_backlog_sealepochs639_test.go:436: epoch=0 stable=false gen=2 exact_original_sealed=1/1 metadata_original_named=1 total_native_nominal=1814528 old_sets_actual_nominal=315392 old_sets_absent_nominal=0 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=0
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=1 pack=212992 metadata=57344 total=270336
+    zeros3_backlog_sealepochs639_test.go:436: epoch=1 stable=false gen=3 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=270336 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=195809 meta_written=39406
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=2 pack=212992 metadata=122880 total=335872
+    zeros3_backlog_sealepochs639_test.go:436: epoch=2 stable=false gen=4 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=335872 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=47039
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=3 pack=212992 metadata=77824 total=290816
+    zeros3_backlog_sealepochs639_test.go:436: epoch=3 stable=false gen=5 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=290816 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=63312
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=4 pack=212992 metadata=167936 total=380928
+    zeros3_backlog_sealepochs639_test.go:436: epoch=4 stable=false gen=6 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=380928 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=71046
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=5 pack=212992 metadata=106496 total=319488
+    zeros3_backlog_sealepochs639_test.go:436: epoch=5 stable=false gen=7 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=319488 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=88269
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=6 pack=212992 metadata=221184 total=434176
+    zeros3_backlog_sealepochs639_test.go:436: epoch=6 stable=false gen=8 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=434176 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=94888
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=7 pack=212992 metadata=131072 total=344064
+    zeros3_backlog_sealepochs639_test.go:436: epoch=7 stable=false gen=9 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=344064 old_sets_actual_nominal=0 old_sets_absent_nominal=315392 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=113842
+    zeros3_backlog_sealepochs639_test.go:456: epoch_summary stable=false original_identity_epochs=1/8 extra_pin_nominal_byte_epochs_upper=0 original_new_pack_nominal=1486848 prefix=952781 tail=19720
+=== RUN   TestBacklogSealReuse639/go/stable=true
+    zeros3_backlog_sealepochs639_test.go:103: corpus=go objects=298 logical_bytes=3144742
+    zeros3_backlog_sealepochs639_test.go:208: generation=1 captured_segments=1 meta_new=3285566 meta_written=1741661 pack_written=0
+    zeros3_backlog_sealepochs639_test.go:254: native_seal prefix=3249924 tail=46864 metadata_pieces=50 sealed_sha=cdd144a1b26fbef5a99b55f2cbf7b6c9b3526905dd1d6388e6aa0b0729cc0233 native_geometry_alloc=4976640
+    zeros3_backlog_sealepochs639_test.go:284: reference_economics match=1 reusable_prefix=3249924 mandatory_tail=46864 new_pack_geom_alloc=4976640 old_metadata_geom_alloc=1757184 incremental_old_pin_geom_alloc=0 actual_second_pack_written=4974620 actual_second_meta_written=3489
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=0 pack=4976640 metadata=1769472 total=6746112
+    zeros3_backlog_sealepochs639_test.go:436: epoch=0 stable=true gen=2 exact_original_sealed=1/1 metadata_original_named=1 total_native_nominal=6746112 old_sets_actual_nominal=1757184 old_sets_absent_nominal=0 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=0
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=1 pack=4976640 metadata=77824 total=5054464
+    zeros3_backlog_sealepochs639_test.go:436: epoch=1 stable=true gen=3 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5054464 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=60838
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=2 pack=4976640 metadata=167936 total=5144576
+    zeros3_backlog_sealepochs639_test.go:436: epoch=2 stable=true gen=4 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5144576 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=69246
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=3 pack=4976640 metadata=106496 total=5083136
+    zeros3_backlog_sealepochs639_test.go:436: epoch=3 stable=true gen=5 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5083136 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=87502
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=4 pack=4976640 metadata=221184 total=5197824
+    zeros3_backlog_sealepochs639_test.go:436: epoch=4 stable=true gen=6 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5197824 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=95330
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=5 pack=4976640 metadata=131072 total=5107712
+    zeros3_backlog_sealepochs639_test.go:436: epoch=5 stable=true gen=7 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5107712 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=114014
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=6 pack=4976640 metadata=270336 total=5246976
+    zeros3_backlog_sealepochs639_test.go:436: epoch=6 stable=true gen=8 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5246976 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=121836
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=7 pack=4976640 metadata=159744 total=5136384
+    zeros3_backlog_sealepochs639_test.go:436: epoch=7 stable=true gen=9 exact_original_sealed=1/1 metadata_original_named=0 total_native_nominal=5136384 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=1757184 pack_written=0 meta_written=140599
+    zeros3_backlog_sealepochs639_test.go:456: epoch_summary stable=true original_identity_epochs=8/8 extra_pin_nominal_byte_epochs_upper=12300288 original_new_pack_nominal=4976640 prefix=3249924 tail=46864
+=== RUN   TestBacklogSealReuse639/go/stable=false
+    zeros3_backlog_sealepochs639_test.go:103: corpus=go objects=298 logical_bytes=3144742
+    zeros3_backlog_sealepochs639_test.go:208: generation=1 captured_segments=1 meta_new=3285566 meta_written=1741596 pack_written=0
+    zeros3_backlog_sealepochs639_test.go:254: native_seal prefix=3249924 tail=46864 metadata_pieces=50 sealed_sha=b0018e33c3a335011f144ab0212dce1d6bb05e27b1ffde8d9cb10bf1b3badc68 native_geometry_alloc=4976640
+    zeros3_backlog_sealepochs639_test.go:284: reference_economics match=1 reusable_prefix=3249924 mandatory_tail=46864 new_pack_geom_alloc=4976640 old_metadata_geom_alloc=1757184 incremental_old_pin_geom_alloc=0 actual_second_pack_written=4974620 actual_second_meta_written=3498
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=0 pack=4976640 metadata=1769472 total=6746112
+    zeros3_backlog_sealepochs639_test.go:436: epoch=0 stable=false gen=2 exact_original_sealed=1/1 metadata_original_named=1 total_native_nominal=6746112 old_sets_actual_nominal=1757184 old_sets_absent_nominal=0 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=0
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=1 pack=1531904 metadata=77824 total=1609728
+    zeros3_backlog_sealepochs639_test.go:436: epoch=1 stable=false gen=3 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1609728 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=1498077 meta_written=60853
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=2 pack=1531904 metadata=167936 total=1699840
+    zeros3_backlog_sealepochs639_test.go:436: epoch=2 stable=false gen=4 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1699840 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=69429
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=3 pack=1531904 metadata=106496 total=1638400
+    zeros3_backlog_sealepochs639_test.go:436: epoch=3 stable=false gen=5 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1638400 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=87705
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=4 pack=1531904 metadata=221184 total=1753088
+    zeros3_backlog_sealepochs639_test.go:436: epoch=4 stable=false gen=6 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1753088 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=95546
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=5 pack=1531904 metadata=135168 total=1667072
+    zeros3_backlog_sealepochs639_test.go:436: epoch=5 stable=false gen=7 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1667072 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=114362
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=6 pack=1531904 metadata=274432 total=1806336
+    zeros3_backlog_sealepochs639_test.go:436: epoch=6 stable=false gen=8 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1806336 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=122207
+    zeros3_backlog_sealepochs639_test.go:426: actual_nominal_split epoch=7 pack=1531904 metadata=159744 total=1691648
+    zeros3_backlog_sealepochs639_test.go:436: epoch=7 stable=false gen=9 exact_original_sealed=0/1 metadata_original_named=0 total_native_nominal=1691648 old_sets_actual_nominal=0 old_sets_absent_nominal=1757184 hypothetical_extra_pin_upper=0 pack_written=0 meta_written=141042
+    zeros3_backlog_sealepochs639_test.go:456: epoch_summary stable=false original_identity_epochs=1/8 extra_pin_nominal_byte_epochs_upper=0 original_new_pack_nominal=4976640 prefix=3249924 tail=46864
+--- PASS: TestBacklogSealReuse639 (4.38s)
+    --- PASS: TestBacklogSealReuse639/typescript/stable=true (1.53s)
+    --- PASS: TestBacklogSealReuse639/typescript/stable=false (0.67s)
+    --- PASS: TestBacklogSealReuse639/go/stable=true (0.42s)
+    --- PASS: TestBacklogSealReuse639/go/stable=false (1.76s)
+PASS

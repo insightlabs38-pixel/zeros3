@@ -1,0 +1,287 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142316,7 +142316,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
++const rgProducerSource = "34c223b7be9b87d85961ab9d55d6769e956fefab9817bc21f6f19a4f7ca9d570"
+ 
+ // END rgProducerSource
+ 
+@@ -179425,6 +179425,127 @@
+ 	return slices.Replace(rows, i, j, mid...)
+ }
+ 
++// volPendingLeaves is an in-memory sorted row overlay used only for large
++// interior splices. Row boundaries are unchanged by leaf splits; very wide
++// sparse rows remain single rows. Materialize exactly once before staging.
++const volPendingLeafRows = 256
++
++type volPendingLeaves struct {
++	leaves [][]volRow
++	n      int
++}
++
++func (v *volPendingLeaves) split(rows []volRow) [][]volRow {
++	var out [][]volRow
++	for len(rows) > volPendingLeafRows {
++		out = append(out, rows[:volPendingLeafRows:volPendingLeafRows])
++		rows = rows[volPendingLeafRows:]
++	}
++	if len(rows) > 0 {
++		out = append(out, rows)
++	}
++	return out
++}
++
++func (v *volPendingLeaves) splice(r volRow) {
++	if len(v.leaves) == 0 {
++		v.leaves, v.n = [][]volRow{{r}}, 1
++		return
++	}
++	i, _ := slices.BinarySearchFunc(v.leaves, r.start, func(x []volRow, b uint64) int {
++		if x[len(x)-1].end() < b {
++			return -1
++		}
++		return 1
++	})
++	j, _ := slices.BinarySearchFunc(v.leaves, r.end(), func(x []volRow, b uint64) int {
++		if x[0].start <= b {
++			return -1
++		}
++		return 1
++	})
++	if i == len(v.leaves) {
++		i--
++		j = len(v.leaves)
++	} else if j <= i {
++		j = i + 1
++	}
++	var rows []volRow
++	old := 0
++	for _, x := range v.leaves[i:j] {
++		old += len(x)
++	}
++	if j == i+1 {
++		rows = v.leaves[i]
++	} else {
++		rows = make([]volRow, 0, old)
++		for _, x := range v.leaves[i:j] {
++			rows = append(rows, x...)
++		}
++	}
++	rows = volSplice(rows, r)
++	v.n += len(rows) - old
++	if len(rows) > 2*volPendingLeafRows {
++		v.leaves = slices.Replace(v.leaves, i, j, v.split(rows)...)
++	} else if len(rows) == 0 {
++		v.leaves = slices.Delete(v.leaves, i, j)
++	} else if j == i+1 {
++		v.leaves[i] = rows
++	} else {
++		v.leaves = slices.Replace(v.leaves, i, j, rows)
++	}
++	k := max(0, i-1)
++	if k+1 < len(v.leaves) && len(v.leaves[k])+len(v.leaves[k+1]) <= volPendingLeafRows {
++		rows := append(v.leaves[k], v.leaves[k+1]...)
++		v.leaves = slices.Replace(v.leaves, k, k+2, rows)
++	}
++}
++
++func (v *volPendingLeaves) flat() []volRow {
++	rows := make([]volRow, 0, v.n)
++	for _, x := range v.leaves {
++		rows = append(rows, x...)
++	}
++	return rows
++}
++
++func (v *volPendingLeaves) find(b uint64) (volRow, bool) {
++	i, _ := slices.BinarySearchFunc(v.leaves, b, func(x []volRow, b uint64) int {
++		if x[len(x)-1].end() <= b {
++			return -1
++		}
++		return 1
++	})
++	if i == len(v.leaves) {
++		return volRow{}, false
++	}
++	return volFind(v.leaves[i], b)
++}
++
++func (v *volPendingLeaves) clip(b0, b1 uint64) []volRow {
++	i, _ := slices.BinarySearchFunc(v.leaves, b0, func(x []volRow, b uint64) int {
++		if x[len(x)-1].end() <= b {
++			return -1
++		}
++		return 1
++	})
++	if i == len(v.leaves) {
++		return nil
++	}
++	first := volClip(v.leaves[i], b0, b1)
++	if i+1 == len(v.leaves) || v.leaves[i+1][0].start >= b1 {
++		return first
++	}
++	out := slices.Clone(first)
++	for _, x := range v.leaves[i+1:] {
++		if x[0].start >= b1 {
++			break
++		}
++		out = append(out, volClip(x, b0, b1)...)
++	}
++	return out
++}
++
+ // volClip returns the parts of the sorted rows inside [b0, b1); the result may share rows' array.
+ func volClip(rows []volRow, b0, b1 uint64) []volRow {
+ 	i, _ := slices.BinarySearchFunc(rows, b0, func(x volRow, b uint64) int {
+@@ -180884,21 +181005,22 @@
+ 	head *VolumeRoot // Gen 0: nothing committed yet
+ 
+ 	// The working state: view (the head's map, or an uncommitted tree after a fold), then pend, then dirty.
+-	view     volView
+-	refs     []volRef // view's runs
+-	folded   bool     // view.tree is not the head's
+-	viewSize int64    // no block of view lies past this size
+-	pend     []volRow // uncommitted rows; their blocks are stored
+-	dirty    map[uint64][]byte
+-	size     int64
+-	free     [][]byte
+-	freeExts [][]byte // buffers of volExtentBytes for assembling extents
+-	usedExts [][]byte // those the sink holds until it is flushed
+-	keep     bool     // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
+-	st       VolumeCommitStats
+-	last     VolumeCommitStats
+-	broken   error
+-	closed   bool
++	view       volView
++	refs       []volRef          // view's runs
++	folded     bool              // view.tree is not the head's
++	viewSize   int64             // no block of view lies past this size
++	pend       []volRow          // uncommitted rows; their blocks are stored
++	pendLeaves *volPendingLeaves // alternate in-memory view, never persisted alongside pend
++	dirty      map[uint64][]byte
++	size       int64
++	free       [][]byte
++	freeExts   [][]byte // buffers of volExtentBytes for assembling extents
++	usedExts   [][]byte // those the sink holds until it is flushed
++	keep       bool     // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
++	st         VolumeCommitStats
++	last       VolumeCommitStats
++	broken     error
++	closed     bool
+ 
+ 	// What the open found in the flush log (section 16z2).
+ 	online     bool // a session's writer: the session removes what a commit supersedes
+@@ -180982,9 +181104,47 @@
+ }
+ 
+ // reset makes r, a committed root, the working state.
++func (w *VolumeWriter) pendingLen() int {
++	if w.pendLeaves != nil {
++		return w.pendLeaves.n
++	}
++	return len(w.pend)
++}
++func (w *VolumeWriter) pendingFind(b uint64) (volRow, bool) {
++	if w.pendLeaves != nil {
++		return w.pendLeaves.find(b)
++	}
++	return volFind(w.pend, b)
++}
++func (w *VolumeWriter) pendingClip(b0, b1 uint64) []volRow {
++	if w.pendLeaves != nil {
++		return w.pendLeaves.clip(b0, b1)
++	}
++	return volClip(w.pend, b0, b1)
++}
++func (w *VolumeWriter) pendingSplice(r volRow) {
++	// Keep the common append/small path flat. Promote only when a
++	// substantial suffix would be moved by a small interior edit.
++	if w.pendLeaves == nil && len(w.pend) >= 4096 && r.n <= 64 && r.end() <= w.pend[len(w.pend)-1024].start {
++		v := &volPendingLeaves{n: len(w.pend)}
++		v.leaves = v.split(w.pend)
++		w.pend, w.pendLeaves = nil, v
++	}
++	if w.pendLeaves != nil {
++		w.pendLeaves.splice(r)
++	} else {
++		w.pend = volSplice(w.pend, r)
++	}
++}
++func (w *VolumeWriter) pendingFlatten() {
++	if w.pendLeaves != nil {
++		w.pend, w.pendLeaves = w.pendLeaves.flat(), nil
++	}
++}
++
+ func (w *VolumeWriter) reset(r *VolumeRoot) (err error) {
+ 	w.head, w.size, w.viewSize, w.folded = r, r.Size, r.Size, false
+-	w.pend, w.refs = nil, slices.Clone(r.runs)
++	w.pend, w.refs, w.pendLeaves = nil, slices.Clone(r.runs), nil
+ 	clear(w.dirty)
+ 	w.st = VolumeCommitStats{}
+ 	w.view, err = w.s.volOpenView(r)
+@@ -181018,10 +181178,10 @@
+ 	if w.head == nil || w.head.Gen == 0 {
+ 		os.Remove(w.s.volDir(w.vol)) // empty, if a first commit failed before its rename
+ 	}
+-	if len(w.pend) > 0 || w.folded {
++	if w.pendingLen() > 0 || w.folded {
+ 		w.s.maintTouch() // stored blocks nothing names
+ 	}
+-	w.dirty, w.pend, w.free, w.freeExts, w.usedExts = nil, nil, nil, nil, nil
++	w.dirty, w.pend, w.free, w.freeExts, w.usedExts, w.pendLeaves = nil, nil, nil, nil, nil, nil
+ 	return nil
+ }
+ 
+@@ -181069,8 +181229,8 @@
+ func (w *VolumeWriter) readStored(p []byte, off int64) error {
+ 	defer w.s.beginRead()()
+ 	var patch func([]volRow, uint64, uint64) []volRow
+-	if len(w.pend) > 0 {
+-		patch = func(rows []volRow, b0, b1 uint64) []volRow { return volMerge(rows, volClip(w.pend, b0, b1)) }
++	if w.pendingLen() > 0 {
++		patch = func(rows []volRow, b0, b1 uint64) []volRow { return volMerge(rows, w.pendingClip(b0, b1)) }
+ 	}
+ 	return w.view.readAt(p, off, patch)
+ }
+@@ -181172,7 +181332,7 @@
+ 	geo := w.view.geo
+ 	b := uint64(off) >> geo.blockLog
+ 	if w.dirty[b] == nil {
+-		r, ok := volFind(w.pend, b)
++		r, ok := w.pendingFind(b)
+ 		if !ok {
+ 			var err error
+ 			if r, err = w.view.lookup(b); err != nil {
+@@ -181211,8 +181371,8 @@
+ 			}
+ 		}
+ 	}
+-	w.pend = volSplice(w.pend, r)
+-	if len(w.pend) > volPendingRows {
++	w.pendingSplice(r)
++	if w.pendingLen() > volPendingRows {
+ 		return w.flush()
+ 	}
+ 	return nil
+@@ -181265,6 +181425,7 @@
+ // ends in zeros is taken for the tail of a file: the extent ends with it and without these zeros. So the small files of
+ // an image are chunks of their own whatever lies beside them, the same chunks as those of an object with their bytes.
+ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
++	w.pendingFlatten()
+ 	if len(w.dirty) == 0 {
+ 		return nil, nil
+ 	}
+@@ -181535,7 +181696,7 @@
+ 	if err := w.usable(); err != nil {
+ 		return nil, err
+ 	}
+-	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 && !always {
++	if len(w.dirty) == 0 && w.pendingLen() == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 && !always {
+ 		return w.head, nil
+ 	}
+ 	defer w.s.beginOp()()

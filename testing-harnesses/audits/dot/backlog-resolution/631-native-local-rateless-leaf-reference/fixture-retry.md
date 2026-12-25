@@ -1,0 +1,1 @@
+Initial compiled local test failed to open source: reused the exact 624 helper, which names ZEROS3_BACKLOG_624_TS, but new queue exported 631. Corrected invocation only; existing compiled binary and all source unchanged.

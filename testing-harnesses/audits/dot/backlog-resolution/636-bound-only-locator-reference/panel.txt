@@ -1,0 +1,23 @@
+=== RUN   TestBacklogLocatorSettle636
+=== RUN   TestBacklogLocatorSettle636/1024
+    zeros3_backlog_locsettle636_test.go:108: actual native publications size=1024 clients=16 requests=4096 batch_count=897 batch_p50=11 batch_p95=19 records=9089 actual_sync_copy=104661 exact_source_deep=true
+    zeros3_backlog_locsettle636_test.go:163: publish_only_reference size=1024 native_copy=104661 alternative_copy=1003251 native_avg_levels=3.543 alternative_avg_levels=3.993 native_final=4 alternative_final=4 native_wall=16.625901ms alternative_wall=24.606031ms
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=0 round=0 queries=16384 wall=6.896985ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=1 round=0 queries=16384 wall=2.239502ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=1 round=1 queries=16384 wall=2.0327ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=0 round=1 queries=16384 wall=3.462538ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=0 round=2 queries=16384 wall=1.150657ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=1024 arm=1 round=2 queries=16384 wall=3.924996ms allocation=0
+=== RUN   TestBacklogLocatorSettle636/65536
+    zeros3_backlog_locsettle636_test.go:108: actual native publications size=65536 clients=8 requests=1024 batch_count=709 batch_p50=4 batch_p95=10 records=3358 actual_sync_copy=34180 exact_source_deep=true
+    zeros3_backlog_locsettle636_test.go:163: publish_only_reference size=65536 native_copy=34180 alternative_copy=228146 native_avg_levels=3.564 alternative_avg_levels=3.992 native_final=4 alternative_final=4 native_wall=18.415159ms alternative_wall=1.088978955s
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=0 round=0 queries=16384 wall=1.121183ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=1 round=0 queries=16384 wall=2.883664ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=1 round=1 queries=16384 wall=1.252972ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=0 round=1 queries=16384 wall=1.036555ms allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=0 round=2 queries=16384 wall=844.806µs allocation=0
+    zeros3_backlog_locsettle636_test.go:192: lookup_holdout size=65536 arm=1 round=2 queries=16384 wall=1.21183ms allocation=0
+--- PASS: TestBacklogLocatorSettle636 (2.48s)
+    --- PASS: TestBacklogLocatorSettle636/1024 (0.34s)
+    --- PASS: TestBacklogLocatorSettle636/65536 (2.13s)
+PASS

@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -173587,8 +173587,42 @@
+ }
+ 
+ type protPlaces struct {
+-	all     []protPlace
+-	missing []string // configured domains that are not there, with the reason
++	all       []protPlace
++	missing   []string // configured domains that are not there, with the reason
++	allocated []uint64 // advisory nominal protected-file bytes under one sync's domain locks
++}
++
++func protAllocatedBytes(size int64) uint64 {
++	if size <= 0 {
++		return 0
++	}
++	return (uint64(size) + uint64(protPage) - 1) &^ (uint64(protPage) - 1)
++}
++
++func (p *protPlaces) noteAllocation(place int, oldSize, newSize int64) {
++	if p.allocated == nil || p.all[place].local {
++		return
++	}
++	old, n := protAllocatedBytes(oldSize), protAllocatedBytes(newSize)
++	v := p.allocated[place] - min(p.allocated[place], old)
++	p.allocated[place] = v + min(^uint64(0)-v, n)
++}
++
++// Only the complete configured domain set participates in load tie-breaking.
++// This is not a capacity proof, reservation or replacement policy.
++func (p *protPlaces) initAllocation(sets map[string][]*protSet) {
++	if len(p.missing) != 0 || len(p.all) <= 1 {
++		p.allocated = nil
++		return
++	}
++	p.allocated = make([]uint64, len(p.all))
++	for _, list := range sets {
++		for _, ps := range list {
++			for _, f := range ps.files {
++				p.noteAllocation(f.place, 0, f.size)
++			}
++		}
++	}
+ }
+ 
+ func (p *protPlaces) close() {
+@@ -174126,8 +174160,9 @@
+ 			return err
+ 		}
+ 	} else {
+-		// Column j goes to the j-th domain counted from one the pack id picks, or to the next that holds none, among those whose
+-		// group holds the fewest columns of the set.
++		// A column always goes to an unused domain whose group holds the fewest columns.
++		// New sets under a complete sync prefer less occupied domains among those ties;
++		// digest rotation still breaks equal ties and supplies the ordinary replacement rule.
+ 		busy, loads := map[int]bool{}, map[string]int{}
+ 		for _, i := range have {
+ 			busy[ps.files[i].place] = true
+@@ -174145,7 +174180,8 @@
+ 			}
+ 			at := -1
+ 			for t := range n {
+-				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group]) {
++				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group] ||
++					ps == nil && p.allocated != nil && loads[p.all[c].group] == loads[p.all[at].group] && p.allocated[c] < p.allocated[at]) {
+ 					at = c
+ 				}
+ 			}
+@@ -174201,12 +174237,25 @@
+ 	}
+ 	fireTestHook("protect-before-publish")
+ 	for _, o := range out {
+-		if err := os.Rename(o.f.Name(), filepath.Join(p.all[o.place].dir, o.name)); err != nil {
++		name := filepath.Join(p.all[o.place].dir, o.name)
++		var oldSize int64
++		if p.allocated != nil && ps != nil {
++			// Replacement keeps the old placement rule. Account an existing
++			// file only for the advisory ledger; an unknown size disables it.
++			if fi, err := os.Stat(name); err == nil {
++				oldSize = fi.Size()
++			} else if !os.IsNotExist(err) {
++				p.allocated = nil
++			}
++		}
++		if err := os.Rename(o.f.Name(), name); err != nil {
+ 			return err
+ 		}
+ 		touched[o.place] = true
+ 		st.Files++
+-		st.Written += g.fileLen(o.first, o.count, local)
++		n := g.fileLen(o.first, o.count, local)
++		st.Written += n
++		p.noteAllocation(o.place, oldSize, n)
+ 	}
+ 	st.Packs++
+ 	st.PackBytes += g.size
+@@ -174470,6 +174519,9 @@
+ 	if err != nil {
+ 		return rep, err
+ 	}
++	if !cfg.local() {
++		p.initAllocation(sets)
++	}
+ 	files, err := listPackInventory(s.root, s.formatSnapshot().StoreFormatVersion)
+ 	if err != nil {
+ 		return rep, err
