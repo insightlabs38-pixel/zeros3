@@ -1,0 +1,1 @@
+Exact DF195 owner independent candidate. Native, valid-block differential, focused fuzz and producer refresh passed; race and exact final producer-updated patch replay not yet recorded. This is an in-flight recovery checkpoint, not accepted production patch. Final result and exact complete source diff will be added separately after qualification.

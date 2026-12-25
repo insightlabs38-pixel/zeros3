@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21374,7 +21374,9 @@
+ 		if dd > op || dd <= 0 {
+ 			return false
+ 		}
+-		if dd >= 16 && len(out)-op-ml >= scPad {
++		if ml >= 32 && dd >= ml {
++			copy(out[op:op+ml], out[op-dd:op-dd+ml])
++		} else if dd >= 16 && len(out)-op-ml >= scPad {
+ 			for k := 0; k < ml; k += 16 {
+ 				*(*[16]byte)(out[op+k:]) = *(*[16]byte)(out[op-dd+k:])
+ 			}
