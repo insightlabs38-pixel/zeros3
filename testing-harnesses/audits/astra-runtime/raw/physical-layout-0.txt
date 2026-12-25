@@ -1,0 +1,15 @@
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial
+2026/12/25 03:29:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p2_read_test.go:105: packed raw=53 compressed=12 logical=4904097 stored=3872717
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined
+2026/12/25 03:29:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p2_read_test.go:105: packed raw=53 compressed=12 logical=4904097 stored=3872717
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache
+2026/12/25 03:29:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p2_read_test.go:105: packed raw=53 compressed=12 logical=4904097 stored=3872717
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (12.83s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial (3.41s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined (3.72s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache (5.70s)
+PASS

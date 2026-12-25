@@ -89,9 +89,20 @@ func p2Layouts() []p2Layout {
 		{"compressed-pack", func(t *testing.T) func(*testing.T, *p2Env) {
 			useLooseLayout(t, "P2 differential: loose chunks converted to a compressed pack by compact")
 			return func(t *testing.T, e *p2Env) {
-				if _, err := e.s.compact(nil, compressTestOneBigPack); err != nil {
+				// compact(nil, ...) marks no chunks live. Read the actual
+				// live set and require both codecs before comparing GETs.
+				rr, err := e.s.reachabilityScan(false, nil)
+				if err != nil {
 					t.Fatal(err)
 				}
+				result, err := e.s.compactLive(rr.liveSet(), compressTestOneBigPack)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if result.RawRecords == 0 || result.CompressedRecords == 0 {
+					t.Fatalf("missing raw or coded records: %+v", result)
+				}
+				t.Logf("packed raw=%d compressed=%d logical=%d stored=%d", result.RawRecords, result.CompressedRecords, result.LogicalBytes, result.StoredBytes)
 				if err := e.s.reloadPacks(); err != nil {
 					t.Fatal(err)
 				}
