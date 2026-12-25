@@ -1,0 +1,109 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+// Diagnostic, no timing comparison with the signed serving lab. Examine the
+// exact large decoded programs and distribution of data that crosses a
+// serving window. Keep the normal whole-object digest and byte assertions.
+func TestAstraSegments(t *testing.T) {
+	useProductionLayout(t)
+	if authCommitHook == nil {
+		t.Fatal("retired fixture required")
+	}
+	a := newAuthLab(t)
+	for _, key := range []string{"compile", "go", "vet"} {
+		path := filepath.Join(runtime.GOROOT(), "pkg/tool/linux_amd64", key)
+		if key == "go" {
+			path = filepath.Join(runtime.GOROOT(), "bin", key)
+		}
+		body, e := os.ReadFile(path)
+		mustOK(t, e)
+		a.put(key, body)
+	}
+	a.close()
+	a.open()
+	for _, key := range []string{"compile", "go", "vet"} {
+		want := a.want[key]
+		sum := sha256.Sum256(want)
+		_, sm, e := a.s.headServed("b", key)
+		mustOK(t, e)
+		for turn := range 3 {
+			rd := a.s.openServedReader(sm, byteRange{0, int64(len(want)) - 1})
+			at := 0
+			for {
+				start := time.Now()
+				p, err := rd.next()
+				wait := time.Since(start)
+				if err != nil {
+					if err != io.EOF || at != len(want) {
+						rd.close()
+						t.Fatal(at, err)
+					}
+					break
+				}
+				if !bytes.Equal(p, want[at:at+len(p)]) {
+					rd.close()
+					t.Fatal("window mismatch")
+				}
+				fmt.Printf("key=%s pass=%d off=%d size=%d waitedUS=%d\n", key, turn, at, len(p), wait.Microseconds())
+				at += len(p)
+			}
+			rd.close()
+			fmt.Printf("key=%s verified=%x cache=%+v\n", key, sum, a.s.xdprogs.stats())
+		}
+		c := a.s.newAuthCtx()
+		body, _, e := c.body(sum, 0, 1)
+		mustOK(t, e)
+		d, ok := body.(*authDeltaBody)
+		fmt.Printf("key=%s body=%T\n", key, body)
+		if !ok {
+			c.close()
+			continue
+		}
+		x := &authLong{top: d, c: c, pool: new(authScratch)}
+		var small, large, oversize int
+		for i, f := range d.hdr.frames {
+			if f.span < 256<<10 && f.plen < 256<<10 {
+				small++
+				continue
+			}
+			large++
+			u := authLongUnit{frame: int32(i), tpos: f.tpos, tlen: f.span}
+			start := time.Now()
+			p, err := x.loadProgram(d, u)
+			mustOK(t, err)
+			wait := time.Since(start)
+			if p.size() > a.s.xdprogs.budget/8 {
+				oversize++
+			}
+			var literal, copied, residue int64
+			for k := range p.rel {
+				_, n, base, _, data := p.op(k)
+				if base < 0 {
+					literal += n
+				} else if data == nil {
+					copied += n
+				} else {
+					residue += n
+				}
+			}
+			if literal+copied+residue != f.span {
+				t.Fatal("accounting")
+			}
+			fmt.Printf("key=%s i=%d offset=%d span=%d plen=%d mode=%d ops=%d cost=%d literal=%d copied=%d residual=%d uncachedUS=%d\n", key, i, f.tpos, f.span, f.plen, f.mode, len(p.rel), p.size(), literal, copied, residue, wait.Microseconds())
+		}
+		x.close()
+		c.close()
+		fmt.Printf("key=%s small=%d large=%d oversized=%d\n", key, small, large, oversize)
+	}
+}

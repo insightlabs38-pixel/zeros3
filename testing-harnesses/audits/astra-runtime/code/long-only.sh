@@ -11,6 +11,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func authLongIdle(/,/^func (x \*authLong) readAt(/p; /^func (x \*authLong) produce(/,/^func (s \*Store) authOpenReader(/p; /^func (s \*Store) authOpenServedFor(/,/^}/p; /^\s*\"weak\"/p'
    ;;
+ flights)
+   patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window 0021-flights)
+   testfile=zeros3_astra_interest_test.go
+   rev=87d7e2ad817131c98c979eddb7e35c546ece125f
+   map=-104,63
+   region='/^type packRunReader struct {/,/^\/\/ nativeColdRecords makes/p; /runFlights .*packRunFlight/p; /runInterest .*atomic.Int32/p; /^type pipeTask struct {/,/^func (p \*pipeReader) close()/p; /^type manifestReader struct {/,/^func (m \*manifestReader) fetchRun(/p; /^func (m \*manifestReader) fetchRun(/,/^}/p'
+   ;;
  pieces)
    patches=(0017-frame-run 0018-pieces)
    testfile=zeros3_astra_direct_test.go
@@ -116,6 +123,7 @@ for patch in "${patches[@]}"; do
     0001-*|0002-*) omit=-131,35 ;;
     0012-*) omit=-145,22 ;;
     0020-*) omit=-146,21 ;;
+    0014-*) omit=-132,35 ;;
     0008-*) omit=-103,63 ;;
   esac
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
@@ -124,6 +132,7 @@ for patch in "${patches[@]}"; do
   git apply --cached body.patch
 done
 tests=("$testfile")
+if [[ ${1:-cache} == flights ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go); fi
 if [[ ${1:-cache} == credit ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == pieces ]]; then tests+=(zeros3_astra_run_test.go); fi
 if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi

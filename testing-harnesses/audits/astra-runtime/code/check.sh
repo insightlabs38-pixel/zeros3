@@ -3,6 +3,12 @@
 set -eu
 bin=$1
 case "$2" in
+ project) sel='^(TestAstraNestedDestinations|TestAstraPieceSteps|TestAstraLongScratch|TestDF127ServedLongReads|TestDF127SparseUnits|TestDF106RawFramesCorruptPiece|TestDF125OverlappedReads)$'; n=7;;
+ project-retired) sel='^(TestAstraNestedDestinations|TestDF42ServedReadsExact|TestAstraLiteralPieces)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ project-race) sel='^(TestAstraNestedDestinations|TestDF125OverlappedReads|TestAstraScratchLifetime)$'; n=3;;
+ bridge) sel='^(TestAstraCheckedGaps|TestAstraServedGaps|TestAstraRepeatedEdges|TestAstraInteriorSpans|TestAstraPieceSteps|TestDF134Spans|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF106RawFramesCorruptPiece)$'; n=9;;
+ bridge-retired) sel='^(TestAstraCheckedGaps|TestDF42ServedReadsExact|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ bridge-race) sel='^(TestAstraCheckedGaps|TestAstraServedGaps|TestDF125OverlappedReads)$'; n=3;;
  combined-race) sel='^(TestAstraRunFlight|TestAstraWindowContention|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=4;;
  combined) sel='^(TestAstraRunFlight|TestAstraWindowCredits|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_BadPackStopsFurtherRuns|TestP2_PipeliningIsAdaptiveToActiveStreams|TestDF125OverlappedReads)$'; n=6;;
  combined-retired) sel='^(TestAstraRunFlight|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
