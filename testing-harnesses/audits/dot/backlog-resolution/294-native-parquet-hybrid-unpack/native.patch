@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191568    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "4c412cf402d4b478d6210f4cf85876f6c06ffe1010129ed3ff7b1f37d8303414"
+ 
+ // END rgProducerSource
+ 
+@@ -180187,8 +180187,22 @@
+ 				}
+ 				continue
+ 			}
++			// The entire bit-packed run has already been length-checked.
++			// Width is 1..32 here; consume each byte once, including padding.
++			var acc uint64
++			var have uint
++			at := 0
++			width := uint(bw)
++			mask := uint64(1)<<width - 1
+ 			for i := 0; i < total; i++ {
+-				v := repPQunpack(p, i, bw)
++				for have < width {
++					acc |= uint64(p[at]) << have
++					at++
++					have += 8
++				}
++				v := uint32(acc & mask)
++				acc >>= width
++				have -= width
+ 				if len(vals) < n {
+ 					vals = append(vals, v)
+ 				} else {
