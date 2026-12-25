@@ -1,0 +1,5 @@
+=== RUN   TestBacklogPackRefCost1544
+    zeros3_backlog_packref1544_test.go:38: ref1542 cohort=real-df-source-changed objects=96 records=199 rel2=187 stats={rows:187 requests:137 rawPages:0 codePages:137 neededUnits:280 allUnits:1061 wholeBytes:2414525 selectedBytes:[670671 670671 727422] selectedCalls:[242 242 217] anchorBytes:3603303 programBytes:46767}
+    zeros3_backlog_packref1544_test.go:38: ref1542 cohort=real-df-source-uniform objects=96 records=157 rel2=139 stats={rows:139 requests:57 rawPages:0 codePages:57 neededUnits:87 allUnits:442 wholeBytes:856854 selectedBytes:[187582 187582 205669] selectedCalls:[106 106 99] anchorBytes:1841611 programBytes:139430}
+--- PASS: TestBacklogPackRefCost1544 (0.73s)
+PASS
