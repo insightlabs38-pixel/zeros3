@@ -39,14 +39,20 @@ func df192Edit(b []byte, seed uint64) []byte {
 	return append(out, b...)
 }
 
-func (l *df171Lab) record(k string) *authRecord {
+// over reports whether k is stored as a delta on one of the named contents. (Where every manifest is retired, a content's own body is a delta too.)
+func (l *df171Lab) over(k string, bases ...string) bool {
 	l.t.Helper()
-	_, m := repManifestOf(l.t, l.s, "b", k)
-	sha, err := decodeHexSHA256(m.ObjectSHA256)
+	sha := func(k string) [32]byte {
+		_, m := repManifestOf(l.t, l.s, "b", k)
+		x, err := decodeHexSHA256(m.ObjectSHA256)
+		mustOK(l.t, err)
+		return x
+	}
+	r, err := l.s.authLoad(sha(k))
 	mustOK(l.t, err)
-	r, err := l.s.authLoad(sha)
-	mustOK(l.t, err)
-	return r
+	return r != nil && r.Form == authFormDelta && slices.ContainsFunc(bases, func(b string) bool {
+		return slices.ContainsFunc(r.Bases, func(x xdBaseRef) bool { return x.SHA == sha(b) })
+	})
 }
 
 // arrive puts one content, runs what is due and returns how many contents of other families its first slice modeled.
@@ -65,8 +71,6 @@ func (l *df171Lab) arrive(k string, v []byte) (nominated int) {
 	return nominated
 }
 
-func df192Delta(r *authRecord) bool { return r != nil && r.Form == authFormDelta && len(r.Bases) > 0 }
-
 // TestDF192OtherFamilies: a release whose directory says nothing of its relatives is stored over them when it arrives, without a slice over the
 // whole store, across a restart and with other file names; without nominations it stays whole. The relatives may then go. Contents that
 // resemble nothing, and names that already lead to the relatives, add nothing to a slice.
@@ -82,14 +86,13 @@ func TestDF192OtherFamilies(t *testing.T) {
 		l.settle()
 		v2 := df192Edit(v, 7)
 		n := l.arrive("app/birch/main.js", v2)
-		if r := l.record("app/birch/main.js"); off {
-			if n != 0 || df192Delta(r) {
-				t.Fatalf("control: %d nominated, %+v", n, r)
-			}
+		joined := l.over("app/birch/main.js", "app/amber/main.js") || l.over("app/amber/main.js", "app/birch/main.js")
+		if joined == off || (n == 1) == off {
+			t.Fatalf("control %v: %d nominated, one over the other: %v", off, n, joined)
+		}
+		if off {
 			l.check()
 			continue
-		} else if n != 1 || !df192Delta(r) && !df192Delta(l.record("app/amber/main.js")) {
-			t.Fatalf("%d nominated, stored alone: %+v %+v", n, r, l.record("app/amber/main.js"))
 		}
 		l.reopen(true)
 		if n := l.arrive("team-x/build/main-c0ffee.js", df192Edit(v2, 8)); n == 0 {
@@ -120,8 +123,8 @@ func TestDF192Newest(t *testing.T) {
 	l.settle()
 	for i, d := range []string{"birch", "cedar", "delta"} {
 		l.arrive("doc/"+d+"/x", df192Edit(v, uint64(20+i)))
-		if r := l.record("doc/a/x"); df192Delta(r) {
-			t.Fatalf("the newest version became a delta after %s: %+v", d, r)
+		if l.over("doc/a/x", "doc/"+d+"/x") {
+			t.Fatalf("the newest version became a delta on %s", d)
 		}
 	}
 	l.check()
