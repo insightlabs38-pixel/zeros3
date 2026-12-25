@@ -1,0 +1,93 @@
+2026/12/25 18:17:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+pack raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+2026/12/25 18:17:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+control=exe/0/4/80 previewB=0 striped=false
+decode=exe/0/4/80 records=15360 copies=2401 avoidedB=183106586
+chunkHits=0 misses=231 admits=0 evictions=0 keptB=0 budgetB=33554432
+records=0 storedB=0 logicalB=0 recordReadNS=0 recordDecodeNS=0 winReads=0 winB=0
+gcRuns=1 gcPauseUS=368
+periods=39 throttled=38 throttledUS=3449473
+case=exe/0/4/80 MBs=352.1 wallMS=3895.29 cpuUSop=97205.8 first50=23090 first95=68371 p50=185176 p95=270476 p99=304262 heapBop=1096962 allocOp=211 rssKiB=209228 packBop=5938368 preads=3.01 syscr=22754 syscw=15618 diskR=8192 diskW=0 scrub=0
+PASS
+File: ba
+Build ID: 51a8e0df14299f83b56e6240571f763019194c4a
+Type: cpu
+Time: 2026-12-25 18:17:14 EST
+Duration: 3.90s, Total samples = 7.55s (193.74%)
+Showing nodes accounting for 7.40s, 98.01% of 7.55s total
+Dropped 47 nodes (cum <= 0.04s)
+Showing top 18 nodes out of 71
+      flat  flat%   sum%        cum   cum%
+        2s 26.49% 26.49%      2.26s 29.93%  zeros3.scCopy
+     1.28s 16.95% 43.44%      1.40s 18.54%  zeros3.scStreams
+     1.21s 16.03% 59.47%      1.21s 16.03%  crypto/internal/fips140/sha256.blockSHANI
+     0.83s 10.99% 70.46%      0.83s 10.99%  internal/runtime/syscall/linux.Syscall6
+     0.58s  7.68% 78.15%      0.62s  8.21%  zeros3.scRepeats
+     0.40s  5.30% 83.44%      0.45s  5.96%  zeros3.scValues
+     0.21s  2.78% 86.23%      0.21s  2.78%  runtime.memmove
+     0.19s  2.52% 88.74%      0.24s  3.18%  zeros3.scTable
+     0.18s  2.38% 91.13%      0.18s  2.38%  runtime.asyncPreempt
+     0.14s  1.85% 92.98%      0.14s  1.85%  memeqbody
+     0.14s  1.85% 94.83%      5.20s 68.87%  zeros3.(*scDecoder).lz
+     0.09s  1.19% 96.03%      0.10s  1.32%  math/bits.LeadingZeros64 (inline)
+     0.05s  0.66% 96.69%      0.09s  1.19%  zeros3.scGetLens
+     0.04s  0.53% 97.22%      0.04s  0.53%  math/bits.Reverse16 (inline)
+     0.03s   0.4% 97.62%      1.72s 22.78%  zeros3.(*scDecoder).arr
+     0.01s  0.13% 97.75%      0.26s  3.44%  bufio.(*Reader).Read
+     0.01s  0.13% 97.88%      1.22s 16.16%  crypto/internal/fips140/sha256.block
+     0.01s  0.13% 98.01%      0.47s  6.23%  net.(*netFD).Write
+File: ba
+Build ID: 51a8e0df14299f83b56e6240571f763019194c4a
+Type: cpu
+Time: 2026-12-25 18:17:14 EST
+Duration: 3.90s, Total samples = 7.55s (193.74%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.35s, 4.64% of 7.55s total
+Showing top 20 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.28s  3.71%  zeros3.(*packRunReader).read
+         0     0%     0%      0.28s  3.71%  zeros3.(*packRunReader).record
+         0     0%     0%      0.28s  3.71%  zeros3.(*packRunReader).verified
+         0     0%     0%      0.28s  3.71%  zeros3.(*pipeReader).run
+         0     0%     0%      0.28s  3.71%  zeros3.(*pipeReader).work
+         0     0%     0%      0.28s  3.71%  zeros3.decodePackPayloadD
+     0.01s  0.13%  0.13%      0.22s  2.91%  zeros3.(*scDecoder).lz
+         0     0%  0.13%      0.22s  2.91%  zeros3.scDecode
+         0     0%  0.13%      0.19s  2.52%  zeros3.(*packRunReader).liveRecord
+         0     0%  0.13%      0.14s  1.85%  zeros3.TestAstraLab.func13
+         0     0%  0.13%      0.13s  1.72%  bytes.Equal (inline)
+     0.13s  1.72%  1.85%      0.13s  1.72%  memeqbody
+     0.09s  1.19%  3.05%      0.09s  1.19%  zeros3.scCopy
+         0     0%  3.05%      0.06s  0.79%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  3.05%      0.06s  0.79%  crypto/internal/fips140/sha256.block
+     0.06s  0.79%  3.84%      0.06s  0.79%  crypto/internal/fips140/sha256.blockSHANI
+         0     0%  3.84%      0.06s  0.79%  crypto/sha256.Sum256
+         0     0%  3.84%      0.06s  0.79%  zeros3.(*scDecoder).arr
+     0.04s  0.53%  4.37%      0.05s  0.66%  zeros3.scStreams
+     0.02s  0.26%  4.64%      0.03s   0.4%  zeros3.scRepeats
+File: ba
+Build ID: 51a8e0df14299f83b56e6240571f763019194c4a
+Type: alloc_space
+Time: 2026-12-25 18:17:18 EST
+Active filters:
+   focus=manifestReader|pipeReader|packRunReader|longReader|pipeTask
+Showing nodes accounting for 83.28MB, 25.94% of 321.10MB total
+Showing top 15 nodes out of 36
+      flat  flat%   sum%        cum   cum%
+   77.06MB 24.00% 24.00%    77.06MB 24.00%  zeros3.getRunBuf
+    2.28MB  0.71% 24.71%     2.28MB  0.71%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+    2.12MB  0.66% 25.37%     2.12MB  0.66%  slices.Grow[go.shape.[]uint32,go.shape.uint32] (inline)
+    0.95MB   0.3% 25.66%     0.95MB   0.3%  zeros3.(*manifestReader).planRun
+    0.49MB  0.15% 25.82%     0.49MB  0.15%  slices.Grow[go.shape.[]go.shape.uint32,go.shape.uint32] (inline)
+    0.13MB  0.04% 25.86%     0.13MB  0.04%  zeros3.init.func11
+    0.13MB  0.04% 25.90%     0.13MB  0.04%  zeros3.(*packRunFlight).finish
+    0.06MB 0.019% 25.92%     0.06MB 0.019%  zeros3.newPackRunReader
+    0.06MB 0.019% 25.94%     0.06MB 0.019%  zeros3.(*packRunFlight).enter
+         0     0% 25.94%    30.51MB  9.50%  net/http.(*conn).serve
+         0     0% 25.94%    30.51MB  9.50%  net/http.serverHandler.ServeHTTP
+         0     0% 25.94%     0.13MB  0.04%  sync.(*Pool).Get
+         0     0% 25.94%    30.51MB  9.50%  zeros3.(*Server).ServeHTTP
+         0     0% 25.94%    30.51MB  9.50%  zeros3.(*Server).handleGetObject
+         0     0% 25.94%    30.51MB  9.50%  zeros3.(*Server).streamObject

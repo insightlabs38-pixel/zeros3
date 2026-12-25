@@ -1,0 +1,11 @@
+=== RUN   TestAstraPackedCensus
+2026/12/25 18:12:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 raw=139 compressed=192 ranked=331 payload=15742117 logical=26583468 physical=15764705
+key=exe codec=10 records=190 stored=6239958 logical=16971247
+key=exe codec=11 records=2 stored=60879 logical=170941
+key=bulk codec=0 records=122 stored=8388608 logical=8388608
+key=medium codec=0 records=16 stored=1048576 logical=1048576
+key=tiny codec=0 records=1 stored=4096 logical=4096
+--- PASS: TestAstraPackedCensus (3.14s)
+PASS

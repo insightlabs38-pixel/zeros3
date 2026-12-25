@@ -1,0 +1,37 @@
+TestAstraRunFlight
+TestAstraLiveDecode
+TestAstraSerialWindow
+TestDF23RemoteSpanBlocked
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+TestP2_PipeReaderCloseSemantics
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.08s)
+=== RUN   TestAstraLiveDecode
+    zeros3_astra_live_test.go:109: copies=339 bytes=31936512
+--- PASS: TestAstraLiveDecode (0.01s)
+=== RUN   TestAstraSerialWindow
+--- PASS: TestAstraSerialWindow (0.05s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/25 18:12:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.97s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/25 18:12:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:12:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/25 18:12:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/25 18:12:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/25 18:12:19 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (1.37s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.80s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.33s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.24s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.06s)
+PASS
