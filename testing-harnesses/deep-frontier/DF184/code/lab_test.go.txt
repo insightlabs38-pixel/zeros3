@@ -1,0 +1,289 @@
+//go:build df184lab
+
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// usage: LAB184=DIR CORP184=DIR [LAB184MODS=substr] t -test.run TestLab184X -test.v ; JSON lines on stdout
+
+func lab184Out(m map[string]any) { b, _ := json.Marshal(m); fmt.Println(string(b)) }
+
+func lab184Du(dir string) (n int64) {
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil { n += lab184Alloc(p) }
+		return nil
+	})
+	return n
+}
+
+func lab184Files(dir string) (names []string, body map[string][]byte) {
+	body = map[string][]byte{}
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			r, _ := filepath.Rel(dir, p)
+			b, _ := os.ReadFile(p)
+			names, body[r] = append(names, r), b
+		}
+		return nil
+	})
+	slices.Sort(names)
+	return
+}
+
+func lab184Fill(t *testing.T, s *Store, bucket, mod string, first int) (roots []string) {
+	mustOK(t, s.CreateBucket(bucket))
+	roots = []string{"bucket:" + bucket}
+	tree := ""
+	have := map[string]bool{}
+	for v := first; v < first+3; v++ {
+		names, body := lab184Files(fmt.Sprintf("%s@%d", mod, v))
+		now := map[string]bool{}
+		for _, n := range names {
+			now[n] = true
+			_, err := s.PutObject(bucket, n, body[n], "text/plain", nil)
+			mustOK(t, err)
+		}
+		for n := range have {
+			if !now[n] { mustOK(t, s.DeleteObject(bucket, n)) }
+		}
+		have = now
+		d, err := s.createSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: bucket}, s.publishSnapshotData)
+		mustOK(t, err)
+		roots = append(roots, "snapshot:"+d.SnapshotID)
+		if v == first { continue }
+		var w *FileTree
+		if tree == "" { w, err = s.fileTreeNew() } else { w, err = s.FileTreeOpen(tree, 0) }
+		mustOK(t, err)
+		_, err = w.SyncDir(fmt.Sprintf("%s@%d", mod, v), "", FileTreeSyncOptions{})
+		mustOK(t, err)
+		r, err := w.Commit()
+		mustOK(t, err)
+		mustOK(t, w.Close())
+		if tree == "" { tree = r.Tree; roots = append(roots, "tree:"+tree) }
+		if v == first+2 {
+			var b bytes.Buffer
+			tw := tar.NewWriter(&b)
+			for _, n := range names {
+				tw.WriteHeader(&tar.Header{Name: n, Mode: 0o644, Size: int64(len(body[n]))})
+				tw.Write(body[n])
+			}
+			tw.Close()
+			n := (int64(b.Len()) + 4095) / 4096 * 4096
+			vr, err := s.VolumeImport(bytes.NewReader(append(b.Bytes(), make([]byte, n-int64(b.Len()))...)), n, VolumeGeometry{})
+			mustOK(t, err)
+			roots = append(roots, "volume:"+vr.Volume)
+		}
+	}
+	return roots
+}
+
+func lab184Settle(t *testing.T, dir string) {
+	_, err := gcCollect(dir, true)
+	mustOK(t, err)
+	mustOK(t, lab184Run("compact", "-store", dir))
+	mustOK(t, lab184Run("repack", "-store", dir, "-apply"))
+	mustOK(t, lab184Run("gc", "-store", dir, "-apply"))
+}
+
+func lab184Mods(t *testing.T) (out []string) {
+	l, _ := filepath.Glob(os.Getenv("CORP184") + "/*@1")
+	for _, x := range l {
+		if strings.Contains(x, os.Getenv("LAB184MODS")) { out = append(out, strings.TrimSuffix(x, "@1")) }
+	}
+	return
+}
+
+func TestLab184Stores(t *testing.T) {
+	dir := os.Getenv("LAB184")
+	mods := lab184Mods(t)
+	type own struct{ name, mod string; first int; roots []string }
+	var l []*own
+	for i, m := range mods {
+		for k := range 2 { l = append(l, &own{name: fmt.Sprintf("o%02d-%d", i, k), mod: m, first: 1 + k}) }
+	}
+	// own
+	t0 := time.Now()
+	for _, o := range l {
+		s := OpenStoreT(t, filepath.Join(dir, "own", o.name))
+		lab184Fill(t, s, o.name, o.mod, o.first)
+		mustOK(t, s.Close())
+	}
+	fill := time.Since(t0)
+	for _, o := range l { lab184Settle(t, filepath.Join(dir, "own", o.name)) }
+	per := map[string]int64{}
+	for _, o := range l { per[o.name] = lab184Du(filepath.Join(dir, "own", o.name)) }
+	lab184Out(map[string]any{"arm": "own", "stores": len(l), "bytes": lab184Du(filepath.Join(dir, "own")), "fill_ms": fill.Milliseconds()})
+	// bare and one
+	one := filepath.Join(dir, "one")
+	t0 = time.Now()
+	s := OpenStoreT(t, one)
+	for _, o := range l { o.roots = lab184Fill(t, s, o.name, o.mod, o.first) }
+	fill = time.Since(t0)
+	mustOK(t, s.Close())
+	lab184Settle(t, one)
+	bare := lab184Du(one)
+	lab184Out(map[string]any{"arm": "bare", "bytes": bare, "fill_ms": fill.Milliseconds()})
+	s = OpenStoreT(t, one)
+	t0 = time.Now()
+	for _, o := range l {
+		df184Do(t, s, OwnerRequest{Op: "create", Name: o.name})
+		df184Do(t, s, OwnerRequest{Op: "adopt", Owner: o.name, Roots: o.roots})
+	}
+	adopt := time.Since(t0)
+	mustOK(t, s.Close())
+	lab184Settle(t, one)
+	lab184Out(map[string]any{"arm": "one", "bytes": lab184Du(one), "adopt_ms": adopt.Milliseconds()})
+	if os.Getenv("LAB184MEM") != "" { return }
+	// life of each owner
+	s = OpenStoreT(t, one)
+	for _, o := range l[:min(len(l), 22)] {
+		want := df184State(t, s, o.roots, nil)
+		t0 = time.Now()
+		df184Do(t, s, OwnerRequest{Op: "detach", Owner: o.name, DropHistory: true})
+		a := time.Since(t0)
+		t0 = time.Now()
+		df184Do(t, s, OwnerRequest{Op: "attach", Owner: o.name})
+		b := time.Since(t0)
+		df184Same(t, o.name, df184State(t, s, o.roots, nil), want)
+		r, err := s.OwnerShow(o.name)
+		mustOK(t, err)
+		lab184Out(map[string]any{"life": o.name, "mod": filepath.Base(o.mod), "objects": r.Roots[0].Objects, "detach_us": a.Microseconds(), "attach_us": b.Microseconds(), "own_store_bytes": per[o.name]})
+	}
+	mustOK(t, s.Close())
+	big := slices.MaxFunc(l, func(a, b *own) int { return int(per[a.name] - per[b.name]) })
+	tarf := filepath.Join(dir, "big.tar")
+	t0 = time.Now()
+	mustOK(t, lab184Run("owner", "archive", "-store", one, "-compression", "gzip", "-out", tarf, big.name))
+	a := time.Since(t0)
+	fi, _ := os.Stat(tarf)
+	t0 = time.Now()
+	mustOK(t, lab184Run("owner", "restore", "-store", filepath.Join(dir, "back"), tarf))
+	lab184Out(map[string]any{"archive": big.name, "archive_ms": a.Milliseconds(), "restore_ms": time.Since(t0).Milliseconds(), "bytes": fi.Size()})
+	lab184Settle(t, one)
+	// removal: one team of each of three modules, then the other
+	for _, i := range []int{0, 1, len(l) - 2, len(l) - 1} {
+		o := l[i]
+		s = OpenStoreT(t, one)
+		var rest [][]string
+		var want []map[string]string
+		for j, x := range l {
+			if j != i && x.name != "" { rest, want = append(rest, x.roots), append(want, df184State(t, s, x.roots, nil)) }
+		}
+		t0 = time.Now()
+		df184Do(t, s, OwnerRequest{Op: "delete", Owner: o.name})
+		d := time.Since(t0)
+		mustOK(t, s.Close())
+		before := lab184Du(one)
+		_, err := gcCollect(one, true)
+		mustOK(t, err)
+		gc := lab184Du(one)
+		mustOK(t, lab184Run("repack", "-store", one, "-apply", "-max-live-percent", "100"))
+		mustOK(t, lab184Run("gc", "-store", one, "-apply"))
+		after := lab184Du(one)
+		s = OpenStoreT(t, one)
+		for k := range rest { df184Same(t, "others", df184State(t, s, rest[k], nil), want[k]) }
+		mustOK(t, s.Close())
+		lab184Out(map[string]any{"delete": o.name, "mod": filepath.Base(o.mod), "delete_ms": d.Milliseconds(), "before": before, "after_gc": gc, "after_repack": after, "own_store_bytes": per[o.name]})
+		o.name = ""
+	}
+	mustOK(t, lab184Run("verify", "-store", one, "-deep"))
+	lab184Out(map[string]any{"verify": "ok"})
+}
+
+func TestLab184Scale(t *testing.T) {
+	dir := os.Getenv("LAB184")
+	const owners = 2000
+	s := OpenStoreT(t, filepath.Join(dir, "scale"))
+	t0 := time.Now()
+	var vols []string
+	for i := range owners {
+		b := fmt.Sprintf("b%04d", i)
+		id := df184Do(t, s, OwnerRequest{Op: "create", Name: fmt.Sprintf("o%04d", i)}).ID
+		o, err := s.ownFind(id)
+		mustOK(t, err)
+		mustOK(t, s.ownCreateBucket(o, b))
+		_, err = s.PutObject(b, "k", []byte(b), "", nil)
+		mustOK(t, err)
+		var roots []string
+		for range 2 {
+			v, err := s.VolumeCreate(1<<20, VolumeGeometry{})
+			mustOK(t, err)
+			roots, vols = append(roots, "volume:"+v.Volume), append(vols, v.Volume)
+		}
+		f, err := s.FileTreeCreate()
+		mustOK(t, err)
+		df184Do(t, s, OwnerRequest{Op: "adopt", Owner: id, Roots: append(roots, "tree:"+f.Tree)})
+		df184Snap(t, s, b)
+	}
+	lab184Out(map[string]any{"scale_build_ms": time.Since(t0).Milliseconds(), "owners": owners})
+	t0 = time.Now()
+	n := 0
+	for range 10 {
+		for i, v := range vols {
+			if o := s.ownerOf("volume", v); o != nil && o.rec.Name == fmt.Sprintf("o%04d", i/2) { n++ }
+		}
+	}
+	d := time.Since(t0)
+	t0 = time.Now()
+	for i := range 20000 { s.ownerOf("bucket", fmt.Sprintf("b%04d", i%owners)) }
+	lab184Out(map[string]any{"lookup_volume_ns": d.Nanoseconds() / int64(10*len(vols)), "right": n == 10*len(vols), "lookup_bucket_ns": time.Since(t0).Nanoseconds() / 20000})
+	mustOK(t, s.Close())
+	for range 5 {
+		t0 = time.Now()
+		s := OpenStoreT(t, filepath.Join(dir, "scale"))
+		o := time.Since(t0)
+		t0 = time.Now()
+		mustOK(t, s.ownReady())
+		r := time.Since(t0)
+		t0 = time.Now()
+		_, err := s.OwnerShow("o1000")
+		mustOK(t, err)
+		w := time.Since(t0)
+		t0 = time.Now()
+		l, err := s.Owners(false)
+		mustOK(t, err)
+		lab184Out(map[string]any{"open_ms": o.Milliseconds(), "load_ms": r.Milliseconds(), "show_us": w.Microseconds(), "list_ms": time.Since(t0).Milliseconds(), "listed": len(l.Owners)})
+		mustOK(t, s.Close())
+	}
+	// 10 000 trees, no owners
+	s = OpenStoreT(t, filepath.Join(dir, "trees"))
+	for range 10000 { mustOK(t, os.MkdirAll(filepath.Join(dir, "trees", fileTreesDir, newUUIDv7()), 0o755)) }
+	t0 = time.Now()
+	mustOK(t, s.ownReady())
+	lab184Out(map[string]any{"load_us_10000_trees_no_owner": time.Since(t0).Microseconds()})
+}
+
+// Snapshots of an owned bucket and of one without owner, in turn.
+func TestLab184Snap(t *testing.T) {
+	s := OpenStoreT(t, filepath.Join(os.Getenv("LAB184"), "snap"))
+	for _, b := range []string{"x", "y", "z"} {
+		mustOK(t, s.CreateBucket(b))
+		for i := range 1000 { _, err := s.PutObject(b, fmt.Sprint(i), []byte(b), "", nil); mustOK(t, err) }
+	}
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "x"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "x", Roots: []string{"bucket:x"}})
+	d := map[string][]time.Duration{}
+	for i := range 400 {
+		for k := range 3 {
+			b := []string{"x", "y", "z"}[(i+k)%3]
+			_, err := s.PutObject(b, "1", fmt.Append(nil, i), "", nil)
+			mustOK(t, err)
+			t0 := time.Now()
+			df184Snap(t, s, b)
+			d[b] = append(d[b], time.Since(t0))
+		}
+	}
+	for b, l := range d { slices.Sort(l); lab184Out(map[string]any{"snapshot": map[string]string{"x": "owned", "y": "none", "z": "none, again"}[b], "p50_us": l[200].Microseconds(), "p95_us": l[380].Microseconds()}) }
+}
