@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139622,6 +139622,7 @@
+ // order), so a reset is O(1) and a mark is an index, not a map insertion. Body records (key -1-v) are
+ // only counted.
+ type rgTouch struct {
++	backlog795Depth int
+ 	mask            []uint64
+ 	stamp, ownStamp []uint32 // by component: in the set, and named by the content's own record
+ 	nstamp          []uint32 // by node: its body record is in the set
+@@ -139660,6 +139661,7 @@
+ 		t.gen = 1
+ 	}
+ 	t.keys, t.nodes, t.replay = t.keys[:0], 0, 0
++	t.backlog795Depth = 0
+ 	if len(t.dicts) > 0 {
+ 		clear(t.dicts)
+ 	}
+@@ -139675,6 +139677,9 @@
+ }
+ 
+ func (t *rgTouch) mark(c int32, m uint64, depth int) {
++	if c >= 0 {
++		t.backlog795Depth = max(t.backlog795Depth, depth)
++	}
+ 	if c < 0 {
+ 		v := int(-1 - c)
+ 		if v >= len(t.nstamp) {
+@@ -139917,6 +139922,9 @@
+ 	return out
+ }
+ 
++// backlog795RTT is a test-only incremental dependency-layer sensitivity in microseconds.
++var backlog795RTT float64
++
+ // sparseCost is the mean of the 4 KiB and 64 KiB probe costs (µs) plus the copy work of reconstruction.
+ func (g *rgGraph) sparseCost(e *rgEval, v int32) float64 {
+ 	nd := g.nodes[v]
+@@ -139928,6 +139936,7 @@
+ 		e.tmp.reset()
+ 		g.touch(e, v, p[0], p[1], e.tmp, 0)
+ 		us, _, _ := g.cost(e.tmp)
++		us += backlog795RTT * float64(e.tmp.backlog795Depth)
+ 		us += float64(p[1]-p[0]) * g.model.Copy * float64(1+max(e.depth(v), 0))
+ 		if k < 8 {
+ 			c4 += us / 8

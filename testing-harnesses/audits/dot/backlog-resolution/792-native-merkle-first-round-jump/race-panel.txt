@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeProjJump792
+=== RUN   TestBacklogNativeProjJump792/n11953/d0
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=0 mirror=false stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=0 mirror=true stock_rounds=1 native_rounds=1 stock_wire=300 native_wire=300
+=== RUN   TestBacklogNativeProjJump792/n11953/d1
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=1 mirror=false stock_rounds=8 native_rounds=7 stock_wire=2125 native_wire=3705
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=1 mirror=true stock_rounds=8 native_rounds=7 stock_wire=2157 native_wire=3737
+=== RUN   TestBacklogNativeProjJump792/n11953/d4
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=4 mirror=false stock_rounds=8 native_rounds=7 stock_wire=4321 native_wire=5511
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=4 mirror=true stock_rounds=8 native_rounds=7 stock_wire=4449 native_wire=5639
+=== RUN   TestBacklogNativeProjJump792/n11953/d32
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=32 mirror=false stock_rounds=8 native_rounds=7 stock_wire=22126 native_wire=22016
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=32 mirror=true stock_rounds=8 native_rounds=7 stock_wire=23150 native_wire=23040
+=== RUN   TestBacklogNativeProjJump792/n11953/d256
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=256 mirror=false stock_rounds=8 native_rounds=7 stock_wire=141073 native_wire=140833
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=256 mirror=true stock_rounds=8 native_rounds=7 stock_wire=149265 native_wire=149025
+=== RUN   TestBacklogNativeProjJump792/n11953/d2048
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=2048 mirror=false stock_rounds=8 native_rounds=7 stock_wire=839958 native_wire=839718
+    zeros3_backlog_projjump792_test.go:238: local792 n=11953 d=2048 mirror=true stock_rounds=8 native_rounds=7 stock_wire=905494 native_wire=905254
+--- PASS: TestBacklogNativeProjJump792 (3.96s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d0 (1.21s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d1 (0.15s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d4 (0.15s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d32 (0.16s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d256 (0.23s)
+    --- PASS: TestBacklogNativeProjJump792/n11953/d2048 (0.85s)
+=== RUN   TestBacklogNativeProjSigned792
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=0 rtt=2ms mode=0 rep=0 edits=0 rounds=1 bytes=310 calls=2 wall=3.148095ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=0 rtt=2ms mode=1 rep=0 edits=0 rounds=1 bytes=310 calls=2 wall=4.793665ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=0 rtt=20ms mode=0 rep=0 edits=0 rounds=1 bytes=310 calls=2 wall=21.456879ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=0 rtt=20ms mode=1 rep=0 edits=0 rounds=1 bytes=310 calls=2 wall=21.416626ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=4 rtt=2ms mode=0 rep=0 edits=4 rounds=8 bytes=3346 calls=15 wall=23.733919ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=4 rtt=2ms mode=1 rep=0 edits=4 rounds=7 bytes=4786 calls=13 wall=21.284074ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=4 rtt=20ms mode=0 rep=0 edits=4 rounds=8 bytes=3346 calls=15 wall=171.754241ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=4 rtt=20ms mode=1 rep=0 edits=4 rounds=7 bytes=4786 calls=13 wall=149.490638ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=32 rtt=2ms mode=0 rep=0 edits=32 rounds=8 bytes=18194 calls=15 wall=25.93985ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=32 rtt=2ms mode=1 rep=0 edits=32 rounds=7 bytes=18204 calls=13 wall=22.389809ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=32 rtt=20ms mode=0 rep=0 edits=32 rounds=8 bytes=18194 calls=15 wall=172.209619ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=32 rtt=20ms mode=1 rep=0 edits=32 rounds=7 bytes=18204 calls=13 wall=150.61681ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=128 rtt=2ms mode=0 rep=0 edits=128 rounds=8 bytes=65264 calls=15 wall=28.468945ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=128 rtt=2ms mode=1 rep=0 edits=128 rounds=7 bytes=65014 calls=13 wall=24.728686ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=128 rtt=20ms mode=0 rep=0 edits=128 rounds=8 bytes=65264 calls=15 wall=177.419303ms
+    zeros3_backlog_projjump792_test.go:381: signed792 changed=128 rtt=20ms mode=1 rep=0 edits=128 rounds=7 bytes=65014 calls=13 wall=154.174201ms
+--- PASS: TestBacklogNativeProjSigned792 (2.45s)
+PASS

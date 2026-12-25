@@ -1,0 +1,31 @@
+=== RUN   TestBacklogBundleAffinity798
+=== RUN   TestBacklogBundleAffinity798/2.0.9_2.0.10_2.1.1_2.1.4
+2026/12/24 05:30:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:30:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:30:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=0 source_bodies=44 actual_packs=22 groups=12 pack_bytes=3407639 release_object_crossings=[4 5 4 5] stranded_after_prefix=[84723 0 77366]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=1 source_bodies=44 actual_packs=22 groups=22 pack_bytes=3407639 release_object_crossings=[6 8 7 9] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=2 source_bodies=44 actual_packs=22 groups=13 pack_bytes=3407639 release_object_crossings=[4 5 4 5] stranded_after_prefix=[0 0 77366]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=0 source_bodies=44 actual_packs=22 groups=8 pack_bytes=3407639 release_object_crossings=[3 4 3 4] stranded_after_prefix=[84723 260620 498070]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=1 source_bodies=44 actual_packs=22 groups=22 pack_bytes=3407639 release_object_crossings=[6 8 7 9] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=2 source_bodies=44 actual_packs=22 groups=8 pack_bytes=3407639 release_object_crossings=[3 3 3 3] stranded_after_prefix=[0 0 237450]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=0 source_bodies=44 actual_packs=22 groups=4 pack_bytes=3407639 release_object_crossings=[2 2 3 3] stranded_after_prefix=[84723 729309 1454136]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=1 source_bodies=44 actual_packs=22 groups=22 pack_bytes=3407639 release_object_crossings=[6 8 7 9] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=2 source_bodies=44 actual_packs=22 groups=5 pack_bytes=3407639 release_object_crossings=[2 2 2 2] stranded_after_prefix=[0 0 724827]
+=== RUN   TestBacklogBundleAffinity798/3.9.10_4.0.8_4.3.2_4.3.3
+2026/12/24 05:30:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:30:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:30:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=0 source_bodies=47 actual_packs=22 groups=12 pack_bytes=3159491 release_object_crossings=[5 8 5 5] stranded_after_prefix=[319918 101676 101676]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=1 source_bodies=47 actual_packs=22 groups=19 pack_bytes=3159491 release_object_crossings=[7 10 8 8] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=262144 mode=2 source_bodies=47 actual_packs=22 groups=13 pack_bytes=3159491 release_object_crossings=[5 6 6 6] stranded_after_prefix=[0 172074 172074]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=0 source_bodies=47 actual_packs=22 groups=7 pack_bytes=3159491 release_object_crossings=[3 4 4 4] stranded_after_prefix=[319918 580828 580828]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=1 source_bodies=47 actual_packs=22 groups=19 pack_bytes=3159491 release_object_crossings=[7 10 8 8] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=524288 mode=2 source_bodies=47 actual_packs=22 groups=8 pack_bytes=3159491 release_object_crossings=[3 3 5 5] stranded_after_prefix=[0 678158 678158]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=0 source_bodies=47 actual_packs=22 groups=4 pack_bytes=3159491 release_object_crossings=[3 3 3 3] stranded_after_prefix=[641410 1069650 1069650]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=1 source_bodies=47 actual_packs=22 groups=19 pack_bytes=3159491 release_object_crossings=[7 10 8 8] stranded_after_prefix=[0 0 0]
+    zeros3_backlog_bundleaffinity798_test.go:245: bundleaffinity798 target=1048576 mode=2 source_bodies=47 actual_packs=22 groups=5 pack_bytes=3159491 release_object_crossings=[2 2 4 4] stranded_after_prefix=[0 1193323 1193323]
+--- PASS: TestBacklogBundleAffinity798 (2.23s)
+    --- PASS: TestBacklogBundleAffinity798/2.0.9_2.0.10_2.1.1_2.1.4 (0.35s)
+    --- PASS: TestBacklogBundleAffinity798/3.9.10_4.0.8_4.3.2_4.3.3 (1.87s)
+PASS

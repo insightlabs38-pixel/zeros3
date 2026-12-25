@@ -1,0 +1,15 @@
+scan shared n 8 wins 0 cost median/min/max 7.574 2.599 11.29 delta mem hits 0.0
+scan weighted n 8 wins 2 cost median/min/max 0.106 -0.619 0.78 delta mem hits -603.0
+scan shared-weighted n 8 wins 0 cost median/min/max 7.358 2.986 11.264 delta mem hits -603.0
+shift shared n 8 wins 4 cost median/min/max 0.091 -2.185 1.603 delta mem hits 0.0
+shift weighted n 8 wins 6 cost median/min/max -0.525 -1.11 0.8 delta mem hits -826.0
+shift shared-weighted n 8 wins 4 cost median/min/max 0.349 -2.246 2.433 delta mem hits -829.0
+mixed shared n 8 wins 0 cost median/min/max 0.112 0.004 0.312 delta mem hits 0.0
+mixed weighted n 8 wins 0 cost median/min/max 0.104 0.054 0.145 delta mem hits -82.5
+mixed shared-weighted n 8 wins 0 cost median/min/max 0.17 0.072 0.513 delta mem hits -82.5
+uniform shared n 8 wins 6 cost median/min/max -0.007 -0.028 0.017 delta mem hits 0.0
+uniform weighted n 8 wins 8 cost median/min/max -0.027 -0.042 -0.006 delta mem hits -1.5
+uniform shared-weighted n 8 wins 8 cost median/min/max -0.041 -0.05 -0.01 delta mem hits -5.0
+all shared n 32 wins 10 cost median/min/max 0.112 -2.185 11.29 delta mem hits 0.0
+all weighted n 32 wins 16 cost median/min/max -0.003 -1.11 0.8 delta mem hits -329.0
+all shared-weighted n 32 wins 12 cost median/min/max 0.17 -2.246 11.264 delta mem hits -329.0

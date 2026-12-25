@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106297,10 +106297,17 @@
+ 	if lo >= 4 {
+ 		return body[lo-4 : hi-4], nil
+ 	}
+-	out := make([]byte, 0, rc.pageSize)
+-	out = binary.BigEndian.AppendUint32(out, uint32(head))
+-	out = append(out, body...)
+-	return out[lo:hi], nil
++	// A request intersecting the four-byte synthesized prefix need not
++	// rebuild the rest of the verified page. Keep full-page and body-only
++	// semantics identical while allocating exactly the requested span.
++	var prefix [4]byte
++	binary.BigEndian.PutUint32(prefix[:], uint32(head))
++	out := make([]byte, hi-lo)
++	n := copy(out, prefix[lo:min(hi, 4)])
++	if hi > 4 {
++		copy(out[n:], body[:hi-4])
++	}
++	return out, nil
+ }
+ 
+ func entryIDs(ents []sqliteEntry) [][32]byte {

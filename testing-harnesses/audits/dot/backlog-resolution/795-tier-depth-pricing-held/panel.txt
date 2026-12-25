@@ -1,0 +1,19 @@
+=== RUN   TestBacklogTierDepth795
+=== RUN   TestBacklogTierDepth795/2.0.9_2.0.10_2.1.1_2.1.4
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=0 keys=11 nodes=33 options=220 planned_bytes=244541 mean_depth=0.424242 sparse_us=944.550976 whole_us=854.434606 changed_plan=false elapsed=913.216044ms
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=2000 keys=11 nodes=33 options=220 planned_bytes=463332 mean_depth=0.030303 sparse_us=862.163382 whole_us=778.885970 changed_plan=true elapsed=2.568082799s
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=20000 keys=11 nodes=33 options=220 planned_bytes=526467 mean_depth=0.000000 sparse_us=776.763697 whole_us=766.543879 changed_plan=true elapsed=663.065191ms
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=80000 keys=11 nodes=33 options=220 planned_bytes=526467 mean_depth=0.000000 sparse_us=776.763697 whole_us=766.543879 changed_plan=true elapsed=2.352513385s
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=0 keys=11 nodes=33 options=220 planned_bytes=244541 mean_depth=0.424242 sparse_us=944.550976 whole_us=854.434606 changed_plan=false elapsed=759.481215ms
+    zeros3_backlog_tierdepth795_test.go:180: verified current and history=44
+=== RUN   TestBacklogTierDepth795/3.9.10_4.0.8_4.3.2_4.3.3
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=0 keys=12 nodes=30 options=168 planned_bytes=253034 mean_depth=0.366667 sparse_us=911.396153 whole_us=1055.678767 changed_plan=false elapsed=1.927695094s
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=2000 keys=12 nodes=30 options=168 planned_bytes=513708 mean_depth=0.000000 sparse_us=723.266760 whole_us=945.944667 changed_plan=true elapsed=744.273523ms
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=20000 keys=12 nodes=30 options=168 planned_bytes=513708 mean_depth=0.000000 sparse_us=723.266760 whole_us=945.944667 changed_plan=true elapsed=2.04713437s
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=80000 keys=12 nodes=30 options=168 planned_bytes=513708 mean_depth=0.000000 sparse_us=723.266760 whole_us=945.944667 changed_plan=true elapsed=863.430972ms
+    zeros3_backlog_tierdepth795_test.go:131: tierdepth795 penalty_us=0 keys=12 nodes=30 options=168 planned_bytes=253034 mean_depth=0.366667 sparse_us=911.396153 whole_us=1055.678767 changed_plan=false elapsed=669.016237ms
+    zeros3_backlog_tierdepth795_test.go:180: verified current and history=47
+--- PASS: TestBacklogTierDepth795 (17.59s)
+    --- PASS: TestBacklogTierDepth795/2.0.9_2.0.10_2.1.1_2.1.4 (8.96s)
+    --- PASS: TestBacklogTierDepth795/3.9.10_4.0.8_4.3.2_4.3.3 (8.63s)
+PASS

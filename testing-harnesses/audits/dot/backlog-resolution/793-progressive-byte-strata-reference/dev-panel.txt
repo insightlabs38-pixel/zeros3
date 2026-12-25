@@ -1,0 +1,483 @@
+=== RUN   TestBacklogRawVariance793
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=55 dead=false stock=0.373347 refined=0.308632 fixed=0.373347 one=0.373347 two=0.308632 actual=0.333522 spread=0.093345 stock_bytes=16384 refined_bytes=73728 stock_time=471.943µs refined_time=2.231199ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=55 dead=true stock=0.445857 refined=0.384178 fixed=0.445857 one=0.445857 two=0.445857 actual=0.393809 spread=0.083068 stock_bytes=16384 refined_bytes=72704 stock_time=425.782µs refined_time=3.180132ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=65 dead=false stock=0.321973 refined=0.248389 fixed=0.321973 one=0.248389 two=0.248389 actual=0.262475 spread=0.091326 stock_bytes=16384 refined_bytes=76800 stock_time=397.901µs refined_time=1.673156ms stock_pass=true refined_pass=false fixed_pass=true one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=65 dead=true stock=0.316322 refined=0.303408 fixed=0.316322 one=0.303408 two=0.303408 actual=0.340729 spread=0.075198 stock_bytes=16384 refined_bytes=73728 stock_time=737.944µs refined_time=2.52343ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=75 dead=false stock=0.183125 refined=0.177128 fixed=0.183125 one=0.177128 two=0.177128 actual=0.182390 spread=0.079325 stock_bytes=16384 refined_bytes=78848 stock_time=676.031µs refined_time=3.098388ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=75 dead=true stock=0.407429 refined=0.321216 fixed=0.407429 one=0.407429 two=0.321216 actual=0.269562 spread=0.083289 stock_bytes=16384 refined_bytes=73728 stock_time=412.973µs refined_time=5.598823ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=85 dead=false stock=0.093251 refined=0.084185 fixed=0.093251 one=0.093251 two=0.093251 actual=0.111563 spread=0.061681 stock_bytes=16384 refined_bytes=75776 stock_time=484.04µs refined_time=2.847769ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=85 dead=true stock=0.239509 refined=0.213923 fixed=0.213923 one=0.213923 two=0.213923 actual=0.198735 spread=0.065467 stock_bytes=16384 refined_bytes=71680 stock_time=492.774µs refined_time=2.101784ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=95 dead=false stock=0.045767 refined=0.046403 fixed=0.045767 one=0.045767 two=0.045767 actual=0.040259 spread=0.044314 stock_bytes=16384 refined_bytes=72704 stock_time=476.6µs refined_time=1.630391ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=false mix=95 dead=true stock=0.113723 refined=0.130128 fixed=0.113723 one=0.113723 two=0.113723 actual=0.131860 spread=0.000000 stock_bytes=16384 refined_bytes=74752 stock_time=1.350609ms refined_time=4.444751ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=55 dead=false stock=0.255065 refined=0.371072 fixed=0.371072 one=0.371072 two=0.371072 actual=0.376392 spread=0.094973 stock_bytes=41984 refined_bytes=130048 stock_time=1.987381ms refined_time=4.815842ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=55 dead=true stock=0.383868 refined=0.399483 fixed=0.383868 one=0.383868 two=0.399483 actual=0.424588 spread=0.091865 stock_bytes=36352 refined_bytes=128000 stock_time=911.406µs refined_time=3.444891ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=65 dead=false stock=0.214193 refined=0.316108 fixed=0.316108 one=0.316108 two=0.316108 actual=0.298931 spread=0.092787 stock_bytes=45056 refined_bytes=129536 stock_time=717.584µs refined_time=2.612084ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=65 dead=true stock=0.413512 refined=0.385300 fixed=0.413512 one=0.413512 two=0.385300 actual=0.349097 spread=0.089970 stock_bytes=37888 refined_bytes=119808 stock_time=728.61µs refined_time=5.731784ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=75 dead=false stock=0.161220 refined=0.192477 fixed=0.161220 one=0.161220 two=0.192477 actual=0.229818 spread=0.083923 stock_bytes=46080 refined_bytes=130048 stock_time=1.345842ms refined_time=3.702665ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=75 dead=true stock=0.235031 refined=0.278116 fixed=0.278116 one=0.278116 two=0.278116 actual=0.294579 spread=0.070768 stock_bytes=39424 refined_bytes=126976 stock_time=1.654368ms refined_time=2.717924ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=85 dead=false stock=0.215947 refined=0.134174 fixed=0.134174 one=0.134174 two=0.134174 actual=0.141961 spread=0.093519 stock_bytes=47104 refined_bytes=129536 stock_time=791.956µs refined_time=2.915307ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=85 dead=true stock=0.147989 refined=0.176535 fixed=0.147989 one=0.147989 two=0.147989 actual=0.206722 spread=0.046980 stock_bytes=46592 refined_bytes=125440 stock_time=1.269027ms refined_time=2.596941ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=95 dead=false stock=0.000000 refined=0.068434 fixed=0.000000 one=0.000000 two=0.000000 actual=0.057415 spread=0.000000 stock_bytes=37376 refined_bytes=127488 stock_time=1.712214ms refined_time=2.30509ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Apache_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Apache_2k.log variable=true mix=95 dead=true stock=0.099470 refined=0.118876 fixed=0.099470 one=0.099470 two=0.099470 actual=0.122176 spread=0.000000 stock_bytes=38400 refined_bytes=126464 stock_time=1.700668ms refined_time=3.418682ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=55 dead=false stock=0.337938 refined=0.315438 fixed=0.337938 one=0.337938 two=0.315438 actual=0.264208 spread=0.075135 stock_bytes=16384 refined_bytes=78848 stock_time=586.065µs refined_time=23.257216ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=55 dead=true stock=0.203592 refined=0.283724 fixed=0.283724 one=0.283724 two=0.283724 actual=0.334970 spread=0.046812 stock_bytes=16384 refined_bytes=74752 stock_time=531.413µs refined_time=2.384561ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=65 dead=false stock=0.248788 refined=0.216553 fixed=0.216553 one=0.216553 two=0.216553 actual=0.205632 spread=0.070823 stock_bytes=16384 refined_bytes=79872 stock_time=570.932µs refined_time=5.243186ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=65 dead=true stock=0.317422 refined=0.313822 fixed=0.317422 one=0.317422 two=0.313822 actual=0.293267 spread=0.066093 stock_bytes=16384 refined_bytes=73728 stock_time=534.216µs refined_time=2.859908ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=75 dead=false stock=0.078903 refined=0.131293 fixed=0.078903 one=0.078903 two=0.078903 actual=0.146427 spread=0.052529 stock_bytes=16384 refined_bytes=79872 stock_time=487.647µs refined_time=2.139581ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=75 dead=true stock=0.143002 refined=0.217768 fixed=0.143002 one=0.143002 two=0.143002 actual=0.238173 spread=0.028229 stock_bytes=16384 refined_bytes=80896 stock_time=940.36µs refined_time=4.310638ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=85 dead=false stock=0.067289 refined=0.068501 fixed=0.067289 one=0.067289 two=0.067289 actual=0.088098 spread=0.044509 stock_bytes=16384 refined_bytes=77824 stock_time=450.81µs refined_time=2.326512ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=85 dead=true stock=0.177583 refined=0.178587 fixed=0.177583 one=0.177583 two=0.178587 actual=0.179844 spread=0.042162 stock_bytes=16384 refined_bytes=74752 stock_time=1.372873ms refined_time=2.94075ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=95 dead=false stock=0.034845 refined=0.022451 fixed=0.034845 one=0.034845 two=0.034845 actual=0.028915 spread=0.033740 stock_bytes=16384 refined_bytes=80896 stock_time=1.220934ms refined_time=3.931005ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=false mix=95 dead=true stock=0.145944 refined=0.132792 fixed=0.145944 one=0.145944 two=0.145944 actual=0.131762 spread=0.031076 stock_bytes=16384 refined_bytes=79872 stock_time=1.276037ms refined_time=4.584562ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=55 dead=false stock=0.308499 refined=0.256870 fixed=0.308499 one=0.256870 two=0.256870 actual=0.304735 spread=0.088532 stock_bytes=52736 refined_bytes=131072 stock_time=1.114633ms refined_time=7.419762ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=55 dead=true stock=0.219915 refined=0.326862 fixed=0.326862 one=0.326862 two=0.326862 actual=0.360979 spread=0.059183 stock_bytes=43520 refined_bytes=130048 stock_time=1.501066ms refined_time=4.184834ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=65 dead=false stock=0.211552 refined=0.249098 fixed=0.249098 one=0.249098 two=0.249098 actual=0.225410 spread=0.079107 stock_bytes=47616 refined_bytes=127488 stock_time=1.035163ms refined_time=4.920499ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=65 dead=true stock=0.263298 refined=0.281883 fixed=0.281883 one=0.281883 two=0.281883 actual=0.297989 spread=0.067309 stock_bytes=52736 refined_bytes=129024 stock_time=17.096232ms refined_time=138.50791ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=75 dead=false stock=0.250436 refined=0.169756 fixed=0.169756 one=0.169756 two=0.169756 actual=0.161048 spread=0.081447 stock_bytes=38912 refined_bytes=131072 stock_time=4.270337ms refined_time=8.544098ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=75 dead=true stock=0.227638 refined=0.267961 fixed=0.267961 one=0.267961 two=0.267961 actual=0.240550 spread=0.062029 stock_bytes=49152 refined_bytes=128000 stock_time=2.217232ms refined_time=4.80234ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=85 dead=false stock=0.044406 refined=0.080203 fixed=0.044406 one=0.044406 two=0.044406 actual=0.107135 spread=0.042998 stock_bytes=50176 refined_bytes=130560 stock_time=1.127092ms refined_time=2.403268ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=85 dead=true stock=0.130077 refined=0.180213 fixed=0.130077 one=0.130077 two=0.130077 actual=0.186637 spread=0.020748 stock_bytes=50688 refined_bytes=129536 stock_time=923.303µs refined_time=3.423949ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=95 dead=false stock=0.095340 refined=0.051283 fixed=0.095340 one=0.095340 two=0.095340 actual=0.051014 spread=0.063068 stock_bytes=44544 refined_bytes=128000 stock_time=903.234µs refined_time=2.631442ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=HDFS_2k.log variable=true mix=95 dead=true stock=0.108651 refined=0.132530 fixed=0.108651 one=0.108651 two=0.108651 actual=0.130517 spread=0.000000 stock_bytes=35328 refined_bytes=129536 stock_time=717.683µs refined_time=2.712915ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=55 dead=false stock=0.358486 refined=0.315240 fixed=0.358486 one=0.358486 two=0.315240 actual=0.285167 spread=0.080277 stock_bytes=16384 refined_bytes=79872 stock_time=439.955µs refined_time=2.678864ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=55 dead=true stock=0.263176 refined=0.312108 fixed=0.312108 one=0.312108 two=0.312108 actual=0.353100 spread=0.065218 stock_bytes=16384 refined_bytes=76800 stock_time=436.069µs refined_time=3.267423ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=65 dead=false stock=0.118273 refined=0.152835 fixed=0.118273 one=0.118273 two=0.118273 actual=0.220315 spread=0.061854 stock_bytes=16384 refined_bytes=74752 stock_time=507.626µs refined_time=1.724684ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=65 dead=true stock=0.408749 refined=0.362270 fixed=0.408749 one=0.408749 two=0.408749 actual=0.307501 spread=0.066422 stock_bytes=16384 refined_bytes=73728 stock_time=788.991µs refined_time=6.789399ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=75 dead=false stock=0.158900 refined=0.149860 fixed=0.158900 one=0.158900 two=0.149860 actual=0.154950 spread=0.069033 stock_bytes=16384 refined_bytes=79872 stock_time=425.282µs refined_time=1.839557ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=75 dead=true stock=0.244859 refined=0.293294 fixed=0.293294 one=0.293294 two=0.293294 actual=0.246904 spread=0.057621 stock_bytes=16384 refined_bytes=77824 stock_time=408.576µs refined_time=1.68942ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=85 dead=false stock=0.123253 refined=0.083850 fixed=0.123253 one=0.123253 two=0.083850 actual=0.093867 spread=0.064185 stock_bytes=16384 refined_bytes=77824 stock_time=618.404µs refined_time=2.130025ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=85 dead=true stock=0.180571 refined=0.239582 fixed=0.180571 one=0.180571 two=0.239582 actual=0.185821 spread=0.044689 stock_bytes=16384 refined_bytes=78848 stock_time=417.35µs refined_time=1.745806ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=95 dead=false stock=0.076217 refined=0.030177 fixed=0.076217 one=0.076217 two=0.076217 actual=0.032793 spread=0.050731 stock_bytes=16384 refined_bytes=77824 stock_time=413.364µs refined_time=2.206286ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=false mix=95 dead=true stock=0.113242 refined=0.134581 fixed=0.113242 one=0.113242 two=0.113242 actual=0.135597 spread=0.000000 stock_bytes=16384 refined_bytes=74752 stock_time=1.250868ms refined_time=1.756832ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=55 dead=false stock=0.374866 refined=0.317261 fixed=0.374866 one=0.374866 two=0.317261 actual=0.322246 spread=0.083153 stock_bytes=55296 refined_bytes=130048 stock_time=912.328µs refined_time=4.485581ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=55 dead=true stock=0.317114 refined=0.352400 fixed=0.317114 one=0.352400 two=0.352400 actual=0.377511 spread=0.077742 stock_bytes=48128 refined_bytes=130560 stock_time=967µs refined_time=2.43096ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=65 dead=false stock=0.260888 refined=0.257780 fixed=0.257780 one=0.257780 two=0.257780 actual=0.244930 spread=0.085099 stock_bytes=38912 refined_bytes=128000 stock_time=2.024627ms refined_time=5.53763ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=65 dead=true stock=0.231595 refined=0.259354 fixed=0.259354 one=0.259354 two=0.259354 actual=0.317081 spread=0.064447 stock_bytes=38912 refined_bytes=127488 stock_time=834.56µs refined_time=2.969233ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=75 dead=false stock=0.202045 refined=0.206429 fixed=0.206429 one=0.206429 two=0.206429 actual=0.182318 spread=0.076696 stock_bytes=47104 refined_bytes=131072 stock_time=1.146621ms refined_time=3.41822ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=75 dead=true stock=0.369423 refined=0.264531 fixed=0.369423 one=0.369423 two=0.264531 actual=0.261389 spread=0.077698 stock_bytes=51200 refined_bytes=128000 stock_time=796.553µs refined_time=2.918646ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=85 dead=false stock=0.135644 refined=0.147411 fixed=0.135644 one=0.135644 two=0.147411 actual=0.122312 spread=0.070652 stock_bytes=48640 refined_bytes=130560 stock_time=3.01736ms refined_time=9.328932ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=85 dead=true stock=0.151643 refined=0.163623 fixed=0.151643 one=0.151643 two=0.151643 actual=0.201383 spread=0.041682 stock_bytes=53248 refined_bytes=131072 stock_time=1.390509ms refined_time=5.779685ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=95 dead=false stock=0.087802 refined=0.058374 fixed=0.087802 one=0.087802 two=0.087802 actual=0.051488 spread=0.058276 stock_bytes=43520 refined_bytes=129024 stock_time=2.533014ms refined_time=9.599241ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/BGL_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=BGL_2k.log variable=true mix=95 dead=true stock=0.108596 refined=0.130241 fixed=0.108596 one=0.108596 two=0.108596 actual=0.134714 spread=0.000000 stock_bytes=36864 refined_bytes=128512 stock_time=700.418µs refined_time=3.430679ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=55 dead=false stock=0.172298 refined=0.268536 fixed=0.172298 one=0.172298 two=0.268536 actual=0.269703 spread=0.064156 stock_bytes=16384 refined_bytes=80896 stock_time=461.296µs refined_time=4.880578ms stock_pass=false refined_pass=true fixed_pass=false one_pass=false two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=55 dead=true stock=0.398213 refined=0.383893 fixed=0.398213 one=0.398213 two=0.398213 actual=0.341867 spread=0.063632 stock_bytes=16384 refined_bytes=77824 stock_time=3.122735ms refined_time=2.256336ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=65 dead=false stock=0.237875 refined=0.255764 fixed=0.255764 one=0.255764 two=0.255764 actual=0.211204 spread=0.077271 stock_bytes=16384 refined_bytes=79872 stock_time=1.005368ms refined_time=2.638032ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=65 dead=true stock=0.340642 refined=0.317083 fixed=0.340642 one=0.340642 two=0.317083 actual=0.299033 spread=0.065500 stock_bytes=16384 refined_bytes=77824 stock_time=445.071µs refined_time=2.511391ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=75 dead=false stock=0.110381 refined=0.208567 fixed=0.110381 one=0.110381 two=0.110381 actual=0.149080 spread=0.057689 stock_bytes=16384 refined_bytes=77824 stock_time=1.101082ms refined_time=6.499282ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=75 dead=true stock=0.266097 refined=0.290549 fixed=0.290549 one=0.290549 two=0.290549 actual=0.240217 spread=0.057342 stock_bytes=16384 refined_bytes=80896 stock_time=462.298µs refined_time=3.009914ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=85 dead=false stock=0.000000 refined=0.084711 fixed=0.000000 one=0.000000 two=0.000000 actual=0.090073 spread=0.000000 stock_bytes=16384 refined_bytes=78848 stock_time=1.357339ms refined_time=4.367934ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=85 dead=true stock=0.147495 refined=0.176613 fixed=0.147495 one=0.147495 two=0.147495 actual=0.181210 spread=0.034391 stock_bytes=16384 refined_bytes=81920 stock_time=2.491942ms refined_time=3.647456ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=95 dead=false stock=0.000000 refined=0.022911 fixed=0.000000 one=0.000000 two=0.000000 actual=0.030646 spread=0.000000 stock_bytes=16384 refined_bytes=77824 stock_time=998.057µs refined_time=5.652448ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=false mix=95 dead=true stock=0.168939 refined=0.169762 fixed=0.168939 one=0.168939 two=0.168939 actual=0.134423 spread=0.037759 stock_bytes=16384 refined_bytes=75776 stock_time=4.815299ms refined_time=15.694161ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=55 dead=false stock=0.378745 refined=0.377043 fixed=0.378745 one=0.378745 two=0.377043 actual=0.347336 spread=0.096359 stock_bytes=50176 refined_bytes=130560 stock_time=2.728819ms refined_time=4.584851ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=55 dead=true stock=0.340330 refined=0.371627 fixed=0.340330 one=0.340330 two=0.371627 actual=0.406468 spread=0.085803 stock_bytes=53760 refined_bytes=130560 stock_time=901.731µs refined_time=2.051336ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=65 dead=false stock=0.184945 refined=0.113461 fixed=0.184945 one=0.113461 two=0.113461 actual=0.268990 spread=0.080974 stock_bytes=48128 refined_bytes=129536 stock_time=899.508µs refined_time=2.131578ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=65 dead=true stock=0.437589 refined=0.353638 fixed=0.437589 one=0.437589 two=0.437589 actual=0.343517 spread=0.084859 stock_bytes=45056 refined_bytes=129024 stock_time=674.528µs refined_time=2.397839ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=75 dead=false stock=0.099661 refined=0.173743 fixed=0.099661 one=0.099661 two=0.099661 actual=0.198491 spread=0.066107 stock_bytes=46080 refined_bytes=129536 stock_time=1.0137ms refined_time=3.37238ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=75 dead=true stock=0.270999 refined=0.257229 fixed=0.257229 one=0.257229 two=0.257229 actual=0.278763 spread=0.071402 stock_bytes=50176 refined_bytes=129024 stock_time=964.807µs refined_time=2.120691ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=85 dead=false stock=0.046080 refined=0.049691 fixed=0.046080 one=0.046080 two=0.046080 actual=0.119540 spread=0.044619 stock_bytes=39936 refined_bytes=128000 stock_time=771.394µs refined_time=3.052298ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=85 dead=true stock=0.109346 refined=0.201306 fixed=0.109346 one=0.109346 two=0.109346 actual=0.199812 spread=0.000000 stock_bytes=52224 refined_bytes=128512 stock_time=1.186251ms refined_time=3.039749ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=95 dead=false stock=0.106054 refined=0.062846 fixed=0.106054 one=0.106054 two=0.106054 actual=0.047898 spread=0.070155 stock_bytes=50176 refined_bytes=129024 stock_time=1.206331ms refined_time=2.407625ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Hadoop_2k.log variable=true mix=95 dead=true stock=0.187573 refined=0.158582 fixed=0.187573 one=0.187573 two=0.158582 actual=0.133538 spread=0.053092 stock_bytes=48128 refined_bytes=127488 stock_time=868.01µs refined_time=2.691032ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=55 dead=false stock=0.387510 refined=0.313581 fixed=0.387510 one=0.387510 two=0.313581 actual=0.338341 spread=0.097282 stock_bytes=16384 refined_bytes=73728 stock_time=344.09µs refined_time=1.634507ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=55 dead=true stock=0.457851 refined=0.413776 fixed=0.457851 one=0.457851 two=0.457851 actual=0.400925 spread=0.086429 stock_bytes=16384 refined_bytes=76800 stock_time=649.661µs refined_time=1.657542ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=65 dead=false stock=0.434371 refined=0.314176 fixed=0.434371 one=0.434371 two=0.314176 actual=0.265137 spread=0.096037 stock_bytes=16384 refined_bytes=74752 stock_time=364.44µs refined_time=2.115874ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=65 dead=true stock=0.413381 refined=0.361201 fixed=0.413381 one=0.413381 two=0.361201 actual=0.348068 spread=0.085320 stock_bytes=16384 refined_bytes=75776 stock_time=439.754µs refined_time=1.805616ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=75 dead=false stock=0.482832 refined=0.250850 fixed=0.482832 one=0.482832 two=0.482832 actual=0.185633 spread=0.093677 stock_bytes=16384 refined_bytes=75776 stock_time=381.396µs refined_time=1.836663ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=75 dead=true stock=0.246859 refined=0.233713 fixed=0.233713 one=0.233713 two=0.233713 actual=0.275658 spread=0.069326 stock_bytes=16384 refined_bytes=74752 stock_time=389.287µs refined_time=2.335556ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=85 dead=false stock=0.042852 refined=0.103704 fixed=0.042852 one=0.042852 two=0.042852 actual=0.113627 spread=0.041493 stock_bytes=16384 refined_bytes=73728 stock_time=954.952µs refined_time=2.562729ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=85 dead=true stock=0.156704 refined=0.188718 fixed=0.156704 one=0.156704 two=0.156704 actual=0.203651 spread=0.041634 stock_bytes=16384 refined_bytes=76800 stock_time=421.697µs refined_time=2.675129ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=95 dead=false stock=0.000000 refined=0.035793 fixed=0.000000 one=0.000000 two=0.000000 actual=0.037698 spread=0.000000 stock_bytes=16384 refined_bytes=78848 stock_time=641.107µs refined_time=4.470449ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=false mix=95 dead=true stock=0.151428 refined=0.151723 fixed=0.151428 one=0.151428 two=0.151428 actual=0.134356 spread=0.036528 stock_bytes=16384 refined_bytes=70656 stock_time=599.715µs refined_time=4.73964ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=55 dead=false stock=0.352563 refined=0.370368 fixed=0.352563 one=0.352563 two=0.370368 actual=0.374142 spread=0.100290 stock_bytes=42496 refined_bytes=131072 stock_time=849.973µs refined_time=1.91436ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=55 dead=true stock=0.389591 refined=0.412895 fixed=0.389591 one=0.389591 two=0.412895 actual=0.424721 spread=0.090485 stock_bytes=49152 refined_bytes=131072 stock_time=783.793µs refined_time=4.173872ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=65 dead=false stock=0.412286 refined=0.335780 fixed=0.412286 one=0.412286 two=0.335780 actual=0.279872 spread=0.103313 stock_bytes=54272 refined_bytes=129024 stock_time=4.340262ms refined_time=3.836721ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=65 dead=true stock=0.341341 refined=0.369364 fixed=0.341341 one=0.341341 two=0.369364 actual=0.348273 spread=0.086081 stock_bytes=50688 refined_bytes=129024 stock_time=1.147452ms refined_time=2.468147ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=75 dead=false stock=0.144674 refined=0.206635 fixed=0.144674 one=0.144674 two=0.206635 actual=0.196708 spread=0.075487 stock_bytes=43520 refined_bytes=130560 stock_time=1.001913ms refined_time=2.216727ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=75 dead=true stock=0.293203 refined=0.230852 fixed=0.230852 one=0.230852 two=0.230852 actual=0.276680 spread=0.079661 stock_bytes=46080 refined_bytes=127488 stock_time=915.432µs refined_time=2.627427ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=85 dead=false stock=0.098972 refined=0.134710 fixed=0.098972 one=0.098972 two=0.098972 actual=0.118894 spread=0.065603 stock_bytes=46592 refined_bytes=129536 stock_time=1.400985ms refined_time=2.857053ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=85 dead=true stock=0.204428 refined=0.216276 fixed=0.216276 one=0.216276 two=0.216276 actual=0.198866 spread=0.062851 stock_bytes=55296 refined_bytes=131072 stock_time=1.057006ms refined_time=3.012959ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=95 dead=false stock=0.000000 refined=0.063515 fixed=0.000000 one=0.000000 two=0.000000 actual=0.046750 spread=0.000000 stock_bytes=41472 refined_bytes=131072 stock_time=1.320454ms refined_time=3.330107ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Linux_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Linux_2k.log variable=true mix=95 dead=true stock=0.109423 refined=0.122024 fixed=0.109423 one=0.109423 two=0.109423 actual=0.126722 spread=0.000000 stock_bytes=46080 refined_bytes=127488 stock_time=1.293944ms refined_time=2.624853ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=55 dead=false stock=0.287905 refined=0.315093 fixed=0.315093 one=0.315093 two=0.315093 actual=0.296303 spread=0.082144 stock_bytes=16384 refined_bytes=72704 stock_time=376.408µs refined_time=3.652114ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=55 dead=true stock=0.420904 refined=0.384867 fixed=0.420904 one=0.420904 two=0.420904 actual=0.363018 spread=0.076894 stock_bytes=16384 refined_bytes=71680 stock_time=351.46µs refined_time=3.564901ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=65 dead=false stock=0.122268 refined=0.172275 fixed=0.122268 one=0.122268 two=0.122268 actual=0.230270 spread=0.063798 stock_bytes=16384 refined_bytes=79872 stock_time=1.070957ms refined_time=2.699595ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=65 dead=true stock=0.216396 refined=0.279516 fixed=0.279516 one=0.279516 two=0.279516 actual=0.315089 spread=0.053326 stock_bytes=16384 refined_bytes=75776 stock_time=1.014526ms refined_time=5.191713ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=75 dead=false stock=0.294426 refined=0.171038 fixed=0.171038 one=0.171038 two=0.171038 actual=0.162335 spread=0.083624 stock_bytes=16384 refined_bytes=78848 stock_time=447.325µs refined_time=3.005548ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=75 dead=true stock=0.148528 refined=0.208345 fixed=0.148528 one=0.148528 two=0.148528 actual=0.252621 spread=0.033322 stock_bytes=16384 refined_bytes=73728 stock_time=551.743µs refined_time=2.533684ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=85 dead=false stock=0.088054 refined=0.065465 fixed=0.088054 one=0.088054 two=0.088054 actual=0.098053 spread=0.058243 stock_bytes=16384 refined_bytes=78848 stock_time=590.061µs refined_time=3.083204ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=85 dead=true stock=0.219485 refined=0.215359 fixed=0.215359 one=0.215359 two=0.215359 actual=0.188339 spread=0.054869 stock_bytes=16384 refined_bytes=72704 stock_time=1.045819ms refined_time=8.522176ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=95 dead=false stock=0.045542 refined=0.026318 fixed=0.045542 one=0.045542 two=0.045542 actual=0.032906 spread=0.044097 stock_bytes=16384 refined_bytes=75776 stock_time=978.948µs refined_time=2.778004ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=false mix=95 dead=true stock=0.114117 refined=0.121190 fixed=0.114117 one=0.114117 two=0.114117 actual=0.132397 spread=0.000000 stock_bytes=16384 refined_bytes=74752 stock_time=1.088404ms refined_time=3.005918ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=55 dead=false stock=0.355130 refined=0.427655 fixed=0.355130 one=0.355130 two=0.427655 actual=0.361284 spread=0.101382 stock_bytes=43008 refined_bytes=129024 stock_time=730.673µs refined_time=2.462117ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=55 dead=true stock=0.520240 refined=0.391152 fixed=0.520240 one=0.520240 two=0.520240 actual=0.417658 spread=0.083290 stock_bytes=39936 refined_bytes=129536 stock_time=580.717µs refined_time=2.255915ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=65 dead=false stock=0.206864 refined=0.264628 fixed=0.264628 one=0.264628 two=0.264628 actual=0.260703 spread=0.089627 stock_bytes=38400 refined_bytes=131072 stock_time=639.325µs refined_time=2.565213ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=65 dead=true stock=0.342559 refined=0.310376 fixed=0.342559 one=0.342559 two=0.310376 actual=0.334119 spread=0.086316 stock_bytes=48640 refined_bytes=128000 stock_time=903.824µs refined_time=2.418271ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=75 dead=false stock=0.275151 refined=0.185789 fixed=0.185789 one=0.185789 two=0.185789 actual=0.184094 spread=0.092171 stock_bytes=44032 refined_bytes=128512 stock_time=1.006439ms refined_time=2.577801ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=75 dead=true stock=0.275844 refined=0.272921 fixed=0.272921 one=0.272921 two=0.272921 actual=0.267598 spread=0.073758 stock_bytes=41472 refined_bytes=130560 stock_time=1.388556ms refined_time=2.613165ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=85 dead=false stock=0.316031 refined=0.163526 fixed=0.316031 one=0.163526 two=0.163526 actual=0.111659 spread=0.091772 stock_bytes=33280 refined_bytes=128000 stock_time=542.59µs refined_time=2.29196ms stock_pass=true refined_pass=false fixed_pass=true one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=85 dead=true stock=0.264133 refined=0.217701 fixed=0.217701 one=0.217701 two=0.217701 actual=0.195163 spread=0.069677 stock_bytes=50688 refined_bytes=129536 stock_time=799.828µs refined_time=2.308045ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=95 dead=false stock=0.000000 refined=0.014193 fixed=0.000000 one=0.000000 two=0.000000 actual=0.042933 spread=0.000000 stock_bytes=41984 refined_bytes=130560 stock_time=901.401µs refined_time=2.811674ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=OpenSSH_2k.log variable=true mix=95 dead=true stock=0.109864 refined=0.109864 fixed=0.109864 one=0.109864 two=0.109864 actual=0.126437 spread=0.000000 stock_bytes=49152 refined_bytes=131072 stock_time=906.078µs refined_time=2.886066ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=55 dead=false stock=0.332343 refined=0.363011 fixed=0.332343 one=0.363011 two=0.363011 actual=0.303975 spread=0.083978 stock_bytes=16384 refined_bytes=72704 stock_time=363.809µs refined_time=1.912798ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=55 dead=true stock=0.336862 refined=0.357083 fixed=0.336862 one=0.336862 two=0.357083 actual=0.370210 spread=0.071568 stock_bytes=16384 refined_bytes=71680 stock_time=656.071µs refined_time=2.502738ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=65 dead=false stock=0.168889 refined=0.195014 fixed=0.168889 one=0.168889 two=0.195014 actual=0.236993 spread=0.073281 stock_bytes=16384 refined_bytes=76800 stock_time=431.411µs refined_time=1.749901ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=65 dead=true stock=0.266496 refined=0.275066 fixed=0.275066 one=0.275066 two=0.275066 actual=0.320102 spread=0.065779 stock_bytes=16384 refined_bytes=72704 stock_time=644.382µs refined_time=4.181383ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=75 dead=false stock=0.215229 refined=0.193993 fixed=0.193993 one=0.193993 two=0.193993 actual=0.169785 spread=0.079899 stock_bytes=16384 refined_bytes=78848 stock_time=410.039µs refined_time=3.415405ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=75 dead=true stock=0.153811 refined=0.264354 fixed=0.153811 one=0.153811 two=0.153811 actual=0.260117 spread=0.037448 stock_bytes=16384 refined_bytes=75776 stock_time=416.098µs refined_time=2.544711ms stock_pass=false refined_pass=true fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=85 dead=false stock=0.166315 refined=0.109584 fixed=0.166315 one=0.166315 two=0.109584 actual=0.103387 spread=0.072155 stock_bytes=16384 refined_bytes=80896 stock_time=402.337µs refined_time=2.59677ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=85 dead=true stock=0.271001 refined=0.221618 fixed=0.221618 one=0.221618 two=0.221618 actual=0.193720 spread=0.067647 stock_bytes=16384 refined_bytes=72704 stock_time=448.627µs refined_time=2.54683ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=95 dead=false stock=0.083354 refined=0.033640 fixed=0.083354 one=0.083354 two=0.083354 actual=0.035298 spread=0.055288 stock_bytes=16384 refined_bytes=76800 stock_time=1.928522ms refined_time=4.642929ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=false mix=95 dead=true stock=0.188639 refined=0.129838 fixed=0.188639 one=0.188639 two=0.129838 actual=0.132867 spread=0.048777 stock_bytes=16384 refined_bytes=73728 stock_time=7.360462ms refined_time=5.169123ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=55 dead=false stock=0.243304 refined=0.379739 fixed=0.379739 one=0.379739 two=0.379739 actual=0.360190 spread=0.090381 stock_bytes=50176 refined_bytes=129024 stock_time=2.774428ms refined_time=8.494635ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=55 dead=true stock=0.514018 refined=0.434869 fixed=0.514018 one=0.514018 two=0.514018 actual=0.418107 spread=0.087489 stock_bytes=53248 refined_bytes=130560 stock_time=3.681858ms refined_time=3.316617ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=65 dead=false stock=0.146032 refined=0.186882 fixed=0.146032 one=0.146032 two=0.186882 actual=0.280740 spread=0.076249 stock_bytes=41984 refined_bytes=130048 stock_time=1.793518ms refined_time=5.209975ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=65 dead=true stock=0.420091 refined=0.353391 fixed=0.420091 one=0.420091 two=0.353391 actual=0.357861 spread=0.086292 stock_bytes=41984 refined_bytes=129536 stock_time=648.219µs refined_time=2.09943ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=75 dead=false stock=0.230934 refined=0.224352 fixed=0.224352 one=0.224352 two=0.224352 actual=0.199637 spread=0.085800 stock_bytes=37888 refined_bytes=131072 stock_time=705.064µs refined_time=2.53028ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=75 dead=true stock=0.163124 refined=0.251130 fixed=0.163124 one=0.163124 two=0.251130 actual=0.288566 spread=0.043974 stock_bytes=43520 refined_bytes=129536 stock_time=985.848µs refined_time=2.611833ms stock_pass=false refined_pass=true fixed_pass=false one_pass=false two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=85 dead=false stock=0.000000 refined=0.092466 fixed=0.000000 one=0.000000 two=0.000000 actual=0.120123 spread=0.000000 stock_bytes=50688 refined_bytes=130560 stock_time=1.103225ms refined_time=3.111267ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=85 dead=true stock=0.158288 refined=0.193440 fixed=0.158288 one=0.158288 two=0.158288 actual=0.209051 spread=0.039294 stock_bytes=40960 refined_bytes=131072 stock_time=1.603912ms refined_time=2.933729ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=95 dead=false stock=0.051686 refined=0.084123 fixed=0.051686 one=0.051686 two=0.051686 actual=0.047659 spread=0.050045 stock_bytes=44032 refined_bytes=130048 stock_time=1.658083ms refined_time=2.84805ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Spark_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Spark_2k.log variable=true mix=95 dead=true stock=0.162695 refined=0.145040 fixed=0.162695 one=0.162695 two=0.162695 actual=0.136588 spread=0.043558 stock_bytes=47616 refined_bytes=131072 stock_time=1.154924ms refined_time=3.375206ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=55 dead=false stock=0.070091 refined=0.293840 fixed=0.070091 one=0.070091 two=0.070091 actual=0.292331 spread=0.046490 stock_bytes=16384 refined_bytes=76800 stock_time=556.801µs refined_time=2.497149ms stock_pass=false refined_pass=true fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=55 dead=true stock=0.337811 refined=0.394995 fixed=0.337811 one=0.337811 two=0.394995 actual=0.358811 spread=0.072478 stock_bytes=16384 refined_bytes=74752 stock_time=467.305µs refined_time=4.267773ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=65 dead=false stock=0.197119 refined=0.253491 fixed=0.197119 one=0.253491 two=0.253491 actual=0.229869 spread=0.073922 stock_bytes=16384 refined_bytes=75776 stock_time=570.571µs refined_time=3.739785ms stock_pass=false refined_pass=true fixed_pass=false one_pass=true two_pass=true actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=65 dead=true stock=0.335886 refined=0.320081 fixed=0.335886 one=0.335886 two=0.320081 actual=0.315058 spread=0.071798 stock_bytes=16384 refined_bytes=76800 stock_time=2.158469ms refined_time=2.268826ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=75 dead=false stock=0.042170 refined=0.091527 fixed=0.042170 one=0.042170 two=0.042170 actual=0.162591 spread=0.040831 stock_bytes=16384 refined_bytes=74752 stock_time=713.908µs refined_time=3.267343ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=75 dead=true stock=0.254782 refined=0.253615 fixed=0.253615 one=0.253615 two=0.253615 actual=0.252659 spread=0.061642 stock_bytes=16384 refined_bytes=74752 stock_time=488.408µs refined_time=2.540476ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=85 dead=false stock=0.123533 refined=0.116598 fixed=0.123533 one=0.123533 two=0.116598 actual=0.097905 spread=0.064420 stock_bytes=16384 refined_bytes=74752 stock_time=1.176646ms refined_time=2.938216ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=85 dead=true stock=0.177786 refined=0.175857 fixed=0.177786 one=0.177786 two=0.175857 actual=0.187974 spread=0.043102 stock_bytes=16384 refined_bytes=72704 stock_time=1.821961ms refined_time=4.850102ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=95 dead=false stock=0.042227 refined=0.033931 fixed=0.042227 one=0.042227 two=0.042227 actual=0.033706 spread=0.040887 stock_bytes=16384 refined_bytes=79872 stock_time=445.182µs refined_time=4.297388ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=false mix=95 dead=true stock=0.113523 refined=0.113523 fixed=0.113523 one=0.113523 two=0.113523 actual=0.135552 spread=0.000000 stock_bytes=16384 refined_bytes=76800 stock_time=532.694µs refined_time=3.800177ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-55/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=55 dead=false stock=0.342541 refined=0.341145 fixed=0.342541 one=0.341145 two=0.341145 actual=0.352974 spread=0.097567 stock_bytes=48640 refined_bytes=130560 stock_time=1.031347ms refined_time=4.020079ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-55/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=55 dead=true stock=0.464034 refined=0.388679 fixed=0.464034 one=0.464034 two=0.464034 actual=0.404564 spread=0.088388 stock_bytes=56320 refined_bytes=128512 stock_time=1.43713ms refined_time=2.314765ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-65/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=65 dead=false stock=0.180263 refined=0.223249 fixed=0.180263 one=0.223249 two=0.223249 actual=0.262159 spread=0.079632 stock_bytes=44032 refined_bytes=130048 stock_time=1.057607ms refined_time=4.721078ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-65/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=65 dead=true stock=0.319946 refined=0.336528 fixed=0.319946 one=0.336528 two=0.336528 actual=0.331920 spread=0.077458 stock_bytes=52736 refined_bytes=128000 stock_time=1.395236ms refined_time=3.024996ms stock_pass=true refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-75/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=75 dead=false stock=0.284924 refined=0.217350 fixed=0.217350 one=0.217350 two=0.217350 actual=0.188637 spread=0.093746 stock_bytes=45056 refined_bytes=130560 stock_time=1.337068ms refined_time=2.652454ms stock_pass=true refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-75/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=75 dead=true stock=0.207052 refined=0.276435 fixed=0.276435 one=0.276435 two=0.276435 actual=0.266231 spread=0.062574 stock_bytes=43520 refined_bytes=128000 stock_time=1.375667ms refined_time=2.746917ms stock_pass=false refined_pass=true fixed_pass=true one_pass=true two_pass=true actual_pass=true
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-85/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=85 dead=false stock=0.053360 refined=0.086548 fixed=0.053360 one=0.053360 two=0.053360 actual=0.125368 spread=0.051667 stock_bytes=43520 refined_bytes=130048 stock_time=1.828821ms refined_time=3.095483ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-85/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=85 dead=true stock=0.243435 refined=0.216798 fixed=0.216798 one=0.216798 two=0.216798 actual=0.202962 spread=0.068346 stock_bytes=53248 refined_bytes=129536 stock_time=998.067µs refined_time=7.065195ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-95/dead-false
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=95 dead=false stock=0.099401 refined=0.048881 fixed=0.099401 one=0.099401 two=0.099401 actual=0.059818 spread=0.065962 stock_bytes=48128 refined_bytes=130048 stock_time=2.34486ms refined_time=3.805185ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+=== RUN   TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-95/dead-true
+    zeros3_backlog_rawvariance793_test.go:275: rawvariance793 family=Zookeeper_2k.log variable=true mix=95 dead=true stock=0.112449 refined=0.127913 fixed=0.112449 one=0.112449 two=0.112449 actual=0.137412 spread=0.000000 stock_bytes=39936 refined_bytes=128512 stock_time=1.247273ms refined_time=4.458791ms stock_pass=false refined_pass=false fixed_pass=false one_pass=false two_pass=false actual_pass=false
+--- PASS: TestBacklogRawVariance793 (9.40s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-55/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-55/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-65/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-65/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-75/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-75/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-false/mix-95/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-55/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-65/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-75/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-75/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-85/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-95/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Apache_2k.log/var-true/mix-95/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-55/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-55/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-65/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-75/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-85/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-85/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-95/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-false/mix-95/dead-true (0.06s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-55/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-55/dead-true (0.07s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-65/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-65/dead-true (1.14s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-75/dead-false (0.12s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-75/dead-true (0.06s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-85/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-85/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-95/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/HDFS_2k.log/var-true/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-55/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-55/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-65/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-75/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-false/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-55/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-55/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-65/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-75/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-75/dead-true (0.07s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-85/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-85/dead-true (0.06s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-95/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/BGL_2k.log/var-true/mix-95/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-55/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-55/dead-true (0.07s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-75/dead-false (0.06s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-75/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-85/dead-false (0.08s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-85/dead-true (0.10s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-95/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-false/mix-95/dead-true (0.99s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-55/dead-false (0.10s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-55/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-65/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-75/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-85/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Hadoop_2k.log/var-true/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-55/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-65/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-65/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-75/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-85/dead-false (0.06s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-false/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-55/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-65/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-65/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-75/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Linux_2k.log/var-true/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-55/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-65/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-75/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-75/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-95/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-false/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-55/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-65/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-65/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-75/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-75/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-85/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-85/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-95/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/OpenSSH_2k.log/var-true/mix-95/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-55/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-55/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-65/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-75/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-75/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-85/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-95/dead-false (0.63s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-false/mix-95/dead-true (0.61s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-55/dead-false (0.07s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-55/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-65/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-65/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-75/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-75/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-85/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-85/dead-true (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-95/dead-false (0.02s)
+    --- PASS: TestBacklogRawVariance793/Spark_2k.log/var-true/mix-95/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-55/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-55/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-65/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-75/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-85/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-85/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-95/dead-false (0.06s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-false/mix-95/dead-true (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-55/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-55/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-65/dead-false (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-65/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-75/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-75/dead-true (0.03s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-85/dead-false (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-85/dead-true (0.04s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-95/dead-false (0.05s)
+    --- PASS: TestBacklogRawVariance793/Zookeeper_2k.log/var-true/mix-95/dead-true (0.05s)
+PASS

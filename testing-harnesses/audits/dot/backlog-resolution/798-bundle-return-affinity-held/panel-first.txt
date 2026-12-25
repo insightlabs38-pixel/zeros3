@@ -1,0 +1,15 @@
+=== RUN   TestBacklogBundleAffinity798
+=== RUN   TestBacklogBundleAffinity798/2.0.9_2.0.10_2.1.1_2.1.4
+2026/12/24 05:28:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:28:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:28:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_bundleaffinity798_test.go:178: not enough actual packs 0
+=== RUN   TestBacklogBundleAffinity798/3.9.10_4.0.8_4.3.2_4.3.3
+2026/12/24 05:29:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:29:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:29:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_bundleaffinity798_test.go:178: not enough actual packs 0
+--- FAIL: TestBacklogBundleAffinity798 (3.21s)
+    --- FAIL: TestBacklogBundleAffinity798/2.0.9_2.0.10_2.1.1_2.1.4 (0.39s)
+    --- FAIL: TestBacklogBundleAffinity798/3.9.10_4.0.8_4.3.2_4.3.3 (2.81s)
+FAIL

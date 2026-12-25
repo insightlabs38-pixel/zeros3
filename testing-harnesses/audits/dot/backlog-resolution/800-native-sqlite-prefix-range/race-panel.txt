@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSQLitePrefix800
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-4096-0.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:180: sqliteprefix800 page_size=4096 selected_split_pages=8 actual_db_bytes=765952
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-4096-1.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:180: sqliteprefix800 page_size=4096 selected_split_pages=8 actual_db_bytes=765952
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-16384-0.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:180: sqliteprefix800 page_size=16384 selected_split_pages=8 actual_db_bytes=3063808
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-16384-1.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:180: sqliteprefix800 page_size=16384 selected_split_pages=8 actual_db_bytes=3063808
+--- PASS: TestBacklogSQLitePrefix800 (2.68s)
+    --- PASS: TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-4096-0.sqlite (0.21s)
+    --- PASS: TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-4096-1.sqlite (0.19s)
+    --- PASS: TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-16384-0.sqlite (0.52s)
+    --- PASS: TestBacklogSQLitePrefix800//tmp/zs-sqliteprefix800-overflow/overflow-16384-1.sqlite (1.75s)
+PASS

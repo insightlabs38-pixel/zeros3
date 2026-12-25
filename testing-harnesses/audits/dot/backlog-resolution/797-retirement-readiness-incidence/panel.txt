@@ -1,0 +1,23 @@
+=== RUN   TestBacklogRetireIncidence797
+=== RUN   TestBacklogRetireIncidence797/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt
+2026/12/24 05:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=0 held_reader=false deleted=1 native_retired=1 readiness=[[1 1]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=1 held_reader=true deleted=8 native_retired=8 readiness=[[8 8]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=2 held_reader=false deleted=64 native_retired=64 readiness=[[64 64]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=3 held_reader=true deleted=128 native_retired=128 readiness=[[128 128]]
+2026/12/24 05:26:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRetireIncidence797/real-cldr-crd-concat
+2026/12/24 05:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 05:26:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=0 held_reader=false deleted=1 native_retired=1 readiness=[[1 1]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=1 held_reader=true deleted=8 native_retired=8 readiness=[[8 8]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=2 held_reader=false deleted=64 native_retired=64 readiness=[[64 64]]
+    zeros3_backlog_retireincidence797_test.go:143: retireincidence797 phase=3 held_reader=true deleted=128 native_retired=128 readiness=[[128 128]]
+2026/12/24 05:26:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogRetireIncidence797 (2.08s)
+    --- PASS: TestBacklogRetireIncidence797/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt (0.81s)
+    --- PASS: TestBacklogRetireIncidence797/real-cldr-crd-concat (1.22s)
+PASS

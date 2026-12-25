@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSQLitePrefix800
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p4096-0.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:174: no native split pages in corpus
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p4096-3.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:174: no native split pages in corpus
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p16384-1.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:174: no native split pages in corpus
+=== RUN   TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p16384-3.sqlite
+    zeros3_backlog_sqliteprefix800_test.go:174: no native split pages in corpus
+--- PASS: TestBacklogSQLitePrefix800 (0.08s)
+    --- SKIP: TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p4096-0.sqlite (0.03s)
+    --- SKIP: TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p4096-3.sqlite (0.02s)
+    --- SKIP: TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p16384-1.sqlite (0.02s)
+    --- SKIP: TestBacklogSQLitePrefix800//tmp/zs-sqlite445-corpus/p16384-3.sqlite (0.02s)
+PASS
