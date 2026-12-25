@@ -30364,6 +30364,8 @@ type Store struct {
 	maint      atomic.Pointer[maintEpoch]
 	maintMu    sync.Mutex
 	maintFacts *packLedger // protected by maintMu; what passes know about sealed packs (DF155)
+	codedMu    sync.Mutex
+	coded      map[string]bool // packs staged here that the ledger has yet to learn of (noteCoded)
 	// Section 13d5, protected by maintMu: cold packs the last offload kept
 	// local for their live manifests, and when collection last ran.
 	offloadKept       map[string]bool
@@ -56728,6 +56730,7 @@ func (s *Store) compactLive(live *liveSet, opt compactOptions) (CompactResult, e
 			return res, err
 		}
 	}
+	s.keepCoded()
 	fireTestHook(hookCompactDone)
 	return res, nil
 }
@@ -57492,6 +57495,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	path, entries, err := b.Finish()
 	if err == nil && bodyHash != nil {
 		*bodyHash = b.sum
+	}
+	if err == nil && comp != nil && t != tierCold && arrivedCoded(entries) {
+		s.noteCoded(path)
 	}
 	return path, entries, err
 }
@@ -58504,6 +58510,36 @@ func arrivedCoded(es []packEntry) bool {
 	return coded
 }
 
+// noteCoded remembers a staged pack this engine coded although its index looks like one of records as they arrived: all it holds is short or did not shrink.
+func (s *Store) noteCoded(staged string) {
+	if info, _, err := statPackFile(staged); err == nil {
+		s.codedMu.Lock()
+		defer s.codedMu.Unlock()
+		if s.coded == nil {
+			s.coded = map[string]bool{}
+		}
+		s.coded[info.id] = true
+	}
+}
+
+// keepCoded puts what noteCoded remembers in the ledger's file, for an offline command that ends here.
+func (s *Store) keepCoded() {
+	s.codedMu.Lock()
+	n := len(s.coded)
+	s.codedMu.Unlock()
+	if n == 0 {
+		return
+	}
+	var us []packUsage
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) {
+			us = append(us, packUsage{ID: p.id})
+		}
+	}
+	s.packFacts(us).save(s.root)
+}
+
 // arrivedPack is arrivedCoded for a sealed local pack; an unreadable index is left to verify and repair.
 func (st *packState) arrivedPack(u packUsage) bool {
 	if u.LiveRecords == 0 || u.CompressedRecs == 0 || u.overhead > 0 || u.tier == tierCold || remoteBodyAt(st.packs[u.idx].path) != nil {
@@ -58698,17 +58734,23 @@ func (s *Store) screenRepackBenefit(sel []packUsage, live *liveSet, opt repackOp
 
 // selectRawGain adds to sel the fully raw live packs whose estimated gain
 // (dead bytes plus compression saving) reaches minBenefit of the pack: the
-// deferred compression of an ordinary `repack -apply` (DF72).
-func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit float64, blockLog uint8, res *RepackResult) []packUsage {
+// deferred compression of an ordinary `repack -apply` (DF72), and packs of records as they
+// arrived, some coded (arrivedCoded), by the same bar on what online maintenance expects of them. The ledger keeps what was read of those, so
+// a pack that stays is read once.
+func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit float64, blockLog uint8, onlyArrived bool, res *RepackResult) []packUsage {
 	chosen := map[int32]bool{}
 	for _, u := range sel {
 		chosen[u.idx] = true
 	}
+	s.packFacts(us) // offline: no pass runs beside this
+	if !res.DryRun {
+		defer func() { s.maintFacts.save(s.root) }()
+	}
 	r := newRawSampler(s.packSnap(), live, blockLog)
 	defer r.close()
 	for _, u := range us {
-		arrived := !chosen[u.idx] && r.st.arrivedPack(u)
-		if chosen[u.idx] || !arrived && !u.rawCandidate() {
+		u.arrived = !chosen[u.idx] && s.arrived(r.st, u)
+		if chosen[u.idx] || !u.arrived && (onlyArrived || !u.rawCandidate()) {
 			continue
 		}
 		res.RawCandidates++
@@ -58716,15 +58758,22 @@ func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit flo
 		if err != nil {
 			continue // unreadable: left to verify and repair
 		}
-		if arrived && blockLog == 0 && packRefOn && u.LiveLogicalBytes >= refMinBatch {
-			// what the pack repeats, of what is left once its records are coded: the reference of the new pack holds it once
-			segs, err := r.st.sketch(u, 1, 0)
-			if err != nil {
-				continue
+		u.gain = u.gainOf(f)
+		if u.arrived && blockLog == 0 && packRefOn && u.LiveLogicalBytes >= refMinBatch { // and what its records repeat of one another
+			c := realizeCand{u: u, f: s.maintFacts.of(u.ID), joint: true}
+			if !c.f.known {
+				segs, err := r.st.sketch(u, 1, s.maintFacts.shift)
+				if err != nil {
+					continue
+				}
+				res.BenefitProbeBytes += u.Size
+				s.maintFacts.setSegs(u.ID, segs, s.maintFacts.shift)
 			}
-			f += repeated(segs, false) / float64(u.LogicalBytes) * max(0, 1-f*float64(u.LiveLogicalBytes)/float64(max(u.LiveBytes, 1)))
+			c.f.saving, c.f.blocks = float32(f), blockLog+1
+			c.price(r.st, live)
+			u.gain = u.Reclaimable + int64(c.own)
 		}
-		if u.gain = u.gainOf(f); float64(u.gain) >= minBenefit*float64(u.Size) {
+		if float64(u.gain) >= minBenefit*float64(u.Size) {
 			sel = append(sel, u)
 			res.RawSelected++
 			continue
@@ -60663,8 +60712,8 @@ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult,
 	if opt.MinBenefit > 0 {
 		sel = s.screenRepackBenefit(sel, live, opt, &res)
 	}
-	if opt.Compress && !opt.Recompress && opt.RawMinBenefit > 0 && len(opt.Prefix) == 0 {
-		sel = s.selectRawGain(us, sel, live, opt.RawMinBenefit, opt.BlockLog, &res)
+	if opt.Compress && opt.RawMinBenefit > 0 && len(opt.Prefix) == 0 && (!opt.Recompress || opt.BlockLog == 0) {
+		sel = s.selectRawGain(us, sel, live, opt.RawMinBenefit, opt.BlockLog, opt.Recompress, &res)
 	}
 	if opt.ConsolidateBelow > 0 && opt.ConsolidateMin > 0 {
 		sel = consolidateSmallPacks(us, sel, opt.ConsolidateBelow, opt.ConsolidateMin, &res)
@@ -60742,6 +60791,7 @@ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult,
 		return res, fmt.Errorf("repack: %w", err)
 	}
 	res.BytesReclaimed = res.BytesDeleted - res.BytesWritten
+	s.keepCoded()
 	fireTestHook(hookRepackDone)
 	return res, nil
 }
@@ -64297,6 +64347,17 @@ func (s *Store) packFacts(us []packUsage) *packLedger {
 			l.segs -= len(f.segs)
 			delete(l.m, id)
 			delete(l.dirty, id)
+		}
+	}
+	s.codedMu.Lock()
+	defer s.codedMu.Unlock()
+	for id := range s.coded {
+		if have[id] {
+			if f := l.of(id); f.born == 0 {
+				l.born++
+				f.born, f.arrived, l.dirty[id] = l.born, 0, true
+			}
+			delete(s.coded, id)
 		}
 	}
 	return l

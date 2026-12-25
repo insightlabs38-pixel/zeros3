@@ -949,7 +949,9 @@ packs so their records are deflated when that saves space; use it on cold stores
 after `authority migrate` + `gc -apply`, so that the retired CDC copies and the new
 components are compared on the same compressed footing. It also rewrites packs of older
 builds whose coded records a sample shows to shrink by `-raw-min-benefit` as table
-records (CSV, logs, tables of mixed fields); nothing else codes those again. A pack whose raw records are
+records (CSV, logs, tables of mixed fields); nothing else codes those again. Records that came compressed (`-wire-link-mbit`,
+replicas, `gocache`, bundles) are kept as they came at first. A plain `repack -apply` also rewrites their packs when coding
+the records together would free `-raw-min-benefit` of the pack. A pack whose raw records are
 incompressible can be rewritten identically by every run. The experimental
 `-keep-unchanged` flag verifies and retains a fully live pack when the
 planned batch has the same tier and ordered records and every raw or DEFLATE
@@ -1167,10 +1169,10 @@ others alone.
 
 Smaller savings wait until they have paid (`rent_paid`, `rent_gain_bytes`): a
 sealed hot or warm pack whose rewrite would free at least a sixteenth of it, by
-coding raw records or by storing repeated content once, is
+coding raw records or by storing repeated content once (also in packs of records that came compressed from a client or a bundle), is
 rewritten when the bytes held back times the days they were held reach two days of the pack's size:
 after ten days for a fifth, a month for a sixteenth. What requests read of a raw
-pack counts against it, so a pack read whole several times a day stays raw. The
+pack, or of one whose records are as they came, counts against it, so a pack read whole several times a day stays as it is. The
 idle runner wakes for the next such pack (`rent_due`).
 
 Dead records alone do not cause records to be coded again. Their pack is trimmed (`trimmed_packs`): the
