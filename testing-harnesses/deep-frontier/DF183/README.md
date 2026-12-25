@@ -42,3 +42,23 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" is in no branch; DF142, 143, 167,
 - A write that outlasts `-wait` makes the move give up. Volume sessions end as at a restart. `-nbd` and mounts must be stopped. Stores with a remote are refused, as before.
 - The service's `-store` must be changed by hand; a restart on the old directory serves old data, read-only.
 - Tests: raw/tests.txt. Planted defects, all 10 caught at the end, one of them after a test was added: raw/defects.txt.
+
+## Integration of DF180, DF181 and DF182
+All three were READY on the common pin with released leases; merged heads f90d918d, c1934a4f, 43d7e736. Each keeps its own report. Every line that a branch added was looked for in the result; what is missing was reconciled as follows.
+- **Allocations.** All had taken section 16zk. Now DF180 16zk (`pool`, `/_zeros3/v1/pool`), DF181 16zl (`replica`, `root/check`, `root/mend`), DF182 16zm (feature `snapcatalogs`, `ZSCR`, `ZSN1`), DF183 13g4.
+- **How a snapshot travels.** DF181 sends differences, DF182 catalogs. Now: by catalog if both servers know them; 256 or more missing manifests come as DF181's edits; without a catalog as a difference, else whole.
+- **Checks did not know the catalogs' map nodes.** `root/check` and the pool's verification now read them from storage; a damaged node is reported and can be mended, though the rows below it cannot be read.
+- A pool compares descriptors and accepts a catalog's own commitment in transit, since the verification after it asks for the descriptor's.
+- **An import leaves an existing store at its level** (documented since DF130), so there it keeps the descriptor. `TestDF182Portable` now imports into a store in use; `TestDF181SnapshotTransfer` runs with catalogs off, `TestDF183CatalogTransfer` with them.
+- DF181's fix of `stream verify` is in: the flake of `TestDF179GroupLifecycle` is gone.
+
+`TestDF183GroupLifecycle`: a served store with a capture series, a replica and a pool moves under writers. Address, store ID, proofs and placement stay valid and nothing is sent again; the next capture goes on from there. A node
+damaged at the replica is mended. Then the moved store is deleted, and captures and pool give everything back from the other server alone.
+
+## Gates (raw/gate.txt)
+Commit a15a41fb, engine dcbaf793; the commit after it holds only this report.
+- **`scripts/validate.sh fast`: exit 0, 224 s**; 2931 selected, 2639 pass, 292 skip, 0 failing. **It was the fourth start.** The first stopped at the format of a lab file; the second and third each failed one test and found a real defect
+  (the import above; a move that told its result before it was over). Each was corrected and the whole gate run again.
+- **`scripts/validate.sh authority`: exit 0, 1137 s, started once**; 3308 selected, 3026 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
+- 305 of 3433 tests have no recorded cost (8.9%); the limit is 10%. Not run: race lanes beyond the named tests, root-qualify, qualify.
+- The table above is of engine f9283435, before the merge. One run of `real` on the merged engine (d4cbfc6e): 14 ms without a read, 78 ms without a write, 0 failed.
