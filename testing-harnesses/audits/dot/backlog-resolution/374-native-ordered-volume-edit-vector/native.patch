@@ -1,0 +1,201 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167,9 +167,9 @@
+ //   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+ //   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   176041    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180788    CLI dispatch, HTTP server/startup, and main
++//   201476    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "540ed2860032de4d70ef5b5828730621760b7dd753f2a9e289740f497148ae2a"
+ 
+ // END rgProducerSource
+ 
+@@ -175015,6 +175015,7 @@
+ //	GET    /_zeros3/v1/volume/read?handle= | volume=[&generation=]  &offset=&length=
+ //	GET    /_zeros3/v1/volume/extents?  as read
+ //	PUT    /_zeros3/v1/volume/write?handle=&offset=[&flush=1]       the body is the data
++//	PUT    /_zeros3/v1/volume/editv?handle=[&flush=1]              ordered non-atomic vector (ZVE1)
+ //	POST   /_zeros3/v1/volume/zero|discard?handle=&offset=&length=[&flush=1]
+ //	POST   /_zeros3/v1/volume/resize?handle=&size=[&flush=1]
+ //	POST   /_zeros3/v1/volume/flush|publish|close?handle=
+@@ -175031,6 +175032,7 @@
+ 	zeros3VolumePrefix = "/_zeros3/v1/volume/"
+ 	volAPIVersion      = 1
+ 	volMaxIO           = 8 << 20 // bytes of one read or write
++	volMaxBatchEdits   = 4096    // metadata bound as well as volMaxIO body limit
+ 	volMaxExtents      = 1024
+ 	volMaxHandles      = 256
+ 	volMinTTL          = time.Second
+@@ -175045,18 +175047,19 @@
+ 
+ // volAPICaps is the "volume_api" member of discovery. What it does not list is not supported.
+ type volAPICaps struct {
+-	Version    int      `json:"version"`
+-	MaxIO      int64    `json:"max_io_bytes"`
+-	MaxHandles int      `json:"max_handles"`
+-	MaxWriters int      `json:"max_writers"`
+-	MaxTTL     int      `json:"max_ttl_seconds"`
+-	Edits      []string `json:"edits"`
+-	Writers    int      `json:"writers_per_volume"`
++	Version       int      `json:"version"`
++	MaxIO         int64    `json:"max_io_bytes"`
++	MaxBatchEdits int      `json:"max_batch_edits"`
++	MaxHandles    int      `json:"max_handles"`
++	MaxWriters    int      `json:"max_writers"`
++	MaxTTL        int      `json:"max_ttl_seconds"`
++	Edits         []string `json:"edits"`
++	Writers       int      `json:"writers_per_volume"`
+ }
+ 
+ func volumeAPICaps() *volAPICaps {
+-	return &volAPICaps{Version: volAPIVersion, MaxIO: volMaxIO, MaxHandles: volMaxHandles, MaxWriters: volMaxWriters, MaxTTL: int(volMaxTTL / time.Second),
+-		Edits: []string{"write", "zero", "discard", "resize", "flush", "publish"}, Writers: 1}
++	return &volAPICaps{Version: volAPIVersion, MaxIO: volMaxIO, MaxBatchEdits: volMaxBatchEdits, MaxHandles: volMaxHandles, MaxWriters: volMaxWriters, MaxTTL: int(volMaxTTL / time.Second),
++		Edits: []string{"write", "zero", "discard", "resize", "flush", "publish", "editv"}, Writers: 1}
+ }
+ 
+ var (
+@@ -175386,12 +175389,78 @@
+ 	return nil
+ }
+ 
++// A vector uses ZVE1, little-endian u32 count, then count repetitions of
++// kind (1: write, 2: zero, 3: discard), u64 offset, u64 length, followed by
++// exactly length data bytes for a write. The existing signed body/IO limits
++// apply. Decode the ENTIRE vector before applying even one edit.
++// Like individual requests the edits are ordered, but may interleave with
++// other concurrent session calls. This is NOT an atomic transaction.
++type volVectorEdit struct {
++	kind   uint8
++	off, n int64
++	data   []byte
++}
++
++func parseVolumeVector(body []byte) ([]volVectorEdit, error) {
++	bad := func() ([]volVectorEdit, error) { return nil, fmt.Errorf("%w: invalid ZVE1 vector", errVolumeArgument) }
++	if len(body) < 8 || len(body) > volMaxIO || string(body[:4]) != "ZVE1" {
++		return bad()
++	}
++	count := binary.LittleEndian.Uint32(body[4:])
++	p := body[8:]
++	if count == 0 || count > volMaxBatchEdits || uint64(count)*17 > uint64(len(p)) {
++		return bad()
++	}
++	v := make([]volVectorEdit, 0, count)
++	for range count {
++		if len(p) < 17 {
++			return bad()
++		}
++		k, o, n := p[0], binary.LittleEndian.Uint64(p[1:]), binary.LittleEndian.Uint64(p[9:])
++		p = p[17:]
++		if n == 0 || n > math.MaxInt64 || o > math.MaxInt64-n {
++			return bad()
++		}
++		e := volVectorEdit{off: int64(o), n: int64(n)}
++		switch k {
++		case 1:
++			e.kind = volData
++			if n > uint64(len(p)) {
++				return bad()
++			}
++			e.data, p = p[:n], p[n:]
++		case 2:
++			e.kind = volZero
++		case 3:
++			e.kind = volHole
++		default:
++			return bad()
++		}
++		v = append(v, e)
++	}
++	if len(p) != 0 {
++		return bad()
++	}
++	return v, nil
++}
++
++// A successful reply reports the applied count and ordinary native sequence
++// receipts. A partial failure reports the completed prefix; callers must not
++// blindly retry the whole vector (a lost response is ambiguous, like writes).
++type volVectorReply struct {
++	Applied  int    `json:"applied"`
++	Sequence uint64 `json:"sequence"`
++	Durable  uint64 `json:"durable_sequence"`
++	Code     string `json:"code,omitempty"`
++	Message  string `json:"message,omitempty"`
++}
++
+ // handleVolume serves the volume API; the request is authenticated and, on a read-only server, a GET.
+ func (srv *Server) handleVolume(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+ 	t := &srv.store.volHandles
+ 	op := r.Method + " " + strings.TrimPrefix(rawPath, zeros3VolumePrefix)
+ 	limit := int64(64 << 10)
+-	if op == "PUT write" {
++	if op == "PUT write" || op == "PUT editv" {
+ 		limit = volMaxIO
+ 	}
+ 	if r.ContentLength > limit+limit/16+1<<10 { // room for aws-chunked framing; the decoded length is checked too
+@@ -175612,6 +175681,51 @@
+ 		q := query("handle", "offset", "flush")
+ 		off, flush := q.num("offset", true), q.flag("flush")
+ 		return edit(q, flush, func(d *VolumeSession) (uint64, error) { return d.edit(off, int64(len(body)), body, volData) })
++	case "PUT editv":
++		q := query("handle", "flush")
++		flush := q.flag("flush")
++		vector, e := parseVolumeVector(body)
++		if e != nil {
++			return nil, e
++		}
++		return writer(q, func(d *VolumeSession) (any, error) {
++			// Reject any initially invalid range before mutating the session.
++			// A concurrent resize can still make a later edit fail.
++			info := d.Info()
++			for _, x := range vector {
++				if x.off > info.Size || x.n > info.Size-x.off {
++					return nil, fmt.Errorf("%w: %d bytes at %d of %d", errVolumeRange, x.n, x.off, info.Size)
++				}
++			}
++			adm, e := s.space.admit(s.root, int64(len(body)))
++			if e != nil {
++				return nil, e
++			}
++			defer adm.release()
++			res := volVectorReply{Sequence: info.Sequence, Durable: info.Durable}
++			for _, x := range vector {
++				var seq uint64
++				seq, e = d.edit(x.off, x.n, x.data, x.kind)
++				if e != nil {
++					break
++				}
++				res.Applied++
++				res.Sequence = seq
++			}
++			if e == nil && flush {
++				_, e = d.flush()
++			}
++			res.Durable = d.Info().Durable
++			if e == nil {
++				return res, nil
++			}
++			if res.Applied == 0 {
++				return nil, e
++			}
++			res.Code, res.Message = "PartialBatch", e.Error()
++			writeSyncJSON(w, http.StatusConflict, res)
++			return nil, nil
++		})
+ 	case "POST zero", "POST discard":
+ 		q := query("handle", "offset", "length", "flush")
+ 		off, n, flush, kind := q.num("offset", true), q.num("length", true), q.flag("flush"), volZero
