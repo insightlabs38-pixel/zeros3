@@ -45406,6 +45406,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleBudgets(w)
 		return
 	}
+	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
+		srv.handleTree(w, r, rawPath, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3GocachePath {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
@@ -86358,6 +86362,8 @@ type syncDiscoveryResponse struct {
 	Transaction int `json:"transaction,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
 	Gocache int `json:"gocache,omitempty"`
+	// TreeAPI (DF197) is the version of the operations on file trees below zeros3TreePrefix (section 16zs).
+	TreeAPI int `json:"tree_api,omitempty"`
 	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
 	Capture int `json:"capture,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
@@ -87731,7 +87737,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
-	d.Gocache, d.TreeObjects = 1, true
+	d.Gocache, d.TreeObjects, d.TreeAPI = 1, true, treeAPIVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -194954,6 +194960,8 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 
 const (
 	hookVolumeBlocksStored = "volume-blocks-stored"
+	hookTreeApplied        = "tree-applied"    // a batch was carried out in memory, before its commit
+	hookTreeSyncReady      = "tree-sync-ready" // a client has sent all content, before the batch
 	hookVolumeRootStaged   = "volume-root-staged"
 	hookVolumeRootRenamed  = "volume-root-renamed"
 	hookVolumeDelete       = "volume-delete"
@@ -200951,7 +200959,7 @@ func parseVolVector(b []byte) ([]imgPart, error) {
 	return out, nil
 }
 
-func volReply(r *VolumeRoot, err error) (any, error) {
+func volReply[T any](r T, err error) (any, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -205552,8 +205560,14 @@ func (h *FileTreeFile) Punch(off, n int64) error {
 }
 
 func (t *FileTree) punch(f *ftOpenFile, off, end int64) error {
+	_, err := t.clear(f, off, end)
+	return err
+}
+
+// clear is punch; it returns the extents it cut, as they were.
+func (t *FileTree) clear(f *ftOpenFile, off, end int64) ([]ftExt, error) {
 	if err := t.loadInline(f); err != nil {
-		return err
+		return nil, err
 	}
 	var segs []ftSeg
 	for _, g := range f.segs {
@@ -205570,8 +205584,103 @@ func (t *FileTree) punch(f *ftOpenFile, off, end int64) error {
 		t.staged += int64(len(segs[i].b))
 	}
 	f.segs = segs
-	_, err := t.cut(f, off, end)
-	return err
+	return t.cut(f, off, end)
+}
+
+// MapChunks makes the file's bytes from off on those of the given chunks and holes, without copying any, and returns
+// how many bytes that are. A chunk the store does not have is refused with errFileTreeChunk before anything changes.
+// Extents that are there already stay as they are.
+func (h *FileTreeFile) MapChunks(ps []FileTreePiece, off int64) (n int64, err error) {
+	err = h.with(true, "write", func() error { n, err = h.t.mapChunks(h.f, h.name, ps, off); return err })
+	return n, err
+}
+
+var errFileTreeChunk = errors.New("tree: the store has no such chunk")
+
+func (t *FileTree) mapChunks(f *ftOpenFile, name string, ps []FileTreePiece, off int64) (int64, error) {
+	if off < 0 {
+		return 0, ftErr("write", name, syscall.EINVAL)
+	}
+	end, want, sums := off, make([]ftExt, 0, len(ps)), make([]chunkSum, 0, len(ps))
+	for i := range ps {
+		p := &ps[i]
+		if p.Length <= 0 || p.SHA256 != "" && p.Length > cdcMaxChunkSize {
+			return 0, ftErr("write", name, fmt.Errorf("a chunk of %d bytes: %w", p.Length, syscall.EINVAL))
+		}
+		if p.Length > ftMaxFile-end {
+			return 0, ftErr("write", name, syscall.EFBIG)
+		}
+		if end += p.Length; p.SHA256 == "" {
+			continue
+		}
+		sum, err := decodeHexSHA256(p.SHA256)
+		if err != nil {
+			return 0, ftErr("write", name, fmt.Errorf("%w: %w", err, syscall.EINVAL))
+		}
+		if !t.st.s.knownPresent(sum, int(p.Length)) {
+			return 0, ftErr("write", name, fmt.Errorf("%w: %s, %d bytes", errFileTreeChunk, p.SHA256, p.Length))
+		}
+		e := ftExt{end: end, n: p.Length, flags: ftChunk, sum: sum, clen: p.Length}
+		if p.Open {
+			e.flags = ftChunkOp
+		}
+		want, sums = append(want, e), append(sums, chunkSum{sum, p.Length})
+	}
+	if f.lost == nil && end-f.in.size > ftMaxBytes-t.counts.Bytes {
+		return 0, ftErr("write", name, syscall.ENOSPC)
+	}
+	if err := t.loadInline(f); err != nil {
+		return 0, err
+	}
+	v := t.rows(f)
+	have, err := v.extents(f.ino, off, end)
+	if err != nil {
+		return 0, err
+	}
+	same := func(e *ftExt) bool {
+		i, ok := slices.BinarySearchFunc(have, e.end, func(h ftExt, end int64) int { return cmp.Compare(h.end, end) })
+		if !ok || (have[i].flags != ftChunk && have[i].flags != ftChunkOp) || have[i].n != e.n || have[i].off != 0 || have[i].clen != e.clen || have[i].sum != e.sum {
+			return false
+		}
+		return !slices.ContainsFunc(f.segs, func(g ftSeg) bool { return g.off < e.end && g.end() > e.start() })
+	}
+	var torn []ftExt
+	replace := func(lo, hi int64, with []ftExt) error { // [lo, hi) becomes with
+		if lo == hi {
+			return nil
+		}
+		old, err := t.clear(f, lo, hi)
+		for i := range old {
+			if old[i].start() < lo || old[i].end > hi {
+				torn = append(torn, old[i])
+			}
+		}
+		for i := range with {
+			v.delta.set(ftExtentKey(f.ino, with[i].end), with[i].encode())
+		}
+		return err
+	}
+	at, first := off, 0
+	for i := range want {
+		if same(&want[i]) {
+			if err := replace(at, want[i].start(), want[first:i]); err != nil {
+				return 0, err
+			}
+			at, first = want[i].end, i+1
+		}
+	}
+	if err := replace(at, end, want[first:]); err != nil {
+		return 0, err
+	}
+	if err := t.mend(f, torn); err != nil {
+		return 0, err
+	}
+	f.in.touch()
+	f.changed = true
+	t.st.s.vols.mu.Lock()
+	t.capSums = append(slices.Clip(t.capSums), sums...) // until a flush lists them with the rest
+	t.st.s.vols.mu.Unlock()
+	return end - off, t.sized(f, max(f.in.size, end))
 }
 
 // cut removes [off, end) from a file's extents; what is left of an extent becomes a part of its chunk. It returns
@@ -206293,7 +206402,8 @@ type ftSync struct {
 	inos map[[2]uint64]uint64
 	host map[uint64][2]uint64
 	buf  []byte
-	ck   *ckSave // checkpoint save (section 16zc): stores what it can as references
+	ck   *ckSave   // checkpoint save (section 16zc): stores what it can as references
+	far  *treeSend // a tree on a server (section 16zs): t is a copy of its map, and what is done to t is noted for the server
 }
 
 // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
@@ -206306,13 +206416,20 @@ func (t *FileTree) SyncDir(dir, path string, opt FileTreeSyncOptions) (FileTreeS
 }
 
 func (t *FileTree) syncDir(dir, path string, opt FileTreeSyncOptions, ck *ckSave) (FileTreeSyncResult, error) {
-	y := &ftSync{t: t, opt: opt, ck: ck, inos: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}, buf: make([]byte, 1<<20)}
+	return t.syncFrom(dir, path, &ftSync{opt: opt, ck: ck})
+}
+
+func (t *FileTree) syncFrom(dir, path string, y *ftSync) (FileTreeSyncResult, error) {
+	y.t, y.inos, y.host, y.buf = t, map[[2]uint64]uint64{}, map[uint64][2]uint64{}, make([]byte, 1<<20)
 	fi, err := os.Stat(dir)
 	if err == nil && !fi.IsDir() {
 		err = ftErr("sync", dir, syscall.ENOTDIR)
 	}
 	if err != nil {
 		return y.res, err
+	}
+	if _, serr := t.Stat(path); serr != nil {
+		y.note(FileTreeOp{Op: "mkdir", Path: path, All: true})
 	}
 	if err := t.MkdirAll(path, 0o755); err != nil {
 		return y.res, err
@@ -206343,6 +206460,18 @@ func ftHostAttr(fi fs.FileInfo) (a FileTreeAttr) {
 	return a
 }
 
+// note adds what is about to be done to the batch for a server.
+func (y *ftSync) note(op FileTreeOp) {
+	if y.far != nil {
+		y.far.ops = append(y.far.ops, &treeWork{op: op})
+	}
+}
+
+func (y *ftSync) remove(path string) error {
+	y.note(FileTreeOp{Op: "remove", Path: path, All: true})
+	return y.t.RemoveAll(path)
+}
+
 func (y *ftSync) attrs(path string, i FileTreeInfo, fi fs.FileInfo, count bool) error {
 	a := ftHostAttr(fi)
 	if i.Mode == *a.Mode && i.Mtime.Equal(*a.Mtime) && (a.UID == nil || i.UID == *a.UID && i.GID == *a.GID) {
@@ -206351,6 +206480,7 @@ func (y *ftSync) attrs(path string, i FileTreeInfo, fi fs.FileInfo, count bool) 
 	if count {
 		y.res.Attrs++
 	}
+	y.note(ftAttrOp(path, a))
 	return y.t.SetAttr(path, a)
 }
 
@@ -206372,7 +206502,7 @@ func (y *ftSync) dir(host, path string, i FileTreeInfo, fi fs.FileInfo) error {
 	}
 	remove := func(i *FileTreeInfo) error {
 		y.res.Removed++
-		return y.t.RemoveAll(join(i.Path))
+		return y.remove(join(i.Path))
 	}
 	for _, d := range want {
 		for len(have) > 0 && have[0].Path < d.Name() {
@@ -206417,12 +206547,12 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 		y.res.Skipped = append(y.res.Skipped, path)
 		if old != nil {
 			y.res.Removed++
-			return y.t.RemoveAll(path)
+			return y.remove(path)
 		}
 		return nil
 	}
 	if old != nil && old.Type != typ {
-		if err := y.t.RemoveAll(path); err != nil {
+		if err := y.remove(path); err != nil {
 			return err
 		}
 		old = nil
@@ -206434,6 +206564,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 			return y.dir(host, path, *old, fi)
 		}
 		y.res.Created++
+		y.note(FileTreeOp{Op: "mkdir", Path: path, Mode: "700"})
 		if err := y.t.Mkdir(path, 0o700); err != nil {
 			return err
 		}
@@ -206448,7 +206579,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 			return err
 		}
 		if old != nil && old.Target != target {
-			if err := y.t.Remove(path); err != nil {
+			if err := y.remove(path); err != nil {
 				return err
 			}
 			created = true
@@ -206458,6 +206589,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 			if old == nil {
 				y.res.Created++
 			}
+			y.note(FileTreeOp{Op: "symlink", Path: path, Target: target})
 			if err := y.t.Symlink(target, path); err != nil {
 				return err
 			}
@@ -206476,7 +206608,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	}
 	if old != nil {
 		if h, ok := y.host[old.Ino]; ok && h != id { // two host files now, one before
-			if err := y.t.Remove(path); err != nil {
+			if err := y.remove(path); err != nil {
 				return err
 			}
 			old, created = nil, true
@@ -206488,11 +206620,14 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 				return nil
 			}
 			if old != nil {
-				if err := y.t.Remove(path); err != nil {
+				if err := y.remove(path); err != nil {
 					return err
 				}
 			}
 			y.res.Created++
+			if y.far != nil {
+				y.note(FileTreeOp{Op: "link", Path: y.far.names[ino], To: path})
+			}
 			return y.t.linkIno(ino, path)
 		}
 	}
@@ -206506,6 +206641,9 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 			if st.Nlink > 1 {
 				y.inos[id] = old.Ino
 			}
+		}
+		if y.far != nil {
+			y.far.names[old.Ino] = path
 		}
 		return y.attrs(path, *old, fi, true)
 	}
@@ -206526,6 +206664,10 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	}
 	if !created {
 		y.res.Updated++
+	}
+	if y.far != nil {
+		y.far.names[i.Ino] = path
+		return y.far.file(y, f, host, path, created, fi)
 	}
 	if fi, err = y.copy(host, path, f, i.Size); err != nil {
 		return err
@@ -207171,40 +207313,89 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 
 // FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
 type FileTreeOp struct {
-	Op     string  `json:"op"` // mkdir, write, append, truncate, punch, rename, remove, link, symlink, clone, setattr
+	Op     string  `json:"op"` // mkdir, write, append, put, truncate, punch, rename, remove, link, symlink, clone, setattr
 	Path   string  `json:"path"`
 	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
 	Target string  `json:"target,omitempty"` // symlink
 	Offset int64   `json:"offset,omitempty"`
 	Length int64   `json:"length,omitempty"` // punch
-	Size   *int64  `json:"size,omitempty"`   // truncate
-	Text   *string `json:"text,omitempty"`   // write, append: the bytes, or Data, or the host file File
+	Size   *int64  `json:"size,omitempty"`   // truncate, put (none: where the bytes end)
+	Text   *string `json:"text,omitempty"`   // write, append, put: the bytes, or Data, or the host file File, or Chunks
 	Data   []byte  `json:"data,omitempty"`   // base64
 	File   string  `json:"file,omitempty"`
 	All    bool    `json:"all,omitempty"` // mkdir: with parents; remove: with everything below
 	Mode   string  `json:"mode,omitempty"`
-	Mtime  string  `json:"mtime,omitempty"` // RFC 3339
+	Mtime  string  `json:"mtime,omitempty"` // RFC 3339, or @SECONDS.NANOSECONDS
 	UID    *uint32 `json:"uid,omitempty"`
 	GID    *uint32 `json:"gid,omitempty"`
+
+	Chunks []FileTreePiece `json:"chunks,omitempty"`
+	// Names that are not UTF-8, which JSON text cannot hold, instead of Path, To and Target.
+	PathRaw   []byte `json:"path_base64,omitempty"`
+	ToRaw     []byte `json:"to_base64,omitempty"`
+	TargetRaw []byte `json:"target_base64,omitempty"`
 
 	src io.Reader
 }
 
+// FileTreePiece is a part of a file's bytes: a chunk the store has, or a hole.
+type FileTreePiece struct {
+	SHA256 string `json:"sha256,omitempty"` // none: a hole
+	Length int64  `json:"length"`
+	Open   bool   `json:"open,omitempty"` // no content-defined cut ended the chunk: a later write next to it may join it
+}
+
+// ftMtime reads a time as an operation gives it.
+func ftMtime(x string) (time.Time, error) {
+	if !strings.HasPrefix(x, "@") {
+		return time.Parse(time.RFC3339Nano, x)
+	}
+	a, b, _ := strings.Cut(x[1:], ".")
+	sec, err := strconv.ParseInt(a, 10, 64)
+	nsec, nerr := uint64(0), error(nil)
+	if b != "" {
+		if nsec, nerr = strconv.ParseUint(b, 10, 32); len(b) != 9 {
+			nerr = errors.New("nanoseconds have nine digits")
+		}
+	}
+	if err = cmpErr(err, nerr); err != nil {
+		return time.Time{}, fmt.Errorf("time %q: %w", x, err)
+	}
+	return time.Unix(sec, int64(nsec)), nil
+}
+
+// ftAttrOp is SetAttr as an operation of a batch.
+func ftAttrOp(path string, a FileTreeAttr) FileTreeOp {
+	op := FileTreeOp{Op: "setattr", Path: path, UID: a.UID, GID: a.GID}
+	if a.Mode != nil {
+		op.Mode = strconv.FormatUint(uint64(*a.Mode), 8)
+	}
+	if a.Mtime != nil {
+		op.Mtime = fmt.Sprintf("@%d.%09d", a.Mtime.Unix(), a.Mtime.Nanosecond())
+	}
+	return op
+}
+
 // Apply performs one change.
 func (t *FileTree) Apply(op *FileTreeOp) error {
+	for raw, to := range map[*[]byte]*string{&op.PathRaw: &op.Path, &op.ToRaw: &op.To, &op.TargetRaw: &op.Target} {
+		if len(*raw) > 0 {
+			*to = string(*raw)
+		}
+	}
 	mode, a := uint32(0), FileTreeAttr{UID: op.UID, GID: op.GID}
 	if op.Mode != "" {
 		m, err := strconv.ParseUint(op.Mode, 8, 12)
 		if err != nil {
-			return ftErr(op.Op, op.Path, fmt.Errorf("mode %q is not octal", op.Mode))
+			return ftErr(op.Op, op.Path, fmt.Errorf("mode %q is not octal: %w", op.Mode, syscall.EINVAL))
 		}
 		mode = uint32(m)
 		a.Mode = &mode
 	}
 	if op.Mtime != "" {
-		m, err := time.Parse(time.RFC3339Nano, op.Mtime)
+		m, err := ftMtime(op.Mtime)
 		if err != nil {
-			return ftErr(op.Op, op.Path, err)
+			return ftErr(op.Op, op.Path, fmt.Errorf("%w: %w", err, syscall.EINVAL))
 		}
 		a.Mtime = &m
 	}
@@ -207227,7 +207418,7 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 			return t.MkdirAll(op.Path, or(0o755))
 		}
 		return t.Mkdir(op.Path, or(0o755))
-	case "write", "append":
+	case "write", "append", "put":
 		src := op.src
 		switch {
 		case src != nil:
@@ -207244,7 +207435,7 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 			src = bytes.NewReader(op.Data)
 		}
 		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error {
-			buf, at := make([]byte, 1<<20), op.Offset
+			at := op.Offset
 			if op.Op == "append" {
 				i, err := f.Stat()
 				if err != nil {
@@ -207252,6 +207443,31 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 				}
 				at = i.Size
 			}
+			end := func() error { // a put says what the file is afterwards, not only what is written
+				if op.Op != "put" {
+					return nil
+				}
+				size := at
+				if op.Size != nil {
+					size = *op.Size
+				}
+				if err := f.Truncate(size); err != nil {
+					return err
+				}
+				return t.write(func() error { return t.setAttr(f.f.ino, a) })
+			}
+			if len(op.Chunks) > 0 {
+				n, err := f.MapChunks(op.Chunks, at)
+				if at += n; err != nil {
+					return err
+				}
+				return end()
+			}
+			n := 1 << 20
+			if r, ok := src.(interface{ Len() int }); ok { // a large batch has many short contents
+				n = min(n, r.Len()+1)
+			}
+			buf := make([]byte, n)
 			for {
 				n, err := io.ReadFull(src, buf)
 				if _, werr := f.WriteAt(buf[:n], at); werr != nil {
@@ -207259,7 +207475,7 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 				}
 				at += int64(n)
 				if err == io.EOF || err == io.ErrUnexpectedEOF {
-					return nil
+					return end()
 				}
 				if err != nil {
 					return err
@@ -207268,7 +207484,7 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 		})
 	case "truncate":
 		if op.Size == nil {
-			return ftErr("truncate", op.Path, errors.New("needs a size"))
+			return ftErr("truncate", op.Path, fmt.Errorf("needs a size: %w", syscall.EINVAL))
 		}
 		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error { return f.Truncate(*op.Size) })
 	case "punch":
@@ -207289,19 +207505,20 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 	case "setattr":
 		return t.SetAttr(op.Path, a)
 	}
-	return fmt.Errorf("tree: unknown operation %q", op.Op)
+	return ftErr("apply", op.Path, fmt.Errorf("unknown operation %q: %w", op.Op, syscall.EINVAL))
 }
 
 // ---- CLI ----------------------------------------------------------------------
 
 const treeUsage = `usage: zeros3 tree COMMAND [flags] [ARGUMENTS]
-Native file trees with immutable generations, on an offline store (-store DIR); bundle-export and export -tar also
-from a running server (-endpoint URL). Trees are not buckets: no S3 request
-sees them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
+Native file trees with immutable generations, on an offline store (-store DIR) or on a running server (-endpoint URL).
+Trees are not buckets: no S3 request changes them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
   create                                  new empty tree
   import DIR                              new tree from a host directory
-  sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special)
-  export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream
+  sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special);
+                                          on a server also -keep N, to drop older generations
+  export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream;
+                                          from a server also -update, to change an existing directory (-delete)
   list | show TREE | generations TREE
   ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
   stat TREE PATH | extents TREE PATH
@@ -207352,6 +207569,7 @@ type treeArgs struct {
 	all, asNew, owner bool
 	op                FileTreeOp
 	sync              FileTreeSyncOptions
+	far               treeRemote
 }
 
 func runTree(args []string) {
@@ -207391,20 +207609,19 @@ func runTree(args []string) {
 	f.StringVar(&a.op.Mtime, "mtime", "", "modification time, RFC 3339")
 	uid, gid := f.Int64("uid", -1, "owner"), f.Int64("gid", -1, "group")
 	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	f.IntVar(&a.far.workers, "workers", defaultTransferWorkers, "with -endpoint: maximum concurrent transfers (1..32)")
+	f.IntVar(&a.far.mbit, "wire-link-mbit", 0, "with -endpoint: measured link rate: compress what is sent if that saves time (0: never)")
+	cache := ""
+	if d, err := os.UserCacheDir(); err == nil {
+		cache = filepath.Join(d, "zeros3", "trees")
+	}
+	f.StringVar(&a.far.cache, "map-cache", cache, "with -endpoint: directory that keeps the maps of trees between commands (empty: none)")
+	f.BoolVar(&a.far.update, "update", false, "with -endpoint, export -out: DIR may exist; only what differs is fetched and written")
+	f.BoolVar(&a.far.remove, "delete", false, "with -update: remove what the tree does not have")
 	f.Parse(args[1:])
 	if f.NArg() < c.min || f.NArg() > c.max {
 		usage()
-	}
-	if cfg, ok := online(); ok {
-		switch {
-		case cmd == "bundle-export":
-			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, a.base, "", "bundle", a.out))
-		case cmd == "export" && a.tar != "":
-			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, 0, f.Arg(1), "tar", a.tar))
-		default:
-			treeFail(errors.New("a server gives trees only as bundle-export and export -tar"))
-		}
-		return
 	}
 	f.Visit(func(x *flag.Flag) { a.sized = a.sized || x.Name == "size" })
 	for v, to := range map[*int64]**uint32{uid: &a.op.UID, gid: &a.op.GID} {
@@ -207412,6 +207629,19 @@ func runTree(args []string) {
 			n := uint32(*v)
 			*to = &n
 		}
+	}
+	if cfg, ok := online(); ok {
+		switch {
+		case cmd == "bundle-export":
+			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, a.base, "", "bundle", a.out))
+		case cmd == "bundle-import":
+			treeFail(errors.New("use: zeros3 bundle import -endpoint URL FILE"))
+		case cmd == "export" && a.tar != "":
+			treeFail(fetchRoot(cfg, "tree", f.Arg(0), a.gen, 0, f.Arg(1), "tar", a.tar))
+		default:
+			treeFail(cmp.Or(validateWorkers(a.far.workers), treeClient{cfg}.command(cmd, f.Args(), a, os.Stdin, os.Stdout)))
+		}
+		return
 	}
 	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(c.creates && os.IsNotExist(err)) {
 		treeFail(err)
@@ -207430,6 +207660,43 @@ func runTree(args []string) {
 		err = cerr
 	}
 	treeFail(err)
+}
+
+// treeEdits returns the operations of a command that edits a tree, or none if it does something else.
+func treeEdits(cmd string, args []string, a *treeArgs, in io.Reader) ([]FileTreeOp, error) {
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	op, size := a.op, int64(a.size)
+	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
+	switch cmd {
+	case "write", "append":
+		op.src = in
+	case "put":
+		op = FileTreeOp{Op: "put", Path: arg(2), File: arg(0), Mode: a.op.Mode, Mtime: a.op.Mtime, UID: a.op.UID, GID: a.op.GID}
+	case "truncate":
+		if !a.sized {
+			return nil, errors.New("truncate needs -size")
+		}
+		op.Size = &size
+	case "mkdir":
+		op.All = a.all
+	case "rm":
+		op.Op = "remove"
+	case "mv":
+		op.Op = "rename"
+	case "ln":
+		op.Op = "link"
+	case "symlink":
+		op.Target, op.Path, op.To = arg(1), arg(2), ""
+	case "punch", "clone", "setattr":
+	default:
+		return nil, nil
+	}
+	return []FileTreeOp{op}, nil
 }
 
 func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader, out io.Writer) error {
@@ -207476,9 +207743,14 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		}
 		return commit(t, nil)
 	}
-	op := a.op
-	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
-	size := int64(a.size)
+	if ops, err := treeEdits(cmd, args, &a, in); err != nil {
+		return err
+	} else if ops != nil {
+		if cmd == "put" {
+			id = arg(1)
+		}
+		return edit(ops...)
+	}
 	switch cmd {
 	case "create":
 		return show(s.FileTreeCreate())
@@ -207510,22 +207782,7 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		}
 		return reader(func(r *FileTreeReader) error { return show(r.Export(arg(1), a.out, a.owner)) })
 	case "list":
-		ids, err := s.FileTrees()
-		if err != nil {
-			return err
-		}
-		rows := []*FileTreeRoot{}
-		for _, id := range ids {
-			r, err := s.FileTreeRootAt(id, 0)
-			if errors.Is(err, errNoSuchFileTree) {
-				continue // no generation was ever committed
-			}
-			if err != nil {
-				return err
-			}
-			rows = append(rows, r)
-		}
-		return show(rows, nil)
+		return show(s.fileTreeHeads())
 	case "show":
 		return show(s.FileTreeRootAt(id, a.gen))
 	case "generations":
@@ -207562,37 +207819,6 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 			_, err = io.CopyBuffer(struct{ io.Writer }{out}, io.NewSectionReader(f, int64(a.off), n), make([]byte, 4<<20))
 			return err
 		})
-	case "write", "append":
-		op.src = in
-		return edit(op)
-	case "put":
-		id = arg(1)
-		op.Op, op.Path, op.To, op.File = "write", arg(2), "", arg(0)
-		zero := int64(0)
-		return edit(FileTreeOp{Op: "truncate", Path: op.Path, Size: &zero, Mode: op.Mode}, op)
-	case "truncate":
-		if !a.sized {
-			return errors.New("truncate needs -size")
-		}
-		op.Size = &size
-		return edit(op)
-	case "mkdir":
-		op.All = a.all
-		return edit(op)
-	case "rm":
-		op.Op = "remove"
-		return edit(op)
-	case "mv":
-		op.Op = "rename"
-		return edit(op)
-	case "ln":
-		op.Op = "link"
-		return edit(op)
-	case "symlink":
-		op.Target, op.Path, op.To = arg(1), arg(2), ""
-		return edit(op)
-	case "punch", "clone", "setattr":
-		return edit(op)
 	case "batch":
 		t, err := s.FileTreeOpen(id, a.expect)
 		if err != nil {
@@ -222918,7 +223144,8 @@ type treePeer struct {
 	cfg         syncClientConfig
 	workers     int
 	mbit        int
-	wire, index atomic.Int64
+	cache       string       // a directory that keeps the maps of trees between commands (section 16zs); "": none
+	wire, index atomic.Int64 // bytes fetched; index: of map nodes
 	release     []func()
 	stub        Store
 }
@@ -222943,23 +223170,43 @@ func (t *treePeer) load(id string, gen uint64, hold bool) (*FileTreeReader, erro
 		t.release = append(t.release, keepRootHold(t.cfg, q))
 	}
 	nodes := map[volRef]*ftNode{}
+	var kept, keep map[[32]byte][]byte // nodes of the cache, and those of this map
+	if t.cache != "" {
+		kept, keep = readTreeMap(treeMapFile(t.cache, id)), map[[32]byte][]byte{}
+	}
+	fetched := false
 	for refs := root.refs(); len(refs) > 0; {
 		var want []chunkSum
-		var todo []volRef
+		var todo, ask []volRef // all new ones: first those of the cache, then those to ask for
+		var got []*ftNode
 		for _, ref := range refs {
-			if _, ok := nodes[ref]; !ok {
-				nodes[ref] = nil
-				todo = append(todo, ref)
-				want = append(want, chunkSum{ref.sum, int64(ref.n)})
-				t.index.Add(int64(ref.n))
+			if _, ok := nodes[ref]; ok {
+				continue
 			}
+			nodes[ref] = nil
+			if b := kept[ref.sum]; len(b) == int(ref.n) && sha256.Sum256(b) == ref.sum {
+				if n, err := parseFTNode(b, ref.level); err == nil {
+					todo, got, keep[ref.sum] = append(todo, ref), append(got, n), b
+					continue
+				}
+			}
+			ask = append(ask, ref)
+			want = append(want, chunkSum{ref.sum, int64(ref.n)})
+			t.index.Add(int64(ref.n))
 		}
-		got := make([]*ftNode, len(todo))
+		have, raw := len(todo), make([][]byte, len(ask))
+		todo, got = append(todo, ask...), append(got, make([]*ftNode, len(ask))...)
 		if err := t.fetch(context.Background(), want, func(i int, data []byte) (err error) {
-			got[i], err = parseFTNode(bytes.Clone(data), todo[i].level)
+			raw[i] = bytes.Clone(data)
+			got[have+i], err = parseFTNode(raw[i], ask[i].level)
 			return err
 		}); err != nil {
 			return nil, fmt.Errorf("reading the generation's map: %w", err)
+		}
+		if fetched = fetched || len(ask) > 0; keep != nil {
+			for i, ref := range ask {
+				keep[ref.sum] = raw[i]
+			}
 		}
 		refs = nil
 		for i, n := range got {
@@ -222989,7 +223236,10 @@ func (t *treePeer) load(id string, gen uint64, hold bool) (*FileTreeReader, erro
 	}
 	m := &ftRows{n: len(rows), bytes: ftRowsBytes(rows), blocks: slices.Collect(slices.Chunk(rows, ftRowBlock))}
 	r := &FileTreeReader{root: root, st: ftState{s: &t.stub, view: ftView{s: &t.stub, delta: m}}}
-	return r, r.Check()
+	if err = r.Check(); err == nil && keep != nil && fetched {
+		writeTreeMap(treeMapFile(t.cache, id), keep) // without it the next command only asks for more
+	}
+	return r, err
 }
 
 var treeFetchBytes = int64(4 << 20) // of chunks in one request; a variable for tests
@@ -239181,6 +239431,1369 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 		dest, ok := online()
 		return rootTransferConfig{Dest: dest, Workers: *workers, WireMbit: *wire}, ok
 	}
+}
+
+// =============================================================================
+// 16zs. File trees changed and synced on a running server (`zeros3 tree -endpoint`, DF197)
+//
+//	GET    /_zeros3/v1/tree/list
+//	GET    /_zeros3/v1/tree/show?tree=[&generation=]
+//	GET    /_zeros3/v1/tree/generations?tree=
+//	GET    /_zeros3/v1/tree/stat?tree=[&generation=][&path=]
+//	GET    /_zeros3/v1/tree/ls?tree=[&generation=][&path=][&after=][&limit=]
+//	POST   /_zeros3/v1/tree/apply?tree=[&create=1][&expect=[&commitment=]][&keep=][&deflate=1]
+//	POST   /_zeros3/v1/tree/create | fork?tree=[&generation=] | retain?tree=&keep=
+//	DELETE /_zeros3/v1/tree/delete?tree=[&generation=]
+//
+// apply takes the JSON lines of `zeros3 tree batch` and makes one generation of them, or changes nothing. The operations
+// are carried out by the tree's own writer (section 16za), in order, so a batch from afar can do what one on the spot can
+// and is refused for the same reasons. A server reads no file of its host for one: "file" is refused.
+//
+// Content. Small contents are in the batch. Others are named: "chunks" lists chunks and holes, which `write`, `append` and
+// `put` map as they are. The client cuts the bytes as a PUT would (section 3), offers the digests, and sends what the server
+// lacks by the bulk transport. Before a batch changes anything every chunk it names is looked up and pinned; if one is
+// missing the answer is the list of those, and the client sends them and repeats the batch.
+//
+// Order. A batch without expect is applied to the head as it is, so batches from several clients follow each other and none
+// is lost. With expect it is refused unless the head is that generation. A batch waits a while for one under way; a tree
+// that a mount has open for writing is refused, because that kernel's caches would not hear of the change.
+//
+// An answer that got lost says nothing about the batch. A client that needs to know names expect and looks at the head.
+//
+// Syncing a directory. The client reads the head's map (section 16zi), which is nodes named by digest, and keeps it in a
+// file, so the next time only the changed nodes travel. The copy is a tree in memory, and SyncDir (section 16za) compares the
+// directory with it exactly as it does offline; what it does to the copy is noted, and the notes are the batch. The files
+// it finds changed are read and cut beside it by a few workers. Of a file that was there before only the ranges whose
+// chunks differ are named. The batch names the generation the copy was made from; if another client was faster, or a file
+// went away meanwhile, all of it is done again, without reading a file twice.
+// =============================================================================
+
+const (
+	zeros3TreePrefix = "/_zeros3/v1/tree/"
+	treeAPIVersion   = 1
+
+	treeMaxBatch   = 64 << 20 // of a batch as it is sent
+	treeMaxDecoded = 1 << 30  // of its JSON
+	treeMaxMissing = 10_000   // chunks named in one answer
+	treeMaxList    = 10_000   // entries of one listing
+)
+
+// Variables for tests.
+var (
+	treeWriterWait = 20 * time.Second
+	treeInlineMax  = 64 << 10 // a command sends no longer content inside a batch
+	treeSendBytes  = 4 << 20  // of chunks in one request
+	treeWindow     = 4 << 20  // of a file read at once
+)
+
+// FileTreeApplyOptions says on what a batch is applied.
+type FileTreeApplyOptions struct {
+	Create     bool     // the tree is new: the batch makes its first generation
+	Expect     uint64   // refuse unless the head is this generation (0: any)
+	Commitment [32]byte // ... and is this one (zero: not asked)
+	Keep       int      // then delete generations but the newest so many (0: none)
+}
+
+// FileTreeApplied is the answer to a batch.
+type FileTreeApplied struct {
+	Status     string                `json:"status"` // missing, committed, or unchanged
+	Root       *FileTreeRoot         `json:"-"`
+	RootJSON   json.RawMessage       `json:"root,omitempty"` // the head afterwards, as `tree show` gives it
+	Operations int                   `json:"operations,omitempty"`
+	Missing    []syncChunkDescriptor `json:"missing,omitempty"` // chunks to send first; at most treeMaxMissing
+	Dropped    int                   `json:"generations_deleted,omitempty"`
+}
+
+// FileTreeApply carries out a batch as one generation of a tree, or changes nothing. each passes the batch's operations to
+// its argument in order; it is called twice.
+func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(func(n int, op *FileTreeOp) error) error) (res FileTreeApplied, err error) {
+	res.Status = "missing"
+	defer s.beginOp()() // keeps the pins of the chunks until the generation is there
+	defer s.maintTouch()
+	seen := map[[32]byte]bool{}
+	if err := each(func(n int, op *FileTreeOp) error {
+		for i := range op.Chunks {
+			p := &op.Chunks[i]
+			if p.SHA256 == "" {
+				continue
+			}
+			sum, err := decodeHexSHA256(p.SHA256)
+			if err != nil || p.Length <= 0 || p.Length > cdcMaxChunkSize {
+				return fmt.Errorf("operation %d: %w: chunk %q of %d bytes", n, errVolumeArgument, p.SHA256, p.Length)
+			}
+			if !seen[sum] {
+				if seen[sum] = true; !s.knownPresent(sum, int(p.Length)) && len(res.Missing) < treeMaxMissing {
+					res.Missing = append(res.Missing, syncChunkDescriptor{p.SHA256, p.Length})
+				}
+			}
+		}
+		return nil
+	}); err != nil || len(res.Missing) > 0 {
+		return res, err
+	}
+	var t *FileTree
+	for end := time.Now().Add(treeWriterWait); ; time.Sleep(5 * time.Millisecond) {
+		if opt.Create {
+			t, err = s.fileTreeNewOnly(tree)
+		} else {
+			t, err = s.FileTreeOpen(tree, 0)
+		}
+		if err == nil {
+			break
+		} else if !errors.Is(err, errVolumeBusy) || s.treeMounted(tree) || time.Now().After(end) {
+			return res, err
+		}
+	}
+	defer t.Close()
+	head := t.Head()
+	if opt.Expect != 0 && (head.Gen != opt.Expect || opt.Commitment != ([32]byte{}) && head.commit != opt.Commitment) {
+		return res, fmt.Errorf("%w: head is %d (%x), expected %d", errVolumeConflict, head.Gen, head.commit[:4], opt.Expect)
+	}
+	if err := each(func(n int, op *FileTreeOp) error {
+		if err := t.Apply(op); err != nil {
+			return fmt.Errorf("operation %d: %w", n, err)
+		}
+		res.Operations = n
+		return nil
+	}); err != nil {
+		return res, err
+	}
+	fireTestHook(hookTreeApplied)
+	if res.Root, err = t.Commit(); err != nil {
+		return res, err
+	}
+	if res.Status = "committed"; res.Root.Gen == head.Gen {
+		res.Status = "unchanged"
+	}
+	if res.RootJSON, err = json.Marshal(res.Root); err == nil && opt.Keep > 0 {
+		res.Dropped, err = s.FileTreeRetain(tree, opt.Keep)
+	}
+	return res, err
+}
+
+// fileTreeNewOnly is fileTreeNewAs for an ID that must not have a tree yet.
+func (s *Store) fileTreeNewOnly(id string) (*FileTree, error) {
+	if !validSnapshotUUID(id) || isOwnerID(id) {
+		return nil, fmt.Errorf("%w: %q cannot be the ID of a new tree", errVolumeArgument, id)
+	}
+	t, err := s.fileTreeNewAs(id)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = s.FileTreeRootAt(id, 0); !errors.Is(err, errNoSuchFileTree) { // looked at as its only writer
+		t.Close()
+		return nil, cmp.Or(err, fmt.Errorf("%w: tree %s exists", errVolumeConflict, id))
+	}
+	return t, nil
+}
+
+func (s *Store) treeMounted(id string) bool {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	t := s.vols.trees[id]
+	return t != nil && t.own != nil
+}
+
+// treeBatch is a batch as it was sent.
+type treeBatch struct {
+	body    []byte
+	deflate bool
+}
+
+func (b *treeBatch) each(fn func(n int, op *FileTreeOp) error) error {
+	in := io.Reader(bytes.NewReader(b.body))
+	if b.deflate {
+		in = flate.NewReader(in)
+	}
+	left := &io.LimitedReader{R: in, N: treeMaxDecoded}
+	dec := json.NewDecoder(left)
+	dec.DisallowUnknownFields()
+	for n := 1; ; n++ {
+		var op FileTreeOp
+		err := dec.Decode(&op)
+		switch {
+		case left.N <= 0:
+			err = errors.New("the batch is too long")
+		case err == io.EOF:
+			return nil
+		case err == nil && op.File != "":
+			err = errors.New("a server reads no files of its host; send the content")
+		}
+		if err != nil {
+			return fmt.Errorf("operation %d: %w: %v", n, errVolumeArgument, err)
+		}
+		if err := fn(n, &op); err != nil {
+			return err
+		}
+	}
+}
+
+// writeTreeError answers with what stopped an operation. What the tree refuses is the client's error, not the server's.
+func writeTreeError(w http.ResponseWriter, err error) {
+	var pe *fs.PathError
+	for _, c := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{errFileTreeChunk, http.StatusConflict, "MissingChunk"},
+		{syscall.ENOTEMPTY, http.StatusConflict, "DirectoryNotEmpty"},
+		{fs.ErrExist, http.StatusConflict, "PathExists"},
+		{syscall.EISDIR, http.StatusBadRequest, "IsADirectory"},
+		{syscall.EBUSY, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.EINVAL, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.ELOOP, http.StatusBadRequest, "IsASymbolicLink"},
+		{syscall.EPERM, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.EFBIG, http.StatusBadRequest, "InvalidArgument"},
+		{syscall.ENAMETOOLONG, http.StatusBadRequest, "InvalidArgument"},
+	} {
+		if errors.As(err, &pe) && errors.Is(err, c.err) {
+			writeSyncError(w, c.status, c.code, err.Error())
+			return
+		}
+	}
+	writeVolumeError(w, err)
+}
+
+// handleTree serves zeros3TreePrefix.
+func (srv *Server) handleTree(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	op := r.Method + " " + strings.TrimPrefix(rawPath, zeros3TreePrefix)
+	limit := int64(64 << 10)
+	if op == "POST apply" {
+		limit = treeMaxBatch
+	}
+	if r.ContentLength > 256<<10 || r.ContentLength < 0 { // large bodies are few at a time
+		release, err := srv.store.volHandles.io.acquire(r.Context())
+		if err != nil {
+			writeVolumeError(w, err)
+			return
+		}
+		defer release()
+	}
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, limit)
+	if !ok {
+		return
+	}
+	reply, err := srv.store.treeOp(op, rawQuery, body)
+	if err != nil {
+		writeTreeError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, reply)
+}
+
+// treeListing is a part of a directory. more: ask again with the last name as after.
+type treeListing struct {
+	Tree       string         `json:"tree"`
+	Generation uint64         `json:"generation"`
+	Entries    []FileTreeInfo `json:"entries"`
+	More       bool           `json:"more,omitempty"`
+}
+
+func (s *Store) treeOp(op, rawQuery string, body []byte) (any, error) {
+	var q *volQuery
+	tree, gen := "", uint64(0)
+	query := func(allowed ...string) error {
+		q = parseVolQuery(rawQuery, allowed...)
+		tree = q.q.Get("tree")
+		if slices.Contains(allowed, "generation") {
+			gen = uint64(q.num("generation", false))
+		}
+		return q.err
+	}
+	reader := func(fn func(r *FileTreeReader) (any, error)) (any, error) {
+		r, err := s.FileTreeOpenReader(tree, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer r.Close()
+		return fn(r)
+	}
+	switch op {
+	case "GET list":
+		if err := query(); err != nil {
+			return nil, err
+		}
+		rows, err := s.fileTreeHeads()
+		return map[string]any{"trees": rows}, err
+	case "GET show":
+		if err := query("tree", "generation"); err != nil {
+			return nil, err
+		}
+		return volReply(s.FileTreeRootAt(tree, gen))
+	case "GET generations":
+		if err := query("tree"); err != nil {
+			return nil, err
+		}
+		gens, err := s.FileTreeGenerations(tree)
+		return map[string]any{"generations": gens}, err
+	case "GET stat":
+		if err := query("tree", "generation", "path"); err != nil {
+			return nil, err
+		}
+		return reader(func(r *FileTreeReader) (any, error) { return volReply(r.Stat(q.q.Get("path"))) })
+	case "GET ls":
+		err := query("tree", "generation", "path", "after", "limit")
+		most := int(min(q.num("limit", false), treeMaxList))
+		if err = cmp.Or(err, q.err); err != nil {
+			return nil, err
+		}
+		if most == 0 {
+			most = 1000
+		}
+		return reader(func(r *FileTreeReader) (any, error) {
+			out := treeListing{Tree: tree, Generation: r.root.Gen, Entries: []FileTreeInfo{}}
+			defer s.beginRead()()
+			err := r.st.readDir(q.q.Get("path"), q.q.Get("after"), func(name string, _ uint8, ino uint64) error {
+				if len(out.Entries) == most {
+					out.More = true
+					return io.EOF
+				}
+				in, err := r.st.inode(ino)
+				out.Entries = append(out.Entries, ftInfo(name, ino, &in))
+				return err
+			})
+			if err == io.EOF {
+				err = nil
+			}
+			return out, err
+		})
+	case "POST create":
+		if err := query(); err != nil {
+			return nil, err
+		}
+		return volReply(s.FileTreeCreate())
+	case "POST fork":
+		if err := query("tree", "generation"); err != nil {
+			return nil, err
+		}
+		return volReply(s.FileTreeFork(tree, gen))
+	case "POST retain":
+		err := query("tree", "keep")
+		keep := q.num("keep", true)
+		if err = cmp.Or(err, q.err); err == nil && (keep < 1 || keep > 1<<31) {
+			err = fmt.Errorf("%w: keep must be at least 1", errVolumeArgument)
+		}
+		if err != nil {
+			return nil, err
+		}
+		n, err := s.FileTreeRetain(tree, int(keep))
+		return map[string]int{"deleted": n}, err
+	case "DELETE delete":
+		if err := query("tree", "generation"); err != nil {
+			return nil, err
+		}
+		if q.q.Has("generation") {
+			return struct{}{}, s.FileTreeDeleteGeneration(tree, gen)
+		}
+		return struct{}{}, s.FileTreeDelete(tree)
+	case "POST apply":
+		err := query("tree", "create", "expect", "commitment", "keep", "deflate")
+		opt := FileTreeApplyOptions{Create: q.flag("create"), Expect: uint64(q.num("expect", false)), Keep: int(min(q.num("keep", false), 1<<31))}
+		b := treeBatch{body, q.flag("deflate")}
+		if err = cmp.Or(err, q.err); err == nil && q.q.Has("commitment") {
+			opt.Commitment, err = decodeHexSHA256(q.q.Get("commitment"))
+			if err != nil || opt.Expect == 0 {
+				err = fmt.Errorf("%w: commitment is a digest beside expect", errVolumeArgument)
+			}
+		}
+		if err == nil && opt.Create && opt.Expect != 0 {
+			err = fmt.Errorf("%w: a new tree has no generation to expect", errVolumeArgument)
+		}
+		if err != nil {
+			return nil, err
+		}
+		adm, err := s.space.admit(s.root, int64(len(body)))
+		if err != nil {
+			return nil, err
+		}
+		defer adm.release()
+		return volReply(s.FileTreeApply(tree, opt, b.each))
+	}
+	return nil, fmt.Errorf("%w: %s is not an operation on file trees", errVolumeArgument, op)
+}
+
+// fileTreeHeads lists the newest generation of every tree that has one.
+func (s *Store) fileTreeHeads() ([]*FileTreeRoot, error) {
+	rows := []*FileTreeRoot{}
+	ids, err := s.FileTrees()
+	if err != nil {
+		return rows, err
+	}
+	for _, id := range ids {
+		r, err := s.FileTreeRootAt(id, 0)
+		if errors.Is(err, errNoSuchFileTree) {
+			continue // no generation was ever committed
+		}
+		if err != nil {
+			return rows, err
+		}
+		rows = append(rows, r)
+	}
+	return rows, nil
+}
+
+// ---- sending content --------------------------------------------------------------
+
+// treeWork is an operation of a batch, or a file of the host whose content becomes some.
+type treeWork struct {
+	op FileTreeOp // of a file: put, with its attributes
+
+	host     string // "": only op
+	fi       fs.FileInfo
+	old      []ftExt // what the tree has of the file
+	pieces   []FileTreePiece
+	size     int64
+	read     int64
+	changing bool
+}
+
+// treePlace is where the host has a chunk.
+type treePlace struct {
+	path string
+	off  int64
+	n    int
+}
+
+type treeChunk struct {
+	sum  [32]byte
+	data []byte
+}
+
+// treeSend prepares a batch: it reads files, sends the chunks the server lacks, and holds the operations in order.
+type treeSend struct {
+	cfg  syncClientConfig
+	caps bulkCaps
+	mbit int
+	ctx  context.Context
+	stop context.CancelCauseFunc
+
+	ops   []*treeWork
+	names map[uint64]string // of files already seen, by inode number
+	files chan *treeWork
+	out   chan []treeChunk
+
+	readers, senders sync.WaitGroup
+
+	mu     sync.Mutex
+	known  map[[32]byte]bool // the server has it or it is on its way
+	places map[[32]byte]treePlace
+	batch  []treeChunk
+	batchN int
+
+	memo map[string]*treeWork // files read by an earlier try, by host path
+
+	chunks, sent, wire atomic.Int64
+}
+
+func newTreeSend(cfg syncClientConfig, workers, mbit int) (*treeSend, error) {
+	d, err := discoverZeroS3Sync(cfg)
+	if err != nil {
+		return nil, err
+	}
+	caps, ok := bulkCapsOf(d)
+	if d.TreeAPI < treeAPIVersion || !d.NativeStream || !ok {
+		return nil, errors.New("the server does not take changes of file trees")
+	}
+	return &treeSend{cfg: cfg, caps: caps, mbit: mbit, known: map[[32]byte]bool{}, places: map[[32]byte]treePlace{}, memo: map[string]*treeWork{}}, nil
+}
+
+// begin starts the workers; end waits until all that was given to them is sent, or for the first failure.
+func (d *treeSend) begin(workers int) {
+	d.ctx, d.stop = context.WithCancelCause(context.Background())
+	d.ops, d.names = nil, map[uint64]string{}
+	d.files, d.out = make(chan *treeWork, 256), make(chan []treeChunk, 1)
+	for range min(max(runtime.GOMAXPROCS(0), 2), 8) {
+		d.readers.Go(func() {
+			for w := range d.files {
+				if d.ctx.Err() == nil {
+					if err := d.content(w); err != nil {
+						d.stop(err)
+					}
+				}
+			}
+		})
+	}
+	for range min(max(workers, 1), 16) {
+		d.senders.Go(func() {
+			z := newBlockCompressor(true, 0)
+			for b := range d.out {
+				if d.ctx.Err() == nil {
+					if err := d.post(b, z, true); err != nil {
+						d.stop(fmt.Errorf("sending chunks: %w", err))
+					}
+				}
+			}
+		})
+	}
+}
+
+func (d *treeSend) end() error {
+	close(d.files)
+	d.readers.Wait()
+	d.mu.Lock()
+	b := d.batch
+	d.batch, d.batchN = nil, 0
+	d.mu.Unlock()
+	if len(b) > 0 {
+		d.out <- b
+	}
+	close(d.out)
+	d.senders.Wait()
+	err := context.Cause(d.ctx)
+	d.stop(nil)
+	return err
+}
+
+// add gives a chunk to the senders, once.
+func (d *treeSend) add(c treeChunk, at treePlace) {
+	d.mu.Lock()
+	if d.known[c.sum] {
+		d.mu.Unlock()
+		return
+	}
+	d.known[c.sum], d.places[c.sum] = true, at
+	d.batch, d.batchN = append(d.batch, c), d.batchN+len(c.data)
+	var full []treeChunk
+	if d.batchN >= treeSendBytes || len(d.batch) == maxNativeStreamRecords {
+		full, d.batch, d.batchN = d.batch, nil, 0
+	}
+	d.mu.Unlock()
+	if full != nil {
+		select {
+		case d.out <- full:
+		case <-d.ctx.Done():
+		}
+	}
+}
+
+// post sends chunks. ask: only those the server says it lacks.
+func (d *treeSend) post(b []treeChunk, z *packCompressor, ask bool) error {
+	if ask {
+		descs := make([]syncChunkDescriptor, len(b))
+		for i, c := range b {
+			descs[i] = syncChunkDescriptor{hex.EncodeToString(c.sum[:]), int64(len(c.data))}
+		}
+		missing, err := negotiateBulkMissing(d.cfg, d.caps, descs)
+		if err != nil {
+			return err
+		}
+		n := 0
+		for i, c := range b {
+			if missing[descs[i].SHA256] {
+				b[n] = c
+				n++
+			}
+		}
+		if b = b[:n]; n == 0 {
+			return nil
+		}
+	}
+	records, wire, logical := make([]nativeStreamRecord, len(b)), make([][]byte, len(b)), int64(0)
+	for i, c := range b {
+		out, codec := c.data, byte(packCodecRaw)
+		if d.mbit > 0 && d.mbit < nativeWireFastMbit {
+			if out, codec = wireEncode(z, c.data); codec != packCodecRaw {
+				out = bytes.Clone(out)
+			}
+		}
+		records[i], wire[i] = nativeStreamRecord{c.sum, uint32(len(c.data)), uint32(len(out)), codec}, out
+		logical += int64(len(c.data))
+	}
+	for attempt := 1; ; attempt++ { // a chunk may arrive twice
+		err := postNativeStream(d.ctx, d.cfg, records, func(_ context.Context, emit func(int, []byte) error) error {
+			for i, p := range wire {
+				if err := emit(i, p); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		if err == nil {
+			d.chunks.Add(int64(len(b)))
+			d.sent.Add(logical)
+			d.wire.Add(nativeStreamWireBytes(records))
+			return nil
+		}
+		if attempt >= peerAttempts || !peerBackoff(d.ctx, attempt) {
+			return err
+		}
+	}
+}
+
+// treeCut turns a stream into pieces cut as a PUT cuts it, and gives the chunks to fn. Blocks of zeros become holes.
+type treeCut struct {
+	buf    []byte
+	pieces []FileTreePiece
+	fn     func(c treeChunk, off int64)
+	at     int64 // of buf in the file
+}
+
+func (c *treeCut) hole(n int64) {
+	if k := len(c.pieces); n > 0 && k > 0 && c.pieces[k-1].SHA256 == "" {
+		c.pieces[k-1].Length += n
+	} else if n > 0 {
+		c.pieces = append(c.pieces, FileTreePiece{Length: n})
+	}
+	c.at += n
+}
+
+// cut takes what is complete out of buf, or with last all of it.
+func (c *treeCut) cut(last bool) {
+	var parts []treeChunk
+	var open []bool
+	b := c.buf
+	for len(b) >= cdcMaxChunkSize || last && len(b) > 0 {
+		n, _, _ := cdcCut(b[:min(len(b), cdcMaxChunkSize)], 0, 0)
+		if open = append(open, n == 0); n == 0 {
+			n = min(len(b), cdcMaxChunkSize)
+		}
+		parts, b = append(parts, treeChunk{data: b[:n:n]}), b[n:]
+	}
+	parallelFor(len(parts), maintWorkers(), 4, func(i int) {
+		if p := &parts[i]; !volIsZero(p.data) {
+			p.sum = sha256.Sum256(p.data)
+		}
+	})
+	for i, p := range parts {
+		n := int64(len(p.data))
+		if p.sum == ([32]byte{}) {
+			c.hole(n)
+			continue
+		}
+		c.pieces = append(c.pieces, FileTreePiece{hex.EncodeToString(p.sum[:]), n, open[i]})
+		c.fn(p, c.at)
+		c.at += n
+	}
+	if c.buf = nil; !last { // the chunks keep it
+		c.buf = append(make([]byte, 0, treeWindow+cdcMaxChunkSize), b...)
+	}
+}
+
+// read cuts n bytes of r, or fewer if it ends, as one run.
+func (c *treeCut) read(r io.Reader, n int64) (got int64, err error) {
+	for got < n {
+		if c.buf == nil {
+			c.buf = make([]byte, 0, min(n, int64(treeWindow))+1)
+		}
+		k := len(c.buf)
+		want := int(min(n-got, int64(max(cap(c.buf)-k, 1))))
+		c.buf = slices.Grow(c.buf, want)[:k+want]
+		m, rerr := io.ReadFull(r, c.buf[k:])
+		c.buf, got = c.buf[:k+m], got+int64(m)
+		if rerr == io.EOF || rerr == io.ErrUnexpectedEOF {
+			break
+		}
+		if rerr != nil {
+			return got, rerr
+		}
+		if got < n {
+			c.cut(false)
+		}
+	}
+	c.cut(true)
+	return got, nil
+}
+
+var errTreeHostChanged = errors.New("tree: files changed or went away while they were read")
+
+func treeHostErr(err error) error {
+	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ELOOP) || errors.Is(err, syscall.ENOTDIR) {
+		return fmt.Errorf("%w: %w", errTreeHostChanged, err)
+	}
+	return err
+}
+
+// content reads one file of the host.
+func (d *treeSend) content(w *treeWork) error {
+	d.mu.Lock()
+	m := d.memo[w.host]
+	d.mu.Unlock()
+	if m != nil && !m.changing && os.SameFile(m.fi, w.fi) && m.fi.Size() == w.fi.Size() && m.fi.ModTime().Equal(w.fi.ModTime()) {
+		w.size, w.pieces, w.op.Data = m.size, m.pieces, m.op.Data
+		return nil
+	}
+	f, err := os.OpenFile(w.host, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return treeHostErr(err)
+	}
+	defer f.Close()
+	before, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if !before.Mode().IsRegular() {
+		return fmt.Errorf("%w: %s is no file any more", errTreeHostChanged, w.host)
+	}
+	w.size = before.Size()
+	if w.size <= ftInlineMax {
+		b := make([]byte, w.size)
+		n, err := f.ReadAt(b, 0)
+		if err != nil && err != io.EOF {
+			return err
+		}
+		w.op.Data, w.read = b, int64(n)
+	} else {
+		have := map[[32]byte]bool{}
+		for i := range w.old {
+			have[w.old[i].sum] = true
+		}
+		c := treeCut{fn: func(c treeChunk, off int64) {
+			if !have[c.sum] { // the generation the batch is for has it, and is held
+				d.add(c, treePlace{w.host, off, len(c.data)})
+			}
+		}}
+		part := func(off, n int64) error {
+			if err := context.Cause(d.ctx); err != nil {
+				return err
+			}
+			c.hole(off - c.at)
+			got, err := c.read(io.NewSectionReader(f, off, n), n)
+			w.read += got
+			return err
+		}
+		if st, ok := before.Sys().(*syscall.Stat_t); ok && st.Blocks*512 >= w.size {
+			err = part(0, w.size)
+		} else {
+			err = volDataRegions(f, w.size, part)
+		}
+		if err != nil {
+			return err
+		}
+		c.hole(w.size - c.at) // it may have shrunk
+		w.pieces = c.pieces
+	}
+	after, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	same := func(a, b fs.FileInfo) bool { return a.Size() == b.Size() && a.ModTime().Equal(b.ModTime()) }
+	w.changing = !same(before, after) || !same(before, w.fi)
+	d.mu.Lock()
+	d.memo[w.host] = w
+	d.mu.Unlock()
+	return nil
+}
+
+// file takes over a file whose content a sync has to read. f is its place in the copy of the tree.
+func (d *treeSend) file(y *ftSync, f *FileTreeFile, host, path string, created bool, fi fs.FileInfo) error {
+	a := ftHostAttr(fi)
+	w := &treeWork{op: ftAttrOp(path, a), host: host, fi: fi}
+	w.op.Op = "put"
+	if !created {
+		var err error
+		if w.old, err = y.t.st.view.extents(f.f.ino, 0, ftMaxFile); err != nil {
+			return err
+		}
+	}
+	if err := y.t.SetAttr(path, a); err != nil {
+		return err
+	}
+	d.ops = append(d.ops, w)
+	select {
+	case d.files <- w:
+		return nil
+	case <-d.ctx.Done():
+		return context.Cause(d.ctx)
+	}
+}
+
+// each gives the operations that w is.
+func (w *treeWork) each(fn func(op *FileTreeOp) error) error {
+	op := w.op // the names go as text where that holds them
+	for _, x := range []struct {
+		s   *string
+		raw *[]byte
+	}{{&op.Path, &op.PathRaw}, {&op.To, &op.ToRaw}, {&op.Target, &op.TargetRaw}} {
+		if !utf8.ValidString(*x.s) {
+			*x.raw, *x.s = []byte(*x.s), ""
+		}
+	}
+	if w.host == "" {
+		return fn(&op)
+	}
+	if op.Size = &w.size; len(w.pieces) == 0 {
+		return fn(&op)
+	}
+	// Ranges that differ from what is there; the last operation also sets size and attributes.
+	at, first, start, last := int64(0), -1, int64(0), op
+	flush := func(i int) error {
+		if first < 0 {
+			return nil
+		}
+		last.Offset, last.Chunks = start, w.pieces[first:i]
+		if first = -1; i == len(w.pieces) {
+			return nil // goes with the attributes
+		}
+		o := FileTreeOp{Op: "write", Path: op.Path, PathRaw: op.PathRaw, Offset: last.Offset, Chunks: last.Chunks}
+		last.Offset, last.Chunks = 0, nil
+		return fn(&o)
+	}
+	for i := range w.pieces {
+		if p := &w.pieces[i]; w.has(p, at) {
+			if err := flush(i); err != nil {
+				return err
+			}
+		} else if first < 0 {
+			first, start = i, at
+		}
+		at += w.pieces[i].Length
+	}
+	if err := flush(len(w.pieces)); err != nil {
+		return err
+	}
+	return fn(&last)
+}
+
+// has reports whether the tree already has p at off.
+func (w *treeWork) has(p *FileTreePiece, off int64) bool {
+	i, _ := slices.BinarySearchFunc(w.old, off, func(e ftExt, off int64) int { return cmp.Compare(e.end, off+1) }) // the first that ends after off
+	if p.SHA256 == "" {
+		return len(w.old) > 0 && (i == len(w.old) || w.old[i].start() >= off+p.Length)
+	}
+	if i == len(w.old) {
+		return false
+	}
+	e := &w.old[i]
+	return (e.flags == ftChunk || e.flags == ftChunkOp) && e.start() == off && e.n == p.Length && e.off == 0 && e.clen == e.n && hex.EncodeToString(e.sum[:]) == p.SHA256
+}
+
+// apply sends the batch until the server lacks nothing.
+func (d *treeSend) apply(q url.Values) (res FileTreeApplied, bytesSent int64, err error) {
+	var body bytes.Buffer
+	z, _ := flate.NewWriter(&body, flate.BestSpeed)
+	enc := json.NewEncoder(z)
+	enc.SetEscapeHTML(false)
+	for _, w := range d.ops {
+		if err := w.each(func(op *FileTreeOp) error { return enc.Encode(op) }); err != nil {
+			return res, 0, err
+		}
+	}
+	if err := z.Close(); err != nil {
+		return res, 0, err
+	}
+	if body.Len() > treeMaxBatch {
+		return res, 0, fmt.Errorf("tree: %d operations are too many for one generation (%d MB); sync parts of the directory with PATH", len(d.ops), body.Len()/1e6)
+	}
+	q.Set("deflate", "1")
+	for round := 0; ; round++ {
+		res = FileTreeApplied{}
+		if err := (treeClient{d.cfg}).do(http.MethodPost, "apply", q, body.Bytes(), &res); err != nil {
+			return res, bytesSent, err
+		}
+		if bytesSent += int64(body.Len()); res.Status != "missing" {
+			return res, bytesSent, nil
+		}
+		if round == 5+len(d.places)/treeMaxMissing || len(res.Missing) == 0 {
+			return res, bytesSent, fmt.Errorf("tree: the server still lacks %d chunks", len(res.Missing))
+		}
+		if err := d.again(res.Missing); err != nil { // collected since they were seen there
+			return res, bytesSent, err
+		}
+	}
+}
+
+// again reads chunks from the host once more and sends them.
+func (d *treeSend) again(want []syncChunkDescriptor) error {
+	d.ctx, d.stop = context.WithCancelCause(context.Background())
+	defer d.stop(nil)
+	z := newBlockCompressor(true, 0)
+	var b []treeChunk
+	n := 0
+	for i, x := range want {
+		sum, err := decodeHexSHA256(x.SHA256)
+		at, ok := d.places[sum]
+		if err != nil || !ok && !d.inTree(sum) {
+			return errors.New("tree: the server asks for a chunk that was not offered")
+		}
+		data := make([]byte, at.n)
+		f, err := os.Open(at.path)
+		if err == nil {
+			_, err = f.ReadAt(data, at.off)
+			f.Close()
+		}
+		if err != nil || sha256.Sum256(data) != sum {
+			return fmt.Errorf("%w: %s", errTreeHostChanged, at.path)
+		}
+		b, n = append(b, treeChunk{sum, data}), n+at.n
+		if n >= treeSendBytes || len(b) == maxNativeStreamRecords || i == len(want)-1 {
+			if err := d.post(b, z, false); err != nil {
+				return err
+			}
+			b, n = nil, 0
+		}
+	}
+	return nil
+}
+
+// inTree reports a chunk that was not sent because the generation the batch was made for has it.
+func (d *treeSend) inTree(sum [32]byte) bool {
+	for _, w := range d.ops {
+		if slices.ContainsFunc(w.old, func(e ftExt) bool { return e.sum == sum }) {
+			return true
+		}
+	}
+	return false
+}
+
+// ---- syncing ----------------------------------------------------------------------
+
+type treeSyncConfig struct {
+	Peer    syncClientConfig
+	Dir     string
+	Tree    string // "": a new one
+	Path    string
+	Opt     FileTreeSyncOptions
+	Expect  uint64
+	Keep    int
+	Workers int
+	Mbit    int    // of the link, as transfer's; 0: a fast one
+	Cache   string // directory for the maps of trees; "": none
+}
+
+// TreeSyncResult reports a sync to a server.
+type TreeSyncResult struct {
+	Status   string             `json:"status"` // committed or unchanged
+	Root     json.RawMessage    `json:"root"`
+	Sync     FileTreeSyncResult `json:"sync"`
+	Transfer struct {
+		Map    int64 `json:"map_bytes"` // of the head's map, fetched
+		Chunks int64 `json:"chunks"`
+		Bytes  int64 `json:"chunk_bytes"`
+		Wire   int64 `json:"wire_bytes"` // of the same, as sent
+		Batch  int64 `json:"batch_bytes"`
+		Tries  int   `json:"tries"`
+	} `json:"transfer"`
+	Dropped int `json:"generations_deleted,omitempty"`
+}
+
+const treeSyncTries = 5
+
+// syncTreeTo makes PATH of a tree on a server equal to a directory of this host, as one generation.
+func syncTreeTo(cfg treeSyncConfig) (res TreeSyncResult, err error) {
+	d, err := newTreeSend(cfg.Peer, cfg.Workers, cfg.Mbit)
+	if err != nil {
+		return res, err
+	}
+	create := cfg.Tree == ""
+	if create {
+		cfg.Tree = newUUIDv7()
+	}
+	for try := 1; ; try++ {
+		var again bool
+		again, err = d.try(&cfg, create, &res)
+		if res.Transfer.Tries = try; err == nil {
+			break
+		}
+		if !again || try == treeSyncTries || !peerBackoff(context.Background(), min(try, 3)) {
+			return res, err
+		}
+		if create && (treeClient{cfg.Peer}).do(http.MethodGet, "show", volValues("tree", cfg.Tree), nil, nil) == nil {
+			create = false // it was made, and the answer got lost
+		}
+	}
+	res.Transfer.Chunks, res.Transfer.Bytes, res.Transfer.Wire = d.chunks.Load(), d.sent.Load(), d.wire.Load()
+	return res, nil
+}
+
+// try is one attempt; again: another may succeed.
+func (d *treeSend) try(cfg *treeSyncConfig, create bool, res *TreeSyncResult) (again bool, err error) {
+	peer := &treePeer{cfg: cfg.Peer, workers: max(cfg.Workers, 1), mbit: cfg.Mbit, cache: cfg.Cache}
+	defer peer.close()
+	t := &FileTree{id: cfg.Tree, nextIno: ftRootIno + 1, counts: FileTreeCounts{Dirs: 1}, head: &FileTreeRoot{Tree: cfg.Tree}}
+	q := volValues("tree", cfg.Tree, "keep", cfg.Keep)
+	if create {
+		t.st = ftState{s: &peer.stub, view: ftView{s: &peer.stub, delta: &ftRows{}}}
+		in := ftNew(ftDir, 0o755)
+		in.nlink, in.parent = 1, ftRootIno
+		t.st.view.delta.set(ftKey(ftRootIno, ftKindInode), in.encode())
+		q.Set("create", "1")
+	} else {
+		r, err := peer.load(cfg.Tree, 0, true)
+		res.Transfer.Map += peer.index.Load()
+		if err != nil {
+			return false, err
+		}
+		if t.head = r.root; cfg.Expect != 0 && r.root.Gen != cfg.Expect {
+			return false, fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, r.root.Gen, cfg.Expect)
+		}
+		t.st, t.nextIno, t.counts = r.st, r.root.nextIno, r.root.Counts
+		q.Set("expect", fmt.Sprint(r.root.Gen))
+		q.Set("commitment", hex.EncodeToString(r.root.commit[:]))
+	}
+	t.st.open = map[uint64]*ftOpenFile{}
+	d.begin(cfg.Workers)
+	y := &ftSync{opt: cfg.Opt, far: d}
+	_, err = t.syncFrom(cfg.Dir, cfg.Path, y)
+	if err != nil {
+		d.stop(treeHostErr(err))
+	}
+	if err := d.end(); err != nil {
+		return errors.Is(err, errTreeHostChanged) && y.res.Seen > 0, err
+	}
+	for _, w := range d.ops {
+		if y.res.BytesRead += w.read; w.changing {
+			y.res.Changing = append(y.res.Changing, w.op.Path)
+		}
+	}
+	y.res.BytesRead += res.Sync.BytesRead // of earlier tries
+	res.Sync = y.res
+	if len(d.ops) == 0 && !create {
+		res.Status = "unchanged"
+		if res.Root, err = json.Marshal(t.head); err == nil && cfg.Keep > 0 {
+			var out struct{ Deleted int }
+			err = treeClient{cfg.Peer}.do(http.MethodPost, "retain", volValues("tree", cfg.Tree, "keep", cfg.Keep), nil, &out)
+			res.Dropped = out.Deleted
+		}
+		return false, err
+	}
+	fireTestHook(hookTreeSyncReady)
+	ack, n, err := d.apply(q)
+	res.Transfer.Batch += n
+	if err != nil {
+		var no *volAPIError // without an answer the batch may have been carried out: the next try sees it in the head
+		return !errors.As(err, &no) || errors.Is(err, errVolumeConflict) && cfg.Expect == 0, err
+	}
+	res.Status, res.Root, res.Dropped = ack.Status, ack.RootJSON, ack.Dropped
+	return false, nil
+}
+
+// ---- the map of a tree, kept ------------------------------------------------------
+
+const treeMapMagic = "ZSTM0001"
+
+// treeMapFile holds the nodes of the last generation read, each as digest, length and bytes. Every node is proved when it is
+// used, so a damaged or foreign file only costs a transfer.
+func treeMapFile(dir, tree string) string { return filepath.Join(dir, tree+".map") }
+
+func readTreeMap(path string) map[[32]byte][]byte {
+	b, err := os.ReadFile(path)
+	if err != nil || !bytes.HasPrefix(b, []byte(treeMapMagic)) {
+		return nil
+	}
+	out := map[[32]byte][]byte{}
+	for b = b[len(treeMapMagic):]; len(b) >= 36; {
+		sum, n := [32]byte(b), int(binary.LittleEndian.Uint32(b[32:]))
+		if b = b[36:]; n > len(b) {
+			break
+		}
+		out[sum], b = b[:n:n], b[n:]
+	}
+	return out
+}
+
+// writeTreeMap replaces the file. Small files' contents are in a map, so only its owner may read it.
+func writeTreeMap(path string, nodes map[[32]byte][]byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".tree-*.tmp") // mode 0600
+	if err != nil {
+		return err
+	}
+	w := bufio.NewWriterSize(f, 1<<20)
+	w.WriteString(treeMapMagic)
+	for sum, b := range nodes {
+		w.Write(sum[:])
+		w.Write(binary.LittleEndian.AppendUint32(nil, uint32(len(b))))
+		w.Write(b)
+	}
+	if err = errors.Join(w.Flush(), f.Close()); err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		os.Remove(f.Name())
+	}
+	return err
+}
+
+// ---- the CLI against a server -------------------------------------------------------
+
+type treeClient struct{ cfg syncClientConfig }
+
+func (c treeClient) do(method, op string, q url.Values, body []byte, out any) error {
+	path := zeros3TreePrefix + op
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	resp, data, err := c.cfg.signAndDo(context.Background(), method, path, body, nil)
+	if err == nil {
+		err = volReplyError(op, resp, data)
+	}
+	if err == nil && out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	return err
+}
+
+// treeRemote are the flags that only make sense with a server.
+type treeRemote struct {
+	workers, mbit  int
+	cache          string
+	update, remove bool
+}
+
+// source replaces what an operation reads on this host by content the server can use.
+func (d *treeSend) source(op *FileTreeOp) (err error) {
+	src := op.src
+	if op.File != "" {
+		f, err := os.Open(op.File)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		src = f
+	}
+	if op.src, op.File = nil, ""; src == nil {
+		return nil
+	}
+	c := treeCut{fn: func(c treeChunk, _ int64) { d.add(c, treePlace{}) }}
+	head := make([]byte, treeInlineMax+1)
+	n, err := io.ReadFull(src, head)
+	if err == io.EOF || err == io.ErrUnexpectedEOF {
+		op.Data = head[:n]
+		return nil
+	} else if err != nil {
+		return err
+	}
+	_, err = c.read(io.MultiReader(bytes.NewReader(head), src), ftMaxFile)
+	op.Chunks = c.pieces
+	return err
+}
+
+func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader, out io.Writer) error {
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	lines := json.NewEncoder(out)
+	q := volValues("tree", arg(0))
+	if a.gen != 0 {
+		q.Set("generation", fmt.Sprint(a.gen))
+	}
+	var reply json.RawMessage
+	call := func(method, op string) error {
+		err := c.do(method, op, q, nil, &reply)
+		if err == nil {
+			err = ckShow(out, reply)
+		}
+		return err
+	}
+	reader := func(fn func(r *FileTreeReader) error) error {
+		p := &treePeer{cfg: c.cfg, workers: max(a.far.workers, 1), mbit: a.far.mbit, cache: a.far.cache}
+		defer p.close()
+		r, err := p.load(arg(0), a.gen, false)
+		if err != nil {
+			return err
+		}
+		return fn(r)
+	}
+	// edit makes one generation of the operations that next gives until io.EOF.
+	edit := func(next func(op *FileTreeOp) error) error {
+		d, err := newTreeSend(c.cfg, a.far.workers, a.far.mbit)
+		if err != nil {
+			return err
+		}
+		d.begin(a.far.workers)
+		for n := 1; ; n++ {
+			w := &treeWork{}
+			if err := next(&w.op); err == io.EOF {
+				break
+			} else if err == nil {
+				err = d.source(&w.op)
+				d.ops = append(d.ops, w)
+				if err == nil {
+					continue
+				}
+				d.stop(fmt.Errorf("operation %d: %w", n, err))
+			} else {
+				d.stop(fmt.Errorf("operation %d: %w", n, err))
+			}
+			break
+		}
+		if err := d.end(); err != nil {
+			return err
+		}
+		q := volValues("tree", arg(0), "expect", a.expect)
+		res, _, err := d.apply(q)
+		if err != nil {
+			return err
+		}
+		return ckShow(out, res.RootJSON)
+	}
+	if ops, err := treeEdits(cmd, args, &a, in); err != nil {
+		return err
+	} else if ops != nil {
+		if cmd == "put" {
+			q.Set("tree", arg(1))
+			args = args[1:]
+		}
+		return edit(func(op *FileTreeOp) error {
+			if len(ops) == 0 {
+				return io.EOF
+			}
+			*op, ops = ops[0], ops[1:]
+			return nil
+		})
+	}
+	switch cmd {
+	case "create":
+		q.Del("tree")
+		return call(http.MethodPost, "create")
+	case "list":
+		q.Del("tree")
+		var l struct {
+			Trees json.RawMessage `json:"trees"`
+		}
+		if err := c.do(http.MethodGet, "list", nil, nil, &l); err != nil {
+			return err
+		}
+		return ckShow(out, l.Trees)
+	case "generations":
+		var l struct {
+			Generations []uint64 `json:"generations"`
+		}
+		q.Del("generation")
+		if err := c.do(http.MethodGet, "generations", q, nil, &l); err != nil {
+			return err
+		}
+		return ckShow(out, l.Generations)
+	case "show":
+		return call(http.MethodGet, "show")
+	case "stat":
+		q.Set("path", arg(1))
+		return call(http.MethodGet, "stat")
+	case "fork":
+		return call(http.MethodPost, "fork")
+	case "delete":
+		return c.do(http.MethodDelete, "delete", q, nil, nil)
+	case "retain":
+		if a.keep < 1 {
+			return errors.New("retain needs -keep of at least 1")
+		}
+		q.Del("generation")
+		q.Set("keep", fmt.Sprint(a.keep))
+		return call(http.MethodPost, "retain")
+	case "ls":
+		q.Set("path", arg(1))
+		for {
+			var l struct {
+				Generation uint64            `json:"generation"`
+				Entries    []json.RawMessage `json:"entries"`
+				More       bool              `json:"more"`
+			}
+			if err := c.do(http.MethodGet, "ls", q, nil, &l); err != nil {
+				return err
+			}
+			for _, e := range l.Entries {
+				if err := lines.Encode(e); err != nil {
+					return err
+				}
+			}
+			if !l.More || len(l.Entries) == 0 {
+				return nil
+			}
+			var last FileTreeOp // path and path_base64, as everywhere
+			if err := json.Unmarshal(l.Entries[len(l.Entries)-1], &last); err != nil {
+				return err
+			}
+			if last.PathRaw != nil {
+				last.Path = string(last.PathRaw)
+			}
+			q.Set("after", last.Path)
+			q.Set("generation", fmt.Sprint(l.Generation)) // the rest of the same one
+		}
+	case "find":
+		return reader(func(r *FileTreeReader) error {
+			return r.Walk(arg(1), func(i FileTreeInfo) error { return lines.Encode(i) })
+		})
+	case "extents":
+		return reader(func(r *FileTreeReader) error {
+			f, err := r.Open(arg(1))
+			if err != nil {
+				return err
+			}
+			return f.Extents(func(e FileTreeExtent) error { return lines.Encode(e) })
+		})
+	case "check":
+		return reader(func(r *FileTreeReader) error { return ckShow(out, r.root) }) // load has checked it
+	case "cat":
+		return c.cat(arg(0), a.gen, arg(1), int64(a.off), int64(a.length), out)
+	case "batch":
+		dec := json.NewDecoder(in)
+		dec.DisallowUnknownFields()
+		return edit(func(op *FileTreeOp) error { return dec.Decode(op) })
+	case "import", "sync":
+		cfg := treeSyncConfig{Peer: c.cfg, Dir: arg(0), Tree: arg(1), Path: arg(2), Opt: a.sync, Expect: a.expect, Keep: a.keep,
+			Workers: a.far.workers, Mbit: a.far.mbit, Cache: a.far.cache}
+		if cmd == "import" {
+			cfg.Tree, cfg.Path = "", ""
+		}
+		res, err := syncTreeTo(cfg)
+		if err != nil {
+			return err
+		}
+		return ckShow(out, res)
+	case "export":
+		if a.out == "" || arg(1) != "" {
+			return errors.New("export from a server needs -tar, or -out without PATH")
+		}
+		src := &treePeer{cfg: c.cfg, workers: max(a.far.workers, 1), mbit: a.far.mbit}
+		defer src.close()
+		res, err := restoreTree(context.Background(), treeRestoreConfig{Source: src, Tree: arg(0), Gen: a.gen, Out: a.out, Update: a.far.update, Delete: a.far.remove, Owners: a.owner})
+		if err != nil {
+			return err
+		}
+		return ckShow(out, res)
+	}
+	return fmt.Errorf("%s needs the store itself, not a server", cmd)
+}
+
+// cat copies a range of a file. The server gives a generation's files under S3 names (section 16zi).
+func (c treeClient) cat(tree string, gen uint64, path string, off, n int64, out io.Writer) error {
+	q := volValues("tree", tree, "generation", gen)
+	var root struct {
+		Generation uint64 `json:"generation"`
+	}
+	if err := c.do(http.MethodGet, "show", q, nil, &root); err != nil {
+		return err
+	}
+	q.Set("path", path)
+	q.Set("generation", fmt.Sprint(root.Generation))
+	var i struct {
+		Type string `json:"type"`
+		Size int64  `json:"size"`
+	}
+	if err := c.do(http.MethodGet, "stat", q, nil, &i); err != nil {
+		return err
+	}
+	if i.Type != "file" {
+		return fmt.Errorf("%s is a %s", path, i.Type)
+	}
+	end := i.Size
+	if n > 0 {
+		end = min(end, off+n)
+	}
+	names, err := ftSplit("cat", path)
+	if err != nil || off >= end {
+		return err
+	}
+	resp, err := c.cfg.signAndDoStream(context.Background(), http.MethodGet, syncObjectPath(treeBucketName(tree, root.Generation), strings.Join(names, "/")), nil,
+		map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, end-1)})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusPartialContent {
+		return bulkStatusError("reading "+path, resp)
+	}
+	m, err := io.Copy(out, resp.Body)
+	if err == nil && m != end-off {
+		err = io.ErrUnexpectedEOF
+	}
+	return err
 }
 
 // =============================================================================
