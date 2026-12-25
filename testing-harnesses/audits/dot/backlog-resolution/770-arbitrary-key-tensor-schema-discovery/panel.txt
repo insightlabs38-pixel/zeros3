@@ -1,0 +1,21 @@
+=== RUN   TestBacklogTrainingFamily770
+    zeros3_backlog_family770_test.go:216: family770 actual_native=15 parsed=13 header_logical_bytes=9672 read_calls=26 buildalloc=4899848 buildwall=39.592525ms
+    zeros3_backlog_family770_test.go:242: target=models/amber/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/ivory/model.safetensors models/onyx/model.safetensors numeric/step-001/model.safetensors] schema=ffcd614d9bf332ae
+    zeros3_backlog_family770_test.go:242: target=models/cedar/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/ivory/model.safetensors models/onyx/model.safetensors numeric/step-000/model.safetensors] schema=ffcd614d9bf332ae
+    zeros3_backlog_family770_test.go:242: target=models/ivory/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/onyx/model.safetensors numeric/step-000/model.safetensors numeric/step-001/model.safetensors] schema=ffcd614d9bf332ae
+    zeros3_backlog_family770_test.go:242: target=models/onyx/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/ivory/model.safetensors numeric/step-000/model.safetensors numeric/step-001/model.safetensors] schema=ffcd614d9bf332ae
+    zeros3_backlog_family770_test.go:242: target=models/small-base/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/small-instruct/model.safetensors] schema=47f3958d21abe601
+    zeros3_backlog_family770_test.go:242: target=models/small-instruct/model.safetensors numeric_native_dirs=[] same_schema_candidates=[models/small-base/model.safetensors] schema=47f3958d21abe601
+    zeros3_backlog_family770_test.go:242: target=numeric/step-000/model.safetensors numeric_native_dirs=[numeric/step-001/] same_schema_candidates=[models/ivory/model.safetensors models/onyx/model.safetensors numeric/step-001/model.safetensors] schema=ffcd614d9bf332ae
+    zeros3_backlog_family770_test.go:281: family770 mode=0 rep=0 queries=6 header_logical_bytes=58032 calls=156 alloc=11556920 wall=312.490916ms
+    zeros3_backlog_family770_test.go:281: family770 mode=1 rep=0 queries=6 header_logical_bytes=0 calls=0 alloc=14712 wall=61.883µs
+    zeros3_backlog_family770_test.go:281: family770 mode=1 rep=1 queries=6 header_logical_bytes=0 calls=0 alloc=15128 wall=211.63µs
+    zeros3_backlog_family770_test.go:281: family770 mode=0 rep=1 queries=6 header_logical_bytes=58032 calls=156 alloc=7092096 wall=382.782851ms
+    zeros3_backlog_family770_test.go:281: family770 mode=0 rep=2 queries=6 header_logical_bytes=58032 calls=156 alloc=8131536 wall=353.273974ms
+    zeros3_backlog_family770_test.go:281: family770 mode=1 rep=2 queries=6 header_logical_bytes=0 calls=0 alloc=14712 wall=41.122µs
+    zeros3_backlog_family770_test.go:281: family770 mode=1 rep=3 queries=6 header_logical_bytes=0 calls=0 alloc=14712 wall=45.138µs
+    zeros3_backlog_family770_test.go:281: family770 mode=0 rep=3 queries=6 header_logical_bytes=58032 calls=156 alloc=7092096 wall=381.562648ms
+    zeros3_backlog_family770_test.go:281: family770 mode=0 rep=4 queries=6 header_logical_bytes=58032 calls=156 alloc=15482680 wall=1.286961744s
+    zeros3_backlog_family770_test.go:281: family770 mode=1 rep=4 queries=6 header_logical_bytes=0 calls=0 alloc=14712 wall=63.816µs
+--- PASS: TestBacklogTrainingFamily770 (5.65s)
+PASS

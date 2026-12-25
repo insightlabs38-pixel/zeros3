@@ -1,0 +1,249 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -178462,6 +178462,12 @@
+ 	refs int
+ 	dead bool
+ 
++	queueMu     sync.Mutex
++	queueActive atomic.Bool
++	recording   bool
++	queued      []*healRecordRequest
++	queuedBytes int64
++
+ 	mu      sync.Mutex
+ 	r       *protReader
+ 	entries map[[32]byte]packEntry
+@@ -178562,10 +178568,232 @@
+ 	return err
+ }
+ 
+-// record returns the verified content of one record.
++// healRecordRequest is owned by a caller holding a healSource reference until
++// its result arrives. The dispatcher never outlives that ownership for I/O.
++type healRecordRequest struct {
++	sum  [32]byte
++	cost int64
++	done chan healRecordResult
++}
++type healRecordResult struct {
++	data []byte
++	err  error
++}
++
++const (
++	healRecordQueueCount = 32
++	healRecordQueueBytes = 16 << 20
++	healRecordBatchBytes = 8 << 20
++	healRecordBatchCount = 16
++	healRecordGroupMin   = 4
++)
++
++// record keeps the isolated degraded read on its existing synchronous path.
++// Only requests already waiting on the source are coalesced; no delay to fill
++// a batch. Requests exceeding the admission budget use the original reader.
+ func (src *healSource) record(sum [32]byte) ([]byte, error) {
++	// The uncontended route uses the original decode under the existing
++	// mutex; no queue lock, request allocation or dispatcher.
++	if !src.queueActive.Load() && src.mu.TryLock() {
++		defer src.mu.Unlock()
++		return src.recordLocked(sum)
++	}
++	ent, ok := src.entries[sum]
++	if !ok {
++		return src.recordScalar(sum)
++	}
++	cost := ent.recHdr() + int64(ent.stored) + int64(ent.logical)
++	if cost > healRecordBatchBytes {
++		return src.recordScalar(sum)
++	}
++	src.queueMu.Lock()
++	if len(src.queued) >= healRecordQueueCount || cost > healRecordQueueBytes-src.queuedBytes {
++		src.queueMu.Unlock()
++		return src.recordScalar(sum)
++	}
++	req := &healRecordRequest{sum: sum, cost: cost, done: make(chan healRecordResult, 1)}
++	src.queued = append(src.queued, req)
++	src.queuedBytes += cost
++	if !src.recording {
++		src.recording = true
++		src.queueActive.Store(true)
++		go src.drainRecords()
++	}
++	src.queueMu.Unlock()
++	result := <-req.done
++	return result.data, result.err
++}
++
++func (src *healSource) drainRecords() {
++	for {
++		src.queueMu.Lock()
++		if len(src.queued) == 0 {
++			src.recording = false
++			src.queueActive.Store(false)
++			src.queueMu.Unlock()
++			return
++		}
++		n := 0
++		var bytes int64
++		for n < len(src.queued) && n < healRecordBatchCount && src.queued[n].cost <= healRecordBatchBytes-bytes {
++			bytes += src.queued[n].cost
++			n++
++		}
++		// Each admitted request individually fits the batch bound.
++		if n == 0 {
++			n = 1
++			bytes = src.queued[0].cost
++		}
++		var batch [healRecordBatchCount]*healRecordRequest
++		copy(batch[:], src.queued[:n])
++		clear(src.queued[:n])
++		src.queued = src.queued[n:]
++		src.queuedBytes -= bytes
++		if len(src.queued) == 0 {
++			src.queued = nil
++		}
++		src.queueMu.Unlock()
++		if n >= healRecordGroupMin {
++			var sums [healRecordBatchCount][32]byte
++			for i, req := range batch[:n] {
++				sums[i] = req.sum
++			}
++			if out, err := src.recordBatch(sums[:n]); err == nil {
++				for i, req := range batch[:n] {
++					req.done <- healRecordResult{data: out[i]}
++				}
++				continue
++			}
++			// A group-level failure must not suppress unrelated valid records.
++		}
++		for _, req := range batch[:n] {
++			data, err := src.recordScalar(req.sum)
++			req.done <- healRecordResult{data, err}
++		}
++	}
++}
++
++type healReadRange struct {
++	off int64
++	n   int
++}
++type healReadPiece struct {
++	row, col, req, dst, n int
++	in                    int64
++}
++
++// readRecordRanges uses the same requested-slice cache and native row decoder
++// as ReadAt. Existing verified requested slices may satisfy requested bytes;
++// they are not promoted to new helper proofs. Each missing row is decoded
++// once for its unique requested columns, then scattered in original order.
++func (r *protReader) readRecordRanges(qs []healReadRange) ([][]byte, error) {
++	out := make([][]byte, len(qs))
++	var pieces []healReadPiece
++	for j, q := range qs {
++		if q.off < 0 || q.n < 0 || q.off > r.g.size || int64(q.n) > r.g.size-q.off {
++			return nil, errors.New("protect: record range outside pack")
++		}
++		out[j] = make([]byte, q.n)
++		for n := 0; n < q.n; {
++			pos := q.off + int64(n)
++			col, in := int(pos/r.g.colLen()), pos%r.g.colLen()
++			row := int(in / r.g.slice)
++			_, hi := r.g.span(col, row)
++			take := min(q.n-n, int(hi-in))
++			if take <= 0 {
++				return nil, errors.New("protect: invalid record slice")
++			}
++			off := in % r.g.slice
++			if b, ok := r.cache[[2]int{col, row}]; ok {
++				if off+int64(take) > int64(len(b)) {
++					return nil, errors.New("protect: invalid cached slice length")
++				}
++				copy(out[j][n:n+take], b[off:off+int64(take)])
++			} else {
++				pieces = append(pieces, healReadPiece{row, col, j, n, take, off})
++			}
++			n += take
++		}
++	}
++	slices.SortFunc(pieces, func(a, b healReadPiece) int { return cmp.Or(cmp.Compare(a.row, b.row), cmp.Compare(a.col, b.col)) })
++	for a := 0; a < len(pieces); {
++		b := a + 1
++		for b < len(pieces) && pieces[b].row == pieces[a].row {
++			b++
++		}
++		var need [protMaxData]int
++		nn := 0
++		for _, p := range pieces[a:b] {
++			if nn == 0 || need[nn-1] != p.col {
++				need[nn] = p.col
++				nn++
++			}
++		}
++		row := pieces[a].row
++		got, err := r.row(row, need[:nn])
++		if err != nil {
++			return nil, err
++		}
++		for _, p := range pieces[a:b] {
++			src := got[p.col]
++			if p.in+int64(p.n) > int64(len(src)) {
++				return nil, errors.New("protect: incomplete record slice")
++			}
++			copy(out[p.req][p.dst:p.dst+p.n], src[p.in:p.in+int64(p.n)])
++		}
++		for _, col := range need[:nn] {
++			if len(r.cache) >= protReadCache {
++				clear(r.cache)
++			}
++			r.cache[[2]int{col, row}] = got[col]
++		}
++		a = b
++	}
++	return out, nil
++}
++
++func (src *healSource) recordBatch(sums [][32]byte) ([][]byte, error) {
+ 	src.mu.Lock()
+ 	defer src.mu.Unlock()
++	qs := make([]healReadRange, len(sums))
++	es := make([]packEntry, len(sums))
++	for j, sum := range sums {
++		e, ok := src.entries[sum]
++		if !ok {
++			return nil, fs.ErrNotExist
++		}
++		es[j] = e
++		rh := e.recHdr()
++		qs[j] = healReadRange{int64(e.off) - rh, int(rh) + int(e.stored)}
++	}
++	raw, err := src.r.readRecordRanges(qs)
++	if err != nil {
++		return nil, err
++	}
++	out := make([][]byte, len(sums))
++	for j, e := range es {
++		rh := e.recHdr()
++		buf := raw[j]
++		if !packRecordHeaderOK(buf, e) {
++			return nil, errChunkCorrupt
++		}
++		out[j], err = decodePackPayloadD(e.codec, buf[rh:], e.logical, sums[j], nil, src.dict.at(e.codec, e.off), false)
++		if err != nil {
++			return nil, err
++		}
++	}
++	return out, nil
++}
++
++// recordScalar returns the original verified content of one record.
++func (src *healSource) recordScalar(sum [32]byte) ([]byte, error) {
++	src.mu.Lock()
++	defer src.mu.Unlock()
++	return src.recordLocked(sum)
++}
++
++// recordLocked is the scalar decoder; its caller holds src.mu.
++func (src *healSource) recordLocked(sum [32]byte) ([]byte, error) {
+ 	e, ok := src.entries[sum]
+ 	if !ok {
+ 		return nil, fs.ErrNotExist

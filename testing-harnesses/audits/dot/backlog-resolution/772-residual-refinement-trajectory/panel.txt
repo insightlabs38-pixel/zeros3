@@ -1,0 +1,48 @@
+=== RUN   TestBacklogULP772
+=== RUN   TestBacklogULP772/qwen-general
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-general tensor=model.layers.0.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=769791 native_key=771008 joint_fixed=770242 joint_oracle=757681 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-general tensor=model.layers.11.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=823062 native_key=824138 joint_fixed=819918 joint_oracle=807464 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-general tensor=model.layers.23.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=828442 native_key=829058 joint_fixed=824485 joint_oracle=813841 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-general tensor=model.layers.11.mlp.down_proj.weight dtype=BF16 windows=67 original=8716288 native_best=4137776 native_key=4144728 joint_fixed=4130730 joint_oracle=4080832 wins=67
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=qwen-general lane=original windows=106 original=13533184 native_best=6559071 native_key=6568932 joint_fixed=6545375 joint_oracle=6459818 wins=106 native_key_enc=349.720334ms native_key_dec=119.920463ms joint_fixed_enc=304.956018ms joint_fixed_dec=161.967455ms
+=== RUN   TestBacklogULP772/qwen-coder
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-coder tensor=model.layers.0.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=1311008 native_key=1311025 joint_fixed=1363295 joint_oracle=1223458 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-coder tensor=model.layers.11.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=1206676 native_key=1206678 joint_fixed=1243204 joint_oracle=1143492 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-coder tensor=model.layers.23.self_attn.q_proj.weight dtype=BF16 windows=13 original=1605632 native_best=1272869 native_key=1272879 joint_fixed=1320753 joint_oracle=1196124 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=qwen-coder tensor=model.layers.11.mlp.down_proj.weight dtype=BF16 windows=67 original=8716288 native_best=6822207 native_key=6822225 joint_fixed=6987330 joint_oracle=6419235 wins=67
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=qwen-coder lane=original windows=106 original=13533184 native_best=10612760 native_key=10612807 joint_fixed=10914582 joint_oracle=9982309 wins=106 native_key_enc=314.394603ms native_key_dec=98.452428ms joint_fixed_enc=369.219203ms joint_fixed_dec=190.099512ms
+=== RUN   TestBacklogULP772/smol
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.0.input_layernorm.weight dtype=BF16 windows=1 original=1152 native_best=782 native_key=782 joint_fixed=835 joint_oracle=819 wins=0
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.0.self_attn.q_proj.weight dtype=BF16 windows=6 original=663552 native_best=313552 native_key=313571 joint_fixed=313325 joint_oracle=308491 wins=5
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.0.self_attn.k_proj.weight dtype=BF16 windows=2 original=221184 native_best=97650 native_key=97650 joint_fixed=98235 joint_oracle=96839 wins=2
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.0.mlp.down_proj.weight dtype=BF16 windows=14 original=1769472 native_best=791126 native_key=791130 joint_fixed=791926 joint_oracle=782936 wins=14
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.input_layernorm.weight dtype=BF16 windows=1 original=1152 native_best=308 native_key=308 joint_fixed=364 joint_oracle=330 wins=0
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.self_attn.q_proj.weight dtype=BF16 windows=6 original=663552 native_best=318392 native_key=318415 joint_fixed=317889 joint_oracle=314166 wins=5
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.self_attn.k_proj.weight dtype=BF16 windows=2 original=221184 native_best=104254 native_key=104258 joint_fixed=104256 joint_oracle=103168 wins=2
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.mlp.down_proj.weight dtype=BF16 windows=14 original=1769472 native_best=797949 native_key=797989 joint_fixed=799014 joint_oracle=790707 wins=14
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.29.input_layernorm.weight dtype=BF16 windows=1 original=1152 native_best=327 native_key=327 joint_fixed=350 joint_oracle=346 wins=0
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.29.self_attn.q_proj.weight dtype=BF16 windows=6 original=663552 native_best=336072 native_key=336101 joint_fixed=334189 joint_oracle=329785 wins=5
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.29.self_attn.k_proj.weight dtype=BF16 windows=2 original=221184 native_best=108343 native_key=108361 joint_fixed=108090 joint_oracle=106862 wins=2
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.29.mlp.down_proj.weight dtype=BF16 windows=14 original=1769472 native_best=769105 native_key=769184 joint_fixed=774236 joint_oracle=766873 wins=13
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.mlp.gate_proj.weight dtype=BF16 windows=14 original=1769472 native_best=852125 native_key=852242 joint_fixed=849307 joint_oracle=839859 wins=14
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=smol tensor=model.layers.14.mlp.up_proj.weight dtype=BF16 windows=14 original=1769472 native_best=801507 native_key=801534 joint_fixed=802153 joint_oracle=794454 wins=14
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=smol lane=original windows=97 original=11505024 native_best=5291492 native_key=5291852 joint_fixed=5294169 joint_oracle=5235635 wins=90 native_key_enc=305.250133ms native_key_dec=100.873749ms joint_fixed_enc=352.413412ms joint_fixed_dec=190.361873ms
+=== RUN   TestBacklogULP772/pythia-early
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-early tensor=gpt_neox.layers.0.attention.dense.weight dtype=F32 windows=4 original=1048576 native_best=916252 native_key=916252 joint_fixed=919984 joint_oracle=897492 wins=4
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-early tensor=gpt_neox.layers.0.attention.query_key_value.weight dtype=F32 windows=12 original=3145728 native_best=2631237 native_key=2631262 joint_fixed=2632327 joint_oracle=2594641 wins=12
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-early tensor=gpt_neox.layers.0.mlp.dense_h_to_4h.weight dtype=F32 windows=16 original=4194304 native_best=3381588 native_key=3381619 joint_fixed=3356300 joint_oracle=3349967 wins=16
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=pythia-early lane=original windows=32 original=8388608 native_best=6929077 native_key=6929133 joint_fixed=6908611 joint_oracle=6842100 wins=32 native_key_enc=155.918074ms native_key_dec=41.59847ms joint_fixed_enc=130.959342ms joint_fixed_dec=75.533667ms
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=pythia-early lane=exact-narrow windows=32 original=4194304 native_best=3375032 native_key=3375876 joint_fixed=3364438 joint_oracle=3321176 wins=32 native_key_enc=108.480822ms native_key_dec=31.319595ms joint_fixed_enc=94.679033ms joint_fixed_dec=43.219071ms
+=== RUN   TestBacklogULP772/pythia-late
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-late tensor=gpt_neox.layers.0.attention.dense.weight dtype=F32 windows=4 original=1048576 native_best=785691 native_key=785709 joint_fixed=782233 joint_oracle=779312 wins=4
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-late tensor=gpt_neox.layers.0.attention.query_key_value.weight dtype=F32 windows=12 original=3145728 native_best=2315802 native_key=2315874 joint_fixed=2306584 joint_oracle=2299617 wins=12
+    zeros3_backlog_ulp772_test.go:335: tensor772 family=pythia-late tensor=gpt_neox.layers.0.mlp.dense_h_to_4h.weight dtype=F32 windows=16 original=4194304 native_best=3044439 native_key=3044566 joint_fixed=3032921 joint_oracle=3026367 wins=16
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=pythia-late lane=original windows=32 original=8388608 native_best=6145932 native_key=6146149 joint_fixed=6121738 joint_oracle=6105296 wins=32 native_key_enc=198.026098ms native_key_dec=50.584627ms joint_fixed_enc=64.626213ms joint_fixed_dec=66.845126ms
+    zeros3_backlog_ulp772_test.go:353: ulp772 family=pythia-late lane=exact-narrow windows=32 original=4194304 native_best=2688453 native_key=2688453 joint_fixed=2678954 joint_oracle=2672246 wins=32 native_key_enc=72.601507ms native_key_dec=24.75473ms joint_fixed_enc=49.732759ms joint_fixed_dec=42.903066ms
+--- PASS: TestBacklogULP772 (20.40s)
+    --- PASS: TestBacklogULP772/qwen-general (4.21s)
+    --- PASS: TestBacklogULP772/qwen-coder (4.70s)
+    --- PASS: TestBacklogULP772/smol (4.31s)
+    --- PASS: TestBacklogULP772/pythia-early (4.18s)
+    --- PASS: TestBacklogULP772/pythia-late (2.99s)
+PASS
