@@ -1,0 +1,78 @@
+=== RUN   TestBacklogRunSpan485
+    zeros3_backlog_runspan485_test.go:137: source=elf116-corpus/rg-15.1.0.elf sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_runspan485_test.go:137: source=dex111-corpus/calendar-25.dex sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+    zeros3_backlog_runspan485_test.go:137: source=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c
+=== RUN   TestBacklogRunSpan485/2/hit
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=0 candidate=false reads=168034 ns_per_query=1054.27 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=0 candidate=true reads=168034 ns_per_query=597.34 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=1 candidate=true reads=168034 ns_per_query=517.75 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=1 candidate=false reads=168034 ns_per_query=667.06 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=2 candidate=false reads=168034 ns_per_query=737.36 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=2 candidate=true reads=168034 ns_per_query=580.36 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=3 candidate=true reads=168034 ns_per_query=581.93 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=3 candidate=false reads=168034 ns_per_query=709.08 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=4 candidate=false reads=168034 ns_per_query=767.96 bytes_per_query=179.22 allocs_per_query=2.800
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=hit rep=4 candidate=true reads=168034 ns_per_query=10453.98 bytes_per_query=179.22 allocs_per_query=2.800
+=== RUN   TestBacklogRunSpan485/2/mixed
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=0 candidate=false reads=84030 ns_per_query=435.59 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=0 candidate=true reads=84030 ns_per_query=321.24 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=1 candidate=true reads=84030 ns_per_query=433.15 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=1 candidate=false reads=84030 ns_per_query=334.83 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=2 candidate=false reads=84030 ns_per_query=417.19 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=2 candidate=true reads=84030 ns_per_query=344.38 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=3 candidate=true reads=84030 ns_per_query=503.10 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=3 candidate=false reads=84030 ns_per_query=575.17 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=4 candidate=false reads=84030 ns_per_query=641.35 bytes_per_query=89.62 allocs_per_query=1.400
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=mixed rep=4 candidate=true reads=84030 ns_per_query=632.99 bytes_per_query=89.62 allocs_per_query=1.400
+=== RUN   TestBacklogRunSpan485/2/miss
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=0 candidate=false reads=31 ns_per_query=70.80 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=0 candidate=true reads=31 ns_per_query=99.70 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=1 candidate=true reads=31 ns_per_query=91.50 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=1 candidate=false reads=31 ns_per_query=114.99 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=2 candidate=false reads=31 ns_per_query=111.44 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=2 candidate=true reads=31 ns_per_query=84.42 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=3 candidate=true reads=31 ns_per_query=86.95 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=3 candidate=false reads=31 ns_per_query=84.33 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=4 candidate=false reads=31 ns_per_query=81.44 bytes_per_query=0.02 allocs_per_query=0.000
+    zeros3_backlog_runspan485_test.go:253: runs=2 mode=miss rep=4 candidate=true reads=31 ns_per_query=98.18 bytes_per_query=0.02 allocs_per_query=0.000
+=== RUN   TestBacklogRunSpan485/8/hit
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=0 candidate=false reads=180079 ns_per_query=1147.94 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=0 candidate=true reads=180079 ns_per_query=1240.52 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=1 candidate=true reads=180079 ns_per_query=1474.41 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=1 candidate=false reads=180079 ns_per_query=1226.49 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=2 candidate=false reads=180079 ns_per_query=1210.35 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=2 candidate=true reads=180079 ns_per_query=1022.35 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=3 candidate=true reads=180079 ns_per_query=1351.75 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=3 candidate=false reads=180079 ns_per_query=765.97 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=4 candidate=false reads=180079 ns_per_query=988.43 bytes_per_query=192.04 allocs_per_query=3.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=hit rep=4 candidate=true reads=180079 ns_per_query=787.19 bytes_per_query=192.04 allocs_per_query=3.001
+=== RUN   TestBacklogRunSpan485/8/mixed
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=0 candidate=false reads=90095 ns_per_query=894.19 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=0 candidate=true reads=90095 ns_per_query=642.51 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=1 candidate=true reads=90095 ns_per_query=958.92 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=1 candidate=false reads=90095 ns_per_query=824.96 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=2 candidate=false reads=90095 ns_per_query=728.52 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=2 candidate=true reads=90095 ns_per_query=744.22 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=3 candidate=true reads=90095 ns_per_query=852.79 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=3 candidate=false reads=90095 ns_per_query=872.47 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=4 candidate=false reads=90095 ns_per_query=908.74 bytes_per_query=96.05 allocs_per_query=1.501
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=mixed rep=4 candidate=true reads=90095 ns_per_query=825.47 bytes_per_query=96.05 allocs_per_query=1.501
+=== RUN   TestBacklogRunSpan485/8/miss
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=0 candidate=false reads=117 ns_per_query=430.12 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=0 candidate=true reads=117 ns_per_query=473.52 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=1 candidate=true reads=117 ns_per_query=9800.91 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=1 candidate=false reads=117 ns_per_query=620.32 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=2 candidate=false reads=117 ns_per_query=231.51 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=2 candidate=true reads=117 ns_per_query=285.44 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=3 candidate=true reads=117 ns_per_query=314.67 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=3 candidate=false reads=117 ns_per_query=350.22 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=4 candidate=false reads=117 ns_per_query=305.85 bytes_per_query=0.06 allocs_per_query=0.001
+    zeros3_backlog_runspan485_test.go:253: runs=8 mode=miss rep=4 candidate=true reads=117 ns_per_query=296.08 bytes_per_query=0.06 allocs_per_query=0.001
+--- PASS: TestBacklogRunSpan485 (14.59s)
+    --- PASS: TestBacklogRunSpan485/2/hit (2.46s)
+    --- PASS: TestBacklogRunSpan485/2/mixed (0.92s)
+    --- PASS: TestBacklogRunSpan485/2/miss (0.22s)
+    --- PASS: TestBacklogRunSpan485/8/hit (4.19s)
+    --- PASS: TestBacklogRunSpan485/8/mixed (2.90s)
+    --- PASS: TestBacklogRunSpan485/8/miss (1.92s)
+PASS

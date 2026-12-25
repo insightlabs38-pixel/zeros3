@@ -1,0 +1,43 @@
+=== RUN   TestBacklogRelPool474
+=== RUN   TestBacklogRelPool474/rg-14.1.1.elf/4096
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=0 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=5.386053ms initial_heap=9951808 heap_after=13648616 idle_heap=10173440
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=0 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=6.594068ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=1 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=6.587417ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=1 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=6.467486ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=2 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=6.515498ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=2 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=5.808832ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=3 scans=4 alloc=3696808 mallocs=23150 gc_cycles=0 wall=7.017126ms initial_heap=9952080 heap_after=13648888 idle_heap=10173680
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=3 scans=4 alloc=3688704 mallocs=23149 gc_cycles=0 wall=8.506305ms initial_heap=9952080 heap_after=13640784 idle_heap=10173792
+=== RUN   TestBacklogRelPool474/rg-14.1.1.elf/16384
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=0 scans=4 alloc=31105848 mallocs=37506 gc_cycles=2 wall=14.299173ms initial_heap=20220488 heap_after=36348192 idle_heap=20442088
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=0 scans=4 alloc=30909504 mallocs=35460 gc_cycles=1 wall=14.116318ms initial_heap=20220744 heap_after=36989040 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=1 scans=4 alloc=30909520 mallocs=35460 gc_cycles=1 wall=17.379525ms initial_heap=20220744 heap_after=35281232 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=1 scans=4 alloc=31105328 mallocs=37502 gc_cycles=1 wall=13.099662ms initial_heap=20220744 heap_after=35494992 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=2 scans=4 alloc=31098336 mallocs=37512 gc_cycles=2 wall=14.839659ms initial_heap=20220744 heap_after=26625792 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=2 scans=4 alloc=30910504 mallocs=35468 gc_cycles=2 wall=16.370882ms initial_heap=20220744 heap_after=21583360 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=3 scans=4 alloc=30917720 mallocs=35462 gc_cycles=1 wall=15.362989ms initial_heap=20220744 heap_after=36591056 idle_heap=20442344
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=3 scans=4 alloc=31105312 mallocs=37502 gc_cycles=1 wall=12.034584ms initial_heap=20220744 heap_after=34905760 idle_heap=20442344
+=== RUN   TestBacklogRelPool474/calendar-25.dex/4096
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=0 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=5.267714ms initial_heap=12446248 heap_after=15848864 idle_heap=12667848
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=0 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=5.130958ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=1 scans=4 alloc=3394400 mallocs=19048 gc_cycles=0 wall=4.693898ms initial_heap=12446504 heap_after=15840904 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=1 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=4.670523ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=2 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=4.856493ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=2 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=4.888222ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=true rep=3 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=5.420414ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+    zeros3_backlog_relpool474_test.go:90: relative_calls=0 pool=false rep=3 scans=4 alloc=3402616 mallocs=19050 gc_cycles=0 wall=5.295747ms initial_heap=12446504 heap_after=15849120 idle_heap=12668104
+=== RUN   TestBacklogRelPool474/calendar-25.dex/16384
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=0 scans=4 alloc=31084808 mallocs=37506 gc_cycles=2 wall=14.017362ms initial_heap=22817880 heap_after=39351472 idle_heap=23039480
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=0 scans=4 alloc=30897488 mallocs=35468 gc_cycles=2 wall=14.130777ms initial_heap=22818136 heap_after=24214752 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=1 scans=4 alloc=30888448 mallocs=35460 gc_cycles=1 wall=11.703382ms initial_heap=22818136 heap_after=39919264 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=1 scans=4 alloc=31084256 mallocs=37502 gc_cycles=1 wall=12.44681ms initial_heap=22818136 heap_after=35424448 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=2 scans=4 alloc=31084256 mallocs=37502 gc_cycles=1 wall=14.394797ms initial_heap=22818136 heap_after=35763784 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=2 scans=4 alloc=30889040 mallocs=35466 gc_cycles=1 wall=18.114348ms initial_heap=22818136 heap_after=37284288 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=true rep=3 scans=4 alloc=30889784 mallocs=35472 gc_cycles=2 wall=15.51653ms initial_heap=22818136 heap_after=24744864 idle_heap=23039736
+    zeros3_backlog_relpool474_test.go:90: relative_calls=2048 pool=false rep=3 scans=4 alloc=31084792 mallocs=37506 gc_cycles=2 wall=13.783799ms initial_heap=22818136 heap_after=24159696 idle_heap=23039736
+--- PASS: TestBacklogRelPool474 (4.68s)
+    --- PASS: TestBacklogRelPool474/rg-14.1.1.elf/4096 (1.13s)
+    --- PASS: TestBacklogRelPool474/rg-14.1.1.elf/16384 (1.13s)
+    --- PASS: TestBacklogRelPool474/calendar-25.dex/4096 (0.32s)
+    --- PASS: TestBacklogRelPool474/calendar-25.dex/16384 (2.08s)
+PASS

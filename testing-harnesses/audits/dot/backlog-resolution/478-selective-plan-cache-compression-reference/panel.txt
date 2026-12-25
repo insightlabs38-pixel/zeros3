@@ -1,0 +1,59 @@
+=== RUN   TestBacklogPlanZip478
+=== RUN   TestBacklogPlanZip478/Go
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt bytes=5599275 sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt bytes=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=0 phase=first cache_logical=131617 cache_physical=139264 selected=0 raw=131503 encoded=131527 compress_ns=11364524 work=5513744 wall=1.098090481s plan=1603085
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=0 phase=warm cache_logical=131617 cache_physical=139264 work=0 wall=19.819904ms plan=1603085
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=1 phase=first cache_logical=131617 cache_physical=139264 selected=0 raw=131503 encoded=131527 compress_ns=1384170 work=5513744 wall=156.084699ms plan=1603085
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=1 phase=warm cache_logical=131617 cache_physical=139264 work=0 wall=5.132773ms plan=1603085
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=1 phase=first cache_logical=282249 cache_physical=303104 selected=0 raw=154098 encoded=150296 compress_ns=619766 work=27751915 wall=298.007403ms plan=1633768
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=1 phase=warm cache_logical=282249 cache_physical=303104 work=0 wall=6.861237ms plan=1633768
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=0 phase=first cache_logical=282249 cache_physical=303104 selected=0 raw=154098 encoded=150296 compress_ns=605134 work=27751915 wall=220.674836ms plan=1633768
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=0 phase=warm cache_logical=282249 cache_physical=303104 work=0 wall=6.678928ms plan=1633768
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=0 phase=first cache_logical=448897 cache_physical=487424 selected=0 raw=437189 encoded=430507 compress_ns=1959949 work=61262034 wall=425.344093ms plan=1645555
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=0 phase=warm cache_logical=448897 cache_physical=487424 work=0 wall=14.016088ms plan=1645555
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=1 phase=first cache_logical=448897 cache_physical=487424 selected=0 raw=437189 encoded=430507 compress_ns=1023687 work=61262034 wall=317.743163ms plan=1645555
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=1 phase=warm cache_logical=448897 cache_physical=487424 work=0 wall=14.056503ms plan=1645555
+    zeros3_backlog_planzip478_test.go:131: epoch=3 arm=1 phase=first cache_logical=684806 cache_physical=741376 selected=0 raw=661488 encoded=638474 compress_ns=28507521 work=136264577 wall=1.006563266s plan=1728360
+    zeros3_backlog_planzip478_test.go:147: epoch=3 arm=1 phase=warm cache_logical=684806 cache_physical=741376 work=0 wall=27.840531ms plan=1728360
+    zeros3_backlog_planzip478_test.go:131: epoch=3 arm=0 phase=first cache_logical=684806 cache_physical=741376 selected=0 raw=661488 encoded=638474 compress_ns=2219634 work=136264577 wall=747.383192ms plan=1728360
+    zeros3_backlog_planzip478_test.go:147: epoch=3 arm=0 phase=warm cache_logical=684806 cache_physical=741376 work=0 wall=24.249343ms plan=1728360
+=== RUN   TestBacklogPlanZip478/ELF
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=0 phase=first cache_logical=148609 cache_physical=155648 selected=0 raw=148495 encoded=148519 compress_ns=174663 work=6597984 wall=56.700008ms plan=2223109
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=0 phase=warm cache_logical=148609 cache_physical=155648 work=0 wall=5.749373ms plan=2223109
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=1 phase=first cache_logical=148609 cache_physical=155648 selected=0 raw=148495 encoded=148519 compress_ns=256427 work=6597984 wall=57.45917ms plan=2223109
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=1 phase=warm cache_logical=148609 cache_physical=155648 work=0 wall=4.816112ms plan=2223109
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=1 phase=first cache_logical=482364 cache_physical=503808 selected=2 raw=540953 encoded=333419 compress_ns=13269193 work=29520216 wall=1.34361608s plan=4091202
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=1 phase=warm cache_logical=482364 cache_physical=503808 work=0 wall=27.332569ms plan=4091202
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=0 phase=first cache_logical=505317 cache_physical=528384 selected=0 raw=540953 encoded=356372 compress_ns=2819066 work=29520216 wall=2.346505526s plan=4091202
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=0 phase=warm cache_logical=505317 cache_physical=528384 work=0 wall=20.18386ms plan=4091202
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=0 phase=first cache_logical=1238523 cache_physical=1265664 selected=0 raw=1711691 encoded=1007591 compress_ns=10757576 work=63345760 wall=2.661589206s plan=4133631
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=0 phase=warm cache_logical=1238523 cache_physical=1265664 work=0 wall=93.530399ms plan=4133631
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=1 phase=first cache_logical=1167919 cache_physical=1187840 selected=4 raw=1711691 encoded=959940 compress_ns=58665286 work=63345760 wall=3.075465661s plan=4133631
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=1 phase=warm cache_logical=1167919 cache_physical=1187840 work=0 wall=84.33349ms plan=4133631
+=== RUN   TestBacklogPlanZip478/DEX
+    zeros3_backlog_planzip478_test.go:32: fixture=dex111-corpus/calendar-23.dex bytes=5117616 sha=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a
+    zeros3_backlog_planzip478_test.go:32: fixture=dex111-corpus/calendar-24.dex bytes=5116432 sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+    zeros3_backlog_planzip478_test.go:32: fixture=dex111-corpus/calendar-25.dex bytes=5116428 sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=0 phase=first cache_logical=130474 cache_physical=135168 selected=0 raw=130365 encoded=130384 compress_ns=7068346 work=5117616 wall=178.104779ms plan=2283068
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=0 phase=warm cache_logical=130474 cache_physical=135168 work=0 wall=39.78314ms plan=2283068
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=1 phase=first cache_logical=130474 cache_physical=135168 selected=0 raw=130365 encoded=130384 compress_ns=2891205 work=5117616 wall=136.925695ms plan=2283068
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=1 phase=warm cache_logical=130474 cache_physical=135168 work=0 wall=9.429968ms plan=2283068
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=1 phase=first cache_logical=500190 cache_physical=520192 selected=2 raw=767884 encoded=369380 compress_ns=10694380 work=25584528 wall=1.72411111s plan=3274296
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=1 phase=warm cache_logical=500190 cache_physical=520192 work=0 wall=31.747027ms plan=3274296
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=0 phase=first cache_logical=523210 cache_physical=540672 selected=0 raw=767884 encoded=392400 compress_ns=11504956 work=25584528 wall=1.505398553s plan=3274296
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=0 phase=warm cache_logical=523210 cache_physical=540672 work=0 wall=28.469361ms plan=3274296
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=0 phase=first cache_logical=1104720 cache_physical=1122304 selected=0 raw=1644044 encoded=842686 compress_ns=9241848 work=56284284 wall=2.526088901s plan=3235176
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=0 phase=warm cache_logical=1104720 cache_physical=1122304 work=0 wall=53.320535ms plan=3235176
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=1 phase=first cache_logical=1035002 cache_physical=1064960 selected=4 raw=1644044 encoded=795988 compress_ns=17199813 work=56284284 wall=1.915179161s plan=3235176
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=1 phase=warm cache_logical=1035002 cache_physical=1064960 work=0 wall=51.237069ms plan=3235176
+--- PASS: TestBacklogPlanZip478 (87.50s)
+    --- PASS: TestBacklogPlanZip478/Go (27.19s)
+    --- PASS: TestBacklogPlanZip478/ELF (34.91s)
+    --- PASS: TestBacklogPlanZip478/DEX (25.41s)
+PASS

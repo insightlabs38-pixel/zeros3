@@ -1,0 +1,107 @@
+=== RUN   TestBacklogMultipartXML487
+=== RUN   TestBacklogMultipartXML487/parts/max-parts=1
+    zeros3_backlog_multipartxml487_test.go:166: kind=parts query=max-parts=1 body_bytes=491 sha=25d680e2a44be1a2df56a5097397c3b8f867b6ac11f00625fdac822c2820c700
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=0 candidate=false wall_ns=62794.55 alloc_bytes=10448.00 mallocs=17.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=0 candidate=true wall_ns=97401.28 alloc_bytes=10376.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=1 candidate=true wall_ns=79814.08 alloc_bytes=10376.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=1 candidate=false wall_ns=83960.95 alloc_bytes=10448.00 mallocs=17.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=2 candidate=false wall_ns=105540.43 alloc_bytes=10448.00 mallocs=17.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=2 candidate=true wall_ns=91238.69 alloc_bytes=10376.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=3 candidate=true wall_ns=77683.02 alloc_bytes=10376.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=3 candidate=false wall_ns=68047.67 alloc_bytes=10448.00 mallocs=17.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=4 candidate=false wall_ns=88385.47 alloc_bytes=10448.00 mallocs=17.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1 rep=4 candidate=true wall_ns=126137.47 alloc_bytes=10376.00 mallocs=13.00
+=== RUN   TestBacklogMultipartXML487/parts/max-parts=128
+    zeros3_backlog_multipartxml487_test.go:166: kind=parts query=max-parts=128 body_bytes=21217 sha=cf46e48d880aef6f35cce83a54722af46ccc2e8711953a2af34b364198823bc7
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=0 candidate=false wall_ns=236213.86 alloc_bytes=141344.00 mallocs=289.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=0 candidate=true wall_ns=221963.20 alloc_bytes=56640.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=1 candidate=true wall_ns=217302.69 alloc_bytes=56640.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=1 candidate=false wall_ns=310446.07 alloc_bytes=141344.00 mallocs=289.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=2 candidate=false wall_ns=202568.45 alloc_bytes=141344.00 mallocs=289.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=2 candidate=true wall_ns=129718.33 alloc_bytes=56640.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=3 candidate=true wall_ns=137947.05 alloc_bytes=56640.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=3 candidate=false wall_ns=180813.47 alloc_bytes=141344.00 mallocs=289.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=4 candidate=false wall_ns=202026.47 alloc_bytes=141344.00 mallocs=289.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=128 rep=4 candidate=true wall_ns=105937.22 alloc_bytes=56640.00 mallocs=13.00
+=== RUN   TestBacklogMultipartXML487/parts/max-parts=1000
+    zeros3_backlog_multipartxml487_test.go:166: kind=parts query=max-parts=1000 body_bytes=164226 sha=46e7f84ef005d287489f5232731010bf56c7a57c05843e48a6c8f8429d97dcf2
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=0 candidate=false wall_ns=928557.64 alloc_bytes=1070052.20 mallocs=2043.04
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=0 candidate=true wall_ns=437221.65 alloc_bytes=369600.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=1 candidate=true wall_ns=415528.14 alloc_bytes=369600.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=1 candidate=false wall_ns=902510.81 alloc_bytes=1070053.60 mallocs=2043.05
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=2 candidate=false wall_ns=816468.78 alloc_bytes=1070053.60 mallocs=2043.05
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=2 candidate=true wall_ns=446002.66 alloc_bytes=369600.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=3 candidate=true wall_ns=515690.00 alloc_bytes=369600.00 mallocs=13.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=3 candidate=false wall_ns=935202.04 alloc_bytes=1070048.00 mallocs=2043.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=4 candidate=false wall_ns=845234.95 alloc_bytes=1070052.20 mallocs=2043.04
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=max-parts=1000 rep=4 candidate=true wall_ns=393843.28 alloc_bytes=369600.00 mallocs=13.00
+=== RUN   TestBacklogMultipartXML487/parts/part-number-marker=960&max-parts=100
+    zeros3_backlog_multipartxml487_test.go:166: kind=parts query=part-number-marker=960&max-parts=100 body_bytes=6895 sha=82fb23448303751b8912f16908970919a4307c97c09ece8526a2130b6c1219cd
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=0 candidate=false wall_ns=65572.01 alloc_bytes=51248.00 mallocs=109.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=0 candidate=true wall_ns=32942.44 alloc_bytes=24592.00 mallocs=14.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=1 candidate=true wall_ns=38589.37 alloc_bytes=24592.00 mallocs=14.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=1 candidate=false wall_ns=66710.63 alloc_bytes=51248.00 mallocs=109.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=2 candidate=false wall_ns=61464.30 alloc_bytes=51248.00 mallocs=109.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=2 candidate=true wall_ns=31844.09 alloc_bytes=24592.00 mallocs=14.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=3 candidate=true wall_ns=38803.29 alloc_bytes=24592.00 mallocs=14.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=3 candidate=false wall_ns=53887.86 alloc_bytes=51248.00 mallocs=109.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=4 candidate=false wall_ns=55227.69 alloc_bytes=51248.00 mallocs=109.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=parts query=part-number-marker=960&max-parts=100 rep=4 candidate=true wall_ns=31318.49 alloc_bytes=24592.00 mallocs=14.00
+=== RUN   TestBacklogMultipartXML487/uploads/max-uploads=1
+    zeros3_backlog_multipartxml487_test.go:166: kind=uploads query=max-uploads=1 body_bytes=538 sha=124656665ca8979665af12d7f07bd398ec6c0f018e58612cceb8b25be3e512a0
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=0 candidate=false wall_ns=271408.79 alloc_bytes=33104.00 mallocs=30.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=0 candidate=true wall_ns=302049.14 alloc_bytes=32120.00 mallocs=26.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=1 candidate=true wall_ns=1590828.15 alloc_bytes=32120.00 mallocs=26.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=1 candidate=false wall_ns=1205944.62 alloc_bytes=33104.00 mallocs=30.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=2 candidate=false wall_ns=315259.12 alloc_bytes=33104.00 mallocs=30.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=2 candidate=true wall_ns=272135.81 alloc_bytes=32120.00 mallocs=26.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=3 candidate=true wall_ns=518989.89 alloc_bytes=32120.00 mallocs=26.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=3 candidate=false wall_ns=353300.11 alloc_bytes=33104.00 mallocs=30.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=4 candidate=false wall_ns=287185.49 alloc_bytes=33104.00 mallocs=30.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1 rep=4 candidate=true wall_ns=255754.40 alloc_bytes=32120.00 mallocs=26.00
+=== RUN   TestBacklogMultipartXML487/uploads/max-uploads=128
+    zeros3_backlog_multipartxml487_test.go:166: kind=uploads query=max-uploads=128 body_bytes=20841 sha=fc6f10cd8a529a8b03296e4eaf6e71b8fe2326cf72c9dccfb9cdabdad42041a3
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=0 candidate=false wall_ns=482693.65 alloc_bytes=157960.00 mallocs=181.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=0 candidate=true wall_ns=375110.58 alloc_bytes=79336.00 mallocs=33.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=1 candidate=true wall_ns=516359.99 alloc_bytes=79336.00 mallocs=33.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=1 candidate=false wall_ns=507607.84 alloc_bytes=157960.00 mallocs=181.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=2 candidate=false wall_ns=568412.22 alloc_bytes=157960.00 mallocs=181.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=2 candidate=true wall_ns=554732.73 alloc_bytes=79336.00 mallocs=33.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=3 candidate=true wall_ns=386321.71 alloc_bytes=79336.00 mallocs=33.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=3 candidate=false wall_ns=507841.63 alloc_bytes=157960.00 mallocs=181.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=4 candidate=false wall_ns=357400.08 alloc_bytes=157960.00 mallocs=181.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=128 rep=4 candidate=true wall_ns=448893.32 alloc_bytes=79336.00 mallocs=33.00
+=== RUN   TestBacklogMultipartXML487/uploads/max-uploads=1000
+    zeros3_backlog_multipartxml487_test.go:166: kind=uploads query=max-uploads=1000 body_bytes=160294 sha=1efa5b821ddf0665a152ebd639458ee4905a5b14436ea04830b1f635fdbb04a3
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=0 candidate=false wall_ns=1202853.82 alloc_bytes=1044936.00 mallocs=1066.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=0 candidate=true wall_ns=849246.34 alloc_bytes=392424.00 mallocs=36.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=1 candidate=true wall_ns=1567031.66 alloc_bytes=392424.00 mallocs=36.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=1 candidate=false wall_ns=1666940.50 alloc_bytes=1044936.00 mallocs=1066.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=2 candidate=false wall_ns=1468754.69 alloc_bytes=1044936.00 mallocs=1066.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=2 candidate=true wall_ns=9591076.12 alloc_bytes=392424.00 mallocs=36.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=3 candidate=true wall_ns=826448.36 alloc_bytes=392424.00 mallocs=36.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=3 candidate=false wall_ns=2662619.56 alloc_bytes=1044936.00 mallocs=1066.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=4 candidate=false wall_ns=1454400.14 alloc_bytes=1044936.00 mallocs=1066.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=max-uploads=1000 rep=4 candidate=true wall_ns=822832.65 alloc_bytes=392424.00 mallocs=36.00
+=== RUN   TestBacklogMultipartXML487/uploads/prefix=builds%2F&delimiter=%2F
+    zeros3_backlog_multipartxml487_test.go:166: kind=uploads query=prefix=builds%2F&delimiter=%2F body_bytes=951 sha=4fa51162f413a343c56be02bdf927236c979f8f4a278ce7bfab873c045942dc0
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=0 candidate=false wall_ns=370316.74 alloc_bytes=53504.00 mallocs=1141.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=0 candidate=true wall_ns=360233.62 alloc_bytes=51136.00 mallocs=1133.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=1 candidate=true wall_ns=337398.85 alloc_bytes=51136.00 mallocs=1133.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=1 candidate=false wall_ns=415819.46 alloc_bytes=53504.00 mallocs=1141.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=2 candidate=false wall_ns=388446.21 alloc_bytes=53504.00 mallocs=1141.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=2 candidate=true wall_ns=505190.59 alloc_bytes=51136.00 mallocs=1133.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=3 candidate=true wall_ns=562518.40 alloc_bytes=51136.00 mallocs=1133.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=3 candidate=false wall_ns=434309.22 alloc_bytes=53504.00 mallocs=1141.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=4 candidate=false wall_ns=500555.45 alloc_bytes=53504.00 mallocs=1141.00
+    zeros3_backlog_multipartxml487_test.go:181: kind=uploads query=prefix=builds%2F&delimiter=%2F rep=4 candidate=true wall_ns=445633.37 alloc_bytes=51136.00 mallocs=1133.00
+--- PASS: TestBacklogMultipartXML487 (5.90s)
+    --- PASS: TestBacklogMultipartXML487/parts/max-parts=1 (0.28s)
+    --- PASS: TestBacklogMultipartXML487/parts/max-parts=128 (0.30s)
+    --- PASS: TestBacklogMultipartXML487/parts/max-parts=1000 (0.54s)
+    --- PASS: TestBacklogMultipartXML487/parts/part-number-marker=960&max-parts=100 (0.06s)
+    --- PASS: TestBacklogMultipartXML487/uploads/max-uploads=1 (1.69s)
+    --- PASS: TestBacklogMultipartXML487/uploads/max-uploads=128 (0.72s)
+    --- PASS: TestBacklogMultipartXML487/uploads/max-uploads=1000 (1.80s)
+    --- PASS: TestBacklogMultipartXML487/uploads/prefix=builds%2F&delimiter=%2F (0.45s)
+PASS

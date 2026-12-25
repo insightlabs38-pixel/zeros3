@@ -1,0 +1,60 @@
+=== RUN   TestBacklogPlanZip478
+=== RUN   TestBacklogPlanZip478/Go
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt bytes=5599275 sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c
+    zeros3_backlog_planzip478_test.go:32: fixture=wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt bytes=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=0 phase=first cache_logical=131617 cache_physical=139264 selected=0 raw=131503 encoded=131527 compress_ns=204609 work=5513744 wall=284.287326ms plan=1603085
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=0 phase=warm cache_logical=131617 cache_physical=139264 work=0 wall=8.427061ms plan=1603085
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=1 phase=first cache_logical=131617 cache_physical=139264 selected=0 raw=131503 encoded=131527 compress_ns=921933 work=5513744 wall=147.165099ms plan=1603085
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=1 phase=warm cache_logical=131617 cache_physical=139264 work=0 wall=6.472052ms plan=1603085
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=1 phase=first cache_logical=282243 cache_physical=303104 selected=0 raw=154092 encoded=150290 compress_ns=20864835 work=27751915 wall=742.274512ms plan=1634391
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=1 phase=warm cache_logical=282243 cache_physical=303104 work=0 wall=12.238399ms plan=1634391
+    zeros3_backlog_planzip478_test.go:131: epoch=1 arm=0 phase=first cache_logical=282243 cache_physical=303104 selected=0 raw=154092 encoded=150290 compress_ns=1888524 work=27751915 wall=334.990578ms plan=1634391
+    zeros3_backlog_planzip478_test.go:147: epoch=1 arm=0 phase=warm cache_logical=282243 cache_physical=303104 work=0 wall=13.180187ms plan=1634391
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=0 phase=first cache_logical=448891 cache_physical=487424 selected=0 raw=437189 encoded=430507 compress_ns=23401634 work=61262034 wall=911.826814ms plan=1645555
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=0 phase=warm cache_logical=448891 cache_physical=487424 work=0 wall=21.278711ms plan=1645555
+    zeros3_backlog_planzip478_test.go:131: epoch=2 arm=1 phase=first cache_logical=448891 cache_physical=487424 selected=0 raw=437189 encoded=430507 compress_ns=2557564 work=61262034 wall=524.760718ms plan=1645555
+    zeros3_backlog_planzip478_test.go:147: epoch=2 arm=1 phase=warm cache_logical=448891 cache_physical=487424 work=0 wall=25.474219ms plan=1645555
+    zeros3_backlog_planzip478_test.go:131: epoch=3 arm=1 phase=first cache_logical=684800 cache_physical=741376 selected=0 raw=661488 encoded=638474 compress_ns=6006815 work=136264577 wall=804.76084ms plan=1728360
+    zeros3_backlog_planzip478_test.go:147: epoch=3 arm=1 phase=warm cache_logical=684800 cache_physical=741376 work=0 wall=34.991063ms plan=1728360
+    zeros3_backlog_planzip478_test.go:131: epoch=3 arm=0 phase=first cache_logical=684800 cache_physical=741376 selected=0 raw=661488 encoded=638474 compress_ns=2833770 work=136264577 wall=1.661289826s plan=1728360
+    zeros3_backlog_planzip478_test.go:147: epoch=3 arm=0 phase=warm cache_logical=684800 cache_physical=741376 work=0 wall=27.686496ms plan=1728360
+=== RUN   TestBacklogPlanZip478/ELF
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_planzip478_test.go:32: fixture=elf116-corpus/rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=0 phase=first cache_logical=148609 cache_physical=155648 selected=0 raw=148495 encoded=148519 compress_ns=150117 work=6597984 wall=101.32548ms plan=2223109
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=0 phase=warm cache_logical=148609 cache_physical=155648 work=0 wall=8.200968ms plan=2223109
+    zeros3_backlog_planzip478_test.go:131: epoch=0 arm=1 phase=first cache_logical=148609 cache_physical=155648 selected=0 raw=148495 encoded=148519 compress_ns=141343 work=6597984 wall=88.453958ms plan=2223109
+    zeros3_backlog_planzip478_test.go:147: epoch=0 arm=1 phase=warm cache_logical=148609 cache_physical=155648 work=0 wall=3.885169ms plan=2223109
+--- FAIL: TestBacklogPlanZip478 (50.60s)
+    --- PASS: TestBacklogPlanZip478/Go (42.22s)
+    --- FAIL: TestBacklogPlanZip478/ELF (8.38s)
+panic: runtime error: index out of range [-1] [recovered, repanicked]
+
+goroutine 1791 [running]:
+testing.tRunner.func1.2({0x1401330, 0x23d103bf75d8})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2123 +0x232
+testing.tRunner.func1()
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2126 +0x329
+panic({0x1401330?, 0x23d103bf75d8?})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/runtime/panic.go:859 +0x125
+command-line-arguments.xdFlateGet(0x28?, {0x14473d8?, 0x23d106a5fe60?})
+	/tmp/zs-planzip478-src/zeros3.go:116509 +0xd1
+command-line-arguments.(*rgPlanCache).put(0x23d109076508, 0x50, {0x7c, 0x7, 0xb9, 0xc9, 0xb9, 0x5b, 0x50, 0xaf, ...}, ...)
+	/tmp/zs-planzip478-src/zeros3.go:137581 +0x119
+command-line-arguments.(*rgGraph).memOptsPar(0x23d103c45808, {0x144acf0, 0x23d103cbb6d0}, 0x23d103cdcdc8, 0x0, {{0x23d10f5b2040, 0x1, 0x2}, {0x0, 0x0, ...}}, ...)
+	/tmp/zs-planzip478-src/zeros3.go:134079 +0x1eb9
+command-line-arguments.(*rgGraph).memOpts(0x0?, {0x144acf0?, 0x23d103cbb6d0?}, 0x18?, 0x8?, {{0x23d10f5b2040, 0x1, 0x2}, {0x0, 0x0, ...}}, ...)
+	/tmp/zs-planzip478-src/zeros3.go:134093 +0x2f8
+command-line-arguments.(*rgGraph).generate(0x23d103c45808, {0x144acf0, 0x23d103cbb6d0})
+	/tmp/zs-planzip478-src/zeros3.go:133450 +0x2f8a
+command-line-arguments.(*Store).AuthorityOptimize(_, {_, _}, {{0x0, 0x2, {0xc8123a, 0x6}, 0x3, 0x2, 0x4, ...}, ...})
+	/tmp/zs-planzip478-src/zeros3.go:136667 +0x330
+command-line-arguments.TestBacklogPlanZip478.func1(0x23d103ce1d48)
+	/tmp/zs-planzip478-src/zeros3_backlog_planzip478_test.go:121 +0xe69
+testing.tRunner(0x23d103ce1d48, 0x23d106736980)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0xea
+created by testing.(*T).Run in goroutine 21
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x4d4

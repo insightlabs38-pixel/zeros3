@@ -1,0 +1,5 @@
+# 487: direct ordinary multipart page formatting (held reference)
+
+Unit487 DF68-M actual ordinary multipart LIST reference. Native local 1000 committed parts and 1100 upload sessions, reopen/deep PASS, actual stock vs test-only direct append handlers exact status/content-type/full XML across eight normal page sizes/cursors/delimiter lanes, every repeated body hash exact. Five paired medians Parts1000 alloc1,070,052→369,600B (-65.5%), malloc2043→13, wall.903→.437ms (-51.6%); Parts128 141344→56640B (-59.9%), .203→.138ms; uploads1000 1,044,936→392,424B (-62.4%), malloc1066→36, wall1.469→.849ms (-42.2%); uploads128 157960→79336B and .508→.449ms. Single/small and delimiter timing mixed; positive broad large pages, actual recorder/output digest cost included. Held strong reference until independent native actual handler, second dataset, exact legacy oracle, owner tests/normal/race/identity. 489 pending. 127 independently qualified/81 published.
+
+Exact DF151 owner source 41fabe8c60e7769a411d3dde0321347790e42840. No native change in this experiment.

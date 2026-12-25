@@ -1,0 +1,19 @@
+=== RUN   TestBacklogRelRefs480
+=== RUN   TestBacklogRelRefs480/rg-15.1.0.elf
+    zeros3_backlog_relrefs480_test.go:82: packs=1 relative_records=1018
+    zeros3_backlog_relrefs480_test.go:112: rep=0 scans=4 alloc=31077832 mallocs=37509 gc_cycles=2 wall=14.085828ms heap_initial=13740408 heap_after=23234952 heap_idle=13740456
+    zeros3_backlog_relrefs480_test.go:112: rep=1 scans=4 alloc=31086016 mallocs=37510 gc_cycles=2 wall=14.683055ms heap_initial=13740456 heap_after=25942024 heap_idle=13740456
+    zeros3_backlog_relrefs480_test.go:112: rep=2 scans=4 alloc=31077800 mallocs=37508 gc_cycles=2 wall=17.18285ms heap_initial=13740456 heap_after=27450456 heap_idle=13740456
+    zeros3_backlog_relrefs480_test.go:112: rep=3 scans=4 alloc=31086000 mallocs=37510 gc_cycles=2 wall=15.495242ms heap_initial=13740456 heap_after=22355048 heap_idle=13740456
+    zeros3_backlog_relrefs480_test.go:112: rep=4 scans=4 alloc=31102688 mallocs=37511 gc_cycles=2 wall=26.987694ms heap_initial=13740456 heap_after=21410144 heap_idle=13740680
+=== RUN   TestBacklogRelRefs480/calendar-23.dex
+    zeros3_backlog_relrefs480_test.go:82: packs=1 relative_records=1016
+    zeros3_backlog_relrefs480_test.go:112: rep=0 scans=4 alloc=31092168 mallocs=37506 gc_cycles=2 wall=12.294915ms heap_initial=17823032 heap_after=24464552 heap_idle=17823032
+    zeros3_backlog_relrefs480_test.go:112: rep=1 scans=4 alloc=31092152 mallocs=37506 gc_cycles=1 wall=13.009884ms heap_initial=17823032 heap_after=38384240 heap_idle=17823032
+    zeros3_backlog_relrefs480_test.go:112: rep=2 scans=4 alloc=31092152 mallocs=37506 gc_cycles=2 wall=16.258505ms heap_initial=17823032 heap_after=21300808 heap_idle=17823144
+    zeros3_backlog_relrefs480_test.go:112: rep=3 scans=4 alloc=31092152 mallocs=37506 gc_cycles=2 wall=22.852364ms heap_initial=17823144 heap_after=19370896 heap_idle=17823144
+    zeros3_backlog_relrefs480_test.go:112: rep=4 scans=4 alloc=31092552 mallocs=37510 gc_cycles=2 wall=23.97225ms heap_initial=17823144 heap_after=20552408 heap_idle=17823144
+--- PASS: TestBacklogRelRefs480 (4.56s)
+    --- PASS: TestBacklogRelRefs480/rg-15.1.0.elf (2.39s)
+    --- PASS: TestBacklogRelRefs480/calendar-23.dex (2.05s)
+PASS

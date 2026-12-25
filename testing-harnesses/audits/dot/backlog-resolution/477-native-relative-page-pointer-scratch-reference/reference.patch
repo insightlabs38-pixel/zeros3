@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14755,7 +14755,27 @@
+ 
+ // decodeRel2 decodes a relative record of codec 14 into all of dst. The program is checked in full, against dst and the
+ // reference's size, before a page is fetched.
++// Test-only call-local pointer table storage reused without retaining the pages.
++var backlogRef477 bool
++var backlogRel474Calls atomic.Uint64
++var backlogRef477Pool sync.Pool
++
++func backlogRef477Take() *refGot {
++	if backlogRef477 {
++		if x := backlogRef477Pool.Get(); x != nil {
++			return x.(*refGot)
++		}
++	}
++	return new(refGot)
++}
++func backlogRef477Put(got *refGot) {
++	if backlogRef477 {
++		clear(got[:])
++		backlogRef477Pool.Put(got)
++	}
++}
+ func decodeRel2(dst, stored []byte, ref *packRefs) error {
++	backlogRel474Calls.Add(1)
+ 	size, page := ref.size, ref.page
+ 	bad := fmt.Errorf("relative record is malformed (%w)", errChunkCorrupt)
+ 	v, k := binary.Uvarint(stored)
+@@ -14774,8 +14794,9 @@
+ 			if ref.ctx == nil {
+ 				return bad
+ 			}
+-			var got refGot
+-			if err := ref.load(&got, []int{refMaxPages}); err != nil {
++			got := backlogRef477Take()
++			defer backlogRef477Put(got)
++			if err := ref.load(got, []int{refMaxPages}); err != nil {
+ 				return err
+ 			}
+ 			dict = got[refMaxPages]
+@@ -14825,14 +14846,15 @@
+ 	if len(p) != lits+left {
+ 		return bad
+ 	}
+-	var got refGot
++	got := backlogRef477Take()
++	defer backlogRef477Put(got)
+ 	need := make([]int, 0, 16)
+ 	for q, u := range used {
+ 		if u {
+ 			need = append(need, q)
+ 		}
+ 	}
+-	if err := ref.load(&got, need); err != nil {
++	if err := ref.load(got, need); err != nil {
+ 		return err
+ 	}
+ 	for _, c := range copies {

@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14755,14 +14755,49 @@
+ 
+ // decodeRel2 decodes a relative record of codec 14 into all of dst. The program is checked in full, against dst and the
+ // reference's size, before a page is fetched.
++// Test-only scope-owned scratch reuse for valid native workload measurement.
++var backlogRel474 bool
++var backlogRel474Calls atomic.Uint64
++
++type backlogRel474Scratch struct {
++	prog   []byte
++	copies []refCopy
++}
++
++var backlogRel474Pool sync.Pool
++
+ func decodeRel2(dst, stored []byte, ref *packRefs) error {
++	backlogRel474Calls.Add(1)
+ 	size, page := ref.size, ref.page
+ 	bad := fmt.Errorf("relative record is malformed (%w)", errChunkCorrupt)
+ 	v, k := binary.Uvarint(stored)
+ 	if k <= 0 || v>>2 == 0 || v>>2 > uint64(len(dst)+refMinMatch) {
+ 		return bad
+ 	}
+-	prog := make([]byte, v>>2)
++	var scratch *backlogRel474Scratch
++	var prog []byte
++	if backlogRel474 {
++		if q := backlogRel474Pool.Get(); q != nil {
++			scratch = q.(*backlogRel474Scratch)
++		} else {
++			scratch = &backlogRel474Scratch{}
++		}
++		defer func() {
++			// Cap retention only, not accepted record size. Scratch never escapes.
++			if cap(scratch.prog) > 128<<10 {
++				scratch.prog = nil
++			}
++			if cap(scratch.copies) > 4096 {
++				scratch.copies = nil
++			}
++			backlogRel474Pool.Put(scratch)
++		}()
++		scratch.prog = slices.Grow(scratch.prog[:0], int(v>>2))[:int(v>>2)]
++		prog = scratch.prog
++		clear(prog)
++	} else {
++		prog = make([]byte, v>>2)
++	}
+ 	switch v & 3 {
+ 	case relStatic:
+ 		if !scDecode(prog, stored[k:]) {
+@@ -14790,7 +14825,14 @@
+ 	if k <= 0 || cn > uint64(len(prog)-k)/3 {
+ 		return bad
+ 	}
+-	copies := make([]refCopy, cn)
++	var copies []refCopy
++	if scratch != nil {
++		scratch.copies = slices.Grow(scratch.copies[:0], int(cn))[:int(cn)]
++		copies = scratch.copies
++		clear(copies)
++	} else {
++		copies = make([]refCopy, cn)
++	}
+ 	p := prog[k:]
+ 	for i := range copies {
+ 		x, a := binary.Uvarint(p)

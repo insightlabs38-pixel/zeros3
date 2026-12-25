@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52839,7 +52839,12 @@
+ 
+ // stagePackDict trains the dictionary of the pack about to hold batch from records spread over it and
+ // appends it as the pack's first record; unreadable samples are skipped (staging judges them later).
++// Test-only DEFLATE blocked dictionary comparison; native pack proof unchanged.
++var backlogHot481 int
++var backlogHot481Calls atomic.Int64
+ func stagePackDict(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error)) *packDict {
++    backlogHot481Calls.Add(1)
++    if backlogHot481==2 {return nil}
+ 	// Probe twice as many records as the dictionary samples and keep the compressible
+ 	// ones: incompressible records (delta programs, media) never use a dictionary.
+ 	k := min(2*packDictRecords, len(batch))
+@@ -52862,6 +52867,7 @@
+ 		recs = thin
+ 	}
+ 	data := trainPackDict(recs)
++    if backlogHot481==1 {data=coverPackDict(recs,packDictMaxBytes)}
+ 	if data == nil {
+ 		return nil
+ 	}
