@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -213932,7 +213932,15 @@
+ type repDXIdentity = repIXIdentity
+ 
+ // Port source: zeros3-z3/dexz3/ident.go
+-func repDXhash(tag byte, parts ...[]byte) repDXIdentity { return repIXHash(tag, parts...) }
++func repDXhash(tag byte, parts ...[]byte) repDXIdentity {
++ if dexhash893Mode {
++  if tag=='T'&&len(parts)==1&&len(parts[0])==32 {var b [33]byte;b[0]=tag;copy(b[1:],parts[0]);return sha256.Sum256(b[:])}
++  if (tag=='F'||tag=='M')&&len(parts)==3&&len(parts[0])==32&&len(parts[1])==32&&len(parts[2])==32{
++   var b [97]byte;b[0]=tag;copy(b[1:33],parts[0]);copy(b[33:65],parts[1]);copy(b[65:],parts[2]);return sha256.Sum256(b[:])
++  }
++ }
++ return repIXHash(tag,parts...)
++}
+ 
+ // Port source: zeros3-z3/dexz3/ident.go
+ // Tables holds the identity of every entry of the five index spaces.

@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63979,6 +63979,7 @@
+ // graph") answers from the graph's shares and the mark's transient roots instead (g set, want unused); masks are
+ // then not kept (only `tier rebalance` reports them).
+ type tierTargets struct {
++	binary885 map[[32]byte]chunkWant // test-only alternate offline map
+ 	want map[string]chunkWant
+ 	pol  tierPolicy // the policy the targets resolve (online passes)
+ 	g    *liveGraph
+@@ -64024,6 +64025,10 @@
+ 			w.t, live = t, true
+ 		}
+ 		return w, live
++	}
++	if tt.binary885 != nil {
++		w, ok := tt.binary885[sum]
++		return w, ok
+ 	}
+ 	var hx [64]byte
+ 	hex.Encode(hx[:], sum[:])
+@@ -64449,9 +64454,9 @@
+ 	for t := range numTiers {
+ 		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
+ 	}
+-	for sha, w := range tg.want {
++	add := func(w chunkWant, length int64) {
+ 		res.ChunksByTarget[w.t.String()]++
+-		res.LogicalBytesByTarget[w.t.String()] += rr.ChunkLength[sha]
++		res.LogicalBytesByTarget[w.t.String()] += length
+ 		for t := range numTiers {
+ 			if w.mask&(1<<t) != 0 {
+ 				res.ChunksRequested[t.String()]++
+@@ -64460,6 +64465,14 @@
+ 		if w.mask>>(w.t+1) != 0 {
+ 			res.ChunksPromotedBySharing++
+ 		}
++	}
++	for sha, w := range tg.want {
++		add(w, rr.ChunkLength[sha])
++	}
++	for sum, w := range tg.binary885 {
++		var length int64
++		if i := rr.tbl.find(sum); i >= 0 { length = rr.tbl.lens[i] }
++		add(w, length)
+ 	}
+ }
+ 

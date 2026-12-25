@@ -1,0 +1,43 @@
+=== RUN   TestBacklogVolCacheActual883
+    zeros3_backlog_volcache883_test.go:98: treecache883 native generation=0 levels=2 runs=0 files=32768
+    zeros3_backlog_volcache883_test.go:98: treecache883 native generation=1 levels=2 runs=0 files=32768
+    zeros3_backlog_volcache883_test.go:98: treecache883 native generation=2 levels=2 runs=0 files=32768
+    zeros3_backlog_volcache883_test.go:98: treecache883 native generation=3 levels=2 runs=0 files=32768
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=0 mode=0 hits=143284 miss=1016 entries=849 current_charge=4288711 alloc=41811304 heap=71913864 cpu=152.114ms wall=141.398836ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=0 mode=1 hits=143291 miss=1009 entries=1009 current_charge=22434111 alloc=41630304 heap=77835264 cpu=125.396ms wall=114.413433ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=1 mode=1 hits=143291 miss=1009 entries=1009 current_charge=22434111 alloc=41630160 heap=77835184 cpu=109.341ms wall=96.3451ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=1 mode=0 hits=143284 miss=1016 entries=849 current_charge=4288711 alloc=41811048 heap=71913864 cpu=128.136ms wall=112.516652ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=2 mode=0 hits=143284 miss=1016 entries=849 current_charge=4288711 alloc=41811048 heap=71913864 cpu=135.762ms wall=121.089308ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=1 rep=2 mode=1 hits=143291 miss=1009 entries=1009 current_charge=22434111 alloc=41630040 heap=77835264 cpu=116.979ms wall=115.011824ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=0 mode=0 hits=143309 miss=1019 entries=1477 current_charge=16615712 alloc=42109728 heap=77100560 cpu=108.876ms wall=56.820957ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=0 mode=1 hits=143314 miss=1014 entries=1005 current_charge=21758070 alloc=41858064 heap=77137920 cpu=109.218ms wall=55.346192ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=1 mode=1 hits=143315 miss=1013 entries=1005 current_charge=21758070 alloc=41899304 heap=77137968 cpu=106.739ms wall=54.801049ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=1 mode=0 hits=143315 miss=1013 entries=1480 current_charge=16640591 alloc=41759536 heap=77107184 cpu=119.427ms wall=61.94259ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=2 mode=0 hits=143315 miss=1013 entries=1478 current_charge=16639070 alloc=41759424 heap=77110736 cpu=109.054ms wall=55.396197ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=stable workers=8 rep=2 mode=1 hits=143312 miss=1016 entries=1005 current_charge=21758070 alloc=41827992 heap=77146032 cpu=108.303ms wall=55.581366ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=0 mode=0 hits=142164 miss=2451 entries=1028 current_charge=8136594 alloc=67694168 heap=72689392 cpu=302.64ms wall=288.320549ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=0 mode=1 hits=142876 miss=1739 entries=1695 current_charge=33538648 alloc=54762816 heap=89939392 cpu=205.071ms wall=192.232282ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=1 mode=1 hits=142876 miss=1739 entries=1695 current_charge=33538648 alloc=54763280 heap=89938912 cpu=1.071699s wall=977.603758ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=1 mode=0 hits=142164 miss=2451 entries=1028 current_charge=8136594 alloc=67694168 heap=72689392 cpu=445.825ms wall=415.905229ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=2 mode=0 hits=142164 miss=2451 entries=1028 current_charge=8136594 alloc=67694504 heap=72689104 cpu=326.64ms wall=305.005417ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=1 rep=2 mode=1 hits=142876 miss=1739 entries=1695 current_charge=33538648 alloc=54762944 heap=89939472 cpu=185.973ms wall=192.480627ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=0 mode=0 hits=142022 miss=2525 entries=1228 current_charge=12115731 alloc=69968008 heap=73685224 cpu=282.676ms wall=147.025443ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=0 mode=1 hits=142788 miss=1759 entries=1685 current_charge=33539962 alloc=55885624 heap=89923544 cpu=219.156ms wall=113.811262ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=1 mode=1 hits=142790 miss=1757 entries=1687 current_charge=33552670 alloc=55750832 heap=89937040 cpu=180.836ms wall=91.357204ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=1 mode=0 hits=141990 miss=2557 entries=1274 current_charge=12656319 alloc=70605328 heap=73983672 cpu=207.981ms wall=106.27168ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=2 mode=0 hits=142016 miss=2531 entries=1171 current_charge=10572134 alloc=70186912 heap=73293400 cpu=207.443ms wall=107.040209ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=uniform workers=8 rep=2 mode=1 hits=142778 miss=1769 entries=1691 current_charge=33531080 alloc=56470256 heap=89916352 cpu=1.569094s wall=779.085822ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=0 mode=0 hits=123914 miss=1148 entries=1082 current_charge=5058204 alloc=70037896 heap=99728424 cpu=241.146ms wall=217.049192ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=0 mode=1 hits=123922 miss=1140 entries=1140 current_charge=22557999 alloc=46340608 heap=107879264 cpu=148.875ms wall=142.708135ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=1 mode=1 hits=123922 miss=1140 entries=1140 current_charge=22557999 alloc=46282320 heap=108356960 cpu=146.245ms wall=141.118175ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=1 mode=0 hits=123914 miss=1148 entries=1082 current_charge=5058204 alloc=46730376 heap=102999960 cpu=145.426ms wall=138.125703ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=2 mode=0 hits=123914 miss=1148 entries=1082 current_charge=5058204 alloc=46379488 heap=103172632 cpu=142.934ms wall=138.691636ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=1 rep=2 mode=1 hits=123922 miss=1140 entries=1140 current_charge=22557999 alloc=46330976 heap=109142752 cpu=121.67ms wall=115.663873ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=0 mode=0 hits=123942 miss=1140 entries=1740 current_charge=16773673 alloc=49892712 heap=109110808 cpu=152.658ms wall=78.826077ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=0 mode=1 hits=123941 miss=1141 entries=1136 current_charge=21881958 alloc=48033160 heap=109031488 cpu=143.554ms wall=74.460587ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=1 mode=1 hits=123937 miss=1145 entries=1136 current_charge=21881958 alloc=47400200 heap=109210352 cpu=125.734ms wall=63.861387ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=1 mode=0 hits=123935 miss=1147 entries=961 current_charge=2057878 alloc=46991224 heap=103673792 cpu=129.586ms wall=66.3509ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=2 mode=0 hits=123934 miss=1148 entries=915 current_charge=1111301 alloc=46688360 heap=103604408 cpu=126.098ms wall=63.662767ms
+    zeros3_backlog_volcache883_test.go:200: actualcache883 kind=mixed workers=8 rep=2 mode=1 hits=123940 miss=1142 entries=1136 current_charge=21881958 alloc=46606904 heap=109210192 cpu=147.193ms wall=75.288239ms
+--- PASS: TestBacklogVolCacheActual883 (8.85s)
+PASS

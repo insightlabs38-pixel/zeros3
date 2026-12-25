@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -212485,6 +212485,8 @@
+ // fewest extra bytes that make the prefix unique among the entries sharing those K0 bytes. The
+ // decoder owns the same table, so the extra length is implied and no escape marker exists.
+ type repIXPrefixIndex struct {
++	first892 map[uint32]uint32 // test-only K0 singleton or collision group
++	groups892 [][2]int
+ 	k0         int
+ 	ids        []repIXIdentity
+ 	order      []uint32 // lexicographic identity order; no collision buckets or copied candidate lists
+@@ -212496,6 +212498,7 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // NewPrefixIndex builds the coder over ids (K0 in 1..4).
+ func repIXNewPrefixIndex(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
++	if prefix892Mode && k0>=1 && k0<=4 {return prefix892New(ids,k0)}
+ 	p := &repIXPrefixIndex{k0: k0, ids: ids, order: make([]uint32, len(ids)), widths: make([]uint8, len(ids))}
+ 	for i := range p.order {
+ 		p.order[i] = uint32(i)
+@@ -212559,8 +212562,17 @@
+ 	if len(b) < p.k0 {
+ 		return 0, nil, repIXbad("reference stream truncated")
+ 	}
+-	lo, hi := 0, len(p.order)
+-	for n := p.k0; n <= 32; n++ {
++    lo, hi := 0, len(p.order)
++    first := p.k0
++    if p.first892!=nil {
++        v,ok:=p.first892[prefix892Key(b,p.k0)]
++        if !ok{return 0,nil,repIXbad("reference to an unknown identity")}
++        if v&prefix892Group==0{return v-1,b[p.k0:],nil}
++        g:=p.groups892[int(v &^ prefix892Group)-1]
++        lo,hi=g[0],g[1]
++        first++
++    }
++    for n := first; n <= 32; n++ {
+ 		if n > len(b) {
+ 			return 0, nil, repIXbad("reference stream truncated")
+ 		}

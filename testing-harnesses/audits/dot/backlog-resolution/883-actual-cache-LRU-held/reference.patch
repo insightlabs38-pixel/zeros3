@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -182560,9 +182560,12 @@
+ // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+ // holds half the budget.
+ type volCache struct {
+-	mu       sync.Mutex
+-	cur, old map[[32]byte]volCached
+-	bytes    int64
++	mu                 sync.Mutex
++	cur, old           map[[32]byte]volCached
++	bytes              int64
++	lru                map[[32]byte]*backlogVolEntry883
++	head, tail         *backlogVolEntry883
++	testHits, testMiss uint64
+ }
+ 
+ type volCached struct {
+@@ -182582,12 +182585,25 @@
+ func (c *volCache) get(sum [32]byte) (volCached, bool) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	if backlogVolLRU883.Load() {
++		if e := c.lru[sum]; e != nil {
++			c.testHits++
++			c.touch883(e)
++			return e.v, true
++		}
++		c.testMiss++
++		return volCached{}, false
++	}
+ 	if v, ok := c.cur[sum]; ok {
++		c.testHits++
+ 		return v, true
+ 	}
+ 	v, ok := c.old[sum]
+ 	if ok {
++		c.testHits++
+ 		c.putLocked(sum, v)
++	} else {
++		c.testMiss++
+ 	}
+ 	return v, ok
+ }
+@@ -182599,6 +182615,10 @@
+ }
+ 
+ func (c *volCache) putLocked(sum [32]byte, v volCached) {
++	if backlogVolLRU883.Load() {
++		c.put883(sum, v)
++		return
++	}
+ 	if _, ok := c.cur[sum]; ok {
+ 		return
+ 	}
+@@ -182613,6 +182633,70 @@
+ 	c.bytes += n
+ }
+ 
++type backlogVolEntry883 struct {
++	sum        [32]byte
++	v          volCached
++	n          int64
++	prev, next *backlogVolEntry883
++}
++
++func (c *volCache) unlink883(e *backlogVolEntry883) {
++	if e.prev != nil {
++		e.prev.next = e.next
++	} else {
++		c.head = e.next
++	}
++	if e.next != nil {
++		e.next.prev = e.prev
++	} else {
++		c.tail = e.prev
++	}
++	e.prev, e.next = nil, nil
++}
++func (c *volCache) touch883(e *backlogVolEntry883) {
++	if c.head == e {
++		return
++	}
++	c.unlink883(e)
++	e.next = c.head
++	if c.head != nil {
++		c.head.prev = e
++	} else {
++		c.tail = e
++	}
++	c.head = e
++}
++func (c *volCache) put883(sum [32]byte, v volCached) {
++	if e := c.lru[sum]; e != nil {
++		return
++	}
++	n := v.size() + 64
++	if v.ft != nil {
++		n += v.ft.cost
++	}
++	if n > volCacheBytes {
++		return
++	}
++	if c.lru == nil {
++		c.lru = map[[32]byte]*backlogVolEntry883{}
++	}
++	for c.bytes+n > volCacheBytes && c.tail != nil {
++		e := c.tail
++		c.unlink883(e)
++		delete(c.lru, e.sum)
++		c.bytes -= e.n
++	}
++	e := &backlogVolEntry883{sum: sum, v: v, n: n, next: c.head}
++	if c.head != nil {
++		c.head.prev = e
++	} else {
++		c.tail = e
++	}
++	c.head = e
++	c.lru[sum] = e
++	c.bytes += n
++}
++
+ // rootKind is one kind of typed generation roots: <dir>/<uuid>/<generation, 16 hex digits><ext>. Volumes and file
+ // trees (section 16za) share the files' publication, listing, removal and capture.
+ type rootKind struct {

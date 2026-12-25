@@ -1,0 +1,429 @@
+=== RUN   TestBacklogDEXDecodePhase886
+=== RUN   TestBacklogDEXDecodePhase886/kiss-228.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=706c511f2dd925ac5c0d8dc42d6adbee12e6a64292c4b35794bfe11b9051b429 meta=79fae7febfe234799c11ba5744ea77a3087e4fb516e6a488cc4aaa90f88195b2 ordered_components=976369b8a1d3dc3fb7cdcf20f2664b95091527c99845fd056c3dd11b8b37baef groups=420 bytes=1408232
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=0 mode=0 cpu=73.752ms wall=68.788005ms bytes=1408232 alloc=18248960 calls=47109
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=0 mode=1 cpu=79.513ms wall=74.999429ms bytes=1408232 alloc=18250592 calls=47114
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=preflight cpu=380µs wall=378.522µs alloc=80640 calls=840
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=payload-assembly cpu=822µs wall=815.121µs alloc=1948464 calls=848
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=header-parse cpu=145µs wall=138.99µs alloc=1054344 calls=30
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=count-validated-walk cpu=11.085ms wall=9.81455ms alloc=1274280 calls=28
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=fill-validated-walk cpu=15.191ms wall=13.946971ms alloc=4489512 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=offset-identity cpu=18.744ms wall=17.202654ms alloc=7518776 calls=45323
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=offset-replay cpu=1.435ms wall=1.217164ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=setup cpu=26µs wall=24.847µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=strings cpu=10.161ms wall=10.139525ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=types cpu=3.619ms wall=3.596683ms alloc=170528 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=protos cpu=2.695ms wall=2.673668ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=fields cpu=994µs wall=973.861µs alloc=213040 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=methods cpu=13.274ms wall=13.164495ms alloc=633872 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=delta-members cpu=502µs wall=475.999µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=0 phase=terminal-checksum cpu=423µs wall=419.343µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=1 mode=1 cpu=73.898ms wall=69.919665ms bytes=1408232 alloc=18248944 calls=47108
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=preflight cpu=199µs wall=202.606µs alloc=80640 calls=840
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=payload-assembly cpu=402µs wall=400.455µs alloc=1948416 calls=847
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=header-parse cpu=120µs wall=117.327µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=count-validated-walk cpu=10.404ms wall=8.447845ms alloc=1274088 calls=27
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=fill-validated-walk cpu=9.846ms wall=9.173761ms alloc=4489480 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=offset-identity cpu=17.488ms wall=16.665177ms alloc=7518392 calls=45322
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=offset-replay cpu=940µs wall=908.352µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=setup cpu=17µs wall=16.264µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=strings cpu=8.816ms wall=8.77167ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=types cpu=4.244ms wall=4.033282ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=protos cpu=3.422ms wall=3.401788ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=fields cpu=2.149ms wall=2.10492ms alloc=213040 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=methods cpu=14.807ms wall=14.67143ms alloc=633872 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=delta-members cpu=381µs wall=348.346µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=1 phase=terminal-checksum cpu=619µs wall=613.727µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=1 mode=0 cpu=81.428ms wall=79.382719ms bytes=1408232 alloc=18248944 calls=47108
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=2 mode=0 cpu=1.281145s wall=996.271095ms bytes=1408232 alloc=18249072 calls=47109
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=2 mode=1 cpu=184.482ms wall=172.94786ms bytes=1408232 alloc=18249072 calls=47109
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=preflight cpu=17.164ms wall=15.898624ms alloc=80640 calls=840
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=payload-assembly cpu=21.605ms wall=21.593371ms alloc=1948416 calls=847
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=header-parse cpu=5.086ms wall=4.996598ms alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=count-validated-walk cpu=22.15ms wall=18.754377ms alloc=1274200 calls=28
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=fill-validated-walk cpu=26.148ms wall=20.914124ms alloc=4489480 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=offset-identity cpu=48.384ms wall=47.818674ms alloc=7518408 calls=45322
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=offset-replay cpu=1.521ms wall=1.491212ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=setup cpu=32µs wall=30.005µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=strings cpu=9.711ms wall=10.204118ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=types cpu=3.937ms wall=3.881002ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=protos cpu=4.382ms wall=4.430553ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=fields cpu=3.932ms wall=3.570808ms alloc=213040 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=methods cpu=19.189ms wall=18.198142ms alloc=633872 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=delta-members cpu=491µs wall=444.632µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=2 phase=terminal-checksum cpu=563µs wall=557.502µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=3 mode=1 cpu=84.048ms wall=77.79862ms bytes=1408232 alloc=18248944 calls=47108
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=preflight cpu=336µs wall=332.552µs alloc=80640 calls=840
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=payload-assembly cpu=2.661ms wall=1.611033ms alloc=1948416 calls=847
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=header-parse cpu=336µs wall=329.458µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=count-validated-walk cpu=9.616ms wall=7.708974ms alloc=1274088 calls=27
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=fill-validated-walk cpu=18.999ms wall=16.149392ms alloc=4489480 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=offset-identity cpu=16.174ms wall=16.049993ms alloc=7518392 calls=45322
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=offset-replay cpu=1.014ms wall=988.493µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=setup cpu=18µs wall=17.176µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=strings cpu=7.502ms wall=7.521631ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=types cpu=4.248ms wall=4.170249ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=protos cpu=2.612ms wall=2.59488ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=fields cpu=1.095ms wall=1.071408ms alloc=213040 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=methods cpu=17.703ms wall=17.5775ms alloc=633872 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=delta-members cpu=494µs wall=442.688µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-228.dex pair=3 phase=terminal-checksum cpu=1.211ms wall=1.207163ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-228.dex pair=3 mode=0 cpu=121.088ms wall=109.772382ms bytes=1408232 alloc=18248944 calls=47108
+=== RUN   TestBacklogDEXDecodePhase886/kiss-229.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=59ff9e6ab0814d23f1de0d59abead538c5c831f464d64e6729b7ac82f0beafb4 meta=8894203627c084718593678ce6db2ac0db6ea18fda71da0ec4bb3219466ec48e ordered_components=08f19c98595d53b487083a9d49a6e39958036d6eb854100c395417f447fb1328 groups=428 bytes=1410932
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=0 mode=0 cpu=95.505ms wall=89.885157ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=0 mode=1 cpu=95.875ms wall=87.995212ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=preflight cpu=226µs wall=218.87µs alloc=82176 calls=856
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=payload-assembly cpu=734µs wall=731.395µs alloc=1958144 calls=863
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=header-parse cpu=269µs wall=259.462µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=count-validated-walk cpu=13.048ms wall=10.471667ms alloc=1274088 calls=27
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=fill-validated-walk cpu=12.509ms wall=10.911191ms alloc=4497672 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=offset-identity cpu=23.848ms wall=23.485454ms alloc=7526840 calls=45418
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=offset-replay cpu=984µs wall=951.717µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=setup cpu=19µs wall=17.136µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=strings cpu=9.058ms wall=9.013689ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=types cpu=4.529ms wall=4.46216ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=protos cpu=2.615ms wall=2.585616ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=fields cpu=1.375ms wall=1.357971ms alloc=221232 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=methods cpu=25.746ms wall=22.653372ms alloc=642704 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=delta-members cpu=404µs wall=366.473µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=0 phase=terminal-checksum cpu=494µs wall=491.653µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=1 mode=1 cpu=92.158ms wall=87.03308ms bytes=1410932 alloc=18293984 calls=47237
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=preflight cpu=391µs wall=395.828µs alloc=82176 calls=856
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=payload-assembly cpu=1.034ms wall=946.429µs alloc=1958144 calls=863
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=header-parse cpu=400µs wall=391.181µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=count-validated-walk cpu=16.011ms wall=13.079727ms alloc=1274200 calls=28
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=fill-validated-walk cpu=12.315ms wall=12.031793ms alloc=4497672 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=offset-identity cpu=19.028ms wall=17.569529ms alloc=7526840 calls=45418
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=offset-replay cpu=1.083ms wall=1.057346ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=setup cpu=22µs wall=20.892µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=strings cpu=9.615ms wall=9.573209ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=types cpu=4.789ms wall=4.740671ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=protos cpu=3.831ms wall=3.852579ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=fields cpu=2.835ms wall=2.737015ms alloc=221232 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=methods cpu=19.683ms wall=19.61041ms alloc=642704 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=delta-members cpu=624µs wall=533.396µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=1 phase=terminal-checksum cpu=477µs wall=472.113µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=1 mode=0 cpu=76.968ms wall=74.631722ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=2 mode=0 cpu=72.86ms wall=70.237842ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=2 mode=1 cpu=80.967ms wall=77.37406ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=preflight cpu=560µs wall=570.071µs alloc=82176 calls=856
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=payload-assembly cpu=2.159ms wall=2.118921ms alloc=1958144 calls=863
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=header-parse cpu=423µs wall=410.239µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=count-validated-walk cpu=8.761ms wall=8.199645ms alloc=1274088 calls=27
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=fill-validated-walk cpu=11.2ms wall=10.205465ms alloc=4497672 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=offset-identity cpu=18.042ms wall=17.269785ms alloc=7526840 calls=45418
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=offset-replay cpu=1.394ms wall=1.362158ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=setup cpu=30µs wall=28.352µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=strings cpu=8.017ms wall=7.917255ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=types cpu=4.771ms wall=4.72065ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=protos cpu=3.14ms wall=3.123768ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=fields cpu=1.251ms wall=1.233022ms alloc=221232 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=methods cpu=18.194ms wall=17.240206ms alloc=642704 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=delta-members cpu=564µs wall=529.63µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=2 phase=terminal-checksum cpu=2.423ms wall=2.410912ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=3 mode=1 cpu=70.929ms wall=67.389124ms bytes=1410932 alloc=18293872 calls=47236
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=preflight cpu=342µs wall=338.371µs alloc=82176 calls=856
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=payload-assembly cpu=624µs wall=617.603µs alloc=1958144 calls=863
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=header-parse cpu=334µs wall=325.141µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=count-validated-walk cpu=10.113ms wall=8.965718ms alloc=1274088 calls=27
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=fill-validated-walk cpu=9.845ms wall=8.729195ms alloc=4497672 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=offset-identity cpu=19.105ms wall=18.0876ms alloc=7526840 calls=45418
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=offset-replay cpu=1.06ms wall=1.050938ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=setup cpu=22µs wall=20.721µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=strings cpu=7.118ms wall=7.096008ms alloc=610464 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=types cpu=4.483ms wall=4.462511ms alloc=169632 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=protos cpu=2.891ms wall=2.843134ms alloc=256672 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=fields cpu=1.072ms wall=1.053601ms alloc=221232 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=methods cpu=13.079ms wall=12.990251ms alloc=642704 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=delta-members cpu=389µs wall=358.352µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=kiss-229.dex pair=3 phase=terminal-checksum cpu=434µs wall=431.401µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=kiss-229.dex pair=3 mode=0 cpu=81.418ms wall=74.934285ms bytes=1410932 alloc=18293872 calls=47236
+=== RUN   TestBacklogDEXDecodePhase886/calendar-23.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a meta=b6b7ac4e3c6e15f2cfb21ef5fa600fb987a47a7b7509d19d99521bd477e4bf2d ordered_components=e4950b5740fdb60442436e43bfe7f463a5eed30a2363a60b3f0007d4f0b7ff83 groups=1367 bytes=5117616
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=0 mode=0 cpu=1.367524s wall=1.264668671s bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=0 mode=1 cpu=238.595ms wall=233.177118ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=preflight cpu=7.985ms wall=5.744566ms alloc=262464 calls=2734
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=payload-assembly cpu=9.589ms wall=9.498588ms alloc=7340352 calls=2741
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=header-parse cpu=898µs wall=876.593µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=count-validated-walk cpu=27.971ms wall=25.606958ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=fill-validated-walk cpu=27.04ms wall=25.848103ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=offset-identity cpu=48.122ms wall=46.161394ms alloc=22897832 calls=131691
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=offset-replay cpu=5.224ms wall=5.077539ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=setup cpu=47µs wall=38.028µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=strings cpu=18.392ms wall=18.319852ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=types cpu=18.174ms wall=21.196245ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=protos cpu=10.1ms wall=9.956124ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=fields cpu=4.248ms wall=4.223159ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=methods cpu=57.752ms wall=57.59192ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=delta-members cpu=1.431ms wall=1.427015ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=0 phase=terminal-checksum cpu=1.594ms wall=1.582741ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=1 mode=1 cpu=264.81ms wall=253.602154ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=preflight cpu=650µs wall=649.04µs alloc=262464 calls=2734
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=payload-assembly cpu=2.635ms wall=2.629462ms alloc=7340352 calls=2741
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=header-parse cpu=282µs wall=234.064µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=count-validated-walk cpu=32.378ms wall=29.718033ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=fill-validated-walk cpu=39.897ms wall=36.743709ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=offset-identity cpu=45.072ms wall=44.574378ms alloc=22897832 calls=131691
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=offset-replay cpu=4.359ms wall=4.324101ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=setup cpu=47µs wall=40.481µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=strings cpu=20.136ms wall=19.986348ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=types cpu=19.196ms wall=19.05401ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=protos cpu=8.933ms wall=8.840058ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=fields cpu=5.448ms wall=5.410022ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=methods cpu=82.666ms wall=78.26792ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=delta-members cpu=1.321ms wall=1.293123ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=1 phase=terminal-checksum cpu=1.763ms wall=1.746678ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=1 mode=0 cpu=248.299ms wall=241.846903ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=2 mode=0 cpu=242.811ms wall=235.511758ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=2 mode=1 cpu=240.342ms wall=234.776328ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=preflight cpu=563µs wall=727.209µs alloc=262464 calls=2734
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=payload-assembly cpu=2.132ms wall=2.130387ms alloc=7340352 calls=2741
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=header-parse cpu=247µs wall=229.507µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=count-validated-walk cpu=30.632ms wall=28.373949ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=fill-validated-walk cpu=27.961ms wall=27.701386ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=offset-identity cpu=49.472ms wall=47.401253ms alloc=22897832 calls=131691
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=offset-replay cpu=4.815ms wall=4.795072ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=setup cpu=190µs wall=155.646µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=strings cpu=22.112ms wall=22.017145ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=types cpu=19.544ms wall=19.360923ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=protos cpu=9.967ms wall=9.889478ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=fields cpu=4.099ms wall=4.026973ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=methods cpu=64.464ms wall=63.871039ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=delta-members cpu=2.176ms wall=2.149161ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=2 phase=terminal-checksum cpu=1.883ms wall=1.864286ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=3 mode=1 cpu=239.768ms wall=232.887731ms bytes=5117616 alloc=59231328 calls=137271
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=preflight cpu=752µs wall=750.263µs alloc=262464 calls=2734
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=payload-assembly cpu=2.821ms wall=2.818077ms alloc=7340352 calls=2741
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=header-parse cpu=310µs wall=289.968µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=count-validated-walk cpu=30.862ms wall=27.852109ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=fill-validated-walk cpu=33.456ms wall=30.775925ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=offset-identity cpu=46.823ms wall=46.613879ms alloc=22897832 calls=131691
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=offset-replay cpu=5.992ms wall=5.884809ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=setup cpu=132µs wall=109.015µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=strings cpu=19.637ms wall=19.536022ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=types cpu=19.459ms wall=19.308304ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=protos cpu=9.135ms wall=9.075939ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=fields cpu=4.446ms wall=4.418725ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=methods cpu=62.296ms wall=61.860146ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=delta-members cpu=1.616ms wall=1.578084ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-23.dex pair=3 phase=terminal-checksum cpu=1.995ms wall=1.980682ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-23.dex pair=3 mode=0 cpu=268.29ms wall=260.497245ms bytes=5117616 alloc=59231328 calls=137271
+=== RUN   TestBacklogDEXDecodePhase886/calendar-25.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce meta=47638c05fbee13897eb3a348a293c123d4f8e434067a61795977335bff1dcc6a ordered_components=d3d553082b1a50df56216e9f5e0d1420bb83e35f1c6572fdc4aed34d466c5c96 groups=1410 bytes=5116428
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=0 mode=0 cpu=248.935ms wall=242.256253ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=0 mode=1 cpu=233.06ms wall=226.904006ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=preflight cpu=815µs wall=815.501µs alloc=270720 calls=2820
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=payload-assembly cpu=2.828ms wall=2.824383ms alloc=7348608 calls=2827
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=header-parse cpu=236µs wall=206.612µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=count-validated-walk cpu=26.905ms wall=24.395072ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=fill-validated-walk cpu=32.196ms wall=29.715913ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=offset-identity cpu=47.3ms wall=47.068695ms alloc=22894664 calls=131655
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=offset-replay cpu=5.084ms wall=4.977915ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=setup cpu=40µs wall=34.732µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=strings cpu=20.805ms wall=20.573923ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=types cpu=20.826ms wall=20.717574ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=protos cpu=8.405ms wall=8.684911ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=fields cpu=4.323ms wall=4.2986ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=methods cpu=59.62ms wall=58.959954ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=delta-members cpu=1.459ms wall=1.430019ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=0 phase=terminal-checksum cpu=2.188ms wall=2.17258ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=1 mode=1 cpu=240.904ms wall=234.501971ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=preflight cpu=653µs wall=649.891µs alloc=270720 calls=2820
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=payload-assembly cpu=2.299ms wall=2.295154ms alloc=7348608 calls=2827
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=header-parse cpu=192µs wall=180.493µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=count-validated-walk cpu=27.1ms wall=24.743462ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=fill-validated-walk cpu=36.425ms wall=33.568039ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=offset-identity cpu=47.543ms wall=47.314345ms alloc=22894664 calls=131655
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=offset-replay cpu=4.986ms wall=4.883466ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=setup cpu=39µs wall=35.254µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=strings cpu=17.634ms wall=17.555231ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=types cpu=16.785ms wall=16.751848ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=protos cpu=7.833ms wall=7.745252ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=fields cpu=4.393ms wall=4.358349ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=methods cpu=71.128ms wall=70.623924ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=delta-members cpu=1.954ms wall=1.858015ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=1 phase=terminal-checksum cpu=1.911ms wall=1.910834ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=1 mode=0 cpu=270.266ms wall=262.188976ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=2 mode=0 cpu=233.734ms wall=225.336465ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=2 mode=1 cpu=236.292ms wall=228.78469ms bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=preflight cpu=800µs wall=799.917µs alloc=270720 calls=2820
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=payload-assembly cpu=2.974ms wall=2.971306ms alloc=7348608 calls=2827
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=header-parse cpu=449µs wall=399.843µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=count-validated-walk cpu=25.538ms wall=22.918437ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=fill-validated-walk cpu=39.308ms wall=35.815657ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=offset-identity cpu=42.048ms wall=41.788373ms alloc=22894664 calls=131655
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=offset-replay cpu=4.006ms wall=3.980699ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=setup cpu=40µs wall=35.043µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=strings cpu=20.064ms wall=19.978425ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=types cpu=18.69ms wall=18.555831ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=protos cpu=7.633ms wall=7.449526ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=fields cpu=5.831ms wall=5.752624ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=methods cpu=63.728ms wall=63.188293ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=delta-members cpu=1.719ms wall=1.704233ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=2 phase=terminal-checksum cpu=3.425ms wall=3.411439ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=3 mode=1 cpu=1.36983s wall=1.257546093s bytes=5116428 alloc=59244672 calls=137407
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=preflight cpu=939µs wall=650.402µs alloc=270720 calls=2820
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=payload-assembly cpu=2.721ms wall=2.721047ms alloc=7348608 calls=2827
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=header-parse cpu=267µs wall=245.691µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=count-validated-walk cpu=28.706ms wall=26.885161ms alloc=5673192 calls=33
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=fill-validated-walk cpu=80.809ms wall=78.055807ms alloc=17301768 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=offset-identity cpu=1.08183s wall=975.693346ms alloc=22894664 calls=131655
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=offset-replay cpu=49.627ms wall=49.199911ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=setup cpu=41µs wall=35.053µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=strings cpu=22.556ms wall=22.457086ms alloc=1163424 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=types cpu=15.701ms wall=15.578428ms alloc=370080 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=protos cpu=7.896ms wall=7.880977ms alloc=525728 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=fields cpu=5.159ms wall=5.110294ms alloc=712752 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=methods cpu=68.977ms wall=68.512295ms alloc=1929488 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=delta-members cpu=2.132ms wall=2.123515ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=calendar-25.dex pair=3 phase=terminal-checksum cpu=2.426ms wall=2.357599ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=calendar-25.dex pair=3 mode=0 cpu=259.854ms wall=250.505059ms bytes=5116428 alloc=59244672 calls=137407
+=== RUN   TestBacklogDEXDecodePhase886/loop-20300.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e meta=b0d885e0671b7e379da1e154f476b064b0e753da2702433736eccf057ccd65a2 ordered_components=490e2a1a95691dff6a27f9243b119fb644e17a70853a29bc9ff660b3c0dc6929 groups=1732 bytes=7853232
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=0 mode=0 cpu=376.139ms wall=365.408775ms bytes=7853232 alloc=110876888 calls=325950
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=0 mode=1 cpu=1.391066s wall=1.274296538s bytes=7853232 alloc=110876888 calls=325950
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=preflight cpu=904µs wall=904.346µs alloc=332544 calls=3464
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=payload-assembly cpu=3.381ms wall=3.371333ms alloc=10679040 calls=3471
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=header-parse cpu=261µs wall=240.543µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=count-validated-walk cpu=43.668ms wall=39.688806ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=fill-validated-walk cpu=43.343ms wall=43.099222ms alloc=23060744 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=offset-identity cpu=102.092ms wall=99.826303ms alloc=53921824 calls=318905
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=offset-replay cpu=7.246ms wall=7.010909ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=setup cpu=43µs wall=39.019µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=strings cpu=47.039ms wall=46.725749ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=types cpu=17.623ms wall=17.380462ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=protos cpu=13.803ms wall=13.764931ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=fields cpu=11.19ms wall=6.478645ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=methods cpu=1.084998s wall=980.885341ms alloc=2657168 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=delta-members cpu=4.125ms wall=3.627984ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=0 phase=terminal-checksum cpu=11.289ms wall=11.201408ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=1 mode=1 cpu=573.697ms wall=551.826688ms bytes=7853232 alloc=110876904 calls=325950
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=preflight cpu=4.349ms wall=4.35004ms alloc=332544 calls=3464
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=payload-assembly cpu=7.505ms wall=6.397242ms alloc=10679040 calls=3471
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=header-parse cpu=644µs wall=628.419µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=count-validated-walk cpu=131.485ms wall=127.038232ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=fill-validated-walk cpu=65.335ms wall=64.699833ms alloc=23060744 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=offset-identity cpu=132.774ms wall=130.035942ms alloc=53921840 calls=318905
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=offset-replay cpu=8.934ms wall=9.923699ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=setup cpu=1.398ms wall=89.705µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=strings cpu=49.427ms wall=49.188004ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=types cpu=17.153ms wall=17.016601ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=protos cpu=22.234ms wall=20.20942ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=fields cpu=23.639ms wall=14.572371ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=methods cpu=97.847ms wall=96.842445ms alloc=2657168 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=delta-members cpu=3.452ms wall=3.423751ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=1 phase=terminal-checksum cpu=7.47ms wall=7.364894ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=1 mode=0 cpu=428.893ms wall=416.382841ms bytes=7853232 alloc=110876888 calls=325950
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=2 mode=0 cpu=441.421ms wall=431.952798ms bytes=7853232 alloc=110876904 calls=325950
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=2 mode=1 cpu=1.564124s wall=1.439363978s bytes=7853232 alloc=110876904 calls=325950
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=preflight cpu=840µs wall=836.423µs alloc=332544 calls=3464
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=payload-assembly cpu=3.391ms wall=3.389299ms alloc=10679040 calls=3471
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=header-parse cpu=339µs wall=318.601µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=count-validated-walk cpu=79.974ms wall=74.157928ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=fill-validated-walk cpu=88.47ms wall=86.739057ms alloc=23060744 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=offset-identity cpu=1.139421s wall=1.031529288s alloc=53921840 calls=318905
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=offset-replay cpu=27.134ms wall=26.942785ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=setup cpu=139µs wall=134.653µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=strings cpu=61.019ms wall=59.426469ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=types cpu=31.151ms wall=30.930346ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=protos cpu=18.871ms wall=18.492732ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=fields cpu=13.645ms wall=7.544285ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=methods cpu=89.908ms wall=89.231621ms alloc=2657168 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=delta-members cpu=4.731ms wall=4.607608ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=2 phase=terminal-checksum cpu=5.041ms wall=5.036062ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=3 mode=1 cpu=442.761ms wall=427.946268ms bytes=7853232 alloc=110876888 calls=325950
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=preflight cpu=1.344ms wall=1.340875ms alloc=332544 calls=3464
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=payload-assembly cpu=9.241ms wall=8.085331ms alloc=10679040 calls=3471
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=header-parse cpu=480µs wall=466.595µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=count-validated-walk cpu=49.961ms wall=46.663488ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=fill-validated-walk cpu=75.402ms wall=73.879397ms alloc=23060744 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=offset-identity cpu=124.484ms wall=121.5223ms alloc=53921824 calls=318905
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=offset-replay cpu=8.061ms wall=7.987243ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=setup cpu=43µs wall=39.349µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=strings cpu=62.026ms wall=61.363534ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=types cpu=22.414ms wall=22.258732ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=protos cpu=13.141ms wall=13.004049ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=fields cpu=10.126ms wall=5.759879ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=methods cpu=61.352ms wall=60.963801ms alloc=2657168 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=delta-members cpu=1.978ms wall=1.951007ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20300.dex pair=3 phase=terminal-checksum cpu=2.675ms wall=2.628429ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20300.dex pair=3 mode=0 cpu=473.657ms wall=459.874141ms bytes=7853232 alloc=110876888 calls=325950
+=== RUN   TestBacklogDEXDecodePhase886/loop-20302.dex
+    zeros3_backlog_dexdecode886_test.go:79: native886 source=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03 meta=0d958ac9eac7bd94cddc072120ec068f85a8600411c2d94db54bbf3eb349c2bc ordered_components=e431636a34f9973b9f42db6161b3d0f57f9de790666676a9b4c9c29a7bc9102f groups=1742 bytes=7857284
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=0 mode=0 cpu=1.471132s wall=1.384120834s bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=0 mode=1 cpu=714.632ms wall=692.709787ms bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=preflight cpu=1.101ms wall=1.102115ms alloc=334464 calls=3484
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=payload-assembly cpu=3.818ms wall=3.811887ms alloc=10689152 calls=3491
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=header-parse cpu=309µs wall=243.728µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=count-validated-walk cpu=85.521ms wall=80.17579ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=fill-validated-walk cpu=72.634ms wall=71.817027ms alloc=23068936 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=offset-identity cpu=214.521ms wall=207.029658ms alloc=53934848 calls=319053
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=offset-replay cpu=19.196ms wall=19.009509ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=setup cpu=38µs wall=33.681µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=strings cpu=108.895ms wall=106.705582ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=types cpu=18.005ms wall=17.849447ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=protos cpu=16.12ms wall=16.047006ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=fields cpu=7.085ms wall=6.966541ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=methods cpu=161.741ms wall=156.330178ms alloc=2665360 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=delta-members cpu=1.923ms wall=1.8938ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=0 phase=terminal-checksum cpu=3.613ms wall=3.605104ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=1 mode=1 cpu=2.159685s wall=1.873924591s bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=preflight cpu=1.021ms wall=1.028694ms alloc=334464 calls=3484
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=payload-assembly cpu=6.822ms wall=5.392615ms alloc=10689152 calls=3491
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=header-parse cpu=253µs wall=234.654µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=count-validated-walk cpu=128.454ms wall=122.051128ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=fill-validated-walk cpu=88.99ms wall=86.990583ms alloc=23068936 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=offset-identity cpu=228.384ms wall=222.458589ms alloc=53934848 calls=319053
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=offset-replay cpu=8.024ms wall=8.001634ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=setup cpu=46µs wall=40.472µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=strings cpu=1.266446s wall=1.042469853s alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=types cpu=196.963ms wall=192.222816ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=protos cpu=55.249ms wall=41.687102ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=fields cpu=25.075ms wall=12.803667ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=methods cpu=145.673ms wall=130.324233ms alloc=2665360 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=delta-members cpu=2.729ms wall=2.66809ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=1 phase=terminal-checksum cpu=5.504ms wall=5.500687ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=1 mode=0 cpu=751.108ms wall=721.604645ms bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=2 mode=0 cpu=645.987ms wall=617.316104ms bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=2 mode=1 cpu=1.928595s wall=1.789878614s bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=preflight cpu=2.316ms wall=2.393615ms alloc=334464 calls=3484
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=payload-assembly cpu=8.288ms wall=6.523051ms alloc=10689152 calls=3491
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=header-parse cpu=229µs wall=212.701µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=count-validated-walk cpu=67.987ms wall=64.546221ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=fill-validated-walk cpu=1.007787s wall=886.659737ms alloc=23068936 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=offset-identity cpu=606.269ms wall=596.02192ms alloc=53934848 calls=319053
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=offset-replay cpu=15.906ms wall=14.911229ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=setup cpu=45µs wall=39.409µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=strings cpu=65.151ms wall=65.585329ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=types cpu=21.417ms wall=21.291754ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=protos cpu=26.004ms wall=27.369564ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=fields cpu=5.434ms wall=5.424573ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=methods cpu=95.047ms wall=92.541878ms alloc=2665360 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=delta-members cpu=3.818ms wall=3.657344ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=2 phase=terminal-checksum cpu=2.865ms wall=2.667749ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=3 mode=1 cpu=660.137ms wall=641.276968ms bytes=7857284 alloc=110918328 calls=326138
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=preflight cpu=2.003ms wall=1.978528ms alloc=334464 calls=3484
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=payload-assembly cpu=19.125ms wall=17.889547ms alloc=10689152 calls=3491
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=header-parse cpu=316µs wall=279.192µs alloc=1054248 calls=29
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=count-validated-walk cpu=54.109ms wall=49.927251ms alloc=14586088 calls=37
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=fill-validated-walk cpu=60.607ms wall=60.125042ms alloc=23068936 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=offset-identity cpu=189.387ms wall=184.878226ms alloc=53934848 calls=319053
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=offset-replay cpu=15.486ms wall=15.424945ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=setup cpu=45µs wall=40.772µs alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=strings cpu=82.766ms wall=82.125788ms alloc=2588832 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=types cpu=27.524ms wall=27.071984ms alloc=409760 calls=7
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=protos cpu=27.933ms wall=27.795979ms alloc=710048 calls=8
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=fields cpu=16.53ms wall=16.066373ms alloc=876592 calls=3
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=methods cpu=154.953ms wall=148.616143ms alloc=2665360 calls=11
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=delta-members cpu=3.563ms wall=3.525494ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:100: phase886 name=loop-20302.dex pair=3 phase=terminal-checksum cpu=5.732ms wall=5.478724ms alloc=0 calls=0
+    zeros3_backlog_dexdecode886_test.go:95: total886 name=loop-20302.dex pair=3 mode=0 cpu=583.554ms wall=558.039973ms bytes=7857284 alloc=110918344 calls=326138
+--- PASS: TestBacklogDEXDecodePhase886 (25.52s)
+    --- PASS: TestBacklogDEXDecodePhase886/kiss-228.dex (1.85s)
+    --- PASS: TestBacklogDEXDecodePhase886/kiss-229.dex (0.79s)
+    --- PASS: TestBacklogDEXDecodePhase886/calendar-23.dex (3.51s)
+    --- PASS: TestBacklogDEXDecodePhase886/calendar-25.dex (4.29s)
+    --- PASS: TestBacklogDEXDecodePhase886/loop-20300.dex (6.07s)
+    --- PASS: TestBacklogDEXDecodePhase886/loop-20302.dex (9.00s)
+PASS

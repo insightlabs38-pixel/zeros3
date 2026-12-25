@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -214440,6 +214440,7 @@
+ // Port source: zeros3-z3/dexz3/rep.go
+ // DecodeFrom consumes groups without retaining a complete input-component set.
+ func repDXDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
++	dexDecode888Mark("start")
+ 	if len(meta) > 16<<20 || count < 0 || count > 1<<16 || get == nil {
+ 		return nil, fmt.Errorf("%w: representation metadata/groups", repDXErrLimit)
+ 	}
+@@ -214485,6 +214486,7 @@
+ 			expectedStreams[k] += len(b)
+ 		}
+ 	}
++	dexDecode888Mark("preflight")
+ 	if checkedPayload != size-repDXHeaderSize-int64(len(mapb)) {
+ 		return nil, repDXbad("payload is %d bytes, the header describes %d", checkedPayload, size-repDXHeaderSize-int64(len(mapb)))
+ 	}
+@@ -214541,6 +214543,7 @@
+ 			return nil, repDXbad("component streams changed")
+ 		}
+ 	}
++	dexDecode888Mark("payload-assembly")
+ 	f, err := repDXParse(bytes.NewReader(buf), size, repDXLimits{})
+ 	if err != nil {
+ 		return nil, err
+@@ -214549,21 +214552,25 @@
+ 		return nil, err
+ 	}
+ 	f.Lim.MaxSlots = 4 << 20
++	dexDecode888Mark("header-parse")
+ 	slotCount := 0
+ 	w, err := repDXWalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(repDXSlot) error { slotCount++; return nil })
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("count-validated-walk")
+ 	slots := make([]repDXSlot, 0, slotCount)
+ 	if _, err := repDXwalkAtVisit(f, bytes.NewReader(buf), repDXWalkOpts{Masked: true, Offsets: true, Debug: true}, func(s repDXSlot) error { slots = append(slots, s); return nil }, false); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("fill-validated-walk")
+ 	w.Slots = slots
+ 	// Offset identities are computed before restoration, over the immutable masked view.
+ 	oc, err := repDXnewOffCoderAt(f, w, bytes.NewReader(buf), k0)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("offset-identity")
+ 	osr := streams[repDXstreamOff]
+ 	for i := range w.Slots {
+ 		s := &w.Slots[i]
+@@ -214583,6 +214590,7 @@
+ 	if len(osr) != 0 {
+ 		return nil, repDXbad("trailing offset bytes")
+ 	}
++	dexDecode888Mark("offset-replay")
+ 	// 2. index spaces in dependency order
+ 	var tb repDXTables
+ 	var pi [repDXnumSpaces]*repIXPrefixIndex
+@@ -214613,27 +214621,32 @@
+ 		}
+ 		return nil
+ 	}
++	dexDecode888Mark("setup")
+ 	if tb.ID[repDXSpString], err = repDXidentStringsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, w); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpString); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("strings")
+ 	if tb.ID[repDXSpType], err = repDXidentTypesAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpType); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("types")
+ 	if tb.ID[repDXSpProto], err = repDXidentProtosAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType]); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := resolve(repDXSpProto); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("protos")
+ 	if tb.ID[repDXSpField], err = repDXidentFieldsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("fields")
+ 	if tb.ID[repDXSpMethod], err = repDXidentMethodsAt(&repDXwalkSource{r: bytes.NewReader(buf), size: size, lo: -1}, f, tb.ID[repDXSpType], tb.ID[repDXSpProto], tb.ID[repDXSpString]); err != nil {
+ 		return nil, err
+ 	}
+@@ -214643,6 +214656,7 @@
+ 	if err := resolve(repDXSpMethod); err != nil {
+ 		return nil, err
+ 	}
++	dexDecode888Mark("methods")
+ 	// 3. delta-coded members
+ 	for i := range w.Slots {
+ 		s := &w.Slots[i]
+@@ -214660,9 +214674,11 @@
+ 			return nil, err
+ 		}
+ 	}
++	dexDecode888Mark("delta-members")
+ 	if flags&repDXflagAdler != 0 && adler32.Checksum(buf[12:]) != repDXle32(buf[8:]) {
+ 		return nil, repDXbad("header checksum does not match the rebuilt file")
+ 	}
++	dexDecode888Mark("terminal-checksum")
+ 	return buf, nil
+ }
+ 

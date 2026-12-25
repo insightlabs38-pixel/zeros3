@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59141,7 +59141,7 @@
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
+-		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
++		return s.maintFitSpaceFor(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep, !opt.Compress)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		slices.SortStableFunc(sel, func(a, b packUsage) int {
+@@ -59153,7 +59153,7 @@
+ 		}
+ 		sel = sel[:opt.MaxSourcePacks]
+ 	}
+-	return s.maintFitSpace(sel, rep)
++	return s.maintFitSpaceFor(sel, rep, !opt.Compress)
+ }
+ 
+ // maintFitSpace defers rewrites whose staged live records would leave their
+@@ -59165,12 +59165,23 @@
+ // and journal appends running meanwhile. Rewrites are kept in selection order
+ // while their stored live bytes fit; the filesystem still arbitrates.
+ func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
++	return s.maintFitSpaceFor(sel, rep, false)
++}
++
++// In an ordinary raw rewrite, compressed source bytes may expand back to
++// their logical length. Keep the existing advisory floor and framing charge,
++// but price that expansion before selecting the staging window.
++func (s *Store) maintFitSpaceFor(sel []packUsage, rep *MaintReport, raw bool) []packUsage {
+ 	staged := map[tier]int64{}
+ 	var packDirs [numTiers]string
+ 	kept := sel[:0]
+ 	for _, u := range sel {
+ 		if !u.fullyDead() {
+-			need := staged[u.tier] + u.LiveBytes + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
++			payload := u.LiveBytes
++			if raw {
++				payload = max(payload, u.LiveLogicalBytes)
++			}
++			need := staged[u.tier] + payload + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
+ 			var dir string
+ 			if u.tier < numTiers {
+ 				dir = packDirs[u.tier]
+@@ -145232,7 +145243,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "95021408667f683bdd8a5ea0f078d767894af7f905f5c260709ab8d17feb6e28"
+ 
+ // END rgProducerSource
+ 

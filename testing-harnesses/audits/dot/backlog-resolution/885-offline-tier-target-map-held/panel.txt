@@ -1,0 +1,61 @@
+=== RUN   TestBacklogTierTargetsReference885
+=== RUN   TestBacklogTierTargetsReference885/128
+2026/12/24 08:57:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:57:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=0 packs=2 records=128 bytes=528032
+2026/12/24 08:57:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:57:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=1 packs=2 records=128 bytes=528032
+2026/12/24 08:57:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:57:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=2 packs=2 records=128 bytes=528032
+2026/12/24 08:57:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:57:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=0 mode=0 targets=410 packs=6 alloc=1451112 cpu=21.616ms wall=14.546453ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=0 mode=1 targets=410 packs=6 alloc=1439944 cpu=15.691ms wall=8.646759ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=1 mode=1 targets=410 packs=6 alloc=1448496 cpu=8.779ms wall=5.12486ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=1 mode=0 targets=410 packs=6 alloc=1438096 cpu=10.625ms wall=6.105591ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=2 mode=0 targets=410 packs=6 alloc=1438096 cpu=6.066ms wall=4.081654ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=2 mode=1 targets=410 packs=6 alloc=1439944 cpu=5.439ms wall=3.692057ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=3 mode=1 targets=410 packs=6 alloc=1440280 cpu=15.736ms wall=10.566047ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=3 mode=0 targets=410 packs=6 alloc=1429544 cpu=13.256ms wall=11.353237ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=4 mode=0 targets=410 packs=6 alloc=1445976 cpu=7.995ms wall=5.823725ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=4 mode=1 targets=410 packs=6 alloc=1439944 cpu=6.161ms wall=4.368608ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=5 mode=1 targets=410 packs=6 alloc=1439944 cpu=8.223ms wall=5.274686ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=5 mode=0 targets=410 packs=6 alloc=1430056 cpu=6.381ms wall=4.574318ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=6 mode=0 targets=410 packs=6 alloc=1445976 cpu=12.332ms wall=8.592547ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=6 mode=1 targets=410 packs=6 alloc=1440280 cpu=6.345ms wall=4.512474ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=7 mode=1 targets=410 packs=6 alloc=1440280 cpu=7.071ms wall=4.780681ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=128 rep=7 mode=0 targets=410 packs=6 alloc=1438096 cpu=7.67ms wall=5.599126ms
+=== RUN   TestBacklogTierTargetsReference885/1024
+2026/12/24 08:57:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:58:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=0 packs=16 records=1024 bytes=4260096
+2026/12/24 08:58:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:58:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=1 packs=16 records=1024 bytes=4260096
+2026/12/24 08:58:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:58:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:85: fixture885 tier=2 packs=16 records=1024 bytes=4260096
+2026/12/24 08:58:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:58:33 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=0 mode=0 targets=3269 packs=48 alloc=11393384 cpu=144.604ms wall=81.299157ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=0 mode=1 targets=3269 packs=48 alloc=11314544 cpu=106.879ms wall=66.152917ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=1 mode=1 targets=3269 packs=48 alloc=11314032 cpu=68.452ms wall=38.753797ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=1 mode=0 targets=3269 packs=48 alloc=11224528 cpu=61.984ms wall=39.525668ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=2 mode=0 targets=3269 packs=48 alloc=11208608 cpu=48.694ms wall=31.978745ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=2 mode=1 targets=3269 packs=48 alloc=11314032 cpu=42.614ms wall=27.641245ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=3 mode=1 targets=3269 packs=48 alloc=11322248 cpu=41.728ms wall=27.106137ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=3 mode=0 targets=3269 packs=48 alloc=11208272 cpu=41.254ms wall=25.957743ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=4 mode=0 targets=3269 packs=48 alloc=11207760 cpu=53.55ms wall=36.00754ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=4 mode=1 targets=3269 packs=48 alloc=11314368 cpu=59.329ms wall=39.314755ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=5 mode=1 targets=3269 packs=48 alloc=11314544 cpu=42.781ms wall=27.049206ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=5 mode=0 targets=3269 packs=48 alloc=11215976 cpu=56.858ms wall=34.872506ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=6 mode=0 targets=3269 packs=48 alloc=11207760 cpu=53.225ms wall=31.932822ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=6 mode=1 targets=3269 packs=48 alloc=11331312 cpu=66.918ms wall=40.712061ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=7 mode=1 targets=3269 packs=48 alloc=11314032 cpu=44.498ms wall=27.533652ms
+    zeros3_backlog_tiertarget885_test.go:180: tiertarget885 count=1024 rep=7 mode=0 targets=3269 packs=48 alloc=11207760 cpu=48.508ms wall=30.671316ms
+--- PASS: TestBacklogTierTargetsReference885 (50.99s)
+    --- PASS: TestBacklogTierTargetsReference885/128 (5.76s)
+    --- PASS: TestBacklogTierTargetsReference885/1024 (45.20s)
+PASS

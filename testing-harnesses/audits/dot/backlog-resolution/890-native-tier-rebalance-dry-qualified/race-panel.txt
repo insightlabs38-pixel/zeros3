@@ -1,0 +1,24 @@
+=== RUN   TestBacklogTierTargetsNative890
+=== RUN   TestBacklogTierTargetsNative890/128
+2026/12/24 09:10:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:10:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget890_test.go:88: fixture890 tier=0 packs=2 records=128 bytes=528032
+2026/12/24 09:10:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:10:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget890_test.go:88: fixture890 tier=1 packs=2 records=128 bytes=528032
+2026/12/24 09:10:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:10:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget890_test.go:88: fixture890 tier=2 packs=2 records=128 bytes=528032
+2026/12/24 09:10:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:10:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget890_test.go:166: tiertarget890 count=128 rep=0 mode=0 targets=410 packs=6 alloc=1627600 cpu=25.359ms wall=17.103493ms
+    zeros3_backlog_tiertarget890_test.go:166: tiertarget890 count=128 rep=0 mode=1 targets=410 packs=6 alloc=1451464 cpu=25.26ms wall=16.488684ms
+2026/12/24 09:10:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogTierTargetsNative890 (5.57s)
+    --- PASS: TestBacklogTierTargetsNative890/128 (5.52s)
+=== RUN   TestBacklogTierTargetsRootMix890
+    zeros3_backlog_tiertarget890_test.go:300: actual mixed roots: snapshot=3 history=1 rep=1 listNodes=6 authority=true exact native reports
+--- PASS: TestBacklogTierTargetsRootMix890 (26.05s)
+=== RUN   TestBacklogTierTargetsLexical890
+--- PASS: TestBacklogTierTargetsLexical890 (0.00s)
+PASS

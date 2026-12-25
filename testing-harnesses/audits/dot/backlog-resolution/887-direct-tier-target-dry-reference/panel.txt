@@ -1,0 +1,65 @@
+=== RUN   TestBacklogTierTargetsReference887
+=== RUN   TestBacklogTierTargetsReference887/128
+2026/12/24 09:01:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=0 packs=2 records=128 bytes=528032
+2026/12/24 09:01:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=1 packs=2 records=128 bytes=528032
+2026/12/24 09:01:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=2 packs=2 records=128 bytes=528032
+2026/12/24 09:01:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=0 mode=0 targets=410 packs=6 alloc=1451112 cpu=6.168ms wall=4.020707ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=0 mode=1 targets=410 packs=6 alloc=1439944 cpu=7.995ms wall=4.674339ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=0 mode=2 targets=410 packs=6 alloc=1334400 cpu=6.708ms wall=3.927182ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=1 mode=1 targets=410 packs=6 alloc=1439944 cpu=5.181ms wall=3.497833ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=1 mode=2 targets=410 packs=6 alloc=1342600 cpu=5.245ms wall=3.39693ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=1 mode=0 targets=410 packs=6 alloc=1429544 cpu=5.198ms wall=3.526746ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=2 mode=2 targets=410 packs=6 alloc=1334048 cpu=4.934ms wall=3.158791ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=2 mode=0 targets=410 packs=6 alloc=1438096 cpu=5.091ms wall=3.465384ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=2 mode=1 targets=410 packs=6 alloc=1448496 cpu=5.225ms wall=3.512044ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=3 mode=0 targets=410 packs=6 alloc=1429880 cpu=5.152ms wall=3.483892ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=3 mode=1 targets=410 packs=6 alloc=1439944 cpu=5.311ms wall=3.564112ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=3 mode=2 targets=410 packs=6 alloc=1342600 cpu=5.496ms wall=3.730765ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=4 mode=1 targets=410 packs=6 alloc=1448496 cpu=5.403ms wall=3.66124ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=4 mode=2 targets=410 packs=6 alloc=1342600 cpu=6.775ms wall=4.59514ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=4 mode=0 targets=410 packs=6 alloc=1429544 cpu=5.861ms wall=4.102596ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=5 mode=2 targets=410 packs=6 alloc=1334048 cpu=5.022ms wall=3.266703ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=5 mode=0 targets=410 packs=6 alloc=1429544 cpu=14.173ms wall=8.7132ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=128 rep=5 mode=1 targets=410 packs=6 alloc=1456376 cpu=7.065ms wall=5.533146ms
+=== RUN   TestBacklogTierTargetsReference887/1024
+2026/12/24 09:01:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=0 packs=16 records=1024 bytes=4260096
+2026/12/24 09:01:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=1 packs=16 records=1024 bytes=4260096
+2026/12/24 09:01:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:85: fixture887 tier=2 packs=16 records=1024 bytes=4260096
+2026/12/24 09:01:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:01:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=0 mode=0 targets=3269 packs=48 alloc=11368176 cpu=171.927ms wall=110.475538ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=0 mode=1 targets=3269 packs=48 alloc=11298048 cpu=53.792ms wall=34.790614ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=0 mode=2 targets=3269 packs=48 alloc=10460048 cpu=54.142ms wall=32.123029ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=1 mode=1 targets=3269 packs=48 alloc=11297872 cpu=40.497ms wall=26.520559ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=1 mode=2 targets=3269 packs=48 alloc=10451496 cpu=39.591ms wall=24.827403ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=1 mode=0 targets=3269 packs=48 alloc=11191776 cpu=41.746ms wall=27.620793ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=2 mode=2 targets=3269 packs=48 alloc=10451832 cpu=38.968ms wall=24.367578ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=2 mode=0 targets=3269 packs=48 alloc=11208032 cpu=47.984ms wall=32.105902ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=2 mode=1 targets=3269 packs=48 alloc=11298048 cpu=51.284ms wall=31.780926ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=3 mode=0 targets=3269 packs=48 alloc=11191264 cpu=45.933ms wall=31.230319ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=3 mode=1 targets=3269 packs=48 alloc=11297536 cpu=42.877ms wall=28.471445ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=3 mode=2 targets=3269 packs=48 alloc=10459712 cpu=39.391ms wall=23.86709ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=4 mode=1 targets=3269 packs=48 alloc=11298048 cpu=38.362ms wall=23.593637ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=4 mode=2 targets=3269 packs=48 alloc=10460048 cpu=40.703ms wall=25.008957ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=4 mode=0 targets=3269 packs=48 alloc=11191264 cpu=54.315ms wall=32.095988ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=5 mode=2 targets=3269 packs=48 alloc=10452008 cpu=42.716ms wall=26.595093ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=5 mode=0 targets=3269 packs=48 alloc=11199816 cpu=53.176ms wall=34.486509ms
+    zeros3_backlog_tiertarget887_test.go:202: tiertarget887 count=1024 rep=5 mode=1 targets=3269 packs=48 alloc=11297872 cpu=42.914ms wall=27.403535ms
+--- PASS: TestBacklogTierTargetsReference887 (38.66s)
+    --- PASS: TestBacklogTierTargetsReference887/128 (6.89s)
+    --- PASS: TestBacklogTierTargetsReference887/1024 (31.72s)
+PASS

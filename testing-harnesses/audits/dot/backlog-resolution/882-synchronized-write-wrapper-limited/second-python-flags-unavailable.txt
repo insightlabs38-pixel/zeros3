@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zeros3-recovery/syncwrite882-study/syncwrite882.py", line 38, in <module>
+    try:calls+=write_all(fd,b,off,m)
+  File "/workspace/scratch/59970b1bf780/zeros3-recovery/syncwrite882-study/syncwrite882.py", line 17, in write_all
+    else:k=os.pwritev(fd,[memoryview(b)[n:]],off+n,flags[mode])
+NotImplementedError: pwritev2: flags unavailable on this platform

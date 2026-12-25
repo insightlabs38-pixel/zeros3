@@ -1,0 +1,45 @@
+=== RUN   TestBacklogLZ4Seek894
+=== RUN   TestBacklogLZ4Seek894/go-4-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=go-4-0 plain=2097152 compressed=1012304 recipe=245 independent=0 blocks=32 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=a70ea1b8eb8e737e788081452cfbd13b4f27cf5386c525b2bd430e0f1220f690
+=== RUN   TestBacklogLZ4Seek894/go-4-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=go-4-1 plain=2097152 compressed=1047176 recipe=245 independent=1 blocks=32 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=5e30d76dbbff4d22a5fdf4d97ef4fa1030d411e251384ffabe15dc24765473fe
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+=== RUN   TestBacklogLZ4Seek894/go-5-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=go-5-0 plain=2097152 compressed=1011897 recipe=77 independent=0 blocks=8 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=4c71ef438a78855fa1bebdb34590ee8b001dfb647ed152161959c09456628065
+=== RUN   TestBacklogLZ4Seek894/go-5-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=go-5-1 plain=2097152 compressed=1019499 recipe=77 independent=1 blocks=8 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=f0d6aa99d318ffa8a98f18957a08b9d8310073581f1cd5813789c9adae7b698c
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+=== RUN   TestBacklogLZ4Seek894/elf-4-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=elf-4-0 plain=2097152 compressed=888215 recipe=245 independent=0 blocks=32 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=b3d4b5ec73fcd53ce8f42f25c557a9281c674e3c0f282e0766e6ac73b6bf3b8e
+=== RUN   TestBacklogLZ4Seek894/elf-4-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=elf-4-1 plain=2097152 compressed=910464 recipe=245 independent=1 blocks=32 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=e41bcb56d8c9300d1cd039c6c312a96be0f78f987739bf3724a717b75558a5ad
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+=== RUN   TestBacklogLZ4Seek894/elf-5-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=elf-5-0 plain=2097152 compressed=887837 recipe=77 independent=0 blocks=8 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=1602e12224e4c6a7ffcdd4fad68f7f9d5ce505489e8c90e1282cfdac8456ad01
+=== RUN   TestBacklogLZ4Seek894/elf-5-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=elf-5-1 plain=2097152 compressed=896551 recipe=77 independent=1 blocks=8 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=f0aff4ede320843fd8d92da59d3b17912e9198447de1557b49c36ab29f66b4a0
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+=== RUN   TestBacklogLZ4Seek894/logs-4-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=logs-4-0 plain=504333 compressed=120264 recipe=77 independent=0 blocks=8 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=9cca146becb23c898c6cf66f8ceb0f2194aa426eac859944e98e764b55865852
+=== RUN   TestBacklogLZ4Seek894/logs-4-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=logs-4-1 plain=504333 compressed=118211 recipe=77 independent=1 blocks=8 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=15030fb9e78d00ab2e5f0be8b443c93061c4acc7ce99171697d94895b18f6b61
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+=== RUN   TestBacklogLZ4Seek894/logs-5-0
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=logs-5-0 plain=504333 compressed=120146 recipe=35 independent=0 blocks=2 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=0f09b2da488c28f23cb3cd61912bd481a37a6b315e423fbbe7214c66b332a092
+=== RUN   TestBacklogLZ4Seek894/logs-5-1
+    zeros3_backlog_lz4seek894_test.go:170: frame894 name=logs-5-1 plain=504333 compressed=120821 recipe=35 independent=1 blocks=2 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=9e8ebf9bb4dffe01be247aadda09283930d609e572d7838e34787943a0d8f772
+    zeros3_backlog_lz4seek894_test.go:205: actual pack source missing
+--- FAIL: TestBacklogLZ4Seek894 (2.62s)
+    --- PASS: TestBacklogLZ4Seek894/go-4-0 (0.14s)
+    --- FAIL: TestBacklogLZ4Seek894/go-4-1 (0.32s)
+    --- PASS: TestBacklogLZ4Seek894/go-5-0 (0.77s)
+    --- FAIL: TestBacklogLZ4Seek894/go-5-1 (0.66s)
+    --- PASS: TestBacklogLZ4Seek894/elf-4-0 (0.13s)
+    --- FAIL: TestBacklogLZ4Seek894/elf-4-1 (0.18s)
+    --- PASS: TestBacklogLZ4Seek894/elf-5-0 (0.08s)
+    --- FAIL: TestBacklogLZ4Seek894/elf-5-1 (0.18s)
+    --- PASS: TestBacklogLZ4Seek894/logs-4-0 (0.01s)
+    --- FAIL: TestBacklogLZ4Seek894/logs-4-1 (0.06s)
+    --- PASS: TestBacklogLZ4Seek894/logs-5-0 (0.01s)
+    --- FAIL: TestBacklogLZ4Seek894/logs-5-1 (0.06s)
+FAIL
