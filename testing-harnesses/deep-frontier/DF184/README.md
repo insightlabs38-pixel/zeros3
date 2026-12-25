@@ -46,7 +46,8 @@ RGW's tenants and accounts (resources belong to an account by record, and what p
 - Builds before DF184 serve such stores, verify and collect them (raw/cli.txt), but make snapshots without owner, and do not refuse writes to a half detached bucket. Cuts are at hooks; power loss was not tested.
 
 ## Checks and handoff
-Tests: raw/tests.txt (both storage modes, race detector). Planted defects: raw/defects.txt. Real processes, clients and the pin's build: code/cli.sh, raw/cli.txt. No gate was run.
+Tests: raw/tests.txt (both storage modes, race detector). Planted defects: all 28 caught at the end, one of them after a test was added (raw/defects.txt). Real processes, clients and the pin's build: code/cli.sh, raw/cli.txt. No gate was run.
+The table and the PUTs are of engine ea520347; the candidate 232f2b35 differs in one log line.
 - **Taken:** section 16zn, command `owner`, `/_zeros3/v1/owner`, path prefix `/_zeros3/owner/`, discovery `owners` and `owner`, tree IDs of UUID version 8 with `7a336f77`, S3 error `BucketAlreadyExists`. No store feature, format or root kind.
 - **DF185 (accounting):** `ownerOf(kind, id)` is the owner of a root, `ownRows(o, kind)` its rows, `Owners`/`OwnerShow` the reports; `mine` in `ownDelete` maps roots back.
 - **DF186 (policy):** `ownScope(r)` is the owner of a request, `ownerOf("bucket", name)` that of a write. Other files in the record tree are kept, so a policy can be `policy.json` beside `owner.json`, changed with `ownCommit`'s commit.

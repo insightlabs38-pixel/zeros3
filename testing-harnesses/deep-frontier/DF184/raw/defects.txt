@@ -1,0 +1,31 @@
+ 1 caught a bucket is known by its name alone: TestDF184Membership, TestDF184Life
+ 2 caught two claims: the later one wins: TestDF184Contested
+ 3 caught a snapshot gets no owner: TestDF184Membership, TestDF184Life, TestDF184Crash, TestDF184Concurrent, TestDF184View
+ 4 caught a captured snapshot gets no owner: TestDF184Membership
+ 5 caught commits do not see the fence: TestDF184Crash, TestDF184Concurrent
+ 6 caught uploads do not see the fence: TestDF184Crash
+ 7 caught no fence after a crash: TestDF184Crash
+ 8 caught the fence does not wait for commits: TestDF184Concurrent
+ 9 MISSED detach removes whatever is there: 
+10 caught detach leaves the history: TestDF184Life, TestDF184Crash, TestDF184Concurrent
+11 caught attach gives a new creation time: TestDF184Life, TestDF184Crash, TestDF184LargeGroups, TestDF184Concurrent
+12 caught the only copy of a detached bucket can be deleted: TestDF184Life
+13 caught old checkpoints stay: TestDF184Life
+14 caught delete ignores captures of others: TestDF184Life
+15 caught delete forgets the snapshots: TestDF184Life, TestDF184Crash
+17 caught restore overwrites a bucket: TestDF184Life
+18 caught a view shows every bucket: TestDF184View
+20 caught compose reads any source: TestDF184View
+21 caught a handle works for any owner: TestDF184View
+22 caught other operations pass: TestDF184View
+23 caught export takes any root: TestDF184View
+24 caught a volume made in a view has no owner: TestDF184View
+25 caught a foreign change of a record is not noticed: TestDF184Membership, TestDF184Contested, TestDF184Life
+26 caught a group too large for a unit fails: TestDF184LargeGroups
+27 caught the second half of a large group is dropped: TestDF184LargeGroups
+28 caught unknown files are lost: TestDF184Membership
+
+Second run. 9 was missed until TestDF184OlderWriter was added; 16 and 19 had not compiled as planted:
+ 9 caught detach removes whatever is there: TestDF184OlderWriter
+16 caught the archive check skips generations: TestDF184Life
+19 caught a copy reads any bucket: TestDF184View
