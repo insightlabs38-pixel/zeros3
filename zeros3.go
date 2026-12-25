@@ -195617,6 +195617,7 @@ type volSink struct {
 	pack  *packSink
 	loose *casBatch
 	st    *VolumeCommitStats
+	kept  map[[32]byte][]byte // not nil: what is put stays here and goes to no store (section 16zs)
 }
 
 func (s *Store) newVolSink(expect int64, st *VolumeCommitStats) *volSink {
@@ -195632,6 +195633,10 @@ func (s *Store) newVolSink(expect int64, st *VolumeCommitStats) *volSink {
 
 // put stores data under sum unless the store holds it. data must not change before flush returns.
 func (k *volSink) put(sum [32]byte, data []byte, node bool) error {
+	if k.kept != nil {
+		k.kept[sum] = bytes.Clone(data)
+		return nil
+	}
 	if _, ok := k.seen[sum]; ok {
 		return nil
 	}
@@ -205959,8 +205964,10 @@ func (t *FileTree) mapChunks(f *ftOpenFile, name string, ps []FileTreePiece, off
 	if err := replace(at, end, want[first:]); err != nil {
 		return 0, err
 	}
-	if err := t.mend(f, torn); err != nil {
-		return 0, err
+	if len(f.segs) == 0 { // mending stages old bytes, which must not come over newer ones that wait there
+		if err := t.mend(f, torn); err != nil {
+			return 0, err
+		}
 	}
 	f.in.touch()
 	f.changed = true
@@ -241167,7 +241174,55 @@ func (d *treeSend) try(cfg *treeSyncConfig, create bool, res *TreeSyncResult) (a
 		return !errors.As(err, &no) || errors.Is(err, errVolumeConflict) && cfg.Expect == 0, err
 	}
 	res.Status, res.Root, res.Dropped = ack.Status, ack.RootJSON, ack.Dropped
+	if create && cfg.Cache != "" {
+		d.keepMap(t, treeMapFile(cfg.Cache, cfg.Tree)) // without it the next sync asks for the map
+	}
 	return false, nil
+}
+
+// keepMap keeps the map of the tree that an import has just made, so that it need not come back from the server. Equal maps
+// have equal nodes, so the copy, once it has the files' contents too, gives those of the server.
+func (d *treeSend) keepMap(t *FileTree, path string) error {
+	delta := t.st.view.delta
+	for _, w := range d.ops {
+		if w.host == "" {
+			continue
+		}
+		ino, _, err := t.st.lookup("put", w.op.Path)
+		if err != nil {
+			return err
+		}
+		in, err := t.st.inode(ino)
+		if err != nil {
+			return err
+		}
+		in.size = w.size
+		t.put(ino, &in)
+		if n := int64(len(w.op.Data)); n > 0 && !volIsZero(w.op.Data) {
+			e := ftExt{end: n, n: n, flags: ftInline, data: w.op.Data}
+			delta.set(ftExtentKey(ino, n), e.encode())
+		}
+		at := int64(0)
+		for i := range w.pieces {
+			p := &w.pieces[i]
+			if at += p.Length; p.SHA256 == "" {
+				continue
+			}
+			e := ftExt{end: at, n: p.Length, flags: ftChunk, clen: p.Length}
+			if e.sum, err = decodeHexSHA256(p.SHA256); err != nil {
+				return err
+			}
+			if p.Open {
+				e.flags = ftChunkOp
+			}
+			delta.set(ftExtentKey(ino, at), e.encode())
+		}
+	}
+	k := &volSink{kept: map[[32]byte][]byte{}}
+	if _, err := ftEditTree(t.st.s, k, volRef{}, delta.all()); err != nil {
+		return err
+	}
+	return writeTreeMap(path, k.kept)
 }
 
 // ---- the map of a tree, kept ------------------------------------------------------

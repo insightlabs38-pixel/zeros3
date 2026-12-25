@@ -1,8 +1,16 @@
 code/oracle.py ZEROS3 DIR SEED SECONDS: independent client (Python standard library, own SigV4, written from docs/ZEROS3_PROTOCOL.md), byte model, SIGKILL at random
-times, online maintenance every second, reads back through /_zeros3/v1/export as tar with Python's tarfile. 45-50 s per seed, several at once.
-seed 1 {"batches": 6393, "committed": 2342, "refused": 4025, "kills": 42, "lost": 27, "lost_done": 1, "checked": 897, "missing": 6530} older generations read again: 150 verify -deep clean
-seed 2 {"batches": 5974, "committed": 2165, "refused": 3778, "kills": 50, "lost": 31, "lost_done": 0, "checked": 842, "missing": 6534} older generations read again: 150 verify -deep clean
-seed 3 {"batches": 5863, "committed": 2096, "refused": 3727, "kills": 61, "lost": 41, "lost_done": 1, "checked": 852, "missing": 6017} older generations read again: 150 verify -deep clean
-seed 4 {"batches": 5948, "committed": 2106, "refused": 3805, "kills": 55, "lost": 39, "lost_done": 2, "checked": 838, "missing": 6295} older generations read again: 150 verify -deep clean
-seed 5 {"batches": 6160, "committed": 2141, "refused": 3989, "kills": 48, "lost": 30, "lost_done": 0, "checked": 865, "missing": 6646} older generations read again: 150 verify -deep clean
+times, reads back through /_zeros3/v1/export as tar with Python's tarfile. "checked": whole generations compared.
+
+With -maintenance all every 100 ms (gc and repack), 60 s per seed, three at once:
+seed 1 {"batches": 2732, "committed": 939, "refused": 1769, "kills": 43, "lost": 25, "lost_done": 1, "checked": 357, "missing": 3297} older generations read again: 150 verify -deep clean; maintenance passes seen: 505
+seed 2 {"batches": 2638, "committed": 932, "refused": 1680, "kills": 49, "lost": 27, "lost_done": 1, "checked": 359, "missing": 3555} older generations read again: 150 verify -deep clean; maintenance passes seen: 468
+seed 3 {"batches": 2733, "committed": 891, "refused": 1797, "kills": 68, "lost": 45, "lost_done": 0, "checked": 375, "missing": 3494} older generations read again: 150 verify -deep clean; maintenance passes seen: 400
+
+Without maintenance (an earlier run with the same engine and more batches), 45-50 s per seed:
+seed 1 {"batches": 6393, "committed": 2342, "refused": 4025, "kills": 42, "lost": 27, "lost_done": 1, "checked": 897, "missing": 6530} verify -deep clean
+seed 2 {"batches": 5974, "committed": 2165, "refused": 3778, "kills": 50, "lost": 31, "lost_done": 0, "checked": 842, "missing": 6534} verify -deep clean
+seed 3 {"batches": 5863, "committed": 2096, "refused": 3727, "kills": 61, "lost": 41, "lost_done": 1, "checked": 852, "missing": 6017} verify -deep clean
+seed 4 {"batches": 5948, "committed": 2106, "refused": 3805, "kills": 55, "lost": 39, "lost_done": 2, "checked": 838, "missing": 6295} verify -deep clean
+seed 5 {"batches": 6160, "committed": 2141, "refused": 3989, "kills": 48, "lost": 30, "lost_done": 0, "checked": 865, "missing": 6646} verify -deep clean
+
 Found on the way: tar streams gave files with holes and a time before 1970 a time up to two seconds off (since DF151; fixed). Three disagreements were the model's.

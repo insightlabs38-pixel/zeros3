@@ -260,6 +260,7 @@ func TestDF197MapChunks(t *testing.T) {
 		}
 	}
 	var last []FileTreePiece
+	var lastBytes []byte
 	var lastAt int
 	for i := range 700 {
 		at := rng.IntN(500_000)
@@ -269,7 +270,7 @@ func TestDF197MapChunks(t *testing.T) {
 		b := df150Payload(rng, 1+rng.IntN(120_000))
 		switch rng.IntN(7) {
 		case 0, 1, 2:
-			last, lastAt = df197Pieces(t, s, rng, b), at
+			last, lastBytes, lastAt = df197Pieces(t, s, rng, b), b, at
 			n, err := f.MapChunks(last, int64(at))
 			if err != nil || n != int64(len(b)) {
 				t.Fatal(n, err)
@@ -299,19 +300,21 @@ func TestDF197MapChunks(t *testing.T) {
 			if len(last) == 0 || lastAt > len(model) {
 				continue
 			}
-			var size int64
-			for _, p := range last {
-				size += p.Length
+			if _, err := f.WriteAt([]byte("over it"), int64(lastAt+rng.IntN(len(lastBytes)))); err != nil {
+				t.Fatal(err)
+			}
+			grow(lastAt + len(lastBytes) + 7)
+			got := make([]byte, 7) // what the write left beyond the chunks
+			if n, _ := f.ReadAt(got, int64(lastAt+len(lastBytes))); n > 0 {
+				copy(model[lastAt+len(lastBytes):], got[:n])
 			}
 			if _, err := f.MapChunks(last, int64(lastAt)); err != nil {
 				t.Fatal(err)
 			}
-			mapped := make([]byte, size)
-			if n, _ := f.ReadAt(mapped, int64(lastAt)); int64(n) != size {
-				t.Fatal(n)
-			}
-			grow(lastAt + int(size))
-			copy(model[lastAt:], mapped)
+			copy(model[lastAt:], lastBytes)
+			i, err := f.Stat()
+			mustOK(t, err)
+			model = model[:i.Size]
 			before := w.st.view.delta.n
 			if _, err := f.MapChunks(last, int64(lastAt)); err != nil || w.st.view.delta.n != before {
 				t.Fatalf("%v, %d rows, before %d", err, w.st.view.delta.n, before)
@@ -326,6 +329,27 @@ func TestDF197MapChunks(t *testing.T) {
 			state := df150State{"": {typ: fs.ModeDir, mode: 0o755}, "f": {mode: 0o644, nlink: 1, first: "f", data: string(model)}}
 			df150Exact(t, s, r.Tree, r.Gen, state)
 		}
+	}
+	// Chunks that only an uncommitted map names outlive a collection.
+	body := df150Bytes(rng, 9_000_000)
+	g := df150Open(t, w, "g")
+	df175Store(t, s, map[string][]byte{"g": body})
+	cuts, _ := buildCut([32]byte{}, body, "")
+	var pieces []FileTreePiece
+	for _, p := range cuts.pieces {
+		pieces = append(pieces, FileTreePiece{SHA256: hex.EncodeToString(p.sum[:]), Length: p.n})
+	}
+	if _, err := g.MapChunks(pieces, 0); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		_, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20})
+		mustOK(t, err)
+	}
+	df150Commit(t, w)
+	back := make([]byte, len(body))
+	if n, err := g.ReadAt(back, 0); n != len(body) || !bytes.Equal(back, body) {
+		t.Fatal(n, err)
 	}
 	sum := sha256.Sum256([]byte("nowhere"))
 	rows := w.st.view.delta.n
@@ -452,6 +476,12 @@ func TestDF197Batch(t *testing.T) {
 		t.Fatal(gens)
 	}
 	mustOK(t, rd.Close())
+	if code, e, _ := df197Apply(t, c, q+"&keep=1", `{"op":"mkdir","path":"d9"}`); code != 200 {
+		t.Fatal(code, e)
+	}
+	if code, e, _ := df197Apply(t, c, q+"&create=1", good); code != 409 || e != "VolumeConflict" { // though it has no generation 1 any more
+		t.Fatal(code, e)
+	}
 	// A mount's writer is not waited for.
 	w, err := s.FileTreeOpen(id, 0)
 	mustOK(t, err)
@@ -862,7 +892,17 @@ func TestDF197MapCache(t *testing.T) {
 		mustOK(t, os.WriteFile(filepath.Join(host, fmt.Sprintf("f%03d", i)), fmt.Appendf(nil, "file %d", i), 0o644))
 	}
 	cfg := treeSyncConfig{Peer: c, Dir: host, Workers: 2, Cache: filepath.Join(t.TempDir(), "maps")}
+	mustOK(t, os.WriteFile(filepath.Join(host, "large"), df150Bytes(rand.New(rand.NewPCG(197, 41)), 600_000), 0o644))
+	mustOK(t, os.Truncate(filepath.Join(host, "large"), 900_000))
+	mustOK(t, os.Truncate(filepath.Join(host, "f001"), 1000)) // zeros after text
+	mustOK(t, os.WriteFile(filepath.Join(host, "zeros"), make([]byte, 1500), 0o644))
+	mustOK(t, os.Link(filepath.Join(host, "large"), filepath.Join(host, "again")))
+	mustOK(t, os.Symlink("f001", filepath.Join(host, "link")))
 	cfg.Tree = df197Root(t, df197Sync(t, cfg).Root).Tree
+	if own := df197Sync(t, cfg); own.Status != "unchanged" || own.Transfer.Map != 0 {
+		t.Fatalf("the map of an import is fetched: %+v", own)
+	}
+	mustOK(t, os.Remove(treeMapFile(cfg.Cache, cfg.Tree)))
 	whole := df197Sync(t, cfg).Transfer.Map
 	if again := df197Sync(t, cfg).Transfer.Map; whole < 20_000 || again != 0 {
 		t.Fatal(whole, again)
@@ -871,6 +911,20 @@ func TestDF197MapCache(t *testing.T) {
 	df197Sync(t, cfg)
 	if part := df197Sync(t, cfg).Transfer.Map; part == 0 || part > whole/4 {
 		t.Fatal(part, whole)
+	}
+	// Zeros in the middle of a file, written and as a hole.
+	for i, zero := range []func(f *os.File) error{
+		func(f *os.File) error { _, err := f.WriteAt(make([]byte, 200_000), 100_000); return err },
+		func(f *os.File) error { return syscall.Fallocate(int(f.Fd()), 3, 360_448, 200_704) },
+	} {
+		f, err := os.OpenFile(filepath.Join(host, "large"), os.O_RDWR, 0)
+		mustOK(t, err)
+		mustOK(t, errors.Join(zero(f), f.Close()))
+		r := df197Root(t, df197Sync(t, cfg).Root)
+		df150Exact(t, s, r.Tree, r.Generation, df150Host(t, host))
+		if i == 1 && r.Generation != 4 {
+			t.Fatal(r)
+		}
 	}
 	path := treeMapFile(cfg.Cache, cfg.Tree)
 	fi, err := os.Stat(path)

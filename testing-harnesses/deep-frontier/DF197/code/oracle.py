@@ -46,7 +46,7 @@ class Server:
         except OSError:
             pass
         self.p = subprocess.Popen([exe, "serve", "-store", root, "-addr", "127.0.0.1:%d" % PORT, "-access-key", AK, "-secret-key", SK, "-region", "us-east-1",
-                                   "-maintenance-interval", "1s"], stdout=open(root + ".log", "a"), stderr=subprocess.STDOUT)
+                                   "-maintenance", "all", "-maintenance-interval", "100ms"], stdout=open(root + ".log", "a"), stderr=subprocess.STDOUT)
         while True:
             try:
                 socket.create_connection(("127.0.0.1", PORT)).close()
@@ -323,6 +323,7 @@ def main():
     atexit.register(lambda: srv.p.kill())
     stats = dict(batches=0, committed=0, refused=0, kills=0, lost=0, lost_done=0, checked=0, missing=0)
     trees = {}  # id -> [generation, model]
+    passes = {}  # of maintenance, by server process: as last seen
     old = []    # (id, generation, state) to be read again at the end
     end = time.time() + seconds
 
@@ -408,6 +409,7 @@ def main():
                     again()
             assert not d, (t, gen, d, lines)
             stats["checked"] += 1
+            passes[srv.p.pid] = json.loads(steady("GET", "/_zeros3/v1/maintenance")[1])["passes"]
             if len(old) < 150:
                 old.append((t, gen, state))
     kill_ok.clear()
@@ -421,7 +423,7 @@ def main():
     srv.p.wait()
     r = subprocess.run([exe, "verify", "-store", root, "-deep"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
-    print("seed", seed, json.dumps(stats), "older generations read again:", len(old), "verify -deep clean")
+    print("seed", seed, json.dumps(stats), "older generations read again:", len(old), "verify -deep clean; maintenance passes seen:", sum(passes.values()))
 
 
 main()
