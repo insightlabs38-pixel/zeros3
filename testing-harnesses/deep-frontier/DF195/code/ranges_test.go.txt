@@ -1,0 +1,80 @@
+//go:build df168lab
+
+package main
+
+import (
+	"container/list"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Ranges of a kept store, CPU-bound, one core: "cold" with every cache of the process empty, "warm" with the packs' reference pages kept, "turn" with all caches.
+func TestDF195Ranges(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	debug.SetGCPercent(400)
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		if lm.man.TotalLength > 0 {
+			lms = append(lms, lm)
+		}
+		return nil
+	}))
+	slices.SortFunc(lms, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	for _, mode := range []string{"cold", "refs", "turn"} {
+		for _, n := range []int64{4 << 10, 1 << 20, 1 << 40} {
+			r := rand.New(rand.NewPCG(1, 195))
+			var us []float64
+			var sum float64
+			reps := 1000
+			if n > 4<<10 {
+				reps = 200
+			}
+			for range reps {
+				m := lms[r.IntN(len(lms))].man
+				k := min(n, m.TotalLength)
+				off := r.Int64N(m.TotalLength - k + 1)
+				if mode != "turn" {
+					s.purgeReadCaches()
+				}
+				if mode == "cold" {
+					c := &refPageCache
+					c.mu.Lock()
+					c.m, c.n = map[refPageKey]*list.Element{}, 0
+					c.lru.Init()
+					c.mu.Unlock()
+				}
+				t0 := time.Now()
+				rd := s.openObjectReader(m, byteRange{off, off + k - 1})
+				for {
+					if _, err := rd.next(); err == io.EOF {
+						break
+					} else {
+						mustOK(t, err)
+					}
+				}
+				rd.close()
+				d := float64(time.Since(t0).Nanoseconds()) / 1e3
+				us, sum = append(us, d), sum+d
+			}
+			slices.Sort(us)
+			fmt.Printf("READ %-9s %-9s %s %8d KiB p50 %6.0f p99 %6.0f mean %6.0f us\n", labEnv("LAB_MIX", "?"), labEnv("LAB_ARM", "?"), mode, min(n>>10, 9999999), us[len(us)/2], us[len(us)*99/100], sum/float64(len(us)))
+		}
+	}
+}

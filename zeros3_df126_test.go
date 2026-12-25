@@ -315,6 +315,8 @@ func TestDF126LooseProbeMemo(t *testing.T) {
 	g1CDCSpecific(t, "layout")
 	defer func(n int) { looseProbeFiles = n }(looseProbeFiles)
 	looseProbeFiles = 300
+	defer func(v bool) { maintPackOpaqueOn = v }(maintPackOpaqueOn)
+	maintPackOpaqueOn = false                                                              // counts probes; what does not compress is packed for another reason (TestDF195OpaqueLoosePacked)
 	dir, s, want, texts := df126Loose(t, 400, 12000, func(i int) bool { return i%5 == 0 }) // one chunk each
 	defer s.Close()
 	df101Age(t, dir, 1000*time.Hour)

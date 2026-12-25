@@ -23,6 +23,7 @@ import (
 // looked at once, packs are trimmed (DF168), and the file system gets back what the deleted contents took. Marks by the graph equal scans that expand every
 // list, the locator finds what the packs hold and nothing they lost, throughout, and every byte is compared with what was written.
 func TestDF171GroupLifecycle(t *testing.T) {
+	planEveryFamily(t)
 	g1CDCSpecific(t, "layout")
 	useProductionLayout(t)
 	df21Resident(t, 1000) // the rest of the locator is in runs (DF169)

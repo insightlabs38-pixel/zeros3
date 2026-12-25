@@ -19,6 +19,7 @@ import (
 // are rewritten for what they held back, a family to a pack; what a peer imports is proven there; and in the end nothing is left to do.
 // Without any of the shared forms the same store is exact too, and larger.
 func TestDF155GroupLifecycle(t *testing.T) {
+	planEveryFamily(t)
 	g1CDCSpecific(t, "layout")
 	hsSmall(t)
 	log.SetOutput(io.Discard)

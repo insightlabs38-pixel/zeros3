@@ -204,6 +204,7 @@ func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSche
 // key reads back its last acknowledged version, deep verify passes, and a
 // restart re-checks the whole store once without changing anything.
 func TestDF27OnlineOptimizeChurn(t *testing.T) {
+	planEveryFamily(t)
 	g1CDCSpecific(t, "hook") // DF39: the hook publishes a body record at every commit, racing the serving optimizer's transitions of the same content (stale generation, depth refusals); production has no commit-time publisher
 	dir := t.TempDir()
 	s, q := df27Store(t, dir, 30*time.Millisecond, 150*time.Millisecond, 8<<20)
@@ -342,6 +343,7 @@ func TestDF27OnlineOptimizeChurn(t *testing.T) {
 // TestDF27ShutdownDuringSlice cancels a slice mid-flight: the runner stops
 // promptly, the store verifies, and the next start converges.
 func TestDF27ShutdownDuringSlice(t *testing.T) {
+	planEveryFamily(t)
 	dir := t.TempDir()
 	s, q := df27Store(t, dir, time.Hour, 0, 0)
 	mustOK(t, s.CreateBucket("b"))

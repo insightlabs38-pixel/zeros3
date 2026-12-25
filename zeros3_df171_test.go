@@ -138,6 +138,7 @@ func (l *df171Lab) check() {
 // retirements in two stores, one of which offers blocks to every family in every slice; every record is the same after each step, and the
 // other store reports settled families. A family that changes is planned again.
 func TestDF171SettledFamilies(t *testing.T) {
+	planEveryFamily(t)
 	pol := defaultServeOptimizePolicy()
 	a := newDF171(t, pol)
 	pol.noFamilyMemo = true
@@ -219,6 +220,7 @@ func TestDF171SettledFamilies(t *testing.T) {
 // TestDF171Resume: a restart continues with exactly the families that were pending or that the journal names after the last save, be
 // it a clean stop or a crash; a settled store has nothing to do, and what a crash left is planned like it would have been.
 func TestDF171Resume(t *testing.T) {
+	planEveryFamily(t)
 	l := newDF171(t, defaultServeOptimizePolicy())
 	if fams, whole := l.pending(); !whole || len(fams) != 0 {
 		t.Fatal("a new store is not due as a whole")
