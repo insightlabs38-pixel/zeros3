@@ -986,10 +986,18 @@ func TestDF156LooseAndBodies(t *testing.T) {
 	if len(loose) == 0 { // retired onto bodies
 		return
 	}
+	// Since DF201 the generation gives a chunk it has its bytes back; one written after it stops the next generation, as ever.
 	b := df141Read(t, loose[0])
 	df141Overwrite(t, loose[0], 0, []byte{^b[0]})
+	if rep := df156Sync(t, root); rep.Meta.Published || rep.Meta.Seq != 1 || len(rep.Bad) != 0 || rep.Mended == nil || len(rep.Mended.Mended) != 1 || !bytes.Equal(df141Read(t, loose[0]), b) {
+		t.Fatalf("a damaged loose chunk that the generation has: %+v %+v", rep, rep.Mended)
+	}
+	exact()
 	s, err = OpenStore(root)
 	mustOK(t, err)
+	sum, err := s.casWrite(df156Noise(77, 30_000))
+	mustOK(t, err)
+	df141Overwrite(t, s.chunkPath(sum), 5, []byte("damaged"))
 	rep, err := s.protectSync(context.Background(), 0, nil, nil)
 	mustOK(t, err)
 	mustOK(t, s.Close())

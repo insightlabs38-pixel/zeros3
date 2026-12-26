@@ -25843,8 +25843,15 @@ func (s *Store) recoverSegments() error {
 			}
 			continue
 		case sc.badHdr || len(sc.entries) == 0:
-			// never used by an acknowledged operation (creation interrupted, or nothing durable)
-			if err := os.Remove(path); err != nil {
+			// never used by an acknowledged operation (creation interrupted, or nothing durable), or damaged at its start: bytes are kept as a
+			// torn tail is
+			if sc.size > packHeaderSize {
+				trimQuarantine(filepath.Join(s.root, "tmp"), 15)
+				err = os.Rename(path, filepath.Join(s.root, "tmp", fmt.Sprintf("seg-torn-%016x-0", seq)))
+			} else {
+				err = os.Remove(path)
+			}
+			if err != nil {
 				return err
 			}
 			if err := syncDir(dir); err != nil {
@@ -190734,17 +190741,24 @@ func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) 
 		vr, err := s.Verify(false)
 		return errors.Join(err, s.Close()) == nil && vr.OK()
 	}
-	roots := rep.Mend.Restored
+	first := rep.Mend.put
 	more, err := mendStore(root, o.Domains, mendOptions{apply: true, payload: true, missing: o.Missing})
 	if err != nil {
 		return err
 	}
-	rep.Mend.Restored = slices.Concat(roots, more.Restored)
+	rep.Mend.put, rep.Mend.Restored = slices.Concat(first, more.put), nil
+	defer func() {
+		for _, rel := range rep.Mend.put {
+			rep.Mend.list(&rep.Mend.Restored, rel)
+		}
+	}()
 	if whole() {
 		return nil
 	}
-	for _, rel := range slices.Backward(roots) {
-		if top, _, _ := strings.Cut(rel, "/"); top != "snapshots" && top != volumesDir && top != fileTreesDir {
+	for _, rel := range slices.Backward(slices.Clone(rep.Mend.put)) {
+		top, _, _ := strings.Cut(rel, "/")
+		isRoot := top == "snapshots" || top == volumesDir || top == fileTreesDir
+		if !isRoot && !slices.Contains(more.put, rel) {
 			continue
 		}
 		if err := os.Remove(filepath.Join(root, rel)); err != nil {
@@ -190753,8 +190767,10 @@ func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) 
 		if err := syncDir(filepath.Dir(filepath.Join(root, rel))); err != nil {
 			return err
 		}
-		rep.Mend.Restored = slices.DeleteFunc(rep.Mend.Restored, func(x string) bool { return x == rel })
-		rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
+		rep.Mend.put = slices.DeleteFunc(rep.Mend.put, func(x string) bool { return x == rel })
+		if isRoot {
+			rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
+		}
 	}
 	return nil
 }
@@ -190785,7 +190801,7 @@ func protectRepairWith(ctx context.Context, root string, only map[string]bool, o
 		return rep, vr, err
 	}
 	vr, err = s.Verify(true)
-	if err == nil && !vr.OK() && rep.Mend != nil && len(rep.Mend.gone)+len(rep.Mend.Restored) > 0 {
+	if err == nil && !vr.OK() && rep.Mend != nil && len(rep.Mend.gone)+len(rep.Mend.put) > 0 {
 		if err := s.Close(); err != nil {
 			return rep, vr, err
 		}
@@ -190855,6 +190871,9 @@ func protectStatus(root string) (st protStatus, err error) {
 	defer p.close()
 	st.K, st.M, st.Domains, st.MissingDomains = cfg.K, cfg.M, len(cfg.Domains), p.missing
 	st.Limits = "everything under outside_bytes: use a managed backup or a peer for it"
+	if cfg.local() && !cfg.generations() {
+		st.Limits += "; `protect init` again keeps a copy of these files beside the store, against damage"
+	}
 	st.Mode, st.Owner = "local", true
 	declared := false
 	st.Class = fmt.Sprintf("damaged regions of a covered pack: any %d columns per %d KiB row, any contiguous %d KiB; not the loss of the device", cfg.M, cfg.Slice>>10, (int64(cfg.M)*cfg.Column-cfg.Slice)>>10)
@@ -190897,6 +190916,15 @@ func protectStatus(root string) (st protStatus, err error) {
 		}
 		if len(st.SharedDevice) > 0 {
 			st.Class += ", as long as they fail one by one: some share a device"
+		}
+	} else if cfg.generations() {
+		st.Class += "; and damage to the files outside packs that metadata_generation has (section 16j3)"
+		if st.Metadata, err = protectMetaStatus(root, p); err != nil {
+			return st, err
+		}
+		st.Limits = "what changed outside packs after metadata_generation, and the loss of this device: use domains, a managed backup or a peer for it"
+		if st.Metadata.Seq == 0 {
+			st.Limits = "everything under outside_bytes until `protect sync` or a maintenance pass publishes a metadata generation; and the loss of this device"
 		}
 	}
 	sets, err := scanProtSets(p)
@@ -193206,6 +193234,7 @@ const (
 	protFormatTwin = "FORMAT.json" // in the protect directory
 	mendListMax    = 64            // names a report lists of one kind
 
+	hookFormatTwin      = "format-twin-written"
 	hookMendBeforeWrite = "mend-before-write"
 	hookMendWritten     = "mend-written" // after each piece
 )
@@ -193232,6 +193261,7 @@ func writeFormatFile(root string, data []byte) error {
 			return err
 		}
 	}
+	fireTestHook(hookFormatTwin)
 	return writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data)
 }
 
@@ -193616,7 +193646,8 @@ type mendOptions struct {
 	missing bool                  // put back roots that are gone
 	payload bool                  // and content that is gone (the live closure lacks something)
 	only    func(rel string) bool // nil: every covered file
-	live    *Store                // the store is open in this process, and its caller keeps maintenance out
+	live    *Store                // the store is open in this process; to apply, its caller keeps maintenance out
+	pace    func() error          // nil, or run between files
 }
 
 type mendReport struct {
@@ -193633,6 +193664,8 @@ type mendReport struct {
 	Restored []string `json:"put_back,omitempty"`
 	Micros   int64    `json:"us"`
 	gone     []string // absent files that hold content
+	put      []string // all of Restored
+	broken   []string // paths of Damaged, all of them
 }
 
 func (rep *mendReport) list(to *[]string, s string) {
@@ -193641,6 +193674,12 @@ func (rep *mendReport) list(to *[]string, s string) {
 	} else if len(*to) == mendListMax {
 		*to = append(*to, "and more")
 	}
+}
+
+// damaged records a damaged file.
+func (rep *mendReport) damaged(rel, why string) {
+	rep.broken = append(rep.broken, rel)
+	rep.list(&rep.Damaged, rel+": "+why)
 }
 
 type mender struct {
@@ -193678,6 +193717,11 @@ func mendRun(root string, p *protPlaces, opt mendOptions) (*mendReport, error) {
 		}
 		if err := m.file(e); err != nil {
 			return rep, err
+		}
+		if opt.pace != nil {
+			if err := opt.pace(); err != nil {
+				return rep, err
+			}
 		}
 	}
 	return rep, nil
@@ -193718,11 +193762,11 @@ func (m *mender) format() error {
 	switch {
 	case twin == nil && why == nil:
 	case twin == nil:
-		m.rep.list(&m.rep.Damaged, "FORMAT.json: "+why.Error())
+		m.rep.damaged("FORMAT.json", why.Error())
 		m.rep.list(&m.rep.Unrepaired, "FORMAT.json: its copy is damaged or was never written")
 	case why == nil && formatAgrees(live, twin):
 	default:
-		m.rep.list(&m.rep.Damaged, "FORMAT.json: "+cmp.Or(why, errors.New("it differs from its copy")).Error())
+		m.rep.damaged("FORMAT.json", cmp.Or(why, errors.New("it differs from its copy")).Error())
 		if m.opt.apply {
 			if err := writeFileDurable(filepath.Join(m.root, "tmp"), path, twin); err != nil {
 				return err
@@ -193827,7 +193871,10 @@ func (m *mender) file(e *protMetaEnt) error {
 	if e.path == tierPolicyFileName && errors.Is(why, errMendUnknown) {
 		return nil // replaced at will, and still readable
 	}
-	m.rep.list(&m.rep.Damaged, e.path+": "+map[bool]string{true: "it never changes, and differs from the generation's", false: why.Error()}[errors.Is(why, errMendUnknown)])
+	if errors.Is(why, errMendUnknown) {
+		why = errors.New("it never changes, and differs from the generation's")
+	}
+	m.rep.damaged(e.path, why.Error())
 	if fi, err := f.Stat(); mendMayDiffer(e.path) && (err != nil || protStatEnt(e.path, fi).ino != e.ino) {
 		m.rep.list(&m.rep.Unrepaired, e.path+": it was replaced since the generation")
 		return nil
@@ -193865,9 +193912,10 @@ func (m *mender) write(e *protMetaEnt, f *os.File, v *mendView) error {
 			}
 			fireTestHook(hookMendWritten)
 		}
+		grows := mendGrows(e.path) || e.path == "journal/visibility.log" // and may have grown since it was judged
 		if fi, err := f.Stat(); err != nil {
 			return err
-		} else if fi.Size() > v.size {
+		} else if fi.Size() > v.size && !grows {
 			if err := f.Truncate(v.size); err != nil {
 				return err
 			}
@@ -193877,6 +193925,9 @@ func (m *mender) write(e *protMetaEnt, f *os.File, v *mendView) error {
 		}
 		if left, err := m.compare(f, v.size, e, firstOff(v.patch)); err != nil || len(left) > 0 {
 			return cmp.Or(err, fmt.Errorf("mending %s: what was written does not read back", e.path))
+		}
+		if v.size == e.size && !grows { // the same file again, also to the next generation
+			os.Chtimes(path, time.Unix(0, e.mtime), time.Unix(0, e.mtime))
 		}
 		m.rep.list(&m.rep.Mended, e.path)
 		m.rep.MendedBytes += n
@@ -193900,6 +193951,7 @@ func (m *mender) write(e *protMetaEnt, f *os.File, v *mendView) error {
 	if err := os.Link(tmp.Name(), path); err != nil { // never over a file that came meanwhile
 		return err
 	}
+	m.rep.put = append(m.rep.put, e.path)
 	m.rep.list(&m.rep.Restored, e.path)
 	m.rep.MendedBytes += n
 	return errors.Join(syncDir(filepath.Dir(path)), syncDir(filepath.Dir(filepath.Dir(path))))
@@ -193976,7 +194028,7 @@ func (m *mender) journal() error {
 		return nil
 	}
 	unrepaired := func(rel string, err error) error {
-		m.rep.list(&m.rep.Damaged, rel+": "+err.Error())
+		m.rep.damaged(rel, err.Error())
 		m.rep.list(&m.rep.Unrepaired, rel+": the generation does not bring it back")
 		return nil
 	}
@@ -194074,7 +194126,7 @@ func (m *mender) journal() error {
 			if _, err := io.Copy(h, io.NewSectionReader(v, 0, v.size)); err != nil || !bytes.Equal(h.Sum(nil), meta.SHA[:]) {
 				return unrepaired(rel, why)
 			}
-			m.rep.list(&m.rep.Damaged, rel+": "+why.Error())
+			m.rep.damaged(rel, why.Error())
 		}
 	}
 	grouped := false
@@ -194117,7 +194169,7 @@ func (m *mender) journal() error {
 			}
 		}
 		if dv != nil {
-			m.rep.list(&m.rep.Damaged, descRel+": "+derr.Error())
+			m.rep.damaged(descRel, derr.Error())
 			df, _, err := m.open(descRel)
 			if err != nil {
 				return err
@@ -194158,7 +194210,7 @@ func (m *mender) journal() error {
 			return unrepaired(raw, fmt.Errorf("%s; without its ack watermark nothing tells what followed", live.Damage.Detail))
 		}
 	}
-	m.rep.list(&m.rep.Damaged, raw+": "+live.Damage.Detail)
+	m.rep.damaged(raw, live.Damage.Detail)
 	if err := fix(); err != nil {
 		return err
 	}
@@ -194219,7 +194271,7 @@ func mendForOpen(root string, cause error) bool {
 		top, _, _ := strings.Cut(rel, "/")
 		return top == "FORMAT.json" || top == "journal" || top == segDirName || top == "tiers"
 	}})
-	if rep == nil || len(rep.Mended)+len(rep.Restored) == 0 {
+	if rep == nil || len(rep.Mended)+len(rep.put) == 0 {
 		return false
 	}
 	log.Printf("zeros3: the store did not open (%v): mended from metadata generation %d of %s: %s", cause, rep.Seq, rep.Created,
@@ -194274,25 +194326,42 @@ func (h *healer) mendDue(force bool) {
 // mend checks the covered files, and mends what is damaged with maintenance kept out.
 func (h *healer) mend() {
 	s := h.s
-	look := func(apply bool) (rep *mendReport, chk *protMetaCheck, err error) {
+	look := func(only func(string) bool, apply bool) (rep *mendReport, chk *protMetaCheck, err error) {
 		p, err := openProtPlaces(s.root, h.cfg, false)
 		if err != nil {
 			return nil, nil, err
 		}
 		defer p.close()
-		if rep, err = s.mendFrom(p, mendOptions{apply: apply, live: s}); err == nil && !apply {
+		if rep, err = s.mendFrom(p, mendOptions{apply: apply, live: s, only: only, pace: s.pacer(h.ctx, healDutyCheck)}); err == nil && !apply {
 			chk, err = protectMetaCheck(p)
 		}
 		return rep, chk, err
 	}
-	rep, chk, err := look(false)
-	if err != nil || len(rep.Damaged) > 0 { // a pass may have replaced the generation meanwhile
+	rep, chk, err := look(nil, false)
+	if h.ctx.Err() != nil {
+		return
+	}
+	if err != nil || len(rep.broken) > 0 { // a pass may have replaced the generation meanwhile
+		var only func(rel string) bool
+		if err == nil {
+			broken := map[string]bool{}
+			for _, rel := range rep.broken {
+				broken[rel] = true
+				broken["journal/visibility.log"] = broken["journal/visibility.log"] || strings.HasPrefix(rel, "journal/") // judged together
+			}
+			only = func(rel string) bool { return broken[rel] }
+		}
 		done := h.exclude()
 		var again *mendReport
-		if again, _, err = look(true); err == nil {
-			rep = again
-		}
+		again, _, err = look(only, true)
 		done()
+		if h.ctx.Err() != nil {
+			return
+		}
+		if err == nil && only != nil {
+			again.Files, again.Bytes = rep.Files, rep.Bytes
+		}
+		rep = again
 	}
 	if chk != nil && len(chk.Damaged)+len(chk.Unavailable) > 0 {
 		done := h.exclude()
