@@ -5,3 +5,9 @@ Own slice on the pin (before the merges):
 - Race detector: TestDF211{Race,Server,Lifecycle}: pass, no report.
 - Neighbours whose code changed (needs of volumes and trees in order, changes between volumes, captures, container of archives, transfers):
   TestDF{148,158,163,176,179,181,187,191,205,206,207}* with the seven above, 109 tests: 109 pass in normal, 109 in retire-all, 165 s side by side.
+
+After the merges:
+- With DF209: TestDF{209,211}*, TestDF207Diff, TestDF176Changes: 25 pass in each mode. With DF208: TestDF{208,211,207,204}*, TestDF206Roots, TestDF150Graph*: 46 in each mode.
+- All: TestDF{208,210,211,45,204}*, TestDF172Compose*, TestDF206Roots: 54 pass in each mode. Builds for darwin/arm64 and freebsd/amd64.
+- code/cli.sh: raw/cli.txt. Planted defects: raw/defects.txt.
+- costs: t1run -mode normal -fresh -tests <the group's 52 new names> -add-costs: 52 pass, 52 entries added, no entry changed.
