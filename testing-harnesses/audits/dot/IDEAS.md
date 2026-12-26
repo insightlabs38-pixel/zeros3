@@ -6115,3 +6115,5 @@ Full logs: backlog-resolution/reference-group-df211-1644/RESULTS.md. Ten PASS, o
 - 1865 MA70 content-keyed fixed 8KiB sampled bitmap cardinality screen on exact1852 four inputs: estimate 8.871M/8.906M gzip,2.391M/2.390M source zip,210754/212921 repeated zip,2.087M/2.102M mixed. 23–51ms standalone screen, no direct native gain claim; conservative <=1/4 nominal threshold maps repeated to~263K hint versus4.2M, keeps other shapes. Candidate native qualification separate.
 
 - 1866 MA70 independent native gf2IndexSource capacity hint conditional on fixed sampled key-cardinality, <=1/4 estimated density and min1M slots, exact old endpoints and producer output unchanged; four real-source panels ready. Not accepted.
+
+- **1845 ACCEPTED independent #383** typed immutable graph inventory (volume/tree/catalog) exact native distinct and collision controls roots3→5→4, type-specific known/removals/history, deep. Normal/race/producer/replay all0 finalc006707fd1542bb65bdb9648a985f21d6be04332 SHA785c8573e05db7e22ad265c6f9b83e64ca739c3946b9c04522ec654870223df0. No root format/path/reader or ancestry change.
