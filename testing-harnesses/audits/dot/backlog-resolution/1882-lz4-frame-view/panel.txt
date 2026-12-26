@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeLZ4FrameView1882
+    regression_test.go:63: source-indep pair=0 arm=0 CPU-wall=103.534295ms alloc=218574016
+    regression_test.go:63: source-indep pair=0 arm=1 CPU-wall=92.148158ms alloc=198175784
+    regression_test.go:63: source-indep pair=1 arm=1 CPU-wall=114.814057ms alloc=198323656
+    regression_test.go:63: source-indep pair=1 arm=0 CPU-wall=106.7981ms alloc=218500304
+    regression_test.go:63: zstd-indep pair=0 arm=0 CPU-wall=16.765537ms alloc=15474456
+    regression_test.go:63: zstd-indep pair=0 arm=1 CPU-wall=1.148825ms alloc=5562120
+    regression_test.go:63: zstd-indep pair=1 arm=1 CPU-wall=1.03947ms alloc=5562120
+    regression_test.go:63: zstd-indep pair=1 arm=0 CPU-wall=2.381006ms alloc=15474440
+    regression_test.go:63: tar-indep pair=0 arm=0 CPU-wall=195.160446ms alloc=80502816
+    regression_test.go:63: tar-indep pair=0 arm=1 CPU-wall=216.947772ms alloc=69573848
+    regression_test.go:63: tar-indep pair=1 arm=1 CPU-wall=226.294869ms alloc=70188264
+    regression_test.go:63: tar-indep pair=1 arm=0 CPU-wall=226.252667ms alloc=81117216
+    regression_test.go:63: tar-linked pair=0 arm=0 CPU-wall=14.296323ms alloc=29116560
+    regression_test.go:63: tar-linked pair=0 arm=1 CPU-wall=13.198079ms alloc=24430736
+    regression_test.go:63: tar-linked pair=1 arm=1 CPU-wall=12.810454ms alloc=24430736
+    regression_test.go:63: tar-linked pair=1 arm=0 CPU-wall=14.025088ms alloc=29116560
+    regression_test.go:63: source-linked pair=0 arm=0 CPU-wall=158.736884ms alloc=45386848
+    regression_test.go:63: source-linked pair=0 arm=1 CPU-wall=144.856028ms alloc=40701024
+    regression_test.go:63: source-linked pair=1 arm=1 CPU-wall=136.488641ms alloc=40701024
+    regression_test.go:63: source-linked pair=1 arm=0 CPU-wall=571.424306ms alloc=45386848
+--- PASS: TestBacklogNativeLZ4FrameView1882 (10.91s)
+PASS
