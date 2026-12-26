@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativePortableSnapshotDigest1727
+    regression_test.go:224: digest1727 count=512 mode=stock sample=0 bytes=133765 elapsed_ns=419925 total_alloc=401072 mallocs=3663
+    regression_test.go:224: digest1727 count=512 mode=stock sample=1 bytes=133765 elapsed_ns=472394 total_alloc=400744 mallocs=3660
+    regression_test.go:224: digest1727 count=512 mode=stock sample=2 bytes=133765 elapsed_ns=660878 total_alloc=401192 mallocs=3663
+    regression_test.go:224: digest1727 count=512 mode=two-pass sample=0 bytes=133765 elapsed_ns=506004 total_alloc=161608 mallocs=3208
+    regression_test.go:224: digest1727 count=512 mode=two-pass sample=1 bytes=133765 elapsed_ns=506795 total_alloc=161608 mallocs=3208
+    regression_test.go:224: digest1727 count=512 mode=two-pass sample=2 bytes=133765 elapsed_ns=468788 total_alloc=161224 mallocs=3206
+    regression_test.go:224: digest1727 count=512 mode=spool sample=0 bytes=133765 elapsed_ns=539875 total_alloc=179888 mallocs=1620
+    regression_test.go:224: digest1727 count=512 mode=spool sample=1 bytes=133765 elapsed_ns=503951 total_alloc=179904 mallocs=1620
+    regression_test.go:224: digest1727 count=512 mode=spool sample=2 bytes=133765 elapsed_ns=585614 total_alloc=179904 mallocs=1620
+    regression_test.go:224: digest1727 count=8192 mode=stock sample=0 bytes=2137014 elapsed_ns=9753931 total_alloc=6282376 mallocs=58167
+    regression_test.go:224: digest1727 count=8192 mode=stock sample=1 bytes=2137014 elapsed_ns=12238568 total_alloc=6282344 mallocs=58166
+    regression_test.go:224: digest1727 count=8192 mode=stock sample=2 bytes=2137014 elapsed_ns=10823431 total_alloc=6282344 mallocs=58166
+    regression_test.go:224: digest1727 count=8192 mode=two-pass sample=0 bytes=2137014 elapsed_ns=16038877 total_alloc=2536008 mallocs=50776
+    regression_test.go:224: digest1727 count=8192 mode=two-pass sample=1 bytes=2137014 elapsed_ns=11688387 total_alloc=2535624 mallocs=50774
+    regression_test.go:224: digest1727 count=8192 mode=two-pass sample=2 bytes=2137014 elapsed_ns=10807642 total_alloc=2535624 mallocs=50774
+    regression_test.go:224: digest1727 count=8192 mode=spool sample=0 bytes=2137014 elapsed_ns=8015705 total_alloc=1367104 mallocs=25404
+    regression_test.go:224: digest1727 count=8192 mode=spool sample=1 bytes=2137014 elapsed_ns=5917998 total_alloc=1366704 mallocs=25402
+    regression_test.go:224: digest1727 count=8192 mode=spool sample=2 bytes=2137014 elapsed_ns=6746930 total_alloc=1366720 mallocs=25402
+    regression_test.go:224: digest1727 count=32768 mode=stock sample=0 bytes=8547393 elapsed_ns=47269601 total_alloc=25105848 mallocs=232579
+    regression_test.go:224: digest1727 count=32768 mode=stock sample=1 bytes=8547393 elapsed_ns=35127749 total_alloc=25105464 mallocs=232577
+    regression_test.go:224: digest1727 count=32768 mode=stock sample=2 bytes=8547393 elapsed_ns=37509315 total_alloc=25105464 mallocs=232577
+    regression_test.go:224: digest1727 count=32768 mode=two-pass sample=0 bytes=8547393 elapsed_ns=36564239 total_alloc=10133992 mallocs=202990
+    regression_test.go:224: digest1727 count=32768 mode=two-pass sample=1 bytes=8547393 elapsed_ns=35593172 total_alloc=10133608 mallocs=202988
+    regression_test.go:224: digest1727 count=32768 mode=two-pass sample=2 bytes=8547393 elapsed_ns=60720159 total_alloc=10133608 mallocs=202988
+    regression_test.go:224: digest1727 count=32768 mode=spool sample=0 bytes=8547393 elapsed_ns=29573000 total_alloc=5166096 mallocs=101511
+    regression_test.go:224: digest1727 count=32768 mode=spool sample=1 bytes=8547393 elapsed_ns=28283709 total_alloc=5165712 mallocs=101509
+    regression_test.go:224: digest1727 count=32768 mode=spool sample=2 bytes=8547393 elapsed_ns=27981117 total_alloc=5165696 mallocs=101509
+--- PASS: TestBacklogNativePortableSnapshotDigest1727 (3.99s)
+PASS
