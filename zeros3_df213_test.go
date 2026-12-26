@@ -482,6 +482,46 @@ func TestDF213Bounds(t *testing.T) {
 		}
 	}
 
+	// A time with a zone against one without may be meant in any zone, one of the same kind may not.
+	for _, x := range []struct {
+		zone  int8
+		where string
+		may   bool
+	}{{0, "x = '2024-01-01 13:00:00Z'", true}, {0, "x = '2024-01-02 13:00:00Z'", false}, {0, "x = '2024-01-01 13:00:00'", false}, {0, "x = '2024-01-01'", true}, {1, "x > '2024-01-01 11:00:00'", true},
+		{1, "x < '2023-12-31 12:00:00'", true}, {1, "x > '2024-01-01 11:00:00+00:00'", false}, {1, "x = '2024-01-01 02:00:00+02'", true}, {-1, "x = '2024-01-01 13:00:00Z'", true}, {-1, "x = '2024-01-01 13:00:00'", true}} {
+		ty := selType{phys: repPQTInt64, class: 'i', time: true, scale: pow10(6), zone: x.zone}
+		n := selMust(selParse(x.where))
+		k := keyInt(1704067200e6)
+		if r, ok := ty.bind(n.lo, n.hi); !ok || (&colFacts{class: 'i', n: 1, iv: []selIv{{k, k}}}).may(&r) != x.may {
+			t.Errorf("%+v: %v", x, !x.may)
+		}
+	}
+
+	// A dictionary may have what no row has.
+	long := selType{phys: repPQTInt64, class: 'i'}
+	dict := &tcFields{}
+	dict.set(1, tcI32, int64(3))
+	dict.set(2, tcI32, int64(repPQEncPlain))
+	h := &tcFields{}
+	h.set(1, tcI32, int64(repPQPageDict))
+	h.set(2, tcI32, int64(24))
+	h.set(3, tcI32, int64(24))
+	h.set(7, tcStruct, dict)
+	b = tcAppendFields(nil, h)
+	for _, v := range []uint64{5, 900, 7} {
+		b = le.AppendUint64(b, v)
+	}
+	idx := []byte{2, 3, 0b1000} // two bits each, one group: 0, 2, 0 ...
+	b = append(append(b, df213Header(8, len(idx)+1, repPQEncRLEDict)...), append(idx, 0)...)
+	f, err = pqChunkFacts(bufio.NewReader(bytes.NewReader(b)), int64(len(b)), 0, 8, &long, true)
+	mustOK(t, err)
+	for where, may := range map[string]bool{"x > 7": false, "x = 900": false, "x = 5": true, "x = 7": true, "x = 6": false} {
+		n := selMust(selParse(where))
+		if r, _ := long.bind(n.lo, n.hi); f.may(&r) != may {
+			t.Errorf("%s: %v (%v)", where, !may, f.iv)
+		}
+	}
+
 	// Strings, with long ones that are cut.
 	bt := selType{phys: repPQTByteArr, class: 'b'}
 	excluded = 0
@@ -743,9 +783,9 @@ func TestDF213Schemas(t *testing.T) {
 	}
 	// A column that the path names, too: readers differ in what they take.
 	df213Put(t, s, "lake", "both/", map[string][]byte{"PULocationID=9999/x": a})
-	for where, kept := range map[string]int{"PULocationID = 9999": 5, "PULocationID = 74": 5, "PULocationID = 9999 AND fare_amount > 1000000": 0} {
+	for where, kept := range map[string]int{"PULocationID = 9999": 5, "PULocationID = 74": 5, "PULocationID = 9999 AND fare_amount > 1000000": 0, "PULocationID = 9998": 0, "PULocationID > 300": 5, "PULocationID > 9999": 0, "PULocationID IS NULL": 0} {
 		v := df213Open(t, s, "lake", "both", TableSelect{Where: where})
-		if r := v.Members[0].Selected; r.GroupsKept != kept || kept > 0 && r.Unjudged != 5 {
+		if r := v.Members[0].Selected; r.GroupsKept != kept || r.Unjudged != 0 {
 			t.Errorf("%s: %+v", where, r)
 		}
 		mustOK(t, s.ViewEnd(v.View, nil))
@@ -948,20 +988,21 @@ func TestDF213FactsKept(t *testing.T) {
 	// What is used stays when the files change places.
 	factsLogMax = 12 << 10
 	turns, last := 0, s.facts.gen[0].f
-	for i, col := range []string{"VendorID", "fare_amount", "trip_distance", "payment_type", "store_and_fwd_flag", "ehail_fee", "lpep_pickup_datetime"} {
-		for j, dir := range []string{"new", "old"} {
+	for i, col := range []string{"VendorID", "fare_amount", "trip_distance", "payment_type", "store_and_fwd_flag"} {
+		for j, more := range []string{"new IS NULL", "old IS NULL", "new = '1'", "old = '1'"} {
+			dir, how, _ := strings.Cut(more, " ")
 			v := df213Open(t, s, "lake", "v1", TableSelect{Where: "PULocationID > 74"})
 			mustOK(t, s.ViewEnd(v.View, nil))
 			if r := v.Members[0].Selected; i+j > 0 && r.Decoded > 0 {
 				t.Fatalf("round %d: %+v", i, r)
 			}
-			mustOK(t, s.ViewEnd(df213Open(t, s, "lake", "all/part="+dir, TableSelect{Where: col + " IS NULL"}).View, nil))
+			mustOK(t, s.ViewEnd(df213Open(t, s, "lake", "all/part="+dir, TableSelect{Where: col + " " + how}).View, nil))
 			if g := s.facts.gen[0].f; g != last {
 				turns, last = turns+1, g
 			}
 		}
 	}
-	if turns < 2 {
+	if turns < 4 {
 		t.Fatalf("the files changed places %d times", turns)
 	}
 }

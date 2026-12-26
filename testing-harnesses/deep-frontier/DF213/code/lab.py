@@ -149,7 +149,7 @@ def check(work, z, data, queries, seed):
                 w = qs[i]
                 hive = ", hive_partitioning=true" if "=" in files[0][len(data):] else ""
                 pick = random.sample(sorted(cols), min(3, len(cols)))
-                q = "SELECT count(*), sum(hash(COLUMNS(*)::VARCHAR)::HUGEINT) FROM (SELECT %s FROM read_parquet(%s, union_by_name=true%s) WHERE " + w + ")"
+                q = "SELECT count(*), sum(hash(COLUMNS(*)::VARCHAR)::HUGEINT) FROM (SELECT %s FROM read_parquet(%s, union_by_name=true%s) WHERE " + w.replace("%", "%%") + ")"
                 sel = ", ".join(ident(c) for c in pick)
                 try:
                     want = con.sql(q % (sel, repr(files), hive)).fetchall()

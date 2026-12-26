@@ -222142,7 +222142,7 @@ func parseRowGroups(s string) (out []int, err error) {
 //
 // Conditions. AND, OR and parentheses over: COLUMN = != <> < <= > >= LITERAL, [NOT] IN (...), [NOT] BETWEEN a AND b, IS [NOT] NULL. A comparison with null is
 // not true. NaN is greater than all numbers for some readers and never compares for others: a row group with one is kept where that matters. Strings compare
-// by bytes. A column that a file does not have is null there, unless the name's path says NAME=VALUE (Hive partitions); one whose name differs in case
+// by bytes. A column that a file does not have is null there, unless the path of the file says NAME=VALUE (Hive partitions); if both have it, either may match. One whose name differs in case
 // only, repeated ones, and types without an order here are not judged. A time without a zone against one with a zone may be meant
 // in any zone.
 // =============================================================================
@@ -224331,6 +224331,7 @@ type selLeaf struct {
 type selCol struct {
 	state byte // c(olumn), p(ath), a(bsent), u(nknown)
 	leaf  int
+	hive  bool   // the path has a value; with a column, readers differ in which they take
 	value string // of the path
 	null  bool
 }
@@ -224352,6 +224353,7 @@ type selTerm struct {
 	name string
 	ok   bool
 	r    selRange
+	path bool // the value of the path matches
 }
 
 // selLeaves lists the leaves of a schema with their types.
@@ -224425,15 +224427,16 @@ func (x *selSource) resolve(name string) selCol {
 		near = near || n == 0 // a field that the group does not have here
 	}
 	value, hive, exact := hivePart(x.f.path, name)
+	c := selCol{state: 'a', leaf: leaf, hive: hive, value: value, null: value == "__HIVE_DEFAULT_PARTITION__"}
 	switch {
-	case near || n > 1 || n == 1 && (hive || !x.leaves[leaf].flat) || hive && !exact:
-		return selCol{state: 'u'}
+	case near || n > 1 || n == 1 && !x.leaves[leaf].flat || hive && !exact:
+		c.state = 'u'
 	case n == 1:
-		return selCol{state: 'c', leaf: leaf}
+		c.state = 'c'
 	case hive:
-		return selCol{state: 'p', value: value, null: value == "__HIVE_DEFAULT_PARTITION__"}
+		c.state = 'p'
 	}
-	return selCol{state: 'a'}
+	return c
 }
 
 func (x *selSource) bind(n *selNode) *selTerm {
@@ -224456,15 +224459,12 @@ func (x *selSource) bind(n *selNode) *selTerm {
 	}
 	switch {
 	case n.op == '0' || n.op == '1':
-		t.ok = true
+		t.ok, t.path = true, c.hive && c.null == (n.op == '0')
+		return t
 	case c.state == 'c':
 		t.r, t.ok = x.leaves[c.leaf].t.bind(lo, hi)
-	case c.state == 'p' && !c.null:
-		t.ok = true
-		if n.op == 'r' && !pathMay(c.value, lo, hi) {
-			t.r.a, t.r.b = 1, 0
-		}
 	}
+	t.path = c.hive && !c.null && (n.op == 'n' || pathMay(c.value, lo, hi))
 	return t
 }
 
@@ -224527,12 +224527,12 @@ func (p *selPlanner) judge(x *selSource, t *selTerm, g int, unsure *bool) (bool,
 	case 'a':
 		return t.op == '0', nil
 	case 'p':
-		if t.op == '0' || t.op == '1' {
-			return t.col.null == (t.op == '0'), nil
-		}
-		return !t.col.null && t.r.a <= t.r.b, nil
+		return t.path, nil
 	case 'u':
 		*unsure = true
+		return true, nil
+	}
+	if t.path {
 		return true, nil
 	}
 	if !t.ok {

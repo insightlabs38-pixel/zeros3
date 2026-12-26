@@ -4,7 +4,7 @@ QUERIES: {"label": ["condition", ...]}"""
 import collections, glob, json, os, subprocess, sys, tempfile
 import duckdb, pyarrow.parquet as pq
 
-repo, d, queries = sys.argv[1], sys.argv[2].rstrip("/"), json.load(open(sys.argv[3]))
+repo, d, queries = sys.argv[1], os.path.abspath(sys.argv[2]), json.load(open(sys.argv[3]))
 files = sorted(glob.glob(d + "/**/*.parquet", recursive=True))
 start = {}
 for i, f in enumerate(files):
