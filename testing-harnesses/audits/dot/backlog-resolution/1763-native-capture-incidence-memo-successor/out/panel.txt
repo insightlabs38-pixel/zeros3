@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/held-before
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable
+    regression_test.go:163: prune1742 process cut=capture-retire-intent-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable
+    regression_test.go:163: prune1742 process cut=capture-retire-record-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable
+    regression_test.go:163: prune1742 process cut=capture-retire-member-durable recovered snapshots=1
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-alias
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots
+    regression_test.go:373: mixed cleanup typed=2
+--- PASS: TestBacklogNativeCaptureRecordFirstPrune1742 (0.06s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/held-before (0.00s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-alias (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots (0.01s)
+=== RUN   TestBacklogNativeCaptureFinalDelete1748
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/held-old
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/held-head
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-intent-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-record-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-member-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-pin
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-alias
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-writer
+--- PASS: TestBacklogNativeCaptureFinalDelete1748 (0.04s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/held-old (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/held-head (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-intent-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-record-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-member-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-pin (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-alias (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-writer (0.00s)
+=== RUN   TestBacklogNativeCaptureIncidenceMemo1763
+    regression_test.go:726: memo1763 phase=cold stock_ns=5611186 memo_ns=11763597 stock_alloc=1712360 memo_alloc=2155048 cached=320
+    regression_test.go:726: memo1763 phase=warm stock_ns=6297174 memo_ns=2059145 stock_alloc=1713560 memo_alloc=497360 cached=320
+    regression_test.go:726: memo1763 phase=warm-repeat stock_ns=5248544 memo_ns=1536076 stock_alloc=1739280 memo_alloc=505576 cached=320
+    regression_test.go:726: memo1763 phase=ordinary stock_ns=7884322 memo_ns=1991723 stock_alloc=1807208 memo_alloc=578256 cached=336
+    regression_test.go:726: memo1763 phase=alias stock_ns=10025000 memo_ns=2129951 stock_alloc=1807744 memo_alloc=534872 cached=337
+    regression_test.go:726: memo1763 phase=prune stock_ns=5645802 memo_ns=1673172 stock_alloc=1771600 memo_alloc=526312 cached=334
+    regression_test.go:726: memo1763 phase=same-id stock_ns=6021118 memo_ns=3257642 stock_alloc=1760888 memo_alloc=529176 cached=331
+    regression_test.go:726: memo1763 phase=tiny-budget stock_ns=9724702 memo_ns=1685682 stock_alloc=1761080 memo_alloc=431808 cached=4
+    regression_test.go:726: memo1763 phase=restored-budget stock_ns=5836069 memo_ns=9162415 stock_alloc=1766400 memo_alloc=2175192 cached=331
+    regression_test.go:726: memo1763 phase=valid-again stock_ns=9272846 memo_ns=2059565 stock_alloc=1760752 memo_alloc=531856 cached=333
+--- PASS: TestBacklogNativeCaptureIncidenceMemo1763 (0.24s)
+PASS

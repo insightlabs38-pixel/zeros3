@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91825,6 +91825,9 @@
+ 		b.seen[rec.sum] = uint32(rec.length)
+ 	}
+ 	if b.data {
++		if rec.length > len(scratch) {
++			return bulkRecord{}, bulkFramingError("insufficient bounded chunk scratch")
++		}
+ 		rec.payload = scratch[:rec.length]
+ 		if _, err := io.ReadFull(b.r, rec.payload); err != nil {
+ 			return bulkRecord{}, bulkFramingError("truncated payload: %w", err)
+@@ -92346,24 +92349,48 @@
+ 	if resp.StatusCode != http.StatusOK {
+ 		return bulkStatusError("bulk fetch", resp)
+ 	}
+-	var body io.Reader = resp.Body
+-	if keep != nil {
+-		body = io.TeeReader(io.LimitReader(body, bulkFrameSize(bulkKindData, descs)+1), keep)
+-	}
+-	return readBulkData(body, descs, emit)
++	return readBulkDataInto(resp.Body, descs, emit, keep)
+ }
+ 
+ // readBulkData checks that a bulk fetch's frame holds exactly descs and passes each chunk to emit.
+ func readBulkData(body io.Reader, descs []syncChunkDescriptor, emit func(i int, data []byte) error) error {
+-	br, err := newBulkReader(io.LimitReader(body, bulkFrameSize(bulkKindData, descs)+1), bulkKindData, bulkBatchLimits)
++	return readBulkDataInto(body, descs, emit, nil)
++}
++func readBulkDataInto(body io.Reader, descs []syncChunkDescriptor, emit func(i int, data []byte) error, keep *bytes.Buffer) error {
++	size := bulkFrameSize(bulkKindData, descs) + 1
++	// Only keep-only callers borrow the retained frame's payload positions.
++	// Reserve the exact frame before any reader can alias it. A trailing
++	// byte is an error and may grow only the discarded malformed frame.
++	borrowed := keep != nil && emit == nil && size > 0 && size <= int64(bulkFrameCap())+1
++	if borrowed {
++		keep.Grow(int(size - 1))
++	}
++	body = io.LimitReader(body, size)
++	if keep != nil {
++		body = io.TeeReader(body, keep)
++	}
++	br, err := newBulkReader(body, bulkKindData, bulkBatchLimits)
+ 	if err != nil {
+ 		return fmt.Errorf("bulk fetch response: %w", err)
+ 	}
+ 	if int(br.left) != len(descs) || br.total != uint64(bulkDescriptorBytes(descs)) {
+ 		return bulkFramingError("bulk fetch response does not describe the requested %d chunks", len(descs))
+ 	}
+-	scratch := make([]byte, maxSyncChunkBytes)
++	var scratch []byte
++	if !borrowed {
++		scratch = make([]byte, maxSyncChunkBytes)
++	}
+ 	for i, d := range descs {
++		if borrowed {
++			// The parser first consumes its descriptor into keep. The next
++			// payload is read directly into the following reserved bytes;
++			// TeeReader then extends keep over those very same addresses.
++			available := keep.AvailableBuffer()
++			if cap(available) < bulkDescLen {
++				return bulkFramingError("retained frame exceeds bound")
++			}
++			scratch = available[:cap(available)][bulkDescLen:]
++		}
+ 		rec, err := br.next(scratch)
+ 		if err != nil {
+ 			if err == io.EOF {
