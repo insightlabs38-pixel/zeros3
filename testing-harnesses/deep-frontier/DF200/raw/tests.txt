@@ -1,0 +1,13 @@
+Engine zeros3.go f40b3227f5a3e22a7f76825edd6b08e99ec6469c, zeros3_df200_test.go b4a192146daf7087803b8112f4dcb7ad017f6845; go vet and gofmt clean.
+Selection (92): ^(TestDF200.*|TestDF140(GraphFollowsVolumes|ReclaimIsExact|OnlineMaintenance|VolumeBundle|DamageFailsClosed|ImportExport|ManagedBackupCarriesVolumes|RepairVolumeFromPeer)|TestDF148(GraphAndDamage|ImportObject|Compact|ExtentsDifferential)|TestDF150(GraphFollowsTrees|Bundle|SyncAndExport|DamageFailsClosed|CheckFindsBrokenMaps|Transports)|TestDF151(GroupLifecycle|SparseTar|OnlineExport|Trees)|TestDF117.*|TestDF170(Tiers|SharedNodes|AuditTurns|DriftIsCaught)|TestDF182(Tiers|Model|Damage)|TestDF185(Oracle|ProtectionAndRemote|Damage)|TestDF31(OnlinePlacementLifecycle|OffloadCuts|RemoteCompaction)|TestDF164(PlannedReads|EarlyClose|PlanWindow|BundleExport)|TestDF166(CleanOnlyReclaimable|IncrementalCollect)|TestDF167GroupLifecycle|TestDF158(Archive|Bases)|TestDF180Lifecycle|TestDF181(Differences|Replica)|TestDF176Interrupted|TestDF178Restore|TestDF162.*|TestDF49.*|TestDF37.*)$
+Why more than the new tests: the walk and the graph of typed roots (DF49, 140, 148, 150, 170, 182, 185), tiers and placement (DF31, 37, 117, 166, 167), planned reads (DF164), and what
+reads whole roots (DF151, 158, 162, 176, 178, 180, 181).
+normal:     92 pass, 0 fail, 79 s; retire-all (ZEROS3_G1_RETIRE_ALL=1): 92 pass, 0 fail, 102 s, both at once.
+race:       7 pass, 0 reports, 36 s: the five new ones, TestDF150SharedHandles, TestDF140OnlineMaintenance.
+New tests, seconds, for the cost file (normal; retire-all; race):
+TestDF200GenerationTiers 0.67 0.84 2.28
+TestDF200PlannedReads 2.64 2.85 9.67
+TestDF200PlannedMark 0.55 0.57 2.47
+TestDF200ReaderLeaves 0.47 0.48 2.11
+TestDF200OldGenerationsLeave 1.36 1.28 12.91
+Not run, by assignment: scripts/validate.sh fast and authority, any blanket suite. TestDF45ProducerIdentity and the source map were left to the integrator.

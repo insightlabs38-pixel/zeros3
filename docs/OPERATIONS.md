@@ -1354,6 +1354,26 @@ source.
 Rebalance derives desired placement from logical roots. If shared chunks have
 different tier requirements, the hottest requirement wins.
 
+Volumes and file trees are resolved under the pseudo bucket `~volumes`, with the UUID as the key: the newest generation in
+scope `current`, older ones in scope `history`. Without a rule for `history` that applies to them, older generations stay with the
+newest. To send what only old generations hold to the cold tier, but keep one tree's at hand, or to send a whole volume away:
+
+```bash
+./zeros3 tier policy set -store /srv/zeros3 -scope history -bucket '~volumes' -tier cold
+./zeros3 tier policy set -store /srv/zeros3 -scope history -bucket '~volumes' -prefix TREE-UUID -tier hot
+./zeros3 tier policy set -store /srv/zeros3 -scope current -bucket '~volumes' -prefix VOLUME-UUID -tier cold
+```
+
+It pays where local space is dear. Generations that are kept apart no longer share their coding: on six histories of releases the local
+bytes fell to 0.28-0.57, local and remote together rose to 1.27-1.55, and maintenance wrote 1.2-1.6 times as much. It is cheaper from a
+remote price per GB of about half of the local one down (`testing-harnesses/deep-frontier/DF200/README.md`).
+
+The maps of all generations follow the rule for `current` and the whole bucket (or the scope), never a rule for one UUID. A
+rule that sends `current` and `~volumes` to cold sends the maps to the remote as well; every process start then reads them from there.
+
+Reading an old generation as a whole (export, `tar`, digest, archives) plans its reads ahead and needs few round trips; single
+reads from a mount or a block device cost one round trip each until the caches hold them.
+
 Use `-min-misplaced-percent` when you want to avoid rewriting an almost-correct
 pack because only a small fraction of its live records are misplaced.
 
@@ -1648,8 +1668,10 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
   receiver at that generation lacks) and `volume bundle-import`. Imports keep
   the volume's identity and refuse a replica that has diverged; `-as-new`
   imports a copy as a volume of its own.
-- With `tier policy` sending current data to a remote tier, map nodes are
-  offloaded like other chunks, and each read of a cold node is a remote read.
+- **Tiers.** The newest generation is `current` data to the tier policy. Older ones follow it, unless a rule for `history`
+  sends what only they hold to another tier, and with a cold tier to the remote ("Tier operations" below); file trees and all
+  that is kept in them (checkpoints, image stores, build caches) likewise. Map nodes stay with the current data: listings,
+  marks and `verify` then need no remote.
 
 ### Disk images (qcow2, raw)
 

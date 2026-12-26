@@ -130,85 +130,85 @@ import (
 //    49683    CopyObject
 //    50008    Multipart upload
 //    52153    Stats and reachability scanning
-//    58245    Verify
-//    59129    Store locking and safe offline GC
-//    59479    Offline compaction (`zeros3 compact`)
-//    61276    Pack reclamation and repacking (`zeros3 repack`)
-//    64073    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64533    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70490    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71442    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72394    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73661    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    79925    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83617    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    84907    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85555    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86568    Delta sync client, credentials, and parallel transfer
-//    91482    Bulk logical-chunk transport (v2)
-//    92432    Recursive directory sync
-//    93397    Remote replication (`zeros3 replicate`)
-//    94779    Peer-assisted corruption repair (`zeros3 repair`)
-//    95765    Namespace (prefix/bucket) replication
-//    98697    Copy-on-write namespace fork (`zeros3 fork`)
-//    98905    Snapshots and restore
-//   101733    Structural diff and inspect (introspection)
-//   102301    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103072    Bundles read in place, tar streams, online export (DF151)
-//   104617    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108075    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111097    Portable snapshot bundles (`zeros3 bundle`)
-//   113115    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114000    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134245    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135119    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150009    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159134    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160342    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161457    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162680    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163013    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164584    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   165821    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167276    Verified decoded-window cache (B9)
-//   170049    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171394    Windowed and estimated similarity deltas (extracted dcore)
-//   174083    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182274    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188546    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191326    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193407    Metadata mended in place, and kept beside a store without domains (DF201)
-//   194871    Recovery files: redundancy for archives and other kept files (DF201)
-//   195358    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196505    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   201419    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   203940    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   205363    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   211150    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   213086    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   215944    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   217698    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   218711    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   220745    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   223766    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   226071    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   228143    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   230430    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   232757    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   234645    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   235822    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   238201    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   239486    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   240727    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   242138    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   242963    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   243759    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   245341    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   249240    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   250282    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   251710    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   251959    CLI dispatch, HTTP server/startup, and main
-//   272689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    58247    Verify
+//    59131    Store locking and safe offline GC
+//    59481    Offline compaction (`zeros3 compact`)
+//    61278    Pack reclamation and repacking (`zeros3 repack`)
+//    64075    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64535    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70492    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71444    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72396    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73668    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    79996    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83688    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    84978    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85626    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86639    Delta sync client, credentials, and parallel transfer
+//    91553    Bulk logical-chunk transport (v2)
+//    92503    Recursive directory sync
+//    93468    Remote replication (`zeros3 replicate`)
+//    94850    Peer-assisted corruption repair (`zeros3 repair`)
+//    95836    Namespace (prefix/bucket) replication
+//    98768    Copy-on-write namespace fork (`zeros3 fork`)
+//    98976    Snapshots and restore
+//   101804    Structural diff and inspect (introspection)
+//   102372    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103143    Bundles read in place, tar streams, online export (DF151)
+//   104697    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108162    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111184    Portable snapshot bundles (`zeros3 bundle`)
+//   113202    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134332    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135206    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150096    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159221    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160429    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161544    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162767    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163100    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164671    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   165908    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167363    Verified decoded-window cache (B9)
+//   170136    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171481    Windowed and estimated similarity deltas (extracted dcore)
+//   174170    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182361    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188633    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191413    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193494    Metadata mended in place, and kept beside a store without domains (DF201)
+//   194958    Recovery files: redundancy for archives and other kept files (DF201)
+//   195445    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196592    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   201923    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204444    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   205867    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   211788    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   213724    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   216582    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   218336    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   219349    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   221383    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   224404    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   226709    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   228781    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   231068    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   233395    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   235283    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   236460    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   238839    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   240124    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   241365    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   242776    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   243601    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   244397    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   245979    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   249878    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   250920    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   252348    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   252597    CLI dispatch, HTTP server/startup, and main
+//   273327    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -54703,12 +54703,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			}
 		}
 	}
-	for _, b := range vols.blocks { // DF140: uncommitted blocks of open volume writers
-		tr.chunks.put(b.sum, b.n)
-		if trT != nil {
-			foldT(b.sum, g.rootTier(scopeCurrent, volTierBucket, ""))
+	vols.eachBlock(func(id string, bs []chunkSum) { // DF140: uncommitted blocks of open volume writers
+		for _, b := range bs {
+			tr.chunks.put(b.sum, b.n)
+			if trT != nil {
+				foldT(b.sum, g.rootTier(scopeCurrent, volTierBucket, id))
+			}
 		}
-	}
+	})
 	res.tierTr = trT
 
 	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
@@ -72577,6 +72579,11 @@ func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
 			best, bestRank = r.t, r.rank
 		}
 	}
+	if scope == scopeHistory && bucket == volTierBucket && bestRank[0] < 0 {
+		// Old generations leave only when a rule for history says so (DF200): apart from the newest they are coded without
+		// what they share with it, which pays or not by the price of the local disk.
+		return rs.resolve(scopeCurrent, bucket, key)
+	}
 	return best
 }
 
@@ -75110,7 +75117,15 @@ var errRemoteDropped = errors.New("remote: the plan of this page was given up")
 type remoteGroup struct {
 	mu    sync.Mutex
 	fills map[*remoteFill]struct{} // under way
+	begun int                      // fills that ever joined
 	done  bool
+}
+
+// started counts the fills that plans of the group have begun: what the caches hold, or another reader fetches, begins none.
+func (g *remoteGroup) started() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.begun
 }
 
 // remoteFill is a fill that may be given up. Ending a GET costs its connection, so one that has less than
@@ -75144,6 +75159,7 @@ func (g *remoteGroup) add(f *remoteFill) {
 		f.stop()
 		return
 	}
+	g.begun++
 	if g.fills == nil {
 		g.fills = map[*remoteFill]struct{}{}
 	}
@@ -77791,6 +77807,61 @@ func (r *remoteRoll) at(i int) {
 	}
 	if r.next == len(r.ws) {
 		r.mid.Store(math.MaxInt64)
+	}
+}
+
+// bulk is the window of a reader that will take everything it plans.
+func (p *remotePlanner) bulk() int64 {
+	return max(min(remoteBulkWindow, remoteCacheBytes/3), remotePageBytes)
+}
+
+// remoteFeed plans a whole read whose wants are not known at once (DF200): the files of an export, a volume from end to
+// end. next yields the wants of the next stretch and, for each, the reader's position where it ends; positions never
+// fall. The reader says where it is, and once it has passed the middle of the last window the next one is started.
+type remoteFeed struct {
+	p    *remotePlanner
+	next func() (ws []remoteWant, ends []int64, ok bool)
+	mid  atomic.Int64
+	mu   sync.Mutex
+	ws   []remoteWant // yielded, not started
+	ends []int64
+	done bool
+}
+
+// at says that the reader is at pos. It may be called concurrently, in any order.
+func (f *remoteFeed) at(pos int64) {
+	if f == nil || pos < f.mid.Load() {
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	win := f.p.bulk()
+	for pos >= f.mid.Load() {
+		look := int64(0) // bytes of content, of which a window of stored bytes takes several
+		for i := range f.ws {
+			look += f.ws[i].hi - f.ws[i].lo
+		}
+		for !f.done && look < 4*win {
+			ws, ends, ok := f.next()
+			if !ok {
+				f.done = true
+				break
+			}
+			for i := range ws {
+				look += ws[i].hi - ws[i].lo
+			}
+			f.ws, f.ends = append(f.ws, ws...), append(f.ends, ends...)
+		}
+		n := f.p.start(f.ws, win, true)
+		if f.done && n == len(f.ws) {
+			f.ws, f.ends = nil, nil
+			f.mid.Store(math.MaxInt64)
+			return
+		}
+		if n > 0 {
+			f.mid.Store(max(f.mid.Load(), f.ends[(n-1)/2]))
+			f.ws, f.ends = f.ws[n:], f.ends[n:]
+		}
 	}
 }
 
@@ -103888,6 +103959,8 @@ func (s *Store) VolumeTar(vol string, gen uint64, name string, w io.Writer) (*Vo
 		return nil, err
 	}
 	defer rd.Close()
+	rd, done := rd.planned()
+	defer done()
 	tw := tar.NewWriter(w)
 	size := rd.Size()
 	err = tarSparse(tw, w, &tar.Header{Name: name, Size: size, Mode: 0o644, ModTime: rd.root.Created}, func(fn func(viewExtent) error) error {
@@ -103920,6 +103993,11 @@ func (r *FileTreeReader) Tar(path string, w io.Writer) (res FileTreeExportResult
 	if !top.IsDir() {
 		return res, ftErr("tar", path, syscall.ENOTDIR)
 	}
+	r, done := r.planned(path)
+	defer done()
+	feed, stop := r.feedWalk(path)
+	defer stop()
+	at := int64(0)
 	tw := tar.NewWriter(w)
 	first := map[uint64]string{}
 	err = r.Walk(path, func(i FileTreeInfo) error {
@@ -103978,6 +104056,8 @@ func (r *FileTreeReader) Tar(path string, w io.Writer) (res FileTreeExportResult
 		if err != nil {
 			return err
 		}
+		f.feed, f.base = feed, at
+		at += i.Size
 		n, err := f.tar(tw, w, h)
 		res.Written += n
 		if err != nil {
@@ -105253,6 +105333,8 @@ func (p *archivePlanner) volume(r, base *VolumeReader) error {
 		l.Base = base.root.Gen
 	}
 	p.line(l)
+	r, done := r.planned()
+	defer done()
 	p.group("volume "+l.ID, int(l.Gen))
 	m := archiveMap{limit: archiveMapRows, flush: func(rows [][]any) {
 		p.line(struct {
@@ -105427,9 +105509,14 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 		Base    uint64    `json:"base,omitempty"`
 	}
 	l := line{T: "tree", ID: r.root.Tree, Gen: r.root.Gen, Created: r.root.Created}
+	r, done := r.planned("")
+	defer done()
 	old := map[string][16]byte{}
 	if base != nil {
 		l.Base = base.root.Gen
+		b, done := base.planned("")
+		defer done()
+		base = b
 		if err := base.st.walk("", func(i FileTreeInfo) error {
 			_, key, err := archiveTreeRow(base, &i)
 			old[i.Path] = key
@@ -196590,8 +196677,10 @@ const (
 	volDefaultBlock  = 4 << 10
 	volDefaultFanout = 64
 
-	// volTierBucket is the pseudo bucket under which tier policy resolves volume content (scope current). It is
-	// not a valid bucket name, so no object shares it.
+	// volTierBucket is the pseudo bucket under which tier policy resolves the content of volumes and file trees: the
+	// newest generation as current, older ones as history if a rule for history applies to them and as current otherwise,
+	// each by the UUID as its key (volRootRefs.tierRoot, tierResolver.resolve). It is not a valid bucket name, so no
+	// object shares it.
 	volTierBucket = "~volumes"
 )
 
@@ -197852,6 +197941,180 @@ func (s *Store) volNodeH(ref volRef, geo volGeo, h *packHandles) (*volNode, erro
 	return n, nil
 }
 
+// ---- planned reads of maps (DF200) ----
+//
+// A map's nodes name each other, so a reader learns its next read from the last one, and of offloaded packs each such step
+// is a round trip. Whoever reads a whole map, or a run of it, knows more: the nodes of a level together name all of the
+// next. Plans are hints, as everywhere (remotePlanner): the reader loads and proves every node as it did without them.
+
+func (r volRef) want() remoteWant { return remoteWant{sum: r.sum, len: int64(r.n), hi: int64(r.n)} }
+
+// planRefs starts the reads of a few nodes that the caller loads next.
+func (s *Store) planRefs(refs []volRef) {
+	if len(refs) < 2 {
+		return
+	}
+	if p := s.newRemotePlanner(s.vols.cached); p != nil {
+		ws := make([]remoteWant, len(refs))
+		for i := range refs {
+			ws[i] = refs[i].want()
+		}
+		p.start(ws, p.window(), true)
+	}
+}
+
+// cached reports a node that readers find decoded.
+func (v *volState) cached(sum *[32]byte) bool {
+	_, ok := v.cache.get(*sum)
+	return ok
+}
+
+// volPatchBase is the node that the volume node in b lies over, if it is a patch.
+func volPatchBase(b []byte) (ref volRef, ok bool) {
+	if len(b) < volNodeHeader+36 || string(b[:4]) != volNodeMagic || b[7] != volFormRowPatch && b[7] != volFormKidPatch {
+		return ref, false
+	}
+	copy(ref.sum[:], b[volNodeHeader:])
+	ref.n, ref.level = binary.LittleEndian.Uint32(b[volNodeHeader+32:]), b[4]
+	return ref, ref.n > 0
+}
+
+// planBases starts the reads of the nodes that patches among ws, whose own reads are under way, lie over. It decodes every
+// one of ws, so it is for windows that had something to fetch.
+func (s *Store) planBases(p *remotePlanner, ws []remoteWant) {
+	bases := make([]remoteWant, len(ws))
+	parallelForState(len(ws), maintWorkers(), 1, func() *packHandles { return &packHandles{} }, (*packHandles).close, func(h *packHandles, i int) {
+		if p.have != nil && p.have(&ws[i].sum) {
+			return
+		}
+		if b, err := s.casReadH(ws[i].sum, nil, h); err == nil {
+			if ref, ok := volPatchBase(b); ok {
+				bases[i] = ref.want()
+			}
+		}
+	})
+	p.start(slices.DeleteFunc(bases, func(w remoteWant) bool { return w.hi == 0 }), p.bulk(), true)
+}
+
+// eachNode calls fn for each of refs on several workers, their reads planned (p may be nil).
+func (s *Store) eachNode(p *remotePlanner, refs []volRef, geo func(i int) volGeo, fn func(h *packHandles, i int)) {
+	block := 16
+	var ws []remoteWant
+	if p != nil {
+		block = 1 // the wait is for the link
+		ws = make([]remoteWant, len(refs))
+		for i := range refs {
+			ws[i] = refs[i].want()
+		}
+	}
+	for lo := 0; lo < len(refs); {
+		hi := len(refs)
+		if p != nil {
+			begun := p.group.started()
+			hi = lo + p.start(ws[lo:], p.bulk(), true)
+			var maybe []remoteWant // patches are nodes of volumes
+			for i := lo; i < hi && p.group.started() > begun; i++ {
+				if g := geo(i); g != (volGeo{}) && g != snapGeo && refs[i].level != volRunLevel {
+					maybe = append(maybe, ws[i])
+				}
+			}
+			s.planBases(p, maybe)
+		}
+		parallelForState(hi-lo, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+			func(h *packHandles, i int) { fn(h, lo+i) })
+		lo = hi
+	}
+}
+
+// mapAhead plans the lowest level of one map for a reader that goes through it, or through a part of it, in key order.
+type mapAhead struct {
+	s    *Store
+	p    *remotePlanner
+	geo  volGeo
+	ws   []remoteWant
+	at   map[[32]byte]int
+	mu   sync.Mutex
+	from int // the last window is ws[from:next], and past mid the one after it is started
+	mid  int
+	next int
+	win  int64
+}
+
+const (
+	mapAheadLeaves = 1 << 18  // a map with more leaves is read as it comes
+	mapAheadPart   = 1 << 12  // the same for a reader of a part, who should not pay for many inner nodes
+	mapAheadFirst  = 64 << 10 // the first window of a reader that may want little
+)
+
+// newMapAhead reads the inner levels of the map and is ready to plan its leaves, or nil when there is nothing to gain. whole: the
+// reader will take all of it.
+func (s *Store) newMapAhead(p *remotePlanner, geo volGeo, tree volRef, whole bool) *mapAhead {
+	if p == nil || tree.n == 0 || tree.level == 0 || tree.level == volRunLevel {
+		return nil
+	}
+	defer s.beginRead()()
+	level := []volRef{tree}
+	for level[0].level > 0 {
+		below := make([][]volRef, len(level))
+		s.eachNode(p, level, func(int) volGeo { return geo }, func(h *packHandles, i int) {
+			if geo == (volGeo{}) {
+				if n, err := s.ftNode(level[i]); err == nil {
+					below[i] = n.kids
+				}
+			} else if n, err := s.volNodeH(level[i], geo, h); err == nil {
+				for k := range n.kids {
+					below[i] = append(below[i], n.kids[k].ref)
+				}
+			}
+		})
+		if level = slices.Concat(below...); len(level) == 0 || len(level) > mapAheadLeaves || !whole && len(level) > mapAheadPart {
+			return nil
+		}
+	}
+	a := &mapAhead{s: s, p: p, geo: geo, ws: make([]remoteWant, 0, len(level)), at: make(map[[32]byte]int, len(level)), win: min(mapAheadFirst, p.bulk())}
+	for _, ref := range level {
+		if _, ok := a.at[ref.sum]; !ok {
+			a.at[ref.sum] = len(a.ws)
+			a.ws = append(a.ws, ref.want())
+		}
+	}
+	if whole {
+		a.win = p.bulk()
+		a.plan(0)
+	}
+	return a
+}
+
+// touch says that ref is loaded next.
+func (a *mapAhead) touch(ref volRef) {
+	if a == nil || ref.level != 0 || a.s.vols.cached(&ref.sum) {
+		return
+	}
+	i, ok := a.at[ref.sum]
+	if !ok {
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	switch {
+	case i < a.from || i > a.next: // elsewhere. Keys in another order than names (many edits) must not cost a window each
+		a.win = max(a.win/4, min(mapAheadFirst, a.p.bulk()))
+		a.plan(i)
+	case i >= a.mid && a.next < len(a.ws):
+		a.win = min(4*a.win, a.p.bulk())
+		a.plan(a.next)
+	}
+}
+
+func (a *mapAhead) plan(i int) {
+	begun := a.p.group.started()
+	n := a.p.start(a.ws[i:], a.win, true)
+	a.from, a.mid, a.next = i, i+(n+1)/2, i+n
+	if a.geo != (volGeo{}) && a.p.group.started() > begun {
+		a.s.planBases(a.p, a.ws[i:a.next])
+	}
+}
+
 func (s *Store) volRunRows(ref volRef, geo volGeo) ([]volRow, error) {
 	if v, ok := s.vols.cache.get(ref.sum); ok && v.rows != nil {
 		return v.rows, nil
@@ -197869,14 +198132,21 @@ func (s *Store) volRunRows(ref volRef, geo volGeo) ([]volRow, error) {
 
 // volView maps blocks to states: a tree under runs (oldest first).
 type volView struct {
-	s    *Store
-	geo  volGeo
-	tree volChild
-	runs [][]volRow
+	s     *Store
+	geo   volGeo
+	tree  volChild
+	runs  [][]volRow
+	ahead *mapAhead // DF200: of a reader that goes through the map (nil: none)
+}
+
+func (v *volView) node(ref volRef) (*volNode, error) {
+	v.ahead.touch(ref)
+	return v.s.volNode(ref, v.geo)
 }
 
 func (s *Store) volOpenView(r *VolumeRoot) (volView, error) {
 	v := volView{s: s, geo: r.geo, tree: volChild{r.tree, r.Data, r.Zero}}
+	s.planRefs(r.refs())
 	for i, ref := range r.runs {
 		rows, err := s.volRunRows(ref, r.geo)
 		if err == nil && (len(rows) != r.rows[i] || rows[len(rows)-1].end() > r.geo.blocks(r.Size)) {
@@ -197913,7 +198183,7 @@ func (v *volView) lookup(b uint64) (volRow, error) {
 	}
 	ref, base := v.tree.ref, uint64(0)
 	for ref.n > 0 && b-base < v.geo.span(int(ref.level)) { // past the tree: only its top can be too small
-		n, err := v.s.volNode(ref, v.geo)
+		n, err := v.node(ref)
 		if err != nil {
 			return volRow{}, err
 		}
@@ -197938,7 +198208,7 @@ func (v *volView) treeRows(out []volRow, ref volRef, base, b0, b1 uint64) ([]vol
 	if ref.n == 0 || base >= b1 || base+v.geo.span(int(ref.level)) <= b0 {
 		return out, nil
 	}
-	n, err := v.s.volNode(ref, v.geo)
+	n, err := v.node(ref)
 	if err != nil {
 		return nil, err
 	}
@@ -197993,7 +198263,7 @@ func (v *volView) treeNext(ref volRef, base, b uint64) (uint64, bool, error) {
 	if ref.n == 0 || b > base && b-base >= v.geo.span(int(ref.level)) {
 		return 0, false, nil
 	}
-	n, err := v.s.volNode(ref, v.geo)
+	n, err := v.node(ref)
 	if err != nil {
 		return 0, false, err
 	}
@@ -198095,6 +198365,39 @@ type VolumeReader struct {
 	root *VolumeRoot
 	view volView
 	once sync.Once
+	feed *remoteFeed // of a reader that reads the volume from end to end (planned)
+}
+
+// planned returns a view of r for one read of the whole generation in order, planned ahead where packs are offloaded, and
+// its release. r stays open meanwhile and is what is closed.
+func (r *VolumeReader) planned() (*VolumeReader, func()) {
+	p := r.s.newRemotePlanner(r.s.vols.cached)
+	if p == nil {
+		return r, func() {}
+	}
+	x := &VolumeReader{s: r.s, root: r.root, view: r.view}
+	x.view.ahead = r.s.newMapAhead(p, r.root.geo, r.root.tree, true)
+	b := uint64(0)
+	x.feed = &remoteFeed{p: p, next: func() (ws []remoteWant, ends []int64, ok bool) {
+		defer r.s.beginRead()()
+		at, ok, err := x.view.next(b)
+		if err != nil || !ok {
+			return nil, nil, false
+		}
+		b = at + 4096
+		rows, err := x.view.rows(at, b)
+		if err != nil {
+			return nil, nil, false
+		}
+		for i := range rows {
+			if x := &rows[i]; x.kind == volData {
+				ws = append(ws, remoteWant{sum: x.sum, len: int64(x.clen), lo: int64(x.off), hi: int64(x.off) + x.bytes()})
+				ends = append(ends, int64(x.end())<<r.root.geo.blockLog)
+			}
+		}
+		return ws, ends, true
+	}}
+	return x, p.close
 }
 
 // VolumeOpenReader opens generation gen (0: the head).
@@ -198149,6 +198452,7 @@ func (r *VolumeReader) ReadAt(p []byte, off int64) (int, error) {
 	want := len(p)
 	p = p[:min(int64(want), r.root.Size-off)]
 	defer r.s.beginRead()()
+	r.feed.at(off)
 	if err := r.view.readAt(p, off, nil); err != nil {
 		return 0, err
 	}
@@ -199552,6 +199856,7 @@ type volSpan struct {
 type volRootRefs struct {
 	size int64  // a committed volume's or tree's apparent size, for accounting only
 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
+	old  bool   // a committed generation with a newer one after it: history to the tier policy (DF200)
 	refs []volRef
 	geo  volGeo       // zero: the roots and nodes of a file tree (section 16za); snapGeo: of a snapshot's catalog (16zm)
 	snap *snapCatalog // the catalog
@@ -199653,7 +199958,58 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 	s.captureFileTrees(c, known, removed)
 	s.captureSnapCatalogs(c, known, removed)
 	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
+	for i := range c.roots { // generations are fixed-width hex, and "uncommitted" sorts after them
+		id, _, _ := strings.Cut(c.roots[i].key, "/")
+		c.roots[i].old = i+1 < len(c.roots) && strings.HasPrefix(c.roots[i+1].key, id+"/") && !strings.HasSuffix(c.roots[i+1].key, "/uncommitted")
+	}
 	return c
+}
+
+// tierRoot is what the tier policy resolves the root by (DF200): the newest generation of a volume or tree and what its
+// writer has not committed are current, older generations are history, as the versions of an object are. The key is the
+// UUID, so a rule's prefix can name one volume. A snapshot's catalog, which is read to answer for any object, has none.
+func (r *volRootRefs) tierRoot() (rootScope, string) {
+	if r.geo == snapGeo {
+		return scopeCurrent, ""
+	}
+	id, _, _ := strings.Cut(r.key, "/")
+	if r.old {
+		return scopeHistory, id
+	}
+	return scopeCurrent, id
+}
+
+// split separates what belongs to the map, a patch's base, from the content that the node maps.
+func (p *volParsed) split() (base, content []chunkSum) {
+	if p.patch {
+		return p.blocks[:1], p.blocks[1:]
+	}
+	return nil, p.blocks
+}
+
+// volMapTier is the tier of map nodes (DF200). A mark, a listing and the plan of every read need the nodes of old generations
+// too, and must not wait for a remote or fail with it, as for manifests: maps stay where the policy has current ones,
+// whatever the generation, and only the content they map moves away with age.
+func (g *liveGraph) volMapTier() tier { return g.rootTier(scopeCurrent, volTierBucket, "") }
+
+// volRootTier is the tier the graph's policy requests for the content of a typed root.
+func (g *liveGraph) volRootTier(r *volRootRefs) tier {
+	if g.tiers == nil {
+		return tierCold
+	}
+	scope, id := r.tierRoot()
+	return g.rootTier(scope, volTierBucket, id)
+}
+
+// eachBlock calls fn for the uncommitted blocks of each writer.
+func (c *volCapture) eachBlock(fn func(id string, bs []chunkSum)) {
+	at := 0
+	for _, sp := range c.spans {
+		if at < sp.end {
+			fn(sp.id, c.blocks[at:sp.end])
+		}
+		at = sp.end
+	}
 }
 
 // volParsed is one map node's edges: the children, and the chunks its rows map plus a patch's base. The base is a
@@ -199661,6 +200017,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 type volParsed struct {
 	nodes  []volRef
 	blocks []chunkSum
+	patch  bool           // blocks[0] is a patch's base
 	mans   []snapManifest // a catalog's leaf: the manifests it names
 }
 
@@ -199695,7 +200052,7 @@ func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, e
 			return p, err
 		}
 		if n.base.n > 0 {
-			p.blocks = append(p.blocks, chunkSum{n.base.sum, int64(n.base.n)})
+			p.blocks, p.patch = append(p.blocks, chunkSum{n.base.sum, int64(n.base.n)}), true
 			var base *volNode
 			if b, err = s.volLoad(n.base, h); err == nil {
 				if base, err = parseVolNode(b, geo, n.level); err == nil {
@@ -199726,6 +200083,59 @@ type volWalkNode struct {
 	geo   volGeo
 	refs  uint32 // how many roots and parents name it
 	owner string // a root that reaches it
+	hw    tierHW // the shares of refs by the tier of the root or parent (volWalker.tier)
+	who   int32  // the set of tier roots that reach it (volWalker.sets)
+}
+
+// volWalker is one walk over the map nodes of a capture (volWalk) and what it keeps for its visitor.
+type volWalker struct {
+	tier func(*volRootRefs) tier // nil: every root counts as cold
+	who  bool                    // keep, for each node, the tier roots that reach it
+	// Sets of tier roots, each held once: ascending indexes into roots. Few exist, as most nodes belong to one volume.
+	roots []volTierRoot
+	sets  [][]int32
+	at    map[string]int32
+	union map[[2]int32]int32
+}
+
+type volTierRoot struct {
+	scope rootScope
+	id    string
+}
+
+func (w *volWalker) intern(set []int32) int32 {
+	k := make([]byte, 0, 4*len(set))
+	for _, i := range set {
+		k = binary.LittleEndian.AppendUint32(k, uint32(i))
+	}
+	i, ok := w.at[string(k)]
+	if !ok {
+		i = int32(len(w.sets))
+		w.sets, w.at[string(k)] = append(w.sets, set), i
+	}
+	return i
+}
+
+func (w *volWalker) join(a, b int32) int32 {
+	if a == b {
+		return a
+	}
+	k := [2]int32{min(a, b), max(a, b)}
+	i, ok := w.union[k]
+	if !ok {
+		set := slices.Concat(w.sets[a], w.sets[b])
+		slices.Sort(set)
+		i = w.intern(slices.Compact(set))
+		w.union[k] = i
+	}
+	return i
+}
+
+// each calls fn for every tier root that reaches n.
+func (w *volWalker) each(n *volWalkNode, fn func(scope rootScope, id string)) {
+	for _, i := range w.sets[n.who] {
+		fn(w.roots[i].scope, w.roots[i].id)
+	}
 }
 
 const volWalkBatch = 2048
@@ -199733,33 +200143,67 @@ const volWalkBatch = 2048
 // volWalk visits every distinct map node the capture's roots reach once, all references to it counted, in an
 // order that depends only on the capture: runs, then tree levels from the highest down. Nodes are read from the
 // CAS in parallel, a bounded batch at a time, and each batch is visited serially.
-func (s *Store) volWalk(roots []volRootRefs, visit func(n *volWalkNode, p volParsed, err error)) {
+func (s *Store) volWalk(w *volWalker, roots []volRootRefs, visit func(n *volWalkNode, p volParsed, err error)) {
 	var levels [256][]volWalkNode
 	at := map[[32]byte]int{}
-	add := func(ref volRef, geo volGeo, owner string) {
+	add := func(ref volRef, geo volGeo, owner string, t tier, who int32) {
+		var hw tierHW
+		if t != tierCold {
+			hw[t] = 1
+		}
 		l := &levels[ref.level]
 		if i, ok := at[ref.sum]; ok && i < len(*l) && (*l)[i].ref == ref {
-			(*l)[i].refs++
+			n := &(*l)[i]
+			n.refs++
+			n.hw[0], n.hw[1] = n.hw[0]+hw[0], n.hw[1]+hw[1]
+			if w.who {
+				n.who = w.join(n.who, who)
+			}
 			return
 		}
 		at[ref.sum] = len(*l)
-		*l = append(*l, volWalkNode{ref: ref, geo: geo, refs: 1, owner: owner})
+		*l = append(*l, volWalkNode{ref: ref, geo: geo, refs: 1, owner: owner, hw: hw, who: who})
 	}
-	for _, r := range roots {
+	if w.who {
+		w.at, w.union = map[string]int32{}, map[[2]int32]int32{}
+	}
+	classes := map[volTierRoot]int32{}
+	for i := range roots {
+		r := &roots[i]
+		t, who := tierCold, int32(0)
+		if w.tier != nil {
+			t = w.tier(r)
+		}
+		if w.who {
+			var c volTierRoot
+			c.scope, c.id = r.tierRoot()
+			var ok bool
+			if who, ok = classes[c]; !ok {
+				w.roots = append(w.roots, c)
+				who = w.intern([]int32{int32(len(w.roots) - 1)})
+				classes[c] = who
+			}
+		}
 		for _, ref := range r.refs {
-			add(ref, r.geo, r.key)
+			add(ref, r.geo, r.key, t, who)
 		}
 	}
+	p := s.newRemotePlanner(nil)
+	defer p.close()
 	for level := len(levels) - 1; level >= 0; level-- {
 		nodes := levels[level] // complete: only higher levels name these
 		for lo := 0; lo < len(nodes); lo += volWalkBatch {
 			batch := nodes[lo:min(lo+volWalkBatch, len(nodes))]
 			ps, errs := make([]volParsed, len(batch)), make([]error, len(batch))
-			parallelForState(len(batch), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+			refs := make([]volRef, len(batch))
+			for i := range batch {
+				refs[i] = batch[i].ref
+			}
+			s.eachNode(p, refs, func(i int) volGeo { return batch[i].geo },
 				func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(batch[i].ref, batch[i].geo, h) })
 			for i := range batch {
 				for _, c := range ps[i].nodes {
-					add(c, batch[i].geo, batch[i].owner)
+					add(c, batch[i].geo, batch[i].owner, batch[i].hw.at(), batch[i].who)
 				}
 				visit(&batch[i], ps[i], errs[i])
 			}
@@ -199778,7 +200222,7 @@ func (s *Store) volMembership(bin *digestTable, found func(kind, key string, got
 		done bool
 	}
 	nodes := map[[32]byte]*node{}
-	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
+	s.volWalk(&volWalker{}, c.roots, func(n *volWalkNode, p volParsed, err error) {
 		x := &node{kids: p.nodes}
 		for _, c := range append(p.blocks, chunkSum{sum: n.ref.sum}) {
 			if i := bin.find(c.sum); i >= 0 {
@@ -199825,16 +200269,17 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		}
 	}
 	var g *liveGraph
-	var t tier
+	near := tierCold
+	walk := &volWalker{who: o.obs != nil}
 	if o.graph != nil {
 		g = o.graph.g
-		t = g.rootTier(scopeCurrent, volTierBucket, "")
+		walk.tier, near = g.volRootTier, g.volMapTier()
 		g.vroots, g.vnodes = make(map[string]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
 		for _, r := range c.roots {
 			g.vroots[r.key] = r
 		}
 	}
-	count := func(sum [32]byte, n int64) {
+	count := func(sum [32]byte, n int64, t tier) {
 		put(sum, n)
 		if g == nil || o.graph.bad != "" {
 			return
@@ -199852,9 +200297,13 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 	res.VolumeRootCount, res.FileTreeRootCount = c.rootCounts()
 	o.owners.typedRoots(c)
 	var refs []chunkRef
-	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
+	s.volWalk(walk, c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
-		count(n.ref.sum, int64(n.ref.n))
+		base, content := p.split()
+		count(n.ref.sum, int64(n.ref.n), near)
+		for _, c := range base {
+			count(c.sum, c.n, near)
+		}
 		if n.geo == snapGeo { // read to answer for any object, like the nodes of chunk lists: they stay near
 			if res.listNodes == nil {
 				res.listNodes = newDigestTable(1024)
@@ -199874,31 +200323,40 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			}
 			res.addIssue(kind, n.geo.kind()+":"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
 		}
-		for _, c := range p.blocks {
-			count(c.sum, c.n)
+		for _, c := range content {
+			count(c.sum, c.n, n.hw.at())
 		}
 		if g != nil {
-			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
+			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo, hw: n.hw}
 		}
 		o.owners.typedNode(tbl, n.ref.sum, &p)
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
-			for _, c := range p.blocks {
+			for _, c := range base {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
 			o.obs(scopeCurrent, volTierBucket, "", refs)
+			refs = refs[:0]
+			for _, c := range content {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
+			}
+			if len(refs) > 0 {
+				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, refs) })
+			}
 		}
 	})
 	for _, b := range c.blocks {
 		put(b.sum, b.n)
 	}
 	o.owners.openBlocks(tbl, c)
-	if o.obs != nil && len(c.blocks) > 0 {
-		refs = refs[:0]
-		for _, b := range c.blocks {
-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(b.sum[:]), Length: b.n})
-		}
-		o.obs(scopeCurrent, volTierBucket, "", refs)
+	if o.obs != nil {
+		c.eachBlock(func(id string, bs []chunkSum) {
+			refs = refs[:0]
+			for _, b := range bs {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(b.sum[:]), Length: b.n})
+			}
+			o.obs(scopeCurrent, volTierBucket, id, refs)
+		})
 	}
 }
 
@@ -199907,6 +200365,7 @@ type volCount struct {
 	refs uint32
 	ref  volRef
 	geo  volGeo
+	hw   tierHW // DF200: the hot and warm shares of refs; the content that the node maps is counted at hw.at()
 }
 
 func (r volRootRefs) same(o volRootRefs) bool { return r.geo == o.geo && slices.Equal(r.refs, o.refs) }
@@ -199923,21 +200382,25 @@ type graphVolDelta struct {
 // only when its count reaches or leaves zero: its bytes are named by its digest, so what it added when it became
 // live is exactly what it takes away. add counts chunks as the namespace part of the mark does.
 //
+// DF200: a reference has the tier of the root or node that makes it, and what a node maps the hottest tier of the node's
+// references. A commit makes the generation before it history, so the nodes only that one reaches change: they are read,
+// and what they map moves. The nodes themselves have one tier (volMapTier).
+//
 // man counts the manifests that the leaves of catalogs name, if the graph counts them so.
 func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte, n, sign int64, t tier) bool, man func(m snapManifest, sign int64)) (*graphVolDelta, string) {
 	if len(c.issues) > 0 {
 		return nil, "volume root"
 	}
+	near := g.volMapTier()
 	d := &graphVolDelta{roots: make(map[string]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
-	t := g.rootTier(scopeCurrent, volTierBucket, "")
 	type change struct {
 		ref volRef
 		geo volGeo
-		net int64
+		dt  tierDelta
 	}
 	var levels [256]map[[32]byte]*change
-	root := func(r volRootRefs, sign int64) {
-		for _, ref := range r.refs {
+	root := func(refs []volRef, geo volGeo, sign int64, t tier) {
+		for _, ref := range refs {
 			m := levels[ref.level]
 			if m == nil {
 				m = map[[32]byte]*change{}
@@ -199945,67 +200408,89 @@ func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte,
 			}
 			e := m[ref.sum]
 			if e == nil {
-				e = &change{ref: ref, geo: r.geo}
+				e = &change{ref: ref, geo: geo}
 				m[ref.sum] = e
 			}
-			e.net += sign
+			e.dt[t] += sign
 		}
 	}
 	for _, r := range c.roots {
 		d.roots[r.key] = r
-		if old, ok := g.vroots[r.key]; !ok || !old.same(r) {
-			root(r, 1)
+		old, ok := g.vroots[r.key]
+		if t := g.volRootTier(&r); !ok || !old.same(r) || g.volRootTier(&old) != t {
+			root(r.refs, r.geo, 1, t)
 			if ok {
-				root(old, -1)
+				root(old.refs, old.geo, -1, g.volRootTier(&old))
 			}
 		}
 	}
 	for key, old := range g.vroots {
 		if _, ok := d.roots[key]; !ok {
-			root(old, -1)
+			root(old.refs, old.geo, -1, g.volRootTier(&old))
 		}
 	}
+	p := s.newRemotePlanner(nil)
+	defer p.close()
 	for level := len(levels) - 1; level >= 0; level-- {
 		var cross []*change
 		for sum, e := range levels[level] {
 			cur := g.vnodes[sum]
-			n := int64(cur.refs) + e.net
+			net := e.dt.net()
+			n := int64(cur.refs) + net
 			if n < 0 || n > math.MaxUint32 || cur.refs > 0 && cur.ref != e.ref {
-				log.Printf("zeros3: live graph: volume node %x count %d%+d out of range; rebuilding", sum[:6], cur.refs, e.net)
+				log.Printf("zeros3: live graph: volume node %x count %d%+d out of range; rebuilding", sum[:6], cur.refs, net)
 				return nil, "volume node count"
 			}
-			if e.net == 0 {
+			hw, ok := cur.hw.add(cur.refs, e.dt)
+			if !ok {
+				return nil, "volume node tier"
+			}
+			if net == 0 && hw == cur.hw {
 				continue
 			}
-			d.nodes[sum] = volCount{refs: uint32(n), ref: e.ref, geo: e.geo}
-			if (cur.refs == 0) != (n == 0) {
+			d.nodes[sum] = volCount{refs: uint32(n), ref: e.ref, geo: e.geo, hw: hw}
+			if (cur.refs == 0) != (n == 0) || n > 0 && hw.at() != cur.hw.at() {
 				cross = append(cross, e)
 			}
 		}
-		ps, errs := make([]volParsed, len(cross)), make([]error, len(cross))
-		parallelForState(len(cross), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		ps, errs, refs := make([]volParsed, len(cross)), make([]error, len(cross)), make([]volRef, len(cross))
+		for i := range cross {
+			refs[i] = cross[i].ref
+		}
+		s.eachNode(p, refs, func(i int) volGeo { return cross[i].geo },
 			func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(cross[i].ref, cross[i].geo, h) })
 		d.reads += len(cross)
 		for i, e := range cross {
 			if errs[i] != nil {
 				return nil, "volume node read"
 			}
-			sign := int64(1)
-			if d.nodes[e.ref.sum].refs == 0 {
-				sign = -1
+			was, is := g.vnodes[e.ref.sum], d.nodes[e.ref.sum]
+			count := func(c volCount, sign int64) bool {
+				if c.refs == 0 {
+					return true
+				}
+				t := c.hw.at()
+				root(ps[i].nodes, e.geo, sign, t)
+				base, content := ps[i].split()
+				ok := add(e.ref.sum, int64(e.ref.n), sign, near)
+				for _, c := range base {
+					ok = ok && add(c.sum, c.n, sign, near)
+				}
+				for _, c := range content {
+					ok = ok && add(c.sum, c.n, sign, t)
+				}
+				return ok
 			}
-			if !add(e.ref.sum, int64(e.ref.n), sign, t) {
+			if !count(was, -1) || !count(is, 1) {
 				return nil, "chunk length"
 			}
-			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
-			if g.leaves {
+			if g.leaves && (was.refs == 0) != (is.refs == 0) {
+				sign := int64(1)
+				if is.refs == 0 {
+					sign = -1
+				}
 				for _, m := range ps[i].mans {
 					man(m, sign)
-				}
-			}
-			for _, c := range ps[i].blocks {
-				if !add(c.sum, c.n, sign, t) {
-					return nil, "chunk length"
 				}
 			}
 		}
@@ -200083,8 +200568,13 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (rea
 			aud = append(aud, c)
 		}
 	}
-	ps, errs := make([]volParsed, len(aud)), make([]error, len(aud))
-	parallelForState(len(aud), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+	ps, errs, refs := make([]volParsed, len(aud)), make([]error, len(aud)), make([]volRef, len(aud))
+	for i := range aud {
+		refs[i] = aud[i].ref
+	}
+	p := s.newRemotePlanner(nil)
+	defer p.close()
+	s.eachNode(p, refs, func(i int) volGeo { return aud[i].geo },
 		func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(aud[i].ref, aud[i].geo, h) })
 	g.mu.RLock()
 	defer g.mu.RUnlock()
@@ -200111,9 +200601,9 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (rea
 // graphAuditVolumes compares the graph's volume counts with a walk of the same capture.
 func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
 	n, why := 0, ""
-	s.volWalk(c.roots, func(w *volWalkNode, _ volParsed, err error) {
+	s.volWalk(&volWalker{tier: g.volRootTier}, c.roots, func(w *volWalkNode, _ volParsed, err error) {
 		n++
-		if err != nil || g.vnodes[w.ref.sum].refs != w.refs {
+		if v := g.vnodes[w.ref.sum]; err != nil || v.refs != w.refs || v.hw != w.hw {
 			why = "audit: volume node count"
 		}
 	})
@@ -200449,6 +200939,11 @@ func (s *Store) volumeExportRaw(vol string, gen uint64, path string, resume bool
 	if _, lerr := os.Lstat(path); resume && lerr == nil {
 		flags, old = os.O_RDWR|syscall.O_NOFOLLOW, true
 	}
+	if !old { // what the file has already is not read again
+		x, done := rd.planned()
+		defer done()
+		rd = x
+	}
 	f, err := os.OpenFile(path, flags, 0o644)
 	if err != nil {
 		return nil, 0, 0, err
@@ -200536,6 +201031,8 @@ func (s *Store) VolumeExportObject(vol string, gen uint64, bucket, key string) (
 	}
 	defer rd.Close()
 	defer s.beginOp()()
+	rd, done := rd.planned()
+	defer done()
 	size := rd.root.Size
 	ing, err := s.ingestStream(bufio.NewReaderSize(io.NewSectionReader(rd, 0, size), 1<<20), true, ingestOptions{size: size})
 	if err != nil {
@@ -200552,6 +201049,8 @@ func (s *Store) VolumeDigest(vol string, gen uint64) (sum [32]byte, root *Volume
 		return sum, nil, err
 	}
 	defer rd.Close()
+	rd, done := rd.planned()
+	defer done()
 	h := sha256.New()
 	if _, err := io.CopyBuffer(h, io.NewSectionReader(rd, 0, rd.root.Size), make([]byte, 1<<20)); err != nil {
 		return sum, nil, err
@@ -200587,7 +201086,7 @@ func (v *volView) nodeAt(level int, base uint64) (volRef, error) {
 		return volRef{}, nil
 	}
 	for ref.n > 0 && int(ref.level) > level {
-		n, err := v.s.volNode(ref, v.geo)
+		n, err := v.node(ref)
 		if err != nil {
 			return volRef{}, err
 		}
@@ -200615,6 +201114,10 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 			return nil, err
 		}
 	}
+	p := s.newRemotePlanner(s.vols.cached)
+	defer p.close()
+	ahead := s.newMapAhead(p, r.geo, r.tree, base == nil)
+	bv.ahead = s.newMapAhead(p, r.geo, bv.tree.ref, false)
 	need := func(rows []volRow, at uint64) error {
 		for i := range rows {
 			if x := &rows[i]; x.kind == volData {
@@ -200635,6 +201138,7 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 		if err != nil || have == ref {
 			return err
 		}
+		ahead.touch(ref)
 		n, err := s.volNode(ref, r.geo)
 		if err != nil {
 			return err
@@ -206030,6 +206534,7 @@ type ftCursor struct {
 	level int
 	stack []ftFrame // from the top; the last frame is at level
 	err   error
+	ahead *mapAhead // the view's
 }
 
 type ftFrame struct {
@@ -206065,6 +206570,7 @@ func (c *ftCursor) seek(key string) {
 		return
 	}
 	for {
+		c.ahead.touch(ref)
 		n, err := c.s.mapNode(cmp.Or(c.kind, ftTreeMap), ref)
 		if err != nil {
 			c.err = err
@@ -206101,6 +206607,7 @@ func (c *ftCursor) settle() {
 		}
 	}
 	for len(c.stack) > 0 && c.top().n.level > c.level {
+		c.ahead.touch(c.kid())
 		n, err := c.s.mapNode(cmp.Or(c.kind, ftTreeMap), c.kid())
 		if err != nil {
 			c.err = err
@@ -206116,7 +206623,8 @@ type ftView struct {
 	kind  *ftMapKind // nil: a file tree's
 	tree  volRef
 	runs  []*ftNode
-	delta *ftRows // nil: none
+	delta *ftRows   // nil: none
+	ahead *mapAhead // DF200: of a reader that goes through the map (nil: none)
 }
 
 func (v *ftView) get(key string) ([]byte, bool, error) {
@@ -206131,6 +206639,7 @@ func (v *ftView) get(key string) ([]byte, bool, error) {
 		}
 	}
 	for ref := v.tree; ref.n > 0; {
+		v.ahead.touch(ref)
 		n, err := v.s.mapNode(cmp.Or(v.kind, ftTreeMap), ref)
 		if err != nil {
 			return nil, false, err
@@ -206160,7 +206669,7 @@ type ftIter struct {
 }
 
 func (v *ftView) iter(from string) *ftIter {
-	it := &ftIter{v: v, at: make([]int, len(v.runs)), cur: ftCursor{s: v.s, root: v.tree}}
+	it := &ftIter{v: v, at: make([]int, len(v.runs)), cur: ftCursor{s: v.s, root: v.tree, ahead: v.ahead}}
 	if v.delta != nil {
 		it.b, it.i, _ = v.delta.find(from)
 	}
@@ -207219,7 +207728,8 @@ func ftClampRead(p []byte, off, size int64) ([]byte, error) {
 type FileTreeReader struct {
 	st     ftState
 	root   *FileTreeRoot
-	closed bool // under vols.mu
+	closed bool           // under vols.mu
+	plan   *remotePlanner // of a planned view (planned)
 }
 
 // FileTreeOpenReader opens generation gen (0: the head).
@@ -207248,6 +207758,7 @@ func (s *Store) FileTreeOpenReader(id string, gen uint64) (*FileTreeReader, erro
 
 func (s *Store) ftOpenView(r *FileTreeRoot) (ftView, error) {
 	v := ftView{s: s, tree: r.tree}
+	s.planRefs(r.refs())
 	for _, ref := range r.runs {
 		n, err := s.ftNode(ref)
 		if err != nil {
@@ -207290,6 +207801,11 @@ func (r *FileTreeReader) ReadDir(path string) ([]FileTreeInfo, error) {
 // Walk calls fn for path and everything below it; paths are relative to path, which itself is "".
 func (r *FileTreeReader) Walk(path string, fn func(FileTreeInfo) error) error {
 	defer r.st.s.beginRead()()
+	if r.plan == nil && strings.Trim(path, "/") == "" {
+		x, done := r.planned(path)
+		defer done()
+		r = x
+	}
 	return r.st.walk(path, fn)
 }
 
@@ -207306,6 +207822,81 @@ func (t *ftState) list(path string) (out []FileTreeInfo, err error) {
 type FileTreeFileReader struct {
 	r    *FileTreeReader
 	Info FileTreeInfo
+	feed *remoteFeed // of a read of many files in order; this one begins at base
+	base int64
+}
+
+// planned returns a view of r for one read of what is below path in order, and its release. Where packs are offloaded its
+// map is planned ahead.
+func (r *FileTreeReader) planned(path string) (*FileTreeReader, func()) {
+	p := r.st.s.newRemotePlanner(r.st.s.vols.cached)
+	if p == nil {
+		return r, func() {}
+	}
+	x := &FileTreeReader{st: ftState{s: r.st.s, view: r.st.view}, root: r.root, plan: p}
+	x.st.view.ahead = r.st.s.newMapAhead(p, volGeo{}, r.root.tree, strings.Trim(path, "/") == "")
+	return x, p.close
+}
+
+// feed plans the contents of the files that next yields, in the order they will be read; the position is the sum of the
+// sizes before. skip, if set, leaves out what the reader has.
+func (r *FileTreeReader) feed(next func() (*FileTreeInfo, bool), skip func(ext []ftExt) []ftExt) *remoteFeed {
+	if r.plan == nil {
+		return nil
+	}
+	base := int64(0)
+	return &remoteFeed{p: r.plan, next: func() (ws []remoteWant, ends []int64, ok bool) {
+		i, ok := next()
+		if !ok {
+			return nil, nil, false
+		}
+		defer r.st.s.beginRead()()
+		ext, err := r.st.view.extents(i.Ino, 0, i.Size)
+		if err != nil {
+			return nil, nil, false
+		}
+		if skip != nil {
+			ext = skip(ext)
+		}
+		for k := range ext {
+			e := &ext[k]
+			switch e.flags {
+			case ftInline:
+			case ftWoven:
+				for j := range e.weave.src {
+					x := &e.weave.src[j]
+					ws, ends = append(ws, remoteWant{sum: x.sum, len: x.clen, lo: x.off, hi: x.off + x.n}), append(ends, base+e.end)
+				}
+			default:
+				ws, ends = append(ws, remoteWant{sum: e.sum, len: e.clen, lo: e.off, hi: e.off + e.n}), append(ends, base+e.end)
+			}
+		}
+		base += i.Size
+		return ws, ends, true
+	}}
+}
+
+// feedWalk plans the files below path in the order of Walk, one with several names at its first. stop ends it.
+func (r *FileTreeReader) feedWalk(path string) (feed *remoteFeed, stop func()) {
+	if r.plan == nil {
+		return nil, func() {}
+	}
+	next, stop := iter.Pull(func(yield func(*FileTreeInfo) bool) {
+		first := map[uint64]bool{}
+		r.st.walk(path, func(i FileTreeInfo) error {
+			if i.Type != 0 || first[i.Ino] {
+				return nil
+			}
+			if i.Nlink > 1 {
+				first[i.Ino] = true
+			}
+			if !yield(&i) {
+				return fs.SkipAll
+			}
+			return nil
+		})
+	})
+	return r.feed(next, nil), stop
 }
 
 // Open opens a regular file for reading.
@@ -207327,7 +207918,7 @@ func (r *FileTreeReader) openInfo(i FileTreeInfo) (*FileTreeFileReader, error) {
 	if i.special() {
 		return nil, ftErr("open", i.Path, syscall.ENXIO)
 	}
-	return &FileTreeFileReader{r, i}, nil
+	return &FileTreeFileReader{r: r, Info: i}, nil
 }
 
 func (f *FileTreeFileReader) ReadAt(p []byte, off int64) (int, error) {
@@ -207336,6 +207927,7 @@ func (f *FileTreeFileReader) ReadAt(p []byte, off int64) (int, error) {
 		return 0, eof
 	}
 	defer f.r.st.s.beginRead()()
+	f.feed.at(f.base + off)
 	if err := f.r.st.view.readAt(f.Info.Ino, p, off); err != nil {
 		return 0, err
 	}
@@ -209307,6 +209899,11 @@ func (r *FileTreeReader) Check() error {
 // type, mode, owner, time and link target, the SHA-256 of every file's bytes, and which names are one file. It
 // reads every file.
 func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
+	r, done := r.planned("")
+	defer done()
+	feed, stop := r.feedWalk("")
+	defer stop()
+	at := int64(0)
 	h := sha256.New()
 	first := map[uint64]int{}
 	buf := make([]byte, 1<<20)
@@ -209317,6 +209914,10 @@ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
 			f, err := r.openInfo(i)
 			if err != nil {
 				return err
+			}
+			if _, again := first[i.Ino]; !again {
+				f.feed, f.base = feed, at
+				at += i.Size
 			}
 			d := sha256.New()
 			if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
@@ -209958,6 +210559,8 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 			ftRemoveStage(stage)
 		}
 	}()
+	r, done := r.planned(path)
+	defer done()
 	l, err := r.layOut(path, stage, owners, resume, nil)
 	if err != nil {
 		return res, err
@@ -209974,18 +210577,35 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 			return res, err
 		}
 	}
-	done, err := r.exportWoven(files, stage)
+	have, err := r.exportWoven(files, stage)
 	if err != nil {
 		return res, err
 	}
+	base := make([]int64, len(files))
 	for k := range files {
 		if left[k] != nil {
-			done[k] = left[k]
+			have[k] = left[k]
 		}
 		res.kept += kept[k]
+		if k > 0 {
+			base[k] = base[k-1] + files[k-1].Size
+		}
 	}
+	at := -1
+	feed := r.feed(func() (*FileTreeInfo, bool) {
+		if at++; at == len(files) {
+			return nil, false
+		}
+		return &files[at], true
+	}, func(ext []ftExt) []ftExt {
+		return slices.DeleteFunc(ext, func(e ftExt) bool {
+			i, _ := slices.BinarySearchFunc(have[at], e.start()+1, func(x FileTreeExtent, off int64) int { return cmp.Compare(x.Off+x.Len, off) })
+			return i < len(have[at]) && have[at][i].Off <= e.start() && have[at][i].Off+have[at][i].Len >= e.end
+		})
+	})
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
-		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
+		feed.at(base[k])
+		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), have[k], buf, feed, base[k]); errs[k] == nil {
 			errs[k] = l.settle(&files[k])
 		}
 	})
@@ -210280,11 +210900,12 @@ func (r *FileTreeReader) exported(i *FileTreeInfo, path string, buf *[]byte) (do
 }
 
 // exportFile writes what done, the ranges already in the file, leaves; with nothing done it creates the file.
-func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, done []FileTreeExtent, buf *[]byte) (written int64, err error) {
+func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, done []FileTreeExtent, buf *[]byte, feed *remoteFeed, base int64) (written int64, err error) {
 	src, err := r.openInfo(*i)
 	if err != nil {
 		return 0, err
 	}
+	src.feed, src.base = feed, base
 	flags := os.O_CREATE | os.O_EXCL | os.O_WRONLY
 	if done != nil {
 		flags = os.O_WRONLY
@@ -210342,6 +210963,12 @@ const ftBundleMagic = "ZS3BFTR1" // the layout of a volume bundle, with a file t
 // ftNeeds lists the chunks of r that a store holding base (nil: nothing) may lack: the nodes base does not have and
 // the chunks they name, without those named by the nodes of base that r replaced. Sorted by digest without repeats.
 func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
+	p := s.newRemotePlanner(s.vols.cached)
+	defer p.close()
+	s.newMapAhead(p, volGeo{}, r.tree, false) // reads the inner levels
+	if base != nil {
+		s.newMapAhead(p, volGeo{}, base.tree, false)
+	}
 	nodes := func(r *FileTreeRoot) (map[[32]byte]volRef, error) {
 		all := map[[32]byte]volRef{}
 		var walk func(ref volRef) error
@@ -210401,6 +211028,17 @@ func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
 		return nil
 	}
 	have := map[[32]byte]bool{}
+	var read []volRef // the leaves and runs that only one of them has
+	for i, m := range []map[[32]byte]volRef{theirs, mine} {
+		for sum, ref := range m {
+			if _, ok := []map[[32]byte]volRef{mine, theirs}[i][sum]; !ok && (ref.level == 0 || ref.level == volRunLevel) {
+				read = append(read, ref)
+			}
+		}
+	}
+	if p != nil {
+		s.eachNode(p, read, func(int) volGeo { return volGeo{} }, func(_ *packHandles, i int) { s.ftNode(read[i]) }) // into the cache of nodes
+	}
 	for sum, ref := range theirs {
 		if _, ok := mine[sum]; !ok {
 			if err := chunks(ref, func(sum [32]byte, _ uint32) { have[sum] = true }); err != nil {
@@ -226224,7 +226862,7 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 		w.Header().Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
 		w.WriteHeader(status)
 	}
-	f := &FileTreeFileReader{rd, info}
+	f := &FileTreeFileReader{r: rd, Info: info}
 	const window = ftReadWindow
 	first := rng.start / window
 	n := 0
