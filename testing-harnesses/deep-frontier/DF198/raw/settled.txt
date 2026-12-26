@@ -1,0 +1,10 @@
+code/settled.sh, MB of 10^6 bytes on disk. "as left": after life.py, one more start of the server and its idle maintenance; -repack: gc, repack -apply -recompress
+-max-live-percent 100, gc; pin-canon: authority optimize -apply -canonical -archive -profile archive first. cpu: user seconds.
+azl       as left: pin 112.9 new 72.3    pin-repack 110.2 (cpu 4)   new-repack 65.0 (27)    pin-canon 34.3 (215)
+mixed     as left: pin 70.4 new 75.7     pin-repack 70.0 (2)        new-repack 72.7 (13)    pin-canon 52.6 (114)
+node      as left: pin 268.5 new 219.3   pin-repack 264.9 (9)       new-repack 209.4 (41)   pin-canon 85.4 (605)
+keycloak  as left: pin 712.2 new 530.8   pin-repack 685.6 (25)      new-repack 474.2 (86)   pin-canon not run
+ingress   as left: pin 322.7 new 284.4   pin-repack 318.1 (7)       new-repack 276.9 (32)   pin-canon not run
+node, -raw-releases 0     as left: new 178.5   new-repack 148.0 (77)
+azl, -raw-releases 0      as left: new 46.8    new-repack 34.8 (32)
+dotnet (development)      as left: pin 249.7 new 182.6   pin-repack 246.9 (7)   new-repack 169.6 (33)

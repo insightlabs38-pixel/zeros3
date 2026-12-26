@@ -1,0 +1,132 @@
+dev dotnet    push inc   8.0.20-bookworm-slim   image   79.2 MB  push  0.45 s  after   0.0 s  cpu    1.0 s  store   80.3 MB
+dev dotnet    push new   8.0.20-bookworm-slim   image   79.2 MB  push  0.42 s  after  13.0 s  cpu   39.7 s  store  165.5 MB
+dev dotnet    push inc   8.0.21-bookworm-slim   image   79.2 MB  push  0.43 s  after   0.0 s  cpu    0.9 s  store  135.6 MB
+dev dotnet    push new   8.0.21-bookworm-slim   image   79.2 MB  push  0.32 s  after  15.5 s  cpu   45.3 s  store  178.0 MB
+dev dotnet    push inc   8.0.22-bookworm-slim   image   79.2 MB  push  0.34 s  after   0.0 s  cpu    1.0 s  store  194.8 MB
+dev dotnet    push new   8.0.22-bookworm-slim   image   79.2 MB  push  0.42 s  after  14.8 s  cpu   42.7 s  store  191.2 MB
+dev dotnet    push inc   8.0.23-bookworm-slim   image   79.2 MB  push  0.36 s  after   0.0 s  cpu    0.9 s  store  249.7 MB
+dev dotnet    push new   8.0.23-bookworm-slim   image   79.2 MB  push  0.32 s  after  12.3 s  cpu   39.2 s  store  202.3 MB
+dev dotnet    pull plain 8.0.20-bookworm-slim   100/20  cold    8.68 s  link  84.54 MB  host cpu   1.4 s  image 1ca797681769
+dev dotnet    pull exact 8.0.20-bookworm-slim   100/20  cold   10.23 s  link  84.61 MB  host cpu  14.1 s  image 1ca797681769
+dev dotnet    pull inc   8.0.20-bookworm-slim   100/20  cold    9.38 s  link  79.23 MB  host cpu     0 s  image 1ca797681769
+dev dotnet    pull plain 8.0.22-bookworm-slim   100/20  next    3.02 s  link  16.58 MB  host cpu   0.6 s  image 928f2df180c2
+dev dotnet    pull exact 8.0.22-bookworm-slim   100/20  next    7.56 s  link  16.66 MB  host cpu  14.2 s  image 928f2df180c2
+dev dotnet    pull inc   8.0.22-bookworm-slim   100/20  next    9.23 s  link  79.23 MB  host cpu     0 s  image 928f2df180c2
+dev dotnet    pull inc   8.0.23-bookworm-slim   100/20  next    9.36 s  link  79.23 MB  host cpu     0 s  image 380c5468bda4
+dev dotnet    pull exact 8.0.23-bookworm-slim   100/20  next    7.34 s  link  13.02 MB  host cpu  15.3 s  image 380c5468bda4
+dev dotnet    pull plain 8.0.23-bookworm-slim   100/20  next    2.41 s  link  12.89 MB  host cpu   0.6 s  image 380c5468bda4
+dev dotnet    pull plain 8.0.22-bookworm-slim   1000/2  next    2.28 s  link  16.64 MB  host cpu   0.6 s  image 928f2df180c2
+dev dotnet    pull exact 8.0.22-bookworm-slim   1000/2  next     6.8 s  link  16.73 MB  host cpu  13.8 s  image 928f2df180c2
+dev dotnet    pull inc   8.0.22-bookworm-slim   1000/2  next    3.54 s  link  79.23 MB  host cpu     0 s  image 928f2df180c2
+dev dotnet    pull inc   8.0.23-bookworm-slim   1000/2  next    3.55 s  link  79.23 MB  host cpu     0 s  image 380c5468bda4
+dev dotnet    pull exact 8.0.23-bookworm-slim   1000/2  next    3.54 s  link  79.41 MB  host cpu   0.3 s  image 380c5468bda4
+dev dotnet    pull plain 8.0.23-bookworm-slim   1000/2  next    2.13 s  link  12.89 MB  host cpu   0.5 s  image 380c5468bda4
+node      push inc   22.12.0-bookworm-slim  image   77.9 MB  push   0.5 s  after   0.0 s  cpu    1.2 s  store   79.1 MB
+node      push new   22.12.0-bookworm-slim  image   77.9 MB  push  0.52 s  after  13.8 s  cpu   42.4 s  store  162.7 MB
+node      push inc   22.13.0-bookworm-slim  image   78.2 MB  push  0.66 s  after   0.0 s  cpu    1.3 s  store  141.0 MB
+node      push new   22.13.0-bookworm-slim  image   78.2 MB  push  0.47 s  after  17.3 s  cpu   53.6 s  store  195.1 MB
+node      push inc   22.14.0-bookworm-slim  image   78.3 MB  push  0.64 s  after   0.0 s  cpu    1.3 s  store  212.7 MB
+node      push new   22.14.0-bookworm-slim  image   78.3 MB  push  0.42 s  after  17.0 s  cpu   53.7 s  store  228.5 MB
+node      push inc   22.15.0-bookworm-slim  image   78.4 MB  push  0.64 s  after   0.0 s  cpu    2.3 s  store  268.5 MB
+node      push new   22.15.0-bookworm-slim  image   78.4 MB  push  0.45 s  after  17.3 s  cpu   51.3 s  store  260.5 MB
+node      pull plain 22.12.0-bookworm-slim  100/20  cold    9.22 s  link  83.09 MB  host cpu   1.9 s  image 2eaf47036616
+node      pull exact 22.12.0-bookworm-slim  100/20  cold   11.42 s  link  83.17 MB  host cpu  20.7 s  image 2eaf47036616
+node      pull inc   22.12.0-bookworm-slim  100/20  cold    9.24 s  link  77.93 MB  host cpu     0 s  image 2eaf47036616
+node      pull plain 22.14.0-bookworm-slim  100/20  next    5.55 s  link  36.35 MB  host cpu   1.1 s  image 854cb78ac3ed
+node      pull exact 22.14.0-bookworm-slim  100/20  next   10.03 s  link  36.44 MB  host cpu  18.8 s  image 854cb78ac3ed
+node      pull inc   22.14.0-bookworm-slim  100/20  next    9.24 s  link  78.27 MB  host cpu     0 s  image 854cb78ac3ed
+node      pull inc   22.15.0-bookworm-slim  100/20  next     9.1 s  link  78.37 MB  host cpu     0 s  image ef55d7d36951
+node      pull exact 22.15.0-bookworm-slim  100/20  next    9.67 s  link  33.55 MB  host cpu  19.3 s  image ef55d7d36951
+node      pull plain 22.15.0-bookworm-slim  100/20  next    5.66 s  link  33.41 MB  host cpu   1.1 s  image ef55d7d36951
+node      pull plain 22.14.0-bookworm-slim  1000/2  next    3.75 s  link  36.36 MB  host cpu   1.0 s  image 854cb78ac3ed
+node      pull exact 22.14.0-bookworm-slim  1000/2  next    9.31 s  link  36.45 MB  host cpu  17.6 s  image 854cb78ac3ed
+node      pull inc   22.14.0-bookworm-slim  1000/2  next    4.62 s  link  78.27 MB  host cpu     0 s  image 854cb78ac3ed
+node      pull inc   22.15.0-bookworm-slim  1000/2  next    4.68 s  link  78.37 MB  host cpu     0 s  image ef55d7d36951
+node      pull exact 22.15.0-bookworm-slim  1000/2  next    4.68 s  link  78.76 MB  host cpu   0.4 s  image ef55d7d36951
+node      pull plain 22.15.0-bookworm-slim  1000/2  next    3.06 s  link  33.41 MB  host cpu   0.9 s  image ef55d7d36951
+azl       push inc   3.0.20261116           image   33.1 MB  push  0.25 s  after   0.0 s  cpu    0.4 s  store   33.9 MB
+azl       push new   3.0.20261116           image   33.1 MB  push  0.24 s  after   4.3 s  cpu   14.3 s  store   69.1 MB
+azl       push inc   3.0.20261120           image   33.1 MB  push  0.26 s  after   0.0 s  cpu    0.4 s  store   65.6 MB
+azl       push new   3.0.20261120           image   33.1 MB  push  0.26 s  after  11.0 s  cpu   20.8 s  store   69.5 MB
+azl       push inc   3.0.20261128           image   33.1 MB  push  0.32 s  after   0.0 s  cpu    0.5 s  store   91.8 MB
+azl       push new   3.0.20261128           image   33.1 MB  push  0.29 s  after   4.3 s  cpu   16.0 s  store   72.1 MB
+azl       push inc   3.0.20261207           image   33.1 MB  push  0.24 s  after   0.0 s  cpu    0.5 s  store  112.9 MB
+azl       push new   3.0.20261207           image   33.1 MB  push  0.21 s  after   4.3 s  cpu   16.2 s  store   74.9 MB
+azl       pull plain 3.0.20261116           100/20  cold    3.82 s  link  33.81 MB  host cpu   0.7 s  image 3bb676257f67
+azl       pull exact 3.0.20261116           100/20  cold    4.64 s  link  35.64 MB  host cpu   4.7 s  image 3bb676257f67
+azl       pull inc   3.0.20261116           100/20  cold    3.95 s  link  33.05 MB  host cpu     0 s  image 3bb676257f67
+azl       pull plain 3.0.20261128           100/20  next    1.24 s  link   3.08 MB  host cpu   0.3 s  image 7041de398ed8
+azl       pull exact 3.0.20261128           100/20  next    2.91 s  link   4.47 MB  host cpu   5.1 s  image 7041de398ed8
+azl       pull inc   3.0.20261128           100/20  next    3.86 s  link  33.06 MB  host cpu     0 s  image 7041de398ed8
+azl       pull inc   3.0.20261207           100/20  next    3.92 s  link  33.06 MB  host cpu     0 s  image 87f89e2fe720
+azl       pull exact 3.0.20261207           100/20  next    2.61 s  link   2.76 MB  host cpu   4.6 s  image 87f89e2fe720
+azl       pull plain 3.0.20261207           100/20  next    1.03 s  link   1.82 MB  host cpu   0.2 s  image 87f89e2fe720
+azl       pull plain 3.0.20261128           1000/2  next    0.75 s  link   3.08 MB  host cpu   0.2 s  image 7041de398ed8
+azl       pull exact 3.0.20261128           1000/2  next    2.39 s  link   4.47 MB  host cpu   4.4 s  image 7041de398ed8
+azl       pull inc   3.0.20261128           1000/2  next    1.45 s  link  33.06 MB  host cpu     0 s  image 7041de398ed8
+azl       pull inc   3.0.20261207           1000/2  next    1.37 s  link  33.06 MB  host cpu     0 s  image 87f89e2fe720
+azl       pull exact 3.0.20261207           1000/2  next    1.47 s  link   34.0 MB  host cpu   0.2 s  image 87f89e2fe720
+azl       pull plain 3.0.20261207           1000/2  next    0.76 s  link   1.82 MB  host cpu   0.2 s  image 87f89e2fe720
+ingress   push inc   v1.11.2                image  105.4 MB  push  0.57 s  after   0.0 s  cpu    1.7 s  store  107.0 MB
+ingress   push new   v1.11.2                image  105.4 MB  push  0.49 s  after  11.8 s  cpu   36.8 s  store  197.0 MB
+ingress   push inc   v1.11.3                image  104.7 MB  push  0.62 s  after   0.0 s  cpu    1.6 s  store  212.9 MB
+ingress   push new   v1.11.3                image  104.7 MB  push  0.57 s  after  19.5 s  cpu   44.7 s  store  239.2 MB
+ingress   push inc   v1.11.4                image  107.9 MB  push  0.63 s  after   0.0 s  cpu    1.5 s  store  322.7 MB
+ingress   push new   v1.11.4                image  107.9 MB  push  0.52 s  after  28.8 s  cpu   55.5 s  store  326.7 MB
+ingress   pull plain v1.11.2                100/20  cold    10.4 s  link  91.08 MB  host cpu   2.0 s  image a80c8fd6e522
+ingress   pull exact v1.11.2                100/20  cold   11.96 s  link  89.23 MB  host cpu  17.5 s  image a80c8fd6e522
+ingress   pull inc   v1.11.2                100/20  cold   11.97 s  link 105.41 MB  host cpu     0 s  image a80c8fd6e522
+ingress   pull inc   v1.11.3                100/20  next    12.3 s  link 104.69 MB  host cpu     0 s  image ee44bc236803
+ingress   pull exact v1.11.3                100/20  next    9.34 s  link   48.9 MB  host cpu  14.8 s  image ee44bc236803
+ingress   pull plain v1.11.3                100/20  next    7.48 s  link  57.14 MB  host cpu   1.6 s  image ee44bc236803
+ingress   pull plain v1.11.4                100/20  next   10.27 s  link  90.98 MB  host cpu   2.0 s  image 70902babf761
+ingress   pull exact v1.11.4                100/20  next   11.52 s  link 108.38 MB  host cpu   0.8 s  image 70902babf761
+ingress   pull inc   v1.11.4                100/20  next   13.42 s  link 107.96 MB  host cpu     0 s  image 70902babf761
+ingress   pull inc   v1.11.3                1000/2  next    5.36 s  link 104.69 MB  host cpu     0 s  image ee44bc236803
+ingress   pull exact v1.11.3                1000/2  next    9.24 s  link   46.7 MB  host cpu  16.4 s  image ee44bc236803
+ingress   pull plain v1.11.3                1000/2  next    4.42 s  link  53.89 MB  host cpu   1.2 s  image ee44bc236803
+ingress   pull plain v1.11.4                1000/2  next    4.68 s  link  96.52 MB  host cpu   1.7 s  image 70902babf761
+ingress   pull exact v1.11.4                1000/2  next    6.15 s  link 108.23 MB  host cpu   0.6 s  image 70902babf761
+ingress   pull inc   v1.11.4                1000/2  next    5.96 s  link 107.96 MB  host cpu     0 s  image 70902babf761
+keycloak  push inc   26.0.5                 image  238.0 MB  push  1.53 s  after   0.0 s  cpu    4.3 s  store  241.6 MB
+keycloak  push new   26.0.5                 image  238.0 MB  push  1.31 s  after  21.3 s  cpu   60.3 s  store  479.0 MB
+keycloak  push inc   26.0.6                 image  234.8 MB  push  2.16 s  after   0.0 s  cpu    4.4 s  store  479.2 MB
+keycloak  push new   26.0.6                 image  234.8 MB  push  1.34 s  after  31.1 s  cpu   73.1 s  store  523.7 MB
+keycloak  push inc   26.0.7                 image  234.8 MB  push  1.68 s  after   0.0 s  cpu    4.0 s  store  712.2 MB
+keycloak  push new   26.0.7                 image  234.8 MB  push  1.39 s  after  26.1 s  cpu   57.7 s  store  559.9 MB
+keycloak  pull plain 26.0.5                 100/20  cold   20.69 s  link 238.57 MB  host cpu   3.5 s  image 245a17c3baa8
+keycloak  pull exact 26.0.5                 100/20  cold   22.37 s  link 239.17 MB  host cpu  23.5 s  image 245a17c3baa8
+keycloak  pull inc   26.0.5                 100/20  cold   21.31 s  link  238.0 MB  host cpu     0 s  image 245a17c3baa8
+keycloak  pull inc   26.0.6                 100/20  next   21.14 s  link 234.79 MB  host cpu     0 s  image bcd94a542c5c
+keycloak  pull exact 26.0.6                 100/20  next   11.86 s  link  47.74 MB  host cpu  20.7 s  image bcd94a542c5c
+keycloak  pull plain 26.0.6                 100/20  next    6.48 s  link  47.06 MB  host cpu   1.6 s  image bcd94a542c5c
+keycloak  pull plain 26.0.7                 100/20  next    5.25 s  link  38.76 MB  host cpu   1.2 s  image 469d050236bb
+keycloak  pull exact 26.0.7                 100/20  next   11.32 s  link  39.57 MB  host cpu  21.9 s  image 469d050236bb
+keycloak  pull inc   26.0.7                 100/20  next   21.74 s  link 234.82 MB  host cpu     0 s  image 469d050236bb
+keycloak  pull inc   26.0.6                 1000/2  next    6.76 s  link 234.79 MB  host cpu     0 s  image bcd94a542c5c
+keycloak  pull exact 26.0.6                 1000/2  next   12.16 s  link  47.74 MB  host cpu  22.7 s  image bcd94a542c5c
+keycloak  pull plain 26.0.6                 1000/2  next    4.12 s  link  47.07 MB  host cpu   1.5 s  image bcd94a542c5c
+keycloak  pull plain 26.0.7                 1000/2  next    3.58 s  link  38.76 MB  host cpu   1.3 s  image 469d050236bb
+keycloak  pull exact 26.0.7                 1000/2  next    6.64 s  link 235.62 MB  host cpu   1.1 s  image 469d050236bb
+keycloak  pull inc   26.0.7                 1000/2  next    6.76 s  link 234.82 MB  host cpu     0 s  image 469d050236bb
+mixed     push inc   v3.2.0                 image   51.2 MB  push  0.52 s  after   0.0 s  cpu    1.1 s  store   51.9 MB
+mixed     push new   v3.2.0                 image   51.2 MB  push  0.35 s  after   7.3 s  cpu   23.4 s  store  106.3 MB
+mixed     push inc   1.6.32-alpine          image    7.0 MB  push  0.09 s  after   0.0 s  cpu    0.2 s  store   55.3 MB
+mixed     push new   1.6.32-alpine          image    7.0 MB  push  0.06 s  after   2.8 s  cpu    5.2 s  store   91.9 MB
+mixed     push inc   3.1-alpine             image   15.0 MB  push  0.16 s  after   0.0 s  cpu    0.4 s  store   70.4 MB
+mixed     push new   3.1-alpine             image   15.0 MB  push  0.13 s  after   3.8 s  cpu   10.1 s  store   89.5 MB
+mixed     pull plain v3.2.0                 100/20  cold    6.05 s  link  54.24 MB  host cpu   1.4 s  image 24f86889e433
+mixed     pull exact v3.2.0                 100/20  cold    7.38 s  link   54.3 MB  host cpu   9.6 s  image 24f86889e433
+mixed     pull inc   v3.2.0                 100/20  cold    5.71 s  link  51.22 MB  host cpu     0 s  image 24f86889e433
+mixed     pull inc   1.6.32-alpine          100/20  next    0.54 s  link   3.35 MB  host cpu     0 s  image 1b0753c6872e
+mixed     pull exact 1.6.32-alpine          100/20  next    0.51 s  link   1.25 MB  host cpu   0.5 s  image 1b0753c6872e
+mixed     pull plain 1.6.32-alpine          100/20  next    0.32 s  link   1.24 MB  host cpu   0.0 s  image 1b0753c6872e
+mixed     pull plain 3.1-alpine             100/20  next    1.59 s  link  15.29 MB  host cpu   0.3 s  image c1bc6b26d65b
+mixed     pull exact 3.1-alpine             100/20  next    1.74 s  link  15.06 MB  host cpu   0.1 s  image c1bc6b26d65b
+mixed     pull inc   3.1-alpine             100/20  next    1.72 s  link  15.01 MB  host cpu     0 s  image c1bc6b26d65b
+mixed     pull inc   1.6.32-alpine          1000/2  next    0.23 s  link   3.35 MB  host cpu     0 s  image 1b0753c6872e
+mixed     pull exact 1.6.32-alpine          1000/2  next    0.34 s  link   1.25 MB  host cpu   0.4 s  image 1b0753c6872e
+mixed     pull plain 1.6.32-alpine          1000/2  next    0.17 s  link   1.24 MB  host cpu   0.0 s  image 1b0753c6872e
+mixed     pull plain 3.1-alpine             1000/2  next    0.54 s  link  15.29 MB  host cpu   0.2 s  image c1bc6b26d65b
+mixed     pull exact 3.1-alpine             1000/2  next    0.72 s  link  15.06 MB  host cpu   0.1 s  image c1bc6b26d65b
+mixed     pull inc   3.1-alpine             1000/2  next    0.72 s  link  15.01 MB  host cpu     0 s  image c1bc6b26d65b

@@ -2109,6 +2109,37 @@ go vet ./...
   Bundles, archives and `transfer` work as for any tree. `zeros3 gocache status -tree $ID` shows what a generation offers.
 - Downloads are compressed on links below 200 Mbit/s (measured; `-wire-link-mbit` sets it), results that are sent always.
 
+## Container images
+
+One registry on a running server, for docker, containerd, podman, skopeo, crane and other clients of the OCI distribution API:
+
+```bash
+ID=$(zeros3 oci create -endpoint "$URL")
+zeros3 oci serve -endpoint "$URL" -tree $ID -listen 127.0.0.1:5000 &
+docker push 127.0.0.1:5000/team/app:v2
+docker pull 127.0.0.1:5000/team/app:v2             # the original, under its digest
+docker pull 127.0.0.1:5000/plain/team/app:v2       # uncompressed layers, the same image ID
+```
+
+- **Every digest is answered with exactly its bytes.** Layers are kept uncompressed and shared file by file between releases;
+  the compressed blob is rebuilt when it is asked for and compared with its digest before its last bytes leave. If the comparison fails, the client sees a download that broke off.
+- **`plain/NAME`** has manifests that follow from the originals: other digests, uncompressed layers, the same configuration. Nothing is
+  compressed only to be inflated, so prefer it wherever a tag or the image ID is what counts. Signatures and pins of the
+  original digest hold for `NAME` only. While the layers of a new push are being converted, `plain/NAME` gives the original.
+- **Put a registry on the pulling host.** `oci serve -readonly` there keeps the content it has seen in `-dir` (`-cache-mib`, 2048), and
+  a new release costs the link what is new in it. Nothing in that directory is believed without its digest, and it may be deleted.
+- A push ends when the blobs are stored as they came. Then `serve` converts the layers one by one, which takes about half a CPU second per MB
+  and temporary space of the uncompressed layer in `-dir`. If it is interrupted, the next `serve`, or `zeros3 oci settle`, goes on.
+- `-raw-releases N` (1): compressed layers of the newest N tagged releases of each repository are kept as well, so that pulling them costs
+  no rebuilding. 0 stores least. Rebuilding makes some 10 to 25 MB of compressed layer a second on four cores.
+- Kept as they came: zstd layers, gzip layers whose compressor would need a recipe of more than a tenth of the blob, blobs of 16 KiB and less.
+- Without docker: `oci push DIR NAME`, `oci pull NAME:TAG DIR` (OCI image layouts), `oci ls NAME:TAG [PATH]` and `oci cat NAME:TAG PATH`, which
+  fetches headers and the file, not the image. `oci verify` rebuilds and compares every blob.
+- `oci rm` or a DELETE of the manifest drops an image and what only it needs, `oci prune` whatever no tag leads to. Each change is one generation of the tree and
+  `-keep` (1) says how many stay. Space returns with `gc` and `repack`, as for any tree. Bundles, archives and `transfer` work as for any tree.
+- **`serve` has no users.** It refuses addresses that are not loopback without `-public`; put a proxy with authentication and TLS in front of
+  it. Any repository can read the blobs of the others by digest. Uploads that were not finished are dropped after a day.
+
 ## Ordered streams
 
 Logs and telemetry that are appended, kept in their order, and read by time or series (`zeros3 append` alone writes one object and keeps no index):

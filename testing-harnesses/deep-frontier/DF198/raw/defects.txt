@@ -1,0 +1,30 @@
+# code/defects.py: one defect planted at a time, TestDF198 in both storage modes. 28 defects: 27 caught at the end, 5 of them after a test was added or sharpened
+server: file not compared with its SHA-256: caught --- FAIL: TestDF198Commit
+server: inline file not compared: caught --- FAIL: TestDF198Commit
+server: commit from any generation: caught --- FAIL: TestDF198Commit
+server: hold ignored: caught --- FAIL: TestDF198Held
+client: rebuilt blob not compared: caught --- FAIL: TestDF198Damage
+client: last bytes not held back: caught --- FAIL: TestDF198Damage
+client: recipe used without a rebuild: NOT CAUGHT
+client: cached chunk believed: caught --- FAIL: TestDF198Held
+server: name may claim another digest: caught --- FAIL: TestDF198Commit
+superseded blob goes without a recipe: caught --- FAIL: TestDF198Registry
+layer shared by two blobs is dropped: caught --- FAIL: TestDF198SharedLayer
+removal of one tag takes the other: caught --- FAIL: TestDF198Together
+client: trailer of a member invented: caught --- FAIL: TestDF198Registry
+DiffID answered where blobs are pushed: caught --- FAIL: TestDF198Kept
+manifest without its blobs: caught --- FAIL: TestDF198Protocol
+no mark on a blob without recipe: caught --- FAIL: TestDF198Kept
+missing chunks not sent again: caught --- FAIL: TestDF198SentAgain
+pieces of a layer out of order: caught --- FAIL: TestDF198Registry
+upload under a wrong digest: caught --- FAIL: TestDF198Protocol
+whiteout ignored: caught --- FAIL: TestDF198Files
+links followed without end: caught timeout
+conversion drops the newest blob: caught --- FAIL: TestDF198Registry
+conversion keeps a superseded blob: caught --- FAIL: TestDF198Kept
+derived manifest while layers wait: caught --- FAIL: TestDF198Registry
+derived index of a waiting image: caught --- FAIL: TestDF198Index
+upload goes on at any place: caught --- FAIL: TestDF198Protocol
+deleted generation is an error: caught --- FAIL: TestDF198GenerationGone
+commit from a deleted generation is an error: caught --- FAIL: TestDF198GenerationGone
+The one that is not caught has no known input: every analysis that succeeded could be rebuilt. 'chunk length not checked' was dropped: a wrong length already counts as a missing chunk.

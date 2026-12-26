@@ -872,7 +872,7 @@ point to inode numbers, and no path is an object key.
 The first tree adds the store feature `filetrees`, which older binaries refuse. The first special file or extended attribute of
 a tree gives its roots version 3 from then on and the store the feature `treemeta`; other trees are written as before.
 
-**On a running server** (section 16zs, DF197) a client changes a tree by batches. A batch is a list of the writer's own operations and becomes one
+**On a running server** (section 16zv, DF197) a client changes a tree by batches. A batch is a list of the writer's own operations and becomes one
 generation or nothing. Content travels before it, as chunks that the server says it lacks; the batch names them, and the server looks up and
 pins every one before it changes anything. A batch without a condition is applied to whatever the head is, so clients queue and none is lost. No session is
 kept between requests. To sync a directory, the client reads the head's map, keeps its nodes in a file for the next time, and runs the
@@ -931,6 +931,19 @@ other to whatever the head then is, so none is lost and none waits for a build.
 Chunks that arrive as DEFLATE over the native stream are stored in packs as they
 came, and a client that says it is behind a slow link gets such records as
 they are stored. Each is decoded and compared with its digest on the way.
+
+### Container images
+
+A registry (section 16zt, DF198) is a tree: `oci-layout` and `index.json` of the OCI image layout, `blobs/sha256/` with manifests,
+configurations and layers kept as they came, `zeros3/layers/DIFFID.tar` with uncompressed layers, and `zeros3/replay/HEX`, a recipe from which the
+compressed blob follows (section 16d2). A blob's digest, a layer's DiffID and the digest of a derived manifest name three different things
+and are never answered for one another.
+
+The cuts of a layer lie at its files. A file of 16 KiB and more is cut by itself, smaller ones form groups that end after a file
+whose digest says so, and headers with tiny files have chunks of their own; the extents of the layer's file put them in order, so it reads
+as the tar file it is. The client analyzes and cuts. It uses a recipe only after rebuilding the blob with it. The server's one operation is a
+commit of files that name their SHA-256: it reads each back before it publishes a generation. Conversion is a second commit after
+the push, and what is left to convert follows from the tree. No format and no store feature is new.
 
 ### Captures
 

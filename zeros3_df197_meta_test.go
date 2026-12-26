@@ -377,7 +377,7 @@ func TestDF197Meta(t *testing.T) {
 	rd, err = s.FileTreeOpenReader(cfg.Tree, full)
 	mustOK(t, err)
 	defer rd.Close()
-	page, _, err := rd.listKeys("", "", "", 1000)
+	page, _, err := rd.listKeys("", "", "", 1000, false)
 	mustOK(t, err)
 	if len(page.contents) != 3 {
 		t.Fatalf("%d keys", len(page.contents))

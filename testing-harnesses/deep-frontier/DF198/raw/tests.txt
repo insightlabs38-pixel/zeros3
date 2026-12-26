@@ -1,0 +1,12 @@
+Source: zeros3.go blob cb503b3a30766a4cfa188b46d0b01a5049741d11, zeros3_df198_test.go blob 6eb5cfdb24ca16df5e36ff8e1cd7a6c9e5f1d247. No fast, authority or other blanket gate was run.
+Lane 1, natively: 61 pass, 0 fail, 44 s. Lane 2, ZEROS3_G1_RETIRE_ALL=1: 61 pass, 0 fail, 53 s. gofmt and go vet clean.
+  -test.run '^(TestDF198.*|FuzzDF198.*|TestDF175.*|TestSync_Discovery.*|TestBulkDiscovery.*|TestDF178.*|TestDF151.*Export.*|TestDF163.*|TestDF174.*|TestB10SpliceRefusals)$'
+  Why the neighbours: DF175 (its handler changed), discovery (a new field), DF178, DF151, DF163 (trees read, exported and moved online), DF174 and B10 (recipes).
+Lane 3, race: TestDF198(Together|Registry|Resume|GenerationGone|Held), pass.
+Lane 4, fuzzing, 40 s each: FuzzDF198Set (0.28 M runs), FuzzDF198Replay, pass.
+Lane 5, load: TestDF198Together, 12 processes at once, 5 times each: 4 of 12 failed before the repair of deleted generations, none after it.
+New tests, seconds natively, retired: Registry 1.40, 1.33. Kept 0.88, 0.70. Cuts 1.24, 1.13. Commit 0.04, 0.04. Damage 1.01, 0.99. Resume 2.86, 2.77. Together 1.77, 1.73. Index 0.57, 0.58.
+  Protocol 0.07, 0.08. Files 0.56, 0.55. Layout 0.19, 0.19. Moves 0.52, 0.53. Held 0.47, 0.44. SharedLayer 0.26, 0.25. GenerationGone 0.43, 0.45. SentAgain 0.13, 0.13. Both fuzz seeds under 0.01.
+Not regenerated: source map lines, producer sums, test costs (TestDF45ProducerIdentity therefore is DF199's).
+By hand (docker 29.10, containerd 2, crane 0.22): docker build, push, conversion, rmi, pull of NAME and plain/NAME give one image ID, and python runs in the container; ctr images pull of both;
+  crane validate --remote passes for NAME (for plain/ it expects gzip); oci verify and the pin's verify -deep on the five held-out stores; the pin's tree export gives layers that have their DiffIDs.

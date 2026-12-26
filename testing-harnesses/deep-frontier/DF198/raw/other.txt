@@ -1,0 +1,9 @@
+code/other.py on DF196's engine a47b3b17 (synthetic data). On the pin the updates and deletes fail: "Start version 1 is not available; earliest available version is 0":
+list-objects-v2 with start-after=t/_delta_log/00000000000000000001.json returns 00000000000000000000.json too. Object stores and a local directory otherwise agree.
+delta  create, 2 M rows         objects +  16.91 MB   store +  17.29 MB
+delta  append 40 k rows         objects +   0.43 MB   store +   0.43 MB
+delta  update one zone          objects +  17.27 MB   store +  17.40 MB
+delta  delete one zone          objects +  17.20 MB   store +  17.57 MB
+ice    create, 24 fields        objects +  90.79 MB   store +  90.99 MB
+ice    patch a corner of one    objects +   0.91 MB   store +   0.31 MB
+ice    append 2 fields          objects +   7.58 MB   store +   7.59 MB

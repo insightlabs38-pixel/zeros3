@@ -1,0 +1,18 @@
+# One held-out set again on the final engine (blob cb503b3a30766a4cfa188b46d0b01a5049741d11); compare azl in life.txt
+azl       push inc   3.0.20261116           image   33.1 MB  push  0.28 s  after   0.0 s  cpu    0.5 s  store   33.9 MB
+azl       push new   3.0.20261116           image   33.1 MB  push  0.26 s  after   4.0 s  cpu   13.9 s  store   69.0 MB
+azl       push inc   3.0.20261120           image   33.1 MB  push   0.3 s  after   0.0 s  cpu    0.4 s  store   65.6 MB
+azl       push new   3.0.20261120           image   33.1 MB  push  0.27 s  after   5.5 s  cpu   20.2 s  store   71.1 MB
+azl       push inc   3.0.20261128           image   33.1 MB  push  0.31 s  after   0.0 s  cpu    0.5 s  store   91.8 MB
+azl       push new   3.0.20261128           image   33.1 MB  push  0.28 s  after   9.0 s  cpu   19.7 s  store   72.1 MB
+azl       push inc   3.0.20261207           image   33.1 MB  push   0.3 s  after   0.0 s  cpu    0.5 s  store  112.9 MB
+azl       push new   3.0.20261207           image   33.1 MB  push  0.28 s  after   5.5 s  cpu   21.2 s  store   74.9 MB
+azl       pull plain 3.0.20261116           100/20  cold    3.87 s  link  33.81 MB  host cpu   0.7 s  image 3bb676257f67
+azl       pull exact 3.0.20261116           100/20  cold    4.98 s  link  35.64 MB  host cpu   6.0 s  image 3bb676257f67
+azl       pull inc   3.0.20261116           100/20  cold    3.86 s  link  33.05 MB  host cpu     0 s  image 3bb676257f67
+azl       pull plain 3.0.20261128           100/20  next    1.19 s  link   3.08 MB  host cpu   0.2 s  image 7041de398ed8
+azl       pull exact 3.0.20261128           100/20  next    2.71 s  link   4.47 MB  host cpu   4.9 s  image 7041de398ed8
+azl       pull inc   3.0.20261128           100/20  next    3.83 s  link  33.06 MB  host cpu     0 s  image 7041de398ed8
+azl       pull inc   3.0.20261207           100/20  next    3.89 s  link  33.06 MB  host cpu     0 s  image 87f89e2fe720
+azl       pull exact 3.0.20261207           100/20  next    2.68 s  link   2.76 MB  host cpu   4.9 s  image 87f89e2fe720
+azl       pull plain 3.0.20261207           100/20  next    1.04 s  link   1.82 MB  host cpu   0.2 s  image 87f89e2fe720

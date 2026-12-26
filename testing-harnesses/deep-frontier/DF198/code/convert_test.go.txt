@@ -1,0 +1,19 @@
+package main
+import ("testing";"os";"fmt";"time";"crypto/sha256";"io";"bufio";"path/filepath")
+func filepathGlob(s string) []string { m, _ := filepath.Glob(s); return m }
+func TestLabConvert(t *testing.T) {
+	for _, p := range filepathGlob(os.Getenv("LAB")) {
+	f, _ := os.Open(p); fi, _ := f.Stat()
+	if fi.Size() < 1<<20 { continue }
+	pl, _ := os.CreateTemp(t.TempDir(), "x")
+	t0 := time.Now()
+	r, err := ociAnalyze(f, fi.Size(), pl, 0)
+	t1 := time.Now()
+	if r == nil { fmt.Println(p[len(p)-10:], fi.Size(), "no recipe", err, t1.Sub(t0)); continue }
+	h := sha256.New()
+	r.rebuild(h, bufio.NewReaderSize(io.NewSectionReader(pl, 0, r.plain), 1<<20), 0)
+	t2 := time.Now()
+	ociCut(pl, r.plain, r.diff, "x")
+	fmt.Printf("%s blob %d plain %d recipe %d (%.2f%%) analyze %v rebuild %v cut %v\n", p[len(p)-10:], fi.Size(), r.plain, len(r.encode()), 100*float64(len(r.encode()))/float64(fi.Size()), t1.Sub(t0), t2.Sub(t1), time.Since(t2))
+	}
+}
