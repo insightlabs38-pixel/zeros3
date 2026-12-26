@@ -1032,6 +1032,14 @@ writer removes once it is replaced and unpinned; a bucket gets a snapshot, by it
 `views/ID.json` makes the pins hold across processes and names the snapshots made for the view before they exist, so a crash leaves nothing. It is a lease, no root: its loss costs the
 right to go on reading, never content. Its time is written ahead, at most once per ttl. Reads resolve paths to the readers of the members, and lists merge them in key order, so S3 clients need nothing new.
 
+### Selections
+
+A selection (section 16ze2, DF213) is a member of a view whose Parquet files are cut down to columns and row groups. Three kinds of knowledge are kept apart. The *contract* is an over-approximation: a condition is evaluated on ranges, every literal is the hull of
+what readers may take it for, and whatever is not known keeps the row group, so a mistake about a reader's semantics costs bytes and not rows. The *evidence* is made from the values: facts per column chunk, named by the
+chunks of the CAS that hold its bytes and by the type that orders them. So they are true for that content for ever, are shared by every file and version that has it, and need no invalidation. A footer's claims are a different thing: they are used only on
+request, and compared when facts are there. The *presentation* writes nothing: a file is a list of ranges and a new footer by the projection of section 16ze, with an ETag over that description. The view's file holds
+the request and a digest of the result; after a restart the result is made again and must have that digest, or the member cannot be read. Facts are in `plan-cache/`: a log of two files, checked by record, without fsync, since a loss costs a decoding.
+
 ### Pools
 
 A pool (section 16zk, DF180) records which of several stores keep which immutable roots. The unit of placement is the lineage, all generations of a volume, tree or series or all snapshots

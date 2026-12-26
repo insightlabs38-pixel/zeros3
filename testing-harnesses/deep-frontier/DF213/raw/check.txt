@@ -1,0 +1,10 @@
+# lab.py check, 100 conditions a table, seed 2130, engine 377623f7 (wiki after a fix of a percent sign in lab.py)
+btc                    files  61 queries 100 wrong 0 groups   6100 kept   4162 (matching queries 80) unjudged 461 decoded 1542 wrong stats 0
+fhv                    files   6 queries 100 wrong 0 groups    600 kept    409 (matching queries 78) unjudged 0 decoded 65 wrong stats 0
+fhv-hive               files 1130 queries 100 wrong 0 groups 144800 kept  39440 (matching queries 71) unjudged 0 decoded 13005 wrong stats 0
+fhv-mixed              files   9 queries 100 wrong 0 groups   6400 kept   3907 (matching queries 73) unjudged 0 decoded 699 wrong stats 0
+fhv-types              files   3 queries 100 wrong 0 groups   1100 kept    697 (matching queries 73) unjudged 0 decoded 280 wrong stats 0
+wiki                   files   1 queries 100 wrong 0 groups  24200 kept   9202 (matching queries 75) unjudged 0 decoded 1451 wrong stats 0
+# btc again after the change of columns that a path names, too
+btc                    files  61 queries 100 wrong 0 groups   6100 kept   3903 (matching queries 80) unjudged 0 decoded 1654 wrong stats 0
+# development tables, 1360 conditions before the last changes and 240 after them: 0 wrong

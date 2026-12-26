@@ -2280,8 +2280,34 @@ zeros3 view run -endpoint "$URL" docs=s3://shop/docs conf=tree:$TREE -- python3 
   that a view keeps comes back with the first collection after it. The snapshot of a prefix of 2048 objects or more stays a minute longer, so that the next view costs only what changed.
 - **Many consumers.** `-max-age 60s` joins an open view of the same members that is not older, and `view open VIEW` gives another process a lease of its own on the same state.
   A store has at most 256 views, an owner 64.
+- **Tables.** A member with Parquet files can show a [selection](#selections-only-the-row-groups-that-matter) of them.
 - `views/` in the store holds a small file per open view, and is absent when there is none. Builds before DF205 serve such a store, but let members be deleted; `handoff` and `protect` of those builds refuse
   it while the directory is there.
+
+### Selections: only the row groups that matter
+
+A prefix, snapshot or tree with Parquet files, at one instant, by columns and by a condition:
+
+```bash
+zeros3 view open -endpoint "$URL" -columns pickup,fare -where "fare > 50 AND pickup >= '2024-03-01' AND zone IN (74, 75)" trips=s3://lake/trips
+duckdb -c "SELECT avg(fare) FROM 's3://view-$VIEW/trips/**/*.parquet' WHERE fare > 50 AND pickup >= '2024-03-01' AND zone IN (74, 75)"   # the same condition again
+zeros3 view plan -endpoint "$URL" $VIEW            # per file: which row groups, by their numbers in the source; for readers that take such lists
+zeros3 view run -endpoint "$URL" -where "id = 'x17'" -of sel all=s3://lake/t sel=s3://lake/t -- python3 job.py   # both forms of one state
+```
+
+- **What is shown.** Under their names, Parquet files with the asked top-level columns, those of the condition added, and the row groups that can have a matching row. They are not
+  written: each is ranges of its source and a new footer. A file without such a row group is not listed, except the first of each schema, which is shown without rows, so that readers find the same columns.
+- **What is promised.** No row for which the condition is true is missing. **Other rows are there: apply the condition in the reader, too.** Equal requests on equal content give equal files; `selected` in the record counts what was kept.
+- **Conditions.** `AND`, `OR` and parentheses over `COLUMN = != < <= > >= LITERAL`, `[NOT] IN`, `[NOT] BETWEEN`, `IS [NOT] NULL`; no `NOT (...)`, no functions, a column before a literal. Names are exact; `"odd name"`, `struct.field`. Numbers are exact, texts in single
+  quotes and ordered by their bytes, times as `'2024-03-01 12:00:00'`, with a zone if they have one. A comparison with null is not true. NaN may count as greater than all numbers, as it does in some readers.
+- **Files that differ.** A column that a file lacks is null in it; if the path says `NAME=VALUE`, that is its value; where both have one, either may match. What cannot be decided is kept, and counted (`row_groups_unjudged`): a name in another case, a list, a literal of another type, a time with a zone
+  against one without within 16 hours, decimals beyond 64 bits, damaged or unknown encodings. Encrypted files, and files of other kinds, are shown as they are; `_metadata` is not.
+- **What it rests on.** Not on the statistics in footers, which may be missing or wrong. The first use of a column decodes it (2 to 160 ns of one core per value) and keeps facts about each column chunk:
+  counts of nulls and NaNs, up to 16 intervals that cover all values, a filter for equality. Later selections, also of rewritten files that share the column's chunks, read facts and footers only.
+  `-trust-statistics` decodes nothing and believes footers instead; a selection without it reports footers that its facts contradict (`statistics_wrong`).
+- **Space.** Facts are in `plan-cache/facts` and `facts.old`, at most 64 MiB each; those not used go first. Delete them at any time.
+- **Limits.** 200,000 files of a member; footers of up to 2 million values, larger files are shown whole; 256 MiB of new footers in one selection. Opening waits for the decoding, and online maintenance waits for the opening. A selection
+  of a table in a format with a catalog of its own (Iceberg, Delta) sees files, not that catalog: name a prefix whose files are all current. A default that the catalog gives a column for older files is not known either: they count as null.
 
 ### A release as a group, and back
 

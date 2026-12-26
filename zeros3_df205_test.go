@@ -857,7 +857,7 @@ func TestDF205Restart(t *testing.T) {
 	edit(b.View, func(l map[string]any) {
 		l["record"].(map[string]any)["members"].([]any)[0].(map[string]any)["generation"] = 99
 	})
-	edit(d.View, func(l map[string]any) { l["version"] = 2 })
+	edit(d.View, func(l map[string]any) { l["version"] = viewSelectVersion + 1 })
 	s = OpenStoreT(t, dir)
 	l, err := os.ReadDir(filepath.Join(dir, viewsDir))
 	if err != nil || len(l) != 1 || l[0].Name() != d.View+".json" || len(s.Views(nil)) != 0 || len(df205Snaps(t, s)) != 0 || len(s.vols.readers) != 0 {
