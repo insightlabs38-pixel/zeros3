@@ -1,0 +1,9 @@
+=== RUN   TestBacklogOfflineSparseSeal1646
+    regression_test.go:18: === RUN   TestBacklogOfflineSparseSeal1646
+            regression_test.go:96: sparse1646 held=false before=114688 after=4096 logical=113751 seq=1025 native exact postwrite
+            regression_test.go:96: sparse1646 held=true before=114688 after=4096 logical=113751 seq=1025 native exact postwrite
+            regression_test.go:114: sparse1646 native Linux xattr guard preserves raw source
+        --- PASS: TestBacklogOfflineSparseSeal1646 (0.11s)
+        PASS
+--- PASS: TestBacklogOfflineSparseSeal1646 (0.13s)
+PASS
