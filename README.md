@@ -456,7 +456,8 @@ The important current limitations are deliberate and explicit:
 - one static SigV4 credential pair;
 - no IAM/STS/KMS/ACL/policy engine;
 - no server-side encryption;
-- Linux is the validated platform;
+- Linux is the validated platform; macOS and FreeBSD (64-bit) build and work
+  without mounts ([what differs](./docs/OPERATIONS.md#macos-and-freebsd));
 - several destructive/physical-maintenance operations are offline and take
   exclusive store ownership;
 - S3 Versioning is per bucket and cannot be suspended ([S3_COMPAT.md](./S3_COMPAT.md#object-versions));

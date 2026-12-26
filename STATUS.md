@@ -12,7 +12,9 @@ deployment shape, and persistent-format versions. For usage, start with
 ## Current maturity
 
 - **Stage:** public preview / pre-1.0.
-- **Supported platform:** Linux is the validated target.
+- **Supported platform:** Linux is the validated target. 64-bit FreeBSD was run
+  (14.5, in an emulator); macOS is compiled and type-checked by the tests but
+  not run. Windows and 32-bit processors do not build.
 - **Implementation:** one production Go source file, `zeros3.go`.
 - **Runtime dependencies:** Go standard library only; root `go.mod` has no
   `require` directives and CGO is not required.

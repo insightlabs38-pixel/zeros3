@@ -102,109 +102,110 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      697    Content-defined chunking (CDC)
-//     1486    Content-addressed chunk storage (CAS)
-//     3682    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13184    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14509    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15719    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17553    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18851    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21005    Code records: machine code by the fields of its instructions (DF193)
-//    24413    Small-object segments (inline manifests, store level 11)
-//    26141    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    26971    Manifests (immutable, JSON)
-//    27933    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29506    Visibility journal (append-only, checksummed)
-//    32104    Store: format, namespace, and object CRUD
-//    33067    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    35995    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37535    Folded journal history: runs of what a range still means (DF144)
-//    41838    Version history/restore, history pruning, ListObjectsV2
-//    42683    SigV4 authentication (header and presigned-URL)
-//    43958    Request payload checksums and S3-shaped XML error/response types
-//    44692    HTTP routing and S3 operation handlers
-//    45837    Conditional operations (PUT/GET/HEAD preconditions)
-//    46060    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47238    Durable operation receipts (DF146)
-//    49525    CopyObject
-//    49849    Multipart upload
-//    51991    Stats and reachability scanning
-//    58083    Verify
-//    58967    Store locking and safe offline GC
-//    59317    Offline compaction (`zeros3 compact`)
-//    61111    Pack reclamation and repacking (`zeros3 repack`)
-//    63908    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64368    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70322    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71274    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72226    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73493    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    79757    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83454    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    84744    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85391    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86404    Delta sync client, credentials, and parallel transfer
-//    91315    Bulk logical-chunk transport (v2)
-//    92265    Recursive directory sync
-//    93230    Remote replication (`zeros3 replicate`)
-//    94612    Peer-assisted corruption repair (`zeros3 repair`)
-//    95598    Namespace (prefix/bucket) replication
-//    98530    Copy-on-write namespace fork (`zeros3 fork`)
-//    98738    Snapshots and restore
-//   101565    Structural diff and inspect (introspection)
-//   102133    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   102893    Bundles read in place, tar streams, online export (DF151)
-//   104438    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   107850    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   110866    Portable snapshot bundles (`zeros3 bundle`)
-//   112884    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   113769    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134014    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   134888    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   149778    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   158902    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160110    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161225    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162448    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   162781    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164352    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   165589    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167044    Verified decoded-window cache (B9)
-//   169817    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171162    Windowed and estimated similarity deltas (extracted dcore)
-//   173851    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182042    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188314    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   190930    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   192960    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   194086    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   199001    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   201522    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   202945    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   208713    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   210645    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   213503    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   215257    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   216270    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   218304    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   221325    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   223630    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   225680    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   227967    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   230294    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   232182    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   233359    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   235738    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   237023    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   238263    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   239674    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   240499    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   241295    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   245194    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   246236    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   247663    CLI dispatch, HTTP server/startup, and main
-//   268391    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      698    Content-defined chunking (CDC)
+//     1487    Content-addressed chunk storage (CAS)
+//     3683    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13273    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14598    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15808    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17642    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18940    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21094    Code records: machine code by the fields of its instructions (DF193)
+//    24502    Small-object segments (inline manifests, store level 11)
+//    26230    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27060    Manifests (immutable, JSON)
+//    28022    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29595    Visibility journal (append-only, checksummed)
+//    32190    Store: format, namespace, and object CRUD
+//    33153    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36081    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37621    Folded journal history: runs of what a range still means (DF144)
+//    41924    Version history/restore, history pruning, ListObjectsV2
+//    42769    SigV4 authentication (header and presigned-URL)
+//    44044    Request payload checksums and S3-shaped XML error/response types
+//    44778    HTTP routing and S3 operation handlers
+//    45923    Conditional operations (PUT/GET/HEAD preconditions)
+//    46146    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47324    Durable operation receipts (DF146)
+//    49611    CopyObject
+//    49935    Multipart upload
+//    52077    Stats and reachability scanning
+//    58169    Verify
+//    59053    Store locking and safe offline GC
+//    59403    Offline compaction (`zeros3 compact`)
+//    61197    Pack reclamation and repacking (`zeros3 repack`)
+//    63994    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64454    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70408    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71360    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72312    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73579    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    79843    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83535    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    84825    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85473    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86486    Delta sync client, credentials, and parallel transfer
+//    91397    Bulk logical-chunk transport (v2)
+//    92347    Recursive directory sync
+//    93312    Remote replication (`zeros3 replicate`)
+//    94694    Peer-assisted corruption repair (`zeros3 repair`)
+//    95680    Namespace (prefix/bucket) replication
+//    98612    Copy-on-write namespace fork (`zeros3 fork`)
+//    98820    Snapshots and restore
+//   101648    Structural diff and inspect (introspection)
+//   102216    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   102987    Bundles read in place, tar streams, online export (DF151)
+//   104532    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   107944    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   110960    Portable snapshot bundles (`zeros3 bundle`)
+//   112978    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   113863    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134108    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   134982    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   149872    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   158997    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160205    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161320    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162543    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   162876    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164447    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   165684    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167139    Verified decoded-window cache (B9)
+//   169912    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171257    Windowed and estimated similarity deltas (extracted dcore)
+//   173946    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182137    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188409    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191025    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193056    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   194182    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   199096    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   201617    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   203040    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   208827    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   210763    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   213621    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   215375    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   216388    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   218422    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   221443    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   223748    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   225820    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   228107    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   230434    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   232322    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   233499    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   235878    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   237163    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   238404    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   239815    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   240640    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   241436    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   245335    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   246377    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   247805    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   248054    CLI dispatch, HTTP server/startup, and main
+//   268782    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -247801,6 +247802,255 @@ func (c treeClient) cat(tree string, gen uint64, path string, off, n int64, out 
 }
 
 // =============================================================================
+// 16zw. Host systems other than Linux (DF202)
+//
+// The engine is one file that must compile for every system it serves, and package syscall has a different set of names
+// on each. What only Linux has is therefore called by number, and the numbers exist only there: on another system, or a
+// processor not listed, every call here is ENOSYS and its caller does what it does on a file system without the feature.
+//
+//	feature                       Linux       FreeBSD              macOS
+//	free a range of a file        fallocate   fspacectl            no: a sealed journal keeps its length
+//	flush a volume's log          fdatasync   fsync                F_FULLFSYNC (os.File.Sync)
+//	the running system's ID       /proc       kern.boot_id         kern.bootsessionuuid
+//	extended attributes of trees  yes         no: counted as left  no: counted as left
+//	exchange of two directories   renameat2   two renames          two renames
+//	mount                         FUSE        refused              refused
+//	names that differ in case     two         two                  as the volume says: hostKeepsNames
+//
+// Numbers of two whences and of devices differ as well. Trees hold device numbers as Linux encodes them.
+// =============================================================================
+
+// linuxCalls are the numbers of system calls that package syscall does not name on every system.
+type linuxCalls struct {
+	fallocate, fdatasync, fadvise64, mount, setxattr, getxattr, listxattr, removexattr, ioctl, syncfs, renameat2 uintptr
+}
+
+// linuxCallsGeneric are those of the processors Linux came to last.
+var linuxCallsGeneric = linuxCalls{47, 83, 223, 40, 5, 8, 11, 14, 29, 267, 276}
+
+var linuxCallNumbers = map[string]linuxCalls{
+	"amd64":    {285, 75, 221, 165, 188, 191, 194, 197, 16, 306, 316},
+	"arm64":    linuxCallsGeneric,
+	"riscv64":  linuxCallsGeneric,
+	"loong64":  linuxCallsGeneric,
+	"s390x":    {314, 148, 253, 21, 224, 227, 230, 233, 54, 338, 347},
+	"ppc64":    {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
+	"ppc64le":  {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
+	"mips64":   {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
+	"mips64le": {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
+}
+
+// hostCalls are the numbers on this host, all zero where it is not Linux.
+var hostCalls = hostCallsOf(runtime.GOOS, runtime.GOARCH)
+
+func hostCallsOf(goos, goarch string) linuxCalls {
+	if goos != "linux" {
+		return linuxCalls{}
+	}
+	return linuxCallNumbers[goarch]
+}
+
+// hostCall makes system call nr. A string is passed as a pointer to its bytes and a NUL, a []byte as one to its first.
+func hostCall(nr uintptr, args ...any) (int, error) {
+	if nr == 0 {
+		return 0, syscall.ENOSYS
+	}
+	var a [6]uintptr
+	var held [6][]byte
+	for i, x := range args {
+		switch x := x.(type) {
+		case uintptr:
+			a[i] = x
+		case int:
+			a[i] = uintptr(x)
+		case int64:
+			a[i] = uintptr(x)
+		case string:
+			b, err := syscall.ByteSliceFromString(x)
+			if err != nil {
+				return 0, err
+			}
+			held[i] = b
+		case []byte:
+			held[i] = x
+		default:
+			panic("hostCall: an argument of another type")
+		}
+		if len(held[i]) > 0 {
+			a[i] = reflect.ValueOf(held[i]).Pointer() // the compiler keeps what this points to off the stack, so it stays there
+		}
+	}
+	r, _, no := syscall.Syscall6(nr, a[0], a[1], a[2], a[3], a[4], a[5])
+	runtime.KeepAlive(&held)
+	if no != 0 {
+		return 0, no
+	}
+	return int(r), nil
+}
+
+// hostMadvise advises about mapped memory. It is only advice.
+func hostMadvise(mem []byte, advice int) {
+	if len(mem) > 0 {
+		hostCall(syscall.SYS_MADVISE, mem, len(mem), advice)
+	}
+}
+
+// hostPunch frees n bytes of f at off, which read as zeros from then on. The file keeps its size.
+func hostPunch(f *os.File, off, n int64) error {
+	if runtime.GOOS != "freebsd" {
+		_, err := hostCall(hostCalls.fallocate, f.Fd(), fallocPunch, off, n)
+		return err
+	}
+	// Where the file system cannot free the range the kernel writes zeros, which costs what a hole is to save. Ask first.
+	const fpathconf, deallocPresent, fspacectl, dealloc = 192, 65, 580, 1
+	if can, err := hostCall(fpathconf, f.Fd(), deallocPresent); err != nil || can != 1 {
+		return syscall.EOPNOTSUPP
+	}
+	for n > 0 { // a call may do a part, and says what is left
+		r := binary.NativeEndian.AppendUint64(binary.NativeEndian.AppendUint64(nil, uint64(off)), uint64(n))
+		if _, err := hostCall(fspacectl, f.Fd(), dealloc, r, 0, r); err != nil {
+			return err
+		}
+		left := int64(binary.NativeEndian.Uint64(r[8:]))
+		if left >= n {
+			return syscall.EIO
+		}
+		off, n = int64(binary.NativeEndian.Uint64(r)), left
+	}
+	return nil
+}
+
+// hostDatasync makes f's bytes durable, and its size where that is needed to read them.
+func hostDatasync(f *os.File) error {
+	if hostCalls.fdatasync == 0 {
+		return f.Sync()
+	}
+	if _, _, no := syscall.Syscall(hostCalls.fdatasync, f.Fd(), 0, 0); no != 0 {
+		return no
+	}
+	return nil
+}
+
+// seekData and seekHole are the whences of lseek(2) that find data and holes. macOS has them the other way round.
+var seekData, seekHole = hostWhences(runtime.GOOS)
+
+func hostWhences(goos string) (data, hole int) {
+	if goos == "darwin" {
+		return 4, 3
+	}
+	return 3, 4
+}
+
+// errNoAttr is what this host says of an extended attribute that is not there: ENODATA on Linux, ENOATTR elsewhere.
+var errNoAttr = hostNoAttr(runtime.GOOS, runtime.GOARCH)
+
+func hostNoAttr(goos, goarch string) syscall.Errno {
+	switch goos {
+	case "darwin":
+		return 93
+	case "freebsd":
+		return 87
+	}
+	return 61
+}
+
+// hostStat finds the times of a Stat_t under either pair of names: a selector takes the shallowest field, so those that
+// syscall.Stat_t has are its own, and the others are the empty ones below.
+type (
+	hostStat struct {
+		*syscall.Stat_t
+		hostStatElse
+	}
+	hostStatElse struct{ hostStatNone }
+	hostStatNone struct{ Mtim, Ctim, Mtimespec, Ctimespec syscall.Timespec }
+)
+
+func hostTimes(st *syscall.Stat_t) (mtime, ctime syscall.Timespec) {
+	h := hostStat{Stat_t: st}
+	if runtime.GOOS == "darwin" || runtime.GOOS == "freebsd" {
+		return h.Mtimespec, h.Ctimespec
+	}
+	return h.Mtim, h.Ctim
+}
+
+// hostKeepsNames checks that dir holds as many names as were made in it and in each directory below, by count. Where two
+// names that differ only in case or in Unicode form are one (macOS as delivered, and mounts of other systems anywhere), the
+// second of two files is refused when it is made, but one that a resumed run makes anew would take the first one's place.
+func hostKeepsNames(dir string, count map[string]int) error {
+	for d, n := range count {
+		f, err := os.Open(filepath.Join(dir, d))
+		if err != nil {
+			return err
+		}
+		names, err := f.Readdirnames(-1)
+		if f.Close(); err != nil {
+			return err
+		}
+		if len(names) < n {
+			return fmt.Errorf("%d names in %q are only %d on this file system, which does not tell case or Unicode forms apart", n, d, len(names))
+		}
+	}
+	return nil
+}
+
+// hostMknod is syscall.Mknod, whose last argument has a type of its own on FreeBSD.
+func hostMknod[D int | uint64](mknod func(string, uint32, D) error, path string, mode uint32, dev uint64) error {
+	return mknod(path, mode, D(dev))
+}
+
+// linuxDevice is the number Linux gives to the device that goos calls dev, and hostDevice the other way.
+func linuxDevice(goos string, dev uint64) uint64 {
+	var major, minor uint64
+	switch goos {
+	case "darwin":
+		major, minor = dev>>24&0xff, dev&0xffffff
+	case "freebsd":
+		major, minor = dev>>32&0xffffff00|dev>>8&0xff, dev>>24&0xff00|dev&0xffff00ff
+	default:
+		return dev
+	}
+	return minor&0xff | major&0xfff<<8 | minor&^0xff<<12 | major&^0xfff<<32
+}
+
+func hostDevice(goos string, dev uint64) uint64 {
+	major, minor := dev>>8&0xfff|dev>>32&0xfffff000, dev&0xff|dev>>12&0xffffff00
+	switch goos {
+	case "darwin":
+		return major<<24 | minor
+	case "freebsd":
+		return major&0xffffff00<<32 | major&0xff<<8 | minor&0xff00<<24 | minor&0xffff00ff
+	}
+	return dev
+}
+
+// hostBootID is the ID, 32 hexadecimal digits with or without hyphens, that the kernel made when it started, or nothing.
+func hostBootID() []byte {
+	var nr uintptr
+	var name string
+	switch runtime.GOOS {
+	case "darwin":
+		nr, name = 274, "kern.bootsessionuuid"
+	case "freebsd":
+		nr, name = 570, "kern.boot_id"
+	default:
+		b, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+		if err != nil {
+			return nil
+		}
+		return bytes.TrimSpace(b)
+	}
+	out, size := make([]byte, 64), binary.NativeEndian.AppendUint64(nil, 64)
+	if _, err := hostCall(nr, name, len(name), out, size); err != nil {
+		return nil
+	}
+	out = out[:min(binary.NativeEndian.Uint64(size), 64)]
+	if runtime.GOOS == "freebsd" { // 16 bytes, not text
+		return fmt.Appendf(nil, "%x", out)
+	}
+	return bytes.TrimRight(out, "\x00\n")
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -270367,253 +270617,4 @@ func postSource(cfg syncClientConfig, req *sourceRequest) (out sourceResponse, e
 		return out, fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(b))
 	}
 	return out, json.Unmarshal(b, &out)
-}
-
-// =============================================================================
-// 16zw. Host systems other than Linux (DF202)
-//
-// The engine is one file that must compile for every system it serves, and package syscall has a different set of names
-// on each. What only Linux has is therefore called by number, and the numbers exist only there: on another system, or a
-// processor not listed, every call here is ENOSYS and its caller does what it does on a file system without the feature.
-//
-//	feature                       Linux       FreeBSD              macOS
-//	free a range of a file        fallocate   fspacectl            no: a sealed journal keeps its length
-//	flush a volume's log          fdatasync   fsync                F_FULLFSYNC (os.File.Sync)
-//	the running system's ID       /proc       kern.boot_id         kern.bootsessionuuid
-//	extended attributes of trees  yes         no: counted as left  no: counted as left
-//	exchange of two directories   renameat2   two renames          two renames
-//	mount                         FUSE        refused              refused
-//	names that differ in case     two         two                  as the volume says: hostKeepsNames
-//
-// Numbers of two whences and of devices differ as well. Trees hold device numbers as Linux encodes them.
-// =============================================================================
-
-// linuxCalls are the numbers of system calls that package syscall does not name on every system.
-type linuxCalls struct {
-	fallocate, fdatasync, fadvise64, mount, setxattr, getxattr, listxattr, removexattr, ioctl, syncfs, renameat2 uintptr
-}
-
-// linuxCallsGeneric are those of the processors Linux came to last.
-var linuxCallsGeneric = linuxCalls{47, 83, 223, 40, 5, 8, 11, 14, 29, 267, 276}
-
-var linuxCallNumbers = map[string]linuxCalls{
-	"amd64":    {285, 75, 221, 165, 188, 191, 194, 197, 16, 306, 316},
-	"arm64":    linuxCallsGeneric,
-	"riscv64":  linuxCallsGeneric,
-	"loong64":  linuxCallsGeneric,
-	"s390x":    {314, 148, 253, 21, 224, 227, 230, 233, 54, 338, 347},
-	"ppc64":    {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
-	"ppc64le":  {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
-	"mips64":   {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
-	"mips64le": {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
-}
-
-// hostCalls are the numbers on this host, all zero where it is not Linux.
-var hostCalls = hostCallsOf(runtime.GOOS, runtime.GOARCH)
-
-func hostCallsOf(goos, goarch string) linuxCalls {
-	if goos != "linux" {
-		return linuxCalls{}
-	}
-	return linuxCallNumbers[goarch]
-}
-
-// hostCall makes system call nr. A string is passed as a pointer to its bytes and a NUL, a []byte as one to its first.
-func hostCall(nr uintptr, args ...any) (int, error) {
-	if nr == 0 {
-		return 0, syscall.ENOSYS
-	}
-	var a [6]uintptr
-	var held [6][]byte
-	for i, x := range args {
-		switch x := x.(type) {
-		case uintptr:
-			a[i] = x
-		case int:
-			a[i] = uintptr(x)
-		case int64:
-			a[i] = uintptr(x)
-		case string:
-			b, err := syscall.ByteSliceFromString(x)
-			if err != nil {
-				return 0, err
-			}
-			held[i] = b
-		case []byte:
-			held[i] = x
-		default:
-			panic("hostCall: an argument of another type")
-		}
-		if len(held[i]) > 0 {
-			a[i] = reflect.ValueOf(held[i]).Pointer() // the compiler keeps what this points to off the stack, so it stays there
-		}
-	}
-	r, _, no := syscall.Syscall6(nr, a[0], a[1], a[2], a[3], a[4], a[5])
-	runtime.KeepAlive(&held)
-	if no != 0 {
-		return 0, no
-	}
-	return int(r), nil
-}
-
-// hostMadvise advises about mapped memory. It is only advice.
-func hostMadvise(mem []byte, advice int) {
-	if len(mem) > 0 {
-		hostCall(syscall.SYS_MADVISE, mem, len(mem), advice)
-	}
-}
-
-// hostPunch frees n bytes of f at off, which read as zeros from then on. The file keeps its size.
-func hostPunch(f *os.File, off, n int64) error {
-	if runtime.GOOS != "freebsd" {
-		_, err := hostCall(hostCalls.fallocate, f.Fd(), fallocPunch, off, n)
-		return err
-	}
-	// Where the file system cannot free the range the kernel writes zeros, which costs what a hole is to save. Ask first.
-	const fpathconf, deallocPresent, fspacectl, dealloc = 192, 65, 580, 1
-	if can, err := hostCall(fpathconf, f.Fd(), deallocPresent); err != nil || can != 1 {
-		return syscall.EOPNOTSUPP
-	}
-	for n > 0 { // a call may do a part, and says what is left
-		r := binary.NativeEndian.AppendUint64(binary.NativeEndian.AppendUint64(nil, uint64(off)), uint64(n))
-		if _, err := hostCall(fspacectl, f.Fd(), dealloc, r, 0, r); err != nil {
-			return err
-		}
-		left := int64(binary.NativeEndian.Uint64(r[8:]))
-		if left >= n {
-			return syscall.EIO
-		}
-		off, n = int64(binary.NativeEndian.Uint64(r)), left
-	}
-	return nil
-}
-
-// hostDatasync makes f's bytes durable, and its size where that is needed to read them.
-func hostDatasync(f *os.File) error {
-	if hostCalls.fdatasync == 0 {
-		return f.Sync()
-	}
-	if _, _, no := syscall.Syscall(hostCalls.fdatasync, f.Fd(), 0, 0); no != 0 {
-		return no
-	}
-	return nil
-}
-
-// seekData and seekHole are the whences of lseek(2) that find data and holes. macOS has them the other way round.
-var seekData, seekHole = hostWhences(runtime.GOOS)
-
-func hostWhences(goos string) (data, hole int) {
-	if goos == "darwin" {
-		return 4, 3
-	}
-	return 3, 4
-}
-
-// errNoAttr is what this host says of an extended attribute that is not there: ENODATA on Linux, ENOATTR elsewhere.
-var errNoAttr = hostNoAttr(runtime.GOOS, runtime.GOARCH)
-
-func hostNoAttr(goos, goarch string) syscall.Errno {
-	switch goos {
-	case "darwin":
-		return 93
-	case "freebsd":
-		return 87
-	}
-	return 61
-}
-
-// hostStat finds the times of a Stat_t under either pair of names: a selector takes the shallowest field, so those that
-// syscall.Stat_t has are its own, and the others are the empty ones below.
-type (
-	hostStat struct {
-		*syscall.Stat_t
-		hostStatElse
-	}
-	hostStatElse struct{ hostStatNone }
-	hostStatNone struct{ Mtim, Ctim, Mtimespec, Ctimespec syscall.Timespec }
-)
-
-func hostTimes(st *syscall.Stat_t) (mtime, ctime syscall.Timespec) {
-	h := hostStat{Stat_t: st}
-	if runtime.GOOS == "darwin" || runtime.GOOS == "freebsd" {
-		return h.Mtimespec, h.Ctimespec
-	}
-	return h.Mtim, h.Ctim
-}
-
-// hostKeepsNames checks that dir holds as many names as were made in it and in each directory below, by count. Where two
-// names that differ only in case or in Unicode form are one (macOS as delivered, and mounts of other systems anywhere), the
-// second of two files is refused when it is made, but one that a resumed run makes anew would take the first one's place.
-func hostKeepsNames(dir string, count map[string]int) error {
-	for d, n := range count {
-		f, err := os.Open(filepath.Join(dir, d))
-		if err != nil {
-			return err
-		}
-		names, err := f.Readdirnames(-1)
-		if f.Close(); err != nil {
-			return err
-		}
-		if len(names) < n {
-			return fmt.Errorf("%d names in %q are only %d on this file system, which does not tell case or Unicode forms apart", n, d, len(names))
-		}
-	}
-	return nil
-}
-
-// hostMknod is syscall.Mknod, whose last argument has a type of its own on FreeBSD.
-func hostMknod[D int | uint64](mknod func(string, uint32, D) error, path string, mode uint32, dev uint64) error {
-	return mknod(path, mode, D(dev))
-}
-
-// linuxDevice is the number Linux gives to the device that goos calls dev, and hostDevice the other way.
-func linuxDevice(goos string, dev uint64) uint64 {
-	var major, minor uint64
-	switch goos {
-	case "darwin":
-		major, minor = dev>>24&0xff, dev&0xffffff
-	case "freebsd":
-		major, minor = dev>>32&0xffffff00|dev>>8&0xff, dev>>24&0xff00|dev&0xffff00ff
-	default:
-		return dev
-	}
-	return minor&0xff | major&0xfff<<8 | minor&^0xff<<12 | major&^0xfff<<32
-}
-
-func hostDevice(goos string, dev uint64) uint64 {
-	major, minor := dev>>8&0xfff|dev>>32&0xfffff000, dev&0xff|dev>>12&0xffffff00
-	switch goos {
-	case "darwin":
-		return major<<24 | minor
-	case "freebsd":
-		return major&0xffffff00<<32 | major&0xff<<8 | minor&0xff00<<24 | minor&0xffff00ff
-	}
-	return dev
-}
-
-// hostBootID is the ID, 32 hexadecimal digits with or without hyphens, that the kernel made when it started, or nothing.
-func hostBootID() []byte {
-	var nr uintptr
-	var name string
-	switch runtime.GOOS {
-	case "darwin":
-		nr, name = 274, "kern.bootsessionuuid"
-	case "freebsd":
-		nr, name = 570, "kern.boot_id"
-	default:
-		b, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
-		if err != nil {
-			return nil
-		}
-		return bytes.TrimSpace(b)
-	}
-	out, size := make([]byte, 64), binary.NativeEndian.AppendUint64(nil, 64)
-	if _, err := hostCall(nr, name, len(name), out, size); err != nil {
-		return nil
-	}
-	out = out[:min(binary.NativeEndian.Uint64(size), 64)]
-	if runtime.GOOS == "freebsd" { // 16 bytes, not text
-		return fmt.Appendf(nil, "%x", out)
-	}
-	return bytes.TrimRight(out, "\x00\n")
 }
