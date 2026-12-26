@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -232153,7 +232153,54 @@
+ 	bk, br, bo := bn()
+ 	h := &packHandles{}
+ 	defer h.close()
++	// Sample a short periodic prefix of the changed manifest stream.
++	// Do not allocate or maintain the larger memo on a distinct workload.
++	type identity struct {
++		man  [16]byte
++		sha  [32]byte
++		seen bool
++	}
++	type memoSlot struct {
++		identity
++		ready  bool
++		rows   []bundleChunkDesc
++		body   string
++		charge int
++	}
++	var sample [32]identity
++	var memo *[256]memoSlot
++	var position uint32
++	used := 0
++	const memoBudget = 4 << 20
+ 	chunks := func(r snapRow) ([]bundleChunkDesc, string, error) {
++		var m *memoSlot
++		same := false
++		if memo == nil {
++			at := position & 255
++			position++
++			if at < 32 {
++				if at == 0 {
++					clear(sample[:])
++				}
++				p := &sample[r.sha[0]&31]
++				if p.seen && p.man == r.man && p.sha == r.sha {
++					memo = new([256]memoSlot)
++				} else {
++					*p = identity{r.man, r.sha, true}
++				}
++			}
++		}
++		if memo != nil {
++			m = &memo[r.sha[0]]
++			same = m.seen && m.man == r.man && m.sha == r.sha
++			if same && m.ready {
++				return m.rows, m.body, nil
++			}
++			if !same {
++				used -= m.charge
++				*m = memoSlot{identity: identity{r.man, r.sha, true}}
++			}
++		}
+ 		man, e := s.readVerifiedManifestH(string(nsAppendUUID(nil, r.man[:])), r.sha, h, true)
+ 		if e != nil {
+ 			return nil, "", e
+@@ -232166,6 +232213,13 @@
+ 			}
+ 			out = append(out, bundleChunkDesc{sum, uint32(c.Length)})
+ 		}
++		if same {
++			charge := 64 + len(man.ObjectSHA256) + cap(out)*40
++			if charge <= memoBudget-used {
++				m.rows, m.body, m.charge, m.ready = out, man.ObjectSHA256, charge, true
++				used += charge
++			}
++		}
+ 		return out, man.ObjectSHA256, nil
+ 	}
+ 	have := map[[32]byte]bool{}
