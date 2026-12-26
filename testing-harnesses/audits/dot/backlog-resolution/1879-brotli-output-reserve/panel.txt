@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeBrotliPageReserve1879
+=== RUN   TestBacklogNativeBrotliPageReserve1879/pa_brotli.parquet
+    regression_test.go:112: file=pa_brotli.parquet sha=9ee1d5bb357c9ab6d196e5d96b8b577f99761949c524edeec744e643fe38e0c3 pages=45 bodyBytes=170023 firstMin=70 med=1738 max=22772 <=64K=45 <=256K=45 <=1M=45
+    regression_test.go:129: file=pa_brotli.parquet eligible=45/45
+    regression_test.go:159: file=pa_brotli.parquet stock=true pair=0 wall=1.70796ms cpu=1716000 alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=false pair=0 wall=1.180983ms cpu=1253000 alloc=266096 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=false pair=1 wall=1.118669ms cpu=1125000 alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=true pair=1 wall=1.195726ms cpu=1202000 alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=true pair=2 wall=1.863284ms cpu=1869000 alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=false pair=2 wall=1.434997ms cpu=1511000 alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=false pair=3 wall=1.13837ms cpu=1287000 alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:159: file=pa_brotli.parquet stock=true pair=3 wall=1.123657ms cpu=1128000 alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    regression_test.go:202: file=pa_brotli.parquet heldStock=true lanes=4 outputCapacity=31744 liveHeapDelta=32968
+    regression_test.go:202: file=pa_brotli.parquet heldStock=false lanes=4 outputCapacity=25376 liveHeapDelta=28408
+    regression_test.go:223: actual page analyze/replay file=pa_brotli.parquet exact=4/4
+=== RUN   TestBacklogNativeBrotliPageReserve1879/go-lines-32768.parquet
+    regression_test.go:112: file=go-lines-32768.parquet sha=7d84ac0f9dbd52fb605e15aaa4bd74130f4f5eec8c8000645f241edc89ac8c3c pages=428 bodyBytes=15075913 firstMin=2359 med=34674 max=58726 <=64K=428 <=256K=428 <=1M=428
+    regression_test.go:129: file=go-lines-32768.parquet eligible=428/428
+    regression_test.go:159: file=go-lines-32768.parquet stock=true pair=0 wall=10.283832ms cpu=11392000 alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=false pair=0 wall=11.186476ms cpu=12379000 alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=false pair=1 wall=10.725178ms cpu=11873000 alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=true pair=1 wall=10.685799ms cpu=11769000 alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=true pair=2 wall=12.442473ms cpu=13602000 alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=false pair=2 wall=12.101337ms cpu=12167000 alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=false pair=3 wall=14.955827ms cpu=17822000 alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:159: file=go-lines-32768.parquet stock=true pair=3 wall=13.355882ms cpu=13904000 alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    regression_test.go:202: file=go-lines-32768.parquet heldStock=true lanes=4 outputCapacity=158720 liveHeapDelta=158152
+    regression_test.go:202: file=go-lines-32768.parquet heldStock=false lanes=4 outputCapacity=130408 liveHeapDelta=150296
+    regression_test.go:223: actual page analyze/replay file=go-lines-32768.parquet exact=4/4
+=== RUN   TestBacklogNativeBrotliPageReserve1879/go-lines-262144.parquet
+    regression_test.go:112: file=go-lines-262144.parquet sha=69ff7aed65a82881b99654c8d953e301c21da0dc470d7c78d3d13cf38f8c4cd9 pages=80 bodyBytes=15073517 firstMin=54502 med=160008 max=273696 <=64K=1 <=256K=45 <=1M=80
+    regression_test.go:129: file=go-lines-262144.parquet eligible=44/80
+    regression_test.go:159: file=go-lines-262144.parquet stock=true pair=0 wall=49.305844ms cpu=53156000 alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=false pair=0 wall=51.274366ms cpu=52716000 alloc=24338096 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=false pair=1 wall=45.221034ms cpu=45523000 alloc=24338096 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=true pair=1 wall=52.8001ms cpu=54182000 alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=true pair=2 wall=63.477941ms cpu=66859000 alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=false pair=2 wall=66.775391ms cpu=68737000 alloc=24338112 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=false pair=3 wall=52.84655ms cpu=53415000 alloc=24338096 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:159: file=go-lines-262144.parquet stock=true pair=3 wall=55.287202ms cpu=57222000 alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    regression_test.go:202: file=go-lines-262144.parquet heldStock=true lanes=4 outputCapacity=786432 liveHeapDelta=787304
+    regression_test.go:202: file=go-lines-262144.parquet heldStock=false lanes=4 outputCapacity=732213 liveHeapDelta=753224
+    regression_test.go:223: actual page analyze/replay file=go-lines-262144.parquet exact=4/4
+=== RUN   TestBacklogNativeBrotliPageReserve1879/go-lines-1048576.parquet
+    regression_test.go:112: file=go-lines-1048576.parquet sha=5fa488ef2651b0836a5b5592815ecdf3e071af4e73e7658ec6ee595f5509f5c2 pages=54 bodyBytes=15073349 firstMin=71736 med=160008 max=765873 <=64K=0 <=256K=36 <=1M=54
+    regression_test.go:129: file=go-lines-1048576.parquet eligible=18/54
+    regression_test.go:159: file=go-lines-1048576.parquet stock=true pair=0 wall=91.082345ms cpu=95837000 alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=false pair=0 wall=85.234353ms cpu=87321000 alloc=36476848 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=false pair=1 wall=73.149953ms cpu=76970000 alloc=36476848 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=true pair=1 wall=73.921599ms cpu=76343000 alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=true pair=2 wall=64.22557ms cpu=65374000 alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=false pair=2 wall=63.919197ms cpu=65430000 alloc=36476848 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=false pair=3 wall=68.094659ms cpu=70867000 alloc=36476848 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:159: file=go-lines-1048576.parquet stock=true pair=3 wall=69.125364ms cpu=71509000 alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    regression_test.go:202: file=go-lines-1048576.parquet heldStock=true lanes=4 outputCapacity=1261568 liveHeapDelta=1261000
+    regression_test.go:202: file=go-lines-1048576.parquet heldStock=false lanes=4 outputCapacity=1142705 liveHeapDelta=1146440
+    regression_test.go:223: actual page analyze/replay file=go-lines-1048576.parquet exact=4/4
+--- PASS: TestBacklogNativeBrotliPageReserve1879 (5.30s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1879/pa_brotli.parquet (0.10s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1879/go-lines-32768.parquet (0.53s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1879/go-lines-262144.parquet (2.36s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1879/go-lines-1048576.parquet (2.30s)
+PASS
