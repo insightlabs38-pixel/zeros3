@@ -38,3 +38,29 @@ All four expectations are met. Of small text files the part up to 2 KiB is copie
 - A range of 16 KiB keeps its whole chunk, up to 256 KiB. Files of a volume in 4 KiB extents are copied.
 - A tar stream goes into objects only. A volume does not grow for a composition. A mount or NBD client that has the root open for writing refuses it.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
+
+## Integration of DF196, DF197 and DF198
+All three were READY on the common pin with released leases: a47b3b17, 21404851, 36d85e08. Each keeps its own report, all are merged. Every line a branch added was looked for in the result; what is missing was reconciled as below.
+- **Allocations.** Two branches had taken section 16zs: DF196 16zs, DF198 16zt, DF199 16zu, **DF197 now 16zv**. Store features: DF196 `objectversions`, DF197 `treemeta` (tree root version 3); DF198 and DF199 none. Discovery: `tree_api`, `images`, compose 3.
+- **Trees (DF197) and copies.** A directory taken from a tree would have failed on its devices and FIFOs and lost extended attributes; it now has both, and a file that is replaced has the attributes of its new source only. DF197's batches carry `compose`,
+  `ranges` and `from`; their refusals got the codes of `compose` instead of 500. Generations that a batch has read are let go before `keep` deletes. A composition does not wait for a mount that stays.
+- **Versions (DF196).** An S3 version ID names a source. A delete marker is no source; it would have made an empty file.
+- **Images (DF198).** A layer in a registry's tree is a file: it goes into a volume, an object or another tree without its bytes being moved.
+- DF197's test of DF178's listing got the argument that DF196 added to it.
+
+`TestDF199GroupLifecycle`: a batch over the wire makes a tree out of an old version, a layer and literals, with a FIFO and attributes; it is copied, a layer becomes a volume and an object version; versions and image are deleted and collected, the trees
+move to a second store. Every byte and attribute is compared, `verify -deep` passes on both.
+
+| | object | volume | tree |
+|---|---|---|---|
+| from object, S3 version, snapshot, volume, tree file, image layer | `compose` | `compose` | `compose`, batches |
+| from everything below a prefix or directory | tar only | no | `compose` |
+
+Not supported: a bucket's versioning setting in scope archives, replicas and detached owners (the IDs travel; set it again there); transactions in such buckets; DF197's routes and the registry below an owner's path (`compose` works there).
+On the integrated engine the held-out set gave the same result in one round (raw/held_integrated.jsonl): 131 and 29 ms for the trees; pyarrow's volume took 398 ms, `import-object` with the server stopped 380.
+
+## Gates (raw/gate.txt): both clean
+Commit 98186756, engine 70e64a20; the commit after it holds only this report. Each gate was started once.
+- `scripts/validate.sh fast`: exit 0, 270 s; 3039 selected, 2747 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1288 s**; 3461 selected, 3179 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
+- 305 of 3586 tests have no recorded cost (8.5%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.

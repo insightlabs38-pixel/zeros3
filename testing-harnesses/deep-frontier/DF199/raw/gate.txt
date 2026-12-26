@@ -1,0 +1,27 @@
+# Gates of DF199, commit 98186756d4b40fdd496f37ca7ec6a45c24d9c0f5, engine 70e64a20b2d40d1ffc9bbb1d9b13b62156fa763e. Each started once, one after the other. **Both are clean.**
+
+## scripts/validate.sh fast
+start 2026-12-26T01:05:09Z 98186756d4b40fdd496f37ca7ec6a45c24d9c0f5
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (270s)
+== summary
+  PASS  270s  fast
+== all requested stages passed
+exit 0
+end 2026-12-26T01:09:41Z
+t1run normal (subset, non-strict): 3039 selected of 3586, 3039 fresh, 0 reused: 2747 pass, 292 skip; 0 unexpected skips, 0 failing; build 0.1s wall 258.1s (test wall 1011s, cpu 897s = 87% of 4 jobs, idle slots 0s, peak rss 2171 MiB, scratch 555 MiB) bin=8b02d37f9bf4 id=ba996edb run=20261226T010523Z-05849be2e798
+t1run: 305 of 3039 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+
+## scripts/validate.sh authority
+start 2026-12-26T01:09:50Z 98186756d4b40fdd496f37ca7ec6a45c24d9c0f5
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1288s)
+== summary
+  PASS  1288s  authority
+== all requested stages passed
+exit 0
+end 2026-12-26T01:31:18Z
+t1run: 300 of 3461 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3461 selected of 3586, 3461 fresh, 0 reused: 3179 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.6s wall 1213.3s (test wall 8504s, cpu 4521s = 93% of 4 jobs, idle slots 0s, peak rss 4617 MiB, scratch 1266 MiB) bin=8b02d37f9bf4 id=b631bc97 run=20261226T010950Z-ba3399aac7fa
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3586, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 74.4s (test wall 536s, cpu 264s = 89% of 4 jobs, idle slots 0s, peak rss 1713 MiB, scratch 227 MiB) bin=8b02d37f9bf4 id=ba996edb run=20261226T013004Z-39573cc4f718
