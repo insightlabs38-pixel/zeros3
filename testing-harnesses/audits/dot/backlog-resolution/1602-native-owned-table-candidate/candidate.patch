@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -131259,7 +131259,14 @@
+ 		if int64(len(buf))+int64(len(b)) > max {
+ 			return nil, fmt.Errorf("%w: table over %d bytes", errRepLimit, max)
+ 		}
+-		buf = append(buf, b...)
++		// member returns an independently owned, length- and digest-checked
++		// buffer. There is no need to copy the first nonempty member merely
++		// to start the concatenation; later members retain the same bounds.
++		if buf == nil && len(b) != 0 {
++			buf = b
++		} else {
++			buf = append(buf, b...)
++		}
+ 	}
+ 	return buf, nil
+ }
+@@ -156984,7 +156991,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e33732ec8f7ffa67cfab9cfd901f478726cac528c99c304365df14e2f6ee67e"
++const rgProducerSource = "471dc2c6ae4092189c301f1fb373e09ad6ccb6e9693ceaa6ee9bd78a7b378604"
+ 
+ // END rgProducerSource
+ 
