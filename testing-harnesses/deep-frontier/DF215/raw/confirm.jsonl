@@ -1,0 +1,19 @@
+{"set": "A", "arm": "export", "gen": 0, "wall": 0.298, "cpu": 0.58}
+{"set": "A", "arm": "table", "gen": 0, "wall": 0.208, "cpu": 0.49, "file": 56608768, "carried": 56491417, "rewritten": 17394, "table": 56491417, "new_data": 56474235, "new_metadata": 17182, "store_grew": 56651776, "equal": true}
+{"set": "A", "arm": "exact", "gen": 0, "wall": 0.202, "cpu": 0.51, "file": 56608768, "new_data": 56474235, "new_metadata": 17182, "store_grew": 56631296, "equal": true}
+{"set": "A", "arm": "prefix", "gen": 0, "wall": 0.553, "cpu": 1.01, "file": 56441956, "new_data": 56474235, "new_metadata": 17182, "store_grew": 56627200, "equal": true}
+{"set": "A", "arm": "spark", "gen": 0, "carried": 56491417, "wall": 1.723, "cpu": 3.6, "new_data": 56474235, "new_metadata": 17182, "store_grew": 56602624, "equal": true}
+{"set": "A", "arm": "again", "gen": 0, "wall": 1.726, "cpu": 2.64, "new_data": 56474235, "new_metadata": 17182, "store_grew": 65130496, "equal": true}
+{"set": "A", "arm": "export", "gen": 1, "wall": 0.362, "cpu": 0.61}
+{"set": "A", "arm": "table", "gen": 1, "wall": 0.194, "cpu": 0.5, "file": 57887744, "carried": 57743697, "rewritten": 22353, "table": 114235114, "new_data": 57714083, "new_metadata": 29614, "store_grew": 57942016, "equal": true}
+{"set": "A", "arm": "exact", "gen": 1, "wall": 0.195, "cpu": 0.48, "file": 57887744, "new_data": 57714083, "new_metadata": 29614, "store_grew": 57929728, "equal": true}
+{"set": "A", "arm": "prefix", "gen": 1, "wall": 0.558, "cpu": 1.19, "file": 57757352, "new_data": 57714083, "new_metadata": 29614, "store_grew": 57958400, "equal": true}
+{"set": "A", "arm": "spark", "gen": 1, "carried": 57743696, "wall": 0.604, "cpu": 1.76, "new_data": 57714083, "new_metadata": 29614, "store_grew": 57892864, "equal": true}
+{"set": "A", "arm": "again", "gen": 1, "wall": 1.821, "cpu": 4.96, "new_data": 57714083, "new_metadata": 29614, "store_grew": 138203136, "equal": true}
+{"set": "A", "arm": "export", "gen": 2, "wall": 0.379, "cpu": 0.6}
+{"set": "A", "arm": "table", "gen": 2, "wall": 0.337, "cpu": 0.96, "file": 55894016, "carried": 55943665, "rewritten": 209299, "table": 170178779, "new_data": 55818708, "new_metadata": 124957, "store_grew": 56590336, "equal": true}
+{"set": "A", "arm": "exact", "gen": 2, "wall": 0.216, "cpu": 0.53, "file": 55894016, "new_data": 55818708, "new_metadata": 124957, "store_grew": 56324096, "equal": true}
+{"set": "A", "arm": "prefix", "gen": 2, "wall": 0.654, "cpu": 1.48, "file": 55922502, "new_data": 55818708, "new_metadata": 124957, "store_grew": 56336384, "equal": true}
+{"set": "A", "arm": "spark", "gen": 2, "failed": ", most recent failure: Lost task 0.0 in stage 75.0 (TID 104) (192.0.2.2 executor driver): org.apache.iceberg.exceptions.AlreadyExistsException: Location already exists: s3://lake/staging/2/data/payment_type=3/PULocationID_bucket_4=2/00000-55-eda52135-dfc1-441a-9466-1d58f893c7d4-00042-deletes.parquet", "wall": 0.732, "cpu": 1.63}
+{"set": "A", "arm": "again", "gen": 2, "wall": 3.78, "cpu": 10.27, "new_data": 55818708, "new_metadata": 124957, "store_grew": 206942208, "equal": true}
+{"set": "A", "arm": "clone", "gen": 2, "wall": 0.172, "cpu": 0.47, "rewritten": 241305, "table": 170078257, "store_grew": 446464, "equal": true}

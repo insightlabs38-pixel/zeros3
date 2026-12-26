@@ -44,6 +44,9 @@ DEFECTS = {
     "plain-pages-kept": ("		case enc == 0 || typ == 2 && enc == 2: // plain", "		case typ == 2: // plain"),
     "data-page-place": ("				md.set(9, tcI64, to+first)", "				md.set(9, tcI64, to+first*0)"),
     "other-column-place": ("				md.set(9, tcI64, to+data-at)", "				md.set(9, tcI64, data)"),
+    "selection-of-all-snapshots": ("live == nil || live[", "live != nil || live["),
+    "renamed-unseen": ("if len(ids) > 1 || ids[f.id] && f.name != name {", "if len(ids) > 9 && f.name != name {"),
+    "tree-content-unchecked": ("Size: &f.Size, SHA256: f.SHA256, CutAtRanges", "Size: &f.Size, SHA256: strings.Repeat(\"0\", 64), CutAtRanges"),
     "verify-rows": ("n != f.records {", "false {"),
     "verify-specs": ("!specs[m.spec] && ", "false && "),
     "verify-totals": ("err == nil && v != n {\n				bad(\"snapshot", "err == nil && false {\n				bad(\"snapshot"),
@@ -57,7 +60,7 @@ def main():
     for n in names:
         assert src.count(DEFECTS[n][0]) == 1, (n, src.count(DEFECTS[n][0]))
     tests = tempfile.mktemp()
-    subprocess.run(["go", "run", repo + "/testing-harnesses/deep-frontier/DF207/code/slice.go", repo, tests, "zeros3_df215_test.go"], check=True)
+    subprocess.run(["go", "run", repo + "/testing-harnesses/deep-frontier/DF207/code/slice.go", repo, tests, "zeros3_df215_test.go", "zeros3_df215_group_test.go"], check=True)
 
     def one(n):
         d = tempfile.mkdtemp()
