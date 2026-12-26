@@ -1,0 +1,2 @@
+# Signed marker transaction receipt holdout: PASS
+Exact1778 marker finaleb0d01a8268a15c11569ae74049902723627090a. Actual signed stable operation ID for present and absent versioned key, ordinary object and typed volume, before/after native namespace consolidate/reopen replay gave exact transaction/result marker IDs with no duplicated history. Changed same-ID request refused, independent later delete on absent marked key minted exactly one fresh visible marker. Native exact old/current/marker histories and deep. Small result; existing receipt truncation limits unchanged.
