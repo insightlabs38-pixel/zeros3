@@ -586,12 +586,12 @@ func TestDF211Base(t *testing.T) {
 	a.edit(s, w.Series, "docs", "w", []byte("1"))
 	is("the first", must2(df211Apply(s, a.series, w.Series)), a.series+"@1") // w@2 into a@2
 	a.edit(s, a.series, "docs", "a", []byte("1"))
-	is("an update", must2(df211Apply(s, w.Series, a.series)), w.Series+"@2") // a@3 into w@3
+	is("an update", must2(df211Apply(s, w.Series, a.series)), w.Series+"@2")                     // a@3 into w@3
 	if r := must2(df211Apply(s, w.Series, a.series+"@1")); r.Capture != nil || r.Refused != "" { // what it was forked from
 		t.Fatalf("%+v", r)
 	}
 	a.edit(s, w.Series, "docs", "w", []byte("2"))
-	is("after the update", must2(df211Apply(s, a.series, w.Series)), a.series+"@3") // w@4 into a@4
+	is("after the update", must2(df211Apply(s, a.series, w.Series)), a.series+"@3")                                         // w@4 into a@4
 	if r := must2(df211Apply(s, a.series, w.Series+"@2")); r.Capture != nil || r.Refused != "" || r.Base != w.Series+"@4" { // a state before what is there already
 		t.Fatalf("%+v", r)
 	}
