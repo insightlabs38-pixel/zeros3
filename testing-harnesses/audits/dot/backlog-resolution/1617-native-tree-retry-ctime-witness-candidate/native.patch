@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -246917,12 +246917,25 @@
+ 	return err
+ }
+ 
++// treeSameSource is the within-attempt read/memo witness. A write that
++// restores size and mtime still changes ctime on the supported filesystem.
++// Unknown stat identity is not sufficient to reuse prior bytes.
++func treeSameSource(a, b fs.FileInfo) bool {
++	if a == nil || b == nil || !a.Mode().IsRegular() || !b.Mode().IsRegular() ||
++		!os.SameFile(a, b) || a.Size() != b.Size() || !a.ModTime().Equal(b.ModTime()) {
++		return false
++	}
++	x, xok := a.Sys().(*syscall.Stat_t)
++	y, yok := b.Sys().(*syscall.Stat_t)
++	return xok && yok && x.Ctim == y.Ctim
++}
++
+ // content reads one file of the host.
+ func (d *treeSend) content(w *treeWork) error {
+ 	d.mu.Lock()
+ 	m := d.memo[w.host]
+ 	d.mu.Unlock()
+-	if m != nil && !m.changing && os.SameFile(m.fi, w.fi) && m.fi.Size() == w.fi.Size() && m.fi.ModTime().Equal(w.fi.ModTime()) {
++	if m != nil && !m.changing && treeSameSource(m.fi, w.fi) {
+ 		w.size, w.pieces, w.op.Data = m.size, m.pieces, m.op.Data
+ 		return nil
+ 	}
+@@ -246980,8 +246993,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	same := func(a, b fs.FileInfo) bool { return a.Size() == b.Size() && a.ModTime().Equal(b.ModTime()) }
+-	w.changing = !same(before, after) || !same(before, w.fi)
++	w.changing = !treeSameSource(before, after) || !treeSameSource(before, w.fi)
+ 	d.mu.Lock()
+ 	d.memo[w.host] = w
+ 	d.mu.Unlock()
