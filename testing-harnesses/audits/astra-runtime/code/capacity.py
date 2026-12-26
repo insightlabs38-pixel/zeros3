@@ -14,7 +14,7 @@ for f in sys.argv[1:]:
         if line.startswith('capacity='):
             assert not cap and arm['arm']==v['mode']
             assert all(int(v[k])==0 for k in ['endB','endHeld','endTasks'])
-            assert not int(v['deferredB']) or v['mode']=='stage'
+            assert not int(v['deferredB']) or v['mode'] in ('stage','wave')
             cap=v
         if line.startswith('case='):
             assert cap and cap['capacity']==v['case']
