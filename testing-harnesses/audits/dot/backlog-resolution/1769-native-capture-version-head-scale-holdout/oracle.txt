@@ -1,0 +1,42 @@
+func oracleHead1759(t *testing.T, s *Store, bucket, prefix string) string {
+	t.Helper()
+	x, e := s.scopeNow(bucket, prefix)
+	if e != nil {
+		t.Fatal(e)
+	}
+	h := sha256.New()
+	enc := json.NewEncoder(h)
+	list := prefix
+	if list != "" {
+		list += "/"
+	}
+	enc.Encode([]string{"zeros3-s3-version-head-v1", bucket, list})
+	i, j := 0, 0
+	for i < len(x.d.Entries) || j < len(x.rows) {
+		if i < len(x.d.Entries) && (j == len(x.rows) || x.d.Entries[i].Key <= x.rows[j].Key) {
+			v := x.d.Entries[i]
+			enc.Encode([]string{v.Key, "object", v.ManifestUUID, v.ManifestSHA256})
+			i++
+			for j < len(x.rows) && x.rows[j].Key == v.Key {
+				j++
+			}
+			continue
+		}
+		k := x.rows[j].Key
+		var last *scopeRow
+		for j < len(x.rows) && x.rows[j].Key == k {
+			if x.rows[j].VersionID == x.rows[j].ManifestUUID {
+				last = &x.rows[j]
+			}
+			j++
+		}
+		if last != nil {
+			kind := "history-only"
+			if last.Size == 0 && last.ContentType == versionMarkerType {
+				kind = "marker"
+			}
+			enc.Encode([]string{k, kind, last.VersionID, last.ManifestSHA256})
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}

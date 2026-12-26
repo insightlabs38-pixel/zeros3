@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "2b8415adfcbc2b8e2d8aaacd3b9090bcdd554f18552e365f819dc92192d6be03"
+ 
+ // END rgProducerSource
+ 
+@@ -254685,15 +254685,48 @@
+ 
+ 	From *TransactionFrom `json:"from,omitempty"`
+ 
+-	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
+-	Write []TransactionWrite `json:"write,omitempty"` // volume
+-	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
+-	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
++	Do      []FileTreeOp            `json:"do,omitempty"`      // tree: what a batch has
++	Write   []TransactionWrite      `json:"write,omitempty"`   // volume
++	Size    int64                   `json:"size,omitempty"`    // volume: its size from now on
++	Note    json.RawMessage         `json:"note,omitempty"`    // volume: as for a commit
++	Receipt *TransactionRootReceipt `json:"receipt,omitempty"` // tree: exact identities of selected earlier participants
+ 
+ 	// last gives Do of one root once the others are staged: what a record of them says.
+ 	last func(made []TransactionRooted) ([]FileTreeOp, error)
+ }
+ 
++// TransactionRootReceipt adds one ordinary file to a tree after its
++// selected earlier roots have been staged. Participants are zero-based
++// indexes in the request; only that request's roots can be named.
++type TransactionRootReceipt struct {
++	Path         string `json:"path"`
++	Participants []int  `json:"participants"`
++}
++type transactionReceiptRow struct {
++	RequestIndex int `json:"request_index"`
++	TransactionRooted
++}
++type transactionRootReceiptFile struct {
++	Version int                     `json:"version"`
++	Roots   []transactionReceiptRow `json:"roots"`
++}
++
++func (r *TransactionRootReceipt) put(made []TransactionRooted) (FileTreeOp, error) {
++	out := transactionRootReceiptFile{Version: 1, Roots: make([]transactionReceiptRow, 0, len(r.Participants))}
++	for _, i := range r.Participants {
++		if i < 0 || i >= len(made) || made[i].Generation == 0 || made[i].Commitment == "" {
++			return FileTreeOp{}, txnErr("receipt participant %d is not staged", i)
++		}
++		out.Roots = append(out.Roots, transactionReceiptRow{RequestIndex: i, TransactionRooted: made[i]})
++	}
++	b, e := json.Marshal(out)
++	if e != nil {
++		return FileTreeOp{}, e
++	}
++	text := string(b)
++	return FileTreeOp{Op: "put", Path: r.Path, Text: &text}, nil
++}
++
+ // TransactionFrom names a generation of the same kind whose content the new one has.
+ type TransactionFrom struct {
+ 	ID         string `json:"id"`
+@@ -254780,6 +254813,18 @@
+ 			return bad("a new volume needs its size")
+ 		}
+ 		seen[rootTxnKey(k, id)] = true
++		if p := r.Receipt; p != nil {
++			if k != fileTreeKind || r.From != nil || r.last != nil || !fs.ValidPath(p.Path) || p.Path == "." || len(p.Participants) == 0 || len(p.Participants) > i {
++				return bad("a receipt needs a tree file path and earlier root participants, without from")
++			}
++			var refs [rootTxnMax]bool
++			for _, j := range p.Participants {
++				if j < 0 || j >= i || refs[j] {
++					return bad("receipt participant %d must name a distinct earlier request root", j)
++				}
++				refs[j] = true
++			}
++		}
+ 		for j := range r.Do {
+ 			if r.Do[j].File != "" {
+ 				return bad("operation %d: a server reads no files of its host; send the content", j+1)
+@@ -255173,7 +255218,7 @@
+ 	var wg sync.WaitGroup
+ 	slots := make(chan struct{}, rootTxnStagers)
+ 	for i, p := range x.asked {
+-		if p.q.last != nil {
++		if p.q.last != nil || p.q.Receipt != nil {
+ 			continue
+ 		}
+ 		slots <- struct{}{}
+@@ -255189,10 +255234,22 @@
+ 		return x, err
+ 	}
+ 	for i, p := range x.asked {
+-		if p.q.last == nil {
++		if p.q.last == nil && p.q.Receipt == nil {
+ 			continue
+ 		}
+-		if p.q.Do, err = p.q.last(x.results()); err == nil {
++		if p.q.Receipt != nil {
++			op, e := p.q.Receipt.put(x.results())
++			if e != nil {
++				err = e
++			} else {
++				// Do not mutate request-owned operations; retry keeps the same
++				// declarative request/digest and generates a fresh receipt cut.
++				copyRoot := *p.q
++				copyRoot.Do = append(slices.Clone(copyRoot.Do), op)
++				p.q = &copyRoot
++				err = p.fill(ctx)
++			}
++		} else if p.q.Do, err = p.q.last(x.results()); err == nil {
+ 			err = p.fill(ctx)
+ 		}
+ 		if err != nil {

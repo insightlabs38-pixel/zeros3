@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeTransactionRootReceipt1760
+=== RUN   TestBacklogNativeTransactionRootReceipt1760/native-chain-and-validation
+=== RUN   TestBacklogNativeTransactionRootReceipt1760/root-txn-staged
+    regression_test.go:236: root receipt exact after process cut root-txn-staged
+=== RUN   TestBacklogNativeTransactionRootReceipt1760/root-txn-decided
+2026/12/26 08:44:37 zeros3: completed a transaction: 3 of its 3 generations were not in place
+    regression_test.go:236: root receipt exact after process cut root-txn-decided
+--- PASS: TestBacklogNativeTransactionRootReceipt1760 (0.03s)
+    --- PASS: TestBacklogNativeTransactionRootReceipt1760/native-chain-and-validation (0.01s)
+    --- PASS: TestBacklogNativeTransactionRootReceipt1760/root-txn-staged (0.01s)
+    --- PASS: TestBacklogNativeTransactionRootReceipt1760/root-txn-decided (0.01s)
+PASS
