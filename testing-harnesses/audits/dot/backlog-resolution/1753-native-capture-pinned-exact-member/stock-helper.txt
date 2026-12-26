@@ -1,0 +1,26 @@
+func (s *Store) captureSideAtStock1753(series string, gen uint64) (*captureSide, error) {
+	c, err := s.CaptureAt(series, gen, true)
+	if err != nil {
+		return nil, err
+	}
+	name := fmt.Sprintf("%s@%d", c.Series, c.Generation)
+	if len(c.Missing) > 0 {
+		return nil, fmt.Errorf("%w: not all of capture %s is there: %s", errVolumeConflict, name, strings.Join(c.Missing, "; "))
+	}
+	x := &captureSide{name: name, members: c.Members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(c.Members)), open: make([]bool, len(c.Members))}
+	for i := range x.members {
+		m := &x.members[i]
+		root := m.root()
+		if _, err = x.hold.open(s, &root); err == nil && m.Kind == "snapshot" {
+			var d snapshotDescriptorV1
+			d, err = s.readSnapshot(m.ID)
+			x.entries[i] = d.Entries
+		}
+		if err != nil {
+			x.hold.close()
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	return x, nil
+}
+
