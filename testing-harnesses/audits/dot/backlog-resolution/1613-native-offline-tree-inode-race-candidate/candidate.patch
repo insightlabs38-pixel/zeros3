@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156984,7 +156984,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e33732ec8f7ffa67cfab9cfd901f478726cac528c99c304365df14e2f6ee67e"
++const rgProducerSource = "94209afea440234a303adc7b5ce9e52120b2a5c2ca5db593904a3ce2894752c6"
+ 
+ // END rgProducerSource
+ 
+@@ -207379,7 +207379,7 @@
+ 		}
+ 		return y.xattrs(host, path, i)
+ 	}
+-	if fi, err = y.copy(host, path, f, i.Size); err != nil {
++	if fi, err = y.copy(host, path, f, i.Size, fi); err != nil {
+ 		return err
+ 	}
+ 	if i, err = f.Stat(); err != nil {
+@@ -207389,16 +207389,22 @@
+ }
+ 
+ // copy replaces a file's bytes by those of a host file. The old bytes go range by range as the new ones come.
+-func (y *ftSync) copy(host, path string, f *FileTreeFile, had int64) (fs.FileInfo, error) {
+-	src, err := os.OpenFile(host, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
++func (y *ftSync) copy(host, path string, f *FileTreeFile, had int64, observed fs.FileInfo) (fs.FileInfo, error) {
++	// The directory entry may have been replaced after Lstat. A FIFO
++	// must not block the offline sync, and a different inode cannot
++	// supply bytes for the already assigned hardlink topology.
++	src, err := os.OpenFile(host, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+ 	if err != nil {
+-		return nil, err
++		return nil, treeHostErr(err)
+ 	}
+ 	defer src.Close()
+ 	before, err := src.Stat()
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if !before.Mode().IsRegular() || !os.SameFile(before, observed) {
++		return nil, fmt.Errorf("%w: %s was replaced before it was opened", errTreeHostChanged, host)
++	}
+ 	at := int64(0)
+ 	hole := func(to int64) error {
+ 		if at < min(to, had) {

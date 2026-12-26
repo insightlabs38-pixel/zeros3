@@ -1,0 +1,13 @@
+=== RUN   TestBacklogOfflineTreeRace1613
+    regression_test.go:98: === RUN   TestBacklogOfflineTreeRace1613
+            regression_test.go:74: tree1613 fifo replacement refused before mutation
+            regression_test.go:74: tree1613 regular replacement refused before mutation
+            regression_test.go:74: tree1613 symlink replacement refused before mutation
+        --- PASS: TestBacklogOfflineTreeRace1613 (0.00s)
+        PASS
+        
+--- PASS: TestBacklogOfflineTreeRace1613 (0.01s)
+=== RUN   TestBacklogOfflineTreeStable1613
+    regression_test.go:152: tree1613 stable actual source files, hardlink, deep verification passed
+--- PASS: TestBacklogOfflineTreeStable1613 (0.01s)
+PASS
