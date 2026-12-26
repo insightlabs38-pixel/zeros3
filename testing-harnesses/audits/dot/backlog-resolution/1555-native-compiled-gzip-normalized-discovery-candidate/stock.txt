@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeCompiled1555Graph
+    zeros3_backlog_compiled1555_graph_test.go:216: native1555 cohort=controlled reference_fingerprint_ns=185511772
+    zeros3_backlog_compiled1555_graph_test.go:254: native1555 cohort=controlled arm=stock hooks=0 positives=0 options=103 encodes=87 planned=4245403 current=4772627 applied=2 failed=0 waiting=0 elapsed_ns=15304913372
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=controlled arm=stock value={SHA:3846e4602de2205a4a227c5f8f4d83c602a4da4216ae7ad441e16b270150a028 Key:anon/010.gz From:cdc To:relative/8fd3c6ea Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=controlled arm=stock value={SHA:445b9dd9086d23ea08442f389b064672921ca6e6d14079be8e5b368593ed1fa7 Key:anon/013.gz From:cdc To:relative/95a978ef Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:300: native1555 settled cohort=controlled arm=stock logical=4268834 allocated=4378624 plan_cache_alloc=0
+    zeros3_backlog_compiled1555_graph_test.go:216: native1555 cohort=genuine reference_fingerprint_ns=47971640
+    zeros3_backlog_compiled1555_graph_test.go:254: native1555 cohort=genuine arm=stock hooks=0 positives=0 options=82 encodes=69 planned=562035 current=664579 applied=4 failed=0 waiting=0 elapsed_ns=2137005118
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=genuine arm=stock value={SHA:656a6dd8f2351b7d3598f20f317d721d9c7cd8e300a1542442d5242d4f6bbdac Key:anon/004.gz From:cdc To:bitpatch/1d9ea266 Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=genuine arm=stock value={SHA:a0b36415b3c36bcb3f459fb8296f649af1e36b8b3f3e5cc158f7ab03a568efec Key:anon/007.gz From:cdc To:relative/5988554f Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=genuine arm=stock value={SHA:aa7bd07d9836213aa3d3e7f0c3371333f95d6fc4bd82b41d4d2149b4317f855a Key:anon/009.gz From:cdc To:relative/8821884a Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=genuine arm=stock value={SHA:79d755abd8d1a3b7f863a894dec2ba8dd5cee3973f00fc7ef56cf01c9e82fb6b Key:anon/012.gz From:cdc To:relative/5988554f Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:300: native1555 settled cohort=genuine arm=stock logical=685373 allocated=745472 plan_cache_alloc=0
+    zeros3_backlog_compiled1555_graph_test.go:216: native1555 cohort=mixed reference_fingerprint_ns=10263587
+    zeros3_backlog_compiled1555_graph_test.go:254: native1555 cohort=mixed arm=stock hooks=0 positives=0 options=26 encodes=19 planned=261014 current=265001 applied=1 failed=0 waiting=0 elapsed_ns=431395563
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=mixed arm=stock value={SHA:e994dfae7e74d62bdb723321002a3b38c567dc18a7a6c141778e02df135571ea Key:anon/001.gz From:cdc To:delta-local32 Bases:[1adab6971101] Depth:1 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:300: native1555 settled cohort=mixed arm=stock logical=269924 allocated=299008 plan_cache_alloc=0
+--- PASS: TestBacklogNativeCompiled1555Graph (19.20s)
+PASS
