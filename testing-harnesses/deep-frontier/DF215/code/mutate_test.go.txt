@@ -1,0 +1,128 @@
+package main
+
+import (
+	"bytes"
+	"math/rand/v2"
+	"os"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// Copy to the root as zeros3_df215_lab_test.go: mutated lists, manifests, Puffin and position delete files for DF215_SECONDS on every core. Avro files are
+// written again without compression first, so that mutations reach the records and not only the DEFLATE stream.
+func TestLabDF215Mutate(t *testing.T) {
+	d, err := time.ParseDuration(os.Getenv("DF215_SECONDS") + "s")
+	if err != nil {
+		t.Skip("DF215_SECONDS")
+	}
+	var seeds [][]byte
+	for _, name := range []string{"v2", "v3", "green2"} {
+		from := must2(openBundles([]string{df215File(name)}, false))
+		v := must2(from.SnapshotOpenView(must2(from.archiveRoots())[0].ID))
+		for _, e := range v.d.Entries {
+			b := must2(v.object(e.Key))
+			if strings.HasSuffix(e.Key, ".avro") {
+				seeds = append(seeds, b)
+				f := must2(avroParse(b))
+				var blocks bytes.Buffer
+				for p := f.blocks; len(p) > 0; { // one block after another, decoded
+					r := &avroType{kind: "long"}
+					n := r.skip(p, 0)
+					m := r.skip(p[n:], 0)
+					size := int(must2long(p[n:]))
+					x := must2(avroDecode(f.codec, p[n+m:n+m+size]))
+					blocks.Write(p[:n])
+					blocks.Write(long(int64(len(x))))
+					blocks.Write(x)
+					blocks.Write(f.sync)
+					p = p[n+m+size+16:]
+				}
+				f.codec, f.blocks = "null", blocks.Bytes()
+				f.meta["avro.codec"] = []byte("null")
+				var w bytes.Buffer
+				mustOK(t, f.each(&w, func(*avroRecord) error { return nil }))
+				seeds = append(seeds, w.Bytes())
+			} else if strings.HasSuffix(e.Key, ".puffin") || strings.Contains(e.Key, "deletes") {
+				seeds = append(seeds, b)
+			}
+		}
+		closeBundles(from)
+	}
+	for _, codec := range []int64{0, 1, 2, 6} {
+		for i := range 4 {
+			b, _ := df215Rows(codec, i&1 > 0, i&2 > 0, []string{"s3://lake/t/data/a", "s3://lake/t/data/a", "s3://lake/t/data/b", "s3://lake/t/data/c"})
+			seeds = append(seeds, b)
+		}
+	}
+	m := &bergMove{from: "s3://lake/wh/ns/v2", to: "s3://lake/wh/ns/v2", size: func(string) (int64, bool) { return 1, true }}
+	var runs, good atomic.Int64
+	var slow atomic.Int64
+	var wg sync.WaitGroup
+	end := time.Now().Add(d)
+	for w := range 4 {
+		wg.Go(func() {
+			rng := rand.New(rand.NewPCG(215, uint64(w)))
+			for time.Now().Before(end) {
+				b := bytes.Clone(seeds[rng.IntN(len(seeds))])
+				for range 1 + rng.IntN(4) {
+					switch at := rng.IntN(len(b)); rng.IntN(5) {
+					case 0:
+						b[at] ^= 1 << rng.IntN(8)
+					case 1:
+						b[at] = byte(rng.Uint32())
+					case 2:
+						b = b[:max(at, 1)]
+					case 3:
+						b = append(b[:at:at], b[min(len(b), at+rng.IntN(9)):]...)
+					default:
+						b = append(b[:at:at], append(bytes.Repeat([]byte{byte(rng.Uint32())}, 1+rng.IntN(9)), b[at:]...)...)
+					}
+					if len(b) == 0 {
+						b = []byte{0}
+					}
+				}
+				for _, fn := range []func([]byte) ([]byte, error){m.list, m.manifest, m.vectors, m.positions} {
+					from := time.Now()
+					out, err := fn(b)
+					if n := int64(time.Since(from)); n > slow.Load() {
+						slow.Store(n)
+					}
+					runs.Add(1)
+					if err != nil {
+						continue
+					}
+					good.Add(1)
+					if again, err := fn(out); err != nil || !bytes.Equal(out, again) {
+						os.WriteFile("/tmp/df215-mutate", b, 0o600)
+						t.Errorf("written again, it is another: %v", err)
+						return
+					}
+				}
+			}
+		})
+	}
+	wg.Wait()
+	t.Logf("%d seeds, %d runs, %d taken, slowest %v", len(seeds), runs.Load(), good.Load(), time.Duration(slow.Load()))
+}
+
+func long(v int64) []byte {
+	u := uint64(v<<1) ^ uint64(v>>63)
+	var b []byte
+	for ; u >= 0x80; u >>= 7 {
+		b = append(b, byte(u)|0x80)
+	}
+	return append(b, byte(u))
+}
+
+func must2long(b []byte) int64 {
+	var u uint64
+	for i := 0; ; i++ {
+		u |= uint64(b[i]&0x7f) << (7 * i)
+		if b[i] < 0x80 {
+			return int64(u>>1) ^ -int64(u&1)
+		}
+	}
+}

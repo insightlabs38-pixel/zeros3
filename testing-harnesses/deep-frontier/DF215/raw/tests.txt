@@ -1,0 +1,10 @@
+Tests of DF215, chosen by name; no blanket selection before the gates.
+
+Own slice on the pin (before the merges):
+- TestDF215{Exact,Elsewhere,Clone,Cut,Damaged,Verify,Clean,Newest,Positions,Manifest}: normal and retire-all (ZEROS3_G1_RETIRE_ALL=1), pass, 3 and 6 s.
+- Race detector: TestDF215{Exact,Elsewhere,Clone,Cut}: pass, no report, 5 s.
+- DF215_OUT=DIR TestDF215Positions, then code/positions.py DIR: pyarrow reads 16 of 16 files.
+- code/mutate_test.go.txt (lists, manifests, also decoded blocks, Puffin, position deletes): 2 339 528 runs in 60 s, 65 696 taken and written again the same, no panic, slowest 78 ms.
+  `go test -fuzz` came to 18 runs a minute in this package and says nothing; its seeds run as a test.
+- No existing code was changed but one line of the command dispatch, so no neighbours were run.
+- code/cli.sh: raw/cli.txt. Planted defects: raw/defects.txt.

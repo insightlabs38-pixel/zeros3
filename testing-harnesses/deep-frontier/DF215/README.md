@@ -41,7 +41,7 @@ After each, the table goes to a second store at another address. Sums over the t
 - Tables of pyiceberg 0.11 and Spark 3.5/Iceberg 1.10 as fixtures: schema and partition evolution, tags, position deletes, deletion vectors, statistics, files added from elsewhere. There and back again, all manifests say what they said.
 - Readers of the results: Spark, pyiceberg (which also goes on writing), DuckDB; pyarrow for 16 kinds of rewritten delete files; the archive's own Python reader without zeros3 (raw/cli.txt).
 - Copies of the store at every step of a clone and an import: no table or all of it, and the command run again completes it. Other writers at each step refuse the commit. 13 exports that lie, 24 flipped bytes, every file of a base changed: refused.
-- 45 of 45 planted defects are caught (raw/defects.txt), three only after the tests were made stronger. Both storage modes, race detector, fuzzing (raw/tests.txt).
+- 45 of 45 planted defects are caught (raw/defects.txt), three only after the tests were made stronger. Both storage modes, race detector, 2.3 million mutated files (raw/tests.txt).
 
 ## Limits
 - **Supported is not compliant:** this carries tables; it is no catalog, reads no rows and commits none. Version 4, encryption, names outside S3, and position deletes in ORC or with delta encodings are refused.
