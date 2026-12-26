@@ -1,0 +1,62 @@
+"""Bounded reader for a regular sparse GPT image; never scan logical gaps."""
+import hashlib,os,struct,sys,uuid,zlib
+path,sector,sha1,sha2=sys.argv[1:];sector=int(sector)
+f=open(path,"rb");hostsize=os.fstat(f.fileno()).st_size
+def host(off,n):
+ f.seek(off);b=f.read(n);assert len(b)==n;return b
+qcow=host(0,4)==b"QFI\xfb"
+if qcow:
+ version,backing,backlen,bits,size,crypt,l1n,l1off=struct.unpack_from(">IQIIQIIQ",host(0,48),4)
+ assert version==3 and backing==0 and backlen==0 and crypt==0 and 12<=bits<=21
+ cs=1<<bits;per=cs//8;mask=(1<<56)-512
+ assert l1off%cs==0 and l1n*per*cs>=size
+ ref_off,ref_clusters=struct.unpack_from(">QI",host(48,12))
+ ref_order=struct.unpack_from(">I",host(96,4))[0]
+ assert ref_order==4 and ref_clusters>=1
+ def refcount(off):
+  cluster=off//cs;table_i=cluster//(cs//2);idx=cluster%(cs//2)
+  off2=struct.unpack(">Q",host(ref_off+table_i*8,8))[0]&mask
+  assert off2 and off2%cs==0
+  return struct.unpack(">H",host(off2+idx*2,2))[0]
+ assert refcount(0)>0 and refcount(l1off)>0
+ def rd(off,n):
+  assert 0<=off<=size and n<=size-off
+  result=bytearray()
+  while n:
+   cluster=off//cs;inside=off%cs;take=min(n,cs-inside);li,lj=divmod(cluster,per)
+   l2=struct.unpack(">Q",host(l1off+8*li,8))[0]&mask
+   val=0
+   if l2:
+    assert l2%cs==0 and refcount(l2)>0
+    val=struct.unpack(">Q",host(l2+8*lj,8))[0]
+   assert not val&(1<<62) # this native exporter uses uncompressed clusters
+   offset=val&mask
+   if val&1 or not offset:result.extend(bytes(take))
+   else:
+    assert offset%cs==0 and refcount(offset)>0
+    result.extend(host(offset+inside,take))
+   n-=take;off+=take
+  return bytes(result)
+else:
+ size=hostsize
+ rd=host
+total=size//sector
+def sha(b):return hashlib.sha256(b).hexdigest()
+mbr=rd(0,sector);assert mbr[510:512]==b"\x55\xaa" and mbr[450]==0xee and struct.unpack_from("<II",mbr,454)==(1,min(total-1,0xffffffff))
+def header(lba):
+ raw=rd(lba*sector,sector)
+ sig,rev,n,crc,reserved,self_lba,other,first,last,guid,arr,count,rec,arrcrc=struct.unpack_from("<8sIIIIQQQQ16sQIII",raw)
+ assert sig==b"EFI PART" and rev==0x10000 and n==92 and reserved==0 and self_lba==lba and count==128 and rec==128
+ chk=bytearray(raw[:n]);chk[16:20]=b"\0"*4;assert zlib.crc32(chk)==crc
+ rows=rd(arr*sector,count*rec);assert zlib.crc32(rows)==arrcrc
+ return other,first,last,guid,arr,rows
+a,b=header(1),header(total-1)
+assert a[0]==total-1 and b[0]==1 and a[1:4]==b[1:4] and a[5]==b[5]
+assert a[4]==2 and b[4]==total-1-16384//sector
+for i,(start,expected,name) in enumerate([(1<<20,sha1,"early"),(size-(2<<20),sha2,"late")]):
+ typ,ident,lo,hi,attrs,rawname=struct.unpack_from("<16s16sQQQ72s",a[5],i*128)
+ assert uuid.UUID(bytes_le=typ)==uuid.UUID("0fc63daf-8483-4772-8e79-3d69d8477de4") and uuid.UUID(bytes_le=ident).int and attrs==0
+ assert lo*sector==start and (hi+1)*sector==start+(128<<10) and rawname.decode("utf-16-le").rstrip("\0")==name
+ assert sha(rd(start,128<<10))==expected
+assert not any(a[5][256:]) and not any(rd(size//2,4096))
+print(f"qcow={qcow}, sector={sector}, size={size}, reciprocal headers/CRCs and both complete partition bodies exact")
