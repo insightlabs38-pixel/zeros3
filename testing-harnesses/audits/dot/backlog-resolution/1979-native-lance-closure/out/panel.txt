@@ -1,0 +1,54 @@
+=== RUN   TestBacklogNativeLanceClosure1979
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/1
+    regression_test.go:187: actual native selected classic-v1 v1 rows=3374 files=6 bytes=317207 dv=0 idx=0
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/2
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/3
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/4
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/5
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/6
+    regression_test.go:187: actual native selected classic-v1 v6 rows=5397 files=28 bytes=736366 dv=8 idx=1
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/7
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/8
+=== RUN   TestBacklogNativeLanceClosure1979/classic-v1/9
+    regression_test.go:187: actual native selected classic-v1 v9 rows=5397 files=6 bytes=593500 dv=0 idx=1
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/1
+    regression_test.go:187: actual native selected stable-v2 v1 rows=3374 files=6 bytes=280996 dv=0 idx=0
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/2
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/3
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/4
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/5
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/6
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/7
+    regression_test.go:187: actual native selected stable-v2 v7 rows=5397 files=30 bytes=798346 dv=8 idx=2
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/8
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/9
+=== RUN   TestBacklogNativeLanceClosure1979/stable-v2/10
+    regression_test.go:187: actual native selected stable-v2 v10 rows=5397 files=8 bytes=505129 dv=0 idx=2
+=== RUN   TestBacklogNativeLanceClosure1979/bitmap-control/1
+=== RUN   TestBacklogNativeLanceClosure1979/bitmap-control/2
+    regression_test.go:187: actual native selected bitmap-control v2 rows=7143 files=4 bytes=160116 dv=1 idx=0
+=== NAME  TestBacklogNativeLanceClosure1979
+    regression_test.go:239: all 21 independent Lance closures exact
+--- PASS: TestBacklogNativeLanceClosure1979 (0.49s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/1 (0.15s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/2 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/3 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/4 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/5 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/6 (0.02s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/7 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/8 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/classic-v1/9 (0.02s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/1 (0.17s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/2 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/3 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/4 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/5 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/6 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/7 (0.03s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/8 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/9 (0.00s)
+    --- PASS: TestBacklogNativeLanceClosure1979/stable-v2/10 (0.01s)
+    --- PASS: TestBacklogNativeLanceClosure1979/bitmap-control/1 (0.02s)
+    --- PASS: TestBacklogNativeLanceClosure1979/bitmap-control/2 (0.01s)
+PASS

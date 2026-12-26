@@ -1,0 +1,61 @@
+func lanceNativePacked(m lanceWireNative,f uint64)([]uint64,error){
+ var out []uint64
+ for _,x:=range m[f]{switch x.wire{case 0:out=append(out,x.u);case 2:b:=x.b;for len(b)>0{v,n:=binary.Uvarint(b);if n<=0{return nil,fmt.Errorf("Lance packed varint")};out=append(out,v);b=b[n:]};default:return nil,fmt.Errorf("Lance packed wire")}}
+ return out,nil
+}
+func lanceNativeOnly(m lanceWireNative,fields ...uint64)bool{if len(m)!=len(fields){return false};for _,x:=range fields{if len(m[x])==0{return false}};return true}
+func lanceNativeFlat(m lanceWireNative,width uint64)bool{if !lanceNativeOnly(m,1){return false};v,ok,e:=m.msg(1);if e!=nil||!ok||!lanceNativeOnly(v,1){return false};n,e:=v.u(1);return e==nil&&n==width}
+func lanceNativeBlobPage(pg lanceWireNative)(n,def uint64,err error){
+ bad:=fmt.Errorf("Lance unsupported Blob v2 descriptor encoding")
+ m,ok,e:=pg.msg(4);if e!=nil||!ok||!lanceNativeOnly(m,2){return 0,0,bad};m,ok,e=m.msg(2);if e!=nil||!ok||!lanceNativeOnly(m,1){return 0,0,bad}
+ m,ok,e=m.msg(1);if e!=nil||!ok||!lanceNativeOnly(m,1,2){return 0,0,bad};typ,e:=m.str(1);if e!=nil||typ!="/lance.encodings21.PageLayout"{return 0,0,bad}
+ m,ok,e=m.msg(2);if e!=nil||!ok||!lanceNativeOnly(m,3){return 0,0,bad};z,ok,e:=m.msg(3);if e!=nil||!ok{return 0,0,bad}
+ br,e:=z.u(1);if e!=nil||br!=0{return 0,0,bad};def,e=z.u(2);if e!=nil||def>1{return 0,0,bad}
+ if len(z[3])!=0{return 0,0,bad};off,e:=z.u(4);if e!=nil||off!=32{return 0,0,bad};n,e=z.u(5);if e!=nil||n==0{return 0,0,bad};visible,e:=z.u(6);if e!=nil||visible!=n{return 0,0,bad};rows,e:=pg.u(3);if e!=nil||rows!=n{return 0,0,bad}
+ layers,e:=lanceNativePacked(z,8);if e!=nil||len(layers)!=1||def==0&&layers[0]!=1||def==1&&layers[0]!=3{return 0,0,bad}
+ v,ok,e:=z.msg(7);if e!=nil||!ok||!lanceNativeOnly(v,13){return 0,0,bad};ps,ok,e:=v.msg(13);if e!=nil||!ok||!lanceNativeOnly(ps,1)||len(ps[1])!=5{return 0,0,bad}
+ for i,x:=range ps[1]{
+  if x.wire!=2{return 0,0,bad};f,e:=lanceWireNativeParse(x.b);if e!=nil{return 0,0,e};enc,ok,e:=f.msg(1);if e!=nil||!ok{return 0,0,bad}
+  if i<4{w:=[]uint64{8,64,64,32}[i];n,e:=f.u(2);if e!=nil||n!=w||!lanceNativeOnly(f,1,2)||!lanceNativeFlat(enc,w){return 0,0,bad}}else{
+   w,e:=f.u(3);if e!=nil||w!=32||!lanceNativeOnly(f,1,3)||!lanceNativeOnly(enc,2){return 0,0,bad};x,ok,e:=enc.msg(2);if e!=nil||!ok||!lanceNativeOnly(x,1){return 0,0,bad};o,ok,e:=x.msg(1);if e!=nil||!ok||!lanceNativeFlat(o,32){return 0,0,bad}
+  }
+ };return n,def,nil
+}
+type lanceNativeBlobReceipt struct{descriptors uint64;inline,sidecars uint64;payload uint64}
+func lanceNativeBlobDescriptors(src lanceNativeSource,p string,col uint64,rows uint64,add func(string,uint64)error)(lanceNativeBlobReceipt,error){
+ var res lanceNativeBlobReceipt;f,e:=src.open(p);if e!=nil{return res,e}
+ bad:=fmt.Errorf("Lance invalid Blob v2 descriptor geometry")
+ if f.Info.Size<40{return res,bad};end:=uint64(f.Info.Size-40);var footer [40]byte;if e=repPQreadFull(f,footer[:],int64(end));e!=nil{return res,e}
+ if string(footer[36:])!="LANC"||binary.LittleEndian.Uint16(footer[32:])!=2||binary.LittleEndian.Uint16(footer[34:])!=2{return res,fmt.Errorf("Lance blob descriptor file must be 2.2")}
+ a,c,g:=binary.LittleEndian.Uint64(footer[:]),binary.LittleEndian.Uint64(footer[8:]),binary.LittleEndian.Uint64(footer[16:]);ng,nc:=uint64(binary.LittleEndian.Uint32(footer[24:])),uint64(binary.LittleEndian.Uint32(footer[28:]))
+ if a>c||c>g||g>end||nc>(g-c)/16||ng>(end-g)/16||col>=nc{return res,bad}
+ var q [16]byte;if e=repPQreadFull(f,q[:],int64(c+16*col));e!=nil{return res,e};o,l:=binary.LittleEndian.Uint64(q[:]),binary.LittleEndian.Uint64(q[8:]);if o<a||o>c||l>c-o||l>bergObjectMax{return res,bad}
+ raw:=make([]byte,int(l));if e=repPQreadFull(f,raw,int64(o));e!=nil{return res,e};m,e:=lanceWireNativeParse(raw);if e!=nil{return res,e}
+ if len(m[3])+len(m[4])!=0{return res,fmt.Errorf("Lance column metadata buffers unsupported for blob")}
+ var seen uint64
+ if e=m.each(2,func(pg lanceWireNative)error{
+  n,def,e:=lanceNativeBlobPage(pg);if e!=nil{return e};priority,e:=pg.u(5);if e!=nil||priority!=seen||seen>rows||n>rows-seen{return bad}
+  offs,e:=lanceNativePacked(pg,1);if e!=nil{return e};lens,e:=lanceNativePacked(pg,2);if e!=nil||len(offs)!=2||len(lens)!=2{return bad}
+  b:=make([][]byte,2);for i:=range b{if offs[i]>a||lens[i]>a-offs[i]||lens[i]>bergObjectMax{return bad};b[i]=make([]byte,int(lens[i]));if e:=repPQreadFull(f,b[i],int64(offs[i]));e!=nil{return e}}
+  data,ix:=b[0],b[1];if n==math.MaxUint64||uint64(len(ix))%(n+1)!=0{return bad};width:=uint64(len(ix))/(n+1);if width!=1&&width!=2&&width!=4&&width!=8{return bad}
+  index:=func(i uint64)uint64{w:=ix[i*width:(i+1)*width];var v uint64;for j,x:=range w{v|=uint64(x)<<uint(8*j)};return v}
+  if index(0)!=0||index(n)!=uint64(len(data)){return bad}
+  for i:=uint64(0);i<n;i++{
+   if e:=src.ctx.Err();e!=nil{return e};lo,hi:=index(i),index(i+1);if lo>hi||hi>uint64(len(data)){return bad};x:=data[lo:hi]
+   if def==1{if len(x)==0||x[0]>1{return bad};control:=x[0];x=x[1:];if control==1{if len(x)!=0{return bad};continue}}
+   if len(x)<29||int64(binary.LittleEndian.Uint32(x))!=int64(len(x)-4){return bad}
+   kind:=x[4];pos,sz:=binary.LittleEndian.Uint64(x[5:]),binary.LittleEndian.Uint64(x[13:]);id:=binary.LittleEndian.Uint32(x[21:]);urilen:=binary.LittleEndian.Uint32(x[25:])
+   if uint64(urilen)!=uint64(len(x)-29)||!utf8.Valid(x[29:])||pos>math.MaxUint64-sz||sz>math.MaxUint64-res.payload{return bad}
+   res.descriptors++;res.payload+=sz
+   switch kind{
+   case 0:if id!=0||urilen!=0||pos>a||sz>a-pos{return bad};res.inline++
+   case 1,2:
+    if id==0||urilen!=0{return bad};q:=strings.TrimSuffix(p,".lance")+"/"+fmt.Sprintf("%032b.blob",bits.Reverse32(id));if !lanceNativePath(q){return bad}
+    z,e:=src.open(q);if e!=nil{return e};if z.Info.Size<0||pos>uint64(z.Info.Size)||sz>uint64(z.Info.Size)-pos||kind==2&&(pos!=0||sz!=uint64(z.Info.Size)){return bad};if e=add(q,uint64(z.Info.Size));e!=nil{return e};res.sidecars++
+   case 3:return fmt.Errorf("Lance external blob descriptor requires an explicit external dependency workflow")
+   default:return fmt.Errorf("Lance unsupported managed/blob descriptor kind %d",kind)
+   }
+  };seen+=n;return nil
+ });e!=nil{return res,e}
+ if seen!=rows{return res,bad};return res,nil
+}

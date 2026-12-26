@@ -1,0 +1,13 @@
+=== RUN   TestBacklogReferenceLanceBufferEconomics1981
+    regression_test.go:174: group=actual-major mode=stock files=6 pieces=101 distinct=101 logicalBytes=8395626 packedModel=2757506 explicitRecipe=3551 packedPlusRecipe=2761057 individualPackModel=2757506 completeProjectionTouched=3972106 actualNeeded=402750
+    regression_test.go:174: group=actual-major mode=0 files=6 pieces=2440 distinct=983 logicalBytes=6076024 packedModel=2090663 explicitRecipe=81842 packedPlusRecipe=2172505 individualPackModel=2909666 completeProjectionTouched=402750 actualNeeded=402750
+    regression_test.go:174: group=actual-major mode=4096 files=6 pieces=640 distinct=359 logicalBytes=6162202 packedModel=1882829 explicitRecipe=21845 packedPlusRecipe=1904674 individualPackModel=2661372 completeProjectionTouched=408362 actualNeeded=402750
+    regression_test.go:174: group=actual-major mode=16384 files=6 pieces=477 distinct=229 logicalBytes=6228822 packedModel=1914027 explicitRecipe=16310 packedPlusRecipe=1930337 individualPackModel=2681131 completeProjectionTouched=1284094 actualNeeded=402750
+    regression_test.go:174: group=actual-major mode=65536 files=6 pieces=127 distinct=127 logicalBytes=8395626 packedModel=2743978 explicitRecipe=4449 packedPlusRecipe=2748427 individualPackModel=2743978 completeProjectionTouched=3731559 actualNeeded=402750
+    regression_test.go:174: group=actual-near mode=stock files=6 pieces=32 distinct=28 logicalBytes=1521864 packedModel=521407 explicitRecipe=1136 packedPlusRecipe=522543 individualPackModel=573673 completeProjectionTouched=751130 actualNeeded=101226
+    regression_test.go:174: group=actual-near mode=0 files=6 pieces=370 distinct=161 logicalBytes=1027465 packedModel=360649 explicitRecipe=12444 packedPlusRecipe=373093 individualPackModel=596230 completeProjectionTouched=101226 actualNeeded=101226
+    regression_test.go:174: group=actual-near mode=4096 files=6 pieces=166 distinct=103 logicalBytes=1050143 packedModel=350335 explicitRecipe=5669 packedPlusRecipe=356004 individualPackModel=563911 completeProjectionTouched=103082 actualNeeded=101226
+    regression_test.go:174: group=actual-near mode=16384 files=6 pieces=118 distinct=66 logicalBytes=1120675 packedModel=382772 explicitRecipe=4048 packedPlusRecipe=386820 individualPackModel=569774 completeProjectionTouched=291768 actualNeeded=101226
+    regression_test.go:174: group=actual-near mode=65536 files=6 pieces=42 distinct=35 logicalBytes=1459621 packedModel=499636 explicitRecipe=1478 packedPlusRecipe=501114 individualPackModel=572901 completeProjectionTouched=733910 actualNeeded=101226
+--- PASS: TestBacklogReferenceLanceBufferEconomics1981 (2.66s)
+PASS

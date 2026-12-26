@@ -1,0 +1,1 @@
+Supplemental exact final1978 native source race build/test all0, twelve concurrent old pinned queries while generation2 edits actual source, two corrupted local disposable cache files recover as misses with exact recomputed source sketch, capacity key isolated, deep verification clean. No candidate mutation or repeated full qualification.
