@@ -1,0 +1,23 @@
+=== RUN   TestBacklogOwnedTables1602
+    zeros3_backlog_table1602_test.go:134: table1602 fixture=zip-small kind=14 root=b8258615c6b4fea760efdb05ac6e14c10074351731ef72505b9eae37995e2669 canonical=2d0fe65f142c35e14f75fd38a204cad40e5b6557ea955740068e5451426a497a members=1 bytes=14759 table=b75494fbfabacc148cbc2021d959aabb7888c20fa6b5150699940c79a448af78
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-small mode=0 members=1 cap=16384 alloc=33296 ns=18277
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-small mode=1 members=1 cap=14759 alloc=16912 ns=5235
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-small mode=1 members=1 cap=14759 alloc=16912 ns=2879
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-small mode=0 members=1 cap=16384 alloc=33296 ns=3863
+    zeros3_backlog_table1602_test.go:174: table1602 full fixture=zip-small mode=1 alloc=471792 ns=183387
+    zeros3_backlog_table1602_test.go:134: table1602 fixture=zip-rich kind=14 root=93d3a15ef345628c6ac700ac777352a61a8ff949fff701fcf8f37b1b6a6197da canonical=3c6563fef84f37a9bbc18f513c800b97afb04fb8bdb3b39b23bd154d07cd1386 members=3 bytes=102801 table=2374d92a42bf0387cd9d9732c7e968a9faa5a23cf4b4ccfe39ed4af31fd07029
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-rich mode=0 members=3 cap=106496 alloc=423976 ns=275931
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-rich mode=1 members=3 cap=106496 alloc=391208 ns=134951
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-rich mode=1 members=3 cap=106496 alloc=391208 ns=127716
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=zip-rich mode=0 members=3 cap=106496 alloc=423976 ns=143605
+    zeros3_backlog_table1602_test.go:174: table1602 full fixture=zip-rich mode=1 alloc=351373400 ns=3210784132
+    zeros3_backlog_table1602_test.go:134: table1602 fixture=gzip-owner kind=6 root=7e6cfb8fcea7367121348ee1dd93932cf69ae8b6e7d17ca048799917cfee8955 canonical=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc members=1 bytes=18201 table=5b9efd0c2f174d2043be18b4e358bc90cac979e650283ecac5599a4b0b07b337
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=gzip-owner mode=0 members=1 cap=18432 alloc=37392 ns=6488
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=gzip-owner mode=1 members=1 cap=18201 alloc=18960 ns=4553
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=gzip-owner mode=1 members=1 cap=18201 alloc=18960 ns=13402
+    zeros3_backlog_table1602_test.go:157: table1602 fixture=gzip-owner mode=0 members=1 cap=18432 alloc=37392 ns=8906
+    zeros3_backlog_table1602_test.go:174: table1602 full fixture=gzip-owner mode=1 alloc=63932984 ns=391737757
+--- PASS: TestBacklogOwnedTables1602 (13.10s)
+=== RUN   TestBacklogOwnedTableBounds1602
+--- PASS: TestBacklogOwnedTableBounds1602 (0.00s)
+PASS
