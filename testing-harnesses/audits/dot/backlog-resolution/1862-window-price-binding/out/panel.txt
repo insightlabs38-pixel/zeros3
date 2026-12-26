@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeWindowPriceBinding1862
+    regression_test.go:99: current=false stale=false initial=10893340 recomputed=25489 fresh=25489 ns=2617990608/1539491047/3129877500 forms=cdc/delta?/delta? bases=[]/[2fa06e262b8a]/[2fa06e262b8a]
+    regression_test.go:99: current=false stale=true initial=10893340 recomputed=25489 fresh=25489 ns=1538200495/2198026817/3129877500 forms=cdc/delta?/delta? bases=[]/[2fa06e262b8a]/[2fa06e262b8a]
+    regression_test.go:99: current=true stale=false initial=11525760 recomputed=33890 fresh=33890 ns=2443756104/1778377942/1135069707 forms=delta?/delta?/delta? bases=[0fb721ba9d26]/[2fa06e262b8a]/[2fa06e262b8a]
+    regression_test.go:99: current=true stale=true initial=11525760 recomputed=33890 fresh=33890 ns=2350800121/920266010/1135069707 forms=delta?/delta?/delta? bases=[0fb721ba9d26]/[2fa06e262b8a]/[2fa06e262b8a]
+--- PASS: TestBacklogNativeWindowPriceBinding1862 (20.96s)
+PASS

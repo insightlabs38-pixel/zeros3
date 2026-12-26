@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -143378,19 +143378,29 @@
+ 	similarity      *authSimilarityQuery
+ }
+ 
++// authWindowPriceKey describes the native window representation and pricing
++// inputs. The target is the outer cache key; a stale plan never reuses it.
++type authWindowPriceKey struct {
++	base                                  [32]byte
++	window, segment                       int64
++	depth                                 int
++	coded, resid, demote, current, pinned bool
++}
++
+ // authPlanCache carries the expensive results of a plan-only pass into the
+ // pass that applies the winner, so no delta or representation is built twice.
+ type authPlanCache struct {
+-	delta     map[[32]byte]*authCand
+-	deltaAdd  map[[32]byte]int64 // plan-only added bytes of the best delta per object
+-	repC      map[[32]byte]*authRepCand
+-	repAbort  map[repKind]bool
+-	rejected  int                   // rep objects never constructed because the group was abandoned
+-	winAdded  map[[32]byte]int64    // plan-only added bytes of windowed deltas
+-	winSketch map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
+-	znAdded   map[[32]byte]int64    // plan-only added bytes of ZN7 containers
+-	wc        *authWinCache         // decoded sources shared by the plan-only and applying passes
+-	reuseHits int
++	delta        map[[32]byte]*authCand
++	deltaAdd     map[[32]byte]int64 // plan-only added bytes of the best delta per object
++	repC         map[[32]byte]*authRepCand
++	repAbort     map[repKind]bool
++	rejected     int                // rep objects never constructed because the group was abandoned
++	winAdded     map[[32]byte]int64 // plan-only added bytes of windowed deltas
++	winPriceKeys map[[32]byte]authWindowPriceKey
++	winSketch    map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
++	znAdded      map[[32]byte]int64    // plan-only added bytes of ZN7 containers
++	wc           *authWinCache         // decoded sources shared by the plan-only and applying passes
++	reuseHits    int
+ 	// stale is set when apply-time gating (proof failure, read-amplification
+ 	// refusal) rejected an object the plan-only pass had admitted: later cached
+ 	// plans assumed that admission (base depth), so reuse stops.
+@@ -143398,7 +143408,7 @@
+ }
+ 
+ func newAuthPlanCache() *authPlanCache {
+-	return &authPlanCache{delta: map[[32]byte]*authCand{}, deltaAdd: map[[32]byte]int64{}, repC: map[[32]byte]*authRepCand{}, repAbort: map[repKind]bool{}, winAdded: map[[32]byte]int64{}, winSketch: map[[32]byte][]uint64{}, znAdded: map[[32]byte]int64{}}
++	return &authPlanCache{delta: map[[32]byte]*authCand{}, deltaAdd: map[[32]byte]int64{}, repC: map[[32]byte]*authRepCand{}, repAbort: map[repKind]bool{}, winAdded: map[[32]byte]int64{}, winPriceKeys: map[[32]byte]authWindowPriceKey{}, winSketch: map[[32]byte][]uint64{}, znAdded: map[[32]byte]int64{}}
+ }
+ 
+ // workers bounds the parallel window workers: resident memory grows by roughly 30 MiB per worker on a 1 GiB base.
+@@ -145852,7 +145862,8 @@
+ 		return keep("base unreadable: " + err.Error())
+ 	}
+ 	var added int64
+-	if c := pol.cache; c != nil && c.winAdded[o.sha] != 0 {
++	priceKey := authWindowPriceKey{base: bo.sha, window: wp.Window, segment: wp.Segment, depth: depth, coded: wp.Coded, resid: wp.Resid, demote: wp.Demote, current: pol.PriceCurrentStorage, pinned: bo.hasRec}
++	if c := pol.cache; c != nil && !c.stale && c.winAdded[o.sha] != 0 && c.winPriceKeys[o.sha] == priceKey {
+ 		added = c.winAdded[o.sha]
+ 	} else {
+ 		var count authCountWriter
+@@ -145884,6 +145895,10 @@
+ 		}
+ 		if c != nil && !pol.Apply {
+ 			c.winAdded[o.sha] = added
++			if c.winPriceKeys == nil {
++				c.winPriceKeys = make(map[[32]byte]authWindowPriceKey)
++			}
++			c.winPriceKeys[o.sha] = priceKey
+ 		}
+ 	}
+ 	if repRoot != nil && repAdded <= added {
+@@ -157404,7 +157419,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "28304996bec2b3cec89281d7bc9bc40938c48de3e4f92b3b6cee742de109341a"
+ 
+ // END rgProducerSource
+ 
