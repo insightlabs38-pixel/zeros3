@@ -6,3 +6,7 @@
   DF204_DF205_DF206_DF207_INTEGRATED, all leases released), engine blob 367e0d4cf7129644c1a54e30b5a637db4be4da66.
 - Predecessor slot DF207: COMPLETE, released, both gates clean (its raw/gate.txt). No recovery needed.
 - Remaining: own slice (portable incremental workspaces), then DF208, DF209, DF210 READY, integration, gates, publication.
+- Own scope, so that peers need not build it: `zeros3 workspace`, section 16zj3. A capture of an application (trees, volumes, objects) forked as a whole into identities of
+  its own; its changes as one small file against a base named by commitments; import into an independent store that has the base; and bringing them back into an application
+  that went on, member by member, decided by one transaction. **How two sides of one tree (DF208), volume (DF209) or DF210's subject are reconciled is theirs**: here a member changed on both
+  sides is a reported conflict until their merge is plugged in.
