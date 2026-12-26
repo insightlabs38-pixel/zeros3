@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeDiskReceiptStream1864
+=== RUN   TestBacklogNativeDiskReceiptStream1864/4096
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=0 wall_ns=1026670 alloc=1099048
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=0 wall_ns=783704 alloc=35192
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=1 wall_ns=572625 alloc=36408
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=1 wall_ns=1016856 alloc=1097784
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=2 wall_ns=1767510 alloc=190200
+    regression_test.go:125: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=2 wall_ns=1335988 alloc=35192
+=== RUN   TestBacklogNativeDiskReceiptStream1864/16384
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=0 wall_ns=7627390 alloc=4865640
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=0 wall_ns=5744399 alloc=36008
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=1 wall_ns=2687278 alloc=35224
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=1 wall_ns=6649512 alloc=4866120
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=2 wall_ns=6437452 alloc=739080
+    regression_test.go:125: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=2 wall_ns=2382518 alloc=36440
+=== RUN   TestBacklogNativeDiskReceiptStream1864/65536
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=0 wall_ns=23056412 alloc=19777072
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=0 wall_ns=6549101 alloc=35992
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=1 wall_ns=5852859 alloc=35992
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=1 wall_ns=18220989 alloc=19777024
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=2 wall_ns=29090390 alloc=19777024
+    regression_test.go:125: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=2 wall_ns=7876516 alloc=35992
+--- PASS: TestBacklogNativeDiskReceiptStream1864 (3.10s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1864/4096 (0.21s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1864/16384 (0.41s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1864/65536 (2.46s)
+PASS

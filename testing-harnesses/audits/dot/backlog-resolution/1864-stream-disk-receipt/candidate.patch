@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "278dedae444d513ffcfede0837fec3fd702a87536d0881ee0eae86dc68633d8f"
+ 
+ // END rgProducerSource
+ 
+@@ -265153,6 +265153,9 @@
+ }
+ 
+ func (d *diskReceipt) write(path string) error {
++	if len(d.Edits) >= 1024 {
++		return cmp.Or(writeStreamDiskReceipt(path, d), syncDir(filepath.Dir(path)))
++	}
+ 	b, err := json.Marshal(d)
+ 	if err != nil {
+ 		return err
+@@ -265161,6 +265164,86 @@
+ 	return cmp.Or(writeFileDurable(filepath.Dir(path), path, b), syncDir(filepath.Dir(path)))
+ }
+ 
++// Large pending edit vectors use the same canonical JSON line and SHA,
++// without materializing the entire line in memory. Keep field order and
++// omitempty semantics of diskEdit and diskReceipt.
++func streamDiskReceipt(w io.Writer, r *diskReceipt) error {
++	head := *r
++	head.Edits = nil
++	b, e := json.Marshal(&head)
++	if e != nil {
++		return e
++	}
++	h := sha256.New()
++	bw := bufio.NewWriterSize(io.MultiWriter(w, h), 32<<10)
++	put := func(p []byte) error { _, e := bw.Write(p); return e }
++	if len(r.Edits) == 0 {
++		if e = put(b); e != nil {
++			return e
++		}
++	} else {
++		if e = put(b[:len(b)-1]); e != nil {
++			return e
++		}
++		if e = put([]byte(`,"edits":[`)); e != nil {
++			return e
++		}
++		var scratch [128]byte
++		for i, x := range r.Edits {
++			b := scratch[:0]
++			if i > 0 {
++				b = append(b, ',')
++			}
++			b = append(b, `{"offset":`...)
++			b = strconv.AppendInt(b, x.Off, 10)
++			b = append(b, `,"length":`...)
++			b = strconv.AppendInt(b, x.Len, 10)
++			if x.At != 0 {
++				b = append(b, `,"at":`...)
++				b = strconv.AppendInt(b, x.At, 10)
++			}
++			b = append(b, '}')
++			if e = put(b); e != nil {
++				return e
++			}
++		}
++		if e = put([]byte("]}")); e != nil {
++			return e
++		}
++	}
++	if e = bw.Flush(); e != nil {
++		return e
++	}
++	_, e = fmt.Fprintf(w, "\n%x\n", h.Sum(nil))
++	return e
++}
++func writeStreamDiskReceipt(path string, r *diskReceipt) (err error) {
++	f, e := os.CreateTemp(filepath.Dir(path), "zs3-*.tmp")
++	if e != nil {
++		return e
++	}
++	name := f.Name()
++	defer func() {
++		f.Close()
++		if err != nil {
++			os.Remove(name)
++		}
++	}()
++	if err = streamDiskReceipt(f, r); err != nil {
++		return err
++	}
++	if err = f.Sync(); err != nil {
++		return err
++	}
++	if err = f.Close(); err != nil {
++		return err
++	}
++	if err = os.Rename(name, path); err != nil {
++		return err
++	}
++	return nil
++}
++
+ func readDiskReceipt(path string) (*diskReceipt, error) {
+ 	b, err := os.ReadFile(path)
+ 	if errors.Is(err, fs.ErrNotExist) {

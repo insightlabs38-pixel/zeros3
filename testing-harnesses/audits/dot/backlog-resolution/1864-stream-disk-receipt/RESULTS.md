@@ -1,0 +1,3 @@
+# Accepted independent native pending disk receipt streaming
+
+Exact DF211 original owner. Normal and race native 4096/16384/65536 actual edits, checksum, exact serialized bytes, resume and deep passed, with producer identity and exact replay. 65,536 edits, receipt 2,980,859 bytes. Stock normal median 23.056 ms / 19,777,024 B vs streamed median 6.549 ms / 35,992 B (exact trial log); race stock median 208.42 ms vs streamed 41.20 ms. No changed format or publication durability. Final blob 83d5b8a41a834d03e6d0316363706fe9899f6aa2, SHA e6610bdb6f9ace513dd715c7ebcb0069fefc6d59f5c830c3ce85a27fe01bbe0f.

@@ -1,0 +1,1 @@
+Withdrawn before native compilation. Accepted #197 / unit915 already qualified the same independent-frame streaming checksum on DF167, including six complete real native stores and original writer-failure semantics. Later owner DF211 does not include independent Dot patches yet. The new fixture source is retained for the distinct analysis study 1882. No new acceptance.
