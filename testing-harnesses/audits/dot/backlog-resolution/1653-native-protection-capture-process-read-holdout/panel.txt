@@ -1,0 +1,12 @@
+=== RUN   TestBacklogProtectCapture1653
+    regression_test.go:131: capture1653 trial=0 files=260 read=269096 stock_ns=3639988 candidate_ns=2867872 stock_alloc=277424 candidate_alloc=263024 stock_syscr=391 candidate_syscr=262 stock_rchar=280241 candidate_rchar=269201
+    regression_test.go:131: capture1653 trial=1 files=260 read=269096 stock_ns=3264110 candidate_ns=5458595 stock_alloc=282656 candidate_alloc=263024 stock_syscr=391 candidate_syscr=262 stock_rchar=280243 candidate_rchar=269203
+    regression_test.go:131: capture1653 trial=2 files=260 read=269096 stock_ns=3009245 candidate_ns=7281327 stock_alloc=277424 candidate_alloc=263024 stock_syscr=391 candidate_syscr=262 stock_rchar=280243 candidate_rchar=269203
+    regression_test.go:131: capture1653 trial=3 files=260 read=269096 stock_ns=5370702 candidate_ns=10853603 stock_alloc=277424 candidate_alloc=263296 stock_syscr=391 candidate_syscr=262 stock_rchar=280243 candidate_rchar=269203
+    regression_test.go:131: capture1653 trial=4 files=260 read=269096 stock_ns=3250939 candidate_ns=3516771 stock_alloc=277424 candidate_alloc=263024 stock_syscr=391 candidate_syscr=262 stock_rchar=280243 candidate_rchar=269203
+    regression_test.go:131: capture1653 trial=5 files=260 read=269096 stock_ns=2538705 candidate_ns=3396570 stock_alloc=277424 candidate_alloc=263024 stock_syscr=391 candidate_syscr=262 stock_rchar=280243 candidate_rchar=269203
+    regression_test.go:146: capture1623 generation=1 metadata_files=261 bytes=283906 read=283906
+--- PASS: TestBacklogProtectCapture1653 (0.12s)
+=== RUN   TestBacklogProtectCaptureGeometry1653
+--- PASS: TestBacklogProtectCaptureGeometry1653 (0.00s)
+PASS
