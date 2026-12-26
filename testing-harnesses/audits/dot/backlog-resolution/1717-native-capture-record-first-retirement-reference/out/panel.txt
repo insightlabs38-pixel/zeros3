@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717/intent-cut
+    regression_test.go:229: retire1717 mode=intent-cut retained-before-retire exact, post-retire cleanup idempotent, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717/record-cut
+    regression_test.go:229: retire1717 mode=record-cut retained-before-retire exact, post-retire cleanup idempotent, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717/member-cut
+    regression_test.go:229: retire1717 mode=member-cut retained-before-retire exact, post-retire cleanup idempotent, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717/held-reader
+    regression_test.go:229: retire1717 mode=held-reader retained-before-retire exact, post-retire cleanup idempotent, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRecordFirstReference1717/aliased
+    regression_test.go:229: retire1717 mode=aliased retained-before-retire exact, post-retire cleanup idempotent, newest exact/deep
+--- PASS: TestBacklogNativeCaptureRecordFirstReference1717 (0.07s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstReference1717/intent-cut (0.00s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstReference1717/record-cut (0.00s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstReference1717/member-cut (0.02s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstReference1717/held-reader (0.02s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstReference1717/aliased (0.02s)
+PASS

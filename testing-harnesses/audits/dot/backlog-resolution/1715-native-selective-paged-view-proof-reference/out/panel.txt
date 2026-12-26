@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativeSelectivePagedViewProof1715
+    regression_test.go:375: paged1715 rows=520 level=1 treeRows=516 tailRows=4 total=2129920
+    regression_test.go:453: paged1715 rows=520 mode=cluster selected=false request=98304 map_list=21377 manifest=322 data=102400 wire=125683 entries=41 build_and_compare_ns=3479066 verify_ns=990997
+    regression_test.go:453: paged1715 rows=520 mode=cluster selected=true request=98304 map_list=9893 manifest=322 data=102400 wire=113875 entries=32 build_and_compare_ns=4920103 verify_ns=214013
+    regression_test.go:453: paged1715 rows=520 mode=distributed selected=false request=98304 map_list=21377 manifest=322 data=188416 wire=212455 entries=62 build_and_compare_ns=10389835 verify_ns=1880971
+    regression_test.go:453: paged1715 rows=520 mode=distributed selected=true request=98304 map_list=21377 manifest=322 data=188416 wire=212455 entries=62 build_and_compare_ns=12576517 verify_ns=1034638
+    regression_test.go:453: paged1715 rows=520 mode=tail selected=false request=65523 map_list=21377 manifest=322 data=61440 wire=84363 entries=31 build_and_compare_ns=3419561 verify_ns=1099907
+    regression_test.go:453: paged1715 rows=520 mode=tail selected=true request=65523 map_list=3477 manifest=322 data=61440 wire=66103 entries=21 build_and_compare_ns=867220 verify_ns=617208
+    regression_test.go:453: paged1715 rows=520 mode=wide selected=false request=2129904 map_list=21377 manifest=322 data=1327104 wire=1361151 entries=340 build_and_compare_ns=18577097 verify_ns=13695419
+    regression_test.go:453: paged1715 rows=520 mode=wide selected=true request=2129904 map_list=21377 manifest=322 data=1327104 wire=1361151 entries=340 build_and_compare_ns=14221057 verify_ns=9430650
+    regression_test.go:375: paged1715 rows=8192 level=2 treeRows=8188 tailRows=4 total=33554432
+    regression_test.go:453: paged1715 rows=8192 mode=cluster selected=false request=98304 map_list=304837 manifest=322 data=102400 wire=413751 entries=169 build_and_compare_ns=159300841 verify_ns=91114037
+    regression_test.go:453: paged1715 rows=8192 mode=cluster selected=true request=98304 map_list=7629 manifest=322 data=102400 wire=111611 entries=32 build_and_compare_ns=257153657 verify_ns=10381012
+    regression_test.go:453: paged1715 rows=8192 mode=distributed selected=false request=98304 map_list=304837 manifest=322 data=188416 wire=500523 entries=190 build_and_compare_ns=611255840 verify_ns=45726455
+    regression_test.go:453: paged1715 rows=8192 mode=distributed selected=true request=98304 map_list=96177 manifest=322 data=188416 wire=287795 entries=77 build_and_compare_ns=13693525 verify_ns=6013674
+    regression_test.go:453: paged1715 rows=8192 mode=tail selected=false request=65523 map_list=304837 manifest=322 data=57344 wire=368299 entries=158 build_and_compare_ns=50701876 verify_ns=17718916
+    regression_test.go:453: paged1715 rows=8192 mode=tail selected=true request=65523 map_list=7205 manifest=322 data=57344 wire=65771 entries=22 build_and_compare_ns=613406 verify_ns=361215
+    regression_test.go:453: paged1715 rows=8192 mode=wide selected=false request=33554424 map_list=304837 manifest=322 data=2097152 wire=2426035 entries=656 build_and_compare_ns=477985362 verify_ns=180066774
+    regression_test.go:453: paged1715 rows=8192 mode=wide selected=true request=33554424 map_list=304837 manifest=322 data=2097152 wire=2426035 entries=656 build_and_compare_ns=86659694 verify_ns=66168659
+    regression_test.go:375: paged1715 rows=32768 level=2 treeRows=32764 tailRows=4 total=134217728
+    regression_test.go:453: paged1715 rows=32768 mode=cluster selected=false request=98304 map_list=1210342 manifest=323 data=98304 wire=1328409 entries=537 build_and_compare_ns=108940957 verify_ns=76702608
+    regression_test.go:453: paged1715 rows=32768 mode=cluster selected=true request=98304 map_list=14706 manifest=323 data=98304 wire=114557 entries=31 build_and_compare_ns=1095375 verify_ns=457732
+    regression_test.go:453: paged1715 rows=32768 mode=distributed selected=false request=98304 map_list=1210342 manifest=323 data=188416 wire=1419313 entries=559 build_and_compare_ns=99619956 verify_ns=88744428
+    regression_test.go:453: paged1715 rows=32768 mode=distributed selected=true request=98304 map_list=128894 manifest=323 data=188416 wire=320657 entries=81 build_and_compare_ns=2298222 verify_ns=1339673
+    regression_test.go:453: paged1715 rows=32768 mode=tail selected=false request=65523 map_list=1210342 manifest=323 data=65536 wire=1295353 entries=529 build_and_compare_ns=70570459 verify_ns=49679566
+    regression_test.go:453: paged1715 rows=32768 mode=tail selected=true request=65523 map_list=15306 manifest=323 data=65536 wire=82101 entries=23 build_and_compare_ns=2168346 verify_ns=301555
+    regression_test.go:453: paged1715 rows=32768 mode=wide selected=false request=134217720 map_list=1210342 manifest=323 data=2097152 wire=3344825 entries=1025 build_and_compare_ns=1698076197 verify_ns=620836623
+    regression_test.go:453: paged1715 rows=32768 mode=wide selected=true request=134217720 map_list=1210342 manifest=323 data=2097152 wire=3344825 entries=1025 build_and_compare_ns=305289441 verify_ns=115345542
+--- PASS: TestBacklogNativeSelectivePagedViewProof1715 (5.91s)
+PASS
