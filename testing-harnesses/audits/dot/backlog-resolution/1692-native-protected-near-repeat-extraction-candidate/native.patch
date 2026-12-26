@@ -1,0 +1,670 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157303,7 +157303,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "6b238fe00e1a358891e96221f93142be32b2c0c755a1ff7bf0ef8c875770f7f1"
+ 
+ // END rgProducerSource
+ 
+@@ -191310,8 +191310,12 @@
+ // ---- CLI -------------------------------------------------------------------------------------------------------------
+ 
+ func runProtect(args []string) {
++	if len(args) > 0 && (args[0] == "receipt" || args[0] == "extract") {
++		runProtectBody(args[1:], args[0] == "receipt")
++		return
++	}
+ 	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore"}, args[0]) {
+-		log.Fatal("zeros3: protect requires init, sync, status, check, repair or restore")
++		log.Fatal("zeros3: protect requires init, sync, status, check, repair, restore, receipt or extract")
+ 	}
+ 	if args[0] == "restore" {
+ 		runProtectRestore(args[1:])
+@@ -193470,6 +193474,644 @@
+ 	return st, nil
+ }
+ 
++// ---- selective protected body recovery -----------------------------------------------------------------------------
++//
++// A receipt is an operator-held content identity and a set of optional pack
++// hints for one published protection cut. It is not an alternate namespace,
++// an authorization token, or a promise to retain old generations. Issuance
++// proves the body from the independent domains; extraction proves it again.
++type protBodyReceipt struct {
++	Version       int                            `json:"version"`
++	Store         string                         `json:"store_id"`
++	Set           string                         `json:"set"`
++	Generation    uint64                         `json:"generation"`
++	GenerationSHA string                         `json:"generation_sha256"`
++	JournalSeq    uint64                         `json:"journal_seq"`
++	Manifest      string                         `json:"manifest_uuid"`
++	ManifestSHA   string                         `json:"manifest_sha256"`
++	BodySHA       string                         `json:"body_sha256"`
++	Size          int64                          `json:"size"`
++	Hints         map[string]string              `json:"pack_hints,omitempty"`
++	SegmentHints  map[string]protBodySegmentHint `json:"segment_hints,omitempty"`
++}
++
++// The bound concerns acceleration metadata only, never the recoverable body
++// size. Missing hints fall back to the actual protected pack inventory.
++const protBodyHintLimit = 1 << 16
++
++func (r protBodyReceipt) validate() error {
++	if r.Version != 1 || r.Store == "" || !isLowerHex(r.Set, 32) ||
++		r.Generation == 0 || !isLowerHex(r.GenerationSHA, 64) ||
++		!validSnapshotID(r.Manifest) || !isLowerHex(r.ManifestSHA, 64) ||
++		!isLowerHex(r.BodySHA, 64) || r.Size < 0 || len(r.Hints)+len(r.SegmentHints) > protBodyHintLimit {
++		return errors.New("protect: invalid body receipt")
++	}
++	for sum, id := range r.Hints {
++		if !isLowerHex(sum, 64) || !isLowerHex(id, 64) {
++			return errors.New("protect: invalid body receipt hint")
++		}
++	}
++	for sum, h := range r.SegmentHints {
++		seq, v2, ok := parseSegName(h.Name)
++		if !isLowerHex(sum, 64) || !ok || seq == 0 || filepath.Base(h.Name) != h.Name || h.Offset < packHeaderSize+packRecHdr(v2) || h.Size == 0 || h.Size > maxPackedChunkBytes {
++			return errors.New("protect: invalid segment receipt hint")
++		}
++	}
++	return nil
++}
++
++func (r protBodyReceipt) matches(g *protGeneration) bool {
++	return r.Store == g.StoreID && r.Set == g.Set && r.Generation == g.Seq &&
++		r.GenerationSHA == g.Sum && r.JournalSeq == g.JournalSeq
++}
++
++type protBodyOpen struct {
++	id      string
++	r       *protReader
++	entries []packEntry
++	index   map[[32]byte]int
++}
++type protBodyReader struct {
++	segments     map[string]*protBodySegment
++	segmentHints map[string]protBodySegmentHint
++	ctx          context.Context
++	p            *protPlaces
++	src          *mendSource
++	sets         map[string][]*protSet
++	ids          []string
++	covered      map[string]bool
++	cache        []protBodyOpen // bounded native readers, most recent first
++	hints        map[string]string
++	learn        bool
++}
++
++func newProtBodyReader(ctx context.Context, p *protPlaces, src *mendSource, hints map[string]string, segmentHints map[string]protBodySegmentHint, learn bool) (*protBodyReader, error) {
++	sets, err := scanProtSets(p)
++	if err != nil {
++		return nil, err
++	}
++	r := &protBodyReader{ctx: ctx, p: p, src: src, sets: sets, covered: map[string]bool{}, hints: hints, segmentHints: segmentHints, segments: map[string]*protBodySegment{}, learn: learn}
++	for i := range src.ents {
++		e := &src.ents[i]
++		if e.kind == protEntPack {
++			r.covered[handoffPackID(e.path)] = true
++		} else if e.kind == protEntFile && strings.HasPrefix(e.path, segDirName+"/") {
++			name := filepath.Base(e.path)
++			if _, _, ok := parseSegName(name); ok && e.path == segDirName+"/"+name {
++				r.segments[name] = &protBodySegment{ent: e}
++			}
++		}
++	}
++	r.ids = slices.Sorted(maps.Keys(r.covered))
++	return r, nil
++}
++func (r *protBodyReader) close() {
++	for _, l := range r.cache {
++		l.r.close()
++	}
++}
++func (r *protBodyReader) pack(id string, sum [32]byte, want int64) ([]byte, error) {
++	if !r.covered[id] {
++		return nil, os.ErrNotExist
++	}
++	if err := r.ctx.Err(); err != nil {
++		return nil, err
++	}
++	at := slices.IndexFunc(r.cache, func(l protBodyOpen) bool { return l.id == id })
++	if at < 0 {
++		rd, _, es, err := protSetReadAny(id, r.sets, r.p)
++		if err != nil {
++			return nil, err
++		}
++		l := protBodyOpen{id: id, r: rd, entries: es, index: make(map[[32]byte]int, len(es))}
++		for i, e := range es {
++			l.index[e.sha] = i
++		}
++		if len(r.cache) == 2 {
++			r.cache[1].r.close()
++			r.cache = r.cache[:1]
++		}
++		r.cache = append(r.cache, l)
++		at = len(r.cache) - 1
++	}
++	l := r.cache[at]
++	copy(r.cache[1:at+1], r.cache[:at])
++	r.cache[0] = l
++	i, ok := l.index[sum]
++	if !ok {
++		return nil, os.ErrNotExist
++	}
++	e := l.entries[i]
++	if want >= 0 && int64(e.logical) != want {
++		return nil, errors.New("protect: body receipt chunk length")
++	}
++	b := make([]byte, e.stored)
++	if _, err := l.r.ReadAt(b, int64(e.off)); err != nil {
++		return nil, err
++	}
++	b, err := decodePackPayloadD(e.codec, b, e.logical, e.sha, nil, fileDictFunc(l.r, l.entries), true)
++	if err == nil && sha256.Sum256(b) != sum {
++		err = errors.New("protect: body receipt chunk digest")
++	}
++	if err == nil && r.learn && len(r.hints)+len(r.segmentHints) < protBodyHintLimit {
++		r.hints[hex.EncodeToString(sum[:])] = id
++	}
++	return b, err
++}
++
++// An optional segment hint points to a raw native record inside a file
++// committed in this generation's metadata table. It is never a file path
++// outside that table and never substitutes for a content digest.
++type protBodySegmentHint struct {
++	Name   string `json:"name"`
++	Offset int64  `json:"payload_offset"`
++	Size   uint32 `json:"size"`
++}
++
++type protBodySegment struct {
++	ent     *protMetaEnt
++	view    *mendView
++	index   map[[32]byte]packEntry
++	entries []packEntry
++	scanned bool
++	scanErr error
++}
++
++func (r *protBodyReader) segmentView(x *protBodySegment) *mendView {
++	if x.view == nil {
++		v := &mendView{size: x.ent.size, src: r.src}
++		off := int64(0)
++		for _, row := range x.ent.rows {
++			v.patch = append(v.patch, mendPatch{off: off, n: row.n, row: row})
++			off += row.n
++		}
++		x.view = v
++	}
++	return x.view
++}
++
++func (r *protBodyReader) segmentRecord(x *protBodySegment, e packEntry, sum [32]byte, want int64, entries []packEntry) ([]byte, error) {
++	if err := r.ctx.Err(); err != nil {
++		return nil, err
++	}
++	if e.sha != sum || want >= 0 && int64(e.logical) != want || e.logical > maxPackedChunkBytes || e.stored > maxPackedChunkBytes {
++		return nil, errors.New("protect: segment receipt chunk length")
++	}
++	rh := e.recHdr()
++	if e.off < uint64(packHeaderSize+rh) || e.off > uint64(x.ent.size) || uint64(e.stored) > uint64(x.ent.size)-e.off {
++		return nil, errors.New("protect: segment receipt outside captured prefix")
++	}
++	v := r.segmentView(x)
++	b := make([]byte, int(rh)+int(e.stored))
++	if _, err := v.ReadAt(b, int64(e.off)-rh); err != nil {
++		return nil, err
++	}
++	if !packRecordHeaderOK(b, e) {
++		return nil, errors.New("protect: segment receipt record header")
++	}
++	data, err := decodePackPayloadD(e.codec, b[rh:], e.logical, e.sha, nil, fileDictFunc(v, entries), true)
++	if err == nil && sha256.Sum256(data) != sum {
++		err = errors.New("protect: segment receipt digest")
++	}
++	return data, err
++}
++
++func (r *protBodyReader) segmentHint(h protBodySegmentHint, sum [32]byte, want int64) ([]byte, error) {
++	x := r.segments[h.Name]
++	if x == nil {
++		return nil, os.ErrNotExist
++	}
++	_, v2, ok := parseSegName(h.Name)
++	if !ok || h.Offset < 0 {
++		return nil, errors.New("protect: segment receipt name")
++	}
++	v := r.segmentView(x)
++	var header [packHeaderSize]byte
++	if _, err := v.ReadAt(header[:], 0); err != nil {
++		return nil, err
++	}
++	if v2 && header != canonicalPackHeaderV2 || !v2 && header != canonicalPackHeader {
++		return nil, errors.New("protect: segment header")
++	}
++	e := packEntry{sha: sum, off: uint64(h.Offset), logical: h.Size, stored: h.Size, codec: packCodecRaw, v2: v2}
++	return r.segmentRecord(x, e, sum, want, nil)
++}
++
++func (r *protBodyReader) segmentScan(name string, x *protBodySegment, sum [32]byte, want int64) ([]byte, error) {
++	if !x.scanned {
++		x.scanned = true
++		v := r.segmentView(x)
++		_, v2, _ := parseSegName(name)
++		sc := segScan{size: x.ent.size}
++		if err := scanSegmentRecords(v, v2, &sc); err != nil {
++			x.scanErr = err
++		} else if sc.badHdr || sc.valid != sc.size {
++			// A rotated segment may have completed its pack footer while captured.
++			// In that case prove the actual native pack layout and selected record.
++			entries, _, err := readPackLayout(v, x.ent.size)
++			if err != nil {
++				x.scanErr = errors.New("protect: captured segment has no complete layout")
++			} else {
++				sc.entries = entries
++			}
++		}
++		if x.scanErr == nil {
++			x.entries = sc.entries
++			x.index = make(map[[32]byte]packEntry, len(sc.entries))
++			for _, e := range sc.entries {
++				x.index[e.sha] = e
++			}
++		}
++		// A protected metadata piece may be large; do not retain a buffer for
++		// every segment simply because an unhinted lookup searched its index.
++		v.buf = nil
++	}
++	if x.scanErr != nil {
++		return nil, x.scanErr
++	}
++	e, ok := x.index[sum]
++	if !ok {
++		return nil, os.ErrNotExist
++	}
++	b, err := r.segmentRecord(x, e, sum, want, x.entries)
++	if err == nil && r.learn && e.codec == packCodecRaw && len(r.segmentHints)+len(r.hints) < protBodyHintLimit {
++		r.segmentHints[hex.EncodeToString(sum[:])] = protBodySegmentHint{Name: name, Offset: int64(e.off), Size: e.logical}
++	}
++	return b, err
++}
++
++func (r *protBodyReader) get(sum [32]byte, want int64) ([]byte, error) {
++	if err := r.ctx.Err(); err != nil {
++		return nil, err
++	}
++	h := hex.EncodeToString(sum[:])
++	hint := r.hints[h]
++	var first error
++	if sh, ok := r.segmentHints[h]; ok {
++		if b, e := r.segmentHint(sh, sum, want); e == nil {
++			return b, nil
++		} else {
++			first = e
++		}
++	}
++	if hint != "" {
++		if b, e := r.pack(hint, sum, want); e == nil {
++			return b, nil
++		} else {
++			first = e
++		}
++	}
++	// Prefer the already-open native indexes before probing other packs.
++	var cached []string
++	for _, l := range r.cache {
++		cached = append(cached, l.id)
++	}
++	for _, id := range cached {
++		if id == hint {
++			continue
++		}
++		if b, e := r.pack(id, sum, want); e == nil {
++			return b, nil
++		} else {
++			first = cmp.Or(first, e)
++		}
++	}
++	if e := r.src.at(filepath.Join("chunks", h[:2], h[2:4], h)); e != nil {
++		if e.size < 0 || e.size > maxManifestBin || want >= 0 && e.size != want {
++			return nil, errors.New("protect: body receipt loose length")
++		}
++		b, err := r.src.bytes(e)
++		if err == nil && sha256.Sum256(b) != sum {
++			err = errors.New("protect: body receipt loose digest")
++		}
++		if err == nil {
++			return b, nil
++		}
++		first = cmp.Or(first, err)
++	}
++	for _, name := range slices.Sorted(maps.Keys(r.segments)) {
++		if b, e := r.segmentScan(name, r.segments[name], sum, want); e == nil {
++			return b, nil
++		} else {
++			first = cmp.Or(first, e)
++		}
++	}
++	for _, id := range r.ids {
++		if id == hint || slices.Contains(cached, id) {
++			continue
++		}
++		if b, e := r.pack(id, sum, want); e == nil {
++			return b, nil
++		} else {
++			first = cmp.Or(first, e)
++		}
++	}
++	return nil, fmt.Errorf("protect: selected body piece %s unavailable as ordinary protected CAS: %w", h, cmp.Or(first, os.ErrNotExist))
++}
++
++// A small sequential cache is useful only for a manifest with nearby repeats.
++func protBodyRepeatSample(refs []chunkRef) bool {
++	for i, ref := range refs[:min(64, len(refs))] {
++		if ref.Length > 0 && ref.Length <= 128<<10 && protBodyNextRepeat(refs, i) >= 0 {
++			return true
++		}
++	}
++	return false
++}
++func protBodyNextRepeat(refs []chunkRef, i int) int {
++	for j := i + 1; j < min(i+9, len(refs)); j++ {
++		if refs[j] == refs[i] {
++			return j
++		}
++	}
++	return -1
++}
++
++type protBodyRepeatEntry struct {
++	at   int
++	data []byte
++}
++
++func (r *protBodyReader) write(rc protBodyReceipt, w io.Writer) error {
++	return r.writeRepeat(rc, w, !r.learn)
++}
++func (r *protBodyReader) writeRepeat(rc protBodyReceipt, w io.Writer, allowRepeat bool) error {
++	if err := rc.validate(); err != nil {
++		return err
++	}
++	if !rc.matches(r.src.g) {
++		return errors.New("protect: receipt generation is not the current intact protected cut")
++	}
++	sum, err := decodeHexSHA256(rc.ManifestSHA)
++	if err != nil {
++		return err
++	}
++	var raw []byte
++	if e := r.src.at("manifests/" + rc.Manifest + ".json"); e != nil {
++		if e.size < 0 || e.size > maxManifestBin {
++			return errors.New("protect: manifest too large")
++		}
++		raw, err = r.src.bytes(e)
++	} else {
++		raw, err = r.get(sum, -1)
++	}
++	if err != nil {
++		return err
++	}
++	if sha256.Sum256(raw) != sum {
++		return errors.New("protect: receipt manifest digest")
++	}
++	var m manifestV1
++	if isPagedManifest(raw) {
++		m, _, err = expandManifest(raw, true, true, nil, func(n *listRef) ([]byte, error) { return r.get(n.sum, -1) }, nil)
++	} else {
++		err = unmarshalManifest(raw, &m)
++	}
++	if err != nil {
++		return err
++	}
++	if m.ManifestUUID != rc.Manifest || m.TotalLength != rc.Size || m.ObjectSHA256 != rc.BodySHA {
++		return errors.New("protect: receipt body identity")
++	}
++	h := sha256.New()
++	w = io.MultiWriter(w, h)
++	n := int64(0)
++	repeat := allowRepeat && protBodyRepeatSample(m.Chunks)
++	// Retained decoded buffers are scoped to this exact authenticated manifest,
++	// exclusively for an expected next use no more than eight rows away.
++	var recent [8]protBodyRepeatEntry
++	retained := 0
++	for i, ref := range m.Chunks {
++		if ref.Length <= 0 || ref.Length > rc.Size-n {
++			return errors.New("protect: receipt body geometry")
++		}
++		id, err := decodeHexSHA256(ref.SHA256)
++		if err != nil {
++			return err
++		}
++		var b []byte
++		if repeat {
++			if err := r.ctx.Err(); err != nil {
++				return err
++			}
++			for j := range recent {
++				if recent[j].data != nil && recent[j].at == i {
++					b = recent[j].data
++					retained -= cap(b)
++					recent[j] = protBodyRepeatEntry{}
++					break
++				}
++			}
++		}
++		if b == nil {
++			b, err = r.get(id, ref.Length)
++			if err != nil {
++				return err
++			}
++		}
++		if int64(len(b)) != ref.Length {
++			return errors.New("protect: receipt chunk size")
++		}
++		if _, err = w.Write(b); err != nil {
++			return err
++		}
++		n += ref.Length
++		if repeat && cap(b) <= 128<<10 && retained+cap(b) <= 512<<10 {
++			if next := protBodyNextRepeat(m.Chunks, i); next >= 0 {
++				for j := range recent {
++					if recent[j].data == nil {
++						recent[j] = protBodyRepeatEntry{at: next, data: b}
++						retained += cap(b)
++						break
++					}
++				}
++			}
++		}
++	}
++	if n != rc.Size || hex.EncodeToString(h.Sum(nil)) != rc.BodySHA {
++		return errors.New("protect: receipt final body proof")
++	}
++	return r.ctx.Err()
++}
++
++// Caller holds the exclusive offline store lock. The actual body is read
++// from the independently protected copy before a receipt is issued. Bodies
++// stored only in a representation without ordinary CAS recovery are
++// declined rather than making a misleading recovery promise.
++func protectIssueBodyReceipt(ctx context.Context, s *Store, bucket, key string) (rc protBodyReceipt, err error) {
++	c, err := readProtectConfig(s.root)
++	if err != nil {
++		return rc, err
++	}
++	if c == nil || len(c.Domains) == 0 || !c.generations() {
++		return rc, errors.New("protect: body receipts require independent protected domains")
++	}
++	dirs := make([]string, 0, len(c.Domains))
++	for _, d := range c.Domains {
++		dirs = append(dirs, d.Path)
++	}
++	p, _, err := protRestorePlaces(dirs, c.Set)
++	if err != nil {
++		return rc, err
++	}
++	defer p.close()
++	src, err := openMendSource(p)
++	if err != nil {
++		return rc, err
++	}
++	defer src.r.close()
++	if src.g.StoreID != s.formatSnapshot().StoreID || src.g.Set != c.Set {
++		return rc, errors.New("protect: generation store identity")
++	}
++	ent, m, err := s.HeadObject(bucket, key)
++	if err != nil {
++		return rc, err
++	}
++	if ent.seq > src.g.JournalSeq {
++		return rc, errors.New("protect: object is newer than the protected cut")
++	}
++	rc = protBodyReceipt{Version: 1, Store: src.g.StoreID, Set: src.g.Set, Generation: src.g.Seq, GenerationSHA: src.g.Sum, JournalSeq: src.g.JournalSeq, Manifest: ent.manifestUUID, ManifestSHA: hex.EncodeToString(ent.manifestSHA256[:]), BodySHA: m.ObjectSHA256, Size: ent.size, Hints: map[string]string{}, SegmentHints: map[string]protBodySegmentHint{}}
++	// The live locator is only a starting hint; the protected layout is decisive.
++	st := s.packSnap()
++	hint := func(sum [32]byte, n int64) {
++		if len(rc.Hints)+len(rc.SegmentHints) >= protBodyHintLimit {
++			return
++		}
++		if loc, ok := packPrimary(s, st, nil, sum, n); ok && int(loc.pack) >= 0 && int(loc.pack) < len(st.packs) {
++			p := st.packs[loc.pack]
++			key := hex.EncodeToString(sum[:])
++			if isLowerHex(p.id, 64) {
++				rc.Hints[key] = p.id
++			} else if p.open && loc.codec == packCodecRaw {
++				name := filepath.Base(p.path)
++				if _, _, ok := parseSegName(name); ok {
++					rc.SegmentHints[key] = protBodySegmentHint{Name: name, Offset: int64(loc.off), Size: loc.logical}
++				}
++			}
++		}
++	}
++	hint(ent.manifestSHA256, -1)
++	for _, ref := range m.Chunks {
++		if sum, e := decodeHexSHA256(ref.SHA256); e == nil {
++			hint(sum, ref.Length)
++		}
++	}
++	r, err := newProtBodyReader(ctx, p, src, rc.Hints, rc.SegmentHints, true)
++	if err != nil {
++		return rc, err
++	}
++	defer r.close()
++	if err = r.write(rc, io.Discard); err != nil {
++		return protBodyReceipt{}, err
++	}
++	return rc, nil
++}
++
++func protectExtractBody(ctx context.Context, domains []string, rc protBodyReceipt, dest string) error {
++	if err := rc.validate(); err != nil {
++		return err
++	}
++	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
++		return fmt.Errorf("protect: destination must not exist: %s", dest)
++	}
++	p, _, err := protRestorePlaces(domains, rc.Set)
++	if err != nil {
++		return err
++	}
++	defer p.close()
++	src, err := openMendSource(p)
++	if err != nil {
++		return err
++	}
++	defer src.r.close()
++	if !rc.matches(src.g) {
++		return errors.New("protect: receipt generation is not the current intact protected cut")
++	}
++	r, err := newProtBodyReader(ctx, p, src, rc.Hints, rc.SegmentHints, false)
++	if err != nil {
++		return err
++	}
++	defer r.close()
++	dir := filepath.Dir(dest)
++	f, err := os.CreateTemp(dir, ".zs-body-*")
++	if err != nil {
++		return err
++	}
++	tmp := f.Name()
++	defer os.Remove(tmp)
++	defer f.Close()
++	if err = r.write(rc, f); err != nil {
++		return err
++	}
++	if err = f.Sync(); err != nil {
++		return err
++	}
++	if err = f.Close(); err != nil {
++		return err
++	}
++	if err = ctx.Err(); err != nil {
++		return err
++	}
++	// Hard link is an atomic no-replace publication on the same filesystem.
++	// A filesystem without it refuses the operation, not a weaker overwrite.
++	if err = os.Link(tmp, dest); err != nil {
++		return err
++	}
++	// Both directory entries, publication and cleanup, precede the sync.
++	if err = os.Remove(tmp); err != nil {
++		return fmt.Errorf("protect: verified body published but staging cleanup failed: %w", err)
++	}
++	if err = syncDir(dir); err != nil {
++		return fmt.Errorf("protect: verified body published but directory sync failed: %w", err)
++	}
++	return nil
++}
++
++func runProtectBody(args []string, issue bool) {
++	flags := flag.NewFlagSet("protect body", flag.ExitOnError)
++	fail := func(e error) {
++		if e != nil {
++			log.Fatalf("zeros3: %v", e)
++		}
++	}
++	if issue {
++		root := flags.String("store", "", "offline store")
++		bucket := flags.String("bucket", "", "object bucket")
++		key := flags.String("key", "", "object key")
++		flags.Parse(args)
++		if *root == "" || *bucket == "" || flags.NArg() != 0 {
++			log.Fatal("protect receipt requires -store DIR -bucket NAME -key KEY")
++		}
++		lock, err := acquireStoreLock(*root, true)
++		fail(err)
++		defer lock.release()
++		s, err := openStore(*root, false, true)
++		fail(err)
++		r, err := protectIssueBodyReceipt(context.Background(), s, *bucket, *key)
++		fail(errors.Join(err, s.Close()))
++		enc := json.NewEncoder(os.Stdout)
++		enc.SetIndent("", "  ")
++		fail(enc.Encode(r))
++		return
++	}
++	var domains packIDList
++	flags.Var(&domains, "domain", "independent protected domain directory (repeatable)")
++	path := flags.String("receipt", "", "operator-held body receipt")
++	flags.Parse(args)
++	if *path == "" || len(domains) == 0 || flags.NArg() != 1 {
++		log.Fatal("protect extract requires -receipt FILE -domain DIR (repeated) DEST")
++	}
++	const maxReceipt = 16 << 20
++	b, err := readBoundedFile(*path, maxReceipt)
++	fail(err)
++	if len(b) > maxReceipt {
++		log.Fatal("protect: receipt too large")
++	}
++	var rc protBodyReceipt
++	fail(json.Unmarshal(b, &rc))
++	fail(protectExtractBody(context.Background(), domains, rc, flags.Arg(0)))
++}
++
+ func runProtectRestore(args []string) {
+ 	flags := flag.NewFlagSet("protect restore", flag.ExitOnError)
+ 	set := flags.String("set", "", "the store's set, when the domains serve several stores (the names are listed)")
