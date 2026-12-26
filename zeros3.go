@@ -222704,7 +222704,7 @@ func pqLeaf(e *tcFields, phys, conv int64, hasConv bool, logical *tcFields) *dsT
 		case !signed && width == 32:
 			return bad("uint32")
 		}
-		return &dsType{name: "int", rows: !signed}
+		return good("int")
 	case 2: // INT64
 		name := "timestamp"
 		switch {
@@ -224512,7 +224512,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 			t.schemas[f.pq.id], changed = true, changed || more
 		}
 		if slices.ContainsFunc(f.pq.cols, func(c pqStat) bool { return c.odd || c.typ.rows }) {
-			// By columns it fails on these encodings and on small unsigned numbers, and takes milliseconds for microseconds.
+			// By columns it fails on these encodings, and takes milliseconds for microseconds.
 			t.meta.Properties[dsVectorized] = "false"
 		}
 		for i := range t.parts { // a column that the file has as well
@@ -224718,6 +224718,13 @@ func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
 		fs, err := t.manifest(&small[i])
 		if err != nil {
 			return nil, err
+		}
+		if small[i].snap == id { // made a moment ago: no list has it
+			name, err := t.name(small[i].path)
+			if err != nil {
+				return nil, err
+			}
+			delete(t.fresh, name)
 		}
 		for _, f := range fs {
 			if f.snap != id { // of an earlier snapshot
