@@ -1,0 +1,34 @@
+// Multi-base archives carry the union needed by all explicitly named bases,
+// and omit only identical files common to every base. V1 remains unchanged.
+func (x *IcebergExport) hasBase()bool{return x.Base!=""||len(x.Bases)>0}
+func(x *IcebergExport) acceptsBase(state string)bool{
+    return state!=""&&(state==x.Base||slices.Contains(x.Bases,state))
+}
+func(x *IcebergExport) baseDescription()string{
+    if x.Base!=""{return x.Base};return strings.Join(x.Bases,", ")
+}
+func(x *IcebergExport) validBaseVersion()bool{
+    switch x.Version{
+    case bergVersion:return len(x.Bases)==0
+    case bergVersionMulti:
+        if x.Base!=""||len(x.Bases)<2{return false}
+        for i,v:=range x.Bases{
+            if _,e:=decodeHexSHA256(v);e!=nil||i>0&&x.Bases[i-1]>=v{return false}
+        }
+        return true
+    }
+    return false
+}
+// An index-only earlier export may serve as a base, but its declared state
+// must commit to the complete original non-hint/non-old file inventory.
+func bergBaseInventory(x *IcebergExport)(map[string]IcebergFile,error){
+    have:=make(map[string]IcebergFile,len(x.Files))
+    t:=&bergState{path:x.Metadata,files:make(map[string]*IcebergFile,len(x.Files))}
+    for i:=range x.Files{
+        f:=&x.Files[i]
+        if _,e:=decodeHexSHA256(f.SHA256);e!=nil||f.Size<0||t.files[f.Path]!=nil||f.Path==""{return nil,fmt.Errorf("%w: invalid base index file",errBergBase)}
+        t.files[f.Path]=f;have[f.Path]=*f
+    }
+    if t.files[x.Metadata]==nil||t.digest()!=x.State{return nil,fmt.Errorf("%w: base index state does not match its file inventory",errBergBase)}
+    return have,nil
+}

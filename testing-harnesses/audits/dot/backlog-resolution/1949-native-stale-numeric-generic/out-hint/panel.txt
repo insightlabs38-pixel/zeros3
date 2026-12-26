@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeStaleNumericGeneric1949
+=== RUN   TestBacklogNativeStaleNumericGeneric1949/bert.safetensors
+    regression_test.go:136: body=bert.safetensors prior=1299 fresh_generic=77175 fresh_numeric=81765 selected=77175 reason=plan only fresh_generic_index_gets=1
+=== RUN   TestBacklogNativeStaleNumericGeneric1949/t5.safetensors
+    regression_test.go:136: body=t5.safetensors prior=4211 fresh_generic=626976 fresh_numeric=704079 selected=626976 reason=plan only fresh_generic_index_gets=1
+=== RUN   TestBacklogNativeStaleNumericGeneric1949/deepseek-v3-797.safetensors
+    regression_test.go:136: body=deepseek-v3-797.safetensors prior=7563 fresh_generic=4257077 fresh_numeric=2740691 selected=2740691 reason=plan only (zn7) fresh_generic_index_gets=1
+--- PASS: TestBacklogNativeStaleNumericGeneric1949 (41.27s)
+    --- PASS: TestBacklogNativeStaleNumericGeneric1949/bert.safetensors (1.75s)
+    --- PASS: TestBacklogNativeStaleNumericGeneric1949/t5.safetensors (10.07s)
+    --- PASS: TestBacklogNativeStaleNumericGeneric1949/deepseek-v3-797.safetensors (29.45s)
+PASS
