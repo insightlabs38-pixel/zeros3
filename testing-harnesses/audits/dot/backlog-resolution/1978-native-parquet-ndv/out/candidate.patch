@@ -1,0 +1,778 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32603,6 +32603,7 @@
+ 	views         views     // read sessions (section 16zx2)
+ 	tables        tableWork // section 16zz2
+ 	facts         factsLog
++	ndvMu         sync.Mutex
+ 	selOnce       sync.Once
+ 	selSem        chan struct{}
+ }
+@@ -157437,6 +157438,7 @@
+ 	'R': "1df080f76945d3e838c199a95ac72e717ed392fb911712a58750ff5b78841c62",
+ 	'S': "06c1e13106ae2bc93441e284efdf999be982356cf119744f87046ee7765d9ff1",
+ 	'Z': "",
++	'n': "",
+ }
+ 
+ // END rgProducerSums
+@@ -157445,7 +157447,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "d19aed34950a98ab5ae335da09750c235f2791daf087f54bb33e0aaef440cbf5"
+ 
+ // END rgProducerSource
+ 
+@@ -222038,11 +222040,750 @@
+ 	return total, put(meta)
+ }
+ 
++func ndvMixNative(h uint64) uint64 {
++	h ^= h >> 33
++	h *= 0xff51afd7ed558ccd
++	h ^= h >> 33
++	h *= 0xc4ceb9fe1a85ec53
++	h ^= h >> 33
++	return h
++}
++func ndvHashNative(b []byte, seed uint64) uint64 {
++	const c1 uint64 = 0x87c37b91114253d5
++	const c2 uint64 = 0x4cf5ad432745937f
++	h1, h2 := seed, seed
++	n := uint64(len(b))
++	for len(b) >= 16 {
++		k1 := binary.LittleEndian.Uint64(b)
++		k2 := binary.LittleEndian.Uint64(b[8:])
++		b = b[16:]
++		k1 *= c1
++		k1 = bits.RotateLeft64(k1, 31)
++		k1 *= c2
++		h1 ^= k1
++		h1 = bits.RotateLeft64(h1, 27)
++		h1 += h2
++		h1 = h1*5 + 0x52dce729
++		k2 *= c2
++		k2 = bits.RotateLeft64(k2, 33)
++		k2 *= c1
++		h2 ^= k2
++		h2 = bits.RotateLeft64(h2, 31)
++		h2 += h1
++		h2 = h2*5 + 0x38495ab5
++	}
++	var k1, k2 uint64
++	for i, x := range b {
++		if i < 8 {
++			k1 |= uint64(x) << uint(8*i)
++		} else {
++			k2 |= uint64(x) << uint(8*(i-8))
++		}
++	}
++	if len(b) > 8 {
++		k2 *= c2
++		k2 = bits.RotateLeft64(k2, 33)
++		k2 *= c1
++		h2 ^= k2
++	}
++	if len(b) > 0 {
++		k1 *= c1
++		k1 = bits.RotateLeft64(k1, 31)
++		k1 *= c2
++		h1 ^= k1
++	}
++	h1 ^= n
++	h2 ^= n
++	h1 += h2
++	h2 += h1
++	h1 = ndvMixNative(h1)
++	h2 = ndvMixNative(h2)
++	return h1 + h2
++}
++
++type ndvHeapNative []uint64
++
++func (h ndvHeapNative) Len() int           { return len(h) }
++func (h ndvHeapNative) Less(i, j int) bool { return h[i] > h[j] }
++func (h ndvHeapNative) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
++func (h *ndvHeapNative) Push(x any)        { *h = append(*h, x.(uint64)) }
++func (h *ndvHeapNative) Pop() any          { a := *h; x := a[len(a)-1]; *h = a[:len(a)-1]; return x }
++
++const ndvMaxThetaNative = uint64(math.MaxInt64)
++
++type ndvSketchNative struct {
++	k     int
++	theta uint64
++	empty bool
++	h     ndvHeapNative
++	seen  map[uint64]bool
++}
++
++func newNDVNative(k int) *ndvSketchNative {
++	return &ndvSketchNative{k: k, theta: ndvMaxThetaNative, empty: true, seen: make(map[uint64]bool)}
++}
++func (s *ndvSketchNative) addHash(h uint64) {
++	s.empty = false
++	if h == 0 || h >= s.theta || s.seen[h] {
++		return
++	}
++	if len(s.h) < s.k {
++		heap.Push(&s.h, h)
++		s.seen[h] = true
++		return
++	}
++	if h >= s.h[0] {
++		s.theta = h
++		return
++	}
++	old := s.h[0]
++	delete(s.seen, old)
++	s.theta = old
++	s.h[0] = h
++	s.seen[h] = true
++	heap.Fix(&s.h, 0)
++}
++func (s *ndvSketchNative) add(b []byte) {
++	if len(b) > 0 {
++		s.addHash(ndvHashNative(b, 9001) >> 1)
++	}
++}
++func (s *ndvSketchNative) merge(v *ndvSketchNative) {
++	if v.empty {
++		return
++	}
++	s.empty = false
++	if v.theta < s.theta {
++		s.theta = v.theta
++		for len(s.h) > 0 && s.h[0] >= s.theta {
++			delete(s.seen, heap.Pop(&s.h).(uint64))
++		}
++	}
++	for _, h := range v.h {
++		s.addHash(h)
++	}
++}
++func (s *ndvSketchNative) entries() []uint64 {
++	a := slices.Clone([]uint64(s.h))
++	slices.Sort(a)
++	return a
++}
++func (s *ndvSketchNative) estimate() float64 {
++	if s.empty {
++		return 0
++	}
++	return float64(len(s.h)) * float64(ndvMaxThetaNative) / float64(s.theta)
++}
++func (s *ndvSketchNative) encode() []byte {
++	pre := 2
++	flag := byte(0x1a)
++	if s.empty {
++		pre = 1
++		flag |= 4
++	} else if s.theta != ndvMaxThetaNative {
++		pre = 3
++	} else if len(s.h) == 1 {
++		pre = 1
++	}
++	b := make([]byte, 8*pre+8*len(s.h))
++	b[0] = byte(pre)
++	b[1] = 3
++	b[2] = 3
++	b[5] = flag
++	binary.LittleEndian.PutUint16(b[6:], 0x93cc)
++	if pre >= 2 {
++		binary.LittleEndian.PutUint32(b[8:], uint32(len(s.h)))
++	}
++	if pre == 3 {
++		binary.LittleEndian.PutUint64(b[16:], s.theta)
++	}
++	for i, h := range s.entries() {
++		binary.LittleEndian.PutUint64(b[8*(pre+i):], h)
++	}
++	return b
++}
++func parseNDVNative(b []byte, k int) (*ndvSketchNative, error) {
++	bad := func() (*ndvSketchNative, error) {
++		return nil, fmt.Errorf("unsupported compact v3 ordered little-endian geometry")
++	}
++	if len(b) < 8 || b[1] != 3 || b[2] != 3 || b[3] != 0 || b[4] != 0 || binary.LittleEndian.Uint16(b[6:]) != 0x93cc || b[5]&^byte(4) != 0x1a {
++		return bad()
++	}
++	s := newNDVNative(k)
++	pre := int(b[0])
++	count := 0
++	switch pre {
++	case 1:
++		if b[5]&4 != 0 {
++			if len(b) != 8 {
++				return bad()
++			}
++			return s, nil
++		}
++		count = 1
++	case 2, 3:
++		if len(b) < 8*pre || b[5]&4 != 0 {
++			return bad()
++		}
++		count = int(binary.LittleEndian.Uint32(b[8:]))
++		if pre == 3 {
++			s.theta = binary.LittleEndian.Uint64(b[16:])
++			if s.theta == 0 || s.theta >= ndvMaxThetaNative {
++				return bad()
++			}
++		} else if count < 2 {
++			return bad()
++		}
++	default:
++		return bad()
++	}
++	if count > (len(b)-8*pre)/8 || len(b) != 8*(pre+count) {
++		return bad()
++	}
++	s.empty = false
++	var prev uint64
++	for i := 0; i < count; i++ {
++		h := binary.LittleEndian.Uint64(b[8*(pre+i):])
++		if h <= prev || h >= s.theta {
++			return bad()
++		}
++		prev = h
++		s.addHash(h)
++	}
++	return s, nil
++}
++
++type ndvReceiptNative struct{ rows, nulls, empty, hashes, dictEntries, dictValues, bytes int64 }
++type ndvReaderNative struct {
++	r io.ReaderAt
++	n int64
++}
++
++func (r *ndvReaderNative) ReadAt(b []byte, o int64) (int, error) {
++	n, e := r.r.ReadAt(b, o)
++	r.n += int64(n)
++	return n, e
++}
++func ndvSelectedNative(r io.ReaderAt, size int64, field, kind string, id int64, k int) (*ndvSketchNative, ndvReceiptNative, error) {
++	var m ndvReceiptNative
++	rr := &ndvReaderNative{r: r}
++	f, e := repPQOpen(rr, size, repStructuredParquetLimits())
++	if e != nil {
++		return nil, m, e
++	}
++	if id >= 0 {
++		var e error
++		field, e = ndvNativeFieldByID(f, id)
++		if e != nil {
++			return nil, m, e
++		}
++	}
++	col := -1
++	for i, c := range f.Columns {
++		if slices.Equal(c.Path, strings.Split(field, ".")) {
++			if col >= 0 {
++				return nil, m, fmt.Errorf("ambiguous field")
++			}
++			col = i
++		}
++	}
++	if col < 0 {
++		return nil, m, fmt.Errorf("missing field")
++	}
++	c := f.Columns[col]
++	if c.MaxRep != 0 {
++		return nil, m, fmt.Errorf("repeated NDV leaf not covered")
++	}
++	fixedWidth := 0
++	if q, ok := strings.CutPrefix(kind, "fixed:"); ok {
++		fixedWidth, _ = strconv.Atoi(q)
++		kind = "fixed"
++	}
++	switch kind {
++	case "binary":
++		if c.Phys != repPQTByteArr || c.Logical != "" || c.Converted != -1 {
++			return nil, m, fmt.Errorf("binary type mismatch")
++		}
++	case "string":
++		if c.Phys != repPQTByteArr || !(c.Logical == "STRING" || c.Converted == 0) {
++			return nil, m, fmt.Errorf("string type mismatch")
++		}
++	case "long":
++		if c.Phys != repPQTInt64 || c.Logical != "" || c.Converted != -1 {
++			return nil, m, fmt.Errorf("long type mismatch")
++		}
++	case "int":
++		if c.Phys != repPQTInt32 || c.Logical != "" || c.Converted != -1 {
++			return nil, m, fmt.Errorf("int type mismatch")
++		}
++	case "fixed":
++		if c.Phys != repPQTFixedLen || c.TypeLen != fixedWidth || fixedWidth < 1 || c.Logical != "" || c.Converted != -1 {
++			return nil, m, fmt.Errorf("fixed type mismatch")
++		}
++	default:
++		return nil, m, fmt.Errorf("unsupported explicit type")
++	}
++	s := newNDVNative(k)
++	spec := repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}
++	payloadValue := func(v []byte) ([]byte, error) {
++		if c.Phys == repPQTByteArr {
++			if len(v) < 4 || int64(binary.LittleEndian.Uint32(v)) != int64(len(v)-4) {
++				return nil, errPQDamaged
++			}
++			if kind == "string" && !utf8.Valid(v[4:]) {
++				return nil, fmt.Errorf("invalid UTF-8 string")
++			}
++			return v[4:], nil
++		}
++		return v, nil
++	}
++	for _, rg := range f.RowGroups {
++		if col >= len(rg.Chunks) {
++			return nil, m, errPQDamaged
++		}
++		chunk := &rg.Chunks[col]
++		if chunk.NumValues != rg.NumRows {
++			return nil, m, errPQDamaged
++		}
++		var dict *repPQdict
++		var seen []bool
++		var empties []bool
++		var rows int64
++		pages := 0
++		e = f.Pages(rr, chunk, func(p *repPQPage, _ []byte) error {
++			payload, e := repPQReadPayload(rr, p)
++			if e != nil {
++				return e
++			}
++			if p.HasCRC && crc32.ChecksumIEEE(payload) != uint32(p.CRC) {
++				return errPQDamaged
++			}
++			if p.Type == repPQPageIndex {
++				return nil
++			}
++			var lv []byte
++			body := payload
++			switch p.Type {
++			case repPQPageDict:
++				if pages != 0 || dict != nil || p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
++					return errPQDamaged
++				}
++				b, e := pqPlain(int64(chunk.Codec), payload, int(p.Uncomp), nil)
++				if e != nil {
++					return e
++				}
++				v, n, e := repPQdecodePlain(spec, b, int(p.NumValues), f.lim)
++				if e != nil || n != len(b) {
++					return errPQDamaged
++				}
++				dict = repPQnewDict(v)
++				m.dictEntries += int64(v.n)
++				seen = make([]bool, v.n)
++				empties = make([]bool, v.n)
++				pages++
++				return nil
++			case repPQPageDataV2:
++				n := int64(p.DefLen)
++				empty := p.NumValues == 0 && p.NumRows == 0 && p.NumNulls == 0
++				if p.RepLen != 0 || n < 0 || n > int64(len(payload)) || n > int64(p.Uncomp) || (!empty && (spec.MaxDef == 0) != (n == 0)) || empty && n != 0 {
++					return errPQDamaged
++				}
++				lv, body = payload[:n], payload[n:]
++				if p.IsComp {
++					body, e = pqPlain(int64(chunk.Codec), body, int(int64(p.Uncomp)-n), nil)
++					if e != nil {
++						return e
++					}
++				}
++				if int64(len(body))+n != int64(p.Uncomp) {
++					return errPQDamaged
++				}
++			case repPQPageData:
++				if spec.MaxDef > 0 && p.DefEnc != repPQEncRLE {
++					return errPQDamaged
++				}
++				plain, e := pqPlain(int64(chunk.Codec), payload, int(p.Uncomp), nil)
++				if e != nil {
++					return e
++				}
++				lv, body, e = repPQsplitV1(spec, plain)
++				if e != nil {
++					return e
++				}
++			default:
++				return errPQDamaged
++			}
++			pages++
++			n := int(p.NumValues)
++			if n < 0 || n > repPQMaxPageValues {
++				return errPQDamaged
++			}
++			present := n
++			if repPQdictEnc(p.Enc) {
++				if dict == nil || len(body) < 1 {
++					return errPQDamaged
++				}
++				if spec.MaxDef > 0 {
++					hb := lv
++					if p.Type == repPQPageData {
++						if len(hb) < 4 {
++							return errPQDamaged
++						}
++						hb = hb[4:]
++					}
++					defs, _, _, used, e := repPQhybridDecode(hb, spec.levelBW(), n)
++					if e != nil || used != len(hb) {
++						return errPQDamaged
++					}
++					present = 0
++					for _, v := range defs {
++						if int(v) > spec.MaxDef {
++							return errPQDamaged
++						}
++						if int(v) == spec.MaxDef {
++							present++
++						}
++					}
++				}
++				ix, _, _, used, e := repPQhybridDecode(body[1:], int(body[0]), present)
++				if e != nil || used+1 != len(body) {
++					return errPQDamaged
++				}
++				m.dictValues += int64(present)
++				for _, i := range ix {
++					if uint64(i) >= uint64(len(seen)) {
++						return errPQDamaged
++					}
++					if !seen[i] {
++						v, e := payloadValue(dict.vals.at(int(i)))
++						if e != nil {
++							return e
++						}
++						seen[i] = true
++						empties[i] = len(v) == 0
++						if len(v) > 0 {
++							s.add(v)
++							m.hashes++
++						}
++					}
++					if empties[i] {
++						m.empty++
++					}
++				}
++			} else {
++				if !repPQencodingSupported(spec, p.Enc) {
++					return fmt.Errorf("selected encoding unsupported")
++				}
++				pc, _, e := repPQdecodePage(p, spec, dict, lv, body, f.lim)
++				if e != nil {
++					return e
++				}
++				present = pc.present
++				if repPQdictEnc(p.Enc) {
++					m.dictValues += int64(present)
++				}
++				for i := 0; i < pc.vals.n; i++ {
++					v, e := payloadValue(pc.vals.at(i))
++					if e != nil {
++						return e
++					}
++					if len(v) == 0 {
++						m.empty++
++					} else {
++						s.add(v)
++						m.hashes++
++					}
++				}
++			}
++			if p.Type == repPQPageDataV2 && (n-present != int(p.NumNulls) || n != int(p.NumRows)) {
++				return errPQDamaged
++			}
++			rows += int64(n)
++			m.nulls += int64(n - present)
++			return nil
++		})
++		if e != nil {
++			return nil, m, e
++		}
++		if rows != rg.NumRows {
++			return nil, m, errPQDamaged
++		}
++		m.rows += rows
++	}
++	if m.rows != f.NumRows {
++		return nil, m, errPQDamaged
++	}
++	m.bytes = rr.n
++	return s, m, nil
++}
++
++// Field IDs come from the actual compact-Thrift SchemaElement field_id, not column position.
++func ndvNativeFieldByID(f *repPQFile, id int64) (string, error) {
++	rd := &tcReader{b: f.Raw}
++	m := rd.fields(0)
++	schema, ok := m.list(2)
++	if rd.err != nil || !ok || len(schema) < 2 {
++		return "", errPQDamaged
++	}
++	at := 1
++	found := ""
++	visits := 0
++	var walk func([]string) error
++	walk = func(prefix []string) error {
++		if at >= len(schema) || len(prefix) > 100 {
++			return errPQDamaged
++		}
++		x := schema[at]
++		at++
++		name, yes := tcGet[[]byte](x, 4)
++		if !yes || len(name) == 0 || bytes.Contains(name, []byte(".")) {
++			return fmt.Errorf("NDV field name cannot be unambiguously addressed")
++		}
++		p := append(slices.Clone(prefix), string(name))
++		n, _ := tcGet[int64](x, 5)
++		if v, yes := tcGet[int64](x, 9); yes && v == id {
++			visits++
++			if n != 0 {
++				return fmt.Errorf("NDV field ID is not a leaf")
++			}
++			found = strings.Join(p, ".")
++		}
++		if n < 0 || n > int64(len(schema)-at) {
++			return errPQDamaged
++		}
++		for ; n > 0; n-- {
++			if e := walk(p); e != nil {
++				return e
++			}
++		}
++		return nil
++	}
++	for at < len(schema) {
++		if e := walk(nil); e != nil {
++			return "", e
++		}
++	}
++	if visits != 1 {
++		return "", fmt.Errorf("NDV field ID missing or ambiguous")
++	}
++	return found, nil
++}
++
++type ndvNativeContextReader struct {
++	ctx context.Context
++	r   io.ReaderAt
++}
++
++func (r ndvNativeContextReader) ReadAt(b []byte, o int64) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return r.r.ReadAt(b, o)
++}
++
++type ParquetNDVFile struct {
++	Path               string `json:"path"`
++	Rows, Nulls, Empty int64
++	Retained           int     `json:"retained"`
++	Estimate           float64 `json:"estimate"`
++	CacheHit           bool    `json:"cache_hit"`
++	ReadBytes          int64   `json:"read_bytes"`
++	HashUpdates        int64   `json:"hash_updates"`
++}
++type ParquetNDVResult struct {
++	Generation         uint64 `json:"generation"`
++	Commitment         string `json:"commitment"`
++	Field              string `json:"field,omitempty"`
++	FieldID            *int64 `json:"field_id,omitempty"`
++	Type               string `json:"type"`
++	LgK                int    `json:"lg_k"`
++	Rows, Nulls, Empty int64
++	Retained           int              `json:"retained"`
++	Theta              uint64           `json:"theta"`
++	Estimate           float64          `json:"estimate"`
++	Sampled            bool             `json:"sampled"`
++	CompactV3          string           `json:"compact_v3_base64"`
++	CacheHits          int              `json:"cache_hits"`
++	ReadBytes          int64            `json:"read_bytes"`
++	Files              []ParquetNDVFile `json:"files"`
++}
++
++func ndvNativeKey(c *rgPlanCache, f *FileTreeFileReader, field, kind string, id int64, lg int) ([32]byte, bool) {
++	var k [32]byte
++	ext, e := f.r.st.view.extents(f.Info.Ino, 0, f.Info.Size)
++	if e != nil {
++		return k, false
++	}
++	h := sha256.New()
++	fmt.Fprintf(h, "zeros3 parquet bottom-k ndv v1\n%d %q %q %d %d\n", f.Info.Size, field, kind, id, lg)
++	for _, x := range ext {
++		var sum [32]byte
++		switch x.flags {
++		case ftChunk, ftChunkOp:
++			sum = x.sum
++		case ftInline:
++			sum = sha256.Sum256(x.data)
++		default:
++			return k, false
++		}
++		fmt.Fprintf(h, "%d %d %d %d %d %x\n", x.start(), x.n, x.off, x.clen, x.flags, sum)
++	}
++	return c.key('n', h.Sum(nil)), true
++}
++func ndvNativeCached(b []byte, k int) (*ndvSketchNative, ndvReceiptNative, bool) {
++	var m ndvReceiptNative
++	if len(b) < 24 {
++		return nil, m, false
++	}
++	n, v, z := binary.LittleEndian.Uint64(b), binary.LittleEndian.Uint64(b[8:]), binary.LittleEndian.Uint64(b[16:])
++	if n > math.MaxInt64 || v > n || z > n-v {
++		return nil, m, false
++	}
++	m.rows, m.nulls, m.empty = int64(n), int64(v), int64(z)
++	s, e := parseNDVNative(b[24:], k)
++	if e != nil || len(s.h) > k || uint64(len(s.h)) > n-v-z || s.empty != (n-v-z == 0) {
++		return nil, m, false
++	}
++	return s, m, true
++}
++func ndvNativeCacheBytes(s *ndvSketchNative, m ndvReceiptNative) []byte {
++	b := binary.LittleEndian.AppendUint64(nil, uint64(m.rows))
++	b = binary.LittleEndian.AppendUint64(b, uint64(m.nulls))
++	b = binary.LittleEndian.AppendUint64(b, uint64(m.empty))
++	return append(b, s.encode()...)
++}
++
++// ParquetNDV computes a mergeable raw-byte bottom-k estimate for one flat typed
++// leaf in each pinned file. This is compact Theta v3, not an Iceberg Alpha writer.
++func (s *Store) ParquetNDV(ctx context.Context, tree string, gen uint64, files []string, field, kind string, id int64, lg int) (ParquetNDVResult, error) {
++	var res ParquetNDVResult
++	if len(files) == 0 || id < -1 || id >= 0 && field != "" || id == -1 && field == "" || lg < 5 || lg > 20 {
++		return res, fmt.Errorf("NDV requires files, exactly one named/ID leaf, and lg-k 5..20 (bounded sketch state)")
++	}
++	switch kind {
++	case "binary", "string", "int", "long":
++	default:
++		q, ok := strings.CutPrefix(kind, "fixed:")
++		w, e := strconv.Atoi(q)
++		if !ok || e != nil || w < 1 {
++			return res, fmt.Errorf("NDV explicit logical type required (fixed:N)")
++		}
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return res, e
++	}
++	defer r.Close()
++	res.Generation = r.root.Gen
++	res.Commitment = hex.EncodeToString(r.root.commit[:])
++	res.Field, res.Type, res.LgK = field, kind, lg
++	if id >= 0 {
++		res.FieldID = &id
++	}
++	k := 1 << lg
++	whole := newNDVNative(k)
++	seen := map[string]bool{}
++	var cache *rgPlanCache
++	if !s.sharedOpen {
++		s.ndvMu.Lock()
++		defer s.ndvMu.Unlock()
++		if cache = s.newPlanCache(OptimizePolicy{}); cache != nil {
++			cache.dir = filepath.Join(s.root, rgPlanCacheDir, "ndv")
++			cache.budget = min(cache.budget, factsLogMax)
++			if os.MkdirAll(cache.dir, 0755) != nil {
++				cache = nil
++			}
++		}
++		if cache != nil {
++			defer cache.finish(false)
++		}
++	}
++	for _, p := range files {
++		if e := ctx.Err(); e != nil {
++			return res, e
++		}
++		if p == "" || p != path.Clean(p) || strings.HasPrefix(p, "/") || strings.HasPrefix(p, "../") || p == ".." || seen[p] {
++			return res, fmt.Errorf("NDV duplicate or noncanonical file")
++		}
++		seen[p] = true
++		f, e := r.Open(p)
++		if e != nil {
++			return res, e
++		}
++		var v *ndvSketchNative
++		var m ndvReceiptNative
++		var key [32]byte
++		var named, hit bool
++		if cache != nil {
++			key, named = ndvNativeKey(cache, f, field, kind, id, lg)
++			if named {
++				v, m, hit = ndvNativeCached(cache.get('n', key), k)
++			}
++		}
++		if !hit {
++			v, m, e = ndvSelectedNative(ndvNativeContextReader{ctx, f}, f.Info.Size, field, kind, id, k)
++			if e != nil {
++				return res, fmt.Errorf("NDV %s: %w", p, e)
++			}
++			if cache != nil && named {
++				cache.put('n', key, ndvNativeCacheBytes(v, m))
++			}
++		} else {
++			res.CacheHits++
++		}
++		if m.rows > math.MaxInt64-res.Rows || m.nulls > math.MaxInt64-res.Nulls || m.empty > math.MaxInt64-res.Empty || m.bytes > math.MaxInt64-res.ReadBytes {
++			return res, fmt.Errorf("NDV count overflow")
++		}
++		res.Rows += m.rows
++		res.Nulls += m.nulls
++		res.Empty += m.empty
++		res.ReadBytes += m.bytes
++		whole.merge(v)
++		res.Files = append(res.Files, ParquetNDVFile{Path: p, Rows: m.rows, Nulls: m.nulls, Empty: m.empty, Retained: len(v.h), Estimate: v.estimate(), CacheHit: hit, ReadBytes: m.bytes, HashUpdates: m.hashes})
++	}
++	res.Retained, res.Theta, res.Estimate, res.Sampled = len(whole.h), whole.theta, whole.estimate(), whole.theta != ndvMaxThetaNative
++	res.CompactV3 = base64.StdEncoding.EncodeToString(whole.encode())
++	return res, nil
++}
++func runDatasetNDV(args []string) {
++	f := flag.NewFlagSet("dataset ndv", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned tree generation")
++	field := f.String("field", "", "leaf name/path")
++	id := f.Int64("field-id", -1, "stable Parquet field ID")
++	kind := f.String("type", "", "binary|string|int|long|fixed:N")
++	lg := f.Int("lg-k", 12, "log2 retained samples")
++	f.Parse(args)
++	if f.NArg() < 2 {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset ndv -store DIR [-generation N] (-field PATH|-field-id N) -type TYPE [-lg-k N] TREE FILE...")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset ndv:", e)
++			os.Exit(1)
++		}
++	}
++	_, e := os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	x, e := s.ParquetNDV(context.Background(), f.Arg(0), *gen, f.Args()[1:], *field, *kind, *id, *lg)
++	fail(e)
++	volPrint(x)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && args[0] == "ndv" {
++		runDatasetNDV(args[1:])
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset ndv -store DIR [-generation N] (-field PATH|-field-id N) -type TYPE [-lg-k N] TREE FILE...
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)

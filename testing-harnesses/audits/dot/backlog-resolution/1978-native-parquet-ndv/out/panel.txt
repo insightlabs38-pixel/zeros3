@@ -1,0 +1,36 @@
+=== RUN   TestBacklogNativeParquetNDV1978
+    regression_test.go:131: actual native stable-edit-snappy-dict0/line rows=5578 ndv=3071.65 read=93802 warm=0
+    regression_test.go:131: actual native stable-edit-snappy-dict0/size rows=5578 ndv=84.00 read=15713 warm=0
+    regression_test.go:131: actual native stable-edit-snappy-dict1/line rows=5578 ndv=3071.65 read=87959 warm=0
+    regression_test.go:131: actual native stable-edit-snappy-dict1/size rows=5578 ndv=84.00 read=12925 warm=0
+    regression_test.go:131: actual native stable-edit-zstd-dict0/line rows=5578 ndv=3071.65 read=74100 warm=0
+    regression_test.go:131: actual native stable-edit-zstd-dict0/size rows=5578 ndv=84.00 read=11025 warm=0
+    regression_test.go:131: actual native stable-edit-zstd-dict1/line rows=5578 ndv=3071.65 read=70584 warm=0
+    regression_test.go:131: actual native stable-edit-zstd-dict1/size rows=5578 ndv=84.00 read=12028 warm=0
+    regression_test.go:131: actual native stable-edit-gzip-dict0/line rows=5578 ndv=3071.65 read=66832 warm=0
+    regression_test.go:131: actual native stable-edit-gzip-dict0/size rows=5578 ndv=84.00 read=10854 warm=0
+    regression_test.go:131: actual native stable-edit-gzip-dict1/line rows=5578 ndv=3071.65 read=63902 warm=0
+    regression_test.go:131: actual native stable-edit-gzip-dict1/size rows=5578 ndv=84.00 read=12023 warm=0
+    regression_test.go:131: actual native actual-major-snappy-dict0/line rows=12569 ndv=11379.47 read=387488 warm=0
+    regression_test.go:131: actual native actual-major-snappy-dict0/size rows=12569 ndv=88.00 read=19277 warm=0
+    regression_test.go:131: actual native actual-major-snappy-dict1/line rows=12569 ndv=11379.47 read=385713 warm=0
+    regression_test.go:131: actual native actual-major-snappy-dict1/size rows=12569 ndv=88.00 read=15697 warm=0
+    regression_test.go:131: actual native actual-major-zstd-dict0/line rows=12569 ndv=11379.47 read=263217 warm=0
+    regression_test.go:131: actual native actual-major-zstd-dict0/size rows=12569 ndv=88.00 read=12728 warm=0
+    regression_test.go:131: actual native actual-major-zstd-dict1/line rows=12569 ndv=11379.47 read=269623 warm=0
+    regression_test.go:131: actual native actual-major-zstd-dict1/size rows=12569 ndv=88.00 read=14404 warm=0
+    regression_test.go:131: actual native actual-major-gzip-dict0/line rows=12569 ndv=11379.47 read=267232 warm=0
+    regression_test.go:131: actual native actual-major-gzip-dict0/size rows=12569 ndv=88.00 read=12567 warm=0
+    regression_test.go:131: actual native actual-major-gzip-dict1/line rows=12569 ndv=11379.47 read=264263 warm=0
+    regression_test.go:131: actual native actual-major-gzip-dict1/size rows=12569 ndv=88.00 read=14604 warm=0
+    regression_test.go:131: actual native fixed16-dict0/value rows=4574 ndv=4757.01 read=76541 warm=0
+    regression_test.go:131: actual native fixed16-dict1/value rows=4574 ndv=4757.01 read=84893 warm=0
+    regression_test.go:131: actual native unused-dictionary/value rows=4096 ndv=2.00 read=2065 warm=0
+    regression_test.go:131: actual native stable/size rows=3374 ndv=78.00 read=8554 warm=0
+    regression_test.go:131: actual native renamed/size_v2 rows=3374 ndv=78.00 read=8569 warm=0
+    regression_test.go:131: actual native edit/size rows=3374 ndv=79.00 read=8578 warm=0
+    regression_test.go:131: actual native long/longval rows=3374 ndv=78.00 read=10033 warm=0
+    regression_test.go:131: actual native utf8/txt rows=3374 ndv=78.00 read=9199 warm=0
+    regression_test.go:195: exact 32 selected cells, 12-file union, generation change, reopen
+--- PASS: TestBacklogNativeParquetNDV1978 (1.18s)
+PASS

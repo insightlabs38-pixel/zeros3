@@ -1,0 +1,8 @@
+actual-major-old-2.2-16384-rev0 123 1337300 5401
+actual-major-old-2.2-131072-rev0 71 1335188 3229
+actual-major-old-2.2-16384-rev1 123 1337300 5401
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1980/geometry.py", line 20, in <module>
+    assert magic==b'LANC' and maj==2 and a<=c<=g<=len(b)-40 and c+16*nc<=g and g+16*ng<=len(b)-40
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

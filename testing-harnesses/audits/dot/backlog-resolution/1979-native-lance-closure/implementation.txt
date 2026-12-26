@@ -1,0 +1,119 @@
+type lanceWireNativeValue struct{wire byte;u uint64;b []byte}
+type lanceWireNative map[uint64][]lanceWireNativeValue
+func lanceWireNativeParse(b []byte)(lanceWireNative,error){
+ m:=lanceWireNative{}
+ for len(b)>0{
+  k,n:=binary.Uvarint(b);if n<=0||k>>3==0||k>>3>0x1fffffff{return nil,fmt.Errorf("Lance protobuf key")};b=b[n:];f,w:=k>>3,byte(k&7);v:=lanceWireNativeValue{wire:w}
+  switch w{
+  case 0:u,n:=binary.Uvarint(b);if n<=0{return nil,fmt.Errorf("Lance protobuf integer")};v.u=u;b=b[n:]
+  case 2:l,n:=binary.Uvarint(b);if n<=0||l>uint64(len(b)-n){return nil,fmt.Errorf("Lance protobuf length")};b=b[n:];v.b=b[:int(l)];b=b[int(l):]
+  case 1,5:l:=8;if w==5{l=4};if len(b)<l{return nil,io.ErrUnexpectedEOF};v.b=b[:l];b=b[l:]
+  default:return nil,fmt.Errorf("Lance unsupported protobuf wire")
+  };m[f]=append(m[f],v)
+ };return m,nil
+}
+func(m lanceWireNative) one(f uint64,w byte)(lanceWireNativeValue,bool,error){x:=m[f];if len(x)==0{return lanceWireNativeValue{},false,nil};if len(x)!=1||x[0].wire!=w{return lanceWireNativeValue{},false,fmt.Errorf("Lance duplicate/wrong wire field %d",f)};return x[0],true,nil}
+func(m lanceWireNative) u(f uint64)(uint64,error){v,_,e:=m.one(f,0);return v.u,e}
+func(m lanceWireNative) str(f uint64)(string,error){v,_,e:=m.one(f,2);if e!=nil{return "",e};if !utf8.Valid(v.b){return "",fmt.Errorf("Lance invalid UTF8")};return string(v.b),nil}
+func(m lanceWireNative) body(f uint64)([]byte,bool,error){v,ok,e:=m.one(f,2);return v.b,ok,e}
+func(m lanceWireNative) msg(f uint64)(lanceWireNative,bool,error){b,ok,e:=m.body(f);if e!=nil||!ok{return nil,ok,e};x,e:=lanceWireNativeParse(b);return x,true,e}
+func(m lanceWireNative) each(f uint64,fn func(lanceWireNative)error)error{for _,x:=range m[f]{if x.wire!=2{return fmt.Errorf("Lance protobuf message")};v,e:=lanceWireNativeParse(x.b);if e!=nil{return e};if e=fn(v);e!=nil{return e}};return nil}
+func lanceNativePath(p string)bool{return p!=""&&p==path.Clean(p)&&p!="."&&p!=".."&&!strings.HasPrefix(p,"/")&&!strings.HasPrefix(p,"../")&&!strings.Contains(p,"://")&&!strings.ContainsRune(p,0)}
+type lanceNativeSource struct{r *FileTreeReader;prefix string;ctx context.Context}
+func(s lanceNativeSource) name(p string)string{if s.prefix==""{return p};return path.Join(s.prefix,p)}
+func(s lanceNativeSource) open(p string)(*FileTreeFileReader,error){if e:=s.ctx.Err();e!=nil{return nil,e};return s.r.Open(s.name(p))}
+func(s lanceNativeSource) body(p string)([]byte,error){f,e:=s.open(p);if e!=nil{return nil,e};if f.Info.Size<0||f.Info.Size>bergObjectMax{return nil,fmt.Errorf("Lance metadata exceeds existing budget")};return io.ReadAll(io.NewSectionReader(f,0,f.Info.Size))}
+func lanceNativeSection(r io.ReaderAt,o,limit int64)(lanceWireNative,error){if o<0||o>limit-4{return nil,fmt.Errorf("Lance metadata section bounds")};var h [4]byte;if e:=repPQreadFull(r,h[:],o);e!=nil{return nil,e};n:=int64(binary.LittleEndian.Uint32(h[:]));if n>limit-o-4||n>bergObjectMax{return nil,fmt.Errorf("Lance metadata section length")};b:=make([]byte,int(n));if e:=repPQreadFull(r,b,o+4);e!=nil{return nil,e};return lanceWireNativeParse(b)}
+func lanceNativeManifest(src lanceNativeSource,v uint64)(string,lanceWireNative,lanceWireNative,error){
+ var p string;var latest uint64
+ list,e:=src.r.ReadDir(src.name("_versions"));if e!=nil{return "",nil,nil,e}
+ for _,f:=range list{
+  if f.Type!=0||!strings.HasSuffix(f.Path,".manifest"){continue};name:=strings.TrimSuffix(f.Path,".manifest");id,e:=strconv.ParseUint(name,10,64);if e!=nil||id==0{continue}
+  if len(name)==20{id=math.MaxUint64-id}else if name!=strconv.FormatUint(id,10){continue}
+  if id==0{continue};if v==0{if id<latest{continue};if id==latest&&p!=""{return "",nil,nil,fmt.Errorf("Lance ambiguous latest manifest")};latest=id;p="_versions/"+f.Path}else if id==v{if p!=""{return "",nil,nil,fmt.Errorf("Lance duplicate version manifest")};p="_versions/"+f.Path;latest=v}
+ }
+ if p==""{return "",nil,nil,fmt.Errorf("Lance version unavailable")}
+ f,e:=src.open(p);if e!=nil{return "",nil,nil,e};if f.Info.Size<16{return "",nil,nil,io.ErrUnexpectedEOF}
+ var tail [16]byte;if e=repPQreadFull(f,tail[:],f.Info.Size-16);e!=nil{return "",nil,nil,e}
+ if string(tail[12:])!="LANC"||binary.LittleEndian.Uint16(tail[8:])!=0||binary.LittleEndian.Uint16(tail[10:])!=2{return "",nil,nil,fmt.Errorf("Lance unsupported manifest footer")}
+ off:=binary.LittleEndian.Uint64(tail[:]);if off>math.MaxInt64{return "",nil,nil,fmt.Errorf("Lance manifest offset")};m,e:=lanceNativeSection(f,int64(off),f.Info.Size-16);if e!=nil{return "",nil,nil,e}
+ ver,e:=m.u(3);if e!=nil||ver!=latest{return "",nil,nil,fmt.Errorf("Lance version identity")}
+ var idx lanceWireNative
+ if q,yes,e:=m.one(6,0);e!=nil{return "",nil,nil,e}else if yes{if q.u>math.MaxInt64{return "",nil,nil,fmt.Errorf("Lance index offset")};idx,e=lanceNativeSection(f,int64(q.u),int64(off));if e!=nil{return "",nil,nil,e}}
+ return p,m,idx,nil
+}
+type LanceClosureFile struct{Path string `json:"path"`;Bytes int64 `json:"bytes"`;SHA256 string `json:"sha256,omitempty"`}
+type LanceClosureResult struct{Version uint64 `json:"version"`;ReaderFlags uint64 `json:"reader_flags"`;WriterFlags uint64 `json:"writer_flags"`;SourceGeneration uint64 `json:"source_generation"`;SourceCommitment string `json:"source_commitment"`;Fragments int `json:"fragments"`;PhysicalRows,Rows,Deleted uint64;DataFiles,DeletionFiles,IndexSegments int;Files []LanceClosureFile `json:"files"`;Bytes int64 `json:"bytes"`;SHA256 string `json:"closure_sha256,omitempty"`;TargetTree string `json:"target_tree,omitempty"`;TargetGeneration uint64 `json:"target_generation,omitempty"`}
+func lanceNativePlan(src lanceNativeSource,version uint64,deep bool)(LanceClosureResult,error){
+ var res LanceClosureResult;manifest,m,idx,e:=lanceNativeManifest(src,version);if e!=nil{return res,e}
+ res.Version,e=m.u(3);if e!=nil{return res,e};res.ReaderFlags,e=m.u(9);if e!=nil{return res,e};res.WriterFlags,e=m.u(10);if e!=nil{return res,e}
+ const allowed=uint64(1<<0|1<<1|1<<2|1<<3|1<<5|1<<7|1<<8|1<<11|1<<13|1<<19|1<<21)
+ if res.ReaderFlags&^allowed!=0||len(m[18])!=0||len(m[22])!=0{return res,fmt.Errorf("Lance unsupported reader feature, outside base or tree layout")}
+ // Managed blob extension metadata requires a separate object resolver; do not silently omit it.
+ if e=m.each(1,func(f lanceWireNative)error{logical,e:=f.str(5);if e!=nil{return e};if strings.Contains(strings.ToLower(logical),"blob"){return fmt.Errorf("Lance blob layout not covered")};return f.each(10,func(k lanceWireNative)error{name,e:=k.str(1);if e!=nil{return e};if strings.Contains(strings.ToLower(name),"extension")||strings.Contains(strings.ToLower(name),"blob"){return fmt.Errorf("Lance extension/blob dependency not covered")};return nil})});e!=nil{return res,e}
+ paths:=map[string]int64{}
+ add:=func(p string,expected uint64)error{
+  if !lanceNativePath(p)||expected>math.MaxInt64{return fmt.Errorf("Lance dependency path/size")};f,e:=src.open(p);if e!=nil{return e};if expected!=0&&uint64(f.Info.Size)!=expected{return fmt.Errorf("Lance dependency size %s",p)};paths[p]=f.Info.Size;return nil
+ }
+ if e=add(manifest,0);e!=nil{return res,e}
+ tx,e:=m.str(12);if e!=nil{return res,e};if tx!=""{if !lanceNativePath(tx)||strings.Contains(tx,"/"){return res,fmt.Errorf("Lance transaction path")};if e=add("_transactions/"+tx,0);e!=nil{return res,e}}
+ ids:=map[uint64]bool{};var scratch lanceDVNativeScratch
+ if e=m.each(2,func(a lanceWireNative)error{
+  id,e:=a.u(1);if e!=nil||ids[id]||len(a[11])!=0||len(a[6])+len(a[8])+len(a[10])!=0{return fmt.Errorf("Lance fragment identity or unsupported overlay/lineage")};ids[id]=true
+  nr,e:=a.u(4);if e!=nil||nr>math.MaxUint64-res.PhysicalRows{return fmt.Errorf("Lance physical rows")};res.PhysicalRows+=nr;res.Fragments++
+  if len(a[2])==0{return fmt.Errorf("Lance fragment without data")}
+  if e=a.each(2,func(f lanceWireNative)error{
+   p,e:=f.str(1);if e!=nil||!lanceNativePath(p)||len(f[7])!=0||!strings.HasSuffix(p,".lance"){return fmt.Errorf("Lance local data path")}
+   n,e:=f.u(6);if e!=nil{return e};q:="data/"+p
+   if e=add(q,n);e!=nil{return e};res.DataFiles++;return nil
+  });e!=nil{return e}
+  if dv,ok,e:=a.msg(3);e!=nil{return e}else if ok{
+   if res.ReaderFlags&1==0||len(dv[7])!=0{return fmt.Errorf("Lance deletion feature/base")}
+   kind,e:=dv.u(1);if e!=nil||kind>1{return fmt.Errorf("Lance deletion kind")};dead,e:=dv.u(4);if e!=nil||dead>nr||dead>math.MaxUint64-res.Deleted{return fmt.Errorf("Lance deletion count")}
+   var data []byte;inline,has,e:=dv.body(8);if e!=nil{return e};p,e:=dv.str(5);if e!=nil{return e}
+   if has{if p!=""||res.ReaderFlags&(1<<19)==0{return fmt.Errorf("Lance inline deletion feature")};data=inline;kind=1}else{
+    ext:=".arrow";if kind==1{ext=".bin"}
+    if p==""{v,e:=dv.u(2);if e!=nil{return e};n,e:=dv.u(3);if e!=nil{return e};p=fmt.Sprintf("_deletions/%d-%d-%d%s",id,v,n,ext)}else if res.ReaderFlags&(1<<21)==0{return fmt.Errorf("Lance explicit deletion path feature")}
+    if !lanceNativePath(p)||!strings.HasPrefix(p,"_deletions/")||!strings.HasSuffix(p,ext){return fmt.Errorf("Lance deletion path")};if e=add(p,0);e!=nil{return e};data,e=src.body(p);if e!=nil{return e};res.DeletionFiles++
+   }
+   if kind==0{if _,e=lanceArrowDeletedNative(data,nr,dead);e!=nil{return e}}else{
+    rd:=&lanceDVNativeDecoder{r:bytes.NewReader(data)};count,max,e:=scratch.map32(rd);if e!=nil||count!=dead||count>0&&uint64(max)>=nr||rd.at!=uint64(len(data)){return fmt.Errorf("Lance bitmap exact proof")}
+   };res.Deleted+=dead
+  }
+  return nil
+ });e!=nil{return res,e}
+ res.Rows=res.PhysicalRows-res.Deleted
+ indexIDs:=map[string]bool{}
+ if e=idx.each(1,func(x lanceWireNative)error{
+  if len(x[9])!=0{return fmt.Errorf("Lance external index base")}
+  z,ok,e:=x.msg(1);if e!=nil||!ok{return fmt.Errorf("Lance index UUID")}
+  id,ok,e:=z.body(1);if e!=nil||!ok||len(id)!=16{return fmt.Errorf("Lance index UUID")}
+  uid:=fmt.Sprintf("%x-%x-%x-%x-%x",id[:4],id[4:6],id[6:8],id[8:10],id[10:]);if indexIDs[uid]{return fmt.Errorf("Lance duplicate index segment")};indexIDs[uid]=true
+  details,ok,e:=x.msg(6);if e!=nil||!ok{return fmt.Errorf("Lance unknown index details")};typ,e:=details.str(1);if e!=nil{return e};switch typ{case "/lance.table.BTreeIndexDetails","/lance.index.pb.VectorIndexDetails":default:return fmt.Errorf("Lance unsupported index dependency type %q",typ)}
+  prefix:="_indices/"+uid+"/";files:=map[string]bool{}
+  if e=x.each(10,func(f lanceWireNative)error{p,e:=f.str(1);if e!=nil||!lanceNativePath(p)||files[p]{return fmt.Errorf("Lance index file path")};files[p]=true;n,e:=f.u(2);if e!=nil{return e};return add(prefix+p,n)});e!=nil{return e}
+  if len(files)==0{return fmt.Errorf("Lance index missing exact file inventory")};res.IndexSegments++;return nil
+ });e!=nil{return res,e}
+ res.SourceGeneration=src.r.root.Gen;res.SourceCommitment=hex.EncodeToString(src.r.root.commit[:])
+ var h hash.Hash;var buf []byte;if deep{h=sha256.New();fmt.Fprintf(h,"zeros3-lance-closure-v1\n%d\n",res.Version);buf=make([]byte,64<<10)}
+ for _,p:=range slices.Sorted(maps.Keys(paths)){
+  n:=paths[p];if n<0||n>math.MaxInt64-res.Bytes{return res,fmt.Errorf("Lance closure size overflow")};res.Bytes+=n;q:=LanceClosureFile{Path:p,Bytes:n}
+  if deep{f,e:=src.open(p);if e!=nil{return res,e};sha:=sha256.New();for off:=int64(0);off<n;{if e:=src.ctx.Err();e!=nil{return res,e};k:=min(int64(len(buf)),n-off);if e:=repPQreadFull(f,buf[:k],off);e!=nil{return res,e};sha.Write(buf[:k]);off+=k};q.SHA256=hex.EncodeToString(sha.Sum(nil));fmt.Fprintf(h,"%q %d %s\n",p,n,q.SHA256)}
+  res.Files=append(res.Files,q)
+ };if deep{res.SHA256=hex.EncodeToString(h.Sum(nil))};return res,nil
+}
+func(s *Store) LanceClosure(ctx context.Context,tree string,gen uint64,prefix string,v uint64,deep bool)(LanceClosureResult,error){
+ if prefix!=""&&!lanceNativePath(prefix){return LanceClosureResult{},fmt.Errorf("Lance invalid prefix")};r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return LanceClosureResult{},e};defer r.Close();return lanceNativePlan(lanceNativeSource{r,prefix,ctx},v,deep)
+}
+func(s *Store) LanceTree(ctx context.Context,tree string,gen uint64,prefix string,v uint64,deep bool,dest string)(LanceClosureResult,error){
+ if prefix!=""&&!lanceNativePath(prefix){return LanceClosureResult{},fmt.Errorf("Lance invalid prefix")};if dest=="new"{dest=newUUIDv7()};if dest==tree{return LanceClosureResult{},fmt.Errorf("Lance separate destination required")}
+ r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return LanceClosureResult{},e};defer r.Close();src:=lanceNativeSource{r,prefix,ctx};res,e:=lanceNativePlan(src,v,deep);if e!=nil{return res,e}
+ dirs:=map[string]bool{};for _,f:=range res.Files{for p:=path.Dir(f.Path);p!=".";p=path.Dir(p){dirs[p]=true}}
+ ds:=slices.SortedFunc(maps.Keys(dirs),func(a,b string)int{return cmp.Or(cmp.Compare(strings.Count(a,"/"),strings.Count(b,"/")),strings.Compare(a,b))})
+ applied,e:=s.FileTreeApply(dest,FileTreeApplyOptions{Create:true},func(fn func(int,*FileTreeOp)error)error{n:=0;for _,p:=range ds{n++;if e:=ctx.Err();e!=nil{return e};if e:=fn(n,&FileTreeOp{Op:"mkdir",Path:p,All:true});e!=nil{return e}};for _,f:=range res.Files{n++;if e:=ctx.Err();e!=nil{return e};from:=ComposeSource{Tree:tree,Generation:res.SourceGeneration,Commitment:res.SourceCommitment,Path:src.name(f.Path)};if e:=fn(n,&FileTreeOp{Op:"compose",Path:f.Path,All:true,From:&from,SHA256:f.SHA256});e!=nil{return e}};return nil})
+ if e!=nil{return res,e};if applied.Status!="committed"||applied.Root==nil{return res,fmt.Errorf("Lance destination not committed")};res.TargetTree,res.TargetGeneration=dest,applied.Root.Gen;return res,nil
+}
+func runDatasetLance(args []string,create bool){
+ f:=flag.NewFlagSet("dataset lance",flag.ExitOnError);store:=f.String("store","./zeros3-data","offline store");gen:=f.Uint64("generation",0,"pinned source generation");prefix:=f.String("path","","Lance directory within source");v:=f.Uint64("version",0,"table version (0: latest)");deep:=f.Bool("deep",false,"read and SHA256 verify selected files");f.Parse(args);n:=1;if create{n++};if f.NArg()!=n{fmt.Fprintln(os.Stderr,"usage: zeros3 dataset lance-closure|lance-tree -store DIR [-generation N] [-path PREFIX] [-version V] [-deep] SOURCE [DEST|new]");os.Exit(2)}
+ fail:=func(e error){if e!=nil{fmt.Fprintln(os.Stderr,"zeros3: dataset lance:",e);os.Exit(1)}};_,e:=os.Stat(*store);fail(e);s,e:=OpenStore(*store);fail(e);defer s.Close();var res LanceClosureResult;if create{res,e=s.LanceTree(context.Background(),f.Arg(0),*gen,*prefix,*v,*deep,f.Arg(1))}else{res,e=s.LanceClosure(context.Background(),f.Arg(0),*gen,*prefix,*v,*deep)};fail(e);volPrint(res)
+}

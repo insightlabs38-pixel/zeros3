@@ -1,0 +1,1103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222038,11 +222038,1100 @@
+ 	return total, put(meta)
+ }
+ 
++type lanceFBNative struct {
++	b                      []byte
++	obj, vt, objLen, vtLen int
++}
++
++func lanceFBAtNative(b []byte, o int) (lanceFBNative, error) {
++	bad := fmt.Errorf("Arrow flatbuffer table bounds")
++	if o < 0 || o > len(b)-4 {
++		return lanceFBNative{}, bad
++	}
++	v64 := int64(o) - int64(int32(binary.LittleEndian.Uint32(b[o:])))
++	if v64 < 0 || v64 > int64(len(b)-4) {
++		return lanceFBNative{}, bad
++	}
++	v := int(v64)
++	vl, ol := int(binary.LittleEndian.Uint16(b[v:])), int(binary.LittleEndian.Uint16(b[v+2:]))
++	if vl < 4 || vl%2 != 0 || vl > len(b)-v || ol < 4 || ol > len(b)-o {
++		return lanceFBNative{}, bad
++	}
++	return lanceFBNative{b, o, v, ol, vl}, nil
++}
++func lanceFBRootNative(b []byte) (lanceFBNative, error) {
++	if len(b) < 4 {
++		return lanceFBNative{}, io.ErrUnexpectedEOF
++	}
++	return lanceFBAtNative(b, int(binary.LittleEndian.Uint32(b)))
++}
++func (t lanceFBNative) field(i, w int) (int, error) {
++	a := 4 + 2*i
++	if a >= t.vtLen {
++		return -1, nil
++	}
++	d := int(binary.LittleEndian.Uint16(t.b[t.vt+a:]))
++	if d == 0 {
++		return -1, nil
++	}
++	if d < 4 || d > t.objLen-w {
++		return -1, fmt.Errorf("Arrow field extent")
++	}
++	return t.obj + d, nil
++}
++func (t lanceFBNative) scalar(i, w int) (uint64, error) {
++	a, e := t.field(i, w)
++	if e != nil || a < 0 {
++		return 0, e
++	}
++	switch w {
++	case 1:
++		return uint64(t.b[a]), nil
++	case 2:
++		return uint64(binary.LittleEndian.Uint16(t.b[a:])), nil
++	case 4:
++		return uint64(binary.LittleEndian.Uint32(t.b[a:])), nil
++	case 8:
++		return binary.LittleEndian.Uint64(t.b[a:]), nil
++	}
++	return 0, fmt.Errorf("Arrow scalar width")
++}
++func (t lanceFBNative) target(i int) (int, error) {
++	a, e := t.field(i, 4)
++	if e != nil || a < 0 {
++		return -1, e
++	}
++	d := int64(binary.LittleEndian.Uint32(t.b[a:]))
++	if d < 4 || d > int64(len(t.b)-a-4) {
++		return -1, fmt.Errorf("Arrow indirect bounds")
++	}
++	return a + int(d), nil
++}
++func (t lanceFBNative) table(i int) (lanceFBNative, error) {
++	a, e := t.target(i)
++	if e != nil {
++		return lanceFBNative{}, e
++	}
++	if a < 0 {
++		return lanceFBNative{}, fmt.Errorf("Arrow missing table")
++	}
++	return lanceFBAtNative(t.b, a)
++}
++func (t lanceFBNative) vector(i, width int) ([]byte, int, error) {
++	a, e := t.target(i)
++	if e != nil || a < 0 {
++		return nil, 0, e
++	}
++	n := int64(binary.LittleEndian.Uint32(t.b[a:]))
++	if n > int64(len(t.b)-a-4)/int64(width) {
++		return nil, 0, fmt.Errorf("Arrow vector extent")
++	}
++	return t.b[a+4 : a+4+int(n)*width], int(n), nil
++}
++func (t lanceFBNative) vectorTable(i, j int) (lanceFBNative, error) {
++	a, e := t.target(i)
++	if e != nil || a < 0 {
++		return lanceFBNative{}, fmt.Errorf("Arrow missing field vector")
++	}
++	n := int64(binary.LittleEndian.Uint32(t.b[a:]))
++	if j < 0 || int64(j) >= n || n > int64(len(t.b)-a-4)/4 {
++		return lanceFBNative{}, fmt.Errorf("Arrow vector field index")
++	}
++	x := a + 4 + 4*j
++	d := int64(binary.LittleEndian.Uint32(t.b[x:]))
++	if d < 4 || d > int64(len(t.b)-x-4) {
++		return lanceFBNative{}, fmt.Errorf("Arrow vector indirect")
++	}
++	return lanceFBAtNative(t.b, x+int(d))
++}
++func lanceArrowDeletedNative(b []byte, physical, expected uint64) (uint64, error) {
++	bad := fmt.Errorf("unsupported or invalid Lance Arrow uint32 deletion file")
++	if len(b) < 18 || string(b[:6]) != "ARROW1" || string(b[len(b)-6:]) != "ARROW1" {
++		return 0, bad
++	}
++	n := int64(binary.LittleEndian.Uint32(b[len(b)-10:]))
++	at := int64(len(b)-10) - n
++	if at < 8 || n < 4 {
++		return 0, bad
++	}
++	ft, e := lanceFBRootNative(b[at : at+n])
++	if e != nil {
++		return 0, e
++	}
++	ver, e := ft.scalar(0, 2)
++	if e != nil || ver != 4 {
++		return 0, bad
++	}
++	schema, e := ft.table(1)
++	if e != nil {
++		return 0, e
++	}
++	endian, e := schema.scalar(0, 2)
++	if e != nil || endian != 0 {
++		return 0, bad
++	}
++	_, cnt, e := schema.vector(1, 4)
++	if e != nil || cnt != 1 {
++		return 0, bad
++	}
++	field, e := schema.vectorTable(1, 0)
++	if e != nil {
++		return 0, e
++	}
++	typ, e := field.scalar(2, 1)
++	if e != nil || typ != 2 {
++		return 0, bad
++	}
++	itype, e := field.table(3)
++	if e != nil {
++		return 0, e
++	}
++	width, e := itype.scalar(0, 4)
++	if e != nil || width != 32 {
++		return 0, bad
++	}
++	signed, e := itype.scalar(1, 1)
++	if e != nil || signed != 0 {
++		return 0, bad
++	}
++	if p, e := field.target(4); e != nil || p >= 0 {
++		return 0, bad
++	}
++	if _, cnt, e := field.vector(5, 4); e != nil || cnt != 0 {
++		return 0, bad
++	}
++	if _, cnt, e = ft.vector(2, 24); e != nil || cnt != 0 {
++		return 0, bad
++	}
++	blocks, cnt, e := ft.vector(3, 24)
++	if e != nil || cnt != 1 {
++		return 0, bad
++	}
++	off, meta, body := binary.LittleEndian.Uint64(blocks), uint64(binary.LittleEndian.Uint32(blocks[8:])), binary.LittleEndian.Uint64(blocks[16:])
++	if off < 8 || off > uint64(at) || meta < 8 || meta > uint64(at)-off || body > uint64(at)-off-meta {
++		return 0, bad
++	}
++	head := b[off : off+meta]
++	if binary.LittleEndian.Uint32(head) != math.MaxUint32 {
++		return 0, bad
++	}
++	lenFB := int(binary.LittleEndian.Uint32(head[4:]))
++	if lenFB < 4 || lenFB > len(head)-8 {
++		return 0, bad
++	}
++	msg, e := lanceFBRootNative(head[8 : 8+lenFB])
++	if e != nil {
++		return 0, e
++	}
++	kind, e := msg.scalar(1, 1)
++	if e != nil || kind != 3 {
++		return 0, bad
++	}
++	bodyLen, e := msg.scalar(3, 8)
++	if e != nil || bodyLen != body {
++		return 0, bad
++	}
++	rb, e := msg.table(2)
++	if e != nil {
++		return 0, e
++	}
++	count, e := rb.scalar(0, 8)
++	if e != nil || count != expected || count > physical {
++		return 0, bad
++	}
++	nodes, cnt, e := rb.vector(1, 16)
++	if e != nil || cnt != 1 || binary.LittleEndian.Uint64(nodes) != count || binary.LittleEndian.Uint64(nodes[8:]) != 0 {
++		return 0, bad
++	}
++	buffers, cnt, e := rb.vector(2, 16)
++	if e != nil || cnt != 2 {
++		return 0, bad
++	}
++	compressed := false
++	codec := uint64(0)
++	if p, e := rb.target(3); e != nil {
++		return 0, e
++	} else if p >= 0 {
++		compressed = true
++		z, e := rb.table(3)
++		if e != nil {
++			return 0, e
++		}
++		codec, e = z.scalar(0, 1)
++		if e != nil || codec > 1 {
++			return 0, bad
++		}
++		method, e := z.scalar(1, 1)
++		if e != nil || method != 0 {
++			return 0, bad
++		}
++	}
++	if _, cnt, e := rb.vector(4, 8); e != nil || cnt != 0 {
++		return 0, bad
++	}
++	data := b[off+meta : off+meta+body]
++	buf := func(i int) ([]byte, error) {
++		v := buffers[i*16:]
++		x, l := binary.LittleEndian.Uint64(v), binary.LittleEndian.Uint64(v[8:])
++		if x > uint64(len(data)) || l > uint64(len(data))-x {
++			return nil, bad
++		}
++		raw := data[x : x+l]
++		if !compressed || len(raw) == 0 {
++			return raw, nil
++		}
++		if len(raw) < 8 {
++			return nil, bad
++		}
++		declared := int64(binary.LittleEndian.Uint64(raw))
++		raw = raw[8:]
++		if declared == -1 {
++			return raw, nil
++		}
++		if declared < 0 || declared > selPageMax {
++			return nil, bad
++		}
++		if codec == 1 {
++			return pqPlain(repPQCodecZstd, raw, int(declared), nil)
++		}
++		v, _, st, e := hcLz4z3AnalyzeFrames(raw, hcLz4z3Limits{MaxDecoded: max(1, int(declared))})
++		if e != nil || st.Frames != 1 || st.Skippable != 0 || st.TailBytes != 0 || int64(len(v)) != declared {
++			return nil, bad
++		}
++		return v, nil
++	}
++	validity, e := buf(0)
++	if e != nil {
++		return 0, e
++	}
++	if len(validity) > 0 {
++		if uint64(len(validity)) < (count+7)/8 {
++			return 0, bad
++		}
++		for i := uint64(0); i < count; i++ {
++			if validity[i/8]&(1<<uint(i%8)) == 0 {
++				return 0, bad
++			}
++		}
++	}
++	vals, e := buf(1)
++	if e != nil || count > math.MaxUint64/4 || uint64(len(vals)) != count*4 {
++		return 0, bad
++	}
++	seen := make(map[uint32]bool, min(int(count), 1<<20))
++	for i := 0; i < len(vals); i += 4 {
++		v := binary.LittleEndian.Uint32(vals[i:])
++		if uint64(v) >= physical || seen[v] {
++			return 0, bad
++		}
++		seen[v] = true
++	}
++	return count, nil
++}
++
++type lanceDVNativeDecoder struct {
++	r    io.Reader
++	at   uint64
++	err  error
++	word [8]byte
++}
++
++func (d *lanceDVNativeDecoder) take(p []byte) {
++	if d.err != nil {
++		return
++	}
++	_, d.err = io.ReadFull(d.r, p)
++	if d.err == nil {
++		d.at += uint64(len(p))
++	}
++}
++func (d *lanceDVNativeDecoder) u16() uint16 {
++	d.take(d.word[:2])
++	return binary.LittleEndian.Uint16(d.word[:])
++}
++func (d *lanceDVNativeDecoder) u32() uint32 {
++	d.take(d.word[:4])
++	return binary.LittleEndian.Uint32(d.word[:])
++}
++func (d *lanceDVNativeDecoder) u64() uint64 {
++	d.take(d.word[:])
++	return binary.LittleEndian.Uint64(d.word[:])
++}
++
++type lanceDVNativeScratch struct {
++	f            []byte
++	desc, offset []uint32
++	bitmap       []byte
++}
++
++func lanceDVNativeGrow32(x []uint32, n int) []uint32 {
++	if cap(x) < n {
++		return make([]uint32, n)
++	}
++	return x[:n]
++}
++func lanceDVNativeGrow8(x []byte, n int) []byte {
++	if cap(x) < n {
++		return make([]byte, n)
++	}
++	return x[:n]
++}
++
++// Validate a portable bitmap without producing a list of set positions.
++func (s *lanceDVNativeScratch) map32(d *lanceDVNativeDecoder) (count uint64, largest uint32, err error) {
++	bad := fmt.Errorf("invalid portable bitmap geometry")
++	start := d.at
++	cookie := d.u32()
++	n := 0
++	run := false
++	switch {
++	case cookie == 12346:
++		v := d.u32()
++		if v == 0 || v > 65536 {
++			return 0, 0, bad
++		}
++		n = int(v)
++	case cookie&65535 == 12347:
++		n = int(cookie>>16) + 1
++		run = true
++		s.f = lanceDVNativeGrow8(s.f, (n+7)/8)
++		d.take(s.f)
++	default:
++		return 0, 0, bad
++	}
++	s.desc = lanceDVNativeGrow32(s.desc, n)
++	lastKey := -1
++	for i := range s.desc {
++		v := d.u32()
++		k := int(v & 65535)
++		if d.err != nil || k <= lastKey {
++			return 0, 0, bad
++		}
++		lastKey = k
++		s.desc[i] = v
++	}
++	hasOffsets := !run || n >= 4
++	if hasOffsets {
++		s.offset = lanceDVNativeGrow32(s.offset, n)
++		for i := range s.offset {
++			s.offset[i] = d.u32()
++		}
++	}
++	if d.err != nil {
++		return 0, 0, bad
++	}
++	for i, v := range s.desc {
++		if hasOffsets && uint64(s.offset[i]) != d.at-start {
++			return 0, 0, bad
++		}
++		k := v & 65535
++		card := int(v>>16) + 1
++		got, last := 0, -1
++		switch {
++		case run && s.f[i/8]&(1<<uint(i%8)) != 0:
++			nr := int(d.u16())
++			if nr == 0 {
++				return 0, 0, bad
++			}
++			for j := 0; j < nr; j++ {
++				lo := int(d.u16())
++				hi := lo + int(d.u16())
++				if d.err != nil || lo <= last || hi > 65535 {
++					return 0, 0, bad
++				}
++				got += hi - lo + 1
++				last = hi
++			}
++		case card <= 4096:
++			for j := 0; j < card; j++ {
++				lo := int(d.u16())
++				if d.err != nil || lo <= last {
++					return 0, 0, bad
++				}
++				last = lo
++				got++
++			}
++		default:
++			s.bitmap = lanceDVNativeGrow8(s.bitmap, 8192)
++			d.take(s.bitmap)
++			if d.err != nil {
++				return 0, 0, bad
++			}
++			for j := 0; j < 1024; j++ {
++				w := binary.LittleEndian.Uint64(s.bitmap[j*8:])
++				if w != 0 {
++					got += bits.OnesCount64(w)
++					last = j*64 + bits.Len64(w) - 1
++				}
++			}
++		}
++		if got != card || last < 0 {
++			return 0, 0, bad
++		}
++		count += uint64(got)
++		largest = k<<16 | uint32(last)
++	}
++	return count, largest, nil
++}
++
++type lanceWireNativeValue struct {
++	wire byte
++	u    uint64
++	b    []byte
++}
++type lanceWireNative map[uint64][]lanceWireNativeValue
++
++func lanceWireNativeParse(b []byte) (lanceWireNative, error) {
++	m := lanceWireNative{}
++	for len(b) > 0 {
++		k, n := binary.Uvarint(b)
++		if n <= 0 || k>>3 == 0 || k>>3 > 0x1fffffff {
++			return nil, fmt.Errorf("Lance protobuf key")
++		}
++		b = b[n:]
++		f, w := k>>3, byte(k&7)
++		v := lanceWireNativeValue{wire: w}
++		switch w {
++		case 0:
++			u, n := binary.Uvarint(b)
++			if n <= 0 {
++				return nil, fmt.Errorf("Lance protobuf integer")
++			}
++			v.u = u
++			b = b[n:]
++		case 2:
++			l, n := binary.Uvarint(b)
++			if n <= 0 || l > uint64(len(b)-n) {
++				return nil, fmt.Errorf("Lance protobuf length")
++			}
++			b = b[n:]
++			v.b = b[:int(l)]
++			b = b[int(l):]
++		case 1, 5:
++			l := 8
++			if w == 5 {
++				l = 4
++			}
++			if len(b) < l {
++				return nil, io.ErrUnexpectedEOF
++			}
++			v.b = b[:l]
++			b = b[l:]
++		default:
++			return nil, fmt.Errorf("Lance unsupported protobuf wire")
++		}
++		m[f] = append(m[f], v)
++	}
++	return m, nil
++}
++func (m lanceWireNative) one(f uint64, w byte) (lanceWireNativeValue, bool, error) {
++	x := m[f]
++	if len(x) == 0 {
++		return lanceWireNativeValue{}, false, nil
++	}
++	if len(x) != 1 || x[0].wire != w {
++		return lanceWireNativeValue{}, false, fmt.Errorf("Lance duplicate/wrong wire field %d", f)
++	}
++	return x[0], true, nil
++}
++func (m lanceWireNative) u(f uint64) (uint64, error) { v, _, e := m.one(f, 0); return v.u, e }
++func (m lanceWireNative) str(f uint64) (string, error) {
++	v, _, e := m.one(f, 2)
++	if e != nil {
++		return "", e
++	}
++	if !utf8.Valid(v.b) {
++		return "", fmt.Errorf("Lance invalid UTF8")
++	}
++	return string(v.b), nil
++}
++func (m lanceWireNative) body(f uint64) ([]byte, bool, error) {
++	v, ok, e := m.one(f, 2)
++	return v.b, ok, e
++}
++func (m lanceWireNative) msg(f uint64) (lanceWireNative, bool, error) {
++	b, ok, e := m.body(f)
++	if e != nil || !ok {
++		return nil, ok, e
++	}
++	x, e := lanceWireNativeParse(b)
++	return x, true, e
++}
++func (m lanceWireNative) each(f uint64, fn func(lanceWireNative) error) error {
++	for _, x := range m[f] {
++		if x.wire != 2 {
++			return fmt.Errorf("Lance protobuf message")
++		}
++		v, e := lanceWireNativeParse(x.b)
++		if e != nil {
++			return e
++		}
++		if e = fn(v); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++func lanceNativePath(p string) bool {
++	return p != "" && p == path.Clean(p) && p != "." && p != ".." && !strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "../") && !strings.Contains(p, "://") && !strings.ContainsRune(p, 0)
++}
++
++type lanceNativeSource struct {
++	r      *FileTreeReader
++	prefix string
++	ctx    context.Context
++}
++
++func (s lanceNativeSource) name(p string) string {
++	if s.prefix == "" {
++		return p
++	}
++	return path.Join(s.prefix, p)
++}
++func (s lanceNativeSource) open(p string) (*FileTreeFileReader, error) {
++	if e := s.ctx.Err(); e != nil {
++		return nil, e
++	}
++	return s.r.Open(s.name(p))
++}
++func (s lanceNativeSource) body(p string) ([]byte, error) {
++	f, e := s.open(p)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size < 0 || f.Info.Size > bergObjectMax {
++		return nil, fmt.Errorf("Lance metadata exceeds existing budget")
++	}
++	return io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++}
++func lanceNativeSection(r io.ReaderAt, o, limit int64) (lanceWireNative, error) {
++	if o < 0 || o > limit-4 {
++		return nil, fmt.Errorf("Lance metadata section bounds")
++	}
++	var h [4]byte
++	if e := repPQreadFull(r, h[:], o); e != nil {
++		return nil, e
++	}
++	n := int64(binary.LittleEndian.Uint32(h[:]))
++	if n > limit-o-4 || n > bergObjectMax {
++		return nil, fmt.Errorf("Lance metadata section length")
++	}
++	b := make([]byte, int(n))
++	if e := repPQreadFull(r, b, o+4); e != nil {
++		return nil, e
++	}
++	return lanceWireNativeParse(b)
++}
++func lanceNativeManifest(src lanceNativeSource, v uint64) (string, lanceWireNative, lanceWireNative, error) {
++	var p string
++	var latest uint64
++	list, e := src.r.ReadDir(src.name("_versions"))
++	if e != nil {
++		return "", nil, nil, e
++	}
++	for _, f := range list {
++		if f.Type != 0 || !strings.HasSuffix(f.Path, ".manifest") {
++			continue
++		}
++		name := strings.TrimSuffix(f.Path, ".manifest")
++		id, e := strconv.ParseUint(name, 10, 64)
++		if e != nil || id == 0 {
++			continue
++		}
++		if len(name) == 20 {
++			id = math.MaxUint64 - id
++		} else if name != strconv.FormatUint(id, 10) {
++			continue
++		}
++		if id == 0 {
++			continue
++		}
++		if v == 0 {
++			if id < latest {
++				continue
++			}
++			if id == latest && p != "" {
++				return "", nil, nil, fmt.Errorf("Lance ambiguous latest manifest")
++			}
++			latest = id
++			p = "_versions/" + f.Path
++		} else if id == v {
++			if p != "" {
++				return "", nil, nil, fmt.Errorf("Lance duplicate version manifest")
++			}
++			p = "_versions/" + f.Path
++			latest = v
++		}
++	}
++	if p == "" {
++		return "", nil, nil, fmt.Errorf("Lance version unavailable")
++	}
++	f, e := src.open(p)
++	if e != nil {
++		return "", nil, nil, e
++	}
++	if f.Info.Size < 16 {
++		return "", nil, nil, io.ErrUnexpectedEOF
++	}
++	var tail [16]byte
++	if e = repPQreadFull(f, tail[:], f.Info.Size-16); e != nil {
++		return "", nil, nil, e
++	}
++	if string(tail[12:]) != "LANC" || binary.LittleEndian.Uint16(tail[8:]) != 0 || binary.LittleEndian.Uint16(tail[10:]) != 2 {
++		return "", nil, nil, fmt.Errorf("Lance unsupported manifest footer")
++	}
++	off := binary.LittleEndian.Uint64(tail[:])
++	if off > math.MaxInt64 {
++		return "", nil, nil, fmt.Errorf("Lance manifest offset")
++	}
++	m, e := lanceNativeSection(f, int64(off), f.Info.Size-16)
++	if e != nil {
++		return "", nil, nil, e
++	}
++	ver, e := m.u(3)
++	if e != nil || ver != latest {
++		return "", nil, nil, fmt.Errorf("Lance version identity")
++	}
++	var idx lanceWireNative
++	if q, yes, e := m.one(6, 0); e != nil {
++		return "", nil, nil, e
++	} else if yes {
++		if q.u > math.MaxInt64 {
++			return "", nil, nil, fmt.Errorf("Lance index offset")
++		}
++		idx, e = lanceNativeSection(f, int64(q.u), int64(off))
++		if e != nil {
++			return "", nil, nil, e
++		}
++	}
++	return p, m, idx, nil
++}
++
++type LanceClosureFile struct {
++	Path   string `json:"path"`
++	Bytes  int64  `json:"bytes"`
++	SHA256 string `json:"sha256,omitempty"`
++}
++type LanceClosureResult struct {
++	Version                                 uint64 `json:"version"`
++	ReaderFlags                             uint64 `json:"reader_flags"`
++	WriterFlags                             uint64 `json:"writer_flags"`
++	SourceGeneration                        uint64 `json:"source_generation"`
++	SourceCommitment                        string `json:"source_commitment"`
++	Fragments                               int    `json:"fragments"`
++	PhysicalRows, Rows, Deleted             uint64
++	DataFiles, DeletionFiles, IndexSegments int
++	Files                                   []LanceClosureFile `json:"files"`
++	Bytes                                   int64              `json:"bytes"`
++	SHA256                                  string             `json:"closure_sha256,omitempty"`
++	TargetTree                              string             `json:"target_tree,omitempty"`
++	TargetGeneration                        uint64             `json:"target_generation,omitempty"`
++}
++
++func lanceNativePlan(src lanceNativeSource, version uint64, deep bool) (LanceClosureResult, error) {
++	var res LanceClosureResult
++	manifest, m, idx, e := lanceNativeManifest(src, version)
++	if e != nil {
++		return res, e
++	}
++	res.Version, e = m.u(3)
++	if e != nil {
++		return res, e
++	}
++	res.ReaderFlags, e = m.u(9)
++	if e != nil {
++		return res, e
++	}
++	res.WriterFlags, e = m.u(10)
++	if e != nil {
++		return res, e
++	}
++	const allowed = uint64(1<<0 | 1<<1 | 1<<2 | 1<<3 | 1<<5 | 1<<7 | 1<<8 | 1<<11 | 1<<13 | 1<<19 | 1<<21)
++	if res.ReaderFlags&^allowed != 0 || len(m[18]) != 0 || len(m[22]) != 0 {
++		return res, fmt.Errorf("Lance unsupported reader feature, outside base or tree layout")
++	}
++	// Managed blob extension metadata requires a separate object resolver; do not silently omit it.
++	if e = m.each(1, func(f lanceWireNative) error {
++		logical, e := f.str(5)
++		if e != nil {
++			return e
++		}
++		if strings.Contains(strings.ToLower(logical), "blob") {
++			return fmt.Errorf("Lance blob layout not covered")
++		}
++		return f.each(10, func(k lanceWireNative) error {
++			name, e := k.str(1)
++			if e != nil {
++				return e
++			}
++			if strings.Contains(strings.ToLower(name), "extension") || strings.Contains(strings.ToLower(name), "blob") {
++				return fmt.Errorf("Lance extension/blob dependency not covered")
++			}
++			return nil
++		})
++	}); e != nil {
++		return res, e
++	}
++	paths := map[string]int64{}
++	add := func(p string, expected uint64) error {
++		if !lanceNativePath(p) || expected > math.MaxInt64 {
++			return fmt.Errorf("Lance dependency path/size")
++		}
++		f, e := src.open(p)
++		if e != nil {
++			return e
++		}
++		if expected != 0 && uint64(f.Info.Size) != expected {
++			return fmt.Errorf("Lance dependency size %s", p)
++		}
++		paths[p] = f.Info.Size
++		return nil
++	}
++	if e = add(manifest, 0); e != nil {
++		return res, e
++	}
++	tx, e := m.str(12)
++	if e != nil {
++		return res, e
++	}
++	if tx != "" {
++		if !lanceNativePath(tx) || strings.Contains(tx, "/") {
++			return res, fmt.Errorf("Lance transaction path")
++		}
++		if e = add("_transactions/"+tx, 0); e != nil {
++			return res, e
++		}
++	}
++	ids := map[uint64]bool{}
++	var scratch lanceDVNativeScratch
++	if e = m.each(2, func(a lanceWireNative) error {
++		id, e := a.u(1)
++		if e != nil || ids[id] || len(a[11]) != 0 || len(a[6])+len(a[8])+len(a[10]) != 0 {
++			return fmt.Errorf("Lance fragment identity or unsupported overlay/lineage")
++		}
++		ids[id] = true
++		nr, e := a.u(4)
++		if e != nil || nr > math.MaxUint64-res.PhysicalRows {
++			return fmt.Errorf("Lance physical rows")
++		}
++		res.PhysicalRows += nr
++		res.Fragments++
++		if len(a[2]) == 0 {
++			return fmt.Errorf("Lance fragment without data")
++		}
++		if e = a.each(2, func(f lanceWireNative) error {
++			p, e := f.str(1)
++			if e != nil || !lanceNativePath(p) || len(f[7]) != 0 || !strings.HasSuffix(p, ".lance") {
++				return fmt.Errorf("Lance local data path")
++			}
++			n, e := f.u(6)
++			if e != nil {
++				return e
++			}
++			q := "data/" + p
++			if e = add(q, n); e != nil {
++				return e
++			}
++			res.DataFiles++
++			return nil
++		}); e != nil {
++			return e
++		}
++		if dv, ok, e := a.msg(3); e != nil {
++			return e
++		} else if ok {
++			if res.ReaderFlags&1 == 0 || len(dv[7]) != 0 {
++				return fmt.Errorf("Lance deletion feature/base")
++			}
++			kind, e := dv.u(1)
++			if e != nil || kind > 1 {
++				return fmt.Errorf("Lance deletion kind")
++			}
++			dead, e := dv.u(4)
++			if e != nil || dead > nr || dead > math.MaxUint64-res.Deleted {
++				return fmt.Errorf("Lance deletion count")
++			}
++			var data []byte
++			inline, has, e := dv.body(8)
++			if e != nil {
++				return e
++			}
++			p, e := dv.str(5)
++			if e != nil {
++				return e
++			}
++			if has {
++				if p != "" || res.ReaderFlags&(1<<19) == 0 {
++					return fmt.Errorf("Lance inline deletion feature")
++				}
++				data = inline
++				kind = 1
++			} else {
++				ext := ".arrow"
++				if kind == 1 {
++					ext = ".bin"
++				}
++				if p == "" {
++					v, e := dv.u(2)
++					if e != nil {
++						return e
++					}
++					n, e := dv.u(3)
++					if e != nil {
++						return e
++					}
++					p = fmt.Sprintf("_deletions/%d-%d-%d%s", id, v, n, ext)
++				} else if res.ReaderFlags&(1<<21) == 0 {
++					return fmt.Errorf("Lance explicit deletion path feature")
++				}
++				if !lanceNativePath(p) || !strings.HasPrefix(p, "_deletions/") || !strings.HasSuffix(p, ext) {
++					return fmt.Errorf("Lance deletion path")
++				}
++				if e = add(p, 0); e != nil {
++					return e
++				}
++				data, e = src.body(p)
++				if e != nil {
++					return e
++				}
++				res.DeletionFiles++
++			}
++			if kind == 0 {
++				if _, e = lanceArrowDeletedNative(data, nr, dead); e != nil {
++					return e
++				}
++			} else {
++				rd := &lanceDVNativeDecoder{r: bytes.NewReader(data)}
++				count, max, e := scratch.map32(rd)
++				if e != nil || count != dead || count > 0 && uint64(max) >= nr || rd.at != uint64(len(data)) {
++					return fmt.Errorf("Lance bitmap exact proof")
++				}
++			}
++			res.Deleted += dead
++		}
++		return nil
++	}); e != nil {
++		return res, e
++	}
++	res.Rows = res.PhysicalRows - res.Deleted
++	indexIDs := map[string]bool{}
++	if e = idx.each(1, func(x lanceWireNative) error {
++		if len(x[9]) != 0 {
++			return fmt.Errorf("Lance external index base")
++		}
++		z, ok, e := x.msg(1)
++		if e != nil || !ok {
++			return fmt.Errorf("Lance index UUID")
++		}
++		id, ok, e := z.body(1)
++		if e != nil || !ok || len(id) != 16 {
++			return fmt.Errorf("Lance index UUID")
++		}
++		uid := fmt.Sprintf("%x-%x-%x-%x-%x", id[:4], id[4:6], id[6:8], id[8:10], id[10:])
++		if indexIDs[uid] {
++			return fmt.Errorf("Lance duplicate index segment")
++		}
++		indexIDs[uid] = true
++		details, ok, e := x.msg(6)
++		if e != nil || !ok {
++			return fmt.Errorf("Lance unknown index details")
++		}
++		typ, e := details.str(1)
++		if e != nil {
++			return e
++		}
++		switch typ {
++		case "/lance.table.BTreeIndexDetails", "/lance.index.pb.VectorIndexDetails":
++		default:
++			return fmt.Errorf("Lance unsupported index dependency type %q", typ)
++		}
++		prefix := "_indices/" + uid + "/"
++		files := map[string]bool{}
++		if e = x.each(10, func(f lanceWireNative) error {
++			p, e := f.str(1)
++			if e != nil || !lanceNativePath(p) || files[p] {
++				return fmt.Errorf("Lance index file path")
++			}
++			files[p] = true
++			n, e := f.u(2)
++			if e != nil {
++				return e
++			}
++			return add(prefix+p, n)
++		}); e != nil {
++			return e
++		}
++		if len(files) == 0 {
++			return fmt.Errorf("Lance index missing exact file inventory")
++		}
++		res.IndexSegments++
++		return nil
++	}); e != nil {
++		return res, e
++	}
++	res.SourceGeneration = src.r.root.Gen
++	res.SourceCommitment = hex.EncodeToString(src.r.root.commit[:])
++	var h hash.Hash
++	var buf []byte
++	if deep {
++		h = sha256.New()
++		fmt.Fprintf(h, "zeros3-lance-closure-v1\n%d\n", res.Version)
++		buf = make([]byte, 64<<10)
++	}
++	for _, p := range slices.Sorted(maps.Keys(paths)) {
++		n := paths[p]
++		if n < 0 || n > math.MaxInt64-res.Bytes {
++			return res, fmt.Errorf("Lance closure size overflow")
++		}
++		res.Bytes += n
++		q := LanceClosureFile{Path: p, Bytes: n}
++		if deep {
++			f, e := src.open(p)
++			if e != nil {
++				return res, e
++			}
++			sha := sha256.New()
++			for off := int64(0); off < n; {
++				if e := src.ctx.Err(); e != nil {
++					return res, e
++				}
++				k := min(int64(len(buf)), n-off)
++				if e := repPQreadFull(f, buf[:k], off); e != nil {
++					return res, e
++				}
++				sha.Write(buf[:k])
++				off += k
++			}
++			q.SHA256 = hex.EncodeToString(sha.Sum(nil))
++			fmt.Fprintf(h, "%q %d %s\n", p, n, q.SHA256)
++		}
++		res.Files = append(res.Files, q)
++	}
++	if deep {
++		res.SHA256 = hex.EncodeToString(h.Sum(nil))
++	}
++	return res, nil
++}
++func (s *Store) LanceClosure(ctx context.Context, tree string, gen uint64, prefix string, v uint64, deep bool) (LanceClosureResult, error) {
++	if prefix != "" && !lanceNativePath(prefix) {
++		return LanceClosureResult{}, fmt.Errorf("Lance invalid prefix")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return LanceClosureResult{}, e
++	}
++	defer r.Close()
++	return lanceNativePlan(lanceNativeSource{r, prefix, ctx}, v, deep)
++}
++func (s *Store) LanceTree(ctx context.Context, tree string, gen uint64, prefix string, v uint64, deep bool, dest string) (LanceClosureResult, error) {
++	if prefix != "" && !lanceNativePath(prefix) {
++		return LanceClosureResult{}, fmt.Errorf("Lance invalid prefix")
++	}
++	if dest == "new" {
++		dest = newUUIDv7()
++	}
++	if dest == tree {
++		return LanceClosureResult{}, fmt.Errorf("Lance separate destination required")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return LanceClosureResult{}, e
++	}
++	defer r.Close()
++	src := lanceNativeSource{r, prefix, ctx}
++	res, e := lanceNativePlan(src, v, deep)
++	if e != nil {
++		return res, e
++	}
++	dirs := map[string]bool{}
++	for _, f := range res.Files {
++		for p := path.Dir(f.Path); p != "."; p = path.Dir(p) {
++			dirs[p] = true
++		}
++	}
++	ds := slices.SortedFunc(maps.Keys(dirs), func(a, b string) int {
++		return cmp.Or(cmp.Compare(strings.Count(a, "/"), strings.Count(b, "/")), strings.Compare(a, b))
++	})
++	applied, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		n := 0
++		for _, p := range ds {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			if e := fn(n, &FileTreeOp{Op: "mkdir", Path: p, All: true}); e != nil {
++				return e
++			}
++		}
++		for _, f := range res.Files {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			from := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: src.name(f.Path)}
++			if e := fn(n, &FileTreeOp{Op: "compose", Path: f.Path, All: true, From: &from, SHA256: f.SHA256}); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if e != nil {
++		return res, e
++	}
++	if applied.Status != "committed" || applied.Root == nil {
++		return res, fmt.Errorf("Lance destination not committed")
++	}
++	res.TargetTree, res.TargetGeneration = dest, applied.Root.Gen
++	return res, nil
++}
++func runDatasetLance(args []string, create bool) {
++	f := flag.NewFlagSet("dataset lance", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned source generation")
++	prefix := f.String("path", "", "Lance directory within source")
++	v := f.Uint64("version", 0, "table version (0: latest)")
++	deep := f.Bool("deep", false, "read and SHA256 verify selected files")
++	f.Parse(args)
++	n := 1
++	if create {
++		n++
++	}
++	if f.NArg() != n {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset lance-closure|lance-tree -store DIR [-generation N] [-path PREFIX] [-version V] [-deep] SOURCE [DEST|new]")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset lance:", e)
++			os.Exit(1)
++		}
++	}
++	_, e := os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	var res LanceClosureResult
++	if create {
++		res, e = s.LanceTree(context.Background(), f.Arg(0), *gen, *prefix, *v, *deep, f.Arg(1))
++	} else {
++		res, e = s.LanceClosure(context.Background(), f.Arg(0), *gen, *prefix, *v, *deep)
++	}
++	fail(e)
++	volPrint(res)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && (args[0] == "lance-closure" || args[0] == "lance-tree") {
++		runDatasetLance(args[1:], args[0] == "lance-tree")
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset lance-closure -store DIR [-generation N] [-path PREFIX] [-version V] [-deep] SOURCE
++       zeros3 dataset lance-tree -store DIR [-generation N] [-path PREFIX] [-version V] [-deep] SOURCE DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
