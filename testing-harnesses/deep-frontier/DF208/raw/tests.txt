@@ -1,0 +1,16 @@
+Engine blob 30915b4b3bf8da275207ae68fe384fb0034aa388. Test binaries built with -gcflags='-N -l' (go test -c), 4 processes. No blanket selection, no gate.
+
+1. TestDF208* and code/neighbours.txt: 90 tests. Normal: 89 pass, 1 skip, 0 fail, under 2 min. ZEROS3_G1_RETIRE_ALL=1: the same, under 2 min.
+   The skip was TestDF208Reused, which waited for the host to give an inode number again. It writes the number itself now; run again in both modes with all TestDF208*: 13 pass.
+   Afterwards only the oracle changed (a conflict of a file with several names may be listed under any of them): TestDF208* pass, normal.
+   The neighbours were also run before the last changes; TestDF150GraphFollowsTrees failed then, because a fork of a fork got the new root version. It does not any more.
+2. TestDF208Model with other seeds: 5200 on an earlier engine, 1320 on this one (seeds 20400-21719), 6 merges each and more with resolved conflicts. Seed 20409 led to the change of the oracle above.
+3. Race detector: TestDF208{Model (12 seeds),Together,Transaction,Lineage,Track,Commands}, TestDF197Together, TestDF204Readers, TestDF207TreeRenames: pass, no report.
+4. FuzzDF208Root: 20 s, 3565176 executions, no finding.
+5. code/defects.py: 40 of 40 caught (defects.txt). Two of the first list were taken out: one changes only a hint, one changes nothing, because what it switched off is done a second time.
+6. code/cli.sh: cli.txt.
+Expected to fail until the integrator regenerates producer sums: TestDF45ProducerIdentity, TestDF45UpgradeKeepsProducerKinds, TestDF45ProducerChangeInvalidates. They were run and fail; that this is the only reason was not checked further.
+
+Seconds of the new tests, normal, unoptimized binary:
+Model 2.99, Cases 0.27, Lineage 0.07, OldForks 0.02, Roots 0.34, Crash 0.18, Transaction 0.04, Commands 0.02, Together 0.17, Track 2.01, Marks 0.02, Reused 0.03, OtherStore 0.03
+Not run, by assignment: scripts/validate.sh fast and authority.

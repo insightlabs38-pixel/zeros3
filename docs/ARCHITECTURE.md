@@ -898,6 +898,19 @@ point to inode numbers, and no path is an object key.
 The first tree adds the store feature `filetrees`, which older binaries refuse. The first special file or extended attribute of
 a tree gives its roots version 3 from then on and the store the feature `treemeta`; other trees are written as before.
 
+**Branches** (section 16za2, DF208). A fork is a branch of a tree. `tree merge` brings what one branch did into another one, by a three-way comparison with the newest generation that both include.
+
+- *Which file is which* follows from inode numbers, not from paths or contents. A fork goes on numbering at a random distance of at least 2^40 from its origin, so branches never give one number to two
+  files, and a merge keeps all numbers. What was renamed is known as such, whatever was written to it. Only of a directory, or of an equal file, that was removed and made again under its name is it assumed that it is the same.
+- *What a tree includes* its root says: its own line, its origin (the last generation taken from another tree) and, from version 4 on, the newest generation taken of each further tree, at most 40. The base is
+  found from the heads alone, though intermediate generations are gone; it must be there itself, or as generation 1 of a fork of it. Where that is not certain, the merge is refused and says why.
+- *Changes* are found by the nodes that two maps do not share, so a merge costs what the branches did. A fact that one side changed is taken, equal changes are one, the later time wins, and everything else is a
+  conflict that is listed and changes nothing: both wrote one file, one name for two things, two names for one file, a change of what the other one removed, something put into a removed directory, directories below each other.
+  The bytes of files are never merged. The caller can say for single conflicts or all of them whose changes count.
+- *The result* is the next generation, with the map of the branch if the tree itself had not changed, else with the rows that differ. Chunks are named again, not copied. It can be a part of a transaction.
+
+The first root that takes a generation of another tree over one of its own has version 4 and gives the store the feature `treemerge`. Forks alone are written as before.
+
 **On a running server** (section 16zv, DF197) a client changes a tree by batches. A batch is a list of the writer's own operations and becomes one
 generation or nothing. Content travels before it, as chunks that the server says it lacks; the batch names them, and the server looks up and
 pins every one before it changes anything. A batch without a condition is applied to whatever the head is, so clients queue and none is lost. No session is

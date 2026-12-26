@@ -65,6 +65,8 @@ deployment shape, and persistent-format versions. For usage, start with
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
   sending only what the server lacks; trees keep devices, FIFOs, extended attributes, ACLs and capabilities. Not below an owner's address, nor while mounted for writing.
+- **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing
+  published until they are settled. Whole files only: contents are never merged. `sync -track` follows renames in a working copy.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
   that prove and keep what a host already has (`zeros3 checkpoint ... -endpoint`, DF178).
 - **Experimental, default off:** optional structured representations
@@ -174,7 +176,7 @@ understand a required format must refuse the store instead of guessing.
 | Volume root | 2, 3 | `volumes/<uuid>/<generation>.zvr`, magic `ZS3VROOT`; map nodes `ZVN2` and overlay runs `ZVR2` are CAS chunks (DF148). Version 1 (`ZVN1`, `ZVR1`, DF140) is read, kept and patched. Version 3 (DF176, feature `volnotes`) is version 2 with a note, a JSON object of at most 2 KiB; only a generation that has one is written so |
 | Volume flush log | 1 | `volumes/<uuid>/<generation>.zvl`, magic `ZS3VLOG1`, records `ZVLR`: edits flushed after that generation (DF149) |
 | Volume bundle | 1 | one volume generation, full or against a base, magic `ZS3BVOL1` (DF140) |
-| File tree root | 1, 2, 3 | `filetrees/<uuid>/<generation>.zft`, magic `ZS3FTREE`; map nodes and overlay runs `ZFN1` are CAS chunks; feature `filetrees` (DF150). Version 2: extents may be woven, feature `treeweave` (DF162). Version 3 (DF197, feature `treemeta`): special files and extended attributes; a flag byte says whether extents may be woven. Only a tree that has or had one is written so |
+| File tree root | 1, 2, 3, 4 | `filetrees/<uuid>/<generation>.zft`, magic `ZS3FTREE`; map nodes and overlay runs `ZFN1` are CAS chunks; feature `filetrees` (DF150). Version 2: extents may be woven, feature `treeweave` (DF162). Version 3 (DF197, feature `treemeta`): special files and extended attributes; a flag byte says whether extents may be woven. Only a tree that has or had one is written so. Version 4 (DF208, feature `treemerge`): a list of merged trees; only of a tree that took a generation of another one over its own |
 | File tree bundle | 1 | one tree generation, full or against a base, magic `ZS3BFTR1` (DF150) |
 | Archive | 1 | a tar whose first member is `zeros3-archive/README.txt`, the format's own text: many roots over one record set, alone or against base archives named by ID (DF158); a scope's retained versions are a `history` root (archive feature `history`, DF187), which older builds refuse |
 

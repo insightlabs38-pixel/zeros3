@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 3, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1, "views": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1042,6 +1042,8 @@ All paths start with `/_zeros3/v1/tree/`; requests are signed as usual. An unkno
 | `GET ls?tree=[&generation=][&path=][&after=][&limit=]` | `entries` of a directory in the byte order of their names; with `more`, go on with `after` the last name and the `generation` of the answer |
 | `POST apply?tree=[&create=1][&expect=[&commitment=]][&keep=][&deflate=1]` | the body, a batch, becomes one generation |
 | `POST create`, `POST fork?tree=[&generation=]` | a new tree, empty or sharing everything with that generation |
+| `GET diff?tree=[&generation=]&with=[&with_generation=][&common=1][&limit=]` | what differs between two generations of trees, by path with renames; with `common` what the second one did since the newest generation that both include (`tree_api` 2) |
+| `POST merge?tree=` | brings a generation of a branch into the tree ([below](#merging-branches-of-a-tree); `tree_api` 2) |
 | `POST retain?tree=&keep=`, `DELETE delete?tree=[&generation=]` | old generations, or the tree |
 
 Content is read under S3 names ([below](#reading-a-generation-of-a-file-tree)).
@@ -1079,6 +1081,29 @@ An answer that is lost says nothing; a client that must know uses `expect` and l
 Errors: `NoSuchTree`, `NoSuchPath`, `NoSuchAttribute` (404), `VolumeConflict`, `VolumeBusy` (a mount or a long writer has the tree), `PathExists`,
 `DirectoryNotEmpty` (409), `NotADirectory`, `IsADirectory`, `IsASymbolicLink`, `IsASpecialFile`, `InvalidArgument` (400), `SlowDown` (503), `InsufficientStorage` (507). The message names the operation by its number.
 The API is not served below an owner's prefix.
+
+### Merging branches of a tree
+
+`POST merge?tree=` takes one JSON object of at most 1 MiB:
+
+```json
+{"from": {"id": "<UUID of the branch>", "generation": 5, "commitment": "<hex>"}, "expect": 12, "commitment": "<hex>",
+ "base": {"id": "<UUID>", "generation": 9}, "prefer": "ours", "resolve": {"etc/app.conf": "theirs"}, "plan": true}
+```
+
+Only `from.id` is needed; its `generation` is the head otherwise. The base is found from what the roots say, or `base` names a generation that both sides include. The rules are in
+[ARCHITECTURE.md](./ARCHITECTURE.md#file-trees). The answer has `status`:
+
+- `unchanged`: the tree has all of it already. `fast-forward`: the tree has not changed since the base, and its next generation has the branch's content. `merged`: `changes` counts files and
+  directories that were `added`, `removed`, `moved`, or got other `content` or `attributes`. All three have the head as `root`, but not with `plan`, which changes nothing.
+- `conflicts`: **the status is 200 and nothing has changed.** Each of `conflicts` has the `path` that `resolve` can name, `kind` (`content`, `attributes`, `name`, `rename`, `deleted`, `directory`, `cycle`),
+  and of `base`, `ours` and `theirs`, where it is there, `path`, `inode`, `type`, `size` and for content the ranges `changed`. At most 10 000 are listed, `more_conflicts` counts the others.
+  `resolve` says for single ones, `prefer` for all others, whose changes count. A path in `resolve` that is not in conflict is refused.
+
+`base`, `ours` and `theirs` of the answer are `UUID@GENERATION`. Errors besides those above: `NoCommonGeneration` (409): the message says whether there is none, whether it was deleted, or which generations to choose from.
+
+In a transaction (below) a root of a tree can have `"merge": {}` beside `from`, with `base`, `prefer` and `resolve` if needed: the next generation is then the result of the merge. A conflict
+that is left refuses the whole transaction with `MergeConflict` (409).
 
 ## Composing an object
 
