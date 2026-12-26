@@ -1,0 +1,10 @@
+add root-staged kill -9 state None
+add catalog-staged kill -9 state None
+add catalog-renamed kill -9 state installed
+add catalog-durable kill -9 state installed
+add root-installed kill -9 state live
+drop catalog-staged kill -9 state live
+drop catalog-renamed kill -9 state removed
+drop catalog-durable kill -9 state removed
+drop root-unlinked kill -9 state removed
+missing/corrupt committed distinct from tombstone; explicit new incarnation exact
