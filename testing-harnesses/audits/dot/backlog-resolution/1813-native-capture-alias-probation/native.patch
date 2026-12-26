@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -232153,7 +232153,27 @@
+ 	bk, br, bo := bn()
+ 	h := &packHandles{}
+ 	defer h.close()
++	// Cache only repeatedly encountered exact UUID/SHA identities, in
++	// this pinned comparison. A distinct first touch retains no descriptor.
++	type memoSlot struct {
++		man [16]byte
++		sha [32]byte
++		seen,ready bool
++		rows []bundleChunkDesc
++		body string
++		charge int
++	}
++	var memo [256]memoSlot
++	used:=0
++	const memoBudget=4<<20
+ 	chunks := func(r snapRow) ([]bundleChunkDesc, string, error) {
++		m:=&memo[r.sha[0]]
++		same:=m.seen&&m.man==r.man&&m.sha==r.sha
++		if same&&m.ready {return m.rows,m.body,nil}
++		if !same {
++			used-=m.charge
++			*m=memoSlot{man:r.man,sha:r.sha,seen:true}
++		}
+ 		man, e := s.readVerifiedManifestH(string(nsAppendUUID(nil, r.man[:])), r.sha, h, true)
+ 		if e != nil {
+ 			return nil, "", e
+@@ -232166,6 +232186,13 @@
+ 			}
+ 			out = append(out, bundleChunkDesc{sum, uint32(c.Length)})
+ 		}
++		if same {
++			charge:=64+len(man.ObjectSHA256)+cap(out)*40
++			if charge<=memoBudget-used {
++				m.rows,m.body,m.charge,m.ready=out,man.ObjectSHA256,charge,true
++				used+=charge
++			}
++		}
+ 		return out, man.ObjectSHA256, nil
+ 	}
+ 	have := map[[32]byte]bool{}

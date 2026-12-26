@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativeAliasDiffMemo1801
+=== RUN   TestBacklogNativeAliasDiffMemo1801/1024/true
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=true trial=0 ns=921842 alloc=349992 hits=1764 miss=284 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=false trial=0 ns=8677231 alloc=1751144 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=false trial=1 ns=14914396 alloc=1751112 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=true trial=1 ns=4391483 alloc=349992 hits=1764 miss=284 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=true trial=2 ns=1435177 alloc=349992 hits=1764 miss=284 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=true memo=false trial=2 ns=7673990 alloc=1751112 hits=0 miss=0 needs=10
+=== RUN   TestBacklogNativeAliasDiffMemo1801/1024/false
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=true trial=0 ns=5744656 alloc=1751112 hits=0 miss=2048 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=false trial=0 ns=4483752 alloc=1751112 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=false trial=1 ns=4547138 alloc=1751112 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=true trial=1 ns=4101935 alloc=1751112 hits=0 miss=2048 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=true trial=2 ns=3671195 alloc=1751112 hits=0 miss=2048 needs=10
+    regression_test.go:211: aliasDiff1801 n=1024 aliases=false memo=false trial=2 ns=4075606 alloc=1751112 hits=0 miss=0 needs=10
+=== RUN   TestBacklogNativeAliasDiffMemo1801/4096/true
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=true trial=0 ns=1137327 alloc=675704 hits=8160 miss=32 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=false trial=0 ns=15720484 alloc=7150664 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=false trial=1 ns=13583286 alloc=7150664 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=true trial=1 ns=1082475 alloc=675704 hits=8160 miss=32 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=true trial=2 ns=1028413 alloc=675704 hits=8160 miss=32 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=true memo=false trial=2 ns=15004743 alloc=7150664 hits=0 miss=0 needs=10
+=== RUN   TestBacklogNativeAliasDiffMemo1801/4096/false
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=true trial=0 ns=23260823 alloc=7150664 hits=0 miss=8192 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=false trial=0 ns=20741628 alloc=7150664 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=false trial=1 ns=22198152 alloc=7150664 hits=0 miss=0 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=true trial=1 ns=24839447 alloc=7150664 hits=0 miss=8192 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=true trial=2 ns=18223724 alloc=7150664 hits=0 miss=8192 needs=10
+    regression_test.go:211: aliasDiff1801 n=4096 aliases=false memo=false trial=2 ns=18337206 alloc=7150664 hits=0 miss=0 needs=10
+--- PASS: TestBacklogNativeAliasDiffMemo1801 (5.99s)
+    --- PASS: TestBacklogNativeAliasDiffMemo1801/1024/true (0.17s)
+    --- PASS: TestBacklogNativeAliasDiffMemo1801/1024/false (2.24s)
+    --- PASS: TestBacklogNativeAliasDiffMemo1801/4096/true (0.22s)
+    --- PASS: TestBacklogNativeAliasDiffMemo1801/4096/false (3.34s)
+PASS
