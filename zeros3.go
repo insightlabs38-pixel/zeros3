@@ -211623,6 +211623,7 @@ type FileTreeOp struct {
 	SHA256 string         `json:"sha256,omitempty"` // compose of a file: refuse other bytes
 
 	src   io.Reader
+	least int64      // compose: name whole chunks from this size on (section 16zz2)
 	patch *patchFile // compose: what makes the file out of From, or out of nothing (section 16zz)
 }
 
@@ -256696,11 +256697,11 @@ func (x *rootSources) each(ranges []RootRange, fn func(at, n int64, r *RootRange
 // ---- references ---------------------------------------------------------------------
 
 // treeRefs divides [off, off+n) of a source of size bytes into chunks to name and ranges to read. ext is what the source is made of,
-// clipped to the range. See the comment of this section for the rule.
-func treeRefs(ext []ftExt, size, off, n int64) (names []ftExt, read [][2]int64) {
+// clipped to the range. See the comment of this section for the rule. least is cdcMinChunkSize, or less for whole chunks of a file that nobody will edit.
+func treeRefs(ext []ftExt, size, off, n, least int64) (names []ftExt, read [][2]int64) {
 	for _, e := range ext {
 		whole := e.flags != ftInline && e.flags != ftWoven && e.off == 0 && e.n == e.clen
-		if n > ftInlineMax && e.flags != ftInline && (e.n >= cdcMinChunkSize || whole && e.end == size) {
+		if n > ftInlineMax && e.flags != ftInline && (e.n >= cdcMinChunkSize || whole && (e.end == size || e.n >= least)) {
 			names = append(names, e)
 		} else if k := len(read) - 1; k >= 0 && read[k][1] == e.start() {
 			read[k][1] = e.end
@@ -256867,14 +256868,15 @@ func (h *FileTreeFile) finish(want string, a FileTreeAttr) error {
 // treeCompose writes into a file tree.
 type treeCompose struct {
 	*rootSources
-	t *FileTree
+	t     *FileTree
+	least int64 // of treeRefs, 0: as ever
 }
 
 func (t *FileTree) composer() treeCompose {
 	if t.from == nil {
 		t.from = t.st.s.rootSources()
 	}
-	return treeCompose{t.from, t}
+	return treeCompose{t.from, t, 0}
 }
 
 // write puts the ranges into the file, one after the other from at on.
@@ -256926,7 +256928,7 @@ func (x treeCompose) place(h *FileTreeFile, at int64, in *composeInput, off, n i
 			return err
 		}
 	}
-	names, read := treeRefs(ext, in.size, off, n)
+	names, read := treeRefs(ext, in.size, off, n, cmp.Or(x.least, cdcMinChunkSize))
 	if err := x.mapped(h, at, n, names, off); err != nil {
 		return err
 	}
@@ -256966,6 +256968,7 @@ func (x *rootSources) read(in *composeInput, read [][2]int64, fn func(p []byte, 
 func (t *FileTree) compose(op *FileTreeOp, a FileTreeAttr) error {
 	bad := func(why string) error { return ftErr(op.Op, op.Path, fmt.Errorf("%w: %s", errCompose, why)) }
 	x, whole := t.composer(), op.Op == "compose"
+	x.least = op.least
 	if op.patch != nil {
 		return x.patch(op, a)
 	}
@@ -269708,6 +269711,7 @@ const (
 	tableVersions = "write.metadata.previous-versions-max"
 	tableNameProp = "zeros3.name"
 	tableOpKey    = "zeros3.operation-id"
+	tableChunk    = 512 // a file's chunks of so many bytes are named, shorter ones copied: it is never edited, and small columns are chunks
 )
 
 // Bounds; variables for tests and the lab.
@@ -272286,7 +272290,7 @@ func (e *tableEdit) files(ctx context.Context, ref string, src []tableSource) er
 		}
 		e.here[rel], e.dirs[path.Dir(rel)] = true, true
 		from := src[i].from
-		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &from})
+		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &from, least: tableChunk})
 		f.path = e.at(rel)
 		adds = append(adds, f)
 	}
@@ -273441,7 +273445,7 @@ func (e *tableEdit) adopt(ctx context.Context) error {
 			return "", tableErr("%s has %d bytes, and the table says %d", f.path, in.size, f.size)
 		}
 		e.here[rel], e.dirs[path.Dir(rel)] = true, true
-		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &src})
+		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &src, least: tableChunk})
 		return rel, nil
 	})
 }

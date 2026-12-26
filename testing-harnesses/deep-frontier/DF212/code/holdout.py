@@ -63,7 +63,8 @@ if sys.argv[1] == "set1":
     base = [x for x in all_ if x[0] in months[:3]]; later = [x for x in all_ if x[0] in months[3:]]
     single = [x for x in later if x[1].startswith(x[0])][:60]; rest = [x for x in later if x not in single]
     key = lambda x: f"{x[0]}/{x[1]}.parquet"
-    re_ = [x for x in base if x[1].startswith(x[0])][5:55:5]; gone = [x for x in base if x[1].startswith(x[0])][60:65]
+    once = [x for x in base if x[1].startswith(x[0]) and sum(y[1] == x[1] for y in all_) == 1]  # pyiceberg deletes by filter, so the day must be in one file
+    re_, gone = once[5:55:5], once[60:65]
     local = duckdb.connect()
     os.makedirs(H + "/re", exist_ok=True)
     for x in re_:
@@ -90,7 +91,7 @@ if sys.argv[1] == "set1":
                         from pyiceberg.catalog.sql import SqlCatalog; from pyiceberg.transforms import DayTransform
                         db = f"{H}/cat{rnd}.db"; os.path.exists(db) and os.remove(db)
                         s.fs.mkdir("wh"); c = SqlCatalog("c", uri="sqlite:///" + db, warehouse="s3://wh/w", **s.props); c.create_namespace("n")
-                        sch = pq.read_schema(add[0][1]); tab = c.create_table("n.t", schema=sch)
+                        sch = pa.schema([x.with_nullable(True) for x in pq.read_schema(add[0][1])]); tab = c.create_table("n.t", schema=sch)
                         with tab.update_spec() as u: u.add_field("tpep_pickup_datetime", DayTransform(), "d")
                     with tab.transaction() as x:
                         if remove:
@@ -133,7 +134,7 @@ if sys.argv[1] == "set1":
         meta = lambda: T["meta"] if arm == "T" else tab.metadata_location
         sql = lambda snap=None: "read_parquet('s3://in/d/**/*.parquet')" if arm == "L" else f"iceberg_scan('{meta()}'" + (f", snapshot_from_id={snap}" if snap else "") + ")"
         if arm != "L":
-            assert rows(q, sql()) == rows(local, src(state.values())); n = 1
+            assert rows(q, sql()) == rows(local, src(state.values())), (rows(q, sql()), rows(local, src(state.values()))); n = 1
             if rnd == 0 or arm == "T":
                 for snap, st in states[-13:-2]: assert rows(q, sql(snap)) == rows(local, src(st.values())), snap; n += 1
             res["states_equal"] = n
