@@ -1,0 +1,39 @@
+func (s *Store) captureRetireInventoryStock1763() (map[archiveRoot]int, uint64, error) {
+	s.vols.mu.Lock()
+	epoch := s.vols.published
+	s.vols.mu.Unlock()
+	ids, e := s.rootIDs(fileTreeKind)
+	if e != nil {
+		return nil, 0, e
+	}
+	named := map[archiveRoot]int{}
+	for _, id := range ids {
+		gens, e := s.FileTreeGenerations(id)
+		if errors.Is(e, errNoSuchFileTree) {
+			continue
+		}
+		if e != nil {
+			return nil, 0, e
+		}
+		for _, g := range gens {
+			r, e := s.CaptureAt(id, g, false)
+			if errors.Is(e, errVolumeArgument) || errors.Is(e, errNoSuchFileTree) {
+				continue
+			}
+			if e != nil {
+				return nil, 0, e
+			}
+			for _, m := range r.Members {
+				named[m.root()]++
+			}
+		}
+	}
+	s.vols.mu.Lock()
+	same := epoch == s.vols.published
+	s.vols.mu.Unlock()
+	if !same {
+		return nil, 0, errCaptureInventoryMoved
+	}
+	return named, epoch, nil
+}
+

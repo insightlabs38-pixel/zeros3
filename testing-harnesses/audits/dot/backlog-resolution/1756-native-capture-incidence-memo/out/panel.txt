@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeCaptureIncidenceMemo1756
+    regression_test.go:131: incidence1756 phase=cold records=320 reads=320 hits=0 stock_ns=8255988 memo_ns=8110638 stock_alloc=1747776 memo_alloc=2219528
+    regression_test.go:131: incidence1756 phase=warm records=320 reads=0 hits=320 stock_ns=7775412 memo_ns=1869063 stock_alloc=1733688 memo_alloc=497328
+    regression_test.go:131: incidence1756 phase=ordinary-publish records=336 reads=16 hits=320 stock_ns=8931278 memo_ns=2018448 stock_alloc=1807704 memo_alloc=582064
+    regression_test.go:131: incidence1756 phase=alias records=337 reads=1 hits=336 stock_ns=6995514 memo_ns=2849213 stock_alloc=1813784 memo_alloc=535000
+    regression_test.go:131: incidence1756 phase=prune records=334 reads=0 hits=334 stock_ns=7930001 memo_ns=2967602 stock_alloc=1786096 memo_alloc=526280
+    regression_test.go:131: incidence1756 phase=new-capture records=335 reads=1 hits=334 stock_ns=7139661 memo_ns=2194985 stock_alloc=1811536 memo_alloc=533528
+    regression_test.go:131: incidence1756 phase=recreated-same-id records=332 reads=1 hits=331 stock_ns=7361536 memo_ns=1944496 stock_alloc=1773632 memo_alloc=535800
+--- PASS: TestBacklogNativeCaptureIncidenceMemo1756 (0.25s)
+PASS
