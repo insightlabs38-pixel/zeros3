@@ -1,0 +1,9 @@
+=== RUN   TestBacklogExactJSONEnd1637
+    regression_test.go:32: json1637 prune exact document and whitespace controls passed
+    regression_test.go:48: json1637 canonical sealed JSON exact bytes preserved
+    regression_test.go:49: json1637 volume JSON exact document and whitespace controls passed
+    regression_test.go:50: json1637 budget policy exact document and whitespace controls passed
+    regression_test.go:54: json1637 lifecycle exact document and whitespace controls passed
+    regression_test.go:84: native history tail="" err=volume: invalid argument: history: bad first line
+--- FAIL: TestBacklogExactJSONEnd1637 (0.00s)
+FAIL
