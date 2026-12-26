@@ -1,0 +1,27 @@
+Final engine blob 1e00a517a2d0597013c96a12d0a0845ed403f1ba, zeros3_df201_test.go 4e5560234a52deee8bb54cdfc66fca42d0f52d92, zeros3_df201_recovery_test.go 59adb4a66634b41025dbc383d0c7468dc72f93f3, go1.27.5.
+No fast, authority or other blanket gate was run. Each test in a process of its own, four at a time (code/t.sh).
+
+Selection: tests whose bodies name a function or file this changes (scanSegmentFile, recoverSegments, segment names, FORMAT.json, protectInit/Sync/Repair, generation table, handoff fence), found by a search of the sources, with all of
+DF141, DF156, DF157 and DF159. Left out: TestAuthorityPersistenceLossModel (60 s; passed on an earlier blob of this branch).
+  normal:                              143 tests, 149 s summed, 0 failures
+  retire-all (ZEROS3_G1_RETIRE_ALL=1): DF201 14 tests on the final blob, 0 failures; DF141 DF156 DF157 DF159 47 tests on blob 13c9701f (before the last change, which concerns numbered segments), 0 failures
+  race: TestDF201Serving, CaptureKeepsDamageOut, OpenMends, TestDF157DamagedPackServesAndHeals, TestDF156CutOrder: clean, 15 s
+  fuzz: FuzzDF201Judge 41 s, 200491 executions, on blob 13c9701f: clean
+Fail by assignment until DF203 regenerates the producer stamp: TestDF45ProducerIdentity, TestDF45ProducerChangeInvalidates, TestDF45UpgradeKeepsProducerKinds.
+Changed expectation: TestDF156LooseAndBodies. A damaged loose chunk that the generation has is mended now; the old assertion (it stops the next generation, which is kept) holds for a chunk written after the generation.
+
+Seconds of the new tests, normal:
+  TestDF201AnotherPast 0.49s
+  TestDF201CaptureKeepsDamageOut 0.14s
+  TestDF201CrashWhileMending 0.21s
+  TestDF201Domains 0.53s
+  TestDF201EveryFile 0.58s
+  TestDF201NothingUndone 2.00s
+  TestDF201OpenMends 0.45s
+  TestDF201ProtectedArchive 0.33s
+  TestDF201RandomDamage 1.64s
+  TestDF201RecoveryFile 2.55s
+  TestDF201RecoveryPieces 0.63s
+  TestDF201Refusals 0.70s
+  TestDF201RootsThatAreGone 0.77s
+  TestDF201Serving 1.14s

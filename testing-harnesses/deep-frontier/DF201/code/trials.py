@@ -28,6 +28,8 @@ for i in range(N):
     same=lambda x:os.path.exists(d+'/'+x) and hashlib.sha256(open(d+'/'+x,'rb').read()).hexdigest()==want[x]
     # A journal may come back unsealed: its frames are compared, by what they add up to and by the deep verification.
     ok=a==0 and v==0 and all(same(x) for x in want if not x.startswith('journal/h') and x!='journal/visibility.log') and logical(d)==LOG
+    if not ok:
+        sys.stderr.write(f'{i} {k} at {at} of {n}: repair {a} verify {v} log {logical(d)==LOG} changed {[x for x in want if not same(x)]}\n'); shutil.rmtree(W+'/bad',ignore_errors=True); shutil.copytree(d,W+'/bad')
     res[next(q for q in kinds if k in kinds[q])].append((ok,t))
 for q in sorted(res): print(f'{q:18} trials {len(res[q]):3}  exact {sum(o for o,_ in res[q]):3}  repair {statistics.median(t for _,t in res[q]):.2f} s')
 print(f'{"all":18} trials {N:3}  exact {sum(o for x in res.values() for o,_ in x):3}')

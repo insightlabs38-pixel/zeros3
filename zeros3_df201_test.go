@@ -642,6 +642,14 @@ func TestDF201AnotherPast(t *testing.T) {
 	other, oseg := old()
 	_ = other
 	x := df141Read(t, filepath.Join(other, oseg))
+	// The file itself, damaged at its start, is known by the units in its other pieces.
+	own := df141Read(t, path)
+	for _, n := range []int{1, 600, 100_000, len(own) - 200_000} {
+		df141Overwrite(t, path, 0, make([]byte, n))
+		if rep, err := mendStore(dir, nil, mendOptions{apply: true}); err != nil || len(rep.Mended) != 1 || !bytes.Equal(df141Read(t, path), own) {
+			t.Fatalf("%d bytes at the start of a numbered segment: %v %+v", n, err, rep)
+		}
+	}
 	if bytes.Equal(x, df141Read(t, path)) {
 		t.Fatal("fixture: equal segments")
 	}

@@ -17,7 +17,7 @@ D=[
 		why = errMendUnknown
 	}'''),
 ('a candidate is written without its proof','why = mendJudge(e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown)','why = mendJudge(e.path, v, v.size, need); why != nil && false'),
-('lost commits after the generation are not noticed','if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {\n			return unrepaired','if err := errProtTable; false {\n			return unrepaired'),
+('lost commits after the generation are not noticed','if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {\n			return unrepaired','if err := errProtTable; err == nil {\n			return unrepaired'),
 ('FORMAT.json before its copy','''	if protExists(filepath.Join(root, protLocalDir)) {
 		if err := writeFormatTwin(root, data); err != nil {
 			return err
@@ -32,6 +32,7 @@ D=[
 ('another store\'s generation is used','f.StoreID != m.src.g.StoreID {','false {'),
 ('history sealed later has no way back','	if m.opt.live != nil || f == nil || size < e.size {\n		return false, nil','	if true || m.opt.live != nil || f == nil || size < e.size {\n		return false, nil'),
 ('segment names start from 1 again','nextSeq: segFirstSeq()}','nextSeq: 1}'),
+('a numbered segment needs no unit to be known','			if hi <= size && !slices.ContainsFunc(v.patch, func(p mendPatch) bool { return p.off < hi && lo < p.off+p.n }) {','			if hi <= size {'),
 ('a recovered file is not proven as a whole','if hex.EncodeToString(h.Sum(nil)) != r.id {','if false {'),
 ('pieces of two files are mixed','r.g != m.g || r.id != id || !slices.Equal(cols, m.cols)','r.g != m.g'),
 ('a damaged archive is protected','return st, fmt.Errorf("archive: not protected, because it does not verify: %w", err)','st.Archive = ""'),

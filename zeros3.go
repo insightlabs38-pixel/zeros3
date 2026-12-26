@@ -194019,7 +194019,7 @@ func mendNameReused(rel string) bool {
 }
 
 // keeps reports that the patches of an append-only file take away nothing that proves itself: v has every sound record of the file, where it
-// is. Under a name that may have been used again it must have some, or nothing says that they are one file.
+// is. Under a name that may have been used again something must show that they are one file.
 func (m *mender) keeps(rel string, f *os.File, size int64, v *mendView) (bool, error) {
 	var sound [][2]int64
 	base := filepath.Base(rel)
@@ -194050,7 +194050,25 @@ func (m *mender) keeps(rel string, f *os.File, size int64, v *mendView) (bool, e
 			return false, err
 		}
 	}
-	return !mendNameReused(rel) || len(sound) > 0 && sound[0][1] > packHeaderSize, nil
+	if !mendNameReused(rel) || len(sound) > 0 && sound[0][1] > packHeaderSize {
+		return true, nil
+	}
+	// Damaged at its start. A publication unit holds frames of the journal, with their sequences and new identities: one that both files have,
+	// outside every patch, was written once.
+	if _, v2, ok := parseSegName(base); ok {
+		sc := segScan{size: v.size}
+		if err := scanSegmentRecords(v, v2, &sc); err != nil {
+			return false, err
+		}
+		for _, i := range sc.units {
+			lo := int64(sc.entries[i].off)
+			hi := lo + int64(sc.entries[i].stored)
+			if hi <= size && !slices.ContainsFunc(v.patch, func(p mendPatch) bool { return p.off < hi && lo < p.off+p.n }) {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }
 
 // sameRange compares two files in [lo, hi).
