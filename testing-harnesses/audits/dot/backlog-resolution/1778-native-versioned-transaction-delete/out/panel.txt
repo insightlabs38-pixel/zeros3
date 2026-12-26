@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeVersionedTransactionPut1773
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/native-two-versions
+    regression_test.go:144: versionPut1773 actual identical-body second version fresh ID, previous visible IDs retained, dry-run/stale/unsupported controls and checkpoint/reopen
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-staged
+    regression_test.go:178: exact native mixed publication after cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-decided
+2026/12/26 09:29:28 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:178: exact native mixed publication after cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionPut1773 (0.03s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/native-two-versions (0.01s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-staged (0.01s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-decided (0.01s)
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=false
+    regression_test.go:280: stale root 0: volume: the head generation is not the expected one: volume 01a2b2c1-b2d3-7425-a038-b91c9f578068 exists
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=true
+    regression_test.go:280: stale root 0: volume: the head generation is not the expected one: volume 01a2b2c1-b2d5-7c1a-acc3-eb2929639e14 exists
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged
+    regression_test.go:399: exact mixed cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided
+2026/12/26 09:29:28 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:399: exact mixed cut root-txn-decided
+--- FAIL: TestBacklogNativeVersionedTransactionDelete1778 (0.03s)
+    --- FAIL: TestBacklogNativeVersionedTransactionDelete1778/compact=false (0.00s)
+    --- FAIL: TestBacklogNativeVersionedTransactionDelete1778/compact=true (0.00s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged (0.01s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided (0.01s)
+FAIL
