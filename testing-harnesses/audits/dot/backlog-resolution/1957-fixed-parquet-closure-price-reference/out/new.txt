@@ -1,0 +1,13 @@
+=== RUN   TestParquetDeltaClosurePrice1957
+    price_test.go:125: source=paths-sha16-sorted-v1 group=width16 rawLogical=72369 rawPackModel=72680 repLogical=77492 repPackModel=77406 exactRecordBytes=165 deltaFeature=true
+    price_test.go:125: source=paths-sha16-shuffled-v2 group=width16 rawLogical=74485 rawPackModel=74991 repLogical=75917 repPackModel=77347 exactRecordBytes=165 deltaFeature=true
+    price_test.go:125: source=lines-sha32-sorted-v2 group=width32 rawLogical=249491 rawPackModel=250498 repLogical=409237 repPackModel=275309 exactRecordBytes=165 deltaFeature=true
+    price_test.go:125: source=lines-sha32-null-v1 group=width32 rawLogical=232759 rawPackModel=233673 repLogical=377221 repPackModel=251937 exactRecordBytes=165 deltaFeature=true
+    price_test.go:125: source=offsets8-v2 group=width8 rawLogical=19451 rawPackModel=18171 repLogical=107075 repPackModel=24228 exactRecordBytes=165 deltaFeature=true
+    price_test.go:125: source=offsets8-null-v1 group=width8 rawLogical=23802 rawPackModel=16835 repLogical=101378 repPackModel=22771 exactRecordBytes=165 deltaFeature=true
+    price_test.go:155: group=width8 files=2 deltaFeatureFiles=2 rawDistinct=6 rawLogical=43249 rawUnionPackModel=34906 rawIndividualPackSum=35006 repDistinct=52 repLogical=208453 repUnionPackModel=46999 repIndividualPackSum=46999 exactAuthRecordBytes=330
+    price_test.go:155: group=width16 files=2 deltaFeatureFiles=2 rawDistinct=11 rawLogical=146850 rawUnionPackModel=147571 rawIndividualPackSum=147671 repDistinct=45 repLogical=153409 repUnionPackModel=154753 repIndividualPackSum=154753 exactAuthRecordBytes=330
+    price_test.go:155: group=width32 files=2 deltaFeatureFiles=2 rawDistinct=26 rawLogical=482246 rawUnionPackModel=484071 rawIndividualPackSum=484171 repDistinct=165 repLogical=786458 repUnionPackModel=527246 repIndividualPackSum=527246 exactAuthRecordBytes=330
+    price_test.go:155: group=all files=6 deltaFeatureFiles=6 rawDistinct=41 rawLogical=672337 rawUnionPackModel=666348 rawIndividualPackSum=666848 repDistinct=262 repLogical=1148320 repUnionPackModel=728998 repIndividualPackSum=728998 exactAuthRecordBytes=990
+--- PASS: TestParquetDeltaClosurePrice1957 (0.31s)
+PASS

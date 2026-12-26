@@ -1,0 +1,45 @@
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000001.checkpoint.parquet
+    regression_test.go:273: rows=4 groups=1 physical_bytes=14361 selected_reader_bytes=10873 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000003.checkpoint.parquet
+    regression_test.go:273: rows=6 groups=1 physical_bytes=15254 selected_reader_bytes=11863 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000004.checkpoint.parquet
+    regression_test.go:273: rows=7 groups=1 physical_bytes=15389 selected_reader_bytes=12061 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000001.checkpoint.parquet
+    regression_test.go:273: rows=4 groups=1 physical_bytes=14343 selected_reader_bytes=10867 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000003.checkpoint.parquet
+    regression_test.go:273: rows=6 groups=1 physical_bytes=15236 selected_reader_bytes=11857 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000004.checkpoint.parquet
+    regression_test.go:273: rows=7 groups=1 physical_bytes=15371 selected_reader_bytes=12055 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000001.checkpoint.parquet
+    regression_test.go:273: rows=4 groups=1 physical_bytes=14546 selected_reader_bytes=10936 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000003.checkpoint.parquet
+    regression_test.go:273: rows=6 groups=1 physical_bytes=15439 selected_reader_bytes=11926 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000004.checkpoint.parquet
+    regression_test.go:273: rows=7 groups=1 physical_bytes=15577 selected_reader_bytes=12124 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/sidecar-00000000-0000-0000-0000-00000002fecc.parquet
+    regression_test.go:273: rows=3 groups=1 physical_bytes=11529 selected_reader_bytes=12161 selected_calls=63 selected_columns=15 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/sidecar-00000000-0000-0000-0000-00000002fecd.parquet
+    regression_test.go:273: rows=2 groups=1 physical_bytes=11480 selected_reader_bytes=12054 selected_calls=63 selected_columns=15 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/dv-nonnull
+    regression_test.go:273: rows=11 groups=1 physical_bytes=16758 selected_reader_bytes=13660 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/actual-large
+    regression_test.go:273: rows=1026 groups=1 physical_bytes=144028 selected_reader_bytes=133199 selected_calls=83 selected_columns=20 exact
+=== RUN   TestBacklogReferenceDeltaCheckpoint1964/actual-large-multigroup
+    regression_test.go:273: rows=1026 groups=33 physical_bytes=375883 selected_reader_bytes=375854 selected_calls=2643 selected_columns=20 exact
+--- PASS: TestBacklogReferenceDeltaCheckpoint1964 (0.08s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/classic-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/v2-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/dv-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/sidecar-00000000-0000-0000-0000-00000002fecc.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/sidecar-00000000-0000-0000-0000-00000002fecd.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/dv-nonnull (0.00s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/actual-large (0.02s)
+    --- PASS: TestBacklogReferenceDeltaCheckpoint1964/actual-large-multigroup (0.02s)
+PASS

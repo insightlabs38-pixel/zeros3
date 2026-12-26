@@ -1,0 +1,9 @@
+cow-v9 1 20261226175543286 20261226175543308 1800 1 0 427831 427831
+cow-v9 2 20261226175543374 20261226175543401 3000 2 0 712251 712251
+cow-v9 3 20261226175543499 20261226175543546 3000 2 0 963537 993375
+cow-v9 4 20261226175543647 20261226175543673 3301 3 0 1224779 1254617
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1969/produce.py", line 52, in <module>
+    r=t.delete("row_id >= 21 AND row_id < 53")
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hudi._internal.HudiCoreError: Data type error: Unable to cast Int64: CastError("Cannot cast string '21 AND row_id < 53' to value of Int64 type")

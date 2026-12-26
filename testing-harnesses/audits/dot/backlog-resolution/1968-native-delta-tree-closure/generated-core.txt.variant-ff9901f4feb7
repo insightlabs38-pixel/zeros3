@@ -1,0 +1,598 @@
+type deltaDVDecoder struct {
+	r    io.Reader
+	at   uint64
+	err  error
+	word [8]byte
+}
+
+func (d *deltaDVDecoder) take(p []byte) {
+	if d.err != nil {
+		return
+	}
+	_, d.err = io.ReadFull(d.r, p)
+	if d.err == nil {
+		d.at += uint64(len(p))
+	}
+}
+func (d *deltaDVDecoder) u16() uint16 { d.take(d.word[:2]); return binary.LittleEndian.Uint16(d.word[:]) }
+func (d *deltaDVDecoder) u32() uint32 { d.take(d.word[:4]); return binary.LittleEndian.Uint32(d.word[:]) }
+func (d *deltaDVDecoder) u64() uint64 { d.take(d.word[:]); return binary.LittleEndian.Uint64(d.word[:]) }
+
+type deltaDVScratch struct {
+	f            []byte
+	desc, offset []uint32
+	bitmap       []byte
+}
+
+func deltaDVGrow32(x []uint32, n int) []uint32 {
+	if cap(x) < n {
+		return make([]uint32, n)
+	}
+	return x[:n]
+}
+func deltaDVGrow8(x []byte, n int) []byte {
+	if cap(x) < n {
+		return make([]byte, n)
+	}
+	return x[:n]
+}
+
+// Validate a portable bitmap without producing a list of set positions.
+func (s *deltaDVScratch) map32(d *deltaDVDecoder) (count uint64, largest uint32, err error) {
+	bad := fmt.Errorf("invalid portable bitmap geometry")
+	start := d.at
+	cookie := d.u32()
+	n := 0
+	run := false
+	switch {
+	case cookie == 12346:
+		v := d.u32()
+		if v == 0 || v > 65536 {
+			return 0, 0, bad
+		}
+		n = int(v)
+	case cookie&65535 == 12347:
+		n = int(cookie>>16) + 1
+		run = true
+		s.f = deltaDVGrow8(s.f, (n+7)/8)
+		d.take(s.f)
+	default:
+		return 0, 0, bad
+	}
+	s.desc = deltaDVGrow32(s.desc, n)
+	lastKey := -1
+	for i := range s.desc {
+		v := d.u32()
+		k := int(v & 65535)
+		if d.err != nil || k <= lastKey {
+			return 0, 0, bad
+		}
+		lastKey = k
+		s.desc[i] = v
+	}
+	hasOffsets := !run || n >= 4
+	if hasOffsets {
+		s.offset = deltaDVGrow32(s.offset, n)
+		for i := range s.offset {
+			s.offset[i] = d.u32()
+		}
+	}
+	if d.err != nil {
+		return 0, 0, bad
+	}
+	for i, v := range s.desc {
+		if hasOffsets && uint64(s.offset[i]) != d.at-start {
+			return 0, 0, bad
+		}
+		k := v & 65535
+		card := int(v>>16) + 1
+		got, last := 0, -1
+		switch {
+		case run && s.f[i/8]&(1<<uint(i%8)) != 0:
+			nr := int(d.u16())
+			if nr == 0 {
+				return 0, 0, bad
+			}
+			for j := 0; j < nr; j++ {
+				lo := int(d.u16())
+				hi := lo + int(d.u16())
+				if d.err != nil || lo <= last || hi > 65535 {
+					return 0, 0, bad
+				}
+				got += hi - lo + 1
+				last = hi
+			}
+		case card <= 4096:
+			for j := 0; j < card; j++ {
+				lo := int(d.u16())
+				if d.err != nil || lo <= last {
+					return 0, 0, bad
+				}
+				last = lo
+				got++
+			}
+		default:
+			s.bitmap = deltaDVGrow8(s.bitmap, 8192)
+			d.take(s.bitmap)
+			if d.err != nil {
+				return 0, 0, bad
+			}
+			for j := 0; j < 1024; j++ {
+				w := binary.LittleEndian.Uint64(s.bitmap[j*8:])
+				if w != 0 {
+					got += bits.OnesCount64(w)
+					last = j*64 + bits.Len64(w) - 1
+				}
+			}
+		}
+		if got != card || last < 0 {
+			return 0, 0, bad
+		}
+		count += uint64(got)
+		largest = k<<16 | uint32(last)
+	}
+	return count, largest, nil
+}
+
+// deltaDVProof checks one framed deletion vector in a Puffin region. It never
+// allocates one element per deleted row. A known file row count is optional.
+func deltaDVProof(r io.Reader, size int64, expected uint64, dataRows int64) (uint64, uint64, error) {
+	bad := fmt.Errorf("invalid deletion vector framing or cardinality")
+	if size < 20 || size > int64(1<<32)+7 {
+		return 0, 0, bad
+	}
+	br := bufio.NewReaderSize(r, int(min(size, 64<<10)))
+	var word [4]byte
+	if _, e := io.ReadFull(br, word[:]); e != nil || int64(binary.BigEndian.Uint32(word[:])) != size-8 {
+		return 0, 0, bad
+	}
+	h := crc32.NewIEEE()
+	lim := &io.LimitedReader{R: br, N: size - 8}
+	d := deltaDVDecoder{r: io.TeeReader(lim, h)}
+	if d.u32() != 0x6439d3d1 {
+		return 0, 0, bad
+	}
+	maps := d.u64()
+	if d.err != nil || maps > 1<<32-1 || maps > uint64(lim.N/8) {
+		return 0, 0, bad
+	}
+	var s deltaDVScratch
+	var total, largest uint64
+	prev := uint32(0)
+	for i := uint64(0); i < maps; i++ {
+		k := d.u32()
+		if d.err != nil || k >= 1<<31 || i > 0 && k <= prev {
+			return 0, 0, bad
+		}
+		prev = k
+		n, max, e := s.map32(&d)
+		if e != nil {
+			return 0, 0, e
+		}
+		if n > expected-total {
+			return 0, 0, bad
+		}
+		total += n
+		largest = uint64(k)<<32 | uint64(max)
+	}
+	if d.err != nil || lim.N != 0 || total != expected || dataRows >= 0 && total > 0 && largest >= uint64(dataRows) {
+		return 0, 0, bad
+	}
+	if _, e := io.ReadFull(br, word[:]); e != nil || binary.BigEndian.Uint32(word[:]) != h.Sum32() {
+		return 0, 0, bad
+	}
+	return total, largest, nil
+}
+
+
+var stopDeltaLeafNativeCP = errors.New("delta leaf stopped")
+
+func deltaPagesNativeCP(f *repPQFile, r io.ReaderAt, c *repPQChunk) iter.Seq2[repPQpageContent, error] {
+	return func(yield func(repPQpageContent, error) bool) {
+		col := f.Columns[c.Col]
+		spec := repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen, MaxDef: col.MaxDef, MaxRep: col.MaxRep}
+		var dict *repPQdict
+		pages := 0
+		err := f.Pages(r, c, func(p *repPQPage, _ []byte) error {
+			payload, e := repPQReadPayload(r, p)
+			if e != nil {
+				return e
+			}
+			if p.HasCRC && crc32.ChecksumIEEE(payload) != uint32(p.CRC) {
+				return fmt.Errorf("page checksum")
+			}
+			if p.Type == repPQPageIndex {
+				return nil
+			}
+			lv, body := []byte(nil), payload
+			switch p.Type {
+			case repPQPageDict:
+				if pages != 0 || dict != nil || p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
+					return fmt.Errorf("dictionary ordering/encoding")
+				}
+				raw, e := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
+				if e != nil {
+					return e
+				}
+				rec, n, e := repPQdecodePlain(spec, raw, int(p.NumValues), f.lim)
+				if e != nil || n != len(raw) {
+					return fmt.Errorf("dictionary body: %v", e)
+				}
+				dict = repPQnewDict(rec)
+				pages++
+				return nil
+			case repPQPageDataV2:
+				n := int64(p.DefLen) + int64(p.RepLen)
+				if p.RepLen<0 || p.DefLen<0 || n>int64(len(payload)) || n>int64(p.Uncomp) || p.NumValues>0 && ((spec.MaxRep==0)!=(p.RepLen==0)||(spec.MaxDef==0)!=(p.DefLen==0)) || p.NumValues==0 && (n!=0||p.NumRows!=0||p.NumNulls!=0) {
+					return fmt.Errorf("v2 levels")
+				}
+				lv, body = payload[:n], payload[n:]
+				if p.IsComp {
+					body, e = pqPlain(int64(c.Codec), body, int(int64(p.Uncomp)-n), nil)
+					if e != nil {
+						return e
+					}
+				}
+				if int64(len(body))+n != int64(p.Uncomp) {
+					return fmt.Errorf("v2 body size")
+				}
+			case repPQPageData:
+				if spec.MaxDef > 0 && p.DefEnc != repPQEncRLE {
+					return fmt.Errorf("v1 levels")
+				}
+				plain, e := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
+				if e != nil {
+					return e
+				}
+				lv, body, e = repPQsplitV1(spec, plain)
+				if e != nil {
+					return e
+				}
+			default:
+				return fmt.Errorf("unsupported page type %d", p.Type)
+			}
+			if !repPQencodingSupported(spec, p.Enc) {
+				return fmt.Errorf("selected leaf encoding unsupported")
+			}
+			pc, _, e := repPQdecodePage(p, spec, dict, lv, body, f.lim)
+			if e != nil {
+				return e
+			}
+			if p.Type == repPQPageDataV2 && pc.n-pc.present != int(p.NumNulls) {
+				return fmt.Errorf("null count")
+			}
+			pages++
+			if !yield(pc, nil) {
+				return stopDeltaLeafNativeCP
+			}
+			return nil
+		})
+		if err != nil && !errors.Is(err, stopDeltaLeafNativeCP) {
+			yield(repPQpageContent{}, err)
+		}
+	}
+}
+
+
+type deltaLeafNativeCP struct {
+	next     func() (repPQpageContent, error, bool)
+	stop     func()
+	page     repPQpageContent
+	row, val int
+	spec     repPQcolSpec
+}
+
+func (l *deltaLeafNativeCP) one() (v any, more bool, err error) {
+	for l.row >= l.page.n {
+		if l.val != l.page.present {
+			return nil, false, fmt.Errorf("unused present values")
+		}
+		p, e, ok := l.next()
+		if e != nil || !ok {
+			return nil, ok, e
+		}
+		l.page = p
+		l.row, l.val = 0, 0
+	}
+	slot := l.row
+	l.row++
+	if l.spec.MaxDef > 0 && !l.spec.present(l.page.defs[slot]) {
+		return nil, true, nil
+	}
+	if l.val >= l.page.vals.n {
+		return nil, false, fmt.Errorf("missing logical value")
+	}
+	b := l.page.vals.at(l.val)
+	l.val++
+	switch l.spec.Phys {
+	case repPQTByteArr:
+		if len(b) < 4 || int64(binary.LittleEndian.Uint32(b)) != int64(len(b)-4) {
+			return nil, false, fmt.Errorf("canonical text")
+		}
+		return string(b[4:]), true, nil
+	case repPQTInt32:
+		if len(b) != 4 {
+			return nil, false, fmt.Errorf("int32 width")
+		}
+		return int64(int32(binary.LittleEndian.Uint32(b))), true, nil
+	case repPQTInt64:
+		if len(b) != 8 {
+			return nil, false, fmt.Errorf("int64 width")
+		}
+		return int64(binary.LittleEndian.Uint64(b)), true, nil
+	default:
+		return nil, false, fmt.Errorf("unsupported selected leaf type")
+	}
+}
+
+type deltaNativeDV struct {
+	StorageType, PathOrInlineDv string
+	Offset                      *int64
+	SizeInBytes, Cardinality    int64
+}
+
+func (d *deltaNativeDV) identity() string {
+	if d == nil {
+		return ""
+	}
+	s := d.StorageType + "\x00" + d.PathOrInlineDv
+	if d.Offset != nil {
+		s += "\x00" + strconv.FormatInt(*d.Offset, 10)
+	}
+	return s
+}
+
+type deltaNativeFile struct {
+	Path           string
+	Size           int64
+	Stats          string
+	DeletionVector *deltaNativeDV
+}
+type deltaNativeState struct {
+	Live           map[string]deltaNativeFile
+	MetadataID     string
+	Reader, Writer int64
+ Features []string
+}
+func deltaNativePath(s string) (string, error) {
+	u, e := url.Parse(s)
+	if e != nil || u.Scheme != "" || u.Host != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" || strings.ContainsAny(s,"?#") || u.Path == "" || strings.HasPrefix(u.Path, "/") || strings.ContainsRune(u.Path, 0) {
+		return "", fmt.Errorf("nonrelative Delta path")
+	}
+	for _, v := range strings.Split(u.Path, "/") {
+		if v == "" || v == "." || v == ".." {
+			return "", fmt.Errorf("noncanonical relative Delta path")
+		}
+	}
+	return u.Path, nil
+}
+
+const deltaNativeZ85 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#"
+
+func deltaNativeZ85Decode(s string) ([]byte, error) {
+	if len(s)%5 != 0 {
+		return nil, fmt.Errorf("deltaNativeZ85 length")
+	}
+	b := make([]byte, 0, len(s)/5*4)
+	for i := 0; i < len(s); i += 5 {
+		var n uint64
+		for _, v := range []byte(s[i : i+5]) {
+			q := strings.IndexByte(deltaNativeZ85, v)
+			if q < 0 {
+				return nil, fmt.Errorf("deltaNativeZ85 symbol")
+			}
+			n = n*85 + uint64(q)
+		}
+		if n > 1<<32-1 {
+			return nil, fmt.Errorf("deltaNativeZ85 range")
+		}
+		b = binary.BigEndian.AppendUint32(b, uint32(n))
+	}
+	return b, nil
+}
+func (d *deltaNativeDV) file() (string, error) {
+	if d.StorageType == "i" {
+		return "", nil
+	}
+	if d.StorageType != "u" || len(d.PathOrInlineDv) < 20 {
+		return "", fmt.Errorf("external deltaNativeDV requires relocation")
+	}
+	n := len(d.PathOrInlineDv) - 20
+	b, e := deltaNativeZ85Decode(d.PathOrInlineDv[n:])
+	if e != nil || len(b) != 16 {
+		return "", fmt.Errorf("deltaNativeDV UUID")
+	}
+	x := hex.EncodeToString(b)
+	u := x[:8] + "-" + x[8:12] + "-" + x[12:16] + "-" + x[16:20] + "-" + x[20:]
+	p := d.PathOrInlineDv[:n]
+	if p != "" {
+		p += "/"
+	}
+	return deltaNativePath(p + "deletion_vector_" + u + ".bin")
+}
+func (d *deltaNativeDV) proof(src deltaNativeSource, records int64) (string, error) {
+	path, e := d.file()
+	if e != nil {
+		return "", e
+	}
+	if d.SizeInBytes < 12 || d.SizeInBytes > 1<<32-1 || d.Cardinality < 0 || records < 0 {
+		return "", fmt.Errorf("deltaNativeDV geometry")
+	}
+	if path == "" {
+		if d.Offset != nil {
+			return "", fmt.Errorf("inline deltaNativeDV offset")
+		}
+		b, e := deltaNativeZ85Decode(d.PathOrInlineDv)
+		if e != nil || int64(len(b)) < d.SizeInBytes || int64(len(b))-d.SizeInBytes > 3 {
+			return "", fmt.Errorf("inline deltaNativeDV size")
+		}
+		for _, v := range b[d.SizeInBytes:] {
+			if v != 0 {
+				return "", fmt.Errorf("inline deltaNativeDV padding")
+			}
+		}
+		b = b[:d.SizeInBytes]
+		if binary.LittleEndian.Uint32(b) != 1681511377 {
+			return "", fmt.Errorf("deltaNativeDV magic")
+		}
+		frame := binary.BigEndian.AppendUint32(nil, uint32(len(b)))
+		frame = append(frame, b...)
+		frame = binary.BigEndian.AppendUint32(frame, crc32.ChecksumIEEE(b))
+		_, _, e = deltaDVProof(deltaNativeCtxReader{src.ctx,bytes.NewReader(frame)}, int64(len(frame)), uint64(d.Cardinality), records)
+		return "", e
+	}
+	f,e:=src.open(path);if e!=nil{return "",e}
+    var version [1]byte
+    if n,e:=f.ReadAt(version[:],0);n!=1||e!=nil&&e!=io.EOF||version[0]!=1{return "",fmt.Errorf("DV file version")}
+    off:=int64(0);if d.Offset!=nil{off=*d.Offset}
+if off < 1 || off > f.Info.Size || d.SizeInBytes+8 > f.Info.Size-off {
+		return "", fmt.Errorf("deltaNativeDV file range")
+	}
+	_, _, e = deltaDVProof(deltaNativeCtxReader{src.ctx,io.NewSectionReader(f, off, d.SizeInBytes+8)}, d.SizeInBytes+8, uint64(d.Cardinality), records)
+	return path, e
+}
+
+type deltaNativeAction struct {
+	add, remove    *deltaNativeFile
+	metadata       string
+	reader, writer int64
+ features []string
+	sidecar        string
+	sideSize       int64
+	checkpoint     *int64
+}
+
+func deltaNativeJSON(row map[string]json.RawMessage) (a deltaNativeAction, e error) {
+	for k, v := range row {
+		switch k {
+		case "add":
+			a.add = &deltaNativeFile{}
+			e = json.Unmarshal(v, a.add)
+		case "remove":
+			a.remove = &deltaNativeFile{}
+			e = json.Unmarshal(v, a.remove)
+		case "metaData":
+			var m struct{ ID string }
+			e = json.Unmarshal(v, &m)
+			a.metadata = m.ID
+		case "protocol":
+			var p struct{ MinReaderVersion, MinWriterVersion int64;ReaderFeatures []string }
+			e = json.Unmarshal(v, &p)
+			a.reader, a.writer = p.MinReaderVersion, p.MinWriterVersion
+			a.features=p.ReaderFeatures
+		case "sidecar":
+			var s struct {
+				Path        string
+				SizeInBytes int64
+			}
+			e = json.Unmarshal(v, &s)
+			a.sidecar, a.sideSize = s.Path, s.SizeInBytes
+		case "checkpointMetadata":
+			var s struct{ Version int64 }
+			e = json.Unmarshal(v, &s)
+			a.checkpoint = &s.Version
+		}
+		if e != nil {
+			return a, e
+		}
+	}
+	return a, nil
+}
+func deltaNativeString(m map[string]any,k string)string{x,_:=m[k].(string);return x}
+func deltaNativeInt(m map[string]any,k string)int64{x,_:=m[k].(int64);return x}
+func deltaNativeLeaf(m map[string]any) (a deltaNativeAction, e error) {
+	makeFile := func(k string) *deltaNativeFile {
+		p := deltaNativeString(m, k+".path")
+		if p == "" {
+			return nil
+		}
+		f := &deltaNativeFile{Path: p, Size: deltaNativeInt(m, k+".size"), Stats: deltaNativeString(m, k+".stats")}
+		if typ := deltaNativeString(m, k+".deletionVector.storageType"); typ != "" {
+			d := &deltaNativeDV{StorageType: typ, PathOrInlineDv: deltaNativeString(m, k+".deletionVector.pathOrInlineDv"), SizeInBytes: deltaNativeInt(m, k+".deletionVector.sizeInBytes"), Cardinality: deltaNativeInt(m, k+".deletionVector.cardinality")}
+			val := m[k+".deletionVector.offset"]
+			if val != nil {
+				x := deltaNativeInt(m, k+".deletionVector.offset")
+				d.Offset = &x
+			}
+			f.DeletionVector = d
+		}
+		return f
+	}
+	a.add, a.remove = makeFile("add"), makeFile("remove")
+	a.metadata = deltaNativeString(m, "metaData.id")
+	a.reader, a.writer = deltaNativeInt(m, "protocol.minReaderVersion"), deltaNativeInt(m, "protocol.minWriterVersion")
+	a.sidecar, a.sideSize = deltaNativeString(m, "sidecar.path"), deltaNativeInt(m, "sidecar.sizeInBytes")
+	a.features,_=m["protocol.readerFeatures"].([]string)
+	if v,ok:=m["checkpointMetadata.version"].(int64);ok{a.checkpoint=&v}
+	return a, nil
+}
+
+type deltaNativeBatch struct {
+	adds           map[string]deltaNativeFile
+	removes        map[[2]string]deltaNativeFile
+	metadata       string
+	reader, writer int64
+features []string
+}
+
+func newDeltaNativeBatch() *deltaNativeBatch {
+	return &deltaNativeBatch{adds: map[string]deltaNativeFile{}, removes: map[[2]string]deltaNativeFile{}}
+}
+func (b *deltaNativeBatch) add(a deltaNativeAction) error {
+	if a.add != nil {
+		p, e := deltaNativePath(a.add.Path)
+		if e != nil {
+			return e
+		}
+		if _, ok := b.adds[p]; ok {
+			return fmt.Errorf("duplicate live add path")
+		}
+		b.adds[p] = *a.add
+	}
+	if a.remove != nil {
+		p, e := deltaNativePath(a.remove.Path)
+		if e != nil {
+			return e
+		}
+		k := [2]string{p, a.remove.DeletionVector.identity()}
+		if _, ok := b.removes[k]; ok {
+			return fmt.Errorf("duplicate remove logical file")
+		}
+		b.removes[k] = *a.remove
+	}
+	if a.metadata != "" {
+		if b.metadata != "" {
+			return fmt.Errorf("duplicate metadata")
+		}
+		b.metadata = a.metadata
+	}
+	if a.reader != 0 {
+		if b.reader != 0 {
+			return fmt.Errorf("duplicate protocol")
+		}
+		b.reader, b.writer = a.reader, a.writer
+		b.features=a.features
+	}
+	return nil
+}
+func (b *deltaNativeBatch) apply(s *deltaNativeState) error {
+	for k := range b.removes {
+		if old, ok := s.Live[k[0]]; ok && old.DeletionVector.identity() == k[1] {
+			delete(s.Live, k[0])
+		}
+	}
+	for p, a := range b.adds {
+		if _, ok := b.removes[[2]string{p, a.DeletionVector.identity()}]; ok {
+			return fmt.Errorf("same logical file add/remove")
+		}
+		s.Live[p] = a
+	}
+	if b.metadata != "" {
+		s.MetadataID = b.metadata
+	}
+	if b.reader != 0 {
+		s.Reader, s.Writer = b.reader, b.writer
+		s.Features=b.features
+	}
+	return nil
+}

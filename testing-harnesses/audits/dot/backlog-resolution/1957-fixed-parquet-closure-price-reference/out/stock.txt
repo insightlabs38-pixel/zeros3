@@ -1,0 +1,19 @@
+=== RUN   TestParquetDeltaClosurePrice1957
+    price_test.go:101: source=paths-sha16-sorted-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=paths-sha16-sorted-v1 group=width16 rawLogical=72369 rawPackModel=72680 repLogical=72369 repPackModel=72680 exactRecordBytes=0 deltaFeature=false
+    price_test.go:101: source=paths-sha16-shuffled-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=paths-sha16-shuffled-v2 group=width16 rawLogical=74485 rawPackModel=74991 repLogical=74485 repPackModel=74991 exactRecordBytes=0 deltaFeature=false
+    price_test.go:101: source=lines-sha32-sorted-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=lines-sha32-sorted-v2 group=width32 rawLogical=249491 rawPackModel=250498 repLogical=249491 repPackModel=250498 exactRecordBytes=0 deltaFeature=false
+    price_test.go:101: source=lines-sha32-null-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=lines-sha32-null-v1 group=width32 rawLogical=232759 rawPackModel=233673 repLogical=232759 repPackModel=233673 exactRecordBytes=0 deltaFeature=false
+    price_test.go:101: source=offsets8-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=offsets8-v2 group=width8 rawLogical=19451 rawPackModel=18171 repLogical=19451 repPackModel=18171 exactRecordBytes=0 deltaFeature=false
+    price_test.go:101: source=offsets8-null-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:125: source=offsets8-null-v1 group=width8 rawLogical=23802 rawPackModel=16835 repLogical=23802 repPackModel=16835 exactRecordBytes=0 deltaFeature=false
+    price_test.go:155: group=width8 files=2 deltaFeatureFiles=0 rawDistinct=6 rawLogical=43249 rawUnionPackModel=34906 rawIndividualPackSum=35006 repDistinct=6 repLogical=43249 repUnionPackModel=34906 repIndividualPackSum=35006 exactAuthRecordBytes=0
+    price_test.go:155: group=width16 files=2 deltaFeatureFiles=0 rawDistinct=11 rawLogical=146850 rawUnionPackModel=147571 rawIndividualPackSum=147671 repDistinct=11 repLogical=146850 repUnionPackModel=147571 repIndividualPackSum=147671 exactAuthRecordBytes=0
+    price_test.go:155: group=width32 files=2 deltaFeatureFiles=0 rawDistinct=26 rawLogical=482246 rawUnionPackModel=484071 rawIndividualPackSum=484171 repDistinct=26 repLogical=482246 repUnionPackModel=484071 repIndividualPackSum=484171 exactAuthRecordBytes=0
+    price_test.go:155: group=all files=6 deltaFeatureFiles=0 rawDistinct=41 rawLogical=672337 rawUnionPackModel=666348 rawIndividualPackSum=666848 repDistinct=41 repLogical=672337 repUnionPackModel=666348 repIndividualPackSum=666848 exactAuthRecordBytes=0
+--- PASS: TestParquetDeltaClosurePrice1957 (0.04s)
+PASS

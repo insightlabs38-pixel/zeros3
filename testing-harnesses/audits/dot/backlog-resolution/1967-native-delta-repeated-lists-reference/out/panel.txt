@@ -1,0 +1,45 @@
+=== RUN   TestBacklogReferenceDeltaRepeated1967
+=== RUN   TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000001.checkpoint.parquet
+    regression_test.go:255: physical=classic-00000000000000000001.checkpoint.parquet rows=4 groups=1 leaves=3 selected_bytes=8663 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000003.checkpoint.parquet
+    regression_test.go:255: physical=classic-00000000000000000003.checkpoint.parquet rows=6 groups=1 leaves=3 selected_bytes=8931 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000004.checkpoint.parquet
+    regression_test.go:255: physical=classic-00000000000000000004.checkpoint.parquet rows=7 groups=1 leaves=3 selected_bytes=8934 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000001.checkpoint.parquet
+    regression_test.go:255: physical=v2-00000000000000000001.checkpoint.parquet rows=4 groups=1 leaves=3 selected_bytes=8657 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000003.checkpoint.parquet
+    regression_test.go:255: physical=v2-00000000000000000003.checkpoint.parquet rows=6 groups=1 leaves=3 selected_bytes=8925 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000004.checkpoint.parquet
+    regression_test.go:255: physical=v2-00000000000000000004.checkpoint.parquet rows=7 groups=1 leaves=3 selected_bytes=8928 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000001.checkpoint.parquet
+    regression_test.go:255: physical=dv-00000000000000000001.checkpoint.parquet rows=4 groups=1 leaves=3 selected_bytes=8870 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000003.checkpoint.parquet
+    regression_test.go:255: physical=dv-00000000000000000003.checkpoint.parquet rows=6 groups=1 leaves=3 selected_bytes=9138 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000004.checkpoint.parquet
+    regression_test.go:255: physical=dv-00000000000000000004.checkpoint.parquet rows=7 groups=1 leaves=3 selected_bytes=9150 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/dv-nonnull
+    regression_test.go:255: physical=dv-nonnull rows=11 groups=1 leaves=3 selected_bytes=9470 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/actual-large
+    regression_test.go:255: physical=actual-large rows=1026 groups=1 leaves=3 selected_bytes=9073 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/actual-large-multigroup
+    regression_test.go:255: physical=actual-large-multigroup rows=1026 groups=33 leaves=3 selected_bytes=203833 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/actual-v2-feature-protocol
+    regression_test.go:255: physical=actual-v2-feature-protocol rows=8 groups=1 leaves=3 selected_bytes=9529 exact lists
+=== RUN   TestBacklogReferenceDeltaRepeated1967/controlled-null-empty
+    regression_test.go:245: items.list.element v2 levels
+--- FAIL: TestBacklogReferenceDeltaRepeated1967 (0.02s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/classic-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/v2-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000001.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000003.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/dv-00000000000000000004.checkpoint.parquet (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/dv-nonnull (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/actual-large (0.00s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/actual-large-multigroup (0.01s)
+    --- PASS: TestBacklogReferenceDeltaRepeated1967/actual-v2-feature-protocol (0.00s)
+    --- FAIL: TestBacklogReferenceDeltaRepeated1967/controlled-null-empty (0.00s)
+FAIL
