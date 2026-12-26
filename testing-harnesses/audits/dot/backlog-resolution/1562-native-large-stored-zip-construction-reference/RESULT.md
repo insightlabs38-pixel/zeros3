@@ -1,0 +1,5 @@
+# Stored ZIP canonical construction streaming reference
+Exact stock DF195 and independent private native patch candidate; actual mixed24/48MiB stored real-tool bytes plus genuine source DEFLATE canonical construction, whole original staged proof, ordinary canonical commit/reopen and native original/deep all pass. Complete native root SHA and canonical body SHA/size exactly identical per geometry.
+- 24MiB stored: total construction allocated213,718,224→190,206,976B (-11.0%), elapsed one pair1511.7→2019.4ms (+33.6%).
+- 48MiB stored:288,611,232→236,485,144B (-18.1%), elapsed1962.3→2179.4ms (+11.1%).
+Memory benefit real, but one pair suggests more source call/processing cost, especially smaller geometry. Do not accept 1MiB streaming production patch yet. Next1566 same-binary exact test-only geometry0/1/4/16MiB with balanced order, actual stored source call counts and native proof, evaluate less granularity overhead while preserving bounded memory. Separate 1564 read-path candidate unaffected.
