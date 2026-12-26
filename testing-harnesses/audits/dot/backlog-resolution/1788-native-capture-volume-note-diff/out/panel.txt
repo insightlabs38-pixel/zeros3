@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeCaptureBoundedVolumeDiff1749
+    regression_test.go:127: diff1749 fragmented ranges=4096 bytes=16777216
+    regression_test.go:127: diff1749 grow ranges=2 bytes=8400896
+    regression_test.go:127: diff1749 shrink ranges=1 bytes=50327552
+    regression_test.go:127: diff1749 reverse ranges=2 bytes=41943040
+    regression_test.go:127: diff1749 same ranges=0 bytes=0
+    regression_test.go:152: diff1749 paired trial=0 bounded=true ns=1590482 alloc=1079088 count=4096
+    regression_test.go:152: diff1749 paired trial=0 bounded=false ns=493816 alloc=1337824 count=4096
+    regression_test.go:152: diff1749 paired trial=1 bounded=false ns=397220 alloc=1337824 count=4096
+    regression_test.go:152: diff1749 paired trial=1 bounded=true ns=333103 alloc=1078752 count=4096
+    regression_test.go:152: diff1749 paired trial=2 bounded=true ns=321535 alloc=1078752 count=4096
+    regression_test.go:152: diff1749 paired trial=2 bounded=false ns=351170 alloc=1338160 count=4096
+--- PASS: TestBacklogNativeCaptureBoundedVolumeDiff1749 (0.18s)
+=== RUN   TestBacklogNativeCaptureVolumeNoteDiff1788
+    regression_test.go:209: noteDiff1788 from=1 to=2 limit=0 equal=false status=changed needs=0 bytes=0
+    regression_test.go:209: noteDiff1788 from=2 to=1 limit=0 equal=false status=changed needs=0 bytes=0
+    regression_test.go:209: noteDiff1788 from=1 to=2 limit=8 equal=false status=changed needs=0 bytes=0
+    regression_test.go:209: noteDiff1788 from=2 to=1 limit=8 equal=false status=changed needs=0 bytes=0
+    regression_test.go:220: noteDiff1788 revert dry equality=false roots=1
+    regression_test.go:236: native note-only diff reports changed and actual revert restores note; no data bytes changed
+--- PASS: TestBacklogNativeCaptureVolumeNoteDiff1788 (0.01s)
+PASS
