@@ -362,6 +362,18 @@ func TestDF205Names(t *testing.T) {
 		if b := df178Do(t, c, "GET", "/", nil, nil).body; bytes.Contains(b, []byte("view-")) {
 			t.Errorf("ListBuckets names a view: %s", b)
 		}
+		ends := []ViewRead{{"docs-few/b", 1, 100}, {"docs-few/b", 2, 9}, {"docs-few/b", 1 << 40, 9}, {"docs-few/b", 0, 0}, {"docs.t/a.b", 40_000, 4096}}
+		mustOK(t, viewReads(c, v.View, ends, func(i int, r ViewReadResult, b []byte) error {
+			want := files[ends[i].Path]
+			size := int64(len(want))
+			if want = want[min(ends[i].Offset, size):]; int64(len(want)) > ends[i].Length {
+				want = want[:ends[i].Length]
+			}
+			if r.Size != size || !bytes.Equal(b, want) {
+				t.Errorf("%+v: %+v and %d bytes, want %d", ends[i], r, len(b), len(want))
+			}
+			return nil
+		}))
 		var e ViewExtents
 		if v.Members[0].Kind == "volume" {
 			mustOK(t, viewSend(c, "GET", zeros3ViewExtentsPath+"?view="+v.View+"&path=docs.img&offset=1200000", nil, &e))
@@ -535,6 +547,14 @@ func TestDF205Life(t *testing.T) {
 		t.Fatalf("%+v %v", p, err)
 	}
 	refused(errNoSuchFileTree, ViewRequest{Capture: cp.Series, Generation: 1})
+	last, err := s.CaptureAt(cp.Series, 0, false)
+	mustOK(t, err)
+	lost := last.Members[1].ID // its place is taken by something else
+	mustOK(t, s.deleteSnapshot(lost))
+	refused(errNoSuchSnapshot, ViewRequest{Capture: cp.Series})
+	_, err = s.createSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: lost, CreatedAt: time.Now().UTC(), SourceBucket: "b"}, s.publishSnapshotData)
+	mustOK(t, err)
+	refused(errVolumeConflict, ViewRequest{Capture: cp.Series})
 
 	// Time. A view that is used stays, one that is not goes with what was made for it, but not under a reader.
 	mustOK(t, s.ViewEnd(now.View, nil))
@@ -542,8 +562,8 @@ func TestDF205Life(t *testing.T) {
 	df205Wait(t, "views end", func() bool { return len(s.Views(nil)) == 0 })
 	x.step(t, rng)
 	had := len(df205Snaps(t, s))
-	short, used, held := df205Open(t, s, nil, ViewRequest{Members: ms[1:2], TTL: 1}), df205Open(t, s, nil, ViewRequest{Members: ms, TTL: 1}), df205Open(t, s, nil, ViewRequest{From: "", Members: ms[2:], TTL: 1})
-	_, done, err := s.views.use(held.View, nil)
+	short, used, held := df205Open(t, s, nil, ViewRequest{Members: ms[1:2], TTL: 1}), df205Open(t, s, nil, ViewRequest{Members: ms, TTL: 1}), df205Open(t, s, nil, ViewRequest{Members: ms, TTL: 1})
+	reading, done, err := s.views.use(held.View, nil)
 	mustOK(t, err)
 	for range 8 {
 		time.Sleep(300 * time.Millisecond)
@@ -554,23 +574,85 @@ func TestDF205Life(t *testing.T) {
 	if s.views.has(short.View, nil) || !s.views.has(held.View, nil) {
 		t.Fatal("the one that nobody named stays, or the one in use went")
 	}
-	export := s.snapPin(used.Members[1].ID) // something else reads the snapshot at the end
+	df205Wait(t, "the file says that it goes on", func() bool {
+		var l viewLease
+		b, err := os.ReadFile(s.viewPath(used.View))
+		return err == nil && json.Unmarshal(b, &l) == nil && l.Record.Expires.After(time.Now().Add(500*time.Millisecond))
+	})
 	mustOK(t, s.ViewEnd(used.View, nil))
+	if n := len(df205Snaps(t, s)); n != had+1 {
+		t.Fatalf("%d snapshots, had %d", n, had)
+	}
+	df205Wait(t, "the view is over", func() bool { _, err := os.Lstat(s.viewPath(used.View)); return err != nil })
+	before := df205All(t, c, held.View)
+	mustOK(t, s.ViewEnd(held.View, nil))
+	if s.views.has(held.View, nil) {
+		t.Fatal("found after its end")
+	}
+	for p := range before { // its reader goes on to the end
+		f, err := reading.file(p)
+		mustOK(t, err)
+		r, err := f.reader(s)
+		mustOK(t, err)
+		b := make([]byte, f.e.size)
+		if n, _ := r.ReadAt(b, 0); int64(n) != f.e.size {
+			t.Fatalf("%s: %d bytes of %d", p, n, f.e.size)
+		}
+	}
+	if !slices.Contains(df205Snaps(t, s), held.Members[1].ID) {
+		t.Fatal("the snapshot went under a reader")
+	}
+	export := s.snapPin(held.Members[1].ID) // something else reads the snapshot at the end
+	done()
+	time.Sleep(3 * viewRetry)
 	if n := len(df205Snaps(t, s)); n != had+1 {
 		t.Fatalf("%d snapshots, had %d", n, had)
 	}
 	export()
 	df205Wait(t, "the snapshot goes later", func() bool { return len(df205Snaps(t, s)) == had })
-	mustOK(t, s.ViewEnd(held.View, nil))
-	if s.views.has(held.View, nil) {
-		t.Fatal("found after its end")
-	}
-	done()
 	df205Wait(t, "no files", func() bool { _, err := os.Lstat(filepath.Join(s.root, viewsDir)); return err != nil })
 	if n := len(s.vols.readers) + len(s.snapPins); n != 0 {
 		t.Errorf("%d pins stay: %v %v", n, s.vols.readers, s.snapPins)
 	}
 	df145Verify(t, s)
+}
+
+// A volume that somebody has open but has not written since its last checkpoint: the view keeps that one.
+func TestDF205IdleWriter(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	vol := df179Volume(t, s, 1<<20)
+	d := df179Session(t, s, vol).sess
+	for _, publish := range []bool{false, true} {
+		_, err := d.WriteAt([]byte("first\x00"), 100)
+		mustOK(t, err)
+		ms := []ViewMember{{Name: "v", Kind: "volume", ID: vol}}
+		if publish {
+			_, _, err = d.Publish()
+			mustOK(t, err)
+		} else {
+			mustOK(t, s.ViewEnd(df205Open(t, s, nil, ViewRequest{Members: ms}).View, nil)) // makes a checkpoint
+		}
+		v := df205Open(t, s, nil, ViewRequest{Members: ms})
+		for i := range 3 { // before anything is read
+			_, err := d.WriteAt(fmt.Appendf(nil, "later%d", i), 100)
+			mustOK(t, err)
+			_, _, err = d.Publish()
+			mustOK(t, err)
+		}
+		_, err = s.VolumeRetain(vol, 1)
+		mustOK(t, err)
+		d.clean()
+		for _, b := range df205All(t, c, v.View) {
+			if _, b, _ := strings.Cut(b, " "); len(b) != 1<<20 || b[100:106] != "first\x00" {
+				t.Fatalf("%q", b[100:106])
+			}
+		}
+		if g, err := s.VolumeGenerations(vol); err != nil || len(g) != 2 {
+			t.Fatalf("%v generations: %v", g, err)
+		}
+		mustOK(t, s.ViewEnd(v.View, nil))
+	}
 }
 
 // The snapshot of a large prefix stays for a while, serves the next views, which then cost what changed, and goes.
@@ -614,6 +696,10 @@ func TestDF205Linger(t *testing.T) {
 		t.Fatal("no base is left")
 	} else {
 		done()
+	}
+	// A view that fails after it has looked must not lose what the scope's log knew.
+	if _, err := s.ViewOpen(df205Req(ViewRequest{Members: append(slices.Clone(ms), ViewMember{Name: "none", Kind: "snapshot", Bucket: "none"})}), nil); !errors.Is(err, errNoSuchBucket) {
+		t.Fatal(err)
 	}
 	d, next := open()
 	if d.Cut == a.Cut || next["d/007"] == was["d/007"] || len(next) != 300 {
