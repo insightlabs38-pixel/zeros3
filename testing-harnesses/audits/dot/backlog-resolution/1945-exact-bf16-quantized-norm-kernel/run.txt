@@ -1,0 +1,35 @@
+=== RUN   TestNativeFormatNorm1945
+    kernel_test.go:223: actual complete sources4 tensors=1126 q4=43 q8=45 bf16=1038 values=58105728 all exact
+    kernel_test.go:258: type=bf16 baseline=true pair=0 cpu_us=661030 wall=658.916797ms alloc=1920 tensors=4
+    kernel_test.go:258: type=bf16 baseline=false pair=0 cpu_us=217797 wall=218.558474ms alloc=0 tensors=4
+    kernel_test.go:258: type=bf16 baseline=false pair=1 cpu_us=236195 wall=234.000441ms alloc=0 tensors=4
+    kernel_test.go:258: type=bf16 baseline=true pair=1 cpu_us=676948 wall=674.14368ms alloc=1920 tensors=4
+    kernel_test.go:258: type=bf16 baseline=true pair=2 cpu_us=576896 wall=574.364239ms alloc=1920 tensors=4
+    kernel_test.go:258: type=bf16 baseline=false pair=2 cpu_us=153073 wall=152.414169ms alloc=0 tensors=4
+    kernel_test.go:258: type=bf16 baseline=false pair=3 cpu_us=162156 wall=161.20771ms alloc=0 tensors=4
+    kernel_test.go:258: type=bf16 baseline=true pair=3 cpu_us=851866 wall=842.870748ms alloc=1920 tensors=4
+    kernel_test.go:258: type=bf16 baseline=true pair=4 cpu_us=675088 wall=672.552507ms alloc=1920 tensors=4
+    kernel_test.go:258: type=bf16 baseline=false pair=4 cpu_us=121341 wall=120.835353ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=true pair=0 cpu_us=199011 wall=198.164286ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=false pair=0 cpu_us=38240 wall=38.053344ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=false pair=1 cpu_us=40957 wall=40.132625ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=true pair=1 cpu_us=196789 wall=195.971594ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=true pair=2 cpu_us=198701 wall=197.859977ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=false pair=2 cpu_us=37440 wall=37.23001ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=false pair=3 cpu_us=39010 wall=38.873001ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=true pair=3 cpu_us=206565 wall=204.850936ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=true pair=4 cpu_us=243792 wall=241.444245ms alloc=0 tensors=4
+    kernel_test.go:258: type=q4_0 baseline=false pair=4 cpu_us=77367 wall=77.048833ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=true pair=0 cpu_us=642867 wall=638.912885ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=false pair=0 cpu_us=125684 wall=124.760077ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=false pair=1 cpu_us=121714 wall=121.146279ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=true pair=1 cpu_us=593792 wall=599.092311ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=true pair=2 cpu_us=403356 wall=401.20954ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=false pair=2 cpu_us=229587 wall=228.159525ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=false pair=3 cpu_us=73166 wall=72.950433ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=true pair=3 cpu_us=483003 wall=481.040397ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=true pair=4 cpu_us=517367 wall=515.124771ms alloc=0 tensors=4
+    kernel_test.go:258: type=q8_0 baseline=false pair=4 cpu_us=120912 wall=119.84977ms alloc=0 tensors=4
+--- PASS: TestNativeFormatNorm1945 (9.83s)
+PASS
+ok  	command-line-arguments	9.840s

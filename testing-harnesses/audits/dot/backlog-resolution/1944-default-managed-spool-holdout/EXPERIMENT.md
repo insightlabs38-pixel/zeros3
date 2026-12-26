@@ -1,0 +1,3 @@
+# Default 32MiB managed-spool holdout for candidate1928
+
+Same exact independently reconstituted native candidate source (wait for focused1928 qualification). Distinct actual production default32MiB instead of forced64KiB, two complete genuine source fixtures: smaller memory-only expected control and largest Roslyn actual source expected spill. Stock exact extracted original run path vs candidate, real native full original proof, paired temp written and exact sorted typed stream. No repeated full gates; candidate-focused qualification and independent default holdout separately. Logical temp writes, not device I/O.
