@@ -1136,8 +1136,8 @@ its state. Paths are below `/_zeros3/v1/table/`; they are served below an owner'
   (null for null); they must agree with the file, and one that the file does not prove needs `trust_partition`.
 - `remove` names files by their paths, `remove_all` takes all of the branch. `remove_where` takes files whose every row matches all terms, and refuses the change if one matches in part.
   With `same_rows` the files that come must have as many rows as those that go; the snapshot is a `replace`.
-- `merge_schema` adds columns that files have, and widens. `allow_unmapped` leaves what the table has no column or type for in the file; the reply lists it in `unmapped_columns`.
-- `create` takes `schema` (Iceberg's JSON) or the columns of the first file; or `import`: `{"metadata": "s3://B/K.metadata.json", "history": "all"|"current", "moved": {"hdfs://old/": "s3://B/"}}`.
+- `merge_schema` adds columns that files have, and widens. A name that differs from another one only in case is refused: rename that one, or say what is meant by `evolve`. `allow_unmapped` leaves what the table has no column or type for in the file; the reply lists it in `unmapped_columns`.
+- `create` takes `schema` (Iceberg's JSON) or the columns of the first file, all of which can then be null; or `import`: `{"metadata": "s3://B/K.metadata.json", "history": "all"|"current", "moved": {"hdfs://old/": "s3://B/"}}`.
 - `refs` makes, moves (`snapshot`, or `from` another one; `fast_forward`, `if_snapshot`) and removes branches and tags. Moving `main` to an older snapshot is a rollback.
 - `expire` forgets snapshots older than the newest `keep` of each branch (and `before`), or those in `snapshots`; what a branch or tag names stays. Files that no other snapshot has are removed.
 - `if` has `snapshot` (of `ref`; 0: none), `generation`, `schema` and `spec`. An `operation_id` is kept in the snapshot that it made: a repeated request gets `"status": "repeated"` as long as that snapshot is there.

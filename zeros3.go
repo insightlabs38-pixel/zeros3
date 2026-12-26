@@ -271142,9 +271142,9 @@ func (c *pqColumn) iceTypeOf(next func(*pqColumn) int) *iceType {
 		if k.typ == nil {
 			continue
 		}
-		f := iceField{name: k.name, required: k.required, id: next(k)}
+		f := iceField{name: k.name, id: next(k)}
 		if names != nil {
-			f.name = names[i]
+			f.name, f.required = names[i], names[i] == "key"
 		}
 		f.typ = k.iceTypeOf(next)
 		t.fields = append(t.fields, f)
@@ -271857,7 +271857,7 @@ func (e *tableEdit) create(ctx context.Context, src []tableSource) error {
 			if c.typ == nil {
 				continue
 			}
-			f := iceField{name: c.name, required: c.required}
+			f := iceField{name: c.name} // that a file has no nulls says nothing of the next one: some writers call such a column required
 			f.id = max(c.id, 0)
 			f.typ = c.iceTypeOf(func(k *pqColumn) int { return max(k.id, 0) })
 			schema.fields = append(schema.fields, f)
@@ -272314,6 +272314,9 @@ func (e *tableEdit) merge(s *iceSchema, news []tableUnknown) (*iceSchema, error)
 		if n.in != 0 {
 			_, h := s.byID(n.in)
 			l = &h.typ.fields
+		}
+		if i := slices.IndexFunc(*l, func(o iceField) bool { return o.name != name && strings.EqualFold(o.name, name) }); i >= 0 {
+			return nil, tableErr("column %s: the table has %s, and many engines do not tell them apart; rename that one if they are the same", n.path, (*l)[i].name)
 		}
 		if !slices.ContainsFunc(*l, func(o iceField) bool { return o.name == name }) {
 			*l = append(*l, f)
@@ -274113,6 +274116,13 @@ func (s *Store) TableChange(ctx context.Context, x TableChange) (res TableCommit
 	if err != nil {
 		return res, err
 	}
+	if len(src) > 0 || x.ice != nil { // but expiry is what makes room
+		adm, err := s.space.admit(s.root, 1<<20)
+		if err != nil {
+			return res, err
+		}
+		defer adm.release()
+	}
 	defer s.tables.turn(x.Table)()
 	var ops []FileTreeOp
 	if x.DryRun {
@@ -275309,7 +275319,8 @@ func writeIceError(w http.ResponseWriter, err error) {
 	}{{errTableConflict, http.StatusConflict, "CommitFailedException"}, {errVolumeConflict, http.StatusConflict, "CommitFailedException"}, {errVolumeBusy, http.StatusConflict, "CommitFailedException"},
 		{errTableThere, http.StatusConflict, "AlreadyExistsException"}, {errNoSuchTable, http.StatusNotFound, "NoSuchTableException"}, {errNoSuchFileTree, http.StatusNotFound, "NoSuchTableException"},
 		{errNoSuchKey, http.StatusBadRequest, "BadRequestException"}, {errNoSuchBucket, http.StatusBadRequest, "BadRequestException"}, {errVolumeArgument, http.StatusBadRequest, "BadRequestException"},
-		{errTable, http.StatusBadRequest, "BadRequestException"}} {
+		{errTable, http.StatusBadRequest, "BadRequestException"},
+		{errSpaceFloor, http.StatusServiceUnavailable, "ServiceUnavailableException"}} { // 500 and 507 would mean that the outcome is not known
 		if errors.Is(err, c.err) {
 			code, kind = c.code, c.kind
 			break

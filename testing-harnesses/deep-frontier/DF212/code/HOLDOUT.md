@@ -26,3 +26,8 @@ size of the store at the end; every state read by DuckDB and pyiceberg and compa
 5. After expiry, gc and repack T's store is at most 1.02 times P's (whose orphans are deleted by hand), and the tag still reads.
 6. The change of columns in set 1 is refused with a message that names the column, and taken with `-merge-schema`, or refused for a reason that this report has to explain.
 7. Set 2: files come in with `-set ELEMENT=X`, readers see the column where they support that, and a term on it leaves out all other files.
+
+## After the fetch
+The first engine (blob 0a270dc9) refused the second file of set 1: the first one had no nulls, DuckDB calls such columns REQUIRED, and the table took that over. Columns taken from a file can now be null (blob 66a5f54f).
+The same commit refuses, with `merge_schema`, a column that differs from another one only in case (`airport_fee`, `Airport_fee` in set 1), and has a check of free space. All timed runs are on it. The files of set 1 from February on were
+written anew with the columns and types of November, for all three ways, because a DOUBLE cannot become a BIGINT.

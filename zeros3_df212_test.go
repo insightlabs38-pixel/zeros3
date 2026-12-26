@@ -1049,7 +1049,10 @@ func TestDF212Refused(t *testing.T) {
 	}
 	d := df212Data{rows: 4, day: df212Day0, lo: 1, hi: 4, city: "Ulm", names: names}
 	good := df212Put(t, s, "b", "good.parquet", d.bytes(rng))
-	id := df212Do(t, s, TableChange{Create: true, Add: []TableAdd{good}, Partition: &[]TablePartition{{Column: "at", Transform: "day"}}}).Table
+	strict := json.RawMessage(`{"type":"struct","fields":[{"id":0,"name":"id","required":true,"type":"long"},{"id":0,"name":"at","required":false,"type":"timestamptz"},
+		{"id":0,"name":"city","required":false,"type":"string"},{"id":0,"name":"v","required":false,"type":"int"}]}`)
+	id := df212Do(t, s, TableChange{Create: true, Schema: strict, Add: []TableAdd{good}, Partition: &[]TablePartition{{Column: "at", Transform: "day"}}}).Table
+	loose := df212Do(t, s, TableChange{Create: true, Add: []TableAdd{good}}).Table
 	idc := df212Col{name: "id", phys: 2, need: true, lo: df212Long(1), hi: df212Long(2)}
 	at := func(from, to int64) df212Col {
 		return df212Col{name: "at", phys: 2, logical: df212UTC(true, 2), lo: df212Long(from), hi: df212Long(to)}
@@ -1129,6 +1132,7 @@ func TestDF212Refused(t *testing.T) {
 	if r := must2(s.FileTreeRootAt(id, 0)); r.Gen != gen || r.commit != head.commit {
 		t.Fatal("a refused change left something")
 	}
+	df212Do(t, s, TableChange{Table: loose, Add: []TableAdd{put(nullable, at(day, day))}}) // the first file had no nulls, and called the column required
 	// The same with leave.
 	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{with(put(idc, bare), map[string]*string{"at_day": text("2024-05-05")}, true)}})
 	if r := df212Do(t, s, TableChange{Table: id, Add: []TableAdd{extra}, AllowUnmapped: true}); !slices.Equal(r.Unmapped, []string{"w"}) || r.Schema != 0 {
@@ -1141,6 +1145,11 @@ func TestDF212Refused(t *testing.T) {
 	if r.Schema == 0 || sc.byPath("v").typ.kind != "long" || sc.byPath("v").id != 4 || sc.byPath("w").typ.kind != "string" || sc.byPath("w").id != 5 {
 		t.Fatalf("%+v", sc)
 	}
+	upper := put(idc, at(day, day), df212Col{name: "W", phys: 6, logical: df212Is(1)})
+	if _, err := s.TableChange(context.Background(), TableChange{Table: id, Add: []TableAdd{upper}, MergeSchema: true}); !errors.Is(err, errTable) || !strings.Contains(err.Error(), "do not tell them apart") {
+		t.Fatal(err)
+	}
+	df212Do(t, s, TableChange{Table: id, Evolve: []TableEvolve{{Op: "rename", Path: "w", To: "W"}}, Add: []TableAdd{upper}})
 	// An older state has the columns it had.
 	if x := must2(s.TableScan(id, TableScanOptions{Snapshot: v.meta.Snapshots[0].ID})); x.Schema.byPath("w") != nil {
 		t.Fatal("columns of today")
@@ -1148,6 +1157,15 @@ func TestDF212Refused(t *testing.T) {
 	f, _ := df212Files(t, s, id, TableScanOptions{Where: []TableTerm{df212Term("v", ">", "1")}})
 	if len(f) == 0 {
 		t.Fatal("bounds of the narrower type")
+	}
+	// A disk that is nearly full takes no files, and lets others go.
+	more := put(idc, at(day, day), df212Col{name: "v", phys: 2})
+	s.space.statfs = func(string) (int64, int64, error) { return 1 << 20, 1000 << 20, nil }
+	if _, err := s.TableChange(context.Background(), TableChange{Table: id, Add: []TableAdd{more}}); !errors.Is(err, errSpaceFloor) {
+		t.Fatal(err)
+	}
+	if r := df212Do(t, s, TableChange{Table: id, Expire: &TableExpire{Keep: 1}, Keep: 1}); r.Expired == 0 {
+		t.Fatalf("%+v", r)
 	}
 }
 
