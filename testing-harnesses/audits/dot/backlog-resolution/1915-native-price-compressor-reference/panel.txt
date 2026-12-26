@@ -1,0 +1,41 @@
+=== RUN   TestBacklogReferencePriceCompressor1915
+    ref_1915_test.go:64: member=0 target=8240babe916698c357e1821fc4893f9609aec976350d6efd7060170b1a9254b0 blob=21725435a0feb19ca8cb4f0b6f219c0b8cf09ebc90eaa53c5d96188264cd70ed pieces=5 bytes=138418 added=139651
+    ref_1915_test.go:64: member=1 target=e84ad0ffe45bacb2767f6fafc0d1ca676bb228b80a4afcbfc2b1bc1c83cf42aa blob=9ae37ee240ca80a87dfae423e1ff6f90cc609df80bf05376d9d467a8dbf514a6 pieces=1 bytes=3684 added=4182
+    ref_1915_test.go:64: member=2 target=75db5b8be11640c69d312171e9a2a836cd54365caed09263e00d63d6143dd2eb blob=0b54aff26cbd4b81731d732823cf871c63e89b973515b71063fb1ff4386a416d pieces=1 bytes=3431 added=3929
+    ref_1915_test.go:64: member=3 target=e32e746466696d30532e0def038a6fd1034d20d5165a5a0c6d3be8d53ac1e67c blob=497d1415f977bf24f0865bf7b5d4fccecc4c71173e1d8b24d98c95c41b210dae pieces=1 bytes=4890 added=5353
+    ref_1915_test.go:64: member=4 target=6c5069dc9e57599e43f7a70fdeae77ac02c41f6b5093ef5a47c79c01e45e43f3 blob=7789e66c707b7f10e3a42043c1569f59eeb284f18ec4936afd20e6cdb64eb624 pieces=1 bytes=2276 added=2739
+    ref_1915_test.go:64: member=5 target=7aa151db3841d4baaff20138b6f7340fddd156e435e564d1e05ea5477c3c95a9 blob=efca8ea3e88869e60a5ecaf8611e308a41d496add42e1b8012702e0972c83e5c pieces=1 bytes=239 added=737
+    ref_1915_test.go:126: current=false stock=true pair=0 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=9.733885ms cpu=12333000 alloc=49901456
+    ref_1915_test.go:126: current=false stock=false pair=0 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=3.886668ms cpu=4074000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=false pair=1 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=2.963064ms cpu=2966000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=true pair=1 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=9.54474ms cpu=12596000 alloc=49901440
+    ref_1915_test.go:126: current=false stock=true pair=2 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=10.737507ms cpu=13430000 alloc=49901440
+    ref_1915_test.go:126: current=false stock=false pair=2 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=4.269927ms cpu=5260000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=false pair=3 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=3.488847ms cpu=3617000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=true pair=3 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=12.135021ms cpu=16120000 alloc=49901456
+    ref_1915_test.go:126: current=false stock=true pair=4 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=10.050122ms cpu=11970000 alloc=49901456
+    ref_1915_test.go:126: current=false stock=false pair=4 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=3.153501ms cpu=3157000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=false pair=5 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=2.915171ms cpu=3119000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=true pair=5 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=11.179358ms cpu=13848000 alloc=49901440
+    ref_1915_test.go:126: current=false stock=true pair=6 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=19.81089ms cpu=24259000 alloc=49901440
+    ref_1915_test.go:126: current=false stock=false pair=6 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=6.356207ms cpu=6350000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=false pair=7 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=4.170716ms cpu=5548000 alloc=1594944
+    ref_1915_test.go:126: current=false stock=true pair=7 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=9.898479ms cpu=11063000 alloc=49901440
+    ref_1915_test.go:126: current=true stock=true pair=0 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=97.097µs cpu=100000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=0 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=182.726µs cpu=350000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=1 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=182.866µs cpu=351000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=1 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=73.361µs cpu=76000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=2 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=200.203µs cpu=317000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=2 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=75.294µs cpu=78000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=3 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=110.708µs cpu=115000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=3 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=134.834µs cpu=245000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=4 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=76.776µs cpu=79000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=4 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=83.446µs cpu=117000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=5 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=271.891µs cpu=510000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=5 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=258.56µs cpu=482000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=6 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=269.297µs cpu=503000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=6 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=108.704µs cpu=113000 alloc=75264
+    ref_1915_test.go:126: current=true stock=false pair=7 candidates=6 priceCalls=48 constructorCalls=1 price=1252728 wall=100.873µs cpu=104000 alloc=75264
+    ref_1915_test.go:126: current=true stock=true pair=7 candidates=6 priceCalls=48 constructorCalls=48 price=1252728 wall=126.781µs cpu=129000 alloc=75264
+--- PASS: TestBacklogReferencePriceCompressor1915 (1.79s)
+PASS

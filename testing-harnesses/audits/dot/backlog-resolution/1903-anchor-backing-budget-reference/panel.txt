@@ -1,0 +1,51 @@
+=== RUN   TestBacklogReferenceAnchorBudget1903
+    ref_1903_test.go:23: source DF191 size=8500661 SHA=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c
+    ref_1903_test.go:23: source DF195 size=8577849 SHA=f7466c89c389f192ff67bb62cf334346ce6c00136f4c90cd0e41dc5b2f5fb04c
+    ref_1903_test.go:23: source DF199 size=8851451 SHA=204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc
+    ref_1903_test.go:23: source DF203 size=9019250 SHA=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124
+    ref_1903_test.go:23: source DF207 size=9255030 SHA=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3
+    ref_1903_test.go:23: source DF211 size=9541827 SHA=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd
+=== RUN   TestBacklogReferenceAnchorBudget1903/0
+    ref_1903_test.go:69: loc=0 version=191 table=16777216 bloom=0 charged=25277878 backing=25277878 nativeCacheReported=25277878 nativeCacheBacking=25277878 buildNs=62884879 exactTarget=5441d32ed339d36eaa2e10408f6e1b3d233124959f740a7028b3455e9c297934
+    ref_1903_test.go:69: loc=0 version=195 table=16777216 bloom=0 charged=25355066 backing=25355066 nativeCacheReported=25355066 nativeCacheBacking=25355066 buildNs=51393731 exactTarget=1054e14cfa4a0f66554f2bede63030a76e07b86becb9d2bbe8d24b9985eb6a12
+    ref_1903_test.go:69: loc=0 version=199 table=16777216 bloom=0 charged=25628668 backing=25628668 nativeCacheReported=25628668 nativeCacheBacking=25628668 buildNs=49680904 exactTarget=39e52f5eb173dc38ba534b2c743a0ffc3c3bf0e9177731cece123e2554a91c35
+    ref_1903_test.go:69: loc=0 version=203 table=16777216 bloom=0 charged=25796467 backing=25796467 nativeCacheReported=25796467 nativeCacheBacking=25796467 buildNs=51770360 exactTarget=6e16237f8b9dd658781a787aa6102fa480ced7836fa9cadcd70a6ee3e5da49a2
+    ref_1903_test.go:69: loc=0 version=207 table=16777216 bloom=0 charged=26032247 backing=26032247 nativeCacheReported=26032247 nativeCacheBacking=26032247 buildNs=95493842 exactTarget=14a8b6ceb83a4ff0874652c697d88b5a6de6176fe85ef7e4d4efce6371776dd8
+    ref_1903_test.go:69: loc=0 version=211 table=16777216 bloom=0 charged=26319044 backing=26319044 nativeCacheReported=26319044 nativeCacheBacking=26319044 buildNs=47418687 exactTarget=01db215eb2dada0151c4343faa196ed4617fb85476991179790e7ee43909f629
+    ref_1903_test.go:113: loc=0 trace=0 exactBackingCharge=false hits=0 misses=12 estimatedBuildNs=717284806 peakIndexedBacking=26319044
+    ref_1903_test.go:113: loc=0 trace=0 exactBackingCharge=true hits=0 misses=12 estimatedBuildNs=717284806 peakIndexedBacking=26319044
+    ref_1903_test.go:113: loc=0 trace=1 exactBackingCharge=false hits=0 misses=16 estimatedBuildNs=978827618 peakIndexedBacking=26319044
+    ref_1903_test.go:113: loc=0 trace=1 exactBackingCharge=true hits=0 misses=16 estimatedBuildNs=978827618 peakIndexedBacking=26319044
+    ref_1903_test.go:113: loc=0 trace=2 exactBackingCharge=false hits=1 misses=19 estimatedBuildNs=1158593705 peakIndexedBacking=26319044
+    ref_1903_test.go:113: loc=0 trace=2 exactBackingCharge=true hits=1 misses=19 estimatedBuildNs=1158593705 peakIndexedBacking=26319044
+=== RUN   TestBacklogReferenceAnchorBudget1903/32
+    ref_1903_test.go:69: loc=32 version=191 table=8388608 bloom=524288 charged=16889270 backing=17413558 nativeCacheReported=16889270 nativeCacheBacking=17413558 buildNs=25967364 exactTarget=5441d32ed339d36eaa2e10408f6e1b3d233124959f740a7028b3455e9c297934
+    ref_1903_test.go:69: loc=32 version=195 table=8388608 bloom=524288 charged=16966458 backing=17490746 nativeCacheReported=33855728 nativeCacheBacking=34904304 buildNs=29173546 exactTarget=1054e14cfa4a0f66554f2bede63030a76e07b86becb9d2bbe8d24b9985eb6a12
+    ref_1903_test.go:69: loc=32 version=199 table=8388608 bloom=524288 charged=17240060 backing=17764348 nativeCacheReported=34206518 nativeCacheBacking=35255094 buildNs=39189270 exactTarget=39e52f5eb173dc38ba534b2c743a0ffc3c3bf0e9177731cece123e2554a91c35
+    ref_1903_test.go:69: loc=32 version=203 table=8388608 bloom=524288 charged=17407859 backing=17932147 nativeCacheReported=34647919 nativeCacheBacking=35696495 buildNs=41203077 exactTarget=6e16237f8b9dd658781a787aa6102fa480ced7836fa9cadcd70a6ee3e5da49a2
+    ref_1903_test.go:69: loc=32 version=207 table=8388608 bloom=524288 charged=17643639 backing=18167927 nativeCacheReported=35051498 nativeCacheBacking=36100074 buildNs=39636381 exactTarget=14a8b6ceb83a4ff0874652c697d88b5a6de6176fe85ef7e4d4efce6371776dd8
+    ref_1903_test.go:69: loc=32 version=211 table=8388608 bloom=524288 charged=17930436 backing=18454724 nativeCacheReported=35574075 nativeCacheBacking=36622651 buildNs=44458623 exactTarget=01db215eb2dada0151c4343faa196ed4617fb85476991179790e7ee43909f629
+    ref_1903_test.go:113: loc=32 trace=0 exactBackingCharge=false hits=0 misses=12 estimatedBuildNs=439256522 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=32 trace=0 exactBackingCharge=true hits=0 misses=12 estimatedBuildNs=439256522 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=32 trace=1 exactBackingCharge=false hits=5 misses=11 estimatedBuildNs=400067252 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=32 trace=1 exactBackingCharge=true hits=5 misses=11 estimatedBuildNs=400067252 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=32 trace=2 exactBackingCharge=false hits=6 misses=14 estimatedBuildNs=519648869 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=32 trace=2 exactBackingCharge=true hits=6 misses=14 estimatedBuildNs=519648869 peakIndexedBacking=36622651
+=== RUN   TestBacklogReferenceAnchorBudget1903/64
+    ref_1903_test.go:69: loc=64 version=191 table=8388608 bloom=524288 charged=16889270 backing=17413558 nativeCacheReported=16889270 nativeCacheBacking=17413558 buildNs=62048100 exactTarget=5441d32ed339d36eaa2e10408f6e1b3d233124959f740a7028b3455e9c297934
+    ref_1903_test.go:69: loc=64 version=195 table=8388608 bloom=524288 charged=16966458 backing=17490746 nativeCacheReported=33855728 nativeCacheBacking=34904304 buildNs=41387680 exactTarget=1054e14cfa4a0f66554f2bede63030a76e07b86becb9d2bbe8d24b9985eb6a12
+    ref_1903_test.go:69: loc=64 version=199 table=8388608 bloom=524288 charged=17240060 backing=17764348 nativeCacheReported=34206518 nativeCacheBacking=35255094 buildNs=31689645 exactTarget=39e52f5eb173dc38ba534b2c743a0ffc3c3bf0e9177731cece123e2554a91c35
+    ref_1903_test.go:69: loc=64 version=203 table=8388608 bloom=524288 charged=17407859 backing=17932147 nativeCacheReported=34647919 nativeCacheBacking=35696495 buildNs=26351174 exactTarget=6e16237f8b9dd658781a787aa6102fa480ced7836fa9cadcd70a6ee3e5da49a2
+    ref_1903_test.go:69: loc=64 version=207 table=8388608 bloom=524288 charged=17643639 backing=18167927 nativeCacheReported=35051498 nativeCacheBacking=36100074 buildNs=28353778 exactTarget=14a8b6ceb83a4ff0874652c697d88b5a6de6176fe85ef7e4d4efce6371776dd8
+    ref_1903_test.go:69: loc=64 version=211 table=8388608 bloom=524288 charged=17930436 backing=18454724 nativeCacheReported=35574075 nativeCacheBacking=36622651 buildNs=32772981 exactTarget=01db215eb2dada0151c4343faa196ed4617fb85476991179790e7ee43909f629
+    ref_1903_test.go:113: loc=64 trace=0 exactBackingCharge=false hits=0 misses=12 estimatedBuildNs=445206716 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=64 trace=0 exactBackingCharge=true hits=0 misses=12 estimatedBuildNs=445206716 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=64 trace=1 exactBackingCharge=false hits=5 misses=11 estimatedBuildNs=413517071 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=64 trace=1 exactBackingCharge=true hits=5 misses=11 estimatedBuildNs=413517071 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=64 trace=2 exactBackingCharge=false hits=6 misses=14 estimatedBuildNs=503247535 peakIndexedBacking=36622651
+    ref_1903_test.go:113: loc=64 trace=2 exactBackingCharge=true hits=6 misses=14 estimatedBuildNs=503247535 peakIndexedBacking=36622651
+--- PASS: TestBacklogReferenceAnchorBudget1903 (0.88s)
+    --- PASS: TestBacklogReferenceAnchorBudget1903/0 (0.36s)
+    --- PASS: TestBacklogReferenceAnchorBudget1903/32 (0.22s)
+    --- PASS: TestBacklogReferenceAnchorBudget1903/64 (0.22s)
+PASS

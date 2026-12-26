@@ -1,0 +1,69 @@
+=== RUN   TestBacklogReferenceHistoryEligibility1916
+=== RUN   TestBacklogReferenceHistoryEligibility1916/1
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=0 old=true exactRankSum=128 wall=1.89446ms cpu=1898000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=0 old=false exactRankSum=128 wall=3.785966ms cpu=3789000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=1 old=false exactRankSum=128 wall=4.074661ms cpu=6812000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=1 old=true exactRankSum=128 wall=3.850112ms cpu=3910000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=2 old=true exactRankSum=128 wall=3.7886ms cpu=3792000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=2 old=false exactRankSum=128 wall=1.683141ms cpu=1686000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=3 old=false exactRankSum=128 wall=3.814029ms cpu=3829000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=3 old=true exactRankSum=128 wall=2.894711ms cpu=2912000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=4 old=true exactRankSum=128 wall=1.954912ms cpu=1959000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=127 history=63 eligible=1 pair=4 old=false exactRankSum=128 wall=2.115594ms cpu=2119000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=0 old=true exactRankSum=128 wall=2.646766ms cpu=2650000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=0 old=false exactRankSum=128 wall=1.822021ms cpu=1826000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=1 old=false exactRankSum=128 wall=2.477891ms cpu=3523000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=1 old=true exactRankSum=128 wall=2.368546ms cpu=2373000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=2 old=true exactRankSum=128 wall=2.718574ms cpu=2724000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=2 old=false exactRankSum=128 wall=2.51031ms cpu=3524000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=3 old=false exactRankSum=128 wall=1.70211ms cpu=1706000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=3 old=true exactRankSum=128 wall=2.657912ms cpu=2662000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=4 old=true exactRankSum=128 wall=2.504992ms cpu=2513000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=255 history=127 eligible=1 pair=4 old=false exactRankSum=128 wall=1.698585ms cpu=1703000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=0 old=true exactRankSum=128 wall=3.739325ms cpu=3769000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=0 old=false exactRankSum=128 wall=2.127893ms cpu=2027000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=1 old=false exactRankSum=128 wall=2.39738ms cpu=2402000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=1 old=true exactRankSum=128 wall=3.993308ms cpu=4001000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=2 old=true exactRankSum=128 wall=3.240703ms cpu=3486000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=2 old=false exactRankSum=128 wall=1.860248ms cpu=1865000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=3 old=false exactRankSum=128 wall=3.538553ms cpu=3547000 alloc=576512
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=3 old=true exactRankSum=128 wall=6.591327ms cpu=6601000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=4 old=true exactRankSum=128 wall=4.478887ms cpu=5505000 alloc=1203200
+    ref_1916_test.go:107: depth=1 prefix=383 history=191 eligible=1 pair=4 old=false exactRankSum=128 wall=3.052119ms cpu=3061000 alloc=576512
+    ref_1916_test.go:118: depth=1 originalBodies=384 plans=384 depthDistribution=map[1:382]
+=== RUN   TestBacklogReferenceHistoryEligibility1916/2
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=0 old=true exactRankSum=512 wall=2.012298ms cpu=2017000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=0 old=false exactRankSum=512 wall=1.860779ms cpu=1864000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=1 old=false exactRankSum=512 wall=2.833198ms cpu=3886000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=1 old=true exactRankSum=512 wall=1.830373ms cpu=1836000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=2 old=true exactRankSum=512 wall=1.904635ms cpu=1910000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=2 old=false exactRankSum=512 wall=1.966059ms cpu=1972000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=3 old=false exactRankSum=512 wall=1.88764ms cpu=1892000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=3 old=true exactRankSum=512 wall=2.021612ms cpu=2026000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=4 old=true exactRankSum=512 wall=2.60944ms cpu=3990000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=127 history=63 eligible=2 pair=4 old=false exactRankSum=512 wall=1.833278ms cpu=1965000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=0 old=true exactRankSum=512 wall=4.870092ms cpu=5919000 alloc=1216512
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=0 old=false exactRankSum=512 wall=4.107682ms cpu=5154000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=1 old=false exactRankSum=512 wall=5.805625ms cpu=5850000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=1 old=true exactRankSum=512 wall=2.47702ms cpu=2483000 alloc=1216512
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=2 old=true exactRankSum=512 wall=4.497971ms cpu=4502000 alloc=1216512
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=2 old=false exactRankSum=512 wall=2.146691ms cpu=2150000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=3 old=false exactRankSum=512 wall=3.869892ms cpu=3876000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=3 old=true exactRankSum=512 wall=4.579253ms cpu=4652000 alloc=1216512
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=4 old=true exactRankSum=512 wall=4.515667ms cpu=4521000 alloc=1216512
+    ref_1916_test.go:107: depth=2 prefix=255 history=127 eligible=2 pair=4 old=false exactRankSum=512 wall=2.683572ms cpu=3020000 alloc=589824
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=0 old=true exactRankSum=33408 wall=3.72243ms cpu=4857000 alloc=1225728
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=0 old=false exactRankSum=33408 wall=2.25197ms cpu=2650000 alloc=599040
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=1 old=false exactRankSum=33408 wall=1.849773ms cpu=1856000 alloc=599040
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=1 old=true exactRankSum=33408 wall=3.129074ms cpu=3126000 alloc=1225728
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=2 old=true exactRankSum=33408 wall=3.747899ms cpu=4660000 alloc=1225728
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=2 old=false exactRankSum=33408 wall=2.137327ms cpu=2144000 alloc=599040
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=3 old=false exactRankSum=33408 wall=2.124618ms cpu=2130000 alloc=599040
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=3 old=true exactRankSum=33408 wall=4.174603ms cpu=5246000 alloc=1225728
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=4 old=true exactRankSum=33408 wall=3.713407ms cpu=3721000 alloc=1225728
+    ref_1916_test.go:107: depth=2 prefix=383 history=191 eligible=3 pair=4 old=false exactRankSum=33408 wall=2.172039ms cpu=2179000 alloc=599040
+    ref_1916_test.go:118: depth=2 originalBodies=384 plans=384 depthDistribution=map[1:4 2:378]
+--- PASS: TestBacklogReferenceHistoryEligibility1916 (2.04s)
+    --- PASS: TestBacklogReferenceHistoryEligibility1916/1 (0.73s)
+    --- PASS: TestBacklogReferenceHistoryEligibility1916/2 (0.99s)
+PASS

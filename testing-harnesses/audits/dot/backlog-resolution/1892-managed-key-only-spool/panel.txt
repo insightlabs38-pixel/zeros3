@@ -1,0 +1,31 @@
+=== RUN   TestBacklogReferenceManagedSpool1892
+=== RUN   TestBacklogReferenceManagedSpool1892/microsoft.codeanalysis.common
+    ref_1892_test.go:267: actual source=microsoft.codeanalysis.common records=448925 payload=1150066 mean=2.562 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb
+    ref_1892_test.go:330: mode=0 rep=0 refs=448925 temp_written=15767882 runs=111 wall=223.225369ms alloc=37247520 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    ref_1892_test.go:330: mode=1 rep=0 refs=448925 temp_written=11026416 runs=110 wall=265.305255ms alloc=30070000 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    ref_1892_test.go:330: mode=1 rep=1 refs=448925 temp_written=11026416 runs=110 wall=1.207366534s alloc=30070000 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    ref_1892_test.go:330: mode=0 rep=1 refs=448925 temp_written=15767882 runs=111 wall=255.145118ms alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+=== RUN   TestBacklogReferenceManagedSpool1892/newtonsoft.json
+    ref_1892_test.go:267: actual source=newtonsoft.json records=104626 payload=205432 mean=1.963 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd
+    ref_1892_test.go:330: mode=0 rep=0 refs=104626 temp_written=3549644 runs=27 wall=55.116307ms alloc=9207568 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    ref_1892_test.go:330: mode=1 rep=0 refs=104626 temp_written=2507204 runs=26 wall=51.405149ms alloc=7581168 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    ref_1892_test.go:330: mode=1 rep=1 refs=104626 temp_written=2507204 runs=26 wall=51.277232ms alloc=7581168 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    ref_1892_test.go:330: mode=0 rep=1 refs=104626 temp_written=3549644 runs=27 wall=58.140438ms alloc=9207568 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+=== RUN   TestBacklogReferenceManagedSpool1892/system.text.json
+    ref_1892_test.go:267: actual source=system.text.json records=90748 payload=177795 mean=1.959 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27
+    ref_1892_test.go:330: mode=0 rep=0 refs=90748 temp_written=3078030 runs=23 wall=51.480052ms alloc=8035104 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    ref_1892_test.go:330: mode=1 rep=0 refs=90748 temp_written=2174251 runs=23 wall=53.768778ms alloc=6703032 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    ref_1892_test.go:330: mode=1 rep=1 refs=90748 temp_written=2174251 runs=23 wall=60.920941ms alloc=6703144 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    ref_1892_test.go:330: mode=0 rep=1 refs=90748 temp_written=3078030 runs=23 wall=61.882147ms alloc=8035104 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+=== RUN   TestBacklogReferenceManagedSpool1892/roslyn
+    ref_1892_test.go:267: actual source=roslyn records=895222 payload=2295235 mean=2.564 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842
+    ref_1892_test.go:330: mode=0 rep=0 refs=895222 temp_written=31447130 runs=220 wall=1.759898192s alloc=73575928 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    ref_1892_test.go:330: mode=1 rep=0 refs=895222 temp_written=21990119 runs=219 wall=463.053227ms alloc=59193960 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    ref_1892_test.go:330: mode=1 rep=1 refs=895222 temp_written=21990119 runs=219 wall=500.928544ms alloc=59193992 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    ref_1892_test.go:330: mode=0 rep=1 refs=895222 temp_written=31447130 runs=220 wall=473.044859ms alloc=73575880 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+--- PASS: TestBacklogReferenceManagedSpool1892 (16.16s)
+    --- PASS: TestBacklogReferenceManagedSpool1892/microsoft.codeanalysis.common (5.49s)
+    --- PASS: TestBacklogReferenceManagedSpool1892/newtonsoft.json (0.62s)
+    --- PASS: TestBacklogReferenceManagedSpool1892/system.text.json (0.59s)
+    --- PASS: TestBacklogReferenceManagedSpool1892/roslyn (9.46s)
+PASS

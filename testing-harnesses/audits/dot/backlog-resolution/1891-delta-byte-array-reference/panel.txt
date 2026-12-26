@@ -1,0 +1,21 @@
+=== RUN   TestBacklogDeltaByteArray1891
+=== RUN   TestBacklogDeltaByteArray1891/lines-sorted-v1
+    ref_1891_test.go:124: actual pages=18 rows=12000 present=12000 compressed source=299943 original_value_bytes=296390 exact_length_streams=18455 canonical_value_bytes=430724 decode_wall=2.450843ms alloc=2382456
+=== RUN   TestBacklogDeltaByteArray1891/lines-order-v2
+    ref_1891_test.go:124: actual pages=23 rows=12000 present=12000 compressed source=229333 original_value_bytes=379921 exact_length_streams=19683 canonical_value_bytes=430724 decode_wall=1.746741ms alloc=2332864
+=== RUN   TestBacklogDeltaByteArray1891/paths-sorted-v1
+    ref_1891_test.go:124: actual pages=4 rows=4612 present=4612 compressed source=16126 original_value_bytes=26080 exact_length_streams=4466 canonical_value_bytes=177919 decode_wall=481.886µs alloc=917472
+=== RUN   TestBacklogDeltaByteArray1891/paths-null-v2
+    ref_1891_test.go:124: actual pages=4 rows=4612 present=4340 compressed source=16809 original_value_bytes=24983 exact_length_streams=4416 canonical_value_bytes=167436 decode_wall=629.73µs alloc=942832
+=== RUN   TestBacklogDeltaByteArray1891/lines-null-v1
+    ref_1891_test.go:124: actual pages=17 rows=12000 present=11076 compressed source=186691 original_value_bytes=275408 exact_length_streams=17432 canonical_value_bytes=397461 decode_wall=2.030344ms alloc=2341928
+=== RUN   TestBacklogDeltaByteArray1891/paths-shuffled-v2
+    ref_1891_test.go:124: actual pages=7 rows=4612 present=4612 compressed source=90211 original_value_bytes=88883 exact_length_streams=7766 canonical_value_bytes=177919 decode_wall=546.467µs alloc=1002560
+--- PASS: TestBacklogDeltaByteArray1891 (0.06s)
+    --- PASS: TestBacklogDeltaByteArray1891/lines-sorted-v1 (0.01s)
+    --- PASS: TestBacklogDeltaByteArray1891/lines-order-v2 (0.01s)
+    --- PASS: TestBacklogDeltaByteArray1891/paths-sorted-v1 (0.01s)
+    --- PASS: TestBacklogDeltaByteArray1891/paths-null-v2 (0.01s)
+    --- PASS: TestBacklogDeltaByteArray1891/lines-null-v1 (0.01s)
+    --- PASS: TestBacklogDeltaByteArray1891/paths-shuffled-v2 (0.00s)
+PASS
