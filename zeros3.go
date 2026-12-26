@@ -225440,7 +225440,33 @@ func (t *treeRestore) copyFile(from string, was fs.FileInfo, o *rsOut) error {
 	return errors.Join(err, serr, dst.Close())
 }
 
-const rsStagePrefix = ".zeros3-restore-"
+const (
+	rsStagePrefix = ".zeros3-restore-"
+	rsReplaced    = ".old" // what a stage has replaced, where exchangeDirs took two renames
+)
+
+// rsPutBack returns to out the directory that a restore moved aside when it ended before it could put another in its place.
+func rsPutBack(out string) error {
+	if _, err := os.Lstat(out); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	dirs, locks, err := rsStages(out)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	defer func() {
+		for _, f := range locks {
+			f.Close()
+		}
+	}()
+	for _, d := range dirs {
+		// The lock of the stage beside it says that its restore has ended.
+		if stage, ok := strings.CutSuffix(d, rsReplaced); ok && slices.Contains(dirs, stage) {
+			return errors.Join(err, os.Rename(d, out), syncDir(filepath.Dir(out)))
+		}
+	}
+	return err
+}
 
 // rsStages finds what interrupted restores of out left. A live one holds the lock of its directory.
 func rsStages(out string) (dirs []string, locks []*os.File, err error) {
@@ -225451,6 +225477,7 @@ func rsStages(out string) (dirs []string, locks []*os.File, err error) {
 	}
 	for _, e := range in {
 		n, ok := strings.CutPrefix(e.Name(), prefix)
+		n = strings.TrimSuffix(n, rsReplaced)
 		if _, perr := strconv.ParseUint(n, 10, 64); !ok || perr != nil || !e.IsDir() {
 			continue
 		}
@@ -225477,6 +225504,9 @@ var errRestoreExtra = errors.New("restore: the directory has files that the gene
 func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreResult, err error) {
 	out, err := filepath.Abs(cfg.Out)
 	if err != nil {
+		return res, err
+	}
+	if err := rsPutBack(out); err != nil {
 		return res, err
 	}
 	old, err := os.Lstat(out)
@@ -225725,6 +225755,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 const (
 	hookRestoreReady     = "restore-ready"
 	hookRestorePublished = "restore-published"
+	hookRestoreAside     = "restore-aside" // between the two renames of a host that cannot exchange
 )
 
 // extra refuses to replace a directory that has more than the generation.
@@ -225773,10 +225804,11 @@ func exchangeDirs(a, b string) (string, error) {
 	default:
 		return "", &os.LinkError{Op: "exchange", Old: a, New: b, Err: err}
 	}
-	gone := a + ".old"
+	gone := a + rsReplaced
 	if err := os.Rename(b, gone); err != nil {
 		return "", err
 	}
+	fireTestHook(hookRestoreAside)
 	if err := os.Rename(a, b); err != nil {
 		return "", errors.Join(err, os.Rename(gone, b))
 	}

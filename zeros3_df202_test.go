@@ -195,6 +195,9 @@ func (discardHash) BlockSize() int              { return 1 }
 
 // df202Bare makes this host one without any call of its own for the time of a test.
 func df202Bare(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		return
+	}
 	was := hostCalls
 	hostCalls = linuxCalls{}
 	t.Cleanup(func() { hostCalls = was })
@@ -203,9 +206,7 @@ func df202Bare(t *testing.T) {
 // TestDF202BareHost runs what has a call of its own on Linux without it: a tree with attributes, links and a device
 // goes out and comes back, a volume keeps what it flushed, a restore replaces a directory, and a mount says why not.
 func TestDF202BareHost(t *testing.T) {
-	if runtime.GOOS == "linux" {
-		df202Bare(t)
-	}
+	df202Bare(t)
 	dir := t.TempDir()
 	s := newTestStore(t)
 
@@ -341,6 +342,57 @@ func TestDF202HostCall(t *testing.T) {
 	}
 	if _, err := hostCall(hostCalls.getxattr, p, "user.none", make([]byte, 8), 8); err != errNoAttr {
 		t.Fatalf("an attribute that is not there: %v", err)
+	}
+}
+
+// TestDF202RestoreWithoutExchange cuts updates of a directory on a host that takes two renames for them. The old directory
+// comes back or the new one is there, the next run finishes, also one that asks for something else, and nothing stays.
+func TestDF202RestoreWithoutExchange(t *testing.T) {
+	df202Bare(t)
+	state := df162Make(rand.New(rand.NewPCG(202, 6)))
+	s := df163Open(t, t.TempDir())
+	direct := df145Serve(t, s)
+	host, id := t.TempDir(), ""
+	var dirs []string
+	for _, kind := range []int{0, 4} {
+		d := state.layout(t, host, kind)
+		res, err := s.CheckpointSave(d, id, 0, nil, false, false)
+		mustOK(t, err)
+		id, dirs = res.Root.Tree, append(dirs, d)
+	}
+	for _, point := range []string{hookRestoreReady, hookRestoreAside, hookRestorePublished} {
+		work := t.TempDir()
+		r := &df178Run{t, s, direct, true, 0, 0}
+		cfg := treeRestoreConfig{Tree: id, Gen: 1, Out: filepath.Join(work, "out")}
+		r.ok(cfg)
+		mustOK(t, os.WriteFile(filepath.Join(cfg.Out, "mine"), []byte("kept"), 0o644))
+		cfg.Gen, cfg.Update, cfg.Delete = 2, true, true
+		func() {
+			defer func() { testHook = nil; recover() }()
+			testHook = func(p string) {
+				if p == point {
+					panic("cut")
+				}
+			}
+			r.restore(cfg)
+			t.Fatalf("%s was not reached", point)
+		}()
+		if _, err := os.Lstat(cfg.Out); (err != nil) != (point == hookRestoreAside) {
+			t.Fatalf("%s: %v", point, err)
+		}
+		if point != hookRestorePublished { // a run that must not replace anything finds the old directory in its place
+			fresh := cfg
+			fresh.Update, fresh.Delete = false, false
+			if _, err := r.restore(fresh); !errors.Is(err, os.ErrExist) {
+				t.Fatalf("%s: a restore over the old directory: %v", point, err)
+			}
+			if b, err := os.ReadFile(filepath.Join(cfg.Out, "mine")); string(b) != "kept" {
+				t.Fatalf("%s: a file of the old directory: %q, %v", point, b, err)
+			}
+		}
+		r.ok(cfg)
+		df178Same(t, cfg.Out, dirs[1], nil)
+		df178Alone(t, work)
 	}
 }
 
