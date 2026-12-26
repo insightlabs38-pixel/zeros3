@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132684,8 +132684,12 @@
+ 		}
+ 	}
+ 	model := false
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
++	// Only a model-coded block in this requested frame span can consume
++	// model state. A later, unrequested block does not justify allocating
++	// the match index or loading its history window for this range.
++	for j := at; j < min(last, len(z.segs)) && z.segs[j].frame == sg.frame; j++ {
++		g := z.segs[j]
++		if g.block >= 0 && f.Blocks[g.block].Model && f.Blocks[g.block].NSeq > 0 {
+ 			model = true
+ 			break
+ 		}
+@@ -157303,7 +157307,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "4ffdd27373d3bcd431e84698bd83d280afff7793d0bb1f6f10b6f089894830d8"
+ 
+ // END rgProducerSource
+ 
