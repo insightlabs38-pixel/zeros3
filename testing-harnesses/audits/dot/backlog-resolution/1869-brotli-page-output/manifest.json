@@ -1,0 +1,30 @@
+{
+  "pyarrow": "25.0.1",
+  "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+  "rows": [
+    {
+      "name": "go-lines-32768.parquet",
+      "sha256": "7d84ac0f9dbd52fb605e15aaa4bd74130f4f5eec8c8000645f241edc89ac8c3c",
+      "bytes": 4054141,
+      "rows": 291110,
+      "rowgroups": 9,
+      "page_request": 32768
+    },
+    {
+      "name": "go-lines-262144.parquet",
+      "sha256": "69ff7aed65a82881b99654c8d953e301c21da0dc470d7c78d3d13cf38f8c4cd9",
+      "bytes": 3646091,
+      "rows": 291110,
+      "rowgroups": 9,
+      "page_request": 262144
+    },
+    {
+      "name": "go-lines-1048576.parquet",
+      "sha256": "5fa488ef2651b0836a5b5592815ecdf3e071af4e73e7658ec6ee595f5509f5c2",
+      "bytes": 3524679,
+      "rows": 291110,
+      "rowgroups": 9,
+      "page_request": 1048576
+    }
+  ]
+}
