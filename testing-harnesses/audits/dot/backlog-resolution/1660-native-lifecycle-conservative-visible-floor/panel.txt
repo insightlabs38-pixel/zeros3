@@ -1,0 +1,11 @@
+=== RUN   TestBacklogLifecycleImportedVersionFloor1660
+    regression_test.go:87: floor1660 actual native imported visible history + newer hidden row; planned=0 removed=0 remaining_visible=1 remaining_hidden=1 current_exact=true
+--- PASS: TestBacklogLifecycleImportedVersionFloor1660 (0.00s)
+=== RUN   TestBacklogLifecycleOrdinaryFloor1660
+    regression_test.go:150: ordinary versioned=false exact two retained
+    regression_test.go:150: ordinary versioned=true exact two retained
+--- PASS: TestBacklogLifecycleOrdinaryFloor1660 (0.01s)
+=== RUN   TestBacklogLifecycleConservativeFloor1660
+    regression_test.go:216: conservative1660 mixed size-rule holdout +512 randomized homogeneous/mixed native decisions exact subset
+--- PASS: TestBacklogLifecycleConservativeFloor1660 (0.01s)
+PASS
