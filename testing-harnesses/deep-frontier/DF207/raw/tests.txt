@@ -1,0 +1,16 @@
+Tests of DF207, chosen by name; no blanket selection before the gates. Engine 367e0d4c unless said otherwise.
+
+Own part before the merges (the pin plus 16zj2), normal: TestDF207* (6 then), TestDF179{OneInstant,KeepsGenerations,Series,Crash,Mount*,Group*}, TestDF188{Meaning,Conditions,Crash*,Model},
+  TestDF181{Replica,Prune,Record}, TestDF175{Trim,Commit}, TestDF200OldGenerationsLeave, TestDF148Compact, TestDF176*: pass, under a minute.
+After the merges, normal: TestDF204*, TestDF205*, TestDF206*, TestDF207*, TestDF188*, TestDF179*: pass. TestDF45* failed on the producer stamp until it was regenerated.
+retire-all (ZEROS3_G1_RETIRE_ALL=1): TestDF20[4567]* (44): pass, 35 s.
+race detector: TestDF207* (12), TestDF206{Model,Roots}, TestDF205Moves, TestDF204Readers: pass, no report, 17 s.
+TestDF207TreeDiff with other seeds: 300 on the version before the last change of the comparison, 150 on the final one; 112 pairs of generations each.
+code/cli.sh, online and offline: every line as expected, `verify -deep` clean.
+Builds for darwin/arm64 and freebsd/amd64.
+costs: t1run -mode normal -fresh -tests <the group's 44 new names> -add-costs: 44 pass, 44 entries added, 9 s; no entry changed.
+
+Changed expectations in tests of others:
+- TestDF206Roots: objects with typed roots, and several of these, are committed instead of refused; the crash is placed after the decision instead of between the generation and the record, which does not exist any more.
+- TestDF206Life: reflect.DeepEqual, as a commit's record holds a list now.
+- DF204's change of one expectation of DF188 is its own (its raw/tests.txt).

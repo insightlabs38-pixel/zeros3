@@ -1,0 +1,33 @@
+# Gates of DF207, commit 82a79286118536be935d73d0e7ea1b4e3ca3d8f0, engine 367e0d4cf7129644c1a54e30b5a637db4be4da66. One after the other, each started once. **Both are clean.**
+
+## scripts/validate.sh fast
+Sat Dec 26 10:30:21 UTC 2026
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (274s)
+== summary
+  PASS  274s  fast
+== all requested stages passed
+real	4m35.413s
+user	12m25.252s
+sys	2m58.427s
+exit 0
+Sat Dec 26 10:34:57 UTC 2026
+t1run: 306 of 3107 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 3107 selected of 3671, 3070 fresh, 37 reused: 2815 pass, 292 skip; 0 unexpected skips, 0 failing; build 0.1s wall 262.6s (test wall 1029s, cpu 893s = 85% of 4 jobs, idle slots 0s, peak rss 1691 MiB, scratch 556 MiB) bin=20085dbd0d36 id=7761eee3 run=20261226T103034Z-d7e9a6ded6c8
+
+## scripts/validate.sh authority
+Sat Dec 26 10:35:05 UTC 2026
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1154s)
+== summary
+  PASS  1154s  authority
+== all requested stages passed
+real	19m15.111s
+user	55m58.113s
+sys	14m27.954s
+exit 0
+Sat Dec 26 10:54:20 UTC 2026
+t1run: 301 of 3546 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3546 selected of 3671, 3546 fresh, 0 reused: 3264 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.7s wall 1090.4s (test wall 7558s, cpu 3984s = 92% of 4 jobs, idle slots 0s, peak rss 4498 MiB, scratch 1257 MiB) bin=20085dbd0d36 id=a8050642 run=20261226T103506Z-5042ebfa1f73
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3671, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 64.0s (test wall 464s, cpu 228s = 89% of 4 jobs, idle slots 0s, peak rss 1753 MiB, scratch 250 MiB) bin=20085dbd0d36 id=7761eee3 run=20261226T105316Z-3010eb406e9d
