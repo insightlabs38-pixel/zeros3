@@ -1,0 +1,245 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "222cdd600ef94c3288a78b17fa5cf017fdbd9cfbf38a8c359dea68cffff93b50"
+ 
+ // END rgProducerSource
+ 
+@@ -229809,6 +229809,184 @@
+ 	return s.FileTreeDeleteGeneration(m.ID, m.Generation)
+ }
+ 
++// CaptureRetentionPin protects one exact historical record rather than a
++// generation number that could be reused after importing a different series.
++type CaptureRetentionPin struct {
++	Generation uint64 `json:"generation"`
++	Commitment string `json:"commitment"`
++}
++
++// CaptureRetentionPolicy uses UTC calendar periods. Every enabled classifier
++// independently keeps its newest representative in the last N occupied
++// periods; the union and at least KeepLast newest generations are retained.
++type CaptureRetentionPolicy struct {
++	KeepLast int                   `json:"keep_last"`
++	Daily    int                   `json:"daily"`
++	Weekly   int                   `json:"weekly"`
++	Monthly  int                   `json:"monthly"`
++	Yearly   int                   `json:"yearly"`
++	AsOf     time.Time             `json:"as_of"`
++	Protect  []CaptureRetentionPin `json:"protect,omitempty"`
++}
++
++type CaptureRetentionEntry struct {
++	Generation uint64    `json:"generation"`
++	Commitment string    `json:"commitment"`
++	Created    time.Time `json:"created"`
++	Reasons    []string  `json:"retain_reasons,omitempty"`
++	Eligible   bool      `json:"eligible"`
++}
++
++type CaptureRetentionPlan struct {
++	Series  string                  `json:"series"`
++	Policy  CaptureRetentionPolicy  `json:"policy"`
++	Entries []CaptureRetentionEntry `json:"entries"`
++	Digest  string                  `json:"digest"`
++}
++
++// captureRetentionRows is pure, and intentionally does not translate a
++// logical retirement candidate into permission to delete any member.
++func captureRetentionRows(series string, policy CaptureRetentionPolicy, records []*CaptureResult) (*CaptureRetentionPlan, error) {
++	if policy.KeepLast < 1 || policy.Daily < 0 || policy.Weekly < 0 || policy.Monthly < 0 || policy.Yearly < 0 || len(records) == 0 {
++		return nil, capErr("retention requires a positive newest minimum, nonnegative calendar cohorts and captures")
++	}
++	if policy.AsOf.IsZero() {
++		policy.AsOf = time.Now().UTC().Round(0)
++	} else {
++		policy.AsOf = policy.AsOf.UTC().Round(0)
++	}
++	policy.Protect = slices.Clone(policy.Protect)
++	slices.SortFunc(policy.Protect, func(a, b CaptureRetentionPin) int { return cmp.Compare(a.Generation, b.Generation) })
++	p := &CaptureRetentionPlan{Series: series, Policy: policy}
++	rows := slices.Clone(records)
++	for _, r := range rows {
++		if r == nil {
++			return nil, capErr("nil capture record")
++		}
++	}
++	slices.SortFunc(rows, func(a, b *CaptureResult) int { return cmp.Compare(b.Generation, a.Generation) })
++	for i, r := range rows {
++		if r.Series != series || r.Generation == 0 || len(r.Commitment) != 64 || i > 0 && rows[i-1].Generation == r.Generation {
++			return nil, capErr("ambiguous capture record")
++		}
++		if _, e := decodeHexSHA256(r.Commitment); e != nil {
++			return nil, e
++		}
++		p.Entries = append(p.Entries, CaptureRetentionEntry{Generation: r.Generation, Commitment: r.Commitment, Created: r.Created.UTC()})
++		if i < policy.KeepLast {
++			p.Entries[i].Reasons = append(p.Entries[i].Reasons, "newest")
++		}
++		if r.Created.IsZero() || r.Created.After(policy.AsOf) {
++			p.Entries[i].Reasons = append(p.Entries[i].Reasons, "uncertain-time")
++		}
++	}
++	for i, pin := range policy.Protect {
++		if i > 0 && policy.Protect[i-1].Generation == pin.Generation {
++			return nil, capErr("duplicate protected generation")
++		}
++		j, ok := slices.BinarySearchFunc(p.Entries, pin.Generation, func(e CaptureRetentionEntry, g uint64) int { return cmp.Compare(g, e.Generation) })
++		if !ok || p.Entries[j].Commitment != pin.Commitment {
++			return nil, capErr("protected capture %d does not match the exact record", pin.Generation)
++		}
++		p.Entries[j].Reasons = append(p.Entries[j].Reasons, "protected")
++	}
++	order := make([]int, len(rows))
++	for i := range order {
++		order[i] = i
++	}
++	slices.SortFunc(order, func(a, b int) int {
++		return cmp.Or(rows[b].Created.Compare(rows[a].Created), cmp.Compare(rows[b].Generation, rows[a].Generation))
++	})
++	type cohort struct {
++		name  string
++		count int
++		key   func(time.Time) string
++	}
++	policies := []cohort{
++		{"daily", policy.Daily, func(t time.Time) string { return t.Format("2006-01-02") }},
++		{"weekly", policy.Weekly, func(t time.Time) string { y, w := t.ISOWeek(); return fmt.Sprintf("%d/%d", y, w) }},
++		{"monthly", policy.Monthly, func(t time.Time) string { return t.Format("2006-01") }},
++		{"yearly", policy.Yearly, func(t time.Time) string { return t.Format("2006") }},
++	}
++	for _, c := range policies {
++		seen := map[string]bool{}
++		for _, j := range order {
++			if len(seen) >= c.count {
++				break
++			}
++			t := p.Entries[j].Created
++			if t.IsZero() || t.After(policy.AsOf) {
++				continue
++			}
++			k := c.key(t)
++			if seen[k] {
++				continue
++			}
++			seen[k] = true
++			p.Entries[j].Reasons = append(p.Entries[j].Reasons, c.name)
++		}
++	}
++	for i := range p.Entries {
++		p.Entries[i].Eligible = len(p.Entries[i].Reasons) == 0
++	}
++	b, e := json.Marshal(p)
++	if e != nil {
++		return nil, e
++	}
++	sum := sha256.Sum256(b)
++	p.Digest = hex.EncodeToString(sum[:])
++	return p, nil
++}
++
++// CapturePlanRetention returns a read-only exact-series selection. It refuses
++// a changed catalog rather than returning a mixed-generation plan. The
++// result is not a deletion or a member-reclamation receipt.
++func (s *Store) CapturePlanRetention(ctx context.Context, series string, policy CaptureRetentionPolicy) (*CaptureRetentionPlan, error) {
++	defer s.beginRead()()
++	s.vols.mu.Lock()
++	epoch := s.vols.published
++	s.vols.mu.Unlock()
++	head, e := s.CaptureAt(series, 0, false)
++	if e != nil {
++		return nil, e
++	}
++	gens, e := s.FileTreeGenerations(series)
++	if e != nil {
++		return nil, e
++	}
++	var rows []*CaptureResult
++	for _, g := range gens {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		r, e := s.CaptureAt(series, g, false)
++		if errors.Is(e, errVolumeArgument) && g < head.Generation {
++			continue
++		}
++		if e != nil {
++			return nil, e
++		}
++		rows = append(rows, r)
++	}
++	if len(rows) == 0 || rows[len(rows)-1].Generation != head.Generation || rows[len(rows)-1].Commitment != head.Commitment {
++		return nil, capErr("capture series moved during retention planning")
++	}
++	after, e := s.FileTreeGenerations(series)
++	if e != nil {
++		return nil, e
++	}
++	s.vols.mu.Lock()
++	same := epoch == s.vols.published
++	s.vols.mu.Unlock()
++	if !same || !slices.Equal(gens, after) {
++		return nil, capErr("capture series moved during retention planning")
++	}
++	if e = ctx.Err(); e != nil {
++		return nil, e
++	}
++	return captureRetentionRows(series, policy, rows)
++}
++
+ // CapturePruned reports what a prune removed.
+ type CapturePruned struct {
+ 	Captures    int `json:"captures"`
+@@ -231138,6 +231316,8 @@
+   revert [-expect-generation M] SERIES@N   make the members what they were in N, all at once, as new generations; what is there now is
+                               captured before, or must be as in capture M. -plan: only say what would change
+   verify SERIES[@N]           read and check every byte (not with -endpoint)
++  retention-plan -keep N [-daily N] [-weekly N] [-monthly N] [-yearly N] SERIES
++                              read-only UTC cohort selection; -protect N:COMMITMENT, -as-of RFC3339; only -store
+   prune -keep N SERIES        remove older captures and what was made for them
+   keep -name NAME SERIES@N    one capture under a series of its own, which prune and retention rules leave alone; no copy
+   delete SERIES               the whole series, and what was made for it unless another capture names it
+@@ -231223,6 +231403,11 @@
+ 	f.Var(&exact, "expect-exact", "")
+ 	name, declared, out := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
+ 	keep, link, workers := f.Int("keep", 0, ""), f.Int("wire-link-mbit", 0, ""), f.Int("workers", defaultTransferWorkers, "")
++	daily, weekly, monthly, yearly := f.Int("daily", 0, ""), f.Int("weekly", 0, ""), f.Int("monthly", 0, ""), f.Int("yearly", 0, "")
++	asOf := f.String("as-of", "", "")
++	var protect stringsFlag
++	f.Var(&protect, "protect", "")
++
+ 	to, owners, compression := f.String("to", "", ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+ 	limit, expected, plan := f.Int("limit", 100, ""), f.Uint64("expect-generation", 0, ""), f.Bool("plan", false, "")
+ 	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
+@@ -231339,6 +231524,27 @@
+ 				}
+ 				return c, err
+ 			})
++		case "retention-plan":
++			if remote || gen != 0 || len(from) > 0 {
++				return nil, capErr("retention-plan requires -store and a series")
++			}
++			p := CaptureRetentionPolicy{KeepLast: *keep, Daily: *daily, Weekly: *weekly, Monthly: *monthly, Yearly: *yearly}
++			if *asOf != "" {
++				var e error
++				p.AsOf, e = time.Parse(time.RFC3339, *asOf)
++				if e != nil {
++					return nil, e
++				}
++			}
++			for _, x := range protect {
++				a, b, ok := strings.Cut(x, ":")
++				g, e := strconv.ParseUint(a, 10, 64)
++				if !ok || e != nil || g == 0 {
++					return nil, capErr("protect requires N:COMMITMENT")
++				}
++				p.Protect = append(p.Protect, CaptureRetentionPin{g, b})
++			}
++			return with(false, func(s *Store) (any, error) { return s.CapturePlanRetention(context.Background(), series, p) })
+ 		case "prune":
+ 			if remote {
+ 				var r CapturePruned
