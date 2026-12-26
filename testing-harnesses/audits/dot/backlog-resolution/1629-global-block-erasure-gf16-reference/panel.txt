@@ -1,0 +1,38 @@
+global_encode_ns 139777853 data 1048576 parity 131072 sha 2b6f1fc29754b1f966d6269446fffc8da32e83b30cf8cc380f9098e9cb7f88c0
+actual none erasures 0 data_missing 0 exact True decode_ns 507296 column16k True column4k True
+actual one erasures 1 data_missing 1 exact True decode_ns 5132421 column16k True column4k True
+actual burst-32 erasures 32 data_missing 32 exact True decode_ns 139092713 column16k False column4k True
+actual data-32 erasures 32 data_missing 32 exact True decode_ns 153584123 column16k False column4k False
+actual mixed-32 erasures 32 data_missing 27 exact True decode_ns 125838996 column16k False column4k False
+actual parity-32 erasures 32 data_missing 0 exact True decode_ns 99991 column16k True column4k True
+actual overbudget erasures 33 data_missing 31 exact False decode_ns 9674 column16k False column4k False
+actual holdout-32 erasures 32 data_missing 27 exact True decode_ns 123630441 column16k False column4k False
+geometry 1 random16k 2000 / 2000 random4k 2000 / 2000 burst16k 288 / 288 burst4k 288 / 288 global_mds_bound True
+geometry 2 random16k 2000 / 2000 random4k 2000 / 2000 burst16k 287 / 287 burst4k 287 / 287 global_mds_bound True
+geometry 4 random16k 1637 / 2000 random4k 1981 / 2000 burst16k 285 / 285 burst4k 285 / 285 global_mds_bound True
+geometry 8 random16k 192 / 2000 random4k 1685 / 2000 burst16k 281 / 281 burst4k 281 / 281 global_mds_bound True
+geometry 16 random16k 0 / 2000 random4k 452 / 2000 burst16k 273 / 273 burst4k 273 / 273 global_mds_bound True
+geometry 24 random16k 0 / 2000 random4k 7 / 2000 burst16k 265 / 265 burst4k 265 / 265 global_mds_bound True
+geometry 32 random16k 0 / 2000 random4k 0 / 2000 burst16k 65 / 257 burst4k 257 / 257 global_mds_bound True
+geometry 33 random16k 0 / 2000 random4k 0 / 2000 burst16k 0 / 256 burst4k 0 / 256 global_mds_bound False
+geometry 48 random16k 0 / 2000 random4k 0 / 2000 burst16k 0 / 241 burst4k 0 / 241 global_mds_bound False
+digest_metadata_lower_bound_bytes global 18432 column16k 4608 column4k 18432
+global_encode_ns 170684458 data 1048576 parity 131072 sha 607ada9ef4b3ab0cc221be3c6d030ccc63864b423fa9868a4763873929d7e4c4
+actual none erasures 0 data_missing 0 exact True decode_ns 109475 column16k True column4k True
+actual one erasures 1 data_missing 1 exact True decode_ns 4694420 column16k True column4k True
+actual burst-32 erasures 32 data_missing 32 exact True decode_ns 171641538 column16k False column4k True
+actual data-32 erasures 32 data_missing 32 exact True decode_ns 171454140 column16k False column4k False
+actual mixed-32 erasures 32 data_missing 27 exact True decode_ns 146773906 column16k False column4k False
+actual parity-32 erasures 32 data_missing 0 exact True decode_ns 97177 column16k True column4k True
+actual overbudget erasures 33 data_missing 31 exact False decode_ns 31647 column16k False column4k False
+actual holdout-32 erasures 32 data_missing 27 exact True decode_ns 133191438 column16k False column4k False
+geometry 1 random16k 2000 / 2000 random4k 2000 / 2000 burst16k 288 / 288 burst4k 288 / 288 global_mds_bound True
+geometry 2 random16k 2000 / 2000 random4k 2000 / 2000 burst16k 287 / 287 burst4k 287 / 287 global_mds_bound True
+geometry 4 random16k 1637 / 2000 random4k 1981 / 2000 burst16k 285 / 285 burst4k 285 / 285 global_mds_bound True
+geometry 8 random16k 192 / 2000 random4k 1685 / 2000 burst16k 281 / 281 burst4k 281 / 281 global_mds_bound True
+geometry 16 random16k 0 / 2000 random4k 452 / 2000 burst16k 273 / 273 burst4k 273 / 273 global_mds_bound True
+geometry 24 random16k 0 / 2000 random4k 7 / 2000 burst16k 265 / 265 burst4k 265 / 265 global_mds_bound True
+geometry 32 random16k 0 / 2000 random4k 0 / 2000 burst16k 65 / 257 burst4k 257 / 257 global_mds_bound True
+geometry 33 random16k 0 / 2000 random4k 0 / 2000 burst16k 0 / 256 burst4k 0 / 256 global_mds_bound False
+geometry 48 random16k 0 / 2000 random4k 0 / 2000 burst16k 0 / 241 burst4k 0 / 241 global_mds_bound False
+digest_metadata_lower_bound_bytes global 18432 column16k 4608 column4k 18432

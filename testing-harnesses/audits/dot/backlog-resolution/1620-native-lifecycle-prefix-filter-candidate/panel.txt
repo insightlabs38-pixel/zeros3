@@ -1,0 +1,18 @@
+=== RUN   TestBacklogLifecyclePrefix1620
+    regression_test.go:111: lcp1620 native hot rows=511 rules=1000 stock=true picks=16320 ns=107121799 alloc=601600
+    regression_test.go:111: lcp1620 native hot rows=511 rules=1000 stock=false picks=16320 ns=5913602 alloc=601600
+    regression_test.go:111: lcp1620 native hot rows=511 rules=1000 stock=false picks=16320 ns=7217650 alloc=601600
+    regression_test.go:111: lcp1620 native hot rows=511 rules=1000 stock=true picks=16320 ns=125322051 alloc=601600
+    regression_test.go:153: lcp1620 native current roots=193 rules=1000 stock=true digest=5553508608000 ns=215410265 alloc=0
+    regression_test.go:153: lcp1620 native current roots=193 rules=1000 stock=false digest=5553508608000 ns=23717509 alloc=0
+    regression_test.go:153: lcp1620 native current roots=193 rules=1000 stock=false digest=5553508608000 ns=17516964 alloc=0
+    regression_test.go:153: lcp1620 native current roots=193 rules=1000 stock=true digest=5553508608000 ns=207632028 alloc=0
+    regression_test.go:180: lcp1620 dense control rows=511 rules=128 stock=true picks=8160 ns=65062970 alloc=300800
+    regression_test.go:180: lcp1620 dense control rows=511 rules=128 stock=false picks=8160 ns=22298246 alloc=331520
+    regression_test.go:180: lcp1620 dense control rows=511 rules=128 stock=false picks=8160 ns=22016199 alloc=331520
+    regression_test.go:180: lcp1620 dense control rows=511 rules=128 stock=true picks=8160 ns=83860990 alloc=300800
+    regression_test.go:216: lcp1620 native plan and committed prune keys=193 expired=894 deep=true
+--- PASS: TestBacklogLifecyclePrefix1620 (1.00s)
+=== RUN   TestBacklogLifecyclePrefixOracle1620
+--- PASS: TestBacklogLifecyclePrefixOracle1620 (0.04s)
+PASS
