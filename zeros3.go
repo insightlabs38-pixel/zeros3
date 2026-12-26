@@ -72411,6 +72411,11 @@ func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
 			best, bestRank = r.t, r.rank
 		}
 	}
+	if scope == scopeHistory && bucket == volTierBucket && bestRank[0] < 0 {
+		// Old generations leave only when a rule for history says so (DF200): apart from the newest they are coded without
+		// what they share with it, which pays or not by the price of the local disk.
+		return rs.resolve(scopeCurrent, bucket, key)
+	}
 	return best
 }
 
@@ -74944,7 +74949,15 @@ var errRemoteDropped = errors.New("remote: the plan of this page was given up")
 type remoteGroup struct {
 	mu    sync.Mutex
 	fills map[*remoteFill]struct{} // under way
+	begun int                      // fills that ever joined
 	done  bool
+}
+
+// started counts the fills that plans of the group have begun: what the caches hold, or another reader fetches, begins none.
+func (g *remoteGroup) started() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.begun
 }
 
 // remoteFill is a fill that may be given up. Ending a GET costs its connection, so one that has less than
@@ -74978,6 +74991,7 @@ func (g *remoteGroup) add(f *remoteFill) {
 		f.stop()
 		return
 	}
+	g.begun++
 	if g.fills == nil {
 		g.fills = map[*remoteFill]struct{}{}
 	}
@@ -194245,8 +194259,9 @@ const (
 	volDefaultFanout = 64
 
 	// volTierBucket is the pseudo bucket under which tier policy resolves the content of volumes and file trees: the
-	// newest generation as current, older ones as history, each by the UUID as its key (volRootRefs.tierRoot). It is not
-	// a valid bucket name, so no object shares it.
+	// newest generation as current, older ones as history if a rule for history applies to them and as current otherwise,
+	// each by the UUID as its key (volRootRefs.tierRoot, tierResolver.resolve). It is not a valid bucket name, so no
+	// object shares it.
 	volTierBucket = "~volumes"
 )
 
@@ -195545,7 +195560,8 @@ func volPatchBase(b []byte) (ref volRef, ok bool) {
 	return ref, ref.n > 0
 }
 
-// planBases starts the reads of the nodes that patches among ws, whose own reads are under way, lie over.
+// planBases starts the reads of the nodes that patches among ws, whose own reads are under way, lie over. It decodes every
+// one of ws, so it is for windows that had something to fetch.
 func (s *Store) planBases(p *remotePlanner, ws []remoteWant) {
 	bases := make([]remoteWant, len(ws))
 	parallelForState(len(ws), maintWorkers(), 1, func() *packHandles { return &packHandles{} }, (*packHandles).close, func(h *packHandles, i int) {
@@ -195575,9 +195591,10 @@ func (s *Store) eachNode(p *remotePlanner, refs []volRef, geo func(i int) volGeo
 	for lo := 0; lo < len(refs); {
 		hi := len(refs)
 		if p != nil {
+			begun := p.group.started()
 			hi = lo + p.start(ws[lo:], p.bulk(), true)
 			var maybe []remoteWant // patches are nodes of volumes
-			for i := lo; i < hi; i++ {
+			for i := lo; i < hi && p.group.started() > begun; i++ {
 				if g := geo(i); g != (volGeo{}) && g != snapGeo && refs[i].level != volRunLevel {
 					maybe = append(maybe, ws[i])
 				}
@@ -195671,9 +195688,10 @@ func (a *mapAhead) touch(ref volRef) {
 }
 
 func (a *mapAhead) plan(i int) {
+	begun := a.p.group.started()
 	n := a.p.start(a.ws[i:], a.win, true)
 	a.from, a.mid, a.next = i, i+(n+1)/2, i+n
-	if a.geo != (volGeo{}) {
+	if a.geo != (volGeo{}) && a.p.group.started() > begun {
 		a.s.planBases(a.p, a.ws[i:a.next])
 	}
 }

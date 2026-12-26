@@ -1048,6 +1048,13 @@ For example, a chunk referenced by both a current object and old history stays
 hot while the current reference exists. Once only cold-eligible roots remain,
 rebalance can move it colder.
 
+The newest generation of a volume or file tree is a `current` root; older ones are `history` roots where a rule for history
+applies to them, else current ones too (DF200). The content a
+map node names has the hottest tier of the roots that reach the node, which the full scan finds by walking down from the
+roots and the live graph by keeping, for each node, how many of its references come from each tier: a commit reads only the
+nodes that its predecessor alone still reaches. The nodes themselves stay where current maps are, so that no mark, listing
+or read plan waits for a remote.
+
 ### Remote pack bodies
 
 A cold pack's body can be offloaded to an S3-compatible bucket
@@ -1079,6 +1086,10 @@ it names, and a whole read also plans its closure ahead, by relative position
 verifies it as before. Gaps between planned ranges are bridged up to 64 KiB;
 wider ones only when there are more requests than free slots. A reader that
 stops early gives up the fills that nobody else waits for.
+
+Whole reads of volumes and file trees are planned too (DF200). The inner levels of the map are read a level at a time, its
+leaves in windows that shrink when the reader jumps, and the contents of the files or blocks to come in windows of up to 16 MiB of
+stored bytes, started when the reader has passed the middle of the last one. Marks and `verify` read maps a level at a time.
 
 DF23 adds four things. Offload hashes each pack again from its local bytes
 (they must reproduce the pack id) and writes a **read index** into the stub's

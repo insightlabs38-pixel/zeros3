@@ -82,6 +82,8 @@ func TestDF200GenerationTiers(t *testing.T) {
 	near, far := r.Volume, trees[0].id
 	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{
 		{Scope: "current", Bucket: volTierBucket, Prefix: far, Tier: "warm"},
+		{Scope: "history", Bucket: volTierBucket, Prefix: far, Tier: "cold"},
+		{Scope: "history", Bucket: volTierBucket, Tier: "cold"},
 		{Scope: "history", Bucket: volTierBucket, Prefix: near, Tier: "warm"}}}))
 	current := func(id string) tier { return map[bool]tier{true: tierWarm, false: tierHot}[id == far] }
 	history := func(id string) tier { return map[bool]tier{true: tierWarm, false: tierCold}[id == near] }
@@ -251,6 +253,17 @@ func TestDF200GenerationTiers(t *testing.T) {
 	}
 	mark("uncommitted", true, "delta")
 	mark("uncommitted, audited", false, "audit")
+	// Without a rule for history, old generations are where the newest is.
+	rules := func(rs ...tierPolicyRule) { mustOK(t, saveTierPolicy(dir, tierPolicy{rules: rs})) }
+	keep := history
+	rules(tierPolicyRule{Scope: "current", Bucket: volTierBucket, Prefix: far, Tier: "warm"})
+	history = current
+	mark("no rule for history", true, "rebuild")
+	mark("no rule for history, audited", false, "audit")
+	rules(tierPolicyRule{Scope: "current", Bucket: volTierBucket, Prefix: far, Tier: "warm"}, tierPolicyRule{Scope: "history", Tier: "cold"},
+		tierPolicyRule{Scope: "history", Bucket: volTierBucket, Prefix: near, Tier: "warm"})
+	history = keep
+	mark("a rule for all history", true, "rebuild")
 	// Without its last writer's changes and with one generation each, nothing is history.
 	for _, w := range vols {
 		mustOK(t, w.Close())
@@ -561,7 +574,7 @@ type df200WriterFunc func([]byte) (int, error)
 
 func (f df200WriterFunc) Write(p []byte) (int, error) { return f(p) }
 
-// TestDF200OldGenerationsLeave: with placement on and no rule, serving maintenance offloads what only old generations hold.
+// TestDF200OldGenerationsLeave: with placement on and a rule for history, serving maintenance offloads what only old generations hold.
 // The newest is read without the remote, the old ones exactly through it; when they go, their objects do.
 func TestDF200OldGenerationsLeave(t *testing.T) {
 	g1CDCSpecific(t, "layout")
@@ -617,6 +630,12 @@ func TestDF200OldGenerationsLeave(t *testing.T) {
 		df31Converge(t, s, opt, 20)
 	}
 	mustOK(t, w.Close())
+	if n := s.remoteStatus().RemoteObjects; n != 0 {
+		t.Fatalf("%d objects left without a rule", n)
+	}
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "history", Bucket: volTierBucket, Tier: "cold"}}}))
+	shift += 24 * time.Hour
+	df31Converge(t, s, opt, 20)
 	var remote int64
 	for _, p := range s.packSnap().packs {
 		if remoteBodyAt(p.path) != nil {

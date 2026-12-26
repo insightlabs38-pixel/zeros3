@@ -161,6 +161,10 @@ func TestDF200Lab(t *testing.T) {
 		mustOK(t, err)
 		mustOK(t, s.CreateBucket("b"))
 		mustOK(t, s.Close())
+		if os.Getenv("LAB_POLICY") == "history" { // what the built-in policy did when the hold-out ran
+			_, err := tierPolicySet(dir, tierPolicyRule{Scope: "history", Bucket: volTierBucket, Tier: "cold"})
+			mustOK(t, err)
+		}
 		if os.Getenv("LAB_POLICY") == "cold" {
 			for _, scope := range []string{"current", "history"} {
 				_, err := tierPolicySet(dir, tierPolicyRule{Scope: scope, Bucket: volTierBucket, Tier: "cold"})
