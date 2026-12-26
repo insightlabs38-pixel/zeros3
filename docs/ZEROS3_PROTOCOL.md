@@ -977,7 +977,7 @@ volumes as NBD disks beside this API ([OPERATIONS.md](./OPERATIONS.md#volumes-as
 | `GET status?handle=` | size, block, `sequence`, `durable_sequence`; keeps the handle |
 | `GET read?offset=&length=` with `handle=`, or `volume=[&generation=]` | the raw bytes |
 | `GET extents?offset=&length=` with the same | up to 1024 allocated ranges, and `next_offset` to go on from |
-| `GET changes?volume=&from=[&generation=][&offset=]` | up to 1024 ranges that `generation` (0: the head) maps otherwise than `from`, and `next_offset` (0: no more). What is not named is equal; what is named may be |
+| `GET changes?volume=&from=[&from_volume=][&generation=][&offset=][&exact=1]` | up to 1024 ranges that `generation` (0: the head) maps otherwise than `from`, a generation of `from_volume` (default: the same volume; same geometry), and `next_offset` (0: no more). What is not named is equal; what is named may be. With `exact=1` the server reads these ranges and names only blocks whose bytes differ (holes and zeros are equal); a page then ends after 256 MiB read. `volume_api.changes_from_volume` announces both |
 | `PUT write?handle=&offset=[&flush=1]` | the body, at the offset |
 | `PUT write?handle=&vector=1[&flush=1]` | up to `max_write_parts` edits in one body, big-endian: u32 parts, per part u64 offset and u32 length, then their bytes. Each part is an edit of its own; the reply names the last |
 | `POST clone?handle=` `{"volume", "generation", "parts": [{"from", "offset", "length"}]}` | maps ranges of a generation of any volume with the same block size, whole blocks only, without reading or storing content; durable when answered |

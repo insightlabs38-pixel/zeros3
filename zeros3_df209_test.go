@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/binary"
 	"encoding/hex"
@@ -14,6 +15,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -562,11 +564,14 @@ func TestDF209Cuts(t *testing.T) {
 						l.ok(gens[0], "overwrite")
 					}
 					at, late := strings.CutSuffix(point, "+")
+					var mu sync.Mutex
 					seen, hit := 0, false
 					diskTestHook = func(p string) error {
 						if p != at {
 							return nil
 						}
+						mu.Lock()
+						defer mu.Unlock()
 						if seen++; late && seen < 6 {
 							return nil
 						}
@@ -621,6 +626,107 @@ func (df209Gone) fetch(context.Context, []chunkSum, func(int, []byte) error) err
 }
 func (df209Gone) counts() (int64, int64) { return 0, 0 }
 func (df209Gone) close()                 {}
+
+// TestDF209Lies: histories, receipts, disks and logs that are not what they say do not make a wrong disk.
+func TestDF209Lies(t *testing.T) {
+	defer func() { diskTestHook = nil }()
+	df209Stores(t, func(t *testing.T, s *Store, l *df209Lab) {
+		rng := rand.New(rand.NewPCG(209, 12))
+		const size, by = 4 << 20, 256 << 10
+		edit := func(s *Store, vol string, fn func(w *VolumeWriter) error) {
+			w, err := s.VolumeOpenWriter(vol, 0)
+			mustOK(t, err)
+			mustOK(t, fn(w))
+			_, err = w.Commit()
+			mustOK(t, err)
+			mustOK(t, w.Close())
+		}
+		b := df150Bytes(rng, size)
+		r, err := s.VolumeImport(bytes.NewReader(b), size, VolumeGeometry{})
+		mustOK(t, err)
+		one := df209Gen{r.Volume, 1, b}
+
+		// Another store has the same volume with another second generation.
+		other := df163Open(t, t.TempDir())
+		var bundle bytes.Buffer
+		_, err = s.VolumeBundleExport(r.Volume, 1, 0, &bundle)
+		mustOK(t, err)
+		_, err = other.VolumeBundleImport(&bundle, false)
+		mustOK(t, err)
+		put := func(s *Store, seed byte) df209Gen {
+			x := bytes.Clone(b)
+			p := bytes.Repeat([]byte{seed}, 9000)
+			copy(x[1<<20:], p)
+			edit(s, r.Volume, func(w *VolumeWriter) error { _, err := w.WriteAt(p, 1<<20); return err })
+			return df209Gen{r.Volume, 2, x}
+		}
+		here, there := put(s, 1), put(other, 2)
+		far := &df209Lab{t: t, out: l.out, src: func() volSource { return other.volAway().src(0, 0) }}
+		far.ok(there)
+		if res := l.ok(here); res.How != "compared" {
+			t.Fatalf("a generation of another history was the base: %+v", res)
+		}
+
+		// Everything moves. The disk has rotted since, which its times do not say: chunks from there are proved like any others.
+		l.ok(one)
+		edit(s, r.Volume, func(w *VolumeWriter) error {
+			rd, err := s.VolumeOpenReader(r.Volume, 1)
+			mustOK(t, err)
+			defer rd.Close()
+			_, err = w.WriteAt(b[size-by:], 0)
+			return cmp.Or(w.Clone(rd, []VolumeClone{{From: 0, Off: by, Len: size - by}}), err)
+		})
+		moved := df209Gen{r.Volume, 3, append(bytes.Clone(b[size-by:]), b[:size-by]...)}
+		f, err := os.OpenFile(l.out, os.O_RDWR, 0)
+		mustOK(t, err)
+		_, err = f.WriteAt([]byte("rot"), 2<<20)
+		mustOK(t, err)
+		f.Close()
+		receipt := filepath.Join(filepath.Dir(l.out), ".disk.raw.zeros3")
+		rc, err := readDiskReceipt(receipt)
+		mustOK(t, err)
+		rc.File, err = diskSettled(l.out)
+		mustOK(t, err)
+		mustOK(t, rc.write(receipt))
+		if res := l.ok(moved); res.How != "changes" || res.Local == 0 {
+			t.Fatalf("%+v", res)
+		}
+
+		// Collected chunks that were damaged are collected again.
+		stop := errors.New("cut")
+		cut := func(at string, g df209Gen) {
+			diskTestHook = func(p string) error {
+				if p == at {
+					return stop
+				}
+				return nil
+			}
+			_, err := l.run(g)
+			if diskTestHook = nil; !errors.Is(err, stop) {
+				t.Fatal(err)
+			}
+		}
+		cut("collected", one)
+		log, err := os.ReadFile(receipt + "-new")
+		mustOK(t, err)
+		log[len(log)/2] ^= 1
+		mustOK(t, os.WriteFile(receipt+"-new", log, 0o600))
+		if res := l.ok(one); res.Resumed == 0 || res.Resumed > size*3/4 {
+			t.Fatalf("%+v", res)
+		}
+
+		// Somebody writes to a disk that is half changed, where the change does not reach.
+		cut("placing", here)
+		f, err = os.OpenFile(l.out, os.O_RDWR, 0)
+		mustOK(t, err)
+		_, err = f.WriteAt([]byte("lost anyway"), 3<<20)
+		mustOK(t, err)
+		f.Close()
+		if res := l.ok(here); !res.Finished || res.How != "compared" {
+			t.Fatalf("%+v", res)
+		}
+	})
+}
 
 // TestDF209Damage: a source that sends other bytes, maps or roots changes nothing.
 func TestDF209Damage(t *testing.T) {
@@ -693,7 +799,10 @@ func TestDF209Collected(t *testing.T) {
 		diskTestHook = func(p string) error {
 			if p == "copied" && !once {
 				once = true
-				s.VolumeRetain(vol, 1) // passes over what is read
+				s.VolumeRetain(vol, 1) // passes over what is read: the base and the wanted one
+				if left, _ := s.VolumeGenerations(vol); !slices.Contains(left, 1) || !slices.Contains(left, 2) {
+					return fmt.Errorf("only %v are left", left)
+				}
 				_, err := s.maintainOnline(context.Background(), MaintOptions{})
 				return err
 			}

@@ -839,6 +839,12 @@ session, so FLUSH from one covers what was answered on another. Payloads are cut
 a connection has 8 MiB in work. The remote backend never repeats an edit: one without an answer
 may still arrive after a later one, so it ends the device.
 
+**Disks outside the store** (section 16zy, DF209). Whoever holds a generation as a raw file can go to another one by the difference of the two maps, which the client reads itself, nodes
+proved by digest from the commitments down; forks share nodes as generations do, so the base may be one of another volume. That a file still is its base is a fact about the file: a receipt beside it has the generation's commitment and the
+file's inode, size and times, and without that proof the file is compared by digests or left alone. New chunks are collected in a log, then a durable receipt lists the edits, then they are put in place: a crash leaves the old disk,
+or one that the next run completes without the source. No format of the store and no store feature is new. A range that two maps state differently is a change of representation; `exact` reads both sides for the change of bytes. The same ranges go to other programs in
+their own terms: as `qemu:dirty-bitmap:GENERATION` over NBD and as RBD's diff stream.
+
 ### Volumes and other features
 
 Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object

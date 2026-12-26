@@ -9,7 +9,7 @@ and wants state k+1. Arms, in rotated order, each on a copy of its own that is r
   nbdcopy    nbdcopy of the whole export, a new file     (PIN)
   bitmap     nbd_incremental.py by qemu:dirty-bitmap     (NEW)
 Every result is compared with the state. Prints one JSON line per run. ZNEW, ZPIN: the binaries."""
-import filecmp, json, os, resource, shutil, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 work, rounds = os.path.abspath(sys.argv[1]), int(sys.argv[2])
 new, pin, here = os.environ["ZNEW"], os.environ["ZPIN"], os.path.dirname(os.path.abspath(__file__))
 def serve(z, store, port, sock, *more):
@@ -21,7 +21,6 @@ def serve(z, store, port, sock, *more):
     p.kill(); sys.exit("no server: " + open(sock + ".log").read())
 def cpu(pid): f = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split(); return (int(f[11]) + int(f[12])) / 100
 def sent(pid): return int([l for l in open(f"/proc/{pid}/io") if l.startswith("wchar")][0].split()[1])
-def blocks(p): return os.stat(p).st_blocks * 512 if os.path.exists(p) else 0
 def same(a, b): return subprocess.run(["cmp", "-s", a, b]).returncode == 0
 def out(*a): return subprocess.run(a, check=True, capture_output=True, text=True).stdout
 os.makedirs(work, exist_ok=True)
@@ -74,13 +73,12 @@ for arg in sys.argv[3:]:
                         "trust": [pin, "image", "restore", "-endpoint", url[pin], "-format", "qcow2", "-gen", str(gens[k]), "-base", str(gens[k-1]), "-backing", d, "-trust-backing", "-out", o, vol],
                         "nbdcopy": ["nbdcopy", "--flush", f"nbd+unix:///{vol}@{gens[k]}?socket={env}/1.sock", o],
                         "bitmap": ["/usr/bin/python3.12", here + "/nbd_incremental.py", f"{env}/0.sock", f"{vol}@{gens[k]}", f"qemu:dirty-bitmap:{gens[k-1]}", d]}[arm]
-                    sp = servers[z].pid; c0, s0, u0 = cpu(sp), sent(sp), resource.getrusage(resource.RUSAGE_CHILDREN)
-                    b0 = blocks(d); t = time.time(); p = subprocess.run(cmd, capture_output=True, text=True); wall = time.time() - t
-                    if p.returncode: sys.exit(f"{arm}: {p.stderr}")
-                    u1 = resource.getrusage(resource.RUSAGE_CHILDREN)
-                    row = dict(set=name, to=k+1, arm=arm, round=r, wall_ms=round(wall * 1000), server_cpu=round(cpu(sp) - c0, 2), client_cpu=round(u1.ru_utime + u1.ru_stime - u0.ru_utime - u0.ru_stime, 2),
-                               sent=sent(sp) - s0, disk_written=(u1.ru_oublock - u0.ru_oublock) * 512, rss_kb=0)
-                    if arm in ("checkout", "fallback"): row["res"] = {x: y for x, y in json.loads(p.stdout).items() if x.endswith("bytes") or x in ("how", "ms")}
+                    sp = servers[z].pid; c0, s0 = cpu(sp), sent(sp)
+                    t = time.time(); p = subprocess.Popen(cmd, stdout=open(env + "/stdout", "w"), stderr=open(env + "/stderr", "w")); _, code, u = os.wait4(p.pid, 0); wall = time.time() - t; p.returncode = 0
+                    if code: sys.exit(f"{arm}: " + open(env + "/stderr").read())
+                    row = dict(set=name, to=k+1, arm=arm, round=r, wall_ms=round(wall * 1000), server_cpu=round(cpu(sp) - c0, 2), client_cpu=round(u.ru_utime + u.ru_stime, 2),
+                               sent=sent(sp) - s0, disk_written=u.ru_oublock * 512, rss_kb=u.ru_maxrss)
+                    if arm in ("checkout", "fallback"): row["res"] = {x: y for x, y in json.load(open(env + "/stdout")).items() if x.endswith("bytes") or x in ("how", "ms")}
                     if arm in ("delta", "trust"):
                         row["exact"] = subprocess.run(["qemu-img", "compare", "-q", o, states[k]]).returncode == 0
                     else: row["exact"] = same(d if arm in ("checkout", "fallback", "bitmap") else o, states[k])

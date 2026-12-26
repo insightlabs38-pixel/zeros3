@@ -1707,6 +1707,47 @@ zeros3 image capture -store ./data -volume UUID -original vm.qcow2 && zeros3 ima
 - **Not supported:** encryption, external data files, extended L2 entries, VHD, VHDX, VMDK, and images on devices. Backing files are followed only
   with `-chain`: an image from somebody else can name any file of this machine.
 
+### A raw disk that follows a volume
+
+`zeros3 volume checkout` makes an ordinary file hold a generation, and later another one, with work for what differs:
+
+```bash
+zeros3 volume checkout -endpoint "$URL" -gen 6 -out /vm/disk.raw UUID     # no file yet: a new sparse one
+zeros3 volume checkout -endpoint "$URL" -out /vm/disk.raw UUID            # to the head; back to -gen 6, or to a fork, the same way
+zeros3 volume checkout -endpoint "$URL" -overwrite -out /vm/disk.raw UUID # whatever the file holds: compare it, replace what differs
+zeros3 volume changes -endpoint "$URL" -from 6 -exact UUID                # what differs, one range per line; also -from OTHER-UUID@3
+```
+
+- **What the base is.** `.disk.raw.zeros3` beside the file says which generation it holds and how the file looked then (inode, size, times). As long as that
+  is so, only the maps of the two generations are compared, and neither the rest of the file nor the rest of the volume is read. If the source has deleted the old
+  generation, or only the file's owner or mode changed, the file is read and compared with digests.
+- **What is refused.** A file without that receipt, one that was written since (a guest's writes would be lost), another volume's that is no fork, and a file that
+  is open for writing by qemu's locks or being checked out. `-overwrite` accepts the first three. The file must not be in use: a program that has it open sees both generations mixed.
+- **What is proven.** Every map node and chunk by its SHA-256, from the generation's commitment down. The receipt trusts the file's times; `-check` reads the file instead.
+- **Interruptions.** New content is collected in `.disk.raw.zeros3-new` first. Until it is complete the disk is untouched, and the next run, for any generation,
+  uses what is there. After that point the next run finishes the change without the source, then compares the whole file. This needs room for the changed chunks for a while and writes them twice.
+- **When it does not pay.** Comparing without a base fetches each chunk of which only a part is still mapped, since only whole chunks can be checked by digest. After many small
+  overwrites that can be more than the volume's data; `volume compact` helps, and so does keeping the generation that consumers hold, for example by a view of `volume:UUID@6`.
+  A small disk on a fast link is copied whole (`volume export`) about as fast.
+- Holes and zeros become holes. Files only, no devices. Not below an owner's path.
+
+**Programs for incremental backups** can ask over NBD (next section) for the blocks that changed since a generation: the export `UUID@7` has a metadata context
+`qemu:dirty-bitmap:6`, and `qemu:dirty-bitmap:OTHER-UUID@3` for a fork. `nbdinfo --map=qemu:dirty-bitmap:6 URI` prints it.
+
+**Ceph RBD.** `volume export-diff` writes the format of `rbd export-diff`, `volume import-diff` reads it (versions 1 and 2):
+
+```bash
+rbd export-diff pool/disk@mon - | zeros3 volume import-diff -store ./data -                       # a new volume; prints its UUID
+rbd export-diff --from-snap mon pool/disk@tue - | zeros3 volume import-diff -store ./data -volume UUID -   # its next generation
+zeros3 volume export-diff -from 6 -gen 7 -out step.diff UUID                                      # snapshots are named UUID.6 and UUID.7
+```
+
+A stream is applied only to a head that has the snapshot name it starts from, and one that ends early changes nothing. The name is all that the format has to identify a base: that
+two disks with one name are equal is the sender's word. `import-diff` works on an offline store.
+
+**Forks are not merged.** Two guests that wrote to forks of one disk have two file systems. Blocks that both left alone or only one changed can be told apart
+(`changes`), but a disk with both sets of changes is damaged. Merge files instead.
+
 ### Volumes as disks (NBD)
 
 A server can offer its volumes to any client of the Network Block Device protocol: qemu,
