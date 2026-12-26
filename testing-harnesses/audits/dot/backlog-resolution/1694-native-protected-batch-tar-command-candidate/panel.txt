@@ -1,0 +1,16 @@
+=== RUN   TestBacklogProtectedBatchTar1694
+    regression_test.go:105: batch1694 true same-pack selected=16 bodies=48 actual_packs=24
+    regression_test.go:191: batch1694 domains=3 shared=false objects=16 tar_bytes=1057792 data_helper=1330000 metadata_helper=109360 data_pack_opens=16 reconstructed=0 elapsed_ms=163.068
+    regression_test.go:191: batch1694 domains=3 shared=true objects=16 tar_bytes=1057792 data_helper=1058216 metadata_helper=6835 data_pack_opens=8 reconstructed=0 elapsed_ms=34.102
+    regression_test.go:191: batch1694 domains=3 shared=true objects=16 tar_bytes=1057792 data_helper=1058216 metadata_helper=6835 data_pack_opens=8 reconstructed=0 elapsed_ms=18.203
+    regression_test.go:191: batch1694 domains=3 shared=false objects=16 tar_bytes=1057792 data_helper=1330000 metadata_helper=109360 data_pack_opens=16 reconstructed=0 elapsed_ms=27.152
+    regression_test.go:191: batch1694 domains=2 shared=false objects=16 tar_bytes=1057792 data_helper=1830176 metadata_helper=109360 data_pack_opens=16 reconstructed=52 elapsed_ms=23.767
+    regression_test.go:191: batch1694 domains=2 shared=true objects=16 tar_bytes=1057792 data_helper=1451432 metadata_helper=6835 data_pack_opens=8 reconstructed=28 elapsed_ms=12.080
+    regression_test.go:191: batch1694 domains=2 shared=true objects=16 tar_bytes=1057792 data_helper=1451432 metadata_helper=6835 data_pack_opens=8 reconstructed=28 elapsed_ms=7.220
+    regression_test.go:191: batch1694 domains=2 shared=false objects=16 tar_bytes=1057792 data_helper=1830176 metadata_helper=109360 data_pack_opens=16 reconstructed=52 elapsed_ms=16.759
+    regression_test.go:238: batch1694 native domains=3 complete_sha=f56a3a2612e3bb39b215b36bb1895c3e8c152e43c65e6bfec3225a418938b1da size=1057792
+    regression_test.go:238: batch1694 native domains=2 complete_sha=f56a3a2612e3bb39b215b36bb1895c3e8c152e43c65e6bfec3225a418938b1da size=1057792
+--- PASS: TestBacklogProtectedBatchTar1694 (1.33s)
+=== RUN   TestBacklogProtectedBatchCLI1694
+--- PASS: TestBacklogProtectedBatchCLI1694 (0.00s)
+PASS
