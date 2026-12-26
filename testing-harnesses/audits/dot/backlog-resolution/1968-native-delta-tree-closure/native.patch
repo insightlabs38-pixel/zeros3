@@ -1,0 +1,1374 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222038,11 +222038,1371 @@
+ 	return total, put(meta)
+ }
+ 
++type deltaDVDecoder struct {
++	r    io.Reader
++	at   uint64
++	err  error
++	word [8]byte
++}
++
++func (d *deltaDVDecoder) take(p []byte) {
++	if d.err != nil {
++		return
++	}
++	_, d.err = io.ReadFull(d.r, p)
++	if d.err == nil {
++		d.at += uint64(len(p))
++	}
++}
++func (d *deltaDVDecoder) u16() uint16 {
++	d.take(d.word[:2])
++	return binary.LittleEndian.Uint16(d.word[:])
++}
++func (d *deltaDVDecoder) u32() uint32 {
++	d.take(d.word[:4])
++	return binary.LittleEndian.Uint32(d.word[:])
++}
++func (d *deltaDVDecoder) u64() uint64 {
++	d.take(d.word[:])
++	return binary.LittleEndian.Uint64(d.word[:])
++}
++
++type deltaDVScratch struct {
++	f            []byte
++	desc, offset []uint32
++	bitmap       []byte
++}
++
++func deltaDVGrow32(x []uint32, n int) []uint32 {
++	if cap(x) < n {
++		return make([]uint32, n)
++	}
++	return x[:n]
++}
++func deltaDVGrow8(x []byte, n int) []byte {
++	if cap(x) < n {
++		return make([]byte, n)
++	}
++	return x[:n]
++}
++
++// Validate a portable bitmap without producing a list of set positions.
++func (s *deltaDVScratch) map32(d *deltaDVDecoder) (count uint64, largest uint32, err error) {
++	bad := fmt.Errorf("invalid portable bitmap geometry")
++	start := d.at
++	cookie := d.u32()
++	n := 0
++	run := false
++	switch {
++	case cookie == 12346:
++		v := d.u32()
++		if v == 0 || v > 65536 {
++			return 0, 0, bad
++		}
++		n = int(v)
++	case cookie&65535 == 12347:
++		n = int(cookie>>16) + 1
++		run = true
++		s.f = deltaDVGrow8(s.f, (n+7)/8)
++		d.take(s.f)
++	default:
++		return 0, 0, bad
++	}
++	s.desc = deltaDVGrow32(s.desc, n)
++	lastKey := -1
++	for i := range s.desc {
++		v := d.u32()
++		k := int(v & 65535)
++		if d.err != nil || k <= lastKey {
++			return 0, 0, bad
++		}
++		lastKey = k
++		s.desc[i] = v
++	}
++	hasOffsets := !run || n >= 4
++	if hasOffsets {
++		s.offset = deltaDVGrow32(s.offset, n)
++		for i := range s.offset {
++			s.offset[i] = d.u32()
++		}
++	}
++	if d.err != nil {
++		return 0, 0, bad
++	}
++	for i, v := range s.desc {
++		if hasOffsets && uint64(s.offset[i]) != d.at-start {
++			return 0, 0, bad
++		}
++		k := v & 65535
++		card := int(v>>16) + 1
++		got, last := 0, -1
++		switch {
++		case run && s.f[i/8]&(1<<uint(i%8)) != 0:
++			nr := int(d.u16())
++			if nr == 0 {
++				return 0, 0, bad
++			}
++			for j := 0; j < nr; j++ {
++				lo := int(d.u16())
++				hi := lo + int(d.u16())
++				if d.err != nil || lo <= last || hi > 65535 {
++					return 0, 0, bad
++				}
++				got += hi - lo + 1
++				last = hi
++			}
++		case card <= 4096:
++			for j := 0; j < card; j++ {
++				lo := int(d.u16())
++				if d.err != nil || lo <= last {
++					return 0, 0, bad
++				}
++				last = lo
++				got++
++			}
++		default:
++			s.bitmap = deltaDVGrow8(s.bitmap, 8192)
++			d.take(s.bitmap)
++			if d.err != nil {
++				return 0, 0, bad
++			}
++			for j := 0; j < 1024; j++ {
++				w := binary.LittleEndian.Uint64(s.bitmap[j*8:])
++				if w != 0 {
++					got += bits.OnesCount64(w)
++					last = j*64 + bits.Len64(w) - 1
++				}
++			}
++		}
++		if got != card || last < 0 {
++			return 0, 0, bad
++		}
++		count += uint64(got)
++		largest = k<<16 | uint32(last)
++	}
++	return count, largest, nil
++}
++
++// deltaDVProof checks one framed deletion vector in a Puffin region. It never
++// allocates one element per deleted row. A known file row count is optional.
++func deltaDVProof(r io.Reader, size int64, expected uint64, dataRows int64) (uint64, uint64, error) {
++	bad := fmt.Errorf("invalid deletion vector framing or cardinality")
++	if size < 20 || size > int64(1<<32)+7 {
++		return 0, 0, bad
++	}
++	br := bufio.NewReaderSize(r, int(min(size, 64<<10)))
++	var word [4]byte
++	if _, e := io.ReadFull(br, word[:]); e != nil || int64(binary.BigEndian.Uint32(word[:])) != size-8 {
++		return 0, 0, bad
++	}
++	h := crc32.NewIEEE()
++	lim := &io.LimitedReader{R: br, N: size - 8}
++	d := deltaDVDecoder{r: io.TeeReader(lim, h)}
++	if d.u32() != 0x6439d3d1 {
++		return 0, 0, bad
++	}
++	maps := d.u64()
++	if d.err != nil || maps > 1<<32-1 || maps > uint64(lim.N/8) {
++		return 0, 0, bad
++	}
++	var s deltaDVScratch
++	var total, largest uint64
++	prev := uint32(0)
++	for i := uint64(0); i < maps; i++ {
++		k := d.u32()
++		if d.err != nil || k >= 1<<31 || i > 0 && k <= prev {
++			return 0, 0, bad
++		}
++		prev = k
++		n, max, e := s.map32(&d)
++		if e != nil {
++			return 0, 0, e
++		}
++		if n > expected-total {
++			return 0, 0, bad
++		}
++		total += n
++		largest = uint64(k)<<32 | uint64(max)
++	}
++	if d.err != nil || lim.N != 0 || total != expected || dataRows >= 0 && total > 0 && largest >= uint64(dataRows) {
++		return 0, 0, bad
++	}
++	if _, e := io.ReadFull(br, word[:]); e != nil || binary.BigEndian.Uint32(word[:]) != h.Sum32() {
++		return 0, 0, bad
++	}
++	return total, largest, nil
++}
++
++var stopDeltaLeafNativeCP = errors.New("delta leaf stopped")
++
++func deltaPagesNativeCP(f *repPQFile, r io.ReaderAt, c *repPQChunk) iter.Seq2[repPQpageContent, error] {
++	return func(yield func(repPQpageContent, error) bool) {
++		col := f.Columns[c.Col]
++		spec := repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen, MaxDef: col.MaxDef, MaxRep: col.MaxRep}
++		var dict *repPQdict
++		pages := 0
++		err := f.Pages(r, c, func(p *repPQPage, _ []byte) error {
++			payload, e := repPQReadPayload(r, p)
++			if e != nil {
++				return e
++			}
++			if p.HasCRC && crc32.ChecksumIEEE(payload) != uint32(p.CRC) {
++				return fmt.Errorf("page checksum")
++			}
++			if p.Type == repPQPageIndex {
++				return nil
++			}
++			lv, body := []byte(nil), payload
++			switch p.Type {
++			case repPQPageDict:
++				if pages != 0 || dict != nil || p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
++					return fmt.Errorf("dictionary ordering/encoding")
++				}
++				raw, e := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
++				if e != nil {
++					return e
++				}
++				rec, n, e := repPQdecodePlain(spec, raw, int(p.NumValues), f.lim)
++				if e != nil || n != len(raw) {
++					return fmt.Errorf("dictionary body: %v", e)
++				}
++				dict = repPQnewDict(rec)
++				pages++
++				return nil
++			case repPQPageDataV2:
++				n := int64(p.DefLen) + int64(p.RepLen)
++				if p.RepLen < 0 || (spec.MaxRep == 0) != (p.RepLen == 0) || p.DefLen < 0 || n > int64(len(payload)) || n > int64(p.Uncomp) || (spec.MaxDef == 0) != (p.DefLen == 0) {
++					return fmt.Errorf("v2 levels")
++				}
++				lv, body = payload[:n], payload[n:]
++				if p.IsComp {
++					body, e = pqPlain(int64(c.Codec), body, int(int64(p.Uncomp)-n), nil)
++					if e != nil {
++						return e
++					}
++				}
++				if int64(len(body))+n != int64(p.Uncomp) {
++					return fmt.Errorf("v2 body size")
++				}
++			case repPQPageData:
++				if spec.MaxDef > 0 && p.DefEnc != repPQEncRLE {
++					return fmt.Errorf("v1 levels")
++				}
++				plain, e := pqPlain(int64(c.Codec), payload, int(p.Uncomp), nil)
++				if e != nil {
++					return e
++				}
++				lv, body, e = repPQsplitV1(spec, plain)
++				if e != nil {
++					return e
++				}
++			default:
++				return fmt.Errorf("unsupported page type %d", p.Type)
++			}
++			if !repPQencodingSupported(spec, p.Enc) {
++				return fmt.Errorf("selected leaf encoding unsupported")
++			}
++			pc, _, e := repPQdecodePage(p, spec, dict, lv, body, f.lim)
++			if e != nil {
++				return e
++			}
++			if p.Type == repPQPageDataV2 && pc.n-pc.present != int(p.NumNulls) {
++				return fmt.Errorf("null count")
++			}
++			pages++
++			if !yield(pc, nil) {
++				return stopDeltaLeafNativeCP
++			}
++			return nil
++		})
++		if err != nil && !errors.Is(err, stopDeltaLeafNativeCP) {
++			yield(repPQpageContent{}, err)
++		}
++	}
++}
++
++type deltaLeafNativeCP struct {
++	next     func() (repPQpageContent, error, bool)
++	stop     func()
++	page     repPQpageContent
++	row, val int
++	spec     repPQcolSpec
++}
++
++func (l *deltaLeafNativeCP) one() (v any, more bool, err error) {
++	for l.row >= l.page.n {
++		if l.val != l.page.present {
++			return nil, false, fmt.Errorf("unused present values")
++		}
++		p, e, ok := l.next()
++		if e != nil || !ok {
++			return nil, ok, e
++		}
++		l.page = p
++		l.row, l.val = 0, 0
++	}
++	slot := l.row
++	l.row++
++	if l.spec.MaxDef > 0 && !l.spec.present(l.page.defs[slot]) {
++		return nil, true, nil
++	}
++	if l.val >= l.page.vals.n {
++		return nil, false, fmt.Errorf("missing logical value")
++	}
++	b := l.page.vals.at(l.val)
++	l.val++
++	switch l.spec.Phys {
++	case repPQTByteArr:
++		if len(b) < 4 || int64(binary.LittleEndian.Uint32(b)) != int64(len(b)-4) {
++			return nil, false, fmt.Errorf("canonical text")
++		}
++		return string(b[4:]), true, nil
++	case repPQTInt32:
++		if len(b) != 4 {
++			return nil, false, fmt.Errorf("int32 width")
++		}
++		return int64(int32(binary.LittleEndian.Uint32(b))), true, nil
++	case repPQTInt64:
++		if len(b) != 8 {
++			return nil, false, fmt.Errorf("int64 width")
++		}
++		return int64(binary.LittleEndian.Uint64(b)), true, nil
++	default:
++		return nil, false, fmt.Errorf("unsupported selected leaf type")
++	}
++}
++
++type deltaNativeDV struct {
++	StorageType, PathOrInlineDv string
++	Offset                      *int64
++	SizeInBytes, Cardinality    int64
++}
++
++func (d *deltaNativeDV) identity() string {
++	if d == nil {
++		return ""
++	}
++	s := d.StorageType + "\x00" + d.PathOrInlineDv
++	if d.Offset != nil {
++		s += "\x00" + strconv.FormatInt(*d.Offset, 10)
++	}
++	return s
++}
++
++type deltaNativeFile struct {
++	Path           string
++	Size           int64
++	Stats          string
++	DeletionVector *deltaNativeDV
++}
++type deltaNativeState struct {
++	Live           map[string]deltaNativeFile
++	MetadataID     string
++	Reader, Writer int64
++	Features       []string
++}
++
++func deltaNativePath(s string) (string, error) {
++	u, e := url.Parse(s)
++	if e != nil || u.Scheme != "" || u.Host != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" || strings.ContainsAny(s, "?#") || u.Path == "" || strings.HasPrefix(u.Path, "/") || strings.ContainsRune(u.Path, 0) {
++		return "", fmt.Errorf("nonrelative Delta path")
++	}
++	for _, v := range strings.Split(u.Path, "/") {
++		if v == "" || v == "." || v == ".." {
++			return "", fmt.Errorf("noncanonical relative Delta path")
++		}
++	}
++	return u.Path, nil
++}
++
++const deltaNativeZ85 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#"
++
++func deltaNativeZ85Decode(s string) ([]byte, error) {
++	if len(s)%5 != 0 {
++		return nil, fmt.Errorf("deltaNativeZ85 length")
++	}
++	b := make([]byte, 0, len(s)/5*4)
++	for i := 0; i < len(s); i += 5 {
++		var n uint64
++		for _, v := range []byte(s[i : i+5]) {
++			q := strings.IndexByte(deltaNativeZ85, v)
++			if q < 0 {
++				return nil, fmt.Errorf("deltaNativeZ85 symbol")
++			}
++			n = n*85 + uint64(q)
++		}
++		if n > 1<<32-1 {
++			return nil, fmt.Errorf("deltaNativeZ85 range")
++		}
++		b = binary.BigEndian.AppendUint32(b, uint32(n))
++	}
++	return b, nil
++}
++func (d *deltaNativeDV) file() (string, error) {
++	if d.StorageType == "i" {
++		return "", nil
++	}
++	if d.StorageType != "u" || len(d.PathOrInlineDv) < 20 {
++		return "", fmt.Errorf("external deletion vector requires relocation")
++	}
++	n := len(d.PathOrInlineDv) - 20
++	b, e := deltaNativeZ85Decode(d.PathOrInlineDv[n:])
++	if e != nil || len(b) != 16 {
++		return "", fmt.Errorf("deletion vector UUID")
++	}
++	x := hex.EncodeToString(b)
++	u := x[:8] + "-" + x[8:12] + "-" + x[12:16] + "-" + x[16:20] + "-" + x[20:]
++	p := d.PathOrInlineDv[:n]
++	if p != "" {
++		p += "/"
++	}
++	return deltaNativePath(p + "deletion_vector_" + u + ".bin")
++}
++func (d *deltaNativeDV) proof(src deltaNativeSource, records int64) (string, error) {
++	path, e := d.file()
++	if e != nil {
++		return "", e
++	}
++	if d.SizeInBytes < 12 || d.SizeInBytes > 1<<32-1 || d.Cardinality < 0 || records < 0 {
++		return "", fmt.Errorf("deletion vector geometry")
++	}
++	if path == "" {
++		if d.Offset != nil {
++			return "", fmt.Errorf("inline deletion vector offset")
++		}
++		b, e := deltaNativeZ85Decode(d.PathOrInlineDv)
++		if e != nil || int64(len(b)) < d.SizeInBytes || int64(len(b))-d.SizeInBytes > 3 {
++			return "", fmt.Errorf("inline deletion vector size")
++		}
++		for _, v := range b[d.SizeInBytes:] {
++			if v != 0 {
++				return "", fmt.Errorf("inline deletion vector padding")
++			}
++		}
++		b = b[:d.SizeInBytes]
++		if binary.LittleEndian.Uint32(b) != 1681511377 {
++			return "", fmt.Errorf("deletion vector magic")
++		}
++		frame := binary.BigEndian.AppendUint32(nil, uint32(len(b)))
++		frame = append(frame, b...)
++		frame = binary.BigEndian.AppendUint32(frame, crc32.ChecksumIEEE(b))
++		_, _, e = deltaDVProof(deltaNativeCtxReader{src.ctx, bytes.NewReader(frame)}, int64(len(frame)), uint64(d.Cardinality), records)
++		return "", e
++	}
++	f, e := src.open(path)
++	if e != nil {
++		return "", e
++	}
++	var version [1]byte
++	if n, e := f.ReadAt(version[:], 0); n != 1 || e != nil && e != io.EOF || version[0] != 1 {
++		return "", fmt.Errorf("DV file version")
++	}
++	off := int64(0)
++	if d.Offset != nil {
++		off = *d.Offset
++	}
++	if off < 1 || off > f.Info.Size || d.SizeInBytes+8 > f.Info.Size-off {
++		return "", fmt.Errorf("deletion vector file range")
++	}
++	_, _, e = deltaDVProof(deltaNativeCtxReader{src.ctx, io.NewSectionReader(f, off, d.SizeInBytes+8)}, d.SizeInBytes+8, uint64(d.Cardinality), records)
++	return path, e
++}
++
++type deltaNativeAction struct {
++	add, remove    *deltaNativeFile
++	metadata       string
++	reader, writer int64
++	features       []string
++	sidecar        string
++	sideSize       int64
++	checkpoint     *int64
++}
++
++func deltaNativeJSON(row map[string]json.RawMessage) (a deltaNativeAction, e error) {
++	for k, v := range row {
++		switch k {
++		case "add":
++			a.add = &deltaNativeFile{}
++			e = json.Unmarshal(v, a.add)
++		case "remove":
++			a.remove = &deltaNativeFile{}
++			e = json.Unmarshal(v, a.remove)
++		case "metaData":
++			var m struct{ ID string }
++			e = json.Unmarshal(v, &m)
++			a.metadata = m.ID
++		case "protocol":
++			var p struct {
++				MinReaderVersion, MinWriterVersion int64
++				ReaderFeatures                     []string
++			}
++			e = json.Unmarshal(v, &p)
++			a.reader, a.writer = p.MinReaderVersion, p.MinWriterVersion
++			a.features = p.ReaderFeatures
++		case "sidecar":
++			var s struct {
++				Path        string
++				SizeInBytes int64
++			}
++			e = json.Unmarshal(v, &s)
++			a.sidecar, a.sideSize = s.Path, s.SizeInBytes
++		case "checkpointMetadata":
++			var s struct{ Version int64 }
++			e = json.Unmarshal(v, &s)
++			a.checkpoint = &s.Version
++		}
++		if e != nil {
++			return a, e
++		}
++	}
++	return a, nil
++}
++func deltaNativeString(m map[string]any, k string) string { x, _ := m[k].(string); return x }
++func deltaNativeInt(m map[string]any, k string) int64     { x, _ := m[k].(int64); return x }
++func deltaNativeLeaf(m map[string]any) (a deltaNativeAction, e error) {
++	makeFile := func(k string) *deltaNativeFile {
++		p := deltaNativeString(m, k+".path")
++		if p == "" {
++			return nil
++		}
++		f := &deltaNativeFile{Path: p, Size: deltaNativeInt(m, k+".size"), Stats: deltaNativeString(m, k+".stats")}
++		if typ := deltaNativeString(m, k+".deletionVector.storageType"); typ != "" {
++			d := &deltaNativeDV{StorageType: typ, PathOrInlineDv: deltaNativeString(m, k+".deletionVector.pathOrInlineDv"), SizeInBytes: deltaNativeInt(m, k+".deletionVector.sizeInBytes"), Cardinality: deltaNativeInt(m, k+".deletionVector.cardinality")}
++			val := m[k+".deletionVector.offset"]
++			if val != nil {
++				x := deltaNativeInt(m, k+".deletionVector.offset")
++				d.Offset = &x
++			}
++			f.DeletionVector = d
++		}
++		return f
++	}
++	a.add, a.remove = makeFile("add"), makeFile("remove")
++	a.metadata = deltaNativeString(m, "metaData.id")
++	a.reader, a.writer = deltaNativeInt(m, "protocol.minReaderVersion"), deltaNativeInt(m, "protocol.minWriterVersion")
++	a.sidecar, a.sideSize = deltaNativeString(m, "sidecar.path"), deltaNativeInt(m, "sidecar.sizeInBytes")
++	a.features, _ = m["protocol.readerFeatures"].([]string)
++	if v, ok := m["checkpointMetadata.version"].(int64); ok {
++		a.checkpoint = &v
++	}
++	return a, nil
++}
++
++type deltaNativeBatch struct {
++	adds           map[string]deltaNativeFile
++	removes        map[[2]string]deltaNativeFile
++	metadata       string
++	reader, writer int64
++	features       []string
++}
++
++func newDeltaNativeBatch() *deltaNativeBatch {
++	return &deltaNativeBatch{adds: map[string]deltaNativeFile{}, removes: map[[2]string]deltaNativeFile{}}
++}
++func (b *deltaNativeBatch) add(a deltaNativeAction) error {
++	if a.add != nil {
++		p, e := deltaNativePath(a.add.Path)
++		if e != nil {
++			return e
++		}
++		if _, ok := b.adds[p]; ok {
++			return fmt.Errorf("duplicate live add path")
++		}
++		b.adds[p] = *a.add
++	}
++	if a.remove != nil {
++		p, e := deltaNativePath(a.remove.Path)
++		if e != nil {
++			return e
++		}
++		k := [2]string{p, a.remove.DeletionVector.identity()}
++		if _, ok := b.removes[k]; ok {
++			return fmt.Errorf("duplicate remove logical file")
++		}
++		b.removes[k] = *a.remove
++	}
++	if a.metadata != "" {
++		if b.metadata != "" {
++			return fmt.Errorf("duplicate metadata")
++		}
++		b.metadata = a.metadata
++	}
++	if a.reader != 0 {
++		if b.reader != 0 {
++			return fmt.Errorf("duplicate protocol")
++		}
++		b.reader, b.writer = a.reader, a.writer
++		b.features = a.features
++	}
++	return nil
++}
++func (b *deltaNativeBatch) apply(s *deltaNativeState) error {
++	for k := range b.removes {
++		if old, ok := s.Live[k[0]]; ok && old.DeletionVector.identity() == k[1] {
++			delete(s.Live, k[0])
++		}
++	}
++	for p, a := range b.adds {
++		if _, ok := b.removes[[2]string{p, a.DeletionVector.identity()}]; ok {
++			return fmt.Errorf("same logical file add/remove")
++		}
++		s.Live[p] = a
++	}
++	if b.metadata != "" {
++		s.MetadataID = b.metadata
++	}
++	if b.reader != 0 {
++		s.Reader, s.Writer = b.reader, b.writer
++		s.Features = b.features
++	}
++	return nil
++}
++
++type deltaNativeCtxReader struct {
++	ctx context.Context
++	r   io.Reader
++}
++
++func (r deltaNativeCtxReader) Read(p []byte) (int, error) {
++	if e := r.ctx.Err(); e != nil {
++		return 0, e
++	}
++	return r.r.Read(p)
++}
++
++type deltaNativeSource struct {
++	r      *FileTreeReader
++	prefix string
++	ctx    context.Context
++}
++
++func (s deltaNativeSource) name(p string) string { return path.Join(s.prefix, p) }
++func (s deltaNativeSource) open(p string) (*FileTreeFileReader, error) {
++	if e := s.ctx.Err(); e != nil {
++		return nil, e
++	}
++	return s.r.Open(s.name(p))
++}
++func (s deltaNativeSource) list(p string) ([]FileTreeInfo, error) {
++	if e := s.ctx.Err(); e != nil {
++		return nil, e
++	}
++	return s.r.ReadDir(s.name(p))
++}
++func deltaNativePrefix(p string) bool {
++	return p == "" || p == path.Clean(p) && p != "." && p != ".." && !strings.HasPrefix(p, "../") && !strings.HasPrefix(p, "/") && !strings.ContainsRune(p, 0)
++}
++func deltaNativeListDef(f *repPQFile, selected []string) (int, error) {
++	rd := &tcReader{b: f.Raw}
++	m := rd.fields(0)
++	schema, ok := m.list(2)
++	if rd.err != nil || !ok || len(schema) == 0 {
++		return 0, errPQDamaged
++	}
++	maxAt := len(schema)
++	at := 1
++	found := -1
++	var walk func([]string, int, int, int) bool
++	walk = func(prefix []string, def, reps, listDef int) bool {
++		if at >= maxAt || len(prefix) > 100 {
++			return false
++		}
++		x := schema[at]
++		at++
++		name, _ := tcGet[[]byte](x, 4)
++		p := append(slices.Clone(prefix), string(name))
++		rep, _ := tcGet[int64](x, 3)
++		switch rep {
++		case 1:
++			def++
++		case 2:
++			reps++
++			listDef = def
++			def++
++		}
++		children, _ := tcGet[int64](x, 5)
++		if children <= 0 {
++			if slices.Equal(p, selected) {
++				if reps != 1 || found >= 0 {
++					return false
++				}
++				found = listDef
++			}
++			return true
++		}
++		for ; children > 0; children-- {
++			if !walk(p, def, reps, listDef) {
++				return false
++			}
++		}
++		return true
++	}
++	for at < maxAt {
++		if !walk(nil, 0, 0, -1) {
++			return 0, errPQDamaged
++		}
++	}
++	if found < 0 {
++		return 0, errPQDamaged
++	}
++	return found, nil
++}
++
++// Only protocol feature values need a repeated stream here. Retain nonnull
++// lists, not one slice per absent protocol row of very large checkpoints.
++func deltaNativeFeatureRows(f *repPQFile, r io.ReaderAt, c *repPQChunk, n int64, listDef int) (map[int64][]string, error) {
++	col := f.Columns[c.Col]
++	if col.MaxRep != 1 || col.MaxDef < listDef+1 || col.MaxDef > listDef+2 || col.Phys != repPQTByteArr {
++		return nil, fmt.Errorf("delta checkpoint: unsupported protocol feature list")
++	}
++	next, stop := iter.Pull2(deltaPagesNativeCP(f, r, c))
++	defer stop()
++	out := map[int64][]string{}
++	row := int64(-1)
++	present := false
++	for {
++		pc, e, ok := next()
++		if e != nil {
++			return nil, e
++		}
++		if !ok {
++			break
++		}
++		vi := 0
++		for j := 0; j < pc.n; j++ {
++			sym := int(pc.defs[j])
++			rep, def := sym/(col.MaxDef+1), sym%(col.MaxDef+1)
++			if rep == 0 {
++				row++
++				if row >= n {
++					return nil, errPQDamaged
++				}
++				present = def >= listDef
++				if present {
++					out[row] = []string{}
++				}
++			} else if row < 0 || !present {
++				return nil, errPQDamaged
++			}
++			if def <= listDef {
++				if rep != 0 {
++					return nil, errPQDamaged
++				}
++				continue
++			}
++			if !present || def != col.MaxDef || vi >= pc.vals.n {
++				return nil, fmt.Errorf("delta checkpoint: invalid null protocol feature")
++			}
++			b := pc.vals.at(vi)
++			vi++
++			if len(b) < 4 || int64(binary.LittleEndian.Uint32(b)) != int64(len(b)-4) {
++				return nil, errPQDamaged
++			}
++			out[row] = append(out[row], string(b[4:]))
++		}
++		if vi != pc.present {
++			return nil, errPQDamaged
++		}
++	}
++	if row+1 != n {
++		return nil, errPQDamaged
++	}
++	return out, nil
++}
++func deltaNativeCheckpointRows(src deltaNativeSource, p string, emit func(deltaNativeAction) error) error {
++	r, e := src.open(p)
++	if e != nil {
++		return e
++	}
++	f, e := repPQOpen(r, r.Info.Size, repStructuredParquetLimits())
++	if e != nil {
++		return e
++	}
++	fields := []string{"add.path", "add.size", "add.stats", "remove.path", "protocol.minReaderVersion", "protocol.minWriterVersion", "metaData.id", "sidecar.path", "sidecar.sizeInBytes", "checkpointMetadata.version"}
++	for _, top := range []string{"add", "remove"} {
++		for _, leaf := range []string{"storageType", "pathOrInlineDv", "offset", "sizeInBytes", "cardinality"} {
++			fields = append(fields, top+".deletionVector."+leaf)
++		}
++	}
++	selected, names := []int{}, []string{}
++	feature := -1
++	listDef := 0
++	for j, c := range f.Columns {
++		name := ""
++		for _, wanted := range fields {
++			if slices.Equal(c.Path, strings.Split(wanted, ".")) {
++				name = wanted
++				break
++			}
++		}
++		if name != "" {
++			if c.MaxRep != 0 || slices.Contains(names, name) {
++				return fmt.Errorf("delta checkpoint: ambiguous/repeated leaf %s", name)
++			}
++			selected = append(selected, j)
++			names = append(names, name)
++		}
++		if len(c.Path) >= 3 && c.Path[0] == "protocol" && c.Path[1] == "readerFeatures" {
++			if feature >= 0 {
++				return fmt.Errorf("delta checkpoint: multiple protocol feature leaves")
++			}
++			feature = j
++			listDef, e = deltaNativeListDef(f, c.Path)
++			if e != nil {
++				return e
++			}
++		}
++	}
++	if len(selected) == 0 {
++		return fmt.Errorf("delta checkpoint: no supported action fields")
++	}
++	var rows int64
++	for _, rg := range f.RowGroups {
++		e := func() error {
++			var features map[int64][]string
++			if feature >= 0 {
++				if feature >= len(rg.Chunks) {
++					return errPQDamaged
++				}
++				features, e = deltaNativeFeatureRows(f, r, &rg.Chunks[feature], rg.NumRows, listDef)
++				if e != nil {
++					return e
++				}
++			}
++			cursors := make([]deltaLeafNativeCP, len(selected))
++			for i, j := range selected {
++				if j >= len(rg.Chunks) {
++					return errPQDamaged
++				}
++				c := &rg.Chunks[j]
++				col := f.Columns[j]
++				if c.Col != j || c.NumValues != rg.NumRows {
++					return errPQDamaged
++				}
++				next, stop := iter.Pull2(deltaPagesNativeCP(f, r, c))
++				cursors[i] = deltaLeafNativeCP{next: next, stop: stop, spec: repPQcolSpec{Phys: col.Phys, TypeLen: col.TypeLen, MaxDef: col.MaxDef}}
++				defer stop()
++			}
++			for row := int64(0); row < rg.NumRows; row++ {
++				if e := src.ctx.Err(); e != nil {
++					return e
++				}
++				v := make(map[string]any, len(selected)+1)
++				for i := range cursors {
++					x, more, e := cursors[i].one()
++					if e != nil {
++						return e
++					}
++					if !more {
++						return errPQDamaged
++					}
++					v[names[i]] = x
++				}
++				if f, ok := features[row]; ok {
++					if v["protocol.minReaderVersion"] == nil {
++						return errPQDamaged
++					}
++					v["protocol.readerFeatures"] = f
++				}
++				a, e := deltaNativeLeaf(v)
++				if e != nil {
++					return e
++				}
++				if e = emit(a); e != nil {
++					return e
++				}
++				rows++
++			}
++			for i := range cursors {
++				if _, more, e := cursors[i].one(); more || e != nil {
++					return errPQDamaged
++				}
++			}
++			return nil
++		}()
++		if e != nil {
++			return e
++		}
++	}
++	if rows != f.NumRows {
++		return errPQDamaged
++	}
++	return nil
++}
++func deltaNativeStream(src deltaNativeSource, p string, emit func(deltaNativeAction) error) error {
++	if !strings.HasSuffix(p, ".json") {
++		return deltaNativeCheckpointRows(src, p, emit)
++	}
++	f, e := src.open(p)
++	if e != nil {
++		return e
++	}
++	d := json.NewDecoder(io.NewSectionReader(f, 0, f.Info.Size))
++	for {
++		if e := src.ctx.Err(); e != nil {
++			return e
++		}
++		var row map[string]json.RawMessage
++		e = d.Decode(&row)
++		if e == io.EOF {
++			return nil
++		}
++		if e != nil {
++			return e
++		}
++		a, e := deltaNativeJSON(row)
++		if e != nil {
++			return e
++		}
++		if e = emit(a); e != nil {
++			return e
++		}
++	}
++}
++
++var deltaNativeClassic = regexp.MustCompile("^([0-9]{20})\\.checkpoint\\.parquet$")
++var deltaNativeMulti = regexp.MustCompile("^([0-9]{20})\\.checkpoint\\.([0-9]{10})\\.([0-9]{10})\\.parquet$")
++var deltaNativeUUID = regexp.MustCompile("^([0-9]{20})\\.checkpoint\\.[0-9a-fA-F-]+\\.(json|parquet)$")
++var deltaNativeLog = regexp.MustCompile("^([0-9]{20})\\.json$")
++
++type deltaNativeCheckpoint struct {
++	v     int64
++	files []string
++	uuid  bool
++}
++
++func deltaNativeCandidates(src deltaNativeSource, target int64) (out []deltaNativeCheckpoint, latest int64, err error) {
++	latest = -1
++	ls, e := src.list("_delta_log")
++	if e != nil {
++		return nil, -1, e
++	}
++	groups := map[[2]int64]map[int64]string{}
++	for _, p := range ls {
++		if p.Type != 0 {
++			continue
++		}
++		n := p.Path
++		if m := deltaNativeLog.FindStringSubmatch(n); m != nil {
++			v, e := strconv.ParseInt(m[1], 10, 64)
++			if e == nil {
++				latest = max(latest, v)
++			}
++			continue
++		}
++		m := deltaNativeClassic.FindStringSubmatch(n)
++		uuid := false
++		if m == nil {
++			m = deltaNativeUUID.FindStringSubmatch(n)
++			uuid = m != nil
++		}
++		if m != nil {
++			v, e := strconv.ParseInt(m[1], 10, 64)
++			if e != nil {
++				continue
++			}
++			latest = max(latest, v)
++			if target < 0 || v <= target {
++				out = append(out, deltaNativeCheckpoint{v, []string{"_delta_log/" + n}, uuid})
++			}
++			continue
++		}
++		if m = deltaNativeMulti.FindStringSubmatch(n); m != nil {
++			v, e := strconv.ParseInt(m[1], 10, 64)
++			if e != nil {
++				continue
++			}
++			i, _ := strconv.ParseInt(m[2], 10, 64)
++			total, _ := strconv.ParseInt(m[3], 10, 64)
++			if i > 0 && i <= total {
++				key := [2]int64{v, total}
++				if groups[key] == nil {
++					groups[key] = map[int64]string{}
++				}
++				groups[key][i] = "_delta_log/" + n
++			}
++		}
++	}
++	for k, m := range groups {
++		if int64(len(m)) == k[1] {
++			latest = max(latest, k[0])
++			if target < 0 || k[0] <= target {
++				c := deltaNativeCheckpoint{v: k[0]}
++				for i := int64(1); i <= k[1]; i++ {
++					c.files = append(c.files, m[i])
++				}
++				out = append(out, c)
++			}
++		}
++	}
++	slices.SortFunc(out, func(a, b deltaNativeCheckpoint) int {
++		if a.v != b.v {
++			return cmp.Compare(b.v, a.v)
++		}
++		if len(a.files) != len(b.files) {
++			return cmp.Compare(len(a.files), len(b.files))
++		}
++		return strings.Compare(a.files[0], b.files[0])
++	})
++	return out, latest, nil
++}
++func deltaNativeReadCheckpoint(src deltaNativeSource, c deltaNativeCheckpoint) (deltaNativeState, map[string]bool, error) {
++	b := newDeltaNativeBatch()
++	selected := map[string]bool{}
++	s := deltaNativeState{Live: map[string]deltaNativeFile{}}
++	var sides []deltaNativeAction
++	seenMeta := false
++	for _, p := range c.files {
++		selected[p] = true
++		if e := deltaNativeStream(src, p, func(a deltaNativeAction) error {
++			if a.checkpoint != nil {
++				if *a.checkpoint != c.v || seenMeta {
++					return fmt.Errorf("delta checkpoint metadata version")
++				}
++				seenMeta = true
++			}
++			if a.sidecar != "" {
++				sides = append(sides, a)
++				return nil
++			}
++			return b.add(a)
++		}); e != nil {
++			return s, nil, e
++		}
++	}
++	if c.uuid && !seenMeta {
++		return s, nil, fmt.Errorf("delta UUID checkpoint lacks version metadata")
++	}
++	if len(sides) > 0 && (len(b.adds) > 0 || len(b.removes) > 0) {
++		return s, nil, fmt.Errorf("delta checkpoint mixes embedded files and sidecars")
++	}
++	for _, a := range sides {
++		p, e := deltaNativePath(a.sidecar)
++		if e != nil {
++			return s, nil, e
++		}
++		if !strings.Contains(p, "/") {
++			p = "_delta_log/_sidecars/" + p
++		}
++		if !strings.HasPrefix(p, "_delta_log/_sidecars/") || selected[p] {
++			return s, nil, fmt.Errorf("delta sidecar path")
++		}
++		f, e := src.open(p)
++		if e != nil {
++			return s, nil, e
++		}
++		if f.Info.Size != a.sideSize {
++			return s, nil, fmt.Errorf("delta sidecar size")
++		}
++		selected[p] = true
++		if e := deltaNativeStream(src, p, func(a deltaNativeAction) error {
++			if a.metadata != "" || a.reader != 0 || a.sidecar != "" || a.checkpoint != nil {
++				return fmt.Errorf("delta sidecar contains non-file action")
++			}
++			return b.add(a)
++		}); e != nil {
++			return s, nil, e
++		}
++	}
++	if e := b.apply(&s); e != nil {
++		return s, nil, e
++	}
++	if s.MetadataID == "" || s.Reader == 0 {
++		return s, nil, fmt.Errorf("delta incomplete checkpoint")
++	}
++	return s, selected, nil
++}
++func deltaNativeProtocol(s deltaNativeState) error {
++	if s.MetadataID == "" || s.Reader < 1 || s.Reader > 3 || s.Writer < 1 || s.Reader == 3 && s.Features == nil {
++		return fmt.Errorf("delta snapshot: missing or unsupported reader protocol")
++	}
++	seen := map[string]bool{}
++	for _, f := range s.Features {
++		if seen[f] {
++			return fmt.Errorf("delta snapshot: duplicate reader feature %q", f)
++		}
++		seen[f] = true
++		switch f {
++		case "deletionVectors", "v2Checkpoint", "columnMapping", "timestampNtz", "typeWidening", "typeWidening-preview", "variantType", "variantType-preview", "timestampNanos":
++		default:
++			return fmt.Errorf("delta snapshot: unsupported reader feature %q for exact dependency selection", f)
++		}
++	}
++	return nil
++}
++
++type DeltaClosureFile struct {
++	Path   string `json:"path"`
++	Bytes  int64  `json:"bytes"`
++	SHA256 string `json:"sha256,omitempty"`
++}
++type DeltaClosureResult struct {
++	TableID            string             `json:"table_id"`
++	Version            int64              `json:"version"`
++	Checkpoint         int64              `json:"checkpoint"`
++	SkippedCheckpoints int                `json:"skipped_checkpoints,omitempty"`
++	SourceGeneration   uint64             `json:"source_generation"`
++	SourceCommitment   string             `json:"source_commitment"`
++	ReaderVersion      int64              `json:"reader_version"`
++	WriterVersion      int64              `json:"writer_version"`
++	ReaderFeatures     []string           `json:"reader_features,omitempty"`
++	ActiveFiles        int                `json:"active_files"`
++	Files              []DeltaClosureFile `json:"files"`
++	Bytes              int64              `json:"bytes"`
++	SHA256             string             `json:"closure_sha256,omitempty"`
++	TargetTree         string             `json:"target_tree,omitempty"`
++	TargetGeneration   uint64             `json:"target_generation,omitempty"`
++}
++
++func deltaNativePlan(src deltaNativeSource, target int64, deep bool) (DeltaClosureResult, error) {
++	var res DeltaClosureResult
++	s := deltaNativeState{Live: map[string]deltaNativeFile{}}
++	paths := map[string]bool{}
++	chosen := int64(-1)
++	candidates, latest, e := deltaNativeCandidates(src, target)
++	if e != nil {
++		return res, e
++	}
++	if target < 0 {
++		target = latest
++	}
++	if target < 0 {
++		return res, fmt.Errorf("delta snapshot: no committed log/checkpoint")
++	}
++	skipped := 0
++	for _, c := range candidates {
++		a, p, e := deltaNativeReadCheckpoint(src, c)
++		if e == nil {
++			s, paths, chosen = a, p, c.v
++			break
++		}
++		skipped++
++		if src.ctx.Err() != nil {
++			return res, src.ctx.Err()
++		}
++	}
++	if chosen < target {
++		for v := chosen + 1; ; {
++			p := fmt.Sprintf("_delta_log/%020d.json", v)
++			b := newDeltaNativeBatch()
++			if e := deltaNativeStream(src, p, b.add); e != nil {
++				return res, fmt.Errorf("delta snapshot: commit %d after checkpoint %d: %w", v, chosen, e)
++			}
++			if e := b.apply(&s); e != nil {
++				return res, e
++			}
++			paths[p] = true
++			if v == target {
++				break
++			}
++			v++
++		}
++	}
++	if e := deltaNativeProtocol(s); e != nil {
++		return res, e
++	}
++	for p, a := range s.Live {
++		f, e := src.open(p)
++		if e != nil {
++			return res, e
++		}
++		if f.Info.Size != a.Size {
++			return res, fmt.Errorf("delta snapshot: %s data size differs", p)
++		}
++		paths[p] = true
++		if a.DeletionVector != nil {
++			if !slices.Contains(s.Features, "deletionVectors") {
++				return res, fmt.Errorf("delta snapshot: DV without reader feature")
++			}
++			var stats struct{ NumRecords *int64 }
++			if e = json.Unmarshal([]byte(a.Stats), &stats); e != nil || stats.NumRecords == nil {
++				return res, fmt.Errorf("delta snapshot: DV lacks physical row count")
++			}
++			q, e := a.DeletionVector.proof(src, *stats.NumRecords)
++			if e != nil {
++				return res, e
++			}
++			if q != "" {
++				paths[q] = true
++			}
++		}
++	}
++	crc := fmt.Sprintf("_delta_log/%020d.crc", target)
++	if f, e := src.r.Stat(src.name(crc)); e == nil {
++		if f.Type != 0 {
++			return res, fmt.Errorf("delta checksum is not regular")
++		}
++		paths[crc] = true
++	} else if !errors.Is(e, fs.ErrNotExist) {
++		return res, e
++	}
++	res = DeltaClosureResult{TableID: s.MetadataID, Version: target, Checkpoint: chosen, SkippedCheckpoints: skipped, SourceGeneration: src.r.root.Gen, SourceCommitment: hex.EncodeToString(src.r.root.commit[:]), ReaderVersion: s.Reader, WriterVersion: s.Writer, ReaderFeatures: slices.Clone(s.Features), ActiveFiles: len(s.Live)}
++	var h hash.Hash
++	var scratch []byte
++	if deep {
++		h = sha256.New()
++		fmt.Fprintf(h, "zeros3-delta-closure-v1\n%q %d\n", res.TableID, res.Version)
++		scratch = make([]byte, 64<<10)
++	}
++	for _, p := range slices.Sorted(maps.Keys(paths)) {
++		f, e := src.open(p)
++		if e != nil {
++			return res, e
++		}
++		if f.Info.Size < 0 || f.Info.Size > math.MaxInt64-res.Bytes {
++			return res, fmt.Errorf("delta closure size overflow")
++		}
++		q := DeltaClosureFile{Path: p, Bytes: f.Info.Size}
++		res.Bytes += q.Bytes
++		if deep {
++			sha := sha256.New()
++			for off := int64(0); off < f.Info.Size; {
++				if e := src.ctx.Err(); e != nil {
++					return res, e
++				}
++				n := min(int64(len(scratch)), f.Info.Size-off)
++				if e := repPQreadFull(f, scratch[:n], off); e != nil {
++					return res, e
++				}
++				sha.Write(scratch[:n])
++				off += n
++			}
++			q.SHA256 = hex.EncodeToString(sha.Sum(nil))
++			fmt.Fprintf(h, "%q %d %s\n", q.Path, q.Bytes, q.SHA256)
++		}
++		res.Files = append(res.Files, q)
++	}
++	if deep {
++		res.SHA256 = hex.EncodeToString(h.Sum(nil))
++	}
++	return res, nil
++}
++
++// DeltaClosure inspects one immutable local generation and exact Delta version.
++func (s *Store) DeltaClosure(ctx context.Context, tree string, gen uint64, prefix string, version int64, deep bool) (DeltaClosureResult, error) {
++	if !deltaNativePrefix(prefix) || version < -1 {
++		return DeltaClosureResult{}, fmt.Errorf("delta snapshot: invalid path or version")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return DeltaClosureResult{}, e
++	}
++	defer r.Close()
++	return deltaNativePlan(deltaNativeSource{r, prefix, ctx}, version, deep)
++}
++
++// DeltaTree atomically creates a separate exact selected snapshot tree using
++// native extent composition. Earlier time travel is not implied by this copy.
++func (s *Store) DeltaTree(ctx context.Context, tree string, gen uint64, prefix string, version int64, deep bool, dest string) (DeltaClosureResult, error) {
++	if !deltaNativePrefix(prefix) || version < -1 {
++		return DeltaClosureResult{}, fmt.Errorf("delta snapshot: invalid path or version")
++	}
++	if dest == "new" {
++		dest = newUUIDv7()
++	}
++	if dest == tree {
++		return DeltaClosureResult{}, fmt.Errorf("delta snapshot: destination must be a separate tree")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return DeltaClosureResult{}, e
++	}
++	defer r.Close()
++	src := deltaNativeSource{r, prefix, ctx}
++	res, e := deltaNativePlan(src, version, deep)
++	if e != nil {
++		return res, e
++	}
++	dirs := map[string]bool{}
++	for _, f := range res.Files {
++		for p := path.Dir(f.Path); p != "."; p = path.Dir(p) {
++			dirs[p] = true
++		}
++	}
++	ds := slices.SortedFunc(maps.Keys(dirs), func(a, b string) int {
++		return cmp.Or(cmp.Compare(strings.Count(a, "/"), strings.Count(b, "/")), strings.Compare(a, b))
++	})
++	applied, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		n := 0
++		for _, p := range ds {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			if e := fn(n, &FileTreeOp{Op: "mkdir", Path: p, All: true}); e != nil {
++				return e
++			}
++		}
++		for _, f := range res.Files {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			from := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: src.name(f.Path)}
++			if e := fn(n, &FileTreeOp{Op: "compose", Path: f.Path, All: true, From: &from, SHA256: f.SHA256}); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if e != nil {
++		return res, e
++	}
++	if applied.Status != "committed" || applied.Root == nil {
++		return res, fmt.Errorf("delta snapshot: destination was not committed")
++	}
++	res.TargetTree, res.TargetGeneration = dest, applied.Root.Gen
++	return res, nil
++}
++func runDatasetDelta(args []string, create bool) {
++	f := flag.NewFlagSet("dataset delta", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned source generation (0: head)")
++	prefix := f.String("path", "", "Delta table directory within source tree")
++	ver := f.Int64("version", -1, "Delta version (-1: latest complete log state)")
++	deep := f.Bool("deep", false, "read and SHA256 verify each selected file")
++	f.Parse(args)
++	n := 1
++	if create {
++		n++
++	}
++	if f.NArg() != n {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset delta-closure|delta-tree -store DIR [-generation N] [-version V] [-path PREFIX] [-deep] SOURCE [DEST|new]")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset delta:", e)
++			os.Exit(1)
++		}
++	}
++	_, e := os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	var res DeltaClosureResult
++	if create {
++		res, e = s.DeltaTree(context.Background(), f.Arg(0), *gen, *prefix, *ver, *deep, f.Arg(1))
++	} else {
++		res, e = s.DeltaClosure(context.Background(), f.Arg(0), *gen, *prefix, *ver, *deep)
++	}
++	fail(e)
++	volPrint(res)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && (args[0] == "delta-closure" || args[0] == "delta-tree") {
++		runDatasetDelta(args[1:], args[0] == "delta-tree")
++		return
++	}
++
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset delta-closure -store DIR [-generation N] [-version V] [-path PREFIX] [-deep] SOURCE
++       zeros3 dataset delta-tree -store DIR [-generation N] [-version V] [-path PREFIX] [-deep] SOURCE DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)

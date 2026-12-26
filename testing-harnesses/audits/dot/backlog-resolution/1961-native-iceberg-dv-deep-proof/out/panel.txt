@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeDVProof1961
+=== RUN   TestBacklogNativeDVProof1961/plain
+    regression_test.go:58: case=plain actual data rows=21521 snapshots=2 verified_vectors=3 data_footers=3 deep_bytes=408590
+=== RUN   TestBacklogNativeDVProof1961/compressed
+    regression_test.go:58: case=compressed actual data rows=21521 snapshots=2 verified_vectors=3 data_footers=3 deep_bytes=408246
+=== RUN   TestBacklogNativeDVProof1961/wrong-count
+=== RUN   TestBacklogNativeDVProof1961/wrong-offset
+=== RUN   TestBacklogNativeDVProof1961/duplicate-live
+--- PASS: TestBacklogNativeDVProof1961 (0.06s)
+    --- PASS: TestBacklogNativeDVProof1961/plain (0.02s)
+    --- PASS: TestBacklogNativeDVProof1961/compressed (0.01s)
+    --- PASS: TestBacklogNativeDVProof1961/wrong-count (0.01s)
+    --- PASS: TestBacklogNativeDVProof1961/wrong-offset (0.01s)
+    --- PASS: TestBacklogNativeDVProof1961/duplicate-live (0.01s)
+PASS
