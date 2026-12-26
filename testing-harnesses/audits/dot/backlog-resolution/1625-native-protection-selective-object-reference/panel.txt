@@ -1,0 +1,12 @@
+=== RUN   TestBacklogProtectionSelective1625
+    regression_test.go:59: select1625 ordinary compact new_packs=0
+    regression_test.go:136: select1625 domains=3 native_packs=6 rows=102 index_helper_bytes=185976 open_ns=378962
+    regression_test.go:208: select1625 domains=3 key=body/02 bytes=524288 cumulative_data_helper=697976 metadata_helper=3268 reconstructed_rows=0 elapsed_ns=2454829
+    regression_test.go:208: select1625 domains=3 key=body/09 bytes=524288 cumulative_data_helper=1209976 metadata_helper=3268 reconstructed_rows=0 elapsed_ns=2476311
+    regression_test.go:221: select1625 full domains=3 packs=6 bytes_written=6308328 helper=6308668 elapsed_ms=26.678
+    regression_test.go:136: select1625 domains=2 native_packs=6 rows=102 index_helper_bytes=236588 open_ns=488629
+    regression_test.go:208: select1625 domains=2 key=body/02 bytes=524288 cumulative_data_helper=748588 metadata_helper=3268 reconstructed_rows=3 elapsed_ns=3381178
+    regression_test.go:208: select1625 domains=2 key=body/09 bytes=524288 cumulative_data_helper=1260588 metadata_helper=3268 reconstructed_rows=4 elapsed_ns=2052712
+    regression_test.go:221: select1625 full domains=2 packs=6 bytes_written=6308328 helper=6310128 elapsed_ms=34.597
+--- PASS: TestBacklogProtectionSelective1625 (0.16s)
+PASS

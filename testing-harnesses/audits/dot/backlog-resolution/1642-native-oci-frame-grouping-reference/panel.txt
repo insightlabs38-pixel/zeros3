@@ -1,0 +1,31 @@
+=== RUN   TestBacklogOCIFrameGrouping1642
+    regression_test.go:214: group1642 target=0 initial_alloc_delta=2940928 compacted_alloc_delta=2822144 maintenance_ns=129968444
+    regression_test.go:243: group1642 target=0 actual_chunks=40 pieces=40 plan_wire=1790 full_fetched=2863042 full_wire=2864502
+    regression_test.go:263: group1642 target=0 name=bin/busybox body=833104 nominal=524610 meta=30748 meta_wire=30860 selected_fetch=564711 selected_wire=565019
+    regression_test.go:263: group1642 target=0 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=30748 meta_wire=30860 selected_fetch=467786 selected_wire=467986
+    regression_test.go:263: group1642 target=0 name=etc/alpine-release body=7 nominal=118 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:263: group1642 target=0 name=etc/apk/repositories body=101 nominal=145 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:263: group1642 target=0 name=etc/passwd body=1230 nominal=707 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:214: group1642 target=4096 initial_alloc_delta=2932736 compacted_alloc_delta=2936832 maintenance_ns=258631964
+    regression_test.go:243: group1642 target=4096 actual_chunks=708 pieces=708 plan_wire=27677 full_fetched=2863042 full_wire=2888570
+    regression_test.go:263: group1642 target=4096 name=bin/busybox body=833104 nominal=524610 meta=11418 meta_wire=11566 selected_fetch=524610 selected_wire=529274
+    regression_test.go:263: group1642 target=4096 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=11418 meta_wire=11566 selected_fetch=393113 selected_wire=396589
+    regression_test.go:263: group1642 target=4096 name=etc/alpine-release body=7 nominal=118 meta=11418 meta_wire=11566 selected_fetch=3993 selected_wire=4049
+    regression_test.go:263: group1642 target=4096 name=etc/apk/repositories body=101 nominal=145 meta=11418 meta_wire=11566 selected_fetch=3993 selected_wire=4049
+    regression_test.go:263: group1642 target=4096 name=etc/passwd body=1230 nominal=707 meta=11418 meta_wire=11566 selected_fetch=3457 selected_wire=3513
+    regression_test.go:214: group1642 target=16384 initial_alloc_delta=2908160 compacted_alloc_delta=2822144 maintenance_ns=184769550
+    regression_test.go:243: group1642 target=16384 actual_chunks=182 pieces=182 plan_wire=7491 full_fetched=2863042 full_wire=2869614
+    regression_test.go:263: group1642 target=16384 name=bin/busybox body=833104 nominal=524610 meta=15514 meta_wire=15626 selected_fetch=524610 selected_wire=525818
+    regression_test.go:263: group1642 target=16384 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=15514 meta_wire=15626 selected_fetch=393113 selected_wire=393997
+    regression_test.go:263: group1642 target=16384 name=etc/alpine-release body=7 nominal=118 meta=15514 meta_wire=15626 selected_fetch=16281 selected_wire=16337
+    regression_test.go:263: group1642 target=16384 name=etc/apk/repositories body=101 nominal=145 meta=15514 meta_wire=15626 selected_fetch=16281 selected_wire=16337
+    regression_test.go:263: group1642 target=16384 name=etc/passwd body=1230 nominal=707 meta=15514 meta_wire=15626 selected_fetch=7535 selected_wire=7591
+    regression_test.go:214: group1642 target=65536 initial_alloc_delta=2895872 compacted_alloc_delta=2826240 maintenance_ns=126980027
+    regression_test.go:243: group1642 target=65536 actual_chunks=49 pieces=49 plan_wire=2144 full_fetched=2863042 full_wire=2864826
+    regression_test.go:263: group1642 target=65536 name=bin/busybox body=833104 nominal=524610 meta=15514 meta_wire=15626 selected_fetch=524610 selected_wire=524954
+    regression_test.go:263: group1642 target=65536 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=15514 meta_wire=15626 selected_fetch=393113 selected_wire=393349
+    regression_test.go:263: group1642 target=65536 name=etc/alpine-release body=7 nominal=118 meta=15514 meta_wire=15626 selected_fetch=65433 selected_wire=65489
+    regression_test.go:263: group1642 target=65536 name=etc/apk/repositories body=101 nominal=145 meta=15514 meta_wire=15626 selected_fetch=65433 selected_wire=65489
+    regression_test.go:263: group1642 target=65536 name=etc/passwd body=1230 nominal=707 meta=15514 meta_wire=15626 selected_fetch=21200 selected_wire=21256
+--- PASS: TestBacklogOCIFrameGrouping1642 (1.48s)
+PASS

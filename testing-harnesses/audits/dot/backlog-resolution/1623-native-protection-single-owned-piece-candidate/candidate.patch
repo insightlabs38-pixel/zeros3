@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157303,7 +157303,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "7d366545a1a0aa0a6cbf3c4d76a31ea574dea30652665fb543e8b2adb6102886"
+ 
+ // END rgProducerSource
+ 
+@@ -192038,7 +192038,11 @@
+ const protMetaRoom = 16 << 20
+ 
+ func (w *protPieces) put(b []byte) (protMetaRow, error) {
+-	r := protMetaRow{n: int64(len(b)), sum: sha256.Sum256(b)}
++	return w.putSum(b, sha256.Sum256(b))
++}
++
++func (w *protPieces) putSum(b []byte, sum [32]byte) (protMetaRow, error) {
++	r := protMetaRow{n: int64(len(b)), sum: sum}
+ 	if n, ok := w.have[r.sum]; ok {
+ 		r.pack = n
+ 		return r, nil
+@@ -192218,6 +192222,13 @@
+ 	if c.started.UnixNano()-e.ctime < protMetaRacy.Nanoseconds() {
+ 		e.ctime = 0
+ 	}
++	if e.size <= protMetaPiece {
++		if err := c.captureSingle(rel, f, &e); err != nil {
++			return err
++		}
++		c.ents = append(c.ents, e)
++		return nil
++	}
+ 	var h hash.Hash
+ 	name := rel[strings.LastIndexByte(rel, '/')+1:]
+ 	if strings.HasPrefix(rel, "chunks/") && isLowerHex(name, 64) {
+@@ -192243,6 +192254,67 @@
+ 	return nil
+ }
+ 
++// captureSingle verifies exactly the small-file bytes it proposes to protect, then
++// stages the same buffer. No second descriptor read is needed. Retain the hole
++// representation and previous-generation content check used by the general path.
++func (c *protCapture) captureSingle(rel string, f *os.File, e *protMetaEnt) error {
++	b := c.buf[:e.size]
++	if len(b) != 0 {
++		data, err := f.Seek(0, seekData)
++		if errors.Is(err, syscall.ENXIO) {
++			data = e.size
++		} else if err != nil {
++			data = 0
++		}
++		// Match the general path's piece-aligned hole and read accounting,
++		// including a short final hole which the incumbent reads.
++		if data/protMetaPiece*protMetaPiece >= e.size {
++			clear(b)
++		} else {
++			if _, err := f.ReadAt(b, 0); err != nil {
++				if err == io.EOF {
++					err = io.ErrUnexpectedEOF
++				}
++				return fmt.Errorf("protect: reading %s: %w", rel, err)
++			}
++			c.rep.ReadBytes += e.size
++		}
++	}
++	var sum [32]byte
++	nonzero := len(b) != 0 && !allZero(b)
++	if nonzero {
++		sum = sha256.Sum256(b)
++		e.rows = append(e.rows, protMetaRow{n: e.size, sum: sum, pack: 1})
++	} else if len(b) != 0 {
++		e.rows = append(e.rows, protMetaRow{n: e.size})
++	}
++	name := rel[strings.LastIndexByte(rel, '/')+1:]
++	if strings.HasPrefix(rel, "chunks/") && isLowerHex(name, 64) {
++		if !nonzero {
++			sum = sha256.Sum256(b)
++		}
++		if hex.EncodeToString(sum[:]) != name {
++			return fmt.Errorf("%w: %s does not hold the bytes its name says", errProtMetaDamaged, rel)
++		}
++	} else if rel != "FORMAT.json" {
++		why := mendJudge(rel, bytes.NewReader(b), e.size, 0)
++		if o := c.old[rel]; errors.Is(why, errMendUnknown) && (o == nil || o.kind != protEntFile || rel == tierPolicyFileName || o.sameRows(e)) {
++			why = nil
++		}
++		if why != nil {
++			return fmt.Errorf("%w: %s: %v", errProtMetaDamaged, rel, why)
++		}
++	}
++	if nonzero {
++		r, err := c.putSum(b, sum)
++		if err != nil {
++			return fmt.Errorf("protect: reading %s: %w", rel, err)
++		}
++		e.rows[0] = r
++	}
++	return nil
++}
++
+ // prefix adds the first size bytes of an append-only file. grows says that bytes below an earlier capture's size are
+ // the same as then, so that only what follows is read.
+ func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) error {
