@@ -1,0 +1,265 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1e8b6bb525d4b83027c59470a52646c4a4acbe09e3d4c6254d68fc1534afab35"
++const rgProducerSource = "c10f9c74badb37057f0647c415a3f6673f45365ffbcd023aa7cf84e4a38e3b10"
+ 
+ // END rgProducerSource
+ 
+@@ -258381,10 +258381,116 @@
+ // from the store-local preparation digest. LocalPrepared identifies the
+ // captured inputs, not a successful check; use stage check before committing.
+ type StagePortableIntent struct {
+-	Stage         string `json:"stage"`
+-	LocalPrepared string `json:"local_prepared"`
+-	Portable      string `json:"portable"`
+-	Changes       int    `json:"changes"`
++	Stage         string               `json:"stage"`
++	LocalPrepared string               `json:"local_prepared"`
++	Portable      string               `json:"portable"`
++	Changes       int                  `json:"changes"`
++	Typed         []StagePortableTyped `json:"typed,omitempty"`
++}
++
++// StagePortableTyped binds a typed participant by its order and kind;
++// the local IDs and generations are audit context, not portable identity.
++type StagePortableTyped struct {
++	Index            int               `json:"index"`
++	Kind             string            `json:"kind"`
++	Target           string            `json:"target"`
++	Staged           string            `json:"staged"`
++	BaseGeneration   uint64            `json:"base_generation"`
++	StagedGeneration uint64            `json:"staged_generation"`
++	BaseCommitment   string            `json:"base_commitment"`
++	StagedCommitment string            `json:"staged_commitment"`
++	Before           stagePortableRoot `json:"before"`
++	After            stagePortableRoot `json:"after"`
++}
++type stagePortableRoot struct {
++	Data       string `json:"data_sha256"`
++	Allocation string `json:"allocation_sha256,omitempty"`
++	Note       string `json:"note_sha256,omitempty"`
++}
++type stagePortableCut struct{ base, staged *bundleRoot }
++
++func (s *Store) portableStageRoot(ctx context.Context, z *bundleRoot) (out stagePortableRoot, err error) {
++	if e := ctx.Err(); e != nil {
++		return out, e
++	}
++	if z.kind == fileTreeKind {
++		r, e := s.FileTreeOpenReader(z.id, z.gen)
++		if e != nil {
++			return out, e
++		}
++		defer r.Close()
++		if r.root.commit != z.commit {
++			return out, errStageMoved
++		}
++		sum, e := r.Digest()
++		if e != nil {
++			return out, e
++		}
++		out.Data = hex.EncodeToString(sum[:])
++		return out, ctx.Err()
++	}
++	r, e := s.VolumeOpenReader(z.id, z.gen)
++	if e != nil {
++		return out, e
++	}
++	defer r.Close()
++	if r.root.commit != z.commit {
++		return out, errStageMoved
++	}
++	header := binary.BigEndian.AppendUint64([]byte("zeros3-portable-volume-v1"), uint64(r.root.Size))
++	header = append(header, r.root.geo.blockLog, r.root.geo.fanLog)
++	h, a := sha256.New(), sha256.New()
++	h.Write(header)
++	a.Write(header)
++	bs := r.root.geo.block()
++	window := max(bs, int64(1<<20))
++	buf, zero := make([]byte, window), make([]byte, bs)
++	e = r.Extents(func(x VolumeExtent) error {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		end := min(x.Off+x.Len, r.root.Size)
++		if end <= x.Off {
++			return nil
++		}
++		row := binary.BigEndian.AppendUint64(nil, uint64(x.Off))
++		row = binary.BigEndian.AppendUint64(row, uint64(end-x.Off))
++		if x.Zero {
++			a.Write(append(row, 1))
++			return nil
++		}
++		a.Write(append(row, 0))
++		for off := x.Off; off < end; {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			n := min(window, end-off)
++			got, e := r.ReadAt(buf[:n], off)
++			if e != nil {
++				return e
++			}
++			if got != int(n) {
++				return io.ErrUnexpectedEOF
++			}
++			for p := int64(0); p < n; p += bs {
++				m := min(bs, n-p)
++				b := buf[p : p+m]
++				if bytes.Equal(b, zero[:m]) {
++					continue
++				}
++				sum := sha256.Sum256(b)
++				h.Write(binary.BigEndian.AppendUint64(nil, uint64(off+p)))
++				h.Write(sum[:])
++			}
++			off += n
++		}
++		return nil
++	})
++	if e != nil {
++		return out, e
++	}
++	note := sha256.Sum256(r.root.Note)
++	return stagePortableRoot{hex.EncodeToString(h.Sum(nil)), hex.EncodeToString(a.Sum(nil)), hex.EncodeToString(note[:])}, nil
+ }
+ 
+ type stagePortableObject struct {
+@@ -258401,8 +258507,10 @@
+ // PortableStageIntent reads one immutable stage bucket cut without shutting
+ // its writers. The receipt includes object metadata (whose manifest digest
+ // was checked), not a claim that every body is present. Independently created
+-// replicas still need their own check and commit conditions. Typed roots are
+-// deliberately not silently omitted from an object-only receipt.
++// replicas still need their own check and commit conditions. Typed roots use ordered roles and fully read logical data in separate receipts.
++// A matching portable receipt is never a local commit authorization.
++const hookPortableStageTypedCut = "portable-stage-typed-cut"
++
+ func (s *Store) PortableStageIntent(ctx context.Context, id string) (*StagePortableIntent, error) {
+ 	if e := ctx.Err(); e != nil {
+ 		return nil, e
+@@ -258416,8 +258524,8 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	if r.State != stageOpen || !time.Now().Before(r.Expires) || len(r.Roots) > 0 {
+-		return nil, stageErr("portable intent requires an open object-only stage")
++	if r.State != stageOpen || !time.Now().Before(r.Expires) {
++		return nil, stageErr("portable intent requires an open stage")
+ 	}
+ 	for _, sc := range r.Scopes {
+ 		if sc.Stale {
+@@ -258431,17 +258539,51 @@
+ 	defer done()
+ 	bucket := stagePrefix + id
+ 	lo := nsKey(bucket, "")
+-	s.mu.Lock()
+-	if s.buckets[bucket] == nil {
+-		s.mu.Unlock()
+-		return nil, errNoSuchBucket
+-	}
+-	v, release, e := s.nsObjectView(lo)
+-	s.mu.Unlock()
++	var cuts []stagePortableCut
++	var pins []func()
++	defer func() {
++		for _, drop := range pins {
++			drop()
++		}
++	}()
++	v, release, e := func() (*nsView[*objectEntry], func(), error) {
++		// Same root-publication then namespace lock order as captureLook.
++		// Pin exact generations before releasing publication lock.
++		s.vols.mu.Lock()
++		defer s.vols.mu.Unlock()
++		for _, y := range r.Roots {
++			if y.Kind != "volume" && y.Kind != "tree" || !validSnapshotUUID(y.Target) || !validSnapshotUUID(y.Staged) || y.Generation == 0 {
++				return nil, nil, stageErr("invalid typed stage member")
++			}
++			k := ownRootKind(y.Kind)
++			before, e := s.typedRoot(k, y.Target, y.Generation)
++			if e != nil {
++				return nil, nil, e
++			}
++			if hex.EncodeToString(before.commit[:]) != y.Commitment {
++				return nil, nil, errStageMoved
++			}
++			after, e := s.typedRoot(k, y.Staged, 0)
++			if e != nil {
++				return nil, nil, e
++			}
++			pins = append(pins, s.pinRoot(volKey(before.id, before.gen)), s.pinRoot(volKey(after.id, after.gen)))
++			cuts = append(cuts, stagePortableCut{before, after})
++		}
++		s.mu.Lock()
++		defer s.mu.Unlock()
++		if s.buckets[bucket] == nil {
++			return nil, nil, errNoSuchBucket
++		}
++		return s.nsObjectView(lo)
++	}()
+ 	if e != nil {
+ 		return nil, e
+ 	}
+ 	defer release()
++	if len(cuts) > 0 {
++		fireTestHook(hookPortableStageTypedCut)
++	}
+ 	// Manifest digests and key order are exactly those used by stagePlan.apply.
+ 	// The namespace view retains rows while S3 writers may continue.
+ 	type stagedRow struct {
+@@ -258479,7 +258621,7 @@
+ 	if e = s.nsFailed(v.err); e != nil {
+ 		return nil, e
+ 	}
+-	if len(edits) == 0 {
++	if len(edits) == 0 && len(cuts) == 0 {
+ 		return nil, errStageEmpty
+ 	}
+ 	for _, sc := range r.Scopes {
+@@ -258604,6 +258746,40 @@
+ 	h.Reset()
+ 	io.WriteString(h, "zeros3/portable-stage-intent/v1\x00")
+ 	h.Write(encoded)
++	if len(cuts) > 0 {
++		// Keep the exact object-only v1 digest unchanged for old callers. For
++		// typed stages, append a distinct canonical typed domain and only
++		// ordered semantic roles, never local UUIDs or generation numbers.
++		local := sha256.New()
++		io.WriteString(local, result.LocalPrepared)
++		type role struct {
++			Index         int
++			Kind          string
++			Before, After stagePortableRoot
++		}
++		roles := make([]role, 0, len(cuts))
++		for i, c := range cuts {
++			y := &r.Roots[i]
++			io.WriteString(local, y.digest(c.staged))
++			before, e := s.portableStageRoot(ctx, c.base)
++			if e != nil {
++				return nil, e
++			}
++			after, e := s.portableStageRoot(ctx, c.staged)
++			if e != nil {
++				return nil, e
++			}
++			result.Typed = append(result.Typed, StagePortableTyped{Index: i, Kind: y.Kind, Target: y.Target, Staged: y.Staged, BaseGeneration: c.base.gen, StagedGeneration: c.staged.gen, BaseCommitment: hex.EncodeToString(c.base.commit[:]), StagedCommitment: hex.EncodeToString(c.staged.commit[:]), Before: before, After: after})
++			roles = append(roles, role{i, y.Kind, before, after})
++		}
++		result.LocalPrepared = hex.EncodeToString(local.Sum(nil))
++		b, e := json.Marshal(roles)
++		if e != nil {
++			return nil, e
++		}
++		io.WriteString(h, "\x00typed-stage-v1\x00")
++		h.Write(b)
++	}
+ 	result.Portable = hex.EncodeToString(h.Sum(nil))
+ 	return result, nil
+ }

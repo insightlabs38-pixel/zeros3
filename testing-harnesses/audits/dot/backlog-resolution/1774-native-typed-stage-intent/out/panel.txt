@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeReplicatedStageIntent1736
+    regression_test.go:197: stage1736 whole=false store=0 native=130d3d33a5fce15d0073b6fff06530621f4d7651944b3ac9eb5836e300dd8109 portable=851b494965a0014ab43ff6f84eeec0eb1da1f1fb986ddd53eaceaa6083736032
+    regression_test.go:197: stage1736 whole=false store=1 native=9bfcf696a0524d73e94a36a59d6f4740cadfac5972db33880751f521d8dd24f4 portable=851b494965a0014ab43ff6f84eeec0eb1da1f1fb986ddd53eaceaa6083736032
+    regression_test.go:197: stage1736 whole=true store=0 native=50162375c58ce9621ada9c5d83b2d5d859918f3a03ae5f51c2cd79e13e6fbb50 portable=a30cb0ab3609b399a0684f7563893b0f20f4fe26c91fa668400f6ea18aa45c70
+    regression_test.go:197: stage1736 whole=true store=1 native=4701770eeecb887961671371de1fb6d9e49775d4d33742414b0d6b4d40a5fc83 portable=a30cb0ab3609b399a0684f7563893b0f20f4fe26c91fa668400f6ea18aa45c70
+=== RUN   TestBacklogNativeReplicatedStageIntent1736/concurrent
+    regression_test.go:329: portable1736 concurrent96 acknowledged writes/receipts; exact final local token/commit and typed receipt
+--- PASS: TestBacklogNativeReplicatedStageIntent1736 (0.04s)
+    --- PASS: TestBacklogNativeReplicatedStageIntent1736/concurrent (0.01s)
+=== RUN   TestBacklogNativeTypedStageIntent1774
+    regression_test.go:578: typed1768 arm=0 local_prepared=df45ab836e729c202f6af21e22a7ef89e66d7289fe73370ea1eead50b5d1632b small_data_reads=139264 huge_data_reads=131072
+    regression_test.go:578: typed1768 arm=1 local_prepared=2565dbebfe89d1c5a7d594329a89fe38a6cdb377000fbb1a78eefedeb6a7b27d small_data_reads=139264 huge_data_reads=131072
+--- PASS: TestBacklogNativeTypedStageIntent1774 (0.15s)
+PASS
