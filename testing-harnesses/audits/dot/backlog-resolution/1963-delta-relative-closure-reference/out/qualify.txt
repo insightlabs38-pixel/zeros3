@@ -1,0 +1,25 @@
+classic 0 checkpoint -1 bytes 463499 genesis 463499 rows 12569
+classic 1 checkpoint 1 bytes 565452 genesis 553478 rows 15943
+classic 2 checkpoint 1 bytes 682432 genesis 670458 rows 21521
+classic 3 checkpoint 3 bytes 668342 genesis 657676 rows 21008
+classic 4 checkpoint 4 bytes 687317 genesis 677651 rows 21550
+v2 0 checkpoint -1 bytes 461967 genesis 461967 rows 12569
+v2 1 checkpoint 1 bytes 563885 genesis 551922 rows 15943
+v2 2 checkpoint 1 bytes 680906 genesis 668943 rows 21521
+v2 3 checkpoint 3 bytes 666933 genesis 656083 rows 21008
+v2 4 checkpoint 4 bytes 688535 genesis 678685 rows 21550
+dv 0 checkpoint -1 bytes 461203 genesis 461203 rows 12569
+dv 1 checkpoint 1 bytes 562339 genesis 550280 rows 15943
+dv 2 checkpoint 1 bytes 679420 genesis 667361 rows 21521
+dv 3 checkpoint 3 bytes 665551 genesis 654604 rows 21008
+dv 4 checkpoint 4 bytes 687060 genesis 677110 rows 21550
+v2-feature 5 checkpoint 5 bytes 697204 genesis 679046 rows 21550
+dv-state 5 checkpoint 4 bytes 688808 genesis 678858 rows 21172
+actual shared DV physical files and live descriptors {'dvpack/deletion_vector_00000000-0000-0000-0000-00000002fecd.bin'} 2
+dv-state 6 checkpoint 4 bytes 690630 genesis 680680 rows 20775
+actual shared DV physical files and live descriptors {'dvpack/deletion_vector_00000000-0000-0000-0000-00000002fecd.bin', 'deletion_vector_00000000-0000-0000-0000-00000002fece.bin'} 3
+actual change feed rows exact 31771
+history {'table': 'classic', 'versions': [1, 2, 3, 4], 'separate_snapshot_bytes': 2603543, 'union_bytes': 1286994, 'files': 12}
+history {'table': 'dv', 'versions': [2, 3, 4], 'separate_snapshot_bytes': 2032031, 'union_bytes': 1265697, 'files': 9}
+history {'table': 'dv-state', 'versions': [4, 5, 6], 'separate_snapshot_bytes': 2066498, 'union_bytes': 690630, 'files': 8}
+all retained exact data and relocation receipts passed 18

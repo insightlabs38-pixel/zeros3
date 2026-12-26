@@ -1,0 +1,16 @@
+=== RUN   TestBacklogNativeModelFacts1956
+=== RUN   TestBacklogNativeModelFacts1956/stories15M-q4_0.gguf
+    regression_test.go:141: file=stories15M-q4_0.gguf tensors=57 warm_cached=70 warm_decoded=0
+=== RUN   TestBacklogNativeModelFacts1956/stories15M-q8_0.gguf
+    regression_test.go:141: file=stories15M-q8_0.gguf tensors=57 warm_cached=75 warm_decoded=0
+=== RUN   TestBacklogNativeModelFacts1956/deepseek-v3-797.safetensors
+    regression_test.go:141: file=deepseek-v3-797.safetensors tensors=797 warm_cached=803 warm_decoded=0
+    regression_test.go:214: actual edited tensor=lm_head.weight decoded_windows=1 previous_cached=803 exact_old_and_new=true
+=== RUN   TestBacklogNativeModelFacts1956/deepseek-v3.1-tiny.safetensors
+    regression_test.go:141: file=deepseek-v3.1-tiny.safetensors tensors=241 warm_cached=245 warm_decoded=0
+--- PASS: TestBacklogNativeModelFacts1956 (0.82s)
+    --- PASS: TestBacklogNativeModelFacts1956/stories15M-q4_0.gguf (0.21s)
+    --- PASS: TestBacklogNativeModelFacts1956/stories15M-q8_0.gguf (0.21s)
+    --- PASS: TestBacklogNativeModelFacts1956/deepseek-v3-797.safetensors (0.18s)
+    --- PASS: TestBacklogNativeModelFacts1956/deepseek-v3.1-tiny.safetensors (0.10s)
+PASS

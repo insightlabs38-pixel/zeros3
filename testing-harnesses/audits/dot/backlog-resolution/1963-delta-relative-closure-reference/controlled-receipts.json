@@ -1,0 +1,39 @@
+[
+  {
+    "table": "v2-feature",
+    "version": 5,
+    "rows": 21550,
+    "digest": "68288e165b821df44f6415bfa103e1c0c8cde18a2f5ec0b106a9d4db9e482da2",
+    "checkpoint_mode": "controlled actual Arrow sidecar wrapper",
+    "protocol": "ProtocolVersions(min_reader_version=3, min_writer_version=7, writer_features=['v2Checkpoint'], reader_features=['v2Checkpoint'])",
+    "file_paths": [
+      "part=alpha%20space/part-00000-6f59b749-3a27-444b-8767-49877e60bc1c-c000.snappy.parquet",
+      "part=unicode-%CE%B2/part-00000-c0cd6e53-e11d-45ba-9924-2621b5c2ed72-c000.snappy.parquet",
+      "part=percent%25slash%2F/part-00000-eb3fb49f-2c55-406f-9706-4948a16a373f-c000.snappy.parquet"
+    ]
+  },
+  {
+    "table": "dv-state",
+    "version": 5,
+    "rows": 21172,
+    "digest": "46a9667a788245ea021d6e5fcaab9cd902b2a35436d71d7d5f1f5c4205daaaae",
+    "mode": "controlled physical DV verified by delta-rs",
+    "file_paths": [
+      "part=alpha%20space/part-00000-be223af1-b1e1-4c6e-a44d-51ce7f50dce8-c000.snappy.parquet",
+      "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+      "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet"
+    ]
+  },
+  {
+    "table": "dv-state",
+    "version": 6,
+    "rows": 20775,
+    "digest": "68939cb96c156369a9bff538d7d0a757ac3d3161dc336bb0237b3587880fd158",
+    "mode": "controlled physical DV verified by delta-rs",
+    "file_paths": [
+      "part=alpha%20space/part-00000-be223af1-b1e1-4c6e-a44d-51ce7f50dce8-c000.snappy.parquet",
+      "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet",
+      "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet"
+    ]
+  }
+]

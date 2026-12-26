@@ -1,0 +1,366 @@
+{
+  "snapshots": [
+    {
+      "table": "classic",
+      "version": 0,
+      "checkpoint": -1,
+      "files": 2,
+      "active": 1,
+      "closure_bytes": 463499,
+      "genesis_bytes": 463499,
+      "rows": 12569,
+      "state": "a5a858677ea850fda24a2aa5280c76035bfb523006a8090686e3476c9272f4d6",
+      "source_data_digest": "02ec12618ce9c5364ad32a2ecb199e354ba159c50aa88a9c1ce3dd09fc6a28ea",
+      "paths": [
+        "_delta_log/00000000000000000000.json",
+        "part=alpha%20space/part-00000-27729cee-9aa2-400c-bd59-9cf36eaf3e24-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "classic",
+      "version": 1,
+      "checkpoint": 1,
+      "files": 3,
+      "active": 2,
+      "closure_bytes": 565452,
+      "genesis_bytes": 553478,
+      "rows": 15943,
+      "state": "3b9a175282f853ef6f20ee50f2a07ede883d774017ca9431bc50992570ccc876",
+      "source_data_digest": "74d8a33a15f21b6f97ca883a9b83780384a782a93b5852eba0234a55664f823a",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "part=alpha%20space/part-00000-27729cee-9aa2-400c-bd59-9cf36eaf3e24-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-31b8acfe-e95f-4f72-96d4-e3d9f45d3d24-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "classic",
+      "version": 2,
+      "checkpoint": 1,
+      "files": 5,
+      "active": 3,
+      "closure_bytes": 682432,
+      "genesis_bytes": 670458,
+      "rows": 21521,
+      "state": "c5c2412a66fc9f33ea14a501175bf09318f5998c12d42fd6993b0dd95b18772b",
+      "source_data_digest": "4ea30e853152397f53d88be11ffe16cadeae8c677fcadb17c55b76b47adbef99",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "_delta_log/00000000000000000002.json",
+        "part=alpha%20space/part-00000-27729cee-9aa2-400c-bd59-9cf36eaf3e24-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-c027daf1-bfcb-4bb3-806b-b2bb22fb440e-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-31b8acfe-e95f-4f72-96d4-e3d9f45d3d24-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "classic",
+      "version": 3,
+      "checkpoint": 3,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 668342,
+      "genesis_bytes": 657676,
+      "rows": 21008,
+      "state": "d284f2b512c2963cb8b4d34af06c6652067c497d81e5a9702e084790a78d5d3c",
+      "source_data_digest": "9e687925d45b249959ec4c55158d96b87a8f051e578036b948f48251019b71df",
+      "paths": [
+        "_delta_log/00000000000000000003.checkpoint.parquet",
+        "part=alpha%20space/part-00000-27729cee-9aa2-400c-bd59-9cf36eaf3e24-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-c027daf1-bfcb-4bb3-806b-b2bb22fb440e-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-831d2bdf-541d-42ee-98cd-c64d0ce79491-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "classic",
+      "version": 4,
+      "checkpoint": 4,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 687317,
+      "genesis_bytes": 677651,
+      "rows": 21550,
+      "state": "9f042c783d144a9ba364c5d78807f3af87ca087c83392ac9618b51e789f7e6ab",
+      "source_data_digest": "68288e165b821df44f6415bfa103e1c0c8cde18a2f5ec0b106a9d4db9e482da2",
+      "paths": [
+        "_delta_log/00000000000000000004.checkpoint.parquet",
+        "part=alpha%20space/part-00000-440612f2-6dc1-4c8b-a8ae-c19d0bc86147-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-c027daf1-bfcb-4bb3-806b-b2bb22fb440e-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-831d2bdf-541d-42ee-98cd-c64d0ce79491-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2",
+      "version": 0,
+      "checkpoint": -1,
+      "files": 2,
+      "active": 1,
+      "closure_bytes": 461967,
+      "genesis_bytes": 461967,
+      "rows": 12569,
+      "state": "8b57c20b477916f8fd1373cba047b9eaabe03629fde690db5a8d1a2a89b5e966",
+      "source_data_digest": "02ec12618ce9c5364ad32a2ecb199e354ba159c50aa88a9c1ce3dd09fc6a28ea",
+      "paths": [
+        "_delta_log/00000000000000000000.json",
+        "part=alpha%20space/part-00000-96490879-2549-44cf-8fe4-2106061d7279-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2",
+      "version": 1,
+      "checkpoint": 1,
+      "files": 3,
+      "active": 2,
+      "closure_bytes": 563885,
+      "genesis_bytes": 551922,
+      "rows": 15943,
+      "state": "1ed1e2158092dbd727674a18d7b22e670feec703e1e9f9a02966863e6f3e533f",
+      "source_data_digest": "74d8a33a15f21b6f97ca883a9b83780384a782a93b5852eba0234a55664f823a",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "part=alpha%20space/part-00000-96490879-2549-44cf-8fe4-2106061d7279-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-f82d9947-0394-4acf-b778-ce8cff637ee2-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2",
+      "version": 2,
+      "checkpoint": 1,
+      "files": 5,
+      "active": 3,
+      "closure_bytes": 680906,
+      "genesis_bytes": 668943,
+      "rows": 21521,
+      "state": "bb75adf472dc755dbf6acc0dbc8e0b5652ef67ccb5c1ab71329a8f97ba5abe1d",
+      "source_data_digest": "4ea30e853152397f53d88be11ffe16cadeae8c677fcadb17c55b76b47adbef99",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "_delta_log/00000000000000000002.json",
+        "part=alpha%20space/part-00000-96490879-2549-44cf-8fe4-2106061d7279-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-eb3fb49f-2c55-406f-9706-4948a16a373f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-f82d9947-0394-4acf-b778-ce8cff637ee2-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2",
+      "version": 3,
+      "checkpoint": 3,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 666933,
+      "genesis_bytes": 656083,
+      "rows": 21008,
+      "state": "93889791c8b18bbbd002cb0491a59e1fceb6957394400beb9f1937c28ae5eb6e",
+      "source_data_digest": "9e687925d45b249959ec4c55158d96b87a8f051e578036b948f48251019b71df",
+      "paths": [
+        "_delta_log/00000000000000000003.checkpoint.parquet",
+        "part=alpha%20space/part-00000-96490879-2549-44cf-8fe4-2106061d7279-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-eb3fb49f-2c55-406f-9706-4948a16a373f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-c0cd6e53-e11d-45ba-9924-2621b5c2ed72-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2",
+      "version": 4,
+      "checkpoint": 4,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 688535,
+      "genesis_bytes": 678685,
+      "rows": 21550,
+      "state": "c1278bfc786209982ffb8e74633239227cd193c932892a77bdc90b8b8983c559",
+      "source_data_digest": "68288e165b821df44f6415bfa103e1c0c8cde18a2f5ec0b106a9d4db9e482da2",
+      "paths": [
+        "_delta_log/00000000000000000004.checkpoint.parquet",
+        "part=alpha%20space/part-00000-6f59b749-3a27-444b-8767-49877e60bc1c-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-eb3fb49f-2c55-406f-9706-4948a16a373f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-c0cd6e53-e11d-45ba-9924-2621b5c2ed72-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv",
+      "version": 0,
+      "checkpoint": -1,
+      "files": 2,
+      "active": 1,
+      "closure_bytes": 461203,
+      "genesis_bytes": 461203,
+      "rows": 12569,
+      "state": "aeef347c9d89c8aa4f5adb18924125f9ac2fba2addaa2c7015724a60269a238a",
+      "source_data_digest": "02ec12618ce9c5364ad32a2ecb199e354ba159c50aa88a9c1ce3dd09fc6a28ea",
+      "paths": [
+        "_delta_log/00000000000000000000.json",
+        "part=alpha%20space/part-00000-d571dd05-c99c-4dfd-baa6-eba5c9130beb-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv",
+      "version": 1,
+      "checkpoint": 1,
+      "files": 3,
+      "active": 2,
+      "closure_bytes": 562339,
+      "genesis_bytes": 550280,
+      "rows": 15943,
+      "state": "5a62d50cd1b3c8c9eae4630568f742a04ff42e96dd4ec165dcea558c5fa5c645",
+      "source_data_digest": "74d8a33a15f21b6f97ca883a9b83780384a782a93b5852eba0234a55664f823a",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "part=alpha%20space/part-00000-d571dd05-c99c-4dfd-baa6-eba5c9130beb-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-48157b59-6dff-4892-bc13-94224525edde-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv",
+      "version": 2,
+      "checkpoint": 1,
+      "files": 5,
+      "active": 3,
+      "closure_bytes": 679420,
+      "genesis_bytes": 667361,
+      "rows": 21521,
+      "state": "1ae77d6bfc90583b268e15ad3aa72e9269b3f68edca2c516bdd6387902a86cd5",
+      "source_data_digest": "4ea30e853152397f53d88be11ffe16cadeae8c677fcadb17c55b76b47adbef99",
+      "paths": [
+        "_delta_log/00000000000000000001.checkpoint.parquet",
+        "_delta_log/00000000000000000002.json",
+        "part=alpha%20space/part-00000-d571dd05-c99c-4dfd-baa6-eba5c9130beb-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-48157b59-6dff-4892-bc13-94224525edde-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv",
+      "version": 3,
+      "checkpoint": 3,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 665551,
+      "genesis_bytes": 654604,
+      "rows": 21008,
+      "state": "970f43d7f34030247a6b687aedf6cd5fa27b3ae5999ff74bb6c0ac8dbc7cdf20",
+      "source_data_digest": "9e687925d45b249959ec4c55158d96b87a8f051e578036b948f48251019b71df",
+      "paths": [
+        "_delta_log/00000000000000000003.checkpoint.parquet",
+        "part=alpha%20space/part-00000-d571dd05-c99c-4dfd-baa6-eba5c9130beb-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv",
+      "version": 4,
+      "checkpoint": 4,
+      "files": 4,
+      "active": 3,
+      "closure_bytes": 687060,
+      "genesis_bytes": 677110,
+      "rows": 21550,
+      "state": "29406443c39b82b29e1486e1ce7c2706bcd418c699d2942c72f17176e4dbb82c",
+      "source_data_digest": "68288e165b821df44f6415bfa103e1c0c8cde18a2f5ec0b106a9d4db9e482da2",
+      "paths": [
+        "_delta_log/00000000000000000004.checkpoint.parquet",
+        "part=alpha%20space/part-00000-be223af1-b1e1-4c6e-a44d-51ce7f50dce8-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "v2-feature",
+      "version": 5,
+      "checkpoint": 5,
+      "files": 6,
+      "active": 3,
+      "closure_bytes": 697204,
+      "genesis_bytes": 679046,
+      "rows": 21550,
+      "state": "570985a124c670c7af9f0000a5c320112578353cea3a86dc36c6206007329295",
+      "source_data_digest": "68288e165b821df44f6415bfa103e1c0c8cde18a2f5ec0b106a9d4db9e482da2",
+      "paths": [
+        "_delta_log/00000000000000000005.checkpoint.00000000-0000-0000-0000-00000002ff2f.json",
+        "_delta_log/_sidecars/00000000-0000-0000-0000-00000002fecc.parquet",
+        "_delta_log/_sidecars/00000000-0000-0000-0000-00000002fecd.parquet",
+        "part=alpha%20space/part-00000-6f59b749-3a27-444b-8767-49877e60bc1c-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-eb3fb49f-2c55-406f-9706-4948a16a373f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-c0cd6e53-e11d-45ba-9924-2621b5c2ed72-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv-state",
+      "version": 5,
+      "checkpoint": 4,
+      "files": 6,
+      "active": 3,
+      "closure_bytes": 688808,
+      "genesis_bytes": 678858,
+      "rows": 21172,
+      "state": "3d6e06e5b4199f7064fd3721361cbe5960d0a4711bd0512a4ebad1e813474005",
+      "source_data_digest": "46a9667a788245ea021d6e5fcaab9cd902b2a35436d71d7d5f1f5c4205daaaae",
+      "paths": [
+        "_delta_log/00000000000000000004.checkpoint.parquet",
+        "_delta_log/00000000000000000005.json",
+        "dvpack/deletion_vector_00000000-0000-0000-0000-00000002fecd.bin",
+        "part=alpha%20space/part-00000-be223af1-b1e1-4c6e-a44d-51ce7f50dce8-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet"
+      ]
+    },
+    {
+      "table": "dv-state",
+      "version": 6,
+      "checkpoint": 4,
+      "files": 8,
+      "active": 3,
+      "closure_bytes": 690630,
+      "genesis_bytes": 680680,
+      "rows": 20775,
+      "state": "d3a4cd55f2eec19dfb1864b9ef41b89e44f3ebca5eb54ba81fb34335b70725e3",
+      "source_data_digest": "68939cb96c156369a9bff538d7d0a757ac3d3161dc336bb0237b3587880fd158",
+      "paths": [
+        "_delta_log/00000000000000000004.checkpoint.parquet",
+        "_delta_log/00000000000000000005.json",
+        "_delta_log/00000000000000000006.json",
+        "deletion_vector_00000000-0000-0000-0000-00000002fece.bin",
+        "dvpack/deletion_vector_00000000-0000-0000-0000-00000002fecd.bin",
+        "part=alpha%20space/part-00000-be223af1-b1e1-4c6e-a44d-51ce7f50dce8-c000.snappy.parquet",
+        "part=percent%25slash%2F/part-00000-9c56abe9-63a9-4f5c-b012-9ec84528d75f-c000.snappy.parquet",
+        "part=unicode-%CE%B2/part-00000-247377d5-f356-410e-a27e-12947447d52a-c000.snappy.parquet"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "table": "classic",
+      "versions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "separate_snapshot_bytes": 2603543,
+      "union_bytes": 1286994,
+      "files": 12
+    },
+    {
+      "table": "dv",
+      "versions": [
+        2,
+        3,
+        4
+      ],
+      "separate_snapshot_bytes": 2032031,
+      "union_bytes": 1265697,
+      "files": 9
+    },
+    {
+      "table": "dv-state",
+      "versions": [
+        4,
+        5,
+        6
+      ],
+      "separate_snapshot_bytes": 2066498,
+      "union_bytes": 690630,
+      "files": 8
+    }
+  ]
+}
