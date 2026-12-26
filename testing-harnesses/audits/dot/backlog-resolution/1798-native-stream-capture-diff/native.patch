@@ -1,0 +1,246 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231708,11 +231708,12 @@
+ 
+ // captureSide is one side of a comparison, held by readers.
+ type captureSide struct {
+-	name    string
+-	members []CaptureMember
+-	entries [][]snapshotEntryV1 // by member: a snapshot's
+-	open    []bool
+-	hold    *archivePinned
++	name     string
++	members  []CaptureMember
++	entries  [][]snapshotEntryV1 // by member: a snapshot's
++	catalogs []*snapCatalog      // pinned immutable catalogs, only for diff
++	open     []bool
++	hold     *archivePinned
+ }
+ 
+ // captureSideAt opens a capture; every member must be there as recorded.
+@@ -231742,6 +231743,56 @@
+ 	return x, nil
+ }
+ 
++// captureDiffSideAt holds exact immutable members without materializing a
++// catalog descriptor just to compare it. Other capture consumers retain the
++// original materialized helper. Verify commitment after acquiring the pin.
++func (s *Store) captureDiffSideAt(series string, gen uint64) (_ *captureSide, err error) {
++	c, e := s.CaptureAt(series, gen, false)
++	if e != nil {
++		return nil, e
++	}
++	x := &captureSide{name: fmt.Sprintf("%s@%d", c.Series, c.Generation), members: c.Members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(c.Members)), catalogs: make([]*snapCatalog, len(c.Members)), open: make([]bool, len(c.Members))}
++	defer func() {
++		if err != nil {
++			x.hold.close()
++		}
++	}()
++	for i := range x.members {
++		m := &x.members[i]
++		if m.Kind == "snapshot" {
++			v := x.hold.snaps[m.ID]
++			if v == nil {
++				v = &SnapshotView{s: s, unpin: s.snapPin(m.ID)}
++				x.hold.snaps[m.ID] = v
++			}
++			cat, e := s.snapCatalogAt(m.ID)
++			if e != nil {
++				return nil, e
++			}
++			if cat != nil {
++				v.d = cat.head()
++				x.catalogs[i] = cat
++			} else {
++				d, e := s.readSnapshot(m.ID)
++				if e != nil {
++					return nil, e
++				}
++				v.d = d
++				x.entries[i] = d.Entries
++			}
++		} else {
++			root := m.root()
++			if _, e = x.hold.open(s, &root); e != nil {
++				return nil, e
++			}
++		}
++		if e = s.captureHas(m); e != nil {
++			return nil, fmt.Errorf("member %s: %w", m.Name, e)
++		}
++	}
++	return x, nil
++}
++
+ // captureSideNow opens what the store has of the members at one moment, with nothing made.
+ func (s *Store) captureSideNow(plan []CaptureMember) (_ *captureSide, err error) {
+ 	x := &captureSide{name: captureNow, members: make([]CaptureMember, len(plan)), hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(plan)), open: make([]bool, len(plan))}
+@@ -231815,6 +231866,9 @@
+ 	case "tree":
+ 		return x.hold.trees[volKey(m.ID, m.Generation)].root.Counts.Bytes
+ 	}
++	if i < len(x.catalogs) && x.catalogs[i] != nil {
++		return x.catalogs[i].bytes
++	}
+ 	for j := range x.entries[i] {
+ 		n += x.entries[i][j].Size
+ 	}
+@@ -231835,7 +231889,7 @@
+ // SERIES@N, or now. The result leads from the first to the second. At most limit changes or ranges are listed per member.
+ func (s *Store) CaptureDiff(series string, gen uint64, with string, limit int) (*CaptureDiff, error) {
+ 	defer s.beginRead()()
+-	a, err := s.captureSideAt(series, gen)
++	a, err := s.captureDiffSideAt(series, gen)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -231851,7 +231905,7 @@
+ 		if id, gen, err = captureArg(with); err != nil {
+ 			return nil, capErr("%v", err)
+ 		}
+-		b, err = s.captureSideAt(id, gen)
++		b, err = s.captureDiffSideAt(id, gen)
+ 	}
+ 	if err != nil {
+ 		return nil, err
+@@ -231936,10 +231990,22 @@
+ 			need(l)
+ 		default:
+ 			var old []snapshotEntryV1
++			var ca, cb *snapCatalog
+ 			if was != nil {
+ 				old = a.entries[i]
++				if i < len(a.catalogs) {
++					ca = a.catalogs[i]
++				}
++			}
++			if j < len(b.catalogs) {
++				cb = b.catalogs[j]
++			}
++			if ca != nil || cb != nil {
++				err = s.snapCompareCursors(ca, old, cb, b.entries[j], &x, limit, need)
++			} else {
++				err = s.snapCompare(old, b.entries[j], &x, limit, need)
+ 			}
+-			if err = s.snapCompare(old, b.entries[j], &x, limit, need); was != nil && x.Added+x.Removed+x.Changed == 0 {
++			if was != nil && x.Added+x.Removed+x.Changed == 0 {
+ 				x.Status = "equal"
+ 			} else if was == nil {
+ 				x.Added, x.Changes, x.More = 0, nil, false
+@@ -232050,6 +232116,116 @@
+ 	}
+ 	need(slices.DeleteFunc(fresh, func(c bundleChunkDesc) bool { return have[c.sha] }))
+ 	return nil
++}
++
++// snapCompareCursors compares fully checked immutable catalog or ordinary descriptor rows.
++func (s *Store) snapCompareCursors(a *snapCatalog, old []snapshotEntryV1, b *snapCatalog, now []snapshotEntryV1, x *CaptureMemberDiff, limit int, need func([]bundleChunkDesc)) error {
++	var ea, eb error
++	seq := func(c *snapCatalog, rows []snapshotEntryV1, e *error) iter.Seq2[string, snapRow] {
++		return func(yield func(string, snapRow) bool) {
++			if c != nil {
++				*e = s.snapRows(c, func(k string, r *snapRow) error {
++					if !yield(k, *r) {
++						return io.EOF
++					}
++					return nil
++				})
++				return
++			}
++			for _, r := range rows {
++				id, ok := nsParseUUID(r.ManifestUUID)
++				sum, err := decodeHexSHA256(r.ManifestSHA256)
++				if !ok || err != nil {
++					*e = errSnapshotCorrupt
++					return
++				}
++				if !yield(r.Key, snapRow{man: id, sha: sum, size: r.Size, etag: r.ETag, ctype: r.ContentType}) {
++					return
++				}
++			}
++		}
++	}
++	an, as := iter.Pull2(seq(a, old, &ea))
++	defer as()
++	bn, bs := iter.Pull2(seq(b, now, &eb))
++	defer bs()
++	ak, ar, ao := an()
++	bk, br, bo := bn()
++	h := &packHandles{}
++	defer h.close()
++	chunks := func(r snapRow) ([]bundleChunkDesc, string, error) {
++		man, e := s.readVerifiedManifestH(string(nsAppendUUID(nil, r.man[:])), r.sha, h, true)
++		if e != nil {
++			return nil, "", e
++		}
++		out := make([]bundleChunkDesc, 0, len(man.Chunks))
++		for _, c := range man.Chunks {
++			sum, e := decodeHexSHA256(c.SHA256)
++			if e != nil {
++				return nil, "", e
++			}
++			out = append(out, bundleChunkDesc{sum, uint32(c.Length)})
++		}
++		return out, man.ObjectSHA256, nil
++	}
++	have := map[[32]byte]bool{}
++	var fresh []bundleChunkDesc
++	for ao || bo {
++		order := 0
++		if !ao {
++			order = 1
++		} else if !bo {
++			order = -1
++		} else {
++			order = strings.Compare(ak, bk)
++		}
++		if order == 0 && ar.man == br.man && ar.sha == br.sha {
++			ak, ar, ao = an()
++			bk, br, bo = bn()
++			continue
++		}
++		var c CaptureChange
++		var was, is string
++		if order <= 0 {
++			l, sum, e := chunks(ar)
++			if e != nil {
++				return fmt.Errorf("%s: %w", ak, e)
++			}
++			for _, v := range l {
++				have[v.sha] = true
++			}
++			c, was = CaptureChange{Path: ak, Change: "removed", OldSize: ar.size}, sum
++			ak, ar, ao = an()
++		}
++		if order >= 0 {
++			l, sum, e := chunks(br)
++			if e != nil {
++				return fmt.Errorf("%s: %w", bk, e)
++			}
++			fresh, is = append(fresh, l...), sum
++			c.Path, c.Size = bk, br.size
++			if order > 0 {
++				c.Change = "added"
++			} else if was == is {
++				c.Change = "attributes"
++			} else {
++				c.Change = "content"
++			}
++			bk, br, bo = bn()
++		}
++		if c.Change != "attributes" {
++			x.Differ += max(c.Size, c.OldSize)
++		}
++		x.note(c, limit)
++	}
++	if ea != nil {
++		return ea
++	}
++	if eb != nil {
++		return eb
++	}
++	need(slices.DeleteFunc(fresh, func(c bundleChunkDesc) bool { return have[c.sha] }))
++	return nil
+ }
+ 
+ // ftDiffKeys returns the keys whose rows may differ between two maps, sorted.

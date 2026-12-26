@@ -1,0 +1,79 @@
+=== RUN   TestBacklogNativeStreamSnapDiff1786
+=== RUN   TestBacklogNativeStreamSnapDiff1786/4096
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=0 trial=0 stream=true ns=3872679 alloc=1181008 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=0 trial=0 stream=false ns=3660499 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=0 trial=1 stream=false ns=3616031 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=0 trial=1 stream=true ns=2166432 alloc=1180528 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=17 trial=0 stream=true ns=3345553 alloc=1181008 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=17 trial=0 stream=false ns=11168978 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=17 trial=1 stream=false ns=8511134 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=17 trial=1 stream=true ns=2721821 alloc=1180528 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=10000 trial=0 stream=true ns=5061174 alloc=1180528 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=10000 trial=0 stream=false ns=6888594 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=10000 trial=1 stream=false ns=7612738 alloc=3735952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=0 limit=10000 trial=1 stream=true ns=5701250 alloc=1180528 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=0 trial=0 stream=true ns=4906530 alloc=1202112 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=0 trial=0 stream=false ns=5910275 alloc=3755232 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=0 trial=1 stream=false ns=4066280 alloc=3755232 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=0 trial=1 stream=true ns=4020132 alloc=1202848 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=17 trial=0 stream=true ns=4589911 alloc=1204784 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=17 trial=0 stream=false ns=5488790 alloc=3757904 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=17 trial=1 stream=false ns=4483461 alloc=3757904 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=17 trial=1 stream=true ns=1951977 alloc=1204784 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=10000 trial=0 stream=true ns=3416490 alloc=1204784 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=10000 trial=0 stream=false ns=3948654 alloc=3757904 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=10000 trial=1 stream=false ns=4635400 alloc=3757904 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=16 limit=10000 trial=1 stream=true ns=2793629 alloc=1204784 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=0 trial=0 stream=true ns=6213814 alloc=1861960 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=0 trial=0 stream=false ns=8975190 alloc=4343656 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=0 trial=1 stream=false ns=8923372 alloc=4343656 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=0 trial=1 stream=true ns=9453203 alloc=1861960 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=17 trial=0 stream=true ns=6907236 alloc=1864632 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=17 trial=0 stream=false ns=5220235 alloc=4346328 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=17 trial=1 stream=false ns=15321679 alloc=4346328 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=17 trial=1 stream=true ns=4679517 alloc=1864632 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=10000 trial=0 stream=true ns=7022295 alloc=1959864 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=10000 trial=0 stream=false ns=7693750 alloc=4441560 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=10000 trial=1 stream=false ns=9101354 alloc=4441560 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=4096 edits=512 limit=10000 trial=1 stream=true ns=10101506 alloc=1959864 needs=64 changed=512
+=== RUN   TestBacklogNativeStreamSnapDiff1786/16384
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=0 trial=0 stream=true ns=18095313 alloc=4719952 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=0 trial=0 stream=false ns=22872473 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=0 trial=1 stream=false ns=17529825 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=0 trial=1 stream=true ns=14763813 alloc=4719472 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=17 trial=0 stream=true ns=18820739 alloc=4719472 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=17 trial=0 stream=false ns=22940297 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=17 trial=1 stream=false ns=23821556 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=17 trial=1 stream=true ns=13876537 alloc=4719472 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=10000 trial=0 stream=true ns=15474680 alloc=4719472 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=10000 trial=0 stream=false ns=31712079 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=10000 trial=1 stream=false ns=22167349 alloc=14942608 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=0 limit=10000 trial=1 stream=true ns=14620155 alloc=4719472 needs=0 changed=0
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=0 trial=0 stream=true ns=13292896 alloc=4741056 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=0 trial=0 stream=false ns=19837470 alloc=14961888 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=0 trial=1 stream=false ns=16210201 alloc=14961888 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=0 trial=1 stream=true ns=14328520 alloc=4742016 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=17 trial=0 stream=true ns=12284474 alloc=4743728 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=17 trial=0 stream=false ns=29652303 alloc=14964560 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=17 trial=1 stream=false ns=25496348 alloc=14964560 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=17 trial=1 stream=true ns=14252656 alloc=4743728 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=10000 trial=0 stream=true ns=15398016 alloc=4743728 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=10000 trial=0 stream=false ns=25483148 alloc=14964672 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=10000 trial=1 stream=false ns=17156332 alloc=14964560 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=16 limit=10000 trial=1 stream=true ns=14323729 alloc=4743728 needs=6 changed=16
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=0 trial=0 stream=true ns=28171583 alloc=5400904 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=0 trial=0 stream=false ns=18787018 alloc=15550312 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=0 trial=1 stream=false ns=26785178 alloc=15550312 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=0 trial=1 stream=true ns=18627693 alloc=5400904 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=17 trial=0 stream=true ns=28008522 alloc=5403576 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=17 trial=0 stream=false ns=24797653 alloc=15552984 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=17 trial=1 stream=false ns=29474125 alloc=15552984 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=17 trial=1 stream=true ns=15508263 alloc=5403576 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=10000 trial=0 stream=true ns=17886315 alloc=5498808 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=10000 trial=0 stream=false ns=25251178 alloc=15648216 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=10000 trial=1 stream=false ns=26399306 alloc=15648216 needs=64 changed=512
+    regression_test.go:195: snapStream1786 n=16384 edits=512 limit=10000 trial=1 stream=true ns=28980091 alloc=5498808 needs=64 changed=512
+--- PASS: TestBacklogNativeStreamSnapDiff1786 (6.52s)
+    --- PASS: TestBacklogNativeStreamSnapDiff1786/4096 (0.88s)
+    --- PASS: TestBacklogNativeStreamSnapDiff1786/16384 (5.63s)
+PASS
