@@ -32594,8 +32594,9 @@ type Store struct {
 	volHandles    volHandleTable
 	rootHolds     rootHolds
 	ckLayouts     ckLayouts
-	owners        owners // named holders of roots (section 16zn)
-	views         views  // read sessions (section 16zx2)
+	owners        owners    // named holders of roots (section 16zn)
+	views         views     // read sessions (section 16zx2)
+	tables        tableWork // section 16zz2
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -45724,6 +45725,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
 		srv.handleTree(w, r, rawPath, rawQuery, check)
+		return
+	}
+	if strings.HasPrefix(rawPath, zeros3TablePrefix) {
+		srv.handleTable(w, r, rawPath, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3GocachePath {
@@ -86892,6 +86897,8 @@ type syncDiscoveryResponse struct {
 	Gocache int `json:"gocache,omitempty"`
 	// TreeAPI (DF197) is the version of the operations on file trees below zeros3TreePrefix (section 16zv).
 	TreeAPI int `json:"tree_api,omitempty"`
+	// Tables (DF212) is the version of the operations on tables below zeros3TablePrefix (section 16zz2).
+	Tables int `json:"tables,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
@@ -88274,7 +88281,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
-	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
+	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
@@ -197914,6 +197921,7 @@ func (s *Store) makeRootDir(k *rootKind, id string) error {
 const (
 	hookVolumeBlocksStored = "volume-blocks-stored"
 	hookTreeApplied        = "tree-applied"    // a batch was carried out in memory, before its commit
+	hookTablePlanned       = "table-planned"   // a table's change was planned on the generation read, before its tree is opened for writing
 	hookTreeSyncReady      = "tree-sync-ready" // a client has sent all content, before the batch
 	hookVolumeRootStaged   = "volume-root-staged"
 	hookVolumeRootRenamed  = "volume-root-renamed"
@@ -248384,6 +248392,7 @@ type TransactionResult struct {
 	Bytes       int64               `json:"bytes"`                 // of the objects written
 	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
 	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
+	Tables      []TableCommit       `json:"tables,omitempty"`      // what changes of tables did, by the tables' IDs
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -248911,6 +248920,14 @@ func (q *TransactionRequest) snapshots(fn func(id string) error) error {
 
 // Transact carries out req (comment of this section).
 func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res TransactionResult, err error) {
+	if slices.ContainsFunc(req.Roots, func(r TransactionRoot) bool { return r.Table != nil }) {
+		tables, free, err := s.tableTxn(ctx, &req)
+		defer free()
+		if err != nil {
+			return res, err
+		}
+		res.Tables = tables
+	}
 	if err := req.check(); err != nil {
 		return res, err
 	}
@@ -248940,6 +248957,13 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 			return TransactionResult{}, err
 		}
 		res.Roots = req.roots.results()
+		for i := range res.Tables {
+			for _, r := range res.Roots {
+				if t := &res.Tables[i]; r.Tree == t.Table {
+					t.Generation, t.Commitment = r.Generation, r.Commitment
+				}
+			}
+		}
 		defer req.roots.end()
 	}
 	if err := ctx.Err(); err != nil {
@@ -249313,6 +249337,8 @@ func (op *operation) beginTransaction(digest [32]byte) (*operationReceipt, error
 
 func writeTransactionError(w http.ResponseWriter, err error) {
 	switch {
+	case slices.ContainsFunc([]error{errTable, errTableConflict, errNoSuchTable, errTableFile}, func(e error) bool { return errors.Is(err, e) }):
+		writeTableError(w, err)
 	case errors.Is(err, errPreconditionFailed):
 		writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", err.Error())
 	case errors.Is(err, errTransaction):
@@ -259534,6 +259560,9 @@ type TransactionRoot struct {
 	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
 	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
 
+	// Table (section 16zz2) is a change of the table that the tree is, instead of the rest. Expect may be left out.
+	Table *TableChange `json:"table,omitempty"`
+
 	// last gives Do of one root once the others are staged: what a record of them says.
 	last func(made []TransactionRooted) ([]FileTreeOp, error)
 }
@@ -259621,6 +259650,8 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("needs the UUID of a tree or of a volume")
 		case seen[rootTxnKey(k, id)]:
 			return bad("%s %s is there twice", k.name(), id)
+		case r.Table != nil:
+			return bad("a table changes in a transaction, not here")
 		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
 		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
@@ -268672,6 +268703,8 @@ func main() {
 		runSource(args)
 	case "dataset":
 		runDataset(args)
+	case "table":
+		runTable(args)
 	case "compose":
 		runCompose(args)
 	case "patch":
