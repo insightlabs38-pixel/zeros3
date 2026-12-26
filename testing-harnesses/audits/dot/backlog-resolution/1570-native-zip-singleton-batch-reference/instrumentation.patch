@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163926,6 +163926,7 @@
+ 
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
++var zipDirectSingleton1570 bool // test-only instrument
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
+ 	var rejected int
+ 	segs, err := zipParseRejectedBacking(c, &rejected)
+@@ -163986,6 +163987,15 @@
+ 				return err
+ 			}
+ 		}
++		// Test-only reference: the large singleton has no order/concurrency
++		// benefit from staging a second copy of the archive output.
++		if zipDirectSingleton1570 && hi-lo == 1 && segs[lo].kind == zipSegStored && segs[lo].plainLen > zipAheadBytes {
++			if err := clip(c, lo, w); err != nil {
++				return err
++			}
++			lo = hi
++			continue
++		}
+ 		// each entry leaves as soon as those before it have
+ 		type entry struct {
+ 			buf  bytes.Buffer
