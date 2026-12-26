@@ -1,0 +1,44 @@
+go: downloading github.com/parquet-go/parquet-go v0.34.1
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/parquet-go/bitpack v1.1.1
+go: downloading github.com/parquet-go/jsonlite v1.5.7
+go: downloading github.com/pierrec/lz4/v4 v4.1.33
+go: downloading github.com/twpayne/go-geom v1.6.1
+go: downloading golang.org/x/sys v0.48.0
+go: downloading google.golang.org/protobuf v1.36.12
+go: downloading github.com/hexops/gotextdiff v1.0.3
+go: downloading github.com/klauspost/compress v1.20.5
+go: downloading github.com/andybalholm/brotli v1.3.0
+go: downloading github.com/alecthomas/assert/v2 v2.10.0
+go: downloading github.com/DATA-DOG/go-sqlmock v1.5.2
+go: downloading github.com/google/go-cmp v0.7.0
+go: downloading github.com/xyproto/randomstring v1.0.5
+go: downloading github.com/alecthomas/repr v0.4.0
+go: downloading github.com/pierrec/lz4/v4 v4.1.35
+go: downloading github.com/klauspost/compress v1.21.0
+panic: delta is an invalid parquet tag: text *string [delta]
+
+goroutine 1 [running]:
+github.com/parquet-go/parquet-go.throwInvalidTag(...)
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:648
+github.com/parquet-go/parquet-go.makeNodeOf.func6({0xef9802, 0x5}, {0x98a01e, 0x2})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:1074 +0x3134
+github.com/parquet-go/parquet-go.forEachTagOption({0x2b19a3f433d0?, 0x0?, 0x0?}, 0x2b19a3f43308)
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:1436 +0x94
+github.com/parquet-go/parquet-go.makeNodeOf({0x2b19a3f43578, 0x1, 0x2}, {0xf875c0, 0xeb3d00}, {0xef97f4, 0x4}, {{0xef97f4, 0x13}, {0x0, ...}, ...}, ...)
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:1013 +0x5df
+github.com/parquet-go/parquet-go.structNodeOf({0x0, 0x0, 0x0}, {0xf875c0, 0xf38e48}, {0x0, 0x0, 0x0})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:505 +0x45e
+github.com/parquet-go/parquet-go.nodeOf({0x0, 0x0, 0x0}, {0xf875c0, 0xf38e48}, {{0x0, 0x0}, {0x0, 0x0}, {0x0, ...}, ...}, ...)
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:779 +0x10c5
+github.com/parquet-go/parquet-go.schemaOf({0xf875c0, 0xf38e48}, {0x0, 0x0, 0x0})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/schema.go:218 +0x145
+github.com/parquet-go/parquet-go.NewGenericWriter[...]({0xf7b620, 0x2b19a3e6c078}, {0x2b19a3f43a48, 0x4ceb3e?, 0x2b19a5049d40?})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/writer.go:115 +0x25c
+github.com/parquet-go/parquet-go.Write[...]({0xf7b620, 0x2b19a3e6c078}, {0x2b19a4f44000, 0x2ee0, 0x2ee0}, {0x2b19a3ee4180, 0x2b19a3f43e90?, 0x4?})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/parquet.go:75 +0x87
+github.com/parquet-go/parquet-go.WriteFile[...]({0x2b19a5049d40, 0x2b19a3f43d18?}, {0x2b19a4f44000?, 0x2ee0, 0x2ee0}, {0x2b19a3ee4180, 0x4, 0x6})
+	/workspace/scratch/59970b1bf780/zs-producer-1924-modcache/mod/github.com/parquet-go/parquet-go@v0.34.1/parquet.go:92 +0x105
+main.main()
+	/tmp/zs-resume/studies/1924/producer/main.go:5 +0xa25
+exit status 2

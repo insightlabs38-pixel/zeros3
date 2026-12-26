@@ -1,0 +1,1 @@
+Initial focused compilation/vet rejected a controlled test string formatting expression using %q with int. Fix fixture-only formatting to quote its decimal string (same intent, independently controlled metadata value). Preserve actual initial build failure; same native patch, all byte/compatibility/deep checks unchanged, separate out-format retry.
