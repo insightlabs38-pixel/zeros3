@@ -1,0 +1,65 @@
+=== RUN   TestBacklogNativeBrotliSparseWorkspace1868
+    regression_test.go:156: case=source32 q=5 raw=32768 packed=11403 sparse=false grown=0 positionSlots=262144 wireSHA=d5cf380055d21f1fcfa72571a0d203b42b4044c4df1f3fd6aefb9cfd614c6b6f
+    regression_test.go:156: case=source32 q=8 raw=32768 packed=11352 sparse=true grown=1610 positionSlots=158872 wireSHA=d2aa9a9cce5ae87c3b2e8a475aada2500ff22d280853ebb75e2d2862c2b11584
+    regression_test.go:156: case=source32 q=9 raw=32768 packed=11336 sparse=true grown=1610 positionSlots=159640 wireSHA=8af2d3eaeab681a8b8b79f544b07459391a11d7d00dc370af26d04010800628c
+    regression_test.go:156: case=tar32 q=5 raw=32768 packed=9375 sparse=false grown=0 positionSlots=262144 wireSHA=22e904e16847a6cb7bb45b6f7005a2275e9118e3abf984cb99c7a8d8bcc7f148
+    regression_test.go:156: case=tar32 q=8 raw=32768 packed=9297 sparse=true grown=1360 positionSlots=157992 wireSHA=71ddaba8826a2660d599347f7ef42e72e10e6505aa9a5c6707533084ce7687f7
+    regression_test.go:156: case=tar32 q=9 raw=32768 packed=9280 sparse=true grown=1360 positionSlots=160680 wireSHA=ebdc4f77bed54b1c8ca4ee03566c544bf00b2a6cba34eac1a5bc4269d3ff2e65
+    regression_test.go:156: case=gzip32 q=5 raw=32768 packed=32772 sparse=false grown=0 positionSlots=262144 wireSHA=4d047f8b549a1dffdc85d9076a80a82f670fac141a141bfd5ec620f34420860d
+    regression_test.go:156: case=gzip32 q=8 raw=32768 packed=32772 sparse=true grown=1 positionSlots=131080 wireSHA=4d047f8b549a1dffdc85d9076a80a82f670fac141a141bfd5ec620f34420860d
+    regression_test.go:156: case=gzip32 q=9 raw=32768 packed=32772 sparse=true grown=2 positionSlots=131088 wireSHA=4d047f8b549a1dffdc85d9076a80a82f670fac141a141bfd5ec620f34420860d
+    regression_test.go:156: case=repeat32 q=5 raw=32768 packed=1639 sparse=false grown=0 positionSlots=262144 wireSHA=46cd7c21ddfa83034ae260aadaba996863d01206f063b7583d020614f1fd33c6
+    regression_test.go:156: case=repeat32 q=8 raw=32768 packed=1640 sparse=true grown=2035 positionSlots=160584 wireSHA=c8dda7a2e2b94209178e9bf74fee820936d516dc1f8f3d0dc44a75c1ada2ec1e
+    regression_test.go:156: case=repeat32 q=9 raw=32768 packed=1640 sparse=true grown=2035 positionSlots=161736 wireSHA=53237750d4986beb02b8877d31852fbd5a37eb9e4512f3135e517586c82875c1
+    regression_test.go:156: case=source64 q=5 raw=65536 packed=21234 sparse=false grown=0 positionSlots=262144 wireSHA=5045a4ee827a4063dbbb7a6f1270974d7d3f2f62769a04578ba7f4ed3a8542ad
+    regression_test.go:156: case=source64 q=8 raw=65536 packed=20958 sparse=true grown=2996 positionSlots=192600 wireSHA=05bb626cf4b4b3ef777db9b008814931a5e2974de273b3475ba168fd6f231852
+    regression_test.go:156: case=source64 q=9 raw=65536 packed=20919 sparse=true grown=2996 positionSlots=197336 wireSHA=5a63d36dafa4ef68addf65a1657c9c17d2155ecd9e20579be7de14914a4378eb
+    regression_test.go:156: case=source128 q=5 raw=131072 packed=42668 sparse=false grown=0 positionSlots=262144 wireSHA=7a67a668356f3e95b4c9fad0611f852d2ee353d1fa57efde29e86aee745dd082
+    regression_test.go:156: case=source128 q=8 raw=131072 packed=42027 sparse=false grown=0 positionSlots=4194304 wireSHA=42db074005334cc0c936192e5f392f75096d9520b99a75d0b0c7845a336be3e5
+    regression_test.go:156: case=source128 q=9 raw=131072 packed=41934 sparse=false grown=0 positionSlots=8388608 wireSHA=08fe01c3963039ccc8f1db7f3591f35572a0e79efb934dae49a1d31bfc838f31
+    regression_test.go:222: shape=mixed stock=true pair=0 streams=15 wall=88.123866ms alloc=263370360 heapAllocDelta=816704
+    regression_test.go:222: shape=mixed stock=false pair=0 streams=15 wall=67.154267ms alloc=11153448 heapAllocDelta=11153448
+    regression_test.go:222: shape=mixed stock=false pair=1 streams=15 wall=50.412017ms alloc=12236192 heapAllocDelta=2666272
+    regression_test.go:222: shape=mixed stock=true pair=1 streams=15 wall=84.154209ms alloc=263370296 heapAllocDelta=33847032
+    regression_test.go:222: shape=mixed stock=true pair=2 streams=15 wall=73.654765ms alloc=263370032 heapAllocDelta=816904
+    regression_test.go:222: shape=mixed stock=false pair=2 streams=15 wall=45.692799ms alloc=11153448 heapAllocDelta=11153448
+    regression_test.go:222: shape=warm-q9 stock=true pair=0 streams=8 wall=34.119828ms alloc=37150080 heapAllocDelta=35477680
+    regression_test.go:222: shape=warm-q9 stock=false pair=0 streams=8 wall=33.798939ms alloc=6818504 heapAllocDelta=6818504
+    regression_test.go:222: shape=warm-q9 stock=false pair=1 streams=8 wall=29.50663ms alloc=6819032 heapAllocDelta=2737032
+    regression_test.go:222: shape=warm-q9 stock=true pair=1 streams=8 wall=35.503879ms alloc=37150080 heapAllocDelta=36559344
+    regression_test.go:222: shape=warm-q9 stock=true pair=2 streams=8 wall=43.655351ms alloc=37150080 heapAllocDelta=3529216
+    regression_test.go:222: shape=warm-q9 stock=false pair=2 streams=8 wall=35.537429ms alloc=6818504 heapAllocDelta=6818504
+    regression_test.go:222: shape=wide stock=true pair=0 streams=3 wall=57.477355ms alloc=56907952 heapAllocDelta=34582544
+    regression_test.go:222: shape=wide stock=false pair=0 streams=3 wall=61.260054ms alloc=56907408 heapAllocDelta=1552416
+    regression_test.go:222: shape=wide stock=false pair=1 streams=3 wall=47.924019ms alloc=56907408 heapAllocDelta=1552416
+    regression_test.go:222: shape=wide stock=true pair=1 streams=3 wall=48.278751ms alloc=56907408 heapAllocDelta=1552416
+    regression_test.go:222: shape=wide stock=true pair=2 streams=3 wall=48.212961ms alloc=56907408 heapAllocDelta=1552416
+    regression_test.go:222: shape=wide stock=false pair=2 streams=3 wall=43.395508ms alloc=56907408 heapAllocDelta=1552416
+    regression_test.go:222: shape=concurrent stock=true pair=0 streams=15 wall=76.098236ms alloc=263372696 heapAllocDelta=69140984
+    regression_test.go:222: shape=concurrent stock=false pair=0 streams=15 wall=28.934436ms alloc=12827208 heapAllocDelta=12827208
+    regression_test.go:222: shape=concurrent stock=false pair=1 streams=15 wall=27.132069ms alloc=13417784 heapAllocDelta=5206840
+    regression_test.go:222: shape=concurrent stock=true pair=1 streams=15 wall=40.797875ms alloc=229750584 heapAllocDelta=103850776
+    regression_test.go:222: shape=concurrent stock=true pair=2 streams=15 wall=45.940603ms alloc=263370792 heapAllocDelta=19210392
+    regression_test.go:222: shape=concurrent stock=false pair=2 streams=15 wall=25.626698ms alloc=13416424 heapAllocDelta=13416424
+    regression_test.go:287: heldLive stock=true streams=4 tableBytes=100925440 heapAllocDelta=98445960
+    regression_test.go:287: heldLive stock=false streams=4 tableBytes=2810880 heapAllocDelta=5168216
+    regression_test.go:334: derive=source32 q=8 stock=true pair=0 wall=9.142179ms alloc=21036776 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=source32 q=8 stock=false pair=0 wall=6.194848ms alloc=5114816 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=source32 q=8 stock=false pair=1 wall=12.962355ms alloc=5115080 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=source32 q=8 stock=true pair=1 wall=847.94541ms alloc=21036776 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=source32 q=8 stock=true pair=2 wall=38.044996ms alloc=21036512 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=source32 q=8 stock=false pair=2 wall=6.587169ms alloc=5114816 exactRecipeSHA=667c50bce17c5e287b41f54d7bbd10a4ac0d93205e237240522b3530f8f44f53
+    regression_test.go:334: derive=tar32 q=9 stock=true pair=0 wall=29.621627ms alloc=54630288 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=tar32 q=9 stock=false pair=0 wall=11.331867ms alloc=5755848 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=tar32 q=9 stock=false pair=1 wall=18.983625ms alloc=5756112 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=tar32 q=9 stock=true pair=1 wall=21.75782ms alloc=54630552 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=tar32 q=9 stock=true pair=2 wall=20.141965ms alloc=54630024 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=tar32 q=9 stock=false pair=2 wall=12.192491ms alloc=5755848 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=true pair=0 wall=10.070091ms alloc=54137464 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=false pair=0 wall=5.226374ms alloc=5751360 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=false pair=1 wall=12.516431ms alloc=5751624 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=true pair=1 wall=14.404677ms alloc=54137728 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=true pair=2 wall=22.477642ms alloc=54137200 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+    regression_test.go:334: derive=repeat32 q=9 stock=false pair=2 wall=4.774662ms alloc=5751360 exactRecipeSHA=21c6ae2e43b3f39db175cdbd82eda740a91e3a74f8ce975d5d587e3abab180a0
+--- PASS: TestBacklogNativeBrotliSparseWorkspace1868 (2.89s)
+PASS

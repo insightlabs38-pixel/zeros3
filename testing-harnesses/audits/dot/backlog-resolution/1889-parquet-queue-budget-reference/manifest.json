@@ -1,0 +1,42 @@
+[
+  {
+    "name": "lz4-small",
+    "codec": "lz4",
+    "page": 4096,
+    "bytes": 393855,
+    "rows": 16000,
+    "sha256": "19dc3141a83d1dcd6710660657ddf41315c9bf80456ef8568f0e12d6097a8ee1",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "lz4-wide",
+    "codec": "lz4",
+    "page": 65536,
+    "bytes": 338339,
+    "rows": 16000,
+    "sha256": "8b787e5b00847c3497a99b69db8d7a28a91209ccf2f55ad736592b7e3c7ebc04",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "brotli-small",
+    "codec": "brotli",
+    "page": 8192,
+    "bytes": 219340,
+    "rows": 16000,
+    "sha256": "ccd0a3919da0138d1ee83f6d880d0efe1a15d0669384ea54bbe5710b63cf4490",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "lz4-1m",
+    "codec": "lz4",
+    "page": 1048576,
+    "bytes": 2024971,
+    "rows": 90000,
+    "sha256": "5c37ed2aeaf2ea4eaa0071f9c67f65c9d7efe0f525e6d11caf2d83de8c4f8988",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "pyarrow": "25.0.1"
+  }
+]

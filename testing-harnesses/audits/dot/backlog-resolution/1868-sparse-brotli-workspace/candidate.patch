@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "e0b7fb165beb617e34345594df47718481619c4d6df6b6ac83d5c8513fa58390"
+ 
+ // END rgProducerSource
+ 
+@@ -184264,7 +184264,10 @@
+ 		}
+ 	}
+ 	if e.h == nil {
+-		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
++		// For a small terminal first block, the dense q8/q9 workspace greatly
++		// exceeds the number of touched history slots. Sparse rows retain the
++		// very same circular counters and positions.
++		e.h = hcBrotliz3_newHasherStorage(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load(), isLast && bytes <= 64<<10 && e.quality >= 8)
+ 	}
+ 	// InitOrStitchToPreviousBlock
+ 	if bytes >= e.h.typeLen()-1 && pos >= 3 {
+@@ -185253,11 +185256,15 @@
+ 	dictMatches uint64
+ 	dict        *hcBrotliz3_encDict
+ 	t           *hcBrotliz3_hashTables
++	sparse      *hcBrotliz3_sparseTable
+ 	mask        int  // ring-buffer mask: positions are absolute, bytes are read at pos&mask
+ 	legacy      bool // libbrotli <= 1.1.0: a probe that would leave the ring skips the candidate instead of ending the search
+ }
+ 
+ func hcBrotliz3_newHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict) *hcBrotliz3_hasher {
++	return hcBrotliz3_newHasherStorage(quality, lgwin, sizeHint, mask, legacy, dict, false)
++}
++func hcBrotliz3_newHasherStorage(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict, sparse bool) *hcBrotliz3_hasher {
+ 	h := &hcBrotliz3_hasher{dict: dict, blockBits: uint(quality - 1), mask: mask, legacy: legacy}
+ 	bucketBits := uint(15)
+ 	if sizeHint >= 1<<20 && lgwin >= 19 {
+@@ -185276,6 +185283,16 @@
+ 	default:
+ 		h.nLast = 16
+ 	}
++	if sparse {
++		if t, ok := hcBrotliz3_sparsePool.Get().(*hcBrotliz3_sparseTable); ok && len(t.num) == 1<<bucketBits {
++			h.sparse = t
++			clear(t.num)
++		} else {
++			h.sparse = &hcBrotliz3_sparseTable{num: make([]uint16, 1<<bucketBits), small: make([]uint32, 4<<bucketBits)}
++		}
++		h.num = h.sparse.num
++		return h
++	}
+ 	// Bucket contents are only read below their counters, so recycled tables need just the
+ 	// counters cleared (the reference does not initialise the buckets either).
+ 	if t, ok := hcBrotliz3_hasherPool.Get().(*hcBrotliz3_hashTables); ok && len(t.num) == 1<<bucketBits && len(t.buckets) == (1<<bucketBits)<<h.blockBits {
+@@ -185297,7 +185314,46 @@
+ 
+ var hcBrotliz3_hasherPool sync.Pool
+ 
++// Four inline slots per key; uncommon wider rows grow geometrically to the
++// existing fixed ring capacity. Nothing is shared between live streams.
++type hcBrotliz3_sparseTable struct {
++	num   []uint16
++	small []uint32
++	grown map[uint32][]uint32
++}
++
++var hcBrotliz3_sparsePool sync.Pool
++
++func (h *hcBrotliz3_hasher) row(key uint32) []uint32 {
++	if h.sparse == nil {
++		return h.buckets[key<<h.blockBits : (key+1)<<h.blockBits]
++	}
++	if row := h.sparse.grown[key]; row != nil {
++		return row
++	}
++	return h.sparse.small[key*4 : key*4+4]
++}
++
++func (h *hcBrotliz3_hasher) setSlot(key, index, value uint32, row []uint32) {
++	if index >= uint32(len(row)) {
++		n := min(h.blockSize, max(index+1, uint32(len(row))*2))
++		next := make([]uint32, n)
++		copy(next, row)
++		if h.sparse.grown == nil {
++			h.sparse.grown = make(map[uint32][]uint32)
++		}
++		h.sparse.grown[key] = next
++		row = next
++	}
++	row[index] = value
++}
++
+ func (h *hcBrotliz3_hasher) release() {
++	if h.sparse != nil {
++		h.sparse.grown = nil
++		hcBrotliz3_sparsePool.Put(h.sparse)
++		h.sparse, h.num = nil, nil
++	}
+ 	if h.t != nil {
+ 		hcBrotliz3_hasherPool.Put(h.t)
+ 		h.t, h.num, h.buckets = nil, nil, nil
+@@ -185321,9 +185377,13 @@
+ 
+ func (h *hcBrotliz3_hasher) store(data []byte, ix int) {
+ 	key := h.key(data, ix)
+-	off := uint32(h.num[key])&h.blockMask + key<<h.blockBits
++	index := uint32(h.num[key]) & h.blockMask
++	if h.sparse != nil {
++		h.setSlot(key, index, uint32(ix), h.row(key))
++	} else {
++		h.buckets[index+key<<h.blockBits] = uint32(ix)
++	}
+ 	h.num[key]++
+-	h.buckets[off] = uint32(ix)
+ }
+ 
+ func hcBrotliz3_matchLen(data []byte, a, b int, limit int) int {
+@@ -185361,7 +185421,7 @@
+ 	minScore, bestScore, bestLen := out.score, out.score, out.len
+ 	key := h.key(data, cur)
+ 	cm := cur & h.mask
+-	bucket := h.buckets[key<<h.blockBits : (key+1)<<h.blockBits]
++	bucket := h.row(key)
+ 	out.len, out.lenCodeDelta = 0, 0
+ 	for i := 0; i < h.nLast; i++ {
+ 		backward := uint64(int64(dc[i])) // size_t conversion of an int
+@@ -185450,7 +185510,7 @@
+ 			}
+ 		}
+ 	}
+-	bucket[uint32(h.num[key])&h.blockMask] = uint32(cur)
++	h.setSlot(key, uint32(h.num[key])&h.blockMask, uint32(cur), bucket)
+ 	h.num[key]++
+ 	if minScore == out.score {
+ 		h.searchStaticDictionary(data, cur, maxLength, dictDistance, maxDistance, out)
