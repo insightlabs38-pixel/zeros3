@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCaptureVolumeNoteDiff1787
+    regression_test.go:56: noteDiff1787 from=1 to=2 limit=0 equal=true status=equal needs=0 bytes=0
+    regression_test.go:56: noteDiff1787 from=2 to=1 limit=0 equal=true status=equal needs=0 bytes=0
+    regression_test.go:56: noteDiff1787 from=1 to=2 limit=8 equal=true status=equal needs=0 bytes=0
+    regression_test.go:56: noteDiff1787 from=2 to=1 limit=8 equal=true status=equal needs=0 bytes=0
+    regression_test.go:67: noteDiff1787 stock revert dry equality=true roots=1
+    regression_test.go:83: native note-only diff reports equal while actual revert changes note; no data bytes changed
+--- PASS: TestBacklogNativeCaptureVolumeNoteDiff1787 (0.02s)
+PASS

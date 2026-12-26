@@ -1,0 +1,2 @@
+# Native CaptureDiff note-only equality defect reproduced
+Exact DF207 owner actual two captured volume generations with equal full bytes/size and distinct explicit JSON note/commitment. Both directions, limits0/8, stock reported equal/status equal/0 needs/0 differing bytes while native actual revert dry-run reported equal and one root replacement; actual revert restored original note and native deep passed. Thus byte-range accounting is correct, equality classification is wrong. 1788 exact #362 lineage candidate queued (separate NoteChanged, zero fabricated byte ranges).
