@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeViewVolumeProof1705
+=== RUN   TestBacklogNativeViewVolumeProof1705/clustered-edits
+    regression_test.go:289: expected actual multiple runs, got 2
+=== RUN   TestBacklogNativeViewVolumeProof1705/scattered-edits
+    regression_test.go:364: view1705 gen=7 runs=5 tree=160 pattern=clustered requested=98304 map=15045 chunks=69632 proof=85427 per_range_sum=1898577 entries=9 gather_ns=4537573 verify_ns=186281
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=clustered region_blocks=0 summary_bytes=19 incumbent_map=15045 reduced_map=12103 incumbent_proof=85427 reduced_plus_summary=82360
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=clustered region_blocks=16 summary_bytes=348 incumbent_map=15045 reduced_map=12103 incumbent_proof=85427 reduced_plus_summary=82689
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=clustered region_blocks=256 summary_bytes=93 incumbent_map=15045 reduced_map=12103 incumbent_proof=85427 reduced_plus_summary=82434
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=clustered region_blocks=4096 summary_bytes=14 incumbent_map=15045 reduced_map=15045 incumbent_proof=85427 reduced_plus_summary=85441
+    regression_test.go:364: view1705 gen=7 runs=5 tree=160 pattern=fragmented requested=98304 map=15045 chunks=991232 proof=1007855 per_range_sum=1369484 entries=32 gather_ns=17503541 verify_ns=1454337
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=fragmented region_blocks=0 summary_bytes=19 incumbent_map=15045 reduced_map=14998 incumbent_proof=1007855 reduced_plus_summary=1007791
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=fragmented region_blocks=16 summary_bytes=348 incumbent_map=15045 reduced_map=14998 incumbent_proof=1007855 reduced_plus_summary=1008120
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=fragmented region_blocks=256 summary_bytes=93 incumbent_map=15045 reduced_map=14998 incumbent_proof=1007855 reduced_plus_summary=1007865
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=fragmented region_blocks=4096 summary_bytes=14 incumbent_map=15045 reduced_map=15045 incumbent_proof=1007855 reduced_plus_summary=1007869
+    regression_test.go:364: view1705 gen=7 runs=5 tree=160 pattern=holes requested=98304 map=15045 chunks=4096 proof=19855 per_range_sum=378025 entries=8 gather_ns=4394497 verify_ns=118409
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=holes region_blocks=0 summary_bytes=19 incumbent_map=15045 reduced_map=14998 incumbent_proof=19855 reduced_plus_summary=19791
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=holes region_blocks=16 summary_bytes=348 incumbent_map=15045 reduced_map=14849 incumbent_proof=19855 reduced_plus_summary=19935
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=holes region_blocks=256 summary_bytes=93 incumbent_map=15045 reduced_map=14998 incumbent_proof=19855 reduced_plus_summary=19865
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=holes region_blocks=4096 summary_bytes=14 incumbent_map=15045 reduced_map=15045 incumbent_proof=19855 reduced_plus_summary=19869
+    regression_test.go:364: view1705 gen=7 runs=5 tree=160 pattern=wide requested=3145728 map=15045 chunks=1691648 proof=1710071 per_range_sum=2084096 entries=82 gather_ns=27997055 verify_ns=7388304
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=wide region_blocks=0 summary_bytes=19 incumbent_map=15045 reduced_map=14998 incumbent_proof=1710071 reduced_plus_summary=1710007
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=wide region_blocks=16 summary_bytes=348 incumbent_map=15045 reduced_map=14998 incumbent_proof=1710071 reduced_plus_summary=1710336
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=wide region_blocks=256 summary_bytes=93 incumbent_map=15045 reduced_map=14998 incumbent_proof=1710071 reduced_plus_summary=1710081
+    regression_test.go:415: overlay1705 mode=scattered-edits runs=5 pattern=wide region_blocks=4096 summary_bytes=14 incumbent_map=15045 reduced_map=15045 incumbent_proof=1710071 reduced_plus_summary=1710085
+--- FAIL: TestBacklogNativeViewVolumeProof1705 (0.22s)
+    --- FAIL: TestBacklogNativeViewVolumeProof1705/clustered-edits (0.03s)
+    --- PASS: TestBacklogNativeViewVolumeProof1705/scattered-edits (0.19s)
+FAIL
