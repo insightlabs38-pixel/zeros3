@@ -190,6 +190,12 @@ func TestDF206Life(t *testing.T) {
 	if res.Sent != 0 || res.Resumed != 2 || res.Uploaded != 0 {
 		t.Fatalf("again: %+v", res)
 	}
+	mustOK(t, os.WriteFile(filepath.Join(dir, "new/deep"), []byte("m"), 0o644))
+	res, err = stagePut(l.cfg, id, dir, "s3://app/site", true)
+	mustOK(t, err)
+	if res.Sent != 1 || res.Resumed != 1 {
+		t.Fatalf("another content of the same size: %+v", res)
+	}
 	// An S3 client's multipart upload.
 	bucket := stagePrefix + id
 	up, err := l.s.CreateMultipartUpload(bucket, "other/multi", "x/y", nil)
@@ -209,8 +215,10 @@ func TestDF206Life(t *testing.T) {
 	df206Same(t, "checked", l.s, want)
 	l.refused(StageRequest{Op: "commit", Stage: id, Prepared: strings.Repeat("0", 64)}, "not what was checked")
 	df206Same(t, "refused", l.s, want)
+	_, err = l.s.CreateMultipartUpload(bucket, "other/unfinished", "", nil)
+	mustOK(t, err)
 	done := l.do(StageRequest{Op: "commit", Stage: id, Prepared: r.Prepared})
-	want = map[string]string{"app/site/big": next, "app/site/a": "a1", "app/site/new/deep": "n", "app/elsewhere": "e", "other/multi": big}
+	want = map[string]string{"app/site/big": next, "app/site/a": "a1", "app/site/new/deep": "m", "app/elsewhere": "e", "other/multi": big}
 	if done.State != stageCommitted || done.Commit.Written != 3 || done.Commit.Removed != 2 || done.Commit.Bytes != int64(len(next)+len(big)+1) || done.Objects != 0 || done.Superseded != 0 {
 		t.Fatalf("%+v %+v", done, done.Commit)
 	}
@@ -251,6 +259,7 @@ type df206Stage struct {
 	base  map[string]string
 	born  map[string]int // the version of every base name
 	put   map[string]string
+	kept  map[string]int // of put, those that are a version the base had: they come back as that version
 	gone  map[string]bool
 	whole bool
 	stale bool
@@ -258,19 +267,26 @@ type df206Stage struct {
 
 // TestDF206Model runs stages against each other and against writers beside them.
 func TestDF206Model(t *testing.T) {
+	commits, conflicts := 0, 0
 	for seed := range uint64(6) {
-		t.Run(fmt.Sprint(seed), func(t *testing.T) { df206Random(t, seed) })
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			a, b := df206Random(t, seed)
+			commits, conflicts = commits+a, conflicts+b
+		})
+	}
+	if commits < 60 || conflicts < 20 {
+		t.Fatalf("%d commits and %d conflicts show little", commits, conflicts)
 	}
 }
 
-func df206Random(t *testing.T, seed uint64) {
+func df206Random(t *testing.T, seed uint64) (commits, conflicts int) {
 	if seed%2 == 0 { // the bases are catalogs, read by the names asked for
 		df191Set(t, &snapCatMin, 1)
 	}
 	rng := rand.New(rand.NewPCG(206, seed))
 	l := newDF206Lab(t, "b", "c")
 	live, version, clock := map[string]string{}, map[string]int{}, 0
-	stages := map[string]*df206Stage{}
+	stages, order := map[string]*df206Stage{}, []string{} // order: as they were made, since IDs are random
 	name := func(scope string) string { return scope + fmt.Sprint("k", rng.IntN(12)) }
 	set := func(k, v string) { clock++; live[k], version[k] = v, clock }
 	del := func(k string) {
@@ -289,11 +305,11 @@ func df206Random(t *testing.T, seed uint64) {
 		}
 	}
 	scopes := []string{"b/p/", "b/q/", "c/"}
-	commits, conflicts := 0, 0
 	for step := range 220 {
 		var id string
 		if len(stages) > 0 {
-			id = slices.Sorted(maps.Keys(stages))[rng.IntN(len(stages))]
+			order = slices.DeleteFunc(order, func(id string) bool { return stages[id] == nil })
+			id = order[rng.IntN(len(order))]
 		}
 		g := stages[id]
 		switch op := rng.IntN(20); {
@@ -309,14 +325,16 @@ func df206Random(t *testing.T, seed uint64) {
 				set(k, v)
 			}
 		case op < 6 && len(stages) < 4 || g == nil:
-			g = &df206Stage{scope: scopes[rng.IntN(3)], put: map[string]string{}, gone: map[string]bool{}}
+			g = &df206Stage{scope: scopes[rng.IntN(3)], put: map[string]string{}, kept: map[string]int{}, gone: map[string]bool{}}
 			take(g)
-			stages[l.create("s3://"+g.scope)] = g
+			id = l.create("s3://" + g.scope)
+			stages[id], order = g, append(order, id)
 		case op < 9: // S3 puts
 			k := name(g.scope)
 			v := fmt.Sprint("staged ", step)
 			l.put(stagePrefix+id, k, v)
 			g.put[k] = v
+			delete(g.kept, k)
 		case op < 11:
 			var q StageRequest
 			q.Op, q.Stage = "edit", id
@@ -351,7 +369,7 @@ func df206Random(t *testing.T, seed uint64) {
 					files[k] = v
 				}
 			}
-			_, err := stagePut(l.cfg, id, df206Tree(t, files), "s3://"+g.scope, mirror)
+			_, err := stagePut(l.cfg, id, df206Tree(t, files), "s3://"+strings.TrimSuffix(g.scope, "/"), mirror)
 			mustOK(t, err)
 			if mirror {
 				g.whole, g.stale = true, false
@@ -364,15 +382,18 @@ func df206Random(t *testing.T, seed uint64) {
 				}
 			}
 			for k, v := range files {
-				if g.base[g.scope+k] != v || !mirror {
-					g.put[g.scope+k] = v
+				k = g.scope + k
+				if delete(g.kept, k); g.base[k] == v {
+					g.kept[k] = g.born[k]
+				}
+				if g.base[k] != v || !mirror {
+					g.put[k] = v
 				}
 			}
 		case op < 14:
 			l.do(StageRequest{Op: "rebase", Stage: id})
 			take(g)
 			g.stale = g.whole
-			// What the new base does not have is still to be deleted: it is no change then.
 		case op < 15:
 			d := l.do(StageRequest{Op: "discard", Stage: id})
 			if d.Dropped.Snapshots != 1 {
@@ -429,7 +450,9 @@ func df206Random(t *testing.T, seed uint64) {
 					}
 				}
 				for k, v := range g.put {
-					if live[k] != v { // or it is the base's own version
+					if at, ok := g.kept[k]; ok {
+						live[k], version[k] = v, at
+					} else {
 						set(k, v)
 					}
 				}
@@ -444,14 +467,12 @@ func df206Random(t *testing.T, seed uint64) {
 		}
 	}
 	df206Same(t, "at the end", l.s, live)
-	if commits < 3 || conflicts < 3 {
-		t.Fatalf("%d commits and %d conflicts show little", commits, conflicts)
-	}
 	for id := range stages {
 		l.do(StageRequest{Op: "discard", Stage: id})
 	}
 	ids, _ := l.s.stageIDs()
 	df206Clean(t, l.s, 0, ids...)
+	return commits, conflicts
 }
 
 // TestDF206Compete: of two stages made against one state the first commit wins whole, also when both are sent at once. The other is refused, says which
@@ -519,7 +540,7 @@ func TestDF206Crash(t *testing.T) {
 	}
 	points := []string{hookStageStep, hookOwnerStep, hookPruneBeforeFrame, hookPruneAfterFrame, hookTransactionPlanned, hookAfterApplyBeforeResponse, hookBundleSnapshotWritten}
 	ran := 0
-	for _, op := range []string{"create", "commit", "discard", "rebase"} {
+	for _, op := range []string{"create", "commit", "discard", "rebase", "check"} {
 		var wg sync.WaitGroup
 		type cut struct {
 			dir   string
@@ -540,7 +561,7 @@ func TestDF206Crash(t *testing.T) {
 		_, err := l.s.StageDo(context.Background(), func() StageRequest { q.Version = stageVersion; return q }())
 		testHook = nil
 		mustOK(t, err)
-		if len(cuts) < 3 {
+		if len(cuts) < 3 && op != "check" || len(cuts) == 0 {
 			t.Fatalf("%s: %d cuts", op, len(cuts))
 		}
 		ran += len(cuts)
@@ -786,10 +807,15 @@ func TestDF206Roots(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	l.refused(StageRequest{Op: "commit", Stage: id}, "PreconditionFailed")
+	edit(head.Tree, "somebody else")
+	edit(head.Tree, "somebody else again")
+	_, err = s.FileTreeRetain(head.Tree, 1) // the generation that the commit would make is gone, too
+	mustOK(t, err)
+	l.refused(StageRequest{Op: "commit", Stage: id}, "PreconditionFailed")
 	l.refused(StageRequest{Op: "rebase", Stage: id}, "stage it again")
 	l.do(StageRequest{Op: "discard", Stage: id})
 	trees(1)
-	if read(head.Tree) != "somebody else" {
+	if read(head.Tree) != "somebody else again" {
 		t.Fatal("changed")
 	}
 
@@ -800,7 +826,7 @@ func TestDF206Roots(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	l.refused(StageRequest{Op: "commit", Stage: id}, "one step")
-	if gens, _ := s.FileTreeGenerations(head.Tree); len(gens) != 3 {
+	if gens, _ := s.FileTreeGenerations(head.Tree); len(gens) != 1 {
 		t.Fatal(gens)
 	}
 	l.do(StageRequest{Op: "discard", Stage: id})
@@ -992,6 +1018,9 @@ func TestDF206Late(t *testing.T) {
 			t.Fatal("the commit waited for the writers")
 		}
 		df206Same(t, "committed", l.s, acked)
+		if r := l.do(StageRequest{Op: "commit", Stage: id}); r.Commit.Written != int64(len(acked)) {
+			t.Fatalf("the record says %d objects, %d were committed", r.Commit.Written, len(acked))
+		}
 		df206Clean(t, l.s, 0, id)
 	}
 }
@@ -1035,10 +1064,13 @@ func TestDF206Refused(t *testing.T) {
 	mustOK(t, err)
 	sum, err := decodeHexSHA256(m.Chunks[0].SHA256)
 	mustOK(t, err)
-	if path := l.s.chunkPath(sum); os.Remove(path) == nil {
-		if r := l.do(StageRequest{Op: "check", Stage: id}); r.Ready || !strings.Contains(strings.Join(r.Refused, " "), "damaged") {
-			t.Fatalf("%+v", r)
+	corruptChunkAnyLayout(t, l.s, sum)
+	if r := l.do(StageRequest{Op: "check", Stage: id}); os.Getenv("ZEROS3_G1_RETIRE_ALL") != "" { // the object has a body beside its chunks
+		if _, b, err := l.s.GetObject(stagePrefix+id, "b/in/k"); !r.Ready || err != nil || string(b) != body || r.Verified < int64(len(body)) {
+			t.Fatalf("%+v %v", r, err)
 		}
+	} else if r.Ready || !strings.Contains(strings.Join(r.Refused, " "), "damaged") {
+		t.Fatalf("%+v", r)
 	}
 	b, err := json.Marshal(StageRequest{Version: 9, Op: "commit", Stage: id})
 	mustOK(t, err)

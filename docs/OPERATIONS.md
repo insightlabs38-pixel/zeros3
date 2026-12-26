@@ -1982,6 +1982,35 @@ zeros3 transaction -endpoint "$URL" change.json
   of single changes, with the same state and versions, and takes the mark away.
 - Moving 100,000 objects takes a little under a second, in which other writes wait. Divide very large moves if that is too long.
 
+### Preparing a change before it is decided
+
+A *stage* holds a change of many objects, or of one tree or volume, beside what is there, durable and invisible under the served names, until it is committed at once or discarded:
+
+```sh
+ID=$(zeros3 stage create -endpoint "$URL" -note "release 7" s3://app/site)     # what it may change; notes what is there now
+zeros3 stage put -endpoint "$URL" -mirror "$ID" ./build s3://app/site          # after a crash or a lost connection: the same command again
+zeros3 stage import -endpoint "$URL" "$ID" s3://app/site/data dump.tar         # or a snapshot out of an archive or bundle
+aws s3 cp big.bin "s3://stage-$ID/app/site/big.bin"                            # or any S3 client: stage-ID, then BUCKET/KEY
+zeros3 stage delete -endpoint "$URL" "$ID" s3://app/site/old.html
+zeros3 stage show -endpoint "$URL" "$ID"                                       # counts; `changes` lists every row; `list` all stages
+zeros3 stage check -endpoint "$URL" "$ID"                                      # reads and hashes all of it; exit 3 if a commit would be refused
+zeros3 stage commit -endpoint "$URL" -prepared DIGEST "$ID"                    # exactly what check saw, all or nothing
+zeros3 stage discard -endpoint "$URL" "$ID"                                    # or give it all back
+```
+
+- **Conflicts.** The commit is refused, and changes nothing, if a name that it would change is not what it was at `create`. With `-mirror` the whole scope must be as it was. Of two stages made
+  against one state the first commit wins. `rebase` takes the present state for the new base; a mirror must then be put again, since it was compared with the old one.
+- **What `put` sends.** Files that the base or the stage has with the same size and MD5 are not sent; of others only the chunks that the server lacks. Without `-mirror`, equal files are staged by reference.
+- **Trees and volumes.** `stage tree ID TREE` prints the ID of a fork. Change it like any other (`zeros3 tree`), then commit: it becomes the next generation of TREE if its
+  head is still the one that was forked. Objects and a tree, or two trees, cannot be decided in one step: they can be staged and checked together, and `commit` refuses them.
+- **Space.** A stage is a bucket `stage-ID` and one snapshot for each scope, both in the usual lists; its objects count in the budget of the names they are for. Old and new content are there together until the
+  commit, and then until the next prune and collection. Discarded content goes with the next collection.
+- **Expiry.** A server discards a stage 7 days after `create` or the last `extend` (`-ttl`). A committed one keeps its record for a day, so that a repeated `commit` gets the first answer.
+  A bucket `stage-ID` that has no record after an hour is what is left of a cut operation, and goes: do not delete `.stage/record.json`.
+- **Format.** The first stage marks the store as the first transaction does (`objecttxn`). A build that knows transactions and not stages serves the store, shows the bucket, and leaves the stage as it is.
+- **Limits.** About 500,000 staged objects for one commit. Names up to 1024 bytes less the bucket's name (12 bytes more for deletions). Buckets with S3 versioning are refused, since transactions are. Not served
+  below an owner's path. A limit on retained bytes needs room for the staged bytes once more while the commit runs.
+
 ### Views of datasets
 
 A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does
