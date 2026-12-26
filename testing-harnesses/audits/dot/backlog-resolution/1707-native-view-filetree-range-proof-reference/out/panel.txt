@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeViewFileTreeProof1707
+    regression_test.go:449: treeproof1707 gen=2 runs=0 pattern=small requested=2682 absent=0 map=18180 data=73728 proof=92909 individual=408732 entries=21 verify_ns=498433
+    regression_test.go:449: treeproof1707 gen=2 runs=0 pattern=sparse requested=98304 absent=0 map=9368 data=85461 proof=95254 individual=318837 entries=5 verify_ns=1359433
+    regression_test.go:449: treeproof1707 gen=2 runs=0 pattern=alias requested=98304 absent=0 map=9368 data=40974 proof=50767 individual=801204 entries=5 verify_ns=625745
+    regression_test.go:449: treeproof1707 gen=2 runs=0 pattern=rename-missing requested=1248 absent=12 map=9013 data=4096 proof=13462 individual=248712 entries=3 verify_ns=208895
+    regression_test.go:449: treeproof1707 gen=3 runs=1 pattern=small requested=2602 absent=1 map=18435 data=73728 proof=93237 individual=416604 entries=22 verify_ns=197328
+    regression_test.go:449: treeproof1707 gen=3 runs=1 pattern=sparse requested=98304 absent=0 map=9623 data=89557 proof=99714 individual=330841 entries=7 verify_ns=211729
+    regression_test.go:449: treeproof1707 gen=3 runs=1 pattern=alias requested=98304 absent=0 map=9623 data=45070 proof=55227 individual=809775 entries=7 verify_ns=283768
+    regression_test.go:449: treeproof1707 gen=3 runs=1 pattern=rename-missing requested=480 absent=18 map=9268 data=0 proof=9658 individual=231792 entries=3 verify_ns=94814
+--- PASS: TestBacklogNativeViewFileTreeProof1707 (0.06s)
+PASS
