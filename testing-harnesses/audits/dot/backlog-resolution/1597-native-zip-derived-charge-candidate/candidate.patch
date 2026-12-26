@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156984,7 +156984,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e33732ec8f7ffa67cfab9cfd901f478726cac528c99c304365df14e2f6ee67e"
++const rgProducerSource = "6bc391a2f05d9ae7a1f39291febaa11f281e2ce04423cecf865a5705c6fb8ecc"
+ 
+ // END rgProducerSource
+ 
+@@ -163940,7 +163940,7 @@
+ 		return nil, bad("count")
+ 	}
+ 	segs := make([]zipSeg, 0, n)
+-	var out, plain, cost int64
++	var out, plain int64
+ 	for range n {
+ 		if len(t) == 0 {
+ 			return nil, bad("truncated")
+@@ -164002,14 +164002,13 @@
+ 			return nil, bad("segment type")
+ 		}
+ 		out, plain = out+s.outLen, plain+s.plainLen
+-		cost += int64(len(s.raw)+len(s.skel)) + 64
+ 		segs = append(segs, s)
+ 	}
+ 	if len(t) != 0 || out != c.Rep.Size || plain != c.Rep.Members[nt].Size {
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		charge := cost + int64(cap(segs))*120
++		charge := zipDerivedCharge(backing, segs)
+ 		if rejected != nil && charge > c.env.Cache.max/4 {
+ 			*rejected = backing
+ 		}
+@@ -164018,6 +164017,22 @@
+ 	return segs, nil
+ }
+ 
++// zipDerivedCharge prices owned, reachable backing, not the lengths of
++// individual views: raw, skeleton, unit data and seek indexes all alias the
++// same verified table. Each unit directory owns its slice-header array.
++// Charge conservative word/alignment sizes without unsafe or runtime-specific
++// allocator internals; the fixed overhead covers the slice/map/interface row.
++func zipDerivedCharge(backing int, segs []zipSeg) int64 {
++	const word = strconv.IntSize / 8
++	const sliceHeader = 3 * word
++	const segment = 8 + 4*8 + 4*sliceHeader // conservative 32-bit padding, exact 64-bit layout
++	cost := int64(backing) + int64(cap(segs))*segment + 256
++	for i := range segs {
++		cost += int64(cap(segs[i].units)) * sliceHeader
++	}
++	return cost
++}
++
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+ 	return zipWriteWithRejectedBacking(c, k, s, plain, lo, hi, w, 0)
