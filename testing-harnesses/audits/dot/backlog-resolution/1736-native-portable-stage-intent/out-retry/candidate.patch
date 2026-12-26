@@ -1,0 +1,249 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "1e8b6bb525d4b83027c59470a52646c4a4acbe09e3d4c6254d68fc1534afab35"
+ 
+ // END rgProducerSource
+ 
+@@ -258377,6 +258377,237 @@
+ 
+ // ---- operations -----------------------------------------------------------------------
+ 
++// StagePortableIntent identifies an object stage's logical intent separately
++// from the store-local preparation digest. LocalPrepared identifies the
++// captured inputs, not a successful check; use stage check before committing.
++type StagePortableIntent struct {
++	Stage         string `json:"stage"`
++	LocalPrepared string `json:"local_prepared"`
++	Portable      string `json:"portable"`
++	Changes       int    `json:"changes"`
++}
++
++type stagePortableObject struct {
++	SHA, ETag, Type string
++	Size            int64
++	Metadata        []metadataKV
++}
++
++type stagePortableChange struct {
++	Name, Action  string
++	Before, After *stagePortableObject
++}
++
++// PortableStageIntent reads one immutable stage bucket cut without shutting
++// its writers. The receipt includes object metadata (whose manifest digest
++// was checked), not a claim that every body is present. Independently created
++// replicas still need their own check and commit conditions. Typed roots are
++// deliberately not silently omitted from an object-only receipt.
++func (s *Store) PortableStageIntent(ctx context.Context, id string) (*StagePortableIntent, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	if s.sharedOpen || !isStageID(id) {
++		return nil, stageErr("portable intent requires an open local stage")
++	}
++	defer s.stageLock(id)()
++	defer s.beginRead()()
++	r, e := s.stageLoad(id)
++	if e != nil {
++		return nil, e
++	}
++	if r.State != stageOpen || !time.Now().Before(r.Expires) || len(r.Roots) > 0 {
++		return nil, stageErr("portable intent requires an open object-only stage")
++	}
++	for _, sc := range r.Scopes {
++		if sc.Stale {
++			return nil, stageErr("the mirror of %s needs to be staged again", sc.Scope)
++		}
++	}
++	bases, done, e := s.stageBases(r)
++	if e != nil {
++		return nil, e
++	}
++	defer done()
++	bucket := stagePrefix + id
++	lo := nsKey(bucket, "")
++	s.mu.Lock()
++	if s.buckets[bucket] == nil {
++		s.mu.Unlock()
++		return nil, errNoSuchBucket
++	}
++	v, release, e := s.nsObjectView(lo)
++	s.mu.Unlock()
++	if e != nil {
++		return nil, e
++	}
++	defer release()
++	// Manifest digests and key order are exactly those used by stagePlan.apply.
++	// The namespace view retains rows while S3 writers may continue.
++	type stagedRow struct {
++		b, k string
++		gone bool
++		o    *objectEntry
++	}
++	var edits []stagedRow
++	h := sha256.New()
++	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		raw := string(v.key[len(lo):])
++		if raw == stageRecordKey || raw == stageGoneKey {
++			continue
++		}
++		b, k, gone, ok := stageName(raw)
++		if !ok || r.scopeOf(b, k) < 0 {
++			return nil, stageErr("key %q outside the stage's scopes", raw)
++		}
++		o, e := v.value()
++		if e != nil {
++			return nil, s.nsFailed(e)
++		}
++		var n [8]byte
++		binary.LittleEndian.PutUint64(n[:], uint64(len(raw)))
++		h.Write(n[:])
++		io.WriteString(h, raw)
++		if !gone {
++			h.Write(o.manifestSHA256[:])
++		}
++		edits = append(edits, stagedRow{b, k, gone, o})
++	}
++	if e = s.nsFailed(v.err); e != nil {
++		return nil, e
++	}
++	if len(edits) == 0 {
++		return nil, errStageEmpty
++	}
++	for _, sc := range r.Scopes {
++		fmt.Fprintf(h, "%s\x00%s\x00%v\n", sc.Scope, sc.Base, sc.Whole)
++	}
++	result := &StagePortableIntent{Stage: id, LocalPrepared: hex.EncodeToString(h.Sum(nil))}
++	// Mirror the native write-over-delete rule. Portable identity excludes
++	// physical manifest UUIDs, creation times and chunk layout, and includes
++	// the externally visible ETag, body hash, size, type and user metadata.
++	fromManifest := func(mid string, sum [32]byte, size int64, etag, ctype string) (*stagePortableObject, error) {
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		sm, e := s.servedManifest(mid, sum)
++		if e != nil {
++			return nil, e
++		}
++		m := sm.man
++		if m.ManifestUUID != mid || m.TotalLength != size || m.ETag != etag || m.ContentType != ctype {
++			return nil, stageErr("manifest rows disagree with their metadata")
++		}
++		sha, e := decodeHexSHA256(m.ObjectSHA256)
++		if e != nil {
++			return nil, e
++		}
++		var metadata []metadataKV
++		if len(m.Metadata) > 0 {
++			metadata = slices.Clone(m.Metadata)
++			slices.SortFunc(metadata, func(a, b metadataKV) int {
++				return cmp.Or(strings.Compare(a.Key, b.Key), strings.Compare(a.Value, b.Value))
++			})
++		}
++		return &stagePortableObject{hex.EncodeToString(sha[:]), m.ETag, m.ContentType, m.TotalLength, metadata}, nil
++	}
++	prior := func(b, k string) (*stagePortableObject, error) {
++		i := r.scopeOf(b, k)
++		if i < 0 {
++			return nil, stageErr("outside stage scope")
++		}
++		x, e := bases[i].find(k)
++		if e != nil || x == nil {
++			return nil, e
++		}
++		sum, e := decodeHexSHA256(x.ManifestSHA256)
++		if e != nil {
++			return nil, e
++		}
++		return fromManifest(x.ManifestUUID, sum, x.Size, x.ETag, x.ContentType)
++	}
++	changes := map[string]stagePortableChange{}
++	for _, x := range edits {
++		if !x.gone {
++			continue
++		}
++		was, e := prior(x.b, x.k)
++		if e != nil {
++			return nil, e
++		}
++		n := x.b + "/" + x.k
++		changes[n] = stagePortableChange{n, "delete", was, nil}
++	}
++	for _, x := range edits {
++		if x.gone {
++			continue
++		}
++		was, e := prior(x.b, x.k)
++		if e != nil {
++			return nil, e
++		}
++		o := x.o
++		now, e := fromManifest(o.manifestUUID, o.manifestSHA256, o.size, o.etag, o.contentType)
++		if e != nil {
++			return nil, e
++		}
++		n := x.b + "/" + x.k
++		changes[n] = stagePortableChange{n, "write", was, now}
++	}
++	result.Changes = len(changes)
++	for i, sc := range r.Scopes {
++		if !sc.Whole {
++			continue
++		}
++		b, prefix := sc.split()
++		for _, x := range bases[i].all {
++			if e = ctx.Err(); e != nil {
++				return nil, e
++			}
++			if !strings.HasPrefix(x.Key, prefix) {
++				continue
++			}
++			n := b + "/" + x.Key
++			if _, ok := changes[n]; ok {
++				continue
++			}
++			was, e := prior(b, x.Key)
++			if e != nil {
++				return nil, e
++			}
++			changes[n] = stagePortableChange{n, "keep", was, was}
++		}
++	}
++	var rows []stagePortableChange
++	for _, k := range slices.Sorted(maps.Keys(changes)) {
++		rows = append(rows, changes[k])
++	}
++	type scope struct {
++		Path  string
++		Whole bool
++	}
++	var scopes []scope
++	for _, sc := range r.Scopes {
++		scopes = append(scopes, scope{sc.Scope, sc.Whole})
++	}
++	slices.SortFunc(scopes, func(a, b scope) int { return strings.Compare(a.Path, b.Path) })
++	encoded, e := json.Marshal(struct {
++		Scope []scope
++		Rows  []stagePortableChange
++	}{scopes, rows})
++	if e != nil {
++		return nil, e
++	}
++	h.Reset()
++	io.WriteString(h, "zeros3/portable-stage-intent/v1\x00")
++	h.Write(encoded)
++	result.Portable = hex.EncodeToString(h.Sum(nil))
++	return result, nil
++}
++
+ // StageDo carries out one operation. All of them can be repeated.
+ func (s *Store) StageDo(ctx context.Context, q StageRequest) (res *StageReport, err error) {
+ 	switch {

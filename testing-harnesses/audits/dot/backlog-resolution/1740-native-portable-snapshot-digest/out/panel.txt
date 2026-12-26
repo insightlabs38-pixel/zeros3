@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativePortableSnapshotDigest1740
+    regression_test.go:105: digest1740 count=512 long=false mode=stock sample=0 bytes=133771 elapsed_ns=421337 alloc=401168
+    regression_test.go:105: digest1740 count=512 long=false mode=stock sample=1 bytes=133771 elapsed_ns=369338 alloc=401168
+    regression_test.go:105: digest1740 count=512 long=false mode=stock sample=2 bytes=133771 elapsed_ns=490020 alloc=400784
+    regression_test.go:105: digest1740 count=512 long=false mode=native sample=0 bytes=133771 elapsed_ns=360665 alloc=263088
+    regression_test.go:105: digest1740 count=512 long=false mode=native sample=1 bytes=133771 elapsed_ns=263758 alloc=263088
+    regression_test.go:105: digest1740 count=512 long=false mode=native sample=2 bytes=133771 elapsed_ns=239662 alloc=263088
+    regression_test.go:105: digest1740 count=8192 long=false mode=stock sample=0 bytes=2137020 elapsed_ns=8104060 alloc=6282000
+    regression_test.go:105: digest1740 count=8192 long=false mode=stock sample=1 bytes=2137020 elapsed_ns=8374228 alloc=6282000
+    regression_test.go:105: digest1740 count=8192 long=false mode=stock sample=2 bytes=2137020 elapsed_ns=7878720 alloc=6282384
+    regression_test.go:105: digest1740 count=8192 long=false mode=native sample=0 bytes=2137020 elapsed_ns=4864618 alloc=3907888
+    regression_test.go:105: digest1740 count=8192 long=false mode=native sample=1 bytes=2137020 elapsed_ns=4777527 alloc=3908272
+    regression_test.go:105: digest1740 count=8192 long=false mode=native sample=2 bytes=2137020 elapsed_ns=4898558 alloc=3907888
+    regression_test.go:105: digest1740 count=32768 long=false mode=stock sample=0 bytes=8547399 elapsed_ns=520449119 alloc=25105136
+    regression_test.go:105: digest1740 count=32768 long=false mode=stock sample=1 bytes=8547399 elapsed_ns=31208987 alloc=25105520
+    regression_test.go:105: digest1740 count=32768 long=false mode=stock sample=2 bytes=8547399 elapsed_ns=29060563 alloc=25105136
+    regression_test.go:105: digest1740 count=32768 long=false mode=native sample=0 bytes=8547399 elapsed_ns=20105196 alloc=15571200
+    regression_test.go:105: digest1740 count=32768 long=false mode=native sample=1 bytes=8547399 elapsed_ns=19713005 alloc=15571584
+    regression_test.go:105: digest1740 count=32768 long=false mode=native sample=2 bytes=8547399 elapsed_ns=24072318 alloc=15571584
+    regression_test.go:105: digest1740 count=512 long=true mode=stock sample=0 bytes=543369 elapsed_ns=1564814 alloc=824792
+    regression_test.go:105: digest1740 count=512 long=true mode=stock sample=1 bytes=543369 elapsed_ns=1733989 alloc=826072
+    regression_test.go:105: digest1740 count=512 long=true mode=stock sample=2 bytes=543369 elapsed_ns=1574058 alloc=826072
+    regression_test.go:105: digest1740 count=512 long=true mode=native sample=0 bytes=543369 elapsed_ns=1379303 alloc=1278200
+    regression_test.go:105: digest1740 count=512 long=true mode=native sample=1 bytes=543369 elapsed_ns=1414717 alloc=1279480
+    regression_test.go:105: digest1740 count=512 long=true mode=native sample=2 bytes=543369 elapsed_ns=1497092 alloc=1279480
+--- PASS: TestBacklogNativePortableSnapshotDigest1740 (3.20s)
+PASS
