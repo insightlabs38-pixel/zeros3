@@ -536,11 +536,12 @@ func TestDF211Refused(t *testing.T) {
 	refused("an archive", "archive import", err)
 
 	// Conflicts, and what is in use.
+	a.edit(home, a.series, "conf", "f00", []byte("ours"))
 	a.edit(home, a.series, "conf", "f01", []byte("ours"))
 	a.edit(home, a.series, "docs", "n", []byte("ours"))
 	ours, gen := df211State(t, home, a.series, 0), must2(home.CaptureAt(a.series, 0, false)).Generation
 	r := must2(df211Apply(home, a.series, w.Series))
-	if r.Refused == "" || r.Conflicts != 2 || r.Members[0].Conflicts[0] != (MergeConflict{"n", "changed", "changed"}) || r.Members[1].Status != "conflict" || r.Members[2].Status != "kept" || r.Capture != nil {
+	if r.Refused == "" || r.Conflicts != 2 || r.Members[0].Conflicts[0] != (MergeConflict{Path: "n", Ours: "changed", Theirs: "changed"}) || r.Members[1].Status != "conflict" || r.Members[1].Conflicts[0] != (MergeConflict{"f00", "content", "changed", "changed"}) || r.Members[2].Status != "kept" || r.Capture != nil {
 		t.Fatalf("%+v", r)
 	}
 	r = must2(df211Apply(home, a.series, w.Series, "docs", "ours"))
@@ -558,7 +559,7 @@ func TestDF211Refused(t *testing.T) {
 	refused("a side that is none", "ours or theirs", err)
 	r = must2(df211Apply(home, a.series, w.Series, "docs", "ours", "conf", "theirs"))
 	now := df211State(t, home, a.series, 0)
-	if r.Capture == nil || now["docs|n"] != ours["docs|n"] || !strings.HasSuffix(now["conf|f00"], "theirs") || now["conf|f01"] == ours["conf|f01"] {
+	if r.Capture == nil || now["docs|n"] != ours["docs|n"] || !strings.HasSuffix(now["conf|f00"], "theirs") || now["conf|f01"] != ours["conf|f01"] || r.Capture.Members[1].Bytes == 0 {
 		t.Fatalf("%+v", r)
 	}
 	// Two series that never met, and expectations.

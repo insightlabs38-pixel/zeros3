@@ -20,7 +20,11 @@ DEFECTS = {
     "removal-not-taken": ("		case sameVersion(o, b):\n			use = t\n", "		case sameVersion(o, b):\n			if t != nil {\n				use = t\n			}\n"),
     "own-overwritten": ("		case sameVersion(o, t) || sameVersion(t, b):\n", "		case sameVersion(o, t) || sameVersion(t, b) && b != nil && false:\n"),
     "take-reversed": ("			case \"theirs\":\n				use = t\n				x.Taken++\n", "			case \"theirs\":\n				x.Taken++\n"),
-    "typed-conflict-unseen": ("	case now == was || take == \"theirs\":", "	case now == was || take != \"ours\":"),
+    "typed-conflict-unseen": ("	case now == was || take == \"theirs\" && m.Kind == \"volume\":", "	case now == was || m.Kind == \"volume\":"),
+    "tree-merge-planned-only": ("r.Tree, r.Merge = m.ID, x.mix", "r.Tree = m.ID"),
+    "tree-conflicts-dropped": ("		x.conflict(MergeConflict{Path: c.Path, Kind: c.Kind,", "		_ = append(x.Conflicts, MergeConflict{Path: c.Path, Kind: c.Kind,"),
+    "tree-side-dropped": ("x.Status, x.from, x.mix = \"merged\", b, &TransactionMerge{Prefer: take}", "x.Status, x.from, x.mix = \"merged\", b, &TransactionMerge{}"),
+    "merged-counts-of-theirs": ("				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes\n", ""),
     "apply-into-use": ("x.from != nil && now.open[now.at(x.Name)] {", "x.from != nil && false {"),
     "apply-unconditional": ("			t.If = append(t.If, TransactionCondition{Prefix: at, Snapshot: m.ID})\n			if x != nil", "			if x != nil"),
     "apply-expects-nothing": ("s.captureLeft(head, now, q.Expect, \"before \"", "s.captureLeft(head, now, 0, \"before \""),
@@ -53,7 +57,7 @@ def main():
     for n in names:
         assert src.count(DEFECTS[n][0]) == 1, (n, src.count(DEFECTS[n][0]))
     tests = tempfile.mktemp()
-    subprocess.run(["go", "run", repo + "/testing-harnesses/deep-frontier/DF207/code/slice.go", repo, tests, "zeros3_df211_test.go"], check=True)
+    subprocess.run(["go", "run", repo + "/testing-harnesses/deep-frontier/DF207/code/slice.go", repo, tests, "zeros3_df211_test.go", "zeros3_df211_group_test.go"], check=True)
 
     def one(n):
         d = tempfile.mkdtemp()

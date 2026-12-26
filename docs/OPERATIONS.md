@@ -2274,9 +2274,9 @@ zeros3 workspace delete -endpoint "$URL" $W
   except for what is in blocks that are coded against the base; `archive protect` and `archive repair` work on it.
 - **An import** gives the same IDs, generations and commitments, checked by the receiving store from its own content before anything is published. Refused, before anything is sent: a base that is missing, one with another
   content under the same name, and a copy of the workspace that was changed there since. One workspace is one line of work. For two people, fork twice.
-- **`apply`** compares with the newest state that both sides have had: the fork, or what was applied or updated last. What only the workspace changed is taken, what only the application changed stays, object by object. Both
-  changed the same key, or the same tree or volume: that is a conflict. Then nothing changes, all are listed, and the command exits with 3. `-take docs=theirs` (the workspace's) or `docs=ours` decides those of a member; of a tree or
-  volume it takes the whole.
+- **`apply`** compares with the newest state that both sides have had: the fork, or what was applied or updated last. What only the workspace changed is taken, what only the application changed stays, object by object. A tree
+  that both changed is merged file by file, as `tree merge` does. The same key, or the same fact of a file, changed otherwise on both sides, or one volume on both: that is a conflict. Then nothing changes, all are listed, and the
+  command exits with 3. `-take docs=theirs` (the workspace's) or `docs=ours` decides those of a member; of a volume it takes the whole.
 - Volumes are never merged: the store does not know what a file system on them needs to be consistent.
 - The state that is left is captured first if it is not, so `capture revert` to `before` undoes an application. After that the workspace can be applied again.
 - **`update`** is the other direction: what happened in the application comes into the workspace, with the same rules. If both sides take older states of each other crosswise, there is no newest common state, and both are refused.

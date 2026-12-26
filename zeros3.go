@@ -235206,7 +235206,8 @@ func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err e
 // Back again. `workspace apply` compares three states of each member: the last one that both sides have (base), the application's
 // present (ours), the workspace's (theirs). What only one side changed is taken as it is. Objects are compared key by key. What
 // both changed otherwise is a conflict; with one, nothing changes and all are listed, unless the caller says which side counts.
-// A tree or volume that both sides changed is a conflict as a whole: blocks of a disk image that do not overlap can still
+// A tree that both changed is merged as a branch is (section 16za2), file by file, by the lineage that its roots have.
+// A volume that both sides changed is a conflict as a whole: blocks of a disk image that do not overlap can still
 // contradict each other, since only the file system on it knows what belongs together.
 //
 // The result is one transaction: next generations of the application's own trees and volumes, versions of its own keys, and the
@@ -235281,11 +235282,14 @@ type MemberMerge struct {
 	Own       int             `json:"own,omitempty"`
 	Conflicts []MergeConflict `json:"conflicts,omitempty"`
 	More      bool            `json:"more,omitempty"`
+
+	more int // conflicts of a tree that are not listed
 }
 
 // MergeConflict is something that both sides changed, and not in the same way.
 type MergeConflict struct {
 	Path   string `json:"path,omitempty"` // of a snapshot the key below the member's prefix; none: the member as a whole
+	Kind   string `json:"kind,omitempty"` // of a tree: what section 16za2 calls it
 	Ours   string `json:"ours"`           // added, removed, changed, or how
 	Theirs string `json:"theirs"`
 }
@@ -235794,6 +235798,37 @@ type mergedMember struct {
 	MemberMerge
 	rows []snapshotEntryV1 // of objects that differ from ours
 	from *CaptureMember    // a tree or volume: the generation to take
+	mix  *TransactionMerge // a tree: to merge it instead
+}
+
+// mergeTree finds out what a merge of member j of theirs into member o of ours would do.
+func (s *Store) mergeTree(x *mergedMember, ours, theirs *captureSide, o, j int, take string) error {
+	a, b := &ours.members[o], &theirs.members[j]
+	r, err := s.ftMergeInto(nil, ours.hold.trees[volKey(a.ID, a.Generation)], theirs.hold.trees[volKey(b.ID, b.Generation)], &TreeMergeRequest{Prefer: take, Plan: true})
+	if errors.Is(err, errTreeNoBase) { // of trees that say less about themselves than the series does
+		if take == "" {
+			x.conflict(MergeConflict{Kind: strings.TrimPrefix(err.Error(), "tree: "), Ours: "changed", Theirs: "changed"})
+		} else if take == "theirs" {
+			x.Status, x.from = "taken", b
+		}
+		return nil
+	} else if err != nil {
+		return err
+	}
+	how := func(c *TreeConflictOf) string {
+		if c == nil {
+			return "removed"
+		}
+		return "changed"
+	}
+	for i := range r.Conflicts {
+		c := &r.Conflicts[i]
+		x.conflict(MergeConflict{Path: c.Path, Kind: c.Kind, Ours: how(c.Ours), Theirs: how(c.Theirs)})
+	}
+	if x.more = r.More; len(r.Conflicts) == 0 && r.Status != "unchanged" {
+		x.Status, x.from, x.mix = "merged", b, &TransactionMerge{Prefer: take}
+	}
+	return nil
 }
 
 // mergeMember compares member j of theirs with what base and ours have under its name.
@@ -235827,8 +235862,10 @@ func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string)
 	was, now, next := base.state(b), ours.state(o), theirs.state(j)
 	switch {
 	case next == was || next == now:
-	case now == was || take == "theirs":
+	case now == was || take == "theirs" && m.Kind == "volume":
 		x.Status, x.from = "taken", m
+	case m.Kind == "tree":
+		return x, s.mergeTree(x, ours, theirs, o, j, take)
 	case take == "ours":
 	default:
 		x.conflict(MergeConflict{Ours: "changed", Theirs: "changed"})
@@ -235906,10 +235943,10 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 			if err != nil {
 				return nil, false, err
 			}
-			out.Conflicts += len(x.Conflicts)
+			out.Conflicts += len(x.Conflicts) + x.more
 			change = change || x.rows != nil || x.from != nil
 			if y := x.MemberMerge; true {
-				if len(y.Conflicts) > limit {
+				if y.More = y.more > 0; len(y.Conflicts) > limit {
 					y.Conflicts, y.More = y.Conflicts[:limit], true
 				}
 				out.Members = append(out.Members, y)
@@ -235989,7 +236026,7 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		if m.Kind == "volume" {
 			r.Volume = m.ID
 		} else {
-			r.Tree = m.ID
+			r.Tree, r.Merge = m.ID, x.mix
 		}
 		next[i] = len(t.Roots)
 		t.Roots = append(t.Roots, r)
@@ -235999,6 +236036,9 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		for i, k := range next {
 			m := &rec.Members[i]
 			m.Generation, m.Commitment, m.Made = made[k].Generation, made[k].Commitment, true
+			if r := made[k].root; r != nil && r.tree != nil {
+				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+			}
 		}
 		return rec.put()
 	}})
@@ -259426,6 +259466,8 @@ type TransactionRooted struct {
 	Volume     string `json:"volume,omitempty"`
 	Generation uint64 `json:"generation"`
 	Commitment string `json:"commitment"`
+
+	root *bundleRoot
 }
 
 func (r *TransactionRoot) root() (*rootKind, string) {
@@ -259952,7 +259994,7 @@ func (x *rootTxn) results() (out []TransactionRooted) {
 			out = append(out, TransactionRooted{}) // not staged yet
 			continue
 		}
-		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:])}
+		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:]), root: p.next}
 		if p.kind == volumeKind {
 			r.Tree, r.Volume = "", p.id
 		}

@@ -1407,8 +1407,8 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 - `POST` with `"new": true` and `"fork": {"of": "SERIES[@N]", "only": ["conf"]}` makes a workspace: the members are new trees and volumes from those of the capture, and objects in the bucket `work-SERIES` below `MEMBER/`. The record
   has `"fork": {"of", "commitment", "members"}`, and every later capture of the series keeps it. `DELETE ?series=UUID&workspace=1` removes it with its trees, volumes and bucket.
 - `POST` with `"apply": {"of": "SERIES[@N]", "expect": M, "take": {"docs": "ours|theirs"}, "dry_run": false}` brings what that series has since the newest common state into `"series"`, by one transaction, and answers
-  `{"capture": RECORD, "applied": "SERIES@N", "base": "SERIES@K", "before": "SERIES@M", "written", "removed", "members": [{"name", "kind", "status": "kept|taken|merged|conflict", "taken", "own", "conflicts": [{"path", "ours",
-  "theirs"}], "more"}], "conflicts": 0, "refused"}`. The record has `applied`, as `fork`. With conflicts the answer is 200 with `refused`, and nothing has changed. Without a `capture` nothing had to. 409 `VolumeConflict`: no common state, or
+  `{"capture": RECORD, "applied": "SERIES@N", "base": "SERIES@K", "before": "SERIES@M", "written", "removed", "members": [{"name", "kind", "status": "kept|taken|merged|conflict", "taken", "own", "conflicts": [{"path", "kind",
+  "ours", "theirs"}], "more"}], "conflicts": 0, "refused"}`. The record has `applied`, as `fork`. With conflicts the answer is 200 with `refused`, and nothing has changed. Without a `capture` nothing had to. 409 `VolumeConflict`: no common state, or
   the members changed meanwhile.
 - `GET ?series=UUID&generation=N&with=base` compares a workspace (N = 0: as it is now) with the newest state that came from what it was forked from.
 - `GET /_zeros3/v1/export?format=changes&changes=SERIES&generation=N[&since=K|&full=1][&compression=lzma|gzip|off]` streams a file of changes: the container of an archive with the feature `changes` (its README.txt has the format).
