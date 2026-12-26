@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100713,8 +100713,35 @@
+ 	if hint > budget || snapshotHeaderSize+len(head)+6 > budget {
+ 		return [32]byte{}, errSnapshotDigestBuffer
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, max(hint, snapshotHeaderSize+len(head)+6))
+-	frame = append(frame, head...)
++	limit := min(maxSnapshotPayload, budget-snapshotHeaderSize-4)
++	slabSize := 64 << 10
++	if c.objects < 2048 {
++		slabSize = 16 << 10
++	}
++	var slabs [][]byte
++	n := 0
++	put := func(b []byte) error {
++		if len(b) > maxSnapshotPayload-n {
++			return fmt.Errorf("snapshot descriptor payload exceeds max %d", maxSnapshotPayload)
++		}
++		if len(b) > limit-n {
++			return errSnapshotDigestBuffer
++		}
++		for len(b) > 0 {
++			if len(slabs) == 0 || len(slabs[len(slabs)-1]) == cap(slabs[len(slabs)-1]) {
++				slabs = append(slabs, make([]byte, 0, min(slabSize, limit-n)))
++			}
++			i := len(slabs) - 1
++			take := min(len(b), cap(slabs[i])-len(slabs[i]))
++			slabs[i] = append(slabs[i], b[:take]...)
++			b = b[take:]
++			n += take
++		}
++		return nil
++	}
++	if e := put(head); e != nil {
++		return [32]byte{}, e
++	}
+ 	scratch := make([]byte, 0, 512)
+ 	first := true
+ 	e := s.snapRows(c, func(k string, r *snapRow) error {
+@@ -100724,30 +100751,30 @@
+ 		}
+ 		first = false
+ 		scratch = appendCatalogDigestRow(scratch, k, r)
+-		need := len(frame) + len(scratch) + 6
+-		if need > budget {
+-			return errSnapshotDigestBuffer
+-		}
+-		if need > cap(frame) {
+-			grow := make([]byte, len(frame), min(budget, max(need, cap(frame)*2)))
+-			copy(grow, frame)
+-			frame = grow
+-		}
+-		frame = append(frame, scratch...)
+-		return nil
++		return put(scratch)
+ 	})
+ 	if e != nil {
+ 		return [32]byte{}, e
+ 	}
+-	frame = append(frame, ']', '}')
+-	n := len(frame) - snapshotHeaderSize
+-	if n > maxSnapshotPayload {
+-		return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
+-	}
+-	catalogDigestHeader(frame, int64(n))
+-	frame = binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable))
+-	return sha256.Sum256(frame), nil
++	if e = put([]byte("]}")); e != nil {
++		return [32]byte{}, e
++	}
++	var header [snapshotHeaderSize]byte
++	catalogDigestHeader(header[:], int64(n))
++	sha := sha256.New()
++	crc := crc32.New(castagnoliTable)
++	sha.Write(header[:])
++	crc.Write(header[:])
++	for _, slab := range slabs {
++		sha.Write(slab)
++		crc.Write(slab)
++	}
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc.Sum32())
++	sha.Write(tail[:])
++	return [32]byte(sha.Sum(nil)), nil
+ }
++
+ func (s *Store) catalogDigestStream(c *snapCatalog, head []byte) ([32]byte, error) {
+ 	n := int64(len(head) + 2)
+ 	scratch := make([]byte, 0, 512)
