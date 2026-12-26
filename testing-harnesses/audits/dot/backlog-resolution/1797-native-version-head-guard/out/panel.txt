@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeCaptureVersionHead1759
+    regression_test.go:237: capture1759 versioned head witness exact across post-cut write and marker-only change, mixed typed cut, alias/reopen; old record compatible, revert refusal retained
+--- PASS: TestBacklogNativeCaptureVersionHead1759 (0.05s)
+=== RUN   TestBacklogNativeVersionHeadGuard1797
+    regression_test.go:281: versionGuard1797 scan ns=900520 alloc=263856
+    regression_test.go:281: versionGuard1797 scan ns=804906 alloc=263528
+    regression_test.go:281: versionGuard1797 scan ns=731134 alloc=263528
+    regression_test.go:281: versionGuard1797 scan ns=1707529 alloc=775408
+    regression_test.go:374: exact captured/live version-head condition, noncurrent prune and outside scope allowed, marker-only drift refused mixed publication and old live-only snapshot remains equal
+--- PASS: TestBacklogNativeVersionHeadGuard1797 (0.23s)
+PASS

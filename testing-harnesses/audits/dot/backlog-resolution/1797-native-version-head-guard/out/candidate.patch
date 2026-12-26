@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fc6e9cad15c7ddd1aaebc525a92a71717ea0c5fafd52bc23b8f6144b1dee1ddb"
++const rgProducerSource = "75415646cb42b76377e4b6da77d0e87cdabf1b3cf7f58c819230f315a921a6bf"
+ 
+ // END rgProducerSource
+ 
+@@ -229796,6 +229796,76 @@
+ }
+ 
+ // captureSnapshot stores what the instant showed of a prefix as a snapshot.
++// liveVersionHead is the exact same logical identity as captureVersionHead,
++// using paired native immutable cursors without materializing a descriptor.
++// Held: commitMu, so the condition and eventual publication are one cut.
++func (s *Store) liveVersionHead(bucket, prefix string) (string, error) {
++	lo := nsKey(bucket, prefix)
++	s.mu.Lock()
++	b := s.buckets[bucket]
++	if b == nil || !b.versions {
++		s.mu.Unlock()
++		return "", fmt.Errorf("%w: bucket %s does not keep versions", errTransactionCond, bucket)
++	}
++	v, vd, e := s.nsObjectView(lo)
++	if e != nil {
++		s.mu.Unlock()
++		return "", e
++	}
++	hv, hd, e := s.nsHistoryView(lo)
++	s.mu.Unlock()
++	defer vd()
++	if e != nil {
++		return "", e
++	}
++	defer hd()
++	h := sha256.New()
++	enc := json.NewEncoder(h)
++	if e = enc.Encode([]string{"zeros3-s3-version-head-v1", bucket, prefix}); e != nil {
++		return "", e
++	}
++	lob := []byte(lo)
++	nextV := func() bool { return v.next() && bytes.HasPrefix(v.key, lob) }
++	nextH := func() bool { return hv.next() && bytes.HasPrefix(hv.key, lob) }
++	ov, oh := nextV(), nextH()
++	for ov || oh {
++		if ov && (!oh || bytes.Compare(v.key, hv.key) <= 0) {
++			key := string(v.key[len(bucket)+1:])
++			x, e := v.value()
++			if e != nil {
++				return "", s.nsFailed(e)
++			}
++			if e = enc.Encode([]string{key, "object", x.manifestUUID, hex.EncodeToString(x.manifestSHA256[:])}); e != nil {
++				return "", e
++			}
++			if oh && bytes.Equal(v.key, hv.key) {
++				oh = nextH()
++			}
++			ov = nextV()
++			continue
++		}
++		key := string(hv.key[len(bucket)+1:])
++		rows, e := hv.value()
++		if e != nil {
++			return "", s.nsFailed(e)
++		}
++		if x := versionNewest(rows); x != nil {
++			kind := "history-only"
++			if versionMarker(x) {
++				kind = "marker"
++			}
++			if e = enc.Encode([]string{key, kind, x.versionID, hex.EncodeToString(x.manifestSHA256[:])}); e != nil {
++				return "", e
++			}
++		}
++		oh = nextH()
++	}
++	if e = s.nsFailed(cmp.Or(v.err, hv.err)); e != nil {
++		return "", e
++	}
++	return hex.EncodeToString(h.Sum(nil)), nil
++}
++
+ // captureVersionHead hashes the captured current object IDs plus the
+ // latest visible history identity of absent names, in canonical key order.
+ // No physical placement, bucket lifetime, full history, or wall-clock value
+@@ -243663,13 +243733,14 @@
+ 
+ // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
+ type TransactionCondition struct {
+-	Object    string `json:"object,omitempty"` // s3://BUCKET/KEY
+-	ETag      string `json:"etag,omitempty"`
+-	VersionID string `json:"version_id,omitempty"`
+-	Exists    *bool  `json:"exists,omitempty"`
+-	Empty     string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
+-	Prefix    string `json:"prefix,omitempty"`
+-	Snapshot  string `json:"snapshot,omitempty"` // of Prefix: every object below it is the version in this snapshot, and none is missing
++	Object      string `json:"object,omitempty"` // s3://BUCKET/KEY
++	ETag        string `json:"etag,omitempty"`
++	VersionID   string `json:"version_id,omitempty"`
++	Exists      *bool  `json:"exists,omitempty"`
++	Empty       string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
++	Prefix      string `json:"prefix,omitempty"`
++	Snapshot    string `json:"snapshot,omitempty"`            // of Prefix: every object below it is the version in this snapshot, and none is missing
++	VersionHead string `json:"version_head_sha256,omitempty"` // of Prefix: exact versioned current/marker witness, not full history
+ 
+ 	// Version 2: the newest generation of a tree or volume that the transaction does not change.
+ 	Tree       string `json:"tree,omitempty"`
+@@ -243774,6 +243845,9 @@
+ 	for i := range q.If {
+ 		c := &q.If[i]
+ 		if c.Tree+c.Volume != "" {
++			if c.VersionHead != "" {
++				return txnErr("condition %d: version head belongs to an object prefix", i)
++			}
+ 			continue
+ 		}
+ 		facts := 0
+@@ -243782,9 +243856,10 @@
+ 				facts++
+ 			}
+ 		}
+-		if c.Prefix != "" || c.Snapshot != "" {
+-			if !validSnapshotID(c.Snapshot) || c.Prefix == "" || c.Object != "" || c.Empty != "" || facts != 0 {
+-				return txnErr("condition %d: prefix goes with snapshot, and with nothing else", i)
++		if c.Prefix != "" || c.Snapshot != "" || c.VersionHead != "" {
++			ok := c.Snapshot != "" && c.VersionHead == "" && validSnapshotID(c.Snapshot) || c.Snapshot == "" && c.VersionHead != "" && rootCommitment(c.VersionHead)
++			if !ok || c.Prefix == "" || c.Object != "" || c.Empty != "" || facts != 0 {
++				return txnErr("condition %d: prefix goes with either snapshot or version_head_sha256, and with nothing else", i)
+ 			}
+ 			continue
+ 		}
+@@ -243981,7 +244056,19 @@
+ 			return fmt.Errorf("%w %d: "+format, append([]any{errTransactionCond, i}, a...)...)
+ 		}
+ 		if c.Prefix != "" {
+-			if err := p.asSnapshot(c.Prefix, p.snaps[c.Snapshot], fail); err != nil {
++			if c.VersionHead != "" {
++				b, prefix, err := transactionName(c.Prefix, true)
++				if err != nil {
++					return err
++				}
++				got, err := p.s.liveVersionHead(b, prefix)
++				if err != nil {
++					return err
++				}
++				if !strings.EqualFold(got, c.VersionHead) {
++					return fail("%s has another version head witness", c.Prefix)
++				}
++			} else if err := p.asSnapshot(c.Prefix, p.snaps[c.Snapshot], fail); err != nil {
+ 				return err
+ 			}
+ 			continue
