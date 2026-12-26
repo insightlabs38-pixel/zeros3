@@ -1,0 +1,295 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -152669,6 +152669,171 @@
+ 	return fe, data, nil
+ }
+ 
++// rgCompiledHint is advisory discovery for an already verified gzip object.
++// The complete compressed identity and the ordinary compiled proof still decide admission.
++type rgCompiledHint struct {
++	lvl     uint8
++	density float64
++	order   int
++}
++
++type rgCompiledHints struct {
++	posts        map[uint64][]int32
++	meta         map[int32]rgCompiledHint
++	used, budget int64
++}
++
++// compiledGzipHint reads one complete gzip member with bounded scratch. The trailer's size
++// is only a proposed work bound; EOF, checksum, member boundary and actual size must agree.
++func compiledGzipHint(data []byte, sha [32]byte, limit int64) (kinSketch, float64, int64, bool) {
++	if len(data) < kinMin || len(data) < 18 {
++		return kinSketch{}, 0, 0, false
++	}
++	size := int64(binary.LittleEndian.Uint32(data[len(data)-4:]))
++	if size < kinMin || size > min(authWindowMin, limit) {
++		return kinSketch{}, 0, 0, false
++	}
++	src := bytes.NewReader(data)
++	r, err := gzip.NewReader(src)
++	if err != nil {
++		return kinSketch{}, 0, 0, false
++	}
++	defer r.Close()
++	r.Multistream(false)
++	p := rsDefaultParams()
++	lvl := p.level(size)
++	buf := make([]byte, 64<<10+rsWindow-1)
++	var fs []rsFeat
++	var off int64
++	tail := 0
++	for {
++		n, e := r.Read(buf[tail : tail+int(min(int64(len(buf)-tail), size-off+1))])
++		if n > 0 {
++			if int64(n) > size-off {
++				return kinSketch{}, 0, off + int64(n), false
++			}
++			w := buf[:tail+n]
++			fs = rsScan(fs, w, 0, len(w)-rsWindow+1, off-int64(tail), &lvl, 2*p.MaxFeat)
++			off += int64(n)
++			tail = min(rsWindow-1, len(w))
++			copy(buf, w[len(w)-tail:])
++		}
++		if e == io.EOF {
++			break
++		}
++		if e != nil || n == 0 {
++			return kinSketch{}, 0, off, false
++		}
++	}
++	if off != size || src.Len() != 0 {
++		return kinSketch{}, 0, off, false
++	}
++	return newKinSketch(sha, rsNorm(fs, lvl), lvl), float64(len(data)) / float64(size), off, true
++}
++
++func (h *rgCompiledHints) add(v int32, k kinSketch, density float64) bool {
++	// Charge map/slice/metadata conservatively per entry. Refusal changes only this optional
++	// hint inventory; the previous native candidate path remains available.
++	charge := int64(128 + 80*len(k.fps))
++	if density <= 0 || len(k.fps) < kinShared || charge > h.budget-h.used {
++		return false
++	}
++	if h.meta == nil {
++		h.meta = make(map[int32]rgCompiledHint)
++		h.posts = make(map[uint64][]int32)
++	}
++	if _, ok := h.meta[v]; ok {
++		return false
++	}
++	h.meta[v] = rgCompiledHint{k.lvl, density, len(h.meta)}
++	for _, f := range k.fps {
++		h.posts[f] = append(h.posts[f], v)
++	}
++	h.used += charge
++	return true
++}
++
++func (h *rgCompiledHints) bases(k kinSketch, density float64, limit int) []int32 {
++	if len(h.meta) == 0 || density <= 0 || limit <= 0 {
++		return nil
++	}
++	counts := make(map[int32]int)
++	for _, f := range k.fps {
++		for _, v := range h.posts[f] {
++			counts[v]++
++		}
++	}
++	type match struct {
++		v        int32
++		cov      int64
++		distance float64
++		order    int
++	}
++	var a []match
++	var best int64
++	for v, n := range counts {
++		if n < kinShared {
++			continue
++		}
++		m := h.meta[v]
++		cov := int64(n) << min(max(k.lvl, m.lvl), 48)
++		best = max(best, cov)
++		a = append(a, match{v, cov, math.Abs(math.Log(density / m.density)), m.order})
++	}
++	if best == 0 {
++		return nil
++	}
++	a = slices.DeleteFunc(a, func(m match) bool { return m.cov < max(1, best/2) })
++	slices.SortFunc(a, func(x, y match) int {
++		return cmp.Or(cmp.Compare(x.distance, y.distance), cmp.Compare(y.cov, x.cov), cmp.Compare(x.order, y.order))
++	})
++	out := make([]int32, 0, min(limit, len(a)))
++	for _, m := range a[:min(limit, len(a))] {
++		out = append(out, m.v)
++	}
++	return out
++}
++
++// diversified reserves one candidate for a strong logical match and fills the
++// remaining bounded slots with distinct compression-density neighbors. The scan
++// retains only the best few candidates, never a history-sized sorted list.
++func (h *rgCompiledHints) diversified(k kinSketch, density float64, limit int) []int32 {
++	if limit <= 0 || density <= 0 || len(h.meta) == 0 {
++		return nil
++	}
++	out := h.bases(k, density, 1)
++	type candidate struct {
++		v        int32
++		distance float64
++		order    int
++	}
++	var nearest [6]candidate
++	n := 0
++	room := min(limit-len(out), len(nearest))
++	for v, m := range h.meta {
++		if room == 0 || slices.Contains(out, v) {
++			continue
++		}
++		x := candidate{v, math.Abs(math.Log(density / m.density)), m.order}
++		at := 0
++		for at < n && cmp.Or(cmp.Compare(nearest[at].distance, x.distance), cmp.Compare(nearest[at].order, x.order)) <= 0 {
++			at++
++		}
++		if at >= room {
++			continue
++		}
++		if n < room {
++			n++
++		}
++		copy(nearest[at+1:n], nearest[at:n-1])
++		nearest[at] = x
++	}
++	for _, x := range nearest[:n] {
++		out = append(out, x.v)
++	}
++	return out
++}
++
+ // compiledOpts supplements discovery with a bounded bucket-local history search
+ // for exact compressed output. Raw source records are independent CAS edges and
+ // can remain live even when the source object's chosen body changes.
+@@ -152676,6 +152841,7 @@
+ 	var retainedBytes int64
+ 	retained := make(map[[32]byte][]byte)
+ 	const retainedLimit = 128 << 20
++	var hintWork int64
+ 	buckets := make(map[string][]int32)
+ 	for _, v := range eligible {
+ 		nd := g.nodes[v]
+@@ -152685,6 +152851,7 @@
+ 	}
+ 	for _, bucket := range slices.Sorted(maps.Keys(buckets)) {
+ 		history := buckets[bucket]
++		hints := rgCompiledHints{budget: retainedLimit / 16}
+ 		slices.SortStableFunc(history, func(a, b int32) int {
+ 			x, y := g.nodes[a], g.nodes[b]
+ 			return cmp.Or(x.obj.t.Compare(y.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
+@@ -152707,7 +152874,23 @@
+ 				}
+ 				recentBySketch[sig] = v
+ 			}
+-			if at == 0 || retainedBytes >= retainedLimit {
++			if retainedBytes >= retainedLimit {
++				continue
++			}
++			if at == 0 {
++				if g.pol.compiledBases == nil && g.pol.WorkBudget == 0 && hintWork < retainedLimit && nd.size >= kinMin {
++					if target, err := m.source(nd.obj.man); err == nil {
++						if _, err := gzipHeaderLen(target); err == nil {
++							k, density, spent, ok := compiledGzipHint(target, nd.sha, retainedLimit-hintWork)
++							hintWork += spent
++							if ok {
++								hints.add(v, k, density)
++							}
++						}
++					} else if ctx.Err() != nil {
++						return ctx.Err()
++					}
++				}
+ 				continue
+ 			}
+ 			target, err := m.source(nd.obj.man)
+@@ -152738,6 +152921,26 @@
+ 			}
+ 			if g.pol.compiledBases != nil {
+ 				bases = g.pol.compiledBases(g, v, prior)
++			} else if targetGzip == nil && g.pol.WorkBudget == 0 && hintWork < retainedLimit {
++				// Bounded supplemental ranking in the explicit compiled-transform mode.
++				// Positive work-budget scheduling retains the old candidate path.
++				if k, density, spent, ok := compiledGzipHint(target, nd.sha, retainedLimit-hintWork); ok {
++					if ranked := hints.diversified(k, density, max(2, min(g.pol.Candidates, 6))); len(ranked) > 0 {
++						for _, u := range bases {
++							if len(ranked) >= max(2, min(g.pol.Candidates, 6)) {
++								break
++							}
++							if !slices.Contains(ranked, u) {
++								ranked = append(ranked, u)
++							}
++						}
++						bases = ranked
++					}
++					hints.add(v, k, density)
++					hintWork += spent
++				} else {
++					hintWork += spent
++				}
+ 			}
+ 			for _, u := range bases {
+ 				if retainedBytes >= retainedLimit {
+@@ -156649,20 +156852,20 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "88fd8a69dc6aa1e6a8e6b431bea4e0b34b4b1d6938672c9c3448f8bbeff4e3ad",
+-	'D': "96207a6008eb82d940180e12b7019d472a7ea65c5fd4d2058dc3179e48784a6e",
+-	'E': "96207a6008eb82d940180e12b7019d472a7ea65c5fd4d2058dc3179e48784a6e",
++	'C': "8a951845db70581a269734c636706f92a39891ce32113ca37e293842893e20cb",
++	'D': "58cb7b81eda916a2519d6bad576bcdcf0ab2535c929d6085a76ace2b48f5bebd",
++	'E': "58cb7b81eda916a2519d6bad576bcdcf0ab2535c929d6085a76ace2b48f5bebd",
+ 	'F': "",
+ 	'G': "",
+-	'H': "eabbfd995e0bcb08959ebdf74c9ba563225d035d9be2fde1815c0f8e64af19a4",
+-	'J': "470566b339074f7638e667f8da013232f34adc7ab416a290dd7087c31dffae2a",
++	'H': "eb0c7b99506367acb4e2381afd3f8ebc97cd22d309e433c2585cb1a7942ee6b5",
++	'J': "6ac27f2b771b955cef448e9d33e97dbd88d0d30e9340894a4bf4ec047ccb45d7",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "30d5eb06c79a023c4f04bdaa22cc07831ba3312b5b5b0458ec68e023e9a21fae",
+-	'P': "30d5eb06c79a023c4f04bdaa22cc07831ba3312b5b5b0458ec68e023e9a21fae",
+-	'R': "933a84a138828e7f3edf47db966fdd6a82ff75bc5ed3596f8d20bdab1d89a7c6",
+-	'S': "59f1c65825a935373501a0b8cefc5feb2a78481d4f1a6f1f5189ba6bdf0e48bc",
++	'O': "3649beb0598f69013839af318fae692b663a2acdf665a8abaca70f6afde61c49",
++	'P': "3649beb0598f69013839af318fae692b663a2acdf665a8abaca70f6afde61c49",
++	'R': "ce269b44eee0401fe1d26339e173cc56f2e7acb7b8805abfd5558ada4b1946d0",
++	'S': "7b46476c3ef67ee7080c2513d29d734480777a58fa4dc2ff33b9be4d02cc5009",
+ 	'Z': "",
+ }
+ 
+@@ -156672,7 +156875,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "a4d854e70372ed5cd110baff19fc9f36759e28fddfa9be35ee0fa975eebc6439"
+ 
+ // END rgProducerSource
+ 
+@@ -156842,6 +157045,13 @@
+ 	}
+ 	// Internal switches bind by name and only away from their defaults (F20-I022).
+ 	sw := fmt.Appendf(nil, "%v", pol.Region)
++	if pol.CompiledTransforms {
++		if pol.WorkBudget > 0 {
++			sw = append(sw, "|compiled-temporal-budget"...)
++		} else {
++			sw = append(sw, "|compiled-diverse-density-v1"...)
++		}
++	}
+ 	for i, v := range []any{pol.noZip, pol.canonNoDelta, pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll,
+ 		pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding, pol.noDemote} {
+ 		if !reflect.ValueOf(v).IsZero() {
