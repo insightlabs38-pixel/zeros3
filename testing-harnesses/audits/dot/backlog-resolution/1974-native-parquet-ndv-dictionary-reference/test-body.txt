@@ -1,0 +1,18 @@
+func TestBacklogReferenceNativeNDV1974(t *testing.T) {
+ root:="/tmp/zs-resume/studies/1974/data";b,e:=os.ReadFile(filepath.Join(root,"manifest.json"));if e!=nil{t.Fatal(e)}
+ type row struct{Name,Field,Kind,SHA string;Rows,Nulls,Empty int64;StreamSHA string `json:"stream_sha"`}
+ var rows []row;if e=json.Unmarshal(b,&rows);e!=nil{t.Fatal(e)}
+ for _,r:=range rows{t.Run(r.Name+"/"+r.Field,func(t *testing.T){
+  body,e:=os.ReadFile(filepath.Join(root,r.Name+".parquet"));if e!=nil{t.Fatal(e)};if fmt.Sprintf("%x",sha256.Sum256(body))!=r.SHA{t.Fatal("source hash")}
+  data,e:=os.ReadFile(filepath.Join(root,r.Name+"-"+r.Field+".bin"));if e!=nil{t.Fatal(e)};if fmt.Sprintf("%x",sha256.Sum256(data))!=r.StreamSHA{t.Fatal("oracle source hash")}
+  want:=newNDV1974(256);for len(data)>0{if len(data)<4{t.Fatal("stream length")};n:=int(binary.LittleEndian.Uint32(data));data=data[4:];if n>len(data){t.Fatal("stream bounds")};want.add(data[:n]);data=data[n:]}
+  var got [2]ndvReceipt1974;var alloc [2]uint64;var elapsed [2]time.Duration
+  for mode:=0;mode<=1;mode++{
+   for rep:=0;rep<3;rep++{var before,after runtime.MemStats;runtime.ReadMemStats(&before);at:=time.Now();v,m,e:=ndvSelected1974(bytes.NewReader(body),int64(len(body)),r.Field,r.Kind,256,mode==1);elapsed[mode]+=time.Since(at);runtime.ReadMemStats(&after);alloc[mode]+=after.TotalAlloc-before.TotalAlloc;if e!=nil{t.Fatal(e)};if !bytes.Equal(v.encode(),want.encode())||m.rows!=r.Rows||m.nulls!=r.Nulls||m.empty!=r.Empty{t.Fatal("exact NDV or counters",m,r)};got[mode]=m}
+  }
+  if got[1].hashes>got[0].hashes||got[1].bytes!=got[0].bytes{t.Fatal("dictionary optimization accounting")}
+  if r.Name=="unused-dictionary"&&(got[1].hashes!=2||got[1].dictEntries!=5||want.estimate()!=2){t.Fatal("unused dictionary hashed",got[1],want.estimate())}
+  t.Logf("rows=%d nulls=%d empty=%d bytes=%d dictionary=%d/%d values=%d hashes=%d/%d allocated=%d/%d elapsed=%s/%s",r.Rows,r.Nulls,r.Empty,got[0].bytes,got[0].dictEntries,got[1].dictEntries,got[1].dictValues,got[0].hashes,got[1].hashes,alloc[0]/3,alloc[1]/3,elapsed[0]/3,elapsed[1]/3)
+ })}
+ if len(rows)!=27{t.Fatal("actual coverage",len(rows))}
+}

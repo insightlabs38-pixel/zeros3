@@ -1,0 +1,50 @@
+type ndvReceipt1974 struct{rows,nulls,empty,hashes,dictEntries,dictValues,bytes int64}
+type ndvReader1974 struct{r io.ReaderAt;n int64}
+func(r *ndvReader1974)ReadAt(b []byte,o int64)(int,error){n,e:=r.r.ReadAt(b,o);r.n+=int64(n);return n,e}
+func ndvSelected1974(r io.ReaderAt,size int64,field,kind string,k int,direct bool)(*ndvSketch1974,ndvReceipt1974,error){
+ var m ndvReceipt1974; rr:=&ndvReader1974{r:r};f,e:=repPQOpen(rr,size,repStructuredParquetLimits());if e!=nil{return nil,m,e}
+ col:=-1
+ for i,c:=range f.Columns{if slices.Equal(c.Path,strings.Split(field,".")){if col>=0{return nil,m,fmt.Errorf("ambiguous field")};col=i}}
+ if col<0{return nil,m,fmt.Errorf("missing field")};c:=f.Columns[col]
+ if c.MaxRep!=0{return nil,m,fmt.Errorf("repeated NDV leaf not covered")}
+ switch kind{case "binary":if c.Phys!=repPQTByteArr||c.Logical!=""||c.Converted!=-1{return nil,m,fmt.Errorf("binary type mismatch")};case "int":if c.Phys!=repPQTInt32||c.Logical!=""||c.Converted!=-1{return nil,m,fmt.Errorf("int type mismatch")};case "fixed":if c.Phys!=repPQTFixedLen||c.TypeLen<1||c.Logical!=""||c.Converted!=-1{return nil,m,fmt.Errorf("fixed type mismatch")};default:return nil,m,fmt.Errorf("unsupported explicit type")}
+ s:=newNDV1974(k);spec:=repPQcolSpec{Phys:c.Phys,TypeLen:c.TypeLen,MaxDef:c.MaxDef}
+ payloadValue:=func(v []byte)([]byte,error){if c.Phys==repPQTByteArr{if len(v)<4||int64(binary.LittleEndian.Uint32(v))!=int64(len(v)-4){return nil,errPQDamaged};return v[4:],nil};return v,nil}
+ for _,rg:=range f.RowGroups{
+  if col>=len(rg.Chunks){return nil,m,errPQDamaged};chunk:=&rg.Chunks[col];if chunk.NumValues!=rg.NumRows{return nil,m,errPQDamaged}
+  var dict *repPQdict;var seen []bool;var empties []bool;var rows int64;pages:=0
+  e=f.Pages(rr,chunk,func(p *repPQPage,_ []byte) error{
+   payload,e:=repPQReadPayload(rr,p);if e!=nil{return e};if p.HasCRC&&crc32.ChecksumIEEE(payload)!=uint32(p.CRC){return errPQDamaged};if p.Type==repPQPageIndex{return nil}
+   var lv []byte;body:=payload
+   switch p.Type{
+   case repPQPageDict:
+    if pages!=0||dict!=nil||p.Enc!=repPQEncPlain&&p.Enc!=repPQEncPlainDict{return errPQDamaged}
+    b,e:=pqPlain(int64(chunk.Codec),payload,int(p.Uncomp),nil);if e!=nil{return e};v,n,e:=repPQdecodePlain(spec,b,int(p.NumValues),f.lim);if e!=nil||n!=len(b){return errPQDamaged};dict=repPQnewDict(v);m.dictEntries+=int64(v.n);if direct{seen=make([]bool,v.n);empties=make([]bool,v.n)};pages++;return nil
+   case repPQPageDataV2:
+    n:=int64(p.DefLen);empty:=p.NumValues==0&&p.NumRows==0&&p.NumNulls==0
+    if p.RepLen!=0||n<0||n>int64(len(payload))||n>int64(p.Uncomp)||(!empty&&(spec.MaxDef==0)!=(n==0))||empty&&n!=0{return errPQDamaged}
+    lv,body=payload[:n],payload[n:];if p.IsComp{body,e=pqPlain(int64(chunk.Codec),body,int(int64(p.Uncomp)-n),nil);if e!=nil{return e}};if int64(len(body))+n!=int64(p.Uncomp){return errPQDamaged}
+   case repPQPageData:
+    if spec.MaxDef>0&&p.DefEnc!=repPQEncRLE{return errPQDamaged};plain,e:=pqPlain(int64(chunk.Codec),payload,int(p.Uncomp),nil);if e!=nil{return e};lv,body,e=repPQsplitV1(spec,plain);if e!=nil{return e}
+   default:return errPQDamaged}
+   pages++;n:=int(p.NumValues);if n<0||n>repPQMaxPageValues{return errPQDamaged};present:=n
+   if direct&&repPQdictEnc(p.Enc){
+    if dict==nil||len(body)<1{return errPQDamaged}
+    if spec.MaxDef>0{
+     hb:=lv;if p.Type==repPQPageData{if len(hb)<4{return errPQDamaged};hb=hb[4:]}
+     defs,_,_,used,e:=repPQhybridDecode(hb,spec.levelBW(),n);if e!=nil||used!=len(hb){return errPQDamaged};present=0
+     for _,v:=range defs{if int(v)>spec.MaxDef{return errPQDamaged};if int(v)==spec.MaxDef{present++}}
+    }
+    ix,_,_,used,e:=repPQhybridDecode(body[1:],int(body[0]),present);if e!=nil||used+1!=len(body){return errPQDamaged};m.dictValues+=int64(present)
+    for _,i:=range ix{if uint64(i)>=uint64(len(seen)){return errPQDamaged};if !seen[i]{v,e:=payloadValue(dict.vals.at(int(i)));if e!=nil{return e};seen[i]=true;empties[i]=len(v)==0;if len(v)>0{s.add(v);m.hashes++}};if empties[i]{m.empty++}}
+   }else{
+    if !repPQencodingSupported(spec,p.Enc){return fmt.Errorf("selected encoding unsupported")}
+    pc,_,e:=repPQdecodePage(p,spec,dict,lv,body,f.lim);if e!=nil{return e};present=pc.present
+    if repPQdictEnc(p.Enc){m.dictValues+=int64(present)}
+    for i:=0;i<pc.vals.n;i++{v,e:=payloadValue(pc.vals.at(i));if e!=nil{return e};if len(v)==0{m.empty++}else{s.add(v);m.hashes++}}
+   }
+   if p.Type==repPQPageDataV2&&(n-present!=int(p.NumNulls)||n!=int(p.NumRows)){return errPQDamaged};rows+=int64(n);m.nulls+=int64(n-present);return nil
+  });if e!=nil{return nil,m,e};if rows!=rg.NumRows{return nil,m,errPQDamaged};m.rows+=rows
+ }
+ if m.rows!=f.NumRows{return nil,m,errPQDamaged};m.bytes=rr.n;return s,m,nil
+}

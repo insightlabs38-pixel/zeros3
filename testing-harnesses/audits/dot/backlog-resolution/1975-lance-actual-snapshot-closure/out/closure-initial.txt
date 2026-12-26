@@ -1,0 +1,15 @@
+classic-v1 1 create 6 317207 0 0
+classic-v1 2 append 10 632846 0 0
+classic-v1 3 add-field 18 664561 0 0
+classic-v1 4 sparse-delete 22 665746 4 0
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1975/closure.py", line 158, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/zs-resume/studies/1975/closure.py", line 131, in main
+    t=root/r['case'];v=r['version'];a=parse(t,v)
+                                      ^^^^^^^^^^
+  File "/tmp/zs-resume/studies/1975/closure.py", line 107, in parse
+    if len(offsets)!=dead or offsets!=sorted(set(offsets)) or any(i<0 or i>=physical for i in offsets):raise ValueError('deletion count/bounds')
+                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: deletion count/bounds
