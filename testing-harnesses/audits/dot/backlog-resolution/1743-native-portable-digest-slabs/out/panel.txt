@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativePortableDigestSlabs1743
+    regression_test.go:125: slabs1743 count=512 long=false trial=0 slab=false bytes=133635 elapsed_ns=298200 alloc=252536
+    regression_test.go:125: slabs1743 count=512 long=false trial=0 slab=true bytes=133635 elapsed_ns=373113 alloc=228784
+    regression_test.go:125: slabs1743 count=512 long=false trial=1 slab=true bytes=133635 elapsed_ns=354886 alloc=228784
+    regression_test.go:125: slabs1743 count=512 long=false trial=1 slab=false bytes=133635 elapsed_ns=346463 alloc=252536
+    regression_test.go:125: slabs1743 count=512 long=false trial=2 slab=false bytes=133635 elapsed_ns=289898 alloc=252536
+    regression_test.go:125: slabs1743 count=512 long=false trial=2 slab=true bytes=133635 elapsed_ns=271950 alloc=228784
+    regression_test.go:125: slabs1743 count=8192 long=false trial=0 slab=false bytes=2134899 elapsed_ns=6915514 alloc=3896952
+    regression_test.go:125: slabs1743 count=8192 long=false trial=0 slab=true bytes=2134899 elapsed_ns=12688934 alloc=3431728
+    regression_test.go:125: slabs1743 count=8192 long=false trial=1 slab=true bytes=2134899 elapsed_ns=6832770 alloc=3432112
+    regression_test.go:125: slabs1743 count=8192 long=false trial=1 slab=false bytes=2134899 elapsed_ns=8062467 alloc=3897336
+    regression_test.go:125: slabs1743 count=8192 long=false trial=2 slab=false bytes=2134899 elapsed_ns=8334057 alloc=3896952
+    regression_test.go:125: slabs1743 count=8192 long=false trial=2 slab=true bytes=2134899 elapsed_ns=6513097 alloc=3431728
+    regression_test.go:125: slabs1743 count=32768 long=false trial=0 slab=false bytes=8538933 elapsed_ns=22829360 alloc=15560264
+    regression_test.go:125: slabs1743 count=32768 long=false trial=0 slab=true bytes=8538933 elapsed_ns=21718753 alloc=13659520
+    regression_test.go:125: slabs1743 count=32768 long=false trial=1 slab=true bytes=8538933 elapsed_ns=23210175 alloc=13659136
+    regression_test.go:125: slabs1743 count=32768 long=false trial=1 slab=false bytes=8538933 elapsed_ns=27210226 alloc=15560648
+    regression_test.go:125: slabs1743 count=32768 long=false trial=2 slab=false bytes=8538933 elapsed_ns=30225257 alloc=15560264
+    regression_test.go:125: slabs1743 count=32768 long=false trial=2 slab=true bytes=8538933 elapsed_ns=28699521 alloc=13659520
+    regression_test.go:125: slabs1743 count=512 long=true trial=0 slab=false bytes=543234 elapsed_ns=1239732 alloc=1268552
+    regression_test.go:125: slabs1743 count=512 long=true trial=0 slab=true bytes=543234 elapsed_ns=2054612 alloc=655872
+    regression_test.go:125: slabs1743 count=512 long=true trial=1 slab=true bytes=543234 elapsed_ns=2054042 alloc=655872
+    regression_test.go:125: slabs1743 count=512 long=true trial=1 slab=false bytes=543234 elapsed_ns=1887771 alloc=1267272
+    regression_test.go:125: slabs1743 count=512 long=true trial=2 slab=false bytes=543234 elapsed_ns=4488158 alloc=1268552
+    regression_test.go:125: slabs1743 count=512 long=true trial=2 slab=true bytes=543234 elapsed_ns=1815331 alloc=654592
+    regression_test.go:125: slabs1743 count=4096 long=true trial=0 slab=false bytes=4344363 elapsed_ns=26676336 alloc=9947848
+    regression_test.go:125: slabs1743 count=4096 long=true trial=0 slab=true bytes=4344363 elapsed_ns=20439591 alloc=5143936
+    regression_test.go:125: slabs1743 count=4096 long=true trial=1 slab=true bytes=4344363 elapsed_ns=13553621 alloc=5143936
+    regression_test.go:125: slabs1743 count=4096 long=true trial=1 slab=false bytes=4344363 elapsed_ns=18477678 alloc=9947848
+    regression_test.go:125: slabs1743 count=4096 long=true trial=2 slab=false bytes=4344363 elapsed_ns=16277154 alloc=9949128
+    regression_test.go:125: slabs1743 count=4096 long=true trial=2 slab=true bytes=4344363 elapsed_ns=12858771 alloc=5143936
+--- PASS: TestBacklogNativePortableDigestSlabs1743 (5.42s)
+PASS

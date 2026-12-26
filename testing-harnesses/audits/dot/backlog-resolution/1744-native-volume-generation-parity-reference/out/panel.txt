@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeVolumeGenerationParity1744
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=base stride=1 stripes=256 single_chunk_over_two=256 two_chunks_over_two=256 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=base stride=16 stripes=768 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=base stride=64 stripes=768 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=base active_stripes=256 changed_stripes=256 full_data_read=8388608 selective_data_read=8388608 previous_parity_read=0 new_parity_write=2097152 history_no_dedup=2097152 history_unique=1572864 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=scattered stride=1 stripes=301 single_chunk_over_two=256 two_chunks_over_two=256 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=scattered stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=scattered stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=scattered active_stripes=301 changed_stripes=64 full_data_read=8572928 selective_data_read=339968 previous_parity_read=155648 new_parity_write=524288 history_no_dedup=4562944 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=clustered stride=1 stripes=307 single_chunk_over_two=262 two_chunks_over_two=262 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=clustered stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=clustered stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=clustered active_stripes=307 changed_stripes=8 full_data_read=8769536 selective_data_read=262144 previous_parity_read=0 new_parity_write=65536 history_no_dedup=7077888 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=dense stride=1 stripes=346 single_chunk_over_two=304 two_chunks_over_two=304 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=dense stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=dense stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=dense active_stripes=346 changed_stripes=64 full_data_read=10133504 selective_data_read=2097152 previous_parity_read=0 new_parity_write=524288 history_no_dedup=9912320 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=zero stride=1 stripes=338 single_chunk_over_two=296 two_chunks_over_two=296 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=zero stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=zero stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=zero active_stripes=338 changed_stripes=8 full_data_read=9871360 selective_data_read=0 previous_parity_read=0 new_parity_write=0 history_no_dedup=12681216 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=repeat stride=1 stripes=338 single_chunk_over_two=296 two_chunks_over_two=296 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=repeat stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=source mode=repeat stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=source mode=repeat active_stripes=338 changed_stripes=4 full_data_read=9871360 selective_data_read=32768 previous_parity_read=32768 new_parity_write=0 history_no_dedup=15450112 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=base stride=1 stripes=256 single_chunk_over_two=253 two_chunks_over_two=256 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=base stride=16 stripes=768 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=base stride=64 stripes=768 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=base active_stripes=256 changed_stripes=256 full_data_read=8388608 selective_data_read=8388608 previous_parity_read=0 new_parity_write=2097152 history_no_dedup=2097152 history_unique=1572864 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=scattered stride=1 stripes=301 single_chunk_over_two=252 two_chunks_over_two=256 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=scattered stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=scattered stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=scattered active_stripes=301 changed_stripes=64 full_data_read=8572928 selective_data_read=339968 previous_parity_read=155648 new_parity_write=524288 history_no_dedup=4562944 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=clustered stride=1 stripes=307 single_chunk_over_two=258 two_chunks_over_two=262 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=clustered stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=clustered stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=clustered active_stripes=307 changed_stripes=8 full_data_read=8769536 selective_data_read=262144 previous_parity_read=0 new_parity_write=65536 history_no_dedup=7077888 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=dense stride=1 stripes=346 single_chunk_over_two=300 two_chunks_over_two=304 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=dense stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=dense stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=dense active_stripes=346 changed_stripes=64 full_data_read=10133504 selective_data_read=2097152 previous_parity_read=0 new_parity_write=524288 history_no_dedup=9912320 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=zero stride=1 stripes=338 single_chunk_over_two=292 two_chunks_over_two=296 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=zero stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=zero stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=zero active_stripes=338 changed_stripes=8 full_data_read=9871360 selective_data_read=0 previous_parity_read=0 new_parity_write=0 history_no_dedup=12681216 history_unique=2076672 recovered=30
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=repeat stride=1 stripes=338 single_chunk_over_two=292 two_chunks_over_two=296 max_blocks_per_chunk=8
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=repeat stride=16 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:190: volumeparity1744 physical_binding family=elf mode=repeat stride=64 stripes=779 single_chunk_over_two=0 two_chunks_over_two=0 max_blocks_per_chunk=1
+    regression_test.go:325: volumeparity1744 family=elf mode=repeat active_stripes=338 changed_stripes=4 full_data_read=9871360 selective_data_read=32768 previous_parity_read=32768 new_parity_write=0 history_no_dedup=15450112 history_unique=2076672 recovered=30
+--- PASS: TestBacklogNativeVolumeGenerationParity1744 (4.71s)
+PASS
