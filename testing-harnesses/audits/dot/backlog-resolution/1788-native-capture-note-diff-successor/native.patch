@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231504,23 +231504,24 @@
+ 
+ // CaptureMemberDiff is one member's part. Files count the regular files or objects.
+ type CaptureMemberDiff struct {
+-	Name    string          `json:"name"`
+-	Kind    string          `json:"kind"`
+-	Status  string          `json:"status"` // equal, changed, added, removed, or replaced: another root under this name
+-	From    string          `json:"from,omitempty"`
+-	To      string          `json:"to,omitempty"`
+-	Open    bool            `json:"open,omitempty"` // a writer has it now
+-	Added   int64           `json:"added,omitempty"`
+-	Removed int64           `json:"removed,omitempty"`
+-	Changed int64           `json:"changed,omitempty"`
+-	Renamed int64           `json:"renamed,omitempty"`
+-	Bytes   int64           `json:"bytes"` // the size on each side
+-	ToBytes int64           `json:"to_bytes"`
+-	Differ  int64           `json:"differing_bytes"` // of files or objects, all of those with other content; of a volume, the ranges
+-	Changes []CaptureChange `json:"changes,omitempty"`
+-	Ranges  []VolumeRange   `json:"ranges,omitempty"`
+-	Resized bool            `json:"resized,omitempty"`
+-	More    bool            `json:"more,omitempty"` // than Changes or Ranges list
++	Name        string          `json:"name"`
++	Kind        string          `json:"kind"`
++	Status      string          `json:"status"` // equal, changed, added, removed, or replaced: another root under this name
++	From        string          `json:"from,omitempty"`
++	To          string          `json:"to,omitempty"`
++	Open        bool            `json:"open,omitempty"` // a writer has it now
++	Added       int64           `json:"added,omitempty"`
++	Removed     int64           `json:"removed,omitempty"`
++	Changed     int64           `json:"changed,omitempty"`
++	Renamed     int64           `json:"renamed,omitempty"`
++	Bytes       int64           `json:"bytes"` // the size on each side
++	ToBytes     int64           `json:"to_bytes"`
++	Differ      int64           `json:"differing_bytes"` // of files or objects, all of those with other content; of a volume, the ranges
++	Changes     []CaptureChange `json:"changes,omitempty"`
++	Ranges      []VolumeRange   `json:"ranges,omitempty"`
++	Resized     bool            `json:"resized,omitempty"`
++	NoteChanged bool            `json:"note_changed,omitempty"` // volume generation note changed, irrespective of data ranges
++	More        bool            `json:"more,omitempty"`         // than Changes or Ranges list
+ }
+ 
+ // CaptureChange is one path or key. Paths of what was removed are the old ones, all others the new ones; what is below a renamed
+@@ -231728,6 +231729,7 @@
+ 			var old *VolumeRoot
+ 			if was != nil {
+ 				old = a.hold.vols[volKey(m.ID, was.Generation)].root
++				x.NoteChanged = !bytes.Equal(old.Note, now.Note)
+ 				if x.Resized = old.Size != now.Size; old.commit == now.commit {
+ 					x.Status = "equal"
+ 					break
+@@ -231737,7 +231739,7 @@
+ 					break
+ 				}
+ 				x.Differ, x.Changed = summary.bytes, summary.count
+-				if summary.count == 0 && !x.Resized {
++				if summary.count == 0 && !x.Resized && !x.NoteChanged {
+ 					x.Status = "equal"
+ 				}
+ 				x.Ranges, x.More = summary.ranges, summary.count > int64(limit)
