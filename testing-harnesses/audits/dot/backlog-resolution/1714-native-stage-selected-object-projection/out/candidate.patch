@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "388972aacedd28e475bf2d17a636383be9eca26b3804f0218bda25e272065a57"
+ 
+ // END rgProducerSource
+ 
+@@ -258564,6 +258564,145 @@
+ 	return res, err
+ }
+ 
++// StagePreviewName selects one object in a stage's scope.
++type StagePreviewName struct {
++	Bucket string
++	Key    string
++}
++
++// StagePreviewObject is a metadata projection, not a prepared commit receipt.
++// Base, Current and Projected are immutable object identities or nil for absence.
++// Change is "write", "delete" or "keep". Conflict concerns only this selected
++// name; other names, typed roots and whole-scope validation still require check.
++type StagePreviewObject struct {
++	Name      StagePreviewName
++	Base      *snapshotEntryV1
++	Current   *snapshotEntryV1
++	Projected *snapshotEntryV1
++	Change    string
++	Conflict  bool
++}
++
++// StagePreviewObjects reads the stage and current selected names at one local
++// namespace cut, then resolves the pinned base entries. It neither commits nor
++// freezes stage writes. A later change can invalidate the projection.
++func (s *Store) StagePreviewObjects(ctx context.Context, id string, names []StagePreviewName) ([]StagePreviewObject, error) {
++	if s.sharedOpen || !isStageID(id) {
++		return nil, stageErr("preview requires an open local stage")
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	defer s.stageLock(id)()
++	defer s.beginRead()()
++	r, err := s.stageLoad(id)
++	if err != nil {
++		return nil, err
++	}
++	if r.State != stageOpen || !time.Now().Before(r.Expires) {
++		return nil, stageErr("stage is not open and unexpired")
++	}
++	// Only scopes selected by the caller need a base; even a whole guard
++	// needs only its selected paths here, not a full readiness check.
++	index := make([]int, len(names))
++	selected := map[int]int{}
++	pick := &StageRecord{}
++	for i, n := range names {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		j := r.scopeOf(n.Bucket, n.Key)
++		if j < 0 || n.Key == "" {
++			return nil, stageErr("%s/%s is outside the stage's scopes", n.Bucket, n.Key)
++		}
++		k, ok := selected[j]
++		if !ok {
++			k = len(pick.Scopes)
++			selected[j] = k
++			sc := r.Scopes[j]
++			sc.Whole = false
++			pick.Scopes = append(pick.Scopes, sc)
++		}
++		index[i] = k
++	}
++	bases, done, err := s.stageBases(pick)
++	if err != nil {
++		return nil, err
++	}
++	defer done()
++	out := make([]StagePreviewObject, len(names))
++	entry := func(n StagePreviewName, o *objectEntry) *snapshotEntryV1 {
++		if o == nil {
++			return nil
++		}
++		return &snapshotEntryV1{Key: n.Key, ManifestUUID: o.manifestUUID, ManifestSHA256: hex.EncodeToString(o.manifestSHA256[:]), Size: o.size, ETag: o.etag, ContentType: o.contentType}
++	}
++	lookup := func(bucket, key string) (*objectEntry, error) {
++		o, e := s.lookupObject(bucket, key)
++		if errors.Is(e, errNoSuchKey) {
++			return nil, nil
++		}
++		return o, e
++	}
++	// Writers publish namespace changes under commitMu. No base path or
++	// object content is fetched while it is held.
++	err = func() error {
++		s.commitMu.Lock()
++		defer s.commitMu.Unlock()
++		for i, n := range names {
++			if err := ctx.Err(); err != nil {
++				return err
++			}
++			cur, err := lookup(n.Bucket, n.Key)
++			if err != nil {
++				return err
++			}
++			x := &out[i]
++			x.Name, x.Current, x.Change = n, entry(n, cur), "keep"
++			x.Projected = x.Current
++			key := n.Bucket + "/" + n.Key
++			ob, err := lookup(stagePrefix+id, key)
++			if err != nil {
++				return err
++			}
++			if ob != nil {
++				x.Projected, x.Change = entry(n, ob), "write"
++				continue
++			}
++			gone, err := lookup(stagePrefix+id, stageGone+key)
++			if err != nil {
++				return err
++			}
++			if gone != nil {
++				x.Projected, x.Change = nil, "delete"
++			}
++		}
++		return nil
++	}()
++	if err != nil {
++		return nil, err
++	}
++	for i := range out {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		x := &out[i]
++		b := bases[index[i]]
++		was, err := b.find(x.Name.Key)
++		if err != nil {
++			return nil, err
++		}
++		if was != nil {
++			v := *was
++			x.Base = &v
++		}
++		if x.Change != "keep" || r.Scopes[r.scopeOf(x.Name.Bucket, x.Name.Key)].Whole {
++			x.Conflict = (x.Base == nil) != (x.Current == nil) || x.Base != nil && (x.Base.ManifestUUID != x.Current.ManifestUUID || x.Base.ManifestSHA256 != x.Current.ManifestSHA256)
++		}
++	}
++	return out, nil
++}
++
+ // stageRows passes the staged changes after a key of the bucket, at most n (0: all).
+ func (s *Store) stageRows(id, after string, n int, fn func(StageRow)) error {
+ 	for {

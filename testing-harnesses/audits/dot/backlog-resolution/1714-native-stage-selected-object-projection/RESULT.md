@@ -1,0 +1,5 @@
+# Accepted independent native #352: selected stage projection
+
+Exact DF207 owner blob367e0d4cf7129644c1a54e30b5a637db4be4da66. Final engine9a8e1c18c5cb158d8ca26a9e719a0566a18e375a SHA256 800220719fc9c0b06b1dbb76b8cfb1647e161662ab86b4ffe262639e4bdc4b0a. Native build, ordinary test, producer update, race with producer verification and zero-fuzz exact replay all pass.
+
+Local StagePreviewObjects reports requested ordered names, base/current/projected manifest identities and selected conflict. Native stage lock and current namespace commit lock establish one selected metadata cut; immutable pinned base resolution follows without holding commit lock or freezing writers. Actual 520-entry native catalog, reopened stage, preserved duplicate order, write-over-delete, missing names, partial unrelated merge with exact subsequent commit/body, whole and partial selected conflicts, cancellation, outside-scope and committed-state refusal, deep verification. No body reads, new endpoint or format, global readiness/commit guarantee. A concurrent duplicate-name holdout against exact final is separately queued1716.
