@@ -60,6 +60,7 @@ import (
 	"log"
 	"maps"
 	"math"
+	"math/big"
 	"math/bits"
 	randX "math/rand"
 	"math/rand/v2"
@@ -32596,6 +32597,9 @@ type Store struct {
 	ckLayouts     ckLayouts
 	owners        owners // named holders of roots (section 16zn)
 	views         views  // read sessions (section 16zx2)
+	facts         factsLog
+	selOnce       sync.Once
+	selSem        chan struct{}
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -40831,6 +40835,7 @@ func (s *Store) endWriting() error {
 	s.writingEnded = true
 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
 	s.views.stop()          // their files stay: the next open goes on with them
+	s.facts.close()
 	s.foldStop.Store(true)
 	s.lifecycleRun.Load().stop()
 	s.stopMaintenance()
@@ -45702,7 +45707,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	if rawPath == zeros3ViewPath || rawPath == zeros3ViewReadPath || rawPath == zeros3ViewExtentsPath {
+	if rawPath == zeros3ViewPath || rawPath == zeros3ViewReadPath || rawPath == zeros3ViewExtentsPath || rawPath == zeros3ViewPlanPath {
 		srv.handleView(w, r, rawPath, rawQuery, check)
 		return
 	}
@@ -81414,7 +81419,7 @@ func backupSkip(rel string, dir bool) bool {
 	if rel == "LOCK" || rel == handoffName { // the record names this directory, not its copies (section 13g3)
 		return true
 	}
-	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == protLocalDir)
+	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == protLocalDir || rel == factsDir)
 }
 
 func backupStagingDir(rel string) bool { return rel[strings.LastIndexByte(rel, '/')+1:] == "tmp" }
@@ -83968,7 +83973,7 @@ var handoffKnown = []string{
 // handoffLeaves reports root entries a move leaves behind: each directory has
 // its own lock and record, and the rest is disposable.
 func handoffLeaves(rel string) bool {
-	return rel == "LOCK" || rel == handoffName || rel == "lost+found" || rel == remoteDiskCacheDir ||
+	return rel == "LOCK" || rel == handoffName || rel == "lost+found" || rel == remoteDiskCacheDir || rel == factsDir ||
 		strings.HasPrefix(rel, ".locator-") // staging files of an interrupted locator build
 }
 
@@ -88275,7 +88280,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
-	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewVersion
+	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -156992,7 +156997,7 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 		if d.IsDir() {
 			// The store's startup and offline GC treat tmp files as
 			// uncommitted staging, never as optimizer input.
-			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir || rel == protLocalDir {
+			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir || rel == protLocalDir || rel == factsDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -191395,7 +191400,7 @@ func protectStatus(root string) (st protStatus, err error) {
 		}
 		rel, _ := filepath.Rel(root, path)
 		if d.IsDir() {
-			if rel == protLocalDir || rel == "tmp" || rel == remoteDiskCacheDir || rel == rgPlanCacheDir {
+			if rel == protLocalDir || rel == "tmp" || rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == factsDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -191611,7 +191616,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 		return "derived", true
 	case "LOCK", "segments.lock", handoffName, viewsDir:
 		return "local", true
-	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found":
+	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found", factsDir:
 		return "disposable", true
 	}
 	return "disposable", strings.HasPrefix(top, ".locator-")
@@ -221048,8 +221053,10 @@ const (
 var errPQProject = errors.New("parquet: cannot make this projection")
 
 type tcReader struct {
-	b   []byte
-	err error
+	b    []byte
+	err  error
+	n    int // values read
+	most int // that may be; 0: any number
 }
 
 func (r *tcReader) fail() {
@@ -221108,7 +221115,7 @@ func (r *tcReader) fields(depth int) *tcFields {
 }
 
 func (r *tcReader) value(t byte, depth int, item bool) any {
-	if depth > 24 {
+	if r.n++; depth > 24 || r.most > 0 && r.n > r.most {
 		r.fail()
 		return nil
 	}
@@ -221257,63 +221264,94 @@ func tcListOf(items []*tcFields) *tcList {
 	return l
 }
 
-// pqProject plans a projection of the Parquet file src, of which read gives any range: the ranges of the new file, in
-// which source 0 is the file. groups are the row groups to keep, ascending (nil: all).
-func pqProject(size int64, read func(off, n int64) ([]byte, error), columns []string, groups []int) (ranges []ComposeRange, total int64, err error) {
-	refuse := func(format string, a ...any) ([]ComposeRange, int64, error) {
-		return nil, 0, fmt.Errorf("%w: "+format, append([]any{errPQProject}, a...)...)
+// pqMeta is the footer of a Parquet file.
+type pqMeta struct {
+	size   int64
+	meta   *tcFields
+	schema []*tcFields
+	names  []string // the top-level columns, in the file's order
+	have   map[string]pqTop
+	leaf   int // how many leaves there are
+	all    []*tcFields
+	values int // read from the footer
+
+	groups  []pqGroup // from check on
+	ordered []bool
+	read    func(off, n int64) ([]byte, error)
+}
+
+// pqTop is a top-level column: a subtree of the schema, which is a tree in depth-first order, with a run of leaves.
+type pqTop struct{ from, to, leaf, leaves int }
+
+type (
+	pqGroup struct {
+		rows int64
+		cols []pqColumn
 	}
-	damaged := func() ([]ComposeRange, int64, error) { return nil, 0, errors.New("parquet: damaged footer") }
+	pqColumn struct {
+		off, size, codec, values int64
+		stats                    *tcFields
+	}
+)
+
+func pqRefuse(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errPQProject}, a...)...)
+}
+
+var errPQDamaged = errors.New("parquet: damaged footer")
+
+// list gives the structures in a list of f; false: it is none.
+func (f *tcFields) list(id int16) ([]*tcFields, bool) {
+	l, _ := tcGet[*tcList](f, id)
+	return tcStructs(l)
+}
+
+// pqReadMeta reads the footer of a file of size bytes, of which read gives any range. most bounds the values in it (0: not).
+func pqReadMeta(size int64, read func(off, n int64) ([]byte, error), most int) (*pqMeta, error) {
 	if size < 12 {
-		return refuse("not a Parquet file")
+		return nil, pqRefuse("not a Parquet file")
 	}
 	end, err := read(size-8, 8)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	n := int64(binary.LittleEndian.Uint32(end))
 	if string(end[4:]) != "PAR1" || n > size-12 {
-		return refuse("not a Parquet file, or one with an encrypted footer")
+		return nil, pqRefuse("not a Parquet file, or one with an encrypted footer")
 	}
 	if n > pqFooterMax {
-		return refuse("a footer of %d bytes", n)
+		return nil, pqRefuse("a footer of %d bytes", n)
 	}
 	raw, err := read(size-8-n, n)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
-	r := &tcReader{b: raw}
-	meta := r.fields(0)
+	r := &tcReader{b: raw, most: most}
+	m := &pqMeta{size: size, meta: r.fields(0), have: map[string]pqTop{}}
+	if m.values = r.n; most > 0 && r.n > most {
+		return nil, pqRefuse("a footer of more than %d values", most)
+	}
 	if r.err != nil {
-		return nil, 0, r.err
+		return nil, r.err
 	}
-	if meta.index(8) >= 0 {
-		return refuse("the file is encrypted")
+	if m.meta.index(8) >= 0 {
+		return nil, pqRefuse("the file is encrypted")
 	}
-	list := func(f *tcFields, id int16) []*tcFields {
-		l, _ := tcGet[*tcList](f, id)
-		s, ok := tcStructs(l)
-		if !ok {
-			r.fail()
-		}
-		return s
+	var ok1, ok2 bool
+	m.schema, ok1 = m.meta.list(2)
+	m.all, ok2 = m.meta.list(4)
+	if !ok1 || !ok2 || len(m.schema) == 0 {
+		return nil, errPQDamaged
 	}
-	schema, all := list(meta, 2), list(meta, 4)
-	if r.err != nil || len(schema) == 0 {
-		return damaged()
-	}
-
-	// The schema is a tree in depth-first order; a top-level column is a subtree with a run of leaves.
-	type column struct{ from, to, leaf, leaves int }
-	at, leaf := 1, 0
+	at := 1
 	var skip func(depth int) bool
 	skip = func(depth int) bool {
-		if at >= len(schema) || depth > 100 {
+		if at >= len(m.schema) || depth > 100 {
 			return false
 		}
-		kids, _ := tcGet[int64](schema[at], 5)
+		kids, _ := tcGet[int64](m.schema[at], 5)
 		if at++; kids <= 0 {
-			leaf++
+			m.leaf++
 			return true
 		}
 		for ; kids > 0; kids-- {
@@ -221323,24 +221361,88 @@ func pqProject(size int64, read func(off, n int64) ([]byte, error), columns []st
 		}
 		return true
 	}
-	have := map[string]column{}
-	var names []string
-	top, _ := tcGet[int64](schema[0], 5)
+	top, _ := tcGet[int64](m.schema[0], 5)
 	for range top {
-		c := column{from: at, leaf: leaf}
+		c := pqTop{from: at, leaf: m.leaf}
 		if !skip(0) {
-			return damaged()
+			return nil, errPQDamaged
 		}
-		c.to, c.leaves = at, leaf-c.leaf
-		name, _ := tcGet[[]byte](schema[c.from], 4)
-		if _, twice := have[string(name)]; twice {
-			return refuse("two columns are called %q", name)
+		c.to, c.leaves = at, m.leaf-c.leaf
+		name, _ := tcGet[[]byte](m.schema[c.from], 4)
+		if _, twice := m.have[string(name)]; twice {
+			return nil, pqRefuse("two columns are called %q", name)
 		}
-		have[string(name)] = c
-		names = append(names, string(name))
+		m.have[string(name)] = c
+		m.names = append(m.names, string(name))
 	}
-	if at != len(schema) {
-		return damaged()
+	if at != len(m.schema) {
+		return nil, errPQDamaged
+	}
+	return m, nil
+}
+
+// check reads where the column chunks of all row groups are.
+func (m *pqMeta) check() error {
+	m.ordered = make([]bool, m.leaf)
+	if l, ok := tcGet[*tcList](m.meta, 7); ok && len(l.items) == m.leaf {
+		for i, x := range l.items {
+			f, ok := x.(*tcFields)
+			m.ordered[i] = ok && len(*f) == 1 && (*f)[0].id == 1 // the order of the type
+		}
+	}
+	for _, g := range m.all {
+		cols, ok := g.list(1)
+		rows, ok1 := tcGet[int64](g, 3)
+		if !ok || !ok1 || rows < 0 || len(cols) != m.leaf {
+			return errPQDamaged
+		}
+		x := pqGroup{rows: rows, cols: make([]pqColumn, len(cols))}
+		for i, cc := range cols {
+			md, ok := tcGet[*tcFields](cc, 3)
+			if cc.index(1) >= 0 || cc.index(8) >= 0 || cc.index(9) >= 0 || !ok {
+				return pqRefuse("a column chunk is encrypted or in another file")
+			}
+			c := &x.cols[i]
+			var oks [4]bool
+			c.off, oks[0] = tcGet[int64](md, 9)
+			c.size, oks[1] = tcGet[int64](md, 7)
+			c.codec, oks[2] = tcGet[int64](md, 4)
+			c.values, oks[3] = tcGet[int64](md, 5)
+			if d, ok := tcGet[int64](md, 11); ok && d > 0 && d < c.off {
+				c.off = d
+			}
+			if slices.Contains(oks[:], false) || c.off < 4 || c.size < 0 || c.values < 0 || c.off > m.size-8 || c.size > m.size-8-c.off {
+				return errPQDamaged
+			}
+			c.stats, _ = tcGet[*tcFields](md, 12)
+		}
+		m.groups = append(m.groups, x)
+	}
+	return nil
+}
+
+// pqProject plans a projection of the Parquet file src, of which read gives any range: the ranges of the new file, in
+// which source 0 is the file. groups are the row groups to keep, ascending (nil: all).
+func pqProject(size int64, read func(off, n int64) ([]byte, error), columns []string, groups []int) (ranges []ComposeRange, total int64, err error) {
+	m, err := pqReadMeta(size, read, 0)
+	if err != nil {
+		return nil, 0, err
+	}
+	return m.project(read, columns, groups)
+}
+
+// project uses the footer up.
+func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []string, groups []int) (ranges []ComposeRange, total int64, err error) {
+	refuse := func(format string, a ...any) ([]ComposeRange, int64, error) { return nil, 0, pqRefuse(format, a...) }
+	damaged := func() ([]ComposeRange, int64, error) { return nil, 0, errPQDamaged }
+	size, meta, schema, all, have, names, leaf := m.size, m.meta, m.schema, m.all, m.have, m.names, m.leaf
+	r := &tcReader{}
+	list := func(f *tcFields, id int16) []*tcFields {
+		s, ok := f.list(id)
+		if !ok {
+			r.fail()
+		}
+		return s
 	}
 	for _, c := range columns {
 		if _, ok := have[c]; !ok {
@@ -222017,6 +222119,2903 @@ func parseRowGroups(s string) (out []int, err error) {
 		}
 	}
 	return out, nil
+}
+
+// =============================================================================
+// 16ze2. Selections: the Parquet files of a view, by columns and by what their row groups can hold (`zeros3 view open -where`, DF213)
+//
+// A collection of Parquet files is read through footers: each reader fetches those of all files, and leaves out row groups whose
+// statistics exclude what it looks for. That needs a round trip per file at least, does nothing where a writer left no statistics or one
+// wrong value stretched them, and drops rows without a word where they are wrong. A selection does it once, in the server, for a member of a view:
+// the member then shows, under the same names, Parquet files that have the asked columns and the row groups that may hold a matching row.
+//
+//   - Contract. No row for which the condition is true is missing, whatever reader evaluates it as SQL does; other rows may be there, so the reader
+//     applies the condition again. What cannot be judged is kept. A selection never decides by itself that a row matches.
+//   - Evidence. A row group is left out for what its own bytes say: the values of the columns are decoded once, and facts about them - counts of
+//     nulls and NaNs, up to selIntervals intervals that cover all values, a filter of the values for equality - are kept under the identity of the
+//     chunks that hold the column chunk. A file that shares them, as a rewrite with another column does, shares the facts. What the file's footer
+//     claims about its values is believed only if a request says so ("statistics").
+//   - Facts are derived: a store without its facts/ has lost nothing, and makes them again. They are bounded, and no root.
+//   - Files are not written. A file of a selection is the ranges of its source and a new footer (pqProject), made when it is read.
+//     It has an ETag of its own and stays the same for the life of the view, also over a restart, or cannot be read any more.
+//   - Files that are not Parquet, are encrypted or cannot be understood are shown as they are.
+//
+// Conditions. AND, OR and parentheses over: COLUMN = != <> < <= > >= LITERAL, [NOT] IN (...), [NOT] BETWEEN a AND b, IS [NOT] NULL. A comparison with null is
+// not true. NaN is greater than all numbers for some readers and never compares for others: a row group with one is kept where that matters. Strings compare
+// by bytes. A column that a file does not have is null there, unless the name's path says NAME=VALUE (Hive partitions); one whose name differs in case
+// only, repeated ones, and types without an order here are not judged. A time without a zone against one with a zone may be meant
+// in any zone.
+// =============================================================================
+
+const (
+	zeros3ViewPlanPath = "/_zeros3/v1/view/plan"
+
+	factsDir     = "facts"
+	factsVersion = "zeros3 facts 1"
+
+	selIntervals    = 16       // of a column chunk's facts
+	selIntervalsMid = 64       // while they are made
+	selFilterMax    = 1 << 15  // blocks of 32 bytes
+	selBoundMax     = 256      // bytes of a string that bounds others
+	selPageMax      = 64 << 20 // of a page, stored or decoded
+	selFilesMax     = 200_000  // of one member
+	selMemoryMax    = 256 << 20
+	selWhereMax     = 64 << 10
+	selBatch        = 64      // files whose footers are held at once, if together they have
+	selValuesMax    = 1 << 21 // values at most; a footer with more is not read
+	selPlanPage     = 1000
+	selTail         = 64 << 10 // read at once from the end of a file
+)
+
+var (
+	factsLogMax   = int64(64 << 20) // of each of the two files; variables for tests
+	factsEntryMax = 1 << 18
+)
+
+// TableSelect is what a member of a view is to show of its Parquet files.
+type TableSelect struct {
+	Columns []string `json:"columns,omitempty"` // top-level columns; those of Where are added; none: all
+	Where   string   `json:"where,omitempty"`
+	// Statistics lets row groups be left out for what footers claim, and decodes nothing.
+	Statistics bool `json:"statistics,omitempty"`
+}
+
+// TableSelected says what a selection has.
+type TableSelected struct {
+	Files        int    `json:"files"`                         // Parquet files that were judged
+	Kept         int    `json:"files_kept"`                    // that have row groups left
+	Schemas      int    `json:"files_empty"`                   // shown without rows, since no earlier file has their schema
+	Omitted      int    `json:"files_omitted"`                 // not shown
+	Whole        int    `json:"files_unread,omitempty"`        // Parquet files shown as they are: they cannot be projected
+	Other        int    `json:"files_other,omitempty"`         // files of another kind, shown as they are
+	Groups       int    `json:"row_groups"`                    //
+	GroupsKept   int    `json:"row_groups_kept"`               //
+	Unjudged     int    `json:"row_groups_unjudged"`           // kept although a column could not be judged
+	Rows         int64  `json:"rows"`                          //
+	RowsKept     int64  `json:"rows_kept"`                     //
+	SourceBytes  int64  `json:"source_bytes"`                  // of all files of the member
+	Bytes        int64  `json:"bytes"`                         // of the files it shows
+	Facts        int64  `json:"facts"`                         // column chunks whose facts were used
+	Decoded      int64  `json:"facts_made"`                    // of them now
+	DecodedBytes int64  `json:"decoded_bytes"`                 // stored bytes of these
+	Wrong        int64  `json:"statistics_wrong"`              // column chunks whose footer claims what the values contradict
+	Digest       string `json:"digest"`                        // of what it shows
+	WrongFile    string `json:"statistics_wrong_in,omitempty"` // the first
+}
+
+// SelectionFile is a file of a selection as readers of the original files need it.
+type SelectionFile struct {
+	Path string `json:"path"` // in the view
+	Size int64  `json:"size"` // of the source
+	ETag string `json:"etag"` // of the source
+	// State: rows, empty (its schema only), omitted, unread (Parquet, shown whole), other.
+	State     string `json:"state"`
+	Why       string `json:"why,omitempty"`
+	ShownSize int64  `json:"shown_size,omitempty"`
+	ShownETag string `json:"shown_etag,omitempty"`
+	Rows      int64  `json:"rows,omitempty"`
+	RowsKept  int64  `json:"rows_kept,omitempty"`
+	Of        int    `json:"row_groups,omitempty"`
+	Groups    []int  `json:"keep,omitempty"` // ordinals of the source's row groups
+}
+
+type SelectionPlan struct {
+	View   string          `json:"view"`
+	Cut    string          `json:"cut"`
+	Member string          `json:"member"`
+	Select *TableSelect    `json:"select"`
+	Digest string          `json:"digest"`
+	Files  []SelectionFile `json:"files"`
+	Next   string          `json:"next,omitempty"` // ask again with after=
+}
+
+// ---- conditions ---------------------------------------------------------------------
+
+type (
+	selLit struct {
+		text   string
+		quoted bool // a string; otherwise a number, true or false
+	}
+	selBound struct {
+		lit    selLit
+		strict bool
+	}
+	// selNode is a condition. A range has all bounds that one AND sets for a column.
+	selNode struct {
+		op     byte // & | r(ange) n(ot equal) 0 (is null) 1 (is not null)
+		kids   []*selNode
+		col    string
+		lo, hi []selBound
+		lit    selLit
+	}
+	selParser struct {
+		s     string
+		at    int
+		tok   string // the current one; "" at the end
+		kind  byte   // w(ord) q(uoted name) s(tring) n(umber) p(unctuation)
+		nodes int
+	}
+)
+
+func (p *selParser) fail(format string, a ...any) error {
+	return viewErr("condition, at byte %d: "+format, append([]any{p.at - len(p.tok)}, a...)...)
+}
+
+func (p *selParser) next() error {
+	for p.at < len(p.s) && strings.IndexByte(" \t\r\n", p.s[p.at]) >= 0 {
+		p.at++
+	}
+	p.tok, p.kind = "", 0
+	if p.at == len(p.s) {
+		return nil
+	}
+	word := func(c byte) bool {
+		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c >= 0x80 || c >= '0' && c <= '9'
+	}
+	digit := func(i int) bool { return i < len(p.s) && p.s[i] >= '0' && p.s[i] <= '9' }
+	from, c := p.at, p.s[p.at]
+	switch {
+	case c == '\'' || c == '"':
+		var b []byte
+		for i := p.at + 1; ; i++ {
+			if i >= len(p.s) {
+				return p.fail("an open quote")
+			}
+			if p.s[i] == c {
+				if i++; i >= len(p.s) || p.s[i] != c {
+					p.at = i
+					break
+				}
+			}
+			b = append(b, p.s[i])
+		}
+		if p.tok, p.kind = string(b), 's'; c == '"' {
+			p.kind = 'q'
+		}
+		return nil
+	case digit(p.at) || (c == '-' || c == '+' || c == '.') && (digit(p.at+1) || p.at+2 < len(p.s) && p.s[p.at+1] == '.' && digit(p.at+2)):
+		for p.at++; p.at < len(p.s) && (digit(p.at) || strings.IndexByte(".eE", p.s[p.at]) >= 0 || strings.IndexByte("+-", p.s[p.at]) >= 0 && p.s[p.at-1]|32 == 'e'); p.at++ {
+		}
+		p.kind = 'n'
+	case word(c):
+		for p.at++; p.at < len(p.s) && (word(p.s[p.at]) || p.s[p.at] == '$'); p.at++ {
+		}
+		p.kind = 'w'
+	default:
+		p.at++
+		p.kind = 'p'
+		if p.at < len(p.s) && slices.Contains([]string{"<=", ">=", "!=", "<>", "=="}, p.s[from:p.at+1]) {
+			p.at++
+		}
+	}
+	p.tok = p.s[from:p.at]
+	return nil
+}
+
+func (p *selParser) is(word string) bool { return p.kind == 'w' && strings.EqualFold(p.tok, word) }
+
+func (p *selParser) took(word string) (bool, error) {
+	if p.is(word) || p.kind == 'p' && p.tok == word {
+		return true, p.next()
+	}
+	return false, nil
+}
+
+func (p *selParser) want(word string) error {
+	ok, err := p.took(word)
+	if err == nil && !ok {
+		err = p.fail("wants %s, not %q", word, p.tok)
+	}
+	return err
+}
+
+func selParse(s string) (*selNode, error) {
+	if len(s) > selWhereMax {
+		return nil, viewErr("a condition of %d bytes; at most %d", len(s), selWhereMax)
+	}
+	p := &selParser{s: s}
+	err := p.next()
+	if err != nil {
+		return nil, err
+	}
+	n, err := p.or(0)
+	if err == nil && p.kind != 0 {
+		err = p.fail("%q is not expected here", p.tok)
+	}
+	return n, err
+}
+
+func (p *selParser) or(depth int) (*selNode, error) { return p.join(depth, '|') }
+
+func (p *selParser) join(depth int, op byte) (*selNode, error) {
+	n := &selNode{op: op}
+	for {
+		var k *selNode
+		var err error
+		if op == '|' {
+			k, err = p.join(depth, '&')
+		} else {
+			k, err = p.term(depth)
+		}
+		if err != nil {
+			return nil, err
+		}
+		n.kids = append(n.kids, k)
+		more, err := p.took(map[byte]string{'|': "or", '&': "and"}[op])
+		if err != nil {
+			return nil, err
+		}
+		if !more {
+			break
+		}
+	}
+	if len(n.kids) == 1 {
+		return n.kids[0], nil
+	}
+	if op == '|' {
+		return n, nil
+	}
+	// All ranges of one column are one: that a value lies above one bound and another below the next says nothing.
+	var kids []*selNode
+	for _, k := range n.kids {
+		var in []*selNode
+		if in = []*selNode{k}; k.op == '&' {
+			in = k.kids
+		}
+		for _, k := range in {
+			if i := slices.IndexFunc(kids, func(o *selNode) bool { return o.op == 'r' && o.col == k.col }); k.op == 'r' && i >= 0 {
+				kids[i].lo, kids[i].hi = append(kids[i].lo, k.lo...), append(kids[i].hi, k.hi...)
+				continue
+			}
+			kids = append(kids, k)
+		}
+	}
+	if n.kids = kids; len(kids) == 1 {
+		return kids[0], nil
+	}
+	return n, nil
+}
+
+func (p *selParser) term(depth int) (*selNode, error) {
+	if p.nodes++; depth > 64 || p.nodes > 1<<14 {
+		return nil, p.fail("too deep or too long")
+	}
+	if ok, err := p.took("("); ok || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		n, err := p.or(depth + 1)
+		if err == nil {
+			err = p.want(")")
+		}
+		return n, err
+	}
+	var name []string
+	for {
+		reserved := p.kind == 'w' && slices.ContainsFunc([]string{"and", "or", "not", "in", "is", "null", "true", "false", "between"}, p.is)
+		if p.kind != 'w' && p.kind != 'q' || reserved {
+			return nil, p.fail("wants a column, not %q; put unusual names into double quotes, and the column before the literal", p.tok)
+		}
+		name = append(name, p.tok)
+		if err := p.next(); err != nil {
+			return nil, err
+		}
+		if ok, err := p.took("."); err != nil {
+			return nil, err
+		} else if !ok {
+			break
+		}
+	}
+	col := strings.Join(name, ".")
+	if ok, err := p.took("is"); ok || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		not, err := p.took("not")
+		if err == nil {
+			err = p.want("null")
+		}
+		return &selNode{op: map[bool]byte{false: '0', true: '1'}[not], col: col}, err
+	}
+	not, err := p.took("not")
+	if err != nil {
+		return nil, err
+	}
+	if ok, err := p.took("in"); ok || err != nil {
+		n := &selNode{op: '|'}
+		if not {
+			n.op = '&'
+		}
+		if err == nil {
+			err = p.want("(")
+		}
+		for err == nil {
+			var l selLit
+			if l, err = p.literal(); err != nil {
+				break
+			}
+			if p.nodes++; p.nodes > 1<<14 {
+				return nil, p.fail("too long")
+			}
+			if not {
+				n.kids = append(n.kids, &selNode{op: 'n', col: col, lit: l})
+			} else {
+				n.kids = append(n.kids, selEqual(col, l))
+			}
+			more := false
+			if more, err = p.took(","); err == nil && !more {
+				return n, p.want(")")
+			}
+		}
+		return nil, err
+	}
+	if ok, err := p.took("between"); ok || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		a, err := p.literal()
+		if err == nil {
+			err = p.want("and")
+		}
+		if err != nil {
+			return nil, err
+		}
+		b, err := p.literal()
+		if not {
+			return &selNode{op: '|', kids: []*selNode{{op: 'r', col: col, hi: []selBound{{a, true}}}, {op: 'r', col: col, lo: []selBound{{b, true}}}}}, err
+		}
+		return &selNode{op: 'r', col: col, lo: []selBound{{a, false}}, hi: []selBound{{b, false}}}, err
+	}
+	op := p.tok
+	if not || p.kind != 'p' || !slices.Contains([]string{"=", "==", "!=", "<>", "<", "<=", ">", ">="}, op) {
+		return nil, p.fail("wants a comparison after %s, not %q", col, p.tok)
+	}
+	if err := p.next(); err != nil {
+		return nil, err
+	}
+	l, err := p.literal()
+	if err != nil {
+		return nil, err
+	}
+	switch op {
+	case "=", "==":
+		return selEqual(col, l), nil
+	case "!=", "<>":
+		return &selNode{op: 'n', col: col, lit: l}, nil
+	case "<", "<=":
+		return &selNode{op: 'r', col: col, hi: []selBound{{l, op == "<"}}}, nil
+	}
+	return &selNode{op: 'r', col: col, lo: []selBound{{l, op == ">"}}}, nil
+}
+
+func selEqual(col string, l selLit) *selNode {
+	return &selNode{op: 'r', col: col, lo: []selBound{{l, false}}, hi: []selBound{{l, false}}}
+}
+
+func (p *selParser) literal() (l selLit, err error) {
+	if p.is("date") || p.is("timestamp") || p.is("timestamptz") { // DATE '2024-01-01'
+		if err := p.next(); err != nil {
+			return l, err
+		}
+		if p.kind != 's' {
+			return l, p.fail("wants a quoted time, not %q", p.tok)
+		}
+	}
+	switch {
+	case p.kind == 's':
+		l = selLit{p.tok, true}
+	case p.kind == 'n':
+		if _, ok := selNumber(p.tok); !ok {
+			return l, p.fail("%q is not a number that can be used", p.tok)
+		}
+		l = selLit{p.tok, false}
+	case p.is("true") || p.is("false"):
+		l = selLit{strings.ToLower(p.tok), false}
+	default:
+		return l, p.fail("wants a number, a 'string', true or false, not %q", p.tok)
+	}
+	return l, p.next()
+}
+
+// selNumber reads a decimal number exactly. Its exponent is bounded, since the result has that many digits.
+func selNumber(s string) (*big.Rat, bool) {
+	if len(s) > 400 || strings.ContainsAny(s, "/xXpP_oObB") {
+		return nil, false
+	}
+	if _, e, ok := strings.Cut(strings.ToLower(s), "e"); ok {
+		if n, err := strconv.Atoi(e); err != nil || n > 400 || n < -400 {
+			return nil, false
+		}
+	}
+	return new(big.Rat).SetString(s)
+}
+
+func (n *selNode) columns(out []string) []string {
+	if n == nil {
+		return out
+	}
+	if n.op != '&' && n.op != '|' && !slices.Contains(out, n.col) {
+		out = append(out, n.col)
+	}
+	for _, k := range n.kids {
+		out = k.columns(out)
+	}
+	return out
+}
+
+// ---- columns and their types ------------------------------------------------------------
+
+// selType says how the values of a leaf are ordered. Numbers of all kinds become 64-bit keys in their order.
+type selType struct {
+	phys, tlen int
+	maxDef     int
+	class      byte     // i(nt64) u(int64) f(loat64) b(ytes); 0: none that is known here
+	scale      *big.Rat // a stored value is the literal's times this; nil: 1
+	time       bool     // literals are times
+	zone       int8     // of a time: 1 it is an instant, 0 it has no zone, -1 nobody knows
+	bool       bool
+	exact      bool // decimal
+	blob       bool // bytes that nothing says are text
+}
+
+func pow10(n int64) *big.Rat {
+	return new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(n), nil))
+}
+
+// selTypeOf reads a leaf of the schema.
+func selTypeOf(e *tcFields, maxDef int) (t selType) {
+	num := func(id int16, none int64) int64 {
+		if v, ok := tcGet[int64](e, id); ok {
+			return v
+		}
+		return none
+	}
+	t = selType{phys: int(num(1, -1)), tlen: int(num(2, 0)), maxDef: maxDef}
+	conv, logical := num(6, -1), int16(0)
+	var arg *tcFields
+	if u, ok := tcGet[*tcFields](e, 10); ok && len(*u) > 0 {
+		logical = (*u)[0].id
+		if arg, _ = (*u)[0].v.(*tcFields); arg == nil {
+			arg = &tcFields{}
+		}
+	} else if ok {
+		return t // a type of a later version
+	}
+	if logical == 0 { // older writers
+		arg = &tcFields{}
+		switch conv {
+		case -1:
+		case 0:
+			logical = 1
+		case 4:
+			logical = 4
+		case 5:
+			logical = 5
+			arg.set(1, tcI32, num(7, 0))
+		case 6:
+			logical = 6
+		case 9, 10:
+			logical = 8
+			arg.set(1, tcTrue, true)
+			unit := &tcFields{}
+			unit.set(int16(conv-8), tcStruct, &tcFields{})
+			arg.set(2, tcStruct, unit)
+			t.zone = -1 // some writers marked local times so, too
+		case 11, 12, 13, 14, 15, 16, 17, 18:
+			logical = 10
+			arg.set(2, tcTrue, conv >= 15)
+		case 19:
+			logical = 12
+		default:
+			return t
+		}
+	}
+	fixed := t.phys == repPQTInt32 || t.phys == repPQTInt64
+	switch logical {
+	case 0:
+		switch t.phys {
+		case repPQTBoolean:
+			t.class, t.bool = 'i', true
+		case repPQTInt32, repPQTInt64:
+			t.class = 'i'
+		case repPQTInt96:
+			t.class, t.time, t.zone, t.scale = 'i', true, -1, pow10(6) // as microseconds
+		case repPQTFloat, repPQTDouble:
+			t.class = 'f'
+		case repPQTByteArr:
+			t.class, t.blob = 'b', true
+		}
+	case 1, 4, 12:
+		if t.phys == repPQTByteArr {
+			t.class = 'b'
+		}
+	case 5:
+		s, _ := tcGet[int64](arg, 1)
+		if t.phys != repPQTBoolean && t.phys != repPQTFloat && t.phys != repPQTDouble && t.phys != repPQTInt96 && s >= 0 && s <= 76 {
+			t.class, t.scale, t.exact = 'i', pow10(s), true
+		}
+	case 11: // always null
+		if fixed {
+			t.class = 'i'
+		}
+	case 6:
+		if t.phys == repPQTInt32 {
+			t.class, t.time, t.scale = 'i', true, big.NewRat(1, 86400)
+		}
+	case 8:
+		unit, _ := tcGet[*tcFields](arg, 2)
+		if t.phys != repPQTInt64 || unit == nil || len(*unit) != 1 || (*unit)[0].id < 1 || (*unit)[0].id > 3 {
+			break
+		}
+		t.class, t.time, t.scale = 'i', true, pow10(3*int64((*unit)[0].id))
+		if utc, _ := tcGet[bool](arg, 1); utc && t.zone == 0 {
+			t.zone = 1
+		}
+	case 10:
+		signed, ok := tcGet[bool](arg, 2)
+		if fixed && ok {
+			if t.class = 'i'; !signed {
+				t.class = 'u'
+			}
+		}
+	}
+	return t
+}
+
+// selHull is what a literal may mean for a reader: any number from lo to hi. It is in stored units.
+type selHull struct{ lo, hi *big.Rat }
+
+func (h *selHull) add(r *big.Rat) {
+	if h.lo == nil || r.Cmp(h.lo) < 0 {
+		h.lo = r
+	}
+	if h.hi == nil || r.Cmp(h.hi) > 0 {
+		h.hi = r
+	}
+}
+
+func ratFloor(r *big.Rat) *big.Rat {
+	q := new(big.Int)
+	q.Div(r.Num(), r.Denom()) // Euclidean, and the denominator is positive
+	return new(big.Rat).SetInt(q)
+}
+
+func ratCeil(r *big.Rat) *big.Rat { return new(big.Rat).Neg(ratFloor(new(big.Rat).Neg(r))) }
+
+// hull gives the numbers that l may stand for in a column of type t; false: it is not to be compared with it here.
+func (t *selType) hull(l selLit) (h selHull, ok bool) {
+	if t.bool {
+		if l.quoted || l.text != "true" && l.text != "false" {
+			return h, false
+		}
+		h.add(new(big.Rat).SetInt64(int64(len("false") - len(l.text))))
+		return h, true
+	}
+	if t.time {
+		if !l.quoted {
+			return h, false
+		}
+		sec, zoned, ok := selTime(l.text)
+		if !ok {
+			return h, false
+		}
+		h.add(sec)
+		if us := new(big.Rat).Mul(sec, pow10(6)); !us.IsInt() { // some readers keep no more
+			h.add(new(big.Rat).Quo(ratFloor(us), pow10(6)))
+			h.add(new(big.Rat).Quo(ratCeil(us), pow10(6)))
+		}
+		day := t.phys == repPQTInt32
+		if t.zone < 0 || !day && zoned != (t.zone == 1) || day && zoned { // whoever compares them picks a zone
+			const most = 16 * 3600
+			h.lo, h.hi = new(big.Rat).Sub(h.lo, big.NewRat(most, 1)), new(big.Rat).Add(h.hi, big.NewRat(most, 1))
+		}
+		h.lo, h.hi = new(big.Rat).Mul(h.lo, t.scale), new(big.Rat).Mul(h.hi, t.scale)
+		if day { // the time of day may be cut off
+			h.lo = ratFloor(h.lo)
+		}
+		return h, true
+	}
+	if t.class == 'b' || !l.quoted && (l.text == "true" || l.text == "false") {
+		return h, false
+	}
+	r, ok := selNumber(strings.TrimSpace(l.text))
+	if !ok {
+		return h, false
+	}
+	h.add(r)
+	f, _ := r.Float64()
+	if t.class == 'f' {
+		if !math.IsInf(f, 0) {
+			h.add(new(big.Rat).SetFloat64(f))
+		}
+		if t.phys == repPQTFloat {
+			if f, _ := r.Float32(); !math.IsInf(float64(f), 0) {
+				h.add(new(big.Rat).SetFloat64(float64(f)))
+			} else { // it may become infinite, and equal to all that is
+				h.add(new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(int64(r.Sign())), 1100)))
+			}
+		} else if math.IsInf(f, 0) {
+			h.add(new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(int64(r.Sign())), 1100)))
+		}
+		return h, true
+	}
+	if t.scale != nil {
+		h.lo, h.hi = new(big.Rat).Mul(h.lo, t.scale), new(big.Rat).Mul(h.hi, t.scale)
+	}
+	if l.quoted || t.exact { // a text is made a value of the column, a number perhaps one of its scale
+		h.lo, h.hi = ratFloor(h.lo), ratCeil(h.hi)
+	}
+	if t.exact || strings.ContainsAny(l.text, ".eE") { // both may be compared as doubles
+		abs := new(big.Rat).Abs(h.hi)
+		if lo := new(big.Rat).Abs(h.lo); lo.Cmp(abs) > 0 {
+			abs = lo
+		}
+		if abs.Cmp(big.NewRat(1<<52, 1)) > 0 {
+			abs.Quo(abs, big.NewRat(1<<50, 1))
+			h.lo, h.hi = new(big.Rat).Sub(h.lo, abs), new(big.Rat).Add(h.hi, abs)
+		}
+	}
+	return h, true
+}
+
+// selTime reads a date, or a date and a time of day with up to nine digits of a second, as seconds since 1970.
+func selTime(s string) (sec *big.Rat, zoned, ok bool) {
+	s = strings.TrimSpace(s)
+	for _, f := range []string{"2006-01-02", "2006-01-02 15:04", "2006-01-02 15:04:05", "2006-01-02 15:04Z07:00", "2006-01-02 15:04:05Z07:00", "2006-01-02 15:04:05Z07"} {
+		x := s
+		if len(x) > 10 && x[10] == 'T' {
+			x = x[:10] + " " + x[11:]
+		}
+		t, err := time.Parse(f, x)
+		if err != nil {
+			continue
+		}
+		sec = new(big.Rat).SetFrac64(int64(t.Nanosecond()), 1e9)
+		return sec.Add(sec, new(big.Rat).SetInt64(t.Unix())), strings.Contains(f, "Z"), true
+	}
+	return nil, false, false
+}
+
+func keyInt(v int64) uint64 { return uint64(v) ^ 1<<63 }
+
+// keyFloat orders floats as numbers; both zeros are one. NaN has no key.
+func keyFloat(f float64) uint64 {
+	if f == 0 {
+		return 1 << 63
+	}
+	if b := math.Float64bits(f); b>>63 == 0 {
+		return b | 1<<63
+	} else {
+		return ^b
+	}
+}
+
+func floatOfKey(k uint64) float64 {
+	if k>>63 == 1 {
+		return math.Float64frombits(k &^ (1 << 63))
+	}
+	return math.Float64frombits(^k)
+}
+
+// selRange is a condition on the values of one column, in its keys or bytes.
+type selRange struct {
+	a, b             uint64 // a > b: nothing
+	lo, hi           []byte
+	loOpen, hiOpen   bool // no bound
+	loStrict, strict bool // the bounds themselves are out (strings)
+	nan              bool // NaN, if it is the greatest number, matches
+}
+
+func (r *selRange) point() bool {
+	return !r.loOpen && !r.hiOpen && !r.loStrict && !r.strict && r.a == r.b && bytes.Equal(r.lo, r.hi)
+}
+
+// bind makes the bounds a range of keys. false: a literal is not to be compared with the column here.
+func (t *selType) bind(lo, hi []selBound) (r selRange, ok bool) {
+	r = selRange{a: 0, b: math.MaxUint64, loOpen: len(lo) == 0, hiOpen: len(hi) == 0, nan: len(hi) == 0}
+	if t.class == 'b' {
+		for i, b := range slices.Concat(lo, hi) {
+			if !b.lit.quoted || t.blob && strings.Contains(b.lit.text, `\`) {
+				return r, false
+			}
+			v := []byte(b.lit.text)
+			if i < len(lo) {
+				if c := bytes.Compare(v, r.lo); i == 0 || c > 0 || c == 0 && b.strict {
+					r.lo, r.loStrict = v, b.strict
+				}
+			} else if c := bytes.Compare(v, r.hi); i == len(lo) || c < 0 || c == 0 && b.strict {
+				r.hi, r.strict = v, b.strict
+			}
+		}
+		if c := bytes.Compare(r.lo, r.hi); !r.loOpen && !r.hiOpen && (c > 0 || c == 0 && (r.loStrict || r.strict)) {
+			r.a, r.b = 1, 0
+		}
+		return r, true
+	}
+	for i, b := range slices.Concat(lo, hi) {
+		h, ok := t.hull(b.lit)
+		if !ok {
+			return r, false
+		}
+		if i < len(lo) {
+			k, ok := t.least(h.lo, b.strict)
+			if !ok {
+				r.a, r.b = 1, 0
+				return r, true
+			}
+			r.a = max(r.a, k)
+		} else {
+			k, ok := t.most(h.hi, b.strict)
+			if !ok {
+				r.a, r.b = 1, 0
+				return r, true
+			}
+			r.b = min(r.b, k)
+		}
+	}
+	return r, true
+}
+
+var (
+	ratMinInt  = new(big.Rat).SetInt64(math.MinInt64)
+	ratMaxInt  = new(big.Rat).SetInt64(math.MaxInt64)
+	ratMaxUint = new(big.Rat).SetInt(new(big.Int).SetUint64(math.MaxUint64))
+)
+
+// least is the key of the least value of the class that is v or more (strict: more); false: there is none.
+func (t *selType) least(v *big.Rat, strict bool) (uint64, bool) {
+	if t.class == 'f' {
+		f, exact := v.Float64()
+		if !math.IsInf(f, 0) && new(big.Rat).SetFloat64(f).Cmp(v) < 0 || strict && exact {
+			f = math.Nextafter(f, math.Inf(1))
+		}
+		return keyFloat(f), true
+	}
+	n := ratCeil(v)
+	if strict && n.Cmp(v) == 0 {
+		n = new(big.Rat).Add(n, big.NewRat(1, 1))
+	}
+	if t.class == 'u' {
+		if n.Cmp(ratMaxUint) > 0 {
+			return 0, false
+		}
+		if n.Sign() < 0 {
+			return 0, true
+		}
+		return n.Num().Uint64(), true
+	}
+	if n.Cmp(ratMaxInt) > 0 {
+		return 0, false
+	}
+	if n.Cmp(ratMinInt) < 0 {
+		return keyInt(math.MinInt64), true
+	}
+	return keyInt(n.Num().Int64()), true
+}
+
+// most is the key of the greatest value that is v or less (strict: less).
+func (t *selType) most(v *big.Rat, strict bool) (uint64, bool) {
+	if t.class == 'f' {
+		k, _ := t.least(new(big.Rat).Neg(v), strict)
+		return keyFloat(-floatOfKey(k)), true
+	}
+	n := ratFloor(v)
+	if strict && n.Cmp(v) == 0 {
+		n = new(big.Rat).Sub(n, big.NewRat(1, 1))
+	}
+	if t.class == 'u' {
+		if n.Sign() < 0 {
+			return 0, false
+		}
+		if n.Cmp(ratMaxUint) > 0 {
+			return math.MaxUint64, true
+		}
+		return n.Num().Uint64(), true
+	}
+	if n.Cmp(ratMinInt) < 0 {
+		return 0, false
+	}
+	if n.Cmp(ratMaxInt) > 0 {
+		return keyInt(math.MaxInt64), true
+	}
+	return keyInt(n.Num().Int64()), true
+}
+
+// ---- facts -----------------------------------------------------------------------------
+
+type selIv struct{ lo, hi uint64 }
+
+// colFacts is what is known about the values of one column chunk.
+type colFacts struct {
+	class byte // 0: they were not read, for the reason why
+	why   string
+	n     int64 // values, nulls included
+	nulls int64 // -1: unknown
+	nans  int64 // -1: unknown
+	iv    []selIv
+	lo    []byte // no string is less; nil with none
+	hi    []byte // none is greater
+	open  bool   // hi is not known
+	one   bool   // lo and hi are the only value
+	cut   bool   // hi is not a value, but greater than all
+	bloom []uint32
+}
+
+// may reports whether a value in r can be there.
+func (f *colFacts) may(r *selRange) bool {
+	if r.a > r.b {
+		return false
+	}
+	if f.nulls == f.n {
+		return false
+	}
+	if r.nan && f.nans != 0 {
+		return true
+	}
+	if f.class == 'b' {
+		if f.lo == nil && !f.open {
+			return false
+		}
+		if !r.hiOpen {
+			if c := bytes.Compare(r.hi, f.lo); c < 0 || c == 0 && r.strict {
+				return false
+			}
+		}
+		if !r.loOpen && !f.open {
+			if c := bytes.Compare(f.hi, r.lo); c < 0 || c == 0 && r.loStrict {
+				return false
+			}
+		}
+		return f.bloom == nil || !r.point() || bloomHas(f.bloom, hashBytes(r.lo))
+	}
+	if !slices.ContainsFunc(f.iv, func(x selIv) bool { return x.lo <= r.b && x.hi >= r.a }) {
+		return false
+	}
+	return f.bloom == nil || r.a != r.b || bloomHas(f.bloom, hashKey(r.a))
+}
+
+// only reports that all values are the one that r is.
+func (f *colFacts) only(r *selRange) bool {
+	if !r.point() || f.nans != 0 {
+		return false
+	}
+	if f.class == 'b' {
+		return f.one && bytes.Equal(f.lo, r.lo)
+	}
+	return len(f.iv) == 1 && f.iv[0] == selIv{r.a, r.a}
+}
+
+func hashKey(x uint64) uint64 {
+	x ^= x >> 30
+	x *= 0xbf58476d1ce4e5b9
+	x ^= x >> 27
+	x *= 0x94d049bb133111eb
+	return x ^ x>>31
+}
+
+func hashBytes(b []byte) uint64 {
+	var x repZSxxh64
+	x.reset()
+	x.write(b)
+	return x.sum()
+}
+
+// A filter is a split block Bloom filter: 2^n blocks of eight words, in each of which a value sets one bit. Two halves of it, joined, are that of
+// half the size.
+var bloomSalt = [8]uint32{0x47b6137b, 0x44974d91, 0x8824ad5b, 0xa2b7289d, 0x705495c7, 0x2df1424b, 0x9efc4947, 0x5c6bfb31}
+
+func bloomAdd(w []uint32, h uint64) {
+	b := w[(h>>32)&uint64(len(w)/8-1)*8:][:8]
+	for i, s := range bloomSalt {
+		b[i] |= 1 << (uint32(h) * s >> 27)
+	}
+}
+
+func bloomHas(w []uint32, h uint64) bool {
+	b := w[(h>>32)&uint64(len(w)/8-1)*8:][:8]
+	for i, s := range bloomSalt {
+		if b[i]&(1<<(uint32(h)*s>>27)) == 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// bloomFit makes a filter as small as it can be; nil if it is too full to tell anything.
+func bloomFit(w []uint32) []uint32 {
+	fill := func(at func(i int) uint32, n int) float64 {
+		c := 0
+		for i := range n {
+			c += bits.OnesCount32(at(i))
+		}
+		return float64(c) / float64(32*n)
+	}
+	for len(w) > 8 {
+		half := len(w) / 2
+		if fill(func(i int) uint32 { return w[i] | w[half+i] }, half) > 0.5 {
+			break
+		}
+		for i := range half {
+			w[i] |= w[half+i]
+		}
+		w = w[:half]
+	}
+	if fill(func(i int) uint32 { return w[i] }, len(w)) > 0.7 {
+		return nil
+	}
+	return slices.Clone(w)
+}
+
+// ivSet collects keys as intervals that cover them. The widest gaps stay open.
+type ivSet struct {
+	float bool
+	iv    []selIv
+	last  int
+	buf   []uint64
+}
+
+func (s *ivSet) add(k uint64) {
+	if s.last < len(s.iv) {
+		if x := &s.iv[s.last]; k >= x.lo && k <= x.hi {
+			return
+		}
+	}
+	lo, hi := 0, len(s.iv)
+	for lo < hi {
+		if m := (lo + hi) / 2; s.iv[m].hi < k {
+			lo = m + 1
+		} else {
+			hi = m
+		}
+	}
+	if lo < len(s.iv) && s.iv[lo].lo <= k {
+		s.last = lo
+		return
+	}
+	if n := len(s.buf); n > 0 && s.buf[n-1] == k {
+		return
+	}
+	if s.buf = append(s.buf, k); len(s.buf) >= 8192 {
+		s.join(selIntervalsMid)
+	}
+}
+
+func (s *ivSet) gap(a, b uint64) float64 {
+	if s.float {
+		return floatOfKey(b) - floatOfKey(a)
+	}
+	return float64(b - a)
+}
+
+// join takes the buffer in and closes the smallest gaps until n intervals are left.
+func (s *ivSet) join(n int) {
+	all := s.iv
+	if len(s.buf) > 0 {
+		slices.Sort(s.buf)
+		all = make([]selIv, 0, len(s.iv)+len(s.buf))
+		i := 0
+		for _, k := range slices.Compact(s.buf) {
+			for ; i < len(s.iv) && s.iv[i].hi < k; i++ {
+				all = append(all, s.iv[i])
+			}
+			all = append(all, selIv{k, k}) // no interval has it
+		}
+		all = append(all, s.iv[i:]...)
+		s.buf = s.buf[:0]
+	}
+	if len(all) > n {
+		gaps := make([]int, len(all)-1)
+		for i := range gaps {
+			gaps[i] = i
+		}
+		slices.SortFunc(gaps, func(a, b int) int {
+			return cmp.Or(cmp.Compare(s.gap(all[b].hi, all[b+1].lo), s.gap(all[a].hi, all[a+1].lo)), cmp.Compare(a, b))
+		})
+		gaps = gaps[:n-1]
+		slices.Sort(gaps)
+		out := make([]selIv, 0, n)
+		from := 0
+		for _, g := range append(gaps, len(all)-1) {
+			out = append(out, selIv{all[from].lo, all[g].hi})
+			from = g + 1
+		}
+		all = out
+	}
+	s.iv, s.last = all, 0
+}
+
+// ---- values of a column chunk --------------------------------------------------------------
+
+var errFacts = errors.New("facts") // a column chunk that is kept, for the reason that follows
+
+func factsErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errFacts}, a...)...)
+}
+
+// pqValues turns the pages of a column chunk into facts.
+type pqValues struct {
+	t     *selType
+	f     *colFacts
+	set   ivSet
+	bloom []uint32
+	any   bool
+	long  bool // a bound was cut
+	min   []byte
+	max   []byte
+	idx   []uint32
+
+	keys []uint64 // of the dictionary
+	keyx []int8   // 1: a NaN
+	strs [][]byte
+	used []bool
+	dict bool
+}
+
+func (v *pqValues) key(k uint64) {
+	v.set.add(k)
+	if v.bloom != nil {
+		bloomAdd(v.bloom, hashKey(k))
+	}
+}
+
+func (v *pqValues) str(b []byte) {
+	if !v.any {
+		v.any, v.min, v.max = true, append(v.min[:0], b...), append(v.max[:0], b...)
+	} else if bytes.Compare(b, v.min) < 0 {
+		v.min = append(v.min[:0], b...)
+	} else if bytes.Compare(b, v.max) > 0 {
+		v.max = append(v.max[:0], b...)
+	}
+	if v.bloom != nil {
+		bloomAdd(v.bloom, hashBytes(b))
+	}
+}
+
+// fixed takes n values of w bytes.
+func (v *pqValues) fixed(b []byte, n int, one func(k uint64, nan bool)) error {
+	le := binary.LittleEndian
+	switch {
+	case v.t.phys == repPQTInt32 && v.t.class == 'i':
+		for ; n > 0; n, b = n-1, b[4:] {
+			one(keyInt(int64(int32(le.Uint32(b)))), false)
+		}
+	case v.t.phys == repPQTInt32:
+		for ; n > 0; n, b = n-1, b[4:] {
+			one(uint64(le.Uint32(b)), false)
+		}
+	case v.t.phys == repPQTInt64 && v.t.class == 'i':
+		for ; n > 0; n, b = n-1, b[8:] {
+			one(le.Uint64(b)^1<<63, false)
+		}
+	case v.t.phys == repPQTInt64:
+		for ; n > 0; n, b = n-1, b[8:] {
+			one(le.Uint64(b), false)
+		}
+	case v.t.phys == repPQTFloat:
+		for ; n > 0; n, b = n-1, b[4:] {
+			f := math.Float32frombits(le.Uint32(b))
+			one(keyFloat(float64(f)), f != f)
+		}
+	case v.t.phys == repPQTDouble:
+		for ; n > 0; n, b = n-1, b[8:] {
+			f := math.Float64frombits(le.Uint64(b))
+			one(keyFloat(f), f != f)
+		}
+	case v.t.phys == repPQTInt96:
+		for ; n > 0; n, b = n-1, b[12:] {
+			nanos, day := int64(le.Uint64(b)), int64(le.Uint32(b[8:]))-2440588
+			if day > 1e8 || day < -1e8 {
+				return factsErr("times out of range")
+			}
+			us := nanos / 1000
+			if nanos%1000 < 0 {
+				us--
+			}
+			us += day * 86400e6
+			if one(keyInt(us), false); nanos%1000 != 0 { // it lies between two
+				one(keyInt(us+1), false)
+			}
+		}
+	case v.t.phys == repPQTFixedLen:
+		for ; n > 0; n, b = n-1, b[v.t.tlen:] {
+			k, err := decimalKey(b[:v.t.tlen])
+			if err != nil {
+				return err
+			}
+			one(k, false)
+		}
+	default:
+		return factsErr("type")
+	}
+	return nil
+}
+
+// decimalKey reads a big-endian number in two's complement.
+func decimalKey(b []byte) (uint64, error) {
+	if len(b) == 0 {
+		return 0, factsErr("an empty number")
+	}
+	fill := byte(int8(b[0]) >> 7)
+	v := uint64(int64(int8(fill)))
+	for i, c := range b {
+		if len(b)-i > 8 && c != fill || len(b)-i == 8 && len(b) > 8 && (c^fill)&0x80 != 0 {
+			return 0, factsErr("decimals of more than 64 bits")
+		}
+		v = v<<8 | uint64(c)
+	}
+	return v ^ 1<<63, nil
+}
+
+func (v *pqValues) width() int {
+	switch v.t.phys {
+	case repPQTInt32, repPQTFloat:
+		return 4
+	case repPQTInt64, repPQTDouble:
+		return 8
+	case repPQTInt96:
+		return 12
+	case repPQTFixedLen:
+		return v.t.tlen
+	}
+	return 0
+}
+
+func (v *pqValues) one(k uint64, nan bool) {
+	if nan {
+		v.f.nans++
+		return
+	}
+	v.key(k)
+}
+
+// text takes a value of a byte array.
+func (v *pqValues) text(b []byte) error {
+	if v.t.class == 'b' {
+		v.str(b)
+		return nil
+	}
+	k, err := decimalKey(b)
+	if err == nil {
+		v.key(k)
+	}
+	return err
+}
+
+func eachPlainText(b []byte, n int, fn func([]byte) error) error {
+	for ; n > 0; n-- {
+		if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
+			return factsErr("damaged values")
+		}
+		l := int(binary.LittleEndian.Uint32(b))
+		if err := fn(b[4 : 4+l]); err != nil {
+			return err
+		}
+		b = b[4+l:]
+	}
+	return nil
+}
+
+func (v *pqValues) dictionary(b []byte, n int) error {
+	if v.dict || v.any || v.f.n > 0 {
+		return factsErr("a second dictionary")
+	}
+	v.dict = true
+	if v.t.phys == repPQTByteArr {
+		if n > len(b)/4 {
+			return factsErr("damaged dictionary")
+		}
+		err := eachPlainText(b, n, func(s []byte) error {
+			if v.t.class == 'b' {
+				v.strs = append(v.strs, s)
+				return nil
+			}
+			k, err := decimalKey(s)
+			v.keys, v.keyx = append(v.keys, k), append(v.keyx, 0)
+			return err
+		})
+		v.used = make([]bool, n)
+		return err
+	}
+	w := v.width()
+	if w == 0 || n > len(b)/w {
+		return factsErr("damaged dictionary")
+	}
+	if v.t.phys == repPQTInt96 { // a value may have two keys
+		v.used = make([]bool, n)
+		v.strs = make([][]byte, n)
+		for i := range n {
+			v.strs[i] = b[i*w:][:w]
+		}
+		return nil
+	}
+	v.used = make([]bool, n)
+	return v.fixed(b, n, func(k uint64, nan bool) {
+		x := int8(0)
+		if nan {
+			x = 1
+		}
+		v.keys, v.keyx = append(v.keys, k), append(v.keyx, x)
+	})
+}
+
+// data takes the n values, none of them null, of a page.
+func (v *pqValues) data(enc int32, b []byte, n int) (err error) {
+	switch {
+	case n == 0:
+		return nil
+	case repPQdictEnc(enc):
+		if !v.dict || len(b) < 1 {
+			return factsErr("no dictionary")
+		}
+		if v.idx, _, err = pqRuns(v.idx[:0], b[1:], int(b[0]), n); err != nil {
+			return err
+		}
+		for _, i := range v.idx {
+			if int(i) >= len(v.used) {
+				return factsErr("an index outside the dictionary")
+			}
+			v.used[i] = true
+			if v.keyx != nil {
+				v.f.nans += int64(v.keyx[i])
+			}
+		}
+		return nil
+	case v.t.phys == repPQTBoolean:
+		if enc == repPQEncRLE {
+			if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
+				return factsErr("damaged values")
+			}
+			if v.idx, _, err = pqRuns(v.idx[:0], b[4:], 1, n); err != nil {
+				return err
+			}
+			for _, x := range v.idx {
+				v.key(keyInt(int64(x)))
+			}
+			return nil
+		}
+		if enc != repPQEncPlain || n > 8*len(b) {
+			return factsErr("encoding %s", repPQEncodingName(enc))
+		}
+		for i := range n {
+			v.key(keyInt(int64(b[i/8] >> (i % 8) & 1)))
+		}
+		return nil
+	case v.t.phys == repPQTByteArr:
+		switch enc {
+		case repPQEncPlain:
+			return eachPlainText(b, n, v.text)
+		case repPQEncDeltaLenBA, repPQEncDeltaBA:
+			return pqDeltaTexts(b, n, enc == repPQEncDeltaBA, v.text)
+		}
+	case enc == repPQEncPlain:
+		if n > len(b)/v.width() {
+			return factsErr("damaged values")
+		}
+		return v.fixed(b, n, v.one)
+	case enc == repPQEncByteStrSplt:
+		w := v.width()
+		if n > len(b)/w {
+			return factsErr("damaged values")
+		}
+		out := make([]byte, n*w)
+		for j := range w {
+			for i, c := range b[j*n:][:n] {
+				out[i*w+j] = c
+			}
+		}
+		return v.fixed(out, n, v.one)
+	case enc == repPQEncDeltaBin && (v.t.phys == repPQTInt32 || v.t.phys == repPQTInt64):
+		_, err := pqDeltas(b, n, v.t.phys == repPQTInt32, func(x int64) error {
+			if v.t.class == 'i' {
+				v.key(keyInt(x))
+			} else if v.t.phys == repPQTInt32 {
+				v.key(uint64(uint32(x)))
+			} else {
+				v.key(uint64(x))
+			}
+			return nil
+		})
+		return err
+	case enc == repPQEncDeltaBA && v.t.phys == repPQTFixedLen:
+		return pqDeltaTexts(b, n, true, func(s []byte) error {
+			if len(s) != v.t.tlen {
+				return factsErr("damaged values")
+			}
+			return v.fixed(s, 1, v.one)
+		})
+	}
+	return factsErr("encoding %s", repPQEncodingName(enc))
+}
+
+// finish takes in what the pages used of the dictionary.
+func (v *pqValues) finish() error {
+	for i, ok := range v.used {
+		switch {
+		case !ok:
+		case v.t.phys == repPQTInt96:
+			if err := v.fixed(v.strs[i], 1, v.one); err != nil {
+				return err
+			}
+		case v.t.class == 'b':
+			v.str(v.strs[i])
+		case v.keyx[i] == 0:
+			v.key(v.keys[i])
+		}
+	}
+	f := v.f
+	if v.t.class != 'b' {
+		v.set.join(selIntervals)
+		f.iv = v.set.iv
+	} else if v.any {
+		f.one = bytes.Equal(v.min, v.max) && len(v.min) <= selBoundMax
+		if f.lo = v.min; len(f.lo) > selBoundMax { // what begins a string is not greater
+			f.lo = f.lo[:selBoundMax]
+		}
+		if f.hi = v.max; len(f.hi) > selBoundMax {
+			f.cut = true
+			f.hi = f.hi[:selBoundMax]
+			for len(f.hi) > 0 && f.hi[len(f.hi)-1] == 0xff {
+				f.hi = f.hi[:len(f.hi)-1]
+			}
+			if f.open = len(f.hi) == 0; !f.open {
+				f.hi[len(f.hi)-1]++
+			}
+		}
+		if f.lo == nil {
+			f.lo = []byte{}
+		}
+	}
+	if v.bloom != nil {
+		f.bloom = bloomFit(v.bloom)
+	}
+	return nil
+}
+
+// pqRuns decodes n numbers of bw bits in Parquet's mix of runs and packed groups. used is how much of b they take.
+func pqRuns(out []uint32, b []byte, bw, n int) (_ []uint32, used int, err error) {
+	if bw > 32 {
+		return out, 0, factsErr("damaged levels or indexes")
+	}
+	all := len(b)
+	for n > 0 {
+		h, k := tcVarint(b)
+		if k <= 0 {
+			return out, 0, factsErr("damaged levels or indexes")
+		}
+		b = b[k:]
+		if h&1 == 0 {
+			w := (bw + 7) / 8
+			run := min(h>>1, uint64(n))
+			if len(b) < w || run == 0 {
+				return out, 0, factsErr("damaged levels or indexes")
+			}
+			var x uint32
+			for i := range w {
+				x |= uint32(b[i]) << (8 * i)
+			}
+			b = b[w:]
+			for range run {
+				out = append(out, x)
+			}
+			n -= int(run)
+			continue
+		}
+		h >>= 1
+		if h == 0 || h > uint64(len(b)) && bw > 0 || h > 1<<28 {
+			return out, 0, factsErr("damaged levels or indexes")
+		}
+		take, size := min(int(h)*8, n), int(h)*bw
+		if size > len(b) { // the last group may be cut short
+			if size = len(b); take*bw > 8*size {
+				return out, 0, factsErr("damaged levels or indexes")
+			}
+		}
+		for i := range take {
+			out = append(out, uint32(pqBits(b[:size], i*bw, bw)))
+		}
+		b, n = b[size:], n-take
+	}
+	return out, all - len(b), nil
+}
+
+// pqBits reads w bits of p from bit at on, the least first. They are there.
+func pqBits(p []byte, at, w int) uint64 {
+	if w == 0 {
+		return 0
+	}
+	i, s := at>>3, at&7
+	var x uint64
+	if i+8 <= len(p) {
+		x = binary.LittleEndian.Uint64(p[i:]) >> s
+	} else {
+		for j := i; j < len(p); j++ {
+			x |= uint64(p[j]) << (8 * (j - i))
+		}
+		x >>= s
+	}
+	if s+w > 64 {
+		x |= uint64(p[i+8]) << (64 - s)
+	}
+	if w < 64 {
+		x &= 1<<w - 1
+	}
+	return x
+}
+
+// pqDeltas decodes n numbers in DELTA_BINARY_PACKED and returns how much of b they take.
+func pqDeltas(b []byte, n int, narrow bool, fn func(int64) error) (used int, err error) {
+	damaged := factsErr("damaged deltas")
+	all := len(b)
+	uv := func() uint64 {
+		v, k := tcVarint(b)
+		if k <= 0 {
+			err, b = damaged, nil
+			return 0
+		}
+		b = b[k:]
+		return v
+	}
+	block, minis, total, x := uv(), uv(), uv(), tcZigzag(uv())
+	if err != nil || block == 0 || block > 1<<20 || block%128 != 0 || minis == 0 || block%minis != 0 || block/minis%32 != 0 || total != uint64(n) {
+		return 0, damaged
+	}
+	wrap := func() {
+		if narrow {
+			x = int64(int32(x))
+		}
+	}
+	if n > 0 {
+		wrap()
+		if err := fn(x); err != nil {
+			return 0, err
+		}
+		n--
+	}
+	per := int(block / minis)
+	for n > 0 {
+		least := tcZigzag(uv())
+		if err != nil || uint64(len(b)) < minis {
+			return 0, damaged
+		}
+		widths := b[:minis]
+		b = b[minis:]
+		for _, w := range widths {
+			if n == 0 { // no body follows
+				break
+			}
+			size := per * int(w) / 8
+			if w > 64 || size > len(b) {
+				return 0, damaged
+			}
+			p := b[:size]
+			b = b[size:]
+			for i := range min(per, n) {
+				x += least + int64(pqBits(p, i*int(w), int(w)))
+				wrap()
+				if err := fn(x); err != nil {
+					return 0, err
+				}
+			}
+			n -= min(per, n)
+		}
+	}
+	return all - len(b), nil
+}
+
+// pqDeltaTexts decodes DELTA_LENGTH_BYTE_ARRAY or, with shared, DELTA_BYTE_ARRAY.
+func pqDeltaTexts(b []byte, n int, shared bool, fn func([]byte) error) error {
+	lengths := func() (out []int, err error) {
+		out = make([]int, 0, min(n, 1<<20))
+		used, err := pqDeltas(b, n, true, func(x int64) error {
+			if x < 0 {
+				return factsErr("damaged lengths")
+			}
+			out = append(out, int(x))
+			return nil
+		})
+		if err == nil {
+			b = b[used:]
+		}
+		return out, err
+	}
+	var heads []int
+	var err error
+	if shared {
+		if heads, err = lengths(); err != nil {
+			return err
+		}
+	}
+	tails, err := lengths()
+	if err != nil {
+		return err
+	}
+	var s []byte
+	for i, l := range tails {
+		if l > len(b) || shared && heads[i] > len(s) {
+			return factsErr("damaged values")
+		}
+		if shared {
+			s = append(s[:heads[i]], b[:l]...)
+		} else {
+			s = b[:l:l]
+		}
+		b = b[l:]
+		if err := fn(s); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// pqPlain decompresses a page.
+func pqPlain(codec int64, src []byte, want int) (out []byte, err error) {
+	switch codec {
+	case repPQCodecNone:
+		out = src
+	case repPQCodecSnappy:
+		out, err = pqUnsnappy(src, want)
+	case repPQCodecGzip:
+		var z *gzip.Reader
+		if z, err = gzip.NewReader(bytes.NewReader(src)); err == nil {
+			out = make([]byte, 0, want+bytes.MinRead)
+			w := bytes.NewBuffer(out)
+			_, err = w.ReadFrom(io.LimitReader(z, int64(want)+1))
+			out = w.Bytes()
+		}
+	case repPQCodecBrotli:
+		if err = hcBrotliEnsureDict(); err == nil {
+			out, err = hcBrotliz3Decode(src, want)
+		}
+	case repPQCodecZstd:
+		out, err = pqUnzstd(src, want)
+	case repPQCodecLZ4Raw:
+		out, _, err = hcLz4z3Decode(src, want, hcLz4z3Limits{MaxDecoded: selPageMax})
+	default:
+		return nil, factsErr("compression %s", repPQCodecName(int(codec)))
+	}
+	if err != nil {
+		return nil, factsErr("a page: %v", err)
+	}
+	if len(out) != want {
+		return nil, factsErr("a page of another length than it says")
+	}
+	return out, nil
+}
+
+func pqUnsnappy(b []byte, want int) ([]byte, error) {
+	damaged := errors.New("damaged snappy data")
+	n, k := tcVarint(b)
+	if k <= 0 || n != uint64(want) {
+		return nil, damaged
+	}
+	b = b[k:]
+	out := make([]byte, 0, want)
+	for len(b) > 0 {
+		c := b[0]
+		b = b[1:]
+		l, off := int(c>>2)+1, 0
+		switch c & 3 {
+		case 0:
+			if l > 60 {
+				k := l - 60
+				if len(b) < k {
+					return nil, damaged
+				}
+				l = 0
+				for i := range k {
+					l |= int(b[i]) << (8 * i)
+				}
+				l++
+				b = b[k:]
+			}
+			if l > len(b) || l > want-len(out) {
+				return nil, damaged
+			}
+			out = append(out, b[:l]...)
+			b = b[l:]
+			continue
+		case 1:
+			if len(b) < 1 {
+				return nil, damaged
+			}
+			l, off = int(c>>2&7)+4, int(c>>5)<<8|int(b[0])
+			b = b[1:]
+		case 2:
+			if len(b) < 2 {
+				return nil, damaged
+			}
+			off = int(binary.LittleEndian.Uint16(b))
+			b = b[2:]
+		case 3:
+			if len(b) < 4 {
+				return nil, damaged
+			}
+			off = int(binary.LittleEndian.Uint32(b))
+			b = b[4:]
+		}
+		if off == 0 || off > len(out) || l > want-len(out) {
+			return nil, damaged
+		}
+		for l > 0 {
+			k := min(l, off)
+			out = append(out, out[len(out)-off:][:k]...)
+			l -= k
+		}
+	}
+	return out, nil
+}
+
+// pqUnzstd decodes with the block decoder of section 16d, without the description that a replay needs.
+func pqUnzstd(b []byte, want int) ([]byte, error) {
+	lim := repZSDefaultLimits()
+	out := make([]byte, 0, want+repZSmaxBlock)
+	var lits []byte
+	for len(b) > 0 {
+		if len(b) < 9 {
+			return nil, repZScorrupt("truncated frame")
+		}
+		magic := binary.LittleEndian.Uint32(b)
+		if magic&repZSmagicSkipM == repZSmagicSkip {
+			n := uint64(binary.LittleEndian.Uint32(b[4:]))
+			if n > uint64(len(b)-8) {
+				return nil, repZScorrupt("truncated frame")
+			}
+			b = b[8+n:]
+			continue
+		}
+		n := repZSfhdLen(b[4])
+		if magic != repZSmagicStd || len(b) < 4+n {
+			return nil, repZScorrupt("frame magic or header")
+		}
+		fh, err := repZSparseFrameHeader(b[4:4+n], lim)
+		if err != nil {
+			return nil, err
+		}
+		b = b[4+n:]
+		h := repZShistory{buf: out[len(out):len(out):cap(out)], window: fh.window}
+		var st repZScodingState
+		rep := [3]uint32{1, 4, 8}
+		bmax := fh.blockMax()
+		for last := false; !last; {
+			if len(b) < 3 {
+				return nil, repZScorrupt("truncated block")
+			}
+			v := uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16
+			b = b[3:]
+			typ, size := repZSBlockType(v>>1&3), int(v>>3)
+			last = v&1 == 1
+			clen := size
+			if typ == repZSBlockRLE {
+				clen = 1
+			}
+			if typ == 3 || size > bmax || clen > len(b) || len(out)+len(h.buf) > want {
+				return nil, repZScorrupt("block")
+			}
+			c := b[:clen]
+			b = b[clen:]
+			switch typ { // there is room: what is there is want at most
+			case repZSBlockRaw:
+				h.buf = append(h.buf, c...)
+			case repZSBlockRLE:
+				for range size {
+					h.buf = append(h.buf, c[0])
+				}
+			default:
+				x, err := repZSscanBlock(&st, c, bmax)
+				if err != nil {
+					return nil, err
+				}
+				l, err := repZSdecodeLiterals(&x.lit, lits)
+				if err != nil {
+					return nil, err
+				}
+				if x.lit.mode != repZSlitRaw {
+					lits = l
+				}
+				var trip []repZSseqRec
+				if x.seq.n > 0 {
+					if trip, _, err = repZSdecodeSeqs(&x.seq); err != nil {
+						return nil, err
+					}
+				}
+				if err := h.exec(trip, l, &rep, bmax); err != nil {
+					return nil, err
+				}
+			}
+		}
+		if fh.checksum {
+			if len(b) < 4 {
+				return nil, repZScorrupt("truncated checksum")
+			}
+			b = b[4:]
+		}
+		out = out[:len(out)+len(h.buf)]
+	}
+	return out, nil
+}
+
+// pqChunkFacts reads a column chunk of n values. An error that is not errFacts is one of reading.
+func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filter bool) (f *colFacts, err error) {
+	f = &colFacts{class: t.class}
+	v := &pqValues{t: t, f: f, set: ivSet{float: t.class == 'f'}}
+	if filter {
+		blocks := 1
+		for blocks < selFilterMax && int64(blocks)*256 < 12*n {
+			blocks *= 2
+		}
+		v.bloom = make([]uint32, 8*blocks)
+	}
+	var buf []byte
+	var lv []uint32
+	for size > 0 {
+		var p *repPQPage
+		for want := 256; ; want *= 4 {
+			b, perr := r.Peek(int(min(int64(want), size, int64(r.Size()))))
+			if perr != nil {
+				return nil, cmpErr(perr, io.ErrUnexpectedEOF)
+			}
+			if p, err = repPQParsePageHeader(b, repPQLimits{}); err == nil {
+				break
+			}
+			if !errors.Is(err, repTCErrShort) || int64(len(b)) == size || len(b) == r.Size() {
+				return nil, factsErr("a page header: %v", err)
+			}
+		}
+		if size -= int64(p.HdrLen) + int64(p.Comp); size < 0 || p.Comp > selPageMax || p.Uncomp > selPageMax {
+			return nil, factsErr("a page is too long")
+		}
+		r.Discard(p.HdrLen)
+		if cap(buf) < int(p.Comp) {
+			buf = make([]byte, p.Comp)
+		}
+		b := buf[:p.Comp]
+		if _, err := io.ReadFull(r, b); err != nil {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		var defs []byte
+		v2 := p.Type == repPQPageDataV2
+		switch p.Type {
+		case repPQPageIndex:
+			continue
+		case repPQPageDict:
+			if b, err = pqPlain(codec, b, int(p.Uncomp)); err != nil {
+				return nil, err
+			}
+			if p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
+				return nil, factsErr("a dictionary in %s", repPQEncodingName(p.Enc))
+			}
+			if codec == repPQCodecNone {
+				b = bytes.Clone(b) // what follows uses the buffer
+			}
+			if err := v.dictionary(b, int(p.NumValues)); err != nil {
+				return nil, err
+			}
+			continue
+		case repPQPageDataV2:
+			if p.RepLen != 0 {
+				return nil, factsErr("repeated values")
+			}
+			defs, b = b[:p.DefLen], b[p.DefLen:]
+			if p.IsComp && len(b) > 0 {
+				b, err = pqPlain(codec, b, int(p.Uncomp-p.DefLen))
+			}
+		default:
+			b, err = pqPlain(codec, b, int(p.Uncomp))
+		}
+		if err != nil {
+			return nil, err
+		}
+		have := int(p.NumValues)
+		if f.n += int64(have); f.n > n {
+			return nil, factsErr("more values than the footer says")
+		}
+		if t.maxDef > 0 {
+			if !v2 {
+				if p.DefEnc != repPQEncRLE || len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
+					return nil, factsErr("levels in %s", repPQEncodingName(p.DefEnc))
+				}
+				l := 4 + int(binary.LittleEndian.Uint32(b))
+				defs, b = b[4:l], b[l:]
+			}
+			if lv, _, err = pqRuns(lv[:0], defs, bits.Len(uint(t.maxDef)), have); err != nil {
+				return nil, err
+			}
+			have = 0
+			for _, x := range lv {
+				if int(x) == t.maxDef {
+					have++
+				}
+			}
+			f.nulls += int64(len(lv) - have)
+		}
+		if err := v.data(p.Enc, b, have); err != nil {
+			return nil, err
+		}
+	}
+	if f.n != n {
+		return nil, factsErr("fewer values than the footer says")
+	}
+	if err := v.finish(); err != nil {
+		return nil, err
+	}
+	return f, nil
+}
+
+func (f *colFacts) encode() []byte {
+	flags := byte(0)
+	for i, x := range []bool{f.lo != nil, f.open, f.one, f.bloom != nil, f.cut} {
+		if x {
+			flags |= 1 << i
+		}
+	}
+	b := []byte{f.class, flags}
+	for _, x := range []uint64{uint64(f.n), uint64(f.nulls), uint64(f.nans), uint64(len(f.iv)), uint64(len(f.why)), uint64(len(f.lo)), uint64(len(f.hi)), uint64(len(f.bloom))} {
+		b = binary.AppendUvarint(b, x)
+	}
+	b = append(append(append(b, f.why...), f.lo...), f.hi...)
+	for _, x := range f.iv {
+		b = binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(b, x.lo), x.hi)
+	}
+	for _, x := range f.bloom {
+		b = binary.LittleEndian.AppendUint32(b, x)
+	}
+	return b
+}
+
+func decodeFacts(b []byte) (*colFacts, bool) {
+	if len(b) < 2 {
+		return nil, false
+	}
+	f := &colFacts{class: b[0]}
+	flags, r := b[1], &tcReader{b: b[2:]}
+	var x [8]uint64
+	for i := range x {
+		x[i] = r.varint()
+	}
+	f.n, f.nulls, f.nans = int64(x[0]), int64(x[1]), int64(x[2])
+	f.why = string(r.take(x[4]))
+	f.lo, f.hi = r.take(x[5]), r.take(x[6])
+	f.open, f.one, f.cut = flags&2 != 0, flags&4 != 0, flags&16 != 0
+	if flags&1 == 0 {
+		f.lo, f.hi = nil, nil
+	} else if f.lo == nil {
+		f.lo = []byte{}
+	}
+	if x[3] > selIntervals || x[7] > 8*selFilterMax || flags&8 != 0 && (x[7] < 8 || x[7]&(x[7]-1) != 0) || flags&8 == 0 && x[7] != 0 {
+		return nil, false
+	}
+	iv, bl := r.take(16*x[3]), r.take(4*x[7])
+	if r.err != nil || len(r.b) != 0 {
+		return nil, false
+	}
+	for ; len(iv) > 0; iv = iv[16:] {
+		f.iv = append(f.iv, selIv{binary.LittleEndian.Uint64(iv), binary.LittleEndian.Uint64(iv[8:])})
+	}
+	if flags&8 != 0 {
+		f.bloom = make([]uint32, x[7])
+		for i := range f.bloom {
+			f.bloom[i] = binary.LittleEndian.Uint32(bl[4*i:])
+		}
+	}
+	return f, true
+}
+
+// ---- where facts are kept --------------------------------------------------------------------
+
+// factsLog keeps facts in two files, to the newer of which they are appended. When that is full it becomes the older one, whose facts go unless they
+// were used meanwhile. A record is its length, its key, the facts, and eight bytes of the SHA-256 of these; it needs no
+// other care, since what is damaged or missing is made again.
+type factsLog struct {
+	mu    sync.Mutex
+	ready bool
+	gen   [2]factsGen // the newer first
+}
+
+type (
+	factsKey [16]byte
+	factsGen struct {
+		f    *os.File
+		size int64
+		at   map[factsKey][2]int64 // place and length of the facts
+	}
+)
+
+const factsHead = 4 + 16
+
+func (l *factsLog) path(s *Store, i int) string {
+	return filepath.Join(s.root, factsDir, []string{"new", "old"}[i])
+}
+
+// open reads what is there. Held: mu.
+func (l *factsLog) open(s *Store) {
+	if l.ready {
+		return
+	}
+	l.ready = true
+	for i := range l.gen {
+		g := &l.gen[i]
+		g.at = map[factsKey][2]int64{}
+		f, err := os.OpenFile(l.path(s, i), os.O_RDWR, 0)
+		if err != nil {
+			continue
+		}
+		b, err := readAllLimited(f, factsLogMax+(4<<20))
+		if err != nil {
+			f.Close()
+			continue
+		}
+		at := 0
+		for len(b)-at >= factsHead+8 {
+			n := int(binary.LittleEndian.Uint32(b[at:]))
+			if n > len(b)-at-factsHead-8 {
+				break
+			}
+			body := b[at+4 : at+factsHead+n]
+			if sum := sha256.Sum256(body); !bytes.Equal(sum[:8], b[at+factsHead+n:][:8]) {
+				break
+			}
+			g.at[factsKey(body[:16])] = [2]int64{int64(at + factsHead), int64(n)}
+			at += factsHead + n + 8
+		}
+		g.f, g.size = f, int64(at) // what follows is written over
+	}
+}
+
+func (l *factsLog) get(s *Store, k factsKey) *colFacts {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.open(s)
+	for i := range l.gen {
+		x, ok := l.gen[i].at[k]
+		if !ok {
+			continue
+		}
+		b := make([]byte, x[1]+8)
+		_, err := l.gen[i].f.ReadAt(b, x[0])
+		h := sha256.New()
+		h.Write(k[:])
+		h.Write(b[:x[1]])
+		f, ok := decodeFacts(b[:x[1]])
+		if err != nil || !ok || !bytes.Equal(h.Sum(nil)[:8], b[x[1]:]) {
+			delete(l.gen[i].at, k)
+			continue
+		}
+		if i == 1 {
+			l.add(s, k, b[:x[1]])
+		}
+		return f
+	}
+	return nil
+}
+
+func (l *factsLog) put(s *Store, k factsKey, f *colFacts) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.open(s)
+	l.add(s, k, f.encode())
+}
+
+// add appends; that it fails costs time later, nothing else. Held: mu.
+func (l *factsLog) add(s *Store, k factsKey, b []byte) {
+	if s.sharedOpen {
+		return
+	}
+	g := &l.gen[0]
+	if g.f != nil && (g.size > factsLogMax-int64(len(b)) || len(g.at) >= factsEntryMax) {
+		if os.Rename(l.path(s, 0), l.path(s, 1)) != nil {
+			return
+		}
+		if l.gen[1].f != nil {
+			l.gen[1].f.Close()
+		}
+		l.gen[1] = *g
+		*g = factsGen{at: map[factsKey][2]int64{}}
+	}
+	if g.f == nil {
+		os.Mkdir(filepath.Join(s.root, factsDir), 0o755)
+		f, err := os.OpenFile(l.path(s, 0), os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+		if err != nil {
+			return
+		}
+		g.f, g.size = f, 0
+	}
+	r := binary.LittleEndian.AppendUint32(make([]byte, 0, factsHead+len(b)+8), uint32(len(b)))
+	r = append(append(r, k[:]...), b...)
+	sum := sha256.Sum256(r[4:])
+	r = append(r, sum[:8]...)
+	if _, err := g.f.WriteAt(r, g.size); err != nil {
+		return // the place is written again
+	}
+	g.at[k] = [2]int64{g.size + factsHead, int64(len(b))}
+	g.size += int64(len(r))
+}
+
+func (l *factsLog) close() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for i := range l.gen {
+		if l.gen[i].f != nil {
+			l.gen[i].f.Close()
+		}
+		l.gen[i] = factsGen{}
+	}
+	l.ready = false
+}
+
+// factsKeyOf names a column chunk by the chunks that hold its bytes, and by what else its facts depend on. false: it has no such name.
+func factsKeyOf(in *composeInput, off, size, codec, n int64, t *selType) (k [32]byte, ok bool) {
+	ext, err := in.rows(off, size)
+	if err != nil {
+		return k, false
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\n%d %d %d %c %d %d %d\n", factsVersion, t.phys, t.tlen, t.maxDef, t.class, codec, size, n)
+	for i := range ext {
+		e := &ext[i]
+		var x [32]byte
+		switch e.flags {
+		case ftChunk, ftChunkOp:
+			x = e.sum
+		case ftInline:
+			x = sha256.Sum256(e.data)
+		default:
+			return k, false
+		}
+		fmt.Fprintf(h, "%d %d %d %x\n", e.start()-off, e.off, e.n, x)
+	}
+	h.Sum(k[:0])
+	return k, true
+}
+
+// ---- files of a selection -----------------------------------------------------------------------
+
+type selPart struct {
+	at, off, n int64
+	data       []byte // nil: from the source
+}
+
+// selFile is a file of the member, shown or not.
+type selFile struct {
+	path   string // in the view
+	src    *objectEntry
+	e      *objectEntry // as shown; nil: it is not
+	at     time.Time
+	parts  []selPart // nil: the source as it is
+	state  string
+	why    string
+	groups []int
+	of     int
+	rows   int64
+	kept   int64
+}
+
+type selection struct {
+	files []selFile // by path
+	sum   TableSelected
+}
+
+func (l *selection) find(p string) *selFile {
+	i, ok := slices.BinarySearchFunc(l.files, p, func(f selFile, p string) int { return strings.Compare(f.path, p) })
+	if !ok || l.files[i].e == nil {
+		return nil
+	}
+	return &l.files[i]
+}
+
+// selReader reads a file that is made of ranges of another.
+type selReader struct {
+	r     io.ReaderAt
+	parts []selPart
+	size  int64
+}
+
+func (r *selReader) ReadAt(p []byte, off int64) (n int, err error) {
+	if off < 0 {
+		return 0, errors.New("negative offset")
+	}
+	i, _ := slices.BinarySearchFunc(r.parts, off, func(x selPart, off int64) int {
+		if x.at+x.n <= off {
+			return -1
+		}
+		return 1
+	})
+	for ; n < len(p) && i < len(r.parts); i++ {
+		x := &r.parts[i]
+		from := off + int64(n) - x.at
+		b := p[n:][:min(int64(len(p)-n), x.n-from)]
+		if x.data != nil {
+			n += copy(b, x.data[from:])
+			continue
+		}
+		k, err := r.r.ReadAt(b, x.off+from)
+		if n += k; k < len(b) {
+			return n, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+	}
+	if n < len(p) {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+type selLeaf struct {
+	name string // the path, joined with dots
+	t    selType
+	flat bool // not repeated
+}
+
+// selCol is a column of the condition as one file has it.
+type selCol struct {
+	state byte // c(olumn), p(ath), a(bsent), u(nknown)
+	leaf  int
+	value string // of the path
+	null  bool
+}
+
+// selSource is a file while it is judged.
+type selSource struct {
+	f      *selFile
+	in     *composeInput
+	meta   *pqMeta
+	leaves []selLeaf
+	cols   map[string]selCol
+	term   *selTerm
+}
+
+type selTerm struct {
+	op   byte
+	kids []*selTerm
+	col  selCol
+	name string
+	ok   bool
+	r    selRange
+}
+
+// selLeaves lists the leaves of a schema with their types.
+func (m *pqMeta) selLeaves() (out []selLeaf) {
+	var walk func(at int, path string, def int, flat bool) int
+	walk = func(at int, path string, def int, flat bool) int {
+		e := m.schema[at]
+		name, _ := tcGet[[]byte](e, 4)
+		if path != "" {
+			path += "."
+		}
+		path += string(name)
+		switch rep, _ := tcGet[int64](e, 3); rep {
+		case 1:
+			def++
+		case 2:
+			def, flat = def+1, false
+		}
+		kids, _ := tcGet[int64](e, 5)
+		if at++; kids <= 0 {
+			out = append(out, selLeaf{path, selTypeOf(e, def), flat})
+			return at
+		}
+		for ; kids > 0; kids-- {
+			at = walk(at, path, def, flat)
+		}
+		return at
+	}
+	for at := 1; at < len(m.schema); {
+		at = walk(at, "", 0, true)
+	}
+	return out
+}
+
+// hivePart returns the value that a directory of the path gives a column.
+func hivePart(p, name string) (value string, found, exact bool) {
+	for d := range strings.SplitSeq(path.Dir(p), "/") {
+		k, v, ok := strings.Cut(d, "=")
+		if !ok {
+			continue
+		}
+		if u, err := url.PathUnescape(k); err == nil {
+			k = u
+		}
+		if u, err := url.PathUnescape(v); err == nil {
+			v = u
+		}
+		if strings.EqualFold(k, name) {
+			if found {
+				return "", true, false
+			}
+			value, found, exact = v, true, k == name
+		}
+	}
+	return value, found, exact
+}
+
+func (x *selSource) resolve(name string) selCol {
+	leaf, n, near := 0, 0, false
+	for i, l := range x.leaves {
+		if l.name == name {
+			leaf, n = i, n+1
+		} else if a, b := strings.ToLower(l.name), strings.ToLower(name); a == b || strings.HasPrefix(a, b+".") || strings.HasPrefix(b, a+".") {
+			near = true // another case, a group of columns, or a part of a column
+		}
+	}
+	if top, _, ok := strings.Cut(name, "."); ok && slices.ContainsFunc(x.leaves, func(l selLeaf) bool {
+		t, _, _ := strings.Cut(l.name, ".")
+		return strings.EqualFold(t, top)
+	}) {
+		near = near || n == 0 // a field that the group does not have here
+	}
+	value, hive, exact := hivePart(x.f.path, name)
+	switch {
+	case near || n > 1 || n == 1 && (hive || !x.leaves[leaf].flat) || hive && !exact:
+		return selCol{state: 'u'}
+	case n == 1:
+		return selCol{state: 'c', leaf: leaf}
+	case hive:
+		return selCol{state: 'p', value: value, null: value == "__HIVE_DEFAULT_PARTITION__"}
+	}
+	return selCol{state: 'a'}
+}
+
+func (x *selSource) bind(n *selNode) *selTerm {
+	t := &selTerm{op: n.op, name: n.col}
+	for _, k := range n.kids {
+		t.kids = append(t.kids, x.bind(k))
+	}
+	if n.op == '&' || n.op == '|' {
+		return t
+	}
+	c, ok := x.cols[n.col]
+	if !ok {
+		c = x.resolve(n.col)
+		x.cols[n.col] = c
+	}
+	t.col = c
+	lo, hi := n.lo, n.hi
+	if n.op == 'n' {
+		lo, hi = []selBound{{n.lit, false}}, []selBound{{n.lit, false}}
+	}
+	switch {
+	case n.op == '0' || n.op == '1':
+		t.ok = true
+	case c.state == 'c':
+		t.r, t.ok = x.leaves[c.leaf].t.bind(lo, hi)
+	case c.state == 'p' && !c.null:
+		t.ok = true
+		if n.op == 'r' && !pathMay(c.value, lo, hi) {
+			t.r.a, t.r.b = 1, 0
+		}
+	}
+	return t
+}
+
+// pathMay reports whether the value of a path can lie between the bounds. Readers guess its type from all paths, so it
+// does if it does as any of a number, a time and a text.
+func pathMay(v string, lo, hi []selBound) bool {
+	all := slices.Concat(lo, hi)
+	text := selType{class: 'b'}
+	quoted := !slices.ContainsFunc(all, func(b selBound) bool { return !b.lit.quoted })
+	judged := false
+	try := func(t *selType) bool {
+		r, ok := t.bind(lo, hi)
+		if !ok {
+			return false
+		}
+		f := &colFacts{class: t.class, n: 1}
+		if t.class == 'b' {
+			f.lo, f.hi, f.one = []byte(v), []byte(v), true
+		} else {
+			h, ok := t.hull(selLit{v, t.time || !t.bool})
+			if !ok {
+				return false
+			}
+			a, ok1 := t.least(h.lo, false)
+			b, ok2 := t.most(h.hi, false)
+			if !ok1 || !ok2 {
+				return true
+			}
+			f.iv = []selIv{{min(a, b), max(a, b)}}
+		}
+		judged = true
+		return f.may(&r)
+	}
+	if quoted && try(&text) {
+		return true
+	}
+	return try(&selType{class: 'f', phys: repPQTDouble}) ||
+		try(&selType{class: 'i', phys: repPQTInt64, time: true, zone: -1, scale: pow10(6)}) || !judged
+}
+
+// judge reports whether row group g can have a row for which t is true. unsure is set when something was not known.
+func (p *selPlanner) judge(x *selSource, t *selTerm, g int, unsure *bool) (bool, error) {
+	switch t.op {
+	case '&':
+		for _, k := range t.kids {
+			if ok, err := p.judge(x, k, g, unsure); !ok || err != nil {
+				return false, err
+			}
+		}
+		return true, nil
+	case '|':
+		for _, k := range t.kids {
+			if ok, err := p.judge(x, k, g, unsure); ok || err != nil {
+				return true, err
+			}
+		}
+		return false, nil
+	}
+	switch t.col.state {
+	case 'a':
+		return t.op == '0', nil
+	case 'p':
+		if t.op == '0' || t.op == '1' {
+			return t.col.null == (t.op == '0'), nil
+		}
+		return !t.col.null && t.r.a <= t.r.b, nil
+	case 'u':
+		*unsure = true
+		return true, nil
+	}
+	if !t.ok {
+		*unsure = true
+		return true, nil
+	}
+	f, err := p.facts(x, t.col.leaf, g, t.op == 'r' && t.r.point() && t.r.a <= t.r.b)
+	if err != nil {
+		return false, err
+	}
+	if f.class == 0 && f.why != "" {
+		*unsure = true
+		return true, nil
+	}
+	switch t.op {
+	case '0':
+		return f.nulls != 0, nil
+	case '1':
+		return f.nulls != f.n, nil
+	case 'n':
+		return f.nulls != f.n && !f.only(&t.r), nil
+	}
+	return f.may(&t.r), nil
+}
+
+// selPlanner makes a selection.
+type selPlanner struct {
+	r     *viewRoot
+	sel   *TableSelect
+	where *selNode
+
+	mu      sync.Mutex
+	sum     TableSelected
+	wrongAt string
+	facts0  atomic.Int64
+	made    atomic.Int64
+	bytes   atomic.Int64
+	wrong   atomic.Int64
+	seen    map[string]bool // schemas shown
+	columns map[string]bool // asked, and whether a file has it
+	memory  int64
+	largest int // values in a footer
+}
+
+// facts returns what is known about a column chunk, and finds it out if nothing is.
+func (p *selPlanner) facts(x *selSource, leaf, g int, filter bool) (*colFacts, error) {
+	c := &x.meta.groups[g].cols[leaf]
+	t := &x.leaves[leaf].t
+	said := c.said(t, x.meta.ordered[leaf])
+	if p.sel.Statistics {
+		if said == nil {
+			return &colFacts{why: "no statistics"}, nil
+		}
+		return said, nil
+	}
+	if t.class == 0 {
+		return &colFacts{why: "type"}, nil
+	}
+	s := p.r.s
+	p.facts0.Add(1)
+	k, named := factsKeyOf(x.in, c.off, c.size, c.codec, c.values, t)
+	plain, full := factsKey(k[:16]), factsKey(k[16:])
+	var f *colFacts
+	if named {
+		if !filter {
+			f = s.facts.get(s, plain)
+		}
+		if f == nil {
+			f = s.facts.get(s, full)
+		}
+	}
+	if f == nil {
+		s.selSlots() <- struct{}{}
+		rd := x.in.open(c.off, c.size)
+		var err error
+		f, err = pqChunkFacts(bufio.NewReaderSize(rd, 64<<10), c.size, c.codec, c.values, t, filter)
+		rd.Close()
+		<-s.selSlots()
+		if errors.Is(err, errFacts) {
+			f, err = &colFacts{why: strings.TrimPrefix(err.Error(), "facts: ")}, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		p.made.Add(1)
+		p.bytes.Add(c.size)
+		if named {
+			if filter || f.class == 0 {
+				s.facts.put(s, full, f)
+			}
+			if !filter {
+				s.facts.put(s, plain, f)
+			}
+		}
+	}
+	if f.class != 0 && said != nil && said.contradicts(f) {
+		p.wrong.Add(1)
+		p.mu.Lock()
+		if p.wrongAt == "" || x.f.path < p.wrongAt {
+			p.wrongAt = x.f.path
+		}
+		p.mu.Unlock()
+	}
+	return f, nil
+}
+
+// contradicts reports that the values f was made from cannot have the statistics s.
+func (s *colFacts) contradicts(f *colFacts) bool {
+	if s.nulls >= 0 && s.nulls != f.nulls {
+		return true
+	}
+	if f.class == 'b' {
+		return s.lo != nil && f.lo != nil && (bytes.Compare(f.lo, s.lo) < 0 && !bytes.HasPrefix(s.lo, f.lo) || !f.cut && !s.open && bytes.Compare(f.hi, s.hi) > 0)
+	}
+	return len(s.iv) == 1 && len(f.iv) > 0 && (f.iv[0].lo < s.iv[0].lo || f.iv[len(f.iv)-1].hi > s.iv[0].hi)
+}
+
+// said is what the footer claims, nil if that is nothing that can be used.
+func (c *pqColumn) said(t *selType, ordered bool) *colFacts {
+	if c.stats == nil || t.class == 0 || t.phys == repPQTInt96 {
+		return nil
+	}
+	f := &colFacts{class: t.class, n: c.values, nulls: -1}
+	if v, ok := tcGet[int64](c.stats, 3); ok && v >= 0 {
+		f.nulls = v
+	}
+	if t.class == 'f' {
+		f.nans = -1
+	}
+	lo, ok1 := tcGet[[]byte](c.stats, 6)
+	hi, ok2 := tcGet[[]byte](c.stats, 5)
+	if !ordered || !ok1 || !ok2 { // the older fields have no defined order but for signed numbers
+		lo, ok1 = tcGet[[]byte](c.stats, 2)
+		hi, ok2 = tcGet[[]byte](c.stats, 1)
+		if t.phys == repPQTByteArr || t.phys == repPQTFixedLen || t.class == 'u' {
+			ok1 = false
+		}
+	}
+	if !ok1 || !ok2 {
+		if f.nulls >= 0 && f.nulls != f.n { // the number of nulls alone
+			f.iv, f.lo, f.open = []selIv{{0, math.MaxUint64}}, []byte{}, true
+		}
+		if f.nulls >= 0 {
+			return f
+		}
+		return nil
+	}
+	if t.class == 'b' {
+		if f.lo, f.hi = lo, hi; f.lo == nil {
+			f.lo = []byte{}
+		}
+		return f
+	}
+	var keys []uint64
+	for _, b := range [][]byte{lo, hi} {
+		v := pqValues{t: t, f: &colFacts{}}
+		var err error
+		nan := false
+		switch {
+		case t.phys == repPQTBoolean && len(b) == 1:
+			keys = append(keys, keyInt(int64(b[0]&1)))
+		case t.phys == repPQTByteArr:
+			var k uint64
+			k, err = decimalKey(b)
+			keys = append(keys, k)
+		case len(b) == v.width() && len(b) > 0:
+			err = v.fixed(b, 1, func(k uint64, is bool) { keys, nan = append(keys, k), nan || is })
+		default:
+			err = errFacts
+		}
+		if err != nil || nan {
+			return nil
+		}
+	}
+	if len(keys) != 2 || keys[0] > keys[1] {
+		return nil
+	}
+	f.iv = []selIv{{keys[0], keys[1]}}
+	return f
+}
+
+// selSlots bounds how many column chunks are decoded at once.
+func (s *Store) selSlots() chan struct{} {
+	s.selOnce.Do(func() { s.selSem = make(chan struct{}, maintWorkers()) })
+	return s.selSem
+}
+
+// selCheck reads what a member is to show.
+func selCheck(q *TableSelect) (*selNode, error) {
+	if len(q.Columns) == 0 && q.Where == "" {
+		return nil, viewErr("a selection needs columns, a condition, or both")
+	}
+	if len(q.Columns) > 1<<14 || slices.Contains(q.Columns, "") {
+		return nil, viewErr("a selection takes up to %d columns, by name", 1<<14)
+	}
+	if q.Where == "" {
+		return nil, nil
+	}
+	return selParse(q.Where)
+}
+
+// selectFiles judges the files of a member that is open.
+func (r *viewRoot) selectFiles() (*selection, error) {
+	where, err := selCheck(r.m.Select)
+	if err != nil {
+		return nil, err
+	}
+	if r.m.Kind == "volume" {
+		return nil, viewErr("member %s is a volume; a selection is of the files of a tree or a snapshot", r.m.Name)
+	}
+	p := &selPlanner{r: r, sel: r.m.Select, where: where, seen: map[string]bool{}, columns: map[string]bool{}}
+	for _, c := range slices.Concat(r.m.Select.Columns, where.columns(nil)) {
+		p.columns[c] = false
+	}
+	l := newKeyList(r.at, "", "", selFilesMax+1, true)
+	if err := r.listAll(l); err != nil && err != errListed {
+		return nil, err
+	}
+	if len(l.page.contents) > selFilesMax {
+		return nil, viewErr("member %s has more than %d files", r.m.Name, selFilesMax)
+	}
+	out := &selection{files: make([]selFile, len(l.page.contents))}
+	for i, o := range l.page.contents {
+		out.files[i] = selFile{path: o.key, src: o.entry, at: l.times[i]}
+		p.sum.SourceBytes += o.entry.size
+	}
+	for at, n := 0, 8; at < len(out.files); {
+		to := min(len(out.files), at+n)
+		if err := p.batch(out.files[at:to]); err != nil {
+			return nil, err
+		}
+		at, n = to, max(1, min(selBatch, selValuesMax/(p.largest+1)))
+	}
+	for _, c := range slices.Sorted(func(yield func(string) bool) {
+		for c, ok := range p.columns {
+			if !ok && !yield(c) {
+				return
+			}
+		}
+	}) {
+		return nil, viewErr("no Parquet file of member %s has the column %q", r.m.Name, c)
+	}
+	h := sha256.New()
+	sum := &p.sum
+	for i := range out.files {
+		f := &out.files[i]
+		if f.e != nil {
+			fmt.Fprintf(h, "%q %d %s\n", f.path, f.e.size, f.e.etag)
+			sum.Bytes += f.e.size
+		}
+		switch f.state {
+		case "rows":
+			sum.Kept++
+		case "empty":
+			sum.Schemas++
+		case "omitted":
+			sum.Omitted++
+		case "unread":
+			sum.Whole++
+		case "other":
+			sum.Other++
+		}
+		if f.state != "unread" && f.state != "other" && f.why == "" {
+			sum.Files++
+			sum.Groups, sum.GroupsKept = sum.Groups+f.of, sum.GroupsKept+len(f.groups)
+			sum.Rows, sum.RowsKept = sum.Rows+f.rows, sum.RowsKept+f.kept
+		}
+	}
+	sum.Digest = hex.EncodeToString(h.Sum(nil))
+	sum.Facts, sum.Decoded, sum.DecodedBytes, sum.Wrong, sum.WrongFile = p.facts0.Load(), p.made.Load(), p.bytes.Load(), p.wrong.Load(), p.wrongAt
+	out.sum = *sum
+	return out, nil
+}
+
+// batch judges some files, whose footers are held meanwhile.
+func (p *selPlanner) batch(files []selFile) error {
+	defer p.r.s.beginRead()()
+	src := make([]*selSource, len(files))
+	errs := make([]error, len(files))
+	workers := maintWorkers()
+	parallelFor(len(files), workers, 1, func(i int) { src[i], errs[i] = p.open(&files[i]) })
+	for i, err := range errs {
+		if err != nil {
+			return fmt.Errorf("%s: %w", files[i].path, err)
+		}
+	}
+	type job struct{ file, group int }
+	var jobs []job
+	for i, x := range src {
+		if x == nil {
+			continue
+		}
+		p.largest = max(p.largest, x.meta.values)
+		for c := range p.columns {
+			p.columns[c] = p.columns[c] || x.has(c)
+		}
+		for g := range x.meta.groups {
+			jobs = append(jobs, job{i, g})
+		}
+	}
+	keep, unsure, jerr := make([]bool, len(jobs)), make([]bool, len(jobs)), make([]error, len(jobs))
+	var failed atomic.Bool
+	parallelFor(len(jobs), workers, 1, func(i int) {
+		if x := src[jobs[i].file]; !failed.Load() {
+			if keep[i] = true; x.term != nil {
+				keep[i], jerr[i] = p.judge(x, x.term, jobs[i].group, &unsure[i])
+			}
+			if jerr[i] != nil {
+				failed.Store(true)
+			}
+		}
+	})
+	for i, j := range jobs {
+		f, g := &files[j.file], &src[j.file].meta.groups[j.group]
+		if jerr[i] != nil {
+			return fmt.Errorf("%s: %w", f.path, jerr[i])
+		}
+		f.rows += g.rows
+		if keep[i] {
+			f.groups, f.kept = append(f.groups, j.group), f.kept+g.rows
+			if unsure[i] {
+				p.sum.Unjudged++
+			}
+		}
+	}
+	// The first file of a schema is shown even without rows: readers take names and types of columns from the files they see.
+	shown := make([]bool, len(files))
+	for i, x := range src {
+		if x == nil {
+			continue
+		}
+		files[i].of = len(x.meta.groups)
+		name := path.Base(files[i].path)
+		hidden := name[0] == '_' || name[0] == '.' // readers pass over such names
+		s := x.meta.selSchema(p.sel.Columns, p.where)
+		shown[i] = len(files[i].groups) > 0 || !hidden && !p.seen[s] || hidden
+		if shown[i] && !hidden {
+			p.seen[s] = true
+		}
+	}
+	parallelFor(len(files), workers, 1, func(i int) {
+		if x := src[i]; x != nil && shown[i] {
+			errs[i] = p.project(x)
+		} else if x != nil {
+			files[i].state = "omitted"
+		}
+	})
+	for i, err := range errs {
+		if err != nil {
+			return fmt.Errorf("%s: %w", files[i].path, err)
+		}
+		for _, x := range files[i].parts {
+			p.memory += 48 + int64(len(x.data))
+		}
+		p.memory += int64(8 * len(files[i].groups))
+	}
+	if p.memory > selMemoryMax {
+		return viewErr("the footers of this selection take more than %d bytes; select fewer files or columns", selMemoryMax)
+	}
+	return nil
+}
+
+// has reports whether the file has the column, or its path does.
+func (x *selSource) has(c string) bool {
+	_, hive, _ := hivePart(x.f.path, c)
+	return hive || slices.ContainsFunc(x.leaves, func(l selLeaf) bool {
+		return strings.EqualFold(l.name, c) || len(l.name) > len(c) && l.name[len(c)] == '.' && strings.EqualFold(l.name[:len(c)], c)
+	})
+}
+
+// open reads a file's footer; nil: it is shown as it is, or left out.
+func (p *selPlanner) open(f *selFile) (*selSource, error) {
+	in, err := p.r.input(f)
+	if err != nil {
+		return nil, err
+	}
+	f.e, f.state = f.src, "other"
+	size := f.src.size
+	var tail []byte
+	var rerr error
+	read := func(off, n int64) ([]byte, error) {
+		if at := size - int64(len(tail)); off >= at {
+			return tail[off-at:][:n:n], nil
+		}
+		b := make([]byte, n)
+		r := in.open(off, n)
+		defer r.Close()
+		if _, err := io.ReadFull(r, b); err != nil {
+			rerr = cmpErr(err, io.ErrUnexpectedEOF)
+			return nil, rerr
+		}
+		return b, nil
+	}
+	if size < 12 {
+		return nil, nil
+	}
+	if tail, err = read(max(0, size-selTail), min(size, selTail)); err != nil {
+		return nil, err
+	}
+	if m := string(tail[len(tail)-4:]); m != "PAR1" && m != "PARE" {
+		return nil, nil
+	}
+	if b, err := read(0, 4); err != nil {
+		return nil, err
+	} else if string(b) != "PAR1" && string(b) != "PARE" {
+		return nil, nil
+	}
+	if path.Base(f.path) == "_metadata" { // it says where row groups lie in files that are other ones here
+		f.e, f.state, f.why = nil, "omitted", "a summary of other files"
+		return nil, nil
+	}
+	f.state = "unread"
+	m, err := pqReadMeta(size, read, selValuesMax)
+	if err == nil {
+		err = m.check()
+	}
+	if rerr != nil {
+		return nil, rerr
+	}
+	if err != nil {
+		f.why = strings.TrimPrefix(err.Error(), "parquet: ")
+		return nil, nil
+	}
+	m.read = read
+	x := &selSource{f: f, in: in, meta: m, leaves: m.selLeaves(), cols: map[string]selCol{}}
+	if p.where != nil {
+		x.term = x.bind(p.where)
+	}
+	return x, nil
+}
+
+// project makes the file that is shown of x.
+func (p *selPlanner) project(x *selSource) error {
+	f, m := x.f, x.meta
+	f.state = "rows"
+	if len(f.groups) == 0 {
+		f.state = "empty"
+	}
+	columns := m.selColumns(p.sel.Columns, p.where)
+	if len(f.groups) == len(m.groups) && (len(columns) == 0 || len(columns) == len(m.names)) {
+		return nil
+	}
+	var rerr error
+	read := m.read
+	ranges, size, err := m.project(func(off, n int64) ([]byte, error) {
+		b, err := read(off, n)
+		rerr = cmp.Or(rerr, err)
+		return b, err
+	}, columns, append([]int{}, f.groups...))
+	if rerr != nil {
+		return rerr
+	}
+	if err != nil {
+		f.state, f.why, f.groups, f.kept = "unread", strings.TrimPrefix(err.Error(), "parquet: "), nil, 0
+		return nil
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "zeros3 selection\n%s %d %x\n", f.src.etag, f.src.size, f.src.manifestSHA256)
+	at := int64(0)
+	for _, r := range ranges {
+		x := selPart{at: at, off: r.Offset, data: r.Data, n: int64(len(r.Data))}
+		if r.Source != nil {
+			x.n = *r.Length
+		}
+		if x.n == 0 {
+			continue
+		}
+		fmt.Fprintf(h, "%d %d %d\n", x.off, x.n, len(x.data))
+		h.Write(x.data)
+		at += x.n
+		if k := len(f.parts) - 1; k >= 0 && x.data == nil && f.parts[k].data == nil && f.parts[k].off+f.parts[k].n == x.off {
+			f.parts[k].n += x.n
+			continue
+		}
+		f.parts = append(f.parts, x)
+	}
+	e := &objectEntry{size: size, contentType: f.src.contentType, etag: hex.EncodeToString(h.Sum(nil)[:16]) + "-1"}
+	if f.at.IsZero() && x.in.man != nil {
+		m, err := x.in.man()
+		if err != nil {
+			return err
+		}
+		f.at = m.CreatedAt
+	}
+	f.e = e
+	return nil
+}
+
+// selColumns are the top-level columns of the file that a selection shows; none: all of them.
+func (m *pqMeta) selColumns(columns []string, where *selNode) (out []string) {
+	if len(columns) == 0 {
+		return nil
+	}
+	want := slices.Concat(columns, where.columns(nil))
+	for _, name := range m.names {
+		if slices.ContainsFunc(want, func(w string) bool {
+			return strings.EqualFold(w, name) || len(w) > len(name) && w[len(name)] == '.' && strings.EqualFold(w[:len(name)], name)
+		}) {
+			out = append(out, name)
+		}
+	}
+	return out // a file with none of them keeps all: its rows count
+}
+
+// selSchema names the schema that a reader sees.
+func (m *pqMeta) selSchema(columns []string, where *selNode) string {
+	keep := m.selColumns(columns, where)
+	h := sha256.New()
+	for _, name := range m.names {
+		if c := m.have[name]; len(keep) == 0 || slices.Contains(keep, name) {
+			for _, e := range m.schema[c.from:c.to] {
+				h.Write(tcAppendFields(nil, e))
+			}
+		}
+	}
+	return string(h.Sum(nil))
+}
+
+// plan gives the files of a selection, as they are in the member, from the one behind after on.
+func (x *view) plan(member, after string) (*SelectionPlan, error) {
+	for _, r := range x.by {
+		if r.m.Name != member || r.m.Select == nil {
+			continue
+		}
+		if err := r.open(); err != nil {
+			return nil, err
+		}
+		out := &SelectionPlan{View: x.lease.Record.View, Cut: x.lease.Record.Cut, Member: member, Select: r.m.Select, Digest: r.sel.sum.Digest, Files: []SelectionFile{}}
+		i, found := slices.BinarySearchFunc(r.sel.files, after, func(f selFile, p string) int { return strings.Compare(f.path, p) })
+		if found {
+			i++
+		}
+		for _, f := range r.sel.files[i:] {
+			if len(out.Files) == selPlanPage {
+				out.Next = out.Files[selPlanPage-1].Path
+				break
+			}
+			s := SelectionFile{Path: f.path, Size: f.src.size, ETag: f.src.etag, State: f.state, Why: f.why, Rows: f.rows, RowsKept: f.kept, Of: f.of, Groups: f.groups}
+			if f.e != nil {
+				s.ShownSize, s.ShownETag = f.e.size, f.e.etag
+			}
+			out.Files = append(out.Files, s)
+		}
+		return out, nil
+	}
+	return nil, viewErr("the view has no member %q with a selection", member)
 }
 
 // =============================================================================
@@ -244699,7 +247698,7 @@ func ownScope(r *http.Request) *owner {
 // compositions where their bodies are read.
 var ownerOps = map[string]bool{
 	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
-	"GET " + zeros3ViewPath: true, "POST " + zeros3ViewPath: true, "DELETE " + zeros3ViewPath: true, "POST " + zeros3ViewReadPath: true, "GET " + zeros3ViewExtentsPath: true,
+	"GET " + zeros3ViewPath: true, "POST " + zeros3ViewPath: true, "DELETE " + zeros3ViewPath: true, "POST " + zeros3ViewReadPath: true, "GET " + zeros3ViewExtentsPath: true, "GET " + zeros3ViewPlanPath: true,
 	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "GET " + zeros3PatchPath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
@@ -246209,7 +249208,7 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			} else {
 				lines[usageLineProtect] += n
 			}
-		case remoteDiskCacheDir, rgPlanCacheDir:
+		case remoteDiskCacheDir, rgPlanCacheDir, factsDir:
 			lines[usageLineCaches] += n
 		case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 			lines[usageLineIndexes] += n
@@ -260559,10 +263558,11 @@ const (
 	zeros3ViewReadPath    = "/_zeros3/v1/view/read"
 	zeros3ViewExtentsPath = "/_zeros3/v1/view/extents"
 
-	viewsDir         = "views"
-	viewBucketPrefix = "view-"
-	viewFormat       = "zeros3-view"
-	viewVersion      = 1
+	viewsDir          = "views"
+	viewBucketPrefix  = "view-"
+	viewFormat        = "zeros3-view"
+	viewVersion       = 1
+	viewSelectVersion = 2 // of the file of a view with a selection, which older builds would not show
 
 	viewsMax       = 256 // of a store
 	viewsMaxOwner  = 64  // of one owner
@@ -260608,6 +263608,9 @@ type ViewMember struct {
 	Path       string `json:"path,omitempty"` // in the view: "NAME/", or "NAME.img" of a volume
 	Files      int64  `json:"files,omitempty"`
 	Bytes      int64  `json:"bytes,omitempty"`
+	// Select is set for a member that shows a selection (section 16ze2), and Selected says what that has. Commitment, Files and Bytes are the root's.
+	Select   *TableSelect   `json:"select,omitempty"`
+	Selected *TableSelected `json:"selected,omitempty"`
 }
 
 // live reports whether a requested member is to be found at the instant.
@@ -260627,6 +263630,8 @@ type ViewRequest struct {
 	// MaxAge: a cut of the same members that an open view has, and that is at most so old, will do.
 	MaxAge int    `json:"max_age_seconds,omitempty"`
 	Cut    string `json:"cut,omitempty"` // refuse any other
+	// Select (views 2): what members, by name, are to show of their Parquet files.
+	Select map[string]TableSelect `json:"select,omitempty"`
 }
 
 // ViewRecord describes an open view.
@@ -260705,6 +263710,9 @@ func viewCut(ms []ViewMember) string {
 	fmt.Fprintf(h, "%s cut %d\n", viewFormat, len(ms))
 	for _, m := range slices.SortedFunc(slices.Values(ms), func(a, b ViewMember) int { return strings.Compare(a.Name, b.Name) }) {
 		fmt.Fprintf(h, "%s %s %s %d %s\n", m.Name, m.Kind, m.ID, m.Generation, m.Commitment)
+		if m.Select != nil {
+			fmt.Fprintf(h, "select %s\n", viewDigest(m.Select))
+		}
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
@@ -260730,6 +263738,9 @@ func viewCheckMembers(ms []ViewMember) error {
 			ok = ok && m.Bucket == "" && m.Prefix == ""
 		default:
 			ok = false
+		}
+		if m.Select != nil || m.Selected != nil {
+			return viewErr("member %s: what it is to show goes into the request's select", m.Name)
 		}
 		if _, err := decodeHexSHA256(m.Commitment); err != nil && m.Commitment != "" || m.Commitment != "" && m.live() {
 			ok = false // a state that is not known yet
@@ -260783,11 +263794,20 @@ func (s *Store) ViewOpen(q ViewRequest, o *owner) (*ViewResult, error) {
 			return nil, err
 		}
 	}
+	for name, sel := range q.Select {
+		if _, err := selCheck(&sel); err != nil {
+			return nil, fmt.Errorf("member %s: %w", name, err)
+		}
+	}
 	x := &view{s: s, ttl: ttl, by: map[string]*viewRoot{}}
 	x.lease = viewLease{Format: viewFormat, Version: viewVersion, State: viewOpening, Owner: o.viewKey(),
 		Request: viewDigest(q), Record: ViewRecord{View: q.View, Bucket: viewBucketPrefix + q.View, TTL: int(ttl / time.Second)}}
 	if !slices.ContainsFunc(q.Members, func(m ViewMember) bool { return !m.live() }) && len(q.Members) > 0 {
 		x.lease.Plan = viewDigest(q.Members)
+		if len(q.Select) > 0 {
+			x.lease.Version = viewSelectVersion
+			x.lease.Plan = viewDigest([]any{q.Members, q.Select})
+		}
 	}
 
 	w := &s.views
@@ -260903,7 +263923,9 @@ func (s *Store) viewFill(x *view, q *ViewRequest, o *owner, res *ViewResult) err
 	rec := &x.lease.Record
 	if q.From != "" || x.lease.Plan != "" && q.MaxAge > 0 {
 		if ok, err := s.viewShare(x, q); ok || err != nil {
-			res.Shared = ok
+			if res.Shared = ok; ok && q.From != "" && len(q.Select) > 0 {
+				err = s.viewSelect(x, q)
+			}
 			return err
 		}
 	}
@@ -260955,8 +263977,34 @@ func (s *Store) viewFill(x *view, q *ViewRequest, o *owner, res *ViewResult) err
 			return err
 		}
 	}
+	return s.viewSelect(x, q)
+}
+
+// viewSelect sets what the members show, and finds it out.
+func (s *Store) viewSelect(x *view, q *ViewRequest) error {
+	rec := &x.lease.Record
+	for name, sel := range q.Select {
+		i := slices.IndexFunc(rec.Members, func(m ViewMember) bool { return m.Name == name })
+		if i < 0 {
+			return viewErr("no member %q to select from", name)
+		}
+		if rec.Members[i].Select != nil {
+			return viewErr("member %s shows a selection already", name)
+		}
+		rec.Members[i].Select = &sel
+		x.lease.Version = viewSelectVersion
+	}
 	rec.Cut = viewCut(rec.Members)
 	x.roots()
+	for i := range rec.Members {
+		if m := &rec.Members[i]; m.Select != nil && m.Selected == nil {
+			r := x.by[m.Path]
+			if err := r.open(); err != nil {
+				return fmt.Errorf("member %s: %w", m.Name, err)
+			}
+			m.Selected = &r.sel.sum
+		}
+	}
 	return nil
 }
 
@@ -260984,6 +264032,7 @@ func (s *Store) viewShare(x *view, q *ViewRequest) (bool, error) {
 	}
 	// They are there, since from pins them, and it cannot end while mu is held.
 	r := &x.lease.Record
+	x.lease.Version = from.lease.Version
 	r.At, r.Capture, r.Cut, r.Members = from.lease.Record.At, from.lease.Record.Capture, from.lease.Record.Cut, slices.Clone(from.lease.Record.Members)
 	x.lease.Made = slices.Clone(from.lease.Made)
 	x.lease.Plan = from.lease.Plan
@@ -260991,6 +264040,9 @@ func (s *Store) viewShare(x *view, q *ViewRequest) (bool, error) {
 		x.pins = append(x.pins, s.viewPinned(&r.Members[i]))
 	}
 	x.roots()
+	for p, r := range x.by {
+		r.like = from.by[p]
+	}
 	return true, nil
 }
 
@@ -261233,7 +264285,7 @@ func (s *Store) viewsLoad() {
 			err = json.Unmarshal(b, &x.lease)
 		}
 		l := &x.lease
-		if err == nil && (l.Format != viewFormat || l.Version != viewVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
+		if err == nil && (l.Format != viewFormat || l.Version != viewVersion && l.Version != viewSelectVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
 			err = errors.New("not a view of this build")
 		}
 		if err != nil { // it may be a later build's
@@ -261571,6 +264623,9 @@ type viewRoot struct {
 	cat  *snapCatalog
 	mu   sync.Mutex
 	rows []snapshotEntryV1 // of a snapshot without a catalog
+
+	sel  *selection // of a member with Select
+	like *viewRoot  // the same member of another view
 }
 
 func (x *view) roots() {
@@ -261589,8 +264644,28 @@ func (r *viewRoot) open() error {
 		default:
 			r.cat, r.err = r.s.snapCatalogAt(r.m.ID)
 		}
+		if r.err == nil && r.m.Select != nil {
+			r.err = r.choose()
+		}
+		r.like = nil
 	})
 	return r.err
+}
+
+// choose finds what a member with a selection shows. If the view said so already, it has to be the same.
+func (r *viewRoot) choose() (err error) {
+	if o := r.like; o != nil && o.m.Select != nil && viewDigest(o.m.Select) == viewDigest(r.m.Select) && o.open() == nil {
+		r.sel = o.sel
+	}
+	if r.sel == nil {
+		if r.sel, err = r.selectFiles(); err != nil {
+			return err
+		}
+	}
+	if r.m.Selected != nil && r.m.Selected.Digest != r.sel.sum.Digest {
+		return fmt.Errorf("%w: the selection of member %s cannot be made again as it was", errVolumeConflict, r.m.Name)
+	}
+	return nil
 }
 
 func (r *viewRoot) close() {
@@ -261638,6 +264713,23 @@ func (x *view) file(p string) (*viewFile, error) {
 	if err := r.open(); err != nil {
 		return nil, err
 	}
+	if r.sel == nil {
+		return r.file(rest)
+	}
+	s := r.sel.find(p)
+	if s == nil {
+		return nil, errNoSuchKey
+	}
+	f, err := r.file(rest)
+	if err != nil || s.parts == nil {
+		return f, err
+	}
+	src, err := f.reader(r.s)
+	return &viewFile{e: s.e, at: s.at, r: &selReader{r: src, parts: s.parts}}, err
+}
+
+// file opens a file of the root itself.
+func (r *viewRoot) file(rest string) (*viewFile, error) {
 	switch {
 	case r.vol != nil:
 		root := r.vol.root
@@ -261666,6 +264758,18 @@ func (x *view) file(p string) (*viewFile, error) {
 	}
 	e, err := r.object(snapListPrefix(r.m.Prefix) + rest)
 	return &viewFile{e: e}, err
+}
+
+// input is a listed file of the root as its chunks.
+func (r *viewRoot) input(f *selFile) (*composeInput, error) {
+	if r.tree == nil {
+		return r.s.composeManifest(f.src.manifestUUID, f.src.manifestSHA256, f.src.size), nil
+	}
+	t, err := r.tree.Open(strings.TrimPrefix(f.path, r.at))
+	if err != nil {
+		return nil, err
+	}
+	return t.composeInput(), nil
 }
 
 // object finds an object of a snapshot.
@@ -261739,6 +264843,27 @@ func (r *viewRoot) list(l *keyList) error {
 	if err := r.open(); err != nil {
 		return err
 	}
+	if r.sel == nil {
+		return r.listAll(l)
+	}
+	i, _ := slices.BinarySearchFunc(r.sel.files, max(l.after, l.prefix), func(f selFile, p string) int { return strings.Compare(f.path, p) })
+	for ; i < len(r.sel.files); i++ {
+		f := &r.sel.files[i]
+		if r.past(l, f.path) {
+			return nil
+		}
+		if f.e == nil {
+			continue
+		}
+		if err := l.take(f.path, func() (*objectEntry, time.Time, error) { return f.e, f.at, nil }); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// listAll offers the files of the root itself, which is open.
+func (r *viewRoot) listAll(l *keyList) error {
 	if r.vol != nil {
 		return l.take(r.at, func() (*objectEntry, time.Time, error) {
 			root := r.vol.root
@@ -261930,7 +265055,7 @@ func (srv *Server) handleView(w http.ResponseWriter, r *http.Request, rawPath, r
 		return
 	}
 	s, o := srv.store, ownScope(r)
-	q := parseVolQuery(rawQuery, "view", "path", "offset")
+	q := parseVolQuery(rawQuery, "view", "path", "offset", "member", "after")
 	id := q.q.Get("view")
 	err := q.err
 	var res any
@@ -261949,6 +265074,12 @@ func (srv *Server) handleView(w http.ResponseWriter, r *http.Request, rawPath, r
 		var req ViewRequest
 		if err = volJSON(body, &req); err == nil {
 			res, err = s.ViewOpen(req, o)
+		}
+	case op == "GET "+zeros3ViewPlanPath:
+		x, done, uerr := s.views.use(id, o)
+		if err = uerr; err == nil {
+			res, err = x.plan(q.q.Get("member"), q.q.Get("after"))
+			done()
 		}
 	case op == "POST "+zeros3ViewReadPath, op == "GET "+zeros3ViewExtentsPath:
 		x, done, uerr := s.views.use(id, o)
@@ -262234,7 +265365,11 @@ func viewCopy(cfg syncClientConfig, id, out string, only []string, owners bool, 
 			continue
 		}
 		dst := filepath.Join(stage, strings.TrimSuffix(m.Path, "/"))
-		switch m.Kind {
+		kind := m.Kind
+		if m.Select != nil {
+			kind = "snapshot" // its files are read from the view, too
+		}
+		switch kind {
 		case "tree":
 			src := &treePeer{cfg: cfg, workers: workers}
 			var r TreeRestoreResult
@@ -262383,10 +265518,16 @@ Read sessions: many roots of one application, as they are at one instant, readab
          -ttl 10m             how long it lasts after its last use
          -max-age 0s          an open view of the same members that is not older will do
          -cut HEX             refuse any other state
+         -columns A,B         members show their Parquet files with these top-level columns only,
+         -where CONDITION     and without row groups that cannot have a row for which CONDITION is true; other rows remain, so
+                              apply it again: "fare > 50 AND (zone IN (1, 2) OR tip IS NULL) AND day >= '2024-01-01'"
+         -of MEMBER           select from this member only (without: from all but volumes)
+         -trust-statistics    believe what footers say of the values, and decode nothing
   run [flags of open] ROOTS... -- COMMAND [ARG]...   opens one, keeps it for COMMAND, which finds it in
          ZEROS3_VIEW, ZEROS3_VIEW_BUCKET, ZEROS3_VIEW_CUT and AWS_ENDPOINT_URL, and ends it
   list; show VIEW; renew VIEW; end VIEW
   ls VIEW [PREFIX]            the files, as JSON lines
+  plan VIEW [MEMBER]          what a selection keeps of each file: row groups by their numbers in the source, as JSON lines
   cat [-offset N] [-length N] VIEW PATH
   copy -out DIR [-owners] VIEW [MEMBER]...   as files, from the running server
 Every S3 client reads a view as the bucket view-UUID. Where: -endpoint URL; list and end also take -store DIR (stopped).`
@@ -262496,6 +265637,8 @@ func runView(args []string) {
 	ttl, age := f.Duration("ttl", viewTTL, ""), f.Duration("max-age", 0, "")
 	off, length := f.Int64("offset", 0, ""), f.Int64("length", -1, "")
 	owners, workers := f.Bool("owners", false, ""), f.Int("workers", defaultTransferWorkers, "")
+	columns, where, of := f.String("columns", "", ""), f.String("where", "", ""), f.String("of", "", "")
+	trust := f.Bool("trust-statistics", false, "")
 	online := snapshotExportFlags(f)
 	f.Parse(args)
 	cfg, remote := online()
@@ -262507,7 +265650,7 @@ func runView(args []string) {
 		if err := validateWorkers(*workers); err != nil {
 			return err
 		}
-		want := map[string][2]int{"list": {0, 0}, "show": {1, 1}, "renew": {1, 1}, "end": {1, 1}, "ls": {1, 2}, "cat": {2, 2}, "copy": {1, captureMembers + 1},
+		want := map[string][2]int{"list": {0, 0}, "show": {1, 1}, "renew": {1, 1}, "end": {1, 1}, "ls": {1, 2}, "plan": {1, 2}, "cat": {2, 2}, "copy": {1, captureMembers + 1},
 			"open": {1, captureMembers}, "run": {1, captureMembers}}
 		if n, ok := want[cmd]; !ok || f.NArg() < n[0] || f.NArg() > n[1] {
 			usage()
@@ -262530,10 +265673,26 @@ func runView(args []string) {
 		}
 		open := func() (r ViewResult, err error) {
 			q := ViewRequest{Version: viewVersion, View: newUUIDv7(), TTL: int(ttl.Round(time.Second) / time.Second), MaxAge: int(age.Round(time.Second) / time.Second), Cut: *cut}
-			if err = parseViewRoots(f.Args(), &q); err == nil {
-				err = viewCall(cfg, http.MethodPost, nil, q, &r)
+			if err = parseViewRoots(f.Args(), &q); err != nil {
+				return r, err
 			}
-			return r, err
+			if sel := (TableSelect{Where: *where, Statistics: *trust}); *columns != "" || *where != "" || *of != "" || *trust {
+				if *columns != "" {
+					sel.Columns = strings.Split(*columns, ",")
+				}
+				q.Select = map[string]TableSelect{}
+				for _, m := range q.Members {
+					if m.Kind != "volume" && *of == "" {
+						q.Select[m.Name] = sel
+					}
+				}
+				if *of != "" {
+					q.Select[*of] = sel
+				} else if len(q.Members) == 0 {
+					return r, errors.New("view: say with -of which member of the capture or view to select from")
+				}
+			}
+			return r, viewCall(cfg, http.MethodPost, nil, q, &r)
 		}
 		switch cmd {
 		case "open":
@@ -262580,6 +265739,37 @@ func runView(args []string) {
 				}{l[i].Key, l[i].Size, strings.Trim(l[i].ETag, `"`), l[i].LastModified}))
 			}
 			return err
+		case "plan":
+			member := f.Arg(1)
+			if member == "" {
+				var r ViewRecord
+				if err := viewCall(cfg, http.MethodGet, url.Values{"view": {id}}, nil, &r); err != nil {
+					return err
+				}
+				for _, m := range r.Members {
+					if m.Select != nil && member != "" {
+						return errors.New("view plan: which member?")
+					} else if m.Select != nil {
+						member = m.Name
+					}
+				}
+			}
+			enc := json.NewEncoder(os.Stdout)
+			for after := ""; ; {
+				var p SelectionPlan
+				q := url.Values{"view": {id}, "member": {member}, "after": {after}}
+				if err := viewSend(cfg, http.MethodGet, zeros3ViewPlanPath+"?"+q.Encode(), nil, &p); err != nil {
+					return err
+				}
+				for i := range p.Files {
+					if err := enc.Encode(&p.Files[i]); err != nil {
+						return err
+					}
+				}
+				if after = p.Next; after == "" {
+					return nil
+				}
+			}
 		case "cat":
 			for at, end := *off, *length; end != 0; {
 				n := int64(8 << 20)

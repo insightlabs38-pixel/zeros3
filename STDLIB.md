@@ -224,6 +224,7 @@ The direct production import block is part of the zero-dependency contract.
 | `log` | server diagnostics |
 | `maps` | map helpers |
 | `math` | bounded numeric calculations |
+| `math/big` | exact literals of conditions on table columns |
 | `math/bits` | compact index/prefix calculations |
 | `net` | address handling |
 | `net/http` | S3 server and native HTTP clients |
