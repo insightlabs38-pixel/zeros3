@@ -1,0 +1,28 @@
+=== RUN   TestBacklogNativeVersionedTransactionPut1773
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/native-two-versions
+    regression_test.go:144: versionPut1773 actual identical-body second version fresh ID, previous visible IDs retained, dry-run/stale/unsupported controls and checkpoint/reopen
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-staged
+    regression_test.go:178: exact native mixed publication after cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-decided
+2026/12/26 09:45:20 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:178: exact native mixed publication after cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionPut1773 (0.06s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/native-two-versions (0.02s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-staged (0.02s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-decided (0.02s)
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=false
+    regression_test.go:347: versionedDelete1778 compact=false 256 old/marker cohort seq=265/266, exact IDs and mixed transaction/reopen
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=true
+    regression_test.go:347: versionedDelete1778 compact=true 256 old/marker cohort seq=265/266, exact IDs and mixed transaction/reopen
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged
+    regression_test.go:401: exact mixed cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided
+2026/12/26 09:45:21 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:401: exact mixed cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionDelete1778 (0.15s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/compact=false (0.05s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/compact=true (0.04s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged (0.03s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided (0.04s)
+PASS
