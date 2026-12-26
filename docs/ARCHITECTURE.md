@@ -921,6 +921,11 @@ same comparison on that copy as an offline sync runs on the store; what it does 
 like those of a composed object. Where an object ingests the bytes, a tree or volume takes rows that name the same chunks, as a clone, `copy_file_range` or an imported object
 does, so roots share content without knowing of each other. Pieces too short to be worth a whole chunk, and content without chunks of its own, are copied.
 
+**Patches** (section 16zz, DF210) carry a difference between stores, and between kinds of roots, without any identity but that of bytes. Two contents are compared by their rows: first at equal places, then
+the rest by digest, so equal chunks and shared holes are never read, in whatever form the store has them. What the target lacks is matched against what it took from no place of the base. The result is written as VCDIFF: windows that are made
+independently of each other, in memory that does not grow with the contents. Applying is a composition whose ranges are decoded as they are needed; a chunk of the base is named by the new root, and a range that is in its place
+already is skipped. The patch is a file of its own and never part of the store: nothing on disk refers to one, and it refers to nothing but a base of a stated size and SHA-256.
+
 **Mounts** (section 16zb, DF161) answer the kernel's FUSE protocol from a
 generation, from a tree's writer or from a snapshot view. They store nothing of
 their own. The kernel's node numbers are the tree's inode numbers, so there is

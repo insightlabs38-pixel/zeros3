@@ -5,3 +5,17 @@ record-lost-by-save: caught by TestDF211GroupMerge
 kept-copy-is-workspace: caught by TestDF211Base
 history-ignores-restores: caught by TestDF211Lifecycle
 revert-keeps-applied: caught by TestDF211Lifecycle
+cross-is-guessed: caught by TestDF211Base
+older-state-applied: caught by TestDF211Base
+only-own-history: caught by TestDF211GroupMerge
+oldest-base: caught by TestDF211GroupMerge
+conflict-unseen: caught by TestDF211MergeModel, TestDF211Refused
+same-bytes-conflict: caught by TestDF211MergeModel
+removal-not-taken: caught by TestDF211Lifecycle, TestDF211MergeModel
+own-overwritten: caught by TestDF211Base, TestDF211Crash, TestDF211GroupMerge, TestDF211Lifecycle, TestDF211MergeModel, TestDF211Race, TestDF211Refused
+take-reversed: caught by TestDF211MergeModel
+typed-conflict-unseen: SURVIVED
+tree-merge-planned-only: caught by TestDF211GroupMerge, TestDF211Refused
+tree-conflicts-dropped: caught by TestDF211GroupMerge, TestDF211Refused
+tree-side-dropped: caught by TestDF211GroupMerge
+merged-counts-of-theirs: caught by TestDF211GroupMerge

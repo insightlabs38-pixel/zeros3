@@ -61,6 +61,8 @@ deployment shape, and persistent-format versions. For usage, start with
   a receipt. The same request can publish the next generations of up to 32 file trees and volumes (DF204), prepared in forks or written in place. One request each; no sessions, one server.
 - **Stages:** `zeros3 stage` (DF206) prepares a change of many objects, or of one tree or volume, beside what is served: resumable, checked against the state it was made from,
   committed by one transaction or discarded, with expiry. Objects, trees and volumes of one stage are decided together.
+- **Patches:** `zeros3 patch` (DF210) writes the difference between two objects, volume generations or tree files as a VCDIFF file, made from the chunk lists, and applies it on any server or computer
+  that has the first of them, as whatever kind of root. xdelta3 reads the files, and its own apply here. One content per patch.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,

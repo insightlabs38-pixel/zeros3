@@ -1,0 +1,9 @@
+Engine 3f5d2b8cc0acf9f495c3b880000ed85a2b524d87, tests 5d7c7d0f3ccdc15d37b833358bd7334b107e77a8. Test binaries run in up to four processes side by side.
+TestDF210*, normal: 12 pass, 10 s.  TestDF210*, ZEROS3_G1_RETIRE_ALL=1: 12 pass, 12 s (InPlace after its check of chunk reuse was limited to the normal mode).
+TestDF210*, race detector: 12 pass, no report, 113 s.  FuzzDF210Patch: 45 s, 83145 inputs, no finding.
+The race run and the full lanes came before the last edit of the test file, which is that condition; InPlace was run again in both modes after it.
+What the change touches, normal: 28 pass, 10 s: TestDF163* (compose, transfer), TestDF199* , TestDF172Compose*, TestDF184View, TestDF206 Roots, Life, Refused, TestDF204 Requests, Metadata, TestDF23LZRC* with the decoder's seeds, TestDF202CompilesElsewhere.
+Changed test: TestDF172ComposeVersions took compose_version 4 for an unknown one; 5 is now, with the same assertion.
+code/cli.sh: 9 results equal, 7 refusals, store verified.  code/kill.py: 25 kills, 141 acknowledged patches, none lost, no spool left, store verified.
+Seconds, normal: TestDF210Exact 2.89 TestDF210Sparse 0.89 TestDF210Rows 6.43 TestDF210NotInPlace 0.17 TestDF210Receipt 0.02 TestDF210Owner 0.03 TestDF210Optimized 3.82 TestDF210Files 0.78 TestDF210Surfaces 4.19 TestDF210Refusals 0.84 TestDF210Xdelta 1.65 TestDF210InPlace 1.46
+Not run, by assignment: fast, authority, any blanket gate.

@@ -2031,6 +2031,34 @@ An object made this way is an ordinary one with its own history, and depends on 
 of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
 mostly stored again until maintenance packs them together.
 
+### Patches: the difference as a file
+
+`zeros3 patch` writes the difference between two contents into a file, and applies it wherever the first one is, whatever holds it there:
+
+```sh
+zeros3 patch create -endpoint "$A" -base volume:UUID@6 -out p.vcdiff volume:UUID@7      # what changed between two generations
+zeros3 patch apply  -endpoint "$B" -base s3://images/disk-6 p.vcdiff s3://images/disk-7  # another server has the old one as an object
+zeros3 patch apply  -endpoint "$B" -base tree:ID/disk.img p.vcdiff tree:ID/disk.img       # or as a file, which becomes the new one
+zeros3 patch apply  -base disk-6.raw p.vcdiff disk-7.raw                                 # or as a file on this computer
+xdelta3 -d -s disk-6.raw p.vcdiff disk-7.raw                                             # and without zeros3
+zeros3 patch create -base old.db -out p.vcdiff new.db                                    # of two local files, to send to a server
+zeros3 patch create -endpoint "$A" -out all.vcdiff s3://b/key                            # no base: the whole content
+```
+
+- **Either side** is a version of an object, an entry of a snapshot, a generation of a volume or a file of a tree. A patch holds sizes, the SHA-256 of the result and of an object that is the base,
+  and an object's content type and metadata or a file's mode and time (`patch show`); no names or IDs, and nothing that it needs besides the base.
+- **Safe:** the result is published only if its SHA-256 is right, as one new version or generation. A patch for another base changes nothing. Bases that are volumes or tree
+  files are not hashed first, so a wrong one is noticed at the end.
+- **Cheap to make:** the server compares the lists of chunks and reads what differs. For volumes and tree files it also reads the new content once, for its SHA-256: about a second for
+  each GB, holes included. Applying reads the result once too.
+- **In place:** if the base is the head of the volume or file that is written, only what changes is written, and the size follows. Elsewhere, chunks of the base are named, not copied. The result is all of the volume: edits that were flushed after the base's
+  generation, and not published yet, are replaced as by any whole write.
+- **Format:** VCDIFF (RFC 3284) with xdelta3's extensions: an application header, checksums, `lzma`. `-plain` leaves these out, for open-vcdiff and other readers; give such a patch's `-sha256` when you apply it.
+  Patches that `xdelta3 -e` wrote apply too, except those with `-S djw` or `-S fgk`.
+- **Which way to take:** `transfer`, bundles and archives keep IDs, generations and versions, and need the same root on both sides. A patch keeps the bytes only and needs just these. Where `xdelta3` is used today, patches are
+  of a similar size (0.8 to 1.3 times; a few hundred bytes more for tiny ones), and neither side downloads anything.
+- Limits: patches of up to 1 GiB are applied, held in the client's memory; the server keeps them in its `tmp` directory while it works. One content each: for directories use `tree sync` or `compose`.
+
 ### Changing many objects at once
 
 `zeros3 rename` and `zeros3 transaction` change objects of a running server all or none, in one durable step (protocol: "Transactions"). Nothing is copied, and no reader sees a part of it:
