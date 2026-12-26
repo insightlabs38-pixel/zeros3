@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -268195,6 +268195,26 @@
+ 
+ // patchCreateFiles is PatchCreate for two ordinary files. from may be nil.
+ func patchCreateFiles(ctx context.Context, from, to *os.File, opt PatchOptions, out io.Writer) (head []byte, info PatchInfo, err error) {
++	// The row scan/hash and later matching reads must describe the same
++	// local file incarnation. Catch ordinary concurrent input changes
++	// before a completed patch is published, without a second full scan.
++	type stamp struct {
++		f     *os.File
++		fi    fs.FileInfo
++		exact *diskStamp
++	}
++	var inputs []stamp
++	for _, f := range []*os.File{from, to} {
++		if f == nil {
++			continue
++		}
++		fi, e := f.Stat()
++		if e != nil {
++			return nil, info, e
++		}
++		x, _ := diskStampOf(fi) // include change time/inode wherever supported
++		inputs = append(inputs, stamp{f, fi, x})
++	}
+ 	m := &patchMaker{opt: opt}
+ 	h := patchHeader{Version: patchVersion}
+ 	if from != nil {
+@@ -268209,7 +268229,21 @@
+ 		return nil, info, err
+ 	}
+ 	head, err = m.run(ctx, &h, out, &info)
+-	return head, info, err
++	if err != nil {
++		return nil, info, err
++	}
++	for _, x := range inputs {
++		fi, e := x.f.Stat()
++		if e != nil {
++			return nil, info, e
++		}
++		y, _ := diskStampOf(fi)
++		if !os.SameFile(x.fi, fi) || x.fi.Size() != fi.Size() || !x.fi.ModTime().Equal(fi.ModTime()) ||
++			x.exact != nil && (y == nil || *x.exact != *y) {
++			return nil, info, fmt.Errorf("%s changed while making the patch", x.f.Name())
++		}
++	}
++	return head, info, nil
+ }
+ 
+ // patchApplyFile makes a new file out of a patch and its base, which may be nil. The file has its name once it is whole and right.
