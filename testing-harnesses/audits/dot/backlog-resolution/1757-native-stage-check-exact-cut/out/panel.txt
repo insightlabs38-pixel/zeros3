@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeStageCheckExactCut1757
+=== RUN   TestBacklogNativeStageCheckExactCut1757/preserved
+    regression_test.go:170: stage1757 retired=false old_verified=567 new_verified=577 preserved old object cut and stale-token refusal
+=== RUN   TestBacklogNativeStageCheckExactCut1757/retired-selected-root
+    regression_test.go:170: stage1757 retired=true old_verified=567 new_verified=577 preserved old object cut and stale-token refusal
+--- PASS: TestBacklogNativeStageCheckExactCut1757 (0.01s)
+    --- PASS: TestBacklogNativeStageCheckExactCut1757/preserved (0.01s)
+    --- PASS: TestBacklogNativeStageCheckExactCut1757/retired-selected-root (0.01s)
+PASS

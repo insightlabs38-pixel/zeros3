@@ -1,0 +1,185 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "43dabcf20ff7e558cb53e67f0e226443e8f031157fc401d5d86a2057677695d4"
+ 
+ // END rgProducerSource
+ 
+@@ -258233,11 +258233,15 @@
+ 
+ // stagePlan is what a commit finds.
+ type stagePlan struct {
+-	prepared  string
+-	conflicts []string // names, up to stageShowMax
+-	changed   int      // of them in all
+-	refused   []string
+-	rows      int
++	prepared                  string
++	conflicts                 []string // names, up to stageShowMax
++	changed                   int      // of them in all
++	refused                   []string
++	rows                      int
++	capture                   bool // only a check needs the snapshot of precisely these rows
++	complete                  bool
++	entries                   []snapshotEntryV1
++	objects, deletions, bytes int64
+ }
+ 
+ // apply adds the stage's changes to a transaction's. It is run under the store's commit lock.
+@@ -258251,6 +258255,9 @@
+ 	var rows []row
+ 	h := sha256.New()
+ 	if err := p.below("s3://"+bucket+"/", func(key string, k *transactionKey) error {
++		if x.capture {
++			x.entries = append(x.entries, snapshotEntryOf(key, k.cur))
++		}
+ 		if key == stageRecordKey || key == stageGoneKey {
+ 			return nil
+ 		}
+@@ -258259,6 +258266,15 @@
+ 			return stageErr("%q in its bucket is not BUCKET/KEY", key)
+ 		}
+ 		rows = append(rows, row{b, name, gone, k})
++		if x.capture {
++			if gone {
++				x.deletions++
++			} else {
++				x.objects++
++				x.bytes += k.cur.size
++			}
++		}
++
+ 		var n [8]byte
+ 		binary.LittleEndian.PutUint64(n[:], uint64(len(key)))
+ 		h.Write(n[:])
+@@ -258270,6 +258286,7 @@
+ 	}); err != nil {
+ 		return err
+ 	}
++	x.complete = true
+ 	for _, b := range bases {
+ 		fmt.Fprintf(h, "%s\x00%s\x00%v\n", b.Scope, b.Base, b.Whole)
+ 	}
+@@ -258362,7 +258379,11 @@
+ }
+ 
+ // stageTry says what a commit of the objects would do now, and why it would be refused.
+-func (s *Store) stageTry(r *StageRecord, bases []*stageBase) (x stagePlan, res TransactionResult, err error) {
++func (s *Store) stageTry(r *StageRecord, bases []*stageBase) (stagePlan, TransactionResult, error) {
++	return s.stageTryMode(r, bases, false)
++}
++func (s *Store) stageTryMode(r *StageRecord, bases []*stageBase, capture bool) (x stagePlan, res TransactionResult, err error) {
++	x.capture = capture
+ 	if err := s.stagePrime(r, bases); err != nil {
+ 		return x, res, err
+ 	}
+@@ -258918,7 +258939,11 @@
+ }
+ 
+ // stageCheck reads and hashes all that is staged, and says whether a commit would go through now.
++const hookStageCheckCut = "stage-check-cut"
++const hookStageCheckSnapshot = "stage-check-snapshot"
++
+ func (s *Store) stageCheck(ctx context.Context, r *StageRecord) (*StageReport, error) {
++	defer s.beginOp()() // exact selected rows may become historical before their check snapshot is published
+ 	if err := s.stagePrune(r.ID); err != nil {
+ 		return nil, err
+ 	}
+@@ -258926,40 +258951,76 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	x, plan, err := s.stageTry(r, bases)
++	x, plan, err := s.stageTryMode(r, bases, true)
+ 	done()
+ 	res, serr := s.stageShow(r)
+ 	if serr != nil {
+ 		return nil, serr
+ 	}
++	if x.complete {
++		res.Objects, res.Deletions, res.Bytes = x.objects, x.deletions, x.bytes
++	}
+ 	res.Conflicts, res.Refused = x.conflicts, x.refused
+ 	if err != nil && len(x.refused) == 0 {
+ 		res.Refused = append(res.Refused, err.Error())
+ 	}
++	prepared, selected, selectErr := s.stagePrepared(r, &x)
++	if selectErr != nil {
++		res.Refused = append(res.Refused, selectErr.Error())
++	}
++	fireTestHook(hookStageCheckCut)
+ 	var read atomic.Int64
+-	root := func(a archiveRoot) error {
++	root := func(a archiveRoot, expected string) error {
+ 		c, err := s.CheckRoot(ctx, a, archiveRoot{}, &read)
++		if err == nil && expected != "" && c.Commitment != expected {
++			res.Refused = append(res.Refused, fmt.Sprintf("the staged %s changed before verification", a.Kind))
++		}
+ 		if err == nil && (c.Damage > 0 || len(c.Manifests) > 0) {
+ 			res.Refused = append(res.Refused, fmt.Sprintf("%d chunks and manifests of the staged %s are missing or damaged", max(c.Damage, 1), a.Kind))
+ 		}
+ 		return err
+ 	}
+-	if res.Objects > 0 {
++	if x.complete && res.Objects > 0 {
+ 		id := stageCheckID(r.ID)
+ 		if err := s.stageDropSnapshots([]string{id}, nil); err != nil { // of a check that was cut off
+ 			return nil, err
+ 		}
+-		if err := s.publishSnapshotOf(id, res.Bucket); err != nil {
++		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: res.Bucket, Entries: x.entries}
++		frame, err := encodeSnapshotDescriptor(d)
++		if err != nil {
++			return nil, err
++		}
++		data, _, err := s.snapshotForm(d, frame)
++		if err != nil {
+ 			return nil, err
+ 		}
+-		err := root(archiveRoot{Kind: "snapshot", ID: id})
++		err = func() error {
++			s.snapshotMu.Lock()
++			defer s.snapshotMu.Unlock()
++			if _, e := s.readSnapshotSummaryLocked(id); e == nil {
++				return stageErr("check snapshot %s appeared meanwhile", id)
++			} else if !errors.Is(e, errNoSuchSnapshot) {
++				return e
++			}
++			return s.publishSnapshotFrame(id, data)
++		}()
++		if err != nil {
++			return nil, err
++		}
++		fireTestHook(hookStageCheckSnapshot)
++		sum := sha256.Sum256(frame)
++		err = root(archiveRoot{Kind: "snapshot", ID: id}, hex.EncodeToString(sum[:]))
+ 		if err := errors.Join(err, s.dropSnapshot(id)); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+ 	for i := range r.Roots {
+ 		y := &r.Roots[i]
+-		if err := root(archiveRoot{Kind: y.Kind, ID: y.Staged}); err != nil {
++		if i >= len(selected.Roots) {
++			continue
++		}
++		from := selected.Roots[i].From
++		if err := root(archiveRoot{Kind: y.Kind, ID: from.ID, Generation: from.Generation}, from.Commitment); err != nil {
+ 			res.Refused = append(res.Refused, fmt.Sprintf("the staged %s %s: %v", y.Kind, y.Staged, err))
+ 			continue
+ 		}
+@@ -258976,9 +259037,7 @@
+ 	res.Verified = read.Load()
+ 	if res.Ready = len(res.Refused) == 0; res.Ready {
+ 		res.Plan = &StageCommit{Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
+-		if res.Prepared, _, err = s.stagePrepared(r, &x); err != nil {
+-			return nil, err
+-		}
++		res.Prepared = prepared
+ 	}
+ 	return res, nil
+ }
