@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 3, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 2, "pool": 1, "owners": 1,
+  "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 2, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1, "views": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1147,6 +1147,28 @@ The reply has `tree` or `volume`, `generation`, `commitment`, `size`, `sources`,
 In a [batch of a tree](#tree-endpoints) the operation `compose` does the same for one path, with `from` (one source) or `ranges`, whose elements name their source themselves:
 `{"op": "compose", "path": "a", "ranges": [{"from": {"bucket": "b", "key": "k"}, "offset": 10, "length": 5000}, {"data": "<base64>"}, {"zeros": 512}]}`. `write` (with `offset`) and `append` take `ranges` too.
 `all` is `replace`, and `sha256` is checked.
+
+### Patches
+
+`"patch": 1` announces `GET /_zeros3/v1/patch?request=JSON`, with
+
+```json
+{"patch_version": 1, "from": {"volume": "<UUID>", "generation": 6}, "to": {"bucket": "b", "key": "disk.raw"}, "plain": false, "raw": false}
+```
+
+`from` and `to` are sources as above, whole; without `from` the patch is the whole content. The answer is a VCDIFF file (RFC 3284), complete before its first byte is sent. `X-Zeros3-Patch` is JSON: `size` and
+`sha256` of the result, `patch_bytes`, `windows`, `literal_bytes`, `matched_bytes` (copied because the chunk lists say so), `read_bytes`, `hashed_bytes`, and what `from` and `to` were resolved to. `raw` is without compression, `plain` the RFC's format
+and no more.
+
+To apply one, a compose request of version 4 is followed by the patch: `X-Zeros3-Patch-Bytes` is the number of bytes after the JSON, `sources` holds the base or nothing, and there are no `ranges`. All else is as
+for other compositions: `bucket` and `key`, or `into`; conditions, operation IDs (the patch is part of the operation), `expect`, `size`, `object_sha256`. The last defaults to what the patch says, as `content_type`,
+`metadata`, `mode` and `mtime` do. A result must have a stated SHA-256, or each window its Adler-32, or the request is refused with 400.
+
+- The base is the head of the volume or tree file in `into`: what stays in place is not written, and the volume takes the size of the result.
+- 412 `SourceChanged`: the base has another size or, being an object, another SHA-256. 409 `ResultMismatch`: the bytes made are others; nothing is published. 400 `InvalidArgument`: a damaged patch, or one this server cannot
+  read (windows over 64 MiB, `VCD_TARGET`, code tables, compressors other than `lzma`, more than 1 GiB).
+- The application header is JSON with `zeros3_patch` (1), `size`, `sha256`, `base` (`size`, `sha256`), `content_type`, `metadata`, `mode`, `mtime`, with `/` escaped. Other headers are ignored. Secondary compressor 2 is one xz stream for each
+  kind of section, as xdelta3 writes it.
 
 ## Transactions
 

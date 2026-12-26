@@ -528,6 +528,11 @@ func TestDF210InPlace(t *testing.T) {
 	p, _ := df210Get(t, cfg, &src, put("x", x))
 	_, err = patchSend(cfg, &ComposeRequest{Bucket: "b", Key: "y", Sources: []ComposeSource{{Volume: vo.Volume}}}, p, nil)
 	mustOK(t, err)
+	o, err := patchSend(cfg, &ComposeRequest{Bucket: "b", Key: "z", Sources: []ComposeSource{src}}, p, nil)
+	mustOK(t, err)
+	if o.Reused < o.Size/3 {
+		t.Fatalf("of %d bytes %d are in chunks of the base", o.Size, o.Reused)
+	}
 	_, man, err := s.HeadObject("b", "y")
 	mustOK(t, err)
 	if man.ObjectSHA256 != df210Sum(x) || man.ContentType != "text/x-test" || len(man.Metadata) != 1 || man.Metadata[0].Value != "a/b//c" {
@@ -601,6 +606,151 @@ func TestDF210Sparse(t *testing.T) {
 	mustOK(t, err)
 	if len(ext) != 0 {
 		t.Fatalf("%d extents where there is a hole", len(ext))
+	}
+	df210Reopen(t, s, dir)
+}
+
+// TestDF210Rows: what the rows of both sides say: chunks of which a side has a part, whose order changed, that repeat, and content that repeats from one
+// place. A window never needs bytes of the base that lie further apart than patchSpan.
+func TestDF210Rows(t *testing.T) {
+	rng := rand.New(rand.NewPCG(210, 9))
+	s := df163Open(t, t.TempDir())
+	cfg := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("b"))
+	a := df150Bytes(rng, 6<<20)
+	_, err := s.PutObject("b", "a", a, "", nil)
+	mustOK(t, err)
+	all := ComposeSource{Bucket: "b", Key: "a"}
+	size := int64(len(a))
+	zero := 0
+	piece := func(off, n int64) ComposeRange { return ComposeRange{Source: &zero, Offset: off, Length: &n} }
+	var mixed []ComposeRange
+	for range 60 {
+		n := 40_000 + rng.Int64N(200_000)
+		mixed = append(mixed, piece(rng.Int64N(size-n), n))
+	}
+	made := map[string]ComposeSource{"object": all}
+	for name, l := range map[string][]ComposeRange{"cut": {piece(100_000, size-250_000)}, "mixed": mixed, "twice": {piece(0, size), piece(0, size)}} {
+		r, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, l, all)
+		mustOK(t, err)
+		made[name] = ComposeSource{Tree: r.Tree, Path: "f"}
+		r, err = df199Into(cfg, ComposeInto{Volume: "new"}, l, all)
+		mustOK(t, err)
+		made[name+" volume"] = ComposeSource{Volume: r.Volume}
+	}
+	check := func(from, to string, most int64) {
+		t.Helper()
+		src := made[from]
+		p, info := df210Get(t, cfg, &src, made[to])
+		base, want := df210Read(t, s, src), df210Read(t, s, made[to])
+		got, err := df210Apply(p, base, 1)
+		if err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("%s to %s: %v", from, to, err)
+		}
+		if info.Read > most {
+			t.Fatalf("%s to %s: %d bytes were read", from, to, info.Read)
+		}
+		f, err := openPatch(bytes.NewReader(p), int64(len(p)))
+		mustOK(t, err)
+		for at := f.first; at < f.n; {
+			w, err := f.window(at)
+			mustOK(t, err)
+			if at = w.next; w.srcN > patchSpan {
+				t.Fatalf("a window needs %d bytes of its base", w.srcN)
+			}
+		}
+	}
+	for from := range made {
+		for to := range made {
+			check(from, to, 1<<40)
+		}
+	}
+	check("object", "cut", 3<<20)
+	check("object", "twice", 1<<20)
+	defer func(n int64) { patchSpan = n }(patchSpan)
+	patchSpan = 1 << 20
+	for from := range made {
+		check(from, "mixed", 1<<40)
+	}
+	check("object", "twice", 1<<40)
+	patchSpan = 1 << 30
+
+	var many []byte
+	for i := range 3000 {
+		many = append(append(many, a[5000:5030]...), a[(i%7)*70_000:][:20]...)
+		many = append(many, byte(i), byte(i>>8))
+	}
+	for _, opt := range []PatchOptions{{}, {Plain: true}} {
+		p, _ := df210Files(t, a, many, opt)
+		if got, err := df210Apply(p, a, 1); err != nil || !bytes.Equal(got, many) || opt.Plain && len(p) > 70_000 {
+			t.Fatalf("%d bytes: %v", len(p), err)
+		}
+	}
+}
+
+// TestDF210NotInPlace: only the head of the file or volume itself is taken for what is there: not an older generation, another file with
+// other content, or a head that flushed edits lie over.
+func TestDF210NotInPlace(t *testing.T) {
+	rng := rand.New(rand.NewPCG(210, 10))
+	dir := t.TempDir()
+	vol, tail := df149Tail(t, dir, 3)
+	s := df163Open(t, dir)
+	cfg := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("b"))
+	a := df150Bytes(rng, 2<<20)
+	b := slices.Clone(a)
+	copy(b[1<<20:], "something else")
+	c := df150Bytes(rng, 2<<20)
+	for k, x := range map[string][]byte{"a": a, "b": b, "c": c} {
+		_, err := s.PutObject("b", k, x, "", nil)
+		mustOK(t, err)
+	}
+	obj := func(k string) ComposeSource { return ComposeSource{Bucket: "b", Key: k} }
+	oa := obj("a")
+	p, _ := df210Get(t, cfg, &oa, obj("b"))
+	tr, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, nil, oa)
+	mustOK(t, err)
+	vo, err := df199Into(cfg, ComposeInto{Volume: "new"}, nil, oa)
+	mustOK(t, err)
+	for _, x := range []ComposeInto{{Tree: tr.Tree, Path: "f"}, {Tree: tr.Tree, Path: "g"}, {Volume: vo.Volume}} {
+		_, err := df199Into(cfg, x, nil, obj("c"))
+		mustOK(t, err)
+	}
+	for _, x := range []struct {
+		into ComposeInto
+		base ComposeSource
+	}{
+		{ComposeInto{Tree: tr.Tree, Path: "f"}, ComposeSource{Tree: tr.Tree, Generation: 1, Path: "f"}},
+		{ComposeInto{Volume: vo.Volume}, ComposeSource{Volume: vo.Volume, Generation: 1}},
+	} {
+		_, err := patchSend(cfg, &ComposeRequest{Into: &x.into, Sources: []ComposeSource{x.base}}, p, nil)
+		if err != nil || !bytes.Equal(df210Read(t, s, ComposeSource{Tree: x.into.Tree, Volume: x.into.Volume, Path: x.into.Path}), b) {
+			t.Fatalf("%+v: %v", x, err)
+		}
+	}
+	bk := obj("b")
+	q, _ := df210Get(t, cfg, &bk, oa)
+	f := ComposeSource{Tree: tr.Tree, Path: "f"} // holds b; g holds c
+	_, err = patchSend(cfg, &ComposeRequest{Into: &ComposeInto{Tree: tr.Tree, Path: "g"}, Sources: []ComposeSource{f}}, q, nil)
+	mustOK(t, err)
+	if !bytes.Equal(df210Read(t, s, ComposeSource{Tree: tr.Tree, Path: "g"}), a) || !bytes.Equal(df210Read(t, s, f), b) {
+		t.Fatal("another file was taken for the one that is written")
+	}
+	// The head of vol, without the edits that were flushed after it, and what a patch makes of it.
+	v := ComposeSource{Volume: vol}
+	head := df210Read(t, s, v)
+	if bytes.Equal(head, tail) {
+		t.Fatal("no edits after the head: the test shows nothing")
+	}
+	next := slices.Clone(head)
+	copy(next[len(next)/2:], "a patch")
+	_, err = s.PutObject("b", "next", next, "", nil)
+	mustOK(t, err)
+	r, _ := df210Get(t, cfg, &v, obj("next"))
+	_, err = patchSend(cfg, &ComposeRequest{Into: &ComposeInto{Volume: vol}, Sources: []ComposeSource{v}}, r, nil)
+	mustOK(t, err)
+	if !bytes.Equal(df210Read(t, s, v), next) {
+		t.Fatal("flushed edits are in the result")
 	}
 	df210Reopen(t, s, dir)
 }
