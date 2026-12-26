@@ -613,7 +613,9 @@ func TestDF209Cuts(t *testing.T) {
 
 type df209Gone struct{}
 
-func (df209Gone) root(string, uint64) (*VolumeRoot, error) { return nil, errors.New("the source is gone") }
+func (df209Gone) root(string, uint64) (*VolumeRoot, error) {
+	return nil, errors.New("the source is gone")
+}
 func (df209Gone) fetch(context.Context, []chunkSum, func(int, []byte) error) error {
 	return errors.New("the source is gone")
 }
@@ -1112,7 +1114,7 @@ func TestDF209Stamp(t *testing.T) {
 			t.Fatalf("a write at %v does not show", time.Now())
 		}
 	}
-	rc := &diskReceipt{Format: 1, Volume: "v", Generation: 3, Commitment: hex.EncodeToString(make([]byte, 32)), Size: 4096, Edits: []diskEdit{{VolumeRange{0, 4097}, true}}}
+	rc := &diskReceipt{Format: 1, Volume: "v", Generation: 3, Commitment: hex.EncodeToString(make([]byte, 32)), Size: 4096, Edits: []diskEdit{{VolumeRange{0, 4097}, 0}}}
 	mustOK(t, rc.write(p+".r"))
 	if _, err := readDiskReceipt(p + ".r"); err == nil {
 		t.Fatal("a range outside of the disk")

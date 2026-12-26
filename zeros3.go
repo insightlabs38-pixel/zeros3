@@ -259888,9 +259888,9 @@ func runStage(args []string) {
 //   - A file that the receipt does not describe, or of an unrelated volume, is refused: a guest's writes or somebody's disk would be
 //     lost. With Overwrite it is compared like that. Nothing is ever assumed about it, so the result is exact whatever it held.
 //   - Chunks that the file has elsewhere are copied from there, once their bytes have the digest: files moved in a file system, or blocks written back.
-//   - Everything new is collected in a file of its own first (.NAME.zeros3-new, sparse, each byte at its place). Reading the old places while
-//     writing the new ones can therefore not go wrong, a source that fails leaves the disk as it was, and what a cut run had collected
-//     serves the next one, even for another generation. Then the receipt says what will be written where, durably, and the ranges are put in
+//   - Everything new is collected in a file of its own first (.NAME.zeros3-new: chunks with their digests, one after the other; a disk
+//     that is not there yet is made in it, in place). Reading the old places while writing the new ones can therefore not go wrong, a source
+//     that fails leaves the disk as it was, and what a cut run had collected serves the next one, even for another generation. Then the receipt says what will be written where, durably, and the ranges are put in
 //     place. From there the source is not needed: the next run writes them again. It then compares the file as a whole, since nothing says
 //     who wrote to it in between. The price is room for the new bytes, and that they are written twice.
 //   - Zeros and holes both become holes, as in every raw export. A disk that a process has open for writing by qemu's locks is refused.
@@ -260342,10 +260342,10 @@ type diskStamp struct {
 	Ctime int64  `json:"ctime_ns"`
 }
 
-// diskEdit is a range of the disk that is to be replaced, by what was collected or by a hole.
+// diskEdit is a range of the disk that is to be replaced: by what was collected at byte At of that file, or by a hole (0).
 type diskEdit struct {
 	VolumeRange
-	Hole bool `json:"hole,omitempty"`
+	At int64 `json:"at,omitempty"`
 }
 
 // diskReceipt is what the file .NAME.zeros3 says, one line of JSON and the SHA-256 of that line.
@@ -260383,7 +260383,7 @@ func readDiskReceipt(path string) (*diskReceipt, error) {
 		return nil, fmt.Errorf("checkout: the receipt %s is damaged or from a newer version; remove it to have the file taken for an unknown one", path)
 	}
 	for _, e := range d.Edits {
-		if e.Off < 0 || e.Len <= 0 || e.Off > d.Size-e.Len {
+		if e.Off < 0 || e.Len <= 0 || e.Off > d.Size-e.Len || e.At < 0 {
 			return nil, fmt.Errorf("checkout: the receipt %s names a range outside of the disk", path)
 		}
 	}
@@ -260457,7 +260457,10 @@ type diskJob struct {
 	r       *VolumeRoot
 	maps    *volMaps
 	edits   []diskEdit
-	mu      sync.Mutex
+
+	mu  sync.Mutex
+	log map[chunkSum]int64 // chunks in stage, unless that is a new disk
+	end int64
 }
 
 func (j *diskJob) stageName() string { return j.receipt + "-new" }
@@ -260609,12 +260612,7 @@ func checkoutDisk(ctx context.Context, cfg DiskCheckout) (res DiskCheckoutResult
 	if err != nil {
 		return res, err
 	}
-	if fi == nil {
-		j.disk = j.stage
-		if err := j.stage.Truncate(r.Size); err != nil {
-			return res, err
-		}
-	} else if err := j.stage.Truncate(max(r.Size, fi.Size())); err != nil {
+	if err := j.openLog(fi == nil); err != nil {
 		return res, err
 	}
 	want, have, err := j.plan(rows, was, base, fi)
@@ -260633,6 +260631,65 @@ func checkoutDisk(ctx context.Context, cfg DiskCheckout) (res DiskCheckoutResult
 	return res, err
 }
 
+const (
+	diskLogMagic = "ZS3DISKC" // then per chunk: digest, u32 length, bytes
+	diskLogHead  = 36
+)
+
+// openLog makes the stage a new disk, or finds the chunks that an earlier run collected in it.
+func (j *diskJob) openLog(fresh bool) error {
+	var h [diskLogHead]byte
+	n, err := j.stage.ReadAt(h[:len(diskLogMagic)], 0)
+	if err != nil && err != io.EOF {
+		return err
+	}
+	logged := string(h[:n]) == diskLogMagic
+	if logged == fresh { // made for the other purpose, or empty
+		if err := j.stage.Truncate(0); err != nil {
+			return err
+		}
+		j.kept = false
+	}
+	if fresh {
+		j.disk = j.stage
+		return j.stage.Truncate(j.r.Size)
+	}
+	j.log, j.end = map[chunkSum]int64{}, int64(len(diskLogMagic))
+	if !logged {
+		_, err := j.stage.WriteAt([]byte(diskLogMagic), 0)
+		return err
+	}
+	for in := bufio.NewReaderSize(io.NewSectionReader(j.stage, j.end, math.MaxInt64-j.end), 1<<20); ; {
+		if _, err := io.ReadFull(in, h[:]); err != nil {
+			break
+		}
+		c := chunkSum{[32]byte(h[:]), int64(binary.LittleEndian.Uint32(h[32:]))}
+		if c.n == 0 || c.n > cdcMaxChunkSize {
+			break
+		}
+		b := make([]byte, c.n)
+		if _, err := io.ReadFull(in, b); err != nil || sha256.Sum256(b) != c.sum {
+			break // where the run was cut
+		}
+		j.log[c] = j.end + diskLogHead
+		j.end += diskLogHead + c.n
+	}
+	return nil
+}
+
+// keep adds a chunk to the log and returns where it lies. One writes at a time, so what lies before a chunk is complete.
+func (j *diskJob) keep(c chunkSum, data []byte) (int64, error) {
+	b := binary.LittleEndian.AppendUint32(append(make([]byte, 0, diskLogHead+len(data)), c.sum[:]...), uint32(c.n))
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	at := j.end + diskLogHead
+	if _, err := j.stage.WriteAt(append(b, data...), j.end); err != nil {
+		return 0, err
+	}
+	j.end = at + c.n
+	return at, nil
+}
+
 func (j *diskJob) dropStage() {
 	os.Remove(j.stageName())
 	j.stage.Close()
@@ -260646,6 +260703,7 @@ type diskUse struct{ off, from, n int64 }
 type diskWant struct {
 	chunkSum
 	uses []diskUse
+	at   int64 // in the log (0: not yet)
 }
 
 func (j *diskJob) use(x *volRow) diskUse {
@@ -260673,35 +260731,20 @@ func diskHas(f *os.File, x *volRow, u diskUse, buf []byte) (bool, error) {
 func (j *diskJob) plan(rows, was []volRow, base *VolumeRoot, fi fs.FileInfo) (want []*diskWant, have map[[32]byte]int64, err error) {
 	res, bl := j.res, j.r.geo.blockLog
 	have = map[[32]byte]int64{}
-	const (
-		there = 1 + iota
-		collected
-	)
-	state := make([]uint8, len(rows))
+	there := make([]bool, len(rows))
 	errs := make([]error, len(rows))
 	bufs := sync.Pool{New: func() any { b := make([]byte, cdcMaxChunkSize+1<<18); return &b }}
-	known := fi != nil || j.kept
 	parallelFor(len(rows), maintWorkers(), 8, func(i int) {
 		x := &rows[i]
-		if x.kind != volData || !known || j.ctx.Err() != nil {
+		if x.kind != volData || fi == nil && !j.kept || j.ctx.Err() != nil {
 			return
 		}
 		b := bufs.Get().(*[]byte)
 		defer bufs.Put(b)
 		u := j.use(x)
-		ok := false
-		if fi != nil {
-			if ok, errs[i] = diskHas(j.disk, x, u, *b); ok {
-				state[i] = there
-			}
-			if x.whole() {
-				atomic.AddInt64(&res.Read, u.n)
-			}
-		}
-		if !ok && j.kept && errs[i] == nil {
-			if ok, errs[i] = diskHas(j.stage, x, u, *b); ok {
-				state[i] = collected
-			}
+		there[i], errs[i] = diskHas(j.disk, x, u, *b)
+		if x.whole() {
+			atomic.AddInt64(&res.Read, u.n)
 		}
 	})
 	if err := cmp.Or(errors.Join(errs...), j.ctx.Err()); err != nil {
@@ -260719,20 +260762,23 @@ func (j *diskJob) plan(rows, was []volRow, base *VolumeRoot, fi fs.FileInfo) (wa
 				return nil, nil, err
 			}
 			continue
-		case state[i] == there:
+		case there[i] && fi == nil:
+			res.Resumed += u.n
+			continue
+		case there[i]:
 			res.Equal += u.n
 			have[x.sum] = u.off
-			continue
-		case state[i] == collected:
-			res.Resumed += u.n
-			j.edit(u.off, u.n, false)
 			continue
 		}
 		c := at[chunkSum{x.sum, int64(x.clen)}]
 		if c == nil {
 			c = &diskWant{chunkSum: chunkSum{x.sum, int64(x.clen)}}
 			at[c.chunkSum], want = c, append(want, c)
-			lost += c.n
+			if c.at = j.log[c.chunkSum]; c.at > 0 {
+				res.Resumed += c.n
+			} else {
+				lost += c.n
+			}
 		}
 		c.uses = append(c.uses, u)
 	}
@@ -260758,15 +260804,6 @@ func (j *diskJob) plan(rows, was []volRow, base *VolumeRoot, fi fs.FileInfo) (wa
 	return want, have, nil
 }
 
-// edit notes a range that is to be put in place.
-func (j *diskJob) edit(off, n int64, hole bool) {
-	if k := len(j.edits) - 1; k >= 0 && j.edits[k].Hole == hole && j.edits[k].Off+j.edits[k].Len == off {
-		j.edits[k].Len += n
-		return
-	}
-	j.edits = append(j.edits, diskEdit{VolumeRange{off, n}, hole})
-}
-
 // clear makes [off, off+n) a hole of the disk, now if the disk is new, and later where a disk that is there has anything.
 func (j *diskJob) clear(off, n int64, fi fs.FileInfo) error {
 	if fi == nil && !j.kept {
@@ -260784,7 +260821,7 @@ func (j *diskJob) clear(off, n int64, fi fs.FileInfo) error {
 		if fi == nil {
 			err = diskHole(j.disk, lo, hi-lo)
 		} else {
-			j.edit(lo, hi-lo, true)
+			j.edits = append(j.edits, diskEdit{VolumeRange: VolumeRange{lo, hi - lo}})
 		}
 		if err != nil {
 			return err
@@ -260831,47 +260868,69 @@ func diskHole(f *os.File, off, n int64) error {
 
 // collect brings the chunks into the stage: from the disk where it holds them, the others from the source.
 func (j *diskJob) collect(want []*diskWant, have map[[32]byte]int64) error {
-	put := func(c *diskWant, data []byte) error {
+	put := func(c *diskWant, data []byte) (err error) {
 		uses := c.uses
-		c.uses = nil // but for those that the disk lacks
-		for _, u := range uses {
-			b := data[min(u.from, c.n):min(u.from+u.n, c.n)]
-			if int64(len(b)) < u.n { // the rest of the last block
-				b = append(make([]byte, 0, u.n), b...)[:u.n]
-			}
-			if j.res.How == "compared" { // a part of a chunk can be compared only now
+		if j.res.How == "compared" { // a part of a chunk can be compared only now
+			uses = nil
+			for _, u := range c.uses {
 				had := make([]byte, u.n)
 				n, _ := j.disk.ReadAt(had, u.off)
 				atomic.AddInt64(&j.res.Read, int64(n))
-				if n == len(had) && bytes.Equal(had, b) {
+				k := min(u.n, c.n-u.from)
+				if n == len(had) && bytes.Equal(had[:k], data[u.from:][:k]) && len(bytes.TrimLeft(had[k:], "\x00")) == 0 {
 					atomic.AddInt64(&j.res.Equal, u.n)
-					continue
+				} else {
+					uses = append(uses, u)
 				}
 			}
-			if _, err := j.stage.WriteAt(b, u.off); err != nil {
+			c.uses = uses
+		}
+		if j.log != nil {
+			if c.at == 0 && len(uses) > 0 {
+				c.at, err = j.keep(c.chunkSum, data)
+			}
+			return err
+		}
+		for _, u := range uses {
+			b := data[u.from:min(u.from+u.n, c.n)]
+			if int64(len(b)) < u.n { // the rest of the last block
+				b = append(make([]byte, 0, u.n), b...)[:u.n]
+			}
+			if _, err := j.disk.WriteAt(b, u.off); err != nil {
 				return err
 			}
-			c.uses = append(c.uses, u)
 		}
 		return nil
 	}
 	found, errs := make([]bool, len(want)), make([]error, len(want))
-	if j.disk != j.stage { // a new disk has nothing that is not in its place
+	if j.log != nil { // a new disk has nothing that is not in its place
 		parallelFor(len(want), maintWorkers(), 8, func(i int) {
 			c := want[i]
-			off, ok := have[c.sum]
-			if !ok || j.ctx.Err() != nil {
+			f, off, ok := j.disk, int64(0), false
+			if c.at > 0 {
+				if found[i] = true; j.res.How != "compared" {
+					return
+				}
+				f, off = j.stage, c.at
+			} else if off, ok = have[c.sum]; !ok {
+				return
+			}
+			if j.ctx.Err() != nil {
 				return
 			}
 			b := make([]byte, c.n)
-			n, err := j.disk.ReadAt(b, off)
-			atomic.AddInt64(&j.res.Read, int64(n))
+			n, err := f.ReadAt(b, off)
 			if err != nil && err != io.EOF {
 				errs[i] = err
-			} else if clear(b[n:]); sha256.Sum256(b) == c.sum { // the last block may reach past the disk's end
-				atomic.AddInt64(&j.res.Local, c.n)
-				found[i], errs[i] = true, put(c, b)
+				return
 			}
+			if clear(b[n:]); f == j.disk { // the last block may reach past the disk's end
+				if atomic.AddInt64(&j.res.Read, int64(n)); sha256.Sum256(b) != c.sum {
+					return
+				}
+				atomic.AddInt64(&j.res.Local, c.n)
+			}
+			found[i], errs[i] = true, put(c, b)
 		})
 	}
 	var ask []*diskWant
@@ -260895,17 +260954,17 @@ func (j *diskJob) collect(want []*diskWant, have map[[32]byte]int64) error {
 	}
 	for _, c := range want {
 		for _, u := range c.uses {
-			j.edit(u.off, u.n, false)
+			j.res.Written += u.n
+			if j.log == nil {
+				continue
+			}
+			k := min(u.n, c.n-u.from)
+			if j.edits = append(j.edits, diskEdit{VolumeRange{u.off, k}, c.at + u.from}); k < u.n {
+				j.edits = append(j.edits, diskEdit{VolumeRange: VolumeRange{u.off + k, u.n - k}})
+			}
 		}
 	}
 	slices.SortFunc(j.edits, func(a, b diskEdit) int { return cmp.Compare(a.Off, b.Off) })
-	all := j.edits
-	j.edits = nil
-	for _, e := range all {
-		if j.edit(e.Off, e.Len, e.Hole); !e.Hole {
-			j.res.Written += e.Len
-		}
-	}
 	return nil
 }
 
@@ -260914,9 +260973,6 @@ func (j *diskJob) settle(fresh bool, fi fs.FileInfo) error {
 	rc := &diskReceipt{Format: 1, Volume: j.r.Volume, Generation: j.r.Gen, Commitment: j.res.Commitment, Size: j.r.Size, New: fresh, Edits: j.edits}
 	if !fresh && len(j.edits) == 0 && fi.Size() == j.r.Size { // the same bytes
 		return j.record(rc)
-	}
-	if fresh {
-		rc.Edits = nil
 	}
 	if err := cmp.Or(j.stage.Sync(), syncDir(filepath.Dir(j.out)), diskPoint("collected")); err != nil {
 		return err
@@ -260947,33 +261003,45 @@ func (j *diskJob) place(rc *diskReceipt) error {
 	if err := j.disk.Truncate(rc.Size); err != nil {
 		return err
 	}
-	var parts []diskEdit
+	var parts [][]diskEdit // written at once: data that is one run on the disk
+	run := int64(0)
 	for _, e := range rc.Edits {
-		for off, end := e.Off, e.Off+e.Len; off < end; {
-			n := end - off
-			if !e.Hole {
-				n = min(n, imgIO)
+		for e.Len > 0 {
+			x := e
+			if x.At > 0 {
+				x.Len = min(x.Len, imgIO)
+				e.At += x.Len
 			}
-			parts = append(parts, diskEdit{VolumeRange{off, n}, e.Hole})
-			off += n
+			e.Off, e.Len = e.Off+x.Len, e.Len-x.Len
+			if k := len(parts) - 1; k >= 0 && x.At > 0 && run > 0 && run+x.Len <= imgIO && parts[k][0].Off+run == x.Off {
+				parts[k], run = append(parts[k], x), run+x.Len
+				continue
+			}
+			if parts, run = append(parts, []diskEdit{x}), x.Len; x.At == 0 {
+				run = 0
+			}
 		}
 	}
 	bufs := sync.Pool{New: func() any { b := make([]byte, imgIO); return &b }}
 	if err := imgJobs(len(parts), func(i int) error {
-		e := parts[i]
+		first := parts[i][0]
 		if err := diskPoint("placing"); err != nil {
 			return err
 		}
-		if e.Hole {
-			return diskHole(j.disk, e.Off, e.Len)
+		if first.At == 0 {
+			return diskHole(j.disk, first.Off, first.Len)
 		}
 		p := bufs.Get().(*[]byte)
 		defer bufs.Put(p)
-		b := (*p)[:e.Len]
-		_, err := j.stage.ReadAt(b, e.Off)
-		if err == nil {
-			_, err = j.disk.WriteAt(b, e.Off)
+		b := (*p)[:0]
+		for _, e := range parts[i] {
+			k := len(b)
+			b = b[:k+int(e.Len)]
+			if _, err := j.stage.ReadAt(b[k:], e.At); err != nil {
+				return fmt.Errorf("%s: %w", j.stageName(), err)
+			}
 		}
+		_, err := j.disk.WriteAt(b, first.Off)
 		return err
 	}); err != nil {
 		return err
@@ -261028,7 +261096,7 @@ func (j *diskJob) finish(rc *diskReceipt) (*diskReceipt, error) {
 		j.stage = nil
 		return nil, os.Remove(j.receipt)
 	default:
-		if len(rc.Edits) > 0 && fi.Size() < rc.Size {
+		if slices.ContainsFunc(rc.Edits, func(e diskEdit) bool { return e.At > 0 && e.At+e.Len > fi.Size() }) {
 			return nil, fmt.Errorf("%s, with the content for %s, is gone: remove %s and check the disk out again with -overwrite", j.stageName(), j.out, j.receipt)
 		}
 		if j.disk, err = os.OpenFile(j.out, os.O_RDWR|syscall.O_NOFOLLOW, 0); err != nil {
