@@ -1,0 +1,224 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157303,7 +157303,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "30522e9f752038bc8602abbc40852b99e4efc17708df9139742c8e0dbb17930c"
+ 
+ // END rgProducerSource
+ 
+@@ -246890,6 +246890,198 @@
+ 	return c.between(at, size)
+ }
+ 
++// ociZstdSpan is one structurally identified complete frame in an opaque raw
++// blob. This is a physical cut hint, never a decoded-content or TOC proof.
++type ociZstdSpan struct {
++	start, end int64
++	skip       bool
++}
++
++// ociZstdFrames recognizes the historical and current chunked footer shapes,
++// then independently walks the raw frame lengths. Unknown shapes keep CDC.
++// The scan allowance limits optional work only: it never rejects a blob.
++func ociZstdFrames(f io.ReaderAt, size int64) []ociZstdSpan {
++	if size < 72 {
++		return nil
++	}
++	var foot [72]byte
++	if repReadFullAt(f, foot[:], size-int64(len(foot))) != nil {
++		return nil
++	}
++	footer := foot[:]
++	if string(footer[64:]) == "GnUlInUx" {
++		footer = foot[24:]
++	} else if string(footer[64:]) != "GNUlInUx" {
++		return nil
++	}
++	if binary.LittleEndian.Uint32(footer) != repZSmagicSkip ||
++		binary.LittleEndian.Uint32(footer[4:]) != uint32(len(footer)-8) {
++		return nil
++	}
++	var out []ociZstdSpan
++	var b [20]byte
++	steps, frames, ordinary := 0, 0, 0
++	pos := int64(0)
++	for pos < size {
++		if frames++; frames > 1<<16 || size-pos < 4 || repReadFullAt(f, b[:4], pos) != nil {
++			return nil
++		}
++		start := pos
++		magic := binary.LittleEndian.Uint32(b[:4])
++		pos += 4
++		switch {
++		case magic&0xfffffff0 == repZSmagicSkip:
++			if size-pos < 4 || repReadFullAt(f, b[:4], pos) != nil {
++				return nil
++			}
++			n := int64(binary.LittleEndian.Uint32(b[:4]))
++			pos += 4
++			if n > size-pos {
++				return nil
++			}
++			pos += n
++			out = append(out, ociZstdSpan{start, pos, true})
++		case magic == repZSmagicStd:
++			if pos == size || repReadFullAt(f, b[:1], pos) != nil {
++				return nil
++			}
++			n := repZSfhdLen(b[0])
++			if int64(n) > size-pos || repReadFullAt(f, b[:n], pos) != nil {
++				return nil
++			}
++			h, err := repZSparseFrameHeaderX(b[:n], repZSLimits{MaxWindow: 1 << 62, MaxFrameDecoded: 1 << 62}, true)
++			if err != nil {
++				return nil
++			}
++			pos += int64(n)
++			for {
++				if steps++; steps > 1<<20 || size-pos < 3 || repReadFullAt(f, b[:3], pos) != nil {
++					return nil
++				}
++				x := uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16
++				pos += 3
++				typ, n := (x>>1)&3, int64(x>>3)
++				if typ == 3 || n > int64(h.blockMax()) {
++					return nil
++				}
++				if typ == 1 {
++					n = 1
++				}
++				if n > size-pos {
++					return nil
++				}
++				pos += n
++				if x&1 != 0 {
++					break
++				}
++			}
++			if h.checksum {
++				if size-pos < 4 {
++					return nil
++				}
++				pos += 4
++			}
++			ordinary++
++			out = append(out, ociZstdSpan{start, pos, false})
++		default:
++			return nil
++		}
++	}
++	if ordinary < 8 || len(out) == 0 || !out[len(out)-1].skip || out[len(out)-1].start != size-int64(len(footer)) {
++		return nil
++	}
++	// The footer's positions are only a layout classifier. The independently
++	// walked skip boundaries must agree, and the original digest remains the
++	// only publication authority. Do not decode or trust TOC metadata here.
++	u := binary.LittleEndian
++	if u.Uint64(footer[32:]) != 1 {
++		return nil
++	}
++	metaOff, metaLen := u.Uint64(footer[8:]), u.Uint64(footer[16:])
++	check := func(f ociZstdSpan, off, n uint64) bool {
++		return f.skip && n > 0 && off == uint64(f.start+8) && n == uint64(f.end-f.start-8)
++	}
++	if len(footer) == 48 {
++		if len(out) < 2 || !check(out[len(out)-2], metaOff, metaLen) {
++			return nil
++		}
++	} else {
++		if len(out) < 3 || !check(out[len(out)-3], metaOff, metaLen) || !check(out[len(out)-2], u.Uint64(footer[40:]), u.Uint64(footer[48:])) {
++			return nil
++		}
++	}
++	return out
++}
++
++// zstdFrames cuts small adjacent frames as one bounded group; large frames
++// retain the existing content-defined region cutter. Opaque metadata frames
++// are isolated, including the footer, so range reads don't need neighbors.
++func (c *ociCutter) zstdFrames(frames []ociZstdSpan) error {
++	const minGroup, maxGroup, readWindow = 8 << 10, 16 << 10, 64 << 10
++	var strand ociStrand
++	flush := func() { c.seal(&strand, len(strand.data)) }
++	// Frames in a recognized stream tile the original bytes. Keep the
++	// actual group span contiguous so fetching it does not require one
++	// file read per small frame. Hashing individual frames chooses stable
++	// content anchors, while reads themselves use a bounded window.
++	add := func(off int64, b []byte) {
++		n := len(strand.spans)
++		if n != 0 && strand.spans[n-1].off+strand.spans[n-1].n == off {
++			strand.data = append(strand.data, b...)
++			strand.spans[n-1].n += int64(len(b))
++		} else {
++			strand.add(off, b)
++		}
++	}
++	for i := 0; i < len(frames); {
++		f := frames[i]
++		n := f.end - f.start
++		if f.skip || n > maxGroup {
++			flush()
++			if n > maxGroup {
++				if err := c.region(f.start, f.end); err != nil {
++					return err
++				}
++			} else {
++				b, err := c.load(f.start, n)
++				if err != nil {
++					return err
++				}
++				add(f.start, b)
++				flush()
++			}
++			i++
++			continue
++		}
++		right := i + 1
++		for right < len(frames) {
++			g := frames[right]
++			if g.skip || g.end-g.start > maxGroup || g.start != frames[right-1].end || g.end-f.start > readWindow {
++				break
++			}
++			right++
++		}
++		b, err := c.load(f.start, frames[right-1].end-f.start)
++		if err != nil {
++			return err
++		}
++		for ; i < right; i++ {
++			g := frames[i]
++			x := b[g.start-f.start : g.end-f.start]
++			if len(strand.data)+len(x) > maxGroup {
++				flush()
++			}
++			h := sha256.Sum256(x)
++			add(g.start, x)
++			if len(strand.data) >= minGroup && h[0]&1 == 0 {
++				flush()
++			}
++		}
++	}
++	flush()
++	return nil
++}
++
+ // ociCut describes a local file under a path of the registry's tree, and says where its chunks are. A file that is a
+ // tar file is cut at its members.
+ func ociCut(f *os.File, size int64, sum [32]byte, path string) (ociFile, map[[32]byte]ociSrc, error) {
+@@ -246900,7 +247092,12 @@
+ 		out.how, out.data = ociInline, bytes.Clone(b)
+ 		return out, nil, err
+ 	}
+-	if err := c.members(size); err != nil {
++	frames := ociZstdFrames(f, size)
++	if frames != nil {
++		if err := c.zstdFrames(frames); err != nil {
++			return out, nil, err
++		}
++	} else if err := c.members(size); err != nil {
+ 		return out, nil, err
+ 	}
+ 	c.seal(&c.group, len(c.group.data))
