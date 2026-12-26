@@ -1,0 +1,3 @@
+# Portable snapshot digest reference
+
+Exact DF207 native catalog reference passed 512 and8192 actual objects with escaped/unicode keys, exact canonical descriptor SHA/CRC and native deep. At8192 (2,137,014B frame), stock6.16–8.06ms/6.282MB total allocation; two-pass10.998–11.823ms/6.206MB (twice malloc count), spool7.09–9.04ms/3.202MB allocation. At512, spool294KB vs stock401KB; two-pass390KB and slower. Spool reduces allocation ~49% at8192 but shifts work to temporary file (tmpfs here, not production disk) and slower median; two-pass current reference lacks total-allocation gain. Hold both as default, investigate direct row emission/count removing intermediate UUID and SHA strings (1727).

@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativePortableSnapshotDigest1722
+    regression_test.go:185: digest1722 count=512 mode=stock sample=0 bytes=133765 elapsed_ns=403890 total_alloc=401072 mallocs=3663
+    regression_test.go:185: digest1722 count=512 mode=stock sample=1 bytes=133765 elapsed_ns=395567 total_alloc=400744 mallocs=3660
+    regression_test.go:185: digest1722 count=512 mode=stock sample=2 bytes=133765 elapsed_ns=652085 total_alloc=401128 mallocs=3662
+    regression_test.go:185: digest1722 count=512 mode=two-pass sample=0 bytes=133765 elapsed_ns=770314 total_alloc=390640 mallocs=7306
+    regression_test.go:185: digest1722 count=512 mode=two-pass sample=1 bytes=133765 elapsed_ns=638144 total_alloc=390640 mallocs=7306
+    regression_test.go:185: digest1722 count=512 mode=two-pass sample=2 bytes=133765 elapsed_ns=648810 total_alloc=390640 mallocs=7306
+    regression_test.go:185: digest1722 count=512 mode=spool sample=0 bytes=133765 elapsed_ns=493225 total_alloc=294192 mallocs=3666
+    regression_test.go:185: digest1722 count=512 mode=spool sample=1 bytes=133765 elapsed_ns=414956 total_alloc=294208 mallocs=3666
+    regression_test.go:185: digest1722 count=512 mode=spool sample=2 bytes=133765 elapsed_ns=507106 total_alloc=294592 mallocs=3668
+    regression_test.go:185: digest1722 count=8192 mode=stock sample=0 bytes=2137014 elapsed_ns=6885909 total_alloc=6281960 mallocs=58164
+    regression_test.go:185: digest1722 count=8192 mode=stock sample=1 bytes=2137014 elapsed_ns=6158080 total_alloc=6281960 mallocs=58164
+    regression_test.go:185: digest1722 count=8192 mode=stock sample=2 bytes=2137014 elapsed_ns=8057584 total_alloc=6282344 mallocs=58166
+    regression_test.go:185: digest1722 count=8192 mode=two-pass sample=0 bytes=2137014 elapsed_ns=10997808 total_alloc=6205680 mallocs=116314
+    regression_test.go:185: digest1722 count=8192 mode=two-pass sample=1 bytes=2137014 elapsed_ns=11496331 total_alloc=6206064 mallocs=116316
+    regression_test.go:185: digest1722 count=8192 mode=two-pass sample=2 bytes=2137014 elapsed_ns=11823049 total_alloc=6206064 mallocs=116316
+    regression_test.go:185: digest1722 count=8192 mode=spool sample=0 bytes=2137014 elapsed_ns=7092852 total_alloc=3202112 mallocs=58172
+    regression_test.go:185: digest1722 count=8192 mode=spool sample=1 bytes=2137014 elapsed_ns=8077589 total_alloc=3201728 mallocs=58170
+    regression_test.go:185: digest1722 count=8192 mode=spool sample=2 bytes=2137014 elapsed_ns=9043378 total_alloc=3202112 mallocs=58172
+--- PASS: TestBacklogNativePortableSnapshotDigest1722 (0.49s)
+PASS
