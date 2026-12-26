@@ -1,0 +1,34 @@
+=== RUN   TestBacklogZipCompact1598
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=0 compact=true derived_charge=1067232 component_chunks=5 component_stored=512638 alloc=4363696 ns=1545522
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=1 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4432 ns=9725
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=2 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4679312 ns=17141893
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=3 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4432 ns=8613
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=4 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=3927536 ns=15400075
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=5 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=2066848 ns=15911813
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=6 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=2213944 ns=11232718
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=7 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4432 ns=11948
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=8 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4432 ns=10285
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=9 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=4432 ns=8042
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=mixed4096 read=10 compact=true derived_charge=1067232 component_chunks=0 component_stored=0 alloc=3839072 ns=12934566
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=0 compact=true derived_charge=16212080 component_chunks=42 component_stored=7604172 alloc=84381552 ns=31649943
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=1 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=13811
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=2 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=13961
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=3 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=13350
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=4 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=14752
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=5 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=349336 ns=708470
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=6 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=14672
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=7 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=33681
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=8 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=4432 ns=20431
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=65534 read=9 compact=true derived_charge=16212080 component_chunks=0 component_stored=0 alloc=349120 ns=636702
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=0 compact=false derived_charge=37875 component_chunks=4 component_stored=103025 alloc=3270344 ns=7914293
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=1 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=2406640 ns=4258171
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=2 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=599056 ns=3093553
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=3 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=2800192 ns=9349460
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=4 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=7213096 ns=7210710
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=5 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=3229160 ns=5191780
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=6 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=1502104 ns=6153353
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=7 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=1047400 ns=4422819
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=8 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=4353192 ns=7059071
+    zeros3_backlog_zip_compact1598_test.go:212: zip1598 label=deflate-heavy read=9 compact=false derived_charge=37875 component_chunks=0 component_stored=0 alloc=3276040 ns=10222398
+--- PASS: TestBacklogZipCompact1598 (57.88s)
+PASS

@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41002,6 +41002,8 @@
+ // other version/manifest identity in this codebase already uses), once,
+ // so it is stable and unique regardless of how many times this exact
+ // manifest content is later archived again (e.g. restore then overwrite).
++var versionArchiveClock1603 time.Duration
++var versionFullScan1603 bool
+ func archivedVersionPayload(cur *objectEntry, reason string) *journalArchivedVersionPayload {
+ 	if cur == nil {
+ 		return nil
+@@ -41013,7 +41015,7 @@
+ 		Size:           cur.size,
+ 		ETag:           cur.etag,
+ 		ContentType:    cur.contentType,
+-		ArchivedAt:     time.Now().UTC(),
++		ArchivedAt:     time.Now().UTC().Add(versionArchiveClock1603),
+ 		Reason:         reason,
+ 	}
+ }
+@@ -240584,7 +240586,7 @@
+ 	if i := slices.IndexFunc(rows[lo:], is); i >= 0 {
+ 		return lo + i
+ 	}
+-	if all {
++	if all || versionFullScan1603 {
+ 		return slices.IndexFunc(rows[:lo], is)
+ 	}
+ 	return -1
