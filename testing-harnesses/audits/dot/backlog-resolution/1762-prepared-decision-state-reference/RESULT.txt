@@ -1,0 +1,13 @@
+participants=3 reachable_states=2560 transitions=11844
+('A', 'readable') 27
+('A', 'unavailable') 1973
+('C', 'readable') 8
+('C', 'unavailable') 120
+('U', 'readable') 8
+('U', 'unavailable') 424
+mixed physical heads 96
+mixed ordinary-head counterexample: ['prepare 0', 'prepare 1', 'prepare 2', 'durable commit', 'install exact decision 0']
+coherent decision-gated read: ('new', 'new', 'new')
+decision_replicas=1 quorum=1 availability_masks=1/2
+decision_replicas=3 quorum=2 availability_masks=4/8
+decision_replicas=5 quorum=3 availability_masks=16/32
