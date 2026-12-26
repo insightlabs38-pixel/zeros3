@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132706,7 +132706,14 @@
+ 	// DF107: the replay indexes only positions in [from, the end of the requested segments), so the model's
+ 	// position ring need only span those (same hash width: identical chains); a frame-window ring cost a 64 MiB
+ 	// zeroed allocation per restart of an 8 MiB-window frame
+-	lastSeg := z.segs[min(last, len(z.segs))-1]
++	// The model is discarded at the next frame. A requested range may
++	// continue through several later frames, but their positions cannot
++	// occupy this frame's match ring.
++	end := at + 1
++	for end < min(last, len(z.segs)) && z.segs[end].frame == sg.frame {
++		end++
++	}
++	lastSeg := z.segs[end-1]
+ 	rf.model = repZSnewMatchModelSpan(fh.window, lastSeg.plain+repZSsegPlain(z.s, lastSeg)-from)
+ 	return rf, nil
+ }
+@@ -157303,7 +157310,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "f76c4d36e5b4f9331e041db15dc27606fd47fcb1c03674b3389856cfbcf34408"
+ 
+ // END rgProducerSource
+ 

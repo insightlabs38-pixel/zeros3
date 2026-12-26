@@ -1,0 +1,41 @@
+=== RUN   TestBacklogZstdRangeScope1682
+=== RUN   TestBacklogZstdRangeScope1682/streaming-multiframe
+    regression_test.go:79: seek1655 family=streaming-multiframe explicit=false root_wire=114 build_proof_ns=670764325
+    regression_test.go:79: seek1655 family=streaming-multiframe explicit=true root_wire=114 build_proof_ns=203435318
+    regression_test.go:178: scope1682 explicit=false frames=8 model_frames=8 stock_ring_slots=30408704 native_ring_slots=8388608
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=first-frame off=0 n=86488 trial=0 stock=true ns=19018673 alloc=33905776 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=first-frame off=0 n=86488 trial=1 stock=false ns=15734527 alloc=33634960 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=first-frame off=0 n=86488 trial=2 stock=false ns=14340194 alloc=32324240 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=first-frame off=0 n=86488 trial=3 stock=true ns=15595747 alloc=32324240 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-half off=0 n=330614 trial=0 stock=true ns=72609743 alloc=136604040 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-half off=0 n=330614 trial=1 stock=false ns=60544177 alloc=128214952 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-half off=0 n=330614 trial=2 stock=false ns=67477220 alloc=128215432 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-half off=0 n=330614 trial=3 stock=true ns=77099344 alloc=136604056 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=whole-cross-frame off=0 n=661228 trial=0 stock=true ns=132552413 alloc=344251320 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=whole-cross-frame off=0 n=661228 trial=1 stock=false ns=125000126 alloc=257211304 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=whole-cross-frame off=0 n=661228 trial=2 stock=false ns=137153778 alloc=255901064 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=whole-cross-frame off=0 n=661228 trial=3 stock=true ns=202571607 alloc=343980952 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-boundary off=84440 n=4096 trial=0 stock=true ns=21472983 alloc=61160304 plain=786432 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-boundary off=84440 n=4096 trial=1 stock=false ns=27685839 alloc=61160088 plain=786432 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-boundary off=84440 n=4096 trial=2 stock=false ns=31722646 alloc=61160088 plain=786432 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=false kind=cross-boundary off=84440 n=4096 trial=3 stock=true ns=19117205 alloc=61160088 plain=786432 units=4 out=80638
+    regression_test.go:178: scope1682 explicit=true frames=8 model_frames=0 stock_ring_slots=0 native_ring_slots=0
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=first-frame off=0 n=86488 trial=0 stock=true ns=6468271 alloc=2417936 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=first-frame off=0 n=86488 trial=1 stock=false ns=4681070 alloc=2417656 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=first-frame off=0 n=86488 trial=2 stock=false ns=6329231 alloc=2417656 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=first-frame off=0 n=86488 trial=3 stock=true ns=4848433 alloc=2417656 plain=524288 units=4 out=86488
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-half off=0 n=330614 trial=0 stock=true ns=18634236 alloc=10703256 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-half off=0 n=330614 trial=1 stock=false ns=19962172 alloc=10703272 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-half off=0 n=330614 trial=2 stock=false ns=19638973 alloc=10702992 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-half off=0 n=330614 trial=3 stock=true ns=17976203 alloc=10703472 plain=1835008 units=14 out=339128
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=whole-cross-frame off=0 n=661228 trial=0 stock=true ns=34397105 alloc=16671376 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=whole-cross-frame off=0 n=661228 trial=1 stock=false ns=34073026 alloc=16671376 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=whole-cross-frame off=0 n=661228 trial=2 stock=false ns=34112824 alloc=16671904 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=whole-cross-frame off=0 n=661228 trial=3 stock=true ns=34426751 alloc=16671640 plain=4194304 units=32 out=661228
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-boundary off=84440 n=4096 trial=0 stock=true ns=4882255 alloc=2245416 plain=524288 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-boundary off=84440 n=4096 trial=1 stock=false ns=6848293 alloc=2245432 plain=524288 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-boundary off=84440 n=4096 trial=2 stock=false ns=4721291 alloc=2245416 plain=524288 units=4 out=80638
+    regression_test.go:217: scope1682 family=streaming-multiframe explicit=true kind=cross-boundary off=84440 n=4096 trial=3 stock=true ns=4419936 alloc=2245416 plain=524288 units=4 out=80638
+--- PASS: TestBacklogZstdRangeScope1682 (3.02s)
+    --- PASS: TestBacklogZstdRangeScope1682/streaming-multiframe (3.01s)
+PASS
