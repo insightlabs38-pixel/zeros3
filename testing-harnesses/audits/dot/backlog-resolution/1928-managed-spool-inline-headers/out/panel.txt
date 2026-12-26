@@ -1,0 +1,42 @@
+=== RUN   TestBacklogNativeManagedSpool1928
+=== RUN   TestBacklogNativeManagedSpool1928/microsoft.codeanalysis.common
+    regression_test.go:117: actual source=microsoft.codeanalysis.common records=448925 payload=1150066 mean=2.562 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb
+    regression_test.go:202: mode=0 rep=0 refs=448925 temp_written=15767882 runs=111 wall=274.106189ms alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:202: mode=1 rep=0 refs=448925 temp_written=10380893 runs=111 wall=267.565915ms alloc=37247520 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:202: mode=1 rep=1 refs=448925 temp_written=10380893 runs=111 wall=240.780016ms alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:202: mode=0 rep=1 refs=448925 temp_written=15767882 runs=111 wall=257.071023ms alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:202: mode=0 rep=2 refs=448925 temp_written=15767882 runs=111 wall=241.68245ms alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:202: mode=1 rep=2 refs=448925 temp_written=10380893 runs=111 wall=1.404860652s alloc=37247504 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+=== RUN   TestBacklogNativeManagedSpool1928/newtonsoft.json
+    regression_test.go:117: actual source=newtonsoft.json records=104626 payload=205432 mean=1.963 metaSHA=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd
+    regression_test.go:202: mode=0 rep=0 refs=104626 temp_written=3549644 runs=27 wall=66.970545ms alloc=9207504 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    regression_test.go:202: mode=1 rep=0 refs=104626 temp_written=2294159 runs=27 wall=50.836673ms alloc=9207504 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    regression_test.go:202: mode=1 rep=1 refs=104626 temp_written=2294159 runs=27 wall=62.489405ms alloc=9207504 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    regression_test.go:202: mode=0 rep=1 refs=104626 temp_written=3549644 runs=27 wall=64.74969ms alloc=9207488 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    regression_test.go:202: mode=0 rep=2 refs=104626 temp_written=3549644 runs=27 wall=67.715813ms alloc=9207504 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+    regression_test.go:202: mode=1 rep=2 refs=104626 temp_written=2294159 runs=27 wall=50.338729ms alloc=9207504 output=21dd27d765dd7b3274e8bba602e27b063c8102301f394af20dfb13879b492d56
+=== RUN   TestBacklogNativeManagedSpool1928/system.text.json
+    regression_test.go:117: actual source=system.text.json records=90748 payload=177795 mean=1.959 metaSHA=8df6c776ecc01a0c8cf112ed6e73e7e0a76167c910bb6c8db9db6101fba47b27
+    regression_test.go:202: mode=0 rep=0 refs=90748 temp_written=3078030 runs=23 wall=54.623176ms alloc=8035072 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    regression_test.go:202: mode=1 rep=0 refs=90748 temp_written=1989077 runs=23 wall=41.450232ms alloc=8035056 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    regression_test.go:202: mode=1 rep=1 refs=90748 temp_written=1989077 runs=23 wall=325.265812ms alloc=8035056 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    regression_test.go:202: mode=0 rep=1 refs=90748 temp_written=3078030 runs=23 wall=364.146774ms alloc=8035040 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    regression_test.go:202: mode=0 rep=2 refs=90748 temp_written=3078030 runs=23 wall=69.393748ms alloc=8035040 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+    regression_test.go:202: mode=1 rep=2 refs=90748 temp_written=1989077 runs=23 wall=58.409509ms alloc=8035072 output=a5cbf6c47cb87c406a7458e59a0ffa1a9b6d57c791ceef5ee9a4da244f2f986a
+=== RUN   TestBacklogNativeManagedSpool1928/roslyn
+    regression_test.go:117: actual source=roslyn records=895222 payload=2295235 mean=2.564 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842
+    regression_test.go:202: mode=0 rep=0 refs=895222 temp_written=31447130 runs=220 wall=1.150447852s alloc=73575832 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:202: mode=1 rep=0 refs=895222 temp_written=20704686 runs=220 wall=435.602716ms alloc=73575720 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:202: mode=1 rep=1 refs=895222 temp_written=20704686 runs=220 wall=420.999676ms alloc=73575864 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:202: mode=0 rep=1 refs=895222 temp_written=31447130 runs=220 wall=936.460473ms alloc=73575816 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:202: mode=0 rep=2 refs=895222 temp_written=31447130 runs=220 wall=452.492424ms alloc=73575640 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:202: mode=1 rep=2 refs=895222 temp_written=20704686 runs=220 wall=515.815296ms alloc=73575800 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+--- PASS: TestBacklogNativeManagedSpool1928 (16.36s)
+    --- PASS: TestBacklogNativeManagedSpool1928/microsoft.codeanalysis.common (5.25s)
+    --- PASS: TestBacklogNativeManagedSpool1928/newtonsoft.json (0.80s)
+    --- PASS: TestBacklogNativeManagedSpool1928/system.text.json (1.75s)
+    --- PASS: TestBacklogNativeManagedSpool1928/roslyn (8.57s)
+=== RUN   TestBacklogNativeManagedSpoolWide1928
+    regression_test.go:286: mixed exact records=16384 narrow runs=3 wide runs=2
+--- PASS: TestBacklogNativeManagedSpoolWide1928 (0.03s)
+PASS

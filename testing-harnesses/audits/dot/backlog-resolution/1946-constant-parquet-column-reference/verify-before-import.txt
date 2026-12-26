@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1946/verify.py", line 14, in <module>
+    eq=pa.compute.equal(col,pa.scalar(42 if isint else "default-β",type=fld.type));assert pa.compute.all(eq).as_py()
+       ^^^^^^^^^^
+AttributeError: module 'pyarrow' has no attribute 'compute'
