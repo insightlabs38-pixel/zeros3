@@ -1,0 +1,159 @@
+=== RUN   TestBacklogNativePortableDigestSlabs1743
+    regression_test.go:126: slabs1743 count=512 long=false trial=0 slab=false bytes=133635 elapsed_ns=289327 alloc=252536
+    regression_test.go:126: slabs1743 count=512 long=false trial=0 slab=true bytes=133635 elapsed_ns=2028099 alloc=228400
+    regression_test.go:126: slabs1743 count=512 long=false trial=1 slab=true bytes=133635 elapsed_ns=531994 alloc=228784
+    regression_test.go:126: slabs1743 count=512 long=false trial=1 slab=false bytes=133635 elapsed_ns=414706 alloc=252536
+    regression_test.go:126: slabs1743 count=512 long=false trial=2 slab=false bytes=133635 elapsed_ns=291600 alloc=252536
+    regression_test.go:126: slabs1743 count=512 long=false trial=2 slab=true bytes=133635 elapsed_ns=812286 alloc=228784
+    regression_test.go:126: slabs1743 count=8192 long=false trial=0 slab=false bytes=2134900 elapsed_ns=14299992 alloc=3896952
+    regression_test.go:126: slabs1743 count=8192 long=false trial=0 slab=true bytes=2134900 elapsed_ns=6717806 alloc=3431728
+    regression_test.go:126: slabs1743 count=8192 long=false trial=1 slab=true bytes=2134900 elapsed_ns=5280555 alloc=3432112
+    regression_test.go:126: slabs1743 count=8192 long=false trial=1 slab=false bytes=2134900 elapsed_ns=6976217 alloc=3896952
+    regression_test.go:126: slabs1743 count=8192 long=false trial=2 slab=false bytes=2134900 elapsed_ns=5496953 alloc=3897336
+    regression_test.go:126: slabs1743 count=8192 long=false trial=2 slab=true bytes=2134900 elapsed_ns=5985641 alloc=3431728
+    regression_test.go:126: slabs1743 count=32768 long=false trial=0 slab=false bytes=8538935 elapsed_ns=20778773 alloc=15560264
+    regression_test.go:126: slabs1743 count=32768 long=false trial=0 slab=true bytes=8538935 elapsed_ns=21359600 alloc=13659520
+    regression_test.go:126: slabs1743 count=32768 long=false trial=1 slab=true bytes=8538935 elapsed_ns=19785724 alloc=13659136
+    regression_test.go:126: slabs1743 count=32768 long=false trial=1 slab=false bytes=8538935 elapsed_ns=20792464 alloc=15560648
+    regression_test.go:126: slabs1743 count=32768 long=false trial=2 slab=false bytes=8538935 elapsed_ns=20186308 alloc=15560264
+    regression_test.go:126: slabs1743 count=32768 long=false trial=2 slab=true bytes=8538935 elapsed_ns=34529648 alloc=13659520
+    regression_test.go:126: slabs1743 count=512 long=true trial=0 slab=false bytes=543234 elapsed_ns=1906098 alloc=1268552
+    regression_test.go:126: slabs1743 count=512 long=true trial=0 slab=true bytes=543234 elapsed_ns=1943705 alloc=654592
+    regression_test.go:126: slabs1743 count=512 long=true trial=1 slab=true bytes=543234 elapsed_ns=2007151 alloc=655872
+    regression_test.go:126: slabs1743 count=512 long=true trial=1 slab=false bytes=543234 elapsed_ns=1686647 alloc=1268552
+    regression_test.go:126: slabs1743 count=512 long=true trial=2 slab=false bytes=543234 elapsed_ns=2303700 alloc=1268552
+    regression_test.go:126: slabs1743 count=512 long=true trial=2 slab=true bytes=543234 elapsed_ns=1758096 alloc=654592
+    regression_test.go:126: slabs1743 count=4096 long=true trial=0 slab=false bytes=4344363 elapsed_ns=13887415 alloc=9947848
+    regression_test.go:126: slabs1743 count=4096 long=true trial=0 slab=true bytes=4344363 elapsed_ns=12122529 alloc=5142656
+    regression_test.go:126: slabs1743 count=4096 long=true trial=1 slab=true bytes=4344363 elapsed_ns=10484946 alloc=5142656
+    regression_test.go:126: slabs1743 count=4096 long=true trial=1 slab=false bytes=4344363 elapsed_ns=11567621 alloc=9947848
+    regression_test.go:126: slabs1743 count=4096 long=true trial=2 slab=false bytes=4344363 elapsed_ns=23147693 alloc=9949128
+    regression_test.go:126: slabs1743 count=4096 long=true trial=2 slab=true bytes=4344363 elapsed_ns=11352826 alloc=5143936
+--- PASS: TestBacklogNativePortableDigestSlabs1743 (4.85s)
+=== RUN   TestBacklogNativeStreamCaptureDiff1798
+=== RUN   TestBacklogNativeStreamCaptureDiff1798/4096
+    regression_test.go:255: captureStream1798 n=4096 equal limit=0 stream=true trial=0 ns=13321229 alloc=4521776 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=0 stream=false trial=0 ns=14778451 alloc=10798496 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=0 stream=false trial=1 ns=13913594 alloc=10798160 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=0 stream=true trial=1 ns=6947994 alloc=4521296 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=17 stream=true trial=0 ns=10245705 alloc=4515776 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=17 stream=false trial=0 ns=16031499 alloc=10798608 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=17 stream=false trial=1 ns=14103100 alloc=10798160 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=17 stream=true trial=1 ns=7591756 alloc=4521296 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=10000 stream=true trial=0 ns=12477061 alloc=4521632 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=10000 stream=false trial=0 ns=26156725 alloc=10798496 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=10000 stream=false trial=1 ns=16360140 alloc=10792640 needs=0
+    regression_test.go:255: captureStream1798 n=4096 equal limit=10000 stream=true trial=1 ns=11241008 alloc=4521632 needs=0
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=0 stream=true trial=0 ns=11607922 alloc=4537152 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=0 stream=false trial=0 ns=13057732 alloc=10811504 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=0 stream=false trial=1 ns=15352928 alloc=10817440 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=0 stream=true trial=1 ns=6878419 alloc=4543008 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=17 stream=true trial=0 ns=7415410 alloc=4545680 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=17 stream=false trial=0 ns=10730927 alloc=10814176 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=17 stream=false trial=1 ns=10144662 alloc=10814176 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=17 stream=true trial=1 ns=6100374 alloc=4539744 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=10000 stream=true trial=0 ns=9050560 alloc=4545680 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=10000 stream=false trial=0 ns=14108659 alloc=10814176 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=10000 stream=false trial=1 ns=9753551 alloc=10814176 needs=6
+    regression_test.go:255: captureStream1798 n=4096 catalog limit=10000 stream=true trial=1 ns=8351583 alloc=4545680 needs=6
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=0 stream=true trial=0 ns=16287841 alloc=7783136 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=0 stream=false trial=0 ns=30267304 alloc=13242896 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=0 stream=false trial=1 ns=34326565 alloc=13248592 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=0 stream=true trial=1 ns=18817421 alloc=7788640 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=17 stream=true trial=0 ns=16948657 alloc=7785632 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=17 stream=false trial=0 ns=18938604 alloc=13251248 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=17 stream=false trial=1 ns=20232933 alloc=13251584 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=17 stream=true trial=1 ns=14121299 alloc=7791648 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=10000 stream=true trial=0 ns=17604629 alloc=7886880 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=10000 stream=false trial=0 ns=29361838 alloc=13340800 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=10000 stream=false trial=1 ns=32786609 alloc=13346832 needs=64
+    regression_test.go:255: captureStream1798 n=4096 mixed limit=10000 stream=true trial=1 ns=15307239 alloc=7886544 needs=64
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=0 stream=true trial=0 ns=12895266 alloc=7792736 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=0 stream=false trial=0 ns=18358858 alloc=13258432 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=0 stream=false trial=1 ns=22851305 alloc=13258432 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=0 stream=true trial=1 ns=12847905 alloc=7798256 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=17 stream=true trial=0 ns=15140948 alloc=7801264 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=17 stream=false trial=0 ns=19539211 alloc=13261104 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=17 stream=false trial=1 ns=29241340 alloc=13260768 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=17 stream=true trial=1 ns=16775873 alloc=7800928 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=10000 stream=true trial=0 ns=14465067 alloc=7890560 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=10000 stream=false trial=0 ns=654196167 alloc=13350400 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=10000 stream=false trial=1 ns=97862217 alloc=13355984 needs=128
+    regression_test.go:255: captureStream1798 n=4096 reverse limit=10000 stream=true trial=1 ns=52899208 alloc=7896496 needs=128
+    regression_test.go:255: captureStream1798 n=4096 now limit=0 stream=true trial=0 ns=26563069 alloc=4992640 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=0 stream=false trial=0 ns=11633110 alloc=8051104 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=0 stream=false trial=1 ns=32986229 alloc=8056960 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=0 stream=true trial=1 ns=11216211 alloc=4986784 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=17 stream=true trial=0 ns=30445843 alloc=4995312 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=17 stream=false trial=0 ns=13638769 alloc=8059632 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=17 stream=false trial=1 ns=13927274 alloc=8059632 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=17 stream=true trial=1 ns=7911489 alloc=4989456 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=10000 stream=true trial=0 ns=11054486 alloc=5090544 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=10000 stream=false trial=0 ns=12401941 alloc=8154864 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=10000 stream=false trial=1 ns=11286607 alloc=8149008 needs=64
+    regression_test.go:255: captureStream1798 n=4096 now limit=10000 stream=true trial=1 ns=9982006 alloc=5084688 needs=64
+=== RUN   TestBacklogNativeStreamCaptureDiff1798/16384
+    regression_test.go:255: captureStream1798 n=16384 equal limit=0 stream=true trial=0 ns=30997408 alloc=17503232 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=0 stream=false trial=0 ns=58013941 alloc=42660632 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=0 stream=false trial=1 ns=60234176 alloc=42655128 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=0 stream=true trial=1 ns=40948777 alloc=17502896 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=17 stream=true trial=0 ns=40119104 alloc=17503712 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=17 stream=false trial=0 ns=59456469 alloc=42655112 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=17 stream=false trial=1 ns=70144828 alloc=42655128 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=17 stream=true trial=1 ns=38532783 alloc=17502896 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=10000 stream=true trial=0 ns=793162374 alloc=17503232 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=10000 stream=false trial=0 ns=130175971 alloc=42660984 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=10000 stream=false trial=1 ns=63913908 alloc=42654776 needs=0
+    regression_test.go:255: captureStream1798 n=16384 equal limit=10000 stream=true trial=1 ns=31636077 alloc=17503232 needs=0
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=0 stream=true trial=0 ns=38603309 alloc=17524272 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=0 stream=false trial=0 ns=63802269 alloc=42674056 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=0 stream=false trial=1 ns=54718385 alloc=42679752 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=0 stream=true trial=1 ns=32829398 alloc=17524608 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=17 stream=true trial=0 ns=37138768 alloc=17527280 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=17 stream=false trial=0 ns=71197528 alloc=42676712 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=17 stream=false trial=1 ns=65462101 alloc=42676392 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=17 stream=true trial=1 ns=32760529 alloc=17526944 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=10000 stream=true trial=0 ns=40897260 alloc=17527760 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=10000 stream=false trial=0 ns=70474842 alloc=42682424 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=10000 stream=false trial=1 ns=90654070 alloc=42676712 needs=6
+    regression_test.go:255: captureStream1798 n=16384 catalog limit=10000 stream=true trial=1 ns=53209410 alloc=17528240 needs=6
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=0 stream=true trial=0 ns=81052788 alloc=28665040 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=0 stream=false trial=0 ns=87837857 alloc=50755016 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=0 stream=false trial=1 ns=80666199 alloc=50755352 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=0 stream=true trial=1 ns=66749015 alloc=28665664 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=17 stream=true trial=0 ns=63265908 alloc=28667712 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=17 stream=false trial=0 ns=76245147 alloc=50763704 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=17 stream=false trial=1 ns=83178944 alloc=50758360 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=17 stream=true trial=1 ns=55074641 alloc=28667376 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=10000 stream=true trial=0 ns=60588850 alloc=28762944 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=10000 stream=false trial=0 ns=92130810 alloc=50853272 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=10000 stream=false trial=1 ns=75223293 alloc=50858616 needs=64
+    regression_test.go:255: captureStream1798 n=16384 mixed limit=10000 stream=true trial=1 ns=81699795 alloc=28762944 needs=64
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=0 stream=true trial=0 ns=848796922 alloc=28680552 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=0 stream=false trial=0 ns=113291880 alloc=50765104 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=0 stream=false trial=1 ns=78937654 alloc=50770784 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=0 stream=true trial=1 ns=64054630 alloc=28680568 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=17 stream=true trial=0 ns=50187797 alloc=28683576 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=17 stream=false trial=0 ns=79428991 alloc=50767776 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=17 stream=false trial=1 ns=72733438 alloc=50767192 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=17 stream=true trial=1 ns=70161798 alloc=28683240 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=10000 stream=true trial=0 ns=63487654 alloc=28772776 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=10000 stream=false trial=0 ns=77998105 alloc=50868456 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=10000 stream=false trial=1 ns=98213597 alloc=50863080 needs=128
+    regression_test.go:255: captureStream1798 n=16384 reverse limit=10000 stream=true trial=1 ns=77542446 alloc=28778472 needs=128
+    regression_test.go:255: captureStream1798 n=16384 now limit=0 stream=true trial=0 ns=42289061 alloc=17963312 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=0 stream=false trial=0 ns=33598636 alloc=30464792 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=0 stream=false trial=1 ns=37688332 alloc=30464984 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=0 stream=true trial=1 ns=58549049 alloc=17963312 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=17 stream=true trial=0 ns=37493593 alloc=17965984 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=17 stream=false trial=0 ns=40647321 alloc=30467992 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=17 stream=false trial=1 ns=43262537 alloc=30467992 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=17 stream=true trial=1 ns=40688954 alloc=17965648 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=10000 stream=true trial=0 ns=40847534 alloc=18061088 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=10000 stream=false trial=0 ns=48486011 alloc=30562888 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=10000 stream=false trial=1 ns=36355273 alloc=30563032 needs=64
+    regression_test.go:255: captureStream1798 n=16384 now limit=10000 stream=true trial=1 ns=37649845 alloc=18061216 needs=64
+--- PASS: TestBacklogNativeStreamCaptureDiff1798 (8.82s)
+    --- PASS: TestBacklogNativeStreamCaptureDiff1798/4096 (2.24s)
+    --- PASS: TestBacklogNativeStreamCaptureDiff1798/16384 (6.57s)
+PASS
