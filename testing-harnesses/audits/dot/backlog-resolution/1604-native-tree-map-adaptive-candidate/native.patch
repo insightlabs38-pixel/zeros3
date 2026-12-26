@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -224222,8 +224222,24 @@
+ 	}
+ 	nodes := map[volRef]*ftNode{}
+ 	var kept, keep map[[32]byte][]byte // nodes of the cache, and those of this map
++	var lazy *treeMapAt
+ 	if t.cache != "" {
+-		kept, keep = readTreeMap(treeMapFile(t.cache, id)), map[[32]byte][]byte{}
++		path := treeMapFile(t.cache, id)
++		keep = map[[32]byte][]byte{}
++		if st, e := os.Stat(path); e == nil && preferTreeMapAt(st.Size(), root.Counts) {
++			// A stale cache can be much larger than the current visible tree.
++			// Pin its old file and read only the nodes this generation asks for.
++			lazy = openTreeMapAt(path)
++			defer lazy.close()
++		} else {
++			kept = readTreeMap(path)
++		}
++	}
++	keptAt := func(ref volRef) []byte {
++		if lazy != nil {
++			return lazy.get(ref.sum, int(ref.n))
++		}
++		return kept[ref.sum]
+ 	}
+ 	fetched := false
+ 	for refs := root.refs(); len(refs) > 0; {
+@@ -224235,7 +224251,7 @@
+ 				continue
+ 			}
+ 			nodes[ref] = nil
+-			if b := kept[ref.sum]; len(b) == int(ref.n) && sha256.Sum256(b) == ref.sum {
++			if b := keptAt(ref); len(b) == int(ref.n) && sha256.Sum256(b) == ref.sum {
+ 				if n, err := parseFTNode(b, ref.level); err == nil {
+ 					todo, got, keep[ref.sum] = append(todo, ref), append(got, n), b
+ 					continue
+@@ -247343,6 +247359,87 @@
+ 	return out
+ }
+ 
++// preferTreeMapAt is a conservative signal of a stale cache: even the
++// entire current visible file bytes, plus generous per-name metadata, fit
++// into less than a quarter of the old file. Large-file and uncertain dense
++// trees stay on the existing sequential path. The signal affects I/O only.
++func preferTreeMapAt(size int64, c FileTreeCounts) bool {
++	if size < 4<<20 || c.Bytes < 0 || c.Bytes > size/4 {
++		return false
++	}
++	left := (size/4 - c.Bytes) / 256
++	for _, n := range []int64{c.Files, c.Dirs, c.Links} {
++		if n < 0 || n > left {
++			return false
++		}
++		left -= n
++	}
++	return true
++}
++
++type treeMapOffset struct {
++	off int64
++	n   uint32
++}
++type treeMapAt struct {
++	f    *os.File
++	rows map[[32]byte]treeMapOffset
++}
++
++// openTreeMapAt indexes the existing advisory map file without loading the
++// values. A malformed or missing entry falls back to the peer; callers
++// still prove exact length, SHA and node structure before use.
++func openTreeMapAt(path string) *treeMapAt {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil
++	}
++	st, e := f.Stat()
++	if e != nil {
++		f.Close()
++		return nil
++	}
++	var magic [8]byte
++	if _, e = f.ReadAt(magic[:], 0); e != nil || string(magic[:]) != treeMapMagic {
++		f.Close()
++		return nil
++	}
++	m := &treeMapAt{f: f, rows: map[[32]byte]treeMapOffset{}}
++	var h [36]byte
++	for at := int64(len(magic)); at <= st.Size()-36; {
++		if _, e = f.ReadAt(h[:], at); e != nil {
++			break
++		}
++		at += 36
++		n := binary.LittleEndian.Uint32(h[32:])
++		if int64(n) > st.Size()-at {
++			break
++		}
++		m.rows[[32]byte(h[:32])] = treeMapOffset{at, n}
++		at += int64(n)
++	}
++	return m
++}
++func (m *treeMapAt) close() {
++	if m != nil {
++		m.f.Close()
++	}
++}
++func (m *treeMapAt) get(sum [32]byte, n int) []byte {
++	if m == nil {
++		return nil
++	}
++	v, ok := m.rows[sum]
++	if !ok || n < 0 || uint64(n) != uint64(v.n) {
++		return nil
++	}
++	b := make([]byte, n)
++	if k, e := m.f.ReadAt(b, v.off); e != nil || k != n {
++		return nil
++	}
++	return b
++}
++
+ // writeTreeMap replaces the file. Small files' contents are in a map, so only its owner may read it.
+ func writeTreeMap(path string, nodes map[[32]byte][]byte) error {
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {

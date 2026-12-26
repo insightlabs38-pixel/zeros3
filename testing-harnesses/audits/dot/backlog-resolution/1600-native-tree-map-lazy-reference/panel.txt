@@ -1,0 +1,13 @@
+=== RUN   TestBacklogTreeMapLazy1600
+    zeros3_backlog_tree_map1600_test.go:129: tree1600 original native map bytes=17262337 gen=2 files=16384
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=dense lazy=false map_bytes=17262337 local_read=17262337 offset_nodes=0 network_map=0 wire=0 alloc=36295392 ns=57904371 visible=a3d8e24be48a34d616c9e3d994de2b87e278a3ba907865a20993722918924a7e
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=dense lazy=true map_bytes=17262337 local_read=17262337 offset_nodes=1135 network_map=0 wire=0 alloc=37507656 ns=49859060 visible=a3d8e24be48a34d616c9e3d994de2b87e278a3ba907865a20993722918924a7e
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=dense lazy=true map_bytes=17262337 local_read=17262337 offset_nodes=1135 network_map=0 wire=0 alloc=37508152 ns=56879008 visible=a3d8e24be48a34d616c9e3d994de2b87e278a3ba907865a20993722918924a7e
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=dense lazy=false map_bytes=17262337 local_read=17262337 offset_nodes=0 network_map=0 wire=0 alloc=36294768 ns=47943175 visible=a3d8e24be48a34d616c9e3d994de2b87e278a3ba907865a20993722918924a7e
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=stale lazy=false map_bytes=17262337 local_read=17262337 offset_nodes=0 network_map=8637 wire=8785 alloc=19454288 ns=13983181 visible=4587b36fdfc0032480546803db343002dd76a4e2e82935951aafadfc1f59b611
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=stale lazy=true map_bytes=17262337 local_read=301134 offset_nodes=1135 network_map=8637 wire=8785 alloc=2355256 ns=4607670 visible=4587b36fdfc0032480546803db343002dd76a4e2e82935951aafadfc1f59b611
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=stale lazy=true map_bytes=17262337 local_read=301134 offset_nodes=1135 network_map=8637 wire=8785 alloc=2387688 ns=4910722 visible=4587b36fdfc0032480546803db343002dd76a4e2e82935951aafadfc1f59b611
+    zeros3_backlog_tree_map1600_test.go:180: tree1600 phase=stale lazy=false map_bytes=17262337 local_read=17262337 offset_nodes=0 network_map=8637 wire=8785 alloc=19372080 ns=12096716 visible=4587b36fdfc0032480546803db343002dd76a4e2e82935951aafadfc1f59b611
+    zeros3_backlog_tree_map1600_test.go:216: tree1600 native online dense/stale and malformed local map exact
+--- PASS: TestBacklogTreeMapLazy1600 (3.44s)
+PASS
