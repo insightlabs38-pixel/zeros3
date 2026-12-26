@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -264756,6 +264756,13 @@
+ 			for k := int64(0); k < n; {
+ 				e := min(n, ((off+k)/bs+1)*bs-off)
+ 				if !bytes.Equal(x[k:e], y[k:e]) {
++					// An input mapping interval can split into many exact
++					// data intervals inside one decoded piece. End the
++					// response before the next disjoint interval exceeds
++					// the requested limit; its offset is the resume cursor.
++					if limit>0&&len(out)>=limit&&out[len(out)-1].Off+out[len(out)-1].Len<off+k {
++						return out,off+k,nil
++					}
+ 					out = imgAddRange(out, off+k, e-k)
+ 				}
+ 				k = e
