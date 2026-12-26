@@ -11,7 +11,7 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, loopback; pyiceberg 0.12.0, DuckDB 2.0.1.
 
 ## What was built (zeros3.go 16zz2; ARCHITECTURE "Tables", OPERATIONS "Tables", PROTOCOL "Table endpoints")
 1. **A table is a file tree**: `data/` with the files byte for byte, taken from any root by reference, and `metadata/` in Iceberg's form, version 2. One generation is one commit of the catalog. Retention, transfer, captures, owners,
-   transactions and collection needed nothing new; **no store feature, root version or journal record is new**, and the pin serves such trees.
+   transactions and collection needed nothing new; **no store feature, root version or journal record is new**, and the pin serves and verifies such stores (checked).
 2. **Changes** (`table commit`): files in and out by path or predicate, schema and partition evolution, branches, tags, rollback, expiry, conditions, one operation ID, all as one generation. They are planned while the tree's writer is held, so
    those that agree all succeed. Several tables, objects and volumes change together in a transaction.
 3. **Manifests as leaves** of a two-level tree, sorted by partition and age, at most 64 KiB before compression. A change writes the leaves it touches; the others are named again. The next metadata file shares the last one's beginning.
