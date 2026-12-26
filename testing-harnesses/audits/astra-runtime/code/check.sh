@@ -12,6 +12,9 @@ case "$2" in
  burst) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Admission|TestDF42Flight|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestDF106RawFramesCorruptPiece)$'; n=7;;
  burst-retired) sel='^(TestAstraBurstReaders|TestDF42ServedReadsExact|TestDF50ProgramsAcrossPrune)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  burst-race) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Flight|TestDF50ConcurrentPurge)$'; n=4;;
+ borrow) sel='^(TestAstraBorrowedPieces|TestAstraBorrowAfterEviction|TestAstraOutputCredit|TestAstraServedOutput|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Spans|TestDF134Long)$'; n=8;;
+ borrow-race) sel='^(TestAstraBorrowAfterEviction|TestAstraServedOutput|TestDF134Spans)$'; n=3;;
+ borrow-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  turnover) sel='^(TestAstraRunOwnership|TestAstraRunBuffers|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=7;;
  turnover-race) sel='^(TestAstraRunOwnership|TestAstraRunBuffers|TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
  turnover-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;

@@ -1,0 +1,36 @@
+TestAstraPipeBudget
+TestAstraWindowContention
+TestAstraWaveDecode
+TestAstraWaveClasses
+TestAstraPreparedCredits
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+TestP2_PipeReaderCloseSemantics
+=== RUN   TestAstraPipeBudget
+--- PASS: TestAstraPipeBudget (0.37s)
+=== RUN   TestAstraWindowContention
+--- PASS: TestAstraWindowContention (0.00s)
+=== RUN   TestAstraWaveDecode
+2026/12/26 14:01:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_astra_wave_test.go:35: packed raw=141 compressed=192 logical=26579372 stored=15738021
+2026/12/26 14:01:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraWaveDecode (3.88s)
+=== RUN   TestAstraWaveClasses
+--- PASS: TestAstraWaveClasses (0.00s)
+=== RUN   TestAstraPreparedCredits
+--- PASS: TestAstraPreparedCredits (0.00s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/26 14:01:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/26 14:01:07 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/26 14:01:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/26 14:01:07 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/26 14:01:08 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (1.51s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.82s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.41s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.29s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.08s)
+PASS
