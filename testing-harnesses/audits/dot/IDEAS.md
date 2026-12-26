@@ -5779,3 +5779,6 @@ Exact DF179 owner source 5f21f0edb063fc5b709ddac337f527a8a7f55560; blob 63c6aa21
 - 1712–1713: native snapshot selected proofs and supplemental subunit proofs have real measured evidence; selective paged list traversal and authenticated independent commitment/index economics remain open. Extra subunit root is not part of current native format.
 - 1714: selected local StagePreviewObjects metadata projection (base/current/projected, selected conflict), exact DF207 candidate; no server endpoint or full readiness promise; actual commit qualification pending. 
 - 1715: selected actual ZMF5 paged list proof geometry on 520/8192/32768 composed source-data ranges, exact snapshot view reference baseline and selected paths, qualification pending.
+- 1716: selected stage projection concurrent repeated-name single-cut identity, acknowledge writes and exact final commit, supplementary native final-source holdout.
+- 1717: record-first capture retirement serial intent/reopen reference with aliased member, held reader and cleanup idempotence; production epoch and identity reservation remain design requirements.
+- 1718: actual supplemental Merkle proof fanout and ragged inventory comparison, fs-verity/Bao/UnixFS primary references, no existing root changes. 
