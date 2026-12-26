@@ -70,7 +70,7 @@ func TestDF212Scale(t *testing.T) {
 	for i := range fresh {
 		fresh[i] = next(last)
 	}
-	steps("append_newest_day", 20, func(i int) TableChange { return TableChange{Table: id, Add: fresh[i : i+1]} })
+	steps("append_newest_day", 90, func(i int) TableChange { return TableChange{Table: id, Add: fresh[i : i+1]} })
 	some := make([]TableAdd, 200)
 	for i := range some {
 		some[i] = next(int64(19000 + rng.IntN(400)))

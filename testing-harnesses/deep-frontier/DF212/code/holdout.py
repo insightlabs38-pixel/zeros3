@@ -42,6 +42,11 @@ if sys.argv[1] == "probe":  # expectation 6: files of all months as they are
         have = {x[0].lower(): x[0] for x in q.execute(f"describe select * from '{p}'").fetchall()}
         q.execute(f"COPY (select {', '.join(chr(34)+have[n.lower()]+chr(34)+'::'+t+' as '+chr(34)+n+chr(34) for n, t, *_ in c0)} from '{p}') TO '{o}' (FORMAT parquet)")
     sys.exit()
+def snapshot(s):  # a request signed as any other
+    import urllib.request
+    from botocore.auth import S3SigV4Auth; from botocore.awsrequest import AWSRequest; from botocore.credentials import Credentials
+    r = AWSRequest("POST", s.ep + "/_zeros3/v1/snapshot/create", data=b'{"bucket":"in"}'); S3SigV4Auth(Credentials(A, K), "s3", "us-east-1").add_auth(r)
+    return urllib.request.urlopen(urllib.request.Request(r.url, data=r.data, headers=dict(r.headers), method="POST")).read()
 def rows(q, sql):
     c = [x[0] for x in q.execute(f"describe select * from {sql}").fetchall()]
     return q.execute(f"select count(*), sum(hash({', '.join(chr(34)+x+chr(34) for x in sorted(c))})::hugeint)::varchar from {sql}").fetchall()[0]
@@ -99,7 +104,7 @@ if sys.argv[1] == "set1":
             else:
                 def f():
                     for k in remove: s.fs.rm("in/d/" + k)
-                    return s.z("snapshot", "create", "in") if False else subprocess.run([s.bin, "snapshot", "create", "-endpoint", s.ep, "in"], capture_output=True, text=True, check=True).stdout
+                    return snapshot(s)
                 w, r = ms(f); snap = 0
             grown = size(s.store) - before
             for k in remove: state.pop(k)

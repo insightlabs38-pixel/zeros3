@@ -269716,7 +269716,8 @@ var (
 	tableLeafBytes = int64(64 << 10) // the entries of a manifest before compression: about a quarter of that is stored
 	tableMaxStats  = 100             // columns whose statistics are kept, as in other writers
 	tableCacheMax  = int64(128 << 20)
-	tableKeepMeta  = 10 // older metadata files
+	tableKeepMeta  = 10              // older metadata files
+	tableShare     = int64(16 << 10) // bytes from which the next one names the last one's beginning
 )
 
 // ---- files of a table: rows of manifests ----------------------------------------------
@@ -271761,6 +271762,7 @@ func (e *tableEdit) ops() ([]FileTreeOp, error) {
 	if _, err := parseTableMetadata(b); err != nil { // what is written can be read again
 		return nil, err
 	}
+	last := v.version - 1
 	e.put(tableMetaPath(v.version), b)
 	e.put(tableHint, []byte(strconv.Itoa(v.version)))
 	e.dirs[strings.TrimSuffix(tableMeta, "/")] = true
@@ -271775,9 +271777,30 @@ func (e *tableEdit) ops() ([]FileTreeOp, error) {
 			delete(e.drop, p)
 			continue
 		}
-		ops = append(ops, FileTreeOp{Op: "put", Path: p, Data: v.fresh[p]})
+		data := v.fresh[p]
+		if p == tableMetaPath(last+1) && last > 0 { // it begins as the last one does, and shares that part
+			old, err := v.read(tableMetaPath(last))
+			if err != nil {
+				return nil, err
+			}
+			if n := int64(commonPrefix(old, data)); n >= tableShare {
+				ops = append(ops, FileTreeOp{Op: "clone", Path: tableMetaPath(last), To: p}, FileTreeOp{Op: "truncate", Path: p, Size: &n}, FileTreeOp{Op: "write", Path: p, Offset: n, Data: data[n:]})
+				continue
+			}
+		}
+		ops = append(ops, FileTreeOp{Op: "put", Path: p, Data: data})
 	}
 	return e.removals(ops)
+}
+
+func commonPrefix(a, b []byte) int {
+	n := min(len(a), len(b))
+	for i := range n {
+		if a[i] != b[i] {
+			return i
+		}
+	}
+	return n
 }
 
 // removals adds the files that go, and directories that are empty then.
