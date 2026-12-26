@@ -240329,7 +240329,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
+		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -260283,6 +260283,9 @@ type patchSpool struct {
 
 func (p *patchSpool) Write(b []byte) (int, error) {
 	if p.f == nil && len(p.mem)+len(b) > patchSpoolMem {
+		if err := os.MkdirAll(p.dir, 0o755); err != nil { // a store makes its own when it first needs one
+			return 0, err
+		}
 		f, err := os.CreateTemp(p.dir, "patch-*.tmp")
 		if err != nil {
 			return 0, err
