@@ -1,0 +1,35 @@
+diff-one-side: caught by TestDF207TreeDiff, TestDF207TreeRenames
+diff-forgets-runs: caught by TestDF207Back, TestDF207Diff, TestDF207TreeDiff, TestDF207TreeRenames
+diff-deep-nodes-skipped: caught by TestDF207TreeDiff
+rename-not-seen: caught by TestDF207TreeDiff, TestDF207TreeRenames
+name-taken-not-added: caught by TestDF207TreeDiff, TestDF207TreeRenames
+moved-directory-forgotten: caught by TestDF207TreeRenames
+content-as-attributes: caught by TestDF207Diff, TestDF207TreeRenames
+needs-all: caught by TestDF207Diff
+prefix-not-emptied: caught by TestDF207GroupLifecycle, TestDF207MovesBeside
+now-not-open: caught by TestDF207Back, TestDF207Diff
+condition-ignores-missing: caught by TestDF207RestorePrefix
+condition-by-key: caught by TestDF207Back, TestDF207RestorePrefix
+snapshot-of-another-scope: caught by TestDF207RestorePrefix
+retain-ignores-captures: caught by TestDF207Keep
+retain-first-capture-only: caught by TestDF207Keep
+delete-leaves-members: caught by TestDF207Keep
+keep-of-newest: caught by TestDF207Keep
+inodes-again: caught by TestDF207Revert
+back-without-condition: caught by TestDF207Back
+back-without-capture: caught by TestDF207Back, TestDF207GroupLifecycle
+back-beside-a-writer: caught by TestDF207Back
+back-commitment-ignored: caught by TestDF207Back
+record-names-old-generations: caught by TestDF207GroupLifecycle
+record-drops-restores: caught by TestDF207Back, TestDF207BackCrash, TestDF207MovesBeside
+back-equal-root-published: caught by TestDF207Back
+repeated-request-again: caught by TestDF207Back
+owner-goes-back-anywhere: caught by TestDF207Owner
+stage-roots-dropped: caught by TestDF206Roots, TestDF207GroupLifecycle
+budget-after-roots: caught by TestDF207GroupLifecycle
+stage-root-not-expected: caught by TestDF206Roots
+31 of 31 caught.
+
+Two more were planted and survived, and were taken out: a check of the first missing name that only chooses the message, and the comparison of a member's
+root ID before going back, which the transaction's own check of the commitment repeats. After the first run: TestDF207TreeRenames and a rebuilt race test, which had
+failed for unrelated defects on a loaded machine; TreeRenames found that a new directory under a renamed one's old name was not listed.

@@ -879,6 +879,17 @@ func TestDF207Back(t *testing.T) {
 	// A member that came later stays; one under another root's name does not.
 	ms := append(a.members(), CaptureMember{Name: "more", Kind: "tree", ID: a.tree})
 	df179Take(t, s, a.series, ms[0], ms[2], CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})
+	other := df150New(t, s)
+	df150Put(t, other, "n", []byte("not the application's"))
+	id := df150Commit(t, other).Tree
+	for range 9 { // it has a generation of every number that a capture names
+		df150Put(t, other, "n", []byte(newUUIDv7()))
+		df150Commit(t, other)
+	}
+	mustOK(t, other.Close())
+	df179Take(t, s, a.series, ms[0], CaptureMember{Name: "conf", Kind: "tree", ID: id}, ms[2])
+	quiet("another tree under a member's name", errVolumeConflict, CaptureRevert{Generation: 1})
+	df179Take(t, s, a.series, ms[0], ms[2], CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})
 	quiet("a member that the series lost", errVolumeConflict, CaptureRevert{Generation: 1})
 	df179Take(t, s, a.series, append(a.members(), CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})...)
 	quiet("other members than expected", errVolumeConflict, CaptureRevert{Generation: 1, Expect: 6})
