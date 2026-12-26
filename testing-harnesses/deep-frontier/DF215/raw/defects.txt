@@ -1,95 +1,51 @@
-outside-kept: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238498:2: declared and not used: b
-./zeros3.go:238498:5: declared and not used: k
+Two runs. The first (28 caught) had 12 that did not compile and 5 that survived: bounds-kept, keep-drops-nothing and other-column-place showed gaps in the tests, no-base and
+not-empty-unseen were caught by a second check of the same thing. The second run has those 17 after the tests were made stronger.
 
 neighbour-is-below: caught by TestDF215Elsewhere, TestDF215Exact
-length-not-corrected: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238959:3: declared and not used: n
-
-delete-size-not-corrected: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238915:6: declared and not used: n
-
 reference-kept: caught by TestDF215Elsewhere
-bounds-kept: SURVIVED
-puffin-property-kept: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238550:7: declared and not used: name
-
-statistics-kept: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:239030:10: declared and not used: x
-
 uuid-shared: caught by TestDF215Clone
 log-kept: caught by TestDF215Clone, TestDF215Elsewhere
-write-path-kept: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:239047:8: declared and not used: rest
-
 numbers-as-floats: caught by TestDF215Clean, TestDF215Clone, TestDF215Cut, TestDF215Damaged, TestDF215Elsewhere, TestDF215Exact, TestDF215Verify
 deleted-entries-count: caught by TestDF215Clean, TestDF215Clone, TestDF215Cut, TestDF215Damaged, TestDF215Elsewhere, TestDF215Exact
-union-lost: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:237763:11: declared and not used: choice
-
 count-lost: caught by TestDF215Elsewhere
 digest-of-names: caught by TestDF215Elsewhere, TestDF215Exact
-index-believed: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:239592:3: declared and not used: s
-
 state-believed: caught by TestDF215Damaged
-base-not-read: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:239801:3: declared and not used: sum
-
 any-base: caught by TestDF215Exact
-no-base: SURVIVED
 later-commit-unseen: caught by TestDF215Cut
 scope-not-whole: caught by TestDF215Cut
 not-read-before: caught by TestDF215Damaged
 snapshot-left: caught by TestDF215Exact
 stage-left: caught by TestDF215Exact
-not-empty-unseen: SURVIVED
-keep-drops-nothing: SURVIVED
 refs-stay: caught by TestDF215Clone
-clean-young: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:240161:2: declared and not used: now
-
 clean-hint: caught by TestDF215Clean
 clean-by-old: caught by TestDF215Clean
 newest-by-name: caught by TestDF215Elsewhere, TestDF215Exact
 newest-guesses: caught by TestDF215Newest
 version-4: caught by TestDF215Damaged
 encrypted: caught by TestDF215Damaged
-order-unchecked: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238585:2: declared and not used: last
-
 plain-pages-kept: caught by TestDF215Positions
-data-page-place: DID NOT RUN FAIL	zeros3 [build failed]
-FAIL
-# zeros3 [zeros3.test]
-./zeros3.go:238651:12: declared and not used: first
-
-other-column-place: SURVIVED
 verify-rows: caught by TestDF215Verify
 verify-specs: caught by TestDF215Verify
 verify-totals: caught by TestDF215Verify
 verify-ids: caught by TestDF215Verify
 verify-refs: caught by TestDF215Verify
-28 of 45 caught
+
+outside-kept: caught by TestDF215Elsewhere
+length-not-corrected: caught by TestDF215Elsewhere
+delete-size-not-corrected: caught by TestDF215Elsewhere
+bounds-kept: caught by TestDF215Manifest
+puffin-property-kept: caught by TestDF215Elsewhere
+statistics-kept: caught by TestDF215Elsewhere
+write-path-kept: caught by TestDF215Elsewhere
+union-lost: caught by TestDF215Elsewhere
+index-believed: caught by TestDF215Damaged
+base-not-read: caught by TestDF215Damaged
+no-base: caught by TestDF215Exact
+not-empty-unseen: caught by TestDF215Clone
+keep-drops-nothing: caught by TestDF215Clone
+clean-young: caught by TestDF215Clean
+order-unchecked: caught by TestDF215Positions
+data-page-place: caught by TestDF215Positions
+other-column-place: caught by TestDF215Positions
+
+45 of 45 caught
