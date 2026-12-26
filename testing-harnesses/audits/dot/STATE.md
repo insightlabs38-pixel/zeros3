@@ -4465,3 +4465,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 17:35 UTC: 1857 model metadata research verified34b75fab; 1858 native file anchors source verifiedad3cdc20 and queued behind independent DF211 group. 1859 independent LR46 direct flat table candidate staged/queued, no caching or acceptance claimed. User updated17:33. Count382. Native 1840 race continuing in second group arm; no cumulative.
 
 2026-12-26 17:37 UTC: 1860 MA74 pinned public stories15M F32/Q4_0/Q8_0 exact SHA matched, 144 MB complete corpus, native producer reference prepared; no unconfirmed claims. 1859 and 1858 independently queued. No cumulative work.
+
+2026-12-26 17:40 UTC: 1840 held after normal74.29s exact/mixed low benefit and race timeout15min (producer guard pass, race exit2, no replay), no repeat. Group1644 started exact DF211 shared reference compile at17:38. 1859/1860 sources verified539f7c18. 1861 native MA79 scalar scope reference prepared. Owner still DF211 b1a0a294, count382. No cumulative.

@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeGroupReclaimableReuse1840
+    regression_test.go:111: current=false partial=false constructed=14 decision=&{Kind:codec Members:14 AddedBytes:17034056 CDCBytes:7459616 Against:cdc Saving:-1.2835030650371277 Required:0.001 Admitted:false Abandoned:false}
+    regression_test.go:147: current=false partial=false stock=true trial=0 ns/op=12548099 alloc/op=7041522
+    regression_test.go:147: current=false partial=false stock=false trial=0 ns/op=13213291 alloc/op=6925073
+    regression_test.go:147: current=false partial=false stock=false trial=1 ns/op=69426829 alloc/op=6925074
+    regression_test.go:147: current=false partial=false stock=true trial=1 ns/op=11097579 alloc/op=7041521
+    regression_test.go:147: current=false partial=false stock=true trial=2 ns/op=14250170 alloc/op=7041522
+    regression_test.go:147: current=false partial=false stock=false trial=2 ns/op=15945282 alloc/op=6925074
+    regression_test.go:147: current=false partial=false stock=false trial=3 ns/op=14569100 alloc/op=6925072
+    regression_test.go:147: current=false partial=false stock=true trial=3 ns/op=10955202 alloc/op=7041532
+    regression_test.go:111: current=false partial=true constructed=14 decision=&{Kind:codec Members:14 AddedBytes:17034056 CDCBytes:7459616 Against:cdc Saving:-1.2835030650371277 Required:0.001 Admitted:false Abandoned:false}
+    regression_test.go:147: current=false partial=true stock=true trial=0 ns/op=23696667 alloc/op=7289781
+    regression_test.go:147: current=false partial=true stock=false trial=0 ns/op=20924531 alloc/op=7141445
+    regression_test.go:147: current=false partial=true stock=false trial=1 ns/op=32072161 alloc/op=7164032
+    regression_test.go:147: current=false partial=true stock=true trial=1 ns/op=18647399 alloc/op=7267253
+    regression_test.go:147: current=false partial=true stock=true trial=2 ns/op=22690247 alloc/op=7289824
+    regression_test.go:147: current=false partial=true stock=false trial=2 ns/op=66631598 alloc/op=7209110
+    regression_test.go:147: current=false partial=true stock=false trial=3 ns/op=21809388 alloc/op=7186519
+    regression_test.go:147: current=false partial=true stock=true trial=3 ns/op=16630629 alloc/op=7289762
+    regression_test.go:111: current=true partial=false constructed=14 decision=&{Kind:codec Members:14 AddedBytes:56713395 CDCBytes:7459616 Against:cdc Saving:-6.6027231160424344 Required:0.001 Admitted:false Abandoned:false}
+    regression_test.go:147: current=true partial=false stock=true trial=0 ns/op=21194696 alloc/op=7041521
+    regression_test.go:147: current=true partial=false stock=false trial=0 ns/op=19048401 alloc/op=6925074
+    regression_test.go:147: current=true partial=false stock=false trial=1 ns/op=25428332 alloc/op=6925074
+    regression_test.go:147: current=true partial=false stock=true trial=1 ns/op=18391298 alloc/op=7041522
+    regression_test.go:147: current=true partial=false stock=true trial=2 ns/op=19029254 alloc/op=7041521
+    regression_test.go:147: current=true partial=false stock=false trial=2 ns/op=16571656 alloc/op=6925073
+    regression_test.go:147: current=true partial=false stock=false trial=3 ns/op=14239224 alloc/op=6925073
+    regression_test.go:147: current=true partial=false stock=true trial=3 ns/op=14104838 alloc/op=7041522
+    regression_test.go:111: current=true partial=true constructed=14 decision=&{Kind:codec Members:14 AddedBytes:56713395 CDCBytes:7459616 Against:cdc Saving:-6.6027231160424344 Required:0.001 Admitted:false Abandoned:false}
+    regression_test.go:147: current=true partial=true stock=true trial=0 ns/op=13011188 alloc/op=7222134
+    regression_test.go:147: current=true partial=true stock=false trial=0 ns/op=16706234 alloc/op=7186480
+    regression_test.go:147: current=true partial=true stock=false trial=1 ns/op=16432641 alloc/op=7186501
+    regression_test.go:147: current=true partial=true stock=true trial=1 ns/op=13452729 alloc/op=7267191
+    regression_test.go:147: current=true partial=true stock=true trial=2 ns/op=44069641 alloc/op=7244806
+    regression_test.go:147: current=true partial=true stock=false trial=2 ns/op=16703933 alloc/op=7163973
+    regression_test.go:147: current=true partial=true stock=false trial=3 ns/op=20814526 alloc/op=7209029
+    regression_test.go:147: current=true partial=true stock=true trial=3 ns/op=19408348 alloc/op=7267253
+--- PASS: TestBacklogNativeGroupReclaimableReuse1840 (74.29s)
+PASS
