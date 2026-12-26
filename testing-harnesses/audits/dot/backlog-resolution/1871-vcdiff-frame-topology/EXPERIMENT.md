@@ -1,0 +1,5 @@
+# VCDIFF framing 1871: exact production output-buffer topology
+
+Supplemental performance research only on exact correctness-qualified but held1854 (final40e78929160bb40b8da5007747357360818d8a5e, SHA4f7f5e3352127811b76735ec2dd3052f5de0cdc6dda09707b5a3caddced2fcd8). Unconditional direct append continues significant raw gzip normal and race regression despite removing Grow. Earlier 1854 concatenated all frames in a destination; actual patchMaker.run resets buf[:0] each frame and writes it immediately. No unconditional admission.
+
+Reuse the four existing actual source/target native plans, raw and packed exact producer decisions. Compare stock, held direct, reference direct only >=8KiB aggregate resident compressed bytes per frame (raw unchanged). Actual per-frame buffer lifetime, one fresh patch versus a warmed retained frame buffer, hash all output in order, same begun flags and exact complete apply. Six rotated pairs, process CPU/wall/alloc, frame section geometry. No code changes or general performance claim; only if the selective arm survives all actual controls consider an independent original DF211 candidate.
