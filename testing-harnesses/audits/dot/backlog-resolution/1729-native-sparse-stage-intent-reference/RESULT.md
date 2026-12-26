@@ -1,0 +1,3 @@
+# Sparse portable object-stage intent reference
+
+Exact DF207 native 8192-object catalog, 8 writes+8 deletions, partial/whole. Native manifest-only comparison produced exactly the same canonical semantic digest as complete base/body oracle for each mode, with actual native StageCheck and deep separate. Partial full-body median195.4ms/328.7MB allocation versus manifest-only0.159ms/63.8KB (range0.123–0.619ms). Whole full-body median174.8ms/346.6MB versus manifest-only38.9ms/29.55MB, cold/warm variation. These compare to the deliberately expensive full-body semantic oracle, not native StageCheck overhead; no body availability claim from manifest-only digest. Strong evidence for a separate sparse portable stage receipt, native candidate1736.

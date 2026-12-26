@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeSparseStageIntent1729
+    regression_test.go:299: stage1729 whole=false mode=full-body sample=0 elapsed_ns=195437130 alloc=328722656 mallocs=324204 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=false mode=full-body sample=1 elapsed_ns=1004776925 alloc=329854208 mallocs=308978 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=false mode=full-body sample=2 elapsed_ns=170453200 alloc=324671704 mallocs=293956 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=false mode=manifest-only sample=0 elapsed_ns=619055 alloc=64584 mallocs=543 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=false mode=manifest-only sample=1 elapsed_ns=159361 alloc=39872 mallocs=297 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=false mode=manifest-only sample=2 elapsed_ns=123016 alloc=63840 mallocs=331 digest=2061a5a1ed21162fbae840b35b0715c1391f41e448e52539e7c3941a554cb625
+    regression_test.go:299: stage1729 whole=true mode=full-body sample=0 elapsed_ns=194544482 alloc=348095896 mallocs=287748 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+    regression_test.go:299: stage1729 whole=true mode=full-body sample=1 elapsed_ns=174787772 alloc=346586904 mallocs=285961 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+    regression_test.go:299: stage1729 whole=true mode=full-body sample=2 elapsed_ns=162635923 alloc=345910512 mallocs=285687 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+    regression_test.go:299: stage1729 whole=true mode=manifest-only sample=0 elapsed_ns=49671462 alloc=39142136 mallocs=164220 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+    regression_test.go:299: stage1729 whole=true mode=manifest-only sample=1 elapsed_ns=21342515 alloc=12753944 mallocs=82187 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+    regression_test.go:299: stage1729 whole=true mode=manifest-only sample=2 elapsed_ns=38920346 alloc=29546896 mallocs=82231 digest=7d0050b7f9527dd63ea1ffcfef88beae4a30148d56629ba46c56e6f759aca4ae
+--- PASS: TestBacklogNativeSparseStageIntent1729 (2.36s)
+PASS
