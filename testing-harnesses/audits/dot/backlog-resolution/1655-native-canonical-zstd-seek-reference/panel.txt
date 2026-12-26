@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeCanonicalSeek1655
+=== RUN   TestBacklogNativeCanonicalSeek1655/source-tar
+    regression_test.go:93: seek1655 family=source-tar explicit=false root_wire=115 build_proof_ns=2800936652
+    regression_test.go:81: seek1655 family=source-tar explicit=true not admitted: representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=0 trial=0 raw_ns=143076 rep_ns=6697789 raw_alloc=7248 rep_alloc=15083368 component_bytes=38741 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=0 trial=1 raw_ns=96185 rep_ns=13507934 raw_alloc=6808 rep_alloc=15082848 component_bytes=38741 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=0 trial=2 raw_ns=194704 rep_ns=7751956 raw_alloc=7256 rep_alloc=15082832 component_bytes=38741 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=667791 trial=0 raw_ns=71188 rep_ns=40750879 raw_alloc=6808 rep_alloc=35696624 component_bytes=74272 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=667791 trial=1 raw_ns=77928 rep_ns=43420791 raw_alloc=6808 rep_alloc=35696624 component_bytes=74272 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=667791 trial=2 raw_ns=80061 rep_ns=37567431 raw_alloc=6808 rep_alloc=35696360 component_bytes=74272 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=1335583 trial=0 raw_ns=281155 rep_ns=41661724 raw_alloc=7256 rep_alloc=35371816 component_bytes=40843 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=1335583 trial=1 raw_ns=137828 rep_ns=34226867 raw_alloc=6808 rep_alloc=35371552 component_bytes=40843 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=1335583 trial=2 raw_ns=163867 rep_ns=36411025 raw_alloc=6808 rep_alloc=35371552 component_bytes=40843 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=2667071 trial=0 raw_ns=95073 rep_ns=19018434 raw_alloc=7256 rep_alloc=24298424 component_bytes=34237 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=2667071 trial=1 raw_ns=79891 rep_ns=14363360 raw_alloc=6808 rep_alloc=24298160 component_bytes=34237 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=false off=2667071 trial=2 raw_ns=61283 rep_ns=17075371 raw_alloc=6808 rep_alloc=24298424 component_bytes=34237 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=0 trial=0 raw_ns=311921 rep_ns=8685286 raw_alloc=6808 rep_alloc=15083904 component_bytes=38741 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=0 trial=1 raw_ns=618945 rep_ns=563559971 raw_alloc=6808 rep_alloc=14160504 component_bytes=27051 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=0 trial=2 raw_ns=3664233 rep_ns=48596217 raw_alloc=7256 rep_alloc=14160784 component_bytes=27051 plain_requested=262144 restarts=1 units=1 out_bytes=45560
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=667791 trial=0 raw_ns=333694 rep_ns=99823224 raw_alloc=6808 rep_alloc=34774296 component_bytes=62582 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=667791 trial=1 raw_ns=183467 rep_ns=45006694 raw_alloc=7256 rep_alloc=34774032 component_bytes=62582 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=667791 trial=2 raw_ns=182295 rep_ns=44159016 raw_alloc=6808 rep_alloc=34774296 component_bytes=62582 plain_requested=2142142 restarts=1 units=2 out_bytes=79548
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=1335583 trial=0 raw_ns=138850 rep_ns=32259746 raw_alloc=6808 rep_alloc=34449488 component_bytes=29153 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=1335583 trial=1 raw_ns=1327725 rep_ns=32752880 raw_alloc=7256 rep_alloc=34449224 component_bytes=29153 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=1335583 trial=2 raw_ns=154804 rep_ns=35650236 raw_alloc=6808 rep_alloc=34449488 component_bytes=29153 plain_requested=2220246 restarts=1 units=1 out_bytes=38931
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=2667071 trial=0 raw_ns=78769 rep_ns=13657565 raw_alloc=6808 rep_alloc=23375816 component_bytes=22547 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=2667071 trial=1 raw_ns=73291 rep_ns=15129447 raw_alloc=6808 rep_alloc=23375816 component_bytes=22547 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+    regression_test.go:179: seek1655 family=source-tar explicit=false warm=true off=2667071 trial=2 raw_ns=81773 rep_ns=15525325 raw_alloc=6808 rep_alloc=23376264 component_bytes=22547 plain_requested=894158 restarts=1 units=1 out_bytes=30747
+--- PASS: TestBacklogNativeCanonicalSeek1655 (5.08s)
+    --- PASS: TestBacklogNativeCanonicalSeek1655/source-tar (4.95s)
+PASS

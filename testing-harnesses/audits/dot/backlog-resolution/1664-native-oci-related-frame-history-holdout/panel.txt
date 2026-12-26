@@ -1,0 +1,24 @@
+=== RUN   TestBacklogOCIFrameHistory1664
+    regression_test.go:96: history1664 mode=stock variant=base chunks=4 new_chunks=4 new_logical_bytes=276144 raw=276144 cut_ns=838246
+    regression_test.go:96: history1664 mode=stock variant=variant chunks=4 new_chunks=3 new_logical_bytes=209046 raw=273875 cut_ns=1566621
+    regression_test.go:96: history1664 mode=stock variant=changed chunks=5 new_chunks=3 new_logical_bytes=158906 raw=272409 cut_ns=448026
+    regression_test.go:132: history1664 mode=stock original=af237138c23598dc5a35ec2314f8858288f024040ceaacc82f883223b76ff911 tar=7eaa3779d8e79f19b543e7776f2816346b4ebc60e4b2ea08c7d7bf5c796601a3
+    regression_test.go:132: history1664 mode=stock original=214e31affc6657815ebff1310745666b4dcaef742c5716dfd40ca1a22b583688 tar=5ef9a6a68128d84a97a776fd2b0a7adc554e2236271a8c19d291aa7c2fe28e08
+    regression_test.go:132: history1664 mode=stock original=1a15aceea254963d010999ed1e95a550d345abf3605e68f3ffbfd77ad2b0e6f2 tar=7d4d7d7d4889241746227771e8092944a3eece4610854d3363484d0203c70ad5
+    regression_test.go:145: history1664 mode=stock unique_chunks=10 logical=644096 settled_alloc=303104
+    regression_test.go:96: history1664 mode=greedy variant=base chunks=21 new_chunks=21 new_logical_bytes=276144 raw=276144 cut_ns=3039830
+    regression_test.go:96: history1664 mode=greedy variant=variant chunks=21 new_chunks=7 new_logical_bytes=76531 raw=273875 cut_ns=537352
+    regression_test.go:96: history1664 mode=greedy variant=changed chunks=21 new_chunks=6 new_logical_bytes=60536 raw=272409 cut_ns=865737
+    regression_test.go:132: history1664 mode=greedy original=af237138c23598dc5a35ec2314f8858288f024040ceaacc82f883223b76ff911 tar=7eaa3779d8e79f19b543e7776f2816346b4ebc60e4b2ea08c7d7bf5c796601a3
+    regression_test.go:132: history1664 mode=greedy original=214e31affc6657815ebff1310745666b4dcaef742c5716dfd40ca1a22b583688 tar=5ef9a6a68128d84a97a776fd2b0a7adc554e2236271a8c19d291aa7c2fe28e08
+    regression_test.go:132: history1664 mode=greedy original=1a15aceea254963d010999ed1e95a550d345abf3605e68f3ffbfd77ad2b0e6f2 tar=7d4d7d7d4889241746227771e8092944a3eece4610854d3363484d0203c70ad5
+    regression_test.go:145: history1664 mode=greedy unique_chunks=34 logical=413211 settled_alloc=315392
+    regression_test.go:96: history1664 mode=stable variant=base chunks=30 new_chunks=30 new_logical_bytes=276144 raw=276144 cut_ns=3378221
+    regression_test.go:96: history1664 mode=stable variant=variant chunks=29 new_chunks=7 new_logical_bytes=65946 raw=273875 cut_ns=1809578
+    regression_test.go:96: history1664 mode=stable variant=changed chunks=28 new_chunks=8 new_logical_bytes=62673 raw=272409 cut_ns=1689782
+    regression_test.go:132: history1664 mode=stable original=1a15aceea254963d010999ed1e95a550d345abf3605e68f3ffbfd77ad2b0e6f2 tar=7d4d7d7d4889241746227771e8092944a3eece4610854d3363484d0203c70ad5
+    regression_test.go:132: history1664 mode=stable original=af237138c23598dc5a35ec2314f8858288f024040ceaacc82f883223b76ff911 tar=7eaa3779d8e79f19b543e7776f2816346b4ebc60e4b2ea08c7d7bf5c796601a3
+    regression_test.go:132: history1664 mode=stable original=214e31affc6657815ebff1310745666b4dcaef742c5716dfd40ca1a22b583688 tar=5ef9a6a68128d84a97a776fd2b0a7adc554e2236271a8c19d291aa7c2fe28e08
+    regression_test.go:145: history1664 mode=stable unique_chunks=45 logical=404763 settled_alloc=315392
+--- PASS: TestBacklogOCIFrameHistory1664 (1.66s)
+PASS
