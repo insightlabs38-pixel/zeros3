@@ -11,6 +11,13 @@ case ${1:-cache} in
    map=-145,21
    region='/^func authLongIdle(/,/^func (x \*authLong) readAt(/p; /^func (x \*authLong) produce(/,/^func (s \*Store) authOpenReader(/p; /^func (s \*Store) authOpenServedFor(/,/^}/p; /^\s*\"weak\"/p'
    ;;
+ extents)
+   patches=(0003-long-trial 0012-interior 0015-edges 0026-extents)
+   testfile=zeros3_astra_inherit_test.go
+   rev=3ac0c7039ea26c86414dc9ec2d178d05bd3d3d12
+   map=-146,21
+   region='/^const servedPart =/,/^type authLong struct {/p; /^.*output \*servedOutput$/p; /^\s*var collect bool$/,/^\s*ei := u.ext /p; /r.x.output|rd.x.output/p; /^type winCache struct {/,/^}/p; /^func winShardOf(/,/^func (c \*winCache) shard(/p; /^type spanCursor struct {/,/^\/\/ An opt-in authority representation/p'
+   ;;
  directory)
    patches=(0024-directory)
    testfile=zeros3_astra_attach_test.go
@@ -135,6 +142,7 @@ for patch in "${patches[@]}"; do
   omit=$map
   case "$patch" in
     0001-*|0002-*) omit=-131,35 ;;
+    0015-*) omit=-153,14 ;;
     0012-*) omit=-145,22 ;;
     0022-*) omit=-146,21 ;;
     0020-*) omit=-146,21 ;;
@@ -144,7 +152,15 @@ for patch in "${patches[@]}"; do
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
   if [[ "$patch" == 0010-scratch-lifetime ]]; then omit=-95,70; fi
   awk -v map="$omit" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
-  git apply --cached body.patch
+  if [[ $patch == 0026-extents ]];then
+    # The original reader does not have the optional scratch bank.
+    # Remove only its struct field and adapt the two context lines.
+    sed -e '/^[-+]\s*pool\s*\*authScratch /d' -e '/^ \s*pool := r.x.pool$/d' \
+        -e 's/top: body, pool: authLongBufs.acquire()/top: body/' body.patch > inherit.patch
+    git apply --cached --recount inherit.patch
+  else
+    git apply --cached body.patch
+  fi
 done
 if [[ ${1:-cache} == directory ]];then
  git checkout-index -- zeros3.go
@@ -153,6 +169,7 @@ if [[ ${1:-cache} == directory ]];then
  git add -- zeros3.go
 fi
 tests=("$testfile")
+if [[ ${1:-cache} == extents ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go zeros3_astra_edge_test.go); fi
 if [[ ${1:-cache} == routed ]]; then tests+=(zeros3_astra_buffers_test.go); fi
 if [[ ${1:-cache} == flights ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go zeros3_astra_budget_test.go); fi
 if [[ ${1:-cache} == credit ]]; then tests+=(zeros3_astra_buffers_test.go); fi
