@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeViewStateIdentity1783
+=== RUN   TestBacklogNativeViewStateIdentity1783/512
+    regression_test.go:68: viewState1783 n=512 catalog ns=321736 alloc=167176
+    regression_test.go:68: viewState1783 n=512 legacy ns=991878 alloc=405816
+    regression_test.go:68: viewState1783 n=512 fresh-unrelated ns=321235 alloc=167544
+    regression_test.go:68: viewState1783 n=512 same-body-metadata ns=510751 alloc=167128
+    regression_test.go:68: viewState1783 n=512 old-pinned ns=619015 alloc=167128
+    regression_test.go:68: viewState1783 n=512 typed-note ns=441878 alloc=168304
+=== RUN   TestBacklogNativeViewStateIdentity1783/4096
+    regression_test.go:68: viewState1783 n=4096 catalog ns=3807210 alloc=1199736
+    regression_test.go:68: viewState1783 n=4096 legacy ns=6249309 alloc=3019016
+    regression_test.go:68: viewState1783 n=4096 fresh-unrelated ns=2040031 alloc=1199320
+    regression_test.go:68: viewState1783 n=4096 same-body-metadata ns=2187094 alloc=1199320
+    regression_test.go:68: viewState1783 n=4096 old-pinned ns=2468268 alloc=1199736
+    regression_test.go:68: viewState1783 n=4096 typed-note ns=2396560 alloc=1199696
+--- PASS: TestBacklogNativeViewStateIdentity1783 (0.40s)
+    --- PASS: TestBacklogNativeViewStateIdentity1783/512 (0.08s)
+    --- PASS: TestBacklogNativeViewStateIdentity1783/4096 (0.30s)
+=== RUN   TestBacklogNativeViewStateService1802
+    regression_test.go:257: actual signed owner view state, distinct owner refusal, ordinary renewal unchanged, strict query, native CLI and ended lease
+--- PASS: TestBacklogNativeViewStateService1802 (0.03s)
+PASS
