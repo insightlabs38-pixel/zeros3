@@ -209,6 +209,20 @@
   "s": 0,
   "rss_mib": 23
  },
+ "FuzzDF208Root": {
+  "s": 0,
+  "rss_mib": 24
+ },
+ "FuzzDF209Stream": {
+  "s": 0.09,
+  "cpu": 0.02,
+  "rss_mib": 26
+ },
+ "FuzzDF210Patch": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 25
+ },
  "FuzzDF21LocatorRun": {
   "s": 0.01,
   "cpu": 0.01,
@@ -7239,6 +7253,151 @@
   "cpu": 0.06,
   "rss_mib": 36
  },
+ "TestDF208Cases": {
+  "s": 0.33,
+  "cpu": 0.22,
+  "rss_mib": 36
+ },
+ "TestDF208Commands": {
+  "s": 0.09,
+  "cpu": 0.03,
+  "rss_mib": 30
+ },
+ "TestDF208Crash": {
+  "s": 0.24,
+  "cpu": 0.13,
+  "rss_mib": 44
+ },
+ "TestDF208Lineage": {
+  "s": 0.12,
+  "cpu": 0.05,
+  "rss_mib": 32
+ },
+ "TestDF208Marks": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 34
+ },
+ "TestDF208Model": {
+  "s": 2.82,
+  "cpu": 1.94,
+  "rss_mib": 98
+ },
+ "TestDF208OldForks": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 27
+ },
+ "TestDF208OtherStore": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 34
+ },
+ "TestDF208Reused": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 27
+ },
+ "TestDF208Roots": {
+  "s": 0.46,
+  "cpu": 0.23,
+  "rss_mib": 32
+ },
+ "TestDF208Together": {
+  "s": 0.27,
+  "cpu": 0.22,
+  "rss_mib": 39
+ },
+ "TestDF208Track": {
+  "s": 2.03,
+  "cpu": 2.11,
+  "rss_mib": 145
+ },
+ "TestDF208Transaction": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 29
+ },
+ "TestDF209BaseGone": {
+  "s": 0.38,
+  "cpu": 0.19,
+  "rss_mib": 61
+ },
+ "TestDF209Changes": {
+  "s": 0.55,
+  "cpu": 0.51,
+  "rss_mib": 197
+ },
+ "TestDF209ChangesOfOwners": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 29
+ },
+ "TestDF209Checkout": {
+  "s": 4.38,
+  "cpu": 1.07,
+  "rss_mib": 470
+ },
+ "TestDF209Collected": {
+  "s": 0.41,
+  "cpu": 0.3,
+  "rss_mib": 79
+ },
+ "TestDF209Commands": {
+  "s": 0.1,
+  "cpu": 0.04,
+  "rss_mib": 39
+ },
+ "TestDF209Cuts": {
+  "s": 9.61,
+  "cpu": 4.43,
+  "rss_mib": 183
+ },
+ "TestDF209Damage": {
+  "s": 0.1,
+  "cpu": 0.05,
+  "rss_mib": 42
+ },
+ "TestDF209Holes": {
+  "s": 0.87,
+  "cpu": 0.85,
+  "rss_mib": 436
+ },
+ "TestDF209Lies": {
+  "s": 0.84,
+  "cpu": 0.49,
+  "rss_mib": 94
+ },
+ "TestDF209Moved": {
+  "s": 0.53,
+  "cpu": 0.43,
+  "rss_mib": 105
+ },
+ "TestDF209NBD": {
+  "s": 0.2,
+  "cpu": 0.21,
+  "rss_mib": 145
+ },
+ "TestDF209Refused": {
+  "s": 0.55,
+  "cpu": 0.2,
+  "rss_mib": 67
+ },
+ "TestDF209Stamp": {
+  "s": 0.52,
+  "cpu": 0.02,
+  "rss_mib": 24
+ },
+ "TestDF209StreamEnds": {
+  "s": 0.13,
+  "cpu": 0.21,
+  "rss_mib": 44
+ },
+ "TestDF209Streams": {
+  "s": 0.53,
+  "cpu": 0.4,
+  "rss_mib": 157
+ },
  "TestDF20DiskFull": {
   "s": 0,
   "rss_mib": 188,
@@ -7276,6 +7435,106 @@
   "cpu": 0.19,
   "rss_mib": 188,
   "disk_mib": 14
+ },
+ "TestDF210Exact": {
+  "s": 2.27,
+  "cpu": 2.2,
+  "rss_mib": 131
+ },
+ "TestDF210Files": {
+  "s": 0.7,
+  "cpu": 0.81,
+  "rss_mib": 282
+ },
+ "TestDF210InPlace": {
+  "s": 1.14,
+  "cpu": 1.14,
+  "rss_mib": 309
+ },
+ "TestDF210NotInPlace": {
+  "s": 0.22,
+  "cpu": 0.2,
+  "rss_mib": 93
+ },
+ "TestDF210Optimized": {
+  "s": 3.25,
+  "cpu": 3.58,
+  "rss_mib": 253
+ },
+ "TestDF210Owner": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 34
+ },
+ "TestDF210Receipt": {
+  "s": 0.02,
+  "cpu": 0.03,
+  "rss_mib": 32
+ },
+ "TestDF210Refusals": {
+  "s": 1.04,
+  "cpu": 1.04,
+  "rss_mib": 82
+ },
+ "TestDF210Rows": {
+  "s": 8.03,
+  "cpu": 8.75,
+  "rss_mib": 318
+ },
+ "TestDF210Sparse": {
+  "s": 0.7,
+  "cpu": 0.68,
+  "rss_mib": 497
+ },
+ "TestDF210Surfaces": {
+  "s": 3.93,
+  "cpu": 3.77,
+  "rss_mib": 364
+ },
+ "TestDF210Xdelta": {
+  "s": 1.3,
+  "cpu": 1.22,
+  "rss_mib": 48
+ },
+ "TestDF211Base": {
+  "s": 0.23,
+  "cpu": 0.16,
+  "rss_mib": 50
+ },
+ "TestDF211Crash": {
+  "s": 6.43,
+  "cpu": 5.56,
+  "rss_mib": 182
+ },
+ "TestDF211GroupMerge": {
+  "s": 0.83,
+  "cpu": 0.52,
+  "rss_mib": 216
+ },
+ "TestDF211Lifecycle": {
+  "s": 0.77,
+  "cpu": 0.62,
+  "rss_mib": 265
+ },
+ "TestDF211MergeModel": {
+  "s": 1.38,
+  "cpu": 0.76,
+  "rss_mib": 47
+ },
+ "TestDF211Race": {
+  "s": 0.58,
+  "cpu": 0.42,
+  "rss_mib": 85
+ },
+ "TestDF211Refused": {
+  "s": 2.48,
+  "cpu": 2.07,
+  "rss_mib": 137
+ },
+ "TestDF211Server": {
+  "s": 0.91,
+  "cpu": 1.16,
+  "rss_mib": 166
  },
  "TestDF21ConsolidateSmallPacks": {
   "s": 0,
