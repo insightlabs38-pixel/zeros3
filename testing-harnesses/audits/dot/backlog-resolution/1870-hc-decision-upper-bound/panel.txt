@@ -1,0 +1,369 @@
+=== RUN   TestBacklogNativeHCDecisionBound1870
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-3
+    regression_test.go:151: case=source level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=0 wall=1.704675ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=0 wall=2.246723ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=1 wall=2.37049ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=1 wall=2.612626ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=2 wall=4.165272ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=2 wall=4.882234ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-8
+    regression_test.go:151: case=source level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=0 wall=2.589691ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=0 wall=2.664344ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=1 wall=4.114805ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=1 wall=6.300707ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=2 wall=6.343346ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=2 wall=3.304952ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-9
+    regression_test.go:151: case=source level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=0 wall=2.940296ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=0 wall=2.480156ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=1 wall=2.674439ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=1 wall=2.299173ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=2 wall=2.245241ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=2 wall=3.538731ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-10
+    regression_test.go:151: case=source level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=0 wall=9.151777ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=0 wall=3.579897ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=1 wall=3.648871ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=1 wall=4.081259ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=2 wall=3.830585ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=2 wall=6.930512ms alloc=1142792
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-11
+    regression_test.go:151: case=source level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=0 wall=5.656784ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=0 wall=4.797356ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=1 wall=4.905794ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=1 wall=6.788418ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=2 wall=5.977588ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=2 wall=4.683644ms alloc=1142792
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-12
+    regression_test.go:151: case=source level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=0 wall=5.485875ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=0 wall=6.273495ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=1 wall=4.786068ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=1 wall=5.388959ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=2 wall=7.873572ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=2 wall=9.548701ms alloc=1363976
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-3
+    regression_test.go:151: case=tar level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=0 wall=1.18507ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=0 wall=1.242888ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=1 wall=997.046µs alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=1 wall=1.027662ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=2 wall=1.324676ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=2 wall=1.140874ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-8
+    regression_test.go:151: case=tar level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=0 wall=5.048635ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=0 wall=2.864116ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=1 wall=2.573497ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=1 wall=2.751616ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=2 wall=3.177319ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=2 wall=3.495299ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-9
+    regression_test.go:151: case=tar level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=0 wall=3.232593ms alloc=831608
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=0 wall=4.171921ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=1 wall=4.467047ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=1 wall=2.355989ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=2 wall=3.453626ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=2 wall=3.252131ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-10
+    regression_test.go:151: case=tar level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=0 wall=5.666348ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=0 wall=2.822563ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=1 wall=3.732548ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=1 wall=3.838818ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=2 wall=5.117319ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=2 wall=4.828302ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-11
+    regression_test.go:151: case=tar level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=0 wall=4.991299ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=0 wall=5.105802ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=1 wall=5.42591ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=1 wall=4.241737ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=2 wall=4.331431ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=2 wall=12.200697ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-12
+    regression_test.go:151: case=tar level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=0 wall=4.515821ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=0 wall=3.885238ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=1 wall=4.424894ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=1 wall=3.875032ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=2 wall=4.280265ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=2 wall=5.099667ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-3
+    regression_test.go:151: case=gzip level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=0 wall=1.770203ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=0 wall=1.90696ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=1 wall=1.919699ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=1 wall=1.807771ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=2 wall=2.190499ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=2 wall=1.916645ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-8
+    regression_test.go:151: case=gzip level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=0 wall=1.839168ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=0 wall=2.505895ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=1 wall=1.829774ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=1 wall=1.667268ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=2 wall=1.901642ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=2 wall=2.304331ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-9
+    regression_test.go:151: case=gzip level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=0 wall=1.832317ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=0 wall=1.72784ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=1 wall=1.803624ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=1 wall=1.671755ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=2 wall=1.882363ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=2 wall=1.7476ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-10
+    regression_test.go:151: case=gzip level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=0 wall=1.805978ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=0 wall=2.140599ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=1 wall=1.994172ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=1 wall=1.918688ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=2 wall=2.570382ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=2 wall=1.843565ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-11
+    regression_test.go:151: case=gzip level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=0 wall=2.136192ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=0 wall=1.979405ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=1 wall=2.26445ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=1 wall=2.214835ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=2 wall=1.882023ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=2 wall=1.878107ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-12
+    regression_test.go:151: case=gzip level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=0 wall=1.722722ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=0 wall=2.059981ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=1 wall=1.756102ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=1 wall=1.882934ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=2 wall=1.788582ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=2 wall=1.736113ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-3
+    regression_test.go:151: case=repetitive level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=0 wall=90.647µs alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=0 wall=91.679µs alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=1 wall=78.018µs alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=1 wall=84.948µs alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=2 wall=78.689µs alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=2 wall=83.987µs alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-8
+    regression_test.go:151: case=repetitive level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=0 wall=166.432µs alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=0 wall=95.815µs alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=1 wall=87.131µs alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=1 wall=90.737µs alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=2 wall=88.354µs alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=2 wall=100.943µs alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-9
+    regression_test.go:151: case=repetitive level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=0 wall=87.402µs alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=0 wall=208.69µs alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=1 wall=479.284µs alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=1 wall=88.965µs alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=2 wall=104.257µs alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=2 wall=88.383µs alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-10
+    regression_test.go:151: case=repetitive level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=0 wall=121.383µs alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=0 wall=292.027µs alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=1 wall=225.971µs alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=1 wall=145.299µs alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=2 wall=249.988µs alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=2 wall=152.33µs alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-11
+    regression_test.go:151: case=repetitive level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=0 wall=137.388µs alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=0 wall=127.242µs alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=1 wall=208.124µs alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=1 wall=161.734µs alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=2 wall=165.771µs alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=2 wall=1.906489ms alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-12
+    regression_test.go:151: case=repetitive level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=0 wall=283.608µs alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=0 wall=273.143µs alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=1 wall=293.323µs alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=1 wall=271µs alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=2 wall=499.985µs alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=2 wall=180.383µs alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-3
+    regression_test.go:151: case=tailfull level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=0 wall=714.089µs alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=0 wall=1.19181ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=1 wall=1.915523ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=1 wall=632.666µs alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=2 wall=766.608µs alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=2 wall=1.091238ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-8
+    regression_test.go:151: case=tailfull level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=0 wall=985.058µs alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=0 wall=2.945369ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=1 wall=1.29746ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=1 wall=3.426586ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=2 wall=1.262046ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=2 wall=1.378692ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-9
+    regression_test.go:151: case=tailfull level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=0 wall=910.606µs alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=0 wall=1.058749ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=1 wall=912.949µs alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=1 wall=1.044588ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=2 wall=3.556301ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=2 wall=1.222776ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-10
+    regression_test.go:151: case=tailfull level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=0 wall=2.316048ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=0 wall=1.697614ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=1 wall=1.620838ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=1 wall=1.599355ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=2 wall=1.427847ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=2 wall=1.506986ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-11
+    regression_test.go:151: case=tailfull level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=0 wall=1.449089ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=0 wall=1.685185ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=1 wall=1.587909ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=1 wall=1.471102ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=2 wall=1.406725ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=2 wall=1.366594ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-12
+    regression_test.go:151: case=tailfull level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=0 wall=2.204185ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=0 wall=4.720745ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=1 wall=2.101855ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=1 wall=2.864336ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=2 wall=2.685266ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=2 wall=3.03217ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-3
+    regression_test.go:151: case=linked level=3 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=0 wall=5.74067ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=0 wall=4.808698ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=1 wall=8.166495ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=1 wall=4.9196ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=2 wall=4.93851ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=2 wall=4.494419ms alloc=2207864
+    regression_test.go:151: case=linked level=3 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=0 wall=8.560714ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=0 wall=5.200385ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=1 wall=4.961394ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=1 wall=5.615135ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=2 wall=4.108365ms alloc=2207864
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=2 wall=8.184267ms alloc=2207864
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-8
+    regression_test.go:151: case=linked level=8 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=0 wall=15.545478ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=0 wall=9.402972ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=1 wall=10.493635ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=1 wall=9.807783ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=2 wall=11.255139ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=2 wall=8.874273ms alloc=2207864
+    regression_test.go:151: case=linked level=8 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=0 wall=7.961704ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=0 wall=8.98391ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=1 wall=14.200182ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=1 wall=13.229921ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=2 wall=10.145765ms alloc=2207864
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=2 wall=9.390389ms alloc=2207864
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-9
+    regression_test.go:151: case=linked level=9 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=0 wall=287.972143ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=0 wall=79.169385ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=1 wall=99.641941ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=1 wall=40.416875ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=2 wall=38.347999ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=2 wall=16.619371ms alloc=2207864
+    regression_test.go:151: case=linked level=9 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=0 wall=10.543454ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=0 wall=10.234147ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=1 wall=17.689444ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=1 wall=17.567072ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=2 wall=10.071062ms alloc=2207864
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=2 wall=10.071527ms alloc=2207864
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-10
+    regression_test.go:151: case=linked level=10 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=0 wall=12.440749ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=0 wall=12.672861ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=1 wall=15.89086ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=1 wall=13.920064ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=2 wall=16.338614ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=2 wall=20.114244ms alloc=2625656
+    regression_test.go:151: case=linked level=10 ext=true blocks=3 exact_external=1 lib=11000
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=0 wall=17.284457ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=0 wall=15.32088ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=1 wall=13.302ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=1 wall=22.288053ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=2 wall=14.452178ms alloc=2625656
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=2 wall=26.627362ms alloc=2625656
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-11
+    regression_test.go:151: case=linked level=11 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=0 wall=16.955965ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=0 wall=17.611605ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=1 wall=19.802454ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=1 wall=16.921792ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=2 wall=17.353932ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=2 wall=17.036121ms alloc=2625656
+    regression_test.go:151: case=linked level=11 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=0 wall=18.353726ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=0 wall=20.330896ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=1 wall=21.079418ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=1 wall=56.425142ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=2 wall=17.320251ms alloc=2625656
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=2 wall=15.348341ms alloc=2625656
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-12
+    regression_test.go:151: case=linked level=12 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=0 wall=20.216955ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=0 wall=23.664112ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=1 wall=23.215944ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=1 wall=23.435516ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=2 wall=17.818883ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=2 wall=18.087139ms alloc=2625656
+    regression_test.go:151: case=linked level=12 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=0 wall=19.902922ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=0 wall=24.200401ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=1 wall=29.318833ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=1 wall=27.782351ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=2 wall=19.64013ms alloc=2625656
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=2 wall=17.996621ms alloc=2625656
+--- PASS: TestBacklogNativeHCDecisionBound1870 (3.69s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-3 (0.03s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-8 (0.04s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-9 (0.04s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-10 (0.06s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-11 (0.06s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-12 (0.08s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-3 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-8 (0.04s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-9 (0.04s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-10 (0.05s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-11 (0.06s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-12 (0.05s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-3 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-8 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-9 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-10 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-11 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-12 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-3 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-8 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-9 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-10 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-11 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-12 (0.00s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-3 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-8 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-9 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-10 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-11 (0.02s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-12 (0.03s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-3 (0.13s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-8 (0.23s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-9 (1.23s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-10 (0.34s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-11 (0.45s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-12 (0.45s)
+PASS

@@ -1,0 +1,386 @@
+=== RUN   TestDF45ProducerIdentity
+    producer_guard_test.go:148: J: 482 declarations, digest 578301eddf85cd3c, escapes []
+    producer_guard_test.go:148: R: 89 declarations, digest 777d21529af0f981, escapes []
+    producer_guard_test.go:148: C: 495 declarations, digest eb24687eae776f27, escapes []
+    producer_guard_test.go:148: S: 202 declarations, digest 9261a882a4ac686e, escapes []
+    producer_guard_test.go:148: F: 7696 declarations, digest , escapes [interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Accept interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Addr interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Close interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Discard interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Flush interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteZeroes interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.Close interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.SetReadDeadline interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{NonceSize() int; Open(dst []byte, nonce []byte, ciphertext []byte, additionalData []byte) ([]byte, error); Overhead() int; Seal(dst []byte, nonce []byte, plaintext []byte, additionalData []byte) []byte}.Seal interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{around(ino uint64, off int64, end int64) (int64, int64, error); attr(ino uint64) (main.ftInode, error); close() error; entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *main.ftInode) error) error; files() int64; lookup(dir uint64, name string) (uint64, main.ftInode, error); read(ino uint64, p []byte, off int64) (int, error); seek(ino uint64, off int64, hole bool) (int64, error); xattrs(ino uint64) ([]main.FileTreeXattr, error)}.close interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next interface{frame(f main.xdFrame) (*main.xdProg, error)}.frame interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.info interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.open interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.volumes]
+    producer_guard_test.go:148: H: 86 declarations, digest 22236f10136e5f68, escapes []
+    producer_guard_test.go:148: P: 995 declarations, digest 13660caed2545649, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    producer_guard_test.go:148: D: 199 declarations, digest ff270227e116b7de, escapes []
+    producer_guard_test.go:148: L: 6678 declarations, digest , escapes [interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Accept interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Addr interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Close interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Discard interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Flush interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteZeroes interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.Close interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.SetReadDeadline interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{NonceSize() int; Open(dst []byte, nonce []byte, ciphertext []byte, additionalData []byte) ([]byte, error); Overhead() int; Seal(dst []byte, nonce []byte, plaintext []byte, additionalData []byte) []byte}.Seal interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{around(ino uint64, off int64, end int64) (int64, int64, error); attr(ino uint64) (main.ftInode, error); close() error; entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *main.ftInode) error) error; files() int64; lookup(dir uint64, name string) (uint64, main.ftInode, error); read(ino uint64, p []byte, off int64) (int, error); seek(ino uint64, off int64, hole bool) (int64, error); xattrs(ino uint64) ([]main.FileTreeXattr, error)}.close interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next interface{frame(f main.xdFrame) (*main.xdProg, error)}.frame interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.info interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.open interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.volumes]
+    producer_guard_test.go:148: E: 199 declarations, digest ff270227e116b7de, escapes []
+    producer_guard_test.go:148: Z: 535 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    producer_guard_test.go:148: N: 6691 declarations, digest , escapes [interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Accept interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Addr interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Close interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Discard interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Flush interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteZeroes interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.Close interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.SetReadDeadline interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{NonceSize() int; Open(dst []byte, nonce []byte, ciphertext []byte, additionalData []byte) ([]byte, error); Overhead() int; Seal(dst []byte, nonce []byte, plaintext []byte, additionalData []byte) []byte}.Seal interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{around(ino uint64, off int64, end int64) (int64, int64, error); attr(ino uint64) (main.ftInode, error); close() error; entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *main.ftInode) error) error; files() int64; lookup(dir uint64, name string) (uint64, main.ftInode, error); read(ino uint64, p []byte, off int64) (int, error); seek(ino uint64, off int64, hole bool) (int64, error); xattrs(ino uint64) ([]main.FileTreeXattr, error)}.close interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next interface{frame(f main.xdFrame) (*main.xdProg, error)}.frame interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.info interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.open interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.volumes]
+    producer_guard_test.go:148: K: 6678 declarations, digest , escapes [interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Accept interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Addr interface{Accept() (net.Conn, error); Addr() net.Addr; Close() error}.Close interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Discard interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Flush interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteAt interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.WriteZeroes interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.Close interface{Close() error; LocalAddr() net.Addr; Read(b []byte) (n int, err error); RemoteAddr() net.Addr; SetDeadline(t time.Time) error; SetReadDeadline(t time.Time) error; SetWriteDeadline(t time.Time) error; Write(b []byte) (n int, err error)}.SetReadDeadline interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{NonceSize() int; Open(dst []byte, nonce []byte, ciphertext []byte, additionalData []byte) ([]byte, error); Overhead() int; Seal(dst []byte, nonce []byte, plaintext []byte, additionalData []byte) []byte}.Seal interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{around(ino uint64, off int64, end int64) (int64, int64, error); attr(ino uint64) (main.ftInode, error); close() error; entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *main.ftInode) error) error; files() int64; lookup(dir uint64, name string) (uint64, main.ftInode, error); read(ino uint64, p []byte, off int64) (int, error); seek(ino uint64, off int64, hole bool) (int64, error); xattrs(ino uint64) ([]main.FileTreeXattr, error)}.close interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next interface{frame(f main.xdFrame) (*main.xdProg, error)}.frame interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.info interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.open interface{info(vol string, gen uint64, write bool) (main.VolumeDeviceInfo, error); open(vol string, gen uint64, write bool) (main.VolumeDevice, error); volumes() ([]main.VolumeDeviceInfo, error)}.volumes]
+    producer_guard_test.go:148: O: 1027 declarations, digest 13660caed2545649, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    producer_guard_test.go:148: G: 109 declarations, digest , escapes []
+--- PASS: TestDF45ProducerIdentity (101.46s)
+=== RUN   TestBacklogNativeHCDecisionBound1870
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-3
+    regression_test.go:151: case=source level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=0 wall=44.755579ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=0 wall=29.650755ms alloc=1003560
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=1 wall=32.370694ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=1 wall=27.169187ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=true pair=2 wall=50.93975ms alloc=1003528
+    regression_test.go:164: case=source level=3 ext=false stock=false pair=2 wall=36.662967ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-8
+    regression_test.go:151: case=source level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=0 wall=92.725367ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=0 wall=69.501745ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=1 wall=85.052773ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=1 wall=73.438843ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=true pair=2 wall=52.519432ms alloc=1003528
+    regression_test.go:164: case=source level=8 ext=false stock=false pair=2 wall=54.240211ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-9
+    regression_test.go:151: case=source level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=0 wall=64.064704ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=0 wall=100.618707ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=1 wall=130.46891ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=1 wall=92.364067ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=true pair=2 wall=73.191305ms alloc=1003528
+    regression_test.go:164: case=source level=9 ext=false stock=false pair=2 wall=102.35579ms alloc=1003528
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-10
+    regression_test.go:151: case=source level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=0 wall=141.796142ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=0 wall=138.542732ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=1 wall=101.130305ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=1 wall=107.759778ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=true pair=2 wall=89.820091ms alloc=1142792
+    regression_test.go:164: case=source level=10 ext=false stock=false pair=2 wall=103.704469ms alloc=1142792
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-11
+    regression_test.go:151: case=source level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=0 wall=81.835553ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=0 wall=83.908307ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=1 wall=74.976566ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=1 wall=96.539795ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=true pair=2 wall=121.291452ms alloc=1142792
+    regression_test.go:164: case=source level=11 ext=false stock=false pair=2 wall=800.32347ms alloc=1142792
+=== RUN   TestBacklogNativeHCDecisionBound1870/source-12
+    regression_test.go:151: case=source level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=0 wall=98.310686ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=0 wall=87.366634ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=1 wall=81.676894ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=1 wall=91.024094ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=true pair=2 wall=157.758713ms alloc=1363976
+    regression_test.go:164: case=source level=12 ext=false stock=false pair=2 wall=145.644723ms alloc=1363976
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-3
+    regression_test.go:151: case=tar level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=0 wall=65.284337ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=0 wall=57.535832ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=1 wall=827.975216ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=1 wall=111.215269ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=true pair=2 wall=94.939263ms alloc=831496
+    regression_test.go:164: case=tar level=3 ext=false stock=false pair=2 wall=55.251548ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-8
+    regression_test.go:151: case=tar level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=0 wall=68.746097ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=0 wall=85.846859ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=1 wall=62.977897ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=1 wall=95.823108ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=true pair=2 wall=69.76091ms alloc=831496
+    regression_test.go:164: case=tar level=8 ext=false stock=false pair=2 wall=92.730967ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-9
+    regression_test.go:151: case=tar level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=0 wall=600.602237ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=0 wall=179.992142ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=1 wall=141.150377ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=1 wall=91.933993ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=true pair=2 wall=68.173342ms alloc=831496
+    regression_test.go:164: case=tar level=9 ext=false stock=false pair=2 wall=94.144974ms alloc=831496
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-10
+    regression_test.go:151: case=tar level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=0 wall=88.90616ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=0 wall=82.633759ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=1 wall=71.027061ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=1 wall=82.188221ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=true pair=2 wall=69.500215ms alloc=970760
+    regression_test.go:164: case=tar level=10 ext=false stock=false pair=2 wall=61.577418ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-11
+    regression_test.go:151: case=tar level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=0 wall=112.734329ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=0 wall=124.346514ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=1 wall=129.223172ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=1 wall=116.961939ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=true pair=2 wall=137.641833ms alloc=970760
+    regression_test.go:164: case=tar level=11 ext=false stock=false pair=2 wall=114.637053ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/tar-12
+    regression_test.go:151: case=tar level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=0 wall=1.527562964s alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=0 wall=308.459215ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=1 wall=180.528896ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=1 wall=146.938385ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=true pair=2 wall=174.714058ms alloc=970760
+    regression_test.go:164: case=tar level=12 ext=false stock=false pair=2 wall=128.416989ms alloc=970760
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-3
+    regression_test.go:151: case=gzip level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=0 wall=94.003909ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=0 wall=121.95351ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=1 wall=62.556001ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=1 wall=49.365729ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=true pair=2 wall=47.636839ms alloc=402184
+    regression_test.go:164: case=gzip level=3 ext=false stock=false pair=2 wall=55.433206ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-8
+    regression_test.go:151: case=gzip level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=0 wall=77.511314ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=0 wall=77.560793ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=1 wall=116.844854ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=1 wall=78.511868ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=true pair=2 wall=70.74446ms alloc=402184
+    regression_test.go:164: case=gzip level=8 ext=false stock=false pair=2 wall=49.308478ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-9
+    regression_test.go:151: case=gzip level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=0 wall=49.559567ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=0 wall=42.735798ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=1 wall=43.891413ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=1 wall=46.720304ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=true pair=2 wall=71.904437ms alloc=402184
+    regression_test.go:164: case=gzip level=9 ext=false stock=false pair=2 wall=42.491489ms alloc=402184
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-10
+    regression_test.go:151: case=gzip level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=0 wall=37.232216ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=0 wall=32.167643ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=1 wall=38.26539ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=1 wall=43.473417ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=true pair=2 wall=47.76607ms alloc=541448
+    regression_test.go:164: case=gzip level=10 ext=false stock=false pair=2 wall=48.394283ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-11
+    regression_test.go:151: case=gzip level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=0 wall=49.641507ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=0 wall=41.780465ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=1 wall=45.951894ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=1 wall=987.887577ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=true pair=2 wall=125.201354ms alloc=541448
+    regression_test.go:164: case=gzip level=11 ext=false stock=false pair=2 wall=72.903861ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/gzip-12
+    regression_test.go:151: case=gzip level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=0 wall=63.98915ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=0 wall=65.061048ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=1 wall=32.440012ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=1 wall=32.845897ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=true pair=2 wall=35.694373ms alloc=541448
+    regression_test.go:164: case=gzip level=12 ext=false stock=false pair=2 wall=46.468143ms alloc=541448
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-3
+    regression_test.go:151: case=repetitive level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=0 wall=3.004298ms alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=0 wall=4.730876ms alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=1 wall=6.683366ms alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=1 wall=3.664255ms alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=true pair=2 wall=3.772469ms alloc=425992
+    regression_test.go:164: case=repetitive level=3 ext=false stock=false pair=2 wall=5.015237ms alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-8
+    regression_test.go:151: case=repetitive level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=0 wall=5.005582ms alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=0 wall=6.911291ms alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=1 wall=4.314647ms alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=1 wall=4.272644ms alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=true pair=2 wall=2.885369ms alloc=425992
+    regression_test.go:164: case=repetitive level=8 ext=false stock=false pair=2 wall=3.883847ms alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-9
+    regression_test.go:151: case=repetitive level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=0 wall=4.846211ms alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=0 wall=3.127534ms alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=1 wall=3.968324ms alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=1 wall=4.115567ms alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=true pair=2 wall=4.528591ms alloc=425992
+    regression_test.go:164: case=repetitive level=9 ext=false stock=false pair=2 wall=3.082466ms alloc=425992
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-10
+    regression_test.go:151: case=repetitive level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=0 wall=3.817036ms alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=0 wall=6.197291ms alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=1 wall=3.658597ms alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=1 wall=8.630468ms alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=true pair=2 wall=6.224243ms alloc=565256
+    regression_test.go:164: case=repetitive level=10 ext=false stock=false pair=2 wall=9.735711ms alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-11
+    regression_test.go:151: case=repetitive level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=0 wall=5.224372ms alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=0 wall=4.145352ms alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=1 wall=10.343319ms alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=1 wall=4.298183ms alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=true pair=2 wall=5.393307ms alloc=565256
+    regression_test.go:164: case=repetitive level=11 ext=false stock=false pair=2 wall=6.81853ms alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/repetitive-12
+    regression_test.go:151: case=repetitive level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=0 wall=4.973252ms alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=0 wall=11.937869ms alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=1 wall=4.081735ms alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=1 wall=5.17745ms alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=true pair=2 wall=3.906891ms alloc=565256
+    regression_test.go:164: case=repetitive level=12 ext=false stock=false pair=2 wall=5.464926ms alloc=565256
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-3
+    regression_test.go:151: case=tailfull level=3 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=0 wall=18.055183ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=0 wall=18.652611ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=1 wall=15.870112ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=1 wall=16.236497ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=true pair=2 wall=16.082313ms alloc=700424
+    regression_test.go:164: case=tailfull level=3 ext=false stock=false pair=2 wall=25.678429ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-8
+    regression_test.go:151: case=tailfull level=8 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=0 wall=26.653236ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=0 wall=24.908265ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=1 wall=28.479445ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=1 wall=29.777432ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=true pair=2 wall=28.868466ms alloc=700424
+    regression_test.go:164: case=tailfull level=8 ext=false stock=false pair=2 wall=28.011179ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-9
+    regression_test.go:151: case=tailfull level=9 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=0 wall=36.414651ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=0 wall=106.271945ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=1 wall=726.979674ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=1 wall=81.831642ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=true pair=2 wall=69.669214ms alloc=700424
+    regression_test.go:164: case=tailfull level=9 ext=false stock=false pair=2 wall=74.122132ms alloc=700424
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-10
+    regression_test.go:151: case=tailfull level=10 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=0 wall=32.15432ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=0 wall=26.602164ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=1 wall=31.289274ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=1 wall=43.115479ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=true pair=2 wall=37.262406ms alloc=839688
+    regression_test.go:164: case=tailfull level=10 ext=false stock=false pair=2 wall=36.4967ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-11
+    regression_test.go:151: case=tailfull level=11 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=0 wall=50.167946ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=0 wall=39.259093ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=1 wall=37.572465ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=1 wall=49.727702ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=true pair=2 wall=47.820987ms alloc=839688
+    regression_test.go:164: case=tailfull level=11 ext=false stock=false pair=2 wall=41.322906ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/tailfull-12
+    regression_test.go:151: case=tailfull level=12 ext=false blocks=1 exact_external=1 lib=11000
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=0 wall=55.300743ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=0 wall=35.159518ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=1 wall=62.470488ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=1 wall=32.012105ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=true pair=2 wall=41.751006ms alloc=839688
+    regression_test.go:164: case=tailfull level=12 ext=false stock=false pair=2 wall=40.436049ms alloc=839688
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-3
+    regression_test.go:151: case=linked level=3 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=0 wall=132.964476ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=0 wall=112.731944ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=1 wall=98.99625ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=1 wall=108.044014ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=false stock=true pair=2 wall=112.303511ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=false stock=false pair=2 wall=95.765091ms alloc=2207896
+    regression_test.go:151: case=linked level=3 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=0 wall=426.431093ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=0 wall=1.018565039s alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=1 wall=157.313425ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=1 wall=166.924012ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=true stock=true pair=2 wall=101.479642ms alloc=2207896
+    regression_test.go:164: case=linked level=3 ext=true stock=false pair=2 wall=135.670213ms alloc=2207896
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-8
+    regression_test.go:151: case=linked level=8 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=0 wall=235.579569ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=0 wall=202.426983ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=1 wall=235.034563ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=1 wall=245.203179ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=false stock=true pair=2 wall=245.050047ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=false stock=false pair=2 wall=221.249571ms alloc=2207896
+    regression_test.go:151: case=linked level=8 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=0 wall=194.777228ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=0 wall=207.446927ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=1 wall=247.74928ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=1 wall=273.178046ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=true stock=true pair=2 wall=466.642751ms alloc=2207896
+    regression_test.go:164: case=linked level=8 ext=true stock=false pair=2 wall=675.388546ms alloc=2207896
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-9
+    regression_test.go:151: case=linked level=9 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=0 wall=257.082968ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=0 wall=247.001004ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=1 wall=311.915831ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=1 wall=871.91333ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=false stock=true pair=2 wall=275.44482ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=false stock=false pair=2 wall=218.053005ms alloc=2207896
+    regression_test.go:151: case=linked level=9 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=0 wall=265.006037ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=0 wall=297.245146ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=1 wall=327.376056ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=1 wall=308.914364ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=true stock=true pair=2 wall=278.530652ms alloc=2207896
+    regression_test.go:164: case=linked level=9 ext=true stock=false pair=2 wall=584.489496ms alloc=2207896
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-10
+    regression_test.go:151: case=linked level=10 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=0 wall=307.804843ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=0 wall=279.031744ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=1 wall=504.397404ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=1 wall=327.778403ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=false stock=true pair=2 wall=296.778445ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=false stock=false pair=2 wall=314.697302ms alloc=2625688
+    regression_test.go:151: case=linked level=10 ext=true blocks=3 exact_external=1 lib=11000
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=0 wall=541.979814ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=0 wall=336.45589ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=1 wall=318.295182ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=1 wall=269.131328ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=true stock=true pair=2 wall=420.198394ms alloc=2625688
+    regression_test.go:164: case=linked level=10 ext=true stock=false pair=2 wall=306.006234ms alloc=2625688
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-11
+    regression_test.go:151: case=linked level=11 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=0 wall=243.663495ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=0 wall=275.988115ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=1 wall=346.421323ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=1 wall=307.022339ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=false stock=true pair=2 wall=257.577844ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=false stock=false pair=2 wall=326.292235ms alloc=2625688
+    regression_test.go:151: case=linked level=11 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=0 wall=288.994931ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=0 wall=294.928875ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=1 wall=327.382444ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=1 wall=308.970844ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=true stock=true pair=2 wall=301.302171ms alloc=2625688
+    regression_test.go:164: case=linked level=11 ext=true stock=false pair=2 wall=365.098265ms alloc=2625688
+=== RUN   TestBacklogNativeHCDecisionBound1870/linked-12
+    regression_test.go:151: case=linked level=12 ext=false blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=0 wall=327.210849ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=0 wall=327.223283ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=1 wall=373.732508ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=1 wall=332.26283ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=false stock=true pair=2 wall=363.057775ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=false stock=false pair=2 wall=393.158364ms alloc=2625688
+    regression_test.go:151: case=linked level=12 ext=true blocks=3 exact_external=3 lib=11000
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=0 wall=387.735031ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=0 wall=376.93008ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=1 wall=671.920732ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=1 wall=620.863934ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=true stock=true pair=2 wall=462.244015ms alloc=2625688
+    regression_test.go:164: case=linked level=12 ext=true stock=false pair=2 wall=430.386653ms alloc=2625688
+--- PASS: TestBacklogNativeHCDecisionBound1870 (72.79s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-3 (0.54s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-8 (1.58s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-9 (0.89s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-10 (1.71s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-11 (1.85s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/source-12 (1.31s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-3 (1.55s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-8 (1.05s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-9 (2.14s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-10 (0.90s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-11 (2.50s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tar-12 (3.17s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-3 (0.71s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-8 (2.01s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-9 (0.54s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-10 (0.41s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-11 (1.51s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/gzip-12 (0.52s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-3 (0.06s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-8 (0.08s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-9 (0.05s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-10 (0.07s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-11 (0.07s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/repetitive-12 (0.08s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-3 (0.23s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-8 (0.32s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-9 (1.37s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-10 (0.43s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-11 (0.50s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/tailfull-12 (0.51s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-3 (5.52s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-8 (7.49s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-9 (8.28s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-10 (7.48s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-11 (6.51s)
+    --- PASS: TestBacklogNativeHCDecisionBound1870/linked-12 (8.76s)
+PASS

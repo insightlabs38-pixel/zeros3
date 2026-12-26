@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "56e142b53dcaf1b206f782fcfee776a769c9bb0353333b10f13289f727b9f885"
+ 
+ // END rgProducerSource
+ 
+@@ -187518,7 +187518,11 @@
+ 	mi := h.head(h.hashAt(ip))
+ 	matchPos, startPos = -1, -1
+ 	chainPos := uint32(0)
+-	for mi >= lowest && attempts > 0 {
++	// A match cannot extend beyond highLimit or back before lowLimit.
++	// All state insertion has already happened; further chain walks cannot
++	// replace the first maximum because every result update is strict.
++	upper := highLimit - lowLimit
++	for mi >= lowest && attempts > 0 && longest < upper {
+ 		attempts--
+ 		mp := int(mi - hcLz4z3_hcStart)
+ 		ml := 0
