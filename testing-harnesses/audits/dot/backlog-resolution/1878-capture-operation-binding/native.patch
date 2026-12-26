@@ -1,0 +1,154 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -232104,6 +232104,28 @@
+ }
+ 
+ // CaptureTake takes a capture. release, if any, is called once the members are held by readers of their own.
++// A named request that already made the current capture cannot denote a
++// different operation. Legacy records without a digest retain their reader
++// and retry behavior. Initial fork's prior canonical set binding stays intact.
++var errCaptureRequestMismatch = fmt.Errorf("%w: capture operation has a different request", errTransactionCond)
++
++func captureOperationSHA(kind string, req *CaptureRequest) (string, error) {
++	b, err := json.Marshal(req)
++	if err != nil {
++		return "", err
++	}
++	h := sha256.New()
++	io.WriteString(h, "zeros3 capture request v1\x00")
++	io.WriteString(h, kind)
++	h.Write([]byte{0})
++	h.Write(b)
++	return hex.EncodeToString(h.Sum(nil)), nil
++}
++
++func captureOperationMatches(head *CaptureResult, digest string) bool {
++	return head.RequestSHA == "" || head.RequestSHA == digest
++}
++
+ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureResult, err error) {
+ 	if req.Version != captureVersion || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 {
+ 		return nil, capErr("needs version %d, the series' and the operation's UUIDs", captureVersion)
+@@ -232114,10 +232136,17 @@
+ 	if s.sharedOpen {
+ 		return nil, errors.New("capture: the store is open read-only")
+ 	}
++	digest, err := captureOperationSHA("take", &req)
++	if err != nil {
++		return nil, err
++	}
+ 	end := sync.OnceFunc(s.beginOp())
+ 	defer end()
+ 	head, err := s.CaptureAt(req.Series, 0, false)
+ 	if err == nil && head.Operation == req.Operation {
++		if !captureOperationMatches(head, digest) {
++			return nil, errCaptureRequestMismatch
++		}
+ 		head.Present = true
+ 		return head, nil
+ 	}
+@@ -232125,7 +232154,7 @@
+ 		return s.captureKeep(&req, cmp.Or(err, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series)))
+ 	}
+ 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: req.Name, Series: req.Series, Generation: 1,
+-		Operation: req.Operation, Declared: req.Declared, Members: slices.Clone(req.Members)}
++		Operation: req.Operation, RequestSHA: digest, Declared: req.Declared, Members: slices.Clone(req.Members)}
+ 	var t *FileTree
+ 	switch {
+ 	case err == nil && req.New:
+@@ -234919,7 +234948,7 @@
+ 	}
+ 	for try := 1; ; try++ {
+ 		res, err := s.captureRevert(ctx, &req, limit)
+-		if err == nil || v.Expect != 0 || try == captureRevertTries || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
++		if err == nil || errors.Is(err, errCaptureRequestMismatch) || v.Expect != 0 || try == captureRevertTries || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+ 			return res, err
+ 		}
+ 	}
+@@ -234949,11 +234978,18 @@
+ 
+ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit int) (*CaptureReverted, error) {
+ 	v := req.Revert
++	digest, err := captureOperationSHA("revert", req)
++	if err != nil {
++		return nil, err
++	}
+ 	head, err := s.CaptureAt(req.Series, 0, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if head.Operation == req.Operation {
++		if !captureOperationMatches(head, digest) {
++			return nil, errCaptureRequestMismatch
++		}
+ 		head.Present = true
+ 		return &CaptureReverted{Capture: head, Restores: head.Restores}, nil
+ 	}
+@@ -235000,7 +235036,7 @@
+ 
+ 	rec := head.CaptureRecord
+ 	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", to.name
+-	rec.RequestSHA = ""
++	rec.RequestSHA = digest
+ 	rec.Applied = nil
+ 	rec.Members = slices.Clone(was.members)
+ 	q := TransactionRequest{Version: 2, DryRun: v.DryRun}
+@@ -235138,9 +235174,13 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	digest, err := captureOperationSHA("take", req)
++	if err != nil {
++		return nil, err
++	}
+ 	rec := c.CaptureRecord
+ 	rec.Name, rec.Series, rec.Generation, rec.Operation, rec.Of = req.Name, req.Series, 1, req.Operation, req.Of
+-	rec.RequestSHA = ""
++	rec.RequestSHA = digest
+ 	rec.Fork, rec.Applied = nil, nil // its generations are numbered anew
+ 	rec.Declared = cmp.Or(req.Declared, rec.Declared)
+ 	t, err := s.fileTreeNewOnly(req.Series)
+@@ -235991,7 +236031,7 @@
+ 	}
+ 	for try := 1; ; try++ {
+ 		res, err := s.captureApply(ctx, &req, limit)
+-		if err == nil || q.Expect != 0 || try == captureRevertTries || errors.Is(err, errWorkspaceBase) || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
++		if err == nil || errors.Is(err, errCaptureRequestMismatch) || q.Expect != 0 || try == captureRevertTries || errors.Is(err, errWorkspaceBase) || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+ 			return res, err
+ 		}
+ 	}
+@@ -235999,13 +236039,22 @@
+ 
+ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int) (_ *CaptureApplied, err error) {
+ 	q := req.Apply
++	digest, err := captureOperationSHA("apply", req)
++	if err != nil {
++		return nil, err
++	}
+ 	head, err := s.CaptureAt(req.Series, 0, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if head.Operation == req.Operation && head.Applied != nil {
+-		head.Present = true
+-		return &CaptureApplied{Capture: head, Applied: head.Applied.Of, Members: []MemberMerge{}}, nil
++	if head.Operation == req.Operation {
++		if !captureOperationMatches(head, digest) {
++			return nil, errCaptureRequestMismatch
++		}
++		if head.Applied != nil {
++			head.Present = true
++			return &CaptureApplied{Capture: head, Applied: head.Applied.Of, Members: []MemberMerge{}}, nil
++		}
+ 	}
+ 	if id, _, err := captureArg(q.Of); err != nil || id == req.Series {
+ 		return nil, workspaceErr("%q is not another series", q.Of)
+@@ -236086,7 +236135,7 @@
+ 
+ 	rec := head.CaptureRecord
+ 	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", ""
+-	rec.RequestSHA = ""
++	rec.RequestSHA = digest
+ 	rec.Applied = &CaptureFork{Of: theirs.name, Commitment: tc.Commitment, Members: theirs.members}
+ 	rec.Members = slices.Clone(ours.members)
+ 	t := TransactionRequest{Version: 2}

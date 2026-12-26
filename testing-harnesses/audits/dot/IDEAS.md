@@ -6149,3 +6149,5 @@ Group logs: backlog-resolution/reference-group-df211-1739/RESULTS.md.
 
 - **1862 ACCEPTED independent #386** exact native window price cache base/geometry/pricing binding, stale bypass. Actual recompressed stale10,893,340→correct fresh25,489 (CDC→delta), current11,525,760→33,890; both changed eligibility stale/nonstale, unchanged repeat, deep. Normal/race/producer/replay all0 finala30b72b68351700388e12a4fcfae692773b5eec3 SHAd50710daf4efeab8120581e367cf084160caa93471897c3ce512df60d6dbca6f. No generic/ZN7 cache change.
 - 1879 MA80 independent native first-block output capacity hint bounded small and larger <=1MiB only with resident compressed size>=quarter, old size/framing validation unchanged. Actual607 real page exact stock + live four output storage and post-GC controls, actual native page replay where supported. Pending qualification.
+
+- 1880 MA81-02 demand-grown exact native Brotli splitter histogram storage (planned max unchanged, grow only at type transitions, extra scratch row retained), actual1874 full external/native5 fixture and controlled dense1/3/13-context growth/splits, process CPU/alloc and exact wire. Pending.

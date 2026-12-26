@@ -1,0 +1,35 @@
+from pathlib import Path
+import sys
+s=Path(sys.argv[1]).read_text()
+def repl(a,b):
+ global s
+ assert s.count(a)==1,a;s=s.replace(a,b)
+repl('s.hist = make([]uint32, (s.nHist+nctx)*alpha)','''// The planned maximum still governs the splitter; reserve only the
+    // first few actual histogram rows plus scratch. Growth happens at
+    // type transitions, never per symbol.
+    s.hist = make([]uint32, min(s.nHist+nctx,4*nctx)*alpha)''')
+repl('''func (s *hcBrotliz3_splitter) clear(i, n int) {
+	if i < s.nHist {''','''func (s *hcBrotliz3_splitter) clear(i, n int) {
+    // cur may reach nHist: the original allocation includes one extra
+    // context row as working scratch. Preserve that room at the boundary.
+    need := (i+n)*s.alpha
+    if need > len(s.hist) {
+      size := min((s.nHist+s.nctx)*s.alpha,max(need,2*len(s.hist)))
+      h := make([]uint32,size)
+      copy(h,s.hist)
+      s.hist=h
+    }
+	if i < s.nHist {''')
+Path(sys.argv[2]).write_text(s)
+# independent original builder and actual stream profile (1874 cloned stock native stream)
+orig=Path(sys.argv[1]).read_text()
+def fn(needle):
+ a=orig.index(needle);b=orig.index('\n}',a)+2;return orig[a:b]
+stock=fn('func hcBrotliz3_newSplitter(').replace('func hcBrotliz3_newSplitter(', 'func stockNewSplitter1880(')+'\n'+fn('func hcBrotliz3_buildMetaBlockGreedy(').replace('func hcBrotliz3_buildMetaBlockGreedy(', 'func stockBuildMeta1880(').replace('hcBrotliz3_newSplitter(','stockNewSplitter1880(')
+prof='package main\n\ntype histGeometry1874 struct{ bytes, nctx, litAlloc, litUsed, cmdAlloc, cmdUsed, distAlloc, distUsed int }\n\nfunc (s *hcBrotliz3Stream) profileRun1874(op hcBrotliz3Op, in []byte, stats *[]histGeometry1874) error {\n\te := s.e\n\tif s.err != nil {\n\t\treturn s.err\n\t}\n\tif s.done {\n\t\tif len(in) != 0 || op != hcBrotliz3OpFinish {\n\t\t\treturn hcBrotliz3ErrUnsupported\n\t\t}\n\t\treturn nil\n\t}\n\tif int64(e.inputPos)+int64(len(in)) >= hcBrotliz3_maxStream {\n\t\treturn hcBrotliz3ErrUnsupported\n\t}\n\tfor {\n\t\trem := e.remainingBlock()\n\t\tif rem != 0 && len(in) != 0 {\n\t\t\tn := min(rem, len(in))\n\t\t\te.copyInput(in[:n])\n\t\t\tin = in[n:]\n\t\t\tcontinue\n\t\t}\n\t\tif rem == 0 || op != hcBrotliz3OpProcess {\n\t\t\tisLast := len(in) == 0 && op == hcBrotliz3OpFinish\n\t\t\tforce := len(in) == 0 && op == hcBrotliz3OpFlush\n\t\t\te.updateSizeHint(len(in))\n\t\t\te.profileEncode1874(isLast, force, stats)\n\t\t\tif e.failed {\n\t\t\t\ts.err = hcBrotliz3_errMismatch\n\t\t\t\treturn s.err\n\t\t\t}\n\t\t\ts.emit()\n\t\t\tif force && e.w.nacc != 0 { // InjectBytePaddingBlock: an empty metadata block pads to a byte boundary\n\t\t\t\te.w.write(6, 6)\n\t\t\t\te.w.align()\n\t\t\t\ts.emit()\n\t\t\t}\n\t\t\tif isLast {\n\t\t\t\ts.done = true\n\t\t\t\treturn s.err\n\t\t\t}\n\t\t\tif force {\n\t\t\t\treturn s.err\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\treturn s.err\n\t}\n}\nfunc (e *hcBrotliz3_encoder) profileEncode1874(isLast, forceFlush bool, stats *[]histGeometry1874) {\n\tbytes := e.unprocessed()\n\tpos := e.lastProcessed\n\tif bytes == 0 { // no new input; still might want to flush or finish\n\t\tif e.rb.data == nil {\n\t\t\tif isLast { // complete finalized stream\n\t\t\t\te.w.write(2, 3)\n\t\t\t\te.w.align()\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tif !isLast && !forceFlush {\n\t\t\treturn\n\t\t}\n\t}\n\tif e.h == nil {\n\t\te.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())\n\t}\n\t// InitOrStitchToPreviousBlock\n\tif bytes >= e.h.typeLen()-1 && pos >= 3 {\n\t\te.h.store(e.rb.buf, pos-3)\n\t\te.h.store(e.rb.buf, pos-2)\n\t\te.h.store(e.rb.buf, pos-1)\n\t}\n\tif len(e.cmds) > 0 && e.lastInsertLen == 0 {\n\t\te.extendLastCommand(&bytes, &pos)\n\t}\n\te.createBackwardReferences(bytes, pos)\n\tif e.probe != nil && !e.probe.check(e.cmds, e.lastFlush) {\n\t\te.failed = true\n\t\treturn\n\t}\n\tmaxLength := 1 << uint(min(1+max(e.lgwin, e.lgblock), 24))\n\tprocessed := e.inputPos - e.lastFlush\n\tif !isLast && !forceFlush && processed+e.block() <= maxLength && e.numLiterals < maxLength/8 && len(e.cmds) < maxLength/8 {\n\t\te.lastProcessed = e.inputPos // merge with the next input block\n\t\treturn\n\t}\n\tif e.lastInsertLen > 0 {\n\t\te.cmds = append(e.cmds, hcBrotliz3_command{})\n\t\te.cmds[len(e.cmds)-1].initInsert(uint32(e.lastInsertLen))\n\t\te.numLiterals += e.lastInsertLen\n\t\te.lastInsertLen = 0\n\t}\n\tif !isLast && e.inputPos == e.lastFlush {\n\t\treturn // nothing new and the stream continues\n\t}\n\te.profileMeta1874(e.inputPos-e.lastFlush, isLast, stats)\n\tif e.probe != nil {\n\t\tif e.stored {\n\t\t\te.probe.advance(0)\n\t\t} else {\n\t\t\te.probe.advance(len(e.cmds))\n\t\t}\n\t}\n\te.lastFlush, e.lastProcessed = e.inputPos, e.inputPos\n\tif e.lastFlush > 0 {\n\t\te.prev1 = e.rb.buf[(e.lastFlush-1)&int(e.rb.mask)]\n\t}\n\tif e.lastFlush > 1 {\n\t\te.prev2 = e.rb.buf[(e.lastFlush-2)&int(e.rb.mask)]\n\t}\n\te.cmds = e.cmds[:0]\n\te.numLiterals = 0\n\tcopy(e.savedDist[:], e.distCache[:4])\n}\nfunc (e *hcBrotliz3_encoder) profileMeta1874(bytes int, isLast bool, stats *[]histGeometry1874) {\n\tw := &e.w\n\te.stored = true\n\tif bytes == 0 {\n\t\tw.write(2, 3)\n\t\tw.align()\n\t\treturn\n\t}\n\tlin := e.linearize(bytes)\n\tdata := lin[2 : 2+bytes]\n\tif !e.shouldCompress(bytes, data) {\n\t\tcopy(e.distCache[:4], e.savedDist[:])\n\t\tw.uncompressedMetaBlock(isLast, data)\n\t\treturn\n\t}\n\tm := w.mark()\n\tnctx, ctxMap := hcBrotliz3_decideLiteralContexts(lin, 2, bytes, e.quality, int(e.hint))\n\tmb := hcBrotliz3_buildMetaBlockGreedy(lin, 2, e.prev1, e.prev2, nctx, ctxMap, e.cmds)\n\t*stats = append(*stats, histGeometry1874{bytes: bytes, nctx: nctx, litAlloc: len(mb.litH), litUsed: mb.nLitH * 256, cmdAlloc: len(mb.cmdH), cmdUsed: mb.nCmdH * hcBrotliz3_numCommandSymbols, distAlloc: len(mb.distH), distUsed: mb.nDistH * hcBrotliz3_numDistSymbols})\n\n\tw.storeMetaBlock(lin, 2, bytes, e.prev1, e.prev2, isLast, e.cmds, mb)\n\te.stored = false\n\tif bytes+4 < w.bitsSince(m)>>3 {\n\t\te.stored = true\n\t\tcopy(e.distCache[:4], e.savedDist[:])\n\t\tw.reset(m)\n\t\tw.uncompressedMetaBlock(isLast, data)\n\t}\n}\n'.replace('histGeometry1874','histGeometry1880').replace('profileRun1874','profileRun1880').replace('profileEncode1874','profileEncode1880').replace('profileMeta1874','profileMeta1880')
+prof=prof.replace('stats *[]histGeometry1880)', 'stats *[]histGeometry1880,stock bool)').replace('e.profileEncode1880(isLast, force, stats)','e.profileEncode1880(isLast, force, stats,stock)').replace('e.profileMeta1880(e.inputPos-e.lastFlush, isLast, stats)','e.profileMeta1880(e.inputPos-e.lastFlush, isLast, stats,stock)')
+needle='mb := hcBrotliz3_buildMetaBlockGreedy(lin, 2, e.prev1, e.prev2, nctx, ctxMap, e.cmds)'
+assert prof.count(needle)==1
+prof=prof.replace(needle,'''var mb *hcBrotliz3_metaBlock
+ if stock {mb=stockBuildMeta1880(lin,2,e.prev1,e.prev2,nctx,ctxMap,e.cmds)} else {mb=hcBrotliz3_buildMetaBlockGreedy(lin,2,e.prev1,e.prev2,nctx,ctxMap,e.cmds)}''')
+Path(sys.argv[3]).write_text(prof+'\n'+stock)

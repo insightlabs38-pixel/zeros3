@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5458,6 +5458,13 @@
+ }
+ 
+ func recoverPackParity(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer) (packParityReport, error) {
++	return recoverPackParityKeep(pack, packSize, sidecar, sideSize, dst, nil)
++}
++
++// For a single stripe, retain the already read and fully verified recovered
++// bytes only when an install needs them. The normal streaming output stays
++// identical; no prefix is ever read again to construct the staged file.
++func recoverPackParityKeep(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer, retained *[]byte) (packParityReport, error) {
+ 	var report packParityReport
+ 	sideHash, fullHash := sha256.New(), sha256.New()
+ 	in := io.TeeReader(sidecar, sideHash)
+@@ -5467,7 +5474,7 @@
+ 		return report, errors.New("invalid pack parity header")
+ 	}
+ 	size := int64(binary.LittleEndian.Uint64(header[len(packParityMagic):]))
+-	if size < packFixedBytes || sideSize != packParitySize(size) || packSize > size {
++	if size < packFixedBytes || sideSize != packParitySize(size) || packSize > size || retained != nil && size > packParityStripe {
+ 		return report, errors.New("pack and parity sizes disagree")
+ 	}
+ 	stripe, parity := make([]byte, packParityStripe), make([]byte, packParityBlock)
+@@ -5524,6 +5531,9 @@
+ 	if !bytes.Equal(seal[:], sideHash.Sum(nil)) || !bytes.Equal(expected[:], fullHash.Sum(nil)) {
+ 		return report, errors.New("pack or parity digest mismatch")
+ 	}
++	if retained != nil && restored != 0 {
++		*retained = stripe[:size]
++	}
+ 	return packParityReport{PackBytes: size, SidecarBytes: sideSize, PackSHA256: hex.EncodeToString(expected[:]), RestoredBlocks: restored}, nil
+ }
+ 
+@@ -5597,6 +5607,42 @@
+ 
+ // installPackParity replaces a named pack while no server or maintenance
+ // process has the store open. Preserve the damaged file for inspection.
++// verifySingleStripeInstall validates exactly the sidecar and recovered
++// bytes. A healthy immutable pack receives the same native pack proof as
++// the old stage, without creating/writing that disposable file.
++func verifySingleStripeInstall(pack, sidecar string) (report packParityReport, retained []byte, err error) {
++	f, err := openPackScan(pack)
++	if err != nil {
++		return report, nil, err
++	}
++	defer f.Close()
++	p, err := os.Open(sidecar)
++	if err != nil {
++		return report, nil, err
++	}
++	defer p.Close()
++	fi, err := f.Stat()
++	if err != nil {
++		return report, nil, err
++	}
++	pi, err := p.Stat()
++	if err != nil {
++		return report, nil, err
++	}
++	report, err = recoverPackParityKeep(f, fi.Size(), p, pi.Size(), io.Discard, &retained)
++	if err != nil {
++		return report, nil, err
++	}
++	if report.RestoredBlocks == 0 {
++		info, _, err := verifyPackFile(pack)
++		if err != nil {
++			return report, nil, err
++		}
++		report.PackID = info.id
++	}
++	return report, retained, nil
++}
++
+ func installPackParity(root string, t tier, id [32]byte, sidecar string) (packParityReport, error) {
+ 	var report packParityReport
+ 	formatPath := filepath.Join(root, "FORMAT.json")
+@@ -5627,13 +5673,44 @@
+ 	if !info.Mode().IsRegular() {
+ 		return report, errors.New("pack to restore must be a regular file")
+ 	}
++	pi, err := os.Stat(sidecar)
++	if err != nil {
++		return report, err
++	}
++	single := info.Size() <= packParityStripe && pi.Size() <= packParitySize(packParityStripe)
++	var retained []byte
++	if single {
++		report, retained, err = verifySingleStripeInstall(pack, sidecar)
++		if err != nil {
++			return report, err
++		}
++		if report.RestoredBlocks == 0 {
++			if report.PackID != packID {
++				return report, errors.New("parity output belongs to a different pack")
++			}
++			return report, nil
++		}
++	}
+ 	stage, err := os.MkdirTemp(parent, ".parity-stage-")
+ 	if err != nil {
+ 		return report, err
+ 	}
+ 	defer os.RemoveAll(stage)
+ 	recovered := filepath.Join(stage, filepath.Base(pack))
+-	report, err = restorePackParity(pack, sidecar, recovered)
++	if single {
++		report, err = stagePackParityOutput(recovered, func(dst *os.File) (packParityReport, error) {
++			if int64(len(retained)) != report.PackBytes {
++				return report, errors.New("missing recovered stripe")
++			}
++			n, err := dst.Write(retained)
++			if err == nil && n != len(retained) {
++				err = io.ErrShortWrite
++			}
++			return report, err
++		}, true)
++	} else {
++		report, err = restorePackParity(pack, sidecar, recovered)
++	}
+ 	if err != nil {
+ 		return report, err
+ 	}

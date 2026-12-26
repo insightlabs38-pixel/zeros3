@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -183621,6 +183621,14 @@
+ 	return out, tr, err
+ }
+ 
++// First-block capacity is only an allocation hint after the existing
++// decoded-size bound and block framing have passed. Bound the larger upfront
++// reservation by resident input size; short highly compressed input retains
++// the ordinary incremental growth. No decode limit or acceptance changes.
++func hcBrotliz3_reserveFirst(mlen, srcLen int) bool {
++	return mlen <= 64<<10 || mlen <= 1<<20 && srcLen >= (mlen+3)/4
++}
++
+ func hcBrotliz3_decode(src []byte, maxOut int, tr *hcBrotliz3Trace) ([]byte, error) {
+ 	d := hcBrotliz3_theDict.Load()
+ 	if d == nil {
+@@ -183689,6 +183697,9 @@
+ 		bstart := len(out)
+ 		if !last && r.bits(1) == 1 { // uncompressed
+ 			r.alignByte()
++			if bstart == 0 && !r.bad && hcBrotliz3_reserveFirst(mlen, len(src)) {
++				out = make([]byte, 0, mlen)
++			}
+ 			for i := 0; i < mlen && !r.bad; i++ {
+ 				out = append(out, byte(r.bits(8)))
+ 			}
+@@ -183740,6 +183751,9 @@
+ 				return nil, hcBrotliz3ErrCorrupt
+ 			}
+ 		}
++		if bstart == 0 && !r.bad && hcBrotliz3_reserveFirst(mlen, len(src)) {
++			out = make([]byte, 0, mlen)
++		}
+ 		end := len(out) + mlen
+ 		for len(out) < end && !r.bad {
+ 			if bi.count == 0 {
