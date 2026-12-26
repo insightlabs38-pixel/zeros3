@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeStagePreviewScale1777
+=== RUN   TestBacklogNativeStagePreviewScale1777/512
+    regression_test.go:83: previewScale1777 n=512 catalog=false op=cold ns=2545515 alloc=1300176
+    regression_test.go:83: previewScale1777 n=512 catalog=false op=retry ns=5974013 alloc=1349328
+    regression_test.go:83: previewScale1777 n=512 catalog=false op=commit ns=2199362 alloc=1740440
+=== RUN   TestBacklogNativeStagePreviewScale1777/4096
+    regression_test.go:83: previewScale1777 n=4096 catalog=true op=cold ns=19293514 alloc=11815536
+    regression_test.go:83: previewScale1777 n=4096 catalog=true op=retry ns=15251876 alloc=10821512
+    regression_test.go:83: previewScale1777 n=4096 catalog=true op=commit ns=20319720 alloc=12143256
+--- PASS: TestBacklogNativeStagePreviewScale1777 (0.56s)
+    --- PASS: TestBacklogNativeStagePreviewScale1777/512 (0.09s)
+    --- PASS: TestBacklogNativeStagePreviewScale1777/4096 (0.46s)
+PASS

@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativeBulkSeparateProcesses1776
+    regression_test.go:154: separate1776 warm trial=0 owned=true fetch_ns=83590382 upload_ns=28318980 alloc=139424 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=0 owned=false fetch_ns=17525569 upload_ns=26280392 alloc=359480 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=1 owned=false fetch_ns=19137707 upload_ns=15855843 alloc=359432 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=1 owned=true fetch_ns=10230040 upload_ns=10715149 alloc=138832 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=2 owned=true fetch_ns=9786021 upload_ns=10155608 alloc=96928 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=2 owned=false fetch_ns=9157321 upload_ns=10606880 alloc=359096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=3 owned=false fetch_ns=12910834 upload_ns=11566609 alloc=392096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=3 owned=true fetch_ns=14018027 upload_ns=13440459 alloc=96976 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=4 owned=true fetch_ns=9527388 upload_ns=15548874 alloc=96928 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=4 owned=false fetch_ns=10823076 upload_ns=12576444 alloc=359096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=5 owned=false fetch_ns=10839642 upload_ns=9173954 alloc=359096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=5 owned=true fetch_ns=19770361 upload_ns=12837167 alloc=96928 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=6 owned=true fetch_ns=12262870 upload_ns=9759990 alloc=96928 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=6 owned=false fetch_ns=15971952 upload_ns=11619870 alloc=359096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=7 owned=false fetch_ns=13454981 upload_ns=12512348 alloc=359096 bytes=3546344
+    regression_test.go:154: separate1776 warm trial=7 owned=true fetch_ns=17176056 upload_ns=12029914 alloc=96928 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=0 owned=true fetch_ns=28463684 alloc=107776 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=0 owned=false fetch_ns=11534850 alloc=412728 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=1 owned=false fetch_ns=11121946 alloc=369992 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=1 owned=true fetch_ns=15560111 alloc=149696 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=2 owned=true fetch_ns=12964265 alloc=148992 bytes=3546344
+    regression_test.go:170: separate1776 cold trial=2 owned=false fetch_ns=13125708 alloc=411144 bytes=3546344
+--- PASS: TestBacklogNativeBulkSeparateProcesses1776 (2.35s)
+PASS
