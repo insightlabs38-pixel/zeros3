@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156984,7 +156984,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e33732ec8f7ffa67cfab9cfd901f478726cac528c99c304365df14e2f6ee67e"
++const rgProducerSource = "5b34a34cfec34985a4d1755627e9f60205a15be9ab714569f02287aedc1da6aa"
+ 
+ // END rgProducerSource
+ 
+@@ -247106,23 +247106,86 @@
+ 	}
+ }
+ 
++// againPlaces resolves only missing chunks explicitly named by this
++// prepared batch, including old-map chunks deliberately skipped by add.
++// Ordinary retries already have their locations and need no operation scan.
++func (d *treeSend) againPlaces(want []syncChunkDescriptor) ([]treePlace, error) {
++	at := make([]treePlace, len(want))
++	var unresolved map[string][]int
++	for i, x := range want {
++		sum, err := decodeHexSHA256(x.SHA256)
++		if err != nil || x.Length <= 0 || x.Length > cdcMaxChunkSize {
++			return nil, errors.New("tree: the server asks for an invalid chunk")
++		}
++		if loc, ok := d.places[sum]; ok {
++			if loc.path == "" || int64(loc.n) != x.Length {
++				return nil, errors.New("tree: the server asks for a chunk of another length")
++			}
++			at[i] = loc
++		} else {
++			if unresolved == nil {
++				unresolved = make(map[string][]int)
++			}
++			unresolved[x.SHA256] = append(unresolved[x.SHA256], i)
++		}
++	}
++	if len(unresolved) == 0 {
++		return at, nil
++	}
++	for _, w := range d.ops {
++		if w.host == "" {
++			continue
++		}
++		if err := w.each(func(op *FileTreeOp) error {
++			off := op.Offset
++			for _, p := range op.Chunks {
++				if indices, ok := unresolved[p.SHA256]; ok {
++					for _, i := range indices {
++						if p.Length != want[i].Length {
++							return errors.New("tree: the server asks for a chunk of another length")
++						}
++						at[i] = treePlace{w.host, off, int(p.Length)}
++					}
++					delete(unresolved, p.SHA256)
++				}
++				off += p.Length
++			}
++			return nil
++		}); err != nil {
++			return nil, err
++		}
++		if len(unresolved) == 0 {
++			return at, nil
++		}
++	}
++	return nil, errors.New("tree: the server asks for a chunk that was not offered")
++}
++
+ // again reads chunks from the host once more and sends them.
+ func (d *treeSend) again(want []syncChunkDescriptor) error {
++	places, err := d.againPlaces(want)
++	if err != nil {
++		return err
++	}
+ 	d.ctx, d.stop = context.WithCancelCause(context.Background())
+ 	defer d.stop(nil)
+ 	z := newBlockCompressor(true, 0)
+ 	var b []treeChunk
+ 	n := 0
+ 	for i, x := range want {
+-		sum, err := decodeHexSHA256(x.SHA256)
+-		at, ok := d.places[sum]
+-		if err != nil || !ok && !d.inTree(sum) {
+-			return errors.New("tree: the server asks for a chunk that was not offered")
+-		}
++		sum, _ := decodeHexSHA256(x.SHA256) // validated before reading any path
++		at := places[i]
+ 		data := make([]byte, at.n)
+-		f, err := os.Open(at.path)
++		f, err := os.OpenFile(at.path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+ 		if err == nil {
+-			_, err = f.ReadAt(data, at.off)
++			fi, e := f.Stat()
++			if e != nil {
++				err = e
++			} else if !fi.Mode().IsRegular() {
++				err = errTreeHostChanged
++			} else {
++				_, err = f.ReadAt(data, at.off)
++			}
+ 			f.Close()
+ 		}
+ 		if err != nil || sha256.Sum256(data) != sum {
