@@ -1,0 +1,4 @@
+=== RUN   TestBacklogNativeVersionedCaptureRestoreSemantics1750
+    regression_test.go:121: version1750 marker-only change invisible to live snapshot; mixed revert refused without mutation; per-object append-only restored body and all 8 visible identities survive reopen
+--- PASS: TestBacklogNativeVersionedCaptureRestoreSemantics1750 (0.01s)
+PASS
