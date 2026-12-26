@@ -1,0 +1,59 @@
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/negative-source-q4
+    regression_test.go:119: body=negative-source-q4 bytes=32768 quality=4 window=22 block=19 flushes=[] found=false maxAttempts=90/30 recipe=fb0000
+    regression_test.go:139: body=negative-source-q4 stock=true pair=0 wall=174.917094ms alloc=156818608 found=false
+    regression_test.go:139: body=negative-source-q4 stock=false pair=0 wall=114.217683ms alloc=143676688 found=false
+    regression_test.go:139: body=negative-source-q4 stock=false pair=1 wall=95.057614ms alloc=143676688 found=false
+    regression_test.go:139: body=negative-source-q4 stock=true pair=1 wall=227.214297ms alloc=156818608 found=false
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/negative-source-q11
+    regression_test.go:119: body=negative-source-q11 bytes=32768 quality=11 window=22 block=19 flushes=[] found=false maxAttempts=90/30 recipe=fb0000
+    regression_test.go:139: body=negative-source-q11 stock=true pair=0 wall=295.066802ms alloc=156818608 found=false
+    regression_test.go:139: body=negative-source-q11 stock=false pair=0 wall=149.32068ms alloc=143676688 found=false
+    regression_test.go:139: body=negative-source-q11 stock=false pair=1 wall=124.77588ms alloc=143676688 found=false
+    regression_test.go:139: body=negative-source-q11 stock=true pair=1 wall=287.580515ms alloc=156818608 found=false
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/negative-tar-q11
+    regression_test.go:119: body=negative-tar-q11 bytes=16433 quality=11 window=19 block=18 flushes=[8000] found=false maxAttempts=90/60 recipe=fb0000
+    regression_test.go:139: body=negative-tar-q11 stock=true pair=0 wall=81.544205ms alloc=139987904 found=false
+    regression_test.go:139: body=negative-tar-q11 stock=false pair=0 wall=42.610296ms alloc=139027184 found=false
+    regression_test.go:139: body=negative-tar-q11 stock=false pair=1 wall=50.014794ms alloc=139027184 found=false
+    regression_test.go:139: body=negative-tar-q11 stock=true pair=1 wall=70.837784ms alloc=139987904 found=false
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/positive-q8
+    regression_test.go:119: body=positive-q8 bytes=32768 quality=8 window=22 block=20 flushes=[7000 24000] found=true maxAttempts=90/30 recipe=2b0002d836e88401
+    regression_test.go:139: body=positive-q8 stock=true pair=0 wall=26.005427ms alloc=20563200 found=true
+    regression_test.go:139: body=positive-q8 stock=false pair=0 wall=11.020094ms alloc=20563200 found=true
+    regression_test.go:139: body=positive-q8 stock=false pair=1 wall=7.383421ms alloc=20563200 found=true
+    regression_test.go:139: body=positive-q8 stock=true pair=1 wall=5.175436ms alloc=20563200 found=true
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/positive-q9
+    regression_test.go:119: body=positive-q9 bytes=65535 quality=9 window=17 block=17 flushes=[12000 50000] found=true maxAttempts=90/80 recipe=040002e05df0a802
+    regression_test.go:139: body=positive-q9 stock=true pair=0 wall=17.238566ms alloc=52227752 found=true
+    regression_test.go:139: body=positive-q9 stock=false pair=0 wall=12.481898ms alloc=52227752 found=true
+    regression_test.go:139: body=positive-q9 stock=false pair=1 wall=16.104573ms alloc=52227752 found=true
+    regression_test.go:139: body=positive-q9 stock=true pair=1 wall=16.885963ms alloc=52227752 found=true
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/positive-q5-gzip
+    regression_test.go:119: body=positive-q5-gzip bytes=32768 quality=5 window=22 block=20 flushes=[10000] found=true maxAttempts=90/30 recipe=280001904e
+    regression_test.go:139: body=positive-q5-gzip stock=true pair=0 wall=1.007542ms alloc=410448 found=true
+    regression_test.go:139: body=positive-q5-gzip stock=false pair=0 wall=703.863µs alloc=410448 found=true
+    regression_test.go:139: body=positive-q5-gzip stock=false pair=1 wall=1.679337ms alloc=1492104 found=true
+    regression_test.go:139: body=positive-q5-gzip stock=true pair=1 wall=6.086633ms alloc=410448 found=true
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/boundary64k
+    regression_test.go:119: body=boundary64k bytes=65536 quality=8 window=22 block=17 flushes=[24000] found=true maxAttempts=90/90 recipe=2b0001c0bb01
+    regression_test.go:139: body=boundary64k stock=true pair=0 wall=14.442222ms alloc=21053064 found=true
+    regression_test.go:139: body=boundary64k stock=false pair=0 wall=19.075751ms alloc=21053064 found=true
+    regression_test.go:139: body=boundary64k stock=false pair=1 wall=12.320648ms alloc=21053064 found=true
+    regression_test.go:139: body=boundary64k stock=true pair=1 wall=10.508271ms alloc=21053064 found=true
+=== RUN   TestBacklogNativeBrotliEquivalentProfiles1873/wide128k
+    regression_test.go:119: body=wide128k bytes=131072 quality=9 window=22 block=17 flushes=[65536] found=true maxAttempts=100/100 recipe=2c0001808004
+    regression_test.go:139: body=wide128k stock=true pair=0 wall=54.403002ms alloc=58942632 found=true
+    regression_test.go:139: body=wide128k stock=false pair=0 wall=96.997544ms alloc=58942632 found=true
+    regression_test.go:139: body=wide128k stock=false pair=1 wall=83.188654ms alloc=58942632 found=true
+    regression_test.go:139: body=wide128k stock=true pair=1 wall=45.175465ms alloc=58942632 found=true
+--- PASS: TestBacklogNativeBrotliEquivalentProfiles1873 (6.46s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/negative-source-q4 (1.08s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/negative-source-q11 (2.74s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/negative-tar-q11 (0.38s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/positive-q8 (0.22s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/positive-q9 (1.38s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/positive-q5-gzip (0.06s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/boundary64k (0.11s)
+    --- PASS: TestBacklogNativeBrotliEquivalentProfiles1873/wide128k (0.49s)
+PASS

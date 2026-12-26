@@ -1,0 +1,268 @@
+=== RUN   TestBacklogReferenceSnappyCommandSink1894
+    regression_test.go:73: source=0-4096 mode=0 top=14 actual=476 predictor=680 common_prefix=2 exact=false original_recipe=1039
+    regression_test.go:106: panel=0-4096 top=14 arm=0 pair=0 cpu_ns=158375 wall_ns=140678 alloc=31445
+    regression_test.go:106: panel=0-4096 top=14 arm=1 pair=0 cpu_ns=40541 wall_ns=36234 alloc=22525
+    regression_test.go:106: panel=0-4096 top=14 arm=1 pair=1 cpu_ns=29833 wall_ns=26653 alloc=22525
+    regression_test.go:106: panel=0-4096 top=14 arm=0 pair=1 cpu_ns=45333 wall_ns=40620 alloc=31445
+    regression_test.go:106: panel=0-4096 top=14 arm=0 pair=2 cpu_ns=51458 wall_ns=46411 alloc=31445
+    regression_test.go:106: panel=0-4096 top=14 arm=1 pair=2 cpu_ns=28458 wall_ns=28508 alloc=22525
+    regression_test.go:106: panel=0-4096 top=14 arm=1 pair=3 cpu_ns=29625 wall_ns=24738 alloc=22525
+    regression_test.go:106: panel=0-4096 top=14 arm=0 pair=3 cpu_ns=40583 wall_ns=39408 alloc=31445
+    regression_test.go:73: source=0-4096 mode=0 top=15 actual=476 predictor=681 common_prefix=2 exact=false original_recipe=1039
+    regression_test.go:106: panel=0-4096 top=15 arm=0 pair=0 cpu_ns=39458 wall_ns=38212 alloc=31445
+    regression_test.go:106: panel=0-4096 top=15 arm=1 pair=0 cpu_ns=28833 wall_ns=28899 alloc=22525
+    regression_test.go:106: panel=0-4096 top=15 arm=1 pair=1 cpu_ns=22750 wall_ns=22797 alloc=22525
+    regression_test.go:106: panel=0-4096 top=15 arm=0 pair=1 cpu_ns=39083 wall_ns=38737 alloc=31445
+    regression_test.go:106: panel=0-4096 top=15 arm=0 pair=2 cpu_ns=38125 wall_ns=38194 alloc=31445
+    regression_test.go:106: panel=0-4096 top=15 arm=1 pair=2 cpu_ns=24833 wall_ns=24900 alloc=22525
+    regression_test.go:106: panel=0-4096 top=15 arm=1 pair=3 cpu_ns=23500 wall_ns=23573 alloc=22525
+    regression_test.go:106: panel=0-4096 top=15 arm=0 pair=3 cpu_ns=41708 wall_ns=41765 alloc=31445
+    regression_test.go:73: source=0-4096 mode=1 top=14 actual=627 predictor=680 common_prefix=0 exact=false original_recipe=1355
+    regression_test.go:73: source=0-4096 mode=1 top=15 actual=627 predictor=681 common_prefix=0 exact=false original_recipe=1355
+    regression_test.go:73: source=0-4096 mode=2 top=14 actual=627 predictor=680 common_prefix=0 exact=false original_recipe=1336
+    regression_test.go:73: source=0-4096 mode=2 top=15 actual=627 predictor=681 common_prefix=0 exact=false original_recipe=1336
+    regression_test.go:73: source=0-16384 mode=0 top=14 actual=1791 predictor=2923 common_prefix=2 exact=false original_recipe=3984
+    regression_test.go:106: panel=0-16384 top=14 arm=0 pair=0 cpu_ns=510458 wall_ns=509886 alloc=141269
+    regression_test.go:106: panel=0-16384 top=14 arm=1 pair=0 cpu_ns=124541 wall_ns=124014 alloc=107402
+    regression_test.go:106: panel=0-16384 top=14 arm=1 pair=1 cpu_ns=98500 wall_ns=98669 alloc=104445
+    regression_test.go:106: panel=0-16384 top=14 arm=0 pair=1 cpu_ns=205125 wall_ns=205267 alloc=141275
+    regression_test.go:106: panel=0-16384 top=14 arm=0 pair=2 cpu_ns=238708 wall_ns=245187 alloc=141275
+    regression_test.go:106: panel=0-16384 top=14 arm=1 pair=2 cpu_ns=147833 wall_ns=147035 alloc=104451
+    regression_test.go:106: panel=0-16384 top=14 arm=1 pair=3 cpu_ns=99875 wall_ns=99961 alloc=104451
+    regression_test.go:106: panel=0-16384 top=14 arm=0 pair=3 cpu_ns=189208 wall_ns=189319 alloc=141275
+    regression_test.go:73: source=0-16384 mode=0 top=15 actual=1791 predictor=2926 common_prefix=2 exact=false original_recipe=3984
+    regression_test.go:106: panel=0-16384 top=15 arm=0 pair=0 cpu_ns=188000 wall_ns=188107 alloc=141275
+    regression_test.go:106: panel=0-16384 top=15 arm=1 pair=0 cpu_ns=102833 wall_ns=102951 alloc=104451
+    regression_test.go:106: panel=0-16384 top=15 arm=1 pair=1 cpu_ns=107208 wall_ns=106384 alloc=104451
+    regression_test.go:106: panel=0-16384 top=15 arm=0 pair=1 cpu_ns=198541 wall_ns=198750 alloc=141275
+    regression_test.go:106: panel=0-16384 top=15 arm=0 pair=2 cpu_ns=190208 wall_ns=189429 alloc=141275
+    regression_test.go:106: panel=0-16384 top=15 arm=1 pair=2 cpu_ns=103208 wall_ns=103317 alloc=104451
+    regression_test.go:106: panel=0-16384 top=15 arm=1 pair=3 cpu_ns=102416 wall_ns=102569 alloc=104451
+    regression_test.go:106: panel=0-16384 top=15 arm=0 pair=3 cpu_ns=189166 wall_ns=188210 alloc=141275
+    regression_test.go:73: source=0-16384 mode=1 top=14 actual=2624 predictor=2923 common_prefix=0 exact=false original_recipe=5869
+    regression_test.go:73: source=0-16384 mode=1 top=15 actual=2624 predictor=2926 common_prefix=0 exact=false original_recipe=5869
+    regression_test.go:73: source=0-16384 mode=2 top=14 actual=2565 predictor=2923 common_prefix=0 exact=false original_recipe=5698
+    regression_test.go:73: source=0-16384 mode=2 top=15 actual=2565 predictor=2926 common_prefix=0 exact=false original_recipe=5698
+    regression_test.go:73: source=0-65536 mode=0 top=14 actual=7836 predictor=11920 common_prefix=2 exact=false original_recipe=18542
+    regression_test.go:106: panel=0-65536 top=14 arm=0 pair=0 cpu_ns=994833 wall_ns=992099 alloc=817155
+    regression_test.go:106: panel=0-65536 top=14 arm=1 pair=0 cpu_ns=653958 wall_ns=651683 alloc=669733
+    regression_test.go:106: panel=0-65536 top=14 arm=1 pair=1 cpu_ns=615416 wall_ns=614667 alloc=669733
+    regression_test.go:106: panel=0-65536 top=14 arm=0 pair=1 cpu_ns=982791 wall_ns=980551 alloc=817155
+    regression_test.go:106: panel=0-65536 top=14 arm=0 pair=2 cpu_ns=1002583 wall_ns=998323 alloc=817155
+    regression_test.go:106: panel=0-65536 top=14 arm=1 pair=2 cpu_ns=619875 wall_ns=618841 alloc=669733
+    regression_test.go:106: panel=0-65536 top=14 arm=1 pair=3 cpu_ns=573666 wall_ns=563922 alloc=669733
+    regression_test.go:106: panel=0-65536 top=14 arm=0 pair=3 cpu_ns=974291 wall_ns=971039 alloc=817155
+    regression_test.go:73: source=0-65536 mode=0 top=15 actual=7836 predictor=11812 common_prefix=2 exact=false original_recipe=18542
+    regression_test.go:106: panel=0-65536 top=15 arm=0 pair=0 cpu_ns=967000 wall_ns=963970 alloc=817155
+    regression_test.go:106: panel=0-65536 top=15 arm=1 pair=0 cpu_ns=591250 wall_ns=590470 alloc=669733
+    regression_test.go:106: panel=0-65536 top=15 arm=1 pair=1 cpu_ns=597916 wall_ns=595487 alloc=669733
+    regression_test.go:106: panel=0-65536 top=15 arm=0 pair=1 cpu_ns=982291 wall_ns=979640 alloc=817155
+    regression_test.go:106: panel=0-65536 top=15 arm=0 pair=2 cpu_ns=972041 wall_ns=961999 alloc=817155
+    regression_test.go:106: panel=0-65536 top=15 arm=1 pair=2 cpu_ns=590583 wall_ns=589882 alloc=669733
+    regression_test.go:106: panel=0-65536 top=15 arm=1 pair=3 cpu_ns=556958 wall_ns=554487 alloc=669733
+    regression_test.go:106: panel=0-65536 top=15 arm=0 pair=3 cpu_ns=682958 wall_ns=682330 alloc=817155
+    regression_test.go:73: source=0-65536 mode=1 top=14 actual=10098 predictor=11920 common_prefix=0 exact=false original_recipe=24818
+    regression_test.go:73: source=0-65536 mode=1 top=15 actual=10098 predictor=11812 common_prefix=0 exact=false original_recipe=24818
+    regression_test.go:73: source=0-65536 mode=2 top=14 actual=9652 predictor=11920 common_prefix=0 exact=false original_recipe=23875
+    regression_test.go:73: source=0-65536 mode=2 top=15 actual=9652 predictor=11812 common_prefix=0 exact=false original_recipe=23875
+    regression_test.go:73: source=1-4096 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-4096 top=14 arm=0 pair=0 cpu_ns=2375 wall_ns=2490 alloc=8981
+    regression_test.go:106: panel=1-4096 top=14 arm=1 pair=0 cpu_ns=916 wall_ns=970 alloc=21
+    regression_test.go:106: panel=1-4096 top=14 arm=1 pair=1 cpu_ns=958 wall_ns=936 alloc=21
+    regression_test.go:106: panel=1-4096 top=14 arm=0 pair=1 cpu_ns=3583 wall_ns=3611 alloc=8981
+    regression_test.go:106: panel=1-4096 top=14 arm=0 pair=2 cpu_ns=6250 wall_ns=6288 alloc=8981
+    regression_test.go:106: panel=1-4096 top=14 arm=1 pair=2 cpu_ns=916 wall_ns=933 alloc=21
+    regression_test.go:106: panel=1-4096 top=14 arm=1 pair=3 cpu_ns=875 wall_ns=920 alloc=21
+    regression_test.go:106: panel=1-4096 top=14 arm=0 pair=3 cpu_ns=3375 wall_ns=3404 alloc=8981
+    regression_test.go:73: source=1-4096 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-4096 top=15 arm=0 pair=0 cpu_ns=2416 wall_ns=2462 alloc=8981
+    regression_test.go:106: panel=1-4096 top=15 arm=1 pair=0 cpu_ns=958 wall_ns=976 alloc=21
+    regression_test.go:106: panel=1-4096 top=15 arm=1 pair=1 cpu_ns=916 wall_ns=935 alloc=21
+    regression_test.go:106: panel=1-4096 top=15 arm=0 pair=1 cpu_ns=2750 wall_ns=2765 alloc=8981
+    regression_test.go:106: panel=1-4096 top=15 arm=0 pair=2 cpu_ns=2291 wall_ns=2336 alloc=8981
+    regression_test.go:106: panel=1-4096 top=15 arm=1 pair=2 cpu_ns=916 wall_ns=924 alloc=21
+    regression_test.go:106: panel=1-4096 top=15 arm=1 pair=3 cpu_ns=916 wall_ns=925 alloc=21
+    regression_test.go:106: panel=1-4096 top=15 arm=0 pair=3 cpu_ns=3083 wall_ns=3104 alloc=8981
+    regression_test.go:73: source=1-4096 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-4096 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-4096 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-4096 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-16384 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-16384 top=14 arm=0 pair=0 cpu_ns=10333 wall_ns=10388 alloc=36885
+    regression_test.go:106: panel=1-16384 top=14 arm=1 pair=0 cpu_ns=1666 wall_ns=1692 alloc=21
+    regression_test.go:106: panel=1-16384 top=14 arm=1 pair=1 cpu_ns=1666 wall_ns=1655 alloc=21
+    regression_test.go:106: panel=1-16384 top=14 arm=0 pair=1 cpu_ns=10750 wall_ns=10774 alloc=36885
+    regression_test.go:106: panel=1-16384 top=14 arm=0 pair=2 cpu_ns=5166 wall_ns=5240 alloc=36885
+    regression_test.go:106: panel=1-16384 top=14 arm=1 pair=2 cpu_ns=2541 wall_ns=2617 alloc=21
+    regression_test.go:106: panel=1-16384 top=14 arm=1 pair=3 cpu_ns=2541 wall_ns=2595 alloc=21
+    regression_test.go:106: panel=1-16384 top=14 arm=0 pair=3 cpu_ns=16750 wall_ns=16808 alloc=36885
+    regression_test.go:73: source=1-16384 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-16384 top=15 arm=0 pair=0 cpu_ns=6375 wall_ns=6425 alloc=36885
+    regression_test.go:106: panel=1-16384 top=15 arm=1 pair=0 cpu_ns=1708 wall_ns=1753 alloc=21
+    regression_test.go:106: panel=1-16384 top=15 arm=1 pair=1 cpu_ns=1666 wall_ns=1685 alloc=21
+    regression_test.go:106: panel=1-16384 top=15 arm=0 pair=1 cpu_ns=10958 wall_ns=11013 alloc=36885
+    regression_test.go:106: panel=1-16384 top=15 arm=0 pair=2 cpu_ns=3708 wall_ns=3713 alloc=36885
+    regression_test.go:106: panel=1-16384 top=15 arm=1 pair=2 cpu_ns=1625 wall_ns=1659 alloc=21
+    regression_test.go:106: panel=1-16384 top=15 arm=1 pair=3 cpu_ns=1625 wall_ns=1628 alloc=21
+    regression_test.go:106: panel=1-16384 top=15 arm=0 pair=3 cpu_ns=10875 wall_ns=10907 alloc=36885
+    regression_test.go:73: source=1-16384 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-16384 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-16384 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-16384 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-65536 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-65536 top=14 arm=0 pair=0 cpu_ns=34250 wall_ns=34306 alloc=147483
+    regression_test.go:106: panel=1-65536 top=14 arm=1 pair=0 cpu_ns=2791 wall_ns=2858 alloc=21
+    regression_test.go:106: panel=1-65536 top=14 arm=1 pair=1 cpu_ns=2750 wall_ns=2785 alloc=21
+    regression_test.go:106: panel=1-65536 top=14 arm=0 pair=1 cpu_ns=40958 wall_ns=40994 alloc=147483
+    regression_test.go:106: panel=1-65536 top=14 arm=0 pair=2 cpu_ns=19083 wall_ns=19093 alloc=147483
+    regression_test.go:106: panel=1-65536 top=14 arm=1 pair=2 cpu_ns=2750 wall_ns=2820 alloc=21
+    regression_test.go:106: panel=1-65536 top=14 arm=1 pair=3 cpu_ns=2791 wall_ns=2814 alloc=21
+    regression_test.go:106: panel=1-65536 top=14 arm=0 pair=3 cpu_ns=42708 wall_ns=42767 alloc=147483
+    regression_test.go:73: source=1-65536 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=1-65536 top=15 arm=0 pair=0 cpu_ns=20916 wall_ns=21007 alloc=147483
+    regression_test.go:106: panel=1-65536 top=15 arm=1 pair=0 cpu_ns=4041 wall_ns=4052 alloc=21
+    regression_test.go:106: panel=1-65536 top=15 arm=1 pair=1 cpu_ns=3500 wall_ns=3550 alloc=21
+    regression_test.go:106: panel=1-65536 top=15 arm=0 pair=1 cpu_ns=48708 wall_ns=48767 alloc=147483
+    regression_test.go:106: panel=1-65536 top=15 arm=0 pair=2 cpu_ns=41291 wall_ns=41358 alloc=147483
+    regression_test.go:106: panel=1-65536 top=15 arm=1 pair=2 cpu_ns=3083 wall_ns=3115 alloc=21
+    regression_test.go:106: panel=1-65536 top=15 arm=1 pair=3 cpu_ns=3041 wall_ns=3088 alloc=21
+    regression_test.go:106: panel=1-65536 top=15 arm=0 pair=3 cpu_ns=37583 wall_ns=37658 alloc=147483
+    regression_test.go:73: source=1-65536 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-65536 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-65536 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=1-65536 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=2-4096 mode=0 top=14 actual=365 predictor=688 common_prefix=0 exact=false original_recipe=728
+    regression_test.go:106: panel=2-4096 top=14 arm=0 pair=0 cpu_ns=27500 wall_ns=27552 alloc=31445
+    regression_test.go:106: panel=2-4096 top=14 arm=1 pair=0 cpu_ns=17958 wall_ns=18015 alloc=22525
+    regression_test.go:106: panel=2-4096 top=14 arm=1 pair=1 cpu_ns=18458 wall_ns=18500 alloc=22525
+    regression_test.go:106: panel=2-4096 top=14 arm=0 pair=1 cpu_ns=24125 wall_ns=24185 alloc=31445
+    regression_test.go:106: panel=2-4096 top=14 arm=0 pair=2 cpu_ns=27541 wall_ns=27610 alloc=31445
+    regression_test.go:106: panel=2-4096 top=14 arm=1 pair=2 cpu_ns=16583 wall_ns=16627 alloc=22525
+    regression_test.go:106: panel=2-4096 top=14 arm=1 pair=3 cpu_ns=16375 wall_ns=16406 alloc=22525
+    regression_test.go:106: panel=2-4096 top=14 arm=0 pair=3 cpu_ns=26666 wall_ns=26719 alloc=31445
+    regression_test.go:73: source=2-4096 mode=0 top=15 actual=365 predictor=685 common_prefix=0 exact=false original_recipe=728
+    regression_test.go:106: panel=2-4096 top=15 arm=0 pair=0 cpu_ns=30791 wall_ns=30886 alloc=31445
+    regression_test.go:106: panel=2-4096 top=15 arm=1 pair=0 cpu_ns=15916 wall_ns=16023 alloc=22525
+    regression_test.go:106: panel=2-4096 top=15 arm=1 pair=1 cpu_ns=24541 wall_ns=24610 alloc=22525
+    regression_test.go:106: panel=2-4096 top=15 arm=0 pair=1 cpu_ns=27291 wall_ns=27345 alloc=31445
+    regression_test.go:106: panel=2-4096 top=15 arm=0 pair=2 cpu_ns=42458 wall_ns=42513 alloc=31445
+    regression_test.go:106: panel=2-4096 top=15 arm=1 pair=2 cpu_ns=33666 wall_ns=33735 alloc=22525
+    regression_test.go:106: panel=2-4096 top=15 arm=1 pair=3 cpu_ns=21958 wall_ns=21980 alloc=22525
+    regression_test.go:106: panel=2-4096 top=15 arm=0 pair=3 cpu_ns=28541 wall_ns=28601 alloc=31445
+    regression_test.go:73: source=2-4096 mode=1 top=14 actual=693 predictor=688 common_prefix=0 exact=false original_recipe=1306
+    regression_test.go:73: source=2-4096 mode=1 top=15 actual=693 predictor=685 common_prefix=0 exact=false original_recipe=1306
+    regression_test.go:73: source=2-4096 mode=2 top=14 actual=730 predictor=688 common_prefix=0 exact=false original_recipe=1377
+    regression_test.go:73: source=2-4096 mode=2 top=15 actual=730 predictor=685 common_prefix=0 exact=false original_recipe=1377
+    regression_test.go:73: source=2-16384 mode=0 top=14 actual=1386 predictor=3147 common_prefix=0 exact=false original_recipe=2764
+    regression_test.go:106: panel=2-16384 top=14 arm=0 pair=0 cpu_ns=232500 wall_ns=232637 alloc=141275
+    regression_test.go:106: panel=2-16384 top=14 arm=1 pair=0 cpu_ns=122666 wall_ns=122791 alloc=104451
+    regression_test.go:106: panel=2-16384 top=14 arm=1 pair=1 cpu_ns=106041 wall_ns=105740 alloc=104451
+    regression_test.go:106: panel=2-16384 top=14 arm=0 pair=1 cpu_ns=166000 wall_ns=166131 alloc=141275
+    regression_test.go:106: panel=2-16384 top=14 arm=0 pair=2 cpu_ns=123375 wall_ns=123454 alloc=141275
+    regression_test.go:106: panel=2-16384 top=14 arm=1 pair=2 cpu_ns=82833 wall_ns=81834 alloc=104451
+    regression_test.go:106: panel=2-16384 top=14 arm=1 pair=3 cpu_ns=112333 wall_ns=112483 alloc=104451
+    regression_test.go:106: panel=2-16384 top=14 arm=0 pair=3 cpu_ns=187666 wall_ns=187774 alloc=141275
+    regression_test.go:73: source=2-16384 mode=0 top=15 actual=1386 predictor=3157 common_prefix=0 exact=false original_recipe=2764
+    regression_test.go:106: panel=2-16384 top=15 arm=0 pair=0 cpu_ns=138166 wall_ns=138200 alloc=141275
+    regression_test.go:106: panel=2-16384 top=15 arm=1 pair=0 cpu_ns=107166 wall_ns=107189 alloc=104451
+    regression_test.go:106: panel=2-16384 top=15 arm=1 pair=1 cpu_ns=78458 wall_ns=78552 alloc=104451
+    regression_test.go:106: panel=2-16384 top=15 arm=0 pair=1 cpu_ns=274875 wall_ns=275008 alloc=141275
+    regression_test.go:106: panel=2-16384 top=15 arm=0 pair=2 cpu_ns=208916 wall_ns=207317 alloc=141275
+    regression_test.go:106: panel=2-16384 top=15 arm=1 pair=2 cpu_ns=123541 wall_ns=123683 alloc=104451
+    regression_test.go:106: panel=2-16384 top=15 arm=1 pair=3 cpu_ns=124875 wall_ns=124157 alloc=104451
+    regression_test.go:106: panel=2-16384 top=15 arm=0 pair=3 cpu_ns=219291 wall_ns=219378 alloc=141275
+    regression_test.go:73: source=2-16384 mode=1 top=14 actual=2969 predictor=3147 common_prefix=0 exact=false original_recipe=5744
+    regression_test.go:73: source=2-16384 mode=1 top=15 actual=2969 predictor=3157 common_prefix=0 exact=false original_recipe=5744
+    regression_test.go:73: source=2-16384 mode=2 top=14 actual=3087 predictor=3147 common_prefix=0 exact=false original_recipe=6043
+    regression_test.go:73: source=2-16384 mode=2 top=15 actual=3087 predictor=3157 common_prefix=0 exact=false original_recipe=6043
+    regression_test.go:73: source=2-65536 mode=0 top=14 actual=5343 predictor=12709 common_prefix=0 exact=false original_recipe=11158
+    regression_test.go:106: panel=2-65536 top=14 arm=0 pair=0 cpu_ns=1122291 wall_ns=1118518 alloc=817155
+    regression_test.go:106: panel=2-65536 top=14 arm=1 pair=0 cpu_ns=709333 wall_ns=706754 alloc=669733
+    regression_test.go:106: panel=2-65536 top=14 arm=1 pair=1 cpu_ns=678083 wall_ns=683702 alloc=669733
+    regression_test.go:106: panel=2-65536 top=14 arm=0 pair=1 cpu_ns=1062958 wall_ns=1059986 alloc=817155
+    regression_test.go:106: panel=2-65536 top=14 arm=0 pair=2 cpu_ns=1072958 wall_ns=1069702 alloc=817155
+    regression_test.go:106: panel=2-65536 top=14 arm=1 pair=2 cpu_ns=690583 wall_ns=687771 alloc=669733
+    regression_test.go:106: panel=2-65536 top=14 arm=1 pair=3 cpu_ns=661583 wall_ns=660922 alloc=669733
+    regression_test.go:106: panel=2-65536 top=14 arm=0 pair=3 cpu_ns=1105250 wall_ns=1101747 alloc=817155
+    regression_test.go:73: source=2-65536 mode=0 top=15 actual=5343 predictor=12969 common_prefix=0 exact=false original_recipe=11158
+    regression_test.go:106: panel=2-65536 top=15 arm=0 pair=0 cpu_ns=1128708 wall_ns=1126275 alloc=817155
+    regression_test.go:106: panel=2-65536 top=15 arm=1 pair=0 cpu_ns=732958 wall_ns=727861 alloc=669733
+    regression_test.go:106: panel=2-65536 top=15 arm=1 pair=1 cpu_ns=749333 wall_ns=703828 alloc=669733
+    regression_test.go:106: panel=2-65536 top=15 arm=0 pair=1 cpu_ns=1119666 wall_ns=1116056 alloc=817155
+    regression_test.go:106: panel=2-65536 top=15 arm=0 pair=2 cpu_ns=1116125 wall_ns=1110960 alloc=817155
+    regression_test.go:106: panel=2-65536 top=15 arm=1 pair=2 cpu_ns=669708 wall_ns=667569 alloc=669733
+    regression_test.go:106: panel=2-65536 top=15 arm=1 pair=3 cpu_ns=699958 wall_ns=697482 alloc=669733
+    regression_test.go:106: panel=2-65536 top=15 arm=0 pair=3 cpu_ns=1149666 wall_ns=1141881 alloc=817155
+    regression_test.go:73: source=2-65536 mode=1 top=14 actual=11636 predictor=12709 common_prefix=0 exact=false original_recipe=23658
+    regression_test.go:73: source=2-65536 mode=1 top=15 actual=11636 predictor=12969 common_prefix=0 exact=false original_recipe=23658
+    regression_test.go:73: source=2-65536 mode=2 top=14 actual=12538 predictor=12709 common_prefix=0 exact=false original_recipe=26425
+    regression_test.go:73: source=2-65536 mode=2 top=15 actual=12538 predictor=12969 common_prefix=0 exact=false original_recipe=26425
+    regression_test.go:73: source=3-4096 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-4096 top=14 arm=0 pair=0 cpu_ns=3625 wall_ns=3776 alloc=8981
+    regression_test.go:106: panel=3-4096 top=14 arm=1 pair=0 cpu_ns=1625 wall_ns=1657 alloc=21
+    regression_test.go:106: panel=3-4096 top=14 arm=1 pair=1 cpu_ns=1583 wall_ns=1619 alloc=21
+    regression_test.go:106: panel=3-4096 top=14 arm=0 pair=1 cpu_ns=7083 wall_ns=7163 alloc=8981
+    regression_test.go:106: panel=3-4096 top=14 arm=0 pair=2 cpu_ns=3541 wall_ns=3544 alloc=8981
+    regression_test.go:106: panel=3-4096 top=14 arm=1 pair=2 cpu_ns=1625 wall_ns=1668 alloc=21
+    regression_test.go:106: panel=3-4096 top=14 arm=1 pair=3 cpu_ns=1541 wall_ns=1559 alloc=21
+    regression_test.go:106: panel=3-4096 top=14 arm=0 pair=3 cpu_ns=4375 wall_ns=4418 alloc=8981
+    regression_test.go:73: source=3-4096 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-4096 top=15 arm=0 pair=0 cpu_ns=3750 wall_ns=3789 alloc=8981
+    regression_test.go:106: panel=3-4096 top=15 arm=1 pair=0 cpu_ns=1666 wall_ns=1693 alloc=21
+    regression_test.go:106: panel=3-4096 top=15 arm=1 pair=1 cpu_ns=1583 wall_ns=1619 alloc=21
+    regression_test.go:106: panel=3-4096 top=15 arm=0 pair=1 cpu_ns=4291 wall_ns=4324 alloc=8981
+    regression_test.go:106: panel=3-4096 top=15 arm=0 pair=2 cpu_ns=3791 wall_ns=3792 alloc=8981
+    regression_test.go:106: panel=3-4096 top=15 arm=1 pair=2 cpu_ns=1625 wall_ns=1640 alloc=21
+    regression_test.go:106: panel=3-4096 top=15 arm=1 pair=3 cpu_ns=1666 wall_ns=1700 alloc=21
+    regression_test.go:106: panel=3-4096 top=15 arm=0 pair=3 cpu_ns=4291 wall_ns=4347 alloc=8981
+    regression_test.go:73: source=3-4096 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-4096 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-4096 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-4096 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-16384 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-16384 top=14 arm=0 pair=0 cpu_ns=12875 wall_ns=12932 alloc=36885
+    regression_test.go:106: panel=3-16384 top=14 arm=1 pair=0 cpu_ns=2541 wall_ns=2544 alloc=21
+    regression_test.go:106: panel=3-16384 top=14 arm=1 pair=1 cpu_ns=6500 wall_ns=6548 alloc=21
+    regression_test.go:106: panel=3-16384 top=14 arm=0 pair=1 cpu_ns=14666 wall_ns=14726 alloc=36885
+    regression_test.go:106: panel=3-16384 top=14 arm=0 pair=2 cpu_ns=5791 wall_ns=5857 alloc=36885
+    regression_test.go:106: panel=3-16384 top=14 arm=1 pair=2 cpu_ns=2541 wall_ns=2577 alloc=21
+    regression_test.go:106: panel=3-16384 top=14 arm=1 pair=3 cpu_ns=2541 wall_ns=2564 alloc=21
+    regression_test.go:106: panel=3-16384 top=14 arm=0 pair=3 cpu_ns=12958 wall_ns=13000 alloc=36885
+    regression_test.go:73: source=3-16384 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-16384 top=15 arm=0 pair=0 cpu_ns=5750 wall_ns=5813 alloc=36885
+    regression_test.go:106: panel=3-16384 top=15 arm=1 pair=0 cpu_ns=2875 wall_ns=3004 alloc=21
+    regression_test.go:106: panel=3-16384 top=15 arm=1 pair=1 cpu_ns=2583 wall_ns=2592 alloc=21
+    regression_test.go:106: panel=3-16384 top=15 arm=0 pair=1 cpu_ns=15416 wall_ns=15450 alloc=36885
+    regression_test.go:106: panel=3-16384 top=15 arm=0 pair=2 cpu_ns=5750 wall_ns=5764 alloc=36885
+    regression_test.go:106: panel=3-16384 top=15 arm=1 pair=2 cpu_ns=2500 wall_ns=2543 alloc=21
+    regression_test.go:106: panel=3-16384 top=15 arm=1 pair=3 cpu_ns=2583 wall_ns=2583 alloc=21
+    regression_test.go:106: panel=3-16384 top=15 arm=0 pair=3 cpu_ns=14625 wall_ns=13605 alloc=36885
+    regression_test.go:73: source=3-16384 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-16384 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-16384 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-16384 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-65536 mode=0 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-65536 top=14 arm=0 pair=0 cpu_ns=47833 wall_ns=47938 alloc=147483
+    regression_test.go:106: panel=3-65536 top=14 arm=1 pair=0 cpu_ns=3916 wall_ns=3955 alloc=21
+    regression_test.go:106: panel=3-65536 top=14 arm=1 pair=1 cpu_ns=3875 wall_ns=3945 alloc=21
+    regression_test.go:106: panel=3-65536 top=14 arm=0 pair=1 cpu_ns=47333 wall_ns=47437 alloc=147483
+    regression_test.go:106: panel=3-65536 top=14 arm=0 pair=2 cpu_ns=27000 wall_ns=27022 alloc=147483
+    regression_test.go:106: panel=3-65536 top=14 arm=1 pair=2 cpu_ns=3916 wall_ns=3933 alloc=21
+    regression_test.go:106: panel=3-65536 top=14 arm=1 pair=3 cpu_ns=5041 wall_ns=5062 alloc=21
+    regression_test.go:106: panel=3-65536 top=14 arm=0 pair=3 cpu_ns=56541 wall_ns=56621 alloc=147483
+    regression_test.go:73: source=3-65536 mode=0 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:106: panel=3-65536 top=15 arm=0 pair=0 cpu_ns=25708 wall_ns=25763 alloc=147483
+    regression_test.go:106: panel=3-65536 top=15 arm=1 pair=0 cpu_ns=4291 wall_ns=4306 alloc=21
+    regression_test.go:106: panel=3-65536 top=15 arm=1 pair=1 cpu_ns=4083 wall_ns=4160 alloc=21
+    regression_test.go:106: panel=3-65536 top=15 arm=0 pair=1 cpu_ns=60208 wall_ns=60264 alloc=147483
+    regression_test.go:106: panel=3-65536 top=15 arm=0 pair=2 cpu_ns=27416 wall_ns=27487 alloc=147483
+    regression_test.go:106: panel=3-65536 top=15 arm=1 pair=2 cpu_ns=4333 wall_ns=4369 alloc=21
+    regression_test.go:106: panel=3-65536 top=15 arm=1 pair=3 cpu_ns=7041 wall_ns=7053 alloc=21
+    regression_test.go:106: panel=3-65536 top=15 arm=0 pair=3 cpu_ns=58666 wall_ns=58766 alloc=147483
+    regression_test.go:73: source=3-65536 mode=1 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-65536 mode=1 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-65536 mode=2 top=14 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+    regression_test.go:73: source=3-65536 mode=2 top=15 actual=1 predictor=1 common_prefix=1 exact=true original_recipe=3
+--- PASS: TestBacklogReferenceSnappyCommandSink1894 (1.00s)
+PASS
+ok  	command-line-arguments	1.008s

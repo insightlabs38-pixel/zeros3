@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "3a154d3da10b9a16ce21f70de8100e5c92b1b527237780a9534ede1ca1a37382"
+ 
+ // END rgProducerSource
+ 
+@@ -186425,6 +186425,13 @@
+ 				for _, big := range []bool{bigFirst, !bigFirst} {
+ 					for _, legacy := range []bool{false, true} {
+ 						for _, lb := range hcBrotliz3_lgBlockCandidates(q, tr.LgWin, stage) {
++							// On a stream shorter than the smallest input block, with the
++							// same ring geometry, an other explicit block cannot change any
++							// natural boundary. Stage 1 already tried this exact profile.
++							if stage == 1 && len(body) < 1<<16 && lb <= tr.LgWin {
++								continue
++							}
++
+ 							ring := 1 << uint(1+max(tr.LgWin, hcBrotliz3Params{Quality: q, LgWin: tr.LgWin, LgBlock: lb}.lgBlock()))
+ 							if legacy && len(body) <= ring-1<<uint(hcBrotliz3Params{Quality: q, LgWin: tr.LgWin, LgBlock: lb}.lgBlock()) {
+ 								continue
