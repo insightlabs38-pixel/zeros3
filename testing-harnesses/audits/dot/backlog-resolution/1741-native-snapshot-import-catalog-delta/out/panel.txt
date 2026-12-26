@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeSnapshotImportDelta1741
+    regression_test.go:142: delta1741 mode=full sample=0 entries=8192 changed=24 elapsed_ns=9634681 alloc=6787336
+    regression_test.go:142: delta1741 mode=full sample=1 entries=8192 changed=24 elapsed_ns=9260782 alloc=6787336
+    regression_test.go:142: delta1741 mode=full sample=2 entries=8192 changed=24 elapsed_ns=8028675 alloc=6787352
+    regression_test.go:142: delta1741 mode=delta sample=0 entries=8192 changed=24 elapsed_ns=2593988 alloc=2520440
+    regression_test.go:142: delta1741 mode=delta sample=1 entries=8192 changed=24 elapsed_ns=2852609 alloc=2520440
+    regression_test.go:142: delta1741 mode=delta sample=2 entries=8192 changed=24 elapsed_ns=6095647 alloc=2520440
+--- PASS: TestBacklogNativeSnapshotImportDelta1741 (0.52s)
+PASS

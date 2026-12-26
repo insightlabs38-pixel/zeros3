@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "dd1ca9df4445973534e3c0916faaabdb6cbfbd85ee790b2f3ba3db41b2defab0"
+ 
+ // END rgProducerSource
+ 
+@@ -230412,7 +230412,7 @@
+ 		}
+ 	}
+ 	defer s.maintTouch()
+-	if frame, _, err = s.snapshotForm(d, frame); err != nil {
++	if frame, _, err = s.snapshotImportForm(d, frame, since); err != nil {
+ 		return o, err
+ 	}
+ 	fireTestHook(hookBundleBeforeSnapshot)
+@@ -237457,6 +237457,83 @@
+ 
+ const hookSnapCatalogNodes = "snapshot-catalog-nodes"
+ 
++// snapshotImportDeltaRows compares two already decoded exact descriptors.
++// A large changed set is better served by the incumbent complete builder;
++// the crossover is a cost choice, not a limit on accepted snapshots.
++func snapshotImportDeltaRows(old, d snapshotDescriptorV1) (rows []ftRow, ok bool) {
++	if len(d.Entries) < 2048 || len(old.Entries) < 2048 {
++		return nil, false
++	}
++	// Only choose the delta path for sparse changes. All other cases retain
++	// the ordinary complete exact-frame builder.
++	limit := max(64, max(len(old.Entries), len(d.Entries))/16)
++	var buf []byte
++	add := func(e *snapshotEntryV1) bool {
++		sum, err := decodeHexSHA256(e.ManifestSHA256)
++		if err != nil || e.ManifestSHA256 != hex.EncodeToString(sum[:]) {
++			return false
++		}
++		row, ok := snapRowOf(&buf, e.Key, e.ManifestUUID, sum, e.Size, e.ETag, e.ContentType)
++		if !ok {
++			return false
++		}
++		rows = append(rows, row)
++		return len(rows) <= limit
++	}
++	i, j := 0, 0
++	for i < len(old.Entries) || j < len(d.Entries) {
++		switch {
++		case j == len(d.Entries) || i < len(old.Entries) && old.Entries[i].Key < d.Entries[j].Key:
++			rows = append(rows, ftRow{key: old.Entries[i].Key})
++			i++
++			if len(rows) > limit {
++				return nil, false
++			}
++		case i == len(old.Entries) || d.Entries[j].Key < old.Entries[i].Key:
++			if !add(&d.Entries[j]) {
++				return nil, false
++			}
++			j++
++		default:
++			if old.Entries[i] != d.Entries[j] && !add(&d.Entries[j]) {
++				return nil, false
++			}
++			i++
++			j++
++		}
++	}
++	return rows, true
++}
++
++// snapshotImportForm keeps the original exact portable-frame contract. A
++// differential import already pins and has decoded its earlier descriptor;
++// use its native catalog as an immutable base when the change set is sparse.
++func (s *Store) snapshotImportForm(d snapshotDescriptorV1, frame []byte, since *SnapshotView) ([]byte, *snapCatalog, error) {
++	if since == nil || frame == nil || since.s != s || s.writeSnapshotPages || !s.snapCatalogsHead(d) ||
++		since.d.SourceBucket != d.SourceBucket || since.d.SourcePrefix != d.SourcePrefix {
++		return s.snapshotForm(d, frame)
++	}
++	rows, ok := snapshotImportDeltaRows(since.d, d)
++	if !ok {
++		return s.snapshotForm(d, frame)
++	}
++	base, e := s.snapCatalogAt(since.d.SnapshotID)
++	if e != nil {
++		return nil, nil, e
++	}
++	if base == nil || base.objects != int64(len(since.d.Entries)) || base.bucket != d.SourceBucket || base.prefix != d.SourcePrefix {
++		return s.snapshotForm(d, frame)
++	}
++	if again, e := encodeSnapshotDescriptor(d); e != nil || !bytes.Equal(again, frame) {
++		return frame, nil, nil
++	}
++	c, e := s.snapCommit(d, base, rows)
++	if e != nil {
++		return nil, nil, e
++	}
++	return c.raw, c, nil
++}
++
+ // snapshotForm returns the bytes to store for a snapshot: a catalog's root, whose nodes are then durable, the pages of the older
+ // experiment, or frame itself. frame (nil: not made yet) is kept whenever a catalog would not give back the same bytes.
+ func (s *Store) snapshotForm(d snapshotDescriptorV1, frame []byte) (data []byte, c *snapCatalog, err error) {

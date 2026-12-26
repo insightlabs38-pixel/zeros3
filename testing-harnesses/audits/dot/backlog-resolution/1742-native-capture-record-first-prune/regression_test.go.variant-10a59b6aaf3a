@@ -1,0 +1,371 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"testing"
+)
+
+func captureRetireFixture1742(t *testing.T, s *Store) (string, *CaptureResult, *CaptureResult) {
+	t.Helper()
+	ok := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	for _, b := range []string{"left", "right"} {
+		ok(s.CreateBucket(b))
+		_, e := s.PutObject(b, "file", []byte("old "+b), "", nil)
+		ok(e)
+	}
+	series := newUUIDv7()
+	req := CaptureRequest{Version: captureVersion, Series: series, New: true, Name: "retire", Operation: newUUIDv7(), Members: []CaptureMember{{Name: "left", Kind: "snapshot", Bucket: "left"}, {Name: "right", Kind: "snapshot", Bucket: "right"}}}
+	old, e := s.CaptureTake(req, func() {})
+	ok(e)
+	for _, b := range []string{"left", "right"} {
+		_, e = s.PutObject(b, "file", []byte("new "+b), "", nil)
+		ok(e)
+	}
+	req.New = false
+	req.Operation = newUUIDv7()
+	req.Members = nil
+	newer, e := s.CaptureTake(req, func() {})
+	ok(e)
+	return series, old, newer
+}
+func captureExact1742(t *testing.T, s *Store, r *CaptureResult, prefix string) {
+	t.Helper()
+	c, e := s.CaptureAt(r.Series, r.Generation, true)
+	if e != nil || c.Commitment != r.Commitment || len(c.Missing) != 0 {
+		t.Fatal("capture not exact", c, e)
+	}
+	for _, m := range c.Members {
+		if m.Kind != "snapshot" {
+			continue
+		}
+		f, e := s.SnapshotOpenFile(m.ID, "file")
+		if e != nil {
+			t.Fatal(e)
+		}
+		want := []byte(prefix + " " + m.Name)
+		got := make([]byte, len(want))
+		n, e := f.ReadAt(got, 0)
+		if e != nil || n != len(want) || !bytes.Equal(got, want) {
+			t.Fatal("body", m.Name)
+		}
+	}
+}
+func deep1742(t *testing.T, s *Store) {
+	t.Helper()
+	v, e := s.Verify(true)
+	if e != nil || !v.OK() {
+		t.Fatal(e, v.Issues)
+	}
+}
+func TestBacklogNativeCaptureRecordFirstPrune1742(t *testing.T) {
+	ok := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	if cut := os.Getenv("ZS_RETIRE_NATIVE_CUT_1742"); cut != "" {
+		testHook = func(p string) {
+			if p == cut {
+				os.Exit(73)
+			}
+		}
+		s, e := OpenStore(os.Getenv("ZS_RETIRE_NATIVE_STORE_1742"))
+		ok(e)
+		_, e = s.CapturePrune(os.Getenv("ZS_RETIRE_NATIVE_SERIES_1742"), 1)
+		ok(e)
+		t.Fatal("missing cut")
+	}
+	t.Run("held-before", func(t *testing.T) {
+		ok := func(e error) {
+			t.Helper()
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+		s, e := OpenStore(t.TempDir())
+		ok(e)
+		defer s.Close()
+		series, old, newer := captureRetireFixture1742(t, s)
+		h, e := s.SnapshotOpenView(old.Members[1].ID)
+		ok(e)
+		r, e := s.CapturePrune(series, 1)
+		ok(e)
+		if r.Kept != 1 || r.Snapshots != 0 || r.Captures != 0 || r.Pending != 0 {
+			t.Fatal("retained count", r)
+		}
+		captureExact1742(t, s, old, "old")
+		captureExact1742(t, s, newer, "new")
+		ok(h.Close())
+		r, e = s.CapturePrune(series, 1)
+		ok(e)
+		if r.Captures != 1 || r.Snapshots != 2 || r.Pending != 0 {
+			t.Fatal("retry", r)
+		}
+		captureExact1742(t, s, newer, "new")
+		deep1742(t, s)
+	})
+	for _, mode := range []string{hookCaptureRetireIntent, hookCaptureRetireRecord, hookCaptureRetireMember} {
+		t.Run("process-"+mode, func(t *testing.T) {
+			ok := func(e error) {
+				t.Helper()
+				if e != nil {
+					t.Fatal(e)
+				}
+			}
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			ok(e)
+			defer func() { s.Close() }()
+			series, old, newer := captureRetireFixture1742(t, s)
+			ok(s.Close())
+			cmd := exec.Command(os.Args[0], "-test.run=^TestBacklogNativeCaptureRecordFirstPrune1742$")
+			cmd.Env = append(os.Environ(), "ZS_RETIRE_NATIVE_CUT_1742="+mode, "ZS_RETIRE_NATIVE_STORE_1742="+root, "ZS_RETIRE_NATIVE_SERIES_1742="+series)
+			out, e := cmd.CombinedOutput()
+			var x *exec.ExitError
+			if !errors.As(e, &x) || x.ExitCode() != 73 {
+				t.Fatalf("child %s %v", out, e)
+			}
+			s, e = OpenStore(root)
+			ok(e)
+			if mode == hookCaptureRetireIntent {
+				captureExact1742(t, s, old, "old")
+			} else if _, e = s.CaptureAt(series, old.Generation, false); !errors.Is(e, errNoSuchFileTree) {
+				t.Fatal("record still exists", e)
+			}
+			r, e := s.CapturePrune(series, 1)
+			ok(e)
+			want := 2
+			if mode == hookCaptureRetireMember {
+				want = 1
+			}
+			if r.Snapshots != want || r.Pending != 0 {
+				t.Fatal("process retry", mode, r)
+			}
+			captureExact1742(t, s, newer, "new")
+			deep1742(t, s)
+			if _, e = os.Stat(s.captureRetireName(series, old.Generation)); !os.IsNotExist(e) {
+				t.Fatal("intent remains", e)
+			}
+			t.Logf("prune1742 process cut=%s recovered snapshots=%d", mode, want)
+		})
+	}
+	t.Run("late-pin-and-incarnation", func(t *testing.T) {
+		ok := func(e error) {
+			t.Helper()
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+		for _, mode := range []string{"pin", "recreate"} {
+			root := t.TempDir()
+			var s *Store
+			var e error
+			var old *CaptureResult
+			var held *SnapshotView
+			fired := false
+			testHook = func(p string) {
+				if p != hookCaptureRetireRecord || fired {
+					return
+				}
+				fired = true
+				m := old.Members[1]
+				if mode == "pin" {
+					held, e = s.SnapshotOpenView(m.ID)
+					ok(e)
+				} else {
+					d, frame, e := s.readSnapshotFrame(m.ID)
+					ok(e)
+					ok(s.deleteSnapshot(m.ID))
+					o, e := s.snapshotImport(d, frame, nil)
+					ok(e)
+					if o.Status != "imported" {
+						t.Fatal(o)
+					}
+				}
+			}
+			s, e = OpenStore(root)
+			ok(e)
+			var series string
+			var newer *CaptureResult
+			series, old, newer = captureRetireFixture1742(t, s)
+			r, e := s.CapturePrune(series, 1)
+			ok(e)
+			if !fired || r.Captures != 1 || r.Snapshots != 1 {
+				t.Fatal("logical retirement", mode, r)
+			}
+			if mode == "pin" {
+				if r.Pending != 1 {
+					t.Fatal("pending held", r)
+				}
+				ok(held.Close())
+				ok(s.Close())
+				testHook = nil
+				s, e = OpenStore(root)
+				ok(e)
+				r, e = s.CapturePrune(series, 1)
+				ok(e)
+				if r.Pending != 0 || r.Snapshots != 1 {
+					t.Fatal("pending retry", r)
+				}
+			} else {
+				if r.Changed != 1 || r.Pending != 0 {
+					t.Fatal("new incarnation retained", r)
+				}
+				f, e := s.SnapshotOpenFile(old.Members[1].ID, "file")
+				ok(e)
+				b := make([]byte, len("old right"))
+				_, e = f.ReadAt(b, 0)
+				ok(e)
+				if string(b) != "old right" {
+					t.Fatal("new identity lost")
+				}
+			}
+			captureExact1742(t, s, newer, "new")
+			deep1742(t, s)
+			ok(s.Close())
+			testHook = nil
+		}
+	})
+	t.Run("late-alias", func(t *testing.T) {
+		var s *Store
+		var e error
+		var series string
+		var old, newer, alias *CaptureResult
+		testHook = func(p string) {
+			if p != hookCaptureRetireIntent || alias != nil {
+				return
+			}
+			alias, e = s.CaptureTake(CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Name: "alias", Operation: newUUIDv7(), Of: series + "@1"}, func() {})
+			ok(e)
+		}
+		s, e = OpenStore(t.TempDir())
+		ok(e)
+		defer func() { s.Close(); testHook = nil }()
+		series, old, newer = captureRetireFixture1742(t, s)
+		_, e = s.CapturePrune(series, 1)
+		if !errors.Is(e, errCaptureInventoryMoved) {
+			t.Fatal("late alias not fenced", e)
+		}
+		captureExact1742(t, s, old, "old")
+		captureExact1742(t, s, alias, "old")
+		r, e := s.CapturePrune(series, 1)
+		ok(e)
+		if r.Captures != 1 || r.Snapshots != 0 || r.Pending != 0 {
+			t.Fatal("shared roots", r)
+		}
+		captureExact1742(t, s, alias, "old")
+		captureExact1742(t, s, newer, "new")
+		deep1742(t, s)
+	})
+	t.Run("mixed-made-roots", func(t *testing.T) {
+		ok := func(e error) {
+			t.Helper()
+			if e != nil {
+				t.Fatal(e)
+			}
+		}
+		s, e := OpenStore(t.TempDir())
+		ok(e)
+		defer s.Close()
+		ok(s.CreateBucket("fixture"))
+		h, e := s.VolumeCreate(4<<20, VolumeGeometry{Block: 4096, Fanout: 64})
+		ok(e)
+		tree, e := s.FileTreeCreate()
+		ok(e)
+		edit := func(text string) {
+			_, e := s.PutObject("fixture", "file", []byte(text), "", nil)
+			ok(e)
+			w, e := s.VolumeOpenWriter(h.Volume, h.Gen)
+			ok(e)
+			_, e = w.WriteAt([]byte(text), 0)
+			ok(e)
+			h, e = w.Commit()
+			ok(e)
+			ok(w.Close())
+			w2, e := s.FileTreeOpen(tree.Tree, tree.Gen)
+			ok(e)
+			f, e := w2.OpenFile("file", os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
+			ok(e)
+			_, e = f.WriteAt([]byte(text), 0)
+			ok(e)
+			ok(f.Close())
+			tree, e = w2.Commit()
+			ok(e)
+			ok(w2.Close())
+		}
+		edit("one")
+		series := newUUIDv7()
+		req := CaptureRequest{Version: captureVersion, Series: series, New: true, Name: "mixed", Operation: newUUIDv7(), Members: []CaptureMember{{Name: "objects", Kind: "snapshot", Bucket: "fixture"}, {Name: "disk", Kind: "volume", ID: h.Volume}, {Name: "files", Kind: "tree", ID: tree.Tree}}}
+		one, e := s.CaptureTake(req, func() {})
+		ok(e)
+		edit("two")
+		req.New = false
+		req.Members = nil
+		req.Operation = newUUIDv7()
+		two, e := s.CaptureTake(req, func() {})
+		ok(e)
+		first, e := s.CaptureRevert(t.Context(), CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: one.Generation, Commitment: one.Commitment, Expect: two.Generation}}, 100)
+		ok(e)
+		second, e := s.CaptureRevert(t.Context(), CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: two.Generation, Commitment: two.Commitment, Expect: first.Capture.Generation}}, 100)
+		ok(e)
+		var disk CaptureMember
+		var files CaptureMember
+		for _, m := range first.Capture.Members {
+			if m.Kind == "volume" {
+				disk = m
+			}
+			if m.Kind == "tree" {
+				files = m
+			}
+		}
+		if !disk.Made || !files.Made {
+			t.Fatal("native made roots")
+		}
+		held, e := s.VolumeOpenReader(disk.ID, disk.Generation)
+		ok(e)
+		r, e := s.CapturePrune(series, 1)
+		ok(e)
+		if r.Kept != 1 || r.Generations != 0 {
+			t.Fatal("mixed kept", r)
+		}
+		c, e := s.CaptureAt(series, first.Capture.Generation, true)
+		ok(e)
+		if len(c.Missing) != 0 {
+			t.Fatal(c.Missing)
+		}
+		ok(held.Close())
+		r, e = s.CapturePrune(series, 1)
+		ok(e)
+		if r.Captures != 1 || r.Generations != 2 || r.Pending != 0 {
+			t.Fatal("mixed cleanup", r)
+		}
+		if _, e = s.VolumeRootAt(disk.ID, disk.Generation); !errors.Is(e, errNoSuchVolume) {
+			t.Fatal("made volume remains", e)
+		}
+		if _, e = s.FileTreeRootAt(files.ID, files.Generation); !errors.Is(e, errNoSuchFileTree) {
+			t.Fatal("made tree remains", e)
+		}
+		c, e = s.CaptureAt(series, second.Capture.Generation, true)
+		ok(e)
+		if len(c.Missing) != 0 {
+			t.Fatal(c.Missing)
+		}
+		_, body, e := s.GetObject("fixture", "file")
+		ok(e)
+		if string(body) != "two" {
+			t.Fatal("newest body")
+		}
+		deep1742(t, s)
+		t.Log(fmt.Sprintf("mixed cleanup typed=%d", r.Generations))
+	})
+}
