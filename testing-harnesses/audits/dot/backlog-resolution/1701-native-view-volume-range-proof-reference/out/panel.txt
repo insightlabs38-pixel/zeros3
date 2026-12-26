@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeViewVolumeProof1701
+    regression_test.go:346: view1701 gen=2 runs=0 tree=160 pattern=clustered requested=98304 map=3387 chunks=65536 proof=69252 per_range_sum=1662048 entries=3 gather_ns=4814221 verify_ns=240883
+    regression_test.go:346: view1701 gen=2 runs=0 tree=160 pattern=fragmented requested=98304 map=3387 chunks=987136 proof=991680 per_range_sum=1076320 entries=26 gather_ns=10651917 verify_ns=1483311
+    regression_test.go:346: view1701 gen=2 runs=0 tree=160 pattern=holes requested=98304 map=3387 chunks=0 proof=3680 per_range_sum=88320 entries=2 gather_ns=1835192 verify_ns=260704
+    regression_test.go:346: view1701 gen=2 runs=0 tree=160 pattern=wide requested=3145728 map=3387 chunks=1572864 proof=1578200 per_range_sum=1662840 entries=48 gather_ns=26201921 verify_ns=16787012
+    regression_test.go:346: view1701 gen=7 runs=1 tree=160 pattern=clustered requested=98304 map=3589 chunks=69632 proof=73663 per_range_sum=1547210 entries=5 gather_ns=4014453 verify_ns=144759
+    regression_test.go:346: view1701 gen=7 runs=1 tree=160 pattern=fragmented requested=98304 map=3589 chunks=1007616 proof=1012619 per_range_sum=1103676 entries=32 gather_ns=10011149 verify_ns=1898588
+    regression_test.go:346: view1701 gen=7 runs=1 tree=160 pattern=holes requested=98304 map=3589 chunks=0 proof=3959 per_range_sum=95016 entries=3 gather_ns=1066331 verify_ns=232772
+    regression_test.go:346: view1701 gen=7 runs=1 tree=160 pattern=wide requested=3145728 map=3589 chunks=1593344 proof=1599139 per_range_sum=1690196 entries=54 gather_ns=27379594 verify_ns=12225753
+--- PASS: TestBacklogNativeViewVolumeProof1701 (0.21s)
+PASS
