@@ -1,0 +1,63 @@
+=== RUN   TestBacklogNativeBrotliPageReserve1869
+=== RUN   TestBacklogNativeBrotliPageReserve1869/pa_brotli.parquet
+    ref_1869_test.go:111: file=pa_brotli.parquet sha=9ee1d5bb357c9ab6d196e5d96b8b577f99761949c524edeec744e643fe38e0c3 pages=45 bodyBytes=170023 firstMin=70 med=1738 max=22772 <=64K=45 <=256K=45 <=1M=45
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=0 reserve=0 wall=2.380811ms alloc=551136 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=0 reserve=65536 wall=1.565614ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=0 reserve=262144 wall=1.322818ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=0 reserve=1048576 wall=1.10521ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=1 reserve=65536 wall=1.445183ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=1 reserve=262144 wall=1.537582ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=1 reserve=1048576 wall=1.313293ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=1 reserve=0 wall=1.292633ms alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=2 reserve=262144 wall=1.200123ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=2 reserve=1048576 wall=1.465784ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=2 reserve=0 wall=1.923701ms alloc=551120 max_output_capacity=28672 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+    ref_1869_test.go:138: file=pa_brotli.parquet selected=24 pair=2 reserve=65536 wall=1.240403ms alloc=266080 max_output_capacity=22772 exact=b9c3c5d2194b04a13fce9af9bf6a2f55e691b4f89e30062e88bda9b83fdfe31a
+=== RUN   TestBacklogNativeBrotliPageReserve1869/go-lines-32768.parquet
+    ref_1869_test.go:111: file=go-lines-32768.parquet sha=7d84ac0f9dbd52fb605e15aaa4bd74130f4f5eec8c8000645f241edc89ac8c3c pages=428 bodyBytes=15075913 firstMin=2359 med=34674 max=58726 <=64K=428 <=256K=428 <=1M=428
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=0 reserve=0 wall=12.725177ms alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=0 reserve=65536 wall=11.844706ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=0 reserve=262144 wall=14.010853ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=0 reserve=1048576 wall=18.915309ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=1 reserve=65536 wall=12.420756ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=1 reserve=262144 wall=14.284531ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=1 reserve=1048576 wall=11.109983ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=1 reserve=0 wall=12.301726ms alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=2 reserve=262144 wall=11.56938ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=2 reserve=1048576 wall=11.001524ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=2 reserve=0 wall=11.174404ms alloc=6553392 max_output_capacity=73728 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+    ref_1869_test.go:138: file=go-lines-32768.parquet selected=24 pair=2 reserve=65536 wall=11.394468ms alloc=3783760 max_output_capacity=58726 exact=531861fec9c4e17b342a6e72338280c0d5535e9e638dba5187f9e8e30f59f04a
+=== RUN   TestBacklogNativeBrotliPageReserve1869/go-lines-262144.parquet
+    ref_1869_test.go:111: file=go-lines-262144.parquet sha=69ff7aed65a82881b99654c8d953e301c21da0dc470d7c78d3d13cf38f8c4cd9 pages=80 bodyBytes=15073517 firstMin=54502 med=160008 max=273696 <=64K=1 <=256K=45 <=1M=80
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=0 reserve=0 wall=55.152351ms alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=0 reserve=65536 wall=56.468754ms alloc=34921808 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=0 reserve=262144 wall=45.28132ms alloc=28827312 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=0 reserve=1048576 wall=47.817064ms alloc=19681536 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=1 reserve=65536 wall=61.861012ms alloc=34921808 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=1 reserve=262144 wall=350.894462ms alloc=28827312 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=1 reserve=1048576 wall=761.919398ms alloc=19681536 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=1 reserve=0 wall=63.99458ms alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=2 reserve=262144 wall=63.014935ms alloc=28827312 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=2 reserve=1048576 wall=48.069793ms alloc=19681536 max_output_capacity=273696 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=2 reserve=0 wall=59.427996ms alloc=35076176 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+    ref_1869_test.go:138: file=go-lines-262144.parquet selected=24 pair=2 reserve=65536 wall=59.234123ms alloc=34921808 max_output_capacity=278528 exact=deab2fd40433980fff6a60eb7a2fc7dab456291b7f5967fe4abd4573be05ca85
+=== RUN   TestBacklogNativeBrotliPageReserve1869/go-lines-1048576.parquet
+    ref_1869_test.go:111: file=go-lines-1048576.parquet sha=5fa488ef2651b0836a5b5592815ecdf3e071af4e73e7658ec6ee595f5509f5c2 pages=54 bodyBytes=15073349 firstMin=71736 med=160008 max=765873 <=64K=0 <=256K=36 <=1M=54
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=0 reserve=0 wall=95.836052ms alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=0 reserve=65536 wall=76.848446ms alloc=55250928 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=0 reserve=262144 wall=83.766206ms alloc=47996928 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=0 reserve=1048576 wall=67.621463ms alloc=29222960 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=1 reserve=65536 wall=81.64091ms alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=1 reserve=262144 wall=79.116287ms alloc=47996928 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=1 reserve=1048576 wall=1.181099373s alloc=29222960 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=1 reserve=0 wall=145.572018ms alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=2 reserve=262144 wall=125.847212ms alloc=47996928 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=2 reserve=1048576 wall=113.83014ms alloc=29222960 max_output_capacity=765873 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=2 reserve=0 wall=134.374879ms alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+    ref_1869_test.go:138: file=go-lines-1048576.parquet selected=24 pair=2 reserve=65536 wall=94.136812ms alloc=55250816 max_output_capacity=884736 exact=b283d322b2d9fde0a35979836ed3ed5d2b4ef4741fb45fbfb7e5e2aaa7948772
+--- PASS: TestBacklogNativeBrotliPageReserve1869 (8.15s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1869/pa_brotli.parquet (0.06s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1869/go-lines-32768.parquet (2.23s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1869/go-lines-262144.parquet (2.62s)
+    --- PASS: TestBacklogNativeBrotliPageReserve1869/go-lines-1048576.parquet (3.24s)
+PASS

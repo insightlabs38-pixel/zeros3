@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874/source-q8-flush
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=0 bytes=131072 staticContexts=13 lit=16640/69888 cmd=704/9152 dist=384/1600 histBytes=322560 usedBytes=70912
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=1 bytes=131072 staticContexts=13 lit=19968/66560 cmd=704/9152 dist=128/1600 histBytes=309248 usedBytes=83200
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=2 bytes=131072 staticContexts=13 lit=16640/59904 cmd=704/9856 dist=384/1664 histBytes=285696 usedBytes=70912
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=3 bytes=131072 staticContexts=13 lit=9984/39936 cmd=704/9152 dist=192/1536 histBytes=202496 usedBytes=43520
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=4 bytes=131072 staticContexts=13 lit=9984/36608 cmd=704/8448 dist=256/1472 histBytes=186112 usedBytes=43776
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=5 bytes=131072 staticContexts=13 lit=9984/33280 cmd=704/8448 dist=128/1472 histBytes=172800 usedBytes=43264
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=6 bytes=131072 staticContexts=13 lit=6656/23296 cmd=704/7744 dist=384/1280 histBytes=129280 usedBytes=30976
+    ref_1874_test.go:94: file=source-q8-flush compressedBlock=7 bytes=131072 staticContexts=13 lit=9984/33280 cmd=704/8448 dist=192/1472 histBytes=172800 usedBytes=43520
+    ref_1874_test.go:96: file=source-q8-flush byteLen=1048576 traceBlocks=8 compressedAttemptBlocks=8 totalHistBytes=1780992 usedHistBytes=430080 largestBlockHist=322560 externalExact=true nativeSHA=e073114720d4ab4625f776947b84c3af9a965465bf59894521aadbd6248ecedd
+    ref_1874_test.go:108: file=source-q8-flush pair=0 stockWall=200.924899ms stockAlloc=26427232 totalHistBytes=1780992
+    ref_1874_test.go:108: file=source-q8-flush pair=1 stockWall=1.944784653s stockAlloc=26427216 totalHistBytes=1780992
+    ref_1874_test.go:108: file=source-q8-flush pair=2 stockWall=323.161431ms stockAlloc=9584136 totalHistBytes=1780992
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874/tar-q9-flush
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=0 bytes=131072 staticContexts=13 lit=23296/69888 cmd=704/7040 dist=512/1152 histBytes=312320 usedBytes=98048
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=1 bytes=131072 staticContexts=13 lit=19968/69888 cmd=1408/7744 dist=640/1280 histBytes=315648 usedBytes=88064
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=2 bytes=131072 staticContexts=13 lit=29952/69888 cmd=704/7744 dist=384/1344 histBytes=315904 usedBytes=124160
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=3 bytes=131072 staticContexts=13 lit=16640/39936 cmd=704/7040 dist=512/1152 histBytes=192512 usedBytes=71424
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=4 bytes=131072 staticContexts=13 lit=9984/23296 cmd=704/4224 dist=256/704 histBytes=112896 usedBytes=43776
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=5 bytes=131072 staticContexts=13 lit=16640/36608 cmd=704/5632 dist=256/896 histBytes=172544 usedBytes=70400
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=6 bytes=131072 staticContexts=13 lit=9984/23296 cmd=704/4928 dist=192/768 histBytes=115968 usedBytes=43520
+    ref_1874_test.go:94: file=tar-q9-flush compressedBlock=7 bytes=131072 staticContexts=13 lit=3328/9984 cmd=704/2816 dist=256/384 histBytes=52736 usedBytes=17152
+    ref_1874_test.go:96: file=tar-q9-flush byteLen=1048576 traceBlocks=8 compressedAttemptBlocks=8 totalHistBytes=1590528 usedHistBytes=556544 largestBlockHist=315904 externalExact=true nativeSHA=3bb9ed23bb343168de4504d29b0d075970d85e590fce3c887bad4dccb3b373d5
+    ref_1874_test.go:108: file=tar-q9-flush pair=0 stockWall=175.055422ms stockAlloc=42742088 totalHistBytes=1590528
+    ref_1874_test.go:108: file=tar-q9-flush pair=1 stockWall=332.893758ms stockAlloc=42742104 totalHistBytes=1590528
+    ref_1874_test.go:108: file=tar-q9-flush pair=2 stockWall=1.340352803s stockAlloc=9127384 totalHistBytes=1590528
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874/gzip-q8-flush
+    ref_1874_test.go:96: file=gzip-q8-flush byteLen=524288 traceBlocks=8 compressedAttemptBlocks=0 totalHistBytes=0 usedHistBytes=0 largestBlockHist=0 externalExact=true nativeSHA=31fbefa38b205b9912ba47b95433c3f40c7985343578e123aeeaf837936d5049
+    ref_1874_test.go:108: file=gzip-q8-flush pair=0 stockWall=13.976641ms stockAlloc=4138856 totalHistBytes=0
+    ref_1874_test.go:108: file=gzip-q8-flush pair=1 stockWall=14.483095ms stockAlloc=4138856 totalHistBytes=0
+    ref_1874_test.go:108: file=gzip-q8-flush pair=2 stockWall=11.895126ms stockAlloc=4138856 totalHistBytes=0
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874/source-q9-natural
+    ref_1874_test.go:94: file=source-q9-natural compressedBlock=0 bytes=1048576 staticContexts=13 lit=63232/69888 cmd=1408/63360 dist=1920/11392 histBytes=578560 usedBytes=266240
+    ref_1874_test.go:96: file=source-q9-natural byteLen=1048576 traceBlocks=1 compressedAttemptBlocks=1 totalHistBytes=578560 usedHistBytes=266240 largestBlockHist=578560 externalExact=true nativeSHA=1105afcd46d19fdbd9b36a5eb780201feb62987ed2ee26b516f4af1d370a1c2b
+    ref_1874_test.go:108: file=source-q9-natural pair=0 stockWall=278.338273ms stockAlloc=47325536 totalHistBytes=578560
+    ref_1874_test.go:108: file=source-q9-natural pair=1 stockWall=178.39613ms stockAlloc=13705256 totalHistBytes=578560
+    ref_1874_test.go:108: file=source-q9-natural pair=2 stockWall=221.423323ms stockAlloc=47325536 totalHistBytes=578560
+=== RUN   TestBacklogNativeBrotliHistogramGeometry1874/tar-q5-natural
+    ref_1874_test.go:94: file=tar-q5-natural compressedBlock=0 bytes=1048576 staticContexts=13 lit=63232/69888 cmd=2816/38016 dist=2688/6784 histBytes=458752 usedBytes=274944
+    ref_1874_test.go:96: file=tar-q5-natural byteLen=1048576 traceBlocks=1 compressedAttemptBlocks=1 totalHistBytes=458752 usedHistBytes=274944 largestBlockHist=458752 externalExact=true nativeSHA=93c6f0bffa06929f17b5cfeb0fc87a03d36a21f40dc068a377c5de2e8bd378e6
+    ref_1874_test.go:108: file=tar-q5-natural pair=0 stockWall=86.923809ms stockAlloc=19498080 totalHistBytes=458752
+    ref_1874_test.go:108: file=tar-q5-natural pair=1 stockWall=98.677813ms stockAlloc=17335344 totalHistBytes=458752
+    ref_1874_test.go:108: file=tar-q5-natural pair=2 stockWall=185.906854ms stockAlloc=19498192 totalHistBytes=458752
+--- PASS: TestBacklogNativeBrotliHistogramGeometry1874 (7.49s)
+    --- PASS: TestBacklogNativeBrotliHistogramGeometry1874/source-q8-flush (3.07s)
+    --- PASS: TestBacklogNativeBrotliHistogramGeometry1874/tar-q9-flush (2.45s)
+    --- PASS: TestBacklogNativeBrotliHistogramGeometry1874/gzip-q8-flush (0.12s)
+    --- PASS: TestBacklogNativeBrotliHistogramGeometry1874/source-q9-natural (1.12s)
+    --- PASS: TestBacklogNativeBrotliHistogramGeometry1874/tar-q5-natural (0.70s)
+PASS

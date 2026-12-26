@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeNumericPriceBinding1861
+=== RUN   TestBacklogNativeNumericPriceBinding1861/bert.safetensors
+    ref_1861_test.go:95: body=bert.safetensors initial=81621 staleScalar=81621 freshScalar=415114 handled=true/true/false plans={SHA: Size:0 Form:delta? Bases:[8b6000b4d39c] Depth:1 CDCBytes:399354 AddedBytes:81765 Saving:0.7952568397962709 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:plan only (zn7)}/{SHA: Size:0 Form:delta? Bases:[7aef6c89d42a] Depth:1 CDCBytes:399354 AddedBytes:81981 Saving:0.7947159662855512 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:plan only (zn7)}/{SHA: Size:0 Form: Bases:[] Depth:0 CDCBytes:0 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} ns=189507641/2963386/90162455
+=== RUN   TestBacklogNativeNumericPriceBinding1861/llama.safetensors
+    ref_1861_test.go:45: fixture indistinct
+=== RUN   TestBacklogNativeNumericPriceBinding1861/t5.safetensors
+    ref_1861_test.go:95: body=t5.safetensors initial=701451 staleScalar=701451 freshScalar=3699964 handled=true/true/true plans={SHA: Size:0 Form:delta? Bases:[9723542a640d] Depth:1 CDCBytes:4073150 AddedBytes:704079 Saving:0.8271414016179124 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:plan only (zn7)}/{SHA: Size:0 Form:delta? Bases:[1a15335ebc4e] Depth:1 CDCBytes:4073150 AddedBytes:703539 Saving:0.8272739771429974 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:plan only (zn7)}/{SHA: Size:0 Form:delta? Bases:[1a15335ebc4e] Depth:1 CDCBytes:4073150 AddedBytes:3702052 Saving:0.09110835594073383 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:plan only (zn7)} ns=405806535/19040521/157939526
+--- FAIL: TestBacklogNativeNumericPriceBinding1861 (1.23s)
+    --- PASS: TestBacklogNativeNumericPriceBinding1861/bert.safetensors (0.49s)
+    --- FAIL: TestBacklogNativeNumericPriceBinding1861/llama.safetensors (0.04s)
+    --- PASS: TestBacklogNativeNumericPriceBinding1861/t5.safetensors (0.70s)
+FAIL

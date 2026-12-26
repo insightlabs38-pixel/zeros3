@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCaptureOperationScope1856
+=== RUN   TestBacklogNativeCaptureOperationScope1856/take
+    ref_1856_test.go:52: changed take requested=second returned=first present=true same=true
+=== RUN   TestBacklogNativeCaptureOperationScope1856/revert
+    ref_1856_test.go:83: changed revert requested=2 returned=01a2b392-3161-7bed-91ec-a4e6f0bc8a47@1 present=true same=true
+=== RUN   TestBacklogNativeCaptureOperationScope1856/apply
+    ref_1856_test.go:123: changed apply requested=01a2b392-3169-71fc-ae5b-0fd07e9745be@2 returned=01a2b392-3168-7819-b26c-d001ea7afefe@2 present=true same=true
+--- PASS: TestBacklogNativeCaptureOperationScope1856 (0.01s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1856/take (0.00s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1856/revert (0.00s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1856/apply (0.01s)
+PASS
