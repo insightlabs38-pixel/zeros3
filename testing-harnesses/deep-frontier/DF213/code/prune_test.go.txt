@@ -1,0 +1,140 @@
+//go:build df213lab
+
+package main
+
+// Which row groups each kind of evidence leaves, for the conditions of a JSON file. Copy to the root as zeros3_df213lab_test.go.
+//   DF213_IN=queries.json go test -tags df213lab -run TestDF213Prune .
+// in: {"files": [...], "where": [...]}; out (stdout): one JSON row per condition: kept ordinals [file, group] per evidence.
+
+import (
+	"bufio"
+	"encoding/json"
+	"io"
+	"math"
+	"os"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestDF213Prune(t *testing.T) {
+	var q struct {
+		Root  string
+		Files []string
+		Where []string
+	}
+	b, err := os.ReadFile(os.Getenv("DF213_IN"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &q); err != nil {
+		t.Fatal(err)
+	}
+	type file struct {
+		x *selSource
+		f *os.File
+	}
+	var files []file
+	for _, p := range q.Files {
+		f, err := os.Open(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fi, _ := f.Stat()
+		read := func(off, n int64) ([]byte, error) {
+			b := make([]byte, n)
+			_, err := io.ReadFull(io.NewSectionReader(f, off, n), b)
+			return b, err
+		}
+		m, err := pqReadMeta(fi.Size(), read, 0)
+		if err == nil {
+			err = m.check()
+		}
+		if err != nil {
+			t.Fatal(p, err)
+		}
+		files = append(files, file{&selSource{f: &selFile{path: p[len(q.Root):]}, meta: m, leaves: m.selLeaves(), cols: map[string]selCol{}}, f})
+	}
+	type key struct{ file, leaf, group int }
+	cache := map[key]*colFacts{}
+	var size, decode, n int64
+	var spent time.Duration
+	get := func(fi, leaf, g int) *colFacts {
+		k := key{fi, leaf, g}
+		if f := cache[k]; f != nil {
+			return f
+		}
+		x := files[fi]
+		c := &x.x.meta.groups[g].cols[leaf]
+		t0 := time.Now()
+		f, err := pqChunkFacts(bufio.NewReaderSize(io.NewSectionReader(x.f, c.off, c.size), 64<<10), c.size, c.codec, c.values, &x.x.leaves[leaf].t, true)
+		if err != nil {
+			f = &colFacts{why: err.Error()}
+		}
+		spent += time.Since(t0)
+		size, decode, n = size+int64(len(f.encode())), decode+c.size, n+1
+		cache[k] = f
+		return f
+	}
+	enc := json.NewEncoder(os.Stdout)
+	for _, w := range q.Where {
+		node, err := selParse(w)
+		if err != nil {
+			t.Fatal(w, err)
+		}
+		kept := map[string][][2]int{}
+		total := 0
+		for fi := range files {
+			x := files[fi].x
+			x.cols = map[string]selCol{}
+			term := x.bind(node)
+			for g := range x.meta.groups {
+				total++
+				for _, how := range []string{"footer", "minmax", "intervals", "filter+minmax", "all"} {
+					var judge func(t *selTerm) bool
+					judge = func(t *selTerm) bool {
+						switch t.op {
+						case '&':
+							return !slices.ContainsFunc(t.kids, func(k *selTerm) bool { return !judge(k) })
+						case '|':
+							return slices.ContainsFunc(t.kids, judge)
+						}
+						if t.col.state != 'c' || !t.ok { // as the engine does it without facts
+							ok, _ := (&selPlanner{}).judge(x, t, g, new(bool))
+							return ok
+						}
+						c := &x.meta.groups[g].cols[t.col.leaf]
+						f := c.said(&x.leaves[t.col.leaf].t, x.meta.ordered[t.col.leaf])
+						if how != "footer" {
+							v := *get(fi, t.col.leaf, g)
+							f = &v
+							if how == "minmax" || how == "intervals" {
+								f.bloom = nil
+							}
+							if (how == "minmax" || how == "filter+minmax") && len(f.iv) > 1 {
+								f.iv = []selIv{{f.iv[0].lo, f.iv[len(f.iv)-1].hi}}
+							}
+						}
+						if f == nil || f.class == 0 {
+							return true
+						}
+						switch t.op {
+						case '0':
+							return f.nulls != 0
+						case '1':
+							return f.nulls != f.n
+						case 'n':
+							return f.nulls != f.n && !f.only(&t.r)
+						}
+						return f.may(&t.r)
+					}
+					if judge(term) {
+						kept[how] = append(kept[how], [2]int{fi, g})
+					}
+				}
+			}
+		}
+		enc.Encode(map[string]any{"where": w, "groups": total, "kept": kept})
+	}
+	enc.Encode(map[string]any{"column_chunks": n, "facts_bytes": size, "decoded_bytes": decode, "seconds": math.Round(spent.Seconds()*1000) / 1000})
+}

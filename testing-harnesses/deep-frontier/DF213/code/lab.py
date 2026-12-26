@@ -160,6 +160,10 @@ def check(work, z, data, queries, seed):
                 try:
                     v = srv.open("s3://lake/" + d, w, pick if i % 2 else ())
                     got = con.sql(q % (sel, "'s3://%s/t/**/*.parquet'" % v["bucket"], hive)).fetchall()
+                    x = v["members"][0]["selected"]
+                    if "=" not in files[0][len(data):]:  # exactly what it says is there
+                        n = con.sql("SELECT count(*) FROM read_parquet('s3://%s/t/**/*.parquet', union_by_name=true)" % v["bucket"]).fetchall()[0][0]
+                        assert n == x["rows_kept"], (n, x)
                     srv.end(v)
                 except Exception as e:
                     v, got = {"members": [{"selected": {}}]}, str(e)[:300]

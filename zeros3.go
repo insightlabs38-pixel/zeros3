@@ -222834,6 +222834,7 @@ func (r *selRange) point() bool {
 func (t *selType) bind(lo, hi []selBound) (r selRange, ok bool) {
 	r = selRange{a: 0, b: math.MaxUint64, loOpen: len(lo) == 0, hiOpen: len(hi) == 0, nan: len(hi) == 0}
 	if t.class == 'b' {
+		r.b = 0
 		for i, b := range slices.Concat(lo, hi) {
 			if !b.lit.quoted || t.blob && strings.Contains(b.lit.text, `\`) {
 				return r, false
@@ -223124,20 +223125,34 @@ func (s *ivSet) join(n int) {
 		s.buf = s.buf[:0]
 	}
 	if len(all) > n {
-		gaps := make([]int, len(all)-1)
-		for i := range gaps {
-			gaps[i] = i
+		type gap struct {
+			w  float64
+			at int
 		}
-		slices.SortFunc(gaps, func(a, b int) int {
-			return cmp.Or(cmp.Compare(s.gap(all[b].hi, all[b+1].lo), s.gap(all[a].hi, all[a+1].lo)), cmp.Compare(a, b))
-		})
-		gaps = gaps[:n-1]
-		slices.Sort(gaps)
+		gaps := make([]gap, len(all)-1)
+		least := 0.0
+		for i := range gaps {
+			gaps[i] = gap{s.gap(all[i].hi, all[i+1].lo), i}
+		}
+		if len(all) > 16*n { // gaps that are as wide as chance makes them between values that lie close would be filled by the next ones
+			some := make([]float64, 0, 256)
+			for i := range 255 {
+				some = append(some, gaps[i*len(gaps)/255].w)
+			}
+			slices.Sort(some)
+			least = 32 * some[127]
+		}
+		gaps = slices.DeleteFunc(gaps, func(g gap) bool { return g.w <= least })
+		if len(gaps) > n-1 {
+			slices.SortFunc(gaps, func(a, b gap) int { return cmp.Or(cmp.Compare(b.w, a.w), cmp.Compare(a.at, b.at)) })
+			gaps = gaps[:n-1]
+			slices.SortFunc(gaps, func(a, b gap) int { return cmp.Compare(a.at, b.at) })
+		}
 		out := make([]selIv, 0, n)
 		from := 0
-		for _, g := range append(gaps, len(all)-1) {
-			out = append(out, selIv{all[from].lo, all[g].hi})
-			from = g + 1
+		for _, g := range append(gaps, gap{0, len(all) - 1}) {
+			out = append(out, selIv{all[from].lo, all[g.at].hi})
+			from = g.at + 1
 		}
 		all = out
 	}
@@ -223162,7 +223177,6 @@ type pqValues struct {
 	long  bool // a bound was cut
 	min   []byte
 	max   []byte
-	idx   []uint32
 
 	keys []uint64 // of the dictionary
 	keyx []int8   // 1: a NaN
@@ -223367,31 +223381,41 @@ func (v *pqValues) data(enc int32, b []byte, n int) (err error) {
 		if !v.dict || len(b) < 1 {
 			return factsErr("no dictionary")
 		}
-		if v.idx, _, err = pqRuns(v.idx[:0], b[1:], int(b[0]), n); err != nil {
-			return err
-		}
-		for _, i := range v.idx {
+		outside := factsErr("an index outside the dictionary")
+		return pqRuns(b[1:], int(b[0]), n, func(i uint32, n int) error {
 			if int(i) >= len(v.used) {
-				return factsErr("an index outside the dictionary")
+				return outside
 			}
-			v.used[i] = true
-			if v.keyx != nil {
-				v.f.nans += int64(v.keyx[i])
+			if v.used[i] = true; v.keyx != nil {
+				v.f.nans += int64(v.keyx[i]) * int64(n)
 			}
-		}
-		return nil
+			return nil
+		}, func(x []uint32) error {
+			used := v.used
+			for _, i := range x {
+				if int(i) >= len(used) {
+					return outside
+				}
+				used[i] = true
+			}
+			if v.t.class == 'f' {
+				for _, i := range x {
+					v.f.nans += int64(v.keyx[i])
+				}
+			}
+			return nil
+		})
 	case v.t.phys == repPQTBoolean:
 		if enc == repPQEncRLE {
 			if len(b) < 4 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-4) {
 				return factsErr("damaged values")
 			}
-			if v.idx, _, err = pqRuns(v.idx[:0], b[4:], 1, n); err != nil {
-				return err
-			}
-			for _, x := range v.idx {
-				v.key(keyInt(int64(x)))
-			}
-			return nil
+			return pqRuns(b[4:], 1, n, func(x uint32, _ int) error { v.key(keyInt(int64(x))); return nil }, func(l []uint32) error {
+				for _, x := range l {
+					v.key(keyInt(int64(x)))
+				}
+				return nil
+			})
 		}
 		if enc != repPQEncPlain || n > 8*len(b) {
 			return factsErr("encoding %s", repPQEncodingName(enc))
@@ -223491,51 +223515,70 @@ func (v *pqValues) finish() error {
 	return nil
 }
 
-// pqRuns decodes n numbers of bw bits in Parquet's mix of runs and packed groups. used is how much of b they take.
-func pqRuns(out []uint32, b []byte, bw, n int) (_ []uint32, used int, err error) {
+// pqRuns decodes n numbers of bw bits in Parquet's mix of runs and packed groups: run takes a number and how often it comes, packed the numbers
+// of some groups.
+func pqRuns(b []byte, bw, n int, run func(x uint32, n int) error, packed func(x []uint32) error) error {
+	damaged := factsErr("damaged levels or indexes")
 	if bw > 32 {
-		return out, 0, factsErr("damaged levels or indexes")
+		return damaged
 	}
-	all := len(b)
+	var buf [512]uint32
 	for n > 0 {
 		h, k := tcVarint(b)
 		if k <= 0 {
-			return out, 0, factsErr("damaged levels or indexes")
+			return damaged
 		}
 		b = b[k:]
 		if h&1 == 0 {
 			w := (bw + 7) / 8
-			run := min(h>>1, uint64(n))
-			if len(b) < w || run == 0 {
-				return out, 0, factsErr("damaged levels or indexes")
+			c := int(min(h>>1, uint64(n)))
+			if len(b) < w || c == 0 {
+				return damaged
 			}
 			var x uint32
 			for i := range w {
 				x |= uint32(b[i]) << (8 * i)
 			}
-			b = b[w:]
-			for range run {
-				out = append(out, x)
+			b, n = b[w:], n-c
+			if err := run(x, c); err != nil {
+				return err
 			}
-			n -= int(run)
 			continue
 		}
 		h >>= 1
 		if h == 0 || h > uint64(len(b)) && bw > 0 || h > 1<<28 {
-			return out, 0, factsErr("damaged levels or indexes")
+			return damaged
 		}
 		take, size := min(int(h)*8, n), int(h)*bw
 		if size > len(b) { // the last group may be cut short
 			if size = len(b); take*bw > 8*size {
-				return out, 0, factsErr("damaged levels or indexes")
+				return damaged
 			}
 		}
-		for i := range take {
-			out = append(out, uint32(pqBits(b[:size], i*bw, bw)))
+		p := b[:size]
+		mask := uint64(1)<<bw - 1
+		for i := 0; i < take; {
+			out := buf[:min(len(buf), take-i)]
+			at := i * bw
+			if (at+len(out)*bw)>>3+8 <= len(p) {
+				for j := range out {
+					out[j] = uint32(binary.LittleEndian.Uint64(p[at>>3:]) >> (at & 7) & mask)
+					at += bw
+				}
+			} else {
+				for j := range out {
+					out[j] = uint32(pqBits(p, at, bw))
+					at += bw
+				}
+			}
+			if err := packed(out); err != nil {
+				return err
+			}
+			i += len(out)
 		}
 		b, n = b[size:], n-take
 	}
-	return out, all - len(b), nil
+	return nil
 }
 
 // pqBits reads w bits of p from bit at on, the least first. They are there.
@@ -223667,17 +223710,19 @@ func pqDeltaTexts(b []byte, n int, shared bool, fn func([]byte) error) error {
 	return nil
 }
 
-// pqPlain decompresses a page.
-func pqPlain(codec int64, src []byte, want int) (out []byte, err error) {
+// pqPlain decompresses a page, into room if that has the capacity.
+func pqPlain(codec int64, src []byte, want int, room []byte) (out []byte, err error) {
 	switch codec {
 	case repPQCodecNone:
 		out = src
 	case repPQCodecSnappy:
-		out, err = pqUnsnappy(src, want)
+		out, err = pqUnsnappy(src, want, room)
 	case repPQCodecGzip:
 		var z *gzip.Reader
 		if z, err = gzip.NewReader(bytes.NewReader(src)); err == nil {
-			out = make([]byte, 0, want+bytes.MinRead)
+			if out = room[:0]; cap(out) < want+bytes.MinRead {
+				out = make([]byte, 0, want+bytes.MinRead)
+			}
 			w := bytes.NewBuffer(out)
 			_, err = w.ReadFrom(io.LimitReader(z, int64(want)+1))
 			out = w.Bytes()
@@ -223687,7 +223732,7 @@ func pqPlain(codec int64, src []byte, want int) (out []byte, err error) {
 			out, err = hcBrotliz3Decode(src, want)
 		}
 	case repPQCodecZstd:
-		out, err = pqUnzstd(src, want)
+		out, err = pqUnzstd(src, want, room)
 	case repPQCodecLZ4Raw:
 		out, _, err = hcLz4z3Decode(src, want, hcLz4z3Limits{MaxDecoded: selPageMax})
 	default:
@@ -223702,14 +223747,16 @@ func pqPlain(codec int64, src []byte, want int) (out []byte, err error) {
 	return out, nil
 }
 
-func pqUnsnappy(b []byte, want int) ([]byte, error) {
+func pqUnsnappy(b []byte, want int, out []byte) ([]byte, error) {
 	damaged := errors.New("damaged snappy data")
 	n, k := tcVarint(b)
 	if k <= 0 || n != uint64(want) {
 		return nil, damaged
 	}
 	b = b[k:]
-	out := make([]byte, 0, want)
+	if out = out[:0]; cap(out) < want {
+		out = make([]byte, 0, want+want/4)
+	}
 	for len(b) > 0 {
 		c := b[0]
 		b = b[1:]
@@ -223766,9 +223813,11 @@ func pqUnsnappy(b []byte, want int) ([]byte, error) {
 }
 
 // pqUnzstd decodes with the block decoder of section 16d, without the description that a replay needs.
-func pqUnzstd(b []byte, want int) ([]byte, error) {
+func pqUnzstd(b []byte, want int, out []byte) ([]byte, error) {
 	lim := repZSDefaultLimits()
-	out := make([]byte, 0, want+repZSmaxBlock)
+	if out = out[:0]; cap(out) < want+repZSmaxBlock {
+		out = make([]byte, 0, want+want/4+repZSmaxBlock)
+	}
 	var lits []byte
 	for len(b) > 0 {
 		if len(b) < 9 {
@@ -223865,8 +223914,7 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 		}
 		v.bloom = make([]uint32, 8*blocks)
 	}
-	var buf []byte
-	var lv []uint32
+	var buf, plain []byte // of the pages, used again
 	for size > 0 {
 		var p *repPQPage
 		for want := 256; ; want *= 4 {
@@ -223898,7 +223946,7 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 		case repPQPageIndex:
 			continue
 		case repPQPageDict:
-			if b, err = pqPlain(codec, b, int(p.Uncomp)); err != nil {
+			if b, err = pqPlain(codec, b, int(p.Uncomp), nil); err != nil {
 				return nil, err
 			}
 			if p.Enc != repPQEncPlain && p.Enc != repPQEncPlainDict {
@@ -223917,13 +223965,16 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 			}
 			defs, b = b[:p.DefLen], b[p.DefLen:]
 			if p.IsComp && len(b) > 0 {
-				b, err = pqPlain(codec, b, int(p.Uncomp-p.DefLen))
+				b, err = pqPlain(codec, b, int(p.Uncomp-p.DefLen), plain)
 			}
 		default:
-			b, err = pqPlain(codec, b, int(p.Uncomp))
+			b, err = pqPlain(codec, b, int(p.Uncomp), plain)
 		}
 		if err != nil {
 			return nil, err
+		}
+		if codec != repPQCodecNone && cap(b) > cap(plain) && p.IsComp {
+			plain = b
 		}
 		have := int(p.NumValues)
 		if f.n += int64(have); f.n > n {
@@ -223937,16 +223988,24 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 				l := 4 + int(binary.LittleEndian.Uint32(b))
 				defs, b = b[4:l], b[l:]
 			}
-			if lv, _, err = pqRuns(lv[:0], defs, bits.Len(uint(t.maxDef)), have); err != nil {
+			all := have
+			have = 0
+			if err := pqRuns(defs, bits.Len(uint(t.maxDef)), all, func(x uint32, n int) error {
+				if int(x) == t.maxDef {
+					have += n
+				}
+				return nil
+			}, func(l []uint32) error {
+				for _, x := range l {
+					if int(x) == t.maxDef {
+						have++
+					}
+				}
+				return nil
+			}); err != nil {
 				return nil, err
 			}
-			have = 0
-			for _, x := range lv {
-				if int(x) == t.maxDef {
-					have++
-				}
-			}
-			f.nulls += int64(len(lv) - have)
+			f.nulls += int64(all - have)
 		}
 		if err := v.data(p.Enc, b, have); err != nil {
 			return nil, err
@@ -224814,7 +224873,7 @@ func (p *selPlanner) batch(files []selFile) error {
 		if x := src[i]; x != nil && shown[i] {
 			errs[i] = p.project(x)
 		} else if x != nil {
-			files[i].state = "omitted"
+			files[i].e, files[i].state = nil, "omitted"
 		}
 	})
 	for i, err := range errs {
@@ -263793,6 +263852,9 @@ func (s *Store) ViewOpen(q ViewRequest, o *owner) (*ViewResult, error) {
 		if err := viewCheckMembers(q.Members); err != nil {
 			return nil, err
 		}
+	}
+	if b, _ := json.Marshal(q.Select); len(b) > 256<<10 { // the view's file has it
+		return nil, viewErr("selections of %d bytes; at most %d", len(b), 256<<10)
 	}
 	for name, sel := range q.Select {
 		if _, err := selCheck(&sel); err != nil {
