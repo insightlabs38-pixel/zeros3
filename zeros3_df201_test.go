@@ -463,6 +463,12 @@ func TestDF201NothingUndone(t *testing.T) {
 	gen := filepath.Join(t.TempDir(), "gen")
 	mustOK(t, os.CopyFS(gen, os.DirFS(filepath.Join(old, protLocalDir))))
 	df201Later(t, old, vol)
+	s = b4OpenMaint(t, old)
+	for i := range 150 {
+		_, err = s.PutObject("b", fmt.Sprint("more frames than a block holds ", i), df156Noise(uint64(i), 200), "text/x", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
 	_, err = sealJournalStore(old, true, 1)
 	mustOK(t, err)
 	state := df201State(t, old)
@@ -470,12 +476,65 @@ func TestDF201NothingUndone(t *testing.T) {
 	mustOK(t, os.CopyFS(filepath.Join(old, protLocalDir, protMetaDir), os.DirFS(filepath.Join(gen, protMetaDir))))
 	check(old)
 	df156Same(t, "after a mend by an old generation", state, df201State(t, old))
-	// The sealed descriptor is newer than anything the generation has.
-	df141Overwrite(t, filepath.Join(old, "journal", journalSealDesc), 40, []byte("damage"))
-	before := df201Files(t, old)
-	rep, err := mendStore(old, nil, mendOptions{apply: true})
-	if err != nil || len(rep.Unrepaired) != 1 || !bytes.Equal(df201Files(t, old)["journal/"+journalSealDesc], before["journal/"+journalSealDesc]) {
-		t.Fatalf("a descriptor of after the generation: %v %+v", err, rep)
+	// History sealed after the generation, damaged: its frames are in the generation raw, and what came after is behind them.
+	s = b4OpenMaint(t, old)
+	_, err = s.PutObject("b", "after the seal", df156Noise(990, 5000), "text/x", nil)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	state = df201State(t, old)
+	hist, _ := filepath.Glob(filepath.Join(old, "journal", journalHistoryDir, "*"))
+	for what, path := range map[string]string{"segment": hist[0], "descriptor": filepath.Join(old, "journal", journalSealDesc)} {
+		for _, gone := range []bool{false, true} {
+			dir := df201Copy(t, old)
+			rel, _ := filepath.Rel(old, path)
+			if gone {
+				mustOK(t, os.Remove(filepath.Join(dir, rel)))
+			} else {
+				df141Overwrite(t, filepath.Join(dir, rel), 40, []byte("damage"))
+			}
+			before := df201Files(t, dir)
+			rep, err := mendStore(dir, nil, mendOptions{apply: true})
+			mustOK(t, err)
+			// The generation ends before the seal's end: frames between are in no copy.
+			if len(rep.Unrepaired) != 1 || !bytes.Equal(df201Files(t, dir)["journal/visibility.log"], before["journal/visibility.log"]) {
+				t.Fatalf("%s (gone %v), sealed beyond the generation: %+v", what, gone, rep)
+			}
+		}
+	}
+	// With a generation that has every sealed frame.
+	third := filepath.Join(t.TempDir(), "S")
+	vol, _, _, _ = df156Rich(t, third)
+	mustOK(t, protectInit(third, protInitOptions{M: 2}))
+	df201Later(t, third, vol)
+	df156Sync(t, third)
+	mustOK(t, os.RemoveAll(gen))
+	mustOK(t, os.CopyFS(gen, os.DirFS(filepath.Join(third, protLocalDir, protMetaDir))))
+	_, err = sealJournalStore(third, true, 1)
+	mustOK(t, err)
+	s = b4OpenMaint(t, third)
+	for i := range 10 {
+		_, err = s.PutObject("b", fmt.Sprint("after the seal ", i), df156Noise(990, 5000), "text/x", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	state = df201State(t, third)
+	mustOK(t, os.RemoveAll(filepath.Join(third, protLocalDir, protMetaDir)))
+	mustOK(t, os.CopyFS(filepath.Join(third, protLocalDir, protMetaDir), os.DirFS(gen)))
+	hist, _ = filepath.Glob(filepath.Join(third, "journal", journalHistoryDir, "*"))
+	for what, path := range map[string]string{"segment": hist[0], "descriptor": filepath.Join(third, "journal", journalSealDesc)} {
+		for _, gone := range []bool{false, true} {
+			dir := df201Copy(t, third)
+			rel, _ := filepath.Rel(third, path)
+			if gone {
+				mustOK(t, os.Remove(filepath.Join(dir, rel)))
+			} else {
+				df141Overwrite(t, filepath.Join(dir, rel), 40, []byte("damage"))
+			}
+			df156Same(t, "sealed after the generation, "+what, state, df201State(t, dir)) // the open mends it
+			_, err := sealJournalStore(dir, true, 1)
+			mustOK(t, err)
+			df156Same(t, "and sealed again", state, df201State(t, dir))
+		}
 	}
 }
 

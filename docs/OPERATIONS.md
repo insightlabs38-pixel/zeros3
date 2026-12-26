@@ -1388,11 +1388,10 @@ it from a verified backup or bundle.
 ### Pack protection sets
 
 `zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold
-most payload bytes. Without domains it covers **packs only**: journal, snapshots, volume roots, loose
-chunks, the active segment, authority logs and offloaded bodies stay uncovered; `protect status`
-lists them with their sizes under `outside_bytes`. Keep a backup or a replica for
-those. With domains, the domains also hold these files ("Rebuilding a store from its domains",
-below).
+most payload bytes, and keeps a compressed copy of the files outside packs: journal, snapshots, volume and tree
+roots, loose chunks, open segments and the rest ("Files outside packs", below). The copy lies beside the store, or, with
+domains, in these ("Rebuilding a store from its domains", below). Offloaded bodies stay uncovered; `protect status`
+lists what no pack set covers under `outside_bytes`.
 
 ```sh
 ./zeros3 protect init -store /srv/zeros3                      # parity beside the store
@@ -1467,9 +1466,32 @@ named in `{"packs":["hot/<id>"]}`. `clean` means that all damage *found* is repa
 Only `all_checked_since` says that every pack was read. `unavailable` packs have no source
 here; `deferred` ones wait for disk space. Both are tried again within the hour.
 
-It covers sealed local packs only: not the journal, snapshots, manifest files, loose chunks,
-authority logs, the active segment or offloaded bodies. It does not make a store highly
+This is about sealed local packs; the next section is about the other files. It does not make a store highly
 available: sets beside the store are lost with its device, and the server is one process.
+
+#### Files outside packs
+
+One bad sector in the journal hides every later commit, and one in `FORMAT.json` keeps the store shut. `protect sync` and
+maintenance passes therefore also publish a *metadata generation* of these files, beside the store (in `protect/meta`) or in the domains.
+From it a damaged file is mended where it is: only the damaged 64 KiB pieces are replaced, and everything written after
+the generation stays.
+
+- **When.** `serve` checks every covered file when it starts and once a day, mends what is damaged, and
+  goes on serving; `POST /_zeros3/v1/repair` asks for it now. A store that does not open because of such damage is
+  mended by the next `serve` or other owning command, before anything is cut. `protect check` only looks, `protect repair` mends with the server stopped.
+- **Nothing is taken back.** A file that passes its own check stays as it is, whatever the generation says, and a damaged one is
+  written only if it then passes. Commits, features and snapshots that are newer than the generation are kept.
+- **What it cannot mend** it names (`unrepaired`) and leaves alone: damage in what was written after the generation, and damage to a file
+  and to the same piece of its copy. Then use `journal salvage`, a backup or a peer, as before.
+- **Roots that are gone.** A snapshot, volume or file tree that the generation has and the store has not was deleted since, or lost.
+  Nothing tells which, so `protect check` and `protect repair` list it under `roots_deleted_or_lost`. `protect repair -missing` puts
+  these back, unless content they need has been collected.
+- `PROTECT.json` lost or damaged: beside the store it is mended too. With domains, name them: `protect repair -domain /mnt/a/z ...`,
+  then `protect init -adopt`.
+- **Cost.** The copy holds the open segment (new small objects not yet in a pack) and the journal, compressed: a few MB, whatever the size of the
+  store, more if it keeps loose chunks or large flush logs. It is as old as the last pass.
+- Stores that were protected without domains before this feature keep packs only until `protect init` is run again. Then older builds
+  refuse to maintain the sets, but still open the store.
 
 #### Rebuilding a store from its domains
 
@@ -1562,8 +1584,8 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
   a spare of the same size. At most 16 writers are open at once.
 - `verify` reports a damaged flush log. The volume's generations stay readable. To give up the flushed
   edits, move the named `.zvl` file out of the store while it is stopped.
-- Protection sets beside the store do not cover flush logs: parity is over packs. Metadata generations in
-  domains hold them, up to the last flush before the generation.
+- Metadata generations ("Files outside packs") hold flush logs up to the last flush before the generation. In a running server
+  they are not checked, because a session uses their files again.
 - Deleting generations frees nothing by itself; `gc` and `repack` do.
 - An extent of up to 64 KiB stays stored while one of its blocks is still mapped.
   After many small overwrites of data that was written in long runs, `volume compact`

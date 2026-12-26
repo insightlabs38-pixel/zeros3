@@ -1497,7 +1497,8 @@ POST /_zeros3/v1/repair
 
 SigV4-authenticated. `GET` returns the state of online pack repair: `enabled`, `protected`,
 `clean`, `all_checked_since`, `queued`, `unavailable`, `deferred`, `damaged`, `recent` and
-counters. `POST` with an empty body makes every pack due for a check; `{"packs":["<tier>/<id>"]}`
+counters, and where a metadata generation is kept also `metadata`: its number and time, when the files outside packs were last `checked`, `files_mended`,
+`unrepaired` and `generation_faults`. `POST` with an empty body makes every pack due for a check; `{"packs":["<tier>/<id>"]}`
 queues the named ones. It answers `202` with the status, `400` for another body, `404 NoSuchPack`
 if a name is not a local sealed pack, or `409 RepairDisabled`. The work runs in the background.
 

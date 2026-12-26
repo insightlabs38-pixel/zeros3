@@ -41,7 +41,7 @@ def run(name,B,rnd):
         pr=r['last'].get('protect') or {}; ns+=pr.get('us',0); m=pr.get('metadata') or {}; ms+=m.get('us',0); mb+=(m.get('encoded') or {}).get('written_bytes',0)
     wall=time.time()-t0; f=open(f'/proc/{p.pid}/stat').read().rsplit(') ',1)[1].split(); io=dict(l.split(': ') for l in open(f'/proc/{p.pid}/io').read().splitlines())
     hwm=int(re.search(r'VmHWM:\s+(\d+)',open(f'/proc/{p.pid}/status').read())[1]); p.terminate(); p.wait()
-    print(json.dumps({'arm':name,'round':rnd,'wall_s':round(wall,2),'cpu_s':(int(f[11])+int(f[12]))/100,'written_mb':round(int(io['write_bytes'])/1e6,2),'rss_mb':round(hwm/1e3),
+    print(json.dumps({'arm':name,'round':rnd,'wall_s':round(wall,2),'cpu_s':(int(f[11])+int(f[12]))/100,'written_mb':round((int(io['write_bytes'])-int(io['cancelled_write_bytes']))/1e6,2),'rss_mb':round(hwm/1e3),
       'protect_ms':round(ns/1e3),'metadata_ms':round(ms/1e3),'metadata_written_mb':round(mb/1e6,2),'store_kb':round((du(st)-du(st+'/protect'))/1e3),'protect_kb':round(du(st+'/protect')/1e3),
       'metadata_kb':round(du(st+'/protect/meta')/1e3) if os.path.exists(st+'/protect/meta') else 0}),flush=True)
 for r in range(R):

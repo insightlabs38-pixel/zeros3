@@ -60086,6 +60086,7 @@ type packBuilder struct {
 	path       string
 	w          *packWriter
 	sum        [32]byte // body SHA-256, set by Finish
+	scratch    bool     // read once and removed: Finish need not make it durable
 	comp       *packCompressor
 	entries    []packEntry
 	off        uint64
@@ -60252,8 +60253,10 @@ func (b *packBuilder) Finish() (string, []packEntry, error) {
 		return fail(err)
 	}
 	fireTestHook(hookPackBeforeSync)
-	if err := b.f.Sync(); err != nil {
-		return fail(err)
+	if !b.scratch {
+		if err := b.f.Sync(); err != nil {
+			return fail(err)
+		}
 	}
 	fireTestHook(hookPackAfterSync)
 	b.done = true
@@ -106997,8 +107000,13 @@ without a store and without this program (README.txt and zs3archive.py inside).
          -base ARCHIVE   leave out what these archives hold; the new one needs all of them, and all of theirs, for ever
          -compression lzma|gzip|off
   inspect FILE...        what the files hold and need
-  verify FILE...         every byte, and that nothing the roots need is missing
-  repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
+  verify FILE...         every byte, and that nothing the roots need is missing; recovery files too
+  protect FILE [-m 2] [-out FILE.zps]   a recovery file: with it, repair brings FILE back though a run of m/16 of it, or any m damaged
+         slices of a row, are lost. Takes m/16 of the size of FILE, which may be any file and is not changed
+  protect FILE -k K -m M -to DIR -to DIR ...   K+M pieces of FILE, one per directory; any K of them bring it back (-no-tool:
+         without zs3recover.py, which does that with Python alone)
+  repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole;
+         with recovery files or pieces (.zps) among them, any protected file, byte for byte
   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
   import {-store DIR | -endpoint URL} [-scope s3://BUCKET[/PREFIX]] FILE...   add all roots, or a scope's, to a store, with
          their IDs, manifests and commitments. A scope goes where the store has nothing in it, or what an earlier archive of
@@ -107061,6 +107069,27 @@ func runArchive(args []string) {
 			usage()
 		}
 		if cmd == "verify" {
+			files, recovery := splitRecovery(f.Args())
+			if len(recovery) > 0 { // section 16j4
+				res := map[string]any{}
+				rst, err := verifyRecovery(files, recovery)
+				fail(err)
+				res["recovery"] = rst
+				if archives := slices.DeleteFunc(slices.Clone(files), func(n string) bool {
+					f, err := os.Open(n)
+					if err != nil {
+						return false
+					}
+					defer f.Close()
+					return !isArchive(f)
+				}); len(archives) > 0 {
+					st, err := verifyArchives(archives)
+					fail(err)
+					res["archives"] = st
+				}
+				volPrint(res)
+				return
+			}
 			st, err := verifyArchives(f.Args())
 			fail(err)
 			volPrint(st)
@@ -107080,9 +107109,29 @@ func runArchive(args []string) {
 		if f.NArg() == 0 || *out == "" {
 			usage()
 		}
+		if files, recovery := splitRecovery(f.Args()); len(recovery) > 0 {
+			st, err := recoverFile(files, recovery, *out)
+			fail(err)
+			volPrint(st)
+			return
+		}
 		st, n, err := repairArchive(f.Args(), *out)
 		fail(err)
 		fmt.Fprintf(os.Stderr, "zeros3: archive: %d members were not taken from the first copy\n", n)
+		volPrint(st)
+	case "protect":
+		m := f.Int("m", 2, "")
+		k := f.Int("k", 0, "")
+		out := f.String("out", "", "")
+		var to stringsFlag
+		f.Var(&to, "to", "")
+		noTool := f.Bool("no-tool", false, "")
+		f.Parse(args[1:])
+		if f.NArg() != 1 || *out != "" && len(to) > 0 {
+			usage()
+		}
+		st, err := protectFile(f.Arg(0), *k, *m, *out, to, !*noTool)
+		fail(err)
 		volPrint(st)
 	case "import":
 		dir := f.String("store", "./zeros3-data", "path to the store directory")
@@ -189394,7 +189443,14 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data 
 	if hex.EncodeToString(sum[:]) != id {
 		return nil, errors.New("protect: the pack names another id")
 	}
-	proof := newPackBodyProof(id, entries)
+	return protEncodeBody(f, g, newPackBodyProof(id, entries), g.size-packFooterSize, st, data, parity)
+}
+
+// protEncodeBody is protEncode for any file: proof gets its first limit bytes in order.
+func protEncodeBody(f io.ReaderAt, g protGeom, proof interface {
+	io.Writer
+	ok() bool
+}, limit int64, st *protEncodeStats, data func(j int, off int64, b []byte) error, parity func(i int, off int64, b []byte) error) ([][][32]byte, error) {
 	sums := make([][][32]byte, g.k+g.m)
 	longest := g.colBytes(0)
 	window := longest
@@ -189435,7 +189491,7 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data 
 					}
 				}
 				if lo == 0 {
-					proof.Write(b[:max(0, min(int64(len(b)), g.size-packFooterSize-pos))])
+					proof.Write(b[:max(0, min(int64(len(b)), limit-pos))])
 					if err := data(j, off, b); err != nil {
 						return nil, err
 					}
@@ -189627,6 +189683,7 @@ type protReader struct {
 	// rebuilt counts the bytes protWritePack took from the set.
 	rebuilt int64
 	bad     int // slices refused
+	missed  int // needed columns that row had to decode
 }
 
 func (r *protReader) close() {
@@ -189729,6 +189786,7 @@ func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
 	if len(lost) == 0 {
 		return out, nil
 	}
+	r.missed += len(lost)
 	var use []int
 	got := make([][]byte, 0, r.g.k)
 	for j := 0; j < r.g.k+r.g.m && len(use) < r.g.k; j++ {
@@ -191760,6 +191818,7 @@ func (w *protPieces) put(b []byte) (protMetaRow, error) {
 		if w.b, err = w.s.newPackBuilder(tierHot, w.comp, 64); err != nil {
 			return r, err
 		}
+		w.b.scratch = true // its set is what lasts
 		w.next++
 	}
 	w.b.Add(r.sum, b)
@@ -193211,7 +193270,8 @@ func runProtectRestore(args []string) {
 //     a longer file; what was appended since is kept, and must continue the mended part.
 //   - A few files have no check of their own and never change (keys, tier markers, loose manifests): a difference is damage.
 //   - A sealed journal is judged as one thing: descriptor, segments, and the raw frames from the sealed end on, by sequence and
-//     checksum. If the generation ends before the damage does, commits after it are not in it; publication units in an
+//     checksum. What was sealed after the generation is in it as raw frames: with those the journal is what it was before the
+//     seal. If the generation ends before the damage does, commits after it are not in it; publication units in an
 //     open segment (4e) may still bring them, and the ack watermark decides at the open, as always.
 //   - A file that is gone is put back if the store cannot do without it (journal and its history, keys), or if the live closure
 //     lacks its content. Roots that are gone were deleted since, or lost: nothing tells which, so they are listed, and
@@ -193373,6 +193433,21 @@ func (src *mendSource) at(rel string) *protMetaEnt {
 		return nil
 	}
 	return &src.ents[i]
+}
+
+// bytes returns a small file as the generation has it.
+func (src *mendSource) bytes(e *protMetaEnt) ([]byte, error) {
+	v := &mendView{size: e.size, src: src}
+	off := int64(0)
+	for _, r := range e.rows {
+		v.patch = append(v.patch, mendPatch{off: off, n: r.n, row: r})
+		off += r.n
+	}
+	b := make([]byte, e.size)
+	if _, err := v.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	return b, nil
 }
 
 // openMendPlaces finds where a store's generation is, also when PROTECT.json is the damage: beside the store there is only one
@@ -194049,6 +194124,26 @@ func (m *mender) journal() error {
 		size = s.journal.writeOffset
 		s.journal.mu.Unlock()
 	}
+	// What was sealed since the generation is in it as raw frames.
+	unsealed := func(rel string, err error) error {
+		ok, uerr := m.unseal(e, f, size)
+		if uerr != nil {
+			return uerr
+		}
+		if ok {
+			m.rep.damaged(rel, err.Error())
+			if m.opt.apply {
+				m.rep.list(&m.rep.Mended, raw+", as before its last seal, in place of "+rel)
+			}
+			return nil
+		}
+		if m.opt.live != nil {
+			m.rep.damaged(rel, err.Error())
+			m.rep.list(&m.rep.Unrepaired, rel+": this may need the server stopped: the next start, or `protect repair`, tries it")
+			return nil
+		}
+		return unrepaired(rel, err)
+	}
 	// The descriptor. A missing one is damage only if the log's first bytes were retired.
 	const descRel = "journal/" + journalSealDesc
 	var d *sealDesc
@@ -194059,14 +194154,14 @@ func (m *mender) journal() error {
 		m.rep.Files++
 		m.rep.Bytes += int64(len(desc))
 	} else if os.IsNotExist(derr) {
-		if start := journalDataStart(f, size); f != nil && start == 0 || de == nil {
+		if f == nil && de == nil || f != nil && !journalStartRetired(f, size) {
 			derr = nil
 		}
 	}
 	var dv *mendView
 	if derr != nil {
 		if de == nil {
-			return unrepaired(descRel, derr)
+			return unsealed(descRel, derr)
 		}
 		dv = &mendView{size: de.size, src: m.src}
 		if dv.patch, err = m.compare(nil, 0, de, 0); err != nil {
@@ -194077,7 +194172,7 @@ func (m *mender) journal() error {
 			return err
 		}
 		if d, err = decodeSealDesc(b); err != nil {
-			return unrepaired(descRel, err)
+			return unsealed(descRel, err)
 		}
 		// It is the one that is lost if the frames behind its end go on from it: judged below.
 	}
@@ -194111,7 +194206,7 @@ func (m *mender) journal() error {
 			}
 			he := m.src.at(rel)
 			if he == nil || he.size != meta.Size {
-				return unrepaired(rel, why)
+				return unsealed(rel, why)
 			}
 			hf, hsize, err := m.open(rel)
 			if err != nil {
@@ -194124,7 +194219,7 @@ func (m *mender) journal() error {
 			}
 			h := sha256.New()
 			if _, err := io.Copy(h, io.NewSectionReader(v, 0, v.size)); err != nil || !bytes.Equal(h.Sum(nil), meta.SHA[:]) {
-				return unrepaired(rel, why)
+				return unsealed(rel, why)
 			}
 			m.rep.damaged(rel, why.Error())
 		}
@@ -194194,7 +194289,7 @@ func (m *mender) journal() error {
 	}
 	if len(v.patch) == 0 || got.ValidEnd <= live.ValidEnd && f != nil || got.ValidEnd < e.size && got.Damage != nil {
 		if dv != nil || len(fixes) > 0 && got.ValidEnd <= start && got.Damage != nil {
-			return unrepaired(cmp.Or(map[bool]string{true: descRel}[dv != nil], raw), errors.New(live.Damage.Detail))
+			return unsealed(cmp.Or(map[bool]string{true: descRel}[dv != nil], raw), errors.New(live.Damage.Detail))
 		}
 		if err := fix(); err != nil {
 			return err
@@ -194223,6 +194318,108 @@ func (m *mender) journal() error {
 	return nil
 }
 
+// unseal is the way back for history that was sealed, or folded, after the generation and is damaged: the generation holds the same
+// frames raw. A seal retires raw bytes only once its descriptor is durable, so the log with those bytes and the descriptor of the generation
+// (or none) is a state the store has been in, with all that was appended since behind it. A log open in this process keeps its state: offline only.
+func (m *mender) unseal(e *protMetaEnt, f *os.File, size int64) (bool, error) {
+	if m.opt.live != nil || f == nil || size < e.size {
+		return false, nil
+	}
+	start, prev := int64(0), uint64(0)
+	type part struct {
+		e *protMetaEnt
+		f *os.File
+		v *mendView
+	}
+	var parts []part
+	defer func() {
+		for _, p := range parts {
+			if p.f != nil {
+				p.f.Close()
+			}
+		}
+	}()
+	add := func(rel string) (*mendView, error) {
+		he := m.src.at(rel)
+		if he == nil {
+			return nil, nil
+		}
+		hf, hsize, err := m.open(rel)
+		if err != nil {
+			return nil, err
+		}
+		v := &mendView{f: hf, size: he.size, src: m.src}
+		parts = append(parts, part{he, hf, v})
+		v.patch, err = m.compare(hf, hsize, he, 0)
+		return v, err
+	}
+	descRel := "journal/" + journalSealDesc
+	if de := m.src.at(descRel); de != nil {
+		b, err := m.src.bytes(de)
+		if err != nil {
+			return false, err
+		}
+		d, err := decodeSealDesc(b)
+		if err != nil {
+			return false, nil
+		}
+		start, prev = d.End, d.LastSeq
+		for _, meta := range d.Segs {
+			v, err := add("journal/" + journalHistoryDir + "/" + meta.name())
+			if err != nil || v == nil {
+				return false, err
+			}
+			h := sha256.New()
+			if _, err := io.Copy(h, io.NewSectionReader(v, 0, v.size)); err != nil || !bytes.Equal(h.Sum(nil), meta.SHA[:]) {
+				return false, nil
+			}
+		}
+	}
+	v := &mendView{f: f, size: size, src: m.src}
+	var err error
+	if v.patch, err = m.compare(f, size, e, start); err != nil {
+		return false, err
+	}
+	var magic [4]byte
+	if _, err := v.ReadAt(magic[:], 0); start == 0 && (err != nil || string(magic[:]) == journalGroupMagic) {
+		return false, nil // grouped journals are never sealed
+	}
+	sc, _, err := scanJournalFrames(v, start, size, prev, false, nil)
+	if err != nil || sc.Damage != nil && !m.unacknowledged(sc, v, size, start, prev, false) {
+		return false, nil
+	}
+	if !m.opt.apply {
+		return true, nil
+	}
+	n := len(m.rep.Mended)
+	for _, p := range parts {
+		if p.f != nil && len(p.v.patch) == 0 {
+			continue
+		}
+		if err := m.write(p.e, p.f, p.v); err != nil {
+			return false, err
+		}
+	}
+	if err := m.write(e, f, v); err != nil {
+		return false, err
+	}
+	m.rep.Mended = m.rep.Mended[:n]
+	// The commit point: from here on the raw frames count.
+	path := filepath.Join(m.root, descRel)
+	if de := m.src.at(descRel); de != nil {
+		b, err := m.src.bytes(de)
+		if err != nil {
+			return false, err
+		}
+		if err := writeFileDurable(filepath.Join(m.root, "tmp"), path, b); err != nil {
+			return false, err
+		}
+	} else if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return false, err
+	}
+	return true, syncDir(filepath.Dir(path))
+}
+
 // unacknowledged reports a tail the next open will cut by itself.
 func (m *mender) unacknowledged(sc journalScan, r io.ReaderAt, size, start int64, prev uint64, grouped bool) bool {
 	if f, ok := r.(*os.File); ok && f == nil || m.opt.live != nil {
@@ -194239,16 +194436,11 @@ func (m *mender) unacknowledged(sc journalScan, r io.ReaderAt, size, start int64
 	return err == nil && v.Problem == nil && v.Discard
 }
 
-// journalDataStart is the first offset of the log that is not a hole.
-func journalDataStart(f *os.File, size int64) int64 {
-	if f == nil {
-		return size
-	}
-	at, err := f.Seek(0, seekData)
-	if errors.Is(err, syscall.ENXIO) {
-		return size
-	}
-	return at
+// journalStartRetired reports that the log begins with a hole, or with the zeros a copy makes of one.
+func journalStartRetired(f *os.File, size int64) bool {
+	b := make([]byte, journalHeaderSize)
+	_, err := f.ReadAt(b, 0)
+	return size >= int64(len(b)) && err == nil && allZero(b)
 }
 
 // protectCheckFiles judges the covered files and changes nothing. It may run beside a server, which appends, seals and retires
@@ -194400,6 +194592,492 @@ func (h *healer) mend() {
 		h.mendAt = now.Add(mendRetry)
 	}
 }
+
+// =============================================================================
+// 16j4. Recovery files: redundancy for an archive, or any file that is kept (`zeros3 archive protect`, DF201)
+//
+// An archive (15n) holds each content once, so that a damaged block takes up to 4 MiB away from every root in it, and the only help was
+// a second copy. A recovery file is the parity of the whole file by the code of section 16j, in the file format of pack sets (.zps)
+// with the SHA-256 of the file where a pack's id is:
+//
+//   - FILE.zps holds all m parity columns and the digest of every slice of FILE. FILE stays as it is. Any m damaged slices of a row are
+//     rebuilt: scattered sectors, or one run of m/k of the file (12% with the default 16+2, for 12.5% more space).
+//   - With -to, the file is cut into k data and m parity pieces, one per directory. Any k of them are the file, and there
+//     need not be a whole copy anywhere. Every piece says what it is.
+//
+// `archive repair` takes damaged copies, recovery files and pieces together, in any order: each slice from the first source where it
+// has its digest, else decoded. The result is published only if its SHA-256 is the one that was protected.
+// An archive is verified before it is protected. Slices grow with the file, so that digests stay a few MB.
+// recoveryReader is a program for the same with Python's standard library alone, written beside the first recovery file.
+// =============================================================================
+
+const (
+	recoveryMinColumn = 64 << 10
+	recoveryMaxSlices = 1 << 16 // of a column, before slices grow
+	recoveryTool      = "zs3recover.py"
+)
+
+// RecoveryStats describes one protected file.
+type RecoveryStats struct {
+	File     string   `json:"file"`
+	SHA256   string   `json:"sha256"`
+	Bytes    int64    `json:"bytes"`
+	K        int      `json:"data_columns"`
+	M        int      `json:"parity_columns"`
+	Run      int64    `json:"repairs_a_run_of"` // damaged bytes in one piece that are always repaired; 0 for pieces
+	Files    []string `json:"recovery_files,omitempty"`
+	Written  int64    `json:"written_bytes,omitempty"`
+	Rebuilt  int      `json:"slices_rebuilt,omitempty"`
+	Damaged  int      `json:"slices_damaged,omitempty"` // read from a source, and not what they were
+	Status   string   `json:"status"`
+	Archive  string   `json:"archive_id,omitempty"`
+	Verified bool     `json:"archive_verified,omitempty"`
+	data     bool     // holds a data column
+}
+
+func recoveryGeom(size int64, k, m int) protGeom {
+	g := protGeom{k: k, m: m, slice: protDefaultSlice, size: size}
+	if k == 0 {
+		g.k = int(max(1, min(protMaxData, size/recoveryMinColumn)))
+	}
+	for g.slice < protMaxSlice && g.colLen()/g.slice > recoveryMaxSlices {
+		g.slice *= 2
+	}
+	return g
+}
+
+// recoveryProof hashes the file as protEncode reads it; its digest becomes the id.
+type recoveryProof struct{ hash.Hash }
+
+func (recoveryProof) ok() bool { return true }
+
+func isArchive(f io.ReaderAt) bool {
+	b := make([]byte, len(archiveMagic))
+	_, err := f.ReadAt(b, 0)
+	return err == nil && string(b) == archiveMagic
+}
+
+// protectFile writes recovery files for name: one with all parity columns at out, or with dirs one column in each of them.
+func protectFile(name string, k, m int, out string, dirs []string, tool bool) (st RecoveryStats, err error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return st, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return st, err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() < packFixedBytes {
+		return st, fmt.Errorf("archive: %s is not a regular file of at least %d bytes", name, packFixedBytes)
+	}
+	if len(dirs) > 0 {
+		if k == 0 {
+			k = len(dirs) - m
+		}
+		if len(dirs) != 1 && len(dirs) != k+m || k < 1 {
+			return st, fmt.Errorf("archive: %d+%d pieces need %d directories (or one for all), not %d", k, m, k+m, len(dirs))
+		}
+	}
+	g := recoveryGeom(fi.Size(), k, m)
+	if !g.valid() || m < 1 {
+		return st, fmt.Errorf("archive: %d data and %d parity columns are out of range (1 to %d and 1 to %d) or the file is too large", g.k, m, protMaxData, protMaxParity)
+	}
+	st = RecoveryStats{File: name, Bytes: g.size, K: g.k, M: g.m, Status: "protected"}
+	if isArchive(f) {
+		a, err := verifyArchives([]string{name})
+		if err != nil && strings.Contains(err.Error(), "base") { // its bases are elsewhere: the index binds every member all the same
+			ix, ierr := archiveIndex(f, g.size, name)
+			if ierr != nil {
+				return st, ierr
+			}
+			for i := range ix.rows {
+				if _, err := ix.member(&ix.rows[i]); err != nil {
+					return st, err
+				}
+			}
+			st.Archive = hex.EncodeToString(ix.id[:])
+		} else if err != nil {
+			return st, fmt.Errorf("archive: not protected, because it does not verify: %w", err)
+		} else {
+			st.Archive, st.Verified = a[0].ID, true
+		}
+	}
+	type staged struct {
+		f            *os.File
+		final        string
+		first, count int
+	}
+	var outs []*staged
+	defer func() {
+		for _, o := range outs {
+			o.f.Close()
+			os.Remove(o.f.Name())
+		}
+	}()
+	all := len(dirs) == 0
+	stage := func(path string, first, count int) error {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			return cmp.Or(err, fmt.Errorf("archive: %s exists", path))
+		}
+		t, err := os.CreateTemp(filepath.Dir(path), ".zs3-recovery-*.tmp")
+		if err == nil {
+			outs = append(outs, &staged{t, path, first, count})
+		}
+		return err
+	}
+	if all {
+		if err := stage(cmp.Or(out, name+protFileExt), g.k, g.m); err != nil {
+			return st, err
+		}
+		if st.Run = min(g.size, max(1, int64(g.m)*g.colLen()-g.slice)); g.k <= g.m {
+			st.Run = g.size
+		}
+	} else {
+		for j := range g.k + g.m {
+			if g.colBytes(j) == 0 {
+				return st, fmt.Errorf("archive: %s is too small for %d pieces", name, g.k)
+			}
+			if err := stage(filepath.Join(dirs[j%len(dirs)], fmt.Sprintf("%s.%02d%s", filepath.Base(name), j, protFileExt)), j, 1); err != nil {
+				return st, err
+			}
+		}
+	}
+	col := make([]*staged, g.k+g.m)
+	for _, o := range outs {
+		for j := o.first; j < o.first+o.count; j++ {
+			col[j] = o
+		}
+	}
+	put := func(j int, off int64, b []byte) error {
+		o := col[j]
+		if o == nil {
+			return nil
+		}
+		_, err := o.f.WriteAt(b, g.metaLen(o.first, o.count, all)+g.payload(o.first, j-o.first)+off)
+		return err
+	}
+	proof := recoveryProof{sha256.New()}
+	sums, err := protEncodeBody(f, g, proof, g.size, &protEncodeStats{}, put, func(i int, off int64, b []byte) error { return put(g.k+i, off, b) })
+	if err != nil {
+		return st, err
+	}
+	meta := protMeta{g: g, all: all, sums: sums}
+	proof.Sum(meta.id[:0])
+	st.SHA256 = hex.EncodeToString(meta.id[:])
+	for j := range sums {
+		meta.cols = append(meta.cols, protColumnDigest(sums[j]))
+	}
+	for _, o := range outs {
+		meta.first, meta.count = o.first, o.count
+		b := meta.marshal()
+		tail := binary.LittleEndian.AppendUint32(slices.Clone(b), uint32(len(b)))
+		tail = append(tail, protTailMagic...)
+		_, err1 := o.f.WriteAt(b, 0)
+		_, err2 := o.f.WriteAt(tail, int64(len(b))+g.payload(o.first, o.count))
+		if err := errors.Join(err1, err2, o.f.Chmod(0o644), o.f.Sync()); err != nil {
+			return st, err
+		}
+		st.Written += g.fileLen(o.first, o.count, all)
+	}
+	for _, o := range outs {
+		if err := os.Link(o.f.Name(), o.final); err != nil {
+			return st, err
+		}
+		st.Files = append(st.Files, o.final)
+	}
+	if tool {
+		if err := os.WriteFile(filepath.Join(filepath.Dir(outs[0].final), recoveryTool), []byte(recoveryReader), 0o644); err != nil {
+			return st, err
+		}
+	}
+	for _, o := range outs {
+		if err := syncDir(filepath.Dir(o.final)); err != nil {
+			return st, err
+		}
+	}
+	return st, nil
+}
+
+// splitRecovery tells recovery files and pieces from other files, by name or by what they say at either end.
+func splitRecovery(names []string) (files, recovery []string) {
+	for _, n := range names {
+		is := strings.HasSuffix(n, protFileExt)
+		if f, err := os.Open(n); err == nil {
+			if fi, err := f.Stat(); err == nil && !is {
+				_, err = readProtMeta(f, fi.Size())
+				is = err == nil
+			}
+			f.Close()
+		}
+		if is {
+			recovery = append(recovery, n)
+		} else {
+			files = append(files, n)
+		}
+	}
+	return files, recovery
+}
+
+// openRecovery is a reader over recovery files of one file, and over copies of it.
+func openRecovery(copies, recovery []string) (r *protReader, err error) {
+	r = &protReader{cache: map[[2]int][]byte{}}
+	defer func() {
+		if err != nil {
+			r.close()
+		}
+	}()
+	var cols [][32]byte
+	var why error
+	for _, name := range recovery {
+		f, err := os.Open(name)
+		if err != nil {
+			return r, err
+		}
+		r.files = append(r.files, f)
+		fi, err := f.Stat()
+		if err != nil {
+			return r, err
+		}
+		m, err := readProtMeta(f, fi.Size())
+		if err != nil {
+			why = cmp.Or(why, fmt.Errorf("%s: %w", name, err))
+			continue
+		}
+		id := hex.EncodeToString(m.id[:])
+		if cols == nil {
+			cols, r.g, r.id = m.cols, m.g, id
+			r.src, r.sums = make([][]protSource, m.g.k+m.g.m), make([][][32]byte, m.g.k+m.g.m)
+		} else if r.g != m.g || r.id != id || !slices.Equal(cols, m.cols) {
+			return r, fmt.Errorf("archive: %s belongs to another file, or to another protection of it", name)
+		}
+		for j, s := range m.sums {
+			if s != nil {
+				r.sums[j] = s
+			}
+		}
+		off := m.g.metaLen(m.first, m.count, m.all)
+		for j := m.first; j < m.first+m.count; j++ {
+			r.src[j] = append(r.src[j], protSource{f, off})
+			off += m.g.colBytes(j)
+		}
+	}
+	if cols == nil {
+		return r, fmt.Errorf("archive: no recovery file can be read: %w", why)
+	}
+	for _, name := range copies {
+		f, err := os.Open(name)
+		if err != nil {
+			return r, err
+		}
+		r.files = append(r.files, f)
+		for j := range r.g.k {
+			r.src[j] = append(r.src[j], protSource{f, int64(j) * r.g.colLen()})
+		}
+	}
+	return r, nil
+}
+
+// recoverFile writes the protected file to out ("" checks without writing) from whatever of it is left.
+func recoverFile(copies, recovery []string, out string) (st RecoveryStats, err error) {
+	r, err := openRecovery(copies, recovery)
+	if err != nil {
+		return st, err
+	}
+	defer r.close()
+	st = RecoveryStats{File: out, SHA256: r.id, Bytes: r.g.size, K: r.g.k, M: r.g.m}
+	// Columns whose digests are in no readable piece are proven by the SHA-256 of the whole alone.
+	for j := range r.g.k {
+		if r.sums[j] == nil {
+			r.src[j] = nil
+		}
+	}
+	var t *os.File
+	if out != "" {
+		if _, err := os.Lstat(out); !os.IsNotExist(err) {
+			return st, cmp.Or(err, fmt.Errorf("archive: %s exists", out))
+		}
+		if t, err = os.CreateTemp(filepath.Dir(out), ".zs3-recovery-*.tmp"); err != nil {
+			return st, err
+		}
+		defer os.Remove(t.Name())
+		defer t.Close()
+	}
+	need := make([]int, r.g.k)
+	for j := range need {
+		need[j] = j
+	}
+	var lost []string
+	for s := range r.g.slices(0) {
+		r.missed = 0
+		got, err := r.row(s, need)
+		if err != nil {
+			if len(lost) < 8 {
+				lost = append(lost, err.Error())
+			} else if len(lost) == 8 {
+				lost = append(lost, "and more")
+			}
+			continue
+		}
+		st.Rebuilt += r.missed
+		if t == nil {
+			continue
+		}
+		for j, b := range got {
+			lo, _ := r.g.span(j, s)
+			if _, err := t.WriteAt(b, int64(j)*r.g.colLen()+lo); err != nil {
+				return st, err
+			}
+		}
+	}
+	st.Damaged = r.bad
+	if len(lost) > 0 {
+		return st, fmt.Errorf("archive: too much is damaged, nothing was written: %s", strings.Join(lost, "; "))
+	}
+	if t == nil {
+		return st, nil
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, io.NewSectionReader(t, 0, r.g.size)); err != nil {
+		return st, err
+	}
+	if hex.EncodeToString(h.Sum(nil)) != r.id {
+		return st, errors.New("archive: what was rebuilt is not the file that was protected; nothing was written")
+	}
+	if err := errors.Join(t.Chmod(0o644), t.Sync(), os.Link(t.Name(), out), syncDir(filepath.Dir(out))); err != nil {
+		return st, err
+	}
+	st.Status = "repaired"
+	if isArchive(t) {
+		if a, err := archiveIndex(t, r.g.size, out); err == nil {
+			st.Archive = hex.EncodeToString(a.id[:])
+		}
+	}
+	return st, nil
+}
+
+// verifyRecovery reads recovery files whole, and the file they are for if it is given.
+func verifyRecovery(copies, recovery []string) (out []RecoveryStats, err error) {
+	for _, name := range recovery {
+		f, err := os.Open(name)
+		if err != nil {
+			return nil, err
+		}
+		fi, err := f.Stat()
+		var m *protMeta
+		if err == nil {
+			m, err = readProtMeta(f, fi.Size())
+		}
+		f.Close()
+		if err == nil {
+			err = protFileSound(name, protFile{id: hex.EncodeToString(m.id[:]), k: m.g.k, m: m.g.m, slice: m.g.slice, first: m.first, size: fi.Size()})
+		}
+		if err != nil {
+			return nil, fmt.Errorf("archive: %s: %w", name, err)
+		}
+		out = append(out, RecoveryStats{File: name, SHA256: hex.EncodeToString(m.id[:]), Bytes: m.g.size, K: m.g.k, M: m.g.m, Status: "sound", data: m.first < m.g.k})
+	}
+	if len(copies) == 0 && len(out) > 0 && !slices.ContainsFunc(out, func(x RecoveryStats) bool { return x.data }) {
+		return out, nil // parity alone
+	}
+	st, err := recoverFile(copies, recovery, "")
+	if err != nil {
+		return nil, err
+	}
+	if len(copies) > 0 && (st.Damaged > 0 || st.Rebuilt > 0) {
+		return nil, fmt.Errorf("archive: %d slices of %s are damaged; `zeros3 archive repair -out NEW` with the same files writes it again", max(st.Damaged, st.Rebuilt), copies[0])
+	}
+	return out, nil
+}
+
+// recoveryReader does what recoverFile does, for a time without this program.
+const recoveryReader = `#!/usr/bin/env python3
+"""zs3recover.py OUT FILE... : writes a file again from damaged copies of it, recovery files and pieces (.zps), in any order.
+
+A .zps file is: head, columns, head again, the head's length (4 bytes), "ZSPSEND\\n". All numbers are little-endian. The head is
+  0 "ZSPSET1\\n"  8 version 1 (2 bytes)  10 k  11 m  12 first column  13 number of columns  14 flag: digests of all columns
+  16 slice length S (4)  24 length of the file N (8)  32 SHA-256 of the file (32)
+then k+m column digests, the SHA-256 of every slice (of the columns in this file, or of all with the flag), and the SHA-256 of the head so far.
+The file is cut into k columns of L bytes, L = N/k rounded up to a multiple of 4096; the last ones may be short or empty and count as zeros
+behind their end. Parity column i has the length of column 0 and is, byte by byte in GF(256) with polynomial 0x11d, the sum over j of
+2^(i*(k-1-j)) times data column j. Columns are cut into slices of S bytes; k slices of one row that have their digests give the others."""
+import hashlib, sys
+EXP = [0] * 510; LOG = [0] * 256; x = 1
+for i in range(255):
+    EXP[i] = EXP[i + 255] = x; LOG[x] = i; x <<= 1
+    if x > 255: x ^= 0x11d
+mul = lambda a, b: EXP[LOG[a] + LOG[b]] if a and b else 0
+inv = lambda a: EXP[255 - LOG[a]]
+def scaled(b, c): return int.from_bytes(b.translate(bytes(mul(c, v) for v in range(256))), 'little')
+def head(f, at):
+    f.seek(at); h = f.read(64)
+    if len(h) < 64 or h[:8] != b'ZSPSET1\n' or h[8:10] != b'\1\0': return None
+    le = lambda a, n: int.from_bytes(h[a:a + n], 'little')
+    k, m, first, count, flag, S, N = h[10], h[11], h[12], h[13], h[14], le(16, 4), le(24, 8)
+    if not k or not S: return None
+    L = (-(-N // k) + 4095) // 4096 * 4096
+    size = [max(0, min(L, N - (j if j < k else 0) * L)) for j in range(k + m)]
+    have = range(k + m) if flag else range(first, first + count)
+    n = 64 + 32 * (k + m + sum(-(-size[j] // S) for j in have) + 1)
+    f.seek(at); b = f.read(n)
+    if hashlib.sha256(b[:-32]).digest() != b[-32:]: return None
+    p = 64 + 32 * (k + m); sums = {}
+    for j in have:
+        c = -(-size[j] // S); sums[j] = [b[p + 32 * i:p + 32 * i + 32] for i in range(c)]; p += 32 * c
+    return dict(id=h[32:64], k=k, m=m, S=S, N=N, L=L, size=size, sums=sums, first=first, count=count, start=at + n if at == 0 else n)
+def main(out, names):
+    G = None; src = {}; sums = {}; copies = []
+    for name in names:
+        f = open(name, 'rb'); h = head(f, 0)
+        if not h:
+            f.seek(0, 2); end = f.tell(); f.seek(max(0, end - 12)); t = f.read(12)
+            if t[4:] == b'ZSPSEND\n': h = head(f, end - 12 - int.from_bytes(t[:4], 'little'))
+        if not h: copies.append(f); continue
+        if G and h['id'] != G['id']: sys.exit(name + ' is for another file')
+        G = G or h; sums.update(h['sums']); at = h['start']
+        for j in range(h['first'], h['first'] + h['count']): src.setdefault(j, []).append((f, at)); at += h['size'][j]
+    if not G: sys.exit('no recovery file can be read')
+    k, m, S, L, size = G['k'], G['m'], G['S'], G['L'], G['size']
+    for f in copies:
+        for j in range(k): src.setdefault(j, []).append((f, j * L))
+    def piece(j, s):
+        n = min(S, size[j] - s * S)
+        if n <= 0: return b''
+        for f, at in src.get(j, []):
+            f.seek(at + s * S); b = f.read(n)
+            if j in sums and hashlib.sha256(b).digest() == sums[j][s]: return b
+    rebuilt = 0
+    with open(out, 'xb') as w:
+        w.truncate(G['N'])
+        for s in range(-(-size[0] // S)):
+            row = {j: piece(j, s) for j in range(k)}; lost = [j for j in row if row[j] is None]
+            if lost:
+                n = min(S, size[0] - s * S); use = {j: b for j, b in row.items() if b is not None}
+                for j in range(k, k + m):
+                    if len(use) < k:
+                        b = piece(j, s)
+                        if b is not None: use[j] = b
+                if len(use) < k: sys.exit('row %d: only %d of %d columns are sound' % (s, len(use), k))
+                A = [[(1 if r == j else 0) if r < k else EXP[(r - k) * (k - 1 - j) % 255] for j in range(k)] for r in use]
+                B = [int.from_bytes(b, 'little') for b in use.values()]
+                def row_scale(v, c): return scaled(v.to_bytes(n, 'little'), c)
+                for c in range(k):
+                    p = next(r for r in range(c, k) if A[r][c]); A[c], A[p] = A[p], A[c]; B[c], B[p] = B[p], B[c]
+                    q = inv(A[c][c]); A[c] = [mul(v, q) for v in A[c]]; B[c] = row_scale(B[c], q)
+                    for r in range(k):
+                        q = A[r][c]
+                        if r != c and q: A[r] = [a ^ mul(q, v) for a, v in zip(A[r], A[c])]; B[r] ^= row_scale(B[c], q)
+                for j in lost: row[j] = B[j].to_bytes(n, 'little')[:max(0, min(S, size[j] - s * S))]; rebuilt += 1
+            for j in range(k):
+                if row[j]: w.seek(j * L + s * S); w.write(row[j])
+    h = hashlib.sha256(); f = open(out, 'rb')
+    for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
+    if h.digest() != G['id']: sys.exit(out + ' is NOT the file that was protected')
+    print('%s: %d bytes, %d slices rebuilt, SHA-256 %s' % (out, G['N'], rebuilt, h.hexdigest()))
+if __name__ == '__main__':
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2:])
+`
 
 // =============================================================================
 // 16k. Online repair: exact replacement of damaged packs in a serving store (DF157)
