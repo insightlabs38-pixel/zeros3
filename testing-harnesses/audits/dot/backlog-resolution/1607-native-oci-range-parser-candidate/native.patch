@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244183,23 +244183,15 @@
+ 	}
+ 	defer b.close()
+ 	off, end := int64(0), b.size
+-	if text, ok := strings.CutPrefix(r.Header.Get("Range"), "bytes="); ok && !strings.Contains(text, ",") {
+-		from, to, _ := strings.Cut(text, "-")
+-		a, e1 := strconv.ParseInt(from, 10, 64)
+-		z, e2 := strconv.ParseInt(to, 10, 64)
+-		switch {
+-		case from == "" && e2 == nil: // the last z bytes
+-			off = max(b.size-z, 0)
+-		case e1 == nil && (to == "" || e2 == nil && z >= a):
+-			if off = a; to != "" {
+-				end = min(z+1, b.size)
+-			}
+-		}
+-		if off < 0 || off >= b.size {
++	if rng, present, satisfiable := parseRangeSpec(r.Header.Get("Range"), b.size); present {
++		if !satisfiable {
+ 			h.Set("Content-Range", fmt.Sprintf("bytes */%d", b.size))
+ 			ociFail(w, http.StatusRequestedRangeNotSatisfiable, "SIZE_INVALID", "no such range")
+ 			return
+ 		}
++		// Shared S3 range parser clamps the inclusive end before converting
++		// it to this reader's exclusive bound, so even MaxInt64 cannot wrap.
++		off, end = rng.start, rng.end+1
+ 		h.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", off, end-1, b.size))
+ 	}
+ 	h.Set("Content-Length", strconv.FormatInt(end-off, 10))
