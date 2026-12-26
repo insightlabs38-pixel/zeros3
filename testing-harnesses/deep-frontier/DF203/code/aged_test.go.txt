@@ -1,0 +1,105 @@
+//go:build df203lab
+
+package main
+
+// Copy to the root as zz_df203lab_test.go; go test -tags df203lab -c -o lab.test .
+// lab.test -test.run TestDF203Aged    ZEROS3_DF203_SET=DIR (its subdirectories are releases, in order) ZEROS3_DF203_OUT=STORE
+// lab.test -test.run TestDF203Scale -test.v    ZEROS3_DF203_N=300000
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestDF203Aged(t *testing.T) {
+	set, out := os.Getenv("ZEROS3_DF203_SET"), os.Getenv("ZEROS3_DF203_OUT")
+	releases, err := os.ReadDir(set)
+	mustOK(t, err)
+	now := time.Now()
+	synctest.Test(t, func(t *testing.T) {
+		time.Sleep(now.AddDate(0, 0, -7*(len(releases)-1)-1).Sub(time.Now()))
+		s, err := OpenStore(out)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("set"))
+		mustOK(t, s.CreateBucket("other"))
+		mustOK(t, s.KeepVersions("set"))
+		have := map[string]string{}
+		puts, dels := 0, 0
+		for i, r := range releases {
+			if i > 0 {
+				time.Sleep(7 * 24 * time.Hour)
+			}
+			root, next := filepath.Join(set, r.Name()), map[string]string{}
+			mustOK(t, filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+				if err != nil || !d.Type().IsRegular() {
+					return err
+				}
+				b, err := os.ReadFile(p)
+				k, _ := filepath.Rel(root, p)
+				if next[k] = string(b); err == nil && (have[k] != string(b) || len(b) == 0 && i == 0) {
+					_, err = s.PutObject("set", k, b, "application/octet-stream", nil)
+					puts++
+				}
+				return err
+			}))
+			for k := range have {
+				if _, ok := next[k]; !ok {
+					mustOK(t, s.DeleteObject("set", k))
+					dels++
+				}
+			}
+			have = next
+		}
+		mustOK(t, s.Close())
+		t.Logf("%d releases, %d objects, %d puts, %d deletes, last at %v", len(releases), len(have), puts, dels, time.Now())
+	})
+}
+
+func TestDF203Scale(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("ZEROS3_DF203_N"))
+	s, err := openStoreWith(t.TempDir(), true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	sum := func(p string, rep LifecycleReport, d time.Duration) {
+		t.Logf("%s: %d rows in %v, %v/million; %+v", p, rep.Scanned, d, d*1e6/time.Duration(rep.Scanned), rep.Rules)
+	}
+	e, err := s.PutObject("b", "seed", []byte("x"), "text/plain", nil)
+	mustOK(t, err)
+	_, man, err := s.HeadObject("b", "seed")
+	mustOK(t, err)
+	_ = e
+	t0 := time.Now()
+	for range 2 {
+		for i := 0; i < n; i += 1000 {
+			reqs := make([]*rootCommitReq, 0, 1000)
+			for j := i; j < min(i+1000, n); j++ {
+				reqs = append(reqs, &rootCommitReq{bucket: "b", key: fmt.Sprintf("p%d/%07d", j%10, j), manUUID: newUUIDv7(), manSHA: e.manifestSHA256, man: man})
+			}
+			s.submitRootCommits(reqs)
+			mustOK(t, reqs[0].err)
+		}
+	}
+	mustOK(t, s.nsPublishNow(0))
+	t.Logf("%d objects with a retained version each, made in %v", n, time.Since(t0))
+	run := func(name, rule string, at time.Time) {
+		l := df203Must(t, rule)
+		mustOK(t, s.SetLifecycle("b", l))
+		for range 3 {
+			t0 := time.Now()
+			rep, err := s.runLifecycle(t.Context(), "b", l, at, false, nil)
+			mustOK(t, err)
+			sum(name, rep, time.Since(t0))
+		}
+	}
+	all := "<Expiration><Days>30</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>30</NoncurrentDays></NoncurrentVersionExpiration>"
+	run("nothing is due", df203Rule("", all), time.Now())
+	run("one prefix of ten, nothing due", df203Rule("<Prefix>p3/</Prefix>", all), time.Now())
+	run("a tenth goes, then nothing", df203Rule("<Prefix>p3/</Prefix>", "<NoncurrentVersionExpiration><NoncurrentDays>30</NoncurrentDays></NoncurrentVersionExpiration>"), time.Now().AddDate(0, 0, 40))
+}
