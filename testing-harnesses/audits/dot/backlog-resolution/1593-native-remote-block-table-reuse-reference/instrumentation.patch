@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77099,6 +77099,47 @@
+ 
+ var errNoSpan = errors.New("pack: no partial read for this record")
+ 
++// Test-only verified local index table reuse census, bounded and request-scope
++// experimental state, not a production cache.
++type remoteBlockKey1593 struct {
++	ri              *remoteReadIndex
++	off             uint64
++	codec           byte
++	stored, logical uint32
++}
++
++var remoteBlockUse1593 bool
++var remoteBlockMu1593 sync.Mutex
++var remoteBlockMap1593 map[remoteBlockKey1593]packBlocks
++var remoteBlockCharge1593 int64
++var remoteBlockCalls1593, remoteBlockMiss1593, remoteBlockHits1593 [2]atomic.Int64
++
++func remoteBlockTable1593(ri *remoteReadIndex, loc packLoc, data []byte, lane int) (packBlocks, error) {
++	remoteBlockCalls1593[lane].Add(1)
++	key := remoteBlockKey1593{ri, loc.off, loc.codec, loc.stored, loc.logical}
++	if remoteBlockUse1593 {
++		remoteBlockMu1593.Lock()
++		b, ok := remoteBlockMap1593[key]
++		remoteBlockMu1593.Unlock()
++		if ok {
++			remoteBlockHits1593[lane].Add(1)
++			return b, nil
++		}
++	}
++	remoteBlockMiss1593[lane].Add(1)
++	b, e := parsePackBlocksCodec(loc.codec, data, int(loc.stored), loc.logical)
++	if e == nil && remoteBlockUse1593 {
++		cost := int64(cap(b.lens))*4 + int64(cap(b.sums))*32 + int64(cap(b.offs))*8 + 160
++		remoteBlockMu1593.Lock()
++		if _, ok := remoteBlockMap1593[key]; !ok && cost <= 1<<20-remoteBlockCharge1593 {
++			remoteBlockMap1593[key] = b
++			remoteBlockCharge1593 += cost
++		}
++		remoteBlockMu1593.Unlock()
++	}
++	return b, e
++}
++
+ // remoteSpanRange is the pack byte range a remote partial read of [lo, hi) of
+ // the record at loc fetches (readRemoteSpan's), when its read index has it.
+ func (st *packState) remoteSpanRange(loc packLoc, b *remoteBody, lo, hi int64) (int64, int64, bool) {
+@@ -77126,7 +77167,7 @@
+ 		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+ 		return start(first), min(o+int64(loc.logical), start(last+1)), true
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
++		blk, err := remoteBlockTable1593(ri, loc, e.data, 0)
+ 		if err != nil {
+ 			return 0, 0, false
+ 		}
+@@ -77193,7 +77234,7 @@
+ 		}
+ 		return out, lo, nil
+ 	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+-		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
++		blk, err := remoteBlockTable1593(ri, loc, e.data, 1)
+ 		if err != nil {
+ 			return nil, 0, errNoSpan
+ 		}
