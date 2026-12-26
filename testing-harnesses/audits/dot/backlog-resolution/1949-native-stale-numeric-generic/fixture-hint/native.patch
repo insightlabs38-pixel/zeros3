@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144405,6 +144405,7 @@
+ 	byKey        map[string][]int // bucket/key -> admitted-or-eligible base indexes
+ 	depth        map[int]int
+ 	zl           map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
++	znFallback   *authCand            // fresh generic comparison for this numeric target, consumed once
+ 	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
+ 	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
+ 	rep          AuthReport
+@@ -145526,6 +145527,7 @@
+ }
+ 
+ func (m *authMigrator) process(i int, o *authObj) error {
++	m.znFallback = nil
+ 	pol := m.pol
+ 	plan := AuthPlan{SHA: hex.EncodeToString(o.sha[:]), Size: o.man.TotalLength, Form: "cdc"}
+ 	plan.CDCBytes = m.unsharedBytes(o)
+@@ -145562,37 +145564,42 @@
+ 	var best *authCand
+ 	// --- delta candidates
+ 	if pol.AllowDelta {
+-		cands := m.candidates(i, sk, false)
+-		var srcs []xdSrc
+-		var idxs []int
+-		for _, j := range cands {
+-			bo := m.order[j]
+-			b, err := m.source(bo.man)
+-			if err != nil {
+-				continue
+-			}
+-			srcs = append(srcs, xdSrc{bo.sha, b})
+-			idxs = append(idxs, j)
+-		}
+-		var cached *authCand
+-		if pol.cache != nil && !pol.cache.stale {
+-			cached = pol.cache.delta[o.sha]
+-		}
+-		if cached != nil {
+-			// Reprice the plan's encoding against the state reached in this pass.
+-			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
+-			if err != nil {
+-				return err
+-			}
+-			if added == cached.added {
+-				rec, candidate := *cached.rec, *cached
+-				candidate.rec = &rec
+-				best = &candidate
+-				pol.cache.reuseHits++
+-			}
+-		}
+-		if len(srcs) > 0 && best == nil {
+-			best = m.bestDelta(o, target, sk, srcs, idxs)
++		if m.znFallback != nil {
++			best = m.znFallback
++			m.znFallback = nil
++		} else {
++			cands := m.candidates(i, sk, false)
++			var srcs []xdSrc
++			var idxs []int
++			for _, j := range cands {
++				bo := m.order[j]
++				b, err := m.source(bo.man)
++				if err != nil {
++					continue
++				}
++				srcs = append(srcs, xdSrc{bo.sha, b})
++				idxs = append(idxs, j)
++			}
++			var cached *authCand
++			if pol.cache != nil && !pol.cache.stale {
++				cached = pol.cache.delta[o.sha]
++			}
++			if cached != nil {
++				// Reprice the plan's encoding against the state reached in this pass.
++				added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
++				if err != nil {
++					return err
++				}
++				if added == cached.added {
++					rec, candidate := *cached.rec, *cached
++					candidate.rec = &rec
++					best = &candidate
++					pol.cache.reuseHits++
++				}
++			}
++			if len(srcs) > 0 && best == nil {
++				best = m.bestDelta(o, target, sk, srcs, idxs)
++			}
+ 		}
+ 		if pol.cache != nil && best != nil && !pol.Apply {
+ 			pol.cache.delta[o.sha] = best
+@@ -182088,6 +182095,37 @@
+ 	return info
+ }
+ 
++// A stale scalar for a generic envelope cannot decide against a numeric
++// candidate. Rebuild only that prior generic path at the current frontier,
++// using its normal ordered base roster and exact native pricing. If it wins,
++// process consumes this new candidate rather than building it twice.
++func (m *authMigrator) freshGenericForZN7(i int, o *authObj) *authCand {
++	if o.man.TotalLength > authWindowMin {
++		return nil
++	}
++	target, e := m.source(o.man)
++	if e != nil {
++		return nil
++	}
++	sk := authFeatures(target, 16)
++	cands := m.candidates(i, sk, false)
++	var srcs []xdSrc
++	var idxs []int
++	for _, j := range cands {
++		bo := m.order[j]
++		b, e := m.source(bo.man)
++		if e != nil {
++			continue
++		}
++		srcs = append(srcs, xdSrc{bo.sha, b})
++		idxs = append(idxs, j)
++	}
++	if len(srcs) == 0 {
++		return nil
++	}
++	return m.bestDelta(o, target, sk, srcs, idxs)
++}
++
+ // tryZN7 plans (and, when applying, commits) a ZN7 container for a model file whose earlier versions or float
+ // source are present. handled is false when the object is not a model with a usable base or the container does
+ // not pay: the generic paths then decide as before.
+@@ -182181,7 +182219,7 @@
+ 	opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}
+ 	var usedAux []int
+ 	var added int64
+-	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
++	if c := pol.cache; c != nil && !c.stale && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
+ 		added = c.znAdded[o.sha]
+ 	} else {
+ 		var cw authCountWriter
+@@ -182228,14 +182266,25 @@
+ 	if plan.CDCBytes > 0 {
+ 		plan.AddedBytes, plan.Saving = added, float64(plan.CDCBytes-added)/float64(plan.CDCBytes)
+ 	}
+-	// A generic delta plan that is already known and cheaper wins; otherwise the container is the better model of float data.
+-	if c := pol.cache; c != nil {
+-		if g, ok := c.deltaAdd[o.sha]; ok && g <= added {
+-			return false, nil
+-		}
+-	}
+ 	if plan.Saving < pol.MinSaving {
+ 		return false, nil
++	}
++	// Existing non-stale generic hint semantics are unchanged. A stale hint
++	// only triggers a fresh actual generic comparison, not a price decision.
++	if c := pol.cache; c != nil {
++		if g, ok := c.deltaAdd[o.sha]; ok {
++			if c.stale {
++				if current := m.freshGenericForZN7(i, o); current != nil && current.added <= added {
++					m.znFallback = current
++					return false, nil
++				}
++				if e := m.ctx.Err(); e != nil {
++					return false, e
++				}
++			} else if g <= added {
++				return false, nil
++			}
++		}
+ 	}
+ 	plan.Depth = depth
+ 	for _, j := range js {

@@ -1,0 +1,115 @@
+// A dedicated immutable tree generation is the publication boundary for a
+// reference catalogue. Ordinary dataset zarr remains the S3-prefix workflow.
+type DatasetZarrTreeResult struct {
+    Tree string `json:"tree"`
+    Generation uint64 `json:"generation"`
+    Commitment string `json:"commitment"`
+    Objects int `json:"objects"`
+    Bytes int64 `json:"bytes"`
+    Status string `json:"status"`
+}
+
+func datasetZarrTree(cfg syncClientConfig, refs []datasetRef, tree string, create bool, expect uint64) (*DatasetZarrTreeResult,error) {
+    if create==(expect!=0) {return nil,fmt.Errorf("zarr tree: choose create or an exact expected generation")}
+    if create&&tree=="new"{tree=newUUIDv7()}
+    if !validSnapshotUUID(tree)||isOwnerID(tree){return nil,fmt.Errorf("zarr tree: invalid tree ID")}
+    wanted,dirs:=map[string]bool{},map[string]bool{}
+    rootMeta:=func(k string)bool{return k=="zarr.json"||k==".zgroup"||k==".zarray"}
+    hasMeta:=false
+    for _,r:=range refs{
+        k:=r.key
+        if k==""||path.Clean(k)!=k||strings.HasPrefix(k,"/")||k=="."||k==".."||strings.HasPrefix(k,"../")||strings.ContainsRune(k,0)||!utf8.ValidString(k)||wanted[k]||dirs[k]{return nil,fmt.Errorf("zarr tree: conflicting catalogue path %q",k)}
+        wanted[k]=true;hasMeta=hasMeta||rootMeta(k)
+        for p:=path.Dir(k);p!=".";p=path.Dir(p){
+            if wanted[p]{return nil,fmt.Errorf("zarr tree: file/directory conflict %q",p)}
+            dirs[p]=true
+        }
+    }
+    if !hasMeta{return nil,fmt.Errorf("zarr tree: catalogue has no root array/group metadata")}
+    sources,err:=datasetSources(cfg,refs);if err!=nil{return nil,err}
+    var total int64
+    for _,r:=range refs{
+        n:=int64(len(r.data))
+        if r.url!=""{
+            src:=sources[r.url]
+            if src==nil||r.off<0||r.off>src.size{return nil,fmt.Errorf("zarr tree: reference %q outside source",r.key)}
+            n=src.size-r.off
+            if r.n>=0{if r.n>n{return nil,fmt.Errorf("zarr tree: reference %q outside source",r.key)};n=r.n}
+        }
+        if n<0||n>math.MaxInt64-total{return nil,fmt.Errorf("zarr tree: total size overflow")}
+        total+=n
+    }
+    q:=volValues("tree",tree)
+    var old map[string]bool // true is a directory
+    if create{q.Set("create","1")}else{
+        c:=treeClient{cfg}
+        var head struct{Tree string;Generation uint64;Commitment string}
+        if err:=c.do(http.MethodGet,"show",q,nil,&head);err!=nil{return nil,err}
+        if head.Tree!=tree||head.Generation!=expect||head.Commitment==""{return nil,fmt.Errorf("%w: zarr tree expected generation %d",errVolumeConflict,expect)}
+        old=map[string]bool{}
+        pending:=[]string{""}
+        for len(pending)>0{
+            dir:=pending[len(pending)-1];pending=pending[:len(pending)-1]
+            for after:="";;{
+                var page struct{Tree string;Generation uint64;Entries []struct{Path,Type string;Raw []byte `json:"path_base64"`};More bool}
+                rq:=volValues("tree",tree,"generation",expect,"path",dir,"after",after,"limit",1000)
+                if err:=c.do(http.MethodGet,"ls",rq,nil,&page);err!=nil{return nil,err}
+                if page.Tree!=tree||page.Generation!=expect{return nil,fmt.Errorf("%w: zarr tree listing changed",errVolumeConflict)}
+                for _,entry:=range page.Entries{
+                    n:=entry.Path
+                    if len(entry.Raw)>0||n==""||n=="."||n==".."||strings.ContainsAny(n,"/\x00")||!utf8.ValidString(n)||n<=after{return nil,fmt.Errorf("zarr tree: invalid existing path")}
+                    after=n
+                    p:=path.Join(dir,n)
+                    if _,yes:=old[p];yes{return nil,fmt.Errorf("zarr tree: repeated existing path")}
+                    switch entry.Type{
+                    case "directory":old[p]=true;pending=append(pending,p)
+                    case "file":old[p]=false
+                    default:return nil,fmt.Errorf("zarr tree: refusing to replace nonregular path %q",p)
+                    }
+                }
+                if !page.More{break}
+                if len(page.Entries)==0{return nil,fmt.Errorf("zarr tree: listing made no progress")}
+            }
+        }
+        found:=false
+        for k,isdir:=range old{if !isdir&&rootMeta(k){found=true;break}}
+        if !found{return nil,fmt.Errorf("zarr tree: refusing replacement of a tree without root Zarr metadata")}
+        q.Set("expect",fmt.Sprint(expect));q.Set("commitment",head.Commitment)
+    }
+    var ops []FileTreeOp
+    if !create{
+        var remove []string
+        for p,isdir:=range old{if isdir&&!dirs[p]||!isdir&&!wanted[p]{remove=append(remove,p)}}
+        slices.SortFunc(remove,func(a,b string)int{return cmp.Or(cmp.Compare(strings.Count(b,"/"),strings.Count(a,"/")),strings.Compare(a,b))})
+        for _,p:=range remove{ops=append(ops,FileTreeOp{Op:"remove",Path:p})}
+    }
+    for _,p:=range slices.Sorted(maps.Keys(dirs)){
+        if isdir,yes:=old[p];!yes||!isdir{ops=append(ops,FileTreeOp{Op:"mkdir",Path:p,All:true})}
+    }
+    for _,r:=range refs{
+        if src:=sources[r.url];src!=nil{
+            from:=src.compose();n:=r.n
+            rr:=RootRange{From:&from,Offset:r.off};if n>=0{rr.Length=&n}
+            ops=append(ops,FileTreeOp{Op:"compose",Path:r.key,All:true,Ranges:[]RootRange{rr}})
+        }else{
+            n:=int64(len(r.data))
+            ops=append(ops,FileTreeOp{Op:"put",Path:r.key,Size:&n,src:bytes.NewReader(r.data)})
+        }
+    }
+    // Existing tree bulk sender can stage inline literals and send immutable
+    // source references; the actual publication is a single tree apply.
+    d,err:=newTreeSend(cfg,2,0);if err!=nil{return nil,err}
+    d.begin(2)
+    for i:=range ops{
+        w:=&treeWork{op:ops[i]}
+        if err:=d.source(&w.op);err!=nil{d.stop(err);break}
+        d.ops=append(d.ops,w)
+    }
+    if err:=d.end();err!=nil{return nil,err}
+    res,_,err:=d.apply(q);if err!=nil{return nil,err}
+    var h struct{Tree string;Generation uint64;Commitment string}
+    if err=json.Unmarshal(res.RootJSON,&h);err!=nil{return nil,err}
+    if h.Tree!=tree||h.Generation==0||h.Commitment==""{return nil,fmt.Errorf("zarr tree: invalid publication receipt")}
+    return &DatasetZarrTreeResult{Tree:h.Tree,Generation:h.Generation,Commitment:h.Commitment,Objects:len(refs),Bytes:total,Status:res.Status},nil
+}
+

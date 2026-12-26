@@ -1,0 +1,1 @@
+Initial compile failed only unused fixture freshHint variable before any candidate test. Corrected fixture uses actual fresh generic cache scalar equality with independent fresh plan AddedBytes as intended; exact candidate source unchanged. Preserve first compile failure and retry separate fixture-hint/out-hint.

@@ -1,0 +1,206 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145193,17 +145193,116 @@
+ 
+ // authCand is the best delta found for one object: its record, envelope and the bytes it would add.
+ type authCand struct {
+-	rec   *authRecord
+-	blob  []byte
+-	added int64
+-	pins  []int
+-	plan  AuthPlan
++	rec          *authRecord
++	blob         []byte
++	added        int64
++	pins         []int
++	plan         AuthPlan
++	priceWitness *authDeltaPriceWitness // actual alternate candidate price dependencies
++}
++
++// Plan-only witness: a bounded set of effective component presence and pin
++// costs from every candidate priced, not the alternative payloads themselves.
++// It is not authority. A large or incomplete witness simply forces fresh work.
++type authDeltaPriceWitness struct {
++	pieces  map[[32]byte]bool
++	pins    map[int]int64
++	valid   bool
++	current bool
++}
++
++func (w *authDeltaPriceWitness) invalidate() {
++	if w != nil {
++		w.valid = false
++		w.pieces = nil
++		w.pins = nil
++	}
++}
++
++func (w *authDeltaPriceWitness) piece(sum [32]byte, present bool) {
++	if w == nil || !w.valid {
++		return
++	}
++	if was, ok := w.pieces[sum]; ok {
++		if was != present {
++			w.invalidate()
++		}
++		return
++	}
++	if len(w.pieces) >= 512 {
++		w.invalidate()
++		return
++	}
++	if w.pieces == nil {
++		w.pieces = map[[32]byte]bool{}
++	}
++	w.pieces[sum] = present
++}
++func (w *authDeltaPriceWitness) pin(i int, cost int64) {
++	if w == nil || !w.valid {
++		return
++	}
++	if was, ok := w.pins[i]; ok && was != cost {
++		w.invalidate()
++		return
++	}
++	if w.pins == nil {
++		w.pins = map[int]int64{}
++	}
++	w.pins[i] = cost
++}
++func (m *authMigrator) deltaWitnessMatches(o *authObj, w *authDeltaPriceWitness) bool {
++	if w == nil || !w.valid || w.current != m.pol.PriceCurrentStorage {
++		return false
++	}
++	targets := map[[32]byte]bool{}
++	for _, c := range o.man.Chunks {
++		sum, e := decodeHexSHA256(c.SHA256)
++		if e != nil {
++			return false
++		}
++		targets[sum] = true
++	}
++	for sum, was := range w.pieces {
++		refs := m.refs[sum]
++		if targets[sum] {
++			refs--
++		}
++		if was != (refs > 0) {
++			return false
++		}
++	}
++	for j, was := range w.pins {
++		if j < 0 || j >= len(m.order) {
++			return false
++		}
++		var cost int64
++		if !m.order[j].hasRec {
++			pin, e := authPinFor(m.order[j])
++			if e != nil {
++				return false
++			}
++			b, e := pin.marshal()
++			if e != nil {
++				return false
++			}
++			cost = int64(len(b))
++		}
++		if was != cost {
++			return false
++		}
++	}
++	return true
+ }
+ 
+ // deltaAddedBytes prices the exact record and its distinct pieces using the
+ // compaction codec. A piece owned solely by the target remains charged when
+ // the new record retains it.
+ func (m *authMigrator) deltaAddedBytes(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor) (int64, error) {
++	return m.deltaAddedBytesWitness(o, rec, blob, pins, comp, nil)
++}
++
++func (m *authMigrator) deltaAddedBytesWitness(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor, w *authDeltaPriceWitness) (int64, error) {
+ 	targetChunks := make(map[[32]byte]bool, len(o.man.Chunks))
+ 	for _, c := range o.man.Chunks {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+@@ -145226,6 +145325,7 @@
+ 		if targetChunks[p.SHA] {
+ 			refs--
+ 		}
++		w.piece(p.SHA, refs > 0)
+ 		if refs <= 0 {
+ 			data, _ := comp.encode(piece)
+ 			added += int64(len(data)) + packRecordBytes
+@@ -145239,6 +145339,7 @@
+ 	for _, j := range pins {
+ 		base := m.order[j]
+ 		if base.hasRec {
++			w.pin(j, 0)
+ 			continue
+ 		}
+ 		pin, err := authPinFor(base)
+@@ -145249,6 +145350,7 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
++		w.pin(j, int64(len(body)))
+ 		added += int64(len(body))
+ 	}
+ 	return added, nil
+@@ -145410,6 +145512,10 @@
+ 		}
+ 	}
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
++	var witness *authDeltaPriceWitness
++	if pol.cache != nil && !pol.Apply && len(srcs) > 1 {
++		witness = &authDeltaPriceWitness{valid: true, current: pol.PriceCurrentStorage}
++	}
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
+ 	for _, k := range order {
+@@ -145443,8 +145549,9 @@
+ 			rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 			start = end
+ 		}
+-		added, err := m.deltaAddedBytes(o, rec, blob, bj, comp)
++		added, err := m.deltaAddedBytesWitness(o, rec, blob, bj, comp, witness)
+ 		if err != nil {
++			witness.invalidate()
+ 			continue
+ 		}
+ 		if best == nil || added < best.added {
+@@ -145465,11 +145572,16 @@
+ 				rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 				start = end
+ 			}
+-			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins, comp); err == nil {
++			if added, err := m.deltaAddedBytesWitness(o, &rec, blob, best.pins, comp, witness); err == nil {
+ 				best.rec, best.blob, best.added = &rec, blob, added
++			} else {
++				witness.invalidate()
+ 			}
+ 		}
+ 	}
++	if best != nil {
++		best.priceWitness = witness
++	}
+ 	return best
+ }
+ 
+@@ -145578,7 +145690,7 @@
+ 		if pol.cache != nil && !pol.cache.stale {
+ 			cached = pol.cache.delta[o.sha]
+ 		}
+-		if cached != nil {
++		if cached != nil && (len(srcs) <= 1 || m.deltaWitnessMatches(o, cached.priceWitness)) {
+ 			// Reprice the plan's encoding against the state reached in this pass.
+ 			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
+ 			if err != nil {
+@@ -157445,7 +157557,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "2846b8251b0eafcc7f1c33f7d622bd5d4dcea4432dcb7f1d573629caeff356f8"
+ 
+ // END rgProducerSource
+ 

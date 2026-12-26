@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/0
+    regression_test.go:128: family=0 initial=187347 winner_reprice=187347 alt_before=209775 alt_after=56061 exact_pieces=8/10 initial_base=[1d5b521607a9] cached=delta?/56061/[4d1260abadc0] fresh=delta?/56061/[4d1260abadc0] cached_equals_fresh=true unchanged_winner_price=true
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/1
+    regression_test.go:128: family=1 initial=4734 winner_reprice=4734 alt_before=10747 alt_after=402 exact_pieces=1/1 initial_base=[973be1862430] cached=delta?/402/[e45da1e08928] fresh=delta?/402/[e45da1e08928] cached_equals_fresh=true unchanged_winner_price=true
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/2
+    regression_test.go:128: family=2 initial=4549 winner_reprice=4549 alt_before=11460 alt_after=401 exact_pieces=2/2 initial_base=[40d0c67f9c8b] cached=delta?/401/[e3a1c380295a] fresh=delta?/401/[e3a1c380295a] cached_equals_fresh=true unchanged_winner_price=true
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/3
+    regression_test.go:128: family=3 initial=5860 winner_reprice=5860 alt_before=9109 alt_after=367 exact_pieces=1/1 initial_base=[6b580a184b87] cached=delta?/367/[442c76ac0267] fresh=delta?/367/[442c76ac0267] cached_equals_fresh=true unchanged_winner_price=true
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/4
+    regression_test.go:128: family=4 initial=3142 winner_reprice=3142 alt_before=16604 alt_after=401 exact_pieces=2/2 initial_base=[515ac0f1295a] cached=delta?/401/[2d4866eb7d21] fresh=delta?/401/[2d4866eb7d21] cached_equals_fresh=true unchanged_winner_price=true
+=== RUN   TestBacklogNativeAlternateDeltaPrice1948/5
+    regression_test.go:128: family=5 initial=743 winner_reprice=743 alt_before=2348 alt_after=402 exact_pieces=1/1 initial_base=[ad8989a81e79] cached=delta?/402/[1045dcd3354a] fresh=delta?/402/[1045dcd3354a] cached_equals_fresh=true unchanged_winner_price=true
+--- PASS: TestBacklogNativeAlternateDeltaPrice1948 (1.24s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/0 (0.90s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/1 (0.06s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/2 (0.06s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/3 (0.05s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/4 (0.09s)
+    --- PASS: TestBacklogNativeAlternateDeltaPrice1948/5 (0.07s)
+=== RUN   TestBacklogNativeWitnessBound1948
+--- PASS: TestBacklogNativeWitnessBound1948 (0.00s)
+PASS
