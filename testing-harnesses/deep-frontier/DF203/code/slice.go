@@ -36,7 +36,7 @@ func main() {
 		*decl
 	}
 	byMethod := map[string][]method{} // for those that tests add to the engine's own types
-	imports := map[string]string{} // name used -> spec
+	imports := map[string]string{}    // name used -> spec
 	var todo []*decl
 	for _, f := range files {
 		data, err := os.ReadFile(f)

@@ -110,7 +110,9 @@ func main() {
 	switch mode {
 	case "reap":
 		vs := versions(c, bucket)
-		over := func(t time.Time) bool { return !time.Now().Before(t.UTC().Truncate(24 * time.Hour).AddDate(0, 0, days+1)) }
+		over := func(t time.Time) bool {
+			return !time.Now().Before(t.UTC().Truncate(24*time.Hour).AddDate(0, 0, days+1))
+		}
 		var ids []types.ObjectIdentifier
 		for i := 0; i < len(vs); {
 			j := i
