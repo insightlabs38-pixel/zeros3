@@ -224786,10 +224786,16 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 	if len(l.page.contents) > selFilesMax {
 		return nil, viewErr("member %s has more than %d files", r.m.Name, selFilesMax)
 	}
-	out := &selection{files: make([]selFile, len(l.page.contents))}
+	live, err := r.tableFiles(slices.Sorted(maps.Keys(p.columns)))
+	if err != nil {
+		return nil, err
+	}
+	out := &selection{}
 	for i, o := range l.page.contents {
-		out.files[i] = selFile{path: o.key, src: o.entry, at: l.times[i]}
-		p.sum.SourceBytes += o.entry.size
+		if live == nil || live[strings.TrimPrefix(o.key, r.at)] {
+			out.files = append(out.files, selFile{path: o.key, src: o.entry, at: l.times[i]})
+			p.sum.SourceBytes += o.entry.size
+		}
 	}
 	for at, n := 0, 8; at < len(out.files); {
 		to := min(len(out.files), at+n)
@@ -224837,6 +224843,53 @@ func (r *viewRoot) selectFiles() (*selection, error) {
 	sum.Facts, sum.Decoded, sum.DecodedBytes, sum.Wrong, sum.WrongFile = p.facts0.Load(), p.made.Load(), p.bytes.Load(), p.wrong.Load(), p.wrongAt
 	out.sum = *sum
 	return out, nil
+}
+
+// tableFiles are the files of the current snapshot if the member is a tree that is a table (section 16zz2), nil if not: the tree has those of all
+// snapshots. Files keep the names that columns had when they were written, and a selection goes by names. So a column that was renamed, or
+// has the name of an earlier one, is refused: its rows would be missing without a word.
+func (r *viewRoot) tableFiles(columns []string) (map[string]bool, error) {
+	if r.m.Kind != "tree" {
+		return nil, nil
+	}
+	t, err := r.s.tableOpen(r.m.ID, r.m.Generation)
+	if errors.Is(err, errNoSuchTable) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	defer t.close()
+	if len(columns) == 0 || len(r.m.Select.Columns) == 0 {
+		for _, f := range t.meta.schema(t.meta.CurrentSchema).fields {
+			columns = append(columns, f.name)
+		}
+	}
+	for _, name := range columns {
+		ids := map[int]bool{}
+		for _, x := range t.meta.Schemas {
+			for _, f := range x.fields {
+				if f.name == name {
+					ids[f.id] = true
+				}
+			}
+		}
+		for _, x := range t.meta.Schemas {
+			for _, f := range x.fields {
+				if len(ids) > 1 || ids[f.id] && f.name != name {
+					return nil, viewErr("column %q of table %s was renamed, and its files have the names of their time: a selection cannot find it in all of them. Read the table as one (zeros3 table)", name, r.m.ID)
+				}
+			}
+		}
+	}
+	scan, err := r.s.TableScan(r.m.ID, TableScanOptions{Generation: r.m.Generation})
+	if err != nil {
+		return nil, err
+	}
+	live := map[string]bool{}
+	for _, f := range scan.Files {
+		live[f.Path] = true
+	}
+	return live, nil
 }
 
 // batch judges some files, whose footers are held meanwhile.

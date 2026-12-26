@@ -103,6 +103,27 @@ func TestDF215GroupTables(t *testing.T) {
 	same("the native table", df215Live(t, away, next.Metadata, ""), a, d)
 	same("its first state", df215Live(t, away, next.Metadata, "capture-1"), a, b)
 
+	// A selection of the table itself has the files of its current snapshot, though the tree has those of all. What was renamed is refused.
+	pick := func(q TableSelect) (*ViewResult, error) {
+		return away.ViewOpen(ViewRequest{Version: 1, View: newUUIDv7(), Members: []ViewMember{{Name: "t", Kind: "tree", ID: made.Table}}, Select: map[string]TableSelect{"t": q}}, nil)
+	}
+	v := must2(pick(TableSelect{Columns: []string{"VendorID", "PULocationID"}, Where: "PULocationID > 0"}))
+	shown := df213Plan(t, away.viewClient(), v.View, "t")
+	if len(shown) != 2 {
+		t.Fatalf("%d files of a table with 2", len(shown))
+	}
+	for sha, at := range df215Live(t, away, next.Metadata, "") {
+		if f, ok := shown[strings.TrimPrefix(at, "s3://"+treeBucketPrefix+made.Table+"/")]; !ok || f.RowsKept == 0 {
+			t.Fatalf("%s is not shown: %+v", sha, f)
+		}
+	}
+	mustOK(t, away.ViewEnd(v.View, nil))
+	for _, q := range []TableSelect{{Where: "miles > 3"}, {Columns: []string{"PULocationID"}, Where: "trip_distance > 3"}, {Columns: []string{"miles"}}, {Where: "PULocationID = 74"}} {
+		if _, err := pick(q); err == nil || !strings.Contains(err.Error(), "was renamed") {
+			t.Fatalf("%+v: %v", q, err)
+		}
+	}
+
 	// As an ordinary table beside it, and home as a file.
 	clone := must2(bergClone(away.viewClient(), next.Metadata, "s3://eu/out", ""))
 	must2(bergExport(away.viewClient(), next.Metadata, dir+"/3.tar", "", "gzip"))

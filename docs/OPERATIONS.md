@@ -2165,6 +2165,8 @@ RestCatalog("z", uri=URL + "/_zeros3/v1/iceberg", warehouse="BUCKET", **{"rest.s
   `-keep-generations` frees nothing yet. A transaction that expires may leave up to 16 MiB of removed files in use until a later change.
 - **Concurrent changes** of one table wait for each other. Appends all succeed. A removal of a file that is gone already is a conflict; so is `-if-snapshot N` when the branch moved. Use `-operation-id` for changes that a script may repeat.
 - **Do not change the tree itself** (`tree batch`, a mount) below `data/` and `metadata/`. `table check -deep` compares everything that the metadata says with the files and their footers.
+- **Selections** (`view open t=tree:TABLE -where ...`, below) show the files of the table's current snapshot only, for readers that know Parquet and not Iceberg. Files have the names that columns had when they
+  were written, so a column that was renamed is refused there.
 - **Copies.** `transfer -tree`, captures, archives and bundles carry a table with all its snapshots, and it keeps its address. `table fork` makes another one that shares the files. After `tree fork` or
   in a workspace the first change writes the metadata anew; until then its addresses are those of the first table.
 - **DuckDB's `DELETE` and `UPDATE`** write delete files, which are refused: replace files instead. pyiceberg's `delete` and `overwrite` write files anew and work.
@@ -2258,6 +2260,8 @@ zeros3 iceberg clean -endpoint "$URL" -older-than 72h $M                        
 - **The file** is an [archive](#archives-many-roots-in-one-file): `archive verify`, `protect`, `repair` and `extract` work on it, and its own Python reader gets all files out, below `table/`, with `table/table.json`
   as the list of names, roles and SHA-256.
 - Buckets with S3 versioning are refused as destinations, as by transactions.
+- **Tables of this store** (`zeros3 table`) are taken as `s3://tree-TABLE`, so `clone` and `export` make ordinary tables of them, and `table import` makes a native one out of an imported or published table without delete files.
+  A clone out of a tree reads all files once, and shares their chunks.
 
 `zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID | -snapshot ID}` copies a generation or a snapshot between two running servers. The
 destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
