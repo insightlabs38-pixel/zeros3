@@ -322,6 +322,7 @@ func df212History(t *testing.T, seed uint64, steps int) {
 				}
 				next[p] = df212Known[df212Key{t, k}]
 			}
+			df212Said(t, s, id, r.Snapshot, cur.files, next, what)
 			m.snaps[r.Snapshot] = &df212Snap{parent: m.refs[ref], files: next}
 			m.refs[ref] = r.Snapshot
 			// a change writes what it touches: a leaf may divide or join, and nothing else is written again
@@ -419,6 +420,16 @@ func df212History(t *testing.T, seed uint64, steps int) {
 		case op < 15: // the same files, in a table of its own
 			f, err := s.TableFork(context.Background(), id, 0)
 			mustOK(t, err)
+			v := must2(s.tableOpen(id, 0))
+			all := map[string]bool{}
+			for _, sn := range v.meta.Snapshots {
+				for _, r := range must2(v.manifests(sn)) {
+					all[r.path] = true
+				}
+			}
+			if v.close(); f.Manifests != len(all) {
+				t.Fatalf("%s: a fork writes %d manifests of %d", what, f.Manifests, len(all))
+			}
 			if m.same(t, s, f.Table, what+", fork"); rng.IntN(2) == 0 {
 				id = f.Table // and goes on there
 			}
@@ -442,6 +453,46 @@ func df212History(t *testing.T, seed uint64, steps int) {
 		t.Fatalf("%+v", rep.Issues)
 	}
 	t.Log(seen)
+}
+
+// df212Said: the entries of a snapshot's own manifests say which files it added and which it removed, for readers of changes; and no manifest is
+// much longer than its bound.
+func df212Said(t *testing.T, s *Store, id string, snap int64, before, after map[string]*df212Data, what string) {
+	t.Helper()
+	v := must2(s.tableOpen(id, 0))
+	defer v.close()
+	added, removed := map[string]bool{}, map[string]bool{}
+	rows := must2(v.manifests(v.meta.snapshot(snap)))
+	mustOK(t, v.leaves(tablePointers(rows, nil), func(m *tableManifest, l *tableLeaf) error {
+		types := must2(v.meta.partTypes(v.meta.spec(m.spec)))
+		size := int64(0)
+		for i := range l.files {
+			f := &l.files[i]
+			p := must2(v.rel(f.path))
+			if f.status != tableDeleted {
+				size += int64(len(f.append(nil, types)))
+			}
+			if f.status == tableAdded && f.snap == snap {
+				added[p] = true
+			} else if f.status == tableDeleted && f.snap == snap {
+				removed[p] = true
+			}
+		}
+		if size > 2*tableLeafBytes && m.live() > 2 {
+			t.Fatalf("%s: a manifest of %d files with %d bytes", what, m.live(), size)
+		}
+		return nil
+	}))
+	for p := range after {
+		if added[p] != (before[p] == nil) {
+			t.Fatalf("%s: %s is said to be new: %v", what, p, added[p])
+		}
+	}
+	for p := range before {
+		if removed[p] != (after[p] == nil) {
+			t.Fatalf("%s: %s is said to be gone: %v", what, p, removed[p])
+		}
+	}
 }
 
 type df212Key struct {
@@ -801,6 +852,22 @@ func TestDF212Foreign(t *testing.T) {
 	if r := df212Do(t, s, TableChange{Table: r.Table, RemoveWhere: []TableTerm{df212Term("at", "<", "2024-01-02T00:00:00Z")}}); r.Removed == 0 {
 		t.Fatalf("%+v", r)
 	}
+	for name := range src { // a file that is another one now
+		if strings.HasSuffix(name, ".parquet") {
+			key := ""
+			for _, o := range must2(s.ListObjectsV2("wh", "", "", "", 1000)).contents {
+				if strings.HasSuffix(o.key, name) {
+					key = o.key
+				}
+			}
+			df212Put(t, s, "wh", key, append(slices.Clone(src[name]), 0))
+			if _, err := s.TableChange(context.Background(), in); !errors.Is(err, errTable) || !strings.Contains(err.Error(), "and the table says") {
+				t.Fatal(err)
+			}
+			df212Put(t, s, "wh", key, src[name])
+			break
+		}
+	}
 	e := df212Do(t, s, TableChange{Create: true, Import: &TableImport{Metadata: want.Metadata, History: "current", Moved: in.Import.Moved}})
 	if v := must2(s.tableOpen(e.Table, 0)); len(v.meta.Snapshots) != 1 || v.meta.SnapshotLog[0].ID != e.Snapshot {
 		t.Fatalf("%+v", v.meta)
@@ -880,6 +947,26 @@ func TestDF212Conflicts(t *testing.T) {
 	c := must2(s.TableCheck(id, 0, true))
 	if len(c.Problems) > 0 || len(c.Unused) > 3 {
 		t.Fatalf("%+v", c)
+	}
+	// Transactions wait for their turn as well.
+	for i := range 12 {
+		a := put(2000 + i)
+		wg.Go(func() {
+			var err error
+			if x := (TableChange{Add: []TableAdd{a}}); i%3 == 0 {
+				x.Table = id
+				_, err = s.TableChange(context.Background(), x)
+			} else {
+				_, err = s.Transact(context.Background(), TransactionRequest{Version: 2, Roots: []TransactionRoot{{Tree: id, Table: &x}}})
+			}
+			if err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	if got, _ := df212Files(t, s, id, TableScanOptions{}); len(got) != writers*each+12 {
+		t.Fatalf("%d files", len(got))
 	}
 	// Expectations.
 	v := must2(s.tableOpen(id, 0))
@@ -1098,6 +1185,7 @@ func TestDF212Refused(t *testing.T) {
 		{TableChange{Add: []TableAdd{{From: good.From, Path: "data/../x"}}}, errTable, "below data/"},
 		{TableChange{Add: []TableAdd{{From: good.From, Path: "data/x"}, {From: good.From, Path: "data/x"}}}, errTableConflict, "twice"},
 		{TableChange{RemoveWhere: []TableTerm{df212Term("id", "<", "3")}}, errTableConflict, "and others"},
+		{TableChange{RemoveWhere: []TableTerm{df212Term("v", ">=", "0")}}, errTableConflict, "and others"}, // one row has null
 		{TableChange{RemoveWhere: []TableTerm{df212Term("nope", "<", "3")}}, errTable, "no column"},
 		{TableChange{RemoveWhere: []TableTerm{df212Term("id", "~", "3")}}, errTable, "no condition"},
 		{TableChange{Remove: []string{"data/none"}}, errTableConflict, "not in the branch"},
@@ -1133,6 +1221,17 @@ func TestDF212Refused(t *testing.T) {
 		t.Fatal("a refused change left something")
 	}
 	df212Do(t, s, TableChange{Table: loose, Add: []TableAdd{put(nullable, at(day, day))}}) // the first file had no nulls, and called the column required
+	// Two numbers with the same bucket say nothing of those between them.
+	bucket := icePart{Transform: "bucket[2]"}
+	hi := int64(2)
+	for bytes.Equal(bucket.apply(&iceType{kind: "long"}, df212Long(1)), bucket.apply(&iceType{kind: "long"}, df212Long(hi))) == false {
+		hi++
+	}
+	span := idc
+	span.hi = df212Long(hi)
+	if _, err := s.TableChange(context.Background(), TableChange{Create: true, Add: []TableAdd{put(span)}, Partition: &[]TablePartition{{Column: "id", Transform: "bucket[2]"}}}); !errors.Is(err, errTable) || !strings.Contains(err.Error(), "one partition") {
+		t.Fatal(err)
+	}
 	// The same with leave.
 	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{with(put(idc, bare), map[string]*string{"at_day": text("2024-05-05")}, true)}})
 	if r := df212Do(t, s, TableChange{Table: id, Add: []TableAdd{extra}, AllowUnmapped: true}); !slices.Equal(r.Unmapped, []string{"w"}) || r.Schema != 0 {
@@ -1157,6 +1256,12 @@ func TestDF212Refused(t *testing.T) {
 	f, _ := df212Files(t, s, id, TableScanOptions{Where: []TableTerm{df212Term("v", ">", "1")}})
 	if len(f) == 0 {
 		t.Fatal("bounds of the narrower type")
+	}
+	narrow := put(idc, at(day, day), df212Col{name: "v", phys: 1, lo: df212Int(-7), hi: df212Int(7)})
+	narrow.Path = "data/narrow.parquet"
+	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{narrow}})
+	if f, _ = df212Files(t, s, id, TableScanOptions{}); len(iceBoundOf(f[narrow.Path].entry.lower, 4)) != 8 {
+		t.Fatal("a bound that is no long in a column that is one")
 	}
 	// A disk that is nearly full takes no files, and lets others go.
 	more := put(idc, at(day, day), df212Col{name: "v", phys: 2})
@@ -1335,10 +1440,15 @@ func TestDF212Service(t *testing.T) {
 				t.Fatalf("%d: tables of others: %s", i, out)
 			}
 		}
+		called := "a.b"
+		df212Do(t, s, TableChange{Table: r.Table, Properties: map[string]*string{tableNameProp: &called}})
 		out, err = run(call, "fork", TableChange{Table: r.Table}, tableArgs{})
 		mustOK(t, err)
 		var f TableCommit
 		mustOK(t, json.Unmarshal([]byte(out), &f))
+		if l := must2(s.Tables()); slices.ContainsFunc(l, func(i TableInfo) bool { return i.Table == f.Table && i.Name != "" }) || !slices.ContainsFunc(l, func(i TableInfo) bool { return i.Table == r.Table && i.Name == "a.b" }) {
+			t.Fatalf("%+v", l)
+		}
 		if f.Table == r.Table || (s.ownerOf("tree", f.Table) != nil) != (i == 2) || (s.ownerOf("tree", r.Table) != nil) != (i == 2) {
 			t.Fatalf("%d: whose are they? %s", i, out)
 		}
