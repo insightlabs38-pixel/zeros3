@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeViewStateIdentity1783
+=== RUN   TestBacklogNativeViewStateIdentity1783/512
+    regression_test.go:63: viewState1783 n=512 catalog ns=1487897 alloc=167448
+    regression_test.go:63: viewState1783 n=512 legacy ns=800028 alloc=405352
+    regression_test.go:63: viewState1783 n=512 fresh-unrelated ns=371141 alloc=167608
+    regression_test.go:63: viewState1783 n=512 same-body-metadata ns=406073 alloc=167128
+    regression_test.go:63: viewState1783 n=512 old-pinned ns=1316178 alloc=167128
+    regression_test.go:63: viewState1783 n=512 typed-note ns=334175 alloc=167504
+=== RUN   TestBacklogNativeViewStateIdentity1783/4096
+    regression_test.go:63: viewState1783 n=4096 catalog ns=2301477 alloc=1199736
+    regression_test.go:63: viewState1783 n=4096 legacy ns=8136419 alloc=3019016
+    regression_test.go:63: viewState1783 n=4096 fresh-unrelated ns=3461488 alloc=1199736
+    regression_test.go:63: viewState1783 n=4096 same-body-metadata ns=2400336 alloc=1199320
+    regression_test.go:63: viewState1783 n=4096 old-pinned ns=2630142 alloc=1199320
+    regression_test.go:63: viewState1783 n=4096 typed-note ns=2999421 alloc=1199696
+--- PASS: TestBacklogNativeViewStateIdentity1783 (1.59s)
+    --- PASS: TestBacklogNativeViewStateIdentity1783/512 (0.08s)
+    --- PASS: TestBacklogNativeViewStateIdentity1783/4096 (1.50s)
+PASS
