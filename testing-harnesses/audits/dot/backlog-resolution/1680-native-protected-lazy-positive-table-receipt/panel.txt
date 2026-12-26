@@ -1,0 +1,26 @@
+=== RUN   TestBacklogProtectedExtract1680
+    regression_test.go:100: receipt1680 issued generation=1 hints=3/4 sizes=131072/131072
+--- PASS: TestBacklogProtectedExtract1680 (0.13s)
+=== RUN   TestBacklogProtectedOpenSegment1680
+    regression_test.go:287: segment1680 native cut=1 open_segments=1 segment_hints=4 pack_hints=0
+    regression_test.go:319: segment1680 domains=3 hinted=true helper=133949 scanned_segments=0
+    regression_test.go:319: segment1680 domains=3 hinted=false helper=600893 scanned_segments=1
+    regression_test.go:319: segment1680 domains=2 hinted=true helper=133949 scanned_segments=0
+    regression_test.go:319: segment1680 domains=2 hinted=false helper=600893 scanned_segments=1
+--- PASS: TestBacklogProtectedOpenSegment1680 (0.09s)
+=== RUN   TestBacklogProtectedLazyTable1680
+    regression_test.go:436: lazy1680 cut=1 native_pieces=16 packed_table_hints=1 segment_table_hints=1
+    regression_test.go:477: lazy1680 domains=3 body=pack mode=eager-old-receipt eager_table=true metadata_helper=215022 data_helper=185298 reconstructed=0
+    regression_test.go:477: lazy1680 domains=3 body=pack mode=lazy-exact eager_table=false metadata_helper=133102 data_helper=185298 reconstructed=0
+    regression_test.go:477: lazy1680 domains=3 body=pack mode=lazy-wrong eager_table=true metadata_helper=268270 data_helper=185298 reconstructed=0
+    regression_test.go:477: lazy1680 domains=3 body=segment mode=eager-old-receipt eager_table=true metadata_helper=268270 data_helper=0 reconstructed=0
+    regression_test.go:477: lazy1680 domains=3 body=segment mode=lazy-exact eager_table=false metadata_helper=186350 data_helper=0 reconstructed=0
+    regression_test.go:477: lazy1680 domains=3 body=segment mode=lazy-wrong eager_table=true metadata_helper=268270 data_helper=0 reconstructed=0
+    regression_test.go:477: lazy1680 domains=2 body=pack mode=eager-old-receipt eager_table=true metadata_helper=215022 data_helper=201682 reconstructed=1
+    regression_test.go:477: lazy1680 domains=2 body=pack mode=lazy-exact eager_table=false metadata_helper=133102 data_helper=201682 reconstructed=1
+    regression_test.go:477: lazy1680 domains=2 body=pack mode=lazy-wrong eager_table=true metadata_helper=268270 data_helper=201682 reconstructed=1
+    regression_test.go:477: lazy1680 domains=2 body=segment mode=eager-old-receipt eager_table=true metadata_helper=268270 data_helper=0 reconstructed=0
+    regression_test.go:477: lazy1680 domains=2 body=segment mode=lazy-exact eager_table=false metadata_helper=186350 data_helper=0 reconstructed=0
+    regression_test.go:477: lazy1680 domains=2 body=segment mode=lazy-wrong eager_table=true metadata_helper=268270 data_helper=0 reconstructed=0
+--- PASS: TestBacklogProtectedLazyTable1680 (1.14s)
+PASS

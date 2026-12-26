@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeSparseGPT1681
+    regression_test.go:83: huge1681 native raw map[generation:1 out:/tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-512.raw size:3298534883328 volume:01a2b1ef-30c4-7e42-835f-9cb1b6f30965 written:274432]
+    regression_test.go:92: huge1681 native qcow2 host_bytes=786432 map[generation:1 out:/tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-512.qcow2 size:3298534883328 volume:01a2b1ef-30c4-7e42-835f-9cb1b6f30965 written:393216]
+    regression_test.go:118: huge1681 python qcow=False, sector=512, size=3298534883328, reciprocal headers/CRCs and both complete partition bodies exact
+    regression_test.go:124: huge1681 python qcow2 qcow=True, sector=512, size=3298534883328, reciprocal headers/CRCs and both complete partition bodies exact
+    regression_test.go:135: huge1681 sfdisk /tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-512.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 6442450365 free sectors is available in 3 segments (the largest is 3 TiB).
+    regression_test.go:137: huge1681 sector=512 logical=3298534883328 extents=7 native_alloc=303104 sparse_file_alloc=274432 reused=241664 copied=20480 composition_ms=0.973
+    regression_test.go:83: huge1681 native raw map[generation:1 out:/tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-4096.raw size:3298534883328 volume:01a2b1ef-3100-71dc-8d40-f52057cc8e3f written:282624]
+    regression_test.go:92: huge1681 native qcow2 host_bytes=786432 map[generation:1 out:/tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-4096.qcow2 size:3298534883328 volume:01a2b1ef-3100-71dc-8d40-f52057cc8e3f written:393216]
+    regression_test.go:118: huge1681 python qcow=False, sector=4096, size=3298534883328, reciprocal headers/CRCs and both complete partition bodies exact
+    regression_test.go:124: huge1681 python qcow2 qcow=True, sector=4096, size=3298534883328, reciprocal headers/CRCs and both complete partition bodies exact
+    regression_test.go:135: huge1681 sfdisk /tmp/zeros3-ref.ccKahV/run/TestBacklogNativeSparseGPT16811361994746/001/huge-4096.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 805306293 free sectors is available in 3 segments (the largest is 3 TiB).
+    regression_test.go:137: huge1681 sector=4096 logical=3298534883328 extents=7 native_alloc=307200 sparse_file_alloc=282624 reused=241664 copied=20480 composition_ms=0.558
+--- PASS: TestBacklogNativeSparseGPT1681 (0.13s)
+PASS
