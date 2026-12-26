@@ -1,0 +1,5 @@
+# MA70 / 1866: content-keyed capacity estimate for native bit seed map
+
+Independent DF211. 1852 exact native no-hint reduced repetitive stored ZIP allocation 151.3→9.5 MB, but doubled high-entropy gzip allocation. Position sampling failed to recognize repeated content. 1865 standalone seed-key sampling estimated true distinct counts within about 1% across four same-hash fixtures, 23–51 ms scan. Fixed8KiB sampled bitmap, deterministic hash membership, keep full hint below 1M slots and unless estimated distinct <=1/4 nominal; add25% headroom. This changes only Go map capacity, not matching, seed order, endpoint data, encoded program or decoder. Underestimate can grow map; never drops any seed.
+
+Actual four complete authentic/source-derived inputs with exact stock oracle and two rotated paired native index, map full endpoint equality, every frame program SHA and exact reconstruction, elapsed/process CPU/alloc. Existing first/last and final verification unchanged. Repeated case must shrink capacity, three dense/mixed controls must retain ordinary hint. No admission until exact producer/race/replay and workload benefit.

@@ -6117,3 +6117,5 @@ Full logs: backlog-resolution/reference-group-df211-1644/RESULTS.md. Ten PASS, o
 - 1866 MA70 independent native gf2IndexSource capacity hint conditional on fixed sampled key-cardinality, <=1/4 estimated density and min1M slots, exact old endpoints and producer output unchanged; four real-source panels ready. Not accepted.
 
 - **1845 ACCEPTED independent #383** typed immutable graph inventory (volume/tree/catalog) exact native distinct and collision controls roots3→5→4, type-specific known/removals/history, deep. Normal/race/producer/replay all0 finalc006707fd1542bb65bdb9648a985f21d6be04332 SHA785c8573e05db7e22ad265c6f9b83e64ca739c3946b9c04522ec654870223df0. No root format/path/reader or ancestry change.
+
+- MA79 / 1867: exact native numerical decision-witness architecture separated from scalar price and full encoded cache. Ordered source and aux identities, selected tensor map/per-window mode and producer/options, gap and compaction slot lifecycle, no authority shortcut; measure attributed reads/profiles and paired exact whole-encode cost before implementation. Held research, not duplicate of graph size cache.

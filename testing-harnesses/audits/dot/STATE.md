@@ -4473,3 +4473,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 17:48 UTC: 1865 actual identical-input seed-key cardinality screen estimates all4 native counts within about1%, staged conservative native1866 candidate. 1862/1863/1864 source and group1644 evidence publication in progress; 1856 corrected direct parent/fork retry separate. User updated17:47. 1845 native normal PASS, race pending. Count382.
 
 2026-12-26 17:50 UTC: group1644 exact reference receipts remotely verified599985ca. 1845 independent native typed graph inventory accepted #383 after all gates and reproduced finalSHA785c8573; publication pending. 1847 prior unsupported sibling test replaced with actual parent/fork before queued build; original test preserved. 1856 direct parent/fork reference retry queued. Removed only 4 aged reproducible Go cache archives 545MB; free2.2GiB. No cumulative.
+
+2026-12-26 17:51 UTC: MA79 1867 bounded exact decision-witness research design recorded, pending evidence and independent source publication. Native1847 current fixture input SHA confirmed03e2db3d after direct-lineage correction. Native1845 all gates count383 pending remote, no cumulative.
+
+2026-12-26 17:51 UTC: #383 final receipt and exact patch verified on audit/dot0cd2262bfb0485826641e496938d17986785973f; all383 accepted published. Native1847 direct-lineage fixture normal PASS (older log label "sibling" not updated; test source actually direct fork).

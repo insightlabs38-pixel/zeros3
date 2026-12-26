@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -234062,14 +234062,17 @@
+ 			heads = map[string]*bundleRoot{}
+ 			for i := range x.members {
+ 				m := &x.members[i]
+-				if k := m.rootKind(); k != nil && heads[m.ID] == nil {
+-					r, err := s.typedRoot(k, m.ID, 0)
+-					if err != nil {
+-						return fmt.Errorf("member %s: %w", m.Name, err)
++				if k := m.rootKind(); k != nil {
++					key := rootTxnKey(k, m.ID)
++					if heads[key] == nil {
++						r, err := s.typedRoot(k, m.ID, 0)
++						if err != nil {
++							return fmt.Errorf("member %s: %w", m.Name, err)
++						}
++						heads[key] = r
+ 					}
+-					heads[m.ID] = r
++					x.open[i] = k == volumeKind && s.vols.writers[m.ID] != nil || k == fileTreeKind && s.vols.trees[m.ID] != nil
+ 				}
+-				x.open[i] = s.vols.writers[m.ID] != nil || s.vols.trees[m.ID] != nil
+ 			}
+ 			return s.captureLook(x.members, c)
+ 		}()
+@@ -234078,7 +234081,11 @@
+ 		}
+ 		for i := range x.members {
+ 			m := &x.members[i]
+-			r := heads[m.ID]
++			k := m.rootKind()
++			if k == nil {
++				continue
++			}
++			r := heads[rootTxnKey(k, m.ID)]
+ 			if r == nil {
+ 				continue
+ 			}
+@@ -235447,8 +235454,12 @@
+ 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: cmp.Or(req.Name, c.Name), Series: req.Series, Generation: 1,
+ 		Operation: req.Operation, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
+ 	t := TransactionRequest{Version: 2}
+-	made := map[string]int{} // a root's place in t.Roots
+-	at := []int{}            // the same by member; -1: objects
++	type sourceKey struct {
++		root       string
++		generation uint64
++	}
++	made := map[sourceKey]int{} // a typed source generation's place in t.Roots
++	at := []int{}               // the same by member; -1: objects
+ 	bucket := workBucket + req.Series
+ 	var snaps []CaptureMember
+ 	defer func() {
+@@ -235477,10 +235488,11 @@
+ 			rec.Members, at = append(rec.Members, m), append(at, -1)
+ 			continue
+ 		}
+-		k, ok := made[m.ID]
++		key := sourceKey{rootTxnKey(m.rootKind(), m.ID), m.Generation}
++		k, ok := made[key]
+ 		if !ok {
+ 			k = len(t.Roots)
+-			made[m.ID] = k
++			made[key] = k
+ 			r := TransactionRoot{Create: true, From: &TransactionFrom{ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}}
+ 			if m.Kind == "volume" {
+ 				r.Volume = newUUIDv7()

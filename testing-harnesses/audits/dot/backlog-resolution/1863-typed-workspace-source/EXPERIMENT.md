@@ -1,0 +1,5 @@
+# 1863: typed native current-side lookup and exact historical fork source identity
+
+1842 actual stock DF211 fixture independently verified legal volume and tree sharing an ID, two tree generations plus same-generation alias. Current-side lookup used volume commitment for tree. Native explicit fork returned all four members under one derived ID; three tree references missing on CaptureAt. No destructive operations were run.
+
+Separate original DF211 candidate from 1839 (capture heads), 1845 (graph inventory), 1847 (request receipt). Current-side lookup uses existing typed root key and type-specific writer-open state; fork deduplicates by exact typed source generation. Same-kind same-generation aliases still map to the same derived root. No wire or root-identity change. Exercise actual volume/tree simultaneous ID, volume writer-open marker, both recorded tree generations and alias, complete fork capture verification and full original volume/tree bytes, store deep. No unrelated workspace operations changed.
