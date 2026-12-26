@@ -1,0 +1,30 @@
+Final engine blob c10eb15f08662e47c8fdc490e3ffab56bdad6ea5, zeros3_df197_test.go d0aaa02b030f344873a3aea682224f3aaca07f00, zeros3_df197_meta_test.go 0510aa8f68ea7bdc9cd55fe2154ea20c07d0b643, go1.27.5.
+No fast, authority or other blanket gate was run. Selection: this section's tests and those of what it touches: file trees, bundles and exports (DF150, 151), mounts (161), woven extents (162), transfer (163), archives (158),
+build caches (175), S3 names and restores (178), captures (179), replicas (181), owners (184), online restore (191), volumes, whose sink has a new field (140, 148).
+
+On blob ec0d00998aceb09a32ebaeb5d99585a75af8e465 (the final one differs in line numbers of the source map comment), four lanes side by side, 91 s of wall:
+  normal: 161 tests, 161 pass (DF150 DF151 DF197 DF45ProducerIdentity 41 in 78 s; DF161 DF162 DF163 DF175 DF140 DF148 67 in 87 s; DF158 DF178 DF179 DF181 DF184 DF191 53 in 91 s)
+  retire-all (ZEROS3_G1_RETIRE_ALL=1): DF150 DF197 DF161, 44 tests, 44 pass, 69 s
+  The kernel tests ran against a real /dev/fuse.
+On the final blob: TestDF45ProducerIdentity and toc_check pass; go test -race -run '^TestDF197(Together|LostAndGone|Random|MapCache|MapChunks|Kernel|Meta)$': clean, 28 s; code/oracle.py (raw/oracle.txt).
+Fuzz on the final blob: FuzzDF197Batch, elapsed: 40s, execs: 155080 (3447/sec), new interesting: 173 (total: 469); clean (44796 executions on an earlier blob, clean). It checks that a batch gives a tree that passes Check, or none.
+Changed expectations: TestDF150SyncAndExport (a FIFO is taken now), TestDF161Refusals (an unknown file type instead of a FIFO); df150Decode, the independent reader, knows root version 3 and the new types.
+Producer sums: regenerated with ZEROS3_PRODUCER_UPDATE=1; source map with srcmap.py (one row added).
+
+Seconds of the new tests, normal:
+--- PASS: TestDF197Meta (0.33s)
+--- PASS: TestDF197Links (0.01s)
+--- PASS: TestDF197MetaModel (0.11s)
+--- PASS: TestDF197Kernel (0.08s)
+--- PASS: TestDF197MetaRoots (0.02s)
+--- PASS: TestDF197Random (2.05s)
+--- PASS: TestDF197MapChunks (1.94s)
+--- PASS: TestDF197Batch (0.09s)
+--- PASS: TestDF197Together (0.58s)
+--- PASS: TestDF197LostAndGone (0.68s)
+--- PASS: TestDF197CrashCuts (0.06s)
+--- PASS: TestDF197Commands (0.40s)
+--- PASS: TestDF197MapCache (0.28s)
+--- PASS: TestDF197Lifecycle (0.17s)
+
+The held-out runs used blob 9e809dc3235e2e8c5f4b291d351724579641f32e (commit a371bd0e); the final one has the same code, with the source map and the producer stamp regenerated.

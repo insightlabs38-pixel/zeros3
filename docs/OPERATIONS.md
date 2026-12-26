@@ -1657,7 +1657,7 @@ zeros3 nbd -endpoint https://store:9000 -listen /run/me/r.sock -write UUID     #
 
 `zeros3 tree` keeps directories of files as a native, writable tree with
 immutable generations: source trees, configuration, build outputs, backups of
-a directory. The commands work on an offline store; `zeros3 mount` (below) shows
+a directory. The commands work on an offline store, or on a running server (`-endpoint`, below); `zeros3 mount` shows
 a tree as a file system.
 
 ```sh
@@ -1675,17 +1675,19 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
 - Every command that changes a tree makes one new generation or changes
   nothing. `-expect GEN` refuses when the head is another one.
 - `sync` reads a file only if its size or modification time changed
-  (`-checksum` reads all). Devices, sockets and FIFOs are refused, or left out
-  with `-skip-special`. If a file changes while it is read, its path is listed
+  (`-checksum` reads all). `-skip-special` leaves devices, sockets and FIFOs out. If a file changes while it is read, its path is listed
   under `changing`, and the next sync reads it again.
 - Kept: names as raw bytes, regular files with holes, directories, symbolic
   and hard links, the twelve permission bits, owner and group numbers,
-  modification times. Not kept: extended attributes, ACLs, access and change
-  times. Modes and owners are recorded, never enforced. `export` sets modes and
-  times, owners only with `-owners`, and no times of symbolic links.
+  modification times, devices, FIFOs, sockets, and extended attributes with the ACLs and file capabilities among them
+  (`-no-xattrs` leaves those as they were; `tree xattrs` shows them). Not kept: access and change
+  times, and that a symbolic link or special file has several names. All of it is recorded, never enforced.
+- `export` sets modes, times, user attributes and ACLs. Owners, devices, capabilities and other attributes that take a privilege come only
+  with `-owners`; `left_out` counts what an export did not make. A tar stream has everything but sockets.
+- The first special file or extended attribute in any tree makes older builds refuse the store.
 - `batch` takes one JSON object per line: `op` is `mkdir`, `write`, `append`,
-  `truncate`, `punch`, `rename`, `remove`, `link`, `symlink`, `clone` or
-  `setattr`, with `path`, and `to`, `target`, `offset`, `length`, `size`, `text`,
+  `truncate`, `punch`, `rename`, `remove`, `link`, `symlink`, `clone`, `put`, `mknod`, `setxattr`, `removexattr` or
+  `setattr` ([all fields](./ZEROS3_PROTOCOL.md#tree-endpoints)), with `path`, and `to`, `target`, `offset`, `length`, `size`, `text`,
   `data` (base64), `file`, `all`, `mode`, `mtime`, `uid`, `gid` as needed.
 - Files are not objects. An S3 request never sees a tree, and a write to an
   object, a volume or another tree never changes a file. Equal bytes are still
@@ -1699,6 +1701,28 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
   `sync` and `fork` act on object namespaces and do not carry trees. To move one
   tree use `transfer` between running servers, or `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
   which follow the rules of volume bundles.
+
+### Trees on a running server
+
+```sh
+zeros3 tree import -endpoint "$URL" ./project                    # a new tree; prints its ID
+zeros3 tree sync -endpoint "$URL" -keep 30 ./project TREE        # the next generation, and only the newest 30 stay
+zeros3 tree sync -endpoint "$URL" /etc TREE hosts/alpha/etc      # one directory of a tree that several hosts share
+echo ok | zeros3 tree write -endpoint "$URL" TREE status         # every editing command and `batch` work, too
+zeros3 tree export -endpoint "$URL" -gen 7 -out ./old TREE
+zeros3 tree export -endpoint "$URL" -update -delete -out ./project TREE   # change ./project to the head; only what differs is fetched
+```
+
+- Every command but `digest` and the import of a bundle works with `-endpoint`; `bundle import -endpoint` takes a bundle. Nothing has to stop: reads, uploads and maintenance go on.
+- **One command, one generation, or nothing.** A client that dies or loses its connection leaves the tree as it was. What it had sent stays until
+  the next `gc`, and is not sent again if the command is repeated before.
+- **Several clients** may change one tree at once: their commands follow each other. Syncs that meet begin again from the new head, up to five times, without
+  reading a file twice. `-expect GEN` refuses instead.
+- `sync` compares sizes and times with a copy of the tree's map. It keeps that copy below the user's cache directory (`-map-cache DIR`; empty: no copy), so later
+  syncs fetch only what changed in it. The copy has the contents of files up to 2 KiB, so only its owner may read it. It may be deleted at any time.
+- Content is sent once and only if the server lacks it. `-wire-link-mbit N` compresses what is sent, for links below 200 Mbit/s.
+- One generation takes about a million changed files; sync a larger directory in parts, with PATH.
+- A tree that is mounted for writing is refused as busy. Below an owner's address these commands are not served.
 
 ## Mounting trees and snapshots
 
@@ -1735,8 +1759,9 @@ umount /mnt/t                                            # the command then ends
   records. A tree made before DF161 with `tree create`, `mkdir` or `write` by a user
   other than root records owner 0; `tree setattr -uid N TREE PATH` changes that. Only the user who mounted may enter; `-allow-other` lets others in.
   Set-id bits have no effect.
-- Not supported: devices, FIFOs and sockets, extended attributes and ACLs,
-  preallocation, `O_TMPFILE`, renames that exchange. Access times are not kept.
+- Extended attributes are shown and taken where the tree has some, or with `-rw -xattrs`; each write then costs the kernel a further
+  question. FIFOs, sockets and devices are shown and can be made; devices have no effect. ACLs are not shown, because a mount does not enforce them.
+- Not supported: ACLs, preallocation, `O_TMPFILE`, renames that exchange. Access times are not kept.
   The change time is the modification time once the kernel has dropped its own.
   `du` counts holes as if they were stored. Locks hold on one machine, which is also
   the only one that can use a tree for writing.

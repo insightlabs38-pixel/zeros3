@@ -125,7 +125,7 @@ func df150Decode(t testing.TB, s *Store, id string, gen uint64, chunks map[[32]b
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(b[:8]) != "ZS3FTREE" || le.Uint16(b[8:]) < 1 || le.Uint16(b[8:]) > 2 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) ||
+	if string(b[:8]) != "ZS3FTREE" || le.Uint16(b[8:]) < 1 || le.Uint16(b[8:]) > 3 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) ||
 		hex.EncodeToString(b[16:32]) != strings.ReplaceAll(id, "-", "") || le.Uint64(b[32:]) != gen {
 		t.Fatal("reference reader: root frame")
 	}
@@ -238,7 +238,7 @@ func (r *df150Ref) state() df150State {
 		if _, ok := first[ino]; !ok {
 			first[ino] = at
 		}
-		typ := map[int]fs.FileMode{1: 0, 2: fs.ModeDir, 3: fs.ModeSymlink}[n.typ]
+		typ := map[int]fs.FileMode{1: 0, 2: fs.ModeDir, 3: fs.ModeSymlink, 4: fs.ModeDevice | fs.ModeCharDevice, 5: fs.ModeDevice, 6: fs.ModeNamedPipe, 7: fs.ModeSocket}[n.typ]
 		e := df150Entry{typ: typ, mode: uint32(n.mode), nlink: n.nlink, first: first[ino], data: string(n.data), target: n.target}
 		if n.typ != 1 {
 			e.nlink = 0
@@ -1443,8 +1443,11 @@ func TestDF150SyncAndExport(t *testing.T) {
 	r2 := df150Commit(t, w)
 	back(r2)
 	mustOK(t, syscall.Mkfifo(filepath.Join(src, "fifo"), 0o600))
-	if _, err := w.SyncDir(src, "in/here", FileTreeSyncOptions{}); err == nil {
-		t.Fatal("a FIFO was taken")
+	if res, err := w.SyncDir(src, "in/here", FileTreeSyncOptions{}); err != nil || res.Created != 1 { // since DF197
+		t.Fatalf("a FIFO: %+v %v", res, err)
+	}
+	if i, err := w.Stat("in/here/fifo"); err != nil || i.Type != fs.ModeNamedPipe || i.Mode != 0o600 {
+		t.Fatalf("a FIFO: %+v %v", i, err)
 	}
 	res, err = w.SyncDir(src, "in/here", FileTreeSyncOptions{SkipSpecial: true})
 	if err != nil || !slices.Equal(res.Skipped, []string{"in/here/fifo"}) {

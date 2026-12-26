@@ -215,7 +215,7 @@ func TestDF161Refusals(t *testing.T) {
 		{syscall.ESTALE, fuseLink, 1, []any{gone, "x"}},
 		{syscall.ENOTDIR, fuseMknod, f, append(slices.Clone(mk), "x")},
 		{syscall.EEXIST, fuseMknod, 1, append(slices.Clone(mk), "f")},
-		{syscall.EPERM, fuseMknod, 1, []any{uint32(syscall.S_IFIFO | 0o644), uint32(0), uint32(0), uint32(0), "p"}},
+		{syscall.EPERM, fuseMknod, 1, []any{uint32(syscall.S_IFMT | 0o644), uint32(0), uint32(0), uint32(0), "p"}},
 		{syscall.EPERM, fuseLink, 1, []any{int(d), "x"}},
 		{syscall.ENOENT, fuseUnlink, 1, []any{"none"}},
 		{syscall.EISDIR, fuseUnlink, 1, []any{"d"}},
@@ -708,7 +708,7 @@ func TestDF161Helper(t *testing.T) {
 	}
 	mustOK(t, m.Shutdown())
 	mustOK(t, m.Wait())
-	map[string]func(*testing.T){"script": df161Script, "crash": df161Crash, "together": df161Together, "pinned": df161Pinned}[what](t)
+	map[string]func(*testing.T){"script": df161Script, "crash": df161Crash, "together": df161Together, "pinned": df161Pinned, "xattrs": df197Kernel}[what](t)
 	if !t.Failed() {
 		fmt.Println("DF161 DONE")
 	}

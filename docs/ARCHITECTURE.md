@@ -866,7 +866,17 @@ point to inode numbers, and no path is an object key.
   An unlinked file with open handles leaves the map at once, and its chunks
   stay live until the last handle closes.
 
-The first tree adds the store feature `filetrees`, which older binaries refuse.
+- **Special files and extended attributes** (DF197). Devices, FIFOs and sockets are inode types; an attribute is a row of its inode with the name
+  and the bytes the host gives, so ACLs and file capabilities are among them. Nothing here enforces any of it.
+
+The first tree adds the store feature `filetrees`, which older binaries refuse. The first special file or extended attribute of
+a tree gives its roots version 3 from then on and the store the feature `treemeta`; other trees are written as before.
+
+**On a running server** (section 16zs, DF197) a client changes a tree by batches. A batch is a list of the writer's own operations and becomes one
+generation or nothing. Content travels before it, as chunks that the server says it lacks; the batch names them, and the server looks up and
+pins every one before it changes anything. A batch without a condition is applied to whatever the head is, so clients queue and none is lost. No session is
+kept between requests. To sync a directory, the client reads the head's map, keeps its nodes in a file for the next time, and runs the
+same comparison on that copy as an offline sync runs on the store; what it does to the copy is the batch.
 
 **Mounts** (section 16zb, DF161) answer the kernel's FUSE protocol from a
 generation, from a tree's writer or from a snapshot view. They store nothing of
