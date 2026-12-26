@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m1-p16384.parquet
+    regression_test.go:149: physical=s2-v1-m1-p16384.parquet pages=67 explicit=67 eligible=4 exact whole and ranges, grammar and child checks=true
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m1-p65536.parquet
+    regression_test.go:149: physical=s2-v1-m1-p65536.parquet pages=24 explicit=24 eligible=19 exact whole and ranges, grammar and child checks=true
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m2-p16384.parquet
+    regression_test.go:149: physical=s2-v1-m2-p16384.parquet pages=67 explicit=67 eligible=4 exact whole and ranges, grammar and child checks=true
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m2-p65536.parquet
+    regression_test.go:149: physical=s2-v1-m2-p65536.parquet pages=24 explicit=24 eligible=19 exact whole and ranges, grammar and child checks=true
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m1-p16384.parquet
+    regression_test.go:149: physical=s2-v2-m1-p16384.parquet pages=67 explicit=67 eligible=0 exact whole and ranges, grammar and child checks=false
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m1-p65536.parquet
+    regression_test.go:149: physical=s2-v2-m1-p65536.parquet pages=25 explicit=25 eligible=18 exact whole and ranges, grammar and child checks=true
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m2-p16384.parquet
+    regression_test.go:149: physical=s2-v2-m2-p16384.parquet pages=67 explicit=67 eligible=0 exact whole and ranges, grammar and child checks=false
+=== RUN   TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m2-p65536.parquet
+    regression_test.go:149: physical=s2-v2-m2-p65536.parquet pages=25 explicit=25 eligible=18 exact whole and ranges, grammar and child checks=true
+--- PASS: TestBacklogNativePhysicalSnappyCooked1923 (3.58s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m1-p16384.parquet (0.41s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m1-p65536.parquet (0.20s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m2-p16384.parquet (0.22s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v1-m2-p65536.parquet (0.21s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m1-p16384.parquet (0.90s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m1-p65536.parquet (1.16s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m2-p16384.parquet (0.23s)
+    --- PASS: TestBacklogNativePhysicalSnappyCooked1923/s2-v2-m2-p65536.parquet (0.24s)
+PASS
