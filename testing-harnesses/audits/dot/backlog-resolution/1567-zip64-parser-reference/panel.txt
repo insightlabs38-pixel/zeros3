@@ -1,0 +1,8 @@
+=== RUN   TestBacklogZip64Parser1567
+    zeros3_backlog_zip64_1567_test.go:60: zip641567 label=65534 size=8967070 entries=65534 central=4772872 stock_entries=65534 stock_err=<nil> reference_ns=5006471
+    zeros3_backlog_zip64_1567_test.go:60: zip641567 label=65535 size=8967207 entries=65535 central=4772945 stock_entries=0 stock_err=representation: unsupported version or kind: zip end record fields reference_ns=488365039
+    zeros3_backlog_zip64_1567_test.go:60: zip641567 label=65536 size=8967420 entries=65536 central=4773018 stock_entries=0 stock_err=representation: unsupported version or kind: zip end record fields reference_ns=19322430
+    zeros3_backlog_zip64_1567_test.go:60: zip641567 label=classic-comment size=186 entries=1 central=79 stock_entries=0 stock_err=representation: unsupported version or kind: zip end record reference_ns=23285
+    zeros3_backlog_zip64_1567_test.go:60: zip641567 label=sparse-wide-size-offset size=4294971760 entries=2 central=4294971514 stock_entries=0 stock_err=representation: unsupported version or kind: zip end record fields reference_ns=410790
+--- PASS: TestBacklogZip64Parser1567 (1.91s)
+PASS
