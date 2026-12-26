@@ -226293,14 +226293,14 @@ func avroOpen(b []byte) (meta map[string]string, count int, body []byte, err err
 	return meta, count, body, nil
 }
 
-// icePart is a partition column of the table: an identity transform of a source column.
-type icePart struct {
+// dsIcePart is a partition column of the table: an identity transform of a source column.
+type dsIcePart struct {
 	Name string `json:"name"`
 	Type string `json:"type"` // string, int, long or date
 }
 
 // value parses what a directory says. nil: null.
-func (p *icePart) value(x dsPart) (any, error) {
+func (p *dsIcePart) value(x dsPart) (any, error) {
 	if x.null {
 		return nil, nil
 	}
@@ -226323,7 +226323,7 @@ func (p *icePart) value(x dsPart) (any, error) {
 	return nil, dsErr("partition %s: unknown type %q", x.name, p.Type)
 }
 
-func (p *icePart) avro(b []byte, v any) []byte {
+func (p *dsIcePart) avro(b []byte, v any) []byte {
 	switch v := v.(type) {
 	case string:
 		return append(binary.AppendVarint(append(b, 2), int64(len(v))), v...)
@@ -226333,7 +226333,7 @@ func (p *icePart) avro(b []byte, v any) []byte {
 	return append(b, 0)
 }
 
-func (p *icePart) read(r *avroReader) any {
+func (p *dsIcePart) read(r *avroReader) any {
 	if r.long() == 0 {
 		return nil
 	} else if p.Type == "string" {
@@ -226343,7 +226343,7 @@ func (p *icePart) read(r *avroReader) any {
 }
 
 // single is Iceberg's form of one value, for bounds.
-func (p *icePart) single(v any) []byte {
+func (p *dsIcePart) single(v any) []byte {
 	switch v := v.(type) {
 	case string:
 		return []byte(v)
@@ -226356,15 +226356,15 @@ func (p *icePart) single(v any) []byte {
 	return nil
 }
 
-func (p *icePart) less(a, b any) bool {
+func (p *dsIcePart) less(a, b any) bool {
 	if x, ok := a.(string); ok {
 		return x < b.(string)
 	}
 	return a.(int64) < b.(int64)
 }
 
-// iceFile is a data file in a manifest.
-type iceFile struct {
+// dsIceFile is a data file in a manifest.
+type dsIceFile struct {
 	status    int64 // 0: from before, 1: added, 2: deleted
 	snap      int64
 	seq, fseq int64
@@ -226375,16 +226375,16 @@ type iceFile struct {
 	rest      []byte // the metrics, as they are stored
 }
 
-const iceDeleted = 2
+const dsIceDeleted = 2
 
-func iceManifestSchema(parts []icePart) string {
+func dsIceManifestSchema(parts []dsIcePart) string {
 	var f strings.Builder
 	for i, p := range parts {
 		t := map[string]string{"string": `"string"`, "int": `"int"`, "long": `"long"`, "date": `{"type": "int", "logicalType": "date"}`}[p.Type]
 		if i > 0 {
 			f.WriteString(", ")
 		}
-		name, _ := json.Marshal(iceAvroName(p.Name))
+		name, _ := json.Marshal(dsIceAvroName(p.Name))
 		fmt.Fprintf(&f, `{"name": %s, "type": ["null", %s], "default": null, "field-id": %d}`, name, t, dsFirstPartID+i)
 	}
 	pairs := func(name string, id, key, val int, typ string) string {
@@ -226399,8 +226399,8 @@ func iceManifestSchema(parts []icePart) string {
 		pairs("lower_bounds", 125, 126, 127, "bytes") + ", " + pairs("upper_bounds", 128, 129, 130, "bytes") + `]}, "field-id": 2}]}`
 }
 
-// iceAvroName makes a name of what Avro allows, as Iceberg's own writers do; field IDs tell the columns apart.
-func iceAvroName(s string) string {
+// dsIceAvroName makes a name of what Avro allows, as Iceberg's own writers do; field IDs tell the columns apart.
+func dsIceAvroName(s string) string {
 	var b strings.Builder
 	for i, r := range s {
 		switch {
@@ -226415,7 +226415,7 @@ func iceAvroName(s string) string {
 	return b.String()
 }
 
-func (f *iceFile) append(b []byte, parts []icePart) []byte {
+func (f *dsIceFile) append(b []byte, parts []dsIcePart) []byte {
 	b = binary.AppendVarint(b, f.status)
 	for _, n := range []int64{f.snap, f.seq, f.fseq} {
 		b = binary.AppendVarint(append(b, 2), n)
@@ -226430,17 +226430,17 @@ func (f *iceFile) append(b []byte, parts []icePart) []byte {
 	return append(b, f.rest...)
 }
 
-func iceReadManifest(b []byte, parts []icePart) (out []iceFile, err error) {
+func dsIceReadManifest(b []byte, parts []dsIcePart) (out []dsIceFile, err error) {
 	meta, n, body, err := avroOpen(b)
 	if err != nil {
 		return nil, err
 	}
-	if meta["avro.schema"] != iceManifestSchema(parts) {
+	if meta["avro.schema"] != dsIceManifestSchema(parts) {
 		return nil, fmt.Errorf("%w has a manifest that zeros3 did not write", errDatasetTable)
 	}
 	r := &avroReader{b: body}
 	for ; n > 0 && !r.bad; n-- {
-		f := iceFile{status: r.long()}
+		f := dsIceFile{status: r.long()}
 		for _, p := range []*int64{&f.snap, &f.seq, &f.fseq} {
 			if r.long() != 1 {
 				r.bad = true
@@ -226486,31 +226486,31 @@ func iceReadManifest(b []byte, parts []icePart) (out []iceFile, err error) {
 	return out, nil
 }
 
-// iceManifest is a line in a list of manifests.
-type iceManifest struct {
+// dsIceManifest is a line in a list of manifests.
+type dsIceManifest struct {
 	path              string
 	size              int64
 	seq, minSeq, snap int64
 	files, records    [3]int64 // by status: existing, added, deleted
-	parts             []iceSummary
+	parts             []dsIceSummary
 }
 
-// iceSummary bounds a partition column over a manifest.
-type iceSummary struct {
+// dsIceSummary bounds a partition column over a manifest.
+type dsIceSummary struct {
 	null   bool
 	lo, hi []byte // nil: only nulls
 }
 
-func (m *iceManifest) live() int64 { return m.files[0] + m.files[1] }
+func (m *dsIceManifest) live() int64 { return m.files[0] + m.files[1] }
 
-const iceListSchema = `{"type": "record", "name": "manifest_file", "fields": [{"name": "manifest_path", "type": "string", "field-id": 500}, {"name": "manifest_length", "type": "long", "field-id": 501}, ` +
+const dsIceListSchema = `{"type": "record", "name": "manifest_file", "fields": [{"name": "manifest_path", "type": "string", "field-id": 500}, {"name": "manifest_length", "type": "long", "field-id": 501}, ` +
 	`{"name": "partition_spec_id", "type": "int", "field-id": 502}, {"name": "content", "type": "int", "field-id": 517}, {"name": "sequence_number", "type": "long", "field-id": 515}, {"name": "min_sequence_number", "type": "long", "field-id": 516}, ` +
 	`{"name": "added_snapshot_id", "type": "long", "field-id": 503}, {"name": "added_files_count", "type": "int", "field-id": 504}, {"name": "existing_files_count", "type": "int", "field-id": 505}, {"name": "deleted_files_count", "type": "int", "field-id": 506}, ` +
 	`{"name": "added_rows_count", "type": "long", "field-id": 512}, {"name": "existing_rows_count", "type": "long", "field-id": 513}, {"name": "deleted_rows_count", "type": "long", "field-id": 514}, ` +
 	`{"name": "partitions", "type": ["null", {"type": "array", "items": {"type": "record", "name": "r508", "fields": [{"name": "contains_null", "type": "boolean", "field-id": 509}, {"name": "contains_nan", "type": ["null", "boolean"], "default": null, "field-id": 518}, ` +
 	`{"name": "lower_bound", "type": ["null", "bytes"], "default": null, "field-id": 510}, {"name": "upper_bound", "type": ["null", "bytes"], "default": null, "field-id": 511}]}, "element-id": 508}], "default": null, "field-id": 507}]}`
 
-func iceListFile(l []iceManifest, snap, parent, seq int64) []byte {
+func dsIceListFile(l []dsIceManifest, snap, parent, seq int64) []byte {
 	var b []byte
 	for i := range l {
 		m := &l[i]
@@ -226543,20 +226543,20 @@ func iceListFile(l []iceManifest, snap, parent, seq int64) []byte {
 	if parent != 0 {
 		meta["parent-snapshot-id"] = fmt.Sprint(parent)
 	}
-	return avroFile(iceListSchema, meta, len(l), b)
+	return avroFile(dsIceListSchema, meta, len(l), b)
 }
 
-func iceReadList(b []byte) (out []iceManifest, err error) {
+func dsIceReadList(b []byte) (out []dsIceManifest, err error) {
 	meta, n, body, err := avroOpen(b)
 	if err != nil {
 		return nil, err
 	}
-	if meta["avro.schema"] != iceListSchema {
+	if meta["avro.schema"] != dsIceListSchema {
 		return nil, fmt.Errorf("%w has a list of manifests that zeros3 did not write", errDatasetTable)
 	}
 	r := &avroReader{b: body}
 	for ; n > 0 && !r.bad; n-- {
-		m := iceManifest{path: r.str()}
+		m := dsIceManifest{path: r.str()}
 		var spec, content int64
 		for _, p := range []*int64{&m.size, &spec, &content, &m.seq, &m.minSeq, &m.snap, &m.files[1], &m.files[0], &m.files[2], &m.records[1], &m.records[0], &m.records[2]} {
 			*p = r.long()
@@ -226570,7 +226570,7 @@ func iceReadList(b []byte) (out []iceManifest, err error) {
 				if r.bad {
 					break
 				}
-				p := iceSummary{null: null[0] == 1}
+				p := dsIceSummary{null: null[0] == 1}
 				for _, x := range []*[]byte{&p.lo, &p.hi} {
 					if r.long() == 1 {
 						*x = append([]byte{}, r.take(r.long())...)
@@ -226589,24 +226589,24 @@ func iceReadList(b []byte) (out []iceManifest, err error) {
 
 // ---- the table's metadata -----------------------------------------------------------------
 
-type iceSpecField struct {
+type dsIceSpecField struct {
 	Name      string `json:"name"`
 	Transform string `json:"transform"`
 	Source    int64  `json:"source-id"`
 	ID        int    `json:"field-id"`
 }
 
-type iceSpec struct {
-	ID     int            `json:"spec-id"`
-	Fields []iceSpecField `json:"fields"`
+type dsIceSpec struct {
+	ID     int              `json:"spec-id"`
+	Fields []dsIceSpecField `json:"fields"`
 }
 
-type iceSort struct {
+type dsIceSort struct {
 	ID     int   `json:"order-id"`
 	Fields []int `json:"fields"`
 }
 
-type iceSnapshot struct {
+type dsIceSnapshot struct {
 	ID      int64             `json:"snapshot-id"`
 	Parent  int64             `json:"parent-snapshot-id,omitempty"`
 	Seq     int64             `json:"sequence-number"`
@@ -226616,40 +226616,40 @@ type iceSnapshot struct {
 	Schema  int               `json:"schema-id"`
 }
 
-type iceLogged struct {
+type dsIceLogged struct {
 	Time int64  `json:"timestamp-ms"`
 	ID   int64  `json:"snapshot-id,omitempty"`
 	File string `json:"metadata-file,omitempty"`
 }
 
-type iceRef struct {
+type dsIceRef struct {
 	ID   int64  `json:"snapshot-id"`
 	Type string `json:"type"`
 }
 
-type iceMeta struct {
-	Format      int               `json:"format-version"`
-	UUID        string            `json:"table-uuid"`
-	Location    string            `json:"location"`
-	LastSeq     int64             `json:"last-sequence-number"`
-	Updated     int64             `json:"last-updated-ms"`
-	LastColumn  int64             `json:"last-column-id"`
-	Schema      int               `json:"current-schema-id"`
-	Schemas     []json.RawMessage `json:"schemas"`
-	Spec        int               `json:"default-spec-id"`
-	Specs       []iceSpec         `json:"partition-specs"`
-	LastPart    int               `json:"last-partition-id"`
-	Sort        int               `json:"default-sort-order-id"`
-	Sorts       []iceSort         `json:"sort-orders"`
-	Properties  map[string]string `json:"properties"`
-	Current     int64             `json:"current-snapshot-id"`
-	Refs        map[string]iceRef `json:"refs"`
-	Snapshots   []iceSnapshot     `json:"snapshots"`
-	SnapshotLog []iceLogged       `json:"snapshot-log"`
-	MetaLog     []iceLogged       `json:"metadata-log"`
+type dsIceMeta struct {
+	Format      int                 `json:"format-version"`
+	UUID        string              `json:"table-uuid"`
+	Location    string              `json:"location"`
+	LastSeq     int64               `json:"last-sequence-number"`
+	Updated     int64               `json:"last-updated-ms"`
+	LastColumn  int64               `json:"last-column-id"`
+	Schema      int                 `json:"current-schema-id"`
+	Schemas     []json.RawMessage   `json:"schemas"`
+	Spec        int                 `json:"default-spec-id"`
+	Specs       []dsIceSpec         `json:"partition-specs"`
+	LastPart    int                 `json:"last-partition-id"`
+	Sort        int                 `json:"default-sort-order-id"`
+	Sorts       []dsIceSort         `json:"sort-orders"`
+	Properties  map[string]string   `json:"properties"`
+	Current     int64               `json:"current-snapshot-id"`
+	Refs        map[string]dsIceRef `json:"refs"`
+	Snapshots   []dsIceSnapshot     `json:"snapshots"`
+	SnapshotLog []dsIceLogged       `json:"snapshot-log"`
+	MetaLog     []dsIceLogged       `json:"metadata-log"`
 }
 
-func (m *iceMeta) at(id int64) *iceSnapshot {
+func (m *dsIceMeta) at(id int64) *dsIceSnapshot {
 	for i := range m.Snapshots {
 		if m.Snapshots[i].ID == id {
 			return &m.Snapshots[i]
@@ -226668,14 +226668,14 @@ type dsMark struct {
 
 // ---- schemas ---------------------------------------------------------------------------------
 
-// iceWider are the promotions that Iceberg allows, beside those of decimals.
-var iceWider = map[[2]string]bool{{"int", "long"}: true, {"float", "double"}: true}
+// dsIceWider are the promotions that Iceberg allows, beside those of decimals.
+var dsIceWider = map[[2]string]bool{{"int", "long"}: true, {"float", "double"}: true}
 
-// iceWiden returns the wider of two primitive types if one can be promoted to the other.
-func iceWiden(a, b string) (string, bool) {
-	if a == b || iceWider[[2]string{b, a}] {
+// dsIceWiden returns the wider of two primitive types if one can be promoted to the other.
+func dsIceWiden(a, b string) (string, bool) {
+	if a == b || dsIceWider[[2]string{b, a}] {
 		return a, true
-	} else if iceWider[[2]string{a, b}] {
+	} else if dsIceWider[[2]string{a, b}] {
 		return b, true
 	}
 	var p, q, s, t int
@@ -226687,20 +226687,20 @@ func iceWiden(a, b string) (string, bool) {
 	return "", false
 }
 
-// iceColumns is the table's schema, which only grows: a column that no file has any more reads as null.
-type iceColumns struct {
+// dsIceColumns is the table's schema, which only grows: a column that no file has any more reads as null.
+type dsIceColumns struct {
 	root    *dsType
 	last    int64            // highest ID given
 	given   map[int64]bool   // every ID
 	untyped map[string]int64 // IDs of columns that the schema does not have, by path (known)
 }
 
-func newIceColumns() *iceColumns {
-	return &iceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}, untyped: map[string]int64{}}
+func newIceColumns() *dsIceColumns {
+	return &dsIceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}, untyped: map[string]int64{}}
 }
 
 // take makes f a field of the table. File IDs, if there are any, become the table's.
-func (c *iceColumns) take(f dsField, at string) (dsField, error) {
+func (c *dsIceColumns) take(f dsField, at string) (dsField, error) {
 	id := f.id
 	if old, ok := c.untyped[at]; ok && (id < 0 || id == old) {
 		id = old
@@ -226740,7 +226740,7 @@ func (c *iceColumns) take(f dsField, at string) (dsField, error) {
 }
 
 // add takes the columns of a file in; changed tells whether the schema is another one now.
-func (c *iceColumns) add(t *dsType) (changed bool, err error) { return c.merge(c.root, t, "") }
+func (c *dsIceColumns) add(t *dsType) (changed bool, err error) { return c.merge(c.root, t, "") }
 
 // known is the type without columns that have no type, or nil if nothing is left. Writers that saw nothing but nulls or empty lists make such columns.
 // They say nothing, and the schema has the column once a file gives it a type. Until then the table has an ID for it, in the names only: DuckDB
@@ -226765,7 +226765,7 @@ func (t *dsType) known() *dsType {
 }
 
 // reserve gives a column without a type an ID.
-func (c *iceColumns) reserve(f dsField, at string) error {
+func (c *dsIceColumns) reserve(f dsField, at string) error {
 	if _, ok := c.untyped[at]; ok {
 		return nil
 	}
@@ -226775,7 +226775,7 @@ func (c *iceColumns) reserve(f dsField, at string) error {
 	return err
 }
 
-func (c *iceColumns) merge(have, in *dsType, at string) (changed bool, err error) {
+func (c *dsIceColumns) merge(have, in *dsType, at string) (changed bool, err error) {
 	for i := range in.sub {
 		f := in.sub[i]
 		name := strings.TrimPrefix(at+"."+f.name, ".")
@@ -226814,7 +226814,7 @@ func (c *iceColumns) merge(have, in *dsType, at string) (changed bool, err error
 			changed = changed || more
 			continue
 		}
-		wide, ok := iceWiden(old.typ.name, f.typ.name)
+		wide, ok := dsIceWiden(old.typ.name, f.typ.name)
 		if !ok {
 			return false, dsErr("column %s was %s and is %s in the file: no table can have both", name, old.typ.name, f.typ)
 		}
@@ -226840,18 +226840,18 @@ func (t *dsType) ids() (with, without int) {
 	return with, without
 }
 
-type iceField struct {
+type dsIceField struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
 	Required bool   `json:"required"`
 	Type     any    `json:"type"`
 }
 
-func (t *dsType) fields() []iceField {
-	l := []iceField{}
+func (t *dsType) fields() []dsIceField {
+	l := []dsIceField{}
 	for i := range t.sub {
 		f := &t.sub[i]
-		l = append(l, iceField{f.id, f.name, !f.optional, f.typ.json()})
+		l = append(l, dsIceField{f.id, f.name, !f.optional, f.typ.json()})
 	}
 	return l
 }
@@ -226861,8 +226861,8 @@ func (t *dsType) json() any {
 	switch t.name {
 	case "struct":
 		return struct {
-			Type   string     `json:"type"`
-			Fields []iceField `json:"fields"`
+			Type   string       `json:"type"`
+			Fields []dsIceField `json:"fields"`
 		}{"struct", t.fields()}
 	case "list":
 		return struct {
@@ -226884,33 +226884,33 @@ func (t *dsType) json() any {
 	return t.name
 }
 
-// iceMapping is an entry of a name mapping.
-type iceMapping struct {
-	ID     int64        `json:"field-id"`
-	Names  []string     `json:"names"`
-	Fields []iceMapping `json:"fields,omitempty"`
+// dsIceMapping is an entry of a name mapping.
+type dsIceMapping struct {
+	ID     int64          `json:"field-id"`
+	Names  []string       `json:"names"`
+	Fields []dsIceMapping `json:"fields,omitempty"`
 }
 
-func (c *iceColumns) mapping(t *dsType, at string) (out []iceMapping) {
+func (c *dsIceColumns) mapping(t *dsType, at string) (out []dsIceMapping) {
 	for i := range t.sub {
 		f := &t.sub[i]
-		out = append(out, iceMapping{f.id, []string{f.name}, c.mapping(f.typ, at+f.name+".")})
+		out = append(out, dsIceMapping{f.id, []string{f.name}, c.mapping(f.typ, at+f.name+".")})
 	}
 	for _, p := range slices.Sorted(maps.Keys(c.untyped)) {
 		if name, ok := strings.CutPrefix(p, at); ok && t.name == "struct" && c.beside(t, p, at) {
-			out = append(out, iceMapping{ID: c.untyped[p], Names: []string{name}})
+			out = append(out, dsIceMapping{ID: c.untyped[p], Names: []string{name}})
 		}
 	}
 	return out
 }
 
 // beside tells whether the column at p lies in t, which is at at, and not deeper. Names may have dots.
-func (c *iceColumns) beside(t *dsType, p, at string) bool {
+func (c *dsIceColumns) beside(t *dsType, p, at string) bool {
 	return !slices.ContainsFunc(t.sub, func(f dsField) bool { return len(f.typ.sub) > 0 && strings.HasPrefix(p, at+f.name+".") })
 }
 
 // unmapped reads the IDs back that only the names have.
-func (c *iceColumns) unmapped(l []iceMapping, at string) {
+func (c *dsIceColumns) unmapped(l []dsIceMapping, at string) {
 	for _, x := range l {
 		if len(x.Names) != 1 {
 			continue
@@ -226922,16 +226922,16 @@ func (c *iceColumns) unmapped(l []iceMapping, at string) {
 	}
 }
 
-func (c *iceColumns) schema(id int) (json.RawMessage, error) {
+func (c *dsIceColumns) schema(id int) (json.RawMessage, error) {
 	return json.Marshal(struct {
-		Type   string     `json:"type"`
-		ID     int        `json:"schema-id"`
-		Fields []iceField `json:"fields"`
+		Type   string       `json:"type"`
+		ID     int          `json:"schema-id"`
+		Fields []dsIceField `json:"fields"`
 	}{"struct", id, c.root.fields()})
 }
 
 // parse reads what json wrote.
-func (c *iceColumns) parse(raw json.RawMessage) (*dsType, error) {
+func (c *dsIceColumns) parse(raw json.RawMessage) (*dsType, error) {
 	var name string
 	if json.Unmarshal(raw, &name) == nil {
 		return &dsType{name: name}, nil
@@ -227028,15 +227028,15 @@ type dsTable struct {
 	bucket   string
 	root     string // key prefix with its slash
 	loc      string // s3://bucket/prefix without it
-	meta     iceMeta
+	meta     dsIceMeta
 	mark     dsMark
-	parts    []icePart
-	cols     *iceColumns
+	parts    []dsIcePart
+	cols     *dsIceColumns
 	version  int
-	hint     *objectEntry  // the pointer that was read; nil: a new table
-	list     []iceManifest // of the current snapshot
+	hint     *objectEntry    // the pointer that was read; nil: a new table
+	list     []dsIceManifest // of the current snapshot
 	total    DatasetSum
-	loaded   map[string][]iceFile    // manifests that were read or made
+	loaded   map[string][]dsIceFile  // manifests that were read or made
 	fresh    map[string][]byte       // metadata files to write, by key below the location
 	data     map[string]*objectEntry // data files to write
 	schemas  map[string]bool         // digests of file schemas that the table has taken
@@ -227060,7 +227060,7 @@ func (s *Store) DatasetPublish(ctx context.Context, q DatasetPublish) (*DatasetP
 	}
 	defer s.beginOp()()
 	t := &dsTable{s: s, bucket: bucket, root: root, loc: "s3://" + bucket + "/" + strings.TrimSuffix(root, "/"), cols: newIceColumns(),
-		loaded: map[string][]iceFile{}, fresh: map[string][]byte{}, data: map[string]*objectEntry{}, schemas: map[string]bool{}}
+		loaded: map[string][]dsIceFile{}, fresh: map[string][]byte{}, data: map[string]*objectEntry{}, schemas: map[string]bool{}}
 	last, err := s.datasetAt(q.Series, q.Generation, q.Member)
 	if err != nil {
 		return nil, err
@@ -227079,8 +227079,8 @@ func (s *Store) DatasetPublish(ctx context.Context, q DatasetPublish) (*DatasetP
 	}
 	if t.hint == nil {
 		t.mark = dsMark{Series: q.Series, Member: src.Name}
-		t.meta = iceMeta{Format: 2, UUID: dsUUID("table", q.Series, src.Name, t.loc), Location: t.loc, Specs: []iceSpec{{Fields: []iceSpecField{}}}, LastPart: dsFirstPartID - 1, Sorts: []iceSort{{Fields: []int{}}},
-			Properties: map[string]string{}, Refs: map[string]iceRef{}, Schemas: []json.RawMessage{}, SnapshotLog: []iceLogged{}, MetaLog: []iceLogged{}}
+		t.meta = dsIceMeta{Format: 2, UUID: dsUUID("table", q.Series, src.Name, t.loc), Location: t.loc, Specs: []dsIceSpec{{Fields: []dsIceSpecField{}}}, LastPart: dsFirstPartID - 1, Sorts: []dsIceSort{{Fields: []int{}}},
+			Properties: map[string]string{}, Refs: map[string]dsIceRef{}, Schemas: []json.RawMessage{}, SnapshotLog: []dsIceLogged{}, MetaLog: []dsIceLogged{}}
 	} else if t.mark.Series != q.Series || t.mark.Member != src.Name {
 		return nil, fmt.Errorf("%w %s has the versions of member %s of %s, not of %s of %s", errDatasetTable, t.loc, t.mark.Member, t.mark.Series, src.Name, q.Series)
 	} else if len(t.declared) > 0 {
@@ -227275,18 +227275,18 @@ func (t *dsTable) open(ctx context.Context) (err error) {
 			return err
 		}
 	}
-	var names []iceMapping
+	var names []dsIceMapping
 	if json.Unmarshal([]byte(m.Properties[dsNameMapping]), &names) != nil {
 		return other("its names are not zeros3's")
 	}
 	t.cols.unmapped(names, "")
 	t.cols.last, t.was = max(t.cols.last, m.LastColumn), m.Updated
-	t.total = iceTotals(cur.Summary)
+	t.total = dsIceTotals(cur.Summary)
 	t.list, err = t.readList(cur.List)
 	return err
 }
 
-func iceTotals(l map[string]string) (x DatasetSum) {
+func dsIceTotals(l map[string]string) (x DatasetSum) {
 	n, _ := strconv.Atoi(l["total-data-files"])
 	x.Files = n
 	x.Bytes, _ = strconv.ParseInt(l["total-files-size"], 10, 64)
@@ -227311,7 +227311,7 @@ func (t *dsTable) below(prefix string, fn func(key string) error) error {
 	return t.s.nsFailed(v.err)
 }
 
-func (t *dsTable) readList(p string) ([]iceManifest, error) {
+func (t *dsTable) readList(p string) ([]dsIceManifest, error) {
 	name, err := t.name(p)
 	if err != nil {
 		return nil, err
@@ -227320,10 +227320,10 @@ func (t *dsTable) readList(p string) ([]iceManifest, error) {
 	if err != nil {
 		return nil, err
 	}
-	return iceReadList(b)
+	return dsIceReadList(b)
 }
 
-func (t *dsTable) manifest(m *iceManifest) ([]iceFile, error) {
+func (t *dsTable) manifest(m *dsIceManifest) ([]dsIceFile, error) {
 	if l, ok := t.loaded[m.path]; ok {
 		return l, nil
 	}
@@ -227338,7 +227338,7 @@ func (t *dsTable) manifest(m *iceManifest) ([]iceFile, error) {
 	if int64(len(b)) != m.size {
 		return nil, fmt.Errorf("%w has another manifest %s than its list says", errDatasetTable, name)
 	}
-	l, err := iceReadManifest(b, t.parts)
+	l, err := dsIceReadManifest(b, t.parts)
 	if err == nil {
 		t.loaded[m.path] = l
 	}
@@ -227419,7 +227419,7 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 				return nil, err
 			}
 			for k := range l {
-				if l[k].status == iceDeleted {
+				if l[k].status == dsIceDeleted {
 					continue
 				}
 				name, err := t.name(l[k].path)
@@ -227452,7 +227452,7 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 	t.mark.Generation, t.mark.Commitment = v.c.Generation, v.c.Commitment
 	if x.Schema = t.meta.Schema; len(names)+len(gone) == 0 && len(t.meta.Snapshots) > 0 {
 		x.Snapshot = t.meta.Current
-		t.meta.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{x.Snapshot, "tag"}
+		t.meta.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = dsIceRef{x.Snapshot, "tag"}
 		return x, nil
 	}
 
@@ -227463,7 +227463,7 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 	changed := map[string]bool{} // partitions
 
 	// Manifests that lost a file are written again: what stays is existing in them, what went deleted.
-	var next []iceManifest
+	var next []dsIceManifest
 	left := len(gone)
 	for i := range t.list {
 		old := t.list[i]
@@ -227478,10 +227478,10 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 		if err != nil {
 			return nil, err
 		}
-		var out []iceFile
+		var out []dsIceFile
 		hit := false
 		for _, f := range l {
-			if f.status == iceDeleted {
+			if f.status == dsIceDeleted {
 				continue
 			}
 			f.status = 0
@@ -227490,7 +227490,7 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 				return nil, err
 			}
 			if gone[name] {
-				f.status, f.snap, hit, left = iceDeleted, id, true, left-1
+				f.status, f.snap, hit, left = dsIceDeleted, id, true, left-1
 				x.Removed.Files, x.Removed.Bytes, x.Removed.Records = x.Removed.Files+1, x.Removed.Bytes+f.size, x.Removed.Records+f.records
 				changed[path.Dir(name)] = true
 			}
@@ -227507,10 +227507,10 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 	}
 	// New files, in the order of their partitions.
 	for from := 0; from < len(names); from += dsManifestFiles {
-		var out []iceFile
+		var out []dsIceFile
 		for i := from; i < min(len(names), from+dsManifestFiles); i++ {
 			f := l[i]
-			g := iceFile{status: 1, snap: id, seq: seq, fseq: seq, path: t.loc + "/" + names[i], records: f.pq.records, size: f.e.Size, rest: f.metrics(t.cols.root)}
+			g := dsIceFile{status: 1, snap: id, seq: seq, fseq: seq, path: t.loc + "/" + names[i], records: f.pq.records, size: f.e.Size, rest: f.metrics(t.cols.root)}
 			for k := range t.parts {
 				val, err := t.parts[k].value(f.part[k])
 				if err != nil {
@@ -227544,17 +227544,17 @@ func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSna
 	t.total.Bytes += x.Added.Bytes - x.Removed.Bytes
 	t.total.Records += x.Added.Records - x.Removed.Records
 	at := max(v.c.Created.UnixMilli(), m.Updated)
-	s := iceSnapshot{ID: id, Parent: m.Current, Seq: seq, Time: at, Schema: m.Schema, Summary: map[string]string{"operation": x.Operation,
+	s := dsIceSnapshot{ID: id, Parent: m.Current, Seq: seq, Time: at, Schema: m.Schema, Summary: map[string]string{"operation": x.Operation,
 		"added-data-files": fmt.Sprint(x.Added.Files), "added-records": fmt.Sprint(x.Added.Records), "added-files-size": fmt.Sprint(x.Added.Bytes),
 		"deleted-data-files": fmt.Sprint(x.Removed.Files), "deleted-records": fmt.Sprint(x.Removed.Records), "removed-files-size": fmt.Sprint(x.Removed.Bytes),
 		"changed-partition-count": fmt.Sprint(len(changed)), "total-data-files": fmt.Sprint(t.total.Files), "total-records": fmt.Sprint(t.total.Records), "total-files-size": fmt.Sprint(t.total.Bytes),
 		"total-delete-files": "0", "total-position-deletes": "0", "total-equality-deletes": "0", "zeros3.capture": v.name, "zeros3.commitment": v.c.Commitment}}
-	s.List = t.put("-l.avro", iceListFile(next, id, s.Parent, seq))
+	s.List = t.put("-l.avro", dsIceListFile(next, id, s.Parent, seq))
 	t.list = next
 	m.LastSeq, m.Updated, m.Current = seq, at, id
-	m.Snapshots, m.SnapshotLog = append(m.Snapshots, s), append(m.SnapshotLog, iceLogged{Time: at, ID: id})
-	m.Refs["main"] = iceRef{id, "branch"}
-	m.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{id, "tag"}
+	m.Snapshots, m.SnapshotLog = append(m.Snapshots, s), append(m.SnapshotLog, dsIceLogged{Time: at, ID: id})
+	m.Refs["main"] = dsIceRef{id, "branch"}
+	m.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = dsIceRef{id, "tag"}
 	x.Snapshot = id
 	return x, nil
 }
@@ -227640,7 +227640,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 	first := len(t.meta.Snapshots) == 0
 	if first && len(l) > 0 {
 		for _, p := range l[0].part {
-			t.parts = append(t.parts, icePart{p.name, t.declared[p.name]})
+			t.parts = append(t.parts, dsIcePart{p.name, t.declared[p.name]})
 			delete(t.declared, p.name)
 		}
 		for name := range t.declared {
@@ -227655,7 +227655,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 		if f.bad != "" {
 			return fail(dsErr("%s", f.bad))
 		}
-		if !slices.EqualFunc(f.part, t.parts, func(a dsPart, b icePart) bool { return a.name == b.Name }) {
+		if !slices.EqualFunc(f.part, t.parts, func(a dsPart, b dsIcePart) bool { return a.name == b.Name }) {
 			return fail(dsErr("its directories have other partition columns than the table: %s", dsPartNames(t.parts)))
 		}
 		if !t.schemas[f.pq.id] || f.pq.hasIDs() {
@@ -227705,7 +227705,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 		}
 		if first {
 			t.meta.LastPart = dsFirstPartID + i
-			t.meta.Specs[0].Fields = append(t.meta.Specs[0].Fields, iceSpecField{p.Name, "identity", f.id, dsFirstPartID + i})
+			t.meta.Specs[0].Fields = append(t.meta.Specs[0].Fields, dsIceSpecField{p.Name, "identity", f.id, dsFirstPartID + i})
 		}
 	}
 	if changed || first {
@@ -227721,7 +227721,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 
 func (p *pqFile) hasIDs() bool { with, _ := p.root.ids(); return with > 0 }
 
-func dsPartNames(l []icePart) string {
+func dsPartNames(l []dsIcePart) string {
 	var out []string
 	for _, p := range l {
 		out = append(out, p.Name)
@@ -227730,7 +227730,7 @@ func dsPartNames(l []icePart) string {
 }
 
 // agrees checks that a column of a file has the value of its directory in every row.
-func (f *dsFile) agrees(p *icePart, x dsPart, typ *dsType) error {
+func (f *dsFile) agrees(p *dsIcePart, x dsPart, typ *dsType) error {
 	want, err := p.value(x)
 	if err != nil || f.pq.records == 0 {
 		return err
@@ -227818,8 +227818,8 @@ func (f *dsFile) metrics(root *dsType) []byte {
 }
 
 // newManifest writes a manifest of the files.
-func (t *dsTable) newManifest(l []iceFile, id, seq int64) iceManifest {
-	m := iceManifest{seq: seq, minSeq: seq, snap: id, parts: make([]iceSummary, len(t.parts))}
+func (t *dsTable) newManifest(l []dsIceFile, id, seq int64) dsIceManifest {
+	m := dsIceManifest{seq: seq, minSeq: seq, snap: id, parts: make([]dsIceSummary, len(t.parts))}
 	lo, hi := make([]any, len(t.parts)), make([]any, len(t.parts))
 	var b []byte
 	for i := range l {
@@ -227827,7 +227827,7 @@ func (t *dsTable) newManifest(l []iceFile, id, seq int64) iceManifest {
 		b = f.append(b, t.parts)
 		m.files[f.status]++
 		m.records[f.status] += f.records
-		if f.status != iceDeleted {
+		if f.status != dsIceDeleted {
 			m.minSeq = min(m.minSeq, f.seq)
 		}
 		for k := range t.parts {
@@ -227848,7 +227848,7 @@ func (t *dsTable) newManifest(l []iceFile, id, seq int64) iceManifest {
 		m.parts[k].lo, m.parts[k].hi = t.parts[k].single(lo[k]), t.parts[k].single(hi[k])
 	}
 	spec, _ := json.Marshal(t.meta.Specs[0].Fields)
-	file := avroFile(iceManifestSchema(t.parts), map[string]string{"schema": string(t.meta.Schemas[t.meta.Schema]), "schema-id": fmt.Sprint(t.meta.Schema), "partition-spec": string(spec), "partition-spec-id": "0",
+	file := avroFile(dsIceManifestSchema(t.parts), map[string]string{"schema": string(t.meta.Schemas[t.meta.Schema]), "schema-id": fmt.Sprint(t.meta.Schema), "partition-spec": string(spec), "partition-spec-id": "0",
 		"format-version": "2", "content": "data"}, len(l), b)
 	m.path, m.size = t.put("-m.avro", file), int64(len(file))
 	t.loaded[m.path] = l
@@ -227856,8 +227856,8 @@ func (t *dsTable) newManifest(l []iceFile, id, seq int64) iceManifest {
 }
 
 // merge makes one manifest of the small ones once there are many, so that a table that grows a file at a time stays quick to plan.
-func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
-	var small, rest []iceManifest
+func (t *dsTable) merge(l []dsIceManifest, id, seq int64) ([]dsIceManifest, error) {
+	var small, rest []dsIceManifest
 	files := int64(0)
 	for _, m := range l {
 		if n := m.files[0] + m.files[1] + m.files[2]; files+n <= int64(dsManifestFiles) && n < int64(dsManifestFiles)/2 {
@@ -227869,7 +227869,7 @@ func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
 	if len(small) <= dsManifestMerge {
 		return l, nil
 	}
-	var all []iceFile
+	var all []dsIceFile
 	for i := range small {
 		fs, err := t.manifest(&small[i])
 		if err != nil {
@@ -227884,7 +227884,7 @@ func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
 		}
 		for _, f := range fs {
 			if f.snap != id { // of an earlier snapshot
-				if f.status == iceDeleted {
+				if f.status == dsIceDeleted {
 					continue
 				}
 				f.status = 0
@@ -227892,7 +227892,7 @@ func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
 			all = append(all, f)
 		}
 	}
-	slices.SortStableFunc(all, func(a, b iceFile) int { return strings.Compare(a.path, b.path) })
+	slices.SortStableFunc(all, func(a, b dsIceFile) int { return strings.Compare(a.path, b.path) })
 	return append(rest, t.newManifest(all, id, seq)), nil
 }
 
@@ -227906,7 +227906,7 @@ func (t *dsTable) expire(keep int) error {
 	old, rest := m.Snapshots[:n:n], slices.Clone(m.Snapshots[n:])
 	stay, lists := map[string]bool{}, map[string]bool{}
 	files := map[string]bool{} // that stay
-	visit := func(l []iceSnapshot, fn func(m *iceManifest) error) error {
+	visit := func(l []dsIceSnapshot, fn func(m *dsIceManifest) error) error {
 		for i := range l {
 			ms, err := t.readList(l[i].List)
 			if err != nil {
@@ -227920,13 +227920,13 @@ func (t *dsTable) expire(keep int) error {
 		}
 		return nil
 	}
-	each := func(m *iceManifest, fn func(name string)) error {
+	each := func(m *dsIceManifest, fn func(name string)) error {
 		l, err := t.manifest(m)
 		if err != nil {
 			return err
 		}
 		for k := range l {
-			if l[k].status == iceDeleted {
+			if l[k].status == dsIceDeleted {
 				continue
 			}
 			name, err := t.name(l[k].path)
@@ -227937,7 +227937,7 @@ func (t *dsTable) expire(keep int) error {
 		}
 		return nil
 	}
-	if err := visit(rest, func(m *iceManifest) error {
+	if err := visit(rest, func(m *dsIceManifest) error {
 		if stay[m.path] {
 			return nil
 		}
@@ -227950,7 +227950,7 @@ func (t *dsTable) expire(keep int) error {
 	for i := range rest {
 		lists[rest[i].List] = true
 	}
-	if err := visit(old, func(m *iceManifest) error {
+	if err := visit(old, func(m *dsIceManifest) error {
 		name, err := t.name(m.path)
 		if err != nil || stay[m.path] || gone[name] {
 			return err
@@ -227981,8 +227981,8 @@ func (t *dsTable) expire(keep int) error {
 	slices.Sort(t.dataGone)
 	m.Snapshots = rest
 	m.Snapshots[0].Parent = 0
-	m.SnapshotLog = slices.DeleteFunc(m.SnapshotLog, func(x iceLogged) bool { return m.at(x.ID) == nil })
-	maps.DeleteFunc(m.Refs, func(_ string, r iceRef) bool { return m.at(r.ID) == nil })
+	m.SnapshotLog = slices.DeleteFunc(m.SnapshotLog, func(x dsIceLogged) bool { return m.at(x.ID) == nil })
+	maps.DeleteFunc(m.Refs, func(_ string, r dsIceRef) bool { return m.at(r.ID) == nil })
 	return nil
 }
 
@@ -227990,14 +227990,14 @@ func (t *dsTable) expire(keep int) error {
 func (t *dsTable) commit(ctx context.Context, res *DatasetPublished) error {
 	m := &t.meta
 	mark, err1 := json.Marshal(&t.mark)
-	parts, err2 := json.Marshal(slices.Concat([]icePart{}, t.parts))
+	parts, err2 := json.Marshal(slices.Concat([]dsIcePart{}, t.parts))
 	names, err3 := json.Marshal(t.cols.mapping(t.cols.root, ""))
 	if err := cmp.Or(err1, err2, err3); err != nil {
 		return err
 	}
 	m.Properties[dsTableMark], m.Properties[dsPartMark], m.Properties[dsNameMapping] = string(mark), string(parts), string(names)
 	if t.version > 0 {
-		m.MetaLog = append(m.MetaLog, iceLogged{Time: t.was, File: t.loc + "/" + dsMetaName(t.version)})
+		m.MetaLog = append(m.MetaLog, dsIceLogged{Time: t.was, File: t.loc + "/" + dsMetaName(t.version)})
 	}
 	for len(m.MetaLog) > dsLogMax {
 		name, err := t.name(m.MetaLog[0].File)

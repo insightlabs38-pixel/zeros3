@@ -1382,7 +1382,7 @@ func TestDF214Written(t *testing.T) {
 	}
 }
 
-func (c *iceColumns) refuses(f dsField) bool {
+func (c *dsIceColumns) refuses(f dsField) bool {
 	_, err := c.add(&dsType{name: "struct", sub: []dsField{f}})
 	return err != nil
 }
@@ -1474,9 +1474,9 @@ func TestDF214Schemas(t *testing.T) {
 	// Columns without a type have an ID and a name, and keep it when they get one.
 	add(in(leaf("t", "null"), dsField{name: "n", id: -1, typ: in(leaf("x", "null"))}, dsField{name: "w", id: -1, typ: in(leaf("x", "null"), leaf("y.z", "int"))}, list("e", leaf("", "null"))), true)
 	add(in(leaf("t", "null"), leaf("a", "null")), false)
-	want := []iceMapping{{13, []string{"e"}, nil}, {9, []string{"n"}, nil}, {8, []string{"t"}, nil}}
-	names := func(c *iceColumns) string { b, _ := json.Marshal(c.mapping(c.root, "")); return string(b) }
-	if m := c.mapping(c.root, ""); fmt.Sprint(m[len(m)-3:]) != fmt.Sprint(want) || fmt.Sprint(m[4]) != fmt.Sprint(iceMapping{10, []string{"w"}, []iceMapping{{12, []string{"y.z"}, nil}, {11, []string{"x"}, nil}}}) {
+	want := []dsIceMapping{{13, []string{"e"}, nil}, {9, []string{"n"}, nil}, {8, []string{"t"}, nil}}
+	names := func(c *dsIceColumns) string { b, _ := json.Marshal(c.mapping(c.root, "")); return string(b) }
+	if m := c.mapping(c.root, ""); fmt.Sprint(m[len(m)-3:]) != fmt.Sprint(want) || fmt.Sprint(m[4]) != fmt.Sprint(dsIceMapping{10, []string{"w"}, []dsIceMapping{{12, []string{"y.z"}, nil}, {11, []string{"x"}, nil}}}) {
 		t.Fatal(names(c), c.untyped)
 	}
 	raw, err = c.schema(3)
@@ -1488,7 +1488,7 @@ func TestDF214Schemas(t *testing.T) {
 	if names(d) != names(c) || d.last != 13 {
 		t.Fatal(names(d), names(c))
 	}
-	for _, c := range []*iceColumns{c, d} {
+	for _, c := range []*dsIceColumns{c, d} {
 		if more, err := c.add(in(leaf("t", "string"), dsField{name: "n", id: -1, typ: in(leaf("x", "int"))}, list("e", leaf("", "date")))); err != nil || !more || len(c.untyped) != 1 {
 			t.Fatal(more, err, c.untyped)
 		}
@@ -1606,25 +1606,25 @@ func FuzzDF214Footer(f *testing.F) {
 }
 
 func FuzzDF214Manifest(f *testing.F) {
-	parts := []icePart{{"p", "string"}, {"q", "int"}}
-	l := []iceFile{{1, 5, 1, 1, "s3://a/b", []any{"x", int64(4)}, 5, 6, []byte{0, 0, 0, 0, 0}}, {2, 5, 1, 1, "s3://a/c", []any{nil, nil}, 5, 6, []byte{2, 2, 4, 6, 0, 0, 0, 0, 0}}}
+	parts := []dsIcePart{{"p", "string"}, {"q", "int"}}
+	l := []dsIceFile{{1, 5, 1, 1, "s3://a/b", []any{"x", int64(4)}, 5, 6, []byte{0, 0, 0, 0, 0}}, {2, 5, 1, 1, "s3://a/c", []any{nil, nil}, 5, 6, []byte{2, 2, 4, 6, 0, 0, 0, 0, 0}}}
 	var b []byte
 	for i := range l {
 		b = l[i].append(b, parts)
 	}
-	m := avroFile(iceManifestSchema(parts), map[string]string{"a": "b"}, 2, b)
+	m := avroFile(dsIceManifestSchema(parts), map[string]string{"a": "b"}, 2, b)
 	f.Add(m)
-	f.Add(iceListFile([]iceManifest{{path: "s3://a/m", size: 5, parts: []iceSummary{{true, nil, nil}, {false, []byte("a"), []byte("b")}}}}, 1, 0, 1))
-	got, err := iceReadManifest(m, parts)
+	f.Add(dsIceListFile([]dsIceManifest{{path: "s3://a/m", size: 5, parts: []dsIceSummary{{true, nil, nil}, {false, []byte("a"), []byte("b")}}}}, 1, 0, 1))
+	got, err := dsIceReadManifest(m, parts)
 	if err != nil || fmt.Sprint(got) != fmt.Sprint(l) {
 		f.Fatalf("%v, %v", got, err)
 	}
 	f.Fuzz(func(t *testing.T, b []byte) {
-		if l, err := iceReadManifest(b, parts); err == nil {
+		if l, err := dsIceReadManifest(b, parts); err == nil {
 			for i := range l {
 				l[i].append(nil, parts)
 			}
 		}
-		iceReadList(b)
+		dsIceReadList(b)
 	})
 }
