@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -246938,6 +246938,12 @@
+ 	if !before.Mode().IsRegular() {
+ 		return fmt.Errorf("%w: %s is no file any more", errTreeHostChanged, w.host)
+ 	}
++	// The directory walk already assigned inode/link topology and attributes
++	// from w.fi. Equal size and mtime cannot prove that an atomic replacement
++	// between Lstat and open is that file. Retry before reading any bytes.
++	if !os.SameFile(before, w.fi) {
++		return fmt.Errorf("%w: %s was replaced before it was opened", errTreeHostChanged, w.host)
++	}
+ 	w.size = before.Size()
+ 	if w.size <= ftInlineMax {
+ 		b := make([]byte, w.size)
