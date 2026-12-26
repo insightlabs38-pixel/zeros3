@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNativeVerifiedVolumeDiff1790
+    regression_test.go:218: verifiedDiff1790 2->3 mapBytes=4096 data=[] alloc=[] changedBytes=0 candidateRead=8192 fullRead=33554432
+    regression_test.go:218: verifiedDiff1790 3->4 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:218: verifiedDiff1790 4->3 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:218: verifiedDiff1790 2->4 mapBytes=1056785 data=[{2101248 4096} {16777216 1048593}] alloc=[{12582912 4096} {16777216 1048593}] changedBytes=1048594 candidateRead=16384 fullRead=33554432
+    regression_test.go:218: verifiedDiff1790 2->2 mapBytes=0 data=[] alloc=[] changedBytes=0 candidateRead=0 fullRead=33554432
+--- PASS: TestBacklogNativeVerifiedVolumeDiff1790 (0.13s)
+=== RUN   TestBacklogNativeVerifiedVolumeCLI1799
+    regression_test.go:303: native verified 2048 fragmented ranges across mapping pages; exact summary and bounded list, note-only state, stopped-store CLI and deep
+--- PASS: TestBacklogNativeVerifiedVolumeCLI1799 (0.08s)
+=== RUN   TestBacklogNativeVerifiedMappingReuse1814
+=== RUN   TestBacklogNativeVerifiedMappingReuse1814/4096
+    regression_test.go:367: n=4096 reverse=false stock=true trial=0 ns=4561320 alloc=3341576 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=false stock=false trial=0 ns=6063529 alloc=3461568 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=false stock=false trial=1 ns=3400847 alloc=3037392 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=false stock=true trial=1 ns=4645537 alloc=3058320 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=true stock=true trial=0 ns=3174946 alloc=3057984 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=true stock=false trial=0 ns=3486457 alloc=3037728 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=true stock=false trial=1 ns=3908423 alloc=3037728 count=4096 reads=131072
+    regression_test.go:367: n=4096 reverse=true stock=true trial=1 ns=3695933 alloc=3058320 count=4096 reads=131072
+=== RUN   TestBacklogNativeVerifiedMappingReuse1814/16384
+    regression_test.go:367: n=16384 reverse=false stock=true trial=0 ns=35362304 alloc=38282528 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=false stock=false trial=0 ns=148605126 alloc=38734864 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=false stock=false trial=1 ns=1070260774 alloc=38151616 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=false stock=true trial=1 ns=91777854 alloc=38505584 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=true stock=true trial=0 ns=43111108 alloc=38505624 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=true stock=false trial=0 ns=45207570 alloc=38151264 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=true stock=false trial=1 ns=22546121 alloc=37880960 count=16384 reads=524288
+    regression_test.go:367: n=16384 reverse=true stock=true trial=1 ns=28231073 alloc=38505904 count=16384 reads=524288
+=== RUN   TestBacklogNativeVerifiedMappingReuse1814/65536
+    regression_test.go:367: n=65536 reverse=false stock=true trial=0 ns=172006583 alloc=193031304 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=false stock=false trial=0 ns=128978530 alloc=193922144 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=false stock=false trial=1 ns=145960261 alloc=192543384 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=false stock=true trial=1 ns=158500468 alloc=191793576 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=true stock=true trial=0 ns=138466437 alloc=193421384 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=true stock=false trial=0 ns=125619757 alloc=191457280 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=true stock=false trial=1 ns=142603691 alloc=192268320 count=65536 reads=2097152
+    regression_test.go:367: n=65536 reverse=true stock=true trial=1 ns=143844711 alloc=191792680 count=65536 reads=2097152
+--- PASS: TestBacklogNativeVerifiedMappingReuse1814 (3.12s)
+    --- PASS: TestBacklogNativeVerifiedMappingReuse1814/4096 (0.05s)
+    --- PASS: TestBacklogNativeVerifiedMappingReuse1814/16384 (1.71s)
+    --- PASS: TestBacklogNativeVerifiedMappingReuse1814/65536 (1.35s)
+PASS

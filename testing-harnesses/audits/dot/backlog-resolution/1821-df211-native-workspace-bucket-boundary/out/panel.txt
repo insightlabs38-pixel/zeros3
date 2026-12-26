@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1821
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1821/false
+    ref_1821_test.go:60: stock tree-only workspace deletion bucket=true
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1821/true
+    ref_1821_test.go:56: stock object workspace reused nonempty preexisting bucket outside its member prefix
+--- PASS: TestBacklogNativeWorkspaceBucketBoundary1821 (0.01s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1821/false (0.00s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1821/true (0.00s)
+PASS

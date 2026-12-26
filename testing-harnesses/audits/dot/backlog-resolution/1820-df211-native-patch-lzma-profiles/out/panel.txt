@@ -1,0 +1,55 @@
+=== RUN   TestBacklogNativePatchLZMAProfiles1820
+=== RUN   TestBacklogNativePatchLZMAProfiles1820/engine207-211
+    ref_1820_test.go:41: input from sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3 bytes=9255030
+    ref_1820_test.go:41: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    ref_1820_test.go:82: raw native plan ns=99738402 size=198898 windows=5 literal=169038 read=9999903
+    ref_1820_test.go:129: depth=16 nice=48 trial=0 ns=52596241 total_bytes=82841 tried=[169000 15715 13788] selected=[169000 15715 13663]
+    ref_1820_test.go:129: depth=4 nice=24 trial=0 ns=47890263 total_bytes=84390 tried=[169000 15715 13788] selected=[169000 15715 13663]
+    ref_1820_test.go:129: depth=8 nice=32 trial=0 ns=50896111 total_bytes=83494 tried=[169000 15715 13788] selected=[169000 15715 13663]
+    ref_1820_test.go:129: depth=0 nice=0 trial=0 ns=117437 total_bytes=198898 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=4 nice=24 trial=1 ns=45441003 total_bytes=84390 tried=[169000 15715 13788] selected=[169000 15715 13663]
+    ref_1820_test.go:129: depth=8 nice=32 trial=1 ns=46606955 total_bytes=83494 tried=[169000 15715 13788] selected=[169000 15715 13663]
+    ref_1820_test.go:129: depth=0 nice=0 trial=1 ns=59831 total_bytes=198898 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=16 nice=48 trial=1 ns=52500636 total_bytes=82841 tried=[169000 15715 13788] selected=[169000 15715 13663]
+=== RUN   TestBacklogNativePatchLZMAProfiles1820/engine203-211
+    ref_1820_test.go:41: input from sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124 bytes=9019250
+    ref_1820_test.go:41: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    ref_1820_test.go:82: raw native plan ns=96007177 size=356307 windows=3 literal=300117 read=13007095
+    ref_1820_test.go:129: depth=16 nice=48 trial=0 ns=85527649 total_bytes=148414 tried=[300123 29545 26352] selected=[300123 29545 26352]
+    ref_1820_test.go:129: depth=4 nice=24 trial=0 ns=83054048 total_bytes=151164 tried=[300123 29545 26352] selected=[300123 29545 26352]
+    ref_1820_test.go:129: depth=8 nice=32 trial=0 ns=82802664 total_bytes=149462 tried=[300123 29545 26352] selected=[300123 29545 26352]
+    ref_1820_test.go:129: depth=0 nice=0 trial=0 ns=115905 total_bytes=356307 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=4 nice=24 trial=1 ns=74807918 total_bytes=151164 tried=[300123 29545 26352] selected=[300123 29545 26352]
+    ref_1820_test.go:129: depth=8 nice=32 trial=1 ns=185478342 total_bytes=149462 tried=[300123 29545 26352] selected=[300123 29545 26352]
+    ref_1820_test.go:129: depth=0 nice=0 trial=1 ns=426344 total_bytes=356307 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=16 nice=48 trial=1 ns=96522840 total_bytes=148414 tried=[300123 29545 26352] selected=[300123 29545 26352]
+=== RUN   TestBacklogNativePatchLZMAProfiles1820/curl-gzip
+    ref_1820_test.go:41: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    ref_1820_test.go:41: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    ref_1820_test.go:82: raw native plan ns=158133545 size=4505292 windows=2 literal=4500063 read=8999304
+    ref_1820_test.go:129: depth=16 nice=48 trial=0 ns=16776526 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+    ref_1820_test.go:129: depth=4 nice=24 trial=0 ns=18477571 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+    ref_1820_test.go:129: depth=8 nice=32 trial=0 ns=17632599 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+    ref_1820_test.go:129: depth=0 nice=0 trial=0 ns=1988363 total_bytes=4505292 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=4 nice=24 trial=1 ns=21043010 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+    ref_1820_test.go:129: depth=8 nice=32 trial=1 ns=17674356 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+    ref_1820_test.go:129: depth=0 nice=0 trial=1 ns=2530847 total_bytes=4505292 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=16 nice=48 trial=1 ns=31072631 total_bytes=4504593 tried=[0 3609 1304] selected=[0 3479 1304]
+=== RUN   TestBacklogNativePatchLZMAProfiles1820/curl-tar
+    ref_1820_test.go:41: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    ref_1820_test.go:41: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    ref_1820_test.go:82: raw native plan ns=545415732 size=1352961 windows=7 literal=1029535 read=69767008
+    ref_1820_test.go:129: depth=16 nice=48 trial=0 ns=870209607 total_bytes=502186 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+    ref_1820_test.go:129: depth=4 nice=24 trial=0 ns=372159879 total_bytes=506796 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+    ref_1820_test.go:129: depth=8 nice=32 trial=0 ns=362461565 total_bytes=503899 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+    ref_1820_test.go:129: depth=0 nice=0 trial=0 ns=451662 total_bytes=1352961 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=4 nice=24 trial=1 ns=303383399 total_bytes=506796 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+    ref_1820_test.go:129: depth=8 nice=32 trial=1 ns=697389020 total_bytes=503899 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+    ref_1820_test.go:129: depth=0 nice=0 trial=1 ns=585835 total_bytes=1352961 tried=[0 0 0] selected=[0 0 0]
+    ref_1820_test.go:129: depth=16 nice=48 trial=1 ns=395664341 total_bytes=502186 tried=[1029680 193174 129690] selected=[1029680 193174 129690]
+--- PASS: TestBacklogNativePatchLZMAProfiles1820 (8.03s)
+    --- PASS: TestBacklogNativePatchLZMAProfiles1820/engine207-211 (0.74s)
+    --- PASS: TestBacklogNativePatchLZMAProfiles1820/engine203-211 (1.73s)
+    --- PASS: TestBacklogNativePatchLZMAProfiles1820/curl-gzip (0.45s)
+    --- PASS: TestBacklogNativePatchLZMAProfiles1820/curl-tar (5.11s)
+PASS

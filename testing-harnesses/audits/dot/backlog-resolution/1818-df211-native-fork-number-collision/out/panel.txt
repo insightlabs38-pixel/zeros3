@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeForkNumberCollision1818
+    ref_1818_test.go:66: stock collision plan status=conflicts conflicts=1
+    ref_1818_test.go:70: no successful native merge &{conflicts 01a2b330-7833-79e5-b175-dd8952320be5@1 01a2b330-7834-7174-97e5-2c1391814e0f@2 01a2b330-7834-72d0-8070-389457854243@2 <nil> [{left [] rename [] <nil> 0x1fce8d236a50 0x1fce8d236af0}] 0 0 {"bytes":4096,"commitment":"8d4958ad35f4fcf2ac6a7e46cec0ef9a94331ea46f6fb475ebd6dea626b4233c","created_at":"2026-12-26T16:30:27.892274755Z","directories":1,"files":1,"generation":2,"origin_commitment":"1108bd67ad49c4472f38b25f025b4730159112cb72818d0b2ea883671979f91e","origin_generation":1,"origin_tree":"01a2b330-7833-79e5-b175-dd8952320be5","overlay_runs":1,"parent_commitment":"b499f118351fbe647b8fc18f893320fb8d63d8b74059b905619c627e92d47530","parent_generation":1,"symlinks":0,"tree":"01a2b330-7834-7174-97e5-2c1391814e0f"} 0x1fce8d2c0600}
+--- FAIL: TestBacklogNativeForkNumberCollision1818 (0.01s)
+FAIL

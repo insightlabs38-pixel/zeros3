@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "57259ef5557c1c52cd4d8875da4293600f65f1e7e4b30a2811db8c2c859d61ca"
++const rgProducerSource = "ae8d2e5c0d12f598250ece6ef326941eb4504401ea62dd5c120c36a75f51b9d7"
+ 
+ // END rgProducerSource
+ 
+@@ -222678,11 +222678,24 @@
+ 	if a.root.commit == b.root.commit {
+ 		return out, 0, nil
+ 	}
+-	geo, end := b.root.geo, max(a.root.Size, b.root.Size)
++	geo := b.root.geo
+ 	if a.root.geo != geo { // volumes keep their geometry
+ 		return nil, 0, errVolumeConflict
+ 	}
+ 
++	cand, err := s.volumeChangeCandidates(a, b)
++	if err != nil {
++		return nil, 0, err
++	}
++	return s.volumeChangePage(a, b, cand, off, limit)
++}
++
++// volumeChangeCandidates derives the immutable conservative ranges once.
++func (s *Store) volumeChangeCandidates(a, b *VolumeReader) ([]VolumeRange, error) {
++	if a.root.commit == b.root.commit {
++		return nil, nil
++	}
++	geo := b.root.geo
+ 	// Candidates: block ranges below nodes that differ, and the rows of runs that the generations do not share.
+ 	var cand []VolumeRange
+ 	add := func(b0, n uint64) {
+@@ -222734,7 +222747,7 @@
+ 		return nil
+ 	}
+ 	if err := walk(a.root.tree, b.root.tree, 0); err != nil {
+-		return nil, 0, err
++		return nil, err
+ 	}
+ 	same := 0
+ 	for same < min(len(a.root.runs), len(b.root.runs)) && a.root.runs[same] == b.root.runs[same] {
+@@ -222749,6 +222762,15 @@
+ 	}
+ 	cand = imgUnion(cand, nil)
+ 
++	return cand, nil
++}
++
++// volumeChangePage visits a pinned pair using a previously derived candidate
++// union. The public pagination path still opens and checks each request.
++func (s *Store) volumeChangePage(a, b *VolumeReader, cand []VolumeRange, off int64, limit int) (out []VolumeRange, next int64, err error) {
++	out = []VolumeRange{}
++	geo, end := b.root.geo, max(a.root.Size, b.root.Size)
++
+ 	emit := func(b0, b1 uint64) {
+ 		if lo, hi := max(int64(b0)<<geo.blockLog, off), min(int64(b1)<<geo.blockLog, end); lo < hi {
+ 			out = imgAddRange(out, lo, hi-lo)
+@@ -222911,10 +222933,14 @@
+ 		res.ReadDataBytes += int64(n)
+ 		return nil
+ 	}
++	cand, e := s.volumeChangeCandidates(a, b)
++	if e != nil {
++		return res, e
++	}
+ 	var cursor int64
+ 	last := int64(-1)
+ 	for {
+-		page, next, e := s.VolumeChanges(vol, a.root.Gen, b.root.Gen, cursor, 1024)
++		page, next, e := s.volumeChangePage(a, b, cand, cursor, 1024)
+ 		if e != nil {
+ 			return res, e
+ 		}
