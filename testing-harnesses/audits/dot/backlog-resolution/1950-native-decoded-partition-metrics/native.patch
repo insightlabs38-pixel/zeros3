@@ -1,0 +1,216 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -281972,6 +281972,9 @@
+ 	adds := make([]tableFile, 0, len(src))
+ 	for i := range src {
+ 		f := tableFile{status: tableAdded, format: "PARQUET"}
++		if err := e.decodePartitionSources(src[i], matches[i], spec); err != nil {
++			return where(i, err)
++		}
+ 		exact := matches[i].fill(&f)
+ 		if f.part, err = e.partition(spec, types, matches[i], exact, src[i].add); err != nil {
+ 			return where(i, err)
+@@ -282091,6 +282094,172 @@
+ 		return fmt.Sprintf("%x", h[:16])
+ 	}
+ 	return b.String()
++}
++
++func tableDecodedBounds(meta *pqMeta, p *pqInfo, idx int, open func(off, n int64) io.ReadCloser) (pqStats, bool, error) {
++	leaf := meta.selLeaves()[idx]
++	c := p.leaves[idx]
++	t := c.typ
++	var out pqStats
++	if !leaf.flat || t == nil || !(t.integral() || t.kind == "boolean" || t.kind == "string" || t.kind == "binary") {
++		return out, false, nil
++	}
++	valid := true
++	for _, g := range meta.groups {
++		q := g.cols[idx]
++		out.size += q.size
++		out.values += q.values
++		rd := open(q.off, q.size)
++		f, e := pqChunkFacts(bufio.NewReaderSize(rd, 64<<10), q.size, q.codec, q.values, &leaf.t, false)
++		closeErr := rd.Close()
++		if e == nil {
++			e = closeErr
++		}
++		if e != nil || f.class == 0 || f.n != q.values || f.nulls < 0 || f.nulls > f.n {
++			return out, false, e
++		}
++		out.nulls += f.nulls
++		if f.n == f.nulls {
++			continue
++		}
++		var lo, hi []byte
++		if f.class == 'i' && len(f.iv) > 0 && (t.integral() || t.kind == "boolean") {
++			from := func(k uint64) []byte {
++				v := int64(k ^ 1<<63)
++				switch leaf.t.phys {
++				case repPQTBoolean:
++					if v == 0 || v == 1 {
++						return []byte{byte(v)}
++					}
++				case repPQTInt32:
++					return binary.LittleEndian.AppendUint32(nil, uint32(int32(v)))
++				case repPQTInt64:
++					return binary.LittleEndian.AppendUint64(nil, uint64(v))
++				}
++				return nil
++			}
++			lo, hi = c.bound(from(f.iv[0].lo)), c.bound(from(f.iv[len(f.iv)-1].hi))
++		} else if f.class == 'b' && (t.kind == "string" || t.kind == "binary") && f.lo != nil && !f.cut && !f.open && (f.one || len(f.lo) < selBoundMax) {
++			lo, hi = bytes.Clone(f.lo), bytes.Clone(f.hi)
++			if lo == nil {
++				lo = []byte{}
++			}
++			if hi == nil {
++				hi = []byte{}
++			}
++		}
++		if lo == nil || hi == nil || t.compare(lo, hi) > 0 {
++			valid = false
++			continue
++		}
++		if out.lo == nil || t.compare(lo, out.lo) < 0 {
++			out.lo = lo
++		}
++		if out.hi == nil || t.compare(hi, out.hi) > 0 {
++			out.hi = hi
++		}
++	}
++	if !valid {
++		out.lo, out.hi = nil, nil
++	}
++	return out, valid, nil
++}
++
++// Only a missing partition proof needs to decode pages on the table path.
++// For deep verification, check synthesized/claimed partition statistics only
++// when the manifest actually contains metrics that the footer lacks.
++func tableMissingPartitionLeaves(mt *tableMatch, spec *iceSpec, claimed *tableFile) []int {
++	wanted := map[int]bool{}
++	for _, f := range spec.Fields {
++		if f.Transform != "void" {
++			wanted[f.Source] = true
++		}
++	}
++	var leaves []int
++	for c, id := range mt.field {
++		if !wanted[id] || mt.repeated[c] || c.leaf < 0 || c.leaf >= len(mt.file.stats) {
++			continue
++		}
++		s := mt.file.stats[c.leaf]
++		if s.nulls >= 0 && (s.nulls == s.values || s.lo != nil && s.hi != nil) {
++			continue
++		}
++		if claimed != nil {
++			_, nulls := iceCountOf(claimed.nulls, id)
++			if !nulls && iceBoundOf(claimed.lower, id) == nil && iceBoundOf(claimed.upper, id) == nil {
++				continue
++			}
++		}
++		leaves = append(leaves, c.leaf)
++	}
++	slices.Sort(leaves)
++	return slices.Compact(leaves)
++}
++func tableFillDecodedPartitionStats(p *pqInfo, leaves []int, read func(off, n int64) ([]byte, error), open func(off, n int64) io.ReadCloser) error {
++	if len(leaves) == 0 {
++		return nil
++	}
++	meta, e := pqReadMeta(p.size, read, 0)
++	if e != nil {
++		return e
++	}
++	if e = meta.check(); e != nil {
++		return e
++	}
++	if len(meta.selLeaves()) != len(p.leaves) {
++		return tableErr("decoded partition schema changed")
++	}
++	for _, i := range leaves {
++		x, yes, e := tableDecodedBounds(meta, p, i, open)
++		if e != nil {
++			if errors.Is(e, errFacts) || errors.Is(e, repPQErrUnsupported) {
++				continue
++			}
++			return e
++		}
++		if !yes {
++			continue
++		}
++		old := p.stats[i]
++		if old.values != x.values || old.nulls >= 0 && old.nulls != x.nulls {
++			return tableErr("decoded partition values contradict footer")
++		}
++		t := p.leaves[i].typ
++		if old.lo != nil && x.lo != nil && t.compare(old.lo, x.lo) > 0 || old.hi != nil && x.hi != nil && t.compare(old.hi, x.hi) < 0 {
++			return tableErr("decoded partition bounds contradict footer")
++		}
++		x.size = old.size
++		p.stats[i] = x
++	}
++	return nil
++}
++func (e *tableEdit) decodePartitionSources(src tableSource, mt *tableMatch, spec *iceSpec) error {
++	// Explicit partition trust is an operational tradeoff. Keep it cheap;
++	// this path fills proof only for normal untrusted additions.
++	if src.add.Trust || src.add.part != nil {
++		return nil
++	}
++	leaves := tableMissingPartitionLeaves(mt, spec, nil)
++	if len(leaves) == 0 {
++		return nil
++	}
++	held := e.v.s.rootSources()
++	defer held.held.close()
++	in, _, err := held.held.open(&src.from)
++	if err != nil {
++		return err
++	}
++	if in.size != mt.file.size {
++		return tableErr("partition source size changed")
++	}
++	read := func(off, n int64) ([]byte, error) {
++		b := make([]byte, n)
++		r := in.open(off, n)
++		defer r.Close()
++		_, e := io.ReadFull(r, b)
++		return b, e
++	}
++	return tableFillDecodedPartitionStats(mt.file, leaves, read, in.open)
+ }
+ 
+ // partition finds the one value of each field that all rows of the file have. A file that does not prove it is refused, unless its sender answers for it.
+@@ -283757,13 +283926,14 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	p, err := pqRead(h.Info.Size, func(off, n int64) ([]byte, error) {
++	read := func(off, n int64) ([]byte, error) {
+ 		b := make([]byte, n)
+ 		if k, err := h.ReadAt(b, off); k < len(b) {
+ 			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+ 		}
+ 		return b, nil
+-	})
++	}
++	p, err := pqRead(h.Info.Size, read)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -283773,6 +283943,13 @@
+ 	mt, _, err := v.meta.match(p, v.meta.schema(v.meta.CurrentSchema))
+ 	if err != nil {
+ 		return nil // a later schema may refuse it as a new file
++	}
++	leaves := tableMissingPartitionLeaves(mt, spec, f)
++	if len(leaves) > 0 {
++		in := h.composeInput()
++		if err := tableFillDecodedPartitionStats(p, leaves, read, in.open); err != nil {
++			return err
++		}
+ 	}
+ 	var x tableFile
+ 	exact := mt.fill(&x)
