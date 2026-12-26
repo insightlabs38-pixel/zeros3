@@ -169,7 +169,7 @@ func df211Apply(s *Store, to, of string, take ...string) (*CaptureApplied, error
 func df211Export(t *testing.T, s *Store, series string, gen, since uint64, full bool) (string, ChangesStats) {
 	t.Helper()
 	var b bytes.Buffer
-	st := must2(s.ExportChanges(series, gen, since, full, archGzip, 2, &b, nil))
+	st := must2(s.ExportChanges(series, gen, since, full, []uint8{archGzip, archLZMA}[gen%2], 2, &b, nil))
 	name := filepath.Join(t.TempDir(), "changes.tar")
 	mustOK(t, os.WriteFile(name, b.Bytes(), 0o600))
 	if x := must2(inspectChanges(name)); x.ID != st.ID || x.Chunks != st.Chunks || x.Content != st.Content || x.Metadata != st.Metadata || x.FileBytes != st.FileBytes || x.FileBytes != int64(b.Len()) {
@@ -179,7 +179,7 @@ func df211Export(t *testing.T, s *Store, series string, gen, since uint64, full 
 }
 
 func df211Import(s *Store, name string) (ChangesImported, error) {
-	return importChanges(rootTransferConfig{Dest: s.viewClient(), Workers: 2}, name)
+	return importChanges(rootTransferConfig{Dest: s.viewClient(), Workers: 2, WireMbit: 100}, name)
 }
 
 func df211Send(t *testing.T, from, to *Store, series string, gen uint64) {

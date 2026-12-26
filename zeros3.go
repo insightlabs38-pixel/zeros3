@@ -104829,10 +104829,11 @@ const ( // codecs in the index
 	archRaw = iota
 	archGzip
 	archLZMA
-	archDiscard = 0xff // a plan that is only compared: nothing is coded or kept
+	archLZRCBase        // only of changes (section 16zj3): an LZRC stream after a dictionary out of the base
+	archDiscard  = 0xff // a plan that is only compared: nothing is coded or kept
 )
 
-var archiveExt = [...]string{".bin", ".gz", ".lzma"}
+var archiveExt = [...]string{".bin", ".gz", ".lzma", ".based"}
 
 func archErr(format string, a ...any) error { return bundleErr("archive: "+format, a...) }
 
@@ -106322,6 +106323,8 @@ type archiveFile struct {
 	byDig   []uint32 // the records this file holds, by digest
 	content int      // records before the metadata
 
+	dict func(block int) ([]byte, error) // of changes: the dictionary of a block with codec archLZRCBase
+
 	mu    sync.Mutex
 	cache []*archiveDecoded // newest last
 	text  []*archiveText
@@ -106369,11 +106372,21 @@ func (a *archiveFile) member(r *archiveRow) ([]byte, error) {
 // decode returns a block's bytes and where each of its records starts. The records' own digests are not checked.
 func (a *archiveFile) decode(block int) ([]byte, []uint32, error) {
 	r := &a.blocks[block]
+	if r.codec == archLZRCBase && a.dict == nil {
+		return nil, nil, archErr("%s: a block is coded against the base", a.name)
+	}
 	p, err := a.member(r)
 	if err != nil {
 		return nil, nil, err
 	}
-	data, err := decodeArchiveBlock(r, p)
+	var data []byte
+	if r.codec == archLZRCBase {
+		if data, err = a.dict(block); err == nil {
+			data, err = decodeBased(r, p, data)
+		}
+	} else {
+		data, err = decodeArchiveBlock(r, p)
+	}
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", a.name, err)
 	}
@@ -106606,7 +106619,7 @@ func archiveIndex(f io.ReaderAt, size int64, name string) (a *archiveFile, err e
 	at := int64(0) // members lie one after the other
 	for ; len(index) > 0; index = index[archiveRowSize:] {
 		r := parseArchiveRow(index)
-		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
+		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZRCBase || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
 			return bad("bad index")
 		}
 		if r.typ == 0 || r.typ > archMemberBlock || (r.typ == archMemberHeader || r.typ == archMemberRecords) && (r.codec != archRaw || r.raw != r.stored) {
@@ -106674,6 +106687,9 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 	}
 	if next != h.Records || total != h.Bytes {
 		return bad("records are missing")
+	}
+	if !slices.Contains(h.Features, changesFeature) && slices.ContainsFunc(a.rows, func(r archiveRow) bool { return r.codec > archLZMA }) {
+		return bad("bad index")
 	}
 	a.content = int(h.Records)
 	a.byDig = make([]uint32, h.Records)
@@ -232821,6 +232837,8 @@ const (
 	changesFormat   = "zeros3-changes"
 	changesVersion  = 1
 	changesRootsMax = 8 << 20 // bytes of older generations' roots in a file
+	changesDictMax  = 8 << 20 // bytes of the base that a block is coded after
+	changesDictMore = 2 << 20 // of these, from beside the places that the block has
 
 	hookWorkspaceForked  = "workspace-snapshots-stored" // no name is there yet
 	hookWorkspaceApplied = "workspace-merged"           // decided what to do, nothing done
@@ -233624,23 +233642,30 @@ type changesDoc struct {
 	Needs     []changesNeed     `json:"needs"`
 	Snapshots []changesSnapshot `json:"snapshots"`
 	Changes   *CaptureDiff      `json:"changes,omitempty"`
+	Dicts     []changesDict     `json:"dicts,omitempty"`
+}
+
+// changesDict lists the base's chunks that, one after the other, are the dictionary of a block with codec 3.
+type changesDict struct {
+	Block  int                   `json:"block"`
+	Chunks []syncChunkDescriptor `json:"chunks"`
 }
 
 // ChangesStats describes a file of changes.
 type ChangesStats struct {
-	File       string        `json:"file,omitempty"`
-	ID         string        `json:"archive,omitempty"`
-	Name       string        `json:"name"`
-	Capture    string        `json:"capture"`
-	Base       string        `json:"base,omitempty"`
-	Needs      []changesNeed `json:"needs"`
-	Chunks     int           `json:"chunks"` // of content
-	Content    int64         `json:"content_bytes"`
-	Records    int           `json:"metadata_records"`
-	Metadata   int64         `json:"metadata_bytes"`
-	FileBytes  int64         `json:"file_bytes,omitempty"`
-	Changes    *CaptureDiff  `json:"changes,omitempty"`
-	Compressed string        `json:"compression,omitempty"`
+	File      string        `json:"file,omitempty"`
+	ID        string        `json:"archive,omitempty"`
+	Name      string        `json:"name"`
+	Capture   string        `json:"capture"`
+	Base      string        `json:"base,omitempty"`
+	Needs     []changesNeed `json:"needs"`
+	Chunks    int           `json:"chunks"` // of content
+	Content   int64         `json:"content_bytes"`
+	Records   int           `json:"metadata_records"`
+	Metadata  int64         `json:"metadata_bytes"`
+	FileBytes int64         `json:"file_bytes,omitempty"`
+	Changes   *CaptureDiff  `json:"changes,omitempty"`
+	Based     int           `json:"blocks_against_base,omitempty"` // coded with the base as a dictionary: only an import checks what is in them
 }
 
 const changesReadme = `ZEROS3 CHANGES
@@ -233649,7 +233674,8 @@ This file has what one state of an application (a capture) has and an older stat
 "zeros3 workspace import", which needs a store that has the older state. It is no archive: nothing can be read from it alone.
 
 The container is that of ZeroS3 archives, format version 1, with the feature "changes": archive.json, records.bin (40 bytes per record: SHA-256,
-length, kind; content first), catalog/*, blocks/* with the records one after the other, index.bin and end.json. The catalog is one JSON document:
+length, kind; content first), catalog/*, blocks/* with the records one after the other, index.bin and end.json. Blocks with codec 3 are LZRC
+streams (an LZMA stream without its first byte: lc 3, lp 0, pb 2) after a dictionary, the chunks of the base that "dicts" lists. The catalog is one JSON document:
 "record" is the capture, "needs" names by commitment what the store must have for each member, "snapshots" are lists of objects as edits
 of the older ones, "changes" says what differs. The other records are chunks, map nodes, manifests and roots in their native form.
 `
@@ -233660,6 +233686,15 @@ type changesPlan struct {
 	data, meta []archiveRec
 	raw        map[[32]byte][]byte // manifests and roots
 	seen       map[[32]byte]bool
+	member     int
+	place      map[[32]byte]string // where a chunk is: member, then file or object or volume, then offset
+	old        []changesOld        // what the base has in the places that changed
+}
+
+type changesOld struct {
+	place string
+	sum   [32]byte
+	n     uint32
 }
 
 func (p *changesPlan) chunk(sum [32]byte, n uint32) {
@@ -233667,6 +233702,156 @@ func (p *changesPlan) chunk(sum [32]byte, n uint32) {
 		p.seen[sum] = true
 		p.data = append(p.data, archiveRec{sum: sum, n: n, kind: archChunk})
 	}
+}
+
+// at notes what is in a place now, or with old what the base has there.
+func (p *changesPlan) at(place string, sum [32]byte, n uint32, old bool) {
+	place = fmt.Sprintf("%06d", p.member) + place
+	if old {
+		p.old = append(p.old, changesOld{place, sum, n})
+	} else if _, ok := p.place[sum]; !ok {
+		p.place[sum] = place
+	}
+}
+
+// tree notes the places of extents that differ.
+func (p *changesPlan) tree(s *Store, was, now *FileTreeReader) error {
+	keys, err := s.ftDiffKeys(was.root, now.root)
+	if err != nil {
+		return err
+	}
+	for _, k := range keys {
+		if k[8] != ftKindExtent {
+			continue
+		}
+		var v [2][]byte
+		for i, r := range []*FileTreeReader{was, now} {
+			b, ok, err := r.st.view.get(k)
+			if err != nil {
+				return err
+			} else if ok {
+				v[i] = bytes.Clone(b)
+			}
+		}
+		if bytes.Equal(v[0], v[1]) {
+			continue
+		}
+		for i := range v {
+			if len(v[i]) == 0 || v[i][0] == ftInline {
+				continue
+			}
+			e, err := ftDecodeExtent(k, v[i])
+			if err != nil {
+				return err
+			}
+			e.chunks(func(sum [32]byte, n int64) { p.at(k, sum, uint32(n), i == 0) })
+		}
+	}
+	return nil
+}
+
+// volume notes the places of blocks that differ.
+func (p *changesPlan) volume(s *Store, was, now *VolumeReader) error {
+	l, _, err := s.volumeChanges(was, now, 0, 0)
+	if err != nil {
+		return err
+	}
+	lg := now.root.geo.blockLog
+	for _, x := range l {
+		for i, r := range []*VolumeReader{was, now} {
+			rows, err := r.view.rows(uint64(x.Off)>>lg, uint64(x.Off+x.Len+1<<lg-1)>>lg)
+			if err != nil {
+				return err
+			}
+			for j := range rows {
+				if y := &rows[j]; y.kind == volData {
+					p.at(string(binary.BigEndian.AppendUint64(nil, y.start)), y.sum, y.clen, i == 0)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// order puts content where it is found, and what the base has as well.
+func (p *changesPlan) order() {
+	slices.SortStableFunc(p.data, func(a, b archiveRec) int { return strings.Compare(p.place[a.sum], p.place[b.sum]) })
+	slices.SortStableFunc(p.old, func(a, b changesOld) int { return strings.Compare(a.place, b.place) })
+	had := map[[32]byte]bool{}
+	p.old = slices.DeleteFunc(p.old, func(x changesOld) bool {
+		again := had[x.sum] || p.seen[x.sum]
+		had[x.sum] = true
+		return again
+	})
+}
+
+// dict chooses what the base has near data[i:j], for its dictionary.
+func (p *changesPlan) dict(i, j int) (out []syncChunkDescriptor) {
+	find := func(place string, after bool) int {
+		k, _ := slices.BinarySearchFunc(p.old, place, func(x changesOld, place string) int {
+			if c := strings.Compare(x.place, place); c != 0 || !after {
+				return c
+			}
+			return -1
+		})
+		return k
+	}
+	lo, hi := find(p.place[p.data[i].sum], false), find(p.place[p.data[j-1].sum], true)
+	size := 0
+	for k := lo; k < hi; k++ {
+		if size += int(p.old[k].n); size > changesDictMax {
+			hi = k
+		}
+	}
+	same := func(k int) bool { return p.old[k].place[:6] == p.place[p.data[i].sum][:6] }
+	for n := 0; p.place[p.data[i].sum] != "" && n < changesDictMore; { // what was inserted or removed before shifts the rest
+		was := n
+		if lo > 0 && same(lo-1) && size+int(p.old[lo-1].n) <= changesDictMax {
+			lo--
+			size, n = size+int(p.old[lo].n), n+int(p.old[lo].n)
+		}
+		if hi < len(p.old) && same(hi) && size+int(p.old[hi].n) <= changesDictMax {
+			size, n = size+int(p.old[hi].n), n+int(p.old[hi].n)
+			hi++
+		}
+		if n == was {
+			break
+		}
+	}
+	for _, x := range p.old[lo:max(lo, hi)] {
+		out = append(out, syncChunkDescriptor{hex.EncodeToString(x.sum[:]), int64(x.n)})
+	}
+	return out
+}
+
+// The window tables have their full size from the start, as those of archiveEncoders.
+var basedEncoders = sync.Pool{New: func() any {
+	e := newLZRCEncoder()
+	e.win, e.chain = make([]byte, 0, changesDictMax+archiveBlockBytes+16), make([]int32, 0, changesDictMax+archiveBlockBytes+16)
+	return e
+}}
+
+// encodeBased codes raw after dict.
+func encodeBased(raw, dict []byte) (b archiveBlock) {
+	e := basedEncoders.Get().(*lzrcEncoder)
+	defer basedEncoders.Put(e)
+	e.setDict(dict, nil)
+	out, ok := e.encodeBlock(make([]byte, 0, 16+len(raw)/2), raw, len(raw)-len(raw)/32)
+	if !ok {
+		return encodeArchiveBlock(raw, archRaw)
+	}
+	b.codec, b.raw, b.data, b.stored, b.sha = archLZRCBase, int64(len(raw)), out, int64(len(out)), sha256.Sum256(out)
+	return b
+}
+
+func decodeBased(r *archiveRow, p, dict []byte) ([]byte, error) {
+	win := append(make([]byte, 0, int64(len(dict))+r.raw), dict...)[:int64(len(dict))+r.raw]
+	var m lzrcModel
+	m.reset()
+	if err := lzrcDecode(win, len(dict), p, &m); err != nil {
+		return nil, archErr("a block does not decode: %v", err)
+	}
+	return win[len(dict):], nil
 }
 
 func (p *changesPlan) record(kind uint8, sum [32]byte, b []byte) {
@@ -233726,7 +233911,7 @@ func (s *Store) changesBase(c *CaptureResult, since uint64) (base *captureSide, 
 
 // planChanges finds what capture now has that base (nil: nothing) has not.
 func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []changesNeed) (*changesPlan, error) {
-	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, doc: changesDoc{Format: changesFormat, Version: changesVersion, Record: c.CaptureRecord,
+	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, place: map[[32]byte]string{}, doc: changesDoc{Format: changesFormat, Version: changesVersion, Record: c.CaptureRecord,
 		Commit: c.Commitment, Needs: []changesNeed{}, Snapshots: []changesSnapshot{}}}
 	if base != nil {
 		p.doc.Base = base.name
@@ -233745,6 +233930,7 @@ func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []ch
 	}
 	for i := range now.members {
 		m := &now.members[i]
+		p.member = i
 		b := -1
 		if base != nil {
 			if b = base.at(m.Name); b >= 0 && base.members[b].Kind != m.Kind {
@@ -233767,6 +233953,9 @@ func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []ch
 			if l, err = s.volNeedsOf(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
 				add(l, nodes)
 			}
+			if err == nil && old != nil {
+				err = p.volume(s, base.hold.vols[volKey(base.members[b].ID, base.members[b].Generation)], now.hold.vols[volKey(m.ID, m.Generation)])
+			}
 		case "tree":
 			var old *FileTreeRoot
 			if b >= 0 {
@@ -233776,6 +233965,9 @@ func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []ch
 			nodes := map[[32]byte]bool{}
 			if l, err = s.ftNeedsOf(now.hold.trees[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
 				add(l, nodes)
+			}
+			if err == nil && old != nil {
+				err = p.tree(s, base.hold.trees[volKey(base.members[b].ID, base.members[b].Generation)], now.hold.trees[volKey(m.ID, m.Generation)])
 			}
 		default:
 			var old []snapshotEntryV1
@@ -233788,6 +233980,7 @@ func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []ch
 			return nil, fmt.Errorf("member %s: %w", m.Name, err)
 		}
 	}
+	p.order()
 	// The record, whole, and the roots with their history.
 	rec, err := s.FileTreeRootAt(c.Series, c.Generation)
 	if err != nil {
@@ -233865,8 +234058,14 @@ func (p *changesPlan) snapshot(s *Store, m *CaptureMember, old, now []snapshotEn
 			if err != nil {
 				return fmt.Errorf("%q: %w", o.Key, err)
 			}
+			off := int64(0)
 			for j := range man.Chunks {
-				have[man.Chunks[j].SHA256] = true
+				c := &man.Chunks[j]
+				have[c.SHA256] = true
+				if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+					p.at(fmt.Sprintf("%s\x00%016x", e.Key, off), sum, uint32(c.Length), true)
+				}
+				off += c.Length
 			}
 		}
 		b, nodes, man, err := manifest(e)
@@ -233877,14 +234076,18 @@ func (p *changesPlan) snapshot(s *Store, m *CaptureMember, old, now []snapshotEn
 		for j := range nodes {
 			p.record(archNode, nodes[j].sum, nodes[j].data)
 		}
+		off := int64(0)
 		for j := range man.Chunks {
-			if c := &man.Chunks[j]; !have[c.SHA256] {
+			c := &man.Chunks[j]
+			if !have[c.SHA256] {
 				sum, err := decodeHexSHA256(c.SHA256)
 				if err != nil {
 					return err
 				}
 				p.chunk(sum, uint32(c.Length))
+				p.at(fmt.Sprintf("%s\x00%016x", e.Key, off), sum, uint32(c.Length), false)
 			}
+			off += c.Length
 		}
 	}
 	p.doc.Snapshots = append(p.doc.Snapshots, x)
@@ -233927,6 +234130,23 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 	if err != nil {
 		return st, err
 	}
+	all := append(slices.Clone(p.data), p.meta...)
+	var cuts []int
+	for i, size := 0, 0; i < len(all); i++ {
+		if n := int(all[i].n); len(cuts) == 0 || size+n > archiveBlockBytes || i == len(p.data) {
+			cuts, size = append(cuts, i), n
+		} else {
+			size += n
+		}
+	}
+	cuts = append(cuts, len(all))
+	dicts := map[int][]syncChunkDescriptor{}
+	for i := 0; codec == archLZMA && i+1 < len(cuts) && cuts[i] < len(p.data); i++ {
+		if d := p.dict(cuts[i], cuts[i+1]); len(d) > 0 {
+			dicts[i] = d
+			p.doc.Dicts = append(p.doc.Dicts, changesDict{i, d})
+		}
+	}
 	text, err := json.Marshal(p.doc)
 	if err != nil {
 		return st, err
@@ -233966,18 +234186,9 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 			return st, err
 		}
 	}
-	all := append(slices.Clone(p.data), p.meta...)
-	var cuts []int
-	for i, size := 0, 0; i < len(all); i++ {
-		if n := int(all[i].n); len(cuts) == 0 || size+n > archiveBlockBytes || i == len(p.data) {
-			cuts, size = append(cuts, i), n
-		} else {
-			size += n
-		}
-	}
-	cuts = append(cuts, len(all))
 	workers = max(1, workers)
 	handles := make([]packHandles, workers)
+	bufs := make([][2][]byte, workers)
 	defer func() {
 		for i := range handles {
 			handles[i].close()
@@ -233985,21 +234196,40 @@ func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec
 	}()
 	if err := archiveOrdered(len(cuts)-1, workers, 2*workers, func(w, i int) (*archiveBlock, error) {
 		defer s.beginRead()()
-		var raw []byte
-		for _, r := range all[cuts[i]:cuts[i+1]] {
-			data, ok := p.raw[r.sum]
+		raw, dict := bufs[w][0][:0], bufs[w][1][:0]
+		defer func() { bufs[w] = [2][]byte{raw, dict} }()
+		handles[w].scratch = true
+		read := func(to []byte, sum [32]byte, n int64) ([]byte, error) {
+			data, ok := p.raw[sum]
 			if !ok {
 				var err error
-				if data, _, err = s.casReadOrVirtualH(r.sum, &handles[w]); err != nil {
-					return nil, fmt.Errorf("changes: chunk %x: %w", r.sum, err)
+				if data, _, err = s.casReadOrVirtualH(sum, &handles[w]); err != nil {
+					return nil, fmt.Errorf("changes: chunk %x: %w", sum, err)
 				}
 			}
-			if len(data) != int(r.n) || sha256.Sum256(data) != r.sum {
-				return nil, archErr("chunk %x is not what its root says", r.sum)
+			if int64(len(data)) != n || sha256.Sum256(data) != sum {
+				return nil, archErr("chunk %x is not what its root says", sum)
 			}
-			raw = append(raw, data...)
+			return append(to, data...), nil
 		}
-		b := encodeArchiveBlock(raw, codec)
+		var err error
+		for _, r := range all[cuts[i]:cuts[i+1]] {
+			if raw, err = read(raw, r.sum, int64(r.n)); err != nil {
+				return nil, err
+			}
+		}
+		for _, d := range dicts[i] {
+			sum, _ := decodeHexSHA256(d.SHA256)
+			if dict, err = read(dict, sum, d.Length); err != nil {
+				return nil, err
+			}
+		}
+		var b archiveBlock
+		if len(dict) > 0 {
+			b = encodeBased(raw, dict)
+		} else {
+			b = encodeArchiveBlock(raw, codec)
+		}
 		b.typ, b.first, b.count = archMemberBlock, uint64(cuts[i]), uint32(cuts[i+1]-cuts[i])
 		return &b, nil
 	}, func(_ int, b *archiveBlock) error { return aw.member(b.archiveRow, b.data) }); err != nil {
@@ -234085,6 +234315,33 @@ func openChanges(name string) (s *Store, doc *changesDoc, err error) {
 	}
 	s.bundles, s.sharedOpen = v, true
 	return s, doc, nil
+}
+
+// dict reads the dictionary of a block from the store that has the base.
+func (d *changesDoc) dict(cfg syncClientConfig) func(block int) ([]byte, error) {
+	return func(block int) (out []byte, err error) {
+		i := slices.IndexFunc(d.Dicts, func(x changesDict) bool { return x.Block == block })
+		if i < 0 {
+			return nil, archErr("block %d has no dictionary", block)
+		}
+		want := d.Dicts[i].Chunks
+		if caps, bulk := bulkCapsOf(*cfg.found); bulk { // each chunk is checked against its digest
+			for _, part := range planBulkBatches(want, bulkPolicyFor(caps)) {
+				if err := fetchBulkChunks(context.Background(), cfg, part, func(_ int, b []byte) error { out = append(out, b...); return nil }, nil); err != nil {
+					return nil, fmt.Errorf("the base: %w", err)
+				}
+			}
+			return out, nil
+		}
+		for _, c := range want {
+			b, err := fetchSourceChunk(context.Background(), cfg, c.SHA256)
+			if err != nil {
+				return nil, fmt.Errorf("the base: %w", err)
+			}
+			out = append(out, b...)
+		}
+		return out, nil
+	}
 }
 
 // restore builds a snapshot from the base's descriptor and the edits, and adds it to the view.
@@ -234255,6 +234512,7 @@ func importChanges(cfg rootTransferConfig, name string) (out ChangesImported, er
 		}
 		defer keepHeld(cfg.Dest, token, func() { keep() })()
 		a := from.bundles.archives[0]
+		a.dict = doc.dict(cfg.Dest)
 		cfg.order = make(map[[32]byte]int, a.hdr.Records)
 		for i := range int(a.hdr.Records) {
 			cfg.order[[32]byte(a.rec(i))] = i
@@ -234369,6 +234627,10 @@ func inspectChanges(name string) (st ChangesStats, err error) {
 	defer closeBundles(s)
 	a := s.bundles.archives[0]
 	for i := range a.blocks {
+		if a.blocks[i].codec == archLZRCBase {
+			st.Based++ // the store that has the base can check them
+			continue
+		}
 		data, offs, err := a.decode(i)
 		for k := 0; err == nil && k < int(a.blocks[i].count); k++ {
 			if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(a.blocks[i].first)+k)) {
@@ -234384,7 +234646,9 @@ func inspectChanges(name string) (st ChangesStats, err error) {
 			return st, err
 		}
 	}
+	based := st.Based
 	st = doc.stats()
+	st.Based = based
 	st.File, st.ID, st.FileBytes, st.Chunks, st.Records = name, hex.EncodeToString(a.id[:]), a.size, a.content, int(a.hdr.Records)-a.content
 	for i := range a.blocks {
 		if int(a.blocks[i].first) < a.content {
@@ -234407,8 +234671,9 @@ A copy of an application's captured state (zeros3 capture) to work in: trees, vo
   diff [-limit N] W              what changed since it was forked or last updated
   export -out FILE [-since N | -full] [-compression lzma|gzip|off] W[@N]
                                  what W has and its application had not when it was forked, as one file (without @N it is saved first)
-  inspect FILE                   what a file changes and what it needs; every byte is checked
-  import FILE                    into a store that has what the file needs; W continues there
+  inspect FILE                   what a file changes and what it needs; every byte is checked against the index
+  import [-wire-link-mbit N] FILE   into a store that has what the file needs; W continues there. What arrives is stored compressed,
+                                 but with N=0 as it is, which is faster and larger until the next repack
   apply [-plan] [-take M=ours|theirs]... [-expect-generation N] W[@N]   into the application it came from, all at once
   update [-plan] [-take M=ours|theirs]... W   bring what changed in the application since into W
   delete W                       its trees, volumes, bucket and captures; what was applied stays
@@ -234462,7 +234727,8 @@ func runWorkspace(args []string) {
 	f.Var(&take, "take", "")
 	since, expect := f.Uint64("since", 0, ""), f.Uint64("expect-generation", 0, "")
 	full, plan, compression := f.Bool("full", false, ""), f.Bool("plan", false, ""), f.String("compression", "lzma", "")
-	limit, workers, link := f.Int("limit", 100, ""), f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
+	limit, workers := f.Int("limit", 100, ""), f.Int("workers", defaultTransferWorkers, "")
+	link := f.Int("wire-link-mbit", 100, "") // so that what arrives is stored compressed
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
 	cfg, remote := online()
