@@ -470,6 +470,9 @@ func TestDF207RestorePrefix(t *testing.T) {
 // Any generation of a tree and of a volume comes back as the next one: the same state, nothing stored but a root, numbers
 // and inodes not used again, and the others may go afterwards.
 func TestDF207Revert(t *testing.T) {
+	wait := composeWriterWait
+	composeWriterWait = 50 * time.Millisecond
+	defer func() { composeWriterWait = wait }()
 	for _, overlay := range []int64{0, 6 << 10} {
 		df150Small(t, overlay, 1<<20, 1<<20)
 		dir := t.TempDir()

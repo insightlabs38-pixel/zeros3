@@ -108,6 +108,7 @@ ents = [
  ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
  ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
+ ("Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)", "// 16zj2. Captures compared"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),
@@ -124,6 +125,7 @@ ents = [
  ("Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)", "// 16zw. Host systems"),
  ("Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)", "// 16zx. Transactions that publish"),
  ("Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)", "// 16zx2. Views"),
+ ("Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)", "// 16zx3. Stages"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]
@@ -150,7 +152,8 @@ if p.endswith("_test.go"):
     open(p, "w").write("\n".join(L))
     sys.exit(0)
 start = next(i for i, l in enumerate(L) if l == "// Source map")
-rows = [i for i in range(start, start + 120) if re.match(r"^//\s+\d+\s+\S", L[i])]
+end = next(i for i in range(start + 2, len(L)) if L[i].startswith("// ===="))
+rows = [i for i in range(start, end) if re.match(r"^//\s+\d+\s+\S", L[i])]
 first, last = rows[0], rows[-1]
 out = []
 for d, h in ents:
