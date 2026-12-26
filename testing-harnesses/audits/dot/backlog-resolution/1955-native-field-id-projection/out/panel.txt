@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeFieldProjection1955
+=== RUN   TestBacklogNativeFieldProjection1955/old
+    regression_test.go:118: case=old rows=4000 reused_source=71620 total=75078 exact_native_signed_compose=true
+=== RUN   TestBacklogNativeFieldProjection1955/new
+    regression_test.go:118: case=new rows=4000 reused_source=71620 total=74830 exact_native_signed_compose=true
+=== RUN   TestBacklogNativeFieldProjection1955/other
+    regression_test.go:118: case=other rows=4000 reused_source=71620 total=75118 exact_native_signed_compose=true
+=== RUN   TestBacklogNativeFieldProjection1955/missing
+--- PASS: TestBacklogNativeFieldProjection1955 (0.03s)
+    --- PASS: TestBacklogNativeFieldProjection1955/old (0.01s)
+    --- PASS: TestBacklogNativeFieldProjection1955/new (0.01s)
+    --- PASS: TestBacklogNativeFieldProjection1955/other (0.01s)
+    --- PASS: TestBacklogNativeFieldProjection1955/missing (0.00s)
+PASS

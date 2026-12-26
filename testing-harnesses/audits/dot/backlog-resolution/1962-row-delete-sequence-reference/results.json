@@ -1,0 +1,154 @@
+{
+  "cases": [
+    {
+      "scenario": "v2-legacy",
+      "file": "actual-major",
+      "rows": 12569,
+      "retained": 12442,
+      "deleted": 127,
+      "digest": "b8b58c42396588593e8198265540deb05ac15dd0e153a1c665c05f3fe5ef50ce"
+    },
+    {
+      "scenario": "v2-legacy",
+      "file": "actual-near",
+      "rows": 3374,
+      "retained": 3123,
+      "deleted": 251,
+      "digest": "317014620b43ed754e3d7e92ea20ce1ed0bf77fae094190201187c3059ce0235"
+    },
+    {
+      "scenario": "v2-legacy",
+      "file": "stable-edit",
+      "rows": 5578,
+      "retained": 5525,
+      "deleted": 53,
+      "digest": "b93a08c67fa549a2d7c6d4abb1a1fdd9768f3f544c46d6e5a4c6f4772a805252"
+    },
+    {
+      "scenario": "v3-upgrade-A",
+      "file": "actual-major",
+      "rows": 12569,
+      "retained": 0,
+      "deleted": 12569,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "scenario": "v3-upgrade-A",
+      "file": "actual-near",
+      "rows": 3374,
+      "retained": 3123,
+      "deleted": 251,
+      "digest": "317014620b43ed754e3d7e92ea20ce1ed0bf77fae094190201187c3059ce0235"
+    },
+    {
+      "scenario": "v3-upgrade-A",
+      "file": "stable-edit",
+      "rows": 5578,
+      "retained": 5525,
+      "deleted": 53,
+      "digest": "b93a08c67fa549a2d7c6d4abb1a1fdd9768f3f544c46d6e5a4c6f4772a805252"
+    },
+    {
+      "scenario": "same-sequence-B",
+      "file": "actual-major",
+      "rows": 12569,
+      "retained": 0,
+      "deleted": 12569,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "scenario": "same-sequence-B",
+      "file": "actual-near",
+      "rows": 3374,
+      "retained": 2350,
+      "deleted": 1024,
+      "digest": "073804dd6d767c2bb8f5208879f46e49f7cc914c40f5a0c2890071469ff92e6e"
+    },
+    {
+      "scenario": "same-sequence-B",
+      "file": "stable-edit",
+      "rows": 5578,
+      "retained": 5525,
+      "deleted": 53,
+      "digest": "b93a08c67fa549a2d7c6d4abb1a1fdd9768f3f544c46d6e5a4c6f4772a805252"
+    },
+    {
+      "scenario": "v3-equality",
+      "file": "actual-major",
+      "rows": 12569,
+      "retained": 0,
+      "deleted": 12569,
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "scenario": "v3-equality",
+      "file": "actual-near",
+      "rows": 3374,
+      "retained": 2349,
+      "deleted": 1025,
+      "digest": "b9c7d51d141ba83579f8f840fb556af1030dd5a24b0c131a6bb50a6c31d3361a"
+    },
+    {
+      "scenario": "v3-equality",
+      "file": "stable-edit",
+      "rows": 5578,
+      "retained": 5525,
+      "deleted": 53,
+      "digest": "b93a08c67fa549a2d7c6d4abb1a1fdd9768f3f544c46d6e5a4c6f4772a805252"
+    }
+  ],
+  "avro": [
+    {
+      "path": "data-inherit.avro",
+      "seq": 1,
+      "sha": "52f9b5103bbd1ff59f1222a27b99aaa6d3d563f8b269f67eaa4c50cbb033cd15"
+    },
+    {
+      "path": "deletes-inherit.avro",
+      "seq": 2,
+      "sha": "0c90dc3e2f7a3ee8213315bfc8098cc9493b91b28fb282166e4262db48a04e08"
+    }
+  ],
+  "physical": [
+    {
+      "file": "data-inherit.avro",
+      "bytes": 3803,
+      "sha256": "52f9b5103bbd1ff59f1222a27b99aaa6d3d563f8b269f67eaa4c50cbb033cd15"
+    },
+    {
+      "file": "deletes-inherit.avro",
+      "bytes": 3836,
+      "sha256": "0c90dc3e2f7a3ee8213315bfc8098cc9493b91b28fb282166e4262db48a04e08"
+    },
+    {
+      "file": "equal-seq-C.parquet",
+      "bytes": 1519,
+      "sha256": "36b8a784de1b6c32457ee3f795557bda7bc8b431a8fa1b775d935e0669950f51"
+    },
+    {
+      "file": "equality.parquet",
+      "bytes": 684,
+      "sha256": "4d5db919757b66d77bf83b60c1d320b80e39877039154151ed7bfb853f94902a"
+    },
+    {
+      "file": "old-C.parquet",
+      "bytes": 1419,
+      "sha256": "ba199bf00a814d38dc3c0ab8b2e7eae8f98e67c539bb2221c05b80518c291197"
+    },
+    {
+      "file": "shared-legacy.parquet",
+      "bytes": 2428,
+      "sha256": "d1778cfa110cbd2a17e84bc282c4cace88f3153aa331f5cdc59f663c20f85aae"
+    },
+    {
+      "file": "wrong-partition.parquet",
+      "bytes": 1476,
+      "sha256": "9b2c2017af7865bf275e4864dc01f0147ca06965a9b866672c3e683d467f05a9"
+    },
+    {
+      "file": "wrong-spec.parquet",
+      "bytes": 1533,
+      "sha256": "b5bf1e775d2f6d47166d74802af23216ed281db05c6f943026a9013b1cc682a5"
+    }
+  ]
+}

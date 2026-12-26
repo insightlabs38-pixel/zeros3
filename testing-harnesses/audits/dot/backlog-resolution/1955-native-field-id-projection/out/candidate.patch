@@ -1,0 +1,312 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "bd5bf5b3560fdb192fa7e4db163af56fe7e13dc8f0391fa757f859fa1b9000c3"
+ 
+ // END rgProducerSource
+ 
+@@ -221456,8 +221456,136 @@
+ 	return m.project(read, columns, groups)
+ }
+ 
++// pqFieldProjection uses stable field IDs rather than mutable historical names.
++type pqFieldProjection struct {
++	ID   int64  `json:"id"`
++	Name string `json:"name"`
++}
++
++func pqProjectFields(size int64, read func(off, n int64) ([]byte, error), fields []pqFieldProjection, groups []int) ([]ComposeRange, int64, error) {
++	m, err := pqReadMeta(size, read, 0)
++	if err != nil {
++		return nil, 0, err
++	}
++	if len(fields) == 0 || len(fields) > len(m.names) {
++		return nil, 0, pqRefuse("invalid field projection count")
++	}
++	byID := make(map[int64]string, len(m.names))
++	for _, x := range m.schema[1:] {
++		kids, _ := tcGet[int64](x, 5)
++		id, ok := tcGet[int64](x, 9)
++		name, named := tcGet[[]byte](x, 4)
++		if kids != 0 || !ok || id <= 0 || id > math.MaxInt32 || !named || len(name) == 0 || byID[id] != "" {
++			return nil, 0, pqRefuse("field projection requires flat unique positive field IDs")
++		}
++		byID[id] = string(name)
++	}
++	columns := make([]string, 0, len(fields))
++	targets := make([]string, 0, len(fields))
++	ids := make(map[int64]bool, len(fields))
++	names := make(map[string]bool, len(fields))
++	remaining := pqFooterMax
++	for _, f := range fields {
++		n, ok := byID[f.ID]
++		if !ok || ids[f.ID] || f.Name == "" || len(f.Name) > remaining || !utf8.ValidString(f.Name) || names[f.Name] {
++			return nil, 0, pqRefuse("absent or duplicate field ID, or invalid target name: %d", f.ID)
++		}
++		remaining -= len(f.Name)
++		ids[f.ID], names[f.Name] = true, true
++		columns = append(columns, n)
++		targets = append(targets, f.Name)
++	}
++	return m.projectSelected(read, columns, groups, targets)
++}
++func pqArrowRename(v []byte, order []int, old, new []string) ([]byte, error) {
++	v, ok := pqArrowSchema(v, order, len(old))
++	if !ok {
++		return nil, fmt.Errorf("arrow projection")
++	}
++	b, e := base64.StdEncoding.DecodeString(string(v))
++	if e != nil {
++		return nil, e
++	}
++	base := 4
++	if len(b) >= 8 && binary.LittleEndian.Uint32(b) == 0xffffffff {
++		base = 8
++	}
++	if len(b) < base+4 || int(binary.LittleEndian.Uint32(b[base-4:base])) != len(b)-base {
++		return nil, fmt.Errorf("arrow message size")
++	}
++	end := len(b)
++	u32 := func(at int) int {
++		if at < base || at > end-4 {
++			return -1
++		}
++		return int(binary.LittleEndian.Uint32(b[at:]))
++	}
++	deref := func(at int) int {
++		n := u32(at)
++		if n <= 0 || at < base || n >= end-at {
++			return -1
++		}
++		return at + n
++	}
++	field := func(table, id int) int {
++		if table < base || table > end-4 {
++			return -1
++		}
++		vt := table - int(int32(binary.LittleEndian.Uint32(b[table:])))
++		if vt < base || vt > end-4 {
++			return -1
++		}
++		n := int(binary.LittleEndian.Uint16(b[vt:]))
++		at := vt + 4 + 2*id
++		if n < 4 || at > end-2 || at+2 > vt+n {
++			return -1
++		}
++		off := int(binary.LittleEndian.Uint16(b[at:]))
++		if off <= 0 || table+off > end-4 {
++			return -1
++		}
++		return table + off
++	}
++	msg := deref(base)
++	typ := field(msg, 1)
++	if typ < 0 || b[typ] != 1 {
++		return nil, fmt.Errorf("not Arrow schema")
++	}
++	vec := deref(field(deref(field(msg, 2)), 1))
++	if vec < 0 || u32(vec) != len(new) {
++		return nil, fmt.Errorf("arrow field count")
++	}
++	for i, n := range new {
++		slot := field(deref(vec+4+4*i), 0)
++		pos := deref(slot)
++		l := u32(pos)
++		if pos < 0 || l < 0 || pos+4 > end || l > end-pos-4 || string(b[pos+4:pos+4+l]) != old[order[i]] {
++			return nil, fmt.Errorf("arrow historical name")
++		}
++		if n == old[order[i]] {
++			continue
++		}
++		for len(b)%4 != 0 {
++			b = append(b, 0)
++		}
++		at := len(b)
++		b = binary.LittleEndian.AppendUint32(b, uint32(len(n)))
++		b = append(b, n...)
++		b = append(b, 0)
++		binary.LittleEndian.PutUint32(b[slot:slot+4], uint32(at-slot))
++	}
++	for len(b)%8 != 0 {
++		b = append(b, 0)
++	}
++	binary.LittleEndian.PutUint32(b[base-4:base], uint32(len(b)-base))
++	return base64.StdEncoding.AppendEncode(nil, b), nil
++}
++
+ // project uses the footer up.
+ func (m *pqMeta) project(read func(off, n int64) ([]byte, error), columns []string, groups []int) (ranges []ComposeRange, total int64, err error) {
++	return m.projectSelected(read, columns, groups, nil)
++}
++func (m *pqMeta) projectSelected(read func(off, n int64) ([]byte, error), columns []string, groups []int, targets []string) (ranges []ComposeRange, total int64, err error) {
+ 	refuse := func(format string, a ...any) ([]ComposeRange, int64, error) { return nil, 0, pqRefuse(format, a...) }
+ 	damaged := func() ([]ComposeRange, int64, error) { return nil, 0, errPQDamaged }
+ 	size, meta, schema, all, have, names, leaf := m.size, m.meta, m.schema, m.all, m.have, m.names, m.leaf
+@@ -221476,15 +221604,30 @@
+ 	}
+ 	// Columns stay in the file's order: readers find them by name, and what lies together stays so.
+ 	newSchema, leaves, kept := []*tcFields{schema[0]}, []int(nil), []int(nil)
+-	for i, name := range names {
+-		if c := have[name]; len(columns) == 0 || slices.Contains(columns, name) {
+-			newSchema = append(newSchema, schema[c.from:c.to]...)
+-			for l := range c.leaves {
+-				leaves = append(leaves, c.leaf+l)
++	order := make([]int, 0, len(names))
++	if targets == nil {
++		for i, name := range names {
++			if len(columns) == 0 || slices.Contains(columns, name) {
++				order = append(order, i)
+ 			}
+-			kept = append(kept, i)
++		}
++	} else {
++		for _, name := range columns {
++			order = append(order, slices.Index(names, name))
+ 		}
+ 	}
++	for j, i := range order {
++		name := names[i]
++		c := have[name]
++		if targets != nil {
++			schema[c.from].set(4, tcBinary, []byte(targets[j]))
++		}
++		newSchema = append(newSchema, schema[c.from:c.to]...)
++		for l := range c.leaves {
++			leaves = append(leaves, c.leaf+l)
++		}
++		kept = append(kept, i)
++	}
+ 	schema[0].set(5, tcI32, int64(len(kept)))
+ 	meta.set(2, tcListType, tcListOf(newSchema))
+ 	if groups == nil {
+@@ -221527,12 +221670,23 @@
+ 		}
+ 		var chunks []*tcFields
+ 		start, plain := total, int64(0)
+-		for _, l := range leaves {
++		for j, l := range leaves {
+ 			cc := cols[l]
+ 			md, ok := tcGet[*tcFields](cc, 3)
+ 			if cc.index(1) >= 0 || cc.index(8) >= 0 || cc.index(9) >= 0 || !ok {
+ 				return refuse("a column chunk is encrypted or in another file")
+ 			}
++			if targets != nil {
++				path, ok := tcGet[*tcList](md, 3)
++				if !ok || path.t != tcBinary || len(path.items) != 1 {
++					return damaged()
++				}
++				old, ok := path.items[0].([]byte)
++				if !ok || string(old) != columns[j] {
++					return damaged()
++				}
++				path.items[0] = []byte(targets[j])
++			}
+ 			off, ok1 := tcGet[int64](md, 9)
+ 			n, ok2 := tcGet[int64](md, 7)
+ 			if !ok1 || !ok2 {
+@@ -221666,6 +221820,17 @@
+ 			key, _ := tcGet[[]byte](kv, 1)
+ 			v, ok := tcGet[[]byte](kv, 2)
+ 			switch {
++			case targets != nil && (string(key) == "pandas" || string(key) == "geo"):
++				return refuse("field-ID projection cannot rename name-dependent %s metadata", key)
++			case targets != nil && string(key) == "ARROW:schema":
++				if !ok {
++					return damaged()
++				}
++				v, err = pqArrowRename(v, kept, names, targets)
++				if err != nil {
++					return refuse("embedded Arrow schema: %v", err)
++				}
++				kv.set(2, tcBinary, v)
+ 			case !ok || len(kept) == len(names):
+ 			case string(key) == "ARROW:schema":
+ 				v, ok = pqArrowSchema(v, kept, len(names))
+@@ -221688,6 +221853,9 @@
+ 		}
+ 	}
+ 	foot := tcAppendFields(nil, meta)
++	if targets != nil && len(foot) > pqFooterMax {
++		return refuse("field-ID projected footer exceeds reader budget")
++	}
+ 	foot = append(binary.LittleEndian.AppendUint32(foot, uint32(len(foot))), "PAR1"...)
+ 	literal(foot)
+ 	return ranges, total, nil
+@@ -221915,11 +222083,20 @@
+ 
+ // datasetColumns makes dst a Parquet file of columns and row groups of src.
+ func datasetColumns(cfg syncClientConfig, src, dst [2]string, columns []string, groups []int, headers map[string]string) (*DatasetResult, error) {
++	return datasetColumnsSelected(cfg, src, dst, columns, nil, groups, headers)
++}
++func datasetColumnsSelected(cfg syncClientConfig, src, dst [2]string, columns []string, fields []pqFieldProjection, groups []int, headers map[string]string) (*DatasetResult, error) {
+ 	s, err := datasetOpen(cfg, src[0], src[1])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	ranges, size, err := pqProject(s.size, s.read, columns, groups)
++	var ranges []ComposeRange
++	var size int64
++	if fields == nil {
++		ranges, size, err = pqProject(s.size, s.read, columns, groups)
++	} else {
++		ranges, size, err = pqProjectFields(s.size, s.read, fields, groups)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -222040,7 +222217,7 @@
+ 
+ func runDataset(args []string) {
+ 	usage := func() {
+-		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
++		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B | -field-map FIELDS.json] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+@@ -222060,13 +222237,14 @@
+ 	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+ 	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+ 	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+-	var columns, groups *string
++	var columns, groups, fieldMap *string
+ 	var ifNone *bool
+ 	workers := new(int)
+ 	switch mode {
+ 	case "columns":
+ 		columns = f.String("columns", "", "top-level columns to keep, separated by commas (empty: all)")
+ 		groups = f.String("row-groups", "", "row groups to keep, from 0 (empty: all)")
++		fieldMap = f.String("field-map", "", "ordered JSON array of {id,name} for flat stable-field-ID projection")
+ 		ifNone = f.Bool("if-none-match", false, "refuse to replace an object")
+ 	case "zarr":
+ 		workers = f.Int("workers", 8, "objects made at once (1..32)")
+@@ -222101,7 +222279,25 @@
+ 		if *ifNone {
+ 			h["If-None-Match"] = "*"
+ 		}
+-		res, err = datasetColumns(cfg, src, dst, names, keep, h)
++		var fields []pqFieldProjection
++		if *fieldMap != "" {
++			if len(names) != 0 {
++				fail(errors.New("choose columns or field-map"))
++			}
++			file, e := os.Open(*fieldMap)
++			fail(e)
++			raw, e := readAllLimited(file, int64(pqFooterMax))
++			file.Close()
++			fail(e)
++			dec := json.NewDecoder(bytes.NewReader(raw))
++			dec.DisallowUnknownFields()
++			fail(dec.Decode(&fields))
++			var extra any
++			if e = dec.Decode(&extra); e != io.EOF || len(fields) == 0 {
++				fail(errors.New("expected nonempty field-map JSON array"))
++			}
++		}
++		res, err = datasetColumnsSelected(cfg, src, dst, names, fields, keep, h)
+ 		fail(err)
+ 		volPrint(res)
+ 		return

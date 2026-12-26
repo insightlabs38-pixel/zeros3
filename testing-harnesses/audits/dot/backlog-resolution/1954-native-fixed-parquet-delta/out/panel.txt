@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/paths-sha16-sorted-v1
+    regression_test.go:146: actual=5 logicalPages=5 opaqueChunks=0 original=72369 recipe=3710 componentBytes=73559 estimatedComponentPacked=74711 estimatedRecipePacked=1880
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/paths-sha16-shuffled-v2
+    regression_test.go:146: actual=5 logicalPages=5 opaqueChunks=0 original=74485 recipe=1907 componentBytes=73525 estimatedComponentPacked=74581 estimatedRecipePacked=942
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/lines-sha32-sorted-v2
+    regression_test.go:146: actual=16 logicalPages=16 opaqueChunks=0 original=249491 recipe=19273 componentBytes=388827 estimatedComponentPacked=262378 estimatedRecipePacked=7438
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/lines-sha32-null-v1
+    regression_test.go:146: actual=16 logicalPages=16 opaqueChunks=0 original=232759 recipe=17687 componentBytes=358554 estimatedComponentPacked=241895 estimatedRecipePacked=6748
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/offsets8-v2
+    regression_test.go:146: actual=6 logicalPages=6 opaqueChunks=0 original=19451 recipe=8640 componentBytes=98095 estimatedComponentPacked=15497 estimatedRecipePacked=3823
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/offsets8-null-v1
+    regression_test.go:146: actual=6 logicalPages=6 opaqueChunks=0 original=23802 recipe=8208 componentBytes=92880 estimatedComponentPacked=14394 estimatedRecipePacked=3661
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/optional
+    regression_test.go:256: native optional exact full/deep and feature footprint verified
+=== RUN   TestBacklogNativeParquetFixedDeltaBA1954/authority
+    regression_test.go:256: native authority exact full/deep and feature footprint verified
+--- PASS: TestBacklogNativeParquetFixedDeltaBA1954 (2.19s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/paths-sha16-sorted-v1 (0.03s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/paths-sha16-shuffled-v2 (0.01s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/lines-sha32-sorted-v2 (0.18s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/lines-sha32-null-v1 (0.10s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/offsets8-v2 (0.06s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/offsets8-null-v1 (0.50s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/optional (0.17s)
+    --- PASS: TestBacklogNativeParquetFixedDeltaBA1954/authority (0.13s)
+PASS
