@@ -6,4 +6,4 @@
   DF204_DF205_DF206_DF207_INTEGRATED, all leases released), engine blob 367e0d4cf7129644c1a54e30b5a637db4be4da66. Both gates clean there (DF207 raw/gate.txt).
 - Predecessor slot DF204: READY d097cffe, released, integrated in the pin. No recovery needed.
 - Scope: branches of file trees: structural changes against a common ancestor, fast-forward or conservative three-way reconciliation, with inode identity.
-- Remaining: cost map, design, engine, tests, measurements, report.
+- Done: engine section 16za2 (merge, diff, lineage, transactions, server, command), model test. Remaining: tests of lineage, crash, transactions, server; sync that keeps renames; measurements; docs; report.

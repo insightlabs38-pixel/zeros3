@@ -146104,7 +146104,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature // so do volume and file tree roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -182219,7 +182219,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
 			return x
 		}
 	}
@@ -203831,6 +203831,8 @@ var volErrorCodes = []struct {
 	{errVolumeMode, http.StatusConflict, "ReadOnlyHandle"},
 	{errVolumeReadOnly, http.StatusConflict, "ReadOnlyHandle"},
 	{errVolumeBusy, http.StatusConflict, "VolumeBusy"},
+	{errTreeNoBase, http.StatusConflict, "NoCommonGeneration"},
+	{errTreeConflict, http.StatusConflict, "MergeConflict"},
 	{errVolumeConflict, http.StatusConflict, "VolumeConflict"},
 	{errVolumeRange, http.StatusRequestedRangeNotSatisfiable, "InvalidRange"},
 	{errVolumeHandles, http.StatusServiceUnavailable, "TooManyHandles"},
@@ -206085,9 +206087,10 @@ const (
 	fileTreesDir    = "filetrees"
 	fileTreeFeature = "filetrees"
 	ftMetaFeature   = "treemeta" // special files, extended attributes
+	ftMergeFeature  = "treemerge"
 	ftRootExt       = ".zft"
 	ftRootMagic     = "ZS3FTREE"
-	ftRootVersion   = 3 // 1: no woven extents, 2: these; written so while a tree has nothing newer. 3: a byte of flags follows
+	ftRootVersion   = 4 // 1: no woven extents, 2: these; written so while a tree has nothing newer. 3: a byte of flags follows. 4: merged trees follow the runs
 	ftNodeMagic     = "ZFN1"
 	ftNodeHeader    = 12
 	ftRootIno       = 1
@@ -206111,7 +206114,9 @@ const (
 	ftFifo  = 6
 	ftSock  = 7
 
-	ftFlagWoven  = 1        // of a root of version 3
+	ftFlagWoven  = 1        // of a root of version 3 or 4
+	ftFlagMeta   = 2        // of version 4: what version 3 says by itself
+	ftFlagPart   = 4        // of version 4: the list of merged trees is not complete
 	ftMaxXattr   = 64 << 10 // bytes of a value, as Linux has it
 	ftMaxXattrNm = 255
 
@@ -207149,6 +207154,8 @@ type FileTreeRoot struct {
 	dead    int64 // bytes of extents the runs replaced or deleted
 	tree    volRef
 	runs    []volRef
+	known   []ftKnown // version 4: further trees this one has taken generations of, by ID (section 16za2)
+	partial bool      // and it took others, too
 	raw     []byte
 	commit  [32]byte
 }
@@ -207183,9 +207190,11 @@ func (r *FileTreeRoot) refs() []volRef {
 //	u64 parent generation | parent commitment | origin UUID | u64 origin generation | origin commitment |
 //	u64 next inode number | u64 files | u64 directories | u64 symbolic links | u64 file bytes |
 //	u64 bytes of the extents that the runs replaced or deleted |
-//	tree reference | u32 runs | per run, oldest first, its reference | CRC32C of everything before it
+//	tree reference | u32 runs | per run, oldest first, its reference |
+//	version 4: u32 trees | per tree, by UUID: UUID, u64 generation, commitment, u8 1 if its new files got other numbers |
+//	CRC32C of everything before it
 //
-// A reference is a digest, u32 bytes, u8 level.
+// A reference is a digest, u32 bytes, u8 level. The first of the 6 bytes has the flags of versions 3 and 4.
 func (r *FileTreeRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, 256+len(r.runs)*37)
@@ -207195,8 +207204,19 @@ func (r *FileTreeRoot) seal() {
 		version = 2
 	}
 	if r.meta {
-		if version = ftRootVersion; r.woven {
+		if version = 3; r.woven {
 			flags = ftFlagWoven
+		}
+	}
+	if len(r.known) > 0 || r.partial {
+		version = 4
+		if r.meta {
+			flags |= ftFlagMeta
+		} else if r.woven {
+			flags = ftFlagWoven
+		}
+		if r.partial {
+			flags |= ftFlagPart
 		}
 	}
 	b = append(le.AppendUint16(b, version), flags, 0, 0, 0, 0, 0)
@@ -207220,6 +207240,12 @@ func (r *FileTreeRoot) seal() {
 	b = le.AppendUint32(b, uint32(len(r.runs)))
 	for i := range r.runs {
 		b = r.runs[i].append(b)
+	}
+	if version == 4 {
+		b = le.AppendUint32(b, uint32(len(r.known)))
+		for i := range r.known {
+			b = r.known[i].append(b)
+		}
 	}
 	r.raw = le.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
 	r.commit = sha256.Sum256(r.raw)
@@ -207248,7 +207274,8 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 		return f
 	}
 	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
-	r := &FileTreeRoot{woven: version == 2 || version == 3 && b[10] == ftFlagWoven, meta: version == 3}
+	r := &FileTreeRoot{woven: version == 2 || version >= 3 && b[10]&ftFlagWoven != 0, meta: version == 3 || version == 4 && b[10]&ftFlagMeta != 0,
+		partial: version == 4 && b[10]&ftFlagPart != 0}
 	r.Tree, r.Gen = id(take(16)), u64()
 	r.Created = time.Unix(0, int64(u64())).UTC()
 	r.ParentGen = u64()
@@ -207263,7 +207290,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 	r.dead = int64(u64())
 	r.tree = ref()
 	n := int(le.Uint32(take(4)))
-	if n > volMaxRuns || len(p) != n*37 {
+	if n > volMaxRuns || len(p) < n*37 || version < 4 && len(p) != n*37 {
 		return bad("run count")
 	}
 	for range n {
@@ -207272,6 +207299,23 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 			return bad("run reference")
 		}
 		r.runs = append(r.runs, f)
+	}
+	if version == 4 {
+		if len(p) < 4 {
+			return bad("merged trees")
+		}
+		if k := int(le.Uint32(take(4))); k > ftMaxKnown || len(p) != k*ftKnownSize || k == 0 && !r.partial {
+			return bad("merged trees")
+		}
+		for len(p) > 0 {
+			x := ftKnown{tree: id(take(16)), gen: u64()}
+			copy(x.commit[:], take(32))
+			x.anew = take(1)[0] == 1
+			if !validSnapshotUUID(x.tree) || x.tree == r.Tree || x.gen == 0 || len(r.known) > 0 && r.known[len(r.known)-1].tree >= x.tree {
+				return bad("merged trees")
+			}
+			r.known = append(r.known, x)
+		}
 	}
 	c := r.Counts
 	switch {
@@ -207364,6 +207408,8 @@ func (r *FileTreeRoot) adopt() *FileTreeRoot {
 	n := *r
 	n.OriginID, n.OriginGen, n.Origin = r.Tree, r.Gen, r.commit
 	n.Tree, n.Gen, n.ParentGen, n.Parent, n.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
+	n.nextIno = ftFresh(r.nextIno)
+	n.learn(nil, r)
 	return &n
 }
 
@@ -207386,6 +207432,11 @@ func (s *Store) ftPublishIn(part *rootPart, r *FileTreeRoot, commit func()) erro
 func (s *Store) ftFeatures(r *FileTreeRoot) error {
 	if r.meta {
 		if err := s.ensureFeature(ftMetaFeature); err != nil {
+			return err
+		}
+	}
+	if len(r.known) > 0 || r.partial {
+		if err := s.ensureFeature(ftMergeFeature); err != nil {
 			return err
 		}
 	}
@@ -208152,8 +208203,9 @@ type FileTree struct {
 	broken  error
 	closed  bool
 
-	from *rootSources // what a batch takes from other roots (section 16zu); nil: nothing yet
-	part *rootPart    // the next commit is a part of this, not a publication (section 16zx)
+	from *rootSources  // what a batch takes from other roots (section 16zu); nil: nothing yet
+	part *rootPart     // the next commit is a part of this, not a publication (section 16zx)
+	took *FileTreeRoot // what the next generation says of its origin and of merged trees, if not what the head says (section 16za2)
 
 	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
 	capRefs []volRef
@@ -209758,7 +209810,7 @@ func (t *FileTree) flush(all bool) (err error) {
 }
 
 func (t *FileTree) dirty() bool {
-	if t.head.Gen == 0 || t.folded || t.st.view.delta.n > 0 {
+	if t.head.Gen == 0 || t.folded || t.took != nil || t.st.view.delta.n > 0 {
 		return true
 	}
 	for _, f := range t.st.open {
@@ -209859,7 +209911,10 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	}
 	folded := t.folded
 	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, woven: t.woven, meta: t.meta, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
-		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
+		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin, known: t.head.known, partial: t.head.partial}
+	if x := t.took; x != nil {
+		r.OriginID, r.OriginGen, r.Origin, r.known, r.partial = x.OriginID, x.OriginGen, x.Origin, x.known, x.partial
+	}
 	if t.head.Gen > 0 {
 		r.ParentGen, r.Parent = t.head.Gen, t.head.commit
 	}
@@ -209905,7 +209960,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	for _, n := range v.runs {
 		t.last.OverlayRows += len(n.keys)
 	}
-	t.head, t.folded = r, false
+	t.head, t.folded, t.took = r, false, nil
 	return r, nil
 }
 
@@ -211574,6 +211629,12 @@ Trees are not buckets: no S3 request changes them. Every command that changes a 
   batch TREE                              operations from stdin, JSON lines, all or none
   revert -gen N TREE                      make the tree what it was in generation N, as a new generation
   fork TREE | delete TREE | retain -keep N TREE
+  diff [-common] [-limit N] TREE[@GEN] TREE[@GEN]
+                                          what differs, by path with renames; -common: what the second one did since
+                                          the newest generation that both include
+  merge [-plan] [-prefer ours|theirs] [-resolve PATH=ours|theirs]... [-base TREE@GEN] TREE BRANCH[@GEN]
+                                          bring what BRANCH, a fork, did into TREE as its next generation; with
+                                          conflicts, which are listed, nothing changes
   check TREE | digest TREE
   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
 -gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
@@ -211601,6 +211662,7 @@ var treeCommands = map[string]struct {
 	"setattr": {2, 2, true, false}, "batch": {1, 1, true, false}, "fork": {1, 1, true, false}, "delete": {1, 1, true, false},
 	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
 	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
+	"diff": {2, 2, false, false}, "merge": {2, 2, true, false},
 }
 
 type treeArgs struct {
@@ -211613,6 +211675,9 @@ type treeArgs struct {
 	op                FileTreeOp
 	sync              FileTreeSyncOptions
 	far               treeRemote
+	merge             TreeMergeRequest
+	common            bool
+	limit             int
 }
 
 func runTree(args []string) {
@@ -211634,7 +211699,9 @@ func runTree(args []string) {
 	var a treeArgs
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
 	f.Uint64Var(&a.gen, "gen", 0, "generation (0: the head)")
-	f.Uint64Var(&a.base, "base", 0, "base generation of an incremental bundle")
+	if cmd == "bundle-export" {
+		f.Uint64Var(&a.base, "base", 0, "base generation of an incremental bundle")
+	}
 	f.Uint64Var(&a.expect, "expect", 0, "refuse unless the head is this generation")
 	f.Var(&a.off, "offset", "byte offset")
 	f.Var(&a.length, "length", "byte count (cat: 0 is to the end)")
@@ -211663,6 +211730,28 @@ func runTree(args []string) {
 	f.StringVar(&a.far.cache, "map-cache", cache, "with -endpoint: directory that keeps the maps of trees between commands (empty: none)")
 	f.BoolVar(&a.far.update, "update", false, "with -endpoint, export -out: DIR may exist; only what differs is fetched and written")
 	f.BoolVar(&a.far.remove, "delete", false, "with -update: remove what the tree does not have")
+	f.BoolVar(&a.merge.Plan, "plan", false, "merge: say what would happen, change nothing")
+	f.StringVar(&a.merge.Prefer, "prefer", "", "merge: ours or theirs: whose changes count in conflicts")
+	f.Func("resolve", "merge: PATH=ours or PATH=theirs, for one conflict; may be given again", func(x string) error {
+		i := strings.LastIndexByte(x, '=')
+		if i < 0 {
+			return errors.New("needs PATH=ours or PATH=theirs")
+		}
+		if a.merge.Resolve == nil {
+			a.merge.Resolve = map[string]string{}
+		}
+		a.merge.Resolve[x[:i]] = x[i+1:]
+		return nil
+	})
+	if cmd == "merge" {
+		f.Func("base", "merge: TREE@GEN, a generation that both include", func(x string) error {
+			b, err := parseTreeAt(x)
+			a.merge.Base = &b
+			return err
+		})
+	}
+	f.BoolVar(&a.common, "common", false, "diff: from the newest generation that both include")
+	f.IntVar(&a.limit, "limit", 0, "diff: changes to list (0: up to 10000)")
 	f.Parse(args[1:])
 	if f.NArg() < c.min || f.NArg() > c.max {
 		usage()
@@ -211804,6 +211893,8 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		return edit(ops...)
 	}
 	switch cmd {
+	case "diff", "merge":
+		return treeBranches(cmd, args, &a, out, s.FileTreeDiff, s.FileTreeMerge)
 	case "create":
 		return show(s.FileTreeCreate())
 	case "import", "sync":
@@ -211945,6 +212036,1835 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		return show(s.FileTreeBundleImport(f, a.asNew))
 	}
 	return fmt.Errorf("unknown command %q", cmd)
+}
+
+// =============================================================================
+// 16za2. Branches of a file tree brought together (`zeros3 tree merge`, `tree diff`, DF208)
+//
+// A fork (section 16za) is a branch: one small file, whatever the tree's size. This section brings what was done in two
+// branches back into one tree: it finds the last state both have in common, and carries over what the other branch did since.
+//
+// Which file is which. An inode number means the same file in all branches of a tree. For that, a fork goes on numbering in a
+// range of its own, far above and chosen at random (ftFresh), so files made on two sides never have one number, and a merge
+// keeps every number. A renamed file is therefore a renamed file, whatever was written to it, and two equal files are two
+// files. Forks made by builds before this numbered on where their origin did; new files of such a fork get other numbers when it is
+// merged, and since nothing remembers which, it can be merged only once (ftKnown.anew).
+//
+// The common state. A root says which generation it follows (its own line), which one it took last (Origin), and, from version 4
+// on, which it took before (known). So a head alone says what its content includes, also when the generations between are gone.
+// The base is the newest generation that both sides include. It must still be there, as itself or as generation 1 of a fork
+// of it. If there are two and neither includes the other (each side took the other's state while both went on), nothing is
+// guessed: the caller chooses one with base.
+//
+// What changed. The maps of base and side are compared by their nodes, so what they share is not read. The change of a side is a set
+// of facts: names that lead elsewhere, and inodes that are new, gone, or have other content, attributes or extended attributes. A file
+// or directory that was removed and made again under its name is the same if it is a directory, or equal in everything but its
+// time, and else another one.
+//
+// What becomes of both. A fact of one side alone is taken. Equal facts are one. Files or directories that both made under one
+// name are one if both are directories or both files are equal. The later time wins. Everything else is a conflict:
+//
+//	content     both changed a file's bytes. They are not merged, whatever they are; the ranges are listed
+//	attributes  both changed the same attribute, or extended attribute, to different values
+//	name        a name leads to different things
+//	rename      both moved a file or directory, to different names, or one gave it another name while the other removed the one it had
+//	deleted     one side removed what the other changed or gave a further name
+//	directory   one side removed a directory in which the other put something
+//	cycle       directories moved below each other
+//
+// With a conflict nothing is published, and all are listed. For each of them (resolve), or for all (prefer), the caller can say
+// whose changes count. Then the other side's changes of what is in conflict are taken as not done, and with them what depends on them: of
+// a directory that is not made, everything in it. What conflicts after that is listed again.
+//
+// The result is the next generation of the tree. If the tree has not changed since the base it gets the maps of the other side as they
+// are. Otherwise the rows that differ are written into its own map, so it costs what the other side did. No content is copied:
+// chunks are named again. Files are read only where both sides touched them, or one made them anew, and only if their chunks differ
+// while their sizes are equal: to see whether the bytes are.
+//
+// Not merged: the text inside files. A generation of a tree without a common state, as of two imports, is refused.
+// =============================================================================
+
+const (
+	ftMaxKnown  = 40 // a root is at most volRootMaxSize
+	ftKnownSize = 57
+	ftNumbers   = 1 << 40 // the least distance between the numbers of two branches
+	ftNumberEnd = 1 << 62
+
+	treeMergeListed = 10_000 // conflicts in an answer
+	treeMergeRanges = 64     // of a conflict
+)
+
+var (
+	errTreeNoBase   = errors.New("tree: no common generation")
+	errTreeConflict = errors.New("tree: conflicts")
+)
+
+// ftKnown is a generation of another tree whose content is included.
+type ftKnown struct {
+	tree   string
+	gen    uint64
+	commit [32]byte
+	anew   bool // its new files have other numbers here
+}
+
+func (x *ftKnown) append(b []byte) []byte {
+	u := volUUIDBytes(x.tree)
+	b = binary.LittleEndian.AppendUint64(append(b, u[:]...), x.gen)
+	b = append(b, x.commit[:]...)
+	if x.anew {
+		return append(b, 1)
+	}
+	return append(b, 0)
+}
+
+func (x *ftKnown) String() string { return fmt.Sprintf("%s@%d", x.tree, x.gen) }
+
+// ftFresh gives the first number of a new branch whose other side goes on from n.
+func ftFresh(n uint64) uint64 {
+	if n >= ftNumberEnd {
+		return n // the branch cannot be merged
+	}
+	return n + ftNumbers + rand.Uint64N(ftNumbers)
+}
+
+// lineage lists the newest generation of every tree that the root includes, itself first of all.
+func (r *FileTreeRoot) lineage() map[string]ftKnown {
+	out := map[string]ftKnown{r.Tree: {r.Tree, r.Gen, r.commit, false}}
+	add := func(x ftKnown) {
+		old, ok := out[x.tree]
+		if x.anew = x.anew || old.anew; ok && old.gen >= x.gen {
+			old.anew = x.anew
+			x = old
+		}
+		out[x.tree] = x
+	}
+	if r.OriginID != "" && r.OriginID != r.Tree {
+		add(ftKnown{r.OriginID, r.OriginGen, r.Origin, false})
+	}
+	for _, x := range r.known {
+		add(x)
+	}
+	return out
+}
+
+// learn makes the root, whose own names and origin are set, include what the given ones do. alive says whether a tree is
+// still there: if there are too many, those that are not are forgotten first.
+func (r *FileTreeRoot) learn(alive func(id string) bool, from ...*FileTreeRoot) {
+	all := map[string]ftKnown{}
+	r.partial = false
+	for _, x := range from {
+		r.partial = r.partial || x.partial
+		for id, k := range x.lineage() {
+			if old, ok := all[id]; ok {
+				if k.anew = k.anew || old.anew; old.gen >= k.gen {
+					old.anew = k.anew
+					k = old
+				}
+			}
+			all[id] = k
+		}
+	}
+	delete(all, r.Tree)
+	if o, ok := all[r.OriginID]; ok && !o.anew && o.gen <= r.OriginGen {
+		delete(all, r.OriginID)
+	}
+	ids := slices.Sorted(maps.Keys(all)) // the oldest tree first
+	if len(ids) > ftMaxKnown && alive != nil {
+		ids = slices.DeleteFunc(ids, func(id string) bool { return !alive(id) })
+	}
+	if len(ids) > ftMaxKnown {
+		ids, r.partial = ids[len(ids)-ftMaxKnown:], true
+	}
+	r.known = nil
+	for _, id := range ids {
+		r.known = append(r.known, all[id])
+	}
+}
+
+func (s *Store) ftAlive(id string) bool {
+	_, err := os.Stat(s.rootDir(fileTreeKind, id))
+	return !os.IsNotExist(err)
+}
+
+// ftSucceed is src's content as the generation of tree id after head (nil: as its first).
+func (s *Store) ftSucceed(id string, head, src *FileTreeRoot) *FileTreeRoot {
+	r := *src
+	r.Tree, r.Gen, r.ParentGen, r.Parent, r.Created = id, 1, 0, [32]byte{}, ftNow().UTC()
+	r.OriginID, r.OriginGen, r.Origin = src.Tree, src.Gen, src.commit
+	if head == nil {
+		r.nextIno = ftFresh(src.nextIno)
+		r.learn(s.ftAlive, src)
+		return &r
+	}
+	r.Gen, r.ParentGen, r.Parent = head.Gen+1, head.Gen, head.commit
+	r.nextIno = max(src.nextIno, head.nextIno) // the head's numbers stay taken when the tree goes back
+	if src.Tree != id {
+		r.nextIno = ftFresh(r.nextIno)
+		r.learn(s.ftAlive, head, src)
+		return &r
+	}
+	r.OriginID, r.OriginGen, r.Origin, r.known, r.partial = head.OriginID, head.OriginGen, head.Origin, head.known, head.partial
+	return &r
+}
+
+// old reports a fork by a build that did not give it numbers of its own.
+func (r *FileTreeRoot) old() bool { return r.OriginID != "" && r.nextIno < ftNumbers }
+
+func (r *FileTreeRoot) sameMap(o *FileTreeRoot) bool {
+	return r.tree == o.tree && slices.Equal(r.runs, o.runs)
+}
+
+func (r *FileTreeRoot) String() string { return fmt.Sprintf("%s@%d", r.Tree, r.Gen) }
+
+// ftBaseReader opens the generation x, or generation 1 of one of the sides if that is a fork of it.
+func (s *Store) ftBaseReader(x ftKnown, sides ...*FileTreeRoot) (*FileTreeReader, error) {
+	open := func(id string, gen uint64, ok func(r *FileTreeRoot) bool) *FileTreeReader {
+		rd, err := s.FileTreeOpenReader(id, gen)
+		if err != nil {
+			return nil
+		}
+		if ok(rd.root) {
+			return rd
+		}
+		rd.Close()
+		return nil
+	}
+	if rd := open(x.tree, x.gen, func(r *FileTreeRoot) bool { return r.commit == x.commit }); rd != nil {
+		return rd, nil
+	}
+	for _, o := range sides {
+		if rd := open(o.Tree, 1, func(r *FileTreeRoot) bool {
+			return r.OriginID == x.tree && r.OriginGen == x.gen && r.Origin == x.commit
+		}); rd != nil {
+			return rd, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: both sides go back to %s, which is no longer there (retain keeps the newest generations only)", errTreeNoBase, x.String())
+}
+
+// ftCommon opens the newest generation that a and b include. want, if not nil, chooses it.
+func (s *Store) ftCommon(a, b *FileTreeRoot, want *TransactionFrom) (*FileTreeReader, error) {
+	la, lb := a.lineage(), b.lineage()
+	var both []ftKnown
+	for _, id := range slices.Sorted(maps.Keys(la)) {
+		x, y := la[id], lb[id]
+		if y.gen == 0 {
+			continue
+		}
+		if x.gen == y.gen && x.commit != y.commit {
+			return nil, fmt.Errorf("%w: the sides took different generations %s", errTreeNoBase, x.String())
+		}
+		if y.gen < x.gen {
+			x, y = y, x
+		}
+		x.anew = x.anew || y.anew
+		both = append(both, x)
+	}
+	if want != nil {
+		i := slices.IndexFunc(both, func(x ftKnown) bool { return x.tree == want.ID && x.gen >= want.Generation && want.Generation > 0 })
+		if i < 0 {
+			return nil, fmt.Errorf("%w: %s@%d is not a generation that both sides include", errTreeNoBase, want.ID, want.Generation)
+		}
+		if both[i].anew {
+			return nil, ftAnew(both[i])
+		}
+		rd, err := s.FileTreeOpenReader(want.ID, want.Generation)
+		if err == nil {
+			if err = composeCommitment(want.Commitment, rd.root.commit); err != nil {
+				rd.Close()
+				return nil, fmt.Errorf("%w: base: %v", errVolumeConflict, err)
+			}
+		}
+		return rd, err
+	}
+	if len(both) == 0 {
+		return nil, fmt.Errorf("%w: neither %s nor %s was forked from the other or from a tree they share", errTreeNoBase, a, b)
+	}
+	if a.partial || b.partial {
+		return nil, fmt.Errorf("%w is known for sure: a tree has taken more than %d others; choose one with base", errTreeNoBase, ftMaxKnown)
+	}
+	// One that another one includes is not the newest.
+	rds := make([]*FileTreeReader, len(both))
+	errs := make([]error, len(both))
+	for i := range both {
+		rds[i], errs[i] = s.ftBaseReader(both[i], a, b)
+	}
+	includes := func(i, j int) bool { return rds[i] != nil && rds[i].root.lineage()[both[j].tree].gen >= both[j].gen }
+	best := -1
+	var names []string
+	var gone error
+	for i := range both {
+		older := false
+		for j := range both { // two that include each other are one state: a generation and the fork read in its place
+			older = older || i != j && includes(j, i) && !(includes(i, j) && j > i)
+		}
+		if !older {
+			best, names, gone = i, append(names, both[i].String()), cmp.Or(gone, errs[i])
+		}
+	}
+	for i, r := range rds {
+		if r != nil && (i != best || len(names) > 1 || gone != nil) {
+			r.Close()
+		}
+	}
+	if gone != nil {
+		return nil, gone
+	}
+	if len(names) != 1 {
+		return nil, fmt.Errorf("%w is the newest: the sides took each other's states; choose one of %s with base", errTreeNoBase, strings.Join(names, " "))
+	}
+	if both[best].anew {
+		rds[best].Close()
+		return nil, ftAnew(both[best])
+	}
+	return rds[best], nil
+}
+
+func ftAnew(x ftKnown) error {
+	return fmt.Errorf("%w can be used: %s was forked by a build before DF208 and merged since; make a new fork and go on there", errTreeNoBase, x.String())
+}
+
+// ---- one side ------------------------------------------------------------------
+
+// ftSide is what one side did since the base. Its facts are in the numbers of the merge: the base's, and of new files the side's own.
+type ftSide struct {
+	name string
+	r    *FileTreeReader
+	v    *ftView
+	own  map[uint64]uint64            // the number in the side's map, where it is another
+	can  map[uint64]uint64            // and back
+	raw  map[uint64]map[string]uint64 // entries that differ, in the side's numbers; 0: gone
+	mod  map[uint64]bool              // inodes with rows that differ
+	made map[uint64]bool              // not in the base
+	gone map[uint64]bool              // of the base, not here
+	ents map[ftName]uint64            // names that lead elsewhere than in the base
+	adds map[uint64][]ftName          // of ents, by inode
+	rems map[uint64][]ftName
+}
+
+func (d *ftSide) num(x uint64) uint64 {
+	if n, ok := d.own[x]; ok {
+		return n
+	}
+	return x
+}
+
+func (d *ftSide) ofNum(n uint64) uint64 {
+	if x, ok := d.can[n]; ok {
+		return x
+	}
+	return n
+}
+
+func (d *ftSide) alias(x, n uint64) { d.own[x], d.can[n] = n, x }
+
+func ftRowIno(v *ftView, n uint64) (*ftInode, error) {
+	b, ok, err := v.get(ftKey(n, ftKindInode))
+	if !ok || err != nil {
+		return nil, err
+	}
+	in, err := ftDecodeInode(b)
+	return &in, err
+}
+
+// inode returns the side's inode x, nil if it has none.
+func (d *ftSide) inode(x uint64) (*ftInode, error) { return ftRowIno(d.v, d.num(x)) }
+
+// ftMerge is one merge: base, ours and theirs.
+type ftMerge struct {
+	s       *Store
+	base    *FileTreeReader
+	b       *ftView
+	o, t    *ftSide
+	next    uint64 // the next number to give out; 0: none was needed
+	anew    bool
+	force   map[uint64]*ftSide // whose attributes and content count where both changed them
+	dropped map[uint64]bool    // of ours: taken as not done
+	merged  map[ftName]uint64  // what every name leads to that a side changed
+	found   []*ftConflict
+}
+
+func (m *ftMerge) entry(dir uint64, name string) (uint64, error) {
+	b, ok, err := m.b.get(ftEntryKey(dir, name))
+	if !ok || err != nil {
+		return 0, err
+	}
+	_, x, err := ftDecodeEntry(b)
+	return x, err
+}
+
+// load compares a side's map with the base's.
+func (m *ftMerge) load(name string, r *FileTreeReader) (*ftSide, error) {
+	d := &ftSide{name: name, r: r, v: &r.st.view, own: map[uint64]uint64{}, can: map[uint64]uint64{}, raw: map[uint64]map[string]uint64{},
+		mod: map[uint64]bool{}, made: map[uint64]bool{}, gone: map[uint64]bool{}}
+	keys, err := m.s.ftDiffKeys(m.base.root, r.root)
+	if err != nil {
+		return nil, err
+	}
+	for _, k := range keys {
+		was, okB, err := m.b.get(k)
+		if err != nil {
+			return nil, err
+		}
+		is, ok, err := d.v.get(k)
+		if err != nil {
+			return nil, err
+		}
+		if ok == okB && bytes.Equal(was, is) {
+			continue
+		}
+		n := ftKeyIno(k)
+		if k[8] == ftKindEntry {
+			x := uint64(0)
+			if ok {
+				if _, x, err = ftDecodeEntry(is); err != nil {
+					return nil, err
+				}
+			}
+			if d.raw[n] == nil {
+				d.raw[n] = map[string]uint64{}
+			}
+			d.raw[n][k[9:]] = x
+			continue
+		}
+		if d.mod[n] = true; k[8] == ftKindInode {
+			switch {
+			case !ok:
+				d.gone[n] = true
+			case !okB:
+				d.made[n] = true
+			case was[0] != is[0]:
+				return nil, fmt.Errorf("%w can be used: inode %d is a %s in %s and a %s in %s, so their numbers do not belong together",
+					errTreeNoBase, n, ftTypes[was[0]].name, m.base.root, ftTypes[is[0]].name, r.root)
+			}
+		}
+	}
+	return d, nil
+}
+
+// again finds what the side removed and made again under its name (see above).
+func (m *ftMerge) again(d *ftSide) error {
+	var visit func(dir, n uint64) error
+	visit = func(dir, n uint64) error {
+		for _, name := range slices.Sorted(maps.Keys(d.raw[n])) {
+			k := d.raw[n][name]
+			if k == 0 || !d.made[d.ofNum(k)] {
+				continue
+			}
+			x, err := m.entry(dir, name)
+			if err != nil {
+				return err
+			}
+			if x == 0 || !d.gone[x] {
+				continue
+			}
+			was, err := ftRowIno(m.b, x)
+			if err != nil {
+				return err
+			}
+			is, err := ftRowIno(d.v, k)
+			if err != nil || was == nil || is == nil {
+				return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, name))
+			}
+			if was.typ != is.typ || was.nlink != 1 || is.nlink != 1 {
+				continue
+			}
+			if was.typ != ftDir {
+				if same, err := m.equal(m.b, x, was, d.v, k, is); err != nil {
+					return err
+				} else if !same {
+					continue
+				}
+			}
+			y := d.ofNum(k)
+			delete(d.made, y)
+			delete(d.mod, y)
+			delete(d.gone, x)
+			d.mod[x] = true
+			d.alias(x, k)
+			if was.typ == ftDir {
+				if err := visit(x, k); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	for _, n := range slices.Sorted(maps.Keys(d.raw)) {
+		if !d.made[d.ofNum(n)] && !d.gone[n] && d.can[n] == 0 {
+			if err := visit(n, n); err != nil {
+				return err
+			}
+		}
+	}
+	// The names, in the numbers of the merge.
+	d.ents = map[ftName]uint64{}
+	for n, names := range d.raw {
+		dir := d.ofNum(n)
+		for name, k := range names {
+			if at, ok := d.own[dir]; ok && at != n { // of a directory that was made again: the new one has it, or it is gone
+				if _, ok := d.raw[at][name]; ok {
+					continue
+				}
+			}
+			if k != 0 {
+				k = d.ofNum(k)
+			}
+			if was, err := m.entry(dir, name); err != nil {
+				return err
+			} else if was != k {
+				d.ents[ftName{dir, name}] = k
+			}
+		}
+	}
+	return nil
+}
+
+// equal reports whether two files, links or special files differ in nothing but their time.
+func (m *ftMerge) equal(va *ftView, a uint64, p *ftInode, vb *ftView, b uint64, q *ftInode) (bool, error) {
+	if p.typ != q.typ || p.mode != q.mode || p.uid != q.uid || p.gid != q.gid || p.size != q.size || p.target != q.target || p.typ != ftDir && p.parent != q.parent {
+		return false, nil
+	}
+	xa, err := va.xattrs(a)
+	if err != nil {
+		return false, err
+	}
+	xb, err := vb.xattrs(b)
+	if err != nil || !slices.EqualFunc(xa, xb, func(x, y FileTreeXattr) bool { return x.Name == y.Name && bytes.Equal(x.Value, y.Value) }) {
+		return false, err
+	}
+	if p.typ != ftFile {
+		return true, nil
+	}
+	return ftSameBytes(va, a, vb, b, p.size)
+}
+
+func ftSameExtents(va *ftView, a uint64, vb *ftView, b uint64, size int64) (bool, error) {
+	ea, err := va.extents(a, 0, size)
+	if err != nil {
+		return false, err
+	}
+	eb, err := vb.extents(b, 0, size)
+	return slices.EqualFunc(ea, eb, func(x, y ftExt) bool { return x.end == y.end && bytes.Equal(x.encode(), y.encode()) }), err
+}
+
+// ftSameBytes compares the bytes of two files of one size, and reads them only if their extents differ.
+func ftSameBytes(va *ftView, a uint64, vb *ftView, b uint64, size int64) (bool, error) {
+	same, err := ftSameExtents(va, a, vb, b, size)
+	if same || err != nil {
+		return same, err
+	}
+	p, q := make([]byte, min(size, 1<<20)), make([]byte, min(size, 1<<20))
+	for off := int64(0); off < size; off += int64(len(p)) {
+		n := min(size-off, int64(len(p)))
+		if err := cmpErr(va.readAt(a, p[:n], off), vb.readAt(b, q[:n], off)); err != nil {
+			return false, err
+		}
+		if !bytes.Equal(p[:n], q[:n]) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// index lists for every inode the names it got and lost.
+func (m *ftMerge) index(d *ftSide) error {
+	d.adds, d.rems = map[uint64][]ftName{}, map[uint64][]ftName{}
+	for k, x := range d.ents {
+		was, err := m.entry(k.dir, k.name)
+		if err != nil {
+			return err
+		}
+		if was != 0 {
+			d.rems[was] = append(d.rems[was], k)
+		}
+		if x != 0 {
+			d.adds[x] = append(d.adds[x], k)
+		}
+	}
+	for _, l := range []map[uint64][]ftName{d.adds, d.rems} {
+		for _, k := range l {
+			slices.SortFunc(k, ftNameCmp)
+		}
+	}
+	return nil
+}
+
+func ftNameCmp(a, b ftName) int {
+	return cmp.Or(cmp.Compare(a.dir, b.dir), strings.Compare(a.name, b.name))
+}
+
+// unify makes one of what both sides made under one name, if it is the same.
+func (m *ftMerge) unify() error {
+	o, t := m.o, m.t
+	var visit func(k ftName) error
+	visit = func(k ftName) error {
+		x, y := o.ents[k], t.ents[k]
+		if x == 0 || y == 0 || x == y || !o.made[x] || !t.made[y] {
+			return nil
+		}
+		p, err := o.inode(x)
+		if err != nil {
+			return err
+		}
+		q, err := t.inode(y)
+		if err != nil || p.typ != q.typ || p.nlink != 1 || q.nlink != 1 {
+			return err
+		}
+		if p.typ != ftDir {
+			if same, err := m.equal(o.v, o.num(x), p, t.v, t.num(y), q); err != nil || !same {
+				return err
+			}
+		}
+		n := t.num(y)
+		delete(t.own, y)
+		delete(t.made, y)
+		delete(t.mod, y)
+		t.made[x], t.mod[x] = true, true
+		t.alias(x, n)
+		t.ents[k] = x
+		if p.typ != ftDir {
+			return nil
+		}
+		for _, name := range slices.Sorted(maps.Keys(t.raw[n])) {
+			if z, ok := t.ents[ftName{y, name}]; ok {
+				delete(t.ents, ftName{y, name})
+				t.ents[ftName{x, name}] = z
+				if err := visit(ftName{x, name}); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	var both []ftName
+	for k := range t.ents {
+		if o.ents[k] != 0 {
+			both = append(both, k)
+		}
+	}
+	slices.SortFunc(both, ftNameCmp)
+	for _, k := range both {
+		if err := visit(k); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ftMergeOf compares the three generations.
+func (s *Store) ftMergeOf(base, ours, theirs *FileTreeReader) (m *ftMerge, err error) {
+	if ours.root.nextIno >= ftNumberEnd || theirs.root.nextIno >= ftNumberEnd {
+		return nil, fmt.Errorf("%w can be used: the inode numbers are used up", errTreeNoBase)
+	}
+	m = &ftMerge{s: s, base: base, b: &base.st.view, force: map[uint64]*ftSide{}, dropped: map[uint64]bool{}}
+	if m.o, err = m.load("ours", ours); err != nil {
+		return nil, err
+	}
+	if m.t, err = m.load("theirs", theirs); err != nil {
+		return nil, err
+	}
+	if ours.root.old() || theirs.root.old() { // both numbered on from the same place
+		for _, n := range slices.Sorted(maps.Keys(m.t.made)) {
+			if _, ok, err := m.o.v.get(ftKey(n, ftKindInode)); err != nil {
+				return nil, err
+			} else if ok {
+				x := m.number()
+				delete(m.t.made, n)
+				delete(m.t.mod, n)
+				m.t.made[x], m.t.mod[x], m.anew = true, true, true
+				m.t.alias(x, n)
+			}
+		}
+	}
+	for _, d := range []*ftSide{m.o, m.t} {
+		if err := m.again(d); err != nil {
+			return nil, err
+		}
+	}
+	return m, m.unify()
+}
+
+func (m *ftMerge) number() uint64 {
+	if m.next == 0 {
+		m.next = ftFresh(max(m.o.r.root.nextIno, m.t.r.root.nextIno))
+	}
+	m.next++
+	return m.next - 1
+}
+
+// ---- both sides ------------------------------------------------------------------
+
+// ftConflict is what cannot be decided. x is the file or directory, or key the name that leads to different things.
+type ftConflict struct {
+	kind string
+	x    uint64
+	key  ftName
+	what []string // attributes
+	at   []ftName // directory: names in it that would be left
+	lose *ftSide  // directory: the side that removed it
+	ring []uint64 // cycle: all of it
+}
+
+// has reports whether the side, as far as its changes count, has the inode.
+func (m *ftMerge) has(d *ftSide, x uint64) (bool, error) {
+	if d.made[x] {
+		return true, nil
+	}
+	if d.gone[x] {
+		return false, nil
+	}
+	_, ok, err := m.b.get(ftKey(x, ftKindInode))
+	return ok, err
+}
+
+// ftState3 is an inode as the merge has it: its row, and the views with its content and extended attributes.
+type ftState3 struct {
+	in   *ftInode
+	v    *ftView // content
+	n    uint64
+	xs   []FileTreeXattr
+	bad  []string // attributes in conflict
+	data bool     // and content
+}
+
+func (m *ftMerge) of(d *ftSide, x uint64) (*ftState3, error) {
+	v, n := m.b, x
+	if d != nil && (d.mod[x] || d.made[x]) {
+		v, n = d.v, d.num(x)
+	}
+	in, err := ftRowIno(v, n)
+	if err != nil || in == nil {
+		return nil, err
+	}
+	xs, err := v.xattrs(n)
+	return &ftState3{in: in, v: v, n: n, xs: xs}, err
+}
+
+func (a *ftState3) sameData(b *ftState3) (bool, error) {
+	if a.in.size != b.in.size || a.in.target != b.in.target {
+		return false, nil
+	}
+	if a.in.typ != ftFile || a.v == b.v && a.n == b.n {
+		return true, nil
+	}
+	return ftSameBytes(a.v, a.n, b.v, b.n, a.in.size)
+}
+
+func ftXattrOf(xs []FileTreeXattr, name string) *string {
+	for i := range xs {
+		if xs[i].Name == name {
+			v := string(xs[i].Value)
+			return &v
+		}
+	}
+	return nil
+}
+
+// ftPick is the merge of one value. ok is false if both changed it to different ones.
+func ftPick[T any](b, o, t T, same func(a, b T) bool) (v T, ok bool) {
+	switch {
+	case same(o, t) || same(t, b):
+		return o, true
+	case same(o, b):
+		return t, true
+	}
+	return o, false
+}
+
+func (m *ftMerge) inode(x uint64) (*ftState3, error) {
+	if !m.t.mod[x] {
+		return m.of(m.o, x)
+	}
+	if !m.o.mod[x] {
+		return m.of(m.t, x)
+	}
+	o, err := m.of(m.o, x)
+	if err != nil || o == nil {
+		return nil, err
+	}
+	t, err := m.of(m.t, x)
+	if err != nil || t == nil {
+		return nil, err
+	}
+	b, err := m.of(nil, x)
+	if err != nil {
+		return nil, err
+	}
+	out := *o
+	in := *o.in
+	out.in = &in
+	late := func(p, q *ftInode) bool { return p.sec < q.sec || p.sec == q.sec && p.nsec < q.nsec }
+	none := b == nil // both made it: what differs is a conflict
+	if none {
+		b = &ftState3{in: &ftInode{mode: math.MaxUint32, uid: math.MaxUint32, gid: math.MaxUint32, size: -1}}
+	}
+	want := m.force[x]
+	for _, f := range []struct {
+		name    string
+		b, o, t uint32
+		to      *uint32
+	}{{"mode", b.in.mode, o.in.mode, t.in.mode, &in.mode}, {"uid", b.in.uid, o.in.uid, t.in.uid, &in.uid}, {"gid", b.in.gid, o.in.gid, t.in.gid, &in.gid}} {
+		v, ok := ftPick(f.b, f.o, f.t, func(a, b uint32) bool { return a == b })
+		if !ok && want == m.t {
+			v = f.t
+		} else if !ok && want == nil {
+			out.bad = append(out.bad, f.name)
+		}
+		*f.to = v
+	}
+	names := map[string]bool{}
+	for _, l := range [][]FileTreeXattr{o.xs, t.xs} {
+		for i := range l {
+			names[l[i].Name] = true
+		}
+	}
+	out.xs = nil
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		tv := ftXattrOf(t.xs, name)
+		v, ok := ftPick(ftXattrOf(b.xs, name), ftXattrOf(o.xs, name), tv, func(a, b *string) bool { return a == b || a != nil && b != nil && *a == *b })
+		if !ok && want == m.t {
+			v = tv
+		} else if !ok && want == nil {
+			out.bad = append(out.bad, name)
+		}
+		if v != nil {
+			out.xs = append(out.xs, FileTreeXattr{name, []byte(*v)})
+		}
+	}
+	oldO, err := b.sameData(o)
+	if err != nil {
+		return nil, err
+	}
+	oldT, err := b.sameData(t)
+	if err != nil {
+		return nil, err
+	}
+	same, err := o.sameData(t)
+	if err != nil {
+		return nil, err
+	}
+	take := !same && oldO
+	if !same && !oldO && !oldT {
+		take, out.data = want == m.t, want == nil
+	}
+	if take {
+		out.v, out.n, in.size, in.target = t.v, t.n, t.in.size, t.in.target
+	}
+	if o.in.sec == b.in.sec && o.in.nsec == b.in.nsec && !none || late(o.in, t.in) && (none || t.in.sec != b.in.sec || t.in.nsec != b.in.nsec) {
+		in.sec, in.nsec = t.in.sec, t.in.nsec
+	}
+	return &out, nil
+}
+
+// changed reports whether a side did more to an inode of the base than setting its time or moving it.
+func (m *ftMerge) changed(d *ftSide, x uint64) (bool, error) {
+	if !d.mod[x] {
+		return false, nil
+	}
+	b, err := m.of(nil, x)
+	if err != nil {
+		return false, err
+	}
+	q, err := m.of(d, x)
+	if err != nil || b == nil || q == nil {
+		return false, err
+	}
+	same, err := b.sameData(q)
+	return !same || b.in.mode != q.in.mode || b.in.uid != q.in.uid || b.in.gid != q.in.gid ||
+		!slices.EqualFunc(b.xs, q.xs, func(x, y FileTreeXattr) bool { return x.Name == y.Name && bytes.Equal(x.Value, y.Value) }), err
+}
+
+// settle puts the sides together and lists the conflicts.
+func (m *ftMerge) settle() error {
+	o, t := m.o, m.t
+	m.merged, m.found = map[ftName]uint64{}, nil
+	if err := cmp.Or(m.index(o), m.index(t)); err != nil {
+		return err
+	}
+	hit := map[uint64]bool{} // in conflict already
+	conflict := func(c *ftConflict) {
+		if hit[c.x] && c.kind != "name" {
+			return
+		}
+		hit[c.x] = c.x != 0
+		m.found = append(m.found, c)
+	}
+	var keys []ftName
+	for k := range o.ents {
+		keys = append(keys, k)
+	}
+	for k := range t.ents {
+		if _, ok := o.ents[k]; !ok {
+			keys = append(keys, k)
+		}
+	}
+	slices.SortFunc(keys, ftNameCmp)
+	inos := map[uint64]bool{}
+	left := map[uint64][]ftName{} // what is in a directory, of the changed names
+	var names []*ftConflict
+	for _, k := range keys {
+		x, okO := o.ents[k]
+		y, okT := t.ents[k]
+		if !okO {
+			x = y
+		} else if okT && x != y {
+			names = append(names, &ftConflict{kind: "name", key: k})
+			for _, z := range []uint64{x, y} {
+				inos[z] = z != 0
+			}
+			continue
+		}
+		if m.merged[k] = x; x != 0 {
+			left[k.dir] = append(left[k.dir], k)
+		}
+	}
+	for _, d := range []*ftSide{o, t} {
+		for _, l := range []map[uint64]bool{d.mod, d.made, d.gone} {
+			for x := range l {
+				inos[x] = true
+			}
+		}
+		for _, l := range []map[uint64][]ftName{d.adds, d.rems} {
+			for x := range l {
+				inos[x] = true
+			}
+		}
+	}
+	delete(inos, 0)
+	list := slices.Sorted(maps.Keys(inos))
+	for _, x := range list {
+		inO, err := m.has(o, x)
+		if err != nil {
+			return err
+		}
+		inT, err := m.has(t, x)
+		if err != nil {
+			return err
+		}
+		b, err := ftRowIno(m.b, x)
+		if err != nil {
+			return err
+		}
+		both := false // removed one name and disagree about what it has instead
+		for _, k := range o.rems[x] {
+			both = both || slices.Contains(t.rems[x], k)
+		}
+		if both = both || o.made[x] && t.made[x]; both && !slices.Equal(o.adds[x], t.adds[x]) {
+			kind := "rename"
+			if !inO || !inT {
+				kind = "deleted"
+			}
+			conflict(&ftConflict{kind: kind, x: x})
+			continue
+		}
+		if b != nil && inO != inT {
+			d, lost := o, t
+			if inT {
+				d, lost = t, o
+			}
+			if some, err := m.changed(d, x); err != nil {
+				return err
+			} else if some || len(d.adds[x]) > 0 {
+				conflict(&ftConflict{kind: "deleted", x: x})
+			} else if b.typ == ftDir && len(left[x]) > 0 {
+				conflict(&ftConflict{kind: "directory", x: x, at: left[x], lose: lost})
+			}
+			continue
+		}
+		if !inO || !inT || !o.mod[x] || !t.mod[x] {
+			if b != nil && inO && inT {
+				if n := m.links(b, x); n < 1 { // each removed another one of its names
+					conflict(&ftConflict{kind: "deleted", x: x})
+				}
+			}
+			continue
+		}
+		is, err := m.inode(x)
+		if err != nil {
+			return err
+		}
+		if b != nil && m.links(b, x) < 1 {
+			conflict(&ftConflict{kind: "deleted", x: x})
+		} else if is.data {
+			conflict(&ftConflict{kind: "content", x: x, what: is.bad})
+		} else if len(is.bad) > 0 {
+			conflict(&ftConflict{kind: "attributes", x: x, what: is.bad})
+		}
+	}
+	for _, c := range names { // a name is in conflict by itself, unless its inode is already
+		if !hit[o.ents[c.key]] && !hit[t.ents[c.key]] {
+			m.found = append(m.found, c)
+		}
+	}
+	if len(m.found) > 0 {
+		return nil
+	}
+	// Directories that moved must still lead up to the root.
+	for _, x := range list {
+		if len(m.t.adds[x]) != 1 && len(m.o.adds[x]) != 1 {
+			continue
+		}
+		in, err := m.inode(x)
+		if err != nil {
+			return err
+		}
+		if in == nil || in.in.typ != ftDir {
+			continue
+		}
+		seen := map[uint64]bool{}
+		for at := x; at != ftRootIno; {
+			if seen[at] {
+				if at == x && !hit[x] {
+					ring := slices.Sorted(maps.Keys(seen))
+					conflict(&ftConflict{kind: "cycle", x: x, ring: ring})
+					for _, y := range ring {
+						hit[y] = true
+					}
+				}
+				break
+			}
+			seen[at] = true
+			if at, err = m.parent(at); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// links counts the names an inode of the base has now.
+func (m *ftMerge) links(b *ftInode, x uint64) int64 {
+	n := int64(b.nlink)
+	seen := map[ftName]bool{}
+	for _, d := range []*ftSide{m.o, m.t} {
+		for _, l := range [][]ftName{d.adds[x], d.rems[x]} {
+			for _, k := range l {
+				if seen[k] {
+					continue
+				}
+				seen[k] = true
+				if to, ok := m.merged[k]; !ok { // in conflict: not gone
+					if d.ents[k] == x {
+						n++
+					}
+				} else if to == x {
+					n++
+				} else if d.ents[k] != x {
+					n--
+				}
+			}
+		}
+	}
+	return n
+}
+
+func (m *ftMerge) parent(x uint64) (uint64, error) {
+	for _, d := range []*ftSide{m.t, m.o} {
+		for _, k := range d.adds[x] {
+			if m.merged[k] == x {
+				return k.dir, nil
+			}
+		}
+	}
+	in, err := ftRowIno(m.b, x)
+	if err != nil || in == nil {
+		return 0, cmp.Or(err, fmt.Errorf("%w: directory %d has no name", errFileTreeNode, x))
+	}
+	return in.parent, nil
+}
+
+// drop takes a side's changes of an inode, and what depends on them, as not done.
+func (m *ftMerge) drop(d *ftSide, x uint64) {
+	if x == 0 || !d.mod[x] && !d.made[x] && !d.gone[x] && len(d.adds[x])+len(d.rems[x]) == 0 {
+		return
+	}
+	made := d.made[x]
+	names := slices.Concat(d.adds[x], d.rems[x])
+	for _, l := range []map[uint64]bool{d.mod, d.made, d.gone} {
+		delete(l, x)
+	}
+	delete(d.adds, x)
+	delete(d.rems, x)
+	if d == m.o {
+		m.dropped[x] = true
+	}
+	for _, k := range names {
+		m.undo(d, k)
+	}
+	if made { // and what is in a directory that is not made; one that is not removed stays without what was removed from it
+		for k := range maps.Clone(d.ents) {
+			if k.dir == x {
+				m.undo(d, k)
+			}
+		}
+	}
+}
+
+// undo makes a name lead where it led in the base.
+func (m *ftMerge) undo(d *ftSide, k ftName) {
+	x, ok := d.ents[k]
+	if !ok {
+		return
+	}
+	delete(d.ents, k)
+	m.drop(d, x)
+	if was, _ := m.entry(k.dir, k.name); was != 0 { // read before without an error
+		m.drop(d, was)
+		if d.gone[k.dir] {
+			m.drop(d, k.dir)
+		}
+	}
+}
+
+// decide settles one conflict for a side.
+func (m *ftMerge) decide(c *ftConflict, win *ftSide) {
+	lose := m.o
+	if win == m.o {
+		lose = m.t
+	}
+	switch {
+	case c.kind == "content" || c.kind == "attributes":
+		m.force[c.x] = win
+	case c.kind == "name":
+		m.undo(lose, c.key)
+	case c.kind == "directory" && c.lose == win:
+		for _, k := range c.at {
+			m.undo(lose, k)
+		}
+	case c.kind == "cycle":
+		for _, x := range c.ring {
+			if len(lose.adds[x]) > 0 {
+				m.drop(lose, x)
+			}
+		}
+	default:
+		m.drop(lose, c.x)
+	}
+}
+
+// ---- the result --------------------------------------------------------------------
+
+// TreeMergeCounts says what a merge did to the tree, by files and directories.
+type TreeMergeCounts struct {
+	Added      int64 `json:"added"`
+	Removed    int64 `json:"removed"`
+	Moved      int64 `json:"moved"` // that have another name, or one more or less
+	Content    int64 `json:"content"`
+	Attributes int64 `json:"attributes"`
+	Rows       int64 `json:"rows"` // of the map
+}
+
+// apply writes what the merge has and the tree has not. w is the tree's writer at the head that ours is.
+func (m *ftMerge) apply(w *FileTree) (c TreeMergeCounts, err error) {
+	o, t := m.o, m.t
+	ours, delta := o.v, &ftRows{}
+	set := func(k string, v []byte) {
+		delta.set(k, v)
+		c.Rows++
+	}
+	inos := map[uint64]bool{}
+	for _, l := range []map[uint64]bool{t.mod, t.made, t.gone, m.dropped} {
+		for x := range l {
+			inos[x] = true
+		}
+	}
+	moved := map[uint64]bool{}
+	entry := func(k ftName, x uint64) error {
+		at := ftEntryKey(o.num(k.dir), k.name)
+		old, ok, err := ours.get(at)
+		if err != nil {
+			return err
+		}
+		if x == 0 {
+			if ok {
+				set(at, nil)
+				_, n, err := ftDecodeEntry(old)
+				moved[o.ofNum(n)] = true
+				return err
+			}
+			return nil
+		}
+		is, err := m.inode(x)
+		if err != nil || is == nil {
+			return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, k.name))
+		}
+		v := ftEncodeEntry(is.in.typ, o.num(x))
+		if ok && bytes.Equal(old, v) {
+			return nil
+		}
+		if ok {
+			_, n, err := ftDecodeEntry(old)
+			if err != nil {
+				return err
+			}
+			moved[o.ofNum(n)] = true
+		}
+		moved[x] = true
+		set(at, v)
+		return nil
+	}
+	for k, x := range m.merged {
+		if err := entry(k, x); err != nil {
+			return c, err
+		}
+	}
+	// Names that ours had changed and that count as not changed.
+	for n, names := range o.raw {
+		dir := o.ofNum(n)
+		for name := range names {
+			k := ftName{dir, name}
+			if _, ok := m.merged[k]; ok {
+				continue
+			}
+			x, err := m.entry(dir, name)
+			if err != nil {
+				return c, err
+			}
+			if ok, err := m.has(o, dir); err != nil {
+				return c, err
+			} else if !ok || x != 0 && t.gone[x] {
+				x = 0
+			}
+			if err := entry(k, x); err != nil {
+				return c, err
+			}
+		}
+	}
+	for x := range moved {
+		inos[x] = true
+	}
+	count := func(in *ftInode, by int64) {
+		switch in.typ {
+		case ftFile:
+			w.counts.Files += by
+			w.counts.Bytes += by * in.size
+		case ftDir:
+			w.counts.Dirs += by
+		case ftLink:
+			w.counts.Links += by
+		default:
+			w.counts.Files += by
+		}
+	}
+	for _, x := range slices.Sorted(maps.Keys(inos)) {
+		n := o.num(x)
+		was, err := ftRowIno(ours, n)
+		if err != nil {
+			return c, err
+		}
+		inO, err := m.has(o, x)
+		if err != nil {
+			return c, err
+		}
+		inT, err := m.has(t, x)
+		if err != nil {
+			return c, err
+		}
+		b, err := ftRowIno(m.b, x)
+		if err != nil {
+			return c, err
+		}
+		var is *ftState3
+		if inO && inT || b == nil && (inO || inT) {
+			if is, err = m.inode(x); err != nil {
+				return c, err
+			}
+		}
+		if was == nil && is == nil {
+			continue
+		}
+		var have, want []ftExt
+		var hx, wx []FileTreeXattr
+		if was != nil {
+			count(was, -1)
+			if hx, err = ours.xattrs(n); err != nil {
+				return c, err
+			}
+		}
+		data := was == nil || is == nil || is.v != ours || is.n != n
+		if data && was != nil && was.typ == ftFile {
+			if have, err = ours.extents(n, 0, ftMaxFile); err != nil {
+				return c, err
+			}
+		}
+		if is != nil {
+			in := *is.in
+			if b != nil {
+				in.nlink = uint32(m.links(b, x))
+			} else {
+				in.nlink = 0
+				for _, d := range []*ftSide{o, t} {
+					for _, k := range d.adds[x] {
+						if d == t && slices.Contains(o.adds[x], k) {
+							continue
+						}
+						if m.merged[k] == x {
+							in.nlink++
+						}
+					}
+				}
+			}
+			if in.typ == ftDir && x != ftRootIno {
+				p, err := m.parent(x)
+				if err != nil {
+					return c, err
+				}
+				in.parent = o.num(p)
+			}
+			if data && in.typ == ftFile {
+				if want, err = is.v.extents(is.n, 0, in.size); err != nil {
+					return c, err
+				}
+			}
+			wx = is.xs
+			count(&in, 1)
+			k, v := ftKey(n, ftKindInode), in.encode()
+			if was == nil || !bytes.Equal(was.encode(), v) {
+				set(k, v)
+			}
+			if in.typ > ftLink || len(wx) > 0 {
+				w.meta = true
+			}
+			if n >= w.nextIno && m.next == 0 {
+				m.number()
+			}
+			switch {
+			case was == nil:
+				c.Added++
+			default:
+				if moved[x] {
+					c.Moved++
+				}
+				if was.mode != in.mode || was.uid != in.uid || was.gid != in.gid || !slices.EqualFunc(hx, wx, func(x, y FileTreeXattr) bool { return x.Name == y.Name && bytes.Equal(x.Value, y.Value) }) {
+					c.Attributes++
+				}
+			}
+		} else {
+			set(ftKey(n, ftKindInode), nil)
+			c.Removed++
+		}
+		diff := false
+		for i, j := 0, 0; i < len(have) || j < len(want); {
+			switch {
+			case j == len(want) || i < len(have) && have[i].end < want[j].end:
+				set(ftExtentKey(n, have[i].end), nil)
+				w.dead, diff = w.dead+have[i].n, true
+				i++
+				continue
+			case i < len(have) && have[i].end == want[j].end:
+				if bytes.Equal(have[i].encode(), want[j].encode()) {
+					i, j = i+1, j+1
+					continue
+				}
+				w.dead += have[i].n
+				i++
+			}
+			set(ftExtentKey(n, want[j].end), want[j].encode())
+			w.woven, diff = w.woven || want[j].flags == ftWoven, true
+			j++
+		}
+		if diff && was != nil && is != nil || was != nil && is != nil && was.size != is.in.size {
+			c.Content++
+		}
+		for i, j := 0, 0; i < len(hx) || j < len(wx); {
+			switch {
+			case j == len(wx) || i < len(hx) && hx[i].Name < wx[j].Name:
+				set(ftXattrKey(n, hx[i].Name), nil)
+				i++
+				continue
+			case i < len(hx) && hx[i].Name == wx[j].Name:
+				if bytes.Equal(hx[i].Value, wx[j].Value) {
+					i, j = i+1, j+1
+					continue
+				}
+				i++
+			}
+			set(ftXattrKey(n, wx[j].Name), append([]byte{1}, wx[j].Value...))
+			j++
+		}
+	}
+	if w.counts.Bytes > ftMaxBytes {
+		return c, ftErr("merge", w.id, syscall.ENOSPC)
+	}
+	w.nextIno = max(w.nextIno, m.next)
+	for _, b := range delta.blocks {
+		for i := range b {
+			w.st.view.delta.set(b[i].key, b[i].val)
+		}
+	}
+	return c, nil
+}
+
+// ---- requests ------------------------------------------------------------------------
+
+// TreeMergeRequest brings a generation of another branch into a tree.
+type TreeMergeRequest struct {
+	From       TransactionFrom   `json:"from"` // generation 0: the head
+	Expect     uint64            `json:"expect,omitempty"`
+	Commitment string            `json:"commitment,omitempty"` // of the head: refuse any other
+	Base       *TransactionFrom  `json:"base,omitempty"`
+	Prefer     string            `json:"prefer,omitempty"`  // ours or theirs: whose changes count in every conflict that resolve does not name
+	Resolve    map[string]string `json:"resolve,omitempty"` // path of a conflict: ours or theirs
+	Plan       bool              `json:"plan,omitempty"`    // say what would happen
+}
+
+// TreeMerged is the answer.
+type TreeMerged struct {
+	Status string `json:"status"` // unchanged: theirs has nothing new; fast-forward: ours had nothing new; merged; or conflicts: nothing changed
+	Base   string `json:"base,omitempty"`
+	Ours   string `json:"ours"`
+	Theirs string `json:"theirs"`
+
+	Changes   *TreeMergeCounts `json:"changes,omitempty"` // to ours, of a merge
+	Conflicts []TreeConflict   `json:"conflicts,omitempty"`
+	More      int              `json:"more_conflicts,omitempty"`
+	Resolved  int              `json:"resolved,omitempty"` // conflicts that prefer and resolve decided
+	Root      json.RawMessage  `json:"root,omitempty"`
+
+	root *FileTreeRoot
+}
+
+// TreeConflict is a conflict as it is listed. The paths are those that the file, directory or name has in each state ("": none).
+type TreeConflict struct {
+	Path   string          `json:"path"` // ours, or else theirs, or else the base's: what resolve names
+	Raw    []byte          `json:"path_base64,omitempty"`
+	Kind   string          `json:"kind"`
+	What   []string        `json:"attributes,omitempty"`
+	Base   *TreeConflictOf `json:"base,omitempty"`
+	Ours   *TreeConflictOf `json:"ours,omitempty"` // nil: it has nothing there
+	Theirs *TreeConflictOf `json:"theirs,omitempty"`
+}
+
+type TreeConflictOf struct {
+	Path    string        `json:"path"`
+	Inode   uint64        `json:"inode"`
+	Type    string        `json:"type"`
+	Size    int64         `json:"size"`
+	Changed []VolumeRange `json:"changed,omitempty"` // content: where its chunks are not the base's; at most treeMergeRanges
+}
+
+// ftChangedRanges lists where a file's extents are not those of its base.
+func ftChangedRanges(b *ftState3, x *ftState3) (out []VolumeRange, err error) {
+	have := map[string]bool{}
+	id := func(e *ftExt) string { return fmt.Sprintf("%d %x", e.start(), e.encode()) }
+	old, err := b.v.extents(b.n, 0, b.in.size)
+	if err != nil {
+		return nil, err
+	}
+	for i := range old {
+		have[id(&old[i])] = true
+	}
+	now, err := x.v.extents(x.n, 0, x.in.size)
+	at := int64(0) // where the ranges that are equal end; holes are taken for changed only if the base had bytes there
+	note := func(off, end int64) {
+		if off >= end {
+			return
+		}
+		if k := len(out) - 1; k >= 0 && out[k].Off+out[k].Len == off {
+			out[k].Len += end - off
+		} else if len(out) < treeMergeRanges {
+			out = append(out, VolumeRange{off, end - off})
+		}
+	}
+	for i := range now {
+		if have[id(&now[i])] {
+			note(at, now[i].start())
+			at = now[i].end
+		}
+	}
+	note(at, x.in.size)
+	return out, err
+}
+
+// describe gives conflicts their paths, in their order. Finding names takes one pass over each map.
+func (m *ftMerge) describe(l []*ftConflict) ([]TreeConflict, error) {
+	want := map[uint64]bool{}
+	for _, c := range l {
+		if c.kind != "name" {
+			want[c.x] = true
+		}
+	}
+	base := &ftSide{name: "base", v: m.b}
+	names := map[*ftSide]*ftNames{}
+	for _, d := range []*ftSide{base, m.o, m.t} {
+		own := map[uint64]bool{}
+		for x := range want {
+			own[d.num(x)] = true
+		}
+		n, err := ftNamesOf(d.v, own)
+		if err != nil {
+			return nil, err
+		}
+		names[d] = n
+	}
+	at := func(d *ftSide, c *ftConflict) (*TreeConflictOf, error) {
+		x, k := c.x, ftName{}
+		if c.kind == "name" {
+			b, ok, err := d.v.get(ftEntryKey(d.num(c.key.dir), c.key.name))
+			if !ok || err != nil {
+				return nil, err
+			}
+			_, n, err := ftDecodeEntry(b)
+			if err != nil {
+				return nil, err
+			}
+			x, k = d.ofNum(n), ftName{d.num(c.key.dir), c.key.name}
+		} else if x != ftRootIno {
+			l := names[d].at[d.num(x)]
+			if len(l) == 0 {
+				return nil, nil
+			}
+			k = l[0]
+		}
+		in, err := d.inode(x)
+		if err != nil || in == nil {
+			return nil, err
+		}
+		out := &TreeConflictOf{Path: ".", Inode: d.num(x), Type: ftTypes[in.typ].name, Size: in.size}
+		if x != ftRootIno {
+			if out.Path, err = names[d].path(k.dir, k.name); err != nil {
+				return nil, err
+			}
+		}
+		if c.kind == "content" && d != base {
+			b, err := m.of(nil, x)
+			if err != nil || b == nil {
+				return out, err
+			}
+			out.Changed, err = ftChangedRanges(b, &ftState3{in: in, v: d.v, n: d.num(x)})
+			return out, err
+		}
+		return out, nil
+	}
+	out := make([]TreeConflict, 0, len(l))
+	for _, c := range l {
+		x := TreeConflict{Kind: c.kind, What: c.what}
+		for d, to := range map[*ftSide]**TreeConflictOf{base: &x.Base, m.o: &x.Ours, m.t: &x.Theirs} {
+			var err error
+			if *to, err = at(d, c); err != nil {
+				return nil, err
+			}
+		}
+		for _, y := range []*TreeConflictOf{x.Ours, x.Theirs, x.Base} {
+			if y != nil {
+				x.Path = y.Path
+				break
+			}
+		}
+		if !utf8.ValidString(x.Path) {
+			x.Raw = []byte(x.Path)
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// run settles the merge as the request says and lists the conflicts that are left.
+func (m *ftMerge) run(req *TreeMergeRequest, res *TreeMerged) error {
+	side := map[string]*ftSide{"ours": m.o, "theirs": m.t}
+	used := map[string]bool{}
+	for round := 0; ; round++ {
+		if err := m.settle(); err != nil {
+			return err
+		}
+		if len(m.found) == 0 {
+			break
+		}
+		if round > 10_000 {
+			return errors.New("tree: the conflicts do not settle; resolve fewer at once")
+		}
+		var list []TreeConflict
+		var err error
+		if len(req.Resolve) > 0 || req.Prefer == "" {
+			if list, err = m.describe(m.found); err != nil {
+				return err
+			}
+		}
+		var wins []*ftSide // looked up before anything is decided
+		decided := 0
+		for i := range m.found {
+			w := req.Prefer
+			if list != nil && req.Resolve[list[i].Path] != "" {
+				w = req.Resolve[list[i].Path]
+				used[list[i].Path] = true
+			}
+			if wins = append(wins, side[w]); w != "" {
+				decided++
+			}
+		}
+		for i, w := range wins {
+			if w != nil {
+				m.decide(m.found[i], w)
+			}
+		}
+		if res.Resolved += decided; decided > 0 {
+			continue // others may have gone with these, or come
+		}
+		res.Status = "conflicts"
+		slices.SortStableFunc(list, func(a, b TreeConflict) int { return strings.Compare(a.Path, b.Path) })
+		if len(list) > treeMergeListed {
+			res.More = len(list) - treeMergeListed
+			list = list[:treeMergeListed]
+		}
+		res.Conflicts = list
+		return nil
+	}
+	for _, p := range slices.Sorted(maps.Keys(req.Resolve)) {
+		if !used[p] {
+			return fmt.Errorf("%w: resolve names %q, which is not in conflict", errVolumeArgument, p)
+		}
+	}
+	return nil
+}
+
+func treeMergeCheck(base *TransactionFrom, prefer string, resolve map[string]string) error {
+	ok := func(x string) bool { return x == "ours" || x == "theirs" }
+	if prefer != "" && !ok(prefer) {
+		return fmt.Errorf("%w: prefer is ours or theirs", errVolumeArgument)
+	}
+	for p, x := range resolve {
+		if !ok(x) {
+			return fmt.Errorf("%w: resolve %q is ours or theirs", errVolumeArgument, p)
+		}
+	}
+	if base != nil && (!validSnapshotUUID(base.ID) || base.Generation == 0 || !rootCommitment(base.Commitment)) {
+		return fmt.Errorf("%w: base needs the UUID of a tree and a generation", errVolumeArgument)
+	}
+	return nil
+}
+
+// ftMergeInto merges theirs into ours. With w, the tree's writer at ours, the result is in w but for a fast-forward: that is
+// left to the caller, who publishes ftSucceed.
+func (s *Store) ftMergeInto(w *FileTree, ours, theirs *FileTreeReader, req *TreeMergeRequest) (*TreeMerged, error) {
+	res := &TreeMerged{Status: "unchanged", Ours: ours.root.String(), Theirs: theirs.root.String()}
+	if ours.root.Tree == theirs.root.Tree {
+		return res, fmt.Errorf("%w: a tree is not a branch of itself (revert goes back to an older generation)", errVolumeArgument)
+	}
+	if ours.root.lineage()[theirs.root.Tree].gen >= theirs.root.Gen && req.Base == nil {
+		return res, nil
+	}
+	base, err := s.ftCommon(ours.root, theirs.root, req.Base)
+	if err != nil {
+		return res, err
+	}
+	defer base.Close()
+	defer s.beginRead()()
+	res.Base = base.root.String()
+	switch {
+	case base.root.sameMap(theirs.root):
+		return res, nil
+	case base.root.sameMap(ours.root):
+		res.Status = "fast-forward"
+		return res, nil
+	}
+	m, err := s.ftMergeOf(base, ours, theirs)
+	if err != nil {
+		return res, err
+	}
+	if err := m.run(req, res); err != nil || res.Status == "conflicts" {
+		return res, err
+	}
+	res.Status = "merged"
+	plan := w == nil
+	if plan {
+		w = &FileTree{id: ours.root.Tree, st: ftState{view: ftView{delta: &ftRows{}}}, counts: ours.root.Counts, nextIno: ours.root.nextIno}
+	}
+	c, err := m.apply(w)
+	if res.Changes = &c; err != nil || plan {
+		return res, err
+	}
+	took := &FileTreeRoot{Tree: w.id, OriginID: theirs.root.Tree, OriginGen: theirs.root.Gen, Origin: theirs.root.commit}
+	took.learn(s.ftAlive, ours.root, theirs.root)
+	if m.anew {
+		took.renumbered(theirs.root)
+	}
+	w.took = took
+	return res, nil
+}
+
+// renumbered marks a tree whose new files got other numbers in r.
+func (r *FileTreeRoot) renumbered(o *FileTreeRoot) {
+	x := ftKnown{o.Tree, o.Gen, o.commit, true}
+	i, ok := slices.BinarySearchFunc(r.known, x.tree, func(a ftKnown, id string) int { return strings.Compare(a.tree, id) })
+	if ok {
+		r.known[i].anew = true
+		return
+	}
+	if r.known = slices.Insert(r.known, i, x); len(r.known) > ftMaxKnown {
+		r.known, r.partial = slices.Delete(r.known, 0, 1), true
+	}
+}
+
+// merge makes the participant's next generation by a merge.
+func (p *rootPart) merge(req *TreeMergeRequest) error {
+	head, err := p.s.FileTreeOpenReader(p.id, p.head.gen)
+	if err != nil {
+		return err
+	}
+	defer head.Close()
+	res := &TreeMerged{}
+	if err := p.tree.write(func() error { res, err = p.s.ftMergeInto(p.tree, head, p.rd, req); return err }); err != nil {
+		return err
+	}
+	switch res.Status {
+	case "conflicts":
+		return res.conflict()
+	case "fast-forward":
+		return p.adopt()
+	}
+	p.tree.part = p
+	_, err = p.tree.Commit()
+	return err
+}
+
+func (r *TreeMerged) conflict() error {
+	c := &r.Conflicts[0]
+	return fmt.Errorf("%w: %d between %s and %s, the first: %s of %q", errTreeConflict, len(r.Conflicts)+r.More, r.Ours, r.Theirs, c.Kind, c.Path)
+}
+
+// FileTreeMerge brings a generation of another branch into a tree, as its next generation.
+func (s *Store) FileTreeMerge(tree string, req TreeMergeRequest) (res *TreeMerged, err error) {
+	if err := treeMergeCheck(req.Base, req.Prefer, req.Resolve); err != nil {
+		return nil, err
+	}
+	if !validSnapshotUUID(tree) || !validSnapshotUUID(req.From.ID) || isOwnerID(tree) || isOwnerID(req.From.ID) || !rootCommitment(req.Commitment) || !rootCommitment(req.From.Commitment) {
+		return nil, fmt.Errorf("%w: a merge needs the UUIDs of two trees", errVolumeArgument)
+	}
+	theirs, err := s.FileTreeOpenReader(req.From.ID, req.From.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer theirs.Close()
+	if err := composeCommitment(req.From.Commitment, theirs.root.commit); err != nil {
+		return nil, fmt.Errorf("%w: from %s: %v", errVolumeConflict, theirs.root, err)
+	}
+	var w *FileTree
+	if !req.Plan {
+		defer s.beginOp()()
+		w, err = composeWriter(context.Background(), func() bool { return s.treeMounted(tree) }, func() (*FileTree, error) { return s.FileTreeOpen(tree, req.Expect) })
+		if err != nil {
+			return nil, err
+		}
+		defer w.Close()
+	}
+	ours, err := s.FileTreeOpenReader(tree, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer ours.Close()
+	if req.Expect != 0 && ours.root.Gen != req.Expect {
+		return nil, fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, ours.root.Gen, req.Expect)
+	}
+	if err := composeCommitment(req.Commitment, ours.root.commit); err != nil {
+		return nil, fmt.Errorf("%w: head %s: %v", errVolumeConflict, ours.root, err)
+	}
+	if req.Plan {
+		return s.ftMergeInto(nil, ours, theirs, &req)
+	}
+	if err := w.write(func() error { res, err = s.ftMergeInto(w, ours, theirs, &req); return err }); err != nil {
+		return nil, err
+	}
+	res.root = ours.root
+	switch res.Status {
+	case "fast-forward":
+		res.root = s.ftSucceed(tree, ours.root, theirs.root)
+		err = s.ftPublish(res.root, nil)
+	case "merged":
+		res.root, err = w.Commit()
+	}
+	if err == nil {
+		res.Root, err = json.Marshal(res.root)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+// TreeDiff is what differs between two generations of trees, as a CaptureDiff says it of a member.
+type TreeDiff struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+	CaptureMemberDiff
+}
+
+// FileTreeDiff compares two generations (0: the head), or with common the second one with the newest generation that both include.
+func (s *Store) FileTreeDiff(a, b TransactionFrom, common bool, limit int) (*TreeDiff, error) {
+	x, err := s.FileTreeOpenReader(a.ID, a.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer x.Close()
+	y, err := s.FileTreeOpenReader(b.ID, b.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer y.Close()
+	if common {
+		if x, err = s.ftCommon(x.root, y.root, nil); err != nil {
+			return nil, err
+		}
+		defer x.Close()
+	}
+	if limit <= 0 {
+		limit = treeMergeListed
+	}
+	defer s.beginRead()()
+	d := &TreeDiff{From: x.root.String(), To: y.root.String()}
+	d.Kind, d.Status, d.Bytes, d.ToBytes = "tree", "changed", x.root.Counts.Bytes, y.root.Counts.Bytes
+	if !x.root.sameMap(y.root) {
+		err = s.ftCompare(x, y, &d.CaptureMemberDiff, limit)
+	}
+	if d.Added+d.Removed+d.Changed+d.Renamed == 0 {
+		d.Status = "equal"
+	}
+	return d, err
+}
+
+// parseTreeAt reads TREE or TREE@GEN.
+func parseTreeAt(x string) (f TransactionFrom, err error) {
+	id, gen, ok := strings.Cut(x, "@")
+	if f.ID = id; ok {
+		f.Generation, err = strconv.ParseUint(gen, 10, 64)
+	}
+	if err != nil || !validSnapshotUUID(id) || ok && f.Generation == 0 {
+		return f, fmt.Errorf("%w: %q is not TREE or TREE@GENERATION", errVolumeArgument, x)
+	}
+	return f, nil
+}
+
+// treeBranches carries out `tree diff` and `tree merge`, on a store or a server.
+func treeBranches(cmd string, args []string, a *treeArgs, out io.Writer, diff func(a, b TransactionFrom, common bool, limit int) (*TreeDiff, error),
+	merge func(tree string, req TreeMergeRequest) (*TreeMerged, error)) error {
+	x, err := parseTreeAt(args[0])
+	if err != nil {
+		return err
+	}
+	y, err := parseTreeAt(args[1])
+	if err != nil {
+		return err
+	}
+	if cmd == "diff" {
+		d, err := diff(x, y, a.common, a.limit)
+		if err != nil {
+			return err
+		}
+		return ckShow(out, d)
+	}
+	if x.Generation != 0 {
+		return errors.New("merge changes the head of TREE; say -expect N to be sure which that is")
+	}
+	req := a.merge
+	req.From, req.Expect = y, a.expect
+	res, err := merge(x.ID, req)
+	if err != nil {
+		return err
+	}
+	if err := ckShow(out, res); err != nil || res.Status != "conflicts" {
+		return err
+	}
+	return res.conflict()
 }
 
 // =============================================================================
@@ -252854,6 +254774,8 @@ func parseComposeInto(arg string) (*ComposeInto, error) {
 //	GET    /_zeros3/v1/tree/stat?tree=[&generation=][&path=]
 //	GET    /_zeros3/v1/tree/ls?tree=[&generation=][&path=][&after=][&limit=]
 //	POST   /_zeros3/v1/tree/apply?tree=[&create=1][&expect=[&commitment=]][&keep=][&deflate=1]
+//	GET    /_zeros3/v1/tree/diff?tree=[&generation=]&with=[&with_generation=][&common=1][&limit=]
+//	POST   /_zeros3/v1/tree/merge?tree=    a TreeMergeRequest; the answer is a TreeMerged (section 16za2)
 //	POST   /_zeros3/v1/tree/create | fork?tree=[&generation=] | retain?tree=&keep=
 //	DELETE /_zeros3/v1/tree/delete?tree=[&generation=]
 //
@@ -252882,7 +254804,7 @@ func parseComposeInto(arg string) (*ComposeInto, error) {
 
 const (
 	zeros3TreePrefix = "/_zeros3/v1/tree/"
-	treeAPIVersion   = 1
+	treeAPIVersion   = 2 // 1: without diff and merge
 
 	treeMaxBatch   = 64 << 20 // of a batch as it is sent
 	treeMaxDecoded = 1 << 30  // of its JSON
@@ -253093,6 +255015,8 @@ func (srv *Server) handleTree(w http.ResponseWriter, r *http.Request, rawPath, r
 	limit := int64(64 << 10)
 	if op == "POST apply" {
 		limit = treeMaxBatch
+	} else if op == "POST merge" {
+		limit = 1 << 20 // paths in resolve
 	}
 	if r.ContentLength > 256<<10 || r.ContentLength < 0 { // large bodies are few at a time
 		release, err := srv.store.volHandles.io.acquire(r.Context())
@@ -253190,6 +255114,23 @@ func (s *Store) treeOp(op, rawQuery string, body []byte) (any, error) {
 			}
 			return out, err
 		})
+	case "GET diff":
+		err := query("tree", "generation", "with", "with_generation", "common", "limit")
+		limit := int(min(q.num("limit", false), treeMergeListed))
+		if err = cmp.Or(err, q.err); err != nil {
+			return nil, err
+		}
+		return volReply(s.FileTreeDiff(TransactionFrom{ID: tree, Generation: gen}, TransactionFrom{ID: q.q.Get("with"), Generation: uint64(q.num("with_generation", false))}, q.flag("common"), limit))
+	case "POST merge":
+		if err := query("tree"); err != nil {
+			return nil, err
+		}
+		var req TreeMergeRequest
+		dec := json.NewDecoder(bytes.NewReader(body))
+		if dec.DisallowUnknownFields(); dec.Decode(&req) != nil || dec.More() {
+			return nil, fmt.Errorf("%w: a merge is asked for as one JSON object (TreeMergeRequest)", errVolumeArgument)
+		}
+		return volReply(s.FileTreeMerge(tree, req))
 	case "POST create":
 		if err := query(); err != nil {
 			return nil, err
@@ -253324,7 +255265,7 @@ func newTreeSend(cfg syncClientConfig, workers, mbit int) (*treeSend, error) {
 		return nil, err
 	}
 	caps, ok := bulkCapsOf(d)
-	if d.TreeAPI < treeAPIVersion || !d.NativeStream || !ok {
+	if d.TreeAPI < 1 || !d.NativeStream || !ok {
 		return nil, errors.New("the server does not take changes of file trees")
 	}
 	return &treeSend{cfg: cfg, caps: caps, mbit: mbit, known: map[[32]byte]bool{}, places: map[[32]byte]treePlace{}, memo: map[string]*treeWork{}}, nil
@@ -254120,6 +256061,22 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 		})
 	}
 	switch cmd {
+	case "diff", "merge":
+		return treeBranches(cmd, args, &a, out, func(x, y TransactionFrom, common bool, limit int) (*TreeDiff, error) {
+			q := volValues("tree", x.ID, "generation", x.Generation, "with", y.ID, "with_generation", y.Generation, "limit", limit)
+			if common {
+				q.Set("common", "1")
+			}
+			d := &TreeDiff{}
+			return d, c.do(http.MethodGet, "diff", q, nil, d)
+		}, func(tree string, req TreeMergeRequest) (*TreeMerged, error) {
+			body, err := json.Marshal(req)
+			res := &TreeMerged{}
+			if err == nil {
+				err = c.do(http.MethodPost, "merge", volValues("tree", tree), body, res)
+			}
+			return res, err
+		})
 	case "create":
 		q.Del("tree")
 		return call(http.MethodPost, "create")
@@ -254683,7 +256640,8 @@ type TransactionRoot struct {
 	Expect     uint64 `json:"expect,omitempty"`     // the head; needed unless Create
 	Commitment string `json:"commitment,omitempty"` // of that generation: refuse any other
 
-	From *TransactionFrom `json:"from,omitempty"`
+	From  *TransactionFrom  `json:"from,omitempty"`
+	Merge *TransactionMerge `json:"merge,omitempty"` // tree: bring from into the head instead of taking it as it is (section 16za2)
 
 	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
 	Write []TransactionWrite `json:"write,omitempty"` // volume
@@ -254699,6 +256657,13 @@ type TransactionFrom struct {
 	ID         string `json:"id"`
 	Generation uint64 `json:"generation"`
 	Commitment string `json:"commitment,omitempty"` // refuse any other
+}
+
+// TransactionMerge says how, as in a TreeMergeRequest. A conflict that is left refuses the transaction.
+type TransactionMerge struct {
+	Base    *TransactionFrom  `json:"base,omitempty"`
+	Prefer  string            `json:"prefer,omitempty"`
+	Resolve map[string]string `json:"resolve,omitempty"`
 }
 
 // TransactionWrite puts ranges one after the other into a volume.
@@ -254776,6 +256741,10 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("its content is either from another generation or written here")
 		case r.From != nil && (!validSnapshotUUID(r.From.ID) || r.From.Generation == 0 || !rootCommitment(r.From.Commitment)):
 			return bad("from needs the UUID of a %s and a generation", k.name())
+		case r.Merge != nil && (r.From == nil || k != fileTreeKind || r.Create || r.From.ID == r.Tree):
+			return bad("merge brings a generation of another tree (from) into one that is there")
+		case r.Merge != nil && treeMergeCheck(r.Merge.Base, r.Merge.Prefer, r.Merge.Resolve) != nil:
+			return bad("%v", treeMergeCheck(r.Merge.Base, r.Merge.Prefer, r.Merge.Resolve))
 		case r.Size < 0 || k == volumeKind && r.Create && r.From == nil && r.Size == 0:
 			return bad("a new volume needs its size")
 		}
@@ -254828,6 +256797,11 @@ func (s *Store) ownRoots(o *owner, q *TransactionRequest) error {
 				return fmt.Errorf("root %d: %w", i, err)
 			}
 		}
+		if r.Merge != nil && r.Merge.Base != nil {
+			if err := has(k, r.Merge.Base.ID); err != nil {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+		}
 		for j := range r.Do {
 			if f := r.Do[j].From; f != nil {
 				src = append(src, *f)
@@ -254856,7 +256830,8 @@ type rootPart struct {
 
 	vol  *VolumeWriter
 	tree *FileTree
-	src  *bundleRoot // of from
+	src  *bundleRoot     // of from
+	rd   *FileTreeReader // its reader, of a tree
 	free func() error
 
 	next  *bundleRoot
@@ -254967,7 +256942,7 @@ func (p *rootPart) source() error {
 		if err != nil {
 			return err
 		}
-		p.src, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd.Close
+		p.src, p.rd, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd, rd.Close
 	}
 	if err := composeCommitment(f.Commitment, p.src.commit); err != nil {
 		return fmt.Errorf("%w: from %s: %v", errVolumeConflict, volKey(f.ID, f.Generation), err)
@@ -254978,6 +256953,9 @@ func (p *rootPart) source() error {
 // fill stores the next generation.
 func (p *rootPart) fill(ctx context.Context) error {
 	q := p.q
+	if x := q.Merge; x != nil {
+		return p.merge(&TreeMergeRequest{Base: x.Base, Prefer: x.Prefer, Resolve: x.Resolve})
+	}
 	if p.src != nil {
 		return p.adopt()
 	}
@@ -255059,13 +257037,11 @@ func (p *rootPart) adopt() error {
 		}
 		return p.s.volPublishIn(p, &r, nil)
 	}
-	r := *p.src.tree
-	r.Tree, r.Gen, r.ParentGen, r.Parent, r.Created = p.id, gen+1, gen, parent, ftNow().UTC()
-	r.OriginID, r.OriginGen, r.Origin = oid, ogen, ocommit
+	var head *FileTreeRoot
 	if p.head != nil {
-		r.nextIno = max(r.nextIno, p.head.tree.nextIno) // the head's numbers stay taken when the tree goes back
+		head = p.head.tree
 	}
-	return p.s.ftPublishIn(p, &r, nil)
+	return p.s.ftPublishIn(p, p.s.ftSucceed(p.id, head, p.src.tree), nil)
 }
 
 func (p *rootPart) close() {
