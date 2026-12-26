@@ -1,0 +1,119 @@
+=== RUN   TestBacklogNativePatchFrameDirect1838
+=== RUN   TestBacklogNativePatchFrameDirect1838/engine207-211
+    regression_test.go:42: input from sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3 bytes=9255030
+    regression_test.go:42: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    regression_test.go:83: raw native plan ns=120114065 size=198898 windows=5 literal=169038 read=9999903
+    regression_test.go:171: packed=false reuse=false stock=true trial=0 bytes=198682 ns/op=46436 alloc/op=397688
+    regression_test.go:171: packed=false reuse=false stock=false trial=0 bytes=198682 ns/op=34856 alloc/op=208264
+    regression_test.go:171: packed=false reuse=false stock=false trial=1 bytes=198682 ns/op=30148 alloc/op=208264
+    regression_test.go:171: packed=false reuse=false stock=true trial=1 bytes=198682 ns/op=74631 alloc/op=397689
+    regression_test.go:171: packed=false reuse=false stock=true trial=2 bytes=198682 ns/op=56244 alloc/op=397688
+    regression_test.go:171: packed=false reuse=false stock=false trial=2 bytes=198682 ns/op=32296 alloc/op=208264
+    regression_test.go:171: packed=false reuse=true stock=true trial=0 bytes=198682 ns/op=5332 alloc/op=88
+    regression_test.go:171: packed=false reuse=true stock=false trial=0 bytes=198682 ns/op=8703 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=false trial=1 bytes=198682 ns/op=8591 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=true trial=1 bytes=198682 ns/op=9587 alloc/op=88
+    regression_test.go:171: packed=false reuse=true stock=true trial=2 bytes=198682 ns/op=8180 alloc/op=88
+    regression_test.go:171: packed=false reuse=true stock=false trial=2 bytes=198682 ns/op=8687 alloc/op=0
+    regression_test.go:171: packed=true reuse=false stock=true trial=0 bytes=82624 ns/op=33110 alloc/op=243200
+    regression_test.go:171: packed=true reuse=false stock=false trial=0 bytes=82624 ns/op=17945 alloc/op=92680
+    regression_test.go:171: packed=true reuse=false stock=false trial=1 bytes=82624 ns/op=17307 alloc/op=92680
+    regression_test.go:171: packed=true reuse=false stock=true trial=1 bytes=82624 ns/op=44711 alloc/op=243200
+    regression_test.go:171: packed=true reuse=false stock=true trial=2 bytes=82624 ns/op=38047 alloc/op=243200
+    regression_test.go:171: packed=true reuse=false stock=false trial=2 bytes=82624 ns/op=5744 alloc/op=92680
+    regression_test.go:171: packed=true reuse=true stock=true trial=0 bytes=82624 ns/op=15614 alloc/op=84320
+    regression_test.go:171: packed=true reuse=true stock=false trial=0 bytes=82624 ns/op=3803 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=false trial=1 bytes=82624 ns/op=1897 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=true trial=1 bytes=82624 ns/op=18216 alloc/op=84320
+    regression_test.go:171: packed=true reuse=true stock=true trial=2 bytes=82624 ns/op=10233 alloc/op=84320
+    regression_test.go:171: packed=true reuse=true stock=false trial=2 bytes=82624 ns/op=4848 alloc/op=0
+=== RUN   TestBacklogNativePatchFrameDirect1838/engine203-211
+    regression_test.go:42: input from sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124 bytes=9019250
+    regression_test.go:42: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    regression_test.go:83: raw native plan ns=110139409 size=356307 windows=3 literal=300117 read=13007095
+    regression_test.go:171: packed=false reuse=false stock=true trial=0 bytes=356091 ns/op=125936 alloc/op=680048
+    regression_test.go:171: packed=false reuse=false stock=false trial=0 bytes=356091 ns/op=43277 alloc/op=524312
+    regression_test.go:171: packed=false reuse=false stock=false trial=1 bytes=356091 ns/op=94744 alloc/op=524312
+    regression_test.go:171: packed=false reuse=false stock=true trial=1 bytes=356091 ns/op=84792 alloc/op=680048
+    regression_test.go:171: packed=false reuse=false stock=true trial=2 bytes=356091 ns/op=65033 alloc/op=680048
+    regression_test.go:171: packed=false reuse=false stock=false trial=2 bytes=356091 ns/op=86995 alloc/op=524312
+    regression_test.go:171: packed=false reuse=true stock=true trial=0 bytes=356091 ns/op=21458 alloc/op=56
+    regression_test.go:171: packed=false reuse=true stock=false trial=0 bytes=356091 ns/op=19073 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=false trial=1 bytes=356091 ns/op=14785 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=true trial=1 bytes=356091 ns/op=14468 alloc/op=56
+    regression_test.go:171: packed=false reuse=true stock=true trial=2 bytes=356091 ns/op=14154 alloc/op=56
+    regression_test.go:171: packed=false reuse=true stock=false trial=2 bytes=356091 ns/op=12120 alloc/op=0
+    regression_test.go:171: packed=true reuse=false stock=true trial=0 bytes=148197 ns/op=112613 alloc/op=696448
+    regression_test.go:171: packed=true reuse=false stock=false trial=0 bytes=148197 ns/op=39640 alloc/op=229400
+    regression_test.go:171: packed=true reuse=false stock=false trial=1 bytes=148197 ns/op=19061 alloc/op=229400
+    regression_test.go:171: packed=true reuse=false stock=true trial=1 bytes=148197 ns/op=107776 alloc/op=696448
+    regression_test.go:171: packed=true reuse=false stock=true trial=2 bytes=148197 ns/op=88666 alloc/op=696448
+    regression_test.go:171: packed=true reuse=false stock=false trial=2 bytes=148197 ns/op=18170 alloc/op=229400
+    regression_test.go:171: packed=true reuse=true stock=true trial=0 bytes=148197 ns/op=23182 alloc/op=155720
+    regression_test.go:171: packed=true reuse=true stock=false trial=0 bytes=148197 ns/op=5691 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=false trial=1 bytes=148197 ns/op=7230 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=true trial=1 bytes=148197 ns/op=19704 alloc/op=155720
+    regression_test.go:171: packed=true reuse=true stock=true trial=2 bytes=148197 ns/op=35566 alloc/op=155720
+    regression_test.go:171: packed=true reuse=true stock=false trial=2 bytes=148197 ns/op=6391 alloc/op=0
+=== RUN   TestBacklogNativePatchFrameDirect1838/curl-gzip
+    regression_test.go:42: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    regression_test.go:42: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    regression_test.go:83: raw native plan ns=239722295 size=4505292 windows=2 literal=4500063 read=8999304
+    regression_test.go:171: packed=false reuse=false stock=true trial=0 bytes=4505076 ns/op=1513573 alloc/op=9371786
+    regression_test.go:171: packed=false reuse=false stock=false trial=0 bytes=4505076 ns/op=3799711 alloc/op=9388058
+    regression_test.go:171: packed=false reuse=false stock=false trial=1 bytes=4505076 ns/op=3652491 alloc/op=9388069
+    regression_test.go:171: packed=false reuse=false stock=true trial=1 bytes=4505076 ns/op=1928531 alloc/op=9371788
+    regression_test.go:171: packed=false reuse=false stock=true trial=2 bytes=4505076 ns/op=2054837 alloc/op=9371786
+    regression_test.go:171: packed=false reuse=false stock=false trial=2 bytes=4505076 ns/op=2828687 alloc/op=9388060
+    regression_test.go:171: packed=false reuse=true stock=true trial=0 bytes=4505076 ns/op=273504 alloc/op=80
+    regression_test.go:171: packed=false reuse=true stock=false trial=0 bytes=4505076 ns/op=205364 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=false trial=1 bytes=4505076 ns/op=246889 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=true trial=1 bytes=4505076 ns/op=200308 alloc/op=80
+    regression_test.go:171: packed=false reuse=true stock=true trial=2 bytes=4505076 ns/op=209779 alloc/op=80
+    regression_test.go:171: packed=false reuse=true stock=false trial=2 bytes=4505076 ns/op=195012 alloc/op=0
+    regression_test.go:171: packed=true reuse=false stock=true trial=0 bytes=4504376 ns/op=2512618 alloc/op=9376348
+    regression_test.go:171: packed=true reuse=false stock=false trial=0 bytes=4504376 ns/op=2836148 alloc/op=9388058
+    regression_test.go:171: packed=true reuse=false stock=false trial=1 bytes=4504376 ns/op=2397884 alloc/op=9388057
+    regression_test.go:171: packed=true reuse=false stock=true trial=1 bytes=4504376 ns/op=2980958 alloc/op=9376348
+    regression_test.go:171: packed=true reuse=false stock=true trial=2 bytes=4504376 ns/op=2492122 alloc/op=9376348
+    regression_test.go:171: packed=true reuse=false stock=false trial=2 bytes=4504376 ns/op=2333549 alloc/op=9388058
+    regression_test.go:171: packed=true reuse=true stock=true trial=0 bytes=4504376 ns/op=380549 alloc/op=4640
+    regression_test.go:171: packed=true reuse=true stock=false trial=0 bytes=4504376 ns/op=191292 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=false trial=1 bytes=4504376 ns/op=344881 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=true trial=1 bytes=4504376 ns/op=321620 alloc/op=4640
+    regression_test.go:171: packed=true reuse=true stock=true trial=2 bytes=4504376 ns/op=184885 alloc/op=4640
+    regression_test.go:171: packed=true reuse=true stock=false trial=2 bytes=4504376 ns/op=167453 alloc/op=0
+=== RUN   TestBacklogNativePatchFrameDirect1838/curl-tar
+    regression_test.go:42: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    regression_test.go:42: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    regression_test.go:83: raw native plan ns=580960593 size=1352961 windows=7 literal=1029535 read=69767008
+    regression_test.go:171: packed=false reuse=false stock=true trial=0 bytes=1352743 ns/op=755895 alloc/op=4325761
+    regression_test.go:171: packed=false reuse=false stock=false trial=0 bytes=1352743 ns/op=616043 alloc/op=4251673
+    regression_test.go:171: packed=false reuse=false stock=false trial=1 bytes=1352743 ns/op=1211326 alloc/op=4251673
+    regression_test.go:171: packed=false reuse=false stock=true trial=1 bytes=1352743 ns/op=838202 alloc/op=4325760
+    regression_test.go:171: packed=false reuse=false stock=true trial=2 bytes=1352743 ns/op=635524 alloc/op=4325761
+    regression_test.go:171: packed=false reuse=false stock=false trial=2 bytes=1352743 ns/op=594106 alloc/op=4251673
+    regression_test.go:171: packed=false reuse=true stock=true trial=0 bytes=1352743 ns/op=53596 alloc/op=328
+    regression_test.go:171: packed=false reuse=true stock=false trial=0 bytes=1352743 ns/op=48227 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=false trial=1 bytes=1352743 ns/op=45075 alloc/op=0
+    regression_test.go:171: packed=false reuse=true stock=true trial=1 bytes=1352743 ns/op=53511 alloc/op=328
+    regression_test.go:171: packed=false reuse=true stock=true trial=2 bytes=1352743 ns/op=37157 alloc/op=328
+    regression_test.go:171: packed=false reuse=true stock=false trial=2 bytes=1352743 ns/op=65905 alloc/op=0
+    regression_test.go:171: packed=true reuse=false stock=true trial=0 bytes=501967 ns/op=855730 alloc/op=2837192
+    regression_test.go:171: packed=true reuse=false stock=false trial=0 bytes=501967 ns/op=255593 alloc/op=1712152
+    regression_test.go:171: packed=true reuse=false stock=false trial=1 bytes=501967 ns/op=206661 alloc/op=1712152
+    regression_test.go:171: packed=true reuse=false stock=true trial=1 bytes=501967 ns/op=666573 alloc/op=2837193
+    regression_test.go:171: packed=true reuse=false stock=true trial=2 bytes=501967 ns/op=477831 alloc/op=2837193
+    regression_test.go:171: packed=true reuse=false stock=false trial=2 bytes=501967 ns/op=219710 alloc/op=1712152
+    regression_test.go:171: packed=true reuse=true stock=true trial=0 bytes=501967 ns/op=83510 alloc/op=535184
+    regression_test.go:171: packed=true reuse=true stock=false trial=0 bytes=501967 ns/op=14178 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=false trial=1 bytes=501967 ns/op=17302 alloc/op=0
+    regression_test.go:171: packed=true reuse=true stock=true trial=1 bytes=501967 ns/op=103067 alloc/op=535184
+    regression_test.go:171: packed=true reuse=true stock=true trial=2 bytes=501967 ns/op=86313 alloc/op=535184
+    regression_test.go:171: packed=true reuse=true stock=false trial=2 bytes=501967 ns/op=24936 alloc/op=0
+--- PASS: TestBacklogNativePatchFrameDirect1838 (10.03s)
+    --- PASS: TestBacklogNativePatchFrameDirect1838/engine207-211 (0.82s)
+    --- PASS: TestBacklogNativePatchFrameDirect1838/engine203-211 (2.05s)
+    --- PASS: TestBacklogNativePatchFrameDirect1838/curl-gzip (1.40s)
+    --- PASS: TestBacklogNativePatchFrameDirect1838/curl-tar (5.77s)
+PASS
