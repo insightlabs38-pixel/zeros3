@@ -496,18 +496,20 @@ func TestDF198Commit(t *testing.T) {
 	}
 	mustOK(t, r.c.send(t.Context(), src, slices.Collect(maps.Keys(src)), true))
 	for name, edit := range map[string]func(*ociSet, *ociFile){
-		"digest":        func(_ *ociSet, f *ociFile) { f.sum[3] ^= 1; f.path = ociBlobDir + hex.EncodeToString(f.sum[:]) },
-		"name":          func(_ *ociSet, f *ociFile) { f.path = ociBlobDir + strings.Repeat("0", 64) },
-		"upper case":    func(_ *ociSet, f *ociFile) { f.path = ociBlobDir + strings.ToUpper(hex.EncodeToString(f.sum[:])) },
-		"layer name":    func(_ *ociSet, f *ociFile) { f.path = ociLayerDir + hex.EncodeToString(f.sum[:]) },
-		"above":         func(_ *ociSet, f *ociFile) { f.path = "../x" },
-		"absolute":      func(_ *ociSet, f *ociFile) { f.path = "/x" },
-		"not clean":     func(_ *ociSet, f *ociFile) { f.path = "a//x" },
-		"empty":         func(_ *ociSet, f *ociFile) { f.path = "" },
-		"order":         func(_ *ociSet, f *ociFile) { f.chunks[0], f.chunks[1] = f.chunks[1], f.chunks[0] },
-		"twice":         func(s *ociSet, f *ociFile) { s.files = append(s.files, *f) },
-		"other content": func(s *ociSet, f *ociFile) { s.files = append(s.files, ociFile{path: "x", how: ociInline, size: 1, data: []byte("a")}) },
-		"no content":    func(_ *ociSet, f *ociFile) { f.how, f.chunks, f.pieces = ociAbsent, nil, nil },
+		"digest":     func(_ *ociSet, f *ociFile) { f.sum[3] ^= 1; f.path = ociBlobDir + hex.EncodeToString(f.sum[:]) },
+		"name":       func(_ *ociSet, f *ociFile) { f.path = ociBlobDir + strings.Repeat("0", 64) },
+		"upper case": func(_ *ociSet, f *ociFile) { f.path = ociBlobDir + strings.ToUpper(hex.EncodeToString(f.sum[:])) },
+		"layer name": func(_ *ociSet, f *ociFile) { f.path = ociLayerDir + hex.EncodeToString(f.sum[:]) },
+		"above":      func(_ *ociSet, f *ociFile) { f.path = "../x" },
+		"absolute":   func(_ *ociSet, f *ociFile) { f.path = "/x" },
+		"not clean":  func(_ *ociSet, f *ociFile) { f.path = "a//x" },
+		"empty":      func(_ *ociSet, f *ociFile) { f.path = "" },
+		"order":      func(_ *ociSet, f *ociFile) { f.chunks[0], f.chunks[1] = f.chunks[1], f.chunks[0] },
+		"twice":      func(s *ociSet, f *ociFile) { s.files = append(s.files, *f) },
+		"other content": func(s *ociSet, f *ociFile) {
+			s.files = append(s.files, ociFile{path: "x", how: ociInline, size: 1, data: []byte("a")})
+		},
+		"no content": func(_ *ociSet, f *ociFile) { f.how, f.chunks, f.pieces = ociAbsent, nil, nil },
 	} {
 		if st, res := with(edit); st != 400 {
 			t.Errorf("%s: %d %s", name, st, res)
@@ -981,4 +983,85 @@ func (l *ociLimited) Write(p []byte) (int, error) {
 		return 0, errRepLimit
 	}
 	return len(p), nil
+}
+
+// TestDF198Moves: a registry is a tree like any other: a bundle takes it to another store, and there it is the same registry.
+func TestDF198Moves(t *testing.T) {
+	r := df198New(t, func(c *ociConfig) { c.RawReleases = 0 })
+	names, files := df198Files(29, 40)
+	im := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	r.push("app", "v1", im)
+	r.settle()
+	var b bytes.Buffer
+	_, err := r.s.FileTreeBundleExport(r.cfg.Tree, 0, 0, &b)
+	mustOK(t, err)
+	to := df198New(t)
+	_, err = to.s.FileTreeBundleImport(&b, false)
+	mustOK(t, err)
+	to.cfg.Tree = r.cfg.Tree
+	to.http.Close()
+	to.open()
+	to.exact("app", "v1", im)
+	next := df198Make(t, df198Tar(t, time.Unix(2, 0), names, files))
+	to.push("app", "v2", next)
+	to.settle()
+	to.exact("app", "v2", next)
+	to.exact("app", "v1", im)
+}
+
+// TestDF198Held: a pull that has begun ends exactly though its image is removed, its generation deleted and the store collected; and a damaged
+// local cache costs a fetch, not the pull.
+func TestDF198Held(t *testing.T) {
+	r := df198New(t, func(c *ociConfig) { c.RawReleases, c.Keep = 0, 1 })
+	names, files := df198Files(31, 50)
+	im := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	r.push("app", "v1", im)
+	r.settle()
+	r.exact("app", "v1", im)
+	n := 0
+	mustOK(t, filepath.WalkDir(filepath.Join(r.cfg.Dir, "chunks"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if n++; n%2 == 0 {
+			b[len(b)/2] ^= 1
+		} else {
+			b = b[:len(b)-1]
+		}
+		return os.WriteFile(path, b, 0o644)
+	}))
+	if n < 5 {
+		t.Fatalf("%d chunks in the cache", n)
+	}
+	r.exact("app", "v1", im)
+
+	r.cfg.CacheBytes, r.cfg.Dir = 0, t.TempDir()
+	c, err := newOCIClient(r.cfg)
+	mustOK(t, err)
+	sum, _ := parseOCIDigest(df198Sum(im.layers[0]))
+	b, err := c.blob(t.Context(), 0, sum, false)
+	mustOK(t, err)
+	r.want(202, "DELETE", "/v2/app/manifests/v1", nil)
+	r.push("other", "v1", df198Make(t, []byte("x")))
+	for range 2 {
+		_, err = r.s.maintainOnline(t.Context(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20, Compress: true})
+		mustOK(t, err)
+	}
+	var got bytes.Buffer
+	mustOK(t, b.write(t.Context(), 0, b.size, &got))
+	if !bytes.Equal(got.Bytes(), im.layers[0]) {
+		t.Fatal("a pull that was under way")
+	}
+	b.close()
+	if _, err := c.blob(t.Context(), 0, sum, false); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("after the removal: %v", err)
+	}
+	r.want(202, "DELETE", "/v2/other/manifests/v1", nil)
+	if gens, err := r.s.FileTreeGenerations(r.cfg.Tree); err != nil || len(gens) != 1 {
+		t.Fatalf("%v %v", gens, err)
+	}
 }

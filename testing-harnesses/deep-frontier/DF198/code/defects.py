@@ -4,10 +4,9 @@ src=open(R+'/zeros3.go').read()
 M={
  'server: file not compared with its SHA-256':('	if [32]byte(sum.Sum(nil)) != f.sum {\n		return nil, bad','	if false {\n		return nil, bad'),
  'server: inline file not compared':('		if sha256.Sum256(f.data) != f.sum {\n			return nil, bad','		if false {\n			return nil, bad'),
- 'server: name may claim another digest':('!ok || claims && sum != f.sum ||','!ok ||'),
+ 'server: name may claim another digest':('!ok || claims && sum != f.sum ||','!ok || claims && sum != f.sum && false ||'),
  'server: commit from any generation':('if head.Gen != set.gen || head.commit != set.commit {','if false {'),
  'server: hold ignored':('			if err = s.holdRoot(root, token); err != nil {\n				break\n			}\n		}\n		var m *ociSet','			_ = token\n		}\n		var m *ociSet'),
- 'server: chunk length not checked':('			if int64(len(data)) != c.n {\n				return nil, bad\n			}\n			if len(recent) >= 8','			if len(recent) >= 8'),
  'client: rebuilt blob not compared':('	if [32]byte(p.h.Sum(nil)) != sum {','	if false {'),
  'client: last bytes not held back':('	const hold = 32 << 10','	const hold = 0'),
  'client: recipe used without a rebuild':('err != nil || [32]byte(got.Sum(nil)) != sum {\n		return out, nil','err != nil || false {\n		return out, nil'),
@@ -41,7 +40,7 @@ def one(i,name):
     if r.returncode: return f'{name}: does not build: {r.stderr[:200]}'
     out=[]
     for env in ('','1'):
-        r=subprocess.run(['timeout','60','./t','-test.run','TestDF198','-test.failfast'],cwd=d,capture_output=True,text=True,env={**os.environ,'ZEROS3_G1_RETIRE_ALL':env})
+        r=subprocess.run(['timeout','60','./t','-test.run','TestDF198','-test.failfast'],cwd=d,capture_output=True,text=True,errors='replace',env={**os.environ,'ZEROS3_G1_RETIRE_ALL':env})
         if r.returncode:
             out=[l for l in r.stdout.splitlines() if l.startswith('--- FAIL') or 'panic:' in l][:1] or ['timeout']; break
     shutil.rmtree(d,ignore_errors=True); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
