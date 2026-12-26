@@ -1,0 +1,30 @@
+TestAstraPipeBudget
+TestAstraInterruptedTransfer
+TestAstraPipeWindow
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+TestP2_PipeReaderCloseSemantics
+TestP2_PipeliningIsAdaptiveToActiveStreams
+=== RUN   TestAstraPipeBudget
+--- PASS: TestAstraPipeBudget (0.17s)
+=== RUN   TestAstraInterruptedTransfer
+--- PASS: TestAstraInterruptedTransfer (0.11s)
+=== RUN   TestAstraPipeWindow
+--- PASS: TestAstraPipeWindow (0.11s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/25 18:25:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:25:36 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/25 18:25:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/25 18:25:36 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/25 18:25:36 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.98s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (0.38s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (0.20s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (0.41s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.07s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.09s)
+PASS
