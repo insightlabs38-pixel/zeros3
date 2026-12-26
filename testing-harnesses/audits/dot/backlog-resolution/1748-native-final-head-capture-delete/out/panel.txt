@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/held-before
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-intent-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-record-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-member-durable recovered snapshots=1
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-alias
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots
+    regression_test.go:369: mixed cleanup typed=2
+--- PASS: TestBacklogNativeCaptureRecordFirstPrune1742 (0.09s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/held-before (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable (0.02s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable (0.03s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable (0.02s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-alias (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots (0.01s)
+=== RUN   TestBacklogNativeCaptureFinalDelete1748
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/held-old
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/held-head
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-intent-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-record-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-member-durable
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-pin
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-alias
+=== RUN   TestBacklogNativeCaptureFinalDelete1748/late-writer
+--- PASS: TestBacklogNativeCaptureFinalDelete1748 (0.08s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/held-old (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/held-head (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-intent-durable (0.02s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-record-durable (0.02s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/process-capture-retire-member-durable (0.01s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-pin (0.00s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-alias (0.01s)
+    --- PASS: TestBacklogNativeCaptureFinalDelete1748/late-writer (0.00s)
+PASS
