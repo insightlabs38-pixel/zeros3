@@ -1,0 +1,29 @@
+TestAstraRunFlight
+TestAstraRunOwnership
+TestAstraRunBuffers
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.46s)
+=== RUN   TestAstraRunOwnership
+=== RUN   TestAstraRunOwnership/raw
+=== RUN   TestAstraRunOwnership/mixed
+=== RUN   TestAstraRunOwnership/encoded
+=== RUN   TestAstraRunOwnership/failed
+=== RUN   TestAstraRunOwnership/alias
+=== RUN   TestAstraRunOwnership/tight
+=== RUN   TestAstraRunOwnership/loan
+=== RUN   TestAstraRunOwnership/peer
+--- PASS: TestAstraRunOwnership (0.00s)
+    --- PASS: TestAstraRunOwnership/raw (0.00s)
+    --- PASS: TestAstraRunOwnership/mixed (0.00s)
+    --- PASS: TestAstraRunOwnership/encoded (0.00s)
+    --- PASS: TestAstraRunOwnership/failed (0.00s)
+    --- PASS: TestAstraRunOwnership/alias (0.00s)
+    --- PASS: TestAstraRunOwnership/tight (0.00s)
+    --- PASS: TestAstraRunOwnership/loan (0.00s)
+    --- PASS: TestAstraRunOwnership/peer (0.00s)
+=== RUN   TestAstraRunBuffers
+--- PASS: TestAstraRunBuffers (0.01s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.88s)
+PASS
