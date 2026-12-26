@@ -180,7 +180,12 @@ func TestDF200GenerationTiers(t *testing.T) {
 				}
 			}
 		}
-		if i%9 == 8 {
+		if i%9 == 4 { // from a full scan of what is there now, patched nodes included
+			s.maintMu.Lock()
+			s.graphDrop()
+			s.maintMu.Unlock()
+			mark(fmt.Sprint("rebuild ", i), true, "rebuild")
+		} else if i%9 == 8 {
 			mark(fmt.Sprint("audit ", i), false, "audit")
 		} else {
 			mark(fmt.Sprint("delta ", i), true, "delta")
@@ -191,6 +196,21 @@ func TestDF200GenerationTiers(t *testing.T) {
 			t.Fatalf("the fixture reached no chunk at %v: %v", x, seen)
 		}
 	}
+	// A stored map of a writer that has not committed: the head under it is still the newest generation, also where the
+	// writer has overwritten it.
+	w := vols[0]
+	_, err = w.Commit()
+	mustOK(t, err)
+	mustOK(t, w.Resize(size))
+	for b := range 200 {
+		_, err := w.WriteAt(df150Bytes(rng, 4096), int64(b*7%512)*4096)
+		mustOK(t, err)
+	}
+	if len(w.capRefs) == 0 {
+		t.Fatal("the writer stored no map")
+	}
+	mark("uncommitted", true, "delta")
+	mark("uncommitted, audited", false, "audit")
 	// Without its last writer's changes and with one generation each, nothing is history.
 	for _, w := range vols {
 		mustOK(t, w.Close())
