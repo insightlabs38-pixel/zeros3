@@ -1,0 +1,37 @@
+// pqFieldProjection uses stable field IDs rather than mutable historical names.
+type pqFieldProjection struct {
+	ID int64 `json:"id"`
+	Name string `json:"name"`
+}
+
+func pqProjectFields(size int64, read func(off, n int64) ([]byte, error), fields []pqFieldProjection, groups []int) ([]ComposeRange,int64,error) {
+	m, err := pqReadMeta(size,read,0)
+	if err != nil {return nil,0,err}
+	if len(fields)==0 || len(fields)>len(m.names) {return nil,0,pqRefuse("invalid field projection count")}
+	byID := make(map[int64]string,len(m.names))
+	for _, x := range m.schema[1:] {
+		kids,_ := tcGet[int64](x,5)
+		id,ok := tcGet[int64](x,9)
+		name,named := tcGet[[]byte](x,4)
+		if kids!=0 || !ok || id<=0 || id>math.MaxInt32 || !named || len(name)==0 || byID[id]!="" {
+			return nil,0,pqRefuse("field projection requires flat unique positive field IDs")
+		}
+		byID[id]=string(name)
+	}
+	columns := make([]string,0,len(fields))
+	targets := make([]string,0,len(fields))
+	ids := make(map[int64]bool,len(fields))
+	names := make(map[string]bool,len(fields))
+	remaining := pqFooterMax
+	for _, f := range fields {
+		n,ok := byID[f.ID]
+		if !ok || ids[f.ID] || f.Name=="" || len(f.Name)>remaining || !utf8.ValidString(f.Name) || names[f.Name] {
+			return nil,0,pqRefuse("absent or duplicate field ID, or invalid target name: %d",f.ID)
+		}
+		remaining-=len(f.Name)
+		ids[f.ID],names[f.Name]=true,true
+		columns=append(columns,n)
+		targets=append(targets,f.Name)
+	}
+	return m.projectSelected(read,columns,groups,targets)
+}

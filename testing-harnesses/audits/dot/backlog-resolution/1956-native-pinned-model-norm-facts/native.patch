@@ -1,0 +1,382 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -222038,11 +222038,337 @@
+ 	return total, put(meta)
+ }
+ 
++// ModelTensorFact is a disposable exact squared-norm observation of a tensor
++// in a pinned native file tree. The finite sum is an integer times 2^unit;
++// NaNs and infinities are counted separately, never silently replaced.
++type ModelTensorFact struct {
++	Name             string `json:"name"`
++	Type             string `json:"dtype"`
++	Offset           int64  `json:"offset"`
++	Bytes            int64  `json:"bytes"`
++	Count            uint64 `json:"count"`
++	NaNs             uint64 `json:"nan_count"`
++	PositiveInf      uint64 `json:"positive_infinity_count"`
++	NegativeInf      uint64 `json:"negative_infinity_count"`
++	NormSquaredUnits string `json:"finite_norm_squared_units_hex,omitempty"`
++	Unit             int    `json:"norm_unit_exponent"`
++	Hits             int    `json:"cached_windows"`
++	Misses           int    `json:"decoded_windows"`
++	Unsupported      bool   `json:"unsupported,omitempty"`
++}
++type mfValue struct {
++	limbs                [10]uint64
++	count, nan, pos, neg uint64
++}
++
++func (a *mfValue) add(v uint64, shift uint) bool {
++	i, b := int(shift/64), shift%64
++	if i < 0 || i+1 >= len(a.limbs) {
++		return false
++	}
++	lo, hi := v<<b, uint64(0)
++	if b != 0 {
++		hi = v >> (64 - b)
++	}
++	var c uint64
++	a.limbs[i], c = bits.Add64(a.limbs[i], lo, 0)
++	a.limbs[i+1], c = bits.Add64(a.limbs[i+1], hi, c)
++	for j := i + 2; c != 0; j++ {
++		if j >= len(a.limbs) {
++			return false
++		}
++		a.limbs[j], c = bits.Add64(a.limbs[j], 0, c)
++	}
++	return true
++}
++func (a *mfValue) merge(b mfValue) bool {
++	var c uint64
++	for i, v := range b.limbs {
++		a.limbs[i], c = bits.Add64(a.limbs[i], v, c)
++	}
++	a.count += b.count
++	a.nan += b.nan
++	a.pos += b.pos
++	a.neg += b.neg
++	return c == 0
++}
++func (a mfValue) hex() string {
++	var b [80]byte
++	for i, v := range a.limbs {
++		binary.BigEndian.PutUint64(b[(9-i)*8:], v)
++	}
++	x := strings.TrimLeft(hex.EncodeToString(b[:]), "0")
++	if x == "" {
++		return "0"
++	}
++	return x
++}
++func mfParts(k uint32, frac, expbits uint) (sq uint64, shift uint, nan, inf, neg bool) {
++	ex := (k >> frac) & ((1 << expbits) - 1)
++	m := uint64(k & ((1 << frac) - 1))
++	neg = k&(1<<(frac+expbits)) != 0
++	if ex == (1<<expbits)-1 {
++		return 0, 0, m != 0, m == 0, neg
++	}
++	if ex == 0 {
++		return m * m, 0, false, false, neg
++	}
++	m |= 1 << frac
++	return m * m, 2 * uint(ex-1), false, false, neg
++}
++func mfGeometry(t ncNumcoreDType) (stride, values, unit int) {
++	switch t {
++	case ncNumcoreDF32:
++		return 4, 1, -298
++	case ncNumcoreDF16:
++		return 2, 1, -48
++	case ncNumcoreDBF16:
++		return 2, 1, -266
++	case ncNumcoreDQ4_0:
++		return 18, 32, -48
++	case ncNumcoreDQ8_0:
++		return 34, 32, -48
++	}
++	return 0, 0, 0
++}
++func mfCompute(t ncNumcoreDType, b []byte) (a mfValue, err error) {
++	stride, values, _ := mfGeometry(t)
++	if stride == 0 || len(b)%stride != 0 {
++		return a, fmt.Errorf("model facts: unsupported tensor or incomplete block")
++	}
++	a.count = uint64(len(b)/stride) * uint64(values)
++	for len(b) > 0 {
++		v := b[:stride]
++		b = b[stride:]
++		var sq uint64
++		var sh uint
++		var nan, inf, neg bool
++		switch t {
++		case ncNumcoreDF32:
++			sq, sh, nan, inf, neg = mfParts(binary.LittleEndian.Uint32(v), 23, 8)
++		case ncNumcoreDBF16:
++			sq, sh, nan, inf, neg = mfParts(uint32(binary.LittleEndian.Uint16(v)), 7, 8)
++		default:
++			sq, sh, nan, inf, neg = mfParts(uint32(binary.LittleEndian.Uint16(v)), 10, 5)
++		}
++		if values != 1 {
++			if nan || inf {
++				return a, fmt.Errorf("model facts: nonfinite quantized scale")
++			}
++			var total uint64
++			if t == ncNumcoreDQ4_0 {
++				for _, x := range v[2:] {
++					u, z := int64(x&15)-8, int64(x>>4)-8
++					total += uint64(u*u + z*z)
++				}
++			} else {
++				for _, x := range v[2:] {
++					z := int64(int8(x))
++					total += uint64(z * z)
++				}
++			}
++			sq *= total
++		}
++		if nan {
++			a.nan++
++			continue
++		}
++		if inf {
++			if neg {
++				a.neg++
++			} else {
++				a.pos++
++			}
++			continue
++		}
++		if !a.add(sq, sh) {
++			return a, fmt.Errorf("model facts: norm bound")
++		}
++	}
++	return a, nil
++}
++func (a mfValue) encode() []byte {
++	b := []byte{1}
++	for _, x := range []uint64{a.count, a.nan, a.pos, a.neg} {
++		b = binary.LittleEndian.AppendUint64(b, x)
++	}
++	for _, v := range a.limbs {
++		b = binary.LittleEndian.AppendUint64(b, v)
++	}
++	return b
++}
++func mfDecode(b []byte, count uint64) (a mfValue, ok bool) {
++	if len(b) != 113 || b[0] != 1 {
++		return a, false
++	}
++	a.count = binary.LittleEndian.Uint64(b[1:])
++	a.nan = binary.LittleEndian.Uint64(b[9:])
++	a.pos = binary.LittleEndian.Uint64(b[17:])
++	a.neg = binary.LittleEndian.Uint64(b[25:])
++	if a.count != count || a.nan > count || a.pos > count-a.nan || a.neg > count-a.nan-a.pos {
++		return a, false
++	}
++	for i := range a.limbs {
++		a.limbs[i] = binary.LittleEndian.Uint64(b[33+i*8:])
++	}
++	return a, true
++}
++func mfKey(in *composeInput, t ncNumcoreDType, off, n int64) (k factsKey, ok bool) {
++	ext, e := in.rows(off, n)
++	if e != nil {
++		return k, false
++	}
++	h := sha256.New()
++	h.Write([]byte("model-finite-norm-window-v1\x00"))
++	h.Write([]byte{byte(t)})
++	var b [24]byte
++	at := int64(0)
++	for _, v := range ext {
++		if v.start()-off != at || v.n <= 0 || v.n > n-at {
++			return k, false
++		}
++		var sum [32]byte
++		switch v.flags {
++		case ftChunk, ftChunkOp:
++			sum = v.sum
++		case ftInline:
++			sum = sha256.Sum256(v.data)
++		default:
++			return k, false
++		}
++		binary.LittleEndian.PutUint64(b[:], uint64(at))
++		binary.LittleEndian.PutUint64(b[8:], uint64(v.off))
++		binary.LittleEndian.PutUint64(b[16:], uint64(v.n))
++		h.Write(b[:])
++		h.Write(sum[:])
++		at += v.n
++	}
++	if at != n {
++		return k, false
++	}
++	copy(k[:], h.Sum(nil))
++	return k, true
++}
++
++// WalkModelFacts streams complete, typed tensor observations, retaining at most
++// one aligned MiB of source data and reusable content-addressed window facts.
++func (s *Store) WalkModelFacts(ctx context.Context, tree string, gen uint64, file string, emit func(ModelTensorFact) error) error {
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return e
++	}
++	defer r.Close()
++	f, e := r.Open(file)
++	if e != nil {
++		return e
++	}
++	layout, e := authZN7Layout(f, f.Info.Size)
++	if e != nil {
++		return e
++	}
++	in := f.composeInput()
++	var buffer []byte
++	for _, t := range layout.T {
++		if e := ctx.Err(); e != nil {
++			return e
++		}
++		stride, values, unit := mfGeometry(t.DT)
++		row := ModelTensorFact{Name: t.Name, Type: t.DT.String(), Offset: t.Off, Bytes: t.Len, Unit: unit}
++		if stride == 0 {
++			row.Unsupported = true
++			if e := emit(row); e != nil {
++				return e
++			}
++			continue
++		}
++		if t.Len%int64(stride) != 0 {
++			return fmt.Errorf("model facts: tensor %q block geometry", t.Name)
++		}
++		var sum mfValue
++		step := int64((1 << 20) / stride * stride)
++		for off := int64(0); off < t.Len; {
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			n := min(step, t.Len-off)
++			count := uint64(n/int64(stride)) * uint64(values)
++			key, named := mfKey(in, t.DT, t.Off+off, n)
++			var v mfValue
++			cached := false
++			if named {
++				s.facts.getValidated(s, key, func(b []byte) bool { v, cached = mfDecode(b, count); return cached })
++			}
++			if !cached {
++				if int64(cap(buffer)) < n {
++					buffer = make([]byte, n)
++				}
++				body := buffer[:n]
++				got, e := f.ReadAt(body, t.Off+off)
++				if int64(got) != n {
++					return cmpErr(e, io.ErrUnexpectedEOF)
++				}
++				v, e = mfCompute(t.DT, body)
++				if e != nil {
++					return e
++				}
++				if named {
++					s.facts.putRaw(s, key, v.encode())
++				}
++				row.Misses++
++			} else {
++				row.Hits++
++			}
++			if !sum.merge(v) {
++				return fmt.Errorf("model facts: norm overflow")
++			}
++			off += n
++		}
++		row.Count, row.NaNs, row.PositiveInf, row.NegativeInf = sum.count, sum.nan, sum.pos, sum.neg
++		row.NormSquaredUnits = sum.hex()
++		if e := emit(row); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++func runDatasetModelFacts(args []string) {
++	f := flag.NewFlagSet("dataset model-facts", flag.ExitOnError)
++	dir := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned generation (0: resolve head once)")
++	f.Parse(args)
++	if f.NArg() != 2 {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset model-facts -store DIR [-generation N] TREE MODEL_PATH")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset model-facts:", e)
++			os.Exit(1)
++		}
++	}
++	_, e := os.Stat(*dir)
++	fail(e)
++	s, e := OpenStore(*dir)
++	fail(e)
++	defer s.Close()
++	enc := json.NewEncoder(os.Stdout)
++	enc.SetEscapeHTML(false)
++	fail(s.WalkModelFacts(context.Background(), f.Arg(0), *gen, f.Arg(1), func(x ModelTensorFact) error { return enc.Encode(x) }))
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && args[0] == "model-facts" {
++		runDatasetModelFacts(args[1:])
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset model-facts -store DIR [-generation N] TREE MODEL_PATH
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
+@@ -224174,6 +224500,11 @@
+ }
+ 
+ func (l *factsLog) get(s *Store, k factsKey) *colFacts {
++	var f *colFacts
++	l.getValidated(s, k, func(b []byte) bool { var ok bool; f, ok = decodeFacts(b); return ok })
++	return f
++}
++func (l *factsLog) getValidated(s *Store, k factsKey, valid func([]byte) bool) []byte {
+ 	l.mu.Lock()
+ 	defer l.mu.Unlock()
+ 	l.open(s)
+@@ -224187,24 +224518,23 @@
+ 		h := sha256.New()
+ 		h.Write(k[:])
+ 		h.Write(b[:x[1]])
+-		f, ok := decodeFacts(b[:x[1]])
+-		if err != nil || !ok || !bytes.Equal(h.Sum(nil)[:8], b[x[1]:]) {
++		if err != nil || !bytes.Equal(h.Sum(nil)[:8], b[x[1]:]) || !valid(b[:x[1]]) {
+ 			delete(l.gen[i].at, k)
+ 			continue
+ 		}
+ 		if i == 1 {
+ 			l.add(s, k, b[:x[1]])
+ 		}
+-		return f
++		return b[:x[1]]
+ 	}
+ 	return nil
+ }
+-
+-func (l *factsLog) put(s *Store, k factsKey, f *colFacts) {
++func (l *factsLog) put(s *Store, k factsKey, f *colFacts) { l.putRaw(s, k, f.encode()) }
++func (l *factsLog) putRaw(s *Store, k factsKey, b []byte) {
+ 	l.mu.Lock()
+ 	defer l.mu.Unlock()
+ 	l.open(s)
+-	l.add(s, k, f.encode())
++	l.add(s, k, b)
+ }
+ 
+ // add appends; that it fails costs time later, nothing else. Held: mu.
