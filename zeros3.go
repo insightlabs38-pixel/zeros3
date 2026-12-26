@@ -232136,7 +232136,35 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 			out = append(out, c)
 		}
 	}
-	gone := map[int]bool{} // names that are the old side of a rename
+	// An inode that has another name now was renamed. Two histories that began at one generation, a fork's and its origin's, give a
+	// number to two files, though: one that shares no content with what had it is another file.
+	from, gone := map[int]int{}, map[int]bool{} // by new entry the old one; the old ones
+	for i := range entries {
+		e := &entries[i]
+		l := wasAt[e.is]
+		if e.is == 0 || len(l) == 0 {
+			continue
+		}
+		p, err := inode(va, e.is)
+		if err != nil {
+			return err
+		}
+		q, err := inode(vb, e.is)
+		if err != nil || p == nil || q == nil {
+			return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, e.name))
+		}
+		how, err := compare(p, q, e.is, e.is)
+		same := how != "type"
+		if err == nil && how == "content" {
+			same, err = ftShares(va, vb, e.is, p.size, q.size)
+		}
+		if err != nil {
+			return err
+		}
+		if same {
+			from[i], gone[l[0]], wasAt[e.is] = l[0], true, l[1:]
+		}
+	}
 	for i := range entries {
 		e := &entries[i]
 		if e.is == 0 {
@@ -232152,34 +232180,13 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		}
 		c.Size = q.size
 		was := e.was
-		l := wasAt[e.is]
-		if len(l) > 0 { // the inode had another name, which is gone
-			// Two histories that began at one generation, a fork's and its origin's, give a number to two files. One that shares no
-			// content with what had it is another file.
-			p, err := inode(va, e.is)
-			if err != nil || p == nil {
-				return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, c.Path))
-			}
-			if how, err := compare(p, q, e.is, e.is); err != nil {
-				return err
-			} else if how == "type" {
-				l = nil
-			} else if how == "content" {
-				some, err := ftShares(va, vb, e.is, p.size, q.size)
-				if err != nil {
-					return err
-				} else if !some {
-					l = nil
-				}
-			}
-		}
-		if len(l) > 0 {
-			gone[l[0]] = true
+		if k, ok := from[i]; ok {
 			was, c.Change = e.is, "renamed"
-			if c.Was, err = na.path(entries[l[0]].dir, entries[l[0]].name); err != nil {
+			if c.Was, err = na.path(entries[k].dir, entries[k].name); err != nil {
 				return err
 			}
-			wasAt[e.is] = l[1:]
+		} else if gone[i] {
+			was = 0 // what had the name has another one
 		}
 		if was != 0 {
 			p, err := inode(va, was)
@@ -232214,15 +232221,15 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		c.OldSize = p.size
 		out = append(out, c)
 	}
-	from := map[string]bool{}
+	left := map[string]bool{}
 	for i := range out {
 		if out[i].Change == "renamed" {
-			from[out[i].Was] = true
+			left[out[i].Was] = true
 		}
 	}
 	moved := func(p string) bool { // an old path whose directory has another name now
 		for p = path.Dir(p); p != "."; p = path.Dir(p) {
-			if from[p] {
+			if left[p] {
 				return true
 			}
 		}
@@ -232369,7 +232376,10 @@ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit in
 	was := now
 	if !v.DryRun {
 		if v.Expect != 0 {
-			was, err = s.captureSideAt(req.Series, v.Expect)
+			if was, err = s.captureSideAt(req.Series, v.Expect); err == nil && !slices.EqualFunc(was.members, now.members, func(a, b CaptureMember) bool { return a.Name == b.Name && a.plan() == b.plan() }) {
+				was.hold.close()
+				err = fmt.Errorf("%w: the series has other members now than in capture %d", errVolumeConflict, v.Expect)
+			}
 		} else {
 			was, err = s.captureSideAt(req.Series, head.Generation)
 			if err != nil || !was.same(now) {

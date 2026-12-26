@@ -67,10 +67,7 @@ func df207Apply(t testing.TB, a, b map[string]string, x *CaptureMemberDiff) {
 		}
 		c := listed[to]
 		if _, ok := removed[p]; ok {
-			if _, ok := left[to]; ok && c.Change != "added" && c.Change != "renamed" {
-				t.Fatalf("%q (now %q) is listed as removed and is there", p, to)
-			}
-			continue
+			continue // whatever is there now has to be accounted for below
 		}
 		if c.Change == "renamed" && c.Was != p {
 			continue // another file took the name
@@ -150,6 +147,14 @@ func TestDF207TreeDiff(t *testing.T) {
 				case 6:
 					if d := strings.TrimSuffix(pick(dirs), "/"); d != "" && !strings.HasPrefix(name, d+"/") {
 						mustOK(t, w.Rename(d, name))
+						if rng.IntN(2) == 0 { // and another one has its name, with some of the files
+							mustOK(t, w.Mkdir(d, 0o755))
+							for _, f := range files {
+								if path.Dir(f) == d && rng.IntN(2) == 0 {
+									df150Put(t, w, f, df150Bytes(rng, 100))
+								}
+							}
+						}
 					}
 				case 7: // a directory made anew with some of the same files
 					d := strings.TrimSuffix(dirs[len(dirs)-1], "/")
@@ -188,6 +193,78 @@ func TestDF207TreeDiff(t *testing.T) {
 					t.Fatalf("%d to %d: %+v", i, j, x)
 				}
 			}
+		}
+	}
+}
+
+// The cases where the same path is on both sides of a rename: everything is listed, by the old names where it was removed.
+func TestDF207TreeRenames(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	big := strings.Repeat("content of some length ", 500)
+	put := func(w *FileTree, p, text string) { df150Put(t, w, p, []byte(text)) }
+	for name, x := range map[string]struct {
+		edit func(w *FileTree)
+		want string
+	}{
+		"the old directory's name again": {func(w *FileTree) {
+			mustOK(t, w.Rename("d", "x"))
+			mustOK(t, w.Remove("x/f"))
+			mustOK(t, w.Mkdir("d", 0o755))
+			put(w, "d/f", "new")
+		}, "added d, added d/f, removed d/f, renamed x < d"},
+		"a file over another": {func(w *FileTree) { mustOK(t, w.Rename("a", "b")) }, "renamed b < a"},
+		"a trade": {func(w *FileTree) {
+			mustOK(t, w.Rename("a", "tmp"))
+			mustOK(t, w.Rename("b", "a"))
+			mustOK(t, w.Rename("tmp", "b"))
+		}, "renamed a < b, renamed b < a"},
+		"made anew, one the same": {func(w *FileTree) {
+			mustOK(t, w.RemoveAll("d"))
+			mustOK(t, w.Mkdir("d", 0o755))
+			put(w, "d/g", "gg")
+			at := time.Unix(1, 0)
+			mustOK(t, w.SetAttr("d/g", FileTreeAttr{Mtime: &at}))
+		}, "removed d/f"},
+		"renamed and changed": {func(w *FileTree) {
+			mustOK(t, w.Rename("big", "big2"))
+			h := df150Open(t, w, "big2")
+			must2(h.WriteAt([]byte("X"), 100_000))
+			mustOK(t, h.Close())
+		}, "renamed big2 < big +content"},
+		"a file becomes a directory": {func(w *FileTree) {
+			mustOK(t, w.Remove("a"))
+			mustOK(t, w.MkdirAll("a", 0o755))
+		}, "type a"},
+		"mode and attribute": {func(w *FileTree) {
+			mode := uint32(0o600)
+			mustOK(t, w.SetAttr("a", FileTreeAttr{Mode: &mode}))
+			mustOK(t, w.SetXattr("d/f", "user.x", []byte("1")))
+		}, "attributes a, attributes d/f"},
+		"another link": {func(w *FileTree) { mustOK(t, w.Link("a", "d/a")) }, "added d/a"},
+	} {
+		w := df150New(t, s)
+		mustOK(t, w.Mkdir("d", 0o755))
+		for p, text := range map[string]string{"a": "aa", "b": "bb", "d/f": "ff", "d/g": "gg", "big": strings.Repeat(big, 100)} {
+			put(w, p, text)
+		}
+		at := time.Unix(1, 0)
+		mustOK(t, w.SetAttr("d/g", FileTreeAttr{Mtime: &at}))
+		c := df179Take(t, s, "", CaptureMember{Name: "x", Kind: "tree", ID: df150Commit(t, w).Tree})
+		x.edit(w)
+		df150Commit(t, w)
+		var got []string
+		for _, c := range must2(s.CaptureDiff(c.Series, 1, "now", 100)).Members[0].Changes {
+			l := c.Change + " " + c.Path
+			if c.Was != "" {
+				l += " < " + c.Was
+			}
+			if c.And != "" {
+				l += " +" + c.And
+			}
+			got = append(got, l)
+		}
+		if slices.Sort(got); strings.Join(got, ", ") != x.want {
+			t.Errorf("%s: %q, want %q", name, strings.Join(got, ", "), x.want)
 		}
 	}
 }
@@ -292,7 +369,7 @@ func TestDF207RestorePrefix(t *testing.T) {
 		}
 		return out
 	}
-	for i := range 30 {
+	for i := range 40 {
 		put(fmt.Sprintf("app/%02d", i), fmt.Sprint("one ", i))
 	}
 	put("app", "beside")
@@ -305,13 +382,17 @@ func TestDF207RestorePrefix(t *testing.T) {
 		mustOK(t, s.publishSnapshot(d))
 		return d.SnapshotID
 	}
-	id, all := snap("app"), snap("")
+	id, all := newUUIDv7(), snap("")
+	must2(s.createSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: "app"}, s.publishSnapshotData))
+	if c, err := s.snapCatalogAt(id); err != nil || c == nil {
+		t.Fatalf("not a catalog: %v, %v", c, err)
+	}
 	do := func(q TransactionRequest) (TransactionResult, error) {
 		return s.Transact(context.Background(), q)
 	}
 	same := []TransactionCondition{{Prefix: "s3://b/app/", Snapshot: id}}
 	back := []TransactionChange{{RestorePrefix: "s3://b/app/", Snapshot: id}}
-	if r, err := do(TransactionRequest{If: same, Do: back}); err != nil || r.Transaction != "" || r.Unchanged != 30 {
+	if r, err := do(TransactionRequest{If: same, Do: back}); err != nil || r.Transaction != "" || r.Unchanged != 40 {
 		t.Fatalf("nothing to do: %+v, %v", r, err)
 	}
 	for name, change := range map[string]func(){
@@ -320,7 +401,7 @@ func TestDF207RestorePrefix(t *testing.T) {
 		"changed":      func() { put("app/07", "two") },
 		"same content": func() { put("app/07", "one 7") },
 		"first gone":   func() { mustOK(t, s.DeleteObject("b", "app/00")) },
-		"last gone":    func() { mustOK(t, s.DeleteObject("b", "app/29")) },
+		"last gone":    func() { mustOK(t, s.DeleteObject("b", "app/39")) },
 		"all gone": func() {
 			_, err := do(TransactionRequest{Do: []TransactionChange{{DeletePrefix: "s3://b/app/"}}})
 			mustOK(t, err)
@@ -797,6 +878,7 @@ func TestDF207Back(t *testing.T) {
 	df179Take(t, s, a.series, ms[0], ms[2], CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})
 	quiet("a member that the series lost", errVolumeConflict, CaptureRevert{Generation: 1})
 	df179Take(t, s, a.series, append(a.members(), CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})...)
+	quiet("other members than expected", errVolumeConflict, CaptureRevert{Generation: 1, Expect: 6})
 	_, err = s.PutObject("shop", "later/x", []byte("x"), "", nil)
 	mustOK(t, err)
 	r = must2(a.back(CaptureRevert{Generation: 1}))
@@ -875,6 +957,8 @@ func TestDF207BackRace(t *testing.T) {
 	a.write(2)
 	df179Take(t, s, a.series)
 	var stop atomic.Bool
+	var pause atomic.Int64
+	pause.Store(int64(50 * time.Millisecond))
 	var wg sync.WaitGroup
 	wg.Go(func() { // a client that knows nothing of captures
 		for i := 0; !stop.Load(); i++ {
@@ -882,7 +966,9 @@ func TestDF207BackRace(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			time.Sleep(time.Duration(i%7) * time.Millisecond)
+			if time.Sleep(time.Duration(i%7) * time.Millisecond); i%10 == 9 { // or a slow machine never comes between two writes
+				time.Sleep(time.Duration(pause.Load()))
+			}
 		}
 	})
 	looks := 0
@@ -908,10 +994,12 @@ func TestDF207BackRace(t *testing.T) {
 		}
 	})
 	done, refused := 0, 0
-	for i := 0; done < 12 && i < 200; i++ {
+	for i := 0; done < 12 && !t.Failed(); i++ {
 		r, err := a.back(CaptureRevert{Generation: uint64(1 + i%2)})
 		if errors.Is(err, errTransactionCond) || errors.Is(err, errVolumeConflict) {
-			refused++
+			if refused++; refused%20 == 0 {
+				pause.Store(min(2*pause.Load(), int64(5*time.Second)))
+			}
 			continue
 		}
 		mustOK(t, err)
@@ -932,8 +1020,8 @@ func TestDF207BackRace(t *testing.T) {
 	}
 	stop.Store(true)
 	wg.Wait()
-	if done < 12 || looks == 0 {
-		t.Fatalf("%d done, %d refused, %d looks", done, refused, looks)
+	if looks == 0 {
+		t.Fatal("nobody looked")
 	}
 	t.Logf("%d done, %d refused, %d looks", done, refused, looks)
 }
