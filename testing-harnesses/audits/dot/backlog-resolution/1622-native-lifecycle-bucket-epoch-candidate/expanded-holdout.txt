@@ -1,0 +1,5 @@
+=== RUN   TestBacklogLifecycleEpoch1622
+    regression_test.go:150: epoch1622 actual 32 lifecycle buckets, unrelated writes zero passes, scoped writes/prune/upload/versioning/config/manual/future decisions exact
+    regression_test.go:176: recreated bucket not reconsidered: stamp old=0 new=0 due=[]
+--- FAIL: TestBacklogLifecycleEpoch1622 (0.01s)
+FAIL
