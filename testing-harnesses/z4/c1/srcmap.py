@@ -99,6 +99,7 @@ ents = [
  ("Online volumes: writer sessions, flush log, checkpoints, native API (DF149)", "// 16z2. Online volumes"),
  ("Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)", "// 16z3. Volumes for block clients"),
  ("Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)", "// 16za. "),
+ ("Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)", "// 16za2. "),
  ("Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)", "// 16zb. Mounts"),
  ("Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)", "// 16zc. Woven extents"),
  ("Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)", "// 16zd. Composed objects"),

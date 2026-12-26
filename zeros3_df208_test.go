@@ -794,6 +794,7 @@ func TestDF208Cases(t *testing.T) {
 		{"changed and removed", `{"op":"write","path":"a/f","text":"O"}`, `{"op":"remove","path":"a/f"}`, "deleted a/f", "a/f=theirs", "a a/b a/g=two big c c/h g2 l p"},
 		{"removed and changed", `{"op":"remove","path":"a/f"}`, `{"op":"write","path":"a/f","text":"T"}`, "deleted a/f", "a/f=theirs", "a/f=Tne"},
 		{"a directory removed, and filled", `{"op":"remove","path":"c","all":true}`, `{"op":"put","path":"c/new","text":"n"}`, "directory c", "c=theirs", "a a/b a/f a/g big c c/new=n g2 l p"},
+		{"a directory removed, and a file in it changed", `{"op":"remove","path":"c","all":true}`, `{"op":"write","path":"c/h","text":"T"}`, "deleted c/h", "c/h=theirs", "a a/b a/f a/g big c c/h=Three g2 l p"},
 		{"a directory removed, and filled, ours", `{"op":"remove","path":"c","all":true}`, `{"op":"put","path":"c/new","text":"n"}`, "directory c", "c=ours", "a a/b a/f a/g big g2 l p"},
 		{"moved into a directory that goes", `{"op":"rename","path":"a/f","to":"c/f"}`, `{"op":"remove","path":"c","all":true}`, "directory c", "c=theirs", "a/f=one a a/b a/g big g2 l p"},
 		{"below each other", `{"op":"rename","path":"a","to":"c/a"}`, `{"op":"rename","path":"c","to":"a/c"}`, "cycle c/a", "c/a=ours", "c/a/f=one c/h=three"},
@@ -1434,5 +1435,112 @@ func TestDF208Track(t *testing.T) {
 		if err := s.treeCommand("sync", []string{host, tree}, treeArgs{track: file}, nil, &bytes.Buffer{}); !errors.Is(err, errVolumeConflict) {
 			t.Fatal(err)
 		}
+	}
+}
+
+// TestDF208Marks: what only the branch has needs of readers (woven extents, special files, attributes) the tree's root says after the merge, too.
+func TestDF208Marks(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	src := df150Bytes(rand.New(rand.NewPCG(208, 6)), 400_000)
+	var want []byte
+	main, branch := df208Two(t, s, func(w *FileTree) { df150Put(t, w, "src", src) }, func(w *FileTree) { df150Put(t, w, "ours", []byte("o")) }, func(w *FileTree) {
+		ext := must2(w.st.view.extents(must2(w.Stat("src")).Ino, 0, int64(len(src))))
+		first := slices.MaxFunc(ext, func(a, b ftExt) int { return cmp.Compare(a.n, b.n) })
+		const run, stride = 3000, 4000
+		rows := (first.n - run) / stride
+		for i := range rows {
+			at := first.start() + i*stride
+			want = append(want, src[at:at+run]...)
+		}
+		e := ftExt{end: rows * run, n: rows * run, flags: ftWoven, weave: (&ftWeave{src: []ftSource{{first.sum, first.clen, 0, first.n}}, lanes: []ftLane{{run, stride, 0}}}).seal()}
+		h := df150Open(t, w, "woven")
+		mustOK(t, h.mapRange(0, e.n, []ftExt{e}))
+		mustOK(t, h.Close())
+		df208Ops(t, `{"op":"mknod","path":"fifo","type":"fifo"} {"op":"setxattr","path":"src","name":"user.x","text":"v"}`)(w)
+	})
+	if m := must2(df208Try(t, s, main, branch)); m.Status != "merged" {
+		t.Fatalf("%+v", m)
+	}
+	if r := must2(s.FileTreeRootAt(main, 0)); !r.woven || !r.meta {
+		t.Fatalf("%+v", r)
+	}
+	at := df208At(t, s, main, 0)
+	for _, x := range at {
+		if x.names[ftName{1, "woven"}] && string(x.data) != string(want) || x.names[ftName{1, "src"}] && x.xs["user.x"] != "v" {
+			t.Fatal(x)
+		}
+	}
+	if rep := must2(s.Verify(true)); !rep.OK() {
+		t.Fatalf("%+v", rep.Issues)
+	}
+}
+
+// TestDF208Reused: a host gives a new file the number of one that is gone. That is not a rename.
+func TestDF208Reused(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	host, file := filepath.Join(t.TempDir(), "d"), filepath.Join(t.TempDir(), "track")
+	mustOK(t, os.Mkdir(host, 0o755))
+	old := filepath.Join(host, "old")
+	mustOK(t, os.WriteFile(old, []byte("old"), 0o644))
+	var out bytes.Buffer
+	mustOK(t, s.treeCommand("import", []string{host}, treeArgs{track: file}, nil, &out))
+	k := must2(openTreeTrack(file, host, "", ""))
+	number := must2(os.Lstat(old)).Sys().(*syscall.Stat_t).Ino
+	mustOK(t, os.Remove(old))
+	time.Sleep(20 * time.Millisecond) // times of files are as coarse as the kernel's clock
+	same := ""
+	for i := range 200 {
+		p := filepath.Join(host, fmt.Sprint("new", i))
+		mustOK(t, os.WriteFile(p, []byte("new"), 0o644))
+		if must2(os.Lstat(p)).Sys().(*syscall.Stat_t).Ino == number {
+			same = filepath.Base(p)
+			break
+		}
+	}
+	if same == "" || len(k.at) == 0 {
+		t.Skip("this file system does not give a number again, or does not say when a file was made")
+	}
+	was := must2(df208Stat(s, k.Head.Tree, "old")).Ino
+	mustOK(t, s.treeCommand("sync", []string{host, k.Head.Tree}, treeArgs{track: file}, nil, &out))
+	if is := must2(df208Stat(s, k.Head.Tree, same)); is.Ino == was {
+		t.Fatal("taken for the old file")
+	}
+	for _, bad := range []string{"", "{}\n", strings.Replace(string(must2(os.ReadFile(file))), "\n", "\nx", 1)} {
+		mustOK(t, os.WriteFile(file, []byte(bad), 0o600))
+		if _, err := openTreeTrack(file, host, k.Head.Tree, ""); err == nil {
+			t.Fatalf("read as a track file: %.40q", bad)
+		}
+	}
+	if _, err := openTreeTrack(filepath.Join(host, "x"), host, "", ""); err == nil {
+		t.Fatal("a track file inside of the directory")
+	}
+}
+
+// TestDF208OtherStore: a branch comes back from another store. Its base is a generation by its commitment, not by its number.
+func TestDF208OtherStore(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("f"))
+	main := df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	b := OpenStoreT(t, df191Copy(t, dir))
+	df208Put(t, s, main, "here", "h")
+	df208Put(t, b, main, "there", "t")
+	send := func(gen uint64) string {
+		t.Helper()
+		f := must2(b.FileTreeFork(main, gen)).Tree
+		df208Put(t, b, f, "branch", "b")
+		var x bytes.Buffer
+		mustOK2(b.FileTreeBundleExport(f, 0, 0, &x))
+		mustOK2(s.FileTreeBundleImport(&x, false))
+		return f
+	}
+	if m := must2(df208Try(t, s, main, send(1))); m.Status != "merged" || m.Base != main+"@1" {
+		t.Fatalf("%+v", m)
+	}
+	df208Put(t, s, main, "more", "m")
+	if m, err := df208Try(t, s, main, send(2)); !errors.Is(err, errTreeNoBase) {
+		t.Fatalf("%+v %v", m, err)
 	}
 }

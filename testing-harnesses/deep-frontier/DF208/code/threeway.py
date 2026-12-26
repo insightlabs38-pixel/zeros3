@@ -36,7 +36,16 @@ def merge(b, o, t):
         v = z if side == "t" else y
         if v:
             m[p] = (v, "t" if side == "t" else "o")
-    return m, clash
+    # Added after the first run of the held-out data: one side removed a directory in which the other one put something. That is a conflict, and with
+    # ours counting the directory stays as ours has it.
+    for d in [d for d in b if b[d][0] == "d" and (d in o) != (d in t)]:
+        if below := [p for p in m if p.startswith(d + "/") and p not in b and d not in (o if m[p][1] == "t" else t)]:
+            clash.append(d)
+            if d in o:
+                m[d] = (o[d], "o")
+            for p in below if d not in o else []:
+                del m[p]
+    return m, sorted(clash)
 
 
 if __name__ == "__main__":

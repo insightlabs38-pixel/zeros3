@@ -1794,6 +1794,31 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
   tree use `transfer` between running servers, or `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
   which follow the rules of volume bundles.
 
+### Working on a branch of a tree
+
+```sh
+FORK=$(zeros3 tree fork -store ./data TREE | jq -r .tree)                      # a branch; takes milliseconds
+zeros3 tree export -store ./data -track work.track -out ./work "$FORK"          # a directory to work in; the track file stays outside of it
+...                                                                            # edit, rename, build, with any program
+zeros3 tree sync -store ./data -track work.track ./work "$FORK"                 # as the branch's next generation
+zeros3 tree diff -store ./data -common TREE "$FORK"                             # what the branch did
+zeros3 tree merge -store ./data -plan TREE "$FORK"                              # what would happen, conflicts by path
+zeros3 tree merge -store ./data -resolve etc/app.conf=theirs TREE "$FORK"       # and do it
+```
+
+- All of it works with `-endpoint`, too, and without a mount. Of course a branch can also be mounted (`mount -rw tree:$FORK`) or edited by commands.
+- The tree goes on meanwhile. To bring its state into the branch, merge the other way round, `tree merge "$FORK" TREE`, settle conflicts there, and check the result; the way back is then a fast-forward. Branch and tree
+  can be merged as often as you like, in both directions.
+- With conflicts nothing changes and the command fails, after listing them. `-resolve PATH=ours|theirs`, once for each, or `-prefer ours|theirs` for all others say whose changes count: *ours* is the
+  tree that is changed. For a content that is neither, take one and write the file afterwards in the branch.
+- `-track FILE` makes a sync follow renames of files and directories in the working copy, by the numbers that the host's file system gives them. Without it a renamed file is a removed and a new one, and
+  a change of it in the tree is a conflict. A sync with it is refused if the branch has another generation than the directory has seen: make a new export, or say `-expect`. On hosts that do not say when a file was made it follows none.
+- **Keep the common generation.** `tree retain -keep N` and `sync -keep N` can delete what both sides go back to; then a merge is refused. The first generation of the branch does for the
+  one that it was forked from, and after a merge the merged generation of the branch is the common one.
+- To undo a merge use `tree revert`. The branch counts as merged all the same: merging it again brings only what is new in it since.
+- Forks made by builds before DF208 can be merged once. The first merge marks the store with `treemerge`, which older builds refuse.
+- With several trees that belong together, or an object that names the state, put `"merge": {}` beside `from` in a transaction ([protocol](./ZEROS3_PROTOCOL.md#merging-branches-of-a-tree)).
+
 ### Trees on a running server
 
 ```sh

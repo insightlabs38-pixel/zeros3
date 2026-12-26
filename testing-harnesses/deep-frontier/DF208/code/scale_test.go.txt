@@ -1,0 +1,66 @@
+package main
+
+// Lab: copy to the root as zeros3_df208_lab_test.go. DF208_LAB=1 go test -run TestDF208Scale -v
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestDF208Scale(t *testing.T) {
+	if os.Getenv("DF208_LAB") == "" {
+		t.Skip()
+	}
+	for _, files := range []int{2_000, 20_000, 200_000} {
+		s := df163Open(t, t.TempDir())
+		w := df150New(t, s)
+		rng := rand.New(rand.NewPCG(1, 1))
+		for i := range files {
+			if i%100 == 0 {
+				mustOK(t, w.MkdirAll(fmt.Sprintf("d%d/e%d", i/10_000, i/100), 0o755))
+			}
+			df150Put(t, w, fmt.Sprintf("d%d/e%d/f%d", i/10_000, i/100, i), df150Bytes(rng, 60))
+		}
+		main := df150Commit(t, w).Tree
+		mustOK(t, w.Close())
+		for _, edits := range []int{1, 10, 1000} {
+			for _, clash := range []bool{false, true} {
+				var fork, plan, merge []time.Duration
+				var rows, wrote int64
+				for round := range 5 {
+					t0 := time.Now()
+					b := df208Branch(t, s, main, 0)
+					fork = append(fork, time.Since(t0))
+					for side, id := range []string{main, b} {
+						df208Do(t, s, id, func(w *FileTree) {
+							for i := range edits {
+								n := (i*2*997 + round*7919 + side) % files
+								if clash && i == 0 {
+									n = 5
+								}
+								df150Put(t, w, fmt.Sprintf("d%d/e%d/f%d", n/10_000, n/100, n), df150Bytes(rng, 61))
+							}
+						})
+					}
+					t0 = time.Now()
+					must2(s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: b}, Plan: true}))
+					plan = append(plan, time.Since(t0))
+					t0 = time.Now()
+					m := must2(s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: b}, Prefer: "ours"}))
+					merge = append(merge, time.Since(t0))
+					rows = m.Changes.Rows
+					wrote = 0
+					if r := must2(s.FileTreeRootAt(main, 0)); len(r.runs) > 0 {
+						wrote = int64(r.runs[len(r.runs)-1].n)
+					}
+				}
+				med := func(d []time.Duration) string { slices.Sort(d); return fmt.Sprintf("%.2f", float64(d[len(d)/2].Microseconds())/1000) }
+				fmt.Printf("files %6d edits %4d conflict %-5v fork %s ms plan %s ms merge %s ms rows %d newest run %d bytes\n", files, edits, clash, med(fork), med(plan), med(merge), rows, wrote)
+			}
+		}
+	}
+}
