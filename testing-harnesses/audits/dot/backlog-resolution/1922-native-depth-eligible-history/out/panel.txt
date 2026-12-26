@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeHistoryEligibility1922
+=== RUN   TestBacklogNativeHistoryEligibility1922/1
+    regression_test.go:77: depth=1 prefix=127 originalHistory=63 eligibleHistory=1
+    regression_test.go:77: depth=1 prefix=255 originalHistory=127 eligibleHistory=1
+    regression_test.go:77: depth=1 prefix=383 originalHistory=191 eligibleHistory=1
+    regression_test.go:95: depth=1 originalBodies=384 plans=384 depthDistribution=map[1:382]
+=== RUN   TestBacklogNativeHistoryEligibility1922/2
+    regression_test.go:77: depth=2 prefix=127 originalHistory=63 eligibleHistory=2
+    regression_test.go:77: depth=2 prefix=255 originalHistory=127 eligibleHistory=2
+    regression_test.go:77: depth=2 prefix=383 originalHistory=191 eligibleHistory=3
+    regression_test.go:95: depth=2 originalBodies=384 plans=384 depthDistribution=map[1:4 2:378]
+--- PASS: TestBacklogNativeHistoryEligibility1922 (3.26s)
+    --- PASS: TestBacklogNativeHistoryEligibility1922/1 (0.78s)
+    --- PASS: TestBacklogNativeHistoryEligibility1922/2 (2.47s)
+PASS
