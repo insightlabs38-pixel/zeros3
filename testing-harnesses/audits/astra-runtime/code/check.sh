@@ -18,6 +18,9 @@ case "$2" in
  ramp) sel='^(TestAstraInterruptedTransfer|TestAstraPipeWindow|TestAstraPipeBudget|TestP2_PipeReaderCloseSemantics|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=6;;
  ramp-race) sel='^(TestAstraInterruptedTransfer|TestAstraPipeWindow|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  ramp-retired) sel='^(TestAstraInterruptedTransfer|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ cohort) sel='^(TestAstraOutputCohort|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
+ cohort-race) sel='^(TestAstraOutputCohort|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
+ cohort-retired) sel='^(TestAstraRunFlight|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  peers) sel='^(TestAstraDecodeFlight|TestAstraLiveDecode|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=7;;
  peers-race) sel='^(TestAstraDecodeFlight|TestAstraLiveDecode|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=4;;
  peers-retired) sel='^(TestAstraRunFlight|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
