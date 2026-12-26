@@ -215750,6 +215750,19 @@ func buildPrefixes(b []byte) []uint64 {
 	return out
 }
 
+// fileTreeAt opens a generation, or with 0 whatever is the head: a commit that keeps few generations may delete
+// one between the moment it is found and the moment it is opened.
+func (s *Store) fileTreeAt(tree string, gen uint64) (root *bundleRoot, rd *FileTreeReader, err error) {
+	for try := 0; ; try++ {
+		if root, err = s.typedRoot(fileTreeKind, tree, gen); err != nil {
+			return nil, nil, err
+		}
+		if rd, err = s.FileTreeOpenReader(tree, root.gen); err == nil || gen != 0 || try == 20 || !errors.Is(err, errNoSuchFileTree) {
+			return root, rd, err
+		}
+	}
+}
+
 // handleGocache serves zeros3GocachePath.
 func (srv *Server) handleGocache(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
 	s := srv.store
@@ -215773,12 +215786,8 @@ func (srv *Server) handleGocache(w http.ResponseWriter, r *http.Request, rawQuer
 			return
 		}
 	case r.Method == http.MethodGet:
-		var root *bundleRoot
-		if root, err = s.typedRoot(fileTreeKind, tree, gen); err != nil {
-			break
-		}
-		var rd *FileTreeReader
-		if rd, err = s.FileTreeOpenReader(tree, root.gen); err != nil {
+		root, rd, rerr := s.fileTreeAt(tree, gen)
+		if err = rerr; err != nil {
 			break
 		}
 		defer rd.Close()
@@ -239704,12 +239713,8 @@ func (srv *Server) handleImages(w http.ResponseWriter, r *http.Request, rawQuery
 			return
 		}
 	case r.Method == http.MethodGet:
-		var root *bundleRoot
-		if root, err = s.typedRoot(fileTreeKind, tree, gen); err != nil {
-			break
-		}
-		var rd *FileTreeReader
-		if rd, err = s.FileTreeOpenReader(tree, root.gen); err != nil {
+		root, rd, rerr := s.fileTreeAt(tree, gen)
+		if err = rerr; err != nil {
 			break
 		}
 		defer rd.Close()
@@ -240231,6 +240236,9 @@ func (c *ociClient) get(ctx context.Context, gen uint64, hold string, head int, 
 		if err != nil {
 			return nil, err
 		}
+		if resp.StatusCode == http.StatusNotFound && out.gen != 0 && bytes.Contains(data, []byte(`"NoSuchTree"`)) {
+			return nil, errOCIGone
+		}
 		if resp.StatusCode != http.StatusOK {
 			return nil, nativeError(resp, data)
 		}
@@ -240251,6 +240259,32 @@ func (c *ociClient) get(ctx context.Context, gen uint64, hold string, head int, 
 		paths = paths[n:]
 	}
 	return out, nil
+}
+
+// ociSteady runs an operation that reads the head in several requests again if other clients deleted that generation meanwhile.
+// What takes longer holds its generation instead (pinned).
+func ociSteady(ctx context.Context, f func() error) (err error) {
+	for try := 0; try < 50; try++ {
+		if err = f(); !errors.Is(err, errOCIGone) || ctx.Err() != nil {
+			return err
+		}
+	}
+	return err
+}
+
+// pinned reads the index of a generation (0: the head) and keeps it until release.
+func (c *ociClient) pinned(ctx context.Context, gen uint64) (ix *ociIndex, release func(), err error) {
+	hold := newUUIDv7()
+	set, err := c.get(ctx, gen, hold, 0)
+	if err != nil {
+		return nil, nil, err
+	}
+	release = keepRootHold(c.cfg.Peer, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(set.gen)}, "hold": {hold}})
+	if ix, err = c.index(ctx, set.gen); err != nil {
+		release()
+		return nil, nil, err
+	}
+	return ix, release, nil
 }
 
 // ---- chunks seen before
@@ -240766,10 +240800,11 @@ func (c *ociClient) analyze(f *os.File, size int64, sum [32]byte, tmp string) (o
 
 // unsettled lists the compressed layers that nobody has analyzed yet.
 func (c *ociClient) unsettled(ctx context.Context) (out []string, err error) {
-	ix, err := c.index(ctx, 0)
+	ix, release, err := c.pinned(ctx, 0)
 	if err != nil {
 		return nil, err
 	}
+	defer release()
 	var roots, names, paths []string
 	for i := range ix.Entries {
 		roots = append(roots, ix.Entries[i].Digest)
@@ -240987,11 +241022,15 @@ func (c *ociClient) change(ctx context.Context, src map[[32]byte]ociSrc, edit fu
 			time.Sleep(time.Duration(rand.IntN(20*try)) * time.Millisecond)
 		}
 		ix, err := c.index(ctx, 0)
-		if err != nil {
+		if errors.Is(err, errOCIGone) {
+			continue
+		} else if err != nil {
 			return res, err
 		}
 		set := &ociSet{gen: ix.gen, commit: ix.commit}
-		if err := edit(ix, set); err != nil {
+		if err := edit(ix, set); errors.Is(err, errOCIGone) {
+			continue
+		} else if err != nil {
 			return res, err
 		}
 		inline := func(path string, b []byte) {
@@ -241073,6 +241112,7 @@ var (
 	errOCIManifest = errors.New("not a manifest that a registry can take")
 	errOCIUnknown  = errors.New("the registry has no such manifest")
 	errOCIBlob     = errors.New("the registry has no such blob")
+	errOCIGone     = errors.New("the generation was deleted while it was read")
 )
 
 type ociDesc struct {
@@ -241697,7 +241737,12 @@ func (c *ociClient) derive(ctx context.Context, gen uint64, digest string) (doc 
 }
 
 // manifest answers for a name in the registry.
-func (c *ociClient) manifest(ctx context.Context, repo, ref string) (*ociDoc, string, error) {
+func (c *ociClient) manifest(ctx context.Context, repo, ref string) (doc *ociDoc, digest string, err error) {
+	err = ociSteady(ctx, func() (err error) { doc, digest, err = c.manifestNow(ctx, repo, ref); return err })
+	return doc, digest, err
+}
+
+func (c *ociClient) manifestNow(ctx context.Context, repo, ref string) (*ociDoc, string, error) {
 	ix, err := c.index(ctx, 0)
 	if err != nil {
 		return nil, "", err
@@ -242632,10 +242677,11 @@ type ImageVerifyResult struct {
 
 // verify reads every blob that an image names, and rebuilds those that have a recipe, also where the blob is kept.
 func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResult, err error) {
-	ix, err := c.index(ctx, gen)
+	ix, release, err := c.pinned(ctx, gen)
 	if err != nil {
 		return res, err
 	}
+	defer release()
 	res.Generation = ix.gen
 	var roots []string
 	for i := range ix.Entries {
@@ -242951,10 +242997,11 @@ func (c *ociClient) command(ctx context.Context, cmd string, args []string, gen 
 		}
 		return nil
 	}
-	ix, err := c.index(ctx, gen)
+	ix, release, err := c.pinned(ctx, gen)
 	if err != nil {
 		return err
 	}
+	defer release()
 	if len(args) == 0 {
 		for i := range ix.Entries {
 			e := &ix.Entries[i]

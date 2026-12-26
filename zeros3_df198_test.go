@@ -1051,6 +1051,9 @@ func TestDF198Held(t *testing.T) {
 		_, err = r.s.maintainOnline(t.Context(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20, Compress: true})
 		mustOK(t, err)
 	}
+	if gens, err := r.s.FileTreeGenerations(r.cfg.Tree); err != nil || len(gens) != 2 {
+		t.Fatalf("%v %v: the head, and the one that is being read", gens, err)
+	}
 	var got bytes.Buffer
 	mustOK(t, b.write(t.Context(), 0, b.size, &got))
 	if !bytes.Equal(got.Bytes(), im.layers[0]) {
@@ -1064,4 +1067,99 @@ func TestDF198Held(t *testing.T) {
 	if gens, err := r.s.FileTreeGenerations(r.cfg.Tree); err != nil || len(gens) != 1 {
 		t.Fatalf("%v %v", gens, err)
 	}
+}
+
+// TestDF198SharedLayer: two blobs of one layer, compressed at different times, need it independently of each other.
+func TestDF198SharedLayer(t *testing.T) {
+	r := df198New(t, func(c *ociConfig) { c.RawReleases = 0 })
+	names, files := df198Files(37, 30)
+	one := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	two := one
+	z := bytes.Clone(one.layers[0])
+	z[4] = 9 // the time in the header
+	two.layers = [][]byte{z}
+	two.manifest = bytes.Replace(one.manifest, []byte(df198Sum(one.layers[0])), []byte(df198Sum(z)), 1)
+	r.push("app", "v1", one)
+	r.settle()
+	r.push("app", "v2", two)
+	r.settle()
+	if !r.has(ociReplayDir, one.layers[0]) || !r.has(ociReplayDir, z) {
+		t.Fatalf("%v", r.files())
+	}
+	r.want(202, "DELETE", "/v2/app/manifests/v1", nil)
+	r.want(404, "GET", "/v2/app/blobs/"+df198Sum(one.layers[0]), nil)
+	r.exact("app", "v2", two)
+	r.want(202, "DELETE", "/v2/app/manifests/v2", nil)
+	if r.has(ociLayerDir, one.plain[0]) {
+		t.Error("a layer that nothing needs")
+	}
+}
+
+// TestDF198GenerationGone: with one generation kept, another client's change deletes the generation that a pull, a push, a listing or a check
+// is about to read. None of them fails.
+func TestDF198GenerationGone(t *testing.T) {
+	r := df198New(t, func(c *ociConfig) { c.Keep = 1 })
+	names, files := df198Files(41, 30)
+	im := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	r.push("app", "v1", im)
+	other := r.c
+	var mu sync.Mutex
+	left, made := 0, 0
+	r.cfg.Peer = df175Proxy(t, r.cfg.Peer, func(q *http.Request) {
+		if g := q.URL.Query().Get("generation"); q.Method != http.MethodGet || q.URL.Path != zeros3ImagesPath || g == "" || g == "0" {
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if left == 0 {
+			return
+		}
+		left, made = left-1, made+1
+		data := fmt.Appendf(nil, "%d", made)
+		if _, err := other.change(context.Background(), nil, func(_ *ociIndex, set *ociSet) error {
+			set.files = append(set.files, ociFile{path: "noise", how: ociInline, sum: sha256.Sum256(data), size: int64(len(data)), data: data})
+			return nil
+		}); err != nil {
+			t.Error(err)
+		}
+	}, nil)
+	next := df198Make(t, df198Tar(t, time.Unix(2, 0), names, files))
+	for name, f := range map[string]func(){
+		"pull":   func() { r.exact("app", "v1", im) },
+		"push":   func() { r.push("app", "v2", next) },
+		"settle": func() { r.settle() },
+		"verify": func() {
+			if res, err := r.c.verify(t.Context(), 0); err != nil || len(res.Bad) > 0 {
+				t.Errorf("%+v %v", res, err)
+			}
+		},
+		"ls": func() { mustOK(t, r.c.command(t.Context(), "ls", []string{"app:v1"}, 0, io.Discard)) },
+	} {
+		r.http.Close()
+		r.open() // it has read nothing yet
+		mu.Lock()
+		left = 3
+		was := made
+		mu.Unlock()
+		f()
+		mu.Lock()
+		if made == was {
+			t.Errorf("%s: nothing was deleted", name)
+		}
+		left = 0
+		mu.Unlock()
+	}
+	r.exact("app", "v2", next)
+}
+
+// TestDF198SentAgain: chunks that the server no longer has when the manifest comes are sent again from the uploaded file.
+func TestDF198SentAgain(t *testing.T) {
+	r, to := df198New(t), df198New(t)
+	names, files := df198Files(43, 30)
+	im := df198Make(t, df198Tar(t, time.Unix(1, 0), names, files))
+	r.blob("app", im.layers[0])
+	r.blob("app", im.config)
+	to.c.staged = r.c.staged // as if this store had dropped them
+	to.want(201, "PUT", "/v2/app/manifests/v1", im.manifest)
+	to.exact("app", "v1", im)
 }
