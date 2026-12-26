@@ -1,0 +1,25 @@
+=== RUN   TestBacklogNativeVerifiedDiffWindows1805
+=== RUN   TestBacklogNativeVerifiedDiffWindows1805/true
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=4096 trial=0 ns=223798367 alloc=84710032 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=65536 trial=0 ns=120211896 alloc=36371192 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=1048576 trial=0 ns=124094630 alloc=12263176 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=65536 trial=1 ns=147575202 alloc=15737472 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=1048576 trial=1 ns=113359677 alloc=11009096 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=4096 trial=1 ns=259122616 alloc=79651536 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=1048576 trial=2 ns=117829007 alloc=21471600 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=4096 trial=2 ns=211329931 alloc=82841400 changed=8192
+    regression_test.go:109: verifiedWindow1805 dense=true rangeCount=1 mapBytes=33554432 window=65536 trial=2 ns=115771689 alloc=35636024 changed=8192
+=== RUN   TestBacklogNativeVerifiedDiffWindows1805/false
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=4096 trial=0 ns=33154294 alloc=1385848 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=65536 trial=0 ns=42930339 alloc=16106632 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=1048576 trial=0 ns=24484119 alloc=4253920 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=65536 trial=1 ns=23359431 alloc=1947232 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=1048576 trial=1 ns=16962449 alloc=3211784 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=4096 trial=1 ns=14890770 alloc=1352920 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=1048576 trial=2 ns=15364966 alloc=3012184 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=4096 trial=2 ns=19893455 alloc=923224 changed=512
+    regression_test.go:109: verifiedWindow1805 dense=false rangeCount=512 mapBytes=2097152 window=65536 trial=2 ns=17814356 alloc=1046104 changed=512
+--- PASS: TestBacklogNativeVerifiedDiffWindows1805 (4.88s)
+    --- PASS: TestBacklogNativeVerifiedDiffWindows1805/true (4.08s)
+    --- PASS: TestBacklogNativeVerifiedDiffWindows1805/false (0.78s)
+PASS
