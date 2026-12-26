@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCompactionRecovery1785
+=== RUN   TestBacklogNativeCompactionRecovery1785/true
+    regression_test.go:103: compactRecovery1785 sparse=true before=3 after=4 extents=107 pendingVisible=true
+=== RUN   TestBacklogNativeCompactionRecovery1785/false
+    regression_test.go:103: compactRecovery1785 sparse=false before=2 after=2 extents=0 pendingVisible=false
+--- PASS: TestBacklogNativeCompactionRecovery1785 (0.20s)
+    --- PASS: TestBacklogNativeCompactionRecovery1785/true (0.10s)
+    --- PASS: TestBacklogNativeCompactionRecovery1785/false (0.09s)
+PASS
