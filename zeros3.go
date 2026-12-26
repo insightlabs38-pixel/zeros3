@@ -45657,6 +45657,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleCompose(w, r, check)
 		return
 	}
+	if rawPath == zeros3PatchPath && r.Method == http.MethodGet {
+		srv.handlePatch(w, r, func() { // it is made: sending it holds up nothing
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3TransactionPath && r.Method == http.MethodPost {
 		srv.handleTransaction(w, r, check)
 		return
@@ -86873,6 +86880,8 @@ type syncDiscoveryResponse struct {
 	// generations zeros3RootPath sends and takes (section 16zd).
 	Compose      int      `json:"compose,omitempty"`
 	RootTransfer []string `json:"root_transfer,omitempty"`
+	// Patch (DF210) is the version of requests zeros3PatchPath answers with patches; compose 4 applies them (section 16zz).
+	Patch int `json:"patch,omitempty"`
 	// Transaction (DF188) is the version of requests zeros3TransactionPath carries out (section 16zq).
 	Transaction int `json:"transaction,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
@@ -88257,6 +88266,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
+	d.Patch = patchVersion
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
@@ -211359,7 +211369,8 @@ type FileTreeOp struct {
 	From   *ComposeSource `json:"from,omitempty"`   // compose: a whole file, or everything below a prefix or directory
 	SHA256 string         `json:"sha256,omitempty"` // compose of a file: refuse other bytes
 
-	src io.Reader
+	src   io.Reader
+	patch *patchFile // compose: what makes the file out of From, or out of nothing (section 16zz)
 }
 
 // FileTreePiece is a part of a file's bytes: a chunk the store has, or a hole.
@@ -216779,7 +216790,7 @@ const (
 	zeros3ComposePath = "/_zeros3/v1/compose"
 	zeros3RootPath    = "/_zeros3/v1/root"
 
-	composeVersion    = 3        // 2: cut_at_ranges, 3: into
+	composeVersion    = 4        // 2: cut_at_ranges, 3: into, 4: a patch after the request (section 16zz)
 	composeMaxBody    = 64 << 20 // the request, literals included
 	composeMaxSources = 100_000
 	composeMaxRanges  = 1_000_000
@@ -216840,8 +216851,9 @@ type ComposeRequest struct {
 	CutAtRanges bool              `json:"cut_at_ranges,omitempty"` // version 2: chunks end where ranges do
 	Into        *ComposeInto      `json:"into,omitempty"`          // version 3: a tree or a volume, instead of Bucket and Key (section 16zu)
 
-	cond putCondition
-	op   *operation
+	cond  putCondition
+	op    *operation
+	patch *patchFile // version 4: what makes the result out of the one source, or out of nothing
 }
 
 // ComposeResolved is what a source was when the object was made.
@@ -216883,6 +216895,10 @@ type composeInput struct {
 	// places in the source, whose chunks are present and pinned for the running operation. An extent with ftInline is to be read. What
 	// no extent covers is a hole.
 	refs func(off, n int64) ([]ftExt, error)
+	rows func(off, n int64) ([]ftExt, error) // as refs, but only to compare: whether the chunks are present is not asked
+	man  func() (*manifestV1, error)         // of an object; nil: it is none
+	ino  uint64                              // of a tree's file
+
 	attr func() (FileTreeAttr, error) // what a file made of the whole source takes over; nil: nothing
 	xs   func() ([]FileTreeXattr, error)
 }
@@ -216930,7 +216946,19 @@ func (s *Store) composeManifest(uuid string, sha [32]byte, size int64) *composeI
 		if err := load(); err != nil {
 			return nil, err
 		}
-		return s.manifestRefs(sm, off, n)
+		return s.manifestRefs(sm, off, n, s.pinned)
+	}
+	in.rows = func(off, n int64) ([]ftExt, error) {
+		if err := load(); err != nil {
+			return nil, err
+		}
+		return s.manifestRefs(sm, off, n, chunkRows)
+	}
+	in.man = func() (*manifestV1, error) {
+		if err := load(); err != nil {
+			return nil, err
+		}
+		return &sm.man, nil
 	}
 	in.attr = func() (a FileTreeAttr, err error) {
 		if err = load(); err == nil {
@@ -217133,7 +217161,8 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 			return nil, res, err
 		}
 		res.Generation, res.Commitment, res.Size = rd.root.Gen, hex.EncodeToString(rd.root.commit[:]), rd.root.Size
-		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }, refs: rd.refs}, res, nil
+		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }, refs: rd.refs,
+			rows: func(off, n int64) ([]ftExt, error) { return rd.extents(off, n, chunkRows) }}, res, nil
 	}
 	rd, err := composeHold(h.trees, volKey(src.Tree, src.Generation), func() (*FileTreeReader, error) { return s.FileTreeOpenReader(src.Tree, src.Generation) })
 	if err == nil {
@@ -217160,7 +217189,8 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 }
 
 func (f *FileTreeFileReader) composeInput() (in *composeInput) {
-	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }, refs: f.refs}
+	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }, refs: f.refs, ino: f.Info.Ino}
+	in.rows = func(off, n int64) ([]ftExt, error) { return f.extents(off, n, chunkRows) }
 	in.attr = func() (FileTreeAttr, error) { return f.Info.attr(), nil }
 	in.xs = func() ([]FileTreeXattr, error) { return f.r.xattrs(f.Info.Ino) }
 	var ext []ftExt // of the window [from, to) of the last query
@@ -217254,13 +217284,22 @@ type composeReader struct {
 	k      int // the piece known was last asked about
 	c      int // and cut
 	reused int64
+	more   func() ([]composePiece, error) // the pieces after these; none: the end
 }
 
 func (r *composeReader) Read(p []byte) (int, error) {
 	for {
 		if r.cur == nil {
 			if r.i == len(r.pieces) {
-				return 0, io.EOF
+				if r.more == nil {
+					return 0, io.EOF
+				}
+				p, err := r.more()
+				if err != nil || len(p) == 0 {
+					return 0, cmp.Or(err, io.EOF)
+				}
+				r.pieces = append(r.pieces[r.k:], p...)
+				r.i, r.k = r.i-r.k, 0
 			}
 			if err := r.ctx.Err(); err != nil {
 				return 0, err
@@ -217278,6 +217317,9 @@ func (r *composeReader) Read(p []byte) (int, error) {
 		if r.left == 0 {
 			r.cur.Close()
 			r.cur = nil
+			if r.more != nil {
+				r.pieces[r.i].data = nil
+			}
 			r.i++
 			continue
 		}
@@ -217397,6 +217439,13 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 		} else if rerr != io.EOF && rerr != io.ErrUnexpectedEOF {
 			return res, rerr
 		}
+	} else if req.patch != nil {
+		base, err := req.patch.input(in)
+		if err != nil {
+			return res, err
+		}
+		size, opt.size = req.patch.total, req.patch.total
+		rd.more, src, opt.known = req.patch.pieces(base, cdcMinChunkSize).next, rd, rd.known
 	} else {
 		if rd.pieces, opt.size, err = composePlan(req.Ranges, in, req.CutAtRanges); err != nil {
 			return res, err
@@ -217455,13 +217504,22 @@ const hookComposeStored = "compose-stored"
 
 // handleCompose serves Compose; preconditions and the operation ID are the headers of a PUT.
 func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check payloadCheck) {
-	body, ok := readBufferedBodyLimit(w, r, zeros3ComposePath, check, composeMaxBody)
+	var body []byte
+	var patch *patchSpool
+	var ok bool
+	if n := r.Header.Get(patchBytesHeader); n != "" {
+		if body, patch, ok = srv.readPatchBody(w, r, n, check); ok {
+			defer patch.Close()
+		}
+	} else {
+		body, ok = readBufferedBodyLimit(w, r, zeros3ComposePath, check, composeMaxBody)
+	}
 	if !ok {
 		return
 	}
 	var req ComposeRequest
 	err := volJSON(body, &req) // a field this build does not know would change the bytes meant
-	if err != nil || req.Version < 1 || req.Version > composeVersion || req.CutAtRanges && req.Version < 2 || req.Into != nil && req.Version < 3 ||
+	if err != nil || req.Version < 1 || req.Version > composeVersion || req.CutAtRanges && req.Version < 2 || req.Into != nil && req.Version < 3 || patch != nil && req.Version < 4 ||
 		req.Into == nil && (req.Bucket == "" || req.Key == "") {
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a compose request names a compose_version up to %d, and a bucket and a key or, from version 3, into: %v", composeVersion, err))
 		return
@@ -217477,6 +217535,12 @@ func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check p
 	if req.cond, err = parsePutCondition(r); err != nil {
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
 		return
+	}
+	if patch != nil {
+		if err = req.takePatch(patch); err != nil {
+			writeComposeError(w, err)
+			return
+		}
 	}
 	if req.Into != nil {
 		var res ComposeResult
@@ -217495,6 +217559,9 @@ func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check p
 	}
 	// One ID with another recipe is another operation.
 	recipe := sha256.Sum256(body)
+	if patch != nil {
+		recipe = sha256.Sum256(append(recipe[:], patch.sum[:]...))
+	}
 	req.op, err = srv.requestOperation(r, req.Bucket, req.Key, "compose\x00"+string(recipe[:]))
 	defer req.op.end()
 	var rec *operationReceipt
@@ -239945,7 +240012,7 @@ func ownScope(r *http.Request) *owner {
 var ownerOps = map[string]bool{
 	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
 	"GET " + zeros3ViewPath: true, "POST " + zeros3ViewPath: true, "DELETE " + zeros3ViewPath: true, "POST " + zeros3ViewReadPath: true, "GET " + zeros3ViewExtentsPath: true,
-	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "POST " + zeros3TransactionPath: true,
+	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "GET " + zeros3PatchPath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
@@ -251935,8 +252002,8 @@ func (s *Store) pinned(e ftExt) ftExt {
 	return e
 }
 
-// manifestRefs is composeInput.refs of an object.
-func (s *Store) manifestRefs(sm *servedManifest, off, n int64) (out []ftExt, err error) {
+// manifestRefs is composeInput.refs of an object, or with another pin than s.pinned its rows (chunkRows).
+func (s *Store) manifestRefs(sm *servedManifest, off, n int64, pin func(ftExt) ftExt) (out []ftExt, err error) {
 	end, size := off+n, sm.man.TotalLength
 	for at := off; at < end; {
 		to := min(end, at+listWindow)
@@ -251951,7 +252018,7 @@ func (s *Store) manifestRefs(sm *servedManifest, off, n int64) (out []ftExt, err
 				e.flags = ftChunkOp
 			}
 			if e = clipExt(e, max(lo, off), min(hi, end)); e.clen != cdcMaxChunkSize || e.sum != volZeroChunk() {
-				out = append(out, s.pinned(e))
+				out = append(out, pin(e))
 			}
 			at = hi
 		}
@@ -251964,6 +252031,10 @@ func (s *Store) manifestRefs(sm *servedManifest, off, n int64) (out []ftExt, err
 
 // refs is composeInput.refs of a volume's generation.
 func (r *VolumeReader) refs(off, n int64) (out []ftExt, err error) {
+	return r.extents(off, n, r.s.pinned)
+}
+
+func (r *VolumeReader) extents(off, n int64, pin func(ftExt) ftExt) (out []ftExt, err error) {
 	const window = 1 << 14 // blocks
 	defer r.s.beginRead()()
 	log := r.root.geo.blockLog
@@ -252000,13 +252071,17 @@ func (r *VolumeReader) refs(off, n int64) (out []ftExt, err error) {
 		}
 	}
 	for i := range out {
-		out[i] = r.s.pinned(out[i])
+		out[i] = pin(out[i])
 	}
 	return out, nil
 }
 
 // refs is composeInput.refs of a file of a tree's generation.
 func (f *FileTreeFileReader) refs(off, n int64) ([]ftExt, error) {
+	return f.extents(off, n, f.r.st.s.pinned)
+}
+
+func (f *FileTreeFileReader) extents(off, n int64, pin func(ftExt) ftExt) ([]ftExt, error) {
 	s := f.r.st.s
 	defer s.beginRead()()
 	ext, err := f.r.st.view.extents(f.Info.Ino, off, off+n)
@@ -252015,7 +252090,7 @@ func (f *FileTreeFileReader) refs(off, n int64) ([]ftExt, error) {
 	}
 	for i := range ext {
 		e := &ext[i]
-		*e = s.pinned(clipExt(*e, max(e.start(), off), min(e.end, off+n)))
+		*e = pin(clipExt(*e, max(e.start(), off), min(e.end, off+n)))
 	}
 	return ext, nil
 }
@@ -252158,6 +252233,9 @@ func (x *rootSources) read(in *composeInput, read [][2]int64, fn func(p []byte, 
 func (t *FileTree) compose(op *FileTreeOp, a FileTreeAttr) error {
 	bad := func(why string) error { return ftErr(op.Op, op.Path, fmt.Errorf("%w: %s", errCompose, why)) }
 	x, whole := t.composer(), op.Op == "compose"
+	if op.patch != nil {
+		return x.patch(op, a)
+	}
 	switch {
 	case !whole && op.Op != "write" && op.Op != "append" || !whole && op.From != nil:
 		return bad("only compose has a source, and it, write and append have ranges")
@@ -252666,7 +252744,11 @@ func (s *Store) composeTree(ctx context.Context, req *ComposeRequest, ranges []R
 		return nil, fmt.Errorf("%w: mtime: %v", errCompose, err)
 	}
 	op := &FileTreeOp{Op: "compose", Path: q.Path, All: q.Replace, Mode: q.Mode, Mtime: q.Mtime, SHA256: req.SHA256}
-	if len(ranges) == 1 && ranges[0].Offset == 0 && ranges[0].Length == nil && ranges[0].From != nil {
+	if op.patch = req.patch; op.patch != nil {
+		if len(req.Sources) > 0 {
+			op.From = &req.Sources[0]
+		}
+	} else if len(ranges) == 1 && ranges[0].Offset == 0 && ranges[0].Length == nil && ranges[0].From != nil {
 		op.From = ranges[0].From // whole: with its attributes, or a directory
 	} else {
 		op.Ranges = ranges
@@ -252723,7 +252805,15 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 	q := req.Into
 	x = s.rootSources()
 	defer x.held.close()
-	total, err := x.each(ranges, func(_, _ int64, _ *RootRange, _ *composeInput) error { return nil })
+	total, base := int64(0), (*composeInput)(nil)
+	if req.patch != nil {
+		if len(req.Sources) > 0 {
+			base, err = x.open(req.Sources[0])
+		}
+		total = req.patch.total
+	} else {
+		total, err = x.each(ranges, func(_, _ int64, _ *RootRange, _ *composeInput) error { return nil })
+	}
 	if err != nil {
 		return x, err
 	}
@@ -252752,7 +252842,12 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 		return x, err
 	}
 	defer release()
-	if err := w.composeRanges(ctx, x, q.Offset, total, ranges); err != nil {
+	if req.patch != nil {
+		err = w.patch(ctx, x, req, base)
+	} else {
+		err = w.composeRanges(ctx, x, q.Offset, total, ranges)
+	}
+	if err != nil {
 		return x, err
 	}
 	if req.SHA256 != "" {
@@ -259796,6 +259891,2029 @@ func runStage(args []string) {
 }
 
 // =============================================================================
+// 16zz. Patches: the difference of two contents as a file that other programs read (`zeros3 patch`, DF210)
+//
+// Bundles, archives, transfers and stages move generations: who takes one needs the same root, under the same ID, at the
+// generation it builds on. A patch knows no roots. It is the difference between two byte sequences, each a version of an object, an entry
+// of a snapshot, a generation of a volume or a file of a tree, and applies wherever the first one is held: as an object, volume or tree file of another server, or
+// as an ordinary file. Without a first one it is the whole second one. Its format is VCDIFF (RFC 3284), in the form that xdelta3 reads
+// and writes, or with "plain" as the RFC has it; patches that xdelta3 made apply here too.
+//
+//   - Making one (patchMaker) compares rows, not bytes: chunks that both sides name become COPY instructions, holes RUN, without being
+//     read, whether the store has them as chunks or in another representation. What is left is read, with the part of the
+//     base that lies between the same neighbours, and matched by section 4's delta matcher. Windows are independent of each other, so
+//     they are made in parallel, in bounded memory. Literal bytes, instructions and addresses are xz streams, which is xdelta3's
+//     secondary compression "lzma".
+//   - The application header says in JSON (patchHeader) which bytes the patch needs and which it makes: sizes, SHA-256, and an object's
+//     content type and metadata or a file's mode and time. It holds no names or IDs of the store. A window for which bytes were read has the
+//     Adler-32 that xdelta3 checks.
+//   - Applying one is a composition (sections 16zd, 16zu): sources[0] of the request is the base, and the instructions are its
+//     ranges, made window by window. A long COPY names the chunks of the base; short ones are read out of it. Where the
+//     base is the head of the very volume or file that is written, what stays in its place is not touched. The result must have the SHA-256
+//     that the request or the patch states, or, if neither does, every window its Adler-32; otherwise nothing is published.
+//
+// Both ends keep a patch in a spool: memory up to patchSpoolMem, then a nameless temporary file. So an error is an error and not
+// half an answer, a client that reads or sends slowly holds up neither maintenance nor a writer, and a patch is only applied once it is
+// there and its frame is sound.
+//
+// Not supported: windows that copy from the target of earlier ones (VCD_TARGET) and code tables of their own, which neither
+// xdelta3 nor open-vcdiff write, and xdelta3's compressors djw and fgk.
+// =============================================================================
+
+const (
+	zeros3PatchPath  = "/_zeros3/v1/patch"
+	patchVersion     = 1
+	patchBytesHeader = "X-Zeros3-Patch-Bytes" // a compose request: how many bytes after the JSON are a patch
+	patchInfoHeader  = "X-Zeros3-Patch"       // the answer to a patch request: PatchInfo
+
+	patchMaxBytes  = 1 << 30   // of a patch that is applied
+	patchSpoolMem  = 8 << 20   // of a patch in memory
+	patchMaxHeader = 1 << 20   // the application header
+	patchMaxWindow = 64 << 20  // target bytes of a window: xdelta3's bound
+	patchMaxDict   = 64 << 20  // the dictionary of an xz stream
+	patchWindow    = 8 << 20   // target bytes of a window that is made
+	patchWindowNew = 4 << 20   // of these, bytes that are read and matched
+	patchEdge      = 64 << 10  // of a COPY that a window with new bytes takes along
+	patchSpan      = 1 << 30   // from the first byte of the base that a window needs to the last: 32-bit readers
+	patchBaseMax   = 16 << 20  // bytes of the base that one window is matched against
+	patchRowsMax   = 1 << 20   // rows of the target looked for elsewhere in the base; more are read and matched
+	patchRowStep   = 256 << 20 // logical bytes whose rows are listed together
+)
+
+var errPatch = fmt.Errorf("%w: patch", errCompose)
+
+func patchErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errPatch}, a...)...)
+}
+
+// chunkRows is the pin of composeInput.rows: none.
+func chunkRows(e ftExt) ftExt { return e }
+
+// patchHeader is the application header.
+type patchHeader struct {
+	Version     int               `json:"zeros3_patch"`
+	Size        int64             `json:"size"`
+	SHA256      string            `json:"sha256"`
+	Base        *patchBase        `json:"base,omitempty"` // none: the patch is the whole content
+	ContentType string            `json:"content_type,omitempty"`
+	Metadata    map[string]string `json:"metadata,omitempty"`
+	Mode        string            `json:"mode,omitempty"`
+	Mtime       string            `json:"mtime,omitempty"`
+}
+
+type patchBase struct {
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256,omitempty"` // where it is known without reading the base
+}
+
+// ---- the instruction code (RFC 3284, section 5) -------------------------------------------
+
+const (
+	vcdSource, vcdTarget, vcdAdler    = 1, 2, 4 // window indicator
+	vcdSecondary, vcdTable, vcdHeader = 1, 2, 4 // header indicator
+	vcdLZMA                           = 2       // xdelta3's ID of the secondary compressor
+
+	vcdNoop, vcdAdd, vcdRun, vcdCopy = 0, 1, 2, 3
+	vcdNear, vcdSame                 = 4, 3
+)
+
+var vcdMagic = []byte{0xD6, 0xC3, 0xC4, 0}
+
+// vcdCode is one half of a code. size 0: the size follows.
+type vcdCode struct{ kind, size, mode uint8 }
+
+// vcdCodes is the default code table, and vcdPairs the codes of its pairs of instructions.
+var vcdCodes, vcdPairs = func() (t [256][2]vcdCode, pairs map[[2]vcdCode]uint8) {
+	t[0][0] = vcdCode{kind: vcdRun}
+	for i := range 18 {
+		t[1+i][0] = vcdCode{kind: vcdAdd, size: uint8(i)}
+	}
+	n := 19
+	for mode := range uint8(9) {
+		t[n][0] = vcdCode{vcdCopy, 0, mode}
+		n++
+		for size := range uint8(15) {
+			t[n][0] = vcdCode{vcdCopy, 4 + size, mode}
+			n++
+		}
+	}
+	pairs = map[[2]vcdCode]uint8{}
+	pair := func(a, b vcdCode) {
+		t[n] = [2]vcdCode{a, b}
+		pairs[t[n]] = uint8(n)
+		n++
+	}
+	for mode := range uint8(9) {
+		for add := range uint8(4) {
+			for size := range uint8(3) {
+				if mode < 6 || size == 0 {
+					pair(vcdCode{kind: vcdAdd, size: 1 + add}, vcdCode{vcdCopy, 4 + size, mode})
+				}
+			}
+		}
+	}
+	for mode := range uint8(9) {
+		pair(vcdCode{vcdCopy, 4, mode}, vcdCode{kind: vcdAdd, size: 1})
+	}
+	return t, pairs
+}()
+
+// vcdCache turns addresses into short ones and back.
+type vcdCache struct {
+	near [vcdNear]int64
+	next int
+	same [vcdSame * 256]int64
+}
+
+func (c *vcdCache) update(addr int64) {
+	c.near[c.next] = addr
+	c.next = (c.next + 1) % vcdNear
+	c.same[addr%(vcdSame*256)] = addr
+}
+
+// encode appends addr, seen from here, in the shortest mode.
+func (c *vcdCache) encode(out []byte, addr, here int64) (mode uint8, _ []byte) {
+	best := addr
+	if d := here - addr; d < best {
+		best, mode = d, 1
+	}
+	for i, x := range c.near {
+		if d := addr - x; d >= 0 && d < best {
+			best, mode = d, uint8(2+i)
+		}
+	}
+	if d := addr % (vcdSame * 256); c.same[d] == addr && best > 0x7f { // one byte always
+		c.update(addr)
+		return uint8(2 + vcdNear + d/256), append(out, byte(d))
+	}
+	c.update(addr)
+	return mode, vcdAppend(out, best)
+}
+
+func (c *vcdCache) decode(b *vcdBytes, mode uint8, here int64) int64 {
+	var addr int64
+	if mode >= 2+vcdNear {
+		addr = c.same[int(mode-2-vcdNear)*256+int(b.byte())]
+	} else if addr = b.int(); mode == 1 {
+		addr = here - addr
+	} else if mode > 1 {
+		addr += c.near[mode-2]
+	}
+	if addr < 0 || addr >= here {
+		b.bad = true
+		return 0
+	}
+	c.update(addr)
+	return addr
+}
+
+// vcdAppend writes an integer: 7 bits a byte, the highest first.
+func vcdAppend(out []byte, v int64) []byte {
+	n := max(1, (bits.Len64(uint64(v))+6)/7)
+	for i := n - 1; i >= 0; i-- {
+		b := byte(v>>(7*i)) & 0x7f
+		if i > 0 {
+			b |= 0x80
+		}
+		out = append(out, b)
+	}
+	return out
+}
+
+// vcdBytes reads a section. bad: it ended early or holds no such number.
+type vcdBytes struct {
+	b   []byte
+	bad bool
+}
+
+func (r *vcdBytes) byte() byte {
+	if len(r.b) == 0 {
+		r.bad = true
+		return 0
+	}
+	x := r.b[0]
+	r.b = r.b[1:]
+	return x
+}
+
+func (r *vcdBytes) int() (v int64) {
+	for range 9 {
+		x := r.byte()
+		if v = v<<7 | int64(x&0x7f); x < 0x80 {
+			return v
+		}
+	}
+	r.bad = true
+	return 0
+}
+
+func (r *vcdBytes) take(n int64) []byte {
+	if n < 0 || n > int64(len(r.b)) {
+		r.bad = true
+		return nil
+	}
+	x := r.b[:n:n]
+	r.b = r.b[n:]
+	return x
+}
+
+// ---- xz streams -----------------------------------------------------------------------------
+
+// patchXZHead starts an xz stream without checks, with one block of LZMA2 and a dictionary of patchWindowNew. Every section starts
+// with a new dictionary, so windows can be coded in any order.
+var patchXZHead = func() []byte {
+	b := append([]byte{0xFD, '7', 'z', 'X', 'Z', 0}, 0, 0)
+	b = binary.LittleEndian.AppendUint32(b, crc32.ChecksumIEEE(b[6:8]))
+	dict := byte(2*(bits.Len32(patchWindowNew)-1) - 24) // 2 << (n/2 + 11)
+	block := []byte{2, 0, 0x21, 1, dict, 0, 0, 0}
+	return binary.LittleEndian.AppendUint32(append(b, block...), crc32.ChecksumIEEE(block))
+}()
+
+// encodeLZMA2 appends src, at most archiveBlockBytes, as LZMA2 chunks that need nothing before them.
+func (e *lzrcEncoder) encodeLZMA2(dst, src []byte) []byte {
+	const most, room = 1<<16 - 8<<10, 2<<20 - 2*lzrcSegment
+	e.restore(len(src))
+	e.win = append(append(e.win[:e.dict], src...), 0, 0, 0, 0, 0, 0, 0, 0)
+	if cap(e.chain) < len(e.win) {
+		e.chain = make([]int32, len(e.win), 2*len(e.win))
+	}
+	e.chain = e.chain[:len(e.win)]
+	e.reset()
+	if need := lzrcSegment + lzrcMaxMatch + 1; len(e.opts) < need {
+		e.opts = make([]lzrcOpt, need)
+	}
+	control, stale := byte(0xE0), lzrcPriceEvery // new dictionary, model and properties
+	for pos := e.dict; pos < e.dict+len(src); {
+		from := pos
+		e.rc.reset(nil)
+		for pos < e.dict+len(src) && pos-from < room && len(e.rc.out)+int(e.rc.cacheSize) < most {
+			if stale >= lzrcPriceEvery {
+				e.updatePrices()
+				stale = 0
+			}
+			n := e.parse(pos, e.dict+len(src))
+			stale += n
+			pos = e.emit(pos, n)
+		}
+		e.rc.finish()
+		if out := e.rc.out; len(out) < pos-from && len(out) <= 1<<16 {
+			n := pos - from - 1
+			dst = append(dst, control|byte(n>>16), byte(n>>8), byte(n), byte((len(out)-1)>>8), byte(len(out)-1))
+			if control >= 0xC0 {
+				dst = append(dst, 0x5d)
+			}
+			dst, control = append(dst, out...), 0x80
+			continue
+		}
+		for raw := e.win[from:pos]; len(raw) > 0; {
+			n := min(len(raw), 1<<16)
+			kind := byte(2)
+			if control == 0xE0 {
+				kind = 1
+			}
+			dst = append(append(dst, kind, byte((n-1)>>8), byte(n-1)), raw[:n]...)
+			raw, control = raw[n:], 0xC0 // the next compressed chunk starts a new model
+		}
+		e.lzrcModel.reset()
+		stale = lzrcPriceEvery
+	}
+	return dst
+}
+
+// patchXZ decodes the xz stream of one kind of section, which goes on from window to window.
+type patchXZ struct {
+	win  []byte // from the dictionary's reset on, less what lies further back than it reaches; positions modulo 4 stay
+	dict int    // 0: the stream has not begun
+	m    lzrcModel
+	used bool // the model has properties
+}
+
+var errPatchXZ = patchErr("a compressed section is damaged or uses options of xz that are not supported")
+
+func (z *patchXZ) begin(b *vcdBytes) bool {
+	h := b.take(12)
+	if b.bad || !bytes.Equal(h[:6], patchXZHead[:6]) || crc32.ChecksumIEEE(h[6:8]) != binary.LittleEndian.Uint32(h[8:]) {
+		return false
+	}
+	size := int64(b.byte())*4 + 3
+	h = b.take(size)
+	if b.bad || size < 7 || h[0]&0x3f != 0 {
+		return false
+	}
+	p := &vcdBytes{b: h[1 : size-4]}
+	for f := h[0]; f != 0; f <<= 1 { // the sizes of the block, if it states them
+		for f&0x80 != 0 && p.byte() >= 0x80 {
+		}
+	}
+	id, props, dict := p.byte(), p.byte(), uint(p.byte())
+	if p.bad || id != 0x21 || props != 1 || dict > 28 {
+		return false
+	}
+	z.dict = int(2|dict&1) << (dict/2 + 11)
+	return z.dict <= patchMaxDict
+}
+
+// decode returns the n bytes that a section stands for.
+func (z *patchXZ) decode(in []byte, n int64) ([]byte, error) {
+	b := &vcdBytes{b: in}
+	if z.dict == 0 && !z.begin(b) {
+		return nil, errPatchXZ
+	}
+	out := make([]byte, 0, min(n, 1<<20))
+	for len(b.b) > 0 {
+		c := b.byte()
+		if c == 1 || c >= 0xE0 {
+			z.win = z.win[:0]
+		} else if c == 0 || c > 2 && c < 0x80 {
+			return nil, errPatchXZ // also the end of the stream, which no window can follow
+		}
+		if drop := (len(z.win) - z.dict) &^ 3; drop > z.dict {
+			z.win = z.win[:copy(z.win, z.win[drop:])]
+		}
+		at, size := len(z.win), int64(c&0x1f)<<16
+		if c <= 2 {
+			size = 0
+		}
+		size += int64(b.byte())<<8 + int64(b.byte()) + 1
+		if size > n-int64(len(out)) {
+			return nil, errPatchXZ
+		}
+		if c <= 2 {
+			z.win = append(z.win, b.take(size)...)
+		} else {
+			coded := int64(b.byte())<<8 + int64(b.byte()) + 1
+			if c >= 0xC0 {
+				if z.used = true; b.byte() != 0x5d { // lc 3, lp 0, pb 2
+					return nil, errPatchXZ
+				}
+			}
+			if c >= 0xA0 {
+				z.m.reset()
+			}
+			p := b.take(coded)
+			if b.bad || !z.used || len(p) < 5 || p[0] != 0 {
+				return nil, errPatchXZ
+			}
+			z.win = slices.Grow(z.win, int(size))[:at+int(size)]
+			if lzrcDecode(z.win, at, p[1:], &z.m) != nil {
+				return nil, errPatchXZ
+			}
+		}
+		if b.bad {
+			return nil, errPatchXZ
+		}
+		out = append(out, z.win[at:]...)
+	}
+	if int64(len(out)) != n {
+		return nil, errPatchXZ
+	}
+	return out, nil
+}
+
+// ---- spools ---------------------------------------------------------------------------------
+
+// patchSpool holds a patch: in memory, or once it is longer in a file without a name.
+type patchSpool struct {
+	dir string
+	mem []byte
+	f   *os.File
+	n   int64
+	sum [32]byte // of a patch that was received
+}
+
+func (p *patchSpool) Write(b []byte) (int, error) {
+	if p.f == nil && len(p.mem)+len(b) > patchSpoolMem {
+		f, err := os.CreateTemp(p.dir, "patch-*.tmp")
+		if err != nil {
+			return 0, err
+		}
+		if p.f = f; os.Remove(f.Name()) != nil {
+			p.dir = f.Name() // a system that removes no open file: Close does
+		}
+		if _, err := f.Write(p.mem); err != nil {
+			return 0, err
+		}
+		p.mem = nil
+	}
+	p.n += int64(len(b))
+	if p.f != nil {
+		return p.f.Write(b)
+	}
+	p.mem = append(p.mem, b...)
+	return len(b), nil
+}
+
+func (p *patchSpool) ReadAt(b []byte, off int64) (int, error) {
+	if p.f != nil {
+		return p.f.ReadAt(b, off)
+	}
+	return bytes.NewReader(p.mem).ReadAt(b, off)
+}
+
+func (p *patchSpool) Close() error {
+	if p.f == nil {
+		return nil
+	}
+	err := p.f.Close()
+	os.Remove(p.dir) // fails where the file has no name any more: dir is the directory then, and not empty or not ours
+	return err
+}
+
+func (s *Store) patchSpool() *patchSpool { return &patchSpool{dir: filepath.Join(s.root, "tmp")} }
+
+// ---- making a patch ---------------------------------------------------------------------------
+
+// patchSeg is a piece of the target: bytes of the base from from on, zeros, or bytes to look at.
+type patchSeg struct {
+	at, n, from int64
+	kind        uint8
+}
+
+const (
+	patchNew = iota
+	patchRef
+	patchZero
+)
+
+func (g *patchSeg) end() int64 { return g.at + g.n }
+
+// PatchOptions are the forms of a patch.
+type PatchOptions struct {
+	Plain bool `json:"plain,omitempty"` // RFC 3284 and no more: no header, checksums or compression
+	Raw   bool `json:"raw,omitempty"`   // with header and checksums, but not compressed
+}
+
+// PatchInfo describes a patch.
+type PatchInfo struct {
+	Size       int64            `json:"size"`
+	SHA256     string           `json:"sha256,omitempty"`
+	BaseSize   int64            `json:"base_size,omitempty"`
+	BaseSHA256 string           `json:"base_sha256,omitempty"`
+	Patch      int64            `json:"patch_bytes"`
+	Windows    int              `json:"windows"`
+	Literal    int64            `json:"literal_bytes"`          // of the target, in the patch itself
+	Matched    int64            `json:"matched_bytes"`          // of the target, copied out of the base because the rows say so
+	Read       int64            `json:"read_bytes,omitempty"`   // of both sides, to find the difference
+	Hashed     int64            `json:"hashed_bytes,omitempty"` // of the target, to know its SHA-256
+	From       *ComposeResolved `json:"from,omitempty"`
+	To         *ComposeResolved `json:"to,omitempty"`
+	Header     *patchHeader     `json:"header,omitempty"`
+}
+
+type patchMaker struct {
+	base, to *composeInput // base may be nil
+	opt      PatchOptions
+	mu       sync.Mutex // composeInput.open is for one goroutine
+	segs     []patchSeg
+	read     atomic.Int64
+}
+
+func (m *patchMaker) bytes(in *composeInput, off, n int64) ([]byte, error) {
+	m.mu.Lock()
+	r := in.open(off, n)
+	m.mu.Unlock()
+	defer r.Close()
+	m.read.Add(n)
+	b := make([]byte, n)
+	_, err := io.ReadFull(r, b)
+	return b, err
+}
+
+func (m *patchMaker) push(g patchSeg) {
+	if g.n == 0 {
+		return
+	}
+	if k := len(m.segs) - 1; k >= 0 && m.segs[k].kind == g.kind && (g.kind != patchRef || m.segs[k].from+m.segs[k].n == g.from) {
+		m.segs[k].n += g.n
+		return
+	}
+	m.segs = append(m.segs, g)
+}
+
+// plan finds what the rows know. First each row of the target is compared with those of the base at the same place, which needs no memory
+// however large both are, then the rest with all of the base.
+func (m *patchMaker) plan(ctx context.Context) error {
+	type row struct {
+		seg      int // of rest
+		off, len int64
+	}
+	var segs []patchSeg // in order; patchNew with from >= 0: rest[from]
+	var rest []ftExt
+	add := func(g patchSeg) { segs = append(segs, g) }
+	for lo := int64(0); lo < m.to.size; lo += patchRowStep {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		hi := min(lo+patchRowStep, m.to.size)
+		mine, err := m.to.rows(lo, hi-lo)
+		if err != nil {
+			return err
+		}
+		var theirs []ftExt
+		if m.base != nil && lo < m.base.size {
+			if theirs, err = m.base.rows(lo, min(hi, m.base.size)-lo); err != nil {
+				return err
+			}
+		}
+		at, k := lo, 0
+		for i := range mine {
+			e := &mine[i]
+			if e.start() > at {
+				add(patchSeg{at: at, n: e.start() - at, kind: patchZero})
+			}
+			for at = e.start(); at < e.end; {
+				for k < len(theirs) && theirs[k].end <= at {
+					k++
+				}
+				to, same := e.end, false
+				if k < len(theirs) {
+					b := &theirs[k]
+					if b.start() > at {
+						to = min(to, b.start())
+					} else {
+						to, same = min(to, b.end), patchNamed(e) && patchNamed(b) && b.sum == e.sum && b.off-b.start() == e.off-e.start()
+					}
+				}
+				g := patchSeg{at: at, n: to - at, from: at, kind: patchRef}
+				if !same {
+					if g.kind, g.from = patchNew, -1; patchNamed(e) && m.base != nil && len(rest) < patchRowsMax {
+						g.from = int64(len(rest))
+						rest = append(rest, clipExt(*e, at, to))
+					}
+				}
+				add(g)
+				at = to
+			}
+		}
+		if at < hi {
+			add(patchSeg{at: at, n: hi - at, kind: patchZero})
+		}
+	}
+	found := make([]int64, len(rest)) // place in the base + 1
+	if len(rest) > 0 {
+		want := make(map[[32]byte][]int32, len(rest))
+		for i := range rest {
+			want[rest[i].sum] = append(want[rest[i].sum], int32(i))
+		}
+		for lo := int64(0); lo < m.base.size; lo += patchRowStep {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			theirs, err := m.base.rows(lo, min(patchRowStep, m.base.size-lo))
+			if err != nil {
+				return err
+			}
+			for i := range theirs {
+				b := &theirs[i]
+				if !patchNamed(b) {
+					continue
+				}
+				l := want[b.sum]
+				left := l[:0]
+				for _, j := range l {
+					// All of the row must be there. Of several places the first is taken, or one that goes on where the row before it ends.
+					e, ok := &rest[j], false
+					if b.off <= e.off && b.off+b.n >= e.off+e.n {
+						p := b.start() + e.off - b.off + 1
+						ok = j > 0 && found[j-1] != 0 && rest[j-1].end == e.start() && found[j-1]+rest[j-1].n == p
+						if ok || found[j] == 0 {
+							found[j] = p
+						}
+					}
+					if !ok {
+						left = append(left, j)
+					}
+				}
+				if len(l) > 64 {
+					left = left[:0] // a chunk that repeats: one place is enough
+				}
+				if len(left) == 0 {
+					delete(want, b.sum)
+				} else {
+					want[b.sum] = left
+				}
+			}
+		}
+	}
+	for _, g := range segs {
+		if g.kind == patchNew && g.from >= 0 && found[g.from] != 0 {
+			g.kind, g.from = patchRef, found[g.from]-1
+		}
+		if g.kind != patchRef {
+			g.from = 0
+		}
+		m.push(g)
+	}
+	return nil
+}
+
+func patchNamed(e *ftExt) bool { return e.flags == ftChunk || e.flags == ftChunkOp }
+
+// patchJob is a window to be made: segs, and the part of the base around each of those that are new.
+type patchJob struct {
+	segs  []patchSeg
+	bases [][2]int64
+	fresh bool
+}
+
+// jobs cuts the plan into windows. One without new bytes is never read, so long COPYs go into windows of their own.
+func (m *patchMaker) jobs(emit func(patchJob)) {
+	var j patchJob
+	var n, news, lo, hi, room int64
+	flush := func() {
+		if len(j.segs) > 0 {
+			emit(j)
+		}
+		j, n, news, lo, hi, room = patchJob{}, 0, 0, 0, 0, 0
+	}
+	for i := range m.segs {
+		g := m.segs[i]
+		for g.n > 0 {
+			x := g
+			if x.n = min(x.n, patchWindow-n); x.kind == patchNew {
+				if len(j.segs) > 0 && !j.fresh && n > patchEdge {
+					flush()
+					continue
+				}
+				x.n = min(x.n, patchWindowNew-news)
+			} else if j.fresh && g.n > 1<<20 && x.n > patchEdge {
+				x.n = patchEdge
+			}
+			if x.n <= 0 {
+				flush()
+				continue
+			}
+			var b [2]int64
+			if x.kind == patchRef {
+				b = [2]int64{x.from, x.from + x.n}
+			} else if x.kind == patchNew {
+				if b = m.around(i, x); b[1]-b[0] > patchBaseMax-room && room > 0 {
+					flush()
+					continue
+				}
+			}
+			if b[0] < b[1] {
+				l, h := b[0], b[1]
+				if lo < hi {
+					l, h = min(l, lo), max(h, hi)
+				}
+				if h-l > patchSpan {
+					flush()
+					continue
+				}
+				if lo, hi = l, h; x.kind == patchNew {
+					room += b[1] - b[0]
+					j.bases = append(j.bases, b)
+				}
+			}
+			if x.kind == patchNew {
+				j.fresh = true
+				news += x.n
+			}
+			j.segs = append(j.segs, x)
+			n += x.n
+			g.at, g.n = g.at+x.n, g.n-x.n
+			if g.kind == patchRef {
+				g.from += x.n
+			}
+			if j.fresh && x.kind != patchNew && g.n > 1<<20 {
+				flush()
+			}
+		}
+	}
+	flush()
+}
+
+// around is the part of the base that x, a part of the new segment i, is likely to come from: between what its neighbours are copied from,
+// or where there are none, at the same place.
+func (m *patchMaker) around(i int, x patchSeg) (r [2]int64) {
+	if m.base == nil {
+		return r
+	}
+	const slack = 64 << 10
+	g := &m.segs[i]
+	at := x.at // of the base, for the first byte of x
+	if i > 0 && m.segs[i-1].kind == patchRef {
+		at = m.segs[i-1].from + m.segs[i-1].n + x.at - g.at
+	} else if i+1 < len(m.segs) && m.segs[i+1].kind == patchRef {
+		at = m.segs[i+1].from - (g.end() - x.at)
+	}
+	if i > 0 && i+1 < len(m.segs) && m.segs[i-1].kind == patchRef && m.segs[i+1].kind == patchRef {
+		lo, hi := m.segs[i-1].from+m.segs[i-1].n, m.segs[i+1].from
+		if hi >= lo && hi-lo <= 2*g.n+(1<<20) && g.n <= patchWindowNew { // the whole gap, where it is
+			return [2]int64{max(0, lo-32), min(m.base.size, hi+32)}
+		}
+	}
+	r = [2]int64{min(max(0, at-slack-g.n/8), m.base.size), min(max(0, at+x.n+slack+g.n/8), m.base.size)}
+	if r[1]-r[0] > patchBaseMax/2 {
+		r[1] = r[0] + patchBaseMax/2
+	}
+	return r
+}
+
+// patchMade is a window before the parts that depend on those before it.
+type patchMade struct {
+	n, src, srcN int64
+	adler        uint32
+	fresh        bool
+	raw          [3][]byte // data, instructions, addresses
+	xz           [3][]byte // the same as LZMA2 chunks; nil: not worth it
+	lit, matched int64
+}
+
+func (m *patchMaker) window(j *patchJob) (w patchMade, err error) {
+	type op struct {
+		vcdCode
+		n, addr int64 // addr in the base
+		lit     []byte
+	}
+	var ops []op
+	copyOf := func(n, addr int64) {
+		if k := len(ops) - 1; k >= 0 && ops[k].kind == vcdCopy && ops[k].addr+ops[k].n == addr {
+			ops[k].n += n
+		} else {
+			ops = append(ops, op{vcdCode{kind: vcdCopy}, n, addr, nil})
+		}
+	}
+	at := j.segs[0].at
+	last := &j.segs[len(j.segs)-1]
+	w.n, w.fresh = last.end()-at, j.fresh
+	var tgt []byte
+	var idx *dwDcoreIndex
+	var bases [][2]int64
+	if j.fresh {
+		if tgt, err = m.bytes(m.to, at, w.n); err != nil {
+			return w, err
+		}
+		w.adler = adler32.Checksum(tgt)
+		slices.SortFunc(j.bases, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+		var data [][]byte
+		for _, b := range j.bases {
+			if k := len(bases) - 1; k >= 0 && b[0] <= bases[k][1] {
+				bases[k][1] = max(bases[k][1], b[1])
+			} else {
+				bases = append(bases, b)
+			}
+		}
+		for _, b := range bases {
+			p, err := m.bytes(m.base, b[0], b[1]-b[0])
+			if err != nil {
+				return w, err
+			}
+			data = append(data, p)
+		}
+		if len(data) > 0 {
+			if idx, err = dwDcoreBuildIndex(data, dwDcoreDefaultParams()); err != nil {
+				return w, err
+			}
+		}
+	}
+	literal := func(p []byte) {
+		for len(p) > 0 { // long runs of one byte are RUNs
+			n, run := patchRun(p)
+			if n > 0 {
+				ops = append(ops, op{vcdCode{kind: vcdAdd}, int64(n), 0, p[:n]})
+				w.lit += int64(n)
+			}
+			if run > 0 {
+				ops = append(ops, op{vcdCode{kind: vcdRun}, int64(run), 0, p[n : n+1]})
+			}
+			p = p[n+run:]
+		}
+	}
+	for _, g := range j.segs {
+		switch g.kind {
+		case patchRef:
+			copyOf(g.n, g.from)
+			w.matched += g.n
+		case patchZero:
+			ops = append(ops, op{vcdCode{kind: vcdRun}, g.n, 0, []byte{0}})
+		default:
+			p := tgt[g.at-at : g.end()-at]
+			if idx == nil {
+				literal(p)
+				continue
+			}
+			for _, o := range idx.Match(p) {
+				if o.Base < 0 {
+					literal(o.Lit)
+				} else {
+					copyOf(o.N, bases[o.Base][0]+o.Off)
+				}
+			}
+		}
+	}
+	lo, hi := int64(math.MaxInt64), int64(0)
+	for i := range ops {
+		if ops[i].kind == vcdCopy {
+			lo, hi = min(lo, ops[i].addr), max(hi, ops[i].addr+ops[i].n)
+		}
+	}
+	if hi > 0 {
+		w.src, w.srcN = lo, hi-lo
+	}
+	var cache vcdCache
+	here := w.srcN
+	data, inst, addr := w.raw[0], w.raw[1], w.raw[2]
+	pend, pendAt := vcdCode{}, -1 // the last instruction, if its code may stand for a pair: where it is in inst
+	for i := range ops {
+		o := &ops[i]
+		switch o.kind {
+		case vcdAdd, vcdRun:
+			data = append(data, o.lit...)
+		default:
+			o.mode, addr = cache.encode(addr, o.addr-w.src, here)
+		}
+		here += o.n
+		c := o.vcdCode
+		if o.kind == vcdAdd && o.n <= 17 || o.kind == vcdCopy && o.n >= 4 && o.n <= 18 {
+			c.size = uint8(o.n)
+		}
+		if pendAt >= 0 && c.size != 0 {
+			if x, ok := vcdPairs[[2]vcdCode{pend, c}]; ok {
+				inst[pendAt], pendAt = x, -1
+				continue
+			}
+		}
+		if pend, pendAt = c, len(inst); c.size == 0 {
+			pendAt = -1
+		}
+		switch {
+		case c.kind == vcdRun:
+			inst = append(inst, 0)
+		case c.kind == vcdAdd:
+			inst = append(inst, 1+c.size)
+		case c.size == 0:
+			inst = append(inst, 19+16*c.mode)
+		default:
+			inst = append(inst, 19+16*c.mode+c.size-3)
+		}
+		if c.size == 0 {
+			inst = vcdAppend(inst, o.n)
+		}
+	}
+	w.raw = [3][]byte{data, inst, addr}
+	if !m.opt.Plain && !m.opt.Raw {
+		e := archiveEncoders.Get().(*lzrcEncoder)
+		defer archiveEncoders.Put(e)
+		for i, p := range w.raw {
+			if len(p) >= 64 && (i > 0 || lzrcWorthTrying(p)) {
+				if x := e.encodeLZMA2(nil, p); len(x)+8 < len(p) {
+					w.xz[i] = x
+				}
+			}
+		}
+	}
+	return w, nil
+}
+
+// patchRun returns the bytes before the next run of at least 32 equal ones, and its length.
+func patchRun(p []byte) (n, run int) {
+	const least = 32
+	for i := least - 1; i < len(p); i += least / 2 { // a run that long covers one of these places and the least/2 bytes before it
+		if p[i] != p[i-least/2] || p[i] != p[i-1] {
+			continue
+		}
+		lo, hi := i, i+1
+		for lo > 0 && p[lo-1] == p[i] {
+			lo--
+		}
+		for hi < len(p) && p[hi] == p[i] {
+			hi++
+		}
+		if hi-lo >= least {
+			return lo, hi - lo
+		}
+	}
+	return len(p), 0
+}
+
+// append writes the window. begun says for which kinds of sections a stream was begun by a window before.
+func (w *patchMade) append(out []byte, plain bool, begun *[3]bool) []byte {
+	ind, packed := byte(0), byte(0)
+	if w.srcN > 0 {
+		ind |= vcdSource
+	}
+	var sum []byte
+	if w.fresh && !plain {
+		ind |= vcdAdler
+		sum = binary.BigEndian.AppendUint32(nil, w.adler)
+	}
+	var sec [3][]byte
+	for i := range sec {
+		if sec[i] = w.raw[i]; w.xz[i] != nil {
+			packed |= 1 << i
+			sec[i] = vcdAppend(nil, int64(len(w.raw[i])))
+			if !begun[i] {
+				begun[i] = true
+				sec[i] = append(sec[i], patchXZHead...)
+			}
+			sec[i] = append(sec[i], w.xz[i]...)
+		}
+	}
+	head := append(vcdAppend(nil, w.n), packed)
+	for i := range sec {
+		head = vcdAppend(head, int64(len(sec[i])))
+	}
+	head = append(head, sum...)
+	if out = append(out, ind); w.srcN > 0 {
+		out = vcdAppend(vcdAppend(out, w.srcN), w.src)
+	}
+	out = vcdAppend(out, int64(len(head)+len(sec[0])+len(sec[1])+len(sec[2])))
+	return append(append(append(append(out, head...), sec[0]...), sec[1]...), sec[2]...)
+}
+
+// run writes the patch to out, but for the header, which it returns. h has what is known of the contents; want is false if nobody asks for
+// the target's SHA-256.
+func (m *patchMaker) run(ctx context.Context, h *patchHeader, out io.Writer, info *PatchInfo) (head []byte, err error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var hashed chan error
+	if h.Size = m.to.size; h.SHA256 == "" && !m.opt.Plain {
+		m.mu.Lock()
+		r := m.to.open(0, m.to.size)
+		m.mu.Unlock()
+		hashed = make(chan error, 1)
+		go func() {
+			defer r.Close()
+			x := sha256.New()
+			err := patchCopy(ctx, x, r)
+			h.SHA256 = hex.EncodeToString(x.Sum(nil))
+			hashed <- err
+		}()
+		info.Hashed = m.to.size
+	}
+	wait := func() (err error) {
+		if hashed != nil {
+			err = <-hashed
+		}
+		hashed = nil
+		return err
+	}
+	defer func() { cancel(); wait() }()
+	if err := m.plan(ctx); err != nil {
+		return nil, err
+	}
+	var jobs []patchJob
+	m.jobs(func(j patchJob) { jobs = append(jobs, j) })
+	workers := min(maintWorkers(), 4)
+	var begun [3]bool
+	var buf []byte
+	err = archiveOrdered(len(jobs), workers, 2*workers, func(_, i int) (patchMade, error) {
+		if err := ctx.Err(); err != nil {
+			return patchMade{}, err
+		}
+		return m.window(&jobs[i])
+	}, func(_ int, w patchMade) error {
+		info.Literal, info.Matched = info.Literal+w.lit, info.Matched+w.matched
+		buf = w.append(buf[:0], m.opt.Plain, &begun)
+		info.Patch += int64(len(buf))
+		_, err := out.Write(buf)
+		return err
+	})
+	if err = cmp.Or(err, wait()); err != nil {
+		return nil, err
+	}
+	info.Windows, info.Read, info.Size, info.SHA256 = len(jobs), m.read.Load(), h.Size, h.SHA256
+	defer func() { info.Patch += int64(len(head)) }()
+	head = append(head, vcdMagic...)
+	if m.opt.Plain {
+		return append(head, 0), nil
+	}
+	text, err := json.Marshal(h)
+	if err != nil {
+		return nil, err
+	}
+	text = bytes.ReplaceAll(text, []byte("/"), []byte(`\u002f`)) // xdelta3 takes what is between slashes for file names
+	if len(text) > patchMaxHeader {
+		return nil, patchErr("the metadata is too long")
+	}
+	if begun != ([3]bool{}) {
+		head = append(head, vcdSecondary|vcdHeader, vcdLZMA)
+	} else {
+		head = append(head, vcdHeader)
+	}
+	return append(vcdAppend(head, int64(len(text))), text...), nil
+}
+
+func patchCopy(ctx context.Context, w io.Writer, r io.Reader) error {
+	buf := make([]byte, 1<<20)
+	for {
+		n, err := r.Read(buf)
+		w.Write(buf[:n])
+		if err == io.EOF {
+			return nil
+		}
+		if err = cmp.Or(err, ctx.Err()); err != nil {
+			return err
+		}
+	}
+}
+
+// PatchCreate writes a patch to out that makes the content of to out of that of from, or if that is nil, out of nothing.
+func (s *Store) PatchCreate(ctx context.Context, from *ComposeSource, to ComposeSource, opt PatchOptions, out io.Writer) (head []byte, info PatchInfo, err error) {
+	defer s.beginRead()()
+	held := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
+	defer held.close()
+	m := &patchMaker{opt: opt}
+	h := patchHeader{Version: patchVersion}
+	open := func(src *ComposeSource, sum *string) (*composeInput, *ComposeResolved, error) {
+		if src.Tar {
+			return nil, nil, patchErr("a tar stream has no patches")
+		}
+		in, res, err := held.open(src)
+		if err != nil {
+			return nil, nil, err
+		}
+		if in.man != nil {
+			man, err := in.man()
+			if err != nil {
+				return nil, nil, err
+			}
+			*sum, res.SHA256 = man.ObjectSHA256, man.ObjectSHA256
+		}
+		return in, &res, nil
+	}
+	if from != nil {
+		h.Base = &patchBase{}
+		if m.base, info.From, err = open(from, &h.Base.SHA256); err != nil {
+			return nil, info, fmt.Errorf("base: %w", err)
+		}
+		h.Base.Size = m.base.size
+		info.BaseSize, info.BaseSHA256 = h.Base.Size, h.Base.SHA256
+	}
+	if m.to, info.To, err = open(&to, &h.SHA256); err != nil {
+		return nil, info, err
+	}
+	if m.to.man != nil {
+		man, _ := m.to.man()
+		h.ContentType = man.ContentType
+		for _, kv := range man.Metadata {
+			if h.Metadata == nil {
+				h.Metadata = map[string]string{}
+			}
+			h.Metadata[kv.Key] = kv.Value
+		}
+	} else if m.to.attr != nil {
+		a, err := m.to.attr()
+		if err != nil {
+			return nil, info, err
+		}
+		h.Mode, h.Mtime = strconv.FormatUint(uint64(*a.Mode), 8), a.Mtime.UTC().Format(time.RFC3339Nano)
+	}
+	head, err = m.run(ctx, &h, out, &info)
+	return head, info, err
+}
+
+// ---- reading a patch ----------------------------------------------------------------------------
+
+// patchFile is a patch whose frame is sound: every window's head was read, and they fill it.
+type patchFile struct {
+	r       io.ReaderAt
+	n       int64
+	h       *patchHeader // nil: not made here
+	lzma    bool
+	first   int64 // the first window
+	total   int64 // bytes of the target
+	windows int
+	based   bool // a window copies from the base
+	adlers  bool // every window has a checksum
+	verify  bool // nothing but the windows' checksums says what the result is
+}
+
+type patchWin struct {
+	n, src, srcN int64
+	packed       byte
+	adler        int64 // -1: none
+	sec          [3]int64
+	body, next   int64
+}
+
+func openPatch(r io.ReaderAt, n int64) (*patchFile, error) {
+	p := &patchFile{r: r, n: n, adlers: true}
+	read := func(at, n int64) *vcdBytes {
+		b := make([]byte, max(0, min(n, p.n-at)))
+		_, err := r.ReadAt(b, at)
+		return &vcdBytes{b, err != nil && err != io.EOF}
+	}
+	b := read(0, 32)
+	if magic := b.take(4); b.bad || !bytes.Equal(magic[:3], vcdMagic[:3]) {
+		return nil, patchErr("this is no VCDIFF file")
+	} else if magic[3] != 0 {
+		return nil, patchErr("VCDIFF version %#x is not supported", magic[3])
+	}
+	ind := b.byte()
+	if ind&^(vcdSecondary|vcdHeader) != 0 {
+		return nil, patchErr("a code table of its own, or an unknown flag in the header")
+	}
+	at := int64(5)
+	if ind&vcdSecondary != 0 {
+		at++
+		if p.lzma = b.byte() == vcdLZMA; !p.lzma {
+			return nil, patchErr("of the secondary compressors only lzma is supported (xdelta3 -S lzma or -S none)")
+		}
+	}
+	if ind&vcdHeader != 0 {
+		left := len(b.b)
+		size := b.int()
+		at += int64(left - len(b.b))
+		if b.bad || size > patchMaxHeader || size > n-at {
+			return nil, patchErr("the header is damaged or too long")
+		}
+		text := read(at, size)
+		at += size
+		var h patchHeader
+		if !text.bad && json.Unmarshal(text.b, &h) == nil && h.Version != 0 {
+			if h.Version != patchVersion || h.Base != nil && h.Base.Size < 0 {
+				return nil, patchErr("a patch of version %d", h.Version)
+			}
+			p.h = &h
+		}
+	}
+	if b.bad {
+		return nil, patchErr("it is cut off")
+	}
+	p.first = at
+	for ; at < n; p.windows++ {
+		w, err := p.window(at)
+		if err != nil {
+			return nil, err
+		}
+		if p.total += w.n; p.total > volMaxSize {
+			return nil, &http.MaxBytesError{Limit: volMaxSize}
+		}
+		p.based, p.adlers, at = p.based || w.srcN > 0, p.adlers && w.adler >= 0, w.next
+	}
+	if p.h != nil && p.h.Size != p.total {
+		return nil, patchErr("its windows make %d bytes, its header says %d", p.total, p.h.Size)
+	}
+	return p, nil
+}
+
+// window reads the head of the window at at.
+func (p *patchFile) window(at int64) (w patchWin, err error) {
+	var buf [128]byte
+	n, rerr := p.r.ReadAt(buf[:min(int64(len(buf)), p.n-at)], at)
+	if rerr != nil && rerr != io.EOF {
+		return w, rerr
+	}
+	b := &vcdBytes{b: buf[:n]}
+	ind := b.byte()
+	if ind&vcdTarget != 0 {
+		return w, patchErr("a window that copies from the target of others (VCD_TARGET) is not supported")
+	}
+	if ind&vcdSource != 0 {
+		w.srcN, w.src = b.int(), b.int()
+	}
+	size := b.int()
+	w.next = at + int64(n-len(b.b)) + size
+	w.n, w.packed = b.int(), b.byte()
+	for i := range w.sec {
+		w.sec[i] = b.int()
+	}
+	w.adler = -1
+	if ind&vcdAdler != 0 {
+		if x := b.take(4); !b.bad {
+			w.adler = int64(binary.BigEndian.Uint32(x))
+		}
+	}
+	w.body = at + int64(n-len(b.b))
+	if left := w.next - w.body; b.bad || ind&^7 != 0 || size > p.n || w.next > p.n || w.src > math.MaxInt64/2 || w.srcN > math.MaxInt64/2 || w.packed&^7 != 0 || w.packed != 0 && !p.lzma ||
+		w.sec[0] > left || w.sec[1] > left || w.sec[2] > left || w.sec[0]+w.sec[1]+w.sec[2] != left {
+		return w, patchErr("the window at byte %d is damaged or cut off", at)
+	}
+	if w.n > patchMaxWindow {
+		return w, patchErr("a window of %d bytes; at most %d are supported", w.n, patchMaxWindow)
+	}
+	return w, nil
+}
+
+// input checks the base, the only source.
+func (p *patchFile) input(in []*composeInput) (*composeInput, error) {
+	if len(in) == 0 || in[0] == nil {
+		if p.based || p.h != nil && p.h.Base != nil {
+			return nil, patchErr("it needs a base")
+		}
+		return nil, nil
+	}
+	if p.h != nil && p.h.Base != nil {
+		if b := p.h.Base; b.Size != in[0].size {
+			return nil, fmt.Errorf("%w: the base has %d bytes, the patch is for one of %d", errComposeStale, in[0].size, b.Size)
+		} else if b.SHA256 != "" && in[0].man != nil {
+			man, err := in[0].man()
+			if err != nil {
+				return nil, err
+			}
+			if man.ObjectSHA256 != strings.ToLower(b.SHA256) {
+				return nil, fmt.Errorf("%w: the patch is for a base with SHA-256 %s", errComposeStale, b.SHA256)
+			}
+		}
+	}
+	return in[0], nil
+}
+
+// patchPieces gives the target piece by piece. COPYs of at least least bytes are ranges of the base; the others are read.
+type patchPieces struct {
+	*patchFile
+	base   *composeInput
+	least  int64
+	at     int64 // the next window
+	pos    int64 // in the target
+	xz     [3]patchXZ
+	blocks map[int64][]byte
+	order  []int64 // of the blocks, the oldest first
+}
+
+const patchBlock, patchBlocks = 256 << 10, 128 // of the base in memory
+
+func (p *patchFile) pieces(base *composeInput, least int64) *patchPieces {
+	return &patchPieces{patchFile: p, base: base, least: least, at: p.first, blocks: map[int64][]byte{}}
+}
+
+// readBase appends bytes of the base.
+func (x *patchPieces) readBase(out []byte, off, n int64) ([]byte, error) {
+	for n > 0 {
+		i := off / patchBlock
+		b, ok := x.blocks[i]
+		if !ok {
+			b = make([]byte, min(patchBlock, x.base.size-i*patchBlock))
+			r := x.base.open(i*patchBlock, int64(len(b)))
+			_, err := io.ReadFull(r, b)
+			r.Close()
+			if err != nil {
+				return out, err
+			}
+			if len(x.order) == patchBlocks {
+				delete(x.blocks, x.order[0])
+				x.order = x.order[1:]
+			}
+			x.blocks[i], x.order = b, append(x.order, i)
+		}
+		b = b[off-i*patchBlock:]
+		b = b[:min(n, int64(len(b)))]
+		out, off, n = append(out, b...), off+int64(len(b)), n-int64(len(b))
+	}
+	return out, nil
+}
+
+// next returns the pieces of the next window that has any, or none at the end.
+func (x *patchPieces) next() (out []composePiece, err error) {
+	for x.at < x.n && len(out) == 0 {
+		w, err := x.window(x.at)
+		if err == nil {
+			out, err = x.decode(&w)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("byte %d of the patch: %w", x.at, err)
+		}
+		x.at, x.pos = w.next, x.pos+w.n
+	}
+	return out, nil
+}
+
+func (x *patchPieces) decode(w *patchWin) (out []composePiece, err error) {
+	if w.srcN > 0 && (x.base == nil || w.src+w.srcN > x.base.size) {
+		return nil, fmt.Errorf("%w: it needs bytes %d to %d of its base", errComposeStale, w.src, w.src+w.srcN)
+	}
+	bad := patchErr("a window is damaged")
+	var sec [3]vcdBytes
+	at := w.body
+	for i := range sec {
+		most := 16*w.n + 64 // an instruction that makes a byte takes less
+		if i == 0 {
+			most = w.n
+		}
+		b := make([]byte, w.sec[i])
+		if _, err := x.r.ReadAt(b, at); err != nil && err != io.EOF {
+			return nil, err
+		}
+		if at += w.sec[i]; w.packed>>i&1 != 0 {
+			z := &vcdBytes{b: b}
+			n := z.int()
+			if z.bad || n > most {
+				return nil, bad
+			}
+			if b, err = x.xz[i].decode(z.b, n); err != nil {
+				return nil, err
+			}
+		} else if w.sec[i] > most {
+			return nil, bad
+		}
+		sec[i].b = b
+	}
+	type op struct{ kind, n, addr int64 } // kind: vcdAdd; vcdRun with the byte in addr; vcdCopy
+	var ops []op
+	var cache vcdCache
+	data, inst, addr := &sec[0], &sec[1], &sec[2]
+	whole := x.verify && w.adler >= 0 // the window's bytes are needed
+	pos, adds := int64(0), data.b
+	for len(inst.b) > 0 {
+		for _, c := range vcdCodes[inst.byte()] {
+			if c.kind == vcdNoop {
+				continue
+			}
+			n := int64(c.size)
+			if n == 0 {
+				n = inst.int()
+			}
+			if inst.bad || n > w.n-pos {
+				return nil, bad
+			}
+			o := op{int64(c.kind), n, 0}
+			switch c.kind {
+			case vcdAdd:
+				data.take(n)
+			case vcdRun:
+				o.addr = int64(data.byte())
+			default:
+				o.addr = cache.decode(addr, c.mode, w.srcN+pos)
+				whole = whole || o.addr+n > w.srcN
+			}
+			if data.bad || addr.bad {
+				return nil, bad
+			}
+			if pos += n; n > 0 {
+				ops = append(ops, o)
+			}
+		}
+	}
+	if pos != w.n || len(data.b)+len(addr.b) != 0 {
+		return nil, bad
+	}
+	var buf []byte // all of the window, if it is needed, or else what lies between long pieces
+	if whole {
+		buf = make([]byte, 0, w.n)
+	}
+	from, at := 0, x.pos // of the bytes in buf that are in no piece yet
+	flush := func() {
+		if n := len(buf) - from; n > 0 {
+			out = append(out, composePiece{n: int64(n), data: buf[from:len(buf):len(buf)], at: at})
+			at += int64(n)
+		}
+		if from = len(buf); !whole {
+			buf, from = nil, 0
+		}
+	}
+	for _, o := range ops {
+		var lit []byte
+		switch o.kind {
+		case vcdAdd:
+			lit, adds = adds[:o.n], adds[o.n:]
+		case vcdRun:
+			adds = adds[1:]
+		}
+		long := composePiece{n: o.n}
+		if o.kind == vcdCopy && o.addr+o.n <= w.srcN && o.n >= x.least {
+			long.in, long.off = x.base, w.src+o.addr
+		} else if o.kind != vcdRun || o.addr != 0 || o.n < 4096 {
+			long.n = 0
+		}
+		if long.n > 0 {
+			flush()
+			long.at = at
+			out, at = append(out, long), at+o.n
+			if !whole {
+				continue
+			}
+		}
+		switch o.kind {
+		case vcdAdd:
+			buf = append(buf, lit...)
+		case vcdRun:
+			buf = slices.Grow(buf, int(o.n))
+			for range o.n {
+				buf = append(buf, byte(o.addr))
+			}
+		default:
+			if k := min(o.n, w.srcN-o.addr); k > 0 {
+				if buf, err = x.readBase(buf, w.src+o.addr, k); err != nil {
+					return nil, err
+				}
+				o.addr, o.n = o.addr+k, o.n-k
+			}
+			for i := o.addr - w.srcN; o.n > 0; i, o.n = i+1, o.n-1 { // may reach into what it writes
+				buf = append(buf, buf[i])
+			}
+		}
+		if long.n > 0 {
+			from = len(buf)
+		}
+	}
+	flush()
+	if x.verify && int64(adler32.Checksum(buf)) != w.adler {
+		return nil, fmt.Errorf("%w: a window has another checksum, so the base is not the one the patch was made for", errComposeSum)
+	}
+	return out, nil
+}
+
+// ---- applying one -------------------------------------------------------------------------------
+
+// readPatchBody reads a request that is followed by a patch of the given length.
+func (srv *Server) readPatchBody(w http.ResponseWriter, r *http.Request, length string, check payloadCheck) (body []byte, p *patchSpool, ok bool) {
+	n, err := strconv.ParseInt(length, 10, 64)
+	if err != nil || n <= 0 || r.ContentLength <= n || r.ContentLength-n > composeMaxBody {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", patchBytesHeader+" is the number of bytes that follow the JSON")
+		return nil, nil, false
+	}
+	if n > patchMaxBytes {
+		writeComposeError(w, patchErr("%d bytes; at most %d are taken", n, patchMaxBytes))
+		return nil, nil, false
+	}
+	adm, err := srv.store.space.admit(srv.store.root, n)
+	if err != nil {
+		writeComposeError(w, err)
+		return nil, nil, false
+	}
+	defer adm.release()
+	p = srv.store.patchSpool()
+	sum, all, m, ck := sha256.New(), sha256.New(), md5.New(), check.checksumHash(true)
+	ws := []io.Writer{all}
+	if check.md5 != nil {
+		ws = append(ws, m)
+	}
+	if ck != nil {
+		ws = append(ws, ck)
+	}
+	in := io.TeeReader(http.MaxBytesReader(w, r.Body, r.ContentLength), io.MultiWriter(ws...))
+	body = make([]byte, r.ContentLength-n)
+	if _, err = io.ReadFull(in, body); err != nil {
+		err = &bodyReadError{err}
+	} else {
+		var got int64
+		tail := &bodyReader{in}
+		if got, err = io.Copy(io.MultiWriter(p, sum), struct{ io.Reader }{tail}); err == nil && got != n {
+			err = &bodyReadError{io.ErrUnexpectedEOF}
+		}
+	}
+	if err == nil {
+		err = check.verify([32]byte(all.Sum(nil)), [md5.Size]byte(m.Sum(nil)), check.checksumSum(ck, [32]byte(all.Sum(nil))))
+	}
+	if err != nil {
+		p.Close()
+		writeRequestError(w, err, zeros3ComposePath)
+		return nil, nil, false
+	}
+	p.sum = [32]byte(sum.Sum(nil))
+	return body, p, true
+}
+
+// takePatch reads the frame of a request's patch, and completes the request by what the patch says of its result.
+func (req *ComposeRequest) takePatch(spool *patchSpool) error {
+	if len(req.Sources) > 1 || req.Ranges != nil || req.CutAtRanges || len(req.Sources) == 1 && req.Sources[0].Tar {
+		return patchErr("the request has at most one source, the base, and no ranges or cuts")
+	}
+	p, err := openPatch(spool, spool.n)
+	if err != nil {
+		return err
+	}
+	if req.Size != nil && *req.Size != p.total {
+		return fmt.Errorf("%w: the patch makes %d bytes", errComposeSum, p.total)
+	}
+	if h := p.h; h != nil {
+		if req.SHA256 != "" && h.SHA256 != "" && !strings.EqualFold(req.SHA256, h.SHA256) {
+			return fmt.Errorf("%w: the patch makes a content with SHA-256 %s", errComposeSum, h.SHA256)
+		}
+		req.SHA256 = cmp.Or(req.SHA256, h.SHA256)
+		if req.Into == nil {
+			if req.ContentType = cmp.Or(req.ContentType, h.ContentType); req.Metadata == nil {
+				req.Metadata = h.Metadata
+			}
+		} else if req.Into.Tree != "" {
+			req.Into.Mode, req.Into.Mtime = cmp.Or(req.Into.Mode, h.Mode), cmp.Or(req.Into.Mtime, h.Mtime)
+		}
+	}
+	if p.verify = req.SHA256 == ""; p.verify && !p.adlers {
+		return patchErr("neither it nor the request says which bytes it makes: give object_sha256")
+	}
+	req.patch = p
+	return nil
+}
+
+// patch makes a file of a tree. If the file as it is is the base, only what changes is written.
+func (x treeCompose) patch(op *FileTreeOp, a FileTreeAttr) error {
+	var base *composeInput
+	var err error
+	if op.From != nil {
+		base, err = x.open(*op.From)
+	}
+	p := op.patch
+	if err == nil {
+		base, err = p.input([]*composeInput{base})
+	}
+	if err != nil {
+		return ftErr("patch", op.Path, err)
+	}
+	mode := uint32(0o644)
+	if a.Mode != nil {
+		mode = *a.Mode
+	}
+	f, err := x.t.OpenFile(op.Path, os.O_RDWR|os.O_CREATE, mode)
+	if err != nil {
+		return err
+	}
+	same := base != nil && op.From.Tree == x.t.id && x.res[*op.From].Generation == x.t.head.Gen && base.ino == f.f.ino
+	if !same {
+		err = f.Truncate(0)
+	}
+	for it := p.pieces(base, cdcMinChunkSize); err == nil; {
+		var l []composePiece
+		if l, err = it.next(); len(l) == 0 {
+			break
+		}
+		for i := range l {
+			c := &l[i]
+			switch {
+			case err != nil:
+			case c.at+c.n > ftMaxFile:
+				err = syscall.EFBIG
+			case same && c.in != nil && c.off == c.at:
+				x.named += c.n
+			case c.in != nil:
+				err = x.place(f, c.at, c.in, c.off, c.n, nil)
+			case c.data == nil:
+				err = x.mapped(f, c.at, c.n, nil, 0)
+			default:
+				_, err = f.WriteAt(c.data, c.at)
+			}
+		}
+	}
+	if err == nil && same && p.total < base.size {
+		err = f.Truncate(p.total)
+	}
+	if err == nil {
+		err = f.finish(op.SHA256, a)
+	}
+	return ftWrap("patch", op.Path, errors.Join(err, f.Close()))
+}
+
+// patch writes what a patch makes from the request's offset on. The whole of a volume whose head is the base takes the size of
+// the result, and only what changes is written.
+func (w *VolumeWriter) patch(ctx context.Context, x *rootSources, req *ComposeRequest, base *composeInput) error {
+	p, off := req.patch, req.Into.Offset
+	base, err := p.input([]*composeInput{base})
+	if err != nil {
+		return err
+	}
+	same := base != nil && off == 0 && req.Sources[0].Volume == w.vol && x.res[req.Sources[0]].Generation == w.Head().Gen && w.logged == 0
+	if same && p.total != w.Size() {
+		err = w.Resize(p.total)
+	}
+	if size := w.Size(); err == nil && (off > size || p.total > size-off) {
+		err = fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, p.total, off, size)
+	}
+	for it := p.pieces(base, w.view.geo.block()); err == nil; {
+		var l []composePiece
+		if l, err = it.next(); len(l) == 0 {
+			break
+		}
+		for i := range l {
+			c := &l[i]
+			switch at := c.at + off; {
+			case err != nil:
+			case same && c.in != nil && c.off == c.at:
+				x.named += c.n
+			case c.in != nil:
+				err = w.compose(x, at, c.in, c.off, c.n)
+			case c.data == nil:
+				err = w.Discard(at, c.n)
+			default:
+				_, err = w.WriteAt(c.data, at)
+			}
+		}
+		err = cmp.Or(err, ctx.Err())
+	}
+	return err
+}
+
+// ---- requests -------------------------------------------------------------------------------------
+
+// PatchRequest asks for the difference between two contents.
+type PatchRequest struct {
+	Version int            `json:"patch_version"`
+	From    *ComposeSource `json:"from,omitempty"` // none: the whole content of To
+	To      ComposeSource  `json:"to"`
+	PatchOptions
+}
+
+// handlePatch answers GET zeros3PatchPath?request=JSON with a patch. release ends the request's place among the operations that maintenance waits for.
+func (srv *Server) handlePatch(w http.ResponseWriter, r *http.Request, release func()) {
+	var q PatchRequest
+	if err := volJSON([]byte(r.URL.Query().Get("request")), &q); err != nil || q.Version < 1 || q.Version > patchVersion {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a patch request names a patch_version up to %d and a source in to: %v", patchVersion, err))
+		return
+	}
+	s := srv.store
+	sources := []ComposeSource{q.To}
+	if q.From != nil {
+		sources = append(sources, *q.From)
+	}
+	if err := s.ownSources(ownScope(r), sources); err != nil {
+		writeComposeError(w, err)
+		return
+	}
+	spool := s.patchSpool()
+	defer spool.Close()
+	free, err := s.ingestSlots.acquireFor(r.Context(), "patch")
+	if err != nil {
+		writeComposeError(w, err)
+		return
+	}
+	head, info, err := s.PatchCreate(r.Context(), q.From, q.To, q.PatchOptions, spool)
+	free()
+	if err != nil {
+		writeComposeError(w, err)
+		return
+	}
+	release()
+	text, _ := json.Marshal(info)
+	h := w.Header()
+	h.Set("Content-Type", "application/octet-stream")
+	h.Set("Content-Length", strconv.FormatInt(info.Patch, 10))
+	h.Set(patchInfoHeader, string(text))
+	w.WriteHeader(http.StatusOK)
+	w.Write(head)
+	io.Copy(w, io.NewSectionReader(spool, 0, spool.n))
+}
+
+// ---- files, and the command ---------------------------------------------------------------------------
+
+// patchFileInput makes an ordinary file one side of a patch, cut into the chunks it would have in a store.
+func patchFileInput(f *os.File, cut bool) (in *composeInput, sum string, err error) {
+	st, err := f.Stat()
+	if err != nil {
+		return nil, "", err
+	}
+	in = &composeInput{size: st.Size(), open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }}
+	if !cut {
+		return in, "", nil
+	}
+	var rows []ftExt
+	h := sha256.New()
+	c := newCDCChunker(io.TeeReader(io.NewSectionReader(f, 0, in.size), h))
+	defer c.release()
+	for at := int64(0); ; {
+		p, err := c.nextView()
+		if err == io.EOF {
+			if at != in.size {
+				return nil, "", fmt.Errorf("%s changed while it was read", f.Name())
+			}
+			break
+		} else if err != nil {
+			return nil, "", err
+		}
+		n := int64(len(p))
+		if at += n; !volIsZero(p) {
+			rows = append(rows, ftExt{end: at, n: n, flags: ftChunk, sum: sha256.Sum256(p), clen: n})
+		}
+	}
+	in.rows = func(off, n int64) (out []ftExt, _ error) {
+		i, _ := slices.BinarySearchFunc(rows, off+1, func(e ftExt, x int64) int { return cmp.Compare(e.end, x) })
+		for ; i < len(rows) && rows[i].start() < off+n; i++ {
+			out = append(out, clipExt(rows[i], max(rows[i].start(), off), min(rows[i].end, off+n)))
+		}
+		return out, nil
+	}
+	return in, hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// patchCreateFiles is PatchCreate for two ordinary files. from may be nil.
+func patchCreateFiles(ctx context.Context, from, to *os.File, opt PatchOptions, out io.Writer) (head []byte, info PatchInfo, err error) {
+	m := &patchMaker{opt: opt}
+	h := patchHeader{Version: patchVersion}
+	if from != nil {
+		h.Base = &patchBase{}
+		if m.base, h.Base.SHA256, err = patchFileInput(from, true); err != nil {
+			return nil, info, err
+		}
+		h.Base.Size = m.base.size
+		info.BaseSize, info.BaseSHA256 = h.Base.Size, h.Base.SHA256
+	}
+	if m.to, h.SHA256, err = patchFileInput(to, true); err != nil {
+		return nil, info, err
+	}
+	head, err = m.run(ctx, &h, out, &info)
+	return head, info, err
+}
+
+// patchApplyFile makes a new file out of a patch and its base, which may be nil. The file has its name once it is whole and right.
+func patchApplyFile(p *patchFile, base *os.File, sum, out string) (got string, err error) {
+	var in *composeInput
+	if base != nil {
+		if in, _, err = patchFileInput(base, false); err != nil {
+			return "", err
+		}
+	}
+	if in, err = p.input([]*composeInput{in}); err != nil {
+		return "", err
+	}
+	if p.h != nil {
+		sum = cmp.Or(sum, p.h.SHA256)
+	}
+	if p.verify = sum == ""; p.verify && !p.adlers {
+		return "", patchErr("nothing says which bytes it makes: give -sha256")
+	}
+	f, err := os.CreateTemp(filepath.Dir(out), ".zs3-patch-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	defer func() {
+		f.Close()
+		if err != nil {
+			os.Remove(f.Name())
+		}
+	}()
+	h := sha256.New()
+	for it := p.pieces(in, 1<<20); ; {
+		l, err := it.next()
+		if err != nil {
+			return "", err
+		}
+		if len(l) == 0 {
+			break
+		}
+		for _, c := range l {
+			var r io.Reader = bytes.NewReader(c.data)
+			if c.in != nil {
+				r = c.in.open(c.off, c.n)
+			} else if c.data == nil { // a hole
+				if _, err := io.CopyN(h, zeroReader{}, c.n); err != nil {
+					return "", err
+				}
+				if _, err := f.Seek(c.n, io.SeekCurrent); err != nil {
+					return "", err
+				}
+				continue
+			}
+			if n, err := io.Copy(io.MultiWriter(f, h), r); err != nil || n != c.n {
+				return "", cmp.Or(err, io.ErrUnexpectedEOF)
+			}
+		}
+	}
+	if got = hex.EncodeToString(h.Sum(nil)); sum != "" && !strings.EqualFold(got, sum) {
+		return got, fmt.Errorf("%w: SHA-256 %s", errComposeSum, got)
+	}
+	if err = cmp.Or(f.Truncate(p.total), f.Chmod(0o644), f.Sync(), f.Close()); err == nil {
+		err = os.Rename(f.Name(), out)
+	}
+	return got, err
+}
+
+func patchLocal(arg string) bool {
+	return !slices.ContainsFunc([]string{"s3://", "snapshot:", "volume:", "tree:"}, func(p string) bool { return strings.HasPrefix(arg, p) })
+}
+
+func patchSource(arg string) (*ComposeSource, error) {
+	src, rng, err := parseComposeSource(arg)
+	if err == nil && (rng.Offset != 0 || rng.Length != nil) {
+		err = fmt.Errorf("%q: a patch is of whole contents", arg)
+	}
+	return &src, err
+}
+
+// patchFetch asks a server for a patch.
+func patchFetch(cfg syncClientConfig, q PatchRequest, out io.Writer) (info PatchInfo, err error) {
+	d, err := discoverZeroS3(cfg)
+	if err != nil {
+		return info, err
+	}
+	if q.Version = patchVersion; d.Patch < q.Version {
+		return info, errors.New("the server makes no patches")
+	}
+	text, err := json.Marshal(q)
+	if err != nil {
+		return info, err
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3PatchPath+"?"+url.Values{"request": {string(text)}}.Encode(), nil, nil)
+	if err != nil {
+		return info, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := readAllLimited(resp.Body, 64<<10)
+		return info, nativeError(resp, b)
+	}
+	if err = json.Unmarshal([]byte(resp.Header.Get(patchInfoHeader)), &info); err != nil {
+		return info, err
+	}
+	n, err := io.Copy(out, resp.Body)
+	if err == nil && n != info.Patch {
+		err = io.ErrUnexpectedEOF
+	}
+	return info, err
+}
+
+// patchSend has a server apply a patch. req has the destination and, as its source, the base.
+func patchSend(cfg syncClientConfig, req *ComposeRequest, patch []byte, headers map[string]string) (res ComposeResult, err error) {
+	d, err := discoverZeroS3(cfg)
+	if err != nil {
+		return res, err
+	}
+	if req.Version = 4; d.Compose < req.Version {
+		return res, errors.New("the server applies no patches")
+	}
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	h := map[string]string{"Content-Type": "application/json", patchBytesHeader: strconv.Itoa(len(patch))}
+	maps.Copy(h, headers)
+	resp, data, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3ComposePath, append(body, patch...), h)
+	if err != nil {
+		return res, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return res, nativeError(resp, data)
+	}
+	return res, json.Unmarshal(data, &res)
+}
+
+// runPatch is `zeros3 patch create|apply|show`.
+func runPatch(args []string) {
+	cmd := ""
+	if len(args) > 0 {
+		cmd, args = args[0], args[1:]
+	}
+	f := flag.NewFlagSet("patch "+cmd, flag.ExitOnError)
+	endpoint := f.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	base := f.String("base", "", "the content that the patch changes; none: the patch is the whole content")
+	out, plain, raw, sum := new(string), new(bool), new(bool), new(string)
+	ifMatch, ifNone, expect := new(string), new(bool), new(uint64)
+	switch cmd {
+	case "create":
+		out = f.String("out", "", "file to write, - for standard output")
+		plain = f.Bool("plain", false, "RFC 3284 and nothing else, for programs that do not know xdelta3's extensions: no header, checksums or compression")
+		raw = f.Bool("raw", false, "do not compress")
+	case "apply":
+		sum = f.String("sha256", "", "the SHA-256 of the result, if the patch does not say it")
+		ifMatch = f.String("if-match", "", "replace only an object with this ETag")
+		ifNone = f.Bool("if-none-match", false, "refuse to replace an object or tree path")
+		expect = f.Uint64("expect", 0, "tree, volume: refuse unless the head is this generation")
+	}
+	f.Usage = func() {
+		fmt.Fprintln(f.Output(), "usage: zeros3 patch create [-base SOURCE] -out FILE SOURCE    (the difference between two contents, as a VCDIFF file that xdelta3 reads too)")
+		fmt.Fprintln(f.Output(), "       zeros3 patch apply [-base SOURCE] FILE DESTINATION     (from any server, volume, tree, object or file to any other)")
+		fmt.Fprintln(f.Output(), "       zeros3 patch show FILE")
+		fmt.Fprintln(f.Output(), "SOURCE: s3://BUCKET/KEY[@VERSION] | snapshot:ID/KEY | volume:UUID[@GEN] | tree:UUID[@GEN]/PATH, or files on this computer")
+		fmt.Fprintln(f.Output(), "DESTINATION: s3://BUCKET/KEY | tree:{UUID|new}/PATH | volume:UUID[#OFFSET] | volume:new | a file on this computer")
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	if f.NArg() != map[string]int{"create": 1, "apply": 2, "show": 1}[cmd] || f.NArg() == 0 || cmd == "create" && *out == "" {
+		f.Usage()
+		os.Exit(2)
+	}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: patch: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	open := func(name string) *os.File {
+		if name == "" {
+			return nil
+		}
+		x, err := os.Open(name)
+		fail(err)
+		return x
+	}
+	if cmd == "create" {
+		fail(patchCreateCmd(cfg, *base, f.Arg(0), *out, PatchOptions{*plain, *raw}, open))
+		return
+	}
+	var r io.ReaderAt
+	var n int64
+	if f.Arg(0) == "-" {
+		b, err := readAllLimited(os.Stdin, patchMaxBytes)
+		fail(err)
+		r, n = bytes.NewReader(b), int64(len(b))
+	} else {
+		x := open(f.Arg(0))
+		st, err := x.Stat()
+		fail(err)
+		r, n = x, st.Size()
+	}
+	p, err := openPatch(r, n)
+	fail(err)
+	if cmd == "show" {
+		info := PatchInfo{Size: p.total, Patch: n, Windows: p.windows, Header: p.h}
+		for it := p.pieces(&composeInput{size: math.MaxInt64, open: func(off, n int64) io.ReadCloser { return nopReadCloser{zeroReader{}} }}, 1); ; {
+			l, err := it.next()
+			fail(err)
+			if len(l) == 0 {
+				break
+			}
+			for _, c := range l {
+				if c.in != nil {
+					info.Matched += c.n
+				} else if c.data != nil {
+					info.Literal += c.n
+				}
+			}
+		}
+		volPrint(info)
+		return
+	}
+	dst := f.Arg(1)
+	if patchLocal(dst) {
+		if *base != "" && !patchLocal(*base) {
+			fail(errors.New("a file on this computer is made out of a base on this computer"))
+		}
+		got, err := patchApplyFile(p, open(*base), *sum, dst)
+		fail(err)
+		volPrint(PatchInfo{Size: p.total, SHA256: got, Patch: n, Windows: p.windows})
+		return
+	}
+	req := ComposeRequest{SHA256: *sum}
+	if *base != "" {
+		if patchLocal(*base) {
+			fail(errors.New("the server has to hold the base: name an object, volume or tree file"))
+		}
+		src, err := patchSource(*base)
+		fail(err)
+		req.Sources = []ComposeSource{*src}
+	}
+	h := map[string]string{}
+	if req.Into, err = parseComposeInto(dst); err == nil && req.Into == nil {
+		req.Bucket, req.Key, err = parseS3URI(dst)
+	}
+	fail(err)
+	if req.Into != nil {
+		req.Into.Expect, req.Into.Create, *ifNone = *expect, *ifNone, false
+	}
+	if *ifMatch != "" {
+		h["If-Match"] = *ifMatch
+	}
+	if *ifNone {
+		h["If-None-Match"] = "*"
+	}
+	if n > patchMaxBytes {
+		fail(patchErr("%d bytes; servers take at most %d", n, patchMaxBytes))
+	}
+	b := make([]byte, n)
+	if _, err := r.ReadAt(b, 0); err != io.EOF {
+		fail(err)
+	}
+	res, err := patchSend(cfg, &req, b, h)
+	fail(err)
+	volPrint(res)
+}
+
+func patchCreateCmd(cfg syncClientConfig, base, to, out string, opt PatchOptions, open func(string) *os.File) (err error) {
+	if base != "" && patchLocal(base) != patchLocal(to) {
+		return errors.New("both contents are on the server, or both on this computer")
+	}
+	dst, report := os.Stdout, os.Stderr
+	if out != "-" {
+		if dst, err = os.CreateTemp(filepath.Dir(out), ".zs3-patch-*.tmp"); err != nil {
+			return err
+		}
+		report = os.Stdout
+		defer func() {
+			if dst.Close(); err != nil {
+				os.Remove(dst.Name())
+			}
+		}()
+	}
+	var info PatchInfo
+	if patchLocal(to) {
+		spool := &patchSpool{dir: os.TempDir()}
+		defer spool.Close()
+		var head []byte
+		if head, info, err = patchCreateFiles(context.Background(), open(base), open(to), opt, spool); err == nil {
+			_, err = io.Copy(dst, io.MultiReader(bytes.NewReader(head), io.NewSectionReader(spool, 0, spool.n)))
+		}
+	} else {
+		q := PatchRequest{PatchOptions: opt}
+		if base != "" {
+			if q.From, err = patchSource(base); err != nil {
+				return err
+			}
+		}
+		src, serr := patchSource(to)
+		if q.To = *src; serr != nil {
+			return serr
+		}
+		info, err = patchFetch(cfg, q, dst)
+	}
+	if err == nil && out != "-" {
+		if err = cmp.Or(dst.Chmod(0o644), dst.Sync()); err == nil {
+			err = os.Rename(dst.Name(), out)
+		}
+	}
+	if err != nil {
+		return err
+	}
+	enc := json.NewEncoder(report)
+	enc.SetIndent("", "  ")
+	return enc.Encode(info)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -259939,6 +262057,8 @@ func main() {
 		runDataset(args)
 	case "compose":
 		runCompose(args)
+	case "patch":
+		runPatch(args)
 	case "transfer":
 		runTransfer(args)
 	case "gocache":
@@ -259968,7 +262088,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, stage, dataset, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, patch, transaction, rename, stage, dataset, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
