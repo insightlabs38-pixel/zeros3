@@ -1,0 +1,199 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32373,9 +32373,10 @@
+ 	writeMultipartPages   bool
+ 	writeMultipartAdopt   bool
+ 	writeSnapshotPages    bool
+-	writeSnapCatalogs     bool         // DF182: snapshots of snapCatMin objects or more are catalogs (section 16zm)
+-	snapScopes            snapScopes   // the changes since their last ones; mu
+-	snapBaseMu            sync.RWMutex // read: a snapshot is being made of another; write: one is deleted. Before snapshotMu
++	writeSnapCatalogs     bool                          // DF182: snapshots of snapCatMin objects or more are catalogs (section 16zm)
++	snapScopes            snapScopes                    // the changes since their last ones; mu
++	objectScopeNotices    map[string]*objectScopeNotice // active local directory scope subscriptions; mu
++	snapBaseMu            sync.RWMutex                  // read: a snapshot is being made of another; write: one is deleted. Before snapshotMu
+ 
+ 	// Section 4e (DF56): the publication-unit key and store tag when this owner
+ 	// writes units, units written, and units this open redid into the journal.
+@@ -35593,6 +35594,139 @@
+ 	return t.g.decodeObject(payload)
+ }
+ 
++// objectScopeNotice is one pending namespace mutation signal, shared by all
++// subscribers to the same directory scope. Store.mu protects registration and
++// completion; closing done publishes err to waiting subscribers.
++type objectScopeNotice struct {
++	done chan struct{}
++	err  error
++	refs int
++}
++
++// ObjectScopeSubscription is a local one-shot notification for current
++// object visibility/identity, not a history feed. Subscribe before reading a
++// baseline; a change during that read may conservatively wake the subscriber.
++type ObjectScopeSubscription struct {
++	s      *Store
++	key    string
++	slot   *objectScopeNotice
++	cancel chan struct{}
++	once   sync.Once
++}
++
++// SubscribeObjectScope registers an active directory scope (empty prefix is
++// the whole bucket; otherwise the same slash-boundary convention as a
++// snapshot). It does not allocate per-object state or replay past events.
++// Call Wait once or Close to release the subscription.
++func (s *Store) SubscribeObjectScope(bucket, prefix string) (*ObjectScopeSubscription, error) {
++	if s.sharedOpen {
++		return nil, errors.New("object scope: read-only store")
++	}
++	prefix = strings.Trim(prefix, "/")
++	if strings.ContainsRune(prefix, 0) {
++		return nil, errors.New("object scope: invalid prefix")
++	}
++	key := nsKey(bucket, snapListPrefix(prefix))
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.ns.closing {
++		return nil, errStoreClosed
++	}
++	if s.ns.damaged != nil {
++		return nil, s.ns.damaged
++	}
++	if s.buckets[bucket] == nil {
++		return nil, errNoSuchBucket
++	}
++	if s.objectScopeNotices == nil {
++		s.objectScopeNotices = map[string]*objectScopeNotice{}
++	}
++	slot := s.objectScopeNotices[key]
++	if slot == nil {
++		slot = &objectScopeNotice{done: make(chan struct{})}
++		s.objectScopeNotices[key] = slot
++	}
++	slot.refs++
++	return &ObjectScopeSubscription{s: s, key: key, slot: slot, cancel: make(chan struct{})}, nil
++}
++
++// Close cancels only this subscription, even when its notification is shared.
++func (w *ObjectScopeSubscription) Close() {
++	w.once.Do(func() {
++		close(w.cancel)
++		s := w.s
++		s.mu.Lock()
++		if s.objectScopeNotices[w.key] == w.slot {
++			w.slot.refs--
++			if w.slot.refs == 0 {
++				delete(s.objectScopeNotices, w.key)
++			}
++			if len(s.objectScopeNotices) == 0 {
++				s.objectScopeNotices = nil
++			}
++		}
++		s.mu.Unlock()
++	})
++}
++
++// Wait consumes the one-shot notification. A nil result means one or more
++// visible object mutations occurred; reread the desired current state. It
++// does not return a historical revision or hold a snapshot.
++func (w *ObjectScopeSubscription) Wait(ctx context.Context) error {
++	defer w.Close()
++	if e := ctx.Err(); e != nil {
++		return e
++	}
++	select {
++	case <-w.cancel:
++		return context.Canceled
++	default:
++	}
++	select {
++	case <-ctx.Done():
++		return ctx.Err()
++	case <-w.cancel:
++		return context.Canceled
++	case <-w.slot.done:
++		return w.slot.err
++	}
++}
++
++// objectScopeSignal completes one shared slot. Held: Store.mu.
++func (s *Store) objectScopeSignal(key string, err error) {
++	if slot := s.objectScopeNotices[key]; slot != nil {
++		slot.err = err
++		delete(s.objectScopeNotices, key)
++		close(slot.done)
++		if len(s.objectScopeNotices) == 0 {
++			s.objectScopeNotices = nil
++		}
++	}
++}
++
++// objectScopeChanged selects only ancestors of a changed key. Held: mu.
++func (s *Store) objectScopeChanged(ck string) {
++	if len(s.objectScopeNotices) == 0 {
++		return
++	}
++	for i := strings.IndexByte(ck, 0); i >= 0 && i < len(ck); i++ {
++		if ck[i] == 0 || ck[i] == '/' {
++			s.objectScopeSignal(ck[:i+1], nil)
++		}
++	}
++}
++
++// objectScopeEnded signals the bucket's active scopes, or every scope at
++// shutdown. Held: Store.mu.
++func (s *Store) objectScopeEnded(bucket string, err error) {
++	prefix := nsKey(bucket, "")
++	for k := range s.objectScopeNotices {
++		if bucket == "" || strings.HasPrefix(k, prefix) {
++			s.objectScopeSignal(k, err)
++		}
++	}
++}
++
+ // objSet records a new visible state; existed says whether the key was visible
+ // before. It cannot fail, so it is safe after the journal commit. Held: mu.
+ func (s *Store) objSet(bucket, key string, e *objectEntry, existed bool) {
+@@ -35609,6 +35743,9 @@
+ 	}
+ 	s.ns.objMut.set(ck, e)
+ 	s.ns.noteDirty(&s.ns.dirtyObj, ck)
++	if e != nil || existed {
++		s.objectScopeChanged(ck)
++	}
+ 	if len(s.snapScopes.by) > 0 {
+ 		s.snapScopes.note(ck)
+ 	}
+@@ -40289,6 +40426,7 @@
+ 			return fmt.Errorf("seq %d: delete-bucket for unknown bucket %q", rec.seq, p.Bucket)
+ 		}
+ 		delete(s.buckets, p.Bucket)
++		s.objectScopeEnded(p.Bucket, errNoSuchBucket)
+ 	case recordTypeCreateMultipartUpload:
+ 		var p journalCreateMultipartPayload
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+@@ -40841,6 +40979,7 @@
+ 	// running one stops at its next check and restores its overlay.
+ 	s.mu.Lock()
+ 	s.ns.closing = true
++	s.objectScopeEnded("", errStoreClosed)
+ 	s.mu.Unlock()
+ 	s.ns.abort.Store(true)
+ 	s.ns.wg.Wait()
+@@ -40973,6 +41112,7 @@
+ 		return err
+ 	}
+ 	delete(s.buckets, name)
++	s.objectScopeEnded(name, errNoSuchBucket)
+ 	s.nsMetadataDebtApplied()
+ 	return nil
+ }
+@@ -157358,7 +157498,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "32ccd1bf39dcf0f901a9e390ea555d84af18c26ee1ced9d3b9561401b62baaa5"
+ 
+ // END rgProducerSource
+ 
