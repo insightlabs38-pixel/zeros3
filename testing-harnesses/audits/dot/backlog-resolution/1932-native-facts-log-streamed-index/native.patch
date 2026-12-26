@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -224143,6 +224143,39 @@
+ }
+ 
+ // open reads what is there. Held: mu.
++// factsScanIndex indexes one private, exclusively opened generation in bounded
++// sequential windows. All bytes in the fixed file snapshot are read before the
++// caller publishes the provisional index, just as in the whole-file reader.
++func factsScanIndex(f *os.File, size int64) (map[factsKey][2]int64, int64, error) {
++    at := map[factsKey][2]int64{}
++    r := bufio.NewReaderSize(io.NewSectionReader(f, 0, size), 64<<10)
++    var off int64
++    var h [factsHead]byte
++    for size-off >= factsHead+8 {
++        if _, err := io.ReadFull(r, h[:]); err != nil {
++            return nil, 0, err
++        }
++        n := int64(binary.LittleEndian.Uint32(h[:4]))
++        if n > size-off-factsHead-8 {
++            // A truncated final record is ignored, but still read the exact
++            // remaining snapshot so a later I/O failure never installs state.
++            if _, err := r.Discard(int(size-off-factsHead)); err != nil {
++                return nil, 0, err
++            }
++            return at, off, nil
++        }
++        if _, err := r.Discard(int(n+8)); err != nil {
++            return nil, 0, err
++        }
++        at[factsKey(h[4:])] = [2]int64{off+factsHead,n}
++        off += factsHead+n+8
++    }
++    if _, err := r.Discard(int(size-off)); err != nil {
++        return nil, 0, err
++    }
++    return at, off, nil
++}
++
+ func (l *factsLog) open(s *Store) {
+ 	if l.ready {
+ 		return
+@@ -224155,6 +224188,21 @@
+ 		if err != nil {
+ 			continue
+ 		}
++		if !s.sharedOpen {
++            if st, e := f.Stat(); e == nil && st.Mode().IsRegular() && st.Size() >= 256<<10 {
++                if st.Size() > factsLogMax+(4<<20) {
++                    f.Close()
++                    continue
++                }
++                at, end, e := factsScanIndex(f, st.Size())
++                if e != nil {
++                    f.Close()
++                    continue
++                }
++                g.at, g.f, g.size = at, f, end
++                continue
++            }
++        }
+ 		b, err := readAllLimited(f, factsLogMax+(4<<20))
+ 		if err != nil {
+ 			f.Close()
