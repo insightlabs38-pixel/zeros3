@@ -1,0 +1,20 @@
+=== RUN   TestBacklogOCIFrameGrouping1654
+    regression_test.go:171: group1654 target=0 initial_alloc_delta=2940928 compacted_alloc_delta=2822144 maintenance_ns=108359132
+    regression_test.go:200: group1654 target=0 actual_chunks=40 pieces=40 plan_wire=1790 full_fetched=2863042 full_wire=2864502
+    regression_test.go:220: group1654 target=0 name=bin/busybox body=833104 nominal=524610 meta=30748 meta_wire=30860 selected_fetch=564711 selected_wire=565019
+    regression_test.go:220: group1654 target=0 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=30748 meta_wire=30860 selected_fetch=467786 selected_wire=467986
+    regression_test.go:220: group1654 target=0 name=etc/alpine-release body=7 nominal=118 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:220: group1654 target=0 name=etc/apk/repositories body=101 nominal=145 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:220: group1654 target=0 name=etc/passwd body=1230 nominal=707 meta=30748 meta_wire=30860 selected_fetch=78909 selected_wire=78965
+    regression_test.go:171: group1654 target=-1 initial_alloc_delta=2985984 compacted_alloc_delta=2822144 maintenance_ns=103500504
+    regression_test.go:200: group1654 target=-1 actual_chunks=60 pieces=60 plan_wire=2554 full_fetched=2863042 full_wire=2865222
+    regression_test.go:220: group1654 target=-1 name=bin/busybox body=833104 nominal=524610 meta=7757 meta_wire=7869 selected_fetch=524610 selected_wire=524918
+    regression_test.go:220: group1654 target=-1 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 meta=7757 meta_wire=7869 selected_fetch=400648 selected_wire=400884
+    regression_test.go:220: group1654 target=-1 name=etc/alpine-release body=7 nominal=118 meta=7757 meta_wire=7869 selected_fetch=10681 selected_wire=10737
+    regression_test.go:220: group1654 target=-1 name=etc/apk/repositories body=101 nominal=145 meta=7757 meta_wire=7869 selected_fetch=10681 selected_wire=10737
+    regression_test.go:220: group1654 target=-1 name=etc/passwd body=1230 nominal=707 meta=7757 meta_wire=7869 selected_fetch=10681 selected_wire=10737
+--- PASS: TestBacklogOCIFrameGrouping1654 (0.65s)
+=== RUN   TestBacklogOCIFrameControls1654
+    regression_test.go:312: frame1654 ordinary unchanged, generated modern footer geometry opaque exact
+--- PASS: TestBacklogOCIFrameControls1654 (0.04s)
+PASS
