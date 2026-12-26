@@ -24619,10 +24619,14 @@ type segMgr struct {
 }
 
 func newSegMgr(s *Store) *segMgr {
-	m := &segMgr{s: s, nextSeq: 1}
+	// A name is never used twice, also after every segment was sealed: a metadata generation (section 16j3) knows files by name.
+	m := &segMgr{s: s, nextSeq: segFirstSeq()}
 	m.cond = sync.NewCond(&m.mu)
 	return m
 }
+
+// segFirstSeq starts the numbers of an opener's segments, unless it finds higher ones. Builds before DF201 started from 1.
+func segFirstSeq() uint64 { return uint64(max(1, time.Now().UnixMicro())) }
 
 // segmentsEnabled reports whether new small objects and manifests are written
 // to segments on this store.
@@ -193273,6 +193277,7 @@ func runProtectRestore(args []string) {
 //   - Damaged, it is judged again as it would be with the generation's pieces in place of those that differ, and written
 //     only if it then proves itself as a whole. Append-only files keep their offsets for ever, so pieces of an older state fit
 //     a longer file; what was appended since is kept, and must continue the mended part.
+//     Sound records of a damaged file are never replaced by others: then the generation's file is another past.
 //   - A few files have no check of their own and never change (keys, tier markers, loose manifests): a difference is damage.
 //   - A sealed journal is judged as one thing: descriptor, segments, and the raw frames from the sealed end on, by sequence and
 //     checksum. What was sealed after the generation is in it as raw frames: with those the journal is what it was before the
@@ -193948,7 +193953,9 @@ func (m *mender) file(e *protMetaEnt) error {
 	}
 	need := int64(0)
 	if grows {
-		need = e.size
+		if need = e.size; mendNameReused(e.path) { // shorter and sound: another file of that name
+			need = min(need, size)
+		}
 	}
 	why := mendJudge(e.path, f, size, need)
 	if why == nil {
@@ -193968,12 +193975,79 @@ func (m *mender) file(e *protMetaEnt) error {
 	v := &mendView{f: f, size: e.size, patch: patch, src: m.src}
 	if grows {
 		v.size = max(size, e.size)
+		if m.opt.live != nil && size < e.size {
+			m.rep.list(&m.rep.Unrepaired, e.path+": it is shorter than it was, and in use")
+			return nil
+		}
+		if ok, err := m.keeps(e.path, f, size, v); err != nil || !ok {
+			m.rep.list(&m.rep.Unrepaired, e.path+": it has sound records that the generation's file of that name has not")
+			return err
+		}
 	}
 	if why = mendJudge(e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown) {
 		m.rep.list(&m.rep.Unrepaired, e.path+": also with the generation's bytes: "+why.Error())
 		return nil
 	}
 	return m.write(e, f, v)
+}
+
+// mendNameReused: names that a later file may have had again. Segments were numbered from 1 after each open that found none, until DF201.
+func mendNameReused(rel string) bool {
+	seq, _, ok := parseSegName(filepath.Base(rel))
+	return strings.HasPrefix(rel, "bodies/") || ok && seq < 1<<40
+}
+
+// keeps reports that the patches of an append-only file take away nothing that proves itself: v has every sound record of the file, where it
+// is. Under a name that may have been used again it must have some, or nothing says that they are one file.
+func (m *mender) keeps(rel string, f *os.File, size int64, v *mendView) (bool, error) {
+	var sound [][2]int64
+	base := filepath.Base(rel)
+	switch _, v2, seg := parseSegName(base); {
+	case seg:
+		sc := segScan{size: size}
+		if err := scanSegmentRecords(f, v2, &sc); err == nil {
+			sound = append(sound, [2]int64{0, sc.valid})
+		}
+	default:
+		b := make([]byte, size)
+		if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+			break // an unreadable sector: judged by what follows
+		}
+		if strings.HasSuffix(rel, volLogExt) {
+			n, _ := volLogPrefix(b, strings.Split(rel, "/")[1])
+			sound = append(sound, [2]int64{0, int64(n)})
+			break
+		}
+		seq, _ := strconv.ParseUint(strings.TrimSuffix(base, agSuffix), 16, 64)
+		ents, _, _, _ := agScan(b, seq, min(agHeaderLen, size))
+		for _, x := range ents {
+			sound = append(sound, [2]int64{x.loc.off, x.loc.off + x.loc.n})
+		}
+	}
+	for _, x := range sound {
+		if same, err := sameRange(f, v, x[0], x[1]); err != nil || !same {
+			return false, err
+		}
+	}
+	return !mendNameReused(rel) || len(sound) > 0 && sound[0][1] > packHeaderSize, nil
+}
+
+// sameRange compares two files in [lo, hi).
+func sameRange(a, b io.ReaderAt, lo, hi int64) (bool, error) {
+	x, y := make([]byte, protMetaPiece), make([]byte, protMetaPiece)
+	for ; lo < hi; lo += protMetaPiece {
+		n := min(hi-lo, protMetaPiece)
+		if _, err := a.ReadAt(x[:n], lo); err != nil && err != io.EOF {
+			return false, err
+		}
+		if _, err := b.ReadAt(y[:n], lo); err != nil && err != io.EOF {
+			return false, err
+		}
+		if !bytes.Equal(x[:n], y[:n]) {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // write puts the patches of v, which was judged, into the file, or the whole of a file that is gone in its place.
@@ -194310,6 +194384,14 @@ func (m *mender) journal() error {
 		}
 		return unrepaired(raw, errors.New(live.Damage.Detail))
 	}
+	if f != nil {
+		if same, err := sameRange(f, v, start, max(start, live.ValidEnd)); err != nil || !same { // as after a salvage
+			if err != nil {
+				return err
+			}
+			return unrepaired(raw, fmt.Errorf("%s; its sound frames are not the generation's", live.Damage.Detail))
+		}
+	}
 	if size < e.size && !grouped {
 		// Frames may have followed the generation. Only the watermark can say that there were none, or stop the open.
 		if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {
@@ -194398,6 +194480,16 @@ func (m *mender) unseal(e *protMetaEnt, f *os.File, size int64) (bool, error) {
 	sc, _, err := scanJournalFrames(v, start, size, prev, false, nil)
 	if err != nil || sc.Damage != nil && !m.unacknowledged(sc, v, size, start, prev, false) {
 		return false, nil
+	}
+	// Only what the seal retired may differ: frames that are still raw are newer than the generation, or the same.
+	zero := int64(0)
+	for b := make([]byte, protPage); zero < size; zero += protPage {
+		if n, err := f.ReadAt(b, zero); err != nil && err != io.EOF || !allZero(b[:n]) {
+			break
+		}
+	}
+	if same, err := sameRange(f, v, min(size, zero+protPage), size); err != nil || !same {
+		return false, err
 	}
 	if !m.opt.apply {
 		return true, nil

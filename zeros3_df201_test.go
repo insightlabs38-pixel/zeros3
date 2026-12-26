@@ -5,9 +5,11 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io/fs"
 	"math/rand/v2"
 	"os"
@@ -591,6 +593,95 @@ func TestDF201RootsThatAreGone(t *testing.T) {
 		t.Fatalf("a snapshot whose content is collected: %v %+v", err, rep.Mend)
 	}
 	df156Same(t, "as before the request", state, df201State(t, root))
+}
+
+// TestDF201AnotherPast: a file may have the name of one that the generation knows and other content: a segment numbered from 1 again by an
+// older build, a journal that went on after a salvage. Its sound records stay, damaged or not.
+func TestDF201AnotherPast(t *testing.T) {
+	g1CDCSpecific(t, "small-object segments")
+	old := func() (dir, seg string) {
+		dir, _ = df201Small(t)
+		segs, _ := filepath.Glob(filepath.Join(dir, segDirName, "*"))
+		seg = segDirName + "/0000000000000001" + filepath.Ext(segs[0])
+		mustOK(t, os.Rename(segs[0], filepath.Join(dir, seg)))
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		_, err = s.protectSync(context.Background(), 0, nil, nil)
+		mustOK(t, errors.Join(err, s.Close()))
+		return dir, seg
+	}
+	dir, seg := old()
+	path := filepath.Join(dir, seg)
+	other, oseg := old()
+	_ = other
+	x := df141Read(t, filepath.Join(other, oseg))
+	if bytes.Equal(x, df141Read(t, path)) {
+		t.Fatal("fixture: equal segments")
+	}
+	for name, b := range map[string][]byte{
+		"shorter, sound":    x[:df201Records(t, x, 5)],
+		"longer, sound":     x,
+		"damaged later":     slices.Concat(x[:df201Records(t, x, 40)+60], []byte("damage"), x[df201Records(t, x, 40)+66:]),
+		"damaged at once":   slices.Concat(make([]byte, 600), x[600:]),
+		"nothing but noise": df156Noise(3, len(x)),
+	} {
+		mustOK(t, os.WriteFile(path, b, 0o644))
+		rep, err := mendStore(dir, nil, mendOptions{apply: true})
+		if err != nil || len(rep.Mended) > 0 || !bytes.Equal(df141Read(t, path), b) {
+			t.Fatalf("%s: %v %+v", name, err, rep)
+		}
+		if sound := strings.Contains(name, ", sound"); sound != (len(rep.Unrepaired) == 0) {
+			t.Fatalf("%s: %+v", name, rep)
+		}
+	}
+
+	// A journal cut by a salvage inside what the generation has, and gone on with frames of the same lengths.
+	dir, _ = df201Small(t)
+	const raw = "journal/visibility.log"
+	insp, err := inspectJournal(dir)
+	mustOK(t, err)
+	log := df141Read(t, filepath.Join(dir, raw))
+	starts := df201Frames(t, log)
+	cut := starts[len(starts)/2]
+	b := slices.Clone(log)
+	for i := len(starts) / 2; i < len(starts); i++ { // every later frame another one: its payload changed, its checksum right
+		end := int64(len(log))
+		if i+1 < len(starts) {
+			end = starts[i+1]
+		}
+		fr := b[starts[i]:end]
+		fr[len(fr)-6] ^= 0x20
+		binary.BigEndian.PutUint32(fr[len(fr)-4:], crc32.Checksum(fr[:len(fr)-4], castagnoliTable))
+	}
+	at := starts[len(starts)*3/4]
+	b[at+30] ^= 1 // damaged after some of the new frames
+	mustOK(t, os.WriteFile(filepath.Join(dir, raw), b, 0o644))
+	rep, err := mendStore(dir, nil, mendOptions{apply: true, only: func(rel string) bool { return rel == raw }})
+	if err != nil || len(rep.Mended) > 0 || len(rep.Unrepaired) != 1 || !bytes.Equal(df141Read(t, filepath.Join(dir, raw)), b) {
+		t.Fatalf("a journal of another past, cut at %d of %d: %v %+v", cut, insp.Bytes, err, rep)
+	}
+}
+
+// df201Records is the end of the first n records of a segment.
+func df201Records(t *testing.T, b []byte, n int) int64 {
+	t.Helper()
+	sc := segScan{size: int64(len(b))}
+	mustOK(t, scanSegmentRecords(bytes.NewReader(b), bytes.Equal(b[:packHeaderSize], canonicalPackHeaderV2[:]), &sc))
+	if len(sc.entries) <= n {
+		t.Fatalf("%d records", len(sc.entries))
+	}
+	e := sc.entries[n-1]
+	return int64(e.off) + int64(e.stored)
+}
+
+// df201Frames lists where the frames of a raw log start.
+func df201Frames(t *testing.T, b []byte) (at []int64) {
+	t.Helper()
+	for off := int64(0); off < int64(len(b)); {
+		at = append(at, off)
+		off += journalHeaderSize + int64(binary.BigEndian.Uint32(b[off+16:])) + 4
+	}
+	return at
 }
 
 // TestDF201Refusals: a generation of another store, a configuration for packs alone, and damage to file and copy alike.
