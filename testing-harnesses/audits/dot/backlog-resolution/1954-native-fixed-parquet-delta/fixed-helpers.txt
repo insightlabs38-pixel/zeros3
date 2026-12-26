@@ -1,0 +1,47 @@
+func repPQdecodeDeltaFixedBA(b []byte, count int, c repPQcolSpec, lim repPQLimits) (repPQrecs, []byte, error) {
+	lim = lim.norm()
+	r := repPQnewRecs(c)
+	w := c.width()
+	if c.Phys != repPQTFixedLen || w <= 0 || int64(w) > int64(lim.MaxValue) || count < 0 || int64(count) > lim.MaxPage/int64(w) {
+		return r, nil, repPQlimitErr("delta fixed byte array width or count")
+	}
+	pref, k, e := repPQdeltaLengths(b, count)
+	if e != nil { return r, nil, e }
+	lens, m, e := repPQdeltaLengths(b[k:], count)
+	if e != nil { return r, nil, e }
+	pos := k+m
+	var prev []byte
+	for i, n := range lens {
+		p := pref[i]
+		if p < 0 || p > len(prev) || n < 0 || n > len(b)-pos || p > w || n != w-p {
+			return r, nil, repPQcorrupt("delta fixed byte array value width")
+		}
+		at := len(r.buf)
+		r.buf = append(r.buf, prev[:p]...)
+		r.buf = append(r.buf, b[pos:pos+n]...)
+		r.n++
+		prev = r.buf[at:]
+		pos += n
+	}
+	if pos != len(b) { return r, nil, repPQcorrupt("delta fixed byte array trailing bytes") }
+	return r, bytes.Clone(b[:k+m]), nil
+}
+func repPQencodeDeltaFixedBA(r *repPQrecs, header []byte) ([]byte, bool) {
+	if r.fixed <= 0 { return nil, false }
+	pref, k, e := repPQdeltaLengths(header, r.n)
+	if e != nil { return nil, false }
+	lens, m, e := repPQdeltaLengths(header[k:], r.n)
+	if e != nil || k+m != len(header) { return nil, false }
+	out := bytes.Clone(header)
+	var prev []byte
+	for i, n := range lens {
+		v := r.at(i)
+		p := pref[i]
+		if p < 0 || p > len(prev) || p > len(v) || n != len(v)-p || !bytes.Equal(prev[:p], v[:p]) {
+			return nil, false
+		}
+		out = append(out, v[p:]...)
+		prev = v
+	}
+	return out, true
+}
