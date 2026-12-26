@@ -14,8 +14,32 @@ same-bytes-conflict: caught by TestDF211MergeModel
 removal-not-taken: caught by TestDF211Lifecycle, TestDF211MergeModel
 own-overwritten: caught by TestDF211Base, TestDF211Crash, TestDF211GroupMerge, TestDF211Lifecycle, TestDF211MergeModel, TestDF211Race, TestDF211Refused
 take-reversed: caught by TestDF211MergeModel
-typed-conflict-unseen: SURVIVED
+typed-conflict-unseen: caught by TestDF211Refused
 tree-merge-planned-only: caught by TestDF211GroupMerge, TestDF211Refused
 tree-conflicts-dropped: caught by TestDF211GroupMerge, TestDF211Refused
 tree-side-dropped: caught by TestDF211GroupMerge
 merged-counts-of-theirs: caught by TestDF211GroupMerge
+apply-into-use: caught by TestDF211Refused
+apply-unconditional: caught by TestDF211Race (after a write between plan and transaction was added; before, by luck of timing only)
+apply-expects-nothing: caught by TestDF211Refused
+apply-with-conflicts: caught by TestDF211Refused
+plan-applies: caught by TestDF211Lifecycle
+record-names-theirs: caught by TestDF211Lifecycle, TestDF211Race
+delete-takes-others: caught by TestDF211Base
+delete-any-series: caught by TestDF211Base
+delete-leaves-bucket: caught by TestDF211Crash, TestDF211Lifecycle
+file-forgets-chunks: caught by TestDF211Lifecycle
+file-forgets-nodes: caught by TestDF211GroupMerge
+file-has-everything: caught by TestDF211Lifecycle
+history-not-in-file: caught by TestDF211GroupMerge
+dictionary-shifted: caught by TestDF211GroupMerge
+base-not-checked: caught by TestDF211Refused
+missing-base-ignored: caught by TestDF211Refused
+changed-copy-ignored: caught by TestDF211Refused
+another-line-ignored: caught by TestDF211Refused
+edits-not-checked: caught by TestDF211Refused
+objects-not-placed: caught by TestDF211GroupMerge
+archive-reads-changes: caught by TestDF211Refused
+owner-exports: caught by TestDF211Server
+owner-forks: caught by TestDF211Server
+44 of 44 caught, on the integrated engine 13e90f42

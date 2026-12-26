@@ -27,19 +27,25 @@ $z workspace export -store away -since 2 -out back.tar $W > /dev/null
 $z workspace import -store home back.tar > /dev/null
 echo ours | $z tree write -store home $t c > /dev/null
 rc=0; $z workspace apply -store home $W > r.json || rc=$?
-echo "both changed the tree: exit $rc, $(j '[(m["name"], m["status"]) for m in d["members"]]' < r.json)"
-$z workspace apply -store home -take conf=theirs $W > r.json; is "with a side taken" "$($z tree cat -store home $t b)" three
+is "both changed files of the tree" "$rc $(j 'd["members"][0]["status"], d["members"][1]["status"]' < r.json)" "0 merged kept"
+is "theirs and ours are there" "$($z tree cat -store home $t b; $z tree cat -store home $t c)" "three
+ours"
+echo four | $z tree write -store home $T a > /dev/null; echo mine | $z tree write -store home $t a > /dev/null
+rc=0; $z workspace apply -store home $W > r.json || rc=$?
+is "both changed one file" "$rc $(j 'd["members"][0]["conflicts"][0]["path"], d["conflicts"]' < r.json)" "3 a 1"
+$z workspace apply -store home -take conf=theirs $W > r.json; is "with a side taken" "$($z tree cat -store home $t a; $z tree cat -store home $t c)" "four
+ours"
 $z serve -store home -addr 127.0.0.1:9212 2> log & p=$!; trap 'kill $p 2>/dev/null' EXIT
 for i in $(seq 100); do $z workspace list -endpoint http://127.0.0.1:9212 > l.json 2>/dev/null && break; sleep 0.05; done
 is "list, online" "$(j 'len(d)' < l.json)" 1
 E="-endpoint http://127.0.0.1:9212"
 echo more | $z tree write $E $T d > /dev/null
-$z workspace save $E $W | j 'd["generation"]' > o; is "save" "$(cat o)" 4
-$z workspace apply $E -plan $W | j 'd.get("capture"), d["members"][0]["status"]' > o; is "a plan changes nothing" "$(cat o)" "None taken"
-$z workspace apply $E $W | j 'd["capture"]["applied"]["of"].split("@")[1]' > o; is "apply, online" "$(cat o)" 4
-$z workspace update $E $W | j 'd.get("capture") is None' > o; is "nothing to bring back" "$(cat o)" True
-$z workspace export $E -compression gzip -out on.tar $W@4 > /dev/null; $z workspace import -store away on.tar > /dev/null; is "from a server" "$($z tree cat -store away $T d)" more
-$z workspace delete $E $W | j 'd["trees_and_volumes"], d["captures"]' > o; is "delete" "$(cat o)" "2 4"
+$z workspace save $E $W | j 'd["generation"]' > o; is "save" "$(cat o)" 5
+$z workspace apply $E -plan $W | j 'd.get("capture"), d["members"][0]["status"]' > o; is "a plan changes nothing" "$(cat o)" "None merged"
+$z workspace apply $E $W | j 'd["capture"]["applied"]["of"].split("@")[1]' > o; is "apply, online" "$(cat o)" 5
+$z workspace update $E $W | j 'd["refused"] if "refused" in d else d["members"][0]["status"]' > o; is "what the application had of its own" "$(cat o)" taken
+$z workspace export $E -compression gzip -out on.tar $W@5 > /dev/null; $z workspace import -store away on.tar > /dev/null; is "from a server" "$($z tree cat -store away $T d)" more
+$z workspace delete $E $W | j 'd["trees_and_volumes"], d["captures"]' > o; is "delete" "$(cat o)" "2 6"
 kill $p; wait $p || true; trap - EXIT
 is "what was applied stays" "$($z tree cat -store home $t d)" more
 for s in home away; do $z verify -store $s -deep > /dev/null; echo "ok: verify $s"; done

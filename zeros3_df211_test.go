@@ -751,6 +751,19 @@ func TestDF211Race(t *testing.T) {
 	s := df163Open(t, t.TempDir())
 	a := newDF211App(t, s, 6)
 	w := df211Fork(t, s, a.series)
+	a.edit(s, w.Series, "docs", "w", []byte("first"))
+	between := 0
+	withTestHook(t, func(p string) { // a write after it was decided what to do, and before it is done
+		if p == hookWorkspaceApplied && between == 0 {
+			between++
+			must2(s.PutObject("shop", "docs/client", []byte("between"), "", nil))
+		}
+	})
+	must2(df211Apply(s, a.series, w.Series))
+	testHook = nil
+	if st := df211State(t, s, a.series, 0); between != 1 || !strings.HasSuffix(st["docs|client"], "between") || !strings.HasSuffix(st["docs|w"], "first") {
+		t.Fatalf("%d: %q, %q", between, st["docs|client"], st["docs|w"])
+	}
 	var stop atomic.Bool
 	var wg sync.WaitGroup
 	last := 0

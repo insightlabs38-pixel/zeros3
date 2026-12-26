@@ -2306,6 +2306,8 @@ zeros3 workspace delete -endpoint "$URL" $W
   that both changed is merged file by file, as `tree merge` does. The same key, or the same fact of a file, changed otherwise on both sides, or one volume on both: that is a conflict. Then nothing changes, all are listed, and the
   command exits with 3. `-take docs=theirs` (the workspace's) or `docs=ours` decides those of a member; of a volume it takes the whole.
 - Volumes are never merged: the store does not know what a file system on them needs to be consistent.
+- A tree that took a workspace's generation over one of its own says so in its root, as after `tree merge`: that marks the store with `treemerge`, and builds before DF208 refuse it.
+- For who has only the bytes of the first state, and no store: `patch create` between the application's root and the workspace's, or `volume checkout` for a raw disk beside a store.
 - The state that is left is captured first if it is not, so `capture revert` to `before` undoes an application. After that the workspace can be applied again.
 - **`update`** is the other direction: what happened in the application comes into the workspace, with the same rules. If both sides take older states of each other crosswise, there is no newest common state, and both are refused.
 - **Refused** as for `capture revert`: members in use that would change, buckets with S3 versioning, more than 31 trees and volumes, a client that changes the application all the time (after three tries).
