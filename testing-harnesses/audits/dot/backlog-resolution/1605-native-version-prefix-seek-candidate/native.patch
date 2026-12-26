@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -241134,6 +241134,7 @@
+ 	haveObj := objs.next() && bytes.HasPrefix(objs.key, below)
+ 	haveHist := hist != nil && hist.next() && bytes.HasPrefix(hist.key, below)
+ 	lastGroup, grouped := "", false
++	folded := 0
+ 	for !page.truncated && (haveObj || haveHist) {
+ 		order := 0 // which of the views is at the next key
+ 		if !haveHist {
+@@ -241166,7 +241167,26 @@
+ 		if group, ok := listGroup(key, prefix, delimiter); ok {
+ 			if (cur != nil || versionNewest(rows) != nil) && !(grouped && group == lastGroup) {
+ 				add(listedVersion{key: group, prefix: true})
+-				lastGroup, grouped = group, true
++				lastGroup, grouped, folded = group, true, 0
++			} else if grouped && group == lastGroup {
++				// The group is already represented in the page. As in ListObjectsV2,
++				// pay for only a few folded rows, then skip to its exact end in both
++				// immutable namespace streams. Hidden-only groups are never skipped.
++				folded++
++				if folded == 8 {
++					if end := nsPrefixEnd(group); end != "" {
++						target := nsKey(bucket, end)
++						if haveObj && nsCmpBS(objs.key, target) < 0 {
++							objs.seek(target)
++							haveObj = objs.next() && bytes.HasPrefix(objs.key, below)
++						}
++						if haveHist && nsCmpBS(hist.key, target) < 0 {
++							hist.seek(target)
++							haveHist = hist.next() && bytes.HasPrefix(hist.key, below)
++						}
++						continue
++					}
++				}
+ 			}
+ 		} else if key != keyMarker || idMarker != "" {
+ 			id, newest, behind := "", versionNewest(rows), int64(math.MaxInt64)

@@ -1,0 +1,31 @@
+=== RUN   TestBacklogVersionPrefix1601
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1 seek=false pages=10 row_decodes=8442 seeks=0 alloc=341736 ns=4342645
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1 seek=true pages=10 row_decodes=354 seeks=4 alloc=211800 ns=2234064
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1 seek=true pages=10 row_decodes=354 seeks=4 alloc=212280 ns=2674345
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1 seek=false pages=10 row_decodes=8442 seeks=0 alloc=341144 ns=3821476
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=2 seek=false pages=5 row_decodes=8304 seeks=0 alloc=245208 ns=2295737
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=2 seek=true pages=5 row_decodes=216 seeks=4 alloc=115880 ns=1387456
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=2 seek=true pages=5 row_decodes=216 seeks=4 alloc=115864 ns=1017727
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=2 seek=false pages=5 row_decodes=8304 seeks=0 alloc=247752 ns=2265998
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1000 seek=false pages=1 row_decodes=8296 seeks=0 alloc=171480 ns=1882543
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1000 seek=true pages=1 row_decodes=208 seeks=4 alloc=41208 ns=820915
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1000 seek=true pages=1 row_decodes=208 seeks=4 alloc=43912 ns=418357
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="" delimiter="/" max=1000 seek=false pages=1 row_decodes=8296 seeks=0 alloc=172696 ns=1219647
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-00/" delimiter="/" max=3 seek=false pages=3 row_decodes=2043 seeks=0 alloc=96664 ns=1116642
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-00/" delimiter="/" max=3 seek=true pages=3 row_decodes=147 seeks=8 alloc=68696 ns=696321
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-00/" delimiter="/" max=3 seek=true pages=3 row_decodes=147 seeks=8 alloc=67576 ns=742841
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-00/" delimiter="/" max=3 seek=false pages=3 row_decodes=2043 seeks=0 alloc=101064 ns=1213763
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-02/d01/" delimiter="" max=1000 seek=false pages=1 row_decodes=255 seeks=0 alloc=1312904 ns=5223490
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-02/d01/" delimiter="" max=1000 seek=true pages=1 row_decodes=255 seeks=0 alloc=1312888 ns=4092842
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-02/d01/" delimiter="" max=1000 seek=true pages=1 row_decodes=255 seeks=0 alloc=1310728 ns=4219081
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="grp-02/d01/" delimiter="" max=1000 seek=false pages=1 row_decodes=255 seeks=0 alloc=1310728 ns=4456045
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="hidden-only/" delimiter="/" max=10 seek=false pages=1 row_decodes=128 seeks=0 alloc=23840 ns=466635
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="hidden-only/" delimiter="/" max=10 seek=true pages=1 row_decodes=128 seeks=0 alloc=24312 ns=388462
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="hidden-only/" delimiter="/" max=10 seek=true pages=1 row_decodes=128 seeks=0 alloc=21608 ns=368426
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="hidden-only/" delimiter="/" max=10 seek=false pages=1 row_decodes=128 seeks=0 alloc=21608 ns=470525
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="unicode-ß/" delimiter="/" max=1 seek=false pages=5 row_decodes=18 seeks=0 alloc=115112 ns=1205390
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="unicode-ß/" delimiter="/" max=1 seek=true pages=5 row_decodes=18 seeks=0 alloc=113416 ns=1041613
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="unicode-ß/" delimiter="/" max=1 seek=true pages=5 row_decodes=18 seeks=0 alloc=117256 ns=1000527
+    zeros3_backlog_versions_prefix1601_test.go:127: versions1601 prefix="unicode-ß/" delimiter="/" max=1 seek=false pages=5 row_decodes=18 seeks=0 alloc=113624 ns=1109566
+--- PASS: TestBacklogVersionPrefix1601 (0.67s)
+PASS
