@@ -1,0 +1,15 @@
+=== RUN   TestBacklogOCIChunkedPhysical1619
+    regression_test.go:120: oci1619 full nominal=2863042 fetch=2863042 wire=2864502 message=1790 chunks=40
+    regression_test.go:192: oci1619 metadata cold nominal=7757 fetch=15374 wire=15430 message=1790
+    regression_test.go:247: oci1619 name=bin/busybox body=833104 nominal=524610 metadata_fetch=15374 metadata_wire=15430 select_fetch=564711 select_wire=565019 elapsed_ns=10986854
+    regression_test.go:255: oci1619 warm name=bin/busybox cached=595459 message=1790
+    regression_test.go:247: oci1619 name=lib/ld-musl-x86_64.so.1 body=580144 nominal=390060 metadata_fetch=15374 metadata_wire=15430 select_fetch=467786 select_wire=467986 elapsed_ns=11714588
+    regression_test.go:255: oci1619 warm name=lib/ld-musl-x86_64.so.1 cached=498534 message=1790
+    regression_test.go:247: oci1619 name=etc/alpine-release body=7 nominal=118 metadata_fetch=15374 metadata_wire=15430 select_fetch=78909 select_wire=78965 elapsed_ns=7325915
+    regression_test.go:255: oci1619 warm name=etc/alpine-release cached=109657 message=1790
+    regression_test.go:247: oci1619 name=etc/apk/repositories body=101 nominal=145 metadata_fetch=15374 metadata_wire=15430 select_fetch=78909 select_wire=78965 elapsed_ns=4941649
+    regression_test.go:255: oci1619 warm name=etc/apk/repositories cached=109657 message=1790
+    regression_test.go:247: oci1619 name=etc/passwd body=1230 nominal=707 metadata_fetch=15374 metadata_wire=15430 select_fetch=78909 select_wire=78965 elapsed_ns=3618475
+    regression_test.go:255: oci1619 warm name=etc/passwd cached=109657 message=1790
+--- PASS: TestBacklogOCIChunkedPhysical1619 (0.25s)
+PASS

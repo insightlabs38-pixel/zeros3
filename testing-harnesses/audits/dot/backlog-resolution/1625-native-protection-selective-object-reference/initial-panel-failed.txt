@@ -1,0 +1,4 @@
+=== RUN   TestBacklogProtectionSelective1625
+    regression_test.go:29: journal: poisoned by a prior durability failure, refusing further mutations until the store is reopened: journal: opened read-only by a shared opener
+--- FAIL: TestBacklogProtectionSelective1625 (0.00s)
+FAIL

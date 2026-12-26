@@ -1,0 +1,7 @@
+=== RUN   TestBacklogTypedRetention1626
+    regression_test.go:157: retention1626 kind=volume actual=8 due=6 deleted=[1 3 4 5 6] busy=[2] remaining=[2 7 8]
+    regression_test.go:157: retention1626 kind=tree actual=8 due=6 deleted=[1 3 4 5 6] busy=[2] remaining=[2 7 8]
+--- PASS: TestBacklogTypedRetention1626 (0.01s)
+=== RUN   TestBacklogTypedRetentionReference1626
+--- PASS: TestBacklogTypedRetentionReference1626 (0.00s)
+PASS
