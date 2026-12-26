@@ -168,8 +168,14 @@ func TestDF200Lab(t *testing.T) {
 			}
 		}
 	}
-	mustOK(t, RemoteInit(dir, remoteConfig{Endpoint: ts.URL, Bucket: "remote-packs", Prefix: "lab", Region: "us-east-1"}))
-	if load == "" {
+	if load != "" { // a copy is no owner, so its configuration is edited by hand
+		cfg, err := readRemoteConfig(dir)
+		mustOK(t, err)
+		cfg.Endpoint = ts.URL
+		b, _ := json.Marshal(cfg)
+		mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), b, 0o644))
+	} else {
+		mustOK(t, RemoteInit(dir, remoteConfig{Endpoint: ts.URL, Bucket: "remote-packs", Prefix: "lab", Region: "us-east-1"}))
 		_, err = RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true})
 		mustOK(t, err)
 	}
@@ -209,7 +215,9 @@ func TestDF200Lab(t *testing.T) {
 		if kind == "objects" || kind == "mixed" {
 			f, err := os.Open(base + ".tar")
 			mustOK(t, err)
-			bs, rerr := io.ReadAll(f); mustOK(t, rerr); _, err = s.PutObject("b", "release.tar", bs, "", nil)
+			bs, rerr := io.ReadAll(f)
+			mustOK(t, rerr)
+			_, err = s.PutObject("b", "release.tar", bs, "", nil)
 			f.Close()
 			mustOK(t, err)
 		}

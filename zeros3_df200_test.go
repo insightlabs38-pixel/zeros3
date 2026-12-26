@@ -85,7 +85,7 @@ func TestDF200GenerationTiers(t *testing.T) {
 		{Scope: "history", Bucket: volTierBucket, Prefix: near, Tier: "warm"}}}))
 	current := func(id string) tier { return map[bool]tier{true: tierWarm, false: tierHot}[id == far] }
 	history := func(id string) tier { return map[bool]tier{true: tierWarm, false: tierCold}[id == near] }
-	seen := map[tier]int{}
+	seen, lone := map[tier]int{}, 0 // lone: bases that only patches of old maps name
 	mark := func(name string, reuse bool, want string) {
 		t.Helper()
 		s.maintMu.Lock()
@@ -120,6 +120,16 @@ func TestDF200GenerationTiers(t *testing.T) {
 		for sum, w := range df117Observed(t, s) {
 			if got, live := tg.of(sum); !live || got.t != w.t {
 				t.Fatalf("%s: chunk %x at %v (live %v), the scan has %v", name, sum[:4], got.t, live, w.t)
+			}
+		}
+	}
+	bases := func() {
+		lone = 0
+		for sum, v := range s.graph.vnodes {
+			if b, err := s.casRead(sum); err == nil && v.geo != (volGeo{}) && v.hw.at() != tierHot {
+				if ref, ok := volPatchBase(b); ok && s.graph.vnodes[ref.sum].refs == 0 {
+					lone++
+				}
 			}
 		}
 	}
@@ -191,6 +201,36 @@ func TestDF200GenerationTiers(t *testing.T) {
 			mark(fmt.Sprint("delta ", i), true, "delta")
 		}
 	}
+	// Patches of an old map whose full nodes no map has any more: the nodes under them are map, not content.
+	pv, err := s.VolumeCreate(size, VolumeGeometry{4096, 64})
+	mustOK(t, err)
+	pw, err := s.VolumeOpenWriter(pv.Volume, 0)
+	mustOK(t, err)
+	for _, step := range []int{1, 11, 1} { // whole leaves, a few blocks of each, whole leaves
+		for b := 0; b < size/4096; b += step {
+			_, err := pw.WriteAt(df150Bytes(rng, 4096), int64(b)*4096)
+			mustOK(t, err)
+		}
+		_, err := pw.Commit()
+		mustOK(t, err)
+	}
+	mustOK(t, pw.Close())
+	mark("patched", true, "delta")
+	for _, g := range []uint64{1, 2} {
+		mustOK(t, s.VolumeDeleteGeneration(pv.Volume, g))
+	}
+	mark("patches alone", true, "delta")
+	s.maintMu.Lock()
+	s.graphDrop()
+	s.maintMu.Unlock()
+	mark("patches alone, rebuilt", true, "rebuild")
+	mark("patches alone, audited", false, "audit")
+	if bases(); lone == 0 {
+		t.Fatal("no patch lies over a node that only it names")
+	}
+	t.Logf("%v, %d bases of patches alone", seen, lone)
+	_, err = s.VolumeRetain(pv.Volume, 1)
+	mustOK(t, err)
 	for _, x := range []tier{tierHot, tierWarm, tierCold} {
 		if seen[x] == 0 {
 			t.Fatalf("the fixture reached no chunk at %v: %v", x, seen)
