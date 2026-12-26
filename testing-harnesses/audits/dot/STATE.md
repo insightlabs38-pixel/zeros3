@@ -4479,3 +4479,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 17:51 UTC: #383 final receipt and exact patch verified on audit/dot0cd2262bfb0485826641e496938d17986785973f; all383 accepted published. Native1847 direct-lineage fixture normal PASS (older log label "sibling" not updated; test source actually direct fork).
 
 2026-12-26 17:55 UTC: 1847 accepted #384 after exact normal/race/producer/replay, final SHA2974cce. Publication pending. 1862–1867 sources and 1847/1856 fixture variants verified1623cf06. 1851 supplemental alias CPU holdout underway. 1868 LR48 sparse q8/q9 small terminal page workspace prepared with checked 18 genuine libbrotli1.1.0 externally generated source-derived streams, exact stock native and first-hit oracle, pending. No cumulative.
+
+2026-12-26 17:56 UTC: 1851 supplemental exact1836 final performance holdout PASS, distinct CPU/wall near parity including new16K with equal allocation, 4K alias CPU38.22→8.80ms and alloc12.065→4.849MB. Accepted #385 (1836 already all qualification gates). 1847 #384 publication in progress. 1854 no-grow native VCDIFF started. No cumulative.

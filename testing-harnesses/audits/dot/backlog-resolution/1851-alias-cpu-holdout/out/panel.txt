@@ -1,0 +1,133 @@
+=== RUN   TestBacklogNativeAliasCPU1851
+=== RUN   TestBacklogNativeAliasCPU1851/1024/distinct
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=0 ns=9636707 cpu=9696000 alloc=3029480 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=0 ns=7548162 cpu=8676000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=1 ns=8117141 cpu=9113000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=1 ns=7433499 cpu=7493000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=2 ns=32123336 cpu=32260000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=2 ns=14886127 cpu=15164000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=3 ns=5324513 cpu=5331000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=3 ns=7260507 cpu=7268000 alloc=3029000 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=4 ns=5815665 cpu=6005000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=4 ns=5965862 cpu=6142000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=5 ns=8463364 cpu=8506000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=5 ns=5582483 cpu=5589000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=6 ns=5272995 cpu=5326000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=6 ns=4850167 cpu=4857000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=7 ns=5237862 cpu=5302000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=7 ns=5328820 cpu=5335000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=8 ns=6691808 cpu=7448000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=8 ns=5720411 cpu=5764000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=9 ns=22824935 cpu=23163000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=9 ns=6954048 cpu=7126000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=10 ns=6101147 cpu=6155000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=10 ns=6181288 cpu=6188000 alloc=3022584 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=false trial=11 ns=7775686 cpu=7818000 alloc=3028520 needs=10
+    regression_test.go:101: n=1024 mode=distinct stock=true trial=11 ns=6810969 cpu=6819000 alloc=3022584 needs=10
+=== RUN   TestBacklogNativeAliasCPU1851/4096/alias
+    regression_test.go:101: n=4096 mode=alias stock=true trial=0 ns=50250915 cpu=55740000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=0 ns=6578848 cpu=6589000 alloc=4850736 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=1 ns=6685129 cpu=6642000 alloc=4849776 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=1 ns=36997960 cpu=39899000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=2 ns=27646459 cpu=32246000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=2 ns=8514903 cpu=9590000 alloc=4849424 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=3 ns=9515058 cpu=10412000 alloc=4843824 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=3 ns=34680604 cpu=39594000 alloc=12059352 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=4 ns=33554989 cpu=40399000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=4 ns=10457867 cpu=10714000 alloc=4849424 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=5 ns=9571519 cpu=9632000 alloc=4849776 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=5 ns=33043286 cpu=36848000 alloc=12059352 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=6 ns=24351021 cpu=27987000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=6 ns=7701504 cpu=7713000 alloc=4849424 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=7 ns=7234007 cpu=8953000 alloc=4843824 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=7 ns=27357336 cpu=31404000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=8 ns=41371337 cpu=46236000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=8 ns=16287845 cpu=17014000 alloc=4849424 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=9 ns=8559610 cpu=8641000 alloc=4843824 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=9 ns=28219368 cpu=31448000 alloc=12066264 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=10 ns=51372885 cpu=61162000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=10 ns=6545558 cpu=6556000 alloc=4849424 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=false trial=11 ns=8449414 cpu=8447000 alloc=4843824 needs=10
+    regression_test.go:101: n=4096 mode=alias stock=true trial=11 ns=31583521 cpu=35717000 alloc=12065304 needs=10
+=== RUN   TestBacklogNativeAliasCPU1851/4096/distinct
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=0 ns=57851782 cpu=61100000 alloc=12064968 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=0 ns=40498588 cpu=40846000 alloc=12064968 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=1 ns=39947210 cpu=40522000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=1 ns=32652891 cpu=33644000 alloc=12066280 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=2 ns=32558499 cpu=33695000 alloc=12060248 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=2 ns=33431658 cpu=33603000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=3 ns=28638481 cpu=28833000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=3 ns=40272881 cpu=40608000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=4 ns=34190929 cpu=34381000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=4 ns=43445895 cpu=44961000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=5 ns=34256363 cpu=34527000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=5 ns=33459025 cpu=33635000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=6 ns=34682201 cpu=36256000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=6 ns=32915183 cpu=33743000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=7 ns=27538305 cpu=27737000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=7 ns=31363809 cpu=31682000 alloc=12060248 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=8 ns=31300493 cpu=31661000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=8 ns=30603971 cpu=30856000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=9 ns=45112688 cpu=45424000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=9 ns=34803356 cpu=35138000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=10 ns=36714607 cpu=37108000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=10 ns=34939595 cpu=35207000 alloc=12065320 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=false trial=11 ns=35982171 cpu=36462000 alloc=12059288 needs=10
+    regression_test.go:101: n=4096 mode=distinct stock=true trial=11 ns=549937062 cpu=586805000 alloc=12059288 needs=10
+=== RUN   TestBacklogNativeAliasCPU1851/4096/late
+    regression_test.go:101: n=4096 mode=late stock=true trial=0 ns=26507002 cpu=31241000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=0 ns=26602425 cpu=27774000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=1 ns=15754258 cpu=15880000 alloc=8485952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=1 ns=24827164 cpu=25613000 alloc=12059384 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=2 ns=33333834 cpu=36651000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=2 ns=29158206 cpu=30353000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=3 ns=21201156 cpu=21888000 alloc=8485952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=3 ns=33883780 cpu=36558000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=4 ns=27871918 cpu=31558000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=4 ns=20690805 cpu=21537000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=5 ns=27989751 cpu=28203000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=5 ns=34521979 cpu=39502000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=6 ns=35076982 cpu=38018000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=6 ns=16052228 cpu=17142000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=7 ns=26731320 cpu=26848000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=7 ns=32062784 cpu=35180000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=8 ns=31931656 cpu=34979000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=8 ns=17136666 cpu=18267000 alloc=8491520 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=9 ns=19397211 cpu=19680000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=9 ns=28077048 cpu=32259000 alloc=12065304 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=10 ns=29985526 cpu=34841000 alloc=12064952 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=10 ns=25388156 cpu=26569000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=false trial=11 ns=99009293 cpu=97215000 alloc=8491872 needs=10
+    regression_test.go:101: n=4096 mode=late stock=true trial=11 ns=857082202 cpu=938786000 alloc=12065320 needs=10
+=== RUN   TestBacklogNativeAliasCPU1851/16384/distinct
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=0 ns=197562691 cpu=212161000 alloc=49061464 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=0 ns=844551565 cpu=929984000 alloc=49061688 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=1 ns=140367455 cpu=172844000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=1 ns=129966378 cpu=155172000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=2 ns=143769304 cpu=170674000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=2 ns=125343153 cpu=139523000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=3 ns=146119990 cpu=162365000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=3 ns=122160716 cpu=142169000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=4 ns=115354790 cpu=136994000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=4 ns=109307886 cpu=122431000 alloc=49062632 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=5 ns=103962039 cpu=113130000 alloc=49063144 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=5 ns=105261673 cpu=119802000 alloc=49062632 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=6 ns=132293638 cpu=146926000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=6 ns=127234186 cpu=141784000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=7 ns=898331431 cpu=958541000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=7 ns=189241476 cpu=207471000 alloc=49061320 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=8 ns=172209642 cpu=188420000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=8 ns=137773310 cpu=152370000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=9 ns=144998053 cpu=160328000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=9 ns=137352504 cpu=152187000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=10 ns=139122373 cpu=151556000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=10 ns=127720987 cpu=143114000 alloc=49061672 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=false trial=11 ns=120836274 cpu=135266000 alloc=49062632 needs=10
+    regression_test.go:101: n=16384 mode=distinct stock=true trial=11 ns=122335112 cpu=134589000 alloc=49061336 needs=10
+--- PASS: TestBacklogNativeAliasCPU1851 (26.16s)
+    --- PASS: TestBacklogNativeAliasCPU1851/1024/distinct (0.77s)
+    --- PASS: TestBacklogNativeAliasCPU1851/4096/alias (1.76s)
+    --- PASS: TestBacklogNativeAliasCPU1851/4096/distinct (5.18s)
+    --- PASS: TestBacklogNativeAliasCPU1851/4096/late (2.89s)
+    --- PASS: TestBacklogNativeAliasCPU1851/16384/distinct (15.52s)
+PASS
