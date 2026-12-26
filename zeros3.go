@@ -197673,6 +197673,7 @@ type volState struct {
 
 	published uint64              // counts generations of trees that got their names
 	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
+	expHeld   map[string][]string // by a capsule's generation: the generations it keeps from deletion (section 16zj5)
 	txns      rootTxns            // transactions that publish roots (section 16zx)
 }
 
@@ -197989,7 +197990,7 @@ func (s *Store) VolumeDeleteGeneration(vol string, gen uint64) error {
 	if gen == gens[len(gens)-1] {
 		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
 	}
-	return s.volRemove(vol, []uint64{gen}, false)
+	return s.expRemove(volumeKind, vol, []uint64{gen}, false, nil)
 }
 
 // VolumeRetain deletes the generations of vol older than its keep newest, except those with an open reader and those
@@ -198008,7 +198009,7 @@ func (s *Store) VolumeDelete(vol string) error {
 	if err != nil {
 		return err
 	}
-	return s.volRemove(vol, gens, true)
+	return s.expRemove(volumeKind, vol, gens, true, nil)
 }
 
 func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
@@ -198055,6 +198056,7 @@ func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, 
 		for _, g := range gens {
 			s.vols.removed[volKey(vol, g)] = true
 			delete(s.vols.captured, volKey(vol, g))
+			delete(s.vols.expHeld, volKey(vol, g))
 			if err := os.Remove(s.rootPath(k, vol, g)); os.IsNotExist(err) {
 				return k.none
 			} else if err != nil {
@@ -207633,8 +207635,13 @@ func (s *Store) ftFeatures(r *FileTreeRoot) error {
 	return nil
 }
 
-// FileTreeDeleteGeneration removes one generation. The head and a generation with an open reader are refused.
+// FileTreeDeleteGeneration removes one generation. The head, a generation with an open reader and one that a capsule
+// keeps (section 16zj5) are refused.
 func (s *Store) FileTreeDeleteGeneration(id string, gen uint64) error {
+	return s.fileTreeDropGen(id, gen, nil)
+}
+
+func (s *Store) fileTreeDropGen(id string, gen uint64, except func(holder string) bool) error {
 	gens, err := s.FileTreeGenerations(id)
 	if err != nil {
 		return err
@@ -207642,7 +207649,7 @@ func (s *Store) FileTreeDeleteGeneration(id string, gen uint64) error {
 	if gen == gens[len(gens)-1] {
 		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
 	}
-	return s.removeRoots(fileTreeKind, id, []uint64{gen}, false)
+	return s.expRemove(fileTreeKind, id, []uint64{gen}, false, except)
 }
 
 // FileTreeRetain deletes the generations older than the keep newest, except those with an open reader, and returns
@@ -207664,7 +207671,7 @@ func (s *Store) FileTreeDelete(id string) error {
 	if err != nil {
 		return err
 	}
-	return s.removeRoots(fileTreeKind, id, gens, true)
+	return s.expRemove(fileTreeKind, id, gens, true, func(holder string) bool { h, _ := expKeyOf(holder); return h == id })
 }
 
 // captureFileTrees adds every committed generation and the uncommitted state of open writers to a capture, under
@@ -218521,9 +218528,10 @@ func ckGeneration(s string) (id string, gen uint64, err error) {
 
 // CheckpointReader reads one generation as a group.
 type CheckpointReader struct {
-	r      *FileTreeReader
+	r      *FileTreeReader // nil: of files on the host
 	l      *ckLayout
 	groups map[ckKey]map[string][]*ckPart
+	files  *ckFiles
 }
 
 func (s *Store) CheckpointOpen(id string, gen uint64) (*CheckpointReader, error) {
@@ -218535,14 +218543,19 @@ func (s *Store) CheckpointOpen(id string, gen uint64) (*CheckpointReader, error)
 	if err == nil {
 		var l *ckLayout
 		if l, err = ckScan(files); err == nil {
-			return &CheckpointReader{r, l, ckGroups(l.parts)}, nil
+			return &CheckpointReader{r, l, ckGroups(l.parts), files}, nil
 		}
 	}
 	r.Close()
 	return nil, err
 }
 
-func (c *CheckpointReader) Close() error             { return c.r.Close() }
+func (c *CheckpointReader) Close() error {
+	if c.r == nil {
+		return nil
+	}
+	return c.r.Close()
+}
 func (c *CheckpointReader) Status() CheckpointStatus { return c.l.status() }
 
 // CheckpointTensor describes a tensor of a group, whole.
@@ -218641,10 +218654,11 @@ func (c *CheckpointReader) readSeg(g *ckSeg, in *[]byte) ([]byte, error) {
 	buf := pieceBuf(g.bytes())
 	p, o := g.period(), int64(0)
 	for _, l := range g.lanes {
-		f, err := c.r.Open(l.part.file)
+		f, err := c.files.open(l.part.file)
 		if err != nil {
 			return nil, err
 		}
+		defer f.Close()
 		if g.rows == 1 && len(g.lanes) == 1 {
 			_, err = io.ReadFull(io.NewSectionReader(f, l.pos, l.run), buf)
 		} else if n := (g.rows-1)*l.stride + l.run; l.stride > 16*max(l.run, 64<<10) { // sparse: row by row
@@ -238090,7 +238104,7 @@ const (
 
 	captureFormat  = "zeros3-capture"
 	captureVersion = 1 // of requests and records
-	captureAPI     = 3 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3)
+	captureAPI     = 4 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3); 3: no experiment (16zj5)
 	captureFile    = "capture.json"
 	captureMax     = 8 << 20 // bytes of a record or a request
 	captureMembers = 256
@@ -238173,6 +238187,8 @@ type CaptureRequest struct {
 
 	Fork  *CaptureForkRequest `json:"fork,omitempty"`  // of a new series: its members are forks (section 16zj3)
 	Apply *CaptureApply       `json:"apply,omitempty"` // bring what another series has into this one
+
+	Experiment *ExperimentRequest `json:"experiment,omitempty"` // make the capture a capsule (section 16zj5)
 }
 
 // CaptureResult is a record with what only the server knows.
@@ -238790,6 +238806,19 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			return nil, fmt.Errorf("member %s: %w", m.Name, err)
 		}
 	}
+	exp := req.Experiment
+	if head != nil && (exp == nil || len(exp.Roles) == 0) { // the roles of the series' newest capsule
+		if x, xerr := s.ExperimentAt(req.Series, head.Generation); xerr == nil {
+			exp = &ExperimentRequest{Roles: x.Roles, Parent: cmp.Or(exp, &ExperimentRequest{}).Parent}
+		} else if exp != nil {
+			return nil, fmt.Errorf("%w (give the roles)", xerr)
+		}
+	}
+	if exp != nil {
+		if _, err := s.expWrite(t, rec, exp); err != nil {
+			return nil, err
+		}
+	}
 	if err := rec.write(t); err != nil {
 		return nil, err
 	}
@@ -238867,13 +238896,26 @@ func (s *Store) captureUndo(made []CaptureMember) {
 
 // captureDrop deletes a member that was made for a capture.
 func (s *Store) captureDrop(m *CaptureMember) error {
+	return s.captureDropFor(m, "")
+}
+
+// captureDropFor is captureDrop for a prune of capture by (a key), which may be a capsule that holds the member.
+func (s *Store) captureDropFor(m *CaptureMember, by string) error {
+	except := func(holder string) bool { return holder == by }
 	switch m.Kind {
 	case "snapshot":
 		return s.deleteSnapshot(m.ID)
 	case "volume":
-		return s.VolumeDeleteGeneration(m.ID, m.Generation)
+		gens, err := s.VolumeGenerations(m.ID)
+		if err != nil {
+			return err
+		}
+		if m.Generation == gens[len(gens)-1] {
+			return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, m.Generation)
+		}
+		return s.expRemove(volumeKind, m.ID, []uint64{m.Generation}, false, except)
 	}
-	return s.FileTreeDeleteGeneration(m.ID, m.Generation)
+	return s.fileTreeDropGen(m.ID, m.Generation, except)
 }
 
 // CapturePruned reports what a prune removed.
@@ -238944,8 +238986,16 @@ func (s *Store) capturePrune(series string, keep int) (res CapturePruned, err er
 			}
 		}
 	}
+	parents, err := s.expParentsKept(series, old)
+	if err != nil {
+		return res, err
+	}
 	for _, r := range old {
 		busy := false
+		if parents[r.Generation] { // a capsule that another one names as its parent (section 16zj5)
+			res.Kept++
+			continue
+		}
 		for i := range r.Members {
 			m := &r.Members[i]
 			if !m.Made || named[m.root()] > 1 {
@@ -238955,7 +239005,7 @@ func (s *Store) capturePrune(series string, keep int) (res CapturePruned, err er
 			if m.Kind == "snapshot" {
 				n = &res.Snapshots
 			}
-			err := s.captureDrop(m)
+			err := s.captureDropFor(m, volKey(series, r.Generation))
 			switch {
 			case err == nil:
 				*n++
@@ -239891,6 +239941,8 @@ func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any
 		return errors.New("the server takes captures, but does not compare, keep, delete or go back to them")
 	case d.Capture < 3 && (x.Fork != nil || x.Apply != nil || q.Has("workspace") || q.Get("with") == captureOrigin):
 		return errors.New("the server does not know workspaces")
+	case d.Capture < 4 && x.Experiment != nil:
+		return errors.New("the server does not know experiments")
 	}
 	var body []byte
 	if req != nil {
@@ -241744,7 +241796,8 @@ func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
 			l, known := s.vols.captured[key]
 			s.vols.mu.Unlock()
 			if !known {
-				c, err := s.CaptureAt(id, g, false)
+				c, x, err := s.captureExpAt(id, g)
+				var held []string
 				if errors.Is(err, errNoSuchFileTree) {
 					continue
 				} else if err != nil && !errors.Is(err, errVolumeArgument) {
@@ -241756,13 +241809,23 @@ func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
 							l = append(l, volKey(m.ID, m.Generation))
 						}
 					}
+					if x != nil { // a capsule keeps its members and its parent from deletion, too (section 16zj5)
+						held = slices.Clone(l)
+						if p := expParentKey(x); p != "" {
+							l, held = append(l, p), append(held, p)
+						}
+					}
 				}
 				s.vols.mu.Lock()
 				if s.vols.captured == nil {
 					s.vols.captured = map[string][]string{}
+					s.vols.expHeld = map[string][]string{}
 				}
 				if _, err := os.Lstat(s.rootPath(fileTreeKind, id, g)); err == nil { // removals wait for the lock
 					s.vols.captured[key] = l
+					if held != nil {
+						s.vols.expHeld[key] = held
+					}
 				}
 				s.vols.mu.Unlock()
 			}
@@ -246930,6 +246993,1668 @@ func runIceberg(args []string) {
 	}
 	volPrint(res)
 	os.Exit(code)
+}
+
+// =============================================================================
+// 16zj5. Experiments: a corpus, a checkpoint and arrays as one capsule that a consumer can rely on (`zeros3 experiment`, DF219)
+//
+// A training or evaluation run consumes several things that must fit: a corpus in a sample order, a checkpoint in some
+// layout of ranks, arrays of coordinates or features, configuration. Each is a root with generations (trees, section 16za;
+// checkpoints, 16zc), and a capture (16zj) already names one instant of all of them and moves them as a unit. What a
+// consumer could not get from a capture is what the parts mean, apart from the files that carry them, and a promise
+// that what it names stays:
+//
+//   - Roles. A capsule is a capture whose series also holds experiment.json. Each tree member has a role: checkpoint,
+//     corpus, array or data. Its physical identity is the generation and commitment, and the SHA-256 of a list of its
+//     files with sizes and digests (experiment/NAME.files). Its logical identity is apart from that: of a checkpoint the
+//     digests of whole tensors in row-major order, whatever the files, ranks or mesh (layout and parts are recorded
+//     beside them); of a corpus the samples, each an exact byte range of a shard, in their order; of arrays their
+//     metadata and encoded chunks. Two capsules whose checkpoint only changed its layout have one logical identity.
+//   - Samples. A shard is a WebDataset tar (members with one key are a sample), lines of JSON (a line is a sample), or
+//     any other file (the file is one). Shards are in the order of a list in the member, or of their names. The list
+//     of samples (experiment/NAME.samples) is the membership; with a seed, epoch e is the permutation of SplitMix64
+//     from seed + e*0x9E3779B97F4A7C15 by Fisher and Yates, j = next() mod (i+1) for i from n-1 down to 1. That
+//     is all an independent reader needs to get the same sequence; code/expreader.py does it without zeros3.
+//   - What is kept. Retention rules already leave out what a capture names. A capsule's members and a parent it names
+//     (SERIES@N: a run it resumes, a model it tunes) cannot be deleted by number either, nor their trees as a whole,
+//     and `capture prune` of the parent's series passes over it. That holds for as long as the capsule is there,
+//     with no lease to renew. The capsule's members are held by the capsule itself, never by a derived index.
+//   - Availability. `show` says for each part whether its record, its metadata and its data are there; `verify` reads
+//     them and compares both identities; `restore` writes files from a store or archives and checks the files it
+//     wrote against both. A part that is incomplete, damaged or of no supported role is never reported as recovered.
+//
+// The record is written in the same commit as capture.json and names the same generation. One whose series or
+// generation differ (a capture taken by an older build, which leaves files it does not know as they were) is not a capsule.
+// There is no root format, store feature or route; requests are those of captures (version 4 knows experiments).
+// =============================================================================
+
+const (
+	experimentFile    = "experiment.json"
+	experimentDir     = "experiment"
+	experimentFormat  = "zeros3-experiment"
+	experimentVersion = 1
+	expMaxSamples     = 1 << 24
+	expMaxFiles       = 1 << 20
+	expGolden         = 0x9E3779B97F4A7C15
+)
+
+// ExperimentRole gives a tree member of a capture its meaning.
+type ExperimentRole struct {
+	Member string `json:"member"`
+	Role   string `json:"role"`            // checkpoint, corpus, array or data
+	Order  string `json:"order,omitempty"` // corpus: a file of the member that names its shards in order, one per line
+	Seed   *int64 `json:"seed,omitempty"`  // corpus: the samples of epoch e are permuted by seed + e (see above)
+}
+
+// ExperimentRequest makes a capture a capsule.
+type ExperimentRequest struct {
+	Roles  []ExperimentRole `json:"roles,omitempty"`  // absent: those of the series' newest capsule
+	Parent string           `json:"parent,omitempty"` // SERIES@N, a capsule this one needs: kept as long as this one is
+}
+
+// ExperimentRecord is experiment.json.
+type ExperimentRecord struct {
+	Format     string           `json:"format"`
+	Version    int              `json:"version"`
+	Series     string           `json:"series"`
+	Generation uint64           `json:"generation"`
+	Parent     string           `json:"parent,omitempty"`
+	Roles      []ExperimentRole `json:"roles"`
+	Parts      []ExperimentPart `json:"parts"`
+}
+
+// ExperimentPart is a member with its identities.
+type ExperimentPart struct {
+	Member     string `json:"member"`
+	Role       string `json:"role"`
+	Tree       string `json:"tree"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Files      int64  `json:"files"`
+	Bytes      int64  `json:"bytes"`
+	Physical   string `json:"physical"` // SHA-256 of experiment/MEMBER.files
+	Logical    string `json:"logical"`  // SHA-256 of what the role means (see expLogical)
+
+	Checkpoint *ExpCheckpoint `json:"checkpoint,omitempty"`
+	Corpus     *ExpCorpus     `json:"corpus,omitempty"`
+	Arrays     []ExpArray     `json:"arrays,omitempty"`
+}
+
+// ExpCheckpoint is what a checkpoint's files declare, and the digests of its tensors.
+type ExpCheckpoint struct {
+	Formats map[string]int `json:"formats"`
+	Files   []ExpLayout    `json:"layout"` // which file has parts of how many tensors: the topology
+	Tensors []ExpTensor    `json:"tensors"`
+}
+
+type ExpLayout struct {
+	File  string `json:"file"`
+	Parts int    `json:"parts"`
+}
+
+type ExpTensor struct {
+	Name   string  `json:"name"`
+	Dir    string  `json:"dir,omitempty"`
+	Format string  `json:"format"`
+	DType  string  `json:"dtype"`
+	Shape  []int64 `json:"shape"`
+	Parts  int     `json:"parts"`
+	Bytes  int64   `json:"bytes"`
+	SHA256 string  `json:"sha256"` // of its bytes in row-major order
+}
+
+// ExpCorpus is a corpus' membership and order.
+type ExpCorpus struct {
+	Shards     int    `json:"shards"`
+	Samples    int64  `json:"samples"`
+	Bytes      int64  `json:"bytes"`
+	Membership string `json:"membership"` // SHA-256 of experiment/MEMBER.samples, the samples in the order of shards
+	Sequence   string `json:"sequence"`   // SHA-256 of the same lines in the order of epoch 0
+	Seed       *int64 `json:"seed,omitempty"`
+	Order      string `json:"order,omitempty"`
+}
+
+// ExpArray is one array of a Zarr hierarchy: its metadata and its chunks as encoded.
+type ExpArray struct {
+	Path       string   `json:"path"`
+	Format     string   `json:"format"` // zarr3 or zarr2
+	DType      string   `json:"dtype"`
+	Shape      []int64  `json:"shape"`
+	Chunks     []int64  `json:"chunks"`
+	Codecs     []string `json:"codecs,omitempty"`
+	Metadata   string   `json:"metadata"` // SHA-256 of zarr.json or .zarray
+	ChunkFiles int      `json:"chunk_files"`
+	ChunkBytes int64    `json:"chunk_bytes"`
+	Encoded    string   `json:"encoded"` // SHA-256 of the chunks' lines of MEMBER.files
+}
+
+func expErr(format string, a ...any) error {
+	return fmt.Errorf("%w: experiment: "+format, append([]any{errVolumeArgument}, a...)...)
+}
+
+var expRoles = map[string]bool{"checkpoint": true, "corpus": true, "array": true, "data": true}
+
+// expCheckRoles checks roles against the members of a capture.
+func expCheckRoles(roles []ExperimentRole, ms []CaptureMember) error {
+	if len(roles) == 0 {
+		return expErr("a capsule needs a role for at least one member")
+	}
+	seen := map[string]bool{}
+	for _, r := range roles {
+		i := slices.IndexFunc(ms, func(m CaptureMember) bool { return m.Name == r.Member })
+		switch {
+		case i < 0:
+			return expErr("no member %q", r.Member)
+		case ms[i].Kind != "tree":
+			return expErr("member %s is a %s; roles are for trees (compose objects into one first)", r.Member, ms[i].Kind)
+		case !expRoles[r.Role]:
+			return expErr("member %s: role %q is none of checkpoint, corpus, array and data", r.Member, r.Role)
+		case seen[r.Member]:
+			return expErr("member %s has two roles", r.Member)
+		case r.Role != "corpus" && (r.Order != "" || r.Seed != nil):
+			return expErr("member %s: an order and a seed are for a corpus", r.Member)
+		case r.Order != "" && (!fs.ValidPath(r.Order) || r.Order == "."):
+			return expErr("member %s: bad path of an order, %q", r.Member, r.Order)
+		}
+		seen[r.Member] = true
+	}
+	return nil
+}
+
+// ---- identities --------------------------------------------------------------
+
+// expFile is a line of MEMBER.files.
+type expFile struct {
+	path string
+	size int64
+	sum  [32]byte
+}
+
+func (f *expFile) line() string { return fmt.Sprintf("%q\t%d\t%x\n", f.path, f.size, f.sum) }
+
+// expSample is a line of MEMBER.samples: a byte range of a shard.
+type expSample struct {
+	shard    string
+	key      string
+	off, len int64
+	sum      [32]byte
+}
+
+func (x *expSample) line() string {
+	return fmt.Sprintf("%q\t%q\t%d\t%d\t%x\n", x.shard, x.key, x.off, x.len, x.sum)
+}
+
+// expDerived is a part with the files that go into the series beside the record.
+type expDerived struct {
+	part    ExperimentPart
+	files   []byte // MEMBER.files
+	samples []byte // MEMBER.samples
+}
+
+// expSum reads n bytes at off and returns their digest.
+func expSum(r io.ReaderAt, off, n int64) (sum [32]byte, err error) {
+	h := sha256.New()
+	if _, err = io.Copy(h, io.NewSectionReader(r, off, n)); err == nil {
+		copy(sum[:], h.Sum(nil))
+	}
+	return sum, err
+}
+
+// expDerive finds the identities of a member's files for its role. ck opens them as a checkpoint group.
+func expDerive(files *ckFiles, role ExperimentRole, ck func() (*CheckpointReader, error)) (*expDerived, error) {
+	if len(files.names) > expMaxFiles {
+		return nil, expErr("member %s has more than %d files", role.Member, expMaxFiles)
+	}
+	d := &expDerived{part: ExperimentPart{Member: role.Member, Role: role.Role}}
+	list := make([]expFile, len(files.names))
+	var b bytes.Buffer
+	for i, name := range files.names {
+		f, err := files.open(name)
+		if err != nil {
+			return nil, err
+		}
+		list[i] = expFile{path: name, size: files.size[name]}
+		list[i].sum, err = expSum(f, 0, list[i].size)
+		if err = errors.Join(err, f.Close()); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		b.WriteString(list[i].line())
+		d.part.Files, d.part.Bytes = d.part.Files+1, d.part.Bytes+list[i].size
+	}
+	d.files = b.Bytes()
+	d.part.Physical = fmt.Sprintf("%x", sha256.Sum256(d.files))
+	var err error
+	switch role.Role {
+	case "checkpoint":
+		d.part.Checkpoint, err = expCheckpoint(ck)
+	case "corpus":
+		d.part.Corpus, d.samples, err = expCorpusOf(files, role)
+	case "array":
+		d.part.Arrays, err = expArrays(files, list)
+		if err == nil && len(d.part.Arrays) == 0 {
+			err = expErr("member %s has no Zarr array (zarr.json or .zarray)", role.Member)
+		}
+	}
+	if err != nil {
+		return nil, fmt.Errorf("member %s: %w", role.Member, err)
+	}
+	d.part.Logical = expLogical(&d.part)
+	return d, nil
+}
+
+// expLogical is the digest of what a part means: of tensors, of the sequence, or of arrays; of data its files.
+func expLogical(p *ExperimentPart) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\n", p.Role)
+	switch {
+	case p.Checkpoint != nil:
+		for _, t := range p.Checkpoint.Tensors {
+			fmt.Fprintf(h, "%q\t%q\t%s\t%v\t%s\n", t.Dir, t.Name, t.DType, t.Shape, t.SHA256)
+		}
+	case p.Corpus != nil:
+		fmt.Fprintf(h, "%s\t%s\n", p.Corpus.Membership, p.Corpus.Sequence)
+	case p.Role == "array":
+		for _, a := range p.Arrays {
+			fmt.Fprintf(h, "%q\t%s\t%s\t%v\t%v\t%q\t%s\t%s\n", a.Path, a.Format, a.DType, a.Shape, a.Chunks, a.Codecs, a.Metadata, a.Encoded)
+		}
+	default:
+		fmt.Fprintf(h, "%s\n", p.Physical)
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+// expCheckpoint lists the tensors of a complete group with the digests of their bytes, assembled from its parts.
+func expCheckpoint(open func() (*CheckpointReader, error)) (*ExpCheckpoint, error) {
+	c, err := open()
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	st := c.Status()
+	if !st.Complete {
+		return nil, fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(st.Problems, "; "))
+	}
+	x := &ExpCheckpoint{Formats: st.Formats}
+	per := map[string]int{}
+	for _, p := range c.l.parts {
+		per[p.file]++
+	}
+	for _, f := range slices.Sorted(maps.Keys(per)) {
+		x.Files = append(x.Files, ExpLayout{f, per[f]})
+	}
+	for _, t := range c.Tensors() {
+		if t.Shape == nil {
+			return nil, fmt.Errorf("checkpoint: %s: its %d parts do not say how they fit; it has no single value to name", path.Join(t.Dir, t.Name), t.Parts)
+		}
+		h := sha256.New()
+		n := &countWriter{w: h}
+		if err := c.Write(n, &t, nil, nil); err != nil {
+			return nil, err
+		}
+		x.Tensors = append(x.Tensors, ExpTensor{Name: t.Name, Dir: t.Dir, Format: t.Format, DType: t.DType, Shape: t.Shape, Parts: t.Parts, Bytes: n.n, SHA256: fmt.Sprintf("%x", h.Sum(nil))})
+	}
+	if len(x.Tensors) == 0 {
+		return nil, errors.New("checkpoint: no tensors")
+	}
+	return x, nil
+}
+
+type countWriter struct {
+	w io.Writer
+	n int64
+}
+
+func (c *countWriter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// ckFilesReader is a group of files read as a checkpoint, on the host or in a generation.
+func ckFilesReader(files *ckFiles) (*CheckpointReader, error) {
+	l, err := ckScan(files)
+	if err != nil {
+		return nil, err
+	}
+	return &CheckpointReader{l: l, groups: ckGroups(l.parts), files: files}, nil
+}
+
+// expShards are a corpus' shards in their order.
+func expShards(files *ckFiles, role ExperimentRole) ([]string, error) {
+	if role.Order == "" {
+		return slices.DeleteFunc(slices.Clone(files.names), func(n string) bool { return strings.HasPrefix(path.Base(n), ".") }), nil
+	}
+	n, ok := files.size[role.Order]
+	if !ok {
+		return nil, expErr("corpus %s: no file %s", role.Member, role.Order)
+	}
+	if n > 64<<20 {
+		return nil, expErr("corpus %s: %s is larger than 64 MiB", role.Member, role.Order)
+	}
+	f, err := files.open(role.Order)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b := make([]byte, n)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	var out []string
+	seen := map[string]bool{}
+	for line := range strings.Lines(string(b)) {
+		if line = strings.TrimSpace(line); line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if _, ok := files.size[line]; !ok || seen[line] || line == role.Order {
+			return nil, expErr("corpus %s: %s names %q, which is no file of it, or twice", role.Member, role.Order, line)
+		}
+		seen[line] = true
+		out = append(out, line)
+	}
+	return out, nil
+}
+
+// expCorpusOf finds the samples of a corpus.
+func expCorpusOf(files *ckFiles, role ExperimentRole) (*ExpCorpus, []byte, error) {
+	shards, err := expShards(files, role)
+	if err != nil {
+		return nil, nil, err
+	}
+	c := &ExpCorpus{Shards: len(shards), Seed: role.Seed, Order: role.Order}
+	var all []expSample
+	for _, name := range shards {
+		f, err := files.open(name)
+		if err != nil {
+			return nil, nil, err
+		}
+		l, err := expShardSamples(name, f, files.size[name])
+		if err = errors.Join(err, f.Close()); err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", name, err)
+		}
+		if all = append(all, l...); len(all) > expMaxSamples {
+			return nil, nil, expErr("corpus %s has more than %d samples", role.Member, expMaxSamples)
+		}
+	}
+	if len(all) == 0 {
+		return nil, nil, expErr("corpus %s has no samples", role.Member)
+	}
+	var b bytes.Buffer
+	for i := range all {
+		b.WriteString(all[i].line())
+		c.Bytes += all[i].len
+	}
+	c.Samples, c.Membership = int64(len(all)), fmt.Sprintf("%x", sha256.Sum256(b.Bytes()))
+	h := sha256.New()
+	for _, i := range expOrder(int64(len(all)), role.Seed, 0) {
+		io.WriteString(h, all[i].line())
+	}
+	c.Sequence = fmt.Sprintf("%x", h.Sum(nil))
+	return c, b.Bytes(), nil
+}
+
+// expOrder is the order of n samples in an epoch: positions in the membership.
+func expOrder(n int64, seed *int64, epoch uint64) []int64 {
+	p := make([]int64, n)
+	for i := range p {
+		p[i] = int64(i)
+	}
+	if seed == nil {
+		return p
+	}
+	x := uint64(*seed) + epoch*expGolden
+	next := func() uint64 { // SplitMix64
+		x += expGolden
+		z := x
+		z = (z ^ z>>30) * 0xBF58476D1CE4E5B9
+		z = (z ^ z>>27) * 0x94D049BB133111EB
+		return z ^ z>>31
+	}
+	for i := n - 1; i > 0; i-- {
+		j := int64(next() % uint64(i+1))
+		p[i], p[j] = p[j], p[i]
+	}
+	return p
+}
+
+// expShardSamples cuts one shard into samples.
+func expShardSamples(name string, r io.ReaderAt, size int64) ([]expSample, error) {
+	switch {
+	case strings.HasSuffix(name, ".tar"):
+		return expTarSamples(name, r, size)
+	case strings.HasSuffix(name, ".jsonl") || strings.HasSuffix(name, ".ndjson"):
+		return expLineSamples(name, r, size)
+	}
+	sum, err := expSum(r, 0, size)
+	return []expSample{{shard: name, off: 0, len: size, sum: sum}}, err
+}
+
+// expLineSamples makes every line that is not empty a sample, with its newline.
+func expLineSamples(name string, r io.ReaderAt, size int64) (out []expSample, err error) {
+	br := bufio.NewReaderSize(io.NewSectionReader(r, 0, size), 1<<20)
+	at := int64(0)
+	for i := 0; at < size; i++ {
+		line, err := br.ReadSlice('\n')
+		for err == bufio.ErrBufferFull { // longer than the buffer: hash it as it comes
+			h := sha256.New()
+			h.Write(line)
+			n := int64(len(line))
+			for err == bufio.ErrBufferFull {
+				line, err = br.ReadSlice('\n')
+				h.Write(line)
+				n += int64(len(line))
+			}
+			if err != nil && err != io.EOF {
+				return nil, err
+			}
+			x := expSample{shard: name, key: fmt.Sprint(i), off: at, len: n}
+			copy(x.sum[:], h.Sum(nil))
+			out, at, line = append(out, x), at+n, nil
+		}
+		if err != nil && err != io.EOF {
+			return nil, err
+		}
+		if len(line) == 0 {
+			break
+		}
+		if len(bytes.TrimSpace(line)) > 0 {
+			out = append(out, expSample{shard: name, key: fmt.Sprint(i), off: at, len: int64(len(line)), sum: sha256.Sum256(line)})
+		}
+		at += int64(len(line))
+	}
+	return out, nil
+}
+
+// offsetReader counts what was read.
+type offsetReader struct {
+	r  io.Reader
+	at int64
+}
+
+func (o *offsetReader) Read(p []byte) (int, error) {
+	n, err := o.r.Read(p)
+	o.at += int64(n)
+	return n, err
+}
+
+// expTarSamples groups the members of a tar as WebDataset does: the key of a member is its name up to the first dot of
+// its last element, and members with one key one after the other are one sample. A sample is the bytes of their headers,
+// contents and padding, so a reader of its range gets a tar of it.
+func expTarSamples(name string, r io.ReaderAt, size int64) (out []expSample, err error) {
+	o := &offsetReader{r: io.NewSectionReader(r, 0, size)}
+	tr := tar.NewReader(o)
+	var cur *expSample
+	flush := func() error {
+		if cur == nil {
+			return nil
+		}
+		var err error
+		cur.sum, err = expSum(r, cur.off, cur.len)
+		out, cur = append(out, *cur), nil
+		return err
+	}
+	for {
+		at := (o.at + 511) / 512 * 512 // the reader reads a member's content, and skips its padding with the next header
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		} else if err != nil {
+			return nil, fmt.Errorf("not a tar: %w", err)
+		}
+		if _, err := io.Copy(io.Discard, tr); err != nil {
+			return nil, err
+		}
+		if h.Typeflag != tar.TypeReg {
+			continue
+		}
+		dir, base := path.Split(h.Name)
+		key, _, _ := strings.Cut(base, ".")
+		if key = dir + key; cur == nil || cur.key != key {
+			if err := flush(); err != nil {
+				return nil, err
+			}
+			cur = &expSample{shard: name, key: key, off: at}
+		}
+		cur.len = min(size, (o.at+511)/512*512) - cur.off
+	}
+	return out, flush()
+}
+
+// expArrays finds the arrays of Zarr hierarchies in a member: metadata from zarr.json (v3) or .zarray (v2), chunks as
+// the files below the array that are no metadata.
+func expArrays(files *ckFiles, list []expFile) (out []ExpArray, err error) {
+	meta := map[string]bool{"zarr.json": true, ".zarray": true, ".zgroup": true, ".zattrs": true, ".zmetadata": true}
+	type found struct {
+		a   ExpArray
+		dir string
+	}
+	var arrays []found
+	sums := map[string]*expFile{}
+	for i := range list {
+		sums[list[i].path] = &list[i]
+	}
+	for _, name := range files.names {
+		base := path.Base(name)
+		if base != "zarr.json" && base != ".zarray" || files.size[name] > 16<<20 {
+			continue
+		}
+		f, err := files.open(name)
+		if err != nil {
+			return nil, err
+		}
+		b := make([]byte, files.size[name])
+		_, err = f.ReadAt(b, 0)
+		f.Close()
+		if err != nil && err != io.EOF {
+			return nil, err
+		}
+		var m struct {
+			Node      string          `json:"node_type"`
+			Shape     []int64         `json:"shape"`
+			DataType  json.RawMessage `json:"data_type"`
+			DType     json.RawMessage `json:"dtype"`
+			Chunks    []int64         `json:"chunks"`
+			ChunkGrid struct {
+				Configuration struct {
+					Shape []int64 `json:"chunk_shape"`
+				} `json:"configuration"`
+			} `json:"chunk_grid"`
+			Codecs []struct {
+				Name string `json:"name"`
+			} `json:"codecs"`
+			Compressor *struct {
+				ID string `json:"id"`
+			} `json:"compressor"`
+		}
+		if err := json.Unmarshal(b, &m); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		a := ExpArray{Path: path.Dir(name), Shape: m.Shape, Metadata: fmt.Sprintf("%x", sums[name].sum)}
+		if base == "zarr.json" {
+			if m.Node != "array" {
+				continue
+			}
+			a.Format, a.DType, a.Chunks = "zarr3", strings.Trim(string(m.DataType), `"`), m.ChunkGrid.Configuration.Shape
+			for _, c := range m.Codecs {
+				a.Codecs = append(a.Codecs, c.Name)
+			}
+		} else {
+			a.Format, a.DType, a.Chunks = "zarr2", strings.Trim(string(m.DType), `"`), m.Chunks
+			if m.Compressor != nil {
+				a.Codecs = []string{m.Compressor.ID}
+			}
+		}
+		if a.Shape == nil {
+			a.Shape = []int64{}
+		}
+		arrays = append(arrays, found{a, a.Path})
+	}
+	for _, x := range arrays {
+		h := sha256.New()
+		prefix := x.dir + "/"
+		if x.dir == "." {
+			prefix = ""
+		}
+		for _, name := range files.names {
+			rest, ok := strings.CutPrefix(name, prefix)
+			if !ok || meta[path.Base(name)] {
+				continue
+			}
+			// a chunk of a nested array is that array's
+			if slices.ContainsFunc(arrays, func(y found) bool {
+				return y.dir != x.dir && strings.HasPrefix(name, y.dir+"/") && len(y.dir) > len(x.dir)
+			}) {
+				continue
+			}
+			f := sums[name]
+			fmt.Fprintf(h, "%q\t%d\t%x\n", rest, f.size, f.sum)
+			x.a.ChunkFiles++
+			x.a.ChunkBytes += f.size
+		}
+		x.a.Encoded = fmt.Sprintf("%x", h.Sum(nil))
+		out = append(out, x.a)
+	}
+	return out, nil
+}
+
+// ---- the record ----------------------------------------------------------------
+
+// expWrite derives the parts of a capture that is being taken and writes them into the series, beside capture.json.
+// The members are held by the capture's readers.
+func (s *Store) expWrite(t *FileTree, rec *CaptureRecord, req *ExperimentRequest) (*ExperimentRecord, error) {
+	if err := expCheckRoles(req.Roles, rec.Members); err != nil {
+		return nil, err
+	}
+	if req.Parent != "" {
+		ps, pg, err := captureArg(req.Parent)
+		if err == nil && pg == 0 {
+			err = expErr("parent %q: name it as SERIES@N", req.Parent)
+		}
+		if err == nil && ps == rec.Series && pg >= rec.Generation {
+			err = expErr("parent %q is not before this capsule", req.Parent)
+		}
+		if err == nil {
+			_, err = s.ExperimentAt(ps, pg)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("parent %s: %w", req.Parent, err)
+		}
+	}
+	x := &ExperimentRecord{Format: experimentFormat, Version: experimentVersion, Series: rec.Series, Generation: rec.Generation, Parent: req.Parent, Roles: req.Roles}
+	if err := t.RemoveAll(experimentDir); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	if err := t.MkdirAll(experimentDir, 0o755); err != nil {
+		return nil, err
+	}
+	for _, role := range req.Roles {
+		m := &rec.Members[slices.IndexFunc(rec.Members, func(m CaptureMember) bool { return m.Name == role.Member })]
+		rd, err := s.FileTreeOpenReader(m.ID, m.Generation)
+		if err != nil {
+			return nil, err
+		}
+		files, _, err := ckTreeFiles(rd)
+		var d *expDerived
+		if err == nil {
+			d, err = expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+		}
+		rd.Close()
+		if err != nil {
+			return nil, err
+		}
+		d.part.Tree, d.part.Generation, d.part.Commitment = m.ID, m.Generation, m.Commitment
+		x.Parts = append(x.Parts, d.part)
+		for _, f := range []struct {
+			ext string
+			b   []byte
+		}{{".files", d.files}, {".samples", d.samples}} {
+			if f.b == nil {
+				continue
+			}
+			if err := expPut(t, path.Join(experimentDir, role.Member+f.ext), f.b); err != nil {
+				return nil, err
+			}
+		}
+	}
+	b, err := json.MarshalIndent(x, "", " ")
+	if err == nil && len(b) > captureMax {
+		err = expErr("the record is larger than %d bytes", captureMax)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return x, expPut(t, experimentFile, append(b, '\n'))
+}
+
+func expPut(t *FileTree, name string, b []byte) error {
+	f, err := t.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteAt(b, 0)
+	return errors.Join(err, f.Close())
+}
+
+// expRecordOf reads experiment.json of an open generation of a series; nil if it has none or one of another capture.
+func expRecordOf(rd *FileTreeReader, c *CaptureRecord) (*ExperimentRecord, error) {
+	f, err := rd.Open(experimentFile)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if f.Info.Size > captureMax {
+		return nil, errors.New("experiment: the record is too large")
+	}
+	b := make([]byte, f.Info.Size)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	x := &ExperimentRecord{}
+	if err := json.Unmarshal(b, x); err != nil || x.Format != experimentFormat {
+		return nil, errors.New("experiment: experiment.json is damaged")
+	}
+	if x.Version != experimentVersion {
+		return nil, fmt.Errorf("experiment: record version %d is not supported (this build reads %d)", x.Version, experimentVersion)
+	}
+	if x.Series != c.Series || x.Generation != c.Generation {
+		return nil, nil // left by a build that took a capture without knowing it
+	}
+	for i := range x.Parts {
+		p := &x.Parts[i]
+		if !slices.ContainsFunc(c.Members, func(m CaptureMember) bool {
+			return m.Name == p.Member && m.Kind == "tree" && m.ID == p.Tree && m.Generation == p.Generation && m.Commitment == p.Commitment
+		}) {
+			return nil, fmt.Errorf("experiment: part %s does not match the capture", p.Member)
+		}
+	}
+	return x, nil
+}
+
+// ExperimentResult is a capsule with what the store says about it.
+type ExperimentResult struct {
+	ExperimentRecord
+	Capture   *CaptureResult  `json:"capture"`
+	Available []ExpAvailable  `json:"available,omitempty"`
+	Holds     []string        `json:"held_by,omitempty"` // capsules that name this one as their parent
+	Problem   string          `json:"problem,omitempty"`
+	Diff      *ExperimentDiff `json:"diff,omitempty"`
+}
+
+// ExpAvailable says of a part what is there: the record and the files' list in the series; the root and the metadata
+// of its role; with verify its data, read and compared.
+type ExpAvailable struct {
+	Member   string `json:"member"`
+	Role     string `json:"role"`
+	Record   string `json:"record"`   // present, or missing
+	Root     string `json:"root"`     // present, missing, or another commitment
+	Metadata string `json:"metadata"` // present, missing, damaged, unsupported
+	Data     string `json:"data"`     // verified, unverified, missing, damaged, differs
+	Problem  string `json:"problem,omitempty"`
+	Ready    bool   `json:"ready"` // usable as recorded
+}
+
+// ExperimentAt reads a capsule (gen 0: the newest generation of the series).
+func (s *Store) ExperimentAt(series string, gen uint64) (*ExperimentResult, error) {
+	rd, err := s.FileTreeOpenReader(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	c, err := captureRecordOf(rd)
+	if err != nil {
+		return nil, err
+	}
+	x, err := expRecordOf(rd, c)
+	if err == nil && x == nil {
+		err = expErr("capture %s is no capsule", volKey(series, c.Generation))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &ExperimentResult{ExperimentRecord: *x, Capture: &CaptureResult{CaptureRecord: *c, Commitment: hex.EncodeToString(rd.root.commit[:])}}, nil
+}
+
+// expList reads experiment/NAME.EXT of a capsule's series.
+func (s *Store) expList(x *ExperimentRecord, member, ext string) ([]byte, error) {
+	rd, err := s.FileTreeOpenReader(x.Series, x.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	f, err := rd.Open(path.Join(experimentDir, member+ext))
+	if err != nil {
+		return nil, err
+	}
+	b := make([]byte, f.Info.Size)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	return b, nil
+}
+
+// ExperimentShow reports what is there of a capsule; with verify it reads every byte of its parts and derives both
+// identities again.
+func (s *Store) ExperimentShow(series string, gen uint64, verify bool) (*ExperimentResult, error) {
+	x, err := s.ExperimentAt(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	if x.Holds, err = s.expHolders(volKey(x.Series, x.Generation)); err != nil {
+		return nil, err
+	}
+	for _, p := range x.Parts {
+		a := ExpAvailable{Member: p.Member, Role: p.Role, Record: "present", Root: "present", Metadata: "present", Data: "unverified"}
+		want, err := s.expList(&x.ExperimentRecord, p.Member, ".files")
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(want)) != p.Physical {
+			a.Record, a.Problem = "missing", fmt.Sprint(cmp.Or(err, errors.New("the list of files is not the recorded one")))
+		}
+		m := CaptureMember{Kind: "tree", ID: p.Tree, Generation: p.Generation, Commitment: p.Commitment}
+		if err := s.captureHas(&m); err != nil {
+			a.Root, a.Metadata, a.Data, a.Problem = "missing", "missing", "missing", err.Error()
+			x.Available = append(x.Available, a)
+			continue
+		}
+		if a.Problem == "" {
+			a.Metadata, a.Data, a.Problem = s.expCheckPart(&x.ExperimentRecord, &p, verify)
+		}
+		a.Ready = a.Record == "present" && a.Root == "present" && a.Metadata == "present" && a.Data != "missing" && a.Data != "damaged" && a.Data != "differs"
+		x.Available = append(x.Available, a)
+	}
+	return x, nil
+}
+
+// expCheckPart looks at the metadata of a part's role, and with verify derives it all again.
+func (s *Store) expCheckPart(x *ExperimentRecord, p *ExperimentPart, verify bool) (meta, data, problem string) {
+	rd, err := s.FileTreeOpenReader(p.Tree, p.Generation)
+	if err != nil {
+		return "missing", "missing", err.Error()
+	}
+	defer rd.Close()
+	files, _, err := ckTreeFiles(rd)
+	if err != nil {
+		return "damaged", "damaged", err.Error()
+	}
+	role := x.role(p.Member)
+	if !verify {
+		switch p.Role {
+		case "checkpoint":
+			c, err := ckFilesReader(files)
+			if err != nil {
+				return "damaged", "unverified", err.Error()
+			}
+			if st := c.Status(); !st.Complete {
+				return "damaged", "unverified", strings.Join(st.Problems, "; ")
+			}
+		case "corpus":
+			if _, err := expShards(files, role); err != nil {
+				return "damaged", "unverified", err.Error()
+			}
+		}
+		return "present", "unverified", ""
+	}
+	d, err := expDerive(files, role, func() (*CheckpointReader, error) { return ckFilesReader(files) })
+	if err != nil {
+		return "damaged", "damaged", err.Error()
+	}
+	return expCompare(p, &d.part)
+}
+
+func (x *ExperimentRecord) role(member string) ExperimentRole {
+	if i := slices.IndexFunc(x.Roles, func(r ExperimentRole) bool { return r.Member == member }); i >= 0 {
+		return x.Roles[i]
+	}
+	return ExperimentRole{Member: member, Role: "data"}
+}
+
+// expCompare compares what was derived again with the record.
+func expCompare(want, got *ExperimentPart) (meta, data, problem string) {
+	switch {
+	case got.Physical != want.Physical && got.Logical == want.Logical:
+		return "present", "differs", "the files differ, what they mean is the same (another layout or encoding)"
+	case got.Physical != want.Physical:
+		return "present", "differs", "the files differ from the recorded ones"
+	case got.Logical != want.Logical:
+		return "damaged", "differs", "the files are the recorded ones, but they no longer mean the same: a reader of another build?"
+	}
+	return "present", "verified", ""
+}
+
+// ---- what is kept ------------------------------------------------------------------
+
+// expHolders returns the capsules that hold key: as a member, or as their parent.
+func (s *Store) expHolders(key string) (out []string, err error) {
+	if _, _, err := s.capturedRoots(); err != nil {
+		return nil, err
+	}
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	for holder, l := range s.vols.expHeld {
+		if slices.Contains(l, key) {
+			out = append(out, expShown(holder))
+		}
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+// expRemove removes generations unless a capsule holds them; except says which holders do not count (a series that
+// goes as a whole, or the capsule that a prune removes).
+func (s *Store) expRemove(k *rootKind, id string, gens []uint64, all bool, except func(holder string) bool) error {
+	again := errors.New("published since")
+	for {
+		if _, _, err := s.capturedRoots(); err != nil {
+			return err
+		}
+		s.vols.mu.Lock()
+		at := s.vols.published
+		var held error
+		for holder, l := range s.vols.expHeld {
+			if except != nil && except(holder) {
+				continue
+			}
+			for _, g := range gens {
+				if slices.Contains(l, volKey(id, g)) {
+					held = fmt.Errorf("%w: %s is kept by experiment %s; delete or prune that first", errVolumeBusy, volKeyOf(id, g), expShown(holder))
+				}
+			}
+		}
+		s.vols.mu.Unlock()
+		if held != nil {
+			return held
+		}
+		err := s.removeRootsIf(k, id, gens, all, func() error {
+			if s.vols.published != at {
+				return again
+			}
+			return nil
+		})
+		if err != again {
+			return err
+		}
+	}
+}
+
+// expParentKey is the key of the capsule a capsule names as its parent, or "".
+func expParentKey(x *ExperimentRecord) string {
+	if x == nil || x.Parent == "" {
+		return ""
+	}
+	if ps, pg, err := captureArg(x.Parent); err == nil {
+		return volKey(ps, pg)
+	}
+	return ""
+}
+
+// ---- comparing two capsules ------------------------------------------------------
+
+// ExperimentDiff says per member what changed between two capsules.
+type ExperimentDiff struct {
+	From    string          `json:"from"`
+	To      string          `json:"to"`
+	Members []ExpMemberDiff `json:"members"`
+}
+
+type ExpMemberDiff struct {
+	Member   string `json:"member"`
+	Role     string `json:"role"`
+	Status   string `json:"status"` // same, layout (files differ, meaning not), changed, added, removed
+	Physical bool   `json:"files_same"`
+	Logical  bool   `json:"meaning_same"`
+	// Of a checkpoint: tensors that came, went or got other values; of a corpus: samples.
+	Added    int  `json:"added,omitempty"`
+	Removed  int  `json:"removed,omitempty"`
+	Changed  int  `json:"changed,omitempty"`
+	Kept     int  `json:"kept,omitempty"`
+	Sequence bool `json:"sequence_same,omitempty"`
+}
+
+// ExperimentCompare compares capsule a with b.
+func (s *Store) ExperimentCompare(a, b *ExperimentRecord) (*ExperimentDiff, error) {
+	return expCompareWith(a, b, s.expList)
+}
+
+// expCompareWith compares capsule a with b; lists reads experiment/MEMBER.EXT of a capsule.
+func expCompareWith(a, b *ExperimentRecord, lists func(x *ExperimentRecord, member, ext string) ([]byte, error)) (*ExperimentDiff, error) {
+	d := &ExperimentDiff{From: volKey(a.Series, a.Generation), To: volKey(b.Series, b.Generation), Members: []ExpMemberDiff{}}
+	for _, p := range a.Parts {
+		i := slices.IndexFunc(b.Parts, func(q ExperimentPart) bool { return q.Member == p.Member })
+		if i < 0 {
+			d.Members = append(d.Members, ExpMemberDiff{Member: p.Member, Role: p.Role, Status: "removed"})
+			continue
+		}
+		q := &b.Parts[i]
+		m := ExpMemberDiff{Member: p.Member, Role: q.Role, Physical: p.Physical == q.Physical, Logical: p.Logical == q.Logical}
+		switch {
+		case m.Physical && m.Logical:
+			m.Status = "same"
+		case m.Logical:
+			m.Status = "layout"
+		default:
+			m.Status = "changed"
+		}
+		switch {
+		case p.Checkpoint != nil && q.Checkpoint != nil:
+			was := map[string]string{}
+			for _, t := range p.Checkpoint.Tensors {
+				was[t.Dir+"\x00"+t.Name] = t.SHA256
+			}
+			for _, t := range q.Checkpoint.Tensors {
+				switch v, ok := was[t.Dir+"\x00"+t.Name]; {
+				case !ok:
+					m.Added++
+				case v != t.SHA256:
+					m.Changed++
+				default:
+					m.Kept++
+				}
+				delete(was, t.Dir+"\x00"+t.Name)
+			}
+			m.Removed = len(was)
+		case p.Corpus != nil && q.Corpus != nil:
+			la, err := lists(a, p.Member, ".samples")
+			if err != nil {
+				return nil, err
+			}
+			lb, err := lists(b, q.Member, ".samples")
+			if err != nil {
+				return nil, err
+			}
+			was := map[string]int{}
+			for l := range strings.Lines(string(la)) {
+				was[expSampleIdentity(l)]++
+			}
+			for l := range strings.Lines(string(lb)) {
+				if k := expSampleIdentity(l); was[k] > 0 {
+					was[k]--
+					m.Kept++
+				} else {
+					m.Added++
+				}
+			}
+			for _, n := range was {
+				m.Removed += n
+			}
+			m.Sequence = p.Corpus.Sequence == q.Corpus.Sequence
+		}
+		d.Members = append(d.Members, m)
+	}
+	for _, q := range b.Parts {
+		if !slices.ContainsFunc(a.Parts, func(p ExperimentPart) bool { return p.Member == q.Member }) {
+			d.Members = append(d.Members, ExpMemberDiff{Member: q.Member, Role: q.Role, Status: "added"})
+		}
+	}
+	return d, nil
+}
+
+// expSampleIdentity is a sample by its content: a sample that moved to another shard or place is the same.
+func expSampleIdentity(line string) string {
+	f := strings.Split(strings.TrimSuffix(line, "\n"), "\t")
+	return f[len(f)-1]
+}
+
+// ---- samples, from a store or a server -----------------------------------------------
+
+// expParseSamples reads the lines of MEMBER.samples.
+func expParseSamples(b []byte) ([]expSample, error) {
+	var out []expSample
+	for l := range strings.Lines(string(b)) {
+		f := strings.Split(strings.TrimSuffix(l, "\n"), "\t")
+		if len(f) != 5 {
+			return nil, errors.New("experiment: a list of samples is damaged")
+		}
+		var x expSample
+		var err error
+		x.shard, err = strconv.Unquote(f[0])
+		if err == nil {
+			x.key, err = strconv.Unquote(f[1])
+		}
+		if err == nil {
+			x.off, err = strconv.ParseInt(f[2], 10, 64)
+		}
+		if err == nil {
+			x.len, err = strconv.ParseInt(f[3], 10, 64)
+		}
+		var sum []byte
+		if err == nil {
+			sum, err = hex.DecodeString(f[4])
+		}
+		if err != nil || len(sum) != 32 {
+			return nil, errors.New("experiment: a list of samples is damaged")
+		}
+		copy(x.sum[:], sum)
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// ExpSampleOut is a sample as `experiment samples -list` prints it.
+type ExpSampleOut struct {
+	Position int64  `json:"position"` // in the epoch
+	Index    int64  `json:"index"`    // in the membership
+	Shard    string `json:"shard"`
+	Key      string `json:"key"`
+	Offset   int64  `json:"offset"`
+	Length   int64  `json:"length"`
+	SHA256   string `json:"sha256"`
+}
+
+// expSelect picks positions [start, start+n) of an epoch (n < 0: to the end).
+func expSelect(samples []expSample, seed *int64, epoch uint64, start, n int64) []ExpSampleOut {
+	order := expOrder(int64(len(samples)), seed, epoch)
+	end := int64(len(order))
+	if n >= 0 {
+		end = min(end, start+n)
+	}
+	var out []ExpSampleOut
+	for i := start; i < end; i++ {
+		x := &samples[order[i]]
+		out = append(out, ExpSampleOut{i, order[i], x.shard, x.key, x.off, x.len, fmt.Sprintf("%x", x.sum)})
+	}
+	return out
+}
+
+// expRead reads samples through a function that gives ranges of the member, checks each and writes it to w.
+func expRead(sel []ExpSampleOut, read func(shard string, off, n int64) ([]byte, error), w io.Writer) error {
+	for _, x := range sel {
+		b, err := read(x.Shard, x.Offset, x.Length)
+		if err != nil {
+			return fmt.Errorf("sample %d: %w", x.Position, err)
+		}
+		if fmt.Sprintf("%x", sha256.Sum256(b)) != x.SHA256 {
+			return fmt.Errorf("sample %d (%s %s): %w", x.Position, x.Shard, x.Key, errChunkCorrupt)
+		}
+		if _, err := w.Write(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ---- restored files ------------------------------------------------------------------
+
+// ExpRecovered says what a restore of a capsule gave, part by part.
+type ExpRecovered struct {
+	Restored  *CaptureRestored `json:"restored"`
+	Parts     []ExpAvailable   `json:"parts"`
+	Recovered bool             `json:"recovered"` // all parts, both identities
+}
+
+// ExperimentRestore writes a capsule as files (a directory per member) and checks every part against both identities, read
+// back from the disk. Only a part whose files and meaning are the recorded ones counts.
+func (s *Store) ExperimentRestore(series string, gen uint64, out string, owners bool) (*ExpRecovered, error) {
+	x, err := s.ExperimentAt(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	res := &ExpRecovered{}
+	r, err := s.CaptureRestore(x.Series, x.Generation, out, nil, owners)
+	if err != nil {
+		return nil, err
+	}
+	res.Restored = &r
+	b, err := json.MarshalIndent(&x.ExperimentRecord, "", " ")
+	if err == nil {
+		err = writeFileDurable(out, filepath.Join(out, experimentFile), append(b, '\n'))
+	}
+	if err != nil {
+		return nil, err
+	}
+	res.Parts, res.Recovered = ExperimentCheckDir(&x.ExperimentRecord, out)
+	return res, nil
+}
+
+// ExperimentCheckDir checks restored files, a directory per member below dir, against a record.
+func ExperimentCheckDir(x *ExperimentRecord, dir string) (out []ExpAvailable, all bool) {
+	all = true
+	for i := range x.Parts {
+		p := &x.Parts[i]
+		a := ExpAvailable{Member: p.Member, Role: p.Role, Record: "present", Root: "files"}
+		files, err := ckHostFiles(filepath.Join(dir, p.Member))
+		var d *expDerived
+		if err == nil {
+			d, err = expDerive(files, x.role(p.Member), func() (*CheckpointReader, error) { return ckFilesReader(files) })
+		}
+		if err != nil {
+			a.Metadata, a.Data, a.Problem = "damaged", "missing", err.Error()
+		} else {
+			a.Metadata, a.Data, a.Problem = expCompare(p, &d.part)
+		}
+		a.Ready = a.Data == "verified"
+		all = all && a.Ready
+		out = append(out, a)
+	}
+	return out, all
+}
+
+// captureExpAt reads a series' generation as a capture, and as a capsule if it is one.
+func (s *Store) captureExpAt(series string, gen uint64) (*CaptureRecord, *ExperimentRecord, error) {
+	rd, err := s.FileTreeOpenReader(series, gen)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rd.Close()
+	c, err := captureRecordOf(rd)
+	if err != nil {
+		return nil, nil, err
+	}
+	x, err := expRecordOf(rd, c)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", volKey(series, gen), err)
+	}
+	return c, x, nil
+}
+
+// expParentsKept are the generations of old, captures of series about to be pruned, that a capsule names as its parent:
+// one that stays, or one of them that does.
+func (s *Store) expParentsKept(series string, old []*CaptureResult) (map[uint64]bool, error) {
+	if _, _, err := s.capturedRoots(); err != nil {
+		return nil, err
+	}
+	going := map[string]bool{}
+	for _, r := range old {
+		going[volKey(series, r.Generation)] = true
+	}
+	kept := map[uint64]bool{}
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	for changed := true; changed; {
+		changed = false
+		for holder, l := range s.vols.expHeld {
+			if going[holder] && !kept[expGenOf(holder)] {
+				continue
+			}
+			for _, k := range l {
+				if id, n := expKeyOf(k); id == series && going[k] && !kept[n] {
+					kept[n], changed = true, true
+				}
+			}
+		}
+	}
+	return kept, nil
+}
+
+func expGenOf(key string) uint64 {
+	_, n := expKeyOf(key)
+	return n
+}
+
+// expKeyOf splits a key of volKey; expShown writes it as ID@N.
+func expKeyOf(key string) (id string, gen uint64) {
+	id, g, _ := strings.Cut(key, "/")
+	gen, _ = strconv.ParseUint(g, 16, 64)
+	return id, gen
+}
+
+func expShown(key string) string { return volKeyOf(expKeyOf(key)) }
+
+// ---- the command -------------------------------------------------------------------
+
+const experimentUsage = `usage: zeros3 experiment COMMAND [flags] ...
+A capsule: the corpus, checkpoint and arrays of a run, captured at one instant (see zeros3 capture), with what each part means
+apart from its files, kept from retention and deletion as long as the capsule is there.
+  create -name NAME -role MEMBER=ROLE[,order=PATH][,seed=N]... [-parent SERIES@N] MEMBER=tree:UUID...   a new series; prints it
+         ROLE: checkpoint (a complete group, tensors by their row-major digests), corpus (samples of WebDataset tars, lines of JSON,
+         or files; in the order of the list PATH or of names; seed permutes each epoch), array (Zarr v2 or v3), data (files)
+  take [-parent SERIES@N] SERIES   the same members at a new instant, with the same roles
+  show [-verify] SERIES[@N]   the record, and of each part whether its record, metadata and data are there; -verify reads all
+  diff SERIES@N SERIES@M      per member: same, layout (files differ, meaning does not) or changed; tensors and samples
+  samples [-epoch E] [-start I] [-n K] [-list] [-out FILE] SERIES@N MEMBER   samples in the order of an epoch, checked
+  export -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]   as one archive (capture archive)
+  restore -out DIR [-owners] SERIES[@N]   as files, each part checked against both identities; exits 1 unless all are recovered
+  check DIR                   restored files against their experiment.json, without a store
+Prune and delete capsules with zeros3 capture prune|delete: a capsule that another names as its parent stays.
+Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives (show, diff, samples, restore).`
+
+// parseExpRole reads MEMBER=ROLE[,order=PATH][,seed=N].
+func parseExpRole(x string) (r ExperimentRole, err error) {
+	m, rest, ok := strings.Cut(x, "=")
+	opts := strings.Split(rest, ",")
+	r.Member, r.Role = m, opts[0]
+	for _, o := range opts[1:] {
+		k, v, _ := strings.Cut(o, "=")
+		switch k {
+		case "order":
+			r.Order = v
+		case "seed":
+			n, perr := strconv.ParseInt(v, 10, 64)
+			if perr != nil {
+				return r, fmt.Errorf("-role %q: seed is a number", x)
+			}
+			r.Seed = &n
+		default:
+			ok = false
+		}
+	}
+	if !ok || !expRoles[r.Role] {
+		return r, fmt.Errorf("-role %q: want MEMBER=checkpoint|corpus|array|data[,order=PATH][,seed=N]", x)
+	}
+	return r, nil
+}
+
+// expS3Escape escapes an object's key for a request path.
+func expS3Escape(key string) string {
+	var b strings.Builder
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' || strings.IndexByte("-._~/", c) >= 0 {
+			b.WriteByte(c)
+		} else {
+			fmt.Fprintf(&b, "%%%02X", c)
+		}
+	}
+	return b.String()
+}
+
+// expGetObject reads an object, or n bytes of it at off (n < 0: all), from a running server's S3 names.
+func expGetObject(cfg syncClientConfig, bucket, key string, off, n int64) ([]byte, error) {
+	h := map[string]string{}
+	if n >= 0 {
+		if n == 0 {
+			return []byte{}, nil
+		}
+		h["Range"] = fmt.Sprintf("bytes=%d-%d", off, off+n-1)
+	}
+	resp, b, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, "/"+bucket+"/"+expS3Escape(key), nil, h, 1<<30)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
+		return nil, nativeError(resp, b)
+	}
+	return b, nil
+}
+
+// expRemoteAt reads a capsule from a running server: the capture's record, checked, and experiment.json through the series' S3 names.
+func expRemoteAt(cfg syncClientConfig, series string, gen uint64) (*ExperimentResult, error) {
+	c, err := captureGet(cfg, series, gen, true)
+	if err != nil {
+		return nil, err
+	}
+	b, err := expGetObject(cfg, treeBucketName(c.Series, c.Generation), experimentFile, 0, -1)
+	if err != nil {
+		return nil, fmt.Errorf("capture %s is no capsule here: %w", volKey(c.Series, c.Generation), err)
+	}
+	x := &ExperimentRecord{}
+	if err := json.Unmarshal(b, x); err != nil || x.Format != experimentFormat || x.Version != experimentVersion || x.Series != c.Series || x.Generation != c.Generation {
+		return nil, expErr("capture %s is no capsule this build reads", volKey(c.Series, c.Generation))
+	}
+	return &ExperimentResult{ExperimentRecord: *x, Capture: c}, nil
+}
+
+func runExperiment(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, experimentUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("experiment "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), experimentUsage) }
+	dir := f.String("store", "", "")
+	var from, base, roles stringsFlag
+	f.Var(&from, "from", "")
+	f.Var(&base, "base", "")
+	f.Var(&roles, "role", "")
+	name, declared, out, parent := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", ""), f.String("parent", "", "")
+	verify, list, owners, compression := f.Bool("verify", false, ""), f.Bool("list", false, ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+	epoch, start, count := f.Uint64("epoch", 0, ""), f.Int64("start", 0, ""), f.Int64("n", -1, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	failed := false
+	res, err := func() (any, error) {
+		if cmd == "check" {
+			if f.NArg() != 1 {
+				usage()
+			}
+			b, err := os.ReadFile(filepath.Join(f.Arg(0), experimentFile))
+			x := &ExperimentRecord{}
+			if err == nil {
+				if err = json.Unmarshal(b, x); err == nil && x.Format != experimentFormat {
+					err = errors.New("not a capsule's record")
+				}
+			}
+			if err != nil {
+				return nil, err
+			}
+			parts, all := ExperimentCheckDir(x, f.Arg(0))
+			failed = !all
+			return &ExpRecovered{Parts: parts, Recovered: all}, nil
+		}
+		reads := cmd == "show" || cmd == "diff" || cmd == "samples" || cmd == "restore"
+		if archiveSources(*dir != "", remote, len(from) > 0) != 1 || len(from) > 0 && !reads || remote && cmd == "restore" || remote && *verify {
+			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 experiment); a server's capsule is restored and verified from an archive of it, or with -store while it is stopped")
+		}
+		with := func(write bool, fn func(s *Store) (any, error)) (any, error) {
+			s, done, err := captureOpen(*dir, from, write)
+			if err != nil {
+				return nil, err
+			}
+			r, err := fn(s)
+			return r, errors.Join(err, done())
+		}
+		var series string
+		var gen uint64
+		if cmd != "create" {
+			if f.NArg() == 0 {
+				usage()
+			}
+			var err error
+			if series, gen, err = captureArg(f.Arg(0)); err != nil {
+				return nil, err
+			}
+		}
+		switch cmd {
+		case "create", "take":
+			req := CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Name: *name, Declared: *declared, Experiment: &ExperimentRequest{Parent: *parent}}
+			if cmd == "create" {
+				req.Series, req.New = newUUIDv7(), true
+				for _, a := range f.Args() {
+					m, err := parseCaptureMember(a)
+					if err != nil {
+						return nil, err
+					}
+					req.Members = append(req.Members, m)
+				}
+			} else if f.NArg() != 1 || gen != 0 || len(roles) > 0 {
+				usage()
+			}
+			for _, x := range roles {
+				r, err := parseExpRole(x)
+				if err != nil {
+					return nil, err
+				}
+				req.Experiment.Roles = append(req.Experiment.Roles, r)
+			}
+			if !remote {
+				return with(true, func(s *Store) (any, error) {
+					if _, err := s.CaptureTake(req, nil); err != nil {
+						return nil, err
+					}
+					return s.ExperimentAt(req.Series, 0)
+				})
+			}
+			r := &CaptureResult{}
+			if err := captureCall(cfg, http.MethodPost, url.Values{}, req, r); err != nil {
+				return nil, err
+			}
+			return expRemoteAt(cfg, r.Series, r.Generation)
+		case "show":
+			if f.NArg() != 1 {
+				usage()
+			}
+			if remote {
+				x, err := expRemoteAt(cfg, series, gen)
+				if err == nil {
+					for _, p := range x.Parts {
+						a := ExpAvailable{Member: p.Member, Role: p.Role, Record: "present", Root: "present", Metadata: "unverified", Data: "unverified", Ready: true}
+						for _, m := range x.Capture.Missing {
+							if strings.HasPrefix(m, p.Member+":") {
+								a.Root, a.Metadata, a.Data, a.Problem, a.Ready = "missing", "missing", "missing", m, false
+							}
+						}
+						x.Available = append(x.Available, a)
+					}
+				}
+				return x, err
+			}
+			return with(false, func(s *Store) (any, error) {
+				x, err := s.ExperimentShow(series, gen, *verify)
+				if err == nil {
+					failed = slices.ContainsFunc(x.Available, func(a ExpAvailable) bool { return !a.Ready })
+				}
+				return x, err
+			})
+		case "diff":
+			if f.NArg() != 2 {
+				usage()
+			}
+			s2, g2, err := captureArg(f.Arg(1))
+			if err != nil {
+				return nil, err
+			}
+			if remote {
+				a, err := expRemoteAt(cfg, series, gen)
+				if err != nil {
+					return nil, err
+				}
+				b, err := expRemoteAt(cfg, s2, g2)
+				if err != nil {
+					return nil, err
+				}
+				return expCompareRemote(cfg, &a.ExperimentRecord, &b.ExperimentRecord)
+			}
+			return with(false, func(s *Store) (any, error) {
+				a, err := s.ExperimentAt(series, gen)
+				if err != nil {
+					return nil, err
+				}
+				b, err := s.ExperimentAt(s2, g2)
+				if err != nil {
+					return nil, err
+				}
+				return s.ExperimentCompare(&a.ExperimentRecord, &b.ExperimentRecord)
+			})
+		case "samples":
+			if f.NArg() != 2 || *start < 0 {
+				usage()
+			}
+			member := f.Arg(1)
+			w := io.Writer(os.Stdout)
+			if *out != "" {
+				o, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+				if err != nil {
+					return nil, err
+				}
+				defer o.Close()
+				w = o
+			}
+			pick := func(x *ExperimentRecord, b []byte) ([]ExpSampleOut, *ExperimentPart, error) {
+				i := slices.IndexFunc(x.Parts, func(p ExperimentPart) bool { return p.Member == member })
+				if i < 0 || x.Parts[i].Corpus == nil {
+					return nil, nil, expErr("member %q of %s is no corpus", member, volKey(x.Series, x.Generation))
+				}
+				if fmt.Sprintf("%x", sha256.Sum256(b)) != x.Parts[i].Corpus.Membership {
+					return nil, nil, fmt.Errorf("experiment: the list of samples is not the recorded one: %w", errChunkCorrupt)
+				}
+				l, err := expParseSamples(b)
+				if err != nil {
+					return nil, nil, err
+				}
+				return expSelect(l, x.Parts[i].Corpus.Seed, *epoch, *start, *count), &x.Parts[i], nil
+			}
+			emit := func(sel []ExpSampleOut, read func(shard string, off, n int64) ([]byte, error)) (any, error) {
+				if *list {
+					if sel == nil {
+						sel = []ExpSampleOut{}
+					}
+					return sel, nil
+				}
+				if err := expRead(sel, read, w); err != nil {
+					return nil, err
+				}
+				return nil, nil
+			}
+			if remote {
+				x, err := expRemoteAt(cfg, series, gen)
+				if err != nil {
+					return nil, err
+				}
+				b, err := expGetObject(cfg, treeBucketName(x.Series, x.Generation), path.Join(experimentDir, member+".samples"), 0, -1)
+				if err != nil {
+					return nil, err
+				}
+				sel, p, err := pick(&x.ExperimentRecord, b)
+				if err != nil {
+					return nil, err
+				}
+				return emit(sel, func(shard string, off, n int64) ([]byte, error) {
+					return expGetObject(cfg, treeBucketName(p.Tree, p.Generation), shard, off, n)
+				})
+			}
+			return with(false, func(s *Store) (any, error) {
+				x, err := s.ExperimentAt(series, gen)
+				if err != nil {
+					return nil, err
+				}
+				b, err := s.expList(&x.ExperimentRecord, member, ".samples")
+				if err != nil {
+					return nil, err
+				}
+				sel, p, err := pick(&x.ExperimentRecord, b)
+				if err != nil {
+					return nil, err
+				}
+				rd, err := s.FileTreeOpenReader(p.Tree, p.Generation)
+				if err != nil {
+					return nil, err
+				}
+				defer rd.Close()
+				return emit(sel, func(shard string, off, n int64) ([]byte, error) {
+					h, err := rd.Open(shard)
+					if err != nil {
+						return nil, err
+					}
+					b := make([]byte, n)
+					_, err = h.ReadAt(b, off)
+					if err == io.EOF && n == 0 {
+						err = nil
+					}
+					return b, err
+				})
+			})
+		case "export":
+			codec, ok := archiveCodecs[*compression]
+			if !ok || *out == "" || f.NArg() != 1 {
+				usage()
+			}
+			var c *CaptureResult
+			if remote {
+				x, err := expRemoteAt(cfg, series, gen)
+				if err != nil {
+					return nil, err
+				}
+				c = x.Capture
+			} else if _, err := with(false, func(s *Store) (any, error) {
+				x, err := s.ExperimentAt(series, gen)
+				if err == nil {
+					c, err = s.CaptureAt(x.Series, x.Generation, true)
+				}
+				return nil, err
+			}); err != nil {
+				return nil, err
+			}
+			if len(c.Missing) > 0 {
+				return nil, fmt.Errorf("not all of capsule %s is there: %s", volKey(c.Series, c.Generation), strings.Join(c.Missing, "; "))
+			}
+			var rs []archiveRoot
+			for i := range c.Members {
+				rs = append(rs, c.Members[i].root())
+			}
+			rs = append(rs, archiveRoot{Kind: "tree", ID: c.Series, Generation: c.Generation})
+			if !remote {
+				return createArchive(*dir, nil, base, false, rs, nil, *out, codec)
+			}
+			if len(base) > 0 {
+				return nil, errors.New("a running server writes no archives with bases")
+			}
+			q := url.Values{"compression": {*compression}}
+			for _, r := range rs {
+				q.Add(r.Kind, fmt.Sprintf("%s@%d", r.ID, r.Generation))
+			}
+			return fetchArchive(cfg, q, *out)
+		case "restore":
+			if *out == "" || f.NArg() != 1 {
+				usage()
+			}
+			return with(false, func(s *Store) (any, error) {
+				r, err := s.ExperimentRestore(series, gen, *out, *owners)
+				if err == nil {
+					failed = !r.Recovered
+				}
+				return r, err
+			})
+		}
+		usage()
+		return nil, nil
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: experiment: %v\n", strings.TrimPrefix(err.Error(), "volume: "))
+		os.Exit(1)
+	}
+	if res != nil {
+		volPrint(res)
+	}
+	if failed {
+		os.Exit(1)
+	}
+}
+
+// expCompareRemote compares two capsules of a running server.
+func expCompareRemote(cfg syncClientConfig, a, b *ExperimentRecord) (*ExperimentDiff, error) {
+	return expCompareWith(a, b, func(x *ExperimentRecord, member, ext string) ([]byte, error) {
+		return expGetObject(cfg, treeBucketName(x.Series, x.Generation), path.Join(experimentDir, member+ext), 0, -1)
+	})
 }
 
 // =============================================================================
@@ -285483,6 +287208,8 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
+	case "experiment":
+		runExperiment(args)
 	case "workspace":
 		runWorkspace(args)
 	case "view":
