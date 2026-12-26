@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -246942,16 +246942,17 @@
+ 
+ // ImageStats counts what a client moved.
+ type ImageStats struct {
+-	SentChunks    int64 `json:"sent_chunks,omitempty"`
+-	SentBytes     int64 `json:"sent_bytes,omitempty"`
+-	SentWire      int64 `json:"sent_wire_bytes,omitempty"`
+-	FetchedBytes  int64 `json:"fetched_bytes,omitempty"`
+-	FetchedWire   int64 `json:"fetched_wire_bytes,omitempty"`
+-	CachedBytes   int64 `json:"cached_bytes,omitempty"`
+-	Rebuilt       int64 `json:"blobs_rebuilt,omitempty"`
+-	RecipeBytes   int64 `json:"recipe_bytes,omitempty"`
+-	MessageBytes  int64 `json:"message_bytes,omitempty"`
+-	AnalyzeMillis int64 `json:"analyze_ms,omitempty"`
++	SentChunks      int64 `json:"sent_chunks,omitempty"`
++	SentBytes       int64 `json:"sent_bytes,omitempty"`
++	SentWire        int64 `json:"sent_wire_bytes,omitempty"`
++	FetchedBytes    int64 `json:"fetched_bytes,omitempty"`
++	FetchedWire     int64 `json:"fetched_wire_bytes,omitempty"`
++	CachedBytes     int64 `json:"cached_bytes,omitempty"`
++	Rebuilt         int64 `json:"blobs_rebuilt,omitempty"`
++	RecipeFallbacks int64 `json:"recipe_fallbacks,omitempty"`
++	RecipeBytes     int64 `json:"recipe_bytes,omitempty"`
++	MessageBytes    int64 `json:"message_bytes,omitempty"`
++	AnalyzeMillis   int64 `json:"analyze_ms,omitempty"`
+ }
+ 
+ type ociClient struct {
+@@ -247394,6 +247395,13 @@
+ 	}
+ 	p, layer, err := c.recipe(ctx, set.gen, recipe)
+ 	if err != nil {
++		if b.file != nil && ctx.Err() == nil {
++			// The optional recipe is an alternate representation. Preserve
++			// availability of the original; its normal signed read and
++			// digest proof still apply. A recipe-only blob must fail.
++			atomic.AddInt64(&c.stats.RecipeFallbacks, 1)
++			return b, nil
++		}
+ 		return b, err
+ 	}
+ 	if b.file != nil {

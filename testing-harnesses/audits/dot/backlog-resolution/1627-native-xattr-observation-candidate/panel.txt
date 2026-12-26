@@ -1,0 +1,13 @@
+=== RUN   TestBacklogXattrObservation1627
+    regression_test.go:22: known: === RUN   TestBacklogXattrObservation1627
+            regression_test.go:119: xattr1627 offline mode=known mutations=2 unknown=0 attrs=1
+            regression_test.go:119: xattr1627 signed mode=known mutations=2 unknown=0 attrs=1
+        --- PASS: TestBacklogXattrObservation1627 (0.01s)
+        PASS
+    regression_test.go:22: unavailable: === RUN   TestBacklogXattrObservation1627
+            regression_test.go:119: xattr1627 offline mode=unavailable mutations=0 unknown=2 attrs=2
+            regression_test.go:119: xattr1627 signed mode=unavailable mutations=0 unknown=2 attrs=2
+        --- PASS: TestBacklogXattrObservation1627 (0.01s)
+        PASS
+--- PASS: TestBacklogXattrObservation1627 (0.04s)
+PASS
