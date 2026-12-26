@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -241233,6 +241233,12 @@
+ 	if path == "" {
+ 		return nil
+ 	}
++	if len(r.Proofs) >= 2048 {
++		_, err := writeBundleAtomic(path, "zs3-*.tmp", func(w io.Writer) (BundleStats, error) {
++			return BundleStats{}, writeReplicaProofBlocks(w, r)
++		})
++		return err
++	}
+ 	b, err := json.MarshalIndent(r, "", "  ")
+ 	if err != nil {
+ 		return err
+@@ -241241,6 +241247,58 @@
+ 		return err
+ 	}
+ 	return syncDir(filepath.Dir(path))
++}
++
++func writeReplicaProofBlocks(w io.Writer, r *replicaRecord) error {
++	const group = 128
++	if len(r.Proofs) == 0 {
++		b, err := json.MarshalIndent(r, "", "  ")
++		if err != nil {
++			return err
++		}
++		_, err = w.Write(append(b, '\n'))
++		return err
++	}
++	header := *r
++	header.Proofs = nil
++	b, e := json.MarshalIndent(&header, "", "  ")
++	if e != nil {
++		return e
++	}
++	tail := []byte("null\n}")
++	if !bytes.HasSuffix(b, tail) {
++		return fmt.Errorf("unexpected proof record header")
++	}
++	if _, e = w.Write(b[:len(b)-len(tail)]); e != nil {
++		return e
++	}
++	if _, e = io.WriteString(w, "["); e != nil {
++		return e
++	}
++	var scratch bytes.Buffer
++	enc := json.NewEncoder(&scratch)
++	enc.SetIndent("  ", "  ")
++	end := []byte("\n  ]\n")
++	for i := 0; i < len(r.Proofs); i += group {
++		scratch.Reset()
++		if e = enc.Encode(r.Proofs[i:min(i+group, len(r.Proofs))]); e != nil {
++			return e
++		}
++		row := scratch.Bytes()
++		if len(row) < 1+len(end) || row[0] != '[' || !bytes.HasSuffix(row, end) {
++			return fmt.Errorf("unexpected proof array block")
++		}
++		if i > 0 {
++			if _, e = io.WriteString(w, ","); e != nil {
++				return e
++			}
++		}
++		if _, e = w.Write(row[1 : len(row)-len(end)]); e != nil {
++			return e
++		}
++	}
++	_, e = io.WriteString(w, "\n  ]\n}\n")
++	return e
+ }
+ 
+ // about keeps the proofs that say something about dst: of the same store and of captures that it still has.

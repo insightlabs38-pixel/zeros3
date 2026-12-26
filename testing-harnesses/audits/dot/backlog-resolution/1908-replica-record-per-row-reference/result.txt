@@ -1,0 +1,44 @@
+=== RUN   TestReplicaStreamWire1908
+    reference_test.go:106: rows=256 pair=0 old=true bytes=62996 wall=443230 cpu=507000 alloc=121880 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=0 old=false bytes=62996 wall=785847 cpu=853000 alloc=1063864 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=1 old=false bytes=62996 wall=692987 cpu=758000 alloc=1062312 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=1 old=true bytes=62996 wall=604092 cpu=724000 alloc=406760 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=2 old=true bytes=62996 wall=425342 cpu=484000 alloc=121832 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=2 old=false bytes=62996 wall=1021442 cpu=1082000 alloc=1063864 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=3 old=false bytes=62996 wall=672566 cpu=734000 alloc=1062312 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=3 old=true bytes=62996 wall=557031 cpu=636000 alloc=406760 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=4 old=true bytes=62996 wall=403259 cpu=460000 alloc=121832 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=256 pair=4 old=false bytes=62996 wall=979470 cpu=1040000 alloc=1063864 exact=3e12a10a87f22f6255c49d4c6cb3a1541b008f8a4e1f8341236a3760239db614
+    reference_test.go:106: rows=2048 pair=0 old=true bytes=509236 wall=3192432 cpu=3646000 alloc=959464 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=0 old=false bytes=509236 wall=4736814 cpu=5194000 alloc=1135544 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=1 old=false bytes=509236 wall=4648290 cpu=5103000 alloc=1133992 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=1 old=true bytes=509236 wall=4050748 cpu=4472000 alloc=3497328 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=2 old=true bytes=509236 wall=2935794 cpu=3368000 alloc=959464 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=2 old=false bytes=509236 wall=4733990 cpu=5240000 alloc=1135544 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=3 old=false bytes=509236 wall=4714582 cpu=5212000 alloc=1133992 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=3 old=true bytes=509236 wall=3811177 cpu=4256000 alloc=3497328 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=4 old=true bytes=509236 wall=3018328 cpu=3702000 alloc=959464 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=2048 pair=4 old=false bytes=509236 wall=4700219 cpu=5182000 alloc=1135544 exact=c4afe732e598a37c9253e97b1add0df7eacc99d9d291e9133cc608b1128fb333
+    reference_test.go:106: rows=8192 pair=0 old=true bytes=2048860 wall=12508448 cpu=17018000 alloc=3834856 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=0 old=false bytes=2048860 wall=14461824 cpu=17802000 alloc=1381832 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=1 old=false bytes=2048860 wall=11557115 cpu=14098000 alloc=1381832 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=1 old=true bytes=2048860 wall=11409373 cpu=14054000 alloc=14426304 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=2 old=true bytes=2048860 wall=10468300 cpu=12162000 alloc=14426304 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=2 old=false bytes=2048860 wall=26356074 cpu=29119000 alloc=1381832 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=3 old=false bytes=2048860 wall=19650750 cpu=22634000 alloc=1381832 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=3 old=true bytes=2048860 wall=19141502 cpu=21704000 alloc=14426304 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=4 old=true bytes=2048860 wall=17213800 cpu=19854000 alloc=14426304 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=8192 pair=4 old=false bytes=2048860 wall=19533774 cpu=22371000 alloc=1381832 exact=3cb769fc3e0bb24473f5fbdc769c7d294815a4344373a39b8bf52aaa590e8e62
+    reference_test.go:106: rows=32768 pair=0 old=true bytes=8284789 wall=90976451 cpu=124460000 alloc=15472816 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=0 old=false bytes=8284789 wall=79093723 cpu=88614000 alloc=2364872 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=1 old=false bytes=8284789 wall=76459174 cpu=90574000 alloc=2364872 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=1 old=true bytes=8284789 wall=92600724 cpu=105923000 alloc=57172296 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=2 old=true bytes=8284789 wall=55279155 cpu=67637000 alloc=15467496 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=2 old=false bytes=8284789 wall=75863053 cpu=85798000 alloc=2364872 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=3 old=false bytes=8284789 wall=57409251 cpu=65224000 alloc=2364872 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=3 old=true bytes=8284789 wall=60042187 cpu=71139000 alloc=57172296 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=4 old=true bytes=8284789 wall=47879707 cpu=59325000 alloc=15467496 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+    reference_test.go:106: rows=32768 pair=4 old=false bytes=8284789 wall=76344572 cpu=88198000 alloc=2364872 exact=23315d334baf71b752ac99243be3644043ec12b3396afaf5959798ecf3f18b78
+--- PASS: TestReplicaStreamWire1908 (1.55s)
+PASS
+ok  	command-line-arguments	1.556s
