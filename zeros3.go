@@ -224137,11 +224137,7 @@ func (l *factsLog) open(s *Store) {
 			if n > len(b)-at-factsHead-8 {
 				break
 			}
-			body := b[at+4 : at+factsHead+n]
-			if sum := sha256.Sum256(body); !bytes.Equal(sum[:8], b[at+factsHead+n:][:8]) {
-				break
-			}
-			g.at[factsKey(body[:16])] = [2]int64{int64(at + factsHead), int64(n)}
+			g.at[factsKey(b[at+4:][:16])] = [2]int64{int64(at + factsHead), int64(n)} // it is checked when it is read
 			at += factsHead + n + 8
 		}
 		g.f, g.size = f, int64(at) // what follows is written over
@@ -263867,9 +263863,9 @@ func (s *Store) ViewOpen(q ViewRequest, o *owner) (*ViewResult, error) {
 	if b, _ := json.Marshal(q.Select); len(b) > 256<<10 { // the view's file has it
 		return nil, viewErr("selections of %d bytes; at most %d", len(b), 256<<10)
 	}
-	for name, sel := range q.Select {
+	for _, sel := range q.Select {
 		if _, err := selCheck(&sel); err != nil {
-			return nil, fmt.Errorf("member %s: %w", name, err)
+			return nil, err
 		}
 	}
 	x := &view{s: s, ttl: ttl, by: map[string]*viewRoot{}}
@@ -264075,7 +264071,9 @@ func (s *Store) viewSelect(x *view, q *ViewRequest) error {
 	for i := range rec.Members {
 		if m := &rec.Members[i]; m.Select != nil && m.Selected == nil {
 			r := x.by[m.Path]
-			if err := r.open(); err != nil {
+			if err := r.open(); errors.Is(err, errVolumeArgument) {
+				return err // it says which member
+			} else if err != nil {
 				return fmt.Errorf("member %s: %w", m.Name, err)
 			}
 			m.Selected = &r.sel.sum

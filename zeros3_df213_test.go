@@ -200,7 +200,7 @@ func TestDF213Selections(t *testing.T) {
 			t.Fatalf("a plan of %d files", len(plan))
 		}
 		var shown map[string]string
-		if i%6 == 0 {
+		if i%3 == 0 {
 			shown = df205All(t, c, v.View)
 		}
 		sum := v.Members[0].Selected
@@ -227,7 +227,7 @@ func TestDF213Selections(t *testing.T) {
 				continue
 			}
 			etag, body, _ := strings.Cut(got, " ")
-			if etag != f.ShownETag || len(body) != int(f.ShownSize) {
+			if etag != f.ShownETag || len(body) != int(f.ShownSize) || (etag == f.ETag) != (body == string(b)) {
 				t.Fatalf("%s: %s, %d bytes, %+v", p, etag, len(body), f)
 			}
 			src, out := df213Meta(t, b), df213Meta(t, []byte(body))
@@ -459,6 +459,27 @@ func TestDF213Bounds(t *testing.T) {
 	}
 	if matched < 10000 || excluded < 10000 {
 		t.Fatalf("%d matches, %d excluded", matched, excluded)
+	}
+
+	// Times between two microseconds, and differences that wrap.
+	old := selType{phys: repPQTInt96, class: 'i', time: true, scale: pow10(6)}
+	day := func(nanos uint64) []byte { return le.AppendUint32(le.AppendUint64(nil, nanos), 2440588+19723) }
+	b := df213Chunk(&old, [][]byte{day(5_000_000_500)})
+	f, err := pqChunkFacts(bufio.NewReader(bytes.NewReader(b)), int64(len(b)), 0, 1, &old, false)
+	mustOK(t, err)
+	for where, may := range map[string]bool{"x > '2024-01-01 00:00:05'": true, "x = '2024-01-01 00:00:05.0000005'": true, "x < '2024-01-01 00:00:05.000001'": true, "x > '2024-01-01 00:00:05.000001'": false, "x < '2024-01-01 00:00:05'": false} {
+		n := selMust(selParse(where))
+		if r, ok := old.bind(n.lo, n.hi); !ok || f.may(&r) != may {
+			t.Errorf("%s: %v", where, !may)
+		}
+	}
+	deltas := []byte{128, 1, 4, 3, 0xfe, 0xff, 0xff, 0xff, 0x0f, 2, 0, 0, 0, 0} // the greatest number, and one more, twice
+	for narrow, want := range map[bool][]int64{true: {math.MaxInt32, math.MinInt32, math.MinInt32 + 1}, false: {math.MaxInt32, math.MaxInt32 + 1, math.MaxInt32 + 2}} {
+		var got []int64
+		used, err := pqDeltas(deltas, 3, narrow, func(x int64) error { got = append(got, x); return nil })
+		if err != nil || used != len(deltas) || !slices.Equal(got, want) {
+			t.Fatalf("%d %v %v", used, got, err)
+		}
 	}
 
 	// Strings, with long ones that are cut.
@@ -720,6 +741,15 @@ func TestDF213Schemas(t *testing.T) {
 			t.Errorf("%+v:\n%s, want\n%s", x.sel, got, x.want)
 		}
 	}
+	// A column that the path names, too: readers differ in what they take.
+	df213Put(t, s, "lake", "both/", map[string][]byte{"PULocationID=9999/x": a})
+	for where, kept := range map[string]int{"PULocationID = 9999": 5, "PULocationID = 74": 5, "PULocationID = 9999 AND fare_amount > 1000000": 0} {
+		v := df213Open(t, s, "lake", "both", TableSelect{Where: where})
+		if r := v.Members[0].Selected; r.GroupsKept != kept || kept > 0 && r.Unjudged != 5 {
+			t.Errorf("%s: %+v", where, r)
+		}
+		mustOK(t, s.ViewEnd(v.View, nil))
+	}
 	for _, q := range []ViewRequest{
 		{Select: map[string]TableSelect{"t": {Where: "nowhere = 1"}}},
 		{Select: map[string]TableSelect{"t": {Columns: []string{"nowhere"}}}},
@@ -840,6 +870,23 @@ func TestDF213FactsKept(t *testing.T) {
 	mustOK(t, s.Close())
 
 	log := filepath.Join(dir, rgPlanCacheDir, factsFile)
+	// Damage that still reads as facts is not taken for them.
+	s = df163Open(t, dir)
+	look("v1", "PULocationID > 100000", 5, 0)
+	f, err := os.OpenFile(log, os.O_RDWR, 0)
+	mustOK(t, err)
+	for _, x := range s.facts.gen[0].at {
+		var b [1]byte
+		_, err := f.ReadAt(b[:], x[0]+x[1]-1) // of the last interval, or of the filter
+		mustOK(t, err)
+		b[0] ^= 0x40
+		_, err = f.WriteAt(b[:], x[0]+x[1]-1)
+		mustOK(t, err)
+	}
+	mustOK(t, f.Close())
+	look("v1", "PULocationID > 100000", 5, 5)
+	look("v1", "PULocationID = 74", 5, 5)
+	mustOK(t, s.Close())
 	whole, err := os.ReadFile(log)
 	mustOK(t, err)
 	rng := rand.New(rand.NewPCG(213, 3))
@@ -898,15 +945,24 @@ func TestDF213FactsKept(t *testing.T) {
 			t.Fatalf("%d bytes of facts", used)
 		}
 	}
-	// What is used stays when the files change places: one that is read every time is made once.
-	factsLogMax = 8 << 10
-	for i := range 12 {
-		v := df213Open(t, s, "lake", "v1", TableSelect{Where: "PULocationID > 74"})
-		mustOK(t, s.ViewEnd(v.View, nil))
-		if r := v.Members[0].Selected; i > 0 && r.Decoded > 0 {
-			t.Fatalf("round %d: %+v", i, r)
+	// What is used stays when the files change places.
+	factsLogMax = 12 << 10
+	turns, last := 0, s.facts.gen[0].f
+	for i, col := range []string{"VendorID", "fare_amount", "trip_distance", "payment_type", "store_and_fwd_flag", "ehail_fee", "lpep_pickup_datetime"} {
+		for j, dir := range []string{"new", "old"} {
+			v := df213Open(t, s, "lake", "v1", TableSelect{Where: "PULocationID > 74"})
+			mustOK(t, s.ViewEnd(v.View, nil))
+			if r := v.Members[0].Selected; i+j > 0 && r.Decoded > 0 {
+				t.Fatalf("round %d: %+v", i, r)
+			}
+			mustOK(t, s.ViewEnd(df213Open(t, s, "lake", "all/part="+dir, TableSelect{Where: col + " IS NULL"}).View, nil))
+			if g := s.facts.gen[0].f; g != last {
+				turns, last = turns+1, g
+			}
 		}
-		mustOK(t, s.ViewEnd(df213Open(t, s, "lake", "all/part=new", TableSelect{Where: []string{"VendorID", "fare_amount", "trip_distance"}[i%3] + " > 1"}).View, nil))
+	}
+	if turns < 2 {
+		t.Fatalf("the files changed places %d times", turns)
 	}
 }
 
@@ -1016,6 +1072,21 @@ func TestDF213Life(t *testing.T) {
 	if len(got) != len(want) {
 		t.Fatal(len(got))
 	}
+
+	w := df150New(t, s)
+	df150Put(t, w, "x", files["part=old/a-nostats.parquet"])
+	df150Put(t, w, "y", files["part=new/i-plain.parquet"])
+	tv := df205Open(t, s, nil, ViewRequest{Members: []ViewMember{{Name: "t", Kind: "tree", ID: df150Commit(t, w).Tree}}, Select: map[string]TableSelect{"t": {Where: "fare_amount > 90", Columns: []string{"VendorID"}}}})
+	out = filepath.Join(t.TempDir(), "tree")
+	_, err = viewCopy(c, tv.View, out, nil, false, 2)
+	mustOK(t, err)
+	for p, x := range df205All(t, c, tv.View) {
+		b, err := os.ReadFile(filepath.Join(out, p))
+		if _, x, _ = strings.Cut(x, " "); err != nil || string(b) != x || len(x) > 20000 {
+			t.Fatalf("%s of a tree was copied wrong: %d bytes, %v", p, len(b), err)
+		}
+	}
+	mustOK(t, s.ViewEnd(tv.View, nil))
 
 	// Restarts, with and without facts.
 	for i := range 2 {
