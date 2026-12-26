@@ -1,0 +1,13 @@
+0 caught old generations stay current | --- FAIL: TestDF200GenerationTiers (0.05s) zeros3_df200_test.go:203: delta 10: chunk 714117d4 at hot, want warm
+1 caught an uncommitted map makes the head old | --- FAIL: TestDF200GenerationTiers (0.68s) zeros3_df200_test.go:233: map[hot:7384 warm:1995 cold:633], 1 bases of patches alone
+2 caught a commit does not move the old head | --- FAIL: TestDF200GenerationTiers (0.05s) zeros3_df200_test.go:201: audit 8: mark "none: audit: volume node count", want "audit": <nil> []
+3 caught a node whose tier changed is not read | --- FAIL: TestDF200GenerationTiers (0.04s) zeros3_df200_test.go:201: audit 8: mark "none: audit: volume node count", want "audit": <nil> []
+4 caught the content keeps its old tier | --- FAIL: TestDF200GenerationTiers (0.04s) zeros3_df200_test.go:201: audit 8: mark "none: audit: volume node count", want "audit": <nil> []
+5 caught maps move away with the content | --- FAIL: TestDF200GenerationTiers (0.02s) zeros3_df200_test.go:203: delta 0: chunk 0a48a606 at cold (live true), want hot
+6 caught a patch's base counts as content | --- FAIL: TestDF200GenerationTiers (0.56s) zeros3_df200_test.go:229: patches alone, audited: mark "none: audit: tiers (chunk e96daf0db774: graph cold, scan 
+7 caught the scan forgets a second volume | --- FAIL: TestDF200GenerationTiers (0.32s) zeros3_df200_test.go:203: delta 50: chunk 6d843549 at warm (live true), the scan has cold
+8 caught the graph forgets a reference's tier | --- FAIL: TestDF200GenerationTiers (0.13s) zeros3_df200_test.go:201: audit 8: mark "none: audit: volume node count", want "audit": <nil> []
+9 caught contents are not planned | --- FAIL: TestDF200PlannedReads (2.97s) zeros3_df200_test.go:464: GETs: map[control:230 planned:230 small:602 small control:605 tiny:905 tiny control:920]
+10 caught maps are not planned | --- FAIL: TestDF200PlannedMark (0.42s) zeros3_df200_test.go:497: verify: 11 GETs, 11 without plans
+11 MISSED plans are kept when a reader leaves | 
+12 caught an export skips what it does not have | --- FAIL: TestDF200PlannedReads (2.71s) zeros3_df200_test.go:464: GETs: map[control:235 planned:187 small:602 small control:588 tiny:979 tiny control:
