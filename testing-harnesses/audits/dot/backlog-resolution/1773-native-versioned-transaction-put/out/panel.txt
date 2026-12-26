@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeVersionedTransactionPut1773
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/native-two-versions
+    regression_test.go:145: versionPut1773 actual identical-body second version fresh ID, previous visible IDs retained, dry-run/stale/unsupported controls and checkpoint/reopen
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-staged
+    regression_test.go:179: exact native mixed publication after cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-decided
+2026/12/26 09:13:33 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:179: exact native mixed publication after cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionPut1773 (0.04s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/native-two-versions (0.01s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-staged (0.01s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-decided (0.01s)
+PASS

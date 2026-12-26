@@ -1,0 +1,314 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -243593,11 +243593,12 @@
+ 	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
+ 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
+ 
+-	op     *operation
+-	digest [32]byte
+-	snaps  map[string]*SnapshotView       // those it names, held while it runs
+-	extra  func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
+-	roots  *rootTxn                       // Roots and the conditions on roots, staged
++	op            *operation
++	digest        [32]byte
++	snaps         map[string]*SnapshotView       // those it names, held while it runs
++	extra         func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
++	roots         *rootTxn                       // Roots and the conditions on roots, staged
++	deleteMarkers map[int]*transactionPut        // explicit deletes staged outside commitMu
+ }
+ 
+ // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
+@@ -243643,13 +243644,14 @@
+ 
+ // TransactionResult is the reply.
+ type TransactionResult struct {
+-	Transaction string              `json:"transaction,omitempty"` // its UUID; none if nothing had to change
+-	Written     int64               `json:"written"`               // keys that got another object
+-	Removed     int64               `json:"removed"`               // keys that are gone
+-	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
+-	Bytes       int64               `json:"bytes"`                 // of the objects written
+-	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
+-	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
++	Transaction string              `json:"transaction,omitempty"`    // its UUID; none if nothing had to change
++	Written     int64               `json:"written"`                  // keys that got another object
++	Removed     int64               `json:"removed"`                  // keys that are gone
++	Unchanged   int64               `json:"unchanged,omitempty"`      // keys that had the object already
++	Bytes       int64               `json:"bytes"`                    // of the objects written
++	Objects     []TransactionObject `json:"objects,omitempty"`        // those put, in order
++	Markers     []TransactionObject `json:"delete_markers,omitempty"` // newly created explicit versioned delete markers
++	Roots       []TransactionRooted `json:"roots,omitempty"`          // the generations made, in order
+ 	DryRun      bool                `json:"dry_run,omitempty"`
+ 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
+ }
+@@ -243822,13 +243824,14 @@
+ }
+ 
+ type transactionKey struct {
+-	ck        string
+-	cur       *objectEntry // what it had, nil: nothing
+-	set       *objectEntry // what it gets
+-	gone      bool         // removed, unless it gets something
+-	added     bool         // its row is made
+-	directPut bool         // ordinary explicit PUT minted a fresh manifest
+-
++	ck           string
++	cur          *objectEntry // what it had, nil: nothing
++	set          *objectEntry // what it gets
++	gone         bool         // removed, unless it gets something
++	added        bool         // its row is made
++	directPut    bool         // ordinary explicit PUT minted a fresh manifest
++	directDelete bool
++	marker       *transactionPut
+ }
+ 
+ type transactionStep struct {
+@@ -243987,7 +243990,14 @@
+ 	case c.Delete != "":
+ 		k, err := one(c.Delete)
+ 		if err == nil {
+-			p.remove(k)
++			k.directDelete = true
++			bucket, _, _ := strings.Cut(k.ck, "\x00")
++			if k.cur == nil && p.s.keepsVersions(bucket) && !k.gone {
++				k.gone = true
++				p.gone = append(p.gone, k)
++			} else {
++				p.remove(k)
++			}
+ 		}
+ 		return err
+ 	case c.Copy != "" || c.Move != "":
+@@ -244193,8 +244203,31 @@
+ 	}
+ 	defer done()
+ 	puts := make([]*transactionPut, len(req.Do))
++	req.deleteMarkers = nil
++	marked := map[string]*transactionPut{}
+ 	for i := range req.Do {
+ 		c := &req.Do[i]
++		if c.Delete != "" {
++			bucket, _, _ := transactionName(c.Delete, false)
++			if s.keepsVersions(bucket) {
++				m := marked[c.Delete]
++				if m == nil {
++					if req.DryRun {
++						m = &transactionPut{e: &objectEntry{manifestUUID: newUUIDv7(), etag: "d41d8cd98f00b204e9800998ecf8427e", contentType: versionMarkerType}}
++					} else {
++						m, err = s.stagePut(&TransactionChange{ContentType: versionMarkerType})
++						if err != nil {
++							return res, err
++						}
++					}
++					marked[c.Delete] = m
++				}
++				if req.deleteMarkers == nil {
++					req.deleteMarkers = map[int]*transactionPut{}
++				}
++				req.deleteMarkers[i] = m
++			}
++		}
+ 		if c.Put == "" {
+ 			continue
+ 		}
+@@ -244233,10 +244266,12 @@
+ }
+ 
+ type transactionItem struct {
+-	key  *transactionKey
+-	set  *objectEntry // a copy of its own
+-	hist *histPending
+-	part int
++	key        *transactionKey
++	set        *objectEntry // a copy of its own
++	hist       *histPending
++	part       int
++	markerHist *histPending
++	markerPart int
+ }
+ 
+ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPut, res *TransactionResult) (err error) {
+@@ -244267,6 +244302,12 @@
+ 		if err := p.change(i, &req.Do[i], puts[i]); err != nil {
+ 			return err
+ 		}
++		if raw := req.Do[i].Delete; raw != "" {
++			b, k, _ := transactionName(raw, false)
++			if x := p.keys[nsKey(b, k)]; x != nil {
++				x.marker = req.deleteMarkers[i]
++			}
++		}
+ 	}
+ 	if err := p.targets(req.Do); err != nil {
+ 		return err
+@@ -244295,9 +244336,13 @@
+ 			}
+ 		}
+ 		versioned := s.keepsVersions(bucket)
+-		if versioned && (!k.directPut || k.set == nil) {
++		markerDelete := versioned && k.set == nil && k.directDelete
++		if versioned && !(k.directPut && k.set != nil) && !markerDelete {
+ 			return txnErr("bucket %s keeps versions for S3 clients: this transaction change is not supported", bucket)
+ 		}
++		if markerDelete && k.marker == nil {
++			return txnErr("bucket %s enabled versions while the transaction was staged; retry", bucket)
++		}
+ 		if len(items) >= transactionMaxRows {
+ 			return txnErr("more than %d objects would change", transactionMaxRows)
+ 		}
+@@ -244311,26 +244356,43 @@
+ 		var previous *journalArchivedVersionPayload
+ 		var prior []*historyVersionEntry
+ 		if versioned {
+-			if old := k.cur; old != nil {
++			if markerDelete || k.cur != nil {
+ 				s.mu.Lock()
+ 				prior, err = s.histFindCK(k.ck)
+ 				s.mu.Unlock()
+ 				if err != nil {
+ 					return err
+ 				}
++			}
++			if old := k.cur; old != nil {
+ 				previous = archivedVersionPayload(old, reason)
+ 				keepVersionID(previous, prior)
+ 			}
+-			set := k.set
+-			q := journalPutPayloadV2{Bucket: bucket, Key: key, ManifestUUID: set.manifestUUID, ManifestSHA256: hex.EncodeToString(set.manifestSHA256[:]), Size: set.size, ETag: set.etag, ContentType: set.contentType, VersionID: set.manifestUUID, Previous: previous}
+-			var payload []byte
+-			if req.DryRun {
+-				payload, err = json.Marshal(q)
++			if markerDelete {
++				if previous != nil {
++					q := journalDeleteObjectPayloadV2{Bucket: bucket, Key: key, Archived: *previous}
++					var payload []byte
++					if req.DryRun {
++						payload, err = json.Marshal(q)
++					} else {
++						payload, err = s.marshalJournalDelete(q)
++					}
++					if err == nil {
++						part, err = w.addRaw(recordTypeDeleteObjectRootV2, payload)
++					}
++				}
+ 			} else {
+-				payload, err = s.marshalJournalPut(q, set.manifestSHA256)
+-			}
+-			if err == nil {
+-				part, err = w.addRaw(recordTypePutObjectRootV2, payload)
++				set := k.set
++				q := journalPutPayloadV2{Bucket: bucket, Key: key, ManifestUUID: set.manifestUUID, ManifestSHA256: hex.EncodeToString(set.manifestSHA256[:]), Size: set.size, ETag: set.etag, ContentType: set.contentType, VersionID: set.manifestUUID, Previous: previous}
++				var payload []byte
++				if req.DryRun {
++					payload, err = json.Marshal(q)
++				} else {
++					payload, err = s.marshalJournalPut(q, set.manifestSHA256)
++				}
++				if err == nil {
++					part, err = w.addRaw(recordTypePutObjectRootV2, payload)
++				}
+ 			}
+ 		} else {
+ 			part, err = w.add(k.ck, k.set, k.cur, reason)
+@@ -244344,7 +244406,7 @@
+ 			it.set = &e
+ 			res.Written++
+ 			res.Bytes += e.size
+-		} else {
++		} else if k.cur != nil {
+ 			res.Removed++
+ 		}
+ 		if old := k.cur; old != nil {
+@@ -244365,6 +244427,18 @@
+ 				it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
+ 			}
+ 		}
++		if markerDelete {
++			if it.hist != nil {
++				prior = it.hist.list
++			}
++			m := k.marker.e
++			payload := archivedVersionPayload(m, historyReasonDeleted)
++			keepVersionID(payload, prior)
++			it.markerHist, err = s.histPrepareCK(k.ck, payload, m.manifestSHA256, prior, true)
++			if err != nil {
++				return err
++			}
++		}
+ 		items = append(items, it)
+ 		return nil
+ 	}
+@@ -244387,9 +244461,53 @@
+ 			}
+ 		}
+ 	}
++	// Separate all marker rows from predecessor rows by one part boundary.
++	// Every affected key gets strictly increasing history sequence numbers;
++	// different keys can still share a frame. No marker-only empty first part.
++	markerPhase := false
++	for i := range items {
++		it := &items[i]
++		if it.markerHist == nil {
++			continue
++		}
++		if !markerPhase {
++			if len(w.bodies) > 0 && len(w.bodies[len(w.bodies)-1]) > 0 {
++				w.bodies, w.bases = append(w.bodies, nil), append(w.bases, w.n)
++				w.last, w.set = [2]string{}, nil
++			}
++			markerPhase = true
++		}
++		b, k, _ := strings.Cut(it.key.ck, "\x00")
++		h := it.markerHist.e
++		q := journalDeleteObjectPayloadV2{Bucket: b, Key: k, Archived: journalArchivedVersionPayload{VersionID: h.versionID, ManifestUUID: h.manifestUUID, ManifestSHA256: hex.EncodeToString(h.manifestSHA256[:]), Size: h.size, ETag: h.etag, ContentType: h.contentType, ArchivedAt: h.archivedAt, Reason: h.reason}}
++		var data []byte
++		if req.DryRun {
++			data, err = json.Marshal(q)
++		} else {
++			data, err = s.marshalJournalDelete(q)
++		}
++		if err != nil {
++			return err
++		}
++		it.markerPart, err = w.addRaw(recordTypeDeleteObjectRootV2, data)
++		if err != nil {
++			return err
++		}
++		if it.key.cur == nil {
++			it.part = it.markerPart
++		}
++		if !req.DryRun {
++			res.Markers = append(res.Markers, TransactionObject{Object: "s3://" + b + "/" + k, ETag: h.etag, VersionID: h.versionID, Size: 0})
++		}
++	}
+ 	budget := s.beginBudget()
+ 	defer budget.abort()
+ 	var segRecs []segRecord
++	for _, it := range items {
++		if it.markerHist != nil {
++			segRecs = append(segRecs, it.key.marker.recs...)
++		}
++	}
+ 	for _, x := range puts {
+ 		if x != nil {
+ 			segRecs = append(segRecs, x.recs...)
+@@ -244410,6 +244528,7 @@
+ 		data, err := json.Marshal(reply)
+ 		if err == nil && len(data) > transactionMaxReply {
+ 			reply.Objects = nil
++			reply.Markers = nil
+ 			data, err = json.Marshal(reply)
+ 		}
+ 		if err != nil {
+@@ -244462,8 +244581,11 @@
+ 			it.set.seq = seq
+ 		}
+ 		bucket, _, _ := strings.Cut(it.key.ck, "\x00")
+-		s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
++		if it.set != nil || it.key.cur != nil {
++			s.objSetCK(bucket, it.key.ck, it.set, it.key.cur != nil)
++		}
+ 		it.hist.apply(s, seq)
++		it.markerHist.apply(s, first+uint64(it.markerPart))
+ 	}
+ 	s.superseded.add(w.head.receiptEntry())
+ 	s.txnRows.Add(int64(len(items)))
