@@ -232827,7 +232827,7 @@ func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err e
 // from. Among these the newest is the base. `workspace update` is the same with the sides exchanged. If applications in both directions
 // crossed, no common state is newer than all others, and the request is refused rather than decided by a guess.
 //
-// Prior art: Btrfs' send and receive name a parent by UUID and need the receiver's copy unchanged; git bundles name prerequisites
+// Prior art: Btrfs sends a subvolume relative to one that the receiver got from the same source; git bundles name prerequisites
 // by hash. The base here is per member and checked by commitment, and the receiver's own later history stands beside it.
 // =============================================================================
 
