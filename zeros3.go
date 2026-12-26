@@ -4866,34 +4866,122 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 	return verifyPackStaged(path, entries, bodySHA, packVerifyRaw, nil)
 }
 
-// stagedTag is a 128-bit GMAC of a record's stored bytes under a random key of
+// stagedTag is a 128-bit MAC of a record's stored bytes under a random key of
 // this process. A staged pack's writer takes it from the bytes it was given
 // (the ones the chunk digest, or the decode check of an encoded record, was
 // computed from a moment before in the same buffer), and the check after the fsync takes it again from the file:
 // equal tags prove the file holds those bytes, as a second SHA-256 pass would,
-// except with probability below 2^-100, at about a quarter of the cost. Tags are
-// never stored and never leave the process, so one nonce serves them all.
+// except with probability below 2^-85, at a fraction of the cost. Tags are
+// never stored and never leave the process, so one nonce serves them all, and each process may take
+// the faster of two: GMAC where the processor has AES and carry-less multiply instructions, else the
+// polynomial of Poly1305 in ordinary multiplications (DF202: GMAC in software takes longer than SHA-256).
 type stagedTag [16]byte
 
-var stagedMAC = sync.OnceValue(func() cipher.AEAD {
-	key := make([]byte, 16)
+type stagedKey struct {
+	gmac   cipher.AEAD // nil: the polynomial at r
+	r0, r1 uint64
+}
+
+var stagedMAC = sync.OnceValue(func() stagedKey {
+	k := newStagedKey()
+	probe := make([]byte, 16<<10)
+	best := func(k stagedKey) time.Duration {
+		d := time.Duration(math.MaxInt64)
+		for range 3 {
+			at := time.Now()
+			k.tag(probe)
+			d = min(d, time.Since(at))
+		}
+		return d
+	}
+	poly := k
+	poly.gmac = nil
+	if best(poly) < best(k) {
+		return poly
+	}
+	return k
+})
+
+func newStagedKey() (k stagedKey) {
+	key := make([]byte, 32)
 	if _, err := cryptorand.Read(key); err != nil {
 		panic(err)
 	}
-	c, err := aes.NewCipher(key)
+	c, err := aes.NewCipher(key[:16])
 	if err != nil {
 		panic(err)
 	}
-	g, err := cipher.NewGCM(c)
-	if err != nil {
+	if k.gmac, err = cipher.NewGCM(c); err != nil {
 		panic(err)
 	}
-	return g
-})
+	k.r0, k.r1 = binary.LittleEndian.Uint64(key[16:]), binary.LittleEndian.Uint64(key[24:])
+	return k
+}
 
-func stagedTagOf(b []byte) (t stagedTag) {
+func (k *stagedKey) tag(b []byte) (t stagedTag) {
+	if k.gmac == nil {
+		return polyTag(k.r0, k.r1, b)
+	}
 	var nonce [12]byte
-	stagedMAC().Seal(t[:0], nonce[:], nil, b)
+	k.gmac.Seal(t[:0], nonce[:], nil, b)
+	return t
+}
+
+func stagedTagOf(b []byte) stagedTag {
+	k := stagedMAC()
+	return k.tag(b)
+}
+
+// polyTag is Poly1305 (RFC 8439, 2.5) before its final addition: b's blocks as the coefficients of a polynomial modulo
+// 2^130-5 at the point r. Two different messages of n blocks agree for at most 8n of the 2^106 points.
+func polyTag(r0, r1 uint64, b []byte) (t stagedTag) {
+	r0 &= 0x0ffffffc0fffffff
+	r1 &= 0x0ffffffc0ffffffc
+	var h0, h1, h2 uint64
+	for len(b) > 0 {
+		var c uint64
+		if len(b) >= 16 {
+			h0, c = bits.Add64(h0, binary.LittleEndian.Uint64(b), 0)
+			h1, c = bits.Add64(h1, binary.LittleEndian.Uint64(b[8:]), c)
+			h2 += c + 1
+			b = b[16:]
+		} else {
+			var last [16]byte
+			last[copy(last[:], b)] = 1
+			h0, c = bits.Add64(h0, binary.LittleEndian.Uint64(last[:]), 0)
+			h1, c = bits.Add64(h1, binary.LittleEndian.Uint64(last[8:]), c)
+			h2 += c
+			b = nil
+		}
+		// h*r in 64-bit columns: h2 is at most 7 and r is clamped, so nothing overflows.
+		h0r0h, h0r0l := bits.Mul64(h0, r0)
+		h1r0h, h1r0l := bits.Mul64(h1, r0)
+		h0r1h, h0r1l := bits.Mul64(h0, r1)
+		h1r1h, h1r1l := bits.Mul64(h1, r1)
+		m1l, c := bits.Add64(h1r0l, h0r1l, 0)
+		m1h, _ := bits.Add64(h1r0h, h0r1h, c)
+		m2l, c := bits.Add64(h1r1l, h2*r0, 0)
+		m2h := h1r1h + c
+		t1, c := bits.Add64(m1l, h0r0h, 0)
+		t2, c := bits.Add64(m2l, m1h, c)
+		t3, _ := bits.Add64(m2h, h2*r1, c)
+		// Modulo 2^130-5: what lies from bit 130 up counts five times, as four times (in place) and once.
+		h0, h1, h2 = h0r0l, t1, t2&3
+		cl, ch := t2&^3, t3
+		h0, c = bits.Add64(h0, cl, 0)
+		h1, c = bits.Add64(h1, ch, c)
+		h2 += c
+		h0, c = bits.Add64(h0, cl>>2|ch<<62, 0)
+		h1, c = bits.Add64(h1, ch>>2, c)
+		h2 += c
+	}
+	g0, c := bits.Sub64(h0, 0xfffffffffffffffb, 0)
+	g1, c := bits.Sub64(h1, 0xffffffffffffffff, c)
+	if _, c = bits.Sub64(h2, 3, c); c == 0 {
+		h0, h1 = g0, g1
+	}
+	binary.LittleEndian.PutUint64(t[:], h0)
+	binary.LittleEndian.PutUint64(t[8:], h1)
 	return t
 }
 
@@ -7026,7 +7114,7 @@ func (r *locRun) mapRows() {
 	if err != nil {
 		return
 	}
-	syscall.Madvise(mem, syscall.MADV_RANDOM) // a lookup reads one row: no read-around
+	hostMadvise(mem, syscall.MADV_RANDOM) // a lookup reads one row: no read-around
 	r.rows = mem[locRunHeader:]
 	runtime.AddCleanup(r, func(mem []byte) { syscall.Munmap(mem) }, mem)
 }
@@ -22483,7 +22571,7 @@ func mapPackIndex(f *packFile, size int64, records int) (*packIndexView, error) 
 		packIndexViews.Add(-1)
 		return v, nil
 	}
-	syscall.Madvise(mem, syscall.MADV_RANDOM)
+	hostMadvise(mem, syscall.MADV_RANDOM)
 	v.mem, v.rows = mem, mem[at-page:]
 	return v, nil
 }
@@ -31045,10 +31133,7 @@ func currentBootID() [16]byte {
 		return *testBootID
 	}
 	bootIDOnce.Do(func() {
-		b, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
-		if err != nil {
-			return
-		}
+		b := hostBootID()
 		if raw, err := hex.DecodeString(strings.ReplaceAll(strings.TrimSpace(string(b)), "-", "")); err == nil && len(raw) == 16 {
 			copy(bootIDVal[:], raw)
 		}
@@ -37308,7 +37393,7 @@ func (s *Store) retireSealedPrefix(rep *SealReport) {
 
 func punchHole(f *os.File, off, n int64) error {
 	for {
-		err := syscall.Fallocate(int(f.Fd()), fallocPunch, off, n)
+		err := hostPunch(f, off, n)
 		if err != syscall.EINTR {
 			return err
 		}
@@ -45278,7 +45363,7 @@ func statfsSpace(root string) (int64, int64, error) {
 	if err := syscall.Statfs(root, &st); err != nil {
 		return 0, 0, err
 	}
-	return int64(st.Bavail) * st.Bsize, int64(st.Blocks) * st.Bsize, nil
+	return max(int64(st.Bavail), 0) * int64(st.Bsize), int64(st.Blocks) * int64(st.Bsize), nil
 }
 
 func (g *spaceGate) stat(dir string) (int64, int64, error) {
@@ -81046,11 +81131,6 @@ func backupPathCompare(a, b string) int {
 	}
 }
 
-const (
-	seekData = 3 // SEEK_DATA (Linux)
-	seekHole = 4 // SEEK_HOLE
-)
-
 var zeroPage = make([]byte, 64<<10)
 
 // copySparse copies size bytes of src into dst at the same offsets, leaving
@@ -84261,7 +84341,7 @@ func handoffProve(stage string, f *handoffFile, buf []byte, rep *HandoffReport) 
 	atomic.AddInt64(&rep.VerifiedBytes, f.size-f.from)
 	if d, err := os.Open(p); err == nil {
 		const dontNeed = 4 // POSIX_FADV_DONTNEED
-		syscall.Syscall6(syscall.SYS_FADVISE64, d.Fd(), 0, 0, dontNeed, 0, 0)
+		hostCall(hostCalls.fadvise64, d.Fd(), 0, 0, dontNeed)
 		d.Close()
 	}
 	if f.pack != "" {
@@ -84806,7 +84886,8 @@ func fileIdentOf(path string) (id fileIdent, ok bool) {
 	if err := syscall.Lstat(path, &st); err != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG {
 		return id, false
 	}
-	return fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}, true
+	mtime, ctime := hostTimes(&st)
+	return fileIdent{uint64(st.Dev), st.Ino, st.Size, mtime, ctime}, true
 }
 
 // handoffSeen remembers the files one live move has staged and proven. A nil
@@ -99777,7 +99858,8 @@ func fileStampOf(path string) (st fileStamp) {
 		return st
 	}
 	if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
-		st = fileStamp{uint64(sys.Dev), sys.Ino, sys.Size, sys.Mtim.Nano(), sys.Ctim.Nano()}
+		mtime, ctime := hostTimes(sys)
+		st = fileStamp{uint64(sys.Dev), sys.Ino, sys.Size, mtime.Nano(), ctime.Nano()}
 	}
 	return st
 }
@@ -102830,9 +102912,8 @@ func (t *exportStage) file(rel string, mod time.Time, fill func(*os.File) error)
 // syncFS writes out everything dirty in dir's file system. It only makes the fsyncs after it cheap, so a
 // system without the call loses time, not durability.
 func syncFS(dir string) {
-	nr := map[string]uintptr{"amd64": 306, "arm64": 267, "riscv64": 267, "loong64": 267}[runtime.GOARCH]
-	if d, err := os.Open(dir); err == nil && nr != 0 {
-		syscall.Syscall(nr, d.Fd(), 0, 0)
+	if d, err := os.Open(dir); err == nil {
+		hostCall(hostCalls.syncfs, d.Fd())
 		d.Close()
 	}
 }
@@ -156611,7 +156692,8 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 			}
 			return err
 		}
-		return enc.Encode([]any{rel, st.Dev, st.Ino, st.Mode, st.Size, st.Blocks, st.Mtim, st.Ctim})
+		mtime, ctime := hostTimes(st)
+		return enc.Encode([]any{rel, st.Dev, st.Ino, st.Mode, st.Size, st.Blocks, mtime, ctime})
 	})
 	if err != nil {
 		return key, err
@@ -191640,7 +191722,8 @@ type protCapture struct {
 func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
 	e := protMetaEnt{path: path, mode: uint32(fi.Mode().Perm()), size: fi.Size(), mtime: fi.ModTime().UnixNano()}
 	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
-		e.ctime, e.ino = st.Ctim.Nano(), st.Ino
+		_, ctime := hostTimes(st)
+		e.ctime, e.ino = ctime.Nano(), st.Ino
 	}
 	if fi.IsDir() {
 		e.kind, e.size, e.mtime, e.ctime, e.ino = protEntDir, 0, 0, 0, 0
@@ -197801,7 +197884,6 @@ func (s *Store) VolumeImportFile(path string, g VolumeGeometry) (*VolumeRoot, er
 
 // volDataRegions calls fn for every data region of f below size; a file system without hole support has one.
 func volDataRegions(f *os.File, size int64, fn func(off, n int64) error) error {
-	const seekData, seekHole = 3, 4
 	for off := int64(0); off < size; {
 		d, err := f.Seek(off, seekData)
 		if errors.Is(err, syscall.ENXIO) {
@@ -199216,7 +199298,7 @@ func (l *volLog) append(rec []byte, off int64) error {
 		l.room = end + volLogStep
 	}
 	fireTestHook(hookVolumeLogWritten)
-	if err := syscall.Fdatasync(int(l.f.Fd())); err != nil {
+	if err := hostDatasync(l.f); err != nil {
 		return err
 	}
 	fireTestHook(hookVolumeLogSynced)
@@ -205700,7 +205782,7 @@ func (t *FileTree) dropXattr(ino uint64, name string) error {
 		return err
 	}
 	if !ok {
-		return syscall.ENODATA
+		return errNoAttr
 	}
 	v.delta.set(ftXattrKey(ino, name), nil)
 	return nil
@@ -207147,6 +207229,9 @@ func hostSelfPath(path string, link bool) (string, func(), error) {
 	if !link {
 		return path, func() {}, nil
 	}
+	if hostCalls.listxattr == 0 { // no /proc/self/fd
+		return "", nil, ftErr("open", path, fs.ErrNotExist)
+	}
 	const oPath = 0x200000
 	fd, err := syscall.Open(path, oPath|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
 	if err != nil {
@@ -207158,6 +207243,9 @@ func hostSelfPath(path string, link bool) (string, func(), error) {
 // hostXattrs reads the extended attributes of a path of the host, of a link itself, in the order of their names. A file
 // system that has none has none. The mark that a restore leaves on its directory is not content.
 func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
+	if hostCalls.listxattr == 0 { // as on a file system without them
+		return nil, nil
+	}
 	at, done, err := hostSelfPath(path, link)
 	if err != nil {
 		return nil, err
@@ -207172,7 +207260,7 @@ func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
 		return buf[:max(n, 0)], err
 	}
 	var small [512]byte
-	names, err := get(small[:], func(b []byte) (int, error) { return syscall.Listxattr(at, b) })
+	names, err := get(small[:], func(b []byte) (int, error) { return hostCall(hostCalls.listxattr, at, b, len(b)) })
 	if errors.Is(err, syscall.EOPNOTSUPP) || err == nil && len(names) == 0 || link && errors.Is(err, fs.ErrNotExist) { // a link, and no /proc
 		return nil, nil
 	}
@@ -207183,8 +207271,8 @@ func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
 		if name == rsOrigin {
 			continue
 		}
-		v, err := get(make([]byte, 256), func(b []byte) (int, error) { return syscall.Getxattr(at, name, b) })
-		if errors.Is(err, syscall.ENODATA) || errors.Is(err, syscall.EOPNOTSUPP) { // gone meanwhile, or listed and not given
+		v, err := get(make([]byte, 256), func(b []byte) (int, error) { return hostCall(hostCalls.getxattr, at, name, b, len(b)) })
+		if errors.Is(err, errNoAttr) || errors.Is(err, syscall.EOPNOTSUPP) { // gone meanwhile, or listed and not given
 			continue
 		}
 		if err != nil {
@@ -207198,15 +207286,18 @@ func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
 
 // setHostXattr sets one, or removes it.
 func setHostXattr(path string, link bool, name string, value []byte, remove bool) error {
+	if hostCalls.setxattr == 0 {
+		return ftErr("setxattr "+name, path, syscall.EOPNOTSUPP)
+	}
 	at, done, err := hostSelfPath(path, link)
 	if err != nil {
 		return err
 	}
 	defer done()
 	if remove {
-		err = syscall.Removexattr(at, name)
+		_, err = hostCall(hostCalls.removexattr, at, name)
 	} else {
-		err = syscall.Setxattr(at, name, value, 0)
+		_, err = hostCall(hostCalls.setxattr, at, name, value, len(value), 0)
 	}
 	if err != nil {
 		return ftErr("setxattr "+name, path, err)
@@ -207282,7 +207373,7 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	if typ != 0 {
 		dev := uint64(0)
 		if typ&fs.ModeDevice != 0 && st != nil {
-			dev = uint64(st.Rdev)
+			dev = linuxDevice(runtime.GOOS, uint64(st.Rdev))
 		}
 		if ftTypeOf(typ) == 0 {
 			return fmt.Errorf("tree: %s is of a type a tree does not hold", host)
@@ -207668,7 +207759,7 @@ func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel fun
 				if l.res.Special++; resume {
 					os.Remove(p)
 				}
-				if err := syscall.Mknod(p, ftTypes[t].stat|0o600, int(i.Device)); err != nil {
+				if err := hostMknod(syscall.Mknod, p, ftTypes[t].stat|0o600, hostDevice(runtime.GOOS, i.Device)); err != nil {
 					return ftErr("mknod", p, err)
 				}
 				if err := l.attrs(stage, &i); err != nil {
@@ -207708,7 +207799,9 @@ func (l *ftLayout) attrs(at string, i *FileTreeInfo) error {
 	}
 	if i.Type == fs.ModeSymlink {
 		at, done, err := hostSelfPath(p, true)
-		if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		} else if err != nil {
 			return err
 		}
 		defer done()
@@ -207744,7 +207837,7 @@ func (l *ftLayout) xattrs(p string, i *FileTreeInfo) error {
 			if ok && bytes.Equal(want[k].Value, x.Value) {
 				want = slices.Delete(slices.Clone(want), k, k+1)
 			} else if !ok && may(x.Name) && x.Name != "security.selinux" { // which the system gives to every file
-				if err := setHostXattr(p, link, x.Name, nil, true); err != nil && !errors.Is(err, syscall.ENODATA) {
+				if err := setHostXattr(p, link, x.Name, nil, true); err != nil && !errors.Is(err, errNoAttr) {
 					return err
 				}
 			}
@@ -209514,7 +209607,7 @@ func (m *Mount) answer(r *fuseReq) (out fuseOut, err error) {
 		return nil, nil
 	case fuseLseek:
 		whence := r.u32(16)
-		if whence != 3 && whence != 4 { // SEEK_DATA, SEEK_HOLE
+		if whence != 3 && whence != 4 { // Linux's SEEK_DATA, SEEK_HOLE
 			return nil, syscall.EINVAL
 		}
 		at, err := m.fs.seek(r.node, int64(r.u64(8)), whence == 4)
@@ -209527,7 +209620,7 @@ func (m *Mount) answer(r *fuseReq) (out fuseOut, err error) {
 			return nil, err
 		}
 		out = make(fuseOut, fuseOutHeader, fuseOutHeader+80)
-		out.u64(h.Blocks, h.Bfree, h.Bavail, uint64(m.fs.files())+h.Ffree, h.Ffree)
+		out.u64(h.Blocks, h.Bfree, uint64(h.Bavail), uint64(m.fs.files())+uint64(h.Ffree), uint64(h.Ffree))
 		out.u32(uint32(h.Bsize), ftMaxName, uint32(h.Bsize), 0, 0, 0, 0, 0, 0, 0)
 		return out, nil
 	case fuseIoctl:
@@ -209849,7 +209942,7 @@ func (m *Mount) change(r *fuseReq) (out fuseOut, err error) {
 			case have && how&create != 0:
 				return syscall.EEXIST
 			case !have && how&replace != 0:
-				return syscall.ENODATA
+				return errNoAttr
 			}
 			return t.setXattr(r.node, name, []byte(value))
 		})
@@ -209896,7 +209989,7 @@ func (m *Mount) readXattr(r *fuseReq) (fuseOut, error) {
 		}
 		i, ok := slices.BinarySearchFunc(xs, n[0], func(x FileTreeXattr, n string) int { return strings.Compare(x.Name, n) })
 		if !ok {
-			return nil, syscall.ENODATA
+			return nil, errNoAttr
 		}
 		out = xs[i].Value
 	}
@@ -210270,6 +210363,9 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 
 // attach makes the mount and leaves its device in fd.
 func (m *Mount) attach() error {
+	if hostCalls.mount == 0 {
+		return fmt.Errorf("a mount needs Linux, this is %s; `zeros3 tree export` and `tree sync` work here", runtime.GOOS)
+	}
 	fi, err := os.Stat(m.Dir)
 	if err != nil {
 		return err
@@ -210277,17 +210373,17 @@ func (m *Mount) attach() error {
 	if !fi.IsDir() {
 		return ftErr("mount", m.Dir, syscall.ENOTDIR)
 	}
-	const noatime = 1024
-	flags, opts := uintptr(syscall.MS_NOSUID|syscall.MS_NODEV|noatime), "default_permissions"
+	const nosuid, nodev, readOnly, noatime = 2, 4, 1, 1024 // MS_*
+	flags, opts := uintptr(nosuid|nodev|noatime), "default_permissions"
 	if m.w == nil {
-		flags |= syscall.MS_RDONLY
+		flags |= readOnly
 	}
 	if m.opt.AllowOther {
 		opts += ",allow_other"
 	}
 	fd, err := syscall.Open("/dev/fuse", syscall.O_RDWR|syscall.O_CLOEXEC, 0)
 	if err == nil {
-		err = syscall.Mount("zeros3", m.Dir, "fuse.zeros3", flags, fmt.Sprintf("fd=%d,rootmode=40000,user_id=%d,group_id=%d,%s", fd, os.Geteuid(), os.Getegid(), opts))
+		_, err = hostCall(hostCalls.mount, "zeros3", m.Dir, "fuse.zeros3", flags, fmt.Sprintf("fd=%d,rootmode=40000,user_id=%d,group_id=%d,%s", fd, os.Geteuid(), os.Getegid(), opts))
 		if err == nil {
 			m.fd = fd
 			return nil
@@ -210307,7 +210403,8 @@ func (m *Mount) attach() error {
 	if m.helper == "" {
 		return fmt.Errorf("mounting on %s: %w, and there is no fusermount3 to ask", m.Dir, err)
 	}
-	pair, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_STREAM|syscall.SOCK_CLOEXEC, 0)
+	const sockCloexec, cmsgCloexec = 0x80000, 0x40000000
+	pair, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_STREAM|sockCloexec, 0)
 	if err != nil {
 		return err
 	}
@@ -210323,7 +210420,7 @@ func (m *Mount) attach() error {
 		return err
 	}
 	oob := make([]byte, syscall.CmsgSpace(4))
-	_, n, _, _, err := syscall.Recvmsg(pair[0], make([]byte, 1), oob, syscall.MSG_CMSG_CLOEXEC)
+	_, n, _, _, err := syscall.Recvmsg(pair[0], make([]byte, 1), oob, cmsgCloexec)
 	if err != nil {
 		return err
 	}
@@ -210367,7 +210464,7 @@ func (m *Mount) Unmount(detach bool) error {
 	}
 	flags := 0
 	if detach {
-		flags = syscall.MNT_DETACH
+		flags = 2 // MNT_DETACH
 	}
 	return syscall.Unmount(m.Dir, flags)
 }
@@ -224722,7 +224819,7 @@ func (t *treeRestore) addDir(h TreeHave, link bool) error {
 	hint := h.Tree == ""
 	if hint {
 		b := make([]byte, 128)
-		n, _ := syscall.Getxattr(h.Dir, rsOrigin, b)
+		n, _ := hostCall(hostCalls.getxattr, h.Dir, rsOrigin, b, len(b))
 		if h.Tree, h.Gen, _ = ckGeneration(string(b[:max(n, 0)])); !validSnapshotUUID(h.Tree) || h.Gen == 0 {
 			return nil
 		}
@@ -225107,7 +225204,7 @@ func (o *rsOut) open() error {
 			} else if e.flags == ftWoven {
 				// Space first: a mapping has no way to say that there is none.
 				woven = true
-				if o.err = syscall.Fallocate(int(f.Fd()), 0, e.start(), e.n); errors.Is(o.err, syscall.EOPNOTSUPP) {
+				if _, o.err = hostCall(hostCalls.fallocate, f.Fd(), 0, e.start(), e.n); errors.Is(o.err, syscall.EOPNOTSUPP) || errors.Is(o.err, syscall.ENOSYS) {
 					_, o.err = io.Copy(io.NewOffsetWriter(f, e.start()), io.LimitReader(zeroReader{}, e.n))
 				}
 			}
@@ -225302,7 +225399,7 @@ func (t *treeRestore) copyFile(from string, was fs.FileInfo, o *rsOut) error {
 		return err
 	}
 	const ficlone = 0x40049409
-	if _, _, no := syscall.Syscall(syscall.SYS_IOCTL, dst.Fd(), ficlone, src.Fd()); no != 0 {
+	if _, err := hostCall(hostCalls.ioctl, dst.Fd(), ficlone, src.Fd()); err != nil {
 		err = dst.Truncate(o.size)
 		for i := 0; i < len(o.ext) && err == nil; { // holes stay holes
 			at, end := o.ext[i].start(), o.ext[i].end
@@ -225560,7 +225657,8 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 			return res, err
 		}
 	}
-	syscall.Setxattr(t.stage, rsOrigin, []byte(volKeyOf(t.r.root.Tree, t.r.root.Gen)), 0)
+	origin := volKeyOf(t.r.root.Tree, t.r.root.Gen)
+	hostCall(hostCalls.setxattr, t.stage, rsOrigin, []byte(origin), len(origin), 0)
 	if err := t.l.finish(shared); err != nil {
 		return res, err
 	}
@@ -225647,24 +225745,13 @@ func (t *treeRestore) extra(out string) error {
 // exchangeDirs puts a in b's place at once and returns where b then is. A file system that cannot exchange has a moment
 // without either.
 func exchangeDirs(a, b string) (string, error) {
-	nr := map[string]uintptr{"amd64": 316, "arm64": 276, "riscv64": 276, "loong64": 276}[runtime.GOARCH]
-	if nr != 0 {
-		p, err := syscall.BytePtrFromString(a)
-		q, err2 := syscall.BytePtrFromString(b)
-		if err := cmp.Or(err, err2); err != nil {
-			return "", err
-		}
-		const cwd = ^uintptr(99)                                                                                     // AT_FDCWD
-		_, _, no := syscall.Syscall6(nr, cwd, reflect.ValueOf(p).Pointer(), cwd, reflect.ValueOf(q).Pointer(), 2, 0) // RENAME_EXCHANGE
-		runtime.KeepAlive(p)
-		runtime.KeepAlive(q)
-		switch no {
-		case 0:
-			return a, nil
-		case syscall.ENOSYS, syscall.EINVAL:
-		default:
-			return "", &os.LinkError{Op: "exchange", Old: a, New: b, Err: no}
-		}
+	const cwd, exchange = ^uintptr(99), 2 // AT_FDCWD, RENAME_EXCHANGE
+	switch _, err := hostCall(hostCalls.renameat2, cwd, a, cwd, b, exchange); {
+	case err == nil:
+		return a, nil
+	case errors.Is(err, syscall.ENOSYS), errors.Is(err, syscall.EINVAL):
+	default:
+		return "", &os.LinkError{Op: "exchange", Old: a, New: b, Err: err}
 	}
 	gone := a + ".old"
 	if err := os.Rename(b, gone); err != nil {
@@ -228091,9 +228178,9 @@ type PoolReply struct {
 
 // poolDevice names the device under the store's files within this running system.
 func poolDevice(root string) string {
-	boot, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+	boot := hostBootID()
 	var st syscall.Stat_t
-	if err != nil || syscall.Stat(root, &st) != nil {
+	if len(boot) == 0 || syscall.Stat(root, &st) != nil {
 		return ""
 	}
 	sum := sha256.Sum256(fmt.Appendf(nil, "zeros3/pool device\x00%s\x00%d", bytes.TrimSpace(boot), st.Dev))
@@ -238027,7 +238114,8 @@ func readBudgetFile(path string) (id fileIdent, p BudgetPolicy, err error) {
 		return id, p, err
 	}
 	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
-		id = fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}
+		mtime, ctime := hostTimes(st)
+		id = fileIdent{uint64(st.Dev), st.Ino, st.Size, mtime, ctime}
 	}
 	data, err := os.ReadFile(path)
 	if err == nil {
@@ -246457,7 +246545,7 @@ func writeTreeError(w http.ResponseWriter, err error) {
 		{syscall.E2BIG, http.StatusBadRequest, "InvalidArgument"},
 		{syscall.ERANGE, http.StatusBadRequest, "InvalidArgument"},
 		{syscall.ENXIO, http.StatusBadRequest, "IsASpecialFile"},
-		{syscall.ENODATA, http.StatusNotFound, "NoSuchAttribute"},
+		{errNoAttr, http.StatusNotFound, "NoSuchAttribute"},
 		{syscall.ENAMETOOLONG, http.StatusBadRequest, "InvalidArgument"},
 	} {
 		if errors.As(err, &pe) && errors.Is(err, c.err) {
@@ -270226,4 +270314,228 @@ func postSource(cfg syncClientConfig, req *sourceRequest) (out sourceResponse, e
 		return out, fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(b))
 	}
 	return out, json.Unmarshal(b, &out)
+}
+
+// =============================================================================
+// 16zw. Host systems other than Linux (DF202)
+//
+// The engine is one file that must compile for every system it serves, and package syscall has a different set of names
+// on each. What only Linux has is therefore called by number, and the numbers exist only there: on another system, or a
+// processor not listed, every call here is ENOSYS and its caller does what it does on a file system without the feature.
+//
+//	feature                       Linux       FreeBSD              macOS
+//	free a range of a file        fallocate   fspacectl            no: a sealed journal keeps its length
+//	flush a volume's log          fdatasync   fsync                F_FULLFSYNC (os.File.Sync)
+//	the running system's ID       /proc       kern.boot_id         kern.bootsessionuuid
+//	extended attributes of trees  yes         no: counted as left  no: counted as left
+//	exchange of two directories   renameat2   two renames          two renames
+//	mount                         FUSE        refused              refused
+//
+// Numbers of two whences and of devices differ as well. Trees hold device numbers as Linux encodes them.
+// =============================================================================
+
+// linuxCalls are the numbers of system calls that package syscall does not name on every system.
+type linuxCalls struct {
+	fallocate, fdatasync, fadvise64, mount, setxattr, getxattr, listxattr, removexattr, ioctl, syncfs, renameat2 uintptr
+}
+
+// linuxCallsGeneric are those of the processors Linux came to last.
+var linuxCallsGeneric = linuxCalls{47, 83, 223, 40, 5, 8, 11, 14, 29, 267, 276}
+
+var linuxCallNumbers = map[string]linuxCalls{
+	"amd64":    {285, 75, 221, 165, 188, 191, 194, 197, 16, 306, 316},
+	"arm64":    linuxCallsGeneric,
+	"riscv64":  linuxCallsGeneric,
+	"loong64":  linuxCallsGeneric,
+	"s390x":    {314, 148, 253, 21, 224, 227, 230, 233, 54, 338, 347},
+	"ppc64":    {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
+	"ppc64le":  {309, 148, 233, 21, 209, 212, 215, 218, 54, 348, 357},
+	"mips64":   {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
+	"mips64le": {5279, 5073, 5215, 5160, 5180, 5183, 5186, 5189, 5015, 5301, 5311},
+}
+
+// hostCalls are the numbers on this host, all zero where it is not Linux.
+var hostCalls = hostCallsOf(runtime.GOOS, runtime.GOARCH)
+
+func hostCallsOf(goos, goarch string) linuxCalls {
+	if goos != "linux" {
+		return linuxCalls{}
+	}
+	return linuxCallNumbers[goarch]
+}
+
+// hostCall makes system call nr. A string is passed as a pointer to its bytes and a NUL, a []byte as one to its first.
+func hostCall(nr uintptr, args ...any) (int, error) {
+	if nr == 0 {
+		return 0, syscall.ENOSYS
+	}
+	var a [6]uintptr
+	var held [6][]byte
+	for i, x := range args {
+		switch x := x.(type) {
+		case uintptr:
+			a[i] = x
+		case int:
+			a[i] = uintptr(x)
+		case int64:
+			a[i] = uintptr(x)
+		case string:
+			b, err := syscall.ByteSliceFromString(x)
+			if err != nil {
+				return 0, err
+			}
+			held[i] = b
+		case []byte:
+			held[i] = x
+		default:
+			panic("hostCall: an argument of another type")
+		}
+		if len(held[i]) > 0 {
+			a[i] = reflect.ValueOf(held[i]).Pointer() // the compiler keeps what this points to off the stack, so it stays there
+		}
+	}
+	r, _, no := syscall.Syscall6(nr, a[0], a[1], a[2], a[3], a[4], a[5])
+	runtime.KeepAlive(&held)
+	if no != 0 {
+		return 0, no
+	}
+	return int(r), nil
+}
+
+// hostMadvise advises about mapped memory. It is only advice.
+func hostMadvise(mem []byte, advice int) {
+	if len(mem) > 0 {
+		hostCall(syscall.SYS_MADVISE, mem, len(mem), advice)
+	}
+}
+
+// hostPunch frees n bytes of f at off, which read as zeros from then on. The file keeps its size.
+func hostPunch(f *os.File, off, n int64) error {
+	if runtime.GOOS != "freebsd" {
+		_, err := hostCall(hostCalls.fallocate, f.Fd(), fallocPunch, off, n)
+		return err
+	}
+	// Where the file system cannot free the range the kernel writes zeros, which costs what a hole is to save. Ask first.
+	const fpathconf, deallocPresent, fspacectl, dealloc = 192, 65, 580, 1
+	if can, err := hostCall(fpathconf, f.Fd(), deallocPresent); err != nil || can != 1 {
+		return syscall.EOPNOTSUPP
+	}
+	for n > 0 { // a call may do a part, and says what is left
+		r := binary.NativeEndian.AppendUint64(binary.NativeEndian.AppendUint64(nil, uint64(off)), uint64(n))
+		if _, err := hostCall(fspacectl, f.Fd(), dealloc, r, 0, r); err != nil {
+			return err
+		}
+		left := int64(binary.NativeEndian.Uint64(r[8:]))
+		if left >= n {
+			return syscall.EIO
+		}
+		off, n = int64(binary.NativeEndian.Uint64(r)), left
+	}
+	return nil
+}
+
+// hostDatasync makes f's bytes durable, and its size where that is needed to read them.
+func hostDatasync(f *os.File) error {
+	if hostCalls.fdatasync == 0 {
+		return f.Sync()
+	}
+	if _, _, no := syscall.Syscall(hostCalls.fdatasync, f.Fd(), 0, 0); no != 0 {
+		return no
+	}
+	return nil
+}
+
+// seekData and seekHole are the whences of lseek(2) that find data and holes. macOS has them the other way round.
+var seekData, seekHole = hostWhences(runtime.GOOS)
+
+func hostWhences(goos string) (data, hole int) {
+	if goos == "darwin" {
+		return 4, 3
+	}
+	return 3, 4
+}
+
+// errNoAttr is what this host says of an extended attribute that is not there: ENODATA on Linux, ENOATTR elsewhere.
+var errNoAttr = hostNoAttr(runtime.GOOS, runtime.GOARCH)
+
+func hostNoAttr(goos, goarch string) syscall.Errno {
+	switch goos {
+	case "darwin":
+		return 93
+	case "freebsd":
+		return 87
+	}
+	return 61
+}
+
+// hostStat finds the times of a Stat_t under either pair of names: a selector takes the shallowest field, so those that
+// syscall.Stat_t has are its own, and the others are the empty ones below.
+type (
+	hostStat struct {
+		*syscall.Stat_t
+		hostStatElse
+	}
+	hostStatElse struct{ hostStatNone }
+	hostStatNone struct{ Mtim, Ctim, Mtimespec, Ctimespec syscall.Timespec }
+)
+
+func hostTimes(st *syscall.Stat_t) (mtime, ctime syscall.Timespec) {
+	h := hostStat{Stat_t: st}
+	if runtime.GOOS == "darwin" || runtime.GOOS == "freebsd" {
+		return h.Mtimespec, h.Ctimespec
+	}
+	return h.Mtim, h.Ctim
+}
+
+// hostMknod is syscall.Mknod, whose last argument has a type of its own on FreeBSD.
+func hostMknod[D int | uint64](mknod func(string, uint32, D) error, path string, mode uint32, dev uint64) error {
+	return mknod(path, mode, D(dev))
+}
+
+// linuxDevice is the number Linux gives to the device that goos calls dev, and hostDevice the other way.
+func linuxDevice(goos string, dev uint64) uint64 {
+	var major, minor uint64
+	switch goos {
+	case "darwin":
+		major, minor = dev>>24&0xff, dev&0xffffff
+	case "freebsd":
+		major, minor = dev>>32&0xffffff00|dev>>8&0xff, dev>>24&0xff00|dev&0xffff00ff
+	default:
+		return dev
+	}
+	return minor&0xff | major&0xfff<<8 | minor&^0xff<<12 | major&^0xfff<<32
+}
+
+func hostDevice(goos string, dev uint64) uint64 {
+	major, minor := dev>>8&0xfff|dev>>32&0xfffff000, dev&0xff|dev>>12&0xffffff00
+	switch goos {
+	case "darwin":
+		return major<<24 | minor
+	case "freebsd":
+		return major&0xffffff00<<32 | major&0xff<<8 | minor&0xff00<<24 | minor&0xffff00ff
+	}
+	return dev
+}
+
+// hostBootID is a UUID, as text, that the kernel made when it started, or nothing.
+func hostBootID() []byte {
+	var nr uintptr
+	var name string
+	switch runtime.GOOS {
+	case "darwin":
+		nr, name = 274, "kern.bootsessionuuid"
+	case "freebsd":
+		nr, name = 570, "kern.boot_id"
+	default:
+		b, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+		if err != nil {
+			return nil
+		}
+		return bytes.TrimSpace(b)
+	}
+	out, size := make([]byte, 64), binary.NativeEndian.AppendUint64(nil, 64)
+	if _, err := hostCall(nr, name, len(name), out, size); err != nil {
+		return nil
+	}
+	return bytes.TrimRight(out[:min(binary.NativeEndian.Uint64(size), 64)], "\x00\n")
 }
