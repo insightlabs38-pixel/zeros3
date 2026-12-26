@@ -1,0 +1,24 @@
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/tree-foreign
+    regression_test.go:134: native workspace mode=tree-foreign exact cleanup
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/nonempty
+    regression_test.go:107: refused unrelated existing bucket mode=nonempty
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/upload
+    regression_test.go:107: refused unrelated existing bucket mode=upload
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/versioned
+    regression_test.go:107: refused unrelated existing bucket mode=versioned
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/new
+    regression_test.go:134: native workspace mode=new exact cleanup
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/empty-retry
+    regression_test.go:134: native workspace mode=empty-retry exact cleanup
+=== RUN   TestBacklogNativeWorkspaceBucketBoundary1822/cut
+    regression_test.go:134: native workspace mode=cut exact cleanup
+--- PASS: TestBacklogNativeWorkspaceBucketBoundary1822 (0.05s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/tree-foreign (0.00s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/nonempty (0.01s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/upload (0.00s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/versioned (0.00s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/new (0.01s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/empty-retry (0.00s)
+    --- PASS: TestBacklogNativeWorkspaceBucketBoundary1822/cut (0.02s)
+PASS

@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40884,26 +40884,33 @@
+ }
+ 
+ func (s *Store) createBucketAt(name string, createdAt time.Time) error {
++	_, _, err := s.createBucketAtResult(name, createdAt)
++	return err
++}
++
++// createBucketAtResult also reports the exact created/existing incarnation.
++// Ordinary callers retain their idempotent creation contract.
++func (s *Store) createBucketAtResult(name string, createdAt time.Time) (bool, time.Time, error) {
+ 	if name == "" {
+-		return fmt.Errorf("invalid bucket name")
++		return false, time.Time{}, fmt.Errorf("invalid bucket name")
+ 	}
+ 	s.commitMu.Lock()
+ 	defer s.commitMu.Unlock()
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if _, exists := s.buckets[name]; exists {
+-		return nil
++	if old := s.buckets[name]; old != nil {
++		return false, old.createdAt, nil
+ 	}
+ 	payload, err := json.Marshal(journalCreateBucketPayload{Bucket: name, CreatedAt: createdAt})
+ 	if err != nil {
+-		return err
++		return false, time.Time{}, err
+ 	}
+ 	if _, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload); err != nil {
+-		return err
++		return false, time.Time{}, err
+ 	}
+ 	s.buckets[name] = &bucketEntry{name: name, createdAt: createdAt}
+ 	s.nsMetadataDebtApplied()
+-	return nil
++	return true, createdAt, nil
+ }
+ 
+ // ListBuckets returns the names of every currently visible bucket, sorted
+@@ -40940,7 +40947,10 @@
+ 	return s.submitSerialMutation(func() error { return s.deleteBucket(name) })
+ }
+ 
+-func (s *Store) deleteBucket(name string) error {
++func (s *Store) deleteBucket(name string) error { return s.deleteBucketIfAt(name, nil) }
++
++// deleteBucketIfAt avoids cleaning up a different ordinary bucket incarnation.
++func (s *Store) deleteBucketIfAt(name string, expect *time.Time) error {
+ 	s.commitMu.Lock()
+ 	defer s.commitMu.Unlock()
+ 	s.mu.Lock()
+@@ -40949,6 +40959,9 @@
+ 	if !ok {
+ 		return errNoSuchBucket
+ 	}
++	if expect != nil && !b.createdAt.Equal(*expect) {
++		return errVolumeConflict
++	}
+ 	if b.count > 0 {
+ 		return errBucketNotEmpty
+ 	}
+@@ -157404,7 +157417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "00b52ed5d61e2d7806d8adc0176a7670c8ade463753f1c31ed4fb83f8ee26419"
+ 
+ // END rgProducerSource
+ 
+@@ -235473,7 +235486,7 @@
+ 			}
+ 			snaps = append(snaps, m)
+ 			place := "s3://" + bucket + "/" + m.listPrefix()
+-			t.If, t.Do = append(t.If, TransactionCondition{Empty: place}), append(t.Do, TransactionChange{RestorePrefix: place, Snapshot: m.ID})
++			t.Do = append(t.Do, TransactionChange{RestorePrefix: place, Snapshot: m.ID})
+ 			rec.Members, at = append(rec.Members, m), append(at, -1)
+ 			continue
+ 		}
+@@ -235511,16 +235524,26 @@
+ 		}
+ 		return rec.put()
+ 	}})
++	created := false
+ 	if len(snaps) > 0 {
+-		if err := s.CreateBucket(bucket); err != nil {
++		at := time.Now().UTC()
++		if err := s.submitSerialMutation(func() error {
++			var e error
++			created, t.workspaceCreated, e = s.createBucketAtResult(bucket, at)
++			return e
++		}); err != nil {
+ 			return nil, err
+ 		}
++		// A workspace claims its whole bucket, never just the member
++		// prefixes. Empty interrupted-fork buckets remain replayable.
++		t.workspaceBucket = bucket
++		t.If = append(t.If, TransactionCondition{Empty: "s3://" + bucket + "/"})
+ 	}
+ 	fireTestHook(hookWorkspaceForked)
+ 	done, err := s.Transact(ctx, t)
+ 	if err != nil {
+-		if len(snaps) > 0 {
+-			s.DeleteBucket(bucket) // refuses one that got objects
++		if created {
++			s.submitSerialMutation(func() error { return s.deleteBucketIfAt(bucket, &t.workspaceCreated) })
+ 		}
+ 		return nil, err
+ 	}
+@@ -235577,7 +235600,7 @@
+ 			return res, fmt.Errorf("member %s: %w", m.Name, err)
+ 		}
+ 	}
+-	if b := workBucket + series; s.HeadBucket(b) == nil {
++	if b := workBucket + series; slices.ContainsFunc(c.Members, func(m CaptureMember) bool { return m.Kind == "snapshot" && m.Bucket == b }) && s.HeadBucket(b) == nil {
+ 		if err := s.ownEmpty(b, nil); err != nil {
+ 			return res, err
+ 		}
+@@ -248327,11 +248350,13 @@
+ 	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
+ 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
+ 
+-	op     *operation
+-	digest [32]byte
+-	snaps  map[string]*SnapshotView       // those it names, held while it runs
+-	extra  func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
+-	roots  *rootTxn                       // Roots and the conditions on roots, staged
++	op               *operation
++	digest           [32]byte
++	snaps            map[string]*SnapshotView       // those it names, held while it runs
++	extra            func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
++	roots            *rootTxn                       // Roots and the conditions on roots, staged
++	workspaceBucket  string                         // internal workspace fork reservation
++	workspaceCreated time.Time                      // exact current bucket incarnation
+ }
+ 
+ // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
+@@ -248985,6 +249010,21 @@
+ 	}); err != nil {
+ 		return err
+ 	}
++	if req.workspaceBucket != "" {
++		s.mu.Lock()
++		b := s.buckets[req.workspaceBucket]
++		bad := b == nil || b.versions || !b.createdAt.Equal(req.workspaceCreated)
++		for _, u := range s.uploads {
++			if u.bucket == req.workspaceBucket {
++				bad = true
++				break
++			}
++		}
++		s.mu.Unlock()
++		if bad {
++			return fmt.Errorf("%w: workspace bucket has another incarnation, versions or active uploads", errTransactionCond)
++		}
++	}
+ 	if err := p.conditions(req.If); err != nil {
+ 		return err
+ 	}
