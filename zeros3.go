@@ -222824,6 +222824,7 @@ type selRange struct {
 	loOpen, hiOpen   bool // no bound
 	loStrict, strict bool // the bounds themselves are out (strings)
 	nan              bool // NaN, if it is the greatest number, matches
+	loose            bool // a literal may mean more than one number
 }
 
 func (r *selRange) point() bool {
@@ -222858,6 +222859,7 @@ func (t *selType) bind(lo, hi []selBound) (r selRange, ok bool) {
 		if !ok {
 			return r, false
 		}
+		r.loose = r.loose || h.lo.Cmp(h.hi) != 0
 		if i < len(lo) {
 			k, ok := t.least(h.lo, b.strict)
 			if !ok {
@@ -222997,7 +222999,7 @@ func (f *colFacts) may(r *selRange) bool {
 
 // only reports that all values are the one that r is.
 func (f *colFacts) only(r *selRange) bool {
-	if !r.point() || f.nans != 0 {
+	if !r.point() || r.loose || f.nans != 0 {
 		return false
 	}
 	if f.class == 'b' {
@@ -264055,6 +264057,9 @@ func (s *Store) viewSelect(x *view, q *ViewRequest) error {
 		}
 		rec.Members[i].Select = &sel
 		x.lease.Version = viewSelectVersion
+		if q.From != "" {
+			x.lease.Plan = "" // that was the other view's
+		}
 	}
 	rec.Cut = viewCut(rec.Members)
 	x.roots()
