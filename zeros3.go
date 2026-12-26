@@ -222159,6 +222159,7 @@ const (
 	selFilterMax    = 1 << 15  // blocks of 32 bytes
 	selBoundMax     = 256      // bytes of a string that bounds others
 	selPageMax      = 64 << 20 // of a page, stored or decoded
+	selChunkMax     = 4 << 30  // of the pages of a column chunk, decoded
 	selFilesMax     = 200_000  // of one member
 	selMemoryMax    = 256 << 20
 	selWhereMax     = 64 << 10
@@ -223918,6 +223919,7 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 		v.bloom = make([]uint32, 8*blocks)
 	}
 	var buf, plain []byte // of the pages, used again
+	work := int64(0)
 	for size > 0 {
 		var p *repPQPage
 		for want := 256; ; want *= 4 {
@@ -223934,6 +223936,9 @@ func pqChunkFacts(r *bufio.Reader, size int64, codec, n int64, t *selType, filte
 		}
 		if size -= int64(p.HdrLen) + int64(p.Comp); size < 0 || p.Comp > selPageMax || p.Uncomp > selPageMax {
 			return nil, factsErr("a page is too long")
+		}
+		if work += int64(p.Uncomp); work > selChunkMax {
+			return nil, factsErr("the column chunk is too long")
 		}
 		r.Discard(p.HdrLen)
 		if cap(buf) < int(p.Comp) {
@@ -224592,7 +224597,11 @@ func (p *selPlanner) facts(x *selSource, leaf, g int, filter bool) (*colFacts, e
 	}
 	s := p.r.s
 	p.facts0.Add(1)
-	k, named := factsKeyOf(x.in, c.off, c.size, c.codec, c.values, t)
+	in, err := p.r.input(x.f) // one for each worker: it remembers where it was
+	if err != nil {
+		return nil, err
+	}
+	k, named := factsKeyOf(in, c.off, c.size, c.codec, c.values, t)
 	plain, full := factsKey(k[:16]), factsKey(k[16:])
 	var f *colFacts
 	if named {
@@ -224605,8 +224614,7 @@ func (p *selPlanner) facts(x *selSource, leaf, g int, filter bool) (*colFacts, e
 	}
 	if f == nil {
 		s.selSlots() <- struct{}{}
-		rd := x.in.open(c.off, c.size)
-		var err error
+		rd := in.open(c.off, c.size)
 		f, err = pqChunkFacts(bufio.NewReaderSize(rd, 64<<10), c.size, c.codec, c.values, t, filter)
 		rd.Close()
 		<-s.selSlots()
