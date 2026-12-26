@@ -1,0 +1,7 @@
+disjoint bytes same block (False, True, 510)
+overlapping partial (False, True, 510)
+separate blocks (True, False, 0)
+later full block (True, True, 0)
+partial zero/discard model (False, True, 510)
+aligned=True arms=1000 naive_mismatch=0 block_fence=395 correct_but_fenced=395 different_bytes=0
+aligned=False arms=1000 naive_mismatch=508 block_fence=559 correct_but_fenced=51 different_bytes=606976
