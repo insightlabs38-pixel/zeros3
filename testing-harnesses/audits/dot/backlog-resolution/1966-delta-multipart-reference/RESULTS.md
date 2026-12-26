@@ -1,0 +1,2 @@
+# Multipart reference passed
+Complete actual two Parquet parts 18134/19098B, source SHA receipts, real external DeltaTable version4 restored exact21,550 rows SHA row digest68288e...; reference selected version4. Missing part with no older logs rejected by reference and independent TableNotFoundError. With exact previous checkpoint3 and commit4, reference selects3, ignores incomplete part and external reader returns exact version4 digest. Future native closure must ignore incomplete multipart, not truncate to an earlier logical version silently.

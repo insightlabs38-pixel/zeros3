@@ -1,0 +1,13 @@
+=== RUN   TestBacklogNativeZarrFacts1952
+    regression_test.go:287: native pinned array=t5-zstd-base actual facts=126 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=0
+    regression_test.go:288: native pinned array=t5-zstd-edit actual facts=126 cache_hits=123 no_body_read_hits=123 content_read_hits=0 missing_fill=1
+    regression_test.go:289: native pinned array=t5-shard-edit actual facts=126 cache_hits=125 no_body_read_hits=120 content_read_hits=5 missing_fill=1
+    regression_test.go:290: native pinned array=bert-gzip-big actual facts=5 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=0
+    regression_test.go:291: native pinned array=llama-raw actual facts=125 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=0
+    regression_test.go:292: native pinned array=bert-shard-control actual facts=5 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=1
+    regression_test.go:293: native pinned array=rank3 actual facts=8 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=1
+    regression_test.go:294: native pinned array=rank1 actual facts=5 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=1
+    regression_test.go:295: native pinned array=scalar actual facts=1 cache_hits=0 no_body_read_hits=0 content_read_hits=0 missing_fill=0
+    regression_test.go:317: native pinned array=t5-zstd-edit actual facts=126 cache_hits=125 no_body_read_hits=125 content_read_hits=0 missing_fill=1
+--- PASS: TestBacklogNativeZarrFacts1952 (0.41s)
+PASS
