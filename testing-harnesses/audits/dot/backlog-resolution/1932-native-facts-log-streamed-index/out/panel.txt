@@ -1,0 +1,30 @@
+=== RUN   TestBacklogNativeFactsLog1932
+    regression_test.go:67: actual physical files=27 decoded column chunks=133
+=== RUN   TestBacklogNativeFactsLog1932/2097152
+    regression_test.go:95: cache geometry gen0=1575242 gen1=2091391 entries=369/472
+    regression_test.go:143: limit=2097152 stock=true pair=0 wall=2.380749ms alloc=8152208
+    regression_test.go:143: limit=2097152 stock=false pair=0 wall=826.479µs alloc=248240
+    regression_test.go:143: limit=2097152 stock=false pair=1 wall=972.05µs alloc=248240
+    regression_test.go:143: limit=2097152 stock=true pair=1 wall=3.614544ms alloc=8152208
+    regression_test.go:143: limit=2097152 stock=true pair=2 wall=1.791969ms alloc=8152208
+    regression_test.go:143: limit=2097152 stock=false pair=2 wall=955.525µs alloc=248240
+    regression_test.go:143: limit=2097152 stock=false pair=3 wall=913.521µs alloc=248240
+    regression_test.go:143: limit=2097152 stock=true pair=3 wall=3.854952ms alloc=8152208
+    regression_test.go:143: limit=2097152 stock=true pair=4 wall=2.217782ms alloc=8152208
+    regression_test.go:143: limit=2097152 stock=false pair=4 wall=865.919µs alloc=248240
+=== RUN   TestBacklogNativeFactsLog1932/16777216
+    regression_test.go:95: cache geometry gen0=12584686 gen1=16775852 entries=2885/3814
+    regression_test.go:143: limit=16777216 stock=true pair=0 wall=21.280451ms alloc=62777296
+    regression_test.go:143: limit=16777216 stock=false pair=0 wall=7.296869ms alloc=1109232
+    regression_test.go:143: limit=16777216 stock=false pair=1 wall=7.542811ms alloc=1109232
+    regression_test.go:143: limit=16777216 stock=true pair=1 wall=22.583716ms alloc=62777296
+    regression_test.go:143: limit=16777216 stock=true pair=2 wall=14.198917ms alloc=62777296
+    regression_test.go:143: limit=16777216 stock=false pair=2 wall=8.815335ms alloc=1109232
+    regression_test.go:143: limit=16777216 stock=false pair=3 wall=8.165412ms alloc=1109232
+    regression_test.go:143: limit=16777216 stock=true pair=3 wall=21.16045ms alloc=62777296
+    regression_test.go:143: limit=16777216 stock=true pair=4 wall=15.82459ms alloc=62777296
+    regression_test.go:143: limit=16777216 stock=false pair=4 wall=7.193874ms alloc=1109232
+--- PASS: TestBacklogNativeFactsLog1932 (1.28s)
+    --- PASS: TestBacklogNativeFactsLog1932/2097152 (0.07s)
+    --- PASS: TestBacklogNativeFactsLog1932/16777216 (1.13s)
+PASS
