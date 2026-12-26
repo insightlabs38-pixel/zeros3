@@ -1,0 +1,21 @@
+=== RUN   TestBacklogProtectedForwardAssembly1668
+    regression_test.go:74: assemble1668 actual fragmented size=12582912 reused=12582912 rows=212
+    regression_test.go:74: assemble1668 actual concentrated size=12582912 reused=12582912 rows=212
+    regression_test.go:245: assemble1668 domains=3 pattern=fragmented window=0 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=131072 wall_ms=73.960
+    regression_test.go:245: assemble1668 domains=3 pattern=fragmented window=524288 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=524288 wall_ms=86.384
+    regression_test.go:245: assemble1668 domains=3 pattern=fragmented window=2097152 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=2097152 wall_ms=65.449
+    regression_test.go:245: assemble1668 domains=3 pattern=fragmented window=4194304 output=12582912 opens=72 helper=9491064 reconstructed=0 retained=3145728 wall_ms=61.036
+    regression_test.go:245: assemble1668 domains=3 pattern=concentrated window=0 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 wall_ms=74.641
+    regression_test.go:245: assemble1668 domains=3 pattern=concentrated window=524288 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 wall_ms=39.093
+    regression_test.go:245: assemble1668 domains=3 pattern=concentrated window=2097152 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=524288 wall_ms=36.651
+    regression_test.go:245: assemble1668 domains=3 pattern=concentrated window=4194304 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=1048576 wall_ms=29.527
+    regression_test.go:245: assemble1668 domains=2 pattern=fragmented window=0 output=12582912 opens=96 helper=17343168 reconstructed=328 retained=131072 wall_ms=66.183
+    regression_test.go:245: assemble1668 domains=2 pattern=fragmented window=524288 output=12582912 opens=96 helper=17343168 reconstructed=328 retained=524288 wall_ms=96.351
+    regression_test.go:245: assemble1668 domains=2 pattern=fragmented window=2097152 output=12582912 opens=96 helper=17343168 reconstructed=328 retained=2097152 wall_ms=108.062
+    regression_test.go:245: assemble1668 domains=2 pattern=fragmented window=4194304 output=12582912 opens=72 helper=13007376 reconstructed=246 retained=3145728 wall_ms=67.760
+    regression_test.go:245: assemble1668 domains=2 pattern=concentrated window=0 output=12582912 opens=24 helper=4335792 reconstructed=82 retained=131072 wall_ms=59.169
+    regression_test.go:245: assemble1668 domains=2 pattern=concentrated window=524288 output=12582912 opens=24 helper=4335792 reconstructed=82 retained=131072 wall_ms=27.785
+    regression_test.go:245: assemble1668 domains=2 pattern=concentrated window=2097152 output=12582912 opens=24 helper=4335792 reconstructed=82 retained=524288 wall_ms=26.866
+    regression_test.go:245: assemble1668 domains=2 pattern=concentrated window=4194304 output=12582912 opens=24 helper=4335792 reconstructed=82 retained=1048576 wall_ms=25.484
+--- PASS: TestBacklogProtectedForwardAssembly1668 (1.12s)
+PASS
