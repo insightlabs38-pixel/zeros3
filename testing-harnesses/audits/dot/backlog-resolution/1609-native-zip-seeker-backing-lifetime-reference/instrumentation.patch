@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163908,6 +163908,7 @@
+ 	return zipParseRejectedBacking(c, nil)
+ }
+ 
++var zipTableObserve1609 func([]byte)
+ func zipParseRejectedBacking(c *repCall, rejected *int) ([]zipSeg, error) {
+ 	if rejected != nil {
+ 		*rejected = 0
+@@ -163926,6 +163927,7 @@
+ 		return nil, err
+ 	}
+ 	backing := cap(t)
++	if zipTableObserve1609!=nil {zipTableObserve1609(t)}
+ 	bad := func(what string) error { return repCorrupt("zip table %s", what) }
+ 	uv := func() (int64, bool) {
+ 		v, k := binary.Uvarint(t)
