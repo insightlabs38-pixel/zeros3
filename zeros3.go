@@ -43586,6 +43586,16 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 	}
 
 	rawPayloadHeader := r.Header.Get("X-Amz-Content-Sha256")
+	byBody := rawPayloadHeader == "" && strings.HasPrefix(rawPath, zeros3IcebergPrefix)
+	if byBody { // SigV4 as it is for services but S3: the signature covers the body's digest, and no header says it
+		body, err := readAllLimited(r.Body, iceMaxSigned)
+		if err != nil {
+			return signedPayload{}, &authError{code: "InvalidRequest", msg: "failed to read request body"}
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		h := sha256.Sum256(body)
+		rawPayloadHeader = hex.EncodeToString(h[:])
+	}
 	if rawPayloadHeader == "" {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "missing or invalid X-Amz-Content-Sha256"}
 	}
@@ -43605,7 +43615,7 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 			hasHost = true
 		}
 	}
-	if !hasContentSha {
+	if !hasContentSha && !byBody {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "x-amz-content-sha256 must be a signed header"}
 	}
 	if !hasHost {
@@ -45725,6 +45735,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
 		srv.handleTree(w, r, rawPath, rawQuery, check)
+		return
+	}
+	if strings.HasPrefix(rawPath, zeros3IcebergPrefix) {
+		srv.handleIceberg(w, r, rawPath, rawQuery, check)
 		return
 	}
 	if strings.HasPrefix(rawPath, zeros3TablePrefix) {
@@ -197921,7 +197935,7 @@ func (s *Store) makeRootDir(k *rootKind, id string) error {
 const (
 	hookVolumeBlocksStored = "volume-blocks-stored"
 	hookTreeApplied        = "tree-applied"    // a batch was carried out in memory, before its commit
-	hookTablePlanned       = "table-planned"   // a table's change was planned on the generation read, before its tree is opened for writing
+	hookTablePlanned       = "table-planned"   // a table's change was planned, and its tree is as it was
 	hookTreeSyncReady      = "tree-sync-ready" // a client has sent all content, before the batch
 	hookVolumeRootStaged   = "volume-root-staged"
 	hookVolumeRootRenamed  = "volume-root-renamed"
@@ -257718,7 +257732,10 @@ type FileTreeApplyOptions struct {
 	Expect     uint64   // refuse unless the head is this generation (0: any)
 	Commitment [32]byte // ... and is this one (zero: not asked)
 	Keep       int      // then delete generations but the newest so many (0: none)
-	Fold       bool     // leave no older nodes in use, which would keep what the batch removes
+
+	// plan is called with the head once no one else can change the tree, and decides what each passes on (section 16zz2). With fold the commit
+	// leaves no older nodes in use, which would keep what the batch removes.
+	plan func(head *FileTreeRoot) (fold bool, err error)
 }
 
 // FileTreeApplied is the answer to a batch.
@@ -257758,6 +257775,11 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 	if opt.Expect != 0 && (head.Gen != opt.Expect || opt.Commitment != ([32]byte{}) && head.commit != opt.Commitment) {
 		return res, fmt.Errorf("%w: head is %d (%x), expected %d", errVolumeConflict, head.Gen, head.commit[:4], opt.Expect)
 	}
+	if opt.plan != nil {
+		if t.clean, err = opt.plan(head); err != nil {
+			return res, err
+		}
+	}
 	if err := each(func(n int, op *FileTreeOp) error {
 		if err := t.Apply(op); err != nil {
 			return fmt.Errorf("operation %d: %w", n, err)
@@ -257768,7 +257790,6 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 		return res, err
 	}
 	fireTestHook(hookTreeApplied)
-	t.clean = opt.Fold
 	if res.Root, err = t.Commit(); err != nil {
 		return res, err
 	}

@@ -307,8 +307,8 @@ type TableDataFile struct {
 	Size      int64                       `json:"size"`
 	Format    string                      `json:"format"`
 	Spec      int                         `json:"spec_id"`
-	Partition map[string]string           `json:"partition,omitempty"`
-	Snapshot  int64                       `json:"snapshot_id"` // that added it
+	Partition map[string]*string          `json:"partition,omitempty"` // null: null
+	Snapshot  int64                       `json:"snapshot_id"`         // that added it
 	Seq       int64                       `json:"sequence_number"`
 	Columns   map[string]TableColumnStats `json:"columns,omitempty"`
 
@@ -394,9 +394,12 @@ func (v *tableView) scan(opt TableScanOptions) (*TableScan, error) {
 			x := TableDataFile{Path: rel, Records: d.rows, Size: d.size, Format: d.format, Spec: r.spec, Snapshot: d.snap, Seq: d.seq, entry: d}
 			for j := range spec.Fields {
 				if x.Partition == nil {
-					x.Partition = map[string]string{}
+					x.Partition = map[string]*string{}
 				}
-				x.Partition[spec.Fields[j].Name] = spec.Fields[j].text(types[j], d.part[j])
+				if x.Partition[spec.Fields[j].Name] = nil; d.part[j] != nil {
+					text := spec.Fields[j].text(types[j], d.part[j])
+					x.Partition[spec.Fields[j].Name] = &text
+				}
 			}
 			if opt.Stats {
 				x.Columns = map[string]TableColumnStats{}
@@ -698,8 +701,8 @@ func (x *TableChange) check() error {
 	return nil
 }
 
-// TableChange carries out a change of one table: its next generation, or nothing. Changes of one table wait for each other here, so that
-// two that do not contradict each other both succeed; what contradicts is a conflict and changes nothing.
+// TableChange carries out a change of one table: its next generation, or nothing. It is planned on the head that it follows, while no one else
+// can change the tree: two changes that do not contradict each other both succeed, and what contradicts is a conflict.
 func (s *Store) TableChange(ctx context.Context, x TableChange) (res TableCommit, err error) {
 	if err := x.check(); err != nil {
 		return res, err
@@ -710,40 +713,35 @@ func (s *Store) TableChange(ctx context.Context, x TableChange) (res TableCommit
 		return res, err
 	}
 	defer s.tables.turn(x.Table)()
-	for round := 0; ; round++ {
-		ops, res, root, err := s.tablePlanned(ctx, &x, src)
-		res.Repeats = round
-		if x.DryRun && err == nil && res.Status == "committed" {
+	var ops []FileTreeOp
+	if x.DryRun {
+		_, res, _, err = s.tablePlanned(ctx, &x, src)
+		if err == nil && res.Status == "committed" {
 			res.Status = "planned"
 		}
-		if err != nil || ops == nil || x.DryRun {
-			return res, err
-		}
-		opt := FileTreeApplyOptions{Create: x.Create, Keep: x.Keep, Fold: res.FilesDeleted > 0}
-		if root != nil {
-			opt.Expect, opt.Commitment = root.Gen, root.commit
-		}
-		fireTestHook(hookTablePlanned)
-		a, err := s.FileTreeApply(x.Table, opt, func(fn func(n int, op *FileTreeOp) error) error {
-			for i := range ops {
-				if err := cmp.Or(ctx.Err(), fn(i+1, &ops[i])); err != nil {
-					return err
-				}
-			}
-			return nil
-		})
-		if errors.Is(err, errVolumeConflict) && !x.Create && round < 8 { // someone changed the tree itself
-			continue
-		}
-		if err != nil {
-			return res, err
-		}
-		if a.Status == "missing" {
-			return res, errFileTreeChunk
-		}
-		res.Generation, res.Commitment, res.OldGenerations = a.Root.Gen, hex.EncodeToString(a.Root.commit[:]), a.Dropped
-		return res, nil
+		return res, err
 	}
+	a, err := s.FileTreeApply(x.Table, FileTreeApplyOptions{Create: x.Create, Keep: x.Keep, plan: func(*FileTreeRoot) (bool, error) {
+		var err error
+		ops, res, _, err = s.tablePlanned(ctx, &x, src)
+		fireTestHook(hookTablePlanned)
+		return res.FilesDeleted > 0, err
+	}}, func(fn func(n int, op *FileTreeOp) error) error {
+		for i := range ops {
+			if err := cmp.Or(ctx.Err(), fn(i+1, &ops[i])); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if errors.Is(err, errNoSuchFileTree) {
+		err = fmt.Errorf("%w: %s", errNoSuchTable, x.Table)
+	}
+	if err != nil {
+		return TableCommit{}, err
+	}
+	res.Generation, res.Commitment, res.OldGenerations = a.Root.Gen, hex.EncodeToString(a.Root.commit[:]), a.Dropped
+	return res, nil
 }
 
 // tableTxn plans the changes of tables in a transaction and puts what they do to their trees in their place. free gives the turns back.
@@ -1110,13 +1108,12 @@ func runTable(args []string) {
 		a.where = append(a.where, t)
 		return err
 	})
-	part := map[string]string{}
-	f.Func("set", "add: PARTITION=VALUE of the files; may be given again", func(p string) error {
+	part := map[string]*string{}
+	f.Func("set", "add: PARTITION=VALUE of the files, or PARTITION for null; may be given again", func(p string) error {
 		k, v, ok := strings.Cut(p, "=")
-		if !ok {
-			return errors.New("needs PARTITION=VALUE")
+		if part[k] = nil; ok {
+			part[k] = &v
 		}
-		part[k] = v
 		return nil
 	})
 	trust := f.Bool("trust", false, "add: take -set as it is, though a file does not prove it")

@@ -985,19 +985,20 @@ func avBytes[T string | []byte](b []byte, x T) []byte {
 
 func avOpt(b []byte, there bool) []byte { return append(b, map[bool]byte{false: 0, true: 2}[there]) }
 
-// avWriter makes a container of blocks of about tableBlock bytes. The marker between them follows from the schema, not from chance, so
-// that files that say nearly the same share chunks.
+// avWriter makes a container of blocks of about most bytes, each compressed by itself. The marker between them follows from the schema, not
+// from chance, so that long files that say nearly the same share chunks.
 type avWriter struct {
 	out, block []byte
+	most       int
 	n          int64
 	sync       [16]byte
 }
 
-func newAvWriter(schema string, meta [][2]string) *avWriter {
-	w := &avWriter{out: []byte("Obj\x01")}
+func newAvWriter(schema string, most int, meta [][2]string) *avWriter {
+	w := &avWriter{out: []byte("Obj\x01"), most: most}
 	h := sha256Sum16("zeros3 table " + schema)
 	w.sync = h
-	meta = append([][2]string{{"avro.schema", schema}, {"avro.codec", "null"}}, meta...)
+	meta = append([][2]string{{"avro.schema", schema}, {"avro.codec", "deflate"}}, meta...)
 	w.out = binary.AppendVarint(w.out, int64(len(meta)))
 	for _, kv := range meta {
 		w.out = avBytes(avBytes(w.out, kv[0]), kv[1])
@@ -1007,15 +1008,16 @@ func newAvWriter(schema string, meta [][2]string) *avWriter {
 }
 
 func (w *avWriter) end() {
-	if w.n++; len(w.block) >= tableBlock {
+	if w.n++; len(w.block) >= w.most {
 		w.flush()
 	}
 }
 
 func (w *avWriter) flush() {
 	if w.n > 0 {
-		w.out = binary.AppendVarint(binary.AppendVarint(w.out, w.n), int64(len(w.block)))
-		w.out = append(append(w.out, w.block...), w.sync[:]...)
+		z := tableDeflate(w.block)
+		w.out = binary.AppendVarint(binary.AppendVarint(w.out, w.n), int64(len(z)))
+		w.out = append(append(w.out, z...), w.sync[:]...)
 	}
 	w.n, w.block = 0, w.block[:0]
 }

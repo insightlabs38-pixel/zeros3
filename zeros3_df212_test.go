@@ -892,18 +892,20 @@ func TestDF212Conflicts(t *testing.T) {
 		}
 	}
 	df212Do(t, s, TableChange{Table: id, If: &TableIf{Snapshot: &cur, Generation: gen}, Add: []TableAdd{more}})
-	// The tree is changed by someone else between plan and commit: it is planned again.
+	// Nobody changes the tree itself between plan and commit.
 	n := 0
 	withTestHook(t, func(p string) {
-		if p == hookTablePlanned && n < 2 {
+		if p == hookTablePlanned {
+			if w, err := s.FileTreeOpen(id, 0); !errors.Is(err, errVolumeBusy) {
+				t.Error(w, err)
+			}
 			n++
-			df208Do(t, s, id, func(w *FileTree) { df150Put(t, w, "note0", []byte(fmt.Sprint("again", n))) })
 		}
 	})
-	r := df212Do(t, s, TableChange{Table: id, Add: []TableAdd{put(1001)}})
+	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{put(1001)}})
 	testHook = nil
-	if r.Repeats != 2 {
-		t.Fatalf("%+v", r)
+	if n != 1 {
+		t.Fatalf("planned %d times", n)
 	}
 	if len(s.tables.turns) != 0 {
 		t.Fatal("turns are left")
@@ -1057,7 +1059,8 @@ func TestDF212Refused(t *testing.T) {
 	nullable := idc
 	nullable.need, nullable.nulls = false, 1
 	numbered := func(id1, id2 int) TableAdd { a, b := idc, at(day, day); a.id, b.id = id1, id2; return put(a, b) }
-	with := func(a TableAdd, part map[string]string, trust bool) TableAdd {
+	text := func(x string) *string { return &x }
+	with := func(a TableAdd, part map[string]*string, trust bool) TableAdd {
 		a.Partition, a.Trust = part, trust
 		return a
 	}
@@ -1074,9 +1077,9 @@ func TestDF212Refused(t *testing.T) {
 		{TableChange{Add: []TableAdd{good}}, errTableConflict, "already"},
 		{TableChange{Add: []TableAdd{put(idc, at(day, day+iceDay))}}, errTable, "one partition"},
 		{TableChange{Add: []TableAdd{put(idc, bare)}}, errTable, "one partition"},
-		{TableChange{Add: []TableAdd{with(put(idc, bare), map[string]string{"at_day": "2023-12-09"}, false)}}, errTable, "does not prove"},
-		{TableChange{Add: []TableAdd{with(put(idc, at(day, day)), map[string]string{"at_day": "2023-12-10"}, true)}}, errTable, "is 2023-12-09, not"},
-		{TableChange{Add: []TableAdd{with(put(idc, at(day, day)), map[string]string{"x": "1"}, true)}}, errTable, "no partition field"},
+		{TableChange{Add: []TableAdd{with(put(idc, bare), map[string]*string{"at_day": text("2023-12-09")}, false)}}, errTable, "does not prove"},
+		{TableChange{Add: []TableAdd{with(put(idc, at(day, day)), map[string]*string{"at_day": text("2023-12-10")}, true)}}, errTable, "is 2023-12-09, not"},
+		{TableChange{Add: []TableAdd{with(put(idc, at(day, day)), map[string]*string{"x": text("1")}, true)}}, errTable, "no partition field"},
 		{TableChange{Add: []TableAdd{put(at(day, day))}}, errTable, "lacks the column id"},
 		{TableChange{Add: []TableAdd{put(nullable, at(day, day))}}, errTable, "must not be null"},
 		{TableChange{Add: []TableAdd{put(df212Col{name: "id", phys: 6, need: true}, at(day, day))}}, errTable, "is a binary in the file"},
@@ -1126,7 +1129,7 @@ func TestDF212Refused(t *testing.T) {
 		t.Fatal("a refused change left something")
 	}
 	// The same with leave.
-	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{with(put(idc, bare), map[string]string{"at_day": "2024-05-05"}, true)}})
+	df212Do(t, s, TableChange{Table: id, Add: []TableAdd{with(put(idc, bare), map[string]*string{"at_day": text("2024-05-05")}, true)}})
 	if r := df212Do(t, s, TableChange{Table: id, Add: []TableAdd{extra}, AllowUnmapped: true}); !slices.Equal(r.Unmapped, []string{"w"}) || r.Schema != 0 {
 		t.Fatalf("%+v", r)
 	}
@@ -1302,7 +1305,7 @@ func TestDF212Service(t *testing.T) {
 		mustOK(t, err)
 		var x TableScan
 		mustOK(t, json.Unmarshal([]byte(out), &x))
-		if len(x.Files) != 2 || x.Files[0].Columns["id"].Lower != "40" || x.Schema.byPath("city") == nil || x.Files[1].Partition["at_day"] != "2023-12-14" {
+		if len(x.Files) != 2 || x.Files[0].Columns["id"].Lower != "40" || x.Schema.byPath("city") == nil || *x.Files[1].Partition["at_day"] != "2023-12-14" {
 			t.Fatalf("%d: %s", i, out)
 		}
 		for _, cmd := range []string{"show", "snapshots", "metadata", "check", "list"} {

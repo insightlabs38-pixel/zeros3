@@ -1,0 +1,134 @@
+//go:build df212lab
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+// TestDF212Scale: DF212_FILES data files of 20 columns in 400 days, then changes of three kinds, with the leaf size of DF212_LEAF.
+// Data files are planned but not stored as contents: they are small. Prints one JSON line.
+func TestDF212Scale(t *testing.T) {
+	num := func(k string, d int) int {
+		if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+			return v
+		}
+		return d
+	}
+	files, leaf := num("DF212_FILES", 20000), num("DF212_LEAF", 64<<10)
+	tableLeafBytes = int64(leaf)
+	tableBlock = num("DF212_BLOCK", tableBlock)
+	rng := rand.New(rand.NewPCG(212, 99))
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	file := func(i int, day int64) TableAdd {
+		cols := []df212Col{{name: "at", phys: 2, logical: df212UTC(true, 2), lo: df212Long(day*iceDay + rng.Int64N(iceDay/2)), hi: df212Long(day*iceDay + iceDay/2 + rng.Int64N(iceDay/2))}}
+		for c := range 19 {
+			lo := rng.Int64N(1 << 40)
+			cols = append(cols, df212Col{name: fmt.Sprintf("column_%02d", c), phys: 2, lo: df212Long(lo), hi: df212Long(lo + rng.Int64N(1<<30))})
+		}
+		foot := df212Parquet(rng, 1000, cols, nil, 0)
+		return df212Put(t, s, "b", fmt.Sprintf("in/%07d.parquet", i), foot)
+	}
+	out := map[string]any{"files": files, "leaf": leaf}
+	adds := make([]TableAdd, files)
+	for i := range adds {
+		adds[i] = file(i, int64(19000+rng.IntN(400)))
+	}
+	begin := time.Now()
+	r := df212Do(t, s, TableChange{Create: true, Add: adds, Partition: &[]TablePartition{{Column: "at", Transform: "day"}}})
+	out["create_ms"], out["manifests"], out["create_metadata_kb"] = time.Since(begin).Milliseconds(), r.Manifests, r.MetadataBytes>>10
+	id := r.Table
+	steps := func(name string, n int, change func(i int) TableChange) {
+		var ms []float64
+		var logical, wrote int64
+		man := 0
+		for i := range n {
+			x := change(i)
+			before := must2(df212StoreBytes(s))
+			begin := time.Now()
+			r := df212Do(t, s, x)
+			ms = append(ms, float64(time.Since(begin).Microseconds())/1000)
+			wrote += must2(df212StoreBytes(s)) - before
+			logical += r.MetadataBytes
+			man += r.Manifests
+		}
+		slices.Sort(ms)
+		out[name] = map[string]any{"ms_p50": ms[len(ms)/2], "ms_max": ms[len(ms)-1], "metadata_kb": logical >> 10 / int64(n), "stored_kb": wrote >> 10 / int64(n), "manifests": float64(man) / float64(n)}
+	}
+	last := int64(19400)
+	n := files
+	next := func(day int64) TableAdd { n++; return file(n, day) }
+	fresh := make([]TableAdd, 100)
+	for i := range fresh {
+		fresh[i] = next(last)
+	}
+	steps("append_newest_day", 20, func(i int) TableChange { return TableChange{Table: id, Add: fresh[i : i+1]} })
+	some := make([]TableAdd, 200)
+	for i := range some {
+		some[i] = next(int64(19000 + rng.IntN(400)))
+	}
+	steps("append_any_day", 20, func(i int) TableChange { return TableChange{Table: id, Add: some[i : i+1]} })
+	steps("append_10_days", 10, func(i int) TableChange { return TableChange{Table: id, Add: some[20+10*i : 30+10*i]} })
+	x := must2(s.TableScan(id, TableScanOptions{}))
+	pick := rng.Perm(len(x.Files))
+	steps("remove_1", 10, func(i int) TableChange { return TableChange{Table: id, Remove: []string{x.Files[pick[i]].Path}} })
+	steps("remove_day", 5, func(i int) TableChange {
+		d := time.Unix(int64(19050+i*31)*86400, 0).UTC()
+		return TableChange{Table: id, RemoveWhere: []TableTerm{df212Term("at", ">=", d.Format(time.RFC3339)), df212Term("at", "<", d.AddDate(0, 0, 1).Format(time.RFC3339))}}
+	})
+	plan := func(name string, w ...TableTerm) {
+		var ms []float64
+		var p TablePlanStats
+		for range 7 {
+			s.tables.leafs, s.tables.bytes = nil, 0
+			s.tables.lru.Init()
+			begin := time.Now()
+			p = must2(s.TableScan(id, TableScanOptions{Where: w})).Plan
+			ms = append(ms, float64(time.Since(begin).Microseconds())/1000)
+		}
+		slices.Sort(ms)
+		begin := time.Now()
+		must2(s.TableScan(id, TableScanOptions{Where: w}))
+		out[name] = map[string]any{"ms": ms[3], "warm_ms": float64(time.Since(begin).Microseconds()) / 1000, "manifests_read": p.ManifestsRead, "manifests": p.Manifests, "metadata_kb": p.MetadataBytes >> 10, "looked": p.FilesLooked}
+	}
+	plan("plan_all")
+	plan("plan_day", df212Term("at", ">=", "2022-05-05T00:00:00Z"), df212Term("at", "<", "2022-05-06T00:00:00Z"))
+	plan("plan_column", df212Term("column_07", "=", "77777777"))
+	begin = time.Now()
+	e := df212Do(t, s, TableChange{Table: id, Expire: &TableExpire{Keep: 1}, Keep: 1})
+	out["expire_ms"], out["expired"], out["expired_files"] = time.Since(begin).Milliseconds(), e.Expired, e.FilesDeleted
+	b, _ := json.Marshal(out)
+	fmt.Println(string(b))
+}
+
+// df212StoreBytes is what lies on the disk.
+func df212StoreBytes(s *Store) (int64, error) {
+	var n int64
+	var walk func(d string) error
+	walk = func(d string) error {
+		l, err := os.ReadDir(d)
+		if err != nil {
+			return err
+		}
+		for _, e := range l {
+			if e.IsDir() {
+				if err := walk(d + "/" + e.Name()); err != nil {
+					return err
+				}
+			} else if i, err := e.Info(); err == nil {
+				n += i.Size()
+			}
+		}
+		return nil
+	}
+	err := walk(s.root)
+	return n, err
+}

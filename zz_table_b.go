@@ -24,6 +24,14 @@ import (
 
 func sha256Sum16(x string) [16]byte { h := sha256.Sum256([]byte(x)); return [16]byte(h[:16]) }
 
+func tableDeflate(b []byte) []byte {
+	var out bytes.Buffer
+	z, _ := flate.NewWriter(&out, flate.DefaultCompression)
+	z.Write(b)
+	z.Close()
+	return out.Bytes()
+}
+
 func tableInflate(b []byte) ([]byte, error) {
 	out, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(b)), tableMaxFile+1))
 	if err != nil || len(out) > tableMaxFile {
@@ -59,8 +67,8 @@ const (
 
 // Bounds; variables for tests and the lab.
 var (
-	tableBlock     = 16 << 10
-	tableLeafBytes = int64(64 << 10) // of a manifest, from which it is split
+	tableBlock     = 16 << 10        // of a manifest list, before compression; a manifest is one block
+	tableLeafBytes = int64(64 << 10) // the entries of a manifest before compression: about a quarter of that is stored
 	tableMaxStats  = 100             // columns whose statistics are kept, as in other writers
 	tableCacheMax  = int64(128 << 20)
 	tableKeepMeta  = 10 // older metadata files
@@ -268,7 +276,7 @@ func (f *tableFile) append(b []byte, types []*iceType) []byte {
 func tableEncodeLeaf(files []tableFile, schema *iceSchema, spec *iceSpec, types []*iceType) []byte {
 	js, _ := json.Marshal(schema)
 	fields, _ := json.Marshal(append([]icePart{}, spec.Fields...))
-	w := newAvWriter(tableManifestSchema(spec, types), [][2]string{{"schema", string(js)}, {"schema-id", strconv.Itoa(schema.id)},
+	w := newAvWriter(tableManifestSchema(spec, types), 1<<20, [][2]string{{"schema", string(js)}, {"schema-id", strconv.Itoa(schema.id)},
 		{"partition-spec", string(fields)}, {"partition-spec-id", strconv.Itoa(spec.ID)}, {"format-version", "2"}, {"content", "data"}})
 	for i := range files {
 		w.block = files[i].append(w.block, types)
@@ -432,7 +440,7 @@ func tableEncodeList(l []tableManifest, snap, parent, seq int64) []byte {
 	if parent != 0 {
 		p = strconv.FormatInt(parent, 10)
 	}
-	w := newAvWriter(tableListSchema, [][2]string{{"snapshot-id", strconv.FormatInt(snap, 10)}, {"parent-snapshot-id", p}, {"sequence-number", strconv.FormatInt(seq, 10)}, {"format-version", "2"}})
+	w := newAvWriter(tableListSchema, tableBlock, [][2]string{{"snapshot-id", strconv.FormatInt(snap, 10)}, {"parent-snapshot-id", p}, {"sequence-number", strconv.FormatInt(seq, 10)}, {"format-version", "2"}})
 	for i := range l {
 		m, b := &l[i], w.block
 		b = avBytes(b, m.path)
@@ -908,10 +916,6 @@ func (v *tableView) manifests(s *tableSnapshot) ([]tableManifest, error) {
 }
 
 func (v *tableView) leaf(m *tableManifest) (*tableLeaf, error) {
-	b, err := v.file(m.path)
-	if err != nil {
-		return nil, err
-	}
 	spec := v.meta.spec(m.spec)
 	if spec == nil {
 		return nil, fmt.Errorf("%w: %s has the unknown partition specification %d", errTableFile, m.path, m.spec)
@@ -920,23 +924,51 @@ func (v *tableView) leaf(m *tableManifest) (*tableLeaf, error) {
 	if err != nil {
 		return nil, err
 	}
-	return v.s.tables.parse(b, m, types)
-}
-
-// parse decodes a manifest, or finds it decoded. What it inherits from its row, and how partitions are read, is part of the key.
-func (w *tableWork) parse(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, error) {
-	h := sha256.New()
-	h.Write(b)
+	h, known := sha256.New(), false
+	if v.far == nil { // which bytes it has, the tree's map says without reading them
+		p, err := v.rel(m.path)
+		if err != nil {
+			return nil, err
+		}
+		if known, err = v.identify(h, p); err != nil {
+			return nil, err
+		}
+	}
+	// What it inherits from its row, and how partitions are read, is part of what it is.
 	fmt.Fprint(h, m.spec, " ", m.content, " ", m.snap, " ", m.seq, types)
 	key := [32]byte(h.Sum(nil))
-	if l := w.get(key); l != nil {
-		return l, nil
+	if known {
+		if l := v.s.tables.get(key); l != nil {
+			return l, nil
+		}
+	}
+	b, err := v.file(m.path)
+	if err != nil {
+		return nil, err
 	}
 	l, err := tableParseLeaf(b, m, types)
-	if err == nil {
-		w.put(key, l)
+	if err == nil && known {
+		v.s.tables.put(key, l)
 	}
 	return l, err
+}
+
+// identify writes what a file of the generation consists of: digests of chunks, or its bytes if they are in the map.
+func (v *tableView) identify(h io.Writer, p string) (bool, error) {
+	if _, ok := v.fresh[p]; ok || v.rd == nil {
+		return false, nil
+	}
+	i, err := v.rd.Stat(p)
+	if err != nil {
+		return false, err
+	}
+	ext, err := v.rd.st.view.extents(i.Ino, 0, i.Size)
+	for j := range ext {
+		fmt.Fprint(h, ext[j].end, " ")
+		h.Write(ext[j].encode())
+	}
+	fmt.Fprint(h, i.Size, " ")
+	return err == nil, err
 }
 
 // leaves reads manifests at once and gives them to fn in order.

@@ -49,6 +49,8 @@ type TableChange struct {
 	Expire *TableExpire     `json:"expire,omitempty"`
 	Keep   int              `json:"keep_generations,omitempty"` // then delete generations of the tree but the newest so many
 	DryRun bool             `json:"dry_run,omitempty"`
+
+	ice *iceCommit // what a commit from Iceberg's catalog has beside
 }
 
 // TableIf are the conditions of a change.
@@ -86,10 +88,13 @@ type TablePartition struct {
 
 // TableAdd is a data file: a Parquet file of any root, which keeps its bytes; or with From a bucket and a prefix all of them below.
 type TableAdd struct {
-	From      ComposeSource     `json:"from"`
-	Path      string            `json:"path,omitempty"` // in the table ("": made from its partition and name)
-	Partition map[string]string `json:"partition,omitempty"`
-	Trust     bool              `json:"trust_partition,omitempty"` // the partition is as given, though the file does not prove it
+	From      ComposeSource      `json:"from"`
+	Path      string             `json:"path,omitempty"`            // in the table ("": made from its partition and name)
+	Partition map[string]*string `json:"partition,omitempty"`       // null: null
+	Trust     bool               `json:"trust_partition,omitempty"` // the partition is as given, though the file does not prove it
+
+	part       [][]byte // the partition as values
+	rows, size int64    // what a manifest says
 }
 
 // TableRefChange makes, moves or removes a branch or tag.
@@ -135,7 +140,6 @@ type TableCommit struct {
 	FilesDeleted   int      `json:"files_deleted,omitempty"`
 	BytesDeleted   int64    `json:"bytes_deleted,omitempty"`
 	OldGenerations int      `json:"generations_deleted,omitempty"`
-	Repeats        int      `json:"planned_again,omitempty"` // because the tree changed meanwhile
 }
 
 // tableSource is a file to add, looked at.
@@ -261,6 +265,7 @@ type tableEdit struct {
 	drop map[string]int64 // files that go: their size
 	here map[string]bool  // data files that come
 	res  *TableCommit
+	as   *tableSnapshot // the snapshot has this number and summary
 }
 
 func (e *tableEdit) at(rel string) string { return e.m.Location + "/" + rel }
@@ -307,6 +312,11 @@ func (v *tableView) plan(ctx context.Context, x *TableChange, src []tableSource)
 		if err := e.conditions(ref); err != nil {
 			return nil, res, err
 		}
+		if x.ice != nil {
+			if err := x.ice.check(e.m); err != nil {
+				return nil, res, err
+			}
+		}
 		if e.m.Location != tableLocation(v.id) { // the tree is a copy of another table's: from now on it is one of its own
 			if err := e.rebase(v.meta, v, func(f *tableFile, rel string, had bool) (string, error) { return rel, nil }); err != nil {
 				return nil, res, err
@@ -315,7 +325,23 @@ func (v *tableView) plan(ctx context.Context, x *TableChange, src []tableSource)
 	}
 	e.now = max(time.Now().UnixMilli(), e.m.LastUpdated)
 	v.meta = e.m // paths and numbers are looked up in the new one from here on; it has all that the old one had
-	for _, step := range []func() error{e.properties, func() error { return e.evolve(x.Evolve) }, func() error { return e.files(ctx, ref, src) }, e.refs, e.expire} {
+	steps := []func() error{e.properties, func() error { return e.evolve(x.Evolve) }, func() error { return e.files(ctx, ref, src) }, e.refs, e.expire}
+	if x.ice != nil {
+		steps[1] = func() error { return x.ice.apply(e) }
+		if len(x.ice.snaps) > 0 {
+			steps[2] = func() error {
+				for i := range x.ice.snaps {
+					n, y := &x.ice.snaps[i], *x
+					y.Add, y.Remove, e.x, e.as = n.add, n.remove, &y, n.snap
+					if err := e.files(ctx, ref, n.src); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+		}
+	}
+	for _, step := range steps {
 		if err := cmp.Or(ctx.Err(), step()); err != nil {
 			return nil, res, err
 		}
@@ -448,6 +474,11 @@ func (e *tableEdit) removals(ops []FileTreeOp) ([]FileTreeOp, error) {
 
 // ---- new tables ---------------------------------------------------------------------------
 
+func newTableMetadata(id string) *tableMetadata {
+	return &tableMetadata{Version: 2, UUID: id, Location: tableLocation(id), SortOrders: json.RawMessage(`[{"order-id":0,"fields":[]}]`),
+		Properties: map[string]string{}, Refs: map[string]tableRef{}, LastPartition: 999, Specs: []*iceSpec{{Fields: []icePart{}}}}
+}
+
 func (e *tableEdit) create(ctx context.Context, src []tableSource) error {
 	x := e.x
 	if x.If != nil {
@@ -459,8 +490,7 @@ func (e *tableEdit) create(ctx context.Context, src []tableSource) error {
 		}
 		return e.adopt(ctx)
 	}
-	e.m = &tableMetadata{Version: 2, UUID: e.v.id, Location: tableLocation(e.v.id), SortOrders: json.RawMessage(`[{"order-id":0,"fields":[]}]`),
-		Properties: map[string]string{}, Refs: map[string]tableRef{}, LastPartition: 999, Specs: []*iceSpec{{Fields: []icePart{}}}}
+	e.m = newTableMetadata(e.v.id)
 	schema := &iceSchema{}
 	next := 0
 	number := func() int { next++; return next }
@@ -891,7 +921,7 @@ func (e *tableEdit) files(ctx context.Context, ref string, src []tableSource) er
 		f.path = e.at(rel)
 		adds = append(adds, f)
 	}
-	if len(adds) == 0 && len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
+	if e.as == nil && len(adds) == 0 && len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
 		if x.SameRows {
 			return tableErr("same_rows needs files that go and files that come")
 		}
@@ -1016,6 +1046,14 @@ func (e *tableEdit) partition(spec *iceSpec, types []*iceType, mt *tableMatch, e
 			}
 		}
 		given, has := a.Partition[p.Name]
+		if a.part != nil && i < len(a.part) {
+			if !known {
+				out[i] = a.part[i]
+			} else if v := a.part[i]; (v == nil) != (out[i] == nil) || v != nil && types[i].compare(v, out[i]) != 0 {
+				return nil, tableErr("its partition %s is %s, not %s", p.Name, p.text(types[i], out[i]), p.text(types[i], v))
+			}
+			continue
+		}
 		if !has {
 			if !known {
 				return nil, tableErr("its rows are not proven to be in one partition %s (%s); store them in one file for each value, or partition the table otherwise", p.Name, p.Transform)
@@ -1023,9 +1061,9 @@ func (e *tableEdit) partition(spec *iceSpec, types []*iceType, mt *tableMatch, e
 			continue
 		}
 		var v []byte
-		if given != "null" {
+		if given != nil {
 			var err error
-			if v, err = p.read(types[i], given); err != nil {
+			if v, err = p.read(types[i], *given); err != nil {
 				return nil, err
 			}
 			if v == nil {
@@ -1037,9 +1075,9 @@ func (e *tableEdit) partition(spec *iceSpec, types []*iceType, mt *tableMatch, e
 		case known && same, !known && a.Trust, !there[p.Source] && p.Transform == "identity": // of the last, the partition is the value that readers see
 			out[i] = v
 		case known:
-			return nil, tableErr("its partition %s is %s, not %s", p.Name, p.text(types[i], out[i]), given)
+			return nil, tableErr("its partition %s is %s, not %s", p.Name, p.text(types[i], out[i]), p.text(types[i], v))
 		default:
-			return nil, tableErr("the file does not prove that its partition %s is %s; trust_partition takes it as given", p.Name, given)
+			return nil, tableErr("the file does not prove that its partition %s is %s; trust_partition takes it as given", p.Name, p.text(types[i], v))
 		}
 	}
 	return out, nil

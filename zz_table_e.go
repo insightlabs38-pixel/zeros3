@@ -26,7 +26,7 @@ type tableEditLeaf struct {
 	gone   []tableFile // what this change removes
 	read   bool
 	dirty  bool
-	room   int64    // bytes it may still take
+	extra  int64    // bytes of entries that this change put in
 	lo, hi [][]byte // the partitions in it, by field
 	null   []bool
 }
@@ -87,7 +87,7 @@ func icePartCompare(types []*iceType, a, b [][]byte) int { // null comes first
 func (e *tableEdit) editLeaf(m *tableManifest, spec *iceSpec) (*tableEditLeaf, error) {
 	types, err := e.m.partTypes(spec)
 	n := len(types)
-	l := &tableEditLeaf{row: m, spec: spec, types: types, lo: make([][]byte, n), hi: make([][]byte, n), null: make([]bool, n), room: tableLeafBytes, read: m == nil, dirty: m == nil}
+	l := &tableEditLeaf{row: m, spec: spec, types: types, lo: make([][]byte, n), hi: make([][]byte, n), null: make([]bool, n), read: m == nil, dirty: m == nil}
 	if m == nil || err != nil {
 		return l, err
 	}
@@ -96,10 +96,21 @@ func (e *tableEdit) editLeaf(m *tableManifest, spec *iceSpec) (*tableEditLeaf, e
 			l.lo[i], l.hi[i], l.null[i] = s.lo, s.hi, s.null
 		}
 	}
-	if all := int64(m.live() + m.gone); all > 0 {
-		l.room -= m.length * int64(m.live()) / all
-	}
 	return l, nil
+}
+
+// size is what the entries of a leaf take before compression, or about that: one that was not read has entries of the size each.
+func (l *tableEditLeaf) size(each int64) (n int64) {
+	if !l.read {
+		return int64(l.row.live())*each + l.extra
+	}
+	if l.row == nil {
+		return l.extra
+	}
+	for i := range l.files {
+		n += int64(len(l.files[i].append(nil, l.types)))
+	}
+	return n
 }
 
 func (e *tableEdit) load(l *tableEditLeaf) error {
@@ -155,6 +166,11 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 		work = append(work, l)
 	}
 	id, seq := tableRandomID(), m.LastSeq+1
+	if e.as != nil {
+		if id = e.as.ID; m.snapshot(id) != nil {
+			return tableConflict("there is a snapshot %d", id)
+		}
+	}
 	for m.snapshot(id) != nil {
 		id = tableRandomID()
 	}
@@ -162,7 +178,7 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 	if err != nil {
 		return err
 	}
-	if len(adds)+len(removed) == 0 {
+	if len(adds)+len(removed) == 0 && e.as == nil {
 		return nil
 	}
 	var in, out, inBytes, outBytes int64
@@ -200,7 +216,16 @@ func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) er
 		s.Summary[k] = val
 	}
 	op := "append"
+	if e.as != nil {
+		for k, val := range e.as.Summary {
+			s.Summary[k] = val
+		}
+		if op = s.Summary["operation"]; op == "" {
+			op = "overwrite"
+		}
+	}
 	switch {
+	case e.as != nil:
 	case x.SameRows:
 		op = "replace"
 	case len(removed) > 0 && len(adds) > 0:
@@ -377,6 +402,17 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 	}
 	types := fresh.types
 	slices.SortStableFunc(adds, func(a, b tableFile) int { return icePartCompare(types, a.part, b.part) })
+	each, sizes := int64(0), map[*tableEditLeaf]int64{}
+	for i := range adds {
+		each += int64(len(adds[i].append(nil, types)))
+	}
+	each /= int64(len(adds))
+	for _, l := range work {
+		if l.spec == spec {
+			sizes[l] = l.size(each)
+		}
+	}
+	room := func(l *tableEditLeaf) int64 { return tableLeafBytes - sizes[l] }
 	for len(adds) > 0 {
 		n, size := 0, int64(0)
 		for n < len(adds) && icePartCompare(types, adds[0].part, adds[n].part) == 0 {
@@ -393,12 +429,12 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 				continue
 			}
 			if ok, wide := l.covers(part); ok {
-				if l.room >= size && (best == nil || wide < width || wide == width && l.room < best.room) {
+				if room(l) >= size && (best == nil || wide < width || wide == width && room(l) < room(best)) {
 					best, width = l, wide
-				} else if l.room < size && wide > 0 && (full == nil || wide < fullWidth) {
+				} else if room(l) < size && wide > 0 && (full == nil || wide < fullWidth) {
 					full, fullWidth = l, wide
 				}
-			} else if l.room >= size && len(types) > 0 && (near == nil || icePartCompare(types, l.lo, near.lo) > 0) && icePartCompare(types, l.lo, part) <= 0 {
+			} else if room(l) >= size && len(types) > 0 && (near == nil || icePartCompare(types, l.lo, near.lo) > 0) && icePartCompare(types, l.lo, part) <= 0 {
 				near = l
 			}
 		}
@@ -411,9 +447,10 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 			return nil, err
 		}
 		best.files, best.dirty = append(best.files, group...), true
-		best.room -= size
+		sizes[best] += size
+		best.extra += size
 		best.span(part)
-		if best == fresh && best.room <= 0 {
+		if best == fresh && room(best) <= 0 {
 			if fresh, err = e.editLeaf(nil, spec); err != nil {
 				return nil, err
 			}
@@ -424,28 +461,20 @@ func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEdit
 
 // join brings leaves that removals left nearly empty together with a neighbour.
 func (e *tableEdit) join(work []*tableEditLeaf) ([]*tableEditLeaf, error) {
-	used := func(l *tableEditLeaf) (n int64) {
-		if !l.read {
-			return tableLeafBytes - l.room
-		}
-		for i := range l.files {
-			n += int64(len(l.files[i].append(nil, l.types)))
-		}
-		return n
-	}
 	for i := 0; i < len(work); i++ {
 		l := work[i]
 		if l.row == nil || len(l.gone) == 0 || len(l.files) == 0 {
 			continue
 		}
-		mine := used(l)
+		mine := l.size(0)
+		each := mine / int64(len(l.files))
 		if mine >= tableLeafBytes/4 {
 			continue
 		}
 		var best *tableEditLeaf // the last one before it that has room, or any
 		before := func(o *tableEditLeaf) bool { return icePartCompare(l.types, o.lo, l.lo) <= 0 }
 		for _, o := range work {
-			if o == l || o.spec != l.spec || o.read && len(o.files) == 0 || used(o)+mine > tableLeafBytes*3/4 {
+			if o == l || o.spec != l.spec || o.read && len(o.files) == 0 || o.size(each)+mine > tableLeafBytes*3/4 {
 				continue
 			}
 			if best == nil || before(o) && (!before(best) || icePartCompare(l.types, o.lo, best.lo) > 0) {
@@ -782,6 +811,7 @@ func mapValues[K comparable, V any](m map[K]V) (out []V) {
 // rebase writes every manifest and list anew for this tree. from finds what the old ones name; place says where a data file is here.
 func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *tableFile, rel string, had bool) (string, error)) error {
 	m := e.m
+	delete(m.Properties, tableNameProp) // which means one table
 	m.Location, m.UUID, m.MetadataLog, e.dirty, e.moved = tableLocation(e.v.id), e.v.id, nil, true, true
 	if from == e.v { // the older files speak of the other table
 		e.drop[tableMetaPath(e.v.version)] = 0
@@ -860,6 +890,17 @@ func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *ta
 	return nil
 }
 
+func iceReadAll(in *composeInput) ([]byte, error) {
+	b := make([]byte, in.size)
+	if in.size == 0 {
+		return b, nil
+	}
+	r := in.open(0, in.size)
+	defer r.Close()
+	_, err := io.ReadFull(r, b)
+	return b, err
+}
+
 func tableAddress(at string) (bucket, key string, err error) {
 	for _, scheme := range []string{"s3://", "s3a://", "s3n://"} {
 		if rest, ok := strings.CutPrefix(at, scheme); ok {
@@ -904,14 +945,7 @@ func (e *tableEdit) adopt(ctx context.Context) error {
 		if in.size > tableMaxFile {
 			return nil, tableErr("%s has %d bytes", at, in.size)
 		}
-		b := make([]byte, in.size)
-		if in.size == 0 {
-			return b, nil
-		}
-		r := in.open(0, in.size)
-		defer r.Close()
-		_, err = io.ReadFull(r, b)
-		return b, err
+		return iceReadAll(in)
 	}
 	b, err := read(e.x.Import.Metadata)
 	if err != nil {
