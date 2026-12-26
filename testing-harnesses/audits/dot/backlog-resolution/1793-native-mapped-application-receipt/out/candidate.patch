@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "86a6c15858976326c45db81fa0a2df0cfe40f5eb4fad9bc24b158cdd86ce6fb3"
++const rgProducerSource = "64fa78dba593eca70be8a9a87a8dc1d0e1b1979a698b4a6486a45aa4509a1939"
+ 
+ // END rgProducerSource
+ 
+@@ -231133,6 +231133,7 @@
+ 	Commitment string `json:"commitment,omitempty"`
+ }
+ type CaptureApplyMappedRequest struct {
++	Operation          string               `json:"operation,omitempty"` // optional stable local transaction receipt ID
+ 	Version            int                  `json:"version"`
+ 	Series             string               `json:"series"`
+ 	Generation         uint64               `json:"generation"`
+@@ -231164,6 +231165,35 @@
+ 	if e := ctx.Err(); e != nil {
+ 		return nil, e
+ 	}
++	var op *operation
++	var digest [32]byte
++	if q.Operation != "" {
++		if q.DryRun {
++			return nil, capErr("a dry run has no operation ID")
++		}
++		op, err = s.newOperation("", "", "capture-mapped-apply", q.Operation)
++		if err != nil {
++			return nil, err
++		}
++		defer op.end()
++		data, e := json.Marshal(q)
++		if e != nil {
++			return nil, e
++		}
++		digest = sha256.Sum256(data)
++		rec, e := op.beginTransaction(digest)
++		if e != nil {
++			return nil, e
++		}
++		if rec != nil {
++			var res TransactionResult
++			if e = json.Unmarshal([]byte(rec.contentType), &res); e != nil {
++				return nil, e
++			}
++			res.Operation = op.outcome
++			return &CaptureApplyMappedResult{Series: q.Series, Generation: q.Generation, Commitment: q.Commitment, Previous: q.Previous, Result: res}, nil
++		}
++	}
+ 	// Pin the record itself as well as its members. verify exact record
+ 	// commitment before reading its immutable members; the transaction pins
+ 	// the selected roots again through its ordinary native path.
+@@ -231220,7 +231250,7 @@
+ 			}
+ 		}
+ 	}
+-	req := TransactionRequest{Version: 2, DryRun: q.DryRun}
++	req := TransactionRequest{Version: 2, DryRun: q.DryRun, op: op, digest: digest}
+ 	var scopes []string
+ 	for _, m := range to.members {
+ 		t, ok := target[m.Name]
+@@ -231274,6 +231304,10 @@
+ 	if e != nil {
+ 		return nil, e
+ 	}
++	if op != nil {
++		op.done(res.Transaction != "")
++		res.Operation = op.outcome
++	}
+ 	return &CaptureApplyMappedResult{Series: q.Series, Generation: q.Generation, Commitment: q.Commitment, Previous: q.Previous, Result: res}, nil
+ }
+ 

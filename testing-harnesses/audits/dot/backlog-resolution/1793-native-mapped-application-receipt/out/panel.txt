@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCaptureMappedReceipt1793
+2026/12/26 09:57:55 zeros3: completed a transaction: 2 of its 2 generations were not in place
+    regression_test.go:328: mapped1793 first native chunks=299 bytes=1124843 incremental chunks=12 bytes=6807 exact mapped apply and durable operation receipt recovered after decision
+--- PASS: TestBacklogNativeCaptureMappedReceipt1793 (0.25s)
+=== RUN   TestBacklogNativeCaptureMappedHelper1784
+2026/12/26 09:57:56 zeros3: completed a transaction: 2 of its 2 generations were not in place
+    regression_test.go:585: mapped1784 first native chunks=299 bytes=1124843 incremental chunks=12 bytes=6807 exact mapped apply recovered after decision
+--- PASS: TestBacklogNativeCaptureMappedHelper1784 (0.24s)
+PASS
