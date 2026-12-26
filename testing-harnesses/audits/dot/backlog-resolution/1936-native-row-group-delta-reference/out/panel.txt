@@ -1,0 +1,15 @@
+=== RUN   TestBacklogReferenceRowGroupDelta1936
+=== RUN   TestBacklogReferenceRowGroupDelta1936/actual-major
+    ref_1936_test.go:208: case=actual-major old_groups=25 new_groups=26 matched=0 old_delete_ranges=25 new_groups_added=26 projection=274989 shared=266177 literal=8812
+=== RUN   TestBacklogReferenceRowGroupDelta1936/actual-near
+    ref_1936_test.go:208: case=actual-near old_groups=7 new_groups=7 matched=5 old_delete_ranges=2 new_groups_added=2 projection=17624 shared=16767 literal=857
+=== RUN   TestBacklogReferenceRowGroupDelta1936/stable-edit
+    ref_1936_test.go:208: case=stable-edit old_groups=11 new_groups=12 matched=10 old_delete_ranges=1 new_groups_added=2 projection=7663 shared=6864 literal=799
+=== RUN   TestBacklogReferenceRowGroupDelta1936/reorder-duplicate
+    ref_1936_test.go:208: case=reorder-duplicate old_groups=11 new_groups=12 matched=11 old_delete_ranges=0 new_groups_added=1 projection=6766 shared=6200 literal=566
+--- PASS: TestBacklogReferenceRowGroupDelta1936 (0.01s)
+    --- PASS: TestBacklogReferenceRowGroupDelta1936/actual-major (0.00s)
+    --- PASS: TestBacklogReferenceRowGroupDelta1936/actual-near (0.00s)
+    --- PASS: TestBacklogReferenceRowGroupDelta1936/stable-edit (0.00s)
+    --- PASS: TestBacklogReferenceRowGroupDelta1936/reorder-duplicate (0.00s)
+PASS

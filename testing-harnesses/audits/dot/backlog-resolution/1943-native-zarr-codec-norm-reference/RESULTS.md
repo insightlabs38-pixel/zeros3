@@ -1,0 +1,3 @@
+# Native codec and exact norm feasibility on actual Zarr artifacts: PASS
+
+DF215 group1943 separate process0. All513 actual latest Zarr3.5 physical chunks across complete T5/BERT/Llama model arrays (raw, gzip big-endian, native Zstd, indexed shard CRC and valid edge and one missing fill in two panels). Native decoder output exact independent per-chunk SHA, exact fixed norm and NaN/Inf counts. Actual native same inner typed key hits123/126 after3 edits and126/126 across sharding; full recalculation deliberately performed for proof of every hit. Native codec path feasible, 1938 actual alignment and1940 tree publication complementary. Strict current subset not a generic Zarr compatibility claim, no new API or actual cache performance claim.

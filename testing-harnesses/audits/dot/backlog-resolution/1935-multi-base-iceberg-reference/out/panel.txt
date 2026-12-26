@@ -1,0 +1,17 @@
+=== RUN   TestBacklogReferenceMultiBaseIceberg1935
+    ref_1935_test.go:94: native gen=1 files=5 snapshots=1 state=581ca87653f593f5edcde634ae918b868227e05d701fa74eb65e07033a6482bc
+    ref_1935_test.go:94: native gen=2 files=9 snapshots=2 state=cbd73d555298322c03b74a8a2cd3cb79fe5db239d22a824749a432b1424516f1
+    ref_1935_test.go:94: native gen=3 files=13 snapshots=3 state=c896b64da1020a2d741ce71f4be2df02fe14e92f7386335d706cd6dac9ca5e70
+    ref_1935_test.go:94: native gen=4 files=17 snapshots=4 state=8c1a18d506ab4e329bd9b9665aa7fdd407a878169de04a16356566de3f933072
+    ref_1935_test.go:94: native gen=5 files=21 snapshots=5 state=de3a15c558f93785f6099c59624b0835df977aff48957c7c51cbfb9664286142
+    ref_1935_test.go:94: native gen=6 files=25 snapshots=6 state=53897df166dcfd7eca3472e297e05a8de7bf8f53fc8f6797833057dbc5bd6649
+    ref_1935_test.go:94: native gen=7 files=28 snapshots=7 state=051b6b2091e513c4de79038166046294b1a280fbf84576c3b51396a7d809906b
+    ref_1935_test.go:94: native gen=8 files=16 snapshots=1 state=3ac32e22eb952139c5bd17397a37f88ee05c8d4965f0cfaa1fa207175a700edd
+    ref_1935_test.go:191: target=5 bases=[0 1 2] full=1059380 separate=2748822 universal_once=1046293 universal_each=3138879 selective_sum=2748822 files=21/25 single=[1046293 1017706 684823]
+    ref_1935_test.go:191: target=5 bases=[2 3 4] full=1059380 separate=1651772 universal_once=684823 universal_each=2054469 selective_sum=1651772 files=13/25 single=[684823 519476 447473]
+    ref_1935_test.go:191: target=5 bases=[0 2 4] full=1059380 separate=2178589 universal_once=1046293 universal_each=3138879 selective_sum=2178589 files=21/25 single=[1046293 684823 447473]
+    ref_1935_test.go:191: target=7 bases=[0 1 2] full=1037083 separate=2730262 universal_once=1035104 universal_each=3105312 selective_sum=2730262 files=15/16 single=[1035104 1011486 683672]
+    ref_1935_test.go:191: target=7 bases=[2 3 4] full=1037083 separate=1663892 universal_once=683672 universal_each=2051016 selective_sum=1663892 files=11/16 single=[683672 523491 456729]
+    ref_1935_test.go:191: target=7 bases=[0 2 4] full=1037083 separate=2175505 universal_once=1035104 universal_each=3105312 selective_sum=2175505 files=15/16 single=[1035104 683672 456729]
+--- PASS: TestBacklogReferenceMultiBaseIceberg1935 (0.15s)
+PASS

@@ -1,0 +1,57 @@
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/constant-v1
+    ref_1933_test.go:160: source=constant-v1 field=i32 rows=8192 nulls=0 exact=true single=true bytes=1824
+    ref_1933_test.go:160: source=constant-v1 field=i64 rows=8192 nulls=0 exact=true single=true bytes=3400
+    ref_1933_test.go:160: source=constant-v1 field=day rows=8192 nulls=0 exact=true single=true bytes=1824
+    ref_1933_test.go:160: source=constant-v1 field=ms rows=8192 nulls=0 exact=true single=true bytes=3400
+    ref_1933_test.go:160: source=constant-v1 field=us rows=8192 nulls=0 exact=true single=true bytes=3400
+    ref_1933_test.go:160: source=constant-v1 field=flag rows=8192 nulls=0 exact=true single=true bytes=304
+    ref_1933_test.go:160: source=constant-v1 field=text rows=8192 nulls=0 exact=true single=true bytes=544
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/mixed-v2
+    ref_1933_test.go:160: source=mixed-v2 field=i32 rows=8192 nulls=0 exact=true single=false bytes=10661
+    ref_1933_test.go:160: source=mixed-v2 field=i64 rows=8192 nulls=0 exact=true single=false bytes=32884
+    ref_1933_test.go:160: source=mixed-v2 field=day rows=8192 nulls=0 exact=true single=false bytes=404
+    ref_1933_test.go:160: source=mixed-v2 field=ms rows=8192 nulls=0 exact=true single=false bytes=11664
+    ref_1933_test.go:160: source=mixed-v2 field=us rows=8192 nulls=0 exact=true single=false bytes=10100
+    ref_1933_test.go:160: source=mixed-v2 field=flag rows=8192 nulls=0 exact=true single=false bytes=464
+    ref_1933_test.go:160: source=mixed-v2 field=text rows=8192 nulls=0 exact=true single=false bytes=73834
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/null-v1
+    ref_1933_test.go:160: source=null-v1 field=i32 rows=8192 nulls=745 exact=true single=false bytes=31494
+    ref_1933_test.go:160: source=null-v1 field=i64 rows=8192 nulls=745 exact=true single=false bytes=61282
+    ref_1933_test.go:160: source=null-v1 field=day rows=8192 nulls=745 exact=true single=false bytes=31494
+    ref_1933_test.go:160: source=null-v1 field=ms rows=8192 nulls=745 exact=true single=false bytes=61282
+    ref_1933_test.go:160: source=null-v1 field=us rows=8192 nulls=745 exact=true single=false bytes=61282
+    ref_1933_test.go:160: source=null-v1 field=flag rows=8192 nulls=745 exact=true single=false bytes=2642
+    ref_1933_test.go:160: source=null-v1 field=text rows=8192 nulls=745 exact=true single=false bytes=151052
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/all-null-v2
+    ref_1933_test.go:160: source=all-null-v2 field=i32 rows=8192 nulls=8192 exact=true single=false bytes=240
+    ref_1933_test.go:160: source=all-null-v2 field=i64 rows=8192 nulls=8192 exact=true single=false bytes=240
+    ref_1933_test.go:160: source=all-null-v2 field=day rows=8192 nulls=8192 exact=true single=false bytes=240
+    ref_1933_test.go:160: source=all-null-v2 field=ms rows=8192 nulls=8192 exact=true single=false bytes=240
+    ref_1933_test.go:160: source=all-null-v2 field=us rows=8192 nulls=8192 exact=true single=false bytes=240
+    ref_1933_test.go:160: source=all-null-v2 field=flag rows=8192 nulls=8192 exact=true single=false bytes=272
+    ref_1933_test.go:160: source=all-null-v2 field=text rows=8192 nulls=8192 exact=true single=false bytes=368
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/negative-ms-v2
+    ref_1933_test.go:160: source=negative-ms-v2 field=i32 rows=8192 nulls=0 exact=true single=false bytes=10661
+    ref_1933_test.go:160: source=negative-ms-v2 field=i64 rows=8192 nulls=0 exact=true single=false bytes=32884
+    ref_1933_test.go:160: source=negative-ms-v2 field=day rows=8192 nulls=0 exact=true single=true bytes=408
+    ref_1933_test.go:160: source=negative-ms-v2 field=ms rows=8192 nulls=0 exact=true single=true bytes=456
+    ref_1933_test.go:160: source=negative-ms-v2 field=us rows=8192 nulls=0 exact=true single=true bytes=456
+    ref_1933_test.go:160: source=negative-ms-v2 field=flag rows=8192 nulls=0 exact=true single=false bytes=464
+    ref_1933_test.go:160: source=negative-ms-v2 field=text rows=8192 nulls=0 exact=true single=true bytes=584
+=== RUN   TestBacklogReferenceDecodedTableMetrics1933/long-text-v1
+    ref_1933_test.go:160: source=long-text-v1 field=i32 rows=8192 nulls=0 exact=true single=false bytes=16322
+    ref_1933_test.go:160: source=long-text-v1 field=i64 rows=8192 nulls=0 exact=true single=false bytes=41481
+    ref_1933_test.go:160: source=long-text-v1 field=day rows=8192 nulls=0 exact=true single=true bytes=1824
+    ref_1933_test.go:160: source=long-text-v1 field=ms rows=8192 nulls=0 exact=true single=true bytes=3400
+    ref_1933_test.go:160: source=long-text-v1 field=us rows=8192 nulls=0 exact=true single=true bytes=3400
+    ref_1933_test.go:160: source=long-text-v1 field=flag rows=8192 nulls=0 exact=true single=true bytes=304
+    ref_1933_test.go:160: source=long-text-v1 field=text rows=8192 nulls=0 exact=false single=false bytes=236721
+--- PASS: TestBacklogReferenceDecodedTableMetrics1933 (0.05s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/constant-v1 (0.00s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/mixed-v2 (0.02s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/null-v1 (0.01s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/all-null-v2 (0.00s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/negative-ms-v2 (0.01s)
+    --- PASS: TestBacklogReferenceDecodedTableMetrics1933/long-text-v1 (0.01s)
+PASS

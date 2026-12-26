@@ -1,0 +1,3 @@
+# Actual atomic native Zarr publication alternative: exact reference PASS
+
+Actual latest v3 T5 physical objects127→126 with two changed one omitted fill chunk. Ordinary owned native metadata-last controlled put sequence observes mixed intermediate and stale old fill object (not a live CLI invocation). Existing native FileTreeApply composes actual sources and removes absent chunk in one gen1→2, failed late operation leaves old state, exact prepublish live old state, pinned old reader after new, stale expectation refused; actual both roots exact after reopen, native deep. No new format, root kind, production route or claim of multi-request unpinned consistency. Native CLI/filetree publication path justified with explicit generation pin for readers.

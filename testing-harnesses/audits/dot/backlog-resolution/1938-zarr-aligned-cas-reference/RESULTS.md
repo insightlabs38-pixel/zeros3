@@ -1,0 +1,3 @@
+# Native aligned Zarr facts range geometry: exact reference PASS
+
+Actual DF215 native 125 present T5 Zarr3.5 compressed inner chunks, one absent zero, actual shard CRC and identical inner bytes. Ordinary shard normalized CAS extent geometry matches unsharded 0/125; actual byte-identical native Compose CutAtRanges aligns all125/125. Whole actual shard bytes3,784,030 verified, Compose reported173,898 reused bytes; every native range exact and deep0. This is a strong practical bridge to current DF213-style content-addressed fact identities without hashing compressed payload anew when aligned and already verified, not measured query or remote I/O and not automatic shard rewrite default. Metadata interpretation still must be part of fact key. No production change.

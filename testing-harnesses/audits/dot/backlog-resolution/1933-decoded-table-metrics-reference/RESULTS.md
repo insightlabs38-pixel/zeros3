@@ -1,0 +1,3 @@
+# Actual decoded missing-footer table metrics: exact reference PASS
+
+DF215 immutable reference group1943 separate process exit0. Six genuine Arrow25 no-statistics producer files, 42 expected supported flat fields across actual source-derived rows, independent exact null counts and serialized signed integer/date/milli/microtime/Boolean/short text bounds; all source digests exact. Native old pqRead reports unknown for every field; DF213 actual page facts recover appropriate values including all-null and negative milliseconds; long text conservatively unproved rather than false singleton. No float/nested/decimal/default claims. Native selective partition-required fallback (with exact pinned source and ownership) justified; full-table publication not yet. No native change.

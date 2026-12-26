@@ -1,0 +1,15 @@
+=== RUN   TestBacklogReferenceFieldIDProjection1941
+=== RUN   TestBacklogReferenceFieldIDProjection1941/old
+    ref_1941_test.go:294: case=old selected_ids=[1 2] historical_names=[n old] native shared=71620 literal=3458 total=75078
+=== RUN   TestBacklogReferenceFieldIDProjection1941/new
+    ref_1941_test.go:294: case=new selected_ids=[1 2] historical_names=[descriptive_text_for_today_β ordinal_today] native shared=71620 literal=3210 total=74830
+=== RUN   TestBacklogReferenceFieldIDProjection1941/other
+    ref_1941_test.go:294: case=other selected_ids=[1 2] historical_names=[counter_of_previous_schema the_previous_longer_name] native shared=71620 literal=3498 total=75118
+=== RUN   TestBacklogReferenceFieldIDProjection1941/missing
+    ref_1941_test.go:156: missing actual field ID=1; same requested name with field99 does not satisfy; no silent default inference
+--- PASS: TestBacklogReferenceFieldIDProjection1941 (0.00s)
+    --- PASS: TestBacklogReferenceFieldIDProjection1941/old (0.00s)
+    --- PASS: TestBacklogReferenceFieldIDProjection1941/new (0.00s)
+    --- PASS: TestBacklogReferenceFieldIDProjection1941/other (0.00s)
+    --- PASS: TestBacklogReferenceFieldIDProjection1941/missing (0.00s)
+PASS

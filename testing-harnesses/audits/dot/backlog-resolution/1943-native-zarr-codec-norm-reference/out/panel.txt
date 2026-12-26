@@ -1,0 +1,21 @@
+=== RUN   TestBacklogReferenceNativeZarrFacts1943
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/t5-zstd-base
+    ref_1943_test.go:243: actual native codec and fixed norm name=t5-zstd-base chunks=126 prior_hits=0 new=126 absent=0 independently exact
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/t5-zstd-edit
+    ref_1943_test.go:243: actual native codec and fixed norm name=t5-zstd-edit chunks=126 prior_hits=123 new=3 absent=1 independently exact
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/t5-shard-edit
+    ref_1943_test.go:243: actual native codec and fixed norm name=t5-shard-edit chunks=126 prior_hits=126 new=0 absent=1 independently exact
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/bert-gzip-big
+    ref_1943_test.go:243: actual native codec and fixed norm name=bert-gzip-big chunks=5 prior_hits=0 new=5 absent=0 independently exact
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/llama-raw
+    ref_1943_test.go:243: actual native codec and fixed norm name=llama-raw chunks=125 prior_hits=0 new=125 absent=0 independently exact
+=== RUN   TestBacklogReferenceNativeZarrFacts1943/bert-shard-control
+    ref_1943_test.go:243: actual native codec and fixed norm name=bert-shard-control chunks=5 prior_hits=1 new=4 absent=1 independently exact
+--- PASS: TestBacklogReferenceNativeZarrFacts1943 (0.19s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/t5-zstd-base (0.07s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/t5-zstd-edit (0.05s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/t5-shard-edit (0.05s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/bert-gzip-big (0.00s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/llama-raw (0.01s)
+    --- PASS: TestBacklogReferenceNativeZarrFacts1943/bert-shard-control (0.00s)
+PASS
