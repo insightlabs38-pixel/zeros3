@@ -242682,15 +242682,18 @@ type TransactionRequest struct {
 
 	op     *operation
 	digest [32]byte
+	snaps  map[string]*SnapshotView // those it names, held while it runs
 }
 
-// TransactionCondition is about one object, or says that nothing is below a prefix.
+// TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
 type TransactionCondition struct {
 	Object    string `json:"object,omitempty"` // s3://BUCKET/KEY
 	ETag      string `json:"etag,omitempty"`
 	VersionID string `json:"version_id,omitempty"`
 	Exists    *bool  `json:"exists,omitempty"`
 	Empty     string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
+	Prefix    string `json:"prefix,omitempty"`
+	Snapshot  string `json:"snapshot,omitempty"` // of Prefix: every object below it is the version in this snapshot, and none is missing
 }
 
 // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
@@ -242702,6 +242705,10 @@ type TransactionChange struct {
 	CopyPrefix   string `json:"copy_prefix,omitempty"` // s3://BUCKET/PREFIX
 	MovePrefix   string `json:"move_prefix,omitempty"`
 	DeletePrefix string `json:"delete_prefix,omitempty"`
+	// RestorePrefix makes what is below the prefix what Snapshot, of the same bucket, has there: the same versions, under
+	// the same names. What it replaces and removes is retained as ever.
+	RestorePrefix string `json:"restore_prefix,omitempty"`
+	Snapshot      string `json:"snapshot,omitempty"`
 
 	To      string `json:"to,omitempty"`       // of copies and moves
 	Replace bool   `json:"replace,omitempty"`  // *_prefix: what else is below To goes; without it nothing may be there
@@ -242759,13 +242766,13 @@ func (q *TransactionRequest) names(fn func(bucket string) error) error {
 		return fn(b)
 	}
 	for i := range q.If {
-		if err := cmp.Or(one(q.If[i].Object), one(q.If[i].Empty)); err != nil {
+		if err := cmp.Or(one(q.If[i].Object), one(q.If[i].Empty), one(q.If[i].Prefix)); err != nil {
 			return err
 		}
 	}
 	for i := range q.Do {
 		c := &q.Do[i]
-		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix, c.To} {
+		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix, c.RestorePrefix, c.To} {
 			if err := one(x); err != nil {
 				return err
 			}
@@ -242786,16 +242793,22 @@ func (q *TransactionRequest) check() error {
 				facts++
 			}
 		}
+		if c.Prefix != "" || c.Snapshot != "" {
+			if !validSnapshotID(c.Snapshot) || c.Prefix == "" || c.Object != "" || c.Empty != "" || facts != 0 {
+				return txnErr("condition %d: prefix goes with snapshot, and with nothing else", i)
+			}
+			continue
+		}
 		if (c.Object == "") == (c.Empty == "") || c.Empty != "" && facts != 0 || c.Object != "" && facts == 0 ||
 			c.Exists != nil && !*c.Exists && facts > 1 {
-			return txnErr("condition %d is neither object with etag, version_id or exists, nor empty", i)
+			return txnErr("condition %d is neither object with etag, version_id or exists, nor empty, nor prefix with snapshot", i)
 		}
 	}
 	total := 0
 	for i := range q.Do {
 		c := &q.Do[i]
 		verbs := 0
-		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix} {
+		for _, x := range []string{c.Put, c.Copy, c.Move, c.Delete, c.CopyPrefix, c.MovePrefix, c.DeletePrefix, c.RestorePrefix} {
 			if x != "" {
 				verbs++
 			}
@@ -242804,7 +242817,9 @@ func (q *TransactionRequest) check() error {
 		prefix := c.CopyPrefix != "" || c.MovePrefix != ""
 		switch {
 		case verbs != 1:
-			return txnErr("change %d needs one of put, copy, move, delete, copy_prefix, move_prefix, delete_prefix", i)
+			return txnErr("change %d needs one of put, copy, move, delete, copy_prefix, move_prefix, delete_prefix, restore_prefix", i)
+		case (c.RestorePrefix != "") != (c.Snapshot != "") || c.Snapshot != "" && !validSnapshotID(c.Snapshot):
+			return txnErr("change %d: restore_prefix needs the ID of a snapshot, nothing else does", i)
 		case moves != (c.To != ""):
 			return txnErr("change %d: to belongs to copies and moves, and they need it", i)
 		case c.Replace && !prefix:
@@ -242872,6 +242887,7 @@ func (s *Store) stagePut(c *TransactionChange) (p *transactionPut, err error) {
 // transactionPlan is what a request comes to in the present state. commitMu is held from its first look to its end.
 type transactionPlan struct {
 	s     *Store
+	snaps map[string]*SnapshotView
 	keys  map[string]*transactionKey
 	order []transactionStep // the writes
 	gone  []*transactionKey
@@ -242975,6 +242991,12 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 		fail := func(format string, a ...any) error {
 			return fmt.Errorf("%w %d: "+format, append([]any{errTransactionCond, i}, a...)...)
 		}
+		if c.Prefix != "" {
+			if err := p.asSnapshot(c.Prefix, p.snaps[c.Snapshot], fail); err != nil {
+				return err
+			}
+			continue
+		}
 		if c.Empty != "" {
 			if err := p.below(c.Empty, func(key string, _ *transactionKey) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
 				return err
@@ -243050,6 +243072,8 @@ func (p *transactionPlan) change(i int, c *TransactionChange, put *transactionPu
 			p.remove(k)
 		}
 		return p.write(bucket, key, k.cur, from)
+	case c.RestorePrefix != "":
+		return p.restore(i, c.RestorePrefix, p.snaps[c.Snapshot])
 	case c.DeletePrefix != "":
 		return p.below(c.DeletePrefix, func(_ string, k *transactionKey) error {
 			p.remove(k)
@@ -243086,6 +243110,77 @@ func (p *transactionPlan) change(i int, c *TransactionChange, put *transactionPu
 	return err
 }
 
+// snapBelow returns the entries of a snapshot below a prefix that it covers.
+func snapBelow(raw string, v *SnapshotView) (bucket string, out []snapshotEntryV1, err error) {
+	bucket, prefix, err := transactionName(raw, true)
+	if err != nil {
+		return "", nil, err
+	}
+	if at := v.d.SourcePrefix; v.d.SourceBucket != bucket || at != "" && !strings.HasPrefix(prefix, at+"/") {
+		return "", nil, txnErr("snapshot %s is of s3://%s/%s and does not cover %s", v.d.SnapshotID, v.d.SourceBucket, at, raw)
+	}
+	e := v.d.Entries
+	i, _ := slices.BinarySearchFunc(e, prefix, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	n := i
+	for n < len(e) && strings.HasPrefix(e[n].Key, prefix) {
+		n++
+	}
+	return bucket, e[i:n], nil
+}
+
+func (e *snapshotEntryV1) root() (*objectEntry, error) {
+	sum, err := decodeHexSHA256(e.ManifestSHA256)
+	return &objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}, err
+}
+
+// asSnapshot requires that what is below a prefix is what a snapshot has there.
+func (p *transactionPlan) asSnapshot(raw string, v *SnapshotView, fail func(string, ...any) error) error {
+	_, want, err := snapBelow(raw, v)
+	if err != nil {
+		return err
+	}
+	if err := p.below(raw, func(key string, k *transactionKey) error {
+		if len(want) > 0 && want[0].Key == key {
+			e, err := want[0].root()
+			if want = want[1:]; err != nil || e.manifestUUID == k.cur.manifestUUID && e.manifestSHA256 == k.cur.manifestSHA256 {
+				return err
+			}
+		} else if len(want) > 0 && want[0].Key < key {
+			return fail("%q is gone since snapshot %s", want[0].Key, v.d.SnapshotID)
+		}
+		return fail("%q is not as in snapshot %s", key, v.d.SnapshotID)
+	}); err != nil {
+		return err
+	}
+	if len(want) > 0 {
+		return fail("%q is gone since snapshot %s", want[0].Key, v.d.SnapshotID)
+	}
+	return nil
+}
+
+func (p *transactionPlan) restore(i int, raw string, v *SnapshotView) error {
+	bucket, want, err := snapBelow(raw, v)
+	if err != nil {
+		return err
+	}
+	if err := p.below(raw, func(_ string, k *transactionKey) error { p.remove(k); return nil }); err != nil {
+		return err
+	}
+	for j := range want {
+		e, err := want[j].root()
+		if err == nil && !p.s.haveManifest(bundleManifestRef{uuid: e.manifestUUID, sha: e.manifestSHA256}) {
+			err = fmt.Errorf("%w: change %d: %s of snapshot %s", errManifestUnavailable, i, want[j].Key, v.d.SnapshotID)
+		}
+		if err == nil {
+			err = p.write(bucket, want[j].Key, e, nil)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (p *transactionPlan) room() error {
 	if len(p.order)+len(p.gone) > 2*transactionMaxRows {
 		return txnErr("more than %d objects would change", transactionMaxRows)
@@ -243113,12 +243208,58 @@ func (p *transactionPlan) targets(do []TransactionChange) error {
 	return nil
 }
 
+// pin holds the snapshots that a request names.
+func (q *TransactionRequest) pin(s *Store) (done func(), err error) {
+	q.snaps = map[string]*SnapshotView{}
+	done = func() {
+		for _, v := range q.snaps {
+			v.Close()
+		}
+	}
+	q.snapshots(func(id string) error {
+		if err == nil && q.snaps[id] == nil {
+			var v *SnapshotView
+			if v, err = s.SnapshotOpenView(id); err == nil {
+				q.snaps[id] = v
+			}
+		}
+		return err
+	})
+	if err != nil {
+		done()
+	}
+	return done, err
+}
+
+func (q *TransactionRequest) snapshots(fn func(id string) error) error {
+	for i := range q.If {
+		if id := q.If[i].Snapshot; id != "" {
+			if err := fn(id); err != nil {
+				return err
+			}
+		}
+	}
+	for i := range q.Do {
+		if id := q.Do[i].Snapshot; id != "" {
+			if err := fn(id); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // Transact carries out req (comment of this section).
 func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res TransactionResult, err error) {
 	if err := req.check(); err != nil {
 		return res, err
 	}
 	defer s.beginOp()()
+	done, err := req.pin(s)
+	if err != nil {
+		return res, err
+	}
+	defer done()
 	puts := make([]*transactionPut, len(req.Do))
 	for i := range req.Do {
 		c := &req.Do[i]
@@ -243168,7 +243309,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 			req.op.minted = 0 // refused, not of unknown outcome
 		}
 	}()
-	p := &transactionPlan{s: s, keys: map[string]*transactionKey{}}
+	p := &transactionPlan{s: s, snaps: req.snaps, keys: map[string]*transactionKey{}}
 	if err := req.names(s.ownFenced); err != nil {
 		return err
 	}
@@ -243413,7 +243554,8 @@ func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, che
 	}
 	if err == nil {
 		if o := ownScope(r); o != nil {
-			err = req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) })
+			err = cmp.Or(req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) }),
+				req.snapshots(func(id string) error { return srv.store.ownHas(o, "snapshot", id, errNoSuchSnapshot) }))
 		}
 	}
 	if err != nil {
@@ -243485,6 +243627,8 @@ func writeTransactionError(w http.ResponseWriter, err error) {
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
 	case errors.Is(err, errNoSuchKey):
 		writeSyncError(w, http.StatusNotFound, "NoSuchKey", err.Error())
+	case errors.Is(err, errNoSuchSnapshot):
+		writeSnapshotLookupError(w, err)
 	case errors.Is(err, errOperationUnavailable):
 		writeSyncError(w, http.StatusConflict, operationErrorCode(err), err.Error())
 	case operationErrorCode(err) != "":

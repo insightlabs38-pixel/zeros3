@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"math/rand/v2"
@@ -9,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // df207State is a tree by path: what it is, and its bytes. Link counts and times are left out.
@@ -261,5 +264,117 @@ func TestDF207Diff(t *testing.T) {
 	}
 	if _, err := s.CaptureDiff(c.Series, 1, "9", 1); err == nil {
 		t.Fatal("no such capture")
+	}
+}
+
+// A prefix goes back to a snapshot in one transaction, with nothing written but rows; conditions see every difference.
+func TestDF207RestorePrefix(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	put := func(k, v string) {
+		_, err := s.PutObject("b", k, []byte(v), "text/x", map[string]string{"k": v})
+		mustOK(t, err)
+	}
+	state := func(s *Store) map[string]string {
+		l, err := s.captureSnapshotEntries("b", "")
+		mustOK(t, err)
+		out := map[string]string{}
+		for _, e := range l {
+			out[e.Key] = fmt.Sprint(e)
+		}
+		return out
+	}
+	for i := range 30 {
+		put(fmt.Sprintf("app/%02d", i), fmt.Sprint("one ", i))
+	}
+	put("app", "beside")
+	put("app0", "beside")
+	was := state(s)
+	snap := func(prefix string) string {
+		l, err := s.captureSnapshotEntries("b", prefix)
+		mustOK(t, err)
+		d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: prefix, Entries: l}
+		mustOK(t, s.publishSnapshot(d))
+		return d.SnapshotID
+	}
+	id, all := snap("app"), snap("")
+	do := func(q TransactionRequest) (TransactionResult, error) {
+		return s.Transact(context.Background(), q)
+	}
+	same := []TransactionCondition{{Prefix: "s3://b/app/", Snapshot: id}}
+	back := []TransactionChange{{RestorePrefix: "s3://b/app/", Snapshot: id}}
+	if r, err := do(TransactionRequest{If: same, Do: back}); err != nil || r.Transaction != "" || r.Unchanged != 30 {
+		t.Fatalf("nothing to do: %+v, %v", r, err)
+	}
+	for name, change := range map[string]func(){
+		"added first":  func() { put("app/", "x") },
+		"added last":   func() { put("app/99", "x") },
+		"changed":      func() { put("app/07", "two") },
+		"same content": func() { put("app/07", "one 7") },
+		"first gone":   func() { mustOK(t, s.DeleteObject("b", "app/00")) },
+		"last gone":    func() { mustOK(t, s.DeleteObject("b", "app/29")) },
+		"all gone": func() {
+			_, err := do(TransactionRequest{Do: []TransactionChange{{DeletePrefix: "s3://b/app/"}}})
+			mustOK(t, err)
+		},
+	} {
+		change()
+		now := state(s)
+		if _, err := do(TransactionRequest{If: same, Do: back}); !errors.Is(err, errPreconditionFailed) {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if !maps.Equal(state(s), now) {
+			t.Fatalf("%s: a refused transaction changed something", name)
+		}
+		r, err := do(TransactionRequest{Do: back})
+		if err != nil || r.Transaction == "" || !maps.Equal(state(s), was) {
+			t.Fatalf("%s: %+v, %v", name, r, err)
+		}
+	}
+	put("app/07", "two")
+	put("app/77", "new")
+	put("app0", "later")
+	r, err := do(TransactionRequest{Do: append(back, TransactionChange{Put: "s3://b/app0", Text: new(string)})})
+	if err != nil || r.Written != 2 || r.Removed != 1 {
+		t.Fatalf("%+v, %v", r, err)
+	}
+	h, err := s.historyRows("b", "app/77", "")
+	if err != nil || len(h) == 0 {
+		t.Fatalf("what was removed is not retained: %v, %v", h, err)
+	}
+	for _, q := range []TransactionRequest{
+		{Do: []TransactionChange{{RestorePrefix: "s3://b/", Snapshot: id}}}, // more than it covers
+		{Do: []TransactionChange{{RestorePrefix: "s3://b/app", Snapshot: id}}},
+		{Do: []TransactionChange{{RestorePrefix: "s3://b/app/"}}},
+		{Do: []TransactionChange{{Delete: "s3://b/app", Snapshot: id}}},
+		{Do: append(back, TransactionChange{Put: "s3://b/app/07", Text: new(string)})}, // twice
+		{If: []TransactionCondition{{Prefix: "s3://b/app/"}}, Do: back},
+		{If: []TransactionCondition{{Snapshot: id, Empty: "s3://b/app/"}}, Do: back},
+	} {
+		if _, err := do(q); !errors.Is(err, errTransaction) {
+			t.Fatalf("%+v: %v", q, err)
+		}
+	}
+	if _, err := do(TransactionRequest{Do: []TransactionChange{{RestorePrefix: "s3://b/app/", Snapshot: newUUIDv7()}}}); !errors.Is(err, errNoSuchSnapshot) {
+		t.Fatal(err)
+	}
+	// A part of what a larger snapshot has, and the same after a restart, without the snapshots.
+	put("app/07", "three")
+	_, err = do(TransactionRequest{Do: []TransactionChange{{RestorePrefix: "s3://b/app/0", Snapshot: all}}})
+	mustOK(t, err)
+	mustOK(t, s.deleteSnapshot(id))
+	mustOK(t, s.deleteSnapshot(all))
+	delete(was, "app0")
+	mustOK(t, s.Close())
+	s = df163Open(t, dir)
+	now := state(s)
+	delete(now, "app0")
+	if !maps.Equal(now, was) {
+		t.Fatal("after a restart")
+	}
+	got, err := s.Verify(true)
+	if err != nil || !got.OK() {
+		t.Fatalf("verify: %v, %v", got, err)
 	}
 }
