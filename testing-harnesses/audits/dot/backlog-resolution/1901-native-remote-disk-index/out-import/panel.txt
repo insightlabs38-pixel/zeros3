@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeRemoteDiskIndex1901
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=0 wall=624.142µs alloc=865520
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=0 wall=911.686µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=1 wall=644.894µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=1 wall=617.713µs alloc=865520
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=2 wall=627.127µs alloc=865520
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=2 wall=716.643µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=3 wall=585.353µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=3 wall=623.531µs alloc=865520
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=4 wall=583.441µs alloc=865520
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=4 wall=565.915µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=false pair=5 wall=712.155µs alloc=660768
+    regression_test.go:130: fixture=index extents=4096 pages=4096 stock=true pair=5 wall=983.635µs alloc=865520
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=0 wall=22.218708ms alloc=13766000
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=0 wall=9.408627ms alloc=9629024
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=1 wall=10.666966ms alloc=9541856
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=1 wall=15.363267ms alloc=13722416
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=2 wall=738.312444ms alloc=13678832
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=2 wall=45.147399ms alloc=9541856
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=3 wall=11.157046ms alloc=9629024
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=3 wall=31.811298ms alloc=13766000
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=4 wall=12.067937ms alloc=13766112
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=4 wall=10.936113ms alloc=9629024
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=false pair=5 wall=10.71558ms alloc=9629024
+    regression_test.go:130: fixture=index-only extents=65536 pages=62384 stock=true pair=5 wall=14.406954ms alloc=13766000
+--- PASS: TestBacklogNativeRemoteDiskIndex1901 (1.71s)
+PASS

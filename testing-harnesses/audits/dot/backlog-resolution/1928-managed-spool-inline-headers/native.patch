@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -280798,15 +280798,39 @@
+ 	s.runs = append(s.runs, run.Name())
+ 	defer run.Close()
+ 	w := bufio.NewWriterSize(run, 64<<10)
++	// Private run rows use the narrow layout when every ordered key fits.
++	// Wide coordinates retain the original full-width row encoding.
++	narrow := true
++	for _, x := range s.index {
++		if uint64(x.pos) > uint64(^uint32(0)) || uint64(x.fileOff) > uint64(^uint32(0)) || uint64(x.seq) > uint64(^uint32(0)) {
++			narrow = false
++			break
++		}
++	}
++	width := byte(30)
++	if narrow {
++		width = 18
++	}
++	if e = w.WriteByte(width); e != nil {
++		return e
++	}
+ 	var buf []byte
+ 	for _, x := range s.index {
+ 		var h [30]byte
+-		binary.LittleEndian.PutUint64(h[:], uint64(x.pos))
+-		binary.LittleEndian.PutUint64(h[8:], uint64(x.fileOff))
+-		binary.LittleEndian.PutUint64(h[16:], uint64(x.seq))
+-		binary.LittleEndian.PutUint32(h[24:], x.n)
+-		h[28], h[29] = x.stream, x.class
+-		if _, e = w.Write(h[:]); e != nil {
++		if narrow {
++			binary.LittleEndian.PutUint32(h[:], uint32(x.pos))
++			binary.LittleEndian.PutUint32(h[4:], uint32(x.fileOff))
++			binary.LittleEndian.PutUint32(h[8:], uint32(x.seq))
++			binary.LittleEndian.PutUint32(h[12:], x.n)
++			h[16], h[17] = x.stream, x.class
++		} else {
++			binary.LittleEndian.PutUint64(h[:], uint64(x.pos))
++			binary.LittleEndian.PutUint64(h[8:], uint64(x.fileOff))
++			binary.LittleEndian.PutUint64(h[16:], uint64(x.seq))
++			binary.LittleEndian.PutUint32(h[24:], x.n)
++			h[28], h[29] = x.stream, x.class
++		}
++		if _, e = w.Write(h[:width]); e != nil {
+ 			return e
+ 		}
+ 		if cap(buf) < int(x.n) {
+@@ -280848,15 +280872,20 @@
+ 	f   *os.File
+ 	r   *bufio.Reader
+ 	ref repIXsortRef
++	width byte
+ }
+ 
+ // Port source: zeros3-z3/idxref/sorted_spool.go
+ func (c *repIXrunCursor) next() error {
+ 	var h [30]byte
+-	if _, e := io.ReadFull(c.r, h[:]); e != nil {
++	if _, e := io.ReadFull(c.r, h[:c.width]); e != nil {
+ 		return e
+ 	}
+-	c.ref = repIXsortRef{pos: int64(binary.LittleEndian.Uint64(h[:])), fileOff: int64(binary.LittleEndian.Uint64(h[8:])), seq: int64(binary.LittleEndian.Uint64(h[16:])), n: binary.LittleEndian.Uint32(h[24:]), stream: h[28], class: h[29]}
++	if c.width == 18 {
++		c.ref = repIXsortRef{pos: int64(binary.LittleEndian.Uint32(h[:])), fileOff: int64(binary.LittleEndian.Uint32(h[4:])), seq: int64(binary.LittleEndian.Uint32(h[8:])), n: binary.LittleEndian.Uint32(h[12:]), stream: h[16], class: h[17]}
++	} else {
++		c.ref = repIXsortRef{pos: int64(binary.LittleEndian.Uint64(h[:])), fileOff: int64(binary.LittleEndian.Uint64(h[8:])), seq: int64(binary.LittleEndian.Uint64(h[16:])), n: binary.LittleEndian.Uint32(h[24:]), stream: h[28], class: h[29]}
++	}
+ 	if c.ref.n > 16<<20 || c.ref.pos < 0 || c.ref.fileOff < 0 || c.ref.seq < 0 {
+ 		return repIXbad("sorted reference run")
+ 	}
+@@ -280925,6 +280954,13 @@
+ 		}
+ 		c := &repIXrunCursor{f: f, r: bufio.NewReaderSize(f, 4096)}
+ 		cursors = append(cursors, c)
++		c.width, e = c.r.ReadByte()
++		if e != nil {
++			return e
++		}
++		if c.width != 18 && c.width != 30 {
++			return repIXbad("sorted reference run width")
++		}
+ 		if e = c.next(); e != nil {
+ 			return e
+ 		}
