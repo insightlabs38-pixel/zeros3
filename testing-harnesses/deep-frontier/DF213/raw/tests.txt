@@ -1,0 +1,79 @@
+Candidate: zeros3.go 475524f818fea9a16ea980bc8b5e4d8939755856, zeros3_df213_test.go 3ad41a3b275d74e3aebac061c571357e19545b85, go1.27.5. No fast, authority or other blanket gate was run.
+All TestDF213 passed on it. The list below was timed one step before: the candidate adds the use of a footer's nan_count, and its test. Each test in a process of its own, three at a time.
+
+Selection: all DF213; of what this changes, views (DF205), projections of Parquet files and column cuts (DF172, whose pqProject was split), the plan cache's bounded files (DF192), the type check for macOS and FreeBSD (DF202).
+One fixture was changed: TestDF205Restart wrote version 2 for "a later build"; that is now viewSelectVersion + 1.
+Also passed: TestDF155*, seeds of FuzzDF172* and FuzzDF213*.
+race: TestDF213Concurrent, Life, Selections, TestDF205Concurrent: clean. An earlier run found a source of content shared by workers, which is fixed.
+fuzz: FuzzDF213Chunk 40 s, 5350 runs under instrumentation, and 506921 mutated column chunks without it (worst 21 ms); FuzzDF213Condition 40 s, 165152 runs; FuzzDF213Facts 40 s: 0 failures.
+Not run: TestDF45 producer tests, which fail until the integrator regenerates the producer stamp.
+
+mode, test, result, ms:
+normal TestDF172Columns ok 76
+normal TestDF172ColumnsRefused ok 9
+normal TestDF172ComposeCuts ok 579
+normal TestDF172ComposeVersions ok 58
+normal TestDF172CutsAgree ok 7517
+normal TestDF172CutsBounded ok 634
+normal TestDF172CutsOff ok 54
+normal TestDF172HeadOfLarge ok 297
+normal TestDF172PartsGuessWrong ok 1689
+normal TestDF172PartsKept ok 681
+normal TestDF172Views ok 256
+normal TestDF192File ok 939
+normal TestDF192Newest ok 817
+normal TestDF192OtherFamilies ok 1295
+normal TestDF192Sketch ok 71
+normal TestDF202BareHost ok 61
+normal TestDF202CompilesElsewhere ok 6825
+normal TestDF202CopiesWithSwappedWhences ok 21
+normal TestDF202HostCall ok 10
+normal TestDF202HostConstants ok 11
+normal TestDF202LinuxCallNumbers ok 22
+normal TestDF202NamesThatAreOne ok 151
+normal TestDF202PolyTag ok 17
+normal TestDF202RestoreWithoutExchange ok 329
+normal TestDF202StagedTags ok 747
+normal TestDF205Concurrent ok 2377
+normal TestDF205Copy ok 437
+normal TestDF205IdleWriter ok 62
+normal TestDF205Life ok 2996
+normal TestDF205Linger ok 776
+normal TestDF205Moves ok 638
+normal TestDF205Names ok 1888
+normal TestDF205OneCut ok 1080
+normal TestDF205Owners ok 267
+normal TestDF205Restart ok 346
+normal TestDF213Bounds ok 4800
+normal TestDF213Concurrent ok 774
+normal TestDF213Conditions ok 26
+normal TestDF213Facts ok 97
+normal TestDF213FactsKept ok 952
+normal TestDF213Intervals ok 139
+normal TestDF213Life ok 296
+normal TestDF213Schemas ok 192
+normal TestDF213Selections ok 3288
+normal TestDF213Unreadable ok 46
+normal TestDF213WrongStatistics ok 105
+retire-all TestDF172Columns ok 71
+retire-all TestDF172ColumnsRefused ok 10
+retire-all TestDF172ComposeCuts ok 2497
+retire-all TestDF172Views ok 674
+retire-all TestDF205Copy ok 1877
+retire-all TestDF205Life ok 3986
+retire-all TestDF205Moves ok 1931
+retire-all TestDF205Names ok 2657
+retire-all TestDF205OneCut ok 1052
+retire-all TestDF205Owners ok 1320
+retire-all TestDF205Restart ok 1603
+retire-all TestDF213Bounds ok 4503
+retire-all TestDF213Concurrent ok 1000
+retire-all TestDF213Conditions ok 29
+retire-all TestDF213Facts ok 64
+retire-all TestDF213FactsKept ok 1467
+retire-all TestDF213Intervals ok 164
+retire-all TestDF213Life ok 360
+retire-all TestDF213Schemas ok 361
+retire-all TestDF213Selections ok 3597
+retire-all TestDF213Unreadable ok 37
+retire-all TestDF213WrongStatistics ok 171

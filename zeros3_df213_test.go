@@ -868,6 +868,11 @@ func TestDF213WrongStatistics(t *testing.T) {
 		st.set(2, tcBinary, []byte("A"))
 	})
 	df213Put(t, s, "lake", "", map[string][]byte{"old/x": old})
+	fare := slices.IndexFunc(m.selLeaves(), func(l selLeaf) bool { return l.name == "fare_amount" })
+	df213Put(t, s, "lake", "", map[string][]byte{"counted/x": df213Lie(t, b, fare, func(st *tcFields) { st.set(9, tcI64, int64(0)) })})
+	if r := df213Open(t, s, "lake", "counted", TableSelect{Where: "fare_amount > 1000000", Statistics: true}).Members[0].Selected; r.GroupsKept != 0 {
+		t.Errorf("a footer that counts no NaN: %+v", r)
+	}
 	for where, kept := range map[string]int{"store_and_fwd_flag = 'N'": 2, "fare_amount > 1000000": 2, "fare_amount < -1000000": 0} {
 		v := df213Open(t, s, "lake", "old", TableSelect{Where: where, Statistics: true})
 		if r := v.Members[0].Selected; r.GroupsKept != kept {

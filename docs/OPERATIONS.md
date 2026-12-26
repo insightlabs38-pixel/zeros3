@@ -2269,12 +2269,12 @@ zeros3 view run -endpoint "$URL" -where "id = 'x17'" -of sel all=s3://lake/t sel
   quotes and ordered by their bytes, times as `'2024-03-01 12:00:00'`, with a zone if they have one. A comparison with null is not true. NaN may count as greater than all numbers, as it does in some readers.
 - **Files that differ.** A column that a file lacks is null in it; if the path says `NAME=VALUE`, that is its value; where both have one, either may match. What cannot be decided is kept, and counted (`row_groups_unjudged`): a name in another case, a list, a literal of another type, a time with a zone
   against one without within 16 hours, decimals beyond 64 bits, damaged or unknown encodings. Encrypted files, and files of other kinds, are shown as they are; `_metadata` is not.
-- **What it rests on.** Not on the statistics in footers, which may be missing or wrong. The first use of a column decodes it (10 to 160 ns of one core per value) and keeps facts about each column chunk:
+- **What it rests on.** Not on the statistics in footers, which may be missing or wrong. The first use of a column decodes it (2 to 160 ns of one core per value) and keeps facts about each column chunk:
   counts of nulls and NaNs, up to 16 intervals that cover all values, a filter for equality. Later selections, also of rewritten files that share the column's chunks, read facts and footers only.
   `-trust-statistics` decodes nothing and believes footers instead; a selection without it reports footers that its facts contradict (`statistics_wrong`).
 - **Space.** Facts are in `plan-cache/facts` and `facts.old`, at most 64 MiB each; those not used go first. Delete them at any time.
 - **Limits.** 200,000 files of a member; footers of up to 2 million values, larger files are shown whole; 256 MiB of new footers in one selection. Opening waits for the decoding, and online maintenance waits for the opening. A selection
-  of a table in a format with a catalog of its own (Iceberg, Delta) sees files, not that catalog: name a prefix whose files are all current.
+  of a table in a format with a catalog of its own (Iceberg, Delta) sees files, not that catalog: name a prefix whose files are all current. A default that the catalog gives a column for older files is not known either: they count as null.
 
 ### A release as a group, and back
 

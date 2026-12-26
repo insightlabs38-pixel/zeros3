@@ -1,0 +1,19 @@
+selection {'files': 12, 'files_kept': 12, 'files_empty': 0, 'row_groups': 12, 'row_groups_kept': 12, 'source_bytes': 18639981, 'bytes': 7598250}
+pyarrow 2819 rows
+polars 2819 rows
+fastparquet of a copy 2819 rows
+pyarrow with the plan's row groups 2819 rows
+run 12 12
+refused: zeros3: InvalidArgument: volume: invalid argument: view: no Parquet file of member t has the column "x"
+refused: zeros3: InvalidArgument: volume: invalid argument: view: condition, at byte 13: wants a number, a 'string', true or false, not ""
+refused: zeros3: InvalidArgument: volume: invalid argument: view: no Parquet file of member t has the column "nope"
+refused: zeros3: InvalidArgument: volume: invalid argument: view: no member "u" to select from
+facts {'store/plan-cache/facts': 13260}
+new verify -store exit 0 ['result           OK']
+new gc -store exit 0 ['deleted          0 chunks | 0 manifests | 0 packs | 0 bytes']
+new repack -store exit 0 ['reclaimed        0 bytes']
+pin verify -store exit 0 ['result           OK']
+pin: An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: the specified b
+new client, old server: 1 zeros3: view: the server is of a build without selections
+pin handoff move exit 0 ['2026/12/26 19:46:58 zeros3: views/01a2b3e4-5e47-7c4f-af4c-3ba90f0e3970.json is left as it is: not a view of this build']
+ok

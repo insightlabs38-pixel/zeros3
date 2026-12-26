@@ -1,0 +1,37 @@
+# row groups kept by each kind of evidence, against those with a row (prune.py): held-out
+btc
+{"column_chunks": 183, "decoded_bytes": 11262515, "facts_bytes": 566536, "seconds": 0.065}
+{"queries": "lookups", "n": 4, "all": 244, "true": 3, "kept all": 3, "kept filter+minmax": 3, "kept footer": 244, "kept intervals": 244, "kept minmax": 244}
+{"queries": "window", "n": 1, "all": 61, "true": 2, "kept all": 4, "kept filter+minmax": 4, "kept footer": 61, "kept intervals": 4, "kept minmax": 4}
+{"queries": "extremes", "n": 1, "all": 61, "true": 4, "kept all": 4, "kept filter+minmax": 4, "kept footer": 61, "kept intervals": 4, "kept minmax": 4}
+{"queries": "control", "n": 1, "all": 61, "true": 61, "kept all": 61, "kept filter+minmax": 61, "kept footer": 61, "kept intervals": 61, "kept minmax": 61}
+fhv
+{"column_chunks": 18, "decoded_bytes": 35527452, "facts_bytes": 6301618, "seconds": 1.452}
+{"queries": "lookups", "n": 4, "all": 24, "true": 10, "kept all": 10, "kept filter+minmax": 10, "kept footer": 24, "kept intervals": 24, "kept minmax": 24}
+{"queries": "window", "n": 1, "all": 6, "true": 1, "kept all": 1, "kept filter+minmax": 1, "kept footer": 1, "kept intervals": 1, "kept minmax": 1}
+{"queries": "extremes", "n": 1, "all": 6, "true": 0, "kept footer": 6}
+{"queries": "control", "n": 1, "all": 6, "true": 6, "kept all": 6, "kept filter+minmax": 6, "kept footer": 6, "kept intervals": 6, "kept minmax": 6}
+wiki
+{"column_chunks": 484, "decoded_bytes": 5350493, "facts_bytes": 1008085, "seconds": 0.127}
+{"queries": "lookups", "n": 4, "all": 968, "true": 3, "kept all": 4, "kept filter+minmax": 4, "kept footer": 953, "kept intervals": 953, "kept minmax": 953}
+{"queries": "window", "n": 1, "all": 242, "true": 9, "kept all": 12, "kept filter+minmax": 12, "kept footer": 12, "kept intervals": 12, "kept minmax": 12}
+
+# development, where the kinds were chosen
+yellow
+{"column_chunks": 408, "decoded_bytes": 128644997, "facts_bytes": 7622684, "seconds": 4.178}
+{"queries": "a day", "n": 3, "all": 153, "true": 14, "kept all": 14, "kept filter+minmax": 27, "kept footer": 27, "kept intervals": 14, "kept minmax": 27}
+{"queries": "outliers", "n": 5, "all": 255, "true": 73, "kept all": 73, "kept filter+minmax": 73, "kept footer": 173, "kept intervals": 73, "kept minmax": 73}
+{"queries": "rare: total_amount = 123.45", "n": 1, "all": 51, "true": 16, "kept all": 17, "kept filter+minmax": 17, "kept footer": 51, "kept intervals": 51, "kept minmax": 51}
+{"queries": "rare: trip_distance = 77.7", "n": 1, "all": 51, "true": 0, "kept footer": 48, "kept intervals": 4, "kept minmax": 48}
+{"queries": "rare: PULocationID = 5 AND DOLocationID = 6", "n": 1, "all": 51, "true": 0, "kept all": 43, "kept filter+minmax": 43, "kept footer": 51, "kept intervals": 43, "kept minmax": 51}
+{"queries": "rare: PULocationID = 105", "n": 1, "all": 51, "true": 2, "kept all": 2, "kept filter+minmax": 2, "kept footer": 51, "kept intervals": 3, "kept minmax": 51}
+{"queries": "rare: tip_amount = 66.6", "n": 1, "all": 51, "true": 0, "kept footer": 50, "kept intervals": 4, "kept minmax": 50}
+ghcn
+{"column_chunks": 6450, "decoded_bytes": 323763587, "facts_bytes": 6187004, "seconds": 14.68}
+{"queries": "a day", "n": 2, "all": 2580, "true": 27, "kept all": 27, "kept filter+minmax": 27, "kept footer": 31, "kept intervals": 31, "kept minmax": 31}
+{"queries": "extremes", "n": 2, "all": 2580, "true": 129, "kept all": 129, "kept filter+minmax": 129, "kept footer": 129, "kept intervals": 129, "kept minmax": 129}
+{"queries": "flags", "n": 2, "all": 2580, "true": 381, "kept all": 381, "kept filter+minmax": 381, "kept footer": 435, "kept intervals": 435, "kept minmax": 435}
+{"queries": "st: ID = 'RSM00026063'", "n": 1, "all": 1290, "true": 342, "kept all": 342, "kept filter+minmax": 342, "kept footer": 575, "kept intervals": 575, "kept minmax": 575}
+{"queries": "st: ID = 'USC00011084'", "n": 1, "all": 1290, "true": 0, "kept footer": 600, "kept intervals": 600, "kept minmax": 600}
+{"queries": "st: ID = 'ASN00023000'", "n": 1, "all": 1290, "true": 297, "kept all": 297, "kept filter+minmax": 297, "kept footer": 493, "kept intervals": 493, "kept minmax": 493}
+{"queries": "st: ID IN ('SZ000006717','GM000004204')", "n": 1, "all": 1290, "true": 340, "kept all": 340, "kept filter+minmax": 340, "kept footer": 575, "kept intervals": 575, "kept minmax": 575}

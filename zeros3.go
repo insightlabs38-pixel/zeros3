@@ -224664,6 +224664,9 @@ func (c *pqColumn) said(t *selType, ordered bool) *colFacts {
 	}
 	if t.class == 'f' {
 		f.nans = -1
+		if v, ok := tcGet[int64](c.stats, 9); ok && v >= 0 {
+			f.nans = v
+		}
 	}
 	lo, ok1 := tcGet[[]byte](c.stats, 6)
 	hi, ok2 := tcGet[[]byte](c.stats, 5)

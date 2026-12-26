@@ -1,0 +1,30 @@
+# versions.py on yellow 2023-01, condition: PULocationID = 105 OR tip_amount > 900
+pyarrow | first: 50 of 50 facts made, 0.090 s; column added: 0 of 50 facts made, 0.019 s; column dropped: 0 of 50 facts made, 0.016 s; a value changed: 0 of 50 facts made, 0.016 s; rows removed: 2 of 50 facts made, 0.041 s
+duckdb | first: 50 of 50 facts made, 0.172 s; column added: 0 of 50 facts made, 0.013 s; column dropped: 0 of 50 facts made, 0.014 s; a value changed: 0 of 50 facts made, 0.017 s; rows removed: 2 of 50 facts made, 0.020 s
+polars | first: 50 of 50 facts made, 0.139 s; column added: 0 of 50 facts made, 0.017 s; column dropped: 0 of 50 facts made, 0.016 s; a value changed: 0 of 50 facts made, 0.014 s; rows removed: 2 of 50 facts made, 0.024 s
+
+# size of the facts after all queries of held-queries.json on a new store
+btc: 385726 bytes, 183 facts of column chunks of 11262515 bytes (0.034), table 187013578
+fhv: 7576 bytes, 18 facts of column chunks of 35527452 bytes (0.0002), table 75584585
+wiki: 525779 bytes, 484 facts of column chunks of 5350493 bytes (0.098), table 156885218
+
+# remote.py: 10 ms each way, medians of 3, seconds (after the held-out rounds; engine with the change of columns that a path names, too)
+btc lookup 1 alone 1.138 selection 0.295 (open 0.090)
+btc lookup 2 alone 1.184 selection 0.296
+btc lookup 3 alone 1.164 selection 0.289
+btc lookup of nothing alone 1.177 selection 0.258
+btc window alone 1.155 selection 0.308
+btc extremes alone 0.972 selection 0.318
+btc control alone 1.143 selection 1.018
+fhv lookup 1 alone 0.425 selection 0.438 (open 0.081)
+fhv lookup 2 alone 0.549 selection 0.666
+fhv lookup 3 alone 0.402 selection 0.366
+fhv lookup of nothing alone 0.382 selection 0.254
+fhv window alone 0.374 selection 0.413
+fhv extremes alone 0.253 selection 0.271
+fhv control alone 0.550 selection 0.645
+wiki lookup 1 alone 0.986 selection 0.275 (open 0.089)
+wiki lookup 2 alone 0.938 selection 0.277
+wiki lookup 3 alone 0.986 selection 0.275
+wiki lookup of nothing alone 0.981 selection 0.265
+wiki window alone 0.439 selection 0.461

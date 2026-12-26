@@ -35,7 +35,7 @@ DEFECTS = {
     "facts-not-carried-over": ("		if i == 1 {\n			l.add(s, k, b[:x[1]])\n		}\n", ""),
     "footer-believed": ("	if p.sel.Statistics {\n		if said == nil", "	if p.sel.Statistics || said != nil {\n		if said == nil"),
     "old-statistics-of-strings": ("if t.phys == repPQTByteArr || t.phys == repPQTFixedLen || t.class == 'u' {\n			ok1 = false", "if t.phys == repPQTFixedLen || t.class == 'u' {\n			ok1 = false"),
-    "statistics-without-nan": ("	if t.class == 'f' {\n		f.nans = -1\n	}\n", ""),
+    "statistics-without-nan": ("		f.nans = -1\n", ""),
     "wrong-statistics-unreported": ("said != nil && said.contradicts(f) {", "false {"),
     "another-case-is-absent": ("			near = true // another case", "			near = false // another case"),
     "absent-is-kept": ("	case 'a':\n		return t.op == '0', nil", "	case 'a':\n		return true, nil"),

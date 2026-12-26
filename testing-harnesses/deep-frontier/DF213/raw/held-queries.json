@@ -1,0 +1,160 @@
+{
+ "btc": {
+  "lookup 1": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"hash\" = '12e3e46e98622da1bd3bceda650fa8fcbb5b56b5e1262e2385a367dd7eff46df'"
+  ],
+  "lookup 2": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"hash\" = '3eb4c768aac05eb9a3aacf4fc2a16d560b8261cdd9668a7089beee5762b99e9b'"
+  ],
+  "lookup 3": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"hash\" = '0d73c639db0c1980904f961779e6ddf6da1a0984203380bdbd093bf2959bd696'"
+  ],
+  "lookup of nothing": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"hash\" = '12e3e46e98622da1bd3bceda650fa8fcbb5b56b5e1262e2385a367dd7eff46d~'"
+  ],
+  "window": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "block_timestamp >= '2011-03-31 12:03:59' AND block_timestamp < '2011-04-01 17:20:33'"
+  ],
+  "extremes": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"output_value\" > 101079.0"
+  ],
+  "control": [
+   [
+    "hash",
+    "block_number",
+    "output_value"
+   ],
+   "\"output_value\" >= 17.990000000000002"
+  ]
+ },
+ "fhv": {
+  "lookup 1": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"Affiliated_base_number\" = 'B03366'"
+  ],
+  "lookup 2": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"Affiliated_base_number\" = 'B02240'"
+  ],
+  "lookup 3": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"Affiliated_base_number\" = 'BO0911'"
+  ],
+  "lookup of nothing": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"Affiliated_base_number\" = 'B0336~'"
+  ],
+  "window": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "pickup_datetime >= '2022-04-01 11:59:59' AND pickup_datetime < '2022-04-05 02:52:47'"
+  ],
+  "extremes": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"PUlocationID\" > 265.0"
+  ],
+  "control": [
+   [
+    "dispatching_base_num",
+    "pickup_datetime",
+    "PUlocationID"
+   ],
+   "\"PUlocationID\" >= 134.0"
+  ]
+ },
+ "wiki": {
+  "lookup 1": [
+   [
+    "id",
+    "title",
+    "text"
+   ],
+   "\"title\" = 'Spaghetti (disambiguation)'"
+  ],
+  "lookup 2": [
+   [
+    "id",
+    "title",
+    "text"
+   ],
+   "\"title\" = '2011\u201312 Bundesliga'"
+  ],
+  "lookup 3": [
+   [
+    "id",
+    "title",
+    "text"
+   ],
+   "\"title\" = 'Schola Cantorum'"
+  ],
+  "lookup of nothing": [
+   [
+    "id",
+    "title",
+    "text"
+   ],
+   "\"title\" = 'Spaghetti (disambiguation~'"
+  ],
+  "window": [
+   [
+    "id",
+    "title",
+    "text"
+   ],
+   "id >= '547188' AND id < '576095'"
+  ]
+ }
+}
