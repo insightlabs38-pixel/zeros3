@@ -5773,3 +5773,7 @@ Exact DF179 owner source 5f21f0edb063fc5b709ddac337f527a8a7f55560; blob 63c6aa21
 
 - 1710 actual DF207 composite view mount userspace reference PASS, real native snapshot/tree/volume, stable global inode/hardlink IDs, correct root ordering and directory continuation, actual bytes equal native view. 262 view files,34 lazy inode mappings exercised; strict snapshot prefix conflict refusal and existing catalog mode pass. No /dev/fuse, no kernel mount/default. 
 - 1713 exact DF207 hypothetical separately trusted subunit Merkle proof reference, actual source/ELF native volume complete chunk inventory, 4/16KiB leaf roots and authenticated digest→root index, actual binary multi-proofs and native view output, no existing commitment waiver. Same-source pending group96272 with corrected1711/1712 (initial fixture compiler errors retained). 
+
+- 1708: retained capture lifetime gap confirmed on current owner; investigate record-first durable retirement or coordinated lifetime reservation, retain exact newest and avoid partially damaged retained records.
+- 1711: stage preview should distinguish named-base overlay from current partial-merge projection; whole-scope guard rejects unrelated drift.
+- 1712–1713: native snapshot selected proofs and supplemental subunit proofs have real measured evidence; selective paged list traversal and authenticated independent commitment/index economics remain open. Extra subunit root is not part of current native format.

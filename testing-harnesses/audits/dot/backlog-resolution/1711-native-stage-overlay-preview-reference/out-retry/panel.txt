@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeStageOverlayPreview1711
+    ref_1711_test.go:189: stage1711 mode=partial-unchanged preview_equal=true prepared=ef4360733c52c280bf01c9d09429b3ebe2ceef9102dbc3786097df7446432827
+    ref_1711_test.go:189: stage1711 mode=partial-unrelated-change preview_equal=false prepared=fead0b495c11918092a080c77266d3a5d00c33f96947cc4d6e5aa51a4b0ae96a
+    ref_1711_test.go:164: stage1711 mode=whole-refuses-unrelated preview=5 conflicts=1 prepared_before=59c8d14755368d354cf51e4ce5f1967899827591692675ae847bea8248de72ea ready_after=false
+    ref_1711_test.go:189: stage1711 mode=whole-unchanged preview_equal=true prepared=19d6d47e8cc3e9ec0a0442c92214b11712af9f08972da9df12193a7b89905701
+--- PASS: TestBacklogNativeStageOverlayPreview1711 (0.06s)
+PASS

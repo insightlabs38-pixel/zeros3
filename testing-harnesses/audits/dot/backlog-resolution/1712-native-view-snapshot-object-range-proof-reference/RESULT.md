@@ -1,0 +1,3 @@
+# Snapshot view selected object proofs
+
+Exact DF207 native offline reference passed, including native paged composition with 520 ranges. For 16/512 object snapshots, 12KiB shared requests needed 8.52/7.94KB proof; distinct requests 72.3/105.8KB. Paged-object 96KiB selection needed 80.4/175.2KB, including 9.5/13.3KB map/list bytes. Twenty-four absent keys needed 4267/1283B. Independent no-store verification recovered exact bytes/status under native committed root. This is a reference, not a production endpoint or claim of authority-only support. Selective list-node proofs warrant further study.

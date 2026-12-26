@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeViewSnapshotProof1712
+    ref_1712_test.go:370: snapproof1712 objects=16 catalog=false kind=shared requested=12288 missing=0 root=4259 map=0 manifests=85 data=4096 proof=8520 entries=2 verify_ns=251700
+    ref_1712_test.go:370: snapproof1712 objects=16 catalog=false kind=distinct requested=12288 missing=0 root=4259 map=0 manifests=1360 data=65536 proof=72315 entries=32 verify_ns=184729
+    ref_1712_test.go:370: snapproof1712 objects=16 catalog=false kind=large-paged requested=98304 missing=0 root=4259 map=9528 manifests=322 data=65536 proof=80373 entries=20 verify_ns=2362118
+    ref_1712_test.go:370: snapproof1712 objects=16 catalog=false kind=missing requested=0 missing=24 root=4259 map=0 manifests=0 data=0 proof=4267 entries=0 verify_ns=23335
+    ref_1712_test.go:370: snapproof1712 objects=512 catalog=true kind=shared requested=12288 missing=0 root=109 map=3501 manifests=85 data=4096 proof=7943 entries=4 verify_ns=71468
+    ref_1712_test.go:370: snapproof1712 objects=512 catalog=true kind=distinct requested=12288 missing=0 root=109 map=3501 manifests=2040 data=98304 proof=105762 entries=50 verify_ns=138869
+    ref_1712_test.go:370: snapproof1712 objects=512 catalog=true kind=large-paged requested=98304 missing=0 root=109 map=13302 manifests=322 data=159744 proof=175213 entries=48 verify_ns=1125871
+    ref_1712_test.go:370: snapproof1712 objects=512 catalog=true kind=missing requested=0 missing=24 root=109 map=1130 manifests=0 data=0 proof=1283 entries=1 verify_ns=12288
+--- PASS: TestBacklogNativeViewSnapshotProof1712 (0.06s)
+PASS

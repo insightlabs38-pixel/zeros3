@@ -1,0 +1,3 @@
+# Stage preview and prepared identity
+
+Exact DF207 native reference passed all four cases. Base-plus-staged-write/delete overlay exactly matched the later commit when the scope was unchanged, for both partial and whole guards. With an unrelated live write, the partial commit remained permitted and the same prepared identity did not imply equality of the entire resulting scope. Whole-scope commit refused the drift with one conflict. Native exact bytes and deep verification passed. A future preview must explicitly distinguish prepared overlay, current-scope projection, and guarded whole-scope commit; no new native command is admitted here.
