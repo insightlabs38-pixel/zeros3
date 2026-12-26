@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeLargeSnapshotProof1725
+    regression_test.go:107: native1725 mode=cluster requested=98304 proof=114344 build_ns=827820 verify_ns=352081 build_alloc=694736 verify_alloc=224424
+    regression_test.go:107: native1725 mode=distributed requested=98304 proof=320444 build_ns=1931026 verify_ns=405272 build_alloc=2021088 verify_alloc=224680
+    regression_test.go:107: native1725 mode=tail requested=65523 proof=81888 build_ns=657894 verify_ns=200433 build_alloc=508816 verify_alloc=162984
+    regression_test.go:107: native1725 mode=wide requested=134217720 proof=3344612 build_ns=26092206 verify_ns=93953292 build_alloc=21425456 verify_alloc=134839488
+--- PASS: TestBacklogNativeLargeSnapshotProof1725 (0.63s)
+PASS
