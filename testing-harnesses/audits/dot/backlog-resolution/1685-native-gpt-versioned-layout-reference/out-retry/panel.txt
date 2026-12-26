@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeGPTGeneration1685
+    regression_test.go:93: gpt1685 changed_ranges=6 changed_bytes=4313088 native_generation_ms=24.680 reused=6008832 copied=282624
+    regression_test.go:130: gpt1685 sfdisk /tmp/zeros3-ref.Bi20u6/run/TestBacklogNativeGPTGeneration16852560179085/001/old.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 36797 free sectors is available in 3 segments (the largest is 10 MiB).
+    regression_test.go:130: gpt1685 sfdisk /tmp/zeros3-ref.Bi20u6/run/TestBacklogNativeGPTGeneration16852560179085/001/new.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 36797 free sectors is available in 3 segments (the largest is 11 MiB).
+    regression_test.go:153: gpt1685 qcow_host=2752512 result=map[generation:2 out:/tmp/zeros3-ref.Bi20u6/run/TestBacklogNativeGPTGeneration16852560179085/001/next-over-old.qcow2 size:25165824 volume:01a2b205-c92c-7da2-b418-635d4c3c8ab0 written:2424832]
+--- PASS: TestBacklogNativeGPTGeneration1685 (0.28s)
+PASS
