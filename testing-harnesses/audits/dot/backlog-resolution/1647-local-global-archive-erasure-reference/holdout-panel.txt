@@ -1,0 +1,43 @@
+corpus 77d9982a782ee034112c4919af421eeb398ad220b1d37c6b60e1abd1e4789f80
+encode 8 bytes 131072 ns 139065577
+actual 8 single exact True structural_possible True read_blocks 32 parity_reads 1 ns 1852758
+actual 8 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 7039572
+actual 8 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 3275447
+actual 8 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 54559213
+actual 8 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 101872826
+actual 8 mixed32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 175351713
+actual 8 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 282687
+actual 8 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 2975374
+rank_sample 8 8 possible 200 rank_pass 200 total 200
+rank_sample 8 16 possible 200 rank_pass 200 total 200
+rank_sample 8 24 possible 200 rank_pass 200 total 200
+rank_sample 8 32 possible 175 rank_pass 175 total 200
+rank_sample 8 33 possible 0 rank_pass 0 total 200
+encode 16 bytes 131072 ns 87772180
+actual 16 single exact True structural_possible True read_blocks 16 parity_reads 1 ns 3189206
+actual 16 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 5439105
+actual 16 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 1171620
+actual 16 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 31952918
+actual 16 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 59722818
+actual 16 mixed32 exact False structural_possible True read_blocks 0 parity_reads 0 ns 2887772
+actual 16 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 398412
+actual 16 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 1760649
+rank_sample 16 8 possible 200 rank_pass 200 total 200
+rank_sample 16 16 possible 200 rank_pass 200 total 200
+rank_sample 16 24 possible 200 rank_pass 200 total 200
+rank_sample 16 32 possible 15 rank_pass 15 total 200
+rank_sample 16 33 possible 0 rank_pass 0 total 200
+encode 32 bytes 131072 ns 791335
+actual 32 single exact True structural_possible True read_blocks 8 parity_reads 1 ns 475288
+actual 32 local_parity_and_data exact False structural_possible False read_blocks 0 parity_reads 0 ns 236727
+actual 32 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 479303
+actual 32 dispersed16 exact False structural_possible False read_blocks 0 parity_reads 0 ns 439003
+actual 32 mixed24 exact False structural_possible False read_blocks 0 parity_reads 0 ns 507016
+actual 32 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 539886
+actual 32 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 263128
+actual 32 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 453284
+rank_sample 32 8 possible 91 rank_pass 91 total 200
+rank_sample 32 16 possible 5 rank_pass 5 total 200
+rank_sample 32 24 possible 0 rank_pass 0 total 200
+rank_sample 32 32 possible 0 rank_pass 0 total 200
+rank_sample 32 33 possible 0 rank_pass 0 total 200

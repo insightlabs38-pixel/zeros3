@@ -1,0 +1,86 @@
+corpus 2b6f1fc29754b1f966d6269446fffc8da32e83b30cf8cc380f9098e9cb7f88c0
+encode 8 bytes 131072 ns 101529096
+actual 8 single exact True structural_possible True read_blocks 32 parity_reads 1 ns 1614558
+actual 8 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 5137028
+actual 8 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 132786710
+actual 8 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 41349044
+actual 8 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 84234387
+actual 8 mixed32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 130100252
+actual 8 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 340244
+actual 8 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 134871298
+rank_sample 8 8 possible 200 rank_pass 200 total 200
+rank_sample 8 16 possible 200 rank_pass 200 total 200
+rank_sample 8 24 possible 200 rank_pass 200 total 200
+rank_sample 8 32 possible 178 rank_pass 178 total 200
+rank_sample 8 33 possible 0 rank_pass 0 total 200
+encode 16 bytes 131072 ns 74320991
+actual 16 single exact True structural_possible True read_blocks 16 parity_reads 1 ns 832126
+actual 16 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 5170939
+actual 16 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 122303114
+actual 16 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 29277261
+actual 16 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 69605170
+actual 16 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 3052069
+actual 16 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 378982
+actual 16 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 95038768
+rank_sample 16 8 possible 200 rank_pass 200 total 200
+rank_sample 16 16 possible 200 rank_pass 200 total 200
+rank_sample 16 24 possible 200 rank_pass 200 total 200
+rank_sample 16 32 possible 22 rank_pass 22 total 200
+rank_sample 16 33 possible 0 rank_pass 0 total 200
+encode 32 bytes 131072 ns 810664
+actual 32 single exact True structural_possible True read_blocks 8 parity_reads 1 ns 573195
+actual 32 local_parity_and_data exact False structural_possible False read_blocks 0 parity_reads 0 ns 365572
+actual 32 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 1204479
+actual 32 dispersed16 exact False structural_possible False read_blocks 0 parity_reads 0 ns 555329
+actual 32 mixed24 exact False structural_possible False read_blocks 0 parity_reads 0 ns 671383
+actual 32 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 714669
+actual 32 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 300604
+actual 32 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 935593
+rank_sample 32 8 possible 86 rank_pass 86 total 200
+rank_sample 32 16 possible 2 rank_pass 2 total 200
+rank_sample 32 24 possible 0 rank_pass 0 total 200
+rank_sample 32 32 possible 0 rank_pass 0 total 200
+rank_sample 32 33 possible 0 rank_pass 0 total 200
+corpus 77d9982a782ee034112c4919af421eeb398ad220b1d37c6b60e1abd1e4789f80
+encode 8 bytes 131072 ns 118249748
+actual 8 single exact True structural_possible True read_blocks 32 parity_reads 1 ns 382197
+actual 8 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 4024778
+actual 8 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 131460127
+actual 8 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 30998150
+actual 8 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 68255392
+actual 8 mixed32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 126854287
+actual 8 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 262927
+actual 8 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 101350799
+rank_sample 8 8 possible 200 rank_pass 200 total 200
+rank_sample 8 16 possible 200 rank_pass 200 total 200
+rank_sample 8 24 possible 200 rank_pass 200 total 200
+rank_sample 8 32 possible 178 rank_pass 178 total 200
+rank_sample 8 33 possible 0 rank_pass 0 total 200
+encode 16 bytes 131072 ns 87554700
+actual 16 single exact True structural_possible True read_blocks 16 parity_reads 1 ns 444591
+actual 16 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 4681781
+actual 16 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 107747159
+actual 16 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 30574510
+actual 16 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 76606433
+actual 16 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 2921742
+actual 16 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 363219
+actual 16 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 110074223
+rank_sample 16 8 possible 200 rank_pass 200 total 200
+rank_sample 16 16 possible 200 rank_pass 200 total 200
+rank_sample 16 24 possible 200 rank_pass 200 total 200
+rank_sample 16 32 possible 22 rank_pass 22 total 200
+rank_sample 16 33 possible 0 rank_pass 0 total 200
+encode 32 bytes 131072 ns 457741
+actual 32 single exact True structural_possible True read_blocks 8 parity_reads 1 ns 311691
+actual 32 local_parity_and_data exact False structural_possible False read_blocks 0 parity_reads 0 ns 145840
+actual 32 burst32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 531653
+actual 32 dispersed16 exact False structural_possible False read_blocks 0 parity_reads 0 ns 273924
+actual 32 mixed24 exact False structural_possible False read_blocks 0 parity_reads 0 ns 316769
+actual 32 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 446875
+actual 32 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 169296
+actual 32 concentrated exact True structural_possible True read_blocks 256 parity_reads 32 ns 540557
+rank_sample 32 8 possible 86 rank_pass 86 total 200
+rank_sample 32 16 possible 2 rank_pass 2 total 200
+rank_sample 32 24 possible 0 rank_pass 0 total 200
+rank_sample 32 32 possible 0 rank_pass 0 total 200
+rank_sample 32 33 possible 0 rank_pass 0 total 200

@@ -1,0 +1,54 @@
+corpus 2b6f1fc29754b1f966d6269446fffc8da32e83b30cf8cc380f9098e9cb7f88c0
+encode 8 bytes 131072 ns 91109979
+actual 8 single exact True structural_possible True read_blocks 32 parity_reads 1 ns 1006450
+actual 8 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 3652436
+actual 8 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 2001062
+actual 8 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 40952144
+actual 8 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 83966731
+actual 8 mixed32 exact True structural_possible True read_blocks 256 parity_reads 32 ns 139615509
+actual 8 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 368417
+actual 8 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 3251320
+rank_sample 8 8 possible 200 rank_pass 200 total 200
+rank_sample 8 16 possible 200 rank_pass 200 total 200
+rank_sample 8 24 possible 200 rank_pass 200 total 200
+rank_sample 8 32 possible 175 rank_pass 175 total 200
+rank_sample 8 33 possible 0 rank_pass 0 total 200
+encode 16 bytes 131072 ns 73036873
+actual 16 single exact True structural_possible True read_blocks 16 parity_reads 1 ns 776192
+actual 16 local_parity_and_data exact True structural_possible True read_blocks 256 parity_reads 1 ns 5187859
+actual 16 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 1812378
+actual 16 dispersed16 exact True structural_possible True read_blocks 256 parity_reads 16 ns 25893146
+actual 16 mixed24 exact True structural_possible True read_blocks 256 parity_reads 23 ns 48729012
+actual 16 mixed32 exact False structural_possible True read_blocks 0 parity_reads 0 ns 2790717
+actual 16 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 370139
+actual 16 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 1705607
+rank_sample 16 8 possible 200 rank_pass 200 total 200
+rank_sample 16 16 possible 200 rank_pass 200 total 200
+rank_sample 16 24 possible 200 rank_pass 200 total 200
+rank_sample 16 32 possible 15 rank_pass 15 total 200
+rank_sample 16 33 possible 0 rank_pass 0 total 200
+encode 32 bytes 131072 ns 519785
+actual 32 single exact True structural_possible True read_blocks 8 parity_reads 1 ns 367165
+actual 32 local_parity_and_data exact False structural_possible False read_blocks 0 parity_reads 0 ns 262456
+actual 32 burst32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 385954
+actual 32 dispersed16 exact False structural_possible False read_blocks 0 parity_reads 0 ns 265922
+actual 32 mixed24 exact False structural_possible False read_blocks 0 parity_reads 0 ns 366564
+actual 32 mixed32 exact False structural_possible False read_blocks 0 parity_reads 0 ns 342818
+actual 32 allparity exact True structural_possible True read_blocks 0 parity_reads 0 ns 234134
+actual 32 concentrated exact False structural_possible False read_blocks 0 parity_reads 0 ns 371752
+rank_sample 32 8 possible 91 rank_pass 91 total 200
+rank_sample 32 16 possible 5 rank_pass 5 total 200
+rank_sample 32 24 possible 0 rank_pass 0 total 200
+rank_sample 32 32 possible 0 rank_pass 0 total 200
+rank_sample 32 33 possible 0 rank_pass 0 total 200
+Traceback (most recent call last):
+  File "/tmp/zs-resume/studies/1647/hybrid.py", line 82, in <module>
+    for p in sys.argv[1:]:run(Path(p).read_bytes()[:K*PAGE])
+                              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/zs-resume/oci-fixtures/layer.tar'
