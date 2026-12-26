@@ -17,6 +17,7 @@ case "$1" in
  BE) patch=BE-peers; name=peers; stamp=be; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
  BF) patch=BF-cohort; name=cohort; stamp=bf; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
  BH) patch=BH-wave; name=wave; stamp=bh; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
+ BI) patch=BI-extents; name=extents; stamp=bi; base=aea6bbec07c9381bc377d356b12130da1171dbae ;;
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  AS) patch=AS-unify; name=unify; stamp=as; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AY) patch=AY-extents; name=tile; stamp=ay; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
