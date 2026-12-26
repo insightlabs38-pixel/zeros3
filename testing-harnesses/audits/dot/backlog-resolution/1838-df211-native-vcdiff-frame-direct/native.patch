@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -267405,33 +267405,52 @@
+ 	if w.srcN > 0 {
+ 		ind |= vcdSource
+ 	}
+-	var sum []byte
+ 	if w.fresh && !plain {
+ 		ind |= vcdAdler
+-		sum = binary.BigEndian.AppendUint32(nil, w.adler)
+ 	}
+-	var sec [3][]byte
+-	for i := range sec {
+-		if sec[i] = w.raw[i]; w.xz[i] != nil {
++	var sizes [3]int
++	var start [3]bool
++	total := 0
++	for i := range sizes {
++		sizes[i] = len(w.raw[i])
++		if w.xz[i] != nil {
+ 			packed |= 1 << i
+-			sec[i] = vcdAppend(nil, int64(len(w.raw[i])))
++			sizes[i] = max(1, (bits.Len64(uint64(len(w.raw[i])))+6)/7) + len(w.xz[i])
+ 			if !begun[i] {
++				start[i] = true
+ 				begun[i] = true
+-				sec[i] = append(sec[i], patchXZHead...)
++				sizes[i] += len(patchXZHead)
+ 			}
+-			sec[i] = append(sec[i], w.xz[i]...)
+ 		}
++		total += sizes[i]
+ 	}
+-	head := append(vcdAppend(nil, w.n), packed)
+-	for i := range sec {
+-		head = vcdAppend(head, int64(len(sec[i])))
++	var h [48]byte
++	head := append(vcdAppend(h[:0], w.n), packed)
++	for _, n := range sizes {
++		head = vcdAppend(head, int64(n))
+ 	}
+-	head = append(head, sum...)
+-	if out = append(out, ind); w.srcN > 0 {
++	if ind&vcdAdler != 0 {
++		head = binary.BigEndian.AppendUint32(head, w.adler)
++	}
++	out = append(out, ind)
++	if w.srcN > 0 {
+ 		out = vcdAppend(vcdAppend(out, w.srcN), w.src)
+ 	}
+-	out = vcdAppend(out, int64(len(head)+len(sec[0])+len(sec[1])+len(sec[2])))
+-	return append(append(append(append(out, head...), sec[0]...), sec[1]...), sec[2]...)
++	out = vcdAppend(out, int64(len(head)+total))
++	out = slices.Grow(out, len(head)+total)
++	out = append(out, head...)
++	for i := range sizes {
++		if w.xz[i] == nil {
++			out = append(out, w.raw[i]...)
++			continue
++		}
++		out = vcdAppend(out, int64(len(w.raw[i])))
++		if start[i] {
++			out = append(out, patchXZHead...)
++		}
++		out = append(out, w.xz[i]...)
++	}
++	return out
+ }
+ 
+ // run writes the patch to out, but for the header, which it returns. h has what is known of the contents; want is false if nobody asks for
