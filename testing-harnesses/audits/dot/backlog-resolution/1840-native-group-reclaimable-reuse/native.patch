@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144917,9 +144917,18 @@
+ 		if deltaRatio >= 0 && deltaCost < cdc {
+ 			against = "delta plan"
+ 		}
++		var builtCDC int64
+ 		if !abandoned {
+-			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			// All reclaimable prices were memoized before building; construction
++			// only fills absent entries, and refs and the member manifests have
++			// not changed. A complete group has the same reference union.
++			builtCDCRefs := allCDCRefs
++			builtCDC = cdc
++			if len(built) != len(members) {
++				builtCDCRefs = m.groupCDCRefs(built)
++				builtCDC = m.groupReclaimable(built, builtCDCRefs)
++			}
++			builtBound := int64(float64(builtCDC) * (1 - m.pol.MinSaving))
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -144930,7 +144939,7 @@
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+ 			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+-			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
++			info.CDCBytes = builtCDC
+ 			info.Members = len(built)
+ 		}
+ 		if ref := float64(info.CDCBytes); against == "delta plan" {

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVersionedCopyRetiredAuthority1803
+    regression_test.go:67: retiredCopy1803 after authority admit before maintenance unavailable=0/29
+    regression_test.go:73: retiredCopy1803 pass=0 source CDC count=29 ordinary CAS absent/retired=0
+    regression_test.go:73: retiredCopy1803 pass=1 source CDC count=29 ordinary CAS absent/retired=0
+    regression_test.go:73: retiredCopy1803 pass=2 source CDC count=29 ordinary CAS absent/retired=0
+    regression_test.go:73: retiredCopy1803 pass=3 source CDC count=29 ordinary CAS absent/retired=0
+    regression_test.go:79: native maintenance retired no original target CDC
+--- FAIL: TestBacklogNativeVersionedCopyRetiredAuthority1803 (0.32s)
+FAIL
