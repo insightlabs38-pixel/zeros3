@@ -573,6 +573,68 @@ func TestDF205Life(t *testing.T) {
 	df145Verify(t, s)
 }
 
+// The snapshot of a large prefix stays for a while, serves the next views, which then cost what changed, and goes.
+func TestDF205Linger(t *testing.T) {
+	linger, least := viewLinger, viewLingerMin
+	viewLinger, viewLingerMin = 300*time.Millisecond, 100
+	defer func() { viewLinger, viewLingerMin = linger, least }()
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("b"))
+	put := func(i, n int) {
+		_, err := s.PutObject("b", fmt.Sprintf("p/%03d", i), fmt.Appendf(nil, "%d-%d", i, n), "", nil)
+		mustOK(t, err)
+	}
+	for i := range 300 {
+		put(i, 0)
+	}
+	ms := []ViewMember{{Name: "d", Kind: "snapshot", Bucket: "b", Prefix: "p"}}
+	open := func() (*ViewResult, map[string]string) {
+		v := df205Open(t, s, nil, ViewRequest{Members: ms})
+		return v, df205All(t, c, v.View)
+	}
+	a, was := open()
+	mustOK(t, s.ViewEnd(a.View, nil))
+	if n := len(df205Snaps(t, s)); n != 1 || len(s.Views(nil)) != 0 {
+		t.Fatalf("%d snapshots", n)
+	}
+	b, now := open()
+	if b.Cut != a.Cut || !equalMaps(was, now) || len(df205Snaps(t, s)) != 1 {
+		t.Fatal("the same content was stored again")
+	}
+	df205Wait(t, "the first is over", func() bool {
+		l, err := os.ReadDir(filepath.Join(s.root, viewsDir))
+		return err == nil && len(l) == 1
+	})
+	df205Same(t, "taken over", df205All(t, c, b.View), was)
+	mustOK(t, s.ViewEnd(b.View, nil))
+	put(7, 1)
+	base := s.snapScopes.by[nsKey("b", "p/")].base
+	if done, ok := s.snapBase(base); !ok {
+		t.Fatal("no base is left")
+	} else {
+		done()
+	}
+	d, next := open()
+	if d.Cut == a.Cut || next["d/007"] == was["d/007"] || len(next) != 300 {
+		t.Fatal("the change is not in it")
+	}
+	mustOK(t, s.ViewEnd(d.View, nil))
+	df205Wait(t, "all go", func() bool {
+		_, err := os.Lstat(filepath.Join(s.root, viewsDir))
+		return err != nil && len(df205Snaps(t, s)) == 0
+	})
+	// A crash, or a stop, before it went: the next open removes it.
+	e, _ := open()
+	mustOK(t, s.ViewEnd(e.View, nil))
+	mustOK(t, s.Close())
+	s = OpenStoreT(t, s.root)
+	if len(df205Snaps(t, s)) != 0 || len(s.views.ending) != 0 {
+		t.Fatal("it stays")
+	}
+	df145Verify(t, s)
+}
+
 func maps205(m map[string]string) func(func(string) bool) {
 	return func(y func(string) bool) {
 		for k := range m {

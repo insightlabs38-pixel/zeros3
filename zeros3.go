@@ -252817,7 +252817,8 @@ func hostBootID() []byte {
 // What a view makes. A generation of a volume in use is one of its writer's own checkpoints, which the writer removes
 // once it is replaced and not pinned. A snapshot is made for the view, unless a view has one with the same content, and is deleted
 // with the last view that names it. The file names it before it is there, and is removed after it, so nothing is
-// left behind by a crash. If something else reads the snapshot at the end, it is tried again later.
+// left behind by a crash. If something else reads the snapshot at the end, it is tried again later. That of a large prefix stays
+// for another minute (viewLinger): the next view of the prefix then costs what has changed, not what the prefix has.
 // The file is no root and publishes nothing: without it a store has all it had, and older builds read such a store, but do not keep
 // what the views read.
 //
@@ -252864,6 +252865,8 @@ var (
 	errNoSuchView = errors.New("view: no such view, or it has ended")
 	viewMinTTL    = 5 * time.Second // variables for tests
 	viewRetry     = time.Minute     // after which a snapshot that was in use is tried again
+	viewLinger    = time.Minute     // for which a snapshot of viewLingerMin objects outlives its last view
+	viewLingerMin = int64(2048)
 )
 
 // ViewMember is a root in a view. In a request, a snapshot is a Bucket with a Prefix, as it is at the instant, or an ID; a volume or tree is an
@@ -252946,13 +252949,14 @@ type view struct {
 	deadline time.Time
 	timer    *time.Timer
 	writing  bool
+	lingered bool
 }
 
 type views struct {
 	mu      sync.Mutex
 	m       map[string]*view
 	opening map[string]chan struct{}
-	ending  map[string]*view // whose snapshots something else still reads
+	ending  map[string]*view // whose snapshots stay for a while, or are read by something else
 	closed  bool
 	started bool       // deadlines are kept: the store is served, not merely open for a command
 	busy    int        // operations that write
@@ -253414,11 +253418,15 @@ func (s *Store) viewTake(x *view, live []CaptureMember, at []int, res *ViewResul
 	return nil
 }
 
-// adopt pins a snapshot that an open view made, for another view of the same content.
+// adopt pins a snapshot that was made for views, for another view of the same content. It exists, and cannot go before adopt returns.
 func (w *views) adopt(s *Store, id string) (unpin func(), ok bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if !w.names(id) {
+	ok = w.names(id)
+	for _, v := range w.ending {
+		ok = ok || slices.Contains(v.lease.Made, id)
+	}
+	if !ok {
 		return nil, false
 	}
 	return sync.OnceFunc(s.snapPin(id)), true
@@ -253493,7 +253501,7 @@ func (s *Store) viewsLoad() {
 	var over []*view
 	for _, e := range ents {
 		b, err := readBoundedFile(filepath.Join(s.root, viewsDir, e.Name()), 1<<20)
-		x := &view{s: s, by: map[string]*viewRoot{}}
+		x := &view{s: s, by: map[string]*viewRoot{}, lingered: true}
 		if err == nil {
 			err = json.Unmarshal(b, &x.lease)
 		}
@@ -253524,6 +253532,7 @@ func (s *Store) viewsLoad() {
 			over = append(over, x)
 			continue
 		}
+		x.lingered = false
 		w.mu.Lock()
 		w.add(x)
 		w.mu.Unlock()
@@ -253776,6 +253785,15 @@ func (s *Store) viewDrop(x *view) {
 			err = s.viewWrite(x)
 			fireTestHook(hookViewEnding)
 		}
+		if err == nil && !x.lingered && slices.ContainsFunc(x.lease.Record.Members, func(m ViewMember) bool {
+			return m.Kind == "snapshot" && m.Files >= viewLingerMin && slices.Contains(alone, m.ID)
+		}) {
+			x.lingered = true
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			w.later(x, viewLinger)
+			return
+		}
 		for _, snap := range alone {
 			if err == nil {
 				if err = s.deleteSnapshot(snap); errors.Is(err, errNoSuchSnapshot) {
@@ -253798,11 +253816,16 @@ func (s *Store) viewDrop(x *view) {
 	if !errors.Is(err, errSnapshotBusy) {
 		log.Printf("zeros3: view %s has ended, but not all that was made for it is gone: %v", id, err)
 	}
+	w.later(x, viewRetry)
+}
+
+// later has viewDrop go on with x after a while. Held: mu.
+func (w *views) later(x *view, after time.Duration) {
 	if w.ending == nil {
 		w.ending = map[string]*view{}
 	}
-	if w.ending[id] = x; !w.closed {
-		x.timer = time.AfterFunc(viewRetry, func() { s.viewDrop(x) })
+	if w.ending[x.lease.Record.View] = x; !w.closed {
+		x.timer = time.AfterFunc(after, func() { x.s.viewDrop(x) })
 	}
 }
 
