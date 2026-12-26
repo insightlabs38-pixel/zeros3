@@ -1,0 +1,54 @@
+# e2e2.py: tables of the engine read by pyiceberg 0.12.0, DuckDB 2.0.1 and fastavro 1.14 after each step; import of a pyiceberg table with its history
+{'table': '01a2b3dc-ace7-7920-b2f4-443958990123', 'status': 'committed', 'generation': 1, 'metadata': 's3://tree-01a2b3dc-ace7-7920-b2f4-443958990123/metadata/v1.metadata.json', 'schema_id': 0, 'spec_id': 0, 'snapshot_id': 5035069872294035092, 'sequence_number': 1, 'files_added': 10, 'records_added': 17652, 'manifests_written': 1, 'manifests_reused': 0, 'metadata_bytes': 8037}
+data/lpep_pickup_datetime_day=2024-01-04/2024-01-04-499d2de64b9f.parquet {'manifests': 1, 'manifests_read': 1, 'files': 10, 'files_looked': 10, 'records': 17652, 'bytes': 253403, 'metadata_files': 4, 'metadata_bytes': 8037}
+whole month: zeros3: table: NoSuchSource: file 0: no such key
+zeros3: table: InvalidArgument: month.parquet: table: invalid request: its rows are not proven to be in one partition lpep_pickup_datetime_day (day); store them in one file for each value, or partition the table otherwise
+lpep_pickup_datetime>=2024-01-05T12:00:00 {'manifests': 1, 'manifests_read': 1, 'files': 20, 'files_looked': 20, 'records': 29392, 'bytes': 417253, 'metadata_files': 4, 'metadata_bytes': 9778} 28717
+lpep_pickup_datetime<2024-01-03 {'manifests': 1, 'manifests_read': 1, 'files': 20, 'files_looked': 20, 'records': 2857, 'bytes': 43026, 'metadata_files': 3, 'metadata_bytes': 4287} 2857
+trip_distance>100 {'manifests': 1, 'manifests_read': 1, 'files': 20, 'files_looked': 20, 'records': 29365, 'bytes': 418123, 'metadata_files': 3, 'metadata_bytes': 4287} 30
+zeros3: table: TableConflict: table: conflict: 1 files have rows that remove_where means, and others, or do not say; the first is s3://tree-01a2b3dc-ace7-7920-b2f4-443958990123/data/lpep_pickup_dateti
+2 1 0
+1 committed
+zeros3: table: InvalidArgument: table: invalid request: add PULocationID: files without field numbers mean the column 4 by this name; use another one
+1 {'manifests': 2, 'manifests_read': 1, 'files': 19, 'files_looked': 1, 'records': 1402, 'bytes': 21295, 'metadata_files': 4, 'metadata_bytes': 10516}
+before {'snapshot-id': 4216823381852109480, 'type': 'tag'}
+main {'snapshot-id': 4098499563751804349, 'type': 'branch'}
+fork {'table': '01a2b3dc-b81b-7550-9b05-03343797ca8c', 'status': 'committed', 'generation': 2, 'metadata': 's3://tree-01a2b3dc-b81b-7550-9b05-03343797ca8c/metadata/v12.metadata.json', 'schema_id': 1, 'spec_id': 1, 'snapshot_id': 4098499563751804349, 'sequence_number': 4, 'manifests_written': 6, 'manifests_reused': 0, 'metadata_bytes': 41280}
+{'table': '01a2b3dc-ace7-7920-b2f4-443958990123', 'snapshots': 5, 'manifests': 6, 'files': 21, 'footers_read': 21}
+{'table': '01a2b3dc-ace7-7920-b2f4-443958990123', 'status': 'committed', 'generation': 15, 'commitment': '9592303b548a6e0662778339a1cb00a6d8d04b5992aba2e5016f49554eb664db', 'metadata': 's3://tree-01a2b3dc-ace7-7920-b2f4-443958990123/metadata/v15.metadata.json', 'schema_id': 1, 'spec_id': 1, 'snapshot_id': 4098499563751804349, 'sequence_number': 4, 'manifests_written': 0, 'manifests_reused': 0, 'metadata_bytes': 3915,
+import {'table': '01a2b3dc-c043-7325-8170-f8f87f57f471', 'status': 'committed', 'generation': 1, 'metadata': 's3://tree-01a2b3dc-c043-7325-8170-f8f87f57f471/metadata/v1.metadata.json', 'schema_id': 0, 'spec_id': 1, 'snapshot_id': 2150278818635806065, 'sequence_number': 5, 'manifests_written': 6, 'manifests_reused': 0, 'metadata_bytes': 34047}
+{'table': '01a2b3dc-c043-7325-8170-f8f87f57f471', 'snapshots': 6, 'manifests': 7, 'files': 9, 'footers_read': 9}
+exit 0
+
+# rest.py: pyiceberg writes through the REST catalog
+twice: TableAlreadyExistsError
+native {'manifests': 1, 'manifests_read': 1, 'files': 3, 'files_looked': 3, 'records': 4647, 'bytes': 47765, 'metadata_files': 4, 'metadata_bytes': 7676} data/d=2024-01-01/00000-1-4cf4f7f8-e547-4780-816e-03de21ac8493-8c57a18485bc.parquet
+staging left: []
+after delete 3999
+overwritten 4643
+evolved ['VendorID', 'lpep_pickup_datetime', 'pickup', 'trip_distance', 'note'] 6744
+stale append: taken after retry or without conflict
+4 writers, 16 appends, s: 2.92
+{'table': '01a2b3dc-ae0b-7401-a697-3535d7a0280a', 'snapshots': 24, 'manifests': 24, 'files': 26, 'footers_read': 26}
+(DuckDB without a signature: refused; with one: below)
+
+dropped; still a table: 44562
+exit 0
+
+# duckcat.py: DuckDB reads and writes through the REST catalog
+ok AUTHORIZATION_TYPE 'sigv4', SIGV4_SERVICE 's3', SIGV4_REGION 'us-east-1'
+select count(*) from z.n.t [(56551,)]
+insert into z.n.t select * from z.n.t limit 1000 [(1000,)]
+select count(*) from z.n.t [(57551,)]
+create table z.n.u(a int, b varchar) []
+insert into z.n.u values (1,'x'),(2,null) [(2,)]
+select * from z.n.u [(1, 'x'), (2, None)]
+create table z.n.v as select 1 as a [(1,)]
+delete from z.n.u where a=1 -> HTTP Error: HTTP PUT error uploading to 's3://tree-01a2b3dc-c3de-76f8-b25f-9b8a8715816d/data/a4b4ad15-5183-473d-97a0-206589c30403-deletes.parquet' (HTTP 403 Forbidden)  AccessDenied: a generation of a file tree is read-only  Authentication Failure - this is usually cau
+update z.n.u set b='q' where a=2 -> HTTP Error: HTTP PUT error uploading to 's3://tree-01a2b3dc-c3de-76f8-b25f-9b8a8715816d/data/70f121aa-4be7-466b-adc2-07e48ac369bc-deletes.parquet' (HTTP 403 Forbidden)  AccessDenied: a generation of a file tree is read-only  Authentication Failure - this is usuall
+select * from z.n.u [(1, 'x'), (2, None)]
+alter table z.n.u add column c int []
+n.t 57551 None None
+n.u 2 None None
+n.v 1 None None
+exit 0

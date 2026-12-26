@@ -185,40 +185,40 @@ import (
 //   202174    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
 //   204719    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
 //   206184    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212291    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214429    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216365    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219223    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221035    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222048    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   224082    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   227083    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   229388    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   231494    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   233957    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   235274    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   237451    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   239778    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   241666    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   242903    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   245317    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   246602    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   247844    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   249496    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   250321    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   251117    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   252702    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   256601    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   257677    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   259191    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   259440    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   260575    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   262689    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   264720    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   266460    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   268593    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   275585    CLI dispatch, HTTP server/startup, and main
-//   296325    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   212292    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214430    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216366    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219224    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221036    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222049    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   224083    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   227084    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   229389    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   231495    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   233958    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   235275    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   237452    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   239779    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   241667    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   242904    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   245318    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   246603    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   247845    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   249497    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   250322    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   251118    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   252703    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   256602    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   257680    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   259194    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   259443    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   260578    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   262692    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   264723    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   266463    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   268596    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   275639    CLI dispatch, HTTP server/startup, and main
+//   296379    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -269364,7 +269364,7 @@ func avParse(v any, names map[string]*avType, depth int) (*avType, error) {
 		}
 		t := &avType{kind: kind}
 		if name, ok := x["name"].(string); ok && (kind == "record" || kind == "fixed" || kind == "enum") {
-			names[name] = t
+			defer func() { names[name] = t }() // once it is complete: no type here contains itself, and one that did would have no end
 		}
 		switch kind {
 		case "record":
@@ -269407,8 +269407,9 @@ func avParse(v any, names map[string]*avType, depth int) (*avType, error) {
 
 // avReader reads values; after a failure bad is set and nothing is left.
 type avReader struct {
-	b   []byte
-	bad bool
+	b    []byte
+	bad  bool
+	work int // values looked at: types of nothing but nulls could have any number of them in no bytes
 }
 
 func (r *avReader) fail() { r.bad, r.b = true, nil }
@@ -269435,6 +269436,10 @@ func (r *avReader) take(n int64) []byte {
 
 // pick resolves unions; nil: the value is null.
 func (r *avReader) pick(t *avType) *avType {
+	if r.work--; r.work < 0 {
+		r.fail()
+		return nil
+	}
 	for t.kind == "union" {
 		i := r.long()
 		if i < 0 || i >= int64(len(t.of)) || r.bad {
@@ -269560,7 +269565,7 @@ func avRecords(b []byte, fn func(r *avReader, t *avType) error) (meta map[string
 	if len(b) < 4 || string(b[:4]) != "Obj\x01" {
 		return bad()
 	}
-	r := &avReader{b: b[4:]}
+	r := &avReader{b: b[4:], work: 1}
 	meta = map[string]string{}
 	r.items(func() {
 		k := string(r.take(r.long()))
@@ -269590,7 +269595,7 @@ func avRecords(b []byte, fn func(r *avReader, t *avType) error) (meta map[string
 				return nil, err
 			}
 		}
-		in := &avReader{b: block}
+		in := &avReader{b: block, work: 1<<16 + 16*len(block)}
 		for ; n > 0; n-- {
 			if len(in.b) == 0 {
 				return bad()
@@ -269681,8 +269686,8 @@ func tableDeflate(b []byte) []byte {
 }
 
 func tableInflate(b []byte) ([]byte, error) {
-	out, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(b)), tableMaxFile+1))
-	if err != nil || len(out) > tableMaxFile {
+	out, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(b)), tableMaxBlock+1))
+	if err != nil || len(out) > tableMaxBlock {
 		return nil, fmt.Errorf("%w: a compressed block", errTableFile)
 	}
 	return out, nil
@@ -269704,6 +269709,7 @@ func tableConflict(format string, a ...any) error {
 
 const (
 	tableMaxFile  = 512 << 20 // a metadata file
+	tableMaxBlock = 64 << 20  // a block of an Avro file, inflated
 	tableMeta     = "metadata/"
 	tableHint     = tableMeta + "version-hint.text"
 	tableMapping  = "schema.name-mapping.default"
@@ -270268,6 +270274,16 @@ func parseTableMetadata(b []byte) (*tableMetadata, error) {
 	}
 	bad := func(what string) (*tableMetadata, error) {
 		return nil, fmt.Errorf("%w: metadata without its %s", errTableFile, what)
+	}
+	for _, s := range m.Schemas {
+		if s == nil {
+			return bad("schemas")
+		}
+		last, err := s.check()
+		if err != nil {
+			return nil, err
+		}
+		m.LastColumn = max(m.LastColumn, last)
 	}
 	if m.schema(m.CurrentSchema) == nil {
 		return bad("current schema")

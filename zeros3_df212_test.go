@@ -803,9 +803,17 @@ func TestDF212Foreign(t *testing.T) {
 	}
 	in.Import.Moved = map[string]string{want.Base: "s3://wh/wh", "file://": "s3://elsewhere"}
 	r := df212Do(t, s, in)
+	v := must2(s.tableOpen(r.Table, 0))
+	meta := v.meta
+	v.close()
 	all := 0
 	for _, st := range want.States {
 		got, x := df212Files(t, s, r.Table, TableScanOptions{Snapshot: st.Snapshot})
+		for p, f := range got { // pyiceberg leaves out what an entry inherits from its manifest
+			if n := meta.snapshot(f.Snapshot); n == nil || f.Seq != n.Seq || f.Seq == 0 {
+				t.Fatalf("%s: added by %d as %d", p, f.Snapshot, f.Seq)
+			}
+		}
 		if len(got) != len(st.Files) || x.Plan.Records != st.Rows {
 			t.Fatalf("%d: %d files and %d rows, want %d and %d", st.Snapshot, len(got), x.Plan.Records, len(st.Files), st.Rows)
 		}
@@ -1551,6 +1559,25 @@ func TestDF212Names(t *testing.T) {
 	}
 }
 
+// TestDF212Avro: schemas come with the files. Types that contain themselves, or each other so often that nothing takes for ever, are damage.
+func TestDF212Avro(t *testing.T) {
+	file := func(schema string) []byte {
+		w := newAvWriter(schema, 1<<20, nil)
+		w.block, w.n = make([]byte, 100), 1
+		return w.done()
+	}
+	nest := `{"type":"record","name":"r0","fields":[{"name":"a","type":"null"}]}`
+	for i := range 30 {
+		nest = fmt.Sprintf(`{"type":"record","name":"r%d","fields":[{"name":"a","type":%s},{"name":"b","type":"r%d"},{"name":"c","type":"r%d"}]}`, i+1, nest, i, i)
+	}
+	for _, x := range []string{`{"type":"record","name":"x","fields":[{"name":"a","type":"x"}]}`, `{"type":"record","name":"x","fields":[{"name":"a","type":{"type":"array","items":"x"}}]}`, nest, `{"type":"array","items":"null"}`, `7`, `[]`} {
+		at := time.Now()
+		if _, err := tableParseList(file(x)); !errors.Is(err, errTableFile) || time.Since(at) > 5*time.Second {
+			t.Errorf("%.60s: %v after %v", x, err, time.Since(at))
+		}
+	}
+}
+
 func FuzzDF212Avro(f *testing.F) {
 	spec := &iceSpec{Fields: []icePart{{1, 1000, "a b", "identity"}, {2, 1001, "d", "identity"}}}
 	types := []*iceType{{kind: "string"}, {kind: "decimal", p: 9, s: 2}}
@@ -1578,6 +1605,34 @@ func FuzzDF212Avro(f *testing.F) {
 		m, err := tableParseLeaf(tableEncodeLeaf(l.files, schema, spec, types), &tableManifest{}, types)
 		if err != nil || len(m.files) != len(l.files) {
 			t.Fatal(err)
+		}
+	})
+}
+
+// FuzzDF212Metadata: what is read as metadata is written and read again as the same, and has all that the engine looks up in it.
+func FuzzDF212Metadata(f *testing.F) {
+	m := newTableMetadata("x")
+	m.Schemas = []*iceSchema{{fields: []iceField{{id: 1, name: "a", typ: &iceType{kind: "long"}}, {id: 2, name: "s", typ: &iceType{kind: "list", fields: []iceField{{id: 3, name: "element", typ: &iceType{kind: "string"}}}}}}}}
+	m.Specs[0].Fields = []icePart{{1, 1000, "b", "bucket[4]"}}
+	id := int64(7)
+	m.Snapshots, m.Current = []*tableSnapshot{{ID: 7, Seq: 1, List: "s3://x/y"}}, &id
+	f.Add(must2(json.Marshal(m)))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		m, err := parseTableMetadata(b)
+		if err != nil {
+			return
+		}
+		m.at(0, "", "")
+		for _, s := range m.Specs {
+			must2(m.partTypes(s))
+		}
+		c, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := parseTableMetadata(c)
+		if err != nil || !bytes.Equal(must2(json.Marshal(n)), c) {
+			t.Fatalf("%v: %s", err, c)
 		}
 	})
 }
