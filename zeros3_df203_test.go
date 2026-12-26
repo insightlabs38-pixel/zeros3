@@ -426,7 +426,8 @@ func df203Months(t *testing.T, dir string, seed uint64) {
 					l.want(204, "DELETE", "/"+b+"?lifecycle", "")
 					l.want(404, "GET", "/"+b+"?lifecycle", "")
 				} else {
-					var x []string
+					all := df203Rules{more: -1, days: 1, old: 1, uploads: 1}.xml()
+					x := []string{strings.Replace(all, "Enabled", "Disabled", 1)}
 					for _, y := range rules[b] {
 						x = append(x, y.xml())
 					}
@@ -714,6 +715,7 @@ func TestDF203Cut(t *testing.T) {
 	for i := range 19 {
 		l.want(200, "PUT", "/v/k/long", fmt.Sprint(i))
 		l.want(200, "PUT", fmt.Sprintf("/v/k/%d", i%11), fmt.Sprint("x", i))
+		l.want(200, "PUT", fmt.Sprintf("/v/k/%d!", i%11), fmt.Sprint("z", i)) // the next key after a window's last begins with it
 		l.want(200, "PUT", fmt.Sprintf("/v/m/%d", i%5), fmt.Sprint("y", i))
 		l.want(200, "PUT", fmt.Sprintf("/v/other/%d", i%5), "stays")
 	}
@@ -739,13 +741,30 @@ func TestDF203Cut(t *testing.T) {
 		}
 		return strings.Join(append(out, fmt.Sprint(len(s.uploads))), "\n")
 	}
+	largest := func(s *Store) (n int) { // most versions that one frame removed
+		_, aerr, err := scanJournalRange(s.journal.log, 0, s.journal.end.Load(), 0, false, func(rec journalRecord) error {
+			if rec.recType == recordTypePruneHistory {
+				p, err := parsePruneHistoryPayload(rec.payload)
+				mustOK(t, err)
+				ids := 0
+				for _, e := range p.Entries {
+					ids += len(e.VersionIDs)
+				}
+				n = max(n, ids)
+			}
+			return nil
+		})
+		mustOK(t, errors.Join(aerr, err))
+		return n
+	}
 	settle := func(s *Store, c *lifecycle) { // to these passes a version replaced just now is old, too
-		for {
+		for range 9 {
 			rep, err := s.runLifecycle(t.Context(), "v", c, later, false, nil)
 			if mustOK(t, err); !rep.did() {
 				return
 			}
 		}
+		t.Fatal("passes find something for ever")
 	}
 	var want string
 	total := 0
@@ -765,8 +784,11 @@ func TestDF203Cut(t *testing.T) {
 		rep, err := s.runLifecycle(ctx, "v", c, later, false, pace)
 		if cut == 0 {
 			mustOK(t, err)
+			if m := largest(s); m < lifecycleFrame || m > 2*lifecycleFrame {
+				t.Fatalf("a frame of %d versions", m)
+			}
 			settle(s, c)
-			if want, total = state(s), n; !slices.Equal(rep.Rules, plan.Rules) || rep.Rules[0].Versions != 16 || rep.Rules[1].Markers == 0 || total < 12 {
+			if want, total = state(s), n; !slices.Equal(rep.Rules, plan.Rules) || rep.Rules[0].Versions != 16 || rep.Rules[0].Objects != 23 || rep.Rules[1].Markers == 0 || total < 12 {
 				t.Fatalf("%d commits\n%+v\n%+v", n, rep, plan)
 			}
 		} else if cut < total && !errors.Is(err, context.Canceled) {
@@ -921,6 +943,13 @@ func TestDF203Commands(t *testing.T) {
 	want := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 4).Format(http.TimeFormat)
 	if h := l.want(200, "GET", "/b/u?uploadId="+id, "").Header(); h.Get("x-amz-abort-date") != want || h.Get("x-amz-abort-rule-id") == "" {
 		t.Fatal(h)
+	}
+	l.want(200, "PUT", "/c", "")
+	_, err = s.CreateMultipartUpload("c", "u", "", nil)
+	mustOK(t, err)
+	later := time.Now().AddDate(0, 0, 9)
+	if rep, err = s.planLifecycle(t.Context(), lifecycleRequest{Bucket: "b", At: &later}); err != nil || rep.Rules[0].Uploads != 1 {
+		t.Fatalf("%v %+v", err, rep)
 	}
 	mustOK(t, s.Close())
 }

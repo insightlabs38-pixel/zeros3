@@ -17,13 +17,13 @@ DEFECTS = {
     "transition-ignored": ("		if err := unknown(r.Rest); err != nil {\n			return nil, err\n		}\n", ""),
     "marker-with-versions-below": ("	if top != nil && left == 0 {", "	if top != nil {"),
     "marker-age-is-its-own": ("			from, _ = uuidTime(above)\n", ""),
-    "markers-not-by-days": ("			t, ok := r.objectDue(born)\n", "			t, ok := time.Time{}, false\n"),
+    "markers-not-by-days": ("			t, ok := r.objectDue(born)\n", "			t, ok := born, false\n"),
     "receipt-dropped": ("		return operationMarked(e.manifestUUID, since) != operationNone || operationMarked(e.versionID, since) != operationNone\n	}\n	above", "		return false && since > 0\n	}\n	above"),
     "overwritten-object-goes": ("					if !exists || cur.manifestUUID != id {", "					if _ = id; !exists {"),
     "old-rules-go-on": ("b == nil || b.lifecycle != p.l {", "b == nil {"),
     "fenced-bucket-changed": ("	return p.s.ownFenced(p.bucket)\n", "	return nil\n"),
     "closed-scope-pruned": ("		if err := s.scopeClosed(p.bucket, key); err != nil {\n			p.rep.Refused++", "		if err := s.scopeClosed(p.bucket, key); err != nil && false {\n			p.rep.Refused++"),
-    "decided-by-the-plan": ("		picks := lifecycleRows(rules, key, rows, cur, &p.clock)\n", "		picks := lifecycleRows(rules, key, rows, nil, &p.clock)\n"),
+    "decided-by-the-plan": ("		picks := lifecycleRows(rules, key, rows, cur, &p.clock)\n", "		_ = cur\n		picks := lifecycleRows(rules, key, rows, nil, &p.clock)\n"),
     "long-key-half-done": ("		if rest {\n			break\n		}\n", ""),
     "frame-unbounded": ("		rest := len(picks) > lifecycleFrame\n", "		rest := false\n"),
     "window-skips-a-key": ("from, more = string(v.key)+\"\\x00\", true", "from, more = string(v.key)+\"0\", true"),
@@ -48,15 +48,18 @@ def main():
     for n in names:
         assert src.count(DEFECTS[n][0]) == 1, (n, src.count(DEFECTS[n][0]))
 
+    here = os.path.dirname(os.path.abspath(__file__))
+    tests = tempfile.mktemp()
+    subprocess.run(["go", "run", here + "/slice.go", repo, tests, "zeros3_df203_test.go"], check=True)
+
     def one(n):
         d = tempfile.mkdtemp()
         try:
-            for f in os.listdir(repo):
-                if f.endswith(".go") or f in ("go.mod", "testdata", "docs"):
-                    os.symlink(os.path.join(repo, f), os.path.join(d, f))
-            os.unlink(os.path.join(d, "zeros3.go"))
+            for f in ("go.mod", "testdata", "docs"):
+                os.symlink(os.path.join(repo, f), os.path.join(d, f))
+            shutil.copy(tests, os.path.join(d, "zeros3_test.go"))
             open(os.path.join(d, "zeros3.go"), "w").write(src.replace(*DEFECTS[n]))
-            r = subprocess.run(["go", "test", "-vet=off", "-run", "TestDF203", "-timeout", "100s", "."], cwd=d, capture_output=True, text=True, errors="replace")
+            r = subprocess.run(["go", "test", "-vet=off", "-gcflags=-N -l", "-run", "TestDF203", "-timeout", "40s", "."], cwd=d, capture_output=True, text=True, errors="replace")
             out = r.stdout + r.stderr
             which = sorted({l.split()[2] for l in out.splitlines() if l.startswith("--- FAIL")})
             if "build failed" in out:
@@ -67,8 +70,9 @@ def main():
         finally:
             shutil.rmtree(d)
 
-    with ThreadPoolExecutor(3) as p:
+    with ThreadPoolExecutor(2) as p:
         got = list(p.map(one, names))
+    os.unlink(tests)
     print(f"{sum(got)} of {len(got)} caught")
 
 main()

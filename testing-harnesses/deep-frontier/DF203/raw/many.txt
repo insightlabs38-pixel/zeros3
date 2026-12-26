@@ -1,0 +1,19 @@
+# 100 000 objects of 300 bytes end by a rule on a served store while four workers PUT and GET 4 KiB elsewhere (code/many.sh); development
+# commits of 256, rest of three times the work:
+{"versions":"","beside":"nothing","arm":"probe","n":18563,"put_p50":0.824,"put_p99":2.254,"put_max":14.639,"get_p50":0.324,"get_p99":1.253,"get_max":5.146}
+{"versions":"","beside":"rules","arm":"probe","n":18859,"put_p50":0.692,"put_p99":2.732,"put_max":23.617,"get_p50":0.342,"get_p99":1.707,"get_max":8.951}
+lifecycle: {"bucket":"set","at":"2026-12-26T03:58:49.200812447Z","rules":[{"rule":"x","objects":100000,"object_bytes":30000000}],"scanned":100000,"ms":4130}
+191048
+{"versions":"1","beside":"nothing","arm":"probe","n":20261,"put_p50":0.758,"put_p99":1.895,"put_max":11.776,"get_p50":0.304,"get_p99":1.155,"get_max":3.368}
+{"versions":"1","beside":"rules","arm":"probe","n":19333,"put_p50":0.642,"put_p99":3.473,"put_max":11.233,"get_p50":0.318,"get_p99":1.950,"get_max":8.197}
+lifecycle: {"bucket":"set","at":"2026-12-26T03:59:04.921037218Z","rules":[{"rule":"x","objects":100000,"object_bytes":30000000}],"scanned":100000,"ms":5832}
+261412
+# commits of 64 (kept):
+{"versions":"","beside":"nothing","arm":"probe","n":18162,"put_p50":0.836,"put_p99":2.326,"put_max":12.209,"get_p50":0.335,"get_p99":1.302,"get_max":5.017}
+{"versions":"","beside":"rules","arm":"probe","n":17529,"put_p50":0.789,"put_p99":2.692,"put_max":9.485,"get_p50":0.381,"get_p99":1.545,"get_max":6.573}
+lifecycle: {"bucket":"set","at":"2026-12-26T03:59:47.074031643Z","rules":[{"rule":"x","objects":100000,"object_bytes":30000000}],"scanned":100000,"ms":8035}
+207576
+{"versions":"1","beside":"nothing","arm":"probe","n":17004,"put_p50":0.885,"put_p99":2.582,"put_max":9.827,"get_p50":0.356,"get_p99":1.428,"get_max":4.357}
+{"versions":"1","beside":"rules","arm":"probe","n":17535,"put_p50":0.744,"put_p99":2.619,"put_max":60.304,"get_p50":0.367,"get_p99":1.710,"get_max":10.194}
+lifecycle: {"bucket":"set","at":"2026-12-26T04:00:07.552995901Z","rules":[{"rule":"x","objects":100000,"object_bytes":30000000}],"scanned":100000,"ms":10668}
+234000

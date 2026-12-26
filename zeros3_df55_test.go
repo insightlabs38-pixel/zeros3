@@ -102,7 +102,11 @@ func TestDF55UnsupportedSubresourcesRefused(t *testing.T) {
 				}
 				continue
 			}
-			if code, _ := z209Do(t, ts, signer, m, "/e?"+sub, doc); code != 501 {
+			want := 501
+			if sub == "lifecycle" && m != http.MethodHead { // operations since DF203: there are no rules, doc is none, and to delete none is no error
+				want = map[string]int{http.MethodGet: 404, http.MethodPut: 400, http.MethodDelete: 204}[m]
+			}
+			if code, _ := z209Do(t, ts, signer, m, "/e?"+sub, doc); code != want {
 				t.Fatalf("%s /e?%s: %d", m, sub, code)
 			}
 		}

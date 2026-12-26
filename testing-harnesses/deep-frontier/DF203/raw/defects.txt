@@ -1,0 +1,44 @@
+a-day-early: caught by a crash or the time limit
+not-at-midnight: caught by a crash or the time limit
+latest-rule-wins: caught by TestDF203Months
+size-ignored: caught by TestDF203Months
+newer-ignored: caught by TestDF203Cut, TestDF203Meanwhile, TestDF203Months
+size-inclusive: caught by TestDF203Months
+newer-counts-markers: caught by TestDF203Months
+disabled-rule-runs: SURVIVED
+tag-ignored: caught by TestDF203Configuration
+tag-in-and-ignored: caught by TestDF203Configuration
+marker-with-versions-below: caught by TestDF203Months
+transition-ignored: caught by TestDF203Configuration
+markers-not-by-days: BUILD FAILED FAIL	zeros3 [build failed]
+marker-age-is-its-own: caught by TestDF203Months
+receipt-dropped: caught by TestDF203Receipts
+overwritten-object-goes: caught by TestDF203Meanwhile
+old-rules-go-on: caught by TestDF203Meanwhile
+fenced-bucket-changed: caught by TestDF203Meanwhile
+decided-by-the-plan: BUILD FAILED FAIL	zeros3 [build failed]
+closed-scope-pruned: caught by TestDF203Meanwhile
+long-key-half-done: caught by TestDF203Cut
+frame-unbounded: SURVIVED
+nested-prefix-lost: caught by TestDF203Months
+window-skips-a-key: SURVIVED
+undeleted-object-unseen: caught by TestDF203Months
+due-forgotten: caught by TestDF203Months
+replay-forgets-rules: caught by TestDF203Configuration, TestDF203Cut, TestDF203Months
+replay-keeps-deleted-rules: caught by TestDF203Configuration, TestDF203Months
+looks-at-noon: caught by a crash or the time limit
+checkpoint-forgets-rules: caught by TestDF203Configuration, TestDF203Months
+no-fence: caught by TestDF203Configuration
+plan-changes: caught by TestDF203Commands, TestDF203Cut
+uploads-of-another-bucket: SURVIVED
+header-without-rule-fit: caught by TestDF203Configuration
+budget-not-told: caught by TestDF203Scopes
+owner-path-makes-a-bucket: caught by TestDF203Scopes
+# after tests were strengthened, and two patches that did not compile were corrected:
+disabled-rule-runs: caught by TestDF203Months
+markers-not-by-days: caught by TestDF203Months
+decided-by-the-plan: caught by TestDF203Months
+frame-unbounded: caught by TestDF203Cut
+window-skips-a-key: SURVIVED
+uploads-of-another-bucket: caught by TestDF203Commands
+window-skips-a-key: caught by TestDF203Cut
