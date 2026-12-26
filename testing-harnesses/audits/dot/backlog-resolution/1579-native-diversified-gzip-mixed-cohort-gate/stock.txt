@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeMixed1579
+    zeros3_backlog_compiled1555_graph_test.go:216: native1555 cohort=mixed-interleaved-16 reference_fingerprint_ns=24210867
+    zeros3_backlog_compiled1555_graph_test.go:254: native1555 cohort=mixed-interleaved-16 arm=stock hooks=0 positives=0 options=48 encodes=34 planned=560248 current=570268 applied=2 failed=0 waiting=0 elapsed_ns=2101566223
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=mixed-interleaved-16 arm=stock value={SHA:e994dfae7e74d62bdb723321002a3b38c567dc18a7a6c141778e02df135571ea Key:anon/002.gz From:cdc To:delta-local32 Bases:[7656af49a387 1adab6971101] Depth:1 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:259: native1555 change cohort=mixed-interleaved-16 arm=stock value={SHA:656a6dd8f2351b7d3598f20f317d721d9c7cd8e300a1542442d5242d4f6bbdac Key:anon/009.gz From:cdc To:bitpatch/2d9c4cc3 Bases:[] Depth:0 Status:done scope:{Bucket:b Prefix:anon/}}
+    zeros3_backlog_compiled1555_graph_test.go:300: native1555 settled cohort=mixed-interleaved-16 arm=stock logical=599225 allocated=643072 plan_cache_alloc=0
+--- PASS: TestBacklogNativeMixed1579 (3.00s)
+PASS
