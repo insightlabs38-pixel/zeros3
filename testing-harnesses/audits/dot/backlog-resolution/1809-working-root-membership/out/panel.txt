@@ -1,0 +1,10 @@
+=== RUN   TestBacklogNativeWorkingRootMembership1809
+    regression_test.go:49: object-only stock count=[1] other=[false]
+    regression_test.go:49: after-native-tree-map-before-commit stock count=[1] other=[false]
+    regression_test.go:78: actual pending root id=01a2b317-450f-7ebf-9675-d9a34a958225 tree=true spans=1
+    regression_test.go:49: after-tree-commit stock count=[2] other=[true]
+    regression_test.go:49: after-native-volume-stage-before-commit stock count=[2] other=[true]
+    regression_test.go:49: after-volume-commit stock count=[3] other=[true]
+    regression_test.go:49: after-reopen stock count=[3] other=[true]
+--- PASS: TestBacklogNativeWorkingRootMembership1809 (0.01s)
+PASS
