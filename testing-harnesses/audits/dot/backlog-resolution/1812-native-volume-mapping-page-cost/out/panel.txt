@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeMappingPageCost1812
+=== RUN   TestBacklogNativeMappingPageCost1812/4096
+    regression_test.go:90: n=4096 limit=0 trial=0 pages=1 ns=425493 alloc=1403664
+    regression_test.go:90: n=4096 limit=1024 trial=0 pages=4 ns=849393 alloc=3175400
+    regression_test.go:90: n=4096 limit=1024 trial=1 pages=4 ns=714318 alloc=3175736
+    regression_test.go:90: n=4096 limit=0 trial=1 pages=1 ns=296037 alloc=1403328
+    regression_test.go:90: n=4096 limit=0 trial=2 pages=1 ns=250759 alloc=1403328
+    regression_test.go:90: n=4096 limit=1024 trial=2 pages=4 ns=917355 alloc=3175400
+=== RUN   TestBacklogNativeMappingPageCost1812/16384
+    regression_test.go:90: n=16384 limit=0 trial=0 pages=1 ns=1267835 alloc=6785744
+    regression_test.go:90: n=16384 limit=1024 trial=0 pages=16 ns=11464405 alloc=38510832
+    regression_test.go:90: n=16384 limit=1024 trial=1 pages=16 ns=15533411 alloc=38510816
+    regression_test.go:90: n=16384 limit=0 trial=1 pages=1 ns=1138029 alloc=6785744
+    regression_test.go:90: n=16384 limit=0 trial=2 pages=1 ns=1331671 alloc=6785744
+    regression_test.go:90: n=16384 limit=1024 trial=2 pages=16 ns=10917599 alloc=38512056
+=== RUN   TestBacklogNativeMappingPageCost1812/65536
+    regression_test.go:90: n=65536 limit=0 trial=0 pages=1 ns=9505456 alloc=27847240
+    regression_test.go:90: n=65536 limit=1024 trial=0 pages=64 ns=77794856 alloc=194409624
+    regression_test.go:90: n=65536 limit=1024 trial=1 pages=64 ns=70122970 alloc=194410832
+    regression_test.go:90: n=65536 limit=0 trial=1 pages=1 ns=9202048 alloc=27847240
+    regression_test.go:90: n=65536 limit=0 trial=2 pages=1 ns=8345455 alloc=27847240
+    regression_test.go:90: n=65536 limit=1024 trial=2 pages=64 ns=54510594 alloc=194411544
+--- PASS: TestBacklogNativeMappingPageCost1812 (0.43s)
+    --- PASS: TestBacklogNativeMappingPageCost1812/4096 (0.02s)
+    --- PASS: TestBacklogNativeMappingPageCost1812/16384 (0.07s)
+    --- PASS: TestBacklogNativeMappingPageCost1812/65536 (0.33s)
+PASS
