@@ -1,0 +1,15 @@
+=== RUN   TestParquetFixedAdmission1976
+=== RUN   TestParquetFixedAdmission1976/original/rep-only
+    price_test.go:85: arm=new cohort=original mode=rep-only files=6 admitted=0 kept=6 added=0 cdc=666248 namedFeatures=0 groups={"parquet/666348/730756":{"kind":"parquet","members":6,"added_bytes":730756,"cdc_bytes":666348,"against":"cdc","saving":-0.09665820262085267,"required":0.01,"admitted":false}}
+=== RUN   TestParquetFixedAdmission1976/original/best
+    price_test.go:85: arm=new cohort=original mode=best files=6 admitted=2 kept=4 added=14068 cdc=666248 namedFeatures=0 groups={}
+=== RUN   TestParquetFixedAdmission1976/cross-version/rep-only
+    price_test.go:85: arm=new cohort=cross-version mode=rep-only files=18 admitted=15 kept=3 added=430147 cdc=1669858 namedFeatures=15 groups={"parquet/1342466/430147":{"kind":"parquet","members":15,"added_bytes":430147,"cdc_bytes":1342466,"against":"cdc","saving":0.6795844364028586,"required":0.01,"admitted":true}}
+=== RUN   TestParquetFixedAdmission1976/cross-version/best
+    price_test.go:85: arm=new cohort=cross-version mode=best files=18 admitted=14 kept=4 added=269980 cdc=1408737 namedFeatures=0 groups={}
+--- PASS: TestParquetFixedAdmission1976 (5.32s)
+    --- PASS: TestParquetFixedAdmission1976/original/rep-only (0.42s)
+    --- PASS: TestParquetFixedAdmission1976/original/best (1.52s)
+    --- PASS: TestParquetFixedAdmission1976/cross-version/rep-only (1.14s)
+    --- PASS: TestParquetFixedAdmission1976/cross-version/best (2.24s)
+PASS

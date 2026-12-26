@@ -1,0 +1,84 @@
+=== RUN   TestBacklogReferenceNativeNDV1974
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict0/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=93802 dictionary=0/0 values=0 hashes=5578/5578 allocated=487568/488320 elapsed=984.39µs/1.045664ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict0/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=15713 dictionary=0/0 values=0 hashes=5578/5578 allocated=55392/55392 elapsed=194.5µs/178.82µs
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict1/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=87959 dictionary=3522/3522 values=5578 hashes=5578/3522 allocated=1726474/755600 elapsed=1.653278ms/1.075371ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict1/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=12925 dictionary=403/403 values=5578 hashes=5578/403 allocated=144688/68496 elapsed=204.979µs/93.194µs
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict0/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=74100 dictionary=0/0 values=0 hashes=5578/5578 allocated=2623098/2623173 elapsed=2.154077ms/2.114012ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict0/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=11025 dictionary=0/0 values=0 hashes=5578/5578 allocated=1088109/1088141 elapsed=731.662µs/565.24µs
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict1/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=70584 dictionary=3522/3522 values=5578 hashes=5578/3522 allocated=2672656/1701813 elapsed=2.459859ms/1.88739ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict1/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=12028 dictionary=403/403 values=5578 hashes=5578/403 allocated=851778/775560 elapsed=384.344µs/226.965µs
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict0/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=66832 dictionary=0/0 values=0 hashes=5578/5578 allocated=959797/959797 elapsed=1.526869ms/1.466011ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict0/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=10854 dictionary=0/0 values=0 hashes=5578/5578 allocated=338288/338288 elapsed=380.748µs/251.199µs
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict1/line
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=63902 dictionary=3522/3522 values=5578 hashes=5578/3522 allocated=1877248/906426 elapsed=2.336261ms/2.051959ms
+=== RUN   TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict1/size
+    regression_test.go:549: rows=5578 nulls=0 empty=0 bytes=12023 dictionary=403/403 values=5578 hashes=5578/403 allocated=352328/276152 elapsed=527.106µs/151.639µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict0/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=387488 dictionary=0/0 values=0 hashes=12569/12569 allocated=1922298/1922288 elapsed=3.166419ms/2.955484ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict0/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=19277 dictionary=0/0 values=0 hashes=12569/12569 allocated=99872/99872 elapsed=316.227µs/393.818µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict1/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=385713 dictionary=11991/11991 values=12569 hashes=12569/11991 allocated=7969872/3377925 elapsed=6.511746ms/3.958279ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict1/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=15697 dictionary=408/408 values=12569 hashes=12569/408 allocated=287453/109256 elapsed=560.432µs/144.027µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict0/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=263217 dictionary=0/0 values=0 hashes=12569/12569 allocated=8114629/8114629 elapsed=10.460542ms/10.763771ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict0/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=12728 dictionary=0/0 values=0 hashes=12569/12569 allocated=2210829/2210802 elapsed=1.037975ms/959.512µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict1/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=269623 dictionary=11991/11991 values=12569 hashes=12569/11991 allocated=10849346/6257432 elapsed=11.318419ms/11.565341ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict1/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=14404 dictionary=408/408 values=12569 hashes=12569/408 allocated=2267733/2089541 elapsed=1.167613ms/681.639µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict0/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=267232 dictionary=0/0 values=0 hashes=12569/12569 allocated=2860405/2860394 elapsed=5.906082ms/5.848941ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict0/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=12567 dictionary=0/0 values=0 hashes=12569/12569 allocated=708501/708501 elapsed=664.851µs/638.264µs
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict1/line
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=264263 dictionary=11991/11991 values=12569 hashes=12569/11991 allocated=8052312/3460413 elapsed=8.565817ms/6.934724ms
+=== RUN   TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict1/size
+    regression_test.go:549: rows=12569 nulls=0 empty=0 bytes=14604 dictionary=408/408 values=12569 hashes=12569/408 allocated=880120/701960 elapsed=694.729µs/436.663µs
+=== RUN   TestBacklogReferenceNativeNDV1974/fixed16-dict0/value
+    regression_test.go:549: rows=4574 nulls=0 empty=0 bytes=76541 dictionary=0/0 values=0 hashes=4574/4574 allocated=104560/104560 elapsed=185.517µs/345.285µs
+=== RUN   TestBacklogReferenceNativeNDV1974/fixed16-dict1/value
+    regression_test.go:549: rows=4574 nulls=0 empty=0 bytes=84893 dictionary=4574/4574 values=4574 hashes=4574/4574 allocated=1514120/1237144 elapsed=761.233µs/615.031µs
+=== RUN   TestBacklogReferenceNativeNDV1974/unused-dictionary/value
+    regression_test.go:549: rows=4096 nulls=1024 empty=1024 bytes=2065 dictionary=5/5 values=3072 hashes=2048/2 allocated=210141/34056 elapsed=217.151µs/39.125µs
+--- PASS: TestBacklogReferenceNativeNDV1974 (0.41s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict0/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict0/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict1/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-snappy-dict1/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict0/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict0/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict1/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-zstd-dict1/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict0/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict0/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict1/line (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/stable-edit-gzip-dict1/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict0/line (0.02s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict0/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict1/line (0.03s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-snappy-dict1/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict0/line (0.07s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict0/size (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict1/line (0.07s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-zstd-dict1/size (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict0/line (0.04s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict0/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict1/line (0.05s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/actual-major-gzip-dict1/size (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/fixed16-dict0/value (0.00s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/fixed16-dict1/value (0.01s)
+    --- PASS: TestBacklogReferenceNativeNDV1974/unused-dictionary/value (0.00s)
+PASS

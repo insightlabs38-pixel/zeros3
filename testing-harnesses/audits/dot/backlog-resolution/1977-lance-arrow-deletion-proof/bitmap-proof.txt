@@ -1,0 +1,136 @@
+type lanceDV1977Decoder struct {
+	r    io.Reader
+	at   uint64
+	err  error
+	word [8]byte
+}
+
+func (d *lanceDV1977Decoder) take(p []byte) {
+	if d.err != nil {
+		return
+	}
+	_, d.err = io.ReadFull(d.r, p)
+	if d.err == nil {
+		d.at += uint64(len(p))
+	}
+}
+func (d *lanceDV1977Decoder) u16() uint16 { d.take(d.word[:2]); return binary.LittleEndian.Uint16(d.word[:]) }
+func (d *lanceDV1977Decoder) u32() uint32 { d.take(d.word[:4]); return binary.LittleEndian.Uint32(d.word[:]) }
+func (d *lanceDV1977Decoder) u64() uint64 { d.take(d.word[:]); return binary.LittleEndian.Uint64(d.word[:]) }
+
+type lanceDV1977Scratch struct {
+	f            []byte
+	desc, offset []uint32
+	bitmap       []byte
+}
+
+func lanceDV1977Grow32(x []uint32, n int) []uint32 {
+	if cap(x) < n {
+		return make([]uint32, n)
+	}
+	return x[:n]
+}
+func lanceDV1977Grow8(x []byte, n int) []byte {
+	if cap(x) < n {
+		return make([]byte, n)
+	}
+	return x[:n]
+}
+
+// Validate a portable bitmap without producing a list of set positions.
+func (s *lanceDV1977Scratch) map32(d *lanceDV1977Decoder) (count uint64, largest uint32, err error) {
+	bad := fmt.Errorf("invalid portable bitmap geometry")
+	start := d.at
+	cookie := d.u32()
+	n := 0
+	run := false
+	switch {
+	case cookie == 12346:
+		v := d.u32()
+		if v == 0 || v > 65536 {
+			return 0, 0, bad
+		}
+		n = int(v)
+	case cookie&65535 == 12347:
+		n = int(cookie>>16) + 1
+		run = true
+		s.f = lanceDV1977Grow8(s.f, (n+7)/8)
+		d.take(s.f)
+	default:
+		return 0, 0, bad
+	}
+	s.desc = lanceDV1977Grow32(s.desc, n)
+	lastKey := -1
+	for i := range s.desc {
+		v := d.u32()
+		k := int(v & 65535)
+		if d.err != nil || k <= lastKey {
+			return 0, 0, bad
+		}
+		lastKey = k
+		s.desc[i] = v
+	}
+	hasOffsets := !run || n >= 4
+	if hasOffsets {
+		s.offset = lanceDV1977Grow32(s.offset, n)
+		for i := range s.offset {
+			s.offset[i] = d.u32()
+		}
+	}
+	if d.err != nil {
+		return 0, 0, bad
+	}
+	for i, v := range s.desc {
+		if hasOffsets && uint64(s.offset[i]) != d.at-start {
+			return 0, 0, bad
+		}
+		k := v & 65535
+		card := int(v>>16) + 1
+		got, last := 0, -1
+		switch {
+		case run && s.f[i/8]&(1<<uint(i%8)) != 0:
+			nr := int(d.u16())
+			if nr == 0 {
+				return 0, 0, bad
+			}
+			for j := 0; j < nr; j++ {
+				lo := int(d.u16())
+				hi := lo + int(d.u16())
+				if d.err != nil || lo <= last || hi > 65535 {
+					return 0, 0, bad
+				}
+				got += hi - lo + 1
+				last = hi
+			}
+		case card <= 4096:
+			for j := 0; j < card; j++ {
+				lo := int(d.u16())
+				if d.err != nil || lo <= last {
+					return 0, 0, bad
+				}
+				last = lo
+				got++
+			}
+		default:
+			s.bitmap = lanceDV1977Grow8(s.bitmap, 8192)
+			d.take(s.bitmap)
+			if d.err != nil {
+				return 0, 0, bad
+			}
+			for j := 0; j < 1024; j++ {
+				w := binary.LittleEndian.Uint64(s.bitmap[j*8:])
+				if w != 0 {
+					got += bits.OnesCount64(w)
+					last = j*64 + bits.Len64(w) - 1
+				}
+			}
+		}
+		if got != card || last < 0 {
+			return 0, 0, bad
+		}
+		count += uint64(got)
+		largest = k<<16 | uint32(last)
+	}
+	return count, largest, nil
+}
+

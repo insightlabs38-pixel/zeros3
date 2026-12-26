@@ -1,0 +1,24 @@
+func TestBacklogReferenceLanceDeletion1977(t *testing.T){
+ base:="/tmp/zs-resume/studies/1975";type row struct{Case string;Version int;Fragments []struct{ID,PhysicalRows uint64 `json:"-"`};Deletions []struct{Fragment,Count uint64;Where string;Kind int}} // decode physical rows via separate explicit field structure
+ type fixture struct{Case string;Version int;Fragments []struct{ID uint64;PhysicalRows uint64 `json:"physical_rows"`};Deletions []struct{Fragment,Count uint64;Where string;Kind int}}
+ _=row{}
+ raw,e:=os.ReadFile(filepath.Join(base,"results.json"));if e!=nil{t.Fatal(e)};var r struct{Snapshots []fixture};if e=json.Unmarshal(raw,&r);e!=nil{t.Fatal(e)}
+ raw,e=os.ReadFile(filepath.Join(base,"bitmap-results.json"));if e!=nil{t.Fatal(e)};var extra []fixture;if e=json.Unmarshal(raw,&extra);e!=nil{t.Fatal(e)};r.Snapshots=append(r.Snapshots,extra...)
+ seen:=map[string]bool{};bitmap:=0;arrow:=0
+ for _,f:=range r.Snapshots{for _,x:=range f.Deletions{
+  key:=f.Case+"/"+x.Where;if seen[key]{continue};seen[key]=true
+  var physical uint64;for _,g:=range f.Fragments{if g.ID==x.Fragment{physical=g.PhysicalRows}}
+  if physical==0{t.Fatal("missing fragment")}
+  b,e:=os.ReadFile(filepath.Join(base,"data",key));if e!=nil{t.Fatal(e)}
+  if x.Kind==0{v,e:=lanceArrowDeleted1977(b,physical,x.Count);if e!=nil||v!=x.Count{t.Fatal(key,v,e)};arrow++
+   if _,e=lanceArrowDeleted1977(b,physical,x.Count+1);e==nil{t.Fatal("wrong count")}
+  }else{rd:=&lanceDV1977Decoder{r:bytes.NewReader(b)};v,max,e:=new(lanceDV1977Scratch).map32(rd);if e!=nil||v!=x.Count||uint64(max)>=physical||rd.at!=uint64(len(b)){t.Fatal(key,v,max,rd.at,e)};bitmap++}
+  t.Logf("actual %s kind=%d physical=%d deleted=%d bytes=%d",key,x.Kind,physical,x.Count,len(b))
+ }}
+ for _,name:=range []string{"None","lz4","zstd"}{for _,n:=range []int{1,512,15000}{
+  p:=fmt.Sprintf("/tmp/zs-resume/studies/1977/data/%s-%d.arrow",name,n);b,e:=os.ReadFile(p);if e!=nil{t.Fatal(e)};v,e:=lanceArrowDeleted1977(b,uint64(2*n),uint64(n));if e!=nil||v!=uint64(n){t.Fatal(p,v,e)}
+  t.Logf("actual Arrow producer control codec=%s count=%d bytes=%d",name,n,len(b))
+ }}
+ for _,name:=range []string{"duplicate","wrongtype","null","multi"}{b,e:=os.ReadFile(filepath.Join("/tmp/zs-resume/studies/1977/data",name+".arrow"));if e!=nil{t.Fatal(e)};if _,e=lanceArrowDeleted1977(b,10,2);e==nil{t.Fatal("invalid geometry accepted",name)}}
+ if arrow==0||bitmap!=1{t.Fatal("actual coverage",arrow,bitmap)};t.Logf("distinct actual native deletion proofs Arrow=%d bitmap=%d",arrow,bitmap)
+}
