@@ -1,0 +1,155 @@
+=== RUN   TestBacklogNativeSelectivePatchFrame1893
+=== RUN   TestBacklogNativeSelectivePatchFrame1893/engine207-211
+    regression_test.go:43: input from sha=82d7f29757b2dc5492b6c55b2819abeffe2ba1be0f3cdee65889697540dbf2e3 bytes=9255030
+    regression_test.go:43: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    regression_test.go:84: raw native plan ns=115457889 size=198898 windows=5 literal=169038 read=9999903
+    regression_test.go:138: packed=false frame=0 raw=[801 358 125] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=1 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=2 raw=[42 19 12] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=3 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=4 raw=[168199 15357 13663] xz=[0 0 0]
+    regression_test.go:188: packed=false warm=false mode=0 pair=0 direct=0 ns/op=252882 cpu/op=321541 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=false mode=1 pair=0 direct=0 ns/op=201145 cpu/op=257291 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=false mode=1 pair=1 direct=0 ns/op=218947 cpu/op=308125 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=false mode=0 pair=1 direct=0 ns/op=293333 cpu/op=378291 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=false mode=0 pair=2 direct=0 ns/op=244828 cpu/op=321875 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=false mode=1 pair=2 direct=0 ns/op=335803 cpu/op=558000 alloc/op=395672 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=0 pair=0 direct=0 ns/op=133882 cpu/op=134291 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=1 pair=0 direct=0 ns/op=134206 cpu/op=146083 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=1 pair=1 direct=0 ns/op=133240 cpu/op=146458 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=0 pair=1 direct=0 ns/op=132796 cpu/op=151875 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=0 pair=2 direct=0 ns/op=125472 cpu/op=125750 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:188: packed=false warm=true mode=1 pair=2 direct=0 ns/op=136363 cpu/op=136708 alloc/op=120 sha=4184804eb0ad9cbb80dcd720d6255531874649f12afbd292a5ca58b6147164e4
+    regression_test.go:138: packed=true frame=0 raw=[801 358 125] xz=[543 279 0]
+    regression_test.go:138: packed=true frame=1 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=true frame=2 raw=[42 19 12] xz=[0 0 0]
+    regression_test.go:138: packed=true frame=3 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=true frame=4 raw=[168199 15357 13663] xz=[57123 11402 12890]
+    regression_test.go:188: packed=true warm=false mode=0 pair=0 direct=0 ns/op=142678 cpu/op=196166 alloc/op=315424 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=false mode=1 pair=0 direct=24 ns/op=86405 cpu/op=86833 alloc/op=232144 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=false mode=1 pair=1 direct=24 ns/op=92437 cpu/op=101583 alloc/op=232144 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=false mode=0 pair=1 direct=0 ns/op=114954 cpu/op=117166 alloc/op=315424 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=false mode=0 pair=2 direct=0 ns/op=113117 cpu/op=113708 alloc/op=315424 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=false mode=1 pair=2 direct=24 ns/op=94370 cpu/op=154375 alloc/op=232144 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=0 pair=0 direct=0 ns/op=78713 cpu/op=139333 alloc/op=84352 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=1 pair=0 direct=24 ns/op=79731 cpu/op=143625 alloc/op=1072 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=1 pair=1 direct=24 ns/op=68674 cpu/op=101583 alloc/op=1072 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=0 pair=1 direct=0 ns/op=167284 cpu/op=169000 alloc/op=84352 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=0 pair=2 direct=0 ns/op=69143 cpu/op=69375 alloc/op=84352 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+    regression_test.go:188: packed=true warm=true mode=1 pair=2 direct=24 ns/op=49219 cpu/op=50708 alloc/op=1072 sha=34820206593479bcbb35562911681857befa9c5c1103e83fdab883f608e7f1f0
+=== RUN   TestBacklogNativeSelectivePatchFrame1893/engine203-211
+    regression_test.go:43: input from sha=7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124 bytes=9019250
+    regression_test.go:43: input to sha=8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd bytes=9541827
+    regression_test.go:84: raw native plan ns=114847717 size=356307 windows=3 literal=300117 read=13007095
+    regression_test.go:138: packed=false frame=0 raw=[132574 14007 12179] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=1 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=2 raw=[167549 15538 14173] xz=[0 0 0]
+    regression_test.go:188: packed=false warm=false mode=0 pair=0 direct=0 ns/op=327796 cpu/op=442125 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=false mode=1 pair=0 direct=0 ns/op=296365 cpu/op=360750 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=false mode=1 pair=1 direct=0 ns/op=304251 cpu/op=378416 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=false mode=0 pair=1 direct=0 ns/op=320131 cpu/op=436708 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=false mode=0 pair=2 direct=0 ns/op=307965 cpu/op=422083 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=false mode=1 pair=2 direct=0 ns/op=294267 cpu/op=373666 alloc/op=549008 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=0 pair=0 direct=0 ns/op=215457 cpu/op=232875 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=1 pair=0 direct=0 ns/op=235957 cpu/op=293416 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=1 pair=1 direct=0 ns/op=256583 cpu/op=319625 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=0 pair=1 direct=0 ns/op=222980 cpu/op=237041 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=0 pair=2 direct=0 ns/op=223913 cpu/op=243916 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:188: packed=false warm=true mode=1 pair=2 direct=0 ns/op=228318 cpu/op=244166 alloc/op=88 sha=93482c9ef1903aa4b6f524b86d75878a527e44f5ce890ccd36828b87c130f601
+    regression_test.go:138: packed=true frame=0 raw=[132574 14007 12179] xz=[44246 10461 11533]
+    regression_test.go:138: packed=true frame=1 raw=[0 4 1] xz=[0 0 0]
+    regression_test.go:138: packed=true frame=2 raw=[167549 15538 14173] xz=[56843 11425 13532]
+    regression_test.go:188: packed=true warm=false mode=0 pair=0 direct=0 ns/op=6667124 cpu/op=7514583 alloc/op=360608 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=false mode=1 pair=0 direct=48 ns/op=781396 cpu/op=844375 alloc/op=204960 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=false mode=1 pair=1 direct=48 ns/op=145216 cpu/op=145625 alloc/op=204960 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=false mode=0 pair=1 direct=0 ns/op=409862 cpu/op=584416 alloc/op=360608 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=false mode=0 pair=2 direct=0 ns/op=305983 cpu/op=412666 alloc/op=360608 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=false mode=1 pair=2 direct=48 ns/op=108270 cpu/op=114041 alloc/op=204960 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=0 pair=0 direct=0 ns/op=149067 cpu/op=205833 alloc/op=155752 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=1 pair=0 direct=48 ns/op=100311 cpu/op=117750 alloc/op=40 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=1 pair=1 direct=48 ns/op=104653 cpu/op=127083 alloc/op=40 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=0 pair=1 direct=0 ns/op=139556 cpu/op=162041 alloc/op=155752 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=0 pair=2 direct=0 ns/op=134678 cpu/op=156333 alloc/op=155752 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+    regression_test.go:188: packed=true warm=true mode=1 pair=2 direct=48 ns/op=120439 cpu/op=157541 alloc/op=40 sha=aefac6fee3a8dcfd8688b0ffdbc0e689bdf9cc1c88e1b67397ff3cbb06e7ac7f
+=== RUN   TestBacklogNativeSelectivePatchFrame1893/curl-gzip
+    regression_test.go:43: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    regression_test.go:43: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    regression_test.go:84: raw native plan ns=210086857 size=4505292 windows=2 literal=4500063 read=8999304
+    regression_test.go:138: packed=false frame=0 raw=[4160946 3479 1304] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=1 raw=[339117 130 48] xz=[0 0 0]
+    regression_test.go:188: packed=false warm=false mode=0 pair=0 direct=0 ns/op=5784278 cpu/op=7211333 alloc/op=9371823 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=false mode=1 pair=0 direct=0 ns/op=4915589 cpu/op=5771833 alloc/op=9371823 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=false mode=1 pair=1 direct=0 ns/op=5000859 cpu/op=6529666 alloc/op=9371823 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=false mode=0 pair=1 direct=0 ns/op=4905658 cpu/op=6640916 alloc/op=9371822 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=false mode=0 pair=2 direct=0 ns/op=4409666 cpu/op=5579500 alloc/op=9371823 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=false mode=1 pair=2 direct=0 ns/op=4294725 cpu/op=5191375 alloc/op=9371823 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=0 pair=0 direct=0 ns/op=3637064 cpu/op=3674500 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=1 pair=0 direct=0 ns/op=3326857 cpu/op=3353500 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=1 pair=1 direct=0 ns/op=3536667 cpu/op=3569000 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=0 pair=1 direct=0 ns/op=3908570 cpu/op=3944166 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=0 pair=2 direct=0 ns/op=4503025 cpu/op=4358875 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:188: packed=false warm=true mode=1 pair=2 direct=0 ns/op=51339864 cpu/op=52595083 alloc/op=112 sha=50d0d7b23ca7bab3d7a40944ed55a5a7b2dd8a917d0418984aa4b469988f1d66
+    regression_test.go:138: packed=true frame=0 raw=[4160946 3479 1304] xz=[0 2774 1257]
+    regression_test.go:138: packed=true frame=1 raw=[339117 130 48] xz=[0 0 0]
+    regression_test.go:188: packed=true warm=false mode=0 pair=0 direct=0 ns/op=4698842 cpu/op=5815625 alloc/op=9376388 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=false mode=1 pair=0 direct=0 ns/op=5265330 cpu/op=7125333 alloc/op=9376383 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=false mode=1 pair=1 direct=0 ns/op=6275673 cpu/op=7518083 alloc/op=9376385 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=false mode=0 pair=1 direct=0 ns/op=4447094 cpu/op=5182250 alloc/op=9376378 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=false mode=0 pair=2 direct=0 ns/op=5002936 cpu/op=6067791 alloc/op=9376383 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=false mode=1 pair=2 direct=0 ns/op=5496588 cpu/op=6687875 alloc/op=9376378 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=0 pair=0 direct=0 ns/op=3261733 cpu/op=3320208 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=1 pair=0 direct=0 ns/op=3216553 cpu/op=3297208 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=1 pair=1 direct=0 ns/op=3685946 cpu/op=3760833 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=0 pair=1 direct=0 ns/op=3721586 cpu/op=3761166 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=0 pair=2 direct=0 ns/op=3307810 cpu/op=3341958 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+    regression_test.go:188: packed=true warm=true mode=1 pair=2 direct=0 ns/op=3131120 cpu/op=3157083 alloc/op=4672 sha=88b708cb236a13fc348c0fb078c98f16ac33da2f94694ec3032474d93606ad70
+=== RUN   TestBacklogNativeSelectivePatchFrame1893/curl-tar
+    regression_test.go:43: input from sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 bytes=4465093
+    regression_test.go:43: input to sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 bytes=4534211
+    regression_test.go:84: raw native plan ns=486172003 size=1352961 windows=7 literal=1029535 read=69767008
+    regression_test.go:138: packed=false frame=0 raw=[72229 14270 7915] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=1 raw=[75936 23503 14698] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=2 raw=[128609 26690 18935] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=3 raw=[472381 29269 25154] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=4 raw=[100863 71652 45975] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=5 raw=[159647 25319 15360] xz=[0 0 0]
+    regression_test.go:138: packed=false frame=6 raw=[20015 2471 1653] xz=[0 0 0]
+    regression_test.go:188: packed=false warm=false mode=0 pair=0 direct=0 ns/op=1329866 cpu/op=1495750 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=false mode=1 pair=0 direct=0 ns/op=1213700 cpu/op=1424208 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=false mode=1 pair=1 direct=0 ns/op=1514444 cpu/op=1678000 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=false mode=0 pair=1 direct=0 ns/op=25757673 cpu/op=28109416 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=false mode=0 pair=2 direct=0 ns/op=18017889 cpu/op=20023375 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=false mode=1 pair=2 direct=0 ns/op=1346726 cpu/op=1515083 alloc/op=1769888 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=0 pair=0 direct=0 ns/op=1011623 cpu/op=1068875 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=1 pair=0 direct=0 ns/op=1191073 cpu/op=1260291 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=1 pair=1 direct=0 ns/op=1199424 cpu/op=1274833 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=0 pair=1 direct=0 ns/op=1369947 cpu/op=1427208 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=0 pair=2 direct=0 ns/op=1298651 cpu/op=1367791 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:188: packed=false warm=true mode=1 pair=2 direct=0 ns/op=981701 cpu/op=1043125 alloc/op=360 sha=76370c8f7e96f4b66fae12952bc7ecbac5ade4dc5c6636e2c53a6f74c6dcd955
+    regression_test.go:138: packed=true frame=0 raw=[72229 14270 7915] xz=[23993 7114 5706]
+    regression_test.go:138: packed=true frame=1 raw=[75936 23503 14698] xz=[21547 13832 12380]
+    regression_test.go:138: packed=true frame=2 raw=[128609 26690 18935] xz=[35939 19763 17581]
+    regression_test.go:138: packed=true frame=3 raw=[472381 29269 25154] xz=[117291 19266 21784]
+    regression_test.go:138: packed=true frame=4 raw=[100863 71652 45975] xz=[26166 38630 37362]
+    regression_test.go:138: packed=true frame=5 raw=[159647 25319 15360] xz=[44305 15991 13470]
+    regression_test.go:138: packed=true frame=6 raw=[20015 2471 1653] xz=[6060 1898 1565]
+    regression_test.go:188: packed=true warm=false mode=0 pair=0 direct=0 ns/op=486838 cpu/op=605291 alloc/op=1084136 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=false mode=1 pair=0 direct=168 ns/op=387228 cpu/op=441916 alloc/op=549016 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=false mode=1 pair=1 direct=168 ns/op=405550 cpu/op=456458 alloc/op=549016 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=false mode=0 pair=1 direct=0 ns/op=539484 cpu/op=656000 alloc/op=1084136 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=false mode=0 pair=2 direct=0 ns/op=505881 cpu/op=633416 alloc/op=1084136 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=false mode=1 pair=2 direct=168 ns/op=392209 cpu/op=446666 alloc/op=549016 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=0 pair=0 direct=0 ns/op=393519 cpu/op=442000 alloc/op=535216 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=1 pair=0 direct=168 ns/op=334968 cpu/op=378708 alloc/op=32 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=1 pair=1 direct=168 ns/op=351749 cpu/op=402458 alloc/op=32 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=0 pair=1 direct=0 ns/op=419787 cpu/op=483916 alloc/op=535216 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=0 pair=2 direct=0 ns/op=400042 cpu/op=445333 alloc/op=535216 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+    regression_test.go:188: packed=true warm=true mode=1 pair=2 direct=168 ns/op=326612 cpu/op=376083 alloc/op=32 sha=c6a56a6991c74391b1fb1d9afd435a3964264ed006f51f1855275039ba9913c7
+--- PASS: TestBacklogNativeSelectivePatchFrame1893 (14.75s)
+    --- PASS: TestBacklogNativeSelectivePatchFrame1893/engine207-211 (0.84s)
+    --- PASS: TestBacklogNativeSelectivePatchFrame1893/engine203-211 (1.88s)
+    --- PASS: TestBacklogNativeSelectivePatchFrame1893/curl-gzip (6.22s)
+    --- PASS: TestBacklogNativeSelectivePatchFrame1893/curl-tar (5.81s)
+=== RUN   TestBacklogNativeSelectivePatchBoundaries1893
+--- PASS: TestBacklogNativeSelectivePatchBoundaries1893 (0.00s)
+PASS
