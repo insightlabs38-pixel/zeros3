@@ -1,0 +1,5 @@
+=== RUN   TestBacklogZipSeekLifetime1609
+    zeros3_backlog_zip_seek_lifetime1609_test.go:163: zip1609 fixture=deflate-heavy table_backing=106496 old_table_charge=37875 seeker_charge=67228 units=439 unit_bytes=1317 alias_units=439 alias_bytes=1317 table_evicted=true seeker_still_cached=true
+    zeros3_backlog_zip_seek_lifetime1609_test.go:163: zip1609 fixture=opaque-mixed table_backing=1712128 old_table_charge=1570817 seeker_charge=66508 units=434 unit_bytes=1302 alias_units=434 alias_bytes=1302 table_evicted=true seeker_still_cached=true
+--- PASS: TestBacklogZipSeekLifetime1609 (13.80s)
+PASS

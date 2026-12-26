@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164112,8 +164112,15 @@
+ 	}
+ 	units := s.units
+ 	charge := int64(len(s.skel)) + 224*int64(len(sk.Blocks)) + 80*int64(len(sk.Units)) + 4096
+-	if rejected > 0 && c.env.Cache != nil && charge <= c.env.Cache.max/4 {
+-		units = zipDetachedSeekUnits(units, rejected)
++	// A seeker can outlive an admitted table as well as a rejected one.
++	// Own its payload only when the independently charged copy fits.
++	// Otherwise this request may borrow the table but must not cache it.
++	cacheable := false
++	if c.env.Cache != nil {
++		budget := c.env.Cache.max/4 - charge
++		if owned, extra, ok := zipOwnSeekUnits(units, budget); ok {
++			units, charge, cacheable = owned, charge+extra, true
++		}
+ 	}
+ 	z.unit = func(_ *repCall, i int) ([]byte, error) {
+ 		if i < 0 || i >= len(units) {
+@@ -164122,12 +164129,46 @@
+ 		return units[i], nil
+ 	}
+ 	z.key = key
+-	if c.env.Cache != nil {
++	if cacheable {
+ 		c.env.Cache.putDerived(key, z, charge)
+ 	}
+ 	return z, nil
+ }
+ 
++// zipOwnSeekUnits owns exactly one header vector and one slab. The
++// previous seeker structure estimate is retained, and the actual copy
++// allocation is charged in addition. A failed admission makes no copy.
++func zipOwnSeekUnits(units [][]byte, budget int64) ([][]byte, int64, bool) {
++	const header = 3 * strconv.IntSize / 8
++	if budget < 0 || int64(len(units)) > budget/header {
++		return nil, 0, false
++	}
++	heads := int64(len(units)) * header
++	total := int64(0)
++	for _, u := range units {
++		if int64(len(u)) > budget-heads-total {
++			return nil, 0, false
++		}
++		total += int64(len(u))
++	}
++	if total > int64(int(^uint(0)>>1)) {
++		return nil, 0, false
++	}
++	slab := make([]byte, int(total))
++	out := make([][]byte, len(units))
++	at := 0
++	for i, u := range units {
++		if u == nil {
++			continue
++		}
++		end := at + len(u)
++		copy(slab[at:end], u)
++		out[i] = slab[at:end:end]
++		at = end
++	}
++	return out, heads + total, true
++}
++
+ // A rejected table would otherwise remain live through a small cached
+ // seeker's units. Bound added ownership without changing admission.
+ func zipDetachedSeekUnits(units [][]byte, backing int) [][]byte {
