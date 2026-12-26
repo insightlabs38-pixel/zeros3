@@ -4499,3 +4499,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 18:29 UTC: #386 remotely verified955bd5c5fdc2319198d7a218c5647f6c65028d45, all386 accepted published; 1863 typed source normal PASS, race building. 1880 histogram growth candidate from actual1874 reference queued. 1876–1880 source publication pending. No cumulative.
 
 2026-12-26 18:32 UTC: 1876–1880 independent source publication verified761c8f42aa845aa37d6169a4996377dadad4687b. 1863 accepted #387 after all gates0 and independent exact replay a8acf6bbb25e8cb77c149307109226178caf9b8c SHA278cf40c08c74cbaae96ffc5ecb77ef0a601ce63dd39bbee8257a78d6d6b2854, publication pending. Count387 accepted/386 published before this commit. No cumulative.
+
+2026-12-26 18:35 UTC: #387 published/verified cd3ca9986885a7b767936e4e4e009c381acc32f4. All 387 accepted independent patches published. 1881 independent LZ4 streaming checksum/source preparation complete. No cumulative.
