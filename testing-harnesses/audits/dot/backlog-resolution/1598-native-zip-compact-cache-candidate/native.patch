@@ -1,0 +1,166 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163913,10 +163913,20 @@
+ 		*rejected = 0
+ 	}
+ 	if c.env.Cache != nil {
+-		if v, ok := c.env.Cache.getDerived(c.ID).([]zipSeg); ok {
++		switch v := c.env.Cache.getDerived(c.ID).(type) {
++		case []zipSeg:
+ 			return v, nil
++		case *zipCompactTable:
++			if rejected != nil {
++				*rejected = v.backing
++			}
++			return v.segments(0, len(v.rows)), nil
+ 		}
+ 	}
++	return zipParseUncached(c, rejected)
++}
++
++func zipParseUncached(c *repCall, rejected *int) ([]zipSeg, error) {
+ 	nt, indexed, _, ok := zipRecipeOf(c.Rep)
+ 	if !ok || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
+ 		return nil, repCorrupt("zip recipe members")
+@@ -164010,14 +164020,101 @@
+ 	}
+ 	if c.env.Cache != nil {
+ 		charge := cost + int64(cap(segs))*120
+-		if rejected != nil && charge > c.env.Cache.max/4 {
+-			*rejected = backing
++		if charge > c.env.Cache.max/4 {
++			if rejected != nil {
++				*rejected = backing
++			}
++			if compact, n := compactZIPTable(backing, segs, c.env.Cache.max/4); compact != nil {
++				c.env.Cache.putDerived(c.ID, compact, n)
++			}
++		} else {
++			c.env.Cache.putDerived(c.ID, segs, charge)
+ 		}
+-		c.env.Cache.putDerived(c.ID, segs, charge)
+ 	}
+ 	return segs, nil
+ }
+ 
++// A dense immutable table that would be rejected by the ordinary derived
++// cache can retain exactly the same verified backing with compact span rows.
++// Only RAW and DEFLATE rows need slice fields; wide STORED archives need no
++// nested allocations for those rows. No archive bytes or recipe change.
++type zipCompactRow struct {
++	out, outLen, plain, plainLen int64
++	index                        int32
++	kind                         byte
++}
++type zipCompactDef struct {
++	skel  []byte
++	units [][]byte
++	index []byte
++}
++type zipCompactTable struct {
++	rows    []zipCompactRow
++	raw     [][]byte
++	def     []zipCompactDef
++	backing int
++}
++
++func compactZIPTable(backing int, segs []zipSeg, limit int64) (*zipCompactTable, int64) {
++	// Conservative 64-bit layout charges are valid on 32-bit as well.
++	cost := int64(backing) + 40*int64(len(segs)) + 256
++	if cost > limit {
++		return nil, 0
++	}
++	var nr, nd int
++	for i := range segs {
++		s := &segs[i]
++		switch s.kind {
++		case zipSegRaw:
++			nr++
++			cost += 24
++		case zipSegDeflate:
++			nd++
++			cost += 72 + 24*int64(cap(s.units))
++		}
++		if cost > limit {
++			return nil, 0
++		}
++	}
++	z := &zipCompactTable{rows: make([]zipCompactRow, len(segs)), raw: make([][]byte, 0, nr), def: make([]zipCompactDef, 0, nd), backing: backing}
++	for i, s := range segs {
++		r := zipCompactRow{out: s.out, outLen: s.outLen, plain: s.plain, plainLen: s.plainLen, index: -1, kind: s.kind}
++		switch s.kind {
++		case zipSegRaw:
++			r.index = int32(len(z.raw))
++			z.raw = append(z.raw, s.raw)
++		case zipSegDeflate:
++			r.index = int32(len(z.def))
++			z.def = append(z.def, zipCompactDef{s.skel, s.units, s.index})
++		}
++		z.rows[i] = r
++	}
++	return z, cost
++}
++func (z *zipCompactTable) segments(i, j int) []zipSeg {
++	out := make([]zipSeg, j-i)
++	for k, r := range z.rows[i:j] {
++		s := zipSeg{kind: r.kind, out: r.out, outLen: r.outLen, plain: r.plain, plainLen: r.plainLen}
++		switch r.kind {
++		case zipSegRaw:
++			s.raw = z.raw[r.index]
++		case zipSegDeflate:
++			d := z.def[r.index]
++			s.skel, s.units, s.index = d.skel, d.units, d.index
++		}
++		out[k] = s
++	}
++	return out
++}
++func (z *zipCompactTable) selected(off, end int64) ([]zipSeg, int) {
++	i, _ := slices.BinarySearchFunc(z.rows, off, func(r zipCompactRow, x int64) int { return cmp.Compare(r.out+r.outLen, x+1) })
++	j, _ := slices.BinarySearchFunc(z.rows, end, func(r zipCompactRow, x int64) int { return cmp.Compare(r.out, x) })
++	if i > j {
++		return nil, 0
++	} // preserve the native fallback for an invalid range
++	return z.segments(i, j), i
++}
++
+ // zipWrite writes segment s's archive bytes [lo, hi) (relative to the segment) from the canonical stream.
+ func zipWrite(c *repCall, k int, s *zipSeg, plain io.ReaderAt, lo, hi int64, w io.Writer) error {
+ 	return zipWriteWithRejectedBacking(c, k, s, plain, lo, hi, w, 0)
+@@ -164239,10 +164336,23 @@
+ // zipReadRange writes archive bytes [off, off+n): only the segments the range overlaps are produced (a DEFLATE
+ // entry is replayed from its start).
+ func zipReadRange(c *repCall, off, n int64, w io.Writer) error {
+-	var rejected int
+-	segs, err := zipParseRejectedBacking(c, &rejected)
+-	if err != nil {
+-		return err
++	var rejected, ordinalBase int
++	var segs []zipSeg
++	if c.env.Cache != nil {
++		switch v := c.env.Cache.getDerived(c.ID).(type) {
++		case []zipSeg:
++			segs = v
++		case *zipCompactTable:
++			segs, ordinalBase = v.selected(off, off+n)
++			rejected = v.backing
++		}
++	}
++	if segs == nil {
++		var err error
++		segs, err = zipParseUncached(c, &rejected)
++		if err != nil {
++			return err
++		}
+ 	}
+ 	nt := len(c.Rep.Members) - 1
+ 	body, err := c.bodyAt(&c.Rep.Members[nt])
+@@ -164268,7 +164378,7 @@
+ 	}
+ 	clip := func(c *repCall, k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWriteWithRejectedBacking(c, k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, rejected)
++		return zipWriteWithRejectedBacking(c, ordinalBase+k, s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w, rejected)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {

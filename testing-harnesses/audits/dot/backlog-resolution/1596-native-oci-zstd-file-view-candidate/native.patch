@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244450,7 +244450,8 @@
+ // rootfs reads the headers of all layers and returns what a runtime would unpack, by path.
+ func (c *ociClient) rootfs(ctx context.Context, gen uint64, doc *ociDoc) (map[string]*ociNode, error) {
+ 	out := map[string]*ociNode{}
+-	for _, l := range doc.Layers {
++	var diffIDs [][32]byte
++	for layerIndex, l := range doc.Layers {
+ 		sum, _ := parseOCIDigest(l.Digest)
+ 		b, err := c.blob(ctx, gen, sum, true)
+ 		if err != nil {
+@@ -244466,6 +244467,15 @@
+ 				}
+ 				if set.files[0].how != ociAbsent {
+ 					_, f, err = c.recipe(ctx, gen, &set.files[0])
++				} else if l.MediaType == "application/vnd.oci.image.layer.v1.tar+zstd" || l.MediaType == "application/vnd.oci.image.layer.nondistributable.v1.tar+zstd" {
++					// The exact stored blob stays authoritative. Only a verified decoded
++					// view is made for ls/cat, never a new manifest or replay recipe.
++					if diffIDs == nil {
++						diffIDs, err = c.layerDiffIDs(ctx, gen, doc)
++					}
++					if err == nil {
++						f, err = c.inflateZstd(ctx, f, sum, diffIDs[layerIndex])
++					}
+ 				} else {
+ 					f, err = c.inflate(ctx, f)
+ 				}
+@@ -244550,6 +244560,83 @@
+ 	return &ociFile{path: f.path, how: ociInline, size: int64(len(data)), data: data}, err
+ }
+ 
++// layerDiffIDs validates the image configuration itself before using its
++// uncompressed layer identities. A compressed blob digest is not a DiffID.
++func (c *ociClient) layerDiffIDs(ctx context.Context, gen uint64, doc *ociDoc) ([][32]byte, error) {
++	if doc.Config == nil || doc.Config.Size < 0 || doc.Config.Size > ociMaxManifest {
++		return nil, errOCIManifest
++	}
++	sum, ok := parseOCIDigest(doc.Config.Digest)
++	if !ok {
++		return nil, errOCIManifest
++	}
++	b, err := c.blob(ctx, gen, sum, false)
++	if err != nil {
++		return nil, err
++	}
++	defer b.close()
++	if b.file == nil || b.size != doc.Config.Size {
++		return nil, errRepMismatch
++	}
++	data, err := c.all(ctx, b.file, ociMaxManifest)
++	if err != nil {
++		return nil, err
++	}
++	if int64(len(data)) != doc.Config.Size || sha256.Sum256(data) != sum {
++		return nil, errRepMismatch
++	}
++	var config struct {
++		RootFS struct {
++			Type    string   `json:"type"`
++			DiffIDs []string `json:"diff_ids"`
++		} `json:"rootfs"`
++	}
++	if json.Unmarshal(data, &config) != nil || config.RootFS.Type != "layers" || len(config.RootFS.DiffIDs) != len(doc.Layers) {
++		return nil, errOCIManifest
++	}
++	ids := make([][32]byte, len(doc.Layers))
++	for i, d := range config.RootFS.DiffIDs {
++		if ids[i], ok = parseOCIDigest(d); !ok {
++			return nil, errOCIManifest
++		}
++	}
++	return ids, nil
++}
++
++// inflateZstd is the same bounded-memory fallback as gzip's inflate: the
++// registry retains the exact original bytes, while native Zstandard parsing
++// validates each frame and a separate verified DiffID binds its full output.
++func (c *ociClient) inflateZstd(ctx context.Context, f *ociFile, compressed, diff [32]byte) (*ociFile, error) {
++	const most = 256 << 20
++	if f.size < 0 || f.size > most {
++		return nil, errRepLimit
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	raw, err := c.all(ctx, f, most)
++	if err != nil {
++		return nil, err
++	}
++	if int64(len(raw)) != f.size || sha256.Sum256(raw) != compressed {
++		return nil, errRepMismatch
++	}
++	lim := repZSDefaultLimits()
++	lim.MaxFrameDecoded, lim.MaxTotalDecoded, lim.MaxIRBytes = most, most, most
++	var out bytes.Buffer
++	x, err := repZSParse(&zstdProjectionReader{ctx: ctx, input: bytes.NewReader(raw)}, &out, nil, repZSOptions{repZSLimits: lim})
++	if err != nil {
++		return nil, err
++	}
++	if err = ctx.Err(); err != nil {
++		return nil, err
++	}
++	if x.Stats.TotalBytes != int64(len(raw)) || x.Stats.PlainBytes != int64(out.Len()) || sha256.Sum256(out.Bytes()) != diff {
++		return nil, errRepMismatch
++	}
++	return &ociFile{path: f.path, how: ociInline, size: int64(out.Len()), data: out.Bytes()}, nil
++}
++
+ // ociLookup follows symbolic links within the image.
+ func ociLookup(files map[string]*ociNode, name string) (string, *ociNode, error) {
+ 	todo, at := strings.Split(strings.Trim(path.Clean("/"+name), "/"), "/"), ""

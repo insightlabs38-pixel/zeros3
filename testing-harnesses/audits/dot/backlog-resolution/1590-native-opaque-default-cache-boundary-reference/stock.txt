@@ -1,0 +1,11 @@
+=== RUN   TestBacklogZipOpaqueRange1590
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=cold rep=0 logical=4096 component_chunks=1058 component_stored=72202589 component_logical=72185661 body_calls=0 body_bytes=0 allocated=576153872 wall_ns=175601217
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=cold rep=1 logical=4096 component_chunks=1058 component_stored=72202589 component_logical=72185661 body_calls=0 body_bytes=0 allocated=576152296 wall_ns=174505962
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=cold rep=2 logical=4096 component_chunks=1058 component_stored=72202589 component_logical=72185661 body_calls=0 body_bytes=0 allocated=576152296 wall_ns=234584499
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=cold rep=3 logical=4096 component_chunks=1058 component_stored=72202589 component_logical=72185661 body_calls=0 body_bytes=0 allocated=576152296 wall_ns=142070608
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=warm rep=0 logical=4096 component_chunks=1058 component_stored=72202589 component_logical=72185661 body_calls=0 body_bytes=0 allocated=576152800 wall_ns=142203509
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=warm rep=1 logical=4096 component_chunks=1057 component_stored=72164467 component_logical=72147555 body_calls=0 body_bytes=0 allocated=575756720 wall_ns=269806898
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=warm rep=2 logical=4096 component_chunks=1057 component_stored=72164467 component_logical=72147555 body_calls=0 body_bytes=0 allocated=575756720 wall_ns=153881705
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=stock name=llvm-17-19-bzip2.zip cycle=warm rep=3 logical=4096 component_chunks=1057 component_stored=72164467 component_logical=72147555 body_calls=0 body_bytes=0 allocated=575756720 wall_ns=147848839
+--- PASS: TestBacklogZipOpaqueRange1590 (5.41s)
+PASS

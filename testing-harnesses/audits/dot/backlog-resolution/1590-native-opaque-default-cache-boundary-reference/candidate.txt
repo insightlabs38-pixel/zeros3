@@ -1,0 +1,11 @@
+=== RUN   TestBacklogZipOpaqueRange1590
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=cold rep=0 logical=4096 component_chunks=2 component_stored=0 component_logical=11721 body_calls=1 body_bytes=4096 allocated=867408 wall_ns=6650263
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=cold rep=1 logical=4096 component_chunks=2 component_stored=0 component_logical=11721 body_calls=1 body_bytes=4096 allocated=595912 wall_ns=914271
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=cold rep=2 logical=4096 component_chunks=2 component_stored=0 component_logical=11721 body_calls=1 body_bytes=4096 allocated=866248 wall_ns=1175355
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=cold rep=3 logical=4096 component_chunks=2 component_stored=0 component_logical=11721 body_calls=1 body_bytes=4096 allocated=866496 wall_ns=1331572
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=warm rep=0 logical=4096 component_chunks=2 component_stored=0 component_logical=11721 body_calls=1 body_bytes=4096 allocated=597008 wall_ns=1044278
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=warm rep=1 logical=4096 component_chunks=0 component_stored=0 component_logical=0 body_calls=1 body_bytes=4096 allocated=335040 wall_ns=359683
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=warm rep=2 logical=4096 component_chunks=0 component_stored=0 component_logical=0 body_calls=1 body_bytes=4096 allocated=335040 wall_ns=586206
+    zeros3_backlog_zip_opaque_range1590_test.go:148: zip1590 arm=candidate name=llvm-17-19-bzip2.zip cycle=warm rep=3 logical=4096 component_chunks=0 component_stored=0 component_logical=0 body_calls=1 body_bytes=4096 allocated=64952 wall_ns=308536
+--- PASS: TestBacklogZipOpaqueRange1590 (4.74s)
+PASS

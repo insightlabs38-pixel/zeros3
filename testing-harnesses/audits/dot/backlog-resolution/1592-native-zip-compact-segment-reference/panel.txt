@@ -1,0 +1,75 @@
+=== RUN   TestBacklogZipCompact1592
+    zeros3_backlog_zip_adaptive1595_test.go:76: zip1595 model label=65534 arm=fixed64 target=64 total_work=131069 rows=2048 directory_alloc=49152 max_rows=64 max_work=64 byte_weighted_mean=45.75 byte_weighted_p95=61
+    zeros3_backlog_zip_adaptive1595_test.go:76: zip1595 model label=65534 arm=adaptive target=64 total_work=131069 rows=2048 directory_alloc=49152 max_rows=64 max_work=64 byte_weighted_mean=45.75 byte_weighted_p95=61
+    zeros3_backlog_zip_compact1592_test.go:196: zip1592 sparse label=65534 restarts=2048 index_bytes=49152 exact_table_backing=9396224
+    zeros3_backlog_zip_compact1592_test.go:207: zip1592 label=65534 segments=131069 raw=65535 deflate=0 stock_structure=17825384 packed_structure=6815600 shared_payload_backing_unchanged=true
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=0 stock_derived_admitted=false component_chunks=42 component_stored=7604172 alloc=77564624 ns=35589999
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=1 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77565328 ns=37877246
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=2 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77565048 ns=51291989
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=3 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77236784 ns=49501930
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=4 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77565464 ns=62186021
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=5 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77236784 ns=61574836
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=6 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77236784 ns=34552734
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=stock i=7 stock_derived_admitted=false component_chunks=41 component_stored=7602630 alloc=77565648 ns=34582749
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=0 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=12856 ns=312743
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=1 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=283616 ns=797034
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=2 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=13288 ns=390660
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=3 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4192 ns=9044
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=4 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=283624 ns=265822
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=5 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4192 ns=9264
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=6 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4192 ns=7522
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=compact i=7 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=283632 ns=298251
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=0 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=322728 ns=350079
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=1 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323152 ns=302667
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=2 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=52824 ns=263628
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=3 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=11608
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=4 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323160 ns=280404
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=5 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=10676
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=6 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=11107
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=sparse i=7 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323168 ns=307795
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=0 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=52392 ns=563411
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=1 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=52816 ns=255055
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=2 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323160 ns=504522
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=3 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=8603
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=4 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323160 ns=427075
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=5 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=9334
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=6 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=4336 ns=9234
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=65534 arm=adaptive i=7 stock_derived_admitted=false component_chunks=0 component_stored=0 alloc=323168 ns=311030
+    zeros3_backlog_zip_adaptive1595_test.go:76: zip1595 model label=deflate-heavy arm=fixed64 target=2134 total_work=2134 rows=1 directory_alloc=24 max_rows=9 max_work=2134 byte_weighted_mean=1514.12 byte_weighted_p95=2133
+    zeros3_backlog_zip_adaptive1595_test.go:76: zip1595 model label=deflate-heavy arm=adaptive target=2134 total_work=2134 rows=1 directory_alloc=24 max_rows=9 max_work=2134 byte_weighted_mean=1514.12 byte_weighted_p95=2133
+    zeros3_backlog_zip_compact1592_test.go:196: zip1592 sparse label=deflate-heavy restarts=1 index_bytes=24 exact_table_backing=106496
+    zeros3_backlog_zip_compact1592_test.go:207: zip1592 label=deflate-heavy segments=9 raw=5 deflate=4 stock_structure=61200 packed_structure=60744 shared_payload_backing_unchanged=true
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=0 stock_derived_admitted=true component_chunks=4 component_stored=103025 alloc=3499912 ns=10597696
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=1 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=4500688 ns=10038491
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=2 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1347032 ns=4494208
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=3 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=7425112 ns=21691062
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=4 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1879752 ns=5660269
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=5 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3610328 ns=10987466
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=6 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3062440 ns=5137038
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=stock i=7 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2590728 ns=2472173
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=0 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1387992 ns=4827932
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=1 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3509496 ns=7608622
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=2 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1346952 ns=4487699
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=3 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=9240920 ns=21271899
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=4 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1879656 ns=6017379
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=5 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3610248 ns=10630096
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=6 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1088072 ns=5625126
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=compact i=7 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2590632 ns=2516361
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=0 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2709736 ns=4730536
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=1 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2237064 ns=7390472
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=2 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2668696 ns=4190359
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=3 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=9293768 ns=19001700
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=4 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3228664 ns=4363110
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=5 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=2352792 ns=9730387
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=6 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1141336 ns=4755933
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=sparse i=7 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1318616 ns=2367465
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=0 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1399016 ns=4044769
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=1 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3547784 ns=6348840
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=2 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1357976 ns=3563582
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=3 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=9293768 ns=21051767
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=4 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1917944 ns=4651175
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=5 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=3663512 ns=11305816
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=6 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1141336 ns=5334907
+    zeros3_backlog_zip_compact1592_test.go:250: zip1592 selected label=deflate-heavy arm=adaptive i=7 stock_derived_admitted=true component_chunks=0 component_stored=0 alloc=1318200 ns=2896876
+--- PASS: TestBacklogZipCompact1592 (15.65s)
+PASS
