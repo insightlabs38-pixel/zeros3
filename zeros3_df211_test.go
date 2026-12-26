@@ -172,7 +172,7 @@ func df211Export(t *testing.T, s *Store, series string, gen, since uint64, full 
 	st := must2(s.ExportChanges(series, gen, since, full, []uint8{archGzip, archLZMA}[gen%2], 2, &b, nil))
 	name := filepath.Join(t.TempDir(), "changes.tar")
 	mustOK(t, os.WriteFile(name, b.Bytes(), 0o600))
-	if x := must2(inspectChanges(name)); x.ID != st.ID || x.Chunks != st.Chunks || x.Content != st.Content || x.Metadata != st.Metadata || x.FileBytes != st.FileBytes || x.FileBytes != int64(b.Len()) {
+	if x := must2(inspectChanges(name, true)); x.ID != st.ID || x.Chunks != st.Chunks || x.Content != st.Content || x.Metadata != st.Metadata || x.FileBytes != st.FileBytes || x.FileBytes != int64(b.Len()) {
 		t.Fatalf("written %+v, read %+v", st, x)
 	}
 	return name, st
@@ -503,7 +503,7 @@ func TestDF211Refused(t *testing.T) {
 			b[rng.IntN(len(b))] ^= byte(1 + rng.IntN(255))
 		}
 		mustOK(t, os.WriteFile(bad, b, 0o600))
-		_, ierr := inspectChanges(bad)
+		_, ierr := inspectChanges(bad, true)
 		_, err := df211Import(other, bad)
 		if have, herr := other.CaptureAt(w.Series, 0, true); err == nil {
 			if herr != nil || len(have.Missing) > 0 {

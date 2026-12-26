@@ -234517,8 +234517,28 @@ func importChanges(cfg rootTransferConfig, name string) (out ChangesImported, er
 		for i := range int(a.hdr.Records) {
 			cfg.order[[32]byte(a.rec(i))] = i
 		}
+		// Everything that is not there first, in the file's order and from all members at once; the roots then find it.
+		var all []syncChunkDescriptor
+		for i := range int(a.hdr.Records) {
+			if k := a.rec(i)[36]; (k == archChunk || k == archNode) && int64(a.recLen(i)) <= maxSyncChunkBytes {
+				all = append(all, syncChunkDescriptor{hex.EncodeToString(a.rec(i)[:32]), int64(a.recLen(i))})
+			}
+		}
+		miss, err := negotiateSyncMissing(cfg.Dest, *cfg.Dest.found, all)
+		if err != nil {
+			return out, fmt.Errorf("destination: %w", err)
+		}
+		all = slices.DeleteFunc(all, func(c syncChunkDescriptor) bool { return !miss[c.SHA256] })
+		var sent RootTransferResult
+		if len(all) > 0 {
+			if err := cfg.relay(*cfg.Source.found, *cfg.Dest.found, all, &sent); err != nil {
+				return out, err
+			}
+		}
 		cfg.ID, cfg.Generation = rec.Series, rec.Generation
-		if out.CaptureSent, err = sendCapture(cfg); err != nil {
+		out.CaptureSent, err = sendCapture(cfg)
+		out.Chunks, out.Bytes, out.Wire = out.Chunks+sent.Chunks, out.Bytes+sent.Bytes, out.Wire+sent.Wire
+		if err != nil {
 			return out, err
 		}
 	} else {
@@ -234618,8 +234638,8 @@ func (s *Store) exportChanges(q url.Values, w io.Writer, release func()) error {
 	return err
 }
 
-// inspectChanges reads a file of changes, every member against the index and every record against its digest.
-func inspectChanges(name string) (st ChangesStats, err error) {
+// inspectChanges describes a file of changes. With check it reads every member against the index and every record against its digest.
+func inspectChanges(name string, check bool) (st ChangesStats, err error) {
 	s, doc, err := openChanges(name)
 	if err != nil {
 		return st, err
@@ -234629,6 +234649,9 @@ func inspectChanges(name string) (st ChangesStats, err error) {
 	for i := range a.blocks {
 		if a.blocks[i].codec == archLZRCBase {
 			st.Based++ // the store that has the base can check them
+			continue
+		}
+		if !check {
 			continue
 		}
 		data, offs, err := a.decode(i)
@@ -234642,6 +234665,9 @@ func inspectChanges(name string) (st ChangesStats, err error) {
 		}
 	}
 	for i := range a.rows {
+		if !check {
+			break
+		}
 		if _, err := a.member(&a.rows[i]); err != nil {
 			return st, err
 		}
@@ -234672,7 +234698,7 @@ A copy of an application's captured state (zeros3 capture) to work in: trees, vo
   export -out FILE [-since N | -full] [-compression lzma|gzip|off] W[@N]
                                  what W has and its application had not when it was forked, as one file (without @N it is saved first)
   inspect FILE                   what a file changes and what it needs; every byte is checked against the index
-  import [-wire-link-mbit N] FILE   into a store that has what the file needs; W continues there. What arrives is stored compressed,
+  import [-wire-link-mbit N] FILE   into a store that has what the file needs (or a new one, if it needs nothing); W continues there. What arrives is stored compressed,
                                  but with N=0 as it is, which is faster and larger until the next repack
   apply [-plan] [-take M=ours|theirs]... [-expect-generation N] W[@N]   into the application it came from, all at once
   update [-plan] [-take M=ours|theirs]... W   bring what changed in the application since into W
@@ -234713,6 +234739,28 @@ func captureSaved(cfg syncClientConfig, series, declared string) (*CaptureResult
 	return r, captureCall(cfg, http.MethodPost, url.Values{}, CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Declared: declared}, r)
 }
 
+// newStoreFor makes a store for a file of changes that needs nothing.
+func newStoreFor(dir, file string) error {
+	from, doc, err := openChanges(file)
+	if err != nil {
+		return err
+	}
+	closeBundles(from)
+	if len(doc.Needs) > 0 {
+		return fmt.Errorf("%w: there is no store in %s, and the file needs one that has %s", errWorkspaceBase, dir, doc.Base)
+	}
+	lock, err := acquireStoreLock(dir, true)
+	if err != nil {
+		return err
+	}
+	defer lock.release()
+	s, err := OpenStore(dir)
+	if err != nil {
+		return err
+	}
+	return errors.Join(s.selectImportFormat(), s.Close())
+}
+
 func runWorkspace(args []string) {
 	usage := func() { fmt.Fprintln(os.Stderr, workspaceUsage); os.Exit(2) }
 	if len(args) == 0 {
@@ -234738,7 +234786,7 @@ func runWorkspace(args []string) {
 			if f.NArg() != 1 {
 				usage()
 			}
-			return inspectChanges(f.Arg(0))
+			return inspectChanges(f.Arg(0), true)
 		}
 		if archiveSources(*dir != "", remote) != 1 {
 			return nil, errors.New("give one of -store and -endpoint (see zeros3 workspace)")
@@ -234748,6 +234796,11 @@ func runWorkspace(args []string) {
 		}
 		if *limit < 0 || *limit > captureMaxListed {
 			return nil, fmt.Errorf("-limit: 0 to %d", captureMaxListed)
+		}
+		if _, serr := os.Lstat(filepath.Join(*dir, "FORMAT.json")); cmd == "import" && f.NArg() == 1 && !remote && os.IsNotExist(serr) {
+			if err := newStoreFor(*dir, f.Arg(0)); err != nil {
+				return nil, err
+			}
 		}
 		if !remote { // the same requests, answered here
 			s, done, err := captureOpen(*dir, nil, true)
@@ -234833,8 +234886,7 @@ func runWorkspace(args []string) {
 			if _, err := fetchArchiveAs(cfg, q, *out); err != nil {
 				return nil, err
 			}
-			st, err := inspectChanges(*out)
-			return st, err
+			return inspectChanges(*out, false) // it was checked as it arrived
 		case "apply", "update":
 			req := CaptureRequest{Series: of, Apply: &CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan}}
 			if cmd == "update" {

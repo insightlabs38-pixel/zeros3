@@ -984,6 +984,13 @@ decided; a transaction over objects and roots (section 16zx) is the only place w
 history only grows: generation numbers, inode numbers and version IDs are never given out twice, and a restored state shares every node with the old one. Retention counts generations but asks which of them captures name,
 under a count of publications that makes the question and the removal one step. All of this is a decision of one server's journal. Across servers there is no common moment: a capture arrives with its record last, and that is all a reader there may rely on.
 
+### Workspaces
+
+A workspace (section 16zj3, DF211) shares what cannot change and nothing that can. Its members are forks with identities of their own, so every writer, reservation, retention rule and collection sees ordinary roots, and the series' record holds the
+lineage. Three things are derived from that lineage: what a file of changes may leave out, what a receiver must prove to have, and the common state of a three-way comparison. The file is an archive's container opened as a store that has only
+some of its chunks; it plays the source of an ordinary transfer, so completeness is decided by the receiver's walk from each root, never by what the file claims. Applying is a transaction from section 16zx whose content is `from`
+generations of the workspace and one new snapshot per object member. Common states are pairs of generations, one per series; the newest pair is the base only if it is newer than all others on both sides.
+
 ### Views
 
 A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the

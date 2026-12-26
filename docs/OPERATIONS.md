@@ -2186,6 +2186,38 @@ zeros3 capture revert -endpoint "$URL" $SERIES@1                               #
 - **`keep`** gives the members of one capture a second record in a series of its own, without a copy. `prune` never removes what two
   captures name. `capture delete SERIES` removes a series with what was made for it and nobody else names.
 
+### Workspaces: work on a copy, here or elsewhere, and bring it back
+
+A *workspace* is a fork of a captured application as a whole: trees and volumes of its own, and a bucket `work-ID` with the objects of member `NAME` below `NAME/`. Nothing is copied, and nothing that can change is shared.
+
+```bash
+W=$(zeros3 workspace create -endpoint "$URL" -name fix $SERIES | jq -r .series)     # of the state now; or SERIES@N, or -member conf for a part
+zeros3 workspace show -endpoint "$URL" $W                                           # "at": where each member is; change them with any command or client
+zeros3 workspace diff -endpoint "$URL" $W                                           # what is different from what it was made from
+zeros3 workspace export -endpoint "$URL" -out fix.tar $W                            # that, as one file
+zeros3 workspace import -store /srv/laptop fix.tar                                  # into another store that has the capture it was made from
+zeros3 workspace export -store /srv/laptop -since 2 -out more.tar $W                # and back, only what came after capture 2
+zeros3 workspace import -endpoint "$URL" more.tar
+zeros3 workspace apply -endpoint "$URL" -plan $W                                    # what would happen to the application, which went on meanwhile
+zeros3 workspace apply -endpoint "$URL" $W                                          # all members at one moment, or nothing
+zeros3 workspace delete -endpoint "$URL" $W
+```
+
+- **The file** has the chunks, map nodes, manifests and roots that the base lacks, coded against what the base has in the same places (`-compression lzma`, the default). It names its base by commitment, and
+  cannot be read without a store that has it: a receiver gets the base first, by `capture send`, `capture archive` or an earlier file. `-full` leaves nothing out and needs nothing. `inspect` checks a file without a store,
+  except for what is in blocks that are coded against the base; `archive protect` and `archive repair` work on it.
+- **An import** gives the same IDs, generations and commitments, checked by the receiving store from its own content before anything is published. Refused, before anything is sent: a base that is missing, one with another
+  content under the same name, and a copy of the workspace that was changed there since. One workspace is one line of work. For two people, fork twice.
+- **`apply`** compares with the newest state that both sides have had: the fork, or what was applied or updated last. What only the workspace changed is taken, what only the application changed stays, object by object. Both
+  changed the same key, or the same tree or volume: that is a conflict. Then nothing changes, all are listed, and the command exits with 3. `-take docs=theirs` (the workspace's) or `docs=ours` decides those of a member; of a tree or
+  volume it takes the whole.
+- Volumes are never merged: the store does not know what a file system on them needs to be consistent.
+- The state that is left is captured first if it is not, so `capture revert` to `before` undoes an application. After that the workspace can be applied again.
+- **`update`** is the other direction: what happened in the application comes into the workspace, with the same rules. If both sides take older states of each other crosswise, there is no newest common state, and both are refused.
+- **Refused** as for `capture revert`: members in use that would change, buckets with S3 versioning, more than 31 trees and volumes, a client that changes the application all the time (after three tries).
+- Object names stay as they are, whatever they look like: `a`, `a/` and `a//b` are three keys. They become file names only with `capture restore`, which refuses those that cannot be files.
+- A workspace lives until `delete`. Its captures keep what they name; `capture prune` works on them. Not served below an owner's address.
+
 ## Pools: several stores, one record of where things are
 
 If you run more than one server, a pool keeps verified copies of chosen roots on several of them, and knows which:
