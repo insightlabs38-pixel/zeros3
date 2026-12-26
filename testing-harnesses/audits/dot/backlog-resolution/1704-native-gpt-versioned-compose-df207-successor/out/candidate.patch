@@ -1,0 +1,278 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85,6 +85,7 @@
+ 	"text/tabwriter"
+ 	"time"
+ 	"unicode"
++	"unicode/utf16"
+ 	"unicode/utf8"
+ 	"uuid"
+ )
+@@ -157358,7 +157359,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "8c6b4a3276eb46a65b4fdd8e45e357c5d6d01b336249d7598391461bad7c6d58"
+ 
+ // END rgProducerSource
+ 
+@@ -224405,8 +224406,247 @@
+ 	return out, nil
+ }
+ 
++type imageGPTPartition struct {
++	Start        int64          `json:"start"` // byte offset on the disk
++	Length       int64          `json:"length"`
++	Type         string         `json:"type_guid"`
++	GUID         string         `json:"partition_guid,omitempty"`
++	Name         string         `json:"name,omitempty"`
++	Attributes   string         `json:"attributes_hex,omitempty"`
++	Source       *ComposeSource `json:"source,omitempty"` // nil: reserved zero-filled partition
++	SourceOffset int64          `json:"source_offset,omitempty"`
++}
++type imageGPTPlan struct {
++	Version    int                 `json:"version"`
++	Volume     string              `json:"volume,omitempty"`
++	Expect     uint64              `json:"expect,omitempty"`
++	Size       int64               `json:"size"`
++	Sector     int64               `json:"sector_bytes"`
++	DiskGUID   string              `json:"disk_guid,omitempty"`
++	Partitions []imageGPTPartition `json:"partitions"` // ascending disjoint byte intervals
++	SHA256     string              `json:"sha256,omitempty"`
++}
++type imageGPTResult struct {
++	Layout imageGPTPlan `json:"layout"`
++	ComposeResult
++}
++
++func imageGPTGUID(id string) ([16]byte, error) {
++	var out [16]byte
++	id = strings.ToLower(id)
++	if !validSnapshotID(id) {
++		return out, errors.New("image gpt: invalid GUID")
++	}
++	b, err := hex.DecodeString(strings.ReplaceAll(id, "-", ""))
++	if err != nil {
++		return out, err
++	}
++	copy(out[:], b)
++	if out == ([16]byte{}) {
++		return out, errors.New("image gpt: zero GUID")
++	}
++	out[0], out[3] = out[3], out[0]
++	out[1], out[2] = out[2], out[1]
++	out[4], out[5] = out[5], out[4]
++	out[6], out[7] = out[7], out[6]
++	return out, nil
++}
++
++func imageGPTMake(plan imageGPTPlan) (imageGPTPlan, ComposeRequest, error) {
++	bad := func(m string) (imageGPTPlan, ComposeRequest, error) {
++		return plan, ComposeRequest{}, fmt.Errorf("image gpt: %s", m)
++	}
++	if plan.Version != 1 || plan.Sector != 512 && plan.Sector != 4096 || plan.Size <= 0 || plan.Size > volMaxSize || plan.Size%plan.Sector != 0 || len(plan.Partitions) > composeMaxSources {
++		return bad("invalid layout geometry")
++	}
++	if plan.SHA256 != "" {
++		if _, err := decodeHexSHA256(plan.SHA256); err != nil {
++			return bad("invalid expected digest")
++		}
++	}
++	if (plan.Volume == "") != (plan.Expect == 0) || (plan.Volume != "" && (!validSnapshotUUID(plan.Volume) || plan.DiskGUID == "")) {
++		return bad("update requires existing volume, expected generation and explicit disk GUID")
++	}
++	plan.Partitions = slices.Clone(plan.Partitions)
++	if plan.DiskGUID == "" {
++		plan.DiskGUID = newUUIDv7()
++	}
++	plan.DiskGUID = strings.ToLower(plan.DiskGUID)
++	disk, err := imageGPTGUID(plan.DiskGUID)
++	if err != nil {
++		return plan, ComposeRequest{}, err
++	}
++	// UEFI permits larger entry arrays. Reserve 128 entries or enough
++	// 128-entry groups to cover the supplied actual partitions.
++	count := max(128, (len(plan.Partitions)+127)/128*128)
++	if int64(count)*128*2+plan.Sector*3 > composeMaxBody {
++		return bad("partition table exceeds compose request budget")
++	}
++	es := int64(count) * 128 / plan.Sector
++	total := plan.Size / plan.Sector
++	if total < 2*es+4 {
++		return bad("disk too small for both GPT tables")
++	}
++	first, last := 2+es, total-es-2
++	entries := make([]byte, count*128)
++	seen := map[[16]byte]bool{disk: true}
++	req := ComposeRequest{Version: 3, Into: &ComposeInto{Volume: composeNew}, Size: &plan.Size, SHA256: plan.SHA256}
++	if plan.Volume != "" {
++		req.Into.Volume, req.Into.Expect = plan.Volume, plan.Expect
++	}
++	var end int64
++	for i := range plan.Partitions {
++		p := &plan.Partitions[i]
++		if p.Start < first*plan.Sector || p.Start%plan.Sector != 0 || p.Length <= 0 || p.Length%plan.Sector != 0 ||
++			p.Start > plan.Size || p.Length > plan.Size-p.Start || p.Start+p.Length > (last+1)*plan.Sector || p.Start < end || p.SourceOffset < 0 || p.Source == nil && p.SourceOffset != 0 {
++			return bad(fmt.Sprintf("invalid or overlapping partition %d", i+1))
++		}
++		p.Type = strings.ToLower(p.Type)
++		typ, err := imageGPTGUID(p.Type)
++		if err != nil {
++			return plan, ComposeRequest{}, err
++		}
++		if p.GUID == "" {
++			p.GUID = newUUIDv7()
++		}
++		p.GUID = strings.ToLower(p.GUID)
++		id, err := imageGPTGUID(p.GUID)
++		if err != nil {
++			return plan, ComposeRequest{}, err
++		}
++		if seen[id] {
++			return bad("duplicate partition GUID")
++		}
++		seen[id] = true
++		name := utf16.Encode([]rune(p.Name))
++		if !utf8.ValidString(p.Name) || len(name) > 35 || strings.ContainsRune(p.Name, 0) {
++			return bad("partition name exceeds the null-terminated GPT field")
++		}
++		e := entries[i*128 : (i+1)*128]
++		copy(e[:16], typ[:])
++		copy(e[16:32], id[:])
++		binary.LittleEndian.PutUint64(e[32:], uint64(p.Start/plan.Sector))
++		binary.LittleEndian.PutUint64(e[40:], uint64((p.Start+p.Length)/plan.Sector-1))
++		if p.Attributes != "" {
++			if len(p.Attributes) != 18 || !strings.HasPrefix(p.Attributes, "0x") {
++				return bad("attributes_hex must be a 64-bit hexadecimal value")
++			}
++			attrs, err := strconv.ParseUint(p.Attributes[2:], 16, 64)
++			if err != nil {
++				return bad("invalid attributes_hex")
++			}
++			p.Attributes = fmt.Sprintf("0x%016x", attrs)
++			binary.LittleEndian.PutUint64(e[48:], attrs)
++		}
++		for j, c := range name {
++			binary.LittleEndian.PutUint16(e[56+j*2:], c)
++		}
++		end = p.Start + p.Length
++	}
++	header := func(self, other, array int64) []byte {
++		b := make([]byte, plan.Sector)
++		copy(b, "EFI PART")
++		binary.LittleEndian.PutUint32(b[8:], 0x10000)
++		binary.LittleEndian.PutUint32(b[12:], 92)
++		binary.LittleEndian.PutUint64(b[24:], uint64(self))
++		binary.LittleEndian.PutUint64(b[32:], uint64(other))
++		binary.LittleEndian.PutUint64(b[40:], uint64(first))
++		binary.LittleEndian.PutUint64(b[48:], uint64(last))
++		copy(b[56:72], disk[:])
++		binary.LittleEndian.PutUint64(b[72:], uint64(array))
++		binary.LittleEndian.PutUint32(b[80:], uint32(count))
++		binary.LittleEndian.PutUint32(b[84:], 128)
++		binary.LittleEndian.PutUint32(b[88:], crc32.ChecksumIEEE(entries))
++		binary.LittleEndian.PutUint32(b[16:], crc32.ChecksumIEEE(b[:92]))
++		return b
++	}
++	mbr := make([]byte, plan.Sector)
++	mbr[447], mbr[448], mbr[449] = 0, 2, 0
++	mbr[450] = 0xee
++	mbr[451], mbr[452], mbr[453] = 0xff, 0xff, 0xff
++	binary.LittleEndian.PutUint32(mbr[454:], 1)
++	binary.LittleEndian.PutUint32(mbr[458:], uint32(min(total-1, int64(0xffffffff))))
++	mbr[510], mbr[511] = 0x55, 0xaa
++	head := append(mbr, header(1, total-1, 2)...)
++	head = append(head, entries...)
++	tail := append(bytes.Clone(entries), header(total-1, 1, total-es-1)...)
++	req.Ranges = append(req.Ranges, ComposeRange{Data: head})
++	pos := int64(len(head))
++	gap := func(n int64) {
++		if n > 0 {
++			req.Ranges = append(req.Ranges, ComposeRange{Zeros: n})
++		}
++	}
++	for _, p := range plan.Partitions {
++		gap(p.Start - pos)
++		if p.Source == nil {
++			gap(p.Length)
++		} else {
++			i, n := len(req.Sources), p.Length
++			req.Sources = append(req.Sources, *p.Source)
++			req.Ranges = append(req.Ranges, ComposeRange{Source: &i, Offset: p.SourceOffset, Length: &n})
++		}
++		pos = p.Start + p.Length
++	}
++	gap(plan.Size - int64(len(tail)) - pos)
++	req.Ranges = append(req.Ranges, ComposeRange{Data: tail})
++	return plan, req, nil
++}
++
++func (s *Store) ImageComposeGPT(ctx context.Context, plan imageGPTPlan) (imageGPTResult, error) {
++	layout, req, err := imageGPTMake(plan)
++	if err != nil {
++		return imageGPTResult{}, err
++	}
++	if layout.Volume != "" {
++		old, err := s.VolumeRootAt(layout.Volume, layout.Expect)
++		if err != nil {
++			return imageGPTResult{}, err
++		}
++		if old.Size != layout.Size {
++			return imageGPTResult{}, errors.New("image gpt: existing-volume update must preserve logical disk size")
++		}
++	}
++	res, err := s.Compose(ctx, req)
++	if err != nil {
++		return imageGPTResult{}, err
++	}
++	return imageGPTResult{Layout: layout, ComposeResult: res}, nil
++}
++
++func runImageGPT(args []string) {
++	f := flag.NewFlagSet("image gpt", flag.ExitOnError)
++	root := f.String("store", "./zeros3-data", "offline store directory")
++	f.Parse(args)
++	if f.NArg() != 1 {
++		log.Fatal("zeros3: image gpt -store DIR PLAN.json")
++	}
++	raw, err := readBoundedFile(f.Arg(0), composeMaxBody)
++	volFail(err)
++	if len(raw) > composeMaxBody {
++		volFail(errors.New("image gpt: layout plan too large"))
++	}
++	var plan imageGPTPlan
++	dec := json.NewDecoder(bytes.NewReader(raw))
++	dec.DisallowUnknownFields()
++	volFail(dec.Decode(&plan))
++	var extra any
++	if err = dec.Decode(&extra); err != io.EOF {
++		volFail(errors.New("image gpt: expected a single JSON document"))
++	}
++	lock, err := acquireStoreLock(*root, true)
++	volFail(err)
++	defer lock.release()
++	s, err := OpenStore(*root)
++	volFail(err)
++	res, err := s.ImageComposeGPT(context.Background(), plan)
++	volFail(errors.Join(err, s.Close()))
++	volPrint(res)
++}
++
+ const imgUsage = `usage: zeros3 image COMMAND [flags] ARGS
+ Disk images (qcow2, raw) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
++  gpt -store DIR PLAN.json                             compose a GPT volume (optional existing volume + expect)
+   states [-chain] FILE                                what a capture would take: snapshots by time, then the active state
+   capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2]
+           [-consistency [SNAPSHOT=]LEVEL]... [-declared-by WHO] FILE
+@@ -224426,6 +224666,10 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
++	if cmd == "gpt" {
++		runImageGPT(args[1:])
++		return
++	}
+ 	f := flag.NewFlagSet("image "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), imgUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")

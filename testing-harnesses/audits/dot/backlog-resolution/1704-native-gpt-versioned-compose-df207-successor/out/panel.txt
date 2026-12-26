@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeGPTCommand1678
+    regression_test.go:205: gpt1678 sector=512 total=25165824 metadata=34304 reused=9355264 copied=81920 elapsed_ms=34.100 SHA=233d6913f360684cbba7cfab1e280686c2c7204ff88ad3feea7d1c4cd8051c50
+    regression_test.go:205: gpt1678 sector=4096 total=25165824 metadata=45056 reused=9355264 copied=81920 elapsed_ms=30.411 SHA=f4e0d1a687c0ee9b05fbd968213d004745dd0f6b3745992f9cbd961f6561e6c2
+    regression_test.go:272: gpt1678 independent sector=512 complete SHA and both CRCs, table copies, exact 2 partition bodies/names PASS
+    regression_test.go:280: gpt1678 sfdisk /tmp/zeros3-independent.hktcM5/run/TestBacklogNativeGPTCommand16783874288800/001/image-512.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 28605 free sectors is available in 3 segments (the largest is 10 MiB).
+    regression_test.go:272: gpt1678 independent sector=4096 complete SHA and both CRCs, table copies, exact 2 partition bodies/names PASS
+    regression_test.go:280: gpt1678 sfdisk /tmp/zeros3-independent.hktcM5/run/TestBacklogNativeGPTCommand16783874288800/001/image-4096.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 3573 free sectors is available in 3 segments (the largest is 10 MiB).
+--- PASS: TestBacklogNativeGPTCommand1678 (0.39s)
+=== RUN   TestBacklogNativeGPTGeometry1678
+--- PASS: TestBacklogNativeGPTGeometry1678 (0.00s)
+=== RUN   TestBacklogNativeGPTGeneration1704
+    regression_test.go:443: gpt1704 changed_ranges=6 changed_bytes=4313088 native_generation_ms=19.805 reused=6008832 copied=282624
+    regression_test.go:480: gpt1704 sfdisk /tmp/zeros3-independent.hktcM5/run/TestBacklogNativeGPTGeneration17042863474280/001/old.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 36797 free sectors is available in 3 segments (the largest is 10 MiB).
+    regression_test.go:480: gpt1704 sfdisk /tmp/zeros3-independent.hktcM5/run/TestBacklogNativeGPTGeneration17042863474280/001/new.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 36797 free sectors is available in 3 segments (the largest is 11 MiB).
+    regression_test.go:503: gpt1704 qcow_host=2752512 result=map[generation:2 out:/tmp/zeros3-independent.hktcM5/run/TestBacklogNativeGPTGeneration17042863474280/001/next-over-old.qcow2 size:25165824 volume:01a2b213-8b08-73c2-aced-4230335a069e written:2424832]
+--- PASS: TestBacklogNativeGPTGeneration1704 (0.24s)
+PASS
