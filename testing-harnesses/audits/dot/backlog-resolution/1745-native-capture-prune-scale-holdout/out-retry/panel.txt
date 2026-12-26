@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeCapturePruneScale1745
+    regression_test.go:111: prune1745 captures=64 safe=false removed=56 snapshots=112 elapsed_ns=4021234 alloc=654216 raw_files_before=764492 raw_files_after=701726
+    regression_test.go:111: prune1745 captures=64 safe=true removed=56 snapshots=112 elapsed_ns=10151215 alloc=2451536 raw_files_before=764262 raw_files_after=701492
+    regression_test.go:111: prune1745 captures=128 safe=false removed=120 snapshots=240 elapsed_ns=7208569 alloc=1309464 raw_files_before=1524072 raw_files_after=1389576
+    regression_test.go:111: prune1745 captures=128 safe=true removed=120 snapshots=240 elapsed_ns=23941315 alloc=5146128 raw_files_before=1523942 raw_files_after=1389456
+--- PASS: TestBacklogNativeCapturePruneScale1745 (0.30s)
+PASS
