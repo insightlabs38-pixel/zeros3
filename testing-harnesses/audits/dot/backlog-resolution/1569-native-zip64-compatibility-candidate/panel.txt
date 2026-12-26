@@ -1,0 +1,13 @@
+=== RUN   TestBacklogZip64Parser1567
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65534 size=8967070 entries=65534 central=4772872 stock_entries=65534 stock_err=<nil> reference_ns=7033553
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65535 size=8967207 entries=65535 central=4772945 stock_entries=65535 stock_err=<nil> reference_ns=4477252
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65536 size=8967420 entries=65536 central=4773018 stock_entries=65536 stock_err=<nil> reference_ns=4272703
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=classic-comment size=186 entries=1 central=79 stock_entries=1 stock_err=<nil> reference_ns=6870
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=sparse-wide-size-offset size=4294971760 entries=2 central=4294971514 stock_entries=2 stock_err=<nil> reference_ns=191089
+--- PASS: TestBacklogZip64Parser1567 (0.40s)
+=== RUN   TestBacklogNativeZIP641569
+    zeros3_backlog_zip64_native1569_test.go:89: zip641569 count=65534 original=8967070 canonical=1627240 segments=131069 root=f0a2058b8ef11a5c0b1655cabac562db03b307c693a127547bff9d09940a8af4 canonical_sha=7dfdefbe31a7df9206ce65bfa34ce7061ee642491cccbe4cbdfbf272f6ecb588 alloc=345231728 wall_ns=55738418413
+    zeros3_backlog_zip64_native1569_test.go:89: zip641569 count=65535 original=8967207 canonical=1627265 segments=131071 root=9de38071d0535b9445995e6819189707992a5fb43d77ad391b540e7e085d0044 canonical_sha=eb3dfa0dee92aeb6dfa8d88a372a0c51216eda6ee17d26875c026eb2e398779c alloc=343923136 wall_ns=48724428284
+    zeros3_backlog_zip64_native1569_test.go:89: zip641569 count=65536 original=8967420 canonical=1627290 segments=131073 root=50fc984f70e5556108da0aef8dc2523b6abe01b3de6bd56f616175c51d72e45e canonical_sha=7c7ff9123ff5bdc8f8233238b859ebcf8881492b33e5c07a16068ec8a65a85e3 alloc=342395840 wall_ns=51208127305
+--- PASS: TestBacklogNativeZIP641569 (155.99s)
+PASS
