@@ -207396,7 +207396,7 @@ func (s *Store) FileTreeFork(id string, gen uint64) (*FileTreeRoot, error) {
 	}
 	defer rd.Close()
 	defer s.beginOp()()
-	r := rd.root.adopt()
+	r := s.ftSucceed(newUUIDv7(), nil, rd.root)
 	if err := s.ownDerived("tree", id, "tree", r.Tree); err != nil {
 		return nil, err
 	}
@@ -207404,14 +207404,7 @@ func (s *Store) FileTreeFork(id string, gen uint64) (*FileTreeRoot, error) {
 }
 
 // adopt returns the root as generation 1 of a new tree.
-func (r *FileTreeRoot) adopt() *FileTreeRoot {
-	n := *r
-	n.OriginID, n.OriginGen, n.Origin = r.Tree, r.Gen, r.commit
-	n.Tree, n.Gen, n.ParentGen, n.Parent, n.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
-	n.nextIno = ftFresh(r.nextIno)
-	n.learn(nil, r)
-	return &n
-}
+func (r *FileTreeRoot) adopt() *FileTreeRoot { return (*Store)(nil).ftSucceed(newUUIDv7(), nil, r) }
 
 func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error { return s.ftPublishIn(nil, r, commit) }
 
@@ -210152,9 +210145,10 @@ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
 
 // FileTreeSyncOptions controls SyncDir.
 type FileTreeSyncOptions struct {
-	Checksum    bool // read files whose size and time are unchanged too
-	SkipSpecial bool // leave devices, sockets and FIFOs out
-	NoXattrs    bool // do not look at extended attributes: files have those they had
+	Checksum    bool       // read files whose size and time are unchanged too
+	SkipSpecial bool       // leave devices, sockets and FIFOs out
+	NoXattrs    bool       // do not look at extended attributes: files have those they had
+	Track       *treeTrack // follow renames (section 16za2); nil: do not
 }
 
 // FileTreeSyncResult counts what SyncDir did.
@@ -210165,6 +210159,7 @@ type FileTreeSyncResult struct {
 	Attrs     int64    `json:"attributes"`
 	Xattrs    int64    `json:"extended_attributes,omitempty"` // set or removed
 	Removed   int64    `json:"removed"`
+	Moved     int64    `json:"moved,omitempty"` // renamed on the host, with a track file
 	BytesRead int64    `json:"bytes_read"`
 	Skipped   []string `json:"skipped,omitempty"`  // special files, with SkipSpecial
 	Changing  []string `json:"changing,omitempty"` // files that changed while they were read: stored as read
@@ -210211,11 +210206,16 @@ func (t *FileTree) syncFrom(dir, path string, y *ftSync) (FileTreeSyncResult, er
 	if err := t.MkdirAll(path, 0o755); err != nil {
 		return y.res, err
 	}
-	i, err := t.Stat(path)
+	names, err := ftSplit("sync", path)
 	if err != nil {
 		return y.res, err
 	}
-	names, err := ftSplit("sync", path)
+	if k := y.opt.Track; k != nil && len(k.at) > 0 {
+		if err := y.follow(dir, strings.Join(names, "/")); err != nil {
+			return y.res, err
+		}
+	}
+	i, err := t.Stat(path)
 	if err != nil {
 		return y.res, err
 	}
@@ -211372,7 +211372,7 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 	}
 	fireTestHook(hookVolumeBlocksStored)
 	if asNew {
-		r = r.adopt()
+		r = s.ftSucceed(newUUIDv7(), nil, r)
 		res.Root = r
 	}
 	return res, s.ftPublish(r, nil)
@@ -211613,6 +211613,7 @@ Trees are not buckets: no S3 request changes them. Every command that changes a 
   import DIR                              new tree from a host directory
   sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special,
                                           -no-xattrs); on a server also -keep N, to drop older generations
+                                          -track FILE, kept beside DIR, lets syncs follow renames
   export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream;
                                           from a server also -update, to change an existing directory (-delete)
   list | show TREE | generations TREE
@@ -211678,6 +211679,7 @@ type treeArgs struct {
 	merge             TreeMergeRequest
 	common            bool
 	limit             int
+	track             string
 }
 
 func runTree(args []string) {
@@ -211750,6 +211752,7 @@ func runTree(args []string) {
 			return err
 		})
 	}
+	f.StringVar(&a.track, "track", "", "import, sync, export -out: file, outside of DIR, that remembers which file is which, so that a sync follows renames")
 	f.BoolVar(&a.common, "common", false, "diff: from the newest generation that both include")
 	f.IntVar(&a.limit, "limit", 0, "diff: changes to list (0: up to 10000)")
 	f.Parse(args[1:])
@@ -211793,6 +211796,27 @@ func runTree(args []string) {
 		err = cerr
 	}
 	treeFail(err)
+}
+
+// tracks opens the command's track file, if it has one.
+func (a *treeArgs) tracks(dir, tree, path string) (*treeTrack, error) {
+	if a.track == "" {
+		return nil, nil
+	}
+	return openTreeTrack(a.track, dir, tree, path)
+}
+
+// follow lets a sync use it, on the generation it is about.
+func (a *treeArgs) follow(dir, tree, path string) (err error) {
+	if a.sync.Track, err = a.tracks(dir, tree, path); err != nil || a.sync.Track == nil {
+		return err
+	}
+	if tree == "" {
+		a.sync.Track.at = nil // a new tree
+	} else if a.expect == 0 {
+		a.expect = a.sync.Track.Head.Generation
+	}
+	return nil
 }
 
 // treeEdits returns the operations of a command that edits a tree, or none if it does something else.
@@ -211899,7 +211923,10 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		return show(s.FileTreeCreate())
 	case "import", "sync":
 		var t *FileTree
-		var err error
+		err := a.follow(arg(0), arg(1), arg(2))
+		if err != nil {
+			return err
+		}
 		if cmd == "import" {
 			t, err = s.fileTreeNew()
 		} else {
@@ -211913,7 +211940,11 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		if err != nil {
 			return err
 		}
-		return commit(t, res)
+		if err := commit(t, res); err != nil || a.sync.Track == nil {
+			return err
+		}
+		id, a.gen = t.id, t.Head().Gen
+		return reader(func(r *FileTreeReader) error { return a.sync.Track.save(arg(0), r) })
 	case "export":
 		if a.tar != "" {
 			return reader(func(r *FileTreeReader) error {
@@ -211923,7 +211954,16 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 		if a.out == "" {
 			return errors.New("export needs -out or -tar")
 		}
-		return reader(func(r *FileTreeReader) error { return show(r.Export(arg(1), a.out, a.owner)) })
+		return reader(func(r *FileTreeReader) error {
+			k, err := a.tracks(a.out, id, arg(1))
+			if err != nil {
+				return err
+			}
+			if err := show(r.Export(arg(1), a.out, a.owner)); err != nil || k == nil {
+				return err
+			}
+			return k.save(a.out, r)
+		})
 	case "list":
 		return show(s.fileTreeHeads())
 	case "show":
@@ -212169,7 +212209,7 @@ func (r *FileTreeRoot) learn(alive func(id string) bool, from ...*FileTreeRoot) 
 		delete(all, r.OriginID)
 	}
 	ids := slices.Sorted(maps.Keys(all)) // the oldest tree first
-	if len(ids) > ftMaxKnown && alive != nil {
+	if len(ids) > ftMaxKnown {
 		ids = slices.DeleteFunc(ids, func(id string) bool { return !alive(id) })
 	}
 	if len(ids) > ftMaxKnown {
@@ -212182,6 +212222,9 @@ func (r *FileTreeRoot) learn(alive func(id string) bool, from ...*FileTreeRoot) 
 }
 
 func (s *Store) ftAlive(id string) bool {
+	if s == nil {
+		return true
+	}
 	_, err := os.Stat(s.rootDir(fileTreeKind, id))
 	return !os.IsNotExist(err)
 }
@@ -213865,6 +213908,275 @@ func treeBranches(cmd string, args []string, a *treeArgs, out io.Writer, diff fu
 		return err
 	}
 	return res.conflict()
+}
+
+// ---- working copies ---------------------------------------------------------------------
+//
+// A directory of the host is a place to work on a branch without a mount: `tree export -track FILE` writes it, `tree sync -track
+// FILE` takes it back. A sync knows files by their names, so what was renamed on the host would be removed and made anew, and a
+// merge would no longer know it. FILE, kept outside of the directory, says which inode of the host has which one of the tree. One that
+// has another name now is renamed in the tree before the sync begins. This is only a hint: the sync then makes the tree equal
+// to the directory as it always does. A host may use the number of a file that is gone for another one, so the time a file was made at counts, too,
+// and where the host has none nothing is followed. Neither are files with several names.
+//
+// FILE also names the generation the directory was made from or last taken to, and a sync refuses another head unless expect
+// says otherwise: what a merge brought into the branch would be undone by a directory that has not seen it.
+
+type treeTrack struct {
+	file string
+	Head struct {
+		Version    int    `json:"zeros3_tree_track"`
+		Tree       string `json:"tree"`
+		Path       string `json:"path"`
+		Generation uint64 `json:"generation"`
+	}
+	at map[hostID]uint64
+}
+
+// hostID is an inode of the host for as long as it lives: its number and when it was made.
+type hostID struct {
+	ino       uint64
+	sec, nsec int64
+}
+
+func hostIDOf(path string, fi fs.FileInfo) (id hostID, ok bool) {
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return id, false
+	}
+	if id.ino = uint64(st.Ino); runtime.GOOS != "linux" {
+		b := hostStat{Stat_t: st}.Birthtimespec
+		id.sec, id.nsec = int64(b.Sec), int64(b.Nsec)
+		return id, id.sec > 0
+	}
+	const cwd, noFollow, birth = ^uintptr(99), 0x100, 0x800
+	var b [256]byte
+	buf := b[:]
+	if _, err := hostCall(hostStatx[runtime.GOARCH], cwd, path, noFollow, birth, buf); err != nil || binary.NativeEndian.Uint32(buf)&birth == 0 {
+		return id, false
+	}
+	id.sec, id.nsec = int64(binary.NativeEndian.Uint64(buf[80:])), int64(binary.NativeEndian.Uint32(buf[88:]))
+	return id, true
+}
+
+var hostStatx = map[string]uintptr{"amd64": 332, "arm64": 291, "riscv64": 291, "loong64": 291, "s390x": 379, "ppc64": 383, "ppc64le": 383, "mips64": 5326, "mips64le": 5326}
+
+// openTreeTrack reads file, which need not exist. dir is the directory it is about.
+func openTreeTrack(file, dir, tree, path string) (*treeTrack, error) {
+	bad := func(why string) (*treeTrack, error) { return nil, fmt.Errorf("track file %s: %s", file, why) }
+	f, err := filepath.Abs(file)
+	if err != nil {
+		return nil, err
+	}
+	d, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, err
+	}
+	if rel, err := filepath.Rel(d, f); err == nil && rel != ".." && !strings.HasPrefix(rel, "../") {
+		return bad("it must be outside of the directory")
+	}
+	names, err := ftSplit("track", path)
+	if err != nil {
+		return nil, err
+	}
+	k := &treeTrack{file: f}
+	b, err := os.ReadFile(f)
+	if k.Head.Tree, k.Head.Path = tree, strings.Join(names, "/"); os.IsNotExist(err) {
+		return k, nil
+	} else if err != nil {
+		return nil, err
+	}
+	want := k.Head
+	head, rest, _ := bytes.Cut(b, []byte("\n"))
+	if json.Unmarshal(head, &k.Head) != nil || k.Head.Version != 1 || !validSnapshotUUID(k.Head.Tree) || k.Head.Generation == 0 {
+		return bad("not one of this version")
+	}
+	if tree != "" && k.Head.Tree != tree || k.Head.Path != want.Path {
+		return bad(fmt.Sprintf("it is about %s %q", k.Head.Tree, k.Head.Path))
+	}
+	k.at = map[hostID]uint64{}
+	for line := range bytes.Lines(rest) {
+		var id hostID
+		var ino uint64
+		if n, err := fmt.Sscanf(string(line), "%d %d %d %d\n", &ino, &id.ino, &id.sec, &id.nsec); n != 4 || err != nil {
+			return bad("damaged; without it a sync follows no renames")
+		}
+		k.at[id] = ino
+	}
+	return k, nil
+}
+
+// save writes which inode of dir is which one of the generation, by their paths.
+func (k *treeTrack) save(dir string, r *FileTreeReader) error {
+	k.Head.Version, k.Head.Tree, k.Head.Generation = 1, r.root.Tree, r.root.Gen
+	head, err := json.Marshal(k.Head)
+	if err != nil {
+		return err
+	}
+	out := bytes.NewBuffer(append(head, '\n'))
+	if err := r.Walk(k.Head.Path, func(i FileTreeInfo) error {
+		at := filepath.Join(dir, i.Path)
+		fi, err := os.Lstat(at)
+		if err != nil || fi.Mode().Type() != i.Type {
+			return nil // changed meanwhile, or left out
+		}
+		if id, ok := hostIDOf(at, fi); ok {
+			fmt.Fprintf(out, "%d %d %d %d\n", i.Ino, id.ino, id.sec, id.nsec)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return writeFileDurable(filepath.Dir(k.file), k.file, out.Bytes())
+}
+
+// follow renames in the tree what was renamed in the directory.
+func (y *ftSync) follow(dir, path string) error {
+	type place struct {
+		parent uint64
+		name   string
+		typ    fs.FileMode
+	}
+	t, track := y.t, y.opt.Track
+	at := map[uint64]*place{} // in the tree; of files with one name
+	kids := map[ftName]uint64{}
+	dirs := map[string]uint64{}
+	top := uint64(0)
+	many := map[uint64]bool{}
+	if err := t.Walk(path, func(i FileTreeInfo) error {
+		if i.IsDir() {
+			dirs[i.Path] = i.Ino
+		}
+		if i.Path == "" {
+			top = i.Ino
+			return nil
+		}
+		k := ftName{dirs[strings.TrimPrefix(filepath.Dir("/"+i.Path), "/")], filepath.Base(i.Path)}
+		kids[k] = i.Ino
+		many[i.Ino] = i.Nlink > 1
+		at[i.Ino] = &place{k.dir, k.name, i.Type}
+		return nil
+	}); err != nil {
+		return err
+	}
+	type found struct {
+		rel string
+		ino uint64 // 0: not known
+		dir bool
+	}
+	var host []found
+	used := map[uint64]bool{top: true}
+	if err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == dir {
+			return err
+		}
+		rel, err := filepath.Rel(dir, p)
+		if err != nil {
+			return err
+		}
+		h := found{rel: rel, dir: d.IsDir()}
+		fi, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok && (h.dir || st.Nlink == 1) {
+			if id, ok := hostIDOf(p, fi); ok {
+				if x := track.at[id]; at[x] != nil && !used[x] && !many[x] && at[x].typ == d.Type() {
+					h.ino, used[x] = x, true
+				}
+			}
+		}
+		host = append(host, h)
+		return nil
+	}); err != nil {
+		return err
+	}
+	// Whatever is not where the host has it leaves its place first and is then put to its new one, directories before what is in them.
+	is := map[string]uint64{"": top} // directories of the host
+	var moves []found
+	for _, h := range host {
+		up := is[strings.TrimPrefix(filepath.Dir("/"+h.rel), "/")]
+		x := h.ino
+		if x == 0 && h.dir && up != 0 { // an unknown one stands for what the tree has there, as in the sync
+			if y := kids[ftName{up, filepath.Base(h.rel)}]; y != 0 && !used[y] && at[y].typ == fs.ModeDir {
+				x, used[y] = y, true
+			}
+		} else if x != 0 && (up != at[x].parent || filepath.Base(h.rel) != at[x].name) {
+			moves = append(moves, h)
+		}
+		if h.dir {
+			is[h.rel] = x
+		}
+	}
+	if len(moves) == 0 {
+		return nil
+	}
+	join := func(rel string) string { return strings.TrimPrefix(path+"/"+rel, "/") }
+	where := func(x uint64) string {
+		out := ""
+		for ; x != top; x = at[x].parent {
+			out = "/" + at[x].name + out
+		}
+		return strings.TrimPrefix(path+out, "/")
+	}
+	do := func(op FileTreeOp) error {
+		y.note(op)
+		return t.Apply(&op)
+	}
+	hold := ".zeros3-moving-" + newUUIDv7()
+	if err := do(FileTreeOp{Op: "mkdir", Path: join(hold), Mode: "700"}); err != nil {
+		return err
+	}
+	i, err := t.Stat(join(hold))
+	if err != nil {
+		return err
+	}
+	at[i.Ino] = &place{top, hold, fs.ModeDir}
+	for _, h := range moves {
+		name := strconv.FormatUint(h.ino, 10)
+		if err := do(FileTreeOp{Op: "rename", Path: where(h.ino), To: join(hold + "/" + name)}); err != nil {
+			return err
+		}
+		at[h.ino].parent, at[h.ino].name = i.Ino, name
+	}
+	// free removes what is at a path, unless it is a directory and one is wanted.
+	free := func(p string, dir bool) (bool, error) {
+		i, err := t.Stat(p)
+		if errors.Is(err, fs.ErrNotExist) {
+			return false, nil
+		}
+		if err != nil || dir && i.IsDir() {
+			return err == nil, err
+		}
+		return false, do(FileTreeOp{Op: "remove", Path: p, All: true})
+	}
+	for _, h := range moves {
+		up := ""
+		parts := strings.Split(h.rel, "/")
+		for _, n := range parts[:len(parts)-1] {
+			up = strings.TrimPrefix(up+"/"+n, "/")
+			if ok, err := free(join(up), true); err != nil {
+				return err
+			} else if !ok {
+				if err := do(FileTreeOp{Op: "mkdir", Path: join(up), Mode: "700"}); err != nil {
+					return err
+				}
+			}
+		}
+		if _, err := free(join(h.rel), false); err != nil {
+			return err
+		}
+		if err := do(FileTreeOp{Op: "rename", Path: where(h.ino), To: join(h.rel)}); err != nil {
+			return err
+		}
+		i, err := t.Stat(join(up))
+		if err != nil {
+			return err
+		}
+		at[h.ino].parent, at[h.ino].name = i.Ino, parts[len(parts)-1]
+		y.res.Moved++
+	}
+	return do(FileTreeOp{Op: "remove", Path: join(hold)})
 }
 
 // =============================================================================
@@ -219855,8 +220167,7 @@ func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as, fro
 		}
 		t := *r.tree
 		if as != "" {
-			t = *r.tree.adopt()
-			t.Tree = as
+			t = *s.ftSucceed(as, nil, r.tree)
 		}
 		err = s.ftPublish(&t, nil)
 		commit = t.commit
@@ -256177,6 +256488,10 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 		dec.DisallowUnknownFields()
 		return edit(func(op *FileTreeOp) error { return dec.Decode(op) })
 	case "import", "sync":
+		tree, path := arg(1), arg(2)
+		if err := a.follow(arg(0), tree, path); err != nil {
+			return err
+		}
 		cfg := treeSyncConfig{Peer: c.cfg, Dir: arg(0), Tree: arg(1), Path: arg(2), Opt: a.sync, Expect: a.expect, Keep: a.keep,
 			Workers: a.far.workers, Mbit: a.far.mbit, Cache: a.far.cache}
 		if cmd == "import" {
@@ -256186,10 +256501,25 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 		if err != nil {
 			return err
 		}
-		return ckShow(out, res)
+		if err := ckShow(out, res); err != nil || a.sync.Track == nil {
+			return err
+		}
+		var root struct {
+			Tree       string
+			Generation uint64
+		}
+		if err := json.Unmarshal(res.Root, &root); err != nil {
+			return err
+		}
+		a.gen, args = root.Generation, []string{root.Tree}
+		return reader(func(r *FileTreeReader) error { return a.sync.Track.save(cfg.Dir, r) })
 	case "export":
 		if a.out == "" || arg(1) != "" {
 			return errors.New("export from a server needs -tar, or -out without PATH")
+		}
+		k, err := a.tracks(a.out, arg(0), "")
+		if err != nil {
+			return err
 		}
 		src := &treePeer{cfg: c.cfg, workers: max(a.far.workers, 1), mbit: a.far.mbit}
 		defer src.close()
@@ -256197,7 +256527,11 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 		if err != nil {
 			return err
 		}
-		return ckShow(out, res)
+		if err := ckShow(out, res); err != nil || k == nil {
+			return err
+		}
+		a.gen = res.Generation
+		return reader(func(r *FileTreeReader) error { return k.save(a.out, r) })
 	}
 	return fmt.Errorf("%s needs the store itself, not a server", cmd)
 }
@@ -256408,7 +256742,7 @@ type (
 		hostStatElse
 	}
 	hostStatElse struct{ hostStatNone }
-	hostStatNone struct{ Mtim, Ctim, Mtimespec, Ctimespec syscall.Timespec }
+	hostStatNone struct{ Mtim, Ctim, Mtimespec, Ctimespec, Birthtimespec syscall.Timespec }
 )
 
 func hostTimes(st *syscall.Stat_t) (mtime, ctime syscall.Timespec) {
@@ -260855,9 +261189,7 @@ func (s *Store) stageFork(k *rootKind, x *StageRoot) error {
 		v.Volume, v.Gen, v.ParentGen, v.Parent, v.Created = x.Staged, 1, 0, [32]byte{}, time.Now().UTC()
 		return s.volPublish(&v, nil)
 	}
-	t := was.tree.adopt()
-	t.Tree = x.Staged
-	return s.ftPublish(t, nil)
+	return s.ftPublish(s.ftSucceed(x.Staged, nil, was.tree), nil)
 }
 
 // digest is what check and commit bind a typed root by; r is the staged one's head.

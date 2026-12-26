@@ -7,19 +7,24 @@ package main
 import (
 	"bytes"
 	"cmp"
+	"context"
 	"crypto/sha256"
-	"encoding/hex"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io/fs"
 	"maps"
 	"math/rand/v2"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -716,11 +721,6 @@ func df208Preferred(t *testing.T, what string, b, o, theirs, m df208State, prefe
 	}
 }
 
-var _ = hex.EncodeToString
-var _ = json.Marshal
-var _ = bytes.Equal
-var _ = filepath.Join
-
 func (x *df208Ino) String() string {
 	if x == nil {
 		return "nothing"
@@ -741,4 +741,655 @@ func df208Show(m *TreeMerged, sides ...df208State) (out string) {
 		}
 	}
 	return out
+}
+
+// df208Two makes a tree with files, forks it, and changes both.
+func df208Two(t *testing.T, s *Store, base, ours, theirs func(w *FileTree)) (main, branch string) {
+	t.Helper()
+	w := df150New(t, s)
+	base(w)
+	main = df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	branch = df208Branch(t, s, main, 0)
+	df208Do(t, s, main, ours)
+	df208Do(t, s, branch, theirs)
+	return main, branch
+}
+
+// df208Ops gives a function that carries out lines of a batch.
+func df208Ops(t *testing.T, lines string) func(w *FileTree) {
+	return func(w *FileTree) {
+		t.Helper()
+		b := treeBatch{body: []byte(lines)}
+		mustOK(t, b.each(func(n int, op *FileTreeOp) error {
+			if op.Text != nil { // ZEROS*N, RUN*N: long contents, the same for the same letter
+				if c, n, ok := strings.Cut(*op.Text, "*"); ok {
+					k := 0
+					fmt.Sscan(n, &k)
+					x := string(df150Bytes(rand.New(rand.NewPCG(uint64(c[0]), 1)), k))
+					op.Data, op.Text = []byte(x), nil
+				}
+			}
+			return w.Apply(op)
+		}))
+	}
+}
+
+// TestDF208Cases: what the documentation says, case by case, and that resolving one conflict decides that one.
+func TestDF208Cases(t *testing.T) {
+	clock := time.Unix(1e9, 0)
+	now := ftNow
+	ftNow = func() time.Time { clock = clock.Add(time.Second); return clock }
+	defer func() { ftNow = now }()
+	s := df163Open(t, t.TempDir())
+	base := `{"op":"mkdir","path":"a/b","all":true} {"op":"put","path":"a/f","text":"one"} {"op":"put","path":"a/g","text":"two"} {"op":"put","path":"big","text":"B*400000"}
+		{"op":"mkdir","path":"c"} {"op":"put","path":"c/h","text":"three"} {"op":"link","path":"a/g","to":"g2"} {"op":"mknod","path":"p","type":"fifo"} {"op":"symlink","path":"l","target":"x"}`
+	for _, c := range []struct{ name, ours, theirs, conflicts, resolve, want string }{
+		{"a directory moves, a file is put into it", `{"op":"rename","path":"a","to":"z"}`, `{"op":"put","path":"a/new","text":"n"} {"op":"put","path":"a/f","text":"1"}`, "", "",
+			"big c c/h g2 l p z z/b z/f=1 z/g=two z/new=n"},
+		{"content and mode of one file", `{"op":"write","path":"a/f","text":"O"}`, `{"op":"setattr","path":"a/f","mode":"600"} {"op":"setxattr","path":"a/f","name":"user.x","text":"v"}`, "", "", "a/f=One"},
+		{"two moves", `{"op":"rename","path":"a/f","to":"o"}`, `{"op":"rename","path":"a/f","to":"t"}`, "rename o", "o=theirs", "t=one"},
+		{"two moves, ours", `{"op":"rename","path":"a/f","to":"o"}`, `{"op":"rename","path":"a/f","to":"t"}`, "rename o", "o=ours", "o=one"},
+		{"content", `{"op":"write","path":"big","text":"ours","offset":10}`, `{"op":"write","path":"big","text":"theirs","offset":390000}`, "content big", "big=theirs", "big"},
+		{"changed and removed", `{"op":"write","path":"a/f","text":"O"}`, `{"op":"remove","path":"a/f"}`, "deleted a/f", "a/f=theirs", "a a/b a/g=two big c c/h g2 l p"},
+		{"removed and changed", `{"op":"remove","path":"a/f"}`, `{"op":"write","path":"a/f","text":"T"}`, "deleted a/f", "a/f=theirs", "a/f=Tne"},
+		{"a directory removed, and filled", `{"op":"remove","path":"c","all":true}`, `{"op":"put","path":"c/new","text":"n"}`, "directory c", "c=theirs", "a a/b a/f a/g big c c/new=n g2 l p"},
+		{"a directory removed, and filled, ours", `{"op":"remove","path":"c","all":true}`, `{"op":"put","path":"c/new","text":"n"}`, "directory c", "c=ours", "a a/b a/f a/g big g2 l p"},
+		{"moved into a directory that goes", `{"op":"rename","path":"a/f","to":"c/f"}`, `{"op":"remove","path":"c","all":true}`, "directory c", "c=theirs", "a/f=one a a/b a/g big g2 l p"},
+		{"below each other", `{"op":"rename","path":"a","to":"c/a"}`, `{"op":"rename","path":"c","to":"a/c"}`, "cycle c/a", "c/a=ours", "c/a/f=one c/h=three"},
+		{"one name, two files", `{"op":"put","path":"n","text":"o"}`, `{"op":"put","path":"n","text":"t"}`, "name n", "n=theirs", "n=t"},
+		{"one name, one content", `{"op":"put","path":"n","text":"same"}`, `{"op":"put","path":"n","text":"same"}`, "", "", "n=same"},
+		{"directories made twice", `{"op":"mkdir","path":"n/m","all":true} {"op":"put","path":"n/m/o","text":"o"}`, `{"op":"mkdir","path":"n/m","all":true} {"op":"put","path":"n/m/t","text":"t"}`, "", "", "n/m/o=o n/m/t=t"},
+		{"a directory made again", `{"op":"remove","path":"c","all":true} {"op":"mkdir","path":"c"} {"op":"put","path":"c/h","text":"three"}`, `{"op":"write","path":"c/h","text":"T"}`, "", "", "c/h=Three"},
+		{"each removes another name", `{"op":"remove","path":"a/g"}`, `{"op":"remove","path":"g2"}`, "deleted g2", "g2=ours", "a a/b a/f big c c/h g2=two l p"},
+		{"a further name, and content", `{"op":"link","path":"a/g","to":"g3"}`, `{"op":"write","path":"g2","text":"T"}`, "", "", "a/g=Two g2=Two g3=Two"},
+		{"attributes", `{"op":"setattr","path":"a/f","mode":"600"} {"op":"setxattr","path":"c","name":"user.x","text":"o"}`, `{"op":"setattr","path":"a/f","mode":"640"} {"op":"setxattr","path":"c","name":"user.x","text":"t"}`,
+			"attributes a/f;attributes c", "a/f=ours;c=theirs", "a/f"},
+		{"names swapped", `{"op":"rename","path":"a/f","to":"t"} {"op":"rename","path":"c/h","to":"a/f"} {"op":"rename","path":"t","to":"c/h"}`, `{"op":"write","path":"a/f","text":"T"}`, "", "", "a/f=three c/h=Tne"},
+		{"a file for a directory", `{"op":"remove","path":"c","all":true} {"op":"put","path":"c","text":"file"}`, `{"op":"put","path":"a/f","text":"1"}`, "", "", "c=file a/f=1"},
+		{"special files", `{"op":"mknod","path":"n","type":"fifo"}`, `{"op":"mknod","path":"n","type":"fifo"} {"op":"mknod","path":"s","type":"socket"} {"op":"setattr","path":"p","mode":"600"}`, "", "", "n s p"},
+	} {
+		main, branch := df208Two(t, s, df208Ops(t, base), df208Ops(t, c.ours), df208Ops(t, c.theirs))
+		from := TransactionFrom{ID: branch}
+		req := TreeMergeRequest{From: from}
+		got, err := s.FileTreeMerge(main, req)
+		mustOK(t, err)
+		if x := strings.Join(df208Kinds(got), ";"); x != c.conflicts {
+			t.Fatalf("%s: %q", c.name, x)
+		}
+		if c.name == "content" {
+			o, th := got.Conflicts[0].Ours.Changed, got.Conflicts[0].Theirs.Changed
+			if len(o) != 1 || o[0].Off != 0 || len(th) != 1 || th[0].Off+th[0].Len != 400000 || o[0].Len+th[0].Len >= 400000 {
+				t.Fatal("ranges:", o, th)
+			}
+		}
+		if c.conflicts != "" {
+			if head := must2(s.FileTreeRootAt(main, 0)); head.Gen != 2 {
+				t.Fatal(c.name, "published with conflicts")
+			}
+			req.Resolve = map[string]string{"nowhere": "ours"}
+			for _, r := range strings.Split(c.resolve, ";") {
+				p, w, _ := strings.Cut(r, "=")
+				req.Resolve[p] = w
+			}
+			if _, err := s.FileTreeMerge(main, req); !errors.Is(err, errVolumeArgument) {
+				t.Fatal(c.name, "a path that is not in conflict:", err)
+			}
+			delete(req.Resolve, "nowhere")
+			if got, err = s.FileTreeMerge(main, req); err != nil || got.Status != "merged" {
+				t.Fatalf("%s: %+v %v", c.name, got, err)
+			}
+		}
+		r := must2(s.FileTreeOpenReader(main, 0))
+		mustOK(t, r.Check())
+		all := map[string]string{}
+		mustOK(t, r.Walk("", func(i FileTreeInfo) error {
+			if i.Path != "" {
+				all[i.Path] = ""
+			}
+			if i.Type == 0 {
+				b := make([]byte, i.Size)
+				must2(r.Open(i.Path)).ReadAt(b, 0)
+				all[i.Path] = string(b)
+			}
+			return nil
+		}))
+		want := strings.Fields(c.want)
+		for _, w := range want {
+			p, text, ok := strings.Cut(w, "=")
+			if x, there := all[p]; !there || ok && x != text {
+				t.Fatalf("%s: %q is %.20q (%v)", c.name, p, x, there)
+			}
+		}
+		if len(want) > 8 && len(want) != len(all) {
+			t.Fatalf("%s: %q", c.name, slices.Sorted(maps.Keys(all)))
+		}
+		if c.name == "attributes" && (must2(r.Stat("a/f")).Mode != 0o600 || string(must2(r.Xattrs("c"))[0].Value) != "t") {
+			t.Fatal("attributes: a wrong side")
+		}
+		mustOK(t, r.Close())
+	}
+}
+
+func df208Try(t *testing.T, s *Store, into, from string) (*TreeMerged, error) {
+	t.Helper()
+	return s.FileTreeMerge(into, TreeMergeRequest{From: TransactionFrom{ID: from}})
+}
+
+func df208Put(t *testing.T, s *Store, id, path, text string) *FileTreeRoot {
+	t.Helper()
+	return df208Do(t, s, id, func(w *FileTree) { df150Put(t, w, path, []byte(text)) })
+}
+
+func df208Stat(s *Store, id, path string) (FileTreeInfo, error) {
+	r, err := s.FileTreeOpenReader(id, 0)
+	if err != nil {
+		return FileTreeInfo{}, err
+	}
+	defer r.Close()
+	return r.Stat(path)
+}
+
+// TestDF208Lineage: the common generation is found from the heads alone, or the merge is refused; and numbers of files stay theirs.
+func TestDF208Lineage(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("f"))
+	main := df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	fails := func(what, into, from, say string) {
+		t.Helper()
+		if m, err := df208Try(t, s, into, from); !errors.Is(err, errTreeNoBase) || !strings.Contains(err.Error(), say) {
+			t.Fatalf("%s: %+v %v", what, m, err)
+		}
+	}
+	version := func(id string) int {
+		b := must2(os.ReadFile(s.rootPath(fileTreeKind, id, must2(s.FileTreeRootAt(id, 0)).Gen)))
+		if r, err := parseFileTreeRoot(b); err != nil || !bytes.Equal(r.raw, b) {
+			t.Fatal(err)
+		}
+		return int(b[8])
+	}
+	has := func(id, path string) bool { _, err := df208Stat(s, id, path); return err == nil }
+	a, b := df208Branch(t, s, main, 0), df208Branch(t, s, main, 0)
+	if version(a) != 1 || s.hasFeature(ftMergeFeature) {
+		t.Fatal("a fork needs the new format")
+	}
+	df208Put(t, s, a, "a", "a")
+	df208Put(t, s, b, "b", "b")
+	df208Put(t, s, main, "m", "m")
+	// Merged one after the other, with every generation but the heads gone: what came from a is still known after b.
+	inoA := must2(df208Stat(s, a, "a")).Ino
+	for _, x := range []string{a, b} {
+		if m := must2(df208Try(t, s, main, x)); m.Status != "merged" || !strings.HasPrefix(m.Base, main) {
+			t.Fatalf("%+v", m)
+		}
+	}
+	if version(main) != 4 || !s.hasFeature(ftMergeFeature) || must2(df208Stat(s, main, "a")).Ino != inoA {
+		t.Fatal("version, feature or number")
+	}
+	df208Do(t, s, main, func(w *FileTree) { mustOK(t, w.Remove("a")); mustOK(t, w.Rename("b", "b2")) })
+	df208Put(t, s, a, "a2", "a2")
+	df208Do(t, s, b, func(w *FileTree) { mustOK(t, w.SetAttr("b", FileTreeAttr{Mode: new(uint32)})) })
+	if n := must2(s.FileTreeRetain(main, 1)); n != 4 {
+		t.Fatal(n)
+	}
+	for _, x := range []string{a, b} {
+		if m := must2(df208Try(t, s, main, x)); m.Status != "merged" || !strings.HasPrefix(m.Base, x) {
+			t.Fatalf("%+v", m)
+		}
+	}
+	if has(main, "a") || !has(main, "a2") || has(main, "b") || must2(df208Stat(s, main, "b2")).Mode != 0 {
+		t.Fatal("what was merged before came again")
+	}
+	// The common generation of the way back is gone: main's old one, but the fork's first generation is the same.
+	d := df208Branch(t, s, main, 0)
+	df208Put(t, s, main, "m2", "m")
+	mustOK2(s.FileTreeRetain(main, 1))
+	if m := must2(df208Try(t, s, d, main)); m.Status != "fast-forward" || m.Base != d+"@1" {
+		t.Fatalf("%+v", m)
+	}
+	df208Put(t, s, d, "d", "d")
+	df208Put(t, s, main, "m3", "m")
+	mustOK2(s.FileTreeRetain(main, 1))
+	fails("the base is gone", main, d, "no longer there")
+	// Each took the other's state while both went on.
+	e := df208Branch(t, s, main, 0)
+	g1, g2 := df208Put(t, s, main, "x1", "1").Gen, df208Put(t, s, e, "x2", "2").Gen
+	at := func(into, from string, gen uint64) *TreeMerged {
+		return must2(s.FileTreeMerge(into, TreeMergeRequest{From: TransactionFrom{ID: from, Generation: gen}}))
+	}
+	at(main, e, g2)
+	at(e, main, g1)
+	df208Put(t, s, main, "x3", "3")
+	fails("criss-cross", main, e, "choose one of")
+	if m := must2(s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: e}, Base: &TransactionFrom{ID: e, Generation: g2}})); m.Status != "merged" || !has(main, "x3") || !has(main, "x1") {
+		t.Fatalf("%+v", m)
+	}
+	if _, err := s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: e}, Base: &TransactionFrom{ID: b, Generation: 99}}); !errors.Is(err, errTreeNoBase) {
+		t.Fatal(err)
+	}
+	other := must2(s.FileTreeCreate())
+	fails("nothing in common", main, other.Tree, "neither")
+	if _, err := df208Try(t, s, main, main); !errors.Is(err, errVolumeArgument) {
+		t.Fatal(err)
+	}
+	if rep := must2(s.Verify(true)); !rep.OK() {
+		t.Fatalf("%+v", rep.Issues)
+	}
+}
+
+// Forks of builds before gave the numbers that their origin gave, too.
+func TestDF208OldForks(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("f"))
+	r := df150Commit(t, w)
+	mustOK(t, w.Close())
+	old := *r
+	old.OriginID, old.OriginGen, old.Origin = r.Tree, r.Gen, r.commit
+	old.Tree, old.Gen, old.ParentGen = newUUIDv7(), 1, 0
+	mustOK(t, s.ftPublish(&old, nil))
+	df208Put(t, s, r.Tree, "ours", "ours")
+	df208Put(t, s, old.Tree, "theirs", "theirs")
+	number := func(id, path string) uint64 { return must2(df208Stat(s, id, path)).Ino }
+	if number(r.Tree, "ours") != number(old.Tree, "theirs") {
+		t.Fatal("not such a fork")
+	}
+	if m := must2(df208Try(t, s, r.Tree, old.Tree)); m.Status != "merged" || number(r.Tree, "ours") == number(r.Tree, "theirs") {
+		t.Fatalf("%+v", m)
+	}
+	df208At(t, s, r.Tree, 0)
+	df208Put(t, s, old.Tree, "more", "more")
+	for _, p := range [][2]string{{r.Tree, old.Tree}, {old.Tree, r.Tree}} {
+		if m, err := df208Try(t, s, p[0], p[1]); !errors.Is(err, errTreeNoBase) || !strings.Contains(err.Error(), "new fork") {
+			t.Fatalf("%+v %v", m, err)
+		}
+	}
+}
+
+// TestDF208Roots: the list of merged trees in a root, its bound, and roots that are not right.
+func TestDF208Roots(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	main := must2(s.FileTreeCreate()).Tree
+	var branches []string
+	for i := range ftMaxKnown + 5 {
+		b := df208Branch(t, s, main, 0)
+		df208Put(t, s, b, fmt.Sprint("b", i), "b")
+		df208Put(t, s, main, fmt.Sprint("m", i), "m")
+		if m := must2(df208Try(t, s, main, b)); m.Status != "merged" {
+			t.Fatalf("%d: %+v", i, m)
+		}
+		if branches = append(branches, b); i < 4 { // a tree that is gone need not be known
+			mustOK(t, s.FileTreeDelete(b))
+		}
+		r := must2(s.FileTreeRootAt(main, 0))
+		if r.partial || len(r.known) > ftMaxKnown || len(r.raw) > volRootMaxSize {
+			t.Fatalf("%d: %d trees, partial %v, %d bytes", i, len(r.known), r.partial, len(r.raw))
+		}
+	}
+	r := must2(s.FileTreeRootAt(main, 0))
+	b := df208Branch(t, s, main, 0)
+	df208Put(t, s, b, "x", "x")
+	df208Put(t, s, main, "y", "y")
+	if _, err := df208Try(t, s, main, b); !errors.Is(err, errTreeNoBase) || !strings.Contains(err.Error(), "for sure") {
+		t.Fatal(err)
+	}
+	if m := must2(s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: b}, Base: &TransactionFrom{ID: main, Generation: r.Gen}})); m.Status != "merged" {
+		t.Fatalf("%+v", m)
+	}
+	// A longest root still parses, and one with another order, a repeated or its own tree, or a cut list does not.
+	long := *r
+	for len(long.runs) < volMaxRuns {
+		long.runs = append(long.runs, volRef{sum: [32]byte{1}, n: 100, level: volRunLevel})
+	}
+	if long.seal(); len(long.raw) > volRootMaxSize {
+		t.Fatal("a root can be too long:", len(long.raw))
+	}
+	must2(parseFileTreeRoot(long.raw))
+	for i, bad := range []func(x *FileTreeRoot){func(x *FileTreeRoot) { x.known[0], x.known[1] = x.known[1], x.known[0] }, func(x *FileTreeRoot) { x.known[1] = x.known[0] },
+		func(x *FileTreeRoot) { x.known[0].tree = x.Tree }, func(x *FileTreeRoot) { x.known[0].gen = 0 }, func(x *FileTreeRoot) { x.known = append(x.known, ftKnown{tree: newUUIDv7(), gen: 1}) }} {
+		x := *r
+		x.known = slices.Clone(r.known)
+		bad(&x)
+		x.seal()
+		if _, err := parseFileTreeRoot(x.raw); !errors.Is(err, errFileTreeRoot) {
+			t.Fatal(i, err)
+		}
+	}
+}
+
+func FuzzDF208Root(f *testing.F) {
+	r := &FileTreeRoot{Tree: newUUIDv7(), Gen: 3, ParentGen: 2, Parent: [32]byte{1}, Created: time.Unix(1, 0), nextIno: 9, Counts: FileTreeCounts{Dirs: 1}, meta: true, partial: true}
+	r.tree = volRef{sum: [32]byte{2}, n: 99}
+	r.known = []ftKnown{{newUUIDv7(), 1, [32]byte{3}, false}, {newUUIDv7(), 2, [32]byte{4}, true}}
+	r.seal()
+	f.Add(r.raw[:len(r.raw)-4])
+	r.known = nil
+	r.seal()
+	f.Add(r.raw[:len(r.raw)-4])
+	f.Fuzz(func(t *testing.T, b []byte) {
+		b = binary.LittleEndian.AppendUint32(slices.Clip(b), crc32.Checksum(b, castagnoliTable))
+		if x, err := parseFileTreeRoot(b); err == nil && !bytes.Equal(x.raw, b) {
+			t.Fatal("read as another root")
+		}
+	})
+}
+
+// TestDF208Crash: at every step of a merge a crash leaves the tree before or after it, and the merge can be done again.
+func TestDF208Crash(t *testing.T) {
+	for _, ff := range []bool{false, true} {
+		dir := t.TempDir()
+		s := df163Open(t, dir)
+		main, branch := df208Two(t, s, func(w *FileTree) { df150Put(t, w, "f", df150Bytes(rand.New(rand.NewPCG(1, 1)), 200_000)) },
+			func(w *FileTree) {
+				if !ff {
+					mustOK(t, w.Rename("f", "g"))
+				}
+			}, func(w *FileTree) { df150Put(t, w, "f", df150Bytes(rand.New(rand.NewPCG(1, 2)), 200_000)) })
+		before := df208At(t, s, main, 0).paths()
+		gen := must2(s.FileTreeRootAt(main, 0)).Gen
+		var copies []string
+		withTestHook(t, func(p string) { copies = append(copies, df191Copy(t, dir)) })
+		m := must2(df208Try(t, s, main, branch))
+		testHook = nil
+		after := df208At(t, s, main, 0).paths()
+		seen := map[uint64]int{}
+		for _, c := range copies {
+			s := OpenStoreT(t, c)
+			head := must2(s.FileTreeRootAt(main, 0))
+			seen[head.Gen]++
+			want := before
+			if head.Gen > gen {
+				want = after
+			}
+			if !maps.Equal(df208At(t, s, main, 0).paths(), want) {
+				t.Fatal("neither before nor after")
+			}
+			if x := must2(df208Try(t, s, main, branch)); (x.Status == "unchanged") != (head.Gen > gen) || !maps.Equal(df208At(t, s, main, 0).paths(), after) {
+				t.Fatalf("again: %+v", x)
+			}
+			if rep := must2(s.Verify(true)); !rep.OK() {
+				t.Fatalf("%+v", rep.Issues)
+			}
+		}
+		if ff != (m.Status == "fast-forward") || seen[gen] == 0 || seen[gen+1] == 0 {
+			t.Fatalf("%+v, cuts %v", m, seen)
+		}
+	}
+}
+
+// TestDF208Transaction: merges, and an object that names the result, are decided together.
+func TestDF208Transaction(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	text := func(id, p string) string {
+		r := must2(s.FileTreeOpenReader(id, 0))
+		defer r.Close()
+		f, err := r.Open(p)
+		if err != nil {
+			return ""
+		}
+		b := make([]byte, f.Info.Size)
+		f.ReadAt(b, 0)
+		return string(b)
+	}
+	base := func(w *FileTree) { df150Put(t, w, "f", []byte("f")) }
+	put := func(p, x string) func(w *FileTree) { return func(w *FileTree) { df150Put(t, w, p, []byte(x)) } }
+	m1, b1 := df208Two(t, s, base, put("o", "o"), put("t", "t"))
+	m2, b2 := df208Two(t, s, base, put("f", "ours"), put("f", "theirs"))
+	m3, b3 := df208Two(t, s, base, func(*FileTree) {}, put("f", "ff"))
+	from := func(id string) *TransactionFrom { return &TransactionFrom{ID: id, Generation: 2} }
+	q := TransactionRequest{Do: []TransactionChange{df204Obj("now", "merged")}, Roots: []TransactionRoot{
+		{Tree: m1, Expect: 2, From: from(b1), Merge: &TransactionMerge{}}, {Tree: m2, Expect: 2, From: from(b2), Merge: &TransactionMerge{}}, {Tree: m3, Expect: 1, From: from(b3), Merge: &TransactionMerge{}}}}
+	q.Version = 2
+	if _, err := s.Transact(context.Background(), q); !errors.Is(err, errTreeConflict) {
+		t.Fatal(err)
+	}
+	if text(m1, "t") != "" || text(m3, "f") != "f" {
+		t.Fatal("a part of a refused transaction")
+	}
+	q.Roots[1].Merge.Resolve = map[string]string{"f": "theirs"}
+	res := must2(s.Transact(context.Background(), q))
+	if len(res.Roots) != 3 || res.Roots[0].Generation != 3 || text(m1, "t")+text(m1, "o")+text(m2, "f")+text(m3, "f") != "totheirsff" {
+		t.Fatalf("%+v", res)
+	}
+	for _, x := range [][2]string{{m1, b1}, {m2, b2}, {m3, b3}} { // and they know what they took
+		if m := must2(df208Try(t, s, x[0], x[1])); m.Status != "unchanged" {
+			t.Fatalf("%+v", m)
+		}
+	}
+	for _, r := range []TransactionRoot{{Tree: m1, Expect: 3, Merge: &TransactionMerge{}}, {Tree: m1, Expect: 3, From: from(m1), Merge: &TransactionMerge{}},
+		{Tree: newUUIDv7(), Create: true, From: from(b1), Merge: &TransactionMerge{}}, {Tree: m1, Expect: 3, From: from(b1), Merge: &TransactionMerge{Prefer: "both"}}} {
+		if _, err := s.Transact(context.Background(), TransactionRequest{Version: 2, Roots: []TransactionRoot{r}}); !errors.Is(err, errTransaction) {
+			t.Fatalf("%+v: %v", r, err)
+		}
+	}
+	// A branch published as it is (from without merge) leaves what the tree knew.
+	b4 := df208Branch(t, s, m1, 0)
+	df208Put(t, s, b4, "x", "x")
+	q = TransactionRequest{Version: 2, Roots: []TransactionRoot{{Tree: m1, Expect: 3, From: from(b4)}}}
+	mustOK2(s.Transact(context.Background(), q))
+	df208Do(t, s, m1, func(w *FileTree) { mustOK(t, w.Remove("t")) })
+	df208Put(t, s, b1, "t2", "t2")
+	if m := must2(df208Try(t, s, m1, b1)); m.Status != "merged" || !strings.HasPrefix(m.Base, b1) || text(m1, "t") != "" || text(m1, "t2") != "t2" {
+		t.Fatalf("%+v", m)
+	}
+}
+
+// TestDF208Commands: diff and merge say and do the same on a store and on its server, beside writers and maintenance.
+func TestDF208Commands(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	out := func(side int, cmd string, a treeArgs, args ...string) (string, error) {
+		var b bytes.Buffer
+		a.far.workers = 2
+		if side == 0 {
+			err := s.treeCommand(cmd, args, a, nil, &b)
+			return b.String(), err
+		}
+		err := treeClient{c}.command(cmd, args, a, nil, &b)
+		return b.String(), err
+	}
+	put := func(p, x string) func(w *FileTree) { return func(w *FileTree) { df150Put(t, w, p, []byte(x)) } }
+	for side := range 2 {
+		main, branch := df208Two(t, s, put("f", "f"), put("f", "ours"), func(w *FileTree) { put("f", "theirs")(w); put("n", "n")(w) })
+		var d TreeDiff
+		x, err := out(side, "diff", treeArgs{common: true}, main, branch+"@2")
+		mustOK(t, err)
+		mustOK(t, json.Unmarshal([]byte(x), &d))
+		if d.From != main+"@1" || d.To != branch+"@2" || d.Added != 1 || d.Changed != 1 || d.Changes[0].Path != "f" {
+			t.Fatalf("%s", x)
+		}
+		a := treeArgs{}
+		a.merge.Plan = true
+		var m TreeMerged
+		x, err = out(side, "merge", a, main, branch)
+		mustOK(t, json.Unmarshal([]byte(x), &m))
+		if err == nil || !errors.Is(err, errTreeConflict) || m.Status != "conflicts" || m.Conflicts[0].Kind != "content" || m.Conflicts[0].Ours.Path != "f" {
+			t.Fatalf("%v %s", err, x)
+		}
+		a.merge.Resolve = map[string]string{"f": "ours"}
+		if x, err = out(side, "merge", a, main, branch); err != nil || !strings.Contains(x, `"merged"`) || must2(s.FileTreeRootAt(main, 0)).Gen != 2 {
+			t.Fatal(err, x)
+		}
+		a.merge.Plan = false
+		a.expect = 1
+		if _, err = out(side, "merge", a, main, branch); !errors.Is(err, errVolumeConflict) {
+			t.Fatal(err)
+		}
+		a.expect = 2
+		if x, err = out(side, "merge", a, main, branch); err != nil || !strings.Contains(x, `"generation": 3`) {
+			t.Fatal(err, x)
+		}
+		if _, err = out(side, "merge", treeArgs{}, main, must2(s.FileTreeCreate()).Tree); !errors.Is(err, errTreeNoBase) {
+			t.Fatal(err)
+		}
+		if _, err = out(side, "merge", treeArgs{}, main, newUUIDv7()); !errors.Is(err, errNoSuchFileTree) {
+			t.Fatal(err)
+		}
+		if _, err = out(side, "merge", treeArgs{}, main+"@2", branch); err == nil {
+			t.Fatal("into an old generation")
+		}
+	}
+	resp, _, err := c.signAndDo(context.Background(), http.MethodPost, zeros3TreePrefix+"merge?tree="+newUUIDv7(), []byte(`{"from":{"id":"x"},"other":1}`), nil)
+	if err != nil || resp.StatusCode != http.StatusBadRequest {
+		t.Fatal(err, resp)
+	}
+}
+
+// TestDF208Together: branches are written and merged by many at once, beside collection, and nothing acknowledged is lost.
+func TestDF208Together(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	w := df150New(t, s)
+	df150Put(t, w, "f", []byte("f"))
+	main := df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	stop := make(chan struct{})
+	var side, wg sync.WaitGroup
+	side.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			case <-time.After(3 * time.Millisecond):
+				s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20})
+			}
+		}
+	})
+	for k := range 4 {
+		wg.Go(func() {
+			b, err := s.FileTreeFork(main, 0)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			for i := range 8 {
+				body := df150Bytes(rand.New(rand.NewPCG(uint64(k), uint64(i))), 70_000)
+				batch, _ := json.Marshal(FileTreeOp{Op: "put", Path: fmt.Sprintf("k%d-%d", k, i), Data: body})
+				tb := treeBatch{body: batch}
+				if _, err := s.FileTreeApply(b.Tree, FileTreeApplyOptions{}, tb.each); err != nil {
+					t.Error(err)
+				}
+				body, _ = json.Marshal(TreeMergeRequest{From: TransactionFrom{ID: b.Tree}})
+				var m TreeMerged
+				if err := (treeClient{c}).do(http.MethodPost, "merge", volValues("tree", main), body, &m); err != nil || m.Status != "merged" && m.Status != "fast-forward" {
+					t.Error(m, err)
+				}
+				if i%3 == 2 {
+					if m, err := s.FileTreeMerge(b.Tree, TreeMergeRequest{From: TransactionFrom{ID: main}}); err != nil || len(m.Conflicts) > 0 {
+						t.Error(m, err)
+					}
+				}
+			}
+		})
+	}
+	wg.Wait()
+	close(stop)
+	side.Wait()
+	r := must2(s.FileTreeOpenReader(main, 0))
+	defer r.Close()
+	mustOK(t, r.Check())
+	for k := range 4 {
+		for i := range 8 {
+			f := must2(r.Open(fmt.Sprintf("k%d-%d", k, i)))
+			b := make([]byte, f.Info.Size)
+			mustOK2(f.ReadAt(b, 0))
+			if !bytes.Equal(b, df150Bytes(rand.New(rand.NewPCG(uint64(k), uint64(i))), 70_000)) {
+				t.Fatal(k, i)
+			}
+		}
+	}
+	if rep := must2(s.Verify(true)); !rep.OK() {
+		t.Fatalf("%+v", rep.Issues)
+	}
+}
+
+// TestDF208Track changes working copies at random. The sync must make the tree equal to the directory, as without a track file, and a
+// file that lived on the host all the time keeps its number, whatever its name.
+func TestDF208Track(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	for seed := range uint64(df208Seeds(16)) {
+		rng := rand.New(rand.NewPCG(208, seed))
+		host, file := filepath.Join(t.TempDir(), "d"), filepath.Join(t.TempDir(), "track")
+		mustOK(t, os.Mkdir(host, 0o755))
+		h := &df197Host{t: t, rng: rng, dir: host}
+		for range 25 {
+			h.step()
+		}
+		do := func(cmd string, a treeArgs, args ...string) string {
+			t.Helper()
+			var b bytes.Buffer
+			a.track, a.far.workers = file, 2
+			if seed%2 == 0 {
+				mustOK(t, s.treeCommand(cmd, args, a, nil, &b))
+			} else {
+				mustOK(t, treeClient{c}.command(cmd, args, a, nil, &b))
+			}
+			return b.String()
+		}
+		do("import", treeArgs{}, host)
+		var head struct{ Tree string }
+		mustOK(t, json.Unmarshal([]byte(strings.SplitN(string(must2(os.ReadFile(file))), "\n", 2)[0]), &head))
+		tree := head.Tree
+		if seed%4 >= 2 { // or exported
+			host = filepath.Join(t.TempDir(), "d")
+			mustOK(t, os.Remove(file))
+			do("export", treeArgs{out: host}, tree)
+			h.dir = host
+		}
+		numbers := func() map[hostID]uint64 {
+			out := map[hostID]uint64{}
+			r := must2(s.FileTreeOpenReader(tree, 0))
+			defer r.Close()
+			mustOK(t, r.Walk("", func(i FileTreeInfo) error {
+				fi, err := os.Lstat(filepath.Join(host, i.Path))
+				if err != nil {
+					return err
+				}
+				if id, ok := hostIDOf(filepath.Join(host, i.Path), fi); ok && (i.IsDir() || i.Nlink == 1 && fi.Sys().(*syscall.Stat_t).Nlink == 1 && i.Type == 0) {
+					out[id] = i.Ino
+				}
+				return nil
+			}))
+			return out
+		}
+		kept, all := 0, 0
+		for round := range 4 {
+			was := numbers()
+			if len(was) == 0 {
+				t.Skip("this file system does not say when a file was made")
+			}
+			for range 1 + rng.IntN(10) {
+				if dirs, files := h.paths(fs.ModeDir), h.paths(0); rng.IntN(2) == 0 { // moves, of which there are few otherwise
+					from := slices.Concat(dirs[1:], files)
+					if len(from) > 0 {
+						os.Rename(from[rng.IntN(len(from))], filepath.Join(dirs[rng.IntN(len(dirs))], fmt.Sprint("mv", round, rng.IntN(9))))
+					}
+				} else {
+					h.step()
+				}
+			}
+			do("sync", treeArgs{}, host, tree)
+			df150Exact(t, s, tree, must2(s.FileTreeRootAt(tree, 0)).Gen, df150Host(t, host))
+			df197Attrs(t, s, tree, 0, host)
+			for id, n := range numbers() {
+				if x, ok := was[id]; ok {
+					if all++; x == n {
+						kept++
+					}
+				}
+			}
+		}
+		if kept < all*98/100 {
+			t.Fatalf("seed %d: %d of %d files kept their numbers", seed, kept, all)
+		}
+		// Another one changed the branch: the directory has not seen it.
+		df208Put(t, s, tree, "elsewhere", "x")
+		if err := s.treeCommand("sync", []string{host, tree}, treeArgs{track: file}, nil, &bytes.Buffer{}); !errors.Is(err, errVolumeConflict) {
+			t.Fatal(err)
+		}
+	}
 }
