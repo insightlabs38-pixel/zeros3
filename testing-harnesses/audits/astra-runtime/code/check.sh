@@ -12,6 +12,9 @@ case "$2" in
  burst) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Admission|TestDF42Flight|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestDF106RawFramesCorruptPiece)$'; n=7;;
  burst-retired) sel='^(TestAstraBurstReaders|TestDF42ServedReadsExact|TestDF50ProgramsAcrossPrune)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  burst-race) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Flight|TestDF50ConcurrentPurge)$'; n=4;;
+ wave) sel='^(TestAstraPreparedCredits|TestAstraWaveDecode|TestAstraWaveClasses|TestAstraWindowContention|TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics)$'; n=7;;
+ wave-race) sel='^(TestAstraPreparedCredits|TestAstraWaveDecode|TestAstraWindowContention|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=4;;
+ wave-retired) sel='^(TestAstraWaveDecode|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  stage) sel='^(TestAstraStagedDecode|TestAstraStagedClasses|TestAstraPipeWindow|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics)$'; n=7;;
  stage-race) sel='^(TestAstraStagedDecode|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  stage-retired) sel='^(TestAstraStagedDecode|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
