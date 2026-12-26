@@ -4615,3 +4615,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 21:13 UTC: 1937 actual Zarr reference remote5ffd95c21502d89282176e803f20d2019dbaca52, user meaningful status 21:12. #406 native1923 all gates0 and exact independently reconstituted, pending remote. 1938 actual native Zarr aligned geometry reference prepared and grouped before compilation. Count406 accepted/405 published. No cumulative.
 
 2026-12-26 21:14 UTC: #406 and1938 group source remote38069beb8f18179ea2384e66e5053410c4047db2, all406 accepted published. 1939 fixed normative Go kernel514 exact actual Zarr+control and strong paired CPU/alloc PASS; pending reference publish. 1907 corrected fixture actual native normal/producer0 race underway, no accepted count yet. No cumulative.
+
+2026-12-26 21:16 UTC: 1939 exact float32 Go norm reference verified9ee0eef88a1d75cecfc6561847be54697ec8c6e9. #407 native1907 corrected fixture out-name all focused gates0 and standalone exact reconstitution, pending remote. 1940 native atomic Zarr reference and group staged before compilation. Count407 accepted/406 published. No cumulative.

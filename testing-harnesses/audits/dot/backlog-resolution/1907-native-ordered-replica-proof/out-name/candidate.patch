@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "acdb45dda4b78876b22f3c773ce5be3d28f21d6657efcd7a86b740076a3f6212"
+ 
+ // END rgProducerSource
+ 
+@@ -241204,12 +241204,13 @@
+ 	Source  string         `json:"source_store,omitempty"` // the last one an update came from
+ 	Replica string         `json:"replica_store"`          // the proofs are about this store
+ 	Proofs  []ReplicaProof `json:"proofs"`                 // oldest first; one per capture
++	orderedProofs bool // verified order of this private in-memory sequence
+ }
+ 
+ const replicaRecordFormat = "zeros3-replica"
+ 
+ func readReplicaRecord(path, series string) (*replicaRecord, error) {
+-	r := &replicaRecord{Format: replicaRecordFormat, Version: 1, Series: series}
++	r := &replicaRecord{Format: replicaRecordFormat, Version: 1, Series: series, orderedProofs: true}
+ 	if path == "" {
+ 		return r, nil
+ 	}
+@@ -241226,6 +241227,7 @@
+ 	if x.Version != 1 || x.Series != series {
+ 		return nil, fmt.Errorf("%s is the record of series %s (version %d)", path, x.Series, x.Version)
+ 	}
++	x.orderedProofs = slices.IsSortedFunc(x.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })
+ 	return &x, nil
+ }
+ 
+@@ -241247,6 +241249,7 @@
+ func (r *replicaRecord) about(dst *CaptureHistory) {
+ 	if r.Replica != dst.StoreID {
+ 		r.Proofs = nil
++		r.orderedProofs = true
+ 	}
+ 	r.Replica = dst.StoreID
+ 	r.Proofs = slices.DeleteFunc(r.Proofs, func(p ReplicaProof) bool {
+@@ -241255,7 +241258,7 @@
+ 	})
+ }
+ 
+-func (r *replicaRecord) add(p *ReplicaProof) {
++func (r *replicaRecord) addUnordered(p *ReplicaProof) {
+ 	if p.OldestRead = p.At; p.Since > 0 {
+ 		p.OldestRead = time.Time{}
+ 		if i := slices.IndexFunc(r.Proofs, func(x ReplicaProof) bool { return x.Generation == p.Since }); i >= 0 {
+@@ -241267,6 +241270,37 @@
+ 	slices.SortStableFunc(r.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })
+ }
+ 
++func (r *replicaRecord) add(p *ReplicaProof) {
++	if !r.orderedProofs {
++		r.addUnordered(p)
++		r.orderedProofs = true
++		return
++	}
++	find := func(g uint64) int {
++		i, _ := slices.BinarySearchFunc(r.Proofs, g, func(x ReplicaProof, g uint64) int { return cmp.Compare(x.Generation, g) })
++		return i
++	}
++	if p.OldestRead = p.At; p.Since > 0 {
++		p.OldestRead = time.Time{}
++		i := find(p.Since)
++		if i < len(r.Proofs) && r.Proofs[i].Generation == p.Since {
++			p.OldestRead = r.Proofs[i].OldestRead
++		}
++	}
++	i := find(p.Generation)
++	j := i
++	for j < len(r.Proofs) && r.Proofs[j].Generation == p.Generation {
++		j++
++	}
++	v := *p
++	if j > i {
++		r.Proofs[i] = v
++		r.Proofs = slices.Delete(r.Proofs, i+1, j)
++	} else {
++		r.Proofs = slices.Insert(r.Proofs, i, v)
++	}
++}
++
+ // newest returns the newest proof, or nil.
+ func (r *replicaRecord) newest() *ReplicaProof {
+ 	if n := len(r.Proofs); n > 0 {
