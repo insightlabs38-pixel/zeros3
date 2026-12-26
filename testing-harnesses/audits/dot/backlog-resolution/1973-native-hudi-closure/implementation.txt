@@ -1,0 +1,104 @@
+type hudiNativeSource struct{r *FileTreeReader;prefix string;ctx context.Context}
+func(s hudiNativeSource) name(p string)string{if p==""{return s.prefix};if s.prefix==""{return p};return path.Join(s.prefix,p)}
+func(s hudiNativeSource) open(p string)(*FileTreeFileReader,error){if e:=s.ctx.Err();e!=nil{return nil,e};return s.r.Open(s.name(p))}
+func(s hudiNativeSource) body(p string)([]byte,error){f,e:=s.open(p);if e!=nil{return nil,e};if f.Info.Size<0||f.Info.Size>bergObjectMax{return nil,fmt.Errorf("hudi metadata exceeds existing Avro metadata budget")};return io.ReadAll(io.NewSectionReader(f,0,f.Info.Size))}
+func(s hudiNativeSource) sub(p string)hudiNativeSource{return hudiNativeSource{s.r,s.name(p),s.ctx}}
+func(s hudiNativeSource) walk(p string,fn func(FileTreeInfo)error)error{return s.r.Walk(s.name(p),func(f FileTreeInfo)error{if e:=s.ctx.Err();e!=nil{return e};return fn(f)})}
+var hudiNativeTimeline=regexp.MustCompile(`^([0-9]+)_([0-9]+)\.([a-z]+)$`)
+var hudiNativePending=regexp.MustCompile(`^([0-9]+)\.([a-z]+)\.(requested|inflight)$`)
+func hudiEventsNative(src hudiNativeSource)([]hudiEventNative,error){
+ hist:=".hoodie/timeline/history"
+ if _,e:=src.r.Stat(src.name(hist));e==nil{
+  if e=src.walk(hist,func(f FileTreeInfo)error{if f.Type==0&&f.Size>0{return fmt.Errorf("hudi archived timeline not supported")};return nil});e!=nil{return nil,e}
+ }else if !errors.Is(e,fs.ErrNotExist){return nil,e}
+ entries,e:=src.r.ReadDir(src.name(".hoodie/timeline"));if e!=nil{return nil,e}
+ var out []hudiEventNative;completed:=map[string]string{};pending:=map[string]string{}
+ for _,f:=range entries{
+  if e:=src.ctx.Err();e!=nil{return nil,e};if f.Type==fs.ModeDir{continue};if f.Type!=0{return nil,fmt.Errorf("hudi timeline nonregular")}
+  m:=hudiNativeTimeline.FindStringSubmatch(f.Path)
+  if m==nil{
+   if m=hudiNativePending.FindStringSubmatch(f.Path);m!=nil{if old,yes:=pending[m[1]];yes&&old!=m[2]{return nil,fmt.Errorf("hudi conflicting pending actions")};pending[m[1]]=m[2]}
+   continue
+  }
+  if _,yes:=completed[m[1]];yes{return nil,fmt.Errorf("hudi duplicate completed requested instant")}
+  completed[m[1]]=m[3]
+  switch m[3]{case "clean","savepoint","indexing":continue;case "commit","deltacommit","replacecommit":default:return nil,fmt.Errorf("hudi unsupported completed action %s",m[3])}
+  raw,e:=src.body(".hoodie/timeline/"+f.Path);if e!=nil{return nil,e}
+  av,e:=bergAvroOpen(raw);if e!=nil{return nil,e};v:=hudiEventNative{requested:m[1],completion:m[2],kind:m[3]};records:=0
+  if e=av.each(nil,func(r *bergAvroRecord)error{records++;if records!=1{return fmt.Errorf("hudi multiple timeline records")};return hudiRecordNative(r,&v)});e!=nil{return nil,e}
+  if records!=1{return nil,fmt.Errorf("hudi missing event record")};out=append(out,v)
+ }
+ for instant,p:=range pending{c,ok:=completed[instant];if !ok||c!=p&&!(p=="compaction"&&c=="commit")&&!(p=="logcompaction"&&c=="deltacommit"){return nil,fmt.Errorf("hudi unresolved pending instant %s",instant)}}
+ slices.SortFunc(out,func(a,b hudiEventNative)int{return strings.Compare(a.completion,b.completion)})
+ for i:=range out{if i>0&&(out[i-1].requested>=out[i].requested||out[i-1].completion>=out[i].completion){return nil,fmt.Errorf("hudi nonsequential timeline not supported")}}
+ if len(out)==0{return nil,fmt.Errorf("hudi no completed data instant")}
+ return out,nil
+}
+type HudiClosureFile struct{Path string `json:"path"`;Bytes int64 `json:"bytes"`;SHA256 string `json:"sha256,omitempty"`}
+type HudiClosureResult struct{
+ Table string `json:"table"`;Version int `json:"version"`;Type string `json:"type"`
+ SourceGeneration uint64 `json:"source_generation"`;SourceCommitment string `json:"source_commitment"`
+ DataFiles int `json:"data_files"`;MetadataFiles int `json:"metadata_files"`;UserLogBlocks int `json:"user_log_blocks"`;Files []HudiClosureFile `json:"files"`;Bytes int64 `json:"bytes"`;SHA256 string `json:"closure_sha256,omitempty"`
+ TargetTree string `json:"target_tree,omitempty"`;TargetGeneration uint64 `json:"target_generation,omitempty"`
+}
+func hudiNativeProps(src hudiNativeSource)(map[string]string,error){
+ b,e:=src.body(".hoodie/hoodie.properties");if e!=nil{return nil,e};p:=map[string]string{}
+ for _,line:=range strings.Split(string(b),"\n"){line=strings.TrimSpace(line);if line==""||strings.HasPrefix(line,"#")||strings.HasPrefix(line,"!"){continue};k,v,yes:=strings.Cut(line,"=");if !yes||k==""{return nil,fmt.Errorf("hudi unsupported properties syntax")};if _,yes=p[k];yes{return nil,fmt.Errorf("hudi duplicate property")};p[k]=v}
+ if p["hoodie.table.version"]!="8"&&p["hoodie.table.version"]!="9"{return nil,fmt.Errorf("hudi unsupported table version")}
+ if p["hoodie.table.type"]!="COPY_ON_WRITE"&&p["hoodie.table.type"]!="MERGE_ON_READ"{return nil,fmt.Errorf("hudi unsupported table type")}
+ if p["hoodie.table.cdc.enabled"]=="true"||p["hoodie.table.multiple.base.file.formats.enable"]=="true"{return nil,fmt.Errorf("hudi CDC / mixed base format closure not covered")}
+ return p,nil
+}
+func hudiNativePlan(src hudiNativeSource,deep bool)(HudiClosureResult,error){
+ var res HudiClosureResult;props,e:=hudiNativeProps(src);if e!=nil{return res,e}
+ if props["hoodie.table.base.file.format"]!="PARQUET"{return res,fmt.Errorf("hudi unsupported user base format")}
+ res.Version,_=strconv.Atoi(props["hoodie.table.version"]);res.Table=props["hoodie.table.name"];res.Type=props["hoodie.table.type"]
+ _,active,instants,e:=hudiClosureNative(src);if e!=nil{return res,e};res.DataFiles=len(active)
+ paths:=map[string]bool{}
+ for p:=range active{
+  paths[p]=true
+  if strings.Contains(path.Base(p),".log."){
+   if res.Type!="MERGE_ON_READ"{return res,fmt.Errorf("hudi log in copy-on-write table")}
+   f,e:=src.open(p);if e!=nil{return res,e};blocks,e:=hudiLogNative(f,f.Info.Size,instants);if e!=nil{return res,e};if len(blocks)==0{return res,fmt.Errorf("hudi empty selected log")};res.UserLogBlocks+=len(blocks)
+  }else if !strings.HasSuffix(p,".parquet"){return res,fmt.Errorf("hudi unsupported selected data base")}
+ }
+ const md=".hoodie/metadata"
+ if _,e=src.r.Stat(src.name(md+"/.hoodie/hoodie.properties"));e==nil{
+  ms:=src.sub(md);mp,e:=hudiNativeProps(ms);if e!=nil{return res,e};if mp["hoodie.table.base.file.format"]!="HFILE"{return res,fmt.Errorf("hudi metadata base format not covered")}
+  _,ma,_,e:=hudiClosureNative(ms);if e!=nil{return res,e};res.MetadataFiles=len(ma);for p:=range ma{paths[md+"/"+p]=true}
+ }else if !errors.Is(e,fs.ErrNotExist)||props["hoodie.table.metadata.partitions"]!=""{return res,fmt.Errorf("hudi required metadata table missing: %w",e)}
+ // Retain control records and partition metadata, not obsolete base/log bodies.
+ if e=src.walk("",func(f FileTreeInfo)error{
+  if f.Path==""||f.Type==fs.ModeDir{return nil}
+  p:=f.Path;if strings.HasPrefix(p,md+"/"){q:=strings.TrimPrefix(p,md+"/");if !strings.HasPrefix(q,".hoodie/")&&!strings.HasPrefix(path.Base(q),".hoodie_partition_metadata"){return nil}}else if !strings.HasPrefix(p,".hoodie/")&&!strings.HasPrefix(path.Base(p),".hoodie_partition_metadata"){return nil}
+  if f.Type!=0{return fmt.Errorf("hudi nonregular control file")};paths[p]=true;return nil
+ });e!=nil{return res,e}
+ res.SourceGeneration=src.r.root.Gen;res.SourceCommitment=hex.EncodeToString(src.r.root.commit[:])
+ var h hash.Hash;var scratch []byte
+ if deep{h=sha256.New();fmt.Fprintf(h,"zeros3-hudi-closure-v1\n%q %d\n",res.Table,res.Version);scratch=make([]byte,64<<10)}
+ for _,p:=range slices.Sorted(maps.Keys(paths)){
+  f,e:=src.open(p);if e!=nil{return res,e};if f.Info.Size<0||f.Info.Size>math.MaxInt64-res.Bytes{return res,fmt.Errorf("hudi closure overflow")};q:=HudiClosureFile{Path:p,Bytes:f.Info.Size};res.Bytes+=q.Bytes
+  if deep{sha:=sha256.New();for off:=int64(0);off<f.Info.Size;{if e:=src.ctx.Err();e!=nil{return res,e};n:=min(int64(len(scratch)),f.Info.Size-off);if e:=repPQreadFull(f,scratch[:n],off);e!=nil{return res,e};sha.Write(scratch[:n]);off+=n};q.SHA256=hex.EncodeToString(sha.Sum(nil));fmt.Fprintf(h,"%q %d %s\n",q.Path,q.Bytes,q.SHA256)}
+  res.Files=append(res.Files,q)
+ }
+ if deep{res.SHA256=hex.EncodeToString(h.Sum(nil))};return res,nil
+}
+func(s *Store) HudiClosure(ctx context.Context,tree string,gen uint64,prefix string,deep bool)(HudiClosureResult,error){
+ if prefix!=""{if _,e:=hudiRelativeNative(prefix);e!=nil{return HudiClosureResult{},e}}
+ r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return HudiClosureResult{},e};defer r.Close();return hudiNativePlan(hudiNativeSource{r,prefix,ctx},deep)
+}
+func(s *Store) HudiTree(ctx context.Context,tree string,gen uint64,prefix string,deep bool,dest string)(HudiClosureResult,error){
+ if prefix!=""{if _,e:=hudiRelativeNative(prefix);e!=nil{return HudiClosureResult{},e}}
+ if dest=="new"{dest=newUUIDv7()};if dest==tree{return HudiClosureResult{},fmt.Errorf("hudi separate destination required")}
+ r,e:=s.FileTreeOpenReader(tree,gen);if e!=nil{return HudiClosureResult{},e};defer r.Close();src:=hudiNativeSource{r,prefix,ctx};res,e:=hudiNativePlan(src,deep);if e!=nil{return res,e}
+ dirs:=map[string]bool{};for _,f:=range res.Files{for p:=path.Dir(f.Path);p!=".";p=path.Dir(p){dirs[p]=true}}
+ ds:=slices.SortedFunc(maps.Keys(dirs),func(a,b string)int{return cmp.Or(cmp.Compare(strings.Count(a,"/"),strings.Count(b,"/")),strings.Compare(a,b))})
+ applied,e:=s.FileTreeApply(dest,FileTreeApplyOptions{Create:true},func(fn func(int,*FileTreeOp)error)error{
+  n:=0;for _,p:=range ds{n++;if e:=ctx.Err();e!=nil{return e};if e:=fn(n,&FileTreeOp{Op:"mkdir",Path:p,All:true});e!=nil{return e}}
+  for _,f:=range res.Files{n++;if e:=ctx.Err();e!=nil{return e};from:=ComposeSource{Tree:tree,Generation:res.SourceGeneration,Commitment:res.SourceCommitment,Path:src.name(f.Path)};if e:=fn(n,&FileTreeOp{Op:"compose",Path:f.Path,All:true,From:&from,SHA256:f.SHA256});e!=nil{return e}};return nil})
+ if e!=nil{return res,e};if applied.Status!="committed"||applied.Root==nil{return res,fmt.Errorf("hudi destination was not committed")};res.TargetTree,res.TargetGeneration=dest,applied.Root.Gen;return res,nil
+}
+func runDatasetHudi(args []string,create bool){
+ f:=flag.NewFlagSet("dataset hudi",flag.ExitOnError);store:=f.String("store","./zeros3-data","offline store");gen:=f.Uint64("generation",0,"pinned source generation (0: head)");prefix:=f.String("path","","Hudi directory within tree");deep:=f.Bool("deep",false,"read and SHA256 verify selected bodies");f.Parse(args);n:=1;if create{n++};if f.NArg()!=n{fmt.Fprintln(os.Stderr,"usage: zeros3 dataset hudi-closure|hudi-tree -store DIR [-generation N] [-path PREFIX] [-deep] SOURCE [DEST|new]");os.Exit(2)}
+ fail:=func(e error){if e!=nil{fmt.Fprintln(os.Stderr,"zeros3: dataset hudi:",e);os.Exit(1)}};_,e:=os.Stat(*store);fail(e);s,e:=OpenStore(*store);fail(e);defer s.Close();var res HudiClosureResult;if create{res,e=s.HudiTree(context.Background(),f.Arg(0),*gen,*prefix,*deep,f.Arg(1))}else{res,e=s.HudiClosure(context.Background(),f.Arg(0),*gen,*prefix,*deep)};fail(e);volPrint(res)
+}

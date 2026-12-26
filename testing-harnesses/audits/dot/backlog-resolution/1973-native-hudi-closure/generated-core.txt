@@ -1,0 +1,390 @@
+type hudiStatNative struct {
+	partition, id, path, base, prev string
+	logs                            []string
+	size                            int64
+}
+type hudiEventNative struct {
+	requested, completion, kind string
+	writes                      []hudiStatNative
+	replaces                    map[string][]string
+}
+type hudiGroupNative struct{ partition, id string }
+type hudiSliceNative struct {
+	Base string
+	Logs []string
+}
+
+const hudiNameFieldNative = 1 << 30 // dynamic Hudi Avro schema uses names rather than Iceberg IDs
+func hudiRelativeNative(p string) (string, error) {
+	if p == "" || strings.HasPrefix(p, "/") || strings.Contains(p, "://") || strings.ContainsRune(p, 0) {
+		return "", fmt.Errorf("nonrelative Hudi path")
+	}
+	for _, v := range strings.Split(p, "/") {
+		if v == "" || v == "." || v == ".." {
+			return "", fmt.Errorf("noncanonical Hudi path")
+		}
+	}
+	return p, nil
+}
+func hudiJoinNative(part, name string) (string, error) {
+	if part == "" {
+		return hudiRelativeNative(name)
+	}
+	return hudiRelativeNative(part + "/" + name)
+}
+func hudiStringNative(b []byte) (string, int, error) {
+	n, k := binary.Varint(b)
+	if k <= 0 || n < 0 || n > int64(len(b)-k) || !utf8.Valid(b[k:k+int(n)]) {
+		return "", 0, fmt.Errorf("invalid Avro string")
+	}
+	return string(b[k : k+int(n)]), k + int(n), nil
+}
+func hudiUnionNative(t *bergAvroType, b []byte) (*bergAvroType, []byte, error) {
+	for t != nil && t.kind == "union" {
+		v, n := binary.Varint(b)
+		if n <= 0 || v < 0 || v >= int64(len(t.union)) {
+			return nil, nil, fmt.Errorf("invalid Avro union")
+		}
+		t, b = t.union[v], b[n:]
+	}
+	if t != nil && t.kind == "null" {
+		return nil, nil, nil
+	}
+	return t, b, nil
+}
+func hudiArrayStringsNative(t *bergAvroType, b []byte) ([]string, error) {
+	t, b, e := hudiUnionNative(t, b)
+	if e != nil || t == nil {
+		return nil, e
+	}
+	if t.kind != "array" {
+		return nil, fmt.Errorf("expected Avro array")
+	}
+	var out []string
+	var err error
+	n, ok := t.items(b, 0, func(v []byte) {
+		if err != nil {
+			return
+		}
+		it, raw, e := hudiUnionNative(t.item, v)
+		if e != nil || it == nil || it.kind != "string" {
+			err = fmt.Errorf("invalid Avro array element")
+			return
+		}
+		q, n, e := hudiStringNative(raw)
+		if e != nil || n != len(raw) {
+			err = fmt.Errorf("bad string element")
+			return
+		}
+		out = append(out, q)
+	})
+	if !ok || n != len(b) {
+		return nil, fmt.Errorf("invalid Avro array geometry")
+	}
+	return out, err
+}
+func hudiRecordNative(r *bergAvroRecord, e *hudiEventNative) error {
+	t, b, _ := r.value(hudiNameFieldNative, "partitionToWriteStats")
+	if t == nil || t.kind != "map" {
+		return fmt.Errorf("no Hudi write map")
+	}
+	var bad error
+	seen := map[string]bool{}
+	n, ok := t.items(b, 0, func(raw []byte) {
+		if bad != nil {
+			return
+		}
+		part, k, err := hudiStringNative(raw)
+		if err != nil || seen[part] {
+			bad = fmt.Errorf("bad/duplicate partition")
+			return
+		}
+		seen[part] = true
+		array, body, err := hudiUnionNative(t.item, raw[k:])
+		if err != nil || array == nil || array.kind != "array" {
+			bad = fmt.Errorf("bad Hudi write items")
+			return
+		}
+		used, good := array.items(body, 0, func(v []byte) {
+			if bad != nil {
+				return
+			}
+			rec, b, err := hudiUnionNative(array.item, v)
+			if err != nil || rec == nil {
+				bad = fmt.Errorf("invalid stat record")
+				return
+			}
+			x, err := rec.cut(b)
+			if err != nil {
+				bad = err
+				return
+			}
+			var w hudiStatNative
+			w.partition = part
+			w.id, _ = x.text(hudiNameFieldNative, "fileId")
+			w.path, _ = x.text(hudiNameFieldNative, "path")
+			w.base, _ = x.text(hudiNameFieldNative, "baseFile")
+			w.prev, _ = x.text(hudiNameFieldNative, "prevCommit")
+			if p, yes := x.text(hudiNameFieldNative, "partitionPath"); yes && p != part {
+				bad = fmt.Errorf("Hudi partition mismatch")
+				return
+			}
+			if n, yes := x.long(hudiNameFieldNative, "fileSizeInBytes"); yes {
+				w.size = n
+			} else {
+				w.size = -1
+			}
+			a, b, _ := x.value(hudiNameFieldNative, "logFiles")
+			w.logs, err = hudiArrayStringsNative(a, b)
+			if err != nil {
+				bad = err
+				return
+			}
+			if w.id == "" || w.path == "" {
+				bad = fmt.Errorf("missing stat path/id")
+				return
+			}
+			e.writes = append(e.writes, w)
+		})
+		if !good || used != len(body) {
+			bad = fmt.Errorf("invalid Hudi write stats array")
+		}
+	})
+	if !ok || n != len(b) {
+		return fmt.Errorf("invalid Hudi map geometry")
+	}
+	if bad != nil {
+		return bad
+	}
+	t, b, _ = r.value(hudiNameFieldNative, "partitionToReplaceFileIds")
+	if t == nil {
+		return nil
+	}
+	if t.kind != "map" {
+		return fmt.Errorf("replace map kind")
+	}
+	e.replaces = map[string][]string{}
+	n, ok = t.items(b, 0, func(v []byte) {
+		if bad != nil {
+			return
+		}
+		p, k, err := hudiStringNative(v)
+		if err != nil {
+			bad = err
+			return
+		}
+		if _, exists := e.replaces[p]; exists {
+			bad = fmt.Errorf("duplicate replacement partition")
+			return
+		}
+		e.replaces[p], bad = hudiArrayStringsNative(t.item, v[k:])
+	})
+	if !ok || n != len(b) {
+		return fmt.Errorf("replace map geometry")
+	}
+	return bad
+}
+
+
+func hudiClosureNative(src hudiNativeSource) (map[hudiGroupNative]hudiSliceNative, map[string]bool, map[string]bool, error) {
+	ev, e := hudiEventsNative(src)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	groups := map[hudiGroupNative]hudiSliceNative{}
+	instants := map[string]bool{}
+	sizes := map[string]int64{}
+	for _, v := range ev {
+ if e:=src.ctx.Err();e!=nil{return nil,nil,nil,e}
+		instants[v.requested] = true
+		for p, ids := range v.replaces {
+			for _, id := range ids {
+				k := hudiGroupNative{p, id}
+				if _, ok := groups[k]; !ok {
+					return nil, nil, nil, fmt.Errorf("unknown replaced group")
+				}
+				delete(groups, k)
+			}
+		}
+		for _, w := range v.writes {
+			filePath, e := hudiRelativeNative(w.path)
+			if e != nil {
+				return nil, nil, nil, e
+			}
+			dir, name := path.Dir(filePath), path.Base(filePath)
+			if dir == "." {
+				dir = ""
+			}
+			if dir != w.partition {
+				return nil, nil, nil, fmt.Errorf("physical partition")
+			}
+			k := hudiGroupNative{w.partition, w.id}
+			cur := groups[k]
+			if strings.HasPrefix(name, ".") && strings.Contains(name, ".log.") {
+				if !strings.HasPrefix(name, "."+w.id+"_") {
+					return nil, nil, nil, fmt.Errorf("log group")
+				}
+				if w.base != "" && w.base != "null" {
+					p, e := hudiJoinNative(w.partition, w.base)
+					if e != nil {
+						return nil, nil, nil, e
+					}
+					if cur.Base != "" && cur.Base != p {
+						return nil, nil, nil, fmt.Errorf("log base changed")
+					}
+					cur.Base = p
+				}
+				if !slices.Contains(cur.Logs, filePath) {
+					cur.Logs = append(cur.Logs, filePath)
+				}
+				for _, name := range w.logs {
+					p, e := hudiJoinNative(w.partition, name)
+					if e != nil {
+						return nil, nil, nil, e
+					}
+					if !slices.Contains(cur.Logs, p) {
+						cur.Logs = append(cur.Logs, p)
+					}
+				}
+			} else {
+				if !strings.HasPrefix(name, w.id+"_") {
+					return nil, nil, nil, fmt.Errorf("base group")
+				}
+				cur = hudiSliceNative{Base: filePath}
+			}
+			groups[k] = cur
+			if w.size >= 0 {
+				sizes[filePath] = w.size
+			}
+		}
+	}
+	active := map[string]bool{}
+	for _, v := range groups {
+		if v.Base != "" {
+			active[v.Base] = true
+		}
+		for _, p := range v.Logs {
+			active[p] = true
+		}
+	}
+	for p := range active {
+		st, e := src.r.Stat(src.name(p))
+		if e != nil || st.Type != 0 || st.Size < sizes[p] {
+			return nil, nil, nil, fmt.Errorf("active Hudi file missing/short: %s", p)
+		}
+	}
+	return groups, active, instants, nil
+}
+
+type hudiBlockNative struct {
+	Type                  uint32
+	Instant               string
+	ContentBytes, Records int64
+	Start, End            int64
+}
+
+func hudiLogNative(r io.ReaderAt, size int64, instants map[string]bool) ([]hudiBlockNative, error) {
+	var out []hudiBlockNative
+	at := int64(0)
+	read := func(p []byte, off int64) error {
+		if off < 0 || off > size || int64(len(p)) > size-off {
+			return io.ErrUnexpectedEOF
+		}
+		return repPQreadFull(r, p, off)
+	}
+	for at < size {
+		start := at
+		var head [22]byte
+		if e := read(head[:], at); e != nil {
+			return nil, e
+		}
+		if string(head[:6]) != "#HUDI#" || binary.BigEndian.Uint32(head[14:]) != 1 {
+			return nil, fmt.Errorf("invalid actual Hudi frame")
+		}
+		length := binary.BigEndian.Uint64(head[6:])
+		if length > uint64(size-at-14) || length < 16 {
+			return nil, fmt.Errorf("Hudi block bounds")
+		}
+		end := at + 14 + int64(length)
+		typ := binary.BigEndian.Uint32(head[18:])
+		at += 22
+		parseMap := func() (map[uint32]string, error) {
+			var w [8]byte
+			if at > end-12 || read(w[:4], at) != nil {
+				return nil, io.ErrUnexpectedEOF
+			}
+			count := binary.BigEndian.Uint32(w[:4])
+			at += 4
+			if uint64(count) > uint64(end-at-8)/8 {
+				return nil, fmt.Errorf("Hudi metadata map")
+			}
+			m := map[uint32]string{}
+			for i := uint32(0); i < count; i++ {
+				if at > end-16 || read(w[:], at) != nil {
+					return nil, io.ErrUnexpectedEOF
+				}
+				k, n := binary.BigEndian.Uint32(w[:4]), binary.BigEndian.Uint32(w[4:])
+				at += 8
+				if int64(n) > end-at-8 {
+					return nil, io.ErrUnexpectedEOF
+				}
+				if _, ok := m[k]; ok {
+					return nil, fmt.Errorf("duplicate Hudi metadata")
+				}
+				// Only the completed requested instant is needed for physical closure.
+				if k == 0 {
+					if n > 128 {
+						return nil, fmt.Errorf("Hudi instant width")
+					}
+					b := make([]byte, n)
+					if e := read(b, at); e != nil {
+						return nil, e
+					}
+					m[k] = string(b)
+				} else {
+					m[k] = ""
+				}
+				at += int64(n)
+			}
+			return m, nil
+		}
+		h, e := parseMap()
+		if e != nil {
+			return nil, e
+		}
+		if !instants[h[0]] {
+			return nil, fmt.Errorf("uncommitted Hudi log block")
+		}
+		var word [8]byte
+		if at > end-16 || read(word[:], at) != nil {
+			return nil, io.ErrUnexpectedEOF
+		}
+		n := binary.BigEndian.Uint64(word[:])
+		at += 8
+		if end-at < 12 || n > uint64(end-at-12) {
+			return nil, io.ErrUnexpectedEOF
+		}
+		records := int64(-1)
+		switch typ {
+		case 5:
+			f, e := repPQOpen(io.NewSectionReader(r, at, int64(n)), int64(n), repStructuredParquetLimits())
+			if e != nil {
+				return nil, e
+			}
+			records = f.NumRows
+		case 1, 3, 4, 6:
+		default:
+			return nil, fmt.Errorf("unsupported Hudi block type %d", typ)
+		}
+		at += int64(n)
+		if _, e = parseMap(); e != nil {
+			return nil, e
+		}
+		if at != end-8 || read(word[:], at) != nil || binary.BigEndian.Uint64(word[:]) != length+6 {
+			return nil, fmt.Errorf("Hudi reverse block extent")
+		}
+		at = end
+		out = append(out, hudiBlockNative{typ, h[0], int64(n), records, start, end})
+	}
+	return out, nil
+}
