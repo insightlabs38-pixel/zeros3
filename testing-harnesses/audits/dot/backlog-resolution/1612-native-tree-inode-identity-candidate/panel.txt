@@ -1,0 +1,8 @@
+=== RUN   TestBacklogTreeIdentity1612
+    regression_test.go:59: tree1612 n=1024 replacement refused before read
+    regression_test.go:59: tree1612 n=131072 replacement refused before read
+--- PASS: TestBacklogTreeIdentity1612 (0.01s)
+=== RUN   TestBacklogTreeIdentityOnline1612
+    regression_test.go:131: tree1612 actual signed online stable tree and hardlink native deep passed
+--- PASS: TestBacklogTreeIdentityOnline1612 (0.02s)
+PASS
