@@ -1,0 +1,12 @@
+=== RUN   TestBacklogProtectedBatchTar1683
+    regression_test.go:103: batch1683 true same-pack selected=16 bodies=48 actual_packs=24
+    regression_test.go:189: batch1683 domains=3 shared=false objects=16 tar_bytes=1057792 data_helper=1330688 metadata_helper=109616 data_pack_opens=16 reconstructed=0 elapsed_ms=20.100
+    regression_test.go:189: batch1683 domains=3 shared=true objects=16 tar_bytes=1057792 data_helper=1058560 metadata_helper=6851 data_pack_opens=8 reconstructed=0 elapsed_ms=8.470
+    regression_test.go:189: batch1683 domains=3 shared=true objects=16 tar_bytes=1057792 data_helper=1058560 metadata_helper=6851 data_pack_opens=8 reconstructed=0 elapsed_ms=10.655
+    regression_test.go:189: batch1683 domains=3 shared=false objects=16 tar_bytes=1057792 data_helper=1330688 metadata_helper=109616 data_pack_opens=16 reconstructed=0 elapsed_ms=19.239
+    regression_test.go:189: batch1683 domains=2 shared=false objects=16 tar_bytes=1057792 data_helper=1840064 metadata_helper=109616 data_pack_opens=16 reconstructed=50 elapsed_ms=18.390
+    regression_test.go:189: batch1683 domains=2 shared=true objects=16 tar_bytes=1057792 data_helper=1457864 metadata_helper=6851 data_pack_opens=8 reconstructed=27 elapsed_ms=9.482
+    regression_test.go:189: batch1683 domains=2 shared=true objects=16 tar_bytes=1057792 data_helper=1457864 metadata_helper=6851 data_pack_opens=8 reconstructed=27 elapsed_ms=9.114
+    regression_test.go:189: batch1683 domains=2 shared=false objects=16 tar_bytes=1057792 data_helper=1840064 metadata_helper=109616 data_pack_opens=16 reconstructed=50 elapsed_ms=16.912
+--- PASS: TestBacklogProtectedBatchTar1683 (0.23s)
+PASS

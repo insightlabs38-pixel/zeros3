@@ -1,0 +1,10 @@
+=== RUN   TestBacklogProtectedFullTableParserCost1684
+    regression_test.go:79: parser1684 native files=11991 pieces=51 table_bytes=1092581 source_file_bytes=100623135
+    regression_test.go:103: parser1684 trial=0 stock=true wall_ns=19290652 alloc=29969664
+    regression_test.go:103: parser1684 trial=1 stock=false wall_ns=26623158 alloc=29969664
+    regression_test.go:103: parser1684 trial=2 stock=false wall_ns=28036838 alloc=29969664
+    regression_test.go:103: parser1684 trial=3 stock=true wall_ns=21215340 alloc=29969664
+    regression_test.go:103: parser1684 trial=4 stock=true wall_ns=26521870 alloc=29969664
+    regression_test.go:103: parser1684 trial=5 stock=false wall_ns=25401132 alloc=29969664
+--- PASS: TestBacklogProtectedFullTableParserCost1684 (4.16s)
+PASS
