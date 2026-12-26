@@ -29549,6 +29549,7 @@ type journalCreateBucketPayload struct {
 	Bucket     string    `json:"bucket"`
 	CreatedAt  time.Time `json:"created_at"`
 	Versioning string    `json:"versioning,omitempty"` // "Enabled": a later record of a bucket that exists (section 16zs)
+	Lifecycle  *string   `json:"lifecycle,omitempty"`  // so is this: its rules from now on, "" for none (section 16zs2)
 }
 
 type journalPutPayload struct {
@@ -32162,9 +32163,10 @@ type objectEntry struct {
 type bucketEntry struct {
 	name      string
 	createdAt time.Time
-	count     int    // visible objects; the rows live in Store.ns
-	versions  bool   // S3 clients see its versions (section 16zs)
-	since     uint64 // and what has this sequence or a later one; 0: from before the store was opened
+	count     int        // visible objects; the rows live in Store.ns
+	versions  bool       // S3 clients see its versions (section 16zs)
+	since     uint64     // and what has this sequence or a later one; 0: from before the store was opened
+	lifecycle *lifecycle // the rules by which its contents expire (section 16zs2)
 }
 
 // historyVersionEntry is one retained, immutable historical object state
@@ -32230,6 +32232,8 @@ type Store struct {
 	replayParts                   transactionParts // section 16zq: of a transaction whose last part replay has not read yet
 	txnRows                       atomic.Int64     // rows of transactions since the last seal, about
 	anyVersions                   atomic.Bool      // section 16zs: a bucket keeps versions, or did
+	anyLifecycle                  atomic.Bool      // section 16zs2: a bucket has rules, or had
+	lifecycleRun                  atomic.Pointer[lifecycleRunner]
 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
@@ -34416,6 +34420,8 @@ type nsBucketRec struct {
 	Created  time.Time
 	Count    int
 	Versions bool
+	// Lifecycle is the bucket's rules as its record has them (section 16zs2).
+	Lifecycle string
 }
 
 type nsUploadRec struct {
@@ -35642,7 +35648,7 @@ func (s *Store) nsSpill() {
 	snap := &nsSnapshot{gen: ns.gen, obj: ns.obj, hist: ns.hist, objOv: ns.objMut, histOv: ns.histMut}
 	for _, name := range slices.Sorted(maps.Keys(s.buckets)) {
 		b := s.buckets[name]
-		snap.buckets = append(snap.buckets, nsBucketRec{b.name, b.createdAt, b.count, b.versions})
+		snap.buckets = append(snap.buckets, nsBucketRec{b.name, b.createdAt, b.count, b.versions, b.lifecycle.record()})
 	}
 	gen, err := s.nsBuild(snap)
 	if err != nil {
@@ -35740,7 +35746,7 @@ func (s *Store) nsFreeze(publish bool) (*nsSnapshot, error) {
 		snap.buckets = make([]nsBucketRec, 0, len(s.buckets))
 	}
 	for _, b := range s.buckets {
-		snap.buckets = append(snap.buckets, nsBucketRec{b.name, b.createdAt, b.count, b.versions})
+		snap.buckets = append(snap.buckets, nsBucketRec{b.name, b.createdAt, b.count, b.versions, b.lifecycle.record()})
 	}
 	if len(s.uploads) != 0 {
 		snap.uploads = make([]nsUploadRec, 0, len(s.uploads))
@@ -39214,6 +39220,9 @@ func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) er
 		if b.Versions {
 			s.anyVersions.Store(true)
 		}
+		if err := s.adoptLifecycle(buckets[b.Name], b.Lifecycle); err != nil {
+			return fmt.Errorf("%w: %v", errCheckpointBody, err)
+		}
 	}
 	if rows != m.Obj.Rows {
 		return fmt.Errorf("%w: bucket counts disagree with the object table", errCheckpointBody)
@@ -40078,6 +40087,11 @@ func (s *Store) applyOneRecord(rec journalRecord) error {
 			s.buckets[p.Bucket].versions = true
 			s.anyVersions.Store(true)
 		}
+		if p.Lifecycle != nil {
+			if err := s.adoptLifecycle(s.buckets[p.Bucket], *p.Lifecycle); err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
+			}
+		}
 	case recordTypePutObjectRoot:
 		var p journalPutPayload
 		if err := json.Unmarshal(rec.payload, &p); err != nil {
@@ -40660,6 +40674,7 @@ func (s *Store) endWriting() error {
 	s.writingEnded = true
 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
 	s.foldStop.Store(true)
+	s.lifecycleRun.Load().stop()
 	s.stopMaintenance()
 	s.stopHealing()
 	s.graphClosed.Store(true)
@@ -44290,7 +44305,7 @@ type s3ErrorBody struct {
 
 func s3ErrorStatus(code string) int {
 	switch code {
-	case "NoSuchBucket", "NoSuchKey", "NoSuchVersion":
+	case "NoSuchBucket", "NoSuchKey", "NoSuchVersion", "NoSuchLifecycleConfiguration":
 		return http.StatusNotFound
 	case "InvalidAccessKeyId", "SignatureDoesNotMatch", "AccessDenied", "RequestTimeTooSkewed",
 		"AuthorizationHeaderMalformed", "XAmzContentSHA256Mismatch", "QuotaExceeded":
@@ -45529,6 +45544,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleBudgets(w)
 		return
 	}
+	if rawPath == zeros3LifecyclePath {
+		srv.handleLifecycle(w, r, rawQuery, check)
+		return
+	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
 		srv.handleTree(w, r, rawPath, rawQuery, check)
 		return
@@ -45630,6 +45649,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if qerr == nil {
 		version, versionOp = srv.versionQuery(r.Method, bucket, key, mpQuery)
 	}
+	lifecycleOp := qerr == nil && srv.lifecycleQuery(r.Method, bucket, key, mpQuery)
 	if code, msg := refuseUnsupportedQuery(key, mpQuery, qerr); code != "" {
 		if r.Method == http.MethodHead {
 			writeS3ErrorStatusOnly(w, code)
@@ -45658,6 +45678,8 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case versionOp == "versioning":
 		srv.handleBucketVersioning(w, r, bucket, rawPath, check)
+	case lifecycleOp:
+		srv.handleBucketLifecycle(w, r, bucket, rawPath, check)
 	case versionOp == "versions":
 		srv.handleListVersions(w, bucket, rawQuery)
 	case version != "" && r.Method == http.MethodDelete:
@@ -46051,6 +46073,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		return
 	}
 	srv.setVersion(w, bucket, entry)
+	srv.setExpirationOf(w, bucket, key, entry)
 	w.Header().Set("Etag", `"`+entry.etag+`"`)
 	w.WriteHeader(http.StatusOK)
 	fireTestHook(hookAfterAck)
@@ -48751,6 +48774,7 @@ func (srv *Server) handleGetObject(w http.ResponseWriter, r *http.Request, bucke
 		writeGetObjectError(w, bucket, key, err)
 		return
 	}
+	srv.setExpirationRead(w, r, bucket, key, entry, man)
 	if outcome == getConditionNotModified {
 		writeObjectHeaders(w, entry, man.man)
 		w.WriteHeader(http.StatusNotModified)
@@ -48837,6 +48861,7 @@ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, buck
 		var man *servedManifest
 		if man, err = srv.store.servedManifest(entry.manifestUUID, entry.manifestSHA256); err == nil {
 			writeObjectHeaders(w, entry, man.man)
+			srv.setExpirationRead(w, r, bucket, key, entry, man)
 			if outcome == getConditionNotModified {
 				w.WriteHeader(http.StatusNotModified)
 			} else {
@@ -49839,6 +49864,7 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 		return
 	}
 	srv.setVersion(w, dstBucket, entry)
+	srv.setExpirationOf(w, dstBucket, dstKey, entry)
 	if srcVersion != "" {
 		w.Header().Set(versionSourceHeader, srcVersion)
 	}
@@ -51694,6 +51720,7 @@ func (srv *Server) handleCreateMultipartUpload(w http.ResponseWriter, r *http.Re
 		writeMultipartError(w, err, "/"+bucket+"/"+key)
 		return
 	}
+	srv.setAbortDate(w, bucket, uploadID)
 	writeXML(w, http.StatusOK, initiateMultipartUploadResult{Bucket: bucket, Key: key, UploadId: uploadID})
 }
 
@@ -51873,6 +51900,7 @@ func (srv *Server) handleListParts(w http.ResponseWriter, bucket, key, uploadID,
 		MaxParts:             maxParts,
 		IsTruncated:          page.truncated,
 	}
+	srv.setAbortDate(w, bucket, uploadID)
 	for _, p := range page.parts {
 		result.Part = append(result.Part, partXML{
 			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
@@ -51982,6 +52010,7 @@ func (srv *Server) handleCompleteMultipartUpload(w http.ResponseWriter, r *http.
 		return
 	}
 	srv.setVersion(w, bucket, entry)
+	srv.setExpirationOf(w, bucket, key, entry)
 	writeXML(w, http.StatusOK, completeMultipartUploadResult{
 		Location: "/" + bucket + "/" + key, Bucket: bucket, Key: key, ETag: `"` + entry.etag + `"`,
 	})
@@ -110143,6 +110172,7 @@ func runServe(args []string) {
 		}
 		if sealed == "" && remoteReadOnlyReason(store.root) == "" {
 			store.startHealing()
+			store.startLifecycle(time.Now)
 		}
 		// A long journal suffix (or no checkpoint at all) is folded and published
 		// now rather than at the next write, so the next start is a checkpoint load.
@@ -145729,7 +145759,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != objectVersionsFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
@@ -181845,7 +181875,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != objectVersionsFeature && x != ftMetaFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
 			return x
 		}
 	}
@@ -241292,6 +241322,1568 @@ func (srv *Server) handleListVersions(w http.ResponseWriter, bucket, rawQuery st
 }
 
 // =============================================================================
+// 16zs2. Lifecycle rules of buckets: what expires, and when (DF203)
+//
+// The store keeps what it is given, and so far only clients and an operator's flags removed anything: whoever wanted "old versions go
+// after 30 days" listed every version and deleted by ID. PutBucketLifecycleConfiguration hands such rules to the store, which then
+// carries them out itself, on a running server.
+//
+// Rules. Per bucket, by key prefix and object size:
+//
+//	Expiration                      the object is deleted, as by a client: it stays as a retained version, or below a marker
+//	  ExpiredObjectDeleteMarker     a delete marker that is all that is left of its key goes; with Days or Date it does at that age
+//	NoncurrentVersionExpiration     retained versions go for good; NewerNoncurrentVersions of a key stay whatever their age
+//	AbortIncompleteMultipartUpload  the upload is aborted
+//
+// What S3 has and this store has not (tags, storage classes) is refused, never ignored: a rule that is narrower than the store
+// understands would delete too much.
+//
+// When. An age of N days is reached at the midnight UTC after N days have passed, as in S3; that instant is in x-amz-expiration.
+// A version's age as a noncurrent one counts from what replaced it. So nothing falls due but at midnights and at the dates of
+// rules. A pass over a bucket learns when the next of what it saw does, and none runs before, unless the store was written to: then
+// one runs at the next midnight, since what is new need not be young (an undeleted version, a renamed or imported object).
+//
+// How. Candidates are looked for in views of the namespace, in key order, below the prefixes of the rules alone, without a
+// lock. Each is decided again at its commit, under the locks and by the state and rules of that moment: a write, a new
+// configuration, a restore or a move of the bucket that comes between wins. Changes are the frames that deletes, prunes and aborts have
+// always made; a pass that is cut off anywhere is a shorter pass, and the next one finds the rest. The chunks go with the next
+// collection. Receipts of operations stay for their time, as in a prune.
+//
+// The rules are in the bucket's record (type 1, again) and in the bucket rows of checkpoints. The feature objectLifecycleFeature is
+// recorded before the first; builds that do not know it refuse the store, since they would lose rules without a word.
+// =============================================================================
+
+const (
+	objectLifecycleFeature = "objectlifecycle"
+	zeros3LifecyclePath    = "/_zeros3/v1/lifecycle"
+	lifecycleMaxBody       = 1 << 20
+	lifecycleMaxRules      = 1000
+	lifecycleMaxDays       = 1 << 20
+	lifecycleExpiresHeader = "X-Amz-Expiration"
+	lifecycleDay           = 24 * time.Hour
+)
+
+var (
+	lifecycleWindow  = 1 << 16 // rows a view is held for
+	lifecycleBatch   = 256     // objects deleted by one commit
+	lifecycleFrame   = 4096    // versions pruned by one frame
+	lifecycleRetry   = 10 * time.Minute
+	errLifecycleRace = errors.New("lifecycle: the object was written meanwhile")
+	errLifecycleOld  = errors.New("lifecycle: the bucket has other rules by now")
+	errNoLifecycle   = errors.New("the bucket has no lifecycle configuration")
+)
+
+// lifecycleError is a refused configuration, with S3's code for it.
+type lifecycleError struct{ code, msg string }
+
+func (e *lifecycleError) Error() string { return e.code + ": " + e.msg }
+
+// ---- the configuration as S3 writes it, in XML and in the JSON of its tools ----
+
+type lifecycleConfig struct {
+	XMLName xml.Name        `xml:"LifecycleConfiguration" json:"-"`
+	Rules   []lifecycleSpec `xml:"Rule"`
+	Rest    []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleSpec struct {
+	ID         string                `xml:"ID,omitempty" json:",omitempty"`
+	Status     string                `xml:"Status"`
+	Prefix     *string               `xml:"Prefix" json:",omitempty"` // the form before filters
+	Filter     *lifecycleFilter      `xml:"Filter" json:",omitempty"`
+	Expiration *lifecycleExpiration  `xml:"Expiration" json:",omitempty"`
+	Noncurrent *lifecycleNoncurrent  `xml:"NoncurrentVersionExpiration" json:"NoncurrentVersionExpiration,omitempty"`
+	Abort      *lifecycleAbortUpload `xml:"AbortIncompleteMultipartUpload" json:"AbortIncompleteMultipartUpload,omitempty"`
+	Rest       []lifecycleRest       `xml:",any" json:"-"`
+}
+
+type lifecycleFilter struct {
+	Prefix  *string         `xml:"Prefix" json:",omitempty"`
+	Greater *int64          `xml:"ObjectSizeGreaterThan" json:"ObjectSizeGreaterThan,omitempty"`
+	Less    *int64          `xml:"ObjectSizeLessThan" json:"ObjectSizeLessThan,omitempty"`
+	And     *lifecycleAnd   `xml:"And" json:",omitempty"`
+	Rest    []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleAnd struct {
+	Prefix  *string         `xml:"Prefix" json:",omitempty"`
+	Greater *int64          `xml:"ObjectSizeGreaterThan" json:"ObjectSizeGreaterThan,omitempty"`
+	Less    *int64          `xml:"ObjectSizeLessThan" json:"ObjectSizeLessThan,omitempty"`
+	Rest    []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleExpiration struct {
+	Days    *int            `xml:"Days" json:",omitempty"`
+	Date    string          `xml:"Date,omitempty" json:",omitempty"`
+	Markers *bool           `xml:"ExpiredObjectDeleteMarker" json:"ExpiredObjectDeleteMarker,omitempty"`
+	Rest    []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleNoncurrent struct {
+	Days  *int            `xml:"NoncurrentDays" json:"NoncurrentDays,omitempty"`
+	Newer *int            `xml:"NewerNoncurrentVersions" json:"NewerNoncurrentVersions,omitempty"`
+	Rest  []lifecycleRest `xml:",any" json:"-"`
+}
+
+type lifecycleAbortUpload struct {
+	Days *int            `xml:"DaysAfterInitiation" json:"DaysAfterInitiation,omitempty"`
+	Rest []lifecycleRest `xml:",any" json:"-"`
+}
+
+// lifecycleRest is an element that the forms above do not know.
+type lifecycleRest struct{ XMLName xml.Name }
+
+// ---- compiled ----
+
+// lifecycle is one bucket's rules. It is never changed: a new configuration is another value.
+type lifecycle struct {
+	text  string // JSON, as the bucket's record has it
+	spec  lifecycleConfig
+	rules []lifecycleRule
+}
+
+type lifecycleRule struct {
+	id, prefix  string
+	more, less  int64 // sizes, exclusive; -1: any
+	days        int   // Expiration
+	date        time.Time
+	markers     bool
+	oldDays     int // NoncurrentVersionExpiration
+	newer       int
+	uploadsDays int
+	index       int // among the configuration's rules
+}
+
+func parseLifecycleXML(b []byte) (*lifecycle, error) {
+	var c lifecycleConfig
+	if err := xml.Unmarshal(b, &c); err != nil {
+		return nil, &lifecycleError{"MalformedXML", "the LifecycleConfiguration could not be parsed"}
+	}
+	return newLifecycle(c)
+}
+
+// parseLifecycleJSON reads the form of the AWS command line, which is also the form of the bucket's record.
+func parseLifecycleJSON(b []byte) (*lifecycle, error) {
+	var c lifecycleConfig
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&c); err != nil {
+		return nil, &lifecycleError{"MalformedXML", "the configuration could not be read, or has what ZeroS3 does not support: " + err.Error()}
+	}
+	if d.More() {
+		return nil, &lifecycleError{"MalformedXML", "data after the configuration"}
+	}
+	return newLifecycle(c)
+}
+
+func newLifecycle(c lifecycleConfig) (*lifecycle, error) {
+	bad := func(code, format string, a ...any) (*lifecycle, error) {
+		return nil, &lifecycleError{code, fmt.Sprintf(format, a...)}
+	}
+	if len(c.Rules) == 0 || len(c.Rules) > lifecycleMaxRules {
+		return bad("MalformedXML", "a configuration has 1 to %d rules", lifecycleMaxRules)
+	}
+	unknown := func(rest ...[]lifecycleRest) error {
+		for _, l := range rest {
+			if len(l) > 0 {
+				return &lifecycleError{"NotImplemented", fmt.Sprintf("%s is not supported in lifecycle rules by ZeroS3; the bucket's rules are as they were", l[0].XMLName.Local)}
+			}
+		}
+		return nil
+	}
+	if err := unknown(c.Rest); err != nil {
+		return nil, err
+	}
+	days := func(p *int, name string) (int, error) {
+		if p == nil {
+			return 0, &lifecycleError{"MalformedXML", name + " is missing"}
+		}
+		if *p < 1 || *p > lifecycleMaxDays {
+			return 0, &lifecycleError{"InvalidArgument", fmt.Sprintf("%s must be from 1 to %d", name, lifecycleMaxDays)}
+		}
+		return *p, nil
+	}
+	l := &lifecycle{}
+	ids := map[string]bool{}
+	for i := range c.Rules {
+		r := &c.Rules[i]
+		if err := unknown(r.Rest); err != nil {
+			return nil, err
+		}
+		if r.ID == "" {
+			r.ID = newUUIDv7()
+		}
+		if len(r.ID) > 255 || ids[r.ID] || strings.ContainsFunc(r.ID, func(c rune) bool { return c < ' ' || c == 0x7f || c == utf8.RuneError }) {
+			return bad("InvalidArgument", "rule %d: IDs must be unique, printable and at most 255 bytes long", i+1)
+		}
+		ids[r.ID] = true
+		if r.Status != "Enabled" && r.Status != "Disabled" {
+			return bad("MalformedXML", "rule %q: Status must be Enabled or Disabled", r.ID)
+		}
+		out := lifecycleRule{id: r.ID, more: -1, less: -1, index: i}
+		if (r.Prefix == nil) == (r.Filter == nil) {
+			return bad("MalformedXML", "rule %q: exactly one of Filter and Prefix is needed", r.ID)
+		}
+		prefix, more, less := r.Prefix, (*int64)(nil), (*int64)(nil)
+		if f := r.Filter; f != nil {
+			if err := unknown(f.Rest); err != nil {
+				return nil, err
+			}
+			n := 0
+			for _, set := range []bool{f.Prefix != nil, f.Greater != nil, f.Less != nil, f.And != nil} {
+				if set {
+					n++
+				}
+			}
+			if n > 1 {
+				return bad("MalformedXML", "rule %q: several conditions of a Filter go into And", r.ID)
+			}
+			prefix, more, less = f.Prefix, f.Greater, f.Less
+			if a := f.And; a != nil {
+				if err := unknown(a.Rest); err != nil {
+					return nil, err
+				}
+				prefix, more, less = a.Prefix, a.Greater, a.Less
+			}
+		}
+		if prefix != nil {
+			if out.prefix = *prefix; len(out.prefix) > 1024 || !utf8.ValidString(out.prefix) {
+				return bad("InvalidArgument", "rule %q: a prefix has at most 1024 bytes of UTF-8", r.ID)
+			}
+		}
+		if more != nil {
+			out.more = *more
+		}
+		if less != nil {
+			out.less = *less
+		}
+		if more != nil && *more < 0 || less != nil && *less < 1 || more != nil && less != nil && *less-1 <= *more {
+			return bad("InvalidArgument", "rule %q: no object has such a size", r.ID)
+		}
+		if r.Expiration == nil && r.Noncurrent == nil && r.Abort == nil {
+			return bad("InvalidRequest", "rule %q: at least one action needs to be specified", r.ID)
+		}
+		if e := r.Expiration; e != nil {
+			if err := unknown(e.Rest); err != nil {
+				return nil, err
+			}
+			if (e.Days != nil) == (e.Date != "") && (e.Days != nil || e.Markers == nil) || e.Markers != nil && (e.Days != nil || e.Date != "") {
+				return bad("MalformedXML", "rule %q: Expiration has one of Days, Date and ExpiredObjectDeleteMarker", r.ID)
+			}
+			var err error
+			switch {
+			case e.Days != nil:
+				if out.days, err = days(e.Days, "Expiration Days"); err != nil {
+					return nil, err
+				}
+			case e.Date != "":
+				if out.date, err = parseLifecycleDate(e.Date); err != nil {
+					return nil, err
+				}
+				e.Date = out.date.Format(time.RFC3339)
+			default:
+				if out.markers = *e.Markers; out.markers && out.sized() {
+					return bad("InvalidRequest", "rule %q: ExpiredObjectDeleteMarker cannot be specified with an object size", r.ID)
+				}
+			}
+		}
+		if n := r.Noncurrent; n != nil {
+			if err := unknown(n.Rest); err != nil {
+				return nil, err
+			}
+			var err error
+			if out.oldDays, err = days(n.Days, "NoncurrentDays"); err != nil {
+				return nil, err
+			}
+			if n.Newer != nil {
+				if out.newer = *n.Newer; out.newer < 1 || out.newer > 100 {
+					return bad("InvalidArgument", "rule %q: NewerNoncurrentVersions must be from 1 to 100", r.ID)
+				}
+			}
+		}
+		if a := r.Abort; a != nil {
+			if err := unknown(a.Rest); err != nil {
+				return nil, err
+			}
+			var err error
+			if out.uploadsDays, err = days(a.Days, "DaysAfterInitiation"); err != nil {
+				return nil, err
+			}
+			if out.sized() {
+				return bad("InvalidRequest", "rule %q: AbortIncompleteMultipartUpload cannot be specified with an object size", r.ID)
+			}
+		}
+		if r.Status == "Enabled" {
+			l.rules = append(l.rules, out)
+		}
+	}
+	c.XMLName, c.Rest = xml.Name{}, nil
+	b, err := json.Marshal(c)
+	if err != nil {
+		return nil, err
+	}
+	l.spec, l.text = c, string(b)
+	return l, nil
+}
+
+func parseLifecycleDate(s string) (time.Time, error) {
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		t, err = time.Parse(time.DateOnly, s)
+	}
+	if err != nil {
+		return t, &lifecycleError{"MalformedXML", "Date must be in ISO 8601"}
+	}
+	if t = t.UTC(); !t.Equal(t.Truncate(lifecycleDay)) || t.Year() < 1970 || t.Year() > 9999 {
+		return t, &lifecycleError{"InvalidArgument", "'Date' must be at midnight GMT"}
+	}
+	return t, nil
+}
+
+func (l *lifecycle) xml() ([]byte, error) {
+	c := l.spec
+	c.XMLName = xml.Name{Space: "http://s3.amazonaws.com/doc/2006-03-01/", Local: "LifecycleConfiguration"}
+	b, err := xml.Marshal(c)
+	return append([]byte(xml.Header), b...), err
+}
+
+func (l *lifecycle) record() string {
+	if l == nil {
+		return ""
+	}
+	return l.text
+}
+
+func (r *lifecycleRule) sized() bool { return r.more >= 0 || r.less >= 0 }
+
+func (r *lifecycleRule) fits(size int64) bool {
+	return size > r.more && (r.less < 0 || size < r.less)
+}
+
+func lifecycleMidnight(t time.Time, days int) time.Time {
+	return t.UTC().Truncate(lifecycleDay).Add(time.Duration(days+1) * lifecycleDay)
+}
+
+// objectDue is when an object of that age expires; false: never.
+func (r *lifecycleRule) objectDue(created time.Time) (time.Time, bool) {
+	if r.days > 0 {
+		return lifecycleMidnight(created, r.days), true
+	}
+	return r.date, !r.date.IsZero()
+}
+
+// objectDue is the first instant at which one of rules, whose prefixes key may or may not have, ends an object, and that rule.
+func lifecycleObjectDue(rules []*lifecycleRule, key string, size int64, created time.Time) (at time.Time, by *lifecycleRule) {
+	for _, r := range rules {
+		if t, ok := r.objectDue(created); ok && (by == nil || t.Before(at)) && r.fits(size) && strings.HasPrefix(key, r.prefix) {
+			at, by = t, r
+		}
+	}
+	return at, by
+}
+
+// lifecycleScope is a range of keys and the rules that say something about it.
+type lifecycleScope struct {
+	prefix string
+	rules  []*lifecycleRule
+}
+
+// scopes divides the keys that some rule with an action of the kind asked for covers.
+func (l *lifecycle) scopes(has func(*lifecycleRule) bool) (out []lifecycleScope) {
+	var rules []*lifecycleRule
+	for i := range l.rules {
+		if has(&l.rules[i]) {
+			rules = append(rules, &l.rules[i])
+		}
+	}
+	slices.SortStableFunc(rules, func(a, b *lifecycleRule) int { return strings.Compare(a.prefix, b.prefix) })
+	for _, r := range rules { // a prefix sorts before all that begins with it
+		if n := len(out); n > 0 && strings.HasPrefix(r.prefix, out[n-1].prefix) {
+			out[n-1].rules = append(out[n-1].rules, r)
+		} else {
+			out = append(out, lifecycleScope{r.prefix, []*lifecycleRule{r}})
+		}
+	}
+	return out
+}
+
+func (r *lifecycleRule) endsObjects() bool  { return r.days > 0 || !r.date.IsZero() }
+func (r *lifecycleRule) endsVersions() bool { return r.oldDays > 0 || r.markers || r.endsObjects() }
+
+// lifecycleClock collects when something that a pass saw falls due next.
+type lifecycleClock struct{ now, next time.Time }
+
+func (c *lifecycleClock) at(t time.Time) {
+	if !t.After(c.now) { // was due, and could not go: look again tomorrow
+		t = lifecycleMidnight(c.now, 0)
+	}
+	if c.next.IsZero() || t.Before(c.next) {
+		c.next = t
+	}
+}
+
+func uuidTime(id string) (time.Time, bool) {
+	u, ok := nsParseUUID(id)
+	return time.UnixMilli(versionMinted(id)).UTC(), ok && u[6]>>4 == 7
+}
+
+// lifecyclePick is a retained row that goes, and why.
+type lifecyclePick struct {
+	e  *historyVersionEntry
+	by *lifecycleRule
+}
+
+// lifecycleRows decides about the retained rows of one key, cur being its object: which go now, the oldest first.
+func lifecycleRows(rules []*lifecycleRule, key string, rows []*historyVersionEntry, cur *objectEntry, c *lifecycleClock) (picks []lifecyclePick) {
+	since := c.now.Add(-operationRetention).UnixMilli()
+	held := func(e *historyVersionEntry) bool { // a retry may ask for its receipt
+		return operationMarked(e.manifestUUID, since) != operationNone || operationMarked(e.versionID, since) != operationNone
+	}
+	above := "" // the version that replaced the one looked at
+	if cur != nil {
+		above = cur.manifestUUID
+	}
+	kept, left := 0, 0 // versions with content that stay; what S3 clients still see
+	var top *historyVersionEntry
+	for _, e := range slices.Backward(rows) {
+		shown, marker := versionShown(e), versionMarker(e)
+		if marker && above == "" { // it is what the key is now
+			top, above = e, e.versionID
+			continue
+		}
+		from := e.archivedAt
+		if marker {
+			from, _ = uuidTime(above)
+		}
+		if shown {
+			above = e.versionID
+		}
+		var at time.Time
+		var by *lifecycleRule
+		for _, r := range rules {
+			if r.oldDays == 0 || marker && r.sized() || !r.fits(e.size) || !strings.HasPrefix(key, r.prefix) {
+				continue
+			}
+			if t := lifecycleMidnight(from, r.oldDays); kept >= r.newer && (by == nil || t.Before(at)) {
+				at, by = t, r
+			}
+		}
+		if by != nil {
+			if !at.After(c.now) && !held(e) {
+				picks = append(picks, lifecyclePick{e, by})
+				continue
+			}
+			c.at(at)
+		}
+		if !marker {
+			kept++
+		}
+		if shown {
+			left++
+		}
+	}
+	slices.Reverse(picks)
+	if top != nil && left == 0 {
+		born, _ := uuidTime(top.versionID)
+		var at time.Time
+		var by *lifecycleRule
+		for _, r := range rules {
+			if r.sized() || !strings.HasPrefix(key, r.prefix) {
+				continue
+			}
+			t, ok := r.objectDue(born)
+			if r.markers {
+				t, ok = c.now, true
+			}
+			if ok && (by == nil || t.Before(at)) {
+				at, by = t, r
+			}
+		}
+		if by != nil && !at.After(c.now) && !held(top) {
+			picks = append(picks, lifecyclePick{top, by})
+		} else if by != nil {
+			c.at(at)
+		}
+	}
+	return picks
+}
+
+// ---- a pass ----
+
+// LifecycleCount is what one rule did, or would do.
+type LifecycleCount struct {
+	Rule         string `json:"rule"`
+	Objects      int64  `json:"objects,omitempty"`
+	ObjectBytes  int64  `json:"object_bytes,omitempty"`
+	Versions     int64  `json:"versions,omitempty"`
+	VersionBytes int64  `json:"version_bytes,omitempty"`
+	Markers      int64  `json:"delete_markers,omitempty"`
+	Uploads      int64  `json:"uploads,omitempty"`
+	UploadBytes  int64  `json:"upload_bytes,omitempty"`
+}
+
+// LifecycleReport is a pass over one bucket, or the plan of one.
+type LifecycleReport struct {
+	Bucket  string           `json:"bucket"`
+	At      time.Time        `json:"at"` // the instant that ages were measured at
+	Plan    bool             `json:"plan,omitempty"`
+	Rules   []LifecycleCount `json:"rules"`             // that are enabled
+	Scanned int64            `json:"scanned"`           // rows of objects and of retained versions
+	Changed int64            `json:"changed,omitempty"` // was due, and was written, or its rules replaced, before it could go
+	Refused int64            `json:"refused,omitempty"` // is being restored or moved
+	Skipped int64            `json:"skipped,omitempty"` // unreadable, or under a key that no prune can name
+	Next    *time.Time       `json:"next,omitempty"`    // nothing of what there is falls due before
+	Millis  int64            `json:"ms"`
+	Error   string           `json:"error,omitempty"`
+}
+
+type lifecyclePass struct {
+	s      *Store
+	ctx    context.Context
+	bucket string
+	l      *lifecycle
+	clock  lifecycleClock
+	rep    LifecycleReport
+	dry    bool
+	count  map[*lifecycleRule]*LifecycleCount
+	gone   []historyPruneVersion
+	pace   func(time.Duration) // after a commit that took so long
+}
+
+// runLifecycle carries out l, the rules of bucket, by their state at now. dry only counts, and l need not be the bucket's.
+func (s *Store) runLifecycle(ctx context.Context, bucket string, l *lifecycle, now time.Time, dry bool, pace func(time.Duration)) (LifecycleReport, error) {
+	p := &lifecyclePass{s: s, ctx: ctx, bucket: bucket, l: l, clock: lifecycleClock{now: now.UTC()}, dry: dry, count: map[*lifecycleRule]*LifecycleCount{}, pace: pace}
+	p.rep = LifecycleReport{Bucket: bucket, At: p.clock.now, Plan: dry, Rules: make([]LifecycleCount, len(l.rules))}
+	for i := range l.rules {
+		p.rep.Rules[i].Rule = l.rules[i].id
+		p.count[&l.rules[i]] = &p.rep.Rules[i]
+	}
+	start := time.Now()
+	err := s.HeadBucket(bucket)
+	// Versions first: an object that expires now is a retained version from now on, and not older than that.
+	for _, step := range []func() error{p.uploads, p.versions, p.objects} {
+		if err == nil {
+			err = step()
+		}
+	}
+	if len(p.gone) > 0 {
+		s.markMemoForget(p.gone)
+		s.purgeServingCaches()
+		if len(p.gone) >= nsPublishFloor { // as after a prune: the next open is not to replay all this
+			if perr := s.nsPublishNow(nsPublishFloor); perr != nil {
+				log.Printf("zeros3: lifecycle: checkpoint: %v", perr)
+			}
+		}
+	}
+	if errors.Is(err, errLifecycleOld) { // the runner sees the new ones
+		p.rep.Changed++
+		err = nil
+	}
+	next := p.clock.next
+	if err != nil || p.rep.Refused+p.rep.Changed > 0 {
+		next = now.UTC().Add(lifecycleRetry)
+	}
+	if !next.IsZero() {
+		p.rep.Next = &next
+	}
+	if err != nil {
+		p.rep.Error = err.Error()
+	}
+	p.rep.Millis = time.Since(start).Milliseconds()
+	return p.rep, err
+}
+
+// current refuses to go on once the bucket has other rules. Held: mu.
+func (p *lifecyclePass) current() error {
+	if b := p.s.buckets[p.bucket]; b == nil || b.lifecycle != p.l {
+		return errLifecycleOld
+	}
+	return p.s.ownFenced(p.bucket)
+}
+
+func (p *lifecyclePass) commit(fn func()) error {
+	if err := p.ctx.Err(); err != nil {
+		return err
+	}
+	done, start := p.s.beginOp(), time.Now()
+	fn()
+	done()
+	if p.pace != nil {
+		p.pace(time.Since(start))
+	}
+	return nil
+}
+
+// refused sorts a commit's error: nil when the pass can go on without this one.
+func (p *lifecyclePass) refused(err error, n int64) error {
+	switch {
+	case err == nil:
+	case errors.Is(err, errNoSuchBucket):
+		return errLifecycleOld
+	case errors.Is(err, errLifecycleRace):
+		p.rep.Changed += n
+	case errors.Is(err, errSlowDown):
+		p.rep.Refused += n
+	default:
+		return err
+	}
+	return nil
+}
+
+func (p *lifecyclePass) uploads() error {
+	type item struct {
+		id, key string
+		bytes   int64
+		by      *lifecycleRule
+	}
+	var due []item
+	s := p.s
+	s.mu.Lock()
+	for _, up := range s.uploads {
+		if up.bucket != p.bucket {
+			continue
+		}
+		at, by := p.l.uploadDue(up.key, up.createdAt)
+		if by != nil && !at.After(p.clock.now) {
+			due = append(due, item{up.uploadID, up.key, up.staged(), by})
+		} else if by != nil {
+			p.clock.at(at)
+		}
+	}
+	s.mu.Unlock()
+	slices.SortFunc(due, func(a, b item) int { return strings.Compare(a.id, b.id) })
+	for _, it := range due {
+		var err error
+		if !p.dry {
+			if cerr := p.commit(func() {
+				err = s.submitSerialMutation(func() error {
+					s.mu.Lock()
+					err := p.current()
+					s.mu.Unlock()
+					if err != nil {
+						return err
+					}
+					return s.abortMultipartUpload(p.bucket, it.key, it.id)
+				})
+			}); cerr != nil {
+				return cerr
+			}
+			if errors.Is(err, errNoSuchUpload) {
+				continue
+			}
+		}
+		if err != nil {
+			if err = p.refused(err, 1); err != nil {
+				return err
+			}
+			continue
+		}
+		c := p.count[it.by]
+		c.Uploads++
+		c.UploadBytes += it.bytes
+	}
+	return nil
+}
+
+// uploadDue is when an upload that began at created is given up, and by which rule.
+func (l *lifecycle) uploadDue(key string, created time.Time) (at time.Time, by *lifecycleRule) {
+	for i := range l.rules {
+		r := &l.rules[i]
+		if r.uploadsDays > 0 && strings.HasPrefix(key, r.prefix) {
+			if t := lifecycleMidnight(created, r.uploadsDays); by == nil || t.Before(at) {
+				at, by = t, r
+			}
+		}
+	}
+	return at, by
+}
+
+// walkLifecycle hands the rows below prefix to visit, whose answer false ends a window; act then works on what visit found, while no
+// view is held.
+func walkLifecycle[T any](p *lifecyclePass, prefix string, open func(string) (*nsView[T], func(), error), visit func(key string, v T) (bool, error), act func() error) error {
+	from := nsKey(p.bucket, prefix)
+	below := []byte(from)
+	for more := true; more; {
+		if err := p.ctx.Err(); err != nil {
+			return err
+		}
+		p.s.mu.Lock()
+		v, release, err := open(from)
+		p.s.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		more = false
+		for n := 0; v.next() && bytes.HasPrefix(v.key, below); n++ {
+			val, verr := v.value()
+			if verr != nil {
+				err = verr
+				break
+			}
+			p.rep.Scanned++
+			ok, verr := visit(string(v.key[len(p.bucket)+1:]), val)
+			if err = verr; err != nil {
+				break
+			}
+			if !ok || n+1 >= lifecycleWindow {
+				from, more = string(v.key)+"\x00", true
+				break
+			}
+		}
+		err = p.s.nsFailed(cmp.Or(err, v.err))
+		release()
+		if err == nil {
+			err = act()
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (p *lifecyclePass) objects() error {
+	s := p.s
+	type item struct {
+		key string
+		e   *objectEntry
+		by  *lifecycleRule
+	}
+	h := &packHandles{fds: &s.fds, scratch: true}
+	defer func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}()
+	for _, sc := range p.l.scopes((*lifecycleRule).endsObjects) {
+		var found []item
+		visit := func(key string, e *objectEntry) (bool, error) {
+			// The object's ID has the time that it was made at; its manifest has the one that clients see. They are one but for the
+			// length of a request. Only what goes is read.
+			born, ok := uuidTime(e.manifestUUID)
+			if !ok {
+				var err error
+				if born, err = s.manifestCreatedAt(e, h); err != nil {
+					p.rep.Skipped++ // damaged; it is not ours to remove
+					return true, nil
+				}
+			}
+			at, by := lifecycleObjectDue(sc.rules, key, e.size, born)
+			if by == nil {
+				return true, nil
+			}
+			if at.After(p.clock.now) {
+				p.clock.at(at)
+				return true, nil
+			}
+			found = append(found, item{key, e, by})
+			return len(found) < lifecycleBatch, nil
+		}
+		act := func() error {
+			reqs := make([]*rootCommitReq, 0, len(found))
+			kept := found[:0]
+			for _, it := range found {
+				made, err := s.manifestCreatedAt(it.e, h)
+				if err != nil {
+					p.rep.Skipped++
+					continue
+				}
+				if at, by := lifecycleObjectDue(sc.rules, it.key, it.e.size, made); by == nil || at.After(p.clock.now) {
+					p.clock.at(at)
+					continue
+				}
+				id := it.e.manifestUUID
+				reqs = append(reqs, &rootCommitReq{bucket: p.bucket, key: it.key, deleteRoot: true, check: func(cur *objectEntry, exists bool) error {
+					if !exists || cur.manifestUUID != id {
+						return errLifecycleRace
+					}
+					return p.current()
+				}})
+				kept = append(kept, it)
+			}
+			found = nil
+			if len(reqs) == 0 {
+				return nil
+			}
+			if !p.dry {
+				if err := p.commit(func() { s.submitRootCommits(reqs) }); err != nil {
+					return err
+				}
+			}
+			for i, r := range reqs {
+				if r.err != nil {
+					if err := p.refused(r.err, 1); err != nil {
+						return err
+					}
+					continue
+				}
+				if !p.dry && !r.applied { // somebody deleted it
+					continue
+				}
+				c := p.count[kept[i].by]
+				c.Objects++
+				c.ObjectBytes += kept[i].e.size
+			}
+			return nil
+		}
+		if err := walkLifecycle(p, sc.prefix, s.nsObjectView, visit, act); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (p *lifecyclePass) tally(picks []lifecyclePick) {
+	for _, k := range picks {
+		if c := p.count[k.by]; versionMarker(k.e) {
+			c.Markers++
+		} else {
+			c.Versions++
+			c.VersionBytes += k.e.size
+		}
+	}
+}
+
+func (p *lifecyclePass) versions() error {
+	s := p.s
+	for _, sc := range p.l.scopes((*lifecycleRule).endsVersions) {
+		var keys []string
+		rows := 0
+		visit := func(key string, l []*historyVersionEntry) (bool, error) {
+			var cur *objectEntry
+			if len(l) == 0 {
+				return true, nil
+			}
+			p.rep.Scanned += int64(len(l) - 1)
+			if slices.ContainsFunc(l, versionMarker) { // only then it matters
+				s.mu.Lock()
+				var err error
+				cur, err = s.objFind(p.bucket, key)
+				s.mu.Unlock()
+				if err != nil {
+					return false, err
+				}
+			}
+			picks := lifecycleRows(sc.rules, key, l, cur, &p.clock)
+			if len(picks) == 0 {
+				return true, nil
+			}
+			if p.dry {
+				p.tally(picks)
+				return true, nil
+			}
+			if !utf8.ValidString(key) { // a prune frame cannot name it
+				p.rep.Skipped++
+				return true, nil
+			}
+			keys, rows = append(keys, key), rows+len(picks)
+			return rows < lifecycleFrame, nil
+		}
+		act := func() error {
+			for len(keys) > 0 {
+				var done int
+				var err error
+				if cerr := p.commit(func() {
+					err = s.submitSerialMutation(func() error {
+						var err error
+						done, err = p.prune(sc.rules, keys)
+						return err
+					})
+				}); cerr != nil {
+					return cerr
+				}
+				if err != nil {
+					if err = p.refused(err, int64(len(keys))); err != nil {
+						return err
+					}
+					break
+				}
+				keys = keys[done:]
+			}
+			keys, rows = nil, 0
+			return nil
+		}
+		if err := walkLifecycle(p, sc.prefix, s.nsHistoryView, visit, act); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// prune decides again about the rows of keys and removes in one frame what is due. done keys are finished; of the next one a frame may have
+// taken the oldest rows.
+func (p *lifecyclePass) prune(rules []*lifecycleRule, keys []string) (done int, err error) {
+	s := p.s
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := p.current(); err != nil {
+		return 0, err
+	}
+	var frame journalPruneHistoryPayload
+	var taken []lifecyclePick
+	var gone []historyPruneVersion
+	for ; done < len(keys) && len(taken) < lifecycleFrame; done++ {
+		key := keys[done]
+		if err := s.scopeClosed(p.bucket, key); err != nil {
+			p.rep.Refused++
+			continue
+		}
+		ck := nsKey(p.bucket, key)
+		rows, err := s.histFindCK(ck)
+		if err != nil {
+			return 0, err
+		}
+		cur, err := s.objFindCK(ck)
+		if err != nil {
+			return 0, err
+		}
+		picks := lifecycleRows(rules, key, rows, cur, &p.clock)
+		if len(picks) == 0 {
+			p.rep.Changed++
+			continue
+		}
+		rest := len(picks) > lifecycleFrame
+		if rest {
+			picks = picks[:lifecycleFrame]
+		}
+		e := journalPruneHistoryEntry{Bucket: p.bucket, Key: key}
+		for _, k := range picks {
+			e.VersionIDs = append(e.VersionIDs, k.e.versionID)
+			gone = append(gone, historyPruneVersion{manSHA: k.e.manifestSHA256})
+		}
+		frame.Entries, taken = append(frame.Entries, e), append(taken, picks...)
+		if rest {
+			break
+		}
+	}
+	if len(taken) == 0 {
+		return done, nil
+	}
+	if err := validatePruneHistoryPayload(frame); err != nil {
+		return 0, err
+	}
+	payload, err := json.Marshal(frame)
+	if err != nil {
+		return 0, err
+	}
+	budget := s.beginBudget()
+	defer budget.abort()
+	apply, _, err := s.planHistoryRemovalFor(frame, budget)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := s.appendMutationFrameLocked(recordTypePruneHistory, payload); err != nil {
+		return 0, err
+	}
+	budget.apply()
+	apply()
+	s.nsMetadataDebtApplied()
+	q, st := s.optQ.Load(), s.packSnap()
+	if q != nil {
+		for _, e := range frame.Entries {
+			q.notePrune(nsKey(e.Bucket, e.Key))
+		}
+	}
+	for i := range gone {
+		if loc, ok := st.lookup(gone[i].manSHA); ok && st.packs[loc.pack].tier == tierCold {
+			s.offloadRootsEpoch.Add(1)
+			break
+		}
+	}
+	p.tally(taken)
+	p.gone = append(p.gone, gone...)
+	return done, nil
+}
+
+// ---- the store's part ----
+
+// SetLifecycle gives a bucket rules, or none (nil). They hold from the next pass on, and what an older pass had not finished is left.
+func (s *Store) SetLifecycle(bucket string, l *lifecycle) error {
+	err := s.submitSerialMutation(func() error {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		b := s.buckets[bucket]
+		if b == nil {
+			return errNoSuchBucket
+		}
+		if err := s.ownFenced(bucket); err != nil || b.lifecycle.record() == l.record() {
+			return err
+		}
+		if l != nil {
+			// A pass must not have to raise the format that its frames need.
+			if err := cmp.Or(s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectLifecycleFeature)); err != nil {
+				return err
+			}
+		}
+		text := l.record()
+		payload, err := json.Marshal(journalCreateBucketPayload{Bucket: bucket, CreatedAt: b.createdAt, Lifecycle: &text})
+		if err != nil {
+			return err
+		}
+		if _, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload); err != nil {
+			return err
+		}
+		b.lifecycle = l
+		if l != nil {
+			s.anyLifecycle.Store(true)
+		}
+		s.nsMetadataDebtApplied()
+		return nil
+	})
+	if err == nil {
+		s.lifecycleRun.Load().poke(false)
+	}
+	return err
+}
+
+// adoptLifecycle sets a bucket's rules from its record, "" for none.
+func (s *Store) adoptLifecycle(b *bucketEntry, text string) error {
+	if text == "" {
+		b.lifecycle = nil
+		return nil
+	}
+	l, err := parseLifecycleJSON([]byte(text))
+	if err != nil {
+		return fmt.Errorf("bucket %q: rules: %w", b.name, err)
+	}
+	b.lifecycle = l
+	s.anyLifecycle.Store(true)
+	return nil
+}
+
+func (s *Store) lifecycleOf(bucket string) (*lifecycle, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := s.buckets[bucket]
+	if b == nil {
+		return nil, errNoSuchBucket
+	}
+	return b.lifecycle, nil
+}
+
+// lifecycles are the rules of all buckets that have any.
+func (s *Store) lifecycles() map[string]*lifecycle {
+	out := map[string]*lifecycle{}
+	if s.anyLifecycle.Load() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for name, b := range s.buckets {
+			if b.lifecycle != nil {
+				out[name] = b.lifecycle
+			}
+		}
+	}
+	return out
+}
+
+// lifecycleRunner carries out the rules of a store that is being served.
+type lifecycleRunner struct {
+	s      *Store
+	now    func() time.Time
+	cancel context.CancelFunc
+	kick   chan struct{}
+	done   chan struct{}
+
+	mu      sync.Mutex
+	all     bool // look at every bucket, whatever is known of it
+	running string
+	passes  int64
+	seen    map[string]*lifecycleSeen
+}
+
+// lifecycleSeen is a bucket's last pass, and the rules that it was by.
+type lifecycleSeen struct {
+	l    *lifecycle
+	last LifecycleReport
+	seq  uint64    // of the journal, when it began
+	look time.Time // a midnight: whether the store has been written to since
+}
+
+// due reports whether a pass over the bucket can find something at now.
+func (k *lifecycleSeen) due(l *lifecycle, now time.Time, seq uint64) bool {
+	return k == nil || k.l != l || k.last.Next != nil && !k.last.Next.After(now) || seq != k.seq && !k.look.After(now)
+}
+
+// LifecycleStatus is what GET /_zeros3/v1/lifecycle returns.
+type LifecycleStatus struct {
+	Enabled bool              `json:"enabled"` // this server carries out rules
+	Running string            `json:"running,omitempty"`
+	Passes  int64             `json:"passes"` // over a bucket each
+	Buckets []LifecycleBucket `json:"buckets"`
+}
+
+type LifecycleBucket struct {
+	Bucket string           `json:"bucket"`
+	Rules  int              `json:"rules"`
+	Due    bool             `json:"due,omitempty"` // a pass is waiting or under way
+	Last   *LifecycleReport `json:"last,omitempty"`
+}
+
+func (s *Store) startLifecycle(now func() time.Time) {
+	ctx, cancel := context.WithCancel(context.Background())
+	r := &lifecycleRunner{s: s, now: now, cancel: cancel, kick: make(chan struct{}, 1), done: make(chan struct{}), seen: map[string]*lifecycleSeen{}}
+	s.lifecycleRun.Store(r)
+	go r.loop(ctx)
+}
+
+func (r *lifecycleRunner) stop() {
+	if r != nil {
+		r.cancel()
+		<-r.done
+	}
+}
+
+// poke makes the runner look again; all: at every bucket. false: there is none.
+func (r *lifecycleRunner) poke(all bool) bool {
+	if r == nil {
+		return false
+	}
+	r.mu.Lock()
+	r.all = r.all || all
+	r.mu.Unlock()
+	select {
+	case r.kick <- struct{}{}:
+	default:
+	}
+	return true
+}
+
+// due lists the buckets whose time has come, and when the next one's does.
+func (r *lifecycleRunner) due() (names []string, rules map[string]*lifecycle, next time.Time) {
+	rules = r.s.lifecycles()
+	now := r.now()
+	_, seq := r.s.journalEnd()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	maps.DeleteFunc(r.seen, func(name string, _ *lifecycleSeen) bool { return rules[name] == nil })
+	for name, l := range rules {
+		k := r.seen[name]
+		if r.all || k.due(l, now, seq) {
+			names = append(names, name)
+			continue
+		}
+		if !k.look.After(now) { // nothing was written
+			k.look = lifecycleMidnight(now, 0)
+		}
+		for _, at := range []*time.Time{&k.look, k.last.Next} {
+			if at != nil && (next.IsZero() || at.Before(next)) {
+				next = *at
+			}
+		}
+	}
+	r.all = false
+	slices.Sort(names)
+	return names, rules, next
+}
+
+func (r *lifecycleRunner) loop(ctx context.Context) {
+	defer close(r.done)
+	// Half of the time belongs to others: every commit is followed by a rest of its own length.
+	pace := func(d time.Duration) {
+		select {
+		case <-ctx.Done():
+		case <-time.After(min(d, time.Second)):
+		}
+	}
+	for {
+		names, rules, next := r.due()
+		for _, name := range names {
+			if ctx.Err() != nil {
+				return
+			}
+			r.mu.Lock()
+			r.running = name
+			r.mu.Unlock()
+			_, seq := r.s.journalEnd()
+			rep, err := r.s.runLifecycle(ctx, name, rules[name], r.now(), false, pace)
+			r.mu.Lock()
+			r.running = ""
+			r.passes++
+			r.seen[name] = &lifecycleSeen{rules[name], rep, seq, lifecycleMidnight(rep.At, 0)}
+			r.mu.Unlock()
+			if err != nil && ctx.Err() == nil {
+				log.Printf("zeros3: lifecycle rules of %s: %v", name, err)
+			} else if rep.did() {
+				line, _ := json.Marshal(rep)
+				log.Printf("zeros3: lifecycle: %s", line)
+			}
+		}
+		if len(names) > 0 {
+			continue
+		}
+		var wake <-chan time.Time
+		if !next.IsZero() { // in steps, since the clock on the wall can move
+			wake = time.After(min(max(next.Sub(r.now()), 0)+time.Millisecond, time.Minute))
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-r.kick:
+		case <-wake:
+		}
+	}
+}
+
+func (r *LifecycleReport) did() bool {
+	return slices.ContainsFunc(r.Rules, func(c LifecycleCount) bool { return c.Objects+c.Versions+c.Markers+c.Uploads > 0 })
+}
+
+func (s *Store) lifecycleStatus() LifecycleStatus {
+	st := LifecycleStatus{Buckets: []LifecycleBucket{}}
+	rules, r := s.lifecycles(), s.lifecycleRun.Load()
+	if r != nil {
+		now := r.now()
+		_, seq := s.journalEnd()
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		st.Enabled, st.Running, st.Passes = true, r.running, r.passes
+		for name, l := range rules {
+			b := LifecycleBucket{Bucket: name, Rules: len(l.rules), Due: true}
+			if k := r.seen[name]; k != nil {
+				last := k.last
+				b.Last, b.Due = &last, r.all || k.due(l, now, seq)
+			}
+			st.Buckets = append(st.Buckets, b)
+		}
+	} else {
+		for name, l := range rules {
+			st.Buckets = append(st.Buckets, LifecycleBucket{Bucket: name, Rules: len(l.rules)})
+		}
+	}
+	slices.SortFunc(st.Buckets, func(a, b LifecycleBucket) int { return strings.Compare(a.Bucket, b.Bucket) })
+	return st
+}
+
+// ---- HTTP ----
+
+// lifecycleQuery takes ?lifecycle from the query of a bucket that exists.
+func (srv *Server) lifecycleQuery(method, bucket, key string, q url.Values) bool {
+	if _, ok := q["lifecycle"]; !ok || key != "" || method != http.MethodGet && method != http.MethodPut && method != http.MethodDelete || srv.store.HeadBucket(bucket) != nil {
+		return false
+	}
+	delete(q, "lifecycle")
+	return true
+}
+
+func (srv *Server) handleBucketLifecycle(w http.ResponseWriter, r *http.Request, bucket, rawPath string, check payloadCheck) {
+	s := srv.store
+	var l *lifecycle
+	var err error
+	switch r.Method {
+	case http.MethodGet:
+		if l, err = s.lifecycleOf(bucket); err == nil && l == nil {
+			writeS3Error(w, "NoSuchLifecycleConfiguration", "The lifecycle configuration does not exist", rawPath)
+			return
+		}
+		var b []byte
+		if err == nil {
+			b, err = l.xml()
+		}
+		if err != nil {
+			writeBucketOrInternalError(w, err, rawPath)
+			return
+		}
+		writeXMLBody(w, http.StatusOK, b)
+		return
+	case http.MethodPut:
+		body, ok := readBufferedBodyLimit(w, r, rawPath, check, lifecycleMaxBody)
+		if !ok {
+			return
+		}
+		if l, err = parseLifecycleXML(body); err != nil {
+			var le *lifecycleError
+			if errors.As(err, &le) {
+				writeS3Error(w, le.code, le.msg, rawPath)
+			} else {
+				writeInternalError(w, err, rawPath)
+			}
+			return
+		}
+	}
+	if err := s.SetLifecycle(bucket, l); err != nil {
+		writeBucketOrInternalError(w, err, rawPath)
+		return
+	}
+	if l == nil {
+		w.WriteHeader(http.StatusNoContent)
+	} else {
+		w.WriteHeader(http.StatusOK)
+	}
+	fireTestHook(hookAfterAck)
+}
+
+// setExpiration tells a client when the object goes, and why.
+func (srv *Server) setExpiration(w http.ResponseWriter, bucket, key string, size int64, created func() (time.Time, error)) {
+	s := srv.store
+	if !s.anyLifecycle.Load() {
+		return
+	}
+	l, err := s.lifecycleOf(bucket)
+	if err != nil || l == nil || !slices.ContainsFunc(l.rules, func(r lifecycleRule) bool { return r.endsObjects() && strings.HasPrefix(key, r.prefix) }) {
+		return
+	}
+	made, err := created()
+	if err != nil {
+		return
+	}
+	rules := make([]*lifecycleRule, len(l.rules))
+	for i := range l.rules {
+		rules[i] = &l.rules[i]
+	}
+	if at, by := lifecycleObjectDue(rules, key, size, made); by != nil {
+		w.Header().Set(lifecycleExpiresHeader, fmt.Sprintf("expiry-date=%q, rule-id=\"%s\"", at.Format(http.TimeFormat), url.QueryEscape(by.id)))
+	}
+}
+
+// setExpirationOf is setExpiration for an object that was just written.
+func (srv *Server) setExpirationOf(w http.ResponseWriter, bucket, key string, e *objectEntry) {
+	srv.setExpiration(w, bucket, key, e.size, func() (time.Time, error) { return srv.store.manifestCreatedAt(e, nil) })
+}
+
+// setExpirationRead is setExpiration for a GET or HEAD of the object, not of a version of it.
+func (srv *Server) setExpirationRead(w http.ResponseWriter, r *http.Request, bucket, key string, e *objectEntry, man *servedManifest) {
+	if srv.store.anyLifecycle.Load() && !strings.Contains(r.URL.RawQuery, "versionId=") {
+		srv.setExpiration(w, bucket, key, e.size, func() (time.Time, error) { return man.man.CreatedAt, nil })
+	}
+}
+
+// setAbortDate tells a client until when it has to complete an upload.
+func (srv *Server) setAbortDate(w http.ResponseWriter, bucket, uploadID string) {
+	s := srv.store
+	if !s.anyLifecycle.Load() {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if b, up := s.buckets[bucket], s.uploads[uploadID]; b != nil && b.lifecycle != nil && up != nil {
+		if at, by := b.lifecycle.uploadDue(up.key, up.createdAt); by != nil {
+			w.Header().Set("X-Amz-Abort-Date", at.Format(http.TimeFormat))
+			w.Header().Set("X-Amz-Abort-Rule-Id", url.QueryEscape(by.id))
+		}
+	}
+}
+
+// lifecycleRequest asks for the plan of a bucket's rules, or of others, at an instant.
+type lifecycleRequest struct {
+	Bucket string          `json:"bucket"`
+	Rules  json.RawMessage `json:"rules,omitempty"` // instead of the bucket's
+	At     *time.Time      `json:"at,omitempty"`
+}
+
+func (s *Store) planLifecycle(ctx context.Context, req lifecycleRequest) (LifecycleReport, error) {
+	l, err := s.lifecycleOf(req.Bucket)
+	if err != nil {
+		return LifecycleReport{}, err
+	}
+	if len(req.Rules) > 0 {
+		if l, err = parseLifecycleJSON(req.Rules); err != nil {
+			return LifecycleReport{}, err
+		}
+	}
+	if l == nil {
+		return LifecycleReport{}, errNoLifecycle
+	}
+	now := time.Now()
+	if req.At != nil {
+		now = *req.At
+	}
+	return s.runLifecycle(ctx, req.Bucket, l, now, true, nil)
+}
+
+// handleLifecycle: GET is the state of the rules, POST carries them out now, POST ?plan says what a pass would do.
+func (srv *Server) handleLifecycle(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3LifecyclePath, check, lifecycleMaxBody)
+	if !ok {
+		return
+	}
+	switch {
+	case r.Method == http.MethodGet && rawQuery == "":
+		writeSyncJSON(w, http.StatusOK, s.lifecycleStatus())
+	case r.Method == http.MethodPost && rawQuery == "" && len(body) == 0:
+		if !s.lifecycleRun.Load().poke(true) {
+			writeSyncError(w, http.StatusConflict, "LifecycleDisabled", "this server does not carry out lifecycle rules")
+			return
+		}
+		writeSyncJSON(w, http.StatusAccepted, s.lifecycleStatus())
+	case r.Method == http.MethodPost && rawQuery == "plan=":
+		var req lifecycleRequest
+		d := json.NewDecoder(bytes.NewReader(body))
+		d.DisallowUnknownFields()
+		if err := d.Decode(&req); err != nil || req.Bucket == "" {
+			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "want a bucket, and optionally rules and an instant")
+			return
+		}
+		rep, err := s.planLifecycle(r.Context(), req)
+		var le *lifecycleError
+		switch {
+		case err == nil:
+			writeSyncJSON(w, http.StatusOK, rep)
+		case errors.As(err, &le):
+			writeSyncError(w, http.StatusBadRequest, le.code, le.msg)
+		case errors.Is(err, errNoLifecycle):
+			writeSyncError(w, http.StatusNotFound, "NoSuchLifecycleConfiguration", err.Error())
+		case errors.Is(err, errNoSuchBucket):
+			writeSyncError(w, http.StatusNotFound, "NoSuchBucket", err.Error())
+		default:
+			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		}
+	default:
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "want GET, POST, or POST ?plan")
+	}
+}
+
+// ---- zeros3 lifecycle ----
+
+const lifecycleUsage = `usage: zeros3 lifecycle COMMAND {-endpoint URL | -store DIR} [flags]
+Rules by which a bucket's objects, retained versions, delete markers and unfinished uploads expire. A server carries them out by itself.
+  status                         rules, last pass and next instant of every bucket (-endpoint)
+  plan -bucket B [-rules FILE] [-at TIME]
+                                 what would go now or at TIME (RFC 3339), by the bucket's rules or by those in FILE; changes nothing
+  run                            carry out all rules now; with -store on a stopped store
+  get -bucket B                  the rules, in the JSON of the AWS command line
+  put -bucket B FILE             replace them by FILE, JSON or XML
+  delete -bucket B               no rules any more`
+
+func readLifecycleFile(name string) (*lifecycle, error) {
+	b, err := os.ReadFile(name)
+	if err != nil {
+		return nil, err
+	}
+	if bytes.HasPrefix(bytes.TrimSpace(b), []byte("<")) {
+		return parseLifecycleXML(b)
+	}
+	return parseLifecycleJSON(b)
+}
+
+func runLifecycleCLI(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, lifecycleUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	f := flag.NewFlagSet("lifecycle "+args[0], flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), lifecycleUsage) }
+	dir := f.String("store", "", "")
+	bucket := f.String("bucket", "", "")
+	file := f.String("rules", "", "")
+	when := f.String("at", "", "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	cmd, plan := args[0], args[0] == "plan"
+	named := plan || cmd == "get" || cmd == "put" || cmd == "delete"
+	if remote == (*dir != "") || named != (*bucket != "") || !plan && *file+*when != "" || (cmd == "put") != (f.NArg() == 1) || f.NArg() > 1 ||
+		!named && cmd != "run" && (cmd != "status" || !remote) {
+		usage()
+	}
+	var s *Store
+	closeStore := func() {}
+	fail := func(err error) {
+		if err != nil {
+			closeStore()
+			fmt.Fprintf(os.Stderr, "zeros3: lifecycle: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	req := lifecycleRequest{Bucket: *bucket}
+	if *when != "" {
+		at, err := time.Parse(time.RFC3339, *when)
+		fail(err)
+		req.At = &at
+	}
+	var l *lifecycle
+	if name := cmp.Or(*file, f.Arg(0)); name != "" {
+		var err error
+		l, err = readLifecycleFile(name)
+		fail(err)
+		req.Rules = json.RawMessage(l.text)
+	}
+	show := func(l *lifecycle) {
+		var b bytes.Buffer
+		fail(json.Indent(&b, []byte(l.text), "", "  "))
+		fmt.Println(b.String())
+	}
+	if remote {
+		call := func(method, path string, body []byte, native bool) []byte {
+			resp, data, err := cfg.signAndDoLimit(context.Background(), method, path, body, nil, 64<<20)
+			fail(err)
+			if resp.StatusCode >= 300 {
+				if native {
+					fail(nativeError(resp, data))
+				}
+				fail(fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(data[:min(len(data), 512)])))
+			}
+			return data
+		}
+		path := "/" + url.PathEscape(*bucket) + "?lifecycle="
+		switch cmd {
+		case "status", "run":
+			method := map[string]string{"status": http.MethodGet, "run": http.MethodPost}[cmd]
+			var st LifecycleStatus
+			fail(json.Unmarshal(call(method, zeros3LifecyclePath, nil, true), &st))
+			volPrint(st)
+		case "plan":
+			b, err := json.Marshal(req)
+			fail(err)
+			var rep LifecycleReport
+			fail(json.Unmarshal(call(http.MethodPost, zeros3LifecyclePath+"?plan=", b, true), &rep))
+			volPrint(rep)
+		case "get":
+			l, err := parseLifecycleXML(call(http.MethodGet, path, nil, false))
+			fail(err)
+			show(l)
+		case "put":
+			b, err := l.xml()
+			fail(err)
+			call(http.MethodPut, path, b, false)
+		case "delete":
+			call(http.MethodDelete, path, nil, false)
+		}
+		return
+	}
+	var err error
+	if plan || cmd == "get" {
+		s, err = OpenStoreShared(*dir)
+		fail(err)
+		closeStore = func() { s.Close() }
+	} else {
+		lock, lerr := acquireStoreLock(*dir, true)
+		fail(lerr)
+		if s, err = OpenStore(*dir); err != nil {
+			lock.release()
+			fail(err)
+		}
+		closeStore = func() { s.Close(); lock.release() }
+	}
+	switch cmd {
+	case "plan":
+		rep, err := s.planLifecycle(context.Background(), req)
+		fail(err)
+		volPrint(rep)
+	case "get":
+		l, err := s.lifecycleOf(*bucket)
+		if err == nil && l == nil {
+			err = errNoLifecycle
+		}
+		fail(err)
+		show(l)
+	case "put", "delete":
+		fail(s.SetLifecycle(*bucket, l))
+	case "run":
+		rules := s.lifecycles()
+		for _, name := range slices.Sorted(maps.Keys(rules)) {
+			rep, err := s.runLifecycle(context.Background(), name, rules[name], time.Now(), false, nil)
+			volPrint(rep)
+			fail(err)
+		}
+	}
+	closeStore()
+}
+
+// =============================================================================
 // 16zt. Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
 //
 // A container image is a graph of blobs named by the SHA-256 of their bytes: an index, manifests, a configuration, and
@@ -247821,6 +249413,8 @@ func main() {
 		runOwner(args)
 	case "budgets":
 		runBudgets(args)
+	case "lifecycle":
+		runLifecycleCLI(args)
 	case "transaction":
 		runTransaction(args)
 	case "rename":
