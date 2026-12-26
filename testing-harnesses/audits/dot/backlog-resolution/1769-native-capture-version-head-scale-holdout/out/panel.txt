@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeCaptureVersionHeadScale1769
+    regression_test.go:111: witnessScale1769 trial=0 versioned=true wall_ns=20165037 pause_us=12 alloc=8194688 background_writes=21 write_p95_ns=697133 write_max_ns=1041107
+    regression_test.go:111: witnessScale1769 trial=0 versioned=false wall_ns=12535099 pause_us=6 alloc=7479320 background_writes=14 write_p95_ns=313143 write_max_ns=372092
+    regression_test.go:111: witnessScale1769 trial=1 versioned=false wall_ns=12852780 pause_us=6 alloc=6996568 background_writes=19 write_p95_ns=159861 write_max_ns=216577
+    regression_test.go:111: witnessScale1769 trial=1 versioned=true wall_ns=14799079 pause_us=12 alloc=7676432 background_writes=18 write_p95_ns=344511 write_max_ns=478742
+    regression_test.go:111: witnessScale1769 trial=2 versioned=true wall_ns=15266725 pause_us=9 alloc=7619744 background_writes=17 write_p95_ns=182435 write_max_ns=701599
+    regression_test.go:111: witnessScale1769 trial=2 versioned=false wall_ns=10122306 pause_us=8 alloc=7034200 background_writes=13 write_p95_ns=127202 write_max_ns=325381
+--- PASS: TestBacklogNativeCaptureVersionHeadScale1769 (2.26s)
+PASS
