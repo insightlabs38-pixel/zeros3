@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeParquetDeltaBA1919
+=== RUN   TestBacklogNativeParquetDeltaBA1919/lines-sorted-v1
+    regression_test.go:119: actual=18 logicalPages=18 opaqueChunks=0 original=299943 recipe=22209 componentBytes=432471 estimatedComponentPacked=153995 estimatedRecipePacked=16974
+=== RUN   TestBacklogNativeParquetDeltaBA1919/lines-order-v2
+    regression_test.go:119: actual=23 logicalPages=23 opaqueChunks=0 original=229333 recipe=21651 componentBytes=432371 estimatedComponentPacked=161409 estimatedRecipePacked=18782
+=== RUN   TestBacklogNativeParquetDeltaBA1919/paths-sorted-v1
+    regression_test.go:119: actual=4 logicalPages=4 opaqueChunks=0 original=16126 recipe=5702 componentBytes=181895 estimatedComponentPacked=28135 estimatedRecipePacked=4327
+=== RUN   TestBacklogNativeParquetDeltaBA1919/paths-null-v2
+    regression_test.go:119: actual=4 logicalPages=4 opaqueChunks=0 original=16809 recipe=5774 componentBytes=172283 estimatedComponentPacked=26553 estimatedRecipePacked=4321
+=== RUN   TestBacklogNativeParquetDeltaBA1919/lines-null-v1
+    regression_test.go:119: actual=17 logicalPages=17 opaqueChunks=0 original=186691 recipe=21305 componentBytes=401980 estimatedComponentPacked=145067 estimatedRecipePacked=16095
+=== RUN   TestBacklogNativeParquetDeltaBA1919/paths-shuffled-v2
+    regression_test.go:119: actual=7 logicalPages=7 opaqueChunks=0 original=90211 recipe=9187 componentBytes=178693 estimatedComponentPacked=40577 estimatedRecipePacked=7903
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v1-snappy-p16384
+    regression_test.go:119: actual=42 logicalPages=42 opaqueChunks=3 original=407731 recipe=43691 componentBytes=874787 estimatedComponentPacked=461115 estimatedRecipePacked=33516
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v1-zstd-p16384
+    regression_test.go:119: actual=42 logicalPages=42 opaqueChunks=3 original=322410 recipe=43670 componentBytes=784420 estimatedComponentPacked=358895 estimatedRecipePacked=33479
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v1-snappy-p65536
+    regression_test.go:119: actual=12 logicalPages=12 opaqueChunks=3 original=354017 recipe=37086 componentBytes=912445 estimatedComponentPacked=492018 estimatedRecipePacked=32581
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v1-zstd-p65536
+    regression_test.go:119: actual=12 logicalPages=12 opaqueChunks=3 original=287539 recipe=37087 componentBytes=799934 estimatedComponentPacked=352472 estimatedRecipePacked=32577
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v2-snappy-p16384
+    regression_test.go:119: actual=43 logicalPages=43 opaqueChunks=3 original=406706 recipe=45491 componentBytes=878420 estimatedComponentPacked=478507 estimatedRecipePacked=40474
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v2-zstd-p16384
+    regression_test.go:119: actual=43 logicalPages=43 opaqueChunks=3 original=321398 recipe=45462 componentBytes=779762 estimatedComponentPacked=363538 estimatedRecipePacked=40453
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v2-snappy-p65536
+    regression_test.go:119: actual=12 logicalPages=12 opaqueChunks=3 original=354309 recipe=41164 componentBytes=914854 estimatedComponentPacked=508137 estimatedRecipePacked=37678
+=== RUN   TestBacklogNativeParquetDeltaBA1919/go-v2-zstd-p65536
+    regression_test.go:119: actual=12 logicalPages=12 opaqueChunks=3 original=291688 recipe=41164 componentBytes=791886 estimatedComponentPacked=353394 estimatedRecipePacked=37678
+=== RUN   TestBacklogNativeParquetDeltaBA1919/optional
+    regression_test.go:229: native optional exact full/deep and feature footprint verified
+=== RUN   TestBacklogNativeParquetDeltaBA1919/authority
+    regression_test.go:229: native authority exact full/deep and feature footprint verified
+--- PASS: TestBacklogNativeParquetDeltaBA1919 (2.95s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/lines-sorted-v1 (0.05s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/lines-order-v2 (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/paths-sorted-v1 (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/paths-null-v2 (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/lines-null-v1 (0.06s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/paths-shuffled-v2 (0.02s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v1-snappy-p16384 (1.04s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v1-zstd-p16384 (0.32s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v1-snappy-p65536 (0.12s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v1-zstd-p65536 (0.20s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v2-snappy-p16384 (0.14s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v2-zstd-p16384 (0.27s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v2-snappy-p65536 (0.12s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/go-v2-zstd-p65536 (0.20s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/optional (0.13s)
+    --- PASS: TestBacklogNativeParquetDeltaBA1919/authority (0.15s)
+PASS
