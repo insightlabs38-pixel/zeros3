@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163438,6 +163438,7 @@
+ 	var segs int64
+ 	var parts []byte // per entry: bytes skipped before it, its length, and 0 (stored) or its decoded length and 1
+ 	var cur, plain int64
++	var storedBuf []byte
+ 	indexed, anyIndex, anyExact := b.seek && zipWriteIndex, false, false
+ 	raw := func(to int64) error {
+ 		if to <= cur {
+@@ -163464,14 +163465,16 @@
+ 		var rerr error
+ 		var emu sync.Mutex
+ 		for _, j := range jobs[lo:hi] {
++			if j.stored {
++				// Stored bytes need no transformation. Read them in bounded chunks
++				// during the ordered canonical write rather than retaining the body.
++				j.ok = true
++				continue
++			}
+ 			buf := make([]byte, j.z.csize)
+ 			if err := repReadFullAt(src, buf, j.data); err != nil {
+ 				return nil, err
+ 			}
+-			if j.stored {
+-				j.plain, j.ok = buf, true
+-				continue
+-			}
+ 			wg.Add(1)
+ 			sem <- struct{}{}
+ 			go func(j *zipJob, buf []byte) {
+@@ -163504,7 +163507,19 @@
+ 			if err := raw(j.data); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := pw.Write(j.plain); err != nil {
++			if j.stored {
++				storedBuf = slices.Grow(storedBuf[:0], int(min(j.z.csize, 1<<20)))[:min(j.z.csize, 1<<20)]
++				for done := int64(0); done < j.z.csize; {
++					p := storedBuf[:min(int64(len(storedBuf)), j.z.csize-done)]
++					if err := repReadFullAt(src, p, j.data+done); err != nil {
++						return nil, err
++					}
++					if _, err := pw.Write(p); err != nil {
++						return nil, err
++					}
++					done += int64(len(p))
++				}
++			} else if _, err := pw.Write(j.plain); err != nil {
+ 				return nil, err
+ 			}
+ 			anyExact = anyExact || j.exact

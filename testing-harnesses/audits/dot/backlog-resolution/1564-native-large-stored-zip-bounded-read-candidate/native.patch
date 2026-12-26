@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163716,6 +163716,9 @@
+ 		_, err := w.Write(s.raw[lo:hi])
+ 		return err
+ 	case zipSegStored:
++		if hi-lo > zipAheadBytes {
++			return zipWriteLargeStored(plain, s, lo, hi, w)
++		}
+ 		buf := make([]byte, hi-lo)
+ 		if k, _ := plain.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
+ 			return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
+@@ -163764,6 +163767,41 @@
+ 	return err
+ }
+ 
++// zipWriteLargeStored copies an ordinary stored entry in bounded windows.
++// A ZIP's shared read-ahead window can retain one exact backing span; do not
++// over-fetch the last span into the next entry, or allocate a second full copy.
++func zipWriteLargeStored(plain io.ReaderAt, s *zipSeg, lo, hi int64, w io.Writer) error {
++	za, cached := plain.(*zipAhead)
++	step := int64(zipAheadBytes)
++	if cached {
++		step = 1 << 20
++	}
++	buf := make([]byte, min(step, hi-lo))
++	for lo < hi {
++		span := min(hi, lo+zipAheadBytes)
++		if cached {
++			if err := za.cover(s.plain+lo, s.plain+span); err != nil {
++				return err
++			}
++		}
++		for lo < span {
++			n := int(min(int64(len(buf)), span-lo))
++			if k, _ := plain.ReadAt(buf[:n], s.plain+lo); k != n {
++				return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
++			}
++			written, err := w.Write(buf[:n])
++			if err != nil {
++				return err
++			}
++			if written != n {
++				return io.ErrShortWrite
++			}
++			lo += int64(n)
++		}
++	}
++	return nil
++}
++
+ // zipSeekOf returns the restart structure of DEFLATE segment k, shared through the read cache so
+ // learned unit offsets outlive the request; nil when the segment's units are not predictive.
+ func zipSeekOf(c *repCall, k int, s *zipSeg) (*dfSeek, error) {

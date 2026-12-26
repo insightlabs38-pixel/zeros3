@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163337,10 +163337,18 @@
+ 		if data+z.csize > cdOff {
+ 			return nil, fmt.Errorf("%w: zip entry data", errRepUnsupported)
+ 		}
+-		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8) || z.method == 0 && z.csize != z.usize {
++		if z.flags&1 != 0 || z.csize == 0 || z.method == 0 && z.csize != z.usize {
+ 			continue // left inside the next RAW segment
+ 		}
+-		jobs = append(jobs, &zipJob{z: z, data: data, stored: z.method == 0})
++		// A nonencrypted entry with an unsupported compression method can still
++		// preserve its exact opaque payload as an ordinary canonical copied span.
++		// Only the private job's decoded span length changes; original headers
++		// (including compression method and original uncompressed size) remain RAW.
++		stored := z.method != 8
++		if stored {
++			z.usize = z.csize
++		}
++		jobs = append(jobs, &zipJob{z: z, data: data, stored: stored})
+ 		cur = data + z.csize
+ 	}
+ 	return b.encodeEntries(src, size, jobs)
