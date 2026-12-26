@@ -221,6 +221,9 @@ func df204Diff(s *Store, m *df204Model) string {
 		}
 	}
 	for n, gens := range have {
+		if m.roots[n] == nil {
+			return n + " should not be there"
+		}
 		if want := slices.Sorted(maps.Keys(m.roots[n])); !slices.Equal(gens, want) {
 			return fmt.Sprintf("%s has generations %d, want %d", n, gens, want)
 		}
@@ -450,11 +453,31 @@ func TestDF204Meaning(t *testing.T) {
 		}), errFileTreeChunk},
 		{change(func(q *TransactionRequest) { q.Do = []TransactionChange{{Move: "s3://b/none", To: "s3://b/x"}} }), errNoSuchKey},
 	} {
+		x.q.Roots = append(x.q.Roots, TransactionRoot{Tree: newUUIDv7(), Create: true})
 		if _, err := s.Transact(context.Background(), x.q); !errors.Is(err, x.want) {
 			t.Fatalf("%d: %v, want %v", i, err, x.want)
 		}
+		if left := mustGlob(t, filepath.Join(s.root, "tmp", "*")); len(left) > 0 {
+			t.Fatal("staged files are left:", left)
+		}
 		df204Check(t, fmt.Sprint("refused ", i), s, m)
 	}
+	// What a generation is made from stays until that is published, and an ID with any generation is not new.
+	source := newUUIDv7()
+	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Tree: source, Create: true}}})
+	testHook = func(p string) {
+		if p == hookTransactionPlanned {
+			if err := s.FileTreeDelete(source); !errors.Is(err, errVolumeBusy) {
+				t.Error("the source went:", err)
+			}
+		}
+	}
+	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Tree: newUUIDv7(), Create: true, From: &TransactionFrom{ID: source, Generation: 1}}}})
+	testHook = nil
+	mustOK(t, s.VolumeDeleteGeneration(vol, 1))
+	delete(m.roots["volume/"+vol], 1)
+	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Create: true, Size: 1}}})
+	df204Check(t, "not new", s, m)
 	// A volume in use by a session, and flushed edits that nobody published, which from would lose.
 	h := df179Session(t, s, vol)
 	if _, err := s.Transact(context.Background(), q); !errors.Is(err, errVolumeBusy) {
@@ -473,19 +496,23 @@ func TestDF204Meaning(t *testing.T) {
 	c, err := OpenStore(filepath.Join(img, "s"))
 	mustOK(t, err)
 	defer c.Close()
-	_, err = c.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Expect: 5, From: &TransactionFrom{ID: vol, Generation: 1}}}})
+	_, err = c.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Expect: 5, From: &TransactionFrom{ID: vol, Generation: 2}}}})
 	if !errors.Is(err, errVolumeConflict) || !strings.Contains(err.Error(), "flushed") {
 		t.Fatal("flushed edits:", err)
 	}
-	mustOK2(c.Transact(context.Background(), TransactionRequest{Roots: []TransactionRoot{{Volume: vol, Expect: 5, Write: []TransactionWrite{df204Write(100, "more")}}}}))
+	more := TransactionRequest{Do: []TransactionChange{df204Obj("x", "y")}, Roots: []TransactionRoot{{Volume: vol, Expect: 5, Write: []TransactionWrite{df204Write(100, "more")}}}}
+	more.If = []TransactionCondition{{Object: "s3://b/none", Exists: &yes}}
+	if _, err := c.Transact(context.Background(), more); !errors.Is(err, errPreconditionFailed) { // after all was staged: the edits are still in the log
+		t.Fatal(err)
+	}
+	more.If = nil
+	mustOK2(c.Transact(context.Background(), more))
 	st, err := df204Volume(c, vol, 0)
 	if err != nil || string(st.bytes[:7]) != "flushed" || string(st.bytes[100:104]) != "more" {
 		t.Fatal("flushed edits are part of the next generation", err)
 	}
-	if logs, _ := filepath.Glob(filepath.Join(c.volDir(vol), "*"+volLogExt)); len(logs) > 0 {
-		if info, err := c.VolumeLog(vol); err != nil || info.Records > 0 {
-			t.Fatal("the log is still there", info, err)
-		}
+	if logs := mustGlob(t, filepath.Join(c.volDir(vol), "00*"+volLogExt)); len(logs) > 0 {
+		t.Fatal("the log is still there", logs)
 	}
 }
 

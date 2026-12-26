@@ -21,7 +21,7 @@ D = [
  ("logs-gone-before-the-decision", "		if w.part != nil {\n			w.part.after = drop", "		if false {\n			w.part.after = drop"),
  ("logs-stay", "			if p.after != nil && x.doubt == nil {", "			if false {"),
  ("folded-beside-an-intent", "	if s.vols.txns.open.Load() > 0 {\n		return nil", "	if false {\n		return nil"),
- ("copy-of-two-moments", "		if cut.installs != installs {", "		if false {"),
+ ("copy-of-two-moments", "		if cut.installs != installs {", "		if cut.installs < installs {"),
  ("doubt-forgotten", "			t.doubt[rootTxnKey(p.kind, p.id)] = x.doubt", "			_ = p"),
  ("collected-in-doubt", "	if err := s.rootTxnDoubt(); err != nil {", "	if err := s.rootTxnDoubt(); false {"),
  ("names-not-taken-back", "		for n--; n > 0; n-- {", "		for ; false; n-- {"),
