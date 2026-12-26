@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231858,7 +231858,7 @@
+ 	for i := range ms {
+ 		m := &ms[i]
+ 		k := m.rootKind()
+-		if k == nil || out[m.ID] != nil || k == volumeKind && s.volHandles.writerOf(m.ID) != "" {
++		if k == nil || out[rootTxnKey(k, m.ID)] != nil || k == volumeKind && s.volHandles.writerOf(m.ID) != "" {
+ 			continue
+ 		}
+ 		r, err := s.typedRoot(k, m.ID, 0)
+@@ -231881,7 +231881,7 @@
+ 				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+ 			}
+ 		}
+-		out[m.ID] = r
++		out[rootTxnKey(k, m.ID)] = r
+ 	}
+ 	return out, nil
+ }
+@@ -231921,7 +231921,7 @@
+ 	var l captureLock
+ 	var vols []string
+ 	for i := range ms {
+-		if ms[i].Kind == "volume" && c.heads[ms[i].ID] == nil {
++		if ms[i].Kind == "volume" && c.heads[rootTxnKey(volumeKind, ms[i].ID)] == nil {
+ 			vols = append(vols, ms[i].ID)
+ 		}
+ 	}
+@@ -231965,7 +231965,8 @@
+ 			if err == nil {
+ 				err = s.captureLook(ms, c)
+ 			}
+-			for id, r := range heads {
++			for _, r := range heads {
++				id := r.id
+ 				if err == nil && view {
+ 					c.pins = append(c.pins, s.pinRoot(volKey(id, r.gen)))
+ 				} else if w := s.vols.trees[id]; err == nil && r.tree != nil && w != nil && w.own[r.gen] {
+@@ -232000,7 +232001,7 @@
+ 			} else if !view && (d.a.edited || slices.Contains(d.own, d.head.Gen)) { // a checkpoint would go with the next one
+ 				c.frozen[vol] = d.freeze(false)
+ 			} else {
+-				c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: d.head.Gen, commit: d.head.commit, vol: d.head}
++				c.heads[rootTxnKey(volumeKind, vol)] = &bundleRoot{kind: volumeKind, id: vol, gen: d.head.Gen, commit: d.head.commit, vol: d.head}
+ 			}
+ 		}
+ 		return nil
+@@ -232070,7 +232071,7 @@
+ 			first = cmp.Or(first, fmt.Errorf("%w: %w", errVolumeFailed, err))
+ 			continue
+ 		}
+-		c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: root.Gen, commit: root.commit, vol: root}
++		c.heads[rootTxnKey(volumeKind, vol)] = &bundleRoot{kind: volumeKind, id: vol, gen: root.Gen, commit: root.commit, vol: root}
+ 	}
+ 	return first
+ }
+@@ -232185,11 +232186,11 @@
+ 			}
+ 			made = append(made, *m)
+ 		} else {
+-			r := c.heads[m.ID]
++			r := c.heads[rootTxnKey(m.rootKind(), m.ID)]
+ 			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil { // it may have got its name just now
+ 				return nil, err
+ 			}
+-			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil || c.taken[m.ID]
++			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), m.Kind == "volume" && c.frozen[m.ID] != nil || m.Kind == "tree" && c.taken[m.ID]
+ 			if r.tree != nil {
+ 				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+ 			} else {
+@@ -243973,7 +243974,7 @@
+ 			}
+ 			row.Snapshot, row.Objects = m.ID, m.Files
+ 		} else {
+-			r := c.heads[m.ID]
++			r := c.heads[rootTxnKey(m.rootKind(), m.ID)]
+ 			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil {
+ 				return err
+ 			}
+@@ -261090,7 +261091,7 @@
+ 	for i := range live {
+ 		m := &rec.Members[at[i]]
+ 		if m.Kind != "snapshot" {
+-			r := c.heads[m.ID]
++			r := c.heads[rootTxnKey(live[i].rootKind(), m.ID)]
+ 			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil { // it may have got its name just now
+ 				return err
+ 			}
