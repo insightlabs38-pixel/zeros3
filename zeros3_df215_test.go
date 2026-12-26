@@ -568,7 +568,7 @@ func TestDF215Verify(t *testing.T) {
 	// Another number of rows, with lengths that agree.
 	at := bergAt{cfg: cfg}
 	var w bytes.Buffer
-	mustOK(t, bergEntries(must2(at.read(manifest)), &w, func(e *bergEntry, f *avroRecord) error {
+	mustOK(t, bergEntries(must2(at.read(manifest)), &w, func(e *bergEntry, f *bergAvroRecord) error {
 		f.setLong(103, "record_count", e.records+1)
 		return nil
 	}))
@@ -577,7 +577,7 @@ func TestDF215Verify(t *testing.T) {
 	for _, l := range st.names(roleList) {
 		was[l] = must2(at.read(l))
 		var x bytes.Buffer
-		mustOK(t, bergList(was[l], &x, func(m *bergManifest, r *avroRecord) error {
+		mustOK(t, bergList(was[l], &x, func(m *bergManifest, r *bergAvroRecord) error {
 			if m.path == manifest {
 				r.setLong(501, "manifest_length", int64(w.Len()))
 			}

@@ -1,0 +1,185 @@
+{
+ "arrow.parquet": {
+  "bad": [],
+  "bounds": {
+   "b": {
+    "Hi": "01",
+    "Lo": "00"
+   },
+   "d": {
+    "Hi": "e64f0000",
+    "Lo": "bbf1ffff"
+   },
+   "dec": {
+    "Hi": "7f",
+    "Lo": "80"
+   },
+   "i": {
+    "Hi": "03000000",
+    "Lo": "38ffffff"
+   },
+   "i8": {
+    "Hi": "05000000",
+    "Lo": "ffffffff"
+   },
+   "l": {
+    "Hi": "0000000000010000",
+    "Lo": "ffffffffffffffff"
+   },
+   "s": {
+    "Hi": "c3a4",
+    "Lo": "7a65627261"
+   },
+   "tm": {
+    "Hi": "002e629807510600",
+    "Lo": "389ef2ffffffffff"
+   },
+   "tu": {
+    "Hi": "002e629807510600",
+    "Lo": "389ef2ffffffffff"
+   },
+   "u16": {
+    "Hi": "ffff0000",
+    "Lo": "01000000"
+   }
+  },
+  "records": 3,
+  "types": {
+   "b": "boolean",
+   "bin": "binary",
+   "d": "date",
+   "dec": "decimal(5, 2)",
+   "f": "double",
+   "fx": "fixed[2]",
+   "i": "int",
+   "i8": "int",
+   "l": "long",
+   "ls": "list<long>",
+   "m": "map<string required, int>",
+   "s": "string",
+   "st": "struct<\"x\": long, \"y\": string>",
+   "tm": "timestamp",
+   "tu": "timestamptz",
+   "u": "uuid",
+   "u16": "int"
+  }
+ },
+ "duckdb.parquet": {
+  "bad": [],
+  "bounds": {
+   "d": {
+    "Hi": "ea4f0000",
+    "Lo": "e64f0000"
+   },
+   "e": {
+    "Hi": "03e8",
+    "Lo": "00"
+   },
+   "i": {
+    "Hi": "04000000",
+    "Lo": "00000000"
+   },
+   "l": {
+    "Hi": "00409452a3030000",
+    "Lo": "0000000000000000"
+   },
+   "s": {
+    "Hi": "7634",
+    "Lo": "7630"
+   },
+   "tz": {
+    "Hi": "0040204648470600",
+    "Lo": "0040204648470600"
+   }
+  },
+  "records": 5,
+  "types": {
+   "a": "list<long>",
+   "d": "date",
+   "e": "decimal(9, 3)",
+   "h": "double",
+   "i": "int",
+   "l": "long",
+   "s": "string",
+   "st": "struct<\"x\": long>",
+   "tz": "timestamptz",
+   "u": "uuid"
+  }
+ },
+ "long.parquet": {
+  "bad": [],
+  "bounds": {
+   "s": {
+    "Hi": "7979797979797979797979797979797a",
+    "Lo": "78787878787878787878787878787878"
+   }
+  },
+  "records": 2,
+  "types": {
+   "s": "string"
+  }
+ },
+ "old.parquet": {
+  "bad": [],
+  "bounds": {},
+  "records": 3,
+  "types": {
+   "l": "list<long>",
+   "t": "timestamptz"
+  }
+ },
+ "polars.parquet": {
+  "bad": [],
+  "bounds": {
+   "c": {
+    "Hi": "76",
+    "Lo": "75"
+   },
+   "i": {
+    "Hi": "07000000",
+    "Lo": "01000000"
+   },
+   "s": {
+    "Hi": "62",
+    "Lo": "61"
+   },
+   "t": {
+    "Hi": "0040204648470600",
+    "Lo": "0040204648470600"
+   }
+  },
+  "records": 3,
+  "types": {
+   "c": "string",
+   "i": "int",
+   "l": "list<double>",
+   "s": "string",
+   "t": "timestamp"
+  }
+ },
+ "refused.parquet": {
+  "bad": [
+   "h",
+   "ns",
+   "t",
+   "u32",
+   "u64"
+  ],
+  "bounds": {
+   "ok": {
+    "Hi": "0100000000000000",
+    "Lo": "0100000000000000"
+   }
+  },
+  "records": 1,
+  "types": {
+   "h": "float16",
+   "nil": "null",
+   "ns": "timestamp_ns",
+   "ok": "long",
+   "t": "time_ms",
+   "u32": "uint32",
+   "u64": "uint64"
+  }
+ }
+}

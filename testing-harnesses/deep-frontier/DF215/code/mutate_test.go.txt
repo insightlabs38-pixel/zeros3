@@ -26,14 +26,14 @@ func TestLabDF215Mutate(t *testing.T) {
 			b := must2(v.object(e.Key))
 			if strings.HasSuffix(e.Key, ".avro") {
 				seeds = append(seeds, b)
-				f := must2(avroParse(b))
+				f := must2(bergAvroOpen(b))
 				var blocks bytes.Buffer
 				for p := f.blocks; len(p) > 0; { // one block after another, decoded
-					r := &avroType{kind: "long"}
+					r := &bergAvroType{kind: "long"}
 					n := r.skip(p, 0)
 					m := r.skip(p[n:], 0)
 					size := int(must2long(p[n:]))
-					x := must2(avroDecode(f.codec, p[n+m:n+m+size]))
+					x := must2(bergAvroDecode(f.codec, p[n+m:n+m+size]))
 					blocks.Write(p[:n])
 					blocks.Write(long(int64(len(x))))
 					blocks.Write(x)
@@ -43,7 +43,7 @@ func TestLabDF215Mutate(t *testing.T) {
 				f.codec, f.blocks = "null", blocks.Bytes()
 				f.meta["avro.codec"] = []byte("null")
 				var w bytes.Buffer
-				mustOK(t, f.each(&w, func(*avroRecord) error { return nil }))
+				mustOK(t, f.each(&w, func(*bergAvroRecord) error { return nil }))
 				seeds = append(seeds, w.Bytes())
 			} else if strings.HasSuffix(e.Key, ".puffin") || strings.Contains(e.Key, "deletes") {
 				seeds = append(seeds, b)

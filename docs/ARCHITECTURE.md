@@ -1000,6 +1000,12 @@ use hold still while their layers are frozen, and under the locks for the public
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
 
+### Versions of datasets
+
+A captured prefix of data files is a version of a dataset. Feeds and Iceberg tables are derived from versions, by content: the feed names files by SHA-256, and a table has its own keys `data/PARTITION/SHA-256.parquet`, written as rows that
+name the source's manifests. So neither depends on what the dataset's names mean later, and the captures stay the only word on what a version is. A publication reads the table's own metadata, adds a snapshot per capture, and is one transaction that is conditional on the
+pointer it read. There is no store feature, root kind or journal record for it (section 16ze3).
+
 ### Compound generations
 
 Four parts make an application's state one thing with a history (DF204-DF207). A capture is the *name* of a compound generation; a [view](#views) is the right to read one; a stage (section 16zx3) is the next one while it is not

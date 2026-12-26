@@ -1,0 +1,8 @@
+Engine ffa344e642d1690b465fbb40527792ef6485b889 (the tested one is that but for line numbers in the source map), tests f221c02a222f565cf0b92d4b8c534e0ba4f84853.
+TestDF214*, normal: 11 pass, 3.6 s.  TestDF214*, ZEROS3_G1_RETIRE_ALL=1: 11 pass, 5.8 s.  Race detector: 11 pass, no report, 23 s (before the last edit of TestDF214Race, which counts versions; a first run found a missing lock in a test's hook, none in the engine).
+FuzzDF214Footer 40 s, 1.56 million inputs; FuzzDF214Manifest 40 s, 2.23 million; no finding.
+What the change touches, normal: 16 pass, 12.3 s: TestDF172Columns, ColumnsRefused, Views, ComposeVersions; TestDF124PeerReplaySafe; TestSync_Discovery_*; TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable; TestDF179Send; TestDF184View;
+  TestDF202CompilesElsewhere; TestDF204Requests; TestDF205Names; TestDF207Keep, Diff (selected for pqProject, discovery, routing, captures and other systems).
+code/defects.py: 58 of 58 caught (raw/defects.txt; the last one after TestDF214Race was made stronger). code/cli.sh: 10 right, 7 refusals, store verified. code/readers.py: raw/readers.txt.
+Seconds, normal: TestDF214Histories 1.73 TestDF214Feeds 0.48 TestDF214Base 0.04 TestDF214Fetch 0.55 TestDF214Refused 0.14 TestDF214Race 0.14 TestDF214Crash 0.39 TestDF214Written 0.00 TestDF214Bounds 0.02 TestDF214Schemas 0.00 TestDF214Surfaces 0.08
+Not run, by assignment: fast, authority, any blanket gate.

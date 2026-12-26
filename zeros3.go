@@ -103,121 +103,122 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      709    Content-defined chunking (CDC)
-//     1498    Content-addressed chunk storage (CAS)
-//     3694    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13284    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14609    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15819    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17653    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18951    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21105    Code records: machine code by the fields of its instructions (DF193)
-//    24513    Small-object segments (inline manifests, store level 11)
-//    26265    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27095    Manifests (immutable, JSON)
-//    28057    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29630    Visibility journal (append-only, checksummed)
-//    32226    Store: format, namespace, and object CRUD
-//    33213    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36143    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37683    Folded journal history: runs of what a range still means (DF144)
-//    42011    Version history/restore, history pruning, ListObjectsV2
-//    42856    SigV4 authentication (header and presigned-URL)
-//    44131    Request payload checksums and S3-shaped XML error/response types
-//    44865    HTTP routing and S3 operation handlers
-//    46036    Conditional operations (PUT/GET/HEAD preconditions)
-//    46260    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47438    Durable operation receipts (DF146)
-//    49740    CopyObject
-//    50065    Multipart upload
-//    52210    Stats and reachability scanning
-//    58304    Verify
-//    59188    Store locking and safe offline GC
-//    59538    Offline compaction (`zeros3 compact`)
-//    61335    Pack reclamation and repacking (`zeros3 repack`)
-//    64132    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64592    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70552    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71504    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72456    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73728    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80056    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83748    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85039    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85687    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86700    Delta sync client, credentials, and parallel transfer
-//    91622    Bulk logical-chunk transport (v2)
-//    92572    Recursive directory sync
-//    93537    Remote replication (`zeros3 replicate`)
-//    94919    Peer-assisted corruption repair (`zeros3 repair`)
-//    95905    Namespace (prefix/bucket) replication
-//    98837    Copy-on-write namespace fork (`zeros3 fork`)
-//    99045    Snapshots and restore
-//   101873    Structural diff and inspect (introspection)
-//   102441    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103212    Bundles read in place, tar streams, online export (DF151)
-//   104772    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108263    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111285    Portable snapshot bundles (`zeros3 bundle`)
-//   113303    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114188    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134433    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135307    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150197    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159322    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160530    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161645    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162868    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163201    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164772    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   166009    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167464    Verified decoded-window cache (B9)
-//   170237    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171582    Windowed and estimated similarity deltas (extracted dcore)
-//   174271    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182462    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188734    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191514    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193610    Metadata mended in place, and kept beside a store without domains (DF201)
-//   195074    Recovery files: redundancy for archives and other kept files (DF201)
-//   195561    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196708    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   202150    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204695    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   206160    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   212266    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   214404    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   216340    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   219198    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   221010    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   222023    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   224057    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   227058    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   229363    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   231469    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   233932    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   235249    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   237426    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   239753    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   241641    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   242878    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   245290    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   246575    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   247817    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   249451    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   250276    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   251072    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   252657    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   256556    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   257632    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   259137    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   259386    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   260516    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   262630    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   264661    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   266401    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   268534    CLI dispatch, HTTP server/startup, and main
-//   289272    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      710    Content-defined chunking (CDC)
+//     1499    Content-addressed chunk storage (CAS)
+//     3695    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13285    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14610    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15820    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17654    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18952    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21106    Code records: machine code by the fields of its instructions (DF193)
+//    24514    Small-object segments (inline manifests, store level 11)
+//    26266    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27096    Manifests (immutable, JSON)
+//    28058    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29631    Visibility journal (append-only, checksummed)
+//    32227    Store: format, namespace, and object CRUD
+//    33214    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36144    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37684    Folded journal history: runs of what a range still means (DF144)
+//    42012    Version history/restore, history pruning, ListObjectsV2
+//    42857    SigV4 authentication (header and presigned-URL)
+//    44132    Request payload checksums and S3-shaped XML error/response types
+//    44866    HTTP routing and S3 operation handlers
+//    46044    Conditional operations (PUT/GET/HEAD preconditions)
+//    46268    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47446    Durable operation receipts (DF146)
+//    49748    CopyObject
+//    50073    Multipart upload
+//    52218    Stats and reachability scanning
+//    58312    Verify
+//    59196    Store locking and safe offline GC
+//    59546    Offline compaction (`zeros3 compact`)
+//    61343    Pack reclamation and repacking (`zeros3 repack`)
+//    64140    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64600    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70560    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71512    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72464    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73736    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80064    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83756    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85047    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85695    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86708    Delta sync client, credentials, and parallel transfer
+//    91634    Bulk logical-chunk transport (v2)
+//    92584    Recursive directory sync
+//    93549    Remote replication (`zeros3 replicate`)
+//    94931    Peer-assisted corruption repair (`zeros3 repair`)
+//    95917    Namespace (prefix/bucket) replication
+//    98849    Copy-on-write namespace fork (`zeros3 fork`)
+//    99057    Snapshots and restore
+//   101885    Structural diff and inspect (introspection)
+//   102453    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103224    Bundles read in place, tar streams, online export (DF151)
+//   104784    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108275    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111297    Portable snapshot bundles (`zeros3 bundle`)
+//   113315    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114200    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134445    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135319    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150209    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159334    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160542    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161657    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162880    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163213    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164784    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   166021    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167476    Verified decoded-window cache (B9)
+//   170249    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171594    Windowed and estimated similarity deltas (extracted dcore)
+//   174283    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182474    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188746    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191526    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193622    Metadata mended in place, and kept beside a store without domains (DF201)
+//   195086    Recovery files: redundancy for archives and other kept files (DF201)
+//   195573    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196720    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   202162    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204707    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   206172    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   212278    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   214416    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   216352    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   219210    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   221022    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   222025    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   225445    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   227479    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   230480    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   232785    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   234891    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   237354    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   238671    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   240848    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   243175    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   245063    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   246300    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   248712    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   249997    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   251239    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   252873    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   253698    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   254494    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   256079    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   259978    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   261054    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   262559    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   262808    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   263938    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   266052    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   268083    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   269823    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   271956    CLI dispatch, HTTP server/startup, and main
+//   292694    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -45707,6 +45708,13 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3DatasetPath && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		srv.handleDataset(w, r, rawQuery, check, func() { // digests and footers of many files can take long
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3ViewPath || rawPath == zeros3ViewReadPath || rawPath == zeros3ViewExtentsPath || rawPath == zeros3ViewPlanPath {
 		srv.handleView(w, r, rawPath, rawQuery, check)
 		return
@@ -86907,6 +86915,8 @@ type syncDiscoveryResponse struct {
 	Capture int `json:"capture,omitempty"`
 	// Views (DF205) is the version of requests zeros3ViewPath answers (section 16zx2).
 	Views int `json:"views,omitempty"`
+	// Dataset (DF214) is the version of requests zeros3DatasetPath answers (section 16ze3).
+	Dataset int `json:"dataset,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
@@ -88281,6 +88291,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
+	d.Dataset = datasetAPI
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -90761,6 +90772,7 @@ func peerReplaySafe(method, path string) bool {
 			path == zeros3RootHistoryPath || strings.HasPrefix(path, zeros3RootHistoryPath+"?") || // and a history
 			path == zeros3RootMendPath || // writes only what cannot be read
 			path == zeros3ViewPath || strings.HasPrefix(path, zeros3ViewReadPath+"?") || // the client names the view it opens
+			path == zeros3DatasetPath || // a table takes each version once
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") || // the same actions again change nothing
 			strings.HasPrefix(path, zeros3ImagesPath+"?") && !strings.Contains(path, "create=") // names the generation it changes
@@ -221308,21 +221320,7 @@ func (f *tcFields) list(id int16) ([]*tcFields, bool) {
 
 // pqReadMeta reads the footer of a file of size bytes, of which read gives any range. most bounds the values in it (0: not).
 func pqReadMeta(size int64, read func(off, n int64) ([]byte, error), most int) (*pqMeta, error) {
-	if size < 12 {
-		return nil, pqRefuse("not a Parquet file")
-	}
-	end, err := read(size-8, 8)
-	if err != nil {
-		return nil, err
-	}
-	n := int64(binary.LittleEndian.Uint32(end))
-	if string(end[4:]) != "PAR1" || n > size-12 {
-		return nil, pqRefuse("not a Parquet file, or one with an encrypted footer")
-	}
-	if n > pqFooterMax {
-		return nil, pqRefuse("a footer of %d bytes", n)
-	}
-	raw, err := read(size-8-n, n)
+	raw, err := pqFooter(size, read)
 	if err != nil {
 		return nil, err
 	}
@@ -222019,8 +222017,12 @@ func runDataset(args []string) {
        zeros3 dataset align [flags] CATALOG.json
        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
 Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
-`)
+`+datasetVersionsUsage+"\n")
 		os.Exit(2)
+	}
+	if len(args) > 0 && slices.Contains([]string{"changes", "fetch", "publish"}, args[0]) {
+		runDatasetVersions(args) // section 16ze3
+		return
 	}
 	if len(args) == 0 || !slices.Contains([]string{"columns", "align", "zarr"}, args[0]) {
 		usage()
@@ -225085,6 +225087,3426 @@ func (x *view) plan(member, after string) (*SelectionPlan, error) {
 		return out, nil
 	}
 	return nil, viewErr("the view has no member %q with a selection", member)
+}
+
+// =============================================================================
+// 16ze3. Datasets with versions: change feeds, and Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//
+// Much data is a prefix full of Parquet files that jobs add to, rewrite and delete from, often with Hive's directories
+// (dt=2026-01-01/region=eu/). Nothing says what a version of it was, so whoever derives something from it lists and compares
+// the whole of it, and whoever wants an old state is too late. A capture (section 16zj) already keeps a version of a prefix
+// exactly, for the price of its new rows. This section makes these versions usable as what they are, data:
+//
+//   - changes: what differs between two versions, file by file, with partition, records, schema and SHA-256;
+//   - fetch: the files of a version, or of what changed since another, into a directory, each proved by its SHA-256;
+//   - publish: the versions as snapshots of one Apache Iceberg table (specification, format version 2), which engines query,
+//     read incrementally and travel in time with.
+//
+// Authority. The captures say what a version is. A feed and a table are derived from them and can be made again: the
+// same two captures give the same feed, byte for byte, and the same sequence of publications the same table, but for the
+// place in its metadata. Neither is asked what the dataset holds. Tables that other engines write are not the matter here.
+//
+// Feed. Lines of JSON: a head that names both versions with their commitments, a line per file in the order of paths, and an end
+// with sums, without which it is incomplete. Files are compared by content: one that was stored again with the same bytes did not
+// change, one whose bytes lie under another name now is `renamed`, one path with other bytes is `replaced`. The base must be
+// there as it was; if it was pruned, the request is refused, not answered with a guess. A selection by partition is made on both
+// sides before they are compared, so a file that moved out of the selection is `removed` from it.
+//
+// Table. Files of a table are named by location and never change, but keys of a dataset do. So the table has names of its own for the
+// same contents, below its location:
+//
+//	data/<the partition's directories>/<SHA-256>.parquet         "-2" and so on if one partition holds the same file more than once
+//	metadata/v<N>.metadata.json, version-hint.text              as Hadoop tables have them
+//	metadata/<SHA-256>-m.avro, metadata/<SHA-256>-l.avro        manifests and lists of manifests
+//
+// They are written as objects are copied by a transaction (16zq): a row each, no content read or stored, one moment for all. What
+// is in the table stays readable whatever happens to the dataset. A rename inside a partition changes nothing in the table, a rewrite with the same
+// bytes neither. Data that another table format would copy is not: `publish` reads footers of new files and writes metadata.
+//
+// Each publication goes on from the table's own metadata: it takes the captures after the last one it has, in order, and makes a
+// snapshot for each that differs: append, delete or overwrite. If one has a file that no table can have, nothing is published, and the request
+// can leave the captures between out (only). Manifests that lost no file are taken over as they are. A tag
+// capture-N names the snapshot that capture N is. The transaction is conditional on the pointer, version-hint.text, being the one read, so
+// two publications at a time cannot mix. If another program committed to the table, nothing is done.
+//
+// Schema. Columns are found by name (schema.name-mapping.default), as the files have no field IDs; if they have, those are used. A
+// column gets an ID when it is first seen and keeps it. The schema of a snapshot has the columns of its files, each in the widest type
+// that Iceberg allows to promote the others to. What a reader would get wrong is refused with the file and the column named: unsigned
+// integers of 32 and 64 bits, nanoseconds, times in milliseconds, half floats, columns whose type changed otherwise, IDs that contradict each other.
+// Bounds are written for what readers compare alike everywhere: not for floating point, where a file may hold NaN and does not say so.
+//
+// Partitions. Columns in the names of directories have identity transforms. Their values are strings unless the first
+// publication says otherwise: "01" and "1" are two directories, and a guess from today's values may not hold tomorrow. If the files have the column as
+// well, its statistics must show that it has the directory's value.
+//
+//	GET  /_zeros3/v1/dataset?series=&generation=&since=[SERIES@]M|none[&member=][&where=]...    the feed
+//	POST /_zeros3/v1/dataset                                                                       DatasetPublish
+//
+// Prior art: Hudi and Iceberg answer incremental queries from commits that writers make through them; Spark's add_files takes the files of one
+// present state into a table that then depends on their names staying as they are.
+// =============================================================================
+
+const (
+	zeros3DatasetPath = "/_zeros3/v1/dataset"
+	datasetAPI        = 1
+	datasetFormat     = "zeros3-dataset-changes"
+	datasetFeedType   = "application/x-ndjson"
+
+	dsTableMark    = "zeros3.dataset"   // table property: whose versions it has
+	dsPartMark     = "zeros3.partition" // table property: columns in directories, and their types
+	dsNameMapping  = "schema.name-mapping.default"
+	dsVectorized   = "read.parquet.vectorization.enabled" // see shape
+	dsHint         = "metadata/version-hint.text"
+	dsTagPrefix    = "capture-"
+	dsParquetType  = "application/vnd.apache.parquet"
+	dsColumnsMax   = 10_000
+	dsMetaMax      = 256 << 20 // bytes of one metadata file that is read
+	dsWhereMax     = 32
+	dsNullPart     = "__HIVE_DEFAULT_PARTITION__"
+	dsLogMax       = 20 // earlier metadata files that stay
+	dsBoundChars   = 16 // of strings in bounds
+	dsFirstPartID  = 1000
+	hookDatasetPut = "dataset-metadata-stored" // no name is there yet
+)
+
+// Bounds; variables so that tests can move them.
+var (
+	dsManifestFiles = 5_000 // entries of a manifest at most
+	dsManifestMerge = 32    // a list with more small manifests has them merged
+)
+
+var (
+	errDatasetExpired = errors.New("dataset: version is gone")
+	errDatasetTable   = fmt.Errorf("%w: dataset: the table", errVolumeConflict)
+)
+
+func dsErr(format string, a ...any) error {
+	return fmt.Errorf("%w: dataset: "+format, append([]any{errVolumeArgument}, a...)...)
+}
+
+// ---- versions -------------------------------------------------------------------
+
+// dsVersion is a captured version of a dataset, held until close.
+type dsVersion struct {
+	name string // SERIES@N
+	c    *CaptureResult
+	m    *CaptureMember
+	side *captureSide
+	rows []dsFile // in the order of paths
+}
+
+// dsFile is one file of a version. What lies in its content is read when asked for.
+type dsFile struct {
+	path string // below the member's prefix
+	e    *snapshotEntryV1
+	part []dsPart
+	sum  string // SHA-256 of the content
+	pq   *pqFile
+	bad  string // why a Parquet file cannot be read
+}
+
+// dsPart is a column in a directory's name.
+type dsPart struct {
+	name, val string
+	null      bool
+}
+
+func (v *dsVersion) close() { v.side.hold.close() }
+
+// datasetAt opens version gen (0: the newest) of the only snapshot in a series of captures, or of the one that is named.
+func (s *Store) datasetAt(series string, gen uint64, member string) (*dsVersion, error) {
+	c, err := s.CaptureAt(series, gen, false)
+	if gen > 0 && errors.Is(err, errNoSuchFileTree) {
+		if gens, gerr := s.FileTreeGenerations(series); gerr == nil {
+			return nil, fmt.Errorf("%w: %s@%d was pruned or never made (there: %s); start again from a whole version (since none), or compare with a series that kept it (capture keep)",
+				errDatasetExpired, series, gen, dsRanges(gens))
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	at := -1
+	for i := range c.Members {
+		if m := &c.Members[i]; m.Kind != "snapshot" || member != "" && m.Name != member {
+			continue
+		} else if at >= 0 {
+			return nil, dsErr("capture %s has several members with objects: name one (-member)", volKey(c.Series, c.Generation))
+		}
+		at = i
+	}
+	if at < 0 {
+		return nil, dsErr("capture %s has no member %s with objects", volKey(c.Series, c.Generation), member)
+	}
+	v := &dsVersion{name: fmt.Sprintf("%s@%d", c.Series, c.Generation), c: c, m: &c.Members[at]}
+	if err := s.captureHas(v.m); err != nil {
+		return nil, fmt.Errorf("%w: %s: member %s: %v", errDatasetExpired, v.name, v.m.Name, err)
+	}
+	if v.side, err = s.captureSideOf(v.name, c.Members[at:at+1]); err != nil {
+		return nil, err
+	}
+	pre := len(v.m.listPrefix())
+	l := v.side.entries[0]
+	v.rows = make([]dsFile, len(l))
+	for i := range l {
+		v.rows[i] = dsFile{path: l[i].Key[pre:], e: &l[i], part: dsParts(l[i].Key[pre:])}
+	}
+	return v, nil
+}
+
+// dsRanges writes ascending numbers as 1-4, 7.
+func dsRanges(l []uint64) string {
+	var b strings.Builder
+	for i := 0; i < len(l); {
+		j := i
+		for j+1 < len(l) && l[j+1] == l[j]+1 {
+			j++
+		}
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		if fmt.Fprint(&b, l[i]); j > i {
+			fmt.Fprintf(&b, "-%d", l[j])
+		}
+		i = j + 1
+	}
+	return cmp.Or(b.String(), "none")
+}
+
+// dsParts reads the directories name=value of a path. Others between them say nothing.
+func dsParts(p string) (out []dsPart) {
+	for {
+		dir, rest, ok := strings.Cut(p, "/")
+		if !ok {
+			return out
+		}
+		if name, val, is := strings.Cut(dir, "="); is && name != "" {
+			x := dsPart{name: dsUnescape(name), val: dsUnescape(val), null: val == dsNullPart}
+			if x.null {
+				x.val = ""
+			}
+			out = append(out, x)
+		}
+		p = rest
+	}
+}
+
+// dsUnescape takes back Hive's %XX. What is no such escape stays.
+func dsUnescape(s string) string {
+	if !strings.Contains(s, "%") {
+		return s
+	}
+	if u, err := url.PathUnescape(s); err == nil && utf8.ValidString(u) {
+		return u
+	}
+	return s
+}
+
+// dsWhere is a condition on a column in directories. Values are compared as strings.
+type dsWhere struct {
+	col, op string
+	vals    []string
+}
+
+func parseDsWhere(l []string) (out []dsWhere, err error) {
+	if len(l) > dsWhereMax {
+		return nil, dsErr("more than %d conditions", dsWhereMax)
+	}
+	for _, x := range l {
+		i := strings.IndexAny(x, "<>=")
+		if i <= 0 {
+			return nil, dsErr("condition %q is not COLUMN=VALUE[,VALUE...], or with <, <=, > or >=", x)
+		}
+		w := dsWhere{col: x[:i], op: x[i : i+1]}
+		if x = x[i+1:]; w.op != "=" && strings.HasPrefix(x, "=") {
+			w.op, x = w.op+"=", x[1:]
+		}
+		if w.vals = []string{x}; w.op == "=" {
+			w.vals = strings.Split(x, ",")
+		}
+		out = append(out, w)
+	}
+	return out, nil
+}
+
+func (w *dsWhere) holds(val string) bool {
+	switch w.op {
+	case "=":
+		return slices.Contains(w.vals, val)
+	case "<":
+		return val < w.vals[0]
+	case "<=":
+		return val <= w.vals[0]
+	case ">":
+		return val > w.vals[0]
+	}
+	return val >= w.vals[0]
+}
+
+// keep leaves the files that all conditions hold for. A file that has no such column in its path cannot be decided.
+func (v *dsVersion) keep(where []dsWhere) error {
+	var err error
+	if len(where) == 0 {
+		return nil
+	}
+	v.rows = slices.DeleteFunc(v.rows, func(f dsFile) bool {
+		for i := range where {
+			w := &where[i]
+			k := slices.IndexFunc(f.part, func(p dsPart) bool { return p.name == w.col })
+			if k < 0 {
+				err = cmp.Or(err, dsErr("%s: %q lies in no directory %s=...", v.name, f.path, w.col))
+				return true
+			}
+			if f.part[k].null || !w.holds(f.part[k].val) {
+				return true
+			}
+		}
+		return false
+	})
+	return err
+}
+
+func dsIsParquet(p string) bool {
+	switch strings.ToLower(path.Ext(p)) {
+	case ".parquet", ".parq", ".pq":
+		return true
+	}
+	return false
+}
+
+// dsHidden reports names that engines pass over when they read a directory: _SUCCESS, .part.crc, _delta_log/.
+func dsHidden(p string) bool {
+	for dir := range strings.SplitSeq(p, "/") {
+		if (strings.HasPrefix(dir, "_") || strings.HasPrefix(dir, ".")) && !strings.Contains(dir, "=") {
+			return true
+		}
+	}
+	return strings.HasSuffix(p, "/") // a marker that stands for a directory
+}
+
+// describe finds out the files' digests and, with footers, what Parquet files say of themselves.
+func (s *Store) describe(ctx context.Context, files []*dsFile, footers bool) error {
+	v := &SnapshotView{s: s}
+	var mu sync.Mutex
+	var first error
+	seen := map[*dsFile]bool{} // a file that a partition has twice comes twice
+	files = slices.DeleteFunc(slices.Clone(files), func(f *dsFile) bool { was := seen[f]; seen[f] = true; return was })
+	parallelFor(len(files), min(8, runtime.GOMAXPROCS(0)), 4, func(i int) {
+		f := files[i]
+		if f.sum != "" && (!footers || f.pq != nil || f.bad != "") {
+			return
+		}
+		err := ctx.Err()
+		if err == nil {
+			err = func() error {
+				x, err := v.open(f.e)
+				if err != nil {
+					return err
+				}
+				if f.sum = x.sm.man.ObjectSHA256; f.sum == "" {
+					return errors.New("the store has no digest of its content")
+				}
+				if !footers || !dsIsParquet(f.path) {
+					return nil
+				}
+				var rerr error // of the store, not of the file
+				read := func(off, n int64) ([]byte, error) {
+					b := make([]byte, n)
+					if _, err := x.ReadAt(b, off); err != nil && err != io.EOF {
+						rerr = err
+					}
+					return b, rerr
+				}
+				if f.pq, err = pqDescribe(x.Size, read); err != nil && rerr == nil {
+					f.bad, err = err.Error(), nil
+				}
+				return err
+			}()
+		}
+		if err != nil {
+			mu.Lock()
+			first = cmp.Or(first, fmt.Errorf("%q: %w", f.path, err))
+			mu.Unlock()
+		}
+	})
+	return first
+}
+
+// ---- what a Parquet file says of itself ---------------------------------------------
+
+// pqFile is the footer of a Parquet file, as far as tables need it.
+type pqFile struct {
+	records int64
+	root    *dsType
+	id      string // digest of the schema: names, types, optional or not
+	cols    []pqStat
+}
+
+// pqStat sums up a column's chunks. Bounds are as Parquet stores them.
+type pqStat struct {
+	typ            *dsType
+	bytes, values  int64
+	nulls          int64
+	repeated       bool // below a list or map: values are not rows
+	noNulls, noMin bool // not all chunks say
+	min, max       []byte
+	odd            bool // pages in an encoding that Iceberg's vectorized Java reader does not know
+}
+
+// dsType is a type of a Parquet schema in Iceberg's names, or, with bad, one that Iceberg's format 2 cannot say.
+type dsType struct {
+	name string // of primitives; struct, list, map
+	sub  []dsField
+	bad  bool
+
+	leaf  int // place among the file's columns
+	phys  int64
+	scale int64 // microseconds in a unit of time, 0: not a time
+	rows  bool  // Iceberg's Java reader by columns cannot read it, or reads it wrong; the one by rows can
+}
+
+type dsField struct {
+	name     string
+	id       int64 // in the file; -1: none
+	optional bool
+	typ      *dsType
+}
+
+// String writes a type so that equal strings mean equal types.
+func (t *dsType) String() string {
+	if len(t.sub) == 0 {
+		return t.name
+	}
+	var b strings.Builder
+	b.WriteString(t.name + "<")
+	for i := range t.sub {
+		f := &t.sub[i]
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		if t.name == "struct" {
+			b.WriteString(strconv.Quote(f.name) + ": ")
+		}
+		if b.WriteString(f.typ.String()); !f.optional {
+			b.WriteString(" required")
+		}
+	}
+	return b.String() + ">"
+}
+
+// pqFooter returns the metadata of a Parquet file as it is stored.
+func pqFooter(size int64, read func(off, n int64) ([]byte, error)) ([]byte, error) {
+	refuse := func(format string, a ...any) ([]byte, error) {
+		return nil, fmt.Errorf("%w: "+format, append([]any{errPQProject}, a...)...)
+	}
+	if size < 12 {
+		return refuse("not a Parquet file")
+	}
+	end, err := read(size-8, 8)
+	if err != nil {
+		return nil, err
+	}
+	n := int64(binary.LittleEndian.Uint32(end))
+	if string(end[4:]) != "PAR1" || n > size-12 {
+		return refuse("not a Parquet file, or one with an encrypted footer")
+	}
+	if n > pqFooterMax {
+		return refuse("a footer of %d bytes", n)
+	}
+	return read(size-8-n, n)
+}
+
+func pqDescribe(size int64, read func(off, n int64) ([]byte, error)) (*pqFile, error) {
+	raw, err := pqFooter(size, read)
+	if err != nil {
+		return nil, err
+	}
+	damaged := errors.New("parquet: damaged footer")
+	r := &tcReader{b: raw}
+	meta := r.fields(0)
+	if r.err != nil {
+		return nil, r.err
+	}
+	if meta.index(8) >= 0 {
+		return nil, errors.New("parquet: the file is encrypted")
+	}
+	l, _ := tcGet[*tcList](meta, 2)
+	elems, ok := tcStructs(l)
+	if !ok || len(elems) == 0 || len(elems) > dsColumnsMax {
+		return nil, damaged
+	}
+	p := &pqFile{}
+	if p.records, ok = tcGet[int64](meta, 3); !ok || p.records < 0 {
+		return nil, damaged
+	}
+	b := pqSchema{elems: elems}
+	b.at = 1
+	n, _ := tcGet[int64](elems[0], 5)
+	if p.root, err = b.group(n, false, 0); err != nil || b.at != len(elems) {
+		return nil, cmp.Or(err, damaged)
+	}
+	p.cols = b.cols
+	sum := sha256.Sum256([]byte(p.root.String()))
+	p.id = hex.EncodeToString(sum[:8])
+	groups, _ := tcGet[*tcList](meta, 4)
+	gs, ok := tcStructs(groups)
+	if !ok && p.records > 0 {
+		return nil, damaged
+	}
+	rows := int64(0)
+	for _, g := range gs {
+		n, _ := tcGet[int64](g, 3)
+		rows += n
+		l, _ := tcGet[*tcList](g, 1)
+		chunks, ok := tcStructs(l)
+		if !ok && len(p.cols) > 0 || len(chunks) != len(p.cols) {
+			return nil, damaged
+		}
+		for i, c := range chunks {
+			m, ok := tcGet[*tcFields](c, 3)
+			if !ok {
+				return nil, errors.New("parquet: a column's metadata lies elsewhere")
+			}
+			if other, _ := tcGet[[]byte](c, 1); len(other) > 0 {
+				return nil, errors.New("parquet: a column lies in another file")
+			}
+			p.cols[i].add(m)
+		}
+	}
+	if rows != p.records {
+		return nil, damaged
+	}
+	return p, nil
+}
+
+func (c *pqStat) add(m *tcFields) {
+	n, _ := tcGet[int64](m, 5)
+	size, _ := tcGet[int64](m, 7)
+	c.values, c.bytes = c.values+n, c.bytes+size
+	l, _ := tcGet[*tcList](m, 13)
+	pages, _ := tcStructs(l)
+	for _, p := range pages {
+		kind, _ := tcGet[int64](p, 1)
+		enc, _ := tcGet[int64](p, 2)
+		c.odd = c.odd || (kind == 0 || kind == 3) && enc != 0 && enc != 2 && enc != 8 // plain or by dictionary
+	}
+	if len(pages) == 0 && c.typ.phys == 0 {
+		l, _ := tcGet[*tcList](m, 2)
+		c.odd = c.odd || l == nil || !slices.Contains(l.items, any(int64(0)))
+	}
+	st, _ := tcGet[*tcFields](m, 12)
+	if st == nil {
+		st = &tcFields{}
+	}
+	nulls, ok := tcGet[int64](st, 3)
+	if c.nulls += nulls; !ok {
+		c.noNulls = true
+	}
+	if ok && nulls == n {
+		return // nothing to bound
+	}
+	lo, ok1 := tcGet[[]byte](st, 6)
+	hi, ok2 := tcGet[[]byte](st, 5)
+	if !ok1 || !ok2 {
+		c.noMin = true
+		return
+	}
+	if c.min == nil || c.typ.less(lo, c.min) {
+		c.min = append([]byte{}, lo...)
+	}
+	if c.max == nil || c.typ.less(c.max, hi) {
+		c.max = append([]byte{}, hi...)
+	}
+}
+
+// pqSchema makes types of a list of schema elements.
+type pqSchema struct {
+	elems []*tcFields
+	at    int
+	cols  []pqStat
+}
+
+func (b *pqSchema) group(n int64, repeated bool, depth int) (*dsType, error) {
+	if depth > 24 || n < 0 || n > int64(len(b.elems)-b.at) {
+		return nil, errors.New("parquet: damaged schema")
+	}
+	t := &dsType{name: "struct"}
+	seen := map[string]bool{}
+	for range n {
+		if b.at == len(b.elems) {
+			return nil, errors.New("parquet: damaged schema")
+		}
+		f, rep, err := b.field(repeated, depth+1)
+		if err != nil {
+			return nil, err
+		}
+		if seen[f.name] {
+			return nil, fmt.Errorf("parquet: two columns are called %q", f.name)
+		}
+		seen[f.name] = true
+		if rep { // a repeated field outside of a list: old writers mean a list of it
+			f = dsField{name: f.name, id: f.id, typ: &dsType{name: "list", bad: true, sub: []dsField{{name: "element", id: -1, typ: f.typ}}}}
+		}
+		t.sub = append(t.sub, f)
+	}
+	return t, nil
+}
+
+func (b *pqSchema) field(repeated bool, depth int) (f dsField, rep bool, err error) {
+	e := b.elems[b.at]
+	b.at++
+	name, _ := tcGet[[]byte](e, 4)
+	kind, _ := tcGet[int64](e, 3)
+	f = dsField{name: string(name), id: -1, optional: kind == 1}
+	rep = kind == 2
+	if id, ok := tcGet[int64](e, 9); ok && id >= 0 {
+		f.id = id
+	}
+	if !utf8.Valid(name) {
+		return f, rep, errors.New("parquet: a column's name is not UTF-8")
+	}
+	conv, hasConv := tcGet[int64](e, 6)
+	logical, _ := tcGet[*tcFields](e, 10)
+	is := func(id int16, c int64) bool {
+		return logical != nil && logical.index(id) >= 0 || logical == nil && hasConv && conv == c
+	}
+	if phys, leaf := tcGet[int64](e, 1); leaf {
+		f.typ = pqLeaf(e, phys, conv, hasConv, logical)
+		f.typ.leaf, f.typ.phys = len(b.cols), phys
+		b.cols = append(b.cols, pqStat{typ: f.typ, repeated: repeated || rep})
+		return f, rep, nil
+	}
+	n, _ := tcGet[int64](e, 5)
+	inner := repeated || rep || is(3, 3) || is(2, 1)
+	g, err := b.group(n, inner, depth)
+	if err != nil {
+		return f, rep, err
+	}
+	f.typ = g
+	// Lists and maps are three levels: the field, a repeated group, and in it the element, or key and value.
+	switch lists, maps := is(3, 3), is(2, 1) || logical == nil && hasConv && conv == 2; {
+	case !lists && !maps:
+	case len(g.sub) != 1 || g.sub[0].typ.name != "list" || !g.sub[0].typ.bad || g.sub[0].typ.sub[0].typ.name != "struct":
+		g.bad = true
+	default:
+		in := g.sub[0].typ.sub[0].typ
+		if lists && len(in.sub) == 1 {
+			x := in.sub[0]
+			x.name = "element"
+			f.typ = &dsType{name: "list", sub: []dsField{x}}
+		} else if maps && len(in.sub) == 2 {
+			k, v := in.sub[0], in.sub[1]
+			k.name, v.name, k.optional = "key", "value", false
+			f.typ = &dsType{name: "map", sub: []dsField{k, v}}
+		} else {
+			g.bad = true
+		}
+	}
+	return f, rep, nil
+}
+
+// pqLeaf names the type of a column. Types that readers of Iceberg tables would not read as they are meant are bad.
+func pqLeaf(e *tcFields, phys, conv int64, hasConv bool, logical *tcFields) *dsType {
+	if !hasConv {
+		conv = -1
+	}
+	var in *tcFields
+	kind := int16(0)
+	if logical != nil && len(*logical) == 1 {
+		kind = (*logical)[0].id
+		in, _ = (*logical)[0].v.(*tcFields)
+	}
+	if in == nil {
+		in = &tcFields{}
+	}
+	flag := func(id int16, or bool) bool {
+		if v, ok := tcGet[bool](in, id); ok {
+			return v
+		}
+		return or
+	}
+	unit := func() int64 { // 1 ms, 2 us, 3 ns
+		if u, ok := tcGet[*tcFields](in, 2); ok && len(*u) == 1 {
+			return int64((*u)[0].id)
+		}
+		return 0
+	}
+	n, _ := tcGet[int64](e, 2)
+	good := func(name string) *dsType { return &dsType{name: name} }
+	bad := func(name string) *dsType { return &dsType{name: name, bad: true} }
+	times := func(name string, unit int64) *dsType {
+		switch unit {
+		case 1:
+			return &dsType{name: name, scale: 1000, rows: true}
+		case 2:
+			return &dsType{name: name, scale: 1}
+		}
+		return bad(name + "_ns")
+	}
+	if kind == 5 || kind == 0 && conv == 5 {
+		scale, _ := tcGet[int64](e, 7)
+		prec, _ := tcGet[int64](e, 8)
+		if kind == 5 {
+			s, _ := tcGet[int64](in, 1)
+			p, _ := tcGet[int64](in, 2)
+			scale, prec = s, p
+		}
+		name := fmt.Sprintf("decimal(%d, %d)", prec, scale)
+		if prec < 1 || prec > 38 || scale < 0 || scale > prec || phys == 0 || phys == 3 || phys == 4 || phys == 5 {
+			return bad(name)
+		}
+		return good(name)
+	}
+	switch phys {
+	case 0:
+		return good("boolean")
+	case 1: // INT32
+		width, signed := int64(32), true
+		if kind == 10 {
+			w, _ := tcGet[int64](in, 1)
+			width, signed = int64(int8(w)), flag(2, true)
+		} else if kind == 0 && conv >= 11 && conv <= 14 {
+			width, signed = 8<<(conv-11), false
+		}
+		switch {
+		case kind == 6 || kind == 0 && conv == 6:
+			return good("date")
+		case kind == 7 || kind == 0 && conv == 7:
+			return bad("time_ms")
+		case kind == 11:
+			return &dsType{name: "null", rows: true}
+		case !signed && width == 32:
+			return bad("uint32")
+		}
+		return good("int")
+	case 2: // INT64
+		name := "timestamp"
+		switch {
+		case kind == 7:
+			return times("time", unit())
+		case kind == 0 && conv == 8:
+			return times("time", 2)
+		case kind == 8:
+			if flag(1, false) {
+				name = "timestamptz"
+			}
+			return times(name, unit())
+		case kind == 0 && (conv == 9 || conv == 10):
+			return times("timestamptz", conv-8)
+		case kind == 10 && !flag(2, true) || kind == 0 && conv == 14:
+			return bad("uint64")
+		}
+		return good("long")
+	case 3:
+		return good("timestamptz") // INT96, as Spark writes it: an instant
+	case 4:
+		return good("float")
+	case 5:
+		return good("double")
+	case 6:
+		if kind == 1 || kind == 4 || kind == 12 || kind == 0 && (conv == 0 || conv == 4 || conv == 19) {
+			return good("string")
+		} else if kind != 0 && kind != 13 {
+			return bad(fmt.Sprintf("logical type %d", kind))
+		}
+		return good("binary")
+	case 7:
+		switch {
+		case kind == 14 && n == 16:
+			return good("uuid")
+		case kind == 15:
+			return bad("float16")
+		case kind == 0 && conv == 21:
+			return bad("interval")
+		case n > 0:
+			return good(fmt.Sprintf("fixed[%d]", n))
+		}
+	}
+	return bad(fmt.Sprintf("physical type %d", phys))
+}
+
+// number reads a bound of an integer column.
+func (t *dsType) number(b []byte) (int64, bool) {
+	switch {
+	case t.phys == 1 && len(b) == 4:
+		return int64(int32(binary.LittleEndian.Uint32(b))), true
+	case t.phys == 2 && len(b) == 8:
+		return int64(binary.LittleEndian.Uint64(b)), true
+	}
+	return 0, false
+}
+
+// less compares two bounds in the column's order. Those of floating point and decimals in bytes are not used.
+func (t *dsType) less(a, b []byte) bool {
+	x, ok1 := t.number(a)
+	y, ok2 := t.number(b)
+	if ok1 && ok2 {
+		return x < y
+	}
+	return bytes.Compare(a, b) < 0
+}
+
+// bound is a bound as Iceberg stores one of type to, or nil where there is none to be had.
+func (c *pqStat) bound(to string, upper bool) []byte {
+	if c.noMin || c.repeated || c.min == nil || c.typ.bad {
+		return nil
+	}
+	b := c.min
+	if upper {
+		b = c.max
+	}
+	le := binary.LittleEndian
+	n, isNum := c.typ.number(b)
+	switch t := c.typ.name; {
+	case t == "boolean" && len(b) == 1:
+		return []byte{b[0] & 1}
+	case (t == "int" || t == "date") && isNum && to == "long":
+		return le.AppendUint64(nil, uint64(n))
+	case (t == "int" || t == "date") && isNum:
+		return le.AppendUint32(nil, uint32(n))
+	case t == "long" && isNum:
+		return le.AppendUint64(nil, uint64(n))
+	case c.typ.scale > 0 && isNum:
+		if n > math.MaxInt64/c.typ.scale || n < math.MinInt64/c.typ.scale {
+			return nil
+		}
+		return le.AppendUint64(nil, uint64(n*c.typ.scale))
+	case strings.HasPrefix(t, "decimal") && isNum:
+		return dsMinimalInt(n)
+	case t == "string" && utf8.Valid(b):
+		return dsCutString(string(b), upper)
+	}
+	return nil
+}
+
+// dsMinimalInt is n in two's complement, big-endian, in as few bytes as hold it.
+func dsMinimalInt(n int64) []byte {
+	b := binary.BigEndian.AppendUint64(nil, uint64(n))
+	for len(b) > 1 && (b[0] == 0 && b[1] < 0x80 || b[0] == 0xff && b[1] >= 0x80) {
+		b = b[1:]
+	}
+	return b
+}
+
+// dsCutString shortens a bound; an upper one is made larger than all that begin so, or left out.
+func dsCutString(s string, upper bool) []byte {
+	r := []rune(s)
+	if len(r) <= dsBoundChars {
+		return []byte(s)
+	}
+	r = r[:dsBoundChars]
+	if !upper {
+		return []byte(string(r))
+	}
+	for i := len(r) - 1; i >= 0; i-- {
+		x := r[i] + 1
+		if x == 0xd800 {
+			x = 0xe000
+		}
+		if x <= utf8.MaxRune {
+			r[i] = x
+			return []byte(string(r[:i+1]))
+		}
+	}
+	return nil
+}
+
+// ---- the feed ------------------------------------------------------------------------
+
+// DatasetSide names one side of a feed.
+type DatasetSide struct {
+	Capture    string    `json:"capture"`    // SERIES@N
+	Commitment string    `json:"commitment"` // of the capture's record
+	Created    time.Time `json:"created"`
+	Files      int       `json:"files"` // that the selection has
+	Bytes      int64     `json:"bytes"`
+}
+
+// DatasetHead is a feed's first line.
+type DatasetHead struct {
+	Format  string          `json:"format"`
+	Version int             `json:"version"`
+	Name    string          `json:"name"`
+	Member  string          `json:"member"`
+	Bucket  string          `json:"bucket"`
+	Prefix  string          `json:"prefix"`
+	From    *DatasetSide    `json:"from"` // null: from nothing
+	To      DatasetSide     `json:"to"`
+	Where   []string        `json:"where,omitempty"`
+	Schemas []DatasetSchema `json:"schemas"` // of the files that are listed
+}
+
+// DatasetSchema is what some files' columns are. ID is a digest: equal schemas have it in all feeds.
+type DatasetSchema struct {
+	ID      string          `json:"id"`
+	Columns []DatasetColumn `json:"columns"`
+}
+
+// DatasetColumn is a top-level column.
+type DatasetColumn struct {
+	Name     string `json:"name"`
+	Type     string `json:"type"`
+	Required bool   `json:"required,omitempty"`
+}
+
+// DatasetFile says what a file is.
+type DatasetFile struct {
+	Path      string             `json:"path"`
+	Size      int64              `json:"size"`
+	SHA256    string             `json:"sha256"`
+	ETag      string             `json:"etag"`
+	Partition map[string]*string `json:"partition,omitempty"` // from the directories; null: Hive's default partition
+	Records   *int64             `json:"records,omitempty"`   // of Parquet files, as the schema
+	Schema    string             `json:"schema,omitempty"`
+	Problem   string             `json:"problem,omitempty"` // a file with a Parquet name that is none
+}
+
+// DatasetChange is a line for a file. Was is what a removed, replaced or renamed file was; the others lack it.
+type DatasetChange struct {
+	Change string `json:"change"` // added, removed, replaced or renamed
+	*DatasetFile
+	Was *DatasetFile `json:"was,omitempty"`
+}
+
+// DatasetSum counts files.
+type DatasetSum struct {
+	Files   int   `json:"files"`
+	Bytes   int64 `json:"bytes"`
+	Records int64 `json:"records"` // of Parquet files
+}
+
+func (x *DatasetSum) add(f *dsFile) {
+	x.Files++
+	x.Bytes += f.e.Size
+	if f.pq != nil {
+		x.Records += f.pq.records
+	}
+}
+
+// DatasetEnd is the last line.
+type DatasetEnd struct {
+	End       bool       `json:"end"`
+	Lines     int        `json:"lines"` // between head and end
+	Added     DatasetSum `json:"added"` // replaced files count here and under removed
+	Removed   DatasetSum `json:"removed"`
+	Renamed   DatasetSum `json:"renamed"`
+	Unchanged int        `json:"unchanged"` // files
+}
+
+// DatasetQuery asks for a feed.
+type DatasetQuery struct {
+	Series     string
+	Generation uint64 // 0: the newest
+	Since      string // [SERIES@]N, or none
+	Member     string
+	Where      []string
+	Commitment string // of the base: refuse any other
+}
+
+// dsChange is a file on both sides; either may be nil.
+type dsChange struct {
+	kind     string
+	was, now *dsFile
+}
+
+func (c *dsChange) path() string {
+	if c.now != nil {
+		return c.now.path
+	}
+	return c.was.path
+}
+
+// dsCompare lists what differs between two versions, in the order of paths, and counts what does not. Contents are told apart by their
+// SHA-256, which is read for objects that are not the same version.
+func (s *Store) dsCompare(ctx context.Context, a, b []dsFile, footers bool) (out []dsChange, same int, err error) {
+	var read []*dsFile
+	i, j := 0, 0
+	for i < len(a) || j < len(b) {
+		switch {
+		case j == len(b) || i < len(a) && a[i].path < b[j].path:
+			out, read = append(out, dsChange{"removed", &a[i], nil}), append(read, &a[i])
+			i++
+		case i == len(a) || b[j].path < a[i].path:
+			out, read = append(out, dsChange{"added", nil, &b[j]}), append(read, &b[j])
+			j++
+		default:
+			if sameVersion(a[i].e, b[j].e) {
+				same++
+			} else {
+				out, read = append(out, dsChange{"replaced", &a[i], &b[j]}), append(read, &a[i], &b[j])
+			}
+			i, j = i+1, j+1
+		}
+	}
+	if err := s.describe(ctx, read, false); err != nil {
+		return nil, 0, err
+	}
+	// A file that went and one of the same content that came are one file with a new name.
+	gone := map[string][]*dsFile{}
+	for k := range out {
+		if c := &out[k]; c.kind == "removed" {
+			gone[c.was.sum] = append(gone[c.was.sum], c.was)
+		}
+	}
+	moved := map[*dsFile]bool{}
+	for k := range out {
+		if c := &out[k]; c.kind == "added" && c.now.e.Size > 0 {
+			if l := gone[c.now.sum]; len(l) > 0 {
+				c.kind, c.was, gone[c.now.sum], moved[l[0]] = "renamed", l[0], l[1:], true
+			}
+		}
+	}
+	out = slices.DeleteFunc(out, func(c dsChange) bool {
+		if c.kind == "replaced" && c.was.sum == c.now.sum {
+			same++ // stored again
+			return true
+		}
+		return c.kind == "removed" && moved[c.was]
+	})
+	if footers {
+		read = read[:0]
+		for k := range out {
+			for _, f := range []*dsFile{out[k].was, out[k].now} {
+				if f != nil {
+					read = append(read, f)
+				}
+			}
+		}
+		err = s.describe(ctx, read, true)
+	}
+	return out, same, err
+}
+
+func (f *dsFile) report() *DatasetFile {
+	if f == nil {
+		return nil
+	}
+	r := &DatasetFile{Path: f.path, Size: f.e.Size, SHA256: f.sum, ETag: f.e.ETag, Problem: f.bad}
+	for i := range f.part {
+		if r.Partition == nil {
+			r.Partition = map[string]*string{}
+		}
+		if p := &f.part[i]; p.null {
+			r.Partition[p.name] = nil
+		} else {
+			r.Partition[p.name] = &p.val
+		}
+	}
+	if f.pq != nil {
+		r.Records, r.Schema = &f.pq.records, f.pq.id
+	}
+	return r
+}
+
+func (v *dsVersion) report() DatasetSide {
+	r := DatasetSide{Capture: v.name, Commitment: v.c.Commitment, Created: v.c.Created, Files: len(v.rows)}
+	for i := range v.rows {
+		r.Bytes += v.rows[i].e.Size
+	}
+	return r
+}
+
+func (q *DatasetQuery) base(member string) (series string, gen uint64, err error) {
+	x := q.Since
+	if !strings.Contains(x, "@") {
+		x = q.Series + "@" + x
+	}
+	if series, gen, err = captureArg(x); err != nil || gen == 0 {
+		return "", 0, dsErr("since: %q is neither none, nor N, nor SERIES@N", q.Since)
+	}
+	return series, gen, nil
+}
+
+// DatasetChanges writes the feed that leads from the base to a version. Until the first byte is written nothing but err says so; after
+// that a feed that breaks off has no end line. release, if any, is called when the versions are held.
+func (s *Store) DatasetChanges(ctx context.Context, q DatasetQuery, w io.Writer, release func()) error {
+	where, err := parseDsWhere(q.Where)
+	if err != nil {
+		return err
+	}
+	to, err := s.datasetAt(q.Series, q.Generation, q.Member)
+	if err != nil {
+		return err
+	}
+	defer to.close()
+	h := DatasetHead{Format: datasetFormat, Version: 1, Name: to.c.Name, Member: to.m.Name, Bucket: to.m.Bucket, Prefix: to.m.listPrefix(), Where: q.Where, Schemas: []DatasetSchema{}}
+	var old []dsFile
+	if q.Since != "none" {
+		series, gen, err := q.base(to.m.Name)
+		if err != nil {
+			return err
+		}
+		from, err := s.datasetAt(series, gen, to.m.Name)
+		if err != nil {
+			return err
+		}
+		defer from.close()
+		if q.Commitment != "" && q.Commitment != from.c.Commitment {
+			return fmt.Errorf("%w: dataset: %s is there with commitment %s, not %s: it has another history", errVolumeConflict, from.name, from.c.Commitment, q.Commitment)
+		}
+		if err := from.keep(where); err != nil {
+			return err
+		}
+		side := from.report()
+		h.From, old = &side, from.rows
+	} else if q.Commitment != "" {
+		return dsErr("a commitment is of a base, and there is none")
+	}
+	if err := to.keep(where); err != nil {
+		return err
+	}
+	if h.To = to.report(); release != nil {
+		release()
+	}
+	l, same, err := s.dsCompare(ctx, old, to.rows, true)
+	if err != nil {
+		return err
+	}
+	end := DatasetEnd{End: true, Lines: len(l), Unchanged: same}
+	schemas := map[string]*dsType{}
+	for i := range l {
+		c := &l[i]
+		for _, f := range []*dsFile{c.was, c.now} {
+			if f != nil && f.pq != nil {
+				schemas[f.pq.id] = f.pq.root
+			}
+		}
+		if c.kind == "renamed" {
+			end.Renamed.add(c.now)
+			continue
+		}
+		if c.was != nil {
+			end.Removed.add(c.was)
+		}
+		if c.now != nil {
+			end.Added.add(c.now)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(schemas)) {
+		x := DatasetSchema{ID: id}
+		for _, f := range schemas[id].sub {
+			x.Columns = append(x.Columns, DatasetColumn{f.name, f.typ.String(), !f.optional})
+		}
+		h.Schemas = append(h.Schemas, x)
+	}
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(&h); err != nil {
+		return err
+	}
+	for i := range l {
+		c := &l[i]
+		x := DatasetChange{c.kind, c.now.report(), c.was.report()}
+		if c.kind == "removed" {
+			x.DatasetFile, x.Was = x.Was, nil
+		}
+		if err := enc.Encode(&x); err != nil {
+			return err
+		}
+	}
+	return enc.Encode(&end)
+}
+
+// ---- Avro and manifests ----------------------------------------------------------------
+
+// avroFile writes an object container file whose bytes depend on its content only.
+func avroFile(schema string, meta map[string]string, count int, body []byte) []byte {
+	str := func(b []byte, s string) []byte { return append(binary.AppendVarint(b, int64(len(s))), s...) }
+	meta = maps.Clone(meta)
+	meta["avro.schema"], meta["avro.codec"] = schema, "deflate"
+	b := append([]byte("Obj\x01"), binary.AppendVarint(nil, int64(len(meta)))...)
+	for _, k := range slices.Sorted(maps.Keys(meta)) {
+		b = str(str(b, k), meta[k])
+	}
+	b = append(b, 0)
+	h := sha256.New()
+	h.Write(b)
+	h.Write(body)
+	sync := h.Sum(nil)[:16]
+	b = append(b, sync...)
+	if count > 0 {
+		var z bytes.Buffer
+		w, _ := flate.NewWriter(&z, 6)
+		w.Write(body)
+		w.Close()
+		b = binary.AppendVarint(binary.AppendVarint(b, int64(count)), int64(z.Len()))
+		b = append(append(b, z.Bytes()...), sync...)
+	}
+	return b
+}
+
+type avroReader struct {
+	b   []byte
+	bad bool
+}
+
+func (r *avroReader) long() int64 {
+	v, n := binary.Varint(r.b)
+	if n <= 0 {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+func (r *avroReader) take(n int64) []byte {
+	if n < 0 || n > int64(len(r.b)) {
+		r.bad, r.b = true, nil
+		return nil
+	}
+	p := r.b[:n:n]
+	r.b = r.b[n:]
+	return p
+}
+
+func (r *avroReader) str() string { return string(r.take(r.long())) }
+
+// avroOpen returns the metadata and records of a file that avroFile wrote.
+func avroOpen(b []byte) (meta map[string]string, count int, body []byte, err error) {
+	bad := func() (map[string]string, int, []byte, error) {
+		return nil, 0, nil, fmt.Errorf("%w has a damaged manifest", errDatasetTable)
+	}
+	if !bytes.HasPrefix(b, []byte("Obj\x01")) {
+		return bad()
+	}
+	r := &avroReader{b: b[4:]}
+	meta = map[string]string{}
+	for n := r.long(); n > 0 && !r.bad; n-- {
+		k := r.str()
+		meta[k] = r.str()
+	}
+	if r.long() != 0 || r.bad {
+		return bad()
+	}
+	mark := r.take(16)
+	if len(r.b) > 0 {
+		n := r.long()
+		z := r.take(r.long())
+		if n < 0 || n > 1<<30 || r.bad || !bytes.Equal(r.take(16), mark) || len(r.b) > 0 {
+			return bad()
+		}
+		if body, err = readAllLimited(flate.NewReader(bytes.NewReader(z)), dsMetaMax); err != nil {
+			return bad()
+		}
+		count = int(n)
+	}
+	return meta, count, body, nil
+}
+
+// icePart is a partition column of the table: an identity transform of a source column.
+type icePart struct {
+	Name string `json:"name"`
+	Type string `json:"type"` // string, int, long or date
+}
+
+// value parses what a directory says. nil: null.
+func (p *icePart) value(x dsPart) (any, error) {
+	if x.null {
+		return nil, nil
+	}
+	switch p.Type {
+	case "string":
+		return x.val, nil
+	case "int", "long":
+		n, err := strconv.ParseInt(x.val, 10, map[string]int{"int": 32, "long": 64}[p.Type])
+		if err != nil || strconv.FormatInt(n, 10) != x.val {
+			return nil, dsErr("partition %s=%s is no %s", x.name, x.val, p.Type)
+		}
+		return n, nil
+	case "date":
+		t, err := time.Parse(time.DateOnly, x.val)
+		if err != nil {
+			return nil, dsErr("partition %s=%s is no date", x.name, x.val)
+		}
+		return t.Unix() / 86400, nil
+	}
+	return nil, dsErr("partition %s: unknown type %q", x.name, p.Type)
+}
+
+func (p *icePart) avro(b []byte, v any) []byte {
+	switch v := v.(type) {
+	case string:
+		return append(binary.AppendVarint(append(b, 2), int64(len(v))), v...)
+	case int64:
+		return binary.AppendVarint(append(b, 2), v)
+	}
+	return append(b, 0)
+}
+
+func (p *icePart) read(r *avroReader) any {
+	if r.long() == 0 {
+		return nil
+	} else if p.Type == "string" {
+		return r.str()
+	}
+	return r.long()
+}
+
+// single is Iceberg's form of one value, for bounds.
+func (p *icePart) single(v any) []byte {
+	switch v := v.(type) {
+	case string:
+		return []byte(v)
+	case int64:
+		if p.Type == "long" {
+			return binary.LittleEndian.AppendUint64(nil, uint64(v))
+		}
+		return binary.LittleEndian.AppendUint32(nil, uint32(v))
+	}
+	return nil
+}
+
+func (p *icePart) less(a, b any) bool {
+	if x, ok := a.(string); ok {
+		return x < b.(string)
+	}
+	return a.(int64) < b.(int64)
+}
+
+// iceFile is a data file in a manifest.
+type iceFile struct {
+	status    int64 // 0: from before, 1: added, 2: deleted
+	snap      int64
+	seq, fseq int64
+	path      string
+	part      []any
+	records   int64
+	size      int64
+	rest      []byte // the metrics, as they are stored
+}
+
+const iceDeleted = 2
+
+func iceManifestSchema(parts []icePart) string {
+	var f strings.Builder
+	for i, p := range parts {
+		t := map[string]string{"string": `"string"`, "int": `"int"`, "long": `"long"`, "date": `{"type": "int", "logicalType": "date"}`}[p.Type]
+		if i > 0 {
+			f.WriteString(", ")
+		}
+		name, _ := json.Marshal(iceAvroName(p.Name))
+		fmt.Fprintf(&f, `{"name": %s, "type": ["null", %s], "default": null, "field-id": %d}`, name, t, dsFirstPartID+i)
+	}
+	pairs := func(name string, id, key, val int, typ string) string {
+		return fmt.Sprintf(`{"name": %q, "type": ["null", {"type": "array", "items": {"type": "record", "name": "k%d_v%d", "fields": [{"name": "key", "type": "int", "field-id": %d}, {"name": "value", "type": %q, "field-id": %d}]}, "logicalType": "map"}], "default": null, "field-id": %d}`,
+			name, key, val, key, typ, val, id)
+	}
+	return `{"type": "record", "name": "manifest_entry", "fields": [{"name": "status", "type": "int", "field-id": 0}, {"name": "snapshot_id", "type": ["null", "long"], "default": null, "field-id": 1}, ` +
+		`{"name": "sequence_number", "type": ["null", "long"], "default": null, "field-id": 3}, {"name": "file_sequence_number", "type": ["null", "long"], "default": null, "field-id": 4}, ` +
+		`{"name": "data_file", "type": {"type": "record", "name": "r2", "fields": [{"name": "content", "type": "int", "field-id": 134}, {"name": "file_path", "type": "string", "field-id": 100}, {"name": "file_format", "type": "string", "field-id": 101}, ` +
+		`{"name": "partition", "type": {"type": "record", "name": "r102", "fields": [` + f.String() + `]}, "field-id": 102}, {"name": "record_count", "type": "long", "field-id": 103}, {"name": "file_size_in_bytes", "type": "long", "field-id": 104}, ` +
+		pairs("column_sizes", 108, 117, 118, "long") + ", " + pairs("value_counts", 109, 119, 120, "long") + ", " + pairs("null_value_counts", 110, 121, 122, "long") + ", " +
+		pairs("lower_bounds", 125, 126, 127, "bytes") + ", " + pairs("upper_bounds", 128, 129, 130, "bytes") + `]}, "field-id": 2}]}`
+}
+
+// iceAvroName makes a name of what Avro allows, as Iceberg's own writers do; field IDs tell the columns apart.
+func iceAvroName(s string) string {
+	var b strings.Builder
+	for i, r := range s {
+		switch {
+		case r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || i > 0 && r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r >= '0' && r <= '9':
+			b.WriteString("_" + string(r))
+		default:
+			fmt.Fprintf(&b, "_x%X", r)
+		}
+	}
+	return b.String()
+}
+
+func (f *iceFile) append(b []byte, parts []icePart) []byte {
+	b = binary.AppendVarint(b, f.status)
+	for _, n := range []int64{f.snap, f.seq, f.fseq} {
+		b = binary.AppendVarint(append(b, 2), n)
+	}
+	b = append(b, 0) // data
+	b = append(binary.AppendVarint(b, int64(len(f.path))), f.path...)
+	b = append(append(b, 14), "PARQUET"...)
+	for i := range parts {
+		b = parts[i].avro(b, f.part[i])
+	}
+	b = binary.AppendVarint(binary.AppendVarint(b, f.records), f.size)
+	return append(b, f.rest...)
+}
+
+func iceReadManifest(b []byte, parts []icePart) (out []iceFile, err error) {
+	meta, n, body, err := avroOpen(b)
+	if err != nil {
+		return nil, err
+	}
+	if meta["avro.schema"] != iceManifestSchema(parts) {
+		return nil, fmt.Errorf("%w has a manifest that zeros3 did not write", errDatasetTable)
+	}
+	r := &avroReader{b: body}
+	for ; n > 0 && !r.bad; n-- {
+		f := iceFile{status: r.long()}
+		for _, p := range []*int64{&f.snap, &f.seq, &f.fseq} {
+			if r.long() != 1 {
+				r.bad = true
+			}
+			*p = r.long()
+		}
+		if r.long() != 0 {
+			r.bad = true
+		}
+		if f.path = r.str(); r.str() != "PARQUET" {
+			r.bad = true
+		}
+		for i := range parts {
+			f.part = append(f.part, parts[i].read(r))
+		}
+		f.records, f.size = r.long(), r.long()
+		from := r.b
+		for m := range 5 { // the maps
+			if r.long() == 0 {
+				continue
+			}
+			for k := r.long(); k != 0 && !r.bad; k = r.long() {
+				if k < 0 {
+					r.bad = true
+				}
+				for ; k > 0 && !r.bad; k-- {
+					if r.long(); m < 3 {
+						r.long()
+					} else {
+						r.take(r.long())
+					}
+				}
+			}
+		}
+		if !r.bad {
+			f.rest = from[: len(from)-len(r.b) : len(from)-len(r.b)]
+		}
+		out = append(out, f)
+	}
+	if r.bad || len(r.b) > 0 {
+		return nil, fmt.Errorf("%w has a damaged manifest", errDatasetTable)
+	}
+	return out, nil
+}
+
+// iceManifest is a line in a list of manifests.
+type iceManifest struct {
+	path              string
+	size              int64
+	seq, minSeq, snap int64
+	files, records    [3]int64 // by status: existing, added, deleted
+	parts             []iceSummary
+}
+
+// iceSummary bounds a partition column over a manifest.
+type iceSummary struct {
+	null   bool
+	lo, hi []byte // nil: only nulls
+}
+
+func (m *iceManifest) live() int64 { return m.files[0] + m.files[1] }
+
+const iceListSchema = `{"type": "record", "name": "manifest_file", "fields": [{"name": "manifest_path", "type": "string", "field-id": 500}, {"name": "manifest_length", "type": "long", "field-id": 501}, ` +
+	`{"name": "partition_spec_id", "type": "int", "field-id": 502}, {"name": "content", "type": "int", "field-id": 517}, {"name": "sequence_number", "type": "long", "field-id": 515}, {"name": "min_sequence_number", "type": "long", "field-id": 516}, ` +
+	`{"name": "added_snapshot_id", "type": "long", "field-id": 503}, {"name": "added_files_count", "type": "int", "field-id": 504}, {"name": "existing_files_count", "type": "int", "field-id": 505}, {"name": "deleted_files_count", "type": "int", "field-id": 506}, ` +
+	`{"name": "added_rows_count", "type": "long", "field-id": 512}, {"name": "existing_rows_count", "type": "long", "field-id": 513}, {"name": "deleted_rows_count", "type": "long", "field-id": 514}, ` +
+	`{"name": "partitions", "type": ["null", {"type": "array", "items": {"type": "record", "name": "r508", "fields": [{"name": "contains_null", "type": "boolean", "field-id": 509}, {"name": "contains_nan", "type": ["null", "boolean"], "default": null, "field-id": 518}, ` +
+	`{"name": "lower_bound", "type": ["null", "bytes"], "default": null, "field-id": 510}, {"name": "upper_bound", "type": ["null", "bytes"], "default": null, "field-id": 511}]}, "element-id": 508}], "default": null, "field-id": 507}]}`
+
+func iceListFile(l []iceManifest, snap, parent, seq int64) []byte {
+	var b []byte
+	for i := range l {
+		m := &l[i]
+		b = append(binary.AppendVarint(b, int64(len(m.path))), m.path...)
+		for _, n := range []int64{m.size, 0, 0, m.seq, m.minSeq, m.snap, m.files[1], m.files[0], m.files[2], m.records[1], m.records[0], m.records[2]} {
+			b = binary.AppendVarint(b, n)
+		}
+		b = append(b, 2)
+		if len(m.parts) > 0 {
+			b = binary.AppendVarint(b, int64(len(m.parts)))
+			for _, p := range m.parts {
+				if p.null {
+					b = append(b, 1)
+				} else {
+					b = append(b, 0)
+				}
+				b = append(b, 0)
+				for _, x := range [][]byte{p.lo, p.hi} {
+					if x == nil {
+						b = append(b, 0)
+					} else {
+						b = append(binary.AppendVarint(append(b, 2), int64(len(x))), x...)
+					}
+				}
+			}
+		}
+		b = append(b, 0)
+	}
+	meta := map[string]string{"format-version": "2", "snapshot-id": fmt.Sprint(snap), "sequence-number": fmt.Sprint(seq), "parent-snapshot-id": "null"}
+	if parent != 0 {
+		meta["parent-snapshot-id"] = fmt.Sprint(parent)
+	}
+	return avroFile(iceListSchema, meta, len(l), b)
+}
+
+func iceReadList(b []byte) (out []iceManifest, err error) {
+	meta, n, body, err := avroOpen(b)
+	if err != nil {
+		return nil, err
+	}
+	if meta["avro.schema"] != iceListSchema {
+		return nil, fmt.Errorf("%w has a list of manifests that zeros3 did not write", errDatasetTable)
+	}
+	r := &avroReader{b: body}
+	for ; n > 0 && !r.bad; n-- {
+		m := iceManifest{path: r.str()}
+		var spec, content int64
+		for _, p := range []*int64{&m.size, &spec, &content, &m.seq, &m.minSeq, &m.snap, &m.files[1], &m.files[0], &m.files[2], &m.records[1], &m.records[0], &m.records[2]} {
+			*p = r.long()
+		}
+		if spec != 0 || content != 0 || r.long() != 1 {
+			r.bad = true
+		}
+		for k := r.long(); k != 0 && !r.bad; k = r.long() {
+			for ; k > 0 && !r.bad; k-- {
+				null := r.take(2)
+				if r.bad {
+					break
+				}
+				p := iceSummary{null: null[0] == 1}
+				for _, x := range []*[]byte{&p.lo, &p.hi} {
+					if r.long() == 1 {
+						*x = append([]byte{}, r.take(r.long())...)
+					}
+				}
+				m.parts = append(m.parts, p)
+			}
+		}
+		out = append(out, m)
+	}
+	if r.bad || len(r.b) > 0 {
+		return nil, fmt.Errorf("%w has a damaged list of manifests", errDatasetTable)
+	}
+	return out, nil
+}
+
+// ---- the table's metadata -----------------------------------------------------------------
+
+type iceSpecField struct {
+	Name      string `json:"name"`
+	Transform string `json:"transform"`
+	Source    int64  `json:"source-id"`
+	ID        int    `json:"field-id"`
+}
+
+type iceSpec struct {
+	ID     int            `json:"spec-id"`
+	Fields []iceSpecField `json:"fields"`
+}
+
+type iceSort struct {
+	ID     int   `json:"order-id"`
+	Fields []int `json:"fields"`
+}
+
+type iceSnapshot struct {
+	ID      int64             `json:"snapshot-id"`
+	Parent  int64             `json:"parent-snapshot-id,omitempty"`
+	Seq     int64             `json:"sequence-number"`
+	Time    int64             `json:"timestamp-ms"`
+	List    string            `json:"manifest-list"`
+	Summary map[string]string `json:"summary"`
+	Schema  int               `json:"schema-id"`
+}
+
+type iceLogged struct {
+	Time int64  `json:"timestamp-ms"`
+	ID   int64  `json:"snapshot-id,omitempty"`
+	File string `json:"metadata-file,omitempty"`
+}
+
+type iceRef struct {
+	ID   int64  `json:"snapshot-id"`
+	Type string `json:"type"`
+}
+
+type iceMeta struct {
+	Format      int               `json:"format-version"`
+	UUID        string            `json:"table-uuid"`
+	Location    string            `json:"location"`
+	LastSeq     int64             `json:"last-sequence-number"`
+	Updated     int64             `json:"last-updated-ms"`
+	LastColumn  int64             `json:"last-column-id"`
+	Schema      int               `json:"current-schema-id"`
+	Schemas     []json.RawMessage `json:"schemas"`
+	Spec        int               `json:"default-spec-id"`
+	Specs       []iceSpec         `json:"partition-specs"`
+	LastPart    int               `json:"last-partition-id"`
+	Sort        int               `json:"default-sort-order-id"`
+	Sorts       []iceSort         `json:"sort-orders"`
+	Properties  map[string]string `json:"properties"`
+	Current     int64             `json:"current-snapshot-id"`
+	Refs        map[string]iceRef `json:"refs"`
+	Snapshots   []iceSnapshot     `json:"snapshots"`
+	SnapshotLog []iceLogged       `json:"snapshot-log"`
+	MetaLog     []iceLogged       `json:"metadata-log"`
+}
+
+func (m *iceMeta) at(id int64) *iceSnapshot {
+	for i := range m.Snapshots {
+		if m.Snapshots[i].ID == id {
+			return &m.Snapshots[i]
+		}
+	}
+	return nil
+}
+
+// dsMark is the property dsTableMark.
+type dsMark struct {
+	Series     string `json:"series"`
+	Member     string `json:"member"`
+	Generation uint64 `json:"generation"` // the last capture that was looked at
+	Commitment string `json:"commitment"`
+}
+
+// ---- schemas ---------------------------------------------------------------------------------
+
+// iceWider are the promotions that Iceberg allows, beside those of decimals.
+var iceWider = map[[2]string]bool{{"int", "long"}: true, {"float", "double"}: true}
+
+// iceWiden returns the wider of two primitive types if one can be promoted to the other.
+func iceWiden(a, b string) (string, bool) {
+	if a == b || iceWider[[2]string{b, a}] {
+		return a, true
+	} else if iceWider[[2]string{a, b}] {
+		return b, true
+	}
+	var p, q, s, t int
+	if n, _ := fmt.Sscanf(a, "decimal(%d, %d)", &p, &s); n == 2 {
+		if n, _ := fmt.Sscanf(b, "decimal(%d, %d)", &q, &t); n == 2 && s == t {
+			return fmt.Sprintf("decimal(%d, %d)", max(p, q), s), true
+		}
+	}
+	return "", false
+}
+
+// iceColumns is the table's schema, which only grows: a column that no file has any more reads as null.
+type iceColumns struct {
+	root    *dsType
+	last    int64            // highest ID given
+	given   map[int64]bool   // every ID
+	untyped map[string]int64 // IDs of columns that the schema does not have, by path (known)
+}
+
+func newIceColumns() *iceColumns {
+	return &iceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}, untyped: map[string]int64{}}
+}
+
+// take makes f a field of the table. File IDs, if there are any, become the table's.
+func (c *iceColumns) take(f dsField, at string) (dsField, error) {
+	id := f.id
+	if old, ok := c.untyped[at]; ok && (id < 0 || id == old) {
+		id = old
+		delete(c.untyped, at)
+	} else if id >= 0 && c.given[id] {
+		return f, dsErr("column %s has the field ID %d of another one", at, id)
+	} else if id < 0 {
+		id = c.last + 1
+	} else if id > math.MaxInt32/2 {
+		return f, dsErr("column %s has the field ID %d", at, id)
+	}
+	c.last, c.given[id] = max(c.last, id), true
+	f.id, f.optional = id, true
+	t := *f.typ
+	t.sub = nil
+	if t.bad {
+		return f, dsErr("column %s is of type %s, which Iceberg tables of format 2 do not have", at, f.typ)
+	}
+	for _, x := range f.typ.sub {
+		if x.typ.known() == nil {
+			if err := c.reserve(x, at+"."+x.name); err != nil {
+				return f, err
+			}
+			continue
+		}
+		x, err := c.take(x, at+"."+x.name)
+		if err != nil {
+			return f, err
+		}
+		t.sub = append(t.sub, x)
+	}
+	if t.name == "map" {
+		t.sub[0].optional = false
+	}
+	f.typ = &t
+	return f, nil
+}
+
+// add takes the columns of a file in; changed tells whether the schema is another one now.
+func (c *iceColumns) add(t *dsType) (changed bool, err error) { return c.merge(c.root, t, "") }
+
+// known is the type without columns that have no type, or nil if nothing is left. Writers that saw nothing but nulls or empty lists make such columns.
+// They say nothing, and the schema has the column once a file gives it a type. Until then the table has an ID for it, in the names only: DuckDB
+// reads the other columns of a file wrong if one of its columns has no ID.
+func (t *dsType) known() *dsType {
+	if t.name == "null" {
+		return nil
+	} else if len(t.sub) == 0 {
+		return t
+	}
+	k := *t
+	k.sub = nil
+	for _, f := range t.sub {
+		if f.typ = f.typ.known(); f.typ != nil {
+			k.sub = append(k.sub, f)
+		}
+	}
+	if len(k.sub) == 0 || len(k.sub) < len(t.sub) && t.name != "struct" {
+		return nil
+	}
+	return &k
+}
+
+// reserve gives a column without a type an ID.
+func (c *iceColumns) reserve(f dsField, at string) error {
+	if _, ok := c.untyped[at]; ok {
+		return nil
+	}
+	f.typ = &dsType{name: "null"}
+	f, err := c.take(f, at)
+	c.untyped[at] = f.id
+	return err
+}
+
+func (c *iceColumns) merge(have, in *dsType, at string) (changed bool, err error) {
+	for i := range in.sub {
+		f := in.sub[i]
+		name := strings.TrimPrefix(at+"."+f.name, ".")
+		k := slices.IndexFunc(have.sub, func(x dsField) bool { return x.name == f.name })
+		if f.typ.known() == nil {
+			if k < 0 {
+				err = c.reserve(f, name)
+			}
+			if err != nil {
+				return false, err
+			}
+			continue
+		}
+		if k < 0 {
+			if f, err = c.take(f, name); err != nil {
+				return false, err
+			}
+			have.sub, changed = append(have.sub, f), true
+			continue
+		}
+		old := &have.sub[k]
+		if f.id >= 0 && f.id != old.id {
+			return false, dsErr("column %s has the field ID %d in the file and %d in the table", name, f.id, old.id)
+		}
+		if f.typ.bad {
+			return false, dsErr("column %s is of type %s, which Iceberg tables of format 2 do not have", name, f.typ)
+		}
+		if len(old.typ.sub)+len(f.typ.sub) > 0 || old.typ.name == "struct" {
+			if old.typ.name != f.typ.name {
+				return false, dsErr("column %s was %s and is %s in the file", name, old.typ.name, f.typ)
+			}
+			more, err := c.merge(old.typ, f.typ, name)
+			if err != nil {
+				return false, err
+			}
+			changed = changed || more
+			continue
+		}
+		wide, ok := iceWiden(old.typ.name, f.typ.name)
+		if !ok {
+			return false, dsErr("column %s was %s and is %s in the file: no table can have both", name, old.typ.name, f.typ)
+		}
+		if wide != old.typ.name {
+			old.typ, changed = &dsType{name: wide}, true
+		}
+	}
+	return changed, nil
+}
+
+// partial reports a file in which some fields have IDs and others have none: readers would then see the others as missing.
+func (t *dsType) ids() (with, without int) {
+	for i := range t.sub {
+		f := &t.sub[i]
+		if f.id >= 0 {
+			with++
+		} else if t.name == "struct" {
+			without++
+		}
+		a, b := f.typ.ids()
+		with, without = with+a, without+b
+	}
+	return with, without
+}
+
+type iceField struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Required bool   `json:"required"`
+	Type     any    `json:"type"`
+}
+
+func (t *dsType) fields() []iceField {
+	l := []iceField{}
+	for i := range t.sub {
+		f := &t.sub[i]
+		l = append(l, iceField{f.id, f.name, !f.optional, f.typ.json()})
+	}
+	return l
+}
+
+// json writes a type as Iceberg does.
+func (t *dsType) json() any {
+	switch t.name {
+	case "struct":
+		return struct {
+			Type   string     `json:"type"`
+			Fields []iceField `json:"fields"`
+		}{"struct", t.fields()}
+	case "list":
+		return struct {
+			Type     string `json:"type"`
+			ID       int64  `json:"element-id"`
+			Required bool   `json:"element-required"`
+			Element  any    `json:"element"`
+		}{"list", t.sub[0].id, false, t.sub[0].typ.json()}
+	case "map":
+		return struct {
+			Type     string `json:"type"`
+			KeyID    int64  `json:"key-id"`
+			Key      any    `json:"key"`
+			ValueID  int64  `json:"value-id"`
+			Required bool   `json:"value-required"`
+			Value    any    `json:"value"`
+		}{"map", t.sub[0].id, t.sub[0].typ.json(), t.sub[1].id, false, t.sub[1].typ.json()}
+	}
+	return t.name
+}
+
+// iceMapping is an entry of a name mapping.
+type iceMapping struct {
+	ID     int64        `json:"field-id"`
+	Names  []string     `json:"names"`
+	Fields []iceMapping `json:"fields,omitempty"`
+}
+
+func (c *iceColumns) mapping(t *dsType, at string) (out []iceMapping) {
+	for i := range t.sub {
+		f := &t.sub[i]
+		out = append(out, iceMapping{f.id, []string{f.name}, c.mapping(f.typ, at+f.name+".")})
+	}
+	for _, p := range slices.Sorted(maps.Keys(c.untyped)) {
+		if name, ok := strings.CutPrefix(p, at); ok && t.name == "struct" && c.beside(t, p, at) {
+			out = append(out, iceMapping{ID: c.untyped[p], Names: []string{name}})
+		}
+	}
+	return out
+}
+
+// beside tells whether the column at p lies in t, which is at at, and not deeper. Names may have dots.
+func (c *iceColumns) beside(t *dsType, p, at string) bool {
+	return !slices.ContainsFunc(t.sub, func(f dsField) bool { return len(f.typ.sub) > 0 && strings.HasPrefix(p, at+f.name+".") })
+}
+
+// unmapped reads the IDs back that only the names have.
+func (c *iceColumns) unmapped(l []iceMapping, at string) {
+	for _, x := range l {
+		if len(x.Names) != 1 {
+			continue
+		}
+		if !c.given[x.ID] {
+			c.untyped[at+x.Names[0]], c.given[x.ID], c.last = x.ID, true, max(c.last, x.ID)
+		}
+		c.unmapped(x.Fields, at+x.Names[0]+".")
+	}
+}
+
+func (c *iceColumns) schema(id int) (json.RawMessage, error) {
+	return json.Marshal(struct {
+		Type   string     `json:"type"`
+		ID     int        `json:"schema-id"`
+		Fields []iceField `json:"fields"`
+	}{"struct", id, c.root.fields()})
+}
+
+// parse reads what json wrote.
+func (c *iceColumns) parse(raw json.RawMessage) (*dsType, error) {
+	var name string
+	if json.Unmarshal(raw, &name) == nil {
+		return &dsType{name: name}, nil
+	}
+	var x struct {
+		Type   string `json:"type"`
+		Fields []struct {
+			ID       int64           `json:"id"`
+			Name     string          `json:"name"`
+			Required bool            `json:"required"`
+			Type     json.RawMessage `json:"type"`
+		} `json:"fields"`
+		ElementID int64           `json:"element-id"`
+		Element   json.RawMessage `json:"element"`
+		KeyID     int64           `json:"key-id"`
+		Key       json.RawMessage `json:"key"`
+		ValueID   int64           `json:"value-id"`
+		Value     json.RawMessage `json:"value"`
+	}
+	if err := json.Unmarshal(raw, &x); err != nil {
+		return nil, fmt.Errorf("%w has a damaged schema: %v", errDatasetTable, err)
+	}
+	t := &dsType{name: x.Type}
+	add := func(id int64, name string, optional bool, raw json.RawMessage) error {
+		s, err := c.parse(raw)
+		t.sub = append(t.sub, dsField{name, id, optional, s})
+		c.last, c.given[id] = max(c.last, id), true
+		return err
+	}
+	var err error
+	switch x.Type {
+	case "struct":
+		for _, f := range x.Fields {
+			err = cmp.Or(err, add(f.ID, f.Name, !f.Required, f.Type))
+		}
+	case "list":
+		err = add(x.ElementID, "element", true, x.Element)
+	case "map":
+		err = cmp.Or(add(x.KeyID, "key", false, x.Key), add(x.ValueID, "value", true, x.Value))
+	default:
+		err = fmt.Errorf("%w has a damaged schema", errDatasetTable)
+	}
+	return t, err
+}
+
+// ---- publishing -------------------------------------------------------------------------------
+
+// DatasetPublish asks for a table with the versions of a dataset.
+type DatasetPublish struct {
+	Version    int    `json:"version"`
+	Series     string `json:"series"`
+	Generation uint64 `json:"generation,omitempty"` // up to this capture; 0: the newest
+	Member     string `json:"member,omitempty"`
+	To         string `json:"to"`                  // s3://BUCKET/PREFIX, the table's location
+	Partition  string `json:"partition,omitempty"` // of a new table: COLUMN:TYPE,... for columns in directories
+	Only       bool   `json:"only,omitempty"`      // take this capture alone, not those between it and the last one that the table has
+	Keep       int    `json:"keep,omitempty"`      // remove all but this many snapshots, and the files that only they have; 0: none
+	DryRun     bool   `json:"dry_run,omitempty"`
+}
+
+// DatasetSnapshot is a snapshot that a publication made.
+type DatasetSnapshot struct {
+	Capture   string     `json:"capture"`
+	Snapshot  int64      `json:"snapshot_id,string"`
+	Operation string     `json:"operation"` // append, delete, overwrite; none: the same as the one before
+	Added     DatasetSum `json:"added"`
+	Removed   DatasetSum `json:"removed"`
+	Ignored   int        `json:"ignored,omitempty"` // names that begin with _ or .
+	Schema    int        `json:"schema_id"`
+}
+
+// DatasetPublished describes the table after a publication.
+type DatasetPublished struct {
+	Location    string            `json:"location"`
+	Metadata    string            `json:"metadata"` // the metadata file, for engines and catalogs that take one
+	ETag        string            `json:"etag"`     // of version-hint.text
+	UUID        string            `json:"table_uuid"`
+	Version     int               `json:"version"`
+	Capture     string            `json:"capture"` // the newest that the table has
+	Snapshot    int64             `json:"snapshot_id,string"`
+	Snapshots   []DatasetSnapshot `json:"published"` // by this request; none: the table had them all
+	Files       DatasetSum        `json:"files"`     // in the current snapshot
+	Expired     int               `json:"expired_snapshots,omitempty"`
+	Written     int               `json:"written_objects"`
+	Removed     int               `json:"removed_objects,omitempty"`
+	MetaBytes   int64             `json:"metadata_bytes"` // written; the files' own content was not touched
+	Transaction string            `json:"transaction,omitempty"`
+	DryRun      bool              `json:"dry_run,omitempty"`
+}
+
+// dsTable is a table while it is published to.
+type dsTable struct {
+	s        *Store
+	bucket   string
+	root     string // key prefix with its slash
+	loc      string // s3://bucket/prefix without it
+	meta     iceMeta
+	mark     dsMark
+	parts    []icePart
+	cols     *iceColumns
+	version  int
+	hint     *objectEntry  // the pointer that was read; nil: a new table
+	list     []iceManifest // of the current snapshot
+	total    DatasetSum
+	loaded   map[string][]iceFile    // manifests that were read or made
+	fresh    map[string][]byte       // metadata files to write, by key below the location
+	data     map[string]*objectEntry // data files to write
+	schemas  map[string]bool         // digests of file schemas that the table has taken
+	dataGone []string                // keys to remove
+	declared map[string]string
+	from     string // the dataset's bucket
+	was      int64  // when the metadata that were read were made
+}
+
+// DatasetPublish brings the captures of a series into a table, each as a snapshot, and publishes them in one transaction.
+func (s *Store) DatasetPublish(ctx context.Context, q DatasetPublish) (*DatasetPublished, error) {
+	if q.Version != datasetAPI || !validSnapshotUUID(q.Series) || q.Keep < 0 {
+		return nil, dsErr("a publication has version %d, a series and a place", datasetAPI)
+	}
+	if s.sharedOpen && !q.DryRun {
+		return nil, errors.New("dataset: the store is open read-only")
+	}
+	bucket, root, err := transactionName(strings.TrimRight(q.To, "/")+"/", false)
+	if err != nil || strings.Contains(root, "//") || strings.HasPrefix(bucket, stagePrefix) || strings.HasPrefix(bucket, workBucket) {
+		return nil, dsErr("%q is no place for a table: want s3://BUCKET/PREFIX", q.To)
+	}
+	defer s.beginOp()()
+	t := &dsTable{s: s, bucket: bucket, root: root, loc: "s3://" + bucket + "/" + strings.TrimSuffix(root, "/"), cols: newIceColumns(),
+		loaded: map[string][]iceFile{}, fresh: map[string][]byte{}, data: map[string]*objectEntry{}, schemas: map[string]bool{}}
+	last, err := s.datasetAt(q.Series, q.Generation, q.Member)
+	if err != nil {
+		return nil, err
+	}
+	defer last.close()
+	src := last.m
+	t.from = src.Bucket
+	if src.Bucket == bucket && (strings.HasPrefix(root, src.listPrefix()) || strings.HasPrefix(src.listPrefix(), root)) {
+		return nil, dsErr("the table would lie in the dataset, or the other way round")
+	}
+	if t.declared, err = dsDeclared(q.Partition); err != nil {
+		return nil, err
+	}
+	if err := t.open(ctx); err != nil {
+		return nil, err
+	}
+	if t.hint == nil {
+		t.mark = dsMark{Series: q.Series, Member: src.Name}
+		t.meta = iceMeta{Format: 2, UUID: dsUUID("table", q.Series, src.Name, t.loc), Location: t.loc, Specs: []iceSpec{{Fields: []iceSpecField{}}}, LastPart: dsFirstPartID - 1, Sorts: []iceSort{{Fields: []int{}}},
+			Properties: map[string]string{}, Refs: map[string]iceRef{}, Schemas: []json.RawMessage{}, SnapshotLog: []iceLogged{}, MetaLog: []iceLogged{}}
+	} else if t.mark.Series != q.Series || t.mark.Member != src.Name {
+		return nil, fmt.Errorf("%w %s has the versions of member %s of %s, not of %s of %s", errDatasetTable, t.loc, t.mark.Member, t.mark.Series, src.Name, q.Series)
+	} else if len(t.declared) > 0 {
+		return nil, dsErr("the types of partition columns are fixed when a table is made")
+	}
+	res := &DatasetPublished{Location: t.loc, UUID: t.meta.UUID, Snapshots: []DatasetSnapshot{}, DryRun: q.DryRun}
+
+	// The captures that the table lacks, in order. The last one it has is a base if it is still there: what both have is not looked at again.
+	gens, err := s.FileTreeGenerations(q.Series)
+	if err != nil {
+		return nil, err
+	}
+	var base *dsVersion
+	defer func() {
+		if base != nil {
+			base.close()
+		}
+	}()
+	if g := t.mark.Generation; g > 0 && slices.Contains(gens, g) && g <= last.c.Generation {
+		if base, err = s.datasetAt(q.Series, g, src.Name); err != nil && !errors.Is(err, errDatasetExpired) {
+			return nil, err
+		} else if base != nil && base.c.Commitment != t.mark.Commitment {
+			return nil, fmt.Errorf("%w has capture %d of the series with another commitment: another history", errDatasetTable, g)
+		}
+	}
+	for _, g := range gens {
+		if g <= t.mark.Generation || g > last.c.Generation || q.Only && g != last.c.Generation {
+			continue
+		}
+		v := last
+		if g != last.c.Generation {
+			if v, err = s.datasetAt(q.Series, g, src.Name); errors.Is(err, errDatasetExpired) {
+				continue // pruned since the list was read
+			} else if err != nil {
+				return nil, err
+			}
+		}
+		x, err := t.snapshot(ctx, base, v)
+		if base != nil && base != last {
+			base.close()
+		}
+		if base = v; v == last {
+			base = nil // it has its own close
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", v.name, err)
+		}
+		res.Snapshots = append(res.Snapshots, *x)
+	}
+	if len(t.meta.Snapshots) == 0 {
+		return nil, dsErr("no version of the dataset has a Parquet file")
+	}
+	before := len(t.meta.Snapshots)
+	if q.Keep > 0 {
+		if err := t.expire(q.Keep); err != nil {
+			return nil, err
+		}
+	}
+	if res.Expired = before - len(t.meta.Snapshots); len(res.Snapshots) > 0 || res.Expired > 0 {
+		if err := t.commit(ctx, res); err != nil {
+			return nil, err
+		}
+	}
+	res.Version, res.Metadata = t.version, t.loc+"/"+dsMetaName(t.version)
+	res.Capture, res.Snapshot, res.Files = fmt.Sprintf("%s@%d", t.mark.Series, t.mark.Generation), t.meta.Current, t.total
+	if t.hint != nil && res.ETag == "" {
+		res.ETag = t.hint.etag
+	}
+	return res, nil
+}
+
+func dsMetaName(n int) string { return fmt.Sprintf("metadata/v%d.metadata.json", n) }
+
+// dsUUID derives a UUID (version 8) from names, so that the same table made again is the same.
+func dsUUID(l ...string) string {
+	h := sha256.Sum256([]byte("zeros3 dataset\x00" + strings.Join(l, "\x00")))
+	h[6], h[8] = h[6]&15|0x80, h[8]&63|0x80
+	return string(nsAppendUUID(nil, h[:16]))
+}
+
+func dsDeclared(x string) (map[string]string, error) {
+	out := map[string]string{}
+	if x == "" {
+		return out, nil
+	}
+	for one := range strings.SplitSeq(x, ",") {
+		name, typ, ok := strings.Cut(one, ":")
+		if !ok || name == "" || !slices.Contains([]string{"string", "int", "long", "date"}, typ) || out[name] != "" {
+			return nil, dsErr("partition %q is not COLUMN:TYPE with string, int, long or date", one)
+		}
+		out[name] = typ
+	}
+	return out, nil
+}
+
+// live returns the object that a key of the table has now, or nil.
+func (t *dsTable) live(name string) (*objectEntry, error) {
+	t.s.mu.Lock()
+	defer t.s.mu.Unlock()
+	if t.s.buckets[t.bucket] == nil {
+		return nil, nil
+	}
+	return t.s.objFindCK(nsKey(t.bucket, t.root+name))
+}
+
+// read returns the content of a file of the table.
+func (t *dsTable) read(name string) ([]byte, error) {
+	if b, ok := t.fresh[name]; ok {
+		return b, nil
+	}
+	e, err := t.live(name)
+	if err != nil {
+		return nil, err
+	}
+	if e == nil || e.size > dsMetaMax {
+		return nil, fmt.Errorf("%w lacks its file %s", errDatasetTable, name)
+	}
+	return t.s.dsContent(e)
+}
+
+func (s *Store) dsContent(e *objectEntry) ([]byte, error) {
+	man, err := s.servedManifest(e.manifestUUID, e.manifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	b := make([]byte, e.size)
+	if _, err = (&SnapshotFile{s: s, sm: man, Size: e.size}).ReadAt(b, 0); err == io.EOF {
+		err = nil
+	}
+	return b, err
+}
+
+// name takes the location off a path of the table's metadata.
+func (t *dsTable) name(p string) (string, error) {
+	rest, ok := strings.CutPrefix(p, t.loc+"/")
+	if !ok {
+		return "", fmt.Errorf("%w refers to %s outside of its location", errDatasetTable, p)
+	}
+	return rest, nil
+}
+
+// open reads the table that is there. Whatever another program did to it ends here.
+func (t *dsTable) open(ctx context.Context) (err error) {
+	if t.hint, err = t.live(dsHint); err != nil {
+		return err
+	}
+	if t.hint == nil {
+		if t.s.HeadBucket(t.bucket) != nil {
+			return nil
+		}
+		return t.below("", func(key string) error {
+			return fmt.Errorf("%w cannot be made in %s: %q is there, and no table of zeros3", errDatasetTable, t.loc, key)
+		})
+	}
+	b, err := t.s.dsContent(t.hint)
+	if err != nil {
+		return err
+	}
+	other := func(why string) error {
+		return fmt.Errorf("%w in %s was changed by another program (%s): it is not a publication any more, choose another place", errDatasetTable, t.loc, why)
+	}
+	if t.version, err = strconv.Atoi(string(b)); err != nil || t.version < 1 {
+		return other("the pointer is " + strconv.Quote(string(b[:min(len(b), 80)])))
+	}
+	if err := t.below("metadata/", func(key string) error {
+		if x, ok := strings.CutSuffix(key, ".metadata.json"); ok {
+			n, err := strconv.Atoi(strings.TrimPrefix(x, "metadata/v"))
+			if err != nil || n > t.version || key != dsMetaName(n) {
+				return other("it has " + key)
+			}
+		} else if strings.Contains(key, ".metadata.json") {
+			return other("it has " + key)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if b, err = t.read(dsMetaName(t.version)); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(b, &t.meta); err != nil {
+		return other(err.Error())
+	}
+	m := &t.meta
+	cur := m.at(m.Current)
+	if again, err := json.Marshal(m); err != nil || !bytes.Equal(again, b) || json.Unmarshal([]byte(m.Properties[dsTableMark]), &t.mark) != nil ||
+		json.Unmarshal([]byte(m.Properties[dsPartMark]), &t.parts) != nil || cur == nil || m.Location != t.loc || len(m.Schemas) == 0 || m.Schema != len(m.Schemas)-1 || len(m.Specs) != 1 {
+		return other("its metadata are not zeros3's")
+	}
+	for i := range m.Schemas { // every ID that was ever given
+		if t.cols.root, err = t.cols.parse(m.Schemas[i]); err != nil {
+			return err
+		}
+	}
+	var names []iceMapping
+	if json.Unmarshal([]byte(m.Properties[dsNameMapping]), &names) != nil {
+		return other("its names are not zeros3's")
+	}
+	t.cols.unmapped(names, "")
+	t.cols.last, t.was = max(t.cols.last, m.LastColumn), m.Updated
+	t.total = iceTotals(cur.Summary)
+	t.list, err = t.readList(cur.List)
+	return err
+}
+
+func iceTotals(l map[string]string) (x DatasetSum) {
+	n, _ := strconv.Atoi(l["total-data-files"])
+	x.Files = n
+	x.Bytes, _ = strconv.ParseInt(l["total-files-size"], 10, 64)
+	x.Records, _ = strconv.ParseInt(l["total-records"], 10, 64)
+	return x
+}
+
+func (t *dsTable) below(prefix string, fn func(key string) error) error {
+	lo := nsKey(t.bucket, t.root+prefix)
+	t.s.mu.Lock()
+	v, release, err := t.s.nsObjectView(lo)
+	t.s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	defer release()
+	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+		if err := fn(string(v.key[len(t.bucket)+1+len(t.root):])); err != nil {
+			return err
+		}
+	}
+	return t.s.nsFailed(v.err)
+}
+
+func (t *dsTable) readList(p string) ([]iceManifest, error) {
+	name, err := t.name(p)
+	if err != nil {
+		return nil, err
+	}
+	b, err := t.read(name)
+	if err != nil {
+		return nil, err
+	}
+	return iceReadList(b)
+}
+
+func (t *dsTable) manifest(m *iceManifest) ([]iceFile, error) {
+	if l, ok := t.loaded[m.path]; ok {
+		return l, nil
+	}
+	name, err := t.name(m.path)
+	if err != nil {
+		return nil, err
+	}
+	b, err := t.read(name)
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(b)) != m.size {
+		return nil, fmt.Errorf("%w has another manifest %s than its list says", errDatasetTable, name)
+	}
+	l, err := iceReadManifest(b, t.parts)
+	if err == nil {
+		t.loaded[m.path] = l
+	}
+	return l, err
+}
+
+// put notes a metadata file under the name of its content.
+func (t *dsTable) put(kind string, b []byte) string {
+	sum := sha256.Sum256(b)
+	name := "metadata/" + hex.EncodeToString(sum[:]) + kind
+	t.fresh[name] = b
+	return t.loc + "/" + name
+}
+
+// dsPlace is where the table has a content: its directory, from the partition as the dataset writes it.
+func dsPlace(f *dsFile) string {
+	var b strings.Builder
+	b.WriteString("data/")
+	for _, p := range f.part {
+		v := dsNullPart
+		if !p.null {
+			v = url.PathEscape(p.val)
+		}
+		b.WriteString(url.PathEscape(p.name) + "=" + v + "/")
+	}
+	b.WriteString(f.sum)
+	return b.String()
+}
+
+// snapshot adds version v to the table. base, if there is one, is the version that the table has.
+func (t *dsTable) snapshot(ctx context.Context, base, v *dsVersion) (*DatasetSnapshot, error) {
+	x := &DatasetSnapshot{Capture: v.name}
+	files := func(v *dsVersion) (out []dsFile, err error) {
+		for i := range v.rows {
+			if f := v.rows[i]; dsHidden(f.path) {
+				if v != base {
+					x.Ignored++
+				}
+			} else if !dsIsParquet(f.path) {
+				return nil, dsErr("%q is not called .parquet: a table has Parquet files only, and what is no data is called _NAME or .NAME", f.path)
+			} else {
+				out = append(out, f)
+			}
+		}
+		return out, nil
+	}
+	now, err := files(v)
+	if err != nil {
+		return nil, err
+	}
+	// Names that the table has to have, and how often each content is there. What base and v share needs no look: it is in the table.
+	add, gone := map[string]*dsFile{}, map[string]bool{}
+	if base != nil {
+		old, err := files(base)
+		if err != nil {
+			return nil, err
+		}
+		if add, gone, err = t.differ(ctx, old, now); err != nil {
+			return nil, err
+		}
+	} else {
+		l := make([]*dsFile, len(now))
+		for i := range now {
+			l[i] = &now[i]
+		}
+		if err := t.s.describe(ctx, l, false); err != nil {
+			return nil, err
+		}
+		n := map[string]int{}
+		for _, f := range l {
+			p := dsPlace(f)
+			n[p]++
+			add[dsNumbered(p, n[p])] = f
+		}
+		for i := range t.list { // without a base the table itself says what it has
+			l, err := t.manifest(&t.list[i])
+			if err != nil {
+				return nil, err
+			}
+			for k := range l {
+				if l[k].status == iceDeleted {
+					continue
+				}
+				name, err := t.name(l[k].path)
+				if err != nil {
+					return nil, err
+				}
+				if add[name] != nil {
+					delete(add, name)
+				} else {
+					gone[name] = true
+				}
+			}
+		}
+	}
+	names := slices.Sorted(maps.Keys(add))
+	l := make([]*dsFile, len(names))
+	for i, name := range names {
+		l[i] = add[name]
+	}
+	if len(t.meta.Snapshots) == 0 && len(l) == 0 {
+		t.mark.Generation, t.mark.Commitment = v.c.Generation, v.c.Commitment
+		return x, nil // nothing is known yet about the columns
+	}
+	if err := t.s.describe(ctx, l, true); err != nil {
+		return nil, err
+	}
+	if err := t.shape(l); err != nil {
+		return nil, err
+	}
+	t.mark.Generation, t.mark.Commitment = v.c.Generation, v.c.Commitment
+	if x.Schema = t.meta.Schema; len(names)+len(gone) == 0 && len(t.meta.Snapshots) > 0 {
+		x.Snapshot = t.meta.Current
+		t.meta.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{x.Snapshot, "tag"}
+		return x, nil
+	}
+
+	m := &t.meta
+	seq := m.LastSeq + 1
+	sum := sha256.Sum256(fmt.Appendf(nil, "%s\x00%d\x00%s", m.UUID, m.Current, v.c.Commitment))
+	id := int64(binary.BigEndian.Uint64(sum[:])>>1) | 1
+	changed := map[string]bool{} // partitions
+
+	// Manifests that lost a file are written again: what stays is existing in them, what went deleted.
+	var next []iceManifest
+	left := len(gone)
+	for i := range t.list {
+		old := t.list[i]
+		if old.live() == 0 {
+			continue // it told what an earlier snapshot removed
+		}
+		if left == 0 {
+			next = append(next, old)
+			continue
+		}
+		l, err := t.manifest(&old)
+		if err != nil {
+			return nil, err
+		}
+		var out []iceFile
+		hit := false
+		for _, f := range l {
+			if f.status == iceDeleted {
+				continue
+			}
+			f.status = 0
+			name, err := t.name(f.path)
+			if err != nil {
+				return nil, err
+			}
+			if gone[name] {
+				f.status, f.snap, hit, left = iceDeleted, id, true, left-1
+				x.Removed.Files, x.Removed.Bytes, x.Removed.Records = x.Removed.Files+1, x.Removed.Bytes+f.size, x.Removed.Records+f.records
+				changed[path.Dir(name)] = true
+			}
+			out = append(out, f)
+		}
+		if !hit {
+			next = append(next, old)
+			continue
+		}
+		next = append(next, t.newManifest(out, id, seq))
+	}
+	if left != 0 {
+		return nil, fmt.Errorf("%w lacks %d files of the version it has", errDatasetTable, left)
+	}
+	// New files, in the order of their partitions.
+	for from := 0; from < len(names); from += dsManifestFiles {
+		var out []iceFile
+		for i := from; i < min(len(names), from+dsManifestFiles); i++ {
+			f := l[i]
+			g := iceFile{status: 1, snap: id, seq: seq, fseq: seq, path: t.loc + "/" + names[i], records: f.pq.records, size: f.e.Size, rest: f.metrics(t.cols.root)}
+			for k := range t.parts {
+				val, err := t.parts[k].value(f.part[k])
+				if err != nil {
+					return nil, fmt.Errorf("%q: %w", f.path, err)
+				}
+				g.part = append(g.part, val)
+			}
+			e, err := f.e.object()
+			if err != nil {
+				return nil, err
+			}
+			t.data[names[i]] = e
+			x.Added.add(f)
+			changed[path.Dir(names[i])] = true
+			out = append(out, g)
+		}
+		next = append(next, t.newManifest(out, id, seq))
+	}
+	if next, err = t.merge(next, id, seq); err != nil {
+		return nil, err
+	}
+	switch {
+	case x.Removed.Files == 0:
+		x.Operation = "append"
+	case x.Added.Files == 0:
+		x.Operation = "delete"
+	default:
+		x.Operation = "overwrite"
+	}
+	t.total.Files += x.Added.Files - x.Removed.Files
+	t.total.Bytes += x.Added.Bytes - x.Removed.Bytes
+	t.total.Records += x.Added.Records - x.Removed.Records
+	at := max(v.c.Created.UnixMilli(), m.Updated)
+	s := iceSnapshot{ID: id, Parent: m.Current, Seq: seq, Time: at, Schema: m.Schema, Summary: map[string]string{"operation": x.Operation,
+		"added-data-files": fmt.Sprint(x.Added.Files), "added-records": fmt.Sprint(x.Added.Records), "added-files-size": fmt.Sprint(x.Added.Bytes),
+		"deleted-data-files": fmt.Sprint(x.Removed.Files), "deleted-records": fmt.Sprint(x.Removed.Records), "removed-files-size": fmt.Sprint(x.Removed.Bytes),
+		"changed-partition-count": fmt.Sprint(len(changed)), "total-data-files": fmt.Sprint(t.total.Files), "total-records": fmt.Sprint(t.total.Records), "total-files-size": fmt.Sprint(t.total.Bytes),
+		"total-delete-files": "0", "total-position-deletes": "0", "total-equality-deletes": "0", "zeros3.capture": v.name, "zeros3.commitment": v.c.Commitment}}
+	s.List = t.put("-l.avro", iceListFile(next, id, s.Parent, seq))
+	t.list = next
+	m.LastSeq, m.Updated, m.Current = seq, at, id
+	m.Snapshots, m.SnapshotLog = append(m.Snapshots, s), append(m.SnapshotLog, iceLogged{Time: at, ID: id})
+	m.Refs["main"] = iceRef{id, "branch"}
+	m.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{id, "tag"}
+	x.Snapshot = id
+	return x, nil
+}
+
+func dsNumbered(p string, n int) string {
+	if n > 1 {
+		p += fmt.Sprintf("-%d", n)
+	}
+	return p + ".parquet"
+}
+
+// differ finds the names that the table gets and loses between two versions. Which of several files of one content in one partition
+// went does not matter: the highest numbers go.
+func (t *dsTable) differ(ctx context.Context, old, now []dsFile) (add map[string]*dsFile, gone map[string]bool, err error) {
+	var in, out, twice []*dsFile
+	same := map[*dsFile]bool{}
+	i, j := 0, 0
+	for i < len(old) || j < len(now) {
+		switch {
+		case j == len(now) || i < len(old) && old[i].path < now[j].path:
+			out = append(out, &old[i])
+			i++
+		case i == len(old) || now[j].path < old[i].path:
+			in = append(in, &now[j])
+			j++
+		default:
+			if !sameVersion(old[i].e, now[j].e) {
+				out, in = append(out, &old[i]), append(in, &now[j])
+			} else {
+				twice = append(twice, &old[i])
+				same[&old[i]] = true
+			}
+			i, j = i+1, j+1
+		}
+	}
+	if err := t.s.describe(ctx, slices.Concat(in, out), false); err != nil {
+		return nil, nil, err
+	}
+	// Of the files that stay, only those can lie at the same place as a changed one that have its size.
+	sizes := map[int64]bool{}
+	for _, f := range slices.Concat(in, out) {
+		sizes[f.e.Size] = true
+	}
+	twice = slices.DeleteFunc(twice, func(f *dsFile) bool { return !sizes[f.e.Size] })
+	if err := t.s.describe(ctx, twice, false); err != nil {
+		return nil, nil, err
+	}
+	type count struct {
+		was, is int
+		f       *dsFile
+	}
+	n := map[string]*count{}
+	note := func(l []*dsFile, was, is int) {
+		for _, f := range l {
+			p := dsPlace(f)
+			c := n[p]
+			if c == nil {
+				c = &count{}
+				n[p] = c
+			}
+			if c.was, c.is = c.was+was, c.is+is; is > 0 {
+				c.f = f
+			}
+		}
+	}
+	note(twice, 1, 1)
+	note(out, 1, 0)
+	note(in, 0, 1)
+	add, gone = map[string]*dsFile{}, map[string]bool{}
+	for p, c := range n {
+		for k := c.was + 1; k <= c.is; k++ {
+			add[dsNumbered(p, k)] = c.f
+		}
+		for k := c.is + 1; k <= c.was; k++ {
+			gone[dsNumbered(p, k)] = true
+		}
+	}
+	return add, gone, nil
+}
+
+// shape brings the schema and the partition columns of new files into the table, or refuses.
+func (t *dsTable) shape(l []*dsFile) error {
+	first := len(t.meta.Snapshots) == 0
+	if first && len(l) > 0 {
+		for _, p := range l[0].part {
+			t.parts = append(t.parts, icePart{p.name, t.declared[p.name]})
+			delete(t.declared, p.name)
+		}
+		for name := range t.declared {
+			return dsErr("no directory is called %s=...", name)
+		}
+	}
+	changed := false
+	l = slices.Clone(l) // columns come in the order of the dataset's files, not of digests
+	slices.SortStableFunc(l, func(a, b *dsFile) int { return strings.Compare(a.path, b.path) })
+	for _, f := range l {
+		fail := func(err error) error { return fmt.Errorf("%q: %w", f.path, err) }
+		if f.bad != "" {
+			return fail(dsErr("%s", f.bad))
+		}
+		if !slices.EqualFunc(f.part, t.parts, func(a dsPart, b icePart) bool { return a.name == b.Name }) {
+			return fail(dsErr("its directories have other partition columns than the table: %s", dsPartNames(t.parts)))
+		}
+		if !t.schemas[f.pq.id] || f.pq.hasIDs() {
+			if with, without := f.pq.root.ids(); with > 0 && without > 0 {
+				return fail(dsErr("some of its columns have field IDs and others have none"))
+			}
+			more, err := t.cols.add(f.pq.root)
+			if err != nil {
+				return fail(err)
+			}
+			t.schemas[f.pq.id], changed = true, changed || more
+		}
+		if slices.ContainsFunc(f.pq.cols, func(c pqStat) bool { return c.odd || c.typ.rows }) {
+			// By columns it fails on these encodings and on columns without a type, and takes milliseconds for microseconds.
+			t.meta.Properties[dsVectorized] = "false"
+		}
+		for i := range t.parts { // a column that the file has as well
+			p := &t.parts[i]
+			k := slices.IndexFunc(f.pq.root.sub, func(x dsField) bool { return x.name == p.Name })
+			if k < 0 {
+				continue
+			}
+			typ := f.pq.root.sub[k].typ
+			if p.Type == "" && slices.Contains([]string{"string", "int", "long", "date"}, typ.name) {
+				p.Type = typ.name
+			}
+			if err := f.agrees(p, f.part[i], typ); err != nil {
+				return fail(err)
+			}
+		}
+	}
+	for i := range t.parts {
+		p := &t.parts[i]
+		p.Type = cmp.Or(p.Type, "string")
+		k := slices.IndexFunc(t.cols.root.sub, func(x dsField) bool { return x.name == p.Name })
+		if k < 0 {
+			f, err := t.cols.take(dsField{name: p.Name, id: -1, typ: &dsType{name: p.Type}}, p.Name)
+			if err != nil {
+				return err
+			}
+			t.cols.root.sub, changed = append(t.cols.root.sub, f), true
+			k = len(t.cols.root.sub) - 1
+		}
+		f := &t.cols.root.sub[k]
+		if f.typ.name != p.Type {
+			return dsErr("column %s is %s in the files and %s as a partition", p.Name, f.typ.name, p.Type)
+		}
+		if first {
+			t.meta.LastPart = dsFirstPartID + i
+			t.meta.Specs[0].Fields = append(t.meta.Specs[0].Fields, iceSpecField{p.Name, "identity", f.id, dsFirstPartID + i})
+		}
+	}
+	if changed || first {
+		raw, err := t.cols.schema(len(t.meta.Schemas))
+		if err != nil {
+			return err
+		}
+		t.meta.Schema = len(t.meta.Schemas)
+		t.meta.Schemas, t.meta.LastColumn = append(t.meta.Schemas, raw), t.cols.last
+	}
+	return nil
+}
+
+func (p *pqFile) hasIDs() bool { with, _ := p.root.ids(); return with > 0 }
+
+func dsPartNames(l []icePart) string {
+	var out []string
+	for _, p := range l {
+		out = append(out, p.Name)
+	}
+	return cmp.Or(strings.Join(out, ", "), "none")
+}
+
+// agrees checks that a column of a file has the value of its directory in every row.
+func (f *dsFile) agrees(p *icePart, x dsPart, typ *dsType) error {
+	want, err := p.value(x)
+	if err != nil || f.pq.records == 0 {
+		return err
+	}
+	c := &f.pq.cols[typ.leaf]
+	ok := false
+	if !c.repeated && !c.noNulls && len(typ.sub) == 0 {
+		switch want := want.(type) {
+		case nil:
+			ok = c.nulls == c.values
+		case string:
+			ok = c.nulls == 0 && !c.noMin && string(c.min) == want && string(c.max) == want && typ.name == "string"
+		case int64:
+			lo, ok1 := typ.number(c.min)
+			hi, ok2 := typ.number(c.max)
+			ok = c.nulls == 0 && !c.noMin && ok1 && ok2 && lo == want && hi == want
+		}
+	}
+	if !ok {
+		return dsErr("its column %s is not shown by statistics to be %q in all rows, as its directory says", p.Name, x.val)
+	}
+	return nil
+}
+
+// metrics writes sizes, counts and bounds of the columns, by the IDs of the table.
+func (f *dsFile) metrics(root *dsType) []byte {
+	type pair struct {
+		id int64
+		v  any
+	}
+	var maps [5][]pair
+	var walk func(have, in *dsType)
+	walk = func(have, in *dsType) {
+		for i := range in.sub {
+			x := &in.sub[i]
+			k := slices.IndexFunc(have.sub, func(y dsField) bool { return y.name == x.name })
+			if k < 0 {
+				continue
+			}
+			y := &have.sub[k]
+			if len(x.typ.sub) > 0 || x.typ.name == "struct" {
+				walk(y.typ, x.typ)
+				continue
+			}
+			c := &f.pq.cols[x.typ.leaf]
+			maps[0] = append(maps[0], pair{y.id, c.bytes})
+			if c.repeated {
+				continue
+			}
+			maps[1] = append(maps[1], pair{y.id, c.values})
+			if !c.noNulls {
+				maps[2] = append(maps[2], pair{y.id, c.nulls})
+			}
+			if b := c.bound(y.typ.name, false); b != nil {
+				maps[3] = append(maps[3], pair{y.id, b})
+			}
+			if b := c.bound(y.typ.name, true); b != nil {
+				maps[4] = append(maps[4], pair{y.id, b})
+			}
+		}
+	}
+	if known := f.pq.root.known(); known != nil {
+		walk(root, known)
+	}
+	var b []byte
+	for i := range maps {
+		if len(maps[i]) == 0 {
+			b = append(b, 0)
+			continue
+		}
+		slices.SortFunc(maps[i], func(x, y pair) int { return cmp.Compare(x.id, y.id) })
+		b = binary.AppendVarint(append(b, 2), int64(len(maps[i])))
+		for _, x := range maps[i] {
+			b = binary.AppendVarint(b, x.id)
+			switch v := x.v.(type) {
+			case int64:
+				b = binary.AppendVarint(b, v)
+			case []byte:
+				b = append(binary.AppendVarint(b, int64(len(v))), v...)
+			}
+		}
+		b = append(b, 0)
+	}
+	return b
+}
+
+// newManifest writes a manifest of the files.
+func (t *dsTable) newManifest(l []iceFile, id, seq int64) iceManifest {
+	m := iceManifest{seq: seq, minSeq: seq, snap: id, parts: make([]iceSummary, len(t.parts))}
+	lo, hi := make([]any, len(t.parts)), make([]any, len(t.parts))
+	var b []byte
+	for i := range l {
+		f := &l[i]
+		b = f.append(b, t.parts)
+		m.files[f.status]++
+		m.records[f.status] += f.records
+		if f.status != iceDeleted {
+			m.minSeq = min(m.minSeq, f.seq)
+		}
+		for k := range t.parts {
+			p := &t.parts[k]
+			if v := f.part[k]; v == nil {
+				m.parts[k].null = true
+			} else {
+				if lo[k] == nil || p.less(v, lo[k]) {
+					lo[k] = v
+				}
+				if hi[k] == nil || p.less(hi[k], v) {
+					hi[k] = v
+				}
+			}
+		}
+	}
+	for k := range t.parts {
+		m.parts[k].lo, m.parts[k].hi = t.parts[k].single(lo[k]), t.parts[k].single(hi[k])
+	}
+	spec, _ := json.Marshal(t.meta.Specs[0].Fields)
+	file := avroFile(iceManifestSchema(t.parts), map[string]string{"schema": string(t.meta.Schemas[t.meta.Schema]), "schema-id": fmt.Sprint(t.meta.Schema), "partition-spec": string(spec), "partition-spec-id": "0",
+		"format-version": "2", "content": "data"}, len(l), b)
+	m.path, m.size = t.put("-m.avro", file), int64(len(file))
+	t.loaded[m.path] = l
+	return m
+}
+
+// merge makes one manifest of the small ones once there are many, so that a table that grows a file at a time stays quick to plan.
+func (t *dsTable) merge(l []iceManifest, id, seq int64) ([]iceManifest, error) {
+	var small, rest []iceManifest
+	files := int64(0)
+	for _, m := range l {
+		if n := m.files[0] + m.files[1] + m.files[2]; files+n <= int64(dsManifestFiles) && n < int64(dsManifestFiles)/2 {
+			small, files = append(small, m), files+n
+		} else {
+			rest = append(rest, m)
+		}
+	}
+	if len(small) <= dsManifestMerge {
+		return l, nil
+	}
+	var all []iceFile
+	for i := range small {
+		fs, err := t.manifest(&small[i])
+		if err != nil {
+			return nil, err
+		}
+		if small[i].snap == id { // made a moment ago: no list has it
+			name, err := t.name(small[i].path)
+			if err != nil {
+				return nil, err
+			}
+			delete(t.fresh, name)
+		}
+		for _, f := range fs {
+			if f.snap != id { // of an earlier snapshot
+				if f.status == iceDeleted {
+					continue
+				}
+				f.status = 0
+			}
+			all = append(all, f)
+		}
+	}
+	slices.SortStableFunc(all, func(a, b iceFile) int { return strings.Compare(a.path, b.path) })
+	return append(rest, t.newManifest(all, id, seq)), nil
+}
+
+// expire removes the oldest snapshots but keep, and finds the files that no snapshot has any more.
+func (t *dsTable) expire(keep int) error {
+	m := &t.meta
+	n := len(m.Snapshots) - keep
+	if n <= 0 {
+		return nil
+	}
+	old, rest := m.Snapshots[:n:n], slices.Clone(m.Snapshots[n:])
+	stay, lists := map[string]bool{}, map[string]bool{}
+	files := map[string]bool{} // that stay
+	visit := func(l []iceSnapshot, fn func(m *iceManifest) error) error {
+		for i := range l {
+			ms, err := t.readList(l[i].List)
+			if err != nil {
+				return err
+			}
+			for k := range ms {
+				if err := fn(&ms[k]); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	each := func(m *iceManifest, fn func(name string)) error {
+		l, err := t.manifest(m)
+		if err != nil {
+			return err
+		}
+		for k := range l {
+			if l[k].status == iceDeleted {
+				continue
+			}
+			name, err := t.name(l[k].path)
+			if err != nil {
+				return err
+			}
+			fn(name)
+		}
+		return nil
+	}
+	if err := visit(rest, func(m *iceManifest) error {
+		if stay[m.path] {
+			return nil
+		}
+		stay[m.path] = true
+		return each(m, func(name string) { files[name] = true })
+	}); err != nil {
+		return err
+	}
+	gone := map[string]bool{}
+	for i := range rest {
+		lists[rest[i].List] = true
+	}
+	if err := visit(old, func(m *iceManifest) error {
+		name, err := t.name(m.path)
+		if err != nil || stay[m.path] || gone[name] {
+			return err
+		}
+		gone[name] = true
+		return each(m, func(name string) {
+			if !files[name] {
+				gone[name] = true
+			}
+		})
+	}); err != nil {
+		return err
+	}
+	for i := range old {
+		if !lists[old[i].List] {
+			name, err := t.name(old[i].List)
+			if err != nil {
+				return err
+			}
+			gone[name] = true
+		}
+	}
+	for name := range gone {
+		delete(t.fresh, name)
+		delete(t.data, name)
+		t.dataGone = append(t.dataGone, name)
+	}
+	slices.Sort(t.dataGone)
+	m.Snapshots = rest
+	m.Snapshots[0].Parent = 0
+	m.SnapshotLog = slices.DeleteFunc(m.SnapshotLog, func(x iceLogged) bool { return m.at(x.ID) == nil })
+	maps.DeleteFunc(m.Refs, func(_ string, r iceRef) bool { return m.at(r.ID) == nil })
+	return nil
+}
+
+// commit stores the metadata files and publishes everything in one transaction, if the table is as it was read.
+func (t *dsTable) commit(ctx context.Context, res *DatasetPublished) error {
+	m := &t.meta
+	mark, err1 := json.Marshal(&t.mark)
+	parts, err2 := json.Marshal(slices.Concat([]icePart{}, t.parts))
+	names, err3 := json.Marshal(t.cols.mapping(t.cols.root, ""))
+	if err := cmp.Or(err1, err2, err3); err != nil {
+		return err
+	}
+	m.Properties[dsTableMark], m.Properties[dsPartMark], m.Properties[dsNameMapping] = string(mark), string(parts), string(names)
+	if t.version > 0 {
+		m.MetaLog = append(m.MetaLog, iceLogged{Time: t.was, File: t.loc + "/" + dsMetaName(t.version)})
+	}
+	for len(m.MetaLog) > dsLogMax {
+		name, err := t.name(m.MetaLog[0].File)
+		if err != nil {
+			return err
+		}
+		t.dataGone, m.MetaLog = append(t.dataGone, name), slices.Delete(m.MetaLog, 0, 1)
+	}
+	t.version++
+	b, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	t.fresh[dsMetaName(t.version)] = b
+	place, pointer := "s3://"+t.bucket+"/"+t.root, strconv.Itoa(t.version)
+	q := TransactionRequest{Version: 1, DryRun: res.DryRun, Do: []TransactionChange{{Put: place + dsHint, Text: &pointer, ContentType: "text/plain"}}}
+	if t.hint == nil {
+		q.If = []TransactionCondition{{Empty: place}}
+	} else {
+		no := false
+		q.If = []TransactionCondition{{Object: place + dsHint, VersionID: t.hint.manifestUUID}, {Object: place + dsMetaName(t.version), Exists: &no}}
+	}
+	for _, b := range t.fresh {
+		res.MetaBytes += int64(len(b))
+	}
+	if res.Written, res.Removed = len(t.data)+len(t.fresh)+1, len(t.dataGone); res.DryRun {
+		return nil
+	}
+	entries := maps.Clone(t.data)
+	order := slices.Sorted(maps.Keys(t.fresh))
+	made := make([]*objectEntry, len(order))
+	var mu sync.Mutex
+	parallelFor(len(order), 8, 1, func(i int) {
+		e, serr := t.s.dsStore(order[i], t.fresh[order[i]])
+		mu.Lock()
+		made[i], err = e, cmp.Or(err, serr)
+		mu.Unlock()
+	})
+	if err != nil {
+		return err
+	}
+	for i, name := range order {
+		entries[name] = made[i]
+	}
+	fireTestHook(hookDatasetPut)
+	if t.s.HeadBucket(t.bucket) != nil {
+		if err := t.s.ownDerived("bucket", t.from, "bucket", t.bucket); err != nil {
+			return err
+		}
+		if err := t.s.CreateBucket(t.bucket); err != nil {
+			return err
+		}
+	}
+	q.extra = func(p *transactionPlan) error {
+		if err := t.s.ownFenced(t.bucket); err != nil {
+			return err
+		}
+		for _, name := range slices.Sorted(maps.Keys(entries)) {
+			k, err := p.find(nsKey(t.bucket, t.root+name))
+			if err != nil {
+				return err
+			}
+			e := entries[name]
+			if k.cur != nil { // from an earlier snapshot: names say what the content is
+				sum, _, _ := strings.Cut(strings.TrimSuffix(path.Base(name), path.Ext(name)), "-")
+				if man, err := t.s.servedManifest(k.cur.manifestUUID, k.cur.manifestSHA256); err != nil {
+					return err
+				} else if man.man.ObjectSHA256 != sum {
+					return fmt.Errorf("%w has other content under the name %s", errDatasetTable, name)
+				}
+				e = k.cur
+			}
+			if err := p.write(t.bucket, t.root+name, e, nil); err != nil {
+				return err
+			}
+		}
+		for _, name := range t.dataGone {
+			k, err := p.find(nsKey(t.bucket, t.root+name))
+			if err != nil {
+				return err
+			}
+			p.remove(k)
+		}
+		return p.room()
+	}
+	done, err := t.s.Transact(ctx, q)
+	if errors.Is(err, errPreconditionFailed) {
+		err = fmt.Errorf("%w was changed meanwhile: %v", errDatasetTable, err)
+	}
+	if err != nil {
+		return err
+	}
+	res.Transaction, res.Written, res.Removed, res.ETag = done.Transaction, int(done.Written), int(done.Removed), done.Objects[0].ETag
+	return nil
+}
+
+// dsStore stores the content of a metadata file. Nothing names it yet.
+func (s *Store) dsStore(name string, b []byte) (*objectEntry, error) {
+	typ := "application/octet-stream"
+	if strings.HasSuffix(name, ".json") {
+		typ = "application/json"
+	}
+	ing, err := s.ingestStream(bytes.NewReader(b), true, ingestOptions{size: int64(len(b)), overlapFlush: true})
+	if err != nil {
+		return nil, err
+	}
+	defer ing.finishIngest()
+	man := buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, hex.EncodeToString(ing.etagMD5[:]), typ, nil)
+	man.VerifiedIngest, man.resume = s.writeMultipartAdopt, ing.resume
+	id, sum, err := s.publishManifestJoined(man, &ing)
+	return &objectEntry{manifestUUID: id, manifestSHA256: sum, size: man.TotalLength, etag: man.ETag, contentType: typ}, err
+}
+
+// ---- requests ------------------------------------------------------------------------------------
+
+func writeDatasetError(w http.ResponseWriter, err error) {
+	if errors.Is(err, errDatasetExpired) {
+		writeSyncError(w, http.StatusGone, "VersionExpired", err.Error())
+		return
+	}
+	writeVolumeError(w, err)
+}
+
+// handleDataset serves zeros3DatasetPath. release ends the request's part in the maintenance epoch.
+func (srv *Server) handleDataset(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck, release func()) {
+	s := srv.store
+	if r.Method == http.MethodPost {
+		body, ok := readBufferedBodyLimit(w, r, zeros3DatasetPath, check, 1<<20)
+		if !ok {
+			return
+		}
+		var q DatasetPublish
+		err := volJSON(body, &q)
+		var res *DatasetPublished
+		if err == nil {
+			res, err = s.DatasetPublish(r.Context(), q)
+		}
+		if err != nil {
+			writeDatasetError(w, err)
+			return
+		}
+		writeSyncJSON(w, http.StatusOK, res)
+		return
+	}
+	where, rest := []string{}, url.Values{}
+	q, err := url.ParseQuery(rawQuery)
+	if err == nil {
+		where = q["where"]
+		q.Del("where")
+		rest = q
+	}
+	p := parseVolQuery(rest.Encode(), "series", "generation", "since", "member", "commitment")
+	x := DatasetQuery{Series: p.q.Get("series"), Generation: uint64(p.num("generation", false)), Since: p.q.Get("since"), Member: p.q.Get("member"), Where: where, Commitment: p.q.Get("commitment")}
+	if err = cmp.Or(p.err, wrapArg(err)); err != nil {
+		writeDatasetError(w, err)
+		return
+	}
+	out := &firstWrite{w: w, start: func() {
+		w.Header().Set("Content-Type", datasetFeedType)
+		w.WriteHeader(http.StatusOK)
+	}}
+	bw := bufio.NewWriterSize(out, 256<<10)
+	if err = s.DatasetChanges(r.Context(), x, bw, release); err == nil {
+		err = bw.Flush()
+	}
+	if err != nil && out.begun {
+		panic(http.ErrAbortHandler) // without its end line
+	} else if err != nil {
+		writeDatasetError(w, err)
+	}
+}
+
+func wrapArg(err error) error {
+	if err != nil {
+		return dsErr("%v", err)
+	}
+	return nil
+}
+
+func datasetNeeds(cfg syncClientConfig) error {
+	d, err := discoverZeroS3(cfg)
+	if err == nil && d.Dataset < datasetAPI {
+		err = errors.New("the server knows no versions of datasets")
+	}
+	return err
+}
+
+// datasetFeed copies a feed to w and returns its ends. A feed that is not complete is an error.
+func datasetFeed(cfg syncClientConfig, q DatasetQuery, w io.Writer, each func(c *DatasetChange) error) (h DatasetHead, end DatasetEnd, err error) {
+	if err := datasetNeeds(cfg); err != nil {
+		return h, end, err
+	}
+	v := url.Values{"series": {q.Series}, "since": {q.Since}, "where": q.Where}
+	if q.Generation > 0 {
+		v.Set("generation", fmt.Sprint(q.Generation))
+	}
+	if q.Member != "" {
+		v.Set("member", q.Member)
+	}
+	if q.Commitment != "" {
+		v.Set("commitment", q.Commitment)
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3DatasetPath+"?"+v.Encode(), nil, nil)
+	if err != nil {
+		return h, end, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := readAllLimited(resp.Body, 64<<10)
+		return h, end, nativeError(resp, b)
+	}
+	d := json.NewDecoder(io.TeeReader(resp.Body, w))
+	if err := d.Decode(&h); err != nil || h.Format != datasetFormat || h.Version != 1 {
+		return h, end, cmp.Or(err, errors.New("dataset: the server sent no feed"))
+	}
+	for n := 0; ; n++ {
+		var raw json.RawMessage
+		if err := d.Decode(&raw); err != nil {
+			return h, end, fmt.Errorf("dataset: the feed was cut off: %w", err)
+		}
+		if bytes.HasPrefix(raw, []byte(`{"end":true`)) {
+			if err := json.Unmarshal(raw, &end); err != nil || end.Lines != n {
+				return h, end, cmp.Or(err, errors.New("dataset: the feed lacks lines"))
+			}
+			_, err = io.Copy(io.Discard, d.Buffered())
+			_, err2 := io.Copy(w, resp.Body)
+			return h, end, cmp.Or(err, err2)
+		}
+		if each != nil {
+			c := &DatasetChange{}
+			if err := json.Unmarshal(raw, c); err != nil {
+				return h, end, err
+			}
+			if err := each(c); err != nil {
+				return h, end, err
+			}
+		}
+	}
+}
+
+// DatasetFetched reports what a fetch wrote.
+type DatasetFetched struct {
+	Out     string     `json:"out"`
+	From    string     `json:"from,omitempty"`
+	To      string     `json:"to"`
+	Files   int        `json:"files"`
+	Bytes   int64      `json:"bytes"`
+	Fetched int64      `json:"fetched_bytes"` // the rest was there from an interrupted run
+	End     DatasetEnd `json:"feed"`
+}
+
+const (
+	dsFeedFile  = "changes.jsonl"
+	dsBatch     = 16 << 20 // bytes of small files in one request, or of a large file
+	dsBatchFile = 512
+)
+
+// datasetFetch writes the files that a feed adds or replaces into the new directory out, under files/, and the feed beside them. Every file
+// has the digest that the feed says. The work lies in a directory beside out, named by the feed, where a rerun goes on.
+func datasetFetch(cfg syncClientConfig, q DatasetQuery, out string, workers int) (res DatasetFetched, err error) {
+	if _, err := os.Lstat(out); err == nil {
+		return res, fmt.Errorf("%s exists", out)
+	}
+	var feed bytes.Buffer
+	var want []*DatasetFile
+	seen := map[string]bool{} // paths, and true for directories
+	h, end, err := datasetFeed(cfg, q, &feed, func(c *DatasetChange) error {
+		if c.Change != "added" && c.Change != "replaced" {
+			return nil
+		}
+		p := c.Path
+		if !fs.ValidPath(p) || p == "." || strings.IndexByte(p, 0) >= 0 {
+			return fmt.Errorf("the key %q cannot be a file", p)
+		}
+		for d := path.Dir(p); d != "."; d = path.Dir(d) {
+			if dir, is := seen[d]; is && !dir {
+				return fmt.Errorf("%q is a file and a directory", d)
+			}
+			seen[d] = true
+		}
+		if _, is := seen[p]; is {
+			return fmt.Errorf("%q is a file and a directory", p)
+		}
+		seen[p] = false
+		want = append(want, c.DatasetFile)
+		return nil
+	})
+	if err != nil {
+		return res, err
+	}
+	res = DatasetFetched{Out: out, To: h.To.Capture, Files: len(want), End: end}
+	if h.From != nil {
+		res.From = h.From.Capture
+	}
+	sum := sha256.Sum256(feed.Bytes())
+	stage := out + ".fetching-" + hex.EncodeToString(sum[:6])
+	files := filepath.Join(stage, "files")
+	if err := os.MkdirAll(files, 0o755); err != nil {
+		return res, err
+	}
+	series, gen, err := captureArg(h.To.Capture)
+	if err != nil {
+		return res, err
+	}
+	var view ViewResult
+	if err := viewCall(cfg, http.MethodPost, nil, ViewRequest{Version: viewVersion, View: newUUIDv7(), TTL: int(viewTTL / time.Second), Capture: series, Generation: gen}, &view); err != nil {
+		return res, err
+	}
+	stop := keepView(cfg, &view.ViewRecord)
+	defer func() {
+		stop()
+		viewCall(cfg, http.MethodDelete, url.Values{"view": {view.View}}, nil, nil)
+	}()
+
+	// Small files share requests, a large one is read piece by piece.
+	var tasks [][]*DatasetFile
+	size := int64(0)
+	for _, f := range want {
+		if res.Bytes += f.Size; len(tasks) == 0 || size+f.Size > dsBatch || len(tasks[len(tasks)-1]) == dsBatchFile {
+			tasks, size = append(tasks, nil), 0
+		}
+		size += f.Size
+		tasks[len(tasks)-1] = append(tasks[len(tasks)-1], f)
+	}
+	var mu sync.Mutex
+	var failed error
+	parallelFor(len(tasks), workers, 1, func(i int) {
+		mu.Lock()
+		over := failed != nil
+		mu.Unlock()
+		if over {
+			return
+		}
+		n, err := datasetFetchFiles(cfg, view.View, h.Member, files, tasks[i])
+		mu.Lock()
+		failed, res.Fetched = cmp.Or(failed, err), res.Fetched+n
+		mu.Unlock()
+	})
+	if failed != nil {
+		return res, failed
+	}
+	if err := writeStream(filepath.Join(stage, dsFeedFile), func(w io.Writer) error { _, err := w.Write(feed.Bytes()); return err }); err != nil {
+		return res, err
+	}
+	for d, dir := range seen {
+		if dir {
+			if err := syncDir(filepath.Join(files, d)); err != nil {
+				return res, err
+			}
+		}
+	}
+	return res, cmp.Or(syncDir(files), syncDir(stage), os.Rename(stage, out), syncDir(filepath.Dir(out)))
+}
+
+// datasetFetchFiles brings some files, but for those that are there already.
+func datasetFetchFiles(cfg syncClientConfig, view, member, dir string, l []*DatasetFile) (n int64, err error) {
+	have := func(f *DatasetFile) bool {
+		r, err := os.Open(filepath.Join(dir, f.Path))
+		if err != nil {
+			return false
+		}
+		defer r.Close()
+		h := sha256.New()
+		k, err := io.Copy(h, r)
+		return err == nil && k == f.Size && hex.EncodeToString(h.Sum(nil)) == f.SHA256
+	}
+	l = slices.DeleteFunc(slices.Clone(l), have)
+	if len(l) == 0 {
+		return 0, nil
+	}
+	store := func(f *DatasetFile, fill func(w io.Writer) error) error {
+		name := filepath.Join(dir, f.Path)
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			return err
+		}
+		tmp, err := os.CreateTemp(filepath.Dir(dir), "part-*")
+		if err != nil {
+			return err
+		}
+		defer os.Remove(tmp.Name())
+		defer tmp.Close()
+		h := sha256.New()
+		if err := fill(io.MultiWriter(tmp, h)); err != nil {
+			return fmt.Errorf("%q: %w", f.Path, err)
+		}
+		if got := hex.EncodeToString(h.Sum(nil)); got != f.SHA256 {
+			return fmt.Errorf("%q: the bytes that arrived have SHA-256 %s, the feed says %s", f.Path, got, f.SHA256)
+		}
+		return cmp.Or(tmp.Chmod(0o644), tmp.Sync(), tmp.Close(), os.Rename(tmp.Name(), name))
+	}
+	if len(l) == 1 && l[0].Size > dsBatch {
+		f := l[0]
+		return f.Size, store(f, func(w io.Writer) error {
+			for at := int64(0); at < f.Size; {
+				if err := viewReads(cfg, view, []ViewRead{{member + "/" + f.Path, at, min(dsBatch, f.Size-at)}}, func(_ int, r ViewReadResult, b []byte) error {
+					if r.Error != "" || len(b) == 0 {
+						return fmt.Errorf("%w %s", errNoSuchKey, r.Error)
+					}
+					at += int64(len(b))
+					_, err := w.Write(b)
+					return err
+				}); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+	reads := make([]ViewRead, len(l))
+	for i, f := range l {
+		reads[i] = ViewRead{member + "/" + f.Path, 0, max(f.Size, 1)}
+	}
+	return n, viewReads(cfg, view, reads, func(i int, r ViewReadResult, b []byte) error {
+		if r.Error != "" {
+			return fmt.Errorf("%q: %w %s", l[i].Path, errNoSuchKey, r.Error)
+		}
+		n += int64(len(b))
+		return store(l[i], func(w io.Writer) error { _, err := w.Write(b); return err })
+	})
+}
+
+const datasetVersionsUsage = `usage: zeros3 dataset changes [flags] -since N|SERIES@N|none SERIES[@N]              what changed, as lines of JSON
+       zeros3 dataset fetch [flags] -since N|SERIES@N|none -out DIR SERIES[@N]        the same, and the files that are new
+       zeros3 dataset publish [flags] SERIES[@N] s3://BUCKET/PREFIX                   an Iceberg table with the versions
+The versions of a dataset are captures of its prefix: zeros3 capture create -name NAME data=s3://BUCKET/PREFIX, then capture take SERIES.
+  -member M              of a series with several members: the one with the files
+  -where C=V[,V...]      changes, fetch: only files whose path has a directory C=V; also <, <=, > and >= (as strings), and repeated
+  -commitment HEX        changes, fetch: refuse a base with another commitment
+  -partition C:TYPE,...  publish, a new table: types of the columns in directories, string (default), int, long or date
+  -keep N                publish: remove all but N snapshots, with the files that only they have
+  -only                  publish: this version alone, without those between it and the table's last one, as when one of them cannot be in a table
+  -plan                  publish: only say what would be done
+Where: -endpoint URL (a running server), or -store DIR (stopped).`
+
+func runDatasetVersions(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, datasetVersionsUsage); os.Exit(2) }
+	cmd := args[0]
+	f := flag.NewFlagSet("dataset "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), datasetVersionsUsage) }
+	dir, member := f.String("store", "", ""), f.String("member", "", "")
+	var where stringsFlag
+	var since, commitment, out, partition *string
+	workers, keep, plan, only := new(int), new(int), new(bool), new(bool)
+	if cmd == "publish" {
+		partition, keep, plan, only = f.String("partition", "", ""), f.Int("keep", 0, ""), f.Bool("plan", false, ""), f.Bool("only", false, "")
+	} else {
+		f.Var(&where, "where", "")
+		since, commitment = f.String("since", "", ""), f.String("commitment", "", "")
+		if cmd == "fetch" {
+			out, workers = f.String("out", "", ""), f.Int("workers", defaultTransferWorkers, "")
+		}
+	}
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	res, err := func() (res any, err error) {
+		if archiveSources(*dir != "", remote) != 1 {
+			return nil, errors.New("give one of -store and -endpoint")
+		}
+		if f.NArg() != map[string]int{"changes": 1, "fetch": 1, "publish": 2}[cmd] {
+			usage()
+		}
+		series, gen, err := captureArg(f.Arg(0))
+		if err != nil {
+			return nil, err
+		}
+		if !remote { // the same requests, answered here
+			s, done, err := captureOpen(*dir, nil, true)
+			if err != nil {
+				return nil, err
+			}
+			defer func() { err = errors.Join(err, done()) }()
+			cfg = s.viewClient()
+		}
+		if cmd == "publish" {
+			if err := datasetNeeds(cfg); err != nil {
+				return nil, err
+			}
+			body, err := json.Marshal(DatasetPublish{Version: datasetAPI, Series: series, Generation: gen, Member: *member, To: f.Arg(1), Partition: *partition, Only: *only, Keep: *keep, DryRun: *plan})
+			if err != nil {
+				return nil, err
+			}
+			r := &DatasetPublished{}
+			return r, viewSend(cfg, http.MethodPost, zeros3DatasetPath, body, r)
+		}
+		if *since == "" {
+			return nil, errors.New("-since names the version to start from: N, SERIES@N, or none")
+		}
+		q := DatasetQuery{Series: series, Generation: gen, Since: *since, Member: *member, Where: where, Commitment: *commitment}
+		if cmd == "changes" {
+			w := bufio.NewWriterSize(os.Stdout, 1<<20)
+			_, _, err := datasetFeed(cfg, q, w, nil)
+			return nil, cmp.Or(w.Flush(), err)
+		}
+		if *out == "" {
+			usage()
+		}
+		if err := validateWorkers(*workers); err != nil {
+			return nil, err
+		}
+		return datasetFetch(cfg, q, *out, *workers)
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", cmd, strings.ReplaceAll(err.Error(), errVolumeArgument.Error()+": dataset: ", ""))
+		os.Exit(1)
+	}
+	if res != nil {
+		volPrint(res)
+	}
 }
 
 // =============================================================================
@@ -240568,35 +243990,35 @@ func bergErr(format string, a ...any) error {
 
 // ---- Avro object container files ------------------------------------------------------
 
-// avroType is a schema, avroField a field of a record; id is Iceberg's field-id, -1 without one.
+// bergAvroType is a schema, bergAvroField a field of a record; id is Iceberg's field-id, -1 without one.
 type (
-	avroType struct {
+	bergAvroType struct {
 		kind   string
-		fields []avroField
-		item   *avroType   // of array and map
-		union  []*avroType // branches
-		size   int         // of fixed
+		fields []bergAvroField
+		item   *bergAvroType   // of array and map
+		union  []*bergAvroType // branches
+		size   int             // of fixed
 	}
-	avroField struct {
+	bergAvroField struct {
 		name string
 		id   int
-		t    *avroType
+		t    *bergAvroType
 	}
-	avroFile struct {
+	bergAvroFile struct {
 		meta   map[string][]byte
 		sync   []byte
-		schema *avroType
+		schema *bergAvroType
 		codec  string
 		blocks []byte
 	}
-	// avroRecord is one record, cut into its fields as they are encoded.
-	avroRecord struct {
-		t     *avroType
+	// bergAvroRecord is one record, cut into its fields as they are encoded.
+	bergAvroRecord struct {
+		t     *bergAvroType
 		parts [][]byte
 	}
 )
 
-func avroSchema(v any, names map[string]*avroType, space string, depth int) (*avroType, error) {
+func bergAvroSchema(v any, names map[string]*bergAvroType, space string, depth int) (*bergAvroType, error) {
 	bad := fmt.Errorf("%w: Avro schema", errBergDamaged)
 	if depth > 64 {
 		return nil, bad
@@ -240608,13 +244030,13 @@ func avroSchema(v any, names map[string]*avroType, space string, depth int) (*av
 		}
 		switch v {
 		case "null", "boolean", "int", "long", "float", "double", "bytes", "string":
-			return &avroType{kind: v}, nil
+			return &bergAvroType{kind: v}, nil
 		}
 		return nil, bad
 	case []any:
-		t := &avroType{kind: "union"}
+		t := &bergAvroType{kind: "union"}
 		for _, x := range v {
-			b, err := avroSchema(x, names, space, depth+1)
+			b, err := bergAvroSchema(x, names, space, depth+1)
 			if err != nil {
 				return nil, err
 			}
@@ -240624,9 +244046,9 @@ func avroSchema(v any, names map[string]*avroType, space string, depth int) (*av
 	case map[string]any:
 		kind, ok := v["type"].(string)
 		if !ok { // {"type": {...}}
-			return avroSchema(v["type"], names, space, depth+1)
+			return bergAvroSchema(v["type"], names, space, depth+1)
 		}
-		t := &avroType{kind: kind}
+		t := &bergAvroType{kind: kind}
 		if name, _ := v["name"].(string); name != "" {
 			if s, ok := v["namespace"].(string); ok {
 				space = s
@@ -240642,18 +244064,18 @@ func avroSchema(v any, names map[string]*avroType, space string, depth int) (*av
 			}
 			for _, x := range l {
 				m, _ := x.(map[string]any)
-				f := avroField{id: -1}
+				f := bergAvroField{id: -1}
 				f.name, _ = m["name"].(string)
 				if id, ok := m["field-id"].(float64); ok {
 					f.id = int(id)
 				}
-				if f.t, err = avroSchema(m["type"], names, space, depth+1); err != nil {
+				if f.t, err = bergAvroSchema(m["type"], names, space, depth+1); err != nil {
 					return nil, err
 				}
 				t.fields = append(t.fields, f)
 			}
 		case "array", "map":
-			t.item, err = avroSchema(v[map[string]string{"array": "items", "map": "values"}[kind]], names, space, depth+1)
+			t.item, err = bergAvroSchema(v[map[string]string{"array": "items", "map": "values"}[kind]], names, space, depth+1)
 		case "fixed":
 			n, ok := v["size"].(float64)
 			if t.size = int(n); !ok || n < 0 || n > 1<<20 {
@@ -240661,7 +244083,7 @@ func avroSchema(v any, names map[string]*avroType, space string, depth int) (*av
 			}
 		case "enum":
 		default:
-			return avroSchema(kind, names, space, depth+1)
+			return bergAvroSchema(kind, names, space, depth+1)
 		}
 		return t, err
 	}
@@ -240669,7 +244091,7 @@ func avroSchema(v any, names map[string]*avroType, space string, depth int) (*av
 }
 
 // skip is the length of the value at the start of b, -1 if it is none.
-func (t *avroType) skip(b []byte, depth int) int {
+func (t *bergAvroType) skip(b []byte, depth int) int {
 	if depth > 64 {
 		return -1
 	}
@@ -240721,7 +244143,7 @@ func (t *avroType) skip(b []byte, depth int) int {
 }
 
 // items walks an array or a map: fn gets each item as it is encoded, of a map with its key.
-func (t *avroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) {
+func (t *bergAvroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) {
 	at := 0
 	for {
 		c, n := binary.Varint(b[at:])
@@ -240740,7 +244162,7 @@ func (t *avroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) 
 		for ; c > 0; c-- {
 			from := at
 			if t.kind == "map" {
-				n := (&avroType{kind: "string"}).skip(b[at:], depth+1)
+				n := (&bergAvroType{kind: "string"}).skip(b[at:], depth+1)
 				if n < 0 {
 					return 0, false
 				}
@@ -240758,7 +244180,7 @@ func (t *avroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) 
 }
 
 // cut splits the record b, which has to be all of b.
-func (t *avroType) cut(b []byte) (r avroRecord, err error) {
+func (t *bergAvroType) cut(b []byte) (r bergAvroRecord, err error) {
 	if r.t = t; t.kind != "record" {
 		return r, fmt.Errorf("%w: a value that is no record", errBergDamaged)
 	}
@@ -240775,19 +244197,19 @@ func (t *avroType) cut(b []byte) (r avroRecord, err error) {
 	return r, nil
 }
 
-func (r *avroRecord) join() []byte { return bytes.Join(r.parts, nil) }
+func (r *bergAvroRecord) join() []byte { return bytes.Join(r.parts, nil) }
 
 // field finds a field by its ID, or in files without IDs by its name; -1: there is none.
-func (r *avroRecord) field(id int, name string) int {
-	at := slices.IndexFunc(r.t.fields, func(f avroField) bool { return f.id == id })
+func (r *bergAvroRecord) field(id int, name string) int {
+	at := slices.IndexFunc(r.t.fields, func(f bergAvroField) bool { return f.id == id })
 	if at < 0 {
-		at = slices.IndexFunc(r.t.fields, func(f avroField) bool { return f.id < 0 && f.name == name })
+		at = slices.IndexFunc(r.t.fields, func(f bergAvroField) bool { return f.id < 0 && f.name == name })
 	}
 	return at
 }
 
 // value is a field without the union around it, and the bytes of that union's choice; nil if it is null or not there.
-func (r *avroRecord) value(id int, name string) (t *avroType, b, choice []byte) {
+func (r *bergAvroRecord) value(id int, name string) (t *bergAvroType, b, choice []byte) {
 	i := r.field(id, name)
 	if i < 0 {
 		return nil, nil, nil
@@ -240803,7 +244225,7 @@ func (r *avroRecord) value(id int, name string) (t *avroType, b, choice []byte) 
 	return t, b, choice
 }
 
-func (r *avroRecord) long(id int, name string) (int64, bool) {
+func (r *bergAvroRecord) long(id int, name string) (int64, bool) {
 	t, b, _ := r.value(id, name)
 	if t == nil || t.kind != "int" && t.kind != "long" {
 		return 0, false
@@ -240812,7 +244234,7 @@ func (r *avroRecord) long(id int, name string) (int64, bool) {
 	return v, true
 }
 
-func (r *avroRecord) text(id int, name string) (string, bool) {
+func (r *bergAvroRecord) text(id int, name string) (string, bool) {
 	t, b, _ := r.value(id, name)
 	if t == nil || t.kind != "string" && t.kind != "bytes" {
 		return "", false
@@ -240821,35 +244243,35 @@ func (r *avroRecord) text(id int, name string) (string, bool) {
 	return string(b[n:]), true
 }
 
-func (r *avroRecord) setLong(id int, name string, v int64) {
+func (r *bergAvroRecord) setLong(id int, name string, v int64) {
 	if t, _, choice := r.value(id, name); t != nil {
 		r.parts[r.field(id, name)] = binary.AppendVarint(choice, v)
 	}
 }
 
-func (r *avroRecord) setText(id int, name, v string) {
+func (r *bergAvroRecord) setText(id int, name, v string) {
 	if t, _, choice := r.value(id, name); t != nil {
 		r.parts[r.field(id, name)] = append(binary.AppendVarint(choice, int64(len(v))), v...)
 	}
 }
 
 // setNull clears an optional field.
-func (r *avroRecord) setNull(id int, name string) {
+func (r *bergAvroRecord) setNull(id int, name string) {
 	if i := r.field(id, name); i >= 0 && r.t.fields[i].t.kind == "union" {
-		if k := slices.IndexFunc(r.t.fields[i].t.union, func(t *avroType) bool { return t.kind == "null" }); k >= 0 {
+		if k := slices.IndexFunc(r.t.fields[i].t.union, func(t *bergAvroType) bool { return t.kind == "null" }); k >= 0 {
 			r.parts[i] = binary.AppendVarint(nil, int64(k))
 		}
 	}
 }
 
-func avroParse(b []byte) (f *avroFile, err error) {
-	bad := func(what string) (*avroFile, error) { return nil, fmt.Errorf("%w: Avro %s", errBergDamaged, what) }
+func bergAvroOpen(b []byte) (f *bergAvroFile, err error) {
+	bad := func(what string) (*bergAvroFile, error) { return nil, fmt.Errorf("%w: Avro %s", errBergDamaged, what) }
 	b, ok := bytes.CutPrefix(b, []byte("Obj\x01"))
 	if !ok {
 		return bad("magic")
 	}
-	f = &avroFile{meta: map[string][]byte{}, codec: "null"}
-	n, ok := (&avroType{kind: "map", item: &avroType{kind: "bytes"}}).items(b, 0, func(x []byte) {
+	f = &bergAvroFile{meta: map[string][]byte{}, codec: "null"}
+	n, ok := (&bergAvroType{kind: "map", item: &bergAvroType{kind: "bytes"}}).items(b, 0, func(x []byte) {
 		k, n := binary.Varint(x)
 		name := string(x[n : n+int(k)])
 		x = x[n+int(k):]
@@ -240867,13 +244289,13 @@ func avroParse(b []byte) (f *avroFile, err error) {
 	if json.Unmarshal(f.meta["avro.schema"], &v) != nil {
 		return bad("schema")
 	}
-	if f.schema, err = avroSchema(v, map[string]*avroType{}, "", 0); err == nil && f.schema.kind != "record" {
+	if f.schema, err = bergAvroSchema(v, map[string]*bergAvroType{}, "", 0); err == nil && f.schema.kind != "record" {
 		return bad("schema")
 	}
 	return f, err
 }
 
-func avroDecode(codec string, b []byte) (out []byte, err error) {
+func bergAvroDecode(codec string, b []byte) (out []byte, err error) {
 	switch codec {
 	case "null":
 		return b, nil
@@ -240900,7 +244322,7 @@ func avroDecode(codec string, b []byte) (out []byte, err error) {
 }
 
 // each gives every record to fn. With w it writes the file again with the records that fn returns.
-func (f *avroFile) each(w *bytes.Buffer, fn func(r *avroRecord) error) error {
+func (f *bergAvroFile) each(w *bytes.Buffer, fn func(r *bergAvroRecord) error) error {
 	codec := f.codec
 	if w != nil {
 		if codec != "null" {
@@ -240928,7 +244350,7 @@ func (f *avroFile) each(w *bytes.Buffer, fn func(r *avroRecord) error) error {
 		if n <= 0 || size < 0 || size > int64(len(b)-n-16) || !bytes.Equal(b[n+int(size):n+int(size)+16], f.sync) {
 			return bad
 		}
-		data, err := avroDecode(f.codec, b[n:n+int(size)])
+		data, err := bergAvroDecode(f.codec, b[n:n+int(size)])
 		if err != nil {
 			return err
 		}
@@ -241120,12 +244542,12 @@ func (e *bergEntry) role() string {
 	return roleData
 }
 
-func bergList(b []byte, w *bytes.Buffer, fn func(m *bergManifest, r *avroRecord) error) error {
-	f, err := avroParse(b)
+func bergList(b []byte, w *bytes.Buffer, fn func(m *bergManifest, r *bergAvroRecord) error) error {
+	f, err := bergAvroOpen(b)
 	if err != nil {
 		return err
 	}
-	return f.each(w, func(r *avroRecord) error {
+	return f.each(w, func(r *bergAvroRecord) error {
 		m := &bergManifest{size: -1}
 		var ok bool
 		if m.path, ok = r.text(500, "manifest_path"); !ok {
@@ -241146,12 +244568,12 @@ func bergList(b []byte, w *bytes.Buffer, fn func(m *bergManifest, r *avroRecord)
 
 // bergEntries reads a manifest. fn gets the entries of files that are in the table, and with w, which writes the manifest again,
 // all of them.
-func bergEntries(b []byte, w *bytes.Buffer, fn func(e *bergEntry, file *avroRecord) error) error {
-	f, err := avroParse(b)
+func bergEntries(b []byte, w *bytes.Buffer, fn func(e *bergEntry, file *bergAvroRecord) error) error {
+	f, err := bergAvroOpen(b)
 	if err != nil {
 		return err
 	}
-	return f.each(w, func(r *avroRecord) error {
+	return f.each(w, func(r *bergAvroRecord) error {
 		status, ok := r.long(0, "status")
 		t, raw, _ := r.value(2, "data_file")
 		if !ok || t == nil {
@@ -241359,7 +244781,7 @@ func bergWalk(at bergPlace, name string, digests bool) (*bergState, error) {
 		} else {
 			b, err := at.read(s[i].List)
 			if err == nil {
-				err = bergList(b, nil, func(m *bergManifest, _ *avroRecord) error { l = append(l, *m); return nil })
+				err = bergList(b, nil, func(m *bergManifest, _ *bergAvroRecord) error { l = append(l, *m); return nil })
 			}
 			if err != nil {
 				return fmt.Errorf("snapshot %d: %s: %w", s[i].ID, s[i].List, err)
@@ -241399,7 +244821,7 @@ func bergWalk(at bergPlace, name string, digests bool) (*bergState, error) {
 		}
 		count := map[string][2]int64{}
 		var files []bergEntry
-		if err := bergEntries(b, nil, func(e *bergEntry, _ *avroRecord) error {
+		if err := bergEntries(b, nil, func(e *bergEntry, _ *bergAvroRecord) error {
 			files = append(files, *e)
 			c := count[e.role()]
 			count[e.role()] = [2]int64{c[0] + 1, c[1] + e.records}
@@ -241632,12 +245054,12 @@ func (m *bergMove) vectors(b []byte) ([]byte, error) {
 // positions writes a position delete file for the new names of data files.
 func (m *bergMove) positions(b []byte) ([]byte, error) {
 	if bytes.HasPrefix(b, []byte("Obj\x01")) {
-		f, err := avroParse(b)
+		f, err := bergAvroOpen(b)
 		if err != nil {
 			return nil, err
 		}
 		var w bytes.Buffer
-		err = f.each(&w, func(r *avroRecord) error {
+		err = f.each(&w, func(r *bergAvroRecord) error {
 			name, ok := r.text(bergDeletePath, "file_path")
 			if !ok {
 				return fmt.Errorf("%w: a position delete without a name", errBergDamaged)
@@ -241937,7 +245359,7 @@ func pqUnpack(codec int64, b []byte, size int64) (out []byte, err error) {
 			out, err = readAllLimited(z, size)
 		}
 	case 6:
-		out, err = avroDecode("zstandard", b)
+		out, err = bergAvroDecode("zstandard", b)
 	default:
 		return nil, bergErr("parquet: position deletes with codec %d", codec)
 	}
@@ -241975,7 +245397,7 @@ func pqPack(codec int64, b []byte) ([]byte, error) {
 
 func (m *bergMove) manifest(b []byte) ([]byte, error) {
 	var w bytes.Buffer
-	err := bergEntries(b, &w, func(e *bergEntry, f *avroRecord) error {
+	err := bergEntries(b, &w, func(e *bergEntry, f *bergAvroRecord) error {
 		f.setText(100, "file_path", m.move(e.path))
 		if e.of != "" {
 			f.setText(143, "referenced_data_file", m.move(e.of))
@@ -241998,7 +245420,7 @@ func (m *bergMove) manifest(b []byte) ([]byte, error) {
 }
 
 // bergDropKey takes a key out of a map from field IDs, which Iceberg writes as an array of pairs.
-func bergDropKey(r *avroRecord, id int, name string, key int64) {
+func bergDropKey(r *bergAvroRecord, id int, name string, key int64) {
 	t, b, choice := r.value(id, name)
 	if t == nil || t.kind != "array" || t.item.kind != "record" {
 		return
@@ -242023,7 +245445,7 @@ func bergDropKey(r *avroRecord, id int, name string, key int64) {
 
 func (m *bergMove) list(b []byte) ([]byte, error) {
 	var w bytes.Buffer
-	err := bergList(b, &w, func(x *bergManifest, r *avroRecord) error {
+	err := bergList(b, &w, func(x *bergManifest, r *bergAvroRecord) error {
 		n, ok := m.known(x.path)
 		if !ok {
 			return fmt.Errorf("%w: %s is in a list and not in the table", errBergDamaged, x.path)
@@ -242213,7 +245635,7 @@ func (t *bergState) keep(at bergPlace, id int64) error {
 		mu.Lock()
 		defer mu.Unlock()
 		want[l[i].path] = true
-		return bergEntries(b, nil, func(e *bergEntry, _ *avroRecord) error { want[e.path] = true; return nil })
+		return bergEntries(b, nil, func(e *bergEntry, _ *bergAvroRecord) error { want[e.path] = true; return nil })
 	}); err != nil {
 		return err
 	}
@@ -242994,33 +246416,23 @@ func bergFieldIDs(v any, ids map[int64]bool) {
 	}
 }
 
-// pqFoot is the parsed footer of a Parquet file, of which read gives any range.
+// pqFoot is the parsed footer of a Parquet file, of which read gives any range. Most footers come with the first request.
 func pqFoot(size int64, read func(off, n int64) ([]byte, error)) (*tcFields, error) {
-	if size < 12 {
-		return nil, errors.New("not a Parquet file")
-	}
-	n := min(size, 64<<10)
-	b, err := read(size-n, n)
+	from := max(0, size-64<<10)
+	tail, err := read(from, size-from)
 	if err != nil {
 		return nil, err
 	}
-	if string(b[n-4:]) != "PAR1" {
-		return nil, errors.New("not a Parquet file, or one with an encrypted footer")
-	}
-	m := int64(binary.LittleEndian.Uint32(b[n-8:]))
-	if m > size-12 || m > pqFooterMax {
-		return nil, errors.New("parquet: damaged footer")
-	}
-	if m+8 > n {
-		if b, err = read(size-8-m, m); err != nil {
-			return nil, err
+	m, err := pqReadMeta(size, func(off, n int64) ([]byte, error) {
+		if off >= from {
+			return tail[off-from : off-from+n], nil
 		}
-	} else {
-		b = b[n-8-m : n-8]
+		return read(off, n)
+	}, 0)
+	if err != nil {
+		return nil, err
 	}
-	r := &tcReader{b: b}
-	f := r.fields(0)
-	return f, r.err
+	return m.meta, nil
 }
 
 // bergVerify reads a table's metadata, asks for every file, and compares what the levels say of each other. deep: all content is read, too.

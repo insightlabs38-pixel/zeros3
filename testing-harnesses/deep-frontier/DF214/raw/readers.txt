@@ -1,0 +1,33 @@
+ns REFUSED zeros3: dataset publish: InvalidArgument: "a.parquet": column t is of type timestamp_ns, which Iceberg tables of format 2 do not have
+u32 REFUSED zeros3: dataset publish: InvalidArgument: "a.parquet": column t is of type uint32, which Iceberg tables of format 2 do not have
+half REFUSED zeros3: dataset publish: InvalidArgument: "a.parquet": column t is of type float16, which Iceberg tables of format 2 do not have
+idclash REFUSED zeros3: dataset publish: InvalidArgument: "b.parquet": column a has the field ID 3 in the file and 7 in the table
+type REFUSED zeros3: dataset publish: InvalidArgument: "b.parquet": column a was long and is string in the file: no table can have both
+lie REFUSED zeros3: dataset publish: InvalidArgument: "y=2024/a.parquet": its column y is not shown by statistics to be "2024" in all rows, as its directory says
+mixparts REFUSED zeros3: dataset publish: InvalidArgument: "p=1/a.parquet": its directories have other partition columns than the table: none
+garbage REFUSED zeros3: dataset publish: InvalidArgument: "a.parquet": parquet: cannot make this projection: not a Parquet file, or one with an encrypted footer
+csv REFUSED zeros3: dataset publish: InvalidArgument: "a.csv" is not called .parquet: a table has Parquet files only, and what is no data is called _NAME or .NAME
+ms {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+small {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': "Py4JJavaError('An error occurred while calling o106.getResult.\\n', JavaObject id=o107)"}
+nd {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+ns {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+nb {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+nl {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': "Py4JJavaError('An error occurred while calling o162.getResult.\\n', JavaObject id=o163)"}
+nt {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+ni {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+nst {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': "Py4JJavaError('An error occurred while calling o205.getResult.\\n', JavaObject id=o206)"}
+nle {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t.element. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+null {'pyiceberg': "ValueError('Null type (pa.null()) is not supported in Iceberg format version 2. Field: t. Requires format-version=3+ or use a concrete type (string, int, boolean, etc.).')", 'duckdb': 'ok', 'spark': 'ok'}
+bin {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+dec {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+oldlist {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+deep {'pyiceberg': ('WRONG', ['[]|2', '[]|2'], ['[]|3', '[{a:[1,2],b:{c:x,d:1.5}}]|1']), 'duckdb': 'ok', 'spark': 'ok'}
+ids {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+widen {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+both {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+nullpart {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+empty {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+polars {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+duck {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+names {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
+v2 {'pyiceberg': 'ok', 'duckdb': 'ok', 'spark': 'ok'}
