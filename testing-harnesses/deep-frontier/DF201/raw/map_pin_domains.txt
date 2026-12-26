@@ -1,0 +1,8 @@
+format        sector        538 B  verify 1  repair 1  0.01s  verify after 1  files not as before 1  2026/12/26 03:25:24 zeros3: protect repair: store: FORMAT.json is corrupt: invalid character '\xb4' after top-level value
+format        lost          538 B  verify 1  repair 1  0.10s  verify after 1  files not as before 1  2026/12/26 03:25:24 zeros3: protect repair: store: journal replay failed: seq 2: compact PUT lacks its required format markers
+journal       sector    1154185 B  verify 1  repair 1  0.10s  verify after 1  files not as before 1  cause watermark-below); nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+journal       lost      1154185 B  verify 1  repair 1  0.09s  verify after 1  files not as before 1  cause watermark-below); nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original
+snapshot      sector         96 B  verify 1  repair 1  0.20s  verify after 1  files not as before 1  
+snapshot      lost           96 B  verify 0  repair 0  0.20s  verify after 0  files not as before 1  
+open segment  sector     877784 B  verify 1  repair 1  0.22s  verify after 1  files not as before 1  
+open segment  lost       877784 B  verify 1  repair 1  0.22s  verify after 1  files not as before 1  
