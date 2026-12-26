@@ -1,0 +1,14 @@
+=== RUN   TestProofAppendReference1912
+    reference_test.go:149: initialRows=256 arm=native-stock operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=5076068 localWall=33.693973ms finalRows=299
+    reference_test.go:149: initialRows=256 arm=grouped-reference operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=5076068 localWall=45.614903ms finalRows=299
+    reference_test.go:141: lastFrameCutCases=221
+    reference_test.go:149: initialRows=256 arm=append-reference operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=14156 localWall=601.508µs finalRows=299
+    reference_test.go:149: initialRows=2048 arm=native-stock operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=38710160 localWall=168.249238ms finalRows=2091
+    reference_test.go:149: initialRows=2048 arm=grouped-reference operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=38710160 localWall=578.791566ms finalRows=2091
+    reference_test.go:149: initialRows=2048 arm=append-reference operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=14362 localWall=2.9521ms finalRows=2091
+    reference_test.go:149: initialRows=8192 arm=native-stock operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=154708880 localWall=837.116351ms finalRows=8235
+    reference_test.go:149: initialRows=8192 arm=grouped-reference operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=154708880 localWall=877.256514ms finalRows=8235
+    reference_test.go:149: initialRows=8192 arm=append-reference operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=14362 localWall=12.651284ms finalRows=8235
+--- PASS: TestProofAppendReference1912 (2.86s)
+PASS
+ok  	command-line-arguments	2.864s
