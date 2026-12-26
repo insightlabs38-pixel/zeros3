@@ -976,6 +976,14 @@ use hold still while their layers are frozen, and under the locks for the public
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
 
+### Compound generations
+
+Four parts make an application's state one thing with a history (DF204-DF207). A capture is the *name* of a compound generation; a [view](#views) is the right to read one; a stage (section 16zx3) is the next one while it is not
+decided; a transaction over objects and roots (section 16zx) is the only place where one becomes the present. Going back (section 16zj2) adds nothing to these: it is a transaction whose content is `from` older generations and
+`restore_prefix` of a snapshot, conditional on the state that the capture before names, with the next capture's record as one more participant. So the record and the state it describes are decided by one frame of the journal, and
+history only grows: generation numbers, inode numbers and version IDs are never given out twice, and a restored state shares every node with the old one. Retention counts generations but asks which of them captures name,
+under a count of publications that makes the question and the removal one step. All of this is a decision of one server's journal. Across servers there is no common moment: a capture arrives with its record last, and that is all a reader there may rely on.
+
 ### Views
 
 A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the

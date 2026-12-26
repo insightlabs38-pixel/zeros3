@@ -2000,7 +2000,8 @@ with this `change.json`, if the live tree is at generation 7 and the fork at 2:
 ```
 
 - If the live tree or volume is not at `expect` any more, nothing changes. Look at what was published meanwhile, and prepare again from there.
-- To go back, publish an older generation of the same tree or volume with `from`; it becomes the newest one.
+- To go back, publish an older generation of the same tree or volume with `from`; it becomes the newest one. `zeros3 tree revert -gen N TREE` and `zeros3 volume revert -gen N VOLUME` do that for one,
+  `zeros3 capture revert` for a whole application (below).
 - If the server says that the store must be reopened, a disk error left the outcome open: the participants take no further changes, and the next start completes the transaction or drops it.
 - The first such transaction marks the store with `roottxn`: builds before DF204 then refuse it, until `zeros3 journal unseal`.
 
@@ -2023,8 +2024,8 @@ zeros3 stage discard -endpoint "$URL" "$ID"                                    #
 - **Conflicts.** The commit is refused, and changes nothing, if a name that it would change is not what it was at `create`. With `-mirror` the whole scope must be as it was. Of two stages made
   against one state the first commit wins. `rebase` takes the present state for the new base; a mirror must then be put again, since it was compared with the old one.
 - **What `put` sends.** Files that the base or the stage has with the same size and MD5 are not sent; of others only the chunks that the server lacks. Without `-mirror`, equal files are staged by reference.
-- **Trees and volumes.** `stage tree ID TREE` prints the ID of a fork. Change it like any other (`zeros3 tree`), then commit: it becomes the next generation of TREE if its
-  head is still the one that was forked. Objects and a tree, or two trees, cannot be decided in one step: they can be staged and checked together, and `commit` refuses them.
+- **Trees and volumes.** `stage tree ID TREE` and `stage volume ID VOLUME` print the ID of a fork. Change it like any other (`zeros3 tree`, `zeros3 volume`, `zeros3 image capture -volume`), then commit: it
+  becomes the next generation of the target if the target's head is still the one that was forked. One commit takes objects and up to 32 trees and volumes, all at one moment. A target that is mounted or open is refused.
 - **Space.** A stage is a bucket `stage-ID` and one snapshot for each scope, both in the usual lists; its objects count in the budget of the names they are for. Old and new content are there together until the
   commit, and then until the next prune and collection. Discarded content goes with the next collection.
 - **Expiry.** A server discards a stage 7 days after `create` or the last `extend` (`-ttl`). A committed one keeps its record for a day, so that a repeated `commit` gets the first answer.
@@ -2097,6 +2098,8 @@ zeros3 capture restore -store /srv/copy -out ./part $SERIES@3 docs/2026 conf
 zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
 zeros3 capture diff -endpoint "$URL" $SERIES@3                     # what changed since, by key, path and range; or SERIES@3 SERIES@5
 zeros3 capture keep -endpoint "$URL" -name before-upgrade $SERIES@3   # stays, whatever is pruned; prints a series of its own
+zeros3 capture revert -endpoint "$URL" -plan $SERIES@3             # what going back would change, and whether it would be refused
+zeros3 capture revert -endpoint "$URL" $SERIES@3                   # all members as they were in 3, at one moment
 ```
 
 - **What the instant means.** If one write was acknowledged before another began, no
@@ -2152,6 +2155,27 @@ zeros3 view run -endpoint "$URL" docs=s3://shop/docs conf=tree:$TREE -- python3 
   A store has at most 256 views, an owner 64.
 - `views/` in the store holds a small file per open view, and is absent when there is none. Builds before DF205 serve such a store, but let members be deleted; `handoff` and `protect` of those builds refuse
   it while the directory is there.
+
+### A release as a group, and back
+
+```bash
+zeros3 capture take -endpoint "$URL" $SERIES                                   # the state before
+S=$(zeros3 stage create -endpoint "$URL" s3://shop/docs)                       # the next state, prepared beside it
+zeros3 stage put -endpoint "$URL" -mirror "$S" ./next/docs s3://shop/docs
+zeros3 tree sync -endpoint "$URL" ./next/conf "$(zeros3 stage tree -endpoint "$URL" "$S" $TREE)"
+zeros3 image capture -endpoint "$URL" -volume "$(zeros3 stage volume -endpoint "$URL" "$S" $VOL)" next/disk.img
+zeros3 stage check -endpoint "$URL" "$S" && zeros3 stage commit -endpoint "$URL" "$S"      # all parts change at one moment, or none
+zeros3 capture revert -endpoint "$URL" $SERIES@1                               # and back, the same way
+```
+
+- **Going back is a step forward.** Every tree and volume that differs gets its next generation with the old content, every object the version it had, and the series its next capture, with `restores`. Nothing is
+  copied, and no generation, version or capture is changed or renamed: `revert` to the capture before undoes it. What an object had is retained as after any overwrite.
+- **What you leave is known.** The commit is conditional on each member being exactly what one capture has, the newest if that is still so, or one that is taken first. With `-expect-generation M` it must be
+  capture M. Otherwise nothing changes: 409 or 412. If other clients write to the members all the time, stop them first; after three tries it gives up.
+- **Refused:** members in use, since a guest or a mount would go on with what it has in memory (unmount or detach first; tree and volume clients open again afterwards); buckets with S3 versioning; more than 31 trees
+  and volumes that differ; a budget without room; a capture that is no longer complete. A member that the series got later stays as it is.
+- **Readers** of one part after another can see the old one and then the new. For one look at all of them, open a [view](#views-reading-one-state-while-everything-goes-on); one that is open stays with its state.
+- This is one server's decision. Replicas follow with the next `replica update` or `capture send`; between servers nothing changes at the same moment.
 
 ### What changed, and what stays
 

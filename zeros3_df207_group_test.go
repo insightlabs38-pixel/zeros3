@@ -8,7 +8,10 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // TestDF207GroupLifecycle: an application of objects, a tree and a volume goes through a release by all parts of DF204-DF207, over a server:
@@ -184,6 +187,67 @@ func TestDF207GroupLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	if rep := must2(other.Verify(true)); !rep.OK() {
+		t.Fatal(rep)
+	}
+}
+
+// TestDF207MovesBeside: the store moves to another directory while an application goes back and forth and a view reads it. Whatever was
+// acknowledged is at the destination, nothing is there by halves, and going back works on.
+func TestDF207MovesBeside(t *testing.T) {
+	dir := t.TempDir() + "/S"
+	f, cfg, stop := df183Serve(t, dir)
+	a := newDF207App(t, f.cur.Load().store)
+	a.write(2)
+	df179Take(t, a.s, a.series)
+	quit, first := make(chan struct{}), make(chan struct{})
+	var wg sync.WaitGroup
+	acked := map[uint64]string{} // by generation of the series
+	var count atomic.Int64
+	wg.Go(func() {
+		for i := uint64(0); ; i++ {
+			select {
+			case <-quit:
+				return
+			default:
+			}
+			r := &CaptureReverted{}
+			req := CaptureRequest{Version: 1, Series: a.series, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 1 + i%2}}
+			if err := captureCall(cfg, http.MethodPost, url.Values{}, req, r); err != nil {
+				t.Errorf("going back beside the move: %v", err)
+				return
+			}
+			acked[r.Capture.Generation] = r.Capture.Commitment
+			if count.Add(1) == 4 {
+				close(first)
+			}
+		}
+	})
+	<-first
+	to := t.TempDir() + "/D"
+	_, err := HandoffMoveLive(context.Background(), cfg, dir, to, handoffDrainWait, func(string) {})
+	mustOK(t, err)
+	n := int(count.Load())
+	for f.cur.Load().store.root != to {
+		time.Sleep(time.Millisecond)
+	}
+	time.Sleep(50 * time.Millisecond)
+	close(quit)
+	wg.Wait()
+	a.s = f.cur.Load().store
+	must2(a.read(a.s))
+	stop()
+	s := df163Open(t, to)
+	a.s = s
+	state := must2(a.read(s))
+	for g, c := range acked {
+		if r := must2(s.CaptureAt(a.series, g, true)); r.Commitment != c || len(r.Missing) > 0 {
+			t.Fatalf("capture %d: %+v", g, r)
+		}
+	}
+	if head := must2(s.CaptureAt(a.series, 0, false)); head.Restores != fmt.Sprint(a.series, "@", state) || len(acked) <= n {
+		t.Fatalf("state %d, record %+v; %d of %d after the move", state, head.Restores, len(acked)-n, len(acked))
+	}
+	if rep := must2(s.Verify(true)); !rep.OK() {
 		t.Fatal(rep)
 	}
 }

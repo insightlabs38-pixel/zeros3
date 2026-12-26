@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 3, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
+  "compose": 3, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 2, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1, "views": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1360,7 +1360,7 @@ A manifest travels as UUID (36 bytes), SHA-256 (32), length (4, big-endian) and 
 before its content, and publishes the descriptor when every manifest and its content is there and agrees with it.
 What nothing names yet may be collected; the next answer asks for it again.
 
-`"capture": 1` announces `/_zeros3/v1/capture`. `POST` takes a capture:
+`"capture": 2` announces `/_zeros3/v1/capture`; 1 has no `with`, `of`, `revert` and `DELETE`. `POST` takes a capture:
 
 ```json
 {"version": 1, "series": "UUID", "new": true, "operation": "UUID", "name": "shop", "declared": "paused",
@@ -1375,6 +1375,9 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 
 - `GET ?series=UUID&generation=N&with=[SERIES@]M&limit=100` compares two captures, `with=now` one with the present state: `{"from", "to", "equal", "needs_bytes", "members": [{"name",
   "kind", "status": "equal|changed|added|removed|replaced", "added", "removed", "changed", "renamed", "bytes", "to_bytes", "differing_bytes", "changes": [{"path", "change", "was", "size", "old_size"}], "ranges": [{"offset", "length"}], "more"}]}`.
+- `POST` with `"series"`, `"operation"` and `"revert": {"generation": N, "commitment": "HEX", "expect": M, "dry_run": false}` makes the members what capture N has, by one transaction, and answers
+  `{"capture": RECORD, "restores": "SERIES@N", "before": "SERIES@M", "transaction", "written", "removed", "generations"}`. Without `expect` the server takes capture M itself if the newest is not the present state.
+  409 `VolumeConflict` or 412: the members are not as in M. 409 `VolumeBusy`: one is in use. A repeated operation answers with its capture. `dry_run` answers with `changes`, a comparison as below, and `refused`.
 - `POST` with `"new": true`, a name and `"of": "SERIES@N"` instead of members makes a series whose first capture has the members and the instant of that one.
 
 ## Views

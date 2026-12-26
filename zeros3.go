@@ -86883,7 +86883,7 @@ type syncDiscoveryResponse struct {
 	Lifecycle int `json:"lifecycle,omitempty"`
 	// Stage (DF206) is the version of requests zeros3StagePath answers (section 16zx3).
 	Stage int `json:"stage,omitempty"`
-	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
+	// Capture (DF179) is the version of requests zeros3CapturePath speaks (sections 16zj, 16zj2).
 	Capture int `json:"capture,omitempty"`
 	// Views (DF205) is the version of requests zeros3ViewPath answers (section 16zx2).
 	Views int `json:"views,omitempty"`
@@ -88257,7 +88257,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
-	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
+	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewVersion
 	d.Ranges = 1
@@ -229026,7 +229026,8 @@ const (
 	zeros3RootSnapPath = "/_zeros3/v1/root/snapshot"
 
 	captureFormat  = "zeros3-capture"
-	captureVersion = 1
+	captureVersion = 1 // of requests and records
+	captureAPI     = 2 // 1: neither with, of, revert nor DELETE (section 16zj2)
 	captureFile    = "capture.json"
 	captureMax     = 8 << 20 // bytes of a record or a request
 	captureMembers = 256
@@ -230813,8 +230814,12 @@ func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any
 	if err != nil {
 		return err
 	}
-	if d.Capture < captureVersion {
+	x, _ := req.(CaptureRequest)
+	switch later := method == http.MethodDelete || q.Has("with") || x.Of != "" || x.Revert != nil; {
+	case d.Capture < 1:
 		return errors.New("the server does not take captures")
+	case d.Capture < captureAPI && later:
+		return errors.New("the server takes captures, but does not compare, keep, delete or go back to them")
 	}
 	var body []byte
 	if req != nil {
@@ -257760,9 +257765,9 @@ func runView(args []string) {
 // not what the base has; with a whole scope (a mirror), if any key of it is not. Which stage of two wins is therefore decided by
 // the journal's order. "prepared" is a digest of every row that the commit would carry out. Given to commit, it binds the decision to what was checked.
 //
-// A stage with one typed root and no objects commits by publishing the next generation of the target, whose content is the
-// staged one's. This store has no record that covers objects and typed roots, or two of these, at one instant, so such stages
-// can be prepared and checked, and are refused at the commit instead of being decided in pieces.
+// Typed roots are participants of the same transaction (section 16zx): each target gets its next generation, whose content is the staged
+// one's, and the staged heads are conditions, so what was acknowledged there is in the commit or refuses it. Objects, trees and
+// volumes of a stage are therefore decided together, up to stageRootsMax roots.
 //
 // Reclaim. Nothing of a stage is hidden: its bucket, bases and staged roots are listed as others are. discard aborts its uploads and removes
 // payload, history, bases and the staged roots that it made. A commit removes the same, and leaves the record for a day as
@@ -257773,7 +257778,7 @@ func runView(args []string) {
 // while it is prepared, and the commit moves within the scope.
 //
 // No format, feature or journal record is new: a store with stages has those of transactions ("objecttxn"). A build that knows these and not stages
-// shows a bucket with odd names.
+// shows a bucket with odd names. A commit with typed roots marks the store as such a transaction does ("roottxn").
 //
 // Prior art: OCI separates blobs named by digest from the manifest and the tag that publish them, and Iceberg a table's
 // data files from the conditional swap of its metadata pointer, checked against the snapshot that a change was made from.

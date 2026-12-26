@@ -37,7 +37,8 @@ deployment shape, and persistent-format versions. For usage, start with
   servers refuse, and `zeros3 append` (DF143). An append
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
 - **Captures:** `zeros3 capture` (DF179) records buckets, volumes and trees of one application at one instant of one server, and sends,
-  archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
+  archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself. `capture diff` compares two of them, `capture revert`
+  makes the application what it was in one, all parts at one moment and as new generations, `capture keep` retains one (DF207).
 - **Views:** `zeros3 view` (DF205) keeps one instant of buckets, volumes and trees readable for as long as somebody uses it, to any S3 client as the bucket `view-UUID` and in
   batches of ranges; it survives restarts and moves of the store.
 - **Pools:** `zeros3 pool` (DF180) places snapshots, generations and captures on several running stores, verifies the copies, repairs them after a
@@ -57,7 +58,7 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Transactions:** `zeros3 transaction` and `zeros3 rename` (DF188) put, copy, move and delete many objects of one server, by key and prefix, on conditions, all or none, with
   a receipt. The same request can publish the next generations of up to 32 file trees and volumes (DF204), prepared in forks or written in place. One request each; no sessions, one server.
 - **Stages:** `zeros3 stage` (DF206) prepares a change of many objects, or of one tree or volume, beside what is served: resumable, checked against the state it was made from,
-  committed by one transaction or discarded, with expiry. Objects and typed roots together can be prepared, not committed.
+  committed by one transaction or discarded, with expiry. Objects, trees and volumes of one stage are decided together.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
