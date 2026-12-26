@@ -1,0 +1,188 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37002,13 +37002,15 @@
+ 	NewLogical   int64 `json:"new_logical_bytes"`
+ 	NewStored    int64 `json:"new_segment_bytes"`
+ 	// Fold is the folding of superseded history that followed (section 7e2).
+-	Fold           *FoldReport `json:"fold,omitempty"`
+-	HistoryStored  int64       `json:"history_segment_bytes"`
+-	Punched        bool        `json:"punched"`
+-	PunchDeferred  string      `json:"punch_deferred,omitempty"`
+-	LogAllocBefore int64       `json:"log_alloc_before"`
+-	LogAllocAfter  int64       `json:"log_alloc_after"`
+-	Reason         string      `json:"reason,omitempty"`
++	Fold             *FoldReport `json:"fold,omitempty"`
++	HistoryStored    int64       `json:"history_segment_bytes"`
++	Punched          bool        `json:"punched"`
++	PunchDeferred    string      `json:"punch_deferred,omitempty"`
++	SparseCopy       bool        `json:"offline_sparse_copy,omitempty"`
++	punchUnsupported bool        // offline command may reclaim by sparse replacement
++	LogAllocBefore   int64       `json:"log_alloc_before"`
++	LogAllocAfter    int64       `json:"log_alloc_after"`
++	Reason           string      `json:"reason,omitempty"`
+ }
+ 
+ // sealOptions bounds one seal: up to limit, a frame boundary of the durable
+@@ -37428,6 +37430,7 @@
+ 	l.punchMu.Unlock()
+ 	if err != nil {
+ 		rep.PunchDeferred = err.Error()
++		rep.punchUnsupported = errors.Is(err, syscall.ENOSYS) || errors.Is(err, syscall.EOPNOTSUPP)
+ 		return
+ 	}
+ 	rep.Punched = true
+@@ -37503,7 +37506,11 @@
+ 	if err != nil {
+ 		return out, err
+ 	}
+-	defer s.Close()
++	defer func() {
++		if s != nil {
++			s.Close()
++		}
++	}()
+ 	if s.journal.group != nil {
+ 		return out, errors.New("a grouped (J2) journal cannot be sealed")
+ 	}
+@@ -37528,7 +37535,140 @@
+ 	}
+ 	end, seq := s.journalEnd()
+ 	out.Seal, err = s.sealJournal(sealOptions{limit: end, limitSeq: int64(seq), min: min, fold: fold})
+-	return out, err
++	if err != nil || fold || !out.Seal.punchUnsupported {
++		return out, err
++	}
++	st := s.journal.log.st.Load()
++	if st == nil || st.desc.folded() || out.Seal.SealedEnd < 4096 {
++		return out, nil
++	}
++	// Only the offline owner can replace the raw journal inode. Keep both
++	// the store lock above and the reader lease through the replacement.
++	lease := s.tryReaderLease()
++	if lease == nil {
++		return out, nil
++	}
++	defer lease.release()
++	if err := s.journal.log.sealedVerified(); err != nil {
++		return out, err
++	}
++	path := s.journal.log.f.Name()
++	cut := out.Seal.SealedEnd &^ 4095
++	fi, err := os.Stat(path)
++	if err != nil {
++		return out, err
++	}
++	if cut > fi.Size() {
++		return out, errors.New("journal seal: sparse replacement cut past raw end")
++	}
++	if err := s.space.spare(filepath.Join(root, "tmp"), fi.Size()-cut, 1); err != nil {
++		out.Seal.PunchDeferred = err.Error()
++		return out, nil
++	}
++	err = s.Close()
++	s = nil
++	if err != nil {
++		return out, err
++	}
++	if out.Seal.SparseCopy, err = sparseSealedJournal(root, path, cut); err != nil {
++		return out, err
++	}
++	if out.Seal.SparseCopy {
++		out.Seal.PunchDeferred = ""
++	}
++	out.Seal.LogAllocAfter = allocatedBytes(path)
++	return out, nil
++}
++
++// sparseSealedJournal preserves the complete unsealed boundary and tail at
++// their existing logical offsets. The caller owns an offline store and a
++// reader lease and has already verified the non-folded sealed prefix.
++func sparseSealedJournal(root, path string, cut int64) (bool, error) {
++	in, err := os.Open(path)
++	if err != nil {
++		return false, err
++	}
++	defer in.Close()
++	fi, err := in.Stat()
++	if err != nil {
++		return false, err
++	}
++	if cut <= 0 || cut > fi.Size() || !fi.Mode().IsRegular() {
++		return false, errors.New("journal seal: invalid sparse replacement geometry")
++	}
++	// Sparse in-place punch keeps filesystem metadata. Replacement must not
++	// silently lose ACLs or attributes. Until native inventory exists on a
++	// host, leave its dense prefix intact.
++	if hostCalls.listxattr == 0 {
++		return false, nil
++	}
++	if n, err := hostCall(hostCalls.listxattr, path, []byte(nil), 0); err == nil && n != 0 || err != nil && !errors.Is(err, syscall.EOPNOTSUPP) {
++		return false, nil
++	}
++	before := allocatedBytes(path)
++	if before <= fi.Size()-cut {
++		return false, nil // already sparse, or no allocation benefit possible
++	}
++	tmpDir := filepath.Join(root, "tmp")
++	out, err := os.CreateTemp(tmpDir, "journal-sparse-*")
++	if err != nil {
++		return false, err
++	}
++	defer os.Remove(out.Name())
++	defer out.Close()
++	oi, err := out.Stat()
++	if err != nil {
++		return false, err
++	}
++	a, aok := fi.Sys().(*syscall.Stat_t)
++	b, bok := oi.Sys().(*syscall.Stat_t)
++	if !aok || !bok || a.Uid != b.Uid || a.Gid != b.Gid || a.Nlink != 1 ||
++		fi.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
++		return false, nil // never silently change ownership, special bits or hardlink identity
++	}
++	if n, err := hostCall(hostCalls.listxattr, out.Name(), []byte(nil), 0); err == nil && n != 0 || err != nil && !errors.Is(err, syscall.EOPNOTSUPP) {
++		return false, nil
++	}
++	if err := errors.Join(out.Chmod(fi.Mode().Perm()), out.Truncate(fi.Size())); err != nil {
++		return false, err
++	}
++	if _, err := out.Seek(cut, io.SeekStart); err != nil {
++		return false, err
++	}
++	h := sha256.New()
++	if _, err := io.CopyN(io.MultiWriter(out, h), io.NewSectionReader(in, cut, fi.Size()-cut), fi.Size()-cut); err != nil {
++		return false, err
++	}
++	if err := out.Sync(); err != nil {
++		return false, err
++	}
++	proof := sha256.New()
++	if _, err := io.Copy(proof, io.NewSectionReader(out, cut, fi.Size()-cut)); err != nil || !bytes.Equal(proof.Sum(nil), h.Sum(nil)) {
++		return false, cmp.Or(err, errors.New("journal seal: sparse replacement tail proof failed"))
++	}
++	if allocatedBytes(out.Name()) >= before {
++		return false, nil
++	}
++	current, err := os.Lstat(path)
++	if err != nil || !current.Mode().IsRegular() || !os.SameFile(fi, current) || current.Size() != fi.Size() || !current.ModTime().Equal(fi.ModTime()) {
++		return false, cmp.Or(err, errors.New("journal seal: raw file changed during sparse replacement"))
++	}
++	cs, ok := current.Sys().(*syscall.Stat_t)
++	_, beforeChange := hostTimes(a)
++	if !ok {
++		return false, nil
++	}
++	_, afterChange := hostTimes(cs)
++	if beforeChange != afterChange || cs.Nlink != 1 {
++		return false, nil
++	}
++	if err := out.Close(); err != nil {
++		return false, err
++	}
++	if err := os.Rename(out.Name(), path); err != nil {
++		return false, err
++	}
++	return true, errors.Join(syncDir(filepath.Dir(path)), syncDir(tmpDir))
+ }
+ 
+ // UnsealReport is what `zeros3 journal unseal` prints.

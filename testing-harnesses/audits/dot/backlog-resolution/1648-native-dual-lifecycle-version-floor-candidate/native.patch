@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244821,7 +244821,7 @@
+ 	if cur != nil {
+ 		above = cur.manifestUUID
+ 	}
+-	kept, left := 0, 0 // versions with content that stay; what S3 clients still see
++	kept, shownKept, left := 0, 0, 0 // retained content, retained client-visible content, all visible rows
+ 	var top *historyVersionEntry
+ 	for _, e := range slices.Backward(rows) {
+ 		shown, marker := versionShown(e), versionMarker(e)
+@@ -244842,6 +244842,11 @@
+ 			if r.oldDays == 0 || marker && r.sized() || !r.fits(e.size) || !strings.HasPrefix(key, r.prefix) {
+ 				continue
+ 			}
++			// Internal retained content must not consume a client's visible version floor.
++			// The original all-content floor still protects internal history.
++			if shown && !marker && shownKept < r.newer {
++				continue
++			}
+ 			if t := lifecycleMidnight(from, r.oldDays); kept >= r.newer && (by == nil || t.Before(at)) {
+ 				at, by = t, r
+ 			}
+@@ -244855,6 +244860,9 @@
+ 		}
+ 		if !marker {
+ 			kept++
++			if shown {
++				shownKept++
++			}
+ 		}
+ 		if shown {
+ 			left++
