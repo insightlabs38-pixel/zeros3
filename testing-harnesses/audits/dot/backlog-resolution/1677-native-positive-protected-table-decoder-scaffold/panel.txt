@@ -1,0 +1,7 @@
+=== RUN   TestBacklogProtectedPositiveTable1677
+    regression_test.go:281: table1677 domains=3 roots=1722 native_pieces=13 queries=20 eager_helper=4709088 selected_helper=3250912 eager_reconstructed=0 selected_reconstructed=0 eager_ms=90.919 selected_ms=25.650
+    regression_test.go:281: table1677 domains=2 roots=1722 native_pieces=13 queries=20 eager_helper=5813696 selected_helper=3924032 eager_reconstructed=77 selected_reconstructed=43 eager_ms=98.976 selected_ms=33.985
+--- PASS: TestBacklogProtectedPositiveTable1677 (1.60s)
+=== RUN   TestBacklogProtectedTableDecoder1677
+--- PASS: TestBacklogProtectedTableDecoder1677 (0.36s)
+PASS
