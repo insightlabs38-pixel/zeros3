@@ -1,0 +1,11 @@
+=== RUN   TestBacklogVersionVerify1611
+=== RUN   TestBacklogVersionVerify1611/put
+    regression_test.go:163: verify1611 checkpoint=false duplicate retained=2 basic/deep correctly invalid
+=== RUN   TestBacklogVersionVerify1611/put-checkpoint
+    regression_test.go:163: verify1611 checkpoint=true duplicate retained=2 basic/deep correctly invalid
+--- PASS: TestBacklogVersionVerify1611 (0.02s)
+    --- PASS: TestBacklogVersionVerify1611/put (0.01s)
+    --- PASS: TestBacklogVersionVerify1611/put-checkpoint (0.01s)
+=== RUN   TestBacklogVersionVerifyControls1611
+--- PASS: TestBacklogVersionVerifyControls1611 (0.00s)
+PASS

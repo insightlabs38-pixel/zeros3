@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56113,6 +56113,9 @@
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
++	// verifyVersionIDs checks retained visible identities during the existing
++	// Verify root walk. It is not necessary for reachability-only passes.
++	verifyVersionIDs bool
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
+@@ -56347,6 +56350,12 @@
+ 		if err = verr; err != nil {
+ 			break
+ 		}
++		if o.verifyVersionIDs {
++			if id := duplicateVisibleVersion(list); id != "" {
++				bucket, key, _ := bytes.Cut(hist.key, []byte{0})
++				addIssue(VerifyIssue{Kind: "invalid", Subject: fmt.Sprintf("history:%s/%s@%s", bucket, key, id), Detail: "duplicate retained visible version ID"})
++			}
++		}
+ 		if obs != nil { // newest retained version first
+ 			list = slices.Clone(list)
+ 			slices.SortStableFunc(list, func(a, b *historyVersionEntry) int { return cmp.Compare(b.seq, a.seq) })
+@@ -58176,7 +58185,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep, verifyVersionIDs: true})
+ 	if err != nil {
+ 		return res, nil, fmt.Errorf("verify: %w", err)
+ 	}
+@@ -156984,7 +156993,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e33732ec8f7ffa67cfab9cfd901f478726cac528c99c304365df14e2f6ee67e"
++const rgProducerSource = "5ccbef1d2f7369dd0eab63db07dfad278fa94d0f8fc0b0637b3297ceb37525e5"
+ 
+ // END rgProducerSource
+ 
+@@ -240548,6 +240557,41 @@
+ // versionShown reports whether a retained row is a version for S3 clients.
+ func versionShown(e *historyVersionEntry) bool { return e.versionID == e.manifestUUID }
+ 
++// duplicateVisibleVersion checks only retained rows of one key. A current
++// root may also be retained after a valid interrupted split operation;
++// invisible rows can share a manifest, and neither case is a duplicate here.
++func duplicateVisibleVersion(rows []*historyVersionEntry) string {
++	if len(rows) <= 16 {
++		for i, e := range rows {
++			if !versionShown(e) {
++				continue
++			}
++			for _, prior := range rows[:i] {
++				if versionShown(prior) && prior.versionID == e.versionID {
++					return e.versionID
++				}
++			}
++		}
++		return ""
++	}
++	// Large histories use exact membership, without quadratic comparisons.
++	// Allocate only when a visible row is encountered.
++	var seen map[string]struct{}
++	for _, e := range rows {
++		if !versionShown(e) {
++			continue
++		}
++		if seen == nil {
++			seen = make(map[string]struct{})
++		}
++		if _, found := seen[e.versionID]; found {
++			return e.versionID
++		}
++		seen[e.versionID] = struct{}{}
++	}
++	return ""
++}
++
+ func versionMarker(e *historyVersionEntry) bool {
+ 	return e.size == 0 && e.contentType == versionMarkerType && versionShown(e)
+ }
