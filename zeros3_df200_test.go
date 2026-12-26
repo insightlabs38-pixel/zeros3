@@ -41,8 +41,14 @@ func df200Tiers(t *testing.T, s *Store, current, history func(id string) tier) m
 				need, err := s.poolNeeds(&PoolPart{Kind: kind, ID: id, Generation: g}, nil)
 				mustOK(t, err)
 				for _, c := range need {
-					if have, ok := out[c.sha]; !ok || want < have {
-						out[c.sha] = want
+					w := want
+					if b, err := s.casRead(c.sha); err != nil {
+						t.Fatal(err)
+					} else if len(b) > 4 && slices.Contains([]string{"ZVN2", "ZVR2", "ZFN1"}, string(b[:4])) {
+						w = tierHot // a map node; no rule here names the current roots of all volumes
+					}
+					if have, ok := out[c.sha]; !ok || w < have {
+						out[c.sha] = w
 					}
 				}
 			}
@@ -514,6 +520,13 @@ func TestDF200OldGenerationsLeave(t *testing.T) {
 	s, err = openStoreWith(dir, true, true, true)
 	mustOK(t, err)
 	defer func() { s.Close() }()
+	placeClassVerify = true
+	placeClassMismatch.Store(0)
+	t.Cleanup(func() {
+		if placeClassVerify = false; placeClassMismatch.Load() != 0 {
+			t.Errorf("%d incremental pack classes differ from fresh ones", placeClassMismatch.Load())
+		}
+	})
 	opt := defaultMaintOptions()
 	opt.Placement, opt.Wait = true, time.Minute
 	rng := rand.New(rand.NewPCG(200, 3))
@@ -574,11 +587,25 @@ func TestDF200OldGenerationsLeave(t *testing.T) {
 	mustOK(t, err)
 	gens = gens[len(gens)-4:]
 	n := net.gets.Load()
+	net.bad.Store(true) // marks, verify and listings of old generations need nothing from the remote
+	if res, err := s.Verify(false); err != nil || !res.OK() {
+		t.Fatalf("verify without the remote: %v %+v", err, res.Issues)
+	}
+	for _, g := range gens {
+		r, err := s.FileTreeOpenReader(w.id, g)
+		mustOK(t, err)
+		names := 0
+		mustOK(t, r.Walk("", func(FileTreeInfo) error { names++; return nil }))
+		if mustOK(t, r.Close()); names != 3 {
+			t.Fatalf("generation %d lists %d names", g, names)
+		}
+	}
+	net.bad.Store(false)
 	if sum, _, err := s.VolumeDigest(v.Volume, 0); err != nil || sum != sha256.Sum256(img) || !bytes.Equal(file(0), files[3]) {
 		t.Fatalf("the newest generations: %v", err)
 	}
 	if got := net.gets.Load() - n; got != 0 {
-		t.Fatalf("the newest generations took %d GETs", got)
+		t.Fatalf("maps and the newest generations took %d GETs", got)
 	}
 	for g := range 3 {
 		if sum, _, err := s.VolumeDigest(v.Volume, uint64(g+1)); err != nil || sum != sha256.Sum256(images[g]) || !bytes.Equal(file(gens[g]), files[g]) {

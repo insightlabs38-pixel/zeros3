@@ -15,3 +15,6 @@ Expected, new against the pin:
 4. Bytes fetched by whole reads at most 1.1. Twenty random files or blocks: within A/A.
 5. B: local bytes at the end at most 0.75; the newest generations read with at most 2 GETs; device writes of maintenance at most 1.3; its CPU at most 1.4.
 6. C: within 5%, or within A/A.
+
+Changed after this was written and before any held-out result was looked at: map nodes stay near and only the content of old generations moves away (a mark, `verify` and
+listings must not need the remote); a jump in a map shrinks the plan window. Runs of the new engine that had begun were stopped and discarded.

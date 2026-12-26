@@ -195661,7 +195661,8 @@ func (a *mapAhead) touch(ref volRef) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	switch {
-	case i < a.from || i > a.next: // elsewhere: a read of its own, or the first of another run
+	case i < a.from || i > a.next: // elsewhere. Keys in another order than names (many edits) must not cost a window each
+		a.win = max(a.win/4, min(mapAheadFirst, a.p.bulk()))
 		a.plan(i)
 	case i >= a.mid && a.next < len(a.ws):
 		a.win = min(4*a.win, a.p.bulk())
@@ -197541,7 +197542,20 @@ func (r *volRootRefs) tierRoot() (rootScope, string) {
 	return scopeCurrent, id
 }
 
-// volRootTier is the tier the graph's policy requests for a typed root.
+// split separates what belongs to the map, a patch's base, from the content that the node maps.
+func (p *volParsed) split() (base, content []chunkSum) {
+	if p.patch {
+		return p.blocks[:1], p.blocks[1:]
+	}
+	return nil, p.blocks
+}
+
+// volMapTier is the tier of map nodes (DF200). A mark, a listing and the plan of every read need the nodes of old generations
+// too, and must not wait for a remote or fail with it, as for manifests: maps stay where the policy has current ones,
+// whatever the generation, and only the content they map moves away with age.
+func (g *liveGraph) volMapTier() tier { return g.rootTier(scopeCurrent, volTierBucket, "") }
+
+// volRootTier is the tier the graph's policy requests for the content of a typed root.
 func (g *liveGraph) volRootTier(r *volRootRefs) tier {
 	if g.tiers == nil {
 		return tierCold
@@ -197566,6 +197580,7 @@ func (c *volCapture) eachBlock(fn func(id string, bs []chunkSum)) {
 type volParsed struct {
 	nodes  []volRef
 	blocks []chunkSum
+	patch  bool           // blocks[0] is a patch's base
 	mans   []snapManifest // a catalog's leaf: the manifests it names
 }
 
@@ -197600,7 +197615,7 @@ func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, e
 			return p, err
 		}
 		if n.base.n > 0 {
-			p.blocks = append(p.blocks, chunkSum{n.base.sum, int64(n.base.n)})
+			p.blocks, p.patch = append(p.blocks, chunkSum{n.base.sum, int64(n.base.n)}), true
 			var base *volNode
 			if b, err = s.volLoad(n.base, h); err == nil {
 				if base, err = parseVolNode(b, geo, n.level); err == nil {
@@ -197817,10 +197832,11 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		}
 	}
 	var g *liveGraph
+	near := tierCold
 	walk := &volWalker{who: o.obs != nil}
 	if o.graph != nil {
 		g = o.graph.g
-		walk.tier = g.volRootTier
+		walk.tier, near = g.volRootTier, g.volMapTier()
 		g.vroots, g.vnodes = make(map[string]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
 		for _, r := range c.roots {
 			g.vroots[r.key] = r
@@ -197846,7 +197862,11 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 	var refs []chunkRef
 	s.volWalk(walk, c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
-		count(n.ref.sum, int64(n.ref.n), n.hw.at())
+		base, content := p.split()
+		count(n.ref.sum, int64(n.ref.n), near)
+		for _, c := range base {
+			count(c.sum, c.n, near)
+		}
 		if n.geo == snapGeo { // read to answer for any object, like the nodes of chunk lists: they stay near
 			if res.listNodes == nil {
 				res.listNodes = newDigestTable(1024)
@@ -197866,7 +197886,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			}
 			res.addIssue(kind, n.geo.kind()+":"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
 		}
-		for _, c := range p.blocks {
+		for _, c := range content {
 			count(c.sum, c.n, n.hw.at())
 		}
 		if g != nil {
@@ -197875,10 +197895,17 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		o.owners.typedNode(tbl, n.ref.sum, &p)
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
-			for _, c := range p.blocks {
+			for _, c := range base {
 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
 			}
-			walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, refs) })
+			o.obs(scopeCurrent, volTierBucket, "", refs)
+			refs = refs[:0]
+			for _, c := range content {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(c.sum[:]), Length: c.n})
+			}
+			if len(refs) > 0 {
+				walk.each(n, func(scope rootScope, id string) { o.obs(scope, volTierBucket, id, refs) })
+			}
 		}
 	})
 	for _, b := range c.blocks {
@@ -197901,7 +197928,7 @@ type volCount struct {
 	refs uint32
 	ref  volRef
 	geo  volGeo
-	hw   tierHW // DF200: the hot and warm shares of refs; the node and what it names are counted at hw.at()
+	hw   tierHW // DF200: the hot and warm shares of refs; the content that the node maps is counted at hw.at()
 }
 
 func (r volRootRefs) same(o volRootRefs) bool { return r.geo == o.geo && slices.Equal(r.refs, o.refs) }
@@ -197918,15 +197945,16 @@ type graphVolDelta struct {
 // only when its count reaches or leaves zero: its bytes are named by its digest, so what it added when it became
 // live is exactly what it takes away. add counts chunks as the namespace part of the mark does.
 //
-// DF200: a reference has the tier of the root or node that makes it, and a node the hottest tier of its references. A commit
-// makes the generation before it history, so the nodes only that one reaches change their tier: they are read, and what
-// they name moves with them.
+// DF200: a reference has the tier of the root or node that makes it, and what a node maps the hottest tier of the node's
+// references. A commit makes the generation before it history, so the nodes only that one reaches change: they are read,
+// and what they map moves. The nodes themselves have one tier (volMapTier).
 //
 // man counts the manifests that the leaves of catalogs name, if the graph counts them so.
 func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte, n, sign int64, t tier) bool, man func(m snapManifest, sign int64)) (*graphVolDelta, string) {
 	if len(c.issues) > 0 {
 		return nil, "volume root"
 	}
+	near := g.volMapTier()
 	d := &graphVolDelta{roots: make(map[string]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
 	type change struct {
 		ref volRef
@@ -198006,8 +198034,12 @@ func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte,
 				}
 				t := c.hw.at()
 				root(ps[i].nodes, e.geo, sign, t)
-				ok := add(e.ref.sum, int64(e.ref.n), sign, t)
-				for _, c := range ps[i].blocks {
+				base, content := ps[i].split()
+				ok := add(e.ref.sum, int64(e.ref.n), sign, near)
+				for _, c := range base {
+					ok = ok && add(c.sum, c.n, sign, near)
+				}
+				for _, c := range content {
 					ok = ok && add(c.sum, c.n, sign, t)
 				}
 				return ok
