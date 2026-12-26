@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRemoteFeedEmpty1640
+    regression_test.go:114: feed1640 actual tree inline=4096 stock=true first_planning_calls=4098 elapsed_ns=6833350
+    regression_test.go:114: feed1640 actual tree inline=4096 stock=false first_planning_calls=256 elapsed_ns=341686
+    regression_test.go:114: feed1640 actual tree inline=4096 stock=false first_planning_calls=256 elapsed_ns=289037
+    regression_test.go:114: feed1640 actual tree inline=4096 stock=true first_planning_calls=4098 elapsed_ns=7885770
+--- PASS: TestBacklogRemoteFeedEmpty1640 (0.23s)
+=== RUN   TestBacklogRemoteFeedEmptyProgress1640
+--- PASS: TestBacklogRemoteFeedEmptyProgress1640 (0.00s)
+PASS
