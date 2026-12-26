@@ -1,0 +1,183 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func TestBacklogOCIRange1607(t *testing.T) {
+	s, e := openStoreWith(t.TempDir(), true, true, true)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	cred := Credentials{AccessKeyID: "LOCAL1607", SecretAccessKey: "OwnedRangeReferenceOnly"}
+	peer := httptest.NewServer(NewServer(s, cred, "us-east-1"))
+	defer peer.Close()
+	root, e := s.FileTreeCreate()
+	if e != nil {
+		t.Fatal(e)
+	}
+	c, e := newOCIClient(ociConfig{Peer: syncClientConfig{Endpoint: peer.URL, Bucket: "b", Key: "k", Creds: cred, Region: "us-east-1"}, Tree: root.Tree, Dir: t.TempDir(), RawReleases: 0, Log: io.Discard})
+	if e != nil {
+		t.Fatal(e)
+	}
+	reg, e := newOCIServer(c, false)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer reg.Close()
+	server := httptest.NewServer(reg)
+	defer server.Close()
+	query := func(method, path string, b []byte, headers ...string) (int, http.Header, []byte) {
+		t.Helper()
+		if !strings.HasPrefix(path, "http") {
+			path = server.URL + path
+		}
+		q, e := http.NewRequest(method, path, bytes.NewReader(b))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for i := 0; i < len(headers); i += 2 {
+			q.Header.Set(headers[i], headers[i+1])
+		}
+		r, e := http.DefaultClient.Do(q)
+		if e != nil {
+			t.Fatal(method, path, e)
+		}
+		defer r.Body.Close()
+		data, e := io.ReadAll(r.Body)
+		if e != nil {
+			t.Fatal("complete response", method, path, e)
+		}
+		return r.StatusCode, r.Header, data
+	}
+	put := func(b []byte) {
+		code, _, data := query("POST", "/v2/app/blobs/uploads/?digest="+url.QueryEscape(ociDigest(sha256.Sum256(b))), b)
+		if code != 201 {
+			t.Fatal("actual upload", code, string(data))
+		}
+	}
+	raw, e := os.ReadFile(filepath.Join(os.Getenv("ZEROS3_1596_FIXTURES"), "0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.zst"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	put(raw)
+	put(nil)
+	// 1608 independently proved this genuine decoded Alpine tar's standard
+	// gzip representation passes native recipe admission (4.43% recipe).
+	plain, e := os.ReadFile(filepath.Join(os.Getenv("ZEROS3_1596_FIXTURES"), "0e427c87cfcbd2628f9779860e52122099c00eeb3d7ceb57e50533615584e4ff.tar"))
+	if e != nil || fmt.Sprintf("%x", sha256.Sum256(plain)) != "9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4" {
+		t.Fatal("pinned public DiffID", e)
+	}
+	var gz bytes.Buffer
+	w := gzip.NewWriter(&gz)
+	if _, e = w.Write(plain); e != nil {
+		t.Fatal(e)
+	}
+	if e = w.Close(); e != nil {
+		t.Fatal(e)
+	}
+	wire := gz.Bytes()
+	put(wire)
+	config, _ := json.Marshal(map[string]any{"architecture": "amd64", "os": "linux", "rootfs": map[string]any{"type": "layers", "diff_ids": []string{ociDigest(sha256.Sum256(plain)), "sha256:9efc800a28724ad1ee1f3ee2516af1b103633e855a1aec99a8680015d02113b4", ociDigest(sha256.Sum256(nil))}}})
+	put(config)
+	manifest, _ := json.Marshal(map[string]any{"schemaVersion": 2, "mediaType": ociImageType, "config": map[string]any{"mediaType": "application/vnd.oci.image.config.v1+json", "digest": ociDigest(sha256.Sum256(config)), "size": len(config)}, "layers": []map[string]any{{"mediaType": "application/vnd.oci.image.layer.v1.tar+gzip", "digest": ociDigest(sha256.Sum256(wire)), "size": len(wire)}, {"mediaType": "application/vnd.oci.image.layer.v1.tar+zstd", "digest": ociDigest(sha256.Sum256(raw)), "size": len(raw)}, {"mediaType": "application/vnd.oci.image.layer.v1.tar", "digest": ociDigest(sha256.Sum256(nil)), "size": 0}}})
+	if code, _, data := query("PUT", "/v2/app/manifests/v1", manifest, "Content-Type", ociImageType); code != 201 {
+		t.Fatal("actual manifest", code, string(data))
+	}
+	if settled, err := c.settleAll(t.Context(), t.TempDir()); err != nil {
+		t.Fatal(err)
+	} else {
+		t.Logf("oci1607 native settled=%d raw gzip=%d", settled, len(wire))
+	}
+	b, e := c.blob(t.Context(), 0, sha256.Sum256(wire), false)
+	if e != nil || b.replay == nil || b.file != nil {
+		if b != nil {
+			t.Logf("oci1607 actual source admission raw=%v replay=%v size=%d", b.file != nil, b.replay != nil, b.size)
+			b.close()
+		}
+		t.Fatal("actual old-blob native replay", e)
+	}
+	b.close()
+	for _, fx := range []struct {
+		name string
+		data []byte
+	}{{"raw-public", raw}, {"native-replay", wire}, {"empty", nil}} {
+		path := "/v2/app/blobs/" + ociDigest(sha256.Sum256(fx.data))
+		n := int64(len(fx.data))
+		// Explicit range oracle independent of the parser under test.
+		// Empty/out-of-range starts are 416 before an end-token check in
+		// the incumbent S3 path, which the shared policy retains.
+		type arm struct {
+			h      string
+			status int
+			lo, hi int64
+		}
+		closed := func(h string, lo, hi int64) arm {
+			if lo >= n {
+				return arm{h: h, status: 416}
+			}
+			return arm{h: h, status: 206, lo: lo, hi: min(hi, n)}
+		}
+		arms := []arm{
+			{h: "", status: 200},
+			closed("bytes=0-0", 0, 1),
+			closed("bytes=3-9", 3, 10),
+			closed("bytes=0-9223372036854775807", 0, n),
+			closed("bytes=1-9223372036854775807", 1, n),
+			closed("bytes=-9223372036854775807", 0, n),
+			{h: "bytes=-0", status: 416},
+			{h: "bytes=--9223372036854775808", status: 200},
+			{h: "bytes=oops-", status: 200},
+			{h: "bytes=0-1,3-4", status: 200},
+			{h: "foo=0-1", status: 200},
+			{h: fmt.Sprintf("bytes=%d-", n), status: 416},
+			closed("bytes=1-", 1, n),
+		}
+		if n <= 4 {
+			arms = append(arms, arm{h: "bytes=4-2", status: 416})
+		} else {
+			arms = append(arms, arm{h: "bytes=4-2", status: 200})
+		}
+		for _, a := range arms {
+			rang, expected := a.h, a.status
+			code, h, data := query("GET", path, nil, "Range", rang)
+			want := fx.data
+			contentRange := ""
+			if expected == 416 {
+				contentRange = fmt.Sprintf("bytes */%d", n)
+			}
+			if expected == 206 {
+				want = fx.data[a.lo:a.hi]
+				contentRange = fmt.Sprintf("bytes %d-%d/%d", a.lo, a.hi-1, n)
+			}
+			if code != expected || h.Get("Content-Range") != contentRange {
+				t.Fatal("exact HTTP range", fx.name, rang, code, expected, h.Get("Content-Range"), contentRange)
+			}
+			if expected != 416 && (!bytes.Equal(want, data) || h.Get("Content-Length") != strconv.Itoa(len(want))) {
+				t.Fatal("exact ranged bytes and length", fx.name, rang, len(data), len(want), h.Get("Content-Length"))
+			}
+		}
+		code, h, data := query("HEAD", path, nil, "Range", "bytes=0-0")
+		if code != 200 || len(data) != 0 || h.Get("Content-Length") != strconv.Itoa(len(fx.data)) {
+			t.Fatal("existing HEAD semantics", fx.name, code, h)
+		}
+		t.Logf("oci1607 actual %s range matrix exact bytes=%d", fx.name, n)
+	}
+	if v, e := s.Verify(true); e != nil || !v.OK() {
+		t.Fatal("native deep", e, v.Issues)
+	}
+}
