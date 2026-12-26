@@ -1,0 +1,3 @@
+# Object scope notification scale holdout
+
+Exact accepted1726 final engine7221d4ab65b95ef53450918bcb5579c915950891. Three actual local write-pair trials with 10,000 unrelated active directory slots and zero-slot controls, plus one matching subscription. All 512 writes per trial acknowledged, unrelated slots untouched, matching signal, closing 10,000 handles left zero slots and native deep passed. Registration8.36–9.07ms, ~4.794MB total allocation (~479B/active subscription including handle/key/channel). Write elapsed10.70–12.02ms active versus12.75–13.60ms no unrelated slots; no measurable slowdown in this small single-host panel, not a causal speedup claim. Ordinary exact final holdout, no extra accepted slot.

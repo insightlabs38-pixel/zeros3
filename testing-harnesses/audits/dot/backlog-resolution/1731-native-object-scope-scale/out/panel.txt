@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeObjectScopeScale1731
+    regression_test.go:65: scope1731 trial=0 active=0 register_ns=260 register_alloc=0 writes=512 write_ns=13600036 write_alloc=6447528
+    regression_test.go:65: scope1731 trial=0 active=10000 register_ns=8868685 register_alloc=4793928 writes=512 write_ns=12019264 write_alloc=5322040
+    regression_test.go:65: scope1731 trial=1 active=10000 register_ns=9070340 register_alloc=4794416 writes=512 write_ns=11171599 write_alloc=5585400
+    regression_test.go:65: scope1731 trial=1 active=0 register_ns=150 register_alloc=0 writes=512 write_ns=12752021 write_alloc=5466064
+    regression_test.go:65: scope1731 trial=2 active=0 register_ns=160 register_alloc=0 writes=512 write_ns=13574132 write_alloc=6655944
+    regression_test.go:65: scope1731 trial=2 active=10000 register_ns=8355505 register_alloc=4794592 writes=512 write_ns=10704357 write_alloc=5414032
+--- PASS: TestBacklogNativeObjectScopeScale1731 (0.12s)
+PASS
