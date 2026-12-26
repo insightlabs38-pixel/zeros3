@@ -1,0 +1,30 @@
+=== RUN   TestRolloverChild1917
+--- PASS: TestRolloverChild1917 (0.00s)
+=== RUN   TestProofRollover1917
+    reference_test.go:130: mode=compact actualProcessCut=0 openedGeneration=2 exactRows=321 newEvents=1 retainedFileBytes=139902
+    reference_test.go:130: mode=compact actualProcessCut=1 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68200
+    reference_test.go:130: mode=compact actualProcessCut=2 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=139850
+    reference_test.go:130: mode=compact actualProcessCut=3 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=139850
+    reference_test.go:130: mode=compact actualProcessCut=4 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=139902
+    reference_test.go:130: mode=compact actualProcessCut=5 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=139902
+    reference_test.go:130: mode=compact actualProcessCut=6 openedGeneration=2 exactRows=321 newEvents=1 retainedFileBytes=139902
+    reference_test.go:130: mode=compact actualProcessCut=7 openedGeneration=2 exactRows=321 newEvents=1 retainedFileBytes=139902
+    reference_test.go:130: mode=retain actualProcessCut=0 openedGeneration=2 exactRows=214 newEvents=1 retainedFileBytes=116001
+    reference_test.go:130: mode=retain actualProcessCut=1 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68200
+    reference_test.go:130: mode=retain actualProcessCut=2 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=115949
+    reference_test.go:130: mode=retain actualProcessCut=3 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=115949
+    reference_test.go:130: mode=retain actualProcessCut=4 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=116001
+    reference_test.go:130: mode=retain actualProcessCut=5 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=116001
+    reference_test.go:130: mode=retain actualProcessCut=6 openedGeneration=2 exactRows=214 newEvents=1 retainedFileBytes=116001
+    reference_test.go:130: mode=retain actualProcessCut=7 openedGeneration=2 exactRows=214 newEvents=1 retainedFileBytes=116001
+    reference_test.go:130: mode=reset actualProcessCut=0 openedGeneration=2 exactRows=1 newEvents=1 retainedFileBytes=68381
+    reference_test.go:130: mode=reset actualProcessCut=1 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68200
+    reference_test.go:130: mode=reset actualProcessCut=2 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68329
+    reference_test.go:130: mode=reset actualProcessCut=3 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68329
+    reference_test.go:130: mode=reset actualProcessCut=4 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68381
+    reference_test.go:130: mode=reset actualProcessCut=5 openedGeneration=1 exactRows=321 newEvents=65 retainedFileBytes=68381
+    reference_test.go:130: mode=reset actualProcessCut=6 openedGeneration=2 exactRows=1 newEvents=1 retainedFileBytes=68381
+    reference_test.go:130: mode=reset actualProcessCut=7 openedGeneration=2 exactRows=1 newEvents=1 retainedFileBytes=68381
+--- PASS: TestProofRollover1917 (0.34s)
+PASS
+ok  	command-line-arguments	0.342s

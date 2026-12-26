@@ -1,0 +1,14 @@
+=== RUN   TestProofAppendExt41918
+    reference_test.go:159: initialRows=256 arm=native-stock operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=5076068 allocatedSnapshotsBytes=5214208 localWall=23.107963ms finalRows=299
+    reference_test.go:159: initialRows=256 arm=grouped-reference operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=5076068 allocatedSnapshotsBytes=5214208 localWall=38.035114ms finalRows=299
+    reference_test.go:151: lastFrameCutCases=221
+    reference_test.go:159: initialRows=256 arm=append-reference operations=64 originalCheckpointBytes=74144 incrementalWrittenBytes=14156 allocatedSnapshotsBytes=16384 localWall=454.026µs finalRows=299
+    reference_test.go:159: initialRows=2048 arm=native-stock operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=38710160 allocatedSnapshotsBytes=38830080 localWall=253.869385ms finalRows=2091
+    reference_test.go:159: initialRows=2048 arm=grouped-reference operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=38710160 allocatedSnapshotsBytes=38830080 localWall=229.635361ms finalRows=2091
+    reference_test.go:159: initialRows=2048 arm=append-reference operations=64 originalCheckpointBytes=599590 incrementalWrittenBytes=14362 allocatedSnapshotsBytes=16384 localWall=2.549049ms finalRows=2091
+    reference_test.go:159: initialRows=8192 arm=native-stock operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=154708880 allocatedSnapshotsBytes=154853376 localWall=1.731002846s finalRows=8235
+    reference_test.go:159: initialRows=8192 arm=grouped-reference operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=154708880 allocatedSnapshotsBytes=154853376 localWall=720.144114ms finalRows=8235
+    reference_test.go:159: initialRows=8192 arm=append-reference operations=64 originalCheckpointBytes=2412070 incrementalWrittenBytes=14362 allocatedSnapshotsBytes=16384 localWall=12.830081ms finalRows=8235
+--- PASS: TestProofAppendExt41918 (3.37s)
+PASS
+ok  	command-line-arguments	3.374s
