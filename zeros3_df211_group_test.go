@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -55,6 +58,22 @@ func TestDF211GroupMerge(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	df211Same(t, "the workspace", df211State(t, home, w.Series, 0), want)
+	// A raw disk beside the application follows it through what the workspace brought: the generations are of one volume, the blocks of its fork.
+	disk := filepath.Join(t.TempDir(), "disk")
+	m := df211Members(t, home, a.series)["disk"]
+	checkout := func(id string, gen uint64) DiskCheckoutResult {
+		t.Helper()
+		src := &volStoreSource{s: home}
+		defer src.close()
+		return must2(checkoutDisk(context.Background(), DiskCheckout{Volume: id, Gen: gen, Out: disk, Source: src}))
+	}
+	checkout(m.ID, must2(home.CaptureAt(a.series, 1, false)).Members[2].Generation)
+	if d := checkout(w.Members[2].ID, 0); d.How != "changes" || d.Fetched > 1<<20 || string(must2(os.ReadFile(disk))) != want["disk"] {
+		t.Fatalf("%+v", d)
+	}
+	if d := checkout(m.ID, m.Generation); d.Written != 0 || string(must2(os.ReadFile(disk))) != want["disk"] {
+		t.Fatalf("%+v", d)
+	}
 	a.edit(home, w.Series, "conf", "f03", []byte("w"))
 	a.edit(home, a.series, "conf", "f03", []byte("a"))
 	r = must2(df211Apply(home, a.series, w.Series))
