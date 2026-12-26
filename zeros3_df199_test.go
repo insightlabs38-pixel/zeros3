@@ -343,7 +343,7 @@ func TestDF199Directories(t *testing.T) {
 		src  ComposeSource
 		code string
 	}{
-		{ComposeInto{Path: "old"}, from, "PathExists"},
+		{ComposeInto{Path: "old"}, from, "DirectoryNotEmpty"},
 		{ComposeInto{Path: "old/sub"}, ComposeSource{Bucket: "b", Key: "q/x"}, "InvalidArgument"},
 		{ComposeInto{Path: "old/hard", Create: true}, ComposeSource{Bucket: "b", Key: "q/x"}, "PathExists"},
 		{ComposeInto{Path: "old/hard"}, from, "PathExists"},

@@ -1133,7 +1133,7 @@ From version 3 on, `into` takes the place of `bucket` and `key`, and the result 
 - **Tree.** The path's parent must exist. A file that is there gets the new content and keeps its other names; `"create": true` refuses it (409 `PathExists`). One whole source gives the file its attributes: a
   tree file all of them, an object the date of its version. `mode` (octal) and `mtime` (RFC 3339) go first.
 - **Directories.** One source alone, without ranges, may stand for all below it: `{"bucket": B, "prefix": "p/"}` (at one instant), `{"snapshot": ID, "prefix": "p/"}`, or a tree and the `path` of a directory. Keys
-  become paths as in `snapshot export`, or the request is refused with `KeysAreNotFiles`. It goes to a new path or an empty directory; `"replace": true` removes first what is there.
+  become paths as in `snapshot export`, or the request is refused with `KeysAreNotFiles`. It goes to a new path or an empty directory (409 `DirectoryNotEmpty`); `"replace": true` removes first what is there. A tree's directory comes with links, special files, attributes and extended attributes.
 - **Volume.** The bytes go to `offset` on; a volume is not grown for them (416 `InvalidRange`). `"new"` makes one of just these bytes, with blocks of 4096.
 - **By reference.** Chunks of which a range covers at least 16 KiB (tree) or whole blocks (volume) are named by the new generation, not read or stored: `reused_bytes`. The rest is read, verified and stored if it is
   new: `copied_bytes`. The new root depends on no source, only on chunks, which it keeps.

@@ -878,6 +878,10 @@ pins every one before it changes anything. A batch without a condition is applie
 kept between requests. To sync a directory, the client reads the head's map, keeps its nodes in a file for the next time, and runs the
 same comparison on that copy as an offline sync runs on the store; what it does to the copy is the batch.
 
+**Composition** (section 16zu, DF199) makes files, directories and parts of volumes out of what other roots hold. Its sources are resolved once and held
+like those of a composed object. Where an object ingests the bytes, a tree or volume takes rows that name the same chunks, as a clone, `copy_file_range` or an imported object
+does, so roots share content without knowing of each other. Pieces too short to be worth a whole chunk, and content without chunks of its own, are copied.
+
 **Mounts** (section 16zb, DF161) answer the kernel's FUSE protocol from a
 generation, from a tree's writer or from a snapshot view. They store nothing of
 their own. The kernel's node numbers are the tree's inode numbers, so there is
