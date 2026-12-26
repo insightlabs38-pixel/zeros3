@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -279270,9 +279270,11 @@
+ 			if c.Off == 0 || uint64(c.Off) > uint64(pos) {
+ 				return fmt.Errorf("%w: command %d offset %d at %d", repSNErrMismatch, i, c.Off, pos)
+ 			}
+-			for k := pos; k < end; k++ {
+-				if child[k] != child[k-int(c.Off)] {
+-					return fmt.Errorf("%w: command %d copy differs from the child at %d", repSNErrMismatch, i, k)
++			if !bytes.Equal(child[pos:end], child[pos-int(c.Off):end-int(c.Off)]) {
++				for k := pos; k < end; k++ {
++					if child[k] != child[k-int(c.Off)] {
++						return fmt.Errorf("%w: command %d copy differs from the child at %d", repSNErrMismatch, i, k)
++					}
+ 				}
+ 			}
+ 			var h []byte
