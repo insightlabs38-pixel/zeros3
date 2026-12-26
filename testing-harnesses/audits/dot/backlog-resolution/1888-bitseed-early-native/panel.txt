@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeBitSeedEarly1888
+=== RUN   TestBacklogNativeBitSeedEarly1888/real-gzip
+    regression_test.go:75: case=real-gzip source_sha=e3de77cfa6367083c776a26647fc9f633b538c06c3baa73d931a252ac8f72b49 target_sha=879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4 slots=8930186 hint=8930186
+    regression_test.go:141: mode=0 trial=0 unique=8906384 index_wall=2608497765 index_cpu=2651392000 index_alloc=302645440 frame_wall=1657297224 frame_cpu=1695393000 frame_alloc=19178792 copied=617997
+    regression_test.go:141: mode=1 trial=0 unique=8906384 index_wall=2625740397 index_cpu=2672022000 index_alloc=302645296 frame_wall=2082585946 frame_cpu=2118333000 frame_alloc=19178792 copied=617997
+    regression_test.go:141: mode=1 trial=1 unique=8906384 index_wall=2964039535 index_cpu=3004887000 index_alloc=302645296 frame_wall=1761547677 frame_cpu=1801787000 frame_alloc=19178792 copied=617997
+    regression_test.go:141: mode=0 trial=1 unique=8906384 index_wall=3069605730 index_cpu=3116003000 index_alloc=302645296 frame_wall=2098837908 frame_cpu=2178614000 frame_alloc=19178792 copied=617997
+    regression_test.go:141: mode=0 trial=2 unique=8906384 index_wall=3725452109 index_cpu=3761831000 index_alloc=302645296 frame_wall=1056199241 frame_cpu=1065758000 frame_alloc=19178792 copied=617997
+    regression_test.go:141: mode=1 trial=2 unique=8906384 index_wall=2263350800 index_cpu=2274305000 index_alloc=302645312 frame_wall=1342583916 frame_cpu=1357517000 frame_alloc=19178808 copied=617997
+=== RUN   TestBacklogNativeBitSeedEarly1888/source-stored-zip
+    regression_test.go:75: case=source-stored-zip source_sha=4f4bd53abedddb13ec9364661d4e80524ddd912220f9239e956caf8125696049 target_sha=d934888a3e3bf0c19edd9eec25624dbd0f0c0cb0c3e91a697b8aecb1dace6aa3 slots=4201516 hint=4201516
+    regression_test.go:141: mode=0 trial=0 unique=2390154 index_wall=804588019 index_cpu=816249000 index_alloc=151322784 frame_wall=2894191 frame_cpu=3400000 frame_alloc=2120512 copied=2099708
+    regression_test.go:141: mode=1 trial=0 unique=2390154 index_wall=856704216 index_cpu=876230000 index_alloc=151322672 frame_wall=2154845 frame_cpu=2146000 frame_alloc=2120512 copied=2099708
+    regression_test.go:141: mode=1 trial=1 unique=2390154 index_wall=848193640 index_cpu=861369000 index_alloc=151322784 frame_wall=1825167 frame_cpu=1925000 frame_alloc=2120512 copied=2099708
+    regression_test.go:141: mode=0 trial=1 unique=2390154 index_wall=1138697442 index_cpu=1154566000 index_alloc=151322672 frame_wall=1839889 frame_cpu=1887000 frame_alloc=2120512 copied=2099708
+    regression_test.go:141: mode=0 trial=2 unique=2390154 index_wall=748876767 index_cpu=759711000 index_alloc=151322672 frame_wall=1866910 frame_cpu=1856000 frame_alloc=2120512 copied=2099708
+    regression_test.go:141: mode=1 trial=2 unique=2390154 index_wall=766897265 index_cpu=777022000 index_alloc=151322672 frame_wall=2370931 frame_cpu=2399000 frame_alloc=2120512 copied=2099708
+=== RUN   TestBacklogNativeBitSeedEarly1888/repeated-stored-zip
+    regression_test.go:75: case=repeated-stored-zip source_sha=eb415008db61908fbd0f455a8b3f6fb06acf3e65471e0e184827cf4efb2808a2 target_sha=e2f093fcceb9bf58ef2246917362c9c56199c081fcdef4018c7938882f64b074 slots=4201516 hint=263442
+    regression_test.go:141: mode=0 trial=0 unique=212921 index_wall=1482033585 index_cpu=1499093000 index_alloc=151322672 frame_wall=3904167 frame_cpu=3904000 frame_alloc=2166624 copied=2090914
+    regression_test.go:141: mode=1 trial=0 unique=212921 index_wall=626944790 index_cpu=630184000 index_alloc=9458480 frame_wall=2422539 frame_cpu=2438000 frame_alloc=2166624 copied=2090914
+    regression_test.go:141: mode=1 trial=1 unique=212921 index_wall=607943441 index_cpu=631604000 index_alloc=9458480 frame_wall=2778768 frame_cpu=2799000 frame_alloc=2166624 copied=2090914
+    regression_test.go:141: mode=0 trial=1 unique=212921 index_wall=1817288944 index_cpu=1834445000 index_alloc=151322672 frame_wall=5158822 frame_cpu=5192000 frame_alloc=2166624 copied=2090914
+    regression_test.go:141: mode=0 trial=2 unique=212921 index_wall=1251827502 index_cpu=1260751000 index_alloc=151322672 frame_wall=2673568 frame_cpu=2780000 frame_alloc=2166624 copied=2090914
+    regression_test.go:141: mode=1 trial=2 unique=212921 index_wall=801671744 index_cpu=818302000 index_alloc=9458480 frame_wall=2434397 frame_cpu=2592000 frame_alloc=2166624 copied=2090914
+=== RUN   TestBacklogNativeBitSeedEarly1888/mixed-real-repeated-tail
+    regression_test.go:75: case=mixed-real-repeated-tail source_sha=f73ea60d5286effc2f23231223adf0e23df63a1e144141c4733a5d041e2524d3 target_sha=32220fd98c96e1ad57666c2c5e903290b8d050bb0e62c3b283272a4d8563aeca slots=4194304 hint=4194304
+    regression_test.go:141: mode=0 trial=0 unique=2102177 index_wall=696306245 index_cpu=707991000 index_alloc=151322672 frame_wall=164806970 frame_cpu=165200000 frame_alloc=5304480 copied=1397578
+    regression_test.go:141: mode=1 trial=0 unique=2102177 index_wall=599438275 index_cpu=603951000 index_alloc=151322672 frame_wall=141632702 frame_cpu=142175000 frame_alloc=5304480 copied=1397578
+    regression_test.go:141: mode=1 trial=1 unique=2102177 index_wall=508358070 index_cpu=510663000 index_alloc=151322672 frame_wall=162819534 frame_cpu=163100000 frame_alloc=5304480 copied=1397578
+    regression_test.go:141: mode=0 trial=1 unique=2102177 index_wall=1320572561 index_cpu=1386996000 index_alloc=151322672 frame_wall=178261466 frame_cpu=182357000 frame_alloc=5304480 copied=1397578
+    regression_test.go:141: mode=0 trial=2 unique=2102177 index_wall=1565306725 index_cpu=1662881000 index_alloc=151322672 frame_wall=212200792 frame_cpu=212406000 frame_alloc=5304480 copied=1397578
+    regression_test.go:141: mode=1 trial=2 unique=2102177 index_wall=1534580129 index_cpu=1610993000 index_alloc=151322672 frame_wall=238255425 frame_cpu=240664000 frame_alloc=5304480 copied=1397578
+--- PASS: TestBacklogNativeBitSeedEarly1888 (70.25s)
+    --- PASS: TestBacklogNativeBitSeedEarly1888/real-gzip (43.56s)
+    --- PASS: TestBacklogNativeBitSeedEarly1888/source-stored-zip (8.43s)
+    --- PASS: TestBacklogNativeBitSeedEarly1888/repeated-stored-zip (7.62s)
+    --- PASS: TestBacklogNativeBitSeedEarly1888/mixed-real-repeated-tail (10.59s)
+PASS
