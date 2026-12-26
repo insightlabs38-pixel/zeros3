@@ -1,0 +1,181 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40825,6 +40825,7 @@
+ 		return nil
+ 	}
+ 	s.writingEnded = true
++	s.vols.notices.stop()
+ 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
+ 	s.views.stop()          // their files stay: the next open goes on with them
+ 	s.foldStop.Store(true)
+@@ -197587,6 +197588,7 @@
+ 	published uint64              // counts generations of trees that got their names
+ 	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
+ 	txns      rootTxns            // transactions that publish roots (section 16zx)
++	notices   rootGenerationNotices
+ }
+ 
+ // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+@@ -197771,6 +197773,132 @@
+ 	return r, nil
+ }
+ 
++// rootGenerationNotices has entries only for IDs with active waiters.
++// Register before rechecking the head so a publication cannot be lost.
++type rootGenerationKey struct {
++	k  *rootKind
++	id string
++}
++type rootGenerationSlot struct {
++	changed chan struct{}
++	refs    int
++}
++type rootGenerationNotices struct {
++	mu      sync.Mutex
++	waiting map[rootGenerationKey]*rootGenerationSlot
++	closed  bool
++}
++
++func (n *rootGenerationNotices) watch(k rootGenerationKey) (<-chan struct{}, func(), error) {
++	n.mu.Lock()
++	defer n.mu.Unlock()
++	if n.closed {
++		return nil, nil, errStoreClosed
++	}
++	if n.waiting == nil {
++		n.waiting = map[rootGenerationKey]*rootGenerationSlot{}
++	}
++	e := n.waiting[k]
++	if e == nil {
++		e = &rootGenerationSlot{changed: make(chan struct{})}
++		n.waiting[k] = e
++	}
++	e.refs++
++	return e.changed, func() {
++		n.mu.Lock()
++		defer n.mu.Unlock()
++		e.refs--
++		if e.refs == 0 {
++			delete(n.waiting, k)
++		}
++	}, nil
++}
++func (n *rootGenerationNotices) signal(k *rootKind, id string) {
++	n.mu.Lock()
++	defer n.mu.Unlock()
++	if n.closed {
++		return
++	}
++	if e := n.waiting[rootGenerationKey{k, id}]; e != nil {
++		close(e.changed)
++		e.changed = make(chan struct{})
++	}
++}
++func (n *rootGenerationNotices) stop() {
++	n.mu.Lock()
++	defer n.mu.Unlock()
++	if n.closed {
++		return
++	}
++	n.closed = true
++	for _, e := range n.waiting {
++		close(e.changed)
++	}
++}
++func (s *Store) waitRootGeneration(ctx context.Context, k *rootKind, id string, atLeast uint64) (*bundleRoot, error) {
++	// Read under the same mutex as publication and the transaction visibility
++	// boundary; never hold the notice mutex while looking at roots.
++	head := func() (*bundleRoot, error) {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		s.vols.notices.mu.Lock()
++		closed := s.vols.notices.closed
++		s.vols.notices.mu.Unlock()
++		if closed {
++			return nil, errStoreClosed
++		}
++		s.vols.mu.Lock()
++		defer s.vols.mu.Unlock()
++		return s.typedRoot(k, id, 0)
++	}
++	r, err := head()
++	if err != nil || r.gen >= atLeast {
++		return r, err
++	}
++	if s.sharedOpen {
++		return nil, errors.New("generation wait requires the writing store")
++	}
++	for {
++		changed, release, err := s.vols.notices.watch(rootGenerationKey{k, id})
++		if err != nil {
++			return nil, err
++		}
++		r, err = head()
++		if err != nil || r.gen >= atLeast {
++			release()
++			return r, err
++		}
++		select {
++		case <-ctx.Done():
++			release()
++			return nil, ctx.Err()
++		case <-changed:
++			release()
++		}
++	}
++}
++
++// WaitVolumeGeneration returns the current immutable volume root as soon as
++// its generation is at least the requested number. A removed volume, closed
++// writing store or canceled context ends the wait; it does not pin the root.
++func (s *Store) WaitVolumeGeneration(ctx context.Context, id string, atLeast uint64) (*VolumeRoot, error) {
++	r, err := s.waitRootGeneration(ctx, volumeKind, id, atLeast)
++	if err != nil {
++		return nil, err
++	}
++	return r.vol, nil
++}
++
++// WaitFileTreeGeneration is WaitVolumeGeneration for a native file tree.
++func (s *Store) WaitFileTreeGeneration(ctx context.Context, id string, atLeast uint64) (*FileTreeRoot, error) {
++	r, err := s.waitRootGeneration(ctx, fileTreeKind, id, atLeast)
++	if err != nil {
++		return nil, err
++	}
++	return r.tree, nil
++}
++
+ // volPublish makes r durable and visible. commit, when set, runs after the rename under vols.mu, so a capture
+ // sees the uncommitted state or the new root, never neither. An error after the rename leaves the outcome
+ // unknown to the caller; the next open finds the old or the new head.
+@@ -197838,6 +197966,7 @@
+ 			if k == fileTreeKind {
+ 				s.vols.published++
+ 			}
++			s.vols.notices.signal(k, id)
+ 		}
+ 	}
+ 	s.vols.mu.Unlock()
+@@ -197972,6 +198101,7 @@
+ 			} else if err != nil {
+ 				return err
+ 			}
++			s.vols.notices.signal(k, vol)
+ 			fireTestHook(hookVolumeDelete)
+ 		}
+ 		return nil
+@@ -255351,7 +255481,12 @@
+ 	t.installs.Add(1)
+ 	x.s.vols.published++ // for retention rules, which look for captures among the trees (section 16zj2)
+ 	x.done, x.doubt = true, nil
+-	return x.s.vols.mu.Unlock, nil
++	return func() {
++		for _, p := range x.parts {
++			x.s.vols.notices.signal(p.kind, p.id)
++		}
++		x.s.vols.mu.Unlock()
++	}, nil
+ }
+ 
+ // end settles what was done, or takes away what was staged, and lets go of the participants.
