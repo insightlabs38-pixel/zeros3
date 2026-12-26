@@ -241812,7 +241812,7 @@ func (r *lifecycleRule) fits(size int64) bool {
 }
 
 func lifecycleMidnight(t time.Time, days int) time.Time {
-	return t.UTC().Truncate(lifecycleDay).Add(time.Duration(days+1) * lifecycleDay)
+	return t.UTC().Truncate(lifecycleDay).AddDate(0, 0, days+1) // a Duration ends after 292 years
 }
 
 // objectDue is when an object of that age expires; false: never.

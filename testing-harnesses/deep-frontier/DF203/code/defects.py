@@ -4,8 +4,9 @@ import os, subprocess, sys, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 
 DEFECTS = {
-    "a-day-early": ("Add(time.Duration(days+1) * lifecycleDay)", "Add(time.Duration(days) * lifecycleDay)"),
-    "not-at-midnight": ("	return t.UTC().Truncate(lifecycleDay).Add(time.Duration(days+1) * lifecycleDay)", "	return t.UTC().Add(time.Duration(days) * lifecycleDay)"),
+    "a-day-early": ("AddDate(0, 0, days+1) // a Duration", "AddDate(0, 0, days) // a Duration"),
+    "not-at-midnight": ("	return t.UTC().Truncate(lifecycleDay).AddDate(0, 0, days+1)", "	return t.UTC().AddDate(0, 0, days)"),
+    "long-ages-overflow": ("	return t.UTC().Truncate(lifecycleDay).AddDate(0, 0, days+1)", "	return t.UTC().Truncate(lifecycleDay).Add(time.Duration(days+1) * lifecycleDay)"),
     "latest-rule-wins": ("(by == nil || t.Before(at)) && r.fits(size)", "(by == nil || at.Before(t)) && r.fits(size)"),
     "size-ignored": ("	return size > r.more && (r.less < 0 || size < r.less)", "	return true"),
     "size-inclusive": ("	return size > r.more &&", "	return size >= r.more &&"),

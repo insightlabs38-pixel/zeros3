@@ -578,6 +578,19 @@ func TestDF203Configuration(t *testing.T) {
 	if !s.hasFeature(objectLifecycleFeature) {
 		t.Fatal("older builds would drop the rules")
 	}
+	// "Never" in the words of many a client: nothing may take the longest age for one that has passed.
+	for _, days := range []int{106750, 106752, 200000, lifecycleMaxDays} {
+		n := fmt.Sprint(days)
+		l.rules("b", df203Rule("", "<Expiration><Days>"+n+"</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>"+n+"</NoncurrentDays></NoncurrentVersionExpiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>"+n+"</DaysAfterInitiation></AbortIncompleteMultipartUpload>"))
+		if h := l.want(200, "HEAD", "/b/logs/x", "").Header().Get("x-amz-expiration"); !strings.Contains(h, " "+fmt.Sprint(time.Now().UTC().AddDate(0, 0, days+1).Year())+" ") {
+			t.Fatal(h)
+		}
+		c, err := s.lifecycleOf("b")
+		mustOK(t, err)
+		if rep, err := s.runLifecycle(t.Context(), "b", c, time.Now(), false, nil); err != nil || rep.did() || rep.Scanned == 0 {
+			t.Fatalf("%d days: %v %+v", days, err, rep)
+		}
+	}
 	l.want(204, "DELETE", "/b?lifecycle", "")
 	if h := l.want(200, "HEAD", "/b/logs/x", "").Header().Get("x-amz-expiration"); h != "" {
 		t.Fatal(h)

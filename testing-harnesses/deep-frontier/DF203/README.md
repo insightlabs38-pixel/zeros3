@@ -35,7 +35,7 @@ With commits of 256 instead of 64 it was up to 1.8 times. A pass that finds noth
 ## Proof
 - **A model from Amazon's text, over simulated months:** two buckets live for 90 days under random rules that change, with overwrites, deletes, undeletes, uploads, checkpoints and restarts, in a bubble with its own clock where the
   server acts by itself. 40 seeds, 7600 comparisons of every version (4 seeds stay in the tests). It found a wrong assumption: an undeleted version is new to the bucket and old to the rules.
-- Passes cut after every commit, writes and new rules between choice and commit, writers beside passes and collection, receipts, budgets, owners: 8 tests, 6 s. 36 planted defects are caught, four only after the tests were made stronger (raw/defects.txt).
+- Passes cut after every commit, writes and new rules between choice and commit, writers beside passes and collection, receipts, budgets, owners: 8 tests, 6 s. 37 planted defects are caught, five only after the tests were made stronger (raw/defects.txt).
 - boto3, AWS CLI, minio-py and s3cmd set, read and delete rules unchanged, and what they cover goes (code/clients.py). The pin refuses a marked store.
 
 ## Limits
