@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163620,6 +163620,33 @@
+ 	return nil
+ }
+ 
++// zipLargeOpaque keeps ordinary small ZIP geometry and the opaque-only
++// fallback. Only a mixed archive whose opaque payload alone exceeds the
++// default derived-cache per-entry budget uses copied spans to avoid an
++// oversized repeatedly rejected table. This is not a new archive limit.
++func zipLargeOpaque(ents []zipEntry) bool {
++	const threshold = repReadCacheBytes / 4
++	var opaque int64
++	supported := false
++	for _, z := range ents {
++		if z.flags&1 != 0 || z.csize <= 0 {
++			continue
++		}
++		if z.method == 8 || z.method == 0 && z.csize == z.usize {
++			supported = true
++			continue
++		}
++		if z.method != 0 && opaque <= threshold {
++			if z.csize > threshold-opaque {
++				opaque = threshold + 1
++			} else {
++				opaque += z.csize
++			}
++		}
++	}
++	return supported && opaque > threshold
++}
++
+ // encodeZip builds the canonical ZIP representation (top level of a canonical build only).
+ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) {
+ 	if b.canon == nil || b.depth != 1 {
+@@ -163632,6 +163659,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	relocateOpaque := zipLargeOpaque(ents)
+ 	var hdr [30]byte
+ 	var jobs []*zipJob
+ 	var cur int64
+@@ -163649,10 +163677,17 @@
+ 		if data+z.csize > cdOff {
+ 			return nil, fmt.Errorf("%w: zip entry data", errRepUnsupported)
+ 		}
+-		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8) || z.method == 0 && z.csize != z.usize {
++		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8 && !relocateOpaque) || z.method == 0 && z.csize != z.usize {
+ 			continue // left inside the next RAW segment
+ 		}
+-		jobs = append(jobs, &zipJob{z: z, data: data, stored: z.method == 0})
++		// A large, nonencrypted opaque payload can be copied verbatim as a
++		// canonical STORED span; its original method and sizes remain in RAW
++		// headers. Only the private job's copied geometry changes.
++		stored := z.method != 8
++		if stored {
++			z.usize = z.csize
++		}
++		jobs = append(jobs, &zipJob{z: z, data: data, stored: stored})
+ 		cur = data + z.csize
+ 	}
+ 	return b.encodeEntries(src, size, jobs)
