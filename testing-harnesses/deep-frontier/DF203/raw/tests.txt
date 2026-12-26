@@ -6,3 +6,8 @@ normal, TestDF203* (8): pass, 6 s. TestDF203Months with 40 seeds instead of 4: p
 retire-all: 32 selected, 32 pass: TestDF203*, TestDF196{Model,Meaning,Receipts,Seams,Scopes}, TestDF186PruneBesideFullScope, TestDF184View, TestDF191Closed, TestDF100Prune*, TestPrune_*, TestFB05Multipart*.
 race detector: TestDF203{Concurrent,Months/0,Months/1,Commands,Meanwhile,Scopes}: no report.
 clients (code/clients.py): ok: boto3 1.45.8, aws-cli/1.46.3, minio-py 7.2.20, s3cmd 2.4.0
+
+Integrated engine (DF200, DF201, DF202 merged), before the gates:
+normal 46 pass, 0 fail: TestDF200* to TestDF203*, TestDF45*. retire-all 39 pass, 0 fail: TestDF200* to TestDF203*.
+race detector: TestDF203{GroupLifecycle,GroupTiers,Concurrent,Meanwhile,Scopes}: no report.
+costs: t1run -mode normal -fresh -tests <the group's 40 new names> -add-costs: 40 pass, 40 entries added, 42 s.

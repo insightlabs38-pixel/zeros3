@@ -15,4 +15,5 @@
   closed scopes and fenced owners are left alone; every change is an ordinary frame; stores without rules are byte for byte as before.
 - Compared, not taken: a prefix as of a time (near DF201's restore), tar streams into trees (one more import), suspended versioning (needs "null" IDs).
 - Seams for the group: the bucket record (type 1) and the checkpoint's bucket row get one more field.
-- Own part: DONE (README, raw/tests.txt). Section is 16zs2. Next: merge DF202 (READY 03f9ec7e), wait for DF200 and DF201; then group test, maps and stamp, costs, fast, authority, publication.
+- Own part: DONE. Merged, each READY on the common pin with its lease released: DF202 03f9ec7e, DF201 5efcb304, DF200 e106a28c. Group tests, map, stamp and costs: done.
+- Now: the commit that has this line is the frozen candidate. `scripts/validate.sh fast` once, then `scripts/validate.sh authority` once (logs in /tmp/zeros3-validate), then report, publication to research/next, lease release.
