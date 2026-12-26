@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145152,11 +145152,12 @@
+ 
+ // authCand is the best delta found for one object: its record, envelope and the bytes it would add.
+ type authCand struct {
+-	rec   *authRecord
+-	blob  []byte
+-	added int64
+-	pins  []int
+-	plan  AuthPlan
++	rec          *authRecord
++	blob         []byte
++	added        int64
++	pins         []int
++	plan         AuthPlan
++	reuseContext []byte // exact ordered actual candidate inputs of a plan-only result
+ }
+ 
+ // deltaAddedBytes prices the exact record and its distinct pieces using the
+@@ -145484,6 +145485,38 @@
+ 	return m.s.checkAuthDiskReserve(m.pol.ReserveFreeBytes, uint64(size), uint64(size/xdPieceSize+1))
+ }
+ 
++// deltaReuseContext binds the reusable matched program to the actual source roster,
++// order ordinals, prior depth and pin state, and the encoding/price policy.
++// The selected record is still independently repriced against current references.
++func (m *authMigrator) deltaReuseContext(o *authObj, srcs []xdSrc, idxs []int) []byte {
++	var key rgPW
++	p := m.pol
++	opts := p.xdOpts()
++	for _, v := range []int64{o.man.TotalLength, int64(p.MaxBases), int64(p.MaxDepth), opts.span, opts.program, opts.altSpan, opts.altProgram, int64(len(srcs))} {
++		key.i(v)
++	}
++	var flags uint64
++	for i, v := range []bool{p.PriceCurrentStorage, opts.dict, opts.coding, opts.dictWindow, opts.resid, opts.demote, opts.full, p.noLZRCFrames, p.xdCoders().static, p.xdCoders().lzrc} {
++		if v {
++			flags |= 1 << i
++		}
++	}
++	key.i(int64(flags))
++	for i, src := range srcs {
++		j := idxs[i]
++		key.b = append(key.b, src.sha[:]...)
++		key.i(int64(len(src.data)))
++		key.i(int64(j))
++		key.i(int64(m.depth[j]))
++		if m.order[j].hasRec {
++			key.i(1)
++		} else {
++			key.i(0)
++		}
++	}
++	return key.b
++}
++
+ func (m *authMigrator) process(i int, o *authObj) error {
+ 	pol := m.pol
+ 	plan := AuthPlan{SHA: hex.EncodeToString(o.sha[:]), Size: o.man.TotalLength, Form: "cdc"}
+@@ -145534,10 +145567,14 @@
+ 			idxs = append(idxs, j)
+ 		}
+ 		var cached *authCand
+-		if pol.cache != nil && !pol.cache.stale {
+-			cached = pol.cache.delta[o.sha]
++		var reuseContext []byte
++		if pol.cache != nil {
++			reuseContext = m.deltaReuseContext(o, srcs, idxs)
++			if !pol.cache.stale {
++				cached = pol.cache.delta[o.sha]
++			}
+ 		}
+-		if cached != nil {
++		if cached != nil && bytes.Equal(cached.reuseContext, reuseContext) {
+ 			// Reprice the plan's encoding against the state reached in this pass.
+ 			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
+ 			if err != nil {
+@@ -145554,6 +145591,7 @@
+ 			best = m.bestDelta(o, target, sk, srcs, idxs)
+ 		}
+ 		if pol.cache != nil && best != nil && !pol.Apply {
++			best.reuseContext = reuseContext
+ 			pol.cache.delta[o.sha] = best
+ 		}
+ 	}
+@@ -157404,7 +157442,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "23949d3384eebc6503ff44d69e05b0f3b458ba79039731e99bc7fdaf6a157810"
+ 
+ // END rgProducerSource
+ 

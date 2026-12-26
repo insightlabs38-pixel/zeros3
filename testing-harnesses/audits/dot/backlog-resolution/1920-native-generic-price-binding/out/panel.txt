@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeGenericPrice1920
+=== RUN   TestBacklogNativeGenericPrice1920/0
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=158273/139651/139651/139651 bases=[4d1260abadc0]/[1d5b521607a9]/[1d5b521607a9]/[1d5b521607a9] depths=1/1/1/1 exact_cached_vs_fresh=true ns=1233242109/6379029/333612648/292077376/349160911
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=139651/158273/158273/158273 bases=[1d5b521607a9]/[4d1260abadc0]/[4d1260abadc0]/[4d1260abadc0] depths=1/1/1/1 exact_cached_vs_fresh=true ns=359823689/6051939/350991590/991077882/303352173
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=158273/139651/139651/139651 bases=[4d1260abadc0]/[1d5b521607a9]/[1d5b521607a9]/[1d5b521607a9] depths=1/1/1/1 exact_cached_vs_fresh=true ns=433847142/8886891/782189558/379804373/441418132
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=139651/158273/158273/158273 bases=[1d5b521607a9]/[4d1260abadc0]/[4d1260abadc0]/[4d1260abadc0] depths=1/1/1/1 exact_cached_vs_fresh=true ns=336843103/7972140/366568967/361887531/374434619
+=== RUN   TestBacklogNativeGenericPrice1920/1
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=9046/4182/4182/4182 bases=[e45da1e08928]/[973be1862430]/[973be1862430]/[973be1862430] depths=1/1/1/1 exact_cached_vs_fresh=true ns=27929979/1867159/117585921/13013763/327441367
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=4182/9046/9046/9046 bases=[973be1862430]/[e45da1e08928]/[e45da1e08928]/[e45da1e08928] depths=1/1/1/1 exact_cached_vs_fresh=true ns=122187354/6869184/509126148/307564724/100730081
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=9046/4182/4182/4182 bases=[e45da1e08928]/[973be1862430]/[973be1862430]/[973be1862430] depths=1/1/1/1 exact_cached_vs_fresh=true ns=38096172/1966900/20221428/33229176/16950724
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=4182/9046/9046/9046 bases=[973be1862430]/[e45da1e08928]/[e45da1e08928]/[e45da1e08928] depths=1/1/1/1 exact_cached_vs_fresh=true ns=31299397/1349057/17932331/31172737/18320207
+=== RUN   TestBacklogNativeGenericPrice1920/2
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=9465/3929/3929/3929 bases=[e3a1c380295a]/[40d0c67f9c8b]/[40d0c67f9c8b]/[40d0c67f9c8b] depths=1/1/1/1 exact_cached_vs_fresh=true ns=19888676/2294956/8523933/13311613/16659719
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=3929/9465/9465/9465 bases=[40d0c67f9c8b]/[e3a1c380295a]/[e3a1c380295a]/[e3a1c380295a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=16389712/1989544/26670647/34037533/27992264
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=9465/3929/3929/3929 bases=[e3a1c380295a]/[40d0c67f9c8b]/[40d0c67f9c8b]/[40d0c67f9c8b] depths=1/1/1/1 exact_cached_vs_fresh=true ns=20251624/3256629/12130114/13646218/21158639
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=3929/9465/9465/9465 bases=[40d0c67f9c8b]/[e3a1c380295a]/[e3a1c380295a]/[e3a1c380295a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=10907002/1982974/20147567/18843143/21604070
+=== RUN   TestBacklogNativeGenericPrice1920/3
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=7985/5353/5353/5353 bases=[442c76ac0267]/[6b580a184b87]/[6b580a184b87]/[6b580a184b87] depths=1/1/1/1 exact_cached_vs_fresh=true ns=28132355/1986600/14765394/24537827/20783196
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=5353/7985/7985/7985 bases=[6b580a184b87]/[442c76ac0267]/[442c76ac0267]/[442c76ac0267] depths=1/1/1/1 exact_cached_vs_fresh=true ns=24231578/1726086/26180437/22745225/51220072
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=7985/5353/5353/5353 bases=[442c76ac0267]/[6b580a184b87]/[6b580a184b87]/[6b580a184b87] depths=1/1/1/1 exact_cached_vs_fresh=true ns=19594291/1433434/34340136/17061370/15097194
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=5353/7985/7985/7985 bases=[6b580a184b87]/[442c76ac0267]/[442c76ac0267]/[442c76ac0267] depths=1/1/1/1 exact_cached_vs_fresh=true ns=16811384/2002294/21625028/18942516/22405706
+=== RUN   TestBacklogNativeGenericPrice1920/4
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=13728/2739/2739/2739 bases=[2d4866eb7d21]/[515ac0f1295a]/[515ac0f1295a]/[515ac0f1295a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=33437002/1190859/9626803/12897558/8706759
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=2739/13728/13728/13728 bases=[515ac0f1295a]/[2d4866eb7d21]/[2d4866eb7d21]/[2d4866eb7d21] depths=1/1/1/1 exact_cached_vs_fresh=true ns=20511711/4632696/23217653/25216712/23736506
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=13728/2739/2739/2739 bases=[2d4866eb7d21]/[515ac0f1295a]/[515ac0f1295a]/[515ac0f1295a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=21508001/1134793/9394286/7606848/8229939
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=2739/13728/13728/13728 bases=[515ac0f1295a]/[2d4866eb7d21]/[2d4866eb7d21]/[2d4866eb7d21] depths=1/1/1/1 exact_cached_vs_fresh=true ns=12107604/1268446/23273087/19304523/21575508
+=== RUN   TestBacklogNativeGenericPrice1920/5
+    regression_test.go:98: current=false initial=0 form=delta?/delta?/delta?/delta? bytes=2127/737/737/737 bases=[1045dcd3354a]/[ad8989a81e79]/[ad8989a81e79]/[ad8989a81e79] depths=1/1/1/1 exact_cached_vs_fresh=true ns=11743184/1792367/7317967/5026842/8656022
+    regression_test.go:98: current=false initial=1 form=delta?/delta?/delta?/delta? bytes=737/2127/2127/2127 bases=[ad8989a81e79]/[1045dcd3354a]/[1045dcd3354a]/[1045dcd3354a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=4802693/1470270/7003797/8172992/6881527
+    regression_test.go:98: current=true initial=0 form=delta?/delta?/delta?/delta? bytes=2127/737/737/737 bases=[1045dcd3354a]/[ad8989a81e79]/[ad8989a81e79]/[ad8989a81e79] depths=1/1/1/1 exact_cached_vs_fresh=true ns=5825758/1155084/7689573/16792150/8395288
+    regression_test.go:98: current=true initial=1 form=delta?/delta?/delta?/delta? bytes=737/2127/2127/2127 bases=[ad8989a81e79]/[1045dcd3354a]/[1045dcd3354a]/[1045dcd3354a] depths=1/1/1/1 exact_cached_vs_fresh=true ns=5306223/920540/6363580/7326745/7196944
+--- PASS: TestBacklogNativeGenericPrice1920 (10.67s)
+    --- PASS: TestBacklogNativeGenericPrice1920/0 (7.75s)
+    --- PASS: TestBacklogNativeGenericPrice1920/1 (1.77s)
+    --- PASS: TestBacklogNativeGenericPrice1920/2 (0.32s)
+    --- PASS: TestBacklogNativeGenericPrice1920/3 (0.39s)
+    --- PASS: TestBacklogNativeGenericPrice1920/4 (0.30s)
+    --- PASS: TestBacklogNativeGenericPrice1920/5 (0.14s)
+PASS
