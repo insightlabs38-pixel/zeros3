@@ -35,16 +35,46 @@ After each, the table goes to a second store at another address. Sums over the t
 - Increments carry exactly the new files (1.000). Rewritten: 249 and 202 KB of 170 and 338 MB.
 - Spark 1.10's procedure stops in all six rounds with `AlreadyExistsException` on a position delete file that two snapshots name.
 - **Expectations.** Met: 1, 2, 5, 6, and a third of `again`. **Missed: 3**, half of Spark's time: 0.61 and 0.90 of it, though Spark's sum lacks the generation that failed (its first call also warms up; CPU is 0.45 and 0.71).
+  One round of the integrated engine agrees (raw/confirm.jsonl).
   **Missed: 4**, rewritten bytes at most 1.1 of the new metadata: 1.45 and 1.28; the bound forgot that delete files lie among the data.
 
 ## Proof
 - Tables of pyiceberg 0.11 and Spark 3.5/Iceberg 1.10 as fixtures: schema and partition evolution, tags, position deletes, deletion vectors, statistics, files added from elsewhere. There and back again, all manifests say what they said.
 - Readers of the results: Spark, pyiceberg (which also goes on writing), DuckDB; pyarrow for 16 kinds of rewritten delete files; the archive's own Python reader without zeros3 (raw/cli.txt).
 - Copies of the store at every step of a clone and an import: no table or all of it, and the command run again completes it. Other writers at each step refuse the commit. 13 exports that lie, 24 flipped bytes, every file of a base changed: refused.
-- 45 of 45 planted defects are caught (raw/defects.txt), three only after the tests were made stronger. Both storage modes, race detector, 2.3 million mutated files (raw/tests.txt).
+- 48 of 48 planted defects are caught (raw/defects.txt), three of the integration among them, three only after the tests were made stronger. Both storage modes, race detector, 2.3 million mutated files (raw/tests.txt).
 
 ## Limits
 - **Supported is not compliant:** this carries tables; it is no catalog, reads no rows and commits none. Version 4, encryption, names outside S3, and position deletes in ORC or with delta encodings are refused.
 - Without a catalog's word the metadata file with the highest number counts; two with the same are refused.
 - `verify` believes values inside Parquet files. A clone keeps no log of earlier metadata files. Files that a source expired stay at the destination until `clean`.
 - One host and loopback: a slow link would favour what sends least, and that was not measured.
+
+## Integration of DF212, DF213 and DF214
+All three were READY on the common pin with released leases: c1d3175d, 9ce842e5, a364b37e. Each keeps its own report. Every line that a branch added was looked for in the result; what is missing are names (below) and joined table rows.
+- **Allocations.** Sections 16ze2 (DF213), 16ze3 (DF214), 16zj4 (DF215), 16zz2 (DF212). **No store feature, root version, journal record or archive feature is new.** Discovery `tables` 1, `views` 2, `dataset` 1. Commands `table`, `iceberg`, `dataset changes|fetch|publish`,
+  `view open -columns -where`, `view plan`. A view's lease with a selection has version 2.
+- **Names.** Three of the four wrote types for the same specification. DF214's are `dsIce*`, DF215's `berg*`, DF212's `ice*`; `icePQColumn` was `pqColumn`. The reader of Parquet footers is one now (`pqFooter`, `pqReadMeta`); the writers of
+  manifests stay two, since DF214's tables have to come out byte for byte the same each time and DF212's leaves are laid out otherwise.
+- **Gap between two parts, closed:** a selection (DF213) of a tree that is a table (DF212) had the files of all its snapshots, so rows that were deleted came back. It has those of the current snapshot now. Files keep the names that columns had, so a column that was
+  renamed is refused; its rows would have been missing without a word.
+- **`iceberg` takes tables out of trees** (`s3://tree-ID`): files by reference to their chunks, each composed under its SHA-256. A clone of one reads all of it once.
+- Producer sums changed for one function: the scan of the plan cache leaves DF213's facts alone. Cached plans are made again once.
+
+`TestDF215GroupTables`: files of two writers are versions of a directory, are published, go to another server in two files under another name, become a native table that drops and renames, are collected, cloned, sent home, and are read through 78 conditions: 252 of 468 row groups are
+kept, exactly those where DuckDB had found a row. `code/group.py` does the same with real months, read by DuckDB and pyiceberg at each of six places (raw/group.txt).
+
+| | for whom | writes rows | delete files |
+|---|---|---|---|
+| `table` (DF212) | a table that this store decides, also for writers by the REST catalog | takes files | refused |
+| `dataset publish` (DF214) | a directory that jobs write, readable as a table | no | none |
+| `iceberg` (DF215) | tables of any engine, taken elsewhere | no | carried |
+| `view -where` (DF213) | readers that know Parquet only | no | not applied: a table with them is not a selection's |
+
+Not combined: field numbers in selections (they would find renamed columns), and increments of `iceberg export` cut at chunks rather than files.
+
+## Gates (raw/gate.txt): both clean
+Commit 980a08ff, engine 57fb5ab3; the commit after it holds only this report. A first start of `fast` stopped at a static check of the source map before any test was selected; the map was made again.
+- `scripts/validate.sh fast`: exit 0, 287 s; 3193 selected, 2901 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1163 s**; 3653 selected, 3371 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
+- Costs of the group's 55 new tests were added, no entry changed: 306 of the 3193 that fast selects have none (9.6%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.

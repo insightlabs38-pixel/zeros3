@@ -1,0 +1,38 @@
+# Gates of DF215, commit 980a08ffc221ee8495f0f7b8df891b31ebc0a150, engine 57fb5ab3bb14a7bbd6c84ac480afda30296e8156. One after the other. Both are clean.
+
+A first start of fast on 0ed42f64 ended after 12 s, before any test was selected: the lines of the source map were three off, since its generator needs a second pass when rows are new.
+Only that comment changed between the two commits.
+
+## scripts/validate.sh fast
+Sat Dec 26 20:28:13 UTC 2026
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (287s)
+== summary
+  PASS  287s  fast
+== all requested stages passed
+
+real	4m47.419s
+user	12m58.576s
+sys	2m44.666s
+exit 0
+Sat Dec 26 20:33:00 UTC 2026
+t1run: 306 of 3193 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 3193 selected of 3778, 3193 fresh, 0 reused: 2901 pass, 292 skip; 0 unexpected skips, 0 failing; build 27.7s wall 274.9s (test wall 968s, cpu 846s = 86% of 4 jobs, idle slots 0s, peak rss 2024 MiB, scratch 552 MiB) bin=09df4f916ca5 id=1bb4ff78 run=20261226T202825Z-ad46be4082bc
+
+## scripts/validate.sh authority
+Sat Dec 26 20:33:06 UTC 2026
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1163s)
+== summary
+  PASS  1163s  authority
+== all requested stages passed
+
+real	19m22.608s
+user	57m58.653s
+sys	13m31.257s
+exit 0
+Sat Dec 26 20:52:29 UTC 2026
+t1run: 301 of 3653 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3653 selected of 3778, 3653 fresh, 0 reused: 3371 pass, 282 skip; 0 unexpected skips, 0 failing; build 3.0s wall 1096.1s (test wall 7614s, cpu 4040s = 92% of 4 jobs, idle slots 1s, peak rss 4809 MiB, scratch 1258 MiB) bin=09df4f916ca5 id=031ec0cf run=20261226T203307Z-619bd448e0ed
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3778, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 65.9s (test wall 480s, cpu 235s = 89% of 4 jobs, idle slots 0s, peak rss 1908 MiB, scratch 227 MiB) bin=09df4f916ca5 id=1bb4ff78 run=20261226T205123Z-ffe1044214de

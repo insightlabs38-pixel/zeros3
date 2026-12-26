@@ -8,3 +8,9 @@ Own slice on the pin (before the merges):
   `go test -fuzz` came to 18 runs a minute in this package and says nothing; its seeds run as a test.
 - No existing code was changed but one line of the command dispatch, so no neighbours were run.
 - code/cli.sh: raw/cli.txt. Planted defects: raw/defects.txt.
+
+After the merges:
+- TestDF21{2,3,4,5}*, TestDF172Columns*, TestDF205{OneCut,Life,Restart}: 51 pass in normal; TestDF21{2,3,4,5}*: 46 pass with everything retired.
+- Neighbours of DF212's changes (trees, transactions, captures, catalogs of images): TestDF{150,179,188,197,199,204,208,211}*: pass in normal.
+- TestDF45*: pass with the new producer stamp. Builds for darwin/arm64 and freebsd/amd64.
+- code/group.py: raw/group.txt. costs: t1run -mode normal -fresh -tests <the group's 55 new names> -add-costs: 55 pass, 55 entries added, no entry changed.
