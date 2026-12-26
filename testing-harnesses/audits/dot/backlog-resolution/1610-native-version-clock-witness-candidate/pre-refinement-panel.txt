@@ -1,0 +1,24 @@
+=== RUN   TestBacklogVersionClock1610
+=== RUN   TestBacklogVersionClock1610/put
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=false next=put old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/marker
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=false next=marker old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/delete-current
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=false next=delete-current old_ids=0 deep=true
+=== RUN   TestBacklogVersionClock1610/put-checkpoint
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=true next=put old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/marker-checkpoint
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=true next=marker old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/delete-current-checkpoint
+    zeros3_backlog_version_clock1610_test.go:165: clock1610 checkpoint=true next=delete-current old_ids=0 deep=true
+--- PASS: TestBacklogVersionClock1610 (0.04s)
+    --- PASS: TestBacklogVersionClock1610/put (0.00s)
+    --- PASS: TestBacklogVersionClock1610/marker (0.01s)
+    --- PASS: TestBacklogVersionClock1610/delete-current (0.00s)
+    --- PASS: TestBacklogVersionClock1610/put-checkpoint (0.01s)
+    --- PASS: TestBacklogVersionClock1610/marker-checkpoint (0.01s)
+    --- PASS: TestBacklogVersionClock1610/delete-current-checkpoint (0.01s)
+=== RUN   TestBacklogVersionClockWitness1610
+    zeros3_backlog_version_clock1610_test.go:217: clock1610 healthy 8192 rows 20k hinted lookups=2.542522ms
+--- PASS: TestBacklogVersionClockWitness1610 (0.01s)
+PASS
