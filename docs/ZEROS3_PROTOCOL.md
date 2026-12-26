@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 3, "transaction": 1, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1, "views": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1347,6 +1347,30 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 - `GET ?series=UUID&generation=N&with=[SERIES@]M&limit=100` compares two captures, `with=now` one with the present state: `{"from", "to", "equal", "needs_bytes", "members": [{"name",
   "kind", "status": "equal|changed|added|removed|replaced", "added", "removed", "changed", "renamed", "bytes", "to_bytes", "differing_bytes", "changes": [{"path", "change", "was", "size", "old_size"}], "ranges": [{"offset", "length"}], "more"}]}`.
 - `POST` with `"new": true`, a name and `"of": "SERIES@N"` instead of members makes a series whose first capture has the members and the instant of that one.
+
+## Views
+
+`"views": 1` announces read sessions over several roots ([operations](./OPERATIONS.md#views-reading-one-state-while-everything-goes-on)).
+
+```json
+{"version": 1, "view": "UUID", "ttl_seconds": 600, "members": [
+  {"name": "docs", "kind": "snapshot", "bucket": "shop", "prefix": "docs"}, {"name": "db", "kind": "volume", "id": "UUID"},
+  {"name": "conf", "kind": "tree", "id": "UUID", "generation": 7, "commitment": "HEX"}, {"name": "old", "kind": "snapshot", "id": "UUID"}]}
+```
+
+- `POST /_zeros3/v1/view` opens one. The client chooses its UUID; the same request again answers with the same view and `present`, another request under the UUID is 409 `VolumeConflict`.
+  Instead of `members`, `capture` (with `generation`, or the newest) or `from`, an open view, says what to show. `max_age_seconds` allows the cut of an open view of the same members (`shared`). `cut`
+  refuses any other cut, and `commitment` any other member, with 409. The answer is the record: `bucket`, `cut`, `at`, `expires`, and the members with `id`, `generation`, `commitment` and `path`.
+- `GET ?view=ID` returns the record and renews the view, durably; `GET` alone lists the views; `DELETE ?view=ID` ends one. Requests that are reading it finish.
+- **Files.** To `ListObjectsV2`, `HeadBucket`, `GetBucketLocation`, `HeadObject` and `GetObject` the view is the bucket `view-UUID`, as generations of trees are buckets (below). Objects have their
+  ETags, content types and metadata; ETags of others name a file in its generation. `X-Zeros3-View-Cut` in an answer is the cut. A real bucket of that name goes first.
+- `POST /_zeros3/v1/view/read?view=ID` with `{"reads": [{"path": "docs/a", "offset": 0, "length": 100}, ...]}` reads up to 4096 ranges and 64 MiB. The answer is the length of a head (4 bytes, big-endian), the
+  head, JSON with `cut` and one of `results` per range, and the bytes of all ranges in order. A result has `size` and `etag` of the file and the `length` that follows, which is shorter where the file
+  ends, or `error` `NoSuchKey`. An answer shorter than its `Content-Length` was cut off.
+- `GET /_zeros3/v1/view/extents?view=ID&path=P[&offset=N]` returns `size` and up to 4096 `extents`, `[offset, length]`, of a volume or sparse file; the rest reads as zeros. `next` is where to go on.
+- 404 `NoSuchView`: it ended or never was. 503 `TooManyHandles`: the store, or the owner, has too many. Below an owner's address a view takes that owner's roots only, and other owners' views do not exist.
+
+The server proves what it reads against its chunks. A client that wants its own proof has generations and commitments in the record and reads trees and volumes as `transfer` does; the view keeps them meanwhile.
 
 ## Histories: a scope with its versions
 

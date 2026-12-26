@@ -971,6 +971,15 @@ use hold still while their layers are frozen, and under the locks for the public
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
 
+### Views
+
+A view (section 16zx2, DF205) is a read session over one cut of many roots. Four identities are kept apart: the cut, a SHA-256 over names, IDs, generations and commitments of the members; the
+session, a UUID with a time to live; the roots, which are ordinary snapshots and generations; and packs and caches, which may change under all of them. The cut is found as a capture's is,
+but nothing is published for it: the roots are pinned where the locks that make the instant are still held. A volume in use is frozen into one of its writer's own checkpoints, which the
+writer removes once it is replaced and unpinned; a bucket gets a snapshot, by its catalog's change log in the time of what changed, or none if an open view made one of the same content.
+`views/ID.json` makes the pins hold across processes and names the snapshots made for the view before they exist, so a crash leaves nothing. It is a lease, no root: its loss costs the
+right to go on reading, never content. Its time is written ahead, at most once per ttl. Reads resolve paths to the readers of the members, and lists merge them in key order, so S3 clients need nothing new.
+
 ### Pools
 
 A pool (section 16zk, DF180) records which of several stores keep which immutable roots. The unit of placement is the lineage, all generations of a volume, tree or series or all snapshots

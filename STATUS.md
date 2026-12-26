@@ -38,6 +38,8 @@ deployment shape, and persistent-format versions. For usage, start with
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
 - **Captures:** `zeros3 capture` (DF179) records buckets, volumes and trees of one application at one instant of one server, and sends,
   archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
+- **Views:** `zeros3 view` (DF205) keeps one instant of buckets, volumes and trees readable for as long as somebody uses it, to any S3 client as the bucket `view-UUID` and in
+  batches of ranges; it survives restarts and moves of the store.
 - **Pools:** `zeros3 pool` (DF180) places snapshots, generations and captures on several running stores, verifies the copies, repairs them after a
   loss declared by the operator and gives them back from any member. One writer for its catalog; no failover, no redirection of S3 requests, no copies of buckets as such.
 - **Owners:** `zeros3 owner` (DF184) records which buckets, volumes, trees and snapshots belong together, shows a client one owner alone below a signed path prefix, and takes an owner

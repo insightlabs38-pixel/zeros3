@@ -2099,6 +2099,37 @@ zeros3 capture keep -endpoint "$URL" -name before-upgrade $SERIES@3   # stays, w
 - **`restore`** works in `OUT.restoring-...` and renames that at the end. After an interruption run the same command
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
+  `zeros3 view open capture:SERIES` and `view copy` do it without either (below).
+
+## Views: reading one state while everything goes on
+
+A consumer that reads for minutes or days needs all of its input from one state of an application. A view is
+such a state with the right to read it for a time:
+
+```bash
+zeros3 view open -endpoint "$URL" docs=s3://shop/docs db=volume:$VOL conf=tree:$TREE   # as all are at this instant; prints the record
+aws s3 ls --recursive s3://view-$VIEW/ --endpoint-url "$URL"         # docs/..., conf/..., db.img
+zeros3 view cat -endpoint "$URL" -offset 4096 -length 512 $VIEW db.img
+zeros3 view copy -endpoint "$URL" -out ./input $VIEW docs conf       # as files, from the running server
+zeros3 view end -endpoint "$URL" $VIEW
+zeros3 view run -endpoint "$URL" docs=s3://shop/docs conf=tree:$TREE -- python3 report.py   # opens, renews and ends it
+```
+
+- **Members** are a bucket or prefix, volumes and trees as they are at the instant (what an instant means is said under "Captures"), a
+  fixed generation (`volume:UUID@7`), a snapshot (`snapshot:UUID`), or all of a capture (`view open capture:SERIES@3`).
+- **Reading.** The bucket `view-UUID` answers every S3 client, with lists, ranges and conditions. Keys have the names that `capture restore`
+  gives files: `MEMBER/KEY`, and `MEMBER.img` for a volume. Modes, links and attributes of trees are not in S3 names; `copy` has them.
+- **One state or none.** Nothing in a view changes. If it has ended, everything in it answers `NoSuchBucket`; it never goes on with newer data. The record's `cut`
+  names the state: two views with one `cut` show the same, and `-cut` refuses any other. A client that saved a record can open its members again by their generations, if the store still has them.
+- **Time.** A view ends `-ttl` (10 minutes, at most 24 hours) after its last use; every request that names it counts. It outlives a restart of the server unless
+  that took longer than what was left. A consumer that computes for longer than the ttl between reads calls `view renew`.
+- **What it holds.** Its members cannot be deleted: `volume retain`, `tree retain` and `capture prune` pass over them, a deletion by ID answers "busy", an owner cannot be detached while its volumes or trees
+  are read. That is true for commands on the stopped store as well; `view list -store` and `view end -store` show and end what is in the way. Space
+  that a view keeps comes back with the first collection after it. The snapshot of a prefix of 2048 objects or more stays a minute longer, so that the next view costs only what changed.
+- **Many consumers.** `-max-age 60s` joins an open view of the same members that is not older, and `view open VIEW` gives another process a lease of its own on the same state.
+  A store has at most 256 views, an owner 64.
+- `views/` in the store holds a small file per open view, and is absent when there is none. Builds before DF205 serve such a store, but let members be deleted; `handoff` and `protect` of those builds refuse
+  it while the directory is there.
 
 ### What changed, and what stays
 

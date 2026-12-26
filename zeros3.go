@@ -210,6 +210,7 @@ import (
 //   252623    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
 //   254696    CLI dispatch, HTTP server/startup, and main
 //   275428    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   252597    Views: read sessions over one cut of many roots (`zeros3 view`, DF205)
 // =============================================================================
 
 // =============================================================================
@@ -32588,6 +32589,7 @@ type Store struct {
 	rootHolds     rootHolds
 	ckLayouts     ckLayouts
 	owners        owners // named holders of roots (section 16zn)
+	views         views  // read sessions (section 16zx2)
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -32804,6 +32806,9 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 			s.Close()
 			return nil, err
 		}
+	}
+	if ownSegments {
+		s.viewsLoad() // before anything can delete what they read
 	}
 	return s, nil
 }
@@ -40808,6 +40813,7 @@ func (s *Store) endWriting() error {
 	}
 	s.writingEnded = true
 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
+	s.views.stop()          // their files stay: the next open goes on with them
 	s.foldStop.Store(true)
 	s.lifecycleRun.Load().stop()
 	s.stopMaintenance()
@@ -44893,6 +44899,7 @@ func NewServer(store *Store, creds Credentials, region string) *Server {
 		if err := store.ownReady(); err != nil { // before the first write: buckets that a crash left half moved stay closed
 			log.Printf("zeros3: reading the owners: %v", err)
 		}
+		store.views.start()
 	}
 	return srv
 }
@@ -45671,6 +45678,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3ViewPath || rawPath == zeros3ViewReadPath || rawPath == zeros3ViewExtentsPath {
+		srv.handleView(w, r, rawPath, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3PoolPath && r.Method == http.MethodPost {
 		srv.handlePool(w, r, check)
 		return
@@ -45801,6 +45812,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(bucket, treeBucketPrefix) && srv.handleTreeBucket(w, r, bucket, key, mpQuery, rawQuery) {
+		return
+	}
+	if strings.HasPrefix(bucket, viewBucketPrefix) && srv.handleViewBucket(w, r, bucket, key, mpQuery, rawQuery) {
 		return
 	}
 	_, hasUploads := mpQuery["uploads"]
@@ -48903,6 +48917,11 @@ func (srv *Server) handleGetObject(w http.ResponseWriter, r *http.Request, bucke
 		writeGetObjectError(w, bucket, key, err)
 		return
 	}
+	srv.getEntry(w, r, bucket, key, entry, cond, true)
+}
+
+// getEntry answers a GET with the version that entry names; current: it is the bucket's, whose rules may say when it expires.
+func (srv *Server) getEntry(w http.ResponseWriter, r *http.Request, bucket, key string, entry *objectEntry, cond getCondition, current bool) {
 	outcome := evaluateGetCondition(cond, entry.etag)
 	if outcome == getConditionPreconditionFailed {
 		writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", "/"+bucket+"/"+key)
@@ -48913,7 +48932,9 @@ func (srv *Server) handleGetObject(w http.ResponseWriter, r *http.Request, bucke
 		writeGetObjectError(w, bucket, key, err)
 		return
 	}
-	srv.setExpirationRead(w, r, bucket, key, entry, man)
+	if current {
+		srv.setExpirationRead(w, r, bucket, key, entry, man)
+	}
 	if outcome == getConditionNotModified {
 		writeObjectHeaders(w, entry, man.man)
 		w.WriteHeader(http.StatusNotModified)
@@ -48991,6 +49012,10 @@ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, buck
 		return
 	}
 	entry, err := srv.lookupServed(w, r, bucket, key)
+	srv.headEntry(w, r, bucket, key, entry, err, cond, true)
+}
+
+func (srv *Server) headEntry(w http.ResponseWriter, r *http.Request, bucket, key string, entry *objectEntry, err error, cond getCondition, current bool) {
 	if err == nil {
 		outcome := evaluateGetCondition(cond, entry.etag)
 		if outcome == getConditionPreconditionFailed {
@@ -49000,7 +49025,9 @@ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, buck
 		var man *servedManifest
 		if man, err = srv.store.servedManifest(entry.manifestUUID, entry.manifestSHA256); err == nil {
 			writeObjectHeaders(w, entry, man.man)
-			srv.setExpirationRead(w, r, bucket, key, entry, man)
+			if current {
+				srv.setExpirationRead(w, r, bucket, key, entry, man)
+			}
 			if outcome == getConditionNotModified {
 				w.WriteHeader(http.StatusNotModified)
 			} else {
@@ -83907,6 +83934,7 @@ var handoffKnown = []string{
 	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
 	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
+	viewsDir,                     // read sessions, which go on at the destination (section 16zx2)
 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
 
@@ -86843,6 +86871,8 @@ type syncDiscoveryResponse struct {
 	Stage int `json:"stage,omitempty"`
 	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
 	Capture int `json:"capture,omitempty"`
+	// Views (DF205) is the version of requests zeros3ViewPath answers (section 16zx2).
+	Views int `json:"views,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
 	// Replica (DF181): zeros3RootSnapPath takes and gives snapshots as differences, zeros3RootCheckPath proves what a
@@ -88215,7 +88245,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
-	d.Lifecycle, d.Stage = 1, stageVersion
+	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -90695,6 +90725,7 @@ func peerReplaySafe(method, path string) bool {
 			strings.HasPrefix(path, zeros3RootSnapPath+"?") || // so does a snapshot
 			path == zeros3RootHistoryPath || strings.HasPrefix(path, zeros3RootHistoryPath+"?") || // and a history
 			path == zeros3RootMendPath || // writes only what cannot be read
+			path == zeros3ViewPath || strings.HasPrefix(path, zeros3ViewReadPath+"?") || // the client names the view it opens
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") || // the same actions again change nothing
 			strings.HasPrefix(path, zeros3ImagesPath+"?") && !strings.Contains(path, "create=") // names the generation it changes
@@ -191513,7 +191544,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 		return "", true
 	case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 		return "derived", true
-	case "LOCK", "segments.lock", handoffName:
+	case "LOCK", "segments.lock", handoffName, viewsDir:
 		return "local", true
 	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found":
 		return "disposable", true
@@ -202519,6 +202550,8 @@ type volLayer struct {
 	own  bool   // its generation is a checkpoint, not a publication
 	lost bool   // some of its edits are in no record: only its commit makes them durable
 	note []byte // of its generation
+	hold bool   // whoever froze it wants pin, which keeps the generation
+	pin  func()
 
 	clones []VolumeClone // applied last, from src
 	src    *VolumeReader
@@ -202718,6 +202751,11 @@ func (d *VolumeSession) checkpoint(f *volLayer, old *volLog) {
 		d.mu.Unlock()
 		if root, err = f.commit(d.w); err == nil {
 			rd, err = d.s.VolumeOpenReader(d.vol, root.Gen)
+		}
+		if err == nil && f.hold {
+			d.s.vols.mu.Lock()
+			f.pin = d.s.pinRoot(root.key())
+			d.s.vols.mu.Unlock()
 		}
 	}
 	d.mu.Lock()
@@ -203779,6 +203817,9 @@ var volErrorCodes = []struct {
 	{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
 	{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
 	{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
+	{errNoSuchView, http.StatusNotFound, "NoSuchView"},
+	{errNoSuchKey, http.StatusNotFound, "NoSuchKey"},
+	{errNoSuchSnapshot, http.StatusNotFound, "NoSuchSnapshot"},
 }
 
 func writeVolumeError(w http.ResponseWriter, err error) {
@@ -206736,7 +206777,7 @@ type ftIter struct {
 }
 
 func (v *ftView) iter(from string) *ftIter {
-	it := &ftIter{v: v, at: make([]int, len(v.runs)), cur: ftCursor{s: v.s, root: v.tree, ahead: v.ahead}}
+	it := &ftIter{v: v, at: make([]int, len(v.runs)), cur: ftCursor{s: v.s, kind: v.kind, root: v.tree, ahead: v.ahead}}
 	if v.delta != nil {
 		it.b, it.i, _ = v.delta.find(from)
 	}
@@ -226934,18 +226975,23 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 		fail("NoSuchKey", "the generation has no such file")
 		return
 	}
+	entry := &objectEntry{etag: treeETag(rd.root, info.Ino), size: info.Size, contentType: "application/octet-stream"}
+	getReaderAt(w, r, bucket, key, entry, info.Mtime, &FileTreeFileReader{r: rd, Info: info}, fail)
+}
+
+// getReaderAt answers HEAD and GET, with ranges and conditions, for what lies in f.
+func getReaderAt(w http.ResponseWriter, r *http.Request, bucket, key string, entry *objectEntry, mtime time.Time, f io.ReaderAt, fail func(code, msg string)) {
 	cond, err := parseGetCondition(r)
 	if err != nil {
 		fail("InvalidArgument", err.Error())
 		return
 	}
-	entry := &objectEntry{etag: treeETag(rd.root, info.Ino), size: info.Size, contentType: "application/octet-stream"}
 	outcome := evaluateGetCondition(cond, entry.etag)
 	if outcome == getConditionPreconditionFailed {
 		fail("PreconditionFailed", "At least one of the pre-conditions you specified did not hold")
 		return
 	}
-	head := manifestV1{CreatedAt: info.Mtime}
+	head := manifestV1{CreatedAt: mtime}
 	if outcome == getConditionNotModified || r.Method == http.MethodHead {
 		writeObjectHeaders(w, entry, head)
 		if outcome == getConditionNotModified {
@@ -226953,11 +226999,11 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 		}
 		return
 	}
-	rng, status := byteRange{start: 0, end: info.Size - 1}, http.StatusOK
+	rng, status := byteRange{start: 0, end: entry.size - 1}, http.StatusOK
 	if x := r.Header.Get("Range"); x != "" {
-		parsed, present, satisfiable := parseRangeSpec(x, info.Size)
+		parsed, present, satisfiable := parseRangeSpec(x, entry.size)
 		if present && !satisfiable {
-			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", info.Size))
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", entry.size))
 			fail("InvalidRange", "the requested range is not satisfiable")
 			return
 		}
@@ -226973,12 +227019,11 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 		begun = true
 		writeObjectHeaders(w, entry, head)
 		if status == http.StatusPartialContent {
-			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", rng.start, rng.end, info.Size))
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", rng.start, rng.end, entry.size))
 		}
 		w.Header().Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
 		w.WriteHeader(status)
 	}
-	f := &FileTreeFileReader{r: rd, Info: info}
 	const window = ftReadWindow
 	first := rng.start / window
 	n := 0
@@ -227034,23 +227079,66 @@ var errListed = errors.New("page is full")
 
 // listKeys is ListObjectsV2 over the paths of regular files: in the order of keys, which is not that of directories.
 func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int, byKey bool) (page listObjectsV2Page, times []time.Time, err error) {
-	defer r.st.s.beginRead()()
-	if most <= 0 {
-		return page, nil, nil
+	l := newKeyList(prefix, delimiter, after, most, byKey)
+	if err = r.listInto(l, ""); err == errListed {
+		err = nil
 	}
-	group := ""                       // the last common prefix
-	skip := func(under string) bool { // whether no key that starts so is wanted
-		return !strings.HasPrefix(under, prefix) && !strings.HasPrefix(prefix, under) || // elsewhere
-			under < after && !strings.HasPrefix(after, under) || // before
-			group != "" && strings.HasPrefix(under, group)
-	}
+	return l.page, l.times, err
+}
+
+// keyList collects one page of a listing over keys that are offered in order.
+type keyList struct {
+	prefix, delimiter, after string
+	most                     int
+	group                    string // the last common prefix
+	page                     listObjectsV2Page
+	times                    []time.Time // of page.contents; zero: the manifest says it
+}
+
+func newKeyList(prefix, delimiter, after string, most int, byKey bool) *keyList {
+	l := &keyList{prefix: prefix, delimiter: delimiter, after: after, most: most}
 	if g, ok := listGroup(after, prefix, delimiter); ok && (!byKey || g == after) { // as in Store.listObjects
-		group = g
+		l.group = g
 	}
-	room := func() bool {
-		page.truncated = len(page.contents)+len(page.commonPrefixes) >= most
-		return !page.truncated
+	return l
+}
+
+// skip reports that no key that starts so is wanted.
+func (l *keyList) skip(under string) bool {
+	return !strings.HasPrefix(under, l.prefix) && !strings.HasPrefix(l.prefix, under) || // elsewhere
+		under < l.after && !strings.HasPrefix(l.after, under) || // before
+		l.group != "" && strings.HasPrefix(under, l.group)
+}
+
+// take offers a key, whose entry is asked for if it is listed. errListed: the page is full.
+func (l *keyList) take(key string, get func() (*objectEntry, time.Time, error)) error {
+	if key <= l.after || !strings.HasPrefix(key, l.prefix) || l.group != "" && strings.HasPrefix(key, l.group) {
+		return nil
 	}
+	if l.page.truncated = len(l.page.contents)+len(l.page.commonPrefixes) >= l.most; l.page.truncated {
+		return errListed
+	}
+	if g, ok := listGroup(key, l.prefix, l.delimiter); ok {
+		l.group = g
+		l.page.commonPrefixes = append(l.page.commonPrefixes, g)
+		l.page.lastConsumedKey = g
+		return nil
+	}
+	e, at, err := get()
+	if err != nil {
+		return err
+	}
+	l.page.contents, l.times = append(l.page.contents, listedObject{key, e}), append(l.times, at)
+	l.page.lastConsumedKey = key
+	return nil
+}
+
+// listInto offers the regular files, their paths after base.
+func (r *FileTreeReader) listInto(l *keyList, base string) error {
+	if l.most <= 0 {
+		return nil
+	}
+	defer r.st.s.beginRead()()
 	type entry struct {
 		name string
 		typ  uint8
@@ -227063,7 +227151,7 @@ func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int, byK
 			if typ == ftDir {
 				name += "/"
 			}
-			if (typ == ftDir || typ == ftFile) && !skip(base+name) {
+			if (typ == ftDir || typ == ftFile) && !l.skip(base+name) {
 				in = append(in, entry{name, typ, ino})
 			}
 			return nil
@@ -227074,39 +227162,26 @@ func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int, byK
 		for _, e := range in {
 			key := base + e.name
 			if e.typ == ftDir {
-				if !skip(key) {
+				if !l.skip(key) {
 					if err := down(key, e.ino); err != nil {
 						return err
 					}
 				}
 				continue
 			}
-			if key <= after || !strings.HasPrefix(key, prefix) || group != "" && strings.HasPrefix(key, group) {
-				continue
-			}
-			if !room() {
-				return errListed
-			}
-			if g, ok := listGroup(key, prefix, delimiter); ok {
-				group = g
-				page.commonPrefixes = append(page.commonPrefixes, g)
-				page.lastConsumedKey = g
-				continue
-			}
-			n, err := r.st.inode(e.ino)
-			if err != nil {
+			if err := l.take(key, func() (*objectEntry, time.Time, error) {
+				n, err := r.st.inode(e.ino)
+				if err != nil {
+					return nil, time.Time{}, err
+				}
+				return &objectEntry{etag: treeETag(r.root, e.ino), size: n.size}, ftInfo(key, e.ino, &n).Mtime, nil
+			}); err != nil {
 				return err
 			}
-			page.contents = append(page.contents, listedObject{key, &objectEntry{etag: treeETag(r.root, e.ino), size: n.size}})
-			times = append(times, ftInfo(key, e.ino, &n).Mtime)
-			page.lastConsumedKey = key
 		}
 		return nil
 	}
-	if err = down("", ftRootIno); err == errListed {
-		err = nil
-	}
-	return page, times, err
+	return down(base, ftRootIno)
 }
 
 // ---- tensors ------------------------------------------------------------------
@@ -229255,6 +229330,11 @@ type captureCut struct {
 	taken  map[string]bool      // by tree: a mount's own generation, now the capture's
 	heads  map[string]*bundleRoot
 	sess   map[string]*VolumeSession
+
+	// Of a cut for a view (section 16zx2), which pins what it shows instead of keeping it.
+	view  bool
+	pins  []func()
+	takes []*scopeTake // by member; nil for others
 }
 
 func (c *captureCut) release() {
@@ -229306,9 +229386,9 @@ func (s *Store) volLogAfter(r *bundleRoot) bool {
 }
 
 // captureCut finds one instant of all members.
-func (s *Store) captureCut(ms []CaptureMember) (*captureCut, error) {
+func (s *Store) captureCut(ms []CaptureMember, view bool) (*captureCut, error) {
 	for try := 1; ; try++ {
-		c, err := s.captureTry(ms)
+		c, err := s.captureTry(ms, view)
 		if c != nil {
 			c.tries = try
 		}
@@ -229319,11 +229399,13 @@ func (s *Store) captureCut(ms []CaptureMember) (*captureCut, error) {
 	}
 }
 
-func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
-	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, taken: map[string]bool{}, sess: map[string]*VolumeSession{}}
+func (s *Store) captureTry(ms []CaptureMember, view bool) (_ *captureCut, err error) {
+	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, taken: map[string]bool{}, sess: map[string]*VolumeSession{},
+		view: view, takes: make([]*scopeTake, len(ms))}
 	defer func() {
 		if err != nil {
 			c.release()
+			c.unpin()
 		}
 	}()
 	if c.heads, err = s.captureHeads(ms, true); err != nil {
@@ -229377,9 +229459,16 @@ func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
 				err = s.captureLook(ms, c)
 			}
 			for id, r := range heads {
-				if w := s.vols.trees[id]; err == nil && r.tree != nil && w != nil && w.own[r.gen] {
+				if err == nil && view {
+					c.pins = append(c.pins, s.pinRoot(volKey(id, r.gen)))
+				} else if w := s.vols.trees[id]; err == nil && r.tree != nil && w != nil && w.own[r.gen] {
 					delete(w.own, r.gen) // the mount would remove it once it has a newer one
 					c.taken[id] = true
+				}
+			}
+			for id, d := range c.sess {
+				if err == nil && view && !d.a.edited {
+					c.pins = append(c.pins, s.pinRoot(volKey(id, d.head.Gen)))
 				}
 			}
 			return heads, err
@@ -229398,7 +229487,10 @@ func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
 		c.heads = heads
 		for _, vol := range slices.Sorted(maps.Keys(c.sess)) {
 			d := c.sess[vol]
-			if d.a.edited || slices.Contains(d.own, d.head.Gen) { // a checkpoint would go with the next one
+			if view && d.a.edited {
+				c.frozen[vol] = d.freeze(true) // a checkpoint like others, which stays while it is pinned
+				c.frozen[vol].hold = true
+			} else if !view && (d.a.edited || slices.Contains(d.own, d.head.Gen)) { // a checkpoint would go with the next one
 				c.frozen[vol] = d.freeze(false)
 			} else {
 				c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: d.head.Gen, commit: d.head.commit, vol: d.head}
@@ -229426,6 +229518,18 @@ func (s *Store) captureLook(ms []CaptureMember, c *captureCut) error {
 		if _, ok := s.buckets[m.Bucket]; !ok {
 			return fmt.Errorf("member %s: %w", m.Name, errNoSuchBucket)
 		}
+		if c.view {
+			t, err := s.takeScope(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, CreatedAt: c.at, SourceBucket: m.Bucket, SourcePrefix: m.Prefix})
+			if err != nil {
+				return err
+			}
+			c.takes[i], c.free = t, append(c.free, func() {
+				if c.takes[i] != nil { // not stored
+					t.drop()
+				}
+			})
+			continue
+		}
 		v, done, err := s.nsObjectView(nsKey(m.Bucket, m.listPrefix()))
 		if err != nil {
 			return err
@@ -229443,7 +229547,7 @@ func (m *CaptureMember) listPrefix() string {
 }
 
 // settle waits until the frozen states are generations.
-func (c *captureCut) settle() error {
+func (c *captureCut) settle() (first error) {
 	for vol, f := range c.frozen {
 		d := c.sess[vol]
 		d.mu.Lock()
@@ -229452,12 +229556,38 @@ func (c *captureCut) settle() error {
 		}
 		root, err := f.root, d.err
 		d.mu.Unlock()
+		if f.pin != nil {
+			c.pins = append(c.pins, f.pin)
+		}
 		if root == nil {
-			return fmt.Errorf("%w: %w", errVolumeFailed, err)
+			first = cmp.Or(first, fmt.Errorf("%w: %w", errVolumeFailed, err))
+			continue
 		}
 		c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: root.Gen, commit: root.commit, vol: root}
 	}
-	return nil
+	return first
+}
+
+func (c *captureCut) unpin() {
+	for _, f := range c.pins {
+		f()
+	}
+	c.pins = nil
+}
+
+// pinRoot keeps a generation from being deleted until the returned function is called, as an open reader does. Held: vols.mu.
+func (s *Store) pinRoot(key string) (unpin func()) {
+	if s.vols.readers == nil {
+		s.vols.readers = map[string]int{}
+	}
+	s.vols.readers[key]++
+	return sync.OnceFunc(func() {
+		s.vols.mu.Lock()
+		defer s.vols.mu.Unlock()
+		if s.vols.readers[key]--; s.vols.readers[key] <= 0 {
+			delete(s.vols.readers, key)
+		}
+	})
 }
 
 // CaptureTake takes a capture. release, if any, is called once the members are held by readers of their own.
@@ -229509,7 +229639,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 	if err := captureCheckMembers(rec.Members); err != nil {
 		return nil, err
 	}
-	c, err := s.captureCut(rec.Members)
+	c, err := s.captureCut(rec.Members, false)
 	if err != nil {
 		return nil, err
 	}
@@ -237058,44 +237188,108 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 		}
 		return summarizeSnapshot(d), err
 	}
-	listPrefix := d.SourcePrefix
-	if listPrefix != "" {
-		listPrefix += "/"
-	}
-	lo := nsKey(d.SourceBucket, listPrefix)
 	s.mu.Lock()
-	if _, ok := s.buckets[d.SourceBucket]; !ok {
-		s.mu.Unlock()
-		return snapshotSummary{}, errNoSuchBucket
-	}
-	v, release, err := s.nsObjectView(lo)
+	t, err := s.takeScope(d)
+	s.mu.Unlock()
 	if err != nil {
-		s.mu.Unlock()
 		return snapshotSummary{}, err
 	}
-	sc, base, changed := s.snapScopes.begin(lo)
-	s.mu.Unlock()
-	var c *snapCatalog
-	defer func() { s.snapScopeEnd(sc, c) }()
-	defer release()
+	_, sum, err := t.store(publish)
+	return sum, err
+}
+
+// scopeTake is a scope as it was at one moment, not stored yet. store or drop ends it.
+type scopeTake struct {
+	s       *Store
+	d       snapshotDescriptorV1
+	lo      string
+	v       *nsView[*objectEntry]
+	release func()
+	flat    bool // no catalog can be made
+	sc      *snapScope
+	base    *snapCatalog
+	changed map[string]struct{}
+	// same, if set, is asked when the scope holds what it held at base, and says whether base serves as the snapshot.
+	same func(base *snapCatalog) bool
+}
+
+// takeScope looks at the scope that d names. Held: mu.
+func (s *Store) takeScope(d snapshotDescriptorV1) (*scopeTake, error) {
+	if _, ok := s.buckets[d.SourceBucket]; !ok {
+		return nil, errNoSuchBucket
+	}
+	t := &scopeTake{s: s, d: d, lo: nsKey(d.SourceBucket, snapListPrefix(d.SourcePrefix)), flat: s.writeSnapshotPages || !s.snapCatalogsHead(d)}
+	var err error
+	if t.v, t.release, err = s.nsObjectView(t.lo); err != nil {
+		return nil, err
+	}
+	if !t.flat {
+		t.sc, t.base, t.changed = s.snapScopes.begin(t.lo)
+	}
+	return t, nil
+}
+
+func snapListPrefix(prefix string) string {
+	if prefix != "" {
+		prefix += "/"
+	}
+	return prefix
+}
+
+// drop ends a take that is not stored; the scope's log goes on as if there had been none.
+func (t *scopeTake) drop() {
+	t.release()
+	if t.sc == nil {
+		return
+	}
+	t.s.mu.Lock()
+	defer t.s.mu.Unlock()
+	if sc := t.sc; t.base != nil && !sc.over {
+		maps.Copy(sc.keys, t.changed)
+	} else {
+		t.base = nil
+	}
+	t.s.snapScopes.end(t.sc, t.base)
+}
+
+// store makes the snapshot durable and publishes it. The catalog is nil if it is stored as a descriptor.
+func (t *scopeTake) store(publish func(id string, data []byte) error) (c *snapCatalog, sum snapshotSummary, err error) {
+	s, d := t.s, t.d
+	defer func() { s.snapScopeEnd(t.sc, c) }()
+	defer t.release()
 	made, sum, err := func() (*snapCatalog, snapshotSummary, error) {
-		if base != nil {
-			if done, ok := s.snapBase(base); ok {
+		if t.base != nil {
+			if done, ok := s.snapBase(t.base); ok {
 				defer done()
-				if rows, ok, err := s.snapChanged(v, len(d.SourceBucket)+1, changed); err != nil {
+				if rows, ok, err := s.snapChanged(t.v, len(d.SourceBucket)+1, t.changed); err != nil {
 					return nil, snapshotSummary{}, err
 				} else if ok {
-					made, err := s.snapCommit(d, base, rows)
+					made, err := s.snapCommit(d, t.base, rows)
 					if err != nil {
 						return nil, snapshotSummary{}, err
+					}
+					if t.same != nil && made.tree == t.base.tree && t.same(t.base) {
+						return t.base, t.base.summary(), nil
 					}
 					return made, made.summary(), publish(d.SnapshotID, made.raw)
 				}
 			}
 		}
-		rows, objs, err := s.snapScopeRows(v, lo, len(d.SourceBucket)+1)
-		if err != nil {
-			return nil, snapshotSummary{}, err
+		var rows []ftRow
+		if t.flat {
+			var err error
+			if d.Entries, err = s.snapshotEntriesOf(t.v, d.SourceBucket, snapListPrefix(d.SourcePrefix)); err != nil {
+				return nil, snapshotSummary{}, err
+			}
+		} else {
+			var objs []nsKV[*objectEntry]
+			var err error
+			if rows, objs, err = s.snapScopeRows(t.v, t.lo, len(d.SourceBucket)+1); err != nil {
+				return nil, snapshotSummary{}, err
+			}
+			for _, o := range objs {
+				d.Entries = append(d.Entries, snapshotEntryOf(o.k, o.v))
+			}
 		}
 		if rows != nil {
 			made, err := s.snapCommit(d, nil, rows)
@@ -237103,9 +237297,6 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 				return nil, snapshotSummary{}, err
 			}
 			return made, made.summary(), publish(d.SnapshotID, made.raw)
-		}
-		for _, o := range objs {
-			d.Entries = append(d.Entries, snapshotEntryOf(o.k, o.v))
 		}
 		data, made, err := s.snapshotForm(d, nil)
 		if err != nil {
@@ -237118,10 +237309,9 @@ func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, d
 		return made, sum, publish(d.SnapshotID, data)
 	}()
 	if err != nil {
-		return snapshotSummary{}, err
+		return nil, snapshotSummary{}, err
 	}
-	c = made
-	return sum, nil
+	return made, sum, nil
 }
 
 // snapScopeRows reads the objects of a scope from the view, and makes them rows if they are to be a catalog: rows is nil if they
@@ -238670,7 +238860,7 @@ func (s *Store) ownCheckpoint(o *owner, state string) error {
 		}
 		ms, of = append(ms, m), append(of, k)
 	}
-	c, err := s.captureCut(ms)
+	c, err := s.captureCut(ms, false)
 	if err != nil {
 		return err
 	}
@@ -239417,6 +239607,7 @@ func ownScope(r *http.Request) *owner {
 // compositions where their bodies are read.
 var ownerOps = map[string]bool{
 	"GET " + zeros3OwnerPath: true, "GET " + zeros3SyncInfoPath: true, "GET " + zeros3SyncObjectPath: true, "GET " + zeros3RangesPath: true,
+	"GET " + zeros3ViewPath: true, "POST " + zeros3ViewPath: true, "DELETE " + zeros3ViewPath: true, "POST " + zeros3ViewReadPath: true, "GET " + zeros3ViewExtentsPath: true,
 	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
@@ -239458,6 +239649,9 @@ func (srv *Server) ownS3(w http.ResponseWriter, r *http.Request, bucket, key, ra
 			return false
 		}
 		if id, _, ok := treeBucket(name); ok && r.Method != http.MethodPut && s.HeadBucket(name) != nil && s.ownHas(o, "tree", id, errNoSuchBucket) == nil {
+			return false
+		}
+		if id, ok := viewBucket(name); ok && r.Method != http.MethodPut && s.HeadBucket(name) != nil && s.views.has(id, o) {
 			return false
 		}
 		if r.Method == http.MethodHead {
@@ -239711,7 +239905,7 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Owners: d.Owners, Owner: name}
+		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -243440,11 +243634,6 @@ func snapBelow(raw string, v *SnapshotView) (bucket string, out []snapshotEntryV
 	return bucket, e[i:n], nil
 }
 
-func (e *snapshotEntryV1) root() (*objectEntry, error) {
-	sum, err := decodeHexSHA256(e.ManifestSHA256)
-	return &objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}, err
-}
-
 // asSnapshot requires that what is below a prefix is what a snapshot has there.
 func (p *transactionPlan) asSnapshot(raw string, v *SnapshotView, fail func(string, ...any) error) error {
 	_, want, err := snapBelow(raw, v)
@@ -243453,7 +243642,7 @@ func (p *transactionPlan) asSnapshot(raw string, v *SnapshotView, fail func(stri
 	}
 	if err := p.below(raw, func(key string, k *transactionKey) error {
 		if len(want) > 0 && want[0].Key == key {
-			e, err := want[0].root()
+			e, err := want[0].object()
 			if want = want[1:]; err != nil || e.manifestUUID == k.cur.manifestUUID && e.manifestSHA256 == k.cur.manifestSHA256 {
 				return err
 			}
@@ -243479,7 +243668,7 @@ func (p *transactionPlan) restore(i int, raw string, v *SnapshotView) error {
 		return err
 	}
 	for j := range want {
-		e, err := want[j].root()
+		e, err := want[j].object()
 		if err == nil && !p.s.haveManifest(bundleManifestRef{uuid: e.manifestUUID, sha: e.manifestSHA256}) {
 			err = fmt.Errorf("%w: change %d: %s of snapshot %s", errManifestUnavailable, i, want[j].Key, v.d.SnapshotID)
 		}
@@ -253898,6 +254087,2120 @@ func hostBootID() []byte {
 }
 
 // =============================================================================
+// 16zx2. Views: read sessions over one cut of many roots (`zeros3 view`, DF205)
+//
+// A consumer that reads for minutes or days - an indexer, a training job, a report - needs all of its input from one state of
+// an application, while that goes on changing. A capture (section 16zj) is such a state, but its members are read
+// through three interfaces, and nothing keeps them while they are read. Without one, each consumer
+// has to fix the head of every root itself, and heads fixed one after the other may show a state that never was.
+//
+// A view is that state together with the right to read it for a time. Its members are snapshots, volume
+// generations and tree generations: either as they are at the instant the view is opened, found as a capture finds it, or those of a
+// capture, or named ones. No member ever changes: a view that cannot give one of them any more has ended, whole.
+//
+// Identity. The cut is the SHA-256 over the names, IDs, generations and commitments of the members. Views of the same
+// members have the same cut, however they came about, whichever server process answers, and wherever packs and caches have the
+// bytes. The view's ID names the session alone. A client that kept a record can ask for its members by commitment, and gets them or an
+// error; with "cut" it gets that very cut or an error.
+//
+// Reading. Every member is a directory of the bucket "view-UUID", under the names that `capture restore` gives its files:
+// NAME/KEY for the objects of a snapshot (without its prefix) and the files of a tree, NAME.img for a volume. It is a name as those of section 16zi:
+// ListObjectsV2, HEAD and GET with ranges and conditions work, nothing can be written. Beside that, one request reads up to
+// viewMaxReads ranges of any members, and another lists what is allocated in a sparse one.
+//
+// Life. A view ends when it is told to, or when nobody has named it for its ttl. While it lasts, its members cannot be deleted, by
+// `retain`, `prune` or anything else in this process. views/ID.json, written durably before the open is answered,
+// makes that hold after a restart, too, and for commands on the stopped store. It has the time the view may end at,
+// which is moved ahead by one write per ttl at most, however many reads there are; so it is never earlier than what a client was told.
+//
+// What a view makes. A generation of a volume in use is one of its writer's own checkpoints, which the writer removes
+// once it is replaced and not pinned. A snapshot is made for the view, unless a view has one with the same content, and is deleted
+// with the last view that names it. The file names it before it is there, and is removed after it, so nothing is
+// left behind by a crash. If something else reads the snapshot at the end, it is tried again later. That of a large prefix stays
+// for another minute (viewLinger): the next view of the prefix then costs what has changed, not what the prefix has.
+// The file is no root and publishes nothing: without it a store has all it had, and older builds read such a store, but do not keep
+// what the views read.
+//
+//	GET    /_zeros3/v1/view                the views; with view= one, which counts as use
+//	POST   /_zeros3/v1/view                ViewRequest: opens one. The client chooses the ID, so a request can be repeated
+//	DELETE /_zeros3/v1/view?view=          ends one
+//	POST   /_zeros3/v1/view/read?view=     ViewReads: many ranges, of any members
+//	GET    /_zeros3/v1/view/extents?view=&path=[&offset=]
+// =============================================================================
+
+const (
+	zeros3ViewPath        = "/_zeros3/v1/view"
+	zeros3ViewReadPath    = "/_zeros3/v1/view/read"
+	zeros3ViewExtentsPath = "/_zeros3/v1/view/extents"
+
+	viewsDir         = "views"
+	viewBucketPrefix = "view-"
+	viewFormat       = "zeros3-view"
+	viewVersion      = 1
+
+	viewsMax       = 256 // of a store
+	viewsMaxOwner  = 64  // of one owner
+	viewTTL        = 10 * time.Minute
+	viewMaxTTL     = 24 * time.Hour
+	viewMaxReads   = 4096
+	viewMaxBytes   = 64 << 20 // of one answer to ViewReads
+	viewMaxExtents = 4096     // of one answer
+	viewRowsKept   = 1 << 16  // entries of a snapshot without a catalog that a view keeps in memory
+
+	viewOpening = "opening"
+	viewOpen    = "open"
+	viewEnding  = "ending"
+)
+
+const (
+	hookViewNamed    = "view-named"    // the file names the snapshots that will be made
+	hookViewMade     = "view-made"     // they are there
+	hookViewRecorded = "view-recorded" // the file is complete
+	hookViewEnding   = "view-ending"   // the file says that the view ends
+	hookViewDropped  = "view-dropped"  // what was made for it is gone
+)
+
+var (
+	errNoSuchView = errors.New("view: no such view, or it has ended")
+	viewMinTTL    = 5 * time.Second // variables for tests
+	viewRetry     = time.Minute     // after which a snapshot that was in use is tried again
+	viewLinger    = time.Minute     // for which a snapshot of viewLingerMin objects outlives its last view
+	viewLingerMin = int64(2048)
+)
+
+// ViewMember is a root in a view. In a request, a snapshot is a Bucket with a Prefix, as it is at the instant, or an ID; a volume or tree is an
+// ID, and Generation 0 means the state at the instant. Commitment, if given, must be the member's.
+type ViewMember struct {
+	Name       string `json:"name"`
+	Kind       string `json:"kind"` // snapshot, volume or tree
+	Bucket     string `json:"bucket,omitempty"`
+	Prefix     string `json:"prefix,omitempty"`
+	ID         string `json:"id,omitempty"`
+	Generation uint64 `json:"generation,omitempty"`
+	// Commitment is the generation's; of a snapshot its catalog's, or else the SHA-256 of its descriptor.
+	Commitment string `json:"commitment,omitempty"`
+	Path       string `json:"path,omitempty"` // in the view: "NAME/", or "NAME.img" of a volume
+	Files      int64  `json:"files,omitempty"`
+	Bytes      int64  `json:"bytes,omitempty"`
+}
+
+// live reports whether a requested member is to be found at the instant.
+func (m *ViewMember) live() bool {
+	return m.Kind == "snapshot" && m.ID == "" || m.Kind != "snapshot" && m.Generation == 0
+}
+
+// ViewRequest opens a view of Members, of a capture (its newest if Generation is 0), or of what another view shows.
+type ViewRequest struct {
+	Version    int          `json:"version"`
+	View       string       `json:"view"` // a UUID; a repeated request answers with the view it opened
+	TTL        int          `json:"ttl_seconds,omitempty"`
+	Members    []ViewMember `json:"members,omitempty"`
+	Capture    string       `json:"capture,omitempty"`
+	Generation uint64       `json:"generation,omitempty"`
+	From       string       `json:"from,omitempty"`
+	// MaxAge: a cut of the same members that an open view has, and that is at most so old, will do.
+	MaxAge int    `json:"max_age_seconds,omitempty"`
+	Cut    string `json:"cut,omitempty"` // refuse any other
+}
+
+// ViewRecord describes an open view.
+type ViewRecord struct {
+	View    string       `json:"view"`
+	Bucket  string       `json:"bucket"` // for S3 clients
+	Cut     string       `json:"cut"`
+	At      time.Time    `json:"at"` // when the members were looked at, by the server's clock
+	Capture string       `json:"capture,omitempty"`
+	Members []ViewMember `json:"members"`
+	TTL     int          `json:"ttl_seconds"`
+	Expires time.Time    `json:"expires"` // if nobody names it until then
+}
+
+// ViewResult is a record with what only the opening knows.
+type ViewResult struct {
+	ViewRecord
+	Present bool  `json:"present,omitempty"`  // opened by an earlier request
+	Shared  bool  `json:"shared,omitempty"`   // the cut of another view
+	Pause   int64 `json:"pause_us,omitempty"` // for how long edits and commits waited
+}
+
+// viewLease is views/ID.json.
+type viewLease struct {
+	Format  string     `json:"format"`
+	Version int        `json:"version"`
+	State   string     `json:"state"`
+	Owner   string     `json:"owner,omitempty"`
+	Request string     `json:"request,omitempty"` // the SHA-256 of what opened it
+	Plan    string     `json:"plan,omitempty"`    // of its members, if all are of one instant
+	Made    []string   `json:"made,omitempty"`    // snapshots that exist for views only
+	Record  ViewRecord `json:"record"`
+}
+
+// view is an open one. The fields before mu do not change; the views' lock guards the others.
+type view struct {
+	s     *Store
+	lease viewLease // Record.Expires is under the views' lock, State under disk
+	ttl   time.Duration
+	by    map[string]*viewRoot // by Path without its end
+	pins  []func()
+
+	uses     int
+	ended    bool
+	deadline time.Time
+	timer    *time.Timer
+	writing  bool
+	lingered bool
+}
+
+type views struct {
+	mu      sync.Mutex
+	m       map[string]*view
+	opening map[string]chan struct{}
+	ending  map[string]*view // whose snapshots stay for a while, or are read by something else
+	closed  bool
+	started bool       // deadlines are kept: the store is served, not merely open for a command
+	busy    int        // operations that write
+	idle    *sync.Cond // on mu, once closed
+	disk    sync.Mutex // files in views/
+}
+
+func viewErr(format string, a ...any) error {
+	return fmt.Errorf("%w: view: "+format, append([]any{errVolumeArgument}, a...)...)
+}
+
+func (m *ViewMember) setPath() {
+	if m.Path = m.Name + "/"; m.Kind == "volume" {
+		m.Path = m.Name + ".img"
+	}
+}
+
+// viewCut is the identity of what the members are.
+func viewCut(ms []ViewMember) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s cut %d\n", viewFormat, len(ms))
+	for _, m := range slices.SortedFunc(slices.Values(ms), func(a, b ViewMember) int { return strings.Compare(a.Name, b.Name) }) {
+		fmt.Fprintf(h, "%s %s %s %d %s\n", m.Name, m.Kind, m.ID, m.Generation, m.Commitment)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func viewCheckMembers(ms []ViewMember) error {
+	if len(ms) == 0 || len(ms) > captureMembers {
+		return viewErr("needs 1 to %d members", captureMembers)
+	}
+	seen := map[string]bool{}
+	for i := range ms {
+		m := &ms[i]
+		low := strings.ToLower(m.Name)
+		if !validBuildJob(m.Name) || strings.HasSuffix(low, ".img") || seen[low] {
+			return viewErr("member name %q: want up to 64 letters, digits, '.', '_' or '-', once, not ending in .img", m.Name)
+		}
+		seen[low] = true
+		ok := validSnapshotUUID(m.ID)
+		switch m.Kind {
+		case "snapshot":
+			ok = m.Generation == 0 && (ok && m.Bucket == "" && m.Prefix == "" || m.ID == "" && m.Bucket != "")
+			m.Prefix = strings.Trim(m.Prefix, "/")
+		case "volume", "tree":
+			ok = ok && m.Bucket == "" && m.Prefix == ""
+		default:
+			ok = false
+		}
+		if _, err := decodeHexSHA256(m.Commitment); err != nil && m.Commitment != "" || m.Commitment != "" && m.live() {
+			ok = false // a state that is not known yet
+		}
+		if !ok {
+			return viewErr("member %s: want a snapshot with a bucket or an ID, or a volume or tree with an ID; a commitment goes with a fixed one", m.Name)
+		}
+		m.Files, m.Bytes = 0, 0
+		m.setPath()
+	}
+	return nil
+}
+
+// ---- opening ----------------------------------------------------------------------
+
+func (o *owner) viewKey() string {
+	if o == nil {
+		return ""
+	}
+	return o.id
+}
+
+func viewDigest(v any) string {
+	b, _ := json.Marshal(v)
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+// ViewOpen opens a view, for an owner if o is not nil.
+func (s *Store) ViewOpen(q ViewRequest, o *owner) (*ViewResult, error) {
+	ttl := time.Duration(q.TTL) * time.Second
+	if q.TTL == 0 {
+		ttl = viewTTL
+	}
+	ways := 0
+	for _, x := range []bool{len(q.Members) > 0, q.Capture != "", q.From != ""} {
+		if x {
+			ways++
+		}
+	}
+	if q.Version != viewVersion || !validSnapshotUUID(q.View) || ways != 1 || q.MaxAge < 0 || q.Generation != 0 && q.Capture == "" ||
+		q.TTL < 0 || ttl < viewMinTTL || ttl > viewMaxTTL {
+		return nil, viewErr("needs version %d, a UUID, one of members, capture and from, and a ttl from %v to %v", viewVersion, viewMinTTL, viewMaxTTL)
+	}
+	if s.sharedOpen {
+		return nil, errors.New("view: the store is open read-only")
+	}
+	q.Members = slices.Clone(q.Members)
+	if len(q.Members) > 0 {
+		if err := viewCheckMembers(q.Members); err != nil {
+			return nil, err
+		}
+	}
+	x := &view{s: s, ttl: ttl, by: map[string]*viewRoot{}}
+	x.lease = viewLease{Format: viewFormat, Version: viewVersion, State: viewOpening, Owner: o.viewKey(),
+		Request: viewDigest(q), Record: ViewRecord{View: q.View, Bucket: viewBucketPrefix + q.View, TTL: int(ttl / time.Second)}}
+	if !slices.ContainsFunc(q.Members, func(m ViewMember) bool { return !m.live() }) && len(q.Members) > 0 {
+		x.lease.Plan = viewDigest(q.Members)
+	}
+
+	w := &s.views
+	for { // one request at a time opens an ID
+		w.mu.Lock()
+		old, other := w.m[q.View], w.opening[q.View]
+		if old != nil {
+			w.mu.Unlock()
+			if old.lease.Owner != x.lease.Owner || old.lease.Request != x.lease.Request {
+				return nil, fmt.Errorf("%w: view %s was opened by another request", errVolumeConflict, q.View)
+			}
+			r, err := s.ViewRenew(q.View, o)
+			if err != nil {
+				return nil, err
+			}
+			return &ViewResult{ViewRecord: *r, Present: true}, nil
+		}
+		if other != nil {
+			w.mu.Unlock()
+			<-other
+			continue
+		}
+		mine := 0
+		for _, v := range w.m {
+			if v.lease.Owner == x.lease.Owner {
+				mine++
+			}
+		}
+		err := error(nil)
+		switch {
+		case w.closed:
+			err = errStoreClosed
+		case w.ending[q.View] != nil:
+			err = errNoSuchView
+		case len(w.m)+len(w.opening) >= viewsMax, o != nil && mine >= viewsMaxOwner:
+			err = fmt.Errorf("%w: too many views; end some, or wait for them to expire", errVolumeHandles)
+		}
+		if err == nil {
+			if w.opening == nil {
+				w.opening = map[string]chan struct{}{}
+			}
+			w.opening[q.View] = make(chan struct{})
+			w.started = true
+		}
+		w.mu.Unlock()
+		if err != nil {
+			return nil, err
+		}
+		break
+	}
+	defer func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		close(w.opening[q.View])
+		delete(w.opening, q.View)
+	}()
+	if !w.enter() {
+		return nil, errStoreClosed
+	}
+	defer w.leave()
+	defer s.beginOp()()
+
+	res := &ViewResult{}
+	err := s.viewFill(x, &q, o, res)
+	if err == nil && q.Cut != "" && !strings.EqualFold(q.Cut, x.lease.Record.Cut) {
+		err = fmt.Errorf("%w: these members are the cut %s", errVolumeConflict, x.lease.Record.Cut)
+	}
+	if err == nil {
+		fireTestHook(hookViewMade)
+		x.lease.State = viewOpen
+		x.lease.Record.Expires = time.Now().Add(2 * ttl).UTC()
+		err = s.viewWrite(x)
+	}
+	if err == nil {
+		fireTestHook(hookViewRecorded)
+		w.mu.Lock()
+		if w.closed {
+			err = errStoreClosed
+		} else {
+			w.add(x)
+			res.ViewRecord = x.record()
+		}
+		w.mu.Unlock()
+	}
+	if err != nil {
+		s.viewDrop(x)
+		return nil, err
+	}
+	return res, nil
+}
+
+// add takes an open view in. Held: mu.
+func (w *views) add(x *view) {
+	if w.m == nil {
+		w.m = map[string]*view{}
+	}
+	w.m[x.lease.Record.View] = x
+	x.deadline = time.Now().Add(x.ttl)
+	if w.started {
+		x.timer = time.AfterFunc(x.ttl, x.expire)
+	}
+}
+
+// record is what clients are told. Held: mu.
+func (x *view) record() ViewRecord {
+	r := x.lease.Record
+	r.Expires = x.deadline.UTC().Round(time.Millisecond)
+	return r
+}
+
+// viewFill finds and pins the members.
+func (s *Store) viewFill(x *view, q *ViewRequest, o *owner, res *ViewResult) error {
+	rec := &x.lease.Record
+	if q.From != "" || x.lease.Plan != "" && q.MaxAge > 0 {
+		if ok, err := s.viewShare(x, q); ok || err != nil {
+			res.Shared = ok
+			return err
+		}
+	}
+	rec.At = time.Now().UTC()
+	rec.Members = q.Members
+	if q.Capture != "" {
+		if err := s.ownHas(o, "tree", q.Capture, errNoSuchFileTree); err != nil {
+			return err
+		}
+		c, err := s.CaptureAt(q.Capture, q.Generation, false)
+		if err != nil {
+			return err
+		}
+		rec.At, rec.Capture = c.Created, fmt.Sprintf("%s@%d", c.Series, c.Generation)
+		for i := range c.Members {
+			m := &c.Members[i]
+			v := ViewMember{Name: m.Name, Kind: m.Kind, ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}
+			v.setPath()
+			rec.Members = append(rec.Members, v)
+		}
+	}
+	var live []CaptureMember
+	var at []int
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		if !m.live() {
+			for kind, none := range map[string]error{"snapshot": errNoSuchSnapshot, "volume": errNoSuchVolume, "tree": errNoSuchFileTree} {
+				if m.Kind == kind && s.ownHas(o, kind, m.ID, none) != nil {
+					return fmt.Errorf("member %s: %w", m.Name, none)
+				}
+			}
+			if err := s.viewPin(x, m, q.Capture != ""); err != nil {
+				return fmt.Errorf("member %s: %w", m.Name, err)
+			}
+			continue
+		}
+		c := CaptureMember{Name: m.Name, Kind: m.Kind, ID: m.ID, Bucket: m.Bucket, Prefix: m.Prefix}
+		kind, id, none := m.Kind, m.ID, map[string]error{"volume": errNoSuchVolume, "tree": errNoSuchFileTree}[m.Kind]
+		if kind == "snapshot" {
+			kind, id, none = "bucket", m.Bucket, errNoSuchBucket
+		}
+		if s.ownHas(o, kind, id, none) != nil {
+			return fmt.Errorf("member %s: %w", m.Name, none)
+		}
+		live, at = append(live, c), append(at, i)
+	}
+	if len(live) > 0 {
+		if err := s.viewTake(x, live, at, res); err != nil {
+			return err
+		}
+	}
+	rec.Cut = viewCut(rec.Members)
+	x.roots()
+	return nil
+}
+
+// viewShare gives x the members of another view.
+func (s *Store) viewShare(x *view, q *ViewRequest) (bool, error) {
+	w := &s.views
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	var from *view
+	for id, v := range w.m {
+		if x.lease.Owner != "" && v.lease.Owner != x.lease.Owner || v.ended {
+			continue
+		}
+		if q.From != "" && id == q.From ||
+			q.From == "" && v.lease.Plan == x.lease.Plan && time.Since(v.lease.Record.At) <= time.Duration(q.MaxAge)*time.Second &&
+				(from == nil || v.lease.Record.At.After(from.lease.Record.At)) {
+			from = v
+		}
+	}
+	if from == nil {
+		if q.From != "" {
+			return false, errNoSuchView
+		}
+		return false, nil
+	}
+	// They are there, since from pins them, and it cannot end while mu is held.
+	r := &x.lease.Record
+	r.At, r.Capture, r.Cut, r.Members = from.lease.Record.At, from.lease.Record.Capture, from.lease.Record.Cut, slices.Clone(from.lease.Record.Members)
+	x.lease.Made = slices.Clone(from.lease.Made)
+	x.lease.Plan = from.lease.Plan
+	for i := range r.Members {
+		x.pins = append(x.pins, s.viewPinned(&r.Members[i]))
+	}
+	x.roots()
+	return true, nil
+}
+
+// viewPinned pins a member that is known to be there, or whose presence is checked afterwards.
+func (s *Store) viewPinned(m *ViewMember) func() {
+	if m.Kind == "snapshot" {
+		return sync.OnceFunc(s.snapPin(m.ID))
+	}
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	return s.pinRoot(volKey(m.ID, m.Generation))
+}
+
+// viewPin pins a fixed member and checks that it is what m says, if m says it. captured: m has a capture's commitment, which of
+// a snapshot is always that of the descriptor.
+func (s *Store) viewPin(x *view, m *ViewMember, captured bool) error {
+	x.pins = append(x.pins, s.viewPinned(m))
+	if captured {
+		c := CaptureMember{Kind: m.Kind, ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}
+		if err := s.captureHas(&c); errors.Is(err, errNoSuchSnapshot) || errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) {
+			return err
+		} else if err != nil {
+			return fmt.Errorf("%w: %w", errVolumeConflict, err)
+		}
+		if m.Kind == "snapshot" {
+			m.Commitment = ""
+		}
+	}
+	return s.viewDescribe(m)
+}
+
+// viewDescribe reads a pinned member's root and completes m from it.
+func (s *Store) viewDescribe(m *ViewMember) error {
+	want := m.Commitment
+	if m.Kind == "snapshot" {
+		c, err := s.snapCatalogAt(m.ID)
+		var sum snapshotSummary
+		if err == nil && c != nil {
+			sum = c.summary()
+		} else if err == nil {
+			var d snapshotDescriptorV1
+			var frame []byte
+			if d, frame, err = s.readSnapshotFrame(m.ID); err == nil {
+				sum = summarizeSnapshot(d)
+				h := sha256.Sum256(frame)
+				sum.Commitment = hex.EncodeToString(h[:])
+			}
+		}
+		if errors.Is(err, fs.ErrNotExist) {
+			err = errNoSuchSnapshot
+		}
+		if err != nil {
+			return err
+		}
+		m.Bucket, m.Prefix, m.Commitment, m.Files, m.Bytes = sum.SourceBucket, sum.SourcePrefix, sum.Commitment, int64(sum.ObjectCount), sum.LogicalBytes
+	} else {
+		k := volumeKind
+		if m.Kind == "tree" {
+			k = fileTreeKind
+		}
+		r, err := s.typedRoot(k, m.ID, m.Generation)
+		if err != nil {
+			return err
+		}
+		m.describe(r)
+	}
+	if want != "" && !strings.EqualFold(want, m.Commitment) {
+		return fmt.Errorf("%w: the store holds a different %s under this ID", errVolumeConflict, m.Kind)
+	}
+	return nil
+}
+
+func (m *ViewMember) describe(r *bundleRoot) {
+	m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+	if r.tree != nil {
+		m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+	} else {
+		m.Bytes = r.vol.Size
+	}
+}
+
+// viewTake finds one instant of the live members, which are those at places at of the record.
+func (s *Store) viewTake(x *view, live []CaptureMember, at []int, res *ViewResult) error {
+	c, err := s.captureCut(live, true)
+	if err != nil {
+		return err
+	}
+	defer c.release()
+	err = c.settle()
+	x.pins = append(x.pins, c.pins...)
+	if err != nil {
+		return err
+	}
+	rec := &x.lease.Record
+	rec.At, res.Pause = c.at, c.pause.Microseconds()
+	var claims []ownClaim
+	for i := range live {
+		m := &rec.Members[at[i]]
+		if m.Kind != "snapshot" {
+			r := c.heads[m.ID]
+			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil { // it may have got its name just now
+				return err
+			}
+			m.describe(r)
+			continue
+		}
+		m.ID = newUUIDv7()
+		x.lease.Made = append(x.lease.Made, m.ID)
+		if o := s.ownerOf("bucket", m.Bucket); o != nil {
+			claims = append(claims, ownClaim{o, ownKey{"snapshot", m.ID}})
+		}
+	}
+	if len(x.lease.Made) == 0 {
+		return nil
+	}
+	if err := s.ownClaims(claims); err != nil {
+		return err
+	}
+	x.lease.Record.Expires = time.Now().Add(x.ttl).UTC()
+	if err := s.viewWrite(x); err != nil {
+		return err
+	}
+	fireTestHook(hookViewNamed)
+	for i := range live {
+		m := &rec.Members[at[i]]
+		if m.Kind != "snapshot" {
+			continue
+		}
+		t := c.takes[i]
+		c.takes[i] = nil
+		t.d.SnapshotID = m.ID
+		t.same = func(base *snapCatalog) bool {
+			unpin, ok := s.views.adopt(s, base.id)
+			if ok {
+				s.ownGone("snapshot", m.ID)
+				x.pins = append(x.pins, unpin)
+				x.lease.Made = append(slices.DeleteFunc(x.lease.Made, func(id string) bool { return id == m.ID }), base.id)
+				m.ID = base.id
+			}
+			return ok
+		}
+		x.pins = append(x.pins, sync.OnceFunc(s.snapPin(m.ID)))
+		if _, _, err := t.store(s.publishSnapshotData); err != nil {
+			return fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		if err := s.viewDescribe(m); err != nil {
+			return fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	slices.Sort(x.lease.Made)
+	x.lease.Made = slices.Compact(x.lease.Made)
+	return nil
+}
+
+// adopt pins a snapshot that was made for views, for another view of the same content. It exists, and cannot go before adopt returns.
+func (w *views) adopt(s *Store, id string) (unpin func(), ok bool) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	ok = w.names(id)
+	for _, v := range w.ending {
+		ok = ok || slices.Contains(v.lease.Made, id)
+	}
+	if !ok {
+		return nil, false
+	}
+	return sync.OnceFunc(s.snapPin(id)), true
+}
+
+// names reports whether an open view exists for which the snapshot was made. Held: mu.
+func (w *views) names(snap string) bool {
+	for _, v := range w.m {
+		if slices.Contains(v.lease.Made, snap) {
+			return true
+		}
+	}
+	return false
+}
+
+// ---- files --------------------------------------------------------------------------
+
+func (s *Store) viewPath(id string) string { return filepath.Join(s.root, viewsDir, id+".json") }
+
+// viewWrite makes the view's file say what x.lease does.
+func (s *Store) viewWrite(x *view) error {
+	w := &s.views
+	w.disk.Lock()
+	defer w.disk.Unlock()
+	w.mu.Lock()
+	b, err := json.MarshalIndent(&x.lease, "", " ")
+	w.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	dir := filepath.Join(s.root, viewsDir)
+	if err := os.Mkdir(dir, 0o755); err == nil {
+		if err := syncDir(s.root); err != nil {
+			return err
+		}
+	} else if !errors.Is(err, fs.ErrExist) {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.viewPath(x.lease.Record.View), append(b, '\n')); err != nil {
+		return err
+	}
+	return syncDir(dir)
+}
+
+// viewErase removes the view's file, and the directory with the last one.
+func (s *Store) viewErase(id string) error {
+	w := &s.views
+	w.disk.Lock()
+	defer w.disk.Unlock()
+	if err := os.Remove(s.viewPath(id)); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	dir := filepath.Join(s.root, viewsDir)
+	if os.Remove(dir) == nil {
+		dir = s.root
+	}
+	return syncDir(dir)
+}
+
+// viewsLoad goes on with the views that the store's last process left, and finishes those that were beginning or ending.
+func (s *Store) viewsLoad() {
+	ents, err := os.ReadDir(filepath.Join(s.root, viewsDir))
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Printf("zeros3: reading the views: %v", err)
+		}
+		return
+	}
+	w := &s.views
+	var over []*view
+	for _, e := range ents {
+		b, err := readBoundedFile(filepath.Join(s.root, viewsDir, e.Name()), 1<<20)
+		x := &view{s: s, by: map[string]*viewRoot{}, lingered: true}
+		if err == nil {
+			err = json.Unmarshal(b, &x.lease)
+		}
+		l := &x.lease
+		if err == nil && (l.Format != viewFormat || l.Version != viewVersion || l.Record.View+".json" != e.Name() || !validSnapshotUUID(l.Record.View)) {
+			err = errors.New("not a view of this build")
+		}
+		if err != nil { // it may be a later build's
+			log.Printf("zeros3: %s/%s is left as it is: %v", viewsDir, e.Name(), err)
+			continue
+		}
+		x.ttl = time.Duration(l.Record.TTL) * time.Second
+		if l.State != viewOpen || time.Now().After(l.Record.Expires) {
+			over = append(over, x)
+			continue
+		}
+		for i := range l.Record.Members {
+			m := l.Record.Members[i]
+			x.pins = append(x.pins, s.viewPinned(&m))
+			if err = s.viewDescribe(&m); err != nil {
+				err = fmt.Errorf("member %s: %w", m.Name, err)
+				break
+			}
+		}
+		x.roots()
+		if err != nil {
+			log.Printf("zeros3: view %s ends: %v", l.Record.View, err)
+			over = append(over, x)
+			continue
+		}
+		x.lingered = false
+		w.mu.Lock()
+		w.add(x)
+		w.mu.Unlock()
+	}
+	for _, x := range over {
+		s.viewDrop(x)
+	}
+}
+
+// enter begins an operation that writes, unless the store is closing. leave ends it.
+func (w *views) enter() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return false
+	}
+	w.busy++
+	return true
+}
+
+func (w *views) leave() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.busy--; w.busy == 0 && w.idle != nil {
+		w.idle.Broadcast()
+	}
+}
+
+// start lets the time of views run out from now on: not in a command that only opens the store, whose work must not be disturbed.
+func (w *views) start() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.started || w.closed {
+		return
+	}
+	w.started = true
+	for _, x := range w.m {
+		x.deadline = time.Now().Add(x.ttl)
+		x.timer = time.AfterFunc(x.ttl, x.expire)
+	}
+}
+
+// stop ends what would write for a view in this process, now and later. The files stay, and so do readers of a store that has moved.
+func (w *views) stop() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.closed, w.idle = true, sync.NewCond(&w.mu)
+	for w.busy > 0 {
+		w.idle.Wait()
+	}
+	for _, l := range []map[string]*view{w.m, w.ending} {
+		for _, x := range l {
+			if x.timer != nil {
+				x.timer.Stop()
+			}
+		}
+	}
+}
+
+// ---- use and end ----------------------------------------------------------------------
+
+func (w *views) find(id string, o *owner) *view {
+	if x := w.m[id]; x != nil && !x.ended && (o == nil || x.lease.Owner == o.id) {
+		return x
+	}
+	return nil
+}
+
+// has reports whether the owner (nil: the store) has the view.
+func (w *views) has(id string, o *owner) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.find(id, o) != nil
+}
+
+// use returns the view and keeps it from ending until done is called. That it was named renews it.
+func (w *views) use(id string, o *owner) (x *view, done func(), err error) {
+	w.start()
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if x = w.find(id, o); x == nil {
+		return nil, nil, errNoSuchView
+	}
+	x.uses++
+	x.renew()
+	return x, func() {
+		w.mu.Lock()
+		x.uses--
+		last := x.ended && x.uses == 0
+		if !x.ended {
+			x.renew()
+		}
+		w.mu.Unlock()
+		if last {
+			x.s.viewDrop(x)
+		}
+	}, nil
+}
+
+// renew moves the deadline, and has the file follow before it is behind. Held: mu.
+func (x *view) renew() {
+	x.deadline = time.Now().Add(x.ttl)
+	if x.lease.Record.Expires.Sub(x.deadline) > x.ttl/4 || x.writing || x.s.views.closed {
+		return
+	}
+	x.writing = true
+	x.lease.Record.Expires = x.deadline.Add(x.ttl).UTC()
+	go func() {
+		w := &x.s.views
+		if !w.enter() {
+			return
+		}
+		defer w.leave()
+		err := x.s.viewKeep(x)
+		if err != nil {
+			log.Printf("zeros3: view %s: it may not outlive a restart: %v", x.lease.Record.View, err)
+		}
+	}()
+}
+
+// viewKeep writes the file of an open view with its new time.
+func (s *Store) viewKeep(x *view) error {
+	defer s.beginOp()()
+	w := &s.views
+	w.mu.Lock()
+	if x.ended || w.closed { // the end has the last word about the file
+		x.writing = false
+		w.mu.Unlock()
+		return nil
+	}
+	x.uses++
+	w.mu.Unlock()
+	err := s.viewWrite(x)
+	w.mu.Lock()
+	x.writing = false
+	if err != nil {
+		x.lease.Record.Expires = time.Time{} // tried again with the next use
+	}
+	x.uses--
+	last := x.ended && x.uses == 0
+	w.mu.Unlock()
+	if last {
+		s.viewDrop(x)
+	}
+	return err
+}
+
+// ViewRenew names a view and returns its record. What it says is durable.
+func (s *Store) ViewRenew(id string, o *owner) (*ViewRecord, error) {
+	w := &s.views
+	x, done, err := w.use(id, o)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	w.mu.Lock()
+	r, late := x.record(), x.writing
+	w.mu.Unlock()
+	if late && w.enter() { // the time was moved just now
+		defer w.leave()
+		if err := s.viewWrite(x); err != nil {
+			return nil, err
+		}
+	}
+	return &r, nil
+}
+
+// Views returns the open views of the owner, or all if o is nil.
+func (s *Store) Views(o *owner) []ViewRecord {
+	w := &s.views
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	out := []ViewRecord{}
+	for id, x := range w.m {
+		if w.find(id, o) != nil {
+			out = append(out, x.record())
+		}
+	}
+	slices.SortFunc(out, func(a, b ViewRecord) int { return cmp.Or(a.At.Compare(b.At), strings.Compare(a.View, b.View)) })
+	return out
+}
+
+func (x *view) expire() {
+	w := &x.s.views
+	w.mu.Lock()
+	if x.ended || w.closed {
+		w.mu.Unlock()
+		return
+	}
+	if left := time.Until(x.deadline); left > 0 || x.uses > 0 {
+		x.timer.Reset(max(left, x.ttl/8))
+		w.mu.Unlock()
+		return
+	}
+	x.ended = true
+	w.mu.Unlock()
+	x.s.viewDrop(x)
+}
+
+// ViewEnd ends a view. Requests that are reading it finish first; new ones do not find it.
+func (s *Store) ViewEnd(id string, o *owner) error {
+	w := &s.views
+	w.mu.Lock()
+	x := w.find(id, o)
+	if x == nil {
+		w.mu.Unlock()
+		return errNoSuchView
+	}
+	x.ended = true
+	last := x.uses == 0
+	w.mu.Unlock()
+	if last {
+		s.viewDrop(x)
+	}
+	return nil
+}
+
+// viewDrop gives up what a view holds that nobody uses: one that ended, was never complete, or was left behind.
+func (s *Store) viewDrop(x *view) {
+	defer s.beginOp()()
+	w := &s.views
+	id := x.lease.Record.View
+	w.mu.Lock()
+	if w.m[id] == x {
+		delete(w.m, id)
+	}
+	x.ended = true
+	if x.timer != nil {
+		x.timer.Stop()
+	}
+	alone := slices.DeleteFunc(slices.Clone(x.lease.Made), w.names) // others may have been made for this one, too
+	w.mu.Unlock()
+	for _, r := range x.by {
+		r.close()
+	}
+	for _, f := range x.pins {
+		f()
+	}
+	x.pins = nil
+	if !w.enter() {
+		return // the next open does the rest: the file is there
+	}
+	defer w.leave()
+	err := error(nil)
+	if len(alone) > 0 {
+		if x.lease.State != viewEnding {
+			w.mu.Lock()
+			x.lease.State, x.lease.Made = viewEnding, alone
+			w.mu.Unlock()
+			err = s.viewWrite(x)
+			fireTestHook(hookViewEnding)
+		}
+		if err == nil && !x.lingered && slices.ContainsFunc(x.lease.Record.Members, func(m ViewMember) bool {
+			return m.Kind == "snapshot" && m.Files >= viewLingerMin && slices.Contains(alone, m.ID)
+		}) {
+			x.lingered = true
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			w.later(x, viewLinger)
+			return
+		}
+		for _, snap := range alone {
+			if err == nil {
+				if err = s.deleteSnapshot(snap); errors.Is(err, errNoSuchSnapshot) {
+					s.ownGone("snapshot", snap)
+					err = nil
+				}
+			}
+		}
+		fireTestHook(hookViewDropped)
+	}
+	if err == nil {
+		err = s.viewErase(id)
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err == nil {
+		delete(w.ending, id)
+		return
+	}
+	if !errors.Is(err, errSnapshotBusy) {
+		log.Printf("zeros3: view %s has ended, but not all that was made for it is gone: %v", id, err)
+	}
+	w.later(x, viewRetry)
+}
+
+// later has viewDrop go on with x after a while. Held: mu.
+func (w *views) later(x *view, after time.Duration) {
+	if w.ending == nil {
+		w.ending = map[string]*view{}
+	}
+	if w.ending[x.lease.Record.View] = x; !w.closed {
+		x.timer = time.AfterFunc(after, func() { x.s.viewDrop(x) })
+	}
+}
+
+// ---- reading --------------------------------------------------------------------------
+
+// viewRoot reads one member. It is opened with the first use.
+type viewRoot struct {
+	s    *Store
+	m    ViewMember
+	at   string // what the paths of its files begin with; of a volume its whole path
+	once sync.Once
+	err  error
+
+	vol  *VolumeReader
+	tree *FileTreeReader
+	cat  *snapCatalog
+	mu   sync.Mutex
+	rows []snapshotEntryV1 // of a snapshot without a catalog
+}
+
+func (x *view) roots() {
+	for _, m := range x.lease.Record.Members {
+		x.by[m.Path] = &viewRoot{s: x.s, m: m, at: m.Path}
+	}
+}
+
+func (r *viewRoot) open() error {
+	r.once.Do(func() {
+		switch r.m.Kind {
+		case "volume":
+			r.vol, r.err = r.s.VolumeOpenReader(r.m.ID, r.m.Generation)
+		case "tree":
+			r.tree, r.err = r.s.FileTreeOpenReader(r.m.ID, r.m.Generation)
+		default:
+			r.cat, r.err = r.s.snapCatalogAt(r.m.ID)
+		}
+	})
+	return r.err
+}
+
+func (r *viewRoot) close() {
+	r.once.Do(func() { r.err = errNoSuchView })
+	if r.vol != nil {
+		r.vol.Close()
+	}
+	if r.tree != nil {
+		r.tree.Close()
+	}
+}
+
+// entries are those of a snapshot without a catalog, by key.
+func (r *viewRoot) entries() ([]snapshotEntryV1, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.rows != nil {
+		return r.rows, nil
+	}
+	d, err := r.s.readSnapshot(r.m.ID)
+	if err == nil && len(d.Entries) <= viewRowsKept {
+		r.rows = d.Entries
+	}
+	return d.Entries, err
+}
+
+// viewFile is an open file of a view.
+type viewFile struct {
+	e       *objectEntry // of an object also its manifest
+	at      time.Time    // of the last change; of an object its manifest says it
+	r       io.ReaderAt
+	extents func(fn func(off, n int64) error) error // nil: all of it
+}
+
+// file opens what p names.
+func (x *view) file(p string) (*viewFile, error) {
+	name, rest, dir := strings.Cut(p, "/")
+	if dir {
+		name += "/"
+	}
+	r := x.by[name]
+	if r == nil {
+		return nil, errNoSuchKey
+	}
+	if err := r.open(); err != nil {
+		return nil, err
+	}
+	switch {
+	case r.vol != nil:
+		root := r.vol.root
+		return &viewFile{e: &objectEntry{etag: hex.EncodeToString(root.commit[:16]) + "-1", size: root.Size, contentType: "application/octet-stream"},
+			at: root.Created, r: r.vol, extents: func(fn func(off, n int64) error) error {
+				return r.vol.Extents(func(e VolumeExtent) error {
+					if e.Zero {
+						return nil // reads as a hole does
+					}
+					return fn(e.Off, e.Len)
+				})
+			}}, nil
+	case r.tree != nil:
+		info, err := r.tree.Stat(rest)
+		if err != nil && !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) && !errors.Is(err, syscall.EINVAL) && !errors.Is(err, syscall.ENAMETOOLONG) {
+			return nil, err
+		}
+		if err != nil || info.Type != 0 || rest == "" || path.Clean(rest) != rest || rest[0] == '/' {
+			return nil, errNoSuchKey
+		}
+		f := &FileTreeFileReader{r: r.tree, Info: info}
+		return &viewFile{e: &objectEntry{etag: treeETag(r.tree.root, info.Ino), size: info.Size, contentType: "application/octet-stream"}, at: info.Mtime, r: f,
+			extents: func(fn func(off, n int64) error) error {
+				return f.Extents(func(e FileTreeExtent) error { return fn(e.Off, e.Len) })
+			}}, nil
+	}
+	e, err := r.object(snapListPrefix(r.m.Prefix) + rest)
+	return &viewFile{e: e}, err
+}
+
+// object finds an object of a snapshot.
+func (r *viewRoot) object(key string) (*objectEntry, error) {
+	defer r.s.beginRead()()
+	if r.cat != nil {
+		v := ftView{s: r.s, kind: snapMap, tree: r.cat.tree}
+		val, ok, err := v.get(key)
+		if err != nil || !ok {
+			return nil, cmp.Or(err, errNoSuchKey)
+		}
+		row, err := snapDecodeRow(val)
+		return row.object(), err
+	}
+	l, err := r.entries()
+	if err != nil {
+		return nil, err
+	}
+	i, ok := slices.BinarySearchFunc(l, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	if !ok {
+		return nil, errNoSuchKey
+	}
+	return l[i].object()
+}
+
+func (r *snapRow) object() *objectEntry {
+	return &objectEntry{manifestUUID: r.uuid(), manifestSHA256: r.sha, size: r.size, etag: r.etag, contentType: r.ctype}
+}
+
+func (e *snapshotEntryV1) object() (*objectEntry, error) {
+	sum, err := decodeHexSHA256(e.ManifestSHA256)
+	return &objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}, err
+}
+
+// reader is f's bytes, also of an object.
+func (f *viewFile) reader(s *Store) (io.ReaderAt, error) {
+	if f.r != nil {
+		return f.r, nil
+	}
+	defer s.beginRead()()
+	man, err := s.servedManifest(f.e.manifestUUID, f.e.manifestSHA256)
+	return &SnapshotFile{s: s, sm: man, Size: f.e.size}, err
+}
+
+// first is the least key of the snapshot that a listing may still want.
+func (r *viewRoot) first(l *keyList, cut string) string {
+	least := ""
+	for _, x := range []string{l.after, l.prefix, l.group} {
+		k, ok := strings.CutPrefix(x, r.at)
+		if !ok {
+			continue
+		}
+		if k != "" && x == l.group { // behind it: no key has a byte above 0xf4
+			k = k[:len(k)-1] + string([]byte{k[len(k)-1] + 1})
+		}
+		least = max(least, k)
+	}
+	return cut + least
+}
+
+// past reports that neither key nor any after it is wanted.
+func (r *viewRoot) past(l *keyList, key string) bool {
+	return key > l.prefix && !strings.HasPrefix(key, l.prefix) || l.group != "" && strings.HasPrefix(r.at, l.group) // all of the member is one group
+}
+
+// list offers the member's files to a listing.
+func (r *viewRoot) list(l *keyList) error {
+	if l.skip(r.at) || l.most <= 0 {
+		return nil
+	}
+	if err := r.open(); err != nil {
+		return err
+	}
+	if r.vol != nil {
+		return l.take(r.at, func() (*objectEntry, time.Time, error) {
+			root := r.vol.root
+			return &objectEntry{etag: hex.EncodeToString(root.commit[:16]) + "-1", size: root.Size}, root.Created, nil
+		})
+	}
+	if r.tree != nil {
+		return r.tree.listInto(l, r.at)
+	}
+	defer r.s.beginRead()()
+	cut := snapListPrefix(r.m.Prefix)
+	if r.cat == nil {
+		all, err := r.entries()
+		if err != nil {
+			return err
+		}
+		i, _ := slices.BinarySearchFunc(all, r.first(l, cut), func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+		for ; i < len(all); i++ {
+			key := r.at + all[i].Key[len(cut):]
+			if r.past(l, key) {
+				return nil
+			}
+			if err := l.take(key, func() (*objectEntry, time.Time, error) { e, err := all[i].object(); return e, time.Time{}, err }); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	v := ftView{s: r.s, kind: snapMap, tree: r.cat.tree}
+	it := v.iter(r.first(l, cut))
+	for it.next() {
+		key := r.at + it.key[len(cut):]
+		if r.past(l, key) {
+			return nil
+		}
+		if l.group != "" && strings.HasPrefix(key, l.group) { // go on behind a group instead of through it
+			it = v.iter(r.first(l, cut))
+			if !it.next() {
+				break
+			}
+			if key = r.at + it.key[len(cut):]; r.past(l, key) {
+				return nil
+			}
+		}
+		if err := l.take(key, func() (*objectEntry, time.Time, error) {
+			row, err := snapDecodeRow(it.val)
+			return row.object(), time.Time{}, err
+		}); err != nil {
+			return err
+		}
+	}
+	return it.err()
+}
+
+// ---- S3 names --------------------------------------------------------------------------
+
+func viewBucket(name string) (id string, ok bool) {
+	id, ok = strings.CutPrefix(name, viewBucketPrefix)
+	return id, ok && validSnapshotUUID(id)
+}
+
+const viewCutHeader = "X-Zeros3-View-Cut"
+
+// handleViewBucket answers a request to a bucket that is a view; false: it is not one.
+func (srv *Server) handleViewBucket(w http.ResponseWriter, r *http.Request, bucket, key string, q url.Values, rawQuery string) bool {
+	id, ok := viewBucket(bucket)
+	if !ok || srv.store.HeadBucket(bucket) == nil {
+		return false
+	}
+	x, done, err := srv.store.views.use(id, ownScope(r))
+	if err != nil {
+		return false
+	}
+	defer done()
+	fail := func(code, msg string) {
+		if r.Method == http.MethodHead {
+			writeS3ErrorStatusOnly(w, code)
+		} else {
+			writeS3Error(w, code, msg, "/"+bucket+"/"+key)
+		}
+	}
+	w.Header().Set(viewCutHeader, x.lease.Record.Cut)
+	switch {
+	case r.Method != http.MethodGet && r.Method != http.MethodHead:
+		fail("AccessDenied", "a view is read-only")
+	case q.Has("uploads") || q.Has("uploadId"):
+		fail("NotImplemented", "a view has no multipart uploads")
+	case key == "" && r.Method == http.MethodHead:
+		w.WriteHeader(http.StatusOK)
+	case key == "" && q.Has("location"):
+		srv.writeLocation(w)
+	case key == "":
+		srv.listView(w, x, bucket, rawQuery)
+	default:
+		cond, err := parseGetCondition(r)
+		if err != nil {
+			fail("InvalidArgument", err.Error())
+			return true
+		}
+		f, err := x.file(key)
+		if errors.Is(err, errNoSuchKey) {
+			fail("NoSuchKey", "the view has no such file")
+		} else if err != nil {
+			fail("InternalError", err.Error())
+		} else if f.r != nil {
+			getReaderAt(w, r, bucket, key, f.e, f.at, f.r, fail)
+		} else if r.Method == http.MethodHead {
+			srv.headEntry(w, r, bucket, key, f.e, nil, cond, false)
+		} else {
+			srv.getEntry(w, r, bucket, key, f.e, cond, false)
+		}
+	}
+	return true
+}
+
+func (srv *Server) listView(w http.ResponseWriter, x *view, bucket, rawQuery string) {
+	listType, prefix, delimiter, token, encoding, most, err := parseListObjectsV2Query(rawQuery)
+	after := ""
+	var first listFirst
+	if err == nil {
+		first, token, after, err = parseListFirst(rawQuery, listType, token)
+	}
+	if err != nil {
+		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
+		return
+	}
+	l := newKeyList(prefix, delimiter, after, most, token == "")
+	for _, name := range slices.Sorted(maps.Keys(x.by)) { // no path of a member begins another's: their files are in this order, too
+		if err = x.by[name].list(l); err != nil {
+			break
+		}
+	}
+	if err != nil && err != errListed {
+		writeInternalError(w, err, "/"+bucket)
+		return
+	}
+	h := &packHandles{fds: &srv.store.fds, scratch: true}
+	defer func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}()
+	writeListPage(w, bucket, prefix, delimiter, token, encoding, most, &l.page, first, func(i int) (time.Time, error) {
+		if e := l.page.contents[i].entry; e.manifestUUID != "" {
+			return srv.store.manifestCreatedAt(e, h)
+		}
+		return l.times[i], nil
+	})
+}
+
+// ---- native requests ---------------------------------------------------------------------
+
+// ViewRead is a range of a file of a view. Length 0 asks for the file's size and ETag only.
+type ViewRead struct {
+	Path   string `json:"path"`
+	Offset int64  `json:"offset"`
+	Length int64  `json:"length"`
+}
+
+// ViewReads asks for many. The answer is the length of a ViewReadHead (4 bytes, big-endian), the head as JSON, and the bytes of all ranges, one
+// after the other.
+type ViewReads struct {
+	Reads []ViewRead `json:"reads"`
+}
+
+type ViewReadHead struct {
+	View    string           `json:"view"`
+	Cut     string           `json:"cut"`
+	Results []ViewReadResult `json:"results"` // one per range
+}
+
+// ViewReadResult says what a range has. It is shorter than asked for where the file ends.
+type ViewReadResult struct {
+	Size   int64  `json:"size"`
+	Length int64  `json:"length"`
+	ETag   string `json:"etag,omitempty"`
+	Error  string `json:"error,omitempty"` // NoSuchKey: there is none in this cut
+}
+
+// ViewExtents is a part of a file's allocated ranges. What lies between them reads as zeros.
+type ViewExtents struct {
+	Size    int64      `json:"size"`
+	Extents [][2]int64 `json:"extents"`        // offset and length
+	Next    int64      `json:"next,omitempty"` // go on from here
+}
+
+func (srv *Server) handleView(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, 4<<20)
+	if !ok {
+		return
+	}
+	s, o := srv.store, ownScope(r)
+	q := parseVolQuery(rawQuery, "view", "path", "offset")
+	id := q.q.Get("view")
+	err := q.err
+	var res any
+	switch op := r.Method + " " + rawPath; {
+	case err != nil:
+	case op == "GET "+zeros3ViewPath && id == "":
+		s.views.start()
+		res = s.Views(o)
+	case op == "GET "+zeros3ViewPath:
+		res, err = s.ViewRenew(id, o)
+	case op == "DELETE "+zeros3ViewPath:
+		if err = s.ViewEnd(id, o); err == nil {
+			res = struct{}{}
+		}
+	case op == "POST "+zeros3ViewPath:
+		var req ViewRequest
+		if err = volJSON(body, &req); err == nil {
+			res, err = s.ViewOpen(req, o)
+		}
+	case op == "POST "+zeros3ViewReadPath, op == "GET "+zeros3ViewExtentsPath:
+		x, done, uerr := s.views.use(id, o)
+		if err = uerr; err != nil {
+			break
+		}
+		defer done()
+		if r.Method == http.MethodGet {
+			res, err = x.extents(q.q.Get("path"), q.num("offset", false))
+			err = cmp.Or(q.err, err)
+			break
+		}
+		var req ViewReads
+		if err = volJSON(body, &req); err == nil {
+			err = x.read(w, req.Reads)
+		}
+		if err == nil {
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown view operation or method")
+		return
+	}
+	if err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+}
+
+func (x *view) extents(p string, from int64) (*ViewExtents, error) {
+	f, err := x.file(p)
+	if err != nil {
+		return nil, err
+	}
+	res := &ViewExtents{Size: f.e.size, Extents: [][2]int64{}}
+	if f.extents == nil {
+		if from < res.Size {
+			res.Extents = append(res.Extents, [2]int64{from, res.Size - from})
+		}
+		return res, nil
+	}
+	full := errors.New("full")
+	err = f.extents(func(off, n int64) error {
+		if n = min(off+n, res.Size) - max(off, from); n <= 0 {
+			return nil
+		}
+		if len(res.Extents) == viewMaxExtents {
+			res.Next = off
+			return full
+		}
+		res.Extents = append(res.Extents, [2]int64{max(off, from), n})
+		return nil
+	})
+	if err == full {
+		err = nil
+	}
+	return res, err
+}
+
+// read answers ViewReads. It returns an error only if nothing was sent.
+func (x *view) read(w http.ResponseWriter, reads []ViewRead) error {
+	if len(reads) == 0 || len(reads) > viewMaxReads {
+		return viewErr("wants 1 to %d ranges", viewMaxReads)
+	}
+	head := ViewReadHead{View: x.lease.Record.View, Cut: x.lease.Record.Cut, Results: make([]ViewReadResult, len(reads))}
+	type open struct {
+		f   *viewFile
+		r   io.ReaderAt
+		err error
+	}
+	files := map[string]*open{}
+	type piece struct {
+		r      io.ReaderAt
+		off, n int64
+	}
+	var pieces []piece
+	total := int64(0)
+	for i, q := range reads {
+		if q.Offset < 0 || q.Length < 0 || q.Length > viewMaxBytes || q.Offset > math.MaxInt64-q.Length {
+			return viewErr("range %d is out of bounds", i)
+		}
+		o := files[q.Path]
+		if o == nil {
+			o = &open{}
+			if o.f, o.err = x.file(q.Path); o.err != nil && !errors.Is(o.err, errNoSuchKey) {
+				return fmt.Errorf("%s: %w", q.Path, o.err)
+			}
+			files[q.Path] = o
+		}
+		res := &head.Results[i]
+		if o.err != nil {
+			res.Error = "NoSuchKey"
+			continue
+		}
+		res.Size, res.ETag = o.f.e.size, o.f.e.etag
+		if res.Length = max(min(q.Length, res.Size-q.Offset), 0); res.Length == 0 {
+			continue
+		}
+		if o.r == nil {
+			if o.r, o.err = o.f.reader(x.s); o.err != nil {
+				return fmt.Errorf("%s: %w", q.Path, o.err)
+			}
+		}
+		if total += res.Length; total > viewMaxBytes {
+			return viewErr("one request takes ranges of at most %d bytes in all", int64(viewMaxBytes))
+		}
+		for off, end := q.Offset, q.Offset+res.Length; off < end; {
+			n := min(end-off, ftReadWindow-off%ftReadWindow)
+			pieces = append(pieces, piece{o.r, off, n})
+			off += n
+		}
+	}
+	h, err := json.Marshal(&head)
+	if err != nil {
+		return err
+	}
+	begun := false
+	begin := func() error { // once the first bytes are proved
+		if begun {
+			return nil
+		}
+		begun = true
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", strconv.FormatInt(4+int64(len(h))+total, 10))
+		w.WriteHeader(http.StatusOK)
+		_, err := w.Write(append(binary.BigEndian.AppendUint32(nil, uint32(len(h))), h...))
+		return err
+	}
+	err = inOrder(len(pieces), min(4, maintWorkers()), func(i int, _ *[]byte) ([]byte, error) {
+		b := pieceBuf(pieces[i].n)
+		if k, err := pieces[i].r.ReadAt(b, pieces[i].off); k < len(b) {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		return b, nil
+	}, func(b []byte) error {
+		err := begin()
+		if err == nil {
+			_, err = w.Write(b)
+		}
+		pieceDone(b)
+		return err
+	})
+	if err == nil {
+		err = begin()
+	}
+	if begun {
+		if err != nil {
+			log.Printf("zeros3: a read of view %s was cut off: %v", head.View, err)
+		}
+		return nil
+	}
+	return err
+}
+
+// ---- clients ------------------------------------------------------------------------------
+
+func viewCall(cfg syncClientConfig, method string, q url.Values, req, out any) error {
+	p, body := zeros3ViewPath, []byte(nil)
+	if len(q) > 0 {
+		p += "?" + q.Encode()
+	}
+	if req != nil {
+		var err error
+		if body, err = json.Marshal(req); err != nil {
+			return err
+		}
+	}
+	return viewSend(cfg, method, p, body, out)
+}
+
+func viewSend(cfg syncClientConfig, method, p string, body []byte, out any) error {
+	resp, data, err := cfg.signAndDoLimit(context.Background(), method, p, body, nil, 64<<20)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nativeError(resp, data)
+	}
+	if out == nil {
+		return nil
+	}
+	return json.Unmarshal(data, out)
+}
+
+// viewReads reads ranges of a view, and gives fn each result with its bytes.
+func viewReads(cfg syncClientConfig, id string, reads []ViewRead, fn func(i int, r ViewReadResult, b []byte) error) error {
+	body, err := json.Marshal(ViewReads{reads})
+	if err != nil {
+		return err
+	}
+	resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodPost, zeros3ViewReadPath+"?view="+id, body, nil, viewMaxBytes+16<<20)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nativeError(resp, data)
+	}
+	var h ViewReadHead
+	bad := errors.New("view: the answer is damaged")
+	if len(data) < 4 || uint64(len(data)-4) < uint64(binary.BigEndian.Uint32(data)) {
+		return bad
+	}
+	n := binary.BigEndian.Uint32(data)
+	if err := json.Unmarshal(data[4:4+n], &h); err != nil || len(h.Results) != len(reads) || h.View != id {
+		return bad
+	}
+	data = data[4+n:]
+	for i, r := range h.Results {
+		if r.Length < 0 || r.Length > int64(len(data)) || r.Length > reads[i].Length {
+			return bad
+		}
+		if err := fn(i, r, data[:r.Length]); err != nil {
+			return err
+		}
+		data = data[r.Length:]
+	}
+	if len(data) > 0 {
+		return bad
+	}
+	return nil
+}
+
+// keepView renews a view until the returned function is called.
+func keepView(cfg syncClientConfig, r *ViewRecord) (stop func()) {
+	quit, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		t := time.NewTicker(max(time.Duration(r.TTL)*time.Second/4, time.Second))
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				if err := viewCall(cfg, http.MethodGet, url.Values{"view": {r.View}}, nil, nil); err != nil {
+					log.Printf("zeros3: view %s: %v", r.View, err)
+				}
+			case <-quit:
+				return
+			}
+		}
+	}()
+	return sync.OnceFunc(func() { close(quit); <-done })
+}
+
+// ViewCopied reports what `view copy` wrote.
+type ViewCopied struct {
+	View    string `json:"view"`
+	Cut     string `json:"cut"`
+	Out     string `json:"out"`
+	Files   int64  `json:"files"`
+	Bytes   int64  `json:"bytes"`         // of the files, holes included
+	Fetched int64  `json:"bytes_fetched"` // content that the server sent
+}
+
+// viewCopy writes the members of a view named in only (none: all) as files below out, which must not exist. Trees go
+// as `tree export -endpoint` does it: with modes, links and attributes, every chunk proved. Objects and volumes are read from the view.
+func viewCopy(cfg syncClientConfig, id, out string, only []string, owners bool, workers int) (res ViewCopied, err error) {
+	var rec ViewRecord
+	if err := viewCall(cfg, http.MethodGet, url.Values{"view": {id}}, nil, &rec); err != nil {
+		return res, err
+	}
+	for _, n := range only {
+		if !slices.ContainsFunc(rec.Members, func(m ViewMember) bool { return m.Name == n }) {
+			return res, fmt.Errorf("view: no member %q", n)
+		}
+	}
+	defer keepView(cfg, &rec)()
+	res.View, res.Cut, res.Out = rec.View, rec.Cut, filepath.Clean(out)
+	if _, err := os.Lstat(res.Out); err == nil {
+		return res, fmt.Errorf("view: %s exists", res.Out)
+	}
+	stage, err := os.MkdirTemp(filepath.Dir(res.Out), filepath.Base(res.Out)+".copying-")
+	if err != nil {
+		return res, err
+	}
+	defer func() {
+		if err != nil {
+			ftRemoveStage(stage)
+		}
+	}()
+	for _, m := range rec.Members {
+		if len(only) > 0 && !slices.Contains(only, m.Name) {
+			continue
+		}
+		dst := filepath.Join(stage, strings.TrimSuffix(m.Path, "/"))
+		switch m.Kind {
+		case "tree":
+			src := &treePeer{cfg: cfg, workers: workers}
+			var r TreeRestoreResult
+			r, err = restoreTree(context.Background(), treeRestoreConfig{Source: src, Tree: m.ID, Gen: m.Generation, Out: dst, Owners: owners})
+			src.close()
+			if err == nil && r.Commitment != m.Commitment {
+				err = errors.New("the server sent another generation")
+			}
+			res.Files, res.Bytes, res.Fetched = res.Files+m.Files, res.Bytes+m.Bytes, res.Fetched+r.Fetched+r.Ranges
+		case "volume":
+			err = viewCopyVolume(cfg, id, &m, dst, &res)
+		default:
+			err = viewCopyObjects(cfg, id, &m, dst, &res)
+		}
+		if err != nil {
+			return res, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	syncFS(stage)
+	if err := errors.Join(os.Chmod(stage, 0o755), syncDir(stage)); err != nil {
+		return res, err
+	}
+	if err := os.Rename(stage, res.Out); err != nil {
+		return res, err
+	}
+	return res, syncDir(filepath.Dir(res.Out))
+}
+
+func viewCopyVolume(cfg syncClientConfig, id string, m *ViewMember, dst string, res *ViewCopied) error {
+	f, err := os.OpenFile(dst, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := f.Truncate(m.Bytes); err != nil {
+		return err
+	}
+	var reads []ViewRead
+	room := int64(viewMaxBytes)
+	flush := func() error {
+		if len(reads) == 0 {
+			return nil
+		}
+		err := viewReads(cfg, id, reads, func(i int, r ViewReadResult, b []byte) error {
+			if r.Length != reads[i].Length {
+				return io.ErrUnexpectedEOF
+			}
+			res.Fetched += r.Length
+			_, err := f.WriteAt(b, reads[i].Offset)
+			return err
+		})
+		reads, room = reads[:0], viewMaxBytes
+		return err
+	}
+	for at := int64(0); ; {
+		var x ViewExtents
+		q := url.Values{"view": {id}, "path": {m.Path}, "offset": {fmt.Sprint(at)}}
+		if err := viewSend(cfg, http.MethodGet, zeros3ViewExtentsPath+"?"+q.Encode(), nil, &x); err != nil {
+			return err
+		}
+		for _, e := range x.Extents {
+			for off, end := e[0], e[0]+e[1]; off < end; {
+				n := min(end-off, room)
+				reads = append(reads, ViewRead{m.Path, off, n})
+				off, room = off+n, room-n
+				if room == 0 || len(reads) == viewMaxReads {
+					if err := flush(); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		if at = x.Next; at == 0 {
+			break
+		}
+	}
+	res.Files, res.Bytes = res.Files+1, res.Bytes+m.Bytes
+	return flush()
+}
+
+func viewCopyObjects(cfg syncClientConfig, id string, m *ViewMember, dst string, res *ViewCopied) error {
+	if err := os.Mkdir(dst, 0o755); err != nil {
+		return err
+	}
+	cfg.Bucket = viewBucketPrefix + id
+	l, err := listSourceObjects(cfg, m.Path)
+	if err != nil {
+		return err
+	}
+	var reads []ViewRead
+	room := int64(viewMaxBytes)
+	flush := func() error {
+		if len(reads) == 0 {
+			return nil
+		}
+		err := viewReads(cfg, id, reads, func(i int, r ViewReadResult, b []byte) error {
+			if r.Length != reads[i].Length {
+				return io.ErrUnexpectedEOF
+			}
+			f, err := os.OpenFile(filepath.Join(dst, reads[i].Path[len(m.Path):]), os.O_WRONLY|os.O_CREATE, 0o644)
+			if err != nil {
+				return err
+			}
+			res.Fetched += r.Length
+			_, err = f.WriteAt(b, reads[i].Offset)
+			return errors.Join(err, f.Close())
+		})
+		reads, room = reads[:0], viewMaxBytes
+		return err
+	}
+	for _, e := range l {
+		rel, ok := strings.CutPrefix(e.Key, m.Path)
+		if dir := strings.TrimSuffix(rel, "/"); ok && dir != rel && e.Size == 0 && (dir == "" || fs.ValidPath(dir)) {
+			if err := os.MkdirAll(filepath.Join(dst, dir), 0o755); err != nil {
+				return err
+			}
+			continue
+		}
+		if !ok || !fs.ValidPath(rel) || rel == "." || strings.ContainsRune(rel, 0) {
+			return fmt.Errorf("the key %q cannot be a file; read it from the bucket %s", e.Key, cfg.Bucket)
+		}
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dst, rel)), 0o755); err != nil {
+			return err
+		}
+		for off := int64(0); off < e.Size || off == 0; {
+			n := min(e.Size-off, room)
+			reads = append(reads, ViewRead{e.Key, off, n})
+			if off, room = off+n, room-n; room == 0 || len(reads) == viewMaxReads {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+			if n == 0 {
+				break
+			}
+		}
+		res.Files, res.Bytes = res.Files+1, res.Bytes+e.Size
+	}
+	return flush()
+}
+
+const viewUsage = `usage: zeros3 view COMMAND [flags] ...
+Read sessions: many roots of one application, as they are at one instant, readable for as long as somebody uses them.
+  open MEMBER=ROOT... | capture:SERIES[@N] | VIEW    prints the record; VIEW: what another view shows
+         ROOT: s3://BUCKET[/PREFIX], volume:UUID[@N], tree:UUID[@N] or snapshot:UUID; without @N the state at this instant
+         -ttl 10m             how long it lasts after its last use
+         -max-age 0s          an open view of the same members that is not older will do
+         -cut HEX             refuse any other state
+  run [flags of open] ROOTS... -- COMMAND [ARG]...   opens one, keeps it for COMMAND, which finds it in
+         ZEROS3_VIEW, ZEROS3_VIEW_BUCKET, ZEROS3_VIEW_CUT and AWS_ENDPOINT_URL, and ends it
+  list; show VIEW; renew VIEW; end VIEW
+  ls VIEW [PREFIX]            the files, as JSON lines
+  cat [-offset N] [-length N] VIEW PATH
+  copy -out DIR [-owners] VIEW [MEMBER]...   as files, from the running server
+Every S3 client reads a view as the bucket view-UUID. Where: -endpoint URL; list and end also take -store DIR (stopped).`
+
+// runCommand runs a program found as a shell finds it, with this process's files, and returns its exit status. Signals go on to it.
+func runCommand(args, env []string) (code int, err error) {
+	bin := ""
+	if strings.Contains(args[0], "/") {
+		bin = args[0]
+	} else {
+		for _, d := range filepath.SplitList(os.Getenv("PATH")) {
+			fi, err := os.Stat(filepath.Join(cmp.Or(d, "."), args[0]))
+			if err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0 {
+				bin = filepath.Join(cmp.Or(d, "."), args[0])
+				break
+			}
+		}
+	}
+	if bin == "" {
+		return 0, fmt.Errorf("view run: no program %q in PATH", args[0])
+	}
+	sig := make(chan os.Signal, 4)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	defer signal.Stop(sig)
+	p, err := os.StartProcess(bin, args, &os.ProcAttr{Env: env, Files: []*os.File{os.Stdin, os.Stdout, os.Stderr}})
+	if err != nil {
+		return 0, err
+	}
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		for {
+			select {
+			case x := <-sig:
+				p.Signal(x)
+			case <-done:
+				return
+			}
+		}
+	}()
+	st, err := p.Wait()
+	if err != nil {
+		return 0, err
+	}
+	if code = st.ExitCode(); code < 0 { // a signal ended it
+		code = 1
+	}
+	return code, nil
+}
+
+// parseViewRoots reads what a view is to show.
+func parseViewRoots(args []string, q *ViewRequest) error {
+	if len(args) == 1 {
+		if c, ok := strings.CutPrefix(args[0], "capture:"); ok {
+			var err error
+			q.Capture, q.Generation, err = captureArg(c)
+			return err
+		}
+		if validSnapshotUUID(args[0]) {
+			q.From = args[0]
+			return nil
+		}
+	}
+	for _, a := range args {
+		name, root, _ := strings.Cut(a, "=")
+		m := ViewMember{Name: name}
+		if id, ok := strings.CutPrefix(root, "snapshot:"); ok {
+			m.Kind, m.ID = "snapshot", id
+		} else {
+			fixed := ""
+			if !strings.HasPrefix(root, "s3://") {
+				root, fixed, _ = strings.Cut(root, "@")
+			}
+			c, err := parseCaptureMember(name + "=" + root)
+			if err != nil {
+				return fmt.Errorf("%q is not MEMBER=s3://BUCKET[/PREFIX], volume:UUID[@N], tree:UUID[@N] or snapshot:UUID", a)
+			}
+			m.Kind, m.ID, m.Bucket, m.Prefix = c.Kind, c.ID, c.Bucket, c.Prefix
+			if fixed != "" {
+				if m.Generation, err = strconv.ParseUint(fixed, 10, 64); err != nil || m.Generation == 0 {
+					return fmt.Errorf("%q: no generation %q", a, fixed)
+				}
+			}
+		}
+		q.Members = append(q.Members, m)
+	}
+	return viewCheckMembers(q.Members)
+}
+
+func runView(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, viewUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	args = args[1:]
+	var command []string
+	if i := slices.Index(args, "--"); cmd == "run" {
+		if i < 0 || i == len(args)-1 {
+			usage()
+		}
+		args, command = args[:i], args[i+1:]
+	}
+	f := flag.NewFlagSet("view "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), viewUsage) }
+	dir, out, cut := f.String("store", "", ""), f.String("out", "", ""), f.String("cut", "", "")
+	ttl, age := f.Duration("ttl", viewTTL, ""), f.Duration("max-age", 0, "")
+	off, length := f.Int64("offset", 0, ""), f.Int64("length", -1, "")
+	owners, workers := f.Bool("owners", false, ""), f.Int("workers", defaultTransferWorkers, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args)
+	cfg, remote := online()
+	code := 0
+	err := func() error {
+		if remote == (*dir != "") || *dir != "" && cmd != "list" && cmd != "end" {
+			return errors.New("give -endpoint, or for list and end -store")
+		}
+		if err := validateWorkers(*workers); err != nil {
+			return err
+		}
+		want := map[string][2]int{"list": {0, 0}, "show": {1, 1}, "renew": {1, 1}, "end": {1, 1}, "ls": {1, 2}, "cat": {2, 2}, "copy": {1, captureMembers + 1},
+			"open": {1, captureMembers}, "run": {1, captureMembers}}
+		if n, ok := want[cmd]; !ok || f.NArg() < n[0] || f.NArg() > n[1] {
+			usage()
+		}
+		id := f.Arg(0)
+		if cmd != "open" && cmd != "run" && cmd != "list" && !validSnapshotUUID(id) {
+			return fmt.Errorf("%q is not a view's UUID", id)
+		}
+		if *dir != "" {
+			s, done, err := captureOpen(*dir, nil, true)
+			if err != nil {
+				return err
+			}
+			if cmd == "end" {
+				err = s.ViewEnd(id, nil)
+			} else {
+				volPrint(s.Views(nil))
+			}
+			return errors.Join(err, done())
+		}
+		open := func() (r ViewResult, err error) {
+			q := ViewRequest{Version: viewVersion, View: newUUIDv7(), TTL: int(ttl.Round(time.Second) / time.Second), MaxAge: int(age.Round(time.Second) / time.Second), Cut: *cut}
+			if err = parseViewRoots(f.Args(), &q); err == nil {
+				err = viewCall(cfg, http.MethodPost, nil, q, &r)
+			}
+			return r, err
+		}
+		switch cmd {
+		case "open":
+			r, err := open()
+			if err != nil {
+				return err
+			}
+			volPrint(r)
+		case "run":
+			r, err := open()
+			if err != nil {
+				return err
+			}
+			stop := keepView(cfg, &r.ViewRecord)
+			env := append(os.Environ(), "ZEROS3_VIEW="+r.View, "ZEROS3_VIEW_BUCKET="+r.Bucket, "ZEROS3_VIEW_CUT="+r.Cut, "AWS_ENDPOINT_URL="+cfg.Endpoint,
+				"AWS_ACCESS_KEY_ID="+cfg.Creds.AccessKeyID, "AWS_SECRET_ACCESS_KEY="+cfg.Creds.SecretAccessKey, "AWS_REGION="+cfg.Region)
+			code, err = runCommand(command, env)
+			stop()
+			return errors.Join(err, viewCall(cfg, http.MethodDelete, url.Values{"view": {r.View}}, nil, nil))
+		case "list":
+			l := []ViewRecord{}
+			if err := viewCall(cfg, http.MethodGet, nil, nil, &l); err != nil {
+				return err
+			}
+			volPrint(l)
+		case "show", "renew":
+			var r ViewRecord
+			if err := viewCall(cfg, http.MethodGet, url.Values{"view": {id}}, nil, &r); err != nil {
+				return err
+			}
+			volPrint(r)
+		case "end":
+			return viewCall(cfg, http.MethodDelete, url.Values{"view": {id}}, nil, nil)
+		case "ls":
+			cfg.Bucket = viewBucketPrefix + id
+			l, err := listSourceObjects(cfg, f.Arg(1))
+			enc := json.NewEncoder(os.Stdout)
+			for i := range l {
+				err = cmp.Or(err, enc.Encode(struct {
+					Path     string `json:"path"`
+					Size     int64  `json:"size"`
+					ETag     string `json:"etag"`
+					Modified string `json:"modified"`
+				}{l[i].Key, l[i].Size, strings.Trim(l[i].ETag, `"`), l[i].LastModified}))
+			}
+			return err
+		case "cat":
+			for at, end := *off, *length; end != 0; {
+				n := int64(8 << 20)
+				if end > 0 {
+					n = min(n, end)
+				}
+				got := int64(0)
+				err := viewReads(cfg, id, []ViewRead{{f.Arg(1), at, n}}, func(_ int, r ViewReadResult, b []byte) error {
+					if r.Error != "" {
+						return errNoSuchKey
+					}
+					got = r.Length
+					_, err := os.Stdout.Write(b)
+					return err
+				})
+				if err != nil {
+					return err
+				}
+				if at += got; got < n {
+					break
+				}
+				if end > 0 {
+					end -= got
+				}
+			}
+		case "copy":
+			if *out == "" {
+				usage()
+			}
+			r, err := viewCopy(cfg, id, *out, f.Args()[1:], *owners, *workers)
+			if err != nil {
+				return err
+			}
+			volPrint(r)
+		}
+		return nil
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %v\n", strings.TrimPrefix(err.Error(), "volume: "))
+		os.Exit(1)
+	}
+	if code != 0 {
+		os.Exit(code)
+	}
+}
+
+// =============================================================================
 // 16zx3. Stages: application transitions prepared before they are decided (`zeros3 stage`, DF206)
 //
 // A release, an import or a rewrite of a data set replaces much of what a prefix holds. Put in place, it is visible half done and
@@ -256124,6 +258427,8 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
+	case "view":
+		runView(args)
 	case "pool":
 		runPool(args)
 	case "replica":
@@ -256141,7 +258446,7 @@ func main() {
 	case "stage":
 		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, stage, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, stage, dataset, transfer, capture, view, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
