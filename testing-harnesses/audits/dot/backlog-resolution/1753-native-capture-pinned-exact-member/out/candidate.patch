@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "d47ae2018c7b6012dbba2f53653661eac7ded88c90b0e11956c961bc85118d89"
+ 
+ // END rgProducerSource
+ 
+@@ -231498,26 +231498,46 @@
+ 
+ // captureSideAt opens a capture; every member must be there as recorded.
+ func (s *Store) captureSideAt(series string, gen uint64) (*captureSide, error) {
+-	c, err := s.CaptureAt(series, gen, true)
++	c, err := s.CaptureAt(series, gen, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	name := fmt.Sprintf("%s@%d", c.Series, c.Generation)
+-	if len(c.Missing) > 0 {
+-		return nil, fmt.Errorf("%w: not all of capture %s is there: %s", errVolumeConflict, name, strings.Join(c.Missing, "; "))
+-	}
+ 	x := &captureSide{name: name, members: c.Members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(c.Members)), open: make([]bool, len(c.Members))}
++	sums := map[string][32]byte{}
+ 	for i := range x.members {
+ 		m := &x.members[i]
++		var have [32]byte
+ 		root := m.root()
+-		if _, err = x.hold.open(s, &root); err == nil && m.Kind == "snapshot" {
+-			var d snapshotDescriptorV1
+-			d, err = s.readSnapshot(m.ID)
+-			x.entries[i] = d.Entries
++		if m.Kind == "snapshot" {
++			v := x.hold.snaps[m.ID]
++			if v == nil {
++				v = &SnapshotView{s: s, unpin: s.snapPin(m.ID)}
++				x.hold.snaps[m.ID] = v
++				var frame []byte
++				if v.d, frame, err = s.readSnapshotFrame(m.ID); err == nil {
++					have = sha256.Sum256(frame)
++					sums[m.ID] = have
++				}
++			} else {
++				have = sums[m.ID]
++			}
++			if err == nil {
++				x.entries[i] = v.d.Entries
++			}
++		} else if _, err = x.hold.open(s, &root); err == nil {
++			if m.Kind == "volume" {
++				have = x.hold.vols[volKey(m.ID, m.Generation)].root.commit
++			} else {
++				have = x.hold.trees[volKey(m.ID, m.Generation)].root.commit
++			}
++		}
++		if err == nil && hex.EncodeToString(have[:]) != m.Commitment {
++			err = fmt.Errorf("the store holds a different %s under this ID", m.Kind)
+ 		}
+ 		if err != nil {
+ 			x.hold.close()
+-			return nil, fmt.Errorf("member %s: %w", m.Name, err)
++			return nil, fmt.Errorf("%w: not all of capture %s is there: %s: %v", errVolumeConflict, name, m.Name, err)
+ 		}
+ 	}
+ 	return x, nil

@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeCapturePinnedMember1753
+=== RUN   TestBacklogNativeCapturePinnedMember1753/catalog-false
+    regression_test.go:86: capture1753 catalog=false trial=0 candidate=true ns=9663236 alloc=4552112
+    regression_test.go:86: capture1753 catalog=false trial=0 candidate=false ns=26543322 alloc=13613936
+    regression_test.go:86: capture1753 catalog=false trial=1 candidate=false ns=33409033 alloc=13619368
+    regression_test.go:86: capture1753 catalog=false trial=1 candidate=true ns=7658839 alloc=4551776
+    regression_test.go:86: capture1753 catalog=false trial=2 candidate=true ns=13730374 alloc=4552112
+    regression_test.go:86: capture1753 catalog=false trial=2 candidate=false ns=22406589 alloc=13614008
+=== RUN   TestBacklogNativeCapturePinnedMember1753/catalog-true
+    regression_test.go:86: capture1753 catalog=true trial=0 candidate=true ns=8594321 alloc=5855848
+    regression_test.go:86: capture1753 catalog=true trial=0 candidate=false ns=16909711 alloc=13072616
+    regression_test.go:86: capture1753 catalog=true trial=1 candidate=false ns=15933667 alloc=13072952
+    regression_test.go:86: capture1753 catalog=true trial=1 candidate=true ns=9532720 alloc=5855848
+    regression_test.go:86: capture1753 catalog=true trial=2 candidate=true ns=8888406 alloc=5855176
+    regression_test.go:86: capture1753 catalog=true trial=2 candidate=false ns=23643528 alloc=13072280
+--- PASS: TestBacklogNativeCapturePinnedMember1753 (2.40s)
+    --- PASS: TestBacklogNativeCapturePinnedMember1753/catalog-false (1.83s)
+    --- PASS: TestBacklogNativeCapturePinnedMember1753/catalog-true (0.57s)
+PASS
