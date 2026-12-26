@@ -1,0 +1,34 @@
+=== RUN   TestBacklogVersionClock1610
+=== RUN   TestBacklogVersionClock1610/put
+    regression_test.go:184: clock1610 checkpoint=false next=put old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/marker
+    regression_test.go:184: clock1610 checkpoint=false next=marker old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/delete-current
+    regression_test.go:184: clock1610 checkpoint=false next=delete-current old_ids=0 deep=true
+=== RUN   TestBacklogVersionClock1610/group-delete-marker
+    regression_test.go:184: clock1610 checkpoint=false next=group-delete-marker old_ids=0 deep=true
+=== RUN   TestBacklogVersionClock1610/put-checkpoint
+    regression_test.go:184: clock1610 checkpoint=true next=put old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/marker-checkpoint
+    regression_test.go:184: clock1610 checkpoint=true next=marker old_ids=1 deep=true
+=== RUN   TestBacklogVersionClock1610/delete-current-checkpoint
+    regression_test.go:184: clock1610 checkpoint=true next=delete-current old_ids=0 deep=true
+=== RUN   TestBacklogVersionClock1610/group-delete-marker-checkpoint
+    regression_test.go:184: clock1610 checkpoint=true next=group-delete-marker old_ids=0 deep=true
+--- PASS: TestBacklogVersionClock1610 (0.04s)
+    --- PASS: TestBacklogVersionClock1610/put (0.01s)
+    --- PASS: TestBacklogVersionClock1610/marker (0.00s)
+    --- PASS: TestBacklogVersionClock1610/delete-current (0.00s)
+    --- PASS: TestBacklogVersionClock1610/group-delete-marker (0.00s)
+    --- PASS: TestBacklogVersionClock1610/put-checkpoint (0.01s)
+    --- PASS: TestBacklogVersionClock1610/marker-checkpoint (0.01s)
+    --- PASS: TestBacklogVersionClock1610/delete-current-checkpoint (0.01s)
+    --- PASS: TestBacklogVersionClock1610/group-delete-marker-checkpoint (0.01s)
+=== RUN   TestBacklogVersionClockWitness1610
+    regression_test.go:236: clock1610 healthy 8192 rows 20k hinted lookups=1.981633ms
+    regression_test.go:262: clock1610 native history decode witness=false rows=8192 elapsed=20.83973ms alloc=14155776
+    regression_test.go:262: clock1610 native history decode witness=true rows=8192 elapsed=30.40534ms alloc=14155776
+    regression_test.go:262: clock1610 native history decode witness=true rows=8192 elapsed=24.746562ms alloc=14155776
+    regression_test.go:262: clock1610 native history decode witness=false rows=8192 elapsed=17.645095ms alloc=14155776
+--- PASS: TestBacklogVersionClockWitness1610 (0.12s)
+PASS

@@ -1,0 +1,657 @@
+{
+  "raw_bytes": 2863042,
+  "plain_bytes": 5843968,
+  "full_decode_ns": 15273548,
+  "toc_compressed": 7701,
+  "toc_decoded": 89590,
+  "cold_metadata_bytes": 7757,
+  "toc_ns": 1171519,
+  "entries": 483,
+  "regular_files": 71,
+  "regular_bytes": 5577486,
+  "compressed_range_sum": 2855164,
+  "interstitial_bytes": 948,
+  "median_selected": 496,
+  "negative_checks": 3,
+  "files": [
+    {
+      "name": "lib/apk/db/lock",
+      "logical": 0,
+      "range_bytes": 0,
+      "decoded_frame": 0,
+      "trailing": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ns": 0
+    },
+    {
+      "name": "bin/busybox",
+      "logical": 833104,
+      "range_bytes": 524610,
+      "decoded_frame": 834560,
+      "trailing": 0,
+      "sha": "8b7c559b8cccca0d30d01bc4b5dc944766208a53d18a03aa8afe97252207521f",
+      "ns": 3797325
+    },
+    {
+      "name": "lib/ld-musl-x86_64.so.1",
+      "logical": 580144,
+      "range_bytes": 390060,
+      "decoded_frame": 580608,
+      "trailing": 93,
+      "sha": "45c6ee3bd1862697eab8058ec0e462f5a760927331c709d7d233da8ffee40e9e",
+      "ns": 2092471
+    },
+    {
+      "name": ".prefetch.landmark",
+      "logical": 1,
+      "range_bytes": 949,
+      "decoded_frame": 43520,
+      "trailing": 0,
+      "sha": "dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8",
+      "ns": 156317
+    },
+    {
+      "name": "etc/alpine-release",
+      "logical": 7,
+      "range_bytes": 118,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "adfd5666b735e8f90dec03769a84d624675243d1c08f7f6b1f7ad107378b868e",
+      "ns": 52719
+    },
+    {
+      "name": "etc/apk/arch",
+      "logical": 7,
+      "range_bytes": 178,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62",
+      "ns": 39059
+    },
+    {
+      "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+      "logical": 451,
+      "range_bytes": 491,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4",
+      "ns": 39289
+    },
+    {
+      "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+      "logical": 451,
+      "range_bytes": 490,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "ebf31683b56410ecc4c00acd9f6e2839e237a3b62b5ae7ef686705c7ba0396a9",
+      "ns": 40391
+    },
+    {
+      "name": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+      "logical": 451,
+      "range_bytes": 500,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c",
+      "ns": 61513
+    },
+    {
+      "name": "etc/apk/repositories",
+      "logical": 101,
+      "range_bytes": 145,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "229f299a9633b0d019e2cb23f1b82eab1d9d25bd10c9ac2e826a3f423569179b",
+      "ns": 32189
+    },
+    {
+      "name": "etc/apk/world",
+      "logical": 59,
+      "range_bytes": 182,
+      "decoded_frame": 2048,
+      "trailing": 0,
+      "sha": "713e3907167dce202d7c16034831af3d670191382a3e9026e0ac0a4023013201",
+      "ns": 40311
+    },
+    {
+      "name": "etc/crontabs/root",
+      "logical": 283,
+      "range_bytes": 215,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "575d810a9fae5f2f0671c9b2c0ce973e46c7207fbe5cb8d1b0d1836a6a0470e3",
+      "ns": 33741
+    },
+    {
+      "name": "etc/fstab",
+      "logical": 89,
+      "range_bytes": 147,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "a3efca2e8d62785c87517283092b4c800d88612b6f3f06b80a4c2f39d8e68841",
+      "ns": 33671
+    },
+    {
+      "name": "etc/group",
+      "logical": 697,
+      "range_bytes": 485,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "132d13f9260edf201efd1400b830ec39d25769c1a5b5a5dc74acdfed126f9d0a",
+      "ns": 36705
+    },
+    {
+      "name": "etc/hostname",
+      "logical": 10,
+      "range_bytes": 100,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "d906aecb61d076a967d9ffe8821c7b04b063f72df9d9e35b33ef36b1c0d98f16",
+      "ns": 34342
+    },
+    {
+      "name": "etc/hosts",
+      "logical": 79,
+      "range_bytes": 154,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "e3998dbe02b51dada33de87ae43d18a93ab6915b9e34f5a751bf2b9b25a55492",
+      "ns": 45178
+    },
+    {
+      "name": "etc/inittab",
+      "logical": 570,
+      "range_bytes": 320,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "54a5f36970125bf70cdf7b215c9e12a287d92ad76a693bd72aec4cbc5645df87",
+      "ns": 36635
+    },
+    {
+      "name": "etc/issue",
+      "logical": 54,
+      "range_bytes": 174,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "a4be0ab75350d651c481975dae8a0315366c8f8d6cd8a5163360ad4583dd12e0",
+      "ns": 34472
+    },
+    {
+      "name": "etc/logrotate.d/acpid",
+      "logical": 140,
+      "range_bytes": 232,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031",
+      "ns": 32329
+    },
+    {
+      "name": "etc/modprobe.d/aliases.conf",
+      "logical": 1545,
+      "range_bytes": 737,
+      "decoded_frame": 2560,
+      "trailing": 0,
+      "sha": "3ebaba946f213670170c7d69949f690a3854553bd0b1560f1d980cba4c83a942",
+      "ns": 35864
+    },
+    {
+      "name": "etc/modprobe.d/blacklist.conf",
+      "logical": 1998,
+      "range_bytes": 1053,
+      "decoded_frame": 2560,
+      "trailing": 0,
+      "sha": "2e2a6fd7a554924bbb5cbdd30f73dc05963fe0c458437b520cf4d503d4d73ff7",
+      "ns": 36385
+    },
+    {
+      "name": "etc/modprobe.d/i386.conf",
+      "logical": 122,
+      "range_bytes": 171,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "6c46c4cbfb8b7594f19eb94801a350fa2221ae9ac5239a8819d15555caa76ae8",
+      "ns": 32429
+    },
+    {
+      "name": "etc/modprobe.d/kms.conf",
+      "logical": 91,
+      "range_bytes": 138,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "50467fa732f809f3a2bb5738628765c5f895c3a237e1c1ad09f85d41fd9ca7c5",
+      "ns": 31247
+    },
+    {
+      "name": "etc/modules",
+      "logical": 15,
+      "range_bytes": 152,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "2c881de75a5409c35d2433a24f180b8b02ba478ef2c1c60ea3434a35bcbc335d",
+      "ns": 29865
+    },
+    {
+      "name": "etc/motd",
+      "logical": 283,
+      "range_bytes": 420,
+      "decoded_frame": 5120,
+      "trailing": 0,
+      "sha": "4ada0c700c4460f85252987092650c6708f17b4ccebc9ae4fcf8732089a1485f",
+      "ns": 34101
+    },
+    {
+      "name": "etc/network/if-up.d/dad",
+      "logical": 218,
+      "range_bytes": 286,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "eadec0a3e18ef58316d8657c6e42b6f4d35d26de52d19cfeb3d3a256622c955b",
+      "ns": 36805
+    },
+    {
+      "name": "etc/os-release",
+      "logical": 164,
+      "range_bytes": 200,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "6950837973749035b1d917645294ddd870b1bb17bc4249010c59d94f96695158",
+      "ns": 33961
+    },
+    {
+      "name": "etc/passwd",
+      "logical": 1230,
+      "range_bytes": 707,
+      "decoded_frame": 5120,
+      "trailing": 0,
+      "sha": "832cd0f75b227d13aac82b1f70b7f90191a4186c151f9db50851d209c45ede11",
+      "ns": 38338
+    },
+    {
+      "name": "etc/profile",
+      "logical": 279,
+      "range_bytes": 292,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "28579f918f45e625fd1cf828a735cc1b2c507f93dd17e80e1c34e920b68270d1",
+      "ns": 32168
+    },
+    {
+      "name": "etc/profile.d/color_prompt",
+      "logical": 295,
+      "range_bytes": 288,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "a00b56dbd437d3f2c32ced50974daa3cfc84a8dd1cbaf75cf307be20b398fc75",
+      "ns": 31427
+    },
+    {
+      "name": "etc/protocols",
+      "logical": 1865,
+      "range_bytes": 1127,
+      "decoded_frame": 2560,
+      "trailing": 0,
+      "sha": "a6695dbd53b87c7b41dfdafd40b1c8ba34fed2f0fa8eaaa296ad17c0b154603e",
+      "ns": 34782
+    },
+    {
+      "name": "etc/securetty",
+      "logical": 65,
+      "range_bytes": 137,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "b8c0476e6ba1fcb82449441af35eccae25c1b435c9515051fb68fe964cf720f6",
+      "ns": 32890
+    },
+    {
+      "name": "etc/services",
+      "logical": 36141,
+      "range_bytes": 13263,
+      "decoded_frame": 36864,
+      "trailing": 0,
+      "sha": "e96af627f7774e8c87b0de843556a355fea6150c4d64fa4e2ff2c5fd610e7a79",
+      "ns": 143647
+    },
+    {
+      "name": "etc/shadow",
+      "logical": 441,
+      "range_bytes": 246,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "a6d0f683be1a0d5ae3f9797ff630e737ebfd451e211f4a87f6f8c9ce7eb06d33",
+      "ns": 44437
+    },
+    {
+      "name": "etc/shells",
+      "logical": 38,
+      "range_bytes": 156,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "24be6ceb236610df45684c83b06c918ae45635be55f69975e43676b7595bbc5f",
+      "ns": 58158
+    },
+    {
+      "name": "etc/ssl/cert.pem",
+      "logical": 232598,
+      "range_bytes": 130408,
+      "decoded_frame": 233984,
+      "trailing": 0,
+      "sha": "6b8abc4d98f4259b5e7a43788ff1d549ec1c986c2fde6277695cb337a3d1d2ed",
+      "ns": 596792
+    },
+    {
+      "name": "etc/ssl/ct_log_list.cnf",
+      "logical": 412,
+      "range_bytes": 342,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b",
+      "ns": 91177
+    },
+    {
+      "name": "etc/ssl/ct_log_list.cnf.dist",
+      "logical": 412,
+      "range_bytes": 368,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b",
+      "ns": 40271
+    },
+    {
+      "name": "etc/ssl/misc/CA.pl",
+      "logical": 7598,
+      "range_bytes": 2902,
+      "decoded_frame": 8704,
+      "trailing": 0,
+      "sha": "61ab95f7e96f2b0f2acdcafb8afde2f6c43e899416397230c2fae9c1e701e45b",
+      "ns": 100472
+    },
+    {
+      "name": "etc/ssl/misc/tsget.pl",
+      "logical": 6579,
+      "range_bytes": 2596,
+      "decoded_frame": 7168,
+      "trailing": 0,
+      "sha": "ba6bd559aca1eec63e53916facd080a6386b8288ad44be5655b8ca015734dd74",
+      "ns": 60291
+    },
+    {
+      "name": "etc/ssl/openssl.cnf",
+      "logical": 10909,
+      "range_bytes": 3963,
+      "decoded_frame": 11776,
+      "trailing": 0,
+      "sha": "f10ba64917b4458fafc1e078c2eb9e6a7602e68fc98c2e9e6df5e1636ae27d6b",
+      "ns": 80932
+    },
+    {
+      "name": "etc/ssl/openssl.cnf.dist",
+      "logical": 10909,
+      "range_bytes": 3999,
+      "decoded_frame": 12288,
+      "trailing": 0,
+      "sha": "f10ba64917b4458fafc1e078c2eb9e6a7602e68fc98c2e9e6df5e1636ae27d6b",
+      "ns": 60351
+    },
+    {
+      "name": "etc/sysctl.conf",
+      "logical": 53,
+      "range_bytes": 168,
+      "decoded_frame": 1536,
+      "trailing": 0,
+      "sha": "8bba47da45bc8715c69ac904a60410eabffaa7bbbef640f9c1368ab9c48493d0",
+      "ns": 37928
+    },
+    {
+      "name": "etc/sysctl.d/00-alpine.conf",
+      "logical": 1084,
+      "range_bytes": 642,
+      "decoded_frame": 2048,
+      "trailing": 0,
+      "sha": "7d11e1fb448b04837d13f36cd3215f7bf8884e6511a3e0f5176973568639d5d0",
+      "ns": 36905
+    },
+    {
+      "name": "etc/udhcpd.conf",
+      "logical": 4169,
+      "range_bytes": 2004,
+      "decoded_frame": 6656,
+      "trailing": 0,
+      "sha": "16daf0239bfec792a50e5386049c476f0d61b14ff3ddc2a122267b840a060d98",
+      "ns": 45779
+    },
+    {
+      "name": "lib/apk/db/installed",
+      "logical": 11226,
+      "range_bytes": 5017,
+      "decoded_frame": 12288,
+      "trailing": 0,
+      "sha": "2ff1ffbe447c3c05d818af5da3f218d8aba952da10c183c1a8eb5417dd0633c4",
+      "ns": 56765
+    },
+    {
+      "name": "lib/apk/db/scripts.tar",
+      "logical": 9728,
+      "range_bytes": 1449,
+      "decoded_frame": 10240,
+      "trailing": 0,
+      "sha": "fb478fb3843700205e9ae4a123846b123b26369c3e136af7c8b61b9e90a58886",
+      "ns": 47121
+    },
+    {
+      "name": "lib/apk/db/triggers",
+      "logical": 76,
+      "range_bytes": 241,
+      "decoded_frame": 2048,
+      "trailing": 0,
+      "sha": "61d773a03faa651b40390ef0c54abed77f0f5bfbf21afd0e637dbab6a941078d",
+      "ns": 36475
+    },
+    {
+      "name": "lib/libcrypto.so.1.1",
+      "logical": 2597536,
+      "range_bytes": 1241437,
+      "decoded_frame": 2597888,
+      "trailing": 99,
+      "sha": "655df5accaa344f2ec3049b45ca5107aba40d6329177527d9a25dbfbe79d8164",
+      "ns": 7828744
+    },
+    {
+      "name": "lib/libssl.so.1.1",
+      "logical": 519632,
+      "range_bytes": 220816,
+      "decoded_frame": 519680,
+      "trailing": 137,
+      "sha": "e4aac1c732e23878c7d7e62a5e5cb62daf1ae5ce69d559e9708bb805280632d3",
+      "ns": 1083286
+    },
+    {
+      "name": "lib/libz.so.1.2.11",
+      "logical": 100144,
+      "range_bytes": 54953,
+      "decoded_frame": 107520,
+      "trailing": 0,
+      "sha": "8fa61d14b3c55f8b59bf9b2c5fd997f248dabcd5862cbd55a9acc9aa4e4efab0",
+      "ns": 285572
+    },
+    {
+      "name": "sbin/apk",
+      "logical": 211304,
+      "range_bytes": 108905,
+      "decoded_frame": 226304,
+      "trailing": 0,
+      "sha": "f9f46c4f29bdb09142e325b3936d9c25da86d18d01cad8792cd5f4f915a115c9",
+      "ns": 424872
+    },
+    {
+      "name": "sbin/ldconfig",
+      "logical": 393,
+      "range_bytes": 496,
+      "decoded_frame": 4608,
+      "trailing": 0,
+      "sha": "b4a2c06db38742e8c42c3c9838b285a7d8cdac6c091ff3df5ff9a15f1e41b9c7",
+      "ns": 37587
+    },
+    {
+      "name": "sbin/mkmntdirs",
+      "logical": 13968,
+      "range_bytes": 2728,
+      "decoded_frame": 47616,
+      "trailing": 0,
+      "sha": "4749b14bcb5e2195699f49a363f276014b1d5fe3f8230d317938b09670c1a9c8",
+      "ns": 82154
+    },
+    {
+      "name": "usr/bin/getconf",
+      "logical": 37832,
+      "range_bytes": 11271,
+      "decoded_frame": 38400,
+      "trailing": 0,
+      "sha": "a6da093756e1f3ce14dcd32440289fbf69de866aca43fad367b96d97a500d304",
+      "ns": 192100
+    },
+    {
+      "name": "usr/bin/getent",
+      "logical": 52968,
+      "range_bytes": 18413,
+      "decoded_frame": 56320,
+      "trailing": 0,
+      "sha": "d44dac4b9ed59ccd13535d856cb3dc91ba9064eeaed0c9bc1a86a490bf3e2b5d",
+      "ns": 132039
+    },
+    {
+      "name": "usr/bin/iconv",
+      "logical": 26336,
+      "range_bytes": 8209,
+      "decoded_frame": 29696,
+      "trailing": 0,
+      "sha": "cb62ebbf4fcfc912640f48b484cf759f44ae9ad927330384dca1eb06653dd633",
+      "ns": 72590
+    },
+    {
+      "name": "usr/bin/ldd",
+      "logical": 55,
+      "range_bytes": 575,
+      "decoded_frame": 19456,
+      "trailing": 0,
+      "sha": "6a7c601fc1766d952f477d13bd9d9dfd481c898d358f3d7120cda6afdd8878c6",
+      "ns": 29735
+    },
+    {
+      "name": "usr/bin/scanelf",
+      "logical": 83720,
+      "range_bytes": 36876,
+      "decoded_frame": 91136,
+      "trailing": 0,
+      "sha": "3e2db7f354ee2b63c7b55b525df460e9a62664a839bdc6780c60944ac2a1bcfc",
+      "ns": 174714
+    },
+    {
+      "name": "usr/bin/ssl_client",
+      "logical": 13968,
+      "range_bytes": 3638,
+      "decoded_frame": 36352,
+      "trailing": 0,
+      "sha": "0bd0fa5c2f48b7e2c98e2f5c77f477f80e0b18b6622c4031435e521c55e3f07d",
+      "ns": 50566
+    },
+    {
+      "name": "usr/lib/engines-1.1/afalg.so",
+      "logical": 22768,
+      "range_bytes": 6415,
+      "decoded_frame": 23552,
+      "trailing": 0,
+      "sha": "f048647b24d367511e1833e8d2728141c84b4fc13f4d7c02be925dd4712038d3",
+      "ns": 60441
+    },
+    {
+      "name": "usr/lib/engines-1.1/capi.so",
+      "logical": 13856,
+      "range_bytes": 1470,
+      "decoded_frame": 14848,
+      "trailing": 0,
+      "sha": "d27854c902aa94c4567782ad3f282760996ba141c856b3629816919ec1118727",
+      "ns": 42104
+    },
+    {
+      "name": "usr/lib/engines-1.1/padlock.so",
+      "logical": 26512,
+      "range_bytes": 7744,
+      "decoded_frame": 28672,
+      "trailing": 0,
+      "sha": "4a5cc0001682a0ed168c3f44bd92afd36905dfd556cd5ca01a2c93a75d04703b",
+      "ns": 104228
+    },
+    {
+      "name": "usr/lib/libtls-standalone.so.1.0.0",
+      "logical": 96096,
+      "range_bytes": 34225,
+      "decoded_frame": 117760,
+      "trailing": 0,
+      "sha": "b208c93a44d1b9d01f5e52cd4da9500aa45b290bffffe8100c32ca2127b395ad",
+      "ns": 203507
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+      "logical": 451,
+      "range_bytes": 495,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4",
+      "ns": 30656
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+      "logical": 451,
+      "range_bytes": 495,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "ebf31683b56410ecc4c00acd9f6e2839e237a3b62b5ae7ef686705c7ba0396a9",
+      "ns": 23786
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+      "logical": 451,
+      "range_bytes": 494,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "1bb2a846c0ea4ca9d0e7862f970863857fc33c32f5506098c636a62a726a847b",
+      "ns": 21823
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+      "logical": 451,
+      "range_bytes": 496,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c",
+      "ns": 20982
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+      "logical": 451,
+      "range_bytes": 494,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "73867d92083f2f8ab899a26ccda7ef63dfaa0032a938620eda605558958a8041",
+      "ns": 20601
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+      "logical": 451,
+      "range_bytes": 494,
+      "decoded_frame": 1024,
+      "trailing": 0,
+      "sha": "9a4cd858d9710963848e6d5f555325dc199d1c952b01cf6e64da2c15deedbd97",
+      "ns": 21402
+    },
+    {
+      "name": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+      "logical": 451,
+      "range_bytes": 1003,
+      "decoded_frame": 512,
+      "trailing": 619,
+      "sha": "780b3ed41786772cbc7b68136546fa3f897f28a23b30c72dde6225319c44cfff",
+      "ns": 21062
+    }
+  ]
+}

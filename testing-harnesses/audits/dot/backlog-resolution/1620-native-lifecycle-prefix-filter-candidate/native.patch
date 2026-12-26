@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244753,7 +244753,13 @@
+ // objectDue is the first instant at which one of rules, whose prefixes key may or may not have, ends an object, and that rule.
+ func lifecycleObjectDue(rules []*lifecycleRule, key string, size int64, created time.Time) (at time.Time, by *lifecycleRule) {
+ 	for _, r := range rules {
+-		if t, ok := r.objectDue(created); ok && (by == nil || t.Before(at)) && r.fits(size) && strings.HasPrefix(key, r.prefix) {
++		// Check the inexpensive immutable predicates before computing a
++		// calendar date. A scope with a root rule may cover many unrelated
++		// nested rules; their dates cannot affect this key.
++		if !r.fits(size) || !strings.HasPrefix(key, r.prefix) {
++			continue
++		}
++		if t, ok := r.objectDue(created); ok && (by == nil || t.Before(at)) {
+ 			at, by = t, r
+ 		}
+ 	}
+@@ -244813,6 +244819,20 @@
+ 
+ // lifecycleRows decides about the retained rows of one key, cur being its object: which go now, the oldest first.
+ func lifecycleRows(rules []*lifecycleRule, key string, rows []*historyVersionEntry, cur *objectEntry, c *lifecycleClock) (picks []lifecyclePick) {
++	// A history can have thousands of retained versions but the matching
++	// prefix set is the same for every row. Preserve caller order for ties.
++	// A small common scope needs no heap allocation.
++	var local [16]*lifecycleRule
++	matching := local[:0]
++	for _, r := range rules {
++		if strings.HasPrefix(key, r.prefix) {
++			matching = append(matching, r)
++		}
++	}
++	if len(matching) == 0 {
++		return nil
++	}
++	rules = matching
+ 	since := c.now.Add(-operationRetention).UnixMilli()
+ 	held := func(e *historyVersionEntry) bool { // a retry may ask for its receipt
+ 		return operationMarked(e.manifestUUID, since) != operationNone || operationMarked(e.versionID, since) != operationNone
+@@ -244839,10 +244859,10 @@
+ 		var at time.Time
+ 		var by *lifecycleRule
+ 		for _, r := range rules {
+-			if r.oldDays == 0 || marker && r.sized() || !r.fits(e.size) || !strings.HasPrefix(key, r.prefix) {
++			if r.oldDays == 0 || marker && r.sized() || !r.fits(e.size) || kept < r.newer {
+ 				continue
+ 			}
+-			if t := lifecycleMidnight(from, r.oldDays); kept >= r.newer && (by == nil || t.Before(at)) {
++			if t := lifecycleMidnight(from, r.oldDays); by == nil || t.Before(at) {
+ 				at, by = t, r
+ 			}
+ 		}
+@@ -244866,7 +244886,7 @@
+ 		var at time.Time
+ 		var by *lifecycleRule
+ 		for _, r := range rules {
+-			if r.sized() || !strings.HasPrefix(key, r.prefix) {
++			if r.sized() {
+ 				continue
+ 			}
+ 			t, ok := r.objectDue(born)
