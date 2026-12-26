@@ -1,0 +1,393 @@
+//go:build df200lab
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// Lab of DF200. LAB_DATA holds NN/ (directories), NN.img (file system images) and NN.tar of successive releases.
+// Every release becomes one generation (or version) of the same root, with a day of maintenance after it.
+
+type labRemote struct {
+	h          http.Handler
+	rtt        atomic.Int64
+	gets, down atomic.Int64
+	puts, up   atomic.Int64
+}
+
+type labCount struct {
+	http.ResponseWriter
+	n *atomic.Int64
+}
+
+func (c labCount) Write(p []byte) (int, error) { c.n.Add(int64(len(p))); return c.ResponseWriter.Write(p) }
+
+func (r *labRemote) ServeHTTP(w http.ResponseWriter, q *http.Request) {
+	switch q.Method {
+	case "GET":
+		r.gets.Add(1)
+		w = labCount{w, &r.down}
+	case "PUT", "POST":
+		r.puts.Add(1)
+		r.up.Add(max(q.ContentLength, 0))
+	}
+	if d := r.rtt.Load(); d > 0 {
+		time.Sleep(time.Duration(d))
+	}
+	r.h.ServeHTTP(w, q)
+}
+
+func labAlloc(dir string) (n int64) {
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			if fi, err := d.Info(); err == nil {
+				n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+			}
+		}
+		return nil
+	})
+	return
+}
+
+func labCPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+}
+
+func labFileSum(t *testing.T, p string) (sum [32]byte) {
+	f, err := os.Open(p)
+	mustOK(t, err)
+	defer f.Close()
+	h := sha256.New()
+	_, err = io.Copy(h, f)
+	mustOK(t, err)
+	return [32]byte(h.Sum(nil))
+}
+
+func TestDF200Lab(t *testing.T) {
+	data, kind := os.Getenv("LAB_DATA"), os.Getenv("LAB_KIND")
+	if data == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	remoteDiskCacheBytes = 0
+	if os.Getenv("LAB_LOG") != "" {
+		log.SetOutput(os.Stderr)
+	}
+	out := func(m map[string]any) {
+		m["arm"], m["kind"], m["policy"], m["round"], m["set"] = os.Getenv("LAB_ARM"), kind, os.Getenv("LAB_POLICY"), os.Getenv("LAB_ROUND"), filepath.Base(data)
+		b, _ := json.Marshal(m)
+		fmt.Println(string(b))
+	}
+	rdir := t.TempDir()
+	rs, err := OpenStore(rdir)
+	mustOK(t, err)
+	defer rs.Close()
+	mustOK(t, rs.CreateBucket("remote-packs"))
+	creds := Credentials{AccessKeyID: "AKIADF200REMOTEACCES1", SecretAccessKey: "DF200RemoteSecretKeyForZeroS3Test012345"}
+	rem := &labRemote{h: NewServer(rs, creds, "us-east-1")}
+	ts := httptest.NewServer(rem)
+	defer ts.Close()
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", creds.AccessKeyID)
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", creds.SecretAccessKey)
+	dir := filepath.Join(t.TempDir(), "s")
+	mustOK(t, os.MkdirAll(dir, 0o755))
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.Close())
+	if os.Getenv("LAB_POLICY") == "cold" {
+		_, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Bucket: volTierBucket, Tier: "cold"})
+		mustOK(t, err)
+	}
+	mustOK(t, RemoteInit(dir, remoteConfig{Endpoint: ts.URL, Bucket: "remote-packs", Prefix: "lab", Region: "us-east-1"}))
+	_, err = RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true})
+	mustOK(t, err)
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	var shift time.Duration
+	maintNow = func() time.Time { return time.Now().Add(shift) }
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	var maintCPU float64
+	var byteDays, written float64
+	passes := func(n int) (last MaintReport) {
+		c0 := labCPU()
+		for range n {
+			rep, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+			last = rep
+			written += float64(rep.BytesWritten)
+			if rep.Placement != nil && rep.Placement.RemoteError+rep.Placement.OffloadError != "" {
+				t.Fatalf("%+v", rep.Placement)
+			}
+		}
+		maintCPU += labCPU() - c0
+		return
+	}
+	n := 0
+	var tree *FileTreeRoot
+	var vol *VolumeRoot
+	for ; ; n++ {
+		base := filepath.Join(data, fmt.Sprintf("%02d", n))
+		if _, err := os.Stat(base + ".tar"); err != nil {
+			break
+		}
+		if kind == "objects" || kind == "mixed" {
+			f, err := os.Open(base + ".tar")
+			mustOK(t, err)
+			bs, rerr := io.ReadAll(f); mustOK(t, rerr); _, err = s.PutObject("b", "release.tar", bs, "", nil)
+			f.Close()
+			mustOK(t, err)
+		}
+		if kind == "tree" || kind == "mixed" {
+			if tree == nil {
+				tree, err = s.FileTreeCreate()
+				mustOK(t, err)
+			}
+			w, err := s.FileTreeOpen(tree.Tree, 0)
+			mustOK(t, err)
+			_, err = w.SyncDir(base, "/", FileTreeSyncOptions{})
+			mustOK(t, err)
+			_, err = w.Commit()
+			mustOK(t, err)
+			mustOK(t, w.Close())
+		}
+		if kind == "volume" || kind == "mixed" {
+			f, err := os.Open(base + ".img")
+			mustOK(t, err)
+			fi, _ := f.Stat()
+			if vol == nil {
+				vol, err = s.VolumeImportFile(base+".img", VolumeGeometry{})
+				mustOK(t, err)
+			} else {
+				w, err := s.VolumeOpenWriter(vol.Volume, 0)
+				mustOK(t, err)
+				a, b := make([]byte, 64<<10), make([]byte, 64<<10)
+				for off := int64(0); off < fi.Size(); off += int64(len(a)) {
+					_, err := f.ReadAt(a, off)
+					mustOK(t, err)
+					_, err = w.ReadAt(b, off)
+					mustOK(t, err)
+					for k := 0; k < len(a); k += 4096 {
+						if !bytes.Equal(a[k:k+4096], b[k:k+4096]) {
+							_, err = w.WriteAt(a[k:k+4096], off+int64(k))
+							mustOK(t, err)
+						}
+					}
+				}
+				_, err = w.Commit()
+				mustOK(t, err)
+				mustOK(t, w.Close())
+			}
+			f.Close()
+		}
+		for range 2 {
+			shift += 12 * time.Hour
+			passes(3)
+			byteDays += float64(labAlloc(dir)) / 2
+		}
+	}
+	shift += 48 * time.Hour
+	last := passes(4)
+	census := func() map[string]any {
+		var hot, coldLocal, stubs, remote int64
+		kept := 0
+		st := s.packSnap()
+		for i, p := range st.packs {
+			switch {
+			case st.isGone(uint32(i)):
+			case p.tier != tierCold:
+				hot += p.size
+			case remoteBodyAt(p.path) != nil:
+				remote += p.size
+				if fi, err := os.Stat(p.path); err == nil {
+					stubs += fi.Sys().(*syscall.Stat_t).Blocks * 512
+				}
+			default:
+				coldLocal += p.size
+				kept++
+			}
+		}
+		return map[string]any{"hot": hot, "cold_local": coldLocal, "cold_local_packs": kept, "stubs": stubs, "remote": remote}
+	}
+	m := census()
+	m["step"], m["alloc"], m["remote_store"], m["byte_days"], m["written"], m["maint_cpu"] = "settled", labAlloc(dir), rs.objBytes(t), byteDays, written, maintCPU
+	near, nearCold := 0, 0
+	if rr, err := s.reachabilityScan(false, nil); err == nil && rr.listNodes != nil {
+		for _, sum := range rr.listNodes.keys {
+			near++
+			if l, ok := s.packSnap().lookup(sum); ok && s.packSnap().packs[l.pack].tier == tierCold {
+				nearCold++
+			}
+		}
+	}
+	m["list_nodes"], m["list_nodes_cold"] = near, nearCold
+	m["gets"], m["down"], m["puts"], m["up"], m["nodes"] = rem.gets.Load(), rem.down.Load(), rem.puts.Load(), rem.up.Load(), len(s.graph.vnodes)
+	_ = last
+	out(m)
+	rem.rtt.Store(int64(20 * time.Millisecond))
+	step := func(name string, cold bool, fn func()) {
+		if cold {
+			mustOK(t, s.Close())
+			closeRemoteStore(dir)
+			os.RemoveAll(filepath.Join(dir, "remote-cache"))
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+		}
+		g, d, t0, c0 := rem.gets.Load(), rem.down.Load(), time.Now(), labCPU()
+		fn()
+		out(map[string]any{"step": name, "ms": float64(time.Since(t0).Microseconds()) / 1000, "cpu": labCPU() - c0, "gets": rem.gets.Load() - g, "down": rem.down.Load() - d})
+	}
+	pass := func() {
+		o := opt
+		o.reuse = true
+		_, err := s.maintainOnline(context.Background(), o)
+		mustOK(t, err)
+	}
+	step("open+first pass", true, pass)
+	step("second pass", false, pass)
+	step("pass +16", false, func() {
+		for range 16 {
+			pass()
+		}
+	})
+	step("verify", true, func() {
+		res, err := s.Verify(false)
+		if err != nil || !res.OK() {
+			t.Fatalf("%v %+v", err, res.Issues)
+		}
+	})
+	for _, g := range []int{1, n / 2, n} {
+		tag := map[int]string{1: "first", n / 2: "middle", n: "head"}[g]
+		base := filepath.Join(data, fmt.Sprintf("%02d", g-1))
+		if tree != nil {
+			gens, err := s.FileTreeGenerations(tree.Tree)
+			mustOK(t, err)
+			gen := gens[len(gens)-n+g-1]
+			step(tag+" tree list", true, func() {
+				r, err := s.FileTreeOpenReader(tree.Tree, gen)
+				mustOK(t, err)
+				k := 0
+				mustOK(t, r.Walk("/", func(FileTreeInfo) error { k++; return nil }))
+				mustOK(t, r.Close())
+			})
+			step(tag+" tree export", true, func() {
+				r, err := s.FileTreeOpenReader(tree.Tree, gen)
+				mustOK(t, err)
+				to := filepath.Join(t.TempDir(), "x")
+				_, err = r.Export("/", to, false)
+				mustOK(t, err)
+				mustOK(t, r.Close())
+				if e, err := exec.Command("diff", "-r", base, to).CombinedOutput(); err != nil {
+					t.Fatalf("%s", e[:min(len(e), 500)])
+				}
+				os.RemoveAll(to)
+			})
+			step(tag+" tree tar", true, func() {
+				r, err := s.FileTreeOpenReader(tree.Tree, gen)
+				mustOK(t, err)
+				_, err = r.Tar("/", io.Discard)
+				mustOK(t, err)
+				mustOK(t, r.Close())
+			})
+			var some []string
+			filepath.WalkDir(base, func(p string, d fs.DirEntry, err error) error {
+				if d.Type().IsRegular() {
+					some = append(some, p)
+				}
+				return nil
+			})
+			step(tag+" tree 20 files", true, func() {
+				r, err := s.FileTreeOpenReader(tree.Tree, gen)
+				mustOK(t, err)
+				for i := range 20 {
+					p := some[(i*7919+13)%len(some)]
+					f, err := r.Open(strings.TrimPrefix(p, base))
+					mustOK(t, err)
+					got := make([]byte, f.Info.Size)
+					_, err = f.ReadAt(got, 0)
+					if err != io.EOF {
+						mustOK(t, err)
+					}
+					want, _ := os.ReadFile(p)
+					if !bytes.Equal(got, want) {
+						t.Fatal(p)
+					}
+				}
+				mustOK(t, r.Close())
+			})
+		}
+		if vol != nil {
+			gens, err := s.VolumeGenerations(vol.Volume)
+			mustOK(t, err)
+			gen := gens[len(gens)-n+g-1]
+			img, err := os.Open(base + ".img")
+			mustOK(t, err)
+			step(tag+" volume 20x4k", true, func() {
+				r, err := s.VolumeOpenReader(vol.Volume, gen)
+				mustOK(t, err)
+				a, b := make([]byte, 4096), make([]byte, 4096)
+				for i := range 20 {
+					off := int64((i*104729+77)%10000) * 4096
+					_, err := r.ReadAt(a, off)
+					mustOK(t, err)
+					img.ReadAt(b, off)
+					if !bytes.Equal(a, b) {
+						t.Fatal(off)
+					}
+				}
+				mustOK(t, r.Close())
+			})
+			step(tag+" volume export", true, func() {
+				to := filepath.Join(t.TempDir(), "raw")
+				_, _, err := s.VolumeExportRaw(vol.Volume, gen, to)
+				mustOK(t, err)
+				if labFileSum(t, to) != labFileSum(t, base+".img") {
+					t.Fatal("export")
+				}
+				os.Remove(to)
+			})
+			step(tag+" volume whole", true, func() {
+				d, _, err := s.VolumeDigest(vol.Volume, gen)
+				mustOK(t, err)
+				if d != labFileSum(t, base+".img") {
+					t.Fatal("volume digest")
+				}
+			})
+			img.Close()
+		}
+	}
+	if kind == "objects" || kind == "mixed" {
+		vs, _, err := s.ListVersions("b", "release.tar")
+		mustOK(t, err)
+		out(map[string]any{"step": "versions", "n": len(vs)})
+	}
+	mustOK(t, s.Close())
+	_ = strconv.Itoa
+}
+
+func (s *Store) objBytes(t *testing.T) (n int64) {
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { n += lm.man.TotalLength; return nil }))
+	return
+}
