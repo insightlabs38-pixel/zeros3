@@ -1,0 +1,40 @@
+=== RUN   TestBacklogNativeVersionedTransactionPut1773
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/native-two-versions
+    regression_test.go:143: versionPut1773 actual identical-body second version fresh ID, previous visible IDs retained, dry-run/stale/unsupported controls and checkpoint/reopen
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-staged
+    regression_test.go:177: exact native mixed publication after cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionPut1773/root-txn-decided
+2026/12/26 10:07:13 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:177: exact native mixed publication after cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionPut1773 (0.05s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/native-two-versions (0.02s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-staged (0.02s)
+    --- PASS: TestBacklogNativeVersionedTransactionPut1773/root-txn-decided (0.02s)
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=false
+    regression_test.go:346: versionedDelete1778 compact=false 256 old/marker cohort seq=265/266, exact IDs and mixed transaction/reopen
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/compact=true
+    regression_test.go:346: versionedDelete1778 compact=true 256 old/marker cohort seq=265/266, exact IDs and mixed transaction/reopen
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged
+    regression_test.go:400: exact mixed cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided
+2026/12/26 10:07:13 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:400: exact mixed cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionDelete1778 (0.12s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/compact=false (0.04s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/compact=true (0.04s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-staged (0.02s)
+    --- PASS: TestBacklogNativeVersionedTransactionDelete1778/root-txn-decided (0.02s)
+=== RUN   TestBacklogNativeVersionedTransactionCopy1791
+    regression_test.go:571: native fresh versioned COPY, exact metadata race refusal, ordinary alias, same-key fresh ID, signed receipt replay, authoritative body and reopen/deep
+--- PASS: TestBacklogNativeVersionedTransactionCopy1791 (0.64s)
+=== RUN   TestBacklogNativeVersionedTransactionCopyCut1791
+=== RUN   TestBacklogNativeVersionedTransactionCopyCut1791/root-txn-staged
+    regression_test.go:656: actual mixed copy cut root-txn-staged
+=== RUN   TestBacklogNativeVersionedTransactionCopyCut1791/root-txn-decided
+2026/12/26 10:07:14 zeros3: completed a transaction: 1 of its 1 generations were not in place
+    regression_test.go:656: actual mixed copy cut root-txn-decided
+--- PASS: TestBacklogNativeVersionedTransactionCopyCut1791 (0.90s)
+    --- PASS: TestBacklogNativeVersionedTransactionCopyCut1791/root-txn-staged (0.81s)
+    --- PASS: TestBacklogNativeVersionedTransactionCopyCut1791/root-txn-decided (0.08s)
+PASS
