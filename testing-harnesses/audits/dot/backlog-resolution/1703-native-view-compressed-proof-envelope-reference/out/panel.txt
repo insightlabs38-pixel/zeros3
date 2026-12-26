@@ -1,0 +1,119 @@
+=== RUN   TestBacklogNativeViewVolumeProof1703
+=== RUN   TestBacklogNativeViewVolumeProof1703/source
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=clustered requested=98304 map=3387 chunks=65536 proof=69252 per_range_sum=1662048 entries=3 gather_ns=5577626 verify_ns=444080
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=0 level=1 requested=98304 raw_proof=69252 compressed=31877 encode_ns=861090 decode_verify_ns=774931
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=1 level=1 requested=98304 raw_proof=69252 compressed=31877 encode_ns=700348 decode_verify_ns=697113
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=2 level=1 requested=98304 raw_proof=69252 compressed=31877 encode_ns=1060633 decode_verify_ns=925258
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=0 level=-1 requested=98304 raw_proof=69252 compressed=28501 encode_ns=1707600 decode_verify_ns=926830
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=1 level=-1 requested=98304 raw_proof=69252 compressed=28501 encode_ns=1198851 decode_verify_ns=684835
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=clustered trial=2 level=-1 requested=98304 raw_proof=69252 compressed=28501 encode_ns=2541400 decode_verify_ns=1090597
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=fragmented requested=98304 map=3387 chunks=987136 proof=991680 per_range_sum=1076320 entries=26 gather_ns=10637740 verify_ns=750173
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=0 level=1 requested=98304 raw_proof=991680 compressed=375135 encode_ns=11292640 decode_verify_ns=15020241
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=1 level=1 requested=98304 raw_proof=991680 compressed=375135 encode_ns=9845439 decode_verify_ns=10506467
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=2 level=1 requested=98304 raw_proof=991680 compressed=375135 encode_ns=9510522 decode_verify_ns=7941753
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=0 level=-1 requested=98304 raw_proof=991680 compressed=322886 encode_ns=16350826 decode_verify_ns=9875418
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=1 level=-1 requested=98304 raw_proof=991680 compressed=322886 encode_ns=14329983 decode_verify_ns=16986130
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=fragmented trial=2 level=-1 requested=98304 raw_proof=991680 compressed=322886 encode_ns=17719869 decode_verify_ns=9288392
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=holes requested=98304 map=3387 chunks=0 proof=3680 per_range_sum=88320 entries=2 gather_ns=1075014 verify_ns=538193
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=0 level=1 requested=98304 raw_proof=3680 compressed=3481 encode_ns=118979 decode_verify_ns=140322
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=1 level=1 requested=98304 raw_proof=3680 compressed=3481 encode_ns=178961 decode_verify_ns=216507
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=2 level=1 requested=98304 raw_proof=3680 compressed=3481 encode_ns=111959 decode_verify_ns=118469
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=0 level=-1 requested=98304 raw_proof=3680 compressed=3342 encode_ns=253824 decode_verify_ns=200994
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=1 level=-1 requested=98304 raw_proof=3680 compressed=3342 encode_ns=246392 decode_verify_ns=233253
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=holes trial=2 level=-1 requested=98304 raw_proof=3680 compressed=3342 encode_ns=132591 decode_verify_ns=3075942
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=wide requested=3145728 map=3387 chunks=1572864 proof=1578200 per_range_sum=1662840 entries=48 gather_ns=30042545 verify_ns=10728833
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=0 level=1 requested=3145728 raw_proof=1578200 compressed=593773 encode_ns=14212541 decode_verify_ns=17095596
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=1 level=1 requested=3145728 raw_proof=1578200 compressed=593773 encode_ns=11878945 decode_verify_ns=15975053
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=2 level=1 requested=3145728 raw_proof=1578200 compressed=593773 encode_ns=11316405 decode_verify_ns=15056631
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=0 level=-1 requested=3145728 raw_proof=1578200 compressed=510245 encode_ns=19480589 decode_verify_ns=14903725
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=1 level=-1 requested=3145728 raw_proof=1578200 compressed=510245 encode_ns=20220758 decode_verify_ns=18440728
+    regression_test.go:397: compressed1703 family=source gen=2 pattern=wide trial=2 level=-1 requested=3145728 raw_proof=1578200 compressed=510245 encode_ns=24109832 decode_verify_ns=18439240
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=clustered requested=98304 map=3589 chunks=69632 proof=73663 per_range_sum=1547210 entries=5 gather_ns=4221403 verify_ns=118069
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=0 level=1 requested=98304 raw_proof=73663 compressed=34642 encode_ns=585645 decode_verify_ns=1143217
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=1 level=1 requested=98304 raw_proof=73663 compressed=34642 encode_ns=965528 decode_verify_ns=1336258
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=2 level=1 requested=98304 raw_proof=73663 compressed=34642 encode_ns=666867 decode_verify_ns=911056
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=0 level=-1 requested=98304 raw_proof=73663 compressed=30589 encode_ns=1113051 decode_verify_ns=2125836
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=1 level=-1 requested=98304 raw_proof=73663 compressed=30589 encode_ns=1798197 decode_verify_ns=1084223
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=clustered trial=2 level=-1 requested=98304 raw_proof=73663 compressed=30589 encode_ns=1096236 decode_verify_ns=1269142
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=fragmented requested=98304 map=3589 chunks=1007616 proof=1012619 per_range_sum=1103676 entries=32 gather_ns=9084729 verify_ns=660448
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=0 level=1 requested=98304 raw_proof=1012619 compressed=385801 encode_ns=7818711 decode_verify_ns=8051804
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=1 level=1 requested=98304 raw_proof=1012619 compressed=385801 encode_ns=7367970 decode_verify_ns=9061424
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=2 level=1 requested=98304 raw_proof=1012619 compressed=385801 encode_ns=8726152 decode_verify_ns=8967107
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=0 level=-1 requested=98304 raw_proof=1012619 compressed=332406 encode_ns=14727479 decode_verify_ns=8724651
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=1 level=-1 requested=98304 raw_proof=1012619 compressed=332406 encode_ns=15374256 decode_verify_ns=13775806
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=fragmented trial=2 level=-1 requested=98304 raw_proof=1012619 compressed=332406 encode_ns=30344256 decode_verify_ns=10053603
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=holes requested=98304 map=3589 chunks=0 proof=3959 per_range_sum=95016 entries=3 gather_ns=750954 verify_ns=95444
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=0 level=1 requested=98304 raw_proof=3959 compressed=3848 encode_ns=132980 decode_verify_ns=131859
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=1 level=1 requested=98304 raw_proof=3959 compressed=3848 encode_ns=140653 decode_verify_ns=166361
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=2 level=1 requested=98304 raw_proof=3959 compressed=3848 encode_ns=91538 decode_verify_ns=90267
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=0 level=-1 requested=98304 raw_proof=3959 compressed=3573 encode_ns=580407 decode_verify_ns=94102
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=1 level=-1 requested=98304 raw_proof=3959 compressed=3573 encode_ns=142655 decode_verify_ns=151219
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=holes trial=2 level=-1 requested=98304 raw_proof=3959 compressed=3573 encode_ns=138959 decode_verify_ns=131288
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=wide requested=3145728 map=3589 chunks=1593344 proof=1599139 per_range_sum=1690196 entries=54 gather_ns=206179277 verify_ns=915694942
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=0 level=1 requested=3145728 raw_proof=1599139 compressed=603958 encode_ns=57376313 decode_verify_ns=47907458
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=1 level=1 requested=3145728 raw_proof=1599139 compressed=603958 encode_ns=13829863 decode_verify_ns=20129540
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=2 level=1 requested=3145728 raw_proof=1599139 compressed=603958 encode_ns=28677292 decode_verify_ns=24680460
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=0 level=-1 requested=3145728 raw_proof=1599139 compressed=519723 encode_ns=23844997 decode_verify_ns=20619069
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=1 level=-1 requested=3145728 raw_proof=1599139 compressed=519723 encode_ns=23369375 decode_verify_ns=18628858
+    regression_test.go:397: compressed1703 family=source gen=7 pattern=wide trial=2 level=-1 requested=3145728 raw_proof=1599139 compressed=519723 encode_ns=21228980 decode_verify_ns=24875269
+=== RUN   TestBacklogNativeViewVolumeProof1703/elf
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=clustered requested=98304 map=7797 chunks=61436 proof=69670 per_range_sum=662259 entries=6 gather_ns=1901933 verify_ns=133632
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=0 level=1 requested=98304 raw_proof=69670 compressed=36949 encode_ns=989345 decode_verify_ns=1012810
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=1 level=1 requested=98304 raw_proof=69670 compressed=36949 encode_ns=922154 decode_verify_ns=1650798
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=2 level=1 requested=98304 raw_proof=69670 compressed=36949 encode_ns=685125 decode_verify_ns=903916
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=0 level=-1 requested=98304 raw_proof=69670 compressed=33564 encode_ns=1730644 decode_verify_ns=1289178
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=1 level=-1 requested=98304 raw_proof=69670 compressed=33564 encode_ns=1263148 decode_verify_ns=943625
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=clustered trial=2 level=-1 requested=98304 raw_proof=69670 compressed=33564 encode_ns=1595601 decode_verify_ns=1388718
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=fragmented requested=98304 map=7797 chunks=438235 proof=447405 per_range_sum=633475 entries=32 gather_ns=7045129 verify_ns=724219
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=0 level=1 requested=98304 raw_proof=447405 compressed=247202 encode_ns=4691587 decode_verify_ns=6099044
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=1 level=1 requested=98304 raw_proof=447405 compressed=247202 encode_ns=3908285 decode_verify_ns=6516991
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=2 level=1 requested=98304 raw_proof=447405 compressed=247202 encode_ns=4419426 decode_verify_ns=4984064
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=0 level=-1 requested=98304 raw_proof=447405 compressed=222427 encode_ns=9672476 decode_verify_ns=3926122
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=1 level=-1 requested=98304 raw_proof=447405 compressed=222427 encode_ns=7891386 decode_verify_ns=3823556
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=fragmented trial=2 level=-1 requested=98304 raw_proof=447405 compressed=222427 encode_ns=9674395 decode_verify_ns=6010980
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=holes requested=98304 map=7797 chunks=0 proof=8090 per_range_sum=194160 entries=2 gather_ns=1464833 verify_ns=141063
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=0 level=1 requested=98304 raw_proof=8090 compressed=7909 encode_ns=160312 decode_verify_ns=203948
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=1 level=1 requested=98304 raw_proof=8090 compressed=7909 encode_ns=145109 decode_verify_ns=179712
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=2 level=1 requested=98304 raw_proof=8090 compressed=7909 encode_ns=135815 decode_verify_ns=137207
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=0 level=-1 requested=98304 raw_proof=8090 compressed=7546 encode_ns=291380 decode_verify_ns=306553
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=1 level=-1 requested=98304 raw_proof=8090 compressed=7546 encode_ns=360325 decode_verify_ns=446053
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=holes trial=2 level=-1 requested=98304 raw_proof=8090 compressed=7546 encode_ns=217489 decode_verify_ns=305051
+    regression_test.go:357: view1703 gen=2 runs=0 tree=160 pattern=wide requested=3145728 map=7797 chunks=1572719 proof=1584985 per_range_sum=1771055 entries=118 gather_ns=20710112 verify_ns=7091604
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=0 level=1 requested=3145728 raw_proof=1584985 compressed=857385 encode_ns=15046920 decode_verify_ns=20306977
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=1 level=1 requested=3145728 raw_proof=1584985 compressed=857385 encode_ns=16960692 decode_verify_ns=20283327
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=2 level=1 requested=3145728 raw_proof=1584985 compressed=857385 encode_ns=15882574 decode_verify_ns=23693919
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=0 level=-1 requested=3145728 raw_proof=1584985 compressed=770335 encode_ns=27630010 decode_verify_ns=18083859
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=1 level=-1 requested=3145728 raw_proof=1584985 compressed=770335 encode_ns=28226592 decode_verify_ns=22002960
+    regression_test.go:397: compressed1703 family=elf gen=2 pattern=wide trial=2 level=-1 requested=3145728 raw_proof=1584985 compressed=770335 encode_ns=31847942 decode_verify_ns=19978272
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=clustered requested=98304 map=8005 chunks=61436 proof=69955 per_range_sum=587685 entries=7 gather_ns=3318453 verify_ns=138880
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=0 level=1 requested=98304 raw_proof=69955 compressed=37381 encode_ns=761000 decode_verify_ns=1319714
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=1 level=1 requested=98304 raw_proof=69955 compressed=37381 encode_ns=613778 decode_verify_ns=1369359
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=2 level=1 requested=98304 raw_proof=69955 compressed=37381 encode_ns=574478 decode_verify_ns=1482130
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=0 level=-1 requested=98304 raw_proof=69955 compressed=33792 encode_ns=1437101 decode_verify_ns=1366574
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=1 level=-1 requested=98304 raw_proof=69955 compressed=33792 encode_ns=1981904 decode_verify_ns=978418
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=clustered trial=2 level=-1 requested=98304 raw_proof=69955 compressed=33792 encode_ns=1031568 decode_verify_ns=965433
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=fragmented requested=98304 map=8005 chunks=450523 proof=460086 per_range_sum=656842 entries=36 gather_ns=4773117 verify_ns=374356
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=0 level=1 requested=98304 raw_proof=460086 compressed=251372 encode_ns=3915164 decode_verify_ns=5017059
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=1 level=1 requested=98304 raw_proof=460086 compressed=251372 encode_ns=4115668 decode_verify_ns=4440899
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=2 level=1 requested=98304 raw_proof=460086 compressed=251372 encode_ns=4589083 decode_verify_ns=5039509
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=0 level=-1 requested=98304 raw_proof=460086 compressed=226428 encode_ns=9227189 decode_verify_ns=4781749
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=1 level=-1 requested=98304 raw_proof=460086 compressed=226428 encode_ns=8548764 decode_verify_ns=4353015
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=fragmented trial=2 level=-1 requested=98304 raw_proof=460086 compressed=226428 encode_ns=8599712 decode_verify_ns=4753831
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=holes requested=98304 map=8005 chunks=0 proof=8375 per_range_sum=201000 entries=3 gather_ns=1674765 verify_ns=232481
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=0 level=1 requested=98304 raw_proof=8375 compressed=8183 encode_ns=140211 decode_verify_ns=256237
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=1 level=1 requested=98304 raw_proof=8375 compressed=8183 encode_ns=218701 decode_verify_ns=423400
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=2 level=1 requested=98304 raw_proof=8375 compressed=8183 encode_ns=191930 decode_verify_ns=574382
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=0 level=-1 requested=98304 raw_proof=8375 compressed=7704 encode_ns=1154484 decode_verify_ns=636662
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=1 level=-1 requested=98304 raw_proof=8375 compressed=7704 encode_ns=247193 decode_verify_ns=634603
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=holes trial=2 level=-1 requested=98304 raw_proof=8375 compressed=7704 encode_ns=284640 decode_verify_ns=655780
+    regression_test.go:357: view1703 gen=7 runs=1 tree=160 pattern=wide requested=3145728 map=8005 chunks=1585007 proof=1597666 per_range_sum=1794422 entries=122 gather_ns=28229411 verify_ns=7375792
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=0 level=1 requested=3145728 raw_proof=1597666 compressed=862169 encode_ns=14784265 decode_verify_ns=24594710
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=1 level=1 requested=3145728 raw_proof=1597666 compressed=862169 encode_ns=16725758 decode_verify_ns=23804095
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=2 level=1 requested=3145728 raw_proof=1597666 compressed=862169 encode_ns=15407426 decode_verify_ns=19040068
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=0 level=-1 requested=3145728 raw_proof=1597666 compressed=774816 encode_ns=30207654 decode_verify_ns=29989865
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=1 level=-1 requested=3145728 raw_proof=1597666 compressed=774816 encode_ns=29061483 decode_verify_ns=22840845
+    regression_test.go:397: compressed1703 family=elf gen=7 pattern=wide trial=2 level=-1 requested=3145728 raw_proof=1597666 compressed=774816 encode_ns=40319545 decode_verify_ns=25277897
+--- PASS: TestBacklogNativeViewVolumeProof1703 (3.17s)
+    --- PASS: TestBacklogNativeViewVolumeProof1703/source (2.22s)
+    --- PASS: TestBacklogNativeViewVolumeProof1703/elf (0.95s)
+PASS
