@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118836,7 +118836,7 @@
+ 	root    string
+ 	rootSHA [32]byte
+ 	nodes   map[string][32]byte // every section record of the representation
+-	sha     map[string][32]byte
++	lastSHA [32]byte // get and the walk callback are synchronous; no per-node history needed
+ }
+ 
+ func newMerkleDec(c *repCall) (*merkleDec, error) {
+@@ -118852,7 +118852,7 @@
+ 	if n <= 0 || l > 64 || uint64(len(r)-1-n) != l || len(c.Rep.Members) < 1 || c.Rep.Members[0].Role != repStored {
+ 		return nil, repCorrupt("Merkle recipe")
+ 	}
+-	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, sha: map[string][32]byte{}, nodes: map[string][32]byte{}}
++	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, nodes: map[string][32]byte{}}
+ 	// the representation's own sections are the whole native map: no global state
+ 	for _, x := range c.Rep.Indexes {
+ 		if x.KeyWidth != int(l) {
+@@ -118895,7 +118895,7 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	s.sha[id] = sum
++	s.lastSHA = sum
+ 	return p, kids, nil
+ }
+ 
+@@ -118919,7 +118919,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return merkleWalk(s, s.root, func(id string, _ []byte) error { emit(s.sha[id]); return nil })
++	return merkleWalk(s, s.root, func(_ string, _ []byte) error { emit(s.lastSHA); return nil })
+ }
+ 
+ // ---- analysis
