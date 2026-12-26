@@ -1,0 +1,398 @@
+[
+  {
+    "name": "constant-v1",
+    "sha256": "b00e459f804c81895c9637d647e4b6325dd3a82ca3f2d032d30ca4e2fdd5522f",
+    "bytes": 20898,
+    "expected": {
+      "i32": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "f9ffffff",
+        "hi": "f9ffffff",
+        "exact": true,
+        "single": true
+      },
+      "i64": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "01fe7c6c04000000",
+        "hi": "01fe7c6c04000000",
+        "exact": true,
+        "single": true
+      },
+      "day": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "fdffffff",
+        "hi": "fdffffff",
+        "exact": true,
+        "single": true
+      },
+      "ms": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "f8e56641e3ffffff",
+        "hi": "f8e56641e3ffffff",
+        "exact": true,
+        "single": true
+      },
+      "us": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "60066bb6ffffffff",
+        "hi": "60066bb6ffffffff",
+        "exact": true,
+        "single": true
+      },
+      "flag": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "01",
+        "hi": "01",
+        "exact": true,
+        "single": true
+      },
+      "text": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "736f757263652d636f6e7374616e74",
+        "hi": "736f757263652d636f6e7374616e74",
+        "exact": true,
+        "single": true
+      }
+    },
+    "mode": "constant",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  },
+  {
+    "name": "mixed-v2",
+    "sha256": "66f03f154c98ce7f98fe2cea8d1c078d1a0db7e3fec705280bfc7e0529bab4a2",
+    "bytes": 156009,
+    "expected": {
+      "i32": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "9cffffff",
+        "hi": "58000000",
+        "exact": true,
+        "single": false
+      },
+      "i64": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "ff2c0180ffffffff",
+        "hi": "dcf4eb7f00000000",
+        "exact": true,
+        "single": false
+      },
+      "day": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "fcffffff",
+        "hi": "03000000",
+        "exact": true,
+        "single": false
+      },
+      "ms": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "00f05a2b17ffffff",
+        "hi": "80986d2c17ffffff",
+        "exact": true,
+        "single": false
+      },
+      "us": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "00f05a2b17ffffff",
+        "hi": "ef0f5d2b17ffffff",
+        "exact": true,
+        "single": false
+      },
+      "flag": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "00",
+        "hi": "01",
+        "exact": true,
+        "single": false
+      },
+      "text": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "",
+        "hi": "7d29",
+        "exact": true,
+        "single": false
+      }
+    },
+    "mode": "mixed",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  },
+  {
+    "name": "null-v1",
+    "sha256": "e9830d21d938e2a94a643f88fda5e2743a96bc7f49222e75e6da598897abd9b2",
+    "bytes": 436509,
+    "expected": {
+      "i32": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "9cffffff",
+        "hi": "58000000",
+        "exact": true,
+        "single": false
+      },
+      "i64": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "ff2c0180ffffffff",
+        "hi": "36eae37f00000000",
+        "exact": true,
+        "single": false
+      },
+      "day": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "fcffffff",
+        "hi": "03000000",
+        "exact": true,
+        "single": false
+      },
+      "ms": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "00f05a2b17ffffff",
+        "hi": "80986d2c17ffffff",
+        "exact": true,
+        "single": false
+      },
+      "us": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "11f05a2b17ffffff",
+        "hi": "ef0f5d2b17ffffff",
+        "exact": true,
+        "single": false
+      },
+      "flag": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "00",
+        "hi": "01",
+        "exact": true,
+        "single": false
+      },
+      "text": {
+        "nulls": 745,
+        "count": 8192,
+        "lo": "",
+        "hi": "7d29",
+        "exact": true,
+        "single": false
+      }
+    },
+    "mode": "null",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  },
+  {
+    "name": "all-null-v2",
+    "sha256": "d01a043d8f26d066bb1e37ac47e7c1a9b7be62bc8cb870221167ab9a9d2b41c5",
+    "bytes": 6241,
+    "expected": {
+      "i32": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "i64": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "day": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "ms": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "us": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "flag": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      },
+      "text": {
+        "nulls": 8192,
+        "count": 8192,
+        "lo": null,
+        "hi": null,
+        "exact": true,
+        "single": false
+      }
+    },
+    "mode": "all-null",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  },
+  {
+    "name": "negative-ms-v2",
+    "sha256": "a89db3b120fa9efa8ea64126a67c76c9a890a67dc9983a6733252169aff6dd75",
+    "bytes": 61865,
+    "expected": {
+      "i32": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "9cffffff",
+        "hi": "58000000",
+        "exact": true,
+        "single": false
+      },
+      "i64": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "ff2c0180ffffffff",
+        "hi": "dcf4eb7f00000000",
+        "exact": true,
+        "single": false
+      },
+      "day": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "fdffffff",
+        "hi": "fdffffff",
+        "exact": true,
+        "single": true
+      },
+      "ms": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "f8e56641e3ffffff",
+        "hi": "f8e56641e3ffffff",
+        "exact": true,
+        "single": true
+      },
+      "us": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "60066bb6ffffffff",
+        "hi": "60066bb6ffffffff",
+        "exact": true,
+        "single": true
+      },
+      "flag": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "00",
+        "hi": "01",
+        "exact": true,
+        "single": false
+      },
+      "text": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "6e656761746976652d64617465",
+        "hi": "6e656761746976652d64617465",
+        "exact": true,
+        "single": true
+      }
+    },
+    "mode": "negative",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  },
+  {
+    "name": "long-text-v1",
+    "sha256": "ca4927a1e4981dd40270de182ab48beece9f24fc12d719307a3d245748fa5174",
+    "bytes": 324368,
+    "expected": {
+      "i32": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "9cffffff",
+        "hi": "58000000",
+        "exact": true,
+        "single": false
+      },
+      "i64": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "ff2c0180ffffffff",
+        "hi": "dcf4eb7f00000000",
+        "exact": true,
+        "single": false
+      },
+      "day": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "fdffffff",
+        "hi": "fdffffff",
+        "exact": true,
+        "single": true
+      },
+      "ms": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "f8e56641e3ffffff",
+        "hi": "f8e56641e3ffffff",
+        "exact": true,
+        "single": true
+      },
+      "us": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "60066bb6ffffffff",
+        "hi": "60066bb6ffffffff",
+        "exact": true,
+        "single": true
+      },
+      "flag": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "01",
+        "hi": "01",
+        "exact": true,
+        "single": true
+      },
+      "text": {
+        "nulls": 0,
+        "count": 8192,
+        "lo": "787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+        "hi": "7878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787d29",
+        "exact": false,
+        "single": false
+      }
+    },
+    "mode": "long",
+    "pyarrow": "25.0.1",
+    "source_sha256": "6438045b34f2516f57387b7673921b676fee8764e5c425d92509769e8f9b0ae7"
+  }
+]
