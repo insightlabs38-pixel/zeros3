@@ -1,0 +1,8 @@
+# Existing tests of what DF204 changed, by the changed function. Runs in both storage modes.
+^TestDF(140(VolumeDifferential|VolumeCrashCuts|VolumeLifetimeRules|OnlineMaintenance|FeatureFence)|148(ExtentsDifferential|Compact)|149(API|CrashCuts|HandleLifecycle|SessionDifferential))$  volPublishIn, commit, removeRoots, await
+^TestDF150(Differential|CrashCuts|Fences|SharedHandles|FailedChangeIsNeverCommitted|SyncAndExport)$  FileTree.commit, ftPublishIn, publishStaged, makeRootDir
+^TestDF(179(OneInstant|Series|Crash|KeepsGenerations|MountKeeps)|197(Batch|Together|LostAndGone|Lifecycle))$  gate, treeMissing, captures
+^TestDF(163(Transfer|TransferRefusals)|199(Sources|Requests|Owner|BesideMaintenance|GroupLifecycle))$  composeRanges, ownSources, imports beside writers
+^TestDF188  transactions
+^TestDF(144(FoldEquivalence|Kill|Concurrent|Upgrade)|184(Life|Contested|Concurrent)|191(Cut|Owner|GroupLifecycle))$  transactionParts, foldHistory, unseal, owners
+^TestDF(156(CutOrder|GenerationBesideWriters|CrashCuts)|201(Domains|AnotherPast|CaptureKeepsDamageOut|Serving)|202CompilesElsewhere|75SharedOpenDegraded.*|41.*Shared.*|56OneBarrier)$  protectCapture, Degraded, shared opens, other systems

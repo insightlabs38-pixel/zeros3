@@ -32648,6 +32648,9 @@ func (e *degradedView) Error() string {
 // prefix, past which a tail was not accounted for, or nil for a complete or
 // consistent view.
 func (s *Store) Degraded() error {
+	if s.vols.txns.pending != 0 {
+		return fmt.Errorf("%w: %d transaction(s) were decided and their volumes and file trees are not in place yet (section 16zx); an owner open completes them", errStoreDegraded, s.vols.txns.pending)
+	}
 	if s.txnPending != 0 {
 		return fmt.Errorf("%w: %d publication unit(s) in open segments are not yet in the journal (section 4e); acknowledged mutations are missing from this read-only view until an owner open restores them", errStoreDegraded, s.txnPending)
 	}
@@ -32921,6 +32924,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 			j.close()
 			return nil, fmt.Errorf("store: indexing segments: %w", err)
 		}
+		s.sharedRootTxns()
 		return s.finishOpen()
 	}
 	if locatorCache || locatorTags || locatorOrdinals {
@@ -32972,6 +32976,10 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 				return nil, fmt.Errorf("store: enabling publication units: %w", err)
 			}
 		}
+	}
+	if err := s.recoverRootTxns(); err != nil {
+		s.Close()
+		return nil, fmt.Errorf("store: completing a transaction over volumes and file trees: %w", err)
 	}
 	return s.finishOpen()
 }
@@ -37646,7 +37654,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && f == transactionFeature
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -38787,6 +38795,9 @@ func (s *Store) foldAfterSeal(rep *SealReport, any bool) {
 }
 
 func (s *Store) foldHistory(rep *FoldReport, any bool) error {
+	if s.vols.txns.open.Load() > 0 {
+		return nil // a fold drops the rows that say whether staged roots were published (section 16zx)
+	}
 	l := s.journal.log
 	save := foldMinSave
 	if any {
@@ -65810,6 +65821,9 @@ const (
 func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep MaintReport, err error) {
 	if !s.maintOwner {
 		return rep, errMaintNotOwner
+	}
+	if err := s.rootTxnDoubt(); err != nil { // what it staged is needed if it was decided
+		return rep, err
 	}
 	if !s.maintMu.TryLock() {
 		if h := s.heal.Load(); h == nil || !h.excluding.Load() {
@@ -146086,7 +146100,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
@@ -182203,7 +182217,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
 			return x
 		}
 	}
@@ -191541,6 +191555,9 @@ func protMetaClass(rel string) (why string, ok bool) {
 		case "quarantine":
 			return "disposable", true
 		}
+		if strings.HasPrefix(rest, rootTxnPrefix) { // a capture is of no moment between a decision and its roots
+			return "disposable", true
+		}
 		return "", true
 	case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 		return "derived", true
@@ -192561,6 +192578,7 @@ type protCut struct {
 	journal  *os.File
 	end      int64
 	seq      uint64
+	installs uint64 // of transactions over roots (section 16zx), up to the cut
 	segs     []protCutSeg
 	holdTime time.Duration
 }
@@ -192601,6 +192619,7 @@ func (s *Store) protectCut() (k *protCut, err error) {
 	k.end, k.seq = s.journal.writeOffset, s.journal.nextSeq-1
 	perr := s.journal.poisoned
 	s.journal.mu.Unlock()
+	k.installs = s.vols.txns.installs.Load()
 	if perr != nil {
 		return k, perr
 	}
@@ -192675,14 +192694,24 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 			return nil, err
 		}
 	}
-	for _, dir := range []string{volumesDir, fileTreesDir} {
-		if err := c.roots(dir); err != nil {
+	var cut *protCut
+	for at, try := len(c.ents), 1; cut == nil; try++ {
+		c.ents = c.ents[:at]
+		installs := s.vols.txns.installs.Load()
+		for _, dir := range []string{volumesDir, fileTreesDir} {
+			if err := c.roots(dir); err != nil {
+				return nil, err
+			}
+		}
+		if cut, err = s.protectCut(); err != nil {
 			return nil, err
 		}
-	}
-	cut, err := s.protectCut()
-	if err != nil {
-		return nil, err
+		if cut.installs != installs { // the journal has a transaction whose roots were read before it (section 16zx)
+			if cut.close(); try == protMetaAttempts {
+				return nil, errProtMetaMoved
+			}
+			cut = nil
+		}
 	}
 	defer cut.close()
 	c.rep.HoldMicros = cut.holdTime.Microseconds()
@@ -197555,6 +197584,7 @@ type volState struct {
 
 	published uint64              // counts generations of trees that got their names
 	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
+	txns      rootTxns            // transactions that publish roots (section 16zx)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -197642,7 +197672,9 @@ func (s *Store) rootGenerations(k *rootKind, id string) ([]uint64, error) {
 	if s.bundles != nil {
 		return s.bundles.generations(k, id)
 	}
+	s.vols.txns.gate.RLock()
 	ents, err := os.ReadDir(s.rootDir(k, id))
+	s.vols.txns.gate.RUnlock()
 	if os.IsNotExist(err) {
 		return nil, k.none
 	}
@@ -197671,7 +197703,9 @@ func (s *Store) rootIDs(k *rootKind) ([]string, error) {
 	if s.bundles != nil {
 		return slices.Sorted(maps.Keys(s.bundles.roots[k])), nil
 	}
+	s.vols.txns.gate.RLock()
 	ents, err := os.ReadDir(filepath.Join(s.root, k.dir))
+	s.vols.txns.gate.RUnlock()
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -197718,7 +197752,7 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 		}
 		return nil, errNoSuchVolume
 	}
-	b, err := os.ReadFile(s.volPath(vol, gen))
+	b, err := s.readRootFile(volumeKind, vol, gen)
 	if os.IsNotExist(err) {
 		return nil, errNoSuchVolume
 	}
@@ -197738,7 +197772,10 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 // volPublish makes r durable and visible. commit, when set, runs after the rename under vols.mu, so a capture
 // sees the uncommitted state or the new root, never neither. An error after the rename leaves the outcome
 // unknown to the caller; the next open finds the old or the new head.
-func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
+func (s *Store) volPublish(r *VolumeRoot, commit func()) error { return s.volPublishIn(nil, r, commit) }
+
+// volPublishIn is volPublish, or with part only what comes before the root gets its name (section 16zx).
+func (s *Store) volPublishIn(part *rootPart, r *VolumeRoot, commit func()) error {
 	if r.seal(); r.ver > 1 {
 		if err := cmp.Or(s.ensureFeature(volumeFeature), s.ensureFeature(volExtFeature)); err != nil {
 			return err
@@ -197748,6 +197785,10 @@ func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
 		if err := s.ensureFeature(volNoteFeature); err != nil {
 			return err
 		}
+	}
+	if part != nil {
+		tmp, err := s.stageRoot(r.raw)
+		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}, commit)
 	}
 	return s.publishRoot(volumeKind, r.Volume, r.Gen, r.raw, commit)
 }
@@ -197778,24 +197819,14 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 			os.Remove(tmp)
 		}
 	}()
-	if err := s.ensureFeature(k.feature); err != nil {
-		return err
-	}
-	dir := s.rootDir(k, id)
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		if err := errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, k.dir))); err != nil {
-			return err
-		}
-	} else if err != nil {
+	if err := s.makeRootDir(k, id); err != nil {
 		return err
 	}
 	fireTestHook(hookVolumeRootStaged)
 	final := s.rootPath(k, id, gen)
 	s.vols.mu.Lock()
-	if _, err = os.Lstat(final); err == nil {
+	if err = s.vols.await(k, id); err != nil {
+	} else if _, err = os.Lstat(final); err == nil {
 		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(id, gen))
 	} else if os.IsNotExist(err) {
 		if err = os.Rename(tmp, final); err == nil {
@@ -197814,7 +197845,22 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 	s.ownEvent(k, id)
 	s.maintTouch()
 	fireTestHook(hookVolumeRootRenamed)
-	return syncDir(dir)
+	return syncDir(s.rootDir(k, id))
+}
+
+// makeRootDir makes the directory of a volume's or tree's generations, durably, unless it is there.
+func (s *Store) makeRootDir(k *rootKind, id string) error {
+	if err := s.ensureFeature(k.feature); err != nil {
+		return err
+	}
+	dir := s.rootDir(k, id)
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	return errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, k.dir)))
 }
 
 const (
@@ -197892,6 +197938,9 @@ func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, 
 	err := func() error {
 		s.vols.mu.Lock()
 		defer s.vols.mu.Unlock()
+		if err := s.vols.await(k, vol); err != nil {
+			return err
+		}
 		if all && (s.vols.writers[vol] != nil || s.vols.trees[vol] != nil) {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, vol)
 		}
@@ -199060,11 +199109,10 @@ type VolumeWriter struct {
 
 	// The working state: view (the head's map, or an uncommitted tree after a fold), then pend, then dirty.
 	view     volView
-	refs     []volRef      // view's runs
-	folded   bool          // view.tree is not the head's
-	reverted *VolumeReader // the view is this older generation's, held until the commit names the same nodes
-	viewSize int64         // no block of view lies past this size
-	pend     []volRow      // uncommitted rows; their blocks are stored
+	refs     []volRef // view's runs
+	folded   bool     // view.tree is not the head's
+	viewSize int64    // no block of view lies past this size
+	pend     []volRow // uncommitted rows; their blocks are stored
 	dirty    map[uint64][]byte
 	size     int64
 	free     [][]byte
@@ -199073,7 +199121,8 @@ type VolumeWriter struct {
 	keep     bool     // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
 	st       VolumeCommitStats
 	last     VolumeCommitStats
-	note     []byte // for the next generation only
+	note     []byte    // for the next generation only
+	part     *rootPart // the next commit is a part of this, not a publication (section 16zx)
 	broken   error
 	closed   bool
 
@@ -199137,6 +199186,9 @@ func (s *Store) volWriter(r *VolumeRoot, expect uint64) (*VolumeWriter, error) {
 	err := func() error {
 		if s.vols.writers[r.Volume] != nil {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Volume)
+		}
+		if err := s.vols.txns.doubt[rootTxnKey(volumeKind, r.Volume)]; err != nil {
+			return err
 		}
 		if r.Size == 0 { // an existing volume
 			var err error
@@ -199208,49 +199260,8 @@ func (w *VolumeWriter) Close() error {
 	if len(w.pend) > 0 || w.folded {
 		w.s.maintTouch() // stored blocks nothing names
 	}
-	w.settled()
 	w.dirty, w.pend, w.free, w.freeExts, w.usedExts = nil, nil, nil, nil, nil
 	return nil
-}
-
-// Revert makes the working state that of a retained generation, with its size and note. The next commit makes it a new
-// generation after the head; no block is copied. It is refused once something was changed.
-func (w *VolumeWriter) Revert(gen uint64) error {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if err := w.usable(); err != nil {
-		return err
-	}
-	if len(w.dirty) > 0 || len(w.pend) > 0 || w.folded || w.size != w.head.Size {
-		return fmt.Errorf("%w: revert only as the first change", errVolumeArgument)
-	}
-	if gen == 0 || gen > w.head.Gen {
-		return fmt.Errorf("%w: volume %s has no generation %d", errVolumeArgument, w.vol, gen)
-	}
-	rd, err := w.s.VolumeOpenReader(w.vol, gen)
-	if err != nil {
-		return err
-	}
-	old := rd.root
-	if slices.Equal(old.refs(), w.head.refs()) && old.Size == w.head.Size && bytes.Equal(old.Note, w.head.Note) {
-		return rd.Close()
-	}
-	v, err := w.s.volOpenView(old)
-	if err != nil {
-		rd.Close()
-		return err
-	}
-	w.view, w.refs, w.size, w.viewSize, w.note = v, slices.Clone(old.runs), old.Size, old.Size, old.Note
-	w.folded, w.reverted = true, rd
-	return nil
-}
-
-// settled ends what a revert held.
-func (w *VolumeWriter) settled() {
-	if w.reverted != nil {
-		w.reverted.Close()
-		w.reverted = nil
-	}
 }
 
 func (w *VolumeWriter) usable() error {
@@ -199864,7 +199875,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 		rows += len(run)
 		counts = append(counts, len(run))
 	}
-	fold := w.keep || (w.reverted == nil || len(w.pend) > 0) && w.foldNow(rows)
+	fold := w.keep || w.foldNow(rows)
 	if fold && !w.keep && w.size >= w.viewSize && rows > volOverlayRows && rows < 2*volOverlayRows {
 		if err := w.fold(k, volFoldParts); err != nil {
 			return nil, err
@@ -199909,17 +199920,23 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	if w.head.Gen > 0 {
 		r.ParentGen, r.Parent = w.head.Gen, w.head.commit
 	}
-	if err := w.s.volPublish(r, func() { w.capRefs, w.capSums = nil, nil }); err != nil {
+	if err := w.s.volPublishIn(w.part, r, func() { w.capRefs, w.capSums = nil, nil }); err != nil {
 		return nil, err
 	}
 	w.last, w.st, w.note = w.st, VolumeCommitStats{}, nil
 	w.last.Generation, w.last.RootBytes, w.last.OverlayRows, w.last.Folded = r.Gen, int64(len(r.raw)), r.Rows, folded
 	w.head, w.folded, w.viewSize = r, false, r.Size
-	w.settled()
 	if w.logSeq > 0 && !w.online { // what fails here is obsolete, and the next commit removes it
-		w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
-		w.s.volDropLogs(w.vol, r.Gen)
-		os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
+		drop := func() {
+			w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
+			w.s.volDropLogs(w.vol, r.Gen)
+			os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
+		}
+		if w.part != nil {
+			w.part.after = drop // not before the generation is there
+		} else {
+			drop()
+		}
 	}
 	return r, nil
 }
@@ -201604,7 +201621,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
   zero|discard -offset N -length N [-expect GEN] VOLUME
   resize -size N [-expect GEN] VOLUME
-  revert -gen N [-expect GEN] VOLUME                   what the volume was in generation N, as a new generation (not with -endpoint)
+  revert -gen N [-expect GEN] VOLUME                   what the volume was in generation N, as a new generation
   publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
                                                        with -endpoint also the present state of a volume in use
   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
@@ -201833,12 +201850,18 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 	case "resize":
 		return edit(func(w *VolumeWriter) error { return w.Resize(a.size) })
 	case "revert":
-		return edit(func(w *VolumeWriter) error {
-			if a.gen == 0 {
-				return errors.New("revert needs -gen")
-			}
-			return w.Revert(a.gen)
-		})
+		head, err := s.VolumeRootAt(arg, 0)
+		if err != nil {
+			return err
+		}
+		q, err := revertRequest(TransactionRoot{Volume: arg, Expect: cmp.Or(a.expect, head.Gen)}, a.gen)
+		if err == nil {
+			_, err = s.Transact(context.Background(), q)
+		}
+		if err != nil {
+			return err
+		}
+		return root(s.VolumeRootAt(arg, 0))
 	case "fork":
 		return root(s.VolumeFork(arg, a.gen))
 	case "delete":
@@ -204416,6 +204439,14 @@ func (c volClient) command(cmd, arg string, a volArgs) error {
 		return get("generations", volValues("volume", arg))
 	case "create":
 		return show(c.post("create", map[string]any{"size": a.size, "block": a.geo.Block, "fanout": a.geo.Fanout}, &out))
+	case "revert":
+		return show(c.cfg.revert(TransactionRoot{Volume: arg, Expect: a.expect}, a.gen, func() (g uint64, err error) {
+			var head struct {
+				Generation uint64 `json:"generation"`
+			}
+			_, _, err = c.do(http.MethodGet, "show", volValues("volume", arg), nil, &head)
+			return head.Generation, err
+		}, &out))
 	case "fork":
 		return show(c.post("fork", map[string]any{"volume": arg, "generation": a.gen}, &out))
 	case "retain":
@@ -207291,7 +207322,7 @@ func (s *Store) FileTreeRootAt(id string, gen uint64) (*FileTreeRoot, error) {
 		}
 		return nil, errNoSuchFileTree
 	}
-	b, err := os.ReadFile(s.rootPath(fileTreeKind, id, gen))
+	b, err := s.readRootFile(fileTreeKind, id, gen)
 	if os.IsNotExist(err) {
 		return nil, errNoSuchFileTree
 	}
@@ -207334,10 +207365,17 @@ func (r *FileTreeRoot) adopt() *FileTreeRoot {
 	return &n
 }
 
-func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error {
+func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error { return s.ftPublishIn(nil, r, commit) }
+
+// ftPublishIn is ftPublish, or with part only what comes before the root gets its name (section 16zx).
+func (s *Store) ftPublishIn(part *rootPart, r *FileTreeRoot, commit func()) error {
 	r.seal()
 	if err := s.ftFeatures(r); err != nil {
 		return err
+	}
+	if part != nil {
+		tmp, err := s.stageRoot(r.raw)
+		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, commit)
 	}
 	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
 }
@@ -208094,26 +208132,26 @@ type ftOpenFile struct {
 // FileTree is a tree's writer. Operations act on one working state, in order; Commit makes it a generation. Its
 // methods and those of its handles may be called concurrently: reads share a lock, changes and Commit hold it.
 type FileTree struct {
-	mu       sync.RWMutex
-	st       ftState
-	id       string
-	head     *FileTreeRoot // Gen 0: nothing committed yet
-	refs     []volRef      // the view's runs
-	folded   bool          // view.tree is not the head's
-	reverted bool          // the view is an older generation's, to be committed as it is
-	counts   FileTreeCounts
-	nextIno  uint64
-	woven    bool  // the head or a mapped range has woven extents: the next root says so
-	meta     bool  // the tree has or had special files or extended attributes: so does the next root
-	dead     int64 // bytes of extents replaced or deleted since the last fold
-	staged   int64 // bytes in the open files' segs
-	listed   int   // files listed after the last flush
-	stats    VolumeCommitStats
-	last     VolumeCommitStats
-	broken   error
-	closed   bool
+	mu      sync.RWMutex
+	st      ftState
+	id      string
+	head    *FileTreeRoot // Gen 0: nothing committed yet
+	refs    []volRef      // the view's runs
+	folded  bool          // view.tree is not the head's
+	counts  FileTreeCounts
+	nextIno uint64
+	woven   bool  // the head or a mapped range has woven extents: the next root says so
+	meta    bool  // the tree has or had special files or extended attributes: so does the next root
+	dead    int64 // bytes of extents replaced or deleted since the last fold
+	staged  int64 // bytes in the open files' segs
+	listed  int   // files listed after the last flush
+	stats   VolumeCommitStats
+	last    VolumeCommitStats
+	broken  error
+	closed  bool
 
 	from *rootSources // what a batch takes from other roots (section 16zu); nil: nothing yet
+	part *rootPart    // the next commit is a part of this, not a publication (section 16zx)
 
 	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
 	capRefs []volRef
@@ -208154,6 +208192,9 @@ func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
 	err := func() error {
 		if s.vols.trees[r.Tree] != nil {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Tree)
+		}
+		if err := s.vols.txns.doubt[rootTxnKey(fileTreeKind, r.Tree)]; err != nil {
+			return err
 		}
 		if r.nextIno == 0 { // an existing tree
 			var err error
@@ -208223,48 +208264,6 @@ func (t *FileTree) Close() error {
 	}
 	t.st.open, t.st.view = nil, ftView{}
 	return nil
-}
-
-// Revert makes the working state that of a retained generation. The next commit makes it a new generation after the head: the
-// numbers and the inodes given out since stay taken, and nothing is copied. It is refused once something was changed.
-func (t *FileTree) Revert(gen uint64) error {
-	return t.write(func() error {
-		refuse := func(err error) error { return ftErr("revert", fmt.Sprint(gen), err) }
-		if len(t.st.open) > 0 || t.dirty() {
-			return refuse(fmt.Errorf("only as the first change, with no file open: %w", syscall.EINVAL))
-		}
-		if gen == 0 || gen > t.head.Gen {
-			return refuse(fmt.Errorf("the tree has no such generation: %w", syscall.EINVAL))
-		}
-		s := t.st.s
-		if t.from == nil {
-			t.from = s.rootSources()
-		}
-		key := volKey(t.id, gen)
-		rd := t.from.held.trees[key]
-		if rd == nil {
-			var err error
-			if rd, err = s.FileTreeOpenReader(t.id, gen); errors.Is(err, errNoSuchFileTree) {
-				return refuse(fmt.Errorf("%w: %w", err, syscall.EINVAL))
-			} else if err != nil {
-				return err
-			}
-			t.from.held.trees[key] = rd // until the commit names the same nodes
-		}
-		old := rd.root
-		if slices.Equal(old.refs(), t.head.refs()) {
-			return nil
-		}
-		v, err := s.ftOpenView(old)
-		if err != nil {
-			return err
-		}
-		v.delta = &ftRows{}
-		t.st.view, t.refs, t.counts, t.dead = v, slices.Clone(old.runs), old.Counts, old.dead
-		t.nextIno, t.woven, t.meta = max(t.nextIno, old.nextIno), t.woven || old.woven, t.meta || old.meta
-		t.folded, t.reverted = true, true
-		return nil
-	})
 }
 
 func (t *FileTree) usable() error {
@@ -209805,7 +209804,7 @@ func (t *FileTree) Commit() (r *FileTreeRoot, err error) {
 }
 
 func (t *FileTree) commit() (r *FileTreeRoot, err error) {
-	if !t.dirty() {
+	if !t.dirty() && t.part == nil {
 		return t.head, nil
 	}
 	defer func() {
@@ -209820,11 +209819,9 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		return nil, err
 	}
 	t.settle()
-	fold := false
-	if !t.reverted || v.delta.n > 0 {
-		if fold, err = t.foldNow(); err != nil {
-			return nil, err
-		}
+	fold, err := t.foldNow()
+	if err != nil {
+		return nil, err
 	}
 	if !fold && v.delta.n > 0 {
 		rows, i := v.delta.all(), len(v.runs)
@@ -209888,11 +209885,17 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		os.Remove(tmp)
 		return nil, err
 	}
-	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() {
+	named := func() {
 		if t.capRefs, t.capSums = nil, lost; t.own != nil {
 			t.own[r.Gen] = true
 		}
-	}); err != nil {
+	}
+	if t.part != nil {
+		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, named)
+	} else {
+		err = s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, named)
+	}
+	if err != nil {
 		return nil, err
 	}
 	t.last, t.stats = t.stats, VolumeCommitStats{}
@@ -209900,7 +209903,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	for _, n := range v.runs {
 		t.last.OverlayRows += len(n.keys)
 	}
-	t.head, t.folded, t.reverted = r, false, false
+	t.head, t.folded = r, false
 	return r, nil
 }
 
@@ -211322,7 +211325,7 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 
 // FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
 type FileTreeOp struct {
-	Op     string  `json:"op"` // mkdir, write, append, put, compose, truncate, punch, rename, remove, link, symlink, clone, setattr, mknod, setxattr, removexattr, revert
+	Op     string  `json:"op"` // mkdir, write, append, put, compose, truncate, punch, rename, remove, link, symlink, clone, setattr, mknod, setxattr, removexattr
 	Path   string  `json:"path"`
 	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
 	Target string  `json:"target,omitempty"` // symlink
@@ -211341,8 +211344,6 @@ type FileTreeOp struct {
 	Type   string `json:"type,omitempty"`   // mknod: fifo, socket, character device or block device
 	Device uint64 `json:"device,omitempty"` // mknod: a device's number, as in stat(2)
 	Name   string `json:"name,omitempty"`   // setxattr, removexattr; the value is Text or Data
-
-	Generation uint64 `json:"generation,omitempty"` // revert: the tree as this retained generation has it (FileTree.Revert)
 
 	Chunks []FileTreePiece `json:"chunks,omitempty"`
 	// Names that are not UTF-8, which JSON text cannot hold, instead of Path, To and Target.
@@ -211437,11 +211438,6 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 		return t.compose(op, a)
 	}
 	switch op.Op {
-	case "revert":
-		if op.Path != "" {
-			return ftErr(op.Op, op.Path, fmt.Errorf("a whole tree goes back, not a path: %w", syscall.EINVAL))
-		}
-		return t.Revert(op.Generation)
 	case "mkdir":
 		if op.All {
 			return t.MkdirAll(op.Path, or(0o755))
@@ -211730,11 +211726,6 @@ func treeEdits(cmd string, args []string, a *treeArgs, in io.Reader) ([]FileTree
 		op.Size = &size
 	case "mkdir":
 		op.All = a.all
-	case "revert":
-		if a.gen == 0 {
-			return nil, errors.New("revert needs -gen")
-		}
-		op.Generation = a.gen
 	case "rm":
 		op.Op = "remove"
 	case "mv":
@@ -211900,6 +211891,19 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 			}
 		}
 		return commit(t, nil)
+	case "revert":
+		head, err := s.FileTreeRootAt(id, 0)
+		if err != nil {
+			return err
+		}
+		q, err := revertRequest(TransactionRoot{Tree: id, Expect: cmp.Or(a.expect, head.Gen)}, a.gen)
+		if err == nil {
+			_, err = s.Transact(context.Background(), q)
+		}
+		if err != nil {
+			return err
+		}
+		return show(s.FileTreeRootAt(id, 0))
 	case "fork":
 		return show(s.FileTreeFork(id, a.gen))
 	case "delete":
@@ -229083,6 +229087,8 @@ type CaptureRecord struct {
 	Members    []CaptureMember `json:"members"`
 	// Of is the capture, SERIES@N, that this one keeps: the same members, at the same instant (section 16zj2).
 	Of string `json:"of,omitempty"`
+	// Restores is the capture whose state the members got again in the transaction that made this one (section 16zj2).
+	Restores string `json:"restores,omitempty"`
 }
 
 // CaptureRequest asks for a capture. A new series needs a name and members and takes the caller's ID; further captures
@@ -229095,7 +229101,8 @@ type CaptureRequest struct {
 	Name      string          `json:"name,omitempty"`
 	Declared  string          `json:"declared,omitempty"`
 	Members   []CaptureMember `json:"members,omitempty"`
-	Of        string          `json:"of,omitempty"` // of a new series: name the members of this capture, SERIES@N, as they are
+	Of        string          `json:"of,omitempty"`     // of a new series: name the members of this capture, SERIES@N, as they are
+	Revert    *CaptureRevert  `json:"revert,omitempty"` // go back to a capture of the series
 }
 
 // CaptureResult is a record with what only the server knows.
@@ -229725,19 +229732,24 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 
 // write makes the record the content of the series' next generation.
 func (c *CaptureRecord) write(t *FileTree) error {
-	b, err := json.MarshalIndent(c, "", " ")
+	b, err := c.encode()
 	if err != nil {
 		return err
-	}
-	if len(b) > captureMax {
-		return capErr("the record is too large")
 	}
 	f, err := t.OpenFile(captureFile, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
 	if err != nil {
 		return err
 	}
-	_, err = f.WriteAt(append(b, '\n'), 0)
+	_, err = f.WriteAt(b, 0)
 	return errors.Join(err, f.Close())
+}
+
+func (c *CaptureRecord) encode() ([]byte, error) {
+	b, err := json.MarshalIndent(c, "", " ")
+	if len(b) >= captureMax {
+		err = capErr("the record is too large")
+	}
+	return append(b, '\n'), err
 }
 
 const hookCaptureMembers = "capture-members-stored"
@@ -230869,7 +230881,12 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		if err = volJSON(body, &req); err == nil {
 			err = s.ownCapture(ownScope(r), &req)
 		}
-		if err == nil {
+		if err == nil && req.Revert != nil {
+			limit := int(min(q.num("limit", false), captureMaxListed))
+			if err = q.err; err == nil {
+				res, err = s.CaptureRevert(r.Context(), req, limit)
+			}
+		} else if err == nil {
 			res, err = s.CaptureTake(req, release)
 		}
 	default:
@@ -230878,10 +230895,8 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	}
 	if err == nil {
 		writeSyncJSON(w, http.StatusOK, res)
-	} else if errors.Is(err, errNoSuchSnapshot) {
-		writeSnapshotLookupError(w, err)
 	} else {
-		writeVolumeError(w, err)
+		writeTransactionError(w, err) // it knows those of snapshots, trees and volumes, too
 	}
 }
 
@@ -231107,6 +231122,8 @@ The snapshots, volumes and file trees of one application, captured at one instan
   show SERIES[@N]             one record, and which of its members are gone
   diff [-limit N] SERIES[@N] [SERIES@M|M|now]   what changed from N to M, by path, key and range (default: now);
                               content is not read
+  revert [-expect-generation M] SERIES@N   make the members what they were in N, all at once, as new generations; what is there now is
+                              captured before, or must be as in capture M. -plan: only say what would change
   verify SERIES[@N]           read and check every byte (not with -endpoint)
   prune -keep N SERIES        remove older captures and what was made for them
   keep -name NAME SERIES@N    one capture under a series of its own, which prune and retention rules leave alone; no copy
@@ -231194,7 +231211,7 @@ func runCapture(args []string) {
 	name, declared, out := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
 	keep, link, workers := f.Int("keep", 0, ""), f.Int("wire-link-mbit", 0, ""), f.Int("workers", defaultTransferWorkers, "")
 	to, owners, compression := f.String("to", "", ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
-	limit := f.Int("limit", 100, "")
+	limit, expected, plan := f.Int("limit", 100, ""), f.Uint64("expect-generation", 0, ""), f.Bool("plan", false, "")
 	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
@@ -231222,7 +231239,7 @@ func runCapture(args []string) {
 			if series, gen, err = captureArg(f.Arg(0)); err != nil {
 				return nil, err
 			}
-			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" && (cmd != "diff" || f.NArg() > 2) || gen != 0 && (cmd == "take" || cmd == "prune" || cmd == "delete") || gen == 0 && cmd == "keep" {
+			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" && (cmd != "diff" || f.NArg() > 2) || gen != 0 && (cmd == "take" || cmd == "prune" || cmd == "delete") || gen == 0 && (cmd == "keep" || cmd == "revert") {
 				usage()
 			}
 		}
@@ -231234,6 +231251,16 @@ func runCapture(args []string) {
 				return r, err
 			}
 			return with(true, func(s *Store) (any, error) { return s.CaptureDelete(series) })
+		case "revert":
+			if *limit < 0 || *limit > captureMaxListed {
+				return nil, fmt.Errorf("-limit: 0 to %d", captureMaxListed)
+			}
+			req := CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Declared: *declared, Revert: &CaptureRevert{Generation: gen, Expect: *expected, DryRun: *plan}}
+			if !remote {
+				return with(true, func(s *Store) (any, error) { return s.CaptureRevert(context.Background(), req, *limit) })
+			}
+			r := &CaptureReverted{}
+			return r, captureCall(cfg, http.MethodPost, url.Values{"limit": {fmt.Sprint(*limit)}}, req, r)
 		case "keep":
 			req := CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: *name, Declared: *declared, Of: f.Arg(0)}
 			if !remote {
@@ -232186,6 +232213,244 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 			x.Differ += max(c.Size, c.OldSize)
 		}
 		x.note(*c, limit)
+	}
+	return nil
+}
+
+// ---- going back ------------------------------------------------------------------------
+//
+// `capture revert SERIES@N` makes the members what they were in capture N, all at one moment, by one transaction over objects,
+// trees and volumes (sections 16zq, 16zx). Nothing is undone: every tree and volume that differs gets its next generation, with
+// the maps of the old one; every object that differs gets the version it had, and what it had is retained; and the
+// series gets its next capture, which says what it restores. Older generations, versions and captures keep their names. No
+// content is read or written.
+//
+// What is given up must be known. The transaction is conditional on every member being exactly what one capture, the one before,
+// has: every object the same version, none more or less, every head the same generation. By default that is the newest
+// capture if it still is so, or one that is taken now. So the state that was left can be gone back to in the same way. With expect it
+// must be the capture named; anything else ends in a conflict, with nothing changed.
+//
+// Refused: members in use (a mounted tree, a volume with a writer: their clients would go on with what they have in memory), a bucket
+// that keeps versions for S3 clients (section 16zs), and members that the series got after N under a name that N has for another root.
+// Members that N does not have stay as they are.
+
+// CaptureRevert asks to go back to a generation of the series.
+type CaptureRevert struct {
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment,omitempty"` // of its record: refuse any other
+	Expect     uint64 `json:"expect,omitempty"`     // the capture that the members must be as now; 0: see above
+	DryRun     bool   `json:"dry_run,omitempty"`    // say what would change, and whether it would be refused
+}
+
+// CaptureReverted is the answer.
+type CaptureReverted struct {
+	Capture     *CaptureResult `json:"capture,omitempty"` // the new one; none for a dry run
+	Restores    string         `json:"restores"`
+	Before      string         `json:"before,omitempty"` // the capture of what was left
+	Transaction string         `json:"transaction,omitempty"`
+	Written     int64          `json:"written"` // objects that got another version, and removed ones
+	Removed     int64          `json:"removed"`
+	Roots       int            `json:"generations"`       // made, without the record's
+	Changes     *CaptureDiff   `json:"changes,omitempty"` // dry run: from now to the capture
+	Refused     string         `json:"refused,omitempty"` // dry run: why it would be
+}
+
+const captureRevertTries = 3
+
+// CaptureRevert carries out req.Revert (comment above).
+func (s *Store) CaptureRevert(ctx context.Context, req CaptureRequest, limit int) (*CaptureReverted, error) {
+	v := req.Revert
+	if req.Version != captureVersion || v == nil || req.New || req.Of != "" || len(req.Members) > 0 || v.Generation == 0 || v.DryRun && v.Expect != 0 ||
+		!validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 || !rootCommitment(v.Commitment) {
+		return nil, capErr("going back needs version %d, the series' and the operation's UUIDs and a generation", captureVersion)
+	}
+	if s.sharedOpen && !v.DryRun {
+		return nil, errors.New("capture: the store is open read-only")
+	}
+	for try := 1; ; try++ {
+		res, err := s.captureRevert(ctx, &req, limit)
+		if err == nil || v.Expect != 0 || try == captureRevertTries || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+			return res, err
+		}
+	}
+}
+
+func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit int) (*CaptureReverted, error) {
+	v := req.Revert
+	head, err := s.CaptureAt(req.Series, 0, false)
+	if err != nil {
+		return nil, err
+	}
+	if head.Operation == req.Operation {
+		head.Present = true
+		return &CaptureReverted{Capture: head, Restores: head.Restores}, nil
+	}
+	to, err := s.captureSideAt(req.Series, v.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer to.hold.close()
+	c, err := s.CaptureAt(req.Series, v.Generation, false)
+	if err != nil {
+		return nil, err
+	}
+	if v.Commitment != "" && !strings.EqualFold(v.Commitment, c.Commitment) {
+		return nil, fmt.Errorf("%w: capture %s has commitment %s", errVolumeConflict, to.name, c.Commitment)
+	}
+	out := &CaptureReverted{Restores: to.name}
+
+	// The state to be left.
+	now, err := s.captureSideNow(head.Members)
+	if err != nil {
+		return nil, err
+	}
+	defer now.hold.close()
+	if v.DryRun {
+		if out.Changes, err = s.captureCompare(now, to, limit); err != nil {
+			return nil, err
+		}
+	}
+	if err := captureFree(now, to); err != nil {
+		if v.DryRun {
+			out.Refused = err.Error()
+			return out, nil
+		}
+		return nil, err
+	}
+	was := now
+	if !v.DryRun {
+		if v.Expect != 0 {
+			was, err = s.captureSideAt(req.Series, v.Expect)
+		} else {
+			was, err = s.captureSideAt(req.Series, head.Generation)
+			if err != nil || !was.same(now) {
+				if err == nil {
+					was.hold.close()
+				}
+				before, terr := s.CaptureTake(CaptureRequest{Version: captureVersion, Series: req.Series, Operation: newUUIDv7(), Declared: "before going back to " + to.name}, nil)
+				if terr != nil {
+					return nil, terr
+				}
+				head = before
+				was, err = s.captureSideAt(req.Series, head.Generation)
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+		if was != now {
+			defer was.hold.close()
+		}
+		out.Before = was.name
+	}
+
+	rec := head.CaptureRecord
+	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", to.name
+	rec.Members = slices.Clone(was.members)
+	q := TransactionRequest{Version: 2, DryRun: v.DryRun}
+	made := map[int]int{} // a member's place in q.Roots
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		j := slices.IndexFunc(to.members, func(x CaptureMember) bool { return x.Name == m.Name })
+		if j < 0 {
+			continue
+		}
+		old := &to.members[j]
+		if m.Kind == "snapshot" {
+			at := "s3://" + m.Bucket + "/" + m.listPrefix()
+			if !v.DryRun {
+				q.If = append(q.If, TransactionCondition{Prefix: at, Snapshot: m.ID})
+			}
+			q.Do = append(q.Do, TransactionChange{RestorePrefix: at, Snapshot: old.ID})
+			*m = *old
+			continue
+		}
+		if was.state(i) == to.state(j) {
+			c := TransactionCondition{Generation: m.Generation, Commitment: m.Commitment}
+			if m.Kind == "volume" {
+				c.Volume = m.ID
+			} else {
+				c.Tree = m.ID
+			}
+			q.If = append(q.If, c)
+			continue
+		}
+		r := TransactionRoot{Expect: m.Generation, Commitment: m.Commitment, From: &TransactionFrom{ID: m.ID, Generation: old.Generation, Commitment: old.Commitment}}
+		if m.Kind == "volume" {
+			r.Volume = m.ID
+		} else {
+			r.Tree = m.ID
+		}
+		made[i] = len(q.Roots)
+		q.Roots = append(q.Roots, r)
+		*m = *old
+	}
+	out.Roots = len(made)
+	if !v.DryRun {
+		q.Roots = append(q.Roots, TransactionRoot{Tree: req.Series, Expect: head.Generation, Commitment: head.Commitment, last: func(next []TransactionRooted) ([]FileTreeOp, error) {
+			for i, k := range made {
+				m := &rec.Members[i]
+				m.Generation, m.Commitment, m.Made = next[k].Generation, next[k].Commitment, true
+			}
+			b, err := rec.encode()
+			text := string(b)
+			return []FileTreeOp{{Op: "put", Path: captureFile, Text: &text}}, err
+		}})
+	}
+	res, err := s.Transact(ctx, q)
+	if v.DryRun {
+		if err != nil {
+			out.Refused = err.Error()
+		}
+		out.Written, out.Removed = res.Written, res.Removed
+		return out, nil
+	} else if err != nil {
+		return nil, err
+	}
+	out.Transaction, out.Written, out.Removed = res.Transaction, res.Written, res.Removed
+	last := res.Roots[len(res.Roots)-1]
+	out.Capture = &CaptureResult{CaptureRecord: rec, Commitment: last.Commitment}
+	return out, nil
+}
+
+// state is what a member's map says, whatever the generation; of a snapshot nothing.
+func (x *captureSide) state(i int) string {
+	switch m := &x.members[i]; m.Kind {
+	case "volume":
+		r := x.hold.vols[volKey(m.ID, m.Generation)].root
+		return fmt.Sprint(r.refs(), r.Size, string(r.Note))
+	case "tree":
+		return fmt.Sprint(x.hold.trees[volKey(m.ID, m.Generation)].root.refs())
+	}
+	return ""
+}
+
+// same reports whether the members are the same generations and object versions, and none is in use.
+func (x *captureSide) same(now *captureSide) bool {
+	return slices.EqualFunc(x.members, now.members, func(a, b CaptureMember) bool {
+		return a.Name == b.Name && a.Kind == b.Kind && a.Bucket == b.Bucket && a.Prefix == b.Prefix && (a.Kind == "snapshot" || a.root() == b.root() && a.Commitment == b.Commitment)
+	}) && slices.EqualFunc(x.entries, now.entries, func(a, b []snapshotEntryV1) bool {
+		return slices.EqualFunc(a, b, func(a, b snapshotEntryV1) bool {
+			return a.Key == b.Key && a.ManifestUUID == b.ManifestUUID && a.ManifestSHA256 == b.ManifestSHA256
+		})
+	}) && !slices.Contains(now.open, true)
+}
+
+// captureFree refuses to go from now to a capture when a member cannot.
+func captureFree(now, to *captureSide) error {
+	for j := range to.members {
+		old := &to.members[j]
+		i := slices.IndexFunc(now.members, func(x CaptureMember) bool { return x.Name == old.Name })
+		if i < 0 {
+			return fmt.Errorf("%w: the series has no member %s any more: take a capture with it first", errVolumeConflict, old.Name)
+		}
+		m := &now.members[i]
+		if m.Kind != old.Kind || m.Bucket != old.Bucket || m.Prefix != old.Prefix || m.Kind != "snapshot" && m.ID != old.ID {
+			return fmt.Errorf("%w: member %s was %s in %s and is %s now", errVolumeConflict, old.Name, to.root(j), to.name, now.root(i))
+		}
+		if now.open[i] {
+			return fmt.Errorf("%w: member %s, %s %s, is in use: unmount or detach it first", errVolumeBusy, m.Name, m.Kind, m.ID)
+		}
 	}
 	return nil
 }
@@ -239857,8 +240122,19 @@ func (s *Store) ownCompose(o *owner, q *ComposeRequest) error {
 			return err
 		}
 	}
-	for i := range q.Sources {
-		x := &q.Sources[i]
+	if err := s.ownSources(o, q.Sources); err != nil {
+		return err
+	}
+	if q.Into != nil {
+		return s.ownInto(o, q.Into)
+	}
+	return nil
+}
+
+// ownSources checks what a composition reads.
+func (s *Store) ownSources(o *owner, l []ComposeSource) error {
+	for i := range l {
+		x := &l[i]
 		for _, y := range []struct {
 			kind, id string
 			none     error
@@ -239867,9 +240143,6 @@ func (s *Store) ownCompose(o *owner, q *ComposeRequest) error {
 				return fmt.Errorf("source %d: %w", i, y.none)
 			}
 		}
-	}
-	if q.Into != nil {
-		return s.ownInto(o, q.Into)
 	}
 	return nil
 }
@@ -242745,7 +243018,7 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 
 const (
 	zeros3TransactionPath = "/_zeros3/v1/transaction"
-	transactionVersionAPI = 1
+	transactionVersionAPI = 2 // 1: objects only (DF188)
 	transactionFeature    = "objecttxn"
 	transactionMagic      = "ZJT1"
 
@@ -242758,10 +243031,11 @@ const (
 	transactionKeyMax    = 1024
 	transactionRowBytes  = 90 // about, of a moved object's rows
 
-	transactionRowSet  = 1 // the key gets a root
-	transactionRowOld  = 2 // it had one
-	transactionRowSame = 4 // and that is the root set by the row before
-	transactionRowRaw  = 8 // an ordinary record instead
+	transactionRowSet  = 1  // the key gets a root
+	transactionRowOld  = 2  // it had one
+	transactionRowSame = 4  // and that is the root set by the row before
+	transactionRowRaw  = 8  // an ordinary record instead
+	transactionRowRoot = 16 // the next generation of a volume or tree (section 16zx)
 
 	hookTransactionPlanned = "transaction-planned" // checked, nothing written
 )
@@ -242879,6 +243153,7 @@ type transactionRow struct {
 	old     []byte
 	recType byte // of a raw row
 	payload []byte
+	root    rootTxnRow
 }
 
 type transactionRows struct {
@@ -242916,6 +243191,9 @@ func (t *transactionRows) next(row *transactionRow) (bool, error) {
 		if t.r.err == nil && row.recType != recordTypePutObjectRootV2 && row.recType != recordTypeDeleteObjectRootV2 {
 			t.r.err = errors.New("unknown record")
 		}
+		t.set = nil
+	} else if row.op == transactionRowRoot {
+		row.root.read(&t.r)
 		t.set = nil
 	} else {
 		kind := &t.last[row.op&transactionRowSet]
@@ -243003,6 +243281,8 @@ type transactionParts struct {
 	txn     [16]byte
 	parts   int
 	lenient bool // the scan may begin in the middle of a transaction, which is then passed over
+
+	root func(txn [16]byte, r rootTxnRow) // is told of the roots that a transaction published; they stand for no record
 }
 
 func (g *transactionParts) each(fn func(journalRecord) error) func(journalRecord) error {
@@ -243061,6 +243341,12 @@ func (g *transactionParts) feed(rec journalRecord, fn func(journalRecord) error)
 			if !ok {
 				break
 			}
+			if row.op == transactionRowRoot {
+				if g.root != nil {
+					g.root(h.txn, row.root)
+				}
+				continue
+			}
 			if err := fn(h.record(&row, rec.seq)); err != nil {
 				return err
 			}
@@ -243092,14 +243378,30 @@ func (w *transactionWriter) archived(old *objectEntry, i uint64, reason string) 
 		ArchivedAt: time.Unix(w.head.sec, w.head.nano).UTC(), Reason: reason}
 }
 
-// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
-// transactionVersion of the row's index. It returns the part that holds the row.
-func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
-	bucket, key, _ := strings.Cut(ck, "\x00")
+// room makes sure that there is a part to append to.
+func (w *transactionWriter) room() {
 	if len(w.bodies) == 0 || len(w.bodies[len(w.bodies)-1]) >= transactionPartBytes {
 		w.bodies, w.bases = append(w.bodies, nil), append(w.bases, w.n)
 		w.last, w.set = [2]string{}, nil
 	}
+}
+
+// addRoot appends the row of a root that the transaction publishes.
+func (w *transactionWriter) addRoot(r rootTxnRow) {
+	w.room()
+	b := &w.bodies[len(w.bodies)-1]
+	from := len(*b)
+	*b = r.append(append(*b, transactionRowRoot))
+	w.set = nil
+	w.n++
+	w.bytes += len(*b) - from
+}
+
+// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
+// transactionVersion of the row's index. It returns the part that holds the row.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
+	bucket, key, _ := strings.Cut(ck, "\x00")
+	w.room()
 	part = len(w.bodies) - 1
 	b := w.bodies[part]
 	from := len(b)
@@ -243182,13 +243484,15 @@ func (w *transactionWriter) frames() ([]journalFrameIn, error) {
 type TransactionRequest struct {
 	Version int                    `json:"transaction_version"`
 	If      []TransactionCondition `json:"if,omitempty"`
-	Do      []TransactionChange    `json:"do"`
+	Do      []TransactionChange    `json:"do,omitempty"`
+	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
 
 	op     *operation
 	digest [32]byte
 	snaps  map[string]*SnapshotView       // those it names, held while it runs
 	extra  func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
+	roots  *rootTxn                       // Roots and the conditions on roots, staged
 }
 
 // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
@@ -243200,6 +243504,12 @@ type TransactionCondition struct {
 	Empty     string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
 	Prefix    string `json:"prefix,omitempty"`
 	Snapshot  string `json:"snapshot,omitempty"` // of Prefix: every object below it is the version in this snapshot, and none is missing
+
+	// Version 2: the newest generation of a tree or volume that the transaction does not change.
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment,omitempty"`
 }
 
 // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
@@ -243234,6 +243544,7 @@ type TransactionResult struct {
 	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
 	Bytes       int64               `json:"bytes"`                 // of the objects written
 	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
+	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -243288,11 +243599,17 @@ func (q *TransactionRequest) names(fn func(bucket string) error) error {
 }
 
 func (q *TransactionRequest) check() error {
-	if len(q.Do) == 0 {
+	if len(q.Do)+len(q.Roots) == 0 {
 		return txnErr("no change is asked for")
+	}
+	if err := q.checkRoots(); err != nil {
+		return err
 	}
 	for i := range q.If {
 		c := &q.If[i]
+		if c.Tree+c.Volume != "" {
+			continue
+		}
 		facts := 0
 		for _, x := range []bool{c.ETag != "", c.VersionID != "", c.Exists != nil} {
 			if x {
@@ -243502,6 +243819,9 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 				return err
 			}
 			continue
+		}
+		if c.Tree+c.Volume != "" {
+			continue // rootTxn.reserve asks them
 		}
 		if c.Empty != "" {
 			if err := p.below(c.Empty, func(key string, _ *transactionKey) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
@@ -243776,8 +244096,15 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 		}
 		res.Objects = append(res.Objects, TransactionObject{Object: c.Put, ETag: puts[i].e.etag, VersionID: puts[i].e.manifestUUID, Size: puts[i].e.size})
 	}
+	if req.typed() {
+		if req.roots, err = s.stageRoots(ctx, &req); err != nil {
+			return TransactionResult{}, err
+		}
+		res.Roots = req.roots.results()
+		defer req.roots.end()
+	}
 	if err := ctx.Err(); err != nil {
-		return res, err
+		return TransactionResult{}, err
 	}
 	err = s.submitSerialMutation(func() error { return s.commitTransaction(&req, puts, &res) })
 	if err != nil {
@@ -243820,6 +244147,9 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	if err := p.conditions(req.If); err != nil {
+		return err
+	}
+	if err := req.roots.reserve(); err != nil {
 		return err
 	}
 	for i := range req.Do {
@@ -243923,9 +244253,10 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	res.DryRun = req.DryRun
-	if len(items) == 0 || req.DryRun {
+	if len(items)+len(req.Roots) == 0 || req.DryRun {
 		return nil
 	}
+	req.roots.rows(&w)
 	res.Transaction = id
 	if req.op != nil {
 		w.head.receipt, w.head.digest = true, req.digest
@@ -243950,6 +244281,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	written = true
+	req.roots.decide()
 	var first uint64
 	if s.txnOn() && s.journal.txnUnitFits(recs) {
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
@@ -243964,8 +244296,15 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		}
 	}
 	if err != nil {
+		req.roots.failed(err)
 		return fmt.Errorf("journal append failed: %w", err)
 	}
+	// Roots and objects change while nothing can look at either.
+	visible, err := req.roots.install()
+	if err != nil {
+		return err
+	}
+	defer visible()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	// Past the durability boundary nothing may fail: every lookup was resolved above.
@@ -244060,13 +244399,16 @@ func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, che
 	}
 	var req TransactionRequest
 	err := volJSON(body, &req) // an unknown field could be a condition
-	if err == nil && req.Version != transactionVersionAPI {
-		err = txnErr("transaction_version must be %d", transactionVersionAPI)
+	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < 2 && req.typed()) {
+		err = txnErr("transaction_version must be 1 or, with roots, %d", transactionVersionAPI)
 	}
 	if err == nil {
 		if o := ownScope(r); o != nil {
 			err = cmp.Or(req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) }),
 				req.snapshots(func(id string) error { return srv.store.ownHas(o, "snapshot", id, errNoSuchSnapshot) }))
+			if err == nil {
+				err = srv.store.ownRoots(o, &req)
+			}
 		}
 	}
 	if err != nil {
@@ -244145,7 +244487,7 @@ func writeTransactionError(w http.ResponseWriter, err error) {
 	case operationErrorCode(err) != "":
 		writeSyncError(w, http.StatusBadRequest, operationErrorCode(err), err.Error())
 	default:
-		writeVolumeError(w, err)
+		writeTreeError(w, err)
 	}
 }
 
@@ -244155,10 +244497,14 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	if err != nil {
 		return res, err
 	}
-	if d.Transaction < transactionVersionAPI {
-		return res, errors.New("the server does not change several objects in one transaction")
+	if req.Version = 1; req.typed() {
+		req.Version = 2
 	}
-	req.Version = transactionVersionAPI
+	if d.Transaction < 1 {
+		return res, errors.New("the server does not change several objects in one transaction")
+	} else if d.Transaction < req.Version {
+		return res, errors.New("the server publishes no generations of trees and volumes in transactions")
+	}
 	body, err := json.Marshal(req)
 	if err != nil {
 		return res, err
@@ -244214,7 +244560,7 @@ func transactionCommand(args []string, name, usage string, more func(*flag.FlagS
 }
 
 func runTransaction(args []string) {
-	transactionCommand(args, "transaction", "usage: zeros3 transaction [flags] {FILE | -}  (JSON: conditions and changes of many objects, all or none; docs/OPERATIONS.md)",
+	transactionCommand(args, "transaction", "usage: zeros3 transaction [flags] {FILE | -}  (JSON: conditions, changes of many objects, and generations of trees and volumes, all or none; docs/OPERATIONS.md)",
 		func(f *flag.FlagSet) func() (*TransactionRequest, error) {
 			return func() (*TransactionRequest, error) {
 				if f.NArg() != 1 {
@@ -252322,21 +252668,7 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 		return x, err
 	}
 	defer release()
-	if size := w.Size(); q.Offset > size || total > size-q.Offset {
-		return x, fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, total, q.Offset, size)
-	}
-	if _, err := x.each(ranges, func(at, n int64, r *RootRange, in *composeInput) error {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if at += q.Offset; in != nil {
-			return w.compose(x, at, in, r.Offset, n)
-		} else if r.Data == nil {
-			return w.Discard(at, n)
-		}
-		_, err := w.WriteAt(r.Data, at)
-		return err
-	}); err != nil {
+	if err := w.composeRanges(ctx, x, q.Offset, total, ranges); err != nil {
 		return x, err
 	}
 	if req.SHA256 != "" {
@@ -252357,6 +252689,26 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 	res.ComposeIntoResult = &ComposeIntoResult{Volume: r.Volume, Generation: r.Gen, Commitment: hex.EncodeToString(r.commit[:]), Stored: &st}
 	res.Size, res.SHA256 = total, req.SHA256
 	return x, nil
+}
+
+// composeRanges writes ranges, total bytes, from off on.
+func (w *VolumeWriter) composeRanges(ctx context.Context, x *rootSources, off, total int64, ranges []RootRange) error {
+	if size := w.Size(); off > size || total > size-off {
+		return fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, total, off, size)
+	}
+	_, err := x.each(ranges, func(at, n int64, r *RootRange, in *composeInput) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if at += off; in != nil {
+			return w.compose(x, at, in, r.Offset, n)
+		} else if r.Data == nil {
+			return w.Discard(at, n)
+		}
+		_, err := w.WriteAt(r.Data, at)
+		return err
+	})
+	return err
 }
 
 // ownInto checks where a composition goes, and makes a new root the owner's.
@@ -252486,25 +252838,7 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 	res.Status = "missing"
 	defer s.beginOp()() // keeps the pins of the chunks until the generation is there
 	defer s.maintTouch()
-	seen := map[[32]byte]bool{}
-	if err := each(func(n int, op *FileTreeOp) error {
-		for i := range op.Chunks {
-			p := &op.Chunks[i]
-			if p.SHA256 == "" {
-				continue
-			}
-			sum, err := decodeHexSHA256(p.SHA256)
-			if err != nil || p.Length <= 0 || p.Length > cdcMaxChunkSize {
-				return fmt.Errorf("operation %d: %w: chunk %q of %d bytes", n, errVolumeArgument, p.SHA256, p.Length)
-			}
-			if !seen[sum] {
-				if seen[sum] = true; !s.knownPresent(sum, int(p.Length)) && len(res.Missing) < treeMaxMissing {
-					res.Missing = append(res.Missing, syncChunkDescriptor{p.SHA256, p.Length})
-				}
-			}
-		}
-		return nil
-	}); err != nil || len(res.Missing) > 0 {
+	if res.Missing, err = s.treeMissing(each); err != nil || len(res.Missing) > 0 {
 		return res, err
 	}
 	var t *FileTree
@@ -252549,6 +252883,30 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 		res.Dropped, err = s.FileTreeRetain(tree, opt.Keep)
 	}
 	return res, err
+}
+
+// treeMissing pins the chunks that a batch names and lists those that the store lacks.
+func (s *Store) treeMissing(each func(func(n int, op *FileTreeOp) error) error) (missing []syncChunkDescriptor, err error) {
+	seen := map[[32]byte]bool{}
+	err = each(func(n int, op *FileTreeOp) error {
+		for i := range op.Chunks {
+			p := &op.Chunks[i]
+			if p.SHA256 == "" {
+				continue
+			}
+			sum, err := decodeHexSHA256(p.SHA256)
+			if err != nil || p.Length <= 0 || p.Length > cdcMaxChunkSize {
+				return fmt.Errorf("operation %d: %w: chunk %q of %d bytes", n, errVolumeArgument, p.SHA256, p.Length)
+			}
+			if !seen[sum] {
+				if seen[sum] = true; !s.knownPresent(sum, int(p.Length)) && len(missing) < treeMaxMissing {
+					missing = append(missing, syncChunkDescriptor{p.SHA256, p.Length})
+				}
+			}
+		}
+		return nil
+	})
+	return missing, err
 }
 
 // fileTreeNewOnly is fileTreeNewAs for an ID that must not have a tree yet.
@@ -253704,6 +254062,17 @@ func (c treeClient) command(cmd string, args []string, a treeArgs, in io.Reader,
 	case "stat":
 		q.Set("path", arg(1))
 		return call(http.MethodGet, "stat")
+	case "revert":
+		if err := c.cfg.revert(TransactionRoot{Tree: arg(0), Expect: a.expect}, a.gen, func() (uint64, error) {
+			var head struct {
+				Generation uint64 `json:"generation"`
+			}
+			err := c.do(http.MethodGet, "show", volValues("tree", arg(0)), nil, &head)
+			return head.Generation, err
+		}, &reply); err != nil {
+			return err
+		}
+		return ckShow(out, reply)
 	case "fork":
 		return call(http.MethodPost, "fork")
 	case "delete":
@@ -254084,6 +254453,1115 @@ func hostBootID() []byte {
 		return fmt.Appendf(nil, "%x", out)
 	}
 	return bytes.TrimRight(out, "\x00\n")
+}
+
+// =============================================================================
+// 16zx. Transactions that publish generations of trees and volumes (DF204)
+//
+// A transaction (section 16zq) can also make the next generation of file trees and volumes, together with its changes of
+// objects: a pointer and the directory it names, a disk image and the tree or object that describes it. Whoever looks finds all
+// of it or nothing, also after a crash. Nothing else about roots changes: one root by itself is published by its rename as before.
+//
+// Participants. Each names the generation it follows (expect), which must still be the head, or is new under an ID that the
+// client chose. The next generation is
+//   - from: a generation of another tree or volume, or an older one of the same. It was made and can be checked at leisure, under
+//     its own ID, where nobody takes it for the live one. What it names is named again: one small file, whatever its size.
+//   - do, write: operations on the tree, ranges for the volume, as a batch (16zv) or a composition (16zu) has them.
+//
+// It always gets the number expect+1, so that an object of the same transaction can name it. A condition on a tree or volume
+// names a head that must not move, without changing it.
+//
+// Steps, and what a crash leaves after each:
+//  1. Every participant is opened as its only writer, in the order of kinds and IDs, and a stale expectation ends the
+//     request before anything is stored. Then content, map nodes and roots are stored, without a lock on anything else.
+//     The roots have names of temporary files: no listing, reader or collection takes them for generations.
+//  2. The intent, journal/roots-<uuid>.zrp, holds the bytes of all these roots and where the journal ended. Alone it means nothing.
+//  3. In the queue of the namespace's changes: conditions are checked, all roots concerned are reserved, and the transaction's
+//     frames are appended, which now also have a row with the commitment of every root. THE DECISION is that this frame is durable.
+//  4. While neither roots nor the namespace can be looked at, the staged files get their names and the objects their rows.
+//  5. Without the queue: the directories are synced, then the intent is removed, and the reservations and writers end.
+//
+// Recovery. An owner open that finds an intent reads the journal from where the intent says. If a complete transaction there has
+// rows for exactly these roots, it was decided: roots that are missing are written from the intent. Else the intent goes, and
+// what was staged is garbage like that of any failed write. A generation that was removed since is not brought back: the
+// reservations keep a participant from being removed before its intent is. A read-only open cannot complete anything, so it reports a
+// view between the two as degraded, as it does for publication units (section 4e).
+//
+// While an intent exists journal history is not folded, because a fold keeps of a transaction what its rows stand for in the
+// namespace, and roots are not in it. For the same reason `journal unseal` needs no rule for them: it opens the store first.
+//
+// Waiting. A publication or removal of a reserved root waits; that is one append of the journal, and for participants also the
+// sync of step 5. Reads never wait for a disk. Transactions reserve inside the queue, one at a time, and open writers in one
+// order, so they do not wait for each other in a circle.
+//
+// If the append fails and may yet have reached the disk, or a staged file cannot get its name, nobody knows the outcome until
+// the next open. The journal then refuses changes, as after any such failure, and so do the participants; nothing is collected.
+//
+// Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
+// one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
+// the plain names see every intermediate state. Rows for every generation in the journal would give one log for all, and every
+// commit of a volume the queue and the cost of the namespace; here only transactions pay it.
+// =============================================================================
+
+const (
+	rootTxnFeature = "roottxn"
+	rootTxnMagic   = "ZRP1"
+	rootTxnPrefix  = "roots-"
+	rootTxnExt     = ".zrp"
+	rootTxnMax     = 32 // participants
+	rootTxnFacts   = 64 // conditions on trees and volumes
+	rootTxnStagers = 4  // participants of one transaction that are stored at the same time
+
+	hookRootTxnStaged    = "root-txn-staged"    // the intent is durable
+	hookRootTxnDecided   = "root-txn-decided"   // the frame is, nothing has its name
+	hookRootTxnInstalled = "root-txn-installed" // all have, not yet synced
+	hookRootTxnSynced    = "root-txn-synced"    // the intent is still there
+)
+
+// rootTxns is what a store knows of such transactions; but for gate and the counters under volState.mu.
+type rootTxns struct {
+	held     map[string]*rootTxn // reserved roots, by rootTxnKey
+	doubt    map[string]error    // roots whose next generation is known at the next open only
+	freed    *sync.Cond
+	open     atomic.Int64  // intents in the journal's directory
+	installs atomic.Uint64 // transactions that took effect; it changes under commitMu
+	pending  int           // read-only open: decided, but not in place
+	// gate is held for reading by each listing and each read of a root file, neither of which takes another lock, and for
+	// writing while the roots of a transaction get their names.
+	gate sync.RWMutex
+}
+
+// rootTxnRow is the journal's row of a published root.
+type rootTxnRow struct {
+	kind   byte // 1 a volume, 2 a file tree
+	id     [16]byte
+	gen    uint64
+	commit [32]byte
+}
+
+func (r *rootTxnRow) read(b *binaryManifestReader) {
+	if k := b.take(1); b.err == nil {
+		r.kind = k[0]
+	}
+	copy(r.id[:], b.take(16))
+	r.gen = b.uvarint(math.MaxUint64)
+	copy(r.commit[:], b.take(32))
+	if b.err == nil && (r.kind < 1 || r.kind > 2 || r.gen == 0) {
+		b.err = errors.New("impossible root")
+	}
+}
+
+func (r *rootTxnRow) append(b []byte) []byte {
+	b = append(append(b, r.kind), r.id[:]...)
+	return append(binary.AppendUvarint(b, r.gen), r.commit[:]...)
+}
+
+func rootTxnKey(k *rootKind, id string) string { return k.dir + "/" + id }
+
+func (r *bundleRoot) txnRow() rootTxnRow {
+	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
+}
+
+// await returns once no transaction has the root reserved, with an error if its state is in doubt. Held: v.mu, which it
+// lets go meanwhile.
+func (v *volState) await(k *rootKind, id string) error {
+	key := rootTxnKey(k, id)
+	for v.txns.held[key] != nil {
+		v.txns.freed.Wait()
+	}
+	return v.txns.doubt[key]
+}
+
+// rootTxnDoubt returns why the store must be reopened before anything is collected, or nil.
+func (s *Store) rootTxnDoubt() error {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	for _, err := range s.vols.txns.doubt {
+		return err
+	}
+	return nil
+}
+
+// readRootFile reads a root's file.
+func (s *Store) readRootFile(k *rootKind, id string, gen uint64) ([]byte, error) {
+	s.vols.txns.gate.RLock()
+	defer s.vols.txns.gate.RUnlock()
+	return os.ReadFile(s.rootPath(k, id, gen))
+}
+
+// ---- requests --------------------------------------------------------------------------
+
+// TransactionRoot is the next generation of one file tree or volume. Exactly one of Tree and Volume is set.
+type TransactionRoot struct {
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Create     bool   `json:"create,omitempty"`     // there is none of this ID, which the client made
+	Expect     uint64 `json:"expect,omitempty"`     // the head; needed unless Create
+	Commitment string `json:"commitment,omitempty"` // of that generation: refuse any other
+
+	From *TransactionFrom `json:"from,omitempty"`
+
+	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
+	Write []TransactionWrite `json:"write,omitempty"` // volume
+	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
+	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
+
+	// last gives Do of one root once the others are staged: what a record of them says.
+	last func(made []TransactionRooted) ([]FileTreeOp, error)
+}
+
+// TransactionFrom names a generation of the same kind whose content the new one has.
+type TransactionFrom struct {
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment,omitempty"` // refuse any other
+}
+
+// TransactionWrite puts ranges one after the other into a volume.
+type TransactionWrite struct {
+	Offset int64       `json:"offset"`
+	Ranges []RootRange `json:"ranges"`
+}
+
+// TransactionRooted is a generation that a transaction made.
+type TransactionRooted struct {
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+}
+
+func (r *TransactionRoot) root() (*rootKind, string) {
+	if r.Volume != "" {
+		return volumeKind, r.Volume
+	}
+	return fileTreeKind, r.Tree
+}
+
+func (c *TransactionCondition) root() (*rootKind, string) {
+	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume}).root()
+}
+
+// typed reports whether the request concerns trees or volumes.
+func (q *TransactionRequest) typed() bool {
+	return len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Tree+c.Volume != "" })
+}
+
+func rootCommitment(x string) bool {
+	_, err := decodeHexSHA256(x)
+	return x == "" || err == nil
+}
+
+func (q *TransactionRequest) checkRoots() error {
+	facts := 0
+	for i := range q.If {
+		c := &q.If[i]
+		if c.Tree+c.Volume == "" {
+			if c.Generation != 0 || c.Commitment != "" {
+				return txnErr("condition %d: a generation belongs to a tree or volume", i)
+			}
+			continue
+		}
+		_, id := c.root()
+		if c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID+c.Prefix+c.Snapshot != "" || c.Exists != nil || !validSnapshotUUID(id) ||
+			c.Generation == 0 || !rootCommitment(c.Commitment) {
+			return txnErr("condition %d needs the UUID of a tree or a volume and its generation", i)
+		}
+		facts++
+	}
+	if len(q.Roots) > rootTxnMax || facts > rootTxnFacts {
+		return txnErr("more than %d trees and volumes, or %d conditions on some", rootTxnMax, rootTxnFacts)
+	}
+	seen := map[string]bool{}
+	for i := range q.Roots {
+		r := &q.Roots[i]
+		k, id := r.root()
+		bad := func(format string, a ...any) error {
+			return txnErr("root %d: "+format, append([]any{i}, a...)...)
+		}
+		switch {
+		case r.Tree != "" && r.Volume != "" || !validSnapshotUUID(id) || isOwnerID(id):
+			return bad("needs the UUID of a tree or of a volume")
+		case seen[rootTxnKey(k, id)]:
+			return bad("%s %s is there twice", k.name(), id)
+		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
+			return bad("needs the generation it follows (expect), or create")
+		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
+			return bad("a tree has operations (do), a volume ranges to write, a size and a note")
+		case r.From != nil && (r.Do != nil || r.Write != nil || r.Size != 0):
+			return bad("its content is either from another generation or written here")
+		case r.From != nil && (!validSnapshotUUID(r.From.ID) || r.From.Generation == 0 || !rootCommitment(r.From.Commitment)):
+			return bad("from needs the UUID of a %s and a generation", k.name())
+		case r.Size < 0 || k == volumeKind && r.Create && r.From == nil && r.Size == 0:
+			return bad("a new volume needs its size")
+		}
+		seen[rootTxnKey(k, id)] = true
+		for j := range r.Do {
+			if r.Do[j].File != "" {
+				return bad("operation %d: a server reads no files of its host; send the content", j+1)
+			}
+		}
+		for j := range r.Write {
+			if r.Write[j].Offset < 0 {
+				return bad("write %d has a negative offset", j)
+			}
+		}
+	}
+	return nil
+}
+
+// ownRoots checks for an owner what the request names, and makes new roots the owner's.
+func (s *Store) ownRoots(o *owner, q *TransactionRequest) error {
+	has := func(k *rootKind, id string) error { return s.ownHas(o, k.name(), id, k.none) }
+	for i := range q.If {
+		if k, id := q.If[i].root(); id != "" {
+			if err := has(k, id); err != nil {
+				return err
+			}
+		}
+	}
+	var claims []ownClaim
+	var src []ComposeSource
+	take := func(ranges []RootRange) {
+		for i := range ranges {
+			if ranges[i].From != nil {
+				src = append(src, *ranges[i].From)
+			}
+		}
+	}
+	for i := range q.Roots {
+		r := &q.Roots[i]
+		k, id := r.root()
+		if err := has(k, id); err != nil {
+			key := ownKey{k.name(), id}
+			if !r.Create || !validSnapshotUUID(id) || s.ownLive(key, nil) || q.DryRun {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+			claims = append(claims, ownClaim{o, key})
+		}
+		if r.From != nil {
+			if err := has(k, r.From.ID); err != nil {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+		}
+		for j := range r.Do {
+			if f := r.Do[j].From; f != nil {
+				src = append(src, *f)
+			}
+			take(r.Do[j].Ranges)
+		}
+		for j := range r.Write {
+			take(r.Write[j].Ranges)
+		}
+	}
+	if err := cmp.Or(s.ownSources(o, src), q.check()); err != nil { // before anything is claimed
+		return err
+	}
+	return s.ownClaims(claims)
+}
+
+// ---- staging ---------------------------------------------------------------------------
+
+// rootPart is one participant: what it is, and once it is staged what its commit left to do.
+type rootPart struct {
+	s    *Store
+	q    *TransactionRoot
+	kind *rootKind
+	id   string
+	head *bundleRoot // nil: a new one
+
+	vol  *VolumeWriter
+	tree *FileTree
+	src  *bundleRoot // of from
+	free func() error
+
+	next  *bundleRoot
+	tmp   string // the staged file of next
+	made  bool   // the directory
+	named func() // when next has its name, under vols.mu
+	after func() // when it is sure to stay
+}
+
+func (p *rootPart) path() string { return p.s.rootPath(p.kind, p.id, p.next.gen) }
+
+// stage takes over a root that is complete but for its name: what publishStaged would be given.
+func (p *rootPart) stage(tmp string, err error, next *bundleRoot, named func()) error {
+	if err != nil {
+		return err
+	}
+	p.tmp, p.next, p.named = tmp, next, named
+	p.made = p.head == nil
+	return p.s.makeRootDir(p.kind, p.id)
+}
+
+// open makes the participant's writer, which keeps every other one away until close.
+func (p *rootPart) open(ctx context.Context) (err error) {
+	s, q := p.s, p.q
+	if q.From != nil {
+		if err := p.source(); err != nil {
+			return err
+		}
+	}
+	if q.Create && q.From != nil && s.ownerOf(p.kind.name(), p.id) == nil {
+		if err := s.ownDerived(p.kind.name(), p.src.id, p.kind.name(), p.id); err != nil {
+			return err
+		}
+	}
+	if p.kind == fileTreeKind {
+		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
+			if q.Create {
+				return s.fileTreeNewOnly(p.id)
+			}
+			return s.FileTreeOpen(p.id, q.Expect)
+		})
+		if err == nil && !q.Create {
+			r := p.tree.Head()
+			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+		}
+	} else {
+		p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
+			if !q.Create {
+				return s.VolumeOpenWriter(p.id, q.Expect)
+			}
+			geo, err := VolumeGeometry{}.geo()
+			size := q.Size
+			if p.src != nil {
+				geo, size = p.src.vol.geo, p.src.vol.Size
+			}
+			if err == nil && size > volMaxSize {
+				err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
+			}
+			if err != nil {
+				return nil, err
+			}
+			w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
+			if err != nil {
+				return nil, err
+			}
+			if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
+				w.Close()
+				return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
+			}
+			return w, nil
+		})
+		if err == nil && !q.Create {
+			r := p.vol.Head()
+			p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
+		}
+	}
+	if err != nil || p.head == nil {
+		return err
+	}
+	if p.head.gen != q.Expect { // the open completed a checkpoint that a crash had cut off
+		return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, p.head.gen, q.Expect)
+	}
+	if err := composeCommitment(q.Commitment, p.head.commit); err != nil {
+		return fmt.Errorf("%w: generation %d: %v", errVolumeConflict, p.head.gen, err)
+	}
+	if p.src != nil && p.vol != nil {
+		if p.src.vol.geo != p.head.vol.geo {
+			return fmt.Errorf("%w: volume %s has other blocks than %s", errVolumeArgument, p.src.id, p.id)
+		}
+		if p.vol.logged > 0 {
+			return fmt.Errorf("%w: volume %s has flushed edits after generation %d, which would be lost: publish them first", errVolumeConflict, p.id, p.head.gen)
+		}
+	}
+	return nil
+}
+
+// source holds the generation that the new one is made from.
+func (p *rootPart) source() error {
+	f := p.q.From
+	if p.kind == volumeKind {
+		rd, err := p.s.VolumeOpenReader(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil}, rd.Close
+	} else {
+		rd, err := p.s.FileTreeOpenReader(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd.Close
+	}
+	if err := composeCommitment(f.Commitment, p.src.commit); err != nil {
+		return fmt.Errorf("%w: from %s: %v", errVolumeConflict, volKey(f.ID, f.Generation), err)
+	}
+	return nil
+}
+
+// fill stores the next generation.
+func (p *rootPart) fill(ctx context.Context) error {
+	q := p.q
+	if p.src != nil {
+		return p.adopt()
+	}
+	if t := p.tree; t != nil {
+		each := func(fn func(n int, op *FileTreeOp) error) error {
+			for i := range q.Do {
+				if err := cmp.Or(ctx.Err(), fn(i+1, &q.Do[i])); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		missing, err := p.s.treeMissing(each)
+		if err == nil && len(missing) > 0 {
+			err = ftErr("chunks", missing[0].SHA256, errFileTreeChunk)
+		}
+		if err != nil {
+			return err
+		}
+		if err := each(func(n int, op *FileTreeOp) error {
+			if err := t.Apply(op); err != nil {
+				return fmt.Errorf("operation %d: %w", n, err)
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		t.part = p
+		_, err = t.Commit()
+		return err
+	}
+	w := p.vol
+	if q.Size != 0 && q.Size != w.Size() {
+		if err := w.Resize(q.Size); err != nil {
+			return err
+		}
+	}
+	x := p.s.rootSources()
+	defer x.held.close()
+	for i := range q.Write {
+		c := &q.Write[i]
+		total, err := x.each(c.Ranges, func(_, _ int64, _ *RootRange, _ *composeInput) error { return nil })
+		if err == nil {
+			err = w.composeRanges(ctx, x, c.Offset, total, c.Ranges)
+		}
+		if err != nil {
+			return fmt.Errorf("write %d: %w", i, err)
+		}
+	}
+	note, err := volNote(q.Note)
+	if err != nil {
+		return err
+	}
+	w.note, w.part = note, p
+	_, err = w.commit(true)
+	return err
+}
+
+// adopt makes the next generation out of the maps of src.
+func (p *rootPart) adopt() error {
+	gen, parent := uint64(0), [32]byte{}
+	if p.head != nil {
+		gen, parent = p.head.gen, p.head.commit
+	}
+	oid, ogen, ocommit := p.src.id, p.src.gen, p.src.commit
+	if p.src.id == p.id { // an older state of its own
+		oid, ogen, ocommit = p.head.origin()
+	}
+	if p.kind == volumeKind {
+		note, err := volNote(p.q.Note)
+		if err != nil {
+			return err
+		}
+		r := *p.src.vol
+		r.Volume, r.Gen, r.ParentGen, r.Parent, r.Created = p.id, gen+1, gen, parent, time.Now().UTC()
+		r.OriginVol, r.OriginGen, r.Origin = oid, ogen, ocommit
+		if note != nil {
+			r.Note = note
+		}
+		return p.s.volPublishIn(p, &r, nil)
+	}
+	r := *p.src.tree
+	r.Tree, r.Gen, r.ParentGen, r.Parent, r.Created = p.id, gen+1, gen, parent, ftNow().UTC()
+	r.OriginID, r.OriginGen, r.Origin = oid, ogen, ocommit
+	if p.head != nil {
+		r.nextIno = max(r.nextIno, p.head.tree.nextIno) // the head's numbers stay taken when the tree goes back
+	}
+	return p.s.ftPublishIn(p, &r, nil)
+}
+
+func (p *rootPart) close() {
+	if p.vol != nil {
+		p.vol.Close()
+	}
+	if p.tree != nil {
+		p.tree.Close()
+	}
+	if p.free != nil {
+		p.free()
+	}
+}
+
+// revertRequest makes the next generation of a tree or volume out of an older one of its own (`tree revert`, `volume revert`).
+func revertRequest(r TransactionRoot, gen uint64) (TransactionRequest, error) {
+	k, id := r.root()
+	if gen == 0 || gen >= r.Expect {
+		return TransactionRequest{}, txnErr("going back needs -gen, a generation of the %s before its newest, %d", k.name(), r.Expect)
+	}
+	r.From = &TransactionFrom{ID: id, Generation: gen}
+	return TransactionRequest{Version: 2, Roots: []TransactionRoot{r}}, nil
+}
+
+func (cfg syncClientConfig) revert(r TransactionRoot, gen uint64, head func() (uint64, error), out *json.RawMessage) (err error) {
+	if r.Expect == 0 {
+		if r.Expect, err = head(); err != nil {
+			return err
+		}
+	}
+	q, err := revertRequest(r, gen)
+	if err != nil {
+		return err
+	}
+	res, err := postTransaction(cfg, &q, newUUIDv7())
+	if err == nil {
+		*out, err = json.Marshal(res)
+	}
+	return err
+}
+
+// rootTxn is the part of a transaction that concerns trees and volumes. A nil one has none.
+type rootTxn struct {
+	s      *Store
+	parts  []*rootPart // in the order in which they are opened
+	asked  []*rootPart // the same as in the request
+	conds  []TransactionCondition
+	intent string // its path; "": nothing is to be published
+	kept   []string
+	done   bool  // decided, and in place
+	doubt  error // whether it was decided, or whether all of it is in place, is not known
+}
+
+// stageRoots does what comes before the queue. The caller ends the result.
+func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootTxn, err error) {
+	if s.sharedOpen {
+		return nil, errors.New("transaction: the store is open read-only")
+	}
+	if s.journal.group != nil {
+		return nil, txnErr("trees and volumes take no part in a store with grouped journal frames")
+	}
+	x = &rootTxn{s: s}
+	defer func() {
+		if err != nil {
+			x.end()
+			x = nil
+		}
+	}()
+	for i := range q.If {
+		if q.If[i].Tree+q.If[i].Volume != "" {
+			x.conds = append(x.conds, q.If[i])
+		}
+	}
+	if len(q.Roots) == 0 {
+		return x, nil
+	}
+	adm, err := s.space.admit(s.root, 0)
+	if err != nil {
+		return x, err
+	}
+	defer adm.release()
+	order := make([]int, len(q.Roots))
+	for i := range q.Roots {
+		order[i] = i
+		k, id := q.Roots[i].root()
+		x.asked = append(x.asked, &rootPart{s: s, q: &q.Roots[i], kind: k, id: id})
+	}
+	slices.SortFunc(order, func(a, b int) int {
+		p, q := x.asked[a], x.asked[b]
+		return strings.Compare(rootTxnKey(p.kind, p.id), rootTxnKey(q.kind, q.id))
+	})
+	for _, i := range order {
+		p := x.asked[i]
+		x.parts = append(x.parts, p)
+		if err := p.open(ctx); err != nil {
+			return x, fmt.Errorf("root %d: %w", i, err)
+		}
+	}
+	release, err := s.ingestSlots.acquireFor(ctx, "transaction") // after the writers: who waits for those takes no slot
+	if err != nil {
+		return x, err
+	}
+	defer release()
+	errs := make([]error, len(x.asked))
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, rootTxnStagers)
+	for i, p := range x.asked {
+		if p.q.last != nil {
+			continue
+		}
+		slots <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			if err := p.fill(ctx); err != nil {
+				errs[i] = fmt.Errorf("root %d: %w", i, err)
+			}
+		})
+	}
+	wg.Wait()
+	if err := cmp.Or(errs...); err != nil {
+		return x, err
+	}
+	for i, p := range x.asked {
+		if p.q.last == nil {
+			continue
+		}
+		if p.q.Do, err = p.q.last(x.results()); err == nil {
+			err = p.fill(ctx)
+		}
+		if err != nil {
+			return x, fmt.Errorf("root %d: %w", i, err)
+		}
+	}
+	if q.DryRun {
+		return x, nil
+	}
+	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
+		return x, err
+	}
+	s.vols.txns.open.Add(1) // before the end of the journal is looked at: from here on nothing after it folds
+	x.intent = filepath.Join(s.root, "journal", rootTxnPrefix+newUUIDv7()+rootTxnExt)
+	roots := make([]*bundleRoot, len(x.parts))
+	for i, p := range x.parts {
+		roots[i] = p.next
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), x.intent, encodeRootIntent(s.journal.end.Load(), roots)); err != nil {
+		return x, err
+	}
+	if err := syncDir(filepath.Dir(x.intent)); err != nil {
+		return x, err
+	}
+	fireTestHook(hookRootTxnStaged)
+	return x, nil
+}
+
+// results lists the generations as they will be.
+func (x *rootTxn) results() (out []TransactionRooted) {
+	for _, p := range x.asked {
+		if p.next == nil {
+			out = append(out, TransactionRooted{}) // not staged yet
+			continue
+		}
+		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:])}
+		if p.kind == volumeKind {
+			r.Tree, r.Volume = "", p.id
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// ---- the decision ----------------------------------------------------------------------
+
+// reserve checks heads, and keeps them as they are until end. Held: commitMu.
+func (x *rootTxn) reserve() error {
+	if x == nil {
+		return nil
+	}
+	s := x.s
+	v := &s.vols
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.txns.held == nil {
+		v.txns.held, v.txns.freed = map[string]*rootTxn{}, sync.NewCond(&v.mu)
+	}
+	keep := func(k *rootKind, id string) error {
+		key := rootTxnKey(k, id)
+		if v.txns.held[key] == x {
+			return nil
+		}
+		if err := v.await(k, id); err != nil {
+			return err
+		}
+		v.txns.held[key] = x
+		x.kept = append(x.kept, key)
+		return nil
+	}
+	for i := range x.conds {
+		c := &x.conds[i]
+		k, id := c.root()
+		if err := keep(k, id); err != nil {
+			return err
+		}
+		r, err := s.typedRoot(k, id, 0)
+		if err != nil {
+			return err
+		}
+		if err := composeCommitment(c.Commitment, r.commit); err != nil || r.gen != c.Generation {
+			return fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
+		}
+	}
+	for _, p := range x.parts {
+		if err := keep(p.kind, p.id); err != nil {
+			return err
+		}
+		// Its writer sees to it that the head is what it was, so no directory is listed here, where all other changes wait.
+		if _, err := os.Lstat(p.path()); !os.IsNotExist(err) {
+			return cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
+		}
+	}
+	return nil
+}
+
+func (x *rootTxn) rows(w *transactionWriter) {
+	if x != nil {
+		for _, p := range x.parts {
+			w.addRoot(p.next.txnRow())
+		}
+	}
+}
+
+// decide is called before the append: from then on only its result, or an open, tells what became of the transaction.
+func (x *rootTxn) decide() {
+	if x != nil && x.intent != "" {
+		x.doubt = errors.New("transaction: it stopped at its decision; the store must be reopened")
+	}
+}
+
+// failed is told that the append failed. Whether the frames count is known unless the journal is poisoned.
+func (x *rootTxn) failed(err error) {
+	if x == nil || x.intent == "" {
+		return
+	}
+	j := x.s.journal
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if x.doubt = nil; j.poisoned != nil {
+		x.doubt = err
+	}
+}
+
+// install gives the staged roots their names. Until visible is called nobody looks at a root; the caller changes the
+// namespace before that. On an error the state is the one before, and the next open completes the transaction. Held: commitMu.
+func (x *rootTxn) install() (visible func(), err error) {
+	if x == nil || x.intent == "" {
+		return func() {}, nil
+	}
+	fireTestHook(hookRootTxnDecided)
+	t := &x.s.vols.txns
+	x.s.vols.mu.Lock()
+	t.gate.Lock()
+	n := 0
+	for ; n < len(x.parts) && err == nil; n++ {
+		err = os.Rename(x.parts[n].tmp, x.parts[n].path())
+	}
+	if err != nil {
+		for n--; n > 0; n-- {
+			err = errors.Join(err, os.Rename(x.parts[n-1].path(), x.parts[n-1].tmp))
+		}
+	}
+	t.gate.Unlock()
+	if err != nil {
+		x.s.vols.mu.Unlock()
+		x.doubt = fmt.Errorf("transaction: decided, but a generation did not get its name; the store must be reopened: %w", err)
+		x.s.journal.poison(x.doubt)
+		return nil, x.doubt
+	}
+	for _, p := range x.parts {
+		if p.named != nil {
+			p.named()
+		}
+	}
+	t.installs.Add(1)
+	x.s.vols.published++ // for retention rules, which look for captures among the trees (section 16zj2)
+	x.done, x.doubt = true, nil
+	return x.s.vols.mu.Unlock, nil
+}
+
+// end settles what was done, or takes away what was staged, and lets go of the participants.
+func (x *rootTxn) end() {
+	s := x.s
+	t := &s.vols.txns
+	if x.done {
+		fireTestHook(hookRootTxnInstalled)
+		if err := x.sync(); err != nil { // it counts, and a crash would be repaired from the intent, which must stay therefore
+			log.Printf("zeros3: transaction: syncing the directories of its roots: %v", err)
+			x.doubt = fmt.Errorf("transaction: its roots could not be synced; the store must be reopened: %w", err)
+		}
+		for _, p := range x.parts {
+			if p.after != nil && x.doubt == nil {
+				p.after()
+			}
+			s.ownEvent(p.kind, p.id)
+		}
+	} else {
+		for _, p := range x.parts {
+			if p.tmp != "" {
+				os.Remove(p.tmp)
+			}
+			if p.made && x.doubt == nil {
+				os.Remove(s.rootDir(p.kind, p.id)) // empty
+			}
+		}
+		if x.intent != "" && x.doubt == nil { // it says nothing without a decision, so this need not be durable
+			if err := os.Remove(x.intent); err == nil || os.IsNotExist(err) {
+				t.open.Add(-1)
+			}
+		}
+	}
+	if len(x.parts) > 0 {
+		s.maintTouch()
+	}
+	s.vols.mu.Lock()
+	if x.doubt != nil {
+		if t.doubt == nil {
+			t.doubt = map[string]error{}
+		}
+		for _, p := range x.parts {
+			t.doubt[rootTxnKey(p.kind, p.id)] = x.doubt
+		}
+	}
+	for _, k := range x.kept {
+		delete(t.held, k)
+	}
+	if t.freed != nil {
+		t.freed.Broadcast()
+	}
+	s.vols.mu.Unlock()
+	for _, p := range x.parts {
+		p.close()
+	}
+}
+
+// sync makes the new names durable, and then removes the intent, durably: once a participant can be removed, nothing may
+// bring it back.
+func (x *rootTxn) sync() error {
+	errs := make([]error, len(x.parts))
+	var wg sync.WaitGroup
+	for i, p := range x.parts {
+		wg.Go(func() { errs[i] = syncDir(p.s.rootDir(p.kind, p.id)) })
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	fireTestHook(hookRootTxnSynced)
+	if err := os.Remove(x.intent); err != nil {
+		return err
+	}
+	if err := syncDir(filepath.Dir(x.intent)); err != nil {
+		return err
+	}
+	x.s.vols.txns.open.Add(-1)
+	return nil
+}
+
+// ---- the intent and recovery -------------------------------------------------------------
+
+// encodeRootIntent: "ZRP1" | uvarint end of the journal | uvarint roots | per root uvarint length, bytes | SHA-256 of all before.
+func encodeRootIntent(end int64, roots []*bundleRoot) []byte {
+	b := binary.AppendUvarint([]byte(rootTxnMagic), uint64(end))
+	b = binary.AppendUvarint(b, uint64(len(roots)))
+	for _, r := range roots {
+		b = append(binary.AppendUvarint(b, uint64(len(r.raw()))), r.raw()...)
+	}
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...)
+}
+
+func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
+	n := len(b) - sha256.Size
+	if n < len(rootTxnMagic) || string(b[:len(rootTxnMagic)]) != rootTxnMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return 0, nil, errors.New("damaged intent")
+	}
+	r := binaryManifestReader{rest: b[len(rootTxnMagic):n]}
+	end = int64(r.uvarint(math.MaxInt64))
+	seen := map[string]bool{}
+	for range r.count(rootTxnMax) {
+		x, err := parseTypedRoot(r.take(r.count(volRootMaxSize)))
+		if err = cmp.Or(r.err, err); err != nil {
+			return 0, nil, fmt.Errorf("intent: %w", err)
+		}
+		if g, _ := x.parent(); g+1 != x.gen || seen[rootTxnKey(x.kind, x.id)] {
+			return 0, nil, errors.New("intent: impossible root")
+		}
+		seen[rootTxnKey(x.kind, x.id)] = true
+		roots = append(roots, x)
+	}
+	if r.err != nil || len(r.rest) > 0 || len(roots) == 0 {
+		return 0, nil, errors.New("malformed intent")
+	}
+	return end, roots, nil
+}
+
+func (s *Store) rootIntents() ([]string, error) {
+	if !s.hasFeature(rootTxnFeature) && !(s.refreshSharedFormat() && s.hasFeature(rootTxnFeature)) {
+		return nil, nil
+	}
+	return filepath.Glob(filepath.Join(filepath.Clean(globQuote(s.root)), "journal", rootTxnPrefix+"*"+rootTxnExt))
+}
+
+// globQuote makes a path that Glob takes literally.
+func globQuote(p string) string {
+	return strings.NewReplacer(`\`, `\\`, `*`, `\*`, `?`, `\?`, `[`, `\[`).Replace(p)
+}
+
+// decidedRoots reads the journal from an intent's place on for the transaction that has exactly its roots.
+func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
+	j := s.journal
+	end := j.end.Load()
+	if from >= end || j.log == nil {
+		return false, nil
+	}
+	start, seq, ok := j.log.frameFrom(from, end)
+	if !ok || start != from {
+		return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
+	}
+	got := map[[16]byte]map[rootTxnRow]bool{}
+	parts := transactionParts{lenient: true, root: func(txn [16]byte, r rootTxnRow) {
+		if got[txn] == nil {
+			got[txn] = map[rootTxnRow]bool{}
+		}
+		got[txn][r] = true
+	}}
+	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
+		err = errors.New(sc.Damage.Detail)
+	}
+	if err != nil {
+		return false, err
+	}
+	for _, rows := range got {
+		n := 0
+		for _, r := range roots {
+			if rows[r.txnRow()] {
+				n++
+			}
+		}
+		if n > 0 && (n != len(roots) || n != len(rows)) {
+			return false, errors.New("a transaction has some of the intent's roots, and not all")
+		}
+		if n > 0 {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// rootInPlace reports whether a decided root has its file. gone: it had, and it or its volume or tree was removed since.
+func (s *Store) rootInPlace(r *bundleRoot) (ok, gone bool, err error) {
+	b, err := os.ReadFile(s.rootPath(r.kind, r.id, r.gen))
+	if err == nil {
+		if bytes.Equal(b, r.raw()) {
+			return true, false, nil
+		}
+		if x, perr := parseTypedRoot(b); perr == nil {
+			return false, false, fmt.Errorf("%s %s is another generation (%x) than the decided one (%x)", r.kind.name(), volKey(r.id, r.gen), x.commit[:4], r.commit[:4])
+		}
+		return false, false, nil // damaged: the intent has it whole
+	} else if !os.IsNotExist(err) {
+		return false, false, err
+	}
+	gens, err := s.rootGenerations(r.kind, r.id)
+	if err != nil && !errors.Is(err, r.kind.none) {
+		return false, false, err
+	}
+	if len(gens) == 0 {
+		return false, r.gen > 1, nil
+	}
+	switch head := gens[len(gens)-1]; {
+	case head > r.gen:
+		return false, true, nil
+	case head != r.gen-1:
+		return false, false, fmt.Errorf("%s %s has generation %d, and the decided one is %d", r.kind.name(), r.id, head, r.gen)
+	}
+	return false, false, nil
+}
+
+// recoverRootTxns completes or forgets the transactions that a crash interrupted. An owner open calls it before anything
+// else can happen to the store.
+func (s *Store) recoverRootTxns() error {
+	names, err := s.rootIntents()
+	if err != nil || len(names) == 0 {
+		return err
+	}
+	for _, name := range names {
+		fail := func(err error) error { return fmt.Errorf("journal/%s: %w", filepath.Base(name), err) }
+		b, err := os.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		from, roots, err := parseRootIntent(b)
+		if err != nil {
+			return fail(err)
+		}
+		decided, err := s.decidedRoots(from, roots)
+		if err != nil {
+			return fail(err)
+		}
+		n := 0
+		for _, r := range roots {
+			dir := s.rootDir(r.kind, r.id)
+			if !decided {
+				if r.gen == 1 {
+					os.Remove(dir) // if it is empty
+				}
+				continue
+			}
+			ok, gone, err := s.rootInPlace(r)
+			if err != nil {
+				return fail(err)
+			}
+			if !ok && !gone {
+				if err := s.makeRootDir(r.kind, r.id); err != nil {
+					return err
+				}
+				if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.rootPath(r.kind, r.id, r.gen), r.raw()); err != nil {
+					return err
+				}
+				n++
+			}
+			if !gone {
+				if err := syncDir(dir); err != nil {
+					return err
+				}
+			}
+			fireTestHook(hookRootTxnInstalled)
+		}
+		if decided && n > 0 {
+			log.Printf("zeros3: completed a transaction: %d of its %d generations were not in place", n, len(roots))
+		}
+		if err := os.Remove(name); err != nil {
+			return err
+		}
+	}
+	return syncDir(filepath.Join(s.root, "journal"))
+}
+
+// sharedRootTxns counts, for a read-only open, the transactions whose objects it sees and whose roots it may not. Beside a
+// running owner that is over in a moment.
+func (s *Store) sharedRootTxns() {
+	for try := 0; ; try++ {
+		names, err := s.rootIntents()
+		n := 0
+		for _, name := range names {
+			b, rerr := os.ReadFile(name)
+			if os.IsNotExist(rerr) {
+				continue
+			}
+			from, roots, perr := parseRootIntent(b)
+			decided := false
+			if err = cmp.Or(err, rerr, perr); err == nil {
+				decided, err = s.decidedRoots(from, roots)
+			}
+			if decided && err == nil && slices.ContainsFunc(roots, func(r *bundleRoot) bool {
+				ok, gone, err := s.rootInPlace(r)
+				return err != nil || !ok && !gone
+			}) {
+				n++
+			}
+		}
+		if err != nil {
+			log.Printf("zeros3: checking transactions over volumes and file trees: %v", err)
+			n = -1
+		}
+		if s.vols.txns.pending = n; n == 0 || try == 10 {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 // =============================================================================
@@ -256257,7 +257735,7 @@ const (
 	stageGone       = stageOwn + "gone/"
 	stageType       = "application/x-zeros3-stage"
 	stageScopesMax  = 64
-	stageRootsMax   = 64
+	stageRootsMax   = rootTxnMax
 	stageMaxBody    = 64 << 20
 	stageShowMax    = 100 // conflicts named
 
@@ -256266,8 +257744,7 @@ const (
 	stageCommitted  = "committed"
 	stageDiscarding = "discarding"
 
-	hookStageStep   = "stage-step"   // between two durable steps of an operation
-	hookStageRooted = "stage-rooted" // the target of a typed root has its generation, the record does not say so
+	hookStageStep = "stage-step" // between two durable steps of an operation
 )
 
 // Variables for tests.
@@ -256356,13 +257833,13 @@ type StageRoot struct {
 
 // StageCommit is what a commit did.
 type StageCommit struct {
-	At        time.Time    `json:"at"`
-	Prepared  string       `json:"prepared"`
-	Written   int64        `json:"written"`
-	Removed   int64        `json:"removed"`
-	Unchanged int64        `json:"unchanged,omitempty"`
-	Bytes     int64        `json:"bytes"`
-	Root      *archiveRoot `json:"root,omitempty"` // the generation published
+	At        time.Time     `json:"at"`
+	Prepared  string        `json:"prepared"`
+	Written   int64         `json:"written"`
+	Removed   int64         `json:"removed"`
+	Unchanged int64         `json:"unchanged,omitempty"`
+	Bytes     int64         `json:"bytes"`
+	Roots     []archiveRoot `json:"roots,omitempty"` // the generations published
 }
 
 // StageRecord is .stage/record.json.
@@ -256542,12 +258019,18 @@ func (s *Store) stageLoad(id string) (*StageRecord, error) {
 
 // stageSave writes the record, in one transaction with what more adds.
 func (s *Store) stageSave(r *StageRecord, more func(p *transactionPlan) error, puts ...TransactionChange) (TransactionResult, error) {
+	return s.stageDecide(context.Background(), r, more, TransactionRequest{Do: puts})
+}
+
+// stageDecide is stageSave with the rest of a transaction, q.
+func (s *Store) stageDecide(ctx context.Context, r *StageRecord, more func(p *transactionPlan) error, q TransactionRequest) (TransactionResult, error) {
 	b, err := json.Marshal(r)
 	if err != nil {
 		return TransactionResult{}, err
 	}
-	do := append([]TransactionChange{{Put: "s3://" + stagePrefix + r.ID + "/" + stageRecordKey, Base64: b, ContentType: stageType}}, puts...)
-	return s.Transact(context.Background(), TransactionRequest{Do: do, extra: more})
+	do := append([]TransactionChange{{Put: "s3://" + stagePrefix + r.ID + "/" + stageRecordKey, Base64: b, ContentType: stageType}}, q.Do...)
+	q.Version, q.Do, q.extra = 2, do, more
+	return s.Transact(ctx, q)
 }
 
 // ---- the plan of a commit -------------------------------------------------------------
@@ -256859,7 +258342,7 @@ func (s *Store) StageDo(ctx context.Context, q StageRequest) (res *StageReport, 
 	case "check":
 		return s.stageCheck(ctx, r)
 	case "commit":
-		return s.stageCommit(r, q)
+		return s.stageCommit(ctx, r, q)
 	case "rebase":
 		return s.stageRebase(r)
 	case "extend":
@@ -257317,51 +258800,6 @@ func (s *Store) stageFork(k *rootKind, x *StageRoot) error {
 	return s.ftPublish(t, nil)
 }
 
-// stagePublish makes the staged content the target's next generation. Run again it finds that.
-func (s *Store) stagePublish(rec *StageRecord, plan *stagePlan, prepared string) (*archiveRoot, error) {
-	x := &rec.Roots[0]
-	k, gen := ownRootKind(x.Kind), x.Generation+1
-	out := &archiveRoot{Kind: x.Kind, ID: x.Target, Generation: gen}
-	base, err := decodeHexSHA256(x.Commitment)
-	if err != nil {
-		return nil, err
-	}
-	defer s.beginOp()()
-	r, err := s.typedRoot(k, x.Staged, 0)
-	if err != nil {
-		return nil, fmt.Errorf("the staged %s: %w", x.Kind, err)
-	}
-	h := sha256.New()
-	io.WriteString(h, plan.prepared+x.digest(r))
-	if hex.EncodeToString(h.Sum(nil)) != prepared {
-		return nil, errStageMoved
-	}
-	if have, err := s.typedRoot(k, x.Target, gen); err == nil {
-		if id, g, c := have.origin(); id == r.id && g == r.gen && c == r.commit {
-			return out, nil
-		}
-		return nil, fmt.Errorf("%w: %s %s has a generation %d", errStageConflict, x.Kind, x.Target, gen)
-	}
-	_, release, err := s.holdImport(k, x.Target, gen, [32]byte{}, x.Generation, base)
-	if err != nil {
-		if errors.Is(err, errVolumeConflict) {
-			err = fmt.Errorf("%w: %v", errStageConflict, err)
-		}
-		return nil, err
-	}
-	defer release()
-	if k == volumeKind {
-		v := *r.vol
-		v.OriginVol, v.OriginGen, v.Origin = r.id, r.gen, r.commit
-		v.Volume, v.Gen, v.ParentGen, v.Parent, v.Created = x.Target, gen, x.Generation, base, time.Now().UTC()
-		return out, s.volPublish(&v, nil)
-	}
-	t := *r.tree
-	t.OriginID, t.OriginGen, t.Origin = r.id, r.gen, r.commit
-	t.Tree, t.Gen, t.ParentGen, t.Parent, t.Created = x.Target, gen, x.Generation, base, time.Now().UTC()
-	return out, s.ftPublish(&t, nil)
-}
-
 // digest is what check and commit bind a typed root by; r is the staged one's head.
 func (x *StageRoot) digest(r *bundleRoot) string {
 	sum := sha256.Sum256(fmt.Appendf(nil, "%s %s@%d %s %s@%d %x", x.Kind, x.Target, x.Generation, x.Commitment, r.id, r.gen, r.commit))
@@ -257369,9 +258807,11 @@ func (x *StageRoot) digest(r *bundleRoot) string {
 }
 
 // stagePrepared digests everything that a commit would decide.
-func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, error) {
+// with them come the changes of typed roots for a transaction, bound to the staged heads that were digested.
+func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, TransactionRequest, error) {
+	var q TransactionRequest
 	if len(r.Roots) == 0 {
-		return x.prepared, nil
+		return x.prepared, q, nil
 	}
 	h := sha256.New()
 	io.WriteString(h, x.prepared)
@@ -257379,11 +258819,18 @@ func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, error) {
 		y := &r.Roots[i]
 		o, err := s.typedRoot(ownRootKind(y.Kind), y.Staged, 0)
 		if err != nil {
-			return "", fmt.Errorf("the staged %s: %w", y.Kind, err)
+			return "", q, fmt.Errorf("the staged %s: %w", y.Kind, err)
 		}
 		io.WriteString(h, y.digest(o))
+		commit := hex.EncodeToString(o.commit[:])
+		root := TransactionRoot{Tree: y.Target, Expect: y.Generation, Commitment: y.Commitment, From: &TransactionFrom{ID: o.id, Generation: o.gen, Commitment: commit}}
+		still := TransactionCondition{Tree: o.id, Generation: o.gen, Commitment: commit} // or a change that was acknowledged would be lost
+		if o.kind == volumeKind {
+			root.Tree, root.Volume, still.Tree, still.Volume = "", y.Target, "", o.id
+		}
+		q.Roots, q.If = append(q.Roots, root), append(q.If, still)
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	return hex.EncodeToString(h.Sum(nil)), q, nil
 }
 
 // stageCheck reads and hashes all that is staged, and says whether a commit would go through now.
@@ -257439,13 +258886,13 @@ func (s *Store) stageCheck(ctx context.Context, r *StageRecord) (*StageReport, e
 			res.Refused = append(res.Refused, fmt.Sprintf("the head of %s is %d, expected %d", y.Target, head.gen, y.Generation))
 		}
 	}
-	if err := stageDecidable(r, res.Objects+res.Deletions); err != nil {
-		res.Refused = append(res.Refused, err.Error())
+	if res.Objects+res.Deletions == 0 && len(r.Roots) == 0 {
+		res.Refused = append(res.Refused, errStageEmpty.Error())
 	}
 	res.Verified = read.Load()
 	if res.Ready = len(res.Refused) == 0; res.Ready {
 		res.Plan = &StageCommit{Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
-		if res.Prepared, err = s.stagePrepared(r, &x); err != nil {
+		if res.Prepared, _, err = s.stagePrepared(r, &x); err != nil {
 			return nil, err
 		}
 	}
@@ -257464,18 +258911,7 @@ func (s *Store) publishSnapshotOf(id, bucket string) error {
 	return err
 }
 
-// stageDecidable refuses what no single record of this store can decide.
-func stageDecidable(r *StageRecord, rows int64) error {
-	switch {
-	case rows == 0 && len(r.Roots) == 0:
-		return stageErr("nothing is staged")
-	case len(r.Roots) > 1 || len(r.Roots) == 1 && (rows > 0 || slices.ContainsFunc(r.Scopes, func(c StageScope) bool { return c.Whole })):
-		return stageErr("objects and typed roots, or several of these, cannot change in one step in this store: use a stage for each")
-	}
-	return nil
-}
-
-func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error) {
+func (s *Store) stageCommit(ctx context.Context, r *StageRecord, q StageRequest) (*StageReport, error) {
 	bases, done, err := s.stageBases(r)
 	if err != nil {
 		return nil, err
@@ -257497,10 +258933,10 @@ func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error
 		if err != nil {
 			return nil, err
 		}
-		if err := stageDecidable(r, int64(x.rows)); err != nil {
-			return nil, err
+		if x.rows == 0 && len(r.Roots) == 0 {
+			return nil, errStageEmpty
 		}
-		prepared, err := s.stagePrepared(r, &x)
+		prepared, roots, err := s.stagePrepared(r, &x)
 		if err != nil {
 			return nil, err
 		}
@@ -257511,29 +258947,28 @@ func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error
 		n.Expires = now.Add(stageReceipt)
 		n.Commit = &StageCommit{At: now, Prepared: prepared, Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
 		again := q.Prepared == "" && try < 3
-		if len(r.Roots) == 1 {
-			if n.Commit.Root, err = s.stagePublish(r, &x, prepared); again && errors.Is(err, errStageMoved) {
-				continue
-			} else if err != nil {
-				return nil, err
-			}
-			fireTestHook(hookStageRooted)
+		for i := range r.Roots {
+			y := &r.Roots[i]
+			n.Commit.Roots = append(n.Commit.Roots, archiveRoot{Kind: y.Kind, ID: y.Target, Generation: y.Generation + 1})
 		}
-		_, err = s.stageSave(n, func(p *transactionPlan) error {
-			if n.Commit.Root == nil { // a typed root is published, whatever happens now
-				var y stagePlan
-				if err := y.apply(p, r.ID, bases); err != nil {
-					return err
-				}
-				if y.prepared != x.prepared {
-					return errStageMoved
-				}
+		_, err = s.stageDecide(ctx, n, func(p *transactionPlan) error {
+			var y stagePlan
+			if err := y.apply(p, r.ID, bases); err != nil {
+				return err
+			}
+			if y.prepared != x.prepared {
+				return errStageMoved
 			}
 			s.stageShutLocked(r.ID, true) // nothing gets in after what is moved now
 			return nil
-		})
+		}, roots)
 		if finished = err == nil; finished {
 			break
+		}
+		if errors.Is(err, errTransactionCond) { // of the staged roots; those of names are errStageConflict
+			err = fmt.Errorf("%w: %v", errStageMoved, err)
+		} else if errors.Is(err, errVolumeConflict) {
+			err = fmt.Errorf("%w: %v", errStageConflict, err)
 		}
 		if !again || !errors.Is(err, errStageMoved) {
 			return nil, err
@@ -257548,7 +258983,10 @@ func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error
 	return s.stageShow(n)
 }
 
-var errStageMoved = stageErr("it was written to meanwhile")
+var (
+	errStageMoved = stageErr("it was written to meanwhile")
+	errStageEmpty = stageErr("nothing is staged")
+)
 
 // stageRebase takes the scopes and targets as they are now for the base. What is staged stays. Of a mirror nobody knows whether it is still
 // complete, so it has to be put again.

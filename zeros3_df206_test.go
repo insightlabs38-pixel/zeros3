@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -239,7 +240,7 @@ func TestDF206Life(t *testing.T) {
 		t.Fatalf("after a restart: %v", err)
 	}
 	again := l.do(StageRequest{Op: "commit", Stage: id})
-	if !again.Present || *again.Commit != *done.Commit {
+	if !again.Present || !reflect.DeepEqual(again.Commit, done.Commit) {
 		t.Fatalf("%+v", again.Commit)
 	}
 	l.refused(StageRequest{Op: "edit", Stage: id, Delete: []string{"s3://other/x"}}, "is committed")
@@ -722,7 +723,7 @@ func TestDF206Budgets(t *testing.T) {
 }
 
 // TestDF206Roots: a tree and a volume change by one generation each, whose content was made in a fork. A target that moved, a volume of another
-// size and stages that no one record can decide are refused with nothing changed; a crash between the generation and the record is found again.
+// size are refused with nothing changed; a crash between the decision and the generation is completed. Objects and roots change together.
 func TestDF206Roots(t *testing.T) {
 	l := newDF206Lab(t, "b")
 	rng := rand.New(rand.NewPCG(206, 3))
@@ -780,13 +781,13 @@ func TestDF206Roots(t *testing.T) {
 	l.refused(StageRequest{Op: "commit", Stage: id, Prepared: checked.Prepared}, "not what was checked")
 	var copied string
 	withTestHook(t, func(p string) {
-		if p == hookStageRooted {
+		if p == hookRootTxnDecided {
 			copied = df191Copy(t, l.dir)
 		}
 	})
 	done := l.do(StageRequest{Op: "commit", Stage: id})
 	testHook = nil
-	if done.Commit.Root == nil || done.Commit.Root.Generation != head.Gen+1 || read(head.Tree) != "three" {
+	if len(done.Commit.Roots) != 1 || done.Commit.Roots[0].Generation != head.Gen+1 || read(head.Tree) != "three" {
 		t.Fatalf("%+v", done.Commit)
 	}
 	trees(1)
@@ -794,7 +795,7 @@ func TestDF206Roots(t *testing.T) {
 	mustOK(t, err)
 	r, err := c.StageDo(context.Background(), StageRequest{Version: 1, Op: "commit", Stage: id})
 	mustOK(t, err)
-	if gens, _ := c.FileTreeGenerations(head.Tree); r.Commit.Root.Generation != head.Gen+1 || len(gens) != 2 {
+	if gens, _ := c.FileTreeGenerations(head.Tree); !r.Present || r.Commit.Roots[0].Generation != head.Gen+1 || len(gens) != 2 {
 		t.Fatalf("after a crash: %+v, %v", r.Commit, gens)
 	}
 	mustOK(t, c.Close())
@@ -820,16 +821,31 @@ func TestDF206Roots(t *testing.T) {
 	}
 
 	id = l.create("s3://b")
-	stage(id, StageRoot{Kind: "tree", Target: head.Tree})
+	fork = stage(id, StageRoot{Kind: "tree", Target: head.Tree})
+	other := df150New(t, s)
+	df150Put(t, other, "conf", []byte("other one"))
+	second := df150Commit(t, other).Tree
+	mustOK(t, other.Close())
+	fork2 := stage(id, StageRoot{Kind: "tree", Target: second})
+	edit(fork, "with x")
+	edit(fork2, "with x, too")
 	l.put(stagePrefix+id, "b/x", "x")
-	if r := l.do(StageRequest{Op: "check", Stage: id}); r.Ready || !strings.Contains(r.Refused[0], "one step") {
+	l.put("b", "x", "somebody else's")
+	l.refused(StageRequest{Op: "commit", Stage: id}, "PreconditionFailed")
+	mustOK(t, s.DeleteObject("b", "x"))
+	if read(head.Tree) != "somebody else again" || read(second) != "other one" {
+		t.Fatal("a refused commit changed a tree")
+	}
+	if r := l.do(StageRequest{Op: "check", Stage: id}); !r.Ready {
 		t.Fatalf("%+v", r)
 	}
-	l.refused(StageRequest{Op: "commit", Stage: id}, "one step")
-	if gens, _ := s.FileTreeGenerations(head.Tree); len(gens) != 1 {
-		t.Fatal(gens)
+	if r := l.do(StageRequest{Op: "commit", Stage: id}); len(r.Commit.Roots) != 2 || r.Commit.Written != 1 {
+		t.Fatalf("%+v", r.Commit)
 	}
-	l.do(StageRequest{Op: "discard", Stage: id})
+	if _, _, err := s.HeadObject("b", "x"); err != nil || read(head.Tree) != "with x" || read(second) != "with x, too" {
+		t.Fatalf("%v %s %s", err, read(head.Tree), read(second))
+	}
+	trees(2)
 
 	v, err := s.VolumeCreate(1<<20, VolumeGeometry{4096, 16})
 	mustOK(t, err)

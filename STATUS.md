@@ -55,7 +55,7 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Restore while serving:** `archive import`, `bundle import` and `owner restore` with `-endpoint` (DF191) bring snapshots, volumes, file trees, scopes with their versions and whole owners into a
   running server, which gets only what it lacks. The result is that of the import with the server stopped.
 - **Transactions:** `zeros3 transaction` and `zeros3 rename` (DF188) put, copy, move and delete many objects of one server, by key and prefix, on conditions, all or none, with
-  a receipt. One request each; no sessions, no volumes or file trees, one server.
+  a receipt. The same request can publish the next generations of up to 32 file trees and volumes (DF204), prepared in forks or written in place. One request each; no sessions, one server.
 - **Stages:** `zeros3 stage` (DF206) prepares a change of many objects, or of one tree or volume, beside what is served: resumable, checked against the state it was made from,
   committed by one transaction or discarded, with expiry. Objects and typed roots together can be prepared, not committed.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
@@ -162,7 +162,7 @@ understand a required format must refuse the store instead of guessing.
 | Metadata generation | 1 | DF156, in the domains of a protection set: `<set>/meta/gen-<seq>.zpg` (sealed JSON root), metadata packs as set files beside it, table pieces `ZPT1`. `PROTECT.json` is version 2 where they are kept, which builds before DF156 refuse; version 1 keeps packs only. DF201: without domains in `protect/meta` of the store (`PROTECT.json` version 3), without packs; `protect/FORMAT.json` is the second copy of that file with its SHA-256. It mends the store's own files in place. No store feature: no reader of the store needs them |
 | Recovery file | 1 | DF201, for archives and any kept file: the set file format (`.zps`, `ZSPSET1`) with the SHA-256 of the file as id; k up to 16, m up to 4, slices of 4 KiB that grow above 512 MiB. No store knows it |
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
-| Transaction | 1 | journal frames of type 14, `ZJT1`: changes of many objects that count once the last part is read (DF188, feature `objecttxn`, from the first transaction on) |
+| Transaction | 1 | journal frames of type 14, `ZJT1`: changes of many objects that count once the last part is read (DF188, feature `objecttxn`, from the first transaction on). With generations of trees and volumes (DF204, feature `roottxn`) also rows of kind 16, and an intent `journal/roots-<uuid>.zrp`, magic `ZRP1`, while one is under way |
 | Object versions | 1 | no record of its own: `versioning` in a bucket's creation record, repeated when it begins to keep versions for S3 clients, and history rows whose version ID is their manifest's UUID; a delete marker is such a row of an empty object of type `application/x-zeros3-delete-marker`. Store feature `objectversions` (DF196) |
 | Lifecycle rules | 1 | no record of its own: `lifecycle` in a bucket's creation record, repeated with every change (the rules in the JSON of the AWS command line; empty: none), and in the bucket rows of checkpoints. Store feature `objectlifecycle` (DF203) |
 | Snapshot catalog | 1 | root `ZSCR` over map nodes `ZSN1`, which are CAS records (DF182, feature `snapcatalogs`; new stores, from 32 objects; `ZEROS3_SNAPSHOT_CATALOGS=off\|on`); its portable form is the descriptor |

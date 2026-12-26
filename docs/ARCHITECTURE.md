@@ -243,6 +243,11 @@ its root is written once and no manifest at all.
 - **Everything behind the journal** (replay, folds, receipts, reconciliation of marks, caches by cursor) is handed the ordinary records that the rows stand for.
   A fold keeps of them what it would keep of single changes. A seal does not end a segment between two parts.
 - **Receipt.** The UUID of a transaction with an operation ID carries the ID's mark, and the first part holds a digest of the request and the reply.
+- **Trees and volumes** (DF204, section 16zx) are not in the journal: a generation is a file that gets its name. A transaction that makes some stores them under temporary names, writes their bytes to an *intent*
+  (`journal/roots-<uuid>.zrp`), and appends its frames, which hold a row with the commitment of each. That one durable frame decides. Then the files get their names and the objects their rows while nobody
+  can look at either, the directories are synced without a lock, and the intent goes. An owner open that finds an intent looks in the journal, from the place that the intent names, for the transaction with
+  these roots: it puts missing roots in place, or removes the intent. A read-only open that finds a decided one incomplete reports a degraded view. While an intent exists nothing is folded.
+  Single publications do not pass through the journal or its lock.
 
 ### Stages
 

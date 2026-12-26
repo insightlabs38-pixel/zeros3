@@ -7,10 +7,13 @@ import (
 	"fmt"
 	"maps"
 	"math/rand/v2"
+	"os"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
-	"syscall"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -389,16 +392,14 @@ func TestDF207Revert(t *testing.T) {
 		s := df163Open(t, dir)
 		rng := rand.New(rand.NewPCG(2071, uint64(overlay)))
 		w := df150New(t, s)
-		vol := df179Volume(t, s, 4<<20)
-		vw, err := s.VolumeOpenWriter(vol, 0)
-		mustOK(t, err)
-		trees, disks := map[uint64]map[string]string{}, map[uint64][32]byte{1: {}}
+		id, vol := w.id, df179Volume(t, s, 4<<20)
+		vw := must2(s.VolumeOpenWriter(vol, 0))
 		digest := func(gen uint64) [32]byte {
 			d, _, err := s.VolumeDigest(vol, gen)
 			mustOK(t, err)
 			return d
 		}
-		disks[1] = digest(1)
+		trees, disks := map[uint64]map[string]string{}, map[uint64][32]byte{1: digest(1)}
 		for g := range 6 {
 			for i := range 25 {
 				df150Put(t, w, fmt.Sprintf("f%d", (g*17+i)%80), df150Bytes(rng, 10+rng.IntN(3000)))
@@ -407,79 +408,77 @@ func TestDF207Revert(t *testing.T) {
 				mustOK(t, w.Remove("f60"))
 			}
 			r := df150Commit(t, w)
-			trees[r.Gen] = df207State(t, s, w.id, r.Gen)
+			trees[r.Gen] = df207State(t, s, id, r.Gen)
 			if g == 2 || g == 4 {
 				mustOK(t, vw.Resize(int64(3+g)<<20))
 			}
 			for range 20 {
-				_, err := vw.WriteAt(df150Bytes(rng, 5000), rng.Int64N(2<<20))
-				mustOK(t, err)
+				must2(vw.WriteAt(df150Bytes(rng, 5000), rng.Int64N(2<<20)))
 			}
-			v, err := vw.CommitNote(fmt.Appendf(nil, `{"g":%d}`, g))
-			mustOK(t, err)
+			v := must2(vw.CommitNote(fmt.Appendf(nil, `{"g":%d}`, g)))
 			disks[v.Gen] = digest(v.Gen)
 		}
 		ino := w.nextIno
-		for _, g := range []uint64{1, 5, 2, 6, 3} {
-			mustOK(t, w.Apply(&FileTreeOp{Op: "revert", Generation: g}))
-			r := df150Commit(t, w)
-			trees[r.Gen] = trees[g]
-			if n := w.LastCommit(); n.BlocksNew+n.NodesNew != 0 || r.nextIno < ino || r.Gen != uint64(len(trees)) {
-				t.Fatalf("tree to %d: %+v, next inode %d", g, n, r.nextIno)
+		revert := func(g uint64) error {
+			for _, r := range []TransactionRoot{{Tree: id, Expect: uint64(len(trees))}, {Volume: vol, Expect: uint64(len(disks))}} {
+				q, err := revertRequest(r, g)
+				if err == nil {
+					_, err = s.Transact(context.Background(), q)
+				}
+				if err != nil {
+					return err
+				}
 			}
-			if !maps.Equal(df207State(t, s, w.id, 0), trees[g]) {
-				t.Fatalf("tree to %d", g)
-			}
-			mustOK(t, vw.Revert(g))
-			v, err := vw.Commit()
-			mustOK(t, err)
-			disks[v.Gen] = disks[g]
-			old, err := s.VolumeRootAt(vol, g)
-			mustOK(t, err)
-			if d := digest(0); d != disks[g] || v.Size != old.Size || !bytes.Equal(v.Note, old.Note) || vw.LastCommit().BlocksNew+vw.LastCommit().NodesNew != 0 {
-				t.Fatalf("volume to %d", g)
-			}
+			trees[uint64(len(trees)+1)], disks[uint64(len(disks)+1)] = trees[g], disks[g]
+			return nil
 		}
-		mustOK(t, w.Revert(w.head.Gen))
-		mustOK(t, vw.Revert(vw.head.Gen))
-		if r, v := df150Commit(t, w), must2(vw.Commit()); r.Gen != uint64(len(trees)) || v.Gen != uint64(len(disks)) {
-			t.Fatal("to the head: a generation was made")
+		if err := func() error {
+			q, _ := revertRequest(TransactionRoot{Tree: id, Expect: 6}, 2)
+			q.Roots[0].Expect = 5
+			_, err := s.Transact(context.Background(), q)
+			return err
+		}(); err == nil {
+			t.Fatal("a tree with a writer went back")
 		}
-		// Changes after going back, in the same commit.
-		mustOK(t, w.Revert(4))
-		df150Put(t, w, "after", []byte("x"))
-		mustOK(t, vw.Revert(4))
-		_, err = vw.WriteAt([]byte("x"), 100)
-		mustOK(t, err)
-		if err := w.Revert(2); !errors.Is(err, syscall.EINVAL) {
-			t.Fatal(err)
-		}
-		if err := vw.Revert(2); !errors.Is(err, errVolumeArgument) {
-			t.Fatal(err)
-		}
-		df150Commit(t, w)
-		must2(vw.Commit())
-		want := maps.Clone(trees[4])
-		want["after"] = "---------- 644  x"
-		if got := df207State(t, s, w.id, 0); !maps.Equal(got, want) {
-			t.Fatalf("a change after going back: %q", got["after"])
-		}
-		if err := w.Revert(99); !errors.Is(err, syscall.EINVAL) {
-			t.Fatal(err)
-		}
-		// The old ones go, and the store after them.
-		mustOK(t, w.Revert(3))
-		last := df150Commit(t, w).Gen
-		mustOK(t, vw.Revert(3))
-		must2(vw.Commit())
-		must2(s.FileTreeRetain(w.id, 1))
-		must2(s.VolumeRetain(vol, 1))
-		must2(s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20}))
 		mustOK(t, w.Close())
 		mustOK(t, vw.Close())
+		for _, g := range []uint64{1, 5, 2, 6, 3} {
+			before := must2(s.VolumeRootAt(vol, g))
+			mustOK(t, revert(g))
+			r, v := must2(s.FileTreeRootAt(id, 0)), must2(s.VolumeRootAt(vol, 0))
+			if r.Gen != uint64(len(trees)) || r.nextIno < ino || !slices.Equal(r.refs(), must2(s.FileTreeRootAt(id, g)).refs()) {
+				t.Fatalf("tree to %d: %+v, next inode %d, was %d", g, r, r.nextIno, ino)
+			}
+			if v.Gen != uint64(len(disks)) || v.Size != before.Size || !bytes.Equal(v.Note, before.Note) || !slices.Equal(v.refs(), before.refs()) {
+				t.Fatalf("volume to %d: %+v", g, v)
+			}
+			if !maps.Equal(df207State(t, s, id, 0), trees[g]) || digest(0) != disks[g] {
+				t.Fatalf("to %d: another state", g)
+			}
+			// What is made afterwards gets a number that no generation had.
+			w := must2(s.FileTreeOpen(id, 0))
+			df150Put(t, w, "after", []byte(fmt.Sprint(g)))
+			next := df150Commit(t, w)
+			if i := must2(w.Stat("after")); i.Ino < ino {
+				t.Fatalf("inode %d was used before", i.Ino)
+			}
+			ino = next.nextIno
+			trees[next.Gen] = df207State(t, s, id, next.Gen)
+			mustOK(t, w.Close())
+		}
+		for _, g := range []uint64{0, uint64(len(trees)), 99} {
+			if _, err := revertRequest(TransactionRoot{Tree: id, Expect: uint64(len(trees))}, g); !errors.Is(err, errTransaction) {
+				t.Fatalf("back to %d: %v", g, err)
+			}
+		}
+		// The old ones go, and the store after them.
+		mustOK(t, revert(3))
+		must2(s.FileTreeRetain(id, 1))
+		must2(s.VolumeRetain(vol, 1))
+		must2(s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20}))
 		mustOK(t, s.Close())
 		s = df163Open(t, dir)
-		if !maps.Equal(df207State(t, s, w.id, last), trees[3]) || digest(0) != disks[3] {
+		if !maps.Equal(df207State(t, s, id, 0), trees[3]) || digest(0) != disks[3] {
 			t.Fatal("after collection and a restart")
 		}
 		if rep := must2(s.Verify(true)); !rep.OK() {
@@ -587,4 +586,351 @@ func TestDF207Keep(t *testing.T) {
 	if g := must2(s.FileTreeGenerations(w.id)); !slices.Equal(g, []uint64{8, 9}) {
 		t.Fatalf("generations of the tree: %d", g)
 	}
+}
+
+// df207App is an application of a prefix, a tree and a volume whose whole state is one number, and the store's model of it.
+type df207App struct {
+	t         *testing.T
+	s         *Store
+	tree, vol string
+	series    string
+}
+
+func newDF207App(t *testing.T, s *Store) *df207App {
+	a := &df207App{t: t, s: s}
+	mustOK(t, s.CreateBucket("shop"))
+	w := df150New(t, s)
+	df150Put(t, w, "n", []byte("000"))
+	a.tree = df150Commit(t, w).Tree
+	mustOK(t, w.Close())
+	a.vol = df179Volume(t, s, 1<<20)
+	a.write(1)
+	a.series = df179Take(t, s, "", a.members()...).Series
+	return a
+}
+
+func (a *df207App) members() []CaptureMember {
+	return []CaptureMember{{Name: "docs", Kind: "snapshot", Bucket: "shop", Prefix: "docs"}, {Name: "conf", Kind: "tree", ID: a.tree}, {Name: "disk", Kind: "volume", ID: a.vol}}
+}
+
+// write makes the state n, one part after the other: keys that only this state has, and some that all have.
+func (a *df207App) write(n int) {
+	t, s := a.t, a.s
+	t.Helper()
+	l := must2(s.captureSnapshotEntries("shop", "docs"))
+	for i := range l {
+		mustOK(t, s.DeleteObject("shop", l[i].Key))
+	}
+	for _, k := range []string{"n", "big", fmt.Sprint("only-", n)} {
+		_, err := s.PutObject("shop", "docs/"+k, bytes.Repeat(fmt.Appendf(nil, "%03d", n), map[bool]int{true: 100_000, false: 1}[k == "big"]), "", nil)
+		mustOK(t, err)
+	}
+	w := must2(s.FileTreeOpen(a.tree, 0))
+	df150Put(t, w, "n", fmt.Appendf(nil, "%03d", n))
+	df150Put(t, w, fmt.Sprint("only-", n), nil)
+	if n > 1 {
+		w.Remove(fmt.Sprint("only-", n-1))
+	}
+	df150Commit(t, w)
+	mustOK(t, w.Close())
+	vw := must2(s.VolumeOpenWriter(a.vol, 0))
+	must2(vw.WriteAt(fmt.Appendf(nil, "%03d", n), 5000))
+	must2(vw.Commit())
+	mustOK(t, vw.Close())
+}
+
+// df207Read returns the state that all parts are in, or how they differ.
+func (a *df207App) read(s *Store) (int, error) {
+	l, err := s.captureSnapshotEntries("shop", "docs")
+	if err != nil {
+		return 0, err
+	}
+	var got []string
+	for i := range l {
+		got = append(got, l[i].Key)
+	}
+	_, man, err := s.HeadObject("shop", "docs/n")
+	if err != nil {
+		return 0, err
+	}
+	docs, err := s.manifestBytes(man)
+	if err != nil {
+		return 0, err
+	}
+	rd, err := s.FileTreeOpenReader(a.tree, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer rd.Close()
+	f, err := rd.Open("n")
+	if err != nil {
+		return 0, err
+	}
+	conf, disk := make([]byte, 3), make([]byte, 3)
+	if _, err := f.ReadAt(conf, 0); err != nil {
+		return 0, err
+	}
+	names, err := rd.ReadDir("")
+	if err != nil {
+		return 0, err
+	}
+	v, err := s.VolumeOpenReader(a.vol, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer v.Close()
+	if _, err := v.ReadAt(disk, 5000); err != nil {
+		return 0, err
+	}
+	n, _ := strconv.Atoi(string(conf))
+	only := fmt.Sprint("only-", n)
+	if !bytes.Equal(docs, conf) || !bytes.Equal(disk, conf) || !slices.Equal(got, []string{"docs/big", "docs/n", "docs/" + only}) || len(names) != 2 || names[1].Path != only {
+		return 0, fmt.Errorf("docs %s %q, conf %s %v, disk %s", docs, got, conf, names, disk)
+	}
+	return n, nil
+}
+
+func (a *df207App) is(n int) {
+	a.t.Helper()
+	if got, err := a.read(a.s); err != nil || got != n {
+		a.t.Fatalf("the application is in state %d, want %d: %v", got, n, err)
+	}
+}
+
+func (a *df207App) back(v CaptureRevert) (*CaptureReverted, error) {
+	return a.s.CaptureRevert(context.Background(), CaptureRequest{Version: 1, Series: a.series, Operation: newUUIDv7(), Revert: &v}, 10)
+}
+
+// Going back and forth: the state is exact, what was there stays under its names, nothing but roots and rows is written, and
+// whatever is not as expected or in use is refused with nothing changed.
+func TestDF207Back(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	a := newDF207App(t, s)
+	a.write(2)
+	c2 := df179Take(t, s, a.series)
+	a.write(3)
+	plan := must2(a.back(CaptureRevert{Generation: 1, DryRun: true}))
+	if plan.Refused != "" || plan.Capture != nil || plan.Changes.Members[0].Added != 1 || plan.Changes.Members[0].Removed != 1 || plan.Changes.Members[1].Changed != 1 || plan.Written != 3 || plan.Removed != 1 || plan.Roots != 2 {
+		t.Fatalf("plan: %+v %+v", plan, plan.Changes)
+	}
+	a.is(3)
+	r := must2(a.back(CaptureRevert{Generation: 1}))
+	a.is(1)
+	if r.Before != a.series+"@3" || r.Restores != a.series+"@1" || r.Capture.Generation != 4 || r.Capture.Restores != r.Restores || r.Written != 3 || r.Removed != 1 || r.Roots != 2 {
+		t.Fatalf("%+v", r)
+	}
+	for g, n := range map[uint64]int{1: 1, 2: 2, 3: 3, 4: 1} { // every capture is what it was
+		out := fmt.Sprintf("%s-out%d", dir, g)
+		if _, err := s.CaptureRestore(a.series, g, out, nil, false); err != nil {
+			t.Fatal(err)
+		}
+		if b := must2(os.ReadFile(out + "/docs/n")); string(b) != fmt.Sprintf("%03d", n) {
+			t.Fatalf("capture %d has %s", g, b)
+		}
+		if c := must2(s.CaptureVerify(a.series, g)); len(c.Missing) > 0 {
+			t.Fatal(c.Missing)
+		}
+		os.RemoveAll(out)
+	}
+	if d := must2(s.CaptureDiff(a.series, 1, "4", 10)); !d.Equal {
+		t.Fatalf("the restored capture differs: %+v", d)
+	}
+	// Forward again; nothing moved, so the newest capture is the one before.
+	r = must2(a.back(CaptureRevert{Generation: 3, Commitment: must2(s.CaptureAt(a.series, 3, false)).Commitment}))
+	a.is(3)
+	if r.Before != a.series+"@4" || r.Capture.Generation != 5 {
+		t.Fatalf("%+v", r)
+	}
+	// The same request again changes nothing.
+	req := CaptureRequest{Version: 1, Series: a.series, Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 2, Expect: 5}}
+	first := must2(s.CaptureRevert(context.Background(), req, 0))
+	a.is(2)
+	again := must2(s.CaptureRevert(context.Background(), req, 0))
+	if !again.Capture.Present || again.Capture.Commitment != first.Capture.Commitment || must2(s.CaptureAt(a.series, 0, false)).Generation != 6 {
+		t.Fatalf("again: %+v", again)
+	}
+	if got := must2(s.CaptureAt(a.series, 6, false)); got.Commitment != first.Capture.Commitment || !slices.EqualFunc(got.Members, first.Capture.Members, func(x, y CaptureMember) bool { return x.root() == y.root() && x.Commitment == y.Commitment }) {
+		t.Fatalf("the answer is not the record: %+v, %+v", got, first.Capture)
+	}
+
+	// Refused.
+	quiet := func(what string, want error, v CaptureRevert) {
+		t.Helper()
+		n, gens := must2(a.read(s)), must2(s.FileTreeGenerations(a.series))
+		if _, err := a.back(v); !errors.Is(err, want) {
+			t.Fatalf("%s: %v", what, err)
+		}
+		if must2(a.read(s)) != n || !slices.Equal(gens, must2(s.FileTreeGenerations(a.series))) {
+			t.Fatalf("%s: something changed", what)
+		}
+	}
+	quiet("no such capture", errNoSuchFileTree, CaptureRevert{Generation: 99})
+	quiet("another capture under the number", errVolumeConflict, CaptureRevert{Generation: 1, Commitment: c2.Commitment})
+	quiet("not as expected", errTransactionCond, CaptureRevert{Generation: 1, Expect: 1})
+	_, err := s.PutObject("shop", "docs/n", []byte("002"), "", nil) // the same bytes, but another version
+	mustOK(t, err)
+	quiet("a version is not as expected", errTransactionCond, CaptureRevert{Generation: 1, Expect: 6})
+	quietBusy := func(what string) {
+		quiet(what, errVolumeBusy, CaptureRevert{Generation: 1})
+		if p := must2(a.back(CaptureRevert{Generation: 1, DryRun: true})); !strings.Contains(p.Refused, "in use") {
+			t.Fatalf("%s: %+v", what, p)
+		}
+	}
+	h := df179Session(t, s, a.vol)
+	quietBusy("a volume in use")
+	s.volHandles.close(h)
+	w := must2(s.FileTreeOpen(a.tree, 0))
+	quietBusy("a tree with a writer")
+	mustOK(t, w.Close())
+
+	// What a member gives away is refused, too: here a generation that somebody deleted by its number.
+	gone := must2(s.CaptureAt(a.series, 2, false)).Members[1]
+	mustOK(t, s.FileTreeDeleteGeneration(gone.ID, gone.Generation))
+	quiet("a member is gone", errVolumeConflict, CaptureRevert{Generation: 2})
+
+	// A member that came later stays; one under another root's name does not.
+	ms := append(a.members(), CaptureMember{Name: "more", Kind: "tree", ID: a.tree})
+	df179Take(t, s, a.series, ms[0], ms[2], CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})
+	quiet("a member that the series lost", errVolumeConflict, CaptureRevert{Generation: 1})
+	df179Take(t, s, a.series, append(a.members(), CaptureMember{Name: "later", Kind: "snapshot", Bucket: "shop", Prefix: "later"})...)
+	_, err = s.PutObject("shop", "later/x", []byte("x"), "", nil)
+	mustOK(t, err)
+	r = must2(a.back(CaptureRevert{Generation: 1}))
+	a.is(1)
+	if _, _, err := s.HeadObject("shop", "later/x"); err != nil || len(r.Capture.Members) != 4 {
+		t.Fatalf("%v, %+v", err, r.Capture)
+	}
+
+	// Prune takes the old ones; the restored state stays, as it has all of its members.
+	must2(s.CapturePrune(a.series, 1))
+	must2(s.FileTreeRetain(a.tree, 1))
+	must2(s.VolumeRetain(a.vol, 1))
+	must2(s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20}))
+	if c := must2(s.CaptureVerify(a.series, 0)); len(c.Missing) > 0 || c.Restores == "" {
+		t.Fatalf("%+v", c)
+	}
+	mustOK(t, s.Close())
+	s = df163Open(t, dir)
+	a.s = s
+	a.is(1)
+	if rep := must2(s.Verify(true)); !rep.OK() {
+		t.Fatal(rep)
+	}
+}
+
+// Whatever a crash leaves of going back is the state before or the state after, of all parts and of the series.
+func TestDF207BackCrash(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	a := newDF207App(t, s)
+	a.write(2)
+	copies, points := map[string]string{}, []string{}
+	withTestHook(t, func(p string) {
+		if n := fmt.Sprintf("%s-%d", p, len(points)); len(points) < 60 {
+			points = append(points, n)
+			copies[n] = df191Copy(t, dir)
+		}
+	})
+	r := must2(a.back(CaptureRevert{Generation: 1}))
+	testHook = nil
+	a.is(1)
+	after, before := 0, 0
+	for _, p := range points {
+		c, err := OpenStore(copies[p])
+		if err != nil {
+			t.Fatalf("%s: %v", p, err)
+		}
+		n, err := a.read(c)
+		if err != nil {
+			t.Fatalf("%s: %v", p, err)
+		}
+		head := must2(c.CaptureVerify(a.series, 0))
+		if n == 1 {
+			after++
+		} else {
+			before++
+		}
+		if (n == 1) != (head.Restores == a.series+"@1") || n == 1 && head.Commitment != r.Capture.Commitment || len(head.Missing) > 0 {
+			t.Fatalf("%s: state %d, capture %+v", p, n, head)
+		}
+		if rep := must2(c.Verify(false)); !rep.OK() {
+			t.Fatalf("%s: %+v", p, rep.Issues)
+		}
+		mustOK(t, c.Close())
+	}
+	if after < 3 || before < 3 {
+		t.Fatalf("%d cuts before and %d after the decision: %v", before, after, points)
+	}
+}
+
+// Writers go on while the application goes back again and again: every success finds the state it recorded as the one before, and
+// readers of one instant never see parts of two states.
+func TestDF207BackRace(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	a := newDF207App(t, s)
+	a.write(2)
+	df179Take(t, s, a.series)
+	var stop atomic.Bool
+	var wg sync.WaitGroup
+	wg.Go(func() { // a client that knows nothing of captures
+		for i := 0; !stop.Load(); i++ {
+			if _, err := s.PutObject("shop", "docs/n", fmt.Appendf(nil, "%03d", 100+i%800), "", nil); err != nil {
+				t.Error(err)
+				return
+			}
+			time.Sleep(time.Duration(i%7) * time.Millisecond)
+		}
+	})
+	looks := 0
+	wg.Go(func() {
+		for !stop.Load() {
+			x, err := s.captureSideNow(a.members())
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			var only string // the key that says which state the objects are of
+			for _, e := range x.entries[0] {
+				if strings.HasPrefix(e.Key, "docs/only-") {
+					only = strings.TrimPrefix(e.Key, "docs/")
+				}
+			}
+			names, err := x.hold.trees[volKey(a.tree, x.members[1].Generation)].ReadDir("")
+			if err != nil || len(names) != 2 || names[1].Path != only {
+				t.Errorf("objects of %s beside a tree of %v, %v", only, names, err)
+			}
+			looks++
+			x.hold.close()
+		}
+	})
+	done, refused := 0, 0
+	for i := 0; done < 12 && i < 200; i++ {
+		r, err := a.back(CaptureRevert{Generation: uint64(1 + i%2)})
+		if errors.Is(err, errTransactionCond) || errors.Is(err, errVolumeConflict) {
+			refused++
+			continue
+		}
+		mustOK(t, err)
+		done++
+		_, g, _ := captureArg(r.Before)
+		if d := must2(s.CaptureDiff(a.series, uint64(1+i%2), fmt.Sprint(r.Capture.Generation), 3)); !d.Equal {
+			t.Fatalf("%+v", d)
+		}
+		// What the capture before does not have was not there: every version that the client wrote is retained or captured.
+		b := must2(s.captureSideAt(a.series, g))
+		rows := must2(s.historyRows("shop", "docs/n", "docs/n"))["docs/n"]
+		for _, e := range b.entries[0] {
+			if e.Key == "docs/n" && !slices.ContainsFunc(rows, func(v *historyVersionEntry) bool { return v.manifestUUID == e.ManifestUUID }) {
+				t.Fatalf("version %s was given up", e.ManifestUUID)
+			}
+		}
+		b.hold.close()
+	}
+	stop.Store(true)
+	wg.Wait()
+	if done < 12 || looks == 0 {
+		t.Fatalf("%d done, %d refused, %d looks", done, refused, looks)
+	}
+	t.Logf("%d done, %d refused, %d looks", done, refused, looks)
 }
