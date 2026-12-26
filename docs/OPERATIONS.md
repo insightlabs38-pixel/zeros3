@@ -930,11 +930,40 @@ aws --endpoint-url "$URL" s3api list-object-versions --bucket data --prefix set/
 rclone copy --s3-version-at 2026-12-01T00:00:00Z zeros3:data/set ./as-of-december       # a state of the whole prefix
 ```
 
-- Nothing expires by itself. `versions prune` and `serve -maintenance-keep-versions N` drop the oldest versions *and delete markers* of every key beyond N (the object itself is
+- Nothing expires unless a [lifecycle rule](#lifecycle-rules) says so. `versions prune` and `serve -maintenance-keep-versions N` drop the oldest versions *and delete markers* of every key beyond N (the object itself is
   not counted); so do clients that delete by version ID, on the running server. Content goes with the next collection or repack.
 - A key can have very many versions, but each overwrite of a key that was not written lately reads its whole list, and so does each page of a listing: 20 ms a page at 40,000 versions.
 - `zeros3 versions` shows delete markers as such. `zeros3 restore` makes a new version, as a copy does.
 - The first such bucket marks the store with `objectversions`: builds before DF196 refuse it, and there is no way back.
+
+### Lifecycle rules
+
+A bucket's rules say what expires, and the running server carries them out ([S3_COMPAT](../S3_COMPAT.md#lifecycle-rules)). They are set by any S3 client or by `zeros3 lifecycle`,
+which reads the JSON of the AWS command line and XML:
+
+```sh
+cat > rules.json <<'EOF'
+{"Rules": [
+  {"ID": "logs",    "Status": "Enabled", "Filter": {"Prefix": "logs/"}, "Expiration": {"Days": 30}},
+  {"ID": "history", "Status": "Enabled", "Filter": {"Prefix": ""},
+   "NoncurrentVersionExpiration": {"NoncurrentDays": 90, "NewerNoncurrentVersions": 3},
+   "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}}]}
+EOF
+zeros3 lifecycle plan -endpoint "$URL" -bucket data -rules rules.json                             # what would go now, by rule; changes nothing
+zeros3 lifecycle plan -endpoint "$URL" -bucket data -rules rules.json -at 2027-02-01T00:00:00Z    # and then, of what is there today
+zeros3 lifecycle put  -endpoint "$URL" -bucket data rules.json                                    # overdue things go at once
+zeros3 lifecycle status -endpoint "$URL"                                                          # last pass of each bucket, what it removed, when the next is due
+```
+
+- **A deletion by a rule is a deletion.** What `Expiration` ends can be brought back while it is retained; a version that `NoncurrentVersionExpiration` ended cannot. Snapshots keep what they captured. Look at a plan first.
+- **Space** comes back in two steps: rules end roots, `serve -maintenance` (or `gc` and `repack`) removes content. Room in [budgets](#budgets-for-buckets-and-prefixes) is there at once.
+- **No flag is needed**, and `-maintenance` may be off. A pass reads the namespace below the rules' prefixes only, about half a second per million objects and versions. It runs at a midnight UTC
+  if something it saw falls due or the store was written to, takes a quarter of the time at most, and logs one JSON line if it removed something. `POST /_zeros3/v1/lifecycle` (`lifecycle run`) starts one now.
+- What is being restored or moved when its time comes is tried again after ten minutes (`refused`). `skipped` counts objects that cannot be read and keys that are not UTF-8: rules leave them alone.
+- **A store that is not served** keeps everything. `lifecycle run -store DIR` carries the rules out offline, `lifecycle delete -store DIR -bucket B` removes them before a server starts.
+- Ages are measured with the clock of the host. One that is far ahead ends things too early.
+- `-maintenance-keep-versions` and `-maintenance-abort-multipart-*` go on working beside rules.
+- The first rules mark the store with `objectlifecycle`: builds before DF203 refuse it.
 
 ### Garbage collection
 
@@ -2238,6 +2267,7 @@ Backups should account for those limits.
 | reclaim partly-dead packs | `repack`, then `-apply` | exclusive |
 | pack loose content | `compact` | exclusive |
 | retire old history | `versions prune`, then `-apply` | exclusive |
+| let objects, versions and uploads expire | `lifecycle plan`, then `lifecycle put` | online; by any S3 client, too |
 | capture namespace state | `snapshot create` | online |
 | capture an application of several parts | `capture take` | online; one instant; `send`, `archive`, `restore` |
 | portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |

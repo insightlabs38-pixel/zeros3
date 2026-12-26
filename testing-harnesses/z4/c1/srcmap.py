@@ -115,6 +115,7 @@ ents = [
  ("Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)", "// 16zq. Transactions"),
  ("Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)", "// 16zr. Restore"),
  ("Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)", "// 16zs. Object versions"),
+ ("Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)", "// 16zs2. Lifecycle rules"),
  ("Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)", "// 16zt. Container images"),
  ("Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)", "// 16zu. Composition"),
  ("File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)", "// 16zv. File trees"),

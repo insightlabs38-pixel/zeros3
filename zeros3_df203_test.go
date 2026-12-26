@@ -924,3 +924,49 @@ func TestDF203Commands(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 }
+
+// Below an owner's path a bucket's settings are settings: the pin answered 200 to PUT ?versioning there and changed nothing. What rules
+// remove gives a budget its room back.
+func TestDF203Scopes(t *testing.T) {
+	s := df188Open(t, t.TempDir())
+	l := newDF203Lab(t, s)
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "alpha"})
+	at := zeros3OwnerPrefix + "alpha"
+	l.want(200, "PUT", at+"/mine", "")
+	l.want(200, "PUT", "/other", "")
+	l.want(200, "PUT", at+"/mine?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	if !s.keepsVersions("mine") {
+		t.Fatal("acknowledged, and not done")
+	}
+	rules := df203XML(df203Rule("", "<Expiration><Days>1</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays></NoncurrentVersionExpiration>"))
+	l.want(200, "PUT", at+"/mine?lifecycle", rules)
+	if c, err := s.lifecycleOf("mine"); err != nil || c == nil {
+		t.Fatal(err)
+	}
+	for _, m := range []string{"GET", "PUT", "DELETE"} {
+		l.want(404, m, at+"/other?lifecycle", rules)
+	}
+	l.want(501, "GET", at+zeros3LifecyclePath, "")
+	if b := l.want(200, "GET", at+zeros3SyncInfoPath, "").Body.String(); strings.Contains(b, `"lifecycle"`) {
+		t.Fatal("announced, and not served")
+	}
+	if b := l.want(200, "GET", zeros3SyncInfoPath, "").Body.String(); !strings.Contains(b, `"lifecycle":1`) {
+		t.Fatal(b)
+	}
+
+	limit := BudgetSize(30)
+	mustOK(t, s.attachBudgets(BudgetPolicy{Version: 1, Scopes: []BudgetScope{{Name: "m", Members: []string{"mine"}, MaxRetainedBytes: &limit}}}))
+	for range 3 {
+		l.want(200, "PUT", "/mine/k", "0123456789")
+	}
+	l.want(403, "PUT", "/mine/k", "0123456789")
+	c, err := s.lifecycleOf("mine")
+	mustOK(t, err)
+	rep, err := s.runLifecycle(t.Context(), "mine", c, time.Now().Add(72*time.Hour), false, nil)
+	if err != nil || rep.Rules[0].Versions != 2 || rep.Rules[0].Objects != 1 {
+		t.Fatalf("%v %+v", err, rep)
+	}
+	l.want(200, "PUT", "/mine/k", "0123456789")
+	l.want(200, "PUT", "/mine/k", "0123456789")
+	l.want(403, "PUT", "/mine/k", "0123456789")
+}

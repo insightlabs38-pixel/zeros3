@@ -293,6 +293,7 @@ Overwrites and deletes retain previous roots until explicitly pruned.
 The same immutable content graph supports:
 
 - `versions` and zero-copy `restore`;
+- S3 lifecycle rules per bucket, carried out by the server, with `lifecycle plan` to see first what would expire;
 - `CopyObject` with no new payload when chunks already exist;
 - copy-on-write namespace `fork`;
 - immutable namespace `snapshot`;

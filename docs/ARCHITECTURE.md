@@ -687,6 +687,10 @@ a version for S3; rows with an ID of their own are not. A delete marker is a row
 archives and accounting need to know nothing of it. Deleting a version is a prune frame, with a PUT frame of the version below where that becomes current,
 in one commit group.
 
+A bucket's lifecycle rules (section 16zs2, DF203) are a field of its record, as versioning is. A pass looks for what is due in views of the namespace, without locks, from the times in IDs
+and rows; each candidate is decided again under the commit lock from the state and rules of that moment, and goes by an ordinary DELETE, prune or abort frame. So a pass has no state to recover: cut off, it was a shorter one.
+Ages end at midnights, so between two of them there is nothing to look for.
+
 ### Snapshots
 
 A snapshot captures immutable object roots for a bucket/prefix by copying

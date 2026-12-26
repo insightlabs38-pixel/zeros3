@@ -34,6 +34,7 @@ S3-compatible endpoint.
 | Buckets | `ListBuckets`, `CreateBucket`, `HeadBucket`, `DeleteBucket`, `GetBucketLocation` |
 | Objects | `PutObject`, `GetObject`, `HeadObject`, `DeleteObject`, `DeleteObjects`, `ListObjectsV2`, `CopyObject` |
 | Versions | per bucket, on request: `PutBucketVersioning` (`Enabled`), `GetBucketVersioning`, `ListObjectVersions`, `versionId` on GET, HEAD, DELETE and copy sources ([below](#object-versions)) |
+| Lifecycle | `PutBucketLifecycleConfiguration`, `GetBucketLifecycleConfiguration`, `DeleteBucketLifecycle`: expiration of objects, versions, delete markers and uploads ([below](#lifecycle-rules)) |
 | Reads | one byte range; `If-Match` / `If-None-Match` |
 | Writes | `Content-MD5`, `x-amz-checksum-{crc32,crc32c,crc64nvme,sha1,sha256}` (header or trailer), conditional PUT, append at `x-amz-write-offset-bytes` |
 | Multipart | create, upload part, copy part, list parts, list uploads, complete, abort |
@@ -42,7 +43,7 @@ S3-compatible endpoint.
 | Region | one configured server region |
 
 The profile deliberately excludes IAM/STS, policy/ACL APIs, KMS/SSE,
-lifecycle, tagging, CORS, notifications, Object Lock,
+tagging, CORS, notifications, Object Lock,
 website hosting, requester-pays, replication configuration, SelectObjectContent,
 and other AWS services/features layered around S3.
 
@@ -81,6 +82,7 @@ is not part of the S3 contract.
 | `ListObjects` | `GET /bucket` without `list-type` | as ListObjectsV2, going on from `marker`; `NextMarker` is given whenever the page is truncated |
 | `ListObjectVersions` | `GET /bucket?versions` | versions and delete markers by key, the newest first; prefix, delimiter, max-keys, `key-marker`, `version-id-marker`, `encoding-type=url` |
 | `PutBucketVersioning`, `GetBucketVersioning` | `PUT`, `GET /bucket?versioning` | `Enabled`; `Suspended` and MFA delete are refused |
+| `PutBucketLifecycleConfiguration`, `GetBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `PUT`, `GET`, `DELETE /bucket?lifecycle` | rules by prefix and size, carried out by the server; tags and transitions are refused |
 | `CopyObject` | `PUT /bucket/key` + `x-amz-copy-source` | COPY/REPLACE metadata, cross/same bucket, source ETag preconditions |
 | `CreateMultipartUpload` | `POST /bucket/key?uploads` | persistent journal-backed upload |
 | `UploadPart` | `PUT /bucket/key?partNumber=N&uploadId=ID` | replaceable part number, normal content integrity |
@@ -127,8 +129,8 @@ Differences from S3:
 
 - **Objects from before have an ID of their own**, not `null`, and `versionId=null` names nothing. What the bucket had retained before it kept versions is not
   shown; `zeros3 versions` and `zeros3 restore` still reach it.
-- **`Suspended` is refused** (501): a bucket cannot stop. Delete by ID, or let `serve -maintenance-keep-versions N` or `zeros3 versions prune` drop old versions
-  and markers. There is no lifecycle configuration.
+- **`Suspended` is refused** (501): a bucket cannot stop. Delete by ID, let a [lifecycle rule](#lifecycle-rules) end old versions and markers, or drop them with
+  `serve -maintenance-keep-versions N` or `zeros3 versions prune`.
 - A version is written as any object, so equal contents are stored once. A retained version costs its journal row and manifest.
 - Several appends that were published together share one version; only the last of them returns an ID.
 - [Native transactions](./docs/ZEROS3_PROTOCOL.md#transactions) and `zeros3 rename` refuse to change such a bucket.
@@ -136,6 +138,37 @@ Differences from S3:
 - Bundles, archives and replicas of a scope keep the version IDs, not the bucket's setting: enable it at the destination.
 
 The first such bucket marks the store with the feature `objectversions`; builds before DF196 refuse it. Buckets that were not asked are as before.
+
+## Lifecycle rules
+
+`PutBucketLifecycleConfiguration` gives a bucket up to 1000 rules, which `zeros3 serve` carries out by itself:
+
+| Action | What it does |
+|---|---|
+| `Expiration` with `Days` or `Date` | deletes the object, as a DELETE does: where the bucket keeps versions, a delete marker is left. A delete marker that is all that is left of its key goes at that age, too |
+| `Expiration` with `ExpiredObjectDeleteMarker` | removes a delete marker as soon as it is all that is left of its key |
+| `NoncurrentVersionExpiration` | removes versions for good `NoncurrentDays` after they were replaced, except the newest `NewerNoncurrentVersions` (1 to 100) |
+| `AbortIncompleteMultipartUpload` | aborts uploads that began `DaysAfterInitiation` ago |
+
+- **When.** As in S3 an age counts to the midnight UTC after the days have passed: made on the 1st at 10:30 with `Days` 3, an object goes at 00:00 on the 5th. The server
+  acts within a minute of that, and at once on what is overdue when rules are set. `Date` is such a midnight, and goes on applying to what is written later. If several rules cover an object, the earliest counts.
+- **Filters** are `Prefix`, `ObjectSizeGreaterThan`, `ObjectSizeLessThan`, and these in `And`; also the older `Prefix` outside of a filter. A size does not go with
+  `ExpiredObjectDeleteMarker` or `AbortIncompleteMultipartUpload`, and `NoncurrentVersionExpiration` with a size leaves delete markers alone.
+- **What ZeroS3 does not have is refused** with 501 `NotImplemented`, and the bucket keeps the rules it had: `Tag`, `Transition`, `NoncurrentVersionTransition`, and any element it does not know. Ignored, they would delete too much.
+- GET, HEAD, PutObject, CopyObject and CompleteMultipartUpload return `x-amz-expiration` for an object that a rule will end; CreateMultipartUpload and ListParts return
+  `x-amz-abort-date` and `x-amz-abort-rule-id`.
+- **A write wins.** What is overwritten, restored or no longer covered when its deletion is committed stays.
+
+Differences from S3:
+
+- **In a bucket without versions, too, an expired object is retained** by the store, as after a DELETE, and takes space until its history is pruned. `NoncurrentVersionExpiration` ends such history there as well: give both
+  actions to get the space back. The content itself goes with the next collection (`serve -maintenance`, or `gc`).
+- `NewerNoncurrentVersions` counts versions with content only, not delete markers. A replaced delete marker is as old as the oldest version still there that came after it: if that one went first, the marker stays longer.
+- Versions and markers that carry the receipt of an [operation ID](./docs/ZEROS3_PROTOCOL.md#operation-receipts) stay while it can be asked for (24 hours).
+- Bundles, archives and replicas do not carry the rules: set them at the destination.
+
+The first rules mark the store with the feature `objectlifecycle`; builds before DF203 refuse it. `zeros3 lifecycle plan` says what rules would remove before they are set
+([operations](./docs/OPERATIONS.md#lifecycle-rules)).
 
 ## Object integrity and ETags
 
@@ -488,7 +521,7 @@ The current implementation does not provide:
 - KMS/SSE or object encryption;
 - S3 storage classes;
 - Object Lock/legal hold;
-- AWS lifecycle configuration;
+- lifecycle transitions and rules by tag;
 - bucket/object tagging APIs;
 - CORS;
 - static website hosting;

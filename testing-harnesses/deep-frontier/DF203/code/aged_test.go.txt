@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -68,7 +69,7 @@ func TestDF203Scale(t *testing.T) {
 	defer s.Close()
 	mustOK(t, s.CreateBucket("b"))
 	sum := func(p string, rep LifecycleReport, d time.Duration) {
-		t.Logf("%s: %d rows in %v, %v/million; %+v", p, rep.Scanned, d, d*1e6/time.Duration(rep.Scanned), rep.Rules)
+		t.Logf("%s: %d rows in %v, %v/million; %+v", p, rep.Scanned, d, d*1e6/time.Duration(max(rep.Scanned, 1)), rep.Rules)
 	}
 	e, err := s.PutObject("b", "seed", []byte("x"), "text/plain", nil)
 	mustOK(t, err)
@@ -102,4 +103,29 @@ func TestDF203Scale(t *testing.T) {
 	run("nothing is due", df203Rule("", all), time.Now())
 	run("one prefix of ten, nothing due", df203Rule("<Prefix>p3/</Prefix>", all), time.Now())
 	run("a tenth goes, then nothing", df203Rule("<Prefix>p3/</Prefix>", "<NoncurrentVersionExpiration><NoncurrentDays>30</NoncurrentDays></NoncurrentVersionExpiration>"), time.Now().AddDate(0, 0, 40))
+}
+
+// ZEROS3_DF203_OUT=STORE ZEROS3_DF203_N=100000: that many small objects in "set", for a rule that ends them all while others work.
+func TestDF203Many(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("ZEROS3_DF203_N"))
+	s, err := OpenStore(os.Getenv("ZEROS3_DF203_OUT"))
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("set"))
+	mustOK(t, s.CreateBucket("other"))
+	if os.Getenv("ZEROS3_DF203_VERSIONS") != "" {
+		mustOK(t, s.KeepVersions("set"))
+	}
+	var wg sync.WaitGroup
+	for w := range 16 {
+		wg.Go(func() {
+			for i := w; i < n; i += 16 {
+				if _, err := s.PutObject("set", fmt.Sprintf("logs/%d/%06d", i%100, i), fmt.Appendf(nil, "%0300d", i), "", nil); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	mustOK(t, s.Close())
 }

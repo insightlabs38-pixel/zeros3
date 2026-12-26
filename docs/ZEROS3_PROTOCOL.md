@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 3, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1487,6 +1487,20 @@ status of a server started with `-maintenance` (`enabled`, `running`, `passes`,
 `options`, `last`). `POST` requests a pass and answers `202` with the status, or
 `409 MaintenanceDisabled` when the server does not maintain its store. The pass
 runs in the background; it is never executed inside the request.
+
+## Lifecycle endpoint
+
+The rules themselves are set by S3's requests on `/BUCKET?lifecycle` ([S3_COMPAT](../S3_COMPAT.md#lifecycle-rules)). Discovery: `lifecycle` 1.
+
+```text
+GET  /_zeros3/v1/lifecycle          state: {"enabled", "running", "passes", "buckets": [{"bucket", "rules", "due", "last": report}]}
+POST /_zeros3/v1/lifecycle          202: look at every bucket now; 409 LifecycleDisabled where rules are not carried out (read-only stores)
+POST /_zeros3/v1/lifecycle?plan=    {"bucket", "rules": {"Rules": [...]}, "at"} -> report; changes nothing
+```
+
+`rules` (the JSON of the AWS command line) and `at` are optional: the bucket's rules, and now. A report is `{"bucket", "at", "plan", "rules": [{"rule", "objects", "object_bytes", "versions", "version_bytes",
+"delete_markers", "uploads", "upload_bytes"}], "scanned", "changed", "refused", "skipped", "next", "ms", "error"}`, with one entry for every enabled rule; zeros are left out except in `scanned` and `ms`.
+A plan counts what is there now: an object that expires is not counted as a version as well. None of this is served below an owner's path; `?lifecycle` is.
 
 ## Online repair endpoint
 
