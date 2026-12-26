@@ -4569,3 +4569,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 20:02 UTC: 1915 actual native candidate price compressor staging reference added to existing unstarted exact-owner group1900, no new compile. Prior LR30 source re-read, conditional mixed constructor held, no duplicate policy work. Native1888 race source-gzip ongoing. Count396 all verified, user last status19:59. No cumulative.
 
 2026-12-26 20:05 UTC: 1915 input verified318c78b4aa370ee4b79dbaf12643f0359db9d9c9. 1888 all focused gates0, #397 accepted after independent replay, remote pending. Group1900 failed compile (1891 missing math/bits import), no reference tests run; corrected import only, retained failure. 1889 individual fallback underway, new group1916 for remaining immutable-source separate processes, includes actual history depth reference1916. Count397 accepted/396 published. No cumulative.
+
+2026-12-26 20:06 UTC: 1889 independent fallback reference exact normal PASS, held warm purge replay and cold budget variability. Scheduler20:04 reported next still in past/last17:10 as of20:05; no new actual wake confirmed, root active without interruption. Count397 accepted/396 published prior to3820 completion. No cumulative.
+
+2026-12-26 20:06 UTC: #397 and group correction/1916 source verified339c6b70dce80ebb72b35f497582f0dcb2079710. Count397 all published; 1889 held evidence pending. No cumulative.

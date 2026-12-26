@@ -1,0 +1,43 @@
+=== RUN   TestBacklogReferencePQQueue1889
+=== RUN   TestBacklogReferencePQQueue1889/lz4-small
+    regression_test.go:102: source=lz4-small hard=136 longest=136 logical=2 opaque=0
+    regression_test.go:129: warm bound=false purge=false peak_count=136 retained_cache_ref=393248 replay_charge=0 wall=798.525µs
+    regression_test.go:129: warm bound=true purge=false peak_count=4 retained_cache_ref=14593 replay_charge=0 wall=743.692µs
+    regression_test.go:129: warm bound=false purge=true peak_count=136 retained_cache_ref=393248 replay_charge=0 wall=143.697µs
+    regression_test.go:129: warm bound=true purge=true peak_count=4 retained_cache_ref=11906 replay_charge=37115 wall=9.119434ms
+    regression_test.go:181: cold clients=8 cap=0 peak_count=32 charged_peak=294042 serial_fallback=0 wall=194.251005ms
+    regression_test.go:181: cold clients=8 cap=4194304 peak_count=32 charged_peak=295055 serial_fallback=0 wall=197.267327ms
+    regression_test.go:181: cold clients=8 cap=16777216 peak_count=32 charged_peak=290451 serial_fallback=0 wall=616.43762ms
+=== RUN   TestBacklogReferencePQQueue1889/lz4-wide
+    regression_test.go:102: source=lz4-wide hard=10 longest=10 logical=2 opaque=0
+    regression_test.go:129: warm bound=false purge=false peak_count=10 retained_cache_ref=337733 replay_charge=0 wall=7.4401ms
+    regression_test.go:129: warm bound=true purge=false peak_count=4 retained_cache_ref=139110 replay_charge=0 wall=546.304µs
+    regression_test.go:129: warm bound=false purge=true peak_count=10 retained_cache_ref=337733 replay_charge=0 wall=721.289µs
+    regression_test.go:129: warm bound=true purge=true peak_count=4 retained_cache_ref=134104 replay_charge=399106 wall=5.209142ms
+    regression_test.go:181: cold clients=8 cap=0 peak_count=30 charged_peak=3007211 serial_fallback=0 wall=97.023876ms
+    regression_test.go:181: cold clients=8 cap=4194304 peak_count=30 charged_peak=3028719 serial_fallback=0 wall=63.945929ms
+    regression_test.go:181: cold clients=8 cap=16777216 peak_count=32 charged_peak=3219072 serial_fallback=0 wall=57.732809ms
+=== RUN   TestBacklogReferencePQQueue1889/brotli-small
+    regression_test.go:102: source=brotli-small hard=74 longest=74 logical=2 opaque=0
+    regression_test.go:129: warm bound=false purge=false peak_count=74 retained_cache_ref=218734 replay_charge=0 wall=386.363µs
+    regression_test.go:129: warm bound=true purge=false peak_count=4 retained_cache_ref=15125 replay_charge=0 wall=802.812µs
+    regression_test.go:129: warm bound=false purge=true peak_count=74 retained_cache_ref=218734 replay_charge=0 wall=112.85µs
+    regression_test.go:129: warm bound=true purge=true peak_count=4 retained_cache_ref=14215 replay_charge=54630 wall=29.937967ms
+    regression_test.go:181: cold clients=8 cap=0 peak_count=32 charged_peak=410069 serial_fallback=0 wall=217.424936ms
+    regression_test.go:181: cold clients=8 cap=4194304 peak_count=32 charged_peak=418352 serial_fallback=0 wall=208.988931ms
+    regression_test.go:181: cold clients=8 cap=16777216 peak_count=32 charged_peak=418352 serial_fallback=0 wall=210.154487ms
+=== RUN   TestBacklogReferencePQQueue1889/lz4-1m
+    regression_test.go:102: source=lz4-1m hard=10 longest=10 logical=2 opaque=0
+    regression_test.go:129: warm bound=false purge=false peak_count=10 retained_cache_ref=2024349 replay_charge=0 wall=2.48701ms
+    regression_test.go:129: warm bound=true purge=false peak_count=4 retained_cache_ref=1457525 replay_charge=0 wall=938.855µs
+    regression_test.go:129: warm bound=false purge=true peak_count=10 retained_cache_ref=2024349 replay_charge=0 wall=839.056µs
+    regression_test.go:129: warm bound=true purge=true peak_count=4 retained_cache_ref=1457525 replay_charge=960538 wall=5.474827ms
+    regression_test.go:181: cold clients=8 cap=0 peak_count=32 charged_peak=32553145 serial_fallback=0 wall=230.18846ms
+    regression_test.go:181: cold clients=8 cap=4194304 peak_count=14 charged_peak=4132824 serial_fallback=25 wall=224.308582ms
+    regression_test.go:181: cold clients=8 cap=16777216 peak_count=25 charged_peak=16301934 serial_fallback=2 wall=1.348925705s
+--- PASS: TestBacklogReferencePQQueue1889 (4.90s)
+    --- PASS: TestBacklogReferencePQQueue1889/lz4-small (1.07s)
+    --- PASS: TestBacklogReferencePQQueue1889/lz4-wide (0.88s)
+    --- PASS: TestBacklogReferencePQQueue1889/brotli-small (0.93s)
+    --- PASS: TestBacklogReferencePQQueue1889/lz4-1m (2.02s)
+PASS
