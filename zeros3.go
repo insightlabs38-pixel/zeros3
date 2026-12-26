@@ -230560,7 +230560,7 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune", "generations")
+	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune", "generations", "with", "limit")
 	gen, keep, look, all := uint64(q.num("generation", false)), q.num("prune", false), q.flag("check"), q.flag("generations")
 	series, err := q.q.Get("series"), q.err
 	var res any
@@ -230574,6 +230574,11 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		res = l
 	case r.Method == http.MethodGet && all:
 		res, err = s.CaptureHistory(series)
+	case r.Method == http.MethodGet && q.q.Has("with"):
+		limit := int(min(q.num("limit", false), captureMaxListed))
+		if err = q.err; err == nil {
+			res, err = s.CaptureDiff(series, gen, q.q.Get("with"), limit)
+		}
 	case r.Method == http.MethodGet:
 		res, err = s.CaptureAt(series, gen, look)
 	case r.Method == http.MethodPost && series != "":
@@ -230822,12 +230827,14 @@ The snapshots, volumes and file trees of one application, captured at one instan
          -declare TEXT        your word on how the application was prepared ("checkpointed and paused"); recorded, not checked
   list                        the newest capture of every series
   show SERIES[@N]             one record, and which of its members are gone
+  diff [-limit N] SERIES[@N] [SERIES@M|M|now]   what changed from N to M, by path, key and range (default: now);
+                              content is not read
   verify SERIES[@N]           read and check every byte (not with -endpoint)
   prune -keep N SERIES        remove older captures and what was made for them
   send -from URL -to URL [-wire-link-mbit N] SERIES[@N]   to another running server: only what it lacks, the record last
   archive -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]...   as one file (see zeros3 archive)
   restore -out DIR [-owners] SERIES[@N] [MEMBER[/PATH]...]   as files; the same command goes on after an interruption
-Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives; these only for show, verify and restore.`
+Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives; these only for show, diff, verify and restore.`
 
 func captureArg(x string) (series string, gen uint64, err error) {
 	series, g, ok := strings.Cut(x, "@")
@@ -230907,12 +230914,13 @@ func runCapture(args []string) {
 	name, declared, out := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
 	keep, link, workers := f.Int("keep", 0, ""), f.Int("wire-link-mbit", 0, ""), f.Int("workers", defaultTransferWorkers, "")
 	to, owners, compression := f.String("to", "", ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+	limit := f.Int("limit", 100, "")
 	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
 	online := snapshotExportFlags(f)
 	f.Parse(args[1:])
 	cfg, remote := online()
 	res, err := func() (any, error) {
-		files := cmd == "show" || cmd == "verify" || cmd == "restore"
+		files := cmd == "show" || cmd == "diff" || cmd == "verify" || cmd == "restore"
 		if cmd != "send" && archiveSources(*dir != "", remote, len(from) > 0) != 1 || cmd != "send" && len(from) > 0 && !files || remote && (cmd == "verify" || cmd == "restore") {
 			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 capture); a server's capture is restored from an archive of it, or with -store while it is stopped")
 		}
@@ -230934,7 +230942,7 @@ func runCapture(args []string) {
 			if series, gen, err = captureArg(f.Arg(0)); err != nil {
 				return nil, err
 			}
-			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" || gen != 0 && (cmd == "take" || cmd == "prune") {
+			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" && (cmd != "diff" || f.NArg() > 2) || gen != 0 && (cmd == "take" || cmd == "prune") {
 				usage()
 			}
 		}
@@ -230978,6 +230986,17 @@ func runCapture(args []string) {
 				return captureGet(cfg, series, gen, true)
 			}
 			return with(false, func(s *Store) (any, error) { return s.CaptureAt(series, gen, true) })
+		case "diff":
+			other := cmp.Or(f.Arg(1), captureNow)
+			if *limit < 0 || *limit > captureMaxListed {
+				return nil, fmt.Errorf("-limit: 0 to %d", captureMaxListed)
+			}
+			if remote {
+				r := &CaptureDiff{}
+				q := url.Values{"series": {series}, "generation": {fmt.Sprint(gen)}, "with": {other}, "limit": {fmt.Sprint(*limit)}}
+				return r, captureCall(cfg, http.MethodGet, q, nil, r)
+			}
+			return with(false, func(s *Store) (any, error) { return s.CaptureDiff(series, gen, other, *limit) })
 		case "verify":
 			return with(false, func(s *Store) (any, error) {
 				c, err := s.CaptureVerify(series, gen)
@@ -231062,6 +231081,819 @@ func runCapture(args []string) {
 		os.Exit(1)
 	}
 	volPrint(res)
+}
+
+// =============================================================================
+// 16zj2. Captures compared, and gone back to (`zeros3 capture diff`, DF207)
+//
+// A capture names one generation of every member of an application (section 16zj). This section says what differs
+// between two of them, or between one and what the server has now.
+//
+// Comparing reads maps and descriptors, never content, and of maps only what the two sides do not share, so it costs what
+// changed, not what is there. Objects are compared by the manifest their key has. A tree's map is a tree of nodes named by
+// digest: the keys in leaves and runs that only one side has are the only ones that can differ, and each of these is
+// looked up on both sides. Volumes are compared as disk images are (VolumeChanges).
+//
+//   - "Equal" is exact. "Changed" means mapped or stored otherwise: bytes written again with the same content count as
+//     changed content of a volume, and as changed attributes of a file or object when the chunks are the same.
+//   - Paths are found by one pass over the tree's map, which is done only if a file changed under a name that did not.
+//   - needs_bytes is what a store that holds only the first side would have to get for the second one, chunks once for all
+//     members together. Content the first side holds elsewhere in a member is counted too, so it is an upper bound.
+//
+//	GET /_zeros3/v1/capture?series=&generation=&with=[SERIES@]N|now&limit=    a CaptureDiff
+//
+// "now" is what a capture taken at this moment would name, but nothing is stored for it: edits of a volume in use since
+// its last generation are not looked at, and the member says so (open).
+// =============================================================================
+
+// CaptureDiff is the difference between two states of an application's members, by name.
+type CaptureDiff struct {
+	From       string              `json:"from"` // SERIES@N, or now
+	To         string              `json:"to"`
+	Equal      bool                `json:"equal"`
+	Members    []CaptureMemberDiff `json:"members"`
+	NeedsBytes int64               `json:"needs_bytes"`
+	Needs      int                 `json:"needs_chunks"` // manifests not counted
+}
+
+// CaptureMemberDiff is one member's part. Files count the regular files or objects.
+type CaptureMemberDiff struct {
+	Name    string          `json:"name"`
+	Kind    string          `json:"kind"`
+	Status  string          `json:"status"` // equal, changed, added, removed, or replaced: another root under this name
+	From    string          `json:"from,omitempty"`
+	To      string          `json:"to,omitempty"`
+	Open    bool            `json:"open,omitempty"` // a writer has it now
+	Added   int64           `json:"added,omitempty"`
+	Removed int64           `json:"removed,omitempty"`
+	Changed int64           `json:"changed,omitempty"`
+	Renamed int64           `json:"renamed,omitempty"`
+	Bytes   int64           `json:"bytes"` // the size on each side
+	ToBytes int64           `json:"to_bytes"`
+	Differ  int64           `json:"differing_bytes"` // of files or objects, all of those with other content; of a volume, the ranges
+	Changes []CaptureChange `json:"changes,omitempty"`
+	Ranges  []VolumeRange   `json:"ranges,omitempty"`
+	Resized bool            `json:"resized,omitempty"`
+	More    bool            `json:"more,omitempty"` // than Changes or Ranges list
+}
+
+// CaptureChange is one path or key. Paths of what was removed are the old ones, all others the new ones; what is below a renamed
+// directory moved with it. A file whose name another one took by a rename is not listed.
+type CaptureChange struct {
+	Path    string `json:"path"`
+	Change  string `json:"change"`        // added, removed, renamed, content, attributes, type
+	Was     string `json:"was,omitempty"` // renamed: the old path
+	And     string `json:"and,omitempty"` // renamed: and content or attributes changed too
+	Size    int64  `json:"size"`
+	OldSize int64  `json:"old_size,omitempty"`
+}
+
+const (
+	captureNow       = "now"
+	captureMaxListed = 10_000 // changes or ranges of a member in one answer
+)
+
+// captureSide is one side of a comparison, held by readers.
+type captureSide struct {
+	name    string
+	members []CaptureMember
+	entries [][]snapshotEntryV1 // by member: a snapshot's
+	open    []bool
+	hold    *archivePinned
+}
+
+// captureSideAt opens a capture; every member must be there as recorded.
+func (s *Store) captureSideAt(series string, gen uint64) (*captureSide, error) {
+	c, err := s.CaptureAt(series, gen, true)
+	if err != nil {
+		return nil, err
+	}
+	name := fmt.Sprintf("%s@%d", c.Series, c.Generation)
+	if len(c.Missing) > 0 {
+		return nil, fmt.Errorf("%w: not all of capture %s is there: %s", errVolumeConflict, name, strings.Join(c.Missing, "; "))
+	}
+	x := &captureSide{name: name, members: c.Members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(c.Members)), open: make([]bool, len(c.Members))}
+	for i := range x.members {
+		m := &x.members[i]
+		root := m.root()
+		if _, err = x.hold.open(s, &root); err == nil && m.Kind == "snapshot" {
+			var d snapshotDescriptorV1
+			d, err = s.readSnapshot(m.ID)
+			x.entries[i] = d.Entries
+		}
+		if err != nil {
+			x.hold.close()
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	return x, nil
+}
+
+// captureSideNow opens what the store has of the members at one moment, with nothing made.
+func (s *Store) captureSideNow(plan []CaptureMember) (_ *captureSide, err error) {
+	x := &captureSide{name: captureNow, members: make([]CaptureMember, len(plan)), hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(plan)), open: make([]bool, len(plan))}
+	c := &captureCut{views: make([]*nsView[*objectEntry], len(plan))}
+	defer func() {
+		if c.release(); err != nil {
+			x.hold.close()
+		}
+	}()
+	for i := range plan {
+		x.members[i] = plan[i].plan()
+	}
+	// A generation that goes away between the look and its reader is looked for again.
+	for try := 0; ; try++ {
+		var heads map[string]*bundleRoot
+		err := func() error {
+			s.vols.mu.Lock()
+			defer s.vols.mu.Unlock()
+			heads = map[string]*bundleRoot{}
+			for i := range x.members {
+				m := &x.members[i]
+				if k := m.rootKind(); k != nil && heads[m.ID] == nil {
+					r, err := s.typedRoot(k, m.ID, 0)
+					if err != nil {
+						return fmt.Errorf("member %s: %w", m.Name, err)
+					}
+					heads[m.ID] = r
+				}
+				x.open[i] = s.vols.writers[m.ID] != nil || s.vols.trees[m.ID] != nil
+			}
+			return s.captureLook(x.members, c)
+		}()
+		if err != nil {
+			return nil, err
+		}
+		for i := range x.members {
+			m := &x.members[i]
+			r := heads[m.ID]
+			if r == nil {
+				continue
+			}
+			m.Generation, m.Commitment = r.gen, hex.EncodeToString(r.commit[:])
+			root := m.root()
+			if _, err = x.hold.open(s, &root); err != nil {
+				break
+			}
+		}
+		if err == nil {
+			break
+		} else if try == captureTries || !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) {
+			return nil, err
+		}
+		c.release()
+	}
+	for i := range x.members {
+		m := &x.members[i]
+		if m.Kind != "snapshot" {
+			continue
+		}
+		if x.entries[i], err = s.snapshotEntriesOf(c.views[i], m.Bucket, m.listPrefix()); err != nil {
+			return nil, err
+		}
+	}
+	return x, nil
+}
+
+func (x *captureSide) size(i int) (n int64) {
+	switch m := &x.members[i]; m.Kind {
+	case "volume":
+		return x.hold.vols[volKey(m.ID, m.Generation)].root.Size
+	case "tree":
+		return x.hold.trees[volKey(m.ID, m.Generation)].root.Counts.Bytes
+	}
+	for j := range x.entries[i] {
+		n += x.entries[i][j].Size
+	}
+	return n
+}
+
+func (x *captureSide) root(i int) string {
+	if m := &x.members[i]; m.Kind != "snapshot" {
+		return fmt.Sprintf("%s:%s@%d", m.Kind, m.ID, m.Generation)
+	} else if m.ID != "" {
+		return "snapshot:" + m.ID
+	} else {
+		return fmt.Sprintf("s3://%s/%s", m.Bucket, m.listPrefix())
+	}
+}
+
+// CaptureDiff compares generation gen of a series (0: the newest) with what with names: a generation of the series,
+// SERIES@N, or now. The result leads from the first to the second. At most limit changes or ranges are listed per member.
+func (s *Store) CaptureDiff(series string, gen uint64, with string, limit int) (*CaptureDiff, error) {
+	defer s.beginRead()()
+	a, err := s.captureSideAt(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer a.hold.close()
+	var b *captureSide
+	if with == captureNow {
+		b, err = s.captureSideNow(a.members)
+	} else {
+		if !strings.Contains(with, "@") {
+			with = series + "@" + with
+		}
+		var id string
+		if id, gen, err = captureArg(with); err != nil {
+			return nil, capErr("%v", err)
+		}
+		b, err = s.captureSideAt(id, gen)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer b.hold.close()
+	return s.captureCompare(a, b, limit)
+}
+
+func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, error) {
+	d := &CaptureDiff{From: a.name, To: b.name, Equal: true, Members: []CaptureMemberDiff{}}
+	needs := map[[32]byte]uint32{}
+	need := func(l []bundleChunkDesc) {
+		for i := range l {
+			needs[l[i].sha] = l[i].length
+		}
+	}
+	at := func(x *captureSide, name string) int {
+		return slices.IndexFunc(x.members, func(m CaptureMember) bool { return m.Name == name })
+	}
+	for i := range a.members {
+		m := &a.members[i]
+		if at(b, m.Name) < 0 {
+			d.Members = append(d.Members, CaptureMemberDiff{Name: m.Name, Kind: m.Kind, Status: "removed", From: a.root(i), Bytes: a.size(i)})
+		}
+	}
+	for j := range b.members {
+		m, i := &b.members[j], at(a, b.members[j].Name)
+		x := CaptureMemberDiff{Name: m.Name, Kind: m.Kind, Status: "added", To: b.root(j), ToBytes: b.size(j), Open: b.open[j]}
+		var was *CaptureMember
+		if i >= 0 {
+			was = &a.members[i]
+			x.From, x.Bytes, x.Status, x.Open = a.root(i), a.size(i), "changed", x.Open || a.open[i]
+			if was.Kind != m.Kind || m.Kind == "snapshot" && (was.Bucket != m.Bucket || was.Prefix != m.Prefix) || m.Kind != "snapshot" && was.ID != m.ID {
+				was, x.Status = nil, "replaced"
+			}
+		}
+		var err error
+		switch m.Kind {
+		case "volume":
+			now := b.hold.vols[volKey(m.ID, m.Generation)].root
+			var old *VolumeRoot
+			if was != nil {
+				old = a.hold.vols[volKey(m.ID, was.Generation)].root
+				if x.Resized = old.Size != now.Size; old.commit == now.commit {
+					x.Status = "equal"
+					break
+				}
+				var l []VolumeRange
+				if l, _, err = s.VolumeChanges(m.ID, was.Generation, m.Generation, 0, 0); err != nil {
+					break
+				}
+				for _, r := range l {
+					x.Differ += r.Len
+				}
+				if x.Changed = int64(len(l)); len(l) == 0 && !x.Resized {
+					x.Status = "equal" // another generation of the same state
+				}
+				x.Ranges, x.More = l[:min(len(l), limit)], len(l) > limit
+			}
+			var l []bundleChunkDesc
+			l, err = s.volNeeds(now, old)
+			need(l)
+		case "tree":
+			now := b.hold.trees[volKey(m.ID, m.Generation)]
+			var old *FileTreeReader
+			var root *FileTreeRoot
+			if was != nil {
+				if old = a.hold.trees[volKey(m.ID, was.Generation)]; slices.Equal(old.root.refs(), now.root.refs()) {
+					x.Status = "equal"
+					break
+				}
+				root = old.root
+				if err = s.ftCompare(old, now, &x, limit); err != nil {
+					break
+				}
+				if x.Added+x.Removed+x.Changed+x.Renamed == 0 {
+					x.Status = "equal"
+				}
+			}
+			var l []bundleChunkDesc
+			l, err = s.ftNeeds(now.root, root)
+			need(l)
+		default:
+			var old []snapshotEntryV1
+			if was != nil {
+				old = a.entries[i]
+			}
+			if err = s.snapCompare(old, b.entries[j], &x, limit, need); was != nil && x.Added+x.Removed+x.Changed == 0 {
+				x.Status = "equal"
+			} else if was == nil {
+				x.Added, x.Changes, x.More = 0, nil, false
+			}
+		}
+		if err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		if was == nil {
+			x.Differ = x.ToBytes
+		}
+		d.Members = append(d.Members, x)
+	}
+	for i := range d.Members {
+		d.Equal = d.Equal && d.Members[i].Status == "equal"
+	}
+	if d.Needs = len(needs); !d.Equal {
+		for _, n := range needs {
+			d.NeedsBytes += int64(n)
+		}
+	}
+	return d, nil
+}
+
+func (x *CaptureMemberDiff) note(c CaptureChange, limit int) {
+	switch c.Change {
+	case "added":
+		x.Added++
+	case "removed":
+		x.Removed++
+	case "renamed":
+		x.Renamed++
+	default:
+		x.Changed++
+	}
+	if len(x.Changes) < limit {
+		x.Changes = append(x.Changes, c)
+	} else {
+		x.More = true
+	}
+}
+
+// snapCompare compares two sorted lists of objects.
+func (s *Store) snapCompare(old, now []snapshotEntryV1, x *CaptureMemberDiff, limit int, need func([]bundleChunkDesc)) error {
+	h := &packHandles{}
+	defer h.close()
+	chunks := func(e *snapshotEntryV1) ([]bundleChunkDesc, string, error) {
+		sha, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil {
+			return nil, "", err
+		}
+		man, err := s.readVerifiedManifestH(e.ManifestUUID, sha, h, true)
+		out := make([]bundleChunkDesc, 0, len(man.Chunks))
+		for _, c := range man.Chunks {
+			sum, derr := decodeHexSHA256(c.SHA256)
+			if err = cmp.Or(err, derr); err != nil {
+				break
+			}
+			out = append(out, bundleChunkDesc{sum, uint32(c.Length)})
+		}
+		return out, man.ObjectSHA256, err
+	}
+	have := map[[32]byte]bool{}
+	var fresh []bundleChunkDesc
+	for i, j := 0, 0; i < len(old) || j < len(now); {
+		order := 0
+		if i == len(old) {
+			order = 1
+		} else if j == len(now) {
+			order = -1
+		} else {
+			order = strings.Compare(old[i].Key, now[j].Key)
+		}
+		if order == 0 && old[i].ManifestUUID == now[j].ManifestUUID && old[i].ManifestSHA256 == now[j].ManifestSHA256 {
+			i, j = i+1, j+1
+			continue
+		}
+		var c CaptureChange
+		var was, is string
+		if order <= 0 {
+			l, sum, err := chunks(&old[i])
+			if err != nil {
+				return fmt.Errorf("%s: %w", old[i].Key, err)
+			}
+			for _, x := range l {
+				have[x.sha] = true
+			}
+			c, was = CaptureChange{Path: old[i].Key, Change: "removed", OldSize: old[i].Size}, sum
+			i++
+		}
+		if order >= 0 {
+			l, sum, err := chunks(&now[j])
+			if err != nil {
+				return fmt.Errorf("%s: %w", now[j].Key, err)
+			}
+			fresh, is = append(fresh, l...), sum
+			if c.Path, c.Size = now[j].Key, now[j].Size; order > 0 {
+				c.Change = "added"
+			} else if c.Change = "content"; was == is {
+				c.Change = "attributes"
+			}
+			j++
+		}
+		if c.Change != "attributes" {
+			x.Differ += max(c.Size, c.OldSize)
+		}
+		x.note(c, limit)
+	}
+	need(slices.DeleteFunc(fresh, func(c bundleChunkDesc) bool { return have[c.sha] }))
+	return nil
+}
+
+// ftDiffKeys returns the keys whose rows may differ between two maps, sorted.
+func (s *Store) ftDiffKeys(a, b *FileTreeRoot) ([]string, error) {
+	sides := [2]map[[32]byte]volRef{{}, {}} // leaves and runs below nodes that only one side has
+	// Level by level from the top, so that a subtree both have is left out wherever it hangs.
+	level := [2][]volRef{}
+	for i, r := range []*FileTreeRoot{a, b} {
+		if r.tree.n > 0 {
+			level[i] = []volRef{r.tree}
+		}
+		for _, ref := range r.runs {
+			sides[i][ref.sum] = ref
+		}
+	}
+	for len(level[0])+len(level[1]) > 0 {
+		top := uint8(0)
+		for _, l := range level {
+			for _, ref := range l {
+				top = max(top, ref.level)
+			}
+		}
+		if top == 0 {
+			break
+		}
+		// The nodes of the top level give way to their children, those of both sides to nothing.
+		var in [2]map[[32]byte]bool
+		for i := range level {
+			in[i] = map[[32]byte]bool{}
+			for _, ref := range level[i] {
+				in[i][ref.sum] = true
+			}
+		}
+		for i := range level {
+			var next []volRef
+			for _, ref := range level[i] {
+				if ref.level < top {
+					next = append(next, ref)
+				} else if !in[1-i][ref.sum] {
+					n, err := s.ftNode(ref)
+					if err != nil {
+						return nil, err
+					}
+					next = append(next, n.kids...)
+				}
+			}
+			level[i] = next
+		}
+	}
+	for i := range level {
+		for _, ref := range level[i] {
+			sides[i][ref.sum] = ref
+		}
+	}
+	var keys []string
+	for i := range sides {
+		for sum, ref := range sides[i] {
+			if _, both := sides[1-i][sum]; both {
+				continue
+			}
+			n, err := s.ftNode(ref)
+			if err != nil {
+				return nil, err
+			}
+			keys = append(keys, n.keys...)
+		}
+	}
+	slices.Sort(keys)
+	return slices.Compact(keys), nil
+}
+
+// ftNames finds paths of inodes. It reads the entries of the whole tree once.
+type ftNames struct {
+	at map[uint64][]ftName // of directories, and of the files asked for
+}
+
+type ftName struct {
+	dir  uint64
+	name string
+}
+
+func ftNamesOf(v *ftView, want map[uint64]bool) (*ftNames, error) {
+	n := &ftNames{at: map[uint64][]ftName{}}
+	it := v.iter("")
+	for it.next() {
+		if it.key[8] != ftKindEntry {
+			continue
+		}
+		typ, ino, err := ftDecodeEntry(it.val)
+		if err != nil {
+			return nil, err
+		}
+		if typ == ftDir || want[ino] {
+			n.at[ino] = append(n.at[ino], ftName{ftKeyIno(it.key), strings.Clone(it.key[9:])})
+		}
+	}
+	return n, it.err()
+}
+
+func (n *ftNames) path(dir uint64, name string) (string, error) {
+	for steps := 0; dir != ftRootIno; steps++ {
+		up := n.at[dir]
+		if len(up) != 1 || steps > 1<<16 {
+			return "", fmt.Errorf("%w: directory %d has %d names", errFileTreeNode, dir, len(up))
+		}
+		name, dir = up[0].name+"/"+name, up[0].dir
+	}
+	return name, nil
+}
+
+// ftCompare lists what differs between two generations of a tree, by path.
+func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int) error {
+	keys, err := s.ftDiffKeys(a.root, b.root)
+	if err != nil {
+		return err
+	}
+	va, vb := &a.st.view, &b.st.view
+	type ino struct{ inode, extents, xattrs bool }
+	touched := map[uint64]*ino{}
+	type entry struct {
+		dir     uint64
+		name    string
+		was, is uint64 // 0: none
+	}
+	var entries []entry
+	for _, k := range keys {
+		old, okA, err := va.get(k)
+		if err != nil {
+			return err
+		}
+		now, okB, err := vb.get(k)
+		if err != nil {
+			return err
+		}
+		if okA == okB && bytes.Equal(old, now) {
+			continue
+		}
+		id := ftKeyIno(k)
+		if k[8] == ftKindEntry {
+			e := entry{dir: id, name: k[9:]}
+			if okA {
+				if _, e.was, err = ftDecodeEntry(old); err != nil {
+					return err
+				}
+			}
+			if okB {
+				if _, e.is, err = ftDecodeEntry(now); err != nil {
+					return err
+				}
+			}
+			entries = append(entries, e)
+			continue
+		}
+		t := touched[id]
+		if t == nil {
+			t = &ino{}
+			touched[id] = t
+		}
+		switch k[8] {
+		case ftKindInode:
+			t.inode = true
+		case ftKindExtent:
+			t.extents = true
+		case ftKindXattr:
+			t.xattrs = true
+		}
+	}
+	inode := func(v *ftView, id uint64) (*ftInode, error) {
+		if id == 0 {
+			return nil, nil
+		}
+		b, ok, err := v.get(ftKey(id, ftKindInode))
+		if !ok || err != nil {
+			return nil, err
+		}
+		n, err := ftDecodeInode(b)
+		return &n, err
+	}
+	// compare says how a file differs, "" if in nothing but its number. Extents and attributes of one inode are known to
+	// be equal unless their rows are among the keys.
+	compare := func(p, q *ftInode, was, is uint64) (string, error) {
+		t := touched[is]
+		if t == nil {
+			t = &ino{}
+		}
+		if p.typ != q.typ {
+			return "type", nil
+		}
+		content := p.size != q.size || p.target != q.target
+		if !content && p.typ == ftFile && (was != is || t.extents) {
+			ea, err := va.extents(was, 0, p.size)
+			if err != nil {
+				return "", err
+			}
+			eb, err := vb.extents(is, 0, q.size)
+			if err != nil {
+				return "", err
+			}
+			content = !slices.EqualFunc(ea, eb, func(m, n ftExt) bool { return m.end == n.end && bytes.Equal(m.encode(), n.encode()) })
+		}
+		if content {
+			return "content", nil
+		}
+		attrs := p.mode != q.mode || p.uid != q.uid || p.gid != q.gid || p.typ != ftDir && (p.sec != q.sec || p.nsec != q.nsec || p.parent != q.parent)
+		if !attrs && (was != is || t.xattrs) {
+			xa, err := va.xattrs(was)
+			if err != nil {
+				return "", err
+			}
+			xb, err := vb.xattrs(is)
+			if err != nil {
+				return "", err
+			}
+			attrs = !slices.EqualFunc(xa, xb, func(m, n FileTreeXattr) bool { return m.Name == n.Name && bytes.Equal(m.Value, n.Value) })
+		}
+		if attrs {
+			return "attributes", nil
+		}
+		return "", nil
+	}
+
+	// Files that changed under names that did not. A file whose names all changed is dealt with below.
+	named := map[uint64]bool{}
+	wasAt := map[uint64][]int{} // names that went, by inode
+	for i := range entries {
+		if e := &entries[i]; e.is != 0 {
+			named[e.is] = true
+		}
+		if e := &entries[i]; e.was != 0 && e.was != e.is {
+			wasAt[e.was] = append(wasAt[e.was], i)
+		}
+	}
+	type change struct {
+		CaptureChange
+		id uint64
+	}
+	var same []change
+	want := map[uint64]bool{}
+	for id := range touched {
+		if named[id] {
+			continue
+		}
+		p, err := inode(va, id)
+		if err != nil {
+			return err
+		}
+		q, err := inode(vb, id)
+		if err != nil {
+			return err
+		}
+		if p == nil || q == nil {
+			continue // its names came or went with it
+		}
+		how, err := compare(p, q, id, id)
+		if err != nil {
+			return err
+		}
+		if how != "" {
+			same = append(same, change{CaptureChange{Change: how, Size: q.size, OldSize: p.size}, id})
+			want[id] = true
+		}
+	}
+	if len(same)+len(entries) == 0 {
+		return nil
+	}
+	nb, err := ftNamesOf(vb, want)
+	if err != nil {
+		return err
+	}
+	var na *ftNames
+	if slices.ContainsFunc(entries, func(e entry) bool { return e.was != 0 && e.was != e.is }) {
+		if na, err = ftNamesOf(va, nil); err != nil {
+			return err
+		}
+	}
+	var out []change
+	for i := range same {
+		c := same[i]
+		if c.id == ftRootIno {
+			c.Path = "."
+			out = append(out, c)
+			continue
+		}
+		for _, n := range nb.at[c.id] {
+			if c.Path, err = nb.path(n.dir, n.name); err != nil {
+				return err
+			}
+			out = append(out, c)
+		}
+	}
+	gone := map[int]bool{} // names that are the old side of a rename
+	for i := range entries {
+		e := &entries[i]
+		if e.is == 0 {
+			continue
+		}
+		c := change{CaptureChange{Change: "added"}, e.is}
+		if c.Path, err = nb.path(e.dir, e.name); err != nil {
+			return err
+		}
+		q, err := inode(vb, e.is)
+		if err != nil || q == nil {
+			return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, c.Path))
+		}
+		c.Size = q.size
+		was := e.was
+		if l := wasAt[e.is]; len(l) > 0 { // the inode had another name, which is gone
+			gone[l[0]] = true
+			was, c.Change = e.is, "renamed"
+			if c.Was, err = na.path(entries[l[0]].dir, entries[l[0]].name); err != nil {
+				return err
+			}
+			wasAt[e.is] = l[1:]
+		}
+		if was != 0 {
+			p, err := inode(va, was)
+			if err != nil || p == nil {
+				return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, c.Path))
+			}
+			how, err := compare(p, q, was, e.is)
+			if err != nil {
+				return err
+			}
+			if c.OldSize = p.size; c.Change == "renamed" {
+				c.And = how
+			} else if c.Change = how; how == "" {
+				continue // the same file under another number
+			}
+		}
+		out = append(out, c)
+	}
+	for i := range entries {
+		e := &entries[i]
+		if e.is != 0 || gone[i] {
+			continue
+		}
+		c := change{CaptureChange{Change: "removed"}, e.was}
+		if c.Path, err = na.path(e.dir, e.name); err != nil {
+			return err
+		}
+		p, err := inode(va, e.was)
+		if err != nil || p == nil {
+			return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, c.Path))
+		}
+		c.OldSize = p.size
+		out = append(out, c)
+	}
+	from := map[string]bool{}
+	for i := range out {
+		if out[i].Change == "renamed" {
+			from[out[i].Was] = true
+		}
+	}
+	moved := func(p string) bool { // an old path whose directory has another name now
+		for p = path.Dir(p); p != "."; p = path.Dir(p) {
+			if from[p] {
+				return true
+			}
+		}
+		return false
+	}
+	// A directory that was made anew has other rows for the same paths: these are compared, not removed and added.
+	slices.SortStableFunc(out, func(p, q change) int {
+		return cmp.Or(strings.Compare(p.Path, q.Path), strings.Compare(q.Change, p.Change)) // renamed, removed, ..., added
+	})
+	for i := 0; i < len(out); i++ {
+		c := &out[i].CaptureChange
+		if i+1 < len(out) && out[i+1].Path == c.Path && !moved(c.Path) {
+			next := &out[i+1]
+			if c.Change == "renamed" && next.Change == "removed" {
+				*next = out[i]
+				continue
+			} else if c.Change == "removed" && next.Change == "added" {
+				p, err := inode(va, out[i].id)
+				if err != nil {
+					return err
+				}
+				q, err := inode(vb, next.id)
+				if err != nil {
+					return err
+				}
+				how, err := compare(p, q, out[i].id, next.id)
+				if err != nil {
+					return err
+				}
+				if i++; how == "" {
+					continue
+				}
+				c, next.Change, next.OldSize = &next.CaptureChange, how, p.size
+			}
+		}
+		if c.Change != "attributes" && (c.Change != "renamed" || c.And == "content") {
+			x.Differ += max(c.Size, c.OldSize)
+		}
+		x.note(*c, limit)
+	}
+	return nil
 }
 
 // =============================================================================
@@ -238420,6 +239252,9 @@ func (srv *Server) ownAdmit(w http.ResponseWriter, r *http.Request, rawPath stri
 		need("tree", q.Get("tree"), errNoSuchFileTree)
 	case zeros3CapturePath:
 		need("tree", q.Get("series"), errNoSuchFileTree)
+		if with, _, other := strings.Cut(q.Get("with"), "@"); other { // compared with another series (section 16zj2)
+			need("tree", with, errNoSuchFileTree)
+		}
 	case zeros3ExportPath:
 		if q.Get("all") == "1" { // of the owner
 			var l []string
