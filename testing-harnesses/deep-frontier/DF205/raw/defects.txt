@@ -1,0 +1,47 @@
+Last result of each planted defect (code/defects.py). "first:" is an earlier result, before the tests were made stronger or the defect was planted so that it builds.
+volume-head-unpinned: caught by TestDF205IdleWriter  (first: SURVIVED)
+frozen-unpinned: caught by TestDF205OneCut
+frozen-kept: caught by TestDF205OneCut
+root-unpinned: caught by TestDF205Concurrent
+change-log-lost: caught by TestDF205Linger  (first: SURVIVED)
+iter-without-kind: caught by TestDF205Life
+cut-without-commitment: caught by TestDF205OneCut
+commitment-unchecked: caught by TestDF205Life  (first: BUILD FAILED)
+cut-unchecked: caught by TestDF205Life
+capture-unchecked: caught by TestDF205Life  (first: BUILD FAILED)
+owner-fixed-unchecked: caught by TestDF205Owners
+owner-live-unchecked: caught by TestDF205Owners  (first: BUILD FAILED)
+owner-shares-another's: caught by TestDF205Owners
+owner-finds-another's: caught by TestDF205Owners
+owner-quota: caught by TestDF205Owners
+snapshot-unowned: caught by TestDF205Owners
+made-with-first-end: caught by TestDF205OneCut
+made-forgotten-by-share: caught by TestDF205Life
+same-content-stored-again: caught by TestDF205Life
+lingering-not-adopted: caught by TestDF205Linger
+no-linger: caught by TestDF205Linger
+lingers-for-ever: caught by TestDF205Linger
+named-after-made: caught by TestDF205Restart
+erased-before-made: caught by TestDF205Restart  (first: SURVIVED)
+busy-forgotten: caught by TestDF205Life
+not-renewed: caught by TestDF205Life  (first: SURVIVED)
+ends-under-a-reader: caught by TestDF205Life
+end-under-a-reader: caught by TestDF205Life  (first: SURVIVED)
+file-never-moved: caught by TestDF205Life  (first: SURVIVED)
+not-loaded: caught by TestDF205Restart
+loaded-unpinned: caught by TestDF205Restart
+loaded-though-over: caught by TestDF205Restart
+loaded-though-opening: caught by TestDF205Restart
+loaded-unchecked: caught by TestDF205Restart  (first: SURVIVED)
+time-runs-in-commands: caught by TestDF205Restart
+later-build's-file-removed: caught by TestDF205Restart
+handoff-refuses: caught by TestDF205Moves
+protect-refuses: caught by TestDF205Moves
+group-reseek-spins: caught by TestDF205Names (time)
+seek-past-prefix: caught by TestDF205Names  (first: BUILD FAILED)
+list-out-of-order: caught by TestDF205Names
+volume-directory: caught by TestDF205Names
+read-not-clipped: caught by TestDF205Names  (first: SURVIVED)
+extents-from-start: caught by TestDF205Names
+copy-keeps-half: caught by TestDF205Copy
+copy-of-the-head: caught by TestDF205Copy

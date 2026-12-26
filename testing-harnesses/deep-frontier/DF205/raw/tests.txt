@@ -1,0 +1,37 @@
+Candidate: commit 1a49546b0b8148be0a2142a0dcb30367b9060f80, zeros3.go 1aa2a78169f2865caf1bc08e6e5496d8078b8b3f, zeros3_df205_test.go ce8ecef621da39d7b05cc62e25568181eaebd8cf, go1.27.5.
+Each test in a process of its own, four at a time. No fast, authority or other blanket gate was run.
+
+Selection: all DF205; the tests of what this changes: S3 names and restores of trees (DF178), captures (DF179), scope catalogs (DF182), live moves (DF183), owners (DF184), versions (DF196), GET and HEAD with
+ranges and conditions, listing (DF68), snapshot creation (DF89, DF146), sessions of volumes (DF149), handoff (DF142), the type check for macOS and FreeBSD (DF202), the last group's tests.
+  normal:     96 tests, 50 s summed, 0 failures
+  retire-all (ZEROS3_G1_RETIRE_ALL=1): the 10 DF205 tests, 0 failures
+  race:       Concurrent, OneCut, Life, Linger, Moves, IdleWriter on this candidate, TestDF179OneInstant and MountKeeps on an earlier one: clean
+Not run: the three TestDF45 producer tests, which fail until the integrator regenerates the producer stamp.
+
+Milliseconds in normal mode:
+  TestDF205Concurrent 2258
+  TestDF205Copy 557
+  TestDF205IdleWriter 92
+  TestDF205Life 3029
+  TestDF205Linger 736
+  TestDF205Moves 433
+  TestDF205Names 1256
+  TestDF205OneCut 790
+  TestDF205Owners 263
+  TestDF205Restart 379
+
+TestConditionalGetHTTP_HistoricalETagIsNotCurrentForIfMatch 29; TestConditionalGetHTTP_IfMatch_MatchSucceeds 27; TestConditionalGetHTTP_IfMatch_MismatchFailsWith412 21; 
+TestConditionalGetHTTP_IfNoneMatch_MatchReturns304 25; TestConditionalGetHTTP_IfNoneMatch_MismatchServesNormally 18; TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected 20; 
+TestConditionalGetHTTP_MissingObjectIgnoresCondition 15; TestConditionalGetHTTP_MultipartCurrentETag 100; TestConditionalGetHTTP_QuotedUnquotedAndCaseInsensitive 18; 
+TestConditionalGetHTTP_RangeInteraction 20; TestConditionalHeadHTTP_IfMatch_MatchAndMismatch 21; TestConditionalHeadHTTP_IfNoneMatch_MatchAndMismatch 22; TestDF142MoveExact 199; 
+TestDF142RefusedSources 145; TestDF146SnapshotCreateID 83; TestDF149API 566; TestDF149ConcurrentSession 1082; TestDF149GenerationsAndMaintenance 301; TestDF178AbsoluteForm 36; TestDF178Boxes 235; 
+TestDF178Commands 194; TestDF178Cuts 521; TestDF178Names 656; TestDF178Ordinary 933; TestDF178Peers 1549; TestDF178Restore 1947; TestDF178Runs 28; TestDF179Crash 1479; TestDF179Expected 106; 
+TestDF179GroupLifecycle 454; TestDF179KeepsGenerations 106; TestDF179MountKeeps 357; TestDF179OneInstant 585; TestDF179Restore 419; TestDF179Send 729; TestDF179Series 161; TestDF179SnapshotOfBodies 
+374; TestDF182Base 223; TestDF182Concurrent 420; TestDF182Cuts 185; TestDF182Damage 141; TestDF182Forms 42; TestDF182Log 11; TestDF182Model 1575; TestDF182Portable 167; TestDF182SameID 47; 
+TestDF182Tiers 91; TestDF182Transfer 200; TestDF183Authority 62; TestDF183CatalogNodesAreProved 399; TestDF183CatalogTransfer 546; TestDF183Child 7; TestDF183Crash 589; TestDF183FailuresKeepOneWriter 
+375; TestDF183GroupLifecycle 933; TestDF183MoveUnderClients 974; TestDF183SeenTrustsNothingThatChanged 2144; TestDF184Concurrent 565; TestDF184Contested 22; TestDF184Crash 1237; TestDF184LargeGroups 
+753; TestDF184Life 465; TestDF184Membership 84; TestDF184OlderWriter 50; TestDF184View 265; TestDF196Concurrent 1670; TestDF196Killed 832; TestDF196ListObjects 258; TestDF196Meaning 55; 
+TestDF196Model 4091; TestDF196Receipts 27; TestDF196Scopes 217; TestDF196Seams 70; TestDF202CompilesElsewhere 5488; TestDF203GroupLifecycle 234; TestDF203GroupTiers 452; 
+TestDF68ListObjectsV2MatchesIncumbent 326; TestDF89SnapshotMemoFollowsStoredBytes 240; TestHeadObject_HeadersNoBody 19; TestHeadObject_Missing 13; TestRange_EmptyObjectUnsatisfiable 25; 
+TestRange_MalformedHeaderIgnoredServesFullObject 20; TestRange_MultiRangeUnsupportedIgnoredServesFullObject 19; TestRange_ReadsOnlyOverlappingChunks 19; TestRange_Unsatisfiable 20; 
+TestRange_VariousForms 48; 
