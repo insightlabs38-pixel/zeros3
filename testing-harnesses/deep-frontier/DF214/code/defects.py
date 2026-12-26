@@ -1,4 +1,4 @@
-"""defects.py REPO WORK: one test build of a copy of the engine with every defect behind DF214_DEFECT=N, then the tests once per defect."""
+"""defects.py REPO WORK [NUMBER...]: one test build of a copy of the engine with every defect behind DF214_DEFECT=N, then the tests once per defect."""
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 R, W = sys.argv[1], sys.argv[2]
@@ -90,6 +90,6 @@ def run(i):
     r = subprocess.run([W + ("/t2" if i in second else "/t1"), "-test.run", "TestDF214", "-test.timeout", "60s"], cwd=R, env=dict(os.environ, DF214_DEFECT=str(i)), capture_output=True, text=True)
     f = re.findall(r"--- FAIL: (\w+)", r.stdout); return i, r.returncode, f or ["panic or timeout"]
 assert run(-1)[1] == 0, "without a defect the tests fail"
-with ThreadPoolExecutor(3) as ex: res = list(ex.map(run, range(len(L))))
+with ThreadPoolExecutor(3) as ex: res = list(ex.map(run, map(int, sys.argv[3:]) if len(sys.argv) > 3 else range(len(L))))
 for i, c, f in res: print(("caught  " if c else "MISSED  ") + L[i][0] + ("" if not c else ": " + " ".join(f)))
 print(sum(c != 0 for _, c, _ in res), "of", len(L))

@@ -1,0 +1,58 @@
+caught  stored again counts as changed: TestDF214Feeds
+caught  a rename lists the old name too: TestDF214Feeds
+caught  one old name serves two renames: TestDF214Feeds
+caught  selection made after the comparison: base not filtered: TestDF214Feeds
+caught  null matches a selection: TestDF214Feeds
+caught  a commitment is not compared: TestDF214Base
+caught  a missing snapshot is not noticed: TestDF214Base
+caught  a feed without its end is taken: TestDF214Base
+caught  percent signs stay in partitions: TestDF214Histories TestDF214Feeds
+caught  a digest is not checked in a fetch: TestDF214Fetch
+caught  a fetch believes what lies there: TestDF214Fetch
+caught  a fetch writes any path: TestDF214Fetch
+caught  the view of a fetch stays open: TestDF214Fetch
+caught  deleted entries are not written: TestDF214Histories TestDF214Race TestDF214Crash
+caught  a deleted entry keeps the snapshot that added it: TestDF214Histories TestDF214Race
+caught  existing files stay added: TestDF214Histories TestDF214Crash
+caught  manifests of removals only are carried on: TestDF214Histories TestDF214Race
+caught  one content twice is one file: TestDF214Histories
+caught  files that stay are not counted: TestDF214Histories
+caught  without a base what went stays: TestDF214Histories
+caught  a merge forgets deletions: TestDF214Histories
+caught  a merge loses the sequence numbers: TestDF214Histories
+caught  a merged manifest stays behind: TestDF214Histories
+caught  expiry takes files that others have: TestDF214Histories TestDF214Crash
+caught  expiry leaves files: TestDF214Histories TestDF214Crash
+caught  expiry leaves lists: TestDF214Histories TestDF214Crash
+caught  the oldest snapshot keeps its parent: TestDF214Histories TestDF214Crash
+caught  tags of expired snapshots stay: TestDF214Histories TestDF214Crash
+caught  an unchanged capture gets no tag: TestDF214Histories
+caught  neither the pointer nor the new name is a condition: TestDF214Race
+caught  untyped columns have no name: TestDF214Schemas
+caught  untyped columns get another ID: TestDF214Schemas
+caught  untyped columns are read by columns: TestDF214Refused
+caught  files of others are not noticed: TestDF214Refused
+caught  metadata of others are taken: TestDF214Refused
+caught  a name with other content is taken: TestDF214Refused
+caught  a lying column is believed: TestDF214Refused
+caught  nulls beside the value are not noticed: TestDF214Refused
+caught  leading zeros are lost: TestDF214Refused
+caught  partition columns may differ: TestDF214Refused
+caught  IDs of files are not compared: TestDF214Refused
+caught  an ID is given twice: TestDF214Refused
+caught  some IDs are taken for all: TestDF214Refused
+caught  types are narrowed: TestDF214Schemas
+caught  an upper bound is cut like a lower one: TestDF214Written TestDF214Bounds
+caught  bounds although a row group has none: TestDF214Bounds
+caught  bounds of the last row group only: TestDF214Written
+caught  signs are lost in bounds: TestDF214Written TestDF214Bounds
+caught  milliseconds are taken for microseconds: TestDF214Written
+caught  unsigned 64 bits are long: TestDF214Written
+caught  nanoseconds are taken: TestDF214Written
+caught  the summary forgets removals: TestDF214Histories TestDF214Race TestDF214Crash
+caught  bounds of partitions leave out the first: TestDF214Histories
+caught  a manifest is silent about nulls: TestDF214Histories TestDF214Refused
+caught  the oldest sequence number is the newest: TestDF214Histories TestDF214Crash
+caught  a plan writes: TestDF214Histories
+caught  a table inside the dataset: TestDF214Refused
+caught  a series takes the table of another: TestDF214Refused

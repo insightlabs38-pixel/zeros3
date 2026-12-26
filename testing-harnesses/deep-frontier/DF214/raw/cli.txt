@@ -1,0 +1,17 @@
+ok   feed, 21 lines
+ok   cut fetches leave their work
+ok   the version, "fetched_bytes":23271932 of "bytes":23271932
+ok   the changes, applied
+ok   DuckDB, version 1
+ok   killed, then published on the stopped store
+ok   the same feed from the stopped store
+ok   the same files
+ok   DuckDB, version 2
+no   zeros3: dataset changes: -since names the version to start from: N, SERIES@N, or none
+no   zeros3: dataset changes: VersionExpired: dataset: version is gone: 01a2b3e6-c3d7-7c10-8588-eb2fc6bc39b2@9 was pruned or never made (there: 1-2); start again from a whole 
+no   zeros3: dataset fetch: new exists
+no   zeros3: dataset publish: InvalidArgument: the table would lie in the dataset, or the other way round
+no   zeros3: dataset publish: InvalidArgument: the types of partition columns are fixed when a table is made
+no   zeros3: dataset changes: InvalidArgument: 01a2b3e6-c3d7-7c10-8588-eb2fc6bc39b2@1: "day=0/0.parquet" lies in no directory zone=...
+no   zeros3: dataset changes: VersionExpired: dataset: version is gone: 01a2b3e6-c3d7-7c10-8588-eb2fc6bc39b2@1 was pruned or never made (there: 2); start again from a whole ve
+ok   verify

@@ -5,7 +5,7 @@ os.environ["PYICEBERG_DOWNCAST_NS_TIMESTAMP_TO_US_ON_WRITE"] = "true"
 from pyiceberg.catalog.sql import SqlCatalog
 from pyiceberg.table import StaticTable
 Z, W, SET = sys.argv[1:4]; ROUNDS = int(sys.argv[4]) if len(sys.argv) > 4 else 3; JARS = sys.argv[5:]
-CACHE = "/tmp/lab/cache"
+CACHE = os.environ.get("CACHE", "cache")
 def get(url):
     p = CACHE + "/" + hashlib.sha256(url.encode()).hexdigest()
     if not os.path.exists(p):

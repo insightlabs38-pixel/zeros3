@@ -1230,14 +1230,19 @@ func TestDF214Race(t *testing.T) {
 	}
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	won, lost := 0, 0
+	won, lost, made := 0, 0, map[int]string{}
 	for g := range 6 {
 		wg.Go(func() {
 			for v := 1 + g%3; v <= 12; v += 3 {
-				_, err := s.DatasetPublish(context.Background(), DatasetPublish{Version: 1, Series: series, Generation: uint64(v), To: "s3://tables/t"})
+				res, err := s.DatasetPublish(context.Background(), DatasetPublish{Version: 1, Series: series, Generation: uint64(v), To: "s3://tables/t"})
 				mu.Lock()
 				if err == nil {
-					won++
+					if won++; len(res.Snapshots) > 0 {
+						if made[res.Version] != "" {
+							t.Errorf("version %d was made twice, of %s and of %s", res.Version, made[res.Version], res.Capture)
+						}
+						made[res.Version] = res.Capture
+					}
 				} else if lost++; !errors.Is(err, errDatasetTable) && !errors.Is(err, errVolumeConflict) {
 					t.Error(err)
 				}
@@ -1284,7 +1289,10 @@ func TestDF214Crash(t *testing.T) {
 		}
 		q := DatasetPublish{Version: 1, Series: series, To: "s3://tables/t", Keep: 1}
 		var copies []string
+		var mu sync.Mutex // metadata files are stored side by side
 		testHook = func(p string) {
+			mu.Lock()
+			defer mu.Unlock()
 			if points[fmt.Sprint(v, p)]++; points[fmt.Sprint(v, p)] <= 2 {
 				copies = append(copies, df122Copy(t, dir))
 			}
