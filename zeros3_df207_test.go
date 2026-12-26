@@ -2,11 +2,14 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"maps"
 	"math/rand/v2"
+	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"slices"
@@ -933,4 +936,56 @@ func TestDF207BackRace(t *testing.T) {
 		t.Fatalf("%d done, %d refused, %d looks", done, refused, looks)
 	}
 	t.Logf("%d done, %d refused, %d looks", done, refused, looks)
+}
+
+// Below an owner's address going back works for that owner's captures, for as long as all of their members are the owner's.
+func TestDF207Owner(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	rng := rand.New(rand.NewPCG(207, 5))
+	cfg := df145Serve(t, s)
+	at := map[string]syncClientConfig{}
+	series := map[string]string{}
+	for _, o := range []string{"alpha", "beta"} {
+		_, roots := df184Owner(t, s, rng, o, []byte("same"))
+		x := cfg
+		x.Endpoint += zeros3OwnerPrefix + o
+		at[o] = x
+		var ms []CaptureMember
+		for _, k := range roots {
+			switch kind, id, _ := strings.Cut(k, ":"); kind {
+			case "bucket":
+				if !slices.ContainsFunc(ms, func(m CaptureMember) bool { return m.Kind == "snapshot" }) {
+					ms = append(ms, CaptureMember{Name: "docs", Kind: "snapshot", Bucket: id})
+				}
+			case "tree":
+				ms = append(ms, CaptureMember{Name: "t" + id[30:], Kind: "tree", ID: id})
+			}
+		}
+		req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: o, Members: ms}
+		mustOK(t, captureCall(x, http.MethodPost, url.Values{}, req, &CaptureResult{}))
+		series[o] = req.Series
+	}
+	back := func(o, whose string) error {
+		return captureCall(at[o], http.MethodPost, url.Values{}, CaptureRequest{Version: 1, Series: series[whose], Operation: newUUIDv7(), Revert: &CaptureRevert{Generation: 1}}, &CaptureReverted{})
+	}
+	diff := func(o, whose, with string) error {
+		return captureCall(at[o], http.MethodGet, url.Values{"series": {series[whose]}, "generation": {"1"}, "with": {with}}, nil, &CaptureDiff{})
+	}
+	bucket := must2(s.CaptureAt(series["alpha"], 1, false)).Members[0].Bucket
+	_, err := s.PutObject(bucket, "later", []byte("x"), "", nil)
+	mustOK(t, err)
+	mustOK(t, diff("alpha", "alpha", "now"))
+	mustOK(t, back("alpha", "alpha"))
+	if _, _, err := s.HeadObject(bucket, "later"); !errors.Is(err, errNoSuchKey) {
+		t.Fatal(err)
+	}
+	for what, err := range map[string]error{"going back": back("alpha", "beta"), "a comparison": diff("alpha", "beta", "now"), "one with the other's": diff("alpha", "alpha", series["beta"]+"@1")} {
+		if err == nil || !strings.Contains(err.Error(), "NoSuch") {
+			t.Fatalf("%s through another owner: %v", what, err)
+		}
+	}
+	df184Do(t, s, OwnerRequest{Op: "release", Owner: "alpha", Roots: []string{"bucket:" + bucket}})
+	if err := cmp.Or(back("alpha", "alpha"), errors.New("done")); !strings.Contains(err.Error(), "NoSuch") {
+		t.Fatalf("a bucket that is not the owner's any more: %v", err)
+	}
 }
