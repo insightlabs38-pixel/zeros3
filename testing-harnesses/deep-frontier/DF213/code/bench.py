@@ -48,7 +48,7 @@ def main():
                     srv = srvs["pin" if arm in ("pin", "again") else "new"]
                     if arm == "first":  # a store without facts
                         srv.stop()
-                        shutil.rmtree(work + "/new/facts", ignore_errors=True)
+                        [os.remove(f) for f in glob.glob(work + "/new/plan-cache/facts*")]
                         srvs["new"] = srv = Server(new, work + "/new", 9320)
                     a, c0, t0 = io(srv), srv.cpu(), time.time()
                     row = dict(table=t, query=label, arm=arm, round=i, engine=engine)
@@ -68,8 +68,7 @@ def main():
                     want = want or got
                     assert got == want, (t, label, arm, got, want)
                     print(json.dumps(row), flush=True)
-    f = work + "/new/facts"
-    print(json.dumps(dict(facts_bytes=sum(os.path.getsize(os.path.join(f, x)) for x in os.listdir(f)), peak_mb={k: round(s.peak()) for k, s in srvs.items()})))
+    print(json.dumps(dict(facts_bytes=sum(map(os.path.getsize, glob.glob(work + "/new/plan-cache/facts*"))), peak_mb={k: round(s.peak()) for k, s in srvs.items()})))
 
 
 if __name__ == "__main__":

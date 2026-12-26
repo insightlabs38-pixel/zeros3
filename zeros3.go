@@ -81419,7 +81419,7 @@ func backupSkip(rel string, dir bool) bool {
 	if rel == "LOCK" || rel == handoffName { // the record names this directory, not its copies (section 13g3)
 		return true
 	}
-	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == protLocalDir || rel == factsDir)
+	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == protLocalDir)
 }
 
 func backupStagingDir(rel string) bool { return rel[strings.LastIndexByte(rel, '/')+1:] == "tmp" }
@@ -83973,7 +83973,7 @@ var handoffKnown = []string{
 // handoffLeaves reports root entries a move leaves behind: each directory has
 // its own lock and record, and the rest is disposable.
 func handoffLeaves(rel string) bool {
-	return rel == "LOCK" || rel == handoffName || rel == "lost+found" || rel == remoteDiskCacheDir || rel == factsDir ||
+	return rel == "LOCK" || rel == handoffName || rel == "lost+found" || rel == remoteDiskCacheDir ||
 		strings.HasPrefix(rel, ".locator-") // staging files of an interrupted locator build
 }
 
@@ -156997,7 +156997,7 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 		if d.IsDir() {
 			// The store's startup and offline GC treat tmp files as
 			// uncommitted staging, never as optimizer input.
-			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir || rel == protLocalDir || rel == factsDir {
+			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir || rel == protLocalDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -157831,7 +157831,7 @@ func (c *rgPlanCache) scan() {
 			}
 			continue
 		}
-		if e.Name() == packFactsFile || e.Name() == optProgressFile || e.Name() == kinFile { // bounded and rewritten by maintenance (DF155, DF171, DF192)
+		if e.Name() == packFactsFile || e.Name() == optProgressFile || e.Name() == kinFile || e.Name() == factsFile || e.Name() == factsOldFile { // bounded and rewritten by maintenance (DF155, DF171, DF192, DF213)
 			continue
 		}
 		n := info.Size()
@@ -191400,7 +191400,7 @@ func protectStatus(root string) (st protStatus, err error) {
 		}
 		rel, _ := filepath.Rel(root, path)
 		if d.IsDir() {
-			if rel == protLocalDir || rel == "tmp" || rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == factsDir {
+			if rel == protLocalDir || rel == "tmp" || rel == remoteDiskCacheDir || rel == rgPlanCacheDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -191616,7 +191616,7 @@ func protMetaClass(rel string) (why string, ok bool) {
 		return "derived", true
 	case "LOCK", "segments.lock", handoffName, viewsDir:
 		return "local", true
-	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found", factsDir:
+	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found":
 		return "disposable", true
 	}
 	return "disposable", strings.HasPrefix(top, ".locator-")
@@ -222135,7 +222135,7 @@ func parseRowGroups(s string) (out []int, err error) {
 //     nulls and NaNs, up to selIntervals intervals that cover all values, a filter of the values for equality - are kept under the identity of the
 //     chunks that hold the column chunk. A file that shares them, as a rewrite with another column does, shares the facts. What the file's footer
 //     claims about its values is believed only if a request says so ("statistics").
-//   - Facts are derived: a store without its facts/ has lost nothing, and makes them again. They are bounded, and no root.
+//   - Facts are derived: a store without them has lost nothing, and makes them again. They are bounded, and no root.
 //   - Files are not written. A file of a selection is the ranges of its source and a new footer (pqProject), made when it is read.
 //     It has an ETag of its own and stays the same for the life of the view, also over a restart, or cannot be read any more.
 //   - Files that are not Parquet, are encrypted or cannot be understood are shown as they are.
@@ -222150,7 +222150,8 @@ func parseRowGroups(s string) (out []int, err error) {
 const (
 	zeros3ViewPlanPath = "/_zeros3/v1/view/plan"
 
-	factsDir     = "facts"
+	factsFile    = "facts" // in rgPlanCacheDir, as every build knows that for disposable; the older one has another name
+	factsOldFile = "facts.old"
 	factsVersion = "zeros3 facts 1"
 
 	selIntervals    = 16       // of a column chunk's facts
@@ -224104,7 +224105,7 @@ type (
 const factsHead = 4 + 16
 
 func (l *factsLog) path(s *Store, i int) string {
-	return filepath.Join(s.root, factsDir, []string{"new", "old"}[i])
+	return filepath.Join(s.root, rgPlanCacheDir, []string{factsFile, factsOldFile}[i])
 }
 
 // open reads what is there. Held: mu.
@@ -224193,7 +224194,7 @@ func (l *factsLog) add(s *Store, k factsKey, b []byte) {
 		*g = factsGen{at: map[factsKey][2]int64{}}
 	}
 	if g.f == nil {
-		os.Mkdir(filepath.Join(s.root, factsDir), 0o755)
+		os.Mkdir(filepath.Join(s.root, rgPlanCacheDir), 0o755)
 		f, err := os.OpenFile(l.path(s, 0), os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
 		if err != nil {
 			return
@@ -249269,7 +249270,7 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			} else {
 				lines[usageLineProtect] += n
 			}
-		case remoteDiskCacheDir, rgPlanCacheDir, factsDir:
+		case remoteDiskCacheDir, rgPlanCacheDir:
 			lines[usageLineCaches] += n
 		case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 			lines[usageLineIndexes] += n
@@ -265757,6 +265758,11 @@ func runView(args []string) {
 					q.Select[*of] = sel
 				} else if len(q.Members) == 0 {
 					return r, errors.New("view: say with -of which member of the capture or view to select from")
+				}
+				if d, err := discoverZeroS3(cfg); err != nil {
+					return r, err
+				} else if d.Views < viewSelectVersion {
+					return r, errors.New("view: the server is of a build without selections")
 				}
 			}
 			return r, viewCall(cfg, http.MethodPost, nil, q, &r)

@@ -41,6 +41,8 @@ deployment shape, and persistent-format versions. For usage, start with
   makes the application what it was in one, all parts at one moment and as new generations, `capture keep` retains one (DF207).
 - **Views:** `zeros3 view` (DF205) keeps one instant of buckets, volumes and trees readable for as long as somebody uses it, to any S3 client as the bucket `view-UUID` and in
   batches of ranges; it survives restarts and moves of the store.
+- **Selections:** `view open -columns -where` (DF213) shows the Parquet files of a member by columns and by the row groups that can match, to any S3 client, without writing them; it rests on facts decoded once per column chunk, not on footer
+  statistics. The reader applies the condition again. The file of such a view has version 2, which older builds leave alone.
 - **Disks that follow a volume:** `zeros3 volume checkout` (DF209) keeps a raw file at a generation, or a fork's, with work for what differs, proven by digests and
   recoverable at every point; `volume changes`, NBD's `qemu:dirty-bitmap:GENERATION` and RBD diff streams (`export-diff`, `import-diff`) give the same differences to other programs.
 - **Pools:** `zeros3 pool` (DF180) places snapshots, generations and captures on several running stores, verifies the copies, repairs them after a

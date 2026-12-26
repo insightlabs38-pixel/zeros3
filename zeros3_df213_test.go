@@ -839,7 +839,7 @@ func TestDF213FactsKept(t *testing.T) {
 	look("v1", "PULocationID = 74", 5, 0)
 	mustOK(t, s.Close())
 
-	log := filepath.Join(dir, factsDir, "new")
+	log := filepath.Join(dir, rgPlanCacheDir, factsFile)
 	whole, err := os.ReadFile(log)
 	mustOK(t, err)
 	rng := rand.New(rand.NewPCG(213, 3))
@@ -879,7 +879,7 @@ func TestDF213FactsKept(t *testing.T) {
 	}
 
 	// Without the directory, and with little room for it.
-	mustOK(t, os.RemoveAll(filepath.Join(dir, factsDir)))
+	mustOK(t, os.RemoveAll(filepath.Join(dir, rgPlanCacheDir)))
 	factsLogMax = 4 << 10
 	s = df163Open(t, dir)
 	df213Put(t, s, "lake", "all/", files)
@@ -889,8 +889,8 @@ func TestDF213FactsKept(t *testing.T) {
 			mustOK(t, s.ViewEnd(v.View, nil))
 		}
 		used := int64(0)
-		for _, n := range []string{"new", "old"} {
-			if fi, err := os.Stat(filepath.Join(dir, factsDir, n)); err == nil {
+		for _, n := range []string{factsFile, factsOldFile} {
+			if fi, err := os.Stat(filepath.Join(dir, rgPlanCacheDir, n)); err == nil {
 				used += fi.Size()
 			}
 		}
@@ -1021,7 +1021,7 @@ func TestDF213Life(t *testing.T) {
 	for i := range 2 {
 		mustOK(t, s.Close())
 		if i == 1 {
-			mustOK(t, os.RemoveAll(filepath.Join(dir, factsDir)))
+			mustOK(t, os.RemoveAll(filepath.Join(dir, rgPlanCacheDir)))
 		}
 		s = df163Open(t, dir)
 		c = df145Serve(t, s)

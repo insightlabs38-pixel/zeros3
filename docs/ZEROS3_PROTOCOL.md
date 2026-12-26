@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 2,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1438,7 +1438,7 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 
 ## Views
 
-`"views": 1` announces read sessions over several roots ([operations](./OPERATIONS.md#views-reading-one-state-while-everything-goes-on)).
+`"views": 2` announces read sessions over several roots, 1 those without `select` ([operations](./OPERATIONS.md#views-reading-one-state-while-everything-goes-on)).
 
 ```json
 {"version": 1, "view": "UUID", "ttl_seconds": 600, "members": [
@@ -1456,6 +1456,12 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
   head, JSON with `cut` and one of `results` per range, and the bytes of all ranges in order. A result has `size` and `etag` of the file and the `length` that follows, which is shorter where the file
   ends, or `error` `NoSuchKey`. An answer shorter than its `Content-Length` was cut off.
 - `GET /_zeros3/v1/view/extents?view=ID&path=P[&offset=N]` returns `size` and up to 4096 `extents`, `[offset, length]`, of a volume or sparse file; the rest reads as zeros. `next` is where to go on.
+- **Selections** (views 2). `"select": {"MEMBER": {"columns": ["a"], "where": "a > 5", "statistics": false}}` in the request has a member show its Parquet files by columns and row groups
+  ([operations](./OPERATIONS.md#selections-only-the-row-groups-that-matter) has the conditions). The member's record repeats it as `select`, and `selected` counts files, row groups, rows and bytes, before and after; `digest` is of the
+  names, sizes and ETags that are shown. The cut depends on `select`. With `from` or `capture` members are named as they are there; one that has a selection takes no other. The ETag of a file is of its content's description, `HEX-1`;
+  one whose columns and row groups are all kept is the source with its ETag.
+- `GET /_zeros3/v1/view/plan?view=ID&member=NAME[&after=PATH]` returns up to 1000 `files` in order of path, and `next`: `path`, `size` and `etag` of the source, `state` (`rows`; `empty`: its schema only; `omitted`; `unread`: Parquet that is
+  shown whole; `other`), `row_groups` of the source, `keep`, their numbers from 0, `rows`, `rows_kept`, `shown_size` and `shown_etag`. A reader that can take row groups by number needs nothing else from the view.
 - 404 `NoSuchView`: it ended or never was. 503 `TooManyHandles`: the store, or the owner, has too many. Below an owner's address a view takes that owner's roots only, and other owners' views do not exist.
 
 The server proves what it reads against its chunks. A client that wants its own proof has generations and commitments in the record and reads trees and volumes as `transfer` does; the view keeps them meanwhile.
