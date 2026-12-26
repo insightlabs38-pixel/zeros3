@@ -252933,7 +252933,8 @@ func (s *Store) stageLoad(id string) (*StageRecord, error) {
 	if !isStageID(id) {
 		return nil, fmt.Errorf("%w: %q", errNoSuchStage, id)
 	}
-	e, _, err := s.HeadObject(stagePrefix+id, stageRecordKey)
+	defer s.beginRead()()
+	e, sm, err := s.headServed(stagePrefix+id, stageRecordKey)
 	if errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket) {
 		return nil, fmt.Errorf("%w: %s", errNoSuchStage, id)
 	} else if err != nil {
@@ -252943,8 +252944,8 @@ func (s *Store) stageLoad(id string) (*StageRecord, error) {
 	if e.size > transactionMaxPut {
 		err = errors.New("its record is too large")
 	} else {
-		var b []byte
-		if _, b, err = s.GetObject(stagePrefix+id, stageRecordKey); err == nil {
+		b := make([]byte, e.size)
+		if _, err = (&SnapshotFile{s: s, sm: sm, Size: e.size}).ReadAt(b, 0); err == nil || err == io.EOF {
 			err = json.Unmarshal(b, r)
 		}
 	}
@@ -252969,18 +252970,54 @@ func (s *Store) stageSave(r *StageRecord, more func(p *transactionPlan) error, p
 
 // ---- the plan of a commit -------------------------------------------------------------
 
+// stageBase is a scope's base. Of a large one only the names asked for are read, by their paths in its catalog.
 type stageBase struct {
 	StageScope
+	s            *Store
 	bucket, list string
-	view         *SnapshotView
+	unpin        func()
+	cat          *snapCatalog                // nil: all is read
+	all          []snapshotEntryV1           // in order, once cat is nil
+	seen         map[string]*snapshotEntryV1 // of cat; nil: it has no such name
 }
 
-func (b *stageBase) find(key string) *snapshotEntryV1 {
-	l := b.view.d.Entries
-	if i, ok := slices.BinarySearchFunc(l, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) }); ok {
-		return &l[i]
+// load reads all of it.
+func (b *stageBase) load() error {
+	if b.cat == nil {
+		return nil
 	}
-	return nil
+	d, err := b.s.snapDescriptor(b.cat)
+	if err == nil {
+		b.all, b.cat, b.seen = d.Entries, nil, nil
+	}
+	return err
+}
+
+func (b *stageBase) find(key string) (*snapshotEntryV1, error) {
+	if b.cat == nil {
+		if i, ok := slices.BinarySearchFunc(b.all, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) }); ok {
+			return &b.all[i], nil
+		}
+		return nil, nil
+	}
+	if e, ok := b.seen[key]; ok {
+		return e, nil
+	}
+	v := ftView{s: b.s, kind: snapMap, tree: b.cat.tree}
+	val, ok, err := v.get(key)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
+	}
+	var e *snapshotEntryV1
+	if ok {
+		r, err := snapDecodeRow(val)
+		if err != nil {
+			return nil, err
+		}
+		e = new(r.entry(key))
+	}
+	b.seen[key] = e
+	return e, nil
 }
 
 // same reports whether cur is what the base has, nil for nothing.
@@ -252992,21 +253029,57 @@ func (b *stageBase) same(cur *objectEntry, was *snapshotEntryV1) bool {
 }
 
 func (s *Store) stageBases(r *StageRecord) (l []*stageBase, done func(), err error) {
-	done = func() {
+	done = sync.OnceFunc(func() {
 		for _, b := range l {
-			b.view.Close()
+			b.unpin()
 		}
-	}
+	})
 	for i := range r.Scopes {
-		b := &stageBase{StageScope: r.Scopes[i]}
+		b := &stageBase{StageScope: r.Scopes[i], s: s, unpin: s.snapPin(r.Scopes[i].Base), seen: map[string]*snapshotEntryV1{}}
 		b.bucket, b.list = b.split()
-		if b.view, err = s.SnapshotOpenView(b.Base); err != nil {
+		l = append(l, b)
+		if b.cat, err = s.snapCatalogAt(b.Base); b.cat == nil {
+			var d snapshotDescriptorV1
+			d, err = s.readSnapshot(b.Base)
+			b.all = d.Entries
+		} else if b.Whole {
+			err = b.load()
+		}
+		if err != nil {
 			done()
 			return nil, nil, fmt.Errorf("the base of %s: %w", b.Scope, err)
 		}
-		l = append(l, b)
 	}
 	return l, done, nil
+}
+
+// stagePrime reads what the bases have of the staged names, before a transaction asks under the store's commit lock.
+func (s *Store) stagePrime(r *StageRecord, bases []*stageBase) (err error) {
+	defer s.beginRead()()
+	names := make([][]string, len(bases))
+	if err := s.stageRows(r.ID, "", 0, func(x StageRow) {
+		b, k, _ := strings.Cut(x.Name, "/")
+		if i := r.scopeOf(b, k); i >= 0 && bases[i].cat != nil {
+			names[i] = append(names[i], k)
+		}
+	}); err != nil {
+		return err
+	}
+	for i, b := range bases {
+		if b.cat != nil && int64(len(names[i])) > b.cat.objects/16 {
+			err = b.load()
+		} else {
+			for _, k := range names[i] {
+				if _, err = b.find(k); err != nil {
+					break
+				}
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("the base of %s: %w", b.Scope, err)
+		}
+	}
+	return nil
 }
 
 // stagePlan is what a commit finds.
@@ -253075,8 +253148,18 @@ func (x *stagePlan) apply(p *transactionPlan, id string, bases []*stageBase) err
 		if err != nil {
 			return err
 		}
-		if !bases[i].Whole && !bases[i].same(k.cur, bases[i].find(r.key)) {
-			conflict(r.bucket, r.key)
+		if r.gone && k.set != nil { // written, and looked at above
+			p.remove(r.k)
+			continue
+		}
+		if !bases[i].Whole {
+			was, err := bases[i].find(r.key)
+			if err != nil {
+				return err
+			}
+			if !bases[i].same(k.cur, was) {
+				conflict(r.bucket, r.key)
+			}
 		}
 		if r.gone {
 			p.remove(k)
@@ -253100,7 +253183,10 @@ func (x *stagePlan) apply(p *transactionPlan, id string, bases []*stageBase) err
 			if k.cur == nil {
 				return nil
 			}
-			was := b.find(key)
+			was, err := b.find(key)
+			if err != nil {
+				return err
+			}
 			if seen += b2i(was != nil); !b.same(k.cur, was) {
 				conflict(b.bucket, key)
 			}
@@ -253108,9 +253194,9 @@ func (x *stagePlan) apply(p *transactionPlan, id string, bases []*stageBase) err
 		}); err != nil {
 			return err
 		}
-		if n := len(b.view.d.Entries) - seen; n > 0 {
-			for i := range b.view.d.Entries {
-				e := &b.view.d.Entries[i]
+		if len(b.all) > seen {
+			for i := range b.all {
+				e := &b.all[i]
 				if k := p.keys[nsKey(b.bucket, e.Key)]; k == nil || k.cur == nil {
 					conflict(b.bucket, e.Key)
 				}
@@ -253127,12 +253213,10 @@ func (x *stagePlan) apply(p *transactionPlan, id string, bases []*stageBase) err
 }
 
 // stageTry says what a commit of the objects would do now, and why it would be refused.
-func (s *Store) stageTry(r *StageRecord) (x stagePlan, res TransactionResult, err error) {
-	bases, done, err := s.stageBases(r)
-	if err != nil {
+func (s *Store) stageTry(r *StageRecord, bases []*stageBase) (x stagePlan, res TransactionResult, err error) {
+	if err := s.stagePrime(r, bases); err != nil {
 		return x, res, err
 	}
-	defer done()
 	res, err = s.Transact(context.Background(), TransactionRequest{DryRun: true,
 		Do:    []TransactionChange{{Put: "s3://" + stagePrefix + r.ID + "/" + stageRecordKey, Base64: []byte("{}")}},
 		extra: func(p *transactionPlan) error { return x.apply(p, r.ID, bases) }})
@@ -253388,7 +253472,10 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 		if err != nil {
 			return nil, err
 		}
-		e := b.find(key)
+		e, err := b.find(key)
+		if err != nil {
+			return nil, err
+		}
 		if e == nil {
 			return nil, stageErr("the base has no %s", x)
 		}
@@ -253401,21 +253488,31 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 		if err != nil {
 			return nil, err
 		}
-		gone[b.bucket+"/"+key] = b.find(key) != nil
+		e, err := b.find(key)
+		if err != nil {
+			return nil, err
+		}
+		gone[b.bucket+"/"+key] = e != nil
 	}
-	below := func(b *stageBase, prefix string, fn func(e *snapshotEntryV1)) {
-		l := b.view.d.Entries
+	below := func(b *stageBase, prefix string, fn func(e *snapshotEntryV1)) error {
+		if err := b.load(); err != nil {
+			return err
+		}
+		l := b.all
 		i, _ := slices.BinarySearchFunc(l, prefix, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
 		for ; i < len(l) && strings.HasPrefix(l[i].Key, prefix); i++ {
 			fn(&l[i])
 		}
+		return nil
 	}
 	for _, x := range q.DeletePrefixes {
 		b, prefix, err := at(x, true)
 		if err != nil {
 			return nil, err
 		}
-		below(b, prefix, func(e *snapshotEntryV1) { gone[b.bucket+"/"+e.Key] = true })
+		if err := below(b, prefix, func(e *snapshotEntryV1) { gone[b.bucket+"/"+e.Key] = true }); err != nil {
+			return nil, err
+		}
 		prefixes = append(prefixes, b.bucket+"/"+prefix)
 	}
 	if q.From != "" {
@@ -253453,6 +253550,11 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 			from += "/"
 		}
 		names, found := map[string]bool{}, false
+		if q.Mirror {
+			if err := b.load(); err != nil {
+				return nil, err
+			}
+		}
 		for i := range v.d.Entries {
 			e := &v.d.Entries[i]
 			rest, ok := strings.CutPrefix(e.Key, from)
@@ -253461,7 +253563,9 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 			}
 			name := to + rest
 			if found, names[name] = true, true; q.Mirror {
-				if was := b.find(name); was != nil && was.ManifestUUID == e.ManifestUUID && was.ManifestSHA256 == e.ManifestSHA256 {
+				if was, err := b.find(name); err != nil {
+					return nil, err
+				} else if was != nil && was.ManifestUUID == e.ManifestUUID && was.ManifestSHA256 == e.ManifestSHA256 {
 					continue
 				}
 			}
@@ -253473,11 +253577,13 @@ func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) 
 			return nil, stageErr("snapshot %s has nothing below %q", q.From, from)
 		}
 		if q.Mirror {
-			below(b, to, func(e *snapshotEntryV1) {
+			if err := below(b, to, func(e *snapshotEntryV1) {
 				if !names[e.Key] {
 					gone[b.bucket+"/"+e.Key] = true
 				}
-			})
+			}); err != nil {
+				return nil, err
+			}
 			prefixes = append(prefixes, b.bucket+"/"+to)
 			q.Whole = b.Scope
 		}
@@ -253703,7 +253809,12 @@ func (s *Store) stageCheck(ctx context.Context, r *StageRecord) (*StageReport, e
 	if err := s.stagePrune(r.ID); err != nil {
 		return nil, err
 	}
-	x, plan, err := s.stageTry(r)
+	bases, done, err := s.stageBases(r)
+	if err != nil {
+		return nil, err
+	}
+	x, plan, err := s.stageTry(r, bases)
+	done()
 	res, serr := s.stageShow(r)
 	if serr != nil {
 		return nil, serr
@@ -253790,7 +253901,7 @@ func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error
 		if try > 0 {
 			s.stageShut(r.ID, true) // writers are sent away, so that this try is the last
 		}
-		x, plan, err := s.stageTry(r)
+		x, plan, err := s.stageTry(r, bases)
 		if err != nil {
 			return nil, err
 		}
@@ -254063,7 +254174,7 @@ func (s *Store) stageSweep(ctx context.Context, now time.Time) (next time.Time) 
 				}
 			}
 			if err != nil {
-				log.Printf("zeros3: stage %s: %v", id, err)
+				log.Printf("zeros3: stage %s: %v", id, strings.TrimPrefix(err.Error(), "stage "+id+": "))
 				soon(now.Add(lifecycleRetry))
 			}
 		}()

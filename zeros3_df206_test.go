@@ -264,6 +264,9 @@ func TestDF206Model(t *testing.T) {
 }
 
 func df206Random(t *testing.T, seed uint64) {
+	if seed%2 == 0 { // the bases are catalogs, read by the names asked for
+		df191Set(t, &snapCatMin, 1)
+	}
 	rng := rand.New(rand.NewPCG(206, seed))
 	l := newDF206Lab(t, "b", "c")
 	live, version, clock := map[string]string{}, map[string]int{}, 0
