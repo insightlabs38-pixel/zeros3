@@ -1,0 +1,83 @@
+=== RUN   TestBacklogNativeMerkleLastSHA1811
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag1/256
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=true expand=false trial=0 ns=825387 alloc=613200
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=false expand=false trial=0 ns=1084899 alloc=559320
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=false expand=false trial=1 ns=721009 alloc=559320
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=true expand=false trial=1 ns=778856 alloc=613200
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=true expand=true trial=0 ns=743743 alloc=419032
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=false expand=true trial=0 ns=800620 alloc=365152
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=false expand=true trial=1 ns=750003 alloc=365152
+    regression_test.go:150: tag=1 leaves=256 nodes=277 stock=true expand=true trial=1 ns=578594 alloc=419032
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag1/8192
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=true expand=false trial=0 ns=32763666 alloc=17772528
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=false expand=false trial=0 ns=26874551 alloc=15939752
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=false expand=false trial=1 ns=39206848 alloc=15939752
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=true expand=false trial=1 ns=36266347 alloc=17772528
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=true expand=true trial=0 ns=35566299 alloc=11753248
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=false expand=true trial=0 ns=27380015 alloc=9920472
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=false expand=true trial=1 ns=38670028 alloc=9920472
+    regression_test.go:150: tag=1 leaves=8192 nodes=8780 stock=true expand=true trial=1 ns=52302163 alloc=11753248
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag2/256
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=true expand=false trial=0 ns=2014763 alloc=613200
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=false expand=false trial=0 ns=2864447 alloc=559320
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=false expand=false trial=1 ns=1914632 alloc=559320
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=true expand=false trial=1 ns=710773 alloc=613200
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=true expand=true trial=0 ns=734309 alloc=419032
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=false expand=true trial=0 ns=830093 alloc=365152
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=false expand=true trial=1 ns=675540 alloc=365152
+    regression_test.go:150: tag=2 leaves=256 nodes=277 stock=true expand=true trial=1 ns=1542560 alloc=419032
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag2/8192
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=true expand=false trial=0 ns=30111430 alloc=17771936
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=false expand=false trial=0 ns=27501929 alloc=15939160
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=false expand=false trial=1 ns=34781904 alloc=15939160
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=true expand=false trial=1 ns=37689281 alloc=17771936
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=true expand=true trial=0 ns=30890403 alloc=11752656
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=false expand=true trial=0 ns=29140428 alloc=9919880
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=false expand=true trial=1 ns=20468906 alloc=9919880
+    regression_test.go:150: tag=2 leaves=8192 nodes=8780 stock=true expand=true trial=1 ns=34358831 alloc=11752656
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag3/256
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=true expand=false trial=0 ns=874911 alloc=332952
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=false expand=false trial=0 ns=426174 alloc=279072
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=false expand=false trial=1 ns=589831 alloc=279072
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=true expand=false trial=1 ns=726447 alloc=332952
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=true expand=true trial=0 ns=683072 alloc=272136
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=false expand=true trial=0 ns=558374 alloc=218256
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=false expand=true trial=1 ns=396649 alloc=218256
+    regression_test.go:150: tag=3 leaves=256 nodes=277 stock=true expand=true trial=1 ns=428797 alloc=272136
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag3/8192
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=true expand=false trial=0 ns=23971257 alloc=10813648
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=false expand=false trial=0 ns=19327547 alloc=8980872
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=false expand=false trial=1 ns=19096464 alloc=8980872
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=true expand=false trial=1 ns=17810190 alloc=10813648
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=true expand=true trial=0 ns=17044534 alloc=8980416
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=false expand=true trial=0 ns=14524327 alloc=7147640
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=false expand=true trial=1 ns=14848006 alloc=7147640
+    regression_test.go:150: tag=3 leaves=8192 nodes=8780 stock=true expand=true trial=1 ns=16879475 alloc=8980416
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag4/256
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=true expand=false trial=0 ns=650302 alloc=593424
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=false expand=false trial=0 ns=706156 alloc=539544
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=false expand=false trial=1 ns=438112 alloc=539544
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=true expand=false trial=1 ns=450831 alloc=593424
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=true expand=true trial=0 ns=535028 alloc=394632
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=false expand=true trial=0 ns=674629 alloc=340752
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=false expand=true trial=1 ns=468297 alloc=340752
+    regression_test.go:150: tag=4 leaves=256 nodes=277 stock=true expand=true trial=1 ns=467065 alloc=394632
+=== RUN   TestBacklogNativeMerkleLastSHA1811/tag4/8192
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=true expand=false trial=0 ns=29351562 alloc=17007496
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=false expand=false trial=0 ns=32034093 alloc=15174720
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=false expand=false trial=1 ns=29648325 alloc=15174720
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=true expand=false trial=1 ns=31276638 alloc=17007496
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=true expand=true trial=0 ns=27523309 alloc=10989080
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=false expand=true trial=0 ns=24668729 alloc=9156304
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=false expand=true trial=1 ns=20873077 alloc=9156304
+    regression_test.go:150: tag=4 leaves=8192 nodes=8780 stock=true expand=true trial=1 ns=22040269 alloc=10989080
+--- PASS: TestBacklogNativeMerkleLastSHA1811 (11.03s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag1/256 (0.04s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag1/8192 (2.78s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag2/256 (0.08s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag2/8192 (2.85s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag3/256 (0.03s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag3/8192 (2.25s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag4/256 (0.03s)
+    --- PASS: TestBacklogNativeMerkleLastSHA1811/tag4/8192 (2.95s)
+PASS
