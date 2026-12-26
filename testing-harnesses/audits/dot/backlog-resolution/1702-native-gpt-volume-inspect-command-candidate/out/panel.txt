@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeGPTInspection1702
+    regression_test.go:309: inspect1697 sector=512 logical=25165824 extent_data=303104 inspected_bytes=50688 partitions=2 native_root=52a6e13da66279eda9829e067310b7ccccd04209e755739200d2195d96f5b4fb
+    regression_test.go:328: inspect1702 sector=512 logical=25165824 reference_read=50688 native_read=34304 exact_commitment=52a6e13da66279eda9829e067310b7ccccd04209e755739200d2195d96f5b4fb
+    regression_test.go:309: inspect1697 sector=4096 logical=25165824 extent_data=307200 inspected_bytes=61440 partitions=2 native_root=6d272842019b6ac124893c04eedb8e5f208fdcb89bb2ae02f4fee016b82539f4
+    regression_test.go:328: inspect1702 sector=4096 logical=25165824 reference_read=61440 native_read=45056 exact_commitment=6d272842019b6ac124893c04eedb8e5f208fdcb89bb2ae02f4fee016b82539f4
+    regression_test.go:309: inspect1697 sector=512 logical=3298534883328 extent_data=303104 inspected_bytes=50688 partitions=2 native_root=a61137693776f702ddff61c1cd3f882c0ab908f2d2465efd0f52a61feee149fc
+    regression_test.go:328: inspect1702 sector=512 logical=3298534883328 reference_read=50688 native_read=34304 exact_commitment=a61137693776f702ddff61c1cd3f882c0ab908f2d2465efd0f52a61feee149fc
+--- PASS: TestBacklogNativeGPTInspection1702 (0.08s)
+=== RUN   TestBacklogNativeGPTInspectCLI1702
+--- PASS: TestBacklogNativeGPTInspectCLI1702 (0.00s)
+PASS

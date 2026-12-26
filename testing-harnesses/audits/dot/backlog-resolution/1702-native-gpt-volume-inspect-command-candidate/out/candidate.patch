@@ -1,0 +1,259 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85,6 +85,7 @@
+ 	"text/tabwriter"
+ 	"time"
+ 	"unicode"
++	"unicode/utf16"
+ 	"unicode/utf8"
+ 	"uuid"
+ )
+@@ -157358,7 +157359,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "5d383c6adb8d289334c5f4cb22242bc99ac74c3c81d3ef894a035addcc1fc7ed"
+ 
+ // END rgProducerSource
+ 
+@@ -224405,8 +224406,228 @@
+ 	return out, nil
+ }
+ 
++type imageGPTInspectPartition struct {
++	Index      int    `json:"index"`
++	Start      int64  `json:"start"`
++	Length     int64  `json:"length"`
++	Type       string `json:"type_guid"`
++	GUID       string `json:"partition_guid"`
++	Name       string `json:"name"`
++	Attributes string `json:"attributes_hex"`
++}
++type imageGPTInspection struct {
++	Volume     string                     `json:"volume,omitempty"`
++	Generation uint64                     `json:"generation,omitempty"`
++	Commitment string                     `json:"commitment,omitempty"`
++	Size       int64                      `json:"size"`
++	Sector     int64                      `json:"sector_bytes"`
++	First      int64                      `json:"first_usable_byte"`
++	Last       int64                      `json:"usable_end_byte"`
++	Disk       string                     `json:"disk_guid"`
++	Count      uint32                     `json:"entry_count"`
++	EntryBytes uint32                     `json:"entry_bytes"`
++	Entries    []imageGPTInspectPartition `json:"partitions"`
++}
++
++func imageGPTInspectGUID(in []byte) string {
++	var b [16]byte
++	copy(b[:], in)
++	b[0], b[3] = b[3], b[0]
++	b[1], b[2] = b[2], b[1]
++	b[4], b[5] = b[5], b[4]
++	b[6], b[7] = b[7], b[6]
++	x := hex.EncodeToString(b[:])
++	return x[:8] + "-" + x[8:12] + "-" + x[12:16] + "-" + x[16:20] + "-" + x[20:]
++}
++
++func imageGPTInspectReader(r io.ReaderAt, size, sector, budget int64) (imageGPTInspection, error) {
++	var out imageGPTInspection
++	bad := func(msg string) (imageGPTInspection, error) { return imageGPTInspection{}, fmt.Errorf("GPT: %s", msg) }
++	if (sector != 512 && sector != 4096) || size < sector*4 || size%sector != 0 {
++		return bad("geometry")
++	}
++	last := uint64(size/sector - 1)
++	read := func(off int64, p []byte) error {
++		n, e := r.ReadAt(p, off)
++		if n != len(p) {
++			return io.ErrUnexpectedEOF
++		}
++		return e
++	}
++	mbr := make([]byte, sector)
++	if e := read(0, mbr); e != nil {
++		return out, e
++	}
++	if mbr[510] != 0x55 || mbr[511] != 0xaa || mbr[450] != 0xee || binary.LittleEndian.Uint32(mbr[454:]) != 1 || uint64(binary.LittleEndian.Uint32(mbr[458:])) != min(last, uint64(0xffffffff)) || !imageGPTInspectZero(mbr[462:510]) {
++		return bad("protective MBR")
++	}
++	type header struct {
++		self, other, first, last, table uint64
++		count, entry, crc               uint32
++		disk                            string
++	}
++	readHeader := func(at uint64) (h header, e error) {
++		p := make([]byte, sector)
++		if e = read(int64(at)*sector, p); e != nil {
++			return
++		}
++		if string(p[:8]) != "EFI PART" || binary.LittleEndian.Uint32(p[8:]) != 0x10000 {
++			return h, fmt.Errorf("GPT header signature/revision")
++		}
++		n := binary.LittleEndian.Uint32(p[12:])
++		if n < 92 || int64(n) > sector || binary.LittleEndian.Uint32(p[20:]) != 0 {
++			return h, fmt.Errorf("GPT header size")
++		}
++		want := binary.LittleEndian.Uint32(p[16:])
++		clear(p[16:20])
++		if crc32.ChecksumIEEE(p[:n]) != want {
++			return h, fmt.Errorf("GPT header CRC")
++		}
++		h = header{self: binary.LittleEndian.Uint64(p[24:]), other: binary.LittleEndian.Uint64(p[32:]), first: binary.LittleEndian.Uint64(p[40:]), last: binary.LittleEndian.Uint64(p[48:]), disk: imageGPTInspectGUID(p[56:72]), table: binary.LittleEndian.Uint64(p[72:]), count: binary.LittleEndian.Uint32(p[80:]), entry: binary.LittleEndian.Uint32(p[84:]), crc: binary.LittleEndian.Uint32(p[88:])}
++		return
++	}
++	a, e := readHeader(1)
++	if e != nil {
++		return out, e
++	}
++	b, e := readHeader(last)
++	if e != nil {
++		return out, e
++	}
++	if a.self != 1 || a.other != last || b.self != last || b.other != 1 || a.first != b.first || a.last != b.last || a.disk != b.disk || a.count != b.count || a.entry != b.entry || a.crc != b.crc || a.first > a.last || a.last >= last || a.first < 2 || a.disk == "00000000-0000-0000-0000-000000000000" {
++		return bad("reciprocal headers")
++	}
++	if a.count == 0 || a.entry < 128 || a.entry&(a.entry-1) != 0 {
++		return bad("entry geometry")
++	}
++	tableBytes := uint64(a.count) * uint64(a.entry)
++	if tableBytes > uint64(size) || budget <= 0 || tableBytes > uint64(budget) {
++		return bad("inspection table budget")
++	}
++	sectors := (tableBytes + uint64(sector) - 1) / uint64(sector)
++	if a.table < 2 || a.table > a.first || sectors > a.first-a.table || b.table <= b.last || b.table >= last || sectors > last-b.table {
++		return bad("entry array placement")
++	}
++	prove := func(h header) ([32]byte, error) {
++		crc := crc32.NewIEEE()
++		hash := sha256.New()
++		n, e := io.Copy(io.MultiWriter(crc, hash), io.NewSectionReader(r, int64(h.table)*sector, int64(tableBytes)))
++		var s [32]byte
++		copy(s[:], hash.Sum(nil))
++		if e != nil || n != int64(tableBytes) || crc.Sum32() != h.crc {
++			return s, fmt.Errorf("GPT entry array CRC")
++		}
++		return s, nil
++	}
++	// The primary entry array is parsed and hashed in one bounded stream.
++	// Both complete arrays are then compared by SHA-256 as well as their CRC.
++	primaryCRC, primarySHA := crc32.NewIEEE(), sha256.New()
++	primary := bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(r, int64(a.table)*sector, int64(tableBytes)), io.MultiWriter(primaryCRC, primarySHA)), 64<<10)
++	out = imageGPTInspection{Size: size, Sector: sector, First: int64(a.first) * sector, Last: int64(a.last+1) * sector, Disk: a.disk, Count: a.count, EntryBytes: a.entry, Entries: []imageGPTInspectPartition{}}
++	seen := map[string]bool{a.disk: true}
++	entry := make([]byte, 128)
++	for i := uint32(0); i < a.count; i++ {
++		if _, e = io.ReadFull(primary, entry); e != nil {
++			return out, e
++		}
++		if extra := int64(a.entry) - 128; extra > 0 {
++			if _, e = io.CopyN(io.Discard, primary, extra); e != nil {
++				return out, e
++			}
++		}
++		if imageGPTInspectZero(entry[:16]) {
++			continue
++		}
++		typ, id := imageGPTInspectGUID(entry[:16]), imageGPTInspectGUID(entry[16:32])
++		start, end := binary.LittleEndian.Uint64(entry[32:]), binary.LittleEndian.Uint64(entry[40:])
++		if seen[id] || imageGPTInspectZero(entry[16:32]) || start < a.first || end > a.last || end < start {
++			return bad("entry extent or GUID")
++		}
++		seen[id] = true
++		var u []uint16
++		for j := 56; j < 128; j += 2 {
++			n := binary.LittleEndian.Uint16(entry[j:])
++			if n == 0 {
++				break
++			}
++			u = append(u, n)
++		}
++		decoded := utf16.Decode(u)
++		if !slices.Equal(utf16.Encode(decoded), u) {
++			return bad("invalid partition name")
++		}
++		out.Entries = append(out.Entries, imageGPTInspectPartition{Index: int(i) + 1, Start: int64(start) * sector, Length: int64(end-start+1) * sector, Type: typ, GUID: id, Name: string(decoded), Attributes: fmt.Sprintf("0x%016x", binary.LittleEndian.Uint64(entry[48:]))})
++	}
++	if primaryCRC.Sum32() != a.crc {
++		return bad("primary entry array CRC")
++	}
++	bh, e := prove(b)
++	if e != nil {
++		return out, e
++	}
++	if !bytes.Equal(primarySHA.Sum(nil), bh[:]) {
++		return bad("entry copies differ")
++	}
++	sorted := append([]imageGPTInspectPartition(nil), out.Entries...)
++	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Start < sorted[j].Start })
++	for i := 1; i < len(sorted); i++ {
++		if sorted[i].Start < sorted[i-1].Start+sorted[i-1].Length {
++			return bad("overlapping partitions")
++		}
++	}
++	return out, nil
++}
++func imageGPTInspectZero(b []byte) bool {
++	for _, x := range b {
++		if x != 0 {
++			return false
++		}
++	}
++	return true
++}
++
++// ImageGPTInspect proves both GPT tables of one immutable volume generation.
++// It reports logical byte ranges, not a filesystem or full-image digest.
++func (s *Store) ImageGPTInspect(vol string, gen uint64, sector, budget int64) (imageGPTInspection, error) {
++	r, err := s.VolumeOpenReader(vol, gen)
++	if err != nil {
++		return imageGPTInspection{}, err
++	}
++	defer r.Close()
++	root := r.Root()
++	out, err := imageGPTInspectReader(r, root.Size, sector, budget)
++	if err != nil {
++		return imageGPTInspection{}, err
++	}
++	out.Volume, out.Generation, out.Commitment = root.Volume, root.Gen, fmt.Sprintf("%x", root.Commitment())
++	return out, nil
++}
++func runImageGPTInspect(args []string) {
++	f := flag.NewFlagSet("image gpt-inspect", flag.ExitOnError)
++	dir := f.String("store", "./zeros3-data", "offline store directory")
++	gen := f.Uint64("gen", 0, "volume generation (0: head)")
++	sector := f.Int64("sector-bytes", 0, "logical sector size, 512 or 4096")
++	budget := f.Int64("table-budget", 64<<20, "maximum bytes in each verified GPT entry array")
++	f.Parse(args)
++	if f.NArg() != 1 || (*sector != 512 && *sector != 4096) || *budget <= 0 {
++		log.Fatal("image gpt-inspect -store DIR -gen N -sector-bytes 512|4096 [-table-budget BYTES] VOLUME")
++	}
++	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil {
++		volFail(err)
++	}
++	lock, err := acquireStoreLock(*dir, false)
++	volFail(err)
++	defer lock.release()
++	s, err := OpenStoreShared(*dir)
++	volFail(err)
++	out, err := s.ImageGPTInspect(f.Arg(0), *gen, *sector, *budget)
++	volFail(errors.Join(err, s.Close()))
++	volPrint(out)
++}
++
+ const imgUsage = `usage: zeros3 image COMMAND [flags] ARGS
+ Disk images (qcow2, raw) as generations of a volume, on an offline store (-store DIR) or its server (-endpoint URL).
++  gpt-inspect -gen N -sector-bytes 512|4096 VOLUME     verify both GPT tables of a native volume (offline)
+   states [-chain] FILE                                what a capture would take: snapshots by time, then the active state
+   capture [-volume ID] [-chain] [-original] [-verify] [-format raw|qcow2]
+           [-consistency [SNAPSHOT=]LEVEL]... [-declared-by WHO] FILE
+@@ -224426,6 +224647,10 @@
+ 		usage()
+ 	}
+ 	cmd := args[0]
++	if cmd == "gpt-inspect" {
++		runImageGPTInspect(args[1:])
++		return
++	}
+ 	f := flag.NewFlagSet("image "+cmd, flag.ExitOnError)
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), imgUsage) }
+ 	dir := f.String("store", "./zeros3-data", "path to an offline store")

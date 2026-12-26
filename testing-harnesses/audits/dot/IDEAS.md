@@ -5748,3 +5748,5 @@ Exact DF179 owner source 5f21f0edb063fc5b709ddac337f527a8a7f55560; blob 63c6aa21
 
 - 1703 exact DF207 native volume view compressed proof envelope reference (actual source and ELF) queued26302; compare raw proof and payload-bearing DEFLATE BestSpeed/default bytes, bounded expanded length, trust exact commitment and recompute output, no endpoint.
 - 1704 exact DF207 independent composer successor #346, rebase just GPT feature with explicit same-size volume+mandatory expect update and GUID/64-bit attrs preservation, prior actual geometry+versioned source/raw/QCOW2 tests; queue22323. No cumulative.
+
+- **1702 ACCEPTED independent #350** exact DF207 native offline GPT inspection command with shared read-only lock, exact resolved generation/commitment, reciprocal header CRC and complete both arrays CRC+SHA, exact original index/range/name/GUID/attributes. Actual external24MiB512/4K and sparse3TiB512, metadata logical34.3/45.1/34.3KB, actual sfdisk JSON/data/native API+CLI, budget/CRC controls. Finalc1df9817b9ca100903626c602f67498c1685e4ec normal/race/producer/replay PASS. No network/new format/boot/full-image claim.
