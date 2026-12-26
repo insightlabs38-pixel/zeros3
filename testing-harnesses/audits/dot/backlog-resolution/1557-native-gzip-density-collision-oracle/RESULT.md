@@ -1,0 +1,9 @@
+# Authentic and same-compressor collision controls disambiguate cheap density
+198/198 exact native relative compiled complete original compressed output and SHA across genuine13 all78 earlier-pairs and new controlled16 all120 earlier-pairs, exact native source/deep. Genuine original distribution gzip; controlled two distinct native-source regions across five versions and disjoint real ELF text regions, gzip6 for all. No family metadata used for candidate choices, no native source change. Incremental component pack-price estimates, not physical storage.
+
+| Cohort | Raw price | Native temporal/raw budget2 | Density-only budget2 | Logical+density budget2 | Token-only budget2 | All-prior oracle |
+|---|---:|---:|---:|---:|---:|---:|
+| Genuine13 | 623991 | 587635 | 558828 | 509784 | 512936 | 508292 |
+| Controlled collision16 | 1353452 | 1239653 | 1051043 | 1007200 | 1007386 | 1002793 |
+
+Genuine budget2 each23 calls, controlled each29. Logical-density genuine price8.78% below density-only and only0.29% above all-prior oracle; collision4.17% below density-only,0.44% above all-prior. Against native budget2 logical-density -13.25% and -18.75%. Signature+density equals density-only here. Larger density budgets approach oracle, but genuine budget4 density42 calls/508372B versus logical32 calls/508962B; at budget6 genuine density57 calls/508292B (oracle), logical35 calls/508922B; collision density75 calls exact oracle, logical51 calls1002912. Token parse costs ~25ms genuine /68ms controlled beyond logical ~28/57ms. Expensive normalized decode has a real candidate-budget advantage when near density collisions exist; 1556 narrow analytical density-alone near-oracle not universal. Actual native graph comparison1558 with these exact cohorts still required before choosing complexity versus simpler cheap ranking.

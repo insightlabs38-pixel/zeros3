@@ -1,0 +1,5 @@
+# Actual GC-retained ephemeral index memory on exact1555 candidate
+Candidate preimage file identifies exact producer-updated final source, no new source patch. Labeled synthetic16,000 attempted inserts per control, actual 8 MiB accounted budget, 1,598 admitted in both (8,386,304 accounted), excess refused. After GC retained heap delta:
+- Mostly unique 102,272 keys:6,147,408B live, within8MiB charge; total build alloc11,470,992B (includes transient attempted inputs), build23.65ms; 128 no-match queries .096ms and zero allocations.
+- High overlap60/64 shared, 6452 unique keys:952,072B live, build total2,130,528B,4.59ms. 128 worst repeated common-key queries210.27ms and29,765,872B total allocation (~1.64ms/233KB per query). This exposes cost for repeated highly shared features, despite low retained memory; actual native large-cohort throughput not claimed.
+Both exact measured heap controls below charged cap and no engine/default change. Keep bound and consider reuse of query scratch if actual workload warrants, not weakening candidate score coverage.
