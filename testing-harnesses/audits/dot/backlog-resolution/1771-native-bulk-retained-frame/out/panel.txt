@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeBulkRetainedFrame1771
+    regression_test.go:125: bulk1771 mode=parse trial=0 owned=true records=205 bytes=3546344 ns=3712987 alloc=45864
+    regression_test.go:140: bulk1771 mode=signed trial=0 owned=true records=205 bytes=3546344 ns=11834014 alloc=4267552
+    regression_test.go:125: bulk1771 mode=parse trial=0 owned=false records=205 bytes=3546344 ns=6796754 alloc=308008
+    regression_test.go:140: bulk1771 mode=signed trial=0 owned=false records=205 bytes=3546344 ns=8893975 alloc=4530128
+    regression_test.go:125: bulk1771 mode=parse trial=1 owned=false records=205 bytes=3546344 ns=5927761 alloc=308008
+    regression_test.go:140: bulk1771 mode=signed trial=1 owned=false records=205 bytes=3546344 ns=8833728 alloc=4530632
+    regression_test.go:125: bulk1771 mode=parse trial=1 owned=true records=205 bytes=3546344 ns=4091088 alloc=45864
+    regression_test.go:140: bulk1771 mode=signed trial=1 owned=true records=205 bytes=3546344 ns=12927982 alloc=4267664
+    regression_test.go:125: bulk1771 mode=parse trial=2 owned=true records=205 bytes=3546344 ns=3177068 alloc=45864
+    regression_test.go:140: bulk1771 mode=signed trial=2 owned=true records=205 bytes=3546344 ns=11760159 alloc=4267960
+    regression_test.go:125: bulk1771 mode=parse trial=2 owned=false records=205 bytes=3546344 ns=5108794 alloc=308008
+    regression_test.go:140: bulk1771 mode=signed trial=2 owned=false records=205 bytes=3546344 ns=8597111 alloc=4530128
+--- PASS: TestBacklogNativeBulkRetainedFrame1771 (0.33s)
+PASS

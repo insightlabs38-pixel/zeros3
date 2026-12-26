@@ -1,0 +1,223 @@
+package main
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"testing"
+)
+
+func TestBacklogNativeCaptureMappedApply1775(t *testing.T) {
+	ok := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	if os.Getenv("ZS_MAPPED_APPLY_CHILD_1775") == "1" {
+		testHook = func(p string) {
+			if p == hookRootTxnDecided {
+				os.Exit(73)
+			}
+		}
+		s, e := OpenStore(os.Getenv("ZS_MAPPED_APPLY_STORE_1775"))
+		ok(e)
+		var q TransactionRequest
+		ok(json.Unmarshal([]byte(os.Getenv("ZS_MAPPED_APPLY_REQ_1775")), &q))
+		_, e = s.Transact(t.Context(), q)
+		ok(e)
+		t.Fatal("missing decision cut")
+	}
+	src, e := OpenStore(t.TempDir())
+	ok(e)
+	defer src.Close()
+	root := t.TempDir()
+	dst, e := OpenStore(root)
+	ok(e)
+	defer func() { dst.Close() }()
+	src.writeSnapCatalogs = true
+	dst.writeSnapCatalogs = true
+	ok(src.CreateBucket("fixture"))
+	ok(dst.CreateBucket("fixture"))
+	data, e := os.ReadFile("/tmp/zs-base207/zeros3.go")
+	ok(e)
+	for i := range 1024 {
+		off := (i % 256) * 4096
+		_, e = src.PutObject("fixture", fmt.Sprintf("key/%05d", i), data[off:off+4096], "", nil)
+		ok(e)
+	}
+	v, e := src.VolumeCreate(4<<20, VolumeGeometry{Block: 4096, Fanout: 64})
+	ok(e)
+	tr, e := src.FileTreeCreate()
+	ok(e)
+	change := func(text string) {
+		w, e := src.VolumeOpenWriter(v.Volume, v.Gen)
+		ok(e)
+		_, e = w.WriteAt([]byte(text), 0)
+		ok(e)
+		v, e = w.Commit()
+		ok(e)
+		ok(w.Close())
+		tw, e := src.FileTreeOpen(tr.Tree, tr.Gen)
+		ok(e)
+		ok(tw.Apply(&FileTreeOp{Op: "put", Path: "state", Text: &text}))
+		tr, e = tw.Commit()
+		ok(e)
+		ok(tw.Close())
+	}
+	change("first")
+	series := newUUIDv7()
+	one, e := src.CaptureTake(CaptureRequest{Version: captureVersion, Series: series, New: true, Name: "mapped", Operation: newUUIDv7(), Members: []CaptureMember{{Name: "objects", Kind: "snapshot", Bucket: "fixture"}, {Name: "disk", Kind: "volume", ID: v.Volume}, {Name: "tree", Kind: "tree", ID: tr.Tree}}}, func() {})
+	ok(e)
+	cred := Credentials{AccessKeyID: "LOCAL1775", SecretAccessKey: "OwnedCaptureTransferOnly"}
+	a := httptest.NewServer(NewServer(src, cred, "us-east-1"))
+	defer a.Close()
+	b := httptest.NewServer(NewServer(dst, cred, "us-east-1"))
+	defer b.Close()
+	cfg := rootTransferConfig{Source: syncClientConfig{Endpoint: a.URL, Creds: cred, Region: "us-east-1"}, Dest: syncClientConfig{Endpoint: b.URL, Creds: cred, Region: "us-east-1"}, ID: series, Generation: one.Generation, Workers: 2}
+	r1, e := sendCapture(cfg)
+	ok(e)
+	c, e := dst.CaptureAt(series, one.Generation, true)
+	ok(e)
+	if len(c.Missing) != 0 || c.Commitment != one.Commitment {
+		t.Fatal(c)
+	}
+	member := func(c *CaptureResult, n string) CaptureMember {
+		for _, m := range c.Members {
+			if m.Name == n {
+				return m
+			}
+		}
+		t.Fatal(n)
+		return CaptureMember{}
+	}
+	liveV, e := dst.VolumeCreate(4<<20, VolumeGeometry{Block: 4096, Fanout: 64})
+	ok(e)
+	liveT, e := dst.FileTreeCreate()
+	ok(e)
+	request := func(target *CaptureResult, previous *CaptureResult) TransactionRequest {
+		x, y, z := member(target, "objects"), member(target, "disk"), member(target, "tree")
+		q := TransactionRequest{Version: 2, Do: []TransactionChange{{RestorePrefix: "s3://fixture/", Snapshot: x.ID}}, Roots: []TransactionRoot{
+			{Volume: liveV.Volume, Expect: liveV.Gen, Commitment: hex.EncodeToString(liveV.commit[:]), From: &TransactionFrom{ID: y.ID, Generation: y.Generation, Commitment: y.Commitment}},
+			{Tree: liveT.Tree, Expect: liveT.Gen, Commitment: hex.EncodeToString(liveT.commit[:]), From: &TransactionFrom{ID: z.ID, Generation: z.Generation, Commitment: z.Commitment}},
+		}}
+		if previous == nil {
+			q.If = []TransactionCondition{{Empty: "s3://fixture/"}}
+		} else {
+			q.If = []TransactionCondition{{Prefix: "s3://fixture/", Snapshot: member(previous, "objects").ID}}
+		}
+		return q
+	}
+	r, e := dst.Transact(t.Context(), request(one, nil))
+	ok(e)
+	if len(r.Roots) != 2 {
+		t.Fatal(r)
+	}
+	liveV, e = dst.VolumeRootAt(liveV.Volume, 0)
+	ok(e)
+	liveT, e = dst.FileTreeRootAt(liveT.Tree, 0)
+	ok(e)
+	readLive := func(text string, objects *CaptureResult) {
+		vr, e := dst.VolumeOpenReader(liveV.Volume, 0)
+		ok(e)
+		defer vr.Close()
+		p := make([]byte, len(text))
+		_, e = vr.ReadAt(p, 0)
+		ok(e)
+		if string(p) != text {
+			t.Fatal(p)
+		}
+		rd, e := dst.FileTreeOpenReader(liveT.Tree, 0)
+		ok(e)
+		defer rd.Close()
+		f, e := rd.Open("state")
+		ok(e)
+		p = make([]byte, f.Info.Size)
+		_, e = f.ReadAt(p, 0)
+		ok(e)
+		if string(p) != text {
+			t.Fatal(p)
+		}
+		view, e := dst.SnapshotOpenView(member(objects, "objects").ID)
+		ok(e)
+		defer view.Close()
+		for _, i := range []int{0, 17, 511, 1023} {
+			key := fmt.Sprintf("key/%05d", i)
+			sf, e := dst.SnapshotOpenFile(view.d.SnapshotID, key)
+			ok(e)
+			p = make([]byte, sf.Size)
+			_, e = sf.ReadAt(p, 0)
+			ok(e)
+			_, body, e := dst.GetObject("fixture", key)
+			ok(e)
+			if !bytes.Equal(p, body) {
+				t.Fatal("object", key)
+			}
+		}
+	}
+	readLive("first", one)
+	for _, i := range []int{0, 17, 511, 1023} {
+		_, e = src.PutObject("fixture", fmt.Sprintf("key/%05d", i), []byte("changed"), "", nil)
+		ok(e)
+	}
+	change("second")
+	two, e := src.CaptureTake(CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7()}, func() {})
+	ok(e)
+	cfg.Generation = two.Generation
+	cfg.Before = one.Generation
+	r2, e := sendCapture(cfg)
+	ok(e)
+	c, e = dst.CaptureAt(series, two.Generation, true)
+	ok(e)
+	if len(c.Missing) != 0 || c.Commitment != two.Commitment {
+		t.Fatal(c)
+	}
+	// Source immutable transfer does not publish the separate application head.
+	readLive("first", one)
+	_, e = dst.PutObject("fixture", "key/00000", []byte("destination drift"), "", nil)
+	ok(e)
+	q := request(two, one)
+	if _, e = dst.Transact(t.Context(), q); !errors.Is(e, errTransactionCond) {
+		t.Fatal("drift should refuse", e)
+	}
+	h, e := dst.VolumeRootAt(liveV.Volume, 0)
+	ok(e)
+	if h.Gen != liveV.Gen {
+		t.Fatal("partial typed publication")
+	}
+	_, e = dst.Transact(t.Context(), TransactionRequest{Do: []TransactionChange{{RestorePrefix: "s3://fixture/", Snapshot: member(one, "objects").ID}}})
+	ok(e)
+	readLive("first", one)
+	raw, e := json.Marshal(q)
+	ok(e)
+	b.Close()
+	ok(dst.Close())
+	cmd := exec.Command(os.Args[0], "-test.run=^TestBacklogNativeCaptureMappedApply1775$")
+	cmd.Env = append(os.Environ(), "ZS_MAPPED_APPLY_CHILD_1775=1", "ZS_MAPPED_APPLY_STORE_1775="+root, "ZS_MAPPED_APPLY_REQ_1775="+string(raw))
+	output, e := cmd.CombinedOutput()
+	var ex *exec.ExitError
+	if !errors.As(e, &ex) || ex.ExitCode() != 73 {
+		t.Fatal(string(output), e)
+	}
+	dst, e = OpenStore(root)
+	ok(e)
+	readLive("second", two)
+	c, e = dst.CaptureAt(series, 0, true)
+	ok(e)
+	if c.Commitment != two.Commitment || c.Generation != two.Generation || len(c.Missing) != 0 {
+		t.Fatal("source series was modified", c)
+	}
+	for _, s := range []*Store{src, dst} {
+		p, e := s.Verify(true)
+		ok(e)
+		if !p.OK() {
+			t.Fatal(p.Issues)
+		}
+	}
+	t.Logf("mapped1775 first native chunks=%d bytes=%d incremental chunks=%d bytes=%d exact mapped apply recovered after decision", r1.Chunks, r1.Bytes, r2.Chunks, r2.Bytes)
+}
