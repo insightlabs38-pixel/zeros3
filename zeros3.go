@@ -146,21 +146,21 @@ import (
 //    88856    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109821    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124490    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   133076    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134173    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135312    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136749    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137986    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139441    Verified decoded-window cache (B9)
-//   142390    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143735    Windowed and estimated similarity deltas (extracted dcore)
-//   146415    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154601    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160873    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163094    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166760    CLI dispatch, HTTP server/startup, and main
-//   187444    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124715    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133301    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134398    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135537    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136974    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   138211    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139666    Verified decoded-window cache (B9)
+//   142728    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   144073    Windowed and estimated similarity deltas (extracted dcore)
+//   146753    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154939    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   161211    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163432    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   167098    CLI dispatch, HTTP server/startup, and main
+//   187782    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -115375,11 +115375,214 @@ type authLongTail struct {
 	pr *xdProg
 }
 
+// Repeated whole reads can be too large for openLong, yet dominated
+// by just a few literals too large for the program cache. Keep only
+// their output, in independently evictable immutable fragments. A
+// fragment names the manifest and the exact byte offset, independent
+// of a particular body layout. No output is visible until the entire
+// response has passed its SHA check. Full aligned groups serve both
+// whole readers and ordinary range cursors. At the two ends use
+// individual DF134 blocks and keep partial edge fragments separate.
+const servedPart = 128 << 10
+
+func servedRangeKey(tag [32]byte, off, end int64) (winKey, int64) {
+	if off%servedPart == 0 && end-off >= servedPart {
+		return servedPartKey(tag, off), servedPart
+	}
+	n := min(end-off, spanSize-off%spanSize)
+	if n == spanSize {
+		return spanKey(tag, off/spanSize), n
+	}
+	return servedPartKey(tag, off), n
+}
+
+func servedPartKey(tag [32]byte, off int64) winKey {
+	return winKey{tag, math.MinInt64/8 + off}
+}
+
+type servedLiteral struct {
+	key   winKey
+	data  []byte
+	claim bool
+}
+type servedOutput struct {
+	// The outer range collector must not renew bytes it acquired
+	// through this cache, even if their entry is gone by publication.
+	// A single envelope may omit some fresh blocks between hits too.
+	reuseLo, reuseHi int64
+	lookupOnly       bool
+	// Count eligible bytes even on hits. Otherwise a subsequent request
+	// can keep spending half the cache anew as it walks a larger object.
+	planned int64
+	staging [winShards]int64
+	c       *winCache
+	tag     [32]byte
+	born    int64
+	mu      sync.Mutex
+	pending []servedLiteral
+	held    int64
+}
+
+// Whole windows are produced in order. Within a window competing
+// decoders may choose different winners. Never wait for space.
+func (a *servedOutput) selectFrame(f xdFrame, e authLongExt) bool {
+	if f.tpos < e.off {
+		return false
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if f.span > a.c.budget/2-a.planned {
+		return false
+	}
+	a.planned += f.span
+	return true
+}
+
+func (a *servedOutput) hit(f xdFrame, e authLongExt) bool {
+	lo, hi := max(f.tpos, e.off), min(f.tpos+f.span, e.off+int64(len(e.p)))
+	if hi <= lo {
+		return false
+	}
+	for off := max(f.tpos, lo-lo%servedPart); off < hi; {
+		key, n := servedRangeKey(a.tag, off, f.tpos+f.span)
+		if off+n <= lo {
+			off += n
+			continue
+		}
+		p, _ := a.c.checkedSpan(key, false)
+		if int64(len(p)) != n {
+			return false
+		}
+		start := max(lo, off)
+		copy(e.p[start-e.off:min(hi, off+n)-e.off], p[start-off:])
+		off += n
+	}
+	if a.lookupOnly {
+		a.mu.Lock()
+		if a.reuseHi == 0 || lo < a.reuseLo {
+			a.reuseLo = lo
+		}
+		a.reuseHi = max(a.reuseHi, hi)
+		a.mu.Unlock()
+	}
+	a.c.st.spanHits.Add(1)
+	return true
+}
+
+// The first window touching a frame sees its entire validated program.
+// Charge the copies to both shared limits before allocating any. An
+// ineligible or partially missed frame always executes in full.
+func (a *servedOutput) offer(f xdFrame, pr *xdProg) {
+	if len(pr.rel) != 1 {
+		return
+	}
+	pos, n, base, _, data := pr.op(0)
+	if pos != f.tpos || base >= 0 || n != f.span || int64(len(data)) != n {
+		return
+	}
+	door, h := a.c.doorOf(servedPartKey(a.tag, pos))
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if len(a.pending) >= winShards*4+int(a.c.budget/(2*servedPart)) {
+		return
+	}
+	if v := door.Load(); v != h {
+		if v == h^1 {
+			return
+		}
+		// A nil entry is a first sighting. Remember it only upon success.
+		a.pending = append(a.pending, servedLiteral{servedPartKey(a.tag, pos), nil, false})
+		return
+	}
+	charge := n
+	for off := pos; off < pos+n; {
+		_, size := servedRangeKey(a.tag, off, pos+n)
+		charge += spanOverhead
+		off += size
+	}
+	if a.held+charge > a.c.budget/2 || !reserveBudget(&a.c.collecting, charge, a.c.budget) {
+		return
+	}
+	if !reserveBudget(&authLongHeld, charge, authLongBudget) {
+		a.c.collecting.Add(-charge)
+		return
+	}
+	// Price every shard of this frame before making any copies.
+	// A racing admission can change the answer by publication, so
+	// check again then. Never evict a live range to make room.
+	next := a.staging
+	fits := true
+	for off := int64(0); off < n; {
+		k, size := servedRangeKey(a.tag, pos+off, pos+n)
+		off += size
+		idx := winShardOf(k)
+		sh := &a.c.sh[idx]
+		sh.mu.Lock()
+		old := int64(0)
+		if el := sh.ents[k]; el != nil {
+			old = el.Value.(*winEnt).cost
+		}
+		next[idx] += max(int64(0), size+spanOverhead-old)
+		fits = sh.tot+next[idx] <= a.c.budget/winShards
+		sh.mu.Unlock()
+		if !fits {
+			break
+		}
+	}
+	if !fits || !door.CompareAndSwap(h, h^1) {
+		a.c.collecting.Add(-charge)
+		authLongHeld.Add(-charge)
+		return
+	}
+	a.staging = next
+	a.held += charge
+	for off := int64(0); off < n; {
+		key, size := servedRangeKey(a.tag, pos+off, pos+n)
+		p := make([]byte, size)
+		copy(p, data[off:])
+		a.pending = append(a.pending, servedLiteral{key, p, false})
+		off += size
+	}
+	a.pending = append(a.pending, servedLiteral{servedPartKey(a.tag, pos), nil, true})
+}
+
+// Called after settlement. On abort, release any door we won without
+// publishing fragments. A slow consumer cannot renew the original age.
+func (a *servedOutput) finish(ok bool) {
+	if a == nil {
+		return
+	}
+	if cacheRevalidateAfter > 0 && cacheNow()-a.born > int64(cacheRevalidateAfter) {
+		ok = false
+	}
+	for _, p := range a.pending {
+		if p.data == nil {
+			slot, h := a.c.doorOf(p.key)
+			if p.claim {
+				slot.CompareAndSwap(h^1, h)
+			} else if ok {
+				if v := slot.Load(); v != h^1 {
+					slot.CompareAndSwap(v, h)
+				}
+			}
+		} else if ok {
+			a.c.keepOutput(p.key, p.data, a.born)
+		}
+	}
+	a.pending = nil
+	if a.held != 0 {
+		a.c.collecting.Add(-a.held)
+		authLongHeld.Add(-a.held)
+		a.held = 0
+	}
+}
+
 type authLong struct {
-	pool  *authScratch // held until all work using this reader has joined
-	c     *authCtx
-	stop  atomic.Bool
-	other sync.Mutex // held around ReadAt of bodies this executor does not take apart
+	output *servedOutput
+	pool   *authScratch // held until all work using this reader has joined
+	c      *authCtx
+	stop   atomic.Bool
+	other  sync.Mutex // held around ReadAt of bodies this executor does not take apart
 
 	mu    sync.Mutex // guards the rest
 	info  map[authBody]*authLongBases
@@ -116194,9 +116397,23 @@ func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []au
 			return nil, nil
 		}
 	}
+	var collect bool
+	var frame xdFrame
+	if x.output != nil && d == x.top && len(exts) == 1 {
+		frame = d.(*authDeltaBody).hdr.frames[u.frame]
+		if frame.mode == xdModeDeflate && frame.span > x.c.pc.budget/8 && frame.span <= authLongWindow {
+			collect = !x.output.lookupOnly && x.output.selectFrame(frame, exts[0])
+			if x.output.hit(frame, exts[0]) {
+				return nil, nil
+			}
+		}
+	}
 	pr, err := x.program(d, u)
 	if err != nil {
 		return nil, err
+	}
+	if collect {
+		x.output.offer(frame, pr)
 	}
 	ei := u.ext // the first extent that ends after the operations seen
 	last := ei
@@ -116852,6 +117069,9 @@ func (r *authObjReader) next() ([]byte, error) {
 			if got != r.want {
 				return nil, errAuthMismatch
 			}
+			if r.x != nil && r.x.output != nil {
+				r.x.output.finish(!r.ctx.s.retired.has(r.ctx.tag))
+			}
 		}
 		return nil, io.EOF
 	}
@@ -116877,6 +117097,7 @@ func (r *authObjReader) close() {
 	r.settle()
 	if r.x != nil {
 		pool := r.x.pool
+		r.x.output.finish(false)
 		r.x.close()
 		authLongHeld.Add(-r.held)
 		r.held = 0
@@ -116909,6 +117130,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	if err != nil {
 		return nil, nil
 	}
+	w := s.win.Load()
 	rec, err := s.authLoad(sha)
 	if err != nil || rec == nil {
 		return nil, err
@@ -116992,6 +117214,9 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	if n := rng.end - rng.start + 1; authLongBody(body) && (whole && n >= authOverlapMin || n > authSpanReadMax || rec.Form == authFormDelta && n >= authLongMin) {
 		rd.x = &authLong{c: ctx, top: body, pool: authLongBufs.acquire()}
 		rd.overlap, ctx.fan = whole || n > authLongFree, true
+		if d, ok := body.(*authDeltaBody); ok && !bg && tag != ([32]byte{}) && d.joint == nil && ctx.ranged && !ctx.sparse && ctx.trace == nil && ctx.fp == nil && ctx.vp == nil && ctx.pc != nil && ctx.pc.budget > 0 && w != nil && man.TotalLength > w.budget/2 && w.budget/winShards/2 >= servedPart+spanOverhead {
+			rd.x.output = &servedOutput{c: w, tag: tag, born: cacheNow(), lookupOnly: !whole}
+		}
 	}
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
@@ -139514,8 +139739,9 @@ type WinStats struct {
 }
 
 type winCache struct {
-	budget int64
-	door   [spanDoor]atomic.Uint64 // DF134: keys of spans touched before
+	grouped atomic.Bool
+	budget  int64
+	door    [spanDoor]atomic.Uint64 // DF134: keys of spans touched before
 	// collecting is what long repeats hold until they are kept or dropped (DF134).
 	collecting atomic.Int64
 	sh         [winShards]winShard
@@ -139558,9 +139784,10 @@ func (s *Store) WindowCacheStats() WinStats {
 	return st
 }
 
-func (c *winCache) shard(k winKey) *winShard {
-	return &c.sh[((binary.LittleEndian.Uint64(k.rep[:8])^uint64(k.idx))*0x9e3779b97f4a7c15)>>60]
+func winShardOf(k winKey) uint64 {
+	return ((binary.LittleEndian.Uint64(k.rep[:8]) ^ uint64(k.idx)) * 0x9e3779b97f4a7c15) >> 60
 }
+func (c *winCache) shard(k winKey) *winShard { return &c.sh[winShardOf(k)] }
 
 // want reports whether window k is cached, being decoded or was touched before; otherwise it remembers k.
 func (c *winCache) want(k winKey) bool {
@@ -139923,6 +140150,50 @@ const (
 
 func spanKey(sha [32]byte, block int64) winKey { return winKey{sha, ^block} } // windows have idx >= 0
 
+// An aligned run of 32 blocks has one owner, one charge, one CRC and
+// one age. Adjacent span probes in the same lookup inspect it once.
+// The cap of any view is clipped. Admission never stores these views:
+// removing a run releases its complete charge at once, independent of
+// readers which have already acquired immutable bytes.
+type spanCursor struct {
+	base  int64
+	group []byte
+}
+
+func (a *spanCursor) read(c *winCache, tag [32]byte, i int64) ([]byte, bool) {
+	if c.grouped.Load() && i >= 0 && i < authMaxContent/spanSize {
+		const blocks = servedPart / spanSize
+		first := i - i%blocks
+		// Include 1 so the initial zero means no probe yet.
+		if first+1 != a.base {
+			a.base = first + 1
+			a.group, _ = c.checkedSpan(servedPartKey(tag, first*spanSize), false)
+		}
+		if len(a.group) == servedPart {
+			start := (i - first) * spanSize
+			return a.group[start : start+spanSize : start+spanSize], true
+		}
+	}
+	return c.span(spanKey(tag, i))
+}
+
+// Publication can race a completed gather. Avoid a second admission
+// for an ordinary block already covered by a resident extent. This
+// is only an admission hint. Reads re-check entry age and CRC.
+func (c *winCache) coveredBlock(k winKey) bool {
+	if !c.grouped.Load() || k.idx >= 0 || k.idx < -(authMaxContent/spanSize+1) {
+		return false
+	}
+	off := (-1 - k.idx) * spanSize
+	key := servedPartKey(k.rep, off-off%servedPart)
+	sh := c.shard(key)
+	sh.mu.Lock()
+	el := sh.ents[key]
+	ok := el != nil && len(el.Value.(*winEnt).data) == servedPart
+	sh.mu.Unlock()
+	return ok
+}
+
 // spanReader hands out bytes already read, then err (nil: the end).
 type spanReader struct {
 	parts [][]byte
@@ -139945,8 +140216,9 @@ func (s *Store) openSpans(c *winCache, sm *servedManifest, rng byteRange, open f
 	b0, b1 := rng.start/spanSize, rng.end/spanSize
 	var parts [][]byte
 	again := false
+	var cursor spanCursor
 	for b := b0; b <= b1; b++ {
-		data, seen := c.span(spanKey(sm.sha, b))
+		data, seen := cursor.read(c, sm.sha, b)
 		again = again || seen
 		if data != nil && int64(len(parts)) == b-b0 {
 			lo := b * spanSize
@@ -140010,8 +140282,9 @@ func (s *Store) openLong(c *winCache, sm *servedManifest, rng byteRange, open fu
 	if tag := door.Load(); tag == h || tag != 0 && tag == h^1 {
 		b0, b1 := rng.start/spanSize, rng.end/spanSize
 		var blocks [][]byte
+		var cursor spanCursor
 		for b := b0; b <= b1; b++ {
-			data, _ := c.span(spanKey(sm.sha, b))
+			data, _ := cursor.read(c, sm.sha, b)
 			if data == nil {
 				break
 			}
@@ -140068,8 +140341,9 @@ func (c *winCache) covered(sha [32]byte, rng byteRange) *longHit {
 	b0, b1 := rng.start/spanSize, rng.end/spanSize
 	var blocks [][]byte
 	skip := int(rng.start % spanSize)
+	var cursor spanCursor
 	for i := b0; i <= b1; i++ {
-		b, _ := c.span(spanKey(sha, i))
+		b, _ := cursor.read(c, sha, i)
 		want := min(int64(spanSize), rng.end+1-i*spanSize)
 		if int64(len(b)) < want {
 			if b0 == b1 || rng.start < 0 || rng.end >= authMaxContent {
@@ -140160,6 +140434,9 @@ func (r *longReader) finishInterior() {
 	}
 	r.leading = nil
 	for k, b := range r.blocks {
+		if b == nil {
+			continue
+		}
 		i := first + int64(k)
 		if int64(len(b)) == min(int64(spanSize), r.sm.man.TotalLength-i*spanSize) {
 			r.c.keepSpan(spanKey(r.sm.sha, i), b, false)
@@ -140192,6 +140469,21 @@ type longReader struct {
 	done     bool
 }
 
+// Each returned piece has joined all decoders that wrote it. A
+// speculative next piece can still expand the envelope concurrently.
+func (r *longReader) inherited() (int64, int64) {
+	if p, ok := r.rd.(*primedReader); ok {
+		if a, ok := p.rd.(*authObjReader); ok && a.x != nil && a.x.output != nil {
+			out := a.x.output
+			out.mu.Lock()
+			lo, hi := out.reuseLo, out.reuseHi
+			out.mu.Unlock()
+			return lo, hi
+		}
+	}
+	return 0, 0
+}
+
 func (r *longReader) next() ([]byte, error) {
 	t0 := time.Now()
 	data, err := r.rd.next()
@@ -140207,6 +140499,13 @@ func (r *longReader) next() ([]byte, error) {
 	if r.interior {
 		base = (base + spanSize - 1) / spanSize * spanSize
 	}
+	var lo, hi int64
+	if r.again {
+		lo, hi = r.inherited()
+		if r.rng.start < hi && base > lo {
+			r.leading = nil
+		}
+	}
 	for p, at := data, r.off; r.again && len(p) > 0; {
 		if at < base {
 			n := min(int64(len(p)), base-at)
@@ -140217,10 +140516,22 @@ func (r *longReader) next() ([]byte, error) {
 			continue
 		}
 		k := (at - base) / spanSize
+		n := min(int64(len(p)), spanSize-(at-base)%spanSize)
+		// A hit can start partway through a block assembled from two
+		// pieces. Discard any earlier prefix and never resume a nil slot.
 		if k == int64(len(r.blocks)) {
-			r.blocks = append(r.blocks, make([]byte, 0, min(spanSize, r.rng.end+1-at)))
+			var dst []byte
+			if at >= hi || at+n <= lo {
+				dst = make([]byte, 0, min(spanSize, r.rng.end+1-at))
+			}
+			r.blocks = append(r.blocks, dst)
+		} else if at < hi && at+n > lo {
+			r.blocks[k] = nil
 		}
-		n := min(len(p), cap(r.blocks[k])-len(r.blocks[k]))
+		if r.blocks[k] == nil {
+			p, at = p[n:], at+n
+			continue
+		}
 		r.blocks[k] = append(r.blocks[k], p[:n]...)
 		p, at = p[n:], at+int64(n)
 	}
@@ -140240,6 +140551,9 @@ func (r *longReader) finish() {
 	}
 	door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))
 	for k, b := range r.blocks {
+		if b == nil {
+			continue
+		}
 		r.c.keepSpan(spanKey(r.sm.sha, r.rng.start/spanSize+int64(k)), b, false)
 	}
 	r.blocks = nil
@@ -140347,6 +140661,9 @@ func (c *winCache) touched(k winKey) bool {
 
 // keepSpan adds block k; first: on its first touch.
 func (c *winCache) keepSpan(k winKey, data []byte, first bool) {
+	if c.coveredBlock(k) {
+		return
+	}
 	sh := c.shard(k)
 	sh.mu.Lock()
 	defer sh.mu.Unlock()
@@ -140361,6 +140678,24 @@ func (c *winCache) keepSpan(k winKey, data []byte, first bool) {
 	c.st.evict.Add(sh.add(e, c.budget/winShards))
 }
 
+// Commit spare capacity only. The cache can change between offer
+// and verified completion. Existing fragments keep their original age.
+func (c *winCache) keepOutput(k winKey, p []byte, born int64) {
+	sh := c.shard(k)
+	cost := int64(len(p)) + spanOverhead
+	crc := crc32.Checksum(p, castagnoliTable)
+	sh.mu.Lock()
+	defer sh.mu.Unlock()
+	if sh.ents[k] != nil || sh.tot+cost > c.budget/winShards {
+		return
+	}
+	if len(p) == servedPart {
+		c.grouped.Store(true)
+	}
+	c.st.spanKept.Add(1)
+	c.st.evict.Add(sh.add(&winEnt{key: k, data: p, crc: crc, cost: cost, born: born}, c.budget/winShards))
+}
+
 // purged is an empty cache of the same budget with the spans of c whose manifest is not in retired. Readers in flight
 // keep c, so what they still insert goes with it.
 func (c *winCache) purged(retired map[[32]byte]struct{}) *winCache {
@@ -140372,6 +140707,9 @@ func (c *winCache) purged(retired map[[32]byte]struct{}) *winCache {
 			for el := sh.lru[seg].Back(); el != nil; el = el.Prev() {
 				e := *el.Value.(*winEnt)
 				if _, dead := retired[e.key.rep]; e.key.idx < 0 && !dead {
+					if len(e.data) == servedPart {
+						n.grouped.Store(true)
+					}
 					n.sh[i].add(&e, c.budget/winShards) // a key keeps its shard
 				}
 			}

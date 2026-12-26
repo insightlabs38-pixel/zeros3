@@ -32,19 +32,19 @@ ranges regressed at 2 MiB throughput and 8 MiB p99. Both held-out 3077 KiB cells
 on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GETs lost throughput.
 0014 checks bytes before worker dispatch. Both 2 MiB compiler cells lost throughput. O shared slots hurt held tails (o-compare). Keep I and O outside the series.
 ## Delta tables
-0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB
-allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
+0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
 0011 caps initial DEFLATE output at one literal, preserving decoder growth and limits. Retired 3111 KiB fell from 16.44 to 9.01 MB and rose from 182 to 225 MB/s. Bulk lost 17% throughput.
 All five source-history comparisons slowed, even the pin. 0016 streams oversized raw literals. At 3467 KiB warm bulk allocated 7.51→0.23 MB. Cache-off 1537 KiB slower (q-compare). 0017 avoids rebuilding frame lists. Compiler whole 156→106 MB allocated, all typical cells slower (v-compare).
 0018 groups raw operations inside verified pieces. Compiler 71→161 MB/s, 120→56 MB allocated vs 0017. Scavenged RSS 84→92 MiB. Mixed tiny GET p99 12.9→17.8 ms. Alternative W churned at 16 MiB (wx-history).
 0022 directs nested plain copies into final output. CPU fell 22% on hist2 vs CN. Mixed hist4 tiny roundtrip p99 45→44 ms, scheduled p99 604→911 ms. Source history rev3 benefits uncertain at 3 Ps. Keep residuals and fanout on the ordinary path.
 0024 shares immutable directories weakly after verifying current bytes. Three-reader compiler ranges +20–49% vs AP, post-GC RSS at six readers +3.4 MiB. Held asm lost 14–21% in at-pairs. No large asm parses in dp-held. Inactive variation remains unresolved.
+0026 shares large verified DEFLATE literals across whole and ranged GETs. In bj-pairs compiler range +17–54%, vet repeat whole +134–138%, 4 KiB +542–633%. Vet 56 KiB -5–16%, first whole p99 up to 4.5x. Six-reader post-GC live heap 58→70 MiB. Never integrate BI (bi-age).
 ## Reproduction and integration
 Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0. From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
 Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan.sh D F G GROUP.
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs. Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass. Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0025 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004, 0013, 0019 and 0025 add eighteen measured test costs. 0023 corrects the compressed-pack P2 fixture. Earlier passes on that layout only exercised loose chunks.
-Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges, literal, frame-run, pieces, credit, flights, routed or directory.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0026 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004, 0013, 0019 and 0025 add eighteen measured test costs. 0023 corrects the compressed-pack P2 fixture. Earlier passes on that layout only exercised loose chunks.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges, literal, frame-run, pieces, credit, flights, routed, directory or extents.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.
