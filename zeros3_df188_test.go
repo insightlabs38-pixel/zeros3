@@ -959,7 +959,7 @@ func TestDF188Receipts(t *testing.T) {
 	l.want("nothing to do", l.txn(newUUIDv7(), `{"transaction_version":1,"do":[{"delete":"s3://b/none"}]}`), 200, operationNoChange)
 	l.want("old", l.txn(df146ID(25*time.Hour), one), 409, operationUnknown)
 	for body, code := range map[string]int{
-		`{"transaction_version":2,"do":[{"delete":"s3://b/x"}]}`:                  400,
+		`{"transaction_version":3,"do":[{"delete":"s3://b/x"}]}`:                  400,
 		`{"transaction_version":1,"do":[{"delete":"s3://b/x","unless":"y"}]}`:     400,
 		`{"transaction_version":1,"do":[{"copy":"s3://b/none","to":"s3://b/x"}]}`: 404,
 		`{"transaction_version":1,"do":[{"delete":"s3://none/x"}]}`:               404,

@@ -32644,6 +32644,9 @@ func (e *degradedView) Error() string {
 // prefix, past which a tail was not accounted for, or nil for a complete or
 // consistent view.
 func (s *Store) Degraded() error {
+	if s.vols.txns.pending != 0 {
+		return fmt.Errorf("%w: %d transaction(s) were decided and their volumes and file trees are not in place yet (section 16zx); an owner open completes them", errStoreDegraded, s.vols.txns.pending)
+	}
 	if s.txnPending != 0 {
 		return fmt.Errorf("%w: %d publication unit(s) in open segments are not yet in the journal (section 4e); acknowledged mutations are missing from this read-only view until an owner open restores them", errStoreDegraded, s.txnPending)
 	}
@@ -32914,6 +32917,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 			j.close()
 			return nil, fmt.Errorf("store: indexing segments: %w", err)
 		}
+		s.sharedRootTxns()
 		return s.finishOpen()
 	}
 	if locatorCache || locatorTags || locatorOrdinals {
@@ -32965,6 +32969,10 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 				return nil, fmt.Errorf("store: enabling publication units: %w", err)
 			}
 		}
+	}
+	if err := s.recoverRootTxns(); err != nil {
+		s.Close()
+		return nil, fmt.Errorf("store: completing a transaction over volumes and file trees: %w", err)
 	}
 	return s.finishOpen()
 }
@@ -37639,7 +37647,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && f == transactionFeature
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && (f == transactionFeature || f == rootTxnFeature)
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -38780,6 +38788,9 @@ func (s *Store) foldAfterSeal(rep *SealReport, any bool) {
 }
 
 func (s *Store) foldHistory(rep *FoldReport, any bool) error {
+	if s.vols.txns.open.Load() > 0 {
+		return nil // a fold drops the rows that say whether staged roots were published (section 16zx)
+	}
 	l := s.journal.log
 	save := foldMinSave
 	if any {
@@ -146047,7 +146058,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
@@ -182164,7 +182175,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature {
 			return x
 		}
 	}
@@ -191502,6 +191513,9 @@ func protMetaClass(rel string) (why string, ok bool) {
 		case "quarantine":
 			return "disposable", true
 		}
+		if strings.HasPrefix(rest, rootTxnPrefix) { // a capture is of no moment between a decision and its roots
+			return "disposable", true
+		}
 		return "", true
 	case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
 		return "derived", true
@@ -192522,6 +192536,7 @@ type protCut struct {
 	journal  *os.File
 	end      int64
 	seq      uint64
+	installs uint64 // of transactions over roots (section 16zx), up to the cut
 	segs     []protCutSeg
 	holdTime time.Duration
 }
@@ -192562,6 +192577,7 @@ func (s *Store) protectCut() (k *protCut, err error) {
 	k.end, k.seq = s.journal.writeOffset, s.journal.nextSeq-1
 	perr := s.journal.poisoned
 	s.journal.mu.Unlock()
+	k.installs = s.vols.txns.installs.Load()
 	if perr != nil {
 		return k, perr
 	}
@@ -192636,14 +192652,24 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 			return nil, err
 		}
 	}
-	for _, dir := range []string{volumesDir, fileTreesDir} {
-		if err := c.roots(dir); err != nil {
+	var cut *protCut
+	for at, try := len(c.ents), 1; cut == nil; try++ {
+		c.ents = c.ents[:at]
+		installs := s.vols.txns.installs.Load()
+		for _, dir := range []string{volumesDir, fileTreesDir} {
+			if err := c.roots(dir); err != nil {
+				return nil, err
+			}
+		}
+		if cut, err = s.protectCut(); err != nil {
 			return nil, err
 		}
-	}
-	cut, err := s.protectCut()
-	if err != nil {
-		return nil, err
+		if cut.installs != installs { // the journal has a transaction whose roots were read before it (section 16zx)
+			if cut.close(); try == protMetaAttempts {
+				return nil, errProtMetaMoved
+			}
+			cut = nil
+		}
 	}
 	defer cut.close()
 	c.rep.HoldMicros = cut.holdTime.Microseconds()
@@ -197513,6 +197539,7 @@ type volState struct {
 	removed map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
+	txns  rootTxns // transactions that publish roots (section 16zx)
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -197600,7 +197627,9 @@ func (s *Store) rootGenerations(k *rootKind, id string) ([]uint64, error) {
 	if s.bundles != nil {
 		return s.bundles.generations(k, id)
 	}
+	s.vols.txns.gate.RLock()
 	ents, err := os.ReadDir(s.rootDir(k, id))
+	s.vols.txns.gate.RUnlock()
 	if os.IsNotExist(err) {
 		return nil, k.none
 	}
@@ -197629,7 +197658,9 @@ func (s *Store) rootIDs(k *rootKind) ([]string, error) {
 	if s.bundles != nil {
 		return slices.Sorted(maps.Keys(s.bundles.roots[k])), nil
 	}
+	s.vols.txns.gate.RLock()
 	ents, err := os.ReadDir(filepath.Join(s.root, k.dir))
+	s.vols.txns.gate.RUnlock()
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -197676,7 +197707,7 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 		}
 		return nil, errNoSuchVolume
 	}
-	b, err := os.ReadFile(s.volPath(vol, gen))
+	b, err := s.readRootFile(volumeKind, vol, gen)
 	if os.IsNotExist(err) {
 		return nil, errNoSuchVolume
 	}
@@ -197696,7 +197727,10 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 // volPublish makes r durable and visible. commit, when set, runs after the rename under vols.mu, so a capture
 // sees the uncommitted state or the new root, never neither. An error after the rename leaves the outcome
 // unknown to the caller; the next open finds the old or the new head.
-func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
+func (s *Store) volPublish(r *VolumeRoot, commit func()) error { return s.volPublishIn(nil, r, commit) }
+
+// volPublishIn is volPublish, or with part only what comes before the root gets its name (section 16zx).
+func (s *Store) volPublishIn(part *rootPart, r *VolumeRoot, commit func()) error {
 	if r.seal(); r.ver > 1 {
 		if err := cmp.Or(s.ensureFeature(volumeFeature), s.ensureFeature(volExtFeature)); err != nil {
 			return err
@@ -197706,6 +197740,10 @@ func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
 		if err := s.ensureFeature(volNoteFeature); err != nil {
 			return err
 		}
+	}
+	if part != nil {
+		tmp, err := s.stageRoot(r.raw)
+		return part.stage(tmp, err, &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}, commit)
 	}
 	return s.publishRoot(volumeKind, r.Volume, r.Gen, r.raw, commit)
 }
@@ -197736,24 +197774,14 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 			os.Remove(tmp)
 		}
 	}()
-	if err := s.ensureFeature(k.feature); err != nil {
-		return err
-	}
-	dir := s.rootDir(k, id)
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		if err := errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, k.dir))); err != nil {
-			return err
-		}
-	} else if err != nil {
+	if err := s.makeRootDir(k, id); err != nil {
 		return err
 	}
 	fireTestHook(hookVolumeRootStaged)
 	final := s.rootPath(k, id, gen)
 	s.vols.mu.Lock()
-	if _, err = os.Lstat(final); err == nil {
+	if err = s.vols.await(k, id); err != nil {
+	} else if _, err = os.Lstat(final); err == nil {
 		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(id, gen))
 	} else if os.IsNotExist(err) {
 		if err = os.Rename(tmp, final); err == nil {
@@ -197769,7 +197797,22 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 	s.ownEvent(k, id)
 	s.maintTouch()
 	fireTestHook(hookVolumeRootRenamed)
-	return syncDir(dir)
+	return syncDir(s.rootDir(k, id))
+}
+
+// makeRootDir makes the directory of a volume's or tree's generations, durably, unless it is there.
+func (s *Store) makeRootDir(k *rootKind, id string) error {
+	if err := s.ensureFeature(k.feature); err != nil {
+		return err
+	}
+	dir := s.rootDir(k, id)
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	return errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, k.dir)))
 }
 
 const (
@@ -197851,6 +197894,9 @@ func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) er
 	err := func() error {
 		s.vols.mu.Lock()
 		defer s.vols.mu.Unlock()
+		if err := s.vols.await(k, vol); err != nil {
+			return err
+		}
 		if all && (s.vols.writers[vol] != nil || s.vols.trees[vol] != nil) {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, vol)
 		}
@@ -199025,7 +199071,8 @@ type VolumeWriter struct {
 	keep     bool     // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
 	st       VolumeCommitStats
 	last     VolumeCommitStats
-	note     []byte // for the next generation only
+	note     []byte    // for the next generation only
+	part     *rootPart // the next commit is a part of this, not a publication (section 16zx)
 	broken   error
 	closed   bool
 
@@ -199820,16 +199867,23 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	if w.head.Gen > 0 {
 		r.ParentGen, r.Parent = w.head.Gen, w.head.commit
 	}
-	if err := w.s.volPublish(r, func() { w.capRefs, w.capSums = nil, nil }); err != nil {
+	if err := w.s.volPublishIn(w.part, r, func() { w.capRefs, w.capSums = nil, nil }); err != nil {
 		return nil, err
 	}
 	w.last, w.st, w.note = w.st, VolumeCommitStats{}, nil
 	w.last.Generation, w.last.RootBytes, w.last.OverlayRows, w.last.Folded = r.Gen, int64(len(r.raw)), r.Rows, folded
 	w.head, w.folded, w.viewSize = r, false, r.Size
 	if w.logSeq > 0 && !w.online { // what fails here is obsolete, and the next commit removes it
-		w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
-		w.s.volDropLogs(w.vol, r.Gen)
-		os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
+		drop := func() {
+			w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
+			w.s.volDropLogs(w.vol, r.Gen)
+			os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
+		}
+		if w.part != nil {
+			w.part.after = drop // not before the generation is there
+		} else {
+			drop()
+		}
 	}
 	return r, nil
 }
@@ -207183,7 +207237,7 @@ func (s *Store) FileTreeRootAt(id string, gen uint64) (*FileTreeRoot, error) {
 		}
 		return nil, errNoSuchFileTree
 	}
-	b, err := os.ReadFile(s.rootPath(fileTreeKind, id, gen))
+	b, err := s.readRootFile(fileTreeKind, id, gen)
 	if os.IsNotExist(err) {
 		return nil, errNoSuchFileTree
 	}
@@ -207226,10 +207280,17 @@ func (r *FileTreeRoot) adopt() *FileTreeRoot {
 	return &n
 }
 
-func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error {
+func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error { return s.ftPublishIn(nil, r, commit) }
+
+// ftPublishIn is ftPublish, or with part only what comes before the root gets its name (section 16zx).
+func (s *Store) ftPublishIn(part *rootPart, r *FileTreeRoot, commit func()) error {
 	r.seal()
 	if err := s.ftFeatures(r); err != nil {
 		return err
+	}
+	if part != nil {
+		tmp, err := s.stageRoot(r.raw)
+		return part.stage(tmp, err, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, commit)
 	}
 	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
 }
@@ -208014,6 +208075,7 @@ type FileTree struct {
 	closed  bool
 
 	from *rootSources // what a batch takes from other roots (section 16zu); nil: nothing yet
+	part *rootPart    // the next commit is a part of this, not a publication (section 16zx)
 
 	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
 	capRefs []volRef
@@ -209663,7 +209725,7 @@ func (t *FileTree) Commit() (r *FileTreeRoot, err error) {
 }
 
 func (t *FileTree) commit() (r *FileTreeRoot, err error) {
-	if !t.dirty() {
+	if !t.dirty() && t.part == nil {
 		return t.head, nil
 	}
 	defer func() {
@@ -209744,11 +209806,17 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		os.Remove(tmp)
 		return nil, err
 	}
-	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() {
+	named := func() {
 		if t.capRefs, t.capSums = nil, lost; t.own != nil {
 			t.own[r.Gen] = true
 		}
-	}); err != nil {
+	}
+	if t.part != nil {
+		err = t.part.stage(tmp, terr, &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}, named)
+	} else {
+		err = s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, named)
+	}
+	if err != nil {
 		return nil, err
 	}
 	t.last, t.stats = t.stats, VolumeCommitStats{}
@@ -238521,8 +238589,19 @@ func (s *Store) ownCompose(o *owner, q *ComposeRequest) error {
 			return err
 		}
 	}
-	for i := range q.Sources {
-		x := &q.Sources[i]
+	if err := s.ownSources(o, q.Sources); err != nil {
+		return err
+	}
+	if q.Into != nil {
+		return s.ownInto(o, q.Into)
+	}
+	return nil
+}
+
+// ownSources checks what a composition reads.
+func (s *Store) ownSources(o *owner, l []ComposeSource) error {
+	for i := range l {
+		x := &l[i]
 		for _, y := range []struct {
 			kind, id string
 			none     error
@@ -238531,9 +238610,6 @@ func (s *Store) ownCompose(o *owner, q *ComposeRequest) error {
 				return fmt.Errorf("source %d: %w", i, y.none)
 			}
 		}
-	}
-	if q.Into != nil {
-		return s.ownInto(o, q.Into)
 	}
 	return nil
 }
@@ -241405,7 +241481,7 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 
 const (
 	zeros3TransactionPath = "/_zeros3/v1/transaction"
-	transactionVersionAPI = 1
+	transactionVersionAPI = 2 // 1: objects only (DF188)
 	transactionFeature    = "objecttxn"
 	transactionMagic      = "ZJT1"
 
@@ -241418,10 +241494,11 @@ const (
 	transactionKeyMax    = 1024
 	transactionRowBytes  = 90 // about, of a moved object's rows
 
-	transactionRowSet  = 1 // the key gets a root
-	transactionRowOld  = 2 // it had one
-	transactionRowSame = 4 // and that is the root set by the row before
-	transactionRowRaw  = 8 // an ordinary record instead
+	transactionRowSet  = 1  // the key gets a root
+	transactionRowOld  = 2  // it had one
+	transactionRowSame = 4  // and that is the root set by the row before
+	transactionRowRaw  = 8  // an ordinary record instead
+	transactionRowRoot = 16 // the next generation of a volume or tree (section 16zx)
 
 	hookTransactionPlanned = "transaction-planned" // checked, nothing written
 )
@@ -241539,6 +241616,7 @@ type transactionRow struct {
 	old     []byte
 	recType byte // of a raw row
 	payload []byte
+	root    rootTxnRow
 }
 
 type transactionRows struct {
@@ -241576,6 +241654,9 @@ func (t *transactionRows) next(row *transactionRow) (bool, error) {
 		if t.r.err == nil && row.recType != recordTypePutObjectRootV2 && row.recType != recordTypeDeleteObjectRootV2 {
 			t.r.err = errors.New("unknown record")
 		}
+		t.set = nil
+	} else if row.op == transactionRowRoot {
+		row.root.read(&t.r)
 		t.set = nil
 	} else {
 		kind := &t.last[row.op&transactionRowSet]
@@ -241663,6 +241744,8 @@ type transactionParts struct {
 	txn     [16]byte
 	parts   int
 	lenient bool // the scan may begin in the middle of a transaction, which is then passed over
+
+	root func(txn [16]byte, r rootTxnRow) // is told of the roots that a transaction published; they stand for no record
 }
 
 func (g *transactionParts) each(fn func(journalRecord) error) func(journalRecord) error {
@@ -241721,6 +241804,12 @@ func (g *transactionParts) feed(rec journalRecord, fn func(journalRecord) error)
 			if !ok {
 				break
 			}
+			if row.op == transactionRowRoot {
+				if g.root != nil {
+					g.root(h.txn, row.root)
+				}
+				continue
+			}
 			if err := fn(h.record(&row, rec.seq)); err != nil {
 				return err
 			}
@@ -241752,14 +241841,30 @@ func (w *transactionWriter) archived(old *objectEntry, i uint64, reason string) 
 		ArchivedAt: time.Unix(w.head.sec, w.head.nano).UTC(), Reason: reason}
 }
 
-// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
-// transactionVersion of the row's index. It returns the part that holds the row.
-func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
-	bucket, key, _ := strings.Cut(ck, "\x00")
+// room makes sure that there is a part to append to.
+func (w *transactionWriter) room() {
 	if len(w.bodies) == 0 || len(w.bodies[len(w.bodies)-1]) >= transactionPartBytes {
 		w.bodies, w.bases = append(w.bodies, nil), append(w.bases, w.n)
 		w.last, w.set = [2]string{}, nil
 	}
+}
+
+// addRoot appends the row of a root that the transaction publishes.
+func (w *transactionWriter) addRoot(r rootTxnRow) {
+	w.room()
+	b := &w.bodies[len(w.bodies)-1]
+	from := len(*b)
+	*b = r.append(append(*b, transactionRowRoot))
+	w.set = nil
+	w.n++
+	w.bytes += len(*b) - from
+}
+
+// add appends the row that gives ck the root set (nil: none) in place of old (nil: none), which it archives for reason as
+// transactionVersion of the row's index. It returns the part that holds the row.
+func (w *transactionWriter) add(ck string, set, old *objectEntry, reason string) (part int, err error) {
+	bucket, key, _ := strings.Cut(ck, "\x00")
+	w.room()
 	part = len(w.bodies) - 1
 	b := w.bodies[part]
 	from := len(b)
@@ -241842,11 +241947,13 @@ func (w *transactionWriter) frames() ([]journalFrameIn, error) {
 type TransactionRequest struct {
 	Version int                    `json:"transaction_version"`
 	If      []TransactionCondition `json:"if,omitempty"`
-	Do      []TransactionChange    `json:"do"`
+	Do      []TransactionChange    `json:"do,omitempty"`
+	Roots   []TransactionRoot      `json:"roots,omitempty"`   // version 2: generations of trees and volumes (section 16zx)
 	DryRun  bool                   `json:"dry_run,omitempty"` // check and count, change nothing
 
 	op     *operation
 	digest [32]byte
+	roots  *rootTxn // Roots and the conditions on roots, staged
 }
 
 // TransactionCondition is about one object, or says that nothing is below a prefix.
@@ -241856,6 +241963,12 @@ type TransactionCondition struct {
 	VersionID string `json:"version_id,omitempty"`
 	Exists    *bool  `json:"exists,omitempty"`
 	Empty     string `json:"empty,omitempty"` // s3://BUCKET/PREFIX
+
+	// Version 2: the newest generation of a tree or volume that the transaction does not change.
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment,omitempty"`
 }
 
 // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
@@ -241886,6 +241999,7 @@ type TransactionResult struct {
 	Unchanged   int64               `json:"unchanged,omitempty"`   // keys that had the object already
 	Bytes       int64               `json:"bytes"`                 // of the objects written
 	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
+	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -241940,11 +242054,17 @@ func (q *TransactionRequest) names(fn func(bucket string) error) error {
 }
 
 func (q *TransactionRequest) check() error {
-	if len(q.Do) == 0 {
+	if len(q.Do)+len(q.Roots) == 0 {
 		return txnErr("no change is asked for")
+	}
+	if err := q.checkRoots(); err != nil {
+		return err
 	}
 	for i := range q.If {
 		c := &q.If[i]
+		if c.Tree+c.Volume != "" {
+			continue
+		}
 		facts := 0
 		for _, x := range []bool{c.ETag != "", c.VersionID != "", c.Exists != nil} {
 			if x {
@@ -242140,6 +242260,9 @@ func (p *transactionPlan) conditions(l []TransactionCondition) error {
 		fail := func(format string, a ...any) error {
 			return fmt.Errorf("%w %d: "+format, append([]any{errTransactionCond, i}, a...)...)
 		}
+		if c.Tree+c.Volume != "" {
+			continue // rootTxn.reserve asks them
+		}
 		if c.Empty != "" {
 			if err := p.below(c.Empty, func(key string, _ *transactionKey) error { return fail("%s is not empty: %q", c.Empty, key) }); err != nil {
 				return err
@@ -242299,8 +242422,15 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 		}
 		res.Objects = append(res.Objects, TransactionObject{Object: c.Put, ETag: puts[i].e.etag, VersionID: puts[i].e.manifestUUID, Size: puts[i].e.size})
 	}
+	if req.typed() {
+		if req.roots, err = s.stageRoots(ctx, &req); err != nil {
+			return TransactionResult{}, err
+		}
+		res.Roots = req.roots.results()
+		defer req.roots.end()
+	}
 	if err := ctx.Err(); err != nil {
-		return res, err
+		return TransactionResult{}, err
 	}
 	err = s.submitSerialMutation(func() error { return s.commitTransaction(&req, puts, &res) })
 	if err != nil {
@@ -242338,6 +242468,9 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	if err := p.conditions(req.If); err != nil {
+		return err
+	}
+	if err := req.roots.reserve(); err != nil {
 		return err
 	}
 	for i := range req.Do {
@@ -242436,9 +242569,10 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	res.DryRun = req.DryRun
-	if len(items) == 0 || req.DryRun {
+	if len(items)+len(req.Roots) == 0 || req.DryRun {
 		return nil
 	}
+	req.roots.rows(&w)
 	res.Transaction = id
 	if req.op != nil {
 		w.head.receipt, w.head.digest = true, req.digest
@@ -242463,6 +242597,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		return err
 	}
 	written = true
+	req.roots.decide()
 	var first uint64
 	if s.txnOn() && s.journal.txnUnitFits(recs) {
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
@@ -242477,8 +242612,15 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		}
 	}
 	if err != nil {
+		req.roots.failed(err)
 		return fmt.Errorf("journal append failed: %w", err)
 	}
+	// Roots and objects change while nothing can look at either.
+	visible, err := req.roots.install()
+	if err != nil {
+		return err
+	}
+	defer visible()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	// Past the durability boundary nothing may fail: every lookup was resolved above.
@@ -242573,12 +242715,14 @@ func (srv *Server) handleTransaction(w http.ResponseWriter, r *http.Request, che
 	}
 	var req TransactionRequest
 	err := volJSON(body, &req) // an unknown field could be a condition
-	if err == nil && req.Version != transactionVersionAPI {
-		err = txnErr("transaction_version must be %d", transactionVersionAPI)
+	if err == nil && (req.Version < 1 || req.Version > transactionVersionAPI || req.Version < 2 && req.typed()) {
+		err = txnErr("transaction_version must be 1 or, with roots, %d", transactionVersionAPI)
 	}
 	if err == nil {
 		if o := ownScope(r); o != nil {
-			err = req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) })
+			if err = req.names(func(bucket string) error { return srv.store.ownHas(o, "bucket", bucket, errNoSuchBucket) }); err == nil {
+				err = srv.store.ownRoots(o, &req)
+			}
 		}
 	}
 	if err != nil {
@@ -242655,7 +242799,7 @@ func writeTransactionError(w http.ResponseWriter, err error) {
 	case operationErrorCode(err) != "":
 		writeSyncError(w, http.StatusBadRequest, operationErrorCode(err), err.Error())
 	default:
-		writeVolumeError(w, err)
+		writeTreeError(w, err)
 	}
 }
 
@@ -242665,10 +242809,14 @@ func postTransaction(cfg syncClientConfig, req *TransactionRequest, id string) (
 	if err != nil {
 		return res, err
 	}
-	if d.Transaction < transactionVersionAPI {
-		return res, errors.New("the server does not change several objects in one transaction")
+	if req.Version = 1; req.typed() {
+		req.Version = 2
 	}
-	req.Version = transactionVersionAPI
+	if d.Transaction < 1 {
+		return res, errors.New("the server does not change several objects in one transaction")
+	} else if d.Transaction < req.Version {
+		return res, errors.New("the server publishes no generations of trees and volumes in transactions")
+	}
 	body, err := json.Marshal(req)
 	if err != nil {
 		return res, err
@@ -250829,21 +250977,7 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 		return x, err
 	}
 	defer release()
-	if size := w.Size(); q.Offset > size || total > size-q.Offset {
-		return x, fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, total, q.Offset, size)
-	}
-	if _, err := x.each(ranges, func(at, n int64, r *RootRange, in *composeInput) error {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if at += q.Offset; in != nil {
-			return w.compose(x, at, in, r.Offset, n)
-		} else if r.Data == nil {
-			return w.Discard(at, n)
-		}
-		_, err := w.WriteAt(r.Data, at)
-		return err
-	}); err != nil {
+	if err := w.composeRanges(ctx, x, q.Offset, total, ranges); err != nil {
 		return x, err
 	}
 	if req.SHA256 != "" {
@@ -250864,6 +250998,26 @@ func (s *Store) composeVolume(ctx context.Context, req *ComposeRequest, ranges [
 	res.ComposeIntoResult = &ComposeIntoResult{Volume: r.Volume, Generation: r.Gen, Commitment: hex.EncodeToString(r.commit[:]), Stored: &st}
 	res.Size, res.SHA256 = total, req.SHA256
 	return x, nil
+}
+
+// composeRanges writes ranges, total bytes, from off on.
+func (w *VolumeWriter) composeRanges(ctx context.Context, x *rootSources, off, total int64, ranges []RootRange) error {
+	if size := w.Size(); off > size || total > size-off {
+		return fmt.Errorf("%w: %d bytes at %d, the volume has %d: resize it first", errVolumeRange, total, off, size)
+	}
+	_, err := x.each(ranges, func(at, n int64, r *RootRange, in *composeInput) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if at += off; in != nil {
+			return w.compose(x, at, in, r.Offset, n)
+		} else if r.Data == nil {
+			return w.Discard(at, n)
+		}
+		_, err := w.WriteAt(r.Data, at)
+		return err
+	})
+	return err
 }
 
 // ownInto checks where a composition goes, and makes a new root the owner's.
@@ -250993,25 +251147,7 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 	res.Status = "missing"
 	defer s.beginOp()() // keeps the pins of the chunks until the generation is there
 	defer s.maintTouch()
-	seen := map[[32]byte]bool{}
-	if err := each(func(n int, op *FileTreeOp) error {
-		for i := range op.Chunks {
-			p := &op.Chunks[i]
-			if p.SHA256 == "" {
-				continue
-			}
-			sum, err := decodeHexSHA256(p.SHA256)
-			if err != nil || p.Length <= 0 || p.Length > cdcMaxChunkSize {
-				return fmt.Errorf("operation %d: %w: chunk %q of %d bytes", n, errVolumeArgument, p.SHA256, p.Length)
-			}
-			if !seen[sum] {
-				if seen[sum] = true; !s.knownPresent(sum, int(p.Length)) && len(res.Missing) < treeMaxMissing {
-					res.Missing = append(res.Missing, syncChunkDescriptor{p.SHA256, p.Length})
-				}
-			}
-		}
-		return nil
-	}); err != nil || len(res.Missing) > 0 {
+	if res.Missing, err = s.treeMissing(each); err != nil || len(res.Missing) > 0 {
 		return res, err
 	}
 	var t *FileTree
@@ -251056,6 +251192,30 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 		res.Dropped, err = s.FileTreeRetain(tree, opt.Keep)
 	}
 	return res, err
+}
+
+// treeMissing pins the chunks that a batch names and lists those that the store lacks.
+func (s *Store) treeMissing(each func(func(n int, op *FileTreeOp) error) error) (missing []syncChunkDescriptor, err error) {
+	seen := map[[32]byte]bool{}
+	err = each(func(n int, op *FileTreeOp) error {
+		for i := range op.Chunks {
+			p := &op.Chunks[i]
+			if p.SHA256 == "" {
+				continue
+			}
+			sum, err := decodeHexSHA256(p.SHA256)
+			if err != nil || p.Length <= 0 || p.Length > cdcMaxChunkSize {
+				return fmt.Errorf("operation %d: %w: chunk %q of %d bytes", n, errVolumeArgument, p.SHA256, p.Length)
+			}
+			if !seen[sum] {
+				if seen[sum] = true; !s.knownPresent(sum, int(p.Length)) && len(missing) < treeMaxMissing {
+					missing = append(missing, syncChunkDescriptor{p.SHA256, p.Length})
+				}
+			}
+		}
+		return nil
+	})
+	return missing, err
 }
 
 // fileTreeNewOnly is fileTreeNewAs for an ID that must not have a tree yet.
@@ -252591,6 +252751,1045 @@ func hostBootID() []byte {
 		return fmt.Appendf(nil, "%x", out)
 	}
 	return bytes.TrimRight(out, "\x00\n")
+}
+
+// =============================================================================
+// 16zx. Transactions that publish generations of trees and volumes (DF204)
+//
+// A transaction (section 16zq) can also make the next generation of file trees and volumes, together with its changes of
+// objects: a pointer and the directory it names, a disk image and the tree or object that describes it. Whoever looks finds all
+// of it or nothing, also after a crash. Nothing else about roots changes: one root by itself is published by its rename as before.
+//
+// Participants. Each names the generation it follows (expect), which must still be the head, or is new under an ID that the
+// client chose. The next generation is
+//   - from: a generation of another tree or volume, or an older one of the same. It was made and can be checked at leisure, under
+//     its own ID, where nobody takes it for the live one. What it names is named again: one small file, whatever its size.
+//   - do, write: operations on the tree, ranges for the volume, as a batch (16zv) or a composition (16zu) has them.
+//
+// It always gets the number expect+1, so that an object of the same transaction can name it. A condition on a tree or volume
+// names a head that must not move, without changing it.
+//
+// Steps, and what a crash leaves after each:
+//  1. Every participant is opened as its only writer, in the order of kinds and IDs, and a stale expectation ends the
+//     request before anything is stored. Then content, map nodes and roots are stored, without a lock on anything else.
+//     The roots have names of temporary files: no listing, reader or collection takes them for generations.
+//  2. The intent, journal/roots-<uuid>.zrp, holds the bytes of all these roots and where the journal ended. Alone it means nothing.
+//  3. In the queue of the namespace's changes: conditions are checked, all roots concerned are reserved, and the transaction's
+//     frames are appended, which now also have a row with the commitment of every root. THE DECISION is that this frame is durable.
+//  4. While neither roots nor the namespace can be looked at, the staged files get their names and the objects their rows.
+//  5. Without the queue: the directories are synced, then the intent is removed, and the reservations and writers end.
+//
+// Recovery. An owner open that finds an intent reads the journal from where the intent says. If a complete transaction there has
+// rows for exactly these roots, it was decided: roots that are missing are written from the intent. Else the intent goes, and
+// what was staged is garbage like that of any failed write. A generation that was removed since is not brought back: the
+// reservations keep a participant from being removed before its intent is. A read-only open cannot complete anything, so it reports a
+// view between the two as degraded, as it does for publication units (section 4e).
+//
+// While an intent exists journal history is not folded, because a fold keeps of a transaction what its rows stand for in the
+// namespace, and roots are not in it. For the same reason `journal unseal` needs no rule for them: it opens the store first.
+//
+// Waiting. A publication or removal of a reserved root waits; that is one append of the journal, and for participants also the
+// sync of step 5. Reads never wait for a disk. Transactions reserve inside the queue, one at a time, and open writers in one
+// order, so they do not wait for each other in a circle.
+//
+// If the append fails and may yet have reached the disk, or a staged file cannot get its name, nobody knows the outcome until
+// the next open. The journal then refuses changes, as after any such failure, and so do the participants.
+//
+// Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
+// one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
+// the plain names see every intermediate state. Rows for every generation in the journal would give one log for all, and every
+// commit of a volume the queue and the cost of the namespace; here only transactions pay it.
+// =============================================================================
+
+const (
+	rootTxnFeature = "roottxn"
+	rootTxnMagic   = "ZRP1"
+	rootTxnPrefix  = "roots-"
+	rootTxnExt     = ".zrp"
+	rootTxnMax     = 32 // participants
+	rootTxnFacts   = 64 // conditions on trees and volumes
+
+	hookRootTxnStaged    = "root-txn-staged"    // the intent is durable
+	hookRootTxnDecided   = "root-txn-decided"   // the frame is, nothing has its name
+	hookRootTxnInstalled = "root-txn-installed" // all have, not yet synced
+	hookRootTxnSynced    = "root-txn-synced"    // the intent is still there
+)
+
+// rootTxns is what a store knows of such transactions; but for gate and the counters under volState.mu.
+type rootTxns struct {
+	held     map[string]*rootTxn // reserved roots, by rootTxnKey
+	doubt    map[string]error    // roots whose next generation is known at the next open only
+	freed    *sync.Cond
+	open     atomic.Int64  // intents in the journal's directory
+	installs atomic.Uint64 // transactions that took effect; it changes under commitMu
+	pending  int           // read-only open: decided, but not in place
+	// gate is held for reading by each listing and each read of a root file, neither of which takes another lock, and for
+	// writing while the roots of a transaction get their names.
+	gate sync.RWMutex
+}
+
+// rootTxnRow is the journal's row of a published root.
+type rootTxnRow struct {
+	kind   byte // 1 a volume, 2 a file tree
+	id     [16]byte
+	gen    uint64
+	commit [32]byte
+}
+
+func (r *rootTxnRow) read(b *binaryManifestReader) {
+	if k := b.take(1); b.err == nil {
+		r.kind = k[0]
+	}
+	copy(r.id[:], b.take(16))
+	r.gen = b.uvarint(math.MaxUint64)
+	copy(r.commit[:], b.take(32))
+	if b.err == nil && (r.kind < 1 || r.kind > 2 || r.gen == 0) {
+		b.err = errors.New("impossible root")
+	}
+}
+
+func (r *rootTxnRow) append(b []byte) []byte {
+	b = append(append(b, r.kind), r.id[:]...)
+	return append(binary.AppendUvarint(b, r.gen), r.commit[:]...)
+}
+
+func rootTxnKey(k *rootKind, id string) string { return k.dir + "/" + id }
+
+func (r *bundleRoot) txnRow() rootTxnRow {
+	return rootTxnRow{map[*rootKind]byte{volumeKind: 1, fileTreeKind: 2}[r.kind], volUUIDBytes(r.id), r.gen, r.commit}
+}
+
+// await returns once no transaction has the root reserved, with an error if its state is in doubt. Held: v.mu, which it
+// lets go meanwhile.
+func (v *volState) await(k *rootKind, id string) error {
+	key := rootTxnKey(k, id)
+	for v.txns.held[key] != nil {
+		v.txns.freed.Wait()
+	}
+	return v.txns.doubt[key]
+}
+
+// readRootFile reads a root's file.
+func (s *Store) readRootFile(k *rootKind, id string, gen uint64) ([]byte, error) {
+	s.vols.txns.gate.RLock()
+	defer s.vols.txns.gate.RUnlock()
+	return os.ReadFile(s.rootPath(k, id, gen))
+}
+
+// ---- requests --------------------------------------------------------------------------
+
+// TransactionRoot is the next generation of one file tree or volume. Exactly one of Tree and Volume is set.
+type TransactionRoot struct {
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Create     bool   `json:"create,omitempty"`     // there is none of this ID, which the client made
+	Expect     uint64 `json:"expect,omitempty"`     // the head; needed unless Create
+	Commitment string `json:"commitment,omitempty"` // of that generation: refuse any other
+
+	From *TransactionFrom `json:"from,omitempty"`
+
+	Do    []FileTreeOp       `json:"do,omitempty"`    // tree: what a batch has
+	Write []TransactionWrite `json:"write,omitempty"` // volume
+	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
+	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
+}
+
+// TransactionFrom names a generation of the same kind whose content the new one has.
+type TransactionFrom struct {
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment,omitempty"` // refuse any other
+}
+
+// TransactionWrite puts ranges one after the other into a volume.
+type TransactionWrite struct {
+	Offset int64       `json:"offset"`
+	Ranges []RootRange `json:"ranges"`
+}
+
+// TransactionRooted is a generation that a transaction made.
+type TransactionRooted struct {
+	Tree       string `json:"tree,omitempty"`
+	Volume     string `json:"volume,omitempty"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+}
+
+func (r *TransactionRoot) root() (*rootKind, string) {
+	if r.Volume != "" {
+		return volumeKind, r.Volume
+	}
+	return fileTreeKind, r.Tree
+}
+
+func (c *TransactionCondition) root() (*rootKind, string) {
+	return (&TransactionRoot{Tree: c.Tree, Volume: c.Volume}).root()
+}
+
+// typed reports whether the request concerns trees or volumes.
+func (q *TransactionRequest) typed() bool {
+	return len(q.Roots) > 0 || slices.ContainsFunc(q.If, func(c TransactionCondition) bool { return c.Tree+c.Volume != "" })
+}
+
+func rootCommitment(x string) bool {
+	_, err := decodeHexSHA256(x)
+	return x == "" || err == nil
+}
+
+func (q *TransactionRequest) checkRoots() error {
+	facts := 0
+	for i := range q.If {
+		c := &q.If[i]
+		if c.Tree+c.Volume == "" {
+			if c.Generation != 0 || c.Commitment != "" {
+				return txnErr("condition %d: a generation belongs to a tree or volume", i)
+			}
+			continue
+		}
+		_, id := c.root()
+		if c.Tree != "" && c.Volume != "" || c.Object+c.Empty+c.ETag+c.VersionID != "" || c.Exists != nil || !validSnapshotUUID(id) ||
+			c.Generation == 0 || !rootCommitment(c.Commitment) {
+			return txnErr("condition %d needs the UUID of a tree or a volume and its generation", i)
+		}
+		facts++
+	}
+	if len(q.Roots) > rootTxnMax || facts > rootTxnFacts {
+		return txnErr("more than %d trees and volumes, or %d conditions on some", rootTxnMax, rootTxnFacts)
+	}
+	seen := map[string]bool{}
+	for i := range q.Roots {
+		r := &q.Roots[i]
+		k, id := r.root()
+		bad := func(format string, a ...any) error {
+			return txnErr("root %d: "+format, append([]any{i}, a...)...)
+		}
+		switch {
+		case r.Tree != "" && r.Volume != "" || !validSnapshotUUID(id) || isOwnerID(id):
+			return bad("needs the UUID of a tree or of a volume")
+		case seen[rootTxnKey(k, id)]:
+			return bad("%s %s is there twice", k.name(), id)
+		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
+			return bad("needs the generation it follows (expect), or create")
+		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
+			return bad("a tree has operations (do), a volume ranges to write, a size and a note")
+		case r.From != nil && (r.Do != nil || r.Write != nil || r.Size != 0):
+			return bad("its content is either from another generation or written here")
+		case r.From != nil && (!validSnapshotUUID(r.From.ID) || r.From.Generation == 0 || !rootCommitment(r.From.Commitment)):
+			return bad("from needs the UUID of a %s and a generation", k.name())
+		case r.Size < 0 || k == volumeKind && r.Create && r.From == nil && r.Size == 0:
+			return bad("a new volume needs its size")
+		}
+		seen[rootTxnKey(k, id)] = true
+		for j := range r.Do {
+			if r.Do[j].File != "" {
+				return bad("operation %d: a server reads no files of its host; send the content", j+1)
+			}
+		}
+		for j := range r.Write {
+			if r.Write[j].Offset < 0 {
+				return bad("write %d has a negative offset", j)
+			}
+		}
+	}
+	return nil
+}
+
+// ownRoots checks for an owner what the request names, and makes new roots the owner's.
+func (s *Store) ownRoots(o *owner, q *TransactionRequest) error {
+	has := func(k *rootKind, id string) error { return s.ownHas(o, k.name(), id, k.none) }
+	for i := range q.If {
+		if k, id := q.If[i].root(); id != "" {
+			if err := has(k, id); err != nil {
+				return err
+			}
+		}
+	}
+	var claims []ownClaim
+	var src []ComposeSource
+	take := func(ranges []RootRange) {
+		for i := range ranges {
+			if ranges[i].From != nil {
+				src = append(src, *ranges[i].From)
+			}
+		}
+	}
+	for i := range q.Roots {
+		r := &q.Roots[i]
+		k, id := r.root()
+		if err := has(k, id); err != nil {
+			key := ownKey{k.name(), id}
+			if !r.Create || !validSnapshotUUID(id) || s.ownLive(key, nil) || q.DryRun {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+			claims = append(claims, ownClaim{o, key})
+		}
+		if r.From != nil {
+			if err := has(k, r.From.ID); err != nil {
+				return fmt.Errorf("root %d: %w", i, err)
+			}
+		}
+		for j := range r.Do {
+			if f := r.Do[j].From; f != nil {
+				src = append(src, *f)
+			}
+			take(r.Do[j].Ranges)
+		}
+		for j := range r.Write {
+			take(r.Write[j].Ranges)
+		}
+	}
+	if err := cmp.Or(s.ownSources(o, src), q.check()); err != nil { // before anything is claimed
+		return err
+	}
+	return s.ownClaims(claims)
+}
+
+// ---- staging ---------------------------------------------------------------------------
+
+// rootPart is one participant: what it is, and once it is staged what its commit left to do.
+type rootPart struct {
+	s    *Store
+	q    *TransactionRoot
+	kind *rootKind
+	id   string
+	head *bundleRoot // nil: a new one
+
+	vol  *VolumeWriter
+	tree *FileTree
+	src  *bundleRoot // of from
+	free func() error
+
+	next  *bundleRoot
+	tmp   string // the staged file of next
+	made  bool   // the directory
+	named func() // when next has its name, under vols.mu
+	after func() // when it is sure to stay
+}
+
+func (p *rootPart) path() string { return p.s.rootPath(p.kind, p.id, p.next.gen) }
+
+// stage takes over a root that is complete but for its name: what publishStaged would be given.
+func (p *rootPart) stage(tmp string, err error, next *bundleRoot, named func()) error {
+	if err != nil {
+		return err
+	}
+	p.tmp, p.next, p.named = tmp, next, named
+	p.made = p.head == nil
+	return p.s.makeRootDir(p.kind, p.id)
+}
+
+// open makes the participant's writer, which keeps every other one away until close.
+func (p *rootPart) open(ctx context.Context) (err error) {
+	s, q := p.s, p.q
+	if q.From != nil {
+		if err := p.source(); err != nil {
+			return err
+		}
+	}
+	if q.Create && q.From != nil && s.ownerOf(p.kind.name(), p.id) == nil {
+		if err := s.ownDerived(p.kind.name(), p.src.id, p.kind.name(), p.id); err != nil {
+			return err
+		}
+	}
+	if p.kind == fileTreeKind {
+		p.tree, err = composeWriter(ctx, func() bool { return s.treeMounted(p.id) }, func() (*FileTree, error) {
+			if q.Create {
+				return s.fileTreeNewOnly(p.id)
+			}
+			return s.FileTreeOpen(p.id, q.Expect)
+		})
+		if err == nil && !q.Create {
+			r := p.tree.Head()
+			p.head = &bundleRoot{fileTreeKind, r.Tree, r.Gen, r.commit, nil, r}
+		}
+	} else {
+		p.vol, err = composeWriter(ctx, func() bool { return s.volHandles.writerOf(p.id) != "" }, func() (*VolumeWriter, error) {
+			if !q.Create {
+				return s.VolumeOpenWriter(p.id, q.Expect)
+			}
+			geo, err := VolumeGeometry{}.geo()
+			size := q.Size
+			if p.src != nil {
+				geo, size = p.src.vol.geo, p.src.vol.Size
+			}
+			if err == nil && size > volMaxSize {
+				err = fmt.Errorf("%w: a volume of %d bytes", errVolumeArgument, size)
+			}
+			if err != nil {
+				return nil, err
+			}
+			w, err := s.volWriter(&VolumeRoot{Volume: p.id, Size: size, geo: geo}, 0)
+			if err != nil {
+				return nil, err
+			}
+			if _, err = s.VolumeRootAt(p.id, 0); !errors.Is(err, errNoSuchVolume) { // looked at as its only writer
+				w.Close()
+				return nil, cmp.Or(err, fmt.Errorf("%w: volume %s exists", errVolumeConflict, p.id))
+			}
+			return w, nil
+		})
+		if err == nil && !q.Create {
+			r := p.vol.Head()
+			p.head = &bundleRoot{volumeKind, r.Volume, r.Gen, r.commit, r, nil}
+		}
+	}
+	if err != nil || p.head == nil {
+		return err
+	}
+	if p.head.gen != q.Expect { // the open completed a checkpoint that a crash had cut off
+		return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, p.head.gen, q.Expect)
+	}
+	if err := composeCommitment(q.Commitment, p.head.commit); err != nil {
+		return fmt.Errorf("%w: generation %d: %v", errVolumeConflict, p.head.gen, err)
+	}
+	if p.src != nil && p.vol != nil {
+		if p.src.vol.geo != p.head.vol.geo {
+			return fmt.Errorf("%w: volume %s has other blocks than %s", errVolumeArgument, p.src.id, p.id)
+		}
+		if p.vol.logged > 0 {
+			return fmt.Errorf("%w: volume %s has flushed edits after generation %d, which would be lost: publish them first", errVolumeConflict, p.id, p.head.gen)
+		}
+	}
+	return nil
+}
+
+// source holds the generation that the new one is made from.
+func (p *rootPart) source() error {
+	f := p.q.From
+	if p.kind == volumeKind {
+		rd, err := p.s.VolumeOpenReader(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.free = &bundleRoot{volumeKind, f.ID, rd.root.Gen, rd.root.commit, rd.root, nil}, rd.Close
+	} else {
+		rd, err := p.s.FileTreeOpenReader(f.ID, f.Generation)
+		if err != nil {
+			return err
+		}
+		p.src, p.free = &bundleRoot{fileTreeKind, f.ID, rd.root.Gen, rd.root.commit, nil, rd.root}, rd.Close
+	}
+	if err := composeCommitment(f.Commitment, p.src.commit); err != nil {
+		return fmt.Errorf("%w: from %s: %v", errVolumeConflict, volKey(f.ID, f.Generation), err)
+	}
+	return nil
+}
+
+// fill stores the next generation.
+func (p *rootPart) fill(ctx context.Context) error {
+	q := p.q
+	if p.src != nil {
+		return p.adopt()
+	}
+	if t := p.tree; t != nil {
+		each := func(fn func(n int, op *FileTreeOp) error) error {
+			for i := range q.Do {
+				if err := cmp.Or(ctx.Err(), fn(i+1, &q.Do[i])); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		missing, err := p.s.treeMissing(each)
+		if err == nil && len(missing) > 0 {
+			err = ftErr("chunks", missing[0].SHA256, errFileTreeChunk)
+		}
+		if err != nil {
+			return err
+		}
+		if err := each(func(n int, op *FileTreeOp) error {
+			if err := t.Apply(op); err != nil {
+				return fmt.Errorf("operation %d: %w", n, err)
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		t.part = p
+		_, err = t.Commit()
+		return err
+	}
+	w := p.vol
+	if q.Size != 0 && q.Size != w.Size() {
+		if err := w.Resize(q.Size); err != nil {
+			return err
+		}
+	}
+	x := p.s.rootSources()
+	defer x.held.close()
+	for i := range q.Write {
+		c := &q.Write[i]
+		total, err := x.each(c.Ranges, func(_, _ int64, _ *RootRange, _ *composeInput) error { return nil })
+		if err == nil {
+			err = w.composeRanges(ctx, x, c.Offset, total, c.Ranges)
+		}
+		if err != nil {
+			return fmt.Errorf("write %d: %w", i, err)
+		}
+	}
+	note, err := volNote(q.Note)
+	if err != nil {
+		return err
+	}
+	w.note, w.part = note, p
+	_, err = w.commit(true)
+	return err
+}
+
+// adopt makes the next generation out of the maps of src.
+func (p *rootPart) adopt() error {
+	gen, parent := uint64(0), [32]byte{}
+	if p.head != nil {
+		gen, parent = p.head.gen, p.head.commit
+	}
+	oid, ogen, ocommit := p.src.id, p.src.gen, p.src.commit
+	if p.src.id == p.id { // an older state of its own
+		oid, ogen, ocommit = p.head.origin()
+	}
+	if p.kind == volumeKind {
+		note, err := volNote(p.q.Note)
+		if err != nil {
+			return err
+		}
+		r := *p.src.vol
+		r.Volume, r.Gen, r.ParentGen, r.Parent, r.Created = p.id, gen+1, gen, parent, time.Now().UTC()
+		r.OriginVol, r.OriginGen, r.Origin = oid, ogen, ocommit
+		if note != nil {
+			r.Note = note
+		}
+		return p.s.volPublishIn(p, &r, nil)
+	}
+	r := *p.src.tree
+	r.Tree, r.Gen, r.ParentGen, r.Parent, r.Created = p.id, gen+1, gen, parent, ftNow().UTC()
+	r.OriginID, r.OriginGen, r.Origin = oid, ogen, ocommit
+	return p.s.ftPublishIn(p, &r, nil)
+}
+
+func (p *rootPart) close() {
+	if p.vol != nil {
+		p.vol.Close()
+	}
+	if p.tree != nil {
+		p.tree.Close()
+	}
+	if p.free != nil {
+		p.free()
+	}
+}
+
+// rootTxn is the part of a transaction that concerns trees and volumes. A nil one has none.
+type rootTxn struct {
+	s      *Store
+	parts  []*rootPart // in the order in which they are opened
+	asked  []*rootPart // the same as in the request
+	conds  []TransactionCondition
+	intent string // its path; "": nothing is to be published
+	kept   []string
+	done   bool  // decided, and in place
+	doubt  error // whether it was decided, or whether all of it is in place, is not known
+}
+
+// stageRoots does what comes before the queue. The caller ends the result.
+func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootTxn, err error) {
+	if s.sharedOpen {
+		return nil, errors.New("transaction: the store is open read-only")
+	}
+	if s.journal.group != nil {
+		return nil, txnErr("trees and volumes take no part in a store with grouped journal frames")
+	}
+	x = &rootTxn{s: s}
+	defer func() {
+		if err != nil {
+			x.end()
+			x = nil
+		}
+	}()
+	for i := range q.If {
+		if q.If[i].Tree+q.If[i].Volume != "" {
+			x.conds = append(x.conds, q.If[i])
+		}
+	}
+	if len(q.Roots) == 0 {
+		return x, nil
+	}
+	adm, err := s.space.admit(s.root, 0)
+	if err != nil {
+		return x, err
+	}
+	defer adm.release()
+	order := make([]int, len(q.Roots))
+	for i := range q.Roots {
+		order[i] = i
+		k, id := q.Roots[i].root()
+		x.asked = append(x.asked, &rootPart{s: s, q: &q.Roots[i], kind: k, id: id})
+	}
+	slices.SortFunc(order, func(a, b int) int {
+		p, q := x.asked[a], x.asked[b]
+		return strings.Compare(rootTxnKey(p.kind, p.id), rootTxnKey(q.kind, q.id))
+	})
+	for _, i := range order {
+		p := x.asked[i]
+		x.parts = append(x.parts, p)
+		if err := p.open(ctx); err != nil {
+			return x, fmt.Errorf("root %d: %w", i, err)
+		}
+	}
+	release, err := s.ingestSlots.acquireFor(ctx, "transaction") // after the writers: who waits for those takes no slot
+	if err != nil {
+		return x, err
+	}
+	defer release()
+	for _, i := range order {
+		if err := x.asked[i].fill(ctx); err != nil {
+			return x, fmt.Errorf("root %d: %w", i, err)
+		}
+	}
+	if q.DryRun {
+		return x, nil
+	}
+	if err := cmp.Or(s.ensureFeature(transactionFeature), s.ensureFeature(rootTxnFeature)); err != nil {
+		return x, err
+	}
+	s.vols.txns.open.Add(1) // before the end of the journal is looked at: from here on nothing after it folds
+	x.intent = filepath.Join(s.root, "journal", rootTxnPrefix+newUUIDv7()+rootTxnExt)
+	roots := make([]*bundleRoot, len(x.parts))
+	for i, p := range x.parts {
+		roots[i] = p.next
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), x.intent, encodeRootIntent(s.journal.end.Load(), roots)); err != nil {
+		return x, err
+	}
+	if err := syncDir(filepath.Dir(x.intent)); err != nil {
+		return x, err
+	}
+	fireTestHook(hookRootTxnStaged)
+	return x, nil
+}
+
+// results lists the generations as they will be.
+func (x *rootTxn) results() (out []TransactionRooted) {
+	for _, p := range x.asked {
+		r := TransactionRooted{Tree: p.id, Generation: p.next.gen, Commitment: hex.EncodeToString(p.next.commit[:])}
+		if p.kind == volumeKind {
+			r.Tree, r.Volume = "", p.id
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// ---- the decision ----------------------------------------------------------------------
+
+// reserve checks heads, and keeps them as they are until end. Held: commitMu.
+func (x *rootTxn) reserve() error {
+	if x == nil {
+		return nil
+	}
+	s := x.s
+	v := &s.vols
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.txns.held == nil {
+		v.txns.held, v.txns.freed = map[string]*rootTxn{}, sync.NewCond(&v.mu)
+	}
+	keep := func(k *rootKind, id string) error {
+		key := rootTxnKey(k, id)
+		if v.txns.held[key] == x {
+			return nil
+		}
+		if err := v.await(k, id); err != nil {
+			return err
+		}
+		v.txns.held[key] = x
+		x.kept = append(x.kept, key)
+		return nil
+	}
+	for i := range x.conds {
+		c := &x.conds[i]
+		k, id := c.root()
+		if err := keep(k, id); err != nil {
+			return err
+		}
+		r, err := s.typedRoot(k, id, 0)
+		if err != nil {
+			return err
+		}
+		if err := composeCommitment(c.Commitment, r.commit); err != nil || r.gen != c.Generation {
+			return fmt.Errorf("%w: the head of %s %s is generation %d (%x)", errTransactionCond, k.name(), id, r.gen, r.commit[:4])
+		}
+	}
+	for _, p := range x.parts {
+		if err := keep(p.kind, p.id); err != nil {
+			return err
+		}
+		r, err := s.typedRoot(p.kind, p.id, 0) // the writer sees to it that it is still what it was
+		switch {
+		case p.head == nil && errors.Is(err, p.kind.none):
+		case err != nil:
+			return err
+		case p.head == nil || r.commit != p.head.commit:
+			return fmt.Errorf("%w: %s %s moved to generation %d", errVolumeConflict, p.kind.name(), p.id, r.gen)
+		}
+	}
+	return nil
+}
+
+func (x *rootTxn) rows(w *transactionWriter) {
+	if x != nil {
+		for _, p := range x.parts {
+			w.addRoot(p.next.txnRow())
+		}
+	}
+}
+
+// decide is called before the append: from then on only its result, or an open, tells what became of the transaction.
+func (x *rootTxn) decide() {
+	if x != nil && x.intent != "" {
+		x.doubt = errors.New("transaction: it stopped at its decision; the store must be reopened")
+	}
+}
+
+// failed is told that the append failed. Whether the frames count is known unless the journal is poisoned.
+func (x *rootTxn) failed(err error) {
+	if x == nil || x.intent == "" {
+		return
+	}
+	j := x.s.journal
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if x.doubt = nil; j.poisoned != nil {
+		x.doubt = err
+	}
+}
+
+// install gives the staged roots their names. Until visible is called nobody looks at a root; the caller changes the
+// namespace before that. On an error the state is the one before, and the next open completes the transaction. Held: commitMu.
+func (x *rootTxn) install() (visible func(), err error) {
+	if x == nil || x.intent == "" {
+		return func() {}, nil
+	}
+	fireTestHook(hookRootTxnDecided)
+	t := &x.s.vols.txns
+	x.s.vols.mu.Lock()
+	t.gate.Lock()
+	n := 0
+	for ; n < len(x.parts) && err == nil; n++ {
+		err = os.Rename(x.parts[n].tmp, x.parts[n].path())
+	}
+	if err != nil {
+		for n--; n > 0; n-- {
+			err = errors.Join(err, os.Rename(x.parts[n-1].path(), x.parts[n-1].tmp))
+		}
+	}
+	t.gate.Unlock()
+	if err != nil {
+		x.s.vols.mu.Unlock()
+		x.doubt = fmt.Errorf("transaction: decided, but a generation did not get its name; the store must be reopened: %w", err)
+		x.s.journal.poison(x.doubt)
+		return nil, x.doubt
+	}
+	for _, p := range x.parts {
+		if p.named != nil {
+			p.named()
+		}
+	}
+	t.installs.Add(1)
+	x.done, x.doubt = true, nil
+	return x.s.vols.mu.Unlock, nil
+}
+
+// end settles what was done, or takes away what was staged, and lets go of the participants.
+func (x *rootTxn) end() {
+	s := x.s
+	t := &s.vols.txns
+	if x.done {
+		fireTestHook(hookRootTxnInstalled)
+		if err := x.sync(); err != nil { // it counts, and a crash would be repaired from the intent, which must stay therefore
+			log.Printf("zeros3: transaction: syncing the directories of its roots: %v", err)
+			x.doubt = fmt.Errorf("transaction: its roots could not be synced; the store must be reopened: %w", err)
+		}
+		for _, p := range x.parts {
+			if p.after != nil && x.doubt == nil {
+				p.after()
+			}
+			s.ownEvent(p.kind, p.id)
+		}
+	} else {
+		for _, p := range x.parts {
+			if p.tmp != "" {
+				os.Remove(p.tmp)
+			}
+			if p.made && x.doubt == nil {
+				os.Remove(s.rootDir(p.kind, p.id)) // empty
+			}
+		}
+		if x.intent != "" && x.doubt == nil { // it says nothing without a decision, so this need not be durable
+			if err := os.Remove(x.intent); err == nil || os.IsNotExist(err) {
+				t.open.Add(-1)
+			}
+		}
+	}
+	if len(x.parts) > 0 {
+		s.maintTouch()
+	}
+	s.vols.mu.Lock()
+	if x.doubt != nil {
+		if t.doubt == nil {
+			t.doubt = map[string]error{}
+		}
+		for _, p := range x.parts {
+			t.doubt[rootTxnKey(p.kind, p.id)] = x.doubt
+		}
+	}
+	for _, k := range x.kept {
+		delete(t.held, k)
+	}
+	if t.freed != nil {
+		t.freed.Broadcast()
+	}
+	s.vols.mu.Unlock()
+	for _, p := range x.parts {
+		p.close()
+	}
+}
+
+// sync makes the new names durable, and then removes the intent, durably: once a participant can be removed, nothing may
+// bring it back.
+func (x *rootTxn) sync() error {
+	errs := make([]error, len(x.parts))
+	var wg sync.WaitGroup
+	for i, p := range x.parts {
+		wg.Go(func() { errs[i] = syncDir(p.s.rootDir(p.kind, p.id)) })
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	fireTestHook(hookRootTxnSynced)
+	if err := os.Remove(x.intent); err != nil {
+		return err
+	}
+	if err := syncDir(filepath.Dir(x.intent)); err != nil {
+		return err
+	}
+	x.s.vols.txns.open.Add(-1)
+	return nil
+}
+
+// ---- the intent and recovery -------------------------------------------------------------
+
+// encodeRootIntent: "ZRP1" | uvarint end of the journal | uvarint roots | per root uvarint length, bytes | SHA-256 of all before.
+func encodeRootIntent(end int64, roots []*bundleRoot) []byte {
+	b := binary.AppendUvarint([]byte(rootTxnMagic), uint64(end))
+	b = binary.AppendUvarint(b, uint64(len(roots)))
+	for _, r := range roots {
+		b = append(binary.AppendUvarint(b, uint64(len(r.raw()))), r.raw()...)
+	}
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...)
+}
+
+func parseRootIntent(b []byte) (end int64, roots []*bundleRoot, err error) {
+	n := len(b) - sha256.Size
+	if n < len(rootTxnMagic) || string(b[:len(rootTxnMagic)]) != rootTxnMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return 0, nil, errors.New("damaged intent")
+	}
+	r := binaryManifestReader{rest: b[len(rootTxnMagic):n]}
+	end = int64(r.uvarint(math.MaxInt64))
+	seen := map[string]bool{}
+	for range r.count(rootTxnMax) {
+		x, err := parseTypedRoot(r.take(r.count(volRootMaxSize)))
+		if err = cmp.Or(r.err, err); err != nil {
+			return 0, nil, fmt.Errorf("intent: %w", err)
+		}
+		if g, _ := x.parent(); g+1 != x.gen || seen[rootTxnKey(x.kind, x.id)] {
+			return 0, nil, errors.New("intent: impossible root")
+		}
+		seen[rootTxnKey(x.kind, x.id)] = true
+		roots = append(roots, x)
+	}
+	if r.err != nil || len(r.rest) > 0 || len(roots) == 0 {
+		return 0, nil, errors.New("malformed intent")
+	}
+	return end, roots, nil
+}
+
+func (s *Store) rootIntents() ([]string, error) {
+	if !s.hasFeature(rootTxnFeature) && !(s.refreshSharedFormat() && s.hasFeature(rootTxnFeature)) {
+		return nil, nil
+	}
+	return filepath.Glob(filepath.Join(filepath.Clean(globQuote(s.root)), "journal", rootTxnPrefix+"*"+rootTxnExt))
+}
+
+// globQuote makes a path that Glob takes literally.
+func globQuote(p string) string {
+	return strings.NewReplacer(`\`, `\\`, `*`, `\*`, `?`, `\?`, `[`, `\[`).Replace(p)
+}
+
+// decidedRoots reads the journal from an intent's place on for the transaction that has exactly its roots.
+func (s *Store) decidedRoots(from int64, roots []*bundleRoot) (bool, error) {
+	j := s.journal
+	end := j.end.Load()
+	if from >= end || j.log == nil {
+		return false, nil
+	}
+	start, seq, ok := j.log.frameFrom(from, end)
+	if !ok || start != from {
+		return false, fmt.Errorf("the journal has no frame at offset %d, where it ended before the transaction", from)
+	}
+	got := map[[16]byte]map[rootTxnRow]bool{}
+	parts := transactionParts{lenient: true, root: func(txn [16]byte, r rootTxnRow) {
+		if got[txn] == nil {
+			got[txn] = map[rootTxnRow]bool{}
+		}
+		got[txn][r] = true
+	}}
+	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, parts.each(func(journalRecord) error { return nil }))
+	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
+		err = errors.New(sc.Damage.Detail)
+	}
+	if err != nil {
+		return false, err
+	}
+	for _, rows := range got {
+		n := 0
+		for _, r := range roots {
+			if rows[r.txnRow()] {
+				n++
+			}
+		}
+		if n > 0 && (n != len(roots) || n != len(rows)) {
+			return false, errors.New("a transaction has some of the intent's roots, and not all")
+		}
+		if n > 0 {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// rootInPlace reports whether a decided root has its file. gone: it had, and it or its volume or tree was removed since.
+func (s *Store) rootInPlace(r *bundleRoot) (ok, gone bool, err error) {
+	b, err := os.ReadFile(s.rootPath(r.kind, r.id, r.gen))
+	if err == nil {
+		if bytes.Equal(b, r.raw()) {
+			return true, false, nil
+		}
+		if x, perr := parseTypedRoot(b); perr == nil {
+			return false, false, fmt.Errorf("%s %s is another generation (%x) than the decided one (%x)", r.kind.name(), volKey(r.id, r.gen), x.commit[:4], r.commit[:4])
+		}
+		return false, false, nil // damaged: the intent has it whole
+	} else if !os.IsNotExist(err) {
+		return false, false, err
+	}
+	gens, err := s.rootGenerations(r.kind, r.id)
+	if err != nil && !errors.Is(err, r.kind.none) {
+		return false, false, err
+	}
+	if len(gens) == 0 {
+		return false, r.gen > 1, nil
+	}
+	switch head := gens[len(gens)-1]; {
+	case head > r.gen:
+		return false, true, nil
+	case head != r.gen-1:
+		return false, false, fmt.Errorf("%s %s has generation %d, and the decided one is %d", r.kind.name(), r.id, head, r.gen)
+	}
+	return false, false, nil
+}
+
+// recoverRootTxns completes or forgets the transactions that a crash interrupted. An owner open calls it before anything
+// else can happen to the store.
+func (s *Store) recoverRootTxns() error {
+	names, err := s.rootIntents()
+	if err != nil || len(names) == 0 {
+		return err
+	}
+	for _, name := range names {
+		fail := func(err error) error { return fmt.Errorf("journal/%s: %w", filepath.Base(name), err) }
+		b, err := os.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		from, roots, err := parseRootIntent(b)
+		if err != nil {
+			return fail(err)
+		}
+		decided, err := s.decidedRoots(from, roots)
+		if err != nil {
+			return fail(err)
+		}
+		n := 0
+		for _, r := range roots {
+			dir := s.rootDir(r.kind, r.id)
+			if !decided {
+				if r.gen == 1 {
+					os.Remove(dir) // if it is empty
+				}
+				continue
+			}
+			ok, gone, err := s.rootInPlace(r)
+			if err != nil {
+				return fail(err)
+			}
+			if !ok && !gone {
+				if err := s.makeRootDir(r.kind, r.id); err != nil {
+					return err
+				}
+				if err := writeFileDurable(filepath.Join(s.root, "tmp"), s.rootPath(r.kind, r.id, r.gen), r.raw()); err != nil {
+					return err
+				}
+				n++
+			}
+			if !gone {
+				if err := syncDir(dir); err != nil {
+					return err
+				}
+			}
+			fireTestHook(hookRootTxnInstalled)
+		}
+		if decided && n > 0 {
+			log.Printf("zeros3: completed a transaction: %d of its %d generations were not in place", n, len(roots))
+		}
+		if err := os.Remove(name); err != nil {
+			return err
+		}
+	}
+	return syncDir(filepath.Join(s.root, "journal"))
+}
+
+// sharedRootTxns counts, for a read-only open, the transactions whose objects it sees and whose roots it may not. Beside a
+// running owner that is over in a moment.
+func (s *Store) sharedRootTxns() {
+	for try := 0; ; try++ {
+		names, err := s.rootIntents()
+		n := 0
+		for _, name := range names {
+			b, rerr := os.ReadFile(name)
+			if os.IsNotExist(rerr) {
+				continue
+			}
+			from, roots, perr := parseRootIntent(b)
+			decided := false
+			if err = cmp.Or(err, rerr, perr); err == nil {
+				decided, err = s.decidedRoots(from, roots)
+			}
+			if decided && err == nil && slices.ContainsFunc(roots, func(r *bundleRoot) bool {
+				ok, gone, err := s.rootInPlace(r)
+				return err != nil || !ok && !gone
+			}) {
+				n++
+			}
+		}
+		if err != nil {
+			log.Printf("zeros3: checking transactions over volumes and file trees: %v", err)
+			n = -1
+		}
+		if s.vols.txns.pending = n; n == 0 || try == 10 {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 // =============================================================================
