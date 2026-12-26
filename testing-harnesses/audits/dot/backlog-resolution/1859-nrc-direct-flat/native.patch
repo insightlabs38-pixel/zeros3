@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -179211,13 +179211,25 @@
+ 			return nil, err
+ 		}
+ 		pos += k
+-		t, err := ncNumcore_newTab(f)
+-		if err != nil {
+-			return nil, err
++		// Directly expand the checked frequencies into the final flat table.
++		// The stock empty context has symbol zero, zero frequency and slot bias.
++		slot := 0
++		for sym, freq := range f {
++			if int(freq) > ncNumcore_ransM-slot {
++				return nil, ncNumcoreErrCorrupt
++			}
++			entry := uint32(freq)<<19 | uint32(sym)
++			for j := 0; j < int(freq); j++ {
++				flat[i][slot+j] = entry | uint32(j)<<7
++			}
++			slot += int(freq)
+ 		}
+-		for slot := 0; slot < ncNumcore_ransM; slot++ {
+-			sy := uint32(t.dec[slot])
+-			flat[i][slot] = uint32(t.freq[sy])<<19 | (uint32(slot)-uint32(t.start[sy]))<<7 | sy
++		if slot == 0 {
++			for j := range flat[i] {
++				flat[i][j] = uint32(j) << 7
++			}
++		} else if slot != ncNumcore_ransM {
++			return nil, ncNumcoreErrCorrupt
+ 		}
+ 	}
+ 	rl, k := binary.Uvarint(payload[pos:])

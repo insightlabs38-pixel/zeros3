@@ -1,0 +1,5 @@
+# LR46 / 1859: native NRC frequency expansion
+
+Independent DF211 replay of earlier direct-flat idea; remove temporary frequency start/symbol expansion before filling the existing final flat table. For a nonempty frequency sum exactly 4096, entry at slot=start+j is freq<<19 | j<<7 | symbol. Empty unused contexts still match stock symbol-zero and slot bias; sum bounds unchanged. No header/cache or serialization change.
+
+Use the three complete real public model bodies already present, precision-lowered deterministic derived bases (not independent trained versions), native encoder/whole verified decode and ranges, and native encoded residual windows at 256, 4096, 32768 words. Compare independently extracted stock decode and exact residual/reconstructed bytes, all native configurations, allocation and timing. Count exact distinct frequency headers only as an exploratory reuse screen; not actual signed production cache hit rates. No shared cache or claims of physical savings. Hold if wide controls regress or complete native NRC selection cannot be demonstrated.

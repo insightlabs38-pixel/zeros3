@@ -4461,3 +4461,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 17:23 UTC: 1855 held primary dataset index authority research verified180d590714a0ccae859673f575408cfc4d9ddba6. 1856 separate actual DF211 normal capture/revert/apply changed request receipt reference queued6854; group1644 expanded to eleven independent fresh processes before compile. 1840 race build still underway; normal exact but benefit modest/mixed, not accepted. Count382, user last updated17:18. Source1856/TSV pending publication; no cumulative.
 
 2026-12-26 17:29 UTC: 1857 MA75 model directory research real pinned public header-only HTTP 206, 1262 tensor positions; geometric 627.31→31.07 mean scans with 20 anchors, no native CPU claim. Research source/evidence pending publication. Native 1840 race remains running; no cumulative.
+
+2026-12-26 17:35 UTC: 1857 model metadata research verified34b75fab; 1858 native file anchors source verifiedad3cdc20 and queued behind independent DF211 group. 1859 independent LR46 direct flat table candidate staged/queued, no caching or acceptance claimed. User updated17:33. Count382. Native 1840 race continuing in second group arm; no cumulative.
+
+2026-12-26 17:37 UTC: 1860 MA74 pinned public stories15M F32/Q4_0/Q8_0 exact SHA matched, 144 MB complete corpus, native producer reference prepared; no unconfirmed claims. 1859 and 1858 independently queued. No cumulative work.
