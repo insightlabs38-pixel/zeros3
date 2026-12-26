@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeGPTCompose1671
+    regression_test.go:197: gpt1671 sector=512 total=25165824 metadata=34304 reused=9347072 copied=90112 elapsed_ms=31.524 SHA=eb88e699c8e6459aae88df45b1069926867db337673eca744e15bcec8f587376
+    regression_test.go:197: gpt1671 sector=4096 total=25165824 metadata=45056 reused=9347072 copied=90112 elapsed_ms=27.694 SHA=0d16ebf0d93c740ad6bf570375eb0e3f961ddba4b9fc0a89bd60f06427cdb3f2
+    regression_test.go:239: gpt1671 independent sector=512 complete SHA and both CRCs, table copies, exact 2 partition bodies/names PASS
+    regression_test.go:247: gpt1671 sfdisk /tmp/zeros3-ref.6ooodg/run/TestBacklogNativeGPTCompose1671260216382/001/image-512.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 28605 free sectors is available in 3 segments (the largest is 10 MiB).
+    regression_test.go:239: gpt1671 independent sector=4096 complete SHA and both CRCs, table copies, exact 2 partition bodies/names PASS
+    regression_test.go:247: gpt1671 sfdisk /tmp/zeros3-ref.6ooodg/run/TestBacklogNativeGPTCompose1671260216382/001/image-4096.raw:
+        No errors detected.
+        Header version: 1.0
+        Using 2 out of 128 partitions.
+        A total of 3573 free sectors is available in 3 segments (the largest is 10 MiB).
+--- PASS: TestBacklogNativeGPTCompose1671 (0.41s)
+PASS

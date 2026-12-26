@@ -1,0 +1,157 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191611,8 +191611,34 @@
+ 
+ // decodeProtTable appends the entries of one piece to ents.
+ func decodeProtTable(b []byte, ents []protMetaEnt) ([]protMetaEnt, error) {
++	err := scanProtTable(b, func(e protMetaEnt, at int64) error {
++		if at > 0 { // goes on from the entry before
++			if len(ents) == 0 {
++				return errProtTable
++			}
++			p := &ents[len(ents)-1]
++			if p.path != e.path || p.kind != protEntFile || p.size != e.size || p.covered() != at || len(e.rows) == 0 {
++				return errProtTable
++			}
++			p.rows = append(p.rows, e.rows...)
++			return nil
++		}
++		if len(ents) > 0 && ents[len(ents)-1].path >= e.path {
++			return errProtTable
++		}
++		ents = append(ents, e)
++		return nil
++	})
++	if err != nil {
++		return nil, err
++	}
++	return ents, nil
++}
++
++// scanProtTable checks one committed piece before passing each exact raw row.
++func scanProtTable(b []byte, visit func(protMetaEnt, int64) error) error {
+ 	if len(b) < len(protTableMagic) || string(b[:4]) != protTableMagic {
+-		return nil, errProtTable
++		return errProtTable
+ 	}
+ 	b = b[4:]
+ 	bad := false
+@@ -191641,7 +191667,7 @@
+ 		shared := num(uint64(len(prev)))
+ 		tail := num(uint64(len(b)))
+ 		if bad || tail > uint64(len(b)) || e.kind > protEntPack {
+-			return nil, errProtTable
++			return errProtTable
+ 		}
+ 		e.path = prev[:shared] + string(b[:tail])
+ 		b = b[tail:]
+@@ -191650,13 +191676,13 @@
+ 		rows := num(protTableRows)
+ 		if bad || !backupPathOK(e.path) || !filepath.IsLocal(e.path) || rows > 0 && e.kind != protEntFile ||
+ 			e.kind == protEntPack && handoffPackID(e.path) == "" {
+-			return nil, errProtTable
++			return errProtTable
+ 		}
+ 		end := at
+ 		for range rows {
+ 			r := protMetaRow{n: int64(num(math.MaxInt64)), pack: num(math.MaxUint64)}
+ 			if bad || r.n < 1 || r.n > e.size-end || r.pack != 0 && (r.n > protMetaPiece || len(b) < sha256.Size) {
+-				return nil, errProtTable
++				return errProtTable
+ 			}
+ 			if r.pack != 0 {
+ 				r.sum, b = [32]byte(b[:32]), b[32:]
+@@ -191665,23 +191691,11 @@
+ 			e.rows = append(e.rows, r)
+ 		}
+ 		prev = e.path
+-		if at > 0 { // goes on from the entry before
+-			if len(ents) == 0 {
+-				return nil, errProtTable
+-			}
+-			p := &ents[len(ents)-1]
+-			if p.path != e.path || p.kind != protEntFile || p.size != e.size || p.covered() != at || rows == 0 {
+-				return nil, errProtTable
+-			}
+-			p.rows = append(p.rows, e.rows...)
+-			continue
+-		}
+-		if len(ents) > 0 && ents[len(ents)-1].path >= e.path {
+-			return nil, errProtTable
++		if err := visit(e, at); err != nil {
++			return err
+ 		}
+-		ents = append(ents, e)
+ 	}
+-	return ents, nil
++	return nil
+ }
+ 
+ func (e *protMetaEnt) covered() (n int64) {
+@@ -191970,6 +191984,66 @@
+ 	return ents, nil
+ }
+ 
++// positive locates only a complete target entry starting in the claimed
++// committed table piece. A wrong hint yields no membership claim; callers
++// that need absence or arbitrary lookup must use the complete table.
++func (pr *protPieceReader) positive(path string, ordinal int) (*protMetaEnt, error) {
++	if ordinal < 0 || ordinal >= len(pr.g.Table) {
++		return nil, nil
++	}
++	var target *protMetaEnt
++	for i := ordinal; i < len(pr.g.Table); i++ {
++		piece := pr.g.Table[i]
++		sum, err := decodeHexSHA256(piece.Sum)
++		if err != nil {
++			return nil, err
++		}
++		b, err := pr.piece(piece.Pack, sum)
++		if err != nil {
++			return nil, err
++		}
++		if sha256.Sum256(b) != sum || int64(len(b)) != piece.Bytes {
++			return nil, errProtTable
++		}
++		err = scanProtTable(b, func(e protMetaEnt, at int64) error {
++			if e.path != path {
++				if target != nil && target.kind == protEntFile && target.covered() != target.size {
++					return errProtTable
++				}
++				return nil
++			}
++			if at == 0 {
++				if target != nil {
++					return errProtTable
++				}
++				t := e
++				target = &t
++				return nil
++			}
++			// A hint pointing into the middle of the target does not prove
++			// its beginning. Do not construct a synthetic prefix or return it.
++			if target == nil {
++				return nil
++			}
++			if target.kind != protEntFile || target.size != e.size || target.covered() != at || len(e.rows) == 0 {
++				return errProtTable
++			}
++			target.rows = append(target.rows, e.rows...)
++			return nil
++		})
++		if err != nil {
++			return nil, err
++		}
++		if target == nil {
++			return nil, nil
++		}
++		if target.kind != protEntFile || target.covered() == target.size {
++			return target, nil
++		}
++	}
++	return nil, errProtTable
++}
++
+ // protGenTable reads a generation's table from the metadata sets.
+ func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) ([]protMetaEnt, error) {
+ 	pr := newProtPieceReader(g, sets, mp)
