@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -132684,8 +132704,12 @@
+ 		}
+ 	}
+ 	model := false
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
++	// Only a model-coded block in this requested frame span can consume
++	// model state. A later, unrequested block does not justify allocating
++	// the match index or loading its history window for this range.
++	for j := at; j < min(last, len(z.segs)) && z.segs[j].frame == sg.frame; j++ {
++		g := z.segs[j]
++		if g.block >= 0 && f.Blocks[g.block].Model && f.Blocks[g.block].NSeq > 0 {
+ 			model = true
+ 			break
+ 		}
