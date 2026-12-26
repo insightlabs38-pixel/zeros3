@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107213,9 +107213,18 @@
+ 				res.Scopes = append(res.Scopes, got)
+ 			}
+ 		case "snapshot":
++			var desc snapshotDescriptorV1
+ 			var frame []byte
+-			if _, frame, err = from.readSnapshotFrame(r.ID); err == nil {
+-				err = s.publishImportedSnapshot(r.ID, frame)
++			if desc, frame, err = from.readSnapshotFrame(r.ID); err == nil {
++				// Archive import must not raise the destination's format level.
++				// On stores already writing catalogs, reuse the existing exact
++				// portable-frame conversion used by native snapshot import.
++				if s.writeSnapCatalogs && !s.writeSnapshotPages && s.hasFeature(snapCatFeature) {
++					frame, _, err = s.snapshotForm(desc, frame)
++				}
++				if err == nil {
++					err = s.publishImportedSnapshot(r.ID, frame)
++				}
+ 			}
+ 		case "volume":
+ 			x := *hold.vols[volKey(r.ID, r.Generation)].root
