@@ -1,6 +1,6 @@
 # DF211 state
 
-- Status: ACTIVE (integrator/publisher of DF208-DF211). Stage: own slice complete (README); waiting for DF208, DF209, DF210 READY, polled every 5 minutes.
+- Status: ACTIVE (integrator/publisher of DF208-DF211). Stage: own slice complete (README); DF209 07ea4201 READY and merged (its hashes and lines checked, 25 tests in both modes); waiting for DF208 and DF210, polled every 5 minutes.
 - Owner token: df211-54329efc55ec. Lease expires 2026-12-26T17:09:04Z.
 - Baseline pin: research/next 55807f47aa3369f86c3105ad7f4abd0c76bc0883 (DF204_COMPLETE DF205_COMPLETE DF206_COMPLETE DF207_COMPLETE
   DF204_DF205_DF206_DF207_INTEGRATED, all leases released), engine blob 367e0d4cf7129644c1a54e30b5a637db4be4da66.
