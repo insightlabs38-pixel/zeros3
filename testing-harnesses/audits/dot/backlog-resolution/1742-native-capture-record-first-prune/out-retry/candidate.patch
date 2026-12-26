@@ -1,0 +1,652 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32352,11 +32352,12 @@
+ 	anyLifecycle                  atomic.Bool      // section 16zs2: a bucket has rules, or had
+ 	lifecycleRun                  atomic.Pointer[lifecycleRunner]
+ 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
+-	superseded   supersededRoots
+-	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
+-	restoring    []*scopeFence // scopes closed to other writers (section 16zr); guarded by commitMu
+-	stages       stages        // section 16zx3
+-	receiptTails receiptTails  // derived; see findReceipt
++	superseded      supersededRoots
++	scopeHolds      atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
++	restoring       []*scopeFence // scopes closed to other writers (section 16zr); guarded by commitMu
++	stages          stages        // section 16zx3
++	captureRetireMu sync.Mutex    // serialize durable capture retirement and cleanup
++	receiptTails    receiptTails  // derived; see findReceipt
+ 	// DF78 background prefix digests (mpPrefix): started under mu while
+ 	// prefixClosed is false; Close sets it under mu and waits.
+ 	prefixWG              sync.WaitGroup
+@@ -100792,6 +100793,11 @@
+ }
+ 
+ func (s *Store) dropSnapshot(id string) error {
++	return s.dropSnapshotIf(id, nil)
++}
++
++// dropSnapshotIf runs ok under the snapshot and root-publication locks before removal.
++func (s *Store) dropSnapshotIf(id string, ok func() error) error {
+ 	if !validSnapshotID(id) {
+ 		return fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -100810,6 +100816,12 @@
+ 		return errSnapshotBusy
+ 	}
+ 	s.vols.mu.Lock() // the live graph must not take a snapshot that comes back under this ID for the one it counted
++	if ok != nil {
++		if e := ok(); e != nil {
++			s.vols.mu.Unlock()
++			return e
++		}
++	}
+ 	if s.vols.removed == nil {
+ 		s.vols.removed = map[string]bool{}
+ 	}
+@@ -157358,7 +157370,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "23fca578c903b29f220fc1b95a2190add2778b9b0db5e9e1c5b14b10a5257c9f"
+ 
+ // END rgProducerSource
+ 
+@@ -229809,32 +229821,591 @@
+ 	return s.FileTreeDeleteGeneration(m.ID, m.Generation)
+ }
+ 
++// Capture retirement intents are metadata-only delayed member deletions.
++// They must be durable before the non-head record is removed and are inert
++// while that exact record still exists. An older client ignoring an intent
++// leaves extra immutable roots, not a partially destroyed retained capture.
++const captureRetireDir = "capture-retire"
++const captureRetireVersion = 1
++const hookCaptureRetireIntent = "capture-retire-intent-durable"
++const hookCaptureRetireRecord = "capture-retire-record-durable"
++const hookCaptureRetireMember = "capture-retire-member-durable"
++
++var errCaptureInventoryMoved = errors.New("capture: inventory moved")
++var errCaptureIncarnationMoved = errors.New("capture: root incarnation moved")
++var errCaptureRetireHead = errors.New("capture: typed root is the head")
++
++type captureRetireStamp struct {
++	Dev, Ino           uint64
++	Size, Mtime, Ctime int64
++}
++
++func captureStamp(path string) captureRetireStamp {
++	f := fileStampOf(path)
++	return captureRetireStamp{f.dev, f.ino, f.size, f.mtime, f.ctime}
++}
++
++type captureRetireMember struct {
++	Member CaptureMember
++	Stamp  captureRetireStamp
++}
++type captureRetireIntent struct {
++	Version    int
++	Series     string
++	Generation uint64
++	Commitment string
++	Record     captureRetireStamp
++	Members    []captureRetireMember
++}
++type captureRetireEnvelope struct {
++	Intent captureRetireIntent
++	SHA    string
++}
++
++func (s *Store) captureRetirePath(m *CaptureMember) (string, error) {
++	if !validSnapshotUUID(m.ID) {
++		return "", capErr("invalid retirement member")
++	}
++	if m.Kind == "snapshot" && m.Generation == 0 {
++		return s.snapshotPath(m.ID), nil
++	}
++	k := m.rootKind()
++	if k == nil || m.Generation == 0 {
++		return "", capErr("invalid retirement member")
++	}
++	return s.rootPath(k, m.ID, m.Generation), nil
++}
++func (s *Store) captureRetireName(series string, gen uint64) string {
++	return filepath.Join(s.root, captureRetireDir, fmt.Sprintf("%s-%016x.json", series, gen))
++}
++func (s *Store) captureRetireSave(i *captureRetireIntent) error {
++	dir := filepath.Join(s.root, captureRetireDir)
++	if e := os.Mkdir(dir, 0700); e != nil && !os.IsExist(e) {
++		return e
++	}
++	if f, e := os.Lstat(dir); e != nil || !f.IsDir() {
++		return cmp.Or(e, capErr("retirement directory"))
++	}
++	if e := syncDir(s.root); e != nil {
++		return e
++	}
++	payload, e := json.Marshal(i)
++	if e != nil {
++		return e
++	}
++	sum := sha256.Sum256(payload)
++	data, e := json.Marshal(captureRetireEnvelope{*i, hex.EncodeToString(sum[:])})
++	if e != nil {
++		return e
++	}
++	if len(data) > captureMax*2 {
++		return capErr("retirement intent too large")
++	}
++	if e = writeFileDurable(dir, s.captureRetireName(i.Series, i.Generation), data); e != nil {
++		return e
++	}
++	return syncDir(dir)
++}
++func (s *Store) captureRetireLoad(path, series string) (*captureRetireIntent, error) {
++	f, e := os.Lstat(path)
++	if e != nil || !f.Mode().IsRegular() {
++		return nil, cmp.Or(e, capErr("retirement intent file"))
++	}
++	b, e := readBoundedFile(path, captureMax*2)
++	if e != nil {
++		return nil, e
++	}
++	var envelope captureRetireEnvelope
++	if e = json.Unmarshal(b, &envelope); e != nil {
++		return nil, e
++	}
++	i := envelope.Intent
++	payload, e := json.Marshal(&i)
++	if e != nil {
++		return nil, e
++	}
++	sum := sha256.Sum256(payload)
++	if envelope.SHA != hex.EncodeToString(sum[:]) {
++		return nil, capErr("retirement intent checksum")
++	}
++
++	if i.Version != captureRetireVersion || i.Series != series || i.Generation == 0 || i.Record == (captureRetireStamp{}) ||
++		path != s.captureRetireName(i.Series, i.Generation) || !rootCommitment(i.Commitment) || i.Commitment == "" || len(i.Members) > captureMembers {
++		return nil, capErr("invalid retirement intent")
++	}
++	seen := map[archiveRoot]bool{}
++	for _, x := range i.Members {
++		if _, e = s.captureRetirePath(&x.Member); e != nil {
++			return nil, e
++		}
++		if !x.Member.Made || x.Stamp == (captureRetireStamp{}) || seen[x.Member.root()] || x.Member.Commitment == "" || !rootCommitment(x.Member.Commitment) {
++			return nil, capErr("invalid retirement member")
++		}
++		seen[x.Member.root()] = true
++	}
++	return &i, nil
++}
++
++// captureRetireInventory includes every kind, not just typed capture roots.
++// Missing former non-capture generations are conservative; any new capture
++// publication invalidates the inventory at the point a root is removed.
++func (s *Store) captureRetireInventory() (map[archiveRoot]int, uint64, error) {
++	s.vols.mu.Lock()
++	epoch := s.vols.published
++	s.vols.mu.Unlock()
++	ids, e := s.rootIDs(fileTreeKind)
++	if e != nil {
++		return nil, 0, e
++	}
++	named := map[archiveRoot]int{}
++	for _, id := range ids {
++		gens, e := s.FileTreeGenerations(id)
++		if errors.Is(e, errNoSuchFileTree) {
++			continue
++		}
++		if e != nil {
++			return nil, 0, e
++		}
++		for _, g := range gens {
++			r, e := s.CaptureAt(id, g, false)
++			if errors.Is(e, errVolumeArgument) || errors.Is(e, errNoSuchFileTree) {
++				continue
++			}
++			if e != nil {
++				return nil, 0, e
++			}
++			for _, m := range r.Members {
++				named[m.root()]++
++			}
++		}
++	}
++	s.vols.mu.Lock()
++	same := epoch == s.vols.published
++	s.vols.mu.Unlock()
++	if !same {
++		return nil, 0, errCaptureInventoryMoved
++	}
++	return named, epoch, nil
++}
++
++type captureRetireIndex struct {
++	named map[archiveRoot]int
++	epoch uint64
++}
++
++func (s *Store) captureRetireRefresh(i *captureRetireIndex) error {
++	s.vols.mu.Lock()
++	same := i.named != nil && i.epoch == s.vols.published
++	s.vols.mu.Unlock()
++	if same {
++		return nil
++	}
++	named, epoch, e := s.captureRetireInventory()
++	if e != nil {
++		return e
++	}
++	i.named, i.epoch = named, epoch
++	return nil
++}
++
++// captureRetireTypedHead is called under vols.mu after await. A directory
++// read is enough to keep the last generation; no transaction-gate lock is
++// acquired while holding the root-publication lock.
++func (s *Store) captureRetireTypedHead(m *CaptureMember) error {
++	k := m.rootKind()
++	es, e := os.ReadDir(s.rootDir(k, m.ID))
++	if os.IsNotExist(e) {
++		return k.none
++	}
++	if e != nil {
++		return e
++	}
++	var head uint64
++	for _, x := range es {
++		if k == volumeKind && strings.HasSuffix(x.Name(), volLogExt) {
++			continue
++		}
++		h, ok := strings.CutSuffix(x.Name(), k.ext)
++		g, e := strconv.ParseUint(h, 16, 64)
++		if !ok || e != nil || len(h) != 16 || g == 0 || strings.ToLower(h) != h || x.IsDir() {
++			return k.corrupt
++		}
++		head = max(head, g)
++	}
++	if head == 0 {
++		return k.none
++	}
++	if head == m.Generation {
++		return errCaptureRetireHead
++	}
++	return nil
++}
++func captureRetireSyncParent(path string) error {
++	parent := filepath.Dir(path)
++	if _, e := os.Stat(parent); os.IsNotExist(e) {
++		parent = filepath.Dir(parent)
++	} else if e != nil {
++		return e
++	}
++	return syncDir(parent)
++}
++func captureRetireAbsent(e error) bool {
++	return errors.Is(e, errNoSuchSnapshot) || errors.Is(e, errNoSuchVolume) || errors.Is(e, errNoSuchFileTree)
++}
++func captureRetireBusy(e error) bool {
++	return errors.Is(e, errSnapshotBusy) || errors.Is(e, errVolumeBusy)
++}
++
++// captureRetireCleanup is called only after exact record absence and parent
++// sync. It retries each witnessed root without touching a new incarnation,
++// a newly named root, or a live head/reader. Changed witnesses are retained.
++func (s *Store) captureRetireCleanup(i *captureRetireIntent, res *CapturePruned, index *captureRetireIndex) error {
++	pending := false
++	for _, x := range i.Members {
++		path, e := s.captureRetirePath(&x.Member)
++		if e != nil {
++			return e
++		}
++		stamp := captureStamp(path)
++		if stamp == (captureRetireStamp{}) {
++			if _, e = os.Lstat(path); os.IsNotExist(e) {
++				if e = captureRetireSyncParent(path); e != nil {
++					return e
++				}
++				continue
++			}
++			return cmp.Or(e, capErr("cannot prove retirement root identity"))
++		}
++		if stamp != x.Stamp {
++			res.Changed++
++			continue
++		}
++		if e = s.captureHas(&x.Member); captureRetireAbsent(e) {
++			if e = captureRetireSyncParent(path); e != nil {
++				return e
++			}
++			continue
++		} else if e != nil {
++			return e
++		}
++		if captureStamp(path) != x.Stamp {
++			res.Changed++
++			continue
++		}
++		for attempt := 0; ; attempt++ {
++			e := s.captureRetireRefresh(index)
++			if errors.Is(e, errCaptureInventoryMoved) {
++				if attempt < 2 {
++					continue
++				}
++				res.Pending++
++				pending = true
++				break
++			}
++			if e != nil {
++				return e
++			}
++			if index.named[x.Member.root()] > 0 {
++				break
++			}
++			check := func() error {
++				if s.vols.published != index.epoch {
++					return errCaptureInventoryMoved
++				}
++				if captureStamp(path) != x.Stamp {
++					return errCaptureIncarnationMoved
++				}
++				return nil
++			}
++			if x.Member.Kind == "snapshot" {
++				if e = s.ownNeeds(x.Member.ID); e == nil {
++					e = s.dropSnapshotIf(x.Member.ID, check)
++				}
++			} else {
++				e = s.removeRootsIf(x.Member.rootKind(), x.Member.ID, []uint64{x.Member.Generation}, false, func() error {
++					if e := check(); e != nil {
++						return e
++					}
++					return s.captureRetireTypedHead(&x.Member)
++				})
++			}
++			switch {
++			case e == nil:
++				if x.Member.Kind == "snapshot" {
++					res.Snapshots++
++				} else {
++					res.Generations++
++				}
++				fireTestHook(hookCaptureRetireMember)
++			case errors.Is(e, errCaptureInventoryMoved):
++				if attempt < 2 {
++					continue
++				}
++				res.Pending++
++				pending = true
++			case captureRetireBusy(e):
++				res.Pending++
++				pending = true
++			case errors.Is(e, errCaptureIncarnationMoved):
++				res.Changed++
++			case captureRetireAbsent(e):
++				if e = captureRetireSyncParent(path); e != nil {
++					return e
++				}
++			case errors.Is(e, errCaptureRetireHead):
++			default:
++				return e
++			}
++			break
++		}
++	}
++	if pending {
++		return nil
++	}
++	path := s.captureRetireName(i.Series, i.Generation)
++	if e := os.Remove(path); e != nil && !os.IsNotExist(e) {
++		return e
++	}
++	return syncDir(filepath.Dir(path))
++}
++
++// captureRetireResume leaves intents for existing exact records inert, and
++// makes absence durable before retrying orphaned member cleanup. A changed
++// record is an error rather than permission to delete anything.
++func (s *Store) captureRetireResume(series string, res *CapturePruned) error {
++	if !validSnapshotUUID(series) {
++		return capErr("invalid retirement series")
++	}
++	dir := filepath.Join(s.root, captureRetireDir)
++	f, e := os.Lstat(dir)
++	if os.IsNotExist(e) {
++		return nil
++	}
++	if e != nil || !f.IsDir() {
++		return cmp.Or(e, capErr("retirement directory"))
++	}
++	es, e := os.ReadDir(dir)
++	if e != nil {
++		return e
++	}
++	index := &captureRetireIndex{}
++	for _, x := range es {
++		if !strings.HasPrefix(x.Name(), series+"-") || !strings.HasSuffix(x.Name(), ".json") {
++			continue
++		}
++		path := filepath.Join(dir, x.Name())
++		i, e := s.captureRetireLoad(path, series)
++		if e != nil {
++			return e
++		}
++		r, e := s.CaptureAt(series, i.Generation, false)
++		rp := s.rootPath(fileTreeKind, series, i.Generation)
++		if e == nil {
++			if r.Commitment != i.Commitment || captureStamp(rp) != i.Record {
++				return capErr("existing retirement record changed")
++			}
++			// No record retirement occurred. Discard this inert intent; a
++			// subsequent selection computes fresh members and witnesses.
++			if e = os.Remove(path); e != nil && !os.IsNotExist(e) {
++				return e
++			}
++			if e = syncDir(dir); e != nil {
++				return e
++			}
++			continue
++		}
++		if !errors.Is(e, errNoSuchFileTree) {
++			return e
++		}
++		if _, e = os.Lstat(rp); !os.IsNotExist(e) {
++			return cmp.Or(e, capErr("retirement record still exists"))
++		}
++		if e = captureRetireSyncParent(rp); e != nil {
++			return e
++		}
++		if e = s.captureRetireCleanup(i, res, index); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++
++// captureRetainSafe is the non-head retention operation. Pre-existing
++// readers retain the entire record. A reader arriving after logical
++// retirement may retain extra roots, tracked by the durable intent.
++func (s *Store) captureRetainSafe(series string, keep int) (res CapturePruned, err error) {
++	if s.sharedOpen {
++		return res, errors.New("capture: read-only store")
++	}
++	defer s.beginOp()()
++	if err = s.captureRetireResume(series, &res); err != nil {
++		return res, err
++	}
++	if _, err = s.CaptureAt(series, 0, false); err != nil {
++		return res, err
++	}
++	w, err := s.FileTreeOpen(series, 0)
++	if err != nil {
++		return res, err
++	}
++	defer w.Close()
++	gens, err := s.FileTreeGenerations(series)
++	if err != nil {
++		return res, err
++	}
++	index := &captureRetireIndex{}
++	for _, g := range gens[:max(0, len(gens)-keep)] {
++		r, e := s.CaptureAt(series, g, false)
++		if errors.Is(e, errVolumeArgument) {
++			continue
++		}
++		if e != nil {
++			return res, e
++		}
++		if e = s.captureRetireRefresh(index); e != nil {
++			return res, e
++		}
++		i := &captureRetireIntent{Version: captureRetireVersion, Series: series, Generation: g, Commitment: r.Commitment, Record: captureStamp(s.rootPath(fileTreeKind, series, g))}
++		if i.Record == (captureRetireStamp{}) {
++			return res, capErr("cannot prove capture record identity")
++		}
++		curr, e := s.CaptureAt(series, g, false)
++		if e != nil {
++			return res, e
++		}
++		if curr.Commitment != r.Commitment || captureStamp(s.rootPath(fileTreeKind, series, g)) != i.Record {
++			return res, errCaptureIncarnationMoved
++		}
++		busy := false
++		s.vols.mu.Lock()
++		busy = s.vols.readers[volKey(series, g)] > 0
++		s.vols.mu.Unlock()
++		for _, m := range r.Members {
++			if !m.Made || index.named[m.root()] > 1 {
++				continue
++			}
++			path, e := s.captureRetirePath(&m)
++			if e != nil {
++				return res, e
++			}
++			stamp := captureStamp(path)
++			if stamp == (captureRetireStamp{}) {
++				if _, e = os.Lstat(path); os.IsNotExist(e) {
++					continue
++				}
++				return res, cmp.Or(e, capErr("cannot prove retirement member"))
++			}
++			if e = s.captureHas(&m); e != nil {
++				return res, e
++			}
++			if captureStamp(path) != stamp {
++				return res, errCaptureIncarnationMoved
++			}
++			if m.Kind == "snapshot" {
++				if e = s.ownNeeds(m.ID); captureRetireBusy(e) {
++					busy = true
++				} else if e != nil {
++					return res, e
++				}
++				s.snapshotMu.RLock()
++				busy = busy || s.snapPins[m.ID] > 0
++				s.snapshotMu.RUnlock()
++			} else {
++				h, e := s.typedRoot(m.rootKind(), m.ID, 0)
++				if e != nil {
++					return res, e
++				}
++				if h.gen == m.Generation {
++					continue
++				}
++				s.vols.mu.Lock()
++				busy = busy || s.vols.readers[volKey(m.ID, m.Generation)] > 0
++				s.vols.mu.Unlock()
++			}
++			i.Members = append(i.Members, captureRetireMember{m, stamp})
++		}
++		if busy {
++			res.Kept++
++			continue
++		}
++		if e = s.captureRetireSave(i); e != nil {
++			return res, e
++		}
++		fireTestHook(hookCaptureRetireIntent)
++		e = s.removeRootsIf(fileTreeKind, series, []uint64{g}, false, func() error {
++			if s.vols.published != index.epoch {
++				return errCaptureInventoryMoved
++			}
++			if captureStamp(s.rootPath(fileTreeKind, series, g)) != i.Record {
++				return errCaptureIncarnationMoved
++			}
++			return nil
++		})
++		if captureRetireBusy(e) {
++			res.Kept++
++			continue
++		}
++		if e != nil {
++			return res, e
++		}
++		res.Captures++
++		for _, m := range r.Members {
++			index.named[m.root()]--
++		}
++		fireTestHook(hookCaptureRetireRecord)
++		if e = s.captureRetireCleanup(i, &res, index); e != nil {
++			return res, e
++		}
++	}
++	return res, nil
++}
++
+ // CapturePruned reports what a prune removed.
+ type CapturePruned struct {
+ 	Captures    int `json:"captures"`
+ 	Snapshots   int `json:"snapshots"`
+-	Generations int `json:"generations"` // of volumes and trees
+-	Kept        int `json:"in_use"`      // captures left because something reads them or a member
++	Generations int `json:"generations"`               // of volumes and trees
++	Kept        int `json:"in_use"`                    // captures left because something reads them or a member
++	Pending     int `json:"pending_members,omitempty"` // logically retired captures with deferred roots
++	Changed     int `json:"changed_members,omitempty"` // old witness no longer describes the current root
+ }
+ 
+-// CapturePrune removes the captures before the keep newest, and with each the snapshots and generations that
+-// were made for it, unless another capture names them. Generations an application published itself stay: they have
+-// their own retention. Members go before the record, so an interrupted prune is finished by the next.
++// CapturePrune removes the captures before the keep newest, then their made
++// unreferenced members. A durable retirement intent separates record removal
++// from member reclamation; a retained record never initiates cleanup.
+ func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err error) {
+ 	if keep < 1 {
+ 		return res, capErr("keep at least one")
+ 	}
+-	return s.capturePrune(series, keep)
++	s.captureRetireMu.Lock()
++	defer s.captureRetireMu.Unlock()
++	return s.captureRetainSafe(series, keep)
+ }
+ 
+ // CaptureDelete removes a series with all its captures, and what was made for them unless another capture names it.
+ func (s *Store) CaptureDelete(series string) (res CapturePruned, err error) {
++	if s.sharedOpen {
++		return res, errors.New("capture: read-only store")
++	}
++	defer s.beginOp()()
++	s.captureRetireMu.Lock()
++	defer s.captureRetireMu.Unlock()
++	if err = s.captureRetireResume(series, &res); err != nil {
++		return res, err
++	}
++	if res.Pending > 0 {
++		return res, fmt.Errorf("%w: %d pending retired capture members", errVolumeBusy, res.Pending)
++	}
++	previous := res
+ 	if res, err = s.capturePrune(series, 0); err == nil && res.Kept > 0 {
+ 		err = fmt.Errorf("%w: %d captures of series %s are in use", errVolumeBusy, res.Kept, series)
+ 	}
+ 	if err == nil {
+ 		err = s.FileTreeDelete(series)
+ 	}
++	res.Snapshots += previous.Snapshots
++	res.Generations += previous.Generations
++	res.Changed += previous.Changed
+ 	return res, err
+ }
+ 

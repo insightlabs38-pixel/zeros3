@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/held-before
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-intent-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-record-durable recovered snapshots=2
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable
+    regression_test.go:159: prune1742 process cut=capture-retire-member-durable recovered snapshots=1
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/late-alias
+=== RUN   TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots
+    regression_test.go:369: mixed cleanup typed=2
+--- PASS: TestBacklogNativeCaptureRecordFirstPrune1742 (1.22s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/held-before (0.34s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-intent-durable (0.79s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-record-durable (0.03s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/process-capture-retire-member-durable (0.02s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-pin-and-incarnation (0.01s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/late-alias (0.00s)
+    --- PASS: TestBacklogNativeCaptureRecordFirstPrune1742/mixed-made-roots (0.01s)
+PASS
