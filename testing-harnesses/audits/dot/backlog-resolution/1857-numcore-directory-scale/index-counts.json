@@ -1,0 +1,54 @@
+[
+  {
+    "label": "deepseek.index.json",
+    "sha256": "a2c5d238ab1e8301a117336e9797e0d3551cb8f6dc9dc787318b23d8f54c9248",
+    "bytes": 8898324,
+    "repo_commit": "e815299b0bcbac849fa540c768ef21845365c9eb",
+    "tensors": 91991,
+    "shards": 163,
+    "min_per_shard": 183,
+    "median_per_shard": 586,
+    "max_per_shard": 588,
+    "largest_shard": "model-00007-of-000163.safetensors",
+    "total_weight_bytes": 1369062772000
+  },
+  {
+    "label": "qwen-dense.index.json",
+    "sha256": "624bf7c47cd12468fdc16e38a47cf4f19e0415b859a223ba3c027eed2f0e1028",
+    "bytes": 27752,
+    "repo_commit": "d149729398750b98c0af14eb82c78cfe92750796",
+    "tensors": 339,
+    "shards": 4,
+    "min_per_shard": 63,
+    "median_per_shard": 89.5,
+    "max_per_shard": 97,
+    "largest_shard": "model-00002-of-00004.safetensors",
+    "total_weight_bytes": 15231233024
+  },
+  {
+    "label": "qwen-large.index.json",
+    "sha256": "53dd34fac4a29fc7ee58fa9d92c7892ea6884431c3bd3d0dc93def7bbd0b8b78",
+    "bytes": 3332207,
+    "repo_commit": "8efa61729e24bd65b1d152b5ab5409052aa80e65",
+    "tensors": 36945,
+    "shards": 118,
+    "min_per_shard": 149,
+    "median_per_shard": 315.0,
+    "max_per_shard": 317,
+    "largest_shard": "model-00014-of-00118.safetensors",
+    "total_weight_bytes": 470187269120
+  },
+  {
+    "label": "qwen.index.json",
+    "sha256": "df0d481ec595c55a0ba58426d517390c6214a566ec4ff1c8fc4bbce9f57b3c24",
+    "bytes": 1699758,
+    "repo_commit": null,
+    "tensors": 18867,
+    "shards": 16,
+    "min_per_shard": 152,
+    "median_per_shard": 1262.0,
+    "max_per_shard": 1262,
+    "largest_shard": "model-00004-of-00016.safetensors",
+    "total_weight_bytes": 61064245248
+  }
+]
