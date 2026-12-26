@@ -1,0 +1,22 @@
+=== RUN   TestBacklogNativeReplicaProofStream1910
+    regression_test.go:107: rows=0 emptySource=false wireBytes=234
+    regression_test.go:107: rows=0 emptySource=true wireBytes=176
+    regression_test.go:107: rows=16 emptySource=false wireBytes=4638
+    regression_test.go:107: rows=16 emptySource=true wireBytes=4582
+    regression_test.go:107: rows=127 emptySource=false wireBytes=31127
+    regression_test.go:107: rows=127 emptySource=true wireBytes=31071
+    regression_test.go:107: rows=128 emptySource=false wireBytes=31410
+    regression_test.go:107: rows=128 emptySource=true wireBytes=31354
+    regression_test.go:107: rows=2047 emptySource=false wireBytes=503038
+    regression_test.go:107: rows=2047 emptySource=true wireBytes=502982
+    regression_test.go:107: rows=2048 emptySource=false wireBytes=503323
+    regression_test.go:107: rows=2048 emptySource=true wireBytes=503267
+    regression_test.go:107: rows=2049 emptySource=false wireBytes=503532
+    regression_test.go:107: rows=2049 emptySource=true wireBytes=503476
+    regression_test.go:107: rows=8192 emptySource=false wireBytes=2017711
+    regression_test.go:107: rows=8192 emptySource=true wireBytes=2017655
+    regression_test.go:107: rows=32768 emptySource=false wireBytes=8110216
+    regression_test.go:107: rows=32768 emptySource=true wireBytes=8110160
+    regression_test.go:132: 16 native capture verifies; larger records are controlled synthetic serializer fixtures, no remote proof claim
+--- PASS: TestBacklogNativeReplicaProofStream1910 (0.46s)
+PASS
