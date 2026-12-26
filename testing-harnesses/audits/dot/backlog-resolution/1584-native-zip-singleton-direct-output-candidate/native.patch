@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163981,6 +163981,16 @@
+ 			batch += segs[hi].plainLen
+ 			hi++
+ 		}
++		// A large STORED singleton has no neighbor to reorder or overlap.
++		// Write it directly instead of staging a second copy and prefetching
++		// a window that its existing reader will immediately replace.
++		if hi-lo == 1 && segs[lo].kind == zipSegStored && min(end, segs[lo].out+segs[lo].outLen)-max(off, segs[lo].out) > zipAheadBytes {
++			if err := clip(c, lo, w); err != nil {
++				return err
++			}
++			lo = hi
++			continue
++		}
+ 		if za, ok := plain.(*zipAhead); ok && pa >= 0 && pa < za.size {
+ 			if err := za.cover(pa, pb); err != nil { // load the batch's span before its workers start
+ 				return err
