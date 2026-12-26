@@ -1,0 +1,21 @@
+=== RUN   TestBacklogReferenceDefaultManagedSpool1944
+=== RUN   TestBacklogReferenceDefaultManagedSpool1944/microsoft.codeanalysis.common
+    regression_test.go:118: actual source=microsoft.codeanalysis.common records=448925 payload=1150066 mean=2.562 metaSHA=e2417e788e179a6747d1d72daa594e362b6804b49305dba981bb082c19721beb
+    regression_test.go:203: mode=0 rep=0 refs=448925 temp_written=0 runs=0 wall=219.629193ms alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:203: mode=1 rep=0 refs=448925 temp_written=0 runs=0 wall=1.234126123s alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:203: mode=1 rep=1 refs=448925 temp_written=0 runs=0 wall=231.366603ms alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:203: mode=0 rep=1 refs=448925 temp_written=0 runs=0 wall=252.58166ms alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:203: mode=0 rep=2 refs=448925 temp_written=0 runs=0 wall=202.857868ms alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+    regression_test.go:203: mode=1 rep=2 refs=448925 temp_written=0 runs=0 wall=277.083223ms alloc=132806304 output=a44fdbef5ca97a3bc597308027b2cdccceabf756d3c4910998ca5ab93a8b99fa
+=== RUN   TestBacklogReferenceDefaultManagedSpool1944/roslyn
+    regression_test.go:118: actual source=roslyn records=895222 payload=2295235 mean=2.564 metaSHA=8c8ef0ca4697a98c9856a5f902c41014803845129ca4467dcfb1c0e4ee707842
+    regression_test.go:203: mode=0 rep=0 refs=895222 temp_written=31447130 runs=58 wall=1.116123435s alloc=240275328 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:203: mode=1 rep=0 refs=895222 temp_written=20704524 runs=58 wall=684.919257ms alloc=240275344 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:203: mode=1 rep=1 refs=895222 temp_written=20704524 runs=58 wall=658.965609ms alloc=240275344 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:203: mode=0 rep=1 refs=895222 temp_written=31447130 runs=58 wall=1.134926538s alloc=240275344 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:203: mode=0 rep=2 refs=895222 temp_written=31447130 runs=58 wall=760.136982ms alloc=240275328 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+    regression_test.go:203: mode=1 rep=2 refs=895222 temp_written=20704524 runs=58 wall=1.12356082s alloc=240275312 output=25ca26cdbded9fd9cad5dff9ef06c91d2d106ed149ac26f2f1df1bfc5be045cd
+--- PASS: TestBacklogReferenceDefaultManagedSpool1944 (16.92s)
+    --- PASS: TestBacklogReferenceDefaultManagedSpool1944/microsoft.codeanalysis.common (5.58s)
+    --- PASS: TestBacklogReferenceDefaultManagedSpool1944/roslyn (11.34s)
+PASS
