@@ -62,6 +62,7 @@ def write(gen):
         sp.sql(f"alter table {T} create tag second")
     else:  # a month whose files have another schema, deletes and corrections
         sp.read.parquet(months[2]).writeTo(T).option("mergeSchema", "true").append()
+        sp.sql(f"alter table {T} set tblproperties ('write.spark.accept-any-schema'='false')")  # Spark updates no table that has it
         sp.sql(f"delete from {T} where trip_distance > 40")
         sp.sql(f"update {T} set note = 'checked' where fare_amount < -50")
     return metadata(sp, T)
@@ -93,8 +94,9 @@ for gen in range(3):
 
     # 1. this work: one file, to another place
     f = f"{W}/t{gen}.tar"
-    with Step("table", gen, src, dst["table"]) as r:
+    with Step("export", gen, src) as r:
         e = z3(Z, "table", "export", "-endpoint", src.url, "-out", f, *(["-base", prev["f"]] if gen else []), md)
+    with Step("table", gen, dst["table"]) as r:  # its time without the export's
         i = z3(Z, "table", "import", "-endpoint", dst["table"].url, "-to", AWAY, f)[0]
     done(rows[-1], "table", i["metadata_location"], dict(file=e["file_bytes"], carried=e["bytes_in_export"], rewritten=i["bytes_rewritten"], table=e["bytes"]))
     v = z3(Z, "table", "verify", "-endpoint", dst["table"].url, "-deep", i["metadata_location"])
@@ -109,7 +111,7 @@ for gen in range(3):
         snap = subprocess.run([PIN, "snapshot", "create", "-endpoint", src.url, "s3://lake/wh/ns/trips"], env=ENV, capture_output=True, text=True, check=True).stdout.split()
         snap = next(x for x in snap if len(x) == 36 and x.count("-") == 4)
         subprocess.run([PIN, "bundle", "export", "-endpoint", src.url, "-snapshot", snap, "-out", g, *(["-base-snapshot", prev["snap"]] if gen else [])], env=ENV, check=True, capture_output=True)
-        subprocess.run([PIN, "bundle", "import", "-endpoint", dst["prefix"].url, g, *([prev["g"]] if gen else [])], env=ENV, check=True, capture_output=True)
+        subprocess.run([PIN, "bundle", "import", "-endpoint", dst["prefix"].url, g, *(f"{W}/p{k}.zs3" for k in reversed(range(gen)))], env=ENV, check=True, capture_output=True)
         subprocess.run([PIN, "snapshot", "restore", "-endpoint", dst["prefix"].url, snap, "s3://lake/wh/ns/trips"], env=ENV, check=True, capture_output=True)
     done(rows[-1], "prefix", md, dict(file=os.path.getsize(g)))
     # 4. Iceberg's own procedure and a copy of the files that it lists
@@ -133,7 +135,7 @@ for gen in range(3):
             with cf.ThreadPoolExecutor(8) as ex:
                 r["carried"] = sum(ex.map(copy, todo))
         except Exception as err:
-            r["failed"] = str(err).split("\n")[0][:300]
+            r["failed"] = next((l for l in str(err).split("\n") if "exists" in l), str(err))[-300:]
     if "failed" not in rows[-1]:
         done(rows[-1], "spark", f"{AWAY}/metadata/{x['latest_version']}")
     # 5. without history: read and written again by the engine
@@ -149,7 +151,7 @@ for gen in range(3):
         t = c.create_table("ns.trips", a.schema)
         t.append(a)
     done(rows[-1], "again", t.metadata_location)
-    prev = dict(n=n, f=f, g=g, snap=snap, v=out, cat=c)
+    prev = dict(n=n, f=f, snap=snap, v=out, cat=c)
 # a table of its own in the same store
 b0 = du(src.store)
 with Step("clone", 2, src) as r:
