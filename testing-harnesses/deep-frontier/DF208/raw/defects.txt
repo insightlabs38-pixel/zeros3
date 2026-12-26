@@ -1,0 +1,43 @@
+0 no defect -> pass
+1 a fork numbers on where its origin does -> TestDF208Model TestDF208Lineage TestDF208Roots TestDF208Transaction
+2 a taken state gives no new range -> TestDF208Model TestDF208Together
+3 a commit forgets merged trees -> TestDF208Lineage TestDF208Roots TestDF208Transaction
+4 a merge is not recorded -> TestDF208Model TestDF208Lineage TestDF208OldForks TestDF208Roots TestDF208Crash TestDF208Transaction
+5 a missing origin is not minded -> TestDF208Lineage
+6 an incomplete list is not minded -> TestDF208Roots
+7 an older base is not ruled out -> TestDF208Model TestDF208Lineage
+8 any of two bases -> TestDF208Lineage
+9 new numbers are not recorded -> TestDF208OldForks
+10 the base's commitment is not checked -> TestDF208OtherStore
+11 equal numbers of old forks are one file -> TestDF208OldForks
+12 links do not matter for a file made again -> TestDF208Model
+13 below a directory made again nothing is looked at -> TestDF208Model TestDF208Cases
+14 a file made again is another one -> TestDF208Model TestDF208Cases
+15 extended attributes do not matter for equality -> TestDF208Model
+16 files of one size are equal -> TestDF208Model TestDF208Cases
+17 the earlier time wins -> TestDF208Model
+18 theirs content over ours -> TestDF208Model TestDF208Cases TestDF208Transaction TestDF208Commands
+19 two modes: ours -> TestDF208Cases
+20 two values of an attribute: ours -> TestDF208Model TestDF208Cases
+21 two moves make two names -> TestDF208Model TestDF208Cases
+22 a further name of a removed file is nothing -> TestDF208Model
+23 a changed file is removed -> TestDF208Model TestDF208Cases
+24 a filled directory is removed -> TestDF208Model TestDF208Cases
+25 no name is left -> TestDF208Model TestDF208Cases
+26 directories below each other -> TestDF208Cases
+27 a file comes back without its directory -> TestDF208Cases
+28 what is in a dropped directory stays -> TestDF208Model
+29 old extents stay -> TestDF208Model TestDF208Cases TestDF208Crash TestDF208Transaction
+30 old attributes stay -> TestDF208Model
+31 the woven mark is not taken over -> TestDF208Marks
+32 the mark of special files is not taken over -> TestDF208Model TestDF208Marks
+33 the next number is below the new ones -> TestDF208Model TestDF208Cases TestDF208Marks
+34 a transaction with conflicts goes on -> TestDF208Transaction
+35 a leaf is taken for the last one -> TestDF208Model
+36 made twice is two directories -> TestDF208Cases
+37 a path that is not in conflict is no error -> TestDF208Cases
+38 a host's number is enough -> TestDF208Reused
+39 moves are not followed -> TestDF208Track
+40 a sync does not ask for the generation -> TestDF208Track
+40 defects, 0 not caught
+done

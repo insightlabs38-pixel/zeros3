@@ -1,0 +1,39 @@
+== offline
+"moved": 1
+"changed": 2
+"renamed": 1
+zeros3: tree: conflicts: 1 between 01a2b2b5-231d-7241-ae5b-cbe275b9be9f@3 and 01a2b2b5-233d-732e-a187-a86ec8c0c9b3@2, the first: content of "etc/app.conf"
+"kind": "content"
+"path": "etc/app.conf"
+merged
+lib/b/f1: file 1
+lib/b/f2: changed
+lib/b/f3: tree
+3
+etc/app.conf: x=branch
+hard: file 1
+fast-forward
+journal          0 frames checked | ok=true
+== the pin refuses the marked store
+zeros3: tree: store: the store requires the "treemerge" feature, which this build does not support
+== mount
+tree:01a2b2b5-233d-732e-a187-a86ec8c0c9b3 mounted on DIR/cli/mnt
+fast-forward
+file 1
+from the mount
+checked
+== server
+"moved": 1
+"changed": 2
+"renamed": 1
+zeros3: tree: conflicts: 1 between 01a2b2b5-24da-7c25-9603-51f9c5b06c6b@3 and 01a2b2b5-24ef-7603-96a4-4998e6962206@2, the first: content of "etc/app.conf"
+"kind": "content"
+"path": "etc/app.conf"
+merged
+lib/b/f1: file 1
+lib/b/f2: changed
+lib/b/f3: tree
+3
+etc/app.conf: x=branch
+hard: file 1
+fast-forward

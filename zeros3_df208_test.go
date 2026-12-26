@@ -199,7 +199,7 @@ func df208Sides(b, o, t df208State) (_, _ df208State, to map[uint64]uint64) {
 	return o1, t1.renumber(t1.align(o1, lacks(b), func(n uint64) bool { return b[n] == nil && o1[n] == nil })), to
 }
 
-// df208Merge merges whole states. conflicts are "kind path"; there is no state with some.
+// df208Merge merges whole states. conflicts are "kind path|path..."; there is no state with some.
 func df208Merge(b, o, t df208State) (m df208State, conflicts []string) {
 	o, t, _ = df208Sides(b, o, t)
 	eb, eo, et := b.entries(), o.entries(), t.entries()
@@ -356,28 +356,32 @@ func df208Merge(b, o, t df208State) (m df208State, conflicts []string) {
 			m[n] = &y
 		}
 	}
-	at := func(n uint64, k ftName) string { // where it is: in ours, theirs or the base
+	at := func(n uint64, k ftName) string { // where it is, in ours, theirs or the base: a file with several names has any of them
+		if n == 1 {
+			return "."
+		}
 		for _, s := range []df208State{o, t, b} {
-			q := k
-			if n != 0 {
-				if n == 1 {
-					return "."
-				}
-				if s[n] == nil {
-					continue
-				}
-				q = slices.SortedFunc(maps.Keys(s[n].names), ftNameCmp)[0]
-			} else if s.entries()[k] == 0 {
-				continue
+			var l []ftName
+			if n == 0 && s.entries()[k] != 0 {
+				l = []ftName{k}
+			} else if n != 0 && s[n] != nil {
+				l = slices.Collect(maps.Keys(s[n].names))
 			}
-			p := q.name
-			for q.dir != 1 {
-				for up := range s[q.dir].names {
-					q = up
+			var out []string
+			for _, q := range l {
+				p := q.name
+				for q.dir != 1 {
+					for up := range s[q.dir].names {
+						q = up
+					}
+					p = q.name + "/" + p
 				}
-				p = q.name + "/" + p
+				out = append(out, p)
 			}
-			return p
+			if len(out) > 0 {
+				slices.Sort(out)
+				return strings.Join(out, "|")
+			}
 		}
 		return "?"
 	}
@@ -411,6 +415,23 @@ func df208Merge(b, o, t df208State) (m df208State, conflicts []string) {
 	}
 	slices.Sort(conflicts)
 	return m, conflicts
+}
+
+// df208SameConflicts compares "kind path" with "kind path|path...", one to one.
+func df208SameConflicts(want, got []string) bool {
+	left := slices.Clone(want)
+	for _, g := range got {
+		kind, p, _ := strings.Cut(g, " ")
+		i := slices.IndexFunc(left, func(w string) bool {
+			k, l, _ := strings.Cut(w, " ")
+			return k == kind && slices.Contains(strings.Split(l, "|"), p)
+		})
+		if i < 0 {
+			return false
+		}
+		left = slices.Delete(left, i, i+1)
+	}
+	return len(left) == 0
 }
 
 // df208Edit changes a tree at random; what it calls is what a mount, a batch or a sync calls.
@@ -630,7 +651,7 @@ func TestDF208Model(t *testing.T) {
 			want, bad := df208Merge(df208At(t, s, b.ID, b.Generation), ours, theirs)
 			if len(bad) > 0 && bad[0] == "cycle" && len(got.Conflicts) > 0 && got.Conflicts[0].Kind == "cycle" {
 				stats["cycle"]++
-			} else if !slices.Equal(bad, df208Kinds(got)) {
+			} else if !df208SameConflicts(bad, df208Kinds(got)) {
 				t.Fatalf("%s: conflicts %q, want %q\n%v", what, df208Kinds(got), bad, df208Show(got, ours, theirs, df208At(t, s, b.ID, b.Generation)))
 			}
 			for _, c := range got.Conflicts {
