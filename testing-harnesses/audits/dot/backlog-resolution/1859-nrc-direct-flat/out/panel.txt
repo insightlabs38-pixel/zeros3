@@ -1,0 +1,69 @@
+=== RUN   TestBacklogNativeNRCFlat1859
+    regression_test.go:93: body=bert.safetensors original=965f02b6a7e5520fc12f710e4e3b6132f697f1c8f648819553c5ade86752d2de packed=e53816abdaefb395548e2dfc81267f99399cdda2d3489bae6b6a53beb77cec41 nativeNRCwindows=58
+    regression_test.go:147: body=bert.safetensors maxWords=256 calls=96 distinctHeaders=94
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=0 candidate=false time=3.50532ms alloc=2878240 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=0 candidate=true time=3.50239ms alloc=1936960 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=1 candidate=true time=2.127039ms alloc=1936960 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=1 candidate=false time=2.620279ms alloc=2878240 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=2 candidate=false time=2.491585ms alloc=2878240 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:171: body=bert.safetensors maxWords=256 pair=2 candidate=true time=1.323898ms alloc=1936960 result=69906fc52a64ca5465a68de0a59cd453d48a001135c24b0ba08b41dfad217e9f
+    regression_test.go:147: body=bert.safetensors maxWords=4096 calls=96 distinctHeaders=49
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=0 candidate=false time=5.057903ms alloc=3125024 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=0 candidate=true time=2.265875ms alloc=2183744 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=1 candidate=true time=2.278708ms alloc=2183744 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=1 candidate=false time=2.961249ms alloc=3125024 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=2 candidate=false time=2.937908ms alloc=3125024 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:171: body=bert.safetensors maxWords=4096 pair=2 candidate=true time=1.841118ms alloc=2183744 result=efb44afe0410f69222105e82d8b4760770b86bc9b66deb2080619c8e4c4b2e79
+    regression_test.go:147: body=bert.safetensors maxWords=32768 calls=96 distinctHeaders=43
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=0 candidate=false time=11.071989ms alloc=3143744 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=0 candidate=true time=4.047277ms alloc=2202464 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=1 candidate=true time=3.198878ms alloc=2202464 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=1 candidate=false time=6.121117ms alloc=3143744 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=2 candidate=false time=4.081459ms alloc=3143744 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:171: body=bert.safetensors maxWords=32768 pair=2 candidate=true time=2.636374ms alloc=2202464 result=16d499a0acaa7c29d526bb567d890f635261307c9b188667a7277b3d9ba5797d
+    regression_test.go:93: body=llama.safetensors original=aaa2c22c920d4e9c0943dc1f9d73fd4c687c2aa9c1ebcb878281c234075cec50 packed=e947bcb173e46bc79d387f150b91e38544244b4f3b8cf42cf763f513d73d655b nativeNRCwindows=0
+    regression_test.go:147: body=llama.safetensors maxWords=256 calls=96 distinctHeaders=7
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=0 candidate=false time=9.233788ms alloc=2812032 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=0 candidate=true time=3.947049ms alloc=1896192 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=1 candidate=true time=7.125327ms alloc=1896192 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=1 candidate=false time=15.043168ms alloc=2812032 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=2 candidate=false time=25.84127ms alloc=2812032 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:171: body=llama.safetensors maxWords=256 pair=2 candidate=true time=8.553191ms alloc=1896192 result=3a3ed164e42500a1c5b2d0093f0a813d27dc50d038f330cc100a7e70ece2e6e4
+    regression_test.go:147: body=llama.safetensors maxWords=4096 calls=96 distinctHeaders=6
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=0 candidate=false time=567.936743ms alloc=4286592 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=0 candidate=true time=138.348965ms alloc=3370752 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=1 candidate=true time=51.223511ms alloc=3370752 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=1 candidate=false time=7.56526ms alloc=4286592 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=2 candidate=false time=19.64861ms alloc=4286592 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:171: body=llama.safetensors maxWords=4096 pair=2 candidate=true time=4.481956ms alloc=3370752 result=106f0647ae10a6516b1ab2968038161e287ef40d1b22ca047531ed768e594ef1
+    regression_test.go:147: body=llama.safetensors maxWords=32768 calls=61 distinctHeaders=10
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=0 candidate=false time=35.724029ms alloc=7011648 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=0 candidate=true time=53.744952ms alloc=6392608 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=1 candidate=true time=30.424936ms alloc=6392608 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=1 candidate=false time=24.947718ms alloc=7011648 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=2 candidate=false time=26.106307ms alloc=7011648 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:171: body=llama.safetensors maxWords=32768 pair=2 candidate=true time=16.550563ms alloc=6392608 result=c4d7922b62d64d9451dfba0aac3549e072fc0cf158e6d8066c9801e4fbafb14c
+    regression_test.go:93: body=t5.safetensors original=fbccce92e425b29af5d5fcbcee6b586aff68ff6ac97c52baa76458ae3b3a207b packed=9d942d2bb7c84c2bbd572e88234ebe5951888bc4836dbaeb55b1244dda3e34bd nativeNRCwindows=360
+    regression_test.go:147: body=t5.safetensors maxWords=256 calls=96 distinctHeaders=90
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=0 candidate=false time=3.048001ms alloc=2805504 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=0 candidate=true time=1.055033ms alloc=1889664 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=1 candidate=true time=1.472933ms alloc=1889664 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=1 candidate=false time=3.761833ms alloc=2805504 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=2 candidate=false time=1.55062ms alloc=2805504 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:171: body=t5.safetensors maxWords=256 pair=2 candidate=true time=1.763322ms alloc=1889664 result=8cbc77a5aed806ce1411b6cad139f89065256a21d608e9e6d6f6b4ffd63ed30a
+    regression_test.go:147: body=t5.safetensors maxWords=4096 calls=96 distinctHeaders=75
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=0 candidate=false time=9.321336ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=0 candidate=true time=2.87236ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=1 candidate=true time=4.084085ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=1 candidate=false time=6.20083ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=2 candidate=false time=3.773576ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=4096 pair=2 candidate=true time=2.532352ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:147: body=t5.safetensors maxWords=32768 calls=96 distinctHeaders=75
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=0 candidate=false time=3.606739ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=0 candidate=true time=1.790413ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=1 candidate=true time=2.202795ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=1 candidate=false time=3.73295ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=2 candidate=false time=5.04515ms alloc=3030400 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+    regression_test.go:171: body=t5.safetensors maxWords=32768 pair=2 candidate=true time=2.062683ms alloc=2114560 result=29bd669d1011e286c6aa57bae8d6e01b7fd39811748191aeb4bb97ae2c09f5bd
+--- PASS: TestBacklogNativeNRCFlat1859 (2.21s)
+PASS

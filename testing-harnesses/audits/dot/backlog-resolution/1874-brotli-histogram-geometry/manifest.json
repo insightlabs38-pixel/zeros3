@@ -1,0 +1,84 @@
+{
+  "version": "0x1001000",
+  "rows": [
+    {
+      "name": "source-q8-flush",
+      "quality": 8,
+      "lgwin": 22,
+      "lgblock": 18,
+      "flushes": [
+        131072,
+        262144,
+        393216,
+        524288,
+        655360,
+        786432,
+        917504
+      ],
+      "rawsha": "7e73271260deb26f1672cefd2f419eb7464362e2e02ec2b2486fe2cd3a1676b0",
+      "packedsha": "e073114720d4ab4625f776947b84c3af9a965465bf59894521aadbd6248ecedd",
+      "rawlen": 1048576,
+      "packedlen": 283516
+    },
+    {
+      "name": "tar-q9-flush",
+      "quality": 9,
+      "lgwin": 22,
+      "lgblock": 18,
+      "flushes": [
+        131072,
+        262144,
+        393216,
+        524288,
+        655360,
+        786432,
+        917504
+      ],
+      "rawsha": "cb620f6d6a469e35e63995e60229b67303b3314b556084e36c15256ef01714ba",
+      "packedsha": "3bb9ed23bb343168de4504d29b0d075970d85e590fce3c887bad4dccb3b373d5",
+      "rawlen": 1048576,
+      "packedlen": 184334
+    },
+    {
+      "name": "gzip-q8-flush",
+      "quality": 8,
+      "lgwin": 22,
+      "lgblock": 18,
+      "flushes": [
+        65536,
+        131072,
+        196608,
+        262144,
+        327680,
+        393216,
+        458752
+      ],
+      "rawsha": "44637b1efbc94aad34c31467184626b2a09d4f6266da5401c07a8ea89fe527be",
+      "packedsha": "31fbefa38b205b9912ba47b95433c3f40c7985343578e123aeeaf837936d5049",
+      "rawlen": 524288,
+      "packedlen": 524313
+    },
+    {
+      "name": "source-q9-natural",
+      "quality": 9,
+      "lgwin": 22,
+      "lgblock": 18,
+      "flushes": [],
+      "rawsha": "49b4587e0f9ecd4387b270cb9ec505e81671e5095c890d00f4978e92f1387de0",
+      "packedsha": "1105afcd46d19fdbd9b36a5eb780201feb62987ed2ee26b516f4af1d370a1c2b",
+      "rawlen": 1048576,
+      "packedlen": 281084
+    },
+    {
+      "name": "tar-q5-natural",
+      "quality": 5,
+      "lgwin": 22,
+      "lgblock": 16,
+      "flushes": [],
+      "rawsha": "34fd50e8cb170814a56f83855988c815d88efa5d0f29c4321b8f83e7286597b0",
+      "packedsha": "93c6f0bffa06929f17b5cfeb0fc87a03d36a21f40dc068a377c5de2e8bd378e6",
+      "rawlen": 1048576,
+      "packedlen": 178828
+    }
+  ]
+}
