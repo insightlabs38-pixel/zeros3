@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "3ec023486dd3a536fc224bff708df8a18b47585165632300a323ebc624fd3560"
+ 
+ // END rgProducerSource
+ 
+@@ -200923,16 +200923,19 @@
+ 
+ // VolumeCompaction reports what VolumeCompact did.
+ type VolumeCompaction struct {
+-	Root     *VolumeRoot `json:"root"`     // the new head, or the present one when nothing was worth storing again
+-	Extents  int         `json:"extents"`  // chunks the new head no longer maps
+-	Bytes    int64       `json:"bytes"`    // their bytes, free once the older generations are deleted
+-	Stored   int64       `json:"stored"`   // bytes stored again instead
+-	InUse    int         `json:"in_use"`   // sparse chunks left alone because something besides this volume names them
+-	Unmapped int64       `json:"unmapped"` // bytes of the head's chunks that the head does not read, before
++	Root                  *VolumeRoot `json:"root"`                              // the new head, or the present one when nothing was worth storing again
++	Extents               int         `json:"extents"`                           // chunks the new head no longer maps
++	Bytes                 int64       `json:"bytes"`                             // their bytes, free once the older generations are deleted
++	Stored                int64       `json:"stored"`                            // bytes stored again instead
++	InUse                 int         `json:"in_use"`                            // sparse chunks left alone because something besides this volume names them
++	Unmapped              int64       `json:"unmapped"`                          // bytes of the head's chunks that the head does not read, before
++	RecoveredWorkingState bool        `json:"recovered_working_state,omitempty"` // flushed edits after the recovered committed head
++	PublishedRecovered    bool        `json:"published_recovered,omitempty"`     // those edits were published by this compaction
+ }
+ 
+ // VolumeCompact stores what the head still maps of chunks it maps at most minLive percent of as extents of their own
+-// and publishes that as the next generation, with the same bytes. The old chunks are freed when no older generation
++// and publishes that as the next generation, preserving the recovered working bytes. Flushed edits may be included;
++// the report distinguishes that from pure compaction of the committed head. The old chunks are freed when no older generation
+ // is left (VolumeRetain) and maintenance has run. A chunk that an object, a snapshot or another volume names stays
+ // anyway, so its part is not copied.
+ func (s *Store) VolumeCompact(vol string, minLive int) (res VolumeCompaction, err error) {
+@@ -200942,6 +200945,10 @@
+ 	}
+ 	defer w.Close()
+ 	res.Root = w.Head()
++	// Opening a native writer can recover acknowledged edits into its
++	// working state. Distinguish them from physical compaction of the
++	// recovered committed head; an old note may describe different data.
++	res.RecoveredWorkingState = w.size != res.Root.Size || len(w.dirty) > 0 || len(w.pend) > 0 || w.folded || !slices.Equal(w.refs, res.Root.runs) || w.view.tree.ref != res.Root.tree
+ 	bs := res.Root.Block
+ 	type use struct {
+ 		live, clen int64
+@@ -201024,7 +201031,16 @@
+ 	}); err != nil {
+ 		return res, err
+ 	}
+-	res.Root, err = w.Commit()
++	before := res.Root
++	// Pure representation compaction preserves explicit logical metadata,
++	// while publishing recovered logical edits keeps ordinary Commit's
++	// existing note semantics.
++	if !res.RecoveredWorkingState && len(before.Note) > 0 {
++		res.Root, err = w.CommitNote(before.Note)
++	} else {
++		res.Root, err = w.Commit()
++	}
++	res.PublishedRecovered = err == nil && res.RecoveredWorkingState && res.Root.Gen > before.Gen
+ 	return res, err
+ }
+ 

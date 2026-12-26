@@ -1,0 +1,14 @@
+=== RUN   TestBacklogNativeStageCompactionEquivalence1794
+    regression_test.go:159: stageCompact1794 before=3 after=4 extents=107 oldBytes=4190208 stored=2187264 inUse=0 unmapped=2002944
+    regression_test.go:170: metadata note preserved=true before=1357a1d3042f9fc278b6136d3c7e2594bb78ded9360e93fedf3e4ad5d88160ee after=1357a1d3042f9fc278b6136d3c7e2594bb78ded9360e93fedf3e4ad5d88160ee
+    regression_test.go:218: content-equivalent stage compaction: logical bytes/allocation/full digest equal, note invariant separately observed; old exact physical Prepared refused; new exact commit succeeded
+--- PASS: TestBacklogNativeStageCompactionEquivalence1794 (0.13s)
+=== RUN   TestBacklogNativeCompactionRecovery1794
+=== RUN   TestBacklogNativeCompactionRecovery1794/true
+    regression_test.go:325: compactRecovery1794 sparse=true before=3 after=4 extents=107 pendingVisible=true
+=== RUN   TestBacklogNativeCompactionRecovery1794/false
+    regression_test.go:325: compactRecovery1794 sparse=false before=2 after=2 extents=0 pendingVisible=false
+--- PASS: TestBacklogNativeCompactionRecovery1794 (0.18s)
+    --- PASS: TestBacklogNativeCompactionRecovery1794/true (0.10s)
+    --- PASS: TestBacklogNativeCompactionRecovery1794/false (0.08s)
+PASS
