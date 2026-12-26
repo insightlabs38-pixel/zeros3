@@ -1,0 +1,80 @@
+[
+  {
+    "name": "lines-sorted-v1",
+    "codec": "NONE",
+    "version": "1.0",
+    "rows": 12000,
+    "present": 12000,
+    "sha256": "1c06a1bd96c0720908675ea7c6df7b7ca94abcc74a19b8a88a8a70fe4d047091",
+    "logical_sha256": "371e4e218f706f678c967661f42524dbe7543c6aac9eab3277a7a3eb95eb6cbb",
+    "bytes": 299943,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "lines-order-v2",
+    "codec": "snappy",
+    "version": "2.0",
+    "rows": 12000,
+    "present": 12000,
+    "sha256": "292c6eab7097b8f2b5b652e990a000e6b7ac850f587fe7d88797cbf61d4f876e",
+    "logical_sha256": "369581be9315e03fbb150d3ad2b5c8953b22e28aca4bff2214796bea3e51916b",
+    "bytes": 229333,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "paths-sorted-v1",
+    "codec": "zstd",
+    "version": "1.0",
+    "rows": 4612,
+    "present": 4612,
+    "sha256": "033a78b195768e7b7ac22ef0238519267f13483684a2f562eea7a17d05fe5445",
+    "logical_sha256": "0146243bfcfc4725dfb348a45739eb13aceb7b194ab86bf438e44731897355af",
+    "bytes": 16126,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "paths-null-v2",
+    "codec": "zstd",
+    "version": "2.0",
+    "rows": 4612,
+    "present": 4340,
+    "sha256": "89e8bd02eaa15143cad583fdd1593f3efbf9e5f12dd3e666142d541a967343b4",
+    "logical_sha256": "f1234ed77021b1dddf2846a747a6ec91111a1c1355e21e002312f47e6890f8b9",
+    "bytes": 16809,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "lines-null-v1",
+    "codec": "snappy",
+    "version": "1.0",
+    "rows": 12000,
+    "present": 11076,
+    "sha256": "143feaf2149fd2a9e6fd402e78bc5b6dcc895b30ce628c524cc424194c77d222",
+    "logical_sha256": "086cca34e9549b4bc9cb995a7672da077b8b1efdc08ba92c813b4d6636e01f7c",
+    "bytes": 186691,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  },
+  {
+    "name": "paths-shuffled-v2",
+    "codec": "NONE",
+    "version": "2.0",
+    "rows": 4612,
+    "present": 4612,
+    "sha256": "093755fb914feccb7bdf63573d3dc0cb7bbeaab7e0f73740d46776f66f531668",
+    "logical_sha256": "c93cb0ebaa21397125ca10642c93726f7e60d1750a51f0f99f536624e51dd38d",
+    "bytes": 90211,
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd",
+    "tar_sha256": "879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+    "pyarrow": "25.0.1"
+  }
+]
