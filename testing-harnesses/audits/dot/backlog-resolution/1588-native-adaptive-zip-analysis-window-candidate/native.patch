@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163115,6 +163115,10 @@
+ func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64, parts []byte) (*repCanon, error) {
+ 	ra := s.newManifestReaderAt(man)
+ 	defer ra.close()
++	var source io.ReaderAt = ra
++	if parts != nil {
++		source = &zipAnalysisAt{src: ra, size: man.TotalLength}
++	}
+ 	f, err := os.CreateTemp(filepath.Join(s.root, "tmp"), "rep-codec-*.tmp")
+ 	if err != nil {
+ 		return nil, err
+@@ -163124,7 +163128,7 @@
+ 	var zr io.ReadCloser
+ 	var n int64
+ 	inflate := func(off, length, limit int64) error {
+-		src := bufio.NewReaderSize(io.NewSectionReader(ra, off, length), 1<<16)
++		src := bufio.NewReaderSize(io.NewSectionReader(source, off, length), 1<<16)
+ 		if zr == nil {
+ 			zr = flate.NewReader(src)
+ 		} else if err := zr.(flate.Resetter).Reset(src, nil); err != nil {
+@@ -163135,7 +163139,7 @@
+ 		return err
+ 	}
+ 	if parts == nil {
+-		header, herr := repDFGzipHeader(io.NewSectionReader(ra, 0, min(man.TotalLength, int64(maxGzHeader)+1)))
++		header, herr := repDFGzipHeader(io.NewSectionReader(source, 0, min(man.TotalLength, int64(maxGzHeader)+1)))
+ 		if herr != nil || len(header) > maxGzHeader || int64(len(header))+8 > man.TotalLength {
+ 			err = errRepUnsupported
+ 		} else {
+@@ -163160,7 +163164,7 @@
+ 			err = inflate(off, length, plain-1)
+ 		} else {
+ 			var k int64
+-			k, err = io.Copy(w, io.NewSectionReader(ra, off, length))
++			k, err = io.Copy(w, io.NewSectionReader(source, off, length))
+ 			n += k
+ 		}
+ 	}
+@@ -163308,6 +163312,56 @@
+ 	return nil
+ }
+ 
++// zipAnalysisAt is a request-owned forward window for small gapped archive
++// probes. The underlying manifest reader deliberately avoids over-reading on
++// a jump; dense ZIP member/header walks can otherwise re-read already checked
++// chunks thousands of times. Contiguous and large reads retain the native
++// streaming path. A failed speculative window falls back to the exact read.
++type zipAnalysisAt struct {
++	src               io.ReaderAt
++	size, lo, lastEnd int64
++	buf               []byte
++	small             bool
++}
++
++const zipAnalysisWindow = 256 << 10
++
++func (r *zipAnalysisAt) direct(p []byte, off int64) (int, error) {
++	n, e := r.src.ReadAt(p, off)
++	if n != len(p) || (e != nil && e != io.EOF) {
++		r.small = false
++	}
++	return n, e
++}
++func (r *zipAnalysisAt) ReadAt(p []byte, off int64) (int, error) {
++	if len(p) == 0 || off < 0 || off > r.size || int64(len(p)) > r.size-off || len(p) > 64<<10 {
++		r.small = false
++		return r.direct(p, off)
++	}
++	end := off + int64(len(p))
++	gap := r.small && off > r.lastEnd && off-r.lastEnd <= zipAnalysisWindow
++	r.small, r.lastEnd = true, end
++	if off >= r.lo && off-r.lo <= int64(len(r.buf)) && int64(len(p)) <= int64(len(r.buf))-(off-r.lo) {
++		return copy(p, r.buf[off-r.lo:]), nil
++	}
++	if !gap {
++		return r.direct(p, off)
++	}
++	n := min(r.size-off, int64(zipAnalysisWindow))
++	if int64(cap(r.buf)) < n {
++		r.buf = make([]byte, n)
++	} else {
++		r.buf = r.buf[:n]
++	}
++	got, e := r.src.ReadAt(r.buf, off)
++	if int64(got) != n || (e != nil && e != io.EOF) {
++		r.buf = r.buf[:0]
++		return r.direct(p, off)
++	}
++	r.lo = off
++	return copy(p, r.buf), nil
++}
++
+ // encodeZip builds the canonical ZIP representation (top level of a canonical build only).
+ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) {
+ 	if b.canon == nil || b.depth != 1 {
+@@ -163316,6 +163370,7 @@
+ 	if err := b.budget.inspect(size); err != nil {
+ 		return nil, err
+ 	}
++	src = &zipAnalysisAt{src: src, size: size}
+ 	ents, cdOff, err := zipEntries(src, size)
+ 	if err != nil {
+ 		return nil, err
