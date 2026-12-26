@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeVersionedTxnRecovery1764
+=== RUN   TestBacklogNativeVersionedTxnRecovery1764/json-incomplete
+    regression_test.go:173: version raw1764 codec=json cut=incomplete exact native replay and namespace consolidation
+=== RUN   TestBacklogNativeVersionedTxnRecovery1764/json-complete
+    regression_test.go:173: version raw1764 codec=json cut=complete exact native replay and namespace consolidation
+=== RUN   TestBacklogNativeVersionedTxnRecovery1764/native-incomplete
+    regression_test.go:173: version raw1764 codec=native cut=incomplete exact native replay and namespace consolidation
+=== RUN   TestBacklogNativeVersionedTxnRecovery1764/native-complete
+    regression_test.go:173: version raw1764 codec=native cut=complete exact native replay and namespace consolidation
+--- PASS: TestBacklogNativeVersionedTxnRecovery1764 (0.08s)
+    --- PASS: TestBacklogNativeVersionedTxnRecovery1764/json-incomplete (0.02s)
+    --- PASS: TestBacklogNativeVersionedTxnRecovery1764/json-complete (0.02s)
+    --- PASS: TestBacklogNativeVersionedTxnRecovery1764/native-incomplete (0.02s)
+    --- PASS: TestBacklogNativeVersionedTxnRecovery1764/native-complete (0.02s)
+PASS
