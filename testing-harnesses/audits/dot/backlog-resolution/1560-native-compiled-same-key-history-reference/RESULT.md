@@ -1,0 +1,6 @@
+# Same-key historical and actual cache/budget fallback boundary
+Exact stock DF195 vs exact producer-updated candidate1555 source. Actual16 genuine-source-derived gzip3/9 objects in same-key overwritten histories, every retained historical version plus current full original readback and native deep before and after ordinary apply/GC/repack/reopen. All pass.
+- Positive WorkBudget plan-only: both actual old-path planned/current4,772,627B, options108, encodes98, failed0. Existing budget semantics preserved.
+- Unconstrained repeated native plan with plan cache enabled: stock both planned4,772,627B, options108, encodes87/87; candidate both planned3,499,791B, options108, encodes98/87. Actual repeated plan exact; no claim all compiled candidates cache.
+- Ordinary apply: stock0 changes, candidate5, both failed/waiting0. Actual settled allocated4,804,608→3,837,952B (-20.1%), logical4,784,034→3,597,929 (-24.8%), derived plan-cache allocated532480→528384B separately. Exact full history/current native verified16 each of three stages in both arms.
+This resolves earlier anonymized-key limitation with a meaningful same-key native result and actual budget/cache scope. Candidate source remains independent exact1555; simpler density graph comparison1558 still needed for complexity admission. No cumulative or other branch changes.
