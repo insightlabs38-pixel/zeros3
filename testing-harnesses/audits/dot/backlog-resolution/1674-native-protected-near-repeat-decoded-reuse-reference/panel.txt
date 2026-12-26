@@ -1,0 +1,61 @@
+=== RUN   TestBacklogProtectedDecodedReuse1674
+=== RUN   TestBacklogProtectedDecodedReuse1674/zeros3.go
+    regression_test.go:84: reuse1674 actual fragmented size=12582912 reused=12582912 rows=212
+    regression_test.go:84: reuse1674 actual concentrated size=12582912 reused=12582912 rows=212
+    regression_test.go:84: reuse1674 actual unique size=3145728 reused=3145728 rows=53
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=0 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=131072 hits=0 wall_ms=56.317
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=-1 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=0 hits=0 wall_ms=47.715
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=-1 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=0 hits=0 wall_ms=50.878
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=0 output=12582912 opens=96 helper=12654752 reconstructed=0 retained=131072 hits=0 wall_ms=47.605
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=0 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=0 wall_ms=33.981
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=-1 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=159 wall_ms=19.031
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=-1 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=159 wall_ms=19.627
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=0 output=12582912 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=0 wall_ms=33.226
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=0 output=3145728 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=0 wall_ms=12.124
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=-1 output=3145728 opens=24 helper=3163688 reconstructed=0 retained=0 hits=0 wall_ms=11.261
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=-1 output=3145728 opens=24 helper=3163688 reconstructed=0 retained=0 hits=0 wall_ms=11.559
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=0 output=3145728 opens=24 helper=3163688 reconstructed=0 retained=131072 hits=0 wall_ms=12.308
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=0 output=12582912 opens=96 helper=16270048 reconstructed=260 retained=131072 hits=0 wall_ms=59.394
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=-1 output=12582912 opens=96 helper=16270048 reconstructed=260 retained=0 hits=0 wall_ms=71.974
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=-1 output=12582912 opens=96 helper=16270048 reconstructed=260 retained=0 hits=0 wall_ms=53.125
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=0 output=12582912 opens=96 helper=16270048 reconstructed=260 retained=131072 hits=0 wall_ms=58.599
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=0 output=12582912 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=0 wall_ms=34.592
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=-1 output=12582912 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=159 wall_ms=20.425
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=-1 output=12582912 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=159 wall_ms=20.234
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=0 output=12582912 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=0 wall_ms=36.584
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=0 output=3145728 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=0 wall_ms=13.787
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=-1 output=3145728 opens=24 helper=4067512 reconstructed=65 retained=0 hits=0 wall_ms=15.632
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=-1 output=3145728 opens=24 helper=4067512 reconstructed=65 retained=0 hits=0 wall_ms=13.687
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=0 output=3145728 opens=24 helper=4067512 reconstructed=65 retained=131072 hits=0 wall_ms=685.982
+=== RUN   TestBacklogProtectedDecodedReuse1674/go
+    regression_test.go:84: reuse1674 actual fragmented size=12582912 reused=12582912 rows=224
+    regression_test.go:84: reuse1674 actual concentrated size=12582912 reused=12582912 rows=224
+    regression_test.go:84: reuse1674 actual unique size=3145728 reused=3145728 rows=56
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=0 output=12582912 opens=96 helper=12656256 reconstructed=0 retained=131072 hits=0 wall_ms=65.683
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=-1 output=12582912 opens=96 helper=12656256 reconstructed=0 retained=0 hits=0 wall_ms=54.891
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=-1 output=12582912 opens=96 helper=12656256 reconstructed=0 retained=0 hits=0 wall_ms=50.604
+    regression_test.go:285: reuse1674 domains=3 pattern=fragmented window=0 output=12582912 opens=96 helper=12656256 reconstructed=0 retained=131072 hits=0 wall_ms=53.224
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=0 output=12582912 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=0 wall_ms=39.528
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=-1 output=12582912 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=168 wall_ms=18.020
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=-1 output=12582912 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=168 wall_ms=19.257
+    regression_test.go:285: reuse1674 domains=3 pattern=concentrated window=0 output=12582912 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=0 wall_ms=33.424
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=0 output=3145728 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=0 wall_ms=13.098
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=-1 output=3145728 opens=24 helper=3164064 reconstructed=0 retained=0 hits=0 wall_ms=12.355
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=-1 output=3145728 opens=24 helper=3164064 reconstructed=0 retained=0 hits=0 wall_ms=12.898
+    regression_test.go:285: reuse1674 domains=3 pattern=unique window=0 output=3145728 opens=24 helper=3164064 reconstructed=0 retained=131072 hits=0 wall_ms=11.451
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=0 output=12582912 opens=96 helper=16770496 reconstructed=300 retained=131072 hits=0 wall_ms=54.151
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=-1 output=12582912 opens=96 helper=16770496 reconstructed=300 retained=0 hits=0 wall_ms=54.706
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=-1 output=12582912 opens=96 helper=16770496 reconstructed=300 retained=0 hits=0 wall_ms=67.800
+    regression_test.go:285: reuse1674 domains=2 pattern=fragmented window=0 output=12582912 opens=96 helper=16770496 reconstructed=300 retained=131072 hits=0 wall_ms=55.643
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=0 output=12582912 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=0 wall_ms=38.857
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=-1 output=12582912 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=168 wall_ms=22.937
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=-1 output=12582912 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=168 wall_ms=21.795
+    regression_test.go:285: reuse1674 domains=2 pattern=concentrated window=0 output=12582912 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=0 wall_ms=35.622
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=0 output=3145728 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=0 wall_ms=13.941
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=-1 output=3145728 opens=24 helper=4192624 reconstructed=75 retained=0 hits=0 wall_ms=13.201
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=-1 output=3145728 opens=24 helper=4192624 reconstructed=75 retained=0 hits=0 wall_ms=11.942
+    regression_test.go:285: reuse1674 domains=2 pattern=unique window=0 output=3145728 opens=24 helper=4192624 reconstructed=75 retained=131072 hits=0 wall_ms=13.835
+--- PASS: TestBacklogProtectedDecodedReuse1674 (2.64s)
+    --- PASS: TestBacklogProtectedDecodedReuse1674/zeros3.go (1.56s)
+    --- PASS: TestBacklogProtectedDecodedReuse1674/go (1.08s)
+PASS
