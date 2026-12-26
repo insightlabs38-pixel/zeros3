@@ -1,0 +1,122 @@
+corpus 2b6f1fc29754b1f966d6269446fffc8da32e83b30cf8cc380f9098e9cb7f88c0
+encode 8 xor 131072 123098723
+actual 8 xor single_data exact True read_blocks 32 ns 1446455
+actual 8 xor single_global exact True read_blocks 256 ns 4056696
+actual 8 xor single_local exact True read_blocks 32 ns 315997
+actual 8 xor two_same_group exact True read_blocks 256 ns 6837236
+actual 8 xor burst32 exact False read_blocks 0 ns 1973620
+actual 8 xor random32 exact True read_blocks 256 ns 115741933
+actual 8 xor all_parity exact True read_blocks 256 ns 108250819
+rank 8 xor 25 200 / 200
+rank 8 xor 32 180 / 200
+encode 8 weighted 131072 107865737
+actual 8 weighted single_data exact True read_blocks 32 ns 1399854
+actual 8 weighted single_global exact True read_blocks 256 ns 5068415
+actual 8 weighted single_local exact True read_blocks 32 ns 1009024
+actual 8 weighted two_same_group exact True read_blocks 256 ns 9952431
+actual 8 weighted burst32 exact False read_blocks 0 ns 3102315
+actual 8 weighted random32 exact True read_blocks 256 ns 133311827
+actual 8 weighted all_parity exact True read_blocks 256 ns 111442949
+rank 8 weighted 25 200 / 200
+rank 8 weighted 32 180 / 200
+encode 8 uniform 131072 113276878
+actual 8 uniform single_data exact True read_blocks 35 ns 1135655
+actual 8 uniform single_global exact True read_blocks 35 ns 543391
+actual 8 uniform single_local exact True read_blocks 35 ns 810153
+actual 8 uniform two_same_group exact True read_blocks 256 ns 10230702
+actual 8 uniform burst32 exact False read_blocks 0 ns 3596742
+actual 8 uniform random32 exact True read_blocks 256 ns 140199129
+actual 8 uniform all_parity exact True read_blocks 256 ns 117530333
+rank 8 uniform 25 200 / 200
+rank 8 uniform 32 186 / 200
+encode 16 xor 131072 66279299
+actual 16 xor single_data exact True read_blocks 16 ns 437711
+actual 16 xor single_global exact True read_blocks 256 ns 4332694
+actual 16 xor single_local exact True read_blocks 16 ns 214554
+actual 16 xor two_same_group exact True read_blocks 256 ns 8577525
+actual 16 xor burst32 exact False read_blocks 0 ns 1556020
+actual 16 xor random32 exact False read_blocks 0 ns 2119090
+actual 16 xor all_parity exact True read_blocks 256 ns 64458510
+rank 16 xor 17 200 / 200
+rank 16 xor 32 15 / 200
+encode 16 weighted 131072 77504833
+actual 16 weighted single_data exact True read_blocks 16 ns 833800
+actual 16 weighted single_global exact True read_blocks 256 ns 4921443
+actual 16 weighted single_local exact True read_blocks 16 ns 602530
+actual 16 weighted two_same_group exact True read_blocks 256 ns 6559867
+actual 16 weighted burst32 exact False read_blocks 0 ns 1482880
+actual 16 weighted random32 exact False read_blocks 0 ns 2884977
+actual 16 weighted all_parity exact True read_blocks 256 ns 57432159
+rank 16 weighted 17 200 / 200
+rank 16 weighted 32 15 / 200
+encode 16 uniform 131072 72435041
+actual 16 uniform single_data exact True read_blocks 17 ns 942654
+actual 16 uniform single_global exact True read_blocks 17 ns 487586
+actual 16 uniform single_local exact True read_blocks 17 ns 346523
+actual 16 uniform two_same_group exact True read_blocks 256 ns 9274718
+actual 16 uniform burst32 exact False read_blocks 0 ns 2401306
+actual 16 uniform random32 exact False read_blocks 0 ns 3820210
+actual 16 uniform all_parity exact True read_blocks 256 ns 83582762
+rank 16 uniform 17 200 / 200
+rank 16 uniform 32 13 / 200
+corpus 77d9982a782ee034112c4919af421eeb398ad220b1d37c6b60e1abd1e4789f80
+encode 8 xor 131072 115647217
+actual 8 xor single_data exact True read_blocks 32 ns 378171
+actual 8 xor single_global exact True read_blocks 256 ns 6195882
+actual 8 xor single_local exact True read_blocks 32 ns 376449
+actual 8 xor two_same_group exact True read_blocks 256 ns 11944740
+actual 8 xor burst32 exact False read_blocks 0 ns 3069857
+actual 8 xor random32 exact True read_blocks 256 ns 158052011
+actual 8 xor all_parity exact True read_blocks 256 ns 135792934
+rank 8 xor 25 200 / 200
+rank 8 xor 32 180 / 200
+encode 8 weighted 131072 135062210
+actual 8 weighted single_data exact True read_blocks 32 ns 890825
+actual 8 weighted single_global exact True read_blocks 256 ns 4639527
+actual 8 weighted single_local exact True read_blocks 32 ns 888612
+actual 8 weighted two_same_group exact True read_blocks 256 ns 8622322
+actual 8 weighted burst32 exact False read_blocks 0 ns 1984447
+actual 8 weighted random32 exact True read_blocks 256 ns 145164707
+actual 8 weighted all_parity exact True read_blocks 256 ns 135981730
+rank 8 weighted 25 200 / 200
+rank 8 weighted 32 180 / 200
+encode 8 uniform 131072 147203088
+actual 8 uniform single_data exact True read_blocks 35 ns 1317690
+actual 8 uniform single_global exact True read_blocks 35 ns 975252
+actual 8 uniform single_local exact True read_blocks 35 ns 1086551
+actual 8 uniform two_same_group exact True read_blocks 256 ns 12381875
+actual 8 uniform burst32 exact False read_blocks 0 ns 2982084
+actual 8 uniform random32 exact True read_blocks 256 ns 178894376
+actual 8 uniform all_parity exact True read_blocks 256 ns 150625272
+rank 8 uniform 25 200 / 200
+rank 8 uniform 32 186 / 200
+encode 16 xor 131072 87217576
+actual 16 xor single_data exact True read_blocks 16 ns 462588
+actual 16 xor single_global exact True read_blocks 256 ns 5844167
+actual 16 xor single_local exact True read_blocks 16 ns 351191
+actual 16 xor two_same_group exact True read_blocks 256 ns 11881655
+actual 16 xor burst32 exact False read_blocks 0 ns 1792638
+actual 16 xor random32 exact False read_blocks 0 ns 2502239
+actual 16 xor all_parity exact True read_blocks 256 ns 90616399
+rank 16 xor 17 200 / 200
+rank 16 xor 32 15 / 200
+encode 16 weighted 131072 90464129
+actual 16 weighted single_data exact True read_blocks 16 ns 646587
+actual 16 weighted single_global exact True read_blocks 256 ns 4408368
+actual 16 weighted single_local exact True read_blocks 16 ns 760839
+actual 16 weighted two_same_group exact True read_blocks 256 ns 8067865
+actual 16 weighted burst32 exact False read_blocks 0 ns 1289298
+actual 16 weighted random32 exact False read_blocks 0 ns 3266804
+actual 16 weighted all_parity exact True read_blocks 256 ns 82713043
+rank 16 weighted 17 200 / 200
+rank 16 weighted 32 15 / 200
+encode 16 uniform 131072 91560420
+actual 16 uniform single_data exact True read_blocks 17 ns 1012930
+actual 16 uniform single_global exact True read_blocks 17 ns 544953
+actual 16 uniform single_local exact True read_blocks 17 ns 761530
+actual 16 uniform two_same_group exact True read_blocks 256 ns 12660651
+actual 16 uniform burst32 exact False read_blocks 0 ns 1987011
+actual 16 uniform random32 exact False read_blocks 0 ns 4236218
+actual 16 uniform all_parity exact True read_blocks 256 ns 114221450
+rank 16 uniform 17 200 / 200
+rank 16 uniform 32 13 / 200

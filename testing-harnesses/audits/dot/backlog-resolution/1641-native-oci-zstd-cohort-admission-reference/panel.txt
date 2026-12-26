@@ -1,0 +1,19 @@
+=== RUN   TestBacklogOCIZstdCohort1641
+    regression_test.go:377: oci1614 arm=alpine-2-raw native_files=2 unique_chunks=82 baseline_logical=5640 baseline_alloc=28672 initial_logical=5869291 initial_alloc=6029312 settled_logical=5817353 settled_alloc=5840896 ingest_ns=25265608 maintenance_ns=662879574 exact_reopened=true
+    regression_test.go:379: oci1614 arm=alpine-2-ref native_files=3 unique_chunks=92 baseline_logical=5639 baseline_alloc=28672 initial_logical=7308471 initial_alloc=7499776 settled_logical=2898159 settled_alloc=2924544 ingest_ns=39711065 maintenance_ns=2015332567 exact_reopened=true
+    regression_test.go:380: cohort1641 family=alpine n=2 native_alloc_raw=5840896 native_alloc_ref=2924544 ratio=0.50070 maintenance_ratio=3.04027
+    regression_test.go:377: oci1614 arm=alpine-5-raw native_files=5 unique_chunks=202 baseline_logical=5639 baseline_alloc=28672 initial_logical=13537874 initial_alloc=13963264 settled_logical=13494656 settled_alloc=13524992 ingest_ns=91438703 maintenance_ns=548541016 exact_reopened=true
+    regression_test.go:379: oci1614 arm=alpine-5-ref native_files=6 unique_chunks=129 baseline_logical=5640 baseline_alloc=28672 initial_logical=11005912 initial_alloc=11276288 settled_logical=4583106 settled_alloc=4616192 ingest_ns=76112207 maintenance_ns=3961684540 exact_reopened=true
+    regression_test.go:380: cohort1641 family=alpine n=5 native_alloc_raw=13524992 native_alloc_ref=4616192 ratio=0.34131 maintenance_ratio=7.22222
+    regression_test.go:406: oci1614 arm=alpine-5-mixed native_files=6 unique_chunks=212 baseline_logical=5640 baseline_alloc=28672 initial_logical=14977058 initial_alloc=15433728 settled_logical=10574676 settled_alloc=10608640 ingest_ns=503826075 maintenance_ns=2075854691 exact_reopened=true
+    regression_test.go:407: cohort1641 family=alpine mixed selected=[1 0] native_alloc=10608640 ratio=0.78437 maintenance_ratio=3.78432
+    regression_test.go:377: oci1614 arm=source-tar-2-raw native_files=2 unique_chunks=93 baseline_logical=5640 baseline_alloc=28672 initial_logical=6327173 initial_alloc=6520832 settled_logical=6334145 settled_alloc=6352896 ingest_ns=53736916 maintenance_ns=337075174 exact_reopened=true
+    regression_test.go:379: oci1614 arm=source-tar-2-ref native_files=3 unique_chunks=125 baseline_logical=5639 baseline_alloc=28672 initial_logical=12590633 initial_alloc=12832768 settled_logical=4414230 settled_alloc=4448256 ingest_ns=63345043 maintenance_ns=2627776632 exact_reopened=true
+    regression_test.go:380: cohort1641 family=source-tar n=2 native_alloc_raw=6352896 native_alloc_ref=4448256 ratio=0.70019 maintenance_ratio=7.79582
+    regression_test.go:377: oci1614 arm=source-tar-3-raw native_files=3 unique_chunks=132 baseline_logical=5640 baseline_alloc=28672 initial_logical=8860947 initial_alloc=9142272 settled_logical=8870835 settled_alloc=8888320 ingest_ns=39384634 maintenance_ns=173019296 exact_reopened=true
+    regression_test.go:379: oci1614 arm=source-tar-3-ref native_files=4 unique_chunks=143 baseline_logical=5640 baseline_alloc=28672 initial_logical=14489316 initial_alloc=14766080 settled_logical=5473887 settled_alloc=5509120 ingest_ns=52328651 maintenance_ns=3017252421 exact_reopened=true
+    regression_test.go:380: cohort1641 family=source-tar n=3 native_alloc_raw=8888320 native_alloc_ref=5509120 ratio=0.61982 maintenance_ratio=17.43882
+    regression_test.go:406: oci1614 arm=source-tar-3-mixed native_files=4 unique_chunks=167 baseline_logical=5640 baseline_alloc=28672 initial_logical=15238203 initial_alloc=15577088 settled_logical=7331262 settled_alloc=7364608 ingest_ns=57640492 maintenance_ns=2569008921 exact_reopened=true
+    regression_test.go:407: cohort1641 family=source-tar mixed selected=[0 2] native_alloc=7364608 ratio=0.82857 maintenance_ratio=14.84811
+--- PASS: TestBacklogOCIZstdCohort1641 (49.40s)
+PASS
