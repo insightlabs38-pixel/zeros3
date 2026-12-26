@@ -207154,8 +207154,9 @@ type FileTreeRoot struct {
 	dead    int64 // bytes of extents the runs replaced or deleted
 	tree    volRef
 	runs    []volRef
-	known   []ftKnown // version 4: further trees this one has taken generations of, by ID (section 16za2)
-	partial bool      // and it took others, too
+	listed  bool      // version 4: known is all that the tree has taken besides its origin (section 16za2)
+	known   []ftKnown // further trees, by ID, with their generations
+	partial bool      // and there were others
 	raw     []byte
 	commit  [32]byte
 }
@@ -207191,7 +207192,7 @@ func (r *FileTreeRoot) refs() []volRef {
 //	u64 next inode number | u64 files | u64 directories | u64 symbolic links | u64 file bytes |
 //	u64 bytes of the extents that the runs replaced or deleted |
 //	tree reference | u32 runs | per run, oldest first, its reference |
-//	version 4: u32 trees | per tree, by UUID: UUID, u64 generation, commitment, u8 1 if its new files got other numbers |
+//	version 4: u32 trees | per tree, by UUID: UUID, u64 generation, commitment, u8 flags: 1, its new files got other numbers, 2, what it included is not known |
 //	CRC32C of everything before it
 //
 // A reference is a digest, u32 bytes, u8 level. The first of the 6 bytes has the flags of versions 3 and 4.
@@ -207208,7 +207209,7 @@ func (r *FileTreeRoot) seal() {
 			flags = ftFlagWoven
 		}
 	}
-	if len(r.known) > 0 || r.partial {
+	if r.listed {
 		version = 4
 		if r.meta {
 			flags |= ftFlagMeta
@@ -207275,7 +207276,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 	}
 	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
 	r := &FileTreeRoot{woven: version == 2 || version >= 3 && b[10]&ftFlagWoven != 0, meta: version == 3 || version == 4 && b[10]&ftFlagMeta != 0,
-		partial: version == 4 && b[10]&ftFlagPart != 0}
+		listed: version == 4, partial: version == 4 && b[10]&ftFlagPart != 0}
 	r.Tree, r.Gen = id(take(16)), u64()
 	r.Created = time.Unix(0, int64(u64())).UTC()
 	r.ParentGen = u64()
@@ -207304,13 +207305,14 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 		if len(p) < 4 {
 			return bad("merged trees")
 		}
-		if k := int(le.Uint32(take(4))); k > ftMaxKnown || len(p) != k*ftKnownSize || k == 0 && !r.partial {
+		if k := int(le.Uint32(take(4))); k > ftMaxKnown || len(p) != k*ftKnownSize {
 			return bad("merged trees")
 		}
 		for len(p) > 0 {
 			x := ftKnown{tree: id(take(16)), gen: u64()}
 			copy(x.commit[:], take(32))
-			x.anew = take(1)[0] == 1
+			f := take(1)[0]
+			x.anew, x.blind = f&1 != 0, f&2 != 0
 			if !validSnapshotUUID(x.tree) || x.tree == r.Tree || x.gen == 0 || len(r.known) > 0 && r.known[len(r.known)-1].tree >= x.tree {
 				return bad("merged trees")
 			}
@@ -207428,7 +207430,7 @@ func (s *Store) ftFeatures(r *FileTreeRoot) error {
 			return err
 		}
 	}
-	if len(r.known) > 0 || r.partial {
+	if r.listed {
 		if err := s.ensureFeature(ftMergeFeature); err != nil {
 			return err
 		}
@@ -209904,9 +209906,9 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	}
 	folded := t.folded
 	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, woven: t.woven, meta: t.meta, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
-		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin, known: t.head.known, partial: t.head.partial}
+		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin, listed: t.head.listed, known: t.head.known, partial: t.head.partial}
 	if x := t.took; x != nil {
-		r.OriginID, r.OriginGen, r.Origin, r.known, r.partial = x.OriginID, x.OriginGen, x.Origin, x.known, x.partial
+		r.OriginID, r.OriginGen, r.Origin, r.listed, r.known, r.partial = x.OriginID, x.OriginGen, x.Origin, x.listed, x.known, x.partial
 	}
 	if t.head.Gen > 0 {
 		r.ParentGen, r.Parent = t.head.Gen, t.head.commit
@@ -212091,7 +212093,8 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 // merged, and since nothing remembers which, it can be merged only once (ftKnown.anew).
 //
 // The common state. A root says which generation it follows (its own line), which one it took last (Origin), and, from version 4
-// on, which it took before (known). So a head alone says what its content includes, also when the generations between are gone.
+// on, which it took before (known). So a head alone says what its content includes, also when the generations between are gone. A
+// fork of a fork is written as before, without a list, and its origin's root asked.
 // The base is the newest generation that both sides include. It must still be there, as itself or as generation 1 of a fork
 // of it. If there are two and neither includes the other (each side took the other's state while both went on), nothing is
 // guessed: the caller chooses one with base.
@@ -212145,16 +212148,21 @@ type ftKnown struct {
 	gen    uint64
 	commit [32]byte
 	anew   bool // its new files have other numbers here
+	blind  bool // its root was gone when this was written, so what else it includes is not known
 }
 
 func (x *ftKnown) append(b []byte) []byte {
 	u := volUUIDBytes(x.tree)
 	b = binary.LittleEndian.AppendUint64(append(b, u[:]...), x.gen)
 	b = append(b, x.commit[:]...)
+	flags := byte(0)
 	if x.anew {
-		return append(b, 1)
+		flags |= 1
 	}
-	return append(b, 0)
+	if x.blind {
+		flags |= 2
+	}
+	return append(b, flags)
 }
 
 func (x *ftKnown) String() string { return fmt.Sprintf("%s@%d", x.tree, x.gen) }
@@ -212167,50 +212175,70 @@ func ftFresh(n uint64) uint64 {
 	return n + ftNumbers + rand.Uint64N(ftNumbers)
 }
 
-// lineage lists the newest generation of every tree that the root includes, itself first of all.
-func (r *FileTreeRoot) lineage() map[string]ftKnown {
-	out := map[string]ftKnown{r.Tree: {r.Tree, r.Gen, r.commit, false}}
-	add := func(x ftKnown) {
-		old, ok := out[x.tree]
-		if x.anew = x.anew || old.anew; ok && old.gen >= x.gen {
-			old.anew = x.anew
-			x = old
-		}
-		out[x.tree] = x
+// ftLineage is the newest generation of every tree that a root includes, by tree.
+type ftLineage map[string]ftKnown
+
+func (l ftLineage) add(x ftKnown) {
+	old, ok := l[x.tree]
+	x.anew = x.anew || old.anew
+	if ok && old.gen >= x.gen {
+		old.anew, old.blind = x.anew, old.blind && (x.blind || old.gen > x.gen)
+		x = old
 	}
-	if r.OriginID != "" && r.OriginID != r.Tree {
-		add(ftKnown{r.OriginID, r.OriginGen, r.Origin, false})
-	}
-	for _, x := range r.known {
-		add(x)
-	}
-	return out
+	l[x.tree] = x
 }
 
-// learn makes the root, whose own names and origin are set, include what the given ones do. alive says whether a tree is
-// still there: if there are too many, those that are not are forgotten first.
-func (r *FileTreeRoot) learn(alive func(id string) bool, from ...*FileTreeRoot) {
-	all := map[string]ftKnown{}
-	r.partial = false
+// includes reports whether the generation x is among them.
+func (l ftLineage) includes(x ftKnown) bool { return l[x.tree].gen >= x.gen }
+
+// ftLineage finds out what a root includes. Only a root of version 4 says all of it. One without a list took nothing but its
+// origin, and includes what that does, whose root says it.
+func (s *Store) ftLineage(r *FileTreeRoot) ftLineage {
+	l := ftLineage{r.Tree: {tree: r.Tree, gen: r.Gen, commit: r.commit}}
+	for steps := 0; ; steps++ {
+		for _, x := range r.known {
+			l.add(x)
+		}
+		if r.OriginID == "" {
+			return l
+		}
+		o := ftKnown{tree: r.OriginID, gen: r.OriginGen, commit: r.Origin}
+		if r.listed {
+			l.add(o)
+			return l
+		}
+		var up *FileTreeRoot
+		if s != nil && steps < 1000 {
+			if up, _ = s.FileTreeRootAt(o.tree, o.gen); up != nil && up.commit != o.commit {
+				up = nil
+			}
+		}
+		o.blind = up == nil
+		if l.add(o); up == nil {
+			return l
+		}
+		r = up
+	}
+}
+
+// learn makes the root, whose own names and origin are set, include what the given ones do. If there are too many trees, those
+// that are no longer there are forgotten first.
+func (r *FileTreeRoot) learn(s *Store, from ...*FileTreeRoot) {
+	all := ftLineage{}
+	r.listed, r.partial = true, false
 	for _, x := range from {
 		r.partial = r.partial || x.partial
-		for id, k := range x.lineage() {
-			if old, ok := all[id]; ok {
-				if k.anew = k.anew || old.anew; old.gen >= k.gen {
-					old.anew = k.anew
-					k = old
-				}
-			}
-			all[id] = k
+		for _, k := range s.ftLineage(x) {
+			all.add(k)
 		}
 	}
 	delete(all, r.Tree)
-	if o, ok := all[r.OriginID]; ok && !o.anew && o.gen <= r.OriginGen {
+	if o, ok := all[r.OriginID]; ok && !o.anew && !o.blind && o.gen <= r.OriginGen {
 		delete(all, r.OriginID)
 	}
 	ids := slices.Sorted(maps.Keys(all)) // the oldest tree first
 	if len(ids) > ftMaxKnown {
-		ids = slices.DeleteFunc(ids, func(id string) bool { return !alive(id) })
+		ids = slices.DeleteFunc(ids, func(id string) bool { return !s.ftAlive(id) })
 	}
 	if len(ids) > ftMaxKnown {
 		ids, r.partial = ids[len(ids)-ftMaxKnown:], true
@@ -212235,18 +212263,19 @@ func (s *Store) ftSucceed(id string, head, src *FileTreeRoot) *FileTreeRoot {
 	r.Tree, r.Gen, r.ParentGen, r.Parent, r.Created = id, 1, 0, [32]byte{}, ftNow().UTC()
 	r.OriginID, r.OriginGen, r.Origin = src.Tree, src.Gen, src.commit
 	if head == nil {
-		r.nextIno = ftFresh(src.nextIno)
-		r.learn(s.ftAlive, src)
+		if r.nextIno = ftFresh(src.nextIno); src.listed { // else the origin says it
+			r.learn(s, src)
+		}
 		return &r
 	}
 	r.Gen, r.ParentGen, r.Parent = head.Gen+1, head.Gen, head.commit
 	r.nextIno = max(src.nextIno, head.nextIno) // the head's numbers stay taken when the tree goes back
 	if src.Tree != id {
 		r.nextIno = ftFresh(r.nextIno)
-		r.learn(s.ftAlive, head, src)
+		r.learn(s, head, src)
 		return &r
 	}
-	r.OriginID, r.OriginGen, r.Origin, r.known, r.partial = head.OriginID, head.OriginGen, head.Origin, head.known, head.partial
+	r.OriginID, r.OriginGen, r.Origin, r.listed, r.known, r.partial = head.OriginID, head.OriginGen, head.Origin, head.listed, head.known, head.partial
 	return &r
 }
 
@@ -212287,7 +212316,7 @@ func (s *Store) ftBaseReader(x ftKnown, sides ...*FileTreeRoot) (*FileTreeReader
 
 // ftCommon opens the newest generation that a and b include. want, if not nil, chooses it.
 func (s *Store) ftCommon(a, b *FileTreeRoot, want *TransactionFrom) (*FileTreeReader, error) {
-	la, lb := a.lineage(), b.lineage()
+	la, lb := s.ftLineage(a), s.ftLineage(b)
 	var both []ftKnown
 	for _, id := range slices.Sorted(maps.Keys(la)) {
 		x, y := la[id], lb[id]
@@ -212329,10 +212358,13 @@ func (s *Store) ftCommon(a, b *FileTreeRoot, want *TransactionFrom) (*FileTreeRe
 	// One that another one includes is not the newest.
 	rds := make([]*FileTreeReader, len(both))
 	errs := make([]error, len(both))
+	ls := make([]ftLineage, len(both))
 	for i := range both {
-		rds[i], errs[i] = s.ftBaseReader(both[i], a, b)
+		if rds[i], errs[i] = s.ftBaseReader(both[i], a, b); rds[i] != nil {
+			ls[i] = s.ftLineage(rds[i].root)
+		}
 	}
-	includes := func(i, j int) bool { return rds[i] != nil && rds[i].root.lineage()[both[j].tree].gen >= both[j].gen }
+	includes := func(i, j int) bool { return rds[i] != nil && ls[i].includes(both[j]) }
 	best := -1
 	var names []string
 	var gone error
@@ -212356,9 +212388,20 @@ func (s *Store) ftCommon(a, b *FileTreeRoot, want *TransactionFrom) (*FileTreeRe
 	if len(names) != 1 {
 		return nil, fmt.Errorf("%w is the newest: the sides took each other's states; choose one of %s with base", errTreeNoBase, strings.Join(names, " "))
 	}
+	err := error(nil)
 	if both[best].anew {
+		err = ftAnew(both[best])
+	}
+	for _, l := range []ftLineage{la, lb} { // what a generation that is gone included matters only if the base does not have it
+		for _, x := range l {
+			if x.blind && !ls[best].includes(x) {
+				err = fmt.Errorf("%w is known for sure: %s, which is included, is no longer there to say what it included; choose one with base, as %s", errTreeNoBase, x.String(), names[0])
+			}
+		}
+	}
+	if err != nil {
 		rds[best].Close()
-		return nil, ftAnew(both[best])
+		return nil, err
 	}
 	return rds[best], nil
 }
@@ -213684,7 +213727,7 @@ func (s *Store) ftMergeInto(w *FileTree, ours, theirs *FileTreeReader, req *Tree
 	if ours.root.Tree == theirs.root.Tree {
 		return res, fmt.Errorf("%w: a tree is not a branch of itself (revert goes back to an older generation)", errVolumeArgument)
 	}
-	if ours.root.lineage()[theirs.root.Tree].gen >= theirs.root.Gen && req.Base == nil {
+	if s.ftLineage(ours.root)[theirs.root.Tree].gen >= theirs.root.Gen && req.Base == nil {
 		return res, nil
 	}
 	base, err := s.ftCommon(ours.root, theirs.root, req.Base)
@@ -213718,7 +213761,7 @@ func (s *Store) ftMergeInto(w *FileTree, ours, theirs *FileTreeReader, req *Tree
 		return res, err
 	}
 	took := &FileTreeRoot{Tree: w.id, OriginID: theirs.root.Tree, OriginGen: theirs.root.Gen, Origin: theirs.root.commit}
-	took.learn(s.ftAlive, ours.root, theirs.root)
+	took.learn(s, ours.root, theirs.root)
 	if m.anew {
 		took.renumbered(theirs.root)
 	}
@@ -213728,7 +213771,7 @@ func (s *Store) ftMergeInto(w *FileTree, ours, theirs *FileTreeReader, req *Tree
 
 // renumbered marks a tree whose new files got other numbers in r.
 func (r *FileTreeRoot) renumbered(o *FileTreeRoot) {
-	x := ftKnown{o.Tree, o.Gen, o.commit, true}
+	x := ftKnown{tree: o.Tree, gen: o.Gen, commit: o.commit, anew: true}
 	i, ok := slices.BinarySearchFunc(r.known, x.tree, func(a ftKnown, id string) int { return strings.Compare(a.tree, id) })
 	if ok {
 		r.known[i].anew = true

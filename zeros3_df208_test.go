@@ -969,6 +969,49 @@ func TestDF208Lineage(t *testing.T) {
 	if _, err := s.FileTreeMerge(main, TreeMergeRequest{From: TransactionFrom{ID: e}, Base: &TransactionFrom{ID: b, Generation: 99}}); !errors.Is(err, errTreeNoBase) {
 		t.Fatal(err)
 	}
+	// Forks of forks: the common generation is two steps up. When a fork between is gone nobody knows what it included.
+	top := must2(s.FileTreeCreate()).Tree
+	df208Put(t, s, top, "t", "t")
+	mid := df208Branch(t, s, top, 0)
+	df208Put(t, s, mid, "mid", "mid")
+	low := df208Branch(t, s, mid, 0)
+	df208Put(t, s, low, "low", "low")
+	df208Put(t, s, top, "t2", "t2")
+	if version(low) != 1 {
+		t.Fatal("a fork of a fork needs the new format")
+	}
+	if m := must2(df208Try(t, s, top, low)); m.Status != "merged" || m.Base != top+"@2" || !has(top, "mid") {
+		t.Fatalf("%+v", m)
+	}
+	low2 := df208Branch(t, s, low, 0)
+	df208Put(t, s, low2, "low2", "l")
+	mustOK(t, s.FileTreeDelete(low))
+	df208Put(t, s, mid, "mid2", "m")
+	fails("who was between is gone", mid, low2, "neither")
+	if m := must2(df208Try(t, s, top, low2)); m.Status != "merged" || !has(top, "low2") { // but this one took it: its own first generation is the base
+		t.Fatalf("%+v", m)
+	}
+	if m := must2(df208Try(t, s, mid, top)); m.Status != "merged" || m.Base != mid+"@2" || !has(mid, "t2") {
+		t.Fatalf("%+v", m)
+	}
+	// Published and deleted, as releases are: other branches from before are merged as ever.
+	early := df208Branch(t, s, top, 0)
+	df208Put(t, s, early, "early", "e")
+	next := df208Branch(t, s, top, 0)
+	df208Put(t, s, next, "next", "n")
+	gen := must2(s.FileTreeRootAt(top, 0)).Gen
+	mustOK2(s.Transact(context.Background(), TransactionRequest{Version: 2, Roots: []TransactionRoot{{Tree: top, Expect: gen, From: &TransactionFrom{ID: next, Generation: 2}}}}))
+	mustOK(t, s.FileTreeDelete(next))
+	if m := must2(df208Try(t, s, top, early)); m.Status != "merged" || m.Base != fmt.Sprintf("%s@%d", top, gen) {
+		t.Fatalf("%+v", m)
+	}
+	// A generation of a build before, which did not say so.
+	x := *must2(s.FileTreeRootAt(top, 0))
+	x.ParentGen, x.Parent, x.Gen, x.listed, x.known = x.Gen, x.commit, x.Gen+1, false, nil
+	x.OriginID, x.OriginGen = next, 2
+	mustOK(t, s.ftPublish(&x, nil))
+	df208Put(t, s, early, "late", "l")
+	fails("so it is not known what else", top, early, "for sure")
 	other := must2(s.FileTreeCreate())
 	fails("nothing in common", main, other.Tree, "neither")
 	if _, err := df208Try(t, s, main, main); !errors.Is(err, errVolumeArgument) {
@@ -1060,9 +1103,9 @@ func TestDF208Roots(t *testing.T) {
 }
 
 func FuzzDF208Root(f *testing.F) {
-	r := &FileTreeRoot{Tree: newUUIDv7(), Gen: 3, ParentGen: 2, Parent: [32]byte{1}, Created: time.Unix(1, 0), nextIno: 9, Counts: FileTreeCounts{Dirs: 1}, meta: true, partial: true}
+	r := &FileTreeRoot{Tree: newUUIDv7(), Gen: 3, ParentGen: 2, Parent: [32]byte{1}, Created: time.Unix(1, 0), nextIno: 9, Counts: FileTreeCounts{Dirs: 1}, meta: true, listed: true, partial: true}
 	r.tree = volRef{sum: [32]byte{2}, n: 99}
-	r.known = []ftKnown{{newUUIDv7(), 1, [32]byte{3}, false}, {newUUIDv7(), 2, [32]byte{4}, true}}
+	r.known = []ftKnown{{tree: newUUIDv7(), gen: 1, commit: [32]byte{3}, blind: true}, {tree: newUUIDv7(), gen: 2, commit: [32]byte{4}, anew: true}}
 	r.seal()
 	f.Add(r.raw[:len(r.raw)-4])
 	r.known = nil

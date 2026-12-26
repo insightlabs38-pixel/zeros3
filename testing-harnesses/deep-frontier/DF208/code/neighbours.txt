@@ -1,0 +1,7 @@
+# Existing tests of what DF208 changed, chosen by the changed function; run beside TestDF208* in both storage modes.
+^TestDF150(Differential|TreeCanonical|CrashCuts|DamageFailsClosed|Fences|Bundle|CheckFindsBrokenMaps|SyncAndExport|SharedHandles|FailedChangeIsNeverCommitted|GraphFollowsTrees|Transports|CLI)$  roots, commit, fork, SyncDir, command
+^TestDF(151(Trees|CLI|BundlesInPlace|BundleRefusals)|163(Transfer|TransferRefusals)|178(Restore|Commands)|191(Bundles|Cut|Restore))$  imports as new trees, export
+^TestDF197  batches, syncs, treeOp, treeClient
+^TestDF(179(Series|KeepsGenerations|MountKeeps)|161(OwnGenerations|KernelTogether)|198(Commit|Cuts)|199(Sources|Directories|GroupLifecycle)|205(OneCut|Copy))$  other users of commit and roots
+^TestDF204|^TestDF206(Roots|Life|Crash)$|^TestDF207  rootPart.adopt, stageFork, reverts, ftCompare
+^TestDF202CompilesElsewhere$  hostStat
