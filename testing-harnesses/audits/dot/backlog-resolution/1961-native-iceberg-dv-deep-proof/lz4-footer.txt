@@ -1,0 +1,44 @@
+// Decode the standard content-sized Puffin LZ4 footer, with every advertised
+// checksum validated. The transformation analyzer preserves bad checksum
+// bytes for round trips and is therefore not a semantic proof.
+func bergDVLZ4Footer(b []byte,budget int64)([]byte,error){
+    bad:=fmt.Errorf("invalid Puffin LZ4 footer")
+    if len(b)<15||binary.LittleEndian.Uint32(b)!=hcLz4z3_magicFrame{return nil,bad}
+    d,e:=hcLz4z3_parseDescriptor(b);if e!=nil||!d.csize||d.hl>len(b){return nil,bad}
+    if byte(hcLz4z3XXH32(b[4:d.hl-1],0)>>8)!=b[d.hl-1]{return nil,bad}
+    want:=binary.LittleEndian.Uint64(b[6:]);if want==0||want>uint64(budget)||want>uint64(math.MaxInt){return nil,bad}
+    out:=make([]byte,0,min(int(want),1<<20));b=b[d.hl:]
+    for{
+        if len(b)<4{return nil,bad}
+        w:=binary.LittleEndian.Uint32(b);b=b[4:];if w==0{break}
+        n:=int64(w&0x7fffffff)
+        if n<=0||n>int64(d.bmax)||n>int64(len(b)){return nil,bad}
+        block:=b[:n];b=b[n:]
+        if d.bcks{
+            if len(b)<4||binary.LittleEndian.Uint32(b)!=hcLz4z3XXH32(block,0){return nil,bad}
+            b=b[4:]
+        }
+        remain:=int(want)-len(out);if remain<=0{return nil,bad}
+        if w&0x80000000!=0{
+            if len(block)>remain{return nil,bad};out=append(out,block...);continue
+        }
+        var hist []byte;if !d.indep{hist=out}
+        plain,_,e:=hcLz4z3DecodeH(block,hist,-1,hcLz4z3Limits{MaxDecoded:min(d.bmax,remain)})
+        if e!=nil||len(plain)>remain{return nil,bad};out=append(out,plain...)
+    }
+    if len(out)!=int(want){return nil,bad}
+    if d.ccks{if len(b)!=4||binary.LittleEndian.Uint32(b)!=hcLz4z3XXH32(out,0){return nil,bad};b=b[4:]}
+    if len(b)!=0{return nil,bad};return out,nil
+}
+type bergDVRemoteReader struct{source *datasetSource}
+func(r bergDVRemoteReader) ReadAt(p []byte,off int64)(int,error){
+    if off<0||off>r.source.size||int64(len(p))>r.source.size-off{return 0,io.ErrUnexpectedEOF}
+    at:=0
+    for at<len(p){
+        n:=min(len(p)-at,64<<10)
+        b,e:=r.source.read(off+int64(at),int64(n))
+        if e!=nil{return at,e};if len(b)!=n{return at,io.ErrUnexpectedEOF}
+        copy(p[at:],b);at+=n
+    }
+    return at,nil
+}

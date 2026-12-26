@@ -1,0 +1,33 @@
+=== RUN   TestBoundedProof1960
+=== RUN   TestBoundedProof1960/actual-major
+    proof_test.go:107: positions=12569 blob=39 largest=12568 puffin_reads=5 largest_read=339 CPU_proxy_ns=8540 alloc=75320
+=== RUN   TestBoundedProof1960/actual-near
+    proof_test.go:107: positions=1024 blob=39 largest=2047 puffin_reads=5 largest_read=338 CPU_proxy_ns=8791 alloc=75320
+=== RUN   TestBoundedProof1960/reorder-duplicate
+    proof_test.go:107: positions=0 blob=20 largest=0 puffin_reads=5 largest_read=275 CPU_proxy_ns=8204 alloc=75292
+=== RUN   TestBoundedProof1960/stable-edit
+    proof_test.go:107: positions=512 blob=39 largest=2047 puffin_reads=5 largest_read=337 CPU_proxy_ns=8726 alloc=75320
+=== RUN   TestBoundedProof1960/sparse
+    proof_test.go:107: positions=8192 blob=16784 largest=2999404 puffin_reads=5 largest_read=16784 CPU_proxy_ns=251555 alloc=75692
+=== RUN   TestBoundedProof1960/dense-bitset
+    proof_test.go:107: positions=32768 blob=8232 largest=65534 puffin_reads=5 largest_read=8232 CPU_proxy_ns=11849 alloc=75316
+=== RUN   TestBoundedProof1960/million-contiguous
+    proof_test.go:107: positions=1000000 blob=254 largest=1000122 puffin_reads=5 largest_read=271 CPU_proxy_ns=11395 alloc=75440
+=== RUN   TestBoundedProof1960/wide-boundaries
+    proof_test.go:107: positions=20 blob=136 largest=9223372036854775807 puffin_reads=5 largest_read=263 CPU_proxy_ns=10735 alloc=75384
+=== RUN   TestBoundedProof1960/mixed
+    proof_test.go:107: positions=26321 blob=8281 largest=196613 puffin_reads=5 largest_read=8281 CPU_proxy_ns=13287 alloc=75344
+=== NAME  TestBoundedProof1960
+    proof_test.go:135: three actual live vectors validated by independent offset/length/path and count, unused historical blobs allowed
+--- PASS: TestBoundedProof1960 (0.95s)
+    --- PASS: TestBoundedProof1960/actual-major (0.10s)
+    --- PASS: TestBoundedProof1960/actual-near (0.11s)
+    --- PASS: TestBoundedProof1960/reorder-duplicate (0.11s)
+    --- PASS: TestBoundedProof1960/stable-edit (0.10s)
+    --- PASS: TestBoundedProof1960/sparse (0.09s)
+    --- PASS: TestBoundedProof1960/dense-bitset (0.11s)
+    --- PASS: TestBoundedProof1960/million-contiguous (0.11s)
+    --- PASS: TestBoundedProof1960/wide-boundaries (0.10s)
+    --- PASS: TestBoundedProof1960/mixed (0.11s)
+PASS
+ok  	command-line-arguments	0.962s

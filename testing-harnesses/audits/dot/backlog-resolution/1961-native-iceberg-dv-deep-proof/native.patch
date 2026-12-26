@@ -1,0 +1,561 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244604,9 +244604,10 @@
+ 		deletes bool
+ 	}
+ 	bergEntry struct {
+-		path, format, of string
+-		content          int64 // 0 data, 1 position deletes or a deletion vector, 2 equality deletes
+-		records, size    int64
++		path, format, of   string
++		content            int64 // 0 data, 1 position deletes or a deletion vector, 2 equality deletes
++		records, size      int64
++		dvOffset, dvLength int64
+ 	}
+ )
+ 
+@@ -244674,6 +244675,15 @@
+ 		e.of, _ = file.text(143, "referenced_data_file")
+ 		e.content, _ = file.long(134, "content")
+ 		e.records, _ = file.long(103, "record_count")
++		if e.role() == roleVectors {
++			var offOK, lenOK, countOK bool
++			e.dvOffset, offOK = file.long(144, "content_offset")
++			e.dvLength, lenOK = file.long(145, "content_size_in_bytes")
++			e.records, countOK = file.long(103, "record_count")
++			if !offOK || !lenOK || !countOK || e.of == "" || e.dvOffset < 4 || e.dvLength < 20 || e.records < 0 {
++				return fmt.Errorf("%w: incomplete deletion vector reference at %s", errBergDamaged, e.path)
++			}
++		}
+ 		if e.size, ok = file.long(104, "file_size_in_bytes"); !ok {
+ 			e.size = -1
+ 		}
+@@ -244801,13 +244811,14 @@
+ 
+ // bergState is a table as one metadata file has it.
+ type bergState struct {
+-	path  string // of the metadata file
+-	raw   []byte
+-	md    *bergMetadata
+-	files map[string]*IcebergFile
+-	lists map[int64][]bergManifest       // by snapshot
+-	count map[string]map[string][2]int64 // manifest, role: files and records
+-	note  []string
++	path    string // of the metadata file
++	raw     []byte
++	md      *bergMetadata
++	files   map[string]*IcebergFile
++	lists   map[int64][]bergManifest       // by snapshot
++	count   map[string]map[string][2]int64 // manifest, role: files and records
++	vectors map[string][]bergDVReference   // physical Puffin path to live historical manifest references
++	note    []string
+ }
+ 
+ func (t *bergState) names(roles ...string) (out []string) {
+@@ -244859,7 +244870,8 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	t := &bergState{path: name, raw: raw, files: map[string]*IcebergFile{}, lists: map[int64][]bergManifest{}, count: map[string]map[string][2]int64{}}
++	t := &bergState{path: name, raw: raw, files: map[string]*IcebergFile{}, lists: map[int64][]bergManifest{}, count: map[string]map[string][2]int64{}, vectors: map[string][]bergDVReference{}}
++	vectorManifests := map[string][]bergDVReference{}
+ 	if t.md, err = bergParse(name, raw); err != nil {
+ 		return nil, err
+ 	}
+@@ -244940,6 +244952,11 @@
+ 			m.Size = int64(len(b))
+ 		}
+ 		for _, e := range files {
++			if e.role() == roleVectors {
++				r := bergDVReference{Path: e.of, Offset: e.dvOffset, Length: e.dvLength, Cardinality: uint64(e.records), DataRows: -1}
++				t.vectors[e.path] = append(t.vectors[e.path], r)
++				vectorManifests[l[i]] = append(vectorManifests[l[i]], r)
++			}
+ 			if err := add(IcebergFile{Path: e.path, Role: e.role(), records: e.records}, e.size); err != nil {
+ 				return err
+ 			}
+@@ -244947,6 +244964,17 @@
+ 		return nil
+ 	}); err != nil {
+ 		return nil, err
++	}
++	for _, ms := range t.lists {
++		seen := map[string]bool{}
++		for _, m := range ms {
++			for _, r := range vectorManifests[m.path] {
++				if seen[r.Path] {
++					return nil, fmt.Errorf("%w: multiple deletion vectors for %s in one snapshot", errBergDamaged, r.Path)
++				}
++				seen[r.Path] = true
++			}
++		}
+ 	}
+ 	for _, x := range slices.Concat(t.md.Statistics, t.md.Partitions) {
+ 		if err := add(IcebergFile{Path: x.Path, Role: roleStats}, x.Size); err != nil {
+@@ -246499,21 +246527,22 @@
+ 
+ // IcebergCheck is what `iceberg verify` found.
+ type IcebergCheck struct {
+-	Table     string         `json:"table"`
+-	Metadata  string         `json:"metadata_location"`
+-	UUID      string         `json:"table_uuid"`
+-	Iceberg   int            `json:"iceberg_version"`
+-	State     string         `json:"state"`
+-	Snapshots int            `json:"snapshots"`
+-	Schemas   int            `json:"schemas"`
+-	Specs     int            `json:"partition_specs"`
+-	Files     map[string]int `json:"files"`
+-	Bytes     int64          `json:"bytes"`
+-	Records   int64          `json:"records"` // of the current snapshot, before deletes
+-	Footers   int            `json:"parquet_footers"`
+-	Read      int64          `json:"bytes_read,omitempty"` // and hashed
+-	Outside   int            `json:"files_outside_location,omitempty"`
+-	Problems  []string       `json:"problems"`
++	Table           string         `json:"table"`
++	Metadata        string         `json:"metadata_location"`
++	UUID            string         `json:"table_uuid"`
++	Iceberg         int            `json:"iceberg_version"`
++	State           string         `json:"state"`
++	Snapshots       int            `json:"snapshots"`
++	Schemas         int            `json:"schemas"`
++	Specs           int            `json:"partition_specs"`
++	Files           map[string]int `json:"files"`
++	Bytes           int64          `json:"bytes"`
++	Records         int64          `json:"records"` // of the current snapshot, before deletes
++	Footers         int            `json:"parquet_footers"`
++	DeletionVectors int            `json:"deletion_vectors_verified,omitempty"`
++	Read            int64          `json:"bytes_read,omitempty"` // and hashed
++	Outside         int            `json:"files_outside_location,omitempty"`
++	Problems        []string       `json:"problems"`
+ }
+ 
+ // bergFieldIDs collects the IDs of a schema's fields, nested ones too.
+@@ -246556,6 +246585,400 @@
+ }
+ 
+ // bergVerify reads a table's metadata, asks for every file, and compares what the levels say of each other. deep: all content is read, too.
++type bergDVDecoder struct {
++	r    io.Reader
++	at   uint64
++	err  error
++	word [8]byte
++}
++
++func (d *bergDVDecoder) take(p []byte) {
++	if d.err != nil {
++		return
++	}
++	_, d.err = io.ReadFull(d.r, p)
++	if d.err == nil {
++		d.at += uint64(len(p))
++	}
++}
++func (d *bergDVDecoder) u16() uint16 {
++	d.take(d.word[:2])
++	return binary.LittleEndian.Uint16(d.word[:])
++}
++func (d *bergDVDecoder) u32() uint32 {
++	d.take(d.word[:4])
++	return binary.LittleEndian.Uint32(d.word[:])
++}
++func (d *bergDVDecoder) u64() uint64 { d.take(d.word[:]); return binary.LittleEndian.Uint64(d.word[:]) }
++
++type bergDVScratch struct {
++	f            []byte
++	desc, offset []uint32
++	bitmap       []byte
++}
++
++func bergDVGrow32(x []uint32, n int) []uint32 {
++	if cap(x) < n {
++		return make([]uint32, n)
++	}
++	return x[:n]
++}
++func bergDVGrow8(x []byte, n int) []byte {
++	if cap(x) < n {
++		return make([]byte, n)
++	}
++	return x[:n]
++}
++
++// Validate a portable bitmap without producing a list of set positions.
++func (s *bergDVScratch) map32(d *bergDVDecoder) (count uint64, largest uint32, err error) {
++	bad := fmt.Errorf("invalid portable bitmap geometry")
++	start := d.at
++	cookie := d.u32()
++	n := 0
++	run := false
++	switch {
++	case cookie == 12346:
++		v := d.u32()
++		if v == 0 || v > 65536 {
++			return 0, 0, bad
++		}
++		n = int(v)
++	case cookie&65535 == 12347:
++		n = int(cookie>>16) + 1
++		run = true
++		s.f = bergDVGrow8(s.f, (n+7)/8)
++		d.take(s.f)
++	default:
++		return 0, 0, bad
++	}
++	s.desc = bergDVGrow32(s.desc, n)
++	lastKey := -1
++	for i := range s.desc {
++		v := d.u32()
++		k := int(v & 65535)
++		if d.err != nil || k <= lastKey {
++			return 0, 0, bad
++		}
++		lastKey = k
++		s.desc[i] = v
++	}
++	hasOffsets := !run || n >= 4
++	if hasOffsets {
++		s.offset = bergDVGrow32(s.offset, n)
++		for i := range s.offset {
++			s.offset[i] = d.u32()
++		}
++	}
++	if d.err != nil {
++		return 0, 0, bad
++	}
++	for i, v := range s.desc {
++		if hasOffsets && uint64(s.offset[i]) != d.at-start {
++			return 0, 0, bad
++		}
++		k := v & 65535
++		card := int(v>>16) + 1
++		got, last := 0, -1
++		switch {
++		case run && s.f[i/8]&(1<<uint(i%8)) != 0:
++			nr := int(d.u16())
++			if nr == 0 {
++				return 0, 0, bad
++			}
++			for j := 0; j < nr; j++ {
++				lo := int(d.u16())
++				hi := lo + int(d.u16())
++				if d.err != nil || lo <= last || hi > 65535 {
++					return 0, 0, bad
++				}
++				got += hi - lo + 1
++				last = hi
++			}
++		case card <= 4096:
++			for j := 0; j < card; j++ {
++				lo := int(d.u16())
++				if d.err != nil || lo <= last {
++					return 0, 0, bad
++				}
++				last = lo
++				got++
++			}
++		default:
++			s.bitmap = bergDVGrow8(s.bitmap, 8192)
++			d.take(s.bitmap)
++			if d.err != nil {
++				return 0, 0, bad
++			}
++			for j := 0; j < 1024; j++ {
++				w := binary.LittleEndian.Uint64(s.bitmap[j*8:])
++				if w != 0 {
++					got += bits.OnesCount64(w)
++					last = j*64 + bits.Len64(w) - 1
++				}
++			}
++		}
++		if got != card || last < 0 {
++			return 0, 0, bad
++		}
++		count += uint64(got)
++		largest = k<<16 | uint32(last)
++	}
++	return count, largest, nil
++}
++
++// bergDVProof checks one framed deletion vector in a Puffin region. It never
++// allocates one element per deleted row. A known file row count is optional.
++func bergDVProof(r io.Reader, size int64, expected uint64, dataRows int64) (uint64, uint64, error) {
++	bad := fmt.Errorf("invalid deletion vector framing or cardinality")
++	if size < 20 || size > int64(1<<32)+7 {
++		return 0, 0, bad
++	}
++	br := bufio.NewReaderSize(r, int(min(size, 64<<10)))
++	var word [4]byte
++	if _, e := io.ReadFull(br, word[:]); e != nil || int64(binary.BigEndian.Uint32(word[:])) != size-8 {
++		return 0, 0, bad
++	}
++	h := crc32.NewIEEE()
++	lim := &io.LimitedReader{R: br, N: size - 8}
++	d := bergDVDecoder{r: io.TeeReader(lim, h)}
++	if d.u32() != 0x6439d3d1 {
++		return 0, 0, bad
++	}
++	maps := d.u64()
++	if d.err != nil || maps > 1<<32-1 || maps > uint64(lim.N/8) {
++		return 0, 0, bad
++	}
++	var s bergDVScratch
++	var total, largest uint64
++	prev := uint32(0)
++	for i := uint64(0); i < maps; i++ {
++		k := d.u32()
++		if d.err != nil || k >= 1<<31 || i > 0 && k <= prev {
++			return 0, 0, bad
++		}
++		prev = k
++		n, max, e := s.map32(&d)
++		if e != nil {
++			return 0, 0, e
++		}
++		if n > expected-total {
++			return 0, 0, bad
++		}
++		total += n
++		largest = uint64(k)<<32 | uint64(max)
++	}
++	if d.err != nil || lim.N != 0 || total != expected || dataRows >= 0 && total > 0 && largest >= uint64(dataRows) {
++		return 0, 0, bad
++	}
++	if _, e := io.ReadFull(br, word[:]); e != nil || binary.BigEndian.Uint32(word[:]) != h.Sum32() {
++		return 0, 0, bad
++	}
++	return total, largest, nil
++}
++
++type bergDVBlob struct {
++	Type        string            `json:"type"`
++	Fields      []int             `json:"fields"`
++	Snapshot    int64             `json:"snapshot-id"`
++	Sequence    int64             `json:"sequence-number"`
++	Offset      int64             `json:"offset"`
++	Length      int64             `json:"length"`
++	Compression string            `json:"compression-codec,omitempty"`
++	Properties  map[string]string `json:"properties"`
++}
++type bergDVReference struct {
++	Path           string
++	Offset, Length int64
++	Cardinality    uint64
++	DataRows       int64
++}
++
++func bergDVReadExact(r io.ReaderAt, off int64, p []byte) error {
++	n, e := r.ReadAt(p, off)
++	if n != len(p) {
++		if e != nil {
++			return e
++		}
++		return io.ErrUnexpectedEOF
++	}
++	return nil
++}
++
++// Check selected live manifest references only; extra obsolete vectors may
++// remain in a Puffin file. Directory entries use offset, never path alone.
++func bergPuffinProof(r io.ReaderAt, size, footerBudget int64, refs []bergDVReference) error {
++	bad := fmt.Errorf("invalid Puffin metadata or manifest reference")
++	if size < 20 {
++		return bad
++	}
++	var head [4]byte
++	var tail [12]byte
++	if bergDVReadExact(r, 0, head[:]) != nil || bergDVReadExact(r, size-12, tail[:]) != nil || string(head[:]) != "PFA1" || string(tail[8:]) != "PFA1" || binary.LittleEndian.Uint32(tail[4:])&^uint32(1) != 0 {
++		return bad
++	}
++	fn := int64(binary.LittleEndian.Uint32(tail[:]))
++	if fn > size-20 || fn > footerBudget {
++		return bad
++	}
++	at := size - 12 - fn
++	if bergDVReadExact(r, at-4, head[:]) != nil || string(head[:]) != "PFA1" {
++		return bad
++	}
++	raw := make([]byte, fn)
++	if e := bergDVReadExact(r, at, raw); e != nil {
++		return e
++	}
++	if tail[4]&1 != 0 {
++		var e error
++		raw, e = bergDVLZ4Footer(raw, footerBudget)
++		if e != nil {
++			return e
++		}
++	}
++	var meta struct {
++		Blobs []bergDVBlob `json:"blobs"`
++	}
++	if e := json.Unmarshal(raw, &meta); e != nil {
++		return e
++	}
++	sort.Slice(meta.Blobs, func(i, j int) bool { return meta.Blobs[i].Offset < meta.Blobs[j].Offset })
++	last := int64(4)
++	by := make(map[int64]bergDVBlob, len(meta.Blobs))
++	for _, v := range meta.Blobs {
++		if v.Offset < last || v.Length < 0 || v.Offset > at-4 || v.Length > at-4-v.Offset {
++			return bad
++		}
++		if _, dup := by[v.Offset]; dup {
++			return bad
++		}
++		by[v.Offset] = v
++		last = v.Offset + v.Length
++	}
++	seen := map[int64]bergDVReference{}
++	for _, x := range refs {
++		if prior, ok := seen[x.Offset]; ok {
++			if prior != x {
++				return bad
++			}
++			continue
++		}
++		seen[x.Offset] = x
++		v, ok := by[x.Offset]
++		if !ok || v.Type != "deletion-vector-v1" || v.Length != x.Length || v.Snapshot != -1 || v.Sequence != -1 || v.Compression != "" || v.Properties["referenced-data-file"] != x.Path {
++			return bad
++		}
++		count, e := strconv.ParseUint(v.Properties["cardinality"], 10, 64)
++		if e != nil || count != x.Cardinality {
++			return bad
++		}
++		if _, _, e = bergDVProof(io.NewSectionReader(r, x.Offset, x.Length), x.Length, x.Cardinality, x.DataRows); e != nil {
++			return e
++		}
++	}
++	return nil
++}
++
++// Decode the standard content-sized Puffin LZ4 footer, with every advertised
++// checksum validated. The transformation analyzer preserves bad checksum
++// bytes for round trips and is therefore not a semantic proof.
++func bergDVLZ4Footer(b []byte, budget int64) ([]byte, error) {
++	bad := fmt.Errorf("invalid Puffin LZ4 footer")
++	if len(b) < 15 || binary.LittleEndian.Uint32(b) != hcLz4z3_magicFrame {
++		return nil, bad
++	}
++	d, e := hcLz4z3_parseDescriptor(b)
++	if e != nil || !d.csize || d.hl > len(b) {
++		return nil, bad
++	}
++	if byte(hcLz4z3XXH32(b[4:d.hl-1], 0)>>8) != b[d.hl-1] {
++		return nil, bad
++	}
++	want := binary.LittleEndian.Uint64(b[6:])
++	if want == 0 || want > uint64(budget) || want > uint64(math.MaxInt) {
++		return nil, bad
++	}
++	out := make([]byte, 0, min(int(want), 1<<20))
++	b = b[d.hl:]
++	for {
++		if len(b) < 4 {
++			return nil, bad
++		}
++		w := binary.LittleEndian.Uint32(b)
++		b = b[4:]
++		if w == 0 {
++			break
++		}
++		n := int64(w & 0x7fffffff)
++		if n <= 0 || n > int64(d.bmax) || n > int64(len(b)) {
++			return nil, bad
++		}
++		block := b[:n]
++		b = b[n:]
++		if d.bcks {
++			if len(b) < 4 || binary.LittleEndian.Uint32(b) != hcLz4z3XXH32(block, 0) {
++				return nil, bad
++			}
++			b = b[4:]
++		}
++		remain := int(want) - len(out)
++		if remain <= 0 {
++			return nil, bad
++		}
++		if w&0x80000000 != 0 {
++			if len(block) > remain {
++				return nil, bad
++			}
++			out = append(out, block...)
++			continue
++		}
++		var hist []byte
++		if !d.indep {
++			hist = out
++		}
++		plain, _, e := hcLz4z3DecodeH(block, hist, -1, hcLz4z3Limits{MaxDecoded: min(d.bmax, remain)})
++		if e != nil || len(plain) > remain {
++			return nil, bad
++		}
++		out = append(out, plain...)
++	}
++	if len(out) != int(want) {
++		return nil, bad
++	}
++	if d.ccks {
++		if len(b) != 4 || binary.LittleEndian.Uint32(b) != hcLz4z3XXH32(out, 0) {
++			return nil, bad
++		}
++		b = b[4:]
++	}
++	if len(b) != 0 {
++		return nil, bad
++	}
++	return out, nil
++}
++
++type bergDVRemoteReader struct{ source *datasetSource }
++
++func (r bergDVRemoteReader) ReadAt(p []byte, off int64) (int, error) {
++	if off < 0 || off > r.source.size || int64(len(p)) > r.source.size-off {
++		return 0, io.ErrUnexpectedEOF
++	}
++	at := 0
++	for at < len(p) {
++		n := min(len(p)-at, 64<<10)
++		b, e := r.source.read(off+int64(at), int64(n))
++		if e != nil {
++			return at, e
++		}
++		if len(b) != n {
++			return at, io.ErrUnexpectedEOF
++		}
++		copy(p[at:], b)
++		at += n
++	}
++	return at, nil
++}
++
+ func bergVerify(cfg syncClientConfig, uri string, deep bool) (*IcebergCheck, error) {
+ 	name, err := bergFind(cfg, uri)
+ 	if err != nil {
+@@ -246647,6 +247070,27 @@
+ 			mu.Lock()
+ 			c.Read += n
+ 			mu.Unlock()
++		}
++		if deep && f.Role == roleVectors {
++			refs := slices.Clone(t.vectors[f.Path])
++			unique := map[int64]bool{}
++			for j := range refs {
++				r := &refs[j]
++				if data := t.files[r.Path]; data != nil && data.Role == roleData {
++					r.DataRows = data.records
++				} else {
++					bad("%s: deletion vector references absent data file %s", f.Path, r.Path)
++					return nil
++				}
++				unique[r.Offset] = true
++			}
++			if e := bergPuffinProof(bergDVRemoteReader{d}, f.Size, bergObjectMax, refs); e != nil {
++				bad("%s: deletion vector proof: %v", f.Path, e)
++			} else {
++				mu.Lock()
++				c.DeletionVectors += len(unique)
++				mu.Unlock()
++			}
+ 		}
+ 		if f.Role != roleData || !strings.HasSuffix(f.Path, ".parquet") {
+ 			return nil
