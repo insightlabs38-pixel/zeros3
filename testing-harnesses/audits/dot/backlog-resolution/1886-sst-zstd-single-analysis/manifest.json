@@ -1,0 +1,52 @@
+[
+  {
+    "name": "zstd-4k",
+    "codec": "zstd",
+    "block": 4096,
+    "rows": 256,
+    "step": 389,
+    "bytes": 45518,
+    "sha256": "eb755b58669bba6d520384d60eea38e97eafa269158c1ad6d1d3f966e73fe036",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd"
+  },
+  {
+    "name": "zstd-16k",
+    "codec": "zstd",
+    "block": 16384,
+    "rows": 512,
+    "step": 1601,
+    "bytes": 86403,
+    "sha256": "aff26f87299ba4ccc8de1ae03dd90b8f27b10b378c519e0e014f0feb07a282b1",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd"
+  },
+  {
+    "name": "zstd-32k",
+    "codec": "zstd",
+    "block": 32768,
+    "rows": 1024,
+    "step": 2003,
+    "bytes": 165351,
+    "sha256": "1112b68b4a605dd1b733ae5ec368a402e213b5b67638f8900e59d518f18009d4",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd"
+  },
+  {
+    "name": "snappy-8k",
+    "codec": "snappy",
+    "block": 8192,
+    "rows": 256,
+    "step": 761,
+    "bytes": 62544,
+    "sha256": "5e1757dd17c70d760efc97bc4b3cabb6cd739a6ee37c0923bd2f36ddee3bbc23",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd"
+  },
+  {
+    "name": "raw-8k",
+    "codec": "none",
+    "block": 8192,
+    "rows": 256,
+    "step": 761,
+    "bytes": 103435,
+    "sha256": "f1679aca7ce36892fbd488c12c6c54ee18996a4d8787644fb123d3c087c0cc72",
+    "source_sha256": "8f450045c86dc828df445e503a83873fd9c6c22e395e51cc9972c6d9e06494cd"
+  }
+]
