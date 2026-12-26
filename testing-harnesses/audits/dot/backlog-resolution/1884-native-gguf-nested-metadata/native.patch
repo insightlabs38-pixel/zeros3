@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -269372,7 +269372,7 @@
+ 
+ // Port source: zeros3-z3/ggufz3/gguf.go
+ // skipString advances over a string and returns its length, keeping up to keep bytes.
+-func (b *repGGreader) skipString(lim repGGLimits, keep int) (string, error) {
++func (b *repGGreader) skipString(lim repGGLimits, keep int, materialize bool) (string, error) {
+ 	n, err := b.u64()
+ 	if err != nil {
+ 		return "", err
+@@ -269385,6 +269385,9 @@
+ 	}
+ 	if int(n) <= keep {
+ 		s, err := b.need(int64(n))
++		if !materialize {
++			return "", err
++		}
+ 		return string(s), err
+ 	}
+ 	b.pos += int64(n)
+@@ -269408,7 +269411,7 @@
+ 	}
+ 	switch t {
+ 	case repGGTString:
+-		s, err := b.skipString(lim, 256)
++		s, err := b.skipString(lim, 256, depth == 0)
+ 		if depth == 0 {
+ 			kv.Str = s
+ 		}
