@@ -1144,7 +1144,7 @@ From version 3 on, `into` takes the place of `bucket` and `key`, and the result 
 
 The reply has `tree` or `volume`, `generation`, `commitment`, `size`, `sources`, `reused_bytes`, `copied_bytes` and `stored`, what the commit wrote.
 
-In a batch of a tree the operation `compose` does the same for one path, with `from` (one source) or `ranges`, whose elements name their source themselves:
+In a [batch of a tree](#tree-endpoints) the operation `compose` does the same for one path, with `from` (one source) or `ranges`, whose elements name their source themselves:
 `{"op": "compose", "path": "a", "ranges": [{"from": {"bucket": "b", "key": "k"}, "offset": 10, "length": 5000}, {"data": "<base64>"}, {"zeros": 512}]}`. `write` (with `offset`) and `append` take `ranges` too.
 `all` is `replace`, and `sha256` is checked.
 

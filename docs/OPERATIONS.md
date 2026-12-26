@@ -1686,9 +1686,9 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
   with `-owners`; `left_out` counts what an export did not make. A tar stream has everything but sockets.
 - The first special file or extended attribute in any tree makes older builds refuse the store.
 - `batch` takes one JSON object per line: `op` is `mkdir`, `write`, `append`,
-  `truncate`, `punch`, `rename`, `remove`, `link`, `symlink`, `clone`, `put`, `mknod`, `setxattr`, `removexattr` or
+  `truncate`, `punch`, `rename`, `remove`, `link`, `symlink`, `clone`, `compose`, `put`, `mknod`, `setxattr`, `removexattr` or
   `setattr` ([all fields](./ZEROS3_PROTOCOL.md#tree-endpoints)), with `path`, and `to`, `target`, `offset`, `length`, `size`, `text`,
-  `data` (base64), `file`, `all`, `mode`, `mtime`, `uid`, `gid` as needed.
+  `data` (base64), `file`, `ranges`, `from`, `all`, `mode`, `mtime`, `uid`, `gid` as needed.
 - Files are not objects. An S3 request never sees a tree, and a write to an
   object, a volume or another tree never changes a file. Equal bytes are still
   stored once.

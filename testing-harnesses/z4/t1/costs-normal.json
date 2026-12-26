@@ -181,6 +181,19 @@
   "cpu": 0.06,
   "rss_mib": 25
  },
+ "FuzzDF197Batch": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 25
+ },
+ "FuzzDF198Replay": {
+  "s": 0,
+  "rss_mib": 23
+ },
+ "FuzzDF198Set": {
+  "s": 0,
+  "rss_mib": 23
+ },
  "FuzzDF19Inflate": {
   "s": 0.05,
   "cpu": 0.03,
@@ -6515,6 +6528,236 @@
   "s": 2.37,
   "cpu": 2.5,
   "rss_mib": 83
+ },
+ "TestDF196Concurrent": {
+  "s": 1.64,
+  "cpu": 1.83,
+  "rss_mib": 48
+ },
+ "TestDF196Killed": {
+  "s": 1.01,
+  "cpu": 0.66,
+  "rss_mib": 35
+ },
+ "TestDF196ListObjects": {
+  "s": 0.44,
+  "cpu": 0.39,
+  "rss_mib": 35
+ },
+ "TestDF196Meaning": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 30
+ },
+ "TestDF196Model": {
+  "s": 4.21,
+  "cpu": 3.29,
+  "rss_mib": 50
+ },
+ "TestDF196Receipts": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 29
+ },
+ "TestDF196Scopes": {
+  "s": 0.28,
+  "cpu": 0.16,
+  "rss_mib": 34
+ },
+ "TestDF196Seams": {
+  "s": 0.06,
+  "cpu": 0.04,
+  "rss_mib": 32
+ },
+ "TestDF197Batch": {
+  "s": 0.09,
+  "cpu": 0.03,
+  "rss_mib": 30
+ },
+ "TestDF197Commands": {
+  "s": 0.46,
+  "cpu": 0.39,
+  "rss_mib": 54
+ },
+ "TestDF197CrashCuts": {
+  "s": 0.1,
+  "cpu": 0.06,
+  "rss_mib": 34
+ },
+ "TestDF197Kernel": {
+  "s": 0.07,
+  "cpu": 0.05,
+  "rss_mib": 44
+ },
+ "TestDF197Lifecycle": {
+  "s": 0.28,
+  "cpu": 0.22,
+  "rss_mib": 98
+ },
+ "TestDF197Links": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 25
+ },
+ "TestDF197LostAndGone": {
+  "s": 0.75,
+  "cpu": 0.59,
+  "rss_mib": 119
+ },
+ "TestDF197MapCache": {
+  "s": 0.39,
+  "cpu": 0.42,
+  "rss_mib": 48
+ },
+ "TestDF197MapChunks": {
+  "s": 2.43,
+  "cpu": 1.51,
+  "rss_mib": 120
+ },
+ "TestDF197Meta": {
+  "s": 0.31,
+  "cpu": 0.26,
+  "rss_mib": 50
+ },
+ "TestDF197MetaModel": {
+  "s": 0.14,
+  "cpu": 0.11,
+  "rss_mib": 31
+ },
+ "TestDF197MetaRoots": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 25
+ },
+ "TestDF197Random": {
+  "s": 2.2,
+  "cpu": 1.97,
+  "rss_mib": 299
+ },
+ "TestDF197Together": {
+  "s": 0.62,
+  "cpu": 0.88,
+  "rss_mib": 85
+ },
+ "TestDF198Commit": {
+  "s": 0.1,
+  "cpu": 0.11,
+  "rss_mib": 38
+ },
+ "TestDF198Cuts": {
+  "s": 1.64,
+  "cpu": 1.54,
+  "rss_mib": 100
+ },
+ "TestDF198Damage": {
+  "s": 2.41,
+  "cpu": 2.58,
+  "rss_mib": 74
+ },
+ "TestDF198Files": {
+  "s": 1.36,
+  "cpu": 1.3,
+  "rss_mib": 68
+ },
+ "TestDF198GenerationGone": {
+  "s": 1.16,
+  "cpu": 1.05,
+  "rss_mib": 72
+ },
+ "TestDF198Held": {
+  "s": 1.27,
+  "cpu": 1.35,
+  "rss_mib": 60
+ },
+ "TestDF198Index": {
+  "s": 1.62,
+  "cpu": 1.63,
+  "rss_mib": 75
+ },
+ "TestDF198Kept": {
+  "s": 2.13,
+  "cpu": 2.06,
+  "rss_mib": 68
+ },
+ "TestDF198Layout": {
+  "s": 0.55,
+  "cpu": 0.5,
+  "rss_mib": 55
+ },
+ "TestDF198Moves": {
+  "s": 1.33,
+  "cpu": 1.44,
+  "rss_mib": 68
+ },
+ "TestDF198Protocol": {
+  "s": 0.25,
+  "cpu": 0.13,
+  "rss_mib": 38
+ },
+ "TestDF198Registry": {
+  "s": 3.07,
+  "cpu": 3.97,
+  "rss_mib": 94
+ },
+ "TestDF198Resume": {
+  "s": 5.16,
+  "cpu": 3.99,
+  "rss_mib": 77
+ },
+ "TestDF198SentAgain": {
+  "s": 0.17,
+  "cpu": 0.17,
+  "rss_mib": 43
+ },
+ "TestDF198SharedLayer": {
+  "s": 0.53,
+  "cpu": 0.71,
+  "rss_mib": 59
+ },
+ "TestDF198Together": {
+  "s": 4.02,
+  "cpu": 4.41,
+  "rss_mib": 88
+ },
+ "TestDF199BesideMaintenance": {
+  "s": 0.58,
+  "cpu": 0.44,
+  "rss_mib": 63
+ },
+ "TestDF199Directories": {
+  "s": 0.15,
+  "cpu": 0.07,
+  "rss_mib": 52
+ },
+ "TestDF199GroupLifecycle": {
+  "s": 3.24,
+  "cpu": 2.82,
+  "rss_mib": 90
+ },
+ "TestDF199Owner": {
+  "s": 0.07,
+  "cpu": 0.03,
+  "rss_mib": 32
+ },
+ "TestDF199Requests": {
+  "s": 0.31,
+  "cpu": 0.1,
+  "rss_mib": 38
+ },
+ "TestDF199Retired": {
+  "s": 1.57,
+  "cpu": 1.16,
+  "rss_mib": 125
+ },
+ "TestDF199Sources": {
+  "s": 1.06,
+  "cpu": 1.43,
+  "rss_mib": 188
+ },
+ "TestDF199Woven": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 29
  },
  "TestDF19Build": {
   "s": 0,
