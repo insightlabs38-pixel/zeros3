@@ -1,0 +1,8 @@
+=== RUN   TestBacklogLifecycleImportedVersionFloor1648
+    regression_test.go:86: floor1648 actual native imported visible history + newer hidden row; planned=0 removed=0 remaining_visible=1 remaining_hidden=1 current_exact=true
+--- PASS: TestBacklogLifecycleImportedVersionFloor1648 (0.01s)
+=== RUN   TestBacklogLifecycleOrdinaryFloor1648
+    regression_test.go:149: ordinary versioned=false exact two retained
+    regression_test.go:149: ordinary versioned=true exact two retained
+--- PASS: TestBacklogLifecycleOrdinaryFloor1648 (0.01s)
+PASS
