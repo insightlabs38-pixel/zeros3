@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "22e773b46eeaa78df8dcee74b323530fd95fa1afe15f069f3853f8a7c0e659b5"
+ 
+ // END rgProducerSource
+ 
+@@ -265126,6 +265126,11 @@
+ 	} `json:"ms"`
+ }
+ 
++// diskNeedsCompare is an interim receipt's explicit non-proof. Old
++// readers also compare rather than trust it because only ctime differs.
++// A complete native comparison writes the ordinary real stamp again.
++const diskNeedsCompare = math.MinInt64
++
+ // diskStamp is how a file looked when it was known to hold a generation.
+ type diskStamp struct {
+ 	Ino   uint64 `json:"inode"`
+@@ -265367,7 +265372,7 @@
+ 		}
+ 		same, touched := false, false
+ 		if rc != nil {
+-			same = *rc.File == *st
++			same = *rc.File == *st && rc.File.Ctime != diskNeedsCompare
+ 			x := *rc.File
+ 			x.Ctime = st.Ctime
+ 			touched = !same && x == *st // another owner, mode or link: no ordinary write, and no proof
+@@ -265842,11 +265847,16 @@
+ }
+ 
+ // record says that the file holds the generation, and drops what was collected.
+-func (j *diskJob) record(rc *diskReceipt) (err error) {
++func (j *diskJob) record(rc *diskReceipt) error { return j.recordState(rc, true) }
++
++func (j *diskJob) recordState(rc *diskReceipt, compared bool) (err error) {
+ 	rc.New, rc.Edits = false, nil
+ 	if rc.File, err = diskSettled(j.out); err != nil {
+ 		return err
+ 	}
++	if !compared {
++		rc.File.Ctime = diskNeedsCompare
++	}
+ 	if err := cmp.Or(rc.write(j.receipt), diskPoint("recorded")); err != nil {
+ 		return err
+ 	}
+@@ -265901,7 +265911,10 @@
+ 			return nil, err
+ 		}
+ 	}
+-	if err := j.record(rc); err != nil {
++	// Replaying recorded edits is not a proof of untouched ranges. If
++	// another interruption happens before checkoutDisk's full comparison,
++	// the interim receipt must not become a trusted starting generation.
++	if err := j.recordState(rc, false); err != nil {
+ 		return nil, err
+ 	}
+ 	j.stage.Close()
