@@ -1484,10 +1484,10 @@ The server proves what it reads against its chunks. A client that wants its own 
 `POST` publishes versions as snapshots of an Iceberg table (format version 2):
 
 ```json
-{"version": 1, "series": "UUID", "generation": 7, "member": "data", "to": "s3://tables/events", "partition": "dt:date,shard:int", "keep": 30, "dry_run": false}
+{"version": 1, "series": "UUID", "generation": 7, "member": "data", "to": "s3://tables/events", "partition": "dt:date,shard:int", "only": false, "keep": 30, "dry_run": false}
 ```
 
-All captures after the last one that the table has, up to `generation` (the newest), get a snapshot each, in one transaction. The answer has `location`, `metadata` (the metadata file, for a catalog or engine), `etag` (of `metadata/version-hint.text`), `table_uuid`,
+All captures after the last one that the table has, up to `generation` (the newest), get a snapshot each, in one transaction; with `only` just the last of them. The answer has `location`, `metadata` (the metadata file, for a catalog or engine), `etag` (of `metadata/version-hint.text`), `table_uuid`,
 `version`, `capture`, `snapshot_id`, `published` (by capture: `snapshot_id`, `operation`, `added`, `removed`, `ignored`, `schema_id`), `files` (of the current snapshot), `expired_snapshots`, `written_objects`, `removed_objects`, `metadata_bytes`. Snapshot IDs are strings here,
 as they do not fit into a double. The request may be repeated: a table takes each capture once. `keep` removes all but so many snapshots and the files that only they had. `partition` is for a new table only.
 409 `VolumeConflict`: another publication came first, the table is another series', or another program changed it. 400: what no table can say, with the file and the column. Neither request is served below an owner's address.

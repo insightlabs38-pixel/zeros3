@@ -2180,7 +2180,7 @@ select * from c.db.events version as of 'capture-3';
 - **Columns** are found by name. New ones, and types that Iceberg can widen (`int` to `long`, `float` to `double`, decimals), make a new schema. A column that all files have lost stays and is null. A column with nothing but nulls and no type
   (pandas and Arrow write them) is left out until a file has a type for it.
 - **Refused**, with the file and the column: one column with types that do not fit, as `long` in one month and `double` in the next; unsigned 32 and 64 bits, nanoseconds, times in milliseconds, half floats; files that are not Parquet, unless their name or
-  directory begins with `_` or `.`; field IDs that contradict each other; a column in the files that is not shown to have the value of its directory. Store such files again with one schema.
+  directory begins with `_` or `.`; field IDs that contradict each other; a column in the files that is not shown to have the value of its directory. Store such files again with one schema, take a capture, and publish it with `-only`, which passes over the versions between.
 - Readers (tried: DuckDB 2.0, pyiceberg 0.11, Spark 4.0 with Iceberg 1.10): pyiceberg does not open files with untyped columns, and reads null lists as empty ones; Spark does not read 8- and 16-bit unsigned columns. For files with milliseconds, untyped columns or
   encodings that Iceberg's vectorized Java reader gets wrong or refuses, the table sets `read.parquet.vectorization.enabled` to `false`; do not override it.
 - Tables that other engines write are not the matter of these commands.

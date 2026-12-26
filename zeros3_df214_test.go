@@ -1194,6 +1194,21 @@ func TestDF214Refused(t *testing.T) {
 	if y := df214Load(t, s, "odd", "t/"); y.hint != res.Version {
 		t.Fatal("a refused publication changed the pointer")
 	}
+	// A version that no table can have is in the way of the next ones, unless they are taken alone.
+	_, err = s.PutObject("lake", "x/c.parquet", f(df214Str("n", "a", "b")), "", nil)
+	mustOK(t, err)
+	df214Take(t, s, series, "lake", "x/")
+	_, err = s.PutObject("lake", "x/c.parquet", f(n), "", nil)
+	mustOK(t, err)
+	df214Take(t, s, series, "lake", "x/")
+	if err := publish(first.Location); !errors.Is(err, errVolumeArgument) || !strings.Contains(err.Error(), "@3: ") {
+		t.Fatal(err)
+	}
+	alone, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: series, To: first.Location, Only: true})
+	mustOK(t, err)
+	if x := df214Load(t, s, "tables", strings.TrimSuffix(key, "metadata/")); len(alone.Snapshots) != 1 || len(x.tags["capture-4"]) != 3 || x.tags["capture-3"] != nil || len(x.tags) != 4 {
+		t.Fatalf("%+v, %v", alone, x.tags)
+	}
 }
 
 // Publications at the same time: one wins each version, none is lost or mixed.

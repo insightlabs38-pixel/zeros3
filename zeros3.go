@@ -222056,7 +222056,8 @@ func parseRowGroups(s string) (out []int, err error) {
 // bytes neither. Data that another table format would copy is not: `publish` reads footers of new files and writes metadata.
 //
 // Each publication goes on from the table's own metadata: it takes the captures after the last one it has, in order, and makes a
-// snapshot for each that differs: append, delete or overwrite. Manifests that lost no file are taken over as they are. A tag
+// snapshot for each that differs: append, delete or overwrite. If one has a file that no table can have, nothing is published, and the request
+// can leave the captures between out (only). Manifests that lost no file are taken over as they are. A tag
 // capture-N names the snapshot that capture N is. The transaction is conditional on the pointer, version-hint.text, being the one read, so
 // two publications at a time cannot mix. If another program committed to the table, nothing is done.
 //
@@ -222319,6 +222320,8 @@ func (s *Store) describe(ctx context.Context, files []*dsFile, footers bool) err
 	v := &SnapshotView{s: s}
 	var mu sync.Mutex
 	var first error
+	seen := map[*dsFile]bool{} // a file that a partition has twice comes twice
+	files = slices.DeleteFunc(slices.Clone(files), func(f *dsFile) bool { was := seen[f]; seen[f] = true; return was })
 	parallelFor(len(files), min(8, runtime.GOMAXPROCS(0)), 4, func(i int) {
 		f := files[i]
 		if f.sum != "" && (!footers || f.pq != nil || f.bad != "") {
@@ -223916,6 +223919,7 @@ type DatasetPublish struct {
 	Member     string `json:"member,omitempty"`
 	To         string `json:"to"`                  // s3://BUCKET/PREFIX, the table's location
 	Partition  string `json:"partition,omitempty"` // of a new table: COLUMN:TYPE,... for columns in directories
+	Only       bool   `json:"only,omitempty"`      // take this capture alone, not those between it and the last one that the table has
 	Keep       int    `json:"keep,omitempty"`      // remove all but this many snapshots, and the files that only they have; 0: none
 	DryRun     bool   `json:"dry_run,omitempty"`
 }
@@ -224035,7 +224039,7 @@ func (s *Store) DatasetPublish(ctx context.Context, q DatasetPublish) (*DatasetP
 		}
 	}
 	for _, g := range gens {
-		if g <= t.mark.Generation || g > last.c.Generation {
+		if g <= t.mark.Generation || g > last.c.Generation || q.Only && g != last.c.Generation {
 			continue
 		}
 		v := last
@@ -224195,7 +224199,7 @@ func (t *dsTable) open(ctx context.Context) (err error) {
 	m := &t.meta
 	cur := m.at(m.Current)
 	if again, err := json.Marshal(m); err != nil || !bytes.Equal(again, b) || json.Unmarshal([]byte(m.Properties[dsTableMark]), &t.mark) != nil ||
-		json.Unmarshal([]byte(m.Properties[dsPartMark]), &t.parts) != nil || cur == nil || m.Location != t.loc || m.Schema >= len(m.Schemas) {
+		json.Unmarshal([]byte(m.Properties[dsPartMark]), &t.parts) != nil || cur == nil || m.Location != t.loc || len(m.Schemas) == 0 || m.Schema != len(m.Schemas)-1 || len(m.Specs) != 1 {
 		return other("its metadata are not zeros3's")
 	}
 	for i := range m.Schemas { // every ID that was ever given
@@ -224924,7 +224928,6 @@ func (t *dsTable) commit(ctx context.Context, res *DatasetPublished) error {
 		return err
 	}
 	m.Properties[dsTableMark], m.Properties[dsPartMark], m.Properties[dsNameMapping] = string(mark), string(parts), string(names)
-	m.Properties["write.parquet.compression-codec"] = "zstd"
 	if t.version > 0 {
 		m.MetaLog = append(m.MetaLog, iceLogged{Time: t.was, File: t.loc + "/" + dsMetaName(t.version)})
 	}
@@ -225357,6 +225360,7 @@ The versions of a dataset are captures of its prefix: zeros3 capture create -nam
   -commitment HEX        changes, fetch: refuse a base with another commitment
   -partition C:TYPE,...  publish, a new table: types of the columns in directories, string (default), int, long or date
   -keep N                publish: remove all but N snapshots, with the files that only they have
+  -only                  publish: this version alone, without those between it and the table's last one, as when one of them cannot be in a table
   -plan                  publish: only say what would be done
 Where: -endpoint URL (a running server), or -store DIR (stopped).`
 
@@ -225368,9 +225372,9 @@ func runDatasetVersions(args []string) {
 	dir, member := f.String("store", "", ""), f.String("member", "", "")
 	var where stringsFlag
 	var since, commitment, out, partition *string
-	workers, keep, plan := new(int), new(int), new(bool)
+	workers, keep, plan, only := new(int), new(int), new(bool), new(bool)
 	if cmd == "publish" {
-		partition, keep, plan = f.String("partition", "", ""), f.Int("keep", 0, ""), f.Bool("plan", false, "")
+		partition, keep, plan, only = f.String("partition", "", ""), f.Int("keep", 0, ""), f.Bool("plan", false, ""), f.Bool("only", false, "")
 	} else {
 		f.Var(&where, "where", "")
 		since, commitment = f.String("since", "", ""), f.String("commitment", "", "")
@@ -225404,7 +225408,7 @@ func runDatasetVersions(args []string) {
 			if err := datasetNeeds(cfg); err != nil {
 				return nil, err
 			}
-			body, err := json.Marshal(DatasetPublish{Version: datasetAPI, Series: series, Generation: gen, Member: *member, To: f.Arg(1), Partition: *partition, Keep: *keep, DryRun: *plan})
+			body, err := json.Marshal(DatasetPublish{Version: datasetAPI, Series: series, Generation: gen, Member: *member, To: f.Arg(1), Partition: *partition, Only: *only, Keep: *keep, DryRun: *plan})
 			if err != nil {
 				return nil, err
 			}

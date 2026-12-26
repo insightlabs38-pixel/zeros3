@@ -68,22 +68,24 @@ def timed(s, fn):
 shutil.rmtree(W, ignore_errors=True); os.makedirs(W); V = versions(SET); DIRS = []
 for i, v in enumerate(V): d = f"{W}/v{i + 1}"; lay(v, d); DIRS.append(d)
 COLS = sorted({c for p in {p for v in V for p in v.values()} for c in pq.read_schema(p).names} | {s.split("=")[0] for k in V[0] for s in k.split("/")[:-1]})
-WANT, LISTS = [], []  # LISTS: null lists taken for empty ones, as pyiceberg reads them
-def fingerprint(c, src, have, lists=False):
+WANT, LISTS, LIKE, BARE = [], [], [], []  # LISTS: null lists taken for empty ones, as pyiceberg reads them; BARE: without the columns that only directories have
+INNER = sorted({c for v in V for p in set(v.values()) for c in pq.read_schema(p).names})
+def fingerprint(c, src, have, lists=False, like={}, cols=None):
     """An exact multiset digest by one engine over any source: rows and the sum of 128 bits of each row's hash, all columns, missing ones null, numbers as text, times as microseconds of UTC."""
-    ex = "||'|'||".join(f"coalesce({'epoch_us' if have[x].startswith('TIMESTAMP') else ''}(\"{x}\")::varchar,'{'[]' if lists and have[x].endswith('[]') else '~'}')" if x in have else "'~'" for x in COLS)
+    # like: nested columns are cast to the types there, by the names of their fields, whose order differs from reader to reader.
+    ex = "||'|'||".join(f"coalesce({'epoch_us' if have[x].startswith('TIMESTAMP') else ''}(\"{x}\"{'::' + like[x] if 'STRUCT' in like.get(x, '') else ''})::varchar,'{'[]' if lists and have[x].endswith('[]') else '~'}')" if x in have else "'~'" for x in (cols or COLS))
     return c.execute(f"select count(*), sum(('0x'||substr(md5(r),1,15))::hugeint)::varchar, sum(('0x'||substr(md5(r),16,15))::hugeint)::varchar from (select {ex} r from {src})").fetchone()
 def types(c, src): return {x[0]: x[1] for x in c.execute(f"describe select * from {src}").fetchall()}
 loc = duckdb.connect()
 for d in DIRS:
     src = f"read_parquet('{d}/**/*.parquet', hive_partitioning=true, hive_types_autocast=false, union_by_name=true)"
-    WANT.append(fingerprint(loc, src, types(loc, src))); LISTS.append(fingerprint(loc, src, types(loc, src), True))
+    WANT.append(fingerprint(loc, src, types(loc, src))); LISTS.append(fingerprint(loc, src, types(loc, src), True)); LIKE.append(types(loc, src)); BARE.append(fingerprint(loc, src, LIKE[-1], cols=INNER))
 say(what="data", versions=[{"files": len(v), "bytes": sum(os.path.getsize(p) for p in v.values()), "rows": w[0]} for v, w in zip(V, WANT)])
 
 def check(url, f):
-    c = duck(url); ok = [0, 0]
+    c = duck(url); ok = [0, 0, 0]
     for i, w in enumerate(WANT):
-        try: src = f(i); t = types(c, src); ok[0] += fingerprint(c, src, t) == w; ok[1] += fingerprint(c, src, t, True) == LISTS[i]
+        try: src = f(i); t = types(c, src); ok[0] += fingerprint(c, src, t, like=LIKE[i]) == w; ok[1] += fingerprint(c, src, t, True, LIKE[i]) == LISTS[i]; ok[2] += fingerprint(c, src, t, like=LIKE[i], cols=INNER) == BARE[i]
         except Exception as e: print(repr(e)[:300], file=sys.stderr)
     return ok
 def wire(cl):
@@ -142,7 +144,7 @@ for rnd in range(ROUNDS):
         if arm == "zeros3": add(tot, cap)
         S.stop(); grown = size(d + "/s"); S.start()
         n = check(S.url, lambda i: f"iceberg_scan('{loc_}', snapshot_from_id={sn[i]})")
-        say(what="table", arm=arm, round=rnd, **{k: round(v, 3) for k, v in tot.items()}, steps=steps, store=grown, right=n[0], but_for_null_lists=n[1], of=len(V))
+        say(what="table", arm=arm, round=rnd, **{k: round(v, 3) for k, v in tot.items()}, steps=steps, store=grown, right=n[0], but_for_null_lists=n[1], but_for_directories=n[2], of=len(V))
         if arm != "zeros3": S.stop(); continue
         # A consumer that has version i and wants i + 1: the whole of it, a walk that lists and compares, or the feed.
         for way in random.Random(rnd).sample(["feed", "walk", "whole"], 3):
@@ -182,14 +184,14 @@ for rnd in range(ROUNDS):
         if rnd == 0:
             ok = [0, 0]; T = StaticTable.from_metadata(loc_, props(S.url)); lc = duckdb.connect(); why = ""
             for i, w in enumerate(WANT):
-                try: a = T.scan(snapshot_id=int(sn[i])).to_arrow(); t = types(lc, "a"); ok[0] += fingerprint(lc, "a", t) == w; ok[1] += fingerprint(lc, "a", t, True) == LISTS[i]
+                try: a = T.scan(snapshot_id=int(sn[i])).to_arrow(); t = types(lc, "a"); ok[0] += fingerprint(lc, "a", t, like=LIKE[i]) == w; ok[1] += fingerprint(lc, "a", t, True, LIKE[i]) == LISTS[i]
                 except Exception as e: why = str(e).strip().splitlines()[0][:160]
             say(what="readers", reader="pyiceberg", right=ok[0], but_for_null_lists=ok[1], of=len(V), error=why)
             if JARS:
                 from spark import session
                 s = session(S.url, d, JARS); s.sql("create namespace c.x"); s.sql(f"call c.system.register_table('x.t', '{loc_}')"); ok = 0
                 for i, w in enumerate(WANT):
-                    a = s.sql(f"select * from c.x.t version as of 'capture-{i + 1}'").toArrow(); ok += fingerprint(lc, "a", types(lc, "a")) == w
+                    a = s.sql(f"select * from c.x.t version as of 'capture-{i + 1}'").toArrow(); ok += fingerprint(lc, "a", types(lc, "a"), like=LIKE[i]) == w
                 say(what="readers", reader="spark", right=ok, of=len(V)); s.stop()
         S.cmd("capture", "prune", "-keep", "1", ser); r = S.cmd("dataset", "changes", "-since", "1", ser, ok=False)
         say(what="expired base", refused="VersionExpired" in r.stderr, table_right=check(S.url, lambda i: f"iceberg_scan('{loc_}', snapshot_from_id={sn[i]})")[0], of=len(V)); S.stop()
