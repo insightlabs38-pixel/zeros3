@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"compress/gzip"
 	"context"
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
@@ -1490,4 +1491,234 @@ func FuzzDF212Footer(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestDF212Catalog: commits as an Iceberg writer sends them, made here: a table with its content at once, snapshots that follow each other in one
+// commit, conditions that are over, and what is refused. The writer's manifests are its own; the table's are not.
+func TestDF212Catalog(t *testing.T) {
+	rng := rand.New(rand.NewPCG(212, 11))
+	s := df163Open(t, t.TempDir())
+	cfg := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("wh"))
+	call := func(method, path string, body any, want int) map[string]any {
+		t.Helper()
+		var b []byte
+		if body != nil {
+			b = must2(json.Marshal(body))
+		}
+		resp, data, err := cfg.signAndDo(context.Background(), method, zeros3IcebergPrefix+path, b, nil)
+		mustOK(t, err)
+		if resp.StatusCode != want {
+			t.Fatalf("%s %s: %d %s, want %d", method, path, resp.StatusCode, data, want)
+		}
+		out := map[string]any{}
+		json.Unmarshal(data, &out)
+		return out
+	}
+	type M = map[string]any
+	if x := call("GET", "config?warehouse=wh", nil, 200); x["overrides"].(M)["prefix"] != "wh" {
+		t.Fatal(x)
+	}
+	call("GET", "config?warehouse=none", nil, 400)
+	names := [4]string{"id", "at", "city", "v"}
+	schema := M{"type": "struct", "schema-id": 0, "fields": []M{{"id": 1, "name": "id", "required": true, "type": "long"}, {"id": 2, "name": "at", "required": false, "type": "timestamptz"},
+		{"id": 3, "name": "city", "required": false, "type": "string"}, {"id": 4, "name": "v", "required": false, "type": "int"}}}
+	create := M{"name": "u", "schema": schema, "stage-create": true, "partition-spec": M{"spec-id": 0, "fields": []M{{"source-id": 2, "field-id": 1000, "name": "d", "transform": "day"}}}}
+	staged := call("POST", "wh/namespaces/n/tables", create, 200)["metadata"].(M)
+	id, stage := staged["table-uuid"].(string), staged["location"].(string)
+	if l := must2(s.Tables()); len(l) != 0 || !strings.HasPrefix(stage, "s3://wh/_tables/") {
+		t.Fatalf("%+v %s", l, stage)
+	}
+	// The writer's side.
+	var sch iceSchema
+	mustOK(t, json.Unmarshal(must2(json.Marshal(schema)), &sch))
+	spec := &iceSpec{Fields: []icePart{{2, 1000, "d", "day"}}}
+	types := []*iceType{iceDate}
+	put := func(name string, b []byte) string {
+		df212Put(t, s, "wh", strings.TrimPrefix(stage, "s3://wh/")+"/"+name, b)
+		return stage + "/" + name
+	}
+	n := 0
+	file := func(day int64) tableFile {
+		n++
+		d := df212Data{rows: int64(n), day: df212Day0 + day, lo: int64(n), hi: int64(n), city: "Ulm", names: names, ids: true}
+		b := d.bytes(rng)
+		return tableFile{status: tableAdded, path: put(fmt.Sprintf("data/%d.parquet", n), b), format: "PARQUET", part: [][]byte{df212Int(df212Day0 + day)}, rows: int64(n), size: int64(len(b)), sort: -1}
+	}
+	manifest := func(snap, seq int64, files ...tableFile) tableManifest {
+		m := tableManifest{spec: 0, snap: snap, seq: seq, minSeq: seq}
+		for i := range files {
+			files[i].snap, files[i].seq, files[i].fsq = snap, seq, seq
+		}
+		m.count(files, types)
+		b := tableEncodeLeaf(files, &sch, spec, types)
+		n++
+		m.path, m.length = put(fmt.Sprintf("metadata/m%d.avro", n), b), int64(len(b))
+		return m
+	}
+	snapshot := func(snap, parent, seq int64, op string, l ...tableManifest) M {
+		x := M{"snapshot-id": snap, "sequence-number": seq, "timestamp-ms": time.Now().UnixMilli(), "summary": M{"operation": op, "writer": "test", "total-records": "999"}, "schema-id": 0,
+			"manifest-list": put(fmt.Sprintf("metadata/snap-%d.avro", snap), tableEncodeList(l, snap, parent, seq))}
+		if parent != 0 {
+			x["parent-snapshot-id"] = parent
+		}
+		return M{"action": "add-snapshot", "snapshot": x}
+	}
+	ref := func(name string, snap int64) M {
+		return M{"action": "set-snapshot-ref", "ref-name": name, "type": "branch", "snapshot-id": snap}
+	}
+	count := func() (int, int64) {
+		f, x := df212Files(t, s, id, TableScanOptions{})
+		return len(f), x.Plan.Records
+	}
+	a, b := file(0), file(1)
+	first := M{"requirements": []M{{"type": "assert-create"}}, "updates": []M{{"action": "assign-uuid", "uuid": id}, {"action": "upgrade-format-version", "format-version": 2}, {"action": "add-schema", "schema": schema},
+		{"action": "set-current-schema", "schema-id": -1}, {"action": "add-spec", "spec": create["partition-spec"]}, {"action": "set-default-spec", "spec-id": -1}, {"action": "set-location", "location": stage},
+		{"action": "set-properties", "updates": M{"x": "y"}}, snapshot(11, 0, 1, "append", manifest(11, 1, a, b)), ref("main", 11)}}
+	res := call("POST", "wh/namespaces/n/tables/u", first, 200)
+	if k, r := count(); k != 2 || r != a.rows+b.rows || res["metadata"].(M)["current-snapshot-id"].(float64) != 11 || res["metadata"].(M)["location"] != stage {
+		t.Fatalf("%d files, %v", k, res)
+	}
+	call("POST", "wh/namespaces/n/tables/u", first, 409)
+	call("POST", "wh/namespaces/n/tables", create, 409)
+	if page := must2(s.ListObjectsV2("wh", "", "", "", 100)); len(page.contents) != 0 {
+		t.Fatalf("the writer's files are left: %+v", page.contents)
+	}
+	// Two snapshots in one commit, as an overwrite has them: the second one also takes out a file that the first one brought.
+	v := must2(s.tableOpen(id, 0))
+	rows := must2(v.manifests(v.meta.snapshot(11)))
+	live := must2(v.leaf(&rows[0])).files
+	v.close()
+	gone, stays := live[0], live[1]
+	gone.status, stays.status = tableDeleted, tableKept
+	c, d, e := file(2), file(3), file(4)
+	one := manifest(12, 2, c, d)
+	c.status = tableDeleted
+	d.status = tableKept
+	two := manifest(13, 3, e, c, d)
+	commit := M{"requirements": []M{{"type": "assert-table-uuid", "uuid": id}, {"type": "assert-ref-snapshot-id", "ref": "main", "snapshot-id": 11}},
+		"updates": []M{snapshot(12, 11, 2, "delete", one, manifest(12, 2, gone, stays)), snapshot(13, 12, 3, "append", two, manifest(13, 3, stays)), ref("main", 13)}}
+	call("POST", "wh/namespaces/n/tables/u", commit, 200)
+	if k, r := count(); k != 3 || r != stays.rows+d.rows+e.rows {
+		t.Fatalf("%d files, %d rows", k, r)
+	}
+	call("POST", "wh/namespaces/n/tables/u", commit, 409)
+	ck := must2(s.TableCheck(id, 0, true))
+	if len(ck.Problems)+len(ck.Unused) > 0 || ck.Snapshots != 3 {
+		t.Fatalf("%+v", ck)
+	}
+	v = must2(s.tableOpen(id, 0))
+	if x := v.meta.snapshot(13).Summary; x["writer"] != "test" || x["total-records"] == "999" || x["operation"] != "append" || v.meta.Properties["x"] != "y" || v.meta.Properties[tableNameProp] != "n.u" {
+		t.Fatalf("%+v", v.meta)
+	}
+	v.close()
+	gen := must2(s.FileTreeRootAt(id, 0)).Gen
+	f := file(5)
+	lied := f
+	lied.rows++
+	wrong := file(6)
+	wrong.part = [][]byte{df212Int(df212Day0)}
+	far := f
+	far.path = "s3://wh/elsewhere.parquet"
+	deletes := manifest(14, 4, f)
+	deletes.content = 1
+	at := func(x string, v any) M {
+		return M{"type": "assert-" + x, map[string]string{"ref-snapshot-id": "snapshot-id", "current-schema-id": "current-schema-id", "default-spec-id": "default-spec-id", "last-assigned-field-id": "last-assigned-field-id"}[x]: v, "ref": "main"}
+	}
+	add := func(m tableManifest) func() []M {
+		return func() []M { return []M{snapshot(14, 13, 4, "append", m), ref("main", 14)} }
+	}
+	do := func(l ...M) func() []M { return func() []M { return l } }
+	for i, c := range []struct {
+		require M
+		updates func() []M // when its turn comes: they all have the same names
+		code    int
+	}{
+		{at("ref-snapshot-id", 11), add(manifest(14, 4, f)), 409},
+		{at("ref-snapshot-id", nil), add(manifest(14, 4, f)), 409},
+		{at("current-schema-id", 7), do(), 409},
+		{at("default-spec-id", 7), do(), 409},
+		{at("last-assigned-field-id", 3), do(), 409},
+		{M{"type": "assert-table-uuid", "uuid": newUUIDv7()}, do(), 409},
+		{M{"type": "assert-magic"}, do(M{"action": "set-properties", "updates": M{"a": "b"}}), 400},
+		{at("ref-snapshot-id", 13), do(M{"action": "magic"}), 400},
+		{at("ref-snapshot-id", 13), add(manifest(14, 4, lied)), 400},
+		{at("ref-snapshot-id", 13), add(manifest(14, 4, wrong)), 400},
+		{at("ref-snapshot-id", 13), add(manifest(14, 4, far)), 400},
+		{at("ref-snapshot-id", 13), add(deletes), 400},
+		{at("ref-snapshot-id", 13), func() []M { return []M{snapshot(14, 12, 4, "append", manifest(14, 4, f)), ref("main", 14)} }, 409},
+		{at("ref-snapshot-id", 13), func() []M { return []M{snapshot(14, 13, 4, "append", manifest(14, 4, f))} }, 400},
+		{at("ref-snapshot-id", 13), do(M{"action": "set-location", "location": "s3://wh/x"}), 400},
+		{at("ref-snapshot-id", 13), do(M{"action": "add-schema", "schema": M{"type": "struct", "schema-id": 1, "fields": []M{{"id": 1, "name": "id", "required": true, "type": "int"}, {"id": 2, "name": "at", "required": false, "type": "timestamptz"}}}}, M{"action": "set-current-schema", "schema-id": -1}), 400},
+		{at("ref-snapshot-id", 13), do(M{"action": "add-schema", "schema": M{"type": "struct", "schema-id": 1, "fields": []M{{"id": 1, "name": "id", "required": true, "type": "long"}}}}, M{"action": "set-current-schema", "schema-id": -1}), 400},
+	} {
+		if x := call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{c.require}, "updates": c.updates()}, c.code); x["error"].(M)["message"] == "" {
+			t.Fatal(i, x)
+		}
+		if g := must2(s.FileTreeRootAt(id, 0)).Gen; g != gen {
+			t.Fatalf("%d changed the table", i)
+		}
+	}
+	grown := M{"type": "struct", "schema-id": 1, "fields": append(slices.Clone(schema["fields"].([]M))[1:4:4], M{"id": 1, "name": "key", "required": true, "type": "long"}, M{"id": 5, "name": "id", "required": false, "type": "string"})}
+	order := M{"order-id": 1, "fields": []M{{"source-id": 1, "transform": "identity", "direction": "asc", "null-order": "nulls-first"}}}
+	call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{at("current-schema-id", 0)}, "updates": []M{{"action": "add-schema", "schema": grown}, {"action": "set-current-schema", "schema-id": -1},
+		{"action": "add-sort-order", "sort-order": order}, {"action": "set-default-sort-order", "sort-order-id": -1}, {"action": "remove-properties", "removals": []string{"x"}},
+		{"action": "set-snapshot-ref", "ref-name": "t", "type": "tag", "snapshot-id": 12}}}, 200)
+	v = must2(s.tableOpen(id, 0))
+	if sc := v.meta.schema(v.meta.CurrentSchema); v.meta.CurrentSchema != 1 || sc.byPath("key").id != 1 || sc.byPath("id").id != 5 || v.meta.LastColumn != 5 || v.meta.DefaultSort != 1 || v.meta.Refs["t"].Type != "tag" || v.meta.Properties["x"] != "" {
+		t.Fatalf("%+v", v.meta)
+	}
+	v.close()
+	call("POST", "wh/namespaces/n/tables/u", M{"requirements": []M{}, "updates": []M{{"action": "remove-snapshot-ref", "ref-name": "t"}, {"action": "remove-snapshots", "snapshot-ids": []int64{11}}}}, 200)
+	if ck := must2(s.TableCheck(id, 0, true)); ck.Snapshots != 2 || len(ck.Problems)+len(ck.Unused) > 0 {
+		t.Fatalf("%+v", ck)
+	}
+	// Names.
+	create["name"], create["stage-create"] = "w", false
+	call("POST", "wh/namespaces/n/tables", create, 200)
+	if x := call("GET", "wh/namespaces/n/tables", nil, 200)["identifiers"].([]any); len(x) != 2 {
+		t.Fatal(x)
+	}
+	if x := call("GET", "wh/namespaces", nil, 200)["namespaces"].([]any); len(x) != 1 {
+		t.Fatal(x)
+	}
+	call("HEAD", "wh/namespaces/n/tables/w", nil, 204)
+	call("HEAD", "wh/namespaces/n/tables/none", nil, 404)
+	call("GET", "wh/namespaces/n/tables/none", nil, 404)
+	call("DELETE", "wh/namespaces/n/tables/u", nil, 204)
+	call("GET", "wh/namespaces/n/tables/u", nil, 404)
+	if k, _ := count(); k != 3 {
+		t.Fatal("a table without a name is a table")
+	}
+	call("DELETE", "wh/namespaces/n/tables/w?purgeRequested=true", nil, 204)
+	if l := must2(s.Tables()); len(l) != 1 {
+		t.Fatalf("%+v", l)
+	}
+	// A body whose digest is in the signature only: taken here, with the same strictness, and nowhere else.
+	for _, c := range []struct {
+		path, body, sent string
+		code             int
+	}{{zeros3IcebergPrefix + "wh/namespaces", `{"namespace":["q"]}`, `{"namespace":["q"]}`, 200}, {zeros3IcebergPrefix + "wh/namespaces", `{"namespace":["q"]}`, `{"namespace":["r"]}`, 403}, {zeros3TablePrefix + "commit", `{}`, `{}`, 403}} {
+		req := must2(http.NewRequest("POST", cfg.Endpoint+c.path, strings.NewReader(c.sent)))
+		df212Sign(req, cfg, []byte(c.body))
+		resp := must2(http.DefaultClient.Do(req))
+		resp.Body.Close()
+		if resp.StatusCode != c.code {
+			t.Errorf("%+v: %d", c, resp.StatusCode)
+		}
+	}
+}
+
+// df212Sign is SigV4 with the body's digest in the canonical request alone.
+func df212Sign(req *http.Request, cfg syncClientConfig, body []byte) {
+	now := time.Now().UTC()
+	date, day := now.Format("20060102T150405Z"), now.Format("20060102")
+	req.Header.Set("X-Amz-Date", date)
+	mac := func(k []byte, x string) []byte { h := hmac.New(sha256.New, k); h.Write([]byte(x)); return h.Sum(nil) }
+	sum := sha256.Sum256(body)
+	canonical := fmt.Sprintf("POST\n%s\n\nhost:%s\nx-amz-date:%s\n\nhost;x-amz-date\n%x", req.URL.Path, req.URL.Host, date, sum)
+	scope := day + "/" + cfg.Region + "/s3/aws4_request"
+	csum := sha256.Sum256([]byte(canonical))
+	k := mac(mac(mac(mac([]byte("AWS4"+cfg.Creds.SecretAccessKey), day), cfg.Region), "s3"), "aws4_request")
+	req.Header.Set("Authorization", fmt.Sprintf("AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=host;x-amz-date, Signature=%x", cfg.Creds.AccessKeyID, scope, mac(k, fmt.Sprintf("AWS4-HMAC-SHA256\n%s\n%s\n%x", date, scope, csum))))
 }
