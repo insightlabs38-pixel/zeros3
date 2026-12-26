@@ -239356,11 +239356,6 @@ func bergClone(cfg syncClientConfig, uri, to, pick string) (res *IcebergResult, 
 	if err != nil {
 		return nil, err
 	}
-	if l, err := bergListed(cfg, bucket, prefix); err != nil {
-		return nil, err
-	} else if len(l) > 0 {
-		return nil, bergErr("%s/ is not empty", to)
-	}
 	x, err := bergStageOpen(cfg, to, "table clone of "+t.md.Location)
 	if err != nil {
 		return nil, err

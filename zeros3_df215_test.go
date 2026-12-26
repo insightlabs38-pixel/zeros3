@@ -116,7 +116,7 @@ var df215Name = regexp.MustCompile(`s3://[A-Za-z0-9_./=-]+`)
 // All objects come back byte for byte, in two steps, and a second time nothing happens.
 func TestDF215Exact(t *testing.T) {
 	s := df215Store(t, "lake")
-	if _, err := df215Import(s, "green2", ""); !errors.Is(err, errBergBase) {
+	if _, err := df215Import(s, "green2", ""); !errors.Is(err, errBergBase) || !strings.Contains(err.Error(), "has no table") {
 		t.Fatal(err)
 	}
 	if n := len(df215Objects(t, s, df215Green)); n != 0 {
@@ -291,6 +291,9 @@ func TestDF215Clone(t *testing.T) {
 	tag := must2(bergClone(cfg, r.Metadata, "s3://lake/tag", "nov"))
 	if tag.Snapshots != 1 || *tag.Current != md.Refs["nov"].Snapshot || tag.Files >= c.Files {
 		t.Fatalf("%+v", tag)
+	}
+	if n := len(df215Objects(t, s, "s3://lake/tag")); n != tag.Files+1 { // and the hint
+		t.Fatalf("%d objects for %d files", n, tag.Files)
 	}
 	if x := must2(bergClone(cfg, r.Metadata, "s3://lake/one", fmt.Sprint(*r.Current))); x.Snapshots != 1 || *x.Current != *r.Current {
 		t.Fatalf("%+v", x)
@@ -759,6 +762,21 @@ func TestDF215Positions(t *testing.T) {
 			if !bytes.Contains(got, pos) || bytes.Contains(got, []byte("s3://lake")) && codec == 0 {
 				t.Fatalf("codec %d, %d: the other column changed", codec, i)
 			}
+			foot := must2(pqFoot(int64(len(got)), func(off, n int64) ([]byte, error) { return got[off : off+n], nil }))
+			groups, _ := tcGet[*tcList](foot, 4)
+			chunks, _ := tcGet[*tcList](groups.items[0].(*tcFields), 1)
+			for k, want := range []string{"", string(pos)} { // both chunks are where the footer says
+				md, _ := tcGet[*tcFields](chunks.items[k].(*tcFields), 3)
+				at, _ := tcGet[int64](md, 9)
+				n, _ := tcGet[int64](md, 7)
+				if h := (&tcReader{b: got[at:]}); k == 0 {
+					if typ, _ := tcGet[int64](h.fields(0), 1); typ == 2 || h.err != nil {
+						t.Fatalf("codec %d, %d: no data page at %d", codec, i, at)
+					}
+				} else if string(got[at:at+n]) != want {
+					t.Fatalf("codec %d, %d: the other column is not at %d", codec, i, at)
+				}
+			}
 			back := &bergMove{from: m.to, to: m.from}
 			var rows []string
 			if _, err := pqMapText(got, "file_path", func(s string) (string, error) { return back.move(s), nil }, func(s string) error { rows = append(rows, s); return nil }); err != nil {
@@ -781,6 +799,54 @@ func TestDF215Positions(t *testing.T) {
 				m.positions(b[:at])
 			}
 		}
+	}
+}
+
+// A manifest by hand: what is replaced, corrected and left out, and that a field nobody here knows stays.
+func TestDF215Manifest(t *testing.T) {
+	const schema = `{"type":"record","name":"manifest_entry","fields":[{"name":"status","type":"int","field-id":0},{"name":"data_file","field-id":2,"type":{"type":"record","name":"r2","fields":[
+		{"name":"content","type":"int","field-id":134},{"name":"file_path","type":"string","field-id":100},{"name":"file_format","type":"string","field-id":101},
+		{"name":"new_in_v9","type":["null",{"type":"map","values":"long"}],"field-id":999},{"name":"record_count","type":"long","field-id":103},{"name":"file_size_in_bytes","type":"long","field-id":104},
+		{"name":"lower_bounds","field-id":125,"type":["null",{"type":"array","logicalType":"map","items":{"type":"record","name":"k125","fields":[{"name":"key","type":"int","field-id":126},{"name":"value","type":"bytes","field-id":127}]}}]},
+		{"name":"split_offsets","field-id":132,"type":["null",{"type":"array","items":"long","element-id":133}]}]}}]}`
+	str := func(b []byte, s string) []byte { return append(binary.AppendVarint(b, int64(len(s))), s...) }
+	n := func(b []byte, v ...int64) []byte {
+		for _, x := range v {
+			b = binary.AppendVarint(b, x)
+		}
+		return b
+	}
+	entry := func(content int64, file string, size int64, bounds []string, splits []int64) []byte {
+		b := str(str(n(nil, 1, content), file), "PARQUET")
+		b = append(str(n(b, 1, 1), "k"), n(nil, 7, 0)...) // the map with one key
+		b = n(b, 5, size, 1)
+		for i := 0; i < len(bounds); i += 2 {
+			var k int64
+			fmt.Sscan(bounds[i], &k)
+			b = str(n(b, 1, k), bounds[i+1]) // blocks of one
+		}
+		b = n(b, 0)
+		if splits == nil {
+			return n(b, 0)
+		}
+		return n(append(n(b, 1, int64(len(splits))), n(nil, splits...)...), 0)
+	}
+	file := func(rows ...[]byte) []byte {
+		b := str(str(str([]byte("Obj\x01\x04"), "avro.schema"), schema), "x")
+		b = append(str(b, "y"), 0)
+		mark := "0123456789abcdef"
+		body := bytes.Join(rows, nil)
+		return append(append(n(append(b, mark...), int64(len(rows)), int64(len(body))), body...), mark...)
+	}
+	path := fmt.Sprint(bergDeletePath)
+	in := file(entry(0, "s3://a/t/data/x", 100, []string{"1", "s3://a/t"}, []int64{4}), entry(1, "s3://a/t/data/d", 200, []string{path, "s3://a/t/data/x", "2147483545", "zz"}, []int64{4}),
+		entry(1, "s3://q/d2", 300, []string{path, "s3://a/t/data/x"}, []int64{4, 9}))
+	m := &bergMove{from: "s3://a/t", to: "s3://b/u", size: func(name string) (int64, bool) { return 222, name == "s3://a/t/data/d" }}
+	got := df215Avro(t, must2(m.manifest(in)))
+	want := bytes.Join([][]byte{entry(0, "s3://b/u/data/x", 100, []string{"1", "s3://a/t"}, []int64{4}), // a bound of a column is data
+		entry(1, "s3://b/u/data/d", 222, []string{"2147483545", "zz"}, nil), entry(1, "s3://b/u/data/_from/q/d2", 300, nil, []int64{4, 9})}, nil)
+	if !bytes.Equal(got, want) {
+		t.Fatalf("\n%q\n%q", got, want)
 	}
 }
 

@@ -1,0 +1,28 @@
+== inspect
+('9daba0f0', 23, ['main', 'nov'])
+== an increment first
+zeros3: iceberg: /home/user/zeros3/testdata/df215/green2.tar: iceberg: the base is missing: s3://lake/wh/ns/green has no
+== import, same place
+[(8, 0), (23, 0)]
+== import, elsewhere
+[(5, 3), (16, 6)]
+== show
+[('append', 2, 240), ('append', 4, 400), ('overwrite', 4, 328)]
+== files
+(16, True)
+== verify
+({'data': 8, 'manifest': 4, 'manifest-list': 3, 'metadata': 1}, 328, [])
+== clone
+(1, 2, 3)
+== export on an index
+(24, 16)
+== clean
+(23, 0)
+== stopped store
+({'data': 2, 'manifest': 1, 'manifest-list': 1, 'metadata': 1}, [])
+17
+[(16, 9)]
+== as an archive
+19
+== without zeros3: the reader inside the file
+17 files, each with the digest of the index
