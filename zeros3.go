@@ -241361,6 +241361,7 @@ const (
 	lifecycleMaxDays       = 1 << 20
 	lifecycleExpiresHeader = "X-Amz-Expiration"
 	lifecycleDay           = 24 * time.Hour
+	hookLifecycleCommit    = "lifecycle-commit" // what goes is chosen; it is decided again now
 )
 
 var (
@@ -241617,7 +241618,7 @@ func newLifecycle(c lifecycleConfig) (*lifecycle, error) {
 			l.rules = append(l.rules, out)
 		}
 	}
-	c.XMLName, c.Rest = xml.Name{}, nil
+	c.XMLName = xml.Name{}
 	b, err := json.Marshal(c)
 	if err != nil {
 		return nil, err
@@ -241641,10 +241642,9 @@ func parseLifecycleDate(s string) (time.Time, error) {
 }
 
 func (l *lifecycle) xml() ([]byte, error) {
-	c := l.spec
-	c.XMLName = xml.Name{Space: "http://s3.amazonaws.com/doc/2006-03-01/", Local: "LifecycleConfiguration"}
-	b, err := xml.Marshal(c)
-	return append([]byte(xml.Header), b...), err
+	b, err := xml.Marshal(l.spec)
+	// A namespace in the field's tag would be demanded of clients, too.
+	return append([]byte(xml.Header+`<LifecycleConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`), bytes.TrimPrefix(b, []byte("<LifecycleConfiguration>"))...), err
 }
 
 func (l *lifecycle) record() string {
@@ -241905,6 +241905,7 @@ func (p *lifecyclePass) commit(fn func()) error {
 	if err := p.ctx.Err(); err != nil {
 		return err
 	}
+	fireTestHook(hookLifecycleCommit)
 	done, start := p.s.beginOp(), time.Now()
 	fn()
 	done()

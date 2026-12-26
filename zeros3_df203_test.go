@@ -4,7 +4,6 @@ package main
 // months pass in a bubble with a clock of its own, in which the server carries out the rules by itself.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"encoding/xml"
@@ -476,4 +475,452 @@ func df203Months(t *testing.T, dir string, seed uint64) {
 	t.Logf("%d checks, %d expired", checks, removed)
 }
 
-var _ = []any{bytes.Equal, context.Background, json.Marshal, errors.Is, os.ReadFile, filepath.Join, (*sync.Mutex)(nil), atomic.AddInt64}
+func df203Set[T any](t *testing.T, p *T, v T) {
+	old := *p
+	*p = v
+	t.Cleanup(func() { *p = old })
+}
+
+func df203Must(t *testing.T, x string) *lifecycle {
+	t.Helper()
+	l, err := parseLifecycleXML([]byte(df203XML(x)))
+	mustOK(t, err)
+	return l
+}
+
+// What S3 accepts is kept as it was written, through a journal, a checkpoint, the JSON of the command line and a fold; what the store cannot carry
+// out is refused with S3's code and changes nothing.
+func TestDF203Configuration(t *testing.T) {
+	dir := t.TempDir()
+	open := func() *Store {
+		s, err := openStoreWith(dir, true, true, false)
+		mustOK(t, err)
+		return s
+	}
+	s := open()
+	defer func() { s.Close() }()
+	l := newDF203Lab(t, s)
+	l.want(200, "PUT", "/b", "")
+	l.want(404, "GET", "/b?lifecycle", "")
+	l.want(501, "GET", "/none?lifecycle", "")
+	l.want(204, "DELETE", "/b?lifecycle", "")
+	if s.hasFeature(objectLifecycleFeature) {
+		t.Fatal("a store without rules is marked")
+	}
+	good := df203XML(
+		`<Rule><ID>logs &amp; more</ID><Status>Enabled</Status><Filter><Prefix>logs/</Prefix></Filter><Expiration><Days>30</Days></Expiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>7</DaysAfterInitiation></AbortIncompleteMultipartUpload></Rule>`,
+		`<Rule><ID>old</ID><Status>Enabled</Status><Prefix></Prefix><NoncurrentVersionExpiration><NoncurrentDays>90</NoncurrentDays><NewerNoncurrentVersions>3</NewerNoncurrentVersions></NoncurrentVersionExpiration></Rule>`,
+		`<Rule><ID>off</ID><Status>Disabled</Status><Filter><And><Prefix>a</Prefix><ObjectSizeGreaterThan>10</ObjectSizeGreaterThan><ObjectSizeLessThan>12</ObjectSizeLessThan></And></Filter><Expiration><Date>2031-01-01T00:00:00Z</Date></Expiration></Rule>`,
+		`<Rule><ID>markers</ID><Status>Enabled</Status><Filter></Filter><Expiration><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration></Rule>`)
+	l.want(200, "PUT", "/b?lifecycle", good)
+	same := func(what string) {
+		t.Helper()
+		if got := l.want(200, "GET", "/b?lifecycle", "").Body.String(); strings.TrimPrefix(got, xml.Header) != good {
+			t.Fatalf("%s:\n%s\n%s", what, got, good)
+		}
+		w := l.want(200, "PUT", "/b/logs/x", "y")
+		want := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 31).Format(http.TimeFormat)
+		if h := w.Header().Get("x-amz-expiration"); h != `expiry-date="`+want+`", rule-id="logs+%26+more"` {
+			t.Fatalf("%s: %q", what, h)
+		}
+	}
+	same("as set")
+	for _, bad := range []struct{ code, xml string }{
+		{"MalformedXML", "<Lifecycle"},
+		{"MalformedXML", df203XML()},
+		{"MalformedXML", df203XML(`<Rule><Status>Enabled</Status><Expiration><Days>1</Days></Expiration></Rule>`)},
+		{"MalformedXML", df203XML(`<Rule><Status>On</Status><Prefix/><Expiration><Days>1</Days></Expiration></Rule>`)},
+		{"MalformedXML", df203XML(df203Rule("", "<Expiration></Expiration>"))},
+		{"MalformedXML", df203XML(df203Rule("", "<Expiration><Days>1</Days><Date>2031-01-01T00:00:00Z</Date></Expiration>"))},
+		{"MalformedXML", df203XML(df203Rule("", "<Expiration><Days>1</Days><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration>"))},
+		{"MalformedXML", df203XML(df203Rule("<Prefix>a</Prefix><ObjectSizeLessThan>5</ObjectSizeLessThan>", "<Expiration><Days>1</Days></Expiration>"))},
+		{"MalformedXML", df203XML(df203Rule("", "<NoncurrentVersionExpiration><NewerNoncurrentVersions>3</NewerNoncurrentVersions></NoncurrentVersionExpiration>"))},
+		{"InvalidArgument", df203XML(df203Rule("", "<Expiration><Days>0</Days></Expiration>"))},
+		{"InvalidArgument", df203XML(df203Rule("", "<Expiration><Days>-3</Days></Expiration>"))},
+		{"InvalidArgument", df203XML(df203Rule("", "<Expiration><Date>2031-01-01T10:00:00Z</Date></Expiration>"))},
+		{"InvalidArgument", df203XML(df203Rule("", "<NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays><NewerNoncurrentVersions>101</NewerNoncurrentVersions></NoncurrentVersionExpiration>"))},
+		{"InvalidArgument", df203XML(df203Rule("<And><ObjectSizeGreaterThan>5</ObjectSizeGreaterThan><ObjectSizeLessThan>6</ObjectSizeLessThan></And>", "<Expiration><Days>1</Days></Expiration>"))},
+		{"InvalidRequest", df203XML(df203Rule("", ""))},
+		{"InvalidRequest", df203XML(df203Rule("<ObjectSizeLessThan>5</ObjectSizeLessThan>", "<AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>"))},
+		{"InvalidArgument", df203XML(strings.Repeat(`<Rule><ID>x</ID><Status>Enabled</Status><Prefix/><Expiration><Days>1</Days></Expiration></Rule>`, 2))},
+		// Narrower than the store understands: taken without the condition it would delete too much.
+		{"NotImplemented", df203XML(df203Rule("<Tag><Key>a</Key><Value>b</Value></Tag>", "<Expiration><Days>1</Days></Expiration>"))},
+		{"NotImplemented", df203XML(df203Rule("<And><Prefix>a</Prefix><Tag><Key>a</Key><Value>b</Value></Tag></And>", "<Expiration><Days>1</Days></Expiration>"))},
+		{"NotImplemented", df203XML(df203Rule("", "<Transition><Days>1</Days><StorageClass>GLACIER</StorageClass></Transition>"))},
+		{"NotImplemented", df203XML(df203Rule("", "<Expiration><Days>1</Days><Hours>3</Hours></Expiration>"))},
+	} {
+		if w := l.do("PUT", "/b?lifecycle", bad.xml); w.Code < 400 || !strings.Contains(w.Body.String(), "<Code>"+bad.code+"<") {
+			t.Fatalf("%s: %d %s, want %s", bad.xml, w.Code, w.Body, bad.code)
+		}
+	}
+	same("after refusals")
+	for _, x := range []string{`{"Rules":[{"Status":"Enabled","Filter":{"Tag":{"Key":"a","Value":"b"}},"Expiration":{"Days":1}}]}`,
+		`{"Rules":[{"Status":"Enabled","Prefix":"","Transitions":[{"Days":1,"StorageClass":"GLACIER"}]}]}`, `{"Rules":[{"Status":"Enabled","Prefix":"","Expiration":{"Days":1}}]} {}`} {
+		if _, err := parseLifecycleJSON([]byte(x)); err == nil {
+			t.Fatalf("taken: %s", x)
+		}
+	}
+	c, err := s.lifecycleOf("b")
+	mustOK(t, err)
+	if again, err := parseLifecycleJSON([]byte(c.text)); err != nil || again.text != c.text {
+		t.Fatalf("%v: %s", err, c.text)
+	}
+	mustOK(t, s.Close())
+	s = open()
+	l.serve(s)
+	same("from the journal")
+	mustOK(t, s.nsPublishNow(0))
+	mustOK(t, s.Close())
+	s = open()
+	l.serve(s)
+	same("from a checkpoint")
+	if !s.hasFeature(objectLifecycleFeature) {
+		t.Fatal("older builds would drop the rules")
+	}
+	l.want(204, "DELETE", "/b?lifecycle", "")
+	if h := l.want(200, "HEAD", "/b/logs/x", "").Header().Get("x-amz-expiration"); h != "" {
+		t.Fatal(h)
+	}
+	mustOK(t, s.Close())
+	s = open()
+	l.serve(s)
+	l.want(404, "GET", "/b?lifecycle", "")
+}
+
+// Between the choice and the commit an object is overwritten, a marker covered, the rules replaced, the bucket closed or fenced: what is
+// there then stays, and is not lost from sight.
+func TestDF203Meanwhile(t *testing.T) {
+	s := df188Open(t, t.TempDir())
+	l := newDF203Lab(t, s)
+	l.want(200, "PUT", "/v", "")
+	l.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	later := time.Now().Add(72 * time.Hour)
+	rule := df203Rule("", "<Expiration><Days>1</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays><NewerNoncurrentVersions>1</NewerNoncurrentVersions></NoncurrentVersionExpiration>")
+	run := func(meanwhile func()) LifecycleReport {
+		t.Helper()
+		c, err := s.lifecycleOf("v")
+		mustOK(t, err)
+		once := false
+		testHook = func(p string) {
+			if p == hookLifecycleCommit && !once {
+				once = true
+				testHook = nil
+				meanwhile()
+			}
+		}
+		defer func() { testHook = nil }()
+		rep, err := s.runLifecycle(t.Context(), "v", c, later, false, nil)
+		mustOK(t, err)
+		if !once {
+			t.Fatal("nothing was chosen")
+		}
+		return rep
+	}
+	get := func(want string) {
+		t.Helper()
+		if b := l.want(200, "GET", "/v/k", "").Body.String(); b != want {
+			t.Fatalf("%q, want %q", b, want)
+		}
+	}
+	l.rules("v", rule)
+	l.want(200, "PUT", "/v/k", "one")
+	if rep := run(func() { l.want(200, "PUT", "/v/k", "two") }); rep.Changed != 1 || rep.did() || rep.Next == nil {
+		t.Fatalf("%+v", rep)
+	}
+	get("two")
+	for _, b := range []string{"three", "four"} {
+		l.want(200, "PUT", "/v/k", b)
+	}
+	// Two of three old versions are one too many; a client takes the newest of them away meanwhile: then only one more goes.
+	vs := l.list("v")
+	rep := run(func() { l.want(204, "DELETE", "/v/k?versionId="+strings.Fields(vs[1])[1], "") })
+	if rep.Rules[0].Versions != 1 || rep.Rules[0].Objects != 1 {
+		t.Fatalf("%+v", rep)
+	}
+	if vs := l.list("v"); len(vs) != 3 { // marker, four, two
+		t.Fatal(vs)
+	}
+	l.want(200, "PUT", "/v/k", "five")
+	if rep := run(func() { l.want(204, "DELETE", "/v?lifecycle", "") }); rep.did() || rep.Changed == 0 {
+		t.Fatalf("carried out by rules that were gone: %+v", rep)
+	}
+	get("five")
+	l.rules("v", rule)
+	var open func()
+	if rep := run(func() {
+		f, err := s.closeScope("v", "")
+		mustOK(t, err)
+		open = f
+	}); rep.did() || rep.Refused == 0 || rep.Next == nil {
+		t.Fatalf("%+v", rep)
+	}
+	open()
+	get("five")
+	fence := func(on bool) {
+		s.commitMu.Lock()
+		defer s.commitMu.Unlock()
+		if s.owners.fence == nil {
+			s.owners.fence = map[string]bool{}
+		}
+		s.owners.fence["v"] = on
+	}
+	if rep := run(func() { fence(true) }); rep.did() || rep.Refused == 0 {
+		t.Fatalf("%+v", rep)
+	}
+	fence(false)
+	get("five")
+	if rep := run(func() {}); rep.Rules[0].Objects != 1 || rep.Changed+rep.Refused != 0 {
+		t.Fatalf("%+v", rep)
+	}
+}
+
+// A marker that carries the receipt of a delete stays as long as the delete can be repeated.
+func TestDF203Receipts(t *testing.T) {
+	s := df188Open(t, t.TempDir())
+	l := newDF203Lab(t, s)
+	l.want(200, "PUT", "/v", "")
+	l.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	l.rules("v", df203Rule("", "<Expiration><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration>"))
+	c, err := s.lifecycleOf("v")
+	mustOK(t, err)
+	id := newUUIDv7()
+	marker := l.want(204, "DELETE", "/v/k", "", operationIDHeader, id).Header().Get("x-amz-version-id")
+	l.want(204, "DELETE", "/v/other", "")
+	rep, err := s.runLifecycle(t.Context(), "v", c, time.Now(), false, nil)
+	if err != nil || rep.Rules[0].Markers != 1 || rep.Next == nil {
+		t.Fatalf("%v %+v", err, rep)
+	}
+	if again := l.want(204, "DELETE", "/v/k", "", operationIDHeader, id).Header().Get("x-amz-version-id"); again != marker {
+		t.Fatalf("the repeated delete left %s, the first %s", again, marker)
+	}
+	if rep, err = s.runLifecycle(t.Context(), "v", c, time.Now().Add(25*time.Hour), false, nil); err != nil || rep.Rules[0].Markers != 1 || len(l.list("v")) != 0 {
+		t.Fatalf("%v %+v %v", err, rep, l.list("v"))
+	}
+}
+
+// A pass that is cut off after any commit, with the store reopened from disk, leaves what fewer commits would have; carried on it ends where an
+// uncut one does. Keys have more versions than a frame, and windows and batches are small. The plan told before what would go.
+func TestDF203Cut(t *testing.T) {
+	df203Set(t, &lifecycleFrame, 7)
+	df203Set(t, &lifecycleBatch, 3)
+	df203Set(t, &lifecycleWindow, 5)
+	src := t.TempDir()
+	s := df188Open(t, src)
+	l := newDF203Lab(t, s)
+	l.want(200, "PUT", "/v", "")
+	l.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	l.rules("v", df203Rule("<Prefix>k</Prefix>", "<Expiration><Days>2</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays><NewerNoncurrentVersions>2</NewerNoncurrentVersions></NoncurrentVersionExpiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>"),
+		df203Rule("<Prefix>m/</Prefix>", "<NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays></NoncurrentVersionExpiration><Expiration><ExpiredObjectDeleteMarker>true</ExpiredObjectDeleteMarker></Expiration>"))
+	for i := range 19 {
+		l.want(200, "PUT", "/v/k/long", fmt.Sprint(i))
+		l.want(200, "PUT", fmt.Sprintf("/v/k/%d", i%11), fmt.Sprint("x", i))
+		l.want(200, "PUT", fmt.Sprintf("/v/m/%d", i%5), fmt.Sprint("y", i))
+		l.want(200, "PUT", fmt.Sprintf("/v/other/%d", i%5), "stays")
+	}
+	for i := range 4 {
+		l.want(204, "DELETE", fmt.Sprintf("/v/m/%d", i), "")
+	}
+	for range 3 {
+		_, err := s.CreateMultipartUpload("v", "k/up", "", nil)
+		mustOK(t, err)
+	}
+	later := time.Now().Add(100 * time.Hour)
+	plan, err := s.planLifecycle(t.Context(), lifecycleRequest{Bucket: "v", At: &later})
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	state := func(s *Store) string {
+		l.serve(s)
+		out := l.list("v")
+		for i := range out { // markers that a pass leaves have IDs of their own
+			if f := strings.Fields(out[i]); f[2] == "true" && f[3] == "true" {
+				f[1] = "?"
+				out[i] = strings.Join(f, " ")
+			}
+		}
+		return strings.Join(append(out, fmt.Sprint(len(s.uploads))), "\n")
+	}
+	settle := func(s *Store, c *lifecycle) { // to these passes a version replaced just now is old, too
+		for {
+			rep, err := s.runLifecycle(t.Context(), "v", c, later, false, nil)
+			if mustOK(t, err); !rep.did() {
+				return
+			}
+		}
+	}
+	var want string
+	total := 0
+	for cut := 0; ; cut++ {
+		dir := filepath.Join(t.TempDir(), "s")
+		mustOK(t, os.CopyFS(dir, os.DirFS(src)))
+		s := df188Open(t, dir)
+		c, err := s.lifecycleOf("v")
+		mustOK(t, err)
+		ctx, cancel := context.WithCancel(t.Context())
+		n := 0
+		pace := func(time.Duration) {
+			if n++; n == cut {
+				cancel()
+			}
+		}
+		rep, err := s.runLifecycle(ctx, "v", c, later, false, pace)
+		if cut == 0 {
+			mustOK(t, err)
+			settle(s, c)
+			if want, total = state(s), n; !slices.Equal(rep.Rules, plan.Rules) || rep.Rules[0].Versions != 16 || rep.Rules[1].Markers == 0 || total < 12 {
+				t.Fatalf("%d commits\n%+v\n%+v", n, rep, plan)
+			}
+		} else if cut < total && !errors.Is(err, context.Canceled) {
+			t.Fatalf("cut %d of %d: %v", cut, total, err)
+		}
+		mustOK(t, s.Close())
+		if cut > 0 {
+			s = df188Open(t, dir)
+			c, err = s.lifecycleOf("v")
+			mustOK(t, err)
+			settle(s, c)
+			if got := state(s); got != want {
+				t.Fatalf("cut after %d of %d:\n%s\nwant\n%s", cut, total, got, want)
+			}
+			mustOK(t, s.Close())
+		}
+		cancel()
+		if cut == total {
+			break
+		}
+	}
+}
+
+// Writers, readers and clients that delete go on while passes run back to back and content is collected. Whatever was written after the last
+// rule could apply is there, whole.
+func TestDF203Concurrent(t *testing.T) {
+	df203Set(t, &lifecycleBatch, 16)
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	l := newDF203Lab(t, s)
+	for _, b := range []string{"v", "p"} {
+		l.want(200, "PUT", "/"+b, "")
+		l.rules(b, df203Rule("", "<Expiration><Days>1</Days></Expiration><NoncurrentVersionExpiration><NoncurrentDays>1</NoncurrentDays><NewerNoncurrentVersions>1</NewerNoncurrentVersions></NoncurrentVersionExpiration>"))
+	}
+	l.want(200, "PUT", "/v?versioning", `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`)
+	// To these passes everything is old; what a pass must not touch is what it did not choose. A key's newest state may go only as itself, so its
+	// last write is found either as the object or as the retained version.
+	var stop atomic.Bool
+	var wg sync.WaitGroup
+	last := [4]map[string]string{}
+	for w := range last {
+		last[w] = map[string]string{}
+		wg.Go(func() {
+			for i := 0; !stop.Load(); i++ {
+				b, k := []string{"v", "p"}[i%2], fmt.Sprintf("w%d/%d", w, i%23)
+				body := fmt.Sprintf("%s %d", k, i)
+				if _, err := s.PutObject(b, k, []byte(body), "", nil); err != nil {
+					t.Error(err)
+					return
+				}
+				last[w][b+"/"+k] = body
+			}
+		})
+	}
+	passes, gone := 0, int64(0)
+	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); passes++ {
+		for _, b := range []string{"v", "p"} {
+			c, err := s.lifecycleOf(b)
+			mustOK(t, err)
+			rep, err := s.runLifecycle(t.Context(), b, c, time.Now().Add(72*time.Hour), false, nil)
+			mustOK(t, err)
+			gone += rep.Rules[0].Objects + rep.Rules[0].Versions
+		}
+		if passes%4 == 0 {
+			_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+		}
+	}
+	stop.Store(true)
+	wg.Wait()
+	if gone < 100 {
+		t.Fatalf("%d passes, %d gone", passes, gone)
+	}
+	found := 0
+	for _, m := range last {
+		for at, want := range m {
+			b, k, _ := strings.Cut(at, "/")
+			body, err := df191Read(s, b, k)
+			if errors.Is(err, errNoSuchKey) {
+				rows, herr := s.historyRows(b, "", k)
+				mustOK(t, herr)
+				var e *historyVersionEntry
+				for _, x := range rows[k] {
+					if !versionMarker(x) {
+						e = x
+					}
+				}
+				if e == nil {
+					t.Fatalf("%s: the last write is gone for good", at)
+				}
+				if e.etag != strings.Trim(etagOf(want), `"`) {
+					t.Fatalf("%s: retained is another one", at)
+				}
+				continue
+			}
+			mustOK(t, err)
+			if found++; body != want {
+				t.Fatalf("%s is %q, want %q", at, body, want)
+			}
+		}
+	}
+	res, err := s.Verify(true)
+	if mustOK(t, err); !res.OK() {
+		t.Fatalf("%+v", res)
+	}
+	t.Logf("%d passes, %d gone, %d objects left", passes, gone, found)
+}
+
+// The native requests and the command: state, plan, run; also on a stopped store.
+func TestDF203Commands(t *testing.T) {
+	dir := t.TempDir()
+	s := df188Open(t, dir)
+	l := newDF203Lab(t, s)
+	l.want(200, "PUT", "/b", "")
+	for i := range 5 {
+		l.want(200, "PUT", fmt.Sprintf("/b/t/%d", i), "12345")
+	}
+	l.want(409, "POST", zeros3LifecyclePath, "") // nobody carries rules out here
+	l.want(404, "POST", zeros3LifecyclePath+"?plan=", `{"bucket":"b"}`)
+	l.want(404, "POST", zeros3LifecyclePath+"?plan=", `{"bucket":"c"}`)
+	l.want(400, "POST", zeros3LifecyclePath+"?plan=", `{"bucket":"b","rules":{"Rules":[]}}`)
+	at := time.Now().AddDate(0, 0, 9).UTC().Format(time.RFC3339)
+	var rep LifecycleReport
+	mustOK(t, json.Unmarshal(l.want(200, "POST", zeros3LifecyclePath+"?plan=", `{"bucket":"b","at":"`+at+`","rules":{"Rules":[{"ID":"x","Status":"Enabled","Filter":{"Prefix":"t/"},"Expiration":{"Days":7}}]}}`).Body.Bytes(), &rep))
+	if !rep.Plan || rep.Rules[0] != (LifecycleCount{Rule: "x", Objects: 5, ObjectBytes: 25}) {
+		t.Fatalf("%+v", rep)
+	}
+	if w := l.want(200, "GET", "/b?list-type=2", ""); strings.Count(w.Body.String(), "<Key>") != 5 {
+		t.Fatal("a plan changed something")
+	}
+	s.startLifecycle(time.Now)
+	l.rules("b", df203Rule("<Prefix>t/</Prefix>", "<Expiration><Date>2020-01-01T00:00:00Z</Date></Expiration>"))
+	l.want(202, "POST", zeros3LifecyclePath, "")
+	var st LifecycleStatus
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		st = LifecycleStatus{}
+		mustOK(t, json.Unmarshal(l.want(200, "GET", zeros3LifecyclePath, "").Body.Bytes(), &st))
+		if st.Passes > 0 && !st.Buckets[0].Due {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatalf("%+v", st)
+		}
+	}
+	if w := l.want(200, "GET", "/b?list-type=2", ""); strings.Count(w.Body.String(), "<Key>") != 0 || !st.Enabled {
+		t.Fatalf("%+v", st)
+	}
+	id, err := s.CreateMultipartUpload("b", "u", "", nil)
+	mustOK(t, err)
+	l.rules("b", df203Rule("", "<AbortIncompleteMultipartUpload><DaysAfterInitiation>3</DaysAfterInitiation></AbortIncompleteMultipartUpload>"))
+	want := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 4).Format(http.TimeFormat)
+	if h := l.want(200, "GET", "/b/u?uploadId="+id, "").Header(); h.Get("x-amz-abort-date") != want || h.Get("x-amz-abort-rule-id") == "" {
+		t.Fatal(h)
+	}
+	mustOK(t, s.Close())
+}
