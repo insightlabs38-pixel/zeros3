@@ -1,0 +1,112 @@
+=== RUN   TestBacklogZstdRangeScope1665
+=== RUN   TestBacklogZstdRangeScope1665/public-alpine
+    regression_test.go:103: seek1655 family=public-alpine explicit=false root_wire=115 build_proof_ns=1060110485
+    regression_test.go:103: seek1655 family=public-alpine explicit=true root_wire=115 build_proof_ns=377976398
+    regression_test.go:186: scope1665 family=public-alpine explicit=false mixed_targets=2
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=first off=0 n=4096 trial=0 stock=true ns=5515020 alloc=32678512 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=first off=0 n=4096 trial=1 stock=false ns=4449631 alloc=32407640 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=first off=0 n=4096 trial=2 stock=false ns=5372354 alloc=31097184 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=first off=0 n=4096 trial=3 stock=true ns=4361748 alloc=31096920 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=middle off=1431521 n=4096 trial=0 stock=true ns=14659782 alloc=32224392 plain=618533 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=middle off=1431521 n=4096 trial=1 stock=false ns=16635722 alloc=32224392 plain=618533 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=middle off=1431521 n=4096 trial=2 stock=false ns=14695215 alloc=32224128 plain=618533 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=middle off=1431521 n=4096 trial=3 stock=true ns=16776148 alloc=32224392 plain=618533 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=tail off=2858946 n=4096 trial=0 stock=true ns=11387 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=tail off=2858946 n=4096 trial=1 stock=false ns=6069 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=tail off=2858946 n=4096 trial=2 stock=false ns=4557 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=tail off=2858946 n=4096 trial=3 stock=true ns=4547 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=wide off=0 n=131072 trial=0 stock=true ns=17584323 alloc=37703856 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=wide off=0 n=131072 trial=1 stock=false ns=19996567 alloc=37703408 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=wide off=0 n=131072 trial=2 stock=false ns=17318838 alloc=33508840 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=wide off=0 n=131072 trial=3 stock=true ns=717400557 alloc=33509104 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=810472 n=4096 trial=0 stock=true ns=56067893 alloc=28145216 plain=262144 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=810472 n=4096 trial=1 stock=false ns=316749 alloc=93856 plain=65536 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=810472 n=4096 trial=2 stock=false ns=243668 alloc=93856 plain=65536 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=810472 n=4096 trial=3 stock=true ns=12183326 alloc=28145032 plain=262144 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=1585882 n=4096 trial=0 stock=true ns=5362929 alloc=28140688 plain=262144 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=1585882 n=4096 trial=1 stock=false ns=294435 alloc=90216 plain=65536 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=1585882 n=4096 trial=2 stock=false ns=264350 alloc=90216 plain=65536 units=0 out=65539
+    regression_test.go:217: scope1665 family=public-alpine explicit=false kind=explicit-before-model off=1585882 n=4096 trial=3 stock=true ns=5127335 alloc=28140968 plain=262144 units=0 out=65539
+    regression_test.go:186: scope1665 family=public-alpine explicit=true mixed_targets=0
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=first off=0 n=4096 trial=0 stock=true ns=1409809 alloc=876376 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=first off=0 n=4096 trial=1 stock=false ns=4666158 alloc=4628288 plain=66560 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=first off=0 n=4096 trial=2 stock=false ns=4224080 alloc=433984 plain=66560 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=first off=0 n=4096 trial=3 stock=true ns=933931 alloc=606040 plain=262144 units=2 out=18851
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=middle off=1431521 n=4096 trial=0 stock=true ns=1313774 alloc=756240 plain=262144 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=middle off=1431521 n=4096 trial=1 stock=false ns=933901 alloc=558640 plain=65536 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=middle off=1431521 n=4096 trial=2 stock=false ns=904206 alloc=558640 plain=65536 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=middle off=1431521 n=4096 trial=3 stock=true ns=1746949 alloc=756240 plain=262144 units=1 out=34936
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=tail off=2858946 n=4096 trial=0 stock=true ns=5108 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=tail off=2858946 n=4096 trial=1 stock=false ns=3516 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=tail off=2858946 n=4096 trial=2 stock=false ns=2834 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=tail off=2858946 n=4096 trial=3 stock=true ns=2985 alloc=12400 plain=0 units=0 out=7757
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=wide off=0 n=131072 trial=0 stock=true ns=7566358 alloc=3069160 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=wide off=0 n=131072 trial=1 stock=false ns=7608602 alloc=3069160 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=wide off=0 n=131072 trial=2 stock=false ns=7026824 alloc=3069160 plain=524288 units=5 out=147959
+    regression_test.go:217: scope1665 family=public-alpine explicit=true kind=wide off=0 n=131072 trial=3 stock=true ns=7642754 alloc=3069160 plain=524288 units=5 out=147959
+=== RUN   TestBacklogZstdRangeScope1665/source-tar
+    regression_test.go:103: seek1655 family=source-tar explicit=false root_wire=115 build_proof_ns=2692185307
+    regression_test.go:91: seek1655 family=source-tar explicit=true not admitted: representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+    regression_test.go:186: scope1665 family=source-tar explicit=false mixed_targets=0
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=first off=0 n=4096 trial=0 stock=true ns=8674321 alloc=14430584 plain=262144 units=1 out=45560
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=first off=0 n=4096 trial=1 stock=false ns=13457587 alloc=15470968 plain=262144 units=1 out=45560
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=first off=0 n=4096 trial=2 stock=false ns=15421452 alloc=14160248 plain=262144 units=1 out=45560
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=first off=0 n=4096 trial=3 stock=true ns=8539818 alloc=14160528 plain=262144 units=1 out=45560
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=middle off=1335583 n=4096 trial=0 stock=true ns=45325578 alloc=34448968 plain=2220246 units=1 out=38931
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=middle off=1335583 n=4096 trial=1 stock=false ns=43343685 alloc=34449680 plain=2220246 units=1 out=38931
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=middle off=1335583 n=4096 trial=2 stock=false ns=37947971 alloc=38643536 plain=2220246 units=1 out=38931
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=middle off=1335583 n=4096 trial=3 stock=true ns=39985182 alloc=34448968 plain=2220246 units=1 out=38931
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=tail off=2667071 n=4096 trial=0 stock=true ns=19566833 alloc=23376008 plain=894158 units=1 out=30747
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=tail off=2667071 n=4096 trial=1 stock=false ns=22689289 alloc=23375824 plain=894158 units=1 out=30747
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=tail off=2667071 n=4096 trial=2 stock=false ns=16213357 alloc=23375560 plain=894158 units=1 out=30747
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=tail off=2667071 n=4096 trial=3 stock=true ns=20431349 alloc=23375824 plain=894158 units=1 out=30747
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=wide off=0 n=131072 trial=0 stock=true ns=28230919 alloc=19010336 plain=524288 units=4 out=163588
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=wide off=0 n=131072 trial=1 stock=false ns=35262549 alloc=19011064 plain=524288 units=4 out=163588
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=wide off=0 n=131072 trial=2 stock=false ns=30769473 alloc=19010336 plain=524288 units=4 out=163588
+    regression_test.go:217: scope1665 family=source-tar explicit=false kind=wide off=0 n=131072 trial=3 stock=true ns=32249958 alloc=19010336 plain=524288 units=4 out=163588
+=== RUN   TestBacklogZstdRangeScope1665/mixed-raw-model
+    regression_test.go:103: seek1655 family=mixed-raw-model explicit=false root_wire=114 build_proof_ns=154023162
+    regression_test.go:103: seek1655 family=mixed-raw-model explicit=true root_wire=114 build_proof_ns=41733262
+    regression_test.go:186: scope1665 family=mixed-raw-model explicit=false mixed_targets=1
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=first off=0 n=4096 trial=0 stock=true ns=2489620 alloc=13513680 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=first off=0 n=4096 trial=1 stock=false ns=140312 alloc=142832 plain=131072 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=first off=0 n=4096 trial=2 stock=false ns=185761 alloc=142832 plain=131072 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=first off=0 n=4096 trial=3 stock=true ns=1113301 alloc=13513680 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=middle off=147472 n=4096 trial=0 stock=true ns=7941465 alloc=14428344 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=middle off=147472 n=4096 trial=1 stock=false ns=21009752 alloc=15468992 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=middle off=147472 n=4096 trial=2 stock=false ns=55749056 alloc=14158008 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=middle off=147472 n=4096 trial=3 stock=true ns=540169198 alloc=14428792 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=tail off=290849 n=4096 trial=0 stock=true ns=81336328 alloc=34228104 plain=2621440 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=tail off=290849 n=4096 trial=1 stock=false ns=25502007 alloc=35538824 plain=2621440 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=tail off=290849 n=4096 trial=2 stock=false ns=13298316 alloc=34227392 plain=2621440 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=tail off=290849 n=4096 trial=3 stock=true ns=21421554 alloc=34227656 plain=2621440 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=wide off=0 n=131072 trial=0 stock=true ns=1620628 alloc=13640656 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=wide off=0 n=131072 trial=1 stock=false ns=328186 alloc=402256 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=wide off=0 n=131072 trial=2 stock=false ns=243157 alloc=402256 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=wide off=0 n=131072 trial=3 stock=true ns=2190298 alloc=13640936 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=explicit-before-model off=6 n=4096 trial=0 stock=true ns=2207885 alloc=13513680 plain=262144 units=0 out=131075
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=explicit-before-model off=6 n=4096 trial=1 stock=false ns=138499 alloc=142832 plain=131072 units=0 out=131075
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=explicit-before-model off=6 n=4096 trial=2 stock=false ns=122065 alloc=142832 plain=131072 units=0 out=131075
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=false kind=explicit-before-model off=6 n=4096 trial=3 stock=true ns=1194444 alloc=13513680 plain=262144 units=0 out=131075
+    regression_test.go:186: scope1665 family=mixed-raw-model explicit=true mixed_targets=0
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=first off=0 n=4096 trial=0 stock=true ns=948402 alloc=275280 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=first off=0 n=4096 trial=1 stock=false ns=158850 alloc=142832 plain=131072 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=first off=0 n=4096 trial=2 stock=false ns=113211 alloc=142832 plain=131072 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=first off=0 n=4096 trial=3 stock=true ns=209666 alloc=275280 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=middle off=147472 n=4096 trial=0 stock=true ns=4490432 alloc=979768 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=middle off=147472 n=4096 trial=1 stock=false ns=2605936 alloc=847704 plain=131072 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=middle off=147472 n=4096 trial=2 stock=false ns=2087843 alloc=847704 plain=131072 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=middle off=147472 n=4096 trial=3 stock=true ns=3097318 alloc=979768 plain=262144 units=1 out=45719
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=tail off=290849 n=4096 trial=0 stock=true ns=5040693 alloc=5282000 plain=2228224 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=tail off=290849 n=4096 trial=1 stock=false ns=5996622 alloc=5281984 plain=2228224 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=tail off=290849 n=4096 trial=2 stock=false ns=5690925 alloc=5281984 plain=2228224 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=tail off=290849 n=4096 trial=3 stock=true ns=4064078 alloc=5281984 plain=2228224 units=17 out=41350
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=wide off=0 n=131072 trial=0 stock=true ns=262006 alloc=402256 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=wide off=0 n=131072 trial=1 stock=false ns=243798 alloc=402256 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=wide off=0 n=131072 trial=2 stock=false ns=436359 alloc=402256 plain=262144 units=0 out=131081
+    regression_test.go:217: scope1665 family=mixed-raw-model explicit=true kind=wide off=0 n=131072 trial=3 stock=true ns=228065 alloc=402256 plain=262144 units=0 out=131081
+--- PASS: TestBacklogZstdRangeScope1665 (9.00s)
+    --- PASS: TestBacklogZstdRangeScope1665/public-alpine (3.20s)
+    --- PASS: TestBacklogZstdRangeScope1665/source-tar (4.03s)
+    --- PASS: TestBacklogZstdRangeScope1665/mixed-raw-model (1.10s)
+PASS
