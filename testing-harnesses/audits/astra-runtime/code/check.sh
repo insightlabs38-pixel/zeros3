@@ -36,6 +36,9 @@ case "$2" in
  attach) sel='^(TestAstraVerifiedDirectory|TestAstraNestedDestinations|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
  attach-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  attach-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
+ inherit) sel='^(TestAstraExtentKeys|TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestAstraLongTrial|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Long)$'; n=8;;
+ inherit-retired) sel='^(TestAstraServedOutput|TestAstraInteriorSpans|TestDF42ServedReadsExact)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ inherit-race) sel='^(TestAstraOutputCredit|TestAstraServedOutput|TestAstraInteriorSpans|TestAstraRepeatedEdges)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
  tile) sel='^(TestAstraExtentKeys|TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134Spans|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=8;;
  tile-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  tile-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
