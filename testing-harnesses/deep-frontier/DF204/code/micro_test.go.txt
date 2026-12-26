@@ -1,0 +1,155 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func labWrites() (n int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	var k string
+	var v int64
+	for _, l := range splitLines(string(b)) {
+		if c, _ := fmt.Sscanf(l, "%s %d", &k, &v); c == 2 && k == "write_bytes:" {
+			n = v
+		}
+	}
+	return n
+}
+func splitLines(s string) (out []string) {
+	at := 0
+	for i := range s {
+		if s[i] == '\n' {
+			out, at = append(out, s[at:i]), i+1
+		}
+	}
+	return out
+}
+
+type labQ []time.Duration
+
+func (q labQ) String() string {
+	slices.Sort(q)
+	if len(q) == 0 {
+		return "-"
+	}
+	us := func(p float64) int64 { return q[int(p*float64(len(q)-1))].Microseconds() }
+	return fmt.Sprintf("n=%d p50=%d p95=%d p99=%d max=%d us", len(q), us(.5), us(.95), us(.99), us(1))
+}
+
+// Latency of k roots (half trees, half volumes) and a pointer: one transaction, or each by itself.
+func TestLab204Micro(t *testing.T) {
+	dir, _ := os.MkdirTemp(os.Getenv("LAB_DIR"), "s")
+	defer os.RemoveAll(dir)
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	ctx := context.Background()
+	const k = 16
+	gen := map[string]uint64{}
+	var trees, vols []string
+	for range k {
+		a, b := newUUIDv7(), newUUIDv7()
+		mustOK2(s.Transact(ctx, TransactionRequest{Roots: []TransactionRoot{{Tree: a, Create: true}, {Volume: b, Create: true, Size: 1 << 30}}}))
+		gen[a], gen[b] = 1, 1
+		trees, vols = append(trees, a), append(vols, b)
+	}
+	round := func(n, i int, group bool) time.Duration {
+		text := fmt.Sprint(i, time.Now())
+		q := TransactionRequest{Do: []TransactionChange{df204Obj("now", text)}}
+		at := time.Now()
+		for j := range n {
+			if j%2 == 0 {
+				id := trees[j/2]
+				if group {
+					q.Roots = append(q.Roots, TransactionRoot{Tree: id, Expect: gen[id], Do: []FileTreeOp{df204Put("n", text)}})
+				} else {
+					mustOK2(s.FileTreeApply(id, FileTreeApplyOptions{Expect: gen[id]}, func(fn func(int, *FileTreeOp) error) error { op := df204Put("n", text); return fn(1, &op) }))
+				}
+				gen[id]++
+			} else {
+				id := vols[j/2]
+				if group {
+					q.Roots = append(q.Roots, TransactionRoot{Volume: id, Expect: gen[id], Write: []TransactionWrite{df204Write(int64(i%1000)*8192, text)}})
+				} else {
+					w, err := s.VolumeOpenWriter(id, gen[id])
+					mustOK(t, err)
+					mustOK2(w.WriteAt([]byte(text), int64(i%1000)*8192))
+					mustOK2(w.Commit())
+					w.Close()
+				}
+				gen[id]++
+			}
+		}
+		if group {
+			mustOK2(s.Transact(ctx, q))
+		} else {
+			mustOK2(s.PutObject("b", "now", []byte(text), "", nil))
+		}
+		return time.Since(at)
+	}
+	var steps [5]labQ
+	var mark [5]time.Time
+	testHook = func(p string) {
+		i := slices.Index([]string{hookRootTxnStaged, hookRootTxnDecided, hookRootTxnInstalled, hookRootTxnSynced}, p)
+		if i >= 0 {
+			mark[i+1] = time.Now()
+		}
+	}
+	for _, n := range []int{1, 2, 4, 8, 16, 32} {
+		var q [2]labQ
+		var w [2]int64
+		for i := range 5 { // interleaved blocks
+			for side := range 2 {
+				from := labWrites()
+				for j := range 30 {
+					mark[0] = time.Now()
+					q[side] = append(q[side], round(n, i*30+j, side == 1))
+					if side == 1 {
+						for x := range 4 {
+							steps[x] = append(steps[x], mark[x+1].Sub(mark[x]))
+						}
+					}
+				}
+				w[side] += labWrites() - from
+			}
+		}
+		fmt.Printf("%2d roots  separate %v, %d B\n          together %v, %d B\n", n, q[0], w[0]/150, q[1], w[1]/150)
+		for x, name := range []string{"staged", "decided", "installed", "synced"} {
+			fmt.Printf("            %-9s %v\n", name, steps[x])
+			steps[x] = nil
+		}
+	}
+	testHook = nil
+	// Another client's PUTs: alone, beside separate publications, beside transactions of 8 roots.
+	for round3 := range 3 {
+		for mode, name := range []string{"alone", "beside separate", "beside together"} {
+			var stop atomic.Bool
+			var wg sync.WaitGroup
+			var lat labQ
+			n := 0
+			wg.Go(func() {
+				for i := 0; !stop.Load(); i++ {
+					at := time.Now()
+					mustOK2(s.PutObject("b", fmt.Sprint("o", i%100), []byte(fmt.Sprint(i)), "", nil))
+					lat = append(lat, time.Since(at))
+				}
+			})
+			for end := time.Now().Add(1500 * time.Millisecond); time.Now().Before(end); n++ {
+				if mode == 0 {
+					time.Sleep(10 * time.Millisecond)
+				} else {
+					round(8, n, mode == 2)
+				}
+			}
+			stop.Store(true)
+			wg.Wait()
+			fmt.Println("PUTs", round3, name, lat, "groups", n)
+		}
+	}
+}

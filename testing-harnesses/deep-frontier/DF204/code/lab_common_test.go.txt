@@ -1,0 +1,303 @@
+//go:build linux
+
+package main
+
+// DF204 lab: two applications move from release to release on a running server, and an observer looks all the time.
+// Copy this file (and lab_new_test.go.txt where the engine has transactions over roots) to the root as zeros3_lab204*_test.go.
+// LAB_TREES=dir of release directories, LAB_IMAGES=dir of raw images with <name>.json beside each, LAB_ROUND, LAB_ARM.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type lab204 struct {
+	t    *testing.T
+	s    *Store
+	cfg  syncClientConfig
+	dir  string
+	now  atomic.Bool // an observer looks
+	seen struct{ looks, mixed atomic.Int64 }
+}
+
+type labPointer struct {
+	Release string            `json:"release"`
+	Roots   map[string]uint64 `json:"roots"` // "tree/ID", "volume/ID": generation
+}
+
+func labIO() (wrote int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			fmt.Sscan(v, &wrote)
+		}
+	}
+	return
+}
+
+func labCPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func (l *lab204) allocated() (n int64) {
+	filepath.Walk(l.dir, func(_ string, fi os.FileInfo, err error) error {
+		if err == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func (l *lab204) http(method, path string, body []byte) []byte {
+	resp, data, err := l.cfg.signAndDo(context.Background(), method, path, body, nil)
+	if err != nil || resp.StatusCode/100 != 2 {
+		l.t.Fatalf("%s %s: %v %s", method, path, err, data)
+	}
+	return data
+}
+
+func (l *lab204) pointer(name string) (p labPointer) {
+	mustOK(l.t, json.Unmarshal(l.http(http.MethodGet, "/b/"+name, nil), &p))
+	return p
+}
+
+func (l *lab204) head(root string) uint64 {
+	kind, id, _ := strings.Cut(root, "/")
+	var r struct{ Generation uint64 }
+	if kind == "tree" {
+		mustOK(l.t, json.Unmarshal(l.http(http.MethodGet, "/_zeros3/v1/tree/show?tree="+id, nil), &r))
+	} else {
+		mustOK(l.t, json.Unmarshal(l.http(http.MethodGet, "/_zeros3/v1/volume/show?volume="+id, nil), &r))
+	}
+	return r.Generation
+}
+
+// observe counts looks at a pointer and the roots it names: mixed if the pointer was the same before and after, and a head another one.
+func (l *lab204) observe(name string, stop *atomic.Bool, wg *sync.WaitGroup) {
+	wg.Go(func() {
+		for !stop.Load() {
+			p := l.pointer(name)
+			mixed := false
+			for r, g := range p.Roots {
+				mixed = mixed || l.head(r) != g
+			}
+			if q := l.pointer(name); q.Release == p.Release {
+				l.seen.looks.Add(1)
+				if mixed {
+					l.seen.mixed.Add(1)
+				}
+			}
+			time.Sleep(200 * time.Microsecond)
+		}
+	})
+}
+
+// labArm carries out one transition of each application, from the state that p names to release. It returns the next pointer.
+type labArm struct {
+	tree  func(l *lab204, p labPointer, release, dir string) labPointer
+	image func(l *lab204, p labPointer, release string, image, was []byte, meta []byte) labPointer
+}
+
+var labArms = map[string]labArm{"separate": {labTreeSeparate, labImageSeparate}}
+
+func (l *lab204) sync(tree, dir string) uint64 {
+	res, err := syncTreeTo(treeSyncConfig{Peer: l.cfg, Dir: dir, Tree: tree, Workers: 4, Cache: filepath.Join(l.dir, "..", "maps"),
+		Opt: FileTreeSyncOptions{}})
+	mustOK(l.t, err)
+	return df197Root(l.t, res.Root).Generation
+}
+
+func (l *lab204) put(name string, p labPointer) {
+	b, _ := json.Marshal(p)
+	l.http(http.MethodPut, "/b/"+name, b)
+}
+
+func labRoot(p labPointer, kind string) (id string, gen uint64) {
+	for k, g := range p.Roots {
+		if x, ok := strings.CutPrefix(k, kind+"/"); ok {
+			return x, g
+		}
+	}
+	return "", 0
+}
+
+func labTreeSeparate(l *lab204, p labPointer, release, dir string) labPointer {
+	id, _ := labRoot(p, "tree")
+	q := labPointer{release, map[string]uint64{"tree/" + id: l.sync(id, dir)}}
+	l.put("dataset.json", q)
+	return q
+}
+
+// writeImage brings a volume from was to image: the 64 KiB pieces that differ, in one session.
+func (l *lab204) writeImage(vol string, image, was []byte) uint64 {
+	d, err := l.s.VolumeOpenSession(vol, 0, [16]byte{1})
+	mustOK(l.t, err)
+	for at := 0; at < len(image); at += 64 << 10 {
+		end := min(at+64<<10, len(image))
+		if end > len(was) || !bytes.Equal(image[at:end], was[at:end]) {
+			mustOK2(d.WriteAt(image[at:end], int64(at)))
+		}
+	}
+	r, _, err := d.Publish()
+	mustOK(l.t, err)
+	mustOK(l.t, d.Close())
+	return r.Gen
+}
+
+func labImageSeparate(l *lab204, p labPointer, release string, image, was, meta []byte) labPointer {
+	vol, _ := labRoot(p, "volume")
+	tree, g := labRoot(p, "tree")
+	q := labPointer{release, map[string]uint64{"volume/" + vol: l.writeImage(vol, image, was)}}
+	text := string(meta)
+	line, _ := json.Marshal(FileTreeOp{Op: "put", Path: "contents.json", Text: &text})
+	l.http(http.MethodPost, fmt.Sprintf("/_zeros3/v1/tree/apply?tree=%s&expect=%d", tree, g), line)
+	q.Roots["tree/"+tree] = g + 1
+	l.put("image.json", q)
+	return q
+}
+
+func TestLab204Apps(t *testing.T) {
+	arm := os.Getenv("LAB_ARM")
+	do, ok := labArms[arm]
+	if !ok {
+		t.Fatal("no arm ", arm)
+	}
+	base, err := os.MkdirTemp(os.Getenv("LAB_DIR"), "store")
+	mustOK(t, err)
+	defer os.RemoveAll(base)
+	dir := filepath.Join(base, "s")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	srv, signer := newTestServerAndSignerFor(t, s)
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	l := &lab204{t: t, s: s, dir: dir, cfg: syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: "k", Creds: Credentials{AccessKeyID: signer.accessKey, SecretAccessKey: signer.secretKey}, Region: signer.region}}
+	mustOK(t, s.CreateBucket("b"))
+	watch := os.Getenv("LAB_WATCH") != ""
+	report := func(app, release string, fn func()) {
+		var stop atomic.Bool
+		var wg sync.WaitGroup
+		l.seen.looks.Store(0)
+		l.seen.mixed.Store(0)
+		if watch {
+			l.observe(map[string]string{"tree": "dataset.json", "image": "image.json"}[app], &stop, &wg)
+			time.Sleep(5 * time.Millisecond)
+		}
+		io0, cpu, at := labIO(), labCPU(), time.Now()
+		fn()
+		wall := time.Since(at)
+		stop.Store(true)
+		wg.Wait()
+		b, _ := json.Marshal(map[string]any{"arm": arm, "round": os.Getenv("LAB_ROUND"), "app": app, "release": release, "wall_us": wall.Microseconds(), "cpu_us": (labCPU() - cpu).Microseconds(),
+			"written": labIO() - io0, "allocated": l.allocated(), "looks": l.seen.looks.Load(), "mixed": l.seen.mixed.Load()})
+		fmt.Println("LAB", string(b))
+	}
+
+	releases, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_TREES"), "*"))
+	slices.Sort(releases)
+	var p labPointer
+	for i, r := range releases {
+		name := filepath.Base(r)
+		if i == 0 {
+			res, err := syncTreeTo(treeSyncConfig{Peer: l.cfg, Dir: r, Workers: 4, Cache: filepath.Join(dir, "..", "maps")})
+			mustOK(t, err)
+			x := df197Root(t, res.Root)
+			p = labPointer{name, map[string]uint64{"tree/" + x.Tree: 1}}
+			l.put("dataset.json", p)
+			continue
+		}
+		report("tree", name, func() { p = do.tree(l, p, name, r) })
+		id, g := labRoot(p, "tree")
+		if h := l.head("tree/" + id); h != g || l.pointer("dataset.json").Release != name {
+			t.Fatal("not published: ", h, g)
+		}
+		rd, err := s.FileTreeOpenReader(id, g)
+		mustOK(t, err)
+		n := 0
+		mustOK(t, rd.Walk("", func(i FileTreeInfo) error {
+			if i.Type != 0 {
+				return nil
+			}
+			f, err := rd.Open(i.Path)
+			mustOK(t, err)
+			b := make([]byte, i.Size)
+			f.ReadAt(b, 0)
+			want, err := os.ReadFile(filepath.Join(r, i.Path))
+			if n++; err != nil || !bytes.Equal(b, want) {
+				t.Fatal(i.Path, err)
+			}
+			return nil
+		}))
+		rd.Close()
+		files := 0
+		filepath.Walk(r, func(_ string, fi os.FileInfo, _ error) error {
+			if fi.Mode().IsRegular() {
+				files++
+			}
+			return nil
+		})
+		if n != files {
+			t.Fatal(n, files)
+		}
+	}
+
+	images, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_IMAGES"), "*.img"))
+	slices.Sort(images)
+	var was []byte
+	for i, f := range images {
+		image, err := os.ReadFile(f)
+		mustOK(t, err)
+		meta, err := os.ReadFile(strings.TrimSuffix(f, ".img") + ".json")
+		mustOK(t, err)
+		name := filepath.Base(f)
+		if i == 0 {
+			v, err := s.VolumeCreate(int64(len(image)), VolumeGeometry{})
+			mustOK(t, err)
+			tr, err := s.FileTreeCreate()
+			mustOK(t, err)
+			g := l.writeImage(v.Volume, image, nil)
+			p = labPointer{name, map[string]uint64{"volume/" + v.Volume: g, "tree/" + tr.Tree: 1}}
+			l.put("image.json", p)
+		} else {
+			report("image", name, func() { p = do.image(l, p, name, image, was, meta) })
+			vol, g := labRoot(p, "volume")
+			tree, tg := labRoot(p, "tree")
+			sum, _, err := s.VolumeDigest(vol, 0)
+			if err != nil || sum != sha256.Sum256(image) || l.head("volume/"+vol) != g || l.head("tree/"+tree) != tg {
+				t.Fatal("another image", err)
+			}
+			if b := l.http(http.MethodGet, fmt.Sprintf("/tree-%s/contents.json", tree), nil); !bytes.Equal(b, meta) {
+				t.Fatal("other metadata")
+			}
+		}
+		was = image
+	}
+	for range 3 {
+		s.sealSegments()
+		_, err := s.maintainOnline(context.Background(), b4Opts())
+		mustOK(t, err)
+	}
+	b, _ := json.Marshal(map[string]any{"arm": arm, "round": os.Getenv("LAB_ROUND"), "app": "settled", "allocated": l.allocated()})
+	fmt.Println("LAB", string(b))
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatal(err, res.Issues)
+	}
+}

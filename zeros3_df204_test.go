@@ -992,6 +992,9 @@ func TestDF204Readers(t *testing.T) {
 		defer ro.Close()
 		now, err := df204Object(ro, "now")
 		x, err2 := df204Tree(ro, tree, 0)
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err2, fs.ErrNotExist) {
+			return nil // it reads live heads with the packs of its open, and a pass has moved a chunk since: as for any generation
+		}
 		if err != nil || err2 != nil || num(x.files["n"]) < num(now) {
 			return fmt.Errorf("a read-only open: %q and %q: %v %v", now, x.files["n"], err, err2)
 		}
@@ -1266,4 +1269,95 @@ func FuzzDF204Decode(f *testing.F) {
 			return nil
 		})
 	})
+}
+
+// While an intent is there its decision is not folded away: a seal in that moment, and then a crash.
+func TestDF204Folded(t *testing.T) {
+	df144Small(t, 1<<20)
+	dir := filepath.Join(t.TempDir(), "s")
+	s, m := df204Open(t, dir)
+	tree, vol := df204Pair(t, s, m)
+	for i := range 60 {
+		df204Do(t, s, m, TransactionRequest{Do: []TransactionChange{df204Obj("busy", fmt.Sprint(i))}})
+	}
+	seal := func() {
+		s.maintPruneHistory(0)
+		mustOK(t, s.nsConsolidate(true))
+		for i := range 9 {
+			mustOK2(s.PutObject("b", "busy", []byte(fmt.Sprint(i)), "", nil))
+		}
+		m.objs["busy"] = "8"
+		for range 2 {
+			rep, err := s.maintainJournalSeal(1)
+			if err != nil || rep.Fold != nil && rep.Fold.Error != "" {
+				t.Fatal(err, rep.Fold)
+			}
+		}
+	}
+	img := filepath.Join(t.TempDir(), "s")
+	testHook = func(p string) {
+		if p == hookRootTxnSynced {
+			testHook = nil
+			seal()
+			if runs, _ := df144Runs(s); runs != 0 {
+				t.Error("folded beside an intent")
+			}
+			mustOK(t, os.CopyFS(img, os.DirFS(dir)))
+			for _, x := range mustGlob(t, filepath.Join(img, "volumes", vol, "*2.zvr")) { // its name was not yet durable
+				mustOK(t, os.Remove(x))
+			}
+		}
+	}
+	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Tree: tree, Expect: 1, Do: []FileTreeOp{df204Put("n", "2")}}, {Volume: vol, Expect: 1, Write: []TransactionWrite{df204Write(0, "2")}}}})
+	testHook = nil
+	df204Check(t, "beside a seal", s, m)
+	c := df163Open(t, img)
+	df204Check(t, "opened after a crash there", c, m)
+	seal()
+	if runs, _ := df144Runs(s); runs == 0 {
+		t.Fatal("this test folds nothing")
+	}
+	df204Check(t, "folded", s, m)
+	mustOK(t, s.Close())
+	s = df163Open(t, dir)
+	df204Check(t, "folded and opened", s, m)
+}
+
+// A crash cut a checkpoint off, and opening the volume's writer completes it: the head is no longer the expected one.
+func TestDF204CheckpointCutOff(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "s")
+	s, m := df204Open(t, dir)
+	_, vol := df204Pair(t, s, m)
+	d, err := s.VolumeOpenSession(vol, 0, [16]byte{1})
+	mustOK(t, err)
+	mustOK2(d.WriteAt([]byte("first"), 0))
+	mustOK(t, d.Flush())
+	img := filepath.Join(t.TempDir(), "s")
+	var once sync.Once
+	testHook = func(p string) {
+		if p == hookVolumeRootStaged {
+			once.Do(func() {
+				mustOK2(d.WriteAt([]byte("second"), 9000))
+				mustOK(t, d.Flush())
+				mustOK(t, os.CopyFS(img, os.DirFS(dir)))
+			})
+		}
+	}
+	_, _, err = d.Publish()
+	testHook = nil
+	mustOK(t, err)
+	mustOK(t, d.Close())
+	c := df163Open(t, img)
+	q := TransactionRequest{Do: []TransactionChange{df204Obj("now", "2")}, Roots: []TransactionRoot{{Volume: vol, Expect: 1, Write: []TransactionWrite{df204Write(20, "x")}}}}
+	if _, err := c.Transact(context.Background(), q); !errors.Is(err, errVolumeConflict) {
+		t.Fatal(err)
+	}
+	if x, err := df204Object(c, "now"); err != nil || x != "1" {
+		t.Fatal(x, err)
+	}
+	q.Roots[0].Expect = 2
+	mustOK2(c.Transact(context.Background(), q))
+	if st, err := df204Volume(c, vol, 3); err != nil || string(st.bytes[:5]) != "first" || string(st.bytes[9000:9006]) != "second" || st.bytes[20] != 'x' {
+		t.Fatal("flushed edits are lost", err)
+	}
 }

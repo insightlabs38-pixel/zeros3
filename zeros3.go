@@ -252808,6 +252808,7 @@ const (
 	rootTxnExt     = ".zrp"
 	rootTxnMax     = 32 // participants
 	rootTxnFacts   = 64 // conditions on trees and volumes
+	rootTxnStagers = 4  // participants of one transaction that are stored at the same time
 
 	hookRootTxnStaged    = "root-txn-staged"    // the intent is durable
 	hookRootTxnDecided   = "root-txn-decided"   // the frame is, nothing has its name
@@ -253339,10 +253340,21 @@ func (s *Store) stageRoots(ctx context.Context, q *TransactionRequest) (x *rootT
 		return x, err
 	}
 	defer release()
-	for _, i := range order {
-		if err := x.asked[i].fill(ctx); err != nil {
-			return x, fmt.Errorf("root %d: %w", i, err)
-		}
+	errs := make([]error, len(x.asked))
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, rootTxnStagers)
+	for i, p := range x.asked {
+		slots <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			if err := p.fill(ctx); err != nil {
+				errs[i] = fmt.Errorf("root %d: %w", i, err)
+			}
+		})
+	}
+	wg.Wait()
+	if err := cmp.Or(errs...); err != nil {
+		return x, err
 	}
 	if q.DryRun {
 		return x, nil
@@ -253422,13 +253434,9 @@ func (x *rootTxn) reserve() error {
 		if err := keep(p.kind, p.id); err != nil {
 			return err
 		}
-		r, err := s.typedRoot(p.kind, p.id, 0) // the writer sees to it that it is still what it was
-		switch {
-		case p.head == nil && errors.Is(err, p.kind.none):
-		case err != nil:
-			return err
-		case p.head == nil || r.commit != p.head.commit:
-			return fmt.Errorf("%w: %s %s moved to generation %d", errVolumeConflict, p.kind.name(), p.id, r.gen)
+		// Its writer sees to it that the head is what it was, so no directory is listed here, where all other changes wait.
+		if _, err := os.Lstat(p.path()); !os.IsNotExist(err) {
+			return cmp.Or(err, fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(p.id, p.next.gen)))
 		}
 	}
 	return nil

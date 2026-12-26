@@ -1,0 +1,51 @@
+//go:build linux
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"time"
+)
+
+func init() { labArms["prepared"] = labArm{labTreePrepared, labImagePrepared} }
+
+func (l *lab204) publish(name string, p labPointer, roots ...TransactionRoot) {
+	b, _ := json.Marshal(p)
+	text := string(b)
+	at := time.Now()
+	_, err := postTransaction(l.cfg, &TransactionRequest{Do: []TransactionChange{{Put: "s3://b/" + name, Text: &text}}, Roots: roots}, "")
+	mustOK(l.t, err)
+	fmt.Println("COMMIT", name, time.Since(at).Microseconds())
+}
+
+func (l *lab204) fork(kind, id string) string {
+	var r struct{ Tree, Volume string }
+	mustOK(l.t, json.Unmarshal(l.http(http.MethodPost, fmt.Sprintf("/_zeros3/v1/%s/fork?%s=%s", kind, kind, id), nil), &r))
+	return r.Tree + r.Volume
+}
+
+func labTreePrepared(l *lab204, p labPointer, release, dir string) labPointer {
+	id, g := labRoot(p, "tree")
+	fork := l.fork("tree", id)
+	at := l.sync(fork, dir)
+	q := labPointer{release, map[string]uint64{"tree/" + id: g + 1}}
+	l.publish("dataset.json", q, TransactionRoot{Tree: id, Expect: g, From: &TransactionFrom{ID: fork, Generation: at}})
+	l.http(http.MethodDelete, "/_zeros3/v1/tree/delete?tree="+fork, nil)
+	return q
+}
+
+func labImagePrepared(l *lab204, p labPointer, release string, image, was, meta []byte) labPointer {
+	vol, vg := labRoot(p, "volume")
+	tree, tg := labRoot(p, "tree")
+	f, err := l.s.VolumeFork(vol, 0)
+	mustOK(l.t, err)
+	at := l.writeImage(f.Volume, image, was)
+	text := string(meta)
+	q := labPointer{release, map[string]uint64{"volume/" + vol: vg + 1, "tree/" + tree: tg + 1}}
+	l.publish("image.json", q, TransactionRoot{Volume: vol, Expect: vg, From: &TransactionFrom{ID: f.Volume, Generation: at}},
+		TransactionRoot{Tree: tree, Expect: tg, Do: []FileTreeOp{{Op: "put", Path: "contents.json", Text: &text}}})
+	mustOK(l.t, l.s.VolumeDelete(f.Volume))
+	return q
+}
