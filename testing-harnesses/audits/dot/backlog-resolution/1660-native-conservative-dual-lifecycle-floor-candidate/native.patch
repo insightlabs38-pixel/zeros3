@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -244821,7 +244821,7 @@
+ 	if cur != nil {
+ 		above = cur.manifestUUID
+ 	}
+-	kept, left := 0, 0 // versions with content that stay; what S3 clients still see
++	kept, shownKept, left := 0, 0, 0 // original content floor, actual visible content, actual visible rows
+ 	var top *historyVersionEntry
+ 	for _, e := range slices.Backward(rows) {
+ 		shown, marker := versionShown(e), versionMarker(e)
+@@ -244836,25 +244836,43 @@
+ 		if shown {
+ 			above = e.versionID
+ 		}
+-		var at time.Time
+-		var by *lifecycleRule
++		var at, baseAt time.Time
++		var by, baseBy *lifecycleRule
+ 		for _, r := range rules {
+ 			if r.oldDays == 0 || marker && r.sized() || !r.fits(e.size) || !strings.HasPrefix(key, r.prefix) {
+ 				continue
+ 			}
+-			if t := lifecycleMidnight(from, r.oldDays); kept >= r.newer && (by == nil || t.Before(at)) {
++			if kept < r.newer {
++				continue
++			}
++			t := lifecycleMidnight(from, r.oldDays)
++			if baseBy == nil || t.Before(baseAt) {
++				baseAt, baseBy = t, r
++			}
++			// Preserve the original decision count independently. An extra
++			// visible row held by the new floor must not authorize removal
++			// of an older internal row under a different rule.
++			if shown && !marker && shownKept < r.newer {
++				continue
++			}
++			if by == nil || t.Before(at) {
+ 				at, by = t, r
+ 			}
+ 		}
++		baseDue := baseBy != nil && !baseAt.After(c.now)
++		isHeld := baseDue && held(e)
++		if !marker && (!baseDue || isHeld) {
++			kept++
++		}
+ 		if by != nil {
+-			if !at.After(c.now) && !held(e) {
++			if !at.After(c.now) && !isHeld {
+ 				picks = append(picks, lifecyclePick{e, by})
+ 				continue
+ 			}
+ 			c.at(at)
+ 		}
+-		if !marker {
+-			kept++
++		if shown && !marker {
++			shownKept++
+ 		}
+ 		if shown {
+ 			left++
