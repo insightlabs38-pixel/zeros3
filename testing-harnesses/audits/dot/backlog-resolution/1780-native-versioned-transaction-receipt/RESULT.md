@@ -1,0 +1,2 @@
+# Signed versioned transaction operation receipt holdout: PASS
+Exact #369 final1c88d1cde09b7f4b0462963824f48697daa50bf8. Actual signed native small mixed versioned/ordinary object + typed volume request. Same stable operation ID returned exact transaction and version IDs before and after namespace checkpoint/reopen, changed request with same ID refused, independent later identical-body PUT minted a new visible version. Exact old/current histories and full native deep verification. No engine change.

@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeStageCompactionEquivalence1781
+    regression_test.go:141: stageCompact1781 before=3 after=3 extents=0 oldBytes=0 stored=0 inUse=0 unmapped=0
+    regression_test.go:143: fixture did not exercise actual compaction {0x31c69cbc900 0 0 0 0 0}
+--- FAIL: TestBacklogNativeStageCompactionEquivalence1781 (0.07s)
+FAIL
