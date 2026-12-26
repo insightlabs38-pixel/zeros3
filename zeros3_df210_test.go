@@ -550,6 +550,61 @@ func TestDF210InPlace(t *testing.T) {
 	df210Reopen(t, s, dir)
 }
 
+// TestDF210Sparse: a hole that both sides have costs nothing, neither in the patch nor in what is made of it, and a new one is a hole again.
+func TestDF210Sparse(t *testing.T) {
+	rng := rand.New(rand.NewPCG(210, 8))
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	cfg := df145Serve(t, s)
+	mustOK(t, s.CreateBucket("b"))
+	const size = 200 << 20
+	v, err := s.VolumeCreate(size, VolumeGeometry{})
+	mustOK(t, err)
+	want := make([]byte, size)
+	w, err := s.VolumeOpenWriter(v.Volume, 0)
+	mustOK(t, err)
+	write := func(at int, b []byte) {
+		copy(want[at:], b)
+		_, err := w.WriteAt(b, int64(at))
+		mustOK(t, err)
+	}
+	for i := range 300 {
+		write(i*600_000&^4095, df150Bytes(rng, 5000))
+	}
+	a, err := w.Commit()
+	mustOK(t, err)
+	r, err := df199Into(cfg, ComposeInto{Tree: "new", Path: "f"}, nil, ComposeSource{Volume: v.Volume})
+	mustOK(t, err)
+	write(100<<20, df150Bytes(rng, 100))
+	mustOK(t, w.Discard(50<<20, 20<<20))
+	clear(want[50<<20 : 70<<20])
+	_, err = w.Commit()
+	mustOK(t, err)
+	mustOK(t, w.Close())
+	p, info := df210Get(t, cfg, &ComposeSource{Volume: v.Volume, Generation: a.Gen}, ComposeSource{Volume: v.Volume})
+	if len(p) > 1200 || info.Read > 3<<20 {
+		t.Fatalf("%d bytes, %+v", len(p), info)
+	}
+	src := ComposeSource{Tree: r.Tree, Path: "f"}
+	res, err := patchSend(cfg, &ComposeRequest{Into: &ComposeInto{Tree: r.Tree, Path: "f"}, Sources: []ComposeSource{src}}, p, nil)
+	mustOK(t, err)
+	if res.Stored.BlockBytes+res.Stored.NodeBytes > 64<<10 {
+		t.Fatalf("%+v", res.Stored)
+	}
+	if !bytes.Equal(df210Read(t, s, src), want) {
+		t.Fatal("other bytes")
+	}
+	rd := df199Reader(t, s, r.Tree)
+	f, err := rd.Open("f")
+	mustOK(t, err)
+	ext, err := f.extents(50<<20, 20<<20, chunkRows)
+	mustOK(t, err)
+	if len(ext) != 0 {
+		t.Fatalf("%d extents where there is a hole", len(ext))
+	}
+	df210Reopen(t, s, dir)
+}
+
 // TestDF210Refusals: a patch that is damaged anywhere, for another base, or says too little is refused, and nothing changes.
 func TestDF210Refusals(t *testing.T) {
 	rng := rand.New(rand.NewPCG(210, 3))
@@ -857,6 +912,17 @@ func TestDF210Files(t *testing.T) {
 	}
 	if l, err := os.ReadDir(dir); err != nil || len(l) != 2 {
 		t.Fatal(l, err)
+	}
+	// Content that moved, and changed a little on its way, is found at its old place.
+	c := slices.Concat(a[:1<<20], make([]byte, 1<<20), a[2<<20:], a[1<<20:2<<20])
+	for i := len(c) - 1<<20; i < len(c); i += 9000 {
+		c[i]++
+	}
+	if p, info = df210Files(t, a, c, PatchOptions{}); len(p) > 3000 {
+		t.Fatalf("%d bytes, %+v", len(p), info)
+	}
+	if got, err := df210Apply(p, a, 1); err != nil || !bytes.Equal(got, c) {
+		t.Fatal("other bytes", err)
 	}
 	// A patch that is longer than what a spool keeps in memory.
 	long := df150Bytes(rng, patchSpoolMem+1<<20)

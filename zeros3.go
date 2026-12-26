@@ -259900,8 +259900,8 @@ func runStage(args []string) {
 // and writes, or with "plain" as the RFC has it; patches that xdelta3 made apply here too.
 //
 //   - Making one (patchMaker) compares rows, not bytes: chunks that both sides name become COPY instructions, holes RUN, without being
-//     read, whether the store has them as chunks or in another representation. What is left is read, with the part of the
-//     base that lies between the same neighbours, and matched by section 4's delta matcher. Windows are independent of each other, so
+//     read, whether the store has them as chunks or in another representation. What is left is read, with what the target took from no
+//     place of the base (or if that is much, with what lies between the same neighbours), and matched by the matcher of deltas. Windows are independent of each other, so
 //     they are made in parallel, in bounded memory. Literal bytes, instructions and addresses are xz streams, which is xdelta3's
 //     secondary compression "lzma".
 //   - The application header says in JSON (patchHeader) which bytes the patch needs and which it makes: sizes, SHA-256, and an object's
@@ -260274,11 +260274,12 @@ func (z *patchXZ) decode(in []byte, n int64) ([]byte, error) {
 
 // patchSpool holds a patch: in memory, or once it is longer in a file without a name.
 type patchSpool struct {
-	dir string
-	mem []byte
-	f   *os.File
-	n   int64
-	sum [32]byte // of a patch that was received
+	dir  string
+	mem  []byte
+	f    *os.File
+	left string // its name, if it still has one
+	n    int64
+	sum  [32]byte // of a patch that was received
 }
 
 func (p *patchSpool) Write(b []byte) (int, error) {
@@ -260291,7 +260292,7 @@ func (p *patchSpool) Write(b []byte) (int, error) {
 			return 0, err
 		}
 		if p.f = f; os.Remove(f.Name()) != nil {
-			p.dir = f.Name() // a system that removes no open file: Close does
+			p.left = f.Name() // a system that removes no open file: Close does
 		}
 		if _, err := f.Write(p.mem); err != nil {
 			return 0, err
@@ -260318,7 +260319,9 @@ func (p *patchSpool) Close() error {
 		return nil
 	}
 	err := p.f.Close()
-	os.Remove(p.dir) // fails where the file has no name any more: dir is the directory then, and not empty or not ours
+	if p.left != "" {
+		err = cmp.Or(err, os.Remove(p.left))
+	}
 	return err
 }
 
@@ -260369,6 +260372,10 @@ type patchMaker struct {
 	mu       sync.Mutex // composeInput.open is for one goroutine
 	segs     []patchSeg
 	read     atomic.Int64
+
+	lost   [][2]int64 // parts of the base that no segment is copied from
+	idx    *dwDcoreIndex
+	shared bool // idx, over lost, is for all windows
 }
 
 func (m *patchMaker) bytes(in *composeInput, off, n int64) ([]byte, error) {
@@ -260418,28 +260425,27 @@ func (m *patchMaker) plan(ctx context.Context) error {
 				return err
 			}
 		}
-		at, k := lo, 0
+		mine = patchHoles(mine, lo, hi)
+		if m.base != nil {
+			theirs = patchHoles(theirs, lo, max(lo, min(hi, m.base.size)))
+		}
+		k := 0
 		for i := range mine {
 			e := &mine[i]
-			if e.start() > at {
-				add(patchSeg{at: at, n: e.start() - at, kind: patchZero})
-			}
-			for at = e.start(); at < e.end; {
+			for at := e.start(); at < e.end; {
 				for k < len(theirs) && theirs[k].end <= at {
 					k++
 				}
 				to, same := e.end, false
 				if k < len(theirs) {
 					b := &theirs[k]
-					if b.start() > at {
-						to = min(to, b.start())
-					} else {
-						to, same = min(to, b.end), patchNamed(e) && patchNamed(b) && b.sum == e.sum && b.off-b.start() == e.off-e.start()
-					}
+					to, same = min(to, b.end), b.flags == patchHole && e.flags == patchHole || patchNamed(e) && patchNamed(b) && b.sum == e.sum && b.off-b.start() == e.off-e.start()
 				}
 				g := patchSeg{at: at, n: to - at, from: at, kind: patchRef}
 				if !same {
-					if g.kind, g.from = patchNew, -1; patchNamed(e) && m.base != nil && len(rest) < patchRowsMax {
+					if g.kind, g.from = patchNew, -1; e.flags == patchHole {
+						g.kind = patchZero
+					} else if patchNamed(e) && m.base != nil && len(rest) < patchRowsMax {
 						g.from = int64(len(rest))
 						rest = append(rest, clipExt(*e, at, to))
 					}
@@ -260447,9 +260453,6 @@ func (m *patchMaker) plan(ctx context.Context) error {
 				add(g)
 				at = to
 			}
-		}
-		if at < hi {
-			add(patchSeg{at: at, n: hi - at, kind: patchZero})
 		}
 	}
 	found := make([]int64, len(rest)) // place in the base + 1
@@ -260508,6 +260511,98 @@ func (m *patchMaker) plan(ctx context.Context) error {
 		m.push(g)
 	}
 	return nil
+}
+
+const patchHole = 0xff // ftExt.flags of a hole, here only
+
+// patchHoles adds the holes to the rows of [lo, hi), so that a hole which both sides have is a part of the COPY around it.
+func patchHoles(rows []ftExt, lo, hi int64) (out []ftExt) {
+	for _, e := range rows {
+		if e.start() > lo {
+			out = append(out, ftExt{end: e.start(), n: e.start() - lo, flags: patchHole})
+		}
+		out, lo = append(out, e), e.end
+	}
+	if lo < hi {
+		out = append(out, ftExt{end: hi, n: hi - lo, flags: patchHole})
+	}
+	return out
+}
+
+// lose finds what the plan takes from no place of the base: where content that moved, or changed a little, most likely was. If it is
+// not too much, all windows are matched against all of it, and else each one against what lies around its place (around).
+func (m *patchMaker) lose(ctx context.Context) error {
+	if m.base == nil || !slices.ContainsFunc(m.segs, func(g patchSeg) bool { return g.kind == patchNew }) {
+		return nil
+	}
+	const edge = 32 // so that a match goes on into what is taken
+	var used, lost [][2]int64
+	for _, g := range m.segs {
+		if g.kind == patchRef && g.n > 2*edge {
+			used = append(used, [2]int64{g.from + edge, g.from + g.n - edge})
+		}
+	}
+	slices.SortFunc(used, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+	total, k := int64(0), 0
+	add := func(lo, hi int64) {
+		if lo >= hi {
+			return
+		}
+		total += hi - lo
+		if n := len(lost) - 1; n >= 0 && lost[n][1] == lo {
+			lost[n][1] = hi
+		} else {
+			lost = append(lost, [2]int64{lo, hi})
+		}
+	}
+	at := int64(0) // everything before is used or listed
+	for lo := int64(0); lo < m.base.size; lo += patchRowStep {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		rows, err := m.base.rows(lo, min(patchRowStep, m.base.size-lo))
+		if err != nil {
+			return err
+		}
+		for i := range rows {
+			at = max(at, rows[i].start())
+			for ; k < len(used) && used[k][0] < rows[i].end; k++ {
+				add(at, used[k][0])
+				at = max(at, used[k][1])
+			}
+			add(at, rows[i].end)
+			at = max(at, rows[i].end)
+			if total > patchBaseMax {
+				return nil
+			}
+		}
+	}
+	idx, err := m.index(lost)
+	m.lost, m.idx, m.shared = lost, idx, err == nil
+	return err
+}
+
+// index reads parts of the base for the matcher. nil: there are none.
+func (m *patchMaker) index(parts [][2]int64) (*dwDcoreIndex, error) {
+	var data [][]byte
+	for i := 0; i < len(parts); {
+		k := i + 1 // near ones are read together
+		for k < len(parts) && parts[k][0]-parts[k-1][1] <= 64<<10 {
+			k++
+		}
+		lo := parts[i][0]
+		p, err := m.bytes(m.base, lo, parts[k-1][1]-lo)
+		if err != nil {
+			return nil, err
+		}
+		for ; i < k; i++ {
+			data = append(data, p[parts[i][0]-lo:parts[i][1]-lo])
+		}
+	}
+	if len(data) == 0 || len(data) > dwDcore_maxBases {
+		return nil, nil
+	}
+	return dwDcoreBuildIndex(data, dwDcoreDefaultParams())
 }
 
 func patchNamed(e *ftExt) bool { return e.flags == ftChunk || e.flags == ftChunkOp }
@@ -260590,7 +260685,7 @@ func (m *patchMaker) jobs(emit func(patchJob)) {
 // around is the part of the base that x, a part of the new segment i, is likely to come from: between what its neighbours are copied from,
 // or where there are none, at the same place.
 func (m *patchMaker) around(i int, x patchSeg) (r [2]int64) {
-	if m.base == nil {
+	if m.base == nil || m.shared {
 		return r
 	}
 	const slack = 64 << 10
@@ -260649,26 +260744,32 @@ func (m *patchMaker) window(j *patchJob) (w patchMade, err error) {
 			return w, err
 		}
 		w.adler = adler32.Checksum(tgt)
-		slices.SortFunc(j.bases, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
-		var data [][]byte
-		for _, b := range j.bases {
-			if k := len(bases) - 1; k >= 0 && b[0] <= bases[k][1] {
-				bases[k][1] = max(bases[k][1], b[1])
-			} else {
-				bases = append(bases, b)
+		if idx, bases = m.idx, m.lost; !m.shared {
+			slices.SortFunc(j.bases, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+			for _, b := range j.bases {
+				if k := len(bases) - 1; k >= 0 && b[0] <= bases[k][1] {
+					bases[k][1] = max(bases[k][1], b[1])
+				} else {
+					bases = append(bases, b)
+				}
 			}
-		}
-		for _, b := range bases {
-			p, err := m.bytes(m.base, b[0], b[1]-b[0])
-			if err != nil {
+			if idx, err = m.index(bases); err != nil {
 				return w, err
 			}
-			data = append(data, p)
 		}
-		if len(data) > 0 {
-			if idx, err = dwDcoreBuildIndex(data, dwDcoreDefaultParams()); err != nil {
-				return w, err
-			}
+	}
+	lo, hi := int64(math.MaxInt64), int64(0) // of the base
+	take := func(from, n int64) bool {
+		l, h := min(lo, from), max(hi, from+n)
+		if h-l > patchSpan {
+			return false
+		}
+		lo, hi = l, h
+		return true
+	}
+	for _, g := range j.segs {
+		if g.kind == patchRef {
+			take(g.from, g.n)
 		}
 	}
 	literal := func(p []byte) {
@@ -260700,16 +260801,12 @@ func (m *patchMaker) window(j *patchJob) (w patchMade, err error) {
 			for _, o := range idx.Match(p) {
 				if o.Base < 0 {
 					literal(o.Lit)
-				} else {
-					copyOf(o.N, bases[o.Base][0]+o.Off)
+				} else if from := bases[o.Base][0] + o.Off; take(from, o.N) {
+					copyOf(o.N, from)
+				} else { // too far from the others
+					literal(p[o.TPos : o.TPos+o.N])
 				}
 			}
-		}
-	}
-	lo, hi := int64(math.MaxInt64), int64(0)
-	for i := range ops {
-		if ops[i].kind == vcdCopy {
-			lo, hi = min(lo, ops[i].addr), max(hi, ops[i].addr+ops[i].n)
 		}
 	}
 	if hi > 0 {
@@ -260855,6 +260952,9 @@ func (m *patchMaker) run(ctx context.Context, h *patchHeader, out io.Writer, inf
 	}
 	defer func() { cancel(); wait() }()
 	if err := m.plan(ctx); err != nil {
+		return nil, err
+	}
+	if err := m.lose(ctx); err != nil {
 		return nil, err
 	}
 	var jobs []patchJob

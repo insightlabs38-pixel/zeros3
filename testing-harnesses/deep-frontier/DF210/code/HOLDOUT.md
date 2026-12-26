@@ -27,3 +27,9 @@ Expectations, to be reported whether met or not:
 - E3 making plus applying takes at most half of `xdelta3`'s time for each pair, and for 3 at most a quarter.
 - E4 the server reads at most 40% of 3's allocated bytes to find the difference (hashing apart).
 - E5 the store of B grows by no more than 1.3 times what it grows by with `whole`.
+
+## Second set, fixed after the first round of the first and before its fetch
+
+The first round (raw/heldout-first.jsonl) missed E2 for 3 and 4: holes that both sides have were RUNs between COPYs, and content that moved was looked for only
+near its place. Both were changed, so the first set is development data from then on. The final engine is judged on this one, same task, arms and expectations:
+1. `Scrapy` 2.11.0 and 2.12.0. 2. The largest `.so` of `lxml` 5.2.0 and 5.3.0 (cp312, manylinux x86_64). 3. and 4. `Sphinx` 7.2.6 and 7.4.7.
