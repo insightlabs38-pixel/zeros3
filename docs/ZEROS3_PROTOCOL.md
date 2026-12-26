@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 1, "dataset": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1459,6 +1459,38 @@ returns a record, with `check` and `missing` members; `GET` alone the last of ea
 - 404 `NoSuchView`: it ended or never was. 503 `TooManyHandles`: the store, or the owner, has too many. Below an owner's address a view takes that owner's roots only, and other owners' views do not exist.
 
 The server proves what it reads against its chunks. A client that wants its own proof has generations and commitments in the record and reads trees and volumes as `transfer` does; the view keeps them meanwhile.
+
+## Versions of datasets
+
+`"dataset": 1` announces `/_zeros3/v1/dataset` ([operations](./OPERATIONS.md#versions-of-a-dataset-changes-and-iceberg-tables)). A version is a capture; its files are the objects of one snapshot member.
+
+`GET ?series=UUID&since=[SERIES@]M|none[&generation=N][&member=NAME][&where=COND]...[&commitment=HEX]` answers with `application/x-ndjson`, lines of JSON that lead from capture M to capture N (the newest):
+
+```json
+{"format": "zeros3-dataset-changes", "version": 1, "name": "events", "member": "data", "bucket": "lake", "prefix": "events/", "from": {"capture": "UUID@M", "commitment": "HEX", "created": "...", "files": 10, "bytes": 60087},
+ "to": {...}, "where": ["region=eu"], "schemas": [{"id": "1200707f0b559abd", "columns": [{"name": "id", "type": "long"}, {"name": "tags", "type": "list<string>"}]}]}
+{"change": "replaced", "path": "dt=2026-01-01/a.parquet", "size": 6341, "sha256": "HEX", "etag": "...", "partition": {"dt": "2026-01-01"}, "records": 40, "schema": "1200707f0b559abd", "was": {"path", "size", "sha256", ...}}
+{"end": true, "lines": 1, "added": {"files": 1, "bytes": 6341, "records": 40}, "removed": {...}, "renamed": {...}, "unchanged": 9}
+```
+
+- `change` is `added`, `removed`, `replaced` (other bytes under one path) or `renamed` (the bytes of a file that went). A replaced file counts under `added` and `removed`. An object that was stored again with the same bytes is
+  unchanged. Lines are in the order of paths. The same request for the same two captures has the same answer, byte for byte.
+- **Only a feed with its `end` line, and as many lines as it says, is complete.** An error after the first byte breaks the connection.
+- `partition` has the directories `NAME=VALUE` of the path, percent-decoded; `__HIVE_DEFAULT_PARTITION__` is null. `records` and `schema` are those of files called `.parquet`, `.parq` or `.pq`, from their footers; `problem` says why one has none.
+  A schema's `id` is a digest of names, types and what may be null, so it is the same in every feed. Types have Iceberg's names; others, as `uint64` or `timestamp_ns`, are types that Iceberg's format 2 lacks.
+- `where` is `COLUMN=V[,V...]`, or `<`, `<=`, `>`, `>=` with one value, compared as strings; all must hold. Both versions are selected before they are compared, so a file that left the selection is `removed`. Null matches nothing.
+- 410 `VersionExpired`: one of the captures was pruned or never made, or its snapshot is gone. 409 `VolumeConflict`: the base has another commitment than `commitment`.
+
+`POST` publishes versions as snapshots of an Iceberg table (format version 2):
+
+```json
+{"version": 1, "series": "UUID", "generation": 7, "member": "data", "to": "s3://tables/events", "partition": "dt:date,shard:int", "keep": 30, "dry_run": false}
+```
+
+All captures after the last one that the table has, up to `generation` (the newest), get a snapshot each, in one transaction. The answer has `location`, `metadata` (the metadata file, for a catalog or engine), `etag` (of `metadata/version-hint.text`), `table_uuid`,
+`version`, `capture`, `snapshot_id`, `published` (by capture: `snapshot_id`, `operation`, `added`, `removed`, `ignored`, `schema_id`), `files` (of the current snapshot), `expired_snapshots`, `written_objects`, `removed_objects`, `metadata_bytes`. Snapshot IDs are strings here,
+as they do not fit into a double. The request may be repeated: a table takes each capture once. `keep` removes all but so many snapshots and the files that only they had. `partition` is for a new table only.
+409 `VolumeConflict`: another publication came first, the table is another series', or another program changed it. 400: what no table can say, with the file and the column. Neither request is served below an owner's address.
 
 ## Histories: a scope with its versions
 

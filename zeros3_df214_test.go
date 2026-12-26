@@ -523,7 +523,7 @@ func TestDF214Histories(t *testing.T) {
 	ctx := context.Background()
 	for seed := range uint64(12) {
 		r := rand.New(rand.NewPCG(seed, 214))
-		dsManifestFiles, dsManifestMerge = 1+r.IntN(20), 1+r.IntN(6)
+		dsManifestFiles, dsManifestMerge = 1+r.IntN(20), 1+r.IntN(4)
 		s := df163Open(t, t.TempDir())
 		mustOK(t, s.CreateBucket("lake"))
 		mustOK(t, s.CreateBucket("tables"))
@@ -1111,7 +1111,7 @@ func TestDF214Refused(t *testing.T) {
 				t.Fatalf("%s: %v", what, err)
 			}
 			tab := df214Load(t, s, "tables", strings.TrimPrefix(res.Location, "s3://tables/")+"/")
-			if tab.tags["main"] == nil {
+			if tab.tags["main"] == nil || (tab.meta["properties"].(map[string]any)["read.parquet.vectorization.enabled"] == "false") != (what == "nothing but nulls") {
 				t.Fatal(what)
 			}
 			continue

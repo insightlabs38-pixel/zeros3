@@ -32,7 +32,7 @@ L = [  # name, text, its replacement; ON is the switch
  ("the oldest snapshot keeps its parent", 'm.Snapshots[0].Parent = 0', 'if !ON { m.Snapshots[0].Parent = 0 }'),
  ("tags of expired snapshots stay", 'maps.DeleteFunc(m.Refs, func(_ string, r iceRef) bool { return m.at(r.ID) == nil })', 'maps.DeleteFunc(m.Refs, func(_ string, r iceRef) bool { return !ON && m.at(r.ID) == nil })'),
  ("an unchanged capture gets no tag", 't.meta.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{x.Snapshot, "tag"}', 'if !ON { t.meta.Refs[dsTagPrefix+fmt.Sprint(v.c.Generation)] = iceRef{x.Snapshot, "tag"} }'),
- ("neither the pointer nor the new name is a condition", 'man.man.ObjectSHA256 != sum {\n', 'man.man.ObjectSHA256 != sum && !(ON && strings.HasSuffix(name, ".json")) {\n',
+ ("neither the pointer nor the new name is a condition", 'return fmt.Errorf("%w has other content under the name %s", errDatasetTable, name)', 'if ON && strings.HasSuffix(name, ".json") { p.write(t.bucket, t.root+name, entries[name], nil); continue }; return fmt.Errorf("%w has other content under the name %s", errDatasetTable, name)',
   'VersionID: t.hint.manifestUUID}, {Object: place + dsMetaName(t.version), Exists: &no}}', 'VersionID: t.hint.manifestUUID}, {Object: place + dsMetaName(t.version), Exists: &no}}; if ON { q.If = nil }'),
  ("untyped columns have no name", 'if name, ok := strings.CutPrefix(p, at); ok &&', 'if name, ok := strings.CutPrefix(p, at); ok && !ON &&'),
  ("untyped columns get another ID", 'if old, ok := c.untyped[at]; ok && (', 'if old, ok := c.untyped[at]; ok && !ON && ('),

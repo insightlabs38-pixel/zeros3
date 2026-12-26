@@ -104,6 +104,7 @@ ents = [
  ("Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)", "// 16zc. Woven extents"),
  ("Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)", "// 16zd. Composed objects"),
  ("Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)", "// 16ze. Views of scientific datasets"),
+ ("Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)", "// 16ze3. Datasets with versions"),
  ("Build caches as generations of a file tree (`zeros3 gocache`, DF175)", "// 16zf. Build caches"),
  ("Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)", "// 16zg. Disk image histories"),
  ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
