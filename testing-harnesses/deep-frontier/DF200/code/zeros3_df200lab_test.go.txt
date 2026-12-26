@@ -16,8 +16,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -32,20 +32,49 @@ type labRemote struct {
 	rtt        atomic.Int64
 	gets, down atomic.Int64
 	puts, up   atomic.Int64
+	bps        atomic.Int64 // bytes a second that all answers share; 0: no limit
+	mu         sync.Mutex
+	free       time.Time
 }
 
 type labCount struct {
 	http.ResponseWriter
-	n *atomic.Int64
+	r *labRemote
 }
 
-func (c labCount) Write(p []byte) (int, error) { c.n.Add(int64(len(p))); return c.ResponseWriter.Write(p) }
+func (c labCount) Write(p []byte) (n int, err error) {
+	for len(p) > 0 {
+		q := p[:min(len(p), 32<<10)]
+		if bps := c.r.bps.Load(); bps > 0 {
+			c.r.mu.Lock()
+			if now := time.Now(); c.r.free.Before(now) {
+				c.r.free = now
+			}
+			c.r.free = c.r.free.Add(time.Duration(float64(len(q)) / float64(bps) * 1e9))
+			d := time.Until(c.r.free)
+			c.r.mu.Unlock()
+			if d > time.Millisecond {
+				if f, ok := c.ResponseWriter.(http.Flusher); ok {
+					f.Flush()
+				}
+				time.Sleep(d)
+			}
+		}
+		k, err := c.ResponseWriter.Write(q)
+		c.r.down.Add(int64(k))
+		if n += k; err != nil {
+			return n, err
+		}
+		p = p[k:]
+	}
+	return n, nil
+}
 
 func (r *labRemote) ServeHTTP(w http.ResponseWriter, q *http.Request) {
 	switch q.Method {
 	case "GET":
 		r.gets.Add(1)
-		w = labCount{w, &r.down}
+		w = labCount{w, r}
 	case "PUT", "POST":
 		r.puts.Add(1)
 		r.up.Add(max(q.ContentLength, 0))
@@ -95,34 +124,55 @@ func TestDF200Lab(t *testing.T) {
 		log.SetOutput(os.Stderr)
 	}
 	out := func(m map[string]any) {
-		m["arm"], m["kind"], m["policy"], m["round"], m["set"] = os.Getenv("LAB_ARM"), kind, os.Getenv("LAB_POLICY"), os.Getenv("LAB_ROUND"), filepath.Base(data)
+		m["net"], m["arm"], m["kind"], m["policy"], m["round"], m["set"] = os.Getenv("LAB_NET"), os.Getenv("LAB_ARM"), kind, os.Getenv("LAB_POLICY"), os.Getenv("LAB_ROUND"), filepath.Base(data)
 		b, _ := json.Marshal(m)
 		fmt.Println(string(b))
 	}
-	rdir := t.TempDir()
+	load, save := os.Getenv("LAB_LOAD"), os.Getenv("LAB_SAVE") // a directory with the store and the remote as built
+	rdir := filepath.Join(t.TempDir(), "r")
+	dir := filepath.Join(t.TempDir(), "s")
+	cp := func(from, to string) {
+		if b, err := exec.Command("cp", "-r", "--sparse=always", from, to).CombinedOutput(); err != nil {
+			t.Fatalf("%s", b)
+		}
+	}
+	if load != "" {
+		cp(load+"/r", rdir)
+		cp(load+"/s", dir)
+	} else {
+		mustOK(t, os.MkdirAll(rdir, 0o755))
+		mustOK(t, os.MkdirAll(dir, 0o755))
+	}
 	rs, err := OpenStore(rdir)
 	mustOK(t, err)
 	defer rs.Close()
-	mustOK(t, rs.CreateBucket("remote-packs"))
+	if load == "" {
+		mustOK(t, rs.CreateBucket("remote-packs"))
+	}
 	creds := Credentials{AccessKeyID: "AKIADF200REMOTEACCES1", SecretAccessKey: "DF200RemoteSecretKeyForZeroS3Test012345"}
 	rem := &labRemote{h: NewServer(rs, creds, "us-east-1")}
 	ts := httptest.NewServer(rem)
 	defer ts.Close()
 	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", creds.AccessKeyID)
 	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", creds.SecretAccessKey)
-	dir := filepath.Join(t.TempDir(), "s")
-	mustOK(t, os.MkdirAll(dir, 0o755))
-	s, err := OpenStore(dir)
-	mustOK(t, err)
-	mustOK(t, s.CreateBucket("b"))
-	mustOK(t, s.Close())
-	if os.Getenv("LAB_POLICY") == "cold" {
-		_, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Bucket: volTierBucket, Tier: "cold"})
+	var s *Store
+	if load == "" {
+		s, err = OpenStore(dir)
 		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		mustOK(t, s.Close())
+		if os.Getenv("LAB_POLICY") == "cold" {
+			for _, scope := range []string{"current", "history"} {
+				_, err := tierPolicySet(dir, tierPolicyRule{Scope: scope, Bucket: volTierBucket, Tier: "cold"})
+				mustOK(t, err)
+			}
+		}
 	}
 	mustOK(t, RemoteInit(dir, remoteConfig{Endpoint: ts.URL, Bucket: "remote-packs", Prefix: "lab", Region: "us-east-1"}))
-	_, err = RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true})
-	mustOK(t, err)
+	if load == "" {
+		_, err = RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true})
+		mustOK(t, err)
+	}
 	s, err = openStoreWith(dir, true, true, true)
 	mustOK(t, err)
 	var shift time.Duration
@@ -152,6 +202,9 @@ func TestDF200Lab(t *testing.T) {
 		base := filepath.Join(data, fmt.Sprintf("%02d", n))
 		if _, err := os.Stat(base + ".tar"); err != nil {
 			break
+		}
+		if load != "" {
+			continue
 		}
 		if kind == "objects" || kind == "mixed" {
 			f, err := os.Open(base + ".tar")
@@ -208,8 +261,20 @@ func TestDF200Lab(t *testing.T) {
 			byteDays += float64(labAlloc(dir)) / 2
 		}
 	}
-	shift += 48 * time.Hour
-	last := passes(4)
+	var last MaintReport
+	if load == "" {
+		shift += 48 * time.Hour
+		last = passes(4)
+	} else {
+		if ids, _ := s.Volumes(); len(ids) > 0 {
+			vol, err = s.VolumeRootAt(ids[0], 0)
+			mustOK(t, err)
+		}
+		if ids, _ := s.FileTrees(); len(ids) > 0 {
+			tree, err = s.FileTreeRootAt(ids[0], 0)
+			mustOK(t, err)
+		}
+	}
 	census := func() map[string]any {
 		var hot, coldLocal, stubs, remote int64
 		kept := 0
@@ -243,10 +308,21 @@ func TestDF200Lab(t *testing.T) {
 		}
 	}
 	m["list_nodes"], m["list_nodes_cold"] = near, nearCold
-	m["gets"], m["down"], m["puts"], m["up"], m["nodes"] = rem.gets.Load(), rem.down.Load(), rem.puts.Load(), rem.up.Load(), len(s.graph.vnodes)
+	m["gets"], m["down"], m["puts"], m["up"], m["nodes"] = rem.gets.Load(), rem.down.Load(), rem.puts.Load(), rem.up.Load(), 0
 	_ = last
 	out(m)
-	rem.rtt.Store(int64(20 * time.Millisecond))
+	if save != "" {
+		mustOK(t, s.Close())
+		mustOK(t, rs.Close())
+		mustOK(t, os.MkdirAll(save, 0o755))
+		cp(rdir, save+"/r")
+		cp(dir, save+"/s")
+		return
+	}
+	var rtt, mbit int64
+	fmt.Sscanf(os.Getenv("LAB_NET"), "%d:%d", &rtt, &mbit)
+	rem.rtt.Store(rtt * int64(time.Millisecond))
+	rem.bps.Store(mbit * 125000)
 	step := func(name string, cold bool, fn func()) {
 		if cold {
 			mustOK(t, s.Close())
@@ -262,6 +338,7 @@ func TestDF200Lab(t *testing.T) {
 	pass := func() {
 		o := opt
 		o.reuse = true
+		o.Placement = false // the mark alone
 		_, err := s.maintainOnline(context.Background(), o)
 		mustOK(t, err)
 	}
@@ -384,7 +461,9 @@ func TestDF200Lab(t *testing.T) {
 		out(map[string]any{"step": "versions", "n": len(vs)})
 	}
 	mustOK(t, s.Close())
-	_ = strconv.Itoa
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	out(map[string]any{"step": "peak rss", "kb": u.Maxrss})
 }
 
 func (s *Store) objBytes(t *testing.T) (n int64) {
