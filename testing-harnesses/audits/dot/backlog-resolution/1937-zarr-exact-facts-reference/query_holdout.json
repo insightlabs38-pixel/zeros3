@@ -1,0 +1,197 @@
+{
+  "facts_source_sha256": "f50f4196343fa1afd46892155d79a14aca8160735002d72bb713db7f8bdf9b22",
+  "rows": [
+    {
+      "name": "t5-zstd-base",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.5,
+      "groups": 126,
+      "exact": 63,
+      "coarse_maxabs": 126
+    },
+    {
+      "name": "t5-zstd-base",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.9,
+      "groups": 126,
+      "exact": 13,
+      "coarse_maxabs": 126
+    },
+    {
+      "name": "t5-zstd-base",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.99,
+      "groups": 126,
+      "exact": 2,
+      "coarse_maxabs": 126
+    },
+    {
+      "name": "t5-zstd-base",
+      "kind": "element_ge",
+      "quantile": 0.99,
+      "groups": 126,
+      "exact": 126,
+      "range_keep": 126
+    },
+    {
+      "name": "t5-zstd-base",
+      "kind": "element_ge",
+      "quantile": 0.999,
+      "groups": 126,
+      "exact": 126,
+      "range_keep": 126
+    },
+    {
+      "name": "t5-zstd-base",
+      "kind": "element_ge",
+      "quantile": 0.9999,
+      "groups": 126,
+      "exact": 70,
+      "range_keep": 70
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.5,
+      "groups": 126,
+      "exact": 63,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.9,
+      "groups": 126,
+      "exact": 13,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.99,
+      "groups": 126,
+      "exact": 2,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "element_ge",
+      "quantile": 0.99,
+      "groups": 126,
+      "exact": 125,
+      "range_keep": 125
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "element_ge",
+      "quantile": 0.999,
+      "groups": 126,
+      "exact": 125,
+      "range_keep": 125
+    },
+    {
+      "name": "t5-shard-edit",
+      "kind": "element_ge",
+      "quantile": 0.9999,
+      "groups": 126,
+      "exact": 67,
+      "range_keep": 67
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.5,
+      "groups": 5,
+      "exact": 3,
+      "coarse_maxabs": 5
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.9,
+      "groups": 5,
+      "exact": 1,
+      "coarse_maxabs": 5
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.99,
+      "groups": 5,
+      "exact": 1,
+      "coarse_maxabs": 5
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "element_ge",
+      "quantile": 0.99,
+      "groups": 5,
+      "exact": 5,
+      "range_keep": 5
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "element_ge",
+      "quantile": 0.999,
+      "groups": 5,
+      "exact": 5,
+      "range_keep": 5
+    },
+    {
+      "name": "bert-gzip-big",
+      "kind": "element_ge",
+      "quantile": 0.9999,
+      "groups": 5,
+      "exact": 3,
+      "range_keep": 3
+    },
+    {
+      "name": "llama-raw",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.5,
+      "groups": 125,
+      "exact": 63,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "llama-raw",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.9,
+      "groups": 125,
+      "exact": 13,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "llama-raw",
+      "kind": "chunk_norm_squared",
+      "quantile": 0.99,
+      "groups": 125,
+      "exact": 2,
+      "coarse_maxabs": 125
+    },
+    {
+      "name": "llama-raw",
+      "kind": "element_ge",
+      "quantile": 0.99,
+      "groups": 125,
+      "exact": 125,
+      "range_keep": 125
+    },
+    {
+      "name": "llama-raw",
+      "kind": "element_ge",
+      "quantile": 0.999,
+      "groups": 125,
+      "exact": 123,
+      "range_keep": 123
+    },
+    {
+      "name": "llama-raw",
+      "kind": "element_ge",
+      "quantile": 0.9999,
+      "groups": 125,
+      "exact": 44,
+      "range_keep": 44
+    }
+  ]
+}

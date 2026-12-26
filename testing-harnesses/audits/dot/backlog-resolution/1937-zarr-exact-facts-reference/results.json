@@ -1,0 +1,147 @@
+{
+  "zarr": "3.5.0",
+  "numpy": "2.3.5",
+  "numcodecs": "0.18.0",
+  "sources": [
+    {
+      "file": "t5.safetensors",
+      "sha256": "fbccce92e425b29af5d5fcbcee6b586aff68ff6ac97c52baa76458ae3b3a207b",
+      "tensor": "shared.weight",
+      "shape": [
+        32100,
+        32
+      ],
+      "tensor_sha256": "08e94642de7dbe9727ce1bdbcf357f9199471d27b244bfe311c0b0aeba986267"
+    },
+    {
+      "file": "bert.safetensors",
+      "sha256": "965f02b6a7e5520fc12f710e4e3b6132f697f1c8f648819553c5ade86752d2de",
+      "tensor": "bert.embeddings.word_embeddings.weight",
+      "shape": [
+        1124,
+        32
+      ],
+      "tensor_sha256": "02d68197d3deb5596beffe96657c9c8a2ce69bb2f25987998397403753813fdb"
+    },
+    {
+      "file": "llama.safetensors",
+      "sha256": "aaa2c22c920d4e9c0943dc1f9d73fd4c687c2aa9c1ebcb878281c234075cec50",
+      "tensor": "lm_head.weight",
+      "shape": [
+        32000,
+        16
+      ],
+      "tensor_sha256": "7995beb4d7994534caacd4f0f1eaaf6973b62dab93955456f82279d75f2042ee"
+    }
+  ],
+  "results": [
+    {
+      "name": "t5-zstd-base",
+      "codec": "zstd",
+      "endian": "little",
+      "sharded": false,
+      "groups": 126,
+      "hits": 0,
+      "misses": 126,
+      "absent": 0,
+      "decoded_miss_bytes": 4108800,
+      "all_valid_bytes": 4108800,
+      "query_potential": 126,
+      "query_actual": 126,
+      "nan": 0,
+      "inf": 0,
+      "physical_bytes": 3812900,
+      "elapsed_with_independent_verify": 1.056156924998504
+    },
+    {
+      "name": "t5-zstd-edit",
+      "codec": "zstd",
+      "endian": "little",
+      "sharded": false,
+      "groups": 126,
+      "hits": 123,
+      "misses": 3,
+      "absent": 1,
+      "decoded_miss_bytes": 98304,
+      "all_valid_bytes": 4108800,
+      "query_potential": 126,
+      "query_actual": 126,
+      "nan": 0,
+      "inf": 0,
+      "physical_bytes": 3782497,
+      "elapsed_with_independent_verify": 0.5390363799961051
+    },
+    {
+      "name": "t5-shard-edit",
+      "codec": "zstd",
+      "endian": "little",
+      "sharded": true,
+      "groups": 126,
+      "hits": 126,
+      "misses": 0,
+      "absent": 1,
+      "decoded_miss_bytes": 0,
+      "all_valid_bytes": 4108800,
+      "query_potential": 126,
+      "query_actual": 126,
+      "nan": 0,
+      "inf": 0,
+      "physical_bytes": 3785180,
+      "elapsed_with_independent_verify": 0.4974153200018918
+    },
+    {
+      "name": "bert-gzip-big",
+      "codec": "gzip",
+      "endian": "big",
+      "sharded": false,
+      "groups": 5,
+      "hits": 0,
+      "misses": 5,
+      "absent": 0,
+      "decoded_miss_bytes": 143872,
+      "all_valid_bytes": 143872,
+      "query_potential": 5,
+      "query_actual": 5,
+      "nan": 0,
+      "inf": 0,
+      "physical_bytes": 133898,
+      "elapsed_with_independent_verify": 0.046937831000832375
+    },
+    {
+      "name": "llama-raw",
+      "codec": "raw",
+      "endian": "little",
+      "sharded": false,
+      "groups": 125,
+      "hits": 0,
+      "misses": 125,
+      "absent": 0,
+      "decoded_miss_bytes": 2048000,
+      "all_valid_bytes": 2048000,
+      "query_potential": 125,
+      "query_actual": 125,
+      "nan": 0,
+      "inf": 0,
+      "physical_bytes": 2048529,
+      "elapsed_with_independent_verify": 0.8156767539985594
+    },
+    {
+      "name": "bert-shard-control",
+      "codec": "zstd",
+      "endian": "little",
+      "sharded": true,
+      "groups": 5,
+      "hits": 1,
+      "misses": 4,
+      "absent": 1,
+      "decoded_miss_bytes": 111104,
+      "all_valid_bytes": 143872,
+      "query_potential": 9,
+      "query_actual": 7,
+      "nan": 1,
+      "inf": 2,
+      "physical_bytes": 104004,
+      "elapsed_with_independent_verify": 0.04214106000290485
+    }
+  ]
+}
