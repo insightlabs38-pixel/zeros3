@@ -199013,10 +199013,11 @@ type VolumeWriter struct {
 
 	// The working state: view (the head's map, or an uncommitted tree after a fold), then pend, then dirty.
 	view     volView
-	refs     []volRef // view's runs
-	folded   bool     // view.tree is not the head's
-	viewSize int64    // no block of view lies past this size
-	pend     []volRow // uncommitted rows; their blocks are stored
+	refs     []volRef      // view's runs
+	folded   bool          // view.tree is not the head's
+	reverted *VolumeReader // the view is this older generation's, held until the commit names the same nodes
+	viewSize int64         // no block of view lies past this size
+	pend     []volRow      // uncommitted rows; their blocks are stored
 	dirty    map[uint64][]byte
 	size     int64
 	free     [][]byte
@@ -199160,8 +199161,49 @@ func (w *VolumeWriter) Close() error {
 	if len(w.pend) > 0 || w.folded {
 		w.s.maintTouch() // stored blocks nothing names
 	}
+	w.settled()
 	w.dirty, w.pend, w.free, w.freeExts, w.usedExts = nil, nil, nil, nil, nil
 	return nil
+}
+
+// Revert makes the working state that of a retained generation, with its size and note. The next commit makes it a new
+// generation after the head; no block is copied. It is refused once something was changed.
+func (w *VolumeWriter) Revert(gen uint64) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.usable(); err != nil {
+		return err
+	}
+	if len(w.dirty) > 0 || len(w.pend) > 0 || w.folded || w.size != w.head.Size {
+		return fmt.Errorf("%w: revert only as the first change", errVolumeArgument)
+	}
+	if gen == 0 || gen > w.head.Gen {
+		return fmt.Errorf("%w: volume %s has no generation %d", errVolumeArgument, w.vol, gen)
+	}
+	rd, err := w.s.VolumeOpenReader(w.vol, gen)
+	if err != nil {
+		return err
+	}
+	old := rd.root
+	if slices.Equal(old.refs(), w.head.refs()) && old.Size == w.head.Size && bytes.Equal(old.Note, w.head.Note) {
+		return rd.Close()
+	}
+	v, err := w.s.volOpenView(old)
+	if err != nil {
+		rd.Close()
+		return err
+	}
+	w.view, w.refs, w.size, w.viewSize, w.note = v, slices.Clone(old.runs), old.Size, old.Size, old.Note
+	w.folded, w.reverted = true, rd
+	return nil
+}
+
+// settled ends what a revert held.
+func (w *VolumeWriter) settled() {
+	if w.reverted != nil {
+		w.reverted.Close()
+		w.reverted = nil
+	}
 }
 
 func (w *VolumeWriter) usable() error {
@@ -199775,7 +199817,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 		rows += len(run)
 		counts = append(counts, len(run))
 	}
-	fold := w.keep || w.foldNow(rows)
+	fold := w.keep || (w.reverted == nil || len(w.pend) > 0) && w.foldNow(rows)
 	if fold && !w.keep && w.size >= w.viewSize && rows > volOverlayRows && rows < 2*volOverlayRows {
 		if err := w.fold(k, volFoldParts); err != nil {
 			return nil, err
@@ -199826,6 +199868,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	w.last, w.st, w.note = w.st, VolumeCommitStats{}, nil
 	w.last.Generation, w.last.RootBytes, w.last.OverlayRows, w.last.Folded = r.Gen, int64(len(r.raw)), r.Rows, folded
 	w.head, w.folded, w.viewSize = r, false, r.Size
+	w.settled()
 	if w.logSeq > 0 && !w.online { // what fails here is obsolete, and the next commit removes it
 		w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
 		w.s.volDropLogs(w.vol, r.Gen)
@@ -201514,6 +201557,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
   zero|discard -offset N -length N [-expect GEN] VOLUME
   resize -size N [-expect GEN] VOLUME
+  revert -gen N [-expect GEN] VOLUME                   what the volume was in generation N, as a new generation (not with -endpoint)
   publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
                                                        with -endpoint also the present state of a volume in use
   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
@@ -201566,7 +201610,7 @@ func runVolume(args []string) {
 		writes, creates = true, true
 	case "import-object":
 		wantArg, writes = false, true
-	case "compact", "write", "zero", "discard", "resize", "publish", "fork", "delete", "retain", "export-object":
+	case "compact", "write", "zero", "discard", "resize", "revert", "publish", "fork", "delete", "retain", "export-object":
 		writes = true
 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
 	default:
@@ -201741,6 +201785,13 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 		return edit(func(w *VolumeWriter) error { return w.Discard(a.off, a.length) })
 	case "resize":
 		return edit(func(w *VolumeWriter) error { return w.Resize(a.size) })
+	case "revert":
+		return edit(func(w *VolumeWriter) error {
+			if a.gen == 0 {
+				return errors.New("revert needs -gen")
+			}
+			return w.Revert(a.gen)
+		})
 	case "fork":
 		return root(s.VolumeFork(arg, a.gen))
 	case "delete":
@@ -207995,23 +208046,24 @@ type ftOpenFile struct {
 // FileTree is a tree's writer. Operations act on one working state, in order; Commit makes it a generation. Its
 // methods and those of its handles may be called concurrently: reads share a lock, changes and Commit hold it.
 type FileTree struct {
-	mu      sync.RWMutex
-	st      ftState
-	id      string
-	head    *FileTreeRoot // Gen 0: nothing committed yet
-	refs    []volRef      // the view's runs
-	folded  bool          // view.tree is not the head's
-	counts  FileTreeCounts
-	nextIno uint64
-	woven   bool  // the head or a mapped range has woven extents: the next root says so
-	meta    bool  // the tree has or had special files or extended attributes: so does the next root
-	dead    int64 // bytes of extents replaced or deleted since the last fold
-	staged  int64 // bytes in the open files' segs
-	listed  int   // files listed after the last flush
-	stats   VolumeCommitStats
-	last    VolumeCommitStats
-	broken  error
-	closed  bool
+	mu       sync.RWMutex
+	st       ftState
+	id       string
+	head     *FileTreeRoot // Gen 0: nothing committed yet
+	refs     []volRef      // the view's runs
+	folded   bool          // view.tree is not the head's
+	reverted bool          // the view is an older generation's, to be committed as it is
+	counts   FileTreeCounts
+	nextIno  uint64
+	woven    bool  // the head or a mapped range has woven extents: the next root says so
+	meta     bool  // the tree has or had special files or extended attributes: so does the next root
+	dead     int64 // bytes of extents replaced or deleted since the last fold
+	staged   int64 // bytes in the open files' segs
+	listed   int   // files listed after the last flush
+	stats    VolumeCommitStats
+	last     VolumeCommitStats
+	broken   error
+	closed   bool
 
 	from *rootSources // what a batch takes from other roots (section 16zu); nil: nothing yet
 
@@ -208123,6 +208175,48 @@ func (t *FileTree) Close() error {
 	}
 	t.st.open, t.st.view = nil, ftView{}
 	return nil
+}
+
+// Revert makes the working state that of a retained generation. The next commit makes it a new generation after the head: the
+// numbers and the inodes given out since stay taken, and nothing is copied. It is refused once something was changed.
+func (t *FileTree) Revert(gen uint64) error {
+	return t.write(func() error {
+		refuse := func(err error) error { return ftErr("revert", fmt.Sprint(gen), err) }
+		if len(t.st.open) > 0 || t.dirty() {
+			return refuse(fmt.Errorf("only as the first change, with no file open: %w", syscall.EINVAL))
+		}
+		if gen == 0 || gen > t.head.Gen {
+			return refuse(fmt.Errorf("the tree has no such generation: %w", syscall.EINVAL))
+		}
+		s := t.st.s
+		if t.from == nil {
+			t.from = s.rootSources()
+		}
+		key := volKey(t.id, gen)
+		rd := t.from.held.trees[key]
+		if rd == nil {
+			var err error
+			if rd, err = s.FileTreeOpenReader(t.id, gen); errors.Is(err, errNoSuchFileTree) {
+				return refuse(fmt.Errorf("%w: %w", err, syscall.EINVAL))
+			} else if err != nil {
+				return err
+			}
+			t.from.held.trees[key] = rd // until the commit names the same nodes
+		}
+		old := rd.root
+		if slices.Equal(old.refs(), t.head.refs()) {
+			return nil
+		}
+		v, err := s.ftOpenView(old)
+		if err != nil {
+			return err
+		}
+		v.delta = &ftRows{}
+		t.st.view, t.refs, t.counts, t.dead = v, slices.Clone(old.runs), old.Counts, old.dead
+		t.nextIno, t.woven, t.meta = max(t.nextIno, old.nextIno), t.woven || old.woven, t.meta || old.meta
+		t.folded, t.reverted = true, true
+		return nil
+	})
 }
 
 func (t *FileTree) usable() error {
@@ -209678,9 +209772,11 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		return nil, err
 	}
 	t.settle()
-	fold, err := t.foldNow()
-	if err != nil {
-		return nil, err
+	fold := false
+	if !t.reverted || v.delta.n > 0 {
+		if fold, err = t.foldNow(); err != nil {
+			return nil, err
+		}
 	}
 	if !fold && v.delta.n > 0 {
 		rows, i := v.delta.all(), len(v.runs)
@@ -209756,7 +209852,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	for _, n := range v.runs {
 		t.last.OverlayRows += len(n.keys)
 	}
-	t.head, t.folded = r, false
+	t.head, t.folded, t.reverted = r, false, false
 	return r, nil
 }
 
@@ -211178,7 +211274,7 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 
 // FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
 type FileTreeOp struct {
-	Op     string  `json:"op"` // mkdir, write, append, put, compose, truncate, punch, rename, remove, link, symlink, clone, setattr, mknod, setxattr, removexattr
+	Op     string  `json:"op"` // mkdir, write, append, put, compose, truncate, punch, rename, remove, link, symlink, clone, setattr, mknod, setxattr, removexattr, revert
 	Path   string  `json:"path"`
 	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
 	Target string  `json:"target,omitempty"` // symlink
@@ -211197,6 +211293,8 @@ type FileTreeOp struct {
 	Type   string `json:"type,omitempty"`   // mknod: fifo, socket, character device or block device
 	Device uint64 `json:"device,omitempty"` // mknod: a device's number, as in stat(2)
 	Name   string `json:"name,omitempty"`   // setxattr, removexattr; the value is Text or Data
+
+	Generation uint64 `json:"generation,omitempty"` // revert: the tree as this retained generation has it (FileTree.Revert)
 
 	Chunks []FileTreePiece `json:"chunks,omitempty"`
 	// Names that are not UTF-8, which JSON text cannot hold, instead of Path, To and Target.
@@ -211291,6 +211389,11 @@ func (t *FileTree) Apply(op *FileTreeOp) error {
 		return t.compose(op, a)
 	}
 	switch op.Op {
+	case "revert":
+		if op.Path != "" {
+			return ftErr(op.Op, op.Path, fmt.Errorf("a whole tree goes back, not a path: %w", syscall.EINVAL))
+		}
+		return t.Revert(op.Generation)
 	case "mkdir":
 		if op.All {
 			return t.MkdirAll(op.Path, or(0o755))
@@ -211423,6 +211526,7 @@ Trees are not buckets: no S3 request changes them. Every command that changes a 
   setattr [-mode 0644] [-mtime TIME] [-uid N] [-gid N] TREE PATH
   xattrs TREE PATH                        extended attributes, one JSON object per line, values in base64
   batch TREE                              operations from stdin, JSON lines, all or none
+  revert -gen N TREE                      make the tree what it was in generation N, as a new generation
   fork TREE | delete TREE | retain -keep N TREE
   check TREE | digest TREE
   bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
@@ -211447,7 +211551,7 @@ var treeCommands = map[string]struct {
 	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "xattrs": {2, 2, false, false}, "extents": {2, 2, false, false},
 	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
 	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
-	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
+	"revert": {1, 1, true, false}, "mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
 	"setattr": {2, 2, true, false}, "batch": {1, 1, true, false}, "fork": {1, 1, true, false}, "delete": {1, 1, true, false},
 	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
 	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
@@ -211578,6 +211682,11 @@ func treeEdits(cmd string, args []string, a *treeArgs, in io.Reader) ([]FileTree
 		op.Size = &size
 	case "mkdir":
 		op.All = a.all
+	case "revert":
+		if a.gen == 0 {
+			return nil, errors.New("revert needs -gen")
+		}
+		op.Generation = a.gen
 	case "rm":
 		op.Op = "remove"
 	case "mv":

@@ -10,6 +10,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -377,4 +378,119 @@ func TestDF207RestorePrefix(t *testing.T) {
 	if err != nil || !got.OK() {
 		t.Fatalf("verify: %v, %v", got, err)
 	}
+}
+
+// Any generation of a tree and of a volume comes back as the next one: the same state, nothing stored but a root, numbers
+// and inodes not used again, and the others may go afterwards.
+func TestDF207Revert(t *testing.T) {
+	for _, overlay := range []int64{0, 6 << 10} {
+		df150Small(t, overlay, 1<<20, 1<<20)
+		dir := t.TempDir()
+		s := df163Open(t, dir)
+		rng := rand.New(rand.NewPCG(2071, uint64(overlay)))
+		w := df150New(t, s)
+		vol := df179Volume(t, s, 4<<20)
+		vw, err := s.VolumeOpenWriter(vol, 0)
+		mustOK(t, err)
+		trees, disks := map[uint64]map[string]string{}, map[uint64][32]byte{1: {}}
+		digest := func(gen uint64) [32]byte {
+			d, _, err := s.VolumeDigest(vol, gen)
+			mustOK(t, err)
+			return d
+		}
+		disks[1] = digest(1)
+		for g := range 6 {
+			for i := range 25 {
+				df150Put(t, w, fmt.Sprintf("f%d", (g*17+i)%80), df150Bytes(rng, 10+rng.IntN(3000)))
+			}
+			if g == 3 {
+				mustOK(t, w.Remove("f60"))
+			}
+			r := df150Commit(t, w)
+			trees[r.Gen] = df207State(t, s, w.id, r.Gen)
+			if g == 2 || g == 4 {
+				mustOK(t, vw.Resize(int64(3+g)<<20))
+			}
+			for range 20 {
+				_, err := vw.WriteAt(df150Bytes(rng, 5000), rng.Int64N(2<<20))
+				mustOK(t, err)
+			}
+			v, err := vw.CommitNote(fmt.Appendf(nil, `{"g":%d}`, g))
+			mustOK(t, err)
+			disks[v.Gen] = digest(v.Gen)
+		}
+		ino := w.nextIno
+		for _, g := range []uint64{1, 5, 2, 6, 3} {
+			mustOK(t, w.Apply(&FileTreeOp{Op: "revert", Generation: g}))
+			r := df150Commit(t, w)
+			trees[r.Gen] = trees[g]
+			if n := w.LastCommit(); n.BlocksNew+n.NodesNew != 0 || r.nextIno < ino || r.Gen != uint64(len(trees)) {
+				t.Fatalf("tree to %d: %+v, next inode %d", g, n, r.nextIno)
+			}
+			if !maps.Equal(df207State(t, s, w.id, 0), trees[g]) {
+				t.Fatalf("tree to %d", g)
+			}
+			mustOK(t, vw.Revert(g))
+			v, err := vw.Commit()
+			mustOK(t, err)
+			disks[v.Gen] = disks[g]
+			old, err := s.VolumeRootAt(vol, g)
+			mustOK(t, err)
+			if d := digest(0); d != disks[g] || v.Size != old.Size || !bytes.Equal(v.Note, old.Note) || vw.LastCommit().BlocksNew+vw.LastCommit().NodesNew != 0 {
+				t.Fatalf("volume to %d", g)
+			}
+		}
+		mustOK(t, w.Revert(w.head.Gen))
+		mustOK(t, vw.Revert(vw.head.Gen))
+		if r, v := df150Commit(t, w), must2(vw.Commit()); r.Gen != uint64(len(trees)) || v.Gen != uint64(len(disks)) {
+			t.Fatal("to the head: a generation was made")
+		}
+		// Changes after going back, in the same commit.
+		mustOK(t, w.Revert(4))
+		df150Put(t, w, "after", []byte("x"))
+		mustOK(t, vw.Revert(4))
+		_, err = vw.WriteAt([]byte("x"), 100)
+		mustOK(t, err)
+		if err := w.Revert(2); !errors.Is(err, syscall.EINVAL) {
+			t.Fatal(err)
+		}
+		if err := vw.Revert(2); !errors.Is(err, errVolumeArgument) {
+			t.Fatal(err)
+		}
+		df150Commit(t, w)
+		must2(vw.Commit())
+		want := maps.Clone(trees[4])
+		want["after"] = "---------- 644  x"
+		if got := df207State(t, s, w.id, 0); !maps.Equal(got, want) {
+			t.Fatalf("a change after going back: %q", got["after"])
+		}
+		if err := w.Revert(99); !errors.Is(err, syscall.EINVAL) {
+			t.Fatal(err)
+		}
+		// The old ones go, and the store after them.
+		mustOK(t, w.Revert(3))
+		last := df150Commit(t, w).Gen
+		mustOK(t, vw.Revert(3))
+		must2(vw.Commit())
+		must2(s.FileTreeRetain(w.id, 1))
+		must2(s.VolumeRetain(vol, 1))
+		must2(s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20}))
+		mustOK(t, w.Close())
+		mustOK(t, vw.Close())
+		mustOK(t, s.Close())
+		s = df163Open(t, dir)
+		if !maps.Equal(df207State(t, s, w.id, last), trees[3]) || digest(0) != disks[3] {
+			t.Fatal("after collection and a restart")
+		}
+		if rep := must2(s.Verify(true)); !rep.OK() {
+			t.Fatal(rep)
+		}
+	}
+}
+
+func must2[T any](x T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return x
 }
