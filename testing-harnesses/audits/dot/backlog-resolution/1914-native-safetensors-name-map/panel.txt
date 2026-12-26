@@ -1,0 +1,11 @@
+=== RUN   TestBacklogNativeSTNameMap1914
+    regression_test.go:78: source=bert.safetensors tensors=100 header=10752 exact=747fea1306f968c6c692b4361cf4a2f33d20052a559c8ff4f7d123c28ce9a970 full=true
+    regression_test.go:78: source=llama.safetensors tensors=23 header=2400 exact=80f602b758994eef970ca46ee6f73642c446bcc43ede9279da20178253362b5f full=true
+    regression_test.go:78: source=t5.safetensors tensors=110 header=12144 exact=73a69b2c4ab65f98890ee62192e7c4bbe6a2e44c22c77ea4346ab60644bcafd3 full=true
+    regression_test.go:78: source=deepseek-v3-797.safetensors tensors=797 header=91408 exact=b7e842b257f544ac609cd3bec30b7968e38d264b70fba9651a7eefac32b8755c full=true
+    regression_test.go:78: source=deepseek-v3.1-tiny.safetensors tensors=241 header=27008 exact=41d01c371b0694affefd051c2a01d0a13e445c08eb8730f258261604e6d4feda full=true
+    regression_test.go:78: source=qwen-real-header-only tensors=1262 header=155784 exact=746a6cca25d68eb9de1f3e3295a87f537503873f1645ddd209ca9949f83e3317 full=false
+    regression_test.go:78: source=synthetic header control tensors=1 header=78 exact=c49b21f81fe62ce9d44a0e933503181bb8915076a51b46df05b3cb9b2a14b830 full=true
+    regression_test.go:78: source=synthetic header control tensors=1 header=78 exact=bb5e82fcb79c92b326667729e676b5e27af87fd4c2d161e9fa1d67a25b83e02f full=true
+--- PASS: TestBacklogNativeSTNameMap1914 (0.11s)
+PASS
