@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeVersionedHeadWitness1752
+    regression_test.go:219: head1752 trial=0 direct=true ns=776383 alloc=272232
+    regression_test.go:219: head1752 trial=0 direct=false ns=8424584 alloc=3617248
+    regression_test.go:219: head1752 trial=1 direct=false ns=8836628 alloc=3617264
+    regression_test.go:219: head1752 trial=1 direct=true ns=1009645 alloc=271624
+    regression_test.go:219: head1752 trial=2 direct=true ns=1164699 alloc=271624
+    regression_test.go:219: head1752 trial=2 direct=false ns=8843547 alloc=3617264
+--- PASS: TestBacklogNativeVersionedHeadWitness1752 (0.35s)
+PASS

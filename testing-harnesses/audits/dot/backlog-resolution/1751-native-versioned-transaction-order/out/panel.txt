@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeVersionedTxnRawOrdering1751
+    regression_test.go:70: versionTxn1751 split=false sequences=[101 101] explicit IDs retained=true all rows delivered only after final part
+    regression_test.go:70: versionTxn1751 split=true sequences=[101 102] explicit IDs retained=true all rows delivered only after final part
+--- PASS: TestBacklogNativeVersionedTxnRawOrdering1751 (0.00s)
+PASS
