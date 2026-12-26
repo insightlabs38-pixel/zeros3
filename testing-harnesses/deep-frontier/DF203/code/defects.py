@@ -37,7 +37,7 @@ DEFECTS = {
     "no-fence": ("s.ensureStoreFormat(storeFormatVersionHistoryPrune), s.ensureFeature(objectLifecycleFeature))", "s.ensureStoreFormat(storeFormatVersionHistoryPrune))"),
     "plan-changes": ("			if !p.dry {\n				if err := p.commit(func() { s.submitRootCommits(reqs) })", "			if true {\n				if err := p.commit(func() { s.submitRootCommits(reqs) })"),
     "uploads-of-another-bucket": ("		if up.bucket != p.bucket {\n			continue\n		}\n		at, by", "		at, by"),
-    "header-without-rule-fit": ("	if at, by := lifecycleObjectDue(rules, key, size, made); by != nil {\n		w", "	if at, by := lifecycleObjectDue(rules, key, -1, made); by != nil {\n		w"),
+    "header-without-rule-fit": ("	if at, by := lifecycleObjectDue(l.ends, key, size, made); by != nil {\n		w", "	if at, by := lifecycleObjectDue(l.ends, key, -1, made); by != nil {\n		w"),
     "budget-not-told": ("	budget.apply()\n	apply()\n	s.nsMetadataDebtApplied()\n	q, st", "	apply()\n	s.nsMetadataDebtApplied()\n	q, st"),
     "owner-path-makes-a-bucket": ("r.Method == http.MethodPut && !setting {", "r.Method == http.MethodPut {"),
 }
