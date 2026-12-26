@@ -1,0 +1,31 @@
+=== RUN   TestPortableDV1959
+=== RUN   TestPortableDV1959/actual-major
+    portable_test.go:387: positions=12569 spans=1 native_blob=39 external_blob=39 puffin=398 actual_parquet=36340
+=== RUN   TestPortableDV1959/actual-near
+    portable_test.go:387: positions=1024 spans=1 native_blob=39 external_blob=39 puffin=397 actual_parquet=3715
+=== RUN   TestPortableDV1959/reorder-duplicate
+    portable_test.go:387: positions=0 spans=0 native_blob=20 external_blob=20 puffin=315 actual_parquet=707
+=== RUN   TestPortableDV1959/stable-edit
+    portable_test.go:387: positions=512 spans=1 native_blob=39 external_blob=39 puffin=396 actual_parquet=2487
+=== RUN   TestPortableDV1959/sparse
+    portable_test.go:387: positions=8192 spans=8171 native_blob=16784 external_blob=16784 puffin=17073 actual_parquet=0
+=== RUN   TestPortableDV1959/dense-bitset
+    portable_test.go:387: positions=32768 spans=32768 native_blob=8232 external_blob=8232 puffin=8520 actual_parquet=0
+=== RUN   TestPortableDV1959/million-contiguous
+    portable_test.go:387: positions=1000000 spans=1 native_blob=254 external_blob=254 puffin=545 actual_parquet=0
+=== RUN   TestPortableDV1959/wide-boundaries
+    portable_test.go:387: positions=20 spans=5 native_blob=136 external_blob=114 puffin=419 actual_parquet=0
+=== RUN   TestPortableDV1959/mixed
+    portable_test.go:387: positions=26321 spans=21858 native_blob=8281 external_blob=8281 puffin=8569 actual_parquet=0
+--- PASS: TestPortableDV1959 (0.05s)
+    --- PASS: TestPortableDV1959/actual-major (0.00s)
+    --- PASS: TestPortableDV1959/actual-near (0.00s)
+    --- PASS: TestPortableDV1959/reorder-duplicate (0.00s)
+    --- PASS: TestPortableDV1959/stable-edit (0.00s)
+    --- PASS: TestPortableDV1959/sparse (0.00s)
+    --- PASS: TestPortableDV1959/dense-bitset (0.00s)
+    --- PASS: TestPortableDV1959/million-contiguous (0.00s)
+    --- PASS: TestPortableDV1959/wide-boundaries (0.00s)
+    --- PASS: TestPortableDV1959/mixed (0.00s)
+PASS
+ok  	command-line-arguments	0.050s
