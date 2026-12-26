@@ -1162,7 +1162,8 @@ A server that advertises `"transaction": 1` changes many objects at once, all or
    {"move_prefix": "s3://b/staging/42/", "to": "s3://b/table/v8/"},
    {"put": "s3://b/table/CURRENT", "text": "v8", "content_type": "text/plain", "metadata": {"by": "job 42"}},
    {"copy": "s3://b/a", "to": "s3://b/c"}, {"move": "s3://b/x", "to": "s3://b/y", "if_match": "..."},
-   {"delete": "s3://b/old"}, {"copy_prefix": "s3://b/p/", "to": "s3://other/p/", "replace": true}, {"delete_prefix": "s3://b/tmp/"}]}
+   {"delete": "s3://b/old"}, {"copy_prefix": "s3://b/p/", "to": "s3://other/p/", "replace": true}, {"delete_prefix": "s3://b/tmp/"},
+   {"restore_prefix": "s3://b/docs/", "snapshot": "UUID"}]}
 ```
 
 - **Meaning.** Conditions and sources are read in the state before the transaction, and each key is written at most once, so the changes have no
@@ -1172,6 +1173,8 @@ A server that advertises `"transaction": 1` changes many objects at once, all or
   new version with a new date.) What a write replaces, and what a delete or move removes, stays as a retained version, as after the single requests.
 - **Prefixes** are any beginning of a key; the rest of the name stays. A `*_prefix` source without objects is 404. Below the destination nothing may be left
   that the transaction does not take away itself: 412, unless `replace` is true, which removes all that is not written.
+- **`restore_prefix`** makes what is below a prefix what a snapshot of the bucket has there: the same versions under the same names, nothing else. The snapshot must cover
+  the prefix. The condition `{"prefix": "s3://b/docs/", "snapshot": "UUID"}` holds if every object below it is the snapshot's version and none is missing.
 - **Conditions**: `etag`, `version_id` (as native object descriptors give it) and `exists` of an object; `empty` of a prefix. Copy, move and delete also take `if_match`.
   A condition that does not hold is 412 `PreconditionFailed` and names it. Deleting what is not there is no error.
 - **Puts** carry `text` or `base64`, up to 1 MiB each and 8 MiB together. Put larger objects first, by any S3 client, under names that nobody reads, and move them.
@@ -1316,7 +1319,12 @@ What nothing names yet may be collected; the next answer asks for it again.
 The client chooses both UUIDs; an operation that was done answers with its capture and `present`. Without `new` the series exists, and without
 `members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
-returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
+returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N,
+`DELETE ?series=UUID` the whole series.
+
+- `GET ?series=UUID&generation=N&with=[SERIES@]M&limit=100` compares two captures, `with=now` one with the present state: `{"from", "to", "equal", "needs_bytes", "members": [{"name",
+  "kind", "status": "equal|changed|added|removed|replaced", "added", "removed", "changed", "renamed", "bytes", "to_bytes", "differing_bytes", "changes": [{"path", "change", "was", "size", "old_size"}], "ranges": [{"offset", "length"}], "more"}]}`.
+- `POST` with `"new": true`, a name and `"of": "SERIES@N"` instead of members makes a series whose first capture has the members and the instant of that one.
 
 ## Histories: a scope with its versions
 

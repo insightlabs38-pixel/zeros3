@@ -2044,6 +2044,8 @@ zeros3 capture archive -endpoint "$URL" -out shop-1.tar $SERIES    # one file; w
 zeros3 capture restore -from shop-1.tar -out ./shop $SERIES        # docs/, conf/, db.img and capture.json
 zeros3 capture restore -store /srv/copy -out ./part $SERIES@3 docs/2026 conf
 zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
+zeros3 capture diff -endpoint "$URL" $SERIES@3                     # what changed since, by key, path and range; or SERIES@3 SERIES@5
+zeros3 capture keep -endpoint "$URL" -name before-upgrade $SERIES@3   # stays, whatever is pruned; prints a series of its own
 ```
 
 - **What the instant means.** If one write was acknowledged before another began, no
@@ -2058,7 +2060,8 @@ zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
   restore checks the restored files against the same list. `-expect-exact` refuses files that are not listed. CRC-32C, PostgreSQL's default, finds
   damage but is no proof; use `--manifest-checksums=SHA256`.
 - **The members stay what they are.** They have the IDs and commitments of ordinary snapshots and
-  generations, and their own retention: deleting one breaks the captures that name it, and `show` says so. `prune` removes what was made for old
+  generations. Rules that keep the newest so many (`volume retain`, `tree retain`, `-keep`) leave out what a capture names, so a captured generation goes when its
+  last capture does; deleting one by its number still works, breaks the captures that name it, and `show` says so. `prune` removes what was made for old
   captures, never generations that the application published. The series itself is a small file tree, so
   bundles, archives, `transfer` and protection treat it as one.
 - **`send`** brings the members first and the record last: where the record is, everything is. After an interruption run it again. The
@@ -2067,6 +2070,15 @@ zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
 - **`restore`** works in `OUT.restoring-...` and renames that at the end. After an interruption run the same command
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
+
+### What changed, and what stays
+
+- **`diff`** reads maps and descriptors, no content, and of maps only what the two sides do not share. For objects and trees it lists what was `added`,
+  `removed`, `renamed` or changed in `content` or `attributes` (`-limit`, 100 per member), for volumes the ranges. `needs_bytes` is what a store with
+  only the first side would have to get for the second, at most. Without a second capture it compares with what is there now; edits of a volume in
+  use count from its next generation on, and the member says `open`. It reads archives, too: `-from old.tar -from new.tar`.
+- **`keep`** gives the members of one capture a second record in a series of its own, without a copy. `prune` never removes what two
+  captures name. `capture delete SERIES` removes a series with what was made for it and nobody else names.
 
 ## Pools: several stores, one record of where things are
 
