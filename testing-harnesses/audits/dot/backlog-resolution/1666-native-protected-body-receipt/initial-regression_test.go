@@ -1,0 +1,202 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+)
+
+func TestBacklogReceiptCLI1666(t *testing.T) {
+	if os.Getenv("ZS_TEST_RECEIPT_1666") != "1" {
+		return
+	}
+	for i, a := range os.Args {
+		if a == "--" {
+			runProtect(os.Args[i+1:])
+			os.Exit(0)
+		}
+	}
+	t.Fatal("missing arguments")
+}
+
+func TestBacklogProtectedExtract1666(t *testing.T) {
+	ok := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	dir := t.TempDir()
+	root := filepath.Join(dir, "store")
+	ok(os.Mkdir(root, 0700))
+	s, e := OpenStore(root)
+	ok(e)
+	ok(s.CreateBucket("reference"))
+	source, e := os.ReadFile("/tmp/zs-base203/zeros3.go")
+	ok(e)
+	var target, other []byte
+	for i := 0; i < 48; i++ {
+		body := source[i*(128<<10) : (i+1)*(128<<10)]
+		_, e = s.PutObject("reference", fmt.Sprintf("body/%02d", i), body, "application/octet-stream", nil)
+		ok(e)
+		if i == 2 {
+			target = body
+		}
+		if i == 37 {
+			other = body
+		}
+		if i%2 == 1 {
+			s.sealSegments()
+		}
+	}
+	_, e = s.PutObject("reference", "empty", nil, "application/octet-stream", nil)
+	ok(e)
+	s.sealSegments()
+	rr, e := s.reachabilityScan(false, nil)
+	ok(e)
+	opt := defaultCompactOptions()
+	opt.TargetBytes = 512 << 10
+	opt.MinBytes = 32 << 10
+	opt.PackSmall = true
+	_, e = s.compactLive(rr.liveSet(), opt)
+	ok(e)
+	ok(s.Close())
+	var domains []string
+	for i := 0; i < 3; i++ {
+		d := filepath.Join(dir, fmt.Sprintf("domain%d", i))
+		ok(os.Mkdir(d, 0700))
+		domains = append(domains, d)
+	}
+	ok(protectInit(root, protInitOptions{K: 2, M: 1, Domains: domains, SharedDevice: true}))
+	s, e = OpenStore(root)
+	ok(e)
+	mark := func() (*liveSet, error) {
+		rr, e := s.reachabilityScan(false, nil)
+		if e != nil {
+			return nil, e
+		}
+		return rr.liveSet(), nil
+	}
+	rep, e := s.protectSync(context.Background(), 0, mark, nil)
+	ok(e)
+	if rep.Meta == nil || !rep.Meta.Published || rep.Uncovered != 0 {
+		t.Fatalf("native generation %+v", rep)
+	}
+	a, e := protectIssueBodyReceipt(context.Background(), s, "reference", "body/02")
+	ok(e)
+	b, e := protectIssueBodyReceipt(context.Background(), s, "reference", "body/37")
+	ok(e)
+	empty, e := protectIssueBodyReceipt(context.Background(), s, "reference", "empty")
+	ok(e)
+	if len(a.Hints) == 0 || len(b.Hints) == 0 {
+		t.Fatal("expected native hints")
+	}
+	t.Logf("receipt1666 issued generation=%d hints=%d/%d sizes=%d/%d", a.Generation, len(a.Hints), len(b.Hints), a.Size, b.Size)
+	_, e = s.PutObject("reference", "after-cut", []byte("new"), "text/plain", nil)
+	ok(e)
+	if _, e = protectIssueBodyReceipt(context.Background(), s, "reference", "after-cut"); e == nil {
+		t.Fatal("issued after cut")
+	}
+	ok(s.Close())
+	// Exercise the same CLI dispatcher against an offline source and an exact receipt.
+	cli := func(args ...string) ([]byte, error) {
+		c := exec.Command(os.Args[0], append([]string{"-test.run=^TestBacklogReceiptCLI1666$", "--"}, args...)...)
+		c.Env = append(os.Environ(), "ZS_TEST_RECEIPT_1666=1")
+		return c.CombinedOutput()
+	}
+	p, e := cli("receipt", "-store", root, "-bucket", "reference", "-key", "body/02")
+	if e != nil {
+		t.Fatalf("receipt cli %s %v", p, e)
+	}
+	var c protBodyReceipt
+	ok(json.Unmarshal(p, &c))
+	if c.ManifestSHA != a.ManifestSHA || c.GenerationSHA != a.GenerationSHA {
+		t.Fatal("CLI identity")
+	}
+	receipt := filepath.Join(dir, "receipt.json")
+	ok(os.WriteFile(receipt, p, 0600))
+	ok(os.Rename(root, filepath.Join(dir, "offline")))
+	check := func(label string, r protBodyReceipt, ds []string, want []byte) {
+		t.Helper()
+		dest := filepath.Join(dir, label)
+		ok(protectExtractBody(context.Background(), ds, r, dest))
+		got, e := os.ReadFile(dest)
+		ok(e)
+		if !bytes.Equal(got, want) {
+			t.Fatal("exact body", label)
+		}
+		if e = protectExtractBody(context.Background(), ds, r, dest); e == nil {
+			t.Fatal("replaced existing", label)
+		}
+	}
+	check("all", a, domains, target)
+	check("degraded", b, domains[:2], other)
+	check("empty-body", empty, domains[:2], nil)
+	noHints := b
+	noHints.Hints = nil
+	check("no-hints", noHints, domains[:2], other)
+	wrong := a
+	wrong.Hints = map[string]string{}
+	var otherID string
+	for _, id := range b.Hints {
+		otherID = id
+		break
+	}
+	for h := range a.Hints {
+		wrong.Hints[h] = otherID
+	}
+	check("stale-hints", wrong, domains[:2], target)
+	output, e := cli("extract", "-receipt", receipt, "-domain", domains[0], "-domain", domains[1], filepath.Join(dir, "cli-body"))
+	if e != nil {
+		t.Fatalf("extract cli %s %v", output, e)
+	}
+	got, e := os.ReadFile(filepath.Join(dir, "cli-body"))
+	ok(e)
+	if !bytes.Equal(got, target) {
+		t.Fatal("CLI body")
+	}
+	reject := func(label string, r protBodyReceipt, ds []string, ctx context.Context) {
+		t.Helper()
+		dest := filepath.Join(dir, label)
+		if e := protectExtractBody(ctx, ds, r, dest); e == nil {
+			t.Fatal("unexpected output", label)
+		}
+		if _, e = os.Stat(dest); !os.IsNotExist(e) {
+			t.Fatal("partial destination", label, e)
+		}
+		temps, e := filepath.Glob(filepath.Join(dir, ".zs-body-*"))
+		ok(e)
+		if len(temps) != 0 {
+			t.Fatal("leaked stage", temps)
+		}
+	}
+	wrongGen := a
+	wrongGen.Generation++
+	reject("wrong-generation", wrongGen, domains, context.Background())
+	wrongSize := a
+	wrongSize.Size++
+	reject("wrong-size", wrongSize, domains, context.Background())
+	wrongSHA := a
+	wrongSHA.BodySHA = b.BodySHA
+	reject("wrong-sha", wrongSHA, domains, context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	reject("cancel", a, domains, ctx)
+	// One surviving domain may hold enough replicated small packs; no assertion
+	// about general K/M insufficiency without verifying that fixture's geometry.
+	ok(os.Rename(filepath.Join(dir, "offline"), root))
+	s, e = OpenStore(root)
+	ok(e)
+	rep, e = s.protectSync(context.Background(), 0, mark, nil)
+	ok(e)
+	if rep.Meta == nil || !rep.Meta.Published || rep.Meta.Seq <= a.Generation {
+		t.Fatalf("new cut %+v", rep)
+	}
+	ok(s.Close())
+	reject("expired", a, domains, context.Background())
+}

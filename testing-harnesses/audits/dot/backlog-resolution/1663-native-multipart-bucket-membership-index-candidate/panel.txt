@@ -1,0 +1,13 @@
+=== RUN   TestBacklogUploadBucketIndex1663
+    regression_test.go:85: uploads1663 cold actual uploads=4096 buckets=32 elapsed_ns=2508095 alloc=438128
+    regression_test.go:128: uploads1663 trial=0 stock=true wall_ns=46904310 allocation=992256
+    regression_test.go:128: uploads1663 trial=1 stock=false wall_ns=16293568 allocation=992256
+    regression_test.go:128: uploads1663 trial=2 stock=false wall_ns=8115917 allocation=992256
+    regression_test.go:128: uploads1663 trial=3 stock=true wall_ns=51374075 allocation=992256
+    regression_test.go:128: uploads1663 trial=4 stock=true wall_ns=43742870 allocation=992256
+    regression_test.go:128: uploads1663 trial=5 stock=false wall_ns=9416931 allocation=992256
+    regression_test.go:232: uploads1663 actual lifecycle removed=59 native checkpoint/reopen exact; concurrent list/create/abort and complete exact
+--- PASS: TestBacklogUploadBucketIndex1663 (0.37s)
+=== RUN   TestBacklogUploadBucketSparse1663
+--- PASS: TestBacklogUploadBucketSparse1663 (0.00s)
+PASS
