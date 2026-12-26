@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40527,6 +40527,32 @@
+ 	return err
+ }
+ 
++// More answers whether an enclosing array or object has more elements,
++// not whether a single top-level document has ended. A closing delimiter
++// outside the document is not whitespace. Inspect the unread raw suffix
++// without decoding another potentially large value.
++func jsonDocumentEnd(data []byte, d *json.Decoder) bool {
++	return len(bytes.Trim(data[d.InputOffset():], " \t\r\n")) == 0
++}
++
++// jsonWhitespaceTail checks a bounded streaming document's remaining bytes,
++// including the decoder's unread buffer, without allocating another value.
++func jsonWhitespaceTail(r io.Reader) error {
++	var b [4096]byte
++	for {
++		n, err := r.Read(b[:])
++		if len(bytes.Trim(b[:n], " \t\r\n")) != 0 {
++			return errors.New("trailing data")
++		}
++		if err == io.EOF {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++	}
++}
++
+ // parsePruneHistoryPayload validates a prune frame's structure. Live code
+ // calls it before appending so a frame replay would reject is never
+ // journaled; replay calls it so a malformed frame is journal corruption.
+@@ -40537,7 +40563,7 @@
+ 	if err := dec.Decode(&p); err != nil {
+ 		return p, fmt.Errorf("prune-history: %w", err)
+ 	}
+-	if dec.More() {
++	if !jsonDocumentEnd(payload, dec) {
+ 		return p, errors.New("prune-history: trailing data or no entries")
+ 	}
+ 	return p, validatePruneHistoryPayload(p)
+@@ -80106,7 +80132,7 @@
+ 	if err := dec.Decode(v); err != nil {
+ 		return err
+ 	}
+-	if dec.More() {
++	if !jsonDocumentEnd(data, dec) {
+ 		return errors.New("trailing data")
+ 	}
+ 	got := *sum
+@@ -157303,7 +157329,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "6bdbb5f2debb2aee561863e8ce033c29378f649c01f6b692752f8287f482f2bb"
+ 
+ // END rgProducerSource
+ 
+@@ -203778,7 +203804,7 @@
+ 	dec := json.NewDecoder(bytes.NewReader(body))
+ 	dec.DisallowUnknownFields()
+ 	err := dec.Decode(v)
+-	if err == nil && dec.More() {
++	if err == nil && !jsonDocumentEnd(body, dec) {
+ 		err = errors.New("trailing data")
+ 	}
+ 	if err != nil {
+@@ -240276,7 +240302,7 @@
+ func parseBudgetPolicy(data []byte) (p BudgetPolicy, err error) {
+ 	dec := json.NewDecoder(bytes.NewReader(data))
+ 	dec.DisallowUnknownFields() // a misspelt limit must not be no limit
+-	if err = dec.Decode(&p); err == nil && dec.More() {
++	if err = dec.Decode(&p); err == nil && !jsonDocumentEnd(data, dec) {
+ 		err = errors.New("trailing data")
+ 	}
+ 	if err != nil {
+@@ -242853,7 +242879,9 @@
+ 	if err != nil {
+ 		return bad("%v", err)
+ 	}
+-	d := json.NewDecoder(io.LimitReader(z, historyMaxText))
++	defer z.Close()
++	limit := &io.LimitedReader{R: z, N: historyMaxText + 1}
++	d := json.NewDecoder(limit)
+ 	d.DisallowUnknownFields()
+ 	var h historyHead
+ 	if err := d.Decode(&h); err != nil {
+@@ -242889,8 +242917,8 @@
+ 		}
+ 		x.d.Entries = append(x.d.Entries, e)
+ 	}
+-	if d.More() {
+-		return bad("trailing data")
++	if err := jsonWhitespaceTail(io.MultiReader(d.Buffered(), limit)); err != nil || limit.N == 0 {
++		return bad("trailing data, unreadable end or text limit")
+ 	}
+ 	if x.state = x.digest(); x.state != h.State {
+ 		return bad("its lines do not give its state")
+@@ -244544,7 +244572,7 @@
+ 	if err := d.Decode(&c); err != nil {
+ 		return nil, &lifecycleError{"MalformedXML", "the configuration could not be read, or has what ZeroS3 does not support: " + err.Error()}
+ 	}
+-	if d.More() {
++	if !jsonDocumentEnd(b, d) {
+ 		return nil, &lifecycleError{"MalformedXML", "data after the configuration"}
+ 	}
+ 	return newLifecycle(c)
