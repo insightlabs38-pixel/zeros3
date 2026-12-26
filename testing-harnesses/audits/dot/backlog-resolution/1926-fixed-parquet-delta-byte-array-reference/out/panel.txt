@@ -1,0 +1,21 @@
+=== RUN   TestBacklogReferenceDeltaFixed1926
+=== RUN   TestBacklogReferenceDeltaFixed1926/paths-sha16-sorted-v1
+    ref_1926_test.go:167: file=paths-sha16-sorted-v1 width=16 rows=4574 present=4574 pages=5 originalValues=71464 canonicalFixed=73184 exactLayout=2724 estimatedOriginal=71464 estimatedCanonLayout=74534
+=== RUN   TestBacklogReferenceDeltaFixed1926/paths-sha16-shuffled-v2
+    ref_1926_test.go:167: file=paths-sha16-shuffled-v2 width=16 rows=4574 present=4574 pages=5 originalValues=74063 canonicalFixed=73184 exactLayout=892 estimatedOriginal=74063 estimatedCanonLayout=73444
+=== RUN   TestBacklogReferenceDeltaFixed1926/lines-sha32-sorted-v2
+    ref_1926_test.go:167: file=lines-sha32-sorted-v2 width=32 rows=12000 present=12000 pages=16 originalValues=253361 canonicalFixed=384000 exactLayout=15904 estimatedOriginal=253361 estimatedCanonLayout=255758
+=== RUN   TestBacklogReferenceDeltaFixed1926/lines-sha32-null-v1
+    ref_1926_test.go:167: file=lines-sha32-null-v1 width=32 rows=12000 present=11076 pages=16 originalValues=235675 canonicalFixed=354432 exactLayout=14702 estimatedOriginal=235675 estimatedCanonLayout=239078
+=== RUN   TestBacklogReferenceDeltaFixed1926/offsets8-v2
+    ref_1926_test.go:167: file=offsets8-v2 width=8 rows=12000 present=12000 pages=6 originalValues=20849 canonicalFixed=96000 exactLayout=7260 estimatedOriginal=17937 estimatedCanonLayout=13519
+=== RUN   TestBacklogReferenceDeltaFixed1926/offsets8-null-v1
+    ref_1926_test.go:167: file=offsets8-null-v1 width=8 rows=12000 present=11294 pages=6 originalValues=19825 canonicalFixed=90352 exactLayout=6942 estimatedOriginal=17260 estimatedCanonLayout=13195
+--- PASS: TestBacklogReferenceDeltaFixed1926 (0.19s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/paths-sha16-sorted-v1 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/paths-sha16-shuffled-v2 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/lines-sha32-sorted-v2 (0.09s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/lines-sha32-null-v1 (0.05s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/offsets8-v2 (0.02s)
+    --- PASS: TestBacklogReferenceDeltaFixed1926/offsets8-null-v1 (0.01s)
+PASS

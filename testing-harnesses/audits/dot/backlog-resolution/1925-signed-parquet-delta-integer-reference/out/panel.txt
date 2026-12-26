@@ -1,0 +1,50 @@
+=== RUN   TestBacklogReferenceDeltaInteger1925
+=== RUN   TestBacklogReferenceDeltaInteger1925/sizes-sorted-i32-v1
+    ref_1925_test.go:156: file=sizes-sorted-i32-v1 width=4 pages=3 rows=4574 present=4574 originalValues=2133 exactLayout=253 canonicalBytes=18296 estimatedOriginalPagePrice=1952 estimatedCanonicalPlusLayout=2831 decoderReplayWall=163.798µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/sizes-shuffled-i32-v2
+    ref_1925_test.go:156: file=sizes-shuffled-i32-v2 width=4 pages=3 rows=4574 present=4574 originalValues=10343 exactLayout=329 canonicalBytes=18296 estimatedOriginalPagePrice=10343 estimatedCanonicalPlusLayout=8357 decoderReplayWall=672.455µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/source-word-null-i32-v1
+    ref_1925_test.go:156: file=source-word-null-i32-v1 width=4 pages=6 rows=12000 present=11076 originalValues=45760 exactLayout=1584 canonicalBytes=44304 estimatedOriginalPagePrice=44613 estimatedCanonicalPlusLayout=18665 decoderReplayWall=2.551203ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/source-words-i64-v2
+    ref_1925_test.go:156: file=source-words-i64-v2 width=8 pages=6 rows=12000 present=12000 originalValues=97003 exactLayout=1111 canonicalBytes=96000 estimatedOriginalPagePrice=97003 estimatedCanonicalPlusLayout=34071 decoderReplayWall=8.385705ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/line-offsets-i64-v2
+    ref_1925_test.go:156: file=line-offsets-i64-v2 width=8 pages=6 rows=12000 present=12000 originalValues=11185 exactLayout=374 canonicalBytes=96000 estimatedOriginalPagePrice=11055 estimatedCanonicalPlusLayout=10323 decoderReplayWall=928.767µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/overflow-i32-v1
+    ref_1925_test.go:156: file=overflow-i32-v1 width=4 pages=5 rows=10000 present=10000 originalValues=40813 exactLayout=922 canonicalBytes=40000 estimatedOriginalPagePrice=731 estimatedCanonicalPlusLayout=378 decoderReplayWall=1.238991ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/overflow-i64-v2
+    ref_1925_test.go:156: file=overflow-i64-v2 width=8 pages=5 rows=10000 present=10000 originalValues=80992 exactLayout=1083 canonicalBytes=80000 estimatedOriginalPagePrice=769 estimatedCanonicalPlusLayout=526 decoderReplayWall=4.052791ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v1-snappy-p16384
+    ref_1925_test.go:156: file=go-v1-snappy-p16384 width=8 pages=6 rows=12000 present=12000 originalValues=18539 exactLayout=761 canonicalBytes=96000 estimatedOriginalPagePrice=17712 estimatedCanonicalPlusLayout=16585 decoderReplayWall=2.973042ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v1-zstd-p16384
+    ref_1925_test.go:156: file=go-v1-zstd-p16384 width=8 pages=6 rows=12000 present=12000 originalValues=18539 exactLayout=761 canonicalBytes=96000 estimatedOriginalPagePrice=17712 estimatedCanonicalPlusLayout=16585 decoderReplayWall=1.117557ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v1-snappy-p65536
+    ref_1925_test.go:156: file=go-v1-snappy-p65536 width=8 pages=3 rows=12000 present=12000 originalValues=18354 exactLayout=724 canonicalBytes=96000 estimatedOriginalPagePrice=17842 estimatedCanonicalPlusLayout=16330 decoderReplayWall=1.135405ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v1-zstd-p65536
+    ref_1925_test.go:156: file=go-v1-zstd-p65536 width=8 pages=3 rows=12000 present=12000 originalValues=18354 exactLayout=724 canonicalBytes=96000 estimatedOriginalPagePrice=17842 estimatedCanonicalPlusLayout=16330 decoderReplayWall=1.577843ms
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v2-snappy-p16384
+    ref_1925_test.go:156: file=go-v2-snappy-p16384 width=8 pages=6 rows=12000 present=12000 originalValues=1745 exactLayout=639 canonicalBytes=96000 estimatedOriginalPagePrice=206 estimatedCanonicalPlusLayout=967 decoderReplayWall=286.29µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v2-zstd-p16384
+    ref_1925_test.go:156: file=go-v2-zstd-p16384 width=8 pages=6 rows=12000 present=12000 originalValues=1745 exactLayout=639 canonicalBytes=96000 estimatedOriginalPagePrice=206 estimatedCanonicalPlusLayout=967 decoderReplayWall=159.36µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v2-snappy-p65536
+    ref_1925_test.go:156: file=go-v2-snappy-p65536 width=8 pages=3 rows=12000 present=12000 originalValues=1095 exactLayout=601 canonicalBytes=96000 estimatedOriginalPagePrice=106 estimatedCanonicalPlusLayout=497 decoderReplayWall=113.171µs
+=== RUN   TestBacklogReferenceDeltaInteger1925/go-v2-zstd-p65536
+    ref_1925_test.go:156: file=go-v2-zstd-p65536 width=8 pages=3 rows=12000 present=12000 originalValues=1095 exactLayout=601 canonicalBytes=96000 estimatedOriginalPagePrice=106 estimatedCanonicalPlusLayout=497 decoderReplayWall=98.458µs
+=== NAME  TestBacklogReferenceDeltaInteger1925
+    ref_1925_test.go:174: controlled legal arbitrary unused width and padding bytes exact
+--- PASS: TestBacklogReferenceDeltaInteger1925 (0.22s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/sizes-sorted-i32-v1 (0.00s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/sizes-shuffled-i32-v2 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/source-word-null-i32-v1 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/source-words-i64-v2 (0.03s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/line-offsets-i64-v2 (0.03s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/overflow-i32-v1 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/overflow-i64-v2 (0.03s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v1-snappy-p16384 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v1-zstd-p16384 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v1-snappy-p65536 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v1-zstd-p65536 (0.02s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v2-snappy-p16384 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v2-zstd-p16384 (0.02s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v2-snappy-p65536 (0.01s)
+    --- PASS: TestBacklogReferenceDeltaInteger1925/go-v2-zstd-p65536 (0.02s)
+PASS
