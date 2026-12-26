@@ -1,0 +1,11 @@
+=== RUN   TestBacklogZip64Forced1573
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=forced-small-wide size=3599439 entries=2 central=3599168 stock_entries=2 stock_err=<nil> reference_ns=131809
+    zeros3_backlog_zip64_forced1573_test.go:100: zip1573 original=3599439 canonical=9626425 stored=1 deflated=1 root=c5e1ca67d2da85f01b97d762dde75ca94f80f440c7b7708c56a5ba57e45d2d04 wall_ns=2486496506
+--- PASS: TestBacklogZip64Forced1573 (2.59s)
+=== RUN   FuzzBacklogZip64Valid1569
+=== RUN   FuzzBacklogZip64Valid1569/seed#0
+=== RUN   FuzzBacklogZip64Valid1569/seed#1
+--- PASS: FuzzBacklogZip64Valid1569 (0.00s)
+    --- PASS: FuzzBacklogZip64Valid1569/seed#0 (0.00s)
+    --- PASS: FuzzBacklogZip64Valid1569/seed#1 (0.00s)
+PASS
