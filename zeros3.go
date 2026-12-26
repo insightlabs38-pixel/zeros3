@@ -197513,6 +197513,9 @@ type volState struct {
 	removed map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
+
+	published uint64              // counts generations of trees that got their names
+	captured  map[string][]string // by a tree's generation: the generations its capture names, none if it is not one
 }
 
 // volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
@@ -197760,6 +197763,9 @@ func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, er
 			if renamed = true; commit != nil {
 				commit()
 			}
+			if k == fileTreeKind {
+				s.vols.published++
+			}
 		}
 	}
 	s.vols.mu.Unlock()
@@ -197811,23 +197817,14 @@ func (s *Store) VolumeDeleteGeneration(vol string, gen uint64) error {
 	return s.volRemove(vol, []uint64{gen}, false)
 }
 
-// VolumeRetain deletes the generations of vol older than its keep newest, except those with an open reader, and
-// returns how many it deleted.
+// VolumeRetain deletes the generations of vol older than its keep newest, except those with an open reader and those
+// that a capture names (section 16zj2), and returns how many it deleted.
 func (s *Store) VolumeRetain(vol string, keep int) (int, error) {
 	gens, err := s.VolumeGenerations(vol)
 	if err != nil {
 		return 0, err
 	}
-	n := 0
-	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
-		if err := s.volRemove(vol, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
-			continue
-		} else if err != nil {
-			return n, err
-		}
-		n++
-	}
-	return n, nil
+	return s.retainRoots(volumeKind, vol, gens[:max(0, len(gens)-max(keep, 1))])
 }
 
 // VolumeDelete removes a volume. Generations go oldest first, so a crash leaves the head in place.
@@ -197844,6 +197841,11 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 }
 
 func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) error {
+	return s.removeRootsIf(k, vol, gens, all, nil)
+}
+
+// removeRootsIf is removeRoots, unless ok, called when no root can be published any more, says no.
+func (s *Store) removeRootsIf(k *rootKind, vol string, gens []uint64, all bool, ok func() error) error {
 	if s.sharedOpen {
 		return errors.New("volume: the store is open read-only")
 	}
@@ -197859,6 +197861,11 @@ func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) er
 				return fmt.Errorf("%w: generation %d has an open reader", errVolumeBusy, g)
 			}
 		}
+		if ok != nil {
+			if err := ok(); err != nil {
+				return err
+			}
+		}
 		if s.vols.removed == nil {
 			s.vols.removed = map[string]bool{}
 		}
@@ -197869,6 +197876,7 @@ func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) er
 		}
 		for _, g := range gens {
 			s.vols.removed[volKey(vol, g)] = true
+			delete(s.vols.captured, volKey(vol, g))
 			if err := os.Remove(s.rootPath(k, vol, g)); os.IsNotExist(err) {
 				return k.none
 			} else if err != nil {
@@ -207317,16 +207325,7 @@ func (s *Store) FileTreeRetain(id string, keep int) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	n := 0
-	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
-		if err := s.removeRoots(fileTreeKind, id, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
-			continue
-		} else if err != nil {
-			return n, err
-		}
-		n++
-	}
-	return n, nil
+	return s.retainRoots(fileTreeKind, id, gens[:max(0, len(gens)-max(keep, 1))])
 }
 
 // FileTreeDelete removes a tree, oldest generation first, so a crash leaves the head in place.
@@ -228999,6 +228998,8 @@ type CaptureRecord struct {
 	Created    time.Time       `json:"created"`            // the instant, by the server's clock
 	Declared   string          `json:"declared,omitempty"` // the caller's word, not checked
 	Members    []CaptureMember `json:"members"`
+	// Of is the capture, SERIES@N, that this one keeps: the same members, at the same instant (section 16zj2).
+	Of string `json:"of,omitempty"`
 }
 
 // CaptureRequest asks for a capture. A new series needs a name and members and takes the caller's ID; further captures
@@ -229011,6 +229012,7 @@ type CaptureRequest struct {
 	Name      string          `json:"name,omitempty"`
 	Declared  string          `json:"declared,omitempty"`
 	Members   []CaptureMember `json:"members,omitempty"`
+	Of        string          `json:"of,omitempty"` // of a new series: name the members of this capture, SERIES@N, as they are
 }
 
 // CaptureResult is a record with what only the server knows.
@@ -229468,6 +229470,9 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 		head.Present = true
 		return head, nil
 	}
+	if req.Of != "" {
+		return s.captureKeep(&req, cmp.Or(err, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series)))
+	}
 	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: req.Name, Series: req.Series, Generation: 1,
 		Operation: req.Operation, Declared: req.Declared, Members: slices.Clone(req.Members)}
 	var t *FileTree
@@ -229570,19 +229575,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			return nil, fmt.Errorf("member %s: %w", m.Name, err)
 		}
 	}
-	b, err := json.MarshalIndent(rec, "", " ")
-	if err != nil {
-		return nil, err
-	}
-	if len(b) > captureMax {
-		return nil, capErr("the record is too large")
-	}
-	f, err := t.OpenFile(captureFile, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
-	if err != nil {
-		return nil, err
-	}
-	_, err = f.WriteAt(append(b, '\n'), 0)
-	if err = errors.Join(err, f.Close()); err != nil {
+	if err := rec.write(t); err != nil {
 		return nil, err
 	}
 	root, err := t.Commit()
@@ -229590,6 +229583,23 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 		return nil, err
 	}
 	return &CaptureResult{CaptureRecord: *rec, Commitment: hex.EncodeToString(root.commit[:]), Pause: c.pause.Microseconds(), Tries: c.tries}, nil
+}
+
+// write makes the record the content of the series' next generation.
+func (c *CaptureRecord) write(t *FileTree) error {
+	b, err := json.MarshalIndent(c, "", " ")
+	if err != nil {
+		return err
+	}
+	if len(b) > captureMax {
+		return capErr("the record is too large")
+	}
+	f, err := t.OpenFile(captureFile, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteAt(append(b, '\n'), 0)
+	return errors.Join(err, f.Close())
 }
 
 const hookCaptureMembers = "capture-members-stored"
@@ -229661,6 +229671,21 @@ func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err er
 	if keep < 1 {
 		return res, capErr("keep at least one")
 	}
+	return s.capturePrune(series, keep)
+}
+
+// CaptureDelete removes a series with all its captures, and what was made for them unless another capture names it.
+func (s *Store) CaptureDelete(series string) (res CapturePruned, err error) {
+	if res, err = s.capturePrune(series, 0); err == nil && res.Kept > 0 {
+		err = fmt.Errorf("%w: %d captures of series %s are in use", errVolumeBusy, res.Kept, series)
+	}
+	if err == nil {
+		err = s.FileTreeDelete(series)
+	}
+	return res, err
+}
+
+func (s *Store) capturePrune(series string, keep int) (res CapturePruned, err error) {
 	if _, err := s.CaptureAt(series, 0, false); err != nil {
 		return res, err
 	}
@@ -229731,6 +229756,10 @@ func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err er
 		}
 		for i := range r.Members {
 			named[r.Members[i].root()]--
+		}
+		if r == old[len(old)-1] && keep == 0 { // the last record goes with the series
+			res.Captures++
+			continue
 		}
 		if err := s.removeRoots(fileTreeKind, series, []uint64{r.Generation}, false); errors.Is(err, errVolumeBusy) {
 			res.Kept++
@@ -230690,6 +230719,8 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		}
 	case r.Method == http.MethodGet:
 		res, err = s.CaptureAt(series, gen, look)
+	case r.Method == http.MethodDelete && series != "":
+		res, err = s.CaptureDelete(series)
 	case r.Method == http.MethodPost && series != "":
 		if keep > 1<<31 {
 			keep = 0
@@ -230940,6 +230971,8 @@ The snapshots, volumes and file trees of one application, captured at one instan
                               content is not read
   verify SERIES[@N]           read and check every byte (not with -endpoint)
   prune -keep N SERIES        remove older captures and what was made for them
+  keep -name NAME SERIES@N    one capture under a series of its own, which prune and retention rules leave alone; no copy
+  delete SERIES               the whole series, and what was made for it unless another capture names it
   send -from URL -to URL [-wire-link-mbit N] SERIES[@N]   to another running server: only what it lacks, the record last
   archive -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]...   as one file (see zeros3 archive)
   restore -out DIR [-owners] SERIES[@N] [MEMBER[/PATH]...]   as files; the same command goes on after an interruption
@@ -231051,11 +231084,25 @@ func runCapture(args []string) {
 			if series, gen, err = captureArg(f.Arg(0)); err != nil {
 				return nil, err
 			}
-			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" && (cmd != "diff" || f.NArg() > 2) || gen != 0 && (cmd == "take" || cmd == "prune") {
+			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" && (cmd != "diff" || f.NArg() > 2) || gen != 0 && (cmd == "take" || cmd == "prune" || cmd == "delete") || gen == 0 && cmd == "keep" {
 				usage()
 			}
 		}
 		switch cmd {
+		case "delete":
+			if remote {
+				var r CapturePruned
+				err := captureCall(cfg, http.MethodDelete, url.Values{"series": {series}}, nil, &r)
+				return r, err
+			}
+			return with(true, func(s *Store) (any, error) { return s.CaptureDelete(series) })
+		case "keep":
+			req := CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: *name, Declared: *declared, Of: f.Arg(0)}
+			if !remote {
+				return with(true, func(s *Store) (any, error) { return s.CaptureTake(req, nil) })
+			}
+			r := &CaptureResult{}
+			return r, captureCall(cfg, http.MethodPost, url.Values{}, req, r)
 		case "create", "take":
 			req := CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Name: *name, Declared: *declared}
 			if cmd == "create" {
@@ -232003,6 +232050,146 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		x.note(*c, limit)
 	}
 	return nil
+}
+
+// ---- captures that stay --------------------------------------------------------------
+//
+// Retention rules count generations and know nothing of captures, so a rule for a volume could take away what a capture needs.
+// They now leave out what a capture names, as they leave out what is read. An explicit deletion of a generation or
+// snapshot is carried out as before.
+//
+// To keep one capture of a series that is pruned, `capture keep` gives its members a second record, in a series of its own.
+// Nothing is copied, and prune never removes what two captures name. The members go with the last record that names them.
+
+// captureKeep makes a new series whose first capture names the members of another capture.
+func (s *Store) captureKeep(req *CaptureRequest, none error) (*CaptureResult, error) {
+	if !errors.Is(none, errNoSuchFileTree) {
+		return nil, none
+	}
+	id, gen, err := captureArg(req.Of)
+	if err != nil || gen == 0 || !req.New || !validBuildJob(req.Name) || len(req.Members) > 0 {
+		return nil, capErr("to keep a capture takes SERIES@N and a name of letters, digits, '.', '_' and '-' for a new series")
+	}
+	x, err := s.captureSideAt(id, gen) // held, so nothing removes a member until the record names it
+	if err != nil {
+		return nil, err
+	}
+	defer x.hold.close()
+	c, err := s.CaptureAt(id, gen, false)
+	if err != nil {
+		return nil, err
+	}
+	rec := c.CaptureRecord
+	rec.Name, rec.Series, rec.Generation, rec.Operation, rec.Of = req.Name, req.Series, 1, req.Operation, req.Of
+	rec.Declared = cmp.Or(req.Declared, rec.Declared)
+	t, err := s.fileTreeNewOnly(req.Series)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	if err := rec.write(t); err != nil {
+		return nil, err
+	}
+	root, err := t.Commit()
+	if err != nil {
+		return nil, err
+	}
+	return &CaptureResult{CaptureRecord: rec, Commitment: hex.EncodeToString(root.commit[:])}, nil
+}
+
+// capturedRoots returns the generations of volumes and trees that some capture names, and the count of publications that
+// this holds for. Captures do not change, so each is read once while the store is open.
+func (s *Store) capturedRoots() (named map[string]bool, at uint64, err error) {
+	s.vols.mu.Lock()
+	at = s.vols.published
+	s.vols.mu.Unlock()
+	named = map[string]bool{}
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, 0, err
+	}
+	for _, id := range ids {
+		gens, err := s.FileTreeGenerations(id)
+		if errors.Is(err, errNoSuchFileTree) {
+			continue
+		} else if err != nil {
+			return nil, 0, err
+		}
+		for _, g := range slices.Backward(gens) {
+			key := volKey(id, g)
+			s.vols.mu.Lock()
+			l, known := s.vols.captured[key]
+			s.vols.mu.Unlock()
+			if !known {
+				c, err := s.CaptureAt(id, g, false)
+				if errors.Is(err, errNoSuchFileTree) {
+					continue
+				} else if err != nil && !errors.Is(err, errVolumeArgument) {
+					return nil, 0, fmt.Errorf("%s, which may be a capture: %w", key, err)
+				} else if err == nil {
+					l = []string{}
+					for i := range c.Members {
+						if m := &c.Members[i]; m.Kind != "snapshot" {
+							l = append(l, volKey(m.ID, m.Generation))
+						}
+					}
+				}
+				s.vols.mu.Lock()
+				if s.vols.captured == nil {
+					s.vols.captured = map[string][]string{}
+				}
+				if _, err := os.Lstat(s.rootPath(fileTreeKind, id, g)); err == nil { // removals wait for the lock
+					s.vols.captured[key] = l
+				}
+				s.vols.mu.Unlock()
+			}
+			if l == nil {
+				break // not a series
+			}
+			for _, k := range l {
+				named[k] = true
+			}
+		}
+	}
+	return named, at, nil
+}
+
+// retainRoots deletes generations for a retention rule: not those that are read, nor those that a capture names. A capture
+// under way holds readers until its record is there, and is seen by the count after that.
+func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err error) {
+	if len(gens) == 0 {
+		return 0, nil
+	}
+	again := errors.New("published since")
+	var named map[string]bool
+	var at uint64
+	for i := 0; i < len(gens); {
+		if named == nil {
+			if named, at, err = s.capturedRoots(); err != nil {
+				return n, err
+			}
+		}
+		if named[volKey(id, gens[i])] {
+			i++
+			continue
+		}
+		err := s.removeRootsIf(k, id, []uint64{gens[i]}, false, func() error {
+			if s.vols.published != at {
+				return again
+			}
+			return nil
+		})
+		if err == again {
+			named = nil
+			continue
+		} else if err == nil {
+			n++
+		} else if !errors.Is(err, errVolumeBusy) {
+			return n, err
+		}
+		i++
+	}
+	return n, nil
 }
 
 // =============================================================================
@@ -239222,7 +239409,7 @@ var ownerOps = map[string]bool{
 	"PUT " + zeros3AppendPath: true, "GET " + zeros3OperationPath: true, "GET " + zeros3ExportPath: true, "POST " + zeros3ComposePath: true, "POST " + zeros3TransactionPath: true,
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
-	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -239496,6 +239683,9 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 		if none != nil && s.ownHas(o, kind, id, none) != nil {
 			return fmt.Errorf("member %s: %w", m.Name, none)
 		}
+	}
+	if of, _, _ := strings.Cut(q.Of, "@"); of != "" && s.ownHas(o, "tree", of, errNoSuchFileTree) != nil {
+		return errNoSuchFileTree
 	}
 	if s.ownHas(o, "tree", q.Series, errNoSuchFileTree) == nil {
 		return nil

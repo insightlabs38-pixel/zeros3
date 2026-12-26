@@ -494,3 +494,97 @@ func must2[T any](x T, err error) T {
 	}
 	return x
 }
+
+// What a capture names outlives the members' own retention rules and the pruning of its series, for as long as a record names it.
+func TestDF207Keep(t *testing.T) {
+	dir := t.TempDir()
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	w := df150New(t, s)
+	vol := df179Volume(t, s, 1<<20)
+	next := func(i int) {
+		_, err := s.PutObject("b", "k", fmt.Appendf(nil, "%d", i), "", nil)
+		mustOK(t, err)
+		df150Put(t, w, "f", fmt.Appendf(nil, "%d", i))
+		df150Commit(t, w)
+		vw := must2(s.VolumeOpenWriter(vol, 0))
+		must2(vw.WriteAt(fmt.Appendf(nil, "%d", i), 0))
+		must2(vw.Commit())
+		mustOK(t, vw.Close())
+	}
+	members := []CaptureMember{{Name: "docs", Kind: "snapshot", Bucket: "b"}, {Name: "conf", Kind: "tree", ID: w.id}, {Name: "disk", Kind: "volume", ID: vol}}
+	next(1)
+	c := df179Take(t, s, "", members...)
+	for i := 2; i < 6; i++ {
+		next(i)
+		df179Take(t, s, c.Series)
+		next(10 * i)
+	}
+	complete := func(series string, gens ...uint64) {
+		t.Helper()
+		for _, g := range gens {
+			r, err := s.CaptureVerify(series, g)
+			if err != nil || len(r.Missing) > 0 {
+				t.Fatalf("capture %d: %v, %v", g, r, err)
+			}
+		}
+	}
+	// 10 generations of each, 5 of them captured, and the newest stays.
+	if n := must2(s.FileTreeRetain(w.id, 1)); n != 3 {
+		t.Fatalf("%d generations of the tree went", n)
+	}
+	if n := must2(s.VolumeRetain(vol, 1)); n != 4 { // generation 1 is the empty volume
+		t.Fatalf("%d generations of the volume went", n)
+	}
+	complete(c.Series, 1, 2, 3, 4, 5)
+	req := CaptureRequest{Version: 1, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "before-upgrade", Of: c.Series + "@2"}
+	k := must2(s.CaptureTake(req, nil))
+	if k.Generation != 1 || k.Of != req.Of || !k.Created.Equal(must2(s.CaptureAt(c.Series, 2, false)).Created) {
+		t.Fatalf("%+v", k)
+	}
+	if again := must2(s.CaptureTake(req, nil)); !again.Present || again.Commitment != k.Commitment {
+		t.Fatalf("the same request again: %+v", again)
+	}
+	for _, bad := range []CaptureRequest{{Of: c.Series}, {Of: c.Series + "@99"}, {Of: c.Series + "@2", Members: members}, {Of: newUUIDv7() + "@1"}} {
+		bad.Version, bad.Series, bad.New, bad.Operation, bad.Name = 1, newUUIDv7(), true, newUUIDv7(), "x"
+		if _, err := s.CaptureTake(bad, nil); err == nil {
+			t.Fatalf("%+v was taken", bad)
+		}
+	}
+	p := must2(s.CapturePrune(c.Series, 1))
+	if p.Captures != 4 || p.Snapshots != 3 {
+		t.Fatalf("%+v", p)
+	}
+	complete(k.Series, 1)
+	complete(c.Series, 5)
+	must2(s.FileTreeRetain(w.id, 1))
+	must2(s.VolumeRetain(vol, 1))
+	must2(s.maintainOnline(context.Background(), MaintOptions{GC: true}))
+	mustOK(t, w.Close())
+	mustOK(t, s.Close())
+	s = df163Open(t, dir)
+	complete(k.Series, 1)
+	if _, err := s.CaptureRestore(k.Series, 1, dir+"-out", nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if g := must2(s.FileTreeGenerations(w.id)); !slices.Equal(g, []uint64{2, 8, 9}) {
+		t.Fatalf("generations of the tree: %d", g)
+	}
+	// Deleted, a series takes along what only it names.
+	if _, err := s.CaptureDelete(k.Series); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CaptureAt(k.Series, 0, false); !errors.Is(err, errNoSuchFileTree) {
+		t.Fatal(err)
+	}
+	if _, err := s.readSnapshot(k.Members[0].ID); !errors.Is(err, errNoSuchSnapshot) {
+		t.Fatal(err)
+	}
+	complete(c.Series, 5)
+	if n := must2(s.FileTreeRetain(w.id, 1)); n != 1 {
+		t.Fatalf("%d went", n)
+	}
+	if g := must2(s.FileTreeGenerations(w.id)); !slices.Equal(g, []uint64{8, 9}) {
+		t.Fatalf("generations of the tree: %d", g)
+	}
+}
