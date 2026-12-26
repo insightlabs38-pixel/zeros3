@@ -1,0 +1,15 @@
+=== RUN   TestBacklogZipCacheCharge1597
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=deflate-heavy mode=default old=37875 structural_lower=167696 corrected=167952 cache_limit=100663296 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=deflate-heavy mode=old-edge old=37875 structural_lower=167696 corrected=167952 cache_limit=151564 admitted=false rejected_backing=106496
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=deflate-heavy mode=new-edge old=37875 structural_lower=167696 corrected=167952 cache_limit=671808 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=deflate-heavy mode=below-new old=37875 structural_lower=167696 corrected=167952 cache_limit=671807 admitted=false rejected_backing=106496
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=opaque-mixed mode=default old=1570817 structural_lower=1728904 corrected=1729160 cache_limit=100663296 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=opaque-mixed mode=old-edge old=1570817 structural_lower=1728904 corrected=1729160 cache_limit=6283332 admitted=false rejected_backing=1712128
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=opaque-mixed mode=new-edge old=1570817 structural_lower=1728904 corrected=1729160 cache_limit=6916640 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=opaque-mixed mode=below-new old=1570817 structural_lower=1728904 corrected=1729160 cache_limit=6916639 admitted=false rejected_backing=1712128
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=stored4096 mode=default old=1966286 structural_lower=1597576 corrected=1597832 cache_limit=100663296 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=stored4096 mode=old-edge old=1966286 structural_lower=1597576 corrected=1597832 cache_limit=7865208 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=stored4096 mode=new-edge old=1966286 structural_lower=1597576 corrected=1597832 cache_limit=6391328 admitted=true rejected_backing=0
+    zeros3_backlog_zip_cachecharge1597_test.go:133: zip1597 fixture=stored4096 mode=below-new old=1966286 structural_lower=1597576 corrected=1597832 cache_limit=6391327 admitted=false rejected_backing=483328
+--- PASS: TestBacklogZipCacheCharge1597 (15.72s)
+PASS
