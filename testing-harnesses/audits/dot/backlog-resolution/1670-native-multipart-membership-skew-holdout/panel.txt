@@ -1,0 +1,79 @@
+=== RUN   TestBacklogUploadSkew1670
+=== RUN   TestBacklogUploadSkew1670/all-one-with-empty-buckets
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=true trial=0 ns=460325 alloc=680
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=false trial=0 ns=1144779 alloc=437600
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=true trial=1 ns=232802 alloc=680
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=false trial=1 ns=2133943 alloc=437600
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=true trial=2 ns=115585 alloc=680
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=0 stock=false trial=2 ns=604994 alloc=437600
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=true trial=0 ns=91077 alloc=0
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=false trial=0 ns=563742 alloc=436920
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=true trial=1 ns=93431 alloc=0
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=false trial=1 ns=878006 alloc=436920
+    regression_test.go:52: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=true trial=2 ns=95975 alloc=0
+    regression_test.go:55: skew1670 shape=all-one-with-empty-buckets cold target=7 stock=false trial=2 ns=1712818 alloc=436920
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=true trial=0 ns=18120929 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=false trial=1 ns=17532861 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=false trial=2 ns=16886836 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=true trial=3 ns=16482715 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=true trial=4 ns=17254361 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=hot stock=false trial=5 ns=18839424 alloc=174080
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=true trial=0 ns=15297365 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=false trial=1 ns=61212 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=false trial=2 ns=101773 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=true trial=3 ns=14280038 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=true trial=4 ns=14717499 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=cold stock=false trial=5 ns=63115 alloc=0
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=true trial=0 ns=20369776 alloc=130560
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=false trial=1 ns=19905945 alloc=130560
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=false trial=2 ns=15057873 alloc=130560
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=true trial=3 ns=34385255 alloc=130560
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=true trial=4 ns=27607141 alloc=130560
+    regression_test.go:88: skew1670 shape=all-one-with-empty-buckets mix=mixed stock=false trial=5 ns=92449287 alloc=130560
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=false trial=0 ns=222597755 alloc=947968
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=true trial=1 ns=149288210 alloc=1060136
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=true trial=2 ns=10159955 alloc=1058816
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=false trial=3 ns=22993343 alloc=945448
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=false trial=4 ns=8567711 alloc=944128
+    regression_test.go:113: skew1670 shape=all-one-with-empty-buckets mutate indexed=true trial=5 ns=5854963 alloc=1059352
+=== RUN   TestBacklogUploadSkew1670/98pct-one
+    regression_test.go:52: skew1670 shape=98pct-one cold target=0 stock=true trial=0 ns=254545 alloc=680
+    regression_test.go:55: skew1670 shape=98pct-one cold target=0 stock=false trial=0 ns=2151600 alloc=442584
+    regression_test.go:52: skew1670 shape=98pct-one cold target=0 stock=true trial=1 ns=276748 alloc=680
+    regression_test.go:55: skew1670 shape=98pct-one cold target=0 stock=false trial=1 ns=3383390 alloc=442584
+    regression_test.go:52: skew1670 shape=98pct-one cold target=0 stock=true trial=2 ns=93671 alloc=680
+    regression_test.go:55: skew1670 shape=98pct-one cold target=0 stock=false trial=2 ns=5099592 alloc=442584
+    regression_test.go:52: skew1670 shape=98pct-one cold target=7 stock=true trial=0 ns=122405 alloc=0
+    regression_test.go:55: skew1670 shape=98pct-one cold target=7 stock=false trial=0 ns=1090276 alloc=441904
+    regression_test.go:52: skew1670 shape=98pct-one cold target=7 stock=true trial=1 ns=598063 alloc=0
+    regression_test.go:55: skew1670 shape=98pct-one cold target=7 stock=false trial=1 ns=776663 alloc=441904
+    regression_test.go:52: skew1670 shape=98pct-one cold target=7 stock=true trial=2 ns=63206 alloc=0
+    regression_test.go:55: skew1670 shape=98pct-one cold target=7 stock=false trial=2 ns=522649 alloc=441904
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=true trial=0 ns=18384737 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=false trial=1 ns=17407111 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=false trial=2 ns=22134241 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=true trial=3 ns=19154240 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=true trial=4 ns=20700556 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=hot stock=false trial=5 ns=20917613 alloc=174080
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=true trial=0 ns=18531309 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=false trial=1 ns=94222 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=false trial=2 ns=238901 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=true trial=3 ns=16510678 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=true trial=4 ns=16195451 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=cold stock=false trial=5 ns=95113 alloc=0
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=true trial=0 ns=18119908 alloc=130560
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=false trial=1 ns=15403594 alloc=130560
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=false trial=2 ns=20165337 alloc=130560
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=true trial=3 ns=24526114 alloc=130560
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=true trial=4 ns=20483017 alloc=130560
+    regression_test.go:88: skew1670 shape=98pct-one mix=mixed stock=false trial=5 ns=13346318 alloc=130560
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=false trial=0 ns=5677275 alloc=945720
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=true trial=1 ns=4589051 alloc=945832
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=true trial=2 ns=3166273 alloc=944128
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=false trial=3 ns=5131070 alloc=944664
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=false trial=4 ns=5450181 alloc=945064
+    regression_test.go:113: skew1670 shape=98pct-one mutate indexed=true trial=5 ns=4516411 alloc=944128
+--- PASS: TestBacklogUploadSkew1670 (1.34s)
+    --- PASS: TestBacklogUploadSkew1670/all-one-with-empty-buckets (0.96s)
+    --- PASS: TestBacklogUploadSkew1670/98pct-one (0.38s)
+PASS

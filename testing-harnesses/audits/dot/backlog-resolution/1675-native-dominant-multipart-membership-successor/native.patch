@@ -1,0 +1,310 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32404,7 +32404,10 @@
+ 	// namespace is small and cheap to protect this way, and a single lock
+ 	// domain avoids a whole second class of cross-namespace race to reason
+ 	// about (e.g. a bucket delete racing an upload's completion).
+-	uploads map[string]*multipartUpload
++	uploads           map[string]*multipartUpload
++	uploadBucketIndex map[string]map[string]*multipartUpload // optional scoped lookup; authoritative uploads unchanged
++	uploadHeavyBucket string                                 // dominant bucket is cheaper to scan than duplicate
++	uploadHeavyN      int                                    // exact count for the optional dominant-bucket bypass
+ 
+ 	// ns holds the visible objects and every retained historical version
+ 	// (section 7a), keyed by bucket and key and ordered oldest-first per key
+@@ -39371,6 +39374,7 @@
+ 		uploads[r.ID] = u
+ 	}
+ 	s.buckets, s.uploads = buckets, uploads
++	s.resetUploadBucketIndexLocked()
+ 	s.ns.gen = g
+ 	s.ns.obj, s.ns.hist = g.tables()
+ 	s.ns.nsNotePublished(m.Offset, g.f)
+@@ -39556,6 +39560,7 @@
+ 		return 0, 0, errors.New("checkpoint: trailing namespace data")
+ 	}
+ 	s.buckets, s.uploads = staged.buckets, staged.uploads
++	s.resetUploadBucketIndexLocked()
+ 	s.ns.objMut, s.ns.histMut = staged.ns.objMut, staged.ns.histMut
+ 	return hdr.Offset, hdr.Sequence, nil
+ }
+@@ -39662,7 +39667,7 @@
+ 				partNumber: part.Number, size: part.Size, etag: part.ETag, chunks: part.Chunks, uploadedAt: part.Uploaded,
+ 			}
+ 		}
+-		s.uploads[row.ID] = u
++		s.putUploadLocked(u)
+ 	}
+ 	return nil
+ }
+@@ -40278,11 +40283,11 @@
+ 		for _, kv := range p.Metadata {
+ 			metadata[kv.Key] = kv.Value
+ 		}
+-		s.uploads[p.UploadID] = &multipartUpload{
++		s.putUploadLocked(&multipartUpload{
+ 			uploadID: p.UploadID, bucket: p.Bucket, key: p.Key,
+ 			contentType: p.ContentType, metadata: metadata, createdAt: p.CreatedAt,
+ 			parts: map[int]*multipartPart{},
+-		}
++		})
+ 	case recordTypeUploadPart:
+ 		var p journalUploadPartPayload
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+@@ -40310,7 +40315,7 @@
+ 		if _, ok := s.uploads[p.UploadID]; !ok {
+ 			return fmt.Errorf("seq %d: abort-multipart-upload for unknown upload %q", rec.seq, p.UploadID)
+ 		}
+-		delete(s.uploads, p.UploadID)
++		s.dropUploadLocked(p.UploadID)
+ 	case recordTypeCompleteMultipartUpload:
+ 		var p journalCompleteMultipartPayload
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+@@ -40337,7 +40342,7 @@
+ 		}); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
+-		delete(s.uploads, p.UploadID)
++		s.dropUploadLocked(p.UploadID)
+ 	case recordTypePutObjectRootV2:
+ 		var p journalPutPayloadV2
+ 		var prev journalArchivedVersionPayload
+@@ -40438,7 +40443,7 @@
+ 		}); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
+-		delete(s.uploads, p.UploadID)
++		s.dropUploadLocked(p.UploadID)
+ 	case recordTypeDeleteObjectRootV2:
+ 		var p journalDeleteObjectPayloadV2
+ 		var sum [32]byte
+@@ -40934,7 +40939,7 @@
+ 	// to publish into (commitObjectRoot's own re-check would then simply
+ 	// fail the eventual Complete call, but refusing the delete up front is
+ 	// both more honest and matches real S3's behavior).
+-	for _, up := range s.uploads {
++	for _, up := range s.uploadsForBucketLocked(name) {
+ 		if up.bucket == name {
+ 			return errBucketNotEmpty
+ 		}
+@@ -50093,15 +50098,139 @@
+ 	for _, kv := range md {
+ 		flatMetadata[kv.Key] = kv.Value
+ 	}
+-	s.uploads[uploadID] = &multipartUpload{
++	s.putUploadLocked(&multipartUpload{
+ 		uploadID: uploadID, bucket: bucket, key: key,
+ 		contentType: contentType, metadata: flatMetadata, createdAt: createdAt,
+ 		parts: map[int]*multipartPart{},
+-	}
++	})
+ 	s.nsMetadataDebtApplied()
+ 	return uploadID, nil
+ }
+ 
++// uploadsForBucketLocked is a process-local derived view for expensive
++// scoped scans. Small stores use the original map. The authoritative map
++// continues to drive all unscoped snapshots and reachability. Held: mu.
++func (s *Store) resetUploadBucketIndexLocked() {
++	s.uploadBucketIndex = nil
++	s.uploadHeavyBucket = ""
++	s.uploadHeavyN = 0
++}
++
++func (s *Store) uploadsForBucketLocked(bucket string) map[string]*multipartUpload {
++	if s.uploadHeavyBucket != "" && bucket == s.uploadHeavyBucket {
++		return s.uploads
++	}
++	if s.uploadBucketIndex == nil {
++		if len(s.uploads) < 256 || len(s.buckets) < 8 {
++			return s.uploads
++		}
++		if s.uploadHeavyBucket == "" {
++			// Admission counts, not a second full membership map. A dominant
++			// bucket already sees nearly the whole global map, so creating a
++			// duplicate index for it adds little value.
++			counts := make(map[string]int)
++			for _, u := range s.uploads {
++				counts[u.bucket]++
++			}
++			for b, n := range counts {
++				if n > len(s.uploads)*3/4 {
++					s.uploadHeavyBucket, s.uploadHeavyN = b, n
++					break
++				}
++			}
++			if bucket == s.uploadHeavyBucket {
++				return s.uploads
++			}
++		}
++		s.uploadBucketIndex = map[string]map[string]*multipartUpload{}
++		for id, u := range s.uploads {
++			if u.bucket == s.uploadHeavyBucket {
++				continue
++			}
++			m := s.uploadBucketIndex[u.bucket]
++			if m == nil {
++				m = map[string]*multipartUpload{}
++				s.uploadBucketIndex[u.bucket] = m
++			}
++			m[id] = u
++		}
++	}
++	m := s.uploadBucketIndex[bucket]
++	if s.uploadHeavyBucket == "" && len(m) > len(s.uploads)*3/4 {
++		s.uploadHeavyBucket, s.uploadHeavyN = bucket, len(m)
++		delete(s.uploadBucketIndex, bucket)
++		return s.uploads
++	}
++	return m
++}
++
++// A heavy bucket is deliberately absent from the optional membership map.
++// If its share drops below half, rebuild lazily (hysteresis avoids a
++// create/abort near the threshold causing repeated index builds).
++func (s *Store) uploadIndexAfterMutationLocked(bucket string) {
++	if s.uploadBucketIndex == nil && s.uploadHeavyBucket == "" {
++		return
++	}
++	if len(s.uploads) < 128 || s.uploadHeavyBucket != "" && s.uploadHeavyN < len(s.uploads)/2 {
++		s.resetUploadBucketIndexLocked()
++		return
++	}
++	if s.uploadBucketIndex != nil && s.uploadHeavyBucket == "" {
++		if m := s.uploadBucketIndex[bucket]; len(m) > len(s.uploads)*3/4 {
++			s.uploadHeavyBucket, s.uploadHeavyN = bucket, len(m)
++			delete(s.uploadBucketIndex, bucket)
++		}
++	}
++}
++
++func (s *Store) putUploadLocked(u *multipartUpload) {
++	old := s.uploads[u.uploadID]
++	if old != nil {
++		if old.bucket == s.uploadHeavyBucket {
++			s.uploadHeavyN--
++		}
++		if s.uploadBucketIndex != nil && old.bucket != s.uploadHeavyBucket {
++			m := s.uploadBucketIndex[old.bucket]
++			delete(m, u.uploadID)
++			if len(m) == 0 {
++				delete(s.uploadBucketIndex, old.bucket)
++			}
++		}
++	}
++	if u.bucket == s.uploadHeavyBucket {
++		s.uploadHeavyN++
++	} else if s.uploadBucketIndex != nil {
++		m := s.uploadBucketIndex[u.bucket]
++		if m == nil {
++			m = map[string]*multipartUpload{}
++			s.uploadBucketIndex[u.bucket] = m
++		}
++		m[u.uploadID] = u
++	}
++	s.uploads[u.uploadID] = u
++	s.uploadIndexAfterMutationLocked(u.bucket)
++}
++func (s *Store) dropUploadLocked(id string) {
++	old := s.uploads[id]
++	if old != nil {
++		if old.bucket == s.uploadHeavyBucket {
++			s.uploadHeavyN--
++		} else if s.uploadBucketIndex != nil {
++			m := s.uploadBucketIndex[old.bucket]
++			delete(m, id)
++			if len(m) == 0 {
++				delete(s.uploadBucketIndex, old.bucket)
++			}
++		}
++	}
++	delete(s.uploads, id)
++	bucket := ""
++	if old != nil {
++		bucket = old.bucket
++	}
++	s.uploadIndexAfterMutationLocked(bucket)
++}
++
+ // lookupUploadLocked resolves uploadID against bucket/key under s.mu,
+ // which every multipart operation below needs at both its validation step
+ // and (after any unlocked heavy work) its commit step -- the exact
+@@ -50737,7 +50866,7 @@
+ 		return err
+ 	}
+ 	budget.apply()
+-	delete(s.uploads, uploadID)
++	s.dropUploadLocked(uploadID)
+ 	s.nsMetadataDebtApplied()
+ 	return nil
+ }
+@@ -50821,13 +50950,13 @@
+ 	}
+ 	var out []*multipartUpload
+ 	if keyMarker == "" {
+-		for _, up := range s.uploads {
++		for _, up := range s.uploadsForBucketLocked(bucket) {
+ 			if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
+ 				out = append(out, up)
+ 			}
+ 		}
+ 	} else {
+-		for _, up := range s.uploads {
++		for _, up := range s.uploadsForBucketLocked(bucket) {
+ 			if up.bucket == bucket && strings.HasPrefix(up.key, prefix) && afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 				out = append(out, up)
+ 			}
+@@ -51717,7 +51846,7 @@
+ 		size: man.TotalLength, etag: man.ETag, contentType: man.ContentType, seq: seq,
+ 	}
+ 	s.objSet(bucket, key, entry, prev != nil)
+-	delete(s.uploads, uploadID)
++	s.dropUploadLocked(uploadID)
+ 	hist.apply(s, seq)
+ 	return entry, nil
+ }
+@@ -65564,7 +65693,7 @@
+ 	var eligible []*multipartUpload
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	for _, up := range s.uploads {
++	for _, up := range s.uploadsForBucketLocked(rule.Bucket) {
+ 		if up.bucket == rule.Bucket && strings.HasPrefix(up.key, rule.Prefix) && up.createdAt.Before(cutoff) {
+ 			eligible = append(eligible, up)
+ 			if len(eligible) == limit {
+@@ -108264,7 +108393,7 @@
+ 		x.bucketCreated = &at
+ 	}
+ 	uploads := 0
+-	for _, u := range s.uploads {
++	for _, u := range s.uploadsForBucketLocked(bucket) {
+ 		if u.bucket == bucket && strings.HasPrefix(u.key, list) {
+ 			uploads++
+ 		}
+@@ -157303,7 +157432,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "ff1020005a4b107848691eac8967b5d2f42ed455ad73be3a53b58d7d5ed9f1fc"
+ 
+ // END rgProducerSource
+ 
+@@ -237724,7 +237853,7 @@
+ func (s *Store) ownUploads(bucket string) (out []*multipartUpload) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	for _, u := range s.uploads {
++	for _, u := range s.uploadsForBucketLocked(bucket) {
+ 		if u.bucket == bucket {
+ 			out = append(out, u)
+ 		}
+@@ -245030,7 +245159,7 @@
+ 	var due []item
+ 	s := p.s
+ 	s.mu.Lock()
+-	for _, up := range s.uploads {
++	for _, up := range s.uploadsForBucketLocked(p.bucket) {
+ 		if up.bucket != p.bucket {
+ 			continue
+ 		}
