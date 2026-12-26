@@ -1,0 +1,55 @@
+=== RUN   TestActualFixedNorm1939
+    kernel_test.go:148: all514 exact actual producer chunks + controlled extreme; bytes=14662184
+    kernel_test.go:184: group=t5-zstd-base pair=0 baseline=true repeats=8 cpu_us=173456 wall=173.60769ms alloc=169344
+    kernel_test.go:184: group=t5-zstd-base pair=0 baseline=false repeats=8 cpu_us=34973 wall=34.860688ms alloc=0
+    kernel_test.go:184: group=t5-zstd-base pair=1 baseline=false repeats=8 cpu_us=34736 wall=34.824453ms alloc=0
+    kernel_test.go:184: group=t5-zstd-base pair=1 baseline=true repeats=8 cpu_us=205884 wall=205.70187ms alloc=169344
+    kernel_test.go:184: group=t5-zstd-base pair=2 baseline=true repeats=8 cpu_us=260488 wall=259.921565ms alloc=169344
+    kernel_test.go:184: group=t5-zstd-base pair=2 baseline=false repeats=8 cpu_us=53546 wall=53.277221ms alloc=0
+    kernel_test.go:184: group=t5-zstd-base pair=3 baseline=false repeats=8 cpu_us=58290 wall=58.311525ms alloc=0
+    kernel_test.go:184: group=t5-zstd-base pair=3 baseline=true repeats=8 cpu_us=280597 wall=279.568216ms alloc=169344
+    kernel_test.go:184: group=t5-zstd-base pair=4 baseline=true repeats=8 cpu_us=589246 wall=547.53161ms alloc=169344
+    kernel_test.go:184: group=t5-zstd-base pair=4 baseline=false repeats=8 cpu_us=92114 wall=91.305393ms alloc=0
+    kernel_test.go:184: group=t5-zstd-edit pair=0 baseline=true repeats=8 cpu_us=265013 wall=264.107907ms alloc=168000
+    kernel_test.go:184: group=t5-zstd-edit pair=0 baseline=false repeats=8 cpu_us=60412 wall=59.05023ms alloc=0
+    kernel_test.go:184: group=t5-zstd-edit pair=1 baseline=false repeats=8 cpu_us=45234 wall=44.928653ms alloc=0
+    kernel_test.go:184: group=t5-zstd-edit pair=1 baseline=true repeats=8 cpu_us=203030 wall=201.81195ms alloc=168000
+    kernel_test.go:184: group=t5-zstd-edit pair=2 baseline=true repeats=8 cpu_us=193363 wall=192.666739ms alloc=168000
+    kernel_test.go:184: group=t5-zstd-edit pair=2 baseline=false repeats=8 cpu_us=56070 wall=55.872401ms alloc=0
+    kernel_test.go:184: group=t5-zstd-edit pair=3 baseline=false repeats=8 cpu_us=62718 wall=62.409013ms alloc=0
+    kernel_test.go:184: group=t5-zstd-edit pair=3 baseline=true repeats=8 cpu_us=272800 wall=270.966545ms alloc=168000
+    kernel_test.go:184: group=t5-zstd-edit pair=4 baseline=true repeats=8 cpu_us=243806 wall=242.640561ms alloc=168000
+    kernel_test.go:184: group=t5-zstd-edit pair=4 baseline=false repeats=8 cpu_us=49013 wall=48.807842ms alloc=0
+    kernel_test.go:184: group=bert-gzip-big pair=0 baseline=true repeats=64 cpu_us=70632 wall=70.347652ms alloc=53760
+    kernel_test.go:184: group=bert-gzip-big pair=0 baseline=false repeats=64 cpu_us=14678 wall=14.641192ms alloc=0
+    kernel_test.go:184: group=bert-gzip-big pair=1 baseline=false repeats=64 cpu_us=14043 wall=13.976288ms alloc=0
+    kernel_test.go:184: group=bert-gzip-big pair=1 baseline=true repeats=64 cpu_us=71782 wall=71.428174ms alloc=53760
+    kernel_test.go:184: group=bert-gzip-big pair=2 baseline=true repeats=64 cpu_us=69053 wall=68.816968ms alloc=53760
+    kernel_test.go:184: group=bert-gzip-big pair=2 baseline=false repeats=64 cpu_us=13956 wall=13.925012ms alloc=0
+    kernel_test.go:184: group=bert-gzip-big pair=3 baseline=false repeats=64 cpu_us=14148 wall=14.119516ms alloc=0
+    kernel_test.go:184: group=bert-gzip-big pair=3 baseline=true repeats=64 cpu_us=73156 wall=71.72969ms alloc=53760
+    kernel_test.go:184: group=bert-gzip-big pair=4 baseline=true repeats=64 cpu_us=71475 wall=71.271347ms alloc=53760
+    kernel_test.go:184: group=bert-gzip-big pair=4 baseline=false repeats=64 cpu_us=13773 wall=13.721986ms alloc=0
+    kernel_test.go:184: group=llama-raw pair=0 baseline=true repeats=8 cpu_us=200406 wall=198.233896ms alloc=168000
+    kernel_test.go:184: group=llama-raw pair=0 baseline=false repeats=8 cpu_us=25324 wall=25.184521ms alloc=0
+    kernel_test.go:184: group=llama-raw pair=1 baseline=false repeats=8 cpu_us=24783 wall=24.685988ms alloc=0
+    kernel_test.go:184: group=llama-raw pair=1 baseline=true repeats=8 cpu_us=124508 wall=124.007553ms alloc=168000
+    kernel_test.go:184: group=llama-raw pair=2 baseline=true repeats=8 cpu_us=122348 wall=122.025861ms alloc=168000
+    kernel_test.go:184: group=llama-raw pair=2 baseline=false repeats=8 cpu_us=30698 wall=30.547146ms alloc=0
+    kernel_test.go:184: group=llama-raw pair=3 baseline=false repeats=8 cpu_us=26735 wall=26.631786ms alloc=0
+    kernel_test.go:184: group=llama-raw pair=3 baseline=true repeats=8 cpu_us=102532 wall=106.457497ms alloc=168000
+    kernel_test.go:184: group=llama-raw pair=4 baseline=true repeats=8 cpu_us=81881 wall=81.645139ms alloc=168000
+    kernel_test.go:184: group=llama-raw pair=4 baseline=false repeats=8 cpu_us=18380 wall=18.315641ms alloc=0
+    kernel_test.go:184: group=bert-shard-control pair=0 baseline=true repeats=64 cpu_us=44450 wall=44.328131ms alloc=43008
+    kernel_test.go:184: group=bert-shard-control pair=0 baseline=false repeats=64 cpu_us=10322 wall=10.293189ms alloc=0
+    kernel_test.go:184: group=bert-shard-control pair=1 baseline=false repeats=64 cpu_us=11423 wall=11.403196ms alloc=0
+    kernel_test.go:184: group=bert-shard-control pair=1 baseline=true repeats=64 cpu_us=42120 wall=42.021789ms alloc=43008
+    kernel_test.go:184: group=bert-shard-control pair=2 baseline=true repeats=64 cpu_us=74413 wall=74.072827ms alloc=43008
+    kernel_test.go:184: group=bert-shard-control pair=2 baseline=false repeats=64 cpu_us=15636 wall=15.565148ms alloc=0
+    kernel_test.go:184: group=bert-shard-control pair=3 baseline=false repeats=64 cpu_us=10240 wall=10.211176ms alloc=0
+    kernel_test.go:184: group=bert-shard-control pair=3 baseline=true repeats=64 cpu_us=40632 wall=40.542426ms alloc=43008
+    kernel_test.go:184: group=bert-shard-control pair=4 baseline=true repeats=64 cpu_us=50227 wall=50.123381ms alloc=43008
+    kernel_test.go:184: group=bert-shard-control pair=4 baseline=false repeats=64 cpu_us=13395 wall=13.357956ms alloc=0
+--- PASS: TestActualFixedNorm1939 (4.95s)
+PASS
+ok  	command-line-arguments	4.985s

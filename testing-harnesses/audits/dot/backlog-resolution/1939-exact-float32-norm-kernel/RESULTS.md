@@ -1,0 +1,5 @@
+# Fixed-width exact norm kernel reference: strong, not yet native
+
+Actual six Zarr3.5 producer tensor arrays and controlled extreme word panel, 514 chunks total14,662,184 valid bytes; independent Python rational expansion per finite float32 value, Go reused big.Int and fixed640-bit accumulator all exact every chunk including max finite, subnormal, signed zero, NaN/Inf. Exact per-chunk byte SHA and expected accumulator/counters preserved. Arithmetic bound <2^615 even at largest signed-64 slice; no silent overflow.
+
+Five rotated pairs, process CPU and total allocation of actual repeated scan groups: T5 base260,488→53,546µs (0.206), T5 edit243,806→56,070µs (.230), BERT big-endian71,475→14,043µs (.196), Llama122,348→25,324µs (.207), BERT control44,450→11,423µs (.257). Reused big.Int allocation169,344/168,000/53,760/168,000/43,008 B; fixed zero in every measured arm. Single-core standalone Go exact kernel under current shared host; not native engine, decoding or query end-to-end speed. Use fixed accumulator in future native Zarr facts implementation after actual CAS range and interpretation tests. No new format/default.
