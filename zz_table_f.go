@@ -719,7 +719,7 @@ func (s *Store) TableChange(ctx context.Context, x TableChange) (res TableCommit
 		if err != nil || ops == nil || x.DryRun {
 			return res, err
 		}
-		opt := FileTreeApplyOptions{Create: x.Create, Keep: x.Keep}
+		opt := FileTreeApplyOptions{Create: x.Create, Keep: x.Keep, Fold: res.FilesDeleted > 0}
 		if root != nil {
 			opt.Expect, opt.Commitment = root.Gen, root.commit
 		}
@@ -979,7 +979,7 @@ Tables of immutable Parquet files with snapshots, on an offline store (-store DI
 tree; TABLE is the tree's ID. Its metadata are Iceberg's (format version 2), so readers of that find it at s3://tree-TABLE.
   create [-schema FILE] [-partition SPEC] [-name NAME] [s3://BUCKET/KEY.parquet | s3://BUCKET/PREFIX/]...
                                        new table; without -schema it has the columns of the first file
-  import [-current] s3://BUCKET/.../X.metadata.json
+  import [-current] [-moved OLD=NEW] s3://BUCKET/.../X.metadata.json
                                        new table out of an Iceberg table that lies in a bucket
   add TABLE s3://BUCKET/KEY.parquet | s3://BUCKET/PREFIX/ ...
                                        (-merge-schema, -allow-unmapped, -set PARTITION=VALUE, -trust)
@@ -1123,6 +1123,15 @@ func runTable(args []string) {
 	schema := f.String("schema", "", "create: file with an Iceberg schema as JSON")
 	spec := f.String("partition", "", "create: partitions, as in \"day(ts), bucket[16](id)\"")
 	name := f.String("name", "", "create: a name that list shows")
+	moved := map[string]string{}
+	f.Func("moved", "import: OLD=s3://BUCKET/PREFIX: the metadata names files by OLD that lie there now; may be given again", func(p string) error {
+		i := strings.LastIndex(p, "=s3://")
+		if i <= 0 {
+			return errors.New("needs OLD=s3://BUCKET/PREFIX")
+		}
+		moved[p[:i]] = p[i+1:]
+		return nil
+	})
 	current := f.Bool("current", false, "import: only the current snapshot")
 	f.Int64Var(&a.snapshot, "snapshot", 0, "files: a snapshot")
 	f.StringVar(&a.asOf, "as-of", "", "files: what main was at this time, RFC 3339")
@@ -1175,7 +1184,7 @@ func runTable(args []string) {
 			partition(*spec)
 		}
 	case "import":
-		x.Create, x.Import = true, &TableImport{Metadata: arg[0], History: map[bool]string{true: "current"}[*current]}
+		x.Create, x.Import = true, &TableImport{Metadata: arg[0], History: map[bool]string{true: "current"}[*current], Moved: moved}
 	case "add":
 		files()
 	case "replace":

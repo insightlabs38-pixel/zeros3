@@ -63,6 +63,8 @@ type TableIf struct {
 type TableImport struct {
 	Metadata string `json:"metadata"`          // s3://BUCKET/KEY
 	History  string `json:"history,omitempty"` // all (every snapshot that is there) or current
+	// Moved says where files are now that the metadata names elsewhere: old beginnings of addresses, and s3://BUCKET/PREFIX.
+	Moved map[string]string `json:"moved,omitempty"`
 }
 
 // TableEvolve is one step to the next schema. Paths are names joined by dots.
@@ -251,6 +253,7 @@ type tableEdit struct {
 	x     *TableChange
 	now   int64
 	dirty bool
+	moved bool // it was another table's: what came before is not its history
 
 	puts []string // new metadata files, in v.fresh
 	data []FileTreeOp
@@ -363,7 +366,7 @@ func (e *tableEdit) conditions(ref string) error {
 func (e *tableEdit) ops() ([]FileTreeOp, error) {
 	m, v := e.m, e.v
 	m.LastUpdated = e.now
-	if v.version > 0 {
+	if v.version > 0 && !e.moved {
 		m.MetadataLog = append(m.MetadataLog, tableMetaLog{e.at(tableMetaPath(v.version)), v.metaTime})
 		most := tableKeepMeta
 		if n, err := strconv.Atoi(m.Properties[tableVersions]); err == nil && n >= 0 && n <= 1000 {

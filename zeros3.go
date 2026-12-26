@@ -208365,7 +208365,8 @@ type FileTree struct {
 	capSums []chunkSum
 	// own are the generations a mount made on its way, under s.vols.mu; nil: the writer's commits all stay. One gets in when
 	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
-	own map[uint64]bool
+	own   map[uint64]bool
+	clean bool // the next commit folds whatever it costs
 }
 
 // FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
@@ -209981,7 +209982,7 @@ func (t *FileTree) foldNow() (bool, error) {
 	for _, r := range v.runs {
 		n += r.size
 	}
-	if n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
+	if t.clean || n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
 		return true, nil
 	}
 	if v.tree.n == 0 {
@@ -244712,6 +244713,8 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+	"GET " + zeros3TablePrefix + "list": true, "GET " + zeros3TablePrefix + "show": true, "GET " + zeros3TablePrefix + "metadata": true, "GET " + zeros3TablePrefix + "files": true,
+	"GET " + zeros3TablePrefix + "check": true, "POST " + zeros3TablePrefix + "commit": true, "POST " + zeros3TablePrefix + "fork": true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -245025,7 +245028,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Tables: d.Tables, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -257715,6 +257718,7 @@ type FileTreeApplyOptions struct {
 	Expect     uint64   // refuse unless the head is this generation (0: any)
 	Commitment [32]byte // ... and is this one (zero: not asked)
 	Keep       int      // then delete generations but the newest so many (0: none)
+	Fold       bool     // leave no older nodes in use, which would keep what the batch removes
 }
 
 // FileTreeApplied is the answer to a batch.
@@ -257764,6 +257768,7 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 		return res, err
 	}
 	fireTestHook(hookTreeApplied)
+	t.clean = opt.Fold
 	if res.Root, err = t.Commit(); err != nil {
 		return res, err
 	}

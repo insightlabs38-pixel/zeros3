@@ -782,7 +782,15 @@ func mapValues[K comparable, V any](m map[K]V) (out []V) {
 // rebase writes every manifest and list anew for this tree. from finds what the old ones name; place says where a data file is here.
 func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *tableFile, rel string, had bool) (string, error)) error {
 	m := e.m
-	m.Location, m.UUID, m.MetadataLog, e.dirty = tableLocation(e.v.id), e.v.id, nil, true
+	m.Location, m.UUID, m.MetadataLog, e.dirty, e.moved = tableLocation(e.v.id), e.v.id, nil, true, true
+	if from == e.v { // the older files speak of the other table
+		e.drop[tableMetaPath(e.v.version)] = 0
+		for _, l := range old.MetadataLog {
+			if rel, err := from.rel(l.File); err == nil {
+				e.drop[rel] = 0
+			}
+		}
+	}
 	done, n := map[string]*tableManifest{}, 0
 	stem := fmt.Sprintf("%sr%x", tableMeta, tableRandomID()&0xffffffffff)
 	for i, s := range m.Snapshots {
@@ -869,6 +877,13 @@ func (e *tableEdit) adopt(ctx context.Context) error {
 	h := s.rootSources()
 	defer h.held.close()
 	open := func(at string) (*composeInput, ComposeSource, error) {
+		long := ""
+		for old := range e.x.Import.Moved {
+			if strings.HasPrefix(at, old) && len(old) > len(long) {
+				long = old
+			}
+		}
+		at = e.x.Import.Moved[long] + at[len(long):]
 		b, k, err := tableAddress(at)
 		if err != nil {
 			return nil, ComposeSource{}, err
