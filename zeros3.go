@@ -244664,12 +244664,36 @@ func (a bergAt) read(name string) ([]byte, error) {
 	return data, nil
 }
 
+// bergTree is the file tree whose S3 name a bucket is, "" for buckets: tables of section 16zz2 lie there.
+func bergTree(bucket string) string {
+	if id, ok := strings.CutPrefix(bucket, treeBucketPrefix); ok && validSnapshotUUID(id) {
+		return id
+	}
+	return ""
+}
+
 func (a bergAt) stat(name string, digest bool) (f IcebergFile, err error) {
 	bucket, key, err := a.place(name)
 	if err != nil {
 		return f, err
 	}
 	f.Path = name
+	if digest && bergTree(bucket) != "" { // the server describes objects only
+		resp, err := a.cfg.signAndDoStream(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil)
+		if err != nil {
+			return f, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode == http.StatusNotFound {
+			return f, fmt.Errorf("%w: %s", errBergMissing, name)
+		} else if resp.StatusCode != http.StatusOK {
+			return f, fmt.Errorf("%s: %s", name, resp.Status)
+		}
+		h := sha256.New()
+		f.Size, err = io.Copy(h, resp.Body)
+		f.SHA256, f.etag = hex.EncodeToString(h.Sum(nil)), resp.Header.Get("Etag")
+		return f, err
+	}
 	if digest {
 		cfg := a.cfg
 		cfg.Bucket, cfg.Key = bucket, key
@@ -245655,7 +245679,8 @@ type bergStage struct {
 	location        string
 	hintETag        string
 	mu              sync.Mutex
-	have            map[string]bool // names put
+	have            map[string]bool   // names put
+	trees           []*ComposeRequest // files of file trees
 	copies          []TransactionChange
 	written, copied int64
 	writtenN, copyN int
@@ -245718,6 +245743,13 @@ func (x *bergStage) take(f *IcebergFile, bucket, key string) error {
 	if err != nil {
 		return err
 	}
+	if tree := bergTree(b); tree != "" { // by reference to its chunks; f was read with its digest
+		x.trees = append(x.trees, &ComposeRequest{Version: 2, Bucket: x.bucket(), Key: bucket + "/" + key, Size: &f.Size, SHA256: f.SHA256, CutAtRanges: true,
+			Sources: []ComposeSource{{Tree: tree, Path: k}}})
+		x.copied, x.copyN = x.copied+f.Size, x.copyN+1
+		x.note(bucket + "/" + key)
+		return nil
+	}
 	x.copies = append(x.copies, TransactionChange{Copy: "s3://" + b + "/" + k, To: "s3://" + x.bucket() + "/" + bucket + "/" + key, IfMatch: strings.Trim(f.etag, `"`)})
 	x.copied, x.copyN = x.copied+f.Size, x.copyN+1
 	x.note(bucket + "/" + key)
@@ -245728,6 +245760,10 @@ func (x *bergStage) take(f *IcebergFile, bucket, key string) error {
 }
 
 func (x *bergStage) flush() error {
+	if err := bergEach(len(x.trees), func(i int) error { _, err := sendCompose(x.cfg, x.trees[i], nil); return err }); err != nil {
+		return err
+	}
+	x.trees = nil
 	if len(x.copies) == 0 {
 		return nil
 	}
@@ -245815,7 +245851,11 @@ func bergClone(cfg syncClientConfig, uri, to, pick string) (res *IcebergResult, 
 		return nil, err
 	}
 	at := bergAt{cfg: cfg}
-	t, err := bergWalk(at, name, false)
+	from, _, err := bergName(name)
+	if err != nil {
+		return nil, err
+	}
+	t, err := bergWalk(at, name, bergTree(from) != "")
 	if err != nil {
 		return nil, err
 	}
