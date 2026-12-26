@@ -1,0 +1,108 @@
+=== RUN   TestSTNameMap1913
+    reference_test.go:81: source=bert.safetensors tensors=100 header=10752 exact=747fea1306f968c6c692b4361cf4a2f33d20052a559c8ff4f7d123c28ce9a970 full=true
+    reference_test.go:81: source=llama.safetensors tensors=23 header=2400 exact=80f602b758994eef970ca46ee6f73642c446bcc43ede9279da20178253362b5f full=true
+    reference_test.go:81: source=t5.safetensors tensors=110 header=12144 exact=73a69b2c4ab65f98890ee62192e7c4bbe6a2e44c22c77ea4346ab60644bcafd3 full=true
+    reference_test.go:81: source=deepseek-v3-797.safetensors tensors=797 header=91408 exact=b7e842b257f544ac609cd3bec30b7968e38d264b70fba9651a7eefac32b8755c full=true
+    reference_test.go:81: source=deepseek-v3.1-tiny.safetensors tensors=241 header=27008 exact=41d01c371b0694affefd051c2a01d0a13e445c08eb8730f258261604e6d4feda full=true
+    reference_test.go:81: source=qwen-real-header-only tensors=1262 header=155784 exact=746a6cca25d68eb9de1f3e3295a87f537503873f1645ddd209ca9949f83e3317 full=false
+    reference_test.go:81: source=synthetic header control tensors=1 header=78 exact=c49b21f81fe62ce9d44a0e933503181bb8915076a51b46df05b3cb9b2a14b830 full=true
+    reference_test.go:81: source=synthetic header control tensors=1 header=78 exact=bb5e82fcb79c92b326667729e676b5e27af87fd4c2d161e9fa1d67a25b83e02f full=true
+    reference_test.go:116: source=bert.safetensors pair=0 old=true wall=1645475 cpu=1667000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=0 old=false wall=1611915 cpu=1684000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=1 old=false wall=1503501 cpu=1549000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=1 old=true wall=1289207 cpu=1299000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=2 old=true wall=1259782 cpu=1273000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=2 old=false wall=1384051 cpu=1394000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=3 old=false wall=1210077 cpu=1219000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=3 old=true wall=1443500 cpu=1454000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=4 old=true wall=1238330 cpu=1270000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=4 old=false wall=1257730 cpu=1268000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=5 old=false wall=1175725 cpu=1184000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=5 old=true wall=1288495 cpu=1297000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=6 old=true wall=1231640 cpu=1240000 alloc=876880
+    reference_test.go:116: source=bert.safetensors pair=6 old=false wall=1157508 cpu=1166000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=7 old=false wall=1346133 cpu=1356000 alloc=809920
+    reference_test.go:116: source=bert.safetensors pair=7 old=true wall=1581298 cpu=1617000 alloc=876880
+    reference_test.go:116: source=llama.safetensors pair=0 old=true wall=361877 cpu=370000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=0 old=false wall=390189 cpu=397000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=1 old=false wall=395518 cpu=402000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=1 old=true wall=323218 cpu=329000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=2 old=true wall=436919 cpu=445000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=2 old=false wall=344951 cpu=351000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=3 old=false wall=304240 cpu=309000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=3 old=true wall=361476 cpu=368000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=4 old=true wall=329258 cpu=334000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=4 old=false wall=465543 cpu=473000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=5 old=false wall=331220 cpu=337000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=5 old=true wall=308716 cpu=313000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=6 old=true wall=332723 cpu=339000 alloc=241440
+    reference_test.go:116: source=llama.safetensors pair=6 old=false wall=297429 cpu=303000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=7 old=false wall=330780 cpu=336000 alloc=227600
+    reference_test.go:116: source=llama.safetensors pair=7 old=true wall=437650 cpu=445000 alloc=241440
+    reference_test.go:116: source=t5.safetensors pair=0 old=true wall=1600427 cpu=1611000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=0 old=false wall=1602280 cpu=1614000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=1 old=false wall=1641659 cpu=1652000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=1 old=true wall=1464852 cpu=1475000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=2 old=true wall=1601358 cpu=1612000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=2 old=false wall=1337069 cpu=1363000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=3 old=false wall=1483590 cpu=1494000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=3 old=true wall=1458242 cpu=1468000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=4 old=true wall=1587166 cpu=1597000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=4 old=false wall=1343278 cpu=1353000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=5 old=false wall=1427676 cpu=1437000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=5 old=true wall=1476600 cpu=1506000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=6 old=true wall=1523952 cpu=1535000 alloc=926976
+    reference_test.go:116: source=t5.safetensors pair=6 old=false wall=1521488 cpu=1531000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=7 old=false wall=1418061 cpu=1428000 alloc=860016
+    reference_test.go:116: source=t5.safetensors pair=7 old=true wall=1589420 cpu=1598000 alloc=926976
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=0 old=true wall=11944958 cpu=11994000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=0 old=false wall=12355117 cpu=12429000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=1 old=false wall=10161495 cpu=10350000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=1 old=true wall=10518304 cpu=10572000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=2 old=true wall=10566906 cpu=10629000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=2 old=false wall=10284542 cpu=10345000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=3 old=false wall=10001363 cpu=10356000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=3 old=true wall=10573597 cpu=10630000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=4 old=true wall=10654260 cpu=10495000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=4 old=false wall=10096507 cpu=10151000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=5 old=false wall=13527858 cpu=13655000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=5 old=true wall=10953331 cpu=11019000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=6 old=true wall=10399674 cpu=10541000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=6 old=false wall=10149428 cpu=10208000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=7 old=false wall=9776754 cpu=9835000 alloc=5940880
+    reference_test.go:116: source=deepseek-v3-797.safetensors pair=7 old=true wall=10378052 cpu=10440000 alloc=6482400
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=0 old=true wall=3438222 cpu=3476000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=0 old=false wall=3067102 cpu=3085000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=1 old=false wall=3202556 cpu=3218000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=1 old=true wall=3216577 cpu=3310000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=2 old=true wall=3398592 cpu=3413000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=2 old=false wall=3056906 cpu=3071000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=3 old=false wall=3339543 cpu=3378000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=3 old=true wall=3378532 cpu=3395000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=4 old=true wall=3129125 cpu=3143000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=4 old=false wall=3211099 cpu=3262000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=5 old=false wall=3056525 cpu=3093000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=5 old=true wall=3413945 cpu=3428000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=6 old=true wall=3167754 cpu=3180000 alloc=2142080
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=6 old=false wall=3082445 cpu=3114000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=7 old=false wall=3129305 cpu=3118000 alloc=1873520
+    reference_test.go:116: source=deepseek-v3.1-tiny.safetensors pair=7 old=true wall=3287925 cpu=3302000 alloc=2142080
+    reference_test.go:116: source=qwen-real-header-only pair=0 old=true wall=19946001 cpu=20065000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=0 old=false wall=16825208 cpu=16906000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=1 old=false wall=16526467 cpu=16668000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=1 old=true wall=17602933 cpu=17667000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=2 old=true wall=20792349 cpu=20884000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=2 old=false wall=16629252 cpu=16488000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=3 old=false wall=16592558 cpu=16786000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=3 old=true wall=17264451 cpu=17370000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=4 old=true wall=16913961 cpu=17018000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=4 old=false wall=20513577 cpu=20690000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=5 old=false wall=16551755 cpu=16626000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=5 old=true wall=17631136 cpu=17740000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=6 old=true wall=17256339 cpu=17363000 alloc=11166976
+    reference_test.go:116: source=qwen-real-header-only pair=6 old=false wall=16548249 cpu=16768000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=7 old=false wall=16487108 cpu=16552000 alloc=10079376
+    reference_test.go:116: source=qwen-real-header-only pair=7 old=true wall=23914574 cpu=24036000 alloc=11166976
+--- PASS: TestSTNameMap1913 (0.78s)
+PASS
+ok  	command-line-arguments	0.785s

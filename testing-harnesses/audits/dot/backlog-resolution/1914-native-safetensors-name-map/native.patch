@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -268846,7 +268846,7 @@
+ 		return fmt.Errorf("%w: header is not a JSON object", repSTErrMalformed)
+ 	}
+ 	f.byName = map[string]int{}
+-	seen := map[string]bool{}
++	metadataSeen := false
+ 	var tensors []repSTTensor
+ 	for dec.More() {
+ 		kt, err := dec.Token()
+@@ -268857,16 +268857,20 @@
+ 		if !ok {
+ 			return fmt.Errorf("%w: non-string key", repSTErrMalformed)
+ 		}
+-		if seen[key] {
+-			return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
+-		}
+-		seen[key] = true
+ 		if key == "__metadata__" {
++			if metadataSeen {
++				return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
++			}
++			metadataSeen = true
+ 			if err := f.parseMetadata(dec, opt); err != nil {
+ 				return err
+ 			}
+ 			continue
+ 		}
++		if _, seen := f.byName[key]; seen {
++			return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
++		}
++		f.byName[key] = 0 // validate installs final sorted ordinals
+ 		if len(tensors) >= opt.MaxTensors {
+ 			return fmt.Errorf("%w: more than %d tensors", repSTErrLimit, opt.MaxTensors)
+ 		}

@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNativeGGUFMetadataStrings1884
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=0 rep=0 metadata=5947741 tensors=291 calls=6 alloc=9925512 wall=12.680432ms
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=1 rep=0 metadata=5947741 tensors=291 calls=6 alloc=6347408 wall=6.791302ms
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=1 rep=1 metadata=5947741 tensors=291 calls=6 alloc=6347408 wall=6.469687ms
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=0 rep=1 metadata=5947741 tensors=291 calls=6 alloc=9925512 wall=12.78516ms
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=0 rep=2 metadata=5947741 tensors=291 calls=6 alloc=9925512 wall=12.875096ms
+    regression_test.go:46: Qwen/Qwen2.5-0.5B-Instruct-GGUF mode=1 rep=2 metadata=5947741 tensors=291 calls=6 alloc=6347408 wall=5.839584ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=0 rep=0 metadata=1785944 tensors=272 calls=2 alloc=3140728 wall=5.927156ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=1 rep=0 metadata=1785944 tensors=272 calls=2 alloc=2154200 wall=2.241007ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=1 rep=1 metadata=1785944 tensors=272 calls=2 alloc=2154200 wall=2.140204ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=0 rep=1 metadata=1785944 tensors=272 calls=2 alloc=3140728 wall=6.151936ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=0 rep=2 metadata=1785944 tensors=272 calls=2 alloc=3140728 wall=9.893706ms
+    regression_test.go:46: bartowski/SmolLM2-135M-Instruct-GGUF mode=1 rep=2 metadata=1785944 tensors=272 calls=2 alloc=2154200 wall=3.00396ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=0 rep=0 metadata=2383786 tensors=148 calls=3 alloc=4509328 wall=13.397425ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=1 rep=0 metadata=2383786 tensors=148 calls=3 alloc=3177752 wall=3.265184ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=1 rep=1 metadata=2383786 tensors=148 calls=3 alloc=3177752 wall=3.750327ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=0 rep=1 metadata=2383786 tensors=148 calls=3 alloc=4509328 wall=11.349024ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=0 rep=2 metadata=2383786 tensors=148 calls=3 alloc=4509328 wall=17.286096ms
+    regression_test.go:46: LiquidAI/LFM2-350M-GGUF mode=1 rep=2 metadata=2383786 tensors=148 calls=3 alloc=3177752 wall=26.074141ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=0 rep=0 metadata=2386655 tensors=148 calls=3 alloc=4510080 wall=6.608827ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=1 rep=0 metadata=2386655 tensors=148 calls=3 alloc=3177712 wall=3.162749ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=1 rep=1 metadata=2386655 tensors=148 calls=3 alloc=3177712 wall=6.019706ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=0 rep=1 metadata=2386655 tensors=148 calls=3 alloc=4510080 wall=6.345549ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=0 rep=2 metadata=2386655 tensors=148 calls=3 alloc=4510080 wall=4.893074ms
+    regression_test.go:46: LiquidAI/LFM2.5-350M-GGUF mode=1 rep=2 metadata=2386655 tensors=148 calls=3 alloc=3177712 wall=4.256322ms
+    regression_test.go:57: stories15M.gguf mode=0 rep=0 metadata=727058 tensors=57 calls=1 alloc=1323000 wall=1.936346ms
+    regression_test.go:57: stories15M.gguf mode=1 rep=0 metadata=727058 tensors=57 calls=1 alloc=1062696 wall=1.266594ms
+    regression_test.go:57: stories15M.gguf mode=1 rep=1 metadata=727058 tensors=57 calls=1 alloc=1062696 wall=1.211812ms
+    regression_test.go:57: stories15M.gguf mode=0 rep=1 metadata=727058 tensors=57 calls=1 alloc=1323000 wall=2.273596ms
+    regression_test.go:57: stories15M.gguf mode=0 rep=2 metadata=727058 tensors=57 calls=1 alloc=1323000 wall=2.293195ms
+    regression_test.go:57: stories15M.gguf mode=1 rep=2 metadata=727058 tensors=57 calls=1 alloc=1062696 wall=1.037307ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=0 rep=0 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=46.282137ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=1 rep=0 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=28.54186ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=1 rep=1 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=7.01485ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=0 rep=1 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=5.905638ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=0 rep=2 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=7.223816ms
+    regression_test.go:57: stories15M-q4_0.gguf mode=1 rep=2 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=6.454099ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=0 rep=0 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=77.283899ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=1 rep=0 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=73.219102ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=1 rep=1 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=78.321923ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=0 rep=1 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=28.393952ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=0 rep=2 metadata=727135 tensors=57 calls=1 alloc=1323184 wall=9.386113ms
+    regression_test.go:57: stories15M-q8_0.gguf mode=1 rep=2 metadata=727135 tensors=57 calls=1 alloc=1062880 wall=917.426µs
+--- PASS: TestBacklogNativeGGUFMetadataStrings1884 (1.53s)
+PASS
