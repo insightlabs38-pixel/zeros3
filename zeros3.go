@@ -208,8 +208,8 @@ import (
 //   250946    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
 //   252374    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
 //   252623    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   254697    CLI dispatch, HTTP server/startup, and main
-//   275429    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   254696    CLI dispatch, HTTP server/startup, and main
+//   275428    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -254545,7 +254545,7 @@ func stageImport(cfg rootTransferConfig, id string, files []string, snap, prefix
 const stageUsage = `usage: zeros3 stage COMMAND -endpoint URL [flags] ...
 A stage prepares a change of many objects, or of one volume or tree, beside what is there, and commits it at once or gives it back.
   new                             print a new ID; creating, committing and discarding with it can be repeated
-  create [-id ID] [-ttl 168h] [-note TEXT] s3://BUCKET[/PREFIX]...   what it may change; notes what is there now. Prints the ID
+  create [-id ID] [-ttl 168h] [-note TEXT] [s3://BUCKET[/PREFIX]...]   what objects it may change; notes what is there now. Prints the ID
   put [-mirror] ID DIR s3://BUCKET[/PREFIX]    stage files; run again it goes on. -mirror: what DIR lacks is deleted
   put ID FILE s3://BUCKET/KEY
   import [-snapshot ID] [-prefix P] [-mirror] ID s3://BUCKET[/PREFIX] FILE...   stage a snapshot out of archives or bundles
@@ -254610,7 +254610,6 @@ func runStage(args []string) {
 	call := func() { res, err = stageCall(cfg.Dest, q) }
 	switch cmd {
 	case "create":
-		want(len(a) > 0)
 		q.Scopes, q.Stage = a, cmp.Or(q.Stage, newStageID())
 		if _, err = stageCall(cfg.Dest, q); err == nil {
 			fmt.Println(q.Stage)
