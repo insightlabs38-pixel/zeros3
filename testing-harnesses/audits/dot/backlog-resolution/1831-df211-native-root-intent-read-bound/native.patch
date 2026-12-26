@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -260298,6 +260298,21 @@
+ 
+ // ---- the intent and recovery -------------------------------------------------------------
+ 
++// rootIntentMaxBytes follows the existing parser limits, not a new
++// participant/storage limit. Charge maximal varints conservatively.
++const rootIntentMaxBytes = len(rootTxnMagic) + 2*binary.MaxVarintLen64 + rootTxnMax*(binary.MaxVarintLen64+volRootMaxSize) + sha256.Size
++
++func readRootIntentFile(path string) ([]byte, error) {
++	b, err := readBoundedFile(path, int64(rootIntentMaxBytes))
++	if err != nil {
++		return nil, err
++	}
++	if len(b) > rootIntentMaxBytes {
++		return nil, errors.New("root intent exceeds its format bound")
++	}
++	return b, nil
++}
++
+ // encodeRootIntent: "ZRP1" | uvarint end of the journal | uvarint roots | per root uvarint length, bytes | SHA-256 of all before.
+ func encodeRootIntent(end int64, roots []*bundleRoot) []byte {
+ 	b := binary.AppendUvarint([]byte(rootTxnMagic), uint64(end))
+@@ -260427,7 +260442,7 @@
+ 	}
+ 	for _, name := range names {
+ 		fail := func(err error) error { return fmt.Errorf("journal/%s: %w", filepath.Base(name), err) }
+-		b, err := os.ReadFile(name)
++		b, err := readRootIntentFile(name)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -260485,7 +260500,7 @@
+ 		names, err := s.rootIntents()
+ 		n := 0
+ 		for _, name := range names {
+-			b, rerr := os.ReadFile(name)
++			b, rerr := readRootIntentFile(name)
+ 			if os.IsNotExist(rerr) {
+ 				continue
+ 			}
