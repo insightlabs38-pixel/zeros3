@@ -1,0 +1,27 @@
+image  cpu_us   pin                      287.41 ms   rounds [330.6, 249.7, 287.4]
+image  cpu_us   candidate                290.81 ms   rounds [315.5, 290.8, 266.9]
+image  cpu_us   candidate-prepared       290.66 ms   rounds [320.3, 267.2, 290.7]
+image  wall_us  pin                      163.93 ms   rounds [187.1, 144.4, 163.9]
+image  wall_us  candidate                167.13 ms   rounds [204.3, 167.1, 154.6]
+image  wall_us  candidate-prepared       175.79 ms   rounds [184.7, 157.4, 175.8]
+image  written  pin                       22.23 MB   rounds [22.2, 22.2, 22.2]
+image  written  candidate                 22.23 MB   rounds [22.2, 22.2, 22.2]
+image  written  candidate-prepared        22.32 MB   rounds [22.3, 22.4, 22.3]
+tree   cpu_us   pin                      486.03 ms   rounds [772.1, 486.0, 479.7]
+tree   cpu_us   candidate                507.91 ms   rounds [521.2, 507.9, 473.9]
+tree   cpu_us   candidate-prepared       503.89 ms   rounds [503.9, 501.0, 558.4]
+tree   wall_us  pin                      226.96 ms   rounds [406.2, 227.0, 222.0]
+tree   wall_us  candidate                232.99 ms   rounds [239.4, 233.0, 222.1]
+tree   wall_us  candidate-prepared       244.56 ms   rounds [244.6, 236.7, 260.2]
+tree   written  pin                       38.69 MB   rounds [40.0, 38.7, 38.7]
+tree   written  candidate                 38.67 MB   rounds [38.7, 38.7, 38.7]
+tree   written  candidate-prepared        39.15 MB   rounds [39.1, 39.1, 39.2]
+observer ('candidate', 'tree') looks 151, mixed 3, transitions of 3 with a mixed look 3
+observer ('candidate', 'image') looks 131, mixed 48, transitions of 3 with a mixed look 3
+observer ('candidate-prepared', 'tree') looks 152, mixed 0, transitions of 3 with a mixed look 0
+observer ('candidate-prepared', 'image') looks 141, mixed 0, transitions of 3 with a mixed look 0
+transaction dataset.json median 2.41 ms, max 2.91 ms, n 9
+transaction image.json median 3.76 ms, max 4.78 ms, n 9
+settled pin 26.64 MB
+settled candidate 26.76 MB
+settled candidate-prepared 26.73 MB

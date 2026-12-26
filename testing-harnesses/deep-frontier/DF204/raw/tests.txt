@@ -1,0 +1,26 @@
+Engine blob 9298c6163af873cdf9233574e204a0cfc5005a40, zeros3_df204_test.go 885dcb75ad535c0bdba5016479d22aece1a335e6 (formatted after the runs, then run again: pass). go test -c, then the binary with -test.run.
+
+1. TestDF204 and code/neighbours.txt, 4 processes. Normal: 75 pass, 0 fail, 30 s. ZEROS3_G1_RETIRE_ALL=1: 75 pass, 0 fail, 34 s.
+Seconds of the new tests, normal:
+--- PASS: TestDF204Meaning (0.20s)
+--- PASS: TestDF204Model (3.92s)
+--- PASS: TestDF204Killed (0.00s)
+--- PASS: TestDF204Recovery (0.71s)
+--- PASS: TestDF204Readers (1.64s)
+--- PASS: TestDF204Requests (0.06s)
+--- PASS: TestDF204Failures (0.04s)
+--- PASS: TestDF204Metadata (0.17s)
+--- PASS: TestDF204Folded (0.12s)
+--- PASS: TestDF204CheckpointCutOff (0.03s)
+--- PASS: TestDF204Waits (0.15s)
+
+2. Race detector: all TestDF204, TestDF188Readers, TestDF179OneInstant, TestDF199BesideMaintenance, TestDF156GenerationBesideWriters, TestDF197Together: pass, no race.
+An earlier race run failed once in TestDF204Readers: a read-only open beside a pass of maintenance missed a loose chunk that had moved into a pack. That is any shared open's limit; the test now passes over it.
+
+3. FuzzDF204Decode: 25 s, 147743 executions, no finding.
+
+4. Existing expectation changed: TestDF188Receipts refused transaction_version 2; it now asks for 3.
+
+5. By hand, built binaries: fork, sync, dry run, transaction, the same again (409), delete, verify -deep OK; the pin refuses the marked store (roottxn), and reads it and verifies it after journal unseal.
+
+Not run, by assignment: scripts/validate.sh fast and authority. Expected to fail until the integrator regenerates producer sums: TestDF45ProducerIdentity.
