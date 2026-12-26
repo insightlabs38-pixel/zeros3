@@ -52,6 +52,9 @@ func df214File(r *rand.Rand, rows int64, cols ...df214Col) []byte {
 		if c.str {
 			e = append(e, tcField{6, tcI32, int64(0)})
 		}
+		if c.name == "t" { // no type
+			e = append(e, tcField{10, tcStruct, &tcFields{{11, tcStruct, &tcFields{}}}})
+		}
 		if c.id > 0 {
 			e = append(e, tcField{9, tcI32, c.id})
 		}
@@ -226,6 +229,7 @@ type df214Data struct {
 	part    string
 	sum     string
 	records int64
+	seq     int64
 }
 
 type df214Table struct {
@@ -363,7 +367,10 @@ func df214Load(t testing.TB, s *Store, bucket, prefix string) *df214Table {
 					t.Fatalf("%s has %d bytes, not %v", p, len(data), f[104])
 				}
 				sum := sha256.Sum256(data)
-				files[p] = df214Data{strings.Join(part, "|"), hex.EncodeToString(sum[:]), f[103].(int64)}
+				files[p] = df214Data{strings.Join(part, "|"), hex.EncodeToString(sum[:]), f[103].(int64), e[3].(int64)}
+			}
+			if n[0]+n[1] == 0 && m[503] != id {
+				t.Fatal("a manifest without files stays in the list")
 			}
 			if n != [3]int64{m[505].(int64), m[504].(int64), m[506].(int64)} || rec != [3]int64{m[513].(int64), m[512].(int64), m[514].(int64)} || n[0]+n[1] > 0 && least != m[516] {
 				t.Fatalf("a list says %v of a manifest with %v and %v", m, n, rec)
@@ -567,7 +574,7 @@ func TestDF214Histories(t *testing.T) {
 			steps = append(steps, step{v, keep})
 			x := df214Load(t, s, "tables", "a/b/")
 			last = x.raw
-			if x.hint != res.Version || !maps.Equal(x.tags["main"], versions[fmt.Sprintf("capture-%d", v)]) {
+			if x.hint != res.Version || x.tags[fmt.Sprintf("capture-%d", v)] == nil || !maps.Equal(x.tags["main"], versions[fmt.Sprintf("capture-%d", v)]) {
 				t.Fatalf("seed %d: after %d the table is not the dataset", seed, v)
 			}
 			for tag, have := range x.tags {
@@ -769,6 +776,36 @@ func TestDF214Feeds(t *testing.T) {
 			t.Fatalf("%d %s", kinds[k], k)
 		}
 	}
+	// One file went, two and an empty one came with its content: one of them is its new name.
+	x := maps.Clone(now)
+	src := df214File(r, 5, df214Long("n", 1, 2))
+	for i := range 3 {
+		if x["dt=9/s"] = src; i > 0 {
+			delete(x, "dt=9/s")
+			x["dt=9/a"], x["dt=9/b"], x["dt=9/e"] = src, src, []byte{}
+		}
+		if i == 2 {
+			delete(x, "dt=9/e")
+			x["dt=9/f"] = []byte{} // empty files are nobody's new name
+		}
+		for k := range df214Keys(t, s, "lake", "x/") {
+			mustOK(t, s.DeleteObject("lake", "x/"+k))
+		}
+		for k, b := range x {
+			_, err := s.PutObject("lake", "x/"+k, b, "", nil)
+			mustOK(t, err)
+		}
+		df214Take(t, s, series, "", "")
+		all = append(all, maps.Clone(x))
+	}
+	for b := len(all) - 1; b <= len(all); b++ {
+		before := maps.Clone(kinds)
+		check(b-1, b, nil, nil)
+		if got := [3]int{kinds["renamed"] - before["renamed"], kinds["added"] - before["added"], kinds["removed"] - before["removed"]}; got != map[int][3]int{len(all) - 1: {1, 2, 0}, len(all): {0, 1, 1}}[b] {
+			t.Fatalf("version %d: %v", b, got)
+		}
+	}
+	all = all[:len(all)-3]
 	// Selections. _SUCCESS has no partition and cannot be decided.
 	for i := range all {
 		delete(all[i], "_SUCCESS")
@@ -1039,6 +1076,7 @@ func TestDF214Refused(t *testing.T) {
 		partition string
 		want      string // "": it is made
 	}{
+		"nothing but nulls":    {map[string][]byte{"a.parquet": f(n, df214Col{name: "t", phys: 1, null: 7})}, "", ""},
 		"plain":                {map[string][]byte{"a.parquet": f(n), "sub/dir/b.parquet": f(n)}, "", ""},
 		"another file":         {map[string][]byte{"a.parquet": f(n), "a.csv": []byte("1")}, "", "a.csv"},
 		"hidden files":         {map[string][]byte{"a.parquet": f(n), "_x/a.csv": []byte("1"), ".a.crc": []byte("1"), "p/": []byte("")}, "", ""},
@@ -1105,6 +1143,12 @@ func TestDF214Refused(t *testing.T) {
 	}
 	other := df214Take(t, s, "", "lake", "x/")
 	if _, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: other.Series, To: first.Location}); !errors.Is(err, errDatasetTable) {
+		t.Fatal(err)
+	}
+	other = df214Take(t, s, other.Series, "", "")
+	_, err = s.CapturePrune(other.Series, 1)
+	mustOK(t, err)
+	if _, err := s.DatasetPublish(ctx, DatasetPublish{Version: 1, Series: other.Series, To: first.Location}); !errors.Is(err, errDatasetTable) || !strings.Contains(err.Error(), "has the versions of") {
 		t.Fatal(err)
 	}
 	// Another program's commits, by any sign of them.
@@ -1295,7 +1339,7 @@ func TestDF214Written(t *testing.T) {
 		types, bad := map[string]string{}, []string{}
 		for _, f := range p.root.sub {
 			types[f.name] = f.typ.String()
-			if (&iceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}}).refuses(f) {
+			if newIceColumns().refuses(f) {
 				bad = append(bad, f.name)
 			}
 			if x, ok := w.Bounds[f.name]; ok {
@@ -1404,12 +1448,45 @@ func TestDF214Schemas(t *testing.T) {
 		`{"type":"struct","fields":[{"id":4,"name":"x","required":false,"type":"double"},{"id":6,"name":"y","required":false,"type":"date"}]}}},{"id":5,"name":"b","required":false,"type":"string"},{"id":7,"name":"d","required":false,"type":"decimal(9, 2)"}]}`; string(raw) != want {
 		t.Fatalf("%s", raw)
 	}
+	// Columns without a type have an ID and a name, and keep it when they get one.
+	add(in(leaf("t", "null"), dsField{name: "n", id: -1, typ: in(leaf("x", "null"))}, dsField{name: "w", id: -1, typ: in(leaf("x", "null"), leaf("y.z", "int"))}, list("e", leaf("", "null"))), true)
+	add(in(leaf("t", "null"), leaf("a", "null")), false)
+	want := []iceMapping{{13, []string{"e"}, nil}, {9, []string{"n"}, nil}, {8, []string{"t"}, nil}}
+	names := func(c *iceColumns) string { b, _ := json.Marshal(c.mapping(c.root, "")); return string(b) }
+	if m := c.mapping(c.root, ""); fmt.Sprint(m[len(m)-3:]) != fmt.Sprint(want) || fmt.Sprint(m[4]) != fmt.Sprint(iceMapping{10, []string{"w"}, []iceMapping{{12, []string{"y.z"}, nil}, {11, []string{"x"}, nil}}}) {
+		t.Fatal(names(c), c.untyped)
+	}
+	raw, err = c.schema(3)
+	mustOK(t, err)
 	d := newIceColumns()
+	d.root, err = d.parse(raw)
+	mustOK(t, err)
+	d.unmapped(c.mapping(c.root, ""), "")
+	if names(d) != names(c) || d.last != 13 {
+		t.Fatal(names(d), names(c))
+	}
+	for _, c := range []*iceColumns{c, d} {
+		if more, err := c.add(in(leaf("t", "string"), dsField{name: "n", id: -1, typ: in(leaf("x", "int"))}, list("e", leaf("", "date")))); err != nil || !more || len(c.untyped) != 1 {
+			t.Fatal(more, err, c.untyped)
+		}
+		if k := slices.IndexFunc(c.root.sub, func(f dsField) bool { return f.name == "t" }); c.root.sub[k].id != 8 {
+			t.Fatal(names(c))
+		}
+	}
+	if names(d) != names(c) {
+		t.Fatal(names(d), names(c))
+	}
+	raw = nil
+	c = newIceColumns()
+	add(in(leaf("a", "int")), true)
+	raw, err = c.schema(3)
+	mustOK(t, err)
+	d = newIceColumns()
 	d.root, err = d.parse(raw)
 	mustOK(t, err)
 	again, err := d.schema(3)
 	mustOK(t, err)
-	if !bytes.Equal(raw, again) || d.last != 7 || len(d.given) != 7 {
+	if !bytes.Equal(raw, again) || d.last != 1 || len(d.given) != 1 {
 		t.Fatalf("%s", again)
 	}
 }

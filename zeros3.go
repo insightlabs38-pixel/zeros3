@@ -222700,7 +222700,7 @@ func pqLeaf(e *tcFields, phys, conv int64, hasConv bool, logical *tcFields) *dsT
 		case kind == 7 || kind == 0 && conv == 7:
 			return bad("time_ms")
 		case kind == 11:
-			return bad("null")
+			return &dsType{name: "null", rows: true}
 		case !signed && width == 32:
 			return bad("uint32")
 		}
@@ -223616,19 +223616,23 @@ func iceWiden(a, b string) (string, bool) {
 
 // iceColumns is the table's schema, which only grows: a column that no file has any more reads as null.
 type iceColumns struct {
-	root  *dsType
-	last  int64          // highest ID given
-	given map[int64]bool // every ID
+	root    *dsType
+	last    int64            // highest ID given
+	given   map[int64]bool   // every ID
+	untyped map[string]int64 // IDs of columns that the schema does not have, by path (known)
 }
 
 func newIceColumns() *iceColumns {
-	return &iceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}}
+	return &iceColumns{root: &dsType{name: "struct"}, given: map[int64]bool{}, untyped: map[string]int64{}}
 }
 
 // take makes f a field of the table. File IDs, if there are any, become the table's.
 func (c *iceColumns) take(f dsField, at string) (dsField, error) {
 	id := f.id
-	if id >= 0 && c.given[id] {
+	if old, ok := c.untyped[at]; ok && (id < 0 || id == old) {
+		id = old
+		delete(c.untyped, at)
+	} else if id >= 0 && c.given[id] {
 		return f, dsErr("column %s has the field ID %d of another one", at, id)
 	} else if id < 0 {
 		id = c.last + 1
@@ -223638,15 +223642,22 @@ func (c *iceColumns) take(f dsField, at string) (dsField, error) {
 	c.last, c.given[id] = max(c.last, id), true
 	f.id, f.optional = id, true
 	t := *f.typ
-	t.sub = slices.Clone(t.sub)
+	t.sub = nil
 	if t.bad {
 		return f, dsErr("column %s is of type %s, which Iceberg tables of format 2 do not have", at, f.typ)
 	}
-	for i := range t.sub {
-		var err error
-		if t.sub[i], err = c.take(t.sub[i], at+"."+t.sub[i].name); err != nil {
+	for _, x := range f.typ.sub {
+		if x.typ.known() == nil {
+			if err := c.reserve(x, at+"."+x.name); err != nil {
+				return f, err
+			}
+			continue
+		}
+		x, err := c.take(x, at+"."+x.name)
+		if err != nil {
 			return f, err
 		}
+		t.sub = append(t.sub, x)
 	}
 	if t.name == "map" {
 		t.sub[0].optional = false
@@ -223658,11 +223669,53 @@ func (c *iceColumns) take(f dsField, at string) (dsField, error) {
 // add takes the columns of a file in; changed tells whether the schema is another one now.
 func (c *iceColumns) add(t *dsType) (changed bool, err error) { return c.merge(c.root, t, "") }
 
+// known is the type without columns that have no type, or nil if nothing is left. Writers that saw nothing but nulls or empty lists make such columns.
+// They say nothing, and the schema has the column once a file gives it a type. Until then the table has an ID for it, in the names only: DuckDB
+// reads the other columns of a file wrong if one of its columns has no ID.
+func (t *dsType) known() *dsType {
+	if t.name == "null" {
+		return nil
+	} else if len(t.sub) == 0 {
+		return t
+	}
+	k := *t
+	k.sub = nil
+	for _, f := range t.sub {
+		if f.typ = f.typ.known(); f.typ != nil {
+			k.sub = append(k.sub, f)
+		}
+	}
+	if len(k.sub) == 0 || len(k.sub) < len(t.sub) && t.name != "struct" {
+		return nil
+	}
+	return &k
+}
+
+// reserve gives a column without a type an ID.
+func (c *iceColumns) reserve(f dsField, at string) error {
+	if _, ok := c.untyped[at]; ok {
+		return nil
+	}
+	f.typ = &dsType{name: "null"}
+	f, err := c.take(f, at)
+	c.untyped[at] = f.id
+	return err
+}
+
 func (c *iceColumns) merge(have, in *dsType, at string) (changed bool, err error) {
 	for i := range in.sub {
 		f := in.sub[i]
 		name := strings.TrimPrefix(at+"."+f.name, ".")
 		k := slices.IndexFunc(have.sub, func(x dsField) bool { return x.name == f.name })
+		if f.typ.known() == nil {
+			if k < 0 {
+				err = c.reserve(f, name)
+			}
+			if err != nil {
+				return false, err
+			}
+			continue
+		}
 		if k < 0 {
 			if f, err = c.take(f, name); err != nil {
 				return false, err
@@ -223765,12 +223818,35 @@ type iceMapping struct {
 	Fields []iceMapping `json:"fields,omitempty"`
 }
 
-func (t *dsType) mapping() (out []iceMapping) {
+func (c *iceColumns) mapping(t *dsType, at string) (out []iceMapping) {
 	for i := range t.sub {
 		f := &t.sub[i]
-		out = append(out, iceMapping{f.id, []string{f.name}, f.typ.mapping()})
+		out = append(out, iceMapping{f.id, []string{f.name}, c.mapping(f.typ, at+f.name+".")})
+	}
+	for _, p := range slices.Sorted(maps.Keys(c.untyped)) {
+		if name, ok := strings.CutPrefix(p, at); ok && t.name == "struct" && c.beside(t, p, at) {
+			out = append(out, iceMapping{ID: c.untyped[p], Names: []string{name}})
+		}
 	}
 	return out
+}
+
+// beside tells whether the column at p lies in t, which is at at, and not deeper. Names may have dots.
+func (c *iceColumns) beside(t *dsType, p, at string) bool {
+	return !slices.ContainsFunc(t.sub, func(f dsField) bool { return len(f.typ.sub) > 0 && strings.HasPrefix(p, at+f.name+".") })
+}
+
+// unmapped reads the IDs back that only the names have.
+func (c *iceColumns) unmapped(l []iceMapping, at string) {
+	for _, x := range l {
+		if len(x.Names) != 1 {
+			continue
+		}
+		if !c.given[x.ID] {
+			c.untyped[at+x.Names[0]], c.given[x.ID], c.last = x.ID, true, max(c.last, x.ID)
+		}
+		c.unmapped(x.Fields, at+x.Names[0]+".")
+	}
 }
 
 func (c *iceColumns) schema(id int) (json.RawMessage, error) {
@@ -224125,6 +224201,11 @@ func (t *dsTable) open(ctx context.Context) (err error) {
 			return err
 		}
 	}
+	var names []iceMapping
+	if json.Unmarshal([]byte(m.Properties[dsNameMapping]), &names) != nil {
+		return other("its names are not zeros3's")
+	}
+	t.cols.unmapped(names, "")
 	t.cols.last, t.was = max(t.cols.last, m.LastColumn), m.Updated
 	t.total = iceTotals(cur.Summary)
 	t.list, err = t.readList(cur.List)
@@ -224493,6 +224574,8 @@ func (t *dsTable) shape(l []*dsFile) error {
 		}
 	}
 	changed := false
+	l = slices.Clone(l) // columns come in the order of the dataset's files, not of digests
+	slices.SortStableFunc(l, func(a, b *dsFile) int { return strings.Compare(a.path, b.path) })
 	for _, f := range l {
 		fail := func(err error) error { return fmt.Errorf("%q: %w", f.path, err) }
 		if f.bad != "" {
@@ -224512,7 +224595,7 @@ func (t *dsTable) shape(l []*dsFile) error {
 			t.schemas[f.pq.id], changed = true, changed || more
 		}
 		if slices.ContainsFunc(f.pq.cols, func(c pqStat) bool { return c.odd || c.typ.rows }) {
-			// By columns it fails on these encodings, and takes milliseconds for microseconds.
+			// By columns it fails on these encodings and on columns without a type, and takes milliseconds for microseconds.
 			t.meta.Properties[dsVectorized] = "false"
 		}
 		for i := range t.parts { // a column that the file has as well
@@ -224635,7 +224718,9 @@ func (f *dsFile) metrics(root *dsType) []byte {
 			}
 		}
 	}
-	walk(root, f.pq.root)
+	if known := f.pq.root.known(); known != nil {
+		walk(root, known)
+	}
 	var b []byte
 	for i := range maps {
 		if len(maps[i]) == 0 {
@@ -224835,7 +224920,7 @@ func (t *dsTable) commit(ctx context.Context, res *DatasetPublished) error {
 	m := &t.meta
 	mark, err1 := json.Marshal(&t.mark)
 	parts, err2 := json.Marshal(slices.Concat([]icePart{}, t.parts))
-	names, err3 := json.Marshal(t.cols.root.mapping())
+	names, err3 := json.Marshal(t.cols.mapping(t.cols.root, ""))
 	if err := cmp.Or(err1, err2, err3); err != nil {
 		return err
 	}
