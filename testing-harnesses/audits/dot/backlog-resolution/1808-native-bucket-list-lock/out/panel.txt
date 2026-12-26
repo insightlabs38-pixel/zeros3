@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeListBuckets1808
+=== RUN   TestBacklogNativeListBuckets1808/64
+    regression_test.go:161: n=64 candidate=false trial=0 reads=80 lists=4948 p50_ns=784055 p95_ns=2340215 wall_ns=94253298
+    regression_test.go:161: n=64 candidate=true trial=0 reads=80 lists=884 p50_ns=101974 p95_ns=473155 wall_ns=13285244
+    regression_test.go:161: n=64 candidate=true trial=1 reads=80 lists=715 p50_ns=48934 p95_ns=506956 wall_ns=11725808
+    regression_test.go:161: n=64 candidate=false trial=1 reads=80 lists=4676 p50_ns=824225 p95_ns=1964732 wall_ns=76751219
+    regression_test.go:161: n=64 candidate=false trial=2 reads=80 lists=5421 p50_ns=847906 p95_ns=2161986 wall_ns=75957701
+    regression_test.go:161: n=64 candidate=true trial=2 reads=80 lists=683 p50_ns=52079 p95_ns=237910 wall_ns=8824660
+    regression_test.go:161: n=64 candidate=true trial=3 reads=80 lists=630 p50_ns=66120 p95_ns=425703 wall_ns=10263264
+    regression_test.go:161: n=64 candidate=false trial=3 reads=80 lists=4795 p50_ns=573025 p95_ns=1971103 wall_ns=73355198
+=== RUN   TestBacklogNativeListBuckets1808/4096
+    regression_test.go:161: n=4096 candidate=false trial=0 reads=80 lists=221 p50_ns=3594529 p95_ns=8604871 wall_ns=337334889
+    regression_test.go:161: n=4096 candidate=true trial=0 reads=80 lists=6 p50_ns=44808 p95_ns=357259 wall_ns=8712109
+    regression_test.go:161: n=4096 candidate=true trial=1 reads=80 lists=6 p50_ns=63776 p95_ns=508723 wall_ns=10412737
+    regression_test.go:161: n=4096 candidate=false trial=1 reads=80 lists=164 p50_ns=7509371 p95_ns=67117031 wall_ns=1901344505
+    regression_test.go:161: n=4096 candidate=false trial=2 reads=80 lists=163 p50_ns=3814972 p95_ns=7376120 wall_ns=306112859
+    regression_test.go:161: n=4096 candidate=true trial=2 reads=80 lists=7 p50_ns=56625 p95_ns=413875 wall_ns=14795807
+    regression_test.go:161: n=4096 candidate=true trial=3 reads=80 lists=6 p50_ns=58979 p95_ns=804385 wall_ns=16271526
+    regression_test.go:161: n=4096 candidate=false trial=3 reads=80 lists=182 p50_ns=3813159 p95_ns=9155618 wall_ns=345307356
+=== RUN   TestBacklogNativeListBuckets1808/16384
+    regression_test.go:161: n=16384 candidate=false trial=0 reads=80 lists=112 p50_ns=12711429 p95_ns=48856110 wall_ns=2656864482
+    regression_test.go:161: n=16384 candidate=true trial=0 reads=80 lists=2 p50_ns=63145 p95_ns=285571 wall_ns=12544326
+    regression_test.go:161: n=16384 candidate=true trial=1 reads=80 lists=1 p50_ns=58868 p95_ns=143797 wall_ns=9402962
+    regression_test.go:161: n=16384 candidate=false trial=1 reads=80 lists=116 p50_ns=11359423 p95_ns=20231268 wall_ns=895226704
+    regression_test.go:161: n=16384 candidate=false trial=2 reads=80 lists=73 p50_ns=10098497 p95_ns=54599457 wall_ns=1796451234
+    regression_test.go:161: n=16384 candidate=true trial=2 reads=80 lists=2 p50_ns=69235 p95_ns=768160 wall_ns=13164608
+    regression_test.go:161: n=16384 candidate=true trial=3 reads=80 lists=2 p50_ns=68023 p95_ns=576411 wall_ns=14393991
+    regression_test.go:161: n=16384 candidate=false trial=3 reads=80 lists=124 p50_ns=12020305 p95_ns=21860968 wall_ns=1017971367
+--- PASS: TestBacklogNativeListBuckets1808 (11.01s)
+    --- PASS: TestBacklogNativeListBuckets1808/64 (0.38s)
+    --- PASS: TestBacklogNativeListBuckets1808/4096 (3.20s)
+    --- PASS: TestBacklogNativeListBuckets1808/16384 (7.42s)
+PASS

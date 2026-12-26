@@ -1,0 +1,7 @@
+ACCEPTED independent native patch #374. Exact DF207 input367e0d4cf7129644c1a54e30b5a637db4be4da66, final703c8e38e489e8d3faf4e3b1a4a08ced1ae2e256, SHA256 2d0a6f2fbb13f04c19cc43006123707a076b77c2496c2c1845a6e9e539270ad6. Actual normal/race/producer/exact replay PASS. Historical MA11-01, sorting copied immutable names/times outside Store.mu leaves same snapshot instant, XML ordering and timestamps. Actual journal-created64/4096/16384 buckets, native signed ListBuckets exact while independent mutation (16 create/delete cycles) and signed exact GET body, reopen/deep. Work-contended normal continuous direct list vs old exact private loop plus 80 signed GET per arm, 4 rotated pairs:
+|buckets|stock GET p95 ms|new p95 ms|stock total ms|new total ms|stock lists/s|new lists/s|
+|---|---:|---:|---:|---:|---:|---:|
+|64|2.067|.449|76.354|10.995|63145|63962|
+|4096|8.880|.461|341.321|12.604|530|525|
+|16384|35.359|.431|1407.211|12.854|82|145|
+These deliberately continuous list-contention arms have different total durations/list counts; candidate completes GETs quickly, normalized concurrent list throughput is similar or higher, but not a sparse production traffic forecast or signed LIST improvement claim. Actual race passes without semantic errors and confirms smaller latency separation. Existing production DF211 still contained original mutex scope when checked; do not replay onto new owner until independent gate or eventual consolidation.
