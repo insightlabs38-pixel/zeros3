@@ -102,113 +102,114 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      701    Content-defined chunking (CDC)
-//     1490    Content-addressed chunk storage (CAS)
-//     3686    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13276    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14601    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15811    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17645    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18943    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21097    Code records: machine code by the fields of its instructions (DF193)
-//    24505    Small-object segments (inline manifests, store level 11)
-//    26257    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27087    Manifests (immutable, JSON)
-//    28049    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29622    Visibility journal (append-only, checksummed)
-//    32218    Store: format, namespace, and object CRUD
-//    33192    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36122    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37662    Folded journal history: runs of what a range still means (DF144)
-//    41986    Version history/restore, history pruning, ListObjectsV2
-//    42831    SigV4 authentication (header and presigned-URL)
-//    44106    Request payload checksums and S3-shaped XML error/response types
-//    44840    HTTP routing and S3 operation handlers
-//    45992    Conditional operations (PUT/GET/HEAD preconditions)
-//    46216    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47394    Durable operation receipts (DF146)
-//    49683    CopyObject
-//    50008    Multipart upload
-//    52153    Stats and reachability scanning
-//    58247    Verify
-//    59131    Store locking and safe offline GC
-//    59481    Offline compaction (`zeros3 compact`)
-//    61278    Pack reclamation and repacking (`zeros3 repack`)
-//    64075    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64535    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70492    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71444    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72396    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    73668    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    79996    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    83688    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    84978    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    85626    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    86639    Delta sync client, credentials, and parallel transfer
-//    91553    Bulk logical-chunk transport (v2)
-//    92503    Recursive directory sync
-//    93468    Remote replication (`zeros3 replicate`)
-//    94850    Peer-assisted corruption repair (`zeros3 repair`)
-//    95836    Namespace (prefix/bucket) replication
-//    98768    Copy-on-write namespace fork (`zeros3 fork`)
-//    98976    Snapshots and restore
-//   101804    Structural diff and inspect (introspection)
-//   102372    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103143    Bundles read in place, tar streams, online export (DF151)
-//   104697    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   108162    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   111184    Portable snapshot bundles (`zeros3 bundle`)
-//   113202    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   114087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   134332    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   135206    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   150096    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   159221    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   160429    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   161544    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   162767    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   163100    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   164671    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   165908    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   167363    Verified decoded-window cache (B9)
-//   170136    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   171481    Windowed and estimated similarity deltas (extracted dcore)
-//   174170    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   182361    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   188633    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   191413    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   193494    Metadata mended in place, and kept beside a store without domains (DF201)
-//   194958    Recovery files: redundancy for archives and other kept files (DF201)
-//   195445    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   196592    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   201923    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   204444    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   205867    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   211788    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   213724    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   216582    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   218336    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   219349    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   221383    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   224404    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   226709    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   228781    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   231068    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   233395    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   235283    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   236460    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   238839    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   240124    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   241365    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   242776    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   243601    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   244397    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   245979    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   249878    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   250920    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   252348    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   252597    CLI dispatch, HTTP server/startup, and main
-//   273327    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      702    Content-defined chunking (CDC)
+//     1491    Content-addressed chunk storage (CAS)
+//     3687    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13277    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14602    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15812    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17646    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18944    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21098    Code records: machine code by the fields of its instructions (DF193)
+//    24506    Small-object segments (inline manifests, store level 11)
+//    26258    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27088    Manifests (immutable, JSON)
+//    28050    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29623    Visibility journal (append-only, checksummed)
+//    32219    Store: format, namespace, and object CRUD
+//    33194    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36124    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37664    Folded journal history: runs of what a range still means (DF144)
+//    41988    Version history/restore, history pruning, ListObjectsV2
+//    42833    SigV4 authentication (header and presigned-URL)
+//    44108    Request payload checksums and S3-shaped XML error/response types
+//    44842    HTTP routing and S3 operation handlers
+//    45998    Conditional operations (PUT/GET/HEAD preconditions)
+//    46222    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47400    Durable operation receipts (DF146)
+//    49689    CopyObject
+//    50014    Multipart upload
+//    52159    Stats and reachability scanning
+//    58253    Verify
+//    59137    Store locking and safe offline GC
+//    59487    Offline compaction (`zeros3 compact`)
+//    61284    Pack reclamation and repacking (`zeros3 repack`)
+//    64081    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64541    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70498    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71450    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72402    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    73674    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80002    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    83694    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    84984    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    85632    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    86645    Delta sync client, credentials, and parallel transfer
+//    91561    Bulk logical-chunk transport (v2)
+//    92511    Recursive directory sync
+//    93476    Remote replication (`zeros3 replicate`)
+//    94858    Peer-assisted corruption repair (`zeros3 repair`)
+//    95844    Namespace (prefix/bucket) replication
+//    98776    Copy-on-write namespace fork (`zeros3 fork`)
+//    98984    Snapshots and restore
+//   101812    Structural diff and inspect (introspection)
+//   102380    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103151    Bundles read in place, tar streams, online export (DF151)
+//   104705    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   108170    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   111192    Portable snapshot bundles (`zeros3 bundle`)
+//   113210    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   114095    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   134340    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   135214    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   150104    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   159229    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   160437    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   161552    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   162775    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   163108    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   164679    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   165916    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   167371    Verified decoded-window cache (B9)
+//   170144    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   171489    Windowed and estimated similarity deltas (extracted dcore)
+//   174178    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   182369    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   188641    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   191421    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   193502    Metadata mended in place, and kept beside a store without domains (DF201)
+//   194966    Recovery files: redundancy for archives and other kept files (DF201)
+//   195453    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   196600    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   201931    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   204452    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   205875    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   211796    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   213732    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   216590    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   218344    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   219357    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   221391    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   224412    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   226717    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   228789    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   231076    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   233403    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   235291    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   236468    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   238850    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   240135    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   241377    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   242799    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   243624    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   244420    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   246005    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   249904    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   250946    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   252374    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   252623    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   254696    CLI dispatch, HTTP server/startup, and main
+//   275428    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -32351,6 +32352,7 @@ type Store struct {
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64  // archives of scopes being written (section 15n2), and restores (16zr): no reclamation starts
 	restoring    []*scopeFence // scopes closed to other writers (section 16zr); guarded by commitMu
+	stages       stages        // section 16zx3
 	receiptTails receiptTails  // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
@@ -45675,6 +45677,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if rawPath == zeros3BudgetsPath && r.Method == http.MethodGet {
 		srv.handleBudgets(w)
+		return
+	}
+	if rawPath == zeros3StagePath {
+		srv.handleStage(w, r, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3LifecyclePath {
@@ -86833,6 +86839,8 @@ type syncDiscoveryResponse struct {
 	Images int `json:"images,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
 	Lifecycle int `json:"lifecycle,omitempty"`
+	// Stage (DF206) is the version of requests zeros3StagePath answers (section 16zx3).
+	Stage int `json:"stage,omitempty"`
 	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
 	Capture int `json:"capture,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
@@ -88207,7 +88215,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
-	d.Lifecycle = 1
+	d.Lifecycle, d.Stage = 1, stageVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -238771,6 +238779,9 @@ func (s *Store) ownFenced(bucket string) error {
 	if s.owners.fence[bucket] {
 		return fmt.Errorf("%w: the bucket is being detached, attached or deleted (zeros3 owner)", errSlowDown)
 	}
+	if s.stages.shut[bucket] {
+		return fmt.Errorf("%w: the stage is committed or discarded, and takes no more changes", errSlowDown)
+	}
 	return nil
 }
 
@@ -241612,6 +241623,7 @@ func (t *budgetTable) of(bucket, key string) *budgetScopeUse {
 	if t == nil {
 		return nil
 	}
+	bucket, key = stageCounts(bucket, key)
 	for _, r := range t.rules[bucket] {
 		if strings.HasPrefix(key, r.prefix) {
 			return r.sc
@@ -242981,7 +242993,8 @@ type TransactionRequest struct {
 
 	op     *operation
 	digest [32]byte
-	snaps  map[string]*SnapshotView // those it names, held while it runs
+	snaps  map[string]*SnapshotView       // those it names, held while it runs
+	extra  func(p *transactionPlan) error // adds changes and conditions under the commit lock (section 16zx3)
 }
 
 // TransactionCondition is about one object, or says that nothing is below a prefix, or that what is there is what a snapshot has.
@@ -243609,7 +243622,12 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		}
 	}()
 	p := &transactionPlan{s: s, snaps: req.snaps, keys: map[string]*transactionKey{}}
-	if err := req.names(s.ownFenced); err != nil {
+	if err := req.names(func(bucket string) error {
+		if req.extra != nil && s.stages.shut[bucket] { // the stage's own change
+			return nil
+		}
+		return s.ownFenced(bucket)
+	}); err != nil {
 		return err
 	}
 	if err := p.conditions(req.If); err != nil {
@@ -243622,6 +243640,11 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 	}
 	if err := p.targets(req.Do); err != nil {
 		return err
+	}
+	if req.extra != nil {
+		if err := req.extra(p); err != nil {
+			return err
+		}
 	}
 
 	now := time.Now().UTC()
@@ -246885,6 +246908,9 @@ func (r *lifecycleRunner) loop(ctx context.Context) {
 				line, _ := json.Marshal(rep)
 				log.Printf("zeros3: lifecycle: %s", line)
 			}
+		}
+		if at := r.s.stageSweep(ctx, r.now()); !at.IsZero() && (next.IsZero() || at.Before(next)) {
+			next = at
 		}
 		var wake <-chan time.Time
 		if len(names) > 0 { // look again, but never without a rest
@@ -253872,6 +253898,2079 @@ func hostBootID() []byte {
 }
 
 // =============================================================================
+// 16zx3. Stages: application transitions prepared before they are decided (`zeros3 stage`, DF206)
+//
+// A release, an import or a rewrite of a data set replaces much of what a prefix holds. Put in place, it is visible half done and
+// takes the store's commits as long as the transfer does. Transactions (section 16zq) made the decision one record, but what
+// they move had to be brought first, under names that nobody reclaims, with no memory of what it was made against. A stage is
+// that preparation as a thing of its own: named, durable, resumable, and either decided by one commit or given back.
+//
+// Parts, each with one meaning:
+//
+//	payload    objects in the stage's own bucket, stage-ID, under BUCKET/KEY of the name they are for. They are ordinary objects:
+//	           any client puts them, with multipart, delta sync, copies; they are durable, counted and seen as they come
+//	deletions  empty objects under .stage/gone/BUCKET/KEY
+//	scopes     what the stage may change, each with a snapshot of it at the start, the base: the expected old heads
+//	roots      new generations of trees and volumes: a staged root of its own ID, the root it is for, and the head expected there
+//	record     .stage/record.json: identity, times, state, all of the above but the payload
+//
+// The ID is the caller's, so creating, committing and discarding can be repeated: it is the operation's identity, whatever
+// connections and processes it takes.
+//
+// Commit. One transaction moves the payload to its names, carries out the deletions and replaces the record by one that says
+// committed, with the result. So there is no state in which the objects are there and the stage does not know, and a repeated
+// commit answers from the record. No content is read or written: the cost is rows. It is refused, with nothing changed, if a key that would change is
+// not what the base has; with a whole scope (a mirror), if any key of it is not. Which stage of two wins is therefore decided by
+// the journal's order. "prepared" is a digest of every row that the commit would carry out. Given to commit, it binds the decision to what was checked.
+//
+// A stage with one typed root and no objects commits by publishing the next generation of the target, whose content is the
+// staged one's. This store has no record that covers objects and typed roots, or two of these, at one instant, so such stages
+// can be prepared and checked, and are refused at the commit instead of being decided in pieces.
+//
+// Reclaim. Nothing of a stage is hidden: its bucket, bases and staged roots are listed as others are. discard aborts its uploads and removes
+// payload, history, bases and the staged roots that it made. A commit removes the same, and leaves the record for a day as
+// the receipt. An open stage expires, by default after a week without extend, and the server then discards it. Whatever is cut off is
+// finished by the same request or by the server's next look. A stage's bucket without a record is what is left of a create or a discard.
+//
+// Budgets. An object in a stage counts in the scope of the name it is for, from its PUT on: a transition that has no room is refused
+// while it is prepared, and the commit moves within the scope.
+//
+// No format, feature or journal record is new: a store with stages has those of transactions ("objecttxn"). A build that knows these and not stages
+// shows a bucket with odd names.
+//
+// Prior art: OCI separates blobs named by digest from the manifest and the tag that publish them, and Iceberg a table's
+// data files from the conditional swap of its metadata pointer, checked against the snapshot that a change was made from.
+// =============================================================================
+
+const (
+	zeros3StagePath = "/_zeros3/v1/stage"
+	stageVersion    = 1
+	stageFormat     = "zeros3-stage"
+	stageTag        = "7a337374" // "z3st"
+	stagePrefix     = "stage-"
+	stageOwn        = ".stage/"
+	stageRecordKey  = stageOwn + "record.json"
+	stageGoneKey    = stageOwn + "gone"
+	stageGone       = stageOwn + "gone/"
+	stageType       = "application/x-zeros3-stage"
+	stageScopesMax  = 64
+	stageRootsMax   = 64
+	stageMaxBody    = 64 << 20
+	stageShowMax    = 100 // conflicts named
+
+	stageCreating   = "creating"
+	stageOpen       = "open"
+	stageCommitted  = "committed"
+	stageDiscarding = "discarding"
+
+	hookStageStep   = "stage-step"   // between two durable steps of an operation
+	hookStageRooted = "stage-rooted" // the target of a typed root has its generation, the record does not say so
+)
+
+// Variables for tests.
+var (
+	stageTTL     = 7 * 24 * time.Hour
+	stageTTLMax  = 366 * 24 * time.Hour
+	stageReceipt = 24 * time.Hour // a committed stage's record stays
+	stageOrphan  = time.Hour      // then a bucket without a record goes
+	stagePage    = 10_000
+)
+
+var (
+	errNoSuchStage   = errors.New("no such stage")
+	errStage         = errors.New("stage")
+	errStageConflict = fmt.Errorf("%w: the base has changed", errStage)
+)
+
+func stageErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errStage}, a...)...)
+}
+
+func isStageID(id string) bool {
+	return validSnapshotUUID(id) && strings.HasPrefix(id, stageTag) && id[14] == '8'
+}
+
+func newStageID() string {
+	b := []byte(stageTag + uuid.New().String()[8:])
+	b[14] = '8'
+	return string(b)
+}
+
+// stageOf is the ID of the stage whose bucket this is, "" for other buckets.
+func stageOf(bucket string) string {
+	if id, ok := strings.CutPrefix(bucket, stagePrefix); ok && isStageID(id) {
+		return id
+	}
+	return ""
+}
+
+// stageName splits a key of a stage's bucket into the name it is for.
+func stageName(key string) (bucket, name string, gone, ok bool) {
+	rest, gone := strings.CutPrefix(key, stageGone)
+	if !gone && strings.HasPrefix(key, stageOwn) {
+		return "", "", false, false
+	}
+	bucket, name, ok = strings.Cut(rest, "/")
+	return bucket, name, gone, ok && bucket != "" && name != ""
+}
+
+// stageCounts is the name by which budgets count an object: in a stage, the one it is for.
+func stageCounts(bucket, key string) (string, string) {
+	if strings.HasPrefix(bucket, stagePrefix) && stageOf(bucket) != "" {
+		if b, k, _, ok := stageName(key); ok {
+			return b, k
+		}
+	}
+	return bucket, key
+}
+
+// ---- the record ---------------------------------------------------------------------
+
+type StageScope struct {
+	Scope string `json:"scope"`           // s3://BUCKET[/PREFIX]
+	Base  string `json:"base"`            // snapshot of it that the stage is made against
+	Whole bool   `json:"whole,omitempty"` // the commit needs all of it unchanged, not only the keys it changes
+	Stale bool   `json:"stale,omitempty"` // a whole scope got a new base: what is staged was not compared with that
+}
+
+func (c *StageScope) split() (bucket, list string) {
+	bucket, prefix, _ := parseS3DirURI(c.Scope)
+	if prefix != "" {
+		prefix += "/"
+	}
+	return bucket, prefix
+}
+
+// StageRoot is a new generation of a volume or tree.
+type StageRoot struct {
+	Kind       string `json:"kind"`
+	Target     string `json:"target"`
+	Generation uint64 `json:"generation"` // the target's head that is expected
+	Commitment string `json:"commitment"`
+	Staged     string `json:"staged"`         // the volume or tree whose head is the new content
+	Made       bool   `json:"made,omitempty"` // forked for the stage, and removed with it
+}
+
+// StageCommit is what a commit did.
+type StageCommit struct {
+	At        time.Time    `json:"at"`
+	Prepared  string       `json:"prepared"`
+	Written   int64        `json:"written"`
+	Removed   int64        `json:"removed"`
+	Unchanged int64        `json:"unchanged,omitempty"`
+	Bytes     int64        `json:"bytes"`
+	Root      *archiveRoot `json:"root,omitempty"` // the generation published
+}
+
+// StageRecord is .stage/record.json.
+type StageRecord struct {
+	Format    string       `json:"format"`
+	Version   int          `json:"version"`
+	ID        string       `json:"id"`
+	Note      string       `json:"note,omitempty"`
+	Created   time.Time    `json:"created"`
+	Expires   time.Time    `json:"expires"`
+	State     string       `json:"state"`
+	Scopes    []StageScope `json:"scopes,omitempty"`
+	Roots     []StageRoot  `json:"roots,omitempty"`
+	Snapshots []string     `json:"snapshots,omitempty"` // made for the stage: its bases, and what imports brought
+	Commit    *StageCommit `json:"commit,omitempty"`
+}
+
+func (r *StageRecord) clone() *StageRecord {
+	c := *r
+	c.Scopes, c.Roots, c.Snapshots = slices.Clone(r.Scopes), slices.Clone(r.Roots), slices.Clone(r.Snapshots)
+	return &c
+}
+
+// scopeOf finds the scope that has a name.
+func (r *StageRecord) scopeOf(bucket, key string) int {
+	return slices.IndexFunc(r.Scopes, func(c StageScope) bool {
+		b, list := c.split()
+		return b == bucket && strings.HasPrefix(key, list)
+	})
+}
+
+// StageRequest asks for one operation.
+type StageRequest struct {
+	Version int    `json:"version"`
+	Op      string `json:"op"` // create, edit, root, check, commit, rebase, extend, discard
+	Stage   string `json:"stage"`
+
+	Note    string   `json:"note,omitempty"`
+	Scopes  []string `json:"scopes,omitempty"` // create: s3://BUCKET[/PREFIX]
+	Seconds int64    `json:"ttl_seconds,omitempty"`
+
+	// edit. Keep stages names as the base has them, whatever was staged there. Delete removes names, DeletePrefixes all that the base
+	// or the stage has below. From stages the objects of a snapshot that the store has, by reference: FromPrefix/x becomes To/x.
+	// Whole ties the commit to the whole scope of this name.
+	Keep           []string `json:"keep,omitempty"`
+	Delete         []string `json:"delete,omitempty"`
+	DeletePrefixes []string `json:"delete_prefixes,omitempty"`
+	From           string   `json:"from_snapshot,omitempty"`
+	FromPrefix     string   `json:"from_prefix,omitempty"`
+	To             string   `json:"to,omitempty"`
+	Mirror         bool     `json:"mirror,omitempty"` // what is below To and not in the snapshot is deleted
+	Whole          string   `json:"whole,omitempty"`
+
+	Root *StageRoot `json:"root,omitempty"` // root: Kind, Target, and Staged if it is there already
+
+	Prepared string `json:"prepared,omitempty"` // commit: only if this is what check reported
+}
+
+// StageReport is the answer.
+type StageReport struct {
+	StageRecord
+	Bucket     string `json:"bucket"`
+	Objects    int64  `json:"objects"`   // staged
+	Bytes      int64  `json:"bytes"`     // of them
+	Deletions  int64  `json:"deletions"` // staged
+	Uploads    int    `json:"open_uploads,omitempty"`
+	Superseded int64  `json:"superseded_bytes,omitempty"` // of staged objects that were staged again; check gives them back
+	Present    bool   `json:"present,omitempty"`          // the request had been carried out before
+	Missing    bool   `json:"missing,omitempty"`          // edit: the store does not have the snapshot yet; it is noted
+
+	// Of check.
+	Ready     bool         `json:"ready,omitempty"`
+	Prepared  string       `json:"prepared,omitempty"`
+	Refused   []string     `json:"refused,omitempty"` // why a commit would be
+	Conflicts []string     `json:"conflicts,omitempty"`
+	Verified  int64        `json:"verified_bytes,omitempty"` // read and hashed
+	Plan      *StageCommit `json:"plan,omitempty"`
+
+	Dropped *StageDropped `json:"dropped,omitempty"` // of discard
+}
+
+type StageDropped struct {
+	Objects, Uploads, Roots, Snapshots int
+}
+
+// StageRow is one staged change.
+type StageRow struct {
+	Name    string `json:"name"` // BUCKET/KEY
+	Size    int64  `json:"size"`
+	ETag    string `json:"etag,omitempty"`
+	Deleted bool   `json:"deleted,omitempty"`
+}
+
+// stages is the store's memory of stages; all that matters is in their records.
+type stages struct {
+	mu   sync.Mutex
+	busy map[string]*stageLock // one operation at a time for each
+	shut map[string]bool       // buckets that take no more writes; under Store.commitMu
+}
+
+type stageLock struct {
+	sync.Mutex
+	n int
+}
+
+func (s *Store) stageLock(id string) (unlock func()) {
+	m := &s.stages
+	m.mu.Lock()
+	if m.busy == nil {
+		m.busy = map[string]*stageLock{}
+	}
+	l := m.busy[id]
+	if l == nil {
+		l = &stageLock{}
+		m.busy[id] = l
+	}
+	l.n++
+	m.mu.Unlock()
+	l.Lock()
+	return func() {
+		l.Unlock()
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if l.n--; l.n == 0 {
+			delete(m.busy, id)
+		}
+	}
+}
+
+// stageShut stops or allows writes to the bucket.
+func (s *Store) stageShut(id string, shut bool) {
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	s.stageShutLocked(id, shut)
+}
+
+func (s *Store) stageShutLocked(id string, shut bool) {
+	if !shut {
+		delete(s.stages.shut, stagePrefix+id)
+		return
+	}
+	if s.stages.shut == nil {
+		s.stages.shut = map[string]bool{}
+	}
+	s.stages.shut[stagePrefix+id] = true
+}
+
+// stageLoad reads a stage's record.
+func (s *Store) stageLoad(id string) (*StageRecord, error) {
+	if !isStageID(id) {
+		return nil, fmt.Errorf("%w: %q", errNoSuchStage, id)
+	}
+	defer s.beginRead()()
+	e, sm, err := s.headServed(stagePrefix+id, stageRecordKey)
+	if errors.Is(err, errNoSuchKey) || errors.Is(err, errNoSuchBucket) {
+		return nil, fmt.Errorf("%w: %s", errNoSuchStage, id)
+	} else if err != nil {
+		return nil, fmt.Errorf("stage %s: %w", id, err)
+	}
+	r := &StageRecord{}
+	if e.size > transactionMaxPut {
+		err = errors.New("its record is too large")
+	} else {
+		b := make([]byte, e.size)
+		if _, err = (&SnapshotFile{s: s, sm: sm, Size: e.size}).ReadAt(b, 0); err == nil || err == io.EOF {
+			err = json.Unmarshal(b, r)
+		}
+	}
+	if err == nil && (r.Format != stageFormat || r.Version != stageVersion || r.ID != id || !slices.Contains([]string{stageCreating, stageOpen, stageCommitted, stageDiscarding}, r.State)) {
+		err = fmt.Errorf("not a record of version %d", stageVersion)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("stage %s: %w", id, err)
+	}
+	return r, nil
+}
+
+// stageSave writes the record, in one transaction with what more adds.
+func (s *Store) stageSave(r *StageRecord, more func(p *transactionPlan) error, puts ...TransactionChange) (TransactionResult, error) {
+	b, err := json.Marshal(r)
+	if err != nil {
+		return TransactionResult{}, err
+	}
+	do := append([]TransactionChange{{Put: "s3://" + stagePrefix + r.ID + "/" + stageRecordKey, Base64: b, ContentType: stageType}}, puts...)
+	return s.Transact(context.Background(), TransactionRequest{Do: do, extra: more})
+}
+
+// ---- the plan of a commit -------------------------------------------------------------
+
+// stageBase is a scope's base. Of a large one only the names asked for are read, by their paths in its catalog.
+type stageBase struct {
+	StageScope
+	s            *Store
+	bucket, list string
+	unpin        func()
+	cat          *snapCatalog                // nil: all is read
+	all          []snapshotEntryV1           // in order, once cat is nil
+	seen         map[string]*snapshotEntryV1 // of cat; nil: it has no such name
+}
+
+// load reads all of it.
+func (b *stageBase) load() error {
+	if b.cat == nil {
+		return nil
+	}
+	d, err := b.s.snapDescriptor(b.cat)
+	if err == nil {
+		b.all, b.cat, b.seen = d.Entries, nil, nil
+	}
+	return err
+}
+
+func (b *stageBase) find(key string) (*snapshotEntryV1, error) {
+	if b.cat == nil {
+		if i, ok := slices.BinarySearchFunc(b.all, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) }); ok {
+			return &b.all[i], nil
+		}
+		return nil, nil
+	}
+	if e, ok := b.seen[key]; ok {
+		return e, nil
+	}
+	v := ftView{s: b.s, kind: snapMap, tree: b.cat.tree}
+	val, ok, err := v.get(key)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
+	}
+	var e *snapshotEntryV1
+	if ok {
+		r, err := snapDecodeRow(val)
+		if err != nil {
+			return nil, err
+		}
+		e = new(r.entry(key))
+	}
+	b.seen[key] = e
+	return e, nil
+}
+
+// same reports whether cur is what the base has, nil for nothing.
+func (b *stageBase) same(cur *objectEntry, was *snapshotEntryV1) bool {
+	if cur == nil || was == nil {
+		return cur == nil && was == nil
+	}
+	return cur.manifestUUID == was.ManifestUUID && hex.EncodeToString(cur.manifestSHA256[:]) == was.ManifestSHA256
+}
+
+func (s *Store) stageBases(r *StageRecord) (l []*stageBase, done func(), err error) {
+	done = sync.OnceFunc(func() {
+		for _, b := range l {
+			b.unpin()
+		}
+	})
+	for i := range r.Scopes {
+		b := &stageBase{StageScope: r.Scopes[i], s: s, unpin: s.snapPin(r.Scopes[i].Base), seen: map[string]*snapshotEntryV1{}}
+		b.bucket, b.list = b.split()
+		l = append(l, b)
+		if b.cat, err = s.snapCatalogAt(b.Base); b.cat == nil {
+			var d snapshotDescriptorV1
+			d, err = s.readSnapshot(b.Base)
+			b.all = d.Entries
+		} else if b.Whole {
+			err = b.load()
+		}
+		if err != nil {
+			done()
+			return nil, nil, fmt.Errorf("the base of %s: %w", b.Scope, err)
+		}
+	}
+	return l, done, nil
+}
+
+// stagePrime reads what the bases have of the staged names, before a transaction asks under the store's commit lock.
+func (s *Store) stagePrime(r *StageRecord, bases []*stageBase) (err error) {
+	defer s.beginRead()()
+	names := make([][]string, len(bases))
+	if err := s.stageRows(r.ID, "", 0, func(x StageRow) {
+		b, k, _ := strings.Cut(x.Name, "/")
+		if i := r.scopeOf(b, k); i >= 0 && bases[i].cat != nil {
+			names[i] = append(names[i], k)
+		}
+	}); err != nil {
+		return err
+	}
+	for i, b := range bases {
+		if b.cat != nil && int64(len(names[i])) > b.cat.objects/16 {
+			err = b.load()
+		} else {
+			for _, k := range names[i] {
+				if _, err = b.find(k); err != nil {
+					break
+				}
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("the base of %s: %w", b.Scope, err)
+		}
+	}
+	return nil
+}
+
+// stagePlan is what a commit finds.
+type stagePlan struct {
+	prepared  string
+	conflicts []string // names, up to stageShowMax
+	changed   int      // of them in all
+	refused   []string
+	rows      int
+}
+
+// apply adds the stage's changes to a transaction's. It is run under the store's commit lock.
+func (x *stagePlan) apply(p *transactionPlan, id string, bases []*stageBase) error {
+	bucket := stagePrefix + id
+	type row struct {
+		bucket, key string
+		gone        bool
+		k           *transactionKey
+	}
+	var rows []row
+	h := sha256.New()
+	if err := p.below("s3://"+bucket+"/", func(key string, k *transactionKey) error {
+		if key == stageRecordKey || key == stageGoneKey {
+			return nil
+		}
+		b, name, gone, ok := stageName(key)
+		if !ok {
+			return stageErr("%q in its bucket is not BUCKET/KEY", key)
+		}
+		rows = append(rows, row{b, name, gone, k})
+		var n [8]byte
+		binary.LittleEndian.PutUint64(n[:], uint64(len(key)))
+		h.Write(n[:])
+		io.WriteString(h, key)
+		if !gone { // deletions share an empty object
+			h.Write(k.cur.manifestSHA256[:])
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	for _, b := range bases {
+		fmt.Fprintf(h, "%s\x00%s\x00%v\n", b.Scope, b.Base, b.Whole)
+	}
+	x.prepared, x.rows = hex.EncodeToString(h.Sum(nil)), len(rows)
+
+	conflict := func(b, k string) {
+		if x.changed++; len(x.conflicts) < stageShowMax {
+			x.conflicts = append(x.conflicts, "s3://"+b+"/"+k)
+		}
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return b2i(a.gone) - b2i(b.gone) }) // an object that is staged beside its deletion is written
+	closed := map[string]bool{}
+	for _, r := range rows {
+		i := slices.IndexFunc(bases, func(b *stageBase) bool { return b.bucket == r.bucket && strings.HasPrefix(r.key, b.list) })
+		if i < 0 {
+			return stageErr("s3://%s/%s is outside the stage's scopes", r.bucket, r.key)
+		}
+		if !closed[r.bucket] {
+			if err := p.s.ownFenced(r.bucket); err != nil {
+				return err
+			}
+			closed[r.bucket] = true
+		}
+		k, err := p.find(nsKey(r.bucket, r.key))
+		if err != nil {
+			return err
+		}
+		if r.gone && k.set != nil { // written, and looked at above
+			p.remove(r.k)
+			continue
+		}
+		if !bases[i].Whole {
+			was, err := bases[i].find(r.key)
+			if err != nil {
+				return err
+			}
+			if !bases[i].same(k.cur, was) {
+				conflict(r.bucket, r.key)
+			}
+		}
+		if r.gone {
+			p.remove(k)
+		} else if err := p.write(r.bucket, r.key, r.k.cur, r.k); err != nil {
+			return err
+		}
+		p.remove(r.k)
+		if err := p.room(); err != nil {
+			return err
+		}
+	}
+	for _, b := range bases {
+		if b.Stale {
+			x.refused = append(x.refused, "the mirror of "+b.Scope+" was made against an older base: put it again")
+		}
+		if !b.Whole {
+			continue
+		}
+		seen := 0
+		if err := p.below("s3://"+b.bucket+"/"+b.list, func(key string, k *transactionKey) error {
+			if k.cur == nil {
+				return nil
+			}
+			was, err := b.find(key)
+			if err != nil {
+				return err
+			}
+			if seen += b2i(was != nil); !b.same(k.cur, was) {
+				conflict(b.bucket, key)
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		if len(b.all) > seen {
+			for i := range b.all {
+				e := &b.all[i]
+				if k := p.keys[nsKey(b.bucket, e.Key)]; k == nil || k.cur == nil {
+					conflict(b.bucket, e.Key)
+				}
+			}
+		}
+	}
+	if x.changed > 0 {
+		return fmt.Errorf("%w: %d names, among them %s", errStageConflict, x.changed, x.conflicts[0])
+	}
+	if len(x.refused) > 0 {
+		return stageErr("%s", x.refused[0])
+	}
+	return nil
+}
+
+// stageTry says what a commit of the objects would do now, and why it would be refused.
+func (s *Store) stageTry(r *StageRecord, bases []*stageBase) (x stagePlan, res TransactionResult, err error) {
+	if err := s.stagePrime(r, bases); err != nil {
+		return x, res, err
+	}
+	res, err = s.Transact(context.Background(), TransactionRequest{DryRun: true,
+		Do:    []TransactionChange{{Put: "s3://" + stagePrefix + r.ID + "/" + stageRecordKey, Base64: []byte("{}")}},
+		extra: func(p *transactionPlan) error { return x.apply(p, r.ID, bases) }})
+	res.Written-- // the record
+	res.Removed -= int64(x.rows)
+	res.Bytes -= 2
+	return x, res, err
+}
+
+// ---- operations -----------------------------------------------------------------------
+
+// StageDo carries out one operation. All of them can be repeated.
+func (s *Store) StageDo(ctx context.Context, q StageRequest) (res *StageReport, err error) {
+	switch {
+	case s.sharedOpen:
+		return nil, errors.New("stage: the store is open read-only")
+	case q.Version != stageVersion:
+		return nil, fmt.Errorf("%w: stage requests have version %d", errVolumeArgument, stageVersion)
+	case !isStageID(q.Stage):
+		return nil, fmt.Errorf("%w: %q is not a stage's ID (zeros3 stage new)", errVolumeArgument, q.Stage)
+	}
+	defer s.stageLock(q.Stage)()
+	if q.Op == "create" {
+		return s.stageCreate(q)
+	}
+	r, err := s.stageLoad(q.Stage)
+	if err != nil {
+		if q.Op == "discard" && errors.Is(err, errNoSuchStage) && s.HeadBucket(stagePrefix+q.Stage) == nil {
+			return s.stageDrop(&StageRecord{ID: q.Stage, State: stageDiscarding})
+		}
+		return nil, err
+	}
+	switch q.Op {
+	case "discard":
+		return s.stageDrop(r)
+	case "commit":
+		if r.State == stageCommitted {
+			res, err = s.stageShow(r)
+			if err == nil {
+				if res.Present = true; q.Prepared != "" && q.Prepared != r.Commit.Prepared {
+					err = stageErr("it was committed as %s", r.Commit.Prepared)
+				}
+			}
+			return res, err
+		}
+	}
+	if r.State != stageOpen {
+		return nil, stageErr("%s is %s", r.ID, r.State)
+	}
+	if !time.Now().Before(r.Expires) && q.Op != "extend" {
+		return nil, stageErr("%s expired at %s: extend it, if it is still there", r.ID, r.Expires.Format(time.RFC3339))
+	}
+	switch q.Op {
+	case "edit":
+		return s.stageEdit(r, q)
+	case "root":
+		return s.stageTyped(r, q)
+	case "check":
+		return s.stageCheck(ctx, r)
+	case "commit":
+		return s.stageCommit(r, q)
+	case "rebase":
+		return s.stageRebase(r)
+	case "extend":
+		n := r.clone()
+		if n.Expires, err = stageExpiry(q.Seconds); err == nil {
+			_, err = s.stageSave(n, nil)
+		}
+		if err != nil {
+			return nil, err
+		}
+		return s.stageShow(n)
+	}
+	return nil, fmt.Errorf("%w: unknown operation %q on a stage", errVolumeArgument, q.Op)
+}
+
+func stageExpiry(seconds int64) (time.Time, error) {
+	d := time.Duration(seconds) * time.Second
+	if seconds == 0 {
+		d = stageTTL
+	}
+	if seconds < 0 || seconds > int64(stageTTLMax/time.Second) {
+		return time.Time{}, fmt.Errorf("%w: a stage lives 1 second to %d days", errVolumeArgument, stageTTLMax/(24*time.Hour))
+	}
+	return time.Now().UTC().Add(d).Round(0), nil
+}
+
+func (s *Store) stageCreate(q StageRequest) (*StageReport, error) {
+	r, err := s.stageLoad(q.Stage)
+	if err != nil && !errors.Is(err, errNoSuchStage) {
+		return nil, err
+	}
+	var scopes []StageScope
+	for _, x := range q.Scopes {
+		bucket, prefix, err := parseS3DirURI(x)
+		if err != nil || stageOf(bucket) != "" {
+			return nil, fmt.Errorf("%w: %q is not a scope, s3://BUCKET[/PREFIX]", errVolumeArgument, x)
+		}
+		c := StageScope{Scope: scopeName(bucket, prefix)}
+		_, list := c.split()
+		for i := range scopes {
+			if b, l := scopes[i].split(); b == bucket && (strings.HasPrefix(l, list) || strings.HasPrefix(list, l)) {
+				return nil, fmt.Errorf("%w: the scopes %s and %s overlap", errVolumeArgument, scopes[i].Scope, c.Scope)
+			}
+		}
+		if err := s.HeadBucket(bucket); err != nil {
+			return nil, fmt.Errorf("%w: %s", err, bucket)
+		}
+		if s.keepsVersions(bucket) { // the transaction would refuse it, after all was staged
+			return nil, stageErr("bucket %s keeps versions for S3 clients, whose objects change one by one only", bucket)
+		}
+		scopes = append(scopes, c)
+	}
+	if len(scopes) > stageScopesMax || len(q.Note) > 1<<10 {
+		return nil, fmt.Errorf("%w: at most %d scopes, and a note of 1 KiB", errVolumeArgument, stageScopesMax)
+	}
+	if r != nil && (r.Note != q.Note || !slices.EqualFunc(r.Scopes, scopes, func(a, b StageScope) bool { return a.Scope == b.Scope })) {
+		return nil, stageErr("%s exists, and is about something else", q.Stage)
+	}
+	if r != nil && r.State != stageCreating {
+		res, err := s.stageShow(r)
+		if err == nil {
+			res.Present = true
+		}
+		return res, err
+	}
+	if r == nil {
+		r = &StageRecord{Format: stageFormat, Version: stageVersion, ID: q.Stage, Note: q.Note, Created: time.Now().UTC().Round(0), State: stageCreating, Scopes: scopes}
+		if r.Expires, err = stageExpiry(q.Seconds); err != nil {
+			return nil, err
+		}
+		for i := range r.Scopes {
+			r.Scopes[i].Base = newUUIDv7()
+			r.Snapshots = append(r.Snapshots, r.Scopes[i].Base)
+		}
+		s.stageShut(r.ID, false)
+		if err := s.CreateBucket(stagePrefix + r.ID); err != nil {
+			return nil, err
+		}
+		fireTestHook(hookStageStep)
+		if _, err := s.stageSave(r, nil); err != nil {
+			return nil, err
+		}
+		fireTestHook(hookStageStep)
+	}
+	if err := s.stageSnapshots(r.Scopes); err != nil {
+		return nil, err
+	}
+	n := r.clone()
+	n.State = stageOpen
+	if _, err := s.stageSave(n, nil); err != nil {
+		return nil, err
+	}
+	s.lifecycleRun.Load().poke(false)
+	return s.stageShow(n)
+}
+
+// stageSnapshots makes the bases that are not there yet.
+func (s *Store) stageSnapshots(scopes []StageScope) error {
+	for i := range scopes {
+		bucket, prefix, err := parseS3DirURI(scopes[i].Scope)
+		if err != nil {
+			return err
+		}
+		if _, err := s.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: scopes[i].Base,
+			CreatedAt: time.Now().UTC(), SourceBucket: bucket, SourcePrefix: prefix}); err != nil {
+			return fmt.Errorf("the base of %s: %w", scopes[i].Scope, err)
+		}
+		fireTestHook(hookStageStep)
+	}
+	return nil
+}
+
+// stageShow counts what the stage has.
+func (s *Store) stageShow(r *StageRecord) (*StageReport, error) {
+	res := &StageReport{StageRecord: *r, Bucket: stagePrefix + r.ID, Uploads: len(s.ownUploads(stagePrefix + r.ID))}
+	err := s.stageRows(r.ID, "", 0, func(x StageRow) {
+		if x.Deleted {
+			res.Deletions++
+		} else {
+			res.Objects++
+			res.Bytes += x.Size
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	h, err := s.historyRows(res.Bucket, "", "")
+	for key, l := range h {
+		for _, e := range l {
+			if key != stageRecordKey {
+				res.Superseded += e.size
+			}
+		}
+	}
+	return res, err
+}
+
+// stageRows passes the staged changes after a key of the bucket, at most n (0: all).
+func (s *Store) stageRows(id, after string, n int, fn func(StageRow)) error {
+	for {
+		most := stagePage
+		if n > 0 {
+			most = min(most, n)
+		}
+		page, err := s.ListObjectsV2(stagePrefix+id, "", "", after, most)
+		if err != nil {
+			return err
+		}
+		for _, o := range page.contents {
+			if b, k, gone, ok := stageName(o.key); ok {
+				x := StageRow{Name: b + "/" + k, Size: o.entry.size, ETag: o.entry.etag, Deleted: gone}
+				if gone {
+					x.Size, x.ETag = 0, ""
+				}
+				fn(x)
+			}
+		}
+		after = page.lastConsumedKey
+		if !page.truncated || n > 0 {
+			return nil
+		}
+	}
+}
+
+// stageEdit changes rows: no content comes or goes.
+func (s *Store) stageEdit(r *StageRecord, q StageRequest) (*StageReport, error) {
+	bases, done, err := s.stageBases(r)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	n := r.clone()
+	put, gone := map[string]*objectEntry{}, map[string]bool{} // by BUCKET/KEY
+	var prefixes []string
+	at := func(raw string, prefix bool) (b *stageBase, key string, err error) {
+		bucket, key, err := transactionName(raw, prefix)
+		if err != nil {
+			return nil, "", fmt.Errorf("%w: %v", errVolumeArgument, err)
+		}
+		i := r.scopeOf(bucket, key)
+		if i < 0 {
+			return nil, "", stageErr("%s is outside the stage's scopes", raw)
+		}
+		return bases[i], key, nil
+	}
+	entry := func(e *snapshotEntryV1) (*objectEntry, error) {
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		return &objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType}, err
+	}
+	for _, x := range q.Keep {
+		b, key, err := at(x, false)
+		if err != nil {
+			return nil, err
+		}
+		e, err := b.find(key)
+		if err != nil {
+			return nil, err
+		}
+		if e == nil {
+			return nil, stageErr("the base has no %s", x)
+		}
+		if put[b.bucket+"/"+key], err = entry(e); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range q.Delete {
+		b, key, err := at(x, false)
+		if err != nil {
+			return nil, err
+		}
+		e, err := b.find(key)
+		if err != nil {
+			return nil, err
+		}
+		gone[b.bucket+"/"+key] = e != nil
+	}
+	below := func(b *stageBase, prefix string, fn func(e *snapshotEntryV1)) error {
+		if err := b.load(); err != nil {
+			return err
+		}
+		l := b.all
+		i, _ := slices.BinarySearchFunc(l, prefix, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+		for ; i < len(l) && strings.HasPrefix(l[i].Key, prefix); i++ {
+			fn(&l[i])
+		}
+		return nil
+	}
+	for _, x := range q.DeletePrefixes {
+		b, prefix, err := at(x, true)
+		if err != nil {
+			return nil, err
+		}
+		if err := below(b, prefix, func(e *snapshotEntryV1) { gone[b.bucket+"/"+e.Key] = true }); err != nil {
+			return nil, err
+		}
+		prefixes = append(prefixes, b.bucket+"/"+prefix)
+	}
+	if q.From != "" {
+		dir := q.To
+		if !strings.HasSuffix(dir, "/") {
+			dir += "/"
+		}
+		b, to, err := at(dir, true)
+		if err != nil {
+			return nil, err
+		}
+		v, err := s.SnapshotOpenView(q.From)
+		if errors.Is(err, errNoSuchSnapshot) && validSnapshotUUID(q.From) {
+			// It is on its way. The stage has it from now on, so that nothing stays behind if it is given up.
+			if !slices.Contains(n.Snapshots, q.From) {
+				n.Snapshots = append(n.Snapshots, q.From)
+				if _, err := s.stageSave(n, nil); err != nil {
+					return nil, err
+				}
+			}
+			res, err := s.stageShow(n)
+			if err == nil {
+				res.Missing = true
+			}
+			return res, err
+		} else if err != nil {
+			return nil, err
+		}
+		defer v.Close()
+		from := strings.Trim(q.FromPrefix, "/")
+		if from == "" {
+			from = v.d.SourcePrefix
+		}
+		if from != "" {
+			from += "/"
+		}
+		names, found := map[string]bool{}, false
+		if q.Mirror {
+			if err := b.load(); err != nil {
+				return nil, err
+			}
+		}
+		for i := range v.d.Entries {
+			e := &v.d.Entries[i]
+			rest, ok := strings.CutPrefix(e.Key, from)
+			if !ok || rest == "" {
+				continue
+			}
+			name := to + rest
+			if found, names[name] = true, true; q.Mirror {
+				if was, err := b.find(name); err != nil {
+					return nil, err
+				} else if was != nil && was.ManifestUUID == e.ManifestUUID && was.ManifestSHA256 == e.ManifestSHA256 {
+					continue
+				}
+			}
+			if put[b.bucket+"/"+name], err = entry(e); err != nil {
+				return nil, err
+			}
+		}
+		if !found {
+			return nil, stageErr("snapshot %s has nothing below %q", q.From, from)
+		}
+		if q.Mirror {
+			if err := below(b, to, func(e *snapshotEntryV1) {
+				if !names[e.Key] {
+					gone[b.bucket+"/"+e.Key] = true
+				}
+			}); err != nil {
+				return nil, err
+			}
+			prefixes = append(prefixes, b.bucket+"/"+to)
+			q.Whole = b.Scope
+		}
+	}
+	if q.Whole != "" {
+		i := slices.IndexFunc(n.Scopes, func(c StageScope) bool { return c.Scope == strings.TrimSuffix(q.Whole, "/") })
+		if i < 0 {
+			return nil, stageErr("%s is not one of its scopes", q.Whole)
+		}
+		n.Scopes[i].Whole, n.Scopes[i].Stale = true, false
+	}
+
+	bucket := stagePrefix + r.ID
+	_, err = s.stageSave(n, func(p *transactionPlan) error {
+		mark := p.keys[nsKey(bucket, stageGoneKey)].set
+		for _, x := range prefixes { // what was staged below them before
+			if err := p.below("s3://"+bucket+"/"+x, func(key string, k *transactionKey) error {
+				if b, name, _, ok := stageName(key); ok && k.set == nil && put[b+"/"+name] == nil {
+					p.remove(k)
+				}
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := p.below("s3://"+bucket+"/"+stageGone+x, func(_ string, k *transactionKey) error { p.remove(k); return nil }); err != nil {
+				return err
+			}
+		}
+		for _, name := range slices.Sorted(maps.Keys(put)) {
+			k, err := p.find(nsKey(bucket, stageGone+name))
+			if err != nil {
+				return err
+			}
+			p.remove(k)
+			if err := p.write(bucket, name, put[name], nil); err != nil {
+				return err
+			}
+		}
+		for _, name := range slices.Sorted(maps.Keys(gone)) {
+			if put[name] != nil {
+				continue
+			}
+			k, err := p.find(nsKey(bucket, name))
+			if err != nil {
+				return err
+			}
+			if p.remove(k); gone[name] {
+				if err := p.write(bucket, stageGone+name, mark, nil); err != nil {
+					return err
+				}
+			}
+		}
+		return p.room()
+	}, TransactionChange{Put: "s3://" + bucket + "/" + stageGoneKey, ContentType: stageType})
+	if err != nil {
+		return nil, err
+	}
+	return s.stageShow(n)
+}
+
+// stageTyped adds a new generation of a volume or tree to the stage: a fork of the target's head, which the client then
+// changes as any other, or one that is there.
+func (s *Store) stageTyped(r *StageRecord, q StageRequest) (*StageReport, error) {
+	if q.Root == nil || q.Root.Kind != "volume" && q.Root.Kind != "tree" || !validSnapshotUUID(q.Root.Target) || isOwnerID(q.Root.Target) ||
+		q.Root.Staged != "" && !validSnapshotUUID(q.Root.Staged) || q.Root.Staged == q.Root.Target {
+		return nil, fmt.Errorf("%w: a root is a volume or tree, its target, and optionally the ID of the new one", errVolumeArgument)
+	}
+	k, x := ownRootKind(q.Root.Kind), *q.Root
+	head, err := s.typedRoot(k, x.Target, 0)
+	if err != nil {
+		return nil, err
+	}
+	n := r.clone()
+	i := slices.IndexFunc(n.Roots, func(o StageRoot) bool { return o.Target == x.Target })
+	if i >= 0 && x.Staged != "" && x.Staged != n.Roots[i].Staged {
+		return nil, stageErr("%s has a staged %s already: %s", x.Target, x.Kind, n.Roots[i].Staged)
+	}
+	if i < 0 {
+		if len(n.Roots) >= stageRootsMax {
+			return nil, stageErr("more than %d roots", stageRootsMax)
+		}
+		x.Generation, x.Commitment, x.Made = head.gen, hex.EncodeToString(head.commit[:]), x.Staged == ""
+		if x.Made {
+			x.Staged = newUUIDv7()
+		} else if o, err := s.typedRoot(k, x.Staged, 0); err != nil {
+			return nil, err
+		} else if err := stageFits(o, head); err != nil {
+			return nil, err
+		}
+		n.Roots = append(n.Roots, x)
+		if _, err := s.stageSave(n, nil); err != nil {
+			return nil, err
+		}
+		fireTestHook(hookStageStep)
+		i = len(n.Roots) - 1
+	}
+	if x = n.Roots[i]; x.Made {
+		if _, err := s.typedRoot(k, x.Staged, 0); errors.Is(err, k.none) {
+			if err = s.stageFork(k, &x); err != nil {
+				return nil, err
+			}
+		} else if err != nil {
+			return nil, err
+		}
+	}
+	return s.stageShow(n)
+}
+
+// stageFits: a volume keeps its size and geometry.
+func stageFits(r, target *bundleRoot) error {
+	if r.vol != nil && (r.vol.Size != target.vol.Size || r.vol.geo != target.vol.geo) {
+		return stageErr("volume %s has another size or geometry than %s", r.id, target.id)
+	}
+	return nil
+}
+
+// stageFork publishes the expected head of the target as generation 1 of the staged root.
+func (s *Store) stageFork(k *rootKind, x *StageRoot) error {
+	defer s.beginOp()()
+	var err error
+	var was *bundleRoot
+	if k == volumeKind {
+		rd, oerr := s.VolumeOpenReader(x.Target, x.Generation)
+		if oerr != nil {
+			return oerr
+		}
+		defer rd.Close()
+	} else {
+		rd, oerr := s.FileTreeOpenReader(x.Target, x.Generation)
+		if oerr != nil {
+			return oerr
+		}
+		defer rd.Close()
+	}
+	if was, err = s.typedRoot(k, x.Target, x.Generation); err != nil {
+		return err
+	}
+	if err := s.ownDerived(x.Kind, x.Target, x.Kind, x.Staged); err != nil {
+		return err
+	}
+	if k == volumeKind {
+		v := *was.vol
+		v.OriginVol, v.OriginGen, v.Origin = v.Volume, v.Gen, v.commit
+		v.Volume, v.Gen, v.ParentGen, v.Parent, v.Created = x.Staged, 1, 0, [32]byte{}, time.Now().UTC()
+		return s.volPublish(&v, nil)
+	}
+	t := was.tree.adopt()
+	t.Tree = x.Staged
+	return s.ftPublish(t, nil)
+}
+
+// stagePublish makes the staged content the target's next generation. Run again it finds that.
+func (s *Store) stagePublish(rec *StageRecord, plan *stagePlan, prepared string) (*archiveRoot, error) {
+	x := &rec.Roots[0]
+	k, gen := ownRootKind(x.Kind), x.Generation+1
+	out := &archiveRoot{Kind: x.Kind, ID: x.Target, Generation: gen}
+	base, err := decodeHexSHA256(x.Commitment)
+	if err != nil {
+		return nil, err
+	}
+	defer s.beginOp()()
+	r, err := s.typedRoot(k, x.Staged, 0)
+	if err != nil {
+		return nil, fmt.Errorf("the staged %s: %w", x.Kind, err)
+	}
+	h := sha256.New()
+	io.WriteString(h, plan.prepared+x.digest(r))
+	if hex.EncodeToString(h.Sum(nil)) != prepared {
+		return nil, errStageMoved
+	}
+	if have, err := s.typedRoot(k, x.Target, gen); err == nil {
+		if id, g, c := have.origin(); id == r.id && g == r.gen && c == r.commit {
+			return out, nil
+		}
+		return nil, fmt.Errorf("%w: %s %s has a generation %d", errStageConflict, x.Kind, x.Target, gen)
+	}
+	_, release, err := s.holdImport(k, x.Target, gen, [32]byte{}, x.Generation, base)
+	if err != nil {
+		if errors.Is(err, errVolumeConflict) {
+			err = fmt.Errorf("%w: %v", errStageConflict, err)
+		}
+		return nil, err
+	}
+	defer release()
+	if k == volumeKind {
+		v := *r.vol
+		v.OriginVol, v.OriginGen, v.Origin = r.id, r.gen, r.commit
+		v.Volume, v.Gen, v.ParentGen, v.Parent, v.Created = x.Target, gen, x.Generation, base, time.Now().UTC()
+		return out, s.volPublish(&v, nil)
+	}
+	t := *r.tree
+	t.OriginID, t.OriginGen, t.Origin = r.id, r.gen, r.commit
+	t.Tree, t.Gen, t.ParentGen, t.Parent, t.Created = x.Target, gen, x.Generation, base, time.Now().UTC()
+	return out, s.ftPublish(&t, nil)
+}
+
+// digest is what check and commit bind a typed root by; r is the staged one's head.
+func (x *StageRoot) digest(r *bundleRoot) string {
+	sum := sha256.Sum256(fmt.Appendf(nil, "%s %s@%d %s %s@%d %x", x.Kind, x.Target, x.Generation, x.Commitment, r.id, r.gen, r.commit))
+	return hex.EncodeToString(sum[:])
+}
+
+// stagePrepared digests everything that a commit would decide.
+func (s *Store) stagePrepared(r *StageRecord, x *stagePlan) (string, error) {
+	if len(r.Roots) == 0 {
+		return x.prepared, nil
+	}
+	h := sha256.New()
+	io.WriteString(h, x.prepared)
+	for i := range r.Roots {
+		y := &r.Roots[i]
+		o, err := s.typedRoot(ownRootKind(y.Kind), y.Staged, 0)
+		if err != nil {
+			return "", fmt.Errorf("the staged %s: %w", y.Kind, err)
+		}
+		io.WriteString(h, y.digest(o))
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// stageCheck reads and hashes all that is staged, and says whether a commit would go through now.
+func (s *Store) stageCheck(ctx context.Context, r *StageRecord) (*StageReport, error) {
+	if err := s.stagePrune(r.ID); err != nil {
+		return nil, err
+	}
+	bases, done, err := s.stageBases(r)
+	if err != nil {
+		return nil, err
+	}
+	x, plan, err := s.stageTry(r, bases)
+	done()
+	res, serr := s.stageShow(r)
+	if serr != nil {
+		return nil, serr
+	}
+	res.Conflicts, res.Refused = x.conflicts, x.refused
+	if err != nil && len(x.refused) == 0 {
+		res.Refused = append(res.Refused, err.Error())
+	}
+	var read atomic.Int64
+	root := func(a archiveRoot) error {
+		c, err := s.CheckRoot(ctx, a, archiveRoot{}, &read)
+		if err == nil && (c.Damage > 0 || len(c.Manifests) > 0) {
+			res.Refused = append(res.Refused, fmt.Sprintf("%d chunks and manifests of the staged %s are missing or damaged", max(c.Damage, 1), a.Kind))
+		}
+		return err
+	}
+	if res.Objects > 0 {
+		id := stageCheckID(r.ID)
+		if err := s.stageDropSnapshots([]string{id}, nil); err != nil { // of a check that was cut off
+			return nil, err
+		}
+		if err := s.publishSnapshotOf(id, res.Bucket); err != nil {
+			return nil, err
+		}
+		err := root(archiveRoot{Kind: "snapshot", ID: id})
+		if err := errors.Join(err, s.dropSnapshot(id)); err != nil {
+			return nil, err
+		}
+	}
+	for i := range r.Roots {
+		y := &r.Roots[i]
+		if err := root(archiveRoot{Kind: y.Kind, ID: y.Staged}); err != nil {
+			res.Refused = append(res.Refused, fmt.Sprintf("the staged %s %s: %v", y.Kind, y.Staged, err))
+			continue
+		}
+		if head, err := s.typedRoot(ownRootKind(y.Kind), y.Target, 0); err != nil {
+			res.Refused = append(res.Refused, fmt.Sprintf("the target %s: %v", y.Target, err))
+		} else if head.gen != y.Generation || hex.EncodeToString(head.commit[:]) != y.Commitment {
+			res.Conflicts = append(res.Conflicts, y.Kind+":"+y.Target)
+			res.Refused = append(res.Refused, fmt.Sprintf("the head of %s is %d, expected %d", y.Target, head.gen, y.Generation))
+		}
+	}
+	if err := stageDecidable(r, res.Objects+res.Deletions); err != nil {
+		res.Refused = append(res.Refused, err.Error())
+	}
+	res.Verified = read.Load()
+	if res.Ready = len(res.Refused) == 0; res.Ready {
+		res.Plan = &StageCommit{Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
+		if res.Prepared, err = s.stagePrepared(r, &x); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+// stageCheckID is the snapshot that a check reads by. It follows from the stage's ID, so that one that a crash left is found.
+func stageCheckID(id string) string {
+	sum := sha256.Sum256([]byte("check " + id))
+	sum[6], sum[8] = 0x70|sum[6]&0x0f, 0x80|sum[8]&0x3f
+	return string(nsAppendUUID(nil, sum[:16]))
+}
+
+func (s *Store) publishSnapshotOf(id, bucket string) error {
+	_, err := s.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: bucket})
+	return err
+}
+
+// stageDecidable refuses what no single record of this store can decide.
+func stageDecidable(r *StageRecord, rows int64) error {
+	switch {
+	case rows == 0 && len(r.Roots) == 0:
+		return stageErr("nothing is staged")
+	case len(r.Roots) > 1 || len(r.Roots) == 1 && (rows > 0 || slices.ContainsFunc(r.Scopes, func(c StageScope) bool { return c.Whole })):
+		return stageErr("objects and typed roots, or several of these, cannot change in one step in this store: use a stage for each")
+	}
+	return nil
+}
+
+func (s *Store) stageCommit(r *StageRecord, q StageRequest) (*StageReport, error) {
+	bases, done, err := s.stageBases(r)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	n := r.clone()
+	n.State = stageCommitted
+	finished := false
+	defer func() {
+		if !finished {
+			s.stageShut(r.ID, false)
+		}
+	}()
+	for try := 0; ; try++ {
+		if try > 0 {
+			s.stageShut(r.ID, true) // writers are sent away, so that this try is the last
+		}
+		x, plan, err := s.stageTry(r, bases)
+		if err != nil {
+			return nil, err
+		}
+		if err := stageDecidable(r, int64(x.rows)); err != nil {
+			return nil, err
+		}
+		prepared, err := s.stagePrepared(r, &x)
+		if err != nil {
+			return nil, err
+		}
+		if q.Prepared != "" && q.Prepared != prepared {
+			return nil, stageErr("what is staged is not what was checked: %s, not %s", prepared, q.Prepared)
+		}
+		now := time.Now().UTC().Round(0)
+		n.Expires = now.Add(stageReceipt)
+		n.Commit = &StageCommit{At: now, Prepared: prepared, Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
+		again := q.Prepared == "" && try < 3
+		if len(r.Roots) == 1 {
+			if n.Commit.Root, err = s.stagePublish(r, &x, prepared); again && errors.Is(err, errStageMoved) {
+				continue
+			} else if err != nil {
+				return nil, err
+			}
+			fireTestHook(hookStageRooted)
+		}
+		_, err = s.stageSave(n, func(p *transactionPlan) error {
+			if n.Commit.Root == nil { // a typed root is published, whatever happens now
+				var y stagePlan
+				if err := y.apply(p, r.ID, bases); err != nil {
+					return err
+				}
+				if y.prepared != x.prepared {
+					return errStageMoved
+				}
+			}
+			s.stageShutLocked(r.ID, true) // nothing gets in after what is moved now
+			return nil
+		})
+		if finished = err == nil; finished {
+			break
+		}
+		if !again || !errors.Is(err, errStageMoved) {
+			return nil, err
+		}
+	}
+	s.lifecycleRun.Load().poke(false)
+	fireTestHook(hookStageStep)
+	done() // the bases go
+	if err := s.stageClean(n); err != nil {
+		log.Printf("zeros3: stage %s is committed; what is left of it goes later: %v", r.ID, err)
+	}
+	return s.stageShow(n)
+}
+
+var errStageMoved = stageErr("it was written to meanwhile")
+
+// stageRebase takes the scopes and targets as they are now for the base. What is staged stays. Of a mirror nobody knows whether it is still
+// complete, so it has to be put again.
+func (s *Store) stageRebase(r *StageRecord) (*StageReport, error) {
+	n := r.clone()
+	next := slices.Clone(n.Scopes)
+	for i := range next {
+		next[i].Base = newUUIDv7()
+		n.Snapshots = append(n.Snapshots, next[i].Base)
+	}
+	if _, err := s.stageSave(n, nil); err != nil { // so that none is lost
+		return nil, err
+	}
+	fireTestHook(hookStageStep)
+	if err := s.stageSnapshots(next); err != nil {
+		return nil, err
+	}
+	var gone []string
+	for i := range next {
+		gone = append(gone, n.Scopes[i].Base)
+		next[i].Stale = next[i].Whole
+	}
+	for i := range n.Roots {
+		x := &n.Roots[i]
+		head, err := s.typedRoot(ownRootKind(x.Kind), x.Target, 0)
+		if err != nil {
+			return nil, err
+		}
+		if c := hex.EncodeToString(head.commit[:]); c != x.Commitment && x.Made {
+			return nil, stageErr("%s %s has generation %d by now, and the staged one was made from %d: stage it again in a new stage", x.Kind, x.Target, head.gen, x.Generation)
+		} else {
+			x.Generation, x.Commitment = head.gen, c
+		}
+	}
+	n.Scopes = next
+	if _, err := s.stageSave(n, nil); err != nil {
+		return nil, err
+	}
+	fireTestHook(hookStageStep)
+	if err := s.stageDropSnapshots(gone, nil); err != nil {
+		return nil, err
+	}
+	m := n.clone()
+	m.Snapshots = slices.DeleteFunc(m.Snapshots, func(id string) bool { return slices.Contains(gone, id) })
+	if _, err := s.stageSave(m, nil); err != nil {
+		return nil, err
+	}
+	return s.stageShow(m)
+}
+
+func (s *Store) stageDropSnapshots(ids []string, n *int) error {
+	for _, id := range ids {
+		if err := s.dropSnapshot(id); err == nil {
+			if n != nil {
+				*n++
+			}
+			fireTestHook(hookStageStep)
+		} else if !errors.Is(err, errNoSuchSnapshot) {
+			return fmt.Errorf("snapshot %s: %w", id, err)
+		}
+	}
+	return nil
+}
+
+// stagePrune drops the history of the stage's bucket: what was staged twice, moved or deleted.
+func (s *Store) stagePrune(id string) error {
+	keep := 0
+	p, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: stagePrefix + id, KeepLast: &keep})
+	if err == nil && len(p.Versions) > 0 {
+		err = s.ApplyHistoryPrune(&p)
+	}
+	return err
+}
+
+// stageClean removes what a committed stage does not need any more; its record stays.
+func (s *Store) stageClean(r *StageRecord) error {
+	if _, _, err := s.stageDropRoots(r); err != nil {
+		return err
+	}
+	for _, u := range s.ownUploads(stagePrefix + r.ID) {
+		if err := s.AbortMultipartUpload(stagePrefix+r.ID, u.key, u.uploadID); err != nil && !errors.Is(err, errNoSuchUpload) {
+			return err
+		}
+	}
+	return s.stagePrune(r.ID)
+}
+
+// stageDropRoots removes the roots that were made for the stage.
+func (s *Store) stageDropRoots(r *StageRecord) (roots, snaps int, err error) {
+	for _, x := range r.Roots {
+		if !x.Made {
+			continue
+		}
+		if x.Kind == "volume" {
+			err = s.VolumeDelete(x.Staged)
+		} else {
+			err = s.FileTreeDelete(x.Staged)
+		}
+		if err == nil {
+			roots++
+			fireTestHook(hookStageStep)
+		} else if !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree) {
+			return roots, snaps, fmt.Errorf("%s %s: %w", x.Kind, x.Staged, err)
+		}
+	}
+	return roots, snaps, errors.Join(s.stageDropSnapshots(r.Snapshots, &snaps), s.stageDropSnapshots([]string{stageCheckID(r.ID)}, nil))
+}
+
+// stageDrop removes the stage. What it has committed stays.
+func (s *Store) stageDrop(r *StageRecord) (*StageReport, error) {
+	res := &StageReport{StageRecord: *r, Bucket: stagePrefix + r.ID, Uploads: len(s.ownUploads(stagePrefix + r.ID)), Dropped: &StageDropped{}}
+	if r.State != stageDiscarding && r.State != stageCommitted {
+		n := r.clone()
+		n.State = stageDiscarding
+		if _, err := s.stageSave(n, nil); err != nil {
+			return nil, err
+		}
+		res.State = n.State
+		fireTestHook(hookStageStep)
+	}
+	s.stageShut(r.ID, true)
+	d := res.Dropped
+	var err error
+	if d.Roots, d.Snapshots, err = s.stageDropRoots(r); err != nil {
+		return nil, err
+	}
+	if err := s.stageRows(r.ID, "", 0, func(StageRow) { d.Objects++ }); err != nil {
+		return nil, err
+	}
+	d.Uploads, res.Uploads = res.Uploads, 0
+	if err := s.ownEmpty(res.Bucket, nil); err != nil {
+		return nil, err
+	}
+	s.stageShut(r.ID, false)
+	return res, nil
+}
+
+// stageIDs lists the stages by their buckets.
+func (s *Store) stageIDs() (ids []string, made map[string]time.Time) {
+	made = map[string]time.Time{}
+	s.mu.Lock()
+	for name, b := range s.buckets {
+		if id := stageOf(name); id != "" {
+			ids = append(ids, id)
+			made[id] = b.createdAt
+		}
+	}
+	s.mu.Unlock()
+	slices.Sort(ids)
+	return ids, made
+}
+
+// Stages lists all stages.
+func (s *Store) Stages() ([]*StageReport, error) {
+	out := []*StageReport{}
+	ids, made := s.stageIDs()
+	for _, id := range ids {
+		r, err := s.stageLoad(id)
+		if errors.Is(err, errNoSuchStage) {
+			r = &StageRecord{ID: id, State: stageDiscarding, Created: made[id].UTC()}
+		} else if err != nil {
+			out = append(out, &StageReport{StageRecord: StageRecord{ID: id, Created: made[id].UTC()}, Bucket: stagePrefix + id, Refused: []string{err.Error()}})
+			continue
+		}
+		x, err := s.stageShow(r)
+		if errors.Is(err, errNoSuchBucket) {
+			continue // it went meanwhile
+		} else if err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// stageSweep finishes what was cut off and discards what expired. next is when the next stage does, zero for never.
+func (s *Store) stageSweep(ctx context.Context, now time.Time) (next time.Time) {
+	soon := func(t time.Time) {
+		if next.IsZero() || t.Before(next) {
+			next = t
+		}
+	}
+	ids, made := s.stageIDs()
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			break
+		}
+		func() {
+			defer s.stageLock(id)()
+			r, err := s.stageLoad(id)
+			drop, why := false, "expired"
+			switch {
+			case errors.Is(err, errNoSuchStage):
+				if s.HeadBucket(stagePrefix+id) != nil {
+					return // it went meanwhile
+				}
+				r, err, why = &StageRecord{ID: id, State: stageDiscarding}, nil, "has no record"
+				if drop = !made[id].Add(stageOrphan).After(now); !drop {
+					soon(made[id].Add(stageOrphan))
+				}
+			case err != nil: // unreadable: a repair may bring it back
+			case r.State == stageDiscarding:
+				drop, why = true, "was being discarded"
+			case !r.Expires.After(now):
+				drop = true
+			default:
+				if soon(r.Expires); r.State == stageCommitted {
+					s.stageShut(id, true)
+					err = s.stageClean(r)
+				}
+			}
+			if drop {
+				if _, err = s.stageDrop(r); err == nil {
+					log.Printf("zeros3: stage %s %s and was discarded", id, why)
+				}
+			}
+			if err != nil {
+				log.Printf("zeros3: stage %s: %v", id, strings.TrimPrefix(err.Error(), "stage "+id+": "))
+				soon(now.Add(lifecycleRetry))
+			}
+		}()
+	}
+	return next
+}
+
+// ---- service --------------------------------------------------------------------------
+
+// handleStage: GET lists stages, or shows one, with changes=1 what is staged; POST carries out a StageRequest.
+func (srv *Server) handleStage(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3StagePath, check, stageMaxBody)
+	if !ok {
+		return
+	}
+	s := srv.store
+	q := parseVolQuery(rawQuery, "stage", "changes", "after")
+	id, changes := q.q.Get("stage"), q.flag("changes")
+	var res any
+	err := q.err
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet && id == "":
+		var l []*StageReport
+		l, err = s.Stages()
+		res = map[string]any{"stages": l}
+	case r.Method == http.MethodGet:
+		var rec *StageRecord
+		if rec, err = s.stageLoad(id); err != nil {
+			break
+		}
+		if changes {
+			l := stageListing{Changes: []StageRow{}}
+			var page listObjectsV2Page
+			if page, err = s.ListObjectsV2(stagePrefix+id, "", "", q.q.Get("after"), stagePage); err == nil && page.truncated {
+				l.Next = page.lastConsumedKey
+			}
+			if err == nil {
+				err = s.stageRows(id, q.q.Get("after"), stagePage, func(x StageRow) { l.Changes = append(l.Changes, x) })
+			}
+			res = l
+		} else {
+			res, err = s.stageShow(rec)
+		}
+	case r.Method == http.MethodPost && rawQuery == "":
+		var req StageRequest
+		if err = volJSON(body, &req); err == nil {
+			res, err = s.StageDo(r.Context(), req)
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown stage operation or method")
+		return
+	}
+	switch {
+	case err == nil:
+		writeSyncJSON(w, http.StatusOK, res)
+	case errors.Is(err, errNoSuchStage):
+		writeSyncError(w, http.StatusNotFound, "NoSuchStage", err.Error())
+	case errors.Is(err, errStageConflict):
+		writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", err.Error())
+	case errors.Is(err, errStage):
+		writeSyncError(w, http.StatusConflict, "StageConflict", err.Error())
+	case errors.Is(err, errNoSuchSnapshot):
+		writeSnapshotLookupError(w, err)
+	default:
+		writeTransactionError(w, err)
+	}
+}
+
+type stageListing struct {
+	Changes []StageRow `json:"changes"`
+	Next    string     `json:"next,omitempty"` // more follow: ask with this as after
+}
+
+// ---- client ---------------------------------------------------------------------------
+
+func stageGet(cfg syncClientConfig, q url.Values, out any) error {
+	path := zeros3StagePath
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodGet, path, nil, nil, maxBundleDescriptor)
+	if err == nil && resp.StatusCode != http.StatusOK {
+		err = nativeError(resp, data)
+	}
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, out)
+}
+
+// stageCall sends a request until its outcome is known: every one can be repeated.
+func stageCall(cfg syncClientConfig, q StageRequest) (res *StageReport, err error) {
+	q.Version = stageVersion
+	body, err := json.Marshal(q)
+	if err != nil {
+		return nil, err
+	}
+	for try := 1; ; try++ {
+		resp, data, err := cfg.signAndDoLimit(context.Background(), http.MethodPost, zeros3StagePath, body, map[string]string{"Content-Type": "application/json"}, maxBundleDescriptor)
+		if err == nil && resp.StatusCode == http.StatusOK {
+			res = &StageReport{}
+			return res, json.Unmarshal(data, res)
+		}
+		final := err == nil && !peerStatusRetryable(resp.StatusCode)
+		if err == nil {
+			err = nativeError(resp, data)
+		}
+		if final || try >= peerAttempts || !peerBackoff(context.Background(), try) {
+			return nil, err
+		}
+	}
+}
+
+// StagePut reports what a put did.
+type StagePut struct {
+	Files     int   `json:"files"`
+	Sent      int   `json:"files_sent"` // compared with what the server has, chunk by chunk
+	Kept      int   `json:"kept"`       // as the base has them
+	Resumed   int   `json:"resumed"`    // staged by an earlier run
+	Deletions int   `json:"deletions"`  // -mirror
+	Bytes     int64 `json:"bytes"`      // of all files
+	Uploaded  int64 `json:"uploaded"`   // chunks that the server lacked
+	Skipped   int   `json:"skipped,omitempty"`
+
+	Failures []string `json:"failures,omitempty"`
+}
+
+// stageSource is one local file and the key it is for.
+type stageSource struct{ path, key string }
+
+// stagePut stages a file or directory below a name. A run that was cut off is run again: what is staged is not sent twice. mirror:
+// what the base has below the name and the directory has not is deleted, and the commit then needs the whole scope unchanged.
+func stagePut(cfg syncClientConfig, id, source, dest string, mirror bool) (res StagePut, err error) {
+	st := &StageReport{}
+	if err := stageGet(cfg, url.Values{"stage": {id}}, st); err != nil {
+		return res, err
+	}
+	fi, err := os.Stat(source)
+	if err != nil {
+		return res, err
+	}
+	if name, ok := strings.CutPrefix(dest, "s3://"); ok && name != "" && !strings.Contains(name, "/") {
+		dest += "/" // the whole bucket
+	}
+	bucket, key, err := transactionName(dest, true)
+	if err != nil {
+		return res, err
+	}
+	if fi.IsDir() && key != "" && !strings.HasSuffix(key, "/") {
+		key += "/"
+	}
+	at := st.scopeOf(bucket, key)
+	if at < 0 {
+		return res, stageErr("%s is outside the stage's scopes", dest)
+	}
+	var files []stageSource
+	if fi.IsDir() {
+		names, skips, err := discoverSyncFiles(source)
+		if err != nil {
+			return res, err
+		}
+		res.Skipped = len(skips)
+		for _, n := range names {
+			files = append(files, stageSource{filepath.Join(source, filepath.FromSlash(n)), key + n})
+		}
+	} else if mirror {
+		return res, errors.New("-mirror needs a directory")
+	} else {
+		if key == "" || strings.HasSuffix(key, "/") {
+			key += filepath.Base(source)
+		}
+		files = []stageSource{{source, key}}
+	}
+	res.Files = len(files)
+
+	frame, err := rootSnapCall(cfg, http.MethodGet, url.Values{"snapshot": {st.Scopes[at].Base}}, nil, nil)
+	if err != nil {
+		return res, fmt.Errorf("the base: %w", err)
+	}
+	d, err := decodeSnapshotDescriptor(frame)
+	if err != nil {
+		return res, fmt.Errorf("the base: %w", err)
+	}
+	base := map[string]*snapshotEntryV1{}
+	for i := range d.Entries {
+		if strings.HasPrefix(d.Entries[i].Key, key) {
+			base[d.Entries[i].Key] = &d.Entries[i]
+		}
+	}
+	staged, gone := map[string]StageRow{}, map[string]bool{}
+	for after := ""; ; {
+		var l stageListing
+		q := url.Values{"stage": {id}, "changes": {"1"}}
+		if after != "" {
+			q.Set("after", after)
+		}
+		if err := stageGet(cfg, q, &l); err != nil {
+			return res, err
+		}
+		for _, x := range l.Changes {
+			if name, ok := strings.CutPrefix(x.Name, bucket+"/"); ok && strings.HasPrefix(name, key) {
+				if x.Deleted {
+					gone[name] = true
+				} else {
+					staged[name] = x
+				}
+			}
+		}
+		if after = l.Next; after == "" {
+			break
+		}
+	}
+
+	// What is there already, by size and MD5, which is the ETag of all but multipart uploads: those are sent, and found chunk by chunk.
+	const same, kept = 1, 2
+	state := make([]int, len(files))
+	sizes := make([]int64, len(files))
+	errs := make([]error, len(files))
+	parallelFor(len(files), min(runtime.GOMAXPROCS(0), 8), 1, func(i int) {
+		fi, err := os.Stat(files[i].path)
+		if errs[i] = err; err != nil {
+			return
+		}
+		sizes[i] = fi.Size()
+		x, isStaged := staged[files[i].key]
+		b := base[files[i].key]
+		isStaged = isStaged && x.Size == fi.Size()
+		if !isStaged && (b == nil || b.Size != fi.Size()) {
+			return
+		}
+		f, err := os.Open(files[i].path)
+		if errs[i] = err; err != nil {
+			return
+		}
+		defer f.Close()
+		h := md5.New() //nolint:gosec // an S3 ETag
+		if _, err := io.Copy(h, f); err != nil {
+			errs[i] = err
+			return
+		}
+		sum := hex.EncodeToString(h.Sum(nil))
+		if isStaged && x.ETag == sum {
+			state[i] = same
+		} else if b != nil && b.Size == fi.Size() && b.ETag == sum {
+			state[i] = kept
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	edit := StageRequest{Op: "edit", Stage: id}
+	have := map[string]bool{}
+	var send []string
+	for i, f := range files {
+		have[f.key] = true
+		res.Bytes += sizes[i]
+		switch _, over := staged[f.key]; {
+		case state[i] == same:
+			res.Resumed++
+		case state[i] == kept:
+			if res.Kept++; !mirror || over || gone[f.key] {
+				edit.Keep = append(edit.Keep, "s3://"+bucket+"/"+f.key)
+			}
+		default:
+			send = append(send, f.path)
+		}
+	}
+	keys := map[string]string{}
+	for i, f := range files {
+		if state[i] == 0 {
+			keys[f.path] = f.key
+		}
+	}
+	res.Sent = len(send)
+	cfgOf := func(path string) syncClientConfig {
+		c := cfg
+		c.LocalPath, c.Bucket, c.Key, c.Out = path, stagePrefix+id, bucket+"/"+keys[path], nil
+		if b := base[keys[path]]; b != nil {
+			c.ContentType = b.ContentType // it stays what it was
+		}
+		return c
+	}
+	fold := func(c syncClientConfig, st syncStats, err error) {
+		if res.Uploaded += st.UploadedBytes; err != nil {
+			res.Failures = append(res.Failures, fmt.Sprintf("%s: %v", c.LocalPath, err))
+		}
+	}
+	if disc, ok := dirSyncWindowCaps(cfg, len(send)); ok {
+		syncDirectoryWindows(send, cfgOf, disc, fold)
+	} else {
+		for _, p := range send {
+			c := cfgOf(p)
+			st, err := syncFile(c)
+			fold(c, st, err)
+		}
+	}
+	if len(res.Failures) > 0 {
+		return res, fmt.Errorf("%d of %d files were not staged; run it again", len(res.Failures), res.Files)
+	}
+	if mirror {
+		for _, name := range slices.Sorted(maps.Keys(base)) {
+			if !have[name] {
+				if res.Deletions++; !gone[name] || staged[name].Name != "" {
+					edit.Delete = append(edit.Delete, "s3://"+bucket+"/"+name)
+				}
+			}
+		}
+		for _, name := range slices.Sorted(maps.Keys(staged)) {
+			if !have[name] && base[name] == nil {
+				edit.Delete = append(edit.Delete, "s3://"+bucket+"/"+name)
+			}
+		}
+		edit.Whole = st.Scopes[at].Scope
+	}
+	if mirror || len(edit.Keep) > 0 {
+		_, err = stageCall(cfg, edit)
+	}
+	return res, err
+}
+
+// StageImported reports what an import from files brought.
+type StageImported struct {
+	RestoreResult
+	Stage *StageReport `json:"stage"`
+}
+
+// stageImport stages the objects of a snapshot out of archives and bundles. Only what the server lacks is sent.
+func stageImport(cfg rootTransferConfig, id string, files []string, snap, prefix, dest string, mirror bool) (res StageImported, err error) {
+	from, err := openBundles(files, false)
+	if err != nil {
+		return res, err
+	}
+	defer closeBundles(from)
+	all, err := from.archiveRoots()
+	if err != nil {
+		return res, err
+	}
+	all = slices.DeleteFunc(all, func(r archiveRoot) bool { return r.Kind != "snapshot" || snap != "" && r.ID != snap })
+	if len(all) != 1 {
+		return res, fmt.Errorf("the files have %d such snapshots: name one with -snapshot", len(all))
+	}
+	edit := StageRequest{Op: "edit", Stage: id, From: all[0].ID, FromPrefix: prefix, To: dest, Mirror: mirror}
+	if res.Stage, err = stageCall(cfg.Dest, edit); err != nil || !res.Stage.Missing {
+		return res, err
+	}
+	if res.RestoreResult, err = restoreRoots(cfg, from, all); err != nil {
+		return res, err
+	}
+	res.Stage, err = stageCall(cfg.Dest, edit)
+	if err == nil && res.Stage.Missing {
+		err = errors.New("the server lost the snapshot again; run it once more")
+	}
+	return res, err
+}
+
+const stageUsage = `usage: zeros3 stage COMMAND -endpoint URL [flags] ...
+A stage prepares a change of many objects, or of one volume or tree, beside what is there, and commits it at once or gives it back.
+  new                             print a new ID; creating, committing and discarding with it can be repeated
+  create [-id ID] [-ttl 168h] [-note TEXT] [s3://BUCKET[/PREFIX]...]   what objects it may change; notes what is there now. Prints the ID
+  put [-mirror] ID DIR s3://BUCKET[/PREFIX]    stage files; run again it goes on. -mirror: what DIR lacks is deleted
+  put ID FILE s3://BUCKET/KEY
+  import [-snapshot ID] [-prefix P] [-mirror] ID s3://BUCKET[/PREFIX] FILE...   stage a snapshot out of archives or bundles
+  delete [-prefix] ID s3://BUCKET/KEY...
+  tree ID TREE [STAGED]           stage a new generation of a tree: prints a fork to change (zeros3 tree), or takes STAGED
+  volume ID VOLUME [STAGED]       the same for a volume
+  list                            all stages
+  show ID                         state, and what is staged; changes ID: every row of it
+  check ID                        read and verify all of it: would it commit now? Prints "prepared"
+  commit [-prepared DIGEST] ID    all or nothing, and only if what it changes is as it was. -prepared: only what was checked
+  rebase ID                       take what is there now for the base, after a conflict
+  extend [-ttl 168h] ID           from now
+  discard ID                      remove it with all that is staged
+Any S3 client can stage: put the object for s3://BUCKET/KEY at s3://stage-ID/BUCKET/KEY.`
+
+func runStage(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, stageUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	if cmd == "new" && len(args) == 1 {
+		fmt.Println(newStageID())
+		return
+	}
+	f := flag.NewFlagSet("stage "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), stageUsage) }
+	online := restoreFlags(f)
+	q := StageRequest{Op: cmd}
+	f.StringVar(&q.Stage, "id", "", "")
+	f.StringVar(&q.Note, "note", "", "")
+	f.StringVar(&q.Prepared, "prepared", "", "")
+	ttl := f.Duration("ttl", 0, "")
+	mirror := f.Bool("mirror", false, "")
+	snap := f.String("snapshot", "", "")
+	prefix := f.String("prefix", "", "")
+	below := false
+	if cmd == "delete" {
+		f = flag.NewFlagSet("stage delete", flag.ExitOnError)
+		f.Usage = func() { fmt.Fprintln(f.Output(), stageUsage) }
+		online = restoreFlags(f)
+		f.BoolVar(&below, "prefix", false, "")
+	}
+	f.Parse(args[1:])
+	cfg, remote := online()
+	cfg.Dest.Workers = cfg.Workers
+	a := f.Args()
+	want := func(ok bool) {
+		if !ok {
+			usage()
+		}
+	}
+	want(remote && (cmd == "create" || cmd == "list" || len(a) > 0 && isStageID(a[0])))
+	if q.Seconds = int64(*ttl / time.Second); *ttl != 0 {
+		want(q.Seconds > 0)
+	}
+	if cmd != "create" && cmd != "list" {
+		q.Stage = a[0]
+	}
+	var res any
+	var err error
+	call := func() { res, err = stageCall(cfg.Dest, q) }
+	switch cmd {
+	case "create":
+		q.Scopes, q.Stage = a, cmp.Or(q.Stage, newStageID())
+		if _, err = stageCall(cfg.Dest, q); err == nil {
+			fmt.Println(q.Stage)
+			return
+		}
+	case "list":
+		want(len(a) == 0)
+		var l map[string]any
+		err = stageGet(cfg.Dest, nil, &l)
+		res = l
+	case "show", "changes":
+		want(len(a) == 1)
+		if cmd == "show" {
+			x := &StageReport{}
+			err, res = stageGet(cfg.Dest, url.Values{"stage": {q.Stage}}, x), x
+			break
+		}
+		for after := ""; err == nil; {
+			var l stageListing
+			v := url.Values{"stage": {q.Stage}, "changes": {"1"}}
+			if after != "" {
+				v.Set("after", after)
+			}
+			if err = stageGet(cfg.Dest, v, &l); err == nil {
+				for _, x := range l.Changes {
+					if x.Deleted {
+						fmt.Printf("delete\t-\ts3://%s\n", x.Name)
+					} else {
+						fmt.Printf("put\t%d\ts3://%s\n", x.Size, x.Name)
+					}
+				}
+				if after = l.Next; after == "" {
+					return
+				}
+			}
+		}
+	case "put":
+		want(len(a) == 3)
+		res, err = stagePut(cfg.Dest, q.Stage, a[1], a[2], *mirror)
+	case "import":
+		want(len(a) >= 3)
+		res, err = stageImport(cfg, q.Stage, a[2:], *snap, *prefix, a[1], *mirror)
+	case "delete":
+		want(len(a) >= 2)
+		if q.Op = "edit"; below {
+			q.DeletePrefixes = a[1:]
+		} else {
+			q.Delete = a[1:]
+		}
+		call()
+	case "tree", "volume":
+		want(len(a) == 2 || len(a) == 3)
+		q.Op, q.Root = "root", &StageRoot{Kind: cmd, Target: a[1]}
+		if len(a) == 3 {
+			q.Root.Staged = a[2]
+		}
+		if call(); err == nil {
+			for _, x := range res.(*StageReport).Roots {
+				if x.Target == a[1] {
+					fmt.Println(x.Staged)
+				}
+			}
+			return
+		}
+	case "check", "commit", "rebase", "extend", "discard":
+		want(len(a) == 1)
+		call()
+	default:
+		usage()
+	}
+	if err == nil || cmd == "put" {
+		volPrint(res)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: stage: %v\n", err)
+		os.Exit(1)
+	}
+	if x, ok := res.(*StageReport); ok && cmd == "check" && !x.Ready {
+		os.Exit(3)
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -254039,8 +256138,10 @@ func main() {
 		runTransaction(args)
 	case "rename":
 		runRename(args)
+	case "stage":
+		runStage(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, usage, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transaction, rename, stage, dataset, transfer, capture, pool, replica, owner, budgets, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

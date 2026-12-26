@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 3, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
+  "compose": 3, "transaction": 1, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1191,6 +1191,28 @@ The reply: `{"transaction": "<UUID>", "written": 812, "removed": 811, "unchanged
 A bucket that keeps [S3 versions](../S3_COMPAT.md#object-versions) can be a source of copies, not changed: 400.
 
 This is no isolation between several requests of one client: read first, then state what was read as conditions. Volumes, file trees and bucket creation take no part.
+
+## Stages
+
+A server that advertises `"stage": 1` keeps changes that are prepared and not yet decided. The client chooses the ID, a UUID of version 8 that begins with `7a337374`. Every request can be repeated.
+
+- `GET /_zeros3/v1/stage` lists stages; `?stage=ID` shows one; `?stage=ID&changes=1[&after=KEY]` lists what is staged, up to 10,000 rows and `next`.
+- `POST /_zeros3/v1/stage` with `{"version": 1, "op": OP, "stage": ID, ...}`:
+
+| `op` | fields | |
+|---|---|---|
+| `create` | `scopes` (`s3://BUCKET[/PREFIX]`, not overlapping), `ttl_seconds`, `note` | takes a snapshot of every scope, its base |
+| `edit` | `keep`, `delete` (names), `delete_prefixes`, `from_snapshot` with `from_prefix`, `to`, `mirror`; `whole` (a scope) | rows only: `keep` stages names as the base has them, `from_snapshot` objects of a snapshot of this server. If it is not there yet, `"missing": true`: the stage then owns it; bring it (below) and repeat |
+| `root` | `root`: `kind` (`tree`, `volume`), `target`, and `staged` if it exists | without `staged` a fork of the target's head |
+| `check` | | `ready`, `prepared`, `plan`, or `refused` and `conflicts`; reads and hashes all staged content |
+| `commit` | `prepared` | 412 for conflicts, 409 `StageConflict` for every other refusal; nothing changed then. Repeated: `"present": true` and the first result |
+| `rebase`, `extend` (`ttl_seconds`), `discard` | | |
+
+Payload is put as ordinary objects, by any request that writes one, at `BUCKET/KEY` in the bucket `stage-ID`; `.stage/` there is the server's. An empty object `.stage/gone/BUCKET/KEY` stages a
+deletion. Snapshots are brought by [the requests for snapshots](#snapshots-between-servers-and-captures). After the commit the bucket answers writes with `503 SlowDown`.
+
+`prepared` is the SHA-256 over, for each row in key order, the length of the key in the stage's bucket (8 bytes, little-endian), the key, and unless it is a deletion the SHA-256 of the manifest; then `SCOPE NUL BASE NUL WHOLE LF`
+for each scope. With typed roots it is another digest over that one and one for each root. It names what would be decided, not what the result would be.
 
 ## Moving a volume or tree generation between servers
 

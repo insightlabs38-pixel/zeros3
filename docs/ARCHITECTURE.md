@@ -244,6 +244,17 @@ its root is written once and no manifest at all.
   A fold keeps of them what it would keep of single changes. A seal does not end a segment between two parts.
 - **Receipt.** The UUID of a transaction with an operation ID carries the ID's mark, and the first part holds a digest of the request and the reply.
 
+### Stages
+
+A *stage* (DF206, section 16zx3) separates preparing a change from deciding it, out of parts that the store has: the payload is ordinary objects in a bucket of its own, the expected state a
+snapshot of each scope, new generations of trees and volumes are forks, and the record is an object. So whatever marks, moves, counts, verifies or repairs those needs to know nothing about stages,
+and there is no store format or feature.
+
+- **Decision.** One transaction moves the payload to its names, deletes, and replaces the record by one that says committed. The state and what the stage says of itself cannot disagree. A tree or
+  volume is decided by the rename that publishes its next generation, which names the staged one as its origin; a commit that was cut off after it finds it by that.
+- **Conflicts** are found under the commit lock by manifest identity, against the base: of a large catalog only the paths of the changed names are read, and before the lock is taken.
+- **Reclaim** goes by the record: the bucket, the base snapshots, the forks. The runner of lifecycle rules looks at expiries and finishes what a crash cut off.
+
 ### Paged chunk lists
 
 A flat manifest repeats every chunk row of its object, 36 bytes each, so a new root

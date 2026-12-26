@@ -1,0 +1,29 @@
+caught	a conflict is not looked for	TestDF206Model
+caught	a whole scope is not compared	TestDF206Model
+caught	names that went from a whole scope are not missed	TestDF206Model
+caught	a mirror stays valid after a rebase	TestDF206Model
+caught	the bucket stays open after the commit	TestDF206Life
+caught	what was put between look and commit is not noticed	TestDF206Late
+caught	prepared is not compared	TestDF206Life
+caught	scopes are not enforced	TestDF206Refused
+caught	history of the stage stays	TestDF206Life
+caught	bases stay	TestDF206Life
+caught	a check's snapshot outlives a crash	TestDF206Crash
+caught	forks stay	TestDF206Roots
+caught	bases are made before they are recorded	TestDF206Crash
+caught	budgets count the stage as a bucket	TestDF206Budgets
+caught	a published root is not found again	TestDF206Roots
+caught	a moved head of a tree is overwritten	TestDF206Roots
+caught	objects beside a root are forgotten	TestDF206Roots
+caught	damage passes the check	TestDF206Refused
+caught	expiry is never reached	TestDF206Crash
+caught	orphans go at once	TestDF206Expiry
+caught	an unreadable record counts as none	TestDF206Expiry
+caught	a deletion beats the object staged after it	TestDF206Model
+caught	deleting leaves the staged object	TestDF206Model
+caught	a mirror by import deletes nothing	TestDF206Import
+caught	the client takes equal size for equal content	TestDF206Life
+caught	the client's mirror does not tie the scope	TestDF206Model
+caught	uploads outlive the commit	TestDF206Life
+caught	the catalog's lookup says no name is there	TestDF206Model
+28 of 28 caught

@@ -1,0 +1,8 @@
+Engine ace57402e7e3d34c77ef3a68d16b6b5bd411cf95, tests a60e3364afa96b475d4688539c7fbaca40ba2b5f. One test binary, each line a run; three runs side by side.
+DF206*, normal: exit 0, 11 pass, 0 fail, 0 skip, 5 s
+DF206*, DF188*, DF203 Cut and Meanwhile, retire-all: exit 0, 24 pass, 0 fail, 0 skip, 15 s
+what the change touches, normal: exit 0, 42 pass, 0 fail, 0 skip, 27 s
+What the change touches: TestDF188* (transactions), TestDF186* (budgets by name), TestDF184View and Crash (owners, fences), TestDF191 Budgets, Closed, Cut, Refused, Restore, TestDF203* (the runner), TestDF202CompilesElsewhere.
+Race detector, TestDF206*: no report. It and the planted defects ran on the engine before the last change, which is to the command line only (stage create without scopes).
+Seconds, normal: TestDF206Life (0.20s) TestDF206Model (1.97s) TestDF206Compete (0.22s) TestDF206Crash (0.33s) TestDF206Resume (0.71s) TestDF206Budgets (0.02s) TestDF206Roots (0.10s) TestDF206Import (0.10s) TestDF206Expiry (1.04s) TestDF206Late (0.10s) TestDF206Refused (0.02s) 
+Not run, by assignment: fast, authority, any blanket gate.

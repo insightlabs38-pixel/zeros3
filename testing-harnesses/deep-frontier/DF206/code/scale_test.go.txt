@@ -1,0 +1,55 @@
+package main
+
+// Copy to the root as zeros3_df206scale_test.go: go test -run TestDF206Scale -v . What a stage costs by the size of its scope and of the change.
+
+import (
+	"context"
+	"fmt"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestDF206Scale(t *testing.T) {
+	const n = 100_000
+	l := newDF206Lab(t, "b", "seed")
+	l.put("seed", "x/0", "seed")
+	for i := 1; i < 1000; i++ {
+		l.put("seed", fmt.Sprintf("x/%d", i), fmt.Sprint(i))
+	}
+	for i := range n / 1000 {
+		_, err := l.s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{CopyPrefix: "s3://seed/x/", To: fmt.Sprintf("s3://b/d%d/", i)}}})
+		mustOK(t, err)
+	}
+	for _, m := range []int{10, 1000, n / 2} {
+		for round := range 3 {
+			did := map[string]time.Duration{}
+			step := func(name string, f func()) { a := time.Now(); f(); did[name] = time.Since(a).Round(100 * time.Microsecond) }
+			var id, prepared string
+			step("create", func() { id = l.create("s3://b") })
+			for i := range m / 1000 {
+				_, err := l.s.Transact(context.Background(), TransactionRequest{Do: []TransactionChange{{CopyPrefix: "s3://seed/x/", To: fmt.Sprintf("s3://%s%s/b/d%d/", stagePrefix, id, (i+round+1)%(n/1000))}}})
+				mustOK(t, err)
+			}
+			if m < 1000 {
+				for i := range m {
+					l.put(stagePrefix+id, fmt.Sprintf("b/d0/%d", i), fmt.Sprint("new", round, i))
+				}
+			}
+			runtime.GC()
+			var visible time.Duration
+			step("check", func() { prepared = l.do(StageRequest{Op: "check", Stage: id}).Prepared })
+			a := time.Now()
+			withTestHook(t, func(p string) {
+				if p == hookStageStep && visible == 0 {
+					visible = time.Since(a).Round(100 * time.Microsecond)
+				}
+			})
+			j := l.s.journal.end.Load()
+			step("commit", func() { l.do(StageRequest{Op: "commit", Stage: id, Prepared: prepared}) })
+			testHook = nil
+			step("discard", func() { l.do(StageRequest{Op: "discard", Stage: id}) })
+			fmt.Printf("%d of %d: %v, decided after %v, journal %d\n", m, n, did, visible, l.s.journal.end.Load()-j)
+		}
+	}
+}

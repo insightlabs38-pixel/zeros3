@@ -54,6 +54,8 @@ deployment shape, and persistent-format versions. For usage, start with
   running server, which gets only what it lacks. The result is that of the import with the server stopped.
 - **Transactions:** `zeros3 transaction` and `zeros3 rename` (DF188) put, copy, move and delete many objects of one server, by key and prefix, on conditions, all or none, with
   a receipt. One request each; no sessions, no volumes or file trees, one server.
+- **Stages:** `zeros3 stage` (DF206) prepares a change of many objects, or of one tree or volume, beside what is served: resumable, checked against the state it was made from,
+  committed by one transaction or discarded, with expiry. Objects and typed roots together can be prepared, not committed.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **File trees changed online:** `zeros3 tree ... -endpoint` (DF197) syncs directories and edits trees on a running server, one atomic generation per command,
