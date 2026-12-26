@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeStageExactCutScale1766
+    regression_test.go:61: stageScale1766 plan count=512 capture=true trial=0 ns=8789324 alloc=1564360
+    regression_test.go:61: stageScale1766 plan count=512 capture=false trial=0 ns=1876196 alloc=1386232
+    regression_test.go:61: stageScale1766 plan count=512 capture=false trial=1 ns=1804707 alloc=1386184
+    regression_test.go:61: stageScale1766 plan count=512 capture=true trial=1 ns=1513798 alloc=1552488
+    regression_test.go:118: stageScale1766 check count=512 candidate=true trial=0 ns=9679290 alloc=4664256 writes=10 write_p95_ns=285271 write_max_ns=702627 verified=1048893
+    regression_test.go:118: stageScale1766 check count=512 candidate=false trial=0 ns=8674430 alloc=4163184 writes=10 write_p95_ns=369759 write_max_ns=513867 verified=1048893
+    regression_test.go:118: stageScale1766 check count=512 candidate=false trial=1 ns=11159125 alloc=4186504 writes=6 write_p95_ns=1879010 write_max_ns=3401220 verified=1048893
+    regression_test.go:118: stageScale1766 check count=512 candidate=true trial=1 ns=7038673 alloc=4454272 writes=8 write_p95_ns=278291 write_max_ns=673102 verified=1048893
+    regression_test.go:61: stageScale1766 plan count=4096 capture=true trial=0 ns=20699645 alloc=13179480
+    regression_test.go:61: stageScale1766 plan count=4096 capture=false trial=0 ns=19161120 alloc=11205224
+    regression_test.go:61: stageScale1766 plan count=4096 capture=false trial=1 ns=23761707 alloc=11205208
+    regression_test.go:61: stageScale1766 plan count=4096 capture=true trial=1 ns=23810847 alloc=13179720
+    regression_test.go:118: stageScale1766 check count=4096 candidate=true trial=0 ns=373207534 alloc=36399840 writes=77 write_p95_ns=1064479 write_max_ns=138023470 verified=1048892
+    regression_test.go:118: stageScale1766 check count=4096 candidate=false trial=0 ns=945794589 alloc=34434336 writes=133 write_p95_ns=1681351 write_max_ns=770271314 verified=1048892
+    regression_test.go:118: stageScale1766 check count=4096 candidate=false trial=1 ns=88817885 alloc=33315104 writes=75 write_p95_ns=339333 write_max_ns=18010370 verified=1048892
+    regression_test.go:118: stageScale1766 check count=4096 candidate=true trial=1 ns=123181144 alloc=35518880 writes=88 write_p95_ns=280674 write_max_ns=22980672 verified=1048892
+--- PASS: TestBacklogNativeStageExactCutScale1766 (2.12s)
+PASS
