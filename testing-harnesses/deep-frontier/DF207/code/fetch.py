@@ -2,7 +2,7 @@
 """fetch.py OUT [dev]: the two states of the application in HOLDOUT.md (dev: other packages), as OUT/{0,1}/{site,docs}/ and OUT/{0,1}/disk.img"""
 import hashlib, io, json, os, shutil, subprocess, sys, tarfile, urllib.request, zipfile
 
-SETS = {"held": [("site", "jupyterlab", "4.3.0", "4.4.0", "whl"), ("disk", "notebook", "7.3.0", "7.4.0", "whl"), ("docs", "jupyter-server", "2.14.0", "2.15.0", "sdist")],
+SETS = {"held": [("site", "plotly", "5.23.0", "5.24.0", "whl"), ("disk", "notebook", "7.3.0", "7.4.0", "whl"), ("docs", "jupyter-server", "2.14.0", "2.15.0", "sdist")],
         "dev": [("site", "bokeh", "3.5.0", "3.6.0", "whl"), ("disk", "sympy", "1.12", "1.13.0", "whl"), ("docs", "flask", "3.0.0", "3.1.0", "sdist")]}
 out, which = sys.argv[1], "dev" if len(sys.argv) > 2 else "held"
 for n in (0, 1):

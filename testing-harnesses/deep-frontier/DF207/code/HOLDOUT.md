@@ -1,10 +1,10 @@
 # Held-out plan, fixed before the data was fetched (2026-12-26)
 
-One application of three parts on one server, from one release to the next and back. No package named here was used in development.
+One application of three parts on one server, from one release to the next and back. No package named here was used in development, nor by DF204-DF206.
 
 | part | first state | next state |
 |---|---|---|
-| `site`, a file tree | wheel of jupyterlab 4.3.0, unpacked | 4.4.0 |
+| `site`, a file tree | wheel of plotly 5.23.0, unpacked | 5.24.0 |
 | `disk`, a volume | 256 MiB ext4 image with the wheel of notebook 7.3.0 (`mke2fs -d`) | 7.4.0, a new image |
 | `docs`, objects below a prefix | sdist of jupyter-server 2.14.0, unpacked | 2.15.0 |
 
