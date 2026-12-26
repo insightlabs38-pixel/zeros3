@@ -1,0 +1,34 @@
+# Gates of DF203, commit 72280c8dad2f3f11ec8df13b5935120182b4b510, engine 9cb43f3406708eaf6931edd6bacb4a437a1b434d. One after the other. **Both are clean.**
+
+## scripts/validate.sh fast
+A first start on 77fb4178 (the same engine and tests) was refused after 4 s, before any test was selected: two lab files in DF203/code were not gofmt-clean. The run:
+Sat Dec 26 05:48:32 UTC 2026
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (215s)
+== summary
+  PASS  215s  fast
+== all requested stages passed
+real	3m34.694s
+user	10m14.906s
+sys	2m1.281s
+exit 0
+Sat Dec 26 05:52:07 UTC 2026
+t1run: 305 of 3069 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 3069 selected of 3626, 3039 fresh, 30 reused: 2777 pass, 292 skip; 0 unexpected skips, 0 failing; build 0.1s wall 205.1s (test wall 804s, cpu 713s = 87% of 4 jobs, idle slots 0s, peak rss 2054 MiB, scratch 553 MiB) bin=e2de52505c4d id=833dee83 run=20261226T054841Z-e212428b53be
+
+## scripts/validate.sh authority
+Sat Dec 26 05:52:12 UTC 2026
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (971s)
+== summary
+  PASS  971s  authority
+== all requested stages passed
+real	16m10.681s
+user	49m56.968s
+sys	10m21.586s
+exit 0
+Sat Dec 26 06:08:23 UTC 2026
+t1run: 300 of 3501 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3501 selected of 3626, 3501 fresh, 0 reused: 3219 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.1s wall 914.6s (test wall 6354s, cpu 3408s = 93% of 4 jobs, idle slots 0s, peak rss 3893 MiB, scratch 1288 MiB) bin=e2de52505c4d id=244b082b run=20261226T055212Z-ca10cf297430
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3626, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 55.6s (test wall 394s, cpu 199s = 90% of 4 jobs, idle slots 0s, peak rss 1782 MiB, scratch 235 MiB) bin=e2de52505c4d id=833dee83 run=20261226T060727Z-f66858cd199b

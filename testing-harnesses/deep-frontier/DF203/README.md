@@ -42,3 +42,21 @@ With commits of 256 instead of 64 it was up to 1.8 times. A pass that finds noth
 - An expired object in a bucket without versions is retained like a deleted one; `NoncurrentVersionExpiration` ends that, too, which S3 has no need for.
 - A replaced delete marker is as old as the oldest version left above it, so it can stay longer than in S3.
 - The rules do not travel with archives, bundles or replicas. Ages trust the host's clock. One host, one virtual disk, cuts at commits, no power loss.
+
+## Integration of DF200, DF201 and DF202
+All three were READY on the common pin with released leases: e106a28c, 5efcb304, 03f9ec7e. Each keeps its own report, all are merged. Only the generated source map conflicted; it and the producer stamp were made once from the combined tree.
+- **Allocations.** Sections 16j3 and 16j4 (DF201), 16zs2 (DF203), 16zw (DF202); DF200 none. One store feature is new, `objectlifecycle`; `PROTECT.json` has a version 3 (DF201). Discovery: `lifecycle` 1.
+- **Old copies and rules (DF201, DF203).** Metadata is mended from a copy that can be older than what rules ended since. `TestDF203GroupLifecycle` damages the journal and `FORMAT.json` of such a store: every version that is left, the rules and the
+  later writes are there, and nothing that expired comes back. `FORMAT.json` is written by DF201's one writer for the new feature, too.
+- **Tiers, rules, mending (DF200, DF201, DF203).** Under one `history` rule, old generations of a tree and old versions of objects lie in the cold tier. `TestDF203GroupTiers`: rules end the versions, the tier gives their bytes back, the root of an old
+  generation is damaged and mended, and every generation reads as before.
+- **Other systems (DF202).** The engine with all of this type-checks for macOS and FreeBSD.
+- One older expectation changed with the behavior: `?lifecycle` is no longer among the refused requests (DF55's test). DF201 changed one of DF156's, for its reasons there.
+
+Not supported: rules for generations of volumes and trees (they have `keep`); `Transition` in rules (tiers are set by policy, DF200); a metadata copy for stores with a remote (DF201).
+
+## Gates (raw/gate.txt): both clean
+Commit 72280c8d, engine 9cb43f34; the commit after it holds only this report.
+- `scripts/validate.sh fast`: exit 0, 215 s; 3069 selected, 2777 pass, 292 skip, 0 failing. A start before it was refused after 4 s, before any test was selected (two lab files were not formatted).
+- **`scripts/validate.sh authority`: exit 0, 971 s**; 3501 selected, 3219 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
+- 305 of 3626 tests have no recorded cost (8.4%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.
