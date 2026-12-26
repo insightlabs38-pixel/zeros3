@@ -1,0 +1,133 @@
+//go:build df198lab
+
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/flate"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+type labSink struct {
+	plain bytes.Buffer
+	units [][]byte
+	n     int
+}
+
+func (s *labSink) Plain(p []byte) error            { s.plain.Write(p); return nil }
+func (s *labSink) Unit(i int, u []byte) error      { s.units = append(s.units, bytes.Clone(u)); s.n += len(u); return nil }
+
+func labFlate(b []byte) int {
+	var o bytes.Buffer
+	w, _ := flate.NewWriter(&o, 1)
+	w.Write(b)
+	w.Close()
+	return o.Len()
+}
+
+type labSet struct {
+	seen map[[32]byte]bool
+	raw, z int64
+}
+
+func (s *labSet) add(b []byte) {
+	h := sha256.Sum256(b)
+	if !s.seen[h] {
+		s.seen[h] = true
+		s.raw += int64(len(b))
+		s.z += int64(min(len(b), labFlate(b)))
+	}
+}
+func (s *labSet) cdc(b []byte) {
+	for len(b) > 0 {
+		n := cdcNext(b)
+		s.add(b[:n])
+		b = b[n:]
+	}
+}
+func cdcNext(b []byte) int {
+	c := newCDCChunker(bytes.NewReader(b))
+	v, err := c.nextView()
+	if err != nil && err != io.EOF { panic(err) }
+	n := len(v)
+	c.release()
+	return n
+}
+
+func TestLabOCI(t *testing.T) {
+	dir := os.Getenv("LAB_LAYOUT")
+	f, _ := os.ReadFile(filepath.Join(dir, "images.jsonl"))
+	gz, tarset, body, head, member := &labSet{seen: map[[32]byte]bool{}}, &labSet{seen: map[[32]byte]bool{}}, &labSet{seen: map[[32]byte]bool{}}, &labSet{seen: map[[32]byte]bool{}}, &labSet{seen: map[[32]byte]bool{}}
+	var recipes int64
+	done := map[string]bool{}
+	for _, line := range strings.Split(strings.TrimSpace(string(f)), "\n") {
+		var im struct {
+			Tag    string
+			Layers []struct{ Digest string; Size int64 }
+		}
+		json.Unmarshal([]byte(line), &im)
+		g0, t0, b0, h0, m0, r0 := gz.raw, *tarset, *body, *head, *member, recipes
+		var logical, plainT, recT int64
+		var enc, dec time.Duration
+		var exact, units int
+		for _, l := range im.Layers {
+			logical += l.Size
+			if done[l.Digest] { continue }
+			done[l.Digest] = true
+			raw, _ := os.ReadFile(filepath.Join(dir, "blobs/sha256", l.Digest[7:]))
+			gz.seen[[32]byte(sha256.Sum256(raw))] = true
+			gz.raw += int64(len(raw))
+			hl, err := gzipHeaderLen(raw)
+			if err != nil { fmt.Println("no gzip", err); continue }
+			sk := &labSink{}
+			a := time.Now()
+			st, rest, err := repIREncodeStream(bytes.NewReader(raw[hl:]), repIRStreamConfig{Profile: repIRAutoProfile, Exact: true}, sk)
+			enc += time.Since(a)
+			if err != nil { fmt.Println("encode", err); continue }
+			_ = rest
+			exact += st.ExactUnits; units += st.Units
+			rec := append(bytes.Clone(st.Skeleton), bytes.Join(sk.units, nil)...)
+			recipes += int64(labFlate(rec)); recT += int64(len(rec))
+			var out bytes.Buffer
+			a = time.Now()
+			err = repIRReconstructStream(&out, st.Skeleton, func(i int) ([]byte, error) { return sk.units[i], nil }, bytes.NewReader(sk.plain.Bytes()), repIRStreamDecodeOptions{buckets: true})
+			dec += time.Since(a)
+			if err != nil || !bytes.Equal(out.Bytes(), raw[hl:hl+out.Len()]) || hl+out.Len()+8 != len(raw) { fmt.Println("REBUILD", err, hl, out.Len(), len(raw), len(rest)) }
+			p := sk.plain.Bytes()
+			plainT += int64(len(p))
+			tarset.cdc(p)
+			// members
+			br := bytes.NewReader(p)
+			tr := tar.NewReader(br)
+			var bodies, heads []byte
+			at := 0
+			for {
+				h, err := tr.Next()
+				if err != nil { break }
+				pos := len(p) - br.Len()
+				if h.Size > 0 && h.Typeflag == tar.TypeReg {
+					heads = append(heads, p[at:pos]...)
+					bodies = append(bodies, p[pos:pos+int(h.Size)]...)
+					member.cdc(p[pos:pos+int(h.Size)])
+					at = pos + int(h.Size)
+				}
+			}
+			heads = append(heads, p[at:]...)
+			body.cdc(bodies)
+			head.cdc(heads)
+			member.cdc(heads)
+		}
+		mb := func(a, b int64) float64 { return float64(a-b) / 1e6 }
+		fmt.Printf("%s gz %.1f new %.1f | plain %.1f recipe %.2f (z %.2f) exact %d/%d enc %.2fs reb %.2fs | tar new %.1f z %.1f | bodies %.1f z %.1f heads %.2f z %.2f | member %.1f z %.1f\n", im.Tag, float64(logical)/1e6, mb(gz.raw, g0), float64(plainT)/1e6, float64(recT)/1e6, mb(recipes, r0), exact, units, enc.Seconds(), dec.Seconds(),
+			mb(tarset.raw, t0.raw), mb(tarset.z, t0.z), mb(body.raw, b0.raw), mb(body.z, b0.z), mb(head.raw, h0.raw), mb(head.z, h0.z), mb(member.raw, m0.raw), mb(member.z, m0.z))
+	}
+}

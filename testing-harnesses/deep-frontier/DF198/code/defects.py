@@ -6,7 +6,7 @@ M={
  'server: inline file not compared':('		if sha256.Sum256(f.data) != f.sum {\n			return nil, bad','		if false {\n			return nil, bad'),
  'server: name may claim another digest':('!ok || claims && sum != f.sum ||','!ok || claims && sum != f.sum && false ||'),
  'server: commit from any generation':('if head.Gen != set.gen || head.commit != set.commit {','if false {'),
- 'server: hold ignored':('			if err = s.holdRoot(root, token); err != nil {\n				break\n			}\n		}\n		var m *ociSet','			_ = token\n		}\n		var m *ociSet'),
+ 'server: hold ignored':('			if err = s.holdRoot(root, token); err != nil {\n				break\n			}\n		}\n		var m *ociSet','			_, _ = token, root\n		}\n		var m *ociSet'),
  'client: rebuilt blob not compared':('	if [32]byte(p.h.Sum(nil)) != sum {','	if false {'),
  'client: last bytes not held back':('	const hold = 32 << 10','	const hold = 0'),
  'client: recipe used without a rebuild':('err != nil || [32]byte(got.Sum(nil)) != sum {\n		return out, nil','err != nil || false {\n		return out, nil'),

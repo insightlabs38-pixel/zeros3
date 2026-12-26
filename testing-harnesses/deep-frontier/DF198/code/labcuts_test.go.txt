@@ -1,0 +1,100 @@
+//go:build df198lab
+
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+)
+
+type labArm struct {
+	name string
+	set  labSet
+	chunks, ext int
+	run  func(a *labArm, p []byte, m [][2]int)
+}
+
+func (a *labArm) cdcN(b []byte) {
+	for len(b) > 0 {
+		n, _, _ := cdcCut(b[:min(len(b), cdcMaxChunkSize)], 0, 0)
+		if n <= 0 { n = min(len(b), cdcMaxChunkSize) }
+		a.set.add(b[:n]); a.ext++
+		b = b[n:]
+	}
+}
+
+func labGroups(T, lo, mask, hi int) func(a *labArm, p []byte, m [][2]int) {
+	return func(a *labArm, p []byte, m [][2]int) {
+		var heads, g []byte
+		at := 0
+		flush := func() { if len(g) > 0 { a.set.add(g); g = nil } }
+		for _, x := range m {
+			b := p[x[0]:x[1]]
+			if len(b) < 512 && T > 0 { continue } // stays with the headers
+			heads = append(heads, p[at:x[0]]...); at = x[1]
+			if len(b) >= T { flush(); a.cdcN(b); continue }
+			a.ext++
+			if len(g)+len(b) > hi { flush() }
+			g = append(g, b...)
+			h := sha256.Sum256(b)
+			if len(g) >= lo && int(h[0])&mask == 0 { flush() }
+		}
+		flush()
+		heads = append(heads, p[at:]...)
+		a.cdcN(heads)
+	}
+}
+
+func TestLabCuts(t *testing.T) {
+	dir := os.Getenv("LAB_LAYOUT")
+	f, _ := os.ReadFile(filepath.Join(dir, "images.jsonl"))
+	arms := []*labArm{
+		{name: "tar", run: func(a *labArm, p []byte, m [][2]int) { a.cdcN(p) }},
+		{name: "T0", run: labGroups(0, 0, 0, 0)},
+		{name: "T512", run: labGroups(1, 0, 0, 0)},
+		{name: "T4K8K/2", run: labGroups(4<<10, 8<<10, 1, 32<<10)},
+		{name: "T8K8K/2", run: labGroups(8<<10, 8<<10, 1, 32<<10)},
+		{name: "T16K8K/2", run: labGroups(16<<10, 8<<10, 1, 64<<10)},
+		{name: "T16K16K/4", run: labGroups(16<<10, 16<<10, 3, 64<<10)},
+		{name: "T32K16K/2", run: labGroups(32<<10, 16<<10, 1, 64<<10)},
+	}
+	for _, a := range arms { a.set.seen = map[[32]byte]bool{} }
+	done := map[string]bool{}
+	for _, line := range strings.Split(strings.TrimSpace(string(f)), "\n") {
+		var im struct { Tag string; Layers []struct{ Digest string } }
+		json.Unmarshal([]byte(line), &im)
+		var wg sync.WaitGroup
+		out := make([]string, len(arms))
+		type lay struct { p []byte; m [][2]int }
+		var ls []lay
+		for _, l := range im.Layers {
+			if done[l.Digest] { continue }
+			done[l.Digest] = true
+			raw, _ := os.ReadFile(filepath.Join(dir, "blobs/sha256", l.Digest[7:]))
+			z, err := gzip.NewReader(bytes.NewReader(raw)); if err != nil { continue }
+			p, _ := io.ReadAll(z)
+			br := bytes.NewReader(p); tr := tar.NewReader(br)
+			var m [][2]int
+			for { h, err := tr.Next(); if err != nil { break }
+				if h.Typeflag == tar.TypeReg && h.Size > 0 { pos := len(p)-br.Len(); m = append(m, [2]int{pos, pos+int(h.Size)}) } }
+			ls = append(ls, lay{p, m})
+		}
+		sem := make(chan int, 4)
+		for i, a := range arms { wg.Add(1); go func() { defer wg.Done(); sem <- 1; defer func() { <-sem }()
+			r, z, n, e := a.set.raw, a.set.z, len(a.set.seen), a.ext
+			for _, l := range ls { a.run(a, l.p, l.m) }
+			out[i] = fmt.Sprintf("%s %.1f/%.2f n%d x%d", a.name, float64(a.set.raw-r)/1e6, float64(a.set.z-z)/1e6, len(a.set.seen)-n, a.ext-e) }() }
+		wg.Wait()
+		fmt.Println(im.Tag, strings.Join(out, " | "))
+	}
+}

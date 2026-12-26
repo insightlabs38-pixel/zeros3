@@ -731,7 +731,19 @@ func TestDF198Index(t *testing.T) {
 	}
 	ix := list(df198Sum(a.manifest), df198Sum(b.manifest), absent)
 	r.want(201, "PUT", "/v2/multi/manifests/v1", ix, "Content-Type", ociIndexType)
+	if _, got := r.want(200, "GET", "/v2/plain/multi/manifests/v1", nil); !bytes.Equal(got, ix) {
+		t.Fatalf("the derived index while layers wait: %s", got)
+	}
+	full := list(df198Sum(a.manifest), df198Sum(b.manifest))
+	r.want(201, "PUT", "/v2/multi/manifests/full", full, "Content-Type", ociIndexType)
+	if _, got := r.want(200, "GET", "/v2/plain/multi/manifests/full", nil); !bytes.Equal(got, full) {
+		t.Fatalf("the derived index while layers wait: %s", got)
+	}
 	r.settle()
+	if _, got := r.want(200, "GET", "/v2/plain/multi/manifests/full", nil); bytes.Equal(got, full) {
+		t.Fatal("the derived index afterwards")
+	}
+	r.want(202, "DELETE", "/v2/multi/manifests/full", nil)
 	h, got := r.want(200, "GET", "/v2/multi/manifests/v1", nil)
 	if !bytes.Equal(got, ix) || h.Get("Content-Type") != ociIndexType {
 		t.Fatalf("%s", got)

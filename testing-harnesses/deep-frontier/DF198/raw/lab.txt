@@ -1,0 +1,23 @@
+# Development lab (code/lab_test.go.txt). gz: blobs; new: MB no earlier release had; z: the same as DEFLATE-1 per chunk, about what a link carries
+== dotnet
+8.0.20-bookworm-slim gz 79.2 new 79.2 | plain 196.9 recipe 0.07 (z 0.04) exact 8464/8464 enc 8.97s reb 4.95s | tar new 195.8 z 92.7 | bodies 191.7 z 92.3 heads 3.53 z 0.13 | member 194.7 z 94.1
+8.0.21-bookworm-slim gz 79.2 new 79.2 | plain 196.9 recipe 0.07 (z 0.04) exact 8461/8461 enc 9.03s reb 4.89s | tar new 44.8 z 19.2 | bodies 32.3 z 16.2 heads 3.53 z 0.13 | member 34.1 z 15.1
+8.0.22-bookworm-slim gz 79.2 new 79.2 | plain 196.9 recipe 0.07 (z 0.04) exact 8477/8477 enc 8.92s reb 4.91s | tar new 55.2 z 23.8 | bodies 44.3 z 21.1 heads 3.53 z 0.13 | member 41.6 z 18.2
+8.0.23-bookworm-slim gz 79.2 new 79.2 | plain 196.9 recipe 0.07 (z 0.04) exact 8450/8450 enc 8.82s reb 4.81s | tar new 43.1 z 18.3 | bodies 30.8 z 15.3 heads 3.53 z 0.13 | member 32.5 z 14.1
+== python
+3.12.7-slim-bookworm gz 45.2 new 45.2 | plain 128.3 recipe 0.04 (z 0.03) exact 4844/4844 enc 7.04s reb 3.62s | tar new 126.8 z 53.0 | bodies 121.8 z 52.6 heads 4.78 z 0.18 | member 125.0 z 54.4
+3.12.8-slim-bookworm gz 45.4 new 45.4 | plain 129.1 recipe 0.04 (z 0.03) exact 4861/4861 enc 6.87s reb 3.64s | tar new 60.7 z 21.7 | bodies 37.9 z 15.7 heads 4.77 z 0.18 | member 28.3 z 10.6
+3.12.9-slim-bookworm gz 45.4 new 45.4 | plain 129.2 recipe 0.04 (z 0.03) exact 4850/4850 enc 6.91s reb 3.59s | tar new 63.6 z 21.8 | bodies 32.6 z 12.9 heads 4.77 z 0.18 | member 26.1 z 9.5
+3.12.10-slim-bookworm gz 45.4 new 45.4 | plain 129.0 recipe 0.04 (z 0.03) exact 4830/4830 enc 6.66s reb 3.71s | tar new 63.3 z 22.9 | bodies 40.2 z 17.0 heads 4.78 z 0.18 | member 33.9 z 13.2
+== coredns
+v1.11.1 gz 18.2 new 18.2 | plain 61.2 recipe 0.02 (z 0.01) exact 2418/2418 enc 1.30s reb 0.90s | tar new 61.2 z 21.8 | bodies 59.6 z 21.6 heads 1.42 z 0.05 | member 60.8 z 22.0
+v1.11.3 gz 18.6 new 18.6 | plain 63.3 recipe 0.02 (z 0.01) exact 2436/2436 enc 1.20s reb 0.86s | tar new 62.7 z 22.0 | bodies 61.1 z 21.7 heads 1.44 z 0.05 | member 61.2 z 21.5
+v1.12.0 gz 20.9 new 20.9 | plain 71.1 recipe 0.02 (z 0.01) exact 2917/2917 enc 1.43s reb 0.88s | tar new 70.7 z 24.9 | bodies 69.6 z 24.8 heads 1.03 z 0.04 | member 70.1 z 24.9
+# Cuts in a layer (code/labcuts_test.go.txt): new MB / as DEFLATE, n chunks, x extents. tar: ordinary chunks; T16K8K/2: built
+dotnet 8.0.21 tar 44.8/19.25 n387 x1980 | every file alone 34.1/15.07 n443 x5388 | T16K8K/2 34.3/15.09 n406 x4727 | T32K16K/2 34.3/15.07 n391
+dotnet 8.0.22 tar 55.2/23.77 n466 x1976 | every file alone 41.6/18.22 n593 x5384 | T16K8K/2 41.9/18.24 n541 x4723 | T32K16K/2 42.0/18.26 n514
+dotnet 8.0.23 tar 43.1/18.30 n370 x1982 | every file alone 32.5/14.14 n424 x5389 | T16K8K/2 32.7/14.16 n388 x4728 | T32K16K/2 32.7/14.15 n375
+python 3.12.7 (first) tar 126.8/53.01 n1204 | every file alone 125.0/54.42 n5778 | T16K8K/2 125.2/53.64 n2846 | T32K16K/2 125.4/53.12 n2333
+python 3.12.8 tar 60.7/21.71 n495 | every file alone 28.3/10.59 n497 | T16K8K/2 28.9/10.78 n471 | T32K16K/2 29.9/11.09 n465
+python 3.12.9 tar 63.6/21.75 n529 | every file alone 26.1/9.53 n781 | T16K8K/2 26.6/9.55 n389 | T32K16K/2 27.1/9.67 n357
+python 3.12.10 tar 63.3/22.90 n567 | every file alone 33.9/13.16 n586 | T16K8K/2 34.7/13.44 n546 | T32K16K/2 35.7/13.72 n520
