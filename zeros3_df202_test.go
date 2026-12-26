@@ -247,7 +247,7 @@ func TestDF202BareHost(t *testing.T) {
 		t.Fatalf("%s holds %q", gone, b)
 	}
 
-	f, err := os.Create(filepath.Join(dir, "log"))
+	f, err := os.OpenFile(filepath.Join(dir, "log"), os.O_CREATE|os.O_WRONLY, 0o644) // call 0 would be a read, which it refuses
 	mustOK(t, err)
 	defer f.Close()
 	mustOK(t, hostDatasync(f))

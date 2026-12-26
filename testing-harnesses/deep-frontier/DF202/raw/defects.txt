@@ -1,0 +1,18 @@
+none: passes
+whences: caught by TestDF202HostConstants 
+numbers: caught by TestDF202LinuxCallNumbers 
+putback: caught by TestDF202RestoreWithoutExchange 
+debris: caught by TestDF202RestoreWithoutExchange 
+length: caught by TestDF202PolyTag TestDF202StagedTags 
+modulus: caught by TestDF202PolyTag 
+xattrs: caught by TestDF202BareHost TestDF202RestoreWithoutExchange 
+datasync: caught by TestDF202BareHost 
+devices: caught by TestDF202HostConstants 
+
+In the FreeBSD guest, on a file system that folds case and Unicode forms:
+== defect names on /z/apfs
+--- FAIL: TestDF202NamesThatAreOne (0.91s)
+    zeros3_df202_test.go:306: snapshot of ["x/é" "x/é"], stage ".../snapshot": <nil>
+    zeros3_df202_test.go:313: snapshot: "x/é" holds "x/é", <nil>
+    zeros3_df202_test.go:306: tree of ["d/f" "D/g"], stage ".../tree": <nil>
+    zeros3_df202_test.go:306: snapshot of ["d/f" "D/g"], stage ".../snapshot": <nil>

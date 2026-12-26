@@ -19,7 +19,7 @@ rep('			last[copy(last[:], b)] = 1\n', '			if n := copy(last[:], b); defect != "
 rep('	if _, c = bits.Sub64(h2, 3, c); c == 0 {', '	if _, c = bits.Sub64(h2, 3, c); c == 0 && defect != "modulus" {')
 rep('	if hostCalls.listxattr == 0 { // as on a file', '	if hostCalls.listxattr == 0 && defect != "xattrs" { // as on a file')
 rep('	if hostCalls.fdatasync == 0 {', '	if hostCalls.fdatasync == 0 && defect != "datasync" {')
-rep('	case "darwin":\n		major, minor = dev>>24', '	case "darwin" + defect:\n		major, minor = dev>>24')
+rep('func linuxDevice(goos string, dev uint64) uint64 {\n', 'func linuxDevice(goos string, dev uint64) uint64 {\n	if defect == "devices" {\n		return dev\n	}\n')
 s += '\nvar defect = os.Getenv("DF202_DEFECT")\n'
 open("zeros3.go", "w").write(s)
 P

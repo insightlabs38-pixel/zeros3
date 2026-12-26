@@ -1,0 +1,10 @@
+FreeBSD 14.5-RELEASE amd64, GENERIC, in qemu 8 (TCG, no KVM, 3 CPUs). code/freebsd_tests.sh and code/guest_run.sh; one process per test.
+freebsd-ufs.txt: 169 existing tests on UFS (first candidate): 145 pass, 2 skip, 22 fail. freebsd-zfs.txt: 71 of them on ZFS (final engine): 58 pass, 13 fail.
+Every failure and its reason:
+  stub or tool missing in the guest: DF150CrashCuts, DF150Differential, DF178Restore, DF197MapCache (the stubs for fallocate and attributes say ENOSYS); DF40Compat,
+    DF40PrefeatureBinaryManifests (git); DF150CLI, DF151CLI (go; pass on ZFS with a binary given); DF151BundlesInPlace, DF151SparseTar (GNU tools).
+  the test compares errnos with a Linux host's: DF150Differential again.
+  bsdtar, on Linux too: DF151ExportNames (it stores a decomposed name composed).
+  UFS cannot free a range (the engine says so, and works): 7 of DF40, DF165 KeepsWhatCostsMost, DamageReadsAsMiss, OpenCases.
+  ZFS frees later than the test looks, or in larger pieces: DF40SealRoundTrip, DF165KeepsWhatCostsMost (1-4% over), OpenCases; DF40SealDamageRefuses (refused, in other words).
+  a defect of the engine: DF178Cuts on UFS (what was replaced stayed behind; worse, see README). Repaired; passes on ZFS.

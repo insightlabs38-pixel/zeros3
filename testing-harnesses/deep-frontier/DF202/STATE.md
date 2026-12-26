@@ -1,13 +1,13 @@
 # DF202 state
 
-- Status: ACTIVE. Contributor slot 3; DF203 integrates, qualifies and publishes.
-- Owner token: df202-00ef3b4851a8. Lease until 2026-12-26T06:21:20Z.
+- Status: DF202_READY. Contributor slot 3; DF203 integrates, qualifies and publishes.
+- Owner token: df202-00ef3b4851a8. Lease RELEASED 2026-12-26T04:26:22Z; renewal stopped.
 - Baseline pin: research/next 6bd62120a22fe0c636871e68e6c891da6e4f0436 (DF196-DF199 complete and integrated, all leases released), engine blob 70e64a20b2d40d1ffc9bbb1d9b13b62156fa763e.
 - Predecessor slot DF198: READY, released, integrated at the pin. No recovery needed.
-- Scope: **the engine on hosts other than 64-bit Linux with AES instructions.** v0.1.1 compiles for macOS and FreeBSD; the pin does not (31 and 39 errors).
-  Compiling is not enough: SEEK_DATA and SEEK_HOLE are swapped on macOS (stores would refuse to reopen, sparse copies would lose data), and Linux call numbers are used on any system.
-  Second part: the staged proof tag (GMAC) falls from 11.6 GB/s to 133 MB/s without AES instructions, less than software SHA-256.
-- Baseline: the pin; masked CPU features on this host; a FreeBSD 14.5 guest (qemu TCG) to run it; macOS is compiled only.
-- Invariants: same bytes, formats and Linux system calls as the pin; what a host lacks is refused or skipped as on a file system without it.
-- Not taken: F53 0002 (scrub from the medium; protection is DF201's), F53 0001 (modest), serving (Astra's), 32-bit and Windows (never built).
-- Seam: section 16zw, host* functions, stagedTagOf. No store format or feature.
+- Candidate: CANDIDATE, engine blob d56d18a7476e17ef09f74acf78609bb9514deaf7, tests zeros3_df202_test.go 2448351ad0e04a6943b41c86a32efe2047bd7f5b. The commit after it changes this file only.
+- **Taken: section 16zw** (host layer, before section 17; srcmap.py has its row). No store format, feature, route or command.
+- For the integrator:
+  - New code must not name what package syscall has on Linux only. TestDF202CompilesElsewhere lists it; use hostCall, hostTimes, hostDatasync, hostPunch, hostMadvise, errNoAttr, seekData.
+  - stagedTagOf keeps its signature. hostKeepsNames counts what ftLayout and exportStage make: a new kind of entry there must be counted too.
+- Not run, by assignment: fast, authority, any blanket gate. Not regenerated: producer sums and digest, test costs (seconds in raw/tests.txt). The source map is regenerated.
+- Nothing pending.
