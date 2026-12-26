@@ -1,0 +1,12 @@
+=== RUN   TestBacklogReferenceEarlyGenericHint1929
+=== RUN   TestBacklogReferenceEarlyGenericHint1929/bert.safetensors
+    regression_test.go:118: body=bert.safetensors prior_generic=delta?/1299 hint=1299 current_generic=delta?/77175 hint=77175 numeric=true/81765 stale_hint=false/0 no_hint=true/81765 suppress=true
+=== RUN   TestBacklogReferenceEarlyGenericHint1929/t5.safetensors
+    regression_test.go:118: body=t5.safetensors prior_generic=delta?/4211 hint=4211 current_generic=delta?/626976 hint=626976 numeric=true/704079 stale_hint=false/0 no_hint=true/704079 suppress=true
+=== RUN   TestBacklogReferenceEarlyGenericHint1929/deepseek-v3-797.safetensors
+    regression_test.go:118: body=deepseek-v3-797.safetensors prior_generic=delta?/7563 hint=7563 current_generic=delta?/4257077 hint=4257077 numeric=true/2740691 stale_hint=false/0 no_hint=true/2740691 suppress=true
+--- PASS: TestBacklogReferenceEarlyGenericHint1929 (20.92s)
+    --- PASS: TestBacklogReferenceEarlyGenericHint1929/bert.safetensors (0.67s)
+    --- PASS: TestBacklogReferenceEarlyGenericHint1929/t5.safetensors (6.51s)
+    --- PASS: TestBacklogReferenceEarlyGenericHint1929/deepseek-v3-797.safetensors (13.74s)
+PASS

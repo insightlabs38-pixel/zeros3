@@ -1,0 +1,21 @@
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/0
+    regression_test.go:107: family=0 initial=187347 winner_reprice=187347 alt_before=209775 alt_after=56061 exact_pieces=8/10 initial_base=[1d5b521607a9] cached=delta?/187347/[1d5b521607a9] fresh=delta?/56061/[4d1260abadc0] cached_equals_fresh=false unchanged_winner_price=true
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/1
+    regression_test.go:107: family=1 initial=4734 winner_reprice=4734 alt_before=10747 alt_after=402 exact_pieces=1/1 initial_base=[973be1862430] cached=delta?/4734/[973be1862430] fresh=delta?/402/[e45da1e08928] cached_equals_fresh=false unchanged_winner_price=true
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/2
+    regression_test.go:107: family=2 initial=4549 winner_reprice=4549 alt_before=11460 alt_after=401 exact_pieces=2/2 initial_base=[40d0c67f9c8b] cached=delta?/4549/[40d0c67f9c8b] fresh=delta?/401/[e3a1c380295a] cached_equals_fresh=false unchanged_winner_price=true
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/3
+    regression_test.go:107: family=3 initial=5860 winner_reprice=5860 alt_before=9109 alt_after=367 exact_pieces=1/1 initial_base=[6b580a184b87] cached=delta?/5860/[6b580a184b87] fresh=delta?/367/[442c76ac0267] cached_equals_fresh=false unchanged_winner_price=true
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/4
+    regression_test.go:107: family=4 initial=3142 winner_reprice=3142 alt_before=16604 alt_after=401 exact_pieces=2/2 initial_base=[515ac0f1295a] cached=delta?/3142/[515ac0f1295a] fresh=delta?/401/[2d4866eb7d21] cached_equals_fresh=false unchanged_winner_price=true
+=== RUN   TestBacklogReferenceAlternateDeltaPrice1930/5
+    regression_test.go:107: family=5 initial=743 winner_reprice=743 alt_before=2348 alt_after=402 exact_pieces=1/1 initial_base=[ad8989a81e79] cached=delta?/743/[ad8989a81e79] fresh=delta?/402/[1045dcd3354a] cached_equals_fresh=false unchanged_winner_price=true
+--- PASS: TestBacklogReferenceAlternateDeltaPrice1930 (1.86s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/0 (1.64s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/1 (0.05s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/2 (0.05s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/3 (0.05s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/4 (0.04s)
+    --- PASS: TestBacklogReferenceAlternateDeltaPrice1930/5 (0.03s)
+PASS
