@@ -1,0 +1,7 @@
+=== RUN   TestParquetDeltaClosurePrice1970
+    price_test.go:124: source=path16-none-v1 group=path16 rawLogical=72580 rawPackModel=72787 repLogical=77702 repPackModel=77421 exactRecordBytes=165 deltaFeature=true
+    price_test.go:124: source=path16-snappy-v1 group=path16 rawLogical=71770 rawPackModel=71992 repLogical=77702 repPackModel=77447 exactRecordBytes=165 deltaFeature=true
+    price_test.go:124: source=path16-zstd-v2 group=path16 rawLogical=72610 rawPackModel=72815 repLogical=77732 repPackModel=77421 exactRecordBytes=165 deltaFeature=true
+    price_test.go:97: candidate unexpectedly refused path16-gzip-v2 parquetz3: unsupported feature: no column chunk is logically decodable
+--- FAIL: TestParquetDeltaClosurePrice1970 (0.10s)
+FAIL

@@ -1,0 +1,43 @@
+=== RUN   TestParquetDeltaClosurePrice1970
+    price_test.go:100: source=path16-none-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-none-v1 group=path16 rawLogical=72580 rawPackModel=72787 repLogical=72580 repPackModel=72787 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=path16-snappy-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-snappy-v1 group=path16 rawLogical=71770 rawPackModel=71992 repLogical=71770 repPackModel=71992 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=path16-zstd-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-zstd-v2 group=path16 rawLogical=72610 rawPackModel=72815 repLogical=72610 repPackModel=72815 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=path16-gzip-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-gzip-v2 group=path16 rawLogical=72039 rawPackModel=72259 repLogical=72039 repPackModel=72259 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=path16-zstd-rg2048 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-zstd-rg2048 group=path16 rawLogical=72234 rawPackModel=72542 repLogical=72234 repPackModel=72542 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=path16-zstd-edit nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=path16-zstd-edit group=path16 rawLogical=72610 rawPackModel=72815 repLogical=72610 repPackModel=72815 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-none-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-none-v1 group=line32 rawLogical=241367 rawPackModel=241877 repLogical=241367 repPackModel=241877 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-snappy-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-snappy-v1 group=line32 rawLogical=232932 rawPackModel=233475 repLogical=232932 repPackModel=233475 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-zstd-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-zstd-v2 group=line32 rawLogical=234881 rawPackModel=235425 repLogical=234881 repPackModel=235425 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-gzip-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-gzip-v2 group=line32 rawLogical=234575 rawPackModel=235021 repLogical=234575 repPackModel=235021 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-zstd-rg2048 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-zstd-rg2048 group=line32 rawLogical=232467 rawPackModel=233083 repLogical=232467 repPackModel=233083 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=line32-zstd-edit nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=line32-zstd-edit group=line32 rawLogical=234881 rawPackModel=235425 repLogical=234881 repPackModel=235425 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-none-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-none-v1 group=offset8 rawLogical=23044 rawPackModel=18874 repLogical=23044 repPackModel=18874 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-snappy-v1 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-snappy-v1 group=offset8 rawLogical=21364 rawPackModel=19825 repLogical=21364 repPackModel=19825 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-zstd-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-zstd-v2 group=offset8 rawLogical=21331 rawPackModel=19559 repLogical=21331 repPackModel=19559 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-gzip-v2 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-gzip-v2 group=offset8 rawLogical=20733 rawPackModel=20412 repLogical=20733 repPackModel=20412 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-zstd-rg2048 nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-zstd-rg2048 group=offset8 rawLogical=19451 rawPackModel=18171 repLogical=19451 repPackModel=18171 exactRecordBytes=0 deltaFeature=false
+    price_test.go:100: source=offset8-zstd-edit nativeFallback=parquetz3: unsupported feature: no column chunk is logically decodable
+    price_test.go:124: source=offset8-zstd-edit group=offset8 rawLogical=21331 rawPackModel=19559 repLogical=21331 repPackModel=19559 exactRecordBytes=0 deltaFeature=false
+    price_test.go:154: group=offset8 files=6 deltaFeatureFiles=0 rawDistinct=16 rawLogical=123006 rawUnionPackModel=112182 rawIndividualPackSum=116400 repDistinct=16 repLogical=123006 repUnionPackModel=112182 repIndividualPackSum=116400 exactAuthRecordBytes=0
+    price_test.go:154: group=path16 files=6 deltaFeatureFiles=0 rawDistinct=20 rawLogical=378267 rawUnionPackModel=378949 rawIndividualPackSum=435210 repDistinct=20 repLogical=378267 repUnionPackModel=378949 repIndividualPackSum=435210 exactAuthRecordBytes=0
+    price_test.go:154: group=line32 files=6 deltaFeatureFiles=0 rawDistinct=57 rawLogical=1176752 rawUnionPackModel=1179027 rawIndividualPackSum=1414306 repDistinct=57 repLogical=1176752 repUnionPackModel=1179027 repIndividualPackSum=1414306 exactAuthRecordBytes=0
+    price_test.go:154: group=all files=18 deltaFeatureFiles=0 rawDistinct=91 rawLogical=1678017 rawUnionPackModel=1669958 rawIndividualPackSum=1965916 repDistinct=91 repLogical=1678017 repUnionPackModel=1669958 repIndividualPackSum=1965916 exactAuthRecordBytes=0
+--- PASS: TestParquetDeltaClosurePrice1970 (0.17s)
+PASS

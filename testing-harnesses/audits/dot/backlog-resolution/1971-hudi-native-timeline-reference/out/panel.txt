@@ -1,0 +1,67 @@
+=== RUN   TestBacklogReferenceHudiTimeline1971
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/1
+    regression_test.go:585: table=cow-v9 step=1 rows=1800 current_files=1 metadata_active=28 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/2
+    regression_test.go:585: table=cow-v9 step=2 rows=3000 current_files=2 metadata_active=42 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/3
+    regression_test.go:585: table=cow-v9 step=3 rows=3000 current_files=2 metadata_active=56 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/4
+    regression_test.go:585: table=cow-v9 step=4 rows=3301 current_files=3 metadata_active=70 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/5
+    regression_test.go:585: table=cow-v9 step=5 rows=3248 current_files=3 metadata_active=84 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/1
+    regression_test.go:585: table=mor-v9 step=1 rows=1800 current_files=1 metadata_active=28 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/2
+    regression_test.go:585: table=mor-v9 step=2 rows=3000 current_files=2 metadata_active=42 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/3
+    regression_test.go:554: log=part=unicode-β/.0a4c43ec-1c67-4b10-bdc3-bcd5199cf802-0_20261226175712468.log.1_0-0-0 block=[{Type:5 Instant:20261226175712468 ContentBytes:6796 Records:125 Start:0 End:7663}]
+    regression_test.go:585: table=mor-v9 step=3 rows=3000 current_files=3 metadata_active=46 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/4
+    regression_test.go:585: table=mor-v9 step=4 rows=3301 current_files=4 metadata_active=60 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/5
+    regression_test.go:554: log=part=alpha space/.d12eafbd-fd16-415a-b010-fe42919428c1-0_20261226175712703.log.1_0-0-0 block=[{Type:1 Instant:20261226175712703 ContentBytes:1494 Records:-1 Start:0 End:8816}]
+    regression_test.go:585: table=mor-v9 step=5 rows=3248 current_files=5 metadata_active=71 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/6
+    regression_test.go:585: table=mor-v9 step=6 rows=3248 current_files=3 metadata_active=75 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v8/1
+    regression_test.go:585: table=cow-v8 step=1 rows=1800 current_files=1 metadata_active=28 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v8/2
+    regression_test.go:585: table=cow-v8 step=2 rows=3000 current_files=2 metadata_active=42 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v8/3
+    regression_test.go:585: table=cow-v8 step=3 rows=3000 current_files=2 metadata_active=56 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v8/4
+    regression_test.go:585: table=cow-v8 step=4 rows=3301 current_files=3 metadata_active=70 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v8/5
+    regression_test.go:585: table=cow-v8 step=5 rows=3248 current_files=3 metadata_active=84 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/7
+    regression_test.go:554: log=part=unicode-β/.0a4c43ec-1c67-4b10-bdc3-bcd5199cf802-0_20261226175916524.log.1_0-0-0 block=[{Type:5 Instant:20261226175916524 ContentBytes:5019 Records:29 Start:0 End:5886}]
+    regression_test.go:585: table=mor-v9 step=7 rows=3248 current_files=4 metadata_active=79 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/8
+    regression_test.go:554: log=part=unicode-β/.0a4c43ec-1c67-4b10-bdc3-bcd5199cf802-0_20261226175916703.log.1_0-0-0 block=[{Type:5 Instant:20261226175916703 ContentBytes:5188 Records:37 Start:0 End:6055}]
+    regression_test.go:585: table=mor-v9 step=8 rows=3248 current_files=5 metadata_active=83 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/cow-v9/6
+    regression_test.go:585: table=cow-v9 step=6 rows=3150 current_files=3 metadata_active=98 exact
+=== RUN   TestBacklogReferenceHudiTimeline1971/mor-v9/9
+    regression_test.go:585: table=mor-v9 step=9 rows=3150 current_files=5 metadata_active=97 exact
+--- PASS: TestBacklogReferenceHudiTimeline1971 (0.08s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/1 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/2 (0.01s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/3 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/4 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/5 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/1 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/2 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/3 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/4 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/5 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/6 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v8/1 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v8/2 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v8/3 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v8/4 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v8/5 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/7 (0.01s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/8 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/cow-v9/6 (0.00s)
+    --- PASS: TestBacklogReferenceHudiTimeline1971/mor-v9/9 (0.01s)
+PASS
