@@ -2214,6 +2214,20 @@ only partly live is reclaimed by `repack`. Medium-object packs (objects from
 256 KiB) make this more visible than before: many small packs add about 75 us
 each to server start-up, and `compact` or `repack` merges them.
 
+## macOS and FreeBSD
+
+`GOOS=darwin GOARCH=arm64 go build -o zeros3 zeros3.go` and `GOOS=freebsd` build the same program, server and client. Stores are
+the same on every system and can be moved between them. FreeBSD 14.5 on amd64 was tested; macOS is compiled but was not run.
+
+- `mount` needs Linux and is refused. `tree sync`, `tree export`, checkpoints, images and `serve -nbd` do not.
+- Extended attributes of files are not read, and an export counts them as left out. Trees keep the ones they have.
+- A sealed journal keeps its full length where the file system cannot free part of a file: on macOS, and on FreeBSD's UFS, but
+  not on its ZFS. The disk cache for remote packs then starts over when it is full.
+- Two names that differ only in case, or in the form of an accented letter, are one name on most Macs. An export or restore that
+  has both ends in an error and publishes nothing.
+- An update of a directory (`checkpoint restore -update`, `tree export -update`) takes two renames there. If it is cut
+  between them the directory is missing, and its old state is beside it as `.zeros3-restore-NAME-N.old`; the next restore puts it back first.
+
 ## Monitoring
 
 ZeroS3 currently exposes CLI/JSON operational state rather than a metrics

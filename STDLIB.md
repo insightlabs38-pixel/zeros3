@@ -237,7 +237,7 @@ The direct production import block is part of the zero-dependency contract.
 | `strings` | keys, headers, canonicalization, CLI parsing |
 | `sync` | locks, wait groups, condition variables |
 | `sync/atomic` | small concurrent counters/state |
-| `syscall` | Linux advisory flock; the FUSE device, mount and unmount |
+| `syscall` | advisory flock; the FUSE device, mount and unmount; calls that only Linux or FreeBSD has, by number (section 16zw) |
 | `time` | timestamps and retention cutoffs |
 | `unicode/utf8` | UTF-8/XML-safe key handling |
 | `uuid` | UUIDv7 identifiers |

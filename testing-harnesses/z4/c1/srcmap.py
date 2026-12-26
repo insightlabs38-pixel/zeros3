@@ -119,6 +119,7 @@ ents = [
  ("Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)", "// 16zt. Container images"),
  ("Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)", "// 16zu. Composition"),
  ("File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)", "// 16zv. File trees"),
+ ("Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)", "// 16zw. Host systems"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

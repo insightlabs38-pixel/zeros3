@@ -1,0 +1,53 @@
+04:18:22 FreeBSD client, Linux server
+  link: symlink (not followed)
+"
+  },
+  "sync": {
+    "seen": 1836,
+    "created": 1836,
+    "updated": 0,
+    "attributes": 0,
+    "removed": 0,
+    "bytes_read": 22604860
+  },
+  "transfer": {
+    "map_bytes": 42,
+    "chunks": 1,
+    "chunk_bytes": 62936,
+    "wire_bytes": 63377,
+    "batch_bytes": 535100,
+    "tries": 1
+  }
+}
+e0410"
+  },
+  "sync": {
+    "seen": 1836,
+    "created": 0,
+    "updated": 1,
+    "attributes": 0,
+    "removed": 0,
+    "bytes_read": 28392
+  },
+  "transfer": {
+    "map_bytes": 936244,
+    "chunks": 1,
+    "chunk_bytes": 28392,
+    "wire_bytes": 28833,
+    "batch_bytes": 230,
+    "tries": 1
+  }
+}
+exported again: same
+04:18:42 same content through FreeBSD: 1692 files
+04:18:42 the pin verifies the store the FreeBSD client filled
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+04:18:42 the Linux store on FreeBSD
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+same
+04:18:54 a FreeBSD server killed while it is written to, five times; then its store on Linux
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+04:19:35 111 acknowledged writes, all there
