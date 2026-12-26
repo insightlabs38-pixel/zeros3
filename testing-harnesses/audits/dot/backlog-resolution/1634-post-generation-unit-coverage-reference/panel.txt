@@ -1,0 +1,16 @@
+=== RUN   TestBacklogMetadataPostGeneration1634
+    regression_test.go:121: units1634 active cut_seq=2 suffix_seq=89 frames=87 covered=82 suffix_bytes=14332 unit_frame_bytes=13670
+    regression_test.go:123: units1634 active type=1 total=3 covered=0
+    regression_test.go:123: units1634 active type=5 total=1 covered=0
+    regression_test.go:123: units1634 active type=7 total=1 covered=0
+    regression_test.go:123: units1634 active type=9 total=80 covered=80
+    regression_test.go:123: units1634 active type=11 total=2 covered=2
+    regression_test.go:121: units1634 sealed cut_seq=2 suffix_seq=89 frames=87 covered=0 suffix_bytes=14332 unit_frame_bytes=0
+    regression_test.go:123: units1634 sealed type=1 total=3 covered=0
+    regression_test.go:123: units1634 sealed type=5 total=1 covered=0
+    regression_test.go:123: units1634 sealed type=7 total=1 covered=0
+    regression_test.go:123: units1634 sealed type=9 total=80 covered=0
+    regression_test.go:123: units1634 sealed type=11 total=2 covered=0
+    regression_test.go:144: units1634 next_generation=2 covers_seq=89
+--- PASS: TestBacklogMetadataPostGeneration1634 (0.05s)
+PASS

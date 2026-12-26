@@ -1,0 +1,9 @@
+=== RUN   TestBacklogArchiveGeometry1630
+    regression_test.go:35: archive1630 bytes=1048576 parity_payload=131072 actual_recovery_wire=150860 slice=4096 encode_ns=3410664 sha=2b6f1fc29754b1f966d6269446fffc8da32e83b30cf8cc380f9098e9cb7f88c0
+    regression_test.go:85: archive1630 burst32 erasures=32 native_exact=true recovered_slices=32 damaged=32 elapsed_ns=9242941
+    regression_test.go:85: archive1630 holdout24 erasures=24 native_exact=false recovered_slices=13 damaged=24 elapsed_ns=3823106
+    regression_test.go:85: archive1630 one erasures=1 native_exact=true recovered_slices=1 damaged=1 elapsed_ns=7282153
+    regression_test.go:85: archive1630 random32 erasures=32 native_exact=false recovered_slices=18 damaged=32 elapsed_ns=3280468
+    regression_test.go:85: archive1630 random8 erasures=8 native_exact=false recovered_slices=5 damaged=8 elapsed_ns=2016351
+--- PASS: TestBacklogArchiveGeometry1630 (0.05s)
+PASS
