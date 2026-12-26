@@ -65789,6 +65789,9 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	if !s.maintOwner {
 		return rep, errMaintNotOwner
 	}
+	if err := s.rootTxnDoubt(); err != nil { // what it staged is needed if it was decided
+		return rep, err
+	}
 	if !s.maintMu.TryLock() {
 		if h := s.heal.Load(); h == nil || !h.excluding.Load() {
 			return rep, errMaintBusy
@@ -199137,6 +199140,9 @@ func (s *Store) volWriter(r *VolumeRoot, expect uint64) (*VolumeWriter, error) {
 		if s.vols.writers[r.Volume] != nil {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Volume)
 		}
+		if err := s.vols.txns.doubt[rootTxnKey(volumeKind, r.Volume)]; err != nil {
+			return err
+		}
 		if r.Size == 0 { // an existing volume
 			var err error
 			if r, err = s.VolumeRootAt(r.Volume, 0); err != nil {
@@ -208116,6 +208122,9 @@ func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
 	err := func() error {
 		if s.vols.trees[r.Tree] != nil {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Tree)
+		}
+		if err := s.vols.txns.doubt[rootTxnKey(fileTreeKind, r.Tree)]; err != nil {
+			return err
 		}
 		if r.nextIno == 0 { // an existing tree
 			var err error
@@ -242872,7 +242881,7 @@ func transactionCommand(args []string, name, usage string, more func(*flag.FlagS
 }
 
 func runTransaction(args []string) {
-	transactionCommand(args, "transaction", "usage: zeros3 transaction [flags] {FILE | -}  (JSON: conditions and changes of many objects, all or none; docs/OPERATIONS.md)",
+	transactionCommand(args, "transaction", "usage: zeros3 transaction [flags] {FILE | -}  (JSON: conditions, changes of many objects, and generations of trees and volumes, all or none; docs/OPERATIONS.md)",
 		func(f *flag.FlagSet) func() (*TransactionRequest, error) {
 			return func() (*TransactionRequest, error) {
 				if f.NArg() != 1 {
@@ -252793,7 +252802,7 @@ func hostBootID() []byte {
 // order, so they do not wait for each other in a circle.
 //
 // If the append fails and may yet have reached the disk, or a staged file cannot get its name, nobody knows the outcome until
-// the next open. The journal then refuses changes, as after any such failure, and so do the participants.
+// the next open. The journal then refuses changes, as after any such failure, and so do the participants; nothing is collected.
 //
 // Why not otherwise. A capture (16zj) records an instant of roots that are published already, each at its own time; its record is
 // one more root, for readers that look there first. Iceberg's catalogs do the same with one conditional swap, and readers of
@@ -252868,6 +252877,16 @@ func (v *volState) await(k *rootKind, id string) error {
 		v.txns.freed.Wait()
 	}
 	return v.txns.doubt[key]
+}
+
+// rootTxnDoubt returns why the store must be reopened before anything is collected, or nil.
+func (s *Store) rootTxnDoubt() error {
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	for _, err := range s.vols.txns.doubt {
+		return err
+	}
+	return nil
 }
 
 // readRootFile reads a root's file.

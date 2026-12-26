@@ -1181,6 +1181,9 @@ func TestDF204Failures(t *testing.T) {
 	if _, err := s.PutObject("b", "x", []byte("x"), "", nil); err == nil {
 		t.Fatal("the journal goes on")
 	}
+	if _, err := s.maintainOnline(context.Background(), b4Opts()); err == nil { // it would collect what the decided generations need
+		t.Fatal("a collection beside a transaction in doubt")
+	}
 	mustOK(t, s.Close())
 	m.transact(q)
 	s = df163Open(t, dir)
@@ -1360,4 +1363,78 @@ func TestDF204CheckpointCutOff(t *testing.T) {
 	if st, err := df204Volume(c, vol, 3); err != nil || string(st.bytes[:5]) != "first" || string(st.bytes[9000:9006]) != "second" || st.bytes[20] != 'x' {
 		t.Fatal("flushed edits are lost", err)
 	}
+}
+
+// A root that a condition names does not move between the condition's check and the moment the transaction is visible: publications and
+// removals wait, and then happen. Listings during the renames wait, too.
+func TestDF204Waits(t *testing.T) {
+	s, m := df204Open(t, filepath.Join(t.TempDir(), "s"))
+	tree, vol := df204Pair(t, s, m)
+	tree2, vol2 := df204Pair(t, s, m)
+	var wg sync.WaitGroup
+	var early atomic.Int64
+	var over atomic.Bool
+	started := make(chan bool, 2)
+	testHook = func(p string) {
+		if p != hookTransactionPlanned {
+			return
+		}
+		for _, fn := range []func() error{
+			func() error { _, _, err := df199Batch(s, tree2, df204Put("n", "3")); return err },
+			func() error { return s.VolumeDelete(vol2) },
+		} {
+			wg.Go(func() {
+				started <- true
+				if err := fn(); err != nil {
+					t.Error(err)
+				}
+				if !over.Load() {
+					early.Add(1)
+				}
+			})
+		}
+		<-started
+		<-started
+		time.Sleep(60 * time.Millisecond)
+	}
+	q := TransactionRequest{Do: []TransactionChange{df204Obj("now", "2")}, If: []TransactionCondition{{Tree: tree2, Generation: 1}, {Volume: vol2, Generation: 1}},
+		Roots: []TransactionRoot{{Tree: tree, Expect: 1, Do: []FileTreeOp{df204Put("n", "2")}}, {Volume: vol, Expect: 1}}}
+	h := testHook
+	testHook = func(p string) {
+		if p == hookRootTxnInstalled {
+			over.Store(true)
+		}
+		h(p)
+	}
+	df204Do(t, s, m, q)
+	wg.Wait()
+	testHook = nil
+	if early.Load() != 0 {
+		t.Fatal("a root moved between its condition and the transaction")
+	}
+	x := maps.Clone(m.roots["tree/"+tree2][1].files)
+	x["n"] = "3"
+	m.roots["tree/"+tree2][2] = df204State{files: x}
+	delete(m.roots, "volume/"+vol2)
+	df204Check(t, "afterwards", s, m)
+
+	// The names appear while the gate is held: a listing that began before is over, one that begins now waits.
+	seen := make(chan int, 1)
+	testHook = func(p string) {
+		if p == hookRootTxnDecided {
+			s.vols.txns.gate.RLock() // a listing under way
+			go func() {
+				time.Sleep(60 * time.Millisecond)
+				g, _ := filepath.Glob(filepath.Join(s.root, "*", tree, "*3.z*"))
+				seen <- len(g)
+				s.vols.txns.gate.RUnlock()
+			}()
+		}
+	}
+	df204Do(t, s, m, TransactionRequest{Roots: []TransactionRoot{{Tree: tree, Expect: 2}, {Volume: vol, Expect: 2}}})
+	testHook = nil
+	if n := <-seen; n != 0 {
+		t.Fatal("a name appeared during a listing")
+	}
+	df204Check(t, "at the end", s, m)
 }

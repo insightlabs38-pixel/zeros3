@@ -8,7 +8,7 @@ src = open(os.path.join(repo, "zeros3.go")).read()
 D = [
  ("condition-ignored", "err != nil || r.gen != c.Generation {", "err != nil {"),
  ("publication-does-not-wait", "	for v.txns.held[key] != nil {\n		v.txns.freed.Wait()\n	}\n	return v.txns.doubt[key]", "	return v.txns.doubt[key]"),
- ("listing-beside-the-names", "	t.gate.Lock()\n	n := 0", "	n := 0"),
+ ("listing-beside-the-names", "	t.gate.Lock()\n	n := 0@@	t.gate.Unlock()\n	if err != nil {", "	n := 0@@	if err != nil {"),
  ("roots-before-objects", "	x.done, x.doubt = true, nil\n	return x.s.vols.mu.Unlock, nil", "	x.done, x.doubt = true, nil\n	x.s.vols.mu.Unlock()\n	time.Sleep(200 * time.Microsecond)\n	return func() {}, nil"),
  ("no-intent", "if err := writeFileDurable(filepath.Join(s.root, \"tmp\"), x.intent, encodeRootIntent(s.journal.end.Load(), roots)); err != nil {", "if err := os.WriteFile(x.intent+\"-\", nil, 0o644); err != nil {"),
  ("undecided-is-completed", "			if !decided {\n				if r.gen == 1 {", "			if false {\n				if r.gen == 1 {"),
@@ -23,6 +23,7 @@ D = [
  ("folded-beside-an-intent", "	if s.vols.txns.open.Load() > 0 {\n		return nil", "	if false {\n		return nil"),
  ("copy-of-two-moments", "		if cut.installs != installs {", "		if false {"),
  ("doubt-forgotten", "			t.doubt[rootTxnKey(p.kind, p.id)] = x.doubt", "			_ = p"),
+ ("collected-in-doubt", "	if err := s.rootTxnDoubt(); err != nil {", "	if err := s.rootTxnDoubt(); false {"),
  ("names-not-taken-back", "		for n--; n > 0; n-- {", "		for ; false; n-- {"),
  ("flushed-edits-lost", "		if p.vol.logged > 0 {", "		if false {"),
  ("completed-checkpoint-unseen", "	if p.head.gen != q.Expect {", "	if false {"),
@@ -45,10 +46,13 @@ D = [d for d in D if d[1] != d[2]]
 
 def run(d):
     name, old, new = d
-    if src.count(old) != 1:
-        return name, "PATTERN %d" % src.count(old)
+    text = src
+    for a, b in zip(old.split("@@"), new.split("@@"), strict=True):
+        if text.count(a) != 1:
+            return name, "PATTERN %d" % text.count(a)
+        text = text.replace(a, b)
     p = os.path.join(work, name)
-    open(p + ".go", "w").write(src.replace(old, new))
+    open(p + ".go", "w").write(text)
     json.dump({"Replace": {os.path.join(repo, "zeros3.go"): p + ".go"}}, open(p + ".json", "w"))
     b = subprocess.run(["go", "test", "-vet=off", "-overlay", p + ".json", "-c", "-o", p + ".test", "."], cwd=repo, capture_output=True, text=True)
     if b.returncode:

@@ -1982,6 +1982,28 @@ zeros3 transaction -endpoint "$URL" change.json
   of single changes, with the same state and versions, and takes the mark away.
 - Moving 100,000 objects takes a little under a second, in which other writes wait. Divide very large moves if that is too long.
 
+A transaction can also publish the next generations of file trees and volumes, so that a pointer and what it names, or a disk image and its description, change at one instant
+(protocol: "Generations of trees and volumes in a transaction"). Prepare them where nobody looks:
+
+```sh
+zeros3 tree fork -endpoint "$URL" "$TREE"                   # prints the fork, with its ID
+zeros3 tree sync -endpoint "$URL" ./release-8 "$FORK"        # any changes, as often as needed; then check it
+zeros3 transaction -endpoint "$URL" change.json
+zeros3 tree delete -endpoint "$URL" "$FORK"
+```
+
+with this `change.json`, if the live tree is at generation 7 and the fork at 2:
+
+```json
+{"roots": [{"tree": "<UUID of the live tree>", "expect": 7, "from": {"id": "<UUID of the fork>", "generation": 2}}],
+ "do": [{"put": "s3://b/current.json", "text": "{\"release\": \"r8\", \"generation\": 8}"}]}
+```
+
+- If the live tree or volume is not at `expect` any more, nothing changes. Look at what was published meanwhile, and prepare again from there.
+- To go back, publish an older generation of the same tree or volume with `from`; it becomes the newest one.
+- If the server says that the store must be reopened, a disk error left the outcome open: the participants take no further changes, and the next start completes the transaction or drops it.
+- The first such transaction marks the store with `roottxn`: builds before DF204 then refuse it, until `zeros3 journal unseal`.
+
 ### Views of datasets
 
 A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does

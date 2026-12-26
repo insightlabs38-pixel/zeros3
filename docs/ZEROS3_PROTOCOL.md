@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 3, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
+  "compose": 3, "transaction": 2, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true, "tree_api": 1, "images": 1, "lifecycle": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1150,7 +1150,7 @@ In a [batch of a tree](#tree-endpoints) the operation `compose` does the same fo
 
 ## Transactions
 
-A server that advertises `"transaction": 1` changes many objects at once, all or none. `POST /_zeros3/v1/transaction`:
+A server that advertises `"transaction": 1` or more changes many objects at once, all or none. `POST /_zeros3/v1/transaction`:
 
 ```json
 {"transaction_version": 1,
@@ -1187,7 +1187,36 @@ The reply: `{"transaction": "<UUID>", "written": 812, "removed": 811, "unchanged
 
 A bucket that keeps [S3 versions](../S3_COMPAT.md#object-versions) can be a source of copies, not changed: 400.
 
-This is no isolation between several requests of one client: read first, then state what was read as conditions. Volumes, file trees and bucket creation take no part.
+This is no isolation between several requests of one client: read first, then state what was read as conditions. Bucket creation and multipart uploads take no part.
+
+### Generations of trees and volumes in a transaction
+
+With `"transaction": 2` a request of `transaction_version` 2 can also publish the next generation of up to 32 file trees and volumes, together with its changes of objects (`do` may then be left out):
+
+```json
+{"transaction_version": 2,
+ "if": [{"tree": "<UUID>", "generation": 12}],
+ "roots": [
+   {"volume": "<UUID>", "expect": 7, "commitment": "<hex>", "from": {"id": "<UUID of a fork>", "generation": 3, "commitment": "<hex>"}, "note": {"build": 42}},
+   {"tree": "<UUID>", "expect": 4, "do": [{"op": "put", "path": "contents.json", "text": "..."}]},
+   {"volume": "<UUID>", "expect": 2, "size": 1073741824, "write": [{"offset": 4096, "ranges": [{"from": {"bucket": "b", "key": "k"}}, {"zeros": 512}]}]},
+   {"tree": "<new UUID>", "create": true}],
+ "do": [{"put": "s3://b/app/current.json", "text": "{\"volume_generation\": 8, \"tree_generation\": 5}"}]}
+```
+
+- **Preconditions.** Each participant names the generation it follows (`expect`, and if you like its `commitment`), or is new (`create`) under a UUID that the client made. If the head is another
+  one the answer is 409 `VolumeConflict`, for trees as well, and nothing at all has changed. `if` can name heads that must not move but are not changed (412).
+- **The new generation is always `expect` + 1**, also when its content is the same, so that an object of the same request can name it.
+- **`from`** takes the whole content of a generation of another volume or tree (or an older one of the same), by reference: a few hundred bytes are written, whatever its size. This is the way
+  to prepare: fork, change the fork by any API, check it, publish it in a transaction, delete the fork. A volume with another block size is refused.
+- **`do`** has the operations of a batch of the tree API, **`write`** the ranges of a composition; `size` resizes a volume first, and a new one needs it.
+  Sources are read in the state before the transaction. Chunks that a batch names must be there: else 409 `MissingChunk`.
+- **What readers find.** All of it or nothing: a request that begins after another one saw any part of the transaction finds the rest. Two requests are still two looks: to see several roots at one
+  instant take a capture, or read the pointer object and then the generations it names. These are immutable, and stay until somebody deletes them.
+- **Others.** A participant has no other writer from the beginning of the request: a volume that a client has open for writing, or a tree mounted for writing, is 409 `VolumeBusy`. Other volumes, trees and
+  objects are written as before; only one short commit of the journal is shared. A single publication or deletion of a root that is named in `if` waits for that commit.
+- **Receipts, dry runs, owners' addresses** work as above. The reply has `"roots": [{"tree" or "volume", "generation", "commitment"}]` in the order of the request.
+- What a refused or interrupted request had stored is never shown, and is collected like that of any failed write.
 
 ## Moving a volume or tree generation between servers
 
