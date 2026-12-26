@@ -4603,3 +4603,5 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 20:57 UTC: #403 and DF215 pin verified74cd940c5473416aa8cf726d71fcdfa4dcfeb3c5; all403 accepted published. User status and Activity updated. 1932 fresh DF215 bounded selection facts index candidate staged and queued; exact old DF211 jobs unaffected. No cumulative.
 
 2026-12-26 20:59 UTC: 1932 DF215 source candidate verified06ba13a0b4306f5e9e0189d460fe9d83e1747e61. 1933 actual six no-statistics producer fixtures and exact decoded table metrics reference prepared/queued. 403 accepted/all published. Existing DF211 focused queue continues independently. No cumulative.
+
+2026-12-26 21:02 UTC: 1933 decoded table source verifiedbd8abb1ba0fdbbd876de4eca846b9a535107dfb3. #404 native1921 all focused gates0 exact reconstituted; 1934 standalone actual physical version-derived row delta24+6 exact PASS, new direct feature study. Pending remote; count404 accepted/403 published. No cumulative.
