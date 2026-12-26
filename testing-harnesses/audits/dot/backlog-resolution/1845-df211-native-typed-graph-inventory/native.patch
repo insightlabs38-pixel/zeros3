@@ -1,0 +1,259 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53290,7 +53290,7 @@
+ 	tiers *graphTiers
+ 	// DF140, volumes: the roots counted, and every live map node with the roots and live nodes that name it. A
+ 	// live node counts itself and its blocks once in chunks. Only marks use them.
+-	vroots map[string]volRootRefs
++	vroots map[volInventoryKey]volRootRefs
+ 	vnodes map[[32]byte]volCount
+ 	// DF182: the manifests that a snapshot's catalog names are counted once for each of its live leaves. Otherwise (a
+ 	// tracked graph) every snapshot is in snaps and counts its entries.
+@@ -54175,7 +54175,7 @@
+ 		keep: func(id string) bool {
+ 			_, had := g.snaps[id]
+ 			if g.leaves && !had {
+-				_, had = g.vroots[volKey(id, snapCatGen)]
++				_, had = g.vroots[volInventoryKey{volKey(id, snapCatGen), inventorySnapshot}]
+ 			}
+ 			return had && (scan != nil || uint64(crc32.ChecksumIEEE([]byte(id)))%snapTurn != (s.markPass+1)%snapTurn)
+ 		},
+@@ -100825,9 +100825,9 @@
+ 	}
+ 	s.vols.mu.Lock() // the live graph must not take a snapshot that comes back under this ID for the one it counted
+ 	if s.vols.removed == nil {
+-		s.vols.removed = map[string]bool{}
++		s.vols.removed = map[volInventoryKey]bool{}
+ 	}
+-	s.vols.removed[volKey(id, snapCatGen)] = true
++	s.vols.removed[volInventoryKey{volKey(id, snapCatGen), inventorySnapshot}] = true
+ 	err := os.Remove(path)
+ 	s.vols.mu.Unlock()
+ 	if err != nil {
+@@ -197624,9 +197624,9 @@
+ type volState struct {
+ 	mu      sync.Mutex
+ 	writers map[string]*VolumeWriter
+-	trees   map[string]*FileTree // open file tree writers (section 16za)
+-	readers map[string]int       // open readers per generation key
+-	removed map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
++	trees   map[string]*FileTree     // open file tree writers (section 16za)
++	readers map[string]int           // open readers per generation key
++	removed map[volInventoryKey]bool // keys removed since the live graph's last capture: a bundle import can bring back
+ 	// a volume's generation number with other content, so the graph must not take its old references for it
+ 	cache volCache
+ 
+@@ -198003,7 +198003,7 @@
+ 			}
+ 		}
+ 		if s.vols.removed == nil {
+-			s.vols.removed = map[string]bool{}
++			s.vols.removed = map[volInventoryKey]bool{}
+ 		}
+ 		if all && k == volumeKind { // a file tree has no flush logs
+ 			if err := s.volDropLogs(vol, 0); err != nil {
+@@ -198011,7 +198011,11 @@
+ 			}
+ 		}
+ 		for _, g := range gens {
+-			s.vols.removed[volKey(vol, g)] = true
++			kind := inventoryVolume
++			if k == fileTreeKind {
++				kind = inventoryTree
++			}
++			s.vols.removed[volInventoryKey{volKey(vol, g), kind}] = true
+ 			delete(s.vols.captured, volKey(vol, g))
+ 			if err := os.Remove(s.rootPath(k, vol, g)); os.IsNotExist(err) {
+ 				return k.none
+@@ -200015,6 +200019,30 @@
+ 	end  int
+ }
+ 
++// volInventoryKey names a root within derived graph state. The raw key
++// remains the report/path identity; distinct root kinds can share that key.
++type volInventoryKey struct {
++	key  string
++	kind uint8
++}
++
++const (
++	inventoryVolume uint8 = iota
++	inventoryTree
++	inventorySnapshot
++)
++
++func (r volRootRefs) inventoryKind() uint8 {
++	if r.geo == (volGeo{}) {
++		return inventoryTree
++	}
++	if r.geo == snapGeo {
++		return inventorySnapshot
++	}
++	return inventoryVolume
++}
++func (r volRootRefs) inventoryKey() volInventoryKey { return volInventoryKey{r.key, r.inventoryKind()} }
++
+ type volRootRefs struct {
+ 	size int64  // a committed volume's or tree's apparent size, for accounting only
+ 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
+@@ -200058,11 +200086,11 @@
+ 
+ // captureVolumes takes the capture. A root known already holds is not read again (its file is immutable; the live
+ // graph's rotation re-reads them); every other root is read and validated.
+-func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
++func (s *Store) captureVolumes(known map[volInventoryKey]volRootRefs) *volCapture {
+ 	c := &volCapture{}
+ 	s.vols.mu.Lock()
+ 	defer s.vols.mu.Unlock()
+-	var removed map[string]bool
++	var removed map[volInventoryKey]bool
+ 	if known != nil { // the graph's own capture: a graph that does not apply it is rebuilt from a full scan
+ 		removed, s.vols.removed = s.vols.removed, nil
+ 	}
+@@ -200083,7 +200111,7 @@
+ 		var parents []*VolumeRoot
+ 		for _, g := range gens {
+ 			key := volKey(vol, g)
+-			if k, ok := known[key]; ok && !removed[key] {
++			if k, ok := known[volInventoryKey{key, inventoryVolume}]; ok && !removed[volInventoryKey{key, inventoryVolume}] {
+ 				c.roots = append(c.roots, k)
+ 				continue
+ 			}
+@@ -200119,10 +200147,25 @@
+ 	}
+ 	s.captureFileTrees(c, known, removed)
+ 	s.captureSnapCatalogs(c, known, removed)
+-	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
+-	for i := range c.roots { // generations are fixed-width hex, and "uncommitted" sorts after them
+-		id, _, _ := strings.Cut(c.roots[i].key, "/")
+-		c.roots[i].old = i+1 < len(c.roots) && strings.HasPrefix(c.roots[i+1].key, id+"/") && !strings.HasSuffix(c.roots[i+1].key, "/uncommitted")
++	slices.SortFunc(c.roots, func(a, b volRootRefs) int {
++		return cmp.Or(cmp.Compare(a.key, b.key), cmp.Compare(a.inventoryKind(), b.inventoryKind()))
++	})
++	// Raw keys are still sorted by ID and generation; the three categories
++	// can interleave within one ID. Track later committed generations by kind.
++	var lastID string
++	var later [3]bool
++	for i := len(c.roots) - 1; i >= 0; i-- {
++		r := &c.roots[i]
++		id, gen, _ := strings.Cut(r.key, "/")
++		if id != lastID {
++			later = [3]bool{}
++			lastID = id
++		}
++		k := r.inventoryKind()
++		r.old = gen != "uncommitted" && later[k]
++		if gen != "uncommitted" {
++			later[k] = true
++		}
+ 	}
+ 	return c
+ }
+@@ -200436,9 +200479,9 @@
+ 	if o.graph != nil {
+ 		g = o.graph.g
+ 		walk.tier, near = g.volRootTier, g.volMapTier()
+-		g.vroots, g.vnodes = make(map[string]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
++		g.vroots, g.vnodes = make(map[volInventoryKey]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
+ 		for _, r := range c.roots {
+-			g.vroots[r.key] = r
++			g.vroots[r.inventoryKey()] = r
+ 		}
+ 	}
+ 	count := func(sum [32]byte, n int64, t tier) {
+@@ -200534,8 +200577,8 @@
+ 
+ // graphVolDelta is one mark's change of the volume part of the graph.
+ type graphVolDelta struct {
+-	roots map[string]volRootRefs // every root of the capture
+-	nodes map[[32]byte]volCount  // the changed nodes' counts after the mark (refs 0: dead)
++	roots map[volInventoryKey]volRootRefs // every root of the capture
++	nodes map[[32]byte]volCount           // the changed nodes' counts after the mark (refs 0: dead)
+ 	reads int
+ }
+ 
+@@ -200554,7 +200597,7 @@
+ 		return nil, "volume root"
+ 	}
+ 	near := g.volMapTier()
+-	d := &graphVolDelta{roots: make(map[string]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
++	d := &graphVolDelta{roots: make(map[volInventoryKey]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
+ 	type change struct {
+ 		ref volRef
+ 		geo volGeo
+@@ -200577,8 +200620,8 @@
+ 		}
+ 	}
+ 	for _, r := range c.roots {
+-		d.roots[r.key] = r
+-		old, ok := g.vroots[r.key]
++		d.roots[r.inventoryKey()] = r
++		old, ok := g.vroots[r.inventoryKey()]
+ 		if t := g.volRootTier(&r); !ok || !old.same(r) || g.volRootTier(&old) != t {
+ 			root(r.refs, r.geo, 1, t)
+ 			if ok {
+@@ -200706,9 +200749,9 @@
+ // mark the turn gets longer instead (in powers of two, so growth repeats no slice early). Meanwhile a damaged node
+ // loses nothing: its counts stand, so what it names stays live. verify and every explicit pass read all nodes.
+ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (reads int, why string) {
+-	for key, r := range g.vroots {
+-		vol, gen, _ := strings.Cut(key, "/")
+-		if int(crc32.ChecksumIEEE([]byte(key)))%rot != slice || gen == "uncommitted" {
++	for _, r := range g.vroots {
++		vol, gen, _ := strings.Cut(r.key, "/")
++		if int(crc32.ChecksumIEEE([]byte(r.key)))%rot != slice || gen == "uncommitted" {
+ 			continue
+ 		}
+ 		n, _ := strconv.ParseUint(gen, 16, 64)
+@@ -207627,7 +207670,7 @@
+ 
+ // captureFileTrees adds every committed generation and the uncommitted state of open writers to a capture, under
+ // vols.mu like the rest of it.
+-func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, removed map[string]bool) {
++func (s *Store) captureFileTrees(c *volCapture, known map[volInventoryKey]volRootRefs, removed map[volInventoryKey]bool) {
+ 	ids, err := s.FileTrees()
+ 	if err != nil {
+ 		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: fileTreesDir + "/", Detail: err.Error()})
+@@ -207645,7 +207688,7 @@
+ 		var read []*FileTreeRoot
+ 		for _, g := range gens {
+ 			key := volKey(id, g)
+-			if k, ok := known[key]; ok && !removed[key] {
++			if k, ok := known[volInventoryKey{key, inventoryTree}]; ok && !removed[volInventoryKey{key, inventoryTree}] {
+ 				c.roots = append(c.roots, k)
+ 				continue
+ 			}
+@@ -242482,7 +242525,7 @@
+ }
+ 
+ // captureSnapCatalogs adds every catalog to a capture. Held: vols.mu, under which snapshots are deleted.
+-func (s *Store) captureSnapCatalogs(c *volCapture, known map[string]volRootRefs, removed map[string]bool) {
++func (s *Store) captureSnapCatalogs(c *volCapture, known map[volInventoryKey]volRootRefs, removed map[volInventoryKey]bool) {
+ 	if s.bundles != nil || !slices.Contains(s.formatSnapshot().Features, snapCatFeature) {
+ 		return
+ 	}
+@@ -242500,7 +242543,7 @@
+ 			continue // the scan of the snapshots reports it
+ 		}
+ 		key := volKey(id, snapCatGen)
+-		if k, ok := known[key]; ok && !removed[key] {
++		if k, ok := known[volInventoryKey{key, inventorySnapshot}]; ok && !removed[volInventoryKey{key, inventorySnapshot}] {
+ 			c.roots = append(c.roots, k)
+ 			continue
+ 		}
+@@ -245791,12 +245834,9 @@
+ 				kind, k = "tree", fileTreeKind
+ 			}
+ 			id, gen, _ := strings.Cut(r.key, "/")
+-			class := uint8(usageCurrent) // the newest generation: the roots are sorted
+-			if i+1 < len(c.roots) && gen != "uncommitted" {
+-				next, g, _ := strings.Cut(c.roots[i+1].key, "/")
+-				if next == id && g != "uncommitted" {
+-					class = usageRetained
+-				}
++			class := uint8(usageCurrent)
++			if r.old {
++				class = usageRetained
+ 			}
+ 			owner := u.owner(UsageRoot{Kind: kind, ID: id})
+ 			set = u.sets.push(0, owner, class)
