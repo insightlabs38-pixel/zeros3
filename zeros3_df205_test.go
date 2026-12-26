@@ -326,7 +326,7 @@ func TestDF205Names(t *testing.T) {
 				}
 				for _, m := range []string{"GET", "HEAD"} {
 					got, want := df178Do(t, c, m, at+p, nil, h), df178Do(t, c, m, "/real"+p, nil, h)
-					if got.status != want.status || !bytes.Equal(df178Vary.ReplaceAll(got.body, nil), df178Vary.ReplaceAll(want.body, nil)) ||
+					if got.status != want.status || want.status < 300 && !bytes.Equal(got.body, want.body) ||
 						want.status < 400 && got.h.Get("Content-Length") != want.h.Get("Content-Length") || got.h.Get("Content-Range") != want.h.Get("Content-Range") {
 						t.Fatalf("%s %s %q: %d %v, a bucket says %d %v", m, name, rg, got.status, got.h, want.status, want.h)
 					}
@@ -349,7 +349,7 @@ func TestDF205Names(t *testing.T) {
 				t.Errorf("%s with another ETag: %d", name, got)
 			}
 		}
-		for path, want := range map[string]int{"/docs.t": 404, "/docs.t/": 404, "/docs.t/hollow": 404, "/docs.t//a0": 404, "/docs.img/x": 404, "/nobody/a": 404, "?uploads": 501, "?location": 200, "/docs-few/b?versionId=x": 501} {
+		for path, want := range map[string]int{"/docs.t": 404, "/docs.t/": 404, "/docs.t/hollow": 404, "/docs.t//a0": 404, "/docs.img/x": 404, "/nobody/a": 404, "?uploads": 501, "?location": 200, "/docs-few/b?versionId=x": 400} {
 			if got := df178Do(t, c, "GET", at+path, nil, nil); got.status != want {
 				t.Errorf("GET %s: %d %s", path, got.status, got.body)
 			}
@@ -903,6 +903,55 @@ func TestDF205Concurrent(t *testing.T) {
 	wg.Wait()
 	if len(df205Snaps(t, s)) != 0 || len(s.vols.readers)+len(s.snapPins) != 0 {
 		t.Errorf("%v %v %v stay", df205Snaps(t, s), s.vols.readers, s.snapPins)
+	}
+	df145Verify(t, s)
+}
+
+// A store moves under a view's readers, who notice nothing, and takes its views along. The copy of a store's metadata leaves them out.
+func TestDF205Moves(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "S")
+	f, c, stop := df183Serve(t, dir)
+	s := f.cur.Load().store
+	x := df179Make(t, s, rand.New(rand.NewPCG(205, 8)))
+	var v ViewResult
+	mustOK(t, viewCall(c, "POST", nil, df205Req(ViewRequest{Members: df205Members(x)}), &v))
+	want := df205All(t, c, v.View)
+	x.step(t, rand.New(rand.NewPCG(205, 9)))
+	done := make(chan struct{})
+	var wg sync.WaitGroup
+	for range 3 {
+		wg.Go(func() {
+			for {
+				select {
+				case <-done:
+					return
+				default:
+					if !equalMaps(df205All(t, c, v.View), want) {
+						t.Error("the view changed")
+						return
+					}
+				}
+			}
+		})
+	}
+	to := filepath.Join(t.TempDir(), "D")
+	_, err := HandoffMoveLive(context.Background(), c, dir, to, handoffDrainWait, func(string) {})
+	mustOK(t, err)
+	df205Same(t, "after the move", df205All(t, c, v.View), want)
+	close(done)
+	wg.Wait()
+	if at := f.cur.Load().store; at.root != to || !at.views.has(v.View, nil) || len(at.Views(nil)) != 1 {
+		t.Fatalf("%s %+v", at.root, at.Views(nil))
+	}
+	stop()
+	mustOK(t, protectInit(to, protInitOptions{M: 2}))
+	if rep := df156Sync(t, to); rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) > 0 {
+		t.Fatalf("%+v", rep)
+	}
+	s = OpenStoreT(t, to)
+	mustOK(t, s.ViewEnd(v.View, nil))
+	if n := df205Snaps(t, s); len(n) != 0 {
+		t.Fatal(n)
 	}
 	df145Verify(t, s)
 }

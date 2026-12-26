@@ -252955,6 +252955,8 @@ type views struct {
 	ending  map[string]*view // whose snapshots something else still reads
 	closed  bool
 	started bool       // deadlines are kept: the store is served, not merely open for a command
+	busy    int        // operations that write
+	idle    *sync.Cond // on mu, once closed
 	disk    sync.Mutex // files in views/
 }
 
@@ -253113,6 +253115,10 @@ func (s *Store) ViewOpen(q ViewRequest, o *owner) (*ViewResult, error) {
 		close(w.opening[q.View])
 		delete(w.opening, q.View)
 	}()
+	if !w.enter() {
+		return nil, errStoreClosed
+	}
+	defer w.leave()
 	defer s.beginOp()()
 
 	res := &ViewResult{}
@@ -253527,6 +253533,25 @@ func (s *Store) viewsLoad() {
 	}
 }
 
+// enter begins an operation that writes, unless the store is closing. leave ends it.
+func (w *views) enter() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return false
+	}
+	w.busy++
+	return true
+}
+
+func (w *views) leave() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.busy--; w.busy == 0 && w.idle != nil {
+		w.idle.Broadcast()
+	}
+}
+
 // start lets the time of views run out from now on: not in a command that only opens the store, whose work must not be disturbed.
 func (w *views) start() {
 	w.mu.Lock()
@@ -253541,11 +253566,14 @@ func (w *views) start() {
 	}
 }
 
-// stop closes every view for this process. Their files stay.
+// stop ends what would write for a view in this process, now and later. The files stay, and so do readers of a store that has moved.
 func (w *views) stop() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	w.closed = true
+	w.closed, w.idle = true, sync.NewCond(&w.mu)
+	for w.busy > 0 {
+		w.idle.Wait()
+	}
 	for _, l := range []map[string]*view{w.m, w.ending} {
 		for _, x := range l {
 			if x.timer != nil {
@@ -253604,6 +253632,11 @@ func (x *view) renew() {
 	x.writing = true
 	x.lease.Record.Expires = x.deadline.Add(x.ttl).UTC()
 	go func() {
+		w := &x.s.views
+		if !w.enter() {
+			return
+		}
+		defer w.leave()
 		err := x.s.viewKeep(x)
 		if err != nil {
 			log.Printf("zeros3: view %s: it may not outlive a restart: %v", x.lease.Record.View, err)
@@ -253649,7 +253682,8 @@ func (s *Store) ViewRenew(id string, o *owner) (*ViewRecord, error) {
 	w.mu.Lock()
 	r, late := x.record(), x.writing
 	w.mu.Unlock()
-	if late { // the time was moved just now
+	if late && w.enter() { // the time was moved just now
+		defer w.leave()
 		if err := s.viewWrite(x); err != nil {
 			return nil, err
 		}
@@ -253720,7 +253754,6 @@ func (s *Store) viewDrop(x *view) {
 	if x.timer != nil {
 		x.timer.Stop()
 	}
-	closed := w.closed
 	alone := slices.DeleteFunc(slices.Clone(x.lease.Made), w.names) // others may have been made for this one, too
 	w.mu.Unlock()
 	for _, r := range x.by {
@@ -253730,9 +253763,10 @@ func (s *Store) viewDrop(x *view) {
 		f()
 	}
 	x.pins = nil
-	if closed {
+	if !w.enter() {
 		return // the next open does the rest: the file is there
 	}
+	defer w.leave()
 	err := error(nil)
 	if len(alone) > 0 {
 		if x.lease.State != viewEnding {
@@ -254042,8 +254076,6 @@ func (srv *Server) handleViewBucket(w http.ResponseWriter, r *http.Request, buck
 		fail("AccessDenied", "a view is read-only")
 	case q.Has("uploads") || q.Has("uploadId"):
 		fail("NotImplemented", "a view has no multipart uploads")
-	case q.Has("versionId"):
-		fail("NotImplemented", "a view has one version of each object")
 	case key == "" && r.Method == http.MethodHead:
 		w.WriteHeader(http.StatusOK)
 	case key == "" && q.Has("location"):
