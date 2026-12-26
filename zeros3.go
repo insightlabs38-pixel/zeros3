@@ -25812,10 +25812,12 @@ func (s *Store) recoverSegments() error {
 		if err != nil {
 			return fmt.Errorf("segments: scanning %s: %w", de.Name(), err)
 		}
-		if !sc.sealed && (sc.badHdr || sc.valid < sc.size) && mendSegment(s.root, de.Name()) { // section 16j3, before anything is cut
-			if sc, err = scanSegmentFile(path); err != nil {
-				return fmt.Errorf("segments: scanning %s: %w", de.Name(), err)
+		if !sc.sealed && (sc.badHdr || sc.valid < sc.size) && mendSegment(s.root, de.Name()) {
+			// Section 16j3, before anything is cut. It may hold units that the journal needs (4e), which was read already.
+			for _, c := range cands {
+				c.seg.f.Close()
 			}
+			return errSegmentMended
 		}
 		fireTestHook(hookSegRecovered)
 		switch {
@@ -32645,7 +32647,7 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	}
 	if err == nil {
 		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
-		if err != nil && ownSegments && mendForOpen(root, err) { // section 16j3
+		for try := 0; err != nil && ownSegments && try < 3 && (errors.Is(err, errSegmentMended) || mendForOpen(root, err)); try++ { // section 16j3
 			s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
 		}
 	}
@@ -190055,7 +190057,10 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		}
 		return nil
 	}
-	if err := refreshFormatTwin(s.root); err != nil {
+	s.formatMu.Lock() // no feature is recorded between the read and the copy
+	err = refreshFormatTwin(s.root)
+	s.formatMu.Unlock()
+	if err != nil {
 		rep.Bad = append(rep.Bad, "metadata: "+err.Error())
 	}
 	if cfg.generations() {
@@ -190798,7 +190803,7 @@ type protRepairOptions struct {
 }
 
 // protectRepairGone puts back content outside packs that is gone, for a store whose live closure is not whole. If that does not make it
-// whole, the roots that were put back are taken away again: what they need is not here.
+// whole, the roots that were put back are taken away again: what they need is not here. So is the content, if only they needed it.
 func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) error {
 	whole := func() bool {
 		s, err := OpenStore(root)
@@ -190822,24 +190827,33 @@ func protectRepairGone(root string, o protRepairOptions, rep *protRepairReport) 
 	if whole() {
 		return nil
 	}
-	for _, rel := range slices.Backward(slices.Clone(rep.Mend.put)) {
-		top, _, _ := strings.Cut(rel, "/")
-		isRoot := top == "snapshots" || top == volumesDir || top == fileTreesDir
-		if !isRoot && !slices.Contains(more.put, rel) {
-			continue
+	drop := func(which func(rel string) bool) (n int, err error) {
+		for _, rel := range slices.Backward(slices.Clone(rep.Mend.put)) {
+			if !which(rel) {
+				continue
+			}
+			path := filepath.Join(root, rel)
+			if err := errors.Join(os.Remove(path), syncDir(filepath.Dir(path))); err != nil {
+				return n, err
+			}
+			rep.Mend.put = slices.DeleteFunc(rep.Mend.put, func(x string) bool { return x == rel })
+			n++
 		}
-		if err := os.Remove(filepath.Join(root, rel)); err != nil {
-			return err
-		}
-		if err := syncDir(filepath.Dir(filepath.Join(root, rel))); err != nil {
-			return err
-		}
-		rep.Mend.put = slices.DeleteFunc(rep.Mend.put, func(x string) bool { return x == rel })
-		if isRoot {
-			rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
-		}
+		return n, nil
 	}
-	return nil
+	n, err := drop(func(rel string) bool {
+		top, _, _ := strings.Cut(rel, "/")
+		if top != "snapshots" && top != volumesDir && top != fileTreesDir {
+			return false
+		}
+		rep.Mend.Unrepaired = append(rep.Mend.Unrepaired, rel+": what it names is not all there: not put back")
+		return true
+	})
+	if err != nil || n == 0 || !whole() { // something else is wrong, and what came back may be a part of the way
+		return err
+	}
+	_, err = drop(func(rel string) bool { return slices.Contains(more.put, rel) })
+	return err
 }
 
 // protectRepair is the whole operator-run repair: files outside packs, present packs and set files, then lost packs, then the deep verify.
@@ -193319,6 +193333,7 @@ var (
 var (
 	errProtMetaDamaged = errors.New("protect: a metadata file is damaged")
 	errMendUnknown     = errors.New("nothing in the file says whether it is whole")
+	errSegmentMended   = errors.New("segments: a damaged segment was mended: open again")
 	errMendNoSource    = errors.New("protect: there is no metadata generation to mend from")
 )
 
@@ -193988,7 +194003,13 @@ func (m *mender) file(e *protMetaEnt) error {
 		m.rep.list(&m.rep.Unrepaired, e.path+": also with the generation's bytes: "+why.Error())
 		return nil
 	}
-	return m.write(e, f, v)
+	if err := m.write(e, f, v); err != nil || !grows || m.opt.live != nil {
+		return err
+	}
+	if why = mendJudge(e.path, v, v.size, v.size); why != nil {
+		m.rep.list(&m.rep.Unrepaired, e.path+": after the generation's end at "+strconv.FormatInt(e.size, 10)+": "+why.Error())
+	}
+	return nil
 }
 
 // mendNameReused: names that a later file may have had again. Segments were numbered from 1 after each open that found none, until DF201.

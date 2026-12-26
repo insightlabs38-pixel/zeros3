@@ -395,6 +395,14 @@ func TestDF201OpenMends(t *testing.T) {
 	dir := df201Copy(t, root)
 	mustOK(t, os.Remove(filepath.Join(dir, raw)))
 	df156Same(t, "the log gone", state, df201State(t, dir))
+	// The log's last frames lost with nothing to tell (a host crash before their fsync), and damage in front of the units that have them.
+	dir = df201Copy(t, root)
+	log := df141Read(t, filepath.Join(dir, raw))
+	starts := df201Frames(t, log)
+	mustOK(t, os.Truncate(filepath.Join(dir, raw), starts[len(starts)-10]))
+	mustOK(t, os.Remove(filepath.Join(dir, "journal", journalWatermarkName)))
+	df141Overwrite(t, filepath.Join(dir, seg), send/3, []byte("damaged records"))
+	df156Same(t, "units behind the damage", state, df201State(t, dir))
 	// And without the units, only the watermark knows that commits are missing.
 	dir = df201Copy(t, root)
 	mustOK(t, os.Remove(filepath.Join(dir, raw)))
@@ -408,6 +416,13 @@ func TestDF201OpenMends(t *testing.T) {
 	rep, err := mendStore(dir, nil, mendOptions{apply: true})
 	if err != nil || len(rep.Unrepaired) != 1 || protExists(filepath.Join(dir, raw)) {
 		t.Fatalf("no log and no watermark: %v %+v", err, rep)
+	}
+	// A segment damaged on both sides of the generation's end: the older part comes back, the rest is named.
+	dir = df201Copy(t, root)
+	df141Overwrite(t, filepath.Join(dir, seg), send/3, []byte("damage"))
+	df141Overwrite(t, filepath.Join(dir, seg), send+300, []byte("damage"))
+	if rep, err = mendStore(dir, nil, mendOptions{apply: true}); err != nil || len(rep.Mended) != 1 || len(rep.Unrepaired) != 1 {
+		t.Fatalf("a segment damaged twice: %v %+v", err, rep)
 	}
 	// Later frames are not the generation's.
 	dir = df201Copy(t, root)
@@ -567,6 +582,18 @@ func TestDF201RootsThatAreGone(t *testing.T) {
 	}
 	df156Same(t, "put back", state, df201State(t, root))
 
+	// Content outside packs gone too, and a snapshot damaged for good besides: what can come back does, and stays.
+	segs, _ := filepath.Glob(filepath.Join(root, segDirName, "*"))
+	if len(segs) > 0 {
+		dir := df201Copy(t, root)
+		mustOK(t, os.Remove(filepath.Join(dir, segDirName, filepath.Base(segs[0]))))
+		mustOK(t, os.WriteFile(filepath.Join(dir, "snapshots", newUUIDv7()+".snap"), []byte("no snapshot"), 0o644))
+		rep, vr, err = protectRepairWith(context.Background(), dir, nil, protRepairOptions{})
+		if err != nil || vr.OK() || len(vr.Issues) != 1 || len(rep.Mend.Restored) != 1 {
+			t.Fatalf("content gone beside another damage: %v %+v %+v", err, rep.Mend, vr.Issues)
+		}
+	}
+
 	// Its content collected since, with an older generation still there: the snapshot would be a root without its closure.
 	keep := filepath.Join(t.TempDir(), "gen")
 	mustOK(t, os.CopyFS(keep, os.DirFS(filepath.Join(root, protLocalDir, protMetaDir))))
@@ -715,6 +742,36 @@ func TestDF201Refusals(t *testing.T) {
 	}
 	if !bytes.Equal(log, df141Read(t, filepath.Join(b, "journal", "visibility.log"))) {
 		t.Fatal("written from a damaged copy")
+	}
+
+	// A generation that has something else under the name: its bytes prove themselves as pieces, not as this file.
+	d := filepath.Join(t.TempDir(), "S")
+	df156Rich(t, d)
+	s := b4OpenMaint(t, d)
+	df140Snap(t, s, "b")
+	mustOK(t, s.Close())
+	mustOK(t, protectInit(d, protInitOptions{M: 2}))
+	df156Sync(t, d)
+	places, err := openMendPlaces(d, nil)
+	mustOK(t, err)
+	defer places.close()
+	src, err := openMendSource(places)
+	mustOK(t, err)
+	defer src.r.close()
+	var snaps []*protMetaEnt
+	for i := range src.ents {
+		if strings.HasPrefix(src.ents[i].path, "snapshots/") && src.ents[i].kind == protEntFile {
+			snaps = append(snaps, &src.ents[i])
+		}
+	}
+	wrong := *snaps[0]
+	wrong.path = snaps[1].path
+	df141Overwrite(t, filepath.Join(d, wrong.path), 9, []byte("damage"))
+	hurt := df141Read(t, filepath.Join(d, wrong.path))
+	m := &mender{root: d, src: src, opt: mendOptions{apply: true}, rep: &mendReport{}, buf: make([]byte, protMetaPiece)}
+	mustOK(t, m.file(&wrong))
+	if len(m.rep.Unrepaired) != 1 || !bytes.Equal(df141Read(t, filepath.Join(d, wrong.path)), hurt) {
+		t.Fatalf("another file's content was written: %+v", m.rep)
 	}
 
 	// Version 1 keeps packs only, as it did.
@@ -955,4 +1012,44 @@ func df201Seq(t *testing.T, root string) uint64 {
 		t.Fatal("no metadata status")
 	}
 	return st.Metadata.Seq
+}
+
+// FuzzDF201Judge: no bytes under any covered name make the judgement of a file fail other than by saying so, and keeping sound
+// records never calls a changed file kept.
+func FuzzDF201Judge(f *testing.F) {
+	names := []string{"snapshots/01a2b070-13ad-73e1-96f3-17b0dddbf6c8.snap", "volumes/01a2b070-13ad-73e1-96f3-17b0dddbf6c8/0000000000000001.zvr",
+		"volumes/01a2b070-13ad-73e1-96f3-17b0dddbf6c8/0000000000000001.zvl", "filetrees/01a2b070-13ad-73e1-96f3-17b0dddbf6c8/0000000000000001.zvr",
+		"representations/roots/x.root", "bodies/ab/" + strings.Repeat("ab", 32) + ".body", "bodies/groups/0000000000000001.zrg", "segments/0000000000000001.sg2",
+		"segments/0000000000000001.seg", "journal/history/run-1.zjr", "journal/history.zjm", "PROTECT.json", "TIER_POLICY.json", "manifests/x.json", "chunks/ab/cd/" + strings.Repeat("ab", 32)}
+	f.Add(uint8(6), append(agHeader(1), agFrame(agTombFrame, make([]byte, 40))...), uint16(30))
+	f.Add(uint8(7), append(slices.Clone(canonicalPackHeaderV2[:]), make([]byte, 60)...), uint16(40))
+	f.Add(uint8(2), make([]byte, 5000), uint16(9))
+	f.Add(uint8(9), make([]byte, 40), uint16(1))
+	f.Fuzz(func(t *testing.T, which uint8, b []byte, at uint16) {
+		rel := names[int(which)%len(names)]
+		for _, need := range []int64{0, int64(len(b)) / 2, int64(len(b))} {
+			mendJudge(rel, bytes.NewReader(b), int64(len(b)), need)
+		}
+		if !mendGrows(rel) || len(b) == 0 {
+			return
+		}
+		p := filepath.Join(t.TempDir(), "f")
+		mustOK(t, os.WriteFile(p, b, 0o600))
+		file, err := os.Open(p)
+		mustOK(t, err)
+		defer file.Close()
+		m := &mender{}
+		if _, err := m.keeps(rel, file, int64(len(b)), &mendView{f: file, size: int64(len(b))}); err != nil {
+			t.Fatalf("against itself: %v", err)
+		}
+		if mendJudge(rel, bytes.NewReader(b), int64(len(b)), int64(len(b))) != nil {
+			return
+		}
+		// A sound file with a zeroed range in place of other bytes is not kept.
+		lo := int64(at) % int64(len(b))
+		v := &mendView{f: file, size: int64(len(b)), patch: []mendPatch{{off: lo, n: int64(len(b)) - lo}}}
+		if ok, err := m.keeps(rel, file, int64(len(b)), v); err == nil && ok && !allZero(b[lo:]) && !strings.HasSuffix(rel, agSuffix) {
+			t.Fatalf("%s: %d sound bytes were zeroed from %d on and called kept", rel, len(b), lo)
+		}
+	})
 }

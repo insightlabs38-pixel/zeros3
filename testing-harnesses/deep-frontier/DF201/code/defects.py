@@ -17,7 +17,7 @@ D=[
 		why = errMendUnknown
 	}'''),
 ('a candidate is written without its proof','why = mendJudge(e.path, v, v.size, need); why != nil && !errors.Is(why, errMendUnknown)','why = mendJudge(e.path, v, v.size, need); why != nil && false'),
-('lost commits after the generation are not noticed','if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {\n			return unrepaired','if false {\n			err := errProtTable\n			return unrepaired'),
+('lost commits after the generation are not noticed','if w, err := readJournalWatermark(filepath.Join(m.root, "journal", journalWatermarkName)); err != nil || w.Store != storeTag(m.src.g.StoreID) {\n			return unrepaired','if err := errProtTable; false {\n			return unrepaired'),
 ('FORMAT.json before its copy','''	if protExists(filepath.Join(root, protLocalDir)) {
 		if err := writeFormatTwin(root, data); err != nil {
 			return err

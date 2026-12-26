@@ -330,3 +330,10 @@ concerns this program is said here:
   store that imported them, with the same LZMA or gzip encoder.
 * A change to the members, their order, a record kind or a catalog line needs a new
   version or an entry in `features`. Readers refuse both when unknown.
+
+## Recovery files
+
+`archive protect` (section 16j4) writes the set files of `zeros3 protect` for one kept file: magic `ZSPSET1`, version 1, with the
+SHA-256 of the file in the place of a pack id. One file with the flag `all` holds all parity columns and every slice digest; without it, each file holds
+one of k data or m parity columns. `recoveryReader` in `zeros3.go`, which is written out as `zs3recover.py`, describes the
+format in words and reads it.

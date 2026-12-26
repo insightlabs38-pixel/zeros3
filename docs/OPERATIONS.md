@@ -396,11 +396,30 @@ member explains the format, the second is a reader that needs only Python.
   content per second and core. `-compression gzip` takes a tenth of the CPU or less
   and gives files 1.7 to 3.2 times as large where versions resemble each other.
 - **Damage:** a damaged block costs what lies in it, up to 4 MiB of content; reads
-  of it fail and all others still work. There is no redundancy inside. Keep two
+  of it fail and all others still work. There is no redundancy inside. Keep a recovery file (below) or two
   copies: `archive repair -out NEW FILE COPY` writes the archive again, byte for
   byte, as long as no part is damaged in both. An import publishes nothing from an archive it cannot read in full.
 - **Memory and space:** writing takes 200 to 650 MB of memory with four cores and
   no space but the output; an import checks for free space first.
+
+### Recovery files and pieces
+
+```bash
+./zeros3 archive protect 2027-01.tar                                  # writes 2027-01.tar.zps, a seventh of its size
+./zeros3 archive verify 2027-01.tar 2027-01.tar.zps
+./zeros3 archive repair -out good.tar 2027-01.tar 2027-01.tar.zps     # byte for byte, or nothing
+./zeros3 archive protect -k 4 -m 2 -to /disk1 -to /disk2 -to /disk3 -to /disk4 -to /disk5 -to /disk6 2027-01.tar
+./zeros3 archive repair -out good.tar /disk[1-6]/2027-01.tar.*.zps    # any four of the six
+```
+
+- A **recovery file** undoes damage to a file that is still there: one run of up to an eighth of it, a cut end, or scattered sectors as long as no
+  more than two of the 16 slices of a row are hit. In a file of 3 MB that was 10 bad sectors in every one of 20 trials, and 40 in
+  2 of 20; with `-m 4` (a quarter of the size) 19 of 20. The file itself is not changed. Keep the recovery file elsewhere if you can.
+- **Pieces** (`-to`, once per directory) replace the file: any K of the K+M are enough, and none is a whole copy. That the directories
+  fail one by one is your statement.
+- It works for any file, bundles included. An archive is verified first and not protected if it is damaged.
+- `repair` takes damaged copies, recovery files and pieces together, in any order.
+- `zs3recover.py`, written beside the first file, does the same with Python's standard library and says what the format is.
 
 ### One owner's bucket or prefix, with its versions
 
