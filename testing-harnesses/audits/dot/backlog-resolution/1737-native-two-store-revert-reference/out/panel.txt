@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeTwoStoreRevertReference1737
+=== RUN   TestBacklogNativeTwoStoreRevertReference1737/recover
+    ref_1737_test.go:145: revert1737 mode=recover actual split after first participant, exact idempotent first retry, second conditional outcome and both native deep
+=== RUN   TestBacklogNativeTwoStoreRevertReference1737/drift
+    ref_1737_test.go:145: revert1737 mode=drift actual split after first participant, exact idempotent first retry, second conditional outcome and both native deep
+--- PASS: TestBacklogNativeTwoStoreRevertReference1737 (0.03s)
+    --- PASS: TestBacklogNativeTwoStoreRevertReference1737/recover (0.01s)
+    --- PASS: TestBacklogNativeTwoStoreRevertReference1737/drift (0.01s)
+PASS

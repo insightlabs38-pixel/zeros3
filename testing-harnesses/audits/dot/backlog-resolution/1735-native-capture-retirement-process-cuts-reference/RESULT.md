@@ -1,0 +1,3 @@
+# Abrupt capture retirement process boundaries
+
+Exact DF207 immutable-reference build actual local child process exited with code73 without Store.Close at each of three boundaries. Intent explicitly file- and parent-dir-synced before old record retire. Intent-only cut retained full old capture, cleanup before removal did nothing; record cut required two member cleanups; member cut required one. All cleanup retries idempotent, exact newest members and native deep after reopen. This strengthens the serial record-first retirement design and corrects prior orderly-reopen directory sync omission. It is not a physical power-cut claim (tmpfs) or production concurrent retirement patch.

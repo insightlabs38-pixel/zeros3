@@ -1,0 +1,7 @@
+=== RUN   TestBacklogNativeCatalogOrderedDelta1734
+    ref_1734_test.go:178: catalog1734 count=512 mode=full changed=512 elapsed_ns=517041 alloc=487816 raw_file_delta=35415 descriptor=121031 root=1d72e99621235e3c0b72c41c6105bae74d288366299d38847c6843c24a323654
+    ref_1734_test.go:178: catalog1734 count=512 mode=delta changed=24 elapsed_ns=734069 alloc=242176 raw_file_delta=35415 descriptor=121031 root=fd42e5cdafc90e1094acd61086e304799cb0abbe190558a7a3454c46e5ca1f58
+    ref_1734_test.go:178: catalog1734 count=8192 mode=full changed=8192 elapsed_ns=9286918 alloc=6887432 raw_file_delta=50996 descriptor=1933511 root=89b75beda8e8370ac5c93f658cd9cf178627af9eb069387a4075013df4ce5d33
+    ref_1734_test.go:178: catalog1734 count=8192 mode=delta changed=24 elapsed_ns=4422320 alloc=1329608 raw_file_delta=50996 descriptor=1933511 root=0ba8c4457a73f5606106f4f4b06f137111a94055df42e1a0fee2b5d2f57182b0
+--- PASS: TestBacklogNativeCatalogOrderedDelta1734 (1.32s)
+PASS

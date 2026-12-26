@@ -1,0 +1,231 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100653,6 +100653,198 @@
+ 	return d, fi, err
+ }
+ 
++// Catalog portable identity is the SHA-256 of the same canonical ZSS1
++// descriptor frame readSnapshotFrame would return. Avoid building a complete
++// descriptor slice solely to hash it. The in-memory frame budget is a
++// representation choice, not an additional limit on accepted snapshots.
++const snapshotDigestFrameBudget = 16 << 20
++
++var errSnapshotDigestBuffer = errors.New("snapshot digest: use streamed frame")
++
++func appendCatalogDigestRow(b []byte, key string, r *snapRow) []byte {
++	b = append(b, "{\"key\":"...)
++	b = appendSnapJSONString(b, key)
++	b = append(b, ",\"manifest_uuid\":\""...)
++	b = nsAppendUUID(b, r.man[:])
++	b = append(b, '"')
++	b = append(b, ",\"manifest_sha256\":\""...)
++	at := len(b)
++	b = append(b, make([]byte, 64)...)
++	hex.Encode(b[at:], r.sha[:])
++	b = append(b, '"')
++	b = append(b, ",\"size\":"...)
++	b = strconv.AppendInt(b, r.size, 10)
++	b = append(b, ",\"etag\":"...)
++	b = appendSnapJSONString(b, r.etag)
++	b = append(b, ",\"content_type\":"...)
++	b = appendSnapJSONString(b, r.ctype)
++	return append(b, '}')
++}
++func catalogDigestRowLen(key string, r *snapRow, scratch []byte) int {
++	q := func(s string) int {
++		if snapJSONPlain([]byte(s)) {
++			return len(s) + 2
++		}
++		return len(appendSnapJSONString(scratch[:0], s))
++	}
++	var num [24]byte
++	const fixed = len("{\"key\":") + len(",\"manifest_uuid\":") + len(",\"manifest_sha256\":") + len(",\"size\":") + len(",\"etag\":") + len(",\"content_type\":") + 1
++	return fixed + q(key) + 38 + 66 + len(strconv.AppendInt(num[:0], r.size, 10)) + q(r.etag) + q(r.ctype)
++}
++func catalogDigestHead(c *snapCatalog) ([]byte, error) {
++	d := c.head()
++	d.Entries = []snapshotEntryV1{}
++	b, e := appendSnapshotJSON(nil, d)
++	if e != nil {
++		return nil, e
++	}
++	if !bytes.HasSuffix(b, []byte("[]}")) {
++		return nil, fmt.Errorf("snapshot digest: canonical head")
++	}
++	return b[:len(b)-2], nil // includes opening array, excludes closing array/object
++}
++func catalogDigestHeader(b []byte, n int64) {
++	copy(b[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(b[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(b[6:10], uint32(n))
++}
++func (s *Store) catalogDigestBuffer(c *snapCatalog, head []byte, budget int) ([32]byte, error) {
++	hint := int(c.objects*320 + 1024)
++	if hint > budget || snapshotHeaderSize+len(head)+6 > budget {
++		return [32]byte{}, errSnapshotDigestBuffer
++	}
++	frame := make([]byte, snapshotHeaderSize, max(hint, snapshotHeaderSize+len(head)+6))
++	frame = append(frame, head...)
++	scratch := make([]byte, 0, 512)
++	first := true
++	e := s.snapRows(c, func(k string, r *snapRow) error {
++		scratch = scratch[:0]
++		if !first {
++			scratch = append(scratch, ',')
++		}
++		first = false
++		scratch = appendCatalogDigestRow(scratch, k, r)
++		need := len(frame) + len(scratch) + 6
++		if need > budget {
++			return errSnapshotDigestBuffer
++		}
++		if need > cap(frame) {
++			grow := make([]byte, len(frame), min(budget, max(need, cap(frame)*2)))
++			copy(grow, frame)
++			frame = grow
++		}
++		frame = append(frame, scratch...)
++		return nil
++	})
++	if e != nil {
++		return [32]byte{}, e
++	}
++	frame = append(frame, ']', '}')
++	n := len(frame) - snapshotHeaderSize
++	if n > maxSnapshotPayload {
++		return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
++	}
++	catalogDigestHeader(frame, int64(n))
++	frame = binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable))
++	return sha256.Sum256(frame), nil
++}
++func (s *Store) catalogDigestStream(c *snapCatalog, head []byte) ([32]byte, error) {
++	n := int64(len(head) + 2)
++	scratch := make([]byte, 0, 512)
++	first := true
++	e := s.snapRows(c, func(k string, r *snapRow) error {
++		if !first {
++			n++
++		}
++		first = false
++		n += int64(catalogDigestRowLen(k, r, scratch))
++		if n > maxSnapshotPayload {
++			return fmt.Errorf("snapshot descriptor payload exceeds max %d", maxSnapshotPayload)
++		}
++		return nil
++	})
++	if e != nil {
++		return [32]byte{}, e
++	}
++	var header [snapshotHeaderSize]byte
++	catalogDigestHeader(header[:], n)
++	sha := sha256.New()
++	crc := crc32.New(castagnoliTable)
++	w := bufio.NewWriterSize(io.MultiWriter(sha, crc), 64<<10)
++	if _, e = w.Write(header[:]); e != nil {
++		return [32]byte{}, e
++	}
++	if _, e = w.Write(head); e != nil {
++		return [32]byte{}, e
++	}
++	total := int64(len(head) + 2)
++	first = true
++	e = s.snapRows(c, func(k string, r *snapRow) error {
++		scratch = scratch[:0]
++		if !first {
++			scratch = append(scratch, ',')
++		}
++		first = false
++		scratch = appendCatalogDigestRow(scratch, k, r)
++		total += int64(len(scratch))
++		if total > n {
++			return fmt.Errorf("snapshot digest: payload changed")
++		}
++		_, e := w.Write(scratch)
++		return e
++	})
++	if e != nil {
++		return [32]byte{}, e
++	}
++	if total != n {
++		return [32]byte{}, fmt.Errorf("snapshot digest: payload changed")
++	}
++	if _, e = w.WriteString("]}"); e != nil {
++		return [32]byte{}, e
++	}
++	if e = w.Flush(); e != nil {
++		return [32]byte{}, e
++	}
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc.Sum32())
++	sha.Write(tail[:])
++	return [32]byte(sha.Sum(nil)), nil
++}
++func (s *Store) catalogPortableDigest(c *snapCatalog, budget int) ([32]byte, error) {
++	head, e := catalogDigestHead(c)
++	if e != nil {
++		return [32]byte{}, e
++	}
++	digest, e := s.catalogDigestBuffer(c, head, budget)
++	if errors.Is(e, errSnapshotDigestBuffer) {
++		return s.catalogDigestStream(c, head)
++	}
++	return digest, e
++}
++
++// snapshotPortableDigest preserves exact raw legacy frames, including older
++// noncanonical-but-valid encodings. Catalogs have a canonical portable form.
++func (s *Store) snapshotPortableDigest(id string) ([32]byte, error) {
++	if s.bundles == nil && s.hasFeature(snapCatFeature) && validSnapshotID(id) {
++		done := s.beginRead()
++		s.snapshotMu.RLock()
++		c, e := s.snapCatalogAt(id)
++		if e == nil && c != nil {
++			sum, e := s.catalogPortableDigest(c, snapshotDigestFrameBudget)
++			s.snapshotMu.RUnlock()
++			done()
++			return sum, e
++		}
++		s.snapshotMu.RUnlock()
++		done()
++	}
++	_, frame, e := s.readSnapshotFrame(id)
++	if e != nil {
++		return [32]byte{}, e
++	}
++	return sha256.Sum256(frame), nil
++}
++
+ // readSnapshotFrame is readSnapshot that also returns the descriptor's exact
+ // stored frame bytes (what a portable bundle carries verbatim).
+ func (s *Store) readSnapshotFrame(id string) (snapshotDescriptorV1, []byte, error) {
+@@ -229239,11 +229431,11 @@
+ func (s *Store) captureHas(m *CaptureMember) error {
+ 	var have [32]byte
+ 	if m.Kind == "snapshot" {
+-		_, frame, err := s.readSnapshotFrame(m.ID)
++		var err error
++		have, err = s.snapshotPortableDigest(m.ID)
+ 		if err != nil {
+ 			return err
+ 		}
+-		have = sha256.Sum256(frame)
+ 	} else {
+ 		r, err := s.typedRoot(m.rootKind(), m.ID, m.Generation)
+ 		if err != nil {
+@@ -232827,13 +233019,13 @@
+ 	}
+ 	var have [32]byte
+ 	if p.Kind == "snapshot" {
+-		_, frame, err := s.readSnapshotFrame(p.ID)
++		var err error
++		have, err = s.snapshotPortableDigest(p.ID)
+ 		if errors.Is(err, errNoSuchSnapshot) {
+ 			return "absent", nil
+ 		} else if err != nil {
+ 			return "damaged", nil
+ 		}
+-		have = sha256.Sum256(frame)
+ 	} else {
+ 		k := p.member().rootKind()
+ 		r, err := s.typedRoot(k, p.ID, p.Generation)

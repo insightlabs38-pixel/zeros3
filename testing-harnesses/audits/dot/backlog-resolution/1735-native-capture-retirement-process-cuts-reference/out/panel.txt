@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCaptureRetirementProcessCuts1735
+=== RUN   TestBacklogNativeCaptureRetirementProcessCuts1735/intent
+    ref_1735_test.go:233: cut1735 mode=intent child exited73 before Close, cleanup exact=2, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRetirementProcessCuts1735/record
+    ref_1735_test.go:233: cut1735 mode=record child exited73 before Close, cleanup exact=2, newest exact/deep
+=== RUN   TestBacklogNativeCaptureRetirementProcessCuts1735/member
+    ref_1735_test.go:233: cut1735 mode=member child exited73 before Close, cleanup exact=1, newest exact/deep
+--- PASS: TestBacklogNativeCaptureRetirementProcessCuts1735 (0.04s)
+    --- PASS: TestBacklogNativeCaptureRetirementProcessCuts1735/intent (0.01s)
+    --- PASS: TestBacklogNativeCaptureRetirementProcessCuts1735/record (0.01s)
+    --- PASS: TestBacklogNativeCaptureRetirementProcessCuts1735/member (0.01s)
+PASS
