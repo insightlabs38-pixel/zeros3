@@ -102926,6 +102926,18 @@ func (t *exportStage) publish() error {
 	if len(t.files) >= exportSyncTogether {
 		syncFS(t.dir)
 	}
+	count := map[string]int{}
+	for _, f := range t.files {
+		if rel, err := filepath.Rel(t.dir, f); err == nil {
+			count[filepath.Dir(rel)]++
+		}
+	}
+	for _, d := range t.dirs {
+		count[filepath.Dir(filepath.FromSlash(d))]++
+	}
+	if err := hostKeepsNames(t.dir, count); err != nil {
+		return err
+	}
 	slices.SortFunc(t.dirs, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
 	names := t.files
 	for _, d := range t.dirs {
@@ -207693,7 +207705,8 @@ type ftLayout struct {
 	first              map[uint64]string
 	res                FileTreeExportResult
 	r                  *FileTreeReader
-	reuse              bool // files may come from the host with attributes of their own
+	reuse              bool           // files may come from the host with attributes of their own
+	names              map[string]int // entries by directory, for hostKeepsNames
 	left               atomic.Int64
 }
 
@@ -207701,7 +207714,7 @@ type ftLayout struct {
 // directories are then those on the way to them. With resume, stage may hold what an interrupted run laid out of the same
 // directory: files stay for the caller to judge, further names of a file and links are made anew.
 func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel func(path string) bool) (*ftLayout, error) {
-	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}, r: r}
+	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}, r: r, names: map[string]int{}}
 	var way []FileTreeInfo // the directories above, not yet made
 	mkdir := func(i FileTreeInfo) error {
 		l.dirs = append(l.dirs, i)
@@ -207709,6 +207722,7 @@ func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel fun
 		if i.Path == "" {
 			return nil
 		}
+		l.names[filepath.Dir(i.Path)]++
 		err := os.Mkdir(filepath.Join(stage, i.Path), 0o700)
 		if fi, lerr := os.Lstat(filepath.Join(stage, i.Path)); resume && lerr == nil && fi.IsDir() {
 			return nil
@@ -207739,6 +207753,9 @@ func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel fun
 					}
 				}
 			}
+		}
+		if i.Type&fs.ModeDevice == 0 || owners {
+			l.names[filepath.Dir(i.Path)]++
 		}
 		if i.Type == fs.ModeSymlink {
 			if l.res.Links++; resume {
@@ -207884,6 +207901,9 @@ func (l *ftLayout) finish(skip []bool) error {
 		if err := os.Link(filepath.Join(l.stage, l.first[i.Ino]), filepath.Join(l.stage, i.Path)); err != nil {
 			return err
 		}
+	}
+	if err := hostKeepsNames(l.stage, l.names); err != nil {
+		return err
 	}
 	for _, i := range slices.Backward(l.dirs) { // a directory's attributes after its entries
 		if err := errors.Join(syncDir(filepath.Join(l.stage, i.Path)), l.attrs(l.stage, &i)); err != nil {
@@ -246999,7 +247019,8 @@ func (c *treeCut) read(r io.Reader, n int64) (got int64, err error) {
 var errTreeHostChanged = errors.New("tree: files changed or went away while they were read")
 
 func treeHostErr(err error) error {
-	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ELOOP) || errors.Is(err, syscall.ENOTDIR) {
+	// To open a link that was a file fails with ELOOP; FreeBSD says EMLINK.
+	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ELOOP) || errors.Is(err, syscall.EMLINK) || errors.Is(err, syscall.ENOTDIR) {
 		return fmt.Errorf("%w: %w", errTreeHostChanged, err)
 	}
 	return err
@@ -270330,6 +270351,7 @@ func postSource(cfg syncClientConfig, req *sourceRequest) (out sourceResponse, e
 //	extended attributes of trees  yes         no: counted as left  no: counted as left
 //	exchange of two directories   renameat2   two renames          two renames
 //	mount                         FUSE        refused              refused
+//	names that differ in case     two         two                  as the volume says: hostKeepsNames
 //
 // Numbers of two whences and of devices differ as well. Trees hold device numbers as Linux encodes them.
 // =============================================================================
@@ -270487,6 +270509,26 @@ func hostTimes(st *syscall.Stat_t) (mtime, ctime syscall.Timespec) {
 	return h.Mtim, h.Ctim
 }
 
+// hostKeepsNames checks that dir holds as many names as were made in it and in each directory below, by count. Where two
+// names that differ only in case or in Unicode form are one (macOS as delivered, and mounts of other systems anywhere), the
+// second of two files is refused when it is made, but one that a resumed run makes anew would take the first one's place.
+func hostKeepsNames(dir string, count map[string]int) error {
+	for d, n := range count {
+		f, err := os.Open(filepath.Join(dir, d))
+		if err != nil {
+			return err
+		}
+		names, err := f.Readdirnames(-1)
+		if f.Close(); err != nil {
+			return err
+		}
+		if len(names) < n {
+			return fmt.Errorf("%d names in %q are only %d on this file system, which does not tell case or Unicode forms apart", n, d, len(names))
+		}
+	}
+	return nil
+}
+
 // hostMknod is syscall.Mknod, whose last argument has a type of its own on FreeBSD.
 func hostMknod[D int | uint64](mknod func(string, uint32, D) error, path string, mode uint32, dev uint64) error {
 	return mknod(path, mode, D(dev))
@@ -270517,7 +270559,7 @@ func hostDevice(goos string, dev uint64) uint64 {
 	return dev
 }
 
-// hostBootID is a UUID, as text, that the kernel made when it started, or nothing.
+// hostBootID is the ID, 32 hexadecimal digits with or without hyphens, that the kernel made when it started, or nothing.
 func hostBootID() []byte {
 	var nr uintptr
 	var name string
@@ -270537,5 +270579,9 @@ func hostBootID() []byte {
 	if _, err := hostCall(nr, name, len(name), out, size); err != nil {
 		return nil
 	}
-	return bytes.TrimRight(out[:min(binary.NativeEndian.Uint64(size), 64)], "\x00\n")
+	out = out[:min(binary.NativeEndian.Uint64(size), 64)]
+	if runtime.GOOS == "freebsd" { // 16 bytes, not text
+		return fmt.Appendf(nil, "%x", out)
+	}
+	return bytes.TrimRight(out, "\x00\n")
 }
