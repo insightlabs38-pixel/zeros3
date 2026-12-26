@@ -562,6 +562,19 @@ func TestDF211Refused(t *testing.T) {
 	if r.Capture == nil || now["docs|n"] != ours["docs|n"] || !strings.HasSuffix(now["conf|f00"], "theirs") || now["conf|f01"] != ours["conf|f01"] || r.Capture.Members[1].Bytes == 0 {
 		t.Fatalf("%+v", r)
 	}
+	// A volume that both sides wrote is a conflict, wherever they wrote, and is taken whole.
+	a.edit(home, w.Series, "disk", "0", []byte("theirs"))
+	a.edit(home, a.series, "disk", "5000000", []byte("ours"))
+	ours = df211State(t, home, a.series, 0)
+	r = must2(df211Apply(home, a.series, w.Series))
+	if r.Refused == "" || r.Conflicts != 1 || r.Members[2].Status != "conflict" {
+		t.Fatalf("%+v", r)
+	}
+	df211Same(t, "a volume of both", df211State(t, home, a.series, 0), ours)
+	r = must2(df211Apply(home, a.series, w.Series, "disk", "theirs"))
+	if now := df211State(t, home, a.series, 0); r.Capture == nil || now["disk"] != df211State(t, home, w.Series, 0)["disk"] || now["conf|f01"] != ours["conf|f01"] {
+		t.Fatalf("%+v", r)
+	}
 	// Two series that never met, and expectations.
 	b := df179Take(t, home, "", *conf)
 	_, err = df211Apply(home, b.Series, w.Series)

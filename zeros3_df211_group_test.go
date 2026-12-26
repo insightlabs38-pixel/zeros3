@@ -74,6 +74,12 @@ func TestDF211GroupMerge(t *testing.T) {
 	if d := checkout(m.ID, m.Generation); d.Written != 0 || string(must2(os.ReadFile(disk))) != want["disk"] {
 		t.Fatalf("%+v", d)
 	}
+	// For who has only the bytes of the first state: a patch between the application's volume and the workspace's, read by another decoder.
+	first := must2(home.CaptureAt(a.series, 1, false)).Members[2]
+	patch, _ := df210Get(t, home.viewClient(), &ComposeSource{Volume: first.ID, Generation: first.Generation}, ComposeSource{Volume: w.Members[2].ID})
+	if b := must2(df210RFC([]byte(df211State(t, home, a.series, 1)["disk"]), patch)); string(b) != want["disk"] || len(patch) > 64<<10 {
+		t.Fatalf("a patch of %d bytes gives %d", len(patch), len(b))
+	}
 	a.edit(home, w.Series, "conf", "f03", []byte("w"))
 	a.edit(home, a.series, "conf", "f03", []byte("a"))
 	r = must2(df211Apply(home, a.series, w.Series))
