@@ -1,0 +1,108 @@
+=== RUN   TestBacklogNativeManifestPageAlias1853
+=== RUN   TestBacklogNativeManifestPageAlias1853/ext4.raw
+    ref_1853_test.go:81: native pages=1925 manifest_chunks=702 exact_alias=1416 single_chunk_alias=1065 nonzero_alias=0
+    ref_1853_test.go:115: shape=0 stock=true trial=0 requests=1925 native_logical_reads=126123520 wall_ns=122846843
+    ref_1853_test.go:115: shape=0 stock=false trial=0 requests=1925 native_logical_reads=33324544 wall_ns=50520274
+    ref_1853_test.go:115: shape=0 stock=false trial=1 requests=1925 native_logical_reads=33324544 wall_ns=56378632
+    ref_1853_test.go:115: shape=0 stock=true trial=1 requests=1925 native_logical_reads=126123520 wall_ns=120717591
+    ref_1853_test.go:115: shape=0 stock=true trial=2 requests=1925 native_logical_reads=126123520 wall_ns=122202169
+    ref_1853_test.go:115: shape=0 stock=false trial=2 requests=1925 native_logical_reads=33324544 wall_ns=47589252
+    ref_1853_test.go:115: shape=1 stock=true trial=0 requests=1925 native_logical_reads=126123520 wall_ns=532240174
+    ref_1853_test.go:115: shape=1 stock=false trial=0 requests=1925 native_logical_reads=43941376 wall_ns=807133943
+    ref_1853_test.go:115: shape=1 stock=false trial=1 requests=1925 native_logical_reads=43941376 wall_ns=175645616
+    ref_1853_test.go:115: shape=1 stock=true trial=1 requests=1925 native_logical_reads=126123520 wall_ns=537136160
+    ref_1853_test.go:115: shape=1 stock=true trial=2 requests=1925 native_logical_reads=126123520 wall_ns=570324496
+    ref_1853_test.go:115: shape=1 stock=false trial=2 requests=1925 native_logical_reads=43941376 wall_ns=202900336
+    ref_1853_test.go:115: shape=2 stock=true trial=0 requests=7700 native_logical_reads=496106496 wall_ns=2597456223
+    ref_1853_test.go:115: shape=2 stock=false trial=0 requests=7700 native_logical_reads=164166656 wall_ns=1057639216
+    ref_1853_test.go:115: shape=2 stock=false trial=1 requests=7700 native_logical_reads=164166656 wall_ns=647329467
+    ref_1853_test.go:115: shape=2 stock=true trial=1 requests=7700 native_logical_reads=496106496 wall_ns=2374211836
+    ref_1853_test.go:115: shape=2 stock=true trial=2 requests=7700 native_logical_reads=496106496 wall_ns=2672847266
+    ref_1853_test.go:115: shape=2 stock=false trial=2 requests=7700 native_logical_reads=164166656 wall_ns=960327360
+=== RUN   TestBacklogNativeManifestPageAlias1853/sqlite-sparse.raw
+    ref_1853_test.go:81: native pages=153 manifest_chunks=53 exact_alias=85 single_chunk_alias=66 nonzero_alias=0
+    ref_1853_test.go:115: shape=0 stock=true trial=0 requests=153 native_logical_reads=10027008 wall_ns=12698499
+    ref_1853_test.go:115: shape=0 stock=false trial=0 requests=153 native_logical_reads=4456448 wall_ns=9348259
+    ref_1853_test.go:115: shape=0 stock=false trial=1 requests=153 native_logical_reads=4456448 wall_ns=8966103
+    ref_1853_test.go:115: shape=0 stock=true trial=1 requests=153 native_logical_reads=10027008 wall_ns=11572238
+    ref_1853_test.go:115: shape=0 stock=true trial=2 requests=153 native_logical_reads=10027008 wall_ns=11079444
+    ref_1853_test.go:115: shape=0 stock=false trial=2 requests=153 native_logical_reads=4456448 wall_ns=7314437
+    ref_1853_test.go:115: shape=1 stock=true trial=0 requests=153 native_logical_reads=10027008 wall_ns=39818835
+    ref_1853_test.go:115: shape=1 stock=false trial=0 requests=153 native_logical_reads=4718592 wall_ns=19885455
+    ref_1853_test.go:115: shape=1 stock=false trial=1 requests=153 native_logical_reads=4718592 wall_ns=18338643
+    ref_1853_test.go:115: shape=1 stock=true trial=1 requests=153 native_logical_reads=10027008 wall_ns=42393344
+    ref_1853_test.go:115: shape=1 stock=true trial=2 requests=153 native_logical_reads=10027008 wall_ns=48922856
+    ref_1853_test.go:115: shape=1 stock=false trial=2 requests=153 native_logical_reads=4718592 wall_ns=17696975
+    ref_1853_test.go:115: shape=2 stock=true trial=0 requests=612 native_logical_reads=32374784 wall_ns=148029181
+    ref_1853_test.go:115: shape=2 stock=false trial=0 requests=612 native_logical_reads=11403264 wall_ns=65627285
+    ref_1853_test.go:115: shape=2 stock=false trial=1 requests=612 native_logical_reads=11403264 wall_ns=64863588
+    ref_1853_test.go:115: shape=2 stock=true trial=1 requests=612 native_logical_reads=32374784 wall_ns=143167508
+    ref_1853_test.go:115: shape=2 stock=true trial=2 requests=612 native_logical_reads=32374784 wall_ns=150137010
+    ref_1853_test.go:115: shape=2 stock=false trial=2 requests=612 native_logical_reads=11403264 wall_ns=61022476
+=== RUN   TestBacklogNativeManifestPageAlias1853/sqlite-dense.raw
+    ref_1853_test.go:81: native pages=153 manifest_chunks=82 exact_alias=0 single_chunk_alias=0 nonzero_alias=0
+    ref_1853_test.go:115: shape=0 stock=true trial=0 requests=153 native_logical_reads=10027008 wall_ns=15845989
+    ref_1853_test.go:115: shape=0 stock=false trial=0 requests=153 native_logical_reads=10027008 wall_ns=14494221
+    ref_1853_test.go:115: shape=0 stock=false trial=1 requests=153 native_logical_reads=10027008 wall_ns=15019185
+    ref_1853_test.go:115: shape=0 stock=true trial=1 requests=153 native_logical_reads=10027008 wall_ns=18460858
+    ref_1853_test.go:115: shape=0 stock=true trial=2 requests=153 native_logical_reads=10027008 wall_ns=11684669
+    ref_1853_test.go:115: shape=0 stock=false trial=2 requests=153 native_logical_reads=10027008 wall_ns=11045552
+    ref_1853_test.go:115: shape=1 stock=true trial=0 requests=153 native_logical_reads=10027008 wall_ns=368186457
+    ref_1853_test.go:115: shape=1 stock=false trial=0 requests=153 native_logical_reads=10027008 wall_ns=57939855
+    ref_1853_test.go:115: shape=1 stock=false trial=1 requests=153 native_logical_reads=10027008 wall_ns=55942498
+    ref_1853_test.go:115: shape=1 stock=true trial=1 requests=153 native_logical_reads=10027008 wall_ns=53589179
+    ref_1853_test.go:115: shape=1 stock=true trial=2 requests=153 native_logical_reads=10027008 wall_ns=45704620
+    ref_1853_test.go:115: shape=1 stock=false trial=2 requests=153 native_logical_reads=10027008 wall_ns=51832185
+    ref_1853_test.go:115: shape=2 stock=true trial=0 requests=612 native_logical_reads=32374784 wall_ns=148120174
+    ref_1853_test.go:115: shape=2 stock=false trial=0 requests=612 native_logical_reads=32374784 wall_ns=157389529
+    ref_1853_test.go:115: shape=2 stock=false trial=1 requests=612 native_logical_reads=32374784 wall_ns=133457387
+    ref_1853_test.go:115: shape=2 stock=true trial=1 requests=612 native_logical_reads=32374784 wall_ns=164583790
+    ref_1853_test.go:115: shape=2 stock=true trial=2 requests=612 native_logical_reads=32374784 wall_ns=223845631
+    ref_1853_test.go:115: shape=2 stock=false trial=2 requests=612 native_logical_reads=32374784 wall_ns=209289351
+=== RUN   TestBacklogNativeManifestPageAlias1853/zeros3.go
+    ref_1853_test.go:81: native pages=146 manifest_chunks=102 exact_alias=0 single_chunk_alias=0 nonzero_alias=0
+    ref_1853_test.go:115: shape=0 stock=true trial=0 requests=146 native_logical_reads=9541827 wall_ns=29797846
+    ref_1853_test.go:115: shape=0 stock=false trial=0 requests=146 native_logical_reads=9541827 wall_ns=25187732
+    ref_1853_test.go:115: shape=0 stock=false trial=1 requests=146 native_logical_reads=9541827 wall_ns=18243380
+    ref_1853_test.go:115: shape=0 stock=true trial=1 requests=146 native_logical_reads=9541827 wall_ns=15638028
+    ref_1853_test.go:115: shape=0 stock=true trial=2 requests=146 native_logical_reads=9541827 wall_ns=22325349
+    ref_1853_test.go:115: shape=0 stock=false trial=2 requests=146 native_logical_reads=9541827 wall_ns=15905492
+    ref_1853_test.go:115: shape=1 stock=true trial=0 requests=146 native_logical_reads=9541827 wall_ns=45910390
+    ref_1853_test.go:115: shape=1 stock=false trial=0 requests=146 native_logical_reads=9541827 wall_ns=55008323
+    ref_1853_test.go:115: shape=1 stock=false trial=1 requests=146 native_logical_reads=9541827 wall_ns=62130759
+    ref_1853_test.go:115: shape=1 stock=true trial=1 requests=146 native_logical_reads=9541827 wall_ns=54932453
+    ref_1853_test.go:115: shape=1 stock=true trial=2 requests=146 native_logical_reads=9541827 wall_ns=39306802
+    ref_1853_test.go:115: shape=1 stock=false trial=2 requests=146 native_logical_reads=9541827 wall_ns=58091504
+    ref_1853_test.go:115: shape=2 stock=true trial=0 requests=584 native_logical_reads=30552454 wall_ns=1300996911
+    ref_1853_test.go:115: shape=2 stock=false trial=0 requests=584 native_logical_reads=30552454 wall_ns=184460570
+    ref_1853_test.go:115: shape=2 stock=false trial=1 requests=584 native_logical_reads=30552454 wall_ns=266588002
+    ref_1853_test.go:115: shape=2 stock=true trial=1 requests=584 native_logical_reads=30552454 wall_ns=154202154
+    ref_1853_test.go:115: shape=2 stock=true trial=2 requests=584 native_logical_reads=30552454 wall_ns=127822007
+    ref_1853_test.go:115: shape=2 stock=false trial=2 requests=584 native_logical_reads=30552454 wall_ns=113766632
+=== RUN   TestBacklogNativeManifestPageAlias1853/curl-8.24.0.tar.gz
+    ref_1853_test.go:81: native pages=70 manifest_chunks=80 exact_alias=0 single_chunk_alias=0 nonzero_alias=0
+    ref_1853_test.go:115: shape=0 stock=true trial=0 requests=70 native_logical_reads=4534211 wall_ns=11611778
+    ref_1853_test.go:115: shape=0 stock=false trial=0 requests=70 native_logical_reads=4534211 wall_ns=9533519
+    ref_1853_test.go:115: shape=0 stock=false trial=1 requests=70 native_logical_reads=4534211 wall_ns=7226700
+    ref_1853_test.go:115: shape=0 stock=true trial=1 requests=70 native_logical_reads=4534211 wall_ns=5591375
+    ref_1853_test.go:115: shape=0 stock=true trial=2 requests=70 native_logical_reads=4534211 wall_ns=5526437
+    ref_1853_test.go:115: shape=0 stock=false trial=2 requests=70 native_logical_reads=4534211 wall_ns=5550854
+    ref_1853_test.go:115: shape=1 stock=true trial=0 requests=70 native_logical_reads=4534211 wall_ns=9339936
+    ref_1853_test.go:115: shape=1 stock=false trial=0 requests=70 native_logical_reads=4534211 wall_ns=11569159
+    ref_1853_test.go:115: shape=1 stock=false trial=1 requests=70 native_logical_reads=4534211 wall_ns=8516353
+    ref_1853_test.go:115: shape=1 stock=true trial=1 requests=70 native_logical_reads=4534211 wall_ns=8762514
+    ref_1853_test.go:115: shape=1 stock=true trial=2 requests=70 native_logical_reads=4534211 wall_ns=9037079
+    ref_1853_test.go:115: shape=1 stock=false trial=2 requests=70 native_logical_reads=4534211 wall_ns=9970409
+    ref_1853_test.go:115: shape=2 stock=true trial=0 requests=280 native_logical_reads=10510214 wall_ns=33910017
+    ref_1853_test.go:115: shape=2 stock=false trial=0 requests=280 native_logical_reads=10510214 wall_ns=34402490
+    ref_1853_test.go:115: shape=2 stock=false trial=1 requests=280 native_logical_reads=10510214 wall_ns=27010395
+    ref_1853_test.go:115: shape=2 stock=true trial=1 requests=280 native_logical_reads=10510214 wall_ns=27485082
+    ref_1853_test.go:115: shape=2 stock=true trial=2 requests=280 native_logical_reads=10510214 wall_ns=51958751
+    ref_1853_test.go:115: shape=2 stock=false trial=2 requests=280 native_logical_reads=10510214 wall_ns=41915091
+--- PASS: TestBacklogNativeManifestPageAlias1853 (20.42s)
+    --- PASS: TestBacklogNativeManifestPageAlias1853/ext4.raw (14.56s)
+    --- PASS: TestBacklogNativeManifestPageAlias1853/sqlite-sparse.raw (0.94s)
+    --- PASS: TestBacklogNativeManifestPageAlias1853/sqlite-dense.raw (1.85s)
+    --- PASS: TestBacklogNativeManifestPageAlias1853/zeros3.go (2.71s)
+    --- PASS: TestBacklogNativeManifestPageAlias1853/curl-8.24.0.tar.gz (0.36s)
+PASS

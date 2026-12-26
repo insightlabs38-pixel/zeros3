@@ -6097,3 +6097,21 @@ Exact DF179 owner source 5f21f0edb063fc5b709ddac337f527a8a7f55560; blob 63c6aa21
 
 - 1840 MA48 native group reclamation price reuse HELD: normal full/partial actual native 14 constructed arms exact, neither admitted; ~1.6% less allocation but recompressed median wall slower and current-price mixed. Producer guard passes; race panel timed out 15min (qualification2; no final replay). Not accepted, no repeat of costly mixed/negative trial. Final engine blob5bef996c7e09c3144f4e5a8d7e6af87982d03a02.
 - 1861 MA79 native legacy numeric plan-only scalar key scope reference prepared: known stale refusal state can change ordered tensor base eligibility, three real models and two explicitly derived bases, actual native tryZN7/verified manifest/deep. Only after reference results consider binding or stale skip, separate from exact plan-witness research.
+
+### DF211 group1644 exact reference outcomes (Dec26 17:45 UTC)
+- 1841 actual stale native window price binding confirmed: recompressed10,893,340→25,489 fresh, CDC vs delta; current allocated11,525,760→33,890. Independent1862 scoped candidate staged.
+- 1842 actual typed current commitment and historical fork identity collapse confirmed, three tree members missing; independent1863 scoped typed/generation candidate staged.
+- 1843 LR43 actual signed/direct transient proof: same32 direct opens32→1 and12.17→5.34ms; distinct32 latency101.29→117.04ms, no opens saved. Hold broad default; slow signed writer does not block unrelated consumer; no signed flight claim.
+- 1844 graph typed collision reproduced exact stock full2→graph1, own volume/tree known0/2, audit error. 1845 candidate already queued.
+- 1846 physical/logical exact cache separation confirmed (128 logical hits,127 shifted raw positions,64 new physical misses, 128 reopened exact). No extension claim.
+- 1848 actual native pending receipt stream reference 65,536 edits exact2.98MB receipt, median27.65→7.57ms/19.78MB→36KB. Independent1864 native streaming writer candidate staged.
+- 1849 six actual native Zstd tapes state exact, no zero-literal minus-one events on these fixtures, timing mixed. Hold broad prefix summary; observer fusion separate.
+- 1850 binary frame selection exact but small/direct and relative timing mixed, no alloc/work improvement; hold.
+- 1852 native four bitpatch fixtures exact endpoints/programs. Position sample fails to identify repetition; repeated ZIP nohint151.3→9.5MB but gzip302.6→605.3MB; hold both general rules, 1865 content-keyed cardinality research.
+- 1853 real manifest-certified alias: ext4 1416 repeated tuples, SQLite85, zero-only; ext4 sequential126.12→33.32MB logical reads and repeated496.11→164.17MB; no general alias evidence in real source/gzip/model, no physical claim; hold.
+- 1856 actual take and revert changed operation scope return stale receipt confirmed; apply sibling fixture refused valid lineage, corrected direct parent/fork separately (no claim about apply until repeat).
+Full logs: backlog-resolution/reference-group-df211-1644/RESULTS.md. Ten PASS, one fixture FAIL.
+
+- 1865 MA70 content-keyed fixed 8KiB sampled bitmap cardinality screen on exact1852 four inputs: estimate 8.871M/8.906M gzip,2.391M/2.390M source zip,210754/212921 repeated zip,2.087M/2.102M mixed. 23–51ms standalone screen, no direct native gain claim; conservative <=1/4 nominal threshold maps repeated to~263K hint versus4.2M, keeps other shapes. Candidate native qualification separate.
+
+- 1866 MA70 independent native gf2IndexSource capacity hint conditional on fixed sampled key-cardinality, <=1/4 estimated density and min1M slots, exact old endpoints and producer output unchanged; four real-source panels ready. Not accepted.

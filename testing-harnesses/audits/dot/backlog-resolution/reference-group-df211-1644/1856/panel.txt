@@ -1,0 +1,12 @@
+=== RUN   TestBacklogNativeCaptureOperationScope1856
+=== RUN   TestBacklogNativeCaptureOperationScope1856/take
+    ref_1856_test.go:52: changed take requested=second returned=first present=true same=true
+=== RUN   TestBacklogNativeCaptureOperationScope1856/revert
+    ref_1856_test.go:83: changed revert requested=2 returned=01a2b373-fdf1-7e98-8246-89652b6dfed7@1 present=true same=true
+=== RUN   TestBacklogNativeCaptureOperationScope1856/apply
+    ref_1856_test.go:111: volume: the head generation is not the expected one: the base: series 01a2b373-fdfb-78e8-a89a-c825c2ea374e and 01a2b373-fdfc-7310-b000-f76bbb10fd33 have no state in common: neither was forked from the other
+--- FAIL: TestBacklogNativeCaptureOperationScope1856 (0.02s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1856/take (0.01s)
+    --- PASS: TestBacklogNativeCaptureOperationScope1856/revert (0.01s)
+    --- FAIL: TestBacklogNativeCaptureOperationScope1856/apply (0.01s)
+FAIL

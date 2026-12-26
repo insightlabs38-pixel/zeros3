@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeZstdRepeatSummary1849
+    ref_1849_test.go:217: ma4144/fixture/curl-long.zst sha=628175bec4cab9daf71f66e6cf1bb6675b24a4112fead1d36ca340b9fcd3b9bf raw=536653 plain=3145728 unit_bytes=686846 blocks=59 sequences=164035 minus_one=0 output_dep_blocks=0 max_offset=2929171 parse_ns=50301269 combined_tape_summary_ns=69322471 alloc=2105984
+    ref_1849_test.go:245: ma4144/fixture/curl-long.zst trial=0 native_serial_tape_ns=164477781 alloc=2105968
+    ref_1849_test.go:245: ma4144/fixture/curl-long.zst trial=1 native_serial_tape_ns=120578076 alloc=2105968
+    ref_1849_test.go:245: ma4144/fixture/curl-long.zst trial=2 native_serial_tape_ns=176016809 alloc=2105968
+    ref_1849_test.go:217: ma4144/fixture/nginx-long.zst sha=643c93c5ef0b05f78fa3df6854e3aa95ca99ad8c3b1567b971f52a8966ffd0bb raw=472223 plain=3145728 unit_bytes=665560 blocks=45 sequences=162244 minus_one=0 output_dep_blocks=0 max_offset=3101448 parse_ns=277245950 combined_tape_summary_ns=44431989 alloc=2048560
+    ref_1849_test.go:245: ma4144/fixture/nginx-long.zst trial=0 native_serial_tape_ns=65358243 alloc=2048560
+    ref_1849_test.go:245: ma4144/fixture/nginx-long.zst trial=1 native_serial_tape_ns=40202681 alloc=2048560
+    ref_1849_test.go:245: ma4144/fixture/nginx-long.zst trial=2 native_serial_tape_ns=39601633 alloc=2048560
+    ref_1849_test.go:217: ma4144/fixture/curl-concat.zst sha=b628f3e79592701135c68a8c68862262d0a2ee9c8b7018279a7ea701a11d92c0 raw=549671 plain=3244032 unit_bytes=699655 blocks=60 sequences=167468 minus_one=0 output_dep_blocks=0 max_offset=2929171 parse_ns=55804325 combined_tape_summary_ns=49598747 alloc=2155120
+    ref_1849_test.go:245: ma4144/fixture/curl-concat.zst trial=0 native_serial_tape_ns=48358315 alloc=2155120
+    ref_1849_test.go:245: ma4144/fixture/curl-concat.zst trial=1 native_serial_tape_ns=38770541 alloc=2155120
+    ref_1849_test.go:245: ma4144/fixture/curl-concat.zst trial=2 native_serial_tape_ns=51479227 alloc=2155120
+    ref_1849_test.go:217: ma4144/fixture/nginx-multi.zst sha=35dc12a18d4b72f37beaaab680d6307a0bf4aa22048b1cdb67a7550907fa5cdf raw=80422 plain=393216 unit_bytes=104501 blocks=4 sequences=25099 minus_one=0 output_dep_blocks=0 max_offset=351906 parse_ns=9726090 combined_tape_summary_ns=6072873 alloc=319536
+    ref_1849_test.go:245: ma4144/fixture/nginx-multi.zst trial=0 native_serial_tape_ns=5567508 alloc=319536
+    ref_1849_test.go:245: ma4144/fixture/nginx-multi.zst trial=1 native_serial_tape_ns=10673190 alloc=319536
+    ref_1849_test.go:245: ma4144/fixture/nginx-multi.zst trial=2 native_serial_tape_ns=5431523 alloc=319536
+    ref_1849_test.go:217: ma3674/fixtures/text.zst sha=b2f6743bca5c94b476d3951166f1dd11135b1032f4057e317f60cbd51840c354 raw=399417 plain=2191846 unit_bytes=520920 blocks=26 sequences=123879 minus_one=0 output_dep_blocks=0 max_offset=2148128 parse_ns=43822519 combined_tape_summary_ns=36645808 alloc=1584048
+    ref_1849_test.go:245: ma3674/fixtures/text.zst trial=0 native_serial_tape_ns=29407225 alloc=1584048
+    ref_1849_test.go:245: ma3674/fixtures/text.zst trial=1 native_serial_tape_ns=27596876 alloc=1584048
+    ref_1849_test.go:245: ma3674/fixtures/text.zst trial=2 native_serial_tape_ns=26875292 alloc=1584048
+    ref_1849_test.go:217: ma3674/fixtures/binary.zst sha=821861fba2682511baad802fd99302e49796da4dff95a1f1b555e71dbd0f1f91 raw=1914295 plain=5002784 unit_bytes=1490536 blocks=72 sequences=367136 minus_one=0 output_dep_blocks=0 max_offset=4180423 parse_ns=168771881 combined_tape_summary_ns=109593881 alloc=4622384
+    ref_1849_test.go:245: ma3674/fixtures/binary.zst trial=0 native_serial_tape_ns=98283730 alloc=4622384
+    ref_1849_test.go:245: ma3674/fixtures/binary.zst trial=1 native_serial_tape_ns=97652090 alloc=4622384
+    ref_1849_test.go:245: ma3674/fixtures/binary.zst trial=2 native_serial_tape_ns=104190149 alloc=4622384
+--- PASS: TestBacklogNativeZstdRepeatSummary1849 (2.54s)
+PASS

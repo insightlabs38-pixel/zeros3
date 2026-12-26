@@ -1,0 +1,5 @@
+=== RUN   TestBacklogNativeWindowPriceBinding1841
+    ref_1841_test.go:89: current=false initial=10893340 cached-stale=10893340 fresh=25489 ns=5102488149/115951876/1322192946 forms=cdc/cdc/delta? bases=[]/[]/[2fa06e262b8a] reasons="saving -0.110 below policy 0.001 (windowed delta)"/"saving -0.110 below policy 0.001 (windowed delta)"/"plan only"
+    ref_1841_test.go:89: current=true initial=11525760 cached-stale=11525760 fresh=33890 ns=2417889805/103311439/2290007762 forms=delta?/delta?/delta? bases=[0fb721ba9d26]/[2fa06e262b8a]/[2fa06e262b8a] reasons="plan only"/"plan only"/"plan only"
+--- PASS: TestBacklogNativeWindowPriceBinding1841 (11.88s)
+PASS

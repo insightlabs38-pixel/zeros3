@@ -4467,3 +4467,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 17:37 UTC: 1860 MA74 pinned public stories15M F32/Q4_0/Q8_0 exact SHA matched, 144 MB complete corpus, native producer reference prepared; no unconfirmed claims. 1859 and 1858 independently queued. No cumulative work.
 
 2026-12-26 17:40 UTC: 1840 held after normal74.29s exact/mixed low benefit and race timeout15min (producer guard pass, race exit2, no replay), no repeat. Group1644 started exact DF211 shared reference compile at17:38. 1859/1860 sources verified539f7c18. 1861 native MA79 scalar scope reference prepared. Owner still DF211 b1a0a294, count382. No cumulative.
+
+2026-12-26 17:45 UTC: group1644 finished exact DF211 10 PASS/1 fixture FAIL, native 1841 stale window price,1842 typed historical source,1844 graph collisions confirmed,1848 streaming receipt strong; 1862/1863/1864 independent candidates queued. Remaining held and 1856 lineage fixture correction prepared. Full group receipt pending publication; count382. No cumulative.
+
+2026-12-26 17:48 UTC: 1865 actual identical-input seed-key cardinality screen estimates all4 native counts within about1%, staged conservative native1866 candidate. 1862/1863/1864 source and group1644 evidence publication in progress; 1856 corrected direct parent/fork retry separate. User updated17:47. 1845 native normal PASS, race pending. Count382.

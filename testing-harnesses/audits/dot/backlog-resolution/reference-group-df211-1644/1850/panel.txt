@@ -1,0 +1,53 @@
+=== RUN   TestBacklogNativeTranslationIndexedRead1850
+=== RUN   TestBacklogNativeTranslationIndexedRead1850/64/direct
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=true trial=0 ns=1306803 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=false trial=0 ns=1463110 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=false trial=1 ns=3867331 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=true trial=1 ns=851205 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=true trial=2 ns=842662 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=false trial=2 ns=1656803 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=false trial=3 ns=1411441 alloc=266304 work=1429035
+    ref_1850_test.go:150: mode=direct logical=15067 frames=129 native_translated=0 recipe=5830 stock=true trial=3 ns=908372 alloc=266304 work=1429035
+=== RUN   TestBacklogNativeTranslationIndexedRead1850/64/relative
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=true trial=0 ns=25646250 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=false trial=0 ns=20939706 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=false trial=1 ns=17623698 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=true trial=1 ns=19892815 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=true trial=2 ns=13755666 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=false trial=2 ns=15122240 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=false trial=3 ns=18317396 alloc=8210064 work=6160708
+    ref_1850_test.go:150: mode=relative logical=15067 frames=129 native_translated=52 recipe=18003 stock=true trial=3 ns=19014980 alloc=8210064 work=6160708
+=== RUN   TestBacklogNativeTranslationIndexedRead1850/512/direct
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=true trial=0 ns=2138721 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=false trial=0 ns=1169076 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=false trial=1 ns=8352745 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=true trial=1 ns=3607990 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=true trial=2 ns=3257460 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=false trial=2 ns=2775602 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=false trial=3 ns=6181326 alloc=266304 work=8364269
+    ref_1850_test.go:150: mode=direct logical=104279 frames=1025 native_translated=0 recipe=41968 stock=true trial=3 ns=14699130 alloc=266304 work=8364269
+=== RUN   TestBacklogNativeTranslationIndexedRead1850/512/relative
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=true trial=0 ns=18822598 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=false trial=0 ns=18974267 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=false trial=1 ns=25833453 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=true trial=1 ns=20293531 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=true trial=2 ns=20231627 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=false trial=2 ns=26534135 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=false trial=3 ns=18509336 alloc=8636904 work=33291646
+    ref_1850_test.go:150: mode=relative logical=104279 frames=1025 native_translated=457 recipe=117575 stock=true trial=3 ns=25789801 alloc=8636904 work=33291646
+=== RUN   TestBacklogNativeTranslationIndexedRead1850/1500/direct
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=true trial=0 ns=4711616 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=false trial=0 ns=1460336 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=false trial=1 ns=1000441 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=true trial=1 ns=3663163 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=true trial=2 ns=3328767 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=false trial=2 ns=1129436 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=false trial=3 ns=1450491 alloc=266304 work=23740404
+    ref_1850_test.go:150: mode=direct logical=298926 frames=3001 native_translated=0 recipe=122053 stock=true trial=3 ns=3411162 alloc=266304 work=23740404
+--- PASS: TestBacklogNativeTranslationIndexedRead1850 (2.09s)
+    --- PASS: TestBacklogNativeTranslationIndexedRead1850/64/direct (0.04s)
+    --- PASS: TestBacklogNativeTranslationIndexedRead1850/64/relative (0.19s)
+    --- PASS: TestBacklogNativeTranslationIndexedRead1850/512/direct (0.24s)
+    --- PASS: TestBacklogNativeTranslationIndexedRead1850/512/relative (1.35s)
+    --- PASS: TestBacklogNativeTranslationIndexedRead1850/1500/direct (0.26s)
+PASS

@@ -1,0 +1,27 @@
+=== RUN   TestBacklogNativeDiskReceiptStream1848
+=== RUN   TestBacklogNativeDiskReceiptStream1848/4096
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=0 wall_ns=934692 alloc=1099048
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=0 wall_ns=398813 alloc=35192
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=1 wall_ns=480986 alloc=36408
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=1 wall_ns=1152591 alloc=1099000
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=true trial=2 wall_ns=1102214 alloc=1099000
+    ref_1848_test.go:180: native_extents=4096 receipt_edits=4096 receipt_bytes=181930 stock=false trial=2 wall_ns=505764 alloc=36408
+=== RUN   TestBacklogNativeDiskReceiptStream1848/16384
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=0 wall_ns=4238872 alloc=4866936
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=0 wall_ns=1818227 alloc=35992
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=1 wall_ns=1764565 alloc=35208
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=1 wall_ns=5055766 alloc=4866104
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=true trial=2 wall_ns=4132171 alloc=4866888
+    ref_1848_test.go:180: native_extents=16384 receipt_edits=16384 receipt_bytes=735227 stock=false trial=2 wall_ns=1429549 alloc=35992
+=== RUN   TestBacklogNativeDiskReceiptStream1848/65536
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=0 wall_ns=29090697 alloc=19776304
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=0 wall_ns=7568351 alloc=36440
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=1 wall_ns=6835674 alloc=36440
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=1 wall_ns=22490949 alloc=19777040
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=true trial=2 wall_ns=27654598 alloc=19777040
+    ref_1848_test.go:180: native_extents=65536 receipt_edits=65536 receipt_bytes=2980859 stock=false trial=2 wall_ns=8813822 alloc=36008
+--- PASS: TestBacklogNativeDiskReceiptStream1848 (1.28s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1848/4096 (0.13s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1848/16384 (0.28s)
+    --- PASS: TestBacklogNativeDiskReceiptStream1848/65536 (0.87s)
+PASS

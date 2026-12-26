@@ -1,0 +1,6 @@
+=== RUN   TestBacklogNativePhysicalLogicalCache1846
+    ref_1846_test.go:71: compressed=false physical_bytes=8397392 native_pack_sha=67365ee67d41c7c2a93787be50a1b15ca90166ff7efc11875cfbddfe6b9931b4 physical_sha=538ab361fb37ad95aa69037d63337470834a3824f5c36fb6140f1e55bf3a4b47 cache_id=4280a7177e73713cd1a8935c
+    ref_1846_test.go:71: compressed=true physical_bytes=2725792 native_pack_sha=0d1a109975e3e4f52023c1c5a36a99949a33c4ee4e4d604a96995e68f130af9a physical_sha=bca1fae2f3cb65433548f8ecc99931bc0fde30a7a3da0385b4b4d9ea94a45d95 cache_id=d4c8095bea2c2579182dabf8
+    ref_1846_test.go:134: logical same verified chunks=128 native logical cache hits=128 shifted physical offsets=127 old raw pages=64 new raw misses=64 reopened exact pages=128
+--- PASS: TestBacklogNativePhysicalLogicalCache1846 (0.25s)
+PASS
