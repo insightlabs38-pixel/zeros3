@@ -1,0 +1,145 @@
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/bert.safetensors
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=0 candidate=false time=147.142µs alloc=132576
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=0 candidate=true time=627.467µs alloc=132704
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=1 candidate=true time=116.326µs alloc=132704
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=1 candidate=false time=159.851µs alloc=132576
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=2 candidate=false time=163.427µs alloc=132576
+    regression_test.go:99: open fixture=bert.safetensors tensors=100 pair=2 candidate=true time=137.448µs alloc=132704
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=0 candidate=false time=81.918779ms alloc=11856048 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=0 candidate=true time=512.219417ms alloc=11856080 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=1 candidate=true time=667.386625ms alloc=11856048 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=1 candidate=false time=44.38348ms alloc=11856080 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=2 candidate=false time=17.072164ms alloc=11856064 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=1 pair=2 candidate=true time=17.527361ms alloc=11856048 digest=fe2b2a53fea62f7010e85517c34510bad550504e2734a447b7b13d6cf55e038e
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=0 candidate=false time=17.833783ms alloc=12297376 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=0 candidate=true time=17.849803ms alloc=12298000 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=1 candidate=true time=27.142111ms alloc=12296400 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=1 candidate=false time=16.581864ms alloc=12296304 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=2 candidate=false time=24.287079ms alloc=12296288 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+    regression_test.go:166: fixture=bert.safetensors tensors=100 anchors=1 packedSHA=ead5595d889100c43b4b05bf9c0436670b6bad0cd163eb5d3dfab2808549d25b n=4096 pair=2 candidate=true time=20.095149ms alloc=12296416 digest=e2742315efa720ec44fdba8bd041f8fd5d7b3e2aff951af190253b88da4961f6
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/llama.safetensors
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=0 candidate=false time=609.28µs alloc=61152
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=0 candidate=true time=177.639µs alloc=61152
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=1 candidate=true time=477.251µs alloc=61152
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=1 candidate=false time=686.086µs alloc=61152
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=2 candidate=false time=204.639µs alloc=61152
+    regression_test.go:99: open fixture=llama.safetensors tensors=23 pair=2 candidate=true time=673.026µs alloc=61152
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=0 candidate=false time=53.830087ms alloc=12748352 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=0 candidate=true time=41.770053ms alloc=12748336 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=1 candidate=true time=53.708874ms alloc=12748336 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=1 candidate=false time=38.528678ms alloc=12748336 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=2 candidate=false time=44.68064ms alloc=12748352 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=1 pair=2 candidate=true time=39.573415ms alloc=12748336 digest=b38bd18c0b6b633c3b70075e40d007e1711b6584f93f107b03b97af565bc180a
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=0 candidate=false time=38.079445ms alloc=12859712 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=0 candidate=true time=43.644769ms alloc=12859712 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=1 candidate=true time=45.225683ms alloc=12859696 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=1 candidate=false time=31.307833ms alloc=12859712 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=2 candidate=false time=49.317272ms alloc=12859712 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+    regression_test.go:166: fixture=llama.safetensors tensors=23 anchors=0 packedSHA=288f61408895f33253471986512572b397b42b7175b83605731ab8a8d7488439 n=4096 pair=2 candidate=true time=31.440919ms alloc=12859712 digest=d42f408b3607d8014573f754ae14247fdbc1a6784730ab0ef48412a420ea848e
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/t5.safetensors
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=0 candidate=false time=252.922µs alloc=172768
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=0 candidate=true time=143.707µs alloc=172896
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=1 candidate=true time=149.686µs alloc=172896
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=1 candidate=false time=187.303µs alloc=172768
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=2 candidate=false time=137.288µs alloc=172768
+    regression_test.go:99: open fixture=t5.safetensors tensors=110 pair=2 candidate=true time=147.252µs alloc=172896
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=0 candidate=false time=31.337027ms alloc=12686944 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=0 candidate=true time=33.311318ms alloc=12686928 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=1 candidate=true time=22.255491ms alloc=12686944 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=1 candidate=false time=40.495578ms alloc=12686944 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=2 candidate=false time=24.605626ms alloc=12686944 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=1 pair=2 candidate=true time=36.398822ms alloc=12686944 digest=5935d5e8923468ca6790bf14bde0bc6888ef090b62bbce449aa3d2df4bd99e57
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=0 candidate=false time=34.525942ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=0 candidate=true time=28.327347ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=1 candidate=true time=36.693618ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=1 candidate=false time=25.231668ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=2 candidate=false time=38.49011ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+    regression_test.go:166: fixture=t5.safetensors tensors=110 anchors=1 packedSHA=589f997fe9b4ee3de4c3e6f1e5823436cb16fa8e61d9fc48b1c98e6cedbff718 n=4096 pair=2 candidate=true time=64.519795ms alloc=13842576 digest=738b49f04b8dd6891c641597e656dbf9636545d40d3a0e69c1e2bba93caf6f1e
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/shape-63
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=0 candidate=false time=360.765µs alloc=83424
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=0 candidate=true time=422.969µs alloc=83424
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=1 candidate=true time=193.292µs alloc=83424
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=1 candidate=false time=123.607µs alloc=83424
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=2 candidate=false time=497.491µs alloc=83424
+    regression_test.go:99: open fixture=shape-63 tensors=63 pair=2 candidate=true time=712.826µs alloc=83424
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=0 candidate=false time=16.0964ms alloc=378280 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=0 candidate=true time=5.793205ms alloc=378280 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=1 candidate=true time=16.105909ms alloc=378264 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=1 candidate=false time=6.733294ms alloc=378280 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=2 candidate=false time=3.159602ms alloc=378264 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+    regression_test.go:166: fixture=shape-63 tensors=63 anchors=0 packedSHA=0341c0044dea5b98a8f005d368dab83fdb6704a9903f41e81c48b044a96884fe n=1 pair=2 candidate=true time=19.593486ms alloc=378264 digest=f2330f9d42286cebfff707d4bf9eda8eb17ded680f2a7879b94f087c491a392a
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/shape-64
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=0 candidate=false time=171.869µs alloc=86752
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=0 candidate=true time=171.178µs alloc=86752
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=1 candidate=true time=73.531µs alloc=86752
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=1 candidate=false time=93.061µs alloc=86752
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=2 candidate=false time=70.877µs alloc=86752
+    regression_test.go:99: open fixture=shape-64 tensors=64 pair=2 candidate=true time=188.324µs alloc=86752
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=0 candidate=false time=85.75µs alloc=254576 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=0 candidate=true time=114.573µs alloc=254576 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=1 candidate=true time=90.667µs alloc=254576 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=1 candidate=false time=90.747µs alloc=254624 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=2 candidate=false time=360.073µs alloc=254576 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+    regression_test.go:166: fixture=shape-64 tensors=64 anchors=0 packedSHA=6fbc26122dcf3b037598dce77bec9ed1a6e46f57cf8338c324732abb5eb51f39 n=1 pair=2 candidate=true time=123.667µs alloc=254576 digest=fbb6b1a06cd72108c680fe177e29dd81d2e1e08097f8ae54562ea750dcfd047c
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/shape-65
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=0 candidate=false time=57.697µs alloc=87008
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=0 candidate=true time=53.571µs alloc=87136
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=1 candidate=true time=112.57µs alloc=87136
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=1 candidate=false time=46.55µs alloc=87008
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=2 candidate=false time=85.128µs alloc=87008
+    regression_test.go:99: open fixture=shape-65 tensors=65 pair=2 candidate=true time=160.222µs alloc=87136
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=0 candidate=false time=83.315µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=0 candidate=true time=281.403µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=1 candidate=true time=87.492µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=1 candidate=false time=102.454µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=2 candidate=false time=74.452µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+    regression_test.go:166: fixture=shape-65 tensors=65 anchors=1 packedSHA=835eafc37f6598b6c33366f0d551f681f65cb66f20614affb7d3c9890df35bed n=1 pair=2 candidate=true time=101.093µs alloc=251568 digest=85699aaf30ca0f5bd4a81d75a86f8c745546b5ba1a31100d2a9d5c78b60bd4f1
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/shape-1262
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=0 candidate=false time=1.079566ms alloc=1617376
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=0 candidate=true time=1.068699ms alloc=1619936
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=1 candidate=true time=1.027287ms alloc=1619936
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=1 candidate=false time=1.530155ms alloc=1617376
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=2 candidate=false time=1.60065ms alloc=1617376
+    regression_test.go:99: open fixture=shape-1262 tensors=1262 pair=2 candidate=true time=950.462µs alloc=1619936
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=0 candidate=false time=355.505µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=0 candidate=true time=140.782µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=1 candidate=true time=124.888µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=1 candidate=false time=412.22µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=2 candidate=false time=374.805µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=1 pair=2 candidate=true time=98.728µs alloc=222464 digest=a3a59d2610a17dc9f4b55221bfb483f225900db25e8d3ca366ed79c6b1834eaf
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=0 candidate=false time=5.429579ms alloc=4904768 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=0 candidate=true time=4.277312ms alloc=4903808 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=1 candidate=true time=4.557544ms alloc=4904288 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=1 candidate=false time=5.610982ms alloc=4904288 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=2 candidate=false time=4.09001ms alloc=4903808 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+    regression_test.go:166: fixture=shape-1262 tensors=1262 anchors=19 packedSHA=1a88b9735636f7f6405517e70104170bf882b800e0f6a2049a858b9ab6e5f043 n=4096 pair=2 candidate=true time=7.116319ms alloc=4903808 digest=21ed4b8f2cfc22040c4b37045de178d4cbc6b11459427fadcc9b47eb7a3b1f0e
+=== RUN   TestBacklogNativeNumcoreFileAnchors1858/shape-4096
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=0 candidate=false time=4.481299ms alloc=5118960
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=0 candidate=true time=3.201712ms alloc=5127136
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=1 candidate=true time=5.046691ms alloc=5127152
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=1 candidate=false time=2.473796ms alloc=5118944
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=2 candidate=false time=4.033996ms alloc=5118960
+    regression_test.go:99: open fixture=shape-4096 tensors=4096 pair=2 candidate=true time=3.844681ms alloc=5127168
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=0 candidate=false time=691.662µs alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=0 candidate=true time=2.302277ms alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=1 candidate=true time=146.3µs alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=1 candidate=false time=569.618µs alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=2 candidate=false time=707.365µs alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=1 pair=2 candidate=true time=299.09µs alloc=221384 digest=21ea75ca0b40da3022d7fed70aa3a50a9fc062fb0c48cdace944eaccf698575c
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=0 candidate=false time=7.359785ms alloc=6114896 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=0 candidate=true time=7.26362ms alloc=6114896 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=1 candidate=true time=12.562413ms alloc=6114896 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=1 candidate=false time=9.286267ms alloc=6114896 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=2 candidate=false time=6.19373ms alloc=6114912 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+    regression_test.go:166: fixture=shape-4096 tensors=4096 anchors=63 packedSHA=3dbc1fb8463cb6b14785b74a95d0e9d18fada7619510fe41828c90796e1bace8 n=4096 pair=2 candidate=true time=4.929885ms alloc=6114896 digest=d27b70cd602f0f76b6cab8c5cbb8f7a637e944d8ad08bd1af8e6843f962356b4
+--- PASS: TestBacklogNativeNumcoreFileAnchors1858 (6.65s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/bert.safetensors (1.64s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/llama.safetensors (0.96s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/t5.safetensors (0.71s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/shape-63 (0.30s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/shape-64 (1.57s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/shape-65 (0.04s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/shape-1262 (0.33s)
+    --- PASS: TestBacklogNativeNumcoreFileAnchors1858/shape-4096 (1.04s)
+PASS

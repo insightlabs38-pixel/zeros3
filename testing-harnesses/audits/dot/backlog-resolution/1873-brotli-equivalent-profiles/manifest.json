@@ -1,0 +1,107 @@
+{
+  "version": "0x1001000",
+  "rows": [
+    {
+      "name": "negative-source-q4",
+      "quality": 4,
+      "lgwin": 22,
+      "lgblock": 19,
+      "flushes": [],
+      "rawsha": "b894975e0fec2192697e7f25a5dcad3bef0340d2e09fab0453055c85b44d6d65",
+      "packedsha": "66cc6776c4974d8b72068210265475151e3edb5adb71cb865a00679bb3777903",
+      "rawlen": 32768,
+      "packedlen": 10668
+    },
+    {
+      "name": "negative-source-q11",
+      "quality": 11,
+      "lgwin": 22,
+      "lgblock": 19,
+      "flushes": [],
+      "rawsha": "b894975e0fec2192697e7f25a5dcad3bef0340d2e09fab0453055c85b44d6d65",
+      "packedsha": "69907f31f59a975b6bf659973145038ea55672c296a783275dfa61d2c82e91e5",
+      "rawlen": 32768,
+      "packedlen": 9138
+    },
+    {
+      "name": "negative-tar-q11",
+      "quality": 11,
+      "lgwin": 19,
+      "lgblock": 18,
+      "flushes": [
+        8000
+      ],
+      "rawsha": "bb221a485316d605b82cb8c87631f2a23bb46d52427fa29759b40309be2d94a1",
+      "packedsha": "03736e29f056b0332134bbfc5de7f267f7ef229cc3c675e307ad53db2b76ebea",
+      "rawlen": 16433,
+      "packedlen": 3663
+    },
+    {
+      "name": "positive-q8",
+      "quality": 8,
+      "lgwin": 22,
+      "lgblock": 20,
+      "flushes": [
+        7000,
+        24000
+      ],
+      "rawsha": "8bad5cf81c1301af84cf724a00453ff8443e6abbfd0c9fa52072c054d09473d8",
+      "packedsha": "5c33f9107be09627e1df9f6bb667509305149974b5e2ae1cd848e4f116573736",
+      "rawlen": 32768,
+      "packedlen": 11457
+    },
+    {
+      "name": "positive-q9",
+      "quality": 9,
+      "lgwin": 17,
+      "lgblock": 17,
+      "flushes": [
+        12000,
+        50000
+      ],
+      "rawsha": "9ed2e2c88d11ffd36a73b27ca672c46dfe5d34719c634319cf5275c8f5f17caf",
+      "packedsha": "0542df179c9184ae4f4191f74ae048cf78f6776043f5c4aed834eb1aa9443f5d",
+      "rawlen": 65535,
+      "packedlen": 18077
+    },
+    {
+      "name": "positive-q5-gzip",
+      "quality": 5,
+      "lgwin": 22,
+      "lgblock": 20,
+      "flushes": [
+        10000
+      ],
+      "rawsha": "cf8f715c08009f881117214e37aa521084775f8885bbec6111d501d1dc107d74",
+      "packedsha": "302d4c12cc084f8015721452a63d00b13bcc3f3d72fb2b6382411dec0a0814cd",
+      "rawlen": 32768,
+      "packedlen": 32775
+    },
+    {
+      "name": "boundary64k",
+      "quality": 8,
+      "lgwin": 22,
+      "lgblock": 17,
+      "flushes": [
+        24000
+      ],
+      "rawsha": "4f56fedf9f35d5b7860ff15061a986bf3ae2abf67e0470b6525c2f130eace1ac",
+      "packedsha": "c42dede78870492c7f13e80e8d866506bf085c3be931968d8c9bc9472b278c43",
+      "rawlen": 65536,
+      "packedlen": 19687
+    },
+    {
+      "name": "wide128k",
+      "quality": 9,
+      "lgwin": 22,
+      "lgblock": 17,
+      "flushes": [
+        65536
+      ],
+      "rawsha": "c4d1c92d59a997fec1018fc5c1c0aa247b8112031701c0c68b986a72adf4df2b",
+      "packedsha": "1f77a44ed473b29d14b9cc602c27271c148e74d55b106bc51815588596d0722b",
+      "rawlen": 131072,
+      "packedlen": 37599
+    }
+  ]
+}

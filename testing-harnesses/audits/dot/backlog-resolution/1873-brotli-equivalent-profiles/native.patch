@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -186425,6 +186425,13 @@
+ 				for _, big := range []bool{bigFirst, !bigFirst} {
+ 					for _, legacy := range []bool{false, true} {
+ 						for _, lb := range hcBrotliz3_lgBlockCandidates(q, tr.LgWin, stage) {
++							// On a stream shorter than the smallest input block, with the
++							// same ring geometry, an other explicit block cannot change any
++							// natural boundary. Stage 1 already tried this exact profile.
++							if stage == 1 && len(body) < 1<<16 && lb <= tr.LgWin {
++								continue
++							}
++
+ 							ring := 1 << uint(1+max(tr.LgWin, hcBrotliz3Params{Quality: q, LgWin: tr.LgWin, LgBlock: lb}.lgBlock()))
+ 							if legacy && len(body) <= ring-1<<uint(hcBrotliz3Params{Quality: q, LgWin: tr.LgWin, LgBlock: lb}.lgBlock()) {
+ 								continue
