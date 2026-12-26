@@ -1,0 +1,66 @@
+// All-generation removal must release the series writer; verify its exact
+// directory inventory after the native writer/reader checks, with vols.mu
+// held and await already complete for this tree.
+func (s *Store) captureRetireSameGens(series string,gens []uint64)error{
+ es,e:=os.ReadDir(s.rootDir(fileTreeKind,series));if e!=nil{return e}
+ if len(es)!=len(gens){return errCaptureInventoryMoved}
+ for i,x:=range es{
+  if x.IsDir()||x.Name()!=fmt.Sprintf("%016x%s",gens[i],fileTreeKind.ext){return errCaptureInventoryMoved}
+ }
+ return nil
+}
+
+const hookCaptureRetireFinalReleased="capture-retire-final-writer-released"
+
+// CaptureDelete uses the same record-first retirement protocol for all
+// non-head records and the final series. Never reclaim members of a head
+// record that is still visible.
+func (s *Store) CaptureDelete(series string)(res CapturePruned,err error){
+ if s.sharedOpen{return res,errors.New("capture: read-only store")}
+ if isOwnerID(series){return res,ownErr("tree %s is the record of an owner: zeros3 owner delete",series)}
+ defer s.beginOp()()
+ s.captureRetireMu.Lock();defer s.captureRetireMu.Unlock()
+ // Recovery is also permitted for a series whose earlier final record was
+ // logically removed, as witnessed by its existing exact prior intent.
+ if err=s.captureRetireResume(series,&res);err!=nil{return res,err}
+ if res.Pending>0{return res,fmt.Errorf("%w: %d pending retired capture members",errVolumeBusy,res.Pending)}
+ if _,err=s.CaptureAt(series,0,false);err!=nil{
+  if res.Recovered>0&&errors.Is(err,errNoSuchFileTree){return res,nil}
+  return res,err
+ }
+ earlier,e:=s.captureRetainSafe(series,1)
+ res.Captures+=earlier.Captures;res.Snapshots+=earlier.Snapshots;res.Generations+=earlier.Generations;res.Kept+=earlier.Kept;res.Pending+=earlier.Pending;res.Changed+=earlier.Changed;res.Recovered+=earlier.Recovered
+ if e!=nil{return res,e}
+ if res.Kept>0||res.Pending>0{return res,fmt.Errorf("%w: captures or retired members of %s remain in use",errVolumeBusy,series)}
+ w,e:=s.FileTreeOpen(series,0);if e!=nil{return res,e}
+ closed:=false
+ defer func(){if !closed{w.Close()}}()
+ head,e:=s.CaptureAt(series,0,false);if e!=nil{return res,e}
+ gens,e:=s.FileTreeGenerations(series);if e!=nil{return res,e}
+ // A later capture might have published between the non-head pass and this
+ // writer acquisition. Refuse rather than deleting unplanned member roots.
+ for _,g:=range gens{
+  if g==head.Generation{continue}
+  if _,e=s.CaptureAt(series,g,false);e==nil{return res,errCaptureInventoryMoved}else if !errors.Is(e,errVolumeArgument){return res,e}
+ }
+ index:=&captureRetireIndex{}
+ i,busy,e:=s.captureRetirePlan(head,index);if e!=nil{return res,e}
+ if busy{res.Kept++;return res,fmt.Errorf("%w: head capture of %s is in use",errVolumeBusy,series)}
+ if e=s.captureRetireSave(i);e!=nil{return res,e}
+ fireTestHook(hookCaptureRetireIntent)
+ e=w.Close();closed=true;if e!=nil{return res,e}
+ fireTestHook(hookCaptureRetireFinalReleased)
+ e=s.removeRootsIf(fileTreeKind,series,gens,true,func()error{
+  if s.vols.published!=index.epoch{return errCaptureInventoryMoved}
+  if captureStamp(s.rootPath(fileTreeKind,series,head.Generation))!=i.Record{return errCaptureIncarnationMoved}
+  return s.captureRetireSameGens(series,gens)
+ })
+ if captureRetireBusy(e){res.Kept++;return res,e};if e!=nil{return res,e}
+ res.Captures++
+ for _,m:=range head.Members{index.named[m.root()]--}
+ fireTestHook(hookCaptureRetireRecord)
+ if e=s.captureRetireCleanup(i,&res,index);e!=nil{return res,e}
+ if res.Pending>0{return res,fmt.Errorf("%w: %d pending retired capture members",errVolumeBusy,res.Pending)}
+ return res,nil
+}
+
