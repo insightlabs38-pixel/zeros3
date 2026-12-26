@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -243620,13 +243620,14 @@
+ 
+ // TransactionChange has one of the verbs. A prefix is any beginning of a key; what follows it stays the same.
+ type TransactionChange struct {
+-	Put          string `json:"put,omitempty"` // s3://BUCKET/KEY
+-	Copy         string `json:"copy,omitempty"`
+-	Move         string `json:"move,omitempty"`
+-	Delete       string `json:"delete,omitempty"`
+-	CopyPrefix   string `json:"copy_prefix,omitempty"` // s3://BUCKET/PREFIX
+-	MovePrefix   string `json:"move_prefix,omitempty"`
+-	DeletePrefix string `json:"delete_prefix,omitempty"`
++	Put           string `json:"put,omitempty"` // s3://BUCKET/KEY
++	Copy          string `json:"copy,omitempty"`
++	SourceVersion string `json:"source_version,omitempty"` // of a single-object copy: exact visible version
++	Move          string `json:"move,omitempty"`
++	Delete        string `json:"delete,omitempty"`
++	CopyPrefix    string `json:"copy_prefix,omitempty"` // s3://BUCKET/PREFIX
++	MovePrefix    string `json:"move_prefix,omitempty"`
++	DeletePrefix  string `json:"delete_prefix,omitempty"`
+ 	// RestorePrefix makes what is below the prefix what Snapshot, of the same bucket, has there: the same versions, under
+ 	// the same names. What it replaces and removes is retained as ever.
+ 	RestorePrefix string `json:"restore_prefix,omitempty"`
+@@ -243748,6 +243749,8 @@
+ 		switch {
+ 		case verbs != 1:
+ 			return txnErr("change %d needs one of put, copy, move, delete, copy_prefix, move_prefix, delete_prefix, restore_prefix", i)
++		case c.SourceVersion != "" && (c.Copy == "" || !validSnapshotUUID(c.SourceVersion)):
++			return txnErr("change %d: source_version needs a single-object copy and a visible UUID", i)
+ 		case (c.RestorePrefix != "") != (c.Snapshot != "") || c.Snapshot != "" && !validSnapshotID(c.Snapshot):
+ 			return txnErr("change %d: restore_prefix needs the ID of a snapshot, nothing else does", i)
+ 		case moves != (c.To != ""):
+@@ -243791,12 +243794,12 @@
+ // stageVersionCopy prepares a new immutable manifest without reingesting its
+ // payload. It checks the same native availability as CopyObject. The source
+ // identity is still checked when the transaction plan is resolved.
+-func (s *Store) stageVersionCopy(c *TransactionChange, dry bool) (*transactionPut, error) {
++func (s *Store) stageVersionCopy(c *TransactionChange, dry, fresh bool) (*transactionPut, error) {
+ 	b, k, e := transactionName(c.Copy, false)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+-	src, e := s.lookupSource(b, k, "")
++	src, e := s.lookupSource(b, k, c.SourceVersion)
+ 	if e != nil {
+ 		return nil, e
+ 	}
+@@ -243824,6 +243827,9 @@
+ 			}
+ 		}
+ 	}
++	if !fresh {
++		return &transactionPut{e: src, man: m, source: src}, nil
++	}
+ 	m.ManifestUUID = newUUIDv7()
+ 	m.VersionID = m.ManifestUUID
+ 	m.CreatedAt = time.Now().UTC()
+@@ -244054,6 +244060,36 @@
+ 			}
+ 		}
+ 		return err
++	case c.Copy != "" && c.SourceVersion != "":
++		b, k, e := transactionName(c.Copy, false)
++		if e != nil {
++			return e
++		}
++		src, e := p.s.lookupSource(b, k, c.SourceVersion)
++		if e != nil {
++			return e
++		}
++		if c.IfMatch != "" && !strings.EqualFold(strings.Trim(c.IfMatch, `"`), src.etag) {
++			return fmt.Errorf("%w: historical copy source changed", errTransactionCond)
++		}
++		if put == nil || put.source == nil || put.source.manifestUUID != src.manifestUUID || put.source.manifestSHA256 != src.manifestSHA256 {
++			return fmt.Errorf("%w: historical copy source changed", errTransactionCond)
++		}
++		b, k, e = transactionName(c.To, false)
++		if e != nil {
++			return e
++		}
++		fresh := put.e.manifestUUID != src.manifestUUID
++		if p.s.keepsVersions(b) != fresh {
++			return txnErr("historical copy target versioning changed while staged; retry")
++		}
++		if e = p.write(b, k, put.e, nil); e != nil {
++			return e
++		}
++		if fresh {
++			p.keys[nsKey(b, k)].directPut = true
++		}
++		return nil
+ 	case c.Copy != "" || c.Move != "":
+ 		src := c.Copy + c.Move
+ 		k, err := one(src)
+@@ -244297,12 +244333,13 @@
+ 		}
+ 		if c.Copy != "" {
+ 			b, _, _ := transactionName(c.To, false)
+-			if s.keepsVersions(b) {
+-				puts[i], err = s.stageVersionCopy(c, req.DryRun)
++			fresh := s.keepsVersions(b)
++			if fresh || c.SourceVersion != "" {
++				puts[i], err = s.stageVersionCopy(c, req.DryRun, fresh)
+ 				if err != nil {
+ 					return res, err
+ 				}
+-				if !req.DryRun {
++				if !req.DryRun && fresh {
+ 					res.Objects = append(res.Objects, TransactionObject{Object: c.To, ETag: puts[i].e.etag, VersionID: puts[i].e.manifestUUID, Size: puts[i].e.size})
+ 				}
+ 				fireTestHook(hookTransactionCopyStaged)
+@@ -244338,6 +244375,9 @@
+ 	for i, p := range puts {
+ 		if p != nil && !req.DryRun {
+ 			if p.source != nil {
++				if p.e.manifestUUID == p.source.manifestUUID {
++					continue
++				} // ordinary historical alias, no new representation
+ 				b, k, _ := transactionName(req.Do[i].To, false)
+ 				if s.repMode() != repModeOff && !s.repCloneRoot(p.source.manifestUUID, p.man) {
+ 					s.maybeBuildRep(p.man)
