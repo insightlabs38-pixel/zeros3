@@ -32634,6 +32634,11 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 			role = release
 		}
 	}
+	if ownSegments && err == nil && protExists(filepath.Join(root, protLocalDir, protFormatTwin)) {
+		if data, rerr := os.ReadFile(filepath.Join(root, "FORMAT.json")); rerr == nil && !json.Valid(data) {
+			err = refreshFormatTwin(root)
+		}
+	}
 	if err == nil {
 		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
 		if err != nil && ownSegments && mendForOpen(root, err) { // section 16j3
@@ -193371,17 +193376,23 @@ func formatAgrees(live, twin []byte) bool {
 	return l.StoreID == t.StoreID && l.CDCFormatVersion == t.CDCFormatVersion && l.HashAlgorithm == t.HashAlgorithm
 }
 
-// refreshFormatTwin gives a store that is protected now, or was written by a build that knows no twin, a current one.
+// refreshFormatTwin gives a store that is protected now, or was written by a build that knows no twin, a current one, and a store
+// whose FORMAT.json is not one the twin's content. The caller owns the store.
 func refreshFormatTwin(root string) error {
-	live, err := os.ReadFile(filepath.Join(root, "FORMAT.json"))
+	path := filepath.Join(root, "FORMAT.json")
+	live, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
 	var f storeFormat
-	if err := json.Unmarshal(live, &f); err != nil {
-		return fmt.Errorf("FORMAT.json: %w", err)
-	}
 	twin := readFormatTwin(root)
+	if err := json.Unmarshal(live, &f); err != nil {
+		if twin == nil {
+			return fmt.Errorf("FORMAT.json: %w", err)
+		}
+		log.Printf("zeros3: FORMAT.json was damaged (%v): restored from the copy in %s", err, protLocalDir)
+		return errors.Join(writeFileDurable(filepath.Join(root, "tmp"), path, twin), syncDir(root))
+	}
 	if bytes.Equal(live, twin) {
 		return nil
 	}
@@ -194607,13 +194618,14 @@ func (h *healer) mend() {
 //
 // `archive repair` takes damaged copies, recovery files and pieces together, in any order: each slice from the first source where it
 // has its digest, else decoded. The result is published only if its SHA-256 is the one that was protected.
-// An archive is verified before it is protected. Slices grow with the file, so that digests stay a few MB.
+// An archive is verified before it is protected. Slices are a disk block while that
+// costs little, because more rows part scattered damage, and grow with the file.
 // recoveryReader is a program for the same with Python's standard library alone, written beside the first recovery file.
 // =============================================================================
 
 const (
 	recoveryMinColumn = 64 << 10
-	recoveryMaxSlices = 1 << 16 // of a column, before slices grow
+	recoveryMaxSlices = 1 << 13 // of a column, before slices grow: 4 KiB up to files of 512 MiB
 	recoveryTool      = "zs3recover.py"
 )
 
@@ -194636,7 +194648,7 @@ type RecoveryStats struct {
 }
 
 func recoveryGeom(size int64, k, m int) protGeom {
-	g := protGeom{k: k, m: m, slice: protDefaultSlice, size: size}
+	g := protGeom{k: k, m: m, slice: protPage, size: size}
 	if k == 0 {
 		g.k = int(max(1, min(protMaxData, size/recoveryMinColumn)))
 	}

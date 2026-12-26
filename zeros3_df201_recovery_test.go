@@ -106,7 +106,7 @@ func TestDF201RecoveryPieces(t *testing.T) {
 		mustOK(t, os.Mkdir(dirs[i], 0o755))
 	}
 	st, err := protectFile(name, 4, 2, "", dirs, false)
-	if err != nil || len(st.Files) != 6 || st.Written > int64(len(data))*152/100 {
+	if err != nil || len(st.Files) != 6 || st.Written > int64(len(data))*154/100 {
 		t.Fatalf("%v %+v", err, st)
 	}
 	for a := range 6 {
@@ -124,8 +124,9 @@ func TestDF201RecoveryPieces(t *testing.T) {
 	}
 	// Every piece damaged somewhere, two per row at most.
 	for i, p := range st.Files {
-		off := protGeom{k: 4, m: 2, slice: protDefaultSlice, size: st.Bytes}.metaLen(i, 1, false)
-		df141Overwrite(t, p, off+int64(i/2)*protDefaultSlice*3+100, []byte("damage"))
+		g := recoveryGeom(st.Bytes, 4, 2)
+		off := g.metaLen(i, 1, false)
+		df141Overwrite(t, p, off+int64(i/2)*g.slice*3+100, []byte("damage"))
 	}
 	if st := df201Recover(t, "all pieces damaged", data, true, nil, st.Files); st.Damaged < 4 {
 		t.Fatalf("%+v", st)
@@ -161,7 +162,7 @@ func TestDF201ProtectedArchive(t *testing.T) {
 	mustOK(t, err)
 	want := df141Read(t, name)
 	st, err := protectFile(name, 0, 2, "", nil, true)
-	if err != nil || !st.Verified || st.Written > int64(len(want))*14/100 {
+	if err != nil || !st.Verified || st.Written > int64(len(want))*16/100 {
 		t.Fatalf("%v %+v of %d", err, st, len(want))
 	}
 	df141Overwrite(t, name, int64(len(want))/3, make([]byte, st.Run/2))

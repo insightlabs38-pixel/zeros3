@@ -850,6 +850,9 @@ func TestDF201CaptureKeepsDamageOut(t *testing.T) {
 	if s, err = OpenStore(root); err != nil || !slices.Contains(s.formatSnapshot().Features, packTableFeature) {
 		t.Fatalf("a damaged FORMAT.json: %v", err)
 	}
+	if f, err := readStoreFormat(root); err != nil || !formatAgrees(df141Read(t, filepath.Join(root, "FORMAT.json")), readFormatTwin(root)) || f.StoreID == "" {
+		t.Fatalf("the open left FORMAT.json damaged: %v", err)
+	}
 	mustOK(t, s.Close())
 }
 

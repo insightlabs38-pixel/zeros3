@@ -1,0 +1,13 @@
+recovery file, m=2: 0.145 of the archive, 0.46 s, 0.69 s CPU (with its verification)
+recovery file, m=4: 0.274 of the archive, 0.45 s, 0.68 s CPU (with its verification)
+par2 -r10: 0.142 of the archive, 0.03 s, 0.06 s CPU
+par2 -r22: 0.269 of the archive, 0.04 s, 0.07 s CPU
+                     file, m=2   file, m=4  par2, same  par2, same  two copies   whole again, of 20
+1 sector                    20          20          20          20          20
+10 sectors                  20          20          20          20           0
+40 sectors                   2          19          20          20           0
+1 run of 64 KiB             20          20          20          20          17
+1 run of 5%                 20          20          20          20          14
+1 run of 11%                20          20           0          20          16
+3 runs of 1%                19          20          20          20          12
+last 5% cut off             20          20          20          20           0
