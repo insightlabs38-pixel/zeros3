@@ -1,0 +1,44 @@
+code/defects.py: first run (tests as they were then), then the survivors again after TestDF209Lies was added and TestDF209Collected made to look at the generations.
+
+owner-of-the-base-unchecked: caught by TestDF209ChangesOfOwners
+exact-forgets-the-longer: caught by TestDF209Streams
+exact-page-skips: caught by TestDF209Changes
+shared-runs-not-loaded: caught by TestDF209Refused
+leaf-pair-ignored: caught by TestDF209Refused
+holes-of-a-whole-map-lost: caught by TestDF209Checkout
+patch-without-its-base: caught by TestDF209Checkout
+stamp-too-early: BUILD FAILED # zeros3 [zeros3.test]
+./zeros3.go:260413:6: declared and not used: d
+
+stamp-without-ctime: caught by TestDF209Refused
+changed-file-taken: caught by TestDF209Refused
+other-volume-taken: caught by TestDF209Refused
+base-by-name-only: SURVIVED
+local-chunk-unchecked: SURVIVED
+tail-of-a-block-kept: caught by TestDF209Refused
+placed-unannounced: caught by TestDF209Cuts
+finished-then-trusted: SURVIVED
+log-unchecked: SURVIVED
+log-forgotten: caught by TestDF209Cuts
+shrunk-disk-keeps-its-end: caught by TestDF209Checkout
+lock-ignored: BUILD FAILED # zeros3 [zeros3.test]
+./zeros3.go:260440:6: declared and not used: err
+
+hold-forgotten: SURVIVED
+stream-onto-any-base: caught by TestDF209Streams
+fork-loses-its-origin-name: caught by TestDF209Streams
+stream-adds-to-content: caught by TestDF209Streams
+stream-end-not-needed: caught by TestDF209StreamEnds
+export-diff-without-zeros: caught by TestDF209Streams
+nbd-first-range-skipped: caught by TestDF209NBD
+nbd-writer-offered: caught by TestDF209NBD
+nbd-strangers-named: caught by TestDF209NBD
+done
+--- again
+stamp-too-early: SURVIVED
+lock-ignored: caught by TestDF209Refused
+base-by-name-only: caught by TestDF209Lies
+local-chunk-unchecked: caught by TestDF209Lies
+finished-then-trusted: caught by TestDF209Lies
+log-unchecked: caught by TestDF209Lies
+hold-forgotten: caught by TestDF209Collected

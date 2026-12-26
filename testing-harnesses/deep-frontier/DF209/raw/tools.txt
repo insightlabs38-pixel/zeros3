@@ -1,0 +1,16 @@
+== Ceph's rbd: merge-diff of single steps gives what one step gives
+{"volume":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a","generation":2,"from":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.1","to":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.2","size":536870912,"data_bytes":7618560,"zero_bytes":0,"records":297}
+merged 0..1: exact
+{"volume":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a","generation":4,"from":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.2","to":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.4","size":536870912,"data_bytes":25157632,"zero_bytes":0,"records":332}
+merged 0..2: exact
+{"volume":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a","generation":7,"from":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.4","to":"01a2b2ad-edac-7e08-8419-bcf7f99ad86a.7","size":536870912,"data_bytes":38363136,"zero_bytes":0,"records":167}
+merged 0..3: exact
+== a merged difference (version 1 or 2, by rbd) onto a volume that holds the first state
+zeros3: volume: the head generation is not the expected one: the stream goes from "01a2b2ad-edac-7e08-8419-bcf7f99ad86a.2", the head of volume 01a2b2ae-8cf1-7058-8ff2-8c2c8f000aff is 01a2b2ae-8cf1-7058-8ff2-8c2c8f000aff.1 or 01a2b2ad-edac-7e08-8419-bcf7f99ad86a.1
+exact
+/tmp/tmp.0wW4Oymv7R/fs: 1002/32768 files (10.2% non-contiguous), 16847/131072 blocks
+== nbdinfo and qemu-img see the same changed ranges as 'volume changes'
+step 1: 297 ranges, 7618560 bytes, all three equal
+step 2: 332 ranges, 25157632 bytes, all three equal
+step 3: 167 ranges, 38363136 bytes, all three equal
+exit 0
