@@ -1,0 +1,8 @@
+=== RUN   TestBacklogRootHeadWitness1667
+    regression_test.go:122: root1667 native stale selection refused for volume and tree; ordinary kept=[15 16]/[15 16] exact deep
+--- PASS: TestBacklogRootHeadWitness1667 (0.01s)
+=== RUN   TestBacklogTypedRetentionHeadHealth1667
+    regression_test.go:199: health1667 kind=volumes prior=2 head=3 removed=0 retained=[1 2 3] err=retain: newer root is unreadable: 01a2b1bf-b9be-7dd1-9b0d-a1751fa19e25/0000000000000003: volume: corrupt root: checksum
+    regression_test.go:199: health1667 kind=filetrees prior=2 head=3 removed=0 retained=[1 2 3] err=retain: newer root is unreadable: 01a2b1bf-b9bf-72c8-8483-076c558798b6/0000000000000003: tree: corrupt root: checksum
+--- PASS: TestBacklogTypedRetentionHeadHealth1667 (0.00s)
+PASS

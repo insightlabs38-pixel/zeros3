@@ -1,0 +1,188 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157303,7 +157303,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "18e578ec87ba9902bf085acea6d5f7af7e2721ff4c55567705ad6b4ce98b32e0"
+ 
+ // END rgProducerSource
+ 
+@@ -197805,10 +197805,13 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	if len(gens) == 0 {
++		return errNoSuchVolume
++	}
+ 	if gen == gens[len(gens)-1] {
+ 		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
+ 	}
+-	return s.volRemove(vol, []uint64{gen}, false)
++	return s.volRemove(vol, []uint64{gen}, false, gens[len(gens)-1])
+ }
+ 
+ // VolumeRetain deletes the generations of vol older than its keep newest, except those with an open reader, and
+@@ -197819,8 +197822,9 @@
+ 		return 0, err
+ 	}
+ 	n := 0
++	var proof rootRetentionProof
+ 	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
+-		if err := s.volRemove(vol, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
++		if err := s.removeRootsWithProof(volumeKind, vol, []uint64{g}, false, &proof, gens[len(gens)-1]); errors.Is(err, errVolumeBusy) {
+ 			continue
+ 		} else if err != nil {
+ 			return n, err
+@@ -197839,11 +197843,52 @@
+ 	return s.volRemove(vol, gens, true)
+ }
+ 
+-func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
+-	return s.removeRoots(volumeKind, vol, gens, all)
++func (s *Store) volRemove(vol string, gens []uint64, all bool, newer ...uint64) error {
++	return s.removeRoots(volumeKind, vol, gens, all, newer...)
++}
++
++// rootRetentionProof is local to one explicit retention pass. A generation
++// descriptor is immutable under vols.mu; an inode identity change requires
++// reading and checking it again. This is a metadata check, not a deep CAS
++// closure proof or a guarantee against undetectable media faults.
++type rootRetentionProof struct {
++	gen uint64
++	id  fileIdent
++}
++
++func (s *Store) checkRetentionRoot(k *rootKind, vol string, gen uint64, proof *rootRetentionProof) error {
++	path := s.rootPath(k, vol, gen)
++	before, ok := fileIdentOf(path)
++	if !ok {
++		return fmt.Errorf("%w: cannot identify newer root %s", k.corrupt, volKey(vol, gen))
++	}
++	if proof != nil && proof.gen == gen && proof.id == before && before.ctime != (syscall.Timespec{}) {
++		return nil
++	}
++	var err error
++	if k == volumeKind {
++		_, err = s.VolumeRootAt(vol, gen)
++	} else {
++		_, err = s.FileTreeRootAt(vol, gen)
++	}
++	if err != nil {
++		return fmt.Errorf("retain: newer root is unreadable: %w", err)
++	}
++	after, ok := fileIdentOf(path)
++	if !ok || before != after {
++		return fmt.Errorf("%w: newer root changed while checked", k.corrupt)
++	}
++	if proof != nil {
++		proof.gen, proof.id = gen, after
++	}
++	return nil
+ }
+ 
+-func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) error {
++func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool, newer ...uint64) error {
++	return s.removeRootsWithProof(k, vol, gens, all, nil, newer...)
++}
++
++func (s *Store) removeRootsWithProof(k *rootKind, vol string, gens []uint64, all bool, proof *rootRetentionProof, newer ...uint64) error {
+ 	if s.sharedOpen {
+ 		return errors.New("volume: the store is open read-only")
+ 	}
+@@ -197854,6 +197899,36 @@
+ 		if all && (s.vols.writers[vol] != nil || s.vols.trees[vol] != nil) {
+ 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, vol)
+ 		}
++		if !all && len(gens) != 0 {
++			// Generation listing outside this lock can be stale after a
++			// delete/import. Reprove that a newer root still exists before
++			// deleting any selected generations. The caller's known newer
++			// root avoids rescanning the directory at every retention step.
++			last, witness := slices.Max(gens), uint64(0)
++			if len(newer) != 0 && newer[0] > last {
++				if fi, err := os.Lstat(s.rootPath(k, vol, newer[0])); err == nil && fi.Mode().IsRegular() {
++					witness = newer[0]
++				} else if err != nil && !os.IsNotExist(err) {
++					return err
++				}
++			}
++			if witness == 0 {
++				live, err := s.rootGenerations(k, vol)
++				if err != nil {
++					return err
++				}
++				if len(live) == 0 || live[len(live)-1] < last {
++					return k.none
++				}
++				if live[len(live)-1] == last {
++					return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, last)
++				}
++				witness = live[len(live)-1]
++			}
++			if err := s.checkRetentionRoot(k, vol, witness, proof); err != nil {
++				return err
++			}
++		}
+ 		for _, g := range gens {
+ 			if s.vols.readers[volKey(vol, g)] > 0 {
+ 				return fmt.Errorf("%w: generation %d has an open reader", errVolumeBusy, g)
+@@ -202421,7 +202496,7 @@
+ 	for _, g := range own {
+ 		if g >= head {
+ 			left = append(left, g)
+-		} else if err := s.volRemove(vol, []uint64{g}, false); err != nil && !errors.Is(err, errNoSuchVolume) {
++		} else if err := s.volRemove(vol, []uint64{g}, false, head); err != nil && !errors.Is(err, errNoSuchVolume) {
+ 			left = append(left, g)
+ 		}
+ 	}
+@@ -207253,10 +207328,13 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	if len(gens) == 0 {
++		return errNoSuchFileTree
++	}
+ 	if gen == gens[len(gens)-1] {
+ 		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
+ 	}
+-	return s.removeRoots(fileTreeKind, id, []uint64{gen}, false)
++	return s.removeRoots(fileTreeKind, id, []uint64{gen}, false, gens[len(gens)-1])
+ }
+ 
+ // FileTreeRetain deletes the generations older than the keep newest, except those with an open reader, and returns
+@@ -207267,8 +207345,9 @@
+ 		return 0, err
+ 	}
+ 	n := 0
++	var proof rootRetentionProof
+ 	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
+-		if err := s.removeRoots(fileTreeKind, id, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
++		if err := s.removeRootsWithProof(fileTreeKind, id, []uint64{g}, false, &proof, gens[len(gens)-1]); errors.Is(err, errVolumeBusy) {
+ 			continue
+ 		} else if err != nil {
+ 			return n, err
+@@ -213205,11 +213284,11 @@
+ 		return nil
+ 	}
+ 	tree := m.w.id
+-	err := m.s.removeRoots(fileTreeKind, tree, old, false)
++	err := m.s.removeRoots(fileTreeKind, tree, old, false, head)
+ 	if errors.Is(err, errVolumeBusy) {
+ 		var left []uint64
+ 		for i, g := range old {
+-			if err = m.s.removeRoots(fileTreeKind, tree, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
++			if err = m.s.removeRoots(fileTreeKind, tree, []uint64{g}, false, head); errors.Is(err, errVolumeBusy) {
+ 				left, err = append(left, g), nil
+ 			} else if err != nil {
+ 				left = append(left, old[i:]...)
+@@ -229623,7 +229702,7 @@
+ 		for i := range r.Members {
+ 			named[r.Members[i].root()]--
+ 		}
+-		if err := s.removeRoots(fileTreeKind, series, []uint64{r.Generation}, false); errors.Is(err, errVolumeBusy) {
++		if err := s.removeRoots(fileTreeKind, series, []uint64{r.Generation}, false, t.Head().Gen); errors.Is(err, errVolumeBusy) {
+ 			res.Kept++
+ 		} else if err != nil {
+ 			return res, err

@@ -1,0 +1,14 @@
+overall=1
+A	0	^TestFirst$
+B	1	^TestSecond$
+--- individual output
+=== RUN   TestFirst
+    ref_A_test.go:3: first
+--- PASS: TestFirst (0.00s)
+PASS
+=== RUN   TestSecond
+    ref_B_test.go:3: intentional negative control
+--- FAIL: TestSecond (0.00s)
+FAIL
+--- exact shared binary
+e411dcab4a40524dc51626e4915c6711025fa1655248ab91d35659b7d24758d7  /tmp/zs-reference-group.gS1RNP/test
