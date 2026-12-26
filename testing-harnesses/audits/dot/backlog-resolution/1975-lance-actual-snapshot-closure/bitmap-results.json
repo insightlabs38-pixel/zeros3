@@ -1,0 +1,114 @@
+[
+  {
+    "flags": 0,
+    "writer_flags": 0,
+    "version": 1,
+    "fragments": [
+      {
+        "id": 0,
+        "physical_rows": 50000,
+        "rows": 50000,
+        "files": [
+          {
+            "path": "110010100111101100010111c55ce74b90bd554219921eca72.lance",
+            "fields": [
+              0,
+              1
+            ],
+            "column_indices": [
+              0,
+              1
+            ],
+            "size": 151307
+          }
+        ]
+      }
+    ],
+    "indices": [],
+    "deletions": [],
+    "paths": [
+      "_transactions/0-540c8716-c59f-4f85-9751-777a4ce5ec94.txn",
+      "_versions/18446744073709551614.manifest",
+      "data/110010100111101100010111c55ce74b90bd554219921eca72.lance"
+    ],
+    "case": "bitmap-control",
+    "rows": 50000,
+    "digest": "67290c7f559ec5e55b225e378a713c60b6e987bc68f593720cbd98983e7b8c34",
+    "receipt": {
+      "_transactions/0-540c8716-c59f-4f85-9751-777a4ce5ec94.txn": {
+        "bytes": 184,
+        "sha256": "e302e5fb184c0f61f1e1860984bf3bd2dae401513f6421aa2460648518be1488"
+      },
+      "_versions/18446744073709551614.manifest": {
+        "bytes": 445,
+        "sha256": "6fecc90febe8d7ff18749297592c2ca02e919a68ffce94582e9a16dcf95c7f33"
+      },
+      "data/110010100111101100010111c55ce74b90bd554219921eca72.lance": {
+        "bytes": 151307,
+        "sha256": "1b528d3aa8b5b767f917879688669d5bef0e6590226036576f49c82eef257f04"
+      }
+    }
+  },
+  {
+    "flags": 1,
+    "writer_flags": 1,
+    "version": 2,
+    "fragments": [
+      {
+        "id": 0,
+        "physical_rows": 50000,
+        "rows": 7143,
+        "files": [
+          {
+            "path": "110010100111101100010111c55ce74b90bd554219921eca72.lance",
+            "fields": [
+              0,
+              1
+            ],
+            "column_indices": [
+              0,
+              1
+            ],
+            "size": 151307
+          }
+        ]
+      }
+    ],
+    "indices": [],
+    "deletions": [
+      {
+        "fragment": 0,
+        "where": "_deletions/0-1-8374608968917549713.bin",
+        "kind": 1,
+        "count": 42857
+      }
+    ],
+    "paths": [
+      "_deletions/0-1-8374608968917549713.bin",
+      "_transactions/1-0547f201-bd2c-4f0b-a587-06c33b86a0b4.txn",
+      "_versions/18446744073709551613.manifest",
+      "data/110010100111101100010111c55ce74b90bd554219921eca72.lance"
+    ],
+    "case": "bitmap-control",
+    "rows": 7143,
+    "digest": "32327651140c2e6d110a6bd42de557cd87b51bcb17a96e7796e7eb5b389bfbfe",
+    "receipt": {
+      "_deletions/0-1-8374608968917549713.bin": {
+        "bytes": 8208,
+        "sha256": "56dcfcccaae236f9f163f9207a690d6d066c1651cff8d23a35624358b86bf23e"
+      },
+      "_transactions/1-0547f201-bd2c-4f0b-a587-06c33b86a0b4.txn": {
+        "bytes": 158,
+        "sha256": "c8594abd6beea08d84e2776c9c52b3a8745cd18e378eb64ffdab717deaf0092c"
+      },
+      "_versions/18446744073709551613.manifest": {
+        "bytes": 443,
+        "sha256": "b9bf87e981e27b13328c21d680f0e23257dffcb2bafdd1b06549afa13c955910"
+      },
+      "data/110010100111101100010111c55ce74b90bd554219921eca72.lance": {
+        "bytes": 151307,
+        "sha256": "1b528d3aa8b5b767f917879688669d5bef0e6590226036576f49c82eef257f04"
+      }
+    }
+  }
+]

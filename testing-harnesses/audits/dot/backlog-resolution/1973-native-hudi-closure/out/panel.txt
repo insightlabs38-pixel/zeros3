@@ -1,0 +1,55 @@
+=== RUN   TestBacklogNativeHudiClosure1973
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/1
+    regression_test.go:169: actual native selected tree cow-v9-1 files=57 bytes=427831 data=1 metadata=28 blocks=0 digest=8ef0f0baef6d00ea646e948fff53e766e6860bb2092bb2f140c003b2bf44309a
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/2
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/3
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/4
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/5
+    regression_test.go:169: actual native selected tree cow-v9-5 files=141 bytes=1381334 data=3 metadata=84 blocks=0 digest=b8189de8bfc3b08dcf33911d640c3a462cd865ae50c285fafd940326f2dc3fa9
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/1
+    regression_test.go:169: actual native selected tree mor-v9-1 files=57 bytes=427822 data=1 metadata=28 blocks=0 digest=7de22b7824421495d6bbb81770fb44544363b5007480a5faba3aca3027f77b83
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/2
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/3
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/4
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/5
+    regression_test.go:169: actual native selected tree mor-v9-5 files=130 bytes=1177725 data=5 metadata=71 blocks=2 digest=6852b16b06b495e0fb68b5a2204614f4edcd892b8f45975f2e4d238c3d04f29c
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/6
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v8/1
+    regression_test.go:169: actual native selected tree cow-v8-1 files=57 bytes=427818 data=1 metadata=28 blocks=0 digest=054eae4a7f7f39d00c9418b617668b82b5891027be3d42cde5d703adae9a9fc3
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v8/2
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v8/3
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v8/4
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v8/5
+    regression_test.go:169: actual native selected tree cow-v8-5 files=141 bytes=1381177 data=3 metadata=84 blocks=0 digest=5ed92d3eb324c125e2be31180c49b9630167ba4306e7af6d15998e201758fe39
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/7
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/8
+=== RUN   TestBacklogNativeHudiClosure1973/cow-v9/6
+=== RUN   TestBacklogNativeHudiClosure1973/mor-v9/9
+    regression_test.go:169: actual native selected tree mor-v9-9 files=180 bytes=1748105 data=5 metadata=97 blocks=2 digest=01eac99f5e19cb584a5590c42e888614d9d7b46afcde62169faec8139a8e1043
+=== NAME  TestBacklogNativeHudiClosure1973
+    regression_test.go:195: full retained source cow-v8 exact current selection 141 files
+    regression_test.go:195: full retained source cow-v9 exact current selection 161 files
+    regression_test.go:195: full retained source mor-v9 exact current selection 180 files
+    regression_test.go:208: all 20 actual native selected Hudi closures
+--- PASS: TestBacklogNativeHudiClosure1973 (8.76s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/1 (0.18s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/2 (0.17s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/3 (0.19s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/4 (0.24s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/5 (0.37s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/1 (0.15s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/2 (1.30s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/3 (0.27s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/4 (0.24s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/5 (0.34s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/6 (0.31s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v8/1 (0.15s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v8/2 (0.17s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v8/3 (0.19s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v8/4 (1.18s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v8/5 (0.38s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/7 (0.29s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/8 (0.38s)
+    --- PASS: TestBacklogNativeHudiClosure1973/cow-v9/6 (0.27s)
+    --- PASS: TestBacklogNativeHudiClosure1973/mor-v9/9 (0.33s)
+PASS

@@ -1,0 +1,28 @@
+classic-v1 1 create 6 317207 0 0
+classic-v1 2 append 10 632846 0 0
+classic-v1 3 add-field 18 664561 0 0
+classic-v1 4 sparse-delete 22 665746 4 0
+classic-v1 5 dense-delete 26 672532 8 0
+classic-v1 6 scalar-index 28 736366 8 1
+classic-v1 7 update 29 745882 8 1
+classic-v1 8 compaction-intermediate 29 742934 8 1
+classic-v1 9 compact 6 593500 0 1
+stable-v2 1 create 6 280996 0 0
+stable-v2 2 append 10 561558 0 0
+stable-v2 3 add-field 18 579137 0 0
+stable-v2 4 sparse-delete 22 579980 4 0
+stable-v2 5 dense-delete 26 587098 8 0
+stable-v2 6 scalar-index 28 613195 8 1
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+stable-v2 7 vector-index 30 798346 8 2
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+stable-v2 8 update 31 808778 8 2
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+stable-v2 9 compaction-intermediate 31 804918 8 2
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+[2026-12-26T23:23:25Z WARN  lance::dataset::scanner::plan] Deprecation warning, this behavior will change in the future. This search specified output columns but did not include `_distance`.  Currently the `_distance` column will be included.  In the future it will not.  Call `disable_scoring_autoprojection` to adopt the future behavior and avoid this warning
+stable-v2 10 compact 8 505129 0 2
+[{'case': 'classic-v1', 'versions': 9, 'separate': 5771574, 'union': 1352343, 'objects': 56}, {'case': 'stable-v2', 'versions': 10, 'separate': 6119135, 'union': 1155652, 'objects': 61}]

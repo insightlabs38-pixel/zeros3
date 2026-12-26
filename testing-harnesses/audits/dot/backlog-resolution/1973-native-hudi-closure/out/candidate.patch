@@ -1,0 +1,850 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "3013cb19d40b87664e1ab5ebb27378218af7a683eb959f8320d2a346e0d0d834"
+ 
+ // END rgProducerSource
+ 
+@@ -222038,11 +222038,838 @@
+ 	return total, put(meta)
+ }
+ 
++type hudiStatNative struct {
++	partition, id, path, base, prev string
++	logs                            []string
++	size                            int64
++}
++type hudiEventNative struct {
++	requested, completion, kind string
++	writes                      []hudiStatNative
++	replaces                    map[string][]string
++}
++type hudiGroupNative struct{ partition, id string }
++type hudiSliceNative struct {
++	Base string
++	Logs []string
++}
++
++const hudiNameFieldNative = 1 << 30 // dynamic Hudi Avro schema uses names rather than Iceberg IDs
++func hudiRelativeNative(p string) (string, error) {
++	if p == "" || strings.HasPrefix(p, "/") || strings.Contains(p, "://") || strings.ContainsRune(p, 0) {
++		return "", fmt.Errorf("nonrelative Hudi path")
++	}
++	for _, v := range strings.Split(p, "/") {
++		if v == "" || v == "." || v == ".." {
++			return "", fmt.Errorf("noncanonical Hudi path")
++		}
++	}
++	return p, nil
++}
++func hudiJoinNative(part, name string) (string, error) {
++	if part == "" {
++		return hudiRelativeNative(name)
++	}
++	return hudiRelativeNative(part + "/" + name)
++}
++func hudiStringNative(b []byte) (string, int, error) {
++	n, k := binary.Varint(b)
++	if k <= 0 || n < 0 || n > int64(len(b)-k) || !utf8.Valid(b[k:k+int(n)]) {
++		return "", 0, fmt.Errorf("invalid Avro string")
++	}
++	return string(b[k : k+int(n)]), k + int(n), nil
++}
++func hudiUnionNative(t *bergAvroType, b []byte) (*bergAvroType, []byte, error) {
++	for t != nil && t.kind == "union" {
++		v, n := binary.Varint(b)
++		if n <= 0 || v < 0 || v >= int64(len(t.union)) {
++			return nil, nil, fmt.Errorf("invalid Avro union")
++		}
++		t, b = t.union[v], b[n:]
++	}
++	if t != nil && t.kind == "null" {
++		return nil, nil, nil
++	}
++	return t, b, nil
++}
++func hudiArrayStringsNative(t *bergAvroType, b []byte) ([]string, error) {
++	t, b, e := hudiUnionNative(t, b)
++	if e != nil || t == nil {
++		return nil, e
++	}
++	if t.kind != "array" {
++		return nil, fmt.Errorf("expected Avro array")
++	}
++	var out []string
++	var err error
++	n, ok := t.items(b, 0, func(v []byte) {
++		if err != nil {
++			return
++		}
++		it, raw, e := hudiUnionNative(t.item, v)
++		if e != nil || it == nil || it.kind != "string" {
++			err = fmt.Errorf("invalid Avro array element")
++			return
++		}
++		q, n, e := hudiStringNative(raw)
++		if e != nil || n != len(raw) {
++			err = fmt.Errorf("bad string element")
++			return
++		}
++		out = append(out, q)
++	})
++	if !ok || n != len(b) {
++		return nil, fmt.Errorf("invalid Avro array geometry")
++	}
++	return out, err
++}
++func hudiRecordNative(r *bergAvroRecord, e *hudiEventNative) error {
++	t, b, _ := r.value(hudiNameFieldNative, "partitionToWriteStats")
++	if t == nil || t.kind != "map" {
++		return fmt.Errorf("no Hudi write map")
++	}
++	var bad error
++	seen := map[string]bool{}
++	n, ok := t.items(b, 0, func(raw []byte) {
++		if bad != nil {
++			return
++		}
++		part, k, err := hudiStringNative(raw)
++		if err != nil || seen[part] {
++			bad = fmt.Errorf("bad/duplicate partition")
++			return
++		}
++		seen[part] = true
++		array, body, err := hudiUnionNative(t.item, raw[k:])
++		if err != nil || array == nil || array.kind != "array" {
++			bad = fmt.Errorf("bad Hudi write items")
++			return
++		}
++		used, good := array.items(body, 0, func(v []byte) {
++			if bad != nil {
++				return
++			}
++			rec, b, err := hudiUnionNative(array.item, v)
++			if err != nil || rec == nil {
++				bad = fmt.Errorf("invalid stat record")
++				return
++			}
++			x, err := rec.cut(b)
++			if err != nil {
++				bad = err
++				return
++			}
++			var w hudiStatNative
++			w.partition = part
++			w.id, _ = x.text(hudiNameFieldNative, "fileId")
++			w.path, _ = x.text(hudiNameFieldNative, "path")
++			w.base, _ = x.text(hudiNameFieldNative, "baseFile")
++			w.prev, _ = x.text(hudiNameFieldNative, "prevCommit")
++			if p, yes := x.text(hudiNameFieldNative, "partitionPath"); yes && p != part {
++				bad = fmt.Errorf("Hudi partition mismatch")
++				return
++			}
++			if n, yes := x.long(hudiNameFieldNative, "fileSizeInBytes"); yes {
++				w.size = n
++			} else {
++				w.size = -1
++			}
++			a, b, _ := x.value(hudiNameFieldNative, "logFiles")
++			w.logs, err = hudiArrayStringsNative(a, b)
++			if err != nil {
++				bad = err
++				return
++			}
++			if w.id == "" || w.path == "" {
++				bad = fmt.Errorf("missing stat path/id")
++				return
++			}
++			e.writes = append(e.writes, w)
++		})
++		if !good || used != len(body) {
++			bad = fmt.Errorf("invalid Hudi write stats array")
++		}
++	})
++	if !ok || n != len(b) {
++		return fmt.Errorf("invalid Hudi map geometry")
++	}
++	if bad != nil {
++		return bad
++	}
++	t, b, _ = r.value(hudiNameFieldNative, "partitionToReplaceFileIds")
++	if t == nil {
++		return nil
++	}
++	if t.kind != "map" {
++		return fmt.Errorf("replace map kind")
++	}
++	e.replaces = map[string][]string{}
++	n, ok = t.items(b, 0, func(v []byte) {
++		if bad != nil {
++			return
++		}
++		p, k, err := hudiStringNative(v)
++		if err != nil {
++			bad = err
++			return
++		}
++		if _, exists := e.replaces[p]; exists {
++			bad = fmt.Errorf("duplicate replacement partition")
++			return
++		}
++		e.replaces[p], bad = hudiArrayStringsNative(t.item, v[k:])
++	})
++	if !ok || n != len(b) {
++		return fmt.Errorf("replace map geometry")
++	}
++	return bad
++}
++
++func hudiClosureNative(src hudiNativeSource) (map[hudiGroupNative]hudiSliceNative, map[string]bool, map[string]bool, error) {
++	ev, e := hudiEventsNative(src)
++	if e != nil {
++		return nil, nil, nil, e
++	}
++	groups := map[hudiGroupNative]hudiSliceNative{}
++	instants := map[string]bool{}
++	sizes := map[string]int64{}
++	for _, v := range ev {
++		if e := src.ctx.Err(); e != nil {
++			return nil, nil, nil, e
++		}
++		instants[v.requested] = true
++		for p, ids := range v.replaces {
++			for _, id := range ids {
++				k := hudiGroupNative{p, id}
++				if _, ok := groups[k]; !ok {
++					return nil, nil, nil, fmt.Errorf("unknown replaced group")
++				}
++				delete(groups, k)
++			}
++		}
++		for _, w := range v.writes {
++			filePath, e := hudiRelativeNative(w.path)
++			if e != nil {
++				return nil, nil, nil, e
++			}
++			dir, name := path.Dir(filePath), path.Base(filePath)
++			if dir == "." {
++				dir = ""
++			}
++			if dir != w.partition {
++				return nil, nil, nil, fmt.Errorf("physical partition")
++			}
++			k := hudiGroupNative{w.partition, w.id}
++			cur := groups[k]
++			if strings.HasPrefix(name, ".") && strings.Contains(name, ".log.") {
++				if !strings.HasPrefix(name, "."+w.id+"_") {
++					return nil, nil, nil, fmt.Errorf("log group")
++				}
++				if w.base != "" && w.base != "null" {
++					p, e := hudiJoinNative(w.partition, w.base)
++					if e != nil {
++						return nil, nil, nil, e
++					}
++					if cur.Base != "" && cur.Base != p {
++						return nil, nil, nil, fmt.Errorf("log base changed")
++					}
++					cur.Base = p
++				}
++				if !slices.Contains(cur.Logs, filePath) {
++					cur.Logs = append(cur.Logs, filePath)
++				}
++				for _, name := range w.logs {
++					p, e := hudiJoinNative(w.partition, name)
++					if e != nil {
++						return nil, nil, nil, e
++					}
++					if !slices.Contains(cur.Logs, p) {
++						cur.Logs = append(cur.Logs, p)
++					}
++				}
++			} else {
++				if !strings.HasPrefix(name, w.id+"_") {
++					return nil, nil, nil, fmt.Errorf("base group")
++				}
++				cur = hudiSliceNative{Base: filePath}
++			}
++			groups[k] = cur
++			if w.size >= 0 {
++				sizes[filePath] = w.size
++			}
++		}
++	}
++	active := map[string]bool{}
++	for _, v := range groups {
++		if v.Base != "" {
++			active[v.Base] = true
++		}
++		for _, p := range v.Logs {
++			active[p] = true
++		}
++	}
++	for p := range active {
++		st, e := src.r.Stat(src.name(p))
++		if e != nil || st.Type != 0 || st.Size < sizes[p] {
++			return nil, nil, nil, fmt.Errorf("active Hudi file missing/short: %s", p)
++		}
++	}
++	return groups, active, instants, nil
++}
++
++type hudiBlockNative struct {
++	Type                  uint32
++	Instant               string
++	ContentBytes, Records int64
++	Start, End            int64
++}
++
++func hudiLogNative(r io.ReaderAt, size int64, instants map[string]bool) ([]hudiBlockNative, error) {
++	var out []hudiBlockNative
++	at := int64(0)
++	read := func(p []byte, off int64) error {
++		if off < 0 || off > size || int64(len(p)) > size-off {
++			return io.ErrUnexpectedEOF
++		}
++		return repPQreadFull(r, p, off)
++	}
++	for at < size {
++		start := at
++		var head [22]byte
++		if e := read(head[:], at); e != nil {
++			return nil, e
++		}
++		if string(head[:6]) != "#HUDI#" || binary.BigEndian.Uint32(head[14:]) != 1 {
++			return nil, fmt.Errorf("invalid actual Hudi frame")
++		}
++		length := binary.BigEndian.Uint64(head[6:])
++		if length > uint64(size-at-14) || length < 16 {
++			return nil, fmt.Errorf("Hudi block bounds")
++		}
++		end := at + 14 + int64(length)
++		typ := binary.BigEndian.Uint32(head[18:])
++		at += 22
++		parseMap := func() (map[uint32]string, error) {
++			var w [8]byte
++			if at > end-12 || read(w[:4], at) != nil {
++				return nil, io.ErrUnexpectedEOF
++			}
++			count := binary.BigEndian.Uint32(w[:4])
++			at += 4
++			if uint64(count) > uint64(end-at-8)/8 {
++				return nil, fmt.Errorf("Hudi metadata map")
++			}
++			m := map[uint32]string{}
++			for i := uint32(0); i < count; i++ {
++				if at > end-16 || read(w[:], at) != nil {
++					return nil, io.ErrUnexpectedEOF
++				}
++				k, n := binary.BigEndian.Uint32(w[:4]), binary.BigEndian.Uint32(w[4:])
++				at += 8
++				if int64(n) > end-at-8 {
++					return nil, io.ErrUnexpectedEOF
++				}
++				if _, ok := m[k]; ok {
++					return nil, fmt.Errorf("duplicate Hudi metadata")
++				}
++				// Only the completed requested instant is needed for physical closure.
++				if k == 0 {
++					if n > 128 {
++						return nil, fmt.Errorf("Hudi instant width")
++					}
++					b := make([]byte, n)
++					if e := read(b, at); e != nil {
++						return nil, e
++					}
++					m[k] = string(b)
++				} else {
++					m[k] = ""
++				}
++				at += int64(n)
++			}
++			return m, nil
++		}
++		h, e := parseMap()
++		if e != nil {
++			return nil, e
++		}
++		if !instants[h[0]] {
++			return nil, fmt.Errorf("uncommitted Hudi log block")
++		}
++		var word [8]byte
++		if at > end-16 || read(word[:], at) != nil {
++			return nil, io.ErrUnexpectedEOF
++		}
++		n := binary.BigEndian.Uint64(word[:])
++		at += 8
++		if end-at < 12 || n > uint64(end-at-12) {
++			return nil, io.ErrUnexpectedEOF
++		}
++		records := int64(-1)
++		switch typ {
++		case 5:
++			f, e := repPQOpen(io.NewSectionReader(r, at, int64(n)), int64(n), repStructuredParquetLimits())
++			if e != nil {
++				return nil, e
++			}
++			records = f.NumRows
++		case 1, 3, 4, 6:
++		default:
++			return nil, fmt.Errorf("unsupported Hudi block type %d", typ)
++		}
++		at += int64(n)
++		if _, e = parseMap(); e != nil {
++			return nil, e
++		}
++		if at != end-8 || read(word[:], at) != nil || binary.BigEndian.Uint64(word[:]) != length+6 {
++			return nil, fmt.Errorf("Hudi reverse block extent")
++		}
++		at = end
++		out = append(out, hudiBlockNative{typ, h[0], int64(n), records, start, end})
++	}
++	return out, nil
++}
++
++type hudiNativeSource struct {
++	r      *FileTreeReader
++	prefix string
++	ctx    context.Context
++}
++
++func (s hudiNativeSource) name(p string) string {
++	if p == "" {
++		return s.prefix
++	}
++	if s.prefix == "" {
++		return p
++	}
++	return path.Join(s.prefix, p)
++}
++func (s hudiNativeSource) open(p string) (*FileTreeFileReader, error) {
++	if e := s.ctx.Err(); e != nil {
++		return nil, e
++	}
++	return s.r.Open(s.name(p))
++}
++func (s hudiNativeSource) body(p string) ([]byte, error) {
++	f, e := s.open(p)
++	if e != nil {
++		return nil, e
++	}
++	if f.Info.Size < 0 || f.Info.Size > bergObjectMax {
++		return nil, fmt.Errorf("hudi metadata exceeds existing Avro metadata budget")
++	}
++	return io.ReadAll(io.NewSectionReader(f, 0, f.Info.Size))
++}
++func (s hudiNativeSource) sub(p string) hudiNativeSource {
++	return hudiNativeSource{s.r, s.name(p), s.ctx}
++}
++func (s hudiNativeSource) walk(p string, fn func(FileTreeInfo) error) error {
++	return s.r.Walk(s.name(p), func(f FileTreeInfo) error {
++		if e := s.ctx.Err(); e != nil {
++			return e
++		}
++		return fn(f)
++	})
++}
++
++var hudiNativeTimeline = regexp.MustCompile(`^([0-9]+)_([0-9]+)\.([a-z]+)$`)
++var hudiNativePending = regexp.MustCompile(`^([0-9]+)\.([a-z]+)\.(requested|inflight)$`)
++
++func hudiEventsNative(src hudiNativeSource) ([]hudiEventNative, error) {
++	hist := ".hoodie/timeline/history"
++	if _, e := src.r.Stat(src.name(hist)); e == nil {
++		if e = src.walk(hist, func(f FileTreeInfo) error {
++			if f.Type == 0 && f.Size > 0 {
++				return fmt.Errorf("hudi archived timeline not supported")
++			}
++			return nil
++		}); e != nil {
++			return nil, e
++		}
++	} else if !errors.Is(e, fs.ErrNotExist) {
++		return nil, e
++	}
++	entries, e := src.r.ReadDir(src.name(".hoodie/timeline"))
++	if e != nil {
++		return nil, e
++	}
++	var out []hudiEventNative
++	completed := map[string]string{}
++	pending := map[string]string{}
++	for _, f := range entries {
++		if e := src.ctx.Err(); e != nil {
++			return nil, e
++		}
++		if f.Type == fs.ModeDir {
++			continue
++		}
++		if f.Type != 0 {
++			return nil, fmt.Errorf("hudi timeline nonregular")
++		}
++		m := hudiNativeTimeline.FindStringSubmatch(f.Path)
++		if m == nil {
++			if m = hudiNativePending.FindStringSubmatch(f.Path); m != nil {
++				if old, yes := pending[m[1]]; yes && old != m[2] {
++					return nil, fmt.Errorf("hudi conflicting pending actions")
++				}
++				pending[m[1]] = m[2]
++			}
++			continue
++		}
++		if _, yes := completed[m[1]]; yes {
++			return nil, fmt.Errorf("hudi duplicate completed requested instant")
++		}
++		completed[m[1]] = m[3]
++		switch m[3] {
++		case "clean", "savepoint", "indexing":
++			continue
++		case "commit", "deltacommit", "replacecommit":
++		default:
++			return nil, fmt.Errorf("hudi unsupported completed action %s", m[3])
++		}
++		raw, e := src.body(".hoodie/timeline/" + f.Path)
++		if e != nil {
++			return nil, e
++		}
++		av, e := bergAvroOpen(raw)
++		if e != nil {
++			return nil, e
++		}
++		v := hudiEventNative{requested: m[1], completion: m[2], kind: m[3]}
++		records := 0
++		if e = av.each(nil, func(r *bergAvroRecord) error {
++			records++
++			if records != 1 {
++				return fmt.Errorf("hudi multiple timeline records")
++			}
++			return hudiRecordNative(r, &v)
++		}); e != nil {
++			return nil, e
++		}
++		if records != 1 {
++			return nil, fmt.Errorf("hudi missing event record")
++		}
++		out = append(out, v)
++	}
++	for instant, p := range pending {
++		c, ok := completed[instant]
++		if !ok || c != p && !(p == "compaction" && c == "commit") && !(p == "logcompaction" && c == "deltacommit") {
++			return nil, fmt.Errorf("hudi unresolved pending instant %s", instant)
++		}
++	}
++	slices.SortFunc(out, func(a, b hudiEventNative) int { return strings.Compare(a.completion, b.completion) })
++	for i := range out {
++		if i > 0 && (out[i-1].requested >= out[i].requested || out[i-1].completion >= out[i].completion) {
++			return nil, fmt.Errorf("hudi nonsequential timeline not supported")
++		}
++	}
++	if len(out) == 0 {
++		return nil, fmt.Errorf("hudi no completed data instant")
++	}
++	return out, nil
++}
++
++type HudiClosureFile struct {
++	Path   string `json:"path"`
++	Bytes  int64  `json:"bytes"`
++	SHA256 string `json:"sha256,omitempty"`
++}
++type HudiClosureResult struct {
++	Table            string            `json:"table"`
++	Version          int               `json:"version"`
++	Type             string            `json:"type"`
++	SourceGeneration uint64            `json:"source_generation"`
++	SourceCommitment string            `json:"source_commitment"`
++	DataFiles        int               `json:"data_files"`
++	MetadataFiles    int               `json:"metadata_files"`
++	UserLogBlocks    int               `json:"user_log_blocks"`
++	Files            []HudiClosureFile `json:"files"`
++	Bytes            int64             `json:"bytes"`
++	SHA256           string            `json:"closure_sha256,omitempty"`
++	TargetTree       string            `json:"target_tree,omitempty"`
++	TargetGeneration uint64            `json:"target_generation,omitempty"`
++}
++
++func hudiNativeProps(src hudiNativeSource) (map[string]string, error) {
++	b, e := src.body(".hoodie/hoodie.properties")
++	if e != nil {
++		return nil, e
++	}
++	p := map[string]string{}
++	for _, line := range strings.Split(string(b), "\n") {
++		line = strings.TrimSpace(line)
++		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "!") {
++			continue
++		}
++		k, v, yes := strings.Cut(line, "=")
++		if !yes || k == "" {
++			return nil, fmt.Errorf("hudi unsupported properties syntax")
++		}
++		if _, yes = p[k]; yes {
++			return nil, fmt.Errorf("hudi duplicate property")
++		}
++		p[k] = v
++	}
++	if p["hoodie.table.version"] != "8" && p["hoodie.table.version"] != "9" {
++		return nil, fmt.Errorf("hudi unsupported table version")
++	}
++	if p["hoodie.table.type"] != "COPY_ON_WRITE" && p["hoodie.table.type"] != "MERGE_ON_READ" {
++		return nil, fmt.Errorf("hudi unsupported table type")
++	}
++	if p["hoodie.table.cdc.enabled"] == "true" || p["hoodie.table.multiple.base.file.formats.enable"] == "true" {
++		return nil, fmt.Errorf("hudi CDC / mixed base format closure not covered")
++	}
++	return p, nil
++}
++func hudiNativePlan(src hudiNativeSource, deep bool) (HudiClosureResult, error) {
++	var res HudiClosureResult
++	props, e := hudiNativeProps(src)
++	if e != nil {
++		return res, e
++	}
++	if props["hoodie.table.base.file.format"] != "PARQUET" {
++		return res, fmt.Errorf("hudi unsupported user base format")
++	}
++	res.Version, _ = strconv.Atoi(props["hoodie.table.version"])
++	res.Table = props["hoodie.table.name"]
++	res.Type = props["hoodie.table.type"]
++	_, active, instants, e := hudiClosureNative(src)
++	if e != nil {
++		return res, e
++	}
++	res.DataFiles = len(active)
++	paths := map[string]bool{}
++	for p := range active {
++		paths[p] = true
++		if strings.Contains(path.Base(p), ".log.") {
++			if res.Type != "MERGE_ON_READ" {
++				return res, fmt.Errorf("hudi log in copy-on-write table")
++			}
++			f, e := src.open(p)
++			if e != nil {
++				return res, e
++			}
++			blocks, e := hudiLogNative(f, f.Info.Size, instants)
++			if e != nil {
++				return res, e
++			}
++			if len(blocks) == 0 {
++				return res, fmt.Errorf("hudi empty selected log")
++			}
++			res.UserLogBlocks += len(blocks)
++		} else if !strings.HasSuffix(p, ".parquet") {
++			return res, fmt.Errorf("hudi unsupported selected data base")
++		}
++	}
++	const md = ".hoodie/metadata"
++	if _, e = src.r.Stat(src.name(md + "/.hoodie/hoodie.properties")); e == nil {
++		ms := src.sub(md)
++		mp, e := hudiNativeProps(ms)
++		if e != nil {
++			return res, e
++		}
++		if mp["hoodie.table.base.file.format"] != "HFILE" {
++			return res, fmt.Errorf("hudi metadata base format not covered")
++		}
++		_, ma, _, e := hudiClosureNative(ms)
++		if e != nil {
++			return res, e
++		}
++		res.MetadataFiles = len(ma)
++		for p := range ma {
++			paths[md+"/"+p] = true
++		}
++	} else if !errors.Is(e, fs.ErrNotExist) || props["hoodie.table.metadata.partitions"] != "" {
++		return res, fmt.Errorf("hudi required metadata table missing: %w", e)
++	}
++	// Retain control records and partition metadata, not obsolete base/log bodies.
++	if e = src.walk("", func(f FileTreeInfo) error {
++		if f.Path == "" || f.Type == fs.ModeDir {
++			return nil
++		}
++		p := f.Path
++		if strings.HasPrefix(p, md+"/") {
++			q := strings.TrimPrefix(p, md+"/")
++			if !strings.HasPrefix(q, ".hoodie/") && !strings.HasPrefix(path.Base(q), ".hoodie_partition_metadata") {
++				return nil
++			}
++		} else if !strings.HasPrefix(p, ".hoodie/") && !strings.HasPrefix(path.Base(p), ".hoodie_partition_metadata") {
++			return nil
++		}
++		if f.Type != 0 {
++			return fmt.Errorf("hudi nonregular control file")
++		}
++		paths[p] = true
++		return nil
++	}); e != nil {
++		return res, e
++	}
++	res.SourceGeneration = src.r.root.Gen
++	res.SourceCommitment = hex.EncodeToString(src.r.root.commit[:])
++	var h hash.Hash
++	var scratch []byte
++	if deep {
++		h = sha256.New()
++		fmt.Fprintf(h, "zeros3-hudi-closure-v1\n%q %d\n", res.Table, res.Version)
++		scratch = make([]byte, 64<<10)
++	}
++	for _, p := range slices.Sorted(maps.Keys(paths)) {
++		f, e := src.open(p)
++		if e != nil {
++			return res, e
++		}
++		if f.Info.Size < 0 || f.Info.Size > math.MaxInt64-res.Bytes {
++			return res, fmt.Errorf("hudi closure overflow")
++		}
++		q := HudiClosureFile{Path: p, Bytes: f.Info.Size}
++		res.Bytes += q.Bytes
++		if deep {
++			sha := sha256.New()
++			for off := int64(0); off < f.Info.Size; {
++				if e := src.ctx.Err(); e != nil {
++					return res, e
++				}
++				n := min(int64(len(scratch)), f.Info.Size-off)
++				if e := repPQreadFull(f, scratch[:n], off); e != nil {
++					return res, e
++				}
++				sha.Write(scratch[:n])
++				off += n
++			}
++			q.SHA256 = hex.EncodeToString(sha.Sum(nil))
++			fmt.Fprintf(h, "%q %d %s\n", q.Path, q.Bytes, q.SHA256)
++		}
++		res.Files = append(res.Files, q)
++	}
++	if deep {
++		res.SHA256 = hex.EncodeToString(h.Sum(nil))
++	}
++	return res, nil
++}
++func (s *Store) HudiClosure(ctx context.Context, tree string, gen uint64, prefix string, deep bool) (HudiClosureResult, error) {
++	if prefix != "" {
++		if _, e := hudiRelativeNative(prefix); e != nil {
++			return HudiClosureResult{}, e
++		}
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return HudiClosureResult{}, e
++	}
++	defer r.Close()
++	return hudiNativePlan(hudiNativeSource{r, prefix, ctx}, deep)
++}
++func (s *Store) HudiTree(ctx context.Context, tree string, gen uint64, prefix string, deep bool, dest string) (HudiClosureResult, error) {
++	if prefix != "" {
++		if _, e := hudiRelativeNative(prefix); e != nil {
++			return HudiClosureResult{}, e
++		}
++	}
++	if dest == "new" {
++		dest = newUUIDv7()
++	}
++	if dest == tree {
++		return HudiClosureResult{}, fmt.Errorf("hudi separate destination required")
++	}
++	r, e := s.FileTreeOpenReader(tree, gen)
++	if e != nil {
++		return HudiClosureResult{}, e
++	}
++	defer r.Close()
++	src := hudiNativeSource{r, prefix, ctx}
++	res, e := hudiNativePlan(src, deep)
++	if e != nil {
++		return res, e
++	}
++	dirs := map[string]bool{}
++	for _, f := range res.Files {
++		for p := path.Dir(f.Path); p != "."; p = path.Dir(p) {
++			dirs[p] = true
++		}
++	}
++	ds := slices.SortedFunc(maps.Keys(dirs), func(a, b string) int {
++		return cmp.Or(cmp.Compare(strings.Count(a, "/"), strings.Count(b, "/")), strings.Compare(a, b))
++	})
++	applied, e := s.FileTreeApply(dest, FileTreeApplyOptions{Create: true}, func(fn func(int, *FileTreeOp) error) error {
++		n := 0
++		for _, p := range ds {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			if e := fn(n, &FileTreeOp{Op: "mkdir", Path: p, All: true}); e != nil {
++				return e
++			}
++		}
++		for _, f := range res.Files {
++			n++
++			if e := ctx.Err(); e != nil {
++				return e
++			}
++			from := ComposeSource{Tree: tree, Generation: res.SourceGeneration, Commitment: res.SourceCommitment, Path: src.name(f.Path)}
++			if e := fn(n, &FileTreeOp{Op: "compose", Path: f.Path, All: true, From: &from, SHA256: f.SHA256}); e != nil {
++				return e
++			}
++		}
++		return nil
++	})
++	if e != nil {
++		return res, e
++	}
++	if applied.Status != "committed" || applied.Root == nil {
++		return res, fmt.Errorf("hudi destination was not committed")
++	}
++	res.TargetTree, res.TargetGeneration = dest, applied.Root.Gen
++	return res, nil
++}
++func runDatasetHudi(args []string, create bool) {
++	f := flag.NewFlagSet("dataset hudi", flag.ExitOnError)
++	store := f.String("store", "./zeros3-data", "offline store")
++	gen := f.Uint64("generation", 0, "pinned source generation (0: head)")
++	prefix := f.String("path", "", "Hudi directory within tree")
++	deep := f.Bool("deep", false, "read and SHA256 verify selected bodies")
++	f.Parse(args)
++	n := 1
++	if create {
++		n++
++	}
++	if f.NArg() != n {
++		fmt.Fprintln(os.Stderr, "usage: zeros3 dataset hudi-closure|hudi-tree -store DIR [-generation N] [-path PREFIX] [-deep] SOURCE [DEST|new]")
++		os.Exit(2)
++	}
++	fail := func(e error) {
++		if e != nil {
++			fmt.Fprintln(os.Stderr, "zeros3: dataset hudi:", e)
++			os.Exit(1)
++		}
++	}
++	_, e := os.Stat(*store)
++	fail(e)
++	s, e := OpenStore(*store)
++	fail(e)
++	defer s.Close()
++	var res HudiClosureResult
++	if create {
++		res, e = s.HudiTree(context.Background(), f.Arg(0), *gen, *prefix, *deep, f.Arg(1))
++	} else {
++		res, e = s.HudiClosure(context.Background(), f.Arg(0), *gen, *prefix, *deep)
++	}
++	fail(e)
++	volPrint(res)
++}
++
+ func runDataset(args []string) {
++	if len(args) > 0 && (args[0] == "hudi-closure" || args[0] == "hudi-tree") {
++		runDatasetHudi(args[1:], args[0] == "hudi-tree")
++		return
++	}
+ 	usage := func() {
+ 		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+        zeros3 dataset align [flags] CATALOG.json
+        zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
++       zeros3 dataset hudi-closure -store DIR [-generation N] [-path PREFIX] [-deep] SOURCE
++       zeros3 dataset hudi-tree -store DIR [-generation N] [-path PREFIX] [-deep] SOURCE DEST|new
+ Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+ `+datasetVersionsUsage+"\n")
+ 		os.Exit(2)
