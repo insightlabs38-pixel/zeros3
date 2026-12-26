@@ -44,6 +44,7 @@ func newDF211App(t *testing.T, s *Store, seed uint64) *df211App {
 	for _, k := range df211Keys {
 		must2(s.PutObject("shop", "docs/"+k, a.bytes(9000), "text/x", map[string]string{"k": k[:1]}))
 	}
+	must2(s.PutObject("shop", "docs/long", a.bytes(1<<20), "", nil))
 	must2(s.PutObject("shop", "other", []byte("not a member"), "", nil))
 	vw := must2(s.VolumeOpenWriter(vol, 0))
 	must2(vw.WriteAt(a.bytes(3<<20), 0))
@@ -212,6 +213,8 @@ func TestDF211Lifecycle(t *testing.T) {
 	big := a.bytes(100_000)
 	a.edit(home, w.Series, "docs", "a//b", big)
 	a.edit(home, w.Series, "docs", "a/", nil)
+	long := df211State(t, home, w.Series, 0)["docs|long"]
+	a.edit(home, w.Series, "docs", "long", append([]byte(long[len(long)-1<<20:][:700_000]), long[len(long)-(1<<20-700_000)+1:]...)) // a byte less
 	a.edit(home, w.Series, "docs", "new/", []byte("n"))
 	a.edit(home, w.Series, "conf", "f03", big[:30_000])
 	a.edit(home, w.Series, "conf", "more", big[30_000:60_000])
@@ -223,7 +226,7 @@ func TestDF211Lifecycle(t *testing.T) {
 
 	// Only what changed travels, and the other store has the very same roots.
 	file, st := df211Export(t, home, w.Series, 2, 0, false)
-	if st.Content > 100_000+30_000+30_000+8192+1 || st.Base != a.series+"@1" || len(st.Needs) != 3 || len(st.Needs[0].Any) != 2 || st.Changes.Members[0].Added != 1 || st.Changes.Members[0].Removed != 1 {
+	if st.Content > 100_000+30_000+30_000+8192+1+2*cdcMaxChunkSize || st.Base != a.series+"@1" || len(st.Needs) != 3 || len(st.Needs[0].Any) != 2 || st.Changes.Members[0].Added != 1 || st.Changes.Members[0].Removed != 1 {
 		t.Fatalf("%+v", st)
 	}
 	before := must2(away.FileTrees())
@@ -244,6 +247,7 @@ func TestDF211Lifecycle(t *testing.T) {
 	a.edit(away, w.Series, "docs", "a//b", []byte("short"))
 	a.edit(away, w.Series, "docs", "late", big[60_000:])
 	a.edit(away, w.Series, "conf", "more", nil)
+	a.edit(away, w.Series, "conf", "f07", []byte("two generations more")) // than the store has that gets them
 	a.edit(away, w.Series, "disk", "3000000", big[:5000])
 	df179Take(t, away, w.Series)
 	work = df211State(t, away, w.Series, 0)
@@ -267,7 +271,7 @@ func TestDF211Lifecycle(t *testing.T) {
 	ours := df211State(t, home, a.series, 0)
 	req := CaptureRequest{Version: 1, Series: a.series, Operation: newUUIDv7(), Apply: &CaptureApply{Of: w.Series + "@3"}}
 	got := must2(home.CaptureApply(context.Background(), req, 9))
-	if got.Base != a.series+"@1" || got.Before != a.series+"@2" || got.Capture.Generation != 3 || got.Capture.Applied.Of != w.Series+"@3" || got.Members[0].Own != 2 || got.Members[0].Taken != 4 {
+	if got.Base != a.series+"@1" || got.Before != a.series+"@2" || got.Capture.Generation != 3 || got.Capture.Applied.Of != w.Series+"@3" || got.Members[0].Own != 2 || got.Members[0].Taken != 5 {
 		t.Fatalf("%+v %+v", got, got.Members)
 	}
 	df211Same(t, "applied", df211State(t, home, a.series, 0), want)
@@ -515,6 +519,12 @@ func TestDF211Refused(t *testing.T) {
 			t.Fatalf("a record was published by a file that is damaged: %v (inspect: %v)", err, ierr)
 		}
 	}
+	forged, doc, err := openChanges(file)
+	mustOK(t, err)
+	x0 := &doc.Snapshots[0]
+	x0.Edits[0].Entry.Size++
+	refused("edits that give another snapshot", "do not give", x0.restore(forged.bundles, must2(home.captureSideAt(a.series, 1)).rows(0)))
+	mustOK(t, closeBundles(forged))
 	_, err = verifyArchives([]string{file})
 	refused("read as an archive", "workspace import", err)
 	arch := filepath.Join(dir, "arch.tar")
@@ -540,7 +550,7 @@ func TestDF211Refused(t *testing.T) {
 	df211Same(t, "refused", df211State(t, home, a.series, 0), ours)
 	tree := must2(home.FileTreeOpen(conf.ID, 0))
 	_, err = df211Apply(home, a.series, w.Series, "docs", "ours", "conf", "theirs")
-	if !errors.Is(err, errVolumeBusy) {
+	if !errors.Is(err, errVolumeBusy) || must2(home.CaptureAt(a.series, 0, false)).Generation != gen {
 		t.Fatal(err)
 	}
 	mustOK(t, tree.Close())
@@ -577,8 +587,14 @@ func TestDF211Base(t *testing.T) {
 	is("the first", must2(df211Apply(s, a.series, w.Series)), a.series+"@1") // w@2 into a@2
 	a.edit(s, a.series, "docs", "a", []byte("1"))
 	is("an update", must2(df211Apply(s, w.Series, a.series)), w.Series+"@2") // a@3 into w@3
+	if r := must2(df211Apply(s, w.Series, a.series+"@1")); r.Capture != nil || r.Refused != "" { // what it was forked from
+		t.Fatalf("%+v", r)
+	}
 	a.edit(s, w.Series, "docs", "w", []byte("2"))
 	is("after the update", must2(df211Apply(s, a.series, w.Series)), a.series+"@3") // w@4 into a@4
+	if r := must2(df211Apply(s, a.series, w.Series+"@2")); r.Capture != nil || r.Refused != "" || r.Base != w.Series+"@4" { // a state before what is there already
+		t.Fatalf("%+v", r)
+	}
 	if file, st := df211Export(t, s, w.Series, 0, 0, false); st.Base != a.series+"@3" || file == "" {
 		t.Fatalf("%+v", st)
 	}
@@ -810,6 +826,10 @@ func TestDF211Server(t *testing.T) {
 	_, _ = df184Owner(t, home, a.rng, "alpha", []byte("x"))
 	own := from
 	own.Endpoint, own.found = own.Endpoint+zeros3OwnerPrefix+"alpha", nil
+	resp, _, err := own.signAndDo(context.Background(), http.MethodGet, zeros3ExportPath+"?format=changes&changes="+w.Series, nil, nil)
+	if err != nil || resp.StatusCode != http.StatusNotFound { // asked for although it is not announced
+		t.Fatalf("%v, %v", resp, err)
+	}
 	for what, err := range map[string]error{
 		"fork":   post(own, CaptureRequest{Series: newUUIDv7(), New: true, Fork: &CaptureForkRequest{Of: a.series}}, w),
 		"apply":  post(own, CaptureRequest{Series: a.series, Apply: &CaptureApply{Of: w.Series}}, r),

@@ -12,7 +12,7 @@ DEFECTS = {
     "history-ignores-restores": ("err == nil && id == a && n < gens[i] {\n			gen = n\n", "err == nil && id == a && n < gens[i] {\n"),
     "revert-keeps-applied": ("	rec.Applied = nil\n", ""),
     "cross-is-guessed": ("		if x := &all[i]; x.at > best.at || x.of > best.of {", "		if x := &all[i]; false && x.at > best.at {"),
-    "base-from-the-future": ("return x.at > g || x.of > h })", "return x.at > g+9 || x.of > h+9 })"),
+    "older-state-applied": ("tc.Series) && n >= tc.Generation {", "tc.Series) && n >= tc.Generation+99 {"),
     "only-own-history": ("	all := append(mine, theirs...)\n", "	all := append(mine, theirs[:0]...)\n"),
     "oldest-base": ("best == nil || x.at >= best.at && x.of >= best.of {", "best == nil {"),
     "conflict-unseen": ("			default:\n				x.conflict(MergeConflict{Path: key", "			case \"never\":\n				x.conflict(MergeConflict{Path: key"),
@@ -35,10 +35,10 @@ DEFECTS = {
     "file-has-everything": ("				have[c.SHA256] = true\n", ""),
     "history-not-in-file": ("			if g > roots[i].Generation || g < roots[i].Generation && left <= 0 {", "			if g != roots[i].Generation {"),
     "dictionary-shifted": ("	win := append(make([]byte, 0, int64(len(dict))+r.raw), dict...)", "	win := append(make([]byte, 0, int64(len(dict))+r.raw), dict[:len(dict)/2]...)"),
-    "base-not-checked": ("			if hex.EncodeToString(is[:]) != m.Commitment {\n", "			if false {\n"),
-    "missing-base-ignored": ("		if !found {\n			return out", "		if false {\n			return out"),
+    "base-not-checked": ("			if hex.EncodeToString(is[:]) != m.Commitment {\n", "			if hex.EncodeToString(is[:]) == \"\" {\n"),
+    "missing-base-ignored": ("		if !found {\n			return out", "		if false && !found {\n			return out"),
     "changed-copy-ignored": ("		} else if err == nil && !x.Equal {\n", "		} else if err == nil && false {\n"),
-    "another-line-ignored": ("		if err != nil || same.Commitment != doc.Commit {\n", "		if err != nil {\n"),
+    "another-line-ignored": ("		if err != nil || same.Commitment != doc.Commit {\n", "		if err != nil || same == nil {\n"),
     "edits-not-checked": ("	if err == nil && sha256.Sum256(frame) != want {\n		err = errors.New(\"the edits", "	if false {\n		err = errors.New(\"the edits"),
     "objects-not-placed": ("	out.Objects, err = workspaceObjects(cfg.Dest, rec, before)\n", ""),
     "archive-reads-changes": ("	if slices.Contains(a.hdr.Features, changesFeature) {\n		return nil, archErr(\"%s holds", "	if false {\n		return nil, archErr(\"%s holds"),
@@ -48,7 +48,7 @@ DEFECTS = {
 
 
 def main():
-    repo, names = sys.argv[1], sys.argv[2:] or list(DEFECTS)
+    repo, names = os.path.abspath(sys.argv[1]), sys.argv[2:] or list(DEFECTS)
     src = open(os.path.join(repo, "zeros3.go")).read()
     for n in names:
         assert src.count(DEFECTS[n][0]) == 1, (n, src.count(DEFECTS[n][0]))
@@ -65,9 +65,9 @@ def main():
             r = subprocess.run(["go", "test", "-vet=off", "-gcflags=-N -l", "-run", "TestDF211", "-timeout", "90s", "."], cwd=d, capture_output=True, text=True, errors="replace")
             out = r.stdout + r.stderr
             which = sorted({l.split()[2] for l in out.splitlines() if l.startswith("--- FAIL")})
-            if "build failed" in out:
-                return n + ": BUILD FAILED " + out[:300], False
-            return n + ": " + ("caught by " + (", ".join(which) or "a crash or the time limit") if r.returncode else "SURVIVED"), bool(r.returncode)
+            if "build failed" in out or r.returncode and not which and "panic: " not in out:
+                return n + ": DID NOT RUN " + out[-300:], False
+            return n + ": " + ("caught by " + (", ".join(which) or "the time limit") if r.returncode else "SURVIVED"), bool(r.returncode)
         finally:
             shutil.rmtree(d)
 

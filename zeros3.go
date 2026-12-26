@@ -233210,7 +233210,8 @@ func (s *Store) captureSteps(a string, gen uint64, b string) (out []captureStep,
 	return out, nil
 }
 
-// captureBase finds the newest state that generation g of series a and generation h of series b have in common.
+// captureBase finds the newest state that generation g of series a and generation h of series b have in common. It is one of b after h if a
+// has taken that.
 func (s *Store) captureBase(a string, g uint64, b string, h uint64) (*captureStep, error) {
 	mine, err := s.captureSteps(a, g, b)
 	if err != nil {
@@ -233225,7 +233226,6 @@ func (s *Store) captureBase(a string, g uint64, b string, h uint64) (*captureSte
 	}
 	var best *captureStep
 	all := append(mine, theirs...)
-	all = slices.DeleteFunc(all, func(x captureStep) bool { return x.at > g || x.of > h })
 	for i := range all {
 		if x := &all[i]; best == nil || x.at >= best.at && x.of >= best.of {
 			best = x
@@ -233490,12 +233490,18 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 	if err != nil {
 		return nil, err
 	}
+	out := &CaptureApplied{Applied: theirs.name, Base: step.state.Of, Members: []MemberMerge{}}
+	if _, n, _ := captureArg(step.state.Of); strings.HasPrefix(step.state.Of, tc.Series) && n >= tc.Generation {
+		for _, m := range theirs.members {
+			out.Members = append(out.Members, MemberMerge{Name: m.Name, Kind: m.Kind, Status: "kept"})
+		}
+		return out, nil // it is in there
+	}
 	base, err := step.open(s)
 	if err != nil {
 		return nil, err
 	}
 	defer base.hold.close()
-	out := &CaptureApplied{Applied: theirs.name, Base: step.state.Of, Members: []MemberMerge{}}
 
 	now, err := s.captureSideNow(head.Members)
 	if err != nil {
