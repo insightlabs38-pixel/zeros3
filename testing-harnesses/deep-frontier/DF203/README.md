@@ -56,7 +56,7 @@ All three were READY on the common pin with released leases: e106a28c, 5efcb304,
 Not supported: rules for generations of volumes and trees (they have `keep`); `Transition` in rules (tiers are set by policy, DF200); a metadata copy for stores with a remote (DF201).
 
 ## Gates (raw/gate.txt): both clean
-Commit 72280c8d, engine 9cb43f34; the commit after it holds only this report.
+Commit 72280c8d, engine 9cb43f34; the commits after it hold only this report.
 - `scripts/validate.sh fast`: exit 0, 215 s; 3069 selected, 2777 pass, 292 skip, 0 failing. A start before it was refused after 4 s, before any test was selected (two lab files were not formatted).
 - **`scripts/validate.sh authority`: exit 0, 971 s**; 3501 selected, 3219 pass, 282 skip; natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
 - 305 of 3626 tests have no recorded cost (8.4%, limit 10%). Not run: race lanes beyond the named tests, root-qualify, qualify.
