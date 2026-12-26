@@ -1,0 +1,31 @@
+=== RUN   TestBacklogVersionPrefix1605
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1 stock=true pages=10 alloc=3097040 ns=5550670
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1 stock=false pages=10 alloc=229136 ns=365692
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1 stock=false pages=10 alloc=229136 ns=219001
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1 stock=true pages=10 alloc=3097040 ns=2740647
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=2 stock=true pages=5 alloc=2997336 ns=3514807
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=2 stock=false pages=5 alloc=129432 ns=410519
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=2 stock=false pages=5 alloc=129432 ns=152350
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=2 stock=true pages=5 alloc=2997336 ns=3949823
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1000 stock=true pages=1 alloc=2990432 ns=2996133
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1000 stock=false pages=1 alloc=122544 ns=110577
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1000 stock=false pages=1 alloc=122544 ns=142996
+    regression_test.go:130: versions1605 prefix="" delimiter="/" max=1000 stock=true pages=1 alloc=2990432 ns=3304574
+    regression_test.go:130: versions1605 prefix="grp-00/" delimiter="/" max=3 stock=true pages=3 alloc=728432 ns=761289
+    regression_test.go:130: versions1605 prefix="grp-00/" delimiter="/" max=3 stock=false pages=3 alloc=56048 ns=120151
+    regression_test.go:130: versions1605 prefix="grp-00/" delimiter="/" max=3 stock=false pages=3 alloc=56048 ns=95434
+    regression_test.go:130: versions1605 prefix="grp-00/" delimiter="/" max=3 stock=true pages=3 alloc=728432 ns=793368
+    regression_test.go:130: versions1605 prefix="grp-02/d01/" delimiter="" max=1000 stock=true pages=1 alloc=153504 ns=226372
+    regression_test.go:130: versions1605 prefix="grp-02/d01/" delimiter="" max=1000 stock=false pages=1 alloc=153504 ns=166752
+    regression_test.go:130: versions1605 prefix="grp-02/d01/" delimiter="" max=1000 stock=false pages=1 alloc=153504 ns=219701
+    regression_test.go:130: versions1605 prefix="grp-02/d01/" delimiter="" max=1000 stock=true pages=1 alloc=153504 ns=196417
+    regression_test.go:130: versions1605 prefix="hidden-only/" delimiter="/" max=10 stock=true pages=1 alloc=91976 ns=115635
+    regression_test.go:130: versions1605 prefix="hidden-only/" delimiter="/" max=10 stock=false pages=1 alloc=91976 ns=119850
+    regression_test.go:130: versions1605 prefix="hidden-only/" delimiter="/" max=10 stock=false pages=1 alloc=91976 ns=117557
+    regression_test.go:130: versions1605 prefix="hidden-only/" delimiter="/" max=10 stock=true pages=1 alloc=91976 ns=136125
+    regression_test.go:130: versions1605 prefix="unicode-ß/" delimiter="/" max=1 stock=true pages=5 alloc=9608 ns=28052
+    regression_test.go:130: versions1605 prefix="unicode-ß/" delimiter="/" max=1 stock=false pages=5 alloc=9608 ns=30386
+    regression_test.go:130: versions1605 prefix="unicode-ß/" delimiter="/" max=1 stock=false pages=5 alloc=9608 ns=28603
+    regression_test.go:130: versions1605 prefix="unicode-ß/" delimiter="/" max=1 stock=true pages=5 alloc=9608 ns=29064
+--- PASS: TestBacklogVersionPrefix1605 (0.60s)
+PASS
