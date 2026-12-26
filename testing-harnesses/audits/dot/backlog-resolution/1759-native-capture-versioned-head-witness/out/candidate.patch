@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "fc6e9cad15c7ddd1aaebc525a92a71717ea0c5fafd52bc23b8f6144b1dee1ddb"
+ 
+ // END rgProducerSource
+ 
+@@ -229036,6 +229036,8 @@
+ 	captureTries   = 20
+ )
+ 
++const hookCaptureVersionCut = "capture-version-cut"
++
+ var errCaptureMoved = fmt.Errorf("%w: the members kept changing", errVolumeConflict)
+ 
+ // CaptureMember names one root of an application and, in a record, what was captured of it.
+@@ -229051,11 +229053,13 @@
+ 	Expect string `json:"expect,omitempty"`
+ 	Exact  bool   `json:"exact,omitempty"`
+ 
+-	Generation uint64 `json:"generation,omitempty"`
+-	Commitment string `json:"commitment,omitempty"` // of the generation; of a snapshot the SHA-256 of its descriptor
+-	Made       bool   `json:"made,omitempty"`       // the snapshot or generation was made for this capture
+-	Files      int64  `json:"files,omitempty"`
+-	Bytes      int64  `json:"bytes"`
++	Generation  uint64 `json:"generation,omitempty"`
++	Commitment  string `json:"commitment,omitempty"`          // of the generation; of a snapshot the SHA-256 of its descriptor
++	VersionHead string `json:"version_head_sha256,omitempty"` // source logical current S3 version/marker identity, not full history
++
++	Made  bool  `json:"made,omitempty"` // the snapshot or generation was made for this capture
++	Files int64 `json:"files,omitempty"`
++	Bytes int64 `json:"bytes"`
+ 	// Expected is what the list said and what was found.
+ 	Expected *CaptureExpected `json:"expected,omitempty"`
+ }
+@@ -229165,6 +229169,7 @@
+ 		m.ID = ""
+ 	}
+ 	m.Generation, m.Commitment, m.Made, m.Files, m.Bytes, m.Expected = 0, "", false, 0, 0, nil
++	m.VersionHead = ""
+ 	return m
+ }
+ 
+@@ -229180,6 +229185,9 @@
+ 	for i := range r.Members {
+ 		m := &r.Members[i]
+ 		plan[i] = m.plan()
++		if m.VersionHead != "" && (m.Kind != "snapshot" || !rootCommitment(m.VersionHead)) {
++			return nil, fmt.Errorf("capture: invalid version-head identity for %q", m.Name)
++		}
+ 		if _, err := decodeHexSHA256(m.Commitment); err != nil || !validSnapshotUUID(m.ID) || (m.Kind != "snapshot") != (m.Generation > 0) {
+ 			return nil, fmt.Errorf("capture: the record of member %q is damaged", m.Name)
+ 		}
+@@ -229331,10 +229339,12 @@
+ 
+ // captureCut is what one instant shows, before it is stored.
+ type captureCut struct {
+-	at     time.Time
+-	pause  time.Duration
+-	tries  int
+-	views  []*nsView[*objectEntry] // by member; nil for others
++	at        time.Time
++	pause     time.Duration
++	tries     int
++	views     []*nsView[*objectEntry]           // by member; nil for others
++	histories []*nsView[[]*historyVersionEntry] // same cut, only versioned capture snapshot members
++
+ 	free   []func()
+ 	frozen map[string]*volLayer // by volume: the state that is becoming a generation
+ 	taken  map[string]bool      // by tree: a mount's own generation, now the capture's
+@@ -229397,8 +229407,11 @@
+ 
+ // captureCut finds one instant of all members.
+ func (s *Store) captureCut(ms []CaptureMember, view bool) (*captureCut, error) {
++	return s.captureCutMode(ms, view, false)
++}
++func (s *Store) captureCutMode(ms []CaptureMember, view, versionHeads bool) (*captureCut, error) {
+ 	for try := 1; ; try++ {
+-		c, err := s.captureTry(ms, view)
++		c, err := s.captureTry(ms, view, versionHeads)
+ 		if c != nil {
+ 			c.tries = try
+ 		}
+@@ -229409,9 +229422,12 @@
+ 	}
+ }
+ 
+-func (s *Store) captureTry(ms []CaptureMember, view bool) (_ *captureCut, err error) {
++func (s *Store) captureTry(ms []CaptureMember, view, versionHeads bool) (_ *captureCut, err error) {
+ 	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, taken: map[string]bool{}, sess: map[string]*VolumeSession{},
+ 		view: view, takes: make([]*scopeTake, len(ms))}
++	if versionHeads {
++		c.histories = make([]*nsView[[]*historyVersionEntry], len(ms))
++	}
+ 	defer func() {
+ 		if err != nil {
+ 			c.release()
+@@ -229525,7 +229541,8 @@
+ 		if m.Kind != "snapshot" {
+ 			continue
+ 		}
+-		if _, ok := s.buckets[m.Bucket]; !ok {
++		b := s.buckets[m.Bucket]
++		if b == nil {
+ 			return fmt.Errorf("member %s: %w", m.Name, errNoSuchBucket)
+ 		}
+ 		if c.view {
+@@ -229545,6 +229562,14 @@
+ 			return err
+ 		}
+ 		c.views[i], c.free = v, append(c.free, done)
++		if c.histories != nil && b.versions {
++			hv, release, e := s.nsHistoryView(nsKey(m.Bucket, m.listPrefix()))
++			if e != nil {
++				return e
++			}
++			c.histories[i], c.free = hv, append(c.free, release)
++		}
++
+ 	}
+ 	return nil
+ }
+@@ -229649,11 +229674,12 @@
+ 	if err := captureCheckMembers(rec.Members); err != nil {
+ 		return nil, err
+ 	}
+-	c, err := s.captureCut(rec.Members, false)
++	c, err := s.captureCutMode(rec.Members, false, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	defer c.release()
++	fireTestHook(hookCaptureVersionCut)
+ 	if err := c.settle(); err != nil {
+ 		return nil, err
+ 	}
+@@ -229770,11 +229796,67 @@
+ }
+ 
+ // captureSnapshot stores what the instant showed of a prefix as a snapshot.
++// captureVersionHead hashes the captured current object IDs plus the
++// latest visible history identity of absent names, in canonical key order.
++// No physical placement, bucket lifetime, full history, or wall-clock value
++// enters this source logical receipt. A marker has a distinct domain tag.
++func captureVersionHead(m *CaptureMember, entries []snapshotEntryV1, hv *nsView[[]*historyVersionEntry]) (string, error) {
++	h := sha256.New()
++	enc := json.NewEncoder(h)
++	if err := enc.Encode([]string{"zeros3-s3-version-head-v1", m.Bucket, m.listPrefix()}); err != nil {
++		return "", err
++	}
++	lo := []byte(nsKey(m.Bucket, m.listPrefix()))
++	next := func() bool { return hv.next() && bytes.HasPrefix(hv.key, lo) }
++	present := next()
++	for i := 0; i < len(entries) || present; {
++		key := ""
++		if present {
++			key = string(hv.key[len(m.Bucket)+1:])
++		}
++		if i < len(entries) && (!present || entries[i].Key <= key) {
++			v := &entries[i]
++			if err := enc.Encode([]string{v.Key, "object", v.ManifestUUID, v.ManifestSHA256}); err != nil {
++				return "", err
++			}
++			if present && v.Key == key {
++				present = next()
++			}
++			i++
++			continue
++		}
++		rows, err := hv.value()
++		if err != nil {
++			return "", err
++		}
++		if v := versionNewest(rows); v != nil {
++			kind := "history-only"
++			if versionMarker(v) {
++				kind = "marker"
++			}
++			if err := enc.Encode([]string{key, kind, v.versionID, hex.EncodeToString(v.manifestSHA256[:])}); err != nil {
++				return "", err
++			}
++		}
++		present = next()
++	}
++	if hv.err != nil {
++		return "", hv.err
++	}
++	return hex.EncodeToString(h.Sum(nil)), nil
++}
++
+ func (s *Store) captureSnapshot(m *CaptureMember, c *captureCut, i int) error {
+ 	entries, err := s.snapshotEntriesOf(c.views[i], m.Bucket, m.listPrefix())
+ 	if err != nil {
+ 		return err
+ 	}
++	if c.histories != nil && c.histories[i] != nil {
++		hv := c.histories[i]
++		if m.VersionHead, err = captureVersionHead(m, entries, hv); err != nil {
++			return err
++		}
++	}
+ 	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: cmp.Or(m.ID, newUUIDv7()), CreatedAt: c.at,
+ 		SourceBucket: m.Bucket, SourcePrefix: m.Prefix, Entries: entries}
+ 	frame, err := encodeSnapshotDescriptor(d)

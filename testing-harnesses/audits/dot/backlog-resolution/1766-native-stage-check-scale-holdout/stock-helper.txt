@@ -1,0 +1,65 @@
+func (s *Store) stageCheckStock1766(ctx context.Context, r *StageRecord) (*StageReport, error) {
+	if err := s.stagePrune(r.ID); err != nil {
+		return nil, err
+	}
+	bases, done, err := s.stageBases(r)
+	if err != nil {
+		return nil, err
+	}
+	x, plan, err := s.stageTry(r, bases)
+	done()
+	res, serr := s.stageShow(r)
+	if serr != nil {
+		return nil, serr
+	}
+	res.Conflicts, res.Refused = x.conflicts, x.refused
+	if err != nil && len(x.refused) == 0 {
+		res.Refused = append(res.Refused, err.Error())
+	}
+	var read atomic.Int64
+	root := func(a archiveRoot) error {
+		c, err := s.CheckRoot(ctx, a, archiveRoot{}, &read)
+		if err == nil && (c.Damage > 0 || len(c.Manifests) > 0) {
+			res.Refused = append(res.Refused, fmt.Sprintf("%d chunks and manifests of the staged %s are missing or damaged", max(c.Damage, 1), a.Kind))
+		}
+		return err
+	}
+	if res.Objects > 0 {
+		id := stageCheckID(r.ID)
+		if err := s.stageDropSnapshots([]string{id}, nil); err != nil { // of a check that was cut off
+			return nil, err
+		}
+		if err := s.publishSnapshotOf(id, res.Bucket); err != nil {
+			return nil, err
+		}
+		err := root(archiveRoot{Kind: "snapshot", ID: id})
+		if err := errors.Join(err, s.dropSnapshot(id)); err != nil {
+			return nil, err
+		}
+	}
+	for i := range r.Roots {
+		y := &r.Roots[i]
+		if err := root(archiveRoot{Kind: y.Kind, ID: y.Staged}); err != nil {
+			res.Refused = append(res.Refused, fmt.Sprintf("the staged %s %s: %v", y.Kind, y.Staged, err))
+			continue
+		}
+		if head, err := s.typedRoot(ownRootKind(y.Kind), y.Target, 0); err != nil {
+			res.Refused = append(res.Refused, fmt.Sprintf("the target %s: %v", y.Target, err))
+		} else if head.gen != y.Generation || hex.EncodeToString(head.commit[:]) != y.Commitment {
+			res.Conflicts = append(res.Conflicts, y.Kind+":"+y.Target)
+			res.Refused = append(res.Refused, fmt.Sprintf("the head of %s is %d, expected %d", y.Target, head.gen, y.Generation))
+		}
+	}
+	if res.Objects+res.Deletions == 0 && len(r.Roots) == 0 {
+		res.Refused = append(res.Refused, errStageEmpty.Error())
+	}
+	res.Verified = read.Load()
+	if res.Ready = len(res.Refused) == 0; res.Ready {
+		res.Plan = &StageCommit{Written: plan.Written, Removed: plan.Removed, Unchanged: plan.Unchanged, Bytes: plan.Bytes}
+		if res.Prepared, _, err = s.stagePrepared(r, &x); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
