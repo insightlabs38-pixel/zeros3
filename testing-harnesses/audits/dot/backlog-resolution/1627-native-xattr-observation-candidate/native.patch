@@ -1,0 +1,121 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -209955,15 +209955,16 @@
+ 
+ // FileTreeSyncResult counts what SyncDir did.
+ type FileTreeSyncResult struct {
+-	Seen      int64    `json:"seen"` // names in the host directory
+-	Created   int64    `json:"created"`
+-	Updated   int64    `json:"updated"` // files whose bytes were read and stored again
+-	Attrs     int64    `json:"attributes"`
+-	Xattrs    int64    `json:"extended_attributes,omitempty"` // set or removed
+-	Removed   int64    `json:"removed"`
+-	BytesRead int64    `json:"bytes_read"`
+-	Skipped   []string `json:"skipped,omitempty"`  // special files, with SkipSpecial
+-	Changing  []string `json:"changing,omitempty"` // files that changed while they were read: stored as read
++	Seen          int64    `json:"seen"` // names in the host directory
++	Created       int64    `json:"created"`
++	Updated       int64    `json:"updated"` // files whose bytes were read and stored again
++	Attrs         int64    `json:"attributes"`
++	Xattrs        int64    `json:"extended_attributes,omitempty"`         // set or removed
++	XattrsUnknown int64    `json:"extended_attributes_unknown,omitempty"` // paths whose attributes could not be enumerated
++	Removed       int64    `json:"removed"`
++	BytesRead     int64    `json:"bytes_read"`
++	Skipped       []string `json:"skipped,omitempty"`  // special files, with SkipSpecial
++	Changing      []string `json:"changing,omitempty"` // files that changed while they were read: stored as read
+ }
+ 
+ // ftSync is one SyncDir.
+@@ -209980,7 +209981,8 @@
+ }
+ 
+ // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
+-// permission bits, owners, modification times and extended attributes. What the host does not have is removed. A file whose size and
++// permission bits, owners, modification times and observable extended attributes. What the host does not have is removed;
++// unsupported attribute enumeration leaves prior attributes alone. A file whose size and
+ // modification time are unchanged is not read. A changed file keeps its inode number. Nothing is durable before the
+ // caller commits; after an error the working state holds a part of the change, and the caller closes the writer.
+ 
+@@ -210117,10 +210119,14 @@
+ 	if y.opt.NoXattrs {
+ 		return nil
+ 	}
+-	want, err := hostXattrs(host, i.Type == fs.ModeSymlink)
++	want, known, err := hostXattrsKnown(host, i.Type == fs.ModeSymlink)
+ 	if err != nil {
+ 		return err
+ 	}
++	if !known {
++		y.res.XattrsUnknown++
++		return nil // inability to observe attributes is not evidence of their absence
++	}
+ 	var have []FileTreeXattr
+ 	if y.t.meta {
+ 		if err := y.t.read(func() error { have, err = y.t.meant(i.Ino).xattrs(i.Ino); return err }); err != nil {
+@@ -210179,13 +210185,22 @@
+ 
+ // hostXattrs reads the extended attributes of a path of the host, of a link itself, in the order of their names. A file
+ // system that has none has none. The mark that a restore leaves on its directory is not content.
+-func hostXattrs(path string, link bool) (out []FileTreeXattr, err error) {
+-	if hostCalls.listxattr == 0 { // as on a file system without them
+-		return nil, nil
++func hostXattrs(path string, link bool) ([]FileTreeXattr, error) {
++	out, _, err := hostXattrsKnown(path, link)
++	return out, err
++}
++
++// hostXattrsKnown distinguishes an empty observable set from unavailable enumeration.
++func hostXattrsKnown(path string, link bool) (out []FileTreeXattr, known bool, err error) {
++	if hostCalls.listxattr == 0 {
++		return nil, false, nil
+ 	}
+ 	at, done, err := hostSelfPath(path, link)
+ 	if err != nil {
+-		return nil, err
++		if link && errors.Is(err, fs.ErrNotExist) {
++			return nil, false, nil
++		}
++		return nil, false, err
+ 	}
+ 	defer done()
+ 	get := func(buf []byte, call func(buf []byte) (int, error)) ([]byte, error) {
+@@ -210198,27 +210213,33 @@
+ 	}
+ 	var small [512]byte
+ 	names, err := get(small[:], func(b []byte) (int, error) { return hostCall(hostCalls.listxattr, at, b, len(b)) })
+-	if errors.Is(err, syscall.EOPNOTSUPP) || err == nil && len(names) == 0 || link && errors.Is(err, fs.ErrNotExist) { // a link, and no /proc
+-		return nil, nil
++	if errors.Is(err, syscall.EOPNOTSUPP) || errors.Is(err, syscall.ENOSYS) || link && errors.Is(err, fs.ErrNotExist) {
++		return nil, false, nil
++	}
++	if err == nil && len(names) == 0 {
++		return nil, true, nil
+ 	}
+ 	if err != nil {
+-		return nil, ftErr("listxattr", path, err)
++		return nil, false, ftErr("listxattr", path, err)
+ 	}
+ 	for _, name := range strings.Split(strings.TrimSuffix(string(names), "\x00"), "\x00") {
+ 		if name == rsOrigin {
+ 			continue
+ 		}
+ 		v, err := get(make([]byte, 256), func(b []byte) (int, error) { return hostCall(hostCalls.getxattr, at, name, b, len(b)) })
+-		if errors.Is(err, errNoAttr) || errors.Is(err, syscall.EOPNOTSUPP) { // gone meanwhile, or listed and not given
++		if errors.Is(err, syscall.EOPNOTSUPP) || errors.Is(err, syscall.ENOSYS) {
++			return nil, false, nil
++		}
++		if errors.Is(err, errNoAttr) { // disappeared since enumeration
+ 			continue
+ 		}
+ 		if err != nil {
+-			return nil, ftErr("getxattr "+name, path, err)
++			return nil, false, ftErr("getxattr "+name, path, err)
+ 		}
+ 		out = append(out, FileTreeXattr{name, v})
+ 	}
+ 	slices.SortFunc(out, func(a, b FileTreeXattr) int { return strings.Compare(a.Name, b.Name) })
+-	return out, nil
++	return out, true, nil
+ }
+ 
+ // setHostXattr sets one, or removes it.
