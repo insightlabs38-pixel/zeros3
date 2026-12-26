@@ -1,0 +1,296 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32342,10 +32342,11 @@
+ 	appendIDs                     sync.Map
+ 	lanes                         appendLanes
+ 	appendRereads, appendRewrites atomic.Int64
+-	replayParts                   transactionParts // section 16zq: of a transaction whose last part replay has not read yet
+-	txnRows                       atomic.Int64     // rows of transactions since the last seal, about
+-	anyVersions                   atomic.Bool      // section 16zs: a bucket keeps versions, or did
+-	anyLifecycle                  atomic.Bool      // section 16zs2: a bucket has rules, or had
++	replayParts                   transactionParts    // section 16zq: of a transaction whose last part replay has not read yet
++	txnRows                       atomic.Int64        // rows of transactions since the last seal, about
++	anyVersions                   atomic.Bool         // section 16zs: a bucket keeps versions, or did
++	versionClockUnsafe            map[string]struct{} // sparse clock-anomaly keys, guarded by mu
++	anyLifecycle                  atomic.Bool         // section 16zs2: a bucket has rules, or had
+ 	lifecycleRun                  atomic.Pointer[lifecycleRunner]
+ 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
+ 	superseded   supersededRoots
+@@ -34243,6 +34244,12 @@
+ }
+ 
+ func (g *nsGen) decodeHistory(payload []byte) ([]*historyVersionEntry, error) {
++	return g.decodeHistoryClock(payload, nil)
++}
++
++// An optional clock witness is reconstructed from persisted rows as they are
++// decoded. This adds no format or per-row metadata.
++func (g *nsGen) decodeHistoryClock(payload []byte, unsafe *bool) ([]*historyVersionEntry, error) {
+ 	r := nsReader{b: payload, strs: g.strs}
+ 	n := r.uv()
+ 	if r.err != nil || n == 0 || n > uint64(len(payload)) {
+@@ -34250,6 +34257,7 @@
+ 	}
+ 	out := make([]*historyVersionEntry, 0, n)
+ 	var seq uint64
++	var clockLast int64
+ 	for range n {
+ 		fl := r.take(1)
+ 		if r.err != nil {
+@@ -34273,6 +34281,14 @@
+ 		v.contentType = r.ref()
+ 		copy(v.manifestSHA256[:], r.take(sha256.Size))
+ 		v.size = int64(r.uv())
++		// Packed UUIDs have the same first 48 bits used by versionMinted.
++		// Derive this while the validated parser still has the bytes,
++		// avoiding a second hex decode of every ordinary visible row.
++		var packedMint int64
++		haveMint := unsafe != nil && !*unsafe && flags&nsFlagUUID != 0 && len(r.b) >= 16
++		if haveMint {
++			packedMint = int64(binary.BigEndian.Uint64(r.b[:8]) >> 16)
++		}
+ 		v.manifestUUID, v.etag = r.identity(flags)
+ 		switch {
+ 		case flags&nsFlagVersionID == 0:
+@@ -34287,6 +34303,19 @@
+ 		if r.err != nil || v.size < 0 {
+ 			return nil, errNSCorrupt
+ 		}
++		if unsafe != nil && !*unsafe {
++			at := v.archivedAt.UnixMilli()
++			if len(out) > 0 && clockLast > at {
++				*unsafe = true
++			} else if versionShown(v) {
++				minted := packedMint
++				if !haveMint {
++					minted = versionMinted(v.versionID)
++				}
++				*unsafe = at < minted-10
++			}
++			clockLast = at
++		}
+ 		out = append(out, v)
+ 	}
+ 	if len(r.b) != 0 {
+@@ -35616,7 +35645,11 @@
+ 	if err != nil || !disk {
+ 		return rows, err
+ 	}
+-	l, err := s.ns.hist.g.decodeHistory(payload)
++	unsafe := s.versionClockBadKey(ck)
++	l, err := s.ns.hist.g.decodeHistoryClock(payload, &unsafe)
++	if err == nil && unsafe {
++		s.noteVersionClockBad(ck)
++	}
+ 	return l, s.ns.fail(err)
+ }
+ 
+@@ -35645,10 +35678,20 @@
+ 
+ // histSet replaces a key's retained versions; an empty list removes them.
+ func (s *Store) histSet(bucket, key string, list []*historyVersionEntry) {
+-	s.histSetCK(nsKey(bucket, key), list)
++	ck := nsKey(bucket, key)
++	for i, v := range list {
++		if versionClockBad(list[:i], v) {
++			s.noteVersionClockBad(ck)
++			break
++		}
++	}
++	s.histSetCK(ck, list)
+ }
+ 
+ func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
++	if len(list) == 0 {
++		delete(s.versionClockUnsafe, ck)
++	}
+ 	s.ns.histMut.set(ck, list)
+ 	s.ns.noteDirty(&s.ns.dirtyHist, ck)
+ 	s.nsMaybeConsolidate()
+@@ -40712,9 +40755,10 @@
+ // applying it once the frame is durable cannot fail. A committed frame must
+ // never be reported as a rejected write.
+ type histPending struct {
+-	ck   string
+-	e    *historyVersionEntry
+-	list []*historyVersionEntry
++	ck       string
++	e        *historyVersionEntry
++	list     []*historyVersionEntry
++	clockBad bool // decision captured while planning the group
+ }
+ 
+ // histPrepare resolves the retained versions that archiving p onto bucket/key
+@@ -40743,15 +40787,26 @@
+ 	}
+ 	e := &historyVersionEntry{versionID: p.VersionID, manifestUUID: p.ManifestUUID, manifestSHA256: sum, size: p.Size,
+ 		etag: p.ETag, contentType: p.ContentType, archivedAt: p.ArchivedAt, reason: p.Reason}
++	// A prepared group can consult this row before durability. Mark the
++	// exceptional key conservatively, including a group that later aborts.
++	if !s.versionClockBadKey(ck) && versionClockBad(prior, e) {
++		s.noteVersionClockBad(ck)
++	}
+ 	// Appending may write past the end of a list readers share; they never read
+ 	// beyond their length, and a list that is not applied is simply dropped.
+-	return &histPending{ck: ck, e: e, list: append(prior, e)}, nil
++	return &histPending{ck: ck, e: e, list: append(prior, e), clockBad: s.versionClockBadKey(ck)}, nil
+ }
+ 
+ // apply installs the prepared history with the frame's sequence. Held: mu.
+ func (h *histPending) apply(s *Store, seq uint64) {
+ 	if h != nil {
+ 		h.e.seq = seq
++		// The witness was captured before later speculative group edits
++		// could reuse a pointer slice. An intermediate empty history may
++		// have cleared the key, so restore a conservative witness here.
++		if h.clockBad {
++			s.noteVersionClockBad(h.ck)
++		}
+ 		s.histSetCK(h.ck, h.list)
+ 	}
+ }
+@@ -41640,7 +41695,7 @@
+ 					}
+ 					seen = true
+ 				}
+-				keepVersionID(prev, prior)
++				keepVersionID(prev, prior, s.versionClockBadKey(ck))
+ 			}
+ 			hist, err := s.histPrepare(r.bucket, r.key, prev, prior, seen)
+ 			if err != nil {
+@@ -157303,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "e11d941eb3e0e0670e7d326caa08b837509459b4b06b0f8dabe618eb6c94d641"
+ 
+ // END rgProducerSource
+ 
+@@ -242393,6 +242448,7 @@
+ 		if old := k.cur; old != nil {
+ 			s.mu.Lock()
+ 			prior, err := s.histFindCK(k.ck)
++			clockBad := s.versionClockBadKey(k.ck)
+ 			s.mu.Unlock()
+ 			if err != nil {
+ 				return err
+@@ -242400,7 +242456,7 @@
+ 			v := transactionVersion(w.head.txn, i)
+ 			e := &historyVersionEntry{versionID: string(nsAppendUUID(nil, v[:])), manifestUUID: old.manifestUUID, manifestSHA256: old.manifestSHA256,
+ 				size: old.size, etag: old.etag, contentType: old.contentType, archivedAt: now, reason: reason}
+-			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e)}
++			it.hist = &histPending{ck: k.ck, e: e, list: append(prior, e), clockBad: clockBad || versionClockBad(prior, e)}
+ 		}
+ 		items = append(items, it)
+ 		return nil
+@@ -243670,12 +243726,35 @@
+ 
+ // keepVersionID names the row p of an object as its manifest is named, unless rows has that version already (it was made
+ // current again as it was): then the row stays history of the store only.
+-func keepVersionID(p *journalArchivedVersionPayload, rows []*historyVersionEntry) {
+-	if versionIndex(rows, p.ManifestUUID, false) < 0 {
++func keepVersionID(p *journalArchivedVersionPayload, rows []*historyVersionEntry, unsafe bool) {
++	if versionIndex(rows, p.ManifestUUID, unsafe) < 0 {
+ 		p.VersionID = p.ManifestUUID
+ 	}
+ }
+ 
++// versionClockBad detects both assumptions of the hinted search: monotone
++// archive milliseconds and a visible version archived no earlier than its
++// ID's mint time (including the existing ten millisecond tolerance). Hidden
++// rows affect ordering but cannot match a visible manifest ID.
++func versionClockBad(prior []*historyVersionEntry, e *historyVersionEntry) bool {
++	at := e.archivedAt.UnixMilli()
++	return len(prior) > 0 && prior[len(prior)-1].archivedAt.UnixMilli() > at ||
++		versionShown(e) && at < versionMinted(e.versionID)-10
++}
++
++// Held: mu. No allocation for a history with a valid clock witness.
++func (s *Store) versionClockBadKey(ck string) bool {
++	_, bad := s.versionClockUnsafe[ck]
++	return bad
++}
++
++func (s *Store) noteVersionClockBad(ck string) {
++	if s.versionClockUnsafe == nil {
++		s.versionClockUnsafe = make(map[string]struct{})
++	}
++	s.versionClockUnsafe[ck] = struct{}{}
++}
++
+ // versionIndex finds a row by its ID, -1 without one. Rows are in the order of their archiving, and none was archived before its manifest was
+ // made, whose time the ID begins with: so the row is looked for from that time on, where it is mostly the first (a key can have very
+ // many, and a client that empties it names each). all: elsewhere, too; without it only a clock that went back can hide one.
+@@ -243706,7 +243785,7 @@
+ 		if err != nil {
+ 			return nil, fmt.Errorf("commit: reading history: %w", err)
+ 		}
+-		keepVersionID(p, rows)
++		keepVersionID(p, rows, s.versionClockBadKey(nsKey(b.name, key)))
+ 	}
+ 	return p, nil
+ }
+@@ -243815,30 +243894,33 @@
+ 
+ // versionChange is what a delete does to a key of a bucket with versions, resolved before its frames are written.
+ type versionChange struct {
+-	ck      string
+-	root    bool // the key's root changes, to set
+-	set     *objectEntry
+-	extends *objectEntry // the root that set replaces without a row
+-	rows    []*historyVersionEntry
+-	own     bool                   // rows is of this group alone, until it is applied
+-	added   []*historyVersionEntry // of rows; the i-th is of the i-th frame
+-	gone    [][32]byte             // manifests of the versions that went
+-	recs    []journalFrameIn
++	clockBad bool // witness captured before later group edits
++	ck       string
++	root     bool // the key's root changes, to set
++	set      *objectEntry
++	extends  *objectEntry // the root that set replaces without a row
++	rows     []*historyVersionEntry
++	own      bool                   // rows is of this group alone, until it is applied
++	added    []*historyVersionEntry // of rows; the i-th is of the i-th frame
++	gone     [][32]byte             // manifests of the versions that went
++	recs     []journalFrameIn
+ }
+ 
+ // planVersionDelete resolves r, a delete of key's object or of one version. nil: nothing to do. own: rows was made by an earlier change
+ // of this group, and nobody else has it. Held: mu and commitMu.
+ func (s *Store) planVersionDelete(r *rootCommitReq, cur *objectEntry, rows []*historyVersionEntry, own bool, budget *budgetTx) (_ *versionChange, err error) {
+ 	c := &versionChange{ck: nsKey(r.bucket, r.key), rows: rows}
++	c.clockBad = s.versionClockBadKey(c.ck)
+ 	deleted := func(e *objectEntry) error {
+ 		p := archivedVersionPayload(e, historyReasonDeleted)
+-		keepVersionID(p, c.rows)
++		keepVersionID(p, c.rows, s.versionClockBadKey(c.ck))
+ 		h, err := s.histPrepare(r.bucket, r.key, p, c.rows, true)
+ 		if err != nil {
+ 			return err
+ 		}
+ 		payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *p})
+ 		c.rows, c.added = h.list, append(c.added, h.e)
++		c.clockBad = c.clockBad || h.clockBad
+ 		c.recs = append(c.recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
+ 		return err
+ 	}
+@@ -243880,7 +243962,7 @@
+ 		}
+ 		c.rows = slices.Delete(c.rows, i, i+1)
+ 	}
+-	if i := versionIndex(rows, r.version, !isCur); i >= 0 && versionShown(rows[i]) {
++	if i := versionIndex(rows, r.version, !isCur || s.versionClockBadKey(c.ck)); i >= 0 && versionShown(rows[i]) {
+ 		take(i)
+ 	}
+ 	var bytes budgetVec
+@@ -243956,6 +244038,9 @@
+ 		s.objSetCK(r.bucket, c.ck, c.set, existed)
+ 		s.superseded.add(c.extends)
+ 	}
++	if c.clockBad {
++		s.noteVersionClockBad(c.ck)
++	}
+ 	s.histSetCK(c.ck, c.rows)
+ 	if len(c.gone) > 0 {
+ 		st := s.packSnap()

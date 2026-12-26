@@ -1,0 +1,19 @@
+dict1633 /tmp/zs-base191/zeros3.go sha e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c logical 8500661 blocks 260 selected 259 independent 2771350 base_delta 1611408 dictionary_logical 8486912 unique_windows 259 separate_compressed_windows 2765772 wall_ns 3769788193
+dict1633 /tmp/zs-base191/zeros3.go range128_payload 740561 cold_dictionary_logical 4194304 cache_dictionary_logical 3309568 unique 101
+dict1633 /tmp/zs-base195/zeros3.go sha f7466c89c389f192ff67bb62cf334346ce6c00136f4c90cd0e41dc5b2f5fb04c logical 8577849 blocks 262 selected 260 independent 2795767 base_delta 1533841 dictionary_logical 8519680 unique_windows 260 separate_compressed_windows 2761210 wall_ns 3558126525
+dict1633 /tmp/zs-base195/zeros3.go range128_payload 690650 cold_dictionary_logical 4194304 cache_dictionary_logical 3342336 unique 102
+dict1633 /tmp/zs-base199/zeros3.go sha 204f2fa75eaacbc257cc51ad990bcdc17e72c8d69ffe315f3edddfa516db13bc logical 8851451 blocks 271 selected 270 independent 2887011 base_delta 1749218 dictionary_logical 8847360 unique_windows 270 separate_compressed_windows 2889011 wall_ns 3490114945
+dict1633 /tmp/zs-base199/zeros3.go range128_payload 746804 cold_dictionary_logical 4194304 cache_dictionary_logical 3375104 unique 103
+dict1633 aggregate base_sha 7c63142f72e0024bc42da3306acb4db4fb3847f3e01b3a9524dd8aaaa5fb3124 independent_old 8454128 dependent_old 4894467 retained_base_copy_full 2679694 selected_window_copy 8369439 ratio_existing_durable_base 0.5789440377529179 ratio_new_full_base 0.8959127422721775 ratio_new_selected_windows 1.5689265646320945
+dict1633 restart 16384 /tmp/zs-base191/zeros3.go 128_base_cold_bytes 2159643 128_base_cached_bytes 1464147 distinct_cells 258
+dict1633 restart 16384 /tmp/zs-base195/zeros3.go 128_base_cold_bytes 2161230 128_base_cached_bytes 1476364 distinct_cells 262
+dict1633 restart 16384 /tmp/zs-base199/zeros3.go 128_base_cold_bytes 2167554 128_base_cached_bytes 1502507 distinct_cells 267
+dict1633 grid 16384 used 544 total 551 durable_grid_bytes 3100003 ratio_new_grid 0.9456291648292999
+dict1633 restart 32768 /tmp/zs-base191/zeros3.go 128_base_cold_bytes 2701381 128_base_cached_bytes 1671586 distinct_cells 157
+dict1633 restart 32768 /tmp/zs-base195/zeros3.go 128_base_cold_bytes 2692132 128_base_cached_bytes 1690737 distinct_cells 160
+dict1633 restart 32768 /tmp/zs-base199/zeros3.go 128_base_cold_bytes 2703283 128_base_cached_bytes 1708890 distinct_cells 162
+dict1633 grid 32768 used 276 total 276 durable_grid_bytes 2954953 ratio_new_grid 0.9284718660517087
+dict1633 restart 65536 /tmp/zs-base191/zeros3.go 128_base_cold_bytes 4113821 128_base_cached_bytes 2080945 distinct_cells 103
+dict1633 restart 65536 /tmp/zs-base195/zeros3.go 128_base_cold_bytes 4035152 128_base_cached_bytes 2081306 distinct_cells 103
+dict1633 restart 65536 /tmp/zs-base199/zeros3.go 128_base_cold_bytes 3975574 128_base_cached_bytes 2076502 distinct_cells 103
+dict1633 grid 65536 used 138 total 138 durable_grid_bytes 2822474 ratio_new_grid 0.9128015331681754
