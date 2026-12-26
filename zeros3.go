@@ -230864,7 +230864,10 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		res, err = s.CaptureHistory(series)
 	case r.Method == http.MethodGet && q.q.Has("with"):
 		limit := int(min(q.num("limit", false), captureMaxListed))
-		if err = q.err; err == nil {
+		if err = q.err; err == nil && q.q.Get("with") == captureNow {
+			err = s.ownMembers(ownScope(r), series, gen)
+		}
+		if err == nil {
 			res, err = s.CaptureDiff(series, gen, q.q.Get("with"), limit)
 		}
 	case r.Method == http.MethodGet:
@@ -230884,6 +230887,9 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		if err == nil && req.Revert != nil {
 			limit := int(min(q.num("limit", false), captureMaxListed))
 			if err = q.err; err == nil {
+				err = cmp.Or(s.ownMembers(ownScope(r), req.Series, 0), s.ownMembers(ownScope(r), req.Series, req.Revert.Generation))
+			}
+			if err == nil {
 				res, err = s.CaptureRevert(r.Context(), req, limit)
 			}
 		} else if err == nil {
@@ -231928,6 +231934,23 @@ func (n *ftNames) path(dir uint64, name string) (string, error) {
 	return name, nil
 }
 
+// ftShares reports whether an inode has content of the same chunk in both maps. Files kept in their rows have no chunk.
+func ftShares(a, b *ftView, ino uint64, na, nb int64) (some bool, err error) {
+	has := map[[32]byte]bool{}
+	ea, err := a.extents(ino, 0, na)
+	if err != nil {
+		return false, err
+	}
+	for i := range ea {
+		ea[i].chunks(func(sum [32]byte, _ int64) { has[sum] = true })
+	}
+	eb, err := b.extents(ino, 0, nb)
+	for i := range eb {
+		eb[i].chunks(func(sum [32]byte, _ int64) { some = some || has[sum] })
+	}
+	return some, err
+}
+
 // ftCompare lists what differs between two generations of a tree, by path.
 func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int) error {
 	keys, err := s.ftDiffKeys(a.root, b.root)
@@ -232124,7 +232147,28 @@ func (s *Store) ftCompare(a, b *FileTreeReader, x *CaptureMemberDiff, limit int)
 		}
 		c.Size = q.size
 		was := e.was
-		if l := wasAt[e.is]; len(l) > 0 { // the inode had another name, which is gone
+		l := wasAt[e.is]
+		if len(l) > 0 { // the inode had another name, which is gone
+			// Two histories that began at one generation, a fork's and its origin's, give a number to two files. One that shares no
+			// content with what had it is another file.
+			p, err := inode(va, e.is)
+			if err != nil || p == nil {
+				return cmp.Or(err, fmt.Errorf("%w: entry %q without an inode", errFileTreeNode, c.Path))
+			}
+			if how, err := compare(p, q, e.is, e.is); err != nil {
+				return err
+			} else if how == "type" {
+				l = nil
+			} else if how == "content" {
+				some, err := ftShares(va, vb, e.is, p.size, q.size)
+				if err != nil {
+					return err
+				} else if !some {
+					l = nil
+				}
+			}
+		}
+		if len(l) > 0 {
 			gone[l[0]] = true
 			was, c.Change = e.is, "renamed"
 			if c.Was, err = na.path(entries[l[0]].dir, entries[l[0]].name); err != nil {
@@ -240172,6 +240216,18 @@ func (s *Store) ownCapture(o *owner, q *CaptureRequest) error {
 		return errNoSuchFileTree
 	}
 	return s.ownClaims([]ownClaim{{o, ownKey{"tree", q.Series}}})
+}
+
+// ownMembers checks that what a capture names is still the owner's: it is about to be looked at or changed as it is now.
+func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
+	if o == nil {
+		return nil
+	}
+	c, err := s.CaptureAt(series, gen, false)
+	if err != nil {
+		return err
+	}
+	return s.ownCapture(o, &CaptureRequest{Series: series, Members: c.Members})
 }
 
 // ownDiscovery leaves of a server's capabilities what is served for a single owner.

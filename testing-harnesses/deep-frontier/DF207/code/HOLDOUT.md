@@ -11,8 +11,8 @@ One application of three parts on one server, from one release to the next and b
 Each part has a file `RELEASE` with the state's number, in the disk at a fixed offset beyond the file system. If a version does not exist, the next
 higher one of the same minor release is taken. zeros3 is the integrated engine; loopback, one host.
 
-**Arms.** `sequential`: what a client can do on the pin with the same content: objects by PUT and DELETE, the tree by `tree sync`, the image by writing its
-changed blocks and `volume publish`; and back the same way from the first state's files. `group`: stage, commit; back by `capture revert`.
+**Arms.** `sequential`: what a client can do on the pin with the same content: objects by PUT and DELETE, the tree by `tree sync`, the image by
+`image capture`, which writes its changed blocks as one generation; and back the same way from the first state's files, but the disk by `compose` from its old generation, which needs no content. `group`: stage, commit; back by `capture revert`.
 Three rounds each, alternating, each on a new store that holds the first state.
 
 **Measured.** (1) A reader that asks for the three RELEASE marks in a loop: how many looks show parts of two states, and for how long that is possible.

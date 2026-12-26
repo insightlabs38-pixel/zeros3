@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """upgrade.py ENGINE DATA WORK [ROUNDS]  an application goes to its next state and back, in parts or as a group (HOLDOUT.md).
 DATA is what fetch.py made. A line of JSON per arm and round."""
-import datetime, filecmp, hashlib, hmac, http.client, json, os, shutil, signal, socket, struct, subprocess, sys, threading, time, urllib.parse
+import atexit, datetime, filecmp, hashlib, hmac, http.client, json, os, shutil, signal, socket, struct, subprocess, sys, threading, time, urllib.parse
 
 for k in [k for k in os.environ if k.startswith("AWS_")]:
     del os.environ[k]
@@ -53,7 +53,13 @@ def online(*cmd, raw=False):
 
 
 def serve():
+    try:
+        socket.create_connection(("127.0.0.1", PORT), 1).close()
+        sys.exit("port %d is taken" % PORT)
+    except OSError:
+        pass
     p = subprocess.Popen([z, "serve", "-store", at("store"), "-addr", "127.0.0.1:%d" % PORT], stdout=subprocess.DEVNULL, stderr=open(at("serve.log"), "a"))
+    atexit.register(p.kill)
     while True:
         try:
             socket.create_connection(("127.0.0.1", PORT), 1).close()
@@ -106,6 +112,7 @@ def tree(dir):
 def equal(dir, n):
     """a restored capture against the files of state n"""
     want = at0("%d" % n)
+    os.path.exists(dir + "/docs/.zeros3") and shutil.rmtree(dir + "/docs/.zeros3")  # the export's own list of ETags
     assert tree(dir + "/docs") == tree(want + "/docs") and tree(dir + "/site") == tree(want + "/site")
     assert filecmp.cmp(dir + "/disk.img", want + "/disk.img", shallow=False)
 
@@ -121,7 +128,10 @@ def parts(n, ids, s3):
     for k in sorted(have - set(tree(src + "/docs"))):
         s3.req("DELETE", "/shop/docs/" + k)
     online("tree", "sync", src + "/site", ids["site"])
-    online("image", "capture", "-volume", ids["disk"], src + "/disk.img", raw=True)
+    if "disk0" in ids:  # back: the server has the old generation, and `image capture` would find it and do nothing
+        online("compose", "volume:%s@%d" % (ids["disk"], ids["disk%d" % n]), "volume:" + ids["disk"], raw=True)
+    else:
+        online("image", "capture", "-volume", ids["disk"], src + "/disk.img", raw=True)
 
 
 def listing(s3):
@@ -159,8 +169,7 @@ def one(arm, r):
     s3.req("PUT", "/shop")
     ids = {"site": online("tree", "import", at0("0/site"))["root"]["tree"]}
     online("sync", at0("0/docs"), "s3://shop/docs", raw=True)
-    ids["disk"] = online("image", "capture", at0("0/disk.img"), raw=True)
-    ids["disk"] = json.loads(ids["disk"].split("\n")[-1])["volume"] if ids["disk"].startswith("{") else ids["disk"].split()[0]
+    ids["disk"] = online("image", "capture", at0("0/disk.img"))["volume"]
     series = online("capture", "create", "-name", "shop", "docs=s3://shop/docs", "site=tree:" + ids["site"], "disk=volume:" + ids["disk"])["series"]
     out = dict(arm=arm, round=r, store0=size(at("store")))
     members = [{"name": "docs", "kind": "snapshot", "bucket": "shop", "prefix": "docs"}, {"name": "site", "kind": "tree", "id": ids["site"]}, {"name": "disk", "kind": "volume", "id": ids["disk"]}]
@@ -176,7 +185,9 @@ def one(arm, r):
     out["forward"] = looks.done()
     assert out["forward"]["last"] == "111", out
     out["store1"] = size(at("store"))
-    online("capture", "take", series)
+    c = online("capture", "take", series)
+    for n, r2 in ((0, online("capture", "show", series + "@1")), (1, c)):
+        ids["disk%d" % n] = [m["generation"] for m in r2["members"] if m["name"] == "disk"][0]
     t0 = time.time()
     d = online("capture", "diff", series + "@1", series + "@2")
     out["diff_s"], out["needs"] = round(time.time() - t0, 3), d["needs_bytes"]
