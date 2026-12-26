@@ -1,0 +1,64 @@
+=== RUN   TestGoDeltaClosure1965
+=== RUN   TestGoDeltaClosure1965/classic/0
+    closure_test.go:78: checkpoint=-1 physical_files=2 active=1 exact_bytes=463499
+=== RUN   TestGoDeltaClosure1965/classic/1
+    closure_test.go:78: checkpoint=1 physical_files=3 active=2 exact_bytes=565452
+=== RUN   TestGoDeltaClosure1965/classic/2
+    closure_test.go:78: checkpoint=1 physical_files=5 active=3 exact_bytes=682432
+=== RUN   TestGoDeltaClosure1965/classic/3
+    closure_test.go:78: checkpoint=3 physical_files=4 active=3 exact_bytes=668342
+=== RUN   TestGoDeltaClosure1965/classic/4
+    closure_test.go:78: checkpoint=4 physical_files=4 active=3 exact_bytes=687317
+=== RUN   TestGoDeltaClosure1965/v2/0
+    closure_test.go:78: checkpoint=-1 physical_files=2 active=1 exact_bytes=461967
+=== RUN   TestGoDeltaClosure1965/v2/1
+    closure_test.go:78: checkpoint=1 physical_files=3 active=2 exact_bytes=563885
+=== RUN   TestGoDeltaClosure1965/v2/2
+    closure_test.go:78: checkpoint=1 physical_files=5 active=3 exact_bytes=680906
+=== RUN   TestGoDeltaClosure1965/v2/3
+    closure_test.go:78: checkpoint=3 physical_files=4 active=3 exact_bytes=666933
+=== RUN   TestGoDeltaClosure1965/v2/4
+    closure_test.go:78: checkpoint=4 physical_files=4 active=3 exact_bytes=688535
+=== RUN   TestGoDeltaClosure1965/dv/0
+    closure_test.go:78: checkpoint=-1 physical_files=2 active=1 exact_bytes=461203
+=== RUN   TestGoDeltaClosure1965/dv/1
+    closure_test.go:78: checkpoint=1 physical_files=3 active=2 exact_bytes=562339
+=== RUN   TestGoDeltaClosure1965/dv/2
+    closure_test.go:78: checkpoint=1 physical_files=5 active=3 exact_bytes=679420
+=== RUN   TestGoDeltaClosure1965/dv/3
+    closure_test.go:78: checkpoint=3 physical_files=4 active=3 exact_bytes=665551
+=== RUN   TestGoDeltaClosure1965/dv/4
+    closure_test.go:78: checkpoint=4 physical_files=4 active=3 exact_bytes=687060
+=== RUN   TestGoDeltaClosure1965/v2-feature/5
+    closure_test.go:78: checkpoint=5 physical_files=6 active=3 exact_bytes=697204
+=== RUN   TestGoDeltaClosure1965/dv-state/5
+    closure_test.go:78: checkpoint=4 physical_files=6 active=3 exact_bytes=688808
+=== RUN   TestGoDeltaClosure1965/dv-state/6
+    closure_test.go:78: checkpoint=4 physical_files=8 active=3 exact_bytes=690630
+=== RUN   TestGoDeltaClosure1965/dv-checkpoint
+    closure_test.go:96: actual checkpoint=6 active=3 files=6
+=== RUN   TestGoDeltaClosure1965/large
+    closure_test.go:96: actual checkpoint=0 active=1024 files=1025
+--- PASS: TestGoDeltaClosure1965 (0.09s)
+    --- PASS: TestGoDeltaClosure1965/classic/0 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/classic/1 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/classic/2 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/classic/3 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/classic/4 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2/0 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2/1 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2/2 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2/3 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2/4 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv/0 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv/1 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv/2 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv/3 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv/4 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/v2-feature/5 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv-state/5 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv-state/6 (0.00s)
+    --- PASS: TestGoDeltaClosure1965/dv-checkpoint (0.00s)
+    --- PASS: TestGoDeltaClosure1965/large (0.03s)
+PASS
+ok  	command-line-arguments	0.089s

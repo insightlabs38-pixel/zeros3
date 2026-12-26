@@ -1,0 +1,274 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157445,7 +157445,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "3b71cff348e331b4c6dae5ac16d0be1e46126a13b10108d44c56ae69d7132e59"
+ 
+ // END rgProducerSource
+ 
+@@ -244032,13 +244032,14 @@
+ // =============================================================================
+ 
+ const (
+-	bergFormat    = "zeros3-table"
+-	bergVersion   = 1
+-	bergIndexKey  = "table/table.json"
+-	bergHint      = "metadata/version-hint.text"
+-	bergBlockMax  = 256 << 20 // of an Avro block, decoded
+-	bergObjectMax = 1 << 30   // of a metadata file
+-	bergBatch     = 20_000    // changes in one transaction while staging
++	bergFormat       = "zeros3-table"
++	bergVersion      = 1
++	bergVersionMulti = 2
++	bergIndexKey     = "table/table.json"
++	bergHint         = "metadata/version-hint.text"
++	bergBlockMax     = 256 << 20 // of an Avro block, decoded
++	bergObjectMax    = 1 << 30   // of a metadata file
++	bergBatch        = 20_000    // changes in one transaction while staging
+ 
+ 	bergDeletePath = 2147483546 // field of position deletes: the data file's name
+ 	bergReserved   = 2147483447 // field IDs above it are the format's own
+@@ -246035,24 +246036,75 @@
+ 	Iceberg   int                  `json:"iceberg_version"`
+ 	Metadata  string               `json:"metadata_location"`
+ 	State     string               `json:"state"`
+-	Base      string               `json:"base,omitempty"` // the state that the destination must have
++	Base      string               `json:"base,omitempty"`  // the state that the destination must have
++	Bases     []string             `json:"bases,omitempty"` // V2: accepted exact earlier states
+ 	Snapshots []int64              `json:"snapshots"`
+ 	Refs      map[string]bergRefTo `json:"refs,omitempty"`
+ 	Files     []IcebergFile        `json:"files"`
+ }
+ 
++// Multi-base archives carry the union needed by all explicitly named bases,
++// and omit only identical files common to every base. V1 remains unchanged.
++func (x *IcebergExport) hasBase() bool { return x.Base != "" || len(x.Bases) > 0 }
++func (x *IcebergExport) acceptsBase(state string) bool {
++	return state != "" && (state == x.Base || slices.Contains(x.Bases, state))
++}
++func (x *IcebergExport) baseDescription() string {
++	if x.Base != "" {
++		return x.Base
++	}
++	return strings.Join(x.Bases, ", ")
++}
++func (x *IcebergExport) validBaseVersion() bool {
++	switch x.Version {
++	case bergVersion:
++		return len(x.Bases) == 0
++	case bergVersionMulti:
++		if x.Base != "" || len(x.Bases) < 2 {
++			return false
++		}
++		for i, v := range x.Bases {
++			if _, e := decodeHexSHA256(v); e != nil || i > 0 && x.Bases[i-1] >= v {
++				return false
++			}
++		}
++		return true
++	}
++	return false
++}
++
++// An index-only earlier export may serve as a base, but its declared state
++// must commit to the complete original non-hint/non-old file inventory.
++func bergBaseInventory(x *IcebergExport) (map[string]IcebergFile, error) {
++	have := make(map[string]IcebergFile, len(x.Files))
++	t := &bergState{path: x.Metadata, files: make(map[string]*IcebergFile, len(x.Files))}
++	for i := range x.Files {
++		f := &x.Files[i]
++		if _, e := decodeHexSHA256(f.SHA256); e != nil || f.Size < 0 || t.files[f.Path] != nil || f.Path == "" {
++			return nil, fmt.Errorf("%w: invalid base index file", errBergBase)
++		}
++		t.files[f.Path] = f
++		have[f.Path] = *f
++	}
++	if t.files[x.Metadata] == nil || t.digest() != x.State {
++		return nil, fmt.Errorf("%w: base index state does not match its file inventory", errBergBase)
++	}
++	return have, nil
++}
++
+ // IcebergExported is what an export wrote.
+ type IcebergExported struct {
+-	File      string `json:"file"`
+-	Table     string `json:"table"`
+-	State     string `json:"state"`
+-	Base      string `json:"base,omitempty"`
+-	Snapshots int    `json:"snapshots"`
+-	Files     int    `json:"files"` // of the table
+-	Bytes     int64  `json:"bytes"`
+-	Carried   int    `json:"files_in_export"`
+-	Content   int64  `json:"bytes_in_export"` // before compression
+-	Size      int64  `json:"file_bytes"`
++	File      string   `json:"file"`
++	Table     string   `json:"table"`
++	State     string   `json:"state"`
++	Base      string   `json:"base,omitempty"`
++	Bases     []string `json:"bases,omitempty"`
++	Snapshots int      `json:"snapshots"`
++	Files     int      `json:"files"` // of the table
++	Bytes     int64    `json:"bytes"`
++	Carried   int      `json:"files_in_export"`
++	Content   int64    `json:"bytes_in_export"` // before compression
++	Size      int64    `json:"file_bytes"`
+ }
+ 
+ // bergInner is the name of a file in an export, and which part of it that is: below the location, or from elsewhere.
+@@ -246112,7 +246164,7 @@
+ 	if err == nil {
+ 		err = json.Unmarshal(raw, x)
+ 	}
+-	if err == nil && (x.Format != bergFormat || x.Version != bergVersion) {
++	if err == nil && (x.Format != bergFormat || !x.validBaseVersion()) {
+ 		err = bergErr("%s has format %q, version %d", file, x.Format, x.Version)
+ 	}
+ 	return x, v, done, err
+@@ -246177,7 +246229,7 @@
+ 	inner := map[string]*IcebergFile{}
+ 	for i := range x.Files {
+ 		f := &x.Files[i]
+-		if _, err := decodeHexSHA256(f.SHA256); err != nil || t.files[f.Path] != nil || f.Base && x.Base == "" {
++		if _, err := decodeHexSHA256(f.SHA256); err != nil || t.files[f.Path] != nil || f.Base && !x.hasBase() {
+ 			return nil, fmt.Errorf("%w: the index, at %s", errBergDamaged, f.Path)
+ 		}
+ 		if t.files[f.Path] = f; !f.Base {
+@@ -246221,22 +246273,49 @@
+ 
+ // bergExport writes the table that uri names to the new file out, without what base, an earlier export of it, has.
+ func bergExport(cfg syncClientConfig, uri, out, base, compression string) (res *IcebergExported, err error) {
++	var bases []string
++	if base != "" {
++		bases = []string{base}
++	}
++	return bergExportBases(cfg, uri, out, bases, compression)
++}
++func bergExportBases(cfg syncClientConfig, uri, out string, bases []string, compression string) (res *IcebergExported, err error) {
+ 	if _, err := os.Lstat(out); err == nil {
+ 		return nil, fmt.Errorf("%s exists", out)
+ 	}
+ 	have := map[string]IcebergFile{}
+ 	var was *IcebergExport
+-	if base != "" {
+-		x, _, done, err := readBergExport(base)
+-		if err != nil {
+-			return nil, err
++	states := make([]string, 0, len(bases))
++	for _, base := range bases {
++		x, _, done, e := readBergExport(base)
++		if e != nil {
++			return nil, e
++		}
++		h, e := bergBaseInventory(x)
++		e = errors.Join(e, done())
++		if e != nil {
++			return nil, e
+ 		}
+-		if was = x; done() == nil {
+-			for _, f := range x.Files {
+-				have[f.Path] = f
++		if slices.Contains(states, x.State) {
++			return nil, fmt.Errorf("%w: duplicate earlier state %s", errBergBase, x.State)
++		}
++		states = append(states, x.State)
++		if was == nil {
++			was = x
++			have = h
++			continue
++		}
++		if was.UUID != x.UUID || was.Table != x.Table {
++			return nil, fmt.Errorf("%w: earlier exports belong to different tables", errBergBase)
++		}
++		for p, f := range have {
++			v, ok := h[p]
++			if !ok || v.Size != f.Size || v.SHA256 != f.SHA256 {
++				delete(have, p)
+ 			}
+ 		}
+ 	}
++
+ 	name, err := bergFind(cfg, uri)
+ 	if err != nil {
+ 		return nil, err
+@@ -246262,14 +246341,20 @@
+ 		if was.UUID != x.UUID || was.Table != x.Table {
+ 			return nil, fmt.Errorf("%w is an export of table %s at %s", errBergBase, was.UUID, was.Table)
+ 		}
+-		x.Base = was.State
++		if len(states) == 1 {
++			x.Base = was.State
++		} else {
++			x.Version = bergVersionMulti
++			slices.Sort(states)
++			x.Bases = states
++		}
+ 	}
+ 	stage, err := bergStageOpen(cfg, "", "table export of "+t.md.Location)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	defer func() { err = errors.Join(err, stage.discard()) }()
+-	res = &IcebergExported{File: out, Table: x.Table, State: x.State, Base: x.Base, Snapshots: len(x.Snapshots), Files: len(t.files), Bytes: t.bytes()}
++	res = &IcebergExported{File: out, Table: x.Table, State: x.State, Base: x.Base, Bases: x.Bases, Snapshots: len(x.Snapshots), Files: len(t.files), Bytes: t.bytes()}
+ 	for _, p := range t.names() {
+ 		f := *t.files[p]
+ 		if h, ok := have[p]; ok && h.Size == f.Size && h.SHA256 == f.SHA256 && f.Role != roleHint && p != name {
+@@ -246380,9 +246465,9 @@
+ 		res.of(got)
+ 		res.Present = true
+ 		return res, nil
+-	case newest == "" && ex.Base != "":
+-		return nil, fmt.Errorf("%w is missing: %s has no table. Import the export with state %s first", errBergBase, m.to, ex.Base)
+-	case newest != "" && (state == "" || state != ex.Base):
++	case newest == "" && ex.hasBase():
++		return nil, fmt.Errorf("%w is missing: %s has no table. Import the export with state %s first", errBergBase, m.to, ex.baseDescription())
++	case newest != "" && !ex.acceptsBase(state):
+ 		return nil, fmt.Errorf("%w: %s has a table in another state (%s)", errBergBase, m.to, cmp.Or(state, "not imported"))
+ 	}
+ 	// The files of the base, by content: of those that are written anew the digest of the original.
+@@ -246815,7 +246900,7 @@
+   files TABLE                     every object that its snapshots can read, with role, size and SHA-256
+   verify [-deep] TABLE            are all there, and do metadata, manifests and Parquet footers agree? -deep: read all content. Exit 3: no
+   clone [-ref NAME|SNAPSHOT] TABLE s3://BUCKET/PREFIX     a table of its own there; data files are shared, not copied
+-  export [-base FILE] -out FILE TABLE    the table as one file; without what an earlier export has
++  export [-base FILE ...] -out FILE TABLE    the table as one file; omit content common to all named earlier exports
+   inspect FILE                    the index of an export; saved, it can be a -base
+   import [-to s3://BUCKET/PREFIX] FILE...   exports in their order, where the table was, or elsewhere
+   clean [-older-than 72h] [-apply] METADATA-FILE   objects below the location that the table does not name
+@@ -246832,7 +246917,8 @@
+ 	f.Usage = func() { fmt.Fprintln(f.Output(), bergUsage) }
+ 	dir := f.String("store", "", "")
+ 	online := restoreFlags(f)
+-	var ref, out, base, to, compression string
++	var ref, out, to, compression string
++	var bases []string
+ 	var deep, apply bool
+ 	var older time.Duration
+ 	files := 1
+@@ -246845,7 +246931,13 @@
+ 		files = 2
+ 	case "export":
+ 		f.StringVar(&out, "out", "", "")
+-		f.StringVar(&base, "base", "", "")
++		f.Func("base", "earlier export or index (repeatable)", func(v string) error {
++			if v == "" {
++				return errors.New("empty base file")
++			}
++			bases = append(bases, v)
++			return nil
++		})
+ 		f.StringVar(&compression, "compression", "gzip", "")
+ 	case "import":
+ 		f.StringVar(&to, "to", "", "")
+@@ -246910,7 +247002,7 @@
+ 		case "clone":
+ 			return bergClone(cfg.Dest, at, f.Arg(1), ref)
+ 		case "export":
+-			return bergExport(cfg.Dest, at, out, base, compression)
++			return bergExportBases(cfg.Dest, at, out, bases, compression)
+ 		case "import":
+ 			l := []*IcebergResult{}
+ 			for _, file := range f.Args() {

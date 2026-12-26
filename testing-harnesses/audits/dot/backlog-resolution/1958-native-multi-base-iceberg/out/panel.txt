@@ -1,0 +1,18 @@
+=== RUN   TestBacklogNativeMultiBaseIceberg1958
+=== RUN   TestBacklogNativeMultiBaseIceberg1958/receiver-a
+    regression_test.go:154: receiver=receiver-a exact_state=dafecda681a2d76cc52f6ba12806b8453ae16801028bfdbf55f5ed5aee35bd84 snapshots=6 bytes_sent=686007 deep=true
+=== RUN   TestBacklogNativeMultiBaseIceberg1958/receiver-b
+    regression_test.go:154: receiver=receiver-b exact_state=dafecda681a2d76cc52f6ba12806b8453ae16801028bfdbf55f5ed5aee35bd84 snapshots=6 bytes_sent=520668 deep=true
+=== RUN   TestBacklogNativeMultiBaseIceberg1958/receiver-v1
+    regression_test.go:154: receiver=receiver-v1 exact_state=dafecda681a2d76cc52f6ba12806b8453ae16801028bfdbf55f5ed5aee35bd84 snapshots=6 bytes_sent=685929 deep=true
+=== RUN   TestBacklogNativeMultiBaseIceberg1958/receiver-wrong
+=== RUN   TestBacklogNativeMultiBaseIceberg1958/receiver-empty
+=== NAME  TestBacklogNativeMultiBaseIceberg1958
+    regression_test.go:176: actual full=1059374 universal=684822 single=684822 common omitted=12 archive_bytes=1111040/731136/731136
+--- PASS: TestBacklogNativeMultiBaseIceberg1958 (0.76s)
+    --- PASS: TestBacklogNativeMultiBaseIceberg1958/receiver-a (0.06s)
+    --- PASS: TestBacklogNativeMultiBaseIceberg1958/receiver-b (0.06s)
+    --- PASS: TestBacklogNativeMultiBaseIceberg1958/receiver-v1 (0.05s)
+    --- PASS: TestBacklogNativeMultiBaseIceberg1958/receiver-wrong (0.02s)
+    --- PASS: TestBacklogNativeMultiBaseIceberg1958/receiver-empty (0.00s)
+PASS
