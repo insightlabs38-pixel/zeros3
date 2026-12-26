@@ -95,6 +95,13 @@ func TestDF55UnsupportedSubresourcesRefused(t *testing.T) {
 	}
 	for _, sub := range unsupportedBucketSubresources {
 		for _, m := range []string{http.MethodGet, http.MethodHead, http.MethodPut, http.MethodDelete} {
+			if sub == "versioning" && (m == http.MethodGet || m == http.MethodPut) || sub == "versions" && m == http.MethodGet {
+				want := map[string]int{http.MethodGet: 200, http.MethodPut: 400}[m] // operations of their own since DF196; doc is no body for one
+				if code, _ := z209Do(t, ts, signer, m, "/e?"+sub, doc); code != want || store.keepsVersions("e") {
+					t.Fatalf("%s /e?%s: %d", m, sub, code)
+				}
+				continue
+			}
 			if code, _ := z209Do(t, ts, signer, m, "/e?"+sub, doc); code != 501 {
 				t.Fatalf("%s /e?%s: %d", m, sub, code)
 			}

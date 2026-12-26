@@ -1135,6 +1135,8 @@ The reply: `{"transaction": "<UUID>", "written": 812, "removed": 811, "unchanged
 `objects` lists the puts; a repeated request may leave it out where there are many. Without `transaction` nothing had to change. Other errors: 400 `InvalidArgument` (also for unknown fields),
 404 `NoSuchKey`, `NoSuchBucket`; 403 `QuotaExceeded`, judged for the transaction as a whole.
 
+A bucket that keeps [S3 versions](../S3_COMPAT.md#object-versions) can be a source of copies, not changed: 400.
+
 This is no isolation between several requests of one client: read first, then state what was read as conditions. Volumes, file trees and bucket creation take no part.
 
 ## Moving a volume or tree generation between servers

@@ -1,0 +1,80 @@
+//go:build df196lab
+
+package main
+
+// One key with N versions (ZEROS3_DF196_N): what the N-th overwrite costs, listing them all, and emptying the key, as clients ask for it.
+// Copy to the root as zz_df196scale_test.go; go test -tags df196lab -run TestDF196Scale -v .
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestDF196Scale(t *testing.T) {
+	n := 50000
+	if v := os.Getenv("ZEROS3_DF196_N"); v != "" {
+		n, _ = strconv.Atoi(v)
+	}
+	for _, keep := range []bool{false, true} {
+		s := df188Open(t, t.TempDir())
+		l := newDF196Lab(t, s)
+		mustOK(t, s.CreateBucket("b"))
+		if keep {
+			mustOK(t, s.KeepVersions("b"))
+		}
+		e, err := s.PutObject("b", "k", []byte("x"), "text/plain", nil)
+		mustOK(t, err)
+		_, man, err := s.HeadObject("b", "k")
+		mustOK(t, err)
+		_ = e
+		put := func(n int) time.Duration {
+			t0 := time.Now()
+			for n > 0 {
+				k := min(n, 500)
+				reqs := make([]*rootCommitReq, k)
+				for i := range reqs {
+					m := man
+					m.ManifestUUID = newUUIDv7()
+					m.VersionID = m.ManifestUUID
+					id, sum, recs, _, err := s.prepareDeferred(m, nil)
+					mustOK(t, err)
+					reqs[i] = &rootCommitReq{bucket: "b", key: "k", manUUID: id, manSHA: sum, man: m, seg: recs}
+				}
+				s.submitRootCommits(reqs)
+				mustOK(t, reqs[0].err)
+				n -= k
+			}
+			return time.Since(t0)
+		}
+		first := put(2000)
+		put(n - 4000)
+		t.Logf("versions %v: 2000 overwrites, first %v, last of %d %v", keep, first, n, put(2000))
+		mustOK(t, s.nsConsolidate(true))
+		if !keep {
+			continue
+		}
+		t0 := time.Now()
+		ids := l.list("b", "", "", 1000)
+		t.Logf("listed %d in %v", len(ids), time.Since(t0))
+		t0 = time.Now()
+		worst := time.Duration(0)
+		for i := 0; i < len(ids); i += 1000 {
+			var x strings.Builder
+			for _, id := range ids[i:min(i+1000, len(ids))] {
+				fmt.Fprintf(&x, "<Object><Key>k</Key><VersionId>%s</VersionId></Object>", strings.Fields(id)[2])
+			}
+			t1 := time.Now()
+			l.want(200, http.MethodPost, "/b?delete", "<Delete><Quiet>true</Quiet>"+x.String()+"</Delete>")
+			worst = max(worst, time.Since(t1))
+		}
+		t.Logf("deleted all in %v, longest request %v", time.Since(t0), worst)
+		if got := l.list("b", "", "", 1000); len(got) != 0 {
+			t.Fatal(len(got))
+		}
+	}
+}

@@ -1,0 +1,59 @@
+Engine 24f486fbd50d17e30227ef68bf73d3838c43fc4a, zeros3_df196_test.go c90b4d76b6c5fcce246537b5186f37773ade96c4. go test -c, then the binary with -test.run.
+
+1. code/neighbours.txt (commit groups, folds, receipts, appends, history, prune, budgets, owners, transactions, lists, copies, conditional reads), both modes side by side, 127 s together.
+Normal: 221 pass, 4 skip, 0 fail. ZEROS3_G1_RETIRE_ALL=1, with the DF196 tests: 229 pass, 4 skip, 0 fail. Skips are opt-in labs.
+--- SKIP: TestNamespaceCheckpointScaleState (0.00s)
+--- SKIP: TestDF75OpenScan (0.00s)
+--- SKIP: TestDF75SharedOpenAgainstLiveWriter (0.00s)
+--- SKIP: TestFB04Bench_ReadTailUnderMutations (0.00s)
+
+Seconds of the new tests, normal:
+--- PASS: TestDF196Model (2.82s)
+--- PASS: TestDF196Meaning (0.04s)
+--- PASS: TestDF196Receipts (0.02s)
+--- PASS: TestDF196Killed (0.68s)
+--- PASS: TestDF196Concurrent (1.65s)
+--- PASS: TestDF196Seams (0.04s)
+--- PASS: TestDF196ListObjects (0.34s)
+--- PASS: TestDF196Scopes (0.17s)
+retire-all:
+--- PASS: TestDF196Model (2.03s)
+--- PASS: TestDF196Meaning (0.02s)
+--- PASS: TestDF196Receipts (0.01s)
+--- PASS: TestDF196Killed (0.61s)
+--- PASS: TestDF196Concurrent (1.79s)
+--- PASS: TestDF196Seams (0.04s)
+--- PASS: TestDF196ListObjects (0.21s)
+--- PASS: TestDF196Scopes (0.35s)
+
+2. Race detector:
+--- PASS: TestDF147Group (8.99s)
+--- PASS: TestDF196Model (9.50s)
+--- PASS: TestDF196Receipts (0.03s)
+--- PASS: TestDF196Concurrent (1.71s)
+--- PASS: TestDF196Scopes (0.46s)
+--- PASS: TestFB04_DeleteObjectsSyncCount (0.38s)
+--- SKIP: TestFB04Bench_ReadTailUnderMutations (0.00s)
+--- PASS: TestFB04X_FaultMatrix (1.14s)
+--- PASS: TestFB04X_LinearizableMixedHistories (0.32s)
+--- PASS: TestFB04X_NoJournalFsyncUnderStoreMu (0.18s)
+--- PASS: TestFB04DeleteGroupPublication (0.57s)
+--- PASS: TestFB04DeleteGroupSyncError (0.01s)
+--- PASS: TestFB04SerialMutationSyncLeavesReadersUnlocked (0.02s)
+--- PASS: TestFB04ConcurrentRootLinearizability (0.12s)
+--- PASS: TestP1B_GroupCommit_ConcurrentPutsReplayIdentically (0.05s)
+--- PASS: TestP1B_GroupCommit_ConditionalCreateRace (0.01s)
+--- PASS: TestP1B_GroupCommit_JournalFailureFailsWholeBatch (0.01s)
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.02s)
+PASS
+
+3. Clients, unchanged, against the server (code/clients.py):
+all assertions hold: boto3 1.45.8, aws-cli/1.46.3, minio-py 7.2.20, rclone v1.70.3-DEV
+testing-harnesses/profile/conformance -managed: aws-sdk-go-v2 133 pass; minio-go 129 pass, 1 skip; aws-cli not on the path, 1 skip; restart 2 pass; 0 fail.
+
+4. One key with very many versions (code/scale_test.go.txt), before and after the lookups by time and the single copy of rows in a group:
+10,000 versions: listed 139 / 140 ms; all deleted by 1000 in 1.83 / 0.064 s; longest request 528 / 8 ms
+40,000 versions: listed 940 / 828 ms; all deleted by 1000 in 25.1 / 0.47 s; longest request 1530 / 24 ms
+Changed fixtures: TestDF55UnsupportedSubresourcesRefused (GET and PUT ?versioning and GET ?versions are operations now; the rest is refused as before), TestDF68ListObjectsV2MatchesIncumbent
+(a query without list-type is ListObjects now; 'list-type=' took its place), df68 header oracle (metadata names in lower case).
+Not run, by assignment: scripts/validate.sh fast and authority. TestDF45ProducerIdentity fails until the integrator regenerates rgProducerSource.

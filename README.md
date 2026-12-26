@@ -459,7 +459,7 @@ The important current limitations are deliberate and explicit:
 - Linux is the validated platform;
 - several destructive/physical-maintenance operations are offline and take
   exclusive store ownership;
-- ZeroS3 internal version history is not the AWS S3 Versioning API;
+- S3 Versioning is per bucket and cannot be suspended ([S3_COMPAT.md](./S3_COMPAT.md#object-versions));
 - physical hot/warm/cold tiers are not S3 StorageClass;
 - no comprehensive hardware power-loss/device-failure test campaign;
 - pre-1.0 CLI and ZeroS3-native protocol surfaces may still evolve under
