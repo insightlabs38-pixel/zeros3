@@ -1,0 +1,45 @@
+func TestBacklogPDChainTrace1807(t *testing.T) {
+  root := os.Getenv("ZS_DOT_CORPUS1807")
+  if root=="" { root="/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui" }
+  cases:=[]struct{name,path string; gz bool}{
+    {"engine-source","/tmp/zs-base207/zeros3.go",false},
+    {"go-tool",filepath.Join(root,"toolchain/go/bin/go"),false},
+    {"nginx-tar",filepath.Join(root,"resume0216/lr621/corpus/nginx-1.28.3.tar.gz"),true},
+    {"zstd-tar",filepath.Join(root,"resume0216/lr621/corpus/zstd-1.5.7.tar.gz"),true},
+    {"wheel",filepath.Join(root,"resume0216/lr934/fixtures/pydantic-core.whl"),false},
+  }
+  for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){
+    raw,err:=os.ReadFile(tc.path);if err!=nil{t.Fatal(err)}
+    t.Logf("source sha=%x bytes=%d",sha256.Sum256(raw),len(raw))
+    if tc.gz { r,e:=gzip.NewReader(bytes.NewReader(raw));if e!=nil{t.Fatal(e)};raw,e=io.ReadAll(r);r.Close();if e!=nil{t.Fatal(e)} }
+    for _,size:=range []int{4096,16384}{
+      type row struct{ tracePD1807; stored,logical,records int; ns int64 }
+      out:=make([]row,3); extras:=[]int{0,48,112}
+      stock:=new(pdEncoder)
+      for i:=range out{out[i].extra=extras[i]}
+      // Adjacent preceding 16KiB is an explicit context proxy. Spread across complete corpus.
+      sections:=(len(raw)-16384)/size
+      for k:=0;k<min(sections,128);k++{
+        start:=16384+(k*sections/min(sections,128))*size
+        rec:=raw[start:start+size]
+        ctx:=newPDContext(raw[start-16384:start])
+        gold,ok:=stock.Encode(nil,ctx,rec,len(rec)-1)
+        for z:=range out{
+          j:=(z+k)%len(out); m:=&out[j]; m.streak=0
+          st:=time.Now()
+          got,good:=m.Encode(nil,ctx,rec,len(rec)-1)
+          m.ns+=time.Since(st).Nanoseconds();m.records++;m.logical+=len(rec)
+          if j==0 && (ok!=good || good&&!bytes.Equal(gold,got)) { t.Fatal("stock trace changed bitstream") }
+          if good {
+            r:=flate.NewReaderDict(bytes.NewReader(got),ctx.data)
+            b,e:=io.ReadAll(r);r.Close()
+            if e!=nil||!bytes.Equal(b,rec){t.Fatal("bad verified inflate",e)}
+            m.stored+=len(got)
+          } else {m.stored+=len(rec)}
+        }
+      }
+      for j,m:=range out{t.Logf("size=%d extra=%d records=%d logical=%d stored=%d ns=%d examined=%d cap=%d triggers=%d extraWalk=%d improvements=%d matches=%d lenHist=%v distHist=%v",size,extras[j],m.records,m.logical,m.stored,m.ns,m.examined,m.exhausted,m.triggered,m.extraExamined,m.improved,m.matches,m.lenHist,m.distHist)}
+    }
+  }) }
+  _=fmt.Sprint()
+}
