@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -163596,6 +163596,7 @@
+ 	return zipParseRejectedBacking(c, nil)
+ }
+ 
++var zipChargeObserve1591 func(int, []zipSeg, int64) // test-only
+ func zipParseRejectedBacking(c *repCall, rejected *int) ([]zipSeg, error) {
+ 	if rejected != nil {
+ 		*rejected = 0
+@@ -163698,6 +163699,9 @@
+ 	}
+ 	if c.env.Cache != nil {
+ 		charge := cost + int64(cap(segs))*120
++		if zipChargeObserve1591 != nil {
++			zipChargeObserve1591(backing, segs, charge)
++		}
+ 		if rejected != nil && charge > c.env.Cache.max/4 {
+ 			*rejected = backing
+ 		}

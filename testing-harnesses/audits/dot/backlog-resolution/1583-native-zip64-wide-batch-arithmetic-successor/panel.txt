@@ -1,0 +1,24 @@
+=== RUN   TestBacklogZip64Parser1567
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65534 size=8967070 entries=65534 central=4772872 stock_entries=65534 stock_err=<nil> reference_ns=9826179
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65535 size=8967207 entries=65535 central=4772945 stock_entries=65535 stock_err=<nil> reference_ns=8418013
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=65536 size=8967420 entries=65536 central=4773018 stock_entries=65536 stock_err=<nil> reference_ns=3821902
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=classic-comment size=186 entries=1 central=79 stock_entries=1 stock_err=<nil> reference_ns=4997
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=sparse-wide-size-offset size=4294971760 entries=2 central=4294971514 stock_entries=2 stock_err=<nil> reference_ns=80491
+--- PASS: TestBacklogZip64Parser1567 (0.40s)
+=== RUN   TestBacklogZip64Batch1583
+    zeros3_backlog_zip64_batch1583_test.go:69: 512 exact ordinary batch geometries and valid nonnegative wide metadata dimensions
+--- PASS: TestBacklogZip64Batch1583 (0.04s)
+=== RUN   TestBacklogZip64Forced1573
+    zeros3_backlog_zip64_1567_test.go:208: zip641567 label=forced-small-wide size=3599439 entries=2 central=3599168 stock_entries=2 stock_err=<nil> reference_ns=43165
+    zeros3_backlog_zip64_forced1573_test.go:100: zip1573 original=3599439 canonical=9626425 stored=1 deflated=1 root=c5e1ca67d2da85f01b97d762dde75ca94f80f440c7b7708c56a5ba57e45d2d04 wall_ns=2403321675
+--- PASS: TestBacklogZip64Forced1573 (2.51s)
+=== RUN   TestBacklogNativeZIP641569
+    zeros3_backlog_zip64_native1569_test.go:89: zip641569 count=65536 original=8967420 canonical=1627290 segments=131073 root=50fc984f70e5556108da0aef8dc2523b6abe01b3de6bd56f616175c51d72e45e canonical_sha=7c7ff9123ff5bdc8f8233238b859ebcf8881492b33e5c07a16068ec8a65a85e3 alloc=344037048 wall_ns=59319061671
+--- PASS: TestBacklogNativeZIP641569 (59.42s)
+=== RUN   FuzzBacklogZip64Valid1569
+=== RUN   FuzzBacklogZip64Valid1569/seed#0
+=== RUN   FuzzBacklogZip64Valid1569/seed#1
+--- PASS: FuzzBacklogZip64Valid1569 (0.00s)
+    --- PASS: FuzzBacklogZip64Valid1569/seed#0 (0.00s)
+    --- PASS: FuzzBacklogZip64Valid1569/seed#1 (0.00s)
+PASS
