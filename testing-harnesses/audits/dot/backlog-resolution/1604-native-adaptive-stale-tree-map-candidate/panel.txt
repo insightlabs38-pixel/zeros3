@@ -1,0 +1,11 @@
+=== RUN   TestBacklogTreeMapAdaptive1604
+    zeros3_backlog_tree_map1604_test.go:59: tree1604 original native map bytes=17261366 gen=2 files=16384
+    zeros3_backlog_tree_map1604_test.go:108: tree1604 phase=dense lazy=false map_bytes=17261366 network_map=0 wire=0 alloc=36295304 ns=194723064 visible=190775e85dcba6c38fe8b569614302c20736bdd94703e9560d9968e043f1998d
+    zeros3_backlog_tree_map1604_test.go:108: tree1604 phase=dense lazy=false map_bytes=17261366 network_map=0 wire=0 alloc=36287064 ns=58382959 visible=190775e85dcba6c38fe8b569614302c20736bdd94703e9560d9968e043f1998d
+    zeros3_backlog_tree_map1604_test.go:108: tree1604 phase=stale lazy=true map_bytes=17261366 network_map=8637 wire=8785 alloc=2399944 ns=5574781 visible=a630a639c13443377dcee27ba74215493ef1977c92e77b2c7781d69507c02d51
+    zeros3_backlog_tree_map1604_test.go:108: tree1604 phase=stale lazy=true map_bytes=17261366 network_map=8637 wire=8785 alloc=2347808 ns=9262479 visible=a630a639c13443377dcee27ba74215493ef1977c92e77b2c7781d69507c02d51
+    zeros3_backlog_tree_map1604_test.go:143: tree1604 native online dense/stale and malformed local map exact
+--- PASS: TestBacklogTreeMapAdaptive1604 (5.37s)
+=== RUN   TestBacklogTreeMapPolicy1604
+--- PASS: TestBacklogTreeMapPolicy1604 (0.00s)
+PASS
