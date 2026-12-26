@@ -1,0 +1,8 @@
+Own part, before the merge. One run each of one test binary, chosen by name.
+normal: 79 selected, 77 pass, 2 fail, 95 s: TestDF196*, TestDF186{AccountIsTheNamespace,PruneBesideFullScope}, TestDF184View, TestDF191{Closed,Cut}, TestDF146PruneKeepsReceipts, TestDF100Prune*, TestDF50PrecisePurgeOnPrune,
+  TestDF48MemoForgetsPrunedVersions, TestDF55*, TestFB05Multipart*, TestPrune_*, TestConsolidation*Prune*, TestAuditPrune*, TestDF183*, TestDF144*, TestDF45ProducerIdentity, TestDeleteObjects_HistoryPruneGC.
+  The two: TestDF45ProducerIdentity (the stamp was not regenerated yet; passes since) and TestDF55UnsupportedSubresourcesRefused, which had ?lifecycle refused; it now has the answers of the new operations, HEAD still refused; passes.
+normal, TestDF203* (8): pass, 6 s. TestDF203Months with 40 seeds instead of 4: pass, 30 s.
+retire-all: 32 selected, 32 pass: TestDF203*, TestDF196{Model,Meaning,Receipts,Seams,Scopes}, TestDF186PruneBesideFullScope, TestDF184View, TestDF191Closed, TestDF100Prune*, TestPrune_*, TestFB05Multipart*.
+race detector: TestDF203{Concurrent,Months/0,Months/1,Commands,Meanwhile,Scopes}: no report.
+clients (code/clients.py): ok: boto3 1.45.8, aws-cli/1.46.3, minio-py 7.2.20, s3cmd 2.4.0

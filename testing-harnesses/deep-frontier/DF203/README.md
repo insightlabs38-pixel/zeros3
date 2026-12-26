@@ -22,19 +22,20 @@ Stores with a real past: releases a week apart under a clock of their own, then 
 | | SQLAlchemy, 16 releases: rules / client on the pin | botocore, 10 releases |
 |---|---|---|
 | versions removed; left, in every round the same | 2986; 3400 | 91; 3580 |
-| wall | **20 / 132 ms** | **6 / 52 ms** |
-| server CPU (steps of 10 ms) | **10 / 50 ms** | **0 / 10 ms** |
+| wall (final engine) | 20 (**47**) / 123-132 ms | 6 (9) / 52 ms |
+| server CPU, in steps of 10 ms (final engine) | 10 (**20**) / 50 ms | 0 / 10 ms |
 | requests | 1 / 10 | 1 / 5 |
 | written | **0.19 / 0.94 MB** | 0.045 / 0.061 MB |
 | store after gc and repack | 30.2 / 30.1 MB | 20.5 / 20.5 MB |
 
-All expectations are met. The passes are too short there to say anything about others' latency, so (development, raw/many.txt): while **100 000 objects end** in 8 to 11 s, another client's p99 is 1.0 to 1.2 times what it is alone.
-With commits of 256 instead of 64 it was up to 1.8 times. A pass that finds nothing reads a million rows in 0.55 s (raw/scale.txt).
+All expectations are met. After these runs a pass got its rests (next paragraph); raw/confirm.jsonl repeats them on the final engine.
+The passes are too short there to say anything about others' latency, so (development, raw/many.txt): while **100 000 objects end** in 8 to 11 s, another client's p99 is 1.0 to 1.2 times what it is alone.
+With commits of 256 instead of 64 it was up to 1.8 times. A pass that finds nothing reads a million rows in 0.55 s, without its rests (raw/scale.txt).
 
 ## Proof
 - **A model from Amazon's text, over simulated months:** two buckets live for 90 days under random rules that change, with overwrites, deletes, undeletes, uploads, checkpoints and restarts, in a bubble with its own clock where the
   server acts by itself. 40 seeds, 7600 comparisons of every version (4 seeds stay in the tests). It found a wrong assumption: an undeleted version is new to the bucket and old to the rules.
-- Passes cut after every commit, writes and new rules between choice and commit, writers beside passes and collection, receipts, budgets, owners: 9 tests, 5 s. Planted defects: raw/defects.txt.
+- Passes cut after every commit, writes and new rules between choice and commit, writers beside passes and collection, receipts, budgets, owners: 8 tests, 6 s. 36 planted defects are caught, four only after the tests were made stronger (raw/defects.txt).
 - boto3, AWS CLI, minio-py and s3cmd set, read and delete rules unchanged, and what they cover goes (code/clients.py). The pin refuses a marked store.
 
 ## Limits
