@@ -1,0 +1,51 @@
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880
+    regression_test.go:43: dense controlled contexts=1 types=150 stockHist=66048 candidateHist=65536 used=38400
+    regression_test.go:43: dense controlled contexts=3 types=85 stockHist=66816 candidateHist=66816 used=65280
+    regression_test.go:43: dense controlled contexts=13 types=19 stockHist=69888 candidateHist=69888 used=63232
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880/source-q8-flush
+    regression_test.go:123: fixture=source-q8-flush blocks=8 finalBlockHistBytes=1780992/688128 used=430080 wireSHA=e073114720d4ab4625f776947b84c3af9a965465bf59894521aadbd6248ecedd
+    regression_test.go:139: fixture=source-q8-flush stock=true pair=0 wall=109.715986ms cpu=112077000 alloc=26428176
+    regression_test.go:139: fixture=source-q8-flush stock=false pair=0 wall=170.463417ms cpu=173511000 alloc=8617800
+    regression_test.go:139: fixture=source-q8-flush stock=false pair=1 wall=131.053474ms cpu=132987000 alloc=8617800
+    regression_test.go:139: fixture=source-q8-flush stock=true pair=1 wall=131.813928ms cpu=133319000 alloc=9585096
+    regression_test.go:139: fixture=source-q8-flush stock=true pair=2 wall=118.420779ms cpu=119439000 alloc=9585096
+    regression_test.go:139: fixture=source-q8-flush stock=false pair=2 wall=135.430895ms cpu=136631000 alloc=8617800
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880/tar-q9-flush
+    regression_test.go:123: fixture=tar-q9-flush blocks=8 finalBlockHistBytes=1590528/896512 used=556544 wireSHA=3bb9ed23bb343168de4504d29b0d075970d85e590fce3c887bad4dccb3b373d5
+    regression_test.go:139: fixture=tar-q9-flush stock=true pair=0 wall=94.904591ms cpu=97465000 alloc=42743064
+    regression_test.go:139: fixture=tar-q9-flush stock=false pair=0 wall=94.215901ms cpu=97218000 alloc=8803312
+    regression_test.go:139: fixture=tar-q9-flush stock=false pair=1 wall=113.610279ms cpu=115546000 alloc=42423560
+    regression_test.go:139: fixture=tar-q9-flush stock=true pair=1 wall=95.541743ms cpu=98728000 alloc=42743048
+    regression_test.go:139: fixture=tar-q9-flush stock=true pair=2 wall=1.38502956s cpu=1487671000 alloc=42743064
+    regression_test.go:139: fixture=tar-q9-flush stock=false pair=2 wall=161.950104ms cpu=164785000 alloc=8803296
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880/gzip-q8-flush
+    regression_test.go:123: fixture=gzip-q8-flush blocks=0 finalBlockHistBytes=0/0 used=0 wireSHA=31fbefa38b205b9912ba47b95433c3f40c7985343578e123aeeaf837936d5049
+    regression_test.go:139: fixture=gzip-q8-flush stock=true pair=0 wall=12.059959ms cpu=15994000 alloc=4138856
+    regression_test.go:139: fixture=gzip-q8-flush stock=false pair=0 wall=20.569378ms cpu=27872000 alloc=4138856
+    regression_test.go:139: fixture=gzip-q8-flush stock=false pair=1 wall=20.599198ms cpu=24500000 alloc=4138856
+    regression_test.go:139: fixture=gzip-q8-flush stock=true pair=1 wall=11.296221ms cpu=12462000 alloc=4138856
+    regression_test.go:139: fixture=gzip-q8-flush stock=true pair=2 wall=19.92235ms cpu=22702000 alloc=20981920
+    regression_test.go:139: fixture=gzip-q8-flush stock=false pair=2 wall=23.181527ms cpu=26739000 alloc=20981920
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880/source-q9-natural
+    regression_test.go:123: fixture=source-q9-natural blocks=1 finalBlockHistBytes=578560/299008 used=266240 wireSHA=1105afcd46d19fdbd9b36a5eb780201feb62987ed2ee26b516f4af1d370a1c2b
+    regression_test.go:139: fixture=source-q9-natural stock=true pair=0 wall=198.268902ms cpu=201043000 alloc=13705320
+    regression_test.go:139: fixture=source-q9-natural stock=false pair=0 wall=440.15362ms cpu=454079000 alloc=47426976
+    regression_test.go:139: fixture=source-q9-natural stock=false pair=1 wall=1.855603574s cpu=2087340000 alloc=47426976
+    regression_test.go:139: fixture=source-q9-natural stock=true pair=1 wall=274.567948ms cpu=289865000 alloc=13705320
+    regression_test.go:139: fixture=source-q9-natural stock=true pair=2 wall=286.235606ms cpu=290205000 alloc=13705320
+    regression_test.go:139: fixture=source-q9-natural stock=false pair=2 wall=247.645986ms cpu=254481000 alloc=47426976
+=== RUN   TestBacklogNativeBrotliHistogramGrowth1880/tar-q5-natural
+    regression_test.go:123: fixture=tar-q5-natural blocks=1 finalBlockHistBytes=458752/318464 used=274944 wireSHA=93c6f0bffa06929f17b5cfeb0fc87a03d36a21f40dc068a377c5de2e8bd378e6
+    regression_test.go:139: fixture=tar-q5-natural stock=true pair=0 wall=82.267995ms cpu=93644000 alloc=19498144
+    regression_test.go:139: fixture=tar-q5-natural stock=false pair=0 wall=73.807912ms cpu=80927000 alloc=19760672
+    regression_test.go:139: fixture=tar-q5-natural stock=false pair=1 wall=57.440706ms cpu=61938000 alloc=17597936
+    regression_test.go:139: fixture=tar-q5-natural stock=true pair=1 wall=58.228476ms cpu=64760000 alloc=19498144
+    regression_test.go:139: fixture=tar-q5-natural stock=true pair=2 wall=125.484107ms cpu=132167000 alloc=17335408
+    regression_test.go:139: fixture=tar-q5-natural stock=false pair=2 wall=81.549024ms cpu=79600000 alloc=17597936
+--- PASS: TestBacklogNativeBrotliHistogramGrowth1880 (9.94s)
+    --- PASS: TestBacklogNativeBrotliHistogramGrowth1880/source-q8-flush (2.70s)
+    --- PASS: TestBacklogNativeBrotliHistogramGrowth1880/tar-q9-flush (2.34s)
+    --- PASS: TestBacklogNativeBrotliHistogramGrowth1880/gzip-q8-flush (0.18s)
+    --- PASS: TestBacklogNativeBrotliHistogramGrowth1880/source-q9-natural (3.88s)
+    --- PASS: TestBacklogNativeBrotliHistogramGrowth1880/tar-q5-natural (0.74s)
+PASS

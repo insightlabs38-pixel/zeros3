@@ -1,0 +1,8 @@
+import pathlib,sys,difflib
+s=pathlib.Path(sys.argv[1]).read_text();d=pathlib.Path(sys.argv[2]);a=s.index('type replicaRecord struct');z=s.index('// newest returns',a);seg=s[a:z];old=seg
+seg=seg.replace('Proofs  []ReplicaProof `json:"proofs"`                 // oldest first; one per capture','Proofs  []ReplicaProof `json:"proofs"`                 // oldest first; one per capture\n\torderedProofs bool // verified order of this private in-memory sequence',1)
+if 'orderedProofs bool' not in seg: raise Exception('record declaration')
+seg=seg.replace('Version: 1, Series: series}', 'Version: 1, Series: series, orderedProofs: true}',1)
+seg=seg.replace('return &x, nil','x.orderedProofs = slices.IsSortedFunc(x.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })\n\treturn &x, nil',1)
+seg=seg.replace('r.Proofs = nil','r.Proofs = nil\n\t\tr.orderedProofs = true',1)
+a2=seg.index('func (r *replicaRecord) add(');stock=seg[a2:];ref=(d.parent/'1906/ordered.go').read_text();fn=ref[ref.index('func orderedProofAdd('):].replace('func orderedProofAdd(r *orderedProofs, p *ReplicaProof)', 'func (r *replicaRecord) add(p *ReplicaProof)',1).replace('r.ordered','r.orderedProofs').replace('r.replicaRecord.add(p)','r.addUnordered(p)');seg=seg[:a2]+stock.replace('func (r *replicaRecord) add(', 'func (r *replicaRecord) addUnordered(',1)+fn+'\n';new=s[:a]+seg+s[z:];(d/'native.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),new.splitlines(True),fromfile='a/zeros3.go',tofile='b/zeros3.go')));(d/'stock_oracle_test.go').write_text('package main\nimport("cmp";"slices";"time")\n'+stock.replace('func (r *replicaRecord) add(p *ReplicaProof)', 'func stockProofAdd1907(r *replicaRecord,p *ReplicaProof)',1))

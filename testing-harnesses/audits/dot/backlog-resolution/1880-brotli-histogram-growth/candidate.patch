@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157404,7 +157404,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5824687055795b0bdbb15ae774d99d2ab727b79319bee354edd1d93631d5d797"
++const rgProducerSource = "20038259b85c537062cf503845b95e86e7c542b8ef86ffeeffd253a86a9f6c50"
+ 
+ // END rgProducerSource
+ 
+@@ -184929,7 +184929,10 @@
+ 	}
+ 	types := min(maxBlocks, s.maxTypes+1)
+ 	s.nHist = types * nctx
+-	s.hist = make([]uint32, (s.nHist+nctx)*alpha)
++	// The planned maximum still governs the splitter; reserve only the
++	// first few actual histogram rows plus scratch. Growth happens at
++	// type transitions, never per symbol.
++	s.hist = make([]uint32, min(s.nHist+nctx, 4*nctx)*alpha)
+ 	s.combined = make([]uint32, 2*nctx*alpha)
+ 	split.types = make([]uint8, 0, maxBlocks)
+ 	split.lengths = make([]uint32, 0, maxBlocks)
+@@ -184939,6 +184942,15 @@
+ func (s *hcBrotliz3_splitter) h(i int) []uint32 { return s.hist[i*s.alpha : (i+1)*s.alpha] }
+ 
+ func (s *hcBrotliz3_splitter) clear(i, n int) {
++	// cur may reach nHist: the original allocation includes one extra
++	// context row as working scratch. Preserve that room at the boundary.
++	need := (i + n) * s.alpha
++	if need > len(s.hist) {
++		size := min((s.nHist+s.nctx)*s.alpha, max(need, 2*len(s.hist)))
++		h := make([]uint32, size)
++		copy(h, s.hist)
++		s.hist = h
++	}
+ 	if i < s.nHist {
+ 		c := s.hist[i*s.alpha : (i+n)*s.alpha]
+ 		for k := range c {
