@@ -1,0 +1,12 @@
+Engine blob 8027cfc7353e9655963847323d1efe7f480302bb. Test binary built with -gcflags='-N -l', each test in a process of its own, 4 at once. No blanket selection, no gate.
+
+1. TestDF212* (13) and code/neighbours.txt (46, chosen for the shared code that changed: signatures, discovery, trees and their batches, compositions, transactions, owners, stages): 59 tests.
+   Normal: 59 pass, about 15 s. ZEROS3_G1_RETIRE_ALL=1: the 46 neighbours and 12 tests pass (16 s) on the engine before the bounds for foreign files; the 13 tests again on the final one.
+2. Race detector: TestDF212{Conflicts,Transaction,Catalog,Crash,Service}, TestDF197Together, TestDF204Readers: pass, no report (5 s). It showed on an earlier engine that a change that is planned without the tree's writer can starve; it holds it now.
+3. Fuzz, one worker each: FuzzDF212Avro 30 s and 25 s (54 000 executions), FuzzDF212Footer 30 s (32 000), FuzzDF212Metadata 25 s (12 000): no finding. Minimizing had to be bounded (-fuzzminimizetime 10x).
+4. code/defects.py: 50 of 50 (defects.txt). External readers and writers: readers.txt.
+5. Expected to fail until the integrator regenerates the source stamp: TestDF45ProducerIdentity, TestDF45UpgradeKeepsProducerKinds, TestDF45ProducerChangeInvalidates. They were run and fail. The digests of all producers are those of the pin; only rgProducerSource is stale.
+
+Seconds of the new tests, normal, unoptimized binary, four at once beside the fuzzers:
+Model 10.41 (alone 4.9), Conflicts 0.77, Crash 0.60, Catalog 0.26, Space 0.20, Foreign 0.18, Refused 0.16, Service 0.14, Transaction 0.11, Names 0.07, Avro 0.02, Values 0.01, Parquet 0.00
+Not run, by assignment: scripts/validate.sh fast and authority.

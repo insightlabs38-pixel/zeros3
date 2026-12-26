@@ -18,7 +18,7 @@ class Srv:
         if s.p.poll() is None: s.p.terminate(); s.p.wait()
     def z(s,*a,input=None,ok=True,raw=False):
         r=subprocess.run([s.bin,a[0],a[1],"-endpoint",s.ep,*map(str,a[2:])],capture_output=True,text=True,input=input)
-        if ok and r.returncode: raise Exception(f"{a}: {r.stderr}")
+        if ok and r.returncode: raise Exception(f"{r.stderr}: {str(a)[:200]}")
         if not ok:
             assert r.returncode,(a,"should fail"); return r.stderr.strip()
         if raw: return r.stdout

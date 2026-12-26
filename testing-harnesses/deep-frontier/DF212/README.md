@@ -1,7 +1,7 @@
 # DF212: tables, snapshots of immutable Parquet files that other engines read and write
 
 Contributor slot 1 to DF215, which integrates and runs the gates. Pin research/next b1a0a294 (DF208-DF211, engine 13e90f42). MB = 10^6 bytes, KB = 10^3.
-Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, loopback. Used: DF150, 172, 178, 182, 184, 188, 197-199, 204, 208, 211 and the source; Iceberg's specification (version 2, REST catalog) and page on branching. perf-book was not consulted.
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, loopback; pyiceberg 0.12.0, DuckDB 2.0.1. Used: DF150, 172, 178, 182, 184, 188, 197-199, 204, 208, 211 and the source; Iceberg's specification (version 2, REST catalog) and page on branching. perf-book was not consulted.
 
 ## What was missing (cost map on the pin)
 - `dataset` makes views of single files, and a scope's snapshot (DF182) knows keys. **No root knew which files are one table**, their columns, partitions or states. A query listed a prefix and read the footer of every file: 217 requests and 163 MB
@@ -38,22 +38,26 @@ Yellow taxi trips of six months as 221 files of a day each, 40 of them for stray
 | 75 snapshots expired, ms | - | 331, files stay | **33**, files go |
 | store after gc and repack, MB | - | 352.0 (orphans deleted by hand) | 351.7 |
 
-L's numbers are for a list of keys, which is all it has. Every compared state was equal: head, tag after expiry and after gc, and in T ten snapshots before it in each round.
+L's numbers are for a list of keys, which is all it has. One more round on the final engine (raw/confirm.jsonl) gave the same but for the query, which took 1.28 of P's time. Every compared state was equal: head, tag after expiry and after gc, and in T ten snapshots before it in each round.
 Set 2, 60 files of NOAA's daily weather whose partition ELEMENT is only in the path: one change of 59 ms (beside other work); pyiceberg and DuckDB show the column in table and fork; a term on it leaves one file of 60.
 
 **Expectations.** Met: 1, 3, 4 (query time 1.09 of P's, bound 1.1), 5, 6, 7. **Missed: 2**, a day added grows the store as much as P's does (0.93, expected a third): 22 KB of leaf, 6 KB of metadata file, 2 KB of list and about 16 KB of the tree's own nodes.
 P writes a small manifest instead and its whole metadata file; its manifests pile up. The table over 104 files writes more than P, since short chunks and the tree's rows are written.
 
-**What the held-out sets changed** (engine 0a270dc9 was frozen first; the runs are on eb1027fb). The table took over from the first file that a column is never null, because DuckDB says so of any file without nulls, and refused the second file. With `-merge-schema`
+**What the held-out sets changed** (engine 0a270dc9 was frozen first; the runs are on eb1027fb; the final one, 8027cfc7, adds bounds for foreign files). The table took over from the first file that a column is never null, because DuckDB says so of any file without nulls, and refused the second file. With `-merge-schema`
 `Airport_fee` would have become a second column beside `airport_fee`. A trial round showed that short chunks of the files were copied, 41 KB a file; they are named now. pyiceberg's schema needed the same care about nulls.
 
-SCALE
+**Scale** (synthetic, raw/scale.jsonl): files of 20 columns in 400 days, in process.
+| files | manifests | one file added: ms, KB stored | one file removed | plan of one day, cold: ms, manifests read | plan of all, cold / warm, ms | expire 65 snapshots, ms |
+|---|---|---|---|---|---|---|
+| 1000 | 11 | 5.0, 34 | 6.6 ms | 2.6, 1 | 7.6 / 1.5 | 83 |
+| 40 000 | 398 | 7.1, 52 | 20 ms | 3.3, 4 of 395 | 240 / 38 | 384 |
 
 ## Proof
 - **A model that knows only files, rows and partitions**: random histories with branches, tags, rollback, expiry, forks, five partition forms and reopening, with leaves so small that they divide and join all the time. Every state, each snapshot's own entries, and nine predicates a step.
 - A table of pyiceberg with its own account of each state (testdata/df212). pyiceberg, DuckDB and fastavro on the engine's tables (raw/readers.txt). Hashes and transforms against the specification's values.
 - Copies of the store at every step of a change, reopened: before or after, and the same change completes once. Eight writers beside someone who edits the tree. Race detector and two fuzz targets: nothing.
-DEFECTS
+- 50 of 50 planted defects are caught (raw/defects.txt), 11 only after the tests were made stronger. The fuzzers and what they led to: schemas of foreign files whose types contain themselves or multiply without end are refused.
 
 ## Limits
 - **No delete files.** DuckDB's `DELETE` and `UPDATE` are refused; tables that have them cannot be imported. Format versions 1 and 3, ORC and Avro files (except in imported tables), views and namespaces of several levels are not known. Spark and Trino were not tried.
@@ -69,4 +73,4 @@ DEFECTS
   without numbers; `pqRead` reads a footer. An identity partition may be a column that the files lack: its value is `entry.part`. Predicates: no comparison holds for NaN.
 - **For DF214 (changes):** entries with status added or deleted and the snapshot's number say what a snapshot did; `tableMetadata.ancestors` is the line. Everything is Iceberg's form already, so an export is a copy with other addresses (`rebase`).
 - **Shared code that changed:** `FileTreeApplyOptions.plan`, `FileTree.clean` (a commit that folds), `treeRefs` has a least length, `authenticateHeader` computes a missing body digest below the catalog's path only, `Transact` plans tables before its checks.
-- The source map is regenerated (one new row in srcmap.py), STDLIB.md has `math/big`. **Not regenerated:** producer sums, `deps-proof.txt`, test costs (seconds in raw/tests.txt). **No gate was run**, by assignment.
+- The source map is regenerated (one new row in srcmap.py), STDLIB.md has `math/big`. **Not regenerated:** the producers' source stamp (three TestDF45 tests fail until then; all digests are the pin's), `deps-proof.txt`, test costs (seconds in raw/tests.txt). **No gate was run**, by assignment.

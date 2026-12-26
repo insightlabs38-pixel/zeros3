@@ -1,3 +1,27 @@
+Planted defects of section 16zz2 (code/defects.py): one edit each, the tests of zeros3_df212_test.go. 50 of 50 are caught.
+First run, against the first tests: 32 of 46 (four did not build). The tests were then made stronger; the second run had the 14 of these and four new ones, number 34 once more after another assertion.
+
+== second run
+ 3 all() ignores nulls: caught by Refused
+ 8 what was removed is not recorded: caught by Model
+11 leaves are never divided: caught by Model
+12 a joined leaf loses what was removed: caught by Model
+16 expire leaves the files: caught by Catalog, Crash, Model, Space
+19 a fork keeps the name: caught by Service
+20 a shared manifest is written once for each snapshot that has it: caught by Model
+24 a partition is the lower bound's: caught by Refused
+25 a bucket is taken from equal hashes: caught by Refused
+30 bounds are not widened with their column: caught by Refused
+35 files taken over are not compared in size: caught by Foreign
+36 a tag reads with today's columns: caught by Foreign
+45 tables of a transaction do not wait: caught by Conflicts
+46 one file's nulls decide for the table: caught by Refused
+47 names that differ in case are two columns: caught by Refused
+48 the next metadata shares a byte too many: caught by Model
+49 a full disk is not looked at: caught by Refused
+34 sequence numbers are not inherited: caught by Foreign
+
+== first run
  1 a removed file is kept: caught by Model
  2 remove_where takes files that match in part: caught by Refused
  3 all() ignores nulls: NOT CAUGHT

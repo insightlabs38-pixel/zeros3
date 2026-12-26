@@ -29,5 +29,6 @@ size of the store at the end; every state read by DuckDB and pyiceberg and compa
 
 ## After the fetch
 The first engine (blob 0a270dc9) refused the second file of set 1: the first one had no nulls, DuckDB calls such columns REQUIRED, and the table took that over. Columns taken from a file can now be null (blob 66a5f54f).
-The same commit refuses, with `merge_schema`, a column that differs from another one only in case (`airport_fee`, `Airport_fee` in set 1), and has a check of free space. All timed runs are on it. The files of set 1 from February on were
+The same commit refuses, with `merge_schema`, a column that differs from another one only in case (`airport_fee`, `Airport_fee` in set 1), and has a check of free space. Untimed trial rounds of the driver (raw/trials.jsonl) then led to two
+more changes: short chunks of a file are named and not copied, and a metadata file shares the beginning of the last one. The three timed rounds are on that engine (blob eb1027fb), one more on the final one (8027cfc7). The files of set 1 from February on were
 written anew with the columns and types of November, for all three ways, because a DOUBLE cannot become a BIGINT.
