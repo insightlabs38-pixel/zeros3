@@ -696,6 +696,32 @@ func TestDF197LostAndGone(t *testing.T) {
 	testHook = nil
 	df150Exact(t, s, r.Tree, 4, df150Host(t, h.dir))
 
+	// Another client is faster: what it did stays, and the sync begins again by itself.
+	mustOK(t, os.WriteFile(filepath.Join(h.dir, "new"), df150Bytes(h.rng, 300_000), 0o644))
+	first = true
+	testHook = func(p string) {
+		if p == hookTreeSyncReady && first {
+			first = false
+			if code, e, _ := df197Apply(t, direct, "tree="+r.Tree, `{"op":"mkdir","path":"theirs"}`); code != 200 {
+				t.Error(code, e)
+			}
+		}
+	}
+	part := cfg
+	part.Path = "ours"
+	if res = df197Sync(t, part); res.Transfer.Tries != 2 || df197Root(t, res.Root).Generation != 6 {
+		t.Fatalf("%+v %s", res, res.Root)
+	}
+	testHook = nil
+	rd, err := s.FileTreeOpenReader(r.Tree, 0)
+	mustOK(t, err)
+	if _, err := rd.Stat("theirs"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rd.Stat("ours/new"); err != nil {
+		t.Fatal(err)
+	}
+	mustOK(t, rd.Close())
 	// A file that is gone when its turn comes.
 	d, err := newTreeSend(c, 1, 0)
 	mustOK(t, err)
@@ -708,14 +734,14 @@ func TestDF197LostAndGone(t *testing.T) {
 	if _, err := syncTreeTo(treeSyncConfig{Peer: c, Dir: filepath.Join(h.dir, "never"), Tree: r.Tree}); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatal(err)
 	}
-	cfg.Expect = 3
+	cfg.Expect = 5
 	mustOK(t, os.WriteFile(filepath.Join(h.dir, "new"), nil, 0o644))
 	if _, err := syncTreeTo(cfg); !errors.Is(err, errVolumeConflict) {
 		t.Fatal(err)
 	}
 	mustOK(t, syscall.Mkfifo(filepath.Join(h.dir, "pipe"), 0o644))
-	cfg.Expect = 4
-	if g, err := s.FileTreeRootAt(r.Tree, 0); err != nil || g.Gen != 4 {
+	cfg.Expect = 6
+	if g, err := s.FileTreeRootAt(r.Tree, 0); err != nil || g.Gen != 6 {
 		t.Fatal(g, err)
 	}
 	cfg.Opt.SkipSpecial = true

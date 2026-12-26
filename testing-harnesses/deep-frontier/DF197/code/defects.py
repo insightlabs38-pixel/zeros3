@@ -38,7 +38,7 @@ def one(i,name):
     if r.returncode: return f'{name}: does not build: {r.stderr[:200]}'
     out=[]
     for env in ('','1'):
-        r=subprocess.run(['timeout','60','./t','-test.run','TestDF197','-test.failfast'],cwd=d,capture_output=True,text=True,env={**os.environ,'ZEROS3_G1_RETIRE_ALL':env})
+        r=subprocess.run(['timeout','60','./t','-test.run','TestDF197','-test.failfast'],cwd=d,capture_output=True,text=True,errors='replace',env={**os.environ,'ZEROS3_G1_RETIRE_ALL':env})
         if r.returncode:
             out=[l for l in r.stdout.splitlines() if l.startswith('--- FAIL') or 'panic:' in l][:1] or ['timeout']; break
     shutil.rmtree(d,ignore_errors=True); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
