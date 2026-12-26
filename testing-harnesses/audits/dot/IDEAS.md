@@ -5777,3 +5777,5 @@ Exact DF179 owner source 5f21f0edb063fc5b709ddac337f527a8a7f55560; blob 63c6aa21
 - 1708: retained capture lifetime gap confirmed on current owner; investigate record-first durable retirement or coordinated lifetime reservation, retain exact newest and avoid partially damaged retained records.
 - 1711: stage preview should distinguish named-base overlay from current partial-merge projection; whole-scope guard rejects unrelated drift.
 - 1712–1713: native snapshot selected proofs and supplemental subunit proofs have real measured evidence; selective paged list traversal and authenticated independent commitment/index economics remain open. Extra subunit root is not part of current native format.
+- 1714: selected local StagePreviewObjects metadata projection (base/current/projected, selected conflict), exact DF207 candidate; no server endpoint or full readiness promise; actual commit qualification pending. 
+- 1715: selected actual ZMF5 paged list proof geometry on 520/8192/32768 composed source-data ranges, exact snapshot view reference baseline and selected paths, qualification pending.
