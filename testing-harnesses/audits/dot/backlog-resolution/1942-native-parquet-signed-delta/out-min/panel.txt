@@ -1,0 +1,54 @@
+=== RUN   TestBacklogNativeParquetDeltaInt1942
+=== RUN   TestBacklogNativeParquetDeltaInt1942/sizes-sorted-i32-v1
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=0 original=2832 recipe=1017 componentBytes=18433 estimatedComponentPacked=4516 estimatedRecipePacked=661
+=== RUN   TestBacklogNativeParquetDeltaInt1942/sizes-shuffled-i32-v2
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=0 original=11062 recipe=1115 componentBytes=18331 estimatedComponentPacked=7629 estimatedRecipePacked=806
+=== RUN   TestBacklogNativeParquetDeltaInt1942/source-word-null-i32-v1
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=0 original=46973 recipe=2925 componentBytes=47348 estimatedComponentPacked=19272 estimatedRecipePacked=1317
+=== RUN   TestBacklogNativeParquetDeltaInt1942/source-words-i64-v2
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=0 original=98388 recipe=2583 componentBytes=96341 estimatedComponentPacked=36350 estimatedRecipePacked=1258
+=== RUN   TestBacklogNativeParquetDeltaInt1942/line-offsets-i64-v2
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=0 original=12092 recipe=1993 componentBytes=97035 estimatedComponentPacked=15847 estimatedRecipePacked=1034
+=== RUN   TestBacklogNativeParquetDeltaInt1942/overflow-i32-v1
+    regression_test.go:120: actual=5 logicalPages=5 opaqueChunks=0 original=41819 recipe=2009 componentBytes=40069 estimatedComponentPacked=509 estimatedRecipePacked=614
+=== RUN   TestBacklogNativeParquetDeltaInt1942/overflow-i64-v2
+    regression_test.go:120: actual=5 logicalPages=5 opaqueChunks=0 original=1914 recipe=2507 componentBytes=80744 estimatedComponentPacked=1847 estimatedRecipePacked=815
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v1-snappy-p16384
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=6 original=407731 recipe=10536 componentBytes=478407 estimatedComponentPacked=353348 estimatedRecipePacked=5437
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v1-zstd-p16384
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=6 original=322410 recipe=10581 componentBytes=393307 estimatedComponentPacked=321155 estimatedRecipePacked=5497
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v1-snappy-p65536
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=6 original=354017 recipe=4814 componentBytes=429050 estimatedComponentPacked=319651 estimatedRecipePacked=2588
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v1-zstd-p65536
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=6 original=287539 recipe=4848 componentBytes=362866 estimatedComponentPacked=287527 estimatedRecipePacked=2614
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v2-snappy-p16384
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=6 original=406706 recipe=7436 componentBytes=497948 estimatedComponentPacked=357737 estimatedRecipePacked=3993
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v2-zstd-p16384
+    regression_test.go:120: actual=6 logicalPages=6 opaqueChunks=6 original=321398 recipe=7439 componentBytes=412753 estimatedComponentPacked=325590 estimatedRecipePacked=4018
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v2-snappy-p65536
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=6 original=354309 recipe=3708 componentBytes=448185 estimatedComponentPacked=323527 estimatedRecipePacked=1955
+=== RUN   TestBacklogNativeParquetDeltaInt1942/go-v2-zstd-p65536
+    regression_test.go:120: actual=3 logicalPages=3 opaqueChunks=6 original=291688 recipe=3708 componentBytes=385609 estimatedComponentPacked=295184 estimatedRecipePacked=1952
+=== RUN   TestBacklogNativeParquetDeltaInt1942/optional
+    regression_test.go:252: native optional exact full/deep and feature footprint verified
+=== RUN   TestBacklogNativeParquetDeltaInt1942/authority
+    regression_test.go:252: native authority exact full/deep and feature footprint verified
+--- PASS: TestBacklogNativeParquetDeltaInt1942 (0.66s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/sizes-sorted-i32-v1 (0.00s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/sizes-shuffled-i32-v2 (0.01s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/source-word-null-i32-v1 (0.01s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/source-words-i64-v2 (0.01s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/line-offsets-i64-v2 (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/overflow-i32-v1 (0.01s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/overflow-i64-v2 (0.03s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v1-snappy-p16384 (0.08s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v1-zstd-p16384 (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v1-snappy-p65536 (0.05s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v1-zstd-p65536 (0.03s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v2-snappy-p16384 (0.09s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v2-zstd-p16384 (0.05s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v2-snappy-p65536 (0.05s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/go-v2-zstd-p65536 (0.03s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/optional (0.04s)
+    --- PASS: TestBacklogNativeParquetDeltaInt1942/authority (0.04s)
+PASS

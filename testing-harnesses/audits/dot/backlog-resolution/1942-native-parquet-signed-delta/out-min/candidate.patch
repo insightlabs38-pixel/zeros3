@@ -1,0 +1,596 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116188,6 +116188,7 @@
+ 	ObjSize      int64
+ 	Rep          [32]byte
+ 	Descs        map[[32]byte]*repDesc
++	pqDeltaInt   bool // transient, derived during native construction
+ }
+ 
+ const (
+@@ -116378,15 +116379,27 @@
+ // root is immutable; republishing the same manifest replaces it atomically.
+ func (s *Store) publishRepRoot(r *repRoot) error {
+ 	defer s.maintTouch()
+-	floor, err := s.repPublicationFloor(r)
++	floor, deltaInt, err := s.repPublicationFloorFeatures(r)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return s.publishRepRootAt(r, floor)
++	return s.publishRepRootAtFeature(r, floor, deltaInt)
+ }
+ 
+ // publishRepRootAt is publishRepRoot for a caller that already knows the capability floor.
+ func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
++	deltaInt := r.pqDeltaInt
++	if floor >= storeFormatVersionStructured {
++		var err error
++		_, deltaInt, err = s.repPublicationFloorFeatures(r)
++		if err != nil {
++			return err
++		}
++	}
++	return s.publishRepRootAtFeature(r, floor, deltaInt)
++}
++
++func (s *Store) publishRepRootAtFeature(r *repRoot, floor int, deltaInt bool) error {
+ 	var err error
+ 	fireTestHook(hookRepRootBeforeFormat)
+ 	data, err := r.marshal()
+@@ -116399,6 +116412,11 @@
+ 	if err := s.ensureStoreFormat(floor); err != nil {
+ 		return err
+ 	}
++	if deltaInt {
++		if err := s.ensureFeature(parquetDeltaIntFeature); err != nil {
++			return err
++		}
++	}
+ 	s.rep.mayHaveRoots.Store(true)
+ 	fireTestHook(hookRepRootAfterFormat)
+ 	dir := s.repRootsDir()
+@@ -120993,7 +121011,7 @@
+ 		return err
+ 	}
+ 	t := time.Now()
+-	if err := s.publishRepRootAt(root, floor); err != nil {
++	if err := s.publishRepRootAtFeature(root, floor, root.pqDeltaInt); err != nil {
+ 		return err
+ 	}
+ 	s.rep.bt.rootNS.Add(int64(time.Since(t)))
+@@ -121133,10 +121151,11 @@
+ 	if live != nil && !live() {
+ 		return nil, 0, errRepBuildSuperseded
+ 	}
+-	floor, err := repFloorOf(b.env, reach)
++	floor, deltaInt, err := repFloorOfFeatures(b.env, reach)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
++	root.pqDeltaInt = deltaInt
+ 	return root, floor, nil
+ }
+ 
+@@ -146756,7 +146775,7 @@
+ 	return AuthCaps{
+ 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
+ 		Forms:    []string{"pin", "rep", "delta"},
+-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
++		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, parquetDeltaIntFeature, sourceFeature},
+ 	}
+ }
+ 
+@@ -146971,6 +146990,9 @@
+ 			if need.pqExt {
+ 				addFeature(parquetExtFeature)
+ 			}
++			if need.pqDeltaInt {
++				addFeature(parquetDeltaIntFeature)
++			}
+ 			if need.source {
+ 				addFeature(sourceFeature)
+ 			}
+@@ -157445,7 +157467,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3aae05f2253c8953a5731c3b995ea542d2bae08c8456fc0b9113329a8b3b9fc2"
++const rgProducerSource = "93c2c62709f0a64ba4a9ebf363ca34686cc1b416e7c707bf8048139aa15aead1"
+ 
+ // END rgProducerSource
+ 
+@@ -182306,7 +182328,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != parquetDeltaIntFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != ftMetaFeature && x != ftMergeFeature {
+ 			return x
+ 		}
+ 	}
+@@ -182369,7 +182391,7 @@
+ 		for _, f := range []struct {
+ 			on   bool
+ 			name string
+-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
++		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.pqDeltaInt, parquetDeltaIntFeature}, {need.source, sourceFeature}} {
+ 			if f.on {
+ 				out = append(out, f.name)
+ 			}
+@@ -287505,14 +287527,19 @@
+ 
+ // Publication inspects every derived kind before the durable capability floor.
+ func (s *Store) repPublicationFloor(r *repRoot) (int, error) {
++	floor, _, err := s.repPublicationFloorFeatures(r)
++	return floor, err
++}
++
++func (s *Store) repPublicationFloorFeatures(r *repRoot) (int, bool, error) {
+ 	src := s.newRepSource(r.Descs, nil)
+ 	defer src.close()
+ 	env := &repEnv{Src: src, Limits: repProdLimits}
+ 	reach, err := env.reachable(r.Rep)
+ 	if err != nil {
+-		return 0, err
++		return 0, false, err
+ 	}
+-	return repFloorOf(env, reach)
++	return repFloorOfFeatures(env, reach)
+ }
+ 
+ // repRootReplay reports the format requirements of structured recipes and
+@@ -287535,6 +287562,7 @@
+ 	exePcln           bool // DF109: a kind-15 table codes the Go function table
+ 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
+ 	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
++	pqDeltaInt        bool // logical DELTA_BINARY_PACKED recipe flag
+ 	source            bool // DF133: a declared source
+ }
+ 
+@@ -287559,7 +287587,8 @@
+ 			need.hard = true
+ 			need.stream = need.stream || obj.Kind == repKindParquet && repPQrecipeBase(obj.Recipe[0]) == repPQrecipeVersionStream
+ 		}
+-		need.pqExt = need.pqExt || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0] != repPQrecipeBase(obj.Recipe[0])
++		need.pqExt = need.pqExt || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0]&(repPQrecipeFrag|repPQrecipeNest) != 0
++		need.pqDeltaInt = need.pqDeltaInt || len(obj.Recipe) > 0 && obj.Kind == repKindParquet && obj.Recipe[0]&repPQrecipeDeltaInt != 0
+ 		if id == r.Rep {
+ 			need.codec = obj.Kind == repKindGzip || obj.Kind == repKindZstd || obj.Kind == repKindZip
+ 		}
+@@ -287604,6 +287633,12 @@
+ // requires. A builder that has just walked the closure passes its own result in
+ // rather than walking it a second time.
+ func repFloorOf(env *repEnv, reach *repReach) (int, error) {
++	floor, _, err := repFloorOfFeatures(env, reach)
++	return floor, err
++}
++
++func repFloorOfFeatures(env *repEnv, reach *repReach) (int, bool, error) {
++	deltaInt := false
+ 	floor := storeFormatVersionRepresentations
+ 	for id, role := range reach.Role {
+ 		if role != repDepRep {
+@@ -287611,7 +287646,10 @@
+ 		}
+ 		obj, err := env.loadRep(id)
+ 		if err != nil {
+-			return 0, err
++			return 0, false, err
++		}
++		if obj.Kind == repKindParquet && len(obj.Recipe) > 0 && obj.Recipe[0]&repPQrecipeDeltaInt != 0 {
++			deltaInt = true
+ 		}
+ 		switch obj.Kind {
+ 		case repKindConcat, repKindCAR, repKindSQLite, repKindGit, repKindMerkle, repKindGzip, repKindZstd, repKindZip, repKindExe, repKindSplice, repKindSource: // zip, exe, splice, source: gated by the authority features "canon", "exenorm", "splice", "source1"
+@@ -287622,13 +287660,13 @@
+ 		case repKindDEX, repKindCLR:
+ 			floor = max(floor, storeFormatVersionManaged)
+ 		default:
+-			return 0, fmt.Errorf("%w: capability kind %d", errRepUnsupported, obj.Kind)
++			return 0, false, fmt.Errorf("%w: capability kind %d", errRepUnsupported, obj.Kind)
+ 		}
+ 	}
+ 	if floor > storeFormatVersionSupported {
+-		return 0, fmt.Errorf("%w: required capability floor %d", errRepUnsupported, floor)
++		return 0, false, fmt.Errorf("%w: required capability floor %d", errRepUnsupported, floor)
+ 	}
+-	return floor, nil
++	return floor, deltaInt, nil
+ }
+ 
+ // ---- Mechanically extracted structured codec cores from immutable #81 ---- -----------
+@@ -292369,6 +292407,7 @@
+ 			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained(), Present: pi.Present}
+ 			s.Stream = comp.ID == repPQCompLZ4Rec && len(comp.LZ4) > 0 && comp.LZ4[0] == repPQbrStreamTag
+ 			s.Page, s.Kind = &pi.Page, repPQSegData
++			s.DeltaInt = pi.Page.Enc == repPQEncDeltaBin
+ 			if pi.Mode == repPQModeDict {
+ 				s.Kind = repPQSegDict
+ 			}
+@@ -293546,6 +293585,268 @@
+ 	return bits.Len(uint(n - 1))
+ }
+ 
++type repPQIntHeader struct {
++	block, minis, count, pos int
++	first                    uint64
++}
++
++func repPQIntMask(v uint64, width int) uint64 {
++	if width == 4 {
++		return uint64(uint32(v))
++	}
++	return v
++}
++func repPQIntReadHeader(b []byte, width int) (repPQIntHeader, error) {
++	var h repPQIntHeader
++	if width != 4 && width != 8 {
++		return h, fmt.Errorf("integer width")
++	}
++	pos := 0
++	uv := func() (uint64, bool) {
++		v, n := binary.Uvarint(b[pos:])
++		if n <= 0 {
++			return 0, false
++		}
++		pos += n
++		return v, true
++	}
++	blk, k := uv()
++	if !k || blk == 0 || blk > 65536 || blk%128 != 0 {
++		return h, fmt.Errorf("integer block")
++	}
++	mini, k := uv()
++	if !k || mini == 0 || mini > blk || blk%mini != 0 || (blk/mini)%32 != 0 {
++		return h, fmt.Errorf("integer miniblocks")
++	}
++	count, k := uv()
++	if !k || count > repPQMaxPageValues {
++		return h, fmt.Errorf("integer count")
++	}
++	first, n := binary.Varint(b[pos:])
++	if n <= 0 {
++		return h, fmt.Errorf("integer first")
++	}
++	pos += n
++	return repPQIntHeader{int(blk), int(mini), int(count), pos, repPQIntMask(uint64(first), width)}, nil
++}
++func repPQIntAppendField(out, x []byte) []byte {
++	out = binary.AppendUvarint(out, uint64(len(x)))
++	return append(out, x...)
++}
++func repPQIntTakeField(b *[]byte) ([]byte, error) {
++	n, k := binary.Uvarint(*b)
++	if k <= 0 || n > uint64(len(*b)-k) {
++		return nil, fmt.Errorf("layout field")
++	}
++	v := (*b)[k : k+int(n)]
++	*b = (*b)[k+int(n):]
++	return v, nil
++}
++func repPQIntReadBits(b []byte, pos, width int) uint64 {
++	var result uint64
++	for shift := 0; width > 0; {
++		bit := pos & 7
++		n := min(width, 8-bit)
++		result |= uint64((b[pos/8]>>bit)&byte((1<<n)-1)) << shift
++		pos += n
++		shift += n
++		width -= n
++	}
++	return result
++}
++func repPQIntWriteBits(b []byte, pos, width int, v uint64) bool {
++	if width < 64 && v>>width != 0 {
++		return false
++	}
++	for width > 0 {
++		bit := pos & 7
++		n := min(width, 8-bit)
++		b[pos/8] |= byte(v&((1<<n)-1)) << bit
++		pos += n
++		width -= n
++		v >>= n
++	}
++	return true
++}
++func repPQIntAppendWord(b []byte, v uint64, width int) []byte {
++	if width == 4 {
++		return binary.LittleEndian.AppendUint32(b, uint32(v))
++	}
++	return binary.LittleEndian.AppendUint64(b, v)
++}
++func repPQIntWord(b []byte, width int) uint64 {
++	if width == 4 {
++		return uint64(binary.LittleEndian.Uint32(b))
++	}
++	return binary.LittleEndian.Uint64(b)
++}
++func repPQIntDecode(b []byte, width int, maxPage int64) (canonical, layout []byte, err error) {
++	h, e := repPQIntReadHeader(b, width)
++	if e != nil {
++		return nil, nil, e
++	}
++	if int64(h.count)*int64(width) > maxPage {
++		return nil, nil, fmt.Errorf("canonical page bound")
++	}
++	layout = repPQIntAppendField(nil, b[:h.pos])
++	if h.count == 0 {
++		if h.pos != len(b) {
++			return nil, nil, fmt.Errorf("trailing empty data")
++		}
++		return nil, layout, nil
++	}
++	canonical = repPQIntAppendWord(make([]byte, 0, h.count*width), h.first, width)
++	pos := h.pos
++	prev := h.first
++	remain := h.count - 1
++	miniValues := h.block / h.minis
++	for remain > 0 {
++		start := pos
++		min, n := binary.Varint(b[pos:])
++		if n <= 0 || len(b)-pos-n < h.minis {
++			return nil, nil, fmt.Errorf("integer block head")
++		}
++		pos += n
++		widths := b[pos : pos+h.minis]
++		pos += h.minis
++		layout = repPQIntAppendField(layout, b[start:pos])
++		for _, bw := range widths {
++			if remain == 0 {
++				break
++			}
++			w := int(bw)
++			if w > width*8 {
++				return nil, nil, fmt.Errorf("physical width")
++			}
++			length := miniValues * w / 8
++			if length > len(b)-pos {
++				return nil, nil, fmt.Errorf("integer miniblock size")
++			}
++			raw := b[pos : pos+length]
++			pos += length
++			live := repPQIntMin(remain, miniValues)
++			for k := 0; k < live; k++ {
++				rel := repPQIntReadBits(raw, k*w, w)
++				prev = repPQIntMask(prev+uint64(min)+rel, width)
++				canonical = repPQIntAppendWord(canonical, prev, width)
++			}
++			remain -= live
++			if live < miniValues {
++				bits := live * w
++				tail := bytes.Clone(raw[bits/8:])
++				if len(tail) > 0 && bits%8 != 0 {
++					tail[0] &= ^byte((1 << (bits % 8)) - 1)
++				}
++				layout = repPQIntAppendField(layout, tail)
++			}
++		}
++	}
++	if pos != len(b) {
++		return nil, nil, fmt.Errorf("trailing integer data")
++	}
++	return canonical, layout, nil
++}
++func repPQIntMin(a, b int) int {
++	if a < b {
++		return a
++	}
++	return b
++}
++func repPQIntEncode(canonical, layout []byte, width int) ([]byte, error) {
++	header, e := repPQIntTakeField(&layout)
++	if e != nil {
++		return nil, e
++	}
++	h, e := repPQIntReadHeader(header, width)
++	if e != nil || h.pos != len(header) || len(canonical) != h.count*width {
++		return nil, fmt.Errorf("exact integer layout header")
++	}
++	out := bytes.Clone(header)
++	if h.count == 0 {
++		if len(layout) != 0 {
++			return nil, fmt.Errorf("empty integer layout")
++		}
++		return out, nil
++	}
++	if repPQIntWord(canonical, width) != h.first {
++		return nil, fmt.Errorf("first integer mismatch")
++	}
++	prev := h.first
++	remain := h.count - 1
++	i := 1
++	miniValues := h.block / h.minis
++	for remain > 0 {
++		head, e := repPQIntTakeField(&layout)
++		if e != nil {
++			return nil, e
++		}
++		min, n := binary.Varint(head)
++		if n <= 0 || len(head)-n != h.minis {
++			return nil, fmt.Errorf("integer layout block")
++		}
++		out = append(out, head...)
++		for _, bw := range head[n:] {
++			if remain == 0 {
++				break
++			}
++			w := int(bw)
++			if w > width*8 {
++				return nil, fmt.Errorf("integer layout width")
++			}
++			live := repPQIntMin(remain, miniValues)
++			chunk := make([]byte, miniValues*w/8)
++			if live < miniValues {
++				tail, e := repPQIntTakeField(&layout)
++				bits := live * w
++				if e != nil || len(tail) != len(chunk)-bits/8 {
++					return nil, fmt.Errorf("exact integer pad")
++				}
++				if len(tail) > 0 && bits%8 != 0 && tail[0]&byte((1<<(bits%8))-1) != 0 {
++					return nil, fmt.Errorf("pad overlaps values")
++				}
++				copy(chunk[bits/8:], tail)
++			}
++			for k := 0; k < live; k++ {
++				v := repPQIntWord(canonical[i*width:], width)
++				rel := repPQIntMask(v-prev-uint64(min), width)
++				if !repPQIntWriteBits(chunk, k*w, w, rel) {
++					return nil, fmt.Errorf("value exceeds stored width")
++				}
++				prev = v
++				i++
++			}
++			out = append(out, chunk...)
++			remain -= live
++		}
++	}
++	if len(layout) != 0 {
++		return nil, fmt.Errorf("trailing integer layout")
++	}
++	return out, nil
++}
++
++// Logical fixed-width integer records. Preserve exact original block headers,
++// used widths and arbitrary final miniblock padding in the layout stream.
++func repPQdecodeDeltaInt(b []byte, count, width int, lim repPQLimits) (repPQrecs, []byte, error) {
++	var r repPQrecs
++	h, e := repPQIntReadHeader(b, width)
++	if e != nil || count != h.count {
++		return r, nil, fmt.Errorf("parquet delta integer count")
++	}
++	canon, layout, e := repPQIntDecode(b, width, lim.MaxPage)
++	if e != nil {
++		return r, nil, e
++	}
++	if int64(len(layout)) > lim.MaxPage {
++		return r, nil, fmt.Errorf("parquet delta integer layout size")
++	}
++	return repPQrecs{fixed: width, buf: canon, n: count}, layout, nil
++}
++func repPQencodeDeltaInt(r *repPQrecs, layout []byte) ([]byte, bool) {
++	b, e := repPQIntEncode(r.buf, layout, r.fixed)
++	return b, e == nil
++}
++
+ // Port source: zeros3-z3/parquetz3/page.go
+ // layout is the page-layout recipe of a data page: which hybrid streams follow the
+ // standard encoder and which carry their stored run headers.
+@@ -293597,6 +293898,8 @@
+ 	switch enc {
+ 	case repPQEncPlain, repPQEncPlainDict, repPQEncRLEDict:
+ 		return true
++	case repPQEncDeltaBin:
++		return c.Phys == repPQTInt32 || c.Phys == repPQTInt64
+ 	case repPQEncDeltaLenBA:
+ 		return c.Phys == repPQTByteArr
+ 	case repPQEncRLE:
+@@ -293665,6 +293968,8 @@
+ // encodeValues returns the value section of a data page.
+ func repPQencodeValues(pg *repPQPage, c repPQcolSpec, d *repPQdict, pc *repPQpageContent, lay repPQlayout) ([]byte, bool) {
+ 	switch {
++	case pg.Enc == repPQEncDeltaBin && (c.Phys == repPQTInt32 || c.Phys == repPQTInt64):
++		return repPQencodeDeltaInt(&pc.vals, lay.Delta)
+ 	case pg.Enc == repPQEncDeltaLenBA:
+ 		return repPQencodeDeltaLength(&pc.vals, lay.Delta)
+ 	case pg.Enc == repPQEncPlain:
+@@ -293786,6 +294091,11 @@
+ 		}
+ 	}
+ 	switch {
++	case pg.Enc == repPQEncDeltaBin && (c.Phys == repPQTInt32 || c.Phys == repPQTInt64):
++		pc.vals, lay.Delta, err = repPQdecodeDeltaInt(values, pc.present, c.width(), lim)
++		if err != nil {
++			return pc, lay, err
++		}
+ 	case pg.Enc == repPQEncDeltaLenBA:
+ 		pc.vals, lay.Delta, err = repPQdecodeDeltaLength(values, pc.present, lim)
+ 		if err != nil {
+@@ -293977,6 +294287,7 @@
+ 	Present      int  // non-null values of a SegData page
+ 	DictExplicit bool // SegDict: the dictionary body is a component
+ 	Stream       bool // the compression member is a streaming-Brotli recipe: the recipe is version 3 (set by the encoder only)
++	DeltaInt     bool // logical DELTA_BINARY_PACKED page, also retained when the writer drops Page
+ 	// DF113 fragment directory (recipe flag repPQrecipeFrag): Frags is the encoded size of every Snappy fragment of a
+ 	// predicted body above one fragment; Ckpt (PLAIN bodies) names, for fragments 1.., the first value whose record
+ 	// reaches the fragment and the bytes of that record before the fragment starts.
+@@ -294052,6 +294363,8 @@
+ 	// column flags) and whose data segments of a repeated column carry the repetition-level layout. Old readers refuse
+ 	// the version byte.
+ 	repPQrecipeNest = 0x20
++	// Logical DELTA_BINARY_PACKED values carry both exact length streams.
++	repPQrecipeDeltaInt = 0x80
+ )
+ 
+ // repPQbrStreamTag starts a compression-id-7 member that holds a streaming-Brotli recipe instead of an LZ4 recipe.
+@@ -294074,7 +294387,9 @@
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // repPQrecipeBase is a recipe version byte without the DF113 extension flags.
+-func repPQrecipeBase(v byte) byte { return v &^ (repPQrecipeFrag | repPQrecipeNest) }
++func repPQrecipeBase(v byte) byte {
++	return v &^ (repPQrecipeFrag | repPQrecipeNest | repPQrecipeDeltaInt)
++}
+ 
+ func repPQflagsOf(s *repPQSeg) byte {
+ 	f := s.Comp << 2
+@@ -294119,6 +294434,13 @@
+ 	if nest {
+ 		ver |= repPQrecipeNest
+ 	}
++	for i := range r.Segs {
++		s := &r.Segs[i]
++		if s.Kind == repPQSegData && (s.DeltaInt || s.Page != nil && s.Page.Enc == repPQEncDeltaBin) {
++			ver |= repPQrecipeDeltaInt
++			break
++		}
++	}
+ 	b := []byte{ver}
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, uint64(len(r.Digests)))
+@@ -294361,7 +294683,8 @@
+ 	if r.err == nil && base != repPQrecipeVersion && base != repPQrecipeVersionHard && base != repPQrecipeVersionStream {
+ 		return nil, repPQrecipeErr("version %d", ver)
+ 	}
+-	sawHard, sawFrag := false, false
++	sawHard, sawFrag, sawDeltaInt := false, false, false
++	deltaInt := ver&repPQrecipeDeltaInt != 0
+ 	out := &repPQRecipe{Size: int64(r.uv(1 << 62)), Ver: ver}
+ 	ndig := r.uv(1 << 24)
+ 	ncols := r.uv(uint64(lim.MaxColumns))
+@@ -294527,7 +294850,13 @@
+ 					r.fail("segment %d: repetition layout", i)
+ 				}
+ 			}
+-			if s.Page.Enc == repPQEncDeltaLenBA {
++			if s.Page.Enc == repPQEncDeltaBin {
++				if !deltaInt || (col.Phys != repPQTInt32 && col.Phys != repPQTInt64) {
++					r.fail("segment %d: delta integer encoding without valid feature", i)
++				}
++				sawDeltaInt, s.DeltaInt = true, true
++			}
++			if s.Page.Enc == repPQEncDeltaLenBA || s.DeltaInt {
+ 				s.Lay.Delta = r.take(r.uv(uint64(lim.MaxPage)))
+ 			}
+ 			if s.Lay.ValWidth {
+@@ -294643,6 +294972,9 @@
+ 	if nest && !out.nested() {
+ 		return nil, repPQrecipeErr("version %d without a repeated column", ver)
+ 	}
++	if deltaInt && !sawDeltaInt {
++		return nil, repPQrecipeErr("version %d without a logical delta integer page", ver)
++	}
+ 	return out, nil
+ }
+ 
+@@ -305895,7 +306227,8 @@
+ 	authManagedFeature = "mgdstream"
+ 	// parquetExtFeature (DF113): Parquet recipe extensions: Snappy fragment directories (recipe version flag 0x10)
+ 	// and repeated (nested) columns (flag 0x20).
+-	parquetExtFeature = "pqext"
++	parquetExtFeature      = "pqext"
++	parquetDeltaIntFeature = "pqintdelta"
+ )
+ 
+ func repMCisStream(r []byte) bool { return len(r) > 4 && string(r[:4]) == repMCstreamMagic }
