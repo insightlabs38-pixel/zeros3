@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144347,29 +144347,30 @@
+ }
+ 
+ type authMigrator struct {
+-	ctx          context.Context
+-	gaps         int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
+-	s            *Store
+-	pol          AuthPolicy
+-	objs         map[[32]byte]*authObj
+-	order        []*authObj
+-	refs         map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
+-	phys         map[[32]byte]int64
+-	index        map[uint64][]int // feature -> order indexes (newest 64)
+-	sketch       map[int][]uint64
+-	done         []int // order indexes of objects eligible as bases (processed or bodied)
+-	indexedBases map[[32]byte]int
+-	repC         map[int]*authRepCand
+-	groups       map[int]*AuthGroup
+-	byKey        map[string][]int // bucket/key -> admitted-or-eligible base indexes
+-	depth        map[int]int
+-	zl           map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
+-	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
+-	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
+-	rep          AuthReport
+-	dryRep       bool          // planning: representation candidates are built in memory, not staged (B7)
+-	noManaged    bool          // DF111: the global planner builds no stored-group DEX/CLR candidates
+-	proofs       *authProofSet // of the records this migration publishes
++	ctx            context.Context
++	gaps           int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
++	s              *Store
++	pol            AuthPolicy
++	objs           map[[32]byte]*authObj
++	order          []*authObj
++	refs           map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
++	phys           map[[32]byte]int64
++	index          map[uint64][]int // feature -> order indexes (newest 64)
++	sketch         map[int][]uint64
++	done           []int // order indexes of objects eligible as bases (processed or bodied)
++	indexedBases   map[[32]byte]int
++	repC           map[int]*authRepCand
++	groups         map[int]*AuthGroup
++	byKey          map[string][]int // bucket/key -> admitted-or-eligible base indexes
++	depth          map[int]int
++	zl             map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
++	wc             *authWinCache        // decoded sources and windows shared by this pass's planning readers
++	idx            *authIdxCache        // anchor indexes of bases, built once however many targets use them
++	deltaPriceComp *packCompressor      // serial planner price-only workspace
++	rep            AuthReport
++	dryRep         bool          // planning: representation candidates are built in memory, not staged (B7)
++	noManaged      bool          // DF111: the global planner builds no stored-group DEX/CLR candidates
++	proofs         *authProofSet // of the records this migration publishes
+ }
+ 
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+@@ -145318,6 +145319,19 @@
+ // bestDelta matches each candidate base once and refines the best estimated
+ // single-base program with further bases. It prices the exact encodings of the
+ // single-base programs and each useful refinement.
++// deltaPriceCompressor is private to the serial ordinary migration pass. The
++// parallel base matchers finish before candidate pricing begins, and pricing
++// retains only lengths, never a compressor-owned output slice.
++func (m *authMigrator) deltaPriceCompressor() *packCompressor {
++	if m.pol.PriceCurrentStorage {
++		return nil
++	}
++	if m.deltaPriceComp == nil {
++		m.deltaPriceComp = newCompressor(true)
++	}
++	return m.deltaPriceComp
++}
++
+ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []xdSrc, idxs []int) *authCand {
+ 	pol := m.pol
+ 	prm := dwDcoreDefaultParams()
+@@ -145368,7 +145382,7 @@
+ 			order = append(order, k)
+ 		}
+ 	}
+-	comp := newCompressor(!pol.PriceCurrentStorage)
++	comp := m.deltaPriceCompressor()
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
+ 	for _, k := range order {
+@@ -145539,7 +145553,7 @@
+ 		}
+ 		if cached != nil {
+ 			// Reprice the plan's encoding against the state reached in this pass.
+-			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
++			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, m.deltaPriceCompressor())
+ 			if err != nil {
+ 				return err
+ 			}

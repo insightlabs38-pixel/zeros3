@@ -1,0 +1,39 @@
+=== RUN   TestBacklogNativeSingleStripeInstall1876
+=== RUN   TestBacklogNativeSingleStripeInstall1876/raw4M
+    regression_test.go:137: case=raw4M healthy stock=true pair=0 physicalBytes=4197648 wall=20.812291ms wchar=4197648
+    regression_test.go:137: case=raw4M healthy stock=false pair=0 physicalBytes=4197648 wall=16.069038ms wchar=0
+    regression_test.go:137: case=raw4M healthy stock=false pair=1 physicalBytes=4197648 wall=15.929127ms wchar=8
+    regression_test.go:137: case=raw4M healthy stock=true pair=1 physicalBytes=4197648 wall=15.979073ms wchar=4197648
+    regression_test.go:137: case=raw4M healthy stock=true pair=2 physicalBytes=4197648 wall=18.357439ms wchar=4197648
+    regression_test.go:137: case=raw4M healthy stock=false pair=2 physicalBytes=4197648 wall=17.308673ms wchar=0
+    regression_test.go:162: case=raw4M damagedOffset=123 stock=true wall=19.26381ms wchar=4197648 exact=f493fe55c0eef951002a7ce5fb45a5e4e68a794e4c4aa1cdcc9a77e98f67ac72
+    regression_test.go:162: case=raw4M damagedOffset=123 stock=false wall=17.886798ms wchar=4197648 exact=f493fe55c0eef951002a7ce5fb45a5e4e68a794e4c4aa1cdcc9a77e98f67ac72
+    regression_test.go:162: case=raw4M damagedOffset=4197631 stock=true wall=32.891026ms wchar=4197648 exact=f493fe55c0eef951002a7ce5fb45a5e4e68a794e4c4aa1cdcc9a77e98f67ac72
+    regression_test.go:162: case=raw4M damagedOffset=4197631 stock=false wall=16.75086ms wchar=4197648 exact=f493fe55c0eef951002a7ce5fb45a5e4e68a794e4c4aa1cdcc9a77e98f67ac72
+=== RUN   TestBacklogNativeSingleStripeInstall1876/compressed7M
+    regression_test.go:137: case=compressed7M healthy stock=true pair=0 physicalBytes=2356226 wall=34.712621ms wchar=2356226
+    regression_test.go:137: case=compressed7M healthy stock=false pair=0 physicalBytes=2356226 wall=51.253152ms wchar=0
+    regression_test.go:137: case=compressed7M healthy stock=false pair=1 physicalBytes=2356226 wall=33.203858ms wchar=0
+    regression_test.go:137: case=compressed7M healthy stock=true pair=1 physicalBytes=2356226 wall=31.233118ms wchar=2356226
+    regression_test.go:137: case=compressed7M healthy stock=true pair=2 physicalBytes=2356226 wall=28.160964ms wchar=2356226
+    regression_test.go:137: case=compressed7M healthy stock=false pair=2 physicalBytes=2356226 wall=27.117826ms wchar=0
+    regression_test.go:162: case=compressed7M damagedOffset=123 stock=true wall=28.377941ms wchar=2356226 exact=b8390d6647804f1b8389cb2effa79696bec6119da6dcf70c2cf738ce0e45f846
+    regression_test.go:162: case=compressed7M damagedOffset=123 stock=false wall=29.251482ms wchar=2356226 exact=b8390d6647804f1b8389cb2effa79696bec6119da6dcf70c2cf738ce0e45f846
+    regression_test.go:162: case=compressed7M damagedOffset=2356209 stock=true wall=28.167293ms wchar=2356226 exact=b8390d6647804f1b8389cb2effa79696bec6119da6dcf70c2cf738ce0e45f846
+    regression_test.go:162: case=compressed7M damagedOffset=2356209 stock=false wall=27.462307ms wchar=2356226 exact=b8390d6647804f1b8389cb2effa79696bec6119da6dcf70c2cf738ce0e45f846
+=== RUN   TestBacklogNativeSingleStripeInstall1876/raw9M
+    regression_test.go:137: case=raw9M healthy stock=true pair=0 physicalBytes=9444132 wall=45.575086ms wchar=9444132
+    regression_test.go:137: case=raw9M healthy stock=false pair=0 physicalBytes=9444132 wall=44.068769ms wchar=9444132
+    regression_test.go:137: case=raw9M healthy stock=false pair=1 physicalBytes=9444132 wall=36.704061ms wchar=9444132
+    regression_test.go:137: case=raw9M healthy stock=true pair=1 physicalBytes=9444132 wall=34.675915ms wchar=9444132
+    regression_test.go:137: case=raw9M healthy stock=true pair=2 physicalBytes=9444132 wall=51.728892ms wchar=9444132
+    regression_test.go:137: case=raw9M healthy stock=false pair=2 physicalBytes=9444132 wall=37.592375ms wchar=9444132
+    regression_test.go:162: case=raw9M damagedOffset=123 stock=true wall=36.916554ms wchar=9444132 exact=595d73afedf0221e8c069f4ea4b2909c4dbc4a819cf38bf67772ac38ebe459ee
+    regression_test.go:162: case=raw9M damagedOffset=123 stock=false wall=39.426108ms wchar=9444132 exact=595d73afedf0221e8c069f4ea4b2909c4dbc4a819cf38bf67772ac38ebe459ee
+    regression_test.go:162: case=raw9M damagedOffset=9444115 stock=true wall=36.23983ms wchar=9444132 exact=595d73afedf0221e8c069f4ea4b2909c4dbc4a819cf38bf67772ac38ebe459ee
+    regression_test.go:162: case=raw9M damagedOffset=9444115 stock=false wall=33.532195ms wchar=9444132 exact=595d73afedf0221e8c069f4ea4b2909c4dbc4a819cf38bf67772ac38ebe459ee
+--- PASS: TestBacklogNativeSingleStripeInstall1876 (1.89s)
+    --- PASS: TestBacklogNativeSingleStripeInstall1876/raw4M (0.39s)
+    --- PASS: TestBacklogNativeSingleStripeInstall1876/compressed7M (0.61s)
+    --- PASS: TestBacklogNativeSingleStripeInstall1876/raw9M (0.86s)
+PASS

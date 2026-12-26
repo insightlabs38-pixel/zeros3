@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144971,8 +144971,12 @@
+ 	if m.indexedBases != nil {
+ 		m.indexedBases[m.order[i].sha] = i
+ 	}
+-	k := m.order[i].bucket + "\x00" + m.order[i].key
+-	m.byKey[k] = append(m.byKey[k], i)
++	// Depth is finalized before addBase. An object at the policy limit can
++	// never pass canUseDeltaBase; retain all other indexes and history state.
++	if m.depth[i] < m.pol.MaxDepth {
++		k := m.order[i].bucket + "\x00" + m.order[i].key
++		m.byKey[k] = append(m.byKey[k], i)
++	}
+ 	if sk := m.sketch[i]; sk != nil {
+ 		for _, f := range sk {
+ 			p := m.index[f]

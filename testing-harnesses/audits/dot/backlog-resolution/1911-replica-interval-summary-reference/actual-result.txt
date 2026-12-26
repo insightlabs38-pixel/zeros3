@@ -1,0 +1,33 @@
+=== RUN   TestActualHistorySummary1911
+    actual_test.go:29: actual history receipt SHA256=4cdec29adf1a7b713a5b93ef7569bec1c3d833e22530b565f1a1022b3cbe1c0a rows=256
+    actual_test.go:64: native rows=256 mode=0 width=16 originalJSON=73214 summaryJSON=3980 changedJSON=0 changedBlocks=0 exactState=current
+    actual_test.go:64: native rows=256 mode=0 width=64 originalJSON=73214 summaryJSON=1734 changedJSON=0 changedBlocks=0 exactState=current
+    actual_test.go:64: native rows=256 mode=0 width=256 originalJSON=73214 summaryJSON=1178 changedJSON=0 changedBlocks=0 exactState=current
+    actual_test.go:64: native rows=256 mode=0 width=1024 originalJSON=73214 summaryJSON=994 changedJSON=0 changedBlocks=0 exactState=current
+    actual_test.go:64: native rows=256 mode=1 width=16 originalJSON=68642 summaryJSON=3792 changedJSON=4930 changedBlocks=3 exactState=behind
+    actual_test.go:64: native rows=256 mode=1 width=64 originalJSON=68642 summaryJSON=1642 changedJSON=14055 changedBlocks=2 exactState=behind
+    actual_test.go:64: native rows=256 mode=1 width=256 originalJSON=68642 summaryJSON=1086 changedJSON=68431 changedBlocks=2 exactState=behind
+    actual_test.go:64: native rows=256 mode=1 width=1024 originalJSON=68642 summaryJSON=994 changedJSON=68414 changedBlocks=1 exactState=behind
+    actual_test.go:64: native rows=256 mode=2 width=16 originalJSON=68642 summaryJSON=3792 changedJSON=4930 changedBlocks=3 exactState=ahead
+    actual_test.go:64: native rows=256 mode=2 width=64 originalJSON=68642 summaryJSON=1642 changedJSON=14055 changedBlocks=2 exactState=ahead
+    actual_test.go:64: native rows=256 mode=2 width=256 originalJSON=68642 summaryJSON=1086 changedJSON=68431 changedBlocks=2 exactState=ahead
+    actual_test.go:64: native rows=256 mode=2 width=1024 originalJSON=68642 summaryJSON=994 changedJSON=68414 changedBlocks=1 exactState=ahead
+    actual_test.go:64: native rows=256 mode=3 width=16 originalJSON=68683 summaryJSON=3795 changedJSON=8853 changedBlocks=3 exactState=current
+    actual_test.go:64: native rows=256 mode=3 width=64 originalJSON=68683 summaryJSON=1735 changedJSON=13361 changedBlocks=1 exactState=current
+    actual_test.go:64: native rows=256 mode=3 width=256 originalJSON=68683 summaryJSON=1179 changedJSON=68169 changedBlocks=1 exactState=current
+    actual_test.go:64: native rows=256 mode=3 width=1024 originalJSON=68683 summaryJSON=995 changedJSON=68455 changedBlocks=1 exactState=current
+    actual_test.go:64: native rows=256 mode=4 width=16 originalJSON=70935 summaryJSON=3887 changedJSON=66641 changedBlocks=16 exactState=ahead
+    actual_test.go:64: native rows=256 mode=4 width=64 originalJSON=70935 summaryJSON=1642 changedJSON=70826 changedBlocks=5 exactState=ahead
+    actual_test.go:64: native rows=256 mode=4 width=256 originalJSON=70935 summaryJSON=1086 changedJSON=70724 changedBlocks=2 exactState=ahead
+    actual_test.go:64: native rows=256 mode=4 width=1024 originalJSON=70935 summaryJSON=994 changedJSON=70707 changedBlocks=1 exactState=ahead
+    actual_test.go:64: native rows=256 mode=5 width=16 originalJSON=73185 summaryJSON=3980 changedJSON=4571 changedBlocks=1 exactState=diverged
+    actual_test.go:64: native rows=256 mode=5 width=64 originalJSON=73185 summaryJSON=1734 changedJSON=18229 changedBlocks=1 exactState=diverged
+    actual_test.go:64: native rows=256 mode=5 width=256 originalJSON=73185 summaryJSON=1178 changedJSON=72671 changedBlocks=1 exactState=diverged
+    actual_test.go:64: native rows=256 mode=5 width=1024 originalJSON=73185 summaryJSON=994 changedJSON=72957 changedBlocks=1 exactState=diverged
+    actual_test.go:64: native rows=256 mode=6 width=16 originalJSON=36741 summaryJSON=2214 changedJSON=36772 changedBlocks=17 exactState=absent
+    actual_test.go:64: native rows=256 mode=6 width=64 originalJSON=36741 summaryJSON=1091 changedJSON=36561 changedBlocks=5 exactState=absent
+    actual_test.go:64: native rows=256 mode=6 width=256 originalJSON=36741 summaryJSON=813 changedJSON=36510 changedBlocks=2 exactState=absent
+    actual_test.go:64: native rows=256 mode=6 width=1024 originalJSON=36741 summaryJSON=721 changedJSON=36493 changedBlocks=1 exactState=absent
+--- PASS: TestActualHistorySummary1911 (0.03s)
+PASS
+ok  	command-line-arguments	0.031s
