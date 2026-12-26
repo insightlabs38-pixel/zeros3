@@ -6,7 +6,7 @@ D=testing-harnesses/audits/astra-runtime
 lab=$PWD/$D/code/pace.go.txt
 [[ $(git hash-object "$lab") == db9800baa0039a4a90c4c353b6255c42e1362849 ]]
 d=$(realpath "$1")
-[[ $(git hash-object "$d/zeros3.go") == e4b368ce7219ab7563ed7d1f33810e8f2d1d88ad ]]
+[[ $(git hash-object "$d/zeros3.go") == fbba28a33c8ab7a2719b93739232799c13c1fc30 ]]
 files=(zeros3.go zeros3_astra_tile_test.go)
 git hash-object "$d/zeros3.go" "$d/zeros3_astra_tile_test.go" "$lab"
 python3 - "$lab" "$d" "${files[@]}" > "$2.json" <<'PY'
