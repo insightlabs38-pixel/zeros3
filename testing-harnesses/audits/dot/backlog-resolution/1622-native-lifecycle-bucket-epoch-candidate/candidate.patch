@@ -1,0 +1,227 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32274,12 +32274,13 @@
+ }
+ 
+ type bucketEntry struct {
+-	name      string
+-	createdAt time.Time
+-	count     int        // visible objects; the rows live in Store.ns
+-	versions  bool       // S3 clients see its versions (section 16zs)
+-	since     uint64     // and what has this sequence or a later one; 0: from before the store was opened
+-	lifecycle *lifecycle // the rules by which its contents expire (section 16zs2)
++	name           string
++	createdAt      time.Time
++	count          int        // visible objects; the rows live in Store.ns
++	versions       bool       // S3 clients see its versions (section 16zs)
++	since          uint64     // and what has this sequence or a later one; 0: from before the store was opened
++	lifecycle      *lifecycle // the rules by which its contents expire (section 16zs2)
++	lifecycleEpoch uint64     // relevant mutations since this open, under Store.mu
+ }
+ 
+ // historyVersionEntry is one retained, immutable historical object state
+@@ -35584,6 +35585,9 @@
+ 
+ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
+ 	b := s.buckets[bucket]
++	if b.lifecycle != nil {
++		b.lifecycleEpoch++
++	}
+ 	switch {
+ 	case e != nil && !existed:
+ 		b.count++
+@@ -35649,6 +35653,10 @@
+ }
+ 
+ func (s *Store) histSetCK(ck string, list []*historyVersionEntry) {
++	if s.anyLifecycle.Load() {
++		bucket, _, _ := strings.Cut(ck, "\x00")
++		s.noteLifecycleBucket(bucket)
++	}
+ 	s.ns.histMut.set(ck, list)
+ 	s.ns.noteDirty(&s.ns.dirtyHist, ck)
+ 	s.nsMaybeConsolidate()
+@@ -40218,6 +40226,7 @@
+ 				return fmt.Errorf("seq %d: bucket %q has unknown versioning %q", rec.seq, p.Bucket, p.Versioning)
+ 			}
+ 			s.buckets[p.Bucket].versions = true
++			s.noteLifecycleBucket(p.Bucket)
+ 			s.anyVersions.Store(true)
+ 		}
+ 		if p.Lifecycle != nil {
+@@ -40283,6 +40292,7 @@
+ 			contentType: p.ContentType, metadata: metadata, createdAt: p.CreatedAt,
+ 			parts: map[int]*multipartPart{},
+ 		}
++		s.noteLifecycleBucket(p.Bucket)
+ 	case recordTypeUploadPart:
+ 		var p journalUploadPartPayload
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+@@ -40307,9 +40317,11 @@
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
+-		if _, ok := s.uploads[p.UploadID]; !ok {
++		up, ok := s.uploads[p.UploadID]
++		if !ok {
+ 			return fmt.Errorf("seq %d: abort-multipart-upload for unknown upload %q", rec.seq, p.UploadID)
+ 		}
++		s.noteLifecycleBucket(up.bucket)
+ 		delete(s.uploads, p.UploadID)
+ 	case recordTypeCompleteMultipartUpload:
+ 		var p journalCompleteMultipartPayload
+@@ -50098,6 +50110,7 @@
+ 		contentType: contentType, metadata: flatMetadata, createdAt: createdAt,
+ 		parts: map[int]*multipartPart{},
+ 	}
++	s.noteLifecycleBucket(bucket)
+ 	s.nsMetadataDebtApplied()
+ 	return uploadID, nil
+ }
+@@ -50738,6 +50751,7 @@
+ 	}
+ 	budget.apply()
+ 	delete(s.uploads, uploadID)
++	s.noteLifecycleBucket(bucket)
+ 	s.nsMetadataDebtApplied()
+ 	return nil
+ }
+@@ -157303,7 +157317,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "16feabe160962a03161c5decb82b5875debe260ee5b201b59d7b21b3b2a89a1d"
++const rgProducerSource = "52dcdeb154e0c9e0623a377644c3125388f7ca2c0d7af141fadc754239f31429"
+ 
+ // END rgProducerSource
+ 
+@@ -243749,6 +243763,7 @@
+ 			return err
+ 		}
+ 		b.versions, b.since = true, seq
++		s.noteLifecycleBucket(bucket)
+ 		s.anyVersions.Store(true)
+ 		s.nsMetadataDebtApplied()
+ 		return nil
+@@ -245476,6 +245491,45 @@
+ 	return out
+ }
+ 
++// noteLifecycleBucket records content changes that can alter a future
++// lifecycle decision. Held: mu. Current-object changes already have b.
++func (s *Store) noteLifecycleBucket(bucket string) {
++	if s.anyLifecycle.Load() {
++		if b := s.buckets[bucket]; b != nil && b.lifecycle != nil {
++			b.lifecycleEpoch++
++		}
++	}
++}
++
++type lifecycleBucketState struct {
++	l     *lifecycle
++	epoch uint64
++}
++
++// Take rules and relevant mutation epochs from the same namespace moment.
++func (s *Store) lifecycleStates() map[string]lifecycleBucketState {
++	out := map[string]lifecycleBucketState{}
++	if s.anyLifecycle.Load() {
++		s.mu.Lock()
++		defer s.mu.Unlock()
++		for name, b := range s.buckets {
++			if b.lifecycle != nil {
++				out[name] = lifecycleBucketState{b.lifecycle, b.lifecycleEpoch}
++			}
++		}
++	}
++	return out
++}
++
++func (s *Store) lifecycleEpoch(bucket string) uint64 {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if b := s.buckets[bucket]; b != nil {
++		return b.lifecycleEpoch
++	}
++	return 0
++}
++
+ // lifecycleRunner carries out the rules of a store that is being served.
+ type lifecycleRunner struct {
+ 	s      *Store
+@@ -245495,8 +245549,8 @@
+ type lifecycleSeen struct {
+ 	l    *lifecycle
+ 	last LifecycleReport
+-	seq  uint64    // of the journal, when it began
+-	look time.Time // a midnight: whether the store has been written to since
++	seq  uint64    // bucket mutation epoch, when it began
++	look time.Time // a midnight: whether this bucket changed since
+ }
+ 
+ // due reports whether a pass over the bucket can find something at now.
+@@ -245550,15 +245604,17 @@
+ 
+ // due lists the buckets whose time has come, and when the next one's does.
+ func (r *lifecycleRunner) due() (names []string, rules map[string]*lifecycle, next time.Time) {
+-	rules = r.s.lifecycles()
++	states := r.s.lifecycleStates()
++	rules = make(map[string]*lifecycle, len(states))
+ 	now := r.now()
+-	_, seq := r.s.journalEnd()
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+-	maps.DeleteFunc(r.seen, func(name string, _ *lifecycleSeen) bool { return rules[name] == nil })
+-	for name, l := range rules {
++	maps.DeleteFunc(r.seen, func(name string, _ *lifecycleSeen) bool { return states[name].l == nil })
++	for name, state := range states {
++		l := state.l
++		rules[name] = l
+ 		k := r.seen[name]
+-		if r.all || k.due(l, now, seq) {
++		if r.all || k.due(l, now, state.epoch) {
+ 			names = append(names, name)
+ 			continue
+ 		}
+@@ -245594,7 +245650,9 @@
+ 			r.mu.Lock()
+ 			r.running = name
+ 			r.mu.Unlock()
+-			_, seq := r.s.journalEnd()
++			// Capture before the pass, so a writer racing the scan cannot
++			// disappear from the next midnight's decision.
++			seq := r.s.lifecycleEpoch(name)
+ 			rep, err := r.s.runLifecycle(ctx, name, rules[name], r.now(), false, pace)
+ 			r.mu.Lock()
+ 			r.running = ""
+@@ -245629,24 +245687,24 @@
+ 
+ func (s *Store) lifecycleStatus() LifecycleStatus {
+ 	st := LifecycleStatus{Buckets: []LifecycleBucket{}}
+-	rules, r := s.lifecycles(), s.lifecycleRun.Load()
++	states, r := s.lifecycleStates(), s.lifecycleRun.Load()
+ 	if r != nil {
+ 		now := r.now()
+-		_, seq := s.journalEnd()
+ 		r.mu.Lock()
+ 		defer r.mu.Unlock()
+ 		st.Enabled, st.Running, st.Passes = true, r.running, r.passes
+-		for name, l := range rules {
++		for name, state := range states {
++			l := state.l
+ 			b := LifecycleBucket{Bucket: name, Rules: len(l.rules), Due: true}
+ 			if k := r.seen[name]; k != nil {
+ 				last := k.last
+-				b.Last, b.Due = &last, r.all || k.due(l, now, seq)
++				b.Last, b.Due = &last, r.all || k.due(l, now, state.epoch)
+ 			}
+ 			st.Buckets = append(st.Buckets, b)
+ 		}
+ 	} else {
+-		for name, l := range rules {
+-			st.Buckets = append(st.Buckets, LifecycleBucket{Bucket: name, Rules: len(l.rules)})
++		for name, state := range states {
++			st.Buckets = append(st.Buckets, LifecycleBucket{Bucket: name, Rules: len(state.l.rules)})
+ 		}
+ 	}
+ 	slices.SortFunc(st.Buckets, func(a, b LifecycleBucket) int { return strings.Compare(a.Bucket, b.Bucket) })
