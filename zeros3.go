@@ -198267,9 +198267,16 @@ type volView struct {
 	tree  volChild
 	runs  [][]volRow
 	ahead *mapAhead // DF200: of a reader that goes through the map (nil: none)
+	maps  *volMaps  // nodes fetched before, in place of s (section 16zy)
 }
 
 func (v *volView) node(ref volRef) (*volNode, error) {
+	if v.maps != nil {
+		if n := v.maps.nodes[ref]; n != nil {
+			return n, nil
+		}
+		return nil, fmt.Errorf("%w: %x was not fetched", errVolumeNode, ref.sum)
+	}
 	v.ahead.touch(ref)
 	return v.s.volNode(ref, v.geo)
 }
@@ -201659,7 +201666,7 @@ func (v *volSizeFlag) Set(x string) error {
 
 const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
 Sparse volumes with immutable generations, on an offline store (-store DIR) or through its server
-(-endpoint URL; not import, digest and bundle-import). Volumes are not S3 objects.
+(-endpoint URL; not import, digest, bundle-import and import-diff). Volumes are not S3 objects.
   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
   import-object -bucket B -key K                       new volume that shares the chunks of an object
@@ -201679,7 +201686,14 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
   export [-gen N] {-out FILE | -tar FILE|-} VOLUME     sparse raw image, or a tar stream with it as one sparse member
   export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
   bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
-  bundle-import [-as-new] FILE`
+  bundle-import [-as-new] FILE
+  checkout [-gen N] [-overwrite] [-check] -out FILE VOLUME
+                                                       makes FILE, a raw disk, hold the generation, and later another one, with work
+                                                       for what differs; a file that somebody wrote to is refused
+  changes -from [VOLUME@]GEN [-gen N] [-exact] VOLUME  ranges that two generations, of forks too, do not share, one per line
+  export-diff [-from [VOLUME@]GEN] [-gen N] [-exact] -out FILE|- VOLUME
+                                                       these ranges with their data, as rbd import-diff takes them
+  import-diff [-volume VOLUME] [-expect GEN] FILE|-    what rbd export-diff wrote, as a volume's next generation`
 
 func runVolume(args []string) {
 	if len(args) == 0 {
@@ -201705,6 +201719,13 @@ func runVolume(args []string) {
 	tarOut := f.String("tar", "", "new tar file, or - for stdout")
 	bucket, key := f.String("bucket", "", "destination bucket"), f.String("key", "", "destination key")
 	asNew := f.Bool("as-new", false, "import the content as a new volume")
+	from := f.String("from", "", "changes, export-diff: compare with GENERATION, or VOLUME@GENERATION")
+	exact := f.Bool("exact", false, "changes, export-diff: read ranges that are mapped differently and leave out equal bytes")
+	overwrite := f.Bool("overwrite", false, "checkout: the file may hold anything; what differs is replaced")
+	check := f.Bool("check", false, "checkout: compare the whole file even if nobody wrote to it")
+	workers := f.Int("workers", 4, "checkout: parallel requests, with -endpoint")
+	mbit := f.Int("wire-mbit", 0, "checkout: the link's speed, with -endpoint; a slow one gets compressed content")
+	asVol := f.String("volume", "", "import-diff: the volume that gets the next generation (default: a new one)")
 	endpoint := f.String("endpoint", "", "URL of a server to use instead of -store")
 	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID, with -endpoint (default: AWS_ACCESS_KEY_ID)")
 	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key, with -endpoint (default: AWS_SECRET_ACCESS_KEY)")
@@ -201723,7 +201744,9 @@ func runVolume(args []string) {
 		wantArg, writes = false, true
 	case "compact", "write", "zero", "discard", "resize", "revert", "publish", "fork", "delete", "retain", "export-object":
 		writes = true
-	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
+	case "import-diff":
+		writes, creates = true, *asVol == ""
+	case "show", "generations", "read", "extents", "digest", "export", "bundle-export", "checkout", "changes", "export-diff":
 	default:
 		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
 		os.Exit(2)
@@ -201733,7 +201756,8 @@ func runVolume(args []string) {
 		os.Exit(2)
 	}
 	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
-		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
+		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
+		from: *from, exact: *exact, overwrite: *overwrite, check: *check, workers: *workers, mbit: *mbit, vol: *asVol}
 	if *endpoint != "" {
 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
@@ -201786,6 +201810,10 @@ type volArgs struct {
 	out, bucket, key  string
 	tar               string
 	asNew             bool
+
+	from, vol               string // section 16zy
+	exact, overwrite, check bool
+	workers, mbit           int
 }
 
 func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
@@ -201952,6 +201980,23 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 			res, err = s.VolumeBundleExport(arg, a.gen, a.base, w)
 			return BundleStats{}, err
 		})
+		if err == nil {
+			volPrint(res)
+		}
+		return err
+	case "checkout", "changes", "export-diff":
+		return s.volAway().run(cmd, arg, a)
+	case "import-diff":
+		in := os.Stdin
+		if arg != "-" {
+			f, err := os.Open(arg)
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			in = f
+		}
+		_, res, err := s.VolumeDiffImport(in, a.vol, a.expect, a.geo)
 		if err == nil {
 			volPrint(res)
 		}
@@ -203607,11 +203652,12 @@ type volAPICaps struct {
 	MaxNote    int      `json:"max_note_bytes"`  // publish?note=1
 	MaxVector  int      `json:"max_write_parts"` // write?vector=1
 	Changes    bool     `json:"changes"`
+	ChangesOf  bool     `json:"changes_from_volume"` // changes?from_volume=&exact=1 (DF209)
 }
 
 func volumeAPICaps() *volAPICaps {
 	return &volAPICaps{Version: volAPIVersion, MaxIO: volMaxIO, MaxHandles: volMaxHandles, MaxWriters: volMaxWriters, MaxTTL: int(volMaxTTL / time.Second),
-		Edits: []string{"write", "zero", "discard", "resize", "clone", "flush", "publish"}, Writers: 1, MaxNote: volNoteMax, MaxVector: volMaxVector, Changes: true}
+		Edits: []string{"write", "zero", "discard", "resize", "clone", "flush", "publish"}, Writers: 1, MaxNote: volNoteMax, MaxVector: volMaxVector, Changes: true, ChangesOf: true}
 }
 
 var (
@@ -204194,12 +204240,13 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 			return nil
 		})
 	case "GET changes":
-		q := query("volume", "from", "generation", "offset")
-		from, gen, off := q.num("from", true), q.num("generation", false), q.num("offset", false)
+		q := query("volume", "from", "from_volume", "generation", "offset", "exact")
+		from, gen, off, exact := q.num("from", true), q.num("generation", false), q.num("offset", false), q.flag("exact")
 		if q.err != nil {
 			return nil, q.err
 		}
-		out, next, err := s.VolumeChanges(q.q.Get("volume"), uint64(from), uint64(gen), off, volMaxExtents)
+		vol := q.q.Get("volume")
+		out, next, err := s.VolumeChangesFrom(cmp.Or(q.q.Get("from_volume"), vol), uint64(from), vol, uint64(gen), off, volMaxExtents, exact)
 		return map[string]any{"changes": out, "next_offset": next}, err
 	case "PUT write":
 		q := query("handle", "offset", "flush", "vector")
@@ -204545,6 +204592,8 @@ func (c volClient) command(cmd, arg string, a volArgs) error {
 				}
 			}
 		})
+	case "checkout", "changes", "export-diff":
+		return c.volAway().run(cmd, arg, a)
 	case "bundle-export":
 		return fetchRoot(c.cfg, "volume", arg, a.gen, a.base, "", "bundle", a.out)
 	case "read", "extents", "export":
@@ -204657,7 +204706,8 @@ func (c volClient) command(cmd, arg string, a volArgs) error {
 // TRIM frees the whole blocks of its range and leaves partial ones alone.
 // WRITE_ZEROES makes holes, or with NO_HOLE explicit zeros. "Allocated" is a statement
 // about the map: a store that never overwrites needs new space for every write, so
-// ENOSPC is possible anywhere. BLOCK_STATUS answers base:allocation from the map.
+// ENOSPC is possible anywhere. BLOCK_STATUS answers base:allocation from the map, and for
+// generations what changed since another one (section 16zy).
 // Not offered: TLS, CACHE, RESIZE, extended headers.
 //
 // Access. NBD has no authentication, so there is no TCP listener: the socket belongs
@@ -204978,6 +205028,8 @@ type nbdConn struct {
 	noZeroes   bool
 	meta       string // the export name whose allocation the client may ask for
 	metaSet    bool
+	allocation bool        // base:allocation was chosen
+	since      []*nbdSince // and changes since these generations (section 16zy)
 
 	ops  sync.WaitGroup // requests in work
 	mu   sync.Mutex
@@ -205257,7 +205309,7 @@ func (c *nbdConn) infoOrGo(opt uint32, data []byte) {
 
 func (c *nbdConn) metaContext(opt uint32, data []byte) {
 	if opt == nbdOptSetMeta {
-		c.metaSet = false
+		c.metaSet, c.allocation, c.since = false, false, nil
 	}
 	name, rest, ok := nbdString(data)
 	if !ok || len(rest) < 4 || !c.structured {
@@ -205267,6 +205319,8 @@ func (c *nbdConn) metaContext(opt uint32, data []byte) {
 	n := binary.BigEndian.Uint32(rest)
 	rest = rest[4:]
 	hit := n == 0 && opt == nbdOptListMeta
+	dirty := hit
+	var names []string
 	for ; n > 0; n-- {
 		var q string
 		if q, rest, ok = nbdString(rest); !ok {
@@ -205274,23 +205328,45 @@ func (c *nbdConn) metaContext(opt uint32, data []byte) {
 			return
 		}
 		hit = hit || q == nbdAllocation || q == "base:" && opt == nbdOptListMeta
+		dirty = dirty || (q == "qemu:" || q == nbdDirty) && opt == nbdOptListMeta
+		if strings.HasPrefix(q, nbdDirty) && !slices.Contains(names, q) && len(names) < nbdMaxSince {
+			names = append(names, q)
+		}
 	}
 	if len(rest) > 0 {
 		c.option(opt, nbdErrInvalid)
 		return
 	}
 	t, err := c.srv.target(name)
+	var in VolumeDeviceInfo
 	if err == nil {
-		_, err = c.srv.info(t)
+		in, err = c.srv.info(t)
 	}
 	if err != nil {
 		c.refuse(opt, err)
 		return
 	}
+	if dirty {
+		for _, q := range c.srv.sinceList(t, in.Generation) {
+			c.option(opt, nbdRepMeta, make([]byte, 4), []byte(q))
+		}
+	}
+	for _, q := range names {
+		x := c.srv.since(t, q)
+		if x == nil {
+			continue // a context that there is not is left out of the answer
+		}
+		id := uint32(0)
+		if opt == nbdOptSetMeta {
+			c.since, c.meta, c.metaSet = append(c.since, x), name, true
+			id = nbdMetaID + uint32(len(c.since))
+		}
+		c.option(opt, nbdRepMeta, binary.BigEndian.AppendUint32(nil, id), []byte(q))
+	}
 	if hit {
 		id := uint32(0)
 		if opt == nbdOptSetMeta {
-			id, c.meta, c.metaSet = nbdMetaID, name, true
+			id, c.meta, c.metaSet, c.allocation = nbdMetaID, name, true, true
 		}
 		c.option(opt, nbdRepMeta, binary.BigEndian.AppendUint32(nil, id), []byte(nbdAllocation))
 	}
@@ -205567,13 +205643,28 @@ func (c *nbdConn) other(o *nbdOp) {
 		if o.flg&nbdFlagReqOne != 0 {
 			limit = 1
 		}
-		ext, next, err := d.Extents(o.off, o.n, limit)
-		if err != nil {
-			c.answer(o, err)
-			return
+		var ps [][]byte // by context
+		if c.allocation {
+			ext, next, err := d.Extents(o.off, o.n, limit)
+			if err != nil {
+				c.answer(o, err)
+				return
+			}
+			ps = append(ps, append([]byte{0, 0, 0, nbdMetaID}, nbdDescriptors(ext, o.off, next, limit == 1)...))
 		}
-		p := nbdDescriptors(ext, o.off, next, limit == 1)
-		c.send(nbdChunk(o, nbdChunkStatus, true, 4+len(p)), []byte{0, 0, 0, nbdMetaID}, p)
+		for i, x := range c.since {
+			p, err := x.descriptors(c, o.off, o.n, limit == 1)
+			if err != nil {
+				c.answer(o, err)
+				return
+			}
+			ps = append(ps, append(binary.BigEndian.AppendUint32(nil, nbdMetaID+1+uint32(i)), p...))
+		}
+		var out [][]byte
+		for i, p := range ps {
+			out = append(out, nbdChunk(o, nbdChunkStatus, i == len(ps)-1, len(p)), p)
+		}
+		c.send(out...)
 		return
 	}
 	c.finish(o)
@@ -222724,32 +222815,19 @@ var imgZlibPool = sync.Pool{New: func() any { return new(imgZlib) }}
 // return are equal. One that it returns may be equal all the same, when equal bytes lie in different chunks. It reads map
 // nodes only, and none that the generations share.
 func (s *Store) VolumeChanges(vol string, from, gen uint64, off int64, limit int) (out []VolumeRange, next int64, err error) {
-	a, err := s.VolumeOpenReader(vol, from)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer a.Close()
-	b, err := s.VolumeOpenReader(vol, gen)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer b.Close()
-	if from == 0 || off < 0 {
-		return nil, 0, fmt.Errorf("%w: changes are asked from a generation and an offset", errVolumeArgument)
-	}
-	return s.volumeChanges(a, b, off, limit)
+	return s.VolumeChangesFrom(vol, from, vol, gen, off, limit, false)
 }
 
-// volumeChanges is VolumeChanges of two generations, which may be of a volume and its fork.
-func (s *Store) volumeChanges(a, b *VolumeReader, off int64, limit int) (out []VolumeRange, next int64, err error) {
+// volChanges is VolumeChanges of two open generations, which may be of a volume and its fork.
+func (s *Store) volChanges(a, b *VolumeReader, off int64, limit int) (out []VolumeRange, next int64, err error) {
 	defer s.beginRead()()
 	out = []VolumeRange{}
 	if a.root.commit == b.root.commit {
 		return out, 0, nil
 	}
 	geo, end := b.root.geo, max(a.root.Size, b.root.Size)
-	if a.root.geo != geo { // volumes keep their geometry
-		return nil, 0, errVolumeConflict
+	if a.root.geo != geo { // a volume keeps its own
+		return nil, 0, fmt.Errorf("%w: volumes of different geometry cannot be compared by their maps", errVolumeConflict)
 	}
 
 	// Candidates: block ranges below nodes that differ, and the rows of runs that the generations do not share.
@@ -223116,19 +223194,7 @@ func (r imgRemote) create(size int64) (string, imgWriter, error) {
 	return res.Volume, w, err
 }
 func (r imgRemote) changes(vol string, from, gen uint64) (out []VolumeRange, err error) {
-	for off := int64(0); ; {
-		var res struct {
-			Changes []VolumeRange `json:"changes"`
-			Next    int64         `json:"next_offset"`
-		}
-		if _, _, err := r.c.do(http.MethodGet, "changes", volValues("volume", vol, "from", from, "generation", gen, "offset", off), nil, &res); err != nil {
-			return nil, err
-		}
-		if out = append(out, res.Changes...); res.Next <= off {
-			return out, nil
-		}
-		off = res.Next
-	}
+	return r.c.changesFrom(vol, from, vol, gen, false)
 }
 
 // imgExtents calls fn for the allocated extents of [off, end).
@@ -231796,7 +231862,7 @@ func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, erro
 					break
 				}
 				var l []VolumeRange
-				if l, _, err = s.volumeChanges(a.hold.vols[volKey(was.ID, was.Generation)], b.hold.vols[volKey(m.ID, m.Generation)], 0, 0); err != nil {
+				if l, _, err = s.volChanges(a.hold.vols[volKey(was.ID, was.Generation)], b.hold.vols[volKey(m.ID, m.Generation)], 0, 0); err != nil {
 					break
 				}
 				for _, r := range l {
@@ -233758,7 +233824,7 @@ func (p *changesPlan) tree(s *Store, was, now *FileTreeReader) error {
 
 // volume notes the places of blocks that differ.
 func (p *changesPlan) volume(s *Store, was, now *VolumeReader) error {
-	l, _, err := s.volumeChanges(was, now, 0, 0)
+	l, _, err := s.volChanges(was, now, 0, 0)
 	if err != nil {
 		return err
 	}
@@ -242420,7 +242486,7 @@ func (srv *Server) ownVolume(o *owner, op, rawQuery string, body []byte) error {
 	}
 	s := srv.store
 	q, _ := url.ParseQuery(rawQuery)
-	for _, v := range q["volume"] {
+	for _, v := range slices.Concat(q["volume"], q["from_volume"]) {
 		if err := s.ownHas(o, "volume", v, errNoSuchVolume); err != nil {
 			return err
 		}
@@ -262048,6 +262114,1746 @@ func runStage(args []string) {
 	if x, ok := res.(*StageReport); ok && cmd == "check" && !x.Ready {
 		os.Exit(3)
 	}
+}
+
+// =============================================================================
+// 16zy. Disks kept at a generation, and what changed between any two (`zeros3 volume checkout|changes|export-diff`, DF209)
+//
+// A volume's generations share what did not change, and forks share it too. This section carries that knowledge to those who use
+// a disk image outside the store: a raw file that a hypervisor opens, a program that speaks NBD, a cluster that takes RBD's differences.
+//
+// What changed. Two generations are compared by their maps, and only the nodes that they do not share are read. That works for
+// any two volumes of one geometry: forks of a common past, a volume and its copy, or strangers, which then differ in everything. A
+// range in which the maps differ holds a change of the representation. Its bytes may be equal all the same: a compacted extent, data
+// written back, a hole for zeros. "exact" reads these ranges on both sides and leaves only blocks whose bytes differ. Whatever is not named
+// is equal in either case.
+//
+// Checkout. A regular file is made equal to a generation, and later to another one, with work for what differs.
+//
+//   - The client reads the maps itself, each node proved by the digest its parent names and the root by its commitment. So it
+//     knows the digest of every chunk, and nothing about content is taken on a server's word.
+//   - The base is proven or it is no base. A receipt beside the file (.NAME.zeros3) names the generation by its commitment and has the file's
+//     inode, size and both times, taken when the clock had passed them, so any later write shows (another
+//     owner or mode shows as well, and only costs a comparison). If the file is still that one and the source has a generation with that commitment, only the maps' difference is worked on. If the source has let the generation go,
+//     or its geometry is another, the file is read and compared with the digests of the wanted one.
+//   - A file that the receipt does not describe, or of an unrelated volume, is refused: a guest's writes or somebody's disk would be
+//     lost. With Overwrite it is compared like that. Nothing is ever assumed about it, so the result is exact whatever it held.
+//   - Chunks that the file has elsewhere are copied from there, once their bytes have the digest: files moved in a file system, or blocks written back.
+//   - Everything new is collected in a file of its own first (.NAME.zeros3-new: chunks with their digests, one after the other; a disk
+//     that is not there yet is made in it, in place). Reading the old places while writing the new ones can therefore not go wrong, a source
+//     that fails leaves the disk as it was, and what a cut run had collected serves the next one, even for another generation. Then the receipt says what will be written where, durably, and the ranges are put in
+//     place. From there the source is not needed: the next run writes them again. It then compares the file as a whole, since nothing says
+//     who wrote to it in between. The price is room for the new bytes, and that they are written twice.
+//   - Zeros and holes both become holes, as in every raw export. A disk that a process has open for writing by qemu's locks is refused.
+//
+// Differences as streams. export-diff writes RBD's format ("rbd diff v1": from, to, size, then data and zeros by offset), which
+// `rbd import-diff` and `rbd merge-diff` read; import-diff takes one, version 1 or 2, as the next generation. The names in it are the only
+// proof of the base that the format has: ours are VOLUME.GENERATION, and an import keeps the name it brought the volume to in the note. A
+// stream whose from-name is not the head's is refused, and one that ends early publishes nothing.
+//
+// Over NBD, an export of a generation has a metadata context "qemu:dirty-bitmap:N" (or UUID@N): the blocks changed since
+// that generation, as qemu itself offers its dirty bitmaps, so that programs for incremental backups work unchanged.
+//
+// Not done: two forks are not merged. Blocks that two guests changed belong to file systems that do not know of each other, and
+// a disk of disjoint changes of both is damaged even where no block was written twice.
+// =============================================================================
+
+// ---- what differs, in the store ----------------------------------------------
+
+// VolumeChangesFrom is VolumeChanges between generations of two volumes, which must have one geometry. With exact, ranges are read on
+// both sides and only blocks whose bytes differ are returned (holes and zeros are the same bytes); a page then ends where enough was read.
+func (s *Store) VolumeChangesFrom(fromVol string, from uint64, vol string, gen uint64, off int64, limit int, exact bool) (out []VolumeRange, next int64, err error) {
+	if from == 0 || off < 0 {
+		return nil, 0, fmt.Errorf("%w: changes are asked from a generation and an offset", errVolumeArgument)
+	}
+	a, err := s.VolumeOpenReader(fromVol, from)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer a.Close()
+	b, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer b.Close()
+	out, next, err = s.volChanges(a, b, off, limit)
+	if err != nil || !exact {
+		return out, next, err
+	}
+	return volBytesDiffer(a, b, out, next, limit)
+}
+
+var volExactBytes = int64(256 << 20) // compared for one page; a variable for tests
+
+// volBytesDiffer returns the blocks of the ranges whose bytes a and b do not have in common. What only the longer one has stays.
+func volBytesDiffer(a, b *VolumeReader, ranges []VolumeRange, next int64, limit int) ([]VolumeRange, int64, error) {
+	out := []VolumeRange{}
+	bs, both := b.root.Block, min(a.root.Size, b.root.Size)
+	const piece = 1 << 20
+	buf := make([]byte, 2*piece)
+	read := int64(0)
+	for _, r := range ranges {
+		for off, end := r.Off, r.Off+r.Len; off < end; {
+			if limit > 0 && (len(out) >= limit || read >= volExactBytes) {
+				return out, off, nil
+			}
+			if off >= both {
+				out = imgAddRange(out, off, end-off)
+				break
+			}
+			n := min(end, both, (off/piece+1)*piece) - off
+			x, y := buf[:n], buf[piece:][:n]
+			for _, p := range []struct {
+				r *VolumeReader
+				b []byte
+			}{{a, x}, {b, y}} {
+				if _, err := p.r.ReadAt(p.b, off); err != nil && err != io.EOF {
+					return nil, 0, err
+				}
+			}
+			read += n
+			for k := int64(0); k < n; {
+				e := min(n, ((off+k)/bs+1)*bs-off)
+				if !bytes.Equal(x[k:e], y[k:e]) {
+					out = imgAddRange(out, off+k, e-k)
+				}
+				k = e
+			}
+			off += n
+		}
+	}
+	return out, next, nil
+}
+
+// ---- what differs, from afar --------------------------------------------------
+
+// volSource gives roots and chunks of volumes: an open store, or a running server. What it gave roots of stays until close.
+type volSource interface {
+	root(vol string, gen uint64) (*VolumeRoot, error)
+	fetch(ctx context.Context, want []chunkSum, emit func(i int, data []byte) error) error
+	counts() (wire, index int64)
+	close()
+}
+
+type volStoreSource struct {
+	treeStore
+	open []*VolumeReader
+}
+
+func (v *volStoreSource) root(vol string, gen uint64) (*VolumeRoot, error) {
+	r, err := v.s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return nil, err
+	}
+	v.open = append(v.open, r)
+	return r.root, nil
+}
+
+func (v *volStoreSource) close() {
+	for _, r := range v.open {
+		r.Close()
+	}
+}
+
+type volPeerSource struct{ treePeer }
+
+func (v *volPeerSource) root(vol string, gen uint64) (*VolumeRoot, error) {
+	q := url.Values{"volume": {vol}, "generation": {fmt.Sprint(gen)}, "hold": {newUUIDv7()}}
+	raw, err := rootCall(v.cfg, http.MethodGet, q, nil, nil)
+	var no *peerRefusal
+	if errors.As(err, &no) && no.status == http.StatusNotFound {
+		return nil, fmt.Errorf("%w: %s", errNoSuchVolume, no.msg)
+	}
+	if err != nil {
+		return nil, err
+	}
+	r, err := parseVolumeRoot(raw)
+	if err == nil && (r.Volume != vol || gen != 0 && r.Gen != gen) {
+		err = errors.New("the server sent another generation")
+	}
+	if err != nil {
+		return nil, err
+	}
+	q.Set("generation", fmt.Sprint(r.Gen))
+	v.release = append(v.release, keepRootHold(v.cfg, q))
+	return r, nil
+}
+
+// volMaps holds map nodes that were fetched by digest: those of the parts of generations that somebody asked for.
+type volMaps struct {
+	src   volSource
+	ctx   context.Context
+	nodes map[volRef]*volNode
+	runs  map[volRef][]volRow
+	bytes int64
+}
+
+// get brings refs that are not there yet, patches with the nodes they lie over.
+func (m *volMaps) get(geo volGeo, refs []volRef) error {
+	bad := func(ref volRef, err error) error { return fmt.Errorf("volume map node %x: %w", ref.sum, err) }
+	load := func(refs []volRef) ([]*volNode, error) {
+		var ask []volRef
+		var want []chunkSum
+		seen := map[volRef]bool{}
+		for _, ref := range refs {
+			_, run := m.runs[ref]
+			if ref.n == 0 || seen[ref] || run || m.nodes[ref] != nil {
+				continue
+			}
+			seen[ref] = true
+			ask, want = append(ask, ref), append(want, chunkSum{ref.sum, int64(ref.n)})
+			m.bytes += int64(ref.n)
+		}
+		got, rows := make([]*volNode, len(ask)), make([][]volRow, len(ask))
+		err := m.src.fetch(m.ctx, want, func(i int, b []byte) (err error) {
+			if b = bytes.Clone(b); ask[i].level == volRunLevel {
+				rows[i], err = parseVolRun(b, geo)
+			} else {
+				got[i], err = parseVolNode(b, geo, int(ask[i].level))
+			}
+			if err != nil {
+				err = bad(ask[i], err)
+			}
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		for i, ref := range ask {
+			if ref.level == volRunLevel {
+				m.runs[ref] = rows[i]
+			} else {
+				m.nodes[ref] = got[i]
+			}
+		}
+		return got, nil
+	}
+	got, err := load(refs)
+	if err != nil {
+		return err
+	}
+	var bases []volRef
+	for _, n := range got {
+		if n != nil && n.base.n > 0 {
+			bases = append(bases, n.base)
+		}
+	}
+	if _, err := load(bases); err != nil {
+		return err
+	}
+	for _, n := range got {
+		if n != nil && n.base.n > 0 {
+			if err := n.onto(m.nodes[n.base]); err != nil {
+				return bad(n.base, err)
+			}
+		}
+	}
+	return nil
+}
+
+// view returns r's map with every node that the block ranges reach. Rows outside of them may be missing.
+func (m *volMaps) view(r *VolumeRoot, within []VolumeRange) (*volView, error) {
+	v := &volView{geo: r.geo, tree: volChild{r.tree, r.Data, r.Zero}, maps: m}
+	if err := m.get(r.geo, r.runs); err != nil {
+		return nil, err
+	}
+	for i, ref := range r.runs {
+		rows := m.runs[ref]
+		if len(rows) != r.rows[i] || rows[len(rows)-1].end() > r.geo.blocks(r.Size) {
+			return nil, fmt.Errorf("%w: run rows disagree with the root", errVolumeNode)
+		}
+		v.runs = append(v.runs, rows)
+	}
+	type at struct {
+		ref  volRef
+		base uint64
+	}
+	level := []at{}
+	if r.tree.n > 0 {
+		level = append(level, at{r.tree, 0})
+	}
+	for len(level) > 0 {
+		refs := make([]volRef, len(level))
+		for i := range level {
+			refs[i] = level[i].ref
+		}
+		if err := m.get(r.geo, refs); err != nil {
+			return nil, err
+		}
+		var below []at
+		for _, x := range level {
+			n := m.nodes[x.ref]
+			for i := range n.kids {
+				cs := r.geo.span(n.level - 1)
+				if b := x.base + uint64(n.kids[i].slot)*cs; imgTouches(within, int64(b), int64(cs)) {
+					below = append(below, at{n.kids[i].ref, b})
+				}
+			}
+		}
+		level = below
+	}
+	return v, nil
+}
+
+// differ returns b's rows, holes among them, where b maps blocks otherwise than a does (a nil: all), in order, and the rows
+// that a has in and around these places.
+func (m *volMaps) differ(a, b *VolumeRoot) (out, was []volRow, err error) {
+	blocks := b.geo.blocks(b.Size)
+	cand := []VolumeRange{{0, int64(blocks)}}
+	av := &volView{geo: b.geo}
+	if a != nil {
+		if a.geo != b.geo {
+			return nil, nil, errVolumeConflict
+		}
+		if cand, err = m.candidates(a, b); err != nil {
+			return nil, nil, err
+		}
+		if av, err = m.view(a, cand); err != nil {
+			return nil, nil, err
+		}
+	}
+	bv, err := m.view(b, cand)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range cand {
+		lo, hi := uint64(c.Off), min(uint64(c.Off+c.Len), blocks)
+		if lo >= hi {
+			continue
+		}
+		ra, err := av.rows(lo, hi)
+		if err != nil {
+			return nil, nil, err
+		}
+		rb, err := bv.rows(lo, hi)
+		if err != nil {
+			return nil, nil, err
+		}
+		was = append(was, ra...)
+		hole := func(p, q uint64) {
+			if p < q {
+				out = volAppendRow(out, volRow{start: p, n: q - p})
+			}
+		}
+		take := func(p, q uint64) {
+			for _, r := range volClip(rb, p, q) {
+				hole(p, r.start)
+				out = volAppendRow(out, r)
+				p = r.end()
+			}
+			hole(p, q)
+		}
+		if a == nil {
+			take(lo, hi)
+			continue
+		}
+		volRowsDiffer(ra, rb, lo, hi, take)
+	}
+	return out, was, nil
+}
+
+// candidates returns the block ranges below nodes, and in runs, that a and b do not share. Each round reads one level.
+func (m *volMaps) candidates(a, b *VolumeRoot) (cand []VolumeRange, err error) {
+	geo := b.geo
+	add := func(b0, n uint64) { cand = append(cand, VolumeRange{int64(b0), int64(min(n, uint64(1)<<50))}) }
+	type pair struct {
+		x, y volRef
+		base uint64
+	}
+	level := []pair{{a.tree, b.tree, 0}}
+	for len(level) > 0 {
+		var refs []volRef
+		level = slices.DeleteFunc(level, func(p pair) bool { return p.x == p.y })
+		for i, p := range level {
+			if p.x.n > 0 && p.y.n > 0 && p.x.level == p.y.level {
+				refs = append(refs, p.x, p.y)
+				continue
+			}
+			add(p.base, max(geo.span(int(p.x.level)), geo.span(int(p.y.level))))
+			level[i].x.n = 0
+		}
+		if err := m.get(geo, refs); err != nil {
+			return nil, err
+		}
+		var below []pair
+		for _, p := range level {
+			if p.x.n == 0 || p.y.n == 0 {
+				continue
+			}
+			x, y := m.nodes[p.x], m.nodes[p.y]
+			if x.leaf || y.leaf {
+				add(p.base, geo.span(x.level))
+				continue
+			}
+			cs := geo.span(x.level - 1)
+			i, j := 0, 0
+			for i < len(x.kids) || j < len(y.kids) {
+				slot := geo.fan()
+				if i < len(x.kids) {
+					slot = x.kids[i].slot
+				}
+				if j < len(y.kids) {
+					slot = min(slot, y.kids[j].slot)
+				}
+				q := pair{base: p.base + uint64(slot)*cs}
+				if i < len(x.kids) && x.kids[i].slot == slot {
+					q.x = x.kids[i].ref
+					i++
+				}
+				if j < len(y.kids) && y.kids[j].slot == slot {
+					q.y = y.kids[j].ref
+					j++
+				}
+				below = append(below, q)
+			}
+		}
+		level = below
+	}
+	same := 0
+	for same < min(len(a.runs), len(b.runs)) && a.runs[same] == b.runs[same] {
+		same++
+	}
+	for _, runs := range [][]volRef{a.runs[same:], b.runs[same:]} {
+		if err := m.get(geo, runs); err != nil {
+			return nil, err
+		}
+		for _, ref := range runs {
+			for _, r := range m.runs[ref] {
+				add(r.start, r.n)
+			}
+		}
+	}
+	return imgUnion(cand, nil), nil
+}
+
+// ---- checkout ------------------------------------------------------------------
+
+var (
+	errDiskUnknown = errors.New("checkout: the file is not known to hold a generation")
+	errDiskChanged = errors.New("checkout: the file was written since the last checkout")
+	errDiskOther   = errors.New("checkout: the file holds another volume")
+	errDiskBusy    = errors.New("checkout: the file is in use")
+)
+
+// diskTestHook, set by tests, ends a checkout at a named point.
+var diskTestHook func(point string) error
+
+func diskPoint(point string) error {
+	if diskTestHook != nil {
+		return diskTestHook(point)
+	}
+	return nil
+}
+
+// DiskCheckout says which file is to hold which generation.
+type DiskCheckout struct {
+	Volume    string
+	Gen       uint64 // 0: the head
+	Out       string
+	Overwrite bool // the file may be anything: compare it, and replace what differs
+	Check     bool // compare the file with the digests although the receipt proves its base
+
+	Source volSource
+}
+
+// DiskCheckoutResult counts bytes of the disk, except where it says otherwise.
+type DiskCheckoutResult struct {
+	Volume     string `json:"volume"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Size       int64  `json:"size"`
+	Out        string `json:"out"`
+	// new: there was no file; current: nothing to do; changes: from a proven base; compared: by reading the file
+	How      string `json:"how"`
+	BaseVol  string `json:"base_volume,omitempty"`
+	BaseGen  uint64 `json:"base_generation,omitempty"`
+	Finished bool   `json:"finished_interrupted,omitempty"` // an earlier run's ranges were put in place first
+	Mapped   int64  `json:"mapped_bytes"`                   // in ranges that were looked at
+	Equal    int64  `json:"equal_bytes"`                    // of these, there already
+	Resumed  int64  `json:"resumed_bytes"`                  // collected by an earlier run
+	Local    int64  `json:"local_bytes"`                    // copied from elsewhere in the file
+	Written  int64  `json:"written_bytes"`                  // data put in place
+	Cleared  int64  `json:"cleared_bytes"`                  // made holes
+	Read     int64  `json:"disk_read_bytes"`                // of the file, to compare and to copy
+	Fetched  int64  `json:"fetched_bytes"`                  // chunks from the source
+	MapBytes int64  `json:"map_bytes"`                      // map nodes from the source
+	Wire     int64  `json:"wire_bytes,omitempty"`           // over the network, all together
+	Millis   struct {
+		Plan    int64 `json:"plan"`
+		Collect int64 `json:"collect"`
+		Apply   int64 `json:"apply"`
+	} `json:"ms"`
+}
+
+// diskStamp is how a file looked when it was known to hold a generation.
+type diskStamp struct {
+	Ino   uint64 `json:"inode"`
+	Size  int64  `json:"size"`
+	Mtime int64  `json:"mtime_ns"`
+	Ctime int64  `json:"ctime_ns"`
+}
+
+// diskEdit is a range of the disk that is to be replaced: by what was collected at byte At of that file, or by a hole (0).
+type diskEdit struct {
+	VolumeRange
+	At int64 `json:"at,omitempty"`
+}
+
+// diskReceipt is what the file .NAME.zeros3 says, one line of JSON and the SHA-256 of that line.
+type diskReceipt struct {
+	Format     int        `json:"zeros3_disk"`
+	Volume     string     `json:"volume"`
+	Generation uint64     `json:"generation"`
+	Commitment string     `json:"commitment"`
+	Size       int64      `json:"size"`
+	File       *diskStamp `json:"file,omitempty"`  // the file holds the generation as long as it looks like this
+	New        bool       `json:"new,omitempty"`   // the collected file is the disk, and takes its name
+	Edits      []diskEdit `json:"edits,omitempty"` // to be put in place; without File
+}
+
+func (d *diskReceipt) write(path string) error {
+	b, err := json.Marshal(d)
+	if err != nil {
+		return err
+	}
+	b = fmt.Appendf(b, "\n%x\n", sha256.Sum256(b))
+	return cmp.Or(writeFileDurable(filepath.Dir(path), path, b), syncDir(filepath.Dir(path)))
+}
+
+func readDiskReceipt(path string) (*diskReceipt, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	line, sum, _ := bytes.Cut(b, []byte("\n"))
+	d := &diskReceipt{}
+	if string(sum) != fmt.Sprintf("%x\n", sha256.Sum256(line)) || json.Unmarshal(line, d) != nil || d.Format != 1 || d.Size <= 0 {
+		return nil, fmt.Errorf("checkout: the receipt %s is damaged or from a newer version; remove it to have the file taken for an unknown one", path)
+	}
+	for _, e := range d.Edits {
+		if e.Off < 0 || e.Len <= 0 || e.Off > d.Size-e.Len || e.At < 0 {
+			return nil, fmt.Errorf("checkout: the receipt %s names a range outside of the disk", path)
+		}
+	}
+	return d, nil
+}
+
+func diskStampOf(fi fs.FileInfo) (*diskStamp, error) {
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return nil, errors.New("checkout: this system does not say when a file changed")
+	}
+	m, c := hostTimes(st)
+	return &diskStamp{uint64(st.Ino), fi.Size(), m.Nano(), c.Nano()}, nil
+}
+
+// diskSettled returns the file's stamp once a later write is sure to get another time: file systems count time in
+// steps of up to some 10 ms.
+func diskSettled(path string) (st *diskStamp, err error) {
+	for range 100 {
+		fi, err := os.Lstat(path)
+		if err != nil {
+			return nil, err
+		}
+		if st, err = diskStampOf(fi); err != nil {
+			return nil, err
+		}
+		if d := time.Since(time.Unix(0, st.Ctime)); d > 25*time.Millisecond || d < -time.Second {
+			break // a file system with another clock steps by its own time, which passes as well
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	return st, nil
+}
+
+// diskLock keeps the file for this process as qemu does for one that writes and shares neither writing nor resizing (see imgLock).
+func diskLock(h *os.File) error {
+	if err := syscall.Flock(int(h.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); errors.Is(err, syscall.EWOULDBLOCK) {
+		return fmt.Errorf("%w: %s", errDiskBusy, h.Name())
+	}
+	const getLk, setLk = 36, 37 // F_OFD_GETLK, F_OFD_SETLK
+	if runtime.GOOS != "linux" {
+		return nil
+	}
+	for _, at := range []int64{101, 103, 201, 203} {
+		l := syscall.Flock_t{Type: syscall.F_RDLCK, Start: at, Len: 1}
+		if err := syscall.FcntlFlock(h.Fd(), setLk, &l); errors.Is(err, syscall.EAGAIN) || errors.Is(err, syscall.EACCES) {
+			return fmt.Errorf("%w: %s", errDiskBusy, h.Name())
+		} else if err != nil {
+			return nil // a file system without these locks
+		}
+	}
+	for _, at := range []int64{101, 103, 201, 203} {
+		l := syscall.Flock_t{Type: syscall.F_WRLCK, Start: at, Len: 1}
+		if err := syscall.FcntlFlock(h.Fd(), getLk, &l); err == nil && l.Type != syscall.F_UNLCK {
+			return fmt.Errorf("%w: %s: stop the program that has it open", errDiskBusy, h.Name())
+		}
+	}
+	return nil
+}
+
+// diskJob is one checkout under way.
+type diskJob struct {
+	cfg     *DiskCheckout
+	ctx     context.Context
+	res     *DiskCheckoutResult
+	out     string
+	receipt string
+	disk    *os.File // nil: there is none yet
+	stage   *os.File // what is collected; a new disk is made in it
+	kept    bool     // stage has content of an earlier run
+	r       *VolumeRoot
+	maps    *volMaps
+	edits   []diskEdit
+
+	mu  sync.Mutex
+	log map[chunkSum]int64 // chunks in stage, unless that is a new disk
+	end int64
+}
+
+func (j *diskJob) stageName() string { return j.receipt + "-new" }
+
+// openStage opens the file that content is collected in and holds its lock.
+func (j *diskJob) openStage() error {
+	mode := fs.FileMode(0o600)
+	if _, err := os.Lstat(j.out); errors.Is(err, fs.ErrNotExist) {
+		mode = 0o644 // it becomes the disk
+	}
+	for range 10 {
+		f, err := os.OpenFile(j.stageName(), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, mode)
+		if err != nil {
+			return err
+		}
+		if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+			f.Close()
+			return fmt.Errorf("%w: another checkout works on %s", errDiskBusy, j.out)
+		}
+		a, err := f.Stat()
+		b, lerr := os.Lstat(j.stageName())
+		if err == nil && lerr == nil && os.SameFile(a, b) { // and not one that its last owner just removed or renamed
+			j.stage, j.kept = f, a.Size() > 0
+			return nil
+		}
+		f.Close()
+	}
+	return errDiskBusy
+}
+
+// checkoutDisk makes cfg.Out hold the generation.
+func checkoutDisk(ctx context.Context, cfg DiskCheckout) (res DiskCheckoutResult, err error) {
+	out, err := filepath.Abs(cfg.Out)
+	if err != nil {
+		return res, err
+	}
+	j := &diskJob{cfg: &cfg, ctx: ctx, res: &res, out: out, receipt: filepath.Join(filepath.Dir(out), "."+filepath.Base(out)+".zeros3")}
+	t0 := time.Now()
+	lap := func() int64 { d := time.Since(t0); t0 = time.Now(); return d.Milliseconds() }
+	res.Out = out
+	if err := j.openStage(); err != nil {
+		return res, err
+	}
+	fresh := !j.kept
+	defer func() {
+		if j.disk != nil && j.disk != j.stage {
+			j.disk.Close()
+		}
+		// What cost nothing helps nobody. Everything else is for the next run.
+		if err != nil && fresh && res.Fetched+res.Local < 64<<10 && j.stage != nil {
+			if rc, rerr := readDiskReceipt(j.receipt); rerr == nil && (rc == nil || rc.File != nil) {
+				os.Remove(j.stageName())
+			}
+		}
+		if j.stage != nil {
+			j.stage.Close()
+		}
+	}()
+	rc, err := readDiskReceipt(j.receipt)
+	if err != nil {
+		return res, err
+	}
+	ours := false // the content is unproven, but nothing of anybody else's
+	if rc != nil && rc.File == nil {
+		if rc, err = j.finish(rc); err != nil {
+			return res, fmt.Errorf("checkout: finishing an interrupted one: %w", err)
+		}
+		res.Finished, ours = true, true
+		if err := j.openStage(); err != nil {
+			return res, err
+		}
+	}
+	var fi fs.FileInfo
+	if fi, err = os.Lstat(out); errors.Is(err, fs.ErrNotExist) {
+		fi, rc, ours, err = nil, nil, true, nil
+	} else if err != nil {
+		return res, err
+	}
+	if fi != nil && j.disk == nil {
+		if !fi.Mode().IsRegular() {
+			return res, fmt.Errorf("checkout: %s is not a regular file", out)
+		}
+		if j.disk, err = os.OpenFile(out, os.O_RDWR|syscall.O_NOFOLLOW, 0); err != nil {
+			return res, err
+		}
+		if err = diskLock(j.disk); err != nil {
+			return res, err
+		}
+		if fi, err = j.disk.Stat(); err != nil {
+			return res, err
+		}
+	}
+
+	src := cfg.Source
+	if j.r, err = src.root(cfg.Volume, cfg.Gen); err != nil {
+		return res, err
+	}
+	r := j.r
+	j.maps = &volMaps{src: src, ctx: ctx, nodes: map[volRef]*volNode{}, runs: map[volRef][]volRow{}}
+	res.Volume, res.Generation, res.Commitment, res.Size = r.Volume, r.Gen, hex.EncodeToString(r.commit[:]), r.Size
+	var base *VolumeRoot
+	switch {
+	case fi == nil:
+		res.How = "new"
+	case ours:
+		res.How = "compared"
+	default:
+		res.How = "compared"
+		st, err := diskStampOf(fi)
+		if err != nil {
+			return res, err
+		}
+		same, touched := false, false
+		if rc != nil {
+			same = *rc.File == *st
+			x := *rc.File
+			x.Ctime = st.Ctime
+			touched = !same && x == *st // another owner, mode or link: no ordinary write, and no proof
+		}
+		switch {
+		case rc == nil && !cfg.Overwrite:
+			return res, fmt.Errorf("%w: %s (to have it compared and what differs replaced: -overwrite)", errDiskUnknown, out)
+		case rc == nil:
+		case !same && !touched && !cfg.Overwrite:
+			return res, fmt.Errorf("%w: %s held generation %d of volume %s; those writes would be lost (to give them up: -overwrite)", errDiskChanged, out, rc.Generation, rc.Volume)
+		case !same && !touched:
+		case same && rc.Commitment == res.Commitment && !cfg.Check:
+			res.How, res.BaseVol, res.BaseGen = "current", rc.Volume, rc.Generation
+			j.dropStage()
+			return res, nil
+		default:
+			b, err := src.root(rc.Volume, rc.Generation)
+			if err != nil && !errors.Is(err, errNoSuchVolume) {
+				return res, err
+			}
+			if err == nil && hex.EncodeToString(b.commit[:]) != rc.Commitment {
+				b = nil // the source has another history under these names
+			}
+			if rc.Volume != r.Volume && !cfg.Overwrite && !(r.OriginVol == rc.Volume || b != nil && b.OriginVol != "" && (b.OriginVol == r.Volume || b.OriginVol == r.OriginVol)) {
+				return res, fmt.Errorf("%w: %s holds generation %d of volume %s, which is no fork of this one's (to replace it: -overwrite)", errDiskOther, out, rc.Generation, rc.Volume)
+			}
+			if b != nil && b.geo == r.geo && same && !cfg.Check {
+				base, res.How, res.BaseVol, res.BaseGen = b, "changes", b.Volume, b.Gen
+			}
+		}
+	}
+
+	rows, was, err := j.maps.differ(base, r)
+	if err != nil {
+		return res, err
+	}
+	if err := j.openLog(fi == nil); err != nil {
+		return res, err
+	}
+	want, have, err := j.plan(rows, was, base, fi)
+	if err != nil {
+		return res, err
+	}
+	res.Millis.Plan = lap()
+	if err = j.collect(want, have); err != nil {
+		return res, err
+	}
+	res.Millis.Collect = lap()
+	err = j.settle(fi == nil, fi)
+	res.Millis.Apply = lap()
+	res.MapBytes = j.maps.bytes
+	res.Wire, _ = src.counts()
+	return res, err
+}
+
+const (
+	diskLogMagic = "ZS3DISKC" // then per chunk: digest, u32 length, bytes
+	diskLogHead  = 36
+)
+
+// openLog makes the stage a new disk, or finds the chunks that an earlier run collected in it.
+func (j *diskJob) openLog(fresh bool) error {
+	var h [diskLogHead]byte
+	n, err := j.stage.ReadAt(h[:len(diskLogMagic)], 0)
+	if err != nil && err != io.EOF {
+		return err
+	}
+	logged := string(h[:n]) == diskLogMagic
+	if logged == fresh { // made for the other purpose, or empty
+		if err := j.stage.Truncate(0); err != nil {
+			return err
+		}
+		j.kept = false
+	}
+	if fresh {
+		j.disk = j.stage
+		return j.stage.Truncate(j.r.Size)
+	}
+	j.log, j.end = map[chunkSum]int64{}, int64(len(diskLogMagic))
+	if !logged {
+		_, err := j.stage.WriteAt([]byte(diskLogMagic), 0)
+		return err
+	}
+	for in := bufio.NewReaderSize(io.NewSectionReader(j.stage, j.end, math.MaxInt64-j.end), 1<<20); ; {
+		if _, err := io.ReadFull(in, h[:]); err != nil {
+			break
+		}
+		c := chunkSum{[32]byte(h[:]), int64(binary.LittleEndian.Uint32(h[32:]))}
+		if c.n == 0 || c.n > cdcMaxChunkSize {
+			break
+		}
+		b := make([]byte, c.n)
+		if _, err := io.ReadFull(in, b); err != nil || sha256.Sum256(b) != c.sum {
+			break // where the run was cut
+		}
+		j.log[c] = j.end + diskLogHead
+		j.end += diskLogHead + c.n
+	}
+	return nil
+}
+
+// keep adds a chunk to the log and returns where it lies. One writes at a time, so what lies before a chunk is complete.
+func (j *diskJob) keep(c chunkSum, data []byte) (int64, error) {
+	b := binary.LittleEndian.AppendUint32(append(make([]byte, 0, diskLogHead+len(data)), c.sum[:]...), uint32(c.n))
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	at := j.end + diskLogHead
+	if _, err := j.stage.WriteAt(append(b, data...), j.end); err != nil {
+		return 0, err
+	}
+	j.end = at + c.n
+	return at, nil
+}
+
+func (j *diskJob) dropStage() {
+	os.Remove(j.stageName())
+	j.stage.Close()
+	j.stage = nil
+}
+
+// diskUse is a place of the disk that shows a part of a chunk: n bytes at off, the first of them at byte from of the chunk. What
+// lies past the chunk's end is zero.
+type diskUse struct{ off, from, n int64 }
+
+type diskWant struct {
+	chunkSum
+	uses []diskUse
+	at   int64 // in the log (0: not yet)
+}
+
+func (j *diskJob) use(x *volRow) diskUse {
+	off := int64(x.start) << j.r.geo.blockLog
+	return diskUse{off, int64(x.off), min(int64(x.n)<<j.r.geo.blockLog, j.r.Size-off)}
+}
+
+// is reports whether f has at u.off what the row maps there. Only the bytes of a whole chunk can say so.
+func diskHas(f *os.File, x *volRow, u diskUse, buf []byte) (bool, error) {
+	if !x.whole() {
+		return false, nil
+	}
+	b := buf[:u.n]
+	if n, err := f.ReadAt(b, u.off); err != nil && err != io.EOF {
+		return false, err
+	} else if n < len(b) {
+		return false, nil
+	}
+	k := min(int64(x.clen), u.n)
+	return k == int64(x.clen) && sha256.Sum256(b[:k]) == x.sum && len(bytes.TrimLeft(b[k:], "\x00")) == 0, nil
+}
+
+// plan finds out which of the rows the disk has already, which an earlier run collected, and which chunks are needed for the rest.
+// have says where the disk holds chunks. What becomes a hole goes to the edits.
+func (j *diskJob) plan(rows, was []volRow, base *VolumeRoot, fi fs.FileInfo) (want []*diskWant, have map[[32]byte]int64, err error) {
+	res, bl := j.res, j.r.geo.blockLog
+	have = map[[32]byte]int64{}
+	there := make([]bool, len(rows))
+	errs := make([]error, len(rows))
+	bufs := sync.Pool{New: func() any { b := make([]byte, cdcMaxChunkSize+1<<18); return &b }}
+	parallelFor(len(rows), maintWorkers(), 8, func(i int) {
+		x := &rows[i]
+		if x.kind != volData || fi == nil && !j.kept || j.ctx.Err() != nil {
+			return
+		}
+		b := bufs.Get().(*[]byte)
+		defer bufs.Put(b)
+		u := j.use(x)
+		there[i], errs[i] = diskHas(j.disk, x, u, *b)
+		if x.whole() {
+			atomic.AddInt64(&res.Read, u.n)
+		}
+	})
+	if err := cmp.Or(errors.Join(errs...), j.ctx.Err()); err != nil {
+		return nil, nil, err
+	}
+	at := map[chunkSum]*diskWant{}
+	lost := int64(0)
+	for i := range rows {
+		x := &rows[i]
+		u := j.use(x)
+		res.Mapped += u.n
+		switch {
+		case x.kind != volData:
+			if err := j.clear(u.off, u.n, fi); err != nil {
+				return nil, nil, err
+			}
+			continue
+		case there[i] && fi == nil:
+			res.Resumed += u.n
+			continue
+		case there[i]:
+			res.Equal += u.n
+			have[x.sum] = u.off
+			continue
+		}
+		c := at[chunkSum{x.sum, int64(x.clen)}]
+		if c == nil {
+			c = &diskWant{chunkSum: chunkSum{x.sum, int64(x.clen)}}
+			at[c.chunkSum], want = c, append(want, c)
+			if c.at = j.log[c.chunkSum]; c.at > 0 {
+				res.Resumed += c.n
+			} else {
+				lost += c.n
+			}
+		}
+		c.uses = append(c.uses, u)
+	}
+	if base == nil || lost == 0 {
+		return want, have, nil
+	}
+	// The base's map says where the disk has which chunk: what lies in changed places is known already, the rest of the map is worth
+	// its bytes when much is missing.
+	if lost*64 >= int64(base.Data)<<bl {
+		v, err := j.maps.view(base, []VolumeRange{{0, int64(base.geo.blocks(base.Size))}})
+		if err != nil {
+			return nil, nil, err
+		}
+		if was, err = v.rows(0, base.geo.blocks(base.Size)); err != nil {
+			return nil, nil, err
+		}
+	}
+	for i := range was {
+		if x := &was[i]; x.kind == volData && x.whole() && at[chunkSum{x.sum, int64(x.clen)}] != nil {
+			have[x.sum] = int64(x.start) << bl
+		}
+	}
+	return want, have, nil
+}
+
+// clear makes [off, off+n) a hole of the disk, now if the disk is new, and later where a disk that is there has anything.
+func (j *diskJob) clear(off, n int64, fi fs.FileInfo) error {
+	if fi == nil && !j.kept {
+		return nil
+	}
+	end := off + n
+	if fi != nil {
+		end = min(end, fi.Size())
+	}
+	for off < end {
+		lo, hi, err := diskData(j.disk, off, end)
+		if err != nil || lo >= end {
+			return err
+		}
+		if fi == nil {
+			err = diskHole(j.disk, lo, hi-lo)
+		} else {
+			j.edits = append(j.edits, diskEdit{VolumeRange: VolumeRange{lo, hi - lo}})
+		}
+		if err != nil {
+			return err
+		}
+		j.res.Cleared += hi - lo
+		off = hi
+	}
+	return nil
+}
+
+// diskData returns the first range in [off, end) that f has data for; lo is end if there is none.
+func diskData(f *os.File, off, end int64) (lo, hi int64, err error) {
+	lo, err = syscall.Seek(int(f.Fd()), off, seekData)
+	if errors.Is(err, syscall.ENXIO) {
+		return end, end, nil
+	}
+	if err != nil { // a file system that does not know
+		return off, end, nil
+	}
+	if lo >= end {
+		return end, end, nil
+	}
+	if hi, err = syscall.Seek(int(f.Fd()), lo, seekHole); err != nil || hi <= lo {
+		hi = end
+	}
+	return lo, min(hi, end), nil
+}
+
+// diskHole makes a range read as zeros, and frees it where the file system can.
+func diskHole(f *os.File, off, n int64) error {
+	if hostPunch(f, off, n) == nil {
+		return nil
+	}
+	b := make([]byte, min(n, 1<<20))
+	for n > 0 {
+		k := min(n, int64(len(b)))
+		if _, err := f.WriteAt(b[:k], off); err != nil {
+			return err
+		}
+		off, n = off+k, n-k
+	}
+	return nil
+}
+
+// collect brings the chunks into the stage: from the disk where it holds them, the others from the source.
+func (j *diskJob) collect(want []*diskWant, have map[[32]byte]int64) error {
+	put := func(c *diskWant, data []byte) (err error) {
+		uses := c.uses
+		if j.res.How == "compared" { // a part of a chunk can be compared only now
+			uses = nil
+			for _, u := range c.uses {
+				had := make([]byte, u.n)
+				n, _ := j.disk.ReadAt(had, u.off)
+				atomic.AddInt64(&j.res.Read, int64(n))
+				k := min(u.n, c.n-u.from)
+				if n == len(had) && bytes.Equal(had[:k], data[u.from:][:k]) && len(bytes.TrimLeft(had[k:], "\x00")) == 0 {
+					atomic.AddInt64(&j.res.Equal, u.n)
+				} else {
+					uses = append(uses, u)
+				}
+			}
+			c.uses = uses
+		}
+		if j.log != nil {
+			if c.at == 0 && len(uses) > 0 {
+				c.at, err = j.keep(c.chunkSum, data)
+			}
+			return err
+		}
+		for _, u := range uses {
+			b := data[u.from:min(u.from+u.n, c.n)]
+			if int64(len(b)) < u.n { // the rest of the last block
+				b = append(make([]byte, 0, u.n), b...)[:u.n]
+			}
+			if _, err := j.disk.WriteAt(b, u.off); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	found, errs := make([]bool, len(want)), make([]error, len(want))
+	if j.log != nil { // a new disk has nothing that is not in its place
+		parallelFor(len(want), maintWorkers(), 8, func(i int) {
+			c := want[i]
+			f, off, ok := j.disk, int64(0), false
+			if c.at > 0 {
+				if found[i] = true; j.res.How != "compared" {
+					return
+				}
+				f, off = j.stage, c.at
+			} else if off, ok = have[c.sum]; !ok {
+				return
+			}
+			if j.ctx.Err() != nil {
+				return
+			}
+			b := make([]byte, c.n)
+			n, err := f.ReadAt(b, off)
+			if err != nil && err != io.EOF {
+				errs[i] = err
+				return
+			}
+			if clear(b[n:]); f == j.disk { // the last block may reach past the disk's end
+				if atomic.AddInt64(&j.res.Read, int64(n)); sha256.Sum256(b) != c.sum {
+					return
+				}
+				atomic.AddInt64(&j.res.Local, c.n)
+			}
+			found[i], errs[i] = true, put(c, b)
+		})
+	}
+	var ask []*diskWant
+	var sums []chunkSum
+	for i, c := range want {
+		if !found[i] {
+			ask, sums = append(ask, c), append(sums, c.chunkSum)
+		}
+	}
+	if err := cmp.Or(errors.Join(errs...), j.ctx.Err(), diskPoint("copied")); err != nil {
+		return err
+	}
+	if err := j.cfg.Source.fetch(j.ctx, sums, func(i int, data []byte) error {
+		if err := cmp.Or(j.ctx.Err(), diskPoint("fetched")); err != nil {
+			return err
+		}
+		atomic.AddInt64(&j.res.Fetched, sums[i].n)
+		return put(ask[i], data)
+	}); err != nil {
+		return err
+	}
+	for _, c := range want {
+		for _, u := range c.uses {
+			j.res.Written += u.n
+			if j.log == nil {
+				continue
+			}
+			k := min(u.n, c.n-u.from)
+			if j.edits = append(j.edits, diskEdit{VolumeRange{u.off, k}, c.at + u.from}); k < u.n {
+				j.edits = append(j.edits, diskEdit{VolumeRange: VolumeRange{u.off + k, u.n - k}})
+			}
+		}
+	}
+	slices.SortFunc(j.edits, func(a, b diskEdit) int { return cmp.Compare(a.Off, b.Off) })
+	return nil
+}
+
+// settle puts what was collected in place, between two receipts.
+func (j *diskJob) settle(fresh bool, fi fs.FileInfo) error {
+	rc := &diskReceipt{Format: 1, Volume: j.r.Volume, Generation: j.r.Gen, Commitment: j.res.Commitment, Size: j.r.Size, New: fresh, Edits: j.edits}
+	if !fresh && len(j.edits) == 0 && fi.Size() == j.r.Size { // the same bytes
+		return j.record(rc)
+	}
+	if err := cmp.Or(j.stage.Sync(), syncDir(filepath.Dir(j.out)), diskPoint("collected")); err != nil {
+		return err
+	}
+	if err := cmp.Or(rc.write(j.receipt), diskPoint("announced")); err != nil {
+		return err
+	}
+	if err := j.place(rc); err != nil {
+		return err
+	}
+	return j.record(rc)
+}
+
+// place carries out a receipt's edits. It can be repeated.
+func (j *diskJob) place(rc *diskReceipt) error {
+	if rc.New {
+		err := os.Link(j.stageName(), j.out) // unlike a rename it replaces nothing
+		if errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		if err == nil {
+			err = os.Remove(j.stageName())
+		} else {
+			err = os.Rename(j.stageName(), j.out)
+		}
+		return cmp.Or(err, syncDir(filepath.Dir(j.out)), diskPoint("placed"))
+	}
+	if err := j.disk.Truncate(rc.Size); err != nil {
+		return err
+	}
+	var parts [][]diskEdit // written at once: data that is one run on the disk
+	run := int64(0)
+	for _, e := range rc.Edits {
+		for e.Len > 0 {
+			x := e
+			if x.At > 0 {
+				x.Len = min(x.Len, imgIO)
+				e.At += x.Len
+			}
+			e.Off, e.Len = e.Off+x.Len, e.Len-x.Len
+			if k := len(parts) - 1; k >= 0 && x.At > 0 && run > 0 && run+x.Len <= imgIO && parts[k][0].Off+run == x.Off {
+				parts[k], run = append(parts[k], x), run+x.Len
+				continue
+			}
+			if parts, run = append(parts, []diskEdit{x}), x.Len; x.At == 0 {
+				run = 0
+			}
+		}
+	}
+	bufs := sync.Pool{New: func() any { b := make([]byte, imgIO); return &b }}
+	if err := imgJobs(len(parts), func(i int) error {
+		first := parts[i][0]
+		if err := diskPoint("placing"); err != nil {
+			return err
+		}
+		if first.At == 0 {
+			return diskHole(j.disk, first.Off, first.Len)
+		}
+		p := bufs.Get().(*[]byte)
+		defer bufs.Put(p)
+		b := (*p)[:0]
+		for _, e := range parts[i] {
+			k := len(b)
+			b = b[:k+int(e.Len)]
+			if _, err := j.stage.ReadAt(b[k:], e.At); err != nil {
+				return fmt.Errorf("%s: %w", j.stageName(), err)
+			}
+		}
+		_, err := j.disk.WriteAt(b, first.Off)
+		return err
+	}); err != nil {
+		return err
+	}
+	return cmp.Or(j.disk.Sync(), diskPoint("placed"))
+}
+
+// record says that the file holds the generation, and drops what was collected.
+func (j *diskJob) record(rc *diskReceipt) (err error) {
+	rc.New, rc.Edits = false, nil
+	if rc.File, err = diskSettled(j.out); err != nil {
+		return err
+	}
+	if err := cmp.Or(rc.write(j.receipt), diskPoint("recorded")); err != nil {
+		return err
+	}
+	a, err := j.stage.Stat()
+	if err != nil {
+		return err
+	}
+	if b, err := os.Lstat(j.stageName()); err != nil || !os.SameFile(a, b) {
+		return nil // it is the disk now
+	}
+	return os.Remove(j.stageName())
+}
+
+// finish carries out what a receipt announced and an interrupted run did not record. The source is not needed.
+func (j *diskJob) finish(rc *diskReceipt) (*diskReceipt, error) {
+	_, err := os.Lstat(j.out)
+	there := err == nil
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	fi, err := j.stage.Stat()
+	if err != nil {
+		return nil, err
+	}
+	switch {
+	case rc.New && there: // it has its name already, unless the one who gave it is still at work
+		if j.disk, err = os.OpenFile(j.out, os.O_RDWR|syscall.O_NOFOLLOW, 0); err == nil {
+			err = diskLock(j.disk)
+		}
+		if err != nil {
+			return nil, err
+		}
+	case rc.New && fi.Size() == rc.Size:
+		if err := j.place(rc); err != nil {
+			return nil, err
+		}
+	case rc.New || !there: // somebody took one of the files away: there is nothing to finish
+		j.stage.Close()
+		j.stage = nil
+		return nil, os.Remove(j.receipt)
+	default:
+		if slices.ContainsFunc(rc.Edits, func(e diskEdit) bool { return e.At > 0 && e.At+e.Len > fi.Size() }) {
+			return nil, fmt.Errorf("%s, with the content for %s, is gone: remove %s and check the disk out again with -overwrite", j.stageName(), j.out, j.receipt)
+		}
+		if j.disk, err = os.OpenFile(j.out, os.O_RDWR|syscall.O_NOFOLLOW, 0); err != nil {
+			return nil, err
+		}
+		if err := diskLock(j.disk); err != nil {
+			return nil, err
+		}
+		if err := j.place(rc); err != nil {
+			return nil, err
+		}
+	}
+	if err := j.record(rc); err != nil {
+		return nil, err
+	}
+	j.stage.Close()
+	j.stage, j.kept = nil, false
+	return rc, nil
+}
+
+// ---- differences as RBD streams -------------------------------------------------
+
+const (
+	rbdDiff1   = "rbd diff v1\n"
+	rbdDiff2   = "rbd diff v2\n"
+	rbdNameMax = 1024
+	rbdKind    = "rbd-diff"
+	rbdPiece   = int64(4 << 20)
+)
+
+var errVolumeDiff = errors.New("volume: malformed or truncated diff stream")
+
+// volDiffName is the snapshot name that stands for a generation in a stream. RBD's names have no "@" and no "/".
+func volDiffName(vol string, gen uint64) string { return fmt.Sprintf("%s.%d", vol, gen) }
+
+// VolumeDiffResult reports one stream.
+type VolumeDiffResult struct {
+	Volume     string `json:"volume"`
+	Generation uint64 `json:"generation"`
+	From       string `json:"from,omitempty"`
+	To         string `json:"to,omitempty"`
+	Size       int64  `json:"size"`
+	Data       int64  `json:"data_bytes"`
+	Zero       int64  `json:"zero_bytes"`
+	Records    int64  `json:"records"`
+}
+
+// volDiffExport writes what differs in the ranges, all of the disk without from.
+func volDiffExport(w io.Writer, d VolumeDevice, from string, ranges []VolumeRange) (res VolumeDiffResult, err error) {
+	in, le := d.Info(), binary.LittleEndian
+	res = VolumeDiffResult{Volume: in.Volume, Generation: in.Generation, From: from, To: volDiffName(in.Volume, in.Generation), Size: in.Size}
+	bw := bufio.NewWriterSize(w, 1<<20)
+	head := []byte(rbdDiff1)
+	if from != "" {
+		head = append(le.AppendUint32(append(head, 'f'), uint32(len(from))), from...)
+	}
+	head = append(le.AppendUint32(append(head, 't'), uint32(len(res.To))), res.To...)
+	bw.Write(le.AppendUint64(append(head, 's'), uint64(in.Size)))
+	record := func(tag byte, off, n int64) {
+		var h [17]byte
+		h[0] = tag
+		le.PutUint64(h[1:], uint64(off))
+		le.PutUint64(h[9:], uint64(n))
+		bw.Write(h[:])
+		res.Records++
+	}
+	zeros := func(off, end int64) {
+		if off < end && from != "" { // an image that starts empty has them
+			record('z', off, end-off)
+			res.Zero += end - off
+		}
+	}
+	buf := make([]byte, rbdPiece)
+	for _, r := range ranges {
+		at, end := r.Off, min(r.Off+r.Len, in.Size)
+		if at >= end {
+			continue
+		}
+		if err := imgExtents(d, at, end, func(e VolumeExtent) error {
+			if e.Zero {
+				return nil
+			}
+			zeros(at, e.Off)
+			for at = e.Off; at < e.Off+e.Len; {
+				b := buf[:min(rbdPiece, e.Off+e.Len-at)]
+				if _, err := d.ReadAt(b, at); err != nil {
+					return err
+				}
+				record('w', at, int64(len(b)))
+				if _, err := bw.Write(b); err != nil {
+					return err
+				}
+				at, res.Data = at+int64(len(b)), res.Data+int64(len(b))
+			}
+			return nil
+		}); err != nil {
+			return res, err
+		}
+		zeros(at, end)
+	}
+	bw.WriteByte('e')
+	return res, bw.Flush()
+}
+
+// rbdNote is the note of a generation that a stream made.
+type rbdNote struct {
+	Kind string `json:"kind"`
+	Snap string `json:"snapshot,omitempty"`
+	From string `json:"from,omitempty"`
+}
+
+// volDiffNames returns the snapshot names that stand for the content of r.
+func volDiffNames(r *VolumeRoot) []string {
+	out := []string{volDiffName(r.Volume, r.Gen)}
+	if r.Gen == 1 && r.OriginVol != "" { // a fork, not written yet
+		out = append(out, volDiffName(r.OriginVol, r.OriginGen))
+	}
+	var n rbdNote
+	if json.Unmarshal(r.Note, &n) == nil && n.Kind == rbdKind && n.Snap != "" {
+		out = append(out, n.Snap)
+	}
+	return out
+}
+
+// VolumeDiffImport applies a stream to the head of vol, or to a new volume when vol is empty, and publishes one generation when all of
+// it was read. A stream against a base is taken only where the head has the name of that base; one without a base replaces the content.
+func (s *Store) VolumeDiffImport(src io.Reader, vol string, expect uint64, g VolumeGeometry) (root *VolumeRoot, res VolumeDiffResult, err error) {
+	in, le := bufio.NewReaderSize(src, 1<<20), binary.LittleEndian
+	bad := func(why string) error { return fmt.Errorf("%w: %s", errVolumeDiff, why) }
+	var h [16]byte
+	get := func(n int) ([]byte, error) {
+		if _, err := io.ReadFull(in, h[:n]); err != nil {
+			return nil, bad("it ends early")
+		}
+		return h[:n], nil
+	}
+	magic := make([]byte, len(rbdDiff1))
+	if _, err := io.ReadFull(in, magic); err != nil || string(magic) != rbdDiff1 && string(magic) != rbdDiff2 {
+		return nil, res, bad("no RBD diff")
+	}
+	v2 := string(magic) == rbdDiff2
+	var w *VolumeWriter
+	defer func() {
+		if w != nil {
+			err = cmp.Or(err, w.Close())
+		}
+	}()
+	var note []byte
+	size := int64(0)
+	begin := func() error { // the first record that is not about the stream
+		if size == 0 {
+			return bad("it does not say the size of the disk")
+		}
+		if note, err = json.Marshal(rbdNote{rbdKind, res.To, res.From}); err == nil {
+			note, err = volNote(note)
+		}
+		if err != nil || !utf8.ValidString(res.To) || !utf8.ValidString(res.From) {
+			return bad("a snapshot name that cannot be kept")
+		}
+		if vol == "" {
+			if res.From != "" {
+				return fmt.Errorf("%w: the stream goes from %q; name the volume that holds it", errVolumeConflict, res.From)
+			}
+			w, err = s.volumeCreateWriter(size, g)
+			return err
+		}
+		if w, err = s.VolumeOpenWriter(vol, expect); err != nil {
+			return err
+		}
+		if names := volDiffNames(w.Head()); res.From != "" && !slices.Contains(names, res.From) {
+			return fmt.Errorf("%w: the stream goes from %q, the head of volume %s is %s", errVolumeConflict, res.From, vol, strings.Join(names, " or "))
+		}
+		if err := w.Resize(size); err != nil {
+			return err
+		}
+		if res.From == "" {
+			return w.Discard(0, size)
+		}
+		return nil
+	}
+	buf := make([]byte, 1<<20)
+	for {
+		tag, err := in.ReadByte()
+		if err != nil {
+			return nil, res, bad("it ends early")
+		}
+		left := int64(-1) // bytes of the record, where the stream says so
+		if v2 && tag != 'e' {
+			b, err := get(8)
+			if err != nil {
+				return nil, res, err
+			}
+			if left = int64(le.Uint64(b)); left < 0 {
+				return nil, res, bad("record length")
+			}
+		}
+		if w == nil && (tag == 'w' || tag == 'z' || tag == 'e') {
+			if err := begin(); err != nil {
+				return nil, res, err
+			}
+		}
+		switch tag {
+		case 'f', 't':
+			b, err := get(4)
+			if err != nil {
+				return nil, res, err
+			}
+			n := le.Uint32(b)
+			if w != nil || n > rbdNameMax || v2 && left != int64(n)+4 {
+				return nil, res, bad("a snapshot name")
+			}
+			name := make([]byte, n)
+			if _, err := io.ReadFull(in, name); err != nil {
+				return nil, res, bad("it ends early")
+			}
+			if tag == 'f' {
+				res.From = string(name)
+			} else {
+				res.To = string(name)
+			}
+		case 's':
+			b, err := get(8)
+			if err != nil {
+				return nil, res, err
+			}
+			if size = int64(le.Uint64(b)); w != nil || size <= 0 || size > volMaxSize || v2 && left != 8 {
+				return nil, res, bad("the size of the disk")
+			}
+			res.Size = size
+		case 'w', 'z':
+			b, err := get(16)
+			if err != nil {
+				return nil, res, err
+			}
+			off, n := int64(le.Uint64(b)), int64(le.Uint64(b[8:]))
+			res.Records++
+			if off < 0 || n < 0 || off > size || n > size-off || v2 && (tag == 'z' && left != 16 || tag == 'w' && left != n+16) {
+				return nil, res, bad("a range outside of the disk")
+			}
+			if tag == 'z' {
+				res.Zero += n
+				if err := w.Discard(off, n); err != nil {
+					return nil, res, err
+				}
+				break
+			}
+			for res.Data += n; n > 0; {
+				p := buf[:min(n, int64(len(buf))-off%int64(len(buf)))]
+				if _, err := io.ReadFull(in, p); err != nil {
+					return nil, res, bad("it ends early")
+				}
+				if _, err := w.WriteAt(p, off); err != nil {
+					return nil, res, err
+				}
+				off, n = off+int64(len(p)), n-int64(len(p))
+			}
+		case 'e':
+			if _, err := in.ReadByte(); err != io.EOF {
+				return nil, res, bad("bytes after its end")
+			}
+			if root, err = w.CommitNote(note); err != nil {
+				return nil, res, err
+			}
+			res.Volume, res.Generation = root.Volume, root.Gen
+			return root, res, nil
+		default:
+			if !v2 {
+				return nil, res, bad(fmt.Sprintf("a record of type %q", tag))
+			}
+			if _, err := io.CopyN(io.Discard, in, left); err != nil { // version 2 lets readers pass over what they do not know
+				return nil, res, bad("it ends early")
+			}
+		}
+	}
+}
+
+// ---- NBD: changed blocks as a metadata context -------------------------------------
+
+const (
+	nbdDirty     = "qemu:dirty-bitmap:"
+	nbdMaxSince  = 4  // contexts of one connection
+	nbdListSince = 64 // generations offered to a client that asks what there is
+)
+
+// nbdHistory is a backend that can compare generations.
+type nbdHistory interface {
+	generations(vol string) ([]uint64, error)
+	changedSince(fromVol string, from uint64, vol string, gen uint64) ([]VolumeRange, error)
+}
+
+func (b nbdStore) generations(vol string) ([]uint64, error) { return b.s.VolumeGenerations(vol) }
+func (b nbdStore) changedSince(fromVol string, from uint64, vol string, gen uint64) ([]VolumeRange, error) {
+	out, _, err := b.s.VolumeChangesFrom(fromVol, from, vol, gen, 0, 0, false)
+	return out, err
+}
+func (b nbdRemote) generations(vol string) ([]uint64, error) { return imgRemote{b.c}.generations(vol) }
+func (b nbdRemote) changedSince(fromVol string, from uint64, vol string, gen uint64) ([]VolumeRange, error) {
+	return b.c.changesFrom(fromVol, from, vol, gen, false)
+}
+
+// nbdSince is one such context of a connection. Its ranges are found when the client first asks for them.
+type nbdSince struct {
+	vol    string
+	gen    uint64
+	once   sync.Once
+	ranges []VolumeRange
+	err    error
+}
+
+// since reads the name of a context for export t; nil: there is none of that name.
+func (n *nbdServer) since(t nbdTarget, name string) *nbdSince {
+	at, ok := strings.CutPrefix(name, nbdDirty)
+	if _, can := n.back.(nbdHistory); !ok || !can || t.write {
+		return nil
+	}
+	vol, num, other := strings.Cut(at, "@")
+	if !other {
+		vol, num = t.vol, at
+	}
+	gen, err := strconv.ParseUint(num, 10, 64)
+	if err != nil || gen == 0 || len(n.only) > 0 && !slices.Contains(n.only, vol) {
+		return nil
+	}
+	a, err := n.back.info(vol, gen, false)
+	if err != nil {
+		return nil
+	}
+	if b, err := n.back.info(t.vol, t.gen, false); err != nil || a.Block != b.Block {
+		return nil
+	}
+	return &nbdSince{vol: vol, gen: gen}
+}
+
+// sinceList names the contexts of export t for the newest generations before it.
+func (n *nbdServer) sinceList(t nbdTarget, gen uint64) (out []string) {
+	h, ok := n.back.(nbdHistory)
+	if !ok || t.write {
+		return nil
+	}
+	gens, err := h.generations(t.vol)
+	if err != nil {
+		return nil // only a list of what might be asked
+	}
+	for _, g := range slices.Backward(gens) {
+		if g < gen && len(out) < nbdListSince {
+			out = append(out, fmt.Sprint(nbdDirty, g))
+		}
+	}
+	return out
+}
+
+// descriptors states [off, off+n) of the export: 1 where it changed.
+func (x *nbdSince) descriptors(c *nbdConn, off, n int64, one bool) (p []byte, err error) {
+	x.once.Do(func() { x.ranges, x.err = c.srv.back.(nbdHistory).changedSince(x.vol, x.gen, c.x.vol, c.x.gen) })
+	if x.err != nil {
+		return nil, x.err
+	}
+	add := func(n int64, state uint32) bool {
+		if n > 0 {
+			p = binary.BigEndian.AppendUint32(binary.BigEndian.AppendUint32(p, uint32(n)), state)
+		}
+		return one && len(p) > 0 || len(p) >= 8*2*volMaxExtents
+	}
+	end := off + n
+	i, _ := slices.BinarySearchFunc(x.ranges, off, func(r VolumeRange, off int64) int {
+		if r.Off+r.Len <= off {
+			return -1
+		}
+		return 1
+	})
+	for _, r := range x.ranges[i:] {
+		lo, hi := max(r.Off, off), min(r.Off+r.Len, end)
+		if lo >= hi {
+			break
+		}
+		if add(lo-off, 0) || add(hi-lo, 1) {
+			return p, nil
+		}
+		off = hi
+	}
+	add(end-off, 0)
+	return p, nil
+}
+
+// ---- commands -----------------------------------------------------------------------
+
+func (c volClient) changesFrom(fromVol string, from uint64, vol string, gen uint64, exact bool) (out []VolumeRange, err error) {
+	q := volValues("volume", vol, "from", from, "generation", gen)
+	if fromVol != vol {
+		q.Set("from_volume", fromVol)
+	}
+	if exact {
+		q.Set("exact", "1")
+	}
+	for off := int64(0); ; {
+		var res struct {
+			Changes []VolumeRange `json:"changes"`
+			Next    int64         `json:"next_offset"`
+		}
+		q.Set("offset", fmt.Sprint(off))
+		if _, _, err := c.do(http.MethodGet, "changes", q, nil, &res); err != nil {
+			return nil, err
+		}
+		for _, r := range res.Changes {
+			out = imgAddRange(out, r.Off, r.Len)
+		}
+		if res.Next <= off {
+			return out, nil
+		}
+		off = res.Next
+	}
+}
+
+// volPoint reads GENERATION or VOLUME@GENERATION.
+func volPoint(x, vol string) (string, uint64, error) {
+	if v, g, ok := strings.Cut(x, "@"); ok {
+		vol, x = v, g
+	}
+	gen, err := strconv.ParseUint(x, 10, 64)
+	if err != nil || gen == 0 || !validSnapshotUUID(vol) {
+		return "", 0, fmt.Errorf("-from %q: want GENERATION or VOLUME@GENERATION", x)
+	}
+	return vol, gen, nil
+}
+
+// volAway are the commands of this section that read a volume, on either side of the network.
+type volAway struct {
+	src     func(workers, mbit int) volSource
+	open    func(vol string, gen uint64) (VolumeDevice, error)
+	changes func(fromVol string, from uint64, vol string, gen uint64, exact bool) ([]VolumeRange, error)
+}
+
+func (s *Store) volAway() volAway {
+	return volAway{
+		func(int, int) volSource { return &volStoreSource{treeStore: treeStore{s: s}} },
+		imgLocal{s}.reader,
+		func(fromVol string, from uint64, vol string, gen uint64, exact bool) ([]VolumeRange, error) {
+			out, _, err := s.VolumeChangesFrom(fromVol, from, vol, gen, 0, 0, exact)
+			return out, err
+		},
+	}
+}
+
+func (c volClient) volAway() volAway {
+	return volAway{
+		func(workers, mbit int) volSource {
+			return &volPeerSource{treePeer{cfg: c.cfg, workers: max(workers, 1), mbit: mbit}}
+		},
+		imgRemote{c}.reader,
+		c.changesFrom,
+	}
+}
+
+func (v volAway) run(cmd, arg string, a volArgs) error {
+	switch cmd {
+	case "checkout":
+		if a.out == "" {
+			return errors.New("checkout needs -out")
+		}
+		src := v.src(a.workers, a.mbit)
+		defer src.close()
+		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+		defer stop()
+		res, err := checkoutDisk(ctx, DiskCheckout{Volume: arg, Gen: a.gen, Out: a.out, Overwrite: a.overwrite, Check: a.check, Source: src})
+		if err == nil {
+			volPrint(res)
+		}
+		return err
+	case "changes":
+		fromVol, from, err := volPoint(a.from, arg)
+		if err != nil {
+			return err
+		}
+		out, err := v.changes(fromVol, from, arg, a.gen, a.exact)
+		enc := json.NewEncoder(os.Stdout)
+		for i := 0; i < len(out) && err == nil; i++ {
+			err = enc.Encode(out[i])
+		}
+		return err
+	}
+	if a.out == "" { // export-diff
+		return errors.New("export-diff needs -out FILE or -")
+	}
+	d, err := v.open(arg, a.gen)
+	if err != nil {
+		return err
+	}
+	defer d.Close()
+	in := d.Info()
+	from, ranges := "", []VolumeRange{{0, in.Size}}
+	if a.from != "" {
+		fromVol, gen, err := volPoint(a.from, arg)
+		if err != nil {
+			return err
+		}
+		if ranges, err = v.changes(fromVol, gen, arg, in.Generation, a.exact); err != nil {
+			return err
+		}
+		from = volDiffName(fromVol, gen)
+	}
+	var res VolumeDiffResult
+	err = writeStream(a.out, func(w io.Writer) (err error) { res, err = volDiffExport(w, d, from, ranges); return err })
+	if err == nil && a.out != "-" {
+		volPrint(res)
+	}
+	return err
 }
 
 // =============================================================================

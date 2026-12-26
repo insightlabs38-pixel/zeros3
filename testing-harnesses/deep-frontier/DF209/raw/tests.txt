@@ -1,0 +1,74 @@
+Candidate: engine blob a3cb40dd027a9a406e59d6ecbc62b053ec12b93b, zeros3_df209_test.go 5219bf22338a0eed0405559312aa8a44823cb19f, go1.27.5. Each test in a process of its own, four at a time. No fast, authority or other blanket gate was run.
+
+Selection: all DF209; of what this changes, the tests of volumes' maps (DF148), the volume API and CLI (DF149), NBD (DF160), changes, clone and image histories over the same calls (DF176),
+the peer source that is reused (DF178), owners' checks (DF184), the type check for macOS and FreeBSD (DF202), comparisons that call VolumeChanges (DF207).
+Result: normal 48 tests, retire-all (ZEROS3_G1_RETIRE_ALL=1) 16, 0 failures, 94 s summed. Seeds of FuzzDF160Connection, FuzzDF176Image, FuzzDF209Stream: pass.
+race: Checkout (same engine, before the last tests were added), Cuts, Lies, Collected, NBD: clean. An earlier race report in Cuts was the test's own counter.
+fuzz: FuzzDF209Stream 40 s, 179355 runs, 0 failures.
+Not run: TestDF45 producer tests, which fail until the integrator regenerates the producer stamp.
+
+mode, test, result, ms:
+normal TestDF148Compact ok 292
+normal TestDF148ExtentsDifferential ok 4311
+normal TestDF148GraphAndDamage ok 625
+normal TestDF148ReadsFirstFormat ok 598
+normal TestDF149API ok 572
+normal TestDF149CLI ok 28607
+normal TestDF149SessionDifferential ok 1801
+normal TestDF160Descriptors ok 7
+normal TestDF160FailedSession ok 53
+normal TestDF160Handshake ok 27
+normal TestDF160Pipeline ok 440
+normal TestDF160Remote ok 180
+normal TestDF160RemoteLostAnswer ok 29
+normal TestDF160Requests ok 319
+normal TestDF160Sharing ok 62
+normal TestDF160SocketAndShutdown ok 1090
+normal TestDF176API ok 62
+normal TestDF176Changes ok 93
+normal TestDF176Clone ok 308
+normal TestDF176Grown ok 240
+normal TestDF176Histories ok 4037
+normal TestDF176Interrupted ok 1101
+normal TestDF176Notes ok 47
+normal TestDF176QemuImages ok 997
+normal TestDF176Refusals ok 115
+normal TestDF178Peers ok 1975
+normal TestDF178Restore ok 2893
+normal TestDF184Membership ok 148
+normal TestDF184View ok 435
+normal TestDF202CompilesElsewhere ok 6278
+normal TestDF207Diff ok 141
+normal TestDF207Owner ok 119
+normal TestDF209BaseGone ok 294
+normal TestDF209Changes ok 555
+normal TestDF209ChangesOfOwners ok 29
+normal TestDF209Checkout ok 4233
+normal TestDF209Collected ok 386
+normal TestDF209Commands ok 102
+normal TestDF209Cuts ok 8859
+normal TestDF209Damage ok 103
+normal TestDF209Holes ok 952
+normal TestDF209Lies ok 801
+normal TestDF209Moved ok 552
+normal TestDF209NBD ok 198
+normal TestDF209Refused ok 541
+normal TestDF209Stamp ok 504
+normal TestDF209StreamEnds ok 147
+normal TestDF209Streams ok 456
+retire-all TestDF209BaseGone ok 305
+retire-all TestDF209Changes ok 539
+retire-all TestDF209ChangesOfOwners ok 39
+retire-all TestDF209Checkout ok 4110
+retire-all TestDF209Collected ok 412
+retire-all TestDF209Commands ok 97
+retire-all TestDF209Cuts ok 7405
+retire-all TestDF209Damage ok 120
+retire-all TestDF209Holes ok 882
+retire-all TestDF209Lies ok 833
+retire-all TestDF209Moved ok 584
+retire-all TestDF209NBD ok 220
+retire-all TestDF209Refused ok 574
+retire-all TestDF209Stamp ok 478
+retire-all TestDF209StreamEnds ok 207
+retire-all TestDF209Streams ok 496

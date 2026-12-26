@@ -127,6 +127,7 @@ ents = [
  ("Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)", "// 16zx. Transactions that publish"),
  ("Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)", "// 16zx2. Views"),
  ("Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)", "// 16zx3. Stages"),
+ ("Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)", "// 16zy. Disks kept at a generation"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

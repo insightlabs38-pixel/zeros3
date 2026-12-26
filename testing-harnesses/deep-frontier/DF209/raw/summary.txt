@@ -1,0 +1,61 @@
+Held out (held.jsonl; sq2 rows are of the first run)
+set      arm        wall s  max/min  sent MB  disk MB client s server s  RSS MB  exact
+sk       bitmap       0.28     1.09     71.2     91.4     0.11     0.17      20  True
+sk       checkout     0.44     1.28     69.6    142.2     0.53     0.14      31  True
+sk       delta        0.35     1.36    206.0     80.7     0.32     0.37      82  True
+sk       export       0.31     1.22    127.6    127.8     0.17     0.20      30  True
+sk       fallback     0.42     1.56     78.5    142.2     0.62     0.14      34  True
+sk       nbdcopy      0.15     1.38    130.8    127.7     0.10     0.23      24  True
+sk       trust        0.20     1.19     80.0     80.7     0.17     0.18      63  True
+sq2      bitmap       0.49     1.03     36.7    133.3     0.24     0.30      21  True
+sq2      checkout     0.29     1.78     37.3    100.8     0.34     0.09      33  True
+sq2      delta        0.67     1.02    169.5     36.9     0.86     0.73      83  True
+sq2      export       0.31     1.02    134.5    134.6     0.18     0.35      30  True
+sq2      fallback     0.42     1.03    169.2    100.8     0.59     0.35      38  True
+sq2      nbdcopy      0.18     1.10    135.0    134.6     0.12     0.25      24  True
+sq2      trust        0.52     1.09     37.6     36.9     0.64     0.47      38  True
+sk mapped 71139328 maps 805560 written 70815744 fetched 68509555 local 8181 sent/(mapped+maps) 0.967 bitmap/mapped 1.001 disk/mapped 2.00 sent/export 0.545
+  to 2 {'how': 'changes', 'equal_bytes': 77824, 'local_bytes': 4085, 'written_bytes': 7540736, 'disk_read_bytes': 7622645, 'fetched_bytes': 7251444, 'map_bytes': 205304, 'wire_bytes': 7493608, 'ms': {'plan': 12, 'collect': 18, 'apply': 33}} 75 ms
+  to 3 {'how': 'changes', 'equal_bytes': 151552, 'written_bytes': 25006080, 'disk_read_bytes': 25157632, 'fetched_bytes': 24476149, 'map_bytes': 295019, 'wire_bytes': 24874804, 'ms': {'plan': 21, 'collect': 53, 'apply': 62}} 153 ms
+  to 4 {'how': 'changes', 'equal_bytes': 94208, 'local_bytes': 4096, 'written_bytes': 38268928, 'disk_read_bytes': 38367232, 'fetched_bytes': 36781962, 'map_bytes': 305237, 'wire_bytes': 37208915, 'ms': {'plan': 21, 'collect': 74, 'apply': 119}} 234 ms
+sq2 mapped 36450304 maps 1163435 written 35840000 fetched 35839969 local 0 sent/(mapped+maps) 0.991 bitmap/mapped 1.007 disk/mapped 2.76 sent/export 0.277
+  to 2 {'how': 'changes', 'equal_bytes': 65536, 'written_bytes': 11878400, 'disk_read_bytes': 11943936, 'fetched_bytes': 11878389, 'map_bytes': 244850, 'wire_bytes': 12208467, 'ms': {'plan': 12, 'collect': 29, 'apply': 40}} 92 ms
+  to 3 {'how': 'changes', 'equal_bytes': 159744, 'written_bytes': 11956224, 'disk_read_bytes': 12115968, 'fetched_bytes': 11956215, 'map_bytes': 421537, 'wire_bytes': 12464404, 'ms': {'plan': 13, 'collect': 221, 'apply': 41}} 289 ms
+  to 4 {'how': 'changes', 'equal_bytes': 385024, 'written_bytes': 12005376, 'disk_read_bytes': 12390400, 'fetched_bytes': 12005365, 'map_bytes': 497048, 'wire_bytes': 12589949, 'ms': {'plan': 16, 'collect': 27, 'apply': 39}} 95 ms
+
+First attempt at sk, invalid as planned: the wheel of 1.4.0 has a build number in its name and was not unpacked, so state 1 was an empty file system (held-first.jsonl)
+set      arm        wall s  max/min  sent MB  disk MB client s server s  RSS MB  exact
+sk       bitmap       0.28     1.04    105.2    113.6     0.13     0.20      20  True
+sk       checkout     0.49     1.02    101.9    208.1     0.73     0.23      33  True
+sk       delta        0.33     1.05    198.2    114.7     0.32     0.36      88  True
+sk       export       0.32     1.02    127.6    127.7     0.17     0.20      30  True
+sk       fallback     0.53     1.03    105.8    208.1     0.81     0.24      34  True
+sk       nbdcopy      0.14     1.06    130.8    127.7     0.11     0.23      24  True
+sk       trust        0.21     1.12    113.8    114.7     0.18     0.22      69  True
+
+Post hoc: 2 GiB of random bytes, 1000 scattered blocks and 8 runs of 4 MiB changed (big.jsonl)
+set      arm        wall s  max/min  sent MB  disk MB client s server s  RSS MB  exact
+big      bitmap       0.15     1.28     37.6     77.3     0.07     0.11      20  True
+big      checkout     0.20     1.03     40.9     90.3     0.28     0.10      51  True
+big      delta        2.82     1.27   2185.5     40.3     3.35     4.18     103  True
+big      export       3.67     1.34   2147.6   2147.6     2.05     3.66      30  True
+big      fallback     0.73     1.13     87.2     90.3     2.09     0.17      62  True
+big      nbdcopy      1.30     1.18   2147.7   2147.6     1.53     3.03      75  True
+big      trust        0.19     1.04     37.8     40.3     0.17     0.18      52  True
+
+Development data (dev.jsonl)
+set      arm        wall s  max/min  sent MB  disk MB client s server s  RSS MB  exact
+sc       bitmap       0.18     1.03     48.3     61.8     0.09     0.11       0  True
+sc       checkout     0.28     1.05     42.5     97.0     0.34     0.09       0  True
+sc       delta        0.48     1.06    403.1     60.0     0.48     0.64       0  True
+sc       export       0.73     1.04    344.2    344.3     0.33     0.52       0  True
+sc       fallback     0.34     1.05     57.1     97.0     0.56     0.10       0  True
+sc       nbdcopy      0.26     1.05    347.4    344.3     0.19     0.46       0  True
+sc       trust        0.15     1.09     59.4     60.0     0.11     0.12       0  True
+sq       bitmap       0.46     1.01     37.0    133.4     0.22     0.28       0  True
+sq       checkout     0.27     1.07     37.6    100.3     0.30     0.07       0  True
+sq       delta        0.59     1.06    170.4     37.2     0.74     0.64       0  True
+sq       export       0.28     1.06    135.0    135.2     0.15     0.32       0  True
+sq       fallback     0.47     1.47    169.4    100.3     0.55     0.31       0  True
+sq       nbdcopy      0.15     1.07    135.3    135.2     0.11     0.23       0  True
+sq       trust        0.46     1.04     37.9     37.2     0.58     0.46       0  True
