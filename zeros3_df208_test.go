@@ -1485,21 +1485,20 @@ func TestDF208Reused(t *testing.T) {
 	var out bytes.Buffer
 	mustOK(t, s.treeCommand("import", []string{host}, treeArgs{track: file}, nil, &out))
 	k := must2(openTreeTrack(file, host, "", ""))
-	number := must2(os.Lstat(old)).Sys().(*syscall.Stat_t).Ino
-	mustOK(t, os.Remove(old))
+	if len(k.at) == 0 {
+		t.Skip("this file system does not say when a file was made")
+	}
+	number := func(p string) uint64 { return uint64(must2(os.Lstat(p)).Sys().(*syscall.Stat_t).Ino) }
+	gone, same := number(old), "new"
 	time.Sleep(20 * time.Millisecond) // times of files are as coarse as the kernel's clock
-	same := ""
-	for i := range 200 {
-		p := filepath.Join(host, fmt.Sprint("new", i))
-		mustOK(t, os.WriteFile(p, []byte("new"), 0o644))
-		if must2(os.Lstat(p)).Sys().(*syscall.Stat_t).Ino == number {
-			same = filepath.Base(p)
-			break
-		}
+	mustOK(t, os.WriteFile(filepath.Join(host, same), []byte("new"), 0o644))
+	mustOK(t, os.Remove(old))
+	text := string(must2(os.ReadFile(file))) // as if it had the number of the old one, which a host may do at any time but not when asked to
+	now := strings.Replace(text, fmt.Sprintf(" %d ", gone), fmt.Sprintf(" %d ", number(filepath.Join(host, same))), 1)
+	if now == text {
+		t.Fatal(text)
 	}
-	if same == "" || len(k.at) == 0 {
-		t.Skip("this file system does not give a number again, or does not say when a file was made")
-	}
+	mustOK(t, os.WriteFile(file, []byte(now), 0o600))
 	was := must2(df208Stat(s, k.Head.Tree, "old")).Ino
 	mustOK(t, s.treeCommand("sync", []string{host, k.Head.Tree}, treeArgs{track: file}, nil, &out))
 	if is := must2(df208Stat(s, k.Head.Tree, same)); is.Ino == was {
