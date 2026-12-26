@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -130934,7 +130934,12 @@
+ 	}
+ 	return nil
+ }
++var tableMode1594 int
+ func readTable(c *repCall, n int, max int64) ([]byte, error) {
++	if tableMode1594 != 0 { return readTableReference1594(c,n,max,tableMode1594) }
++	return readTableStock1594(c,n,max)
++}
++func readTableStock1594(c *repCall, n int, max int64) ([]byte, error) {
+ 	var buf []byte
+ 	for i := 0; i < n; i++ {
+ 		if c.Rep.Members[i].Role != repStored {

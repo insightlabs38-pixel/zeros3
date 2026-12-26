@@ -1,0 +1,15 @@
+=== RUN   TestBacklogZipAnalysisWindow1588
+--- PASS: TestBacklogZipAnalysisWindow1588 (0.00s)
+=== RUN   TestBacklogNativeZipWindow1588
+    zeros3_backlog_zip_source1588_test.go:130: zip1588 phase=construct label=127 bytes=17057 root=b8258615c6b4fea760efdb05ac6e14c10074351731ef72505b9eae37995e2669 canon=2d0fe65f142c35e14f75fd38a204cad40e5b6557ea955740068e5451426a497a allocated=2515136 ns=3184736
+    zeros3_backlog_zip_source1588_test.go:141: zip1588 phase=rebuild label=127 allocated=289832 ns=197839
+    zeros3_backlog_zip_source1588_test.go:130: zip1588 phase=construct label=4096 bytes=555968 root=821b47bb9e3aebd2cec742a70fa03379e6512c47f2c6d07e2fa652a186391db0 canon=8e8be119fee32593f7f41aa2547bc870c5d3fe85b9c3f9954eff7d5cd8e22a40 allocated=15910960 ns=17399560
+    zeros3_backlog_zip_source1588_test.go:141: zip1588 phase=rebuild label=4096 allocated=725400 ns=1413746
+    zeros3_backlog_zip_source1588_test.go:130: zip1588 phase=construct label=65534 bytes=8967070 root=f0a2058b8ef11a5c0b1655cabac562db03b307c693a127547bff9d09940a8af4 canon=7dfdefbe31a7df9206ce65bfa34ce7061ee642491cccbe4cbdfbf272f6ecb588 allocated=212161200 ns=233587352
+    zeros3_backlog_zip_source1588_test.go:141: zip1588 phase=rebuild label=65534 allocated=9189856 ns=14587703
+    zeros3_backlog_zip_source1588_test.go:130: zip1588 phase=construct label=mixed24MiB bytes=27840342 root=81fb6be3c1175b178c17a91407b21bce09ae50d733303450c84d88d56aeae31b canon=3ac50b02c899f9e24d80afb8c3540949732fb5a247a00e5885bf965fa67adc46 allocated=215602864 ns=1971523041
+    zeros3_backlog_zip_source1588_test.go:141: zip1588 phase=rebuild label=mixed24MiB allocated=6121464 ns=103017216
+    zeros3_backlog_zip_source1588_test.go:130: zip1588 phase=construct label=mixed48MiB bytes=53006166 root=04f914aabbd91ab1634acd07221e16303c44b84885eaec5ccf9f99db843c3e40 canon=7e04f89eb38449473ee0473c446d5e5171f69c432003701596223796d6083d35 allocated=287578312 ns=2021306443
+    zeros3_backlog_zip_source1588_test.go:141: zip1588 phase=rebuild label=mixed48MiB allocated=6141688 ns=150757402
+--- PASS: TestBacklogNativeZipWindow1588 (7.44s)
+PASS
