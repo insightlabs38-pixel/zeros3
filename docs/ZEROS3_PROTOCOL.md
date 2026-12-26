@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 4, "patch": 1, "transaction": 2, "stage": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 3, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true, "tree_api": 2, "images": 1, "lifecycle": 1, "views": 1,
+  "ranges": 1, "tree_objects": true, "tree_api": 2, "tables": 1, "images": 1, "lifecycle": 1, "views": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1104,6 +1104,61 @@ Only `from.id` is needed; its `generation` is the head otherwise. The base is fo
 
 In a transaction (below) a root of a tree can have `"merge": {}` beside `from`, with `base`, `prefer` and `resolve` if needed: the next generation is then the result of the merge. A conflict
 that is left refuses the whole transaction with `MergeConflict` (409).
+
+## Table endpoints
+
+A table (`"tables": 1` in discovery) is a file tree whose files are immutable Parquet files and Iceberg metadata of format version 2. Its ID is the tree's, and its newest generation is
+its state. Paths are below `/_zeros3/v1/table/`; they are served below an owner's prefix as well.
+
+| request | answer |
+|---|---|
+| `GET list` | `tables`: ID, name, generation, metadata address, records, files, bytes |
+| `GET show?table=&generation=` | the same with schema, partition fields, properties, branches and tags, snapshots |
+| `GET metadata?table=&generation=` | Iceberg's metadata file as it is |
+| `GET files?table=&generation=&snapshot=&ref=&as_of=&where=&stats=1` | the data files of one state, and what the plan cost |
+| `GET check?table=&generation=&deep=1` | problems, and files that nothing names; `deep` reads the footers |
+| `POST fork?table=&generation=` | a table of its own with the same snapshots and files |
+| `POST commit` | one change; the body is a `TableChange` |
+
+```json
+{"table": "<UUID>", "if": {"snapshot": 812, "schema": 0}, "operation_id": "load-2024-05-05", "ref": "main",
+ "evolve": [{"op": "add", "path": "note", "type": "string"}, {"op": "rename", "path": "fare", "to": "price"}, {"op": "widen", "path": "id", "type": "long"}],
+ "partition": [{"column": "at", "transform": "day"}, {"column": "id", "transform": "bucket[16]"}],
+ "properties": {"zeros3.name": "sales.trips", "old": null},
+ "remove_where": [{"column": "at", "op": ">=", "value": "2024-05-05T00:00:00Z"}, {"column": "at", "op": "<", "value": "2024-05-06T00:00:00Z"}],
+ "add": [{"from": {"bucket": "in", "key": "a.parquet"}}, {"from": {"bucket": "in", "prefix": "day=5/"}}],
+ "refs": [{"name": "before-load", "type": "tag", "snapshot": 812}], "expire": {"keep": 5}, "keep_generations": 1}
+```
+
+- Everything is optional but `table`, or `create` with an ID that the client made or none. All of it is one generation, or nothing changes. Steps are taken in the order above; files make one snapshot.
+- `add` takes whole files of any root (sources as in a composition), pinned to the version that was looked at. Its bytes stay as they are, and chunks are named, not copied.
+  `path` chooses its place below `data/`; without it, it is made of partition, name and content, so that the same object twice is a conflict. `partition` states values
+  (null for null); they must agree with the file, and one that the file does not prove needs `trust_partition`.
+- `remove` names files by their paths, `remove_all` takes all of the branch. `remove_where` takes files whose every row matches all terms, and refuses the change if one matches in part.
+  With `same_rows` the files that come must have as many rows as those that go; the snapshot is a `replace`.
+- `merge_schema` adds columns that files have, and widens. `allow_unmapped` leaves what the table has no column or type for in the file; the reply lists it in `unmapped_columns`.
+- `create` takes `schema` (Iceberg's JSON) or the columns of the first file; or `import`: `{"metadata": "s3://B/K.metadata.json", "history": "all"|"current", "moved": {"hdfs://old/": "s3://B/"}}`.
+- `refs` makes, moves (`snapshot`, or `from` another one; `fast_forward`, `if_snapshot`) and removes branches and tags. Moving `main` to an older snapshot is a rollback.
+- `expire` forgets snapshots older than the newest `keep` of each branch (and `before`), or those in `snapshots`; what a branch or tag names stays. Files that no other snapshot has are removed.
+- `if` has `snapshot` (of `ref`; 0: none), `generation`, `schema` and `spec`. An `operation_id` is kept in the snapshot that it made: a repeated request gets `"status": "repeated"` as long as that snapshot is there.
+- A term has `op` `=`, `!=`, `<`, `<=`, `>`, `>=`, `in` (with `values`), `is_null` or `not_null`. Values are JSON numbers or strings as `files` prints them. No comparison holds for null or NaN.
+- `files` returns files that may have matching rows. `snapshot`, `as_of` and tags have the columns of that time, branches those of now.
+
+Errors: `TableConflict` (409): the state is another one than the change needs; look again. `InvalidArgument` (400), `NoSuchTable` (404), `DamagedTable` (500), and those of trees and compositions.
+
+In a transaction a root of a tree can have `"table": {...}`, a `TableChange` without `table`, `operation_id`, `keep_generations` and `dry_run`; `expect` may be left out. The reply has `tables`, in the order of their IDs.
+
+### Iceberg REST catalog
+
+Below `/_zeros3/v1/iceberg` the server speaks a part of Iceberg's catalog protocol: `config`, namespaces of one level, and tables: list, load, create (also staged), commit and drop. The warehouse is a bucket
+of the store. Writers get a location below `s3://BUCKET/_tables/` and put files there; a commit takes them into the table's tree and deletes them in the bucket.
+
+- Tables are those with a name `NAMESPACE.TABLE` (property `zeros3.name`). A namespace needs no creation and has no properties. Dropping a table takes its name away; with `purgeRequested=true` it deletes the tree.
+- All requirements of the protocol for format version 2 are checked, while no other change can get in. A commit that lost answers 409 `CommitFailedException`, and clients repeat it.
+- A snapshot's files are found by comparing its manifests with those before. New ones must be Parquet below the writers' location; rows, sizes and partitions are compared with their footers.
+  The table keeps its own manifests and the snapshot's number and summary.
+- Refused: snapshots with delete files (merge-on-read), statistics files, format versions other than 2, views, renames, namespaces of several levels, an owner's prefix.
+- Requests are signed as all others, with the service name `s3`. Only here a body of at most 4 MiB may leave out `x-amz-content-sha256`, whose value is then computed from the body.
 
 ## Composing an object
 
