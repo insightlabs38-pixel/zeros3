@@ -1,0 +1,30 @@
+caught	chunks are compared without their offsets	TestDF210Exact
+caught	a found row's offset is forgotten	TestDF210Exact
+caught	part of a row counts as all of it	TestDF210Rows
+caught	holes that both have are runs	TestDF210Sparse
+caught	moved content is not looked for	TestDF210Files
+caught	segments join whatever they copy from	TestDF210Rows
+caught	the address cache is not updated by one-byte addresses	TestDF210Rows
+caught	the stream's head is written for every section	TestDF210Sparse
+caught	stored chunks keep the coder's model	TestDF210Xdelta
+caught	a dictionary is not started anew	TestDF210Xdelta
+caught	copies out of the target read the base	TestDF210Xdelta
+caught	a long run's byte is not taken	TestDF210Exact
+caught	checksums are not compared	TestDF210Xdelta
+caught	a patch that says nothing of its result is taken	TestDF210Refusals
+caught	the header's SHA-256 is ignored	TestDF210Surfaces
+caught	the base's SHA-256 is not compared	TestDF210Refusals
+caught	a file that is the base is emptied first	TestDF210InPlace
+caught	a file keeps its old end	TestDF210InPlace
+caught	any place counts as in place	TestDF210InPlace
+caught	another generation counts as the head	TestDF210NotInPlace
+caught	another file counts as the one written	TestDF210NotInPlace
+caught	another volume counts as the one written	TestDF210Owner
+caught	a volume keeps its size	TestDF210InPlace
+caught	an older generation of the volume counts as the head	TestDF210NotInPlace
+caught	owners are not asked for what a patch reads	TestDF210Owner
+caught	the operation is named without the patch	TestDF210Receipt
+MISSED	pieces are kept where they were read	
+caught	a spool stays in tmp	TestDF210Files
+caught	far copies are taken whatever their span	TestDF210Rows
+caught	flushed edits of a volume are taken for its head	TestDF210NotInPlace

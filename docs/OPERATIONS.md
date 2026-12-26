@@ -1985,7 +1985,8 @@ zeros3 patch create -endpoint "$A" -out all.vcdiff s3://b/key                   
   files are not hashed first, so a wrong one is noticed at the end.
 - **Cheap to make:** the server compares the lists of chunks and reads what differs. For volumes and tree files it also reads the new content once, for its SHA-256: about a second for
   each GB, holes included. Applying reads the result once too.
-- **In place:** if the base is the head of the volume or file that is written, only what changes is written, and the size follows. Elsewhere, chunks of the base are named, not copied.
+- **In place:** if the base is the head of the volume or file that is written, only what changes is written, and the size follows. Elsewhere, chunks of the base are named, not copied. The result is all of the volume: edits that were flushed after the base's
+  generation, and not published yet, are replaced as by any whole write.
 - **Format:** VCDIFF (RFC 3284) with xdelta3's extensions: an application header, checksums, `lzma`. `-plain` leaves these out, for open-vcdiff and other readers; give such a patch's `-sha256` when you apply it.
   Patches that `xdelta3 -e` wrote apply too, except those with `-S djw` or `-S fgk`.
 - **Which way to take:** `transfer`, bundles and archives keep IDs, generations and versions, and need the same root on both sides. A patch keeps the bytes only and needs just these. Where `xdelta3` is used today, patches are

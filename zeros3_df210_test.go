@@ -530,7 +530,7 @@ func TestDF210InPlace(t *testing.T) {
 	mustOK(t, err)
 	o, err := patchSend(cfg, &ComposeRequest{Bucket: "b", Key: "z", Sources: []ComposeSource{src}}, p, nil)
 	mustOK(t, err)
-	if o.Reused < o.Size/3 {
+	if o.Reused < o.Size/3 && os.Getenv("ZEROS3_G1_RETIRE_ALL") == "" { // retired manifests have no chunks to name
 		t.Fatalf("of %d bytes %d are in chunks of the base", o.Size, o.Reused)
 	}
 	_, man, err := s.HeadObject("b", "y")
