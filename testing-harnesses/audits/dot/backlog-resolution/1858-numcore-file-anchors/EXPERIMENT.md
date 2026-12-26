@@ -1,0 +1,5 @@
+# 1858: native numeric original-file position anchors
+
+Independent owner DF211, not cumulative. Derived from MA75/1857. Retain a two-int64 anchor every 64 parsed tensor spans (implicit ordinal), gap prefix = previous file end minus cumulative tensor bytes. Search last anchor whose end is <= requested offset; skip only complete preceding tensors and gaps. Existing parser bounds/sorting, wire bytes and decoder remain unchanged. No anchors for 64 or fewer descriptors; old/unindexed in-memory objects retain original loop.
+
+Qualification: actual existing BERT/Llama/T5 safetensors native encoder/open/decode/ranges and synthetic 63/64/65/1262/4096 tensors including zero-length, gaps, tail, skew. Compare original exact extracted stock routine, all output bytes and decode statistics, exact whole file and late request allocation/wall panels. Synthetic cardinality is motivated by real public metadata, NOT the complete large model shard. No performance assumption before measured result. Check opener costs and dense/wide controls before accepting any native default.

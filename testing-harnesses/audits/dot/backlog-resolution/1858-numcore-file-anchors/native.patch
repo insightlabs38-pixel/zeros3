@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -177252,7 +177252,15 @@
+ 			return gaps[base+a : base+b], nil
+ 		}
+ 	}
+-	for ti := 0; ti <= len(o.T); ti++ {
++	start := 0
++	if len(o.fileAnchors) > 0 && off >= o.fileAnchors[0].end {
++		i := sort.Search(len(o.fileAnchors), func(i int) bool { return o.fileAnchors[i].end > off })
++		if i > 0 {
++			anchor := o.fileAnchors[i-1]
++			start, prev, gp = i*ncNumcoreFileStride, anchor.end, anchor.gap
++		}
++	}
++	for ti := start; ti <= len(o.T); ti++ {
+ 		tOff := o.FileLen
+ 		if ti < len(o.T) {
+ 			tOff = o.T[ti].Off
+@@ -180925,8 +180933,15 @@
+ }
+ 
+ // Object is a parsed ZN7 directory over a ReaderAt.
++const ncNumcoreFileStride = 64
++
++type ncNumcoreFileAnchor struct {
++	end, gap int64
++}
++
+ type ncNumcoreObject struct {
+-	payloadRestarts []int64 // computed from checked directory lengths; not serialized
++	fileAnchors     []ncNumcoreFileAnchor // checked, derived first-file-position index; not serialized
++	payloadRestarts []int64               // computed from checked directory lengths; not serialized
+ 	r               io.ReaderAt
+ 	size            int64
+ 	FileLen         int64
+@@ -181160,7 +181175,13 @@
+ 	pos := int64(4) + o.GapPLen
+ 	prev, tensorBytes := int64(0), int64(0)
+ 	o.T = make([]ncNumcoreTDir, nt)
++	if nt > ncNumcoreFileStride {
++		o.fileAnchors = make([]ncNumcoreFileAnchor, 0, (nt-1)/ncNumcoreFileStride)
++	}
+ 	for i := range o.T {
++		if i > 0 && i%ncNumcoreFileStride == 0 {
++			o.fileAnchors = append(o.fileAnchors, ncNumcoreFileAnchor{prev, prev - tensorBytes})
++		}
+ 		t := &o.T[i]
+ 		t.DT = ncNumcoreDType(d.i(255))
+ 		t.Off = d.i(o.FileLen)
