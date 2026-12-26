@@ -1,0 +1,63 @@
+=== RUN   TestBacklogProtectedDecodedReuse1692
+=== RUN   TestBacklogProtectedDecodedReuse1692/zeros3.go
+    regression_test.go:84: reuse1692 actual fragmented size=12582912 reused=12582912 rows=212
+    regression_test.go:84: reuse1692 actual concentrated size=12582912 reused=12582912 rows=212
+    regression_test.go:84: reuse1692 actual unique size=3145728 reused=3145728 rows=53
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=84914387 alloc=27336816
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=88039627 alloc=27336816
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=64151647 alloc=27336816
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=81863820 alloc=27336816
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=49272203 alloc=16712112
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=31876517 alloc=6868272
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=36150363 alloc=6868272
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=47779489 alloc=16712112
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=false output=3145728 wall_ns=18441284 alloc=6842416
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=true output=3145728 wall_ns=17114880 alloc=6842416
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=true output=3145728 wall_ns=18114180 alloc=6842528
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=false output=3145728 wall_ns=15155081 alloc=6842416
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=75717591 alloc=37327880
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=77321124 alloc=37327928
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=78661759 alloc=37327912
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=73678271 alloc=37328008
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=50230191 alloc=19217040
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=29996630 alloc=9373200
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=29542974 alloc=9373200
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=48485071 alloc=19217056
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=false output=3145728 wall_ns=18488607 alloc=9340544
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=true output=3145728 wall_ns=17414690 alloc=9340560
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=true output=3145728 wall_ns=25917037 alloc=9340560
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=false output=3145728 wall_ns=18531611 alloc=9340560
+=== RUN   TestBacklogProtectedDecodedReuse1692/go
+    regression_test.go:84: reuse1692 actual fragmented size=12582912 reused=12582912 rows=224
+    regression_test.go:84: reuse1692 actual concentrated size=12582912 reused=12582912 rows=224
+    regression_test.go:84: reuse1692 actual unique size=3145728 reused=3145728 rows=56
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=94581502 alloc=27501040
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=74672890 alloc=27501040
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=81917403 alloc=27501040
+    regression_test.go:150: repeat1692 domains=3 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=78340020 alloc=27501040
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=68243894 alloc=16874704
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=35590959 alloc=6911440
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=40574426 alloc=6911440
+    regression_test.go:150: repeat1692 domains=3 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=54096571 alloc=16874704
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=false output=3145728 wall_ns=20568588 alloc=6883792
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=true output=3145728 wall_ns=22897626 alloc=6883792
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=true output=3145728 wall_ns=19610757 alloc=6883792
+    regression_test.go:150: repeat1692 domains=3 pattern=unique admitted=false enabled=false output=3145728 wall_ns=19312881 alloc=6883792
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=94207837 alloc=36405536
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=81834123 alloc=36405520
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=true output=12582912 wall_ns=83522432 alloc=36405488
+    regression_test.go:150: repeat1692 domains=2 pattern=fragmented admitted=false enabled=false output=12582912 wall_ns=63964762 alloc=36405504
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=55845198 alloc=19099416
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=30524540 alloc=9136104
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=true output=12582912 wall_ns=39737783 alloc=9136120
+    regression_test.go:150: repeat1692 domains=2 pattern=concentrated admitted=true enabled=false output=12582912 wall_ns=49470858 alloc=19099416
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=false output=3145728 wall_ns=17947599 alloc=9108456
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=true output=3145728 wall_ns=18564757 alloc=9108504
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=true output=3145728 wall_ns=18817888 alloc=9108472
+    regression_test.go:150: repeat1692 domains=2 pattern=unique admitted=false enabled=false output=3145728 wall_ns=21778440 alloc=9108488
+--- PASS: TestBacklogProtectedDecodedReuse1692 (4.33s)
+    --- PASS: TestBacklogProtectedDecodedReuse1692/zeros3.go (1.46s)
+    --- PASS: TestBacklogProtectedDecodedReuse1692/go (2.87s)
+=== RUN   TestBacklogProtectedRepeatPolicy1692
+--- PASS: TestBacklogProtectedRepeatPolicy1692 (0.00s)
+PASS
