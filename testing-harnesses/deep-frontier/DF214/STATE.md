@@ -7,5 +7,5 @@
 - Own slice: plain directories of data files (Parquet, Hive paths) whose retained versions are captures (DF179). An exact feed of files, partitions and schemas between two
   versions; verified, resumable fetches of a version or of the changes; and the versions published as snapshots of one Iceberg table, files by reference, each publication from the last.
   This is native to Iceberg. Tables that other engines wrote (closure, clone, export, import; command `table`) are DF215's and not touched.
-- Allocated: section 16ze2, route `/_zeros3/v1/dataset`, discovery `dataset` 1, commands `zeros3 dataset changes|fetch|publish`, tests zeros3_df214_test.go. No store feature, format or journal record planned.
+- Allocated: section 16ze3, route `/_zeros3/v1/dataset`, discovery `dataset` 1, commands `zeros3 dataset changes|fetch|publish`, tests zeros3_df214_test.go. No store feature, format or journal record planned.
 - Next: implementation, then tests with pyiceberg, DuckDB and Spark, held-out run, report.

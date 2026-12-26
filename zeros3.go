@@ -86909,7 +86909,7 @@ type syncDiscoveryResponse struct {
 	Capture int `json:"capture,omitempty"`
 	// Views (DF205) is the version of requests zeros3ViewPath answers (section 16zx2).
 	Views int `json:"views,omitempty"`
-	// Dataset (DF214) is the version of requests zeros3DatasetPath answers (section 16ze2).
+	// Dataset (DF214) is the version of requests zeros3DatasetPath answers (section 16ze3).
 	Dataset int `json:"dataset,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
@@ -221917,7 +221917,7 @@ Makes views of objects a running server holds, without downloading them. CATALOG
 		os.Exit(2)
 	}
 	if len(args) > 0 && slices.Contains([]string{"changes", "fetch", "publish"}, args[0]) {
-		runDatasetVersions(args) // section 16ze2
+		runDatasetVersions(args) // section 16ze3
 		return
 	}
 	if len(args) == 0 || !slices.Contains([]string{"columns", "align", "zarr"}, args[0]) {
@@ -222020,7 +222020,7 @@ func parseRowGroups(s string) (out []int, err error) {
 }
 
 // =============================================================================
-// 16ze2. Datasets with versions: change feeds, and Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+// 16ze3. Datasets with versions: change feeds, and Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
 //
 // Much data is a prefix full of Parquet files that jobs add to, rewrite and delete from, often with Hive's directories
 // (dt=2026-01-01/region=eu/). Nothing says what a version of it was, so whoever derives something from it lists and compares
@@ -222061,7 +222061,7 @@ func parseRowGroups(s string) (out []int, err error) {
 // Schema. Columns are found by name (schema.name-mapping.default), as the files have no field IDs; if they have, those are used. A
 // column gets an ID when it is first seen and keeps it. The schema of a snapshot has the columns of its files, each in the widest type
 // that Iceberg allows to promote the others to. What a reader would get wrong is refused with the file and the column named: unsigned
-// integers of 32 and 64 bits, nanoseconds, half floats, columns whose type changed otherwise, IDs that contradict each other.
+// integers of 32 and 64 bits, nanoseconds, times in milliseconds, half floats, columns whose type changed otherwise, IDs that contradict each other.
 // Bounds are written for what readers compare alike everywhere: not for floating point, where a file may hold NaN and does not say so.
 //
 // Partitions. Columns in the names of directories have identity transforms. Their values are strings unless the first
@@ -222084,6 +222084,7 @@ const (
 	dsTableMark    = "zeros3.dataset"   // table property: whose versions it has
 	dsPartMark     = "zeros3.partition" // table property: columns in directories, and their types
 	dsNameMapping  = "schema.name-mapping.default"
+	dsVectorized   = "read.parquet.vectorization.enabled" // see shape
 	dsHint         = "metadata/version-hint.text"
 	dsTagPrefix    = "capture-"
 	dsParquetType  = "application/vnd.apache.parquet"
@@ -222375,6 +222376,7 @@ type pqStat struct {
 	repeated       bool // below a list or map: values are not rows
 	noNulls, noMin bool // not all chunks say
 	min, max       []byte
+	odd            bool // pages in an encoding that Iceberg's vectorized Java reader does not know
 }
 
 // dsType is a type of a Parquet schema in Iceberg's names, or, with bad, one that Iceberg's format 2 cannot say.
@@ -222386,6 +222388,7 @@ type dsType struct {
 	leaf  int // place among the file's columns
 	phys  int64
 	scale int64 // microseconds in a unit of time, 0: not a time
+	rows  bool  // Iceberg's Java reader by columns cannot read it, or reads it wrong; the one by rows can
 }
 
 type dsField struct {
@@ -222506,6 +222509,17 @@ func (c *pqStat) add(m *tcFields) {
 	n, _ := tcGet[int64](m, 5)
 	size, _ := tcGet[int64](m, 7)
 	c.values, c.bytes = c.values+n, c.bytes+size
+	l, _ := tcGet[*tcList](m, 13)
+	pages, _ := tcStructs(l)
+	for _, p := range pages {
+		kind, _ := tcGet[int64](p, 1)
+		enc, _ := tcGet[int64](p, 2)
+		c.odd = c.odd || (kind == 0 || kind == 3) && enc != 0 && enc != 2 && enc != 8 // plain or by dictionary
+	}
+	if len(pages) == 0 && c.typ.phys == 0 {
+		l, _ := tcGet[*tcList](m, 2)
+		c.odd = c.odd || l == nil || !slices.Contains(l.items, any(int64(0)))
+	}
 	st, _ := tcGet[*tcFields](m, 12)
 	if st == nil {
 		st = &tcFields{}
@@ -222649,7 +222663,7 @@ func pqLeaf(e *tcFields, phys, conv int64, hasConv bool, logical *tcFields) *dsT
 	times := func(name string, unit int64) *dsType {
 		switch unit {
 		case 1:
-			return &dsType{name: name, scale: 1000}
+			return &dsType{name: name, scale: 1000, rows: true}
 		case 2:
 			return &dsType{name: name, scale: 1}
 		}
@@ -222684,13 +222698,13 @@ func pqLeaf(e *tcFields, phys, conv int64, hasConv bool, logical *tcFields) *dsT
 		case kind == 6 || kind == 0 && conv == 6:
 			return good("date")
 		case kind == 7 || kind == 0 && conv == 7:
-			return times("time", 1)
+			return bad("time_ms")
 		case kind == 11:
 			return bad("null")
 		case !signed && width == 32:
 			return bad("uint32")
 		}
-		return good("int")
+		return &dsType{name: "int", rows: !signed}
 	case 2: // INT64
 		name := "timestamp"
 		switch {
@@ -224497,6 +224511,10 @@ func (t *dsTable) shape(l []*dsFile) error {
 			}
 			t.schemas[f.pq.id], changed = true, changed || more
 		}
+		if slices.ContainsFunc(f.pq.cols, func(c pqStat) bool { return c.odd || c.typ.rows }) {
+			// By columns it fails on these encodings and on small unsigned numbers, and takes milliseconds for microseconds.
+			t.meta.Properties[dsVectorized] = "false"
+		}
 		for i := range t.parts { // a column that the file has as well
 			p := &t.parts[i]
 			k := slices.IndexFunc(f.pq.root.sub, func(x dsField) bool { return x.name == p.Name })
@@ -225320,7 +225338,7 @@ func runDatasetVersions(args []string) {
 		return datasetFetch(cfg, q, *out, *workers)
 	}()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", cmd, strings.TrimPrefix(strings.TrimPrefix(err.Error(), "volume: "), "invalid argument: dataset: "))
+		fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", cmd, strings.ReplaceAll(err.Error(), errVolumeArgument.Error()+": dataset: ", ""))
 		os.Exit(1)
 	}
 	if res != nil {
