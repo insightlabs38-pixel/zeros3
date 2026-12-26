@@ -1,0 +1,5 @@
+# Accepted independent #356: native portable view cut
+
+Exact DF207 owner367e0d4cf7129644c1a54e30b5a637db4be4da66. Final enginec65f11837b69db48275fa8eef38772ad370421d8 SHA256 c541a5223ae4fc6877d1bfd6303c03670c10e435087f0f101b8735c3ff764727. Native normal, race/producer verification, producer update, zero-fuzz exact replay PASS.
+
+Local ViewPortableCut returns existing authoritative NativeCut, separate domain-tagged PortableCut and sorted exact portable member tuples. Actual source native catalog512 plus volume/tree capture, native archive imported into two independent stores with legacy snapshot roots; native cuts differed and fixed source physical cut refused as before, separate portable identity identical across both restored stores, all snapshot and typed member bytes and deep exact. Member-name change changes portable identity; cancellation and ended view refusal validated. Existing proof/lease commitments unchanged, no new endpoint, no distributed simultaneous live state or commit claim. Uses incumbent canonical portable frame SHA, future bounded digest optimization independently studied.

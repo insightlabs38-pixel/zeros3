@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157358,7 +157358,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a352f2029e89d2a514defe9d5054e06799fb536419d773f62d53d26e25b1ce3a"
++const rgProducerSource = "4695ec110f066e4a0ff8da24c0946ccd7404508e833625c152beef4eb5411f18"
+ 
+ // END rgProducerSource
+ 
+@@ -255835,6 +255835,94 @@
+ 	}
+ }
+ 
++// PortableViewMember identifies the same frozen member independently of a
++// snapshot's local catalog or descriptor representation. Typed root
++// commitments already have portable form.
++type PortableViewMember struct {
++	Name       string `json:"name"`
++	Kind       string `json:"kind"`
++	ID         string `json:"id"`
++	Generation uint64 `json:"generation,omitempty"`
++	Commitment string `json:"commitment"`
++}
++
++type PortableViewCut struct {
++	NativeCut   string               `json:"native_cut"`
++	PortableCut string               `json:"portable_cut"`
++	Members     []PortableViewMember `json:"members"`
++}
++
++// ViewPortableCut reads an active pinned local view and returns a separate
++// portable identity of the exact frozen members. NativeCut remains the
++// authoritative local proof/lease identity; PortableCut is not a replacement
++// for it or evidence that independent live stores were captured together.
++func (s *Store) ViewPortableCut(ctx context.Context, id string) (*PortableViewCut, error) {
++	if e := ctx.Err(); e != nil {
++		return nil, e
++	}
++	x, done, e := s.views.use(id, nil)
++	if e != nil {
++		return nil, e
++	}
++	defer done()
++	defer s.beginRead()()
++	result := &PortableViewCut{NativeCut: x.lease.Record.Cut}
++	members := x.lease.Record.Members
++	if viewCut(members) != result.NativeCut {
++		return nil, viewErr("inconsistent view cut")
++	}
++	for _, m := range members {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		p := PortableViewMember{Name: m.Name, Kind: m.Kind, ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}
++		switch m.Kind {
++		case "snapshot":
++			c, e := s.snapCatalogAt(m.ID)
++			if e != nil {
++				return nil, e
++			}
++			d, frame, e := s.readSnapshotFrame(m.ID)
++			if e != nil {
++				return nil, e
++			}
++			if d.SnapshotID != m.ID || d.SourceBucket != m.Bucket || d.SourcePrefix != m.Prefix {
++				return nil, viewErr("snapshot scope changed")
++			}
++			sum := sha256.Sum256(frame)
++			p.Commitment = hex.EncodeToString(sum[:])
++			native := p.Commitment
++			if c != nil {
++				native = hex.EncodeToString(c.commit[:])
++			}
++			if native != m.Commitment {
++				return nil, fmt.Errorf("%w: snapshot %s changed", errVolumeConflict, m.ID)
++			}
++		case "volume", "tree":
++			r, e := s.typedRoot(ownRootKind(m.Kind), m.ID, m.Generation)
++			if e != nil {
++				return nil, e
++			}
++			if hex.EncodeToString(r.commit[:]) != m.Commitment {
++				return nil, fmt.Errorf("%w: %s changed", errVolumeConflict, m.ID)
++			}
++		default:
++			return nil, viewErr("unknown member kind")
++		}
++		result.Members = append(result.Members, p)
++	}
++	slices.SortFunc(result.Members, func(a, b PortableViewMember) int { return strings.Compare(a.Name, b.Name) })
++	b, e := json.Marshal(result.Members)
++	if e != nil {
++		return nil, e
++	}
++	h := sha256.New()
++	io.WriteString(h, "zeros3/portable-view-cut/v1\x00")
++	h.Write(b)
++	result.PortableCut = hex.EncodeToString(h.Sum(nil))
++	return result, nil
++}
++
+ // viewCut is the identity of what the members are.
+ func viewCut(ms []ViewMember) string {
+ 	h := sha256.New()
