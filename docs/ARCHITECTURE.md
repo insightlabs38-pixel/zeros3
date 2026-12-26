@@ -1000,6 +1000,16 @@ use hold still while their layers are frozen, and under the locks for the public
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
 
+### Tables
+
+A table (section 16zz2, DF212) is a file tree whose content is a set of Parquet files and Iceberg metadata, format version 2. One generation of the tree is one commit of the catalog, so there is no second authority:
+the root's commitment proves metadata and files, and readers, retention, owners, transfers and collection see an ordinary tree. The addresses in the metadata are the tree's S3 name, so what the store relies on is what other engines read.
+All retained snapshots are in the newest generation. Files hold chunks of the objects they came from.
+
+Manifests are the leaves of a two-level tree, sorted by partition and age and bounded in size (64 KiB before compression). A change writes the leaves it touches, the list and the metadata file; all other leaves are named again.
+Partitions are proven from footers. Columns are matched by field number, or by name through a mapping that the table keeps; a name that old files may mean differently cannot come back.
+Changes are planned while the tree's writer is held, on the head that they follow. The REST catalog turns the commit of another engine into such a change: it compares manifests, takes the files over by reference and keeps the snapshot's identity.
+
 ### Versions of datasets
 
 A captured prefix of data files is a version of a dataset. Feeds and Iceberg tables are derived from versions, by content: the feed names files by SHA-256, and a table has its own keys `data/PARTITION/SHA-256.parquet`, written as rows that

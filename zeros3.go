@@ -32596,8 +32596,9 @@ type Store struct {
 	volHandles    volHandleTable
 	rootHolds     rootHolds
 	ckLayouts     ckLayouts
-	owners        owners // named holders of roots (section 16zn)
-	views         views  // read sessions (section 16zx2)
+	owners        owners    // named holders of roots (section 16zn)
+	views         views     // read sessions (section 16zx2)
+	tables        tableWork // section 16zz2
 	facts         factsLog
 	selOnce       sync.Once
 	selSem        chan struct{}
@@ -43591,6 +43592,16 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 	}
 
 	rawPayloadHeader := r.Header.Get("X-Amz-Content-Sha256")
+	byBody := rawPayloadHeader == "" && strings.HasPrefix(rawPath, zeros3IcebergPrefix)
+	if byBody { // SigV4 as it is for services but S3: the signature covers the body's digest, and no header says it
+		body, err := readAllLimited(r.Body, iceMaxSigned)
+		if err != nil {
+			return signedPayload{}, &authError{code: "InvalidRequest", msg: "failed to read request body"}
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		h := sha256.Sum256(body)
+		rawPayloadHeader = hex.EncodeToString(h[:])
+	}
 	if rawPayloadHeader == "" {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "missing or invalid X-Amz-Content-Sha256"}
 	}
@@ -43610,7 +43621,7 @@ func (srv *Server) authenticateHeader(r *http.Request, rawPath, rawQuery string)
 			hasHost = true
 		}
 	}
-	if !hasContentSha {
+	if !hasContentSha && !byBody {
 		return signedPayload{}, &authError{code: "AccessDenied", msg: "x-amz-content-sha256 must be a signed header"}
 	}
 	if !hasHost {
@@ -45737,6 +45748,14 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(rawPath, zeros3TreePrefix) {
 		srv.handleTree(w, r, rawPath, rawQuery, check)
+		return
+	}
+	if strings.HasPrefix(rawPath, zeros3IcebergPrefix) {
+		srv.handleIceberg(w, r, rawPath, rawQuery, check)
+		return
+	}
+	if strings.HasPrefix(rawPath, zeros3TablePrefix) {
+		srv.handleTable(w, r, rawPath, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3GocachePath {
@@ -86905,6 +86924,8 @@ type syncDiscoveryResponse struct {
 	Gocache int `json:"gocache,omitempty"`
 	// TreeAPI (DF197) is the version of the operations on file trees below zeros3TreePrefix (section 16zv).
 	TreeAPI int `json:"tree_api,omitempty"`
+	// Tables (DF212) is the version of the operations on tables below zeros3TablePrefix (section 16zz2).
+	Tables int `json:"tables,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Lifecycle (DF203) is the version of requests zeros3LifecyclePath answers; a server that has it carries out buckets' rules (section 16zs2).
@@ -88289,7 +88310,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureAPI, poolVersion, replicaVersion
-	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images = 1, true, treeAPIVersion, imagesVersion
+	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion
 	d.Lifecycle, d.Stage, d.Views = 1, stageVersion, viewSelectVersion
 	d.Dataset = datasetAPI
 	d.Ranges = 1
@@ -197931,6 +197952,7 @@ func (s *Store) makeRootDir(k *rootKind, id string) error {
 const (
 	hookVolumeBlocksStored = "volume-blocks-stored"
 	hookTreeApplied        = "tree-applied"    // a batch was carried out in memory, before its commit
+	hookTablePlanned       = "table-planned"   // a table's change was planned, and its tree is as it was
 	hookTreeSyncReady      = "tree-sync-ready" // a client has sent all content, before the batch
 	hookVolumeRootStaged   = "volume-root-staged"
 	hookVolumeRootRenamed  = "volume-root-renamed"
@@ -208374,7 +208396,8 @@ type FileTree struct {
 	capSums []chunkSum
 	// own are the generations a mount made on its way, under s.vols.mu; nil: the writer's commits all stay. One gets in when
 	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
-	own map[uint64]bool
+	own   map[uint64]bool
+	clean bool // the next commit folds whatever it costs
 }
 
 // FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
@@ -209990,7 +210013,7 @@ func (t *FileTree) foldNow() (bool, error) {
 	for _, r := range v.runs {
 		n += r.size
 	}
-	if n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
+	if t.clean || n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
 		return true, nil
 	}
 	if v.tree.n == 0 {
@@ -211615,6 +211638,7 @@ type FileTreeOp struct {
 	SHA256 string         `json:"sha256,omitempty"` // compose of a file: refuse other bytes
 
 	src   io.Reader
+	least int64      // compose: name whole chunks from this size on (section 16zz2)
 	patch *patchFile // compose: what makes the file out of From, or out of nothing (section 16zz)
 }
 
@@ -254134,6 +254158,8 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3SnapshotListPath: true, "GET " + zeros3SnapshotShowPath: true, "DELETE " + zeros3SnapshotDeletePath: true,
 	"POST " + zeros3SnapshotCreatePath: true, "POST " + zeros3SnapshotCreateIDPath: true,
 	"GET " + zeros3CapturePath: true, "POST " + zeros3CapturePath: true, "DELETE " + zeros3CapturePath: true, "GET " + zeros3CheckpointPath: true, "POST " + zeros3CheckpointPath: true,
+	"GET " + zeros3TablePrefix + "list": true, "GET " + zeros3TablePrefix + "show": true, "GET " + zeros3TablePrefix + "metadata": true, "GET " + zeros3TablePrefix + "files": true,
+	"GET " + zeros3TablePrefix + "check": true, "POST " + zeros3TablePrefix + "commit": true, "POST " + zeros3TablePrefix + "fork": true,
 }
 
 // ownRoute finds the owner in a path, and the path below its prefix.
@@ -254447,7 +254473,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Patch: d.Patch, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Tables: d.Tables, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -257814,6 +257840,7 @@ type TransactionResult struct {
 	Bytes       int64               `json:"bytes"`                 // of the objects written
 	Objects     []TransactionObject `json:"objects,omitempty"`     // those put, in order
 	Roots       []TransactionRooted `json:"roots,omitempty"`       // the generations made, in order
+	Tables      []TableCommit       `json:"tables,omitempty"`      // what changes of tables did, by the tables' IDs
 	DryRun      bool                `json:"dry_run,omitempty"`
 	Operation   string              `json:"operation,omitempty"` // as X-Zeros3-Operation
 }
@@ -258341,6 +258368,14 @@ func (q *TransactionRequest) snapshots(fn func(id string) error) error {
 
 // Transact carries out req (comment of this section).
 func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res TransactionResult, err error) {
+	if slices.ContainsFunc(req.Roots, func(r TransactionRoot) bool { return r.Table != nil }) {
+		tables, free, err := s.tableTxn(ctx, &req)
+		defer free()
+		if err != nil {
+			return res, err
+		}
+		res.Tables = tables
+	}
 	if err := req.check(); err != nil {
 		return res, err
 	}
@@ -258370,6 +258405,13 @@ func (s *Store) Transact(ctx context.Context, req TransactionRequest) (res Trans
 			return TransactionResult{}, err
 		}
 		res.Roots = req.roots.results()
+		for i := range res.Tables {
+			for _, r := range res.Roots {
+				if t := &res.Tables[i]; r.Tree == t.Table {
+					t.Generation, t.Commitment = r.Generation, r.Commitment
+				}
+			}
+		}
 		defer req.roots.end()
 	}
 	if err := ctx.Err(); err != nil {
@@ -258743,6 +258785,8 @@ func (op *operation) beginTransaction(digest [32]byte) (*operationReceipt, error
 
 func writeTransactionError(w http.ResponseWriter, err error) {
 	switch {
+	case slices.ContainsFunc([]error{errTable, errTableConflict, errNoSuchTable, errTableFile}, func(e error) bool { return errors.Is(err, e) }):
+		writeTableError(w, err)
 	case errors.Is(err, errPreconditionFailed):
 		writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", err.Error())
 	case errors.Is(err, errTransaction):
@@ -266081,11 +266125,11 @@ func (x *rootSources) each(ranges []RootRange, fn func(at, n int64, r *RootRange
 // ---- references ---------------------------------------------------------------------
 
 // treeRefs divides [off, off+n) of a source of size bytes into chunks to name and ranges to read. ext is what the source is made of,
-// clipped to the range. See the comment of this section for the rule.
-func treeRefs(ext []ftExt, size, off, n int64) (names []ftExt, read [][2]int64) {
+// clipped to the range. See the comment of this section for the rule. least is cdcMinChunkSize, or less for whole chunks of a file that nobody will edit.
+func treeRefs(ext []ftExt, size, off, n, least int64) (names []ftExt, read [][2]int64) {
 	for _, e := range ext {
 		whole := e.flags != ftInline && e.flags != ftWoven && e.off == 0 && e.n == e.clen
-		if n > ftInlineMax && e.flags != ftInline && (e.n >= cdcMinChunkSize || whole && e.end == size) {
+		if n > ftInlineMax && e.flags != ftInline && (e.n >= cdcMinChunkSize || whole && (e.end == size || e.n >= least)) {
 			names = append(names, e)
 		} else if k := len(read) - 1; k >= 0 && read[k][1] == e.start() {
 			read[k][1] = e.end
@@ -266252,14 +266296,15 @@ func (h *FileTreeFile) finish(want string, a FileTreeAttr) error {
 // treeCompose writes into a file tree.
 type treeCompose struct {
 	*rootSources
-	t *FileTree
+	t     *FileTree
+	least int64 // of treeRefs, 0: as ever
 }
 
 func (t *FileTree) composer() treeCompose {
 	if t.from == nil {
 		t.from = t.st.s.rootSources()
 	}
-	return treeCompose{t.from, t}
+	return treeCompose{t.from, t, 0}
 }
 
 // write puts the ranges into the file, one after the other from at on.
@@ -266311,7 +266356,7 @@ func (x treeCompose) place(h *FileTreeFile, at int64, in *composeInput, off, n i
 			return err
 		}
 	}
-	names, read := treeRefs(ext, in.size, off, n)
+	names, read := treeRefs(ext, in.size, off, n, cmp.Or(x.least, cdcMinChunkSize))
 	if err := x.mapped(h, at, n, names, off); err != nil {
 		return err
 	}
@@ -266351,6 +266396,7 @@ func (x *rootSources) read(in *composeInput, read [][2]int64, fn func(p []byte, 
 func (t *FileTree) compose(op *FileTreeOp, a FileTreeAttr) error {
 	bad := func(why string) error { return ftErr(op.Op, op.Path, fmt.Errorf("%w: %s", errCompose, why)) }
 	x, whole := t.composer(), op.Op == "compose"
+	x.least = op.least
 	if op.patch != nil {
 		return x.patch(op, a)
 	}
@@ -267119,6 +267165,10 @@ type FileTreeApplyOptions struct {
 	Expect     uint64   // refuse unless the head is this generation (0: any)
 	Commitment [32]byte // ... and is this one (zero: not asked)
 	Keep       int      // then delete generations but the newest so many (0: none)
+
+	// plan is called with the head once no one else can change the tree, and decides what each passes on (section 16zz2). With fold the commit
+	// leaves no older nodes in use, which would keep what the batch removes.
+	plan func(head *FileTreeRoot) (fold bool, err error)
 }
 
 // FileTreeApplied is the answer to a batch.
@@ -267157,6 +267207,11 @@ func (s *Store) FileTreeApply(tree string, opt FileTreeApplyOptions, each func(f
 	head := t.Head()
 	if opt.Expect != 0 && (head.Gen != opt.Expect || opt.Commitment != ([32]byte{}) && head.commit != opt.Commitment) {
 		return res, fmt.Errorf("%w: head is %d (%x), expected %d", errVolumeConflict, head.Gen, head.commit[:4], opt.Expect)
+	}
+	if opt.plan != nil {
+		if t.clean, err = opt.plan(head); err != nil {
+			return res, err
+		}
 	}
 	if err := each(func(n int, op *FileTreeOp) error {
 		if err := t.Apply(op); err != nil {
@@ -268964,6 +269019,9 @@ type TransactionRoot struct {
 	Size  int64              `json:"size,omitempty"`  // volume: its size from now on
 	Note  json.RawMessage    `json:"note,omitempty"`  // volume: as for a commit
 
+	// Table (section 16zz2) is a change of the table that the tree is, instead of the rest. Expect may be left out.
+	Table *TableChange `json:"table,omitempty"`
+
 	// last gives Do of one root once the others are staged: what a record of them says.
 	last func(made []TransactionRooted) ([]FileTreeOp, error)
 }
@@ -269051,6 +269109,8 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("needs the UUID of a tree or of a volume")
 		case seen[rootTxnKey(k, id)]:
 			return bad("%s %s is there twice", k.name(), id)
+		case r.Table != nil:
+			return bad("a table changes in a transaction, not here")
 		case r.Create == (r.Expect != 0) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
 		case k == volumeKind && r.Do != nil || k == fileTreeKind && (r.Write != nil || r.Size != 0 || r.Note != nil):
@@ -278165,6 +278225,7049 @@ func patchCreateCmd(cfg syncClientConfig, base, to, out string, opt PatchOptions
 }
 
 // =============================================================================
+// 16zz2. Tables: snapshots of immutable data files, in Iceberg's form (`zeros3 table`, DF212)
+//
+// A table is a set of Parquet files that changes as a whole: files come and go by snapshots, columns have numbers that outlive their names,
+// and each file belongs to one partition. Views (section 16ze) are single files, and a snapshot of a bucket knows keys, not rows or columns.
+//
+// Root. A table is a file tree (section 16za), and a change of the table one generation of it. So there is no second authority: the generation
+// is the commit point and its commitment proves metadata and files together; readers hold it, `tree`, captures, archives, transfers,
+// owners and collection treat it as any tree, and a transaction (section 16zq) can change several tables with objects and volumes at once.
+//
+//	data/...                    the files as they came, byte for byte. Those of the store's objects are named by reference, not copied
+//	metadata/version-hint.text  the number N of the newest metadata file
+//	metadata/vN.metadata.json   schemas, partition specifications, snapshots, branches and tags
+//	metadata/snap-S.avro        a snapshot's manifest list
+//	metadata/S-mK.avro          manifests: data files with their partitions and what is known of their columns
+//
+// These are the files of Apache Iceberg's specification, format version 2, and their addresses are the tree's S3 name, s3://tree-UUID/... (section
+// 16zi). An engine that knows Iceberg reads the table without a word of this protocol, and what the store relies on is what it reads. An address
+// below the table's own location is a path of the tree wherever that lies; so a tree that moved to another server is a table there. A copy under
+// another ID (a fork) still speaks of the first one: the first change writes its manifests anew, which TableFork does at once.
+//
+// All snapshots that a table retains are in its newest generation, as Iceberg has it. A tag holds files because the head names them. Older
+// generations of the tree are not needed for that; expire forgets snapshots and removes files that no other one has, and once the older
+// generations are deleted (keep_generations) collection frees them.
+//
+// Manifests are the leaves of an ordered tree of two levels. Their entries are sorted by partition, then by age. A change writes only the leaves
+// that it touches: new files go where their partition is or next to it while there is room, a leaf that gets too long is divided, one that removals
+// leave nearly empty is joined to a neighbour, and all others are in the next list as they are. Iceberg's usual writers add a manifest with each
+// change and merge them later. What a snapshot removed is in its leaves with the status deleted, as readers of changes expect, and the next
+// writer of the leaf leaves it out. Leaves are compressed; the marker between blocks follows from the schema, so that long lists share chunks.
+//
+// Against two other places for the files' rows. The map of the tree itself, or a scope's catalog (section 16zm), has them by name: it finds a name in
+// few reads, but a plan needs partitions and bounds, for which each footer would be read. And only this store could read it.
+//
+// Columns are fields with numbers. A file that has field numbers is matched by them, and refused if a number means another column here. One without is
+// matched by name, and from then on the table keeps a name mapping (schema.name-mapping.default), for readers as well. Then a name that once was
+// another column's cannot come back while such files may mean the old one by it; Iceberg leaves that to the user. Types that no table has (nanoseconds,
+// unsigned integers, INT96, JSON and others) are refused or, if asked for, left in the files unseen, and the reply names them.
+//
+// Partitions are proven. Every row of a file must have the same partition value; the footer's minimum and maximum say so, or the file is refused.
+// With trust_partition the sender answers for it. A new specification leaves the older files where they are, each under its own.
+//
+// Changes. They are planned on the head while nobody else can change the tree, so two that agree both take effect without a repetition: appends do.
+// What contradicts is a conflict: a file to remove that is gone, a condition (if) that does not hold, a file that is there already. remove_where takes
+// whole files only: it refuses if a file has other rows, too. An operation ID is kept in the snapshot that it made, and is known as long as that is.
+//
+// Plans (TableScan) leave out manifests by the partitions in the list, then files by their partition and the bounds of their columns. What is left may
+// have rows that match; what is left out has none. As in Iceberg no comparison holds for null or for what is no number.
+//
+// The catalog of Iceberg's REST protocol lets engines write (below). Merge-on-read deletes are not known and refused: a snapshot with delete files is
+// neither imported nor committed. So are format versions 1 and 3, and files that are not Parquet, except in imported tables.
+//
+// Prior art: Iceberg's specification (field numbers, manifests, one swap of the metadata, partition evolution, branches and tags); B-trees with copy on
+// write for the leaves. New here is only that one immutable root covers all of it.
+// =============================================================================
+
+// ---- types and schemas ------------------------------------------------------------
+
+// iceType is a type of the Iceberg specification (version 2).
+type iceType struct {
+	kind   string     // boolean, int, long, ..., decimal, fixed; struct, list, map
+	p, s   int        // decimal: precision and scale; fixed: p bytes
+	fields []iceField // struct; list: the element; map: key and value
+}
+
+type iceField struct {
+	id       int
+	name     string
+	required bool
+	typ      *iceType
+	doc      string
+}
+
+type iceSchema struct {
+	id     int
+	ident  []int // identifier fields
+	fields []iceField
+}
+
+var icePrimitives = []string{"boolean", "int", "long", "float", "double", "date", "time", "timestamp", "timestamptz", "string", "uuid", "binary"}
+
+func (t *iceType) nested() bool { return t.kind == "struct" || t.kind == "list" || t.kind == "map" }
+
+func (t *iceType) String() string {
+	switch t.kind {
+	case "decimal":
+		return fmt.Sprintf("decimal(%d, %d)", t.p, t.s)
+	case "fixed":
+		return fmt.Sprintf("fixed[%d]", t.p)
+	}
+	return t.kind
+}
+
+func iceParseType(x string) (*iceType, error) {
+	x = strings.TrimSpace(x)
+	if slices.Contains(icePrimitives, x) {
+		return &iceType{kind: x}, nil
+	}
+	var t iceType
+	if rest, ok := strings.CutPrefix(x, "decimal("); ok && strings.HasSuffix(rest, ")") {
+		p, s, both := strings.Cut(strings.TrimSuffix(rest, ")"), ",")
+		var e1, e2 error
+		t.kind = "decimal"
+		t.p, e1 = strconv.Atoi(strings.TrimSpace(p))
+		t.s, e2 = strconv.Atoi(strings.TrimSpace(s))
+		if both && e1 == nil && e2 == nil && t.p > 0 && t.p <= 38 && t.s >= 0 && t.s <= t.p {
+			return &t, nil
+		}
+	} else if rest, ok := strings.CutPrefix(x, "fixed["); ok && strings.HasSuffix(rest, "]") {
+		n, err := strconv.Atoi(strings.TrimSuffix(rest, "]"))
+		if t = (iceType{kind: "fixed", p: n}); err == nil && n > 0 && n <= 1<<20 {
+			return &t, nil
+		}
+	}
+	return nil, tableErr("%q is no type of a table (format version 2)", x)
+}
+
+type iceFieldJSON struct {
+	ID             int      `json:"id"`
+	Name           string   `json:"name"`
+	Required       bool     `json:"required"`
+	Type           *iceType `json:"type"`
+	Doc            string   `json:"doc,omitempty"`
+	InitialDefault any      `json:"initial-default,omitempty"` // version 3: refused
+	WriteDefault   any      `json:"write-default,omitempty"`
+}
+
+type iceTypeJSON struct {
+	Type            string     `json:"type"`
+	Fields          []iceField `json:"fields,omitempty"`
+	ElementID       int        `json:"element-id,omitempty"`
+	ElementRequired *bool      `json:"element-required,omitempty"`
+	Element         *iceType   `json:"element,omitempty"`
+	KeyID           int        `json:"key-id,omitempty"`
+	Key             *iceType   `json:"key,omitempty"`
+	ValueID         int        `json:"value-id,omitempty"`
+	ValueRequired   *bool      `json:"value-required,omitempty"`
+	Value           *iceType   `json:"value,omitempty"`
+}
+
+func (f iceField) MarshalJSON() ([]byte, error) {
+	return json.Marshal(iceFieldJSON{ID: f.id, Name: f.name, Required: f.required, Type: f.typ, Doc: f.doc})
+}
+
+func (f *iceField) UnmarshalJSON(b []byte) error {
+	var x iceFieldJSON
+	if err := json.Unmarshal(b, &x); err != nil {
+		return err
+	}
+	if x.InitialDefault != nil || x.WriteDefault != nil {
+		return tableErr("column %q has a default value, which format version 2 does not know", x.Name)
+	}
+	if x.Type == nil {
+		return tableErr("column %q has no type", x.Name)
+	}
+	*f = iceField{x.ID, x.Name, x.Required, x.Type, x.Doc}
+	return nil
+}
+
+func (t *iceType) MarshalJSON() ([]byte, error) {
+	switch t.kind {
+	case "struct":
+		return json.Marshal(iceTypeJSON{Type: t.kind, Fields: t.fields})
+	case "list":
+		return json.Marshal(iceTypeJSON{Type: t.kind, ElementID: t.fields[0].id, ElementRequired: &t.fields[0].required, Element: t.fields[0].typ})
+	case "map":
+		return json.Marshal(iceTypeJSON{Type: t.kind, KeyID: t.fields[0].id, Key: t.fields[0].typ,
+			ValueID: t.fields[1].id, ValueRequired: &t.fields[1].required, Value: t.fields[1].typ})
+	}
+	return json.Marshal(t.String())
+}
+
+func (t *iceType) UnmarshalJSON(b []byte) error {
+	var name string
+	if json.Unmarshal(b, &name) == nil {
+		x, err := iceParseType(name)
+		if err == nil {
+			*t = *x
+		}
+		return err
+	}
+	var x iceTypeJSON
+	if err := json.Unmarshal(b, &x); err != nil {
+		return err
+	}
+	yes := func(b *bool) bool { return b != nil && *b }
+	*t = iceType{kind: x.Type}
+	switch {
+	case x.Type == "struct":
+		t.fields = x.Fields
+	case x.Type == "list" && x.Element != nil:
+		t.fields = []iceField{{x.ElementID, "element", yes(x.ElementRequired), x.Element, ""}}
+	case x.Type == "map" && x.Key != nil && x.Value != nil:
+		t.fields = []iceField{{x.KeyID, "key", true, x.Key, ""}, {x.ValueID, "value", yes(x.ValueRequired), x.Value, ""}}
+	default:
+		return tableErr("%q is no type of a table (format version 2)", x.Type)
+	}
+	return nil
+}
+
+type iceSchemaJSON struct {
+	Type   string     `json:"type"`
+	ID     int        `json:"schema-id"`
+	Ident  []int      `json:"identifier-field-ids,omitempty"`
+	Fields []iceField `json:"fields"`
+}
+
+func (s *iceSchema) MarshalJSON() ([]byte, error) {
+	return json.Marshal(iceSchemaJSON{"struct", s.id, s.ident, append([]iceField{}, s.fields...)})
+}
+
+func (s *iceSchema) UnmarshalJSON(b []byte) error {
+	var x iceSchemaJSON
+	if err := json.Unmarshal(b, &x); err != nil {
+		return err
+	}
+	if x.Type != "struct" {
+		return tableErr("a schema is a struct, not %q", x.Type)
+	}
+	*s = iceSchema{x.ID, x.Ident, x.Fields}
+	return nil
+}
+
+// iceWalk calls fn for every field below, with its path of names; fn returns false to stay out of a nested one.
+func iceWalk(fields []iceField, prefix string, fn func(path string, f *iceField, in *iceType) bool) {
+	iceWalkIn(fields, prefix, nil, fn)
+}
+
+func iceWalkIn(fields []iceField, prefix string, in *iceType, fn func(path string, f *iceField, in *iceType) bool) {
+	for i := range fields {
+		f := &fields[i]
+		if p := prefix + f.name; fn(p, f, in) && f.typ.nested() {
+			iceWalkIn(f.typ.fields, p+".", f.typ, fn)
+		}
+	}
+}
+
+func (s *iceSchema) byID(id int) (path string, out *iceField) {
+	iceWalk(s.fields, "", func(p string, f *iceField, _ *iceType) bool {
+		if f.id == id {
+			path, out = p, f
+		}
+		return out == nil
+	})
+	return path, out
+}
+
+func (s *iceSchema) byPath(path string) (out *iceField) {
+	iceWalk(s.fields, "", func(p string, f *iceField, _ *iceType) bool {
+		if p == path {
+			out = f
+		}
+		return out == nil && strings.HasPrefix(path, p+".")
+	})
+	return out
+}
+
+func (s *iceSchema) clone() *iceSchema {
+	c := *s
+	c.ident, c.fields = slices.Clone(s.ident), iceCloneFields(s.fields)
+	return &c
+}
+
+func iceCloneFields(l []iceField) []iceField {
+	l = slices.Clone(l)
+	for i := range l {
+		t := *l[i].typ
+		t.fields = iceCloneFields(t.fields)
+		l[i].typ = &t
+	}
+	return l
+}
+
+func (t *iceType) equal(u *iceType) bool {
+	return t.kind == u.kind && t.p == u.p && t.s == u.s && slices.EqualFunc(t.fields, u.fields, func(a, b iceField) bool {
+		return a.id == b.id && a.name == b.name && a.required == b.required && a.doc == b.doc && a.typ.equal(b.typ)
+	})
+}
+
+// widens reports whether values of from can be read as t: the promotions of the specification.
+func (t *iceType) widens(from *iceType) bool {
+	switch {
+	case t.kind == from.kind && t.kind == "decimal":
+		return t.s == from.s && t.p >= from.p
+	case t.kind == from.kind:
+		return !t.nested() && t.p == from.p
+	}
+	return t.kind == "long" && from.kind == "int" || t.kind == "double" && from.kind == "float"
+}
+
+// check validates a schema: names and numbers that are there once, and types this format has.
+func (s *iceSchema) check() (last int, err error) {
+	ids := map[int]bool{}
+	var walk func(l []iceField, depth int)
+	walk = func(l []iceField, depth int) {
+		names := map[string]bool{}
+		for i := range l {
+			f := &l[i]
+			switch {
+			case err != nil:
+			case f.typ == nil || depth > 32:
+				err = tableErr("column %q has no type, or too deep a one", f.name)
+			case f.name == "" || !utf8.ValidString(f.name) || strings.ContainsAny(f.name, "\x00"):
+				err = tableErr("%q is no name of a column", f.name)
+			case names[f.name]:
+				err = tableErr("two columns are called %q", f.name)
+			case f.id <= 0 || f.id >= 1<<30 || ids[f.id]:
+				err = tableErr("column %q has the number %d, which another one has or none can have", f.name, f.id)
+			default:
+				ids[f.id], names[f.name] = true, true
+				last = max(last, f.id)
+				walk(f.typ.fields, depth+1)
+			}
+		}
+	}
+	if walk(s.fields, 0); err == nil && len(s.fields) == 0 {
+		err = tableErr("a table needs a column")
+	}
+	for _, id := range s.ident {
+		if err == nil && !ids[id] {
+			err = tableErr("identifier field %d is no column", id)
+		}
+	}
+	return last, err
+}
+
+// ---- values -----------------------------------------------------------------------
+//
+// A value is the bytes the specification gives a single one of its type ("binary single-value serialization"): what bounds are
+// written as. nil is null. An int that became a long may still have four bytes.
+
+func iceInt(b []byte) int64 {
+	if len(b) == 4 {
+		return int64(int32(binary.LittleEndian.Uint32(b)))
+	}
+	if len(b) == 8 {
+		return int64(binary.LittleEndian.Uint64(b))
+	}
+	return 0
+}
+
+func iceFloat(b []byte) float64 {
+	if len(b) == 4 {
+		return float64(math.Float32frombits(binary.LittleEndian.Uint32(b)))
+	}
+	if len(b) == 8 {
+		return math.Float64frombits(binary.LittleEndian.Uint64(b))
+	}
+	return 0
+}
+
+func (t *iceType) putInt(v int64) []byte {
+	if t.kind == "int" || t.kind == "date" {
+		return binary.LittleEndian.AppendUint32(nil, uint32(int32(v)))
+	}
+	return binary.LittleEndian.AppendUint64(nil, uint64(v))
+}
+
+func iceBig(b []byte) *big.Int { // two's complement, big endian
+	v := new(big.Int).SetBytes(b)
+	if len(b) > 0 && b[0]&0x80 != 0 {
+		v.Sub(v, new(big.Int).Lsh(big.NewInt(1), uint(8*len(b))))
+	}
+	return v
+}
+
+func iceUnbig(v *big.Int) []byte { // in the fewest bytes
+	n := v.BitLen()/8 + 1
+	if v.Sign() < 0 {
+		if m := new(big.Int).Add(v, big.NewInt(1)); m.BitLen()/8+1 < n {
+			n = m.BitLen()/8 + 1
+		}
+		v = new(big.Int).Add(v, new(big.Int).Lsh(big.NewInt(1), uint(8*n)))
+	}
+	return v.FillBytes(make([]byte, n))
+}
+
+func (t *iceType) integral() bool {
+	switch t.kind {
+	case "int", "long", "date", "time", "timestamp", "timestamptz":
+		return true
+	}
+	return false
+}
+
+func (t *iceType) floating() bool { return t.kind == "float" || t.kind == "double" }
+
+// sized reports whether b can be a value of t.
+func (t *iceType) sized(b []byte) bool {
+	switch t.kind {
+	case "boolean":
+		return len(b) == 1
+	case "int", "date", "float":
+		return len(b) == 4
+	case "long", "time", "timestamp", "timestamptz", "double":
+		return len(b) == 8 || len(b) == 4 && (t.kind == "long" || t.kind == "double")
+	case "decimal":
+		return len(b) > 0 && len(b) <= 17
+	case "uuid":
+		return len(b) == 16
+	case "fixed":
+		return len(b) == t.p
+	}
+	return true
+}
+
+func (t *iceType) compare(a, b []byte) int {
+	switch {
+	case t.integral():
+		return cmp.Compare(iceInt(a), iceInt(b))
+	case t.floating():
+		return cmp.Compare(iceFloat(a), iceFloat(b))
+	case t.kind == "decimal":
+		return iceBig(a).Cmp(iceBig(b))
+	}
+	return bytes.Compare(a, b)
+}
+
+func floorDiv(a, b int64) int64 {
+	q := a / b
+	if a%b != 0 && (a < 0) != (b < 0) {
+		q--
+	}
+	return q
+}
+
+const iceDay = int64(86400e6)
+
+// parse reads a value as people write it: format's inverse.
+func (t *iceType) parse(x string) ([]byte, error) {
+	bad := func() ([]byte, error) { return nil, tableErr("%q is no %s", x, t) }
+	micros := func(layouts ...string) ([]byte, error) {
+		for _, l := range layouts {
+			if v, err := time.Parse(l, x); err == nil && v.Nanosecond()%1000 == 0 {
+				return t.putInt(v.UnixMicro()), nil
+			}
+		}
+		return bad()
+	}
+	switch t.kind {
+	case "boolean":
+		if x == "true" || x == "false" {
+			return []byte{byte(len("false") - len(x))}, nil
+		}
+	case "int", "long":
+		if v, err := strconv.ParseInt(x, 10, map[bool]int{true: 32, false: 64}[t.kind == "int"]); err == nil {
+			return t.putInt(v), nil
+		}
+	case "float":
+		if v, err := strconv.ParseFloat(x, 32); err == nil && v == v {
+			return binary.LittleEndian.AppendUint32(nil, math.Float32bits(float32(v))), nil
+		}
+	case "double":
+		if v, err := strconv.ParseFloat(x, 64); err == nil && v == v {
+			return binary.LittleEndian.AppendUint64(nil, math.Float64bits(v)), nil
+		}
+	case "decimal":
+		r, ok := new(big.Rat).SetString(x)
+		if ok && len(x) < 100 && !strings.ContainsAny(x, "eEpP/_") {
+			r.Mul(r, new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(t.s)), nil)))
+			if r.IsInt() && len(new(big.Int).Abs(r.Num()).String()) <= t.p {
+				return iceUnbig(r.Num()), nil
+			}
+		}
+	case "date":
+		if v, err := time.Parse(time.DateOnly, x); err == nil {
+			return t.putInt(v.Unix() / 86400), nil
+		}
+	case "time":
+		if v, err := time.Parse("15:04:05.999999999", x); err == nil && v.Nanosecond()%1000 == 0 {
+			return t.putInt(int64(v.Sub(v.Truncate(24*time.Hour)) / time.Microsecond)), nil
+		}
+	case "timestamp":
+		return micros("2006-01-02T15:04:05.999999999", "2006-01-02 15:04:05.999999999", time.DateOnly)
+	case "timestamptz":
+		return micros(time.RFC3339Nano, "2006-01-02 15:04:05.999999999Z07:00")
+	case "string":
+		return append([]byte{}, x...), nil
+	case "uuid":
+		if b, err := hex.DecodeString(strings.ReplaceAll(x, "-", "")); err == nil && len(b) == 16 && len(x) == 36 {
+			return b, nil
+		}
+	case "fixed", "binary":
+		if b, err := hex.DecodeString(x); err == nil && (t.kind == "binary" || len(b) == t.p) {
+			return b, nil
+		}
+	}
+	return bad()
+}
+
+func (t *iceType) format(b []byte) string {
+	if !t.sized(b) {
+		return "?" + hex.EncodeToString(b)
+	}
+	switch t.kind {
+	case "boolean":
+		return strconv.FormatBool(b[0] != 0)
+	case "int", "long":
+		return strconv.FormatInt(iceInt(b), 10)
+	case "float":
+		return strconv.FormatFloat(iceFloat(b), 'g', -1, len(b)*8)
+	case "double":
+		return strconv.FormatFloat(iceFloat(b), 'g', -1, 64)
+	case "decimal":
+		return new(big.Rat).SetFrac(iceBig(b), new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(t.s)), nil)).FloatString(t.s)
+	case "date":
+		return time.Unix(iceInt(b)*86400, 0).UTC().Format(time.DateOnly)
+	case "time":
+		return time.UnixMicro(iceInt(b)).UTC().Format("15:04:05.999999")
+	case "timestamp":
+		return time.UnixMicro(iceInt(b)).UTC().Format("2006-01-02T15:04:05.999999")
+	case "timestamptz":
+		return time.UnixMicro(iceInt(b)).UTC().Format("2006-01-02T15:04:05.999999Z")
+	case "string":
+		return string(b)
+	case "uuid":
+		h := hex.EncodeToString(b)
+		return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
+	}
+	return hex.EncodeToString(b)
+}
+
+// iceShort cuts a bound of text or bytes to 16 characters, as writers of the format do; nil if there is no greater one.
+func (t *iceType) short(b []byte, upper bool) []byte {
+	const most = 16
+	if t.kind == "string" {
+		at := 0
+		for range most {
+			if at >= len(b) {
+				return b
+			}
+			_, n := utf8.DecodeRune(b[at:])
+			at += n
+		}
+		if at >= len(b) || !upper {
+			return b[:at]
+		}
+		for r := []rune(string(b[:at])); len(r) > 0; r = r[:len(r)-1] {
+			x := r[len(r)-1] + 1
+			if x == 0xd800 {
+				x = 0xe000
+			}
+			if x <= utf8.MaxRune {
+				return []byte(string(append(r[:len(r)-1], x)))
+			}
+		}
+		return nil
+	}
+	if t.kind == "binary" && len(b) > most {
+		if b = slices.Clone(b[:most]); !upper {
+			return b
+		}
+		for ; len(b) > 0; b = b[:len(b)-1] {
+			if b[len(b)-1]++; b[len(b)-1] != 0 {
+				return b
+			}
+		}
+		return nil
+	}
+	return b
+}
+
+// ---- partitions ---------------------------------------------------------------------
+
+// icePart is a field of a partition specification.
+type icePart struct {
+	Source    int    `json:"source-id"`
+	ID        int    `json:"field-id"`
+	Name      string `json:"name"`
+	Transform string `json:"transform"`
+}
+
+type iceSpec struct {
+	ID     int       `json:"spec-id"`
+	Fields []icePart `json:"fields"`
+}
+
+var iceDate, iceIntType = &iceType{kind: "date"}, &iceType{kind: "int"}
+
+// iceTransform splits "bucket[16]" into its name and number.
+func iceTransform(x string) (name string, n int64, err error) {
+	name, arg, has := strings.Cut(x, "[")
+	switch name {
+	case "identity", "year", "month", "day", "hour", "void":
+		if !has {
+			return name, 0, nil
+		}
+	case "bucket", "truncate":
+		if n, err = strconv.ParseInt(strings.TrimSuffix(arg, "]"), 10, 32); err == nil && n > 0 && strings.HasSuffix(arg, "]") {
+			return name, n, nil
+		}
+	}
+	return "", 0, tableErr("%q is no transform of a partition: identity, bucket[N], truncate[W], year, month, day, hour, void", x)
+}
+
+// result is the type of a partition value made from t, or an error if the transform does not take t.
+func (p *icePart) result(t *iceType) (*iceType, error) {
+	name, _, err := iceTransform(p.Transform)
+	if err != nil {
+		return nil, err
+	}
+	ok := !t.nested()
+	switch name {
+	case "bucket":
+		ok = ok && t.kind != "boolean" && !t.floating()
+	case "truncate":
+		ok = slices.Contains([]string{"int", "long", "decimal", "string", "binary"}, t.kind)
+	case "year", "month", "day":
+		ok = slices.Contains([]string{"date", "timestamp", "timestamptz"}, t.kind)
+	case "hour":
+		ok = t.kind == "timestamp" || t.kind == "timestamptz"
+	}
+	if !ok {
+		return nil, tableErr("partition %s: %s does not take a %s", p.Name, p.Transform, t)
+	}
+	switch name {
+	case "identity", "truncate", "void":
+		return t, nil
+	case "day":
+		return iceDate, nil
+	}
+	return iceIntType, nil
+}
+
+// monotone reports whether a greater value never has a smaller partition.
+func (p *icePart) monotone() bool {
+	return p.Transform != "void" && !strings.HasPrefix(p.Transform, "bucket")
+}
+
+func (p *icePart) apply(t *iceType, b []byte) []byte {
+	name, n, _ := iceTransform(p.Transform)
+	if b == nil || name == "void" {
+		return nil
+	}
+	switch name {
+	case "bucket":
+		return iceIntType.putInt(int64(iceHash(t, b)&math.MaxInt32) % n)
+	case "truncate":
+		switch t.kind {
+		case "int", "long":
+			v := iceInt(b)
+			return t.putInt(v - ((v%n)+n)%n)
+		case "decimal":
+			v, w := iceBig(b), big.NewInt(n)
+			return iceUnbig(new(big.Int).Sub(v, new(big.Int).Mod(v, w)))
+		case "string":
+			at := 0
+			for ; n > 0 && at < len(b); n-- {
+				_, k := utf8.DecodeRune(b[at:])
+				at += k
+			}
+			return b[:at]
+		}
+		return b[:min(int64(len(b)), n)]
+	case "year", "month", "day", "hour":
+		us := iceInt(b)
+		if t.kind == "date" {
+			us *= iceDay
+		}
+		day := floorDiv(us, iceDay)
+		y, m, _ := time.Unix(day*86400, 0).UTC().Date()
+		switch name {
+		case "year":
+			return iceIntType.putInt(int64(y - 1970))
+		case "month":
+			return iceIntType.putInt(int64((y-1970)*12 + int(m) - 1))
+		case "day":
+			return iceDate.putInt(day)
+		}
+		return iceIntType.putInt(floorDiv(us, 3600e6))
+	}
+	return b
+}
+
+// text writes a partition value for people and for names of directories; read is its inverse.
+func (p *icePart) text(t *iceType, b []byte) string {
+	if b == nil {
+		return "null"
+	}
+	switch v := iceInt(b); p.Transform {
+	case "year":
+		return strconv.FormatInt(v+1970, 10)
+	case "month":
+		return fmt.Sprintf("%04d-%02d", 1970+floorDiv(v, 12), v-12*floorDiv(v, 12)+1)
+	case "hour":
+		return time.Unix(v*3600, 0).UTC().Format("2006-01-02-15")
+	}
+	return t.format(b)
+}
+
+func (p *icePart) read(t *iceType, x string) ([]byte, error) {
+	layout := map[string]string{"year": "2006", "month": "2006-01", "hour": "2006-01-02-15"}[p.Transform]
+	if layout == "" {
+		return t.parse(x)
+	}
+	v, err := time.Parse(layout, x)
+	if err != nil {
+		return nil, tableErr("%q is no partition %s (%s)", x, p.Name, layout)
+	}
+	return p.apply(&iceType{kind: "timestamp"}, binary.LittleEndian.AppendUint64(nil, uint64(v.UnixMicro()))), nil
+}
+
+// iceHash is the 32-bit Murmur3 (x86, seed 0) of a value as the specification hashes it.
+func iceHash(t *iceType, b []byte) uint32 {
+	if t.integral() {
+		b = binary.LittleEndian.AppendUint64(nil, uint64(iceInt(b)))
+	}
+	h, n := uint32(0), len(b)
+	mix := func(k uint32) uint32 { return bits.RotateLeft32(k*0xcc9e2d51, 15) * 0x1b873593 }
+	for ; len(b) >= 4; b = b[4:] {
+		h = bits.RotateLeft32(h^mix(binary.LittleEndian.Uint32(b)), 13)*5 + 0xe6546b64
+	}
+	if len(b) > 0 {
+		var last [4]byte
+		copy(last[:], b)
+		h ^= mix(binary.LittleEndian.Uint32(last[:]))
+	}
+	h ^= uint32(n)
+	h = (h ^ h>>16) * 0x85ebca6b
+	h = (h ^ h>>13) * 0xc2b2ae35
+	return h ^ h>>16
+}
+
+// ---- Avro ---------------------------------------------------------------------------
+
+var errTableFile = errors.New("table: damaged metadata file")
+
+// avType is a type of a file's own schema. Fields are found by the numbers the specification gives them.
+type avType struct {
+	kind   string
+	fields []avField // record
+	of     []*avType // union: its branches; array, map: the item
+	size   int       // fixed
+	date   bool      // an int that is a date
+}
+
+type avField struct {
+	name string
+	id   int // -1: none
+	typ  *avType
+}
+
+func avParse(v any, names map[string]*avType, depth int) (*avType, error) {
+	bad := fmt.Errorf("%w: Avro schema", errTableFile)
+	if depth > 40 {
+		return nil, bad
+	}
+	switch x := v.(type) {
+	case string:
+		if slices.Contains([]string{"null", "boolean", "int", "long", "float", "double", "bytes", "string"}, x) {
+			return &avType{kind: x}, nil
+		}
+		if t := names[x]; t != nil {
+			return t, nil
+		}
+	case []any:
+		t := &avType{kind: "union"}
+		for _, b := range x {
+			u, err := avParse(b, names, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			t.of = append(t.of, u)
+		}
+		return t, nil
+	case map[string]any:
+		kind, ok := x["type"].(string)
+		if !ok {
+			return avParse(x["type"], names, depth+1)
+		}
+		t := &avType{kind: kind}
+		if name, ok := x["name"].(string); ok && (kind == "record" || kind == "fixed" || kind == "enum") {
+			defer func() { names[name] = t }() // once it is complete: no type here contains itself, and one that did would have no end
+		}
+		switch kind {
+		case "record":
+			l, _ := x["fields"].([]any)
+			for _, f := range l {
+				m, _ := f.(map[string]any)
+				name, _ := m["name"].(string)
+				id, ok := m["field-id"].(float64)
+				if !ok {
+					id = -1
+				}
+				u, err := avParse(m["type"], names, depth+1)
+				if err != nil {
+					return nil, err
+				}
+				t.fields = append(t.fields, avField{name, int(id), u})
+			}
+			return t, nil
+		case "array", "map":
+			u, err := avParse(x[map[string]string{"array": "items", "map": "values"}[kind]], names, depth+1)
+			t.of = []*avType{u}
+			return t, err
+		case "fixed":
+			n, _ := x["size"].(float64)
+			if t.size = int(n); t.size <= 0 || t.size > 1<<20 {
+				return nil, bad
+			}
+			return t, nil
+		case "enum":
+			return t, nil
+		}
+		u, err := avParse(kind, names, depth+1)
+		if logical, _ := x["logicalType"].(string); err == nil && logical == "date" {
+			u.date = true
+		}
+		return u, err
+	}
+	return nil, bad
+}
+
+// avReader reads values; after a failure bad is set and nothing is left.
+type avReader struct {
+	b    []byte
+	bad  bool
+	work int // values looked at: types of nothing but nulls could have any number of them in no bytes
+}
+
+func (r *avReader) fail() { r.bad, r.b = true, nil }
+
+func (r *avReader) long() int64 {
+	v, n := binary.Varint(r.b)
+	if n <= 0 {
+		r.fail()
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+func (r *avReader) take(n int64) []byte {
+	if n < 0 || n > int64(len(r.b)) {
+		r.fail()
+		return nil
+	}
+	x := r.b[:n:n]
+	r.b = r.b[n:]
+	return x
+}
+
+// pick resolves unions; nil: the value is null.
+func (r *avReader) pick(t *avType) *avType {
+	if r.work--; r.work < 0 {
+		r.fail()
+		return nil
+	}
+	for t.kind == "union" {
+		i := r.long()
+		if i < 0 || i >= int64(len(t.of)) || r.bad {
+			r.fail()
+			return nil
+		}
+		t = t.of[i]
+	}
+	if t.kind == "null" {
+		return nil
+	}
+	return t
+}
+
+func (r *avReader) items(fn func()) {
+	for !r.bad {
+		n := r.long()
+		if n == 0 {
+			return
+		}
+		if n < 0 {
+			n = -n
+			r.long()
+		}
+		if n < 0 || n > int64(len(r.b)) { // no item here is empty
+			r.fail()
+		}
+		for ; n > 0 && !r.bad; n-- {
+			fn()
+		}
+	}
+}
+
+func (r *avReader) skip(t *avType) {
+	if t = r.pick(t); t == nil || r.bad {
+		return
+	}
+	switch t.kind {
+	case "boolean":
+		r.take(1)
+	case "int", "long", "enum":
+		r.long()
+	case "float":
+		r.take(4)
+	case "double":
+		r.take(8)
+	case "bytes", "string":
+		r.take(r.long())
+	case "fixed":
+		r.take(int64(t.size))
+	case "record":
+		for i := range t.fields {
+			r.skip(t.fields[i].typ)
+		}
+	case "array":
+		r.items(func() { r.skip(t.of[0]) })
+	case "map":
+		r.items(func() { r.take(r.long()); r.skip(t.of[0]) })
+	}
+}
+
+func (r *avReader) num(t *avType) (v int64, ok bool) {
+	if t = r.pick(t); t == nil {
+		return 0, false
+	}
+	switch t.kind {
+	case "int", "long":
+		return r.long(), true
+	case "boolean":
+		if b := r.take(1); b != nil {
+			return int64(b[0]), true
+		}
+		return 0, false
+	}
+	r.fail()
+	return 0, false
+}
+
+func (r *avReader) data(t *avType) []byte {
+	if t = r.pick(t); t == nil {
+		return nil
+	}
+	switch t.kind {
+	case "bytes", "string":
+		return r.take(r.long())
+	case "fixed":
+		return r.take(int64(t.size))
+	}
+	r.fail()
+	return nil
+}
+
+// value reads a partition value into the bytes of a value of type of.
+func (r *avReader) value(t *avType, of *iceType) []byte {
+	if t = r.pick(t); t == nil {
+		return nil
+	}
+	switch t.kind {
+	case "int":
+		return iceIntType.putInt(r.long())
+	case "long":
+		return (&iceType{kind: "long"}).putInt(r.long())
+	case "boolean":
+		return r.take(1)
+	case "float":
+		return r.take(4)
+	case "double":
+		return r.take(8)
+	}
+	b := r.data(t)
+	if of.kind == "decimal" && b != nil {
+		return iceUnbig(iceBig(b))
+	}
+	if b == nil {
+		return []byte{}
+	}
+	return b
+}
+
+// avRecords reads an object container file of records and calls fn for each.
+func avRecords(b []byte, fn func(r *avReader, t *avType) error) (meta map[string]string, err error) {
+	bad := func() (map[string]string, error) { return nil, fmt.Errorf("%w: Avro container", errTableFile) }
+	if len(b) < 4 || string(b[:4]) != "Obj\x01" {
+		return bad()
+	}
+	r := &avReader{b: b[4:], work: 1}
+	meta = map[string]string{}
+	r.items(func() {
+		k := string(r.take(r.long()))
+		meta[k] = string(r.take(r.long()))
+	})
+	sync := r.take(16)
+	var js any
+	if r.bad || json.Unmarshal([]byte(meta["avro.schema"]), &js) != nil {
+		return bad()
+	}
+	t, err := avParse(js, map[string]*avType{}, 0)
+	if err != nil {
+		return nil, err
+	}
+	codec := meta["avro.codec"]
+	if t.kind != "record" || codec != "" && codec != "null" && codec != "deflate" {
+		return nil, fmt.Errorf("%w: Avro codec %q", errTableFile, codec)
+	}
+	for len(r.b) > 0 {
+		n, size := r.long(), r.long()
+		block := r.take(size)
+		if end := r.take(16); r.bad || n < 0 || !bytes.Equal(end, sync) {
+			return bad()
+		}
+		if codec == "deflate" {
+			if block, err = tableInflate(block); err != nil {
+				return nil, err
+			}
+		}
+		in := &avReader{b: block, work: 1<<16 + 16*len(block)}
+		for ; n > 0; n-- {
+			if len(in.b) == 0 {
+				return bad()
+			}
+			if err := fn(in, t); err != nil {
+				return nil, err
+			}
+			if in.bad {
+				return bad()
+			}
+		}
+		if len(in.b) != 0 {
+			return bad()
+		}
+	}
+	return meta, nil
+}
+
+func avBytes[T string | []byte](b []byte, x T) []byte {
+	return append(binary.AppendVarint(b, int64(len(x))), x...)
+}
+
+func avOpt(b []byte, there bool) []byte { return append(b, map[bool]byte{false: 0, true: 2}[there]) }
+
+// avWriter makes a container of blocks of about most bytes, each compressed by itself. The marker between them follows from the schema, not
+// from chance, so that long files that say nearly the same share chunks.
+type avWriter struct {
+	out, block []byte
+	most       int
+	n          int64
+	sync       [16]byte
+}
+
+func newAvWriter(schema string, most int, meta [][2]string) *avWriter {
+	w := &avWriter{out: []byte("Obj\x01"), most: most}
+	h := sha256Sum16("zeros3 table " + schema)
+	w.sync = h
+	meta = append([][2]string{{"avro.schema", schema}, {"avro.codec", "deflate"}}, meta...)
+	w.out = binary.AppendVarint(w.out, int64(len(meta)))
+	for _, kv := range meta {
+		w.out = avBytes(avBytes(w.out, kv[0]), kv[1])
+	}
+	w.out = append(append(w.out, 0), w.sync[:]...)
+	return w
+}
+
+func (w *avWriter) end() {
+	if w.n++; len(w.block) >= w.most {
+		w.flush()
+	}
+}
+
+func (w *avWriter) flush() {
+	if w.n > 0 {
+		z := tableDeflate(w.block)
+		w.out = binary.AppendVarint(binary.AppendVarint(w.out, w.n), int64(len(z)))
+		w.out = append(append(w.out, z...), w.sync[:]...)
+	}
+	w.n, w.block = 0, w.block[:0]
+}
+
+func (w *avWriter) done() []byte { w.flush(); return w.out }
+
+// avName makes a name that Avro takes out of any other.
+func avName(x string) string {
+	var b strings.Builder
+	for i, r := range x {
+		switch {
+		case r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || i > 0 && r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r >= '0' && r <= '9':
+			b.WriteString("_" + string(r))
+		default:
+			fmt.Fprintf(&b, "_x%X", r)
+		}
+	}
+	return b.String()
+}
+
+func sha256Sum16(x string) [16]byte { h := sha256.Sum256([]byte(x)); return [16]byte(h[:16]) }
+
+func tableDeflate(b []byte) []byte {
+	var out bytes.Buffer
+	z, _ := flate.NewWriter(&out, flate.DefaultCompression)
+	z.Write(b)
+	z.Close()
+	return out.Bytes()
+}
+
+func tableInflate(b []byte) ([]byte, error) {
+	out, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(b)), tableMaxBlock+1))
+	if err != nil || len(out) > tableMaxBlock {
+		return nil, fmt.Errorf("%w: a compressed block", errTableFile)
+	}
+	return out, nil
+}
+
+var (
+	errTable         = errors.New("table: invalid request")
+	errTableConflict = errors.New("table: conflict")
+	errNoSuchTable   = errors.New("table: no such table")
+)
+
+func tableErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTable}, a...)...)
+}
+
+func tableConflict(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTableConflict}, a...)...)
+}
+
+const (
+	tableMaxFile  = 512 << 20 // a metadata file
+	tableMaxBlock = 64 << 20  // a block of an Avro file, inflated
+	tableMeta     = "metadata/"
+	tableHint     = tableMeta + "version-hint.text"
+	tableMapping  = "schema.name-mapping.default"
+	tableByName   = "zeros3.columns-by-name" // property: a file without field numbers was added
+	tableVersions = "write.metadata.previous-versions-max"
+	tableNameProp = "zeros3.name"
+	tableOpKey    = "zeros3.operation-id"
+	tableChunk    = 512 // a file's chunks of so many bytes are named, shorter ones copied: it is never edited, and small columns are chunks
+)
+
+// Bounds; variables for tests and the lab.
+var (
+	tableBlock     = 16 << 10        // of a manifest list, before compression; a manifest is one block
+	tableLeafBytes = int64(64 << 10) // the entries of a manifest before compression: about a quarter of that is stored
+	tableMaxStats  = 100             // columns whose statistics are kept, as in other writers
+	tableCacheMax  = int64(128 << 20)
+	tableKeepMeta  = 10              // older metadata files
+	tableShare     = int64(16 << 10) // bytes from which the next one names the last one's beginning
+)
+
+// ---- files of a table: rows of manifests ----------------------------------------------
+
+type (
+	iceCount struct {
+		id int
+		n  int64
+	}
+	iceBound struct {
+		id int
+		b  []byte
+	}
+)
+
+func iceCountOf(l []iceCount, id int) (int64, bool) {
+	i, ok := slices.BinarySearchFunc(l, id, func(c iceCount, id int) int { return cmp.Compare(c.id, id) })
+	if !ok {
+		return 0, false
+	}
+	return l[i].n, true
+}
+
+func iceBoundOf(l []iceBound, id int) []byte {
+	i, ok := slices.BinarySearchFunc(l, id, func(c iceBound, id int) int { return cmp.Compare(c.id, id) })
+	if !ok {
+		return nil
+	}
+	return l[i].b
+}
+
+const (
+	tableKept    = 0 // status of an entry
+	tableAdded   = 1
+	tableDeleted = 2
+)
+
+// tableFile is an entry of a manifest: one data file.
+type tableFile struct {
+	status         int
+	snap, seq, fsq int64
+	path, format   string
+	part           [][]byte
+	rows, size     int64
+	sizes          []iceCount // of columns, by field, as those below
+	counts, nulls  []iceCount
+	nans           []iceCount
+	lower, upper   []iceBound
+	splits         []int64
+	sort           int // -1: none
+}
+
+// tableManifest is a row of a manifest list.
+type tableManifest struct {
+	path                string
+	length              int64
+	spec, content       int
+	seq, minSeq, snap   int64
+	added, kept, gone   int
+	rAdded, rKept, rOut int64
+	sums                []tableSummary // by field of the specification
+}
+
+type tableSummary struct {
+	null   bool
+	nan    int8 // -1: not known
+	lo, hi []byte
+}
+
+func (m *tableManifest) live() int { return m.added + m.kept }
+
+// tableLeaf is a decoded manifest. It is shared and never changed.
+type tableLeaf struct {
+	spec    int
+	content string
+	files   []tableFile
+	charge  int64
+}
+
+func tableManifestSchema(spec *iceSpec, types []*iceType) string {
+	var parts []string
+	for i, f := range spec.Fields {
+		t, js := types[i], ""
+		switch t.kind {
+		case "date":
+			js = `{"type":"int","logicalType":"date"}`
+		case "time":
+			js = `{"type":"long","logicalType":"time-micros"}`
+		case "timestamp", "timestamptz":
+			js = fmt.Sprintf(`{"type":"long","logicalType":"timestamp-micros","adjust-to-utc":%v}`, t.kind == "timestamptz")
+		case "decimal":
+			js = fmt.Sprintf(`{"type":"fixed","name":"decimal_%d_%d_f%d","size":%d,"logicalType":"decimal","precision":%d,"scale":%d}`, t.p, t.s, f.ID, iceDecimalSize(t.p), t.p, t.s)
+		case "uuid":
+			js = fmt.Sprintf(`{"type":"fixed","name":"uuid_f%d","size":16,"logicalType":"uuid"}`, f.ID)
+		case "fixed":
+			js = fmt.Sprintf(`{"type":"fixed","name":"fixed_f%d","size":%d}`, f.ID, t.p)
+		case "binary":
+			js = `"bytes"`
+		default:
+			js = strconv.Quote(t.kind)
+		}
+		name, _ := json.Marshal(f.Name)
+		parts = append(parts, fmt.Sprintf(`{"name":%q,"type":["null",%s],"default":null,"field-id":%d,"iceberg-field-name":%s}`, avName(f.Name), js, f.ID, name))
+	}
+	m := func(name string, id, key, val int, typ string) string {
+		return fmt.Sprintf(`{"name":%q,"type":["null",{"type":"array","items":{"type":"record","name":"k%d_v%d","fields":[{"name":"key","type":"int","field-id":%d},{"name":"value","type":%q,"field-id":%d}]},"logicalType":"map"}],"default":null,"field-id":%d}`,
+			name, key, val, key, typ, val, id)
+	}
+	return `{"type":"record","name":"manifest_entry","fields":[{"name":"status","type":"int","field-id":0},` +
+		`{"name":"snapshot_id","type":["null","long"],"default":null,"field-id":1},{"name":"sequence_number","type":["null","long"],"default":null,"field-id":3},` +
+		`{"name":"file_sequence_number","type":["null","long"],"default":null,"field-id":4},{"name":"data_file","type":{"type":"record","name":"r2","fields":[` +
+		`{"name":"content","type":"int","field-id":134},{"name":"file_path","type":"string","field-id":100},{"name":"file_format","type":"string","field-id":101},` +
+		`{"name":"partition","type":{"type":"record","name":"r102","fields":[` + strings.Join(parts, ",") + `]},"field-id":102},` +
+		`{"name":"record_count","type":"long","field-id":103},{"name":"file_size_in_bytes","type":"long","field-id":104},` +
+		m("column_sizes", 108, 117, 118, "long") + "," + m("value_counts", 109, 119, 120, "long") + "," + m("null_value_counts", 110, 121, 122, "long") + "," +
+		m("nan_value_counts", 137, 138, 139, "long") + "," + m("lower_bounds", 125, 126, 127, "bytes") + "," + m("upper_bounds", 128, 129, 130, "bytes") +
+		`,{"name":"split_offsets","type":["null",{"type":"array","items":"long","element-id":133}],"default":null,"field-id":132},` +
+		`{"name":"sort_order_id","type":["null","int"],"default":null,"field-id":140}]},"field-id":2}]}`
+}
+
+// iceDecimalSize is the least number of bytes that hold every decimal of p digits.
+func iceDecimalSize(p int) int {
+	for n := 1; ; n++ {
+		if d := float64(8*n-1) * 0.30102999566398119521; int(d) >= p {
+			return n
+		}
+	}
+}
+
+func (f *tableFile) append(b []byte, types []*iceType) []byte {
+	opt := func(v int64, there bool) {
+		if b = avOpt(b, there); there {
+			b = binary.AppendVarint(b, v)
+		}
+	}
+	b = binary.AppendVarint(b, int64(f.status))
+	opt(f.snap, true)
+	opt(f.seq, true)
+	opt(f.fsq, true)
+	b = avBytes(avBytes(append(b, 0), f.path), f.format)
+	for i, t := range types {
+		v := f.part[i]
+		if b = avOpt(b, v != nil); v == nil {
+			continue
+		}
+		switch {
+		case t.integral():
+			b = binary.AppendVarint(b, iceInt(v))
+		case t.kind == "double" && len(v) == 4:
+			b = binary.LittleEndian.AppendUint64(b, math.Float64bits(iceFloat(v)))
+		case t.kind == "decimal":
+			x := iceBig(v)
+			fill := make([]byte, iceDecimalSize(t.p))
+			copy(fill[max(0, len(fill)-len(v)):], v)
+			for j := 0; j < len(fill)-len(v) && x.Sign() < 0; j++ {
+				fill[j] = 0xff
+			}
+			b = append(b, fill...)
+		case t.kind == "string" || t.kind == "binary":
+			b = avBytes(b, v)
+		default:
+			b = append(b, v...)
+		}
+	}
+	b = binary.AppendVarint(binary.AppendVarint(b, f.rows), f.size)
+	counts := func(l []iceCount) {
+		if b = avOpt(b, len(l) > 0); len(l) > 0 {
+			b = binary.AppendVarint(b, int64(len(l)))
+			for _, c := range l {
+				b = binary.AppendVarint(binary.AppendVarint(b, int64(c.id)), c.n)
+			}
+			b = append(b, 0)
+		}
+	}
+	bounds := func(l []iceBound) {
+		if b = avOpt(b, len(l) > 0); len(l) > 0 {
+			b = binary.AppendVarint(b, int64(len(l)))
+			for _, c := range l {
+				b = avBytes(binary.AppendVarint(b, int64(c.id)), c.b)
+			}
+			b = append(b, 0)
+		}
+	}
+	counts(f.sizes)
+	counts(f.counts)
+	counts(f.nulls)
+	counts(f.nans)
+	bounds(f.lower)
+	bounds(f.upper)
+	if b = avOpt(b, len(f.splits) > 0); len(f.splits) > 0 {
+		b = binary.AppendVarint(b, int64(len(f.splits)))
+		for _, x := range f.splits {
+			b = binary.AppendVarint(b, x)
+		}
+		b = append(b, 0)
+	}
+	opt(int64(f.sort), f.sort >= 0)
+	return b
+}
+
+// tableEncodeLeaf writes a manifest. The entries' paths are what the file says: whole addresses.
+func tableEncodeLeaf(files []tableFile, schema *iceSchema, spec *iceSpec, types []*iceType) []byte {
+	js, _ := json.Marshal(schema)
+	fields, _ := json.Marshal(append([]icePart{}, spec.Fields...))
+	w := newAvWriter(tableManifestSchema(spec, types), 1<<20, [][2]string{{"schema", string(js)}, {"schema-id", strconv.Itoa(schema.id)},
+		{"partition-spec", string(fields)}, {"partition-spec-id", strconv.Itoa(spec.ID)}, {"format-version", "2"}, {"content", "data"}})
+	for i := range files {
+		w.block = files[i].append(w.block, types)
+		w.end()
+	}
+	return w.done()
+}
+
+func tableParseLeaf(b []byte, m *tableManifest, types []*iceType) (*tableLeaf, error) {
+	l := &tableLeaf{spec: m.spec, charge: 256}
+	ints := func(r *avReader, t *avType) (out []iceCount) {
+		if t = r.pick(t); t == nil {
+			return nil
+		}
+		if t.kind != "array" || t.of[0].kind != "record" || len(t.of[0].fields) != 2 {
+			r.fail()
+			return nil
+		}
+		kv := t.of[0].fields
+		r.items(func() {
+			k, _ := r.num(kv[0].typ)
+			n, ok := r.num(kv[1].typ)
+			if ok {
+				out = append(out, iceCount{int(k), n})
+			}
+		})
+		slices.SortFunc(out, func(a, b iceCount) int { return cmp.Compare(a.id, b.id) })
+		l.charge += int64(len(out)) * 16
+		return out
+	}
+	bounds := func(r *avReader, t *avType) (out []iceBound) {
+		if t = r.pick(t); t == nil {
+			return nil
+		}
+		if t.kind != "array" || t.of[0].kind != "record" || len(t.of[0].fields) != 2 {
+			r.fail()
+			return nil
+		}
+		kv := t.of[0].fields
+		r.items(func() {
+			k, _ := r.num(kv[0].typ)
+			out = append(out, iceBound{int(k), append([]byte{}, r.data(kv[1].typ)...)})
+			l.charge += int64(len(out[len(out)-1].b)) + 32
+		})
+		slices.SortFunc(out, func(a, b iceBound) int { return cmp.Compare(a.id, b.id) })
+		return out
+	}
+	meta, err := avRecords(b, func(r *avReader, t *avType) error {
+		f := tableFile{sort: -1, part: make([][]byte, len(types))}
+		var snap, seq, fsq bool
+		content := int64(0)
+		var keyed bool
+		for i := range t.fields {
+			x := &t.fields[i]
+			switch x.id {
+			case 0:
+				v, _ := r.num(x.typ)
+				f.status = int(v)
+			case 1:
+				f.snap, snap = r.num(x.typ)
+			case 3:
+				f.seq, seq = r.num(x.typ)
+			case 4:
+				f.fsq, fsq = r.num(x.typ)
+			case 2:
+				d := r.pick(x.typ)
+				if d == nil || d.kind != "record" {
+					return fmt.Errorf("%w: manifest entry", errTableFile)
+				}
+				for j := range d.fields {
+					y := &d.fields[j]
+					switch y.id {
+					case 134:
+						content, _ = r.num(y.typ)
+					case 100:
+						f.path = string(r.data(y.typ))
+					case 101:
+						f.format = string(r.data(y.typ))
+					case 102:
+						p := r.pick(y.typ)
+						if p == nil || p.kind != "record" || len(p.fields) != len(types) {
+							return fmt.Errorf("%w: a partition of other fields than its specification", errTableFile)
+						}
+						for k := range p.fields {
+							f.part[k] = append([]byte(nil), r.value(p.fields[k].typ, types[k])...)
+						}
+					case 103:
+						f.rows, _ = r.num(y.typ)
+					case 104:
+						f.size, _ = r.num(y.typ)
+					case 108:
+						f.sizes = ints(r, y.typ)
+					case 109:
+						f.counts = ints(r, y.typ)
+					case 110:
+						f.nulls = ints(r, y.typ)
+					case 137:
+						f.nans = ints(r, y.typ)
+					case 125:
+						f.lower = bounds(r, y.typ)
+					case 128:
+						f.upper = bounds(r, y.typ)
+					case 131:
+						keyed = r.data(y.typ) != nil
+					case 132:
+						if s := r.pick(y.typ); s != nil && s.kind == "array" {
+							r.items(func() { v, _ := r.num(s.of[0]); f.splits = append(f.splits, v) })
+						}
+					case 140:
+						if v, ok := r.num(y.typ); ok {
+							f.sort = int(v)
+						}
+					default:
+						r.skip(y.typ)
+					}
+				}
+			default:
+				r.skip(x.typ)
+			}
+		}
+		if r.bad {
+			return nil
+		}
+		if keyed || content != 0 && m.content == 0 {
+			return tableErr("%s is encrypted or no data file", f.path)
+		}
+		if f.status < tableKept || f.status > tableDeleted || f.path == "" || f.rows < 0 || f.size < 0 {
+			return fmt.Errorf("%w: manifest entry", errTableFile)
+		}
+		if !snap { // inherited
+			f.snap = m.snap
+		}
+		if !seq {
+			f.seq = m.seq
+		}
+		if !fsq {
+			f.fsq = m.seq
+		}
+		l.files = append(l.files, f)
+		l.charge += int64(len(f.path)) + 320
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	l.content = meta["content"]
+	return l, nil
+}
+
+const tableListSchema = `{"type":"record","name":"manifest_file","fields":[{"name":"manifest_path","type":"string","field-id":500},` +
+	`{"name":"manifest_length","type":"long","field-id":501},{"name":"partition_spec_id","type":"int","field-id":502},{"name":"content","type":"int","field-id":517},` +
+	`{"name":"sequence_number","type":"long","field-id":515},{"name":"min_sequence_number","type":"long","field-id":516},{"name":"added_snapshot_id","type":"long","field-id":503},` +
+	`{"name":"added_files_count","type":"int","field-id":504},{"name":"existing_files_count","type":"int","field-id":505},{"name":"deleted_files_count","type":"int","field-id":506},` +
+	`{"name":"added_rows_count","type":"long","field-id":512},{"name":"existing_rows_count","type":"long","field-id":513},{"name":"deleted_rows_count","type":"long","field-id":514},` +
+	`{"name":"partitions","type":["null",{"type":"array","items":{"type":"record","name":"r508","fields":[{"name":"contains_null","type":"boolean","field-id":509},` +
+	`{"name":"contains_nan","type":["null","boolean"],"default":null,"field-id":518},{"name":"lower_bound","type":["null","bytes"],"default":null,"field-id":510},` +
+	`{"name":"upper_bound","type":["null","bytes"],"default":null,"field-id":511}]},"element-id":508}],"default":null,"field-id":507}]}`
+
+func tableEncodeList(l []tableManifest, snap, parent, seq int64) []byte {
+	p := "null"
+	if parent != 0 {
+		p = strconv.FormatInt(parent, 10)
+	}
+	w := newAvWriter(tableListSchema, tableBlock, [][2]string{{"snapshot-id", strconv.FormatInt(snap, 10)}, {"parent-snapshot-id", p}, {"sequence-number", strconv.FormatInt(seq, 10)}, {"format-version", "2"}})
+	for i := range l {
+		m, b := &l[i], w.block
+		b = avBytes(b, m.path)
+		for _, v := range []int64{m.length, int64(m.spec), int64(m.content), m.seq, m.minSeq, m.snap, int64(m.added), int64(m.kept), int64(m.gone), m.rAdded, m.rKept, m.rOut} {
+			b = binary.AppendVarint(b, v)
+		}
+		b = append(b, 2)
+		if len(m.sums) > 0 {
+			b = binary.AppendVarint(b, int64(len(m.sums)))
+			for _, s := range m.sums {
+				b = append(b, map[bool]byte{true: 1}[s.null])
+				if b = avOpt(b, s.nan >= 0); s.nan >= 0 {
+					b = append(b, byte(s.nan))
+				}
+				for _, x := range [][]byte{s.lo, s.hi} {
+					if b = avOpt(b, x != nil); x != nil {
+						b = avBytes(b, x)
+					}
+				}
+			}
+		}
+		w.block = append(b, 0)
+		w.end()
+	}
+	return w.done()
+}
+
+func tableParseList(b []byte) (out []tableManifest, err error) {
+	_, err = avRecords(b, func(r *avReader, t *avType) error {
+		m := tableManifest{}
+		for i := range t.fields {
+			x := &t.fields[i]
+			n := func() int64 { v, _ := r.num(x.typ); return v }
+			switch x.id {
+			case 500:
+				m.path = string(r.data(x.typ))
+			case 501:
+				m.length = n()
+			case 502:
+				m.spec = int(n())
+			case 517:
+				m.content = int(n())
+			case 515:
+				m.seq = n()
+			case 516:
+				m.minSeq = n()
+			case 503:
+				m.snap = n()
+			case 504:
+				m.added = int(n())
+			case 505:
+				m.kept = int(n())
+			case 506:
+				m.gone = int(n())
+			case 512:
+				m.rAdded = n()
+			case 513:
+				m.rKept = n()
+			case 514:
+				m.rOut = n()
+			case 507:
+				a := r.pick(x.typ)
+				if a == nil {
+					continue
+				}
+				if a.kind != "array" || a.of[0].kind != "record" {
+					return fmt.Errorf("%w: manifest list", errTableFile)
+				}
+				r.items(func() {
+					s := tableSummary{nan: -1}
+					for j := range a.of[0].fields {
+						y := &a.of[0].fields[j]
+						switch y.id {
+						case 509:
+							v, _ := r.num(y.typ)
+							s.null = v != 0
+						case 518:
+							if v, ok := r.num(y.typ); ok {
+								s.nan = int8(v)
+							}
+						case 510:
+							s.lo = r.data(y.typ)
+						case 511:
+							s.hi = r.data(y.typ)
+						default:
+							r.skip(y.typ)
+						}
+					}
+					m.sums = append(m.sums, s)
+				})
+			default:
+				r.skip(x.typ)
+			}
+		}
+		if out = append(out, m); m.path == "" && !r.bad {
+			return fmt.Errorf("%w: manifest list", errTableFile)
+		}
+		return nil
+	})
+	return out, err
+}
+
+// ---- metadata ---------------------------------------------------------------------
+
+// tableMetadata is a metadata file of format version 2. What grows comes before what always changes, so that the next file shares its chunks.
+type tableMetadata struct {
+	Version       int                 `json:"format-version"`
+	UUID          string              `json:"table-uuid"`
+	Location      string              `json:"location"`
+	Schemas       []*iceSchema        `json:"schemas"`
+	Specs         []*iceSpec          `json:"partition-specs"`
+	SortOrders    json.RawMessage     `json:"sort-orders"`
+	Properties    map[string]string   `json:"properties,omitempty"`
+	Snapshots     []*tableSnapshot    `json:"snapshots,omitempty"`
+	SnapshotLog   []tableLogEntry     `json:"snapshot-log,omitempty"`
+	MetadataLog   []tableMetaLog      `json:"metadata-log,omitempty"`
+	Refs          map[string]tableRef `json:"refs,omitempty"`
+	LastSeq       int64               `json:"last-sequence-number"`
+	LastUpdated   int64               `json:"last-updated-ms"`
+	LastColumn    int                 `json:"last-column-id"`
+	CurrentSchema int                 `json:"current-schema-id"`
+	DefaultSpec   int                 `json:"default-spec-id"`
+	LastPartition int                 `json:"last-partition-id"`
+	DefaultSort   int                 `json:"default-sort-order-id"`
+	Current       *int64              `json:"current-snapshot-id,omitempty"`
+}
+
+type tableSnapshot struct {
+	ID       int64             `json:"snapshot-id"`
+	Parent   *int64            `json:"parent-snapshot-id,omitempty"`
+	Seq      int64             `json:"sequence-number"`
+	Time     int64             `json:"timestamp-ms"`
+	List     string            `json:"manifest-list"`
+	Summary  map[string]string `json:"summary,omitempty"`
+	SchemaID *int              `json:"schema-id,omitempty"`
+}
+
+type tableLogEntry struct {
+	ID   int64 `json:"snapshot-id"`
+	Time int64 `json:"timestamp-ms"`
+}
+
+type tableMetaLog struct {
+	File string `json:"metadata-file"`
+	Time int64  `json:"timestamp-ms"`
+}
+
+type tableRef struct {
+	ID        int64  `json:"snapshot-id"`
+	Type      string `json:"type"` // branch or tag
+	MinKeep   *int   `json:"min-snapshots-to-keep,omitempty"`
+	MaxAge    *int64 `json:"max-snapshot-age-ms,omitempty"`
+	MaxRefAge *int64 `json:"max-ref-age-ms,omitempty"`
+}
+
+func parseTableMetadata(b []byte) (*tableMetadata, error) {
+	if len(b) > 2 && b[0] == 0x1f && b[1] == 0x8b {
+		z, err := gzip.NewReader(bytes.NewReader(b))
+		if err == nil {
+			b, err = io.ReadAll(io.LimitReader(z, tableMaxFile))
+		}
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", errTableFile, err)
+		}
+	}
+	m := &tableMetadata{}
+	if err := json.Unmarshal(b, m); err != nil {
+		if errors.Is(err, errTable) {
+			return nil, err
+		}
+		return nil, fmt.Errorf("%w: %v", errTableFile, err)
+	}
+	if m.Version != 2 {
+		return nil, tableErr("format version %d; only version 2 is known", m.Version)
+	}
+	bad := func(what string) (*tableMetadata, error) {
+		return nil, fmt.Errorf("%w: metadata without its %s", errTableFile, what)
+	}
+	for _, s := range m.Schemas {
+		if s == nil {
+			return bad("schemas")
+		}
+		last, err := s.check()
+		if err != nil {
+			return nil, err
+		}
+		m.LastColumn = max(m.LastColumn, last)
+	}
+	if m.schema(m.CurrentSchema) == nil {
+		return bad("current schema")
+	}
+	if m.spec(m.DefaultSpec) == nil {
+		return bad("partition specification")
+	}
+	if m.Current != nil && (*m.Current == -1 || *m.Current == 0) {
+		m.Current = nil
+	}
+	if m.Refs == nil {
+		m.Refs = map[string]tableRef{}
+	}
+	if m.Properties == nil {
+		m.Properties = map[string]string{}
+	}
+	if _, ok := m.Refs["main"]; !ok && m.Current != nil {
+		m.Refs["main"] = tableRef{ID: *m.Current, Type: "branch"}
+	}
+	for _, r := range m.Refs {
+		if m.snapshot(r.ID) == nil {
+			return bad("snapshots")
+		}
+	}
+	for _, s := range m.Specs {
+		if _, err := m.partTypes(s); err != nil {
+			return nil, err
+		}
+	}
+	return m, nil
+}
+
+func (m *tableMetadata) schema(id int) *iceSchema {
+	if i := slices.IndexFunc(m.Schemas, func(s *iceSchema) bool { return s.id == id }); i >= 0 {
+		return m.Schemas[i]
+	}
+	return nil
+}
+
+func (m *tableMetadata) spec(id int) *iceSpec {
+	if i := slices.IndexFunc(m.Specs, func(s *iceSpec) bool { return s.ID == id }); i >= 0 {
+		return m.Specs[i]
+	}
+	return nil
+}
+
+func (m *tableMetadata) snapshot(id int64) *tableSnapshot {
+	if i := slices.IndexFunc(m.Snapshots, func(s *tableSnapshot) bool { return s.ID == id }); i >= 0 {
+		return m.Snapshots[i]
+	}
+	return nil
+}
+
+// column finds a field, also one that the current schema has no more.
+func (m *tableMetadata) column(id int) *iceField {
+	if _, f := m.schema(m.CurrentSchema).byID(id); f != nil {
+		return f
+	}
+	for _, s := range slices.Backward(m.Schemas) {
+		if _, f := s.byID(id); f != nil {
+			return f
+		}
+	}
+	return nil
+}
+
+// partTypes returns the types of a specification's values.
+func (m *tableMetadata) partTypes(s *iceSpec) (out []*iceType, err error) {
+	for i := range s.Fields {
+		f := m.column(s.Fields[i].Source)
+		if f == nil {
+			return nil, fmt.Errorf("%w: partition %s of no column", errTableFile, s.Fields[i].Name)
+		}
+		t, err := s.Fields[i].result(f.typ)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, nil
+}
+
+func (m *tableMetadata) clone() *tableMetadata { // of what a change edits; schemas, specifications and snapshots are replaced, not changed
+	c := *m
+	c.Schemas, c.Specs, c.Snapshots = slices.Clone(m.Schemas), slices.Clone(m.Specs), slices.Clone(m.Snapshots)
+	c.SnapshotLog, c.MetadataLog = slices.Clone(m.SnapshotLog), slices.Clone(m.MetadataLog)
+	c.Properties, c.Refs = map[string]string{}, map[string]tableRef{}
+	for k, v := range m.Properties {
+		c.Properties[k] = v
+	}
+	for k, v := range m.Refs {
+		c.Refs[k] = v
+	}
+	return &c
+}
+
+// ---- a table in a generation of a tree ---------------------------------------------------
+
+// tableWork is what a store keeps for its tables: whose turn it is, and decoded manifests.
+type tableWork struct {
+	mu    sync.Mutex
+	turns map[string]*tableTurn
+
+	cmu   sync.Mutex
+	leafs map[[32]byte]*list.Element
+	lru   list.List
+	bytes int64
+}
+
+type tableTurn struct {
+	mu sync.Mutex
+	n  int
+}
+
+// turn waits until no other change of the table is being planned here.
+func (w *tableWork) turn(id string) func() {
+	w.mu.Lock()
+	if w.turns == nil {
+		w.turns = map[string]*tableTurn{}
+	}
+	t := w.turns[id]
+	if t == nil {
+		t = &tableTurn{}
+		w.turns[id] = t
+	}
+	t.n++
+	w.mu.Unlock()
+	t.mu.Lock()
+	return func() {
+		t.mu.Unlock()
+		w.mu.Lock()
+		if t.n--; t.n == 0 {
+			delete(w.turns, id)
+		}
+		w.mu.Unlock()
+	}
+}
+
+type tableCached struct {
+	key  [32]byte
+	leaf *tableLeaf
+}
+
+func (w *tableWork) get(key [32]byte) *tableLeaf {
+	w.cmu.Lock()
+	defer w.cmu.Unlock()
+	if e := w.leafs[key]; e != nil {
+		w.lru.MoveToFront(e)
+		return e.Value.(*tableCached).leaf
+	}
+	return nil
+}
+
+func (w *tableWork) put(key [32]byte, l *tableLeaf) {
+	w.cmu.Lock()
+	defer w.cmu.Unlock()
+	if w.leafs == nil {
+		w.leafs = map[[32]byte]*list.Element{}
+	}
+	if w.leafs[key] != nil {
+		return
+	}
+	w.leafs[key] = w.lru.PushFront(&tableCached{key, l})
+	for w.bytes += l.charge; w.bytes > tableCacheMax && w.lru.Len() > 1; {
+		c := w.lru.Remove(w.lru.Back()).(*tableCached)
+		delete(w.leafs, c.key)
+		w.bytes -= c.leaf.charge
+	}
+}
+
+func tableLocation(id string) string { return "s3://" + treeBucketPrefix + id }
+
+// tableView is a table as one generation of its tree has it, or as a change is making it.
+type tableView struct {
+	s        *Store
+	id       string
+	rd       *FileTreeReader // nil: a table that is being made
+	version  int
+	meta     *tableMetadata
+	metaTime int64
+	fresh    map[string][]byte // files a change adds, by path in the tree
+	free     func()
+	far      func(at string) ([]byte, error) // another table, out of buckets: reads by address
+
+	files, bytes atomicCount // metadata read
+}
+
+type atomicCount struct {
+	mu sync.Mutex
+	n  int64
+}
+
+func (c *atomicCount) add(n int64) { c.mu.Lock(); c.n += n; c.mu.Unlock() }
+func (c *atomicCount) get() int64  { c.mu.Lock(); defer c.mu.Unlock(); return c.n }
+
+func (s *Store) tableOpen(id string, gen uint64) (*tableView, error) {
+	rd, err := s.FileTreeOpenReader(id, gen)
+	if errors.Is(err, errNoSuchFileTree) {
+		return nil, fmt.Errorf("%w: %s", errNoSuchTable, volKey(id, gen))
+	} else if err != nil {
+		return nil, err
+	}
+	v := &tableView{s: s, id: id, rd: rd}
+	v.free = s.beginRead()
+	if err := v.load(); err != nil {
+		v.close()
+		return nil, err
+	}
+	return v, nil
+}
+
+func (v *tableView) close() {
+	if v.free != nil {
+		v.free()
+	}
+	if v.rd != nil {
+		v.rd.Close()
+	}
+}
+
+func tableMetaPath(n int) string { return fmt.Sprintf("%sv%d.metadata.json", tableMeta, n) }
+
+func (v *tableView) load() error {
+	b, err := v.read(tableHint)
+	if errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("%w: tree %s has none", errNoSuchTable, v.id)
+	} else if err != nil {
+		return err
+	}
+	if v.version, err = strconv.Atoi(strings.TrimSpace(string(b))); err != nil || v.version < 1 {
+		return fmt.Errorf("%w: %s", errTableFile, tableHint)
+	}
+	if b, err = v.read(tableMetaPath(v.version)); err == nil {
+		if v.meta, err = parseTableMetadata(b); err == nil {
+			v.metaTime = v.meta.LastUpdated
+		}
+	}
+	return err
+}
+
+// read returns a file of the tree, whole.
+func (v *tableView) read(p string) ([]byte, error) {
+	if b, ok := v.fresh[p]; ok {
+		return b, nil
+	}
+	if v.rd == nil {
+		return nil, fs.ErrNotExist
+	}
+	f, err := v.rd.Open(p)
+	if err != nil {
+		return nil, err
+	}
+	if f.Info.Size > tableMaxFile {
+		return nil, fmt.Errorf("%w: %s has %d bytes", errTableFile, p, f.Info.Size)
+	}
+	b := make([]byte, f.Info.Size)
+	if n, err := f.ReadAt(b, 0); n < len(b) {
+		return nil, cmpErr(err, io.ErrUnexpectedEOF)
+	}
+	v.files.add(1)
+	v.bytes.add(int64(len(b)))
+	return b, nil
+}
+
+// rel turns an address of the table's metadata into a path of its tree.
+func (v *tableView) rel(at string) (string, error) {
+	for _, loc := range []string{v.meta.Location, tableLocation(v.id)} {
+		if p, ok := strings.CutPrefix(at, strings.TrimSuffix(loc, "/")+"/"); ok && p != "" && path.Clean(p) == p && p[0] != '.' {
+			return p, nil
+		}
+	}
+	return "", fmt.Errorf("%w: %s is outside of the table", errTableFile, at)
+}
+
+// file reads what the metadata names.
+func (v *tableView) file(at string) ([]byte, error) {
+	if v.far != nil {
+		return v.far(at)
+	}
+	p, err := v.rel(at)
+	if err != nil {
+		return nil, err
+	}
+	return v.read(p)
+}
+
+func (v *tableView) manifests(s *tableSnapshot) ([]tableManifest, error) {
+	if s == nil {
+		return nil, nil
+	}
+	b, err := v.file(s.List)
+	if err != nil {
+		return nil, err
+	}
+	return tableParseList(b)
+}
+
+func (v *tableView) leaf(m *tableManifest) (*tableLeaf, error) {
+	spec := v.meta.spec(m.spec)
+	if spec == nil {
+		return nil, fmt.Errorf("%w: %s has the unknown partition specification %d", errTableFile, m.path, m.spec)
+	}
+	types, err := v.meta.partTypes(spec)
+	if err != nil {
+		return nil, err
+	}
+	h, known := sha256.New(), false
+	if v.far == nil { // which bytes it has, the tree's map says without reading them
+		p, err := v.rel(m.path)
+		if err != nil {
+			return nil, err
+		}
+		if known, err = v.identify(h, p); err != nil {
+			return nil, err
+		}
+	}
+	// What it inherits from its row, and how partitions are read, is part of what it is.
+	fmt.Fprint(h, m.spec, " ", m.content, " ", m.snap, " ", m.seq, types)
+	key := [32]byte(h.Sum(nil))
+	if known {
+		if l := v.s.tables.get(key); l != nil {
+			return l, nil
+		}
+	}
+	b, err := v.file(m.path)
+	if err != nil {
+		return nil, err
+	}
+	l, err := tableParseLeaf(b, m, types)
+	if err == nil && known {
+		v.s.tables.put(key, l)
+	}
+	return l, err
+}
+
+// identify writes what a file of the generation consists of: digests of chunks, or its bytes if they are in the map.
+func (v *tableView) identify(h io.Writer, p string) (bool, error) {
+	if _, ok := v.fresh[p]; ok || v.rd == nil {
+		return false, nil
+	}
+	i, err := v.rd.Stat(p)
+	if err != nil {
+		return false, err
+	}
+	ext, err := v.rd.st.view.extents(i.Ino, 0, i.Size)
+	for j := range ext {
+		fmt.Fprint(h, ext[j].end, " ")
+		h.Write(ext[j].encode())
+	}
+	fmt.Fprint(h, i.Size, " ")
+	return err == nil, err
+}
+
+// leaves reads manifests at once and gives them to fn in order.
+func (v *tableView) leaves(l []*tableManifest, fn func(m *tableManifest, l *tableLeaf) error) error {
+	const batch = 64
+	for ; len(l) > 0; l = l[min(batch, len(l)):] {
+		part := l[:min(batch, len(l))]
+		got, errs := make([]*tableLeaf, len(part)), make([]error, len(part))
+		parallelFor(len(part), min(8, maintWorkers()*2), 1, func(i int) { got[i], errs[i] = v.leaf(part[i]) })
+		for i := range part {
+			if errs[i] != nil {
+				return errs[i]
+			}
+			if err := fn(part[i], got[i]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func tablePointers(l []tableManifest, keep func(m *tableManifest) bool) (out []*tableManifest) {
+	for i := range l {
+		if keep == nil || keep(&l[i]) {
+			out = append(out, &l[i])
+		}
+	}
+	return out
+}
+
+// at finds the snapshot that a request names: by number, name of a branch or tag, or time; without any, the current one. nil: the table has none.
+func (m *tableMetadata) at(snapshot int64, ref string, asOf string) (*tableSnapshot, error) {
+	given := 0
+	for _, x := range []bool{snapshot != 0, ref != "", asOf != ""} {
+		if x {
+			given++
+		}
+	}
+	switch {
+	case given > 1:
+		return nil, tableErr("a state is named by a snapshot, a branch or tag, or a time")
+	case snapshot != 0:
+		if s := m.snapshot(snapshot); s != nil {
+			return s, nil
+		}
+		return nil, fmt.Errorf("%w: snapshot %d", errNoSuchTable, snapshot)
+	case asOf != "":
+		t, err := time.Parse(time.RFC3339Nano, asOf)
+		if err != nil {
+			return nil, tableErr("a time is given as RFC 3339, not %q", asOf)
+		}
+		var id int64
+		for _, e := range m.SnapshotLog {
+			if e.Time <= t.UnixMilli() {
+				id = e.ID
+			}
+		}
+		if s := m.snapshot(id); s != nil {
+			return s, nil
+		}
+		return nil, fmt.Errorf("%w: no snapshot of %s is there any more", errNoSuchTable, asOf)
+	case ref != "" && ref != "main":
+		r, ok := m.Refs[ref]
+		if !ok {
+			return nil, fmt.Errorf("%w: branch or tag %q", errNoSuchTable, ref)
+		}
+		return m.snapshot(r.ID), nil
+	}
+	if m.Current == nil {
+		return nil, nil
+	}
+	return m.snapshot(*m.Current), nil
+}
+
+// ---- Parquet files ------------------------------------------------------------------
+
+// icePQColumn is a field of a Parquet file's schema as a table sees it.
+type icePQColumn struct {
+	name     string
+	id       int // the file's field number, -1: none
+	required bool
+	typ      *iceType // nil: of no type that a table has (why); of nested ones only the kind
+	why      string
+	kids     []*icePQColumn
+	leaf     int  // of a primitive: the place among the column chunks
+	whole    bool // a decimal kept in an integer
+}
+
+// pqStats is what the row groups together say of a column chunk's column.
+type pqStats struct {
+	size, values int64
+	nulls        int64 // -1: not known
+	lo, hi       []byte
+	none         bool // a row group without bounds
+}
+
+// pqInfo is what a table needs of a data file.
+type pqInfo struct {
+	size, rows int64
+	columns    []*icePQColumn
+	leaves     []*icePQColumn
+	stats      []pqStats
+	splits     []int64
+}
+
+func pqRead(size int64, read func(off, n int64) ([]byte, error)) (*pqInfo, error) {
+	damaged := errors.New("parquet: damaged footer")
+	if size < 12 {
+		return nil, tableErr("it is no Parquet file")
+	}
+	const first = 64 << 10
+	n := min(size, first)
+	end, err := read(size-n, n)
+	if err != nil {
+		return nil, err
+	}
+	foot := int64(binary.LittleEndian.Uint32(end[n-8:]))
+	if string(end[n-4:]) != "PAR1" || foot > size-12 {
+		return nil, tableErr("it is no Parquet file, or one with an encrypted footer")
+	}
+	if foot > pqFooterMax {
+		return nil, tableErr("a Parquet footer of %d bytes", foot)
+	}
+	raw := end
+	if foot+8 > n {
+		if raw, err = read(size-8-foot, foot); err != nil {
+			return nil, err
+		}
+	} else {
+		raw = end[n-8-foot : n-8]
+	}
+	r := &tcReader{b: raw}
+	meta := r.fields(0)
+	if r.err != nil {
+		return nil, r.err
+	}
+	if meta.index(8) >= 0 {
+		return nil, tableErr("the Parquet file is encrypted")
+	}
+	list := func(f *tcFields, id int16) []*tcFields {
+		l, _ := tcGet[*tcList](f, id)
+		s, ok := tcStructs(l)
+		if !ok && l != nil {
+			r.fail()
+		}
+		return s
+	}
+	p := &pqInfo{size: size}
+	p.rows, _ = tcGet[int64](meta, 3)
+	schema := list(meta, 2)
+	if len(schema) == 0 || p.rows < 0 {
+		return nil, damaged
+	}
+	at := 1
+	top, _ := tcGet[int64](schema[0], 5)
+	for range top {
+		c := p.column(schema, &at, 0)
+		if c == nil {
+			return nil, damaged
+		}
+		if c.why != "" {
+			c.typ = nil
+		}
+		p.columns = append(p.columns, c)
+	}
+	if at != len(schema) {
+		return nil, damaged
+	}
+	p.stats = make([]pqStats, len(p.leaves))
+	orders := list(meta, 7)
+	rows := int64(0)
+	for _, g := range list(meta, 4) {
+		cols := list(g, 1)
+		if len(cols) != len(p.leaves) {
+			return nil, damaged
+		}
+		n, _ := tcGet[int64](g, 3)
+		rows += n
+		for i, cc := range cols {
+			md, ok := tcGet[*tcFields](cc, 3)
+			if cc.index(1) >= 0 || cc.index(8) >= 0 || cc.index(9) >= 0 || !ok {
+				return nil, tableErr("a column chunk is encrypted or in another file")
+			}
+			off, ok := tcGet[int64](md, 9)
+			if d, there := tcGet[int64](md, 11); there && d > 0 && d < off {
+				off = d
+			}
+			if !ok || off < 4 || off >= size {
+				return nil, damaged
+			}
+			if i == 0 {
+				p.splits = append(p.splits, off)
+			}
+			s := &p.stats[i]
+			v, _ := tcGet[int64](md, 5)
+			z, _ := tcGet[int64](md, 7)
+			s.values += v
+			s.size += z
+			st, _ := tcGet[*tcFields](md, 12)
+			nulls := int64(-1)
+			var lo, hi []byte
+			if st != nil {
+				if x, ok := tcGet[int64](st, 3); ok && x >= 0 && x <= v {
+					nulls = x
+				}
+				if i < len(orders) || p.leaves[i].plainOrder() { // otherwise the order that min and max follow is not known
+					lo, _ = tcGet[[]byte](st, 6)
+					hi, _ = tcGet[[]byte](st, 5)
+				}
+			}
+			if nulls < 0 || s.nulls < 0 {
+				s.nulls = -1
+			} else {
+				s.nulls += nulls
+			}
+			if nulls == v {
+				continue // all null, or empty: no bounds, and none needed
+			}
+			if t := p.leaves[i].typ; t != nil {
+				lo, hi = p.leaves[i].bound(lo), p.leaves[i].bound(hi)
+				switch {
+				case lo == nil || hi == nil || t.compare(lo, hi) > 0:
+					s.none = true
+				case s.lo == nil:
+					s.lo, s.hi = lo, hi
+				default:
+					if t.compare(lo, s.lo) < 0 {
+						s.lo = lo
+					}
+					if t.compare(hi, s.hi) > 0 {
+						s.hi = hi
+					}
+				}
+			}
+		}
+	}
+	if r.err != nil {
+		return nil, r.err
+	}
+	if rows != p.rows {
+		return nil, damaged
+	}
+	if !slices.IsSorted(p.splits) {
+		p.splits = nil
+	}
+	for i := range p.stats {
+		if s := &p.stats[i]; s.none {
+			s.lo, s.hi = nil, nil
+		}
+	}
+	return p, nil
+}
+
+func (p *pqInfo) column(schema []*tcFields, at *int, depth int) *icePQColumn {
+	if *at >= len(schema) || depth > 32 {
+		return nil
+	}
+	f := schema[*at]
+	*at++
+	name, _ := tcGet[[]byte](f, 4)
+	c := &icePQColumn{name: string(name), id: -1, leaf: -1}
+	if id, ok := tcGet[int64](f, 9); ok && id >= 0 && id < 1<<31 {
+		c.id = int(id)
+	}
+	rep, _ := tcGet[int64](f, 3)
+	c.required = rep == 0
+	conv, hasConv := tcGet[int64](f, 6)
+	logical := int16(0)
+	var arg *tcFields
+	if l, ok := tcGet[*tcFields](f, 10); ok && len(*l) == 1 {
+		logical = (*l)[0].id
+		arg, _ = (*l)[0].v.(*tcFields)
+	}
+	n, _ := tcGet[int64](f, 5)
+	if f.index(1) >= 0 { // a primitive
+		if n > 0 {
+			return nil
+		}
+		c.leaf = len(p.leaves)
+		p.leaves = append(p.leaves, c)
+		c.typ, c.why = pqPrimitive(f, logical, arg, conv, hasConv)
+		phys, _ := tcGet[int64](f, 1)
+		c.whole = phys == 1 || phys == 2
+	} else {
+		for ; n > 0; n-- {
+			k := p.column(schema, at, depth+1)
+			if k == nil {
+				return nil
+			}
+			c.kids = append(c.kids, k)
+		}
+		c.group(logical, conv, hasConv && (rep != 2 || conv != 2)) // what is repeated in a map has this mark, too
+	}
+	if rep == 2 && c.why == "" { // group looks at what is repeated by itself; anywhere else it is an old form of a list
+		c.why = "a repeated field"
+	}
+	return c
+}
+
+// group finds what a group stands for. Of lists and maps the forms with three levels are known.
+func (c *icePQColumn) group(logical int16, conv int64, hasConv bool) {
+	usable := func(k *icePQColumn) bool { return k.typ != nil && k.why == "" }
+	old := len(c.kids) == 1 && (c.kids[0].name == "array" || c.kids[0].name == c.name+"_tuple") // the repeated group is the element itself
+	fail := func(why string) { c.typ, c.kids, c.why = nil, nil, why }
+	switch {
+	case logical == 3 || logical == 0 && hasConv && conv == 3:
+		if len(c.kids) != 1 || c.kids[0].why != "a repeated field" || len(c.kids[0].kids) != 1 || !usable(c.kids[0].kids[0]) || old {
+			fail("a list of another form than three levels, or of an unknown type")
+			return
+		}
+		c.typ, c.kids = &iceType{kind: "list"}, c.kids[0].kids
+	case logical == 2 || logical == 0 && hasConv && (conv == 1 || conv == 2):
+		if len(c.kids) != 1 || c.kids[0].why != "a repeated field" || len(c.kids[0].kids) != 2 || !usable(c.kids[0].kids[0]) || !usable(c.kids[0].kids[1]) {
+			fail("a map of another form than three levels, or of an unknown type")
+			return
+		}
+		c.typ, c.kids = &iceType{kind: "map"}, c.kids[0].kids
+	case logical != 0 || hasConv:
+		fail(fmt.Sprintf("a group of the logical type %d", max(int64(logical), conv)))
+	case !slices.ContainsFunc(c.kids, usable):
+		fail("a group without a column of a known type")
+	default:
+		for _, k := range c.kids {
+			if k.why != "" {
+				k.typ = nil
+			}
+		}
+		c.typ = &iceType{kind: "struct"}
+	}
+}
+
+func pqPrimitive(f *tcFields, logical int16, arg *tcFields, conv int64, hasConv bool) (*iceType, string) {
+	phys, _ := tcGet[int64](f, 1)
+	width, _ := tcGet[int64](f, 2)
+	is := func(kind string) (*iceType, string) { return &iceType{kind: kind}, "" }
+	physical := []string{"BOOLEAN", "INT32", "INT64", "INT96", "FLOAT", "DOUBLE", "BYTE_ARRAY", "FIXED_LEN_BYTE_ARRAY"}
+	if phys < 0 || phys >= int64(len(physical)) {
+		return nil, "an unknown physical type"
+	}
+	no := func(what string) (*iceType, string) { return nil, what + " in " + physical[phys] }
+	if logical == 0 && hasConv { // the older annotation, as the newer one
+		utc := &tcFields{{1, tcTrue, true}}
+		unit := func(n int16) { utc.set(2, tcStruct, &tcFields{{n, tcStruct, &tcFields{}}}) }
+		whole := func(bits int64, signed bool) { arg = &tcFields{{1, 3, bits}, {2, tcTrue, signed}} }
+		switch conv {
+		case 0:
+			logical = 1
+		case 4:
+			logical = 4
+		case 5:
+			logical = 5
+			s, _ := tcGet[int64](f, 7)
+			p, _ := tcGet[int64](f, 8)
+			arg = &tcFields{{1, tcI32, s}, {2, tcI32, p}}
+		case 6:
+			logical = 6
+		case 7, 8:
+			logical, arg = 7, utc
+			unit(int16(conv - 6))
+		case 9, 10:
+			logical, arg = 8, utc
+			unit(int16(conv - 8))
+		case 11, 12, 13, 14:
+			logical = 10
+			whole(8<<(conv-11), false)
+		case 15, 16, 17, 18:
+			logical = 10
+			whole(8<<(conv-15), true)
+		case 19:
+			logical = 12
+		case 20:
+			logical = 13
+		default:
+			return no(fmt.Sprintf("the converted type %d", conv))
+		}
+	}
+	unit := func() int16 {
+		if u, _ := tcGet[*tcFields](arg, 2); u != nil && len(*u) == 1 {
+			return (*u)[0].id
+		}
+		return 0
+	}
+	if arg == nil {
+		arg = &tcFields{}
+	}
+	switch logical {
+	case 0:
+		switch phys {
+		case 0:
+			return is("boolean")
+		case 1:
+			return is("int")
+		case 2:
+			return is("long")
+		case 4:
+			return is("float")
+		case 5:
+			return is("double")
+		case 6:
+			return is("binary")
+		case 7:
+			if width > 0 && width <= 1<<20 {
+				return &iceType{kind: "fixed", p: int(width)}, ""
+			}
+		}
+		return nil, physical[phys]
+	case 1:
+		if phys == 6 {
+			return is("string")
+		}
+	case 5:
+		s, _ := tcGet[int64](arg, 1)
+		p, _ := tcGet[int64](arg, 2)
+		if p > 0 && p <= 38 && s >= 0 && s <= p && (phys == 1 || phys == 2 || phys == 6 || phys == 7) {
+			return &iceType{kind: "decimal", p: int(p), s: int(s)}, ""
+		}
+		return no("a decimal")
+	case 6:
+		if phys == 1 {
+			return is("date")
+		}
+	case 7:
+		if phys == 2 && unit() == 2 {
+			return is("time")
+		}
+		return no("a time that is not in microseconds")
+	case 8:
+		utc, _ := tcGet[bool](arg, 1)
+		if u := unit(); phys == 2 && (u == 1 || u == 2) {
+			t := &iceType{kind: map[bool]string{true: "timestamptz", false: "timestamp"}[utc]}
+			if u == 1 {
+				t.s = 1 // milliseconds; only here
+			}
+			return t, ""
+		}
+		return no("a time stamp in nanoseconds")
+	case 10:
+		w, _ := tcGet[int64](arg, 1)
+		if signed, _ := tcGet[bool](arg, 2); !signed {
+			return no("unsigned integers")
+		}
+		if phys == 1 && w <= 32 {
+			return is("int")
+		}
+		if phys == 2 && w == 64 {
+			return is("long")
+		}
+	case 14:
+		if phys == 7 && width == 16 {
+			return is("uuid")
+		}
+	}
+	names := map[int16]string{4: "an enumeration", 11: "nothing but nulls", 12: "JSON", 13: "BSON", 15: "half precision", 16: "a variant", 17: "a geometry", 18: "a geography"}
+	return no(cmp.Or(names[logical], fmt.Sprintf("the logical type %d", logical)))
+}
+
+func (c *icePQColumn) plainOrder() bool {
+	return c.typ != nil && (c.typ.integral() || c.typ.kind == "boolean")
+}
+
+// bound turns a minimum or maximum of the file into a value; nil: not usable. Decimals and milliseconds are written in another form there.
+func (c *icePQColumn) bound(b []byte) []byte {
+	t := c.typ
+	if b == nil {
+		return nil
+	}
+	switch {
+	case t.kind == "decimal":
+		if c.whole {
+			if len(b) != 4 && len(b) != 8 {
+				return nil
+			}
+			return iceUnbig(big.NewInt(iceInt(b)))
+		}
+		if len(b) == 0 || len(b) > 32 {
+			return nil
+		}
+		if b = iceUnbig(iceBig(b)); len(b) > 16 {
+			return nil
+		}
+		return b
+	case t.s == 1 && t.kind != "decimal":
+		if v := iceInt(b); len(b) == 8 && v < math.MaxInt64/1000 && v > math.MinInt64/1000 {
+			return binary.LittleEndian.AppendUint64(nil, uint64(v*1000))
+		}
+		return nil
+	case !t.sized(b):
+		return nil
+	case t.floating():
+		if v := iceFloat(b); v != v {
+			return nil
+		}
+	}
+	return slices.Clone(b)
+}
+
+// ---- schemas out of files, and what a file is to a schema --------------------------------
+
+// ids reports how many columns of a table's types have a field number, and how many there are.
+func (p *pqInfo) ids() (with, all int) {
+	var walk func(l []*icePQColumn)
+	walk = func(l []*icePQColumn) {
+		for _, c := range l {
+			if c.typ == nil {
+				continue
+			}
+			if all++; c.id > 0 {
+				with++
+			}
+			walk(c.kids)
+		}
+	}
+	walk(p.columns)
+	return with, all
+}
+
+// iceTypeOf makes the type of a file's column, each field numbered by next.
+func (c *icePQColumn) iceTypeOf(next func(*icePQColumn) int) *iceType {
+	t := *c.typ
+	if t.kind != "decimal" {
+		t.s = 0
+	}
+	t.fields = nil
+	names := map[string][]string{"list": {"element"}, "map": {"key", "value"}}[t.kind]
+	for i, k := range c.kids {
+		if k.typ == nil {
+			continue
+		}
+		f := iceField{name: k.name, id: next(k)}
+		if names != nil {
+			f.name, f.required = names[i], names[i] == "key"
+		}
+		f.typ = k.iceTypeOf(next)
+		t.fields = append(t.fields, f)
+	}
+	return &t
+}
+
+// iceName is an entry of a name mapping: which names in files without field numbers mean a field.
+type iceName struct {
+	ID     *int      `json:"field-id,omitempty"`
+	Names  []string  `json:"names"`
+	Fields []iceName `json:"fields,omitempty"`
+}
+
+// iceNames brings a mapping up to date with a schema: what is there is known by its name, too. Older names stay.
+func iceNames(old []iceName, fields []iceField) []iceName {
+	out := slices.Clone(old)
+	for i := range fields {
+		f := &fields[i]
+		j := slices.IndexFunc(out, func(n iceName) bool { return n.ID != nil && *n.ID == f.id })
+		if j < 0 {
+			j, out = len(out), append(out, iceName{ID: &f.id})
+		}
+		if !slices.Contains(out[j].Names, f.name) {
+			out[j].Names = append(slices.Clone(out[j].Names), f.name)
+		}
+		if f.typ.nested() {
+			out[j].Fields = iceNames(out[j].Fields, f.typ.fields)
+		}
+	}
+	return out
+}
+
+func (m *tableMetadata) names() (out []iceName, err error) {
+	if x := m.Properties[tableMapping]; x != "" {
+		if err = json.Unmarshal([]byte(x), &out); err != nil {
+			err = fmt.Errorf("%w: property %s: %v", errTableFile, tableMapping, err)
+		}
+	}
+	return out, err
+}
+
+// tableMatch says which field each column of a file is.
+type tableMatch struct {
+	m        *tableMetadata
+	schema   *iceSchema
+	file     *pqInfo
+	byID     bool
+	field    map[*icePQColumn]int      // leaves of the table's types: the field
+	typ      map[*icePQColumn]*iceType // ... its type now
+	repeated map[*icePQColumn]bool
+	unknown  []string // columns that the table has no field for
+	opaque   []string // of types that no table has
+}
+
+// tableUnknown is a column that a schema lacks, or one that it has narrower.
+type tableUnknown struct {
+	path  string
+	in    int // the struct's field, 0: the table
+	c     *icePQColumn
+	field int // the one to widen
+}
+
+// match finds each column's field. News are what merge may add.
+func (m *tableMetadata) match(p *pqInfo, schema *iceSchema) (x *tableMatch, news []tableUnknown, err error) {
+	with, all := p.ids()
+	x = &tableMatch{m: m, schema: schema, file: p, byID: with > 0, field: map[*icePQColumn]int{}, typ: map[*icePQColumn]*iceType{}, repeated: map[*icePQColumn]bool{}}
+	if with > 0 && with < all {
+		return nil, nil, tableErr("only %d of the file's %d columns have a field number", with, all)
+	}
+	names, err := m.names()
+	if err != nil {
+		return nil, nil, err
+	}
+	names = iceNames(names, schema.fields)
+	seen := map[int]string{}
+	var walk func(l []*icePQColumn, fields []iceField, names []iceName, prefix string, in int, kind string, rep bool) error
+	walk = func(l []*icePQColumn, fields []iceField, names []iceName, prefix string, in int, kind string, rep bool) error {
+		for i, c := range l {
+			name := c.name
+			if kind == "list" {
+				name = "element"
+			} else if kind == "map" {
+				name = []string{"key", "value"}[i]
+			}
+			at := prefix + name
+			if c.typ == nil {
+				x.opaque = append(x.opaque, at+" ("+c.why+")")
+				continue
+			}
+			id := 0
+			var sub []iceName
+			if x.byID {
+				id = c.id
+			} else if j := slices.IndexFunc(names, func(n iceName) bool { return n.ID != nil && slices.Contains(n.Names, name) }); j >= 0 {
+				id, sub = *names[j].ID, names[j].Fields
+			}
+			if was, twice := seen[id]; id != 0 && twice {
+				return tableErr("columns %s and %s of the file are the same field %d", was, at, id)
+			}
+			seen[id] = at
+			j := slices.IndexFunc(fields, func(f iceField) bool { return f.id == id })
+			if j < 0 {
+				if old := m.column(id); id != 0 && old != nil { // it was dropped, or is elsewhere now
+					if cur, _ := schema.byID(id); cur != "" {
+						return tableErr("column %s of the file has the number of %s", at, cur)
+					}
+					if x.byID && !m.called(id, name) {
+						return tableErr("column %s of the file has the number %d, which was another column's", at, id)
+					}
+					continue
+				}
+				x.unknown = append(x.unknown, at)
+				news = append(news, tableUnknown{at, in, c, 0})
+				continue
+			}
+			f := &fields[j]
+			if x.byID && kind == "" && !m.called(id, name) {
+				return tableErr("column %s of the file has the number %d, which the table calls %s: the file is another table's", at, id, f.name)
+			}
+			t := c.iceTypeOf(func(*icePQColumn) int { return 0 })
+			if f.typ.kind != t.kind && (f.typ.nested() || t.nested()) {
+				return tableErr("column %s is a %s in the file and a %s in the table", at, t.kind, f.typ.kind)
+			}
+			if t.nested() {
+				if err := walk(c.kids, f.typ.fields, sub, at+".", f.id, strings.TrimPrefix(t.kind, "struct"), rep || t.kind != "struct"); err != nil {
+					return err
+				}
+				continue
+			}
+			if !f.typ.widens(t) {
+				if t.widens(f.typ) {
+					news = append(news, tableUnknown{at, in, c, f.id})
+					x.field[c], x.typ[c], x.repeated[c] = f.id, t, rep
+					continue
+				}
+				return tableErr("column %s is a %s in the file and a %s in the table", at, t, f.typ)
+			}
+			if s := p.stats[c.leaf]; f.required && !rep && !c.required && s.nulls != 0 {
+				return tableErr("column %s must not be null, and the file does not say that it never is", at)
+			}
+			x.field[c], x.typ[c], x.repeated[c] = f.id, f.typ, rep
+		}
+		return nil
+	}
+	if err := walk(p.columns, schema.fields, names, "", 0, "", false); err != nil {
+		return nil, nil, err
+	}
+	for i := range schema.fields { // a required column that the file lacks
+		if f := &schema.fields[i]; f.required {
+			if _, there := seen[f.id]; !there {
+				return nil, nil, tableErr("the file lacks the column %s, which must not be null", f.name)
+			}
+		}
+	}
+	return x, news, nil
+}
+
+// called reports whether a schema of the table ever gave the field this name.
+func (m *tableMetadata) called(id int, name string) bool {
+	return slices.ContainsFunc(m.Schemas, func(s *iceSchema) bool { _, f := s.byID(id); return f != nil && f.name == name })
+}
+
+// fill writes the statistics of the file into its entry, and returns the exact ones by field.
+func (x *tableMatch) fill(f *tableFile) map[int]pqStats {
+	exact := map[int]pqStats{}
+	f.rows, f.size, f.splits, f.sort = x.file.rows, x.file.size, x.file.splits, -1
+	kept := 0
+	for i, c := range x.file.leaves {
+		id, ok := x.field[c]
+		if !ok {
+			continue
+		}
+		s, t := x.file.stats[i], x.typ[c]
+		if s.lo != nil && t.kind == "long" && len(s.lo) == 4 {
+			s.lo, s.hi = t.putInt(iceInt(s.lo)), t.putInt(iceInt(s.hi))
+		} else if s.lo != nil && t.kind == "double" && len(s.lo) == 4 {
+			wide := func(b []byte) []byte { return binary.LittleEndian.AppendUint64(nil, math.Float64bits(iceFloat(b))) }
+			s.lo, s.hi = wide(s.lo), wide(s.hi)
+		}
+		if s.lo != nil && t.floating() { // a writer may leave out the sign of zero
+			if iceFloat(s.lo) == 0 {
+				s.lo = make([]byte, len(s.lo))
+				s.lo[len(s.lo)-1] = 0x80
+			}
+			if iceFloat(s.hi) == 0 {
+				s.hi = make([]byte, len(s.hi))
+			}
+		}
+		if !x.repeated[c] {
+			exact[id] = s
+		}
+		if kept++; kept > tableMaxStats {
+			continue
+		}
+		f.sizes = append(f.sizes, iceCount{id, s.size})
+		f.counts = append(f.counts, iceCount{id, s.values})
+		if x.repeated[c] {
+			continue
+		}
+		if s.nulls >= 0 {
+			f.nulls = append(f.nulls, iceCount{id, s.nulls})
+		}
+		if s.lo != nil {
+			if b := t.short(s.lo, false); b != nil {
+				f.lower = append(f.lower, iceBound{id, b})
+			}
+			if b := t.short(s.hi, true); b != nil {
+				f.upper = append(f.upper, iceBound{id, b})
+			}
+		}
+	}
+	byID := func(a, b iceCount) int { return cmp.Compare(a.id, b.id) }
+	slices.SortFunc(f.sizes, byID)
+	slices.SortFunc(f.counts, byID)
+	slices.SortFunc(f.nulls, byID)
+	slices.SortFunc(f.lower, func(a, b iceBound) int { return cmp.Compare(a.id, b.id) })
+	slices.SortFunc(f.upper, func(a, b iceBound) int { return cmp.Compare(a.id, b.id) })
+	return exact
+}
+
+// ---- requests -----------------------------------------------------------------------
+
+// TableChange is one change of a table: everything in it takes effect as one generation, or nothing.
+type TableChange struct {
+	Table  string       `json:"table,omitempty"`
+	Create bool         `json:"create,omitempty"`       // there is none of this ID, which the client made ("": the server makes one)
+	Import *TableImport `json:"import,omitempty"`       // create: take over an Iceberg table
+	If     *TableIf     `json:"if,omitempty"`           // refuse unless
+	OpID   string       `json:"operation_id,omitempty"` // a change that makes a snapshot is made once
+
+	Schema     json.RawMessage    `json:"schema,omitempty"`     // create: Iceberg's form
+	Evolve     []TableEvolve      `json:"evolve,omitempty"`     // the next schema
+	Partition  *[]TablePartition  `json:"partition,omitempty"`  // how files that are added from now on are partitioned
+	Properties map[string]*string `json:"properties,omitempty"` // null removes one
+
+	Ref           string            `json:"ref,omitempty"` // the branch whose files change (main)
+	Add           []TableAdd        `json:"add,omitempty"`
+	Remove        []string          `json:"remove,omitempty"`       // paths of files
+	RemoveWhere   []TableTerm       `json:"remove_where,omitempty"` // all files whose every row matches; one that matches in part refuses the change
+	RemoveAll     bool              `json:"remove_all,omitempty"`
+	SameRows      bool              `json:"same_rows,omitempty"`      // the files added hold the rows of those removed, laid out anew
+	MergeSchema   bool              `json:"merge_schema,omitempty"`   // new and wider columns of the files change the schema
+	AllowUnmapped bool              `json:"allow_unmapped,omitempty"` // columns that the table does not have, or cannot, stay in the files unseen
+	Summary       map[string]string `json:"summary,omitempty"`        // kept with the snapshot
+
+	Refs   []TableRefChange `json:"refs,omitempty"`
+	Expire *TableExpire     `json:"expire,omitempty"`
+	Keep   int              `json:"keep_generations,omitempty"` // then delete generations of the tree but the newest so many
+	DryRun bool             `json:"dry_run,omitempty"`
+
+	ice *iceCommit // what a commit from Iceberg's catalog has beside
+}
+
+// TableIf are the conditions of a change.
+type TableIf struct {
+	Generation uint64 `json:"generation,omitempty"`
+	Snapshot   *int64 `json:"snapshot,omitempty"` // of Ref; 0: it has none
+	Schema     *int   `json:"schema,omitempty"`
+	Spec       *int   `json:"spec,omitempty"`
+}
+
+// TableImport names the metadata file of an Iceberg table that lies in a bucket.
+type TableImport struct {
+	Metadata string `json:"metadata"`          // s3://BUCKET/KEY
+	History  string `json:"history,omitempty"` // all (every snapshot that is there) or current
+	// Moved says where files are now that the metadata names elsewhere: old beginnings of addresses, and s3://BUCKET/PREFIX.
+	Moved map[string]string `json:"moved,omitempty"`
+}
+
+// TableEvolve is one step to the next schema. Paths are names joined by dots.
+type TableEvolve struct {
+	Op       string   `json:"op"` // add, drop, rename, widen, optional
+	Path     string   `json:"path"`
+	To       string   `json:"to,omitempty"` // rename: the new name, without a path
+	Type     *iceType `json:"type,omitempty"`
+	Required bool     `json:"required,omitempty"` // add: only while the table has no files
+	Doc      string   `json:"doc,omitempty"`
+}
+
+// TablePartition is a field of a partition specification.
+type TablePartition struct {
+	Column    string `json:"column"`
+	Transform string `json:"transform"`
+	Name      string `json:"name,omitempty"`
+}
+
+// TableAdd is a data file: a Parquet file of any root, which keeps its bytes; or with From a bucket and a prefix all of them below.
+type TableAdd struct {
+	From      ComposeSource      `json:"from"`
+	Path      string             `json:"path,omitempty"`            // in the table ("": made from its partition and name)
+	Partition map[string]*string `json:"partition,omitempty"`       // null: null
+	Trust     bool               `json:"trust_partition,omitempty"` // the partition is as given, though the file does not prove it
+
+	part       [][]byte // the partition as values
+	rows, size int64    // what a manifest says
+}
+
+// TableRefChange makes, moves or removes a branch or tag.
+type TableRefChange struct {
+	Name        string `json:"name"`
+	Type        string `json:"type,omitempty"`     // tag or branch, of a new one
+	Snapshot    int64  `json:"snapshot,omitempty"` // 0: that of From
+	From        string `json:"from,omitempty"`     // another branch or tag ("": main)
+	Remove      bool   `json:"remove,omitempty"`
+	FastForward bool   `json:"fast_forward,omitempty"` // refuse unless the new snapshot descends from the present one
+	IfSnapshot  *int64 `json:"if_snapshot,omitempty"`
+}
+
+// TableExpire forgets snapshots, and files that no other one has. What a branch or tag names stays, and of each branch the newest.
+type TableExpire struct {
+	Keep      int     `json:"keep,omitempty"`      // of each branch (1)
+	Before    string  `json:"before,omitempty"`    // RFC 3339: only older ones
+	Snapshots []int64 `json:"snapshots,omitempty"` // only these
+}
+
+// TableCommit is the reply.
+type TableCommit struct {
+	Table      string `json:"table"`
+	Status     string `json:"status"` // committed, unchanged, repeated or planned
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment,omitempty"`
+	Metadata   string `json:"metadata"` // what an Iceberg reader is given
+	Schema     int    `json:"schema_id"`
+	Spec       int    `json:"spec_id"`
+	Ref        string `json:"ref,omitempty"`
+	Snapshot   int64  `json:"snapshot_id,omitempty"` // of Ref, or of main
+	Seq        int64  `json:"sequence_number,omitempty"`
+
+	Added          int      `json:"files_added,omitempty"`
+	Removed        int      `json:"files_removed,omitempty"`
+	AddedRows      int64    `json:"records_added,omitempty"`
+	RemovedRows    int64    `json:"records_removed,omitempty"`
+	Unmapped       []string `json:"unmapped_columns,omitempty"`
+	Manifests      int      `json:"manifests_written"`
+	Reused         int      `json:"manifests_reused"`
+	MetadataBytes  int64    `json:"metadata_bytes"` // of the files written, before chunks are shared
+	Expired        int      `json:"snapshots_expired,omitempty"`
+	FilesDeleted   int      `json:"files_deleted,omitempty"`
+	BytesDeleted   int64    `json:"bytes_deleted,omitempty"`
+	OldGenerations int      `json:"generations_deleted,omitempty"`
+}
+
+// tableSource is a file to add, looked at.
+type tableSource struct {
+	add  *TableAdd
+	from ComposeSource // pinned to what was looked at
+	info *pqInfo
+	name string
+}
+
+const tableMaxAdd = 200000
+
+// tableSources opens the files of a change and reads their footers. What it finds stays true: each is named by its version.
+func (s *Store) tableSources(ctx context.Context, x *TableChange) (out []tableSource, err error) {
+	h := s.rootSources()
+	defer h.held.close()
+	var in []*composeInput
+	take := func(a *TableAdd, src ComposeSource) error {
+		if len(out) == tableMaxAdd {
+			return tableErr("more than %d files at once", tableMaxAdd)
+		}
+		i, res, err := h.held.open(&src)
+		if err != nil {
+			return err
+		}
+		at := src.Key
+		if src.Bucket != "" {
+			src.Version, src.ETag = res.Version, res.ETag
+		} else if src.Snapshot == "" {
+			src.Generation, src.Commitment, at = res.Generation, res.Commitment, src.Path
+		}
+		if i.tar != nil || i.size > ftMaxFile {
+			return tableErr("%s cannot be a data file", at)
+		}
+		id := sha256.Sum256(fmt.Appendf(nil, "%s\x00%s\x00%s\x00%d\x00%s\x00%s\x00%d", src.ETag, src.Snapshot, src.Commitment, src.Generation, src.Volume, at, i.size))
+		if src.ETag != "" { // the same content under another key is another file only if its path is given
+			id = sha256.Sum256(fmt.Appendf(nil, "%s\x00%d", res.ETag, i.size))
+		}
+		base := path.Base(at)
+		ext := path.Ext(base)
+		stem := strings.TrimSuffix(base, ext)
+		if stem == "" || len(base) > 180 || !utf8.ValidString(base) || strings.ContainsFunc(base, func(r rune) bool { return r < ' ' || r == 127 || strings.ContainsRune(`\?#%*:|"<>`, r) }) {
+			stem, ext = "file", ".parquet"
+		}
+		in = append(in, i)
+		out = append(out, tableSource{add: a, from: src, name: fmt.Sprintf("%s-%x%s", stem, id[:6], cmp.Or(ext, ".parquet"))})
+		return nil
+	}
+	for i := range x.Add {
+		a := &x.Add[i]
+		if a.From.Bucket == "" || a.From.Key != "" {
+			if err := take(a, a.From); err != nil {
+				return nil, fmt.Errorf("file %d: %w", i, err)
+			}
+			continue
+		}
+		if a.Path != "" || a.From != (ComposeSource{Bucket: a.From.Bucket, Prefix: a.From.Prefix}) {
+			return nil, tableErr("everything below a prefix is named by a bucket and the prefix, and gets no path")
+		}
+		n := len(out)
+		for after := ""; ; {
+			page, err := s.ListObjectsV2(a.From.Bucket, a.From.Prefix, "", after, 1000)
+			if err != nil {
+				return nil, err
+			}
+			for _, o := range page.contents {
+				if !strings.HasSuffix(strings.ToLower(o.key), ".parquet") {
+					continue
+				}
+				if err := take(a, ComposeSource{Bucket: a.From.Bucket, Key: o.key}); err != nil {
+					return nil, fmt.Errorf("s3://%s/%s: %w", a.From.Bucket, o.key, err)
+				}
+			}
+			if !page.truncated {
+				break
+			}
+			after = page.lastConsumedKey
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		if len(out) == n {
+			return nil, tableErr("there is no .parquet file below s3://%s/%s", a.From.Bucket, a.From.Prefix)
+		}
+	}
+	errs := make([]error, len(out))
+	parallelFor(len(out), min(8, 2*maintWorkers()), 1, func(i int) {
+		if errs[i] = ctx.Err(); errs[i] != nil {
+			return
+		}
+		out[i].info, errs[i] = pqRead(in[i].size, func(off, n int64) ([]byte, error) {
+			b := make([]byte, n)
+			r := in[i].open(off, n)
+			defer r.Close()
+			_, err := io.ReadFull(r, b)
+			return b, err
+		})
+	})
+	for i, err := range errs {
+		if err != nil {
+			if f := out[i].from; !errors.Is(err, context.Canceled) {
+				err = fmt.Errorf("%s: %w", cmp.Or(f.Key, f.Path, f.Volume), err)
+			}
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// ---- one change, planned on one generation ----------------------------------------------
+
+type tableEdit struct {
+	v     *tableView
+	m     *tableMetadata // the next one
+	x     *TableChange
+	now   int64
+	dirty bool
+	moved bool // it was another table's: what came before is not its history
+
+	puts []string // new metadata files, in v.fresh
+	data []FileTreeOp
+	dirs map[string]bool
+	drop map[string]int64 // files that go: their size
+	here map[string]bool  // data files that come
+	res  *TableCommit
+	as   *tableSnapshot // the snapshot has this number and summary
+}
+
+func (e *tableEdit) at(rel string) string { return e.m.Location + "/" + rel }
+
+func (e *tableEdit) put(rel string, b []byte) {
+	if _, twice := e.v.fresh[rel]; !twice {
+		e.puts = append(e.puts, rel)
+	}
+	e.v.fresh[rel] = b
+	e.res.MetadataBytes += int64(len(b))
+}
+
+func tableRandomID() int64 {
+	var b [8]byte
+	for {
+		cryptorand.Read(b[:])
+		if v := int64(binary.LittleEndian.Uint64(b[:]) >> 1); v > 1<<32 {
+			return v
+		}
+	}
+}
+
+// plan makes the operations on the tree that carry out the change; none if nothing changes.
+func (v *tableView) plan(ctx context.Context, x *TableChange, src []tableSource) (ops []FileTreeOp, res TableCommit, err error) {
+	v.fresh = map[string][]byte{}
+	e := &tableEdit{v: v, x: x, dirs: map[string]bool{}, drop: map[string]int64{}, here: map[string]bool{}, res: &res}
+	ref := cmp.Or(x.Ref, "main")
+	res = TableCommit{Table: v.id, Status: "unchanged", Ref: x.Ref}
+	if x.Create {
+		if err := e.create(ctx, src); err != nil {
+			return nil, res, err
+		}
+	} else {
+		e.m = v.meta.clone()
+		if x.OpID != "" {
+			for _, s := range e.m.Snapshots {
+				if s.Summary[tableOpKey] == x.OpID {
+					e.finish(ref)
+					res.Status, res.Snapshot, res.Seq = "repeated", s.ID, s.Seq
+					return nil, res, nil
+				}
+			}
+		}
+		if err := e.conditions(ref); err != nil {
+			return nil, res, err
+		}
+		if x.ice != nil {
+			if err := x.ice.check(e.m); err != nil {
+				return nil, res, err
+			}
+		}
+		if e.m.Location != tableLocation(v.id) { // the tree is a copy of another table's: from now on it is one of its own
+			if err := e.rebase(v.meta, v, func(f *tableFile, rel string, had bool) (string, error) { return rel, nil }); err != nil {
+				return nil, res, err
+			}
+		}
+	}
+	e.now = max(time.Now().UnixMilli(), e.m.LastUpdated)
+	v.meta = e.m // paths and numbers are looked up in the new one from here on; it has all that the old one had
+	steps := []func() error{e.properties, func() error { return e.evolve(x.Evolve) }, func() error { return e.files(ctx, ref, src) }, e.refs, e.expire}
+	if x.ice != nil {
+		steps[1] = func() error { return x.ice.apply(e) }
+		if len(x.ice.snaps) > 0 {
+			steps[2] = func() error {
+				for i := range x.ice.snaps {
+					n, y := &x.ice.snaps[i], *x
+					y.Add, y.Remove, e.x, e.as = n.add, n.remove, &y, n.snap
+					if err := e.files(ctx, ref, n.src); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+		}
+	}
+	for _, step := range steps {
+		if err := cmp.Or(ctx.Err(), step()); err != nil {
+			return nil, res, err
+		}
+	}
+	if x.OpID != "" && res.Snapshot == 0 {
+		return nil, res, tableErr("an operation ID is kept with the snapshot that a change makes, and this one makes none")
+	}
+	if !e.dirty {
+		e.finish(ref)
+		return nil, res, nil
+	}
+	ops, err = e.ops()
+	e.finish(ref)
+	res.Status = "committed"
+	return ops, res, err
+}
+
+func (e *tableEdit) finish(ref string) {
+	r := e.res
+	r.Schema, r.Spec, r.Metadata = e.m.CurrentSchema, e.m.DefaultSpec, tableLocation(e.v.id)+"/"+tableMetaPath(max(1, e.v.version))
+	if b, ok := e.m.Refs[ref]; ok && r.Snapshot == 0 {
+		if s := e.m.snapshot(b.ID); s != nil {
+			r.Snapshot, r.Seq = s.ID, s.Seq
+		}
+	}
+}
+
+func (e *tableEdit) conditions(ref string) error {
+	c := e.x.If
+	if c == nil {
+		return nil
+	}
+	head := e.m.Refs[ref].ID
+	switch {
+	case c.Generation != 0 && e.v.rd.root.Gen != c.Generation:
+		return tableConflict("the table is at generation %d, expected %d", e.v.rd.root.Gen, c.Generation)
+	case c.Snapshot != nil && *c.Snapshot != head:
+		return tableConflict("%s is at snapshot %d, expected %d", ref, head, *c.Snapshot)
+	case c.Schema != nil && *c.Schema != e.m.CurrentSchema:
+		return tableConflict("the table has the schema %d, expected %d", e.m.CurrentSchema, *c.Schema)
+	case c.Spec != nil && *c.Spec != e.m.DefaultSpec:
+		return tableConflict("the table has the partition specification %d, expected %d", e.m.DefaultSpec, *c.Spec)
+	}
+	return nil
+}
+
+// ops writes the metadata file, and lists what the change does to the tree.
+func (e *tableEdit) ops() ([]FileTreeOp, error) {
+	m, v := e.m, e.v
+	m.LastUpdated = e.now
+	if v.version > 0 && !e.moved {
+		m.MetadataLog = append(m.MetadataLog, tableMetaLog{e.at(tableMetaPath(v.version)), v.metaTime})
+		most := tableKeepMeta
+		if n, err := strconv.Atoi(m.Properties[tableVersions]); err == nil && n >= 0 && n <= 1000 {
+			most = n
+		}
+		for len(m.MetadataLog) > most {
+			if rel, err := v.rel(m.MetadataLog[0].File); err == nil {
+				if i, err := v.rd.Stat(rel); err == nil {
+					e.drop[rel] = i.Size
+				}
+			}
+			m.MetadataLog = m.MetadataLog[1:]
+		}
+	}
+	v.version++
+	b, err := json.Marshal(m)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := parseTableMetadata(b); err != nil { // what is written can be read again
+		return nil, err
+	}
+	last := v.version - 1
+	e.put(tableMetaPath(v.version), b)
+	e.put(tableHint, []byte(strconv.Itoa(v.version)))
+	e.dirs[strings.TrimSuffix(tableMeta, "/")] = true
+	var ops []FileTreeOp
+	for d := range e.dirs {
+		ops = append(ops, FileTreeOp{Op: "mkdir", Path: d, All: true})
+	}
+	slices.SortFunc(ops, func(a, b FileTreeOp) int { return strings.Compare(a.Path, b.Path) })
+	ops = append(ops, e.data...)
+	for _, p := range e.puts {
+		if _, gone := e.drop[p]; gone { // written and expired by one change
+			delete(e.drop, p)
+			continue
+		}
+		data := v.fresh[p]
+		if p == tableMetaPath(last+1) && last > 0 { // it begins as the last one does, and shares that part
+			old, err := v.read(tableMetaPath(last))
+			if err != nil {
+				return nil, err
+			}
+			if n := int64(commonPrefix(old, data)); n >= tableShare {
+				ops = append(ops, FileTreeOp{Op: "clone", Path: tableMetaPath(last), To: p}, FileTreeOp{Op: "truncate", Path: p, Size: &n}, FileTreeOp{Op: "write", Path: p, Offset: n, Data: data[n:]})
+				continue
+			}
+		}
+		ops = append(ops, FileTreeOp{Op: "put", Path: p, Data: data})
+	}
+	return e.removals(ops)
+}
+
+func commonPrefix(a, b []byte) int {
+	n := min(len(a), len(b))
+	for i := range n {
+		if a[i] != b[i] {
+			return i
+		}
+	}
+	return n
+}
+
+// removals adds the files that go, and directories that are empty then.
+func (e *tableEdit) removals(ops []FileTreeOp) ([]FileTreeOp, error) {
+	gone := make([]string, 0, len(e.drop))
+	for p := range e.drop {
+		gone = append(gone, p)
+	}
+	slices.Sort(gone)
+	left := map[string]int{}
+	for _, p := range gone {
+		ops = append(ops, FileTreeOp{Op: "remove", Path: p})
+		left[path.Dir(p)]--
+	}
+	dirs := make([]string, 0, len(left))
+	for d := range left {
+		dirs = append(dirs, d)
+	}
+	for ; len(dirs) > 0; dirs = dirs[1:] {
+		d := dirs[0]
+		if d == "." || d == "data" || d == "metadata" || e.dirs[d] {
+			continue
+		}
+		l, err := e.v.rd.ReadDir(d)
+		if err != nil {
+			return nil, err
+		}
+		if len(l)+left[d] == 0 {
+			ops = append(ops, FileTreeOp{Op: "remove", Path: d})
+			if up := path.Dir(d); up != "." {
+				if left[up]--; !slices.Contains(dirs[1:], up) {
+					dirs = append(dirs, up)
+				}
+			}
+			left[d] = math.MinInt32 // once
+		}
+	}
+	return ops, nil
+}
+
+// ---- new tables ---------------------------------------------------------------------------
+
+func newTableMetadata(id string) *tableMetadata {
+	return &tableMetadata{Version: 2, UUID: id, Location: tableLocation(id), SortOrders: json.RawMessage(`[{"order-id":0,"fields":[]}]`),
+		Properties: map[string]string{}, Refs: map[string]tableRef{}, LastPartition: 999, Specs: []*iceSpec{{Fields: []icePart{}}}}
+}
+
+func (e *tableEdit) create(ctx context.Context, src []tableSource) error {
+	x := e.x
+	if x.If != nil {
+		return tableErr("a new table has no state to expect")
+	}
+	if x.Import != nil {
+		if x.Schema != nil || x.Evolve != nil {
+			return tableErr("an imported table has its schema")
+		}
+		return e.adopt(ctx)
+	}
+	e.m = newTableMetadata(e.v.id)
+	schema := &iceSchema{}
+	next := 0
+	number := func() int { next++; return next }
+	switch {
+	case x.Schema != nil:
+		if err := json.Unmarshal(x.Schema, schema); err != nil {
+			if errors.Is(err, errTable) {
+				return err
+			}
+			return tableErr("schema: %v", err)
+		}
+		if _, err := schema.check(); err != nil { // numbers are wanted only if all are there
+			iceNumber(schema.fields, number)
+		}
+	case len(src) > 0:
+		with, all := src[0].info.ids()
+		for _, c := range src[0].info.columns {
+			if c.typ == nil {
+				continue
+			}
+			f := iceField{name: c.name} // that a file has no nulls says nothing of the next one: some writers call such a column required
+			f.id = max(c.id, 0)
+			f.typ = c.iceTypeOf(func(k *icePQColumn) int { return max(k.id, 0) })
+			schema.fields = append(schema.fields, f)
+		}
+		if with < all {
+			iceNumber(schema.fields, number)
+		}
+	default:
+		return tableErr("a new table needs a schema, or a file that has one")
+	}
+	last, err := schema.check()
+	if err != nil {
+		return err
+	}
+	schema.id, e.m.LastColumn, e.dirty = 0, last, true
+	e.m.Schemas = []*iceSchema{schema}
+	return nil
+}
+
+func iceNumber(l []iceField, next func() int) {
+	for i := range l {
+		l[i].id = next()
+	}
+	for i := range l {
+		if l[i].typ != nil {
+			iceNumber(l[i].typ.fields, next)
+		}
+	}
+}
+
+// ---- properties and schemas ----------------------------------------------------------------
+
+func (e *tableEdit) properties() error {
+	for k, v := range e.x.Properties {
+		if k == tableMapping || k == tableByName || k == "" {
+			return tableErr("property %q is not set by hand", k)
+		}
+		if v == nil {
+			if _, ok := e.m.Properties[k]; ok {
+				delete(e.m.Properties, k)
+				e.dirty = true
+			}
+		} else if old, ok := e.m.Properties[k]; !ok || old != *v {
+			e.m.Properties[k], e.dirty = *v, true
+		}
+	}
+	return nil
+}
+
+func (e *tableEdit) schema() *iceSchema { return e.m.schema(e.m.CurrentSchema) }
+
+// find returns the list that holds the field at path, and its place there.
+func (s *iceSchema) find(path string) (l *[]iceField, i int) {
+	var walk func(l *[]iceField, path string) (*[]iceField, int)
+	walk = func(l *[]iceField, path string) (*[]iceField, int) {
+		for i := range *l {
+			f := &(*l)[i]
+			if f.name == path {
+				return l, i
+			}
+			if rest, ok := strings.CutPrefix(path, f.name+"."); ok && f.typ.nested() {
+				if l, i := walk(&f.typ.fields, rest); l != nil {
+					return l, i
+				}
+			}
+		}
+		return nil, 0
+	}
+	return walk(&s.fields, path)
+}
+
+// taken returns another field that had this name in the same place, which old files without numbers may mean by it.
+func (m *tableMetadata) taken(in int, name string, id int) int {
+	if m.Properties[tableByName] != "true" {
+		return 0
+	}
+	for _, s := range m.Schemas {
+		l := s.fields
+		if in != 0 {
+			_, f := s.byID(in)
+			if f == nil {
+				continue
+			}
+			l = f.typ.fields
+		}
+		for i := range l {
+			if l[i].name == name && l[i].id != id {
+				return l[i].id
+			}
+		}
+	}
+	return 0
+}
+
+func (e *tableEdit) evolve(steps []TableEvolve) error {
+	if len(steps) == 0 {
+		return nil
+	}
+	m, s := e.m, e.schema().clone()
+	next := func() int { m.LastColumn++; return m.LastColumn }
+	for _, x := range steps {
+		if x.Op == "add" {
+			if x.Type == nil {
+				return tableErr("add %s: a column needs a type", x.Path)
+			}
+			l, in, name := &s.fields, 0, x.Path
+			if i := strings.LastIndexByte(x.Path, '.'); i >= 0 {
+				if pl, pi := s.find(x.Path[:i]); pl != nil {
+					p := &(*pl)[pi]
+					if p.typ.kind != "struct" {
+						return tableErr("add %s: %s is a %s", x.Path, x.Path[:i], p.typ.kind)
+					}
+					l, in, name = &p.typ.fields, p.id, x.Path[i+1:]
+				}
+			}
+			if slices.ContainsFunc(*l, func(f iceField) bool { return f.name == name }) {
+				return tableErr("there is a column %s", x.Path)
+			}
+			if x.Required && len(m.Snapshots) > 0 {
+				return tableErr("add %s: the files that are there do not have the column, so it can be null", x.Path)
+			}
+			if id := m.taken(in, name, 0); id != 0 {
+				return tableErr("add %s: files without field numbers mean the column %d by this name; use another one", x.Path, id)
+			}
+			f := []iceField{{name: name, required: x.Required, typ: x.Type, doc: x.Doc}}
+			f = iceCloneFields(f)
+			iceNumber(f, next)
+			*l = append(*l, f[0])
+			continue
+		}
+		l, i := s.find(x.Path)
+		if l == nil {
+			return tableErr("%s: there is no column %s", x.Op, x.Path)
+		}
+		f := &(*l)[i]
+		in := s.holder(f.id)
+		element := in != 0 && func() bool { _, p := s.byID(in); return p.typ.kind != "struct" }()
+		switch x.Op {
+		case "drop":
+			if element {
+				return tableErr("drop %s: it is a part of a list or map", x.Path)
+			}
+			for _, p := range m.spec(m.DefaultSpec).Fields {
+				if _, used := (&iceSchema{fields: []iceField{*f}}).byID(p.Source); used != nil && p.Transform != "void" {
+					return tableErr("drop %s: the table is partitioned by it", x.Path)
+				}
+			}
+			for _, id := range s.ident {
+				if _, used := (&iceSchema{fields: []iceField{*f}}).byID(id); used != nil {
+					return tableErr("drop %s: it identifies rows", x.Path)
+				}
+			}
+			*l = slices.Delete(*l, i, i+1)
+		case "rename":
+			if element || x.To == "" {
+				return tableErr("rename %s: it needs a new name, and is no part of a list or map", x.Path)
+			}
+			if slices.ContainsFunc(*l, func(f iceField) bool { return f.name == x.To }) {
+				return tableErr("there is a column %s", x.To)
+			}
+			if id := m.taken(in, x.To, f.id); id != 0 {
+				return tableErr("rename %s: files without field numbers mean the column %d by %s; use another name", x.Path, id, x.To)
+			}
+			f.name = x.To
+		case "widen":
+			if x.Type == nil || !x.Type.widens(f.typ) {
+				return tableErr("widen %s: a %s cannot become that; int becomes long, float double, and decimals get more digits", x.Path, f.typ)
+			}
+			for _, sp := range m.Specs {
+				for _, p := range sp.Fields {
+					if p.Source == f.id && f.typ.kind == "decimal" && strings.HasPrefix(p.Transform, "bucket") {
+						return tableErr("widen %s: the table is partitioned by its hash", x.Path)
+					}
+				}
+			}
+			f.typ = x.Type
+		case "optional":
+			if s.ident != nil && slices.Contains(s.ident, f.id) || element && l == &s.fields {
+				return tableErr("optional %s: it identifies rows", x.Path)
+			}
+			f.required = false
+		default:
+			return tableErr("%q is no step of a schema: add, drop, rename, widen, optional", x.Op)
+		}
+	}
+	return e.setSchema(s)
+}
+
+// holder returns the number of the field that has this one in it, 0: the table.
+func (s *iceSchema) holder(id int) (in int) {
+	iceWalk(s.fields, "", func(_ string, f *iceField, _ *iceType) bool {
+		if slices.ContainsFunc(f.typ.fields, func(k iceField) bool { return k.id == id }) {
+			in = f.id
+		}
+		return in == 0
+	})
+	return in
+}
+
+// setSchema makes s the current schema: the same one if the table had it before.
+func (e *tableEdit) setSchema(s *iceSchema) error {
+	last, err := s.check()
+	if err != nil {
+		return err
+	}
+	m := e.m
+	m.LastColumn = max(m.LastColumn, last)
+	if s.equalTo(e.schema()) {
+		return nil
+	}
+	e.dirty = true
+	i := slices.IndexFunc(m.Schemas, func(o *iceSchema) bool { return s.equalTo(o) })
+	if i < 0 {
+		s.id = 0
+		for _, o := range m.Schemas {
+			s.id = max(s.id, o.id+1)
+		}
+		i, m.Schemas = len(m.Schemas), append(m.Schemas, s)
+	}
+	m.CurrentSchema = m.Schemas[i].id
+	if m.Properties[tableMapping] != "" {
+		return e.mapNames()
+	}
+	return nil
+}
+
+func (s *iceSchema) equalTo(o *iceSchema) bool {
+	return slices.Equal(s.ident, o.ident) && (&iceType{kind: "struct", fields: s.fields}).equal(&iceType{kind: "struct", fields: o.fields})
+}
+
+// mapNames writes down which names mean which field, for files that have no numbers.
+func (e *tableEdit) mapNames() error {
+	names, err := e.m.names()
+	if err != nil {
+		return err
+	}
+	b, err := json.Marshal(iceNames(names, e.schema().fields))
+	if err == nil && e.m.Properties[tableMapping] != string(b) {
+		e.m.Properties[tableMapping], e.dirty = string(b), true
+	}
+	return err
+}
+
+// partitions makes fields the specification of files that come.
+func (e *tableEdit) partitions(fields []TablePartition) error {
+	m, s := e.m, e.schema()
+	spec := &iceSpec{Fields: []icePart{}}
+	names := map[string]bool{}
+	for _, x := range fields {
+		f := s.byPath(x.Column)
+		if f == nil {
+			return tableErr("partition: there is no column %q", x.Column)
+		}
+		p := icePart{Source: f.id, Transform: cmp.Or(x.Transform, "identity"), Name: x.Name}
+		kind, _, err := iceTransform(p.Transform)
+		if err != nil {
+			return err
+		}
+		if p.Name == "" {
+			p.Name = strings.ReplaceAll(x.Column, ".", "_")
+			if kind != "identity" {
+				p.Name += "_" + map[string]string{"truncate": "trunc"}[kind]
+				if kind != "truncate" {
+					p.Name = strings.TrimSuffix(p.Name, "_") + "_" + kind
+				}
+			}
+		}
+		if _, err := p.result(f.typ); err != nil {
+			return err
+		}
+		if f.typ.floating() && kind == "identity" {
+			return tableErr("partition %s: a %s may be no number, which files do not say", p.Name, f.typ)
+		}
+		if in := s.holder(f.id); in != 0 {
+			if _, h := s.byID(in); h.typ.kind != "struct" {
+				return tableErr("partition %s: a row has many of %s", p.Name, x.Column)
+			}
+		}
+		if c := s.byPath(p.Name); names[p.Name] || c != nil && (c.id != f.id || kind != "identity") {
+			return tableErr("partition %s: the name is taken", p.Name)
+		}
+		names[p.Name] = true
+		for _, old := range m.Specs { // the same field keeps its number
+			for _, q := range old.Fields {
+				if q.Source == p.Source && q.Transform == p.Transform && !slices.ContainsFunc(spec.Fields, func(o icePart) bool { return o.ID == q.ID }) {
+					p.ID = q.ID
+				}
+			}
+		}
+		if p.ID == 0 {
+			m.LastPartition = max(m.LastPartition, 999) + 1
+			p.ID = m.LastPartition
+		}
+		spec.Fields = append(spec.Fields, p)
+	}
+	i := slices.IndexFunc(m.Specs, func(o *iceSpec) bool { return slices.Equal(o.Fields, spec.Fields) })
+	if i < 0 {
+		for _, o := range m.Specs {
+			spec.ID = max(spec.ID, o.ID+1)
+		}
+		i, m.Specs = len(m.Specs), append(m.Specs, spec)
+		if e.v.version == 0 && len(m.Snapshots) == 0 { // the first one of a new table
+			spec.ID, m.Specs, i = 0, []*iceSpec{spec}, 0
+		}
+	}
+	if m.DefaultSpec != m.Specs[i].ID || e.v.version == 0 {
+		m.DefaultSpec, e.dirty = m.Specs[i].ID, true
+	}
+	return nil
+}
+
+// ---- files -------------------------------------------------------------------------------
+
+// files brings schema, specification and files of the change together, and makes the snapshot.
+func (e *tableEdit) files(ctx context.Context, ref string, src []tableSource) error {
+	x := e.x
+	matches := make([]*tableMatch, len(src))
+	where := func(i int, err error) error {
+		f := src[i].from
+		return fmt.Errorf("%s: %w", cmp.Or(f.Key, f.Path, f.Volume), err)
+	}
+	for round := 0; ; round++ { // a file may add what an earlier one is measured against
+		s, grew := e.schema(), false
+		for i := range src {
+			var news []tableUnknown
+			var err error
+			if matches[i], news, err = e.m.match(src[i].info, e.schema()); err != nil {
+				return where(i, err)
+			}
+			wider := slices.ContainsFunc(news, func(n tableUnknown) bool { return n.field != 0 })
+			if len(news) > 0 && (x.MergeSchema || wider) {
+				if !x.MergeSchema {
+					return where(i, tableErr("%d columns are wider than the table's (%s); widen them first, or ask for merge_schema", len(news), news[0].path))
+				}
+				if s, err = e.merge(s, news); err != nil {
+					return where(i, err)
+				}
+				if err := e.setSchema(s); err != nil {
+					return where(i, err)
+				}
+				grew = true
+			}
+		}
+		if !grew || round > 3 {
+			break
+		}
+	}
+	unmapped := map[string]bool{}
+	for i, mt := range matches {
+		if out := append(mt.unknown, mt.opaque...); len(out) > 0 {
+			if !x.AllowUnmapped {
+				return where(i, tableErr("the table has no column for %s; ask for merge_schema, or for allow_unmapped to leave them in the file unseen", strings.Join(out, ", ")))
+			}
+			for _, c := range out {
+				unmapped[c] = true
+			}
+		}
+		if !mt.byID && e.m.Properties[tableByName] != "true" {
+			e.m.Properties[tableByName], e.dirty = "true", true
+		}
+	}
+	for c := range unmapped {
+		e.res.Unmapped = append(e.res.Unmapped, c)
+	}
+	slices.Sort(e.res.Unmapped)
+	if e.m.Properties[tableByName] == "true" {
+		if err := e.mapNames(); err != nil {
+			return err
+		}
+	}
+	if x.Partition != nil {
+		if err := e.partitions(*x.Partition); err != nil {
+			return err
+		}
+	}
+	spec := e.m.spec(e.m.DefaultSpec)
+	types, err := e.m.partTypes(spec)
+	if err != nil {
+		return err
+	}
+	adds := make([]tableFile, 0, len(src))
+	for i := range src {
+		f := tableFile{status: tableAdded, format: "PARQUET"}
+		exact := matches[i].fill(&f)
+		if f.part, err = e.partition(spec, types, matches[i], exact, src[i].add); err != nil {
+			return where(i, err)
+		}
+		rel := src[i].add.Path
+		if rel == "" {
+			rel = "data/" + spec.dir(types, f.part) + src[i].name
+		} else if !strings.HasPrefix(rel, "data/") || path.Clean(rel) != rel || !utf8.ValidString(rel) || len(rel) > 1024 {
+			return where(i, tableErr("a data file lies below data/, not at %q", rel))
+		}
+		if e.here[rel] {
+			return where(i, tableConflict("the change has %s twice", rel))
+		}
+		if e.v.rd != nil {
+			if _, err := e.v.rd.Stat(rel); err == nil {
+				return where(i, tableConflict("the table has the file %s already, in this or in another snapshot", rel))
+			} else if !errors.Is(err, fs.ErrNotExist) {
+				return where(i, err)
+			}
+		}
+		e.here[rel], e.dirs[path.Dir(rel)] = true, true
+		from := src[i].from
+		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &from, least: tableChunk})
+		f.path = e.at(rel)
+		adds = append(adds, f)
+	}
+	if e.as == nil && len(adds) == 0 && len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
+		if x.SameRows {
+			return tableErr("same_rows needs files that go and files that come")
+		}
+		return nil
+	}
+	return e.commit(ctx, ref, adds)
+}
+
+// merge adds what files have and the schema has not.
+func (e *tableEdit) merge(s *iceSchema, news []tableUnknown) (*iceSchema, error) {
+	s = s.clone()
+	m := e.m
+	for _, n := range news {
+		if n.field != 0 {
+			_, f := s.byID(n.field)
+			if t := n.c.iceTypeOf(func(*icePQColumn) int { return 0 }); t.widens(f.typ) {
+				f.typ = t
+			}
+			continue
+		}
+		name := n.path[strings.LastIndexByte(n.path, '.')+1:]
+		if n.in == 0 {
+			name = n.path
+		}
+		if id := m.taken(n.in, name, 0); id != 0 {
+			return nil, tableErr("column %s: files without field numbers mean the column %d by this name", n.path, id)
+		}
+		var bad error
+		number := func(c *icePQColumn) int {
+			if c.id > 0 {
+				if c.id <= m.LastColumn {
+					bad = tableErr("column %s of the file has the number %d, which the table has given away", n.path, c.id)
+				}
+				return c.id
+			}
+			m.LastColumn++
+			return m.LastColumn
+		}
+		f := iceField{name: name, id: number(n.c)}
+		if f.typ = n.c.iceTypeOf(number); bad != nil {
+			return nil, bad
+		}
+		l := &s.fields
+		if n.in != 0 {
+			_, h := s.byID(n.in)
+			l = &h.typ.fields
+		}
+		if i := slices.IndexFunc(*l, func(o iceField) bool { return o.name != name && strings.EqualFold(o.name, name) }); i >= 0 {
+			return nil, tableErr("column %s: the table has %s, and many engines do not tell them apart; rename that one if they are the same", n.path, (*l)[i].name)
+		}
+		if !slices.ContainsFunc(*l, func(o iceField) bool { return o.name == name }) {
+			*l = append(*l, f)
+		}
+		last, _ := s.check()
+		m.LastColumn = max(m.LastColumn, last)
+	}
+	return s, nil
+}
+
+// dir is where files of a partition lie.
+func (s *iceSpec) dir(types []*iceType, part [][]byte) string {
+	var b strings.Builder
+	for i := range s.Fields {
+		if s.Fields[i].Transform == "void" {
+			continue
+		}
+		v := s.Fields[i].text(types[i], part[i])
+		if len(v) > 80 {
+			h := sha256.Sum256([]byte(v))
+			v = fmt.Sprintf("%x", h[:16])
+		}
+		b.WriteString(tableEscape(s.Fields[i].Name) + "=" + tableEscape(v) + "/")
+	}
+	return b.String()
+}
+
+// tableEscape makes one name of a directory that no reader takes for something else.
+func tableEscape(x string) string {
+	var b strings.Builder
+	for i := 0; i < len(x); i++ {
+		c := x[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-' || c == '.' && i > 0 {
+			b.WriteByte(c)
+		} else {
+			fmt.Fprintf(&b, "_%02X", c)
+		}
+	}
+	if b.Len() > 120 {
+		h := sha256.Sum256([]byte(x))
+		return fmt.Sprintf("%x", h[:16])
+	}
+	return b.String()
+}
+
+// partition finds the one value of each field that all rows of the file have. A file that does not prove it is refused, unless its sender answers for it.
+func (e *tableEdit) partition(spec *iceSpec, types []*iceType, mt *tableMatch, exact map[int]pqStats, a *TableAdd) ([][]byte, error) {
+	out := make([][]byte, len(types))
+	for name := range a.Partition {
+		if !slices.ContainsFunc(spec.Fields, func(p icePart) bool { return p.Name == name }) {
+			return nil, tableErr("the table has no partition field %q", name)
+		}
+	}
+	there := map[int]bool{}
+	for _, id := range mt.field {
+		there[id] = true
+	}
+	for i := range spec.Fields {
+		p := &spec.Fields[i]
+		if p.Transform == "void" {
+			continue
+		}
+		t := e.m.column(p.Source).typ
+		s, ok := exact[p.Source]
+		known := false
+		switch {
+		case !there[p.Source] || mt.file.rows == 0: // every row is null
+			known = true
+		case !ok || s.nulls < 0:
+		case s.nulls == s.values:
+			known = true
+		case s.nulls == 0 && s.lo != nil && !t.floating():
+			lo, hi := p.apply(t, s.lo), p.apply(t, s.hi)
+			if known = types[i].compare(lo, hi) == 0 && (p.monotone() || t.compare(s.lo, s.hi) == 0); known {
+				out[i] = append([]byte{}, lo...)
+			}
+		}
+		given, has := a.Partition[p.Name]
+		if a.part != nil && i < len(a.part) {
+			if !known {
+				out[i] = a.part[i]
+			} else if v := a.part[i]; (v == nil) != (out[i] == nil) || v != nil && types[i].compare(v, out[i]) != 0 {
+				return nil, tableErr("its partition %s is %s, not %s", p.Name, p.text(types[i], out[i]), p.text(types[i], v))
+			}
+			continue
+		}
+		if !has {
+			if !known {
+				return nil, tableErr("its rows are not proven to be in one partition %s (%s); store them in one file for each value, or partition the table otherwise", p.Name, p.Transform)
+			}
+			continue
+		}
+		var v []byte
+		if given != nil {
+			var err error
+			if v, err = p.read(types[i], *given); err != nil {
+				return nil, err
+			}
+			if v == nil {
+				v = []byte{}
+			}
+		}
+		same := (v == nil) == (out[i] == nil) && (v == nil || types[i].compare(v, out[i]) == 0)
+		switch {
+		case known && same, !known && a.Trust, !there[p.Source] && p.Transform == "identity": // of the last, the partition is the value that readers see
+			out[i] = v
+		case known:
+			return nil, tableErr("its partition %s is %s, not %s", p.Name, p.text(types[i], out[i]), p.text(types[i], v))
+		default:
+			return nil, tableErr("the file does not prove that its partition %s is %s; trust_partition takes it as given", p.Name, p.text(types[i], v))
+		}
+	}
+	return out, nil
+}
+
+// ---- snapshots ------------------------------------------------------------------------------
+
+// tableEditLeaf is a manifest while a change edits it.
+type tableEditLeaf struct {
+	row    *tableManifest // as it was; nil: a new one
+	spec   *iceSpec
+	types  []*iceType
+	files  []tableFile // what is alive in it, once it is read
+	gone   []tableFile // what this change removes
+	read   bool
+	dirty  bool
+	extra  int64    // bytes of entries that this change put in
+	lo, hi [][]byte // the partitions in it, by field
+	null   []bool
+}
+
+// covers reports whether the leaf's partitions span part, and in how many fields they are not one value.
+func (l *tableEditLeaf) covers(part [][]byte) (ok bool, wide int) {
+	for i, t := range l.types {
+		switch {
+		case part[i] == nil && !l.null[i]:
+			return false, 0
+		case part[i] == nil:
+			if l.lo[i] != nil {
+				wide++
+			}
+			continue
+		case l.lo[i] == nil || t.compare(part[i], l.lo[i]) < 0 || t.compare(part[i], l.hi[i]) > 0:
+			return false, 0
+		}
+		if l.null[i] || t.compare(l.lo[i], l.hi[i]) != 0 {
+			wide++
+		}
+	}
+	return true, wide
+}
+
+func (l *tableEditLeaf) span(part [][]byte) {
+	for i, t := range l.types {
+		if part[i] == nil {
+			l.null[i] = true
+			continue
+		}
+		if l.lo[i] == nil || t.compare(part[i], l.lo[i]) < 0 {
+			l.lo[i] = part[i]
+		}
+		if l.hi[i] == nil || t.compare(part[i], l.hi[i]) > 0 {
+			l.hi[i] = part[i]
+		}
+	}
+}
+
+func icePartCompare(types []*iceType, a, b [][]byte) int { // null comes first
+	for i, t := range types {
+		switch {
+		case a[i] == nil && b[i] == nil:
+			continue
+		case a[i] == nil:
+			return -1
+		case b[i] == nil:
+			return 1
+		}
+		if c := t.compare(a[i], b[i]); c != 0 {
+			return c
+		}
+	}
+	return 0
+}
+
+func (e *tableEdit) editLeaf(m *tableManifest, spec *iceSpec) (*tableEditLeaf, error) {
+	types, err := e.m.partTypes(spec)
+	n := len(types)
+	l := &tableEditLeaf{row: m, spec: spec, types: types, lo: make([][]byte, n), hi: make([][]byte, n), null: make([]bool, n), read: m == nil, dirty: m == nil}
+	if m == nil || err != nil {
+		return l, err
+	}
+	if len(m.sums) == n {
+		for i, s := range m.sums {
+			l.lo[i], l.hi[i], l.null[i] = s.lo, s.hi, s.null
+		}
+	}
+	return l, nil
+}
+
+// size is what the entries of a leaf take before compression, or about that: one that was not read has entries of the size each.
+func (l *tableEditLeaf) size(each int64) (n int64) {
+	if !l.read {
+		return int64(l.row.live())*each + l.extra
+	}
+	if l.row == nil {
+		return l.extra
+	}
+	for i := range l.files {
+		n += int64(len(l.files[i].append(nil, l.types)))
+	}
+	return n
+}
+
+func (e *tableEdit) load(l *tableEditLeaf) error {
+	if l.read {
+		return nil
+	}
+	leaf, err := e.v.leaf(l.row)
+	if err != nil {
+		return err
+	}
+	for _, f := range leaf.files {
+		if f.status != tableDeleted {
+			f.status = tableKept
+			l.files = append(l.files, f)
+		}
+	}
+	l.read = true
+	return nil
+}
+
+// commit makes the next snapshot of a branch out of its last one, the files that come, and what the change removes.
+func (e *tableEdit) commit(ctx context.Context, ref string, adds []tableFile) error {
+	x, m, v := e.x, e.m, e.v
+	b, there := m.Refs[ref]
+	if !there && ref != "main" {
+		return tableErr("there is no branch %q", ref)
+	}
+	if there && b.Type != "branch" {
+		return tableErr("%q is a tag, which stays where it is", ref)
+	}
+	parent := m.snapshot(b.ID)
+	rows, err := v.manifests(parent)
+	if err != nil {
+		return err
+	}
+	var work []*tableEditLeaf
+	for i := range rows {
+		r := &rows[i]
+		if r.content != 0 {
+			return tableErr("snapshot %d has delete files, which are not known here", parent.ID)
+		}
+		if r.live() == 0 {
+			continue // it said what an older snapshot removed
+		}
+		spec := m.spec(r.spec)
+		if spec == nil {
+			return fmt.Errorf("%w: partition specification %d", errTableFile, r.spec)
+		}
+		l, err := e.editLeaf(r, spec)
+		if err != nil {
+			return err
+		}
+		work = append(work, l)
+	}
+	id, seq := tableRandomID(), m.LastSeq+1
+	if e.as != nil {
+		if id = e.as.ID; m.snapshot(id) != nil {
+			return tableConflict("there is a snapshot %d", id)
+		}
+	}
+	for m.snapshot(id) != nil {
+		id = tableRandomID()
+	}
+	removed, err := e.remove(ctx, work)
+	if err != nil {
+		return err
+	}
+	if len(adds)+len(removed) == 0 && e.as == nil {
+		return nil
+	}
+	var in, out, inBytes, outBytes int64
+	parts := map[string]bool{}
+	note := func(f *tableFile, spec int, rows, size *int64) {
+		*rows, *size = *rows+f.rows, *size+f.size
+		parts[fmt.Sprintf("%d %x", spec, f.part)] = true
+	}
+	for i := range adds {
+		adds[i].snap, adds[i].seq, adds[i].fsq = id, seq, seq
+		note(&adds[i], m.DefaultSpec, &in, &inBytes)
+	}
+	for _, f := range removed {
+		note(f.file, f.spec, &out, &outBytes)
+	}
+	if x.SameRows && (len(removed) == 0 || in != out) {
+		return tableErr("same_rows: the files that go have %d rows and those that come %d", out, in)
+	}
+	if work, err = e.place(work, adds); err != nil {
+		return err
+	}
+	if len(removed) > 0 {
+		if work, err = e.join(work); err != nil {
+			return err
+		}
+	}
+	list, err := e.write(work, id, seq)
+	if err != nil {
+		return err
+	}
+	s := &tableSnapshot{ID: id, Seq: seq, Time: e.now, List: e.at(fmt.Sprintf("%ssnap-%d.avro", tableMeta, id)), Summary: map[string]string{}}
+	schema := m.CurrentSchema
+	s.SchemaID = &schema
+	for k, val := range x.Summary {
+		s.Summary[k] = val
+	}
+	op := "append"
+	if e.as != nil {
+		for k, val := range e.as.Summary {
+			s.Summary[k] = val
+		}
+		if op = s.Summary["operation"]; op == "" {
+			op = "overwrite"
+		}
+	}
+	switch {
+	case e.as != nil:
+	case x.SameRows:
+		op = "replace"
+	case len(removed) > 0 && len(adds) > 0:
+		op = "overwrite"
+	case len(removed) > 0:
+		op = "delete"
+	}
+	s.Summary["operation"] = op
+	if x.OpID != "" {
+		s.Summary[tableOpKey] = x.OpID
+	}
+	set := func(k string, n int64) { s.Summary[k] = strconv.FormatInt(n, 10) }
+	some := func(k string, n int64) {
+		if n > 0 {
+			set(k, n)
+		}
+	}
+	some("added-data-files", int64(len(adds)))
+	some("added-records", in)
+	some("added-files-size", inBytes)
+	some("deleted-data-files", int64(len(removed)))
+	some("deleted-records", out)
+	some("removed-files-size", outBytes)
+	set("changed-partition-count", int64(len(parts)))
+	files, records, size := int64(0), int64(0), int64(0)
+	for i := range list {
+		files, records = files+int64(list[i].live()), records+list[i].rAdded+list[i].rKept
+	}
+	sized := true
+	if parent != nil {
+		s.Parent = &parent.ID
+		if size, err = strconv.ParseInt(parent.Summary["total-files-size"], 10, 64); err != nil {
+			sized = false
+		}
+	}
+	set("total-data-files", files)
+	set("total-records", records)
+	for _, k := range []string{"total-delete-files", "total-position-deletes", "total-equality-deletes"} {
+		set(k, 0)
+	}
+	if sized {
+		set("total-files-size", size+inBytes-outBytes)
+	}
+	rel, _ := strings.CutPrefix(s.List, m.Location+"/")
+	e.put(rel, tableEncodeList(list, id, b.ID, seq))
+	m.Snapshots, m.LastSeq, e.dirty = append(m.Snapshots, s), seq, true
+	e.point(ref, id, "branch")
+	r := e.res
+	r.Snapshot, r.Seq, r.Added, r.Removed, r.AddedRows, r.RemovedRows = id, seq, len(adds), len(removed), in, out
+	return nil
+}
+
+// point makes ref name a snapshot.
+func (e *tableEdit) point(ref string, id int64, kind string) {
+	r := e.m.Refs[ref]
+	if r.ID == id && r.Type != "" {
+		return
+	}
+	r.ID, r.Type = id, cmp.Or(r.Type, kind)
+	e.m.Refs[ref], e.dirty = r, true
+	if ref == "main" {
+		e.m.Current = &id
+		e.m.SnapshotLog = append(e.m.SnapshotLog, tableLogEntry{id, e.now})
+	}
+}
+
+type tableRemoved struct {
+	file *tableFile
+	spec int
+}
+
+// remove takes what the change removes out of the leaves.
+func (e *tableEdit) remove(ctx context.Context, work []*tableEditLeaf) (out []tableRemoved, err error) {
+	x := e.x
+	if len(x.Remove) == 0 && len(x.RemoveWhere) == 0 && !x.RemoveAll {
+		return nil, nil
+	}
+	want := map[string]bool{}
+	for _, p := range x.Remove {
+		if rel, err := e.v.rel(p); err == nil {
+			p = rel
+		}
+		if want[p] {
+			return nil, tableErr("%s is to be removed twice", p)
+		}
+		want[p] = true
+	}
+	var f *tableFilter
+	if len(x.RemoveWhere) > 0 {
+		if f, err = e.m.filter(x.RemoveWhere, e.schema()); err != nil {
+			return nil, err
+		}
+	}
+	var todo []*tableManifest
+	of := map[*tableManifest]*tableEditLeaf{}
+	for _, l := range work {
+		if x.RemoveAll || len(want) > 0 || f.manifest(l.row) {
+			of[l.row] = l
+			todo = append(todo, l.row)
+		}
+	}
+	left := len(want)
+	var partly []string
+	done := errors.New("all are found")
+	err = e.v.leaves(todo, func(m *tableManifest, leaf *tableLeaf) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		l := of[m]
+		if l == nil {
+			return fmt.Errorf("%w: manifests", errTableFile)
+		}
+		l.read = true
+		for i := range leaf.files {
+			d := leaf.files[i]
+			if d.status == tableDeleted {
+				continue
+			}
+			d.status = tableKept
+			goes := x.RemoveAll
+			if !goes && len(want) > 0 {
+				rel, err := e.v.rel(d.path)
+				if err != nil {
+					return err
+				}
+				if want[rel] {
+					goes = true
+					delete(want, rel)
+				}
+			}
+			if !goes && f != nil && f.file(&d, l.spec, false) {
+				if goes = f.file(&d, l.spec, true); !goes {
+					partly = append(partly, d.path)
+				}
+			}
+			if !goes {
+				l.files = append(l.files, d)
+				continue
+			}
+			l.gone, l.dirty = append(l.gone, d), true
+			out = append(out, tableRemoved{&leaf.files[i], l.spec.ID})
+		}
+		if left > 0 && len(want) == 0 && f == nil && !x.RemoveAll {
+			return done // every file named is found
+		}
+		return nil
+	})
+	if err != nil && err != done {
+		return nil, err
+	}
+	if len(want) > 0 {
+		names := make([]string, 0, len(want))
+		for p := range want {
+			names = append(names, p)
+		}
+		slices.Sort(names)
+		return nil, tableConflict("%d files to remove are not in the branch, the first is %s", len(names), names[0])
+	}
+	if len(partly) > 0 {
+		return nil, tableConflict("%d files have rows that remove_where means, and others, or do not say; the first is %s", len(partly), partly[0])
+	}
+	return out, nil
+}
+
+// place puts new files into leaves: where their partition is, or next to it, while there is room; then into new ones.
+func (e *tableEdit) place(work []*tableEditLeaf, adds []tableFile) ([]*tableEditLeaf, error) {
+	if len(adds) == 0 {
+		return work, nil
+	}
+	spec := e.m.spec(e.m.DefaultSpec)
+	fresh, err := e.editLeaf(nil, spec)
+	if err != nil {
+		return nil, err
+	}
+	types := fresh.types
+	slices.SortStableFunc(adds, func(a, b tableFile) int { return icePartCompare(types, a.part, b.part) })
+	each, sizes := int64(0), map[*tableEditLeaf]int64{}
+	for i := range adds {
+		each += int64(len(adds[i].append(nil, types)))
+	}
+	each /= int64(len(adds))
+	for _, l := range work {
+		if l.spec == spec {
+			sizes[l] = l.size(each)
+		}
+	}
+	room := func(l *tableEditLeaf) int64 { return tableLeafBytes - sizes[l] }
+	for len(adds) > 0 {
+		n, size := 0, int64(0)
+		for n < len(adds) && icePartCompare(types, adds[0].part, adds[n].part) == 0 {
+			size += int64(len(adds[n].append(nil, types)))
+			n++
+		}
+		group := adds[:n]
+		adds = adds[n:]
+		part := group[0].part
+		var best, full, near *tableEditLeaf
+		width, fullWidth := 0, 0
+		for _, l := range work {
+			if l.spec != spec {
+				continue
+			}
+			if ok, wide := l.covers(part); ok {
+				if room(l) >= size && (best == nil || wide < width || wide == width && room(l) < room(best)) {
+					best, width = l, wide
+				} else if room(l) < size && wide > 0 && (full == nil || wide < fullWidth) {
+					full, fullWidth = l, wide
+				}
+			} else if room(l) >= size && len(types) > 0 && (near == nil || icePartCompare(types, l.lo, near.lo) > 0) && icePartCompare(types, l.lo, part) <= 0 {
+				near = l
+			}
+		}
+		if best = cmp.Or(best, full, near); best == nil {
+			if len(fresh.files) == 0 {
+				work = append(work, fresh)
+			}
+			best = fresh // write divides it if it gets too long
+		} else if err := e.load(best); err != nil {
+			return nil, err
+		}
+		best.files, best.dirty = append(best.files, group...), true
+		sizes[best] += size
+		best.extra += size
+		best.span(part)
+		if best == fresh && room(best) <= 0 {
+			if fresh, err = e.editLeaf(nil, spec); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return work, nil
+}
+
+// join brings leaves that removals left nearly empty together with a neighbour.
+func (e *tableEdit) join(work []*tableEditLeaf) ([]*tableEditLeaf, error) {
+	for i := 0; i < len(work); i++ {
+		l := work[i]
+		if l.row == nil || len(l.gone) == 0 || len(l.files) == 0 {
+			continue
+		}
+		mine := l.size(0)
+		each := mine / int64(len(l.files))
+		if mine >= tableLeafBytes/4 {
+			continue
+		}
+		var best *tableEditLeaf // the last one before it that has room, or any
+		before := func(o *tableEditLeaf) bool { return icePartCompare(l.types, o.lo, l.lo) <= 0 }
+		for _, o := range work {
+			if o == l || o.spec != l.spec || o.read && len(o.files) == 0 || o.size(each)+mine > tableLeafBytes*3/4 {
+				continue
+			}
+			if best == nil || before(o) && (!before(best) || icePartCompare(l.types, o.lo, best.lo) > 0) {
+				best = o
+			}
+		}
+		if best == nil {
+			continue
+		}
+		if err := e.load(best); err != nil {
+			return nil, err
+		}
+		for k := range l.files {
+			best.span(l.files[k].part)
+		}
+		best.files, best.gone, best.dirty = append(best.files, l.files...), append(best.gone, l.gone...), true
+		work = slices.Delete(work, i, i+1)
+		i--
+	}
+	return work, nil
+}
+
+// write stores the leaves that changed and returns the rows of the list, in the order of their partitions.
+func (e *tableEdit) write(work []*tableEditLeaf, id, seq int64) (out []tableManifest, err error) {
+	n := 0
+	for _, l := range work {
+		if !l.dirty {
+			e.res.Reused++
+			out = append(out, *l.row)
+			continue
+		}
+		slices.SortStableFunc(l.files, func(a, b tableFile) int {
+			return cmp.Or(icePartCompare(l.types, a.part, b.part), cmp.Compare(a.seq, b.seq), strings.Compare(a.path, b.path))
+		})
+		sizes, total := make([]int64, len(l.files)), int64(0)
+		for i := range l.files {
+			sizes[i] = int64(len(l.files[i].append(nil, l.types)))
+			total += sizes[i]
+		}
+		pieces := max(1, (total+tableLeafBytes/4)/tableLeafBytes)
+		each := total / pieces
+		for first := true; first || len(l.files) > 0; first = false {
+			k, size := 0, int64(0)
+			for k < len(l.files) && (size < each || pieces == 1) {
+				size += sizes[k]
+				k++
+			}
+			files := slices.Clone(l.files[:k])
+			l.files, sizes = l.files[k:], sizes[k:]
+			pieces--
+			if first {
+				for _, f := range l.gone {
+					f.status, f.snap = tableDeleted, id
+					files = append(files, f)
+				}
+			}
+			row := tableManifest{path: e.at(fmt.Sprintf("%s%d-m%d.avro", tableMeta, id, n)), spec: l.spec.ID, seq: seq, minSeq: seq, snap: id}
+			n++
+			row.count(files, l.types)
+			b := tableEncodeLeaf(files, e.schema(), l.spec, l.types)
+			row.length = int64(len(b))
+			rel, _ := strings.CutPrefix(row.path, e.m.Location+"/")
+			e.put(rel, b)
+			e.res.Manifests++
+			out = append(out, row)
+			pieces = max(pieces, 1)
+		}
+	}
+	at := map[int][]*iceType{}
+	for _, l := range work {
+		at[l.spec.ID] = l.types
+	}
+	slices.SortStableFunc(out, func(a, b tableManifest) int {
+		if c := cmp.Compare(a.spec, b.spec); c != 0 {
+			return c
+		}
+		for i, t := range at[a.spec] {
+			if i < len(a.sums) && i < len(b.sums) {
+				if c := icePartCompare([]*iceType{t}, [][]byte{a.sums[i].lo}, [][]byte{b.sums[i].lo}); c != 0 {
+					return c
+				}
+			}
+		}
+		return cmp.Compare(a.minSeq, b.minSeq)
+	})
+	return out, nil
+}
+
+// count fills in what the row says of the entries.
+func (m *tableManifest) count(files []tableFile, types []*iceType) {
+	m.sums = make([]tableSummary, len(types))
+	for i := range files {
+		f := &files[i]
+		switch f.status {
+		case tableAdded:
+			m.added, m.rAdded = m.added+1, m.rAdded+f.rows
+		case tableKept:
+			m.kept, m.rKept = m.kept+1, m.rKept+f.rows
+		default:
+			m.gone, m.rOut = m.gone+1, m.rOut+f.rows
+		}
+		if f.status != tableDeleted {
+			m.minSeq = min(m.minSeq, f.seq)
+		}
+		for j, t := range types {
+			s := &m.sums[j]
+			switch b := f.part[j]; {
+			case b == nil:
+				s.null = true
+			case t.floating() && iceFloat(b) != iceFloat(b):
+				s.nan = 1
+			default:
+				if s.lo == nil || t.compare(b, s.lo) < 0 {
+					s.lo = b
+				}
+				if s.hi == nil || t.compare(b, s.hi) > 0 {
+					s.hi = b
+				}
+			}
+		}
+	}
+}
+
+// ---- branches, tags, and what goes ------------------------------------------------------------
+
+func (m *tableMetadata) ancestors(id int64) (out []*tableSnapshot) {
+	for s := m.snapshot(id); s != nil && len(out) <= len(m.Snapshots); s = m.snapshot(*s.Parent) {
+		if out = append(out, s); s.Parent == nil {
+			break
+		}
+	}
+	return out
+}
+
+func (e *tableEdit) refs() error {
+	m := e.m
+	for _, x := range e.x.Refs {
+		old, there := m.Refs[x.Name]
+		if x.Name == "" || len(x.Name) > 200 || !utf8.ValidString(x.Name) {
+			return tableErr("%q is no name of a branch or tag", x.Name)
+		}
+		if x.IfSnapshot != nil && *x.IfSnapshot != old.ID {
+			return tableConflict("%s is at snapshot %d, expected %d", x.Name, old.ID, *x.IfSnapshot)
+		}
+		if x.Remove {
+			if !there || x.Name == "main" {
+				return tableErr("there is no branch or tag %q that can be removed", x.Name)
+			}
+			delete(m.Refs, x.Name)
+			e.dirty = true
+			continue
+		}
+		id := x.Snapshot
+		if id == 0 {
+			from, ok := m.Refs[cmp.Or(x.From, "main")]
+			if !ok {
+				return tableErr("there is no branch or tag %q with a snapshot", cmp.Or(x.From, "main"))
+			}
+			id = from.ID
+		} else if x.From != "" {
+			return tableErr("%s: a snapshot or another branch, not both", x.Name)
+		}
+		if m.snapshot(id) == nil {
+			return fmt.Errorf("%w: snapshot %d", errNoSuchTable, id)
+		}
+		kind := cmp.Or(x.Type, old.Type, "branch")
+		if kind != "branch" && kind != "tag" || there && kind != old.Type || x.Name == "main" && kind != "branch" {
+			return tableErr("%s: a new reference is a branch or a tag, and stays what it is", x.Name)
+		}
+		if x.FastForward && there && !slices.ContainsFunc(m.ancestors(id), func(s *tableSnapshot) bool { return s.ID == old.ID }) {
+			return tableConflict("snapshot %d does not descend from %d, where %s is", id, old.ID, x.Name)
+		}
+		e.point(x.Name, id, kind)
+	}
+	return nil
+}
+
+// expire forgets snapshots, and lists the files that only they had.
+func (e *tableEdit) expire() error {
+	x, m := e.x.Expire, e.m
+	if x == nil {
+		return nil
+	}
+	before := int64(1)<<62 - 1
+	if x.Before != "" {
+		t, err := time.Parse(time.RFC3339Nano, x.Before)
+		if err != nil {
+			return tableErr("a time is given as RFC 3339, not %q", x.Before)
+		}
+		before = t.UnixMilli()
+	}
+	if x.Keep < 0 {
+		return tableErr("expire: keep is a number of snapshots")
+	}
+	stay := map[int64]bool{}
+	for _, r := range m.Refs {
+		stay[r.ID] = true
+		if r.Type == "branch" {
+			for i, s := range m.ancestors(r.ID) {
+				if i < max(x.Keep, 1) || s.Time >= before {
+					stay[s.ID] = true
+				}
+			}
+		}
+	}
+	if x.Snapshots != nil {
+		only := map[int64]bool{}
+		for _, id := range x.Snapshots {
+			if m.snapshot(id) == nil {
+				return fmt.Errorf("%w: snapshot %d", errNoSuchTable, id)
+			}
+			if slices.ContainsFunc(mapValues(m.Refs), func(r tableRef) bool { return r.ID == id }) {
+				return tableConflict("a branch or tag names snapshot %d", id)
+			}
+			only[id] = true
+		}
+		stay = map[int64]bool{}
+		for _, s := range m.Snapshots {
+			if !only[s.ID] {
+				stay[s.ID] = true
+			}
+		}
+	}
+	var gone, left []*tableSnapshot
+	for _, s := range m.Snapshots {
+		if stay[s.ID] || s.Time >= before {
+			left = append(left, s)
+		} else {
+			gone = append(gone, s)
+		}
+	}
+	if len(gone) == 0 {
+		return nil
+	}
+	lists := func(l []*tableSnapshot) (all []tableManifest, err error) {
+		seen := map[string]bool{}
+		for _, s := range l {
+			rows, err := e.v.manifests(s)
+			if err != nil {
+				return nil, err
+			}
+			for _, r := range rows {
+				if !seen[r.path] {
+					seen[r.path] = true
+					all = append(all, r)
+				}
+			}
+		}
+		return all, nil
+	}
+	old, err := lists(gone)
+	if err != nil {
+		return err
+	}
+	keep, err := lists(left)
+	if err != nil {
+		return err
+	}
+	used := map[string]bool{}
+	for i := range keep {
+		used[keep[i].path] = true
+	}
+	dead := tablePointers(old, func(r *tableManifest) bool { return !used[r.path] })
+	files := map[string]int64{}
+	if err := e.v.leaves(dead, func(_ *tableManifest, l *tableLeaf) error {
+		for i := range l.files {
+			if f := &l.files[i]; f.status != tableDeleted { // what it says of one that it removed is in the manifest that had it
+				files[f.path] = f.size
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if len(files) > 0 {
+		if err := e.v.leaves(tablePointers(keep, nil), func(_ *tableManifest, l *tableLeaf) error {
+			for i := range l.files {
+				if f := &l.files[i]; f.status != tableDeleted {
+					delete(files, f.path)
+				}
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	drop := func(at string, size int64) error {
+		rel, err := e.v.rel(at)
+		if err == nil {
+			e.drop[rel] = size
+			if e.here[rel] { // it came with this change
+				delete(e.drop, rel)
+				e.data = slices.DeleteFunc(e.data, func(op FileTreeOp) bool { return op.Path == rel })
+			}
+		}
+		return err
+	}
+	for _, r := range dead {
+		if err := drop(r.path, r.length); err != nil {
+			return err
+		}
+	}
+	for _, s := range gone {
+		if err := drop(s.List, 0); err != nil {
+			return err
+		}
+	}
+	for p, size := range files {
+		if err := drop(p, size); err != nil {
+			return err
+		}
+		e.res.BytesDeleted += size
+	}
+	m.Snapshots, e.dirty = left, true
+	e.res.Expired, e.res.FilesDeleted = len(gone), len(files)
+	for i := len(m.SnapshotLog) - 1; i >= 0; i-- { // the history before a gap says nothing any more
+		if !slices.ContainsFunc(left, func(s *tableSnapshot) bool { return s.ID == m.SnapshotLog[i].ID }) {
+			m.SnapshotLog = m.SnapshotLog[i+1:]
+			break
+		}
+	}
+	return nil
+}
+
+func mapValues[K comparable, V any](m map[K]V) (out []V) {
+	for _, v := range m {
+		out = append(out, v)
+	}
+	return out
+}
+
+// ---- tables from elsewhere ----------------------------------------------------------------------
+
+// rebase writes every manifest and list anew for this tree. from finds what the old ones name; place says where a data file is here.
+func (e *tableEdit) rebase(old *tableMetadata, from *tableView, place func(f *tableFile, rel string, had bool) (string, error)) error {
+	m := e.m
+	delete(m.Properties, tableNameProp) // which means one table
+	m.Location, m.UUID, m.MetadataLog, e.dirty, e.moved = tableLocation(e.v.id), e.v.id, nil, true, true
+	if from == e.v { // the older files speak of the other table
+		e.drop[tableMetaPath(e.v.version)] = 0
+		for _, l := range old.MetadataLog {
+			if rel, err := from.rel(l.File); err == nil {
+				e.drop[rel] = 0
+			}
+		}
+	}
+	done, n := map[string]*tableManifest{}, 0
+	stem := fmt.Sprintf("%sr%x", tableMeta, tableRandomID()&0xffffffffff)
+	for i, s := range m.Snapshots {
+		rows, err := from.manifests(s)
+		if err != nil {
+			return err
+		}
+		for j := range rows {
+			r := &rows[j]
+			if d := done[r.path]; d != nil {
+				*r = *d
+				continue
+			}
+			if r.content != 0 {
+				return tableErr("snapshot %d has delete files, which are not known here", s.ID)
+			}
+			spec := old.spec(r.spec)
+			leaf, err := from.leaf(r)
+			if err != nil {
+				return err
+			}
+			types, err := old.partTypes(spec)
+			if err != nil {
+				return err
+			}
+			files := slices.Clone(leaf.files)
+			for k := range files {
+				f := &files[k]
+				rel, rerr := from.rel(f.path)
+				if rel, err = place(f, rel, rerr == nil); err != nil {
+					return err
+				}
+				f.path = e.at(rel)
+			}
+			was := r.path
+			b := tableEncodeLeaf(files, m.schema(m.CurrentSchema), spec, types)
+			rel := fmt.Sprintf("%s-m%d.avro", stem, n)
+			n++
+			r.path, r.length = e.at(rel), int64(len(b))
+			e.put(rel, b)
+			e.res.Manifests++
+			d := *r
+			done[was] = &d
+		}
+		if from == e.v { // its own older files
+			if rel, err := from.rel(s.List); err == nil {
+				e.drop[rel] = 0
+			}
+		}
+		c := *s
+		c.List = e.at(fmt.Sprintf("%s-snap-%d.avro", stem, s.ID))
+		parent := int64(0)
+		if s.Parent != nil {
+			parent = *s.Parent
+		}
+		rel, _ := strings.CutPrefix(c.List, m.Location+"/")
+		e.put(rel, tableEncodeList(rows, s.ID, parent, s.Seq))
+		m.Snapshots[i] = &c
+	}
+	if from == e.v {
+		for p := range done {
+			if rel, err := from.rel(p); err == nil {
+				e.drop[rel] = 0
+			}
+		}
+	}
+	return nil
+}
+
+func iceReadAll(in *composeInput) ([]byte, error) {
+	b := make([]byte, in.size)
+	if in.size == 0 {
+		return b, nil
+	}
+	r := in.open(0, in.size)
+	defer r.Close()
+	_, err := io.ReadFull(r, b)
+	return b, err
+}
+
+func tableAddress(at string) (bucket, key string, err error) {
+	for _, scheme := range []string{"s3://", "s3a://", "s3n://"} {
+		if rest, ok := strings.CutPrefix(at, scheme); ok {
+			if bucket, key, ok = strings.Cut(rest, "/"); ok && bucket != "" && key != "" {
+				return bucket, key, nil
+			}
+		}
+	}
+	return "", "", tableErr("%q is no s3://BUCKET/KEY", at)
+}
+
+// adopt takes over an Iceberg table out of the store's buckets: its metadata written anew, its data files as they are.
+func (e *tableEdit) adopt(ctx context.Context) error {
+	s := e.v.s
+	h := s.rootSources()
+	defer h.held.close()
+	open := func(at string) (*composeInput, ComposeSource, error) {
+		long := ""
+		for old := range e.x.Import.Moved {
+			if strings.HasPrefix(at, old) && len(old) > len(long) {
+				long = old
+			}
+		}
+		at = e.x.Import.Moved[long] + at[len(long):]
+		b, k, err := tableAddress(at)
+		if err != nil {
+			return nil, ComposeSource{}, err
+		}
+		src := ComposeSource{Bucket: b, Key: k}
+		in, res, err := h.held.open(&src)
+		if err != nil {
+			return nil, src, fmt.Errorf("%s: %w", at, err)
+		}
+		src.Version, src.ETag = res.Version, res.ETag
+		return in, src, nil
+	}
+	read := func(at string) ([]byte, error) {
+		in, _, err := open(at)
+		if err != nil {
+			return nil, err
+		}
+		if in.size > tableMaxFile {
+			return nil, tableErr("%s has %d bytes", at, in.size)
+		}
+		return iceReadAll(in)
+	}
+	b, err := read(e.x.Import.Metadata)
+	if err != nil {
+		return err
+	}
+	old, err := parseTableMetadata(b)
+	if err != nil {
+		return err
+	}
+	switch e.x.Import.History {
+	case "", "all":
+	case "current":
+		old.Refs, old.SnapshotLog = map[string]tableRef{}, nil
+		cur := old.Current
+		old.Snapshots = slices.DeleteFunc(old.Snapshots, func(x *tableSnapshot) bool { return cur == nil || x.ID != *cur })
+		if cur != nil {
+			old.Refs["main"] = tableRef{ID: *cur, Type: "branch"}
+			old.SnapshotLog = []tableLogEntry{{*cur, old.LastUpdated}}
+		}
+	default:
+		return tableErr("history is all or current, not %q", e.x.Import.History)
+	}
+	from := &tableView{s: s, id: e.v.id, meta: old, far: read}
+	e.m = old.clone()
+	if e.m.Properties[tableMapping] != "" {
+		e.m.Properties[tableByName] = "true"
+	}
+	for _, k := range []string{"write.data.path", "write.metadata.path", "write.object-storage.path", "write.folder-storage.path"} {
+		delete(e.m.Properties, k) // its files lie in the tree
+	}
+	e.m.Properties["zeros3.imported-from"] = e.x.Import.Metadata
+	at := map[string]string{}
+	return e.rebase(old, from, func(f *tableFile, rel string, had bool) (string, error) {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		if to := at[f.path]; to != "" && (e.here[to] || f.status == tableDeleted) {
+			return to, nil
+		}
+		if !had || !strings.HasPrefix(rel, "data/") {
+			d := sha256.Sum256([]byte(f.path))
+			rel = fmt.Sprintf("data/imported/%x-%s", d[:8], tableEscape(path.Base(f.path)))
+		}
+		at[f.path] = rel
+		if f.status == tableDeleted { // it may be gone there; if not, a manifest of an older snapshot has it too
+			return rel, nil
+		}
+		in, src, err := open(f.path)
+		if err != nil {
+			return "", err
+		}
+		if in.size != f.size {
+			return "", tableErr("%s has %d bytes, and the table says %d", f.path, in.size, f.size)
+		}
+		e.here[rel], e.dirs[path.Dir(rel)] = true, true
+		e.data = append(e.data, FileTreeOp{Op: "compose", Path: rel, From: &src, least: tableChunk})
+		return rel, nil
+	})
+}
+
+// ---- predicates ---------------------------------------------------------------------------------
+
+// TableTerm is a condition on a column; several hold together. No comparison holds for null or for what is no number.
+type TableTerm struct {
+	Column string            `json:"column"`
+	Op     string            `json:"op"` // = != < <= > >= in is_null not_null
+	Value  json.RawMessage   `json:"value,omitempty"`
+	Values []json.RawMessage `json:"values,omitempty"` // in
+}
+
+type tableCond struct {
+	id   int
+	typ  *iceType
+	op   string
+	vals [][]byte
+}
+
+type tableFilter struct {
+	m     *tableMetadata
+	conds []tableCond
+}
+
+func (m *tableMetadata) filter(terms []TableTerm, schema *iceSchema) (*tableFilter, error) {
+	f := &tableFilter{m: m}
+	for _, x := range terms {
+		c := schema.byPath(x.Column)
+		if c == nil || c.typ.nested() {
+			return nil, tableErr("where: there is no column %q with single values", x.Column)
+		}
+		for in := schema.holder(c.id); in != 0; in = schema.holder(in) {
+			if _, h := schema.byID(in); h.typ.kind != "struct" {
+				return nil, tableErr("where: a row has many of %s", x.Column)
+			}
+		}
+		vals, n := x.Values, len(x.Values)
+		if x.Value != nil {
+			vals, n = append([]json.RawMessage{x.Value}, vals...), n+1
+		}
+		ok := false
+		switch x.Op {
+		case "=", "!=", "<", "<=", ">", ">=":
+			ok = n == 1 && x.Value != nil
+		case "in":
+			ok = n > 0 && x.Value == nil && n <= 10000
+		case "is_null", "not_null":
+			ok = n == 0
+		}
+		if !ok {
+			return nil, tableErr("where: %s %s is no condition with %d values", x.Column, x.Op, n)
+		}
+		t := tableCond{id: c.id, typ: c.typ, op: x.Op}
+		for _, v := range vals {
+			text := string(v)
+			if len(v) > 0 && v[0] == '"' {
+				if err := json.Unmarshal(v, &text); err != nil {
+					return nil, tableErr("where: %v", err)
+				}
+			}
+			b, err := c.typ.parse(text)
+			if err != nil {
+				return nil, fmt.Errorf("where: %s: %w", x.Column, err)
+			}
+			t.vals = append(t.vals, b)
+		}
+		f.conds = append(f.conds, t)
+	}
+	return f, nil
+}
+
+// tableRange is what is known of some values: lo and hi hold all of them that are not null.
+type tableRange struct {
+	lo, hi      []byte
+	null, value int8 // whether some are null, and whether some are not: 1 yes, 0 no, -1 not known
+	nan         int8
+}
+
+// may reports whether a value in r may meet the condition; all whether each does. A partition's value stands for many: with rough it is known only
+// that a value on this side of it has a partition on the same side, or the same one.
+func (c *tableCond) may(t *iceType, op string, vals [][]byte, r tableRange) bool {
+	switch op {
+	case "is_null":
+		return r.null != 0
+	case "not_null":
+		return r.value != 0
+	}
+	if r.value == 0 {
+		return false
+	}
+	if r.lo == nil || r.hi == nil {
+		return true
+	}
+	in := func(v []byte) bool { return t.compare(r.lo, v) <= 0 && t.compare(v, r.hi) <= 0 }
+	switch op {
+	case "=", "in":
+		return slices.ContainsFunc(vals, in)
+	case "<":
+		return t.compare(r.lo, vals[0]) < 0
+	case "<=":
+		return t.compare(r.lo, vals[0]) <= 0
+	case ">":
+		return t.compare(r.hi, vals[0]) > 0
+	case ">=":
+		return t.compare(r.hi, vals[0]) >= 0
+	}
+	return true
+}
+
+func (c *tableCond) all(t *iceType, r tableRange) bool {
+	switch c.op {
+	case "is_null":
+		return r.value == 0
+	case "not_null":
+		return r.null == 0
+	}
+	if r.null != 0 || r.lo == nil || r.hi == nil || t.floating() && r.nan != 0 {
+		return false
+	}
+	lo, hi := func(v []byte) int { return t.compare(r.lo, v) }, func(v []byte) int { return t.compare(r.hi, v) }
+	switch v := c.vals[0]; c.op {
+	case "=", "in":
+		return t.compare(r.lo, r.hi) == 0 && slices.ContainsFunc(c.vals, func(v []byte) bool { return lo(v) == 0 })
+	case "!=":
+		return lo(v) > 0 || hi(v) < 0
+	case "<":
+		return hi(v) < 0
+	case "<=":
+		return hi(v) <= 0
+	case ">":
+		return lo(v) > 0
+	case ">=":
+		return lo(v) >= 0
+	}
+	return false
+}
+
+// parts asks the same of a partition field's values.
+func (c *tableCond) mayPart(p *icePart, res *iceType, r tableRange) bool {
+	if p.Transform == "void" {
+		return true
+	}
+	if c.op == "is_null" || c.op == "not_null" {
+		return c.may(res, c.op, nil, r)
+	}
+	op := c.op
+	if p.Transform != "identity" {
+		switch {
+		case op == "!=":
+			return r.value != 0
+		case op == "=" || op == "in":
+		case !p.monotone():
+			return r.value != 0
+		case op == "<":
+			op = "<="
+		case op == ">":
+			op = ">="
+		}
+	}
+	vals := make([][]byte, len(c.vals))
+	for i, v := range c.vals {
+		vals[i] = p.apply(c.typ, v)
+	}
+	return c.may(res, op, vals, r)
+}
+
+func (c *tableCond) allPart(p *icePart, res *iceType, r tableRange) bool {
+	switch {
+	case p.Transform == "void":
+		return false
+	case p.Transform == "identity" || c.op == "is_null" || c.op == "not_null":
+		return c.all(res, r)
+	case p.monotone() && r.value == 1 && r.null == 0 && len(c.vals) == 1:
+		v := p.apply(c.typ, c.vals[0])
+		switch c.op {
+		case "<", "<=":
+			return res.compare(r.hi, v) < 0
+		case ">", ">=":
+			return res.compare(r.lo, v) > 0
+		}
+	}
+	return false
+}
+
+func (f *tableFilter) manifest(m *tableManifest) bool {
+	spec := f.m.spec(m.spec)
+	types, err := f.m.partTypes(spec)
+	if err != nil || len(m.sums) != len(types) {
+		return true
+	}
+	for i := range spec.Fields {
+		s := &m.sums[i]
+		r := tableRange{lo: s.lo, hi: s.hi, value: -1, null: map[bool]int8{true: 1}[s.null], nan: s.nan}
+		if s.lo == nil && s.nan <= 0 && !types[i].floating() {
+			r.value = 0
+		}
+		for j := range f.conds {
+			if c := &f.conds[j]; c.id == spec.Fields[i].Source && !c.mayPart(&spec.Fields[i], types[i], r) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// file reports whether a row of the file may meet all conditions, or with every whether each row does.
+func (f *tableFilter) file(d *tableFile, spec *iceSpec, every bool) bool {
+	types, err := f.m.partTypes(spec)
+	if err != nil {
+		return !every
+	}
+	for j := range f.conds {
+		c, holds := &f.conds[j], false
+		for i := range spec.Fields {
+			if spec.Fields[i].Source != c.id {
+				continue
+			}
+			r := tableRange{lo: d.part[i], hi: d.part[i], value: 1, nan: 0}
+			if d.part[i] == nil {
+				r.value, r.null = 0, 1
+			}
+			if !c.mayPart(&spec.Fields[i], types[i], r) {
+				return false
+			}
+			holds = holds || c.allPart(&spec.Fields[i], types[i], r)
+		}
+		r := tableRange{lo: iceBoundOf(d.lower, c.id), hi: iceBoundOf(d.upper, c.id), null: -1, value: -1, nan: -1}
+		nulls, ok := iceCountOf(d.nulls, c.id)
+		values, there := iceCountOf(d.counts, c.id)
+		if ok {
+			r.null = map[bool]int8{true: 1}[nulls > 0]
+			if there {
+				r.value = map[bool]int8{true: 1}[nulls < values]
+			}
+		}
+		if n, ok := iceCountOf(d.nans, c.id); ok {
+			r.nan = map[bool]int8{true: 1}[n > 0]
+		}
+		if !c.may(c.typ, c.op, c.vals, r) {
+			return false
+		}
+		if every && !holds && !c.all(c.typ, r) {
+			return false
+		}
+	}
+	return true
+}
+
+// ---- reading a table's state ------------------------------------------------------------------------
+
+// TableScanOptions name a state of a table and what of it is wanted.
+type TableScanOptions struct {
+	Generation uint64 // of the tree, 0: the head
+	Snapshot   int64
+	Ref        string // branch or tag
+	AsOf       string // RFC 3339: what main was at that time
+	Where      []TableTerm
+	Stats      bool
+}
+
+// TableScan are the data files that a query of one state has to read.
+type TableScan struct {
+	Table      string          `json:"table"`
+	Generation uint64          `json:"generation"`
+	Commitment string          `json:"commitment"` // proves the state, files and all
+	Snapshot   int64           `json:"snapshot_id,omitempty"`
+	Seq        int64           `json:"sequence_number,omitempty"`
+	Schema     *iceSchema      `json:"schema"`
+	Files      []TableDataFile `json:"files"`
+	Plan       TablePlanStats  `json:"plan"`
+}
+
+type TablePlanStats struct {
+	Manifests     int   `json:"manifests"`
+	ManifestsRead int   `json:"manifests_read"`
+	Files         int   `json:"files"`        // of the state
+	FilesLooked   int   `json:"files_looked"` // entries of the manifests read
+	Records       int64 `json:"records"`      // in the files returned
+	Bytes         int64 `json:"bytes"`        // ... their size
+	MetadataFiles int64 `json:"metadata_files"`
+	MetadataBytes int64 `json:"metadata_bytes"`
+}
+
+// TableDataFile is a data file of a state.
+type TableDataFile struct {
+	Path      string                      `json:"path"` // in the tree
+	Records   int64                       `json:"records"`
+	Size      int64                       `json:"size"`
+	Format    string                      `json:"format"`
+	Spec      int                         `json:"spec_id"`
+	Partition map[string]*string          `json:"partition,omitempty"` // null: null
+	Snapshot  int64                       `json:"snapshot_id"`         // that added it
+	Seq       int64                       `json:"sequence_number"`
+	Columns   map[string]TableColumnStats `json:"columns,omitempty"`
+
+	entry *tableFile // for readers in the engine
+}
+
+// TableColumnStats is what the manifest says of a column. Bounds of text are cut, so that all values lie between them.
+type TableColumnStats struct {
+	Field  int    `json:"field_id"`
+	Values int64  `json:"values"`
+	Nulls  *int64 `json:"nulls,omitempty"`
+	Size   int64  `json:"size"`
+	Lower  string `json:"lower,omitempty"`
+	Upper  string `json:"upper,omitempty"`
+}
+
+// TableScan plans a read of one state of a table: which files, by partitions first and then by what is known of columns.
+func (s *Store) TableScan(id string, opt TableScanOptions) (*TableScan, error) {
+	v, err := s.tableOpen(id, opt.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer v.close()
+	return v.scan(opt)
+}
+
+func (v *tableView) scan(opt TableScanOptions) (*TableScan, error) {
+	m := v.meta
+	snap, err := m.at(opt.Snapshot, opt.Ref, opt.AsOf)
+	if err != nil {
+		return nil, err
+	}
+	out := &TableScan{Table: v.id, Generation: v.rd.root.Gen, Commitment: hex.EncodeToString(v.rd.root.commit[:]), Schema: m.schema(m.CurrentSchema), Files: []TableDataFile{}}
+	if snap != nil {
+		out.Snapshot, out.Seq = snap.ID, snap.Seq
+		if r := m.Refs[opt.Ref]; (opt.Snapshot != 0 || opt.AsOf != "" || r.Type == "tag") && snap.SchemaID != nil && m.schema(*snap.SchemaID) != nil {
+			out.Schema = m.schema(*snap.SchemaID) // an older state has the columns it had; a branch those of now
+		}
+	}
+	f, err := m.filter(opt.Where, out.Schema)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := v.manifests(snap)
+	if err != nil {
+		return nil, err
+	}
+	p := &out.Plan
+	todo := tablePointers(rows, func(r *tableManifest) bool {
+		if r.live() == 0 {
+			return false
+		}
+		p.Manifests++
+		p.Files += r.live()
+		return f.manifest(r)
+	})
+	if i := slices.IndexFunc(todo, func(r *tableManifest) bool { return r.content != 0 }); i >= 0 {
+		return nil, tableErr("snapshot %d has delete files, which are not known here", snap.ID)
+	}
+	p.ManifestsRead = len(todo)
+	names := map[int]string{}
+	iceWalk(out.Schema.fields, "", func(path string, f *iceField, _ *iceType) bool { names[f.id] = path; return true })
+	err = v.leaves(todo, func(r *tableManifest, l *tableLeaf) error {
+		spec := m.spec(r.spec)
+		types, err := m.partTypes(spec)
+		if err != nil {
+			return err
+		}
+		for i := range l.files {
+			d := &l.files[i]
+			if d.status == tableDeleted {
+				continue
+			}
+			if p.FilesLooked++; !f.file(d, spec, false) {
+				continue
+			}
+			rel, err := v.rel(d.path)
+			if err != nil {
+				return err
+			}
+			p.Records += d.rows
+			p.Bytes += d.size
+			x := TableDataFile{Path: rel, Records: d.rows, Size: d.size, Format: d.format, Spec: r.spec, Snapshot: d.snap, Seq: d.seq, entry: d}
+			for j := range spec.Fields {
+				if x.Partition == nil {
+					x.Partition = map[string]*string{}
+				}
+				if x.Partition[spec.Fields[j].Name] = nil; d.part[j] != nil {
+					text := spec.Fields[j].text(types[j], d.part[j])
+					x.Partition[spec.Fields[j].Name] = &text
+				}
+			}
+			if opt.Stats {
+				x.Columns = map[string]TableColumnStats{}
+				for _, c := range d.counts {
+					name, f := names[c.id], m.column(c.id)
+					if name == "" || f == nil {
+						continue
+					}
+					y := TableColumnStats{Field: c.id, Values: c.n}
+					if n, ok := iceCountOf(d.nulls, c.id); ok {
+						y.Nulls = &n
+					}
+					y.Size, _ = iceCountOf(d.sizes, c.id)
+					if b := iceBoundOf(d.lower, c.id); b != nil {
+						y.Lower = f.typ.format(b)
+					}
+					if b := iceBoundOf(d.upper, c.id); b != nil {
+						y.Upper = f.typ.format(b)
+					}
+					x.Columns[name] = y
+				}
+			}
+			out.Files = append(out.Files, x)
+		}
+		return nil
+	})
+	p.MetadataFiles, p.MetadataBytes = v.files.get(), v.bytes.get()
+	return out, err
+}
+
+// TableInfo is what `table show` prints.
+type TableInfo struct {
+	Table      string              `json:"table"`
+	Name       string              `json:"name,omitempty"`
+	Generation uint64              `json:"generation"`
+	Commitment string              `json:"commitment"`
+	Location   string              `json:"location"`
+	Metadata   string              `json:"metadata"`
+	Records    int64               `json:"records"`
+	Files      int64               `json:"files"`
+	Bytes      int64               `json:"bytes"`
+	Snapshot   int64               `json:"snapshot_id,omitempty"`
+	Schema     *iceSchema          `json:"schema,omitempty"`
+	Spec       *iceSpec            `json:"partition,omitempty"`
+	Properties map[string]string   `json:"properties,omitempty"`
+	Refs       map[string]tableRef `json:"refs,omitempty"`
+	Snapshots  []*tableSnapshot    `json:"snapshots,omitempty"`
+}
+
+func (v *tableView) info(whole bool) TableInfo {
+	m := v.meta
+	i := TableInfo{Table: v.id, Name: m.Properties[tableNameProp], Generation: v.rd.root.Gen, Commitment: hex.EncodeToString(v.rd.root.commit[:]),
+		Location: tableLocation(v.id), Metadata: tableLocation(v.id) + "/" + tableMetaPath(v.version)}
+	if m.Current != nil {
+		i.Snapshot = *m.Current
+		s := m.snapshot(i.Snapshot).Summary
+		i.Records, _ = strconv.ParseInt(s["total-records"], 10, 64)
+		i.Files, _ = strconv.ParseInt(s["total-data-files"], 10, 64)
+		i.Bytes, _ = strconv.ParseInt(s["total-files-size"], 10, 64)
+	}
+	if whole {
+		i.Schema, i.Spec, i.Properties, i.Refs, i.Snapshots = m.schema(m.CurrentSchema), m.spec(m.DefaultSpec), m.Properties, m.Refs, m.Snapshots
+	}
+	return i
+}
+
+// Tables lists the trees that are tables.
+func (s *Store) Tables() ([]TableInfo, error) {
+	out := []TableInfo{}
+	ids, err := s.FileTrees()
+	for _, id := range ids {
+		v, err := s.tableOpen(id, 0)
+		if errors.Is(err, errNoSuchTable) {
+			continue
+		} else if err != nil {
+			return out, fmt.Errorf("%s: %w", id, err)
+		}
+		out = append(out, v.info(false))
+		v.close()
+	}
+	return out, err
+}
+
+// TableCheck is what a check found.
+type TableCheck struct {
+	Table     string   `json:"table"`
+	Snapshots int      `json:"snapshots"`
+	Manifests int      `json:"manifests"`
+	Files     int      `json:"files"`
+	Footers   int      `json:"footers_read,omitempty"`
+	Unused    []string `json:"unused,omitempty"` // files of the tree that nothing names
+	Problems  []string `json:"problems,omitempty"`
+}
+
+// TableCheck compares everything the metadata of every snapshot says with the files that are there; with deep also with their footers.
+func (s *Store) TableCheck(id string, gen uint64, deep bool) (*TableCheck, error) {
+	v, err := s.tableOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer v.close()
+	c, m := &TableCheck{Table: id, Snapshots: len(v.meta.Snapshots)}, v.meta
+	bad := func(format string, a ...any) {
+		if len(c.Problems) < 100 {
+			c.Problems = append(c.Problems, fmt.Sprintf(format, a...))
+		}
+	}
+	there := map[string]int64{}
+	if err := v.rd.Walk("", func(i FileTreeInfo) error {
+		if i.Type == 0 {
+			there[i.Path] = i.Size
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	used := map[string]bool{tableHint: true, tableMetaPath(v.version): true}
+	name := func(at, what string, size int64) string {
+		rel, err := v.rel(at)
+		if err != nil {
+			bad("%s: %v", what, err)
+			return ""
+		}
+		used[rel] = true
+		if n, ok := there[rel]; !ok {
+			bad("%s %s is missing", what, rel)
+			return ""
+		} else if size >= 0 && n != size {
+			bad("%s %s has %d bytes, not %d", what, rel, n, size)
+		}
+		return rel
+	}
+	for _, l := range m.MetadataLog {
+		name(l.File, "metadata file", -1)
+	}
+	seen, files := map[string]bool{}, map[string]*tableFile{}
+	for _, sn := range m.Snapshots {
+		if name(sn.List, "manifest list", -1) == "" {
+			continue
+		}
+		rows, err := v.manifests(sn)
+		if err != nil {
+			bad("snapshot %d: %v", sn.ID, err)
+			continue
+		}
+		live, inSnap := int64(0), map[string]bool{}
+		records := int64(0)
+		var ok []*tableManifest
+		for i := range rows {
+			if name(rows[i].path, "manifest", rows[i].length) != "" {
+				ok = append(ok, &rows[i])
+			}
+		}
+		if err := v.leaves(ok, func(r *tableManifest, l *tableLeaf) error {
+			first := !seen[r.path]
+			if first {
+				seen[r.path] = true
+				c.Manifests++
+			}
+			spec := m.spec(r.spec)
+			types, err := m.partTypes(spec)
+			if err != nil {
+				return err
+			}
+			var x tableManifest
+			x.minSeq = r.seq
+			x.count(l.files, types)
+			if x.added != r.added || x.kept != r.kept || x.gone != r.gone || x.rAdded != r.rAdded || x.rKept != r.rKept || x.rOut != r.rOut {
+				bad("snapshot %d: manifest %s has other counts than its list says", sn.ID, r.path)
+			}
+			for i, t := range types {
+				if i < len(r.sums) && (x.sums[i].null && !r.sums[i].null || x.sums[i].lo != nil && (r.sums[i].lo == nil || t.compare(x.sums[i].lo, r.sums[i].lo) < 0 || t.compare(x.sums[i].hi, r.sums[i].hi) > 0)) {
+					bad("snapshot %d: manifest %s has partitions that its list leaves out", sn.ID, r.path)
+				}
+			}
+			for i := range l.files {
+				f := &l.files[i]
+				if f.status == tableDeleted {
+					continue
+				}
+				live, records = live+1, records+f.rows
+				if inSnap[f.path] {
+					bad("snapshot %d has the file %s twice", sn.ID, f.path)
+				}
+				inSnap[f.path] = true
+				if files[f.path] == nil {
+					files[f.path] = f
+					c.Files++
+					if rel := name(f.path, "data file", f.size); rel != "" && deep && f.format == "PARQUET" {
+						c.Footers++
+						if err := v.footer(rel, f, spec, types); err != nil {
+							bad("data file %s: %v", rel, err)
+						}
+					}
+				}
+			}
+			return nil
+		}); err != nil {
+			bad("snapshot %d: %v", sn.ID, err)
+			continue
+		}
+		for k, n := range map[string]int64{"total-data-files": live, "total-records": records} {
+			if x := sn.Summary[k]; x != "" && x != strconv.FormatInt(n, 10) {
+				bad("snapshot %d: %s is %d, not %s", sn.ID, k, n, x)
+			}
+		}
+	}
+	for p := range there {
+		if !used[p] {
+			c.Unused = append(c.Unused, p)
+		}
+	}
+	slices.Sort(c.Unused)
+	return c, nil
+}
+
+// footer reads a data file's own account of itself and compares.
+func (v *tableView) footer(rel string, f *tableFile, spec *iceSpec, types []*iceType) error {
+	h, err := v.rd.Open(rel)
+	if err != nil {
+		return err
+	}
+	p, err := pqRead(h.Info.Size, func(off, n int64) ([]byte, error) {
+		b := make([]byte, n)
+		if k, err := h.ReadAt(b, off); k < len(b) {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		return b, nil
+	})
+	if err != nil {
+		return err
+	}
+	if p.rows != f.rows {
+		return fmt.Errorf("it has %d rows, not %d", p.rows, f.rows)
+	}
+	mt, _, err := v.meta.match(p, v.meta.schema(v.meta.CurrentSchema))
+	if err != nil {
+		return nil // a later schema may refuse it as a new file
+	}
+	var x tableFile
+	exact := mt.fill(&x)
+	for i := range spec.Fields {
+		q := &spec.Fields[i]
+		s, ok := exact[q.Source]
+		t := v.meta.column(q.Source).typ
+		if ok && s.lo != nil && s.nulls == 0 && q.monotone() && f.part[i] != nil &&
+			(types[i].compare(q.apply(t, s.lo), f.part[i]) != 0 || types[i].compare(q.apply(t, s.hi), f.part[i]) != 0) {
+			return fmt.Errorf("its partition %s is not %s", q.Name, q.text(types[i], f.part[i]))
+		}
+	}
+	for _, b := range x.lower {
+		if o := iceBoundOf(f.lower, b.id); o != nil && v.meta.column(b.id).typ.compare(o, b.b) > 0 {
+			return fmt.Errorf("column %d has smaller values than its lower bound", b.id)
+		}
+	}
+	for _, b := range x.upper {
+		if o := iceBoundOf(f.upper, b.id); o != nil && v.meta.column(b.id).typ.compare(o, b.b) < 0 {
+			return fmt.Errorf("column %d has greater values than its upper bound", b.id)
+		}
+	}
+	return nil
+}
+
+// ---- carrying out a change -------------------------------------------------------------------------
+
+// planned plans a change of the table's newest generation, whose turn the caller has.
+func (s *Store) tablePlanned(ctx context.Context, x *TableChange, src []tableSource) (ops []FileTreeOp, res TableCommit, root *FileTreeRoot, err error) {
+	v := &tableView{s: s, id: x.Table}
+	if !x.Create {
+		if v, err = s.tableOpen(x.Table, 0); err != nil {
+			return nil, res, nil, err
+		}
+		root = v.rd.root
+	}
+	defer v.close()
+	ops, res, err = v.plan(ctx, x, src)
+	if root != nil {
+		res.Generation, res.Commitment = root.Gen, hex.EncodeToString(root.commit[:])
+	}
+	return ops, res, root, err
+}
+
+func (x *TableChange) check() error {
+	switch {
+	case x.Create && x.Table == "":
+		x.Table = newUUIDv7()
+	case !validSnapshotUUID(x.Table) || isOwnerID(x.Table):
+		return tableErr("a table is named by its ID")
+	}
+	if x.Import != nil && !x.Create {
+		return tableErr("a table is imported as a new one (create)")
+	}
+	if x.Schema != nil && !x.Create {
+		return tableErr("the schema of a table that is there changes by steps (evolve)")
+	}
+	if x.Keep < 0 || x.DryRun && x.Keep > 0 {
+		return tableErr("keep_generations is a number, and nothing goes in a dry run")
+	}
+	return nil
+}
+
+// TableChange carries out a change of one table: its next generation, or nothing. It is planned on the head that it follows, while no one else
+// can change the tree: two changes that do not contradict each other both succeed, and what contradicts is a conflict.
+func (s *Store) TableChange(ctx context.Context, x TableChange) (res TableCommit, err error) {
+	if err := x.check(); err != nil {
+		return res, err
+	}
+	defer s.beginOp()()
+	src, err := s.tableSources(ctx, &x)
+	if err != nil {
+		return res, err
+	}
+	if len(src) > 0 || x.ice != nil { // but expiry is what makes room
+		adm, err := s.space.admit(s.root, 1<<20)
+		if err != nil {
+			return res, err
+		}
+		defer adm.release()
+	}
+	defer s.tables.turn(x.Table)()
+	var ops []FileTreeOp
+	if x.DryRun {
+		_, res, _, err = s.tablePlanned(ctx, &x, src)
+		if err == nil && res.Status == "committed" {
+			res.Status = "planned"
+		}
+		return res, err
+	}
+	a, err := s.FileTreeApply(x.Table, FileTreeApplyOptions{Create: x.Create, Keep: x.Keep, plan: func(*FileTreeRoot) (bool, error) {
+		var err error
+		ops, res, _, err = s.tablePlanned(ctx, &x, src)
+		fireTestHook(hookTablePlanned)
+		return res.FilesDeleted > 0, err
+	}}, func(fn func(n int, op *FileTreeOp) error) error {
+		for i := range ops {
+			if err := cmp.Or(ctx.Err(), fn(i+1, &ops[i])); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if errors.Is(err, errNoSuchFileTree) {
+		err = fmt.Errorf("%w: %s", errNoSuchTable, x.Table)
+	}
+	if err != nil {
+		return TableCommit{}, err
+	}
+	res.Generation, res.Commitment, res.OldGenerations = a.Root.Gen, hex.EncodeToString(a.Root.commit[:]), a.Dropped
+	return res, nil
+}
+
+// tableTxn plans the changes of tables in a transaction and puts what they do to their trees in their place. free gives the turns back.
+func (s *Store) tableTxn(ctx context.Context, q *TransactionRequest) (out []TableCommit, free func(), err error) {
+	var turns []func()
+	free = func() {
+		for _, f := range turns {
+			f()
+		}
+	}
+	var at []int
+	for i := range q.Roots {
+		if r := &q.Roots[i]; r.Table != nil {
+			x := r.Table
+			if r.Tree == "" || x.Table != "" && x.Table != r.Tree || r.Do != nil || r.From != nil || r.Merge != nil || x.OpID != "" || x.Keep != 0 || x.DryRun || x.Create && !r.Create {
+				return nil, free, txnErr("root %d: the change of a table stands beside its tree and nothing else, and has no operation ID, keep_generations or dry_run of its own", i)
+			}
+			at = append(at, i)
+		}
+	}
+	slices.SortFunc(at, func(a, b int) int { return strings.Compare(q.Roots[a].Tree, q.Roots[b].Tree) }) // so that two transactions do not wait for each other
+	roots := slices.Clone(q.Roots)
+	q.Roots = roots
+	var idle []int
+	for k, i := range at {
+		r := &roots[i]
+		if k > 0 && roots[at[k-1]].Tree == r.Tree {
+			return nil, free, txnErr("root %d: tree %s is there twice", i, r.Tree)
+		}
+		x := *r.Table
+		x.Table, x.Create = r.Tree, r.Create
+		if err := x.check(); err != nil {
+			return nil, free, err
+		}
+		src, err := s.tableSources(ctx, &x)
+		if err != nil {
+			return nil, free, err
+		}
+		turns = append(turns, s.tables.turn(x.Table))
+		ops, res, root, err := s.tablePlanned(ctx, &x, src)
+		if err != nil {
+			return nil, free, err
+		}
+		if root != nil {
+			if r.Expect != 0 && r.Expect != root.Gen {
+				return nil, free, fmt.Errorf("%w: table %s is at generation %d, expected %d", errVolumeConflict, r.Tree, root.Gen, r.Expect)
+			}
+			r.Expect = root.Gen
+			r.Commitment = cmp.Or(r.Commitment, hex.EncodeToString(root.commit[:]))
+		}
+		if r.Table = nil; ops == nil {
+			idle = append(idle, i)
+			q.If = append(slices.Clone(q.If), TransactionCondition{Tree: r.Tree, Generation: r.Expect, Commitment: r.Commitment})
+		}
+		r.Do = ops
+		out = append(out, res)
+	}
+	for _, i := range slices.Backward(slices.Sorted(slices.Values(idle))) {
+		q.Roots = slices.Delete(q.Roots, i, i+1)
+	}
+	return out, free, nil
+}
+
+// TableFork makes a table of its own out of a state of another one: all its snapshots, sharing every data file.
+func (s *Store) TableFork(ctx context.Context, id string, gen uint64) (res TableCommit, err error) {
+	v, err := s.tableOpen(id, gen)
+	if err != nil {
+		return res, err
+	}
+	gen = v.rd.root.Gen
+	v.close()
+	r, err := s.FileTreeFork(id, gen)
+	if err != nil {
+		return res, err
+	}
+	return s.TableChange(ctx, TableChange{Table: r.Tree})
+}
+
+// ---- service -----------------------------------------------------------------------------------------
+
+const (
+	zeros3TablePrefix = "/_zeros3/v1/table/"
+	tableAPIVersion   = 1
+	tableMaxBody      = 64 << 20
+)
+
+func writeTableError(w http.ResponseWriter, err error) {
+	for _, c := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{errTableConflict, http.StatusConflict, "TableConflict"},
+		{errTable, http.StatusBadRequest, "InvalidArgument"},
+		{errNoSuchTable, http.StatusNotFound, "NoSuchTable"},
+		{errTableFile, http.StatusInternalServerError, "DamagedTable"},
+	} {
+		if errors.Is(err, c.err) {
+			writeSyncError(w, c.status, c.code, err.Error())
+			return
+		}
+	}
+	writeTreeError(w, err)
+}
+
+func (srv *Server) handleTable(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, tableMaxBody)
+	if !ok {
+		return
+	}
+	reply, err := srv.store.tableOp(r.Context(), ownScope(r), r.Method+" "+strings.TrimPrefix(rawPath, zeros3TablePrefix), rawQuery, body)
+	if err != nil {
+		writeTableError(w, err)
+		return
+	}
+	if raw, ok := reply.(json.RawMessage); ok {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(raw)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, reply)
+}
+
+// ownTable checks what a change names, and makes a new table the owner's.
+func (s *Store) ownTable(o *owner, x *TableChange) error {
+	if o == nil {
+		return nil
+	}
+	src := make([]ComposeSource, 0, len(x.Add)+1)
+	for i := range x.Add {
+		src = append(src, x.Add[i].From)
+	}
+	if x.Import != nil { // files of the table may lie in any bucket: only those of one that has the metadata file are taken
+		return tableErr("a table is imported on the store's own path")
+	}
+	if err := s.ownSources(o, src); err != nil {
+		return err
+	}
+	if !x.Create {
+		return s.ownHas(o, "tree", x.Table, errNoSuchTable)
+	}
+	if err := x.check(); err != nil {
+		return err
+	}
+	return s.ownClaims([]ownClaim{{o, ownKey{"tree", x.Table}}})
+}
+
+func (s *Store) tableOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	var q *volQuery
+	id, gen := "", uint64(0)
+	query := func(allowed ...string) error {
+		q = parseVolQuery(rawQuery, append(allowed, "table", "generation")...)
+		id, gen = q.q.Get("table"), uint64(q.num("generation", false))
+		if q.err != nil {
+			return q.err
+		}
+		return s.ownHas(o, "tree", id, fmt.Errorf("%w: %s", errNoSuchTable, id))
+	}
+	view := func(fn func(v *tableView) (any, error)) (any, error) {
+		v, err := s.tableOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer v.close()
+		return fn(v)
+	}
+	switch op {
+	case "GET list":
+		l, err := s.Tables()
+		l = slices.DeleteFunc(l, func(i TableInfo) bool { return s.ownHas(o, "tree", i.Table, errNoSuchTable) != nil })
+		return map[string]any{"tables": l}, err
+	case "GET show":
+		if err := query(); err != nil {
+			return nil, err
+		}
+		return view(func(v *tableView) (any, error) { return v.info(true), nil })
+	case "GET metadata": // as the file is
+		if err := query(); err != nil {
+			return nil, err
+		}
+		return view(func(v *tableView) (any, error) {
+			b, err := v.read(tableMetaPath(v.version))
+			return json.RawMessage(b), err
+		})
+	case "GET files":
+		if err := query("snapshot", "ref", "as_of", "where", "stats"); err != nil {
+			return nil, err
+		}
+		opt := TableScanOptions{Snapshot: q.num("snapshot", false), Ref: q.q.Get("ref"), AsOf: q.q.Get("as_of"), Stats: q.flag("stats")}
+		if x := q.q.Get("where"); x != "" {
+			if err := volJSON([]byte(x), &opt.Where); err != nil {
+				return nil, err
+			}
+		}
+		if q.err != nil {
+			return nil, q.err
+		}
+		return view(func(v *tableView) (any, error) { return volReply(v.scan(opt)) })
+	case "GET check":
+		if err := query("deep"); err != nil {
+			return nil, err
+		}
+		deep := q.flag("deep")
+		if q.err != nil {
+			return nil, q.err
+		}
+		return volReply(s.TableCheck(id, gen, deep))
+	case "POST commit":
+		var x TableChange
+		if q = parseVolQuery(rawQuery); q.err != nil {
+			return nil, q.err
+		}
+		if err := volJSON(body, &x); err != nil {
+			return nil, err
+		}
+		if err := s.ownTable(o, &x); err != nil {
+			return nil, err
+		}
+		return volReply(s.TableChange(ctx, x))
+	case "POST fork":
+		if err := query(); err != nil {
+			return nil, err
+		}
+		return volReply(s.TableFork(ctx, id, gen))
+	}
+	return nil, tableErr("%s is not an operation on tables", op)
+}
+
+// ---- CLI ---------------------------------------------------------------------------------------------
+
+const tableUsage = `usage: zeros3 table COMMAND [flags] [ARGUMENTS]
+Tables of immutable Parquet files with snapshots, on an offline store (-store DIR) or a running server (-endpoint URL). A table is a file
+tree; TABLE is the tree's ID. Its metadata are Iceberg's (format version 2), so readers of that find it at s3://tree-TABLE.
+  create [-schema FILE] [-partition SPEC] [-name NAME] [s3://BUCKET/KEY.parquet | s3://BUCKET/PREFIX/]...
+                                       new table; without -schema it has the columns of the first file
+  import [-current] [-moved OLD=NEW] s3://BUCKET/.../X.metadata.json
+                                       new table out of an Iceberg table that lies in a bucket
+  add TABLE s3://BUCKET/KEY.parquet | s3://BUCKET/PREFIX/ ...
+                                       (-merge-schema, -allow-unmapped, -set PARTITION=VALUE, -trust)
+  replace TABLE -where COND | -all | -remove PATH ... [s3://...]...
+                                       files out and files in, as one snapshot (-same-rows)
+  remove TABLE PATH...                 or with -where COND
+  commit TABLE FILE|-                  a change as JSON (protocol: "Tables")
+  list | show TABLE | metadata TABLE | snapshots TABLE | check [-deep] TABLE
+  files TABLE                          data files of a state (-snapshot, -as-of, -where COND, -stats)
+  evolve TABLE STEP...                 add:NAME:TYPE  drop:NAME  rename:OLD:NEW  widen:NAME:TYPE  optional:NAME
+  partition TABLE SPEC                 for files that come: "day(ts), bucket[16](id), city", or "" for none
+  set TABLE KEY=VALUE...               properties; KEY= removes one
+  tag | branch TABLE NAME [SNAPSHOT]   make or move one; -rm removes it, -fast-forward refuses anything else
+  rollback TABLE SNAPSHOT              let the branch (-ref) name an older snapshot again
+  expire -keep N [-before TIME] TABLE  forget older snapshots and files that only they had
+  fork TABLE                           a table of its own with the same snapshots and files
+-ref BRANCH is what a change changes and a read reads (main). -if-snapshot N refuses a change unless the branch is at N. -operation-id X:
+a change repeated with the same X is made once. -keep-generations N drops older generations of the tree, which gc then frees.
+COND is COLUMN=VALUE, also != < <= > >=, "COLUMN is null", "COLUMN is not null"; -where may be given again, and all must hold.`
+
+var tableCommands = map[string]struct {
+	min    int
+	writes bool
+}{"create": {0, true}, "import": {1, true}, "add": {2, true}, "replace": {1, true}, "remove": {1, true}, "commit": {2, true}, "list": {0, false}, "show": {1, false}, "metadata": {1, false},
+	"snapshots": {1, false}, "check": {1, false}, "files": {1, false}, "evolve": {2, true}, "partition": {2, true}, "set": {2, true}, "tag": {2, true}, "branch": {2, true},
+	"rollback": {2, true}, "expire": {1, true}, "fork": {1, true}}
+
+func tableFail(err error) {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: table: %s\n", strings.TrimPrefix(err.Error(), "table: "))
+		os.Exit(1)
+	}
+}
+
+// parseTableWhere reads "ts>=2024-01-01".
+func parseTableWhere(x string) (t TableTerm, err error) {
+	if c, ok := strings.CutSuffix(x, " is null"); ok {
+		return TableTerm{Column: strings.TrimSpace(c), Op: "is_null"}, nil
+	}
+	if c, ok := strings.CutSuffix(x, " is not null"); ok {
+		return TableTerm{Column: strings.TrimSpace(c), Op: "not_null"}, nil
+	}
+	i := strings.IndexAny(x, "=<>!")
+	if i <= 0 {
+		return t, tableErr("%q is no condition", x)
+	}
+	n := 1
+	if i+1 < len(x) && x[i+1] == '=' {
+		n = 2
+	}
+	t.Column, t.Op = strings.TrimSpace(x[:i]), x[i:i+n]
+	if t.Op == "==" {
+		t.Op = "="
+	}
+	if t.Op == "!" {
+		return t, tableErr("%q is no condition", x)
+	}
+	t.Value, err = json.Marshal(strings.TrimSpace(x[i+n:]))
+	return t, err
+}
+
+// parseTablePartition reads "day(ts), bucket[16](id), city".
+func parseTablePartition(x string) ([]TablePartition, error) {
+	out := []TablePartition{}
+	for part := range strings.SplitSeq(x, ",") {
+		if part = strings.TrimSpace(part); part == "" {
+			continue
+		}
+		p := TablePartition{Column: part, Transform: "identity"}
+		if i := strings.IndexByte(part, '('); i > 0 && strings.HasSuffix(part, ")") {
+			p.Transform, p.Column = part[:i], part[i+1:len(part)-1]
+		}
+		if _, _, err := iceTransform(p.Transform); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+func parseTableFile(x string) (a TableAdd, err error) {
+	b, k, ok := strings.Cut(strings.TrimPrefix(x, "s3://"), "/")
+	if !strings.HasPrefix(x, "s3://") || b == "" || !ok {
+		return a, tableErr("%q is no s3://BUCKET/KEY or s3://BUCKET/PREFIX/", x)
+	}
+	if a.From.Bucket = b; k == "" || strings.HasSuffix(k, "/") {
+		a.From.Prefix = k
+	} else {
+		a.From.Key = k
+	}
+	return a, nil
+}
+
+func runTable(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, tableUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	c, ok := tableCommands[cmd]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "zeros3: table: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("table "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), tableUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	var x TableChange
+	var a tableArgs
+	f.Uint64Var(&a.gen, "gen", 0, "generation of the tree (0: the head)")
+	f.StringVar(&x.Ref, "ref", "", "branch or tag (main)")
+	ifSnap := f.String("if-snapshot", "", "refuse unless the branch is at this snapshot (0: it has none)")
+	f.StringVar(&x.OpID, "operation-id", "", "a change repeated with the same ID is made once")
+	f.IntVar(&x.Keep, "keep-generations", 0, "then delete generations of the tree but the newest so many")
+	f.BoolVar(&x.DryRun, "dry-run", false, "say what the change would do")
+	f.BoolVar(&x.MergeSchema, "merge-schema", false, "new and wider columns of the files change the schema")
+	f.BoolVar(&x.AllowUnmapped, "allow-unmapped", false, "columns that the table cannot have stay in the files unseen")
+	f.BoolVar(&x.SameRows, "same-rows", false, "replace: the rows stay the same")
+	f.BoolVar(&x.RemoveAll, "all", false, "replace, remove: every file")
+	f.Func("remove", "replace: a file that goes; may be given again", func(p string) error { x.Remove = append(x.Remove, p); return nil })
+	f.Func("where", "condition; may be given again", func(w string) error {
+		t, err := parseTableWhere(w)
+		a.where = append(a.where, t)
+		return err
+	})
+	part := map[string]*string{}
+	f.Func("set", "add: PARTITION=VALUE of the files, or PARTITION for null; may be given again", func(p string) error {
+		k, v, ok := strings.Cut(p, "=")
+		if part[k] = nil; ok {
+			part[k] = &v
+		}
+		return nil
+	})
+	trust := f.Bool("trust", false, "add: take -set as it is, though a file does not prove it")
+	schema := f.String("schema", "", "create: file with an Iceberg schema as JSON")
+	spec := f.String("partition", "", "create: partitions, as in \"day(ts), bucket[16](id)\"")
+	name := f.String("name", "", "create: a name that list shows")
+	moved := map[string]string{}
+	f.Func("moved", "import: OLD=s3://BUCKET/PREFIX: the metadata names files by OLD that lie there now; may be given again", func(p string) error {
+		i := strings.LastIndex(p, "=s3://")
+		if i <= 0 {
+			return errors.New("needs OLD=s3://BUCKET/PREFIX")
+		}
+		moved[p[:i]] = p[i+1:]
+		return nil
+	})
+	current := f.Bool("current", false, "import: only the current snapshot")
+	f.Int64Var(&a.snapshot, "snapshot", 0, "files: a snapshot")
+	f.StringVar(&a.asOf, "as-of", "", "files: what main was at this time, RFC 3339")
+	f.BoolVar(&a.stats, "stats", false, "files: with what is known of the columns")
+	f.BoolVar(&a.deep, "deep", false, "check: read the footer of every file")
+	var expire TableExpire
+	f.IntVar(&expire.Keep, "keep", 0, "expire: snapshots of each branch that stay")
+	f.StringVar(&expire.Before, "before", "", "expire: only snapshots older than this time, RFC 3339")
+	remove := f.Bool("rm", false, "tag, branch: remove it")
+	forward := f.Bool("fast-forward", false, "tag, branch: refuse unless the new snapshot descends from the present one")
+	f.Parse(args[1:])
+	arg := f.Args()
+	if len(arg) < c.min || cmd == "expire" && expire.Keep < 1 {
+		usage()
+	}
+	if cmd != "create" && cmd != "import" && cmd != "list" {
+		x.Table = arg[0]
+		arg = arg[1:]
+	}
+	if *ifSnap != "" {
+		n, err := strconv.ParseInt(*ifSnap, 10, 64)
+		tableFail(err)
+		x.If = &TableIf{Snapshot: &n}
+	}
+	files := func() {
+		for _, y := range arg {
+			t, err := parseTableFile(y)
+			tableFail(err)
+			if t.Trust = *trust; len(part) > 0 {
+				t.Partition = part
+			}
+			x.Add = append(x.Add, t)
+		}
+	}
+	partition := func(p string) {
+		l, err := parseTablePartition(p)
+		tableFail(err)
+		x.Partition = &l
+	}
+	switch cmd {
+	case "create":
+		x.Create = true
+		files()
+		if *schema != "" {
+			b, err := os.ReadFile(*schema)
+			tableFail(err)
+			x.Schema = b
+		}
+		if *spec != "" {
+			partition(*spec)
+		}
+	case "import":
+		x.Create, x.Import = true, &TableImport{Metadata: arg[0], History: map[bool]string{true: "current"}[*current], Moved: moved}
+	case "add":
+		files()
+	case "replace":
+		x.RemoveWhere = a.where
+		files()
+	case "remove":
+		x.RemoveWhere, x.Remove = a.where, append(x.Remove, arg...)
+	case "commit":
+		in := io.Reader(os.Stdin)
+		if arg[0] != "-" {
+			h, err := os.Open(arg[0])
+			tableFail(err)
+			defer h.Close()
+			in = h
+		}
+		b, err := io.ReadAll(in)
+		tableFail(err)
+		id := x.Table
+		x = TableChange{}
+		tableFail(volJSON(b, &x))
+		x.Table = id
+	case "evolve":
+		for _, y := range arg {
+			p := strings.SplitN(y, ":", 3)
+			s := TableEvolve{Op: p[0]}
+			if len(p) > 1 {
+				s.Path = p[1]
+			}
+			if len(p) > 2 && s.Op == "rename" {
+				s.To = p[2]
+			} else if len(p) > 2 {
+				t, err := iceParseType(p[2])
+				tableFail(err)
+				s.Type = t
+			}
+			x.Evolve = append(x.Evolve, s)
+		}
+	case "partition":
+		partition(arg[0])
+	case "set":
+		x.Properties = map[string]*string{}
+		for _, y := range arg {
+			k, v, ok := strings.Cut(y, "=")
+			if !ok {
+				usage()
+			}
+			if x.Properties[k] = &v; v == "" {
+				x.Properties[k] = nil
+			}
+		}
+	case "tag", "branch":
+		r := TableRefChange{Name: arg[0], Type: cmd, Remove: *remove, FastForward: *forward, From: x.Ref}
+		if x.Ref = ""; len(arg) > 1 {
+			n, err := strconv.ParseInt(arg[1], 10, 64)
+			tableFail(err)
+			r.Snapshot = n
+		}
+		if x.Refs = []TableRefChange{r}; x.If != nil {
+			x.Refs[0].IfSnapshot, x.If = x.If.Snapshot, nil
+		}
+	case "rollback":
+		n, err := strconv.ParseInt(arg[0], 10, 64)
+		tableFail(err)
+		x.Refs = []TableRefChange{{Name: cmp.Or(x.Ref, "main"), Snapshot: n}}
+	case "expire":
+		x.Expire = &expire
+	}
+	if x.Create && *name != "" {
+		x.Properties = map[string]*string{tableNameProp: name}
+	}
+	a.ref = x.Ref
+	call := func(op string, q url.Values, body []byte) (json.RawMessage, error) { return nil, nil }
+	if cfg, ok := online(); ok {
+		call = func(op string, q url.Values, body []byte) (out json.RawMessage, err error) {
+			method, name, _ := strings.Cut(op, " ")
+			path := zeros3TablePrefix + name
+			if len(q) > 0 {
+				path += "?" + q.Encode()
+			}
+			resp, data, err := cfg.signAndDo(context.Background(), method, path, body, nil)
+			if err == nil {
+				err = volReplyError(name, resp, data)
+			}
+			return data, err
+		}
+		tableFail(tableCommand(cmd, &x, &a, call, os.Stdout))
+		return
+	}
+	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil {
+		tableFail(err)
+	}
+	lock, err := acquireStoreLock(*dir, c.writes)
+	tableFail(err)
+	defer lock.release()
+	open := OpenStoreShared
+	if c.writes {
+		open = OpenStore
+	}
+	s, err := open(*dir)
+	tableFail(err)
+	call = func(op string, q url.Values, body []byte) (json.RawMessage, error) {
+		v, err := s.tableOp(context.Background(), nil, op, q.Encode(), body)
+		if err != nil {
+			return nil, err
+		}
+		return json.Marshal(v)
+	}
+	err = tableCommand(cmd, &x, &a, call, os.Stdout)
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	tableFail(err)
+}
+
+// tableArgs are what reads take.
+type tableArgs struct {
+	gen         uint64
+	ref, asOf   string
+	snapshot    int64
+	where       []TableTerm
+	stats, deep bool
+}
+
+// tableCommand carries out a command by the operations of the service, on a server or on an open store.
+func tableCommand(cmd string, x *TableChange, a *tableArgs, call func(op string, q url.Values, body []byte) (json.RawMessage, error), w io.Writer) error {
+	q := url.Values{}
+	if x.Table != "" {
+		q.Set("table", x.Table)
+	}
+	if a.gen != 0 {
+		q.Set("generation", fmt.Sprint(a.gen))
+	}
+	show := func(op string) error {
+		b, err := call(op, q, nil)
+		if err == nil {
+			var buf bytes.Buffer
+			if err = json.Indent(&buf, b, "", "  "); err == nil {
+				_, err = fmt.Fprintln(w, buf.String())
+			}
+		}
+		return err
+	}
+	lines := func(op, field string) error {
+		b, err := call(op, q, nil)
+		if err != nil {
+			return err
+		}
+		var m map[string]json.RawMessage
+		var l []json.RawMessage
+		if err = json.Unmarshal(b, &m); err == nil && m[field] != nil {
+			err = json.Unmarshal(m[field], &l)
+		}
+		for _, x := range l {
+			fmt.Fprintf(w, "%s\n", x)
+		}
+		return err
+	}
+	switch cmd {
+	case "list":
+		return lines("GET list", "tables")
+	case "snapshots":
+		return lines("GET show", "snapshots")
+	case "show", "metadata":
+		return show("GET " + cmd)
+	case "check":
+		if a.deep {
+			q.Set("deep", "1")
+		}
+		b, err := call("GET check", q, nil)
+		if err != nil {
+			return err
+		}
+		var c TableCheck
+		if err := json.Unmarshal(b, &c); err != nil {
+			return err
+		}
+		if err := ckShow(w, c); err != nil || len(c.Problems) == 0 {
+			return err
+		}
+		return fmt.Errorf("%d problems", len(c.Problems))
+	case "files":
+		for k, v := range map[string]string{"ref": a.ref, "as_of": a.asOf} {
+			if v != "" {
+				q.Set(k, v)
+			}
+		}
+		if a.snapshot != 0 {
+			q.Set("snapshot", fmt.Sprint(a.snapshot))
+		}
+		if a.stats {
+			q.Set("stats", "1")
+		}
+		if len(a.where) > 0 {
+			b, err := json.Marshal(a.where)
+			if err != nil {
+				return err
+			}
+			q.Set("where", string(b))
+		}
+		return show("GET files")
+	case "fork":
+		return show("POST fork")
+	}
+	b, err := json.Marshal(x)
+	if err != nil {
+		return err
+	}
+	if b, err = call("POST commit", nil, b); err != nil {
+		return err
+	}
+	var buf bytes.Buffer
+	if err := json.Indent(&buf, b, "", "  "); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(w, buf.String())
+	return err
+}
+
+// ---- Iceberg's REST catalog -----------------------------------------------------------------
+//
+// Engines that write Iceberg tables put data files and manifests into a bucket and send a commit that names them, under conditions. Here
+// such a commit becomes a TableChange: what its snapshots add and remove is found by comparing their manifests with those of the snapshot
+// before, the files are taken into the tree and looked at like any others, and the manifests are the table's own. The commit's snapshots keep
+// their numbers. What the writer put into the bucket is deleted once the table has it.
+//
+// The catalog's warehouse is that bucket. Writers are given a location in it, below iceStage; what is there already is named at its place in
+// the tree. A table is called by the property zeros3.name, NAMESPACE.TABLE; a namespace is there as long as anybody asks for it.
+
+const (
+	zeros3IcebergPrefix = "/_zeros3/v1/iceberg/v1/"
+	iceStage            = "_tables/"
+	iceMaxSigned        = 4 << 20 // a body without a digest in its header, which is read before its signature is checked
+)
+
+type iceRequirement struct {
+	Type          string `json:"type"`
+	UUID          string `json:"uuid"`
+	Ref           string `json:"ref"`
+	Snapshot      *int64 `json:"snapshot-id"`
+	LastField     *int   `json:"last-assigned-field-id"`
+	Schema        *int   `json:"current-schema-id"`
+	LastPartition *int   `json:"last-assigned-partition-id"`
+	Spec          *int   `json:"default-spec-id"`
+	Sort          *int   `json:"default-sort-order-id"`
+}
+
+type iceUpdate struct {
+	Action      string            `json:"action"`
+	Schema      *iceSchema        `json:"schema"`
+	SchemaID    *int              `json:"schema-id"`
+	Spec        *iceSpec          `json:"spec"`
+	SpecID      *int              `json:"spec-id"`
+	Snapshot    *tableSnapshot    `json:"snapshot"`
+	Ref         string            `json:"ref-name"`
+	Type        string            `json:"type"`
+	SnapshotID  int64             `json:"snapshot-id"`
+	SnapshotIDs []int64           `json:"snapshot-ids"`
+	Updates     map[string]string `json:"updates"`
+	Removals    []string          `json:"removals"`
+	Sort        json.RawMessage   `json:"sort-order"`
+	SortID      *int              `json:"sort-order-id"`
+	Location    string            `json:"location"`
+	UUID        string            `json:"uuid"`
+	Format      int               `json:"format-version"`
+}
+
+// iceCommit is what a change from the catalog has beside a TableChange's fields.
+type iceCommit struct {
+	require []iceRequirement
+	schemas []*iceSchema
+	schema  *int              // the one to be current, -1: the last one added
+	sorts   []json.RawMessage // orders added
+	sort    *int
+	snaps   []iceSnap
+}
+
+// iceSnap is one snapshot of a commit.
+type iceSnap struct {
+	snap   *tableSnapshot
+	add    []TableAdd
+	src    []tableSource
+	remove []string
+}
+
+func iceErr(format string, a ...any) error { return tableErr("catalog: "+format, a...) }
+
+// check is about the table as the commit finds it.
+func (c *iceCommit) check(m *tableMetadata) error {
+	fail := func(what string, have, want any) error {
+		return tableConflict("%s is %v, and the commit expects %v", what, have, want)
+	}
+	for _, r := range c.require {
+		num := func(what string, have int, want *int) error {
+			if want == nil || *want != have {
+				return fail(what, have, want)
+			}
+			return nil
+		}
+		var err error
+		switch r.Type {
+		case "assert-create":
+			return tableConflict("the table is there")
+		case "assert-table-uuid":
+			if r.UUID != m.UUID {
+				return fail("the table", m.UUID, r.UUID)
+			}
+		case "assert-ref-snapshot-id":
+			ref, there := m.Refs[r.Ref]
+			if there != (r.Snapshot != nil) || there && ref.ID != *r.Snapshot {
+				return fail("the snapshot of "+r.Ref, ref.ID, r.Snapshot)
+			}
+		case "assert-last-assigned-field-id":
+			err = num("the last column's number", m.LastColumn, r.LastField)
+		case "assert-current-schema-id":
+			err = num("the schema", m.CurrentSchema, r.Schema)
+		case "assert-last-assigned-partition-id":
+			err = num("the last partition field's number", m.LastPartition, r.LastPartition)
+		case "assert-default-spec-id":
+			err = num("the partition specification", m.DefaultSpec, r.Spec)
+		case "assert-default-sort-order-id":
+			err = num("the sort order", m.DefaultSort, r.Sort)
+		default:
+			err = iceErr("requirement %q is not known", r.Type)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// apply brings schemas and sort orders into the next metadata.
+func (c *iceCommit) apply(e *tableEdit) error {
+	m := e.m
+	var last *iceSchema
+	for _, s := range c.schemas {
+		if _, err := s.check(); err != nil {
+			return err
+		}
+		var bad error
+		iceWalk(s.fields, "", func(p string, f *iceField, _ *iceType) bool { // what evolve would refuse
+			was := m.column(f.id)
+			switch {
+			case was == nil:
+				name := p[strings.LastIndexByte(p, '.')+1:]
+				if id := m.taken(s.holder(f.id), name, f.id); id != 0 {
+					bad = tableErr("column %s: files without field numbers mean the column %d by this name", p, id)
+				} else if f.required && len(m.Snapshots) > 0 {
+					bad = tableErr("column %s: the files that are there do not have it, so it can be null", p)
+				}
+			case was.typ.kind != f.typ.kind && !f.typ.widens(was.typ), !was.typ.nested() && !f.typ.widens(was.typ):
+				bad = tableErr("column %s cannot become a %s", p, f.typ)
+			case f.required && !was.required:
+				bad = tableErr("column %s: rows may have been null", p)
+			}
+			return bad == nil
+		})
+		for _, p := range m.spec(m.DefaultSpec).Fields {
+			if _, f := s.byID(p.Source); f == nil && p.Transform != "void" && bad == nil {
+				bad = tableErr("the table is partitioned by column %d, which the schema lacks", p.Source)
+			}
+		}
+		if bad != nil {
+			return bad
+		}
+		last = s
+	}
+	if c.schema != nil {
+		if *c.schema != -1 && (last == nil || last.id != *c.schema) {
+			if last = m.schema(*c.schema); last == nil {
+				return iceErr("there is no schema %d", *c.schema)
+			}
+		}
+		if last == nil {
+			return iceErr("no schema was added")
+		}
+		if err := e.setSchema(last.clone()); err != nil {
+			return err
+		}
+	}
+	if len(c.sorts) > 0 || c.sort != nil {
+		var all []json.RawMessage
+		if err := json.Unmarshal(m.SortOrders, &all); err != nil {
+			return err
+		}
+		ids := map[int]bool{}
+		at := func(b json.RawMessage) (int, error) {
+			var x struct {
+				ID *int `json:"order-id"`
+			}
+			if err := json.Unmarshal(b, &x); err != nil || x.ID == nil {
+				return 0, iceErr("a sort order has a number")
+			}
+			return *x.ID, nil
+		}
+		for _, b := range all {
+			if id, err := at(b); err == nil {
+				ids[id] = true
+			}
+		}
+		lastID := m.DefaultSort
+		for _, b := range c.sorts {
+			id, err := at(b)
+			if err != nil {
+				return err
+			}
+			if lastID = id; !ids[id] {
+				all, ids[id], e.dirty = append(all, b), true, true
+			}
+		}
+		if c.sort != nil {
+			if *c.sort != -1 {
+				lastID = *c.sort
+			}
+			if !ids[lastID] {
+				return iceErr("there is no sort order %d", lastID)
+			}
+			e.dirty = e.dirty || m.DefaultSort != lastID
+			m.DefaultSort = lastID
+		}
+		b, err := json.Marshal(all)
+		if err != nil {
+			return err
+		}
+		m.SortOrders = b
+	}
+	return nil
+}
+
+// iceChange turns a commit into a change. staged are the objects of the writer that the table does not need afterwards.
+func (s *Store) iceChange(ctx context.Context, id, stage string, require []iceRequirement, updates []iceUpdate) (x TableChange, staged []ComposeSource, err error) {
+	c := &iceCommit{require: require}
+	x = TableChange{Table: id, Properties: map[string]*string{}, ice: c, AllowUnmapped: true}
+	var v *tableView
+	if slices.ContainsFunc(require, func(r iceRequirement) bool { return r.Type == "assert-create" }) { // the table comes with its content
+		x.Create = true
+		v = &tableView{s: s, id: id, meta: newTableMetadata(id)}
+		for i := range updates {
+			if u := &updates[i]; u.Action == "add-schema" && u.Schema != nil {
+				v.meta.Schemas, v.meta.CurrentSchema = []*iceSchema{u.Schema}, u.Schema.id
+			}
+		}
+		if len(v.meta.Schemas) == 0 {
+			return x, nil, iceErr("a new table needs a schema")
+		}
+		if x.Schema, err = json.Marshal(v.meta.Schemas[0]); err != nil {
+			return x, nil, err
+		}
+	} else if v, err = s.tableOpen(id, 0); err != nil {
+		return x, nil, err
+	}
+	defer v.close()
+	schema := v.meta.schema(v.meta.CurrentSchema)
+	specs := slices.Clone(v.meta.Specs)
+	refs := map[int64]string{}
+	var spec *iceSpec
+	for i := range updates {
+		u := &updates[i]
+		switch u.Action {
+		case "assign-uuid":
+			if u.UUID != id {
+				return x, nil, iceErr("a table keeps its number, %s", id)
+			}
+		case "upgrade-format-version":
+			if u.Format > 2 {
+				return x, nil, iceErr("format version %d is not known", u.Format)
+			}
+		case "set-location":
+			if strings.TrimSuffix(u.Location, "/") != stage {
+				return x, nil, iceErr("a table's place is its tree")
+			}
+		case "add-schema":
+			if u.Schema == nil {
+				return x, nil, iceErr("no schema")
+			}
+			if !x.Create {
+				c.schemas = append(c.schemas, u.Schema)
+			}
+		case "set-current-schema":
+			if x.Create {
+				break
+			}
+			if c.schema = u.SchemaID; u.SchemaID == nil {
+				return x, nil, iceErr("no schema")
+			}
+			if *u.SchemaID == -1 && len(c.schemas) > 0 {
+				schema = c.schemas[len(c.schemas)-1]
+			} else if i := slices.IndexFunc(c.schemas, func(s *iceSchema) bool { return s.id == *u.SchemaID }); i >= 0 {
+				schema = c.schemas[i]
+			} else if s := v.meta.schema(*u.SchemaID); s != nil {
+				schema = s
+			}
+		case "add-spec":
+			if u.Spec == nil {
+				return x, nil, iceErr("no partition specification")
+			}
+			if x.Create { // in place of the one that says nothing
+				specs = nil
+			}
+			specs = append(specs, u.Spec)
+		case "set-default-spec":
+			if u.SpecID == nil {
+				return x, nil, iceErr("no partition specification")
+			}
+			i := len(specs) - 1
+			if *u.SpecID != -1 {
+				i = -1
+				for k := range specs {
+					if specs[k].ID == *u.SpecID {
+						i = k
+					}
+				}
+			}
+			if i < 0 {
+				return x, nil, iceErr("there is no partition specification %d", *u.SpecID)
+			}
+			spec = specs[i]
+		case "add-sort-order":
+			c.sorts = append(c.sorts, u.Sort)
+		case "set-default-sort-order":
+			c.sort = u.SortID
+		case "set-properties":
+			for k, val := range u.Updates {
+				x.Properties[k] = &val
+			}
+		case "remove-properties":
+			for _, k := range u.Removals {
+				x.Properties[k] = nil
+			}
+		case "add-snapshot":
+			if u.Snapshot == nil || u.Snapshot.ID <= 0 || u.Snapshot.List == "" {
+				return x, nil, iceErr("no snapshot")
+			}
+			c.snaps = append(c.snaps, iceSnap{snap: u.Snapshot})
+		case "set-snapshot-ref":
+			if refs[u.SnapshotID] = u.Ref; !slices.ContainsFunc(c.snaps, func(n iceSnap) bool { return n.snap.ID == u.SnapshotID }) {
+				x.Refs = append(x.Refs, TableRefChange{Name: u.Ref, Type: u.Type, Snapshot: u.SnapshotID})
+			} else if u.Type != "branch" {
+				return x, nil, iceErr("a new snapshot belongs to a branch")
+			} else {
+				x.Ref = u.Ref
+			}
+		case "remove-snapshot-ref":
+			x.Refs = append(x.Refs, TableRefChange{Name: u.Ref, Remove: true})
+		case "remove-snapshots":
+			if len(u.SnapshotIDs) > 0 {
+				x.Expire = &TableExpire{Snapshots: u.SnapshotIDs}
+			}
+		default:
+			return x, nil, iceErr("update %q is not known", u.Action)
+		}
+	}
+	if spec != nil {
+		l := []TablePartition{}
+		for _, p := range spec.Fields {
+			path, _ := schema.byID(p.Source)
+			if path == "" {
+				return x, nil, iceErr("partition %s of no column", p.Name)
+			}
+			l = append(l, TablePartition{Column: path, Transform: p.Transform, Name: p.Name})
+		}
+		x.Partition = &l
+	} else {
+		spec = v.meta.spec(v.meta.DefaultSpec)
+	}
+	if len(c.snaps) == 0 {
+		return x, nil, nil
+	}
+	if n := len(c.snaps); refs[c.snaps[n-1].snap.ID] == "" {
+		return x, nil, iceErr("a new snapshot belongs to a branch")
+	}
+	if spec.ID != 0 && x.Create { // it will be the first one
+		return x, nil, iceErr("the first partition specification has the number 0")
+	}
+	// Each snapshot against the one before it: only manifests that are in one of the two lists are read.
+	w := &tableView{s: s, id: id, meta: v.meta.clone(), rd: v.rd}
+	w.meta.Schemas, w.meta.Specs = append(w.meta.Schemas, c.schemas...), specs
+	h := s.rootSources()
+	defer h.held.close()
+	seen := map[string]bool{}
+	w.far = func(at string) ([]byte, error) {
+		if rel, err := v.rel(at); err == nil {
+			return v.read(rel)
+		}
+		if !strings.HasPrefix(at, stage+"/") {
+			return nil, iceErr("%s is neither in the table nor where its writers put files", at)
+		}
+		b, k, err := tableAddress(at)
+		if err != nil {
+			return nil, err
+		}
+		src := ComposeSource{Bucket: b, Key: k}
+		in, _, err := h.held.open(&src)
+		if err != nil {
+			return nil, err
+		}
+		if in.size > tableMaxFile {
+			return nil, iceErr("%s has %d bytes", at, in.size)
+		}
+		if !seen[at] {
+			seen[at], staged = true, append(staged, src)
+		}
+		return iceReadAll(in)
+	}
+	adopted := map[string]string{} // files of an earlier snapshot of the commit
+	parent := v.meta.snapshot(v.meta.Refs[x.Ref].ID)
+	before, err := v.manifests(parent)
+	if err != nil {
+		return x, nil, err
+	}
+	at := int64(0)
+	if parent != nil {
+		at = parent.ID
+	}
+	for i := range c.snaps {
+		n := &c.snaps[i]
+		if p := n.snap.Parent; p != nil && *p != at || p == nil && at != 0 {
+			return x, nil, tableConflict("snapshot %d does not follow the newest one of %s, %d", n.snap.ID, x.Ref, at)
+		}
+		after, err := w.manifests(n.snap)
+		if err != nil {
+			return x, nil, err
+		}
+		files := func(l, other []tableManifest) (map[string]*tableFile, error) {
+			had := map[string]bool{}
+			for k := range other {
+				had[other[k].path] = true
+			}
+			out := map[string]*tableFile{}
+			err := w.leaves(tablePointers(l, func(r *tableManifest) bool { return !had[r.path] }), func(r *tableManifest, leaf *tableLeaf) error {
+				for k := range leaf.files {
+					if f := &leaf.files[k]; f.status != tableDeleted {
+						if out[f.path] = f; f.status == tableAdded && r.spec != spec.ID && !slices.EqualFunc(w.meta.spec(r.spec).Fields, spec.Fields, func(a, b icePart) bool { return a.Source == b.Source && a.Transform == b.Transform }) {
+							return iceErr("%s is of the partition specification %d, not of the present one", f.path, r.spec)
+						}
+					}
+				}
+				return nil
+			})
+			return out, err
+		}
+		if k := slices.IndexFunc(after, func(r tableManifest) bool { return r.content != 0 && r.live() > 0 }); k >= 0 {
+			return x, nil, iceErr("delete files are not known here; let the writer write the files anew (copy-on-write)")
+		}
+		old, err := files(before, after)
+		if err != nil {
+			return x, nil, err
+		}
+		new, err := files(after, before)
+		if err != nil {
+			return x, nil, err
+		}
+		for p := range old {
+			if new[p] == nil {
+				rel, err := v.rel(p)
+				if err != nil {
+					if rel = adopted[p]; rel == "" {
+						return x, nil, err
+					}
+				}
+				n.remove = append(n.remove, rel)
+			}
+		}
+		slices.Sort(n.remove)
+		for _, p := range slices.Sorted(maps.Keys(new)) {
+			f := new[p]
+			if old[p] != nil {
+				continue
+			}
+			if !strings.HasPrefix(p, stage+"/") {
+				return x, nil, iceErr("the new file %s is not where the table's writers put files", p)
+			}
+			b, k, err := tableAddress(p)
+			if err != nil {
+				return x, nil, err
+			}
+			if !strings.EqualFold(f.format, "parquet") {
+				return x, nil, iceErr("%s is a file of the format %s; Parquet is known here", p, f.format)
+			}
+			if !seen[p] {
+				seen[p], staged = true, append(staged, ComposeSource{Bucket: b, Key: k})
+			}
+			a := TableAdd{From: ComposeSource{Bucket: b, Key: k}, Trust: true, part: f.part, rows: f.rows, size: f.size}
+			n.add = append(n.add, a)
+		}
+		one := TableChange{Add: n.add}
+		if n.src, err = s.tableSources(ctx, &one); err != nil {
+			return x, nil, err
+		}
+		for k := range n.src {
+			if q := &n.src[k]; q.info.rows != q.add.rows || q.info.size != q.add.size {
+				return x, nil, iceErr("%s has %d rows and %d bytes, and its manifest says %d and %d", q.from.Key, q.info.rows, q.info.size, q.add.rows, q.add.size)
+			}
+			q := &n.src[k]
+			adopted["s3://"+q.from.Bucket+"/"+q.from.Key] = "data/" + spec.dirOf(w.meta, q.add.part) + q.name
+		}
+		before, at = after, n.snap.ID
+	}
+	return x, staged, nil
+}
+
+func (p *iceSpec) dirOf(m *tableMetadata, part [][]byte) string {
+	types, err := m.partTypes(p)
+	if err != nil || len(types) != len(part) {
+		return ""
+	}
+	return p.dir(types, part)
+}
+
+type iceErrorBody struct {
+	Error struct {
+		Message string `json:"message"`
+		Type    string `json:"type"`
+		Code    int    `json:"code"`
+	} `json:"error"`
+}
+
+func writeIceError(w http.ResponseWriter, err error) {
+	code, kind := http.StatusInternalServerError, "ServiceFailure"
+	for _, c := range []struct {
+		err  error
+		code int
+		kind string
+	}{{errTableConflict, http.StatusConflict, "CommitFailedException"}, {errVolumeConflict, http.StatusConflict, "CommitFailedException"}, {errVolumeBusy, http.StatusConflict, "CommitFailedException"},
+		{errTableThere, http.StatusConflict, "AlreadyExistsException"}, {errNoSuchTable, http.StatusNotFound, "NoSuchTableException"}, {errNoSuchFileTree, http.StatusNotFound, "NoSuchTableException"},
+		{errNoSuchKey, http.StatusBadRequest, "BadRequestException"}, {errNoSuchBucket, http.StatusBadRequest, "BadRequestException"}, {errVolumeArgument, http.StatusBadRequest, "BadRequestException"},
+		{errTable, http.StatusBadRequest, "BadRequestException"},
+		{errSpaceFloor, http.StatusServiceUnavailable, "ServiceUnavailableException"}} { // 500 and 507 would mean that the outcome is not known
+		if errors.Is(err, c.err) {
+			code, kind = c.code, c.kind
+			break
+		}
+	}
+	var b iceErrorBody
+	b.Error.Message, b.Error.Type, b.Error.Code = err.Error(), kind, code
+	writeSyncJSON(w, code, b)
+}
+
+var errTableThere = errors.New("table: there is one of this name")
+
+// tableNamed finds a table by its name.
+func (s *Store) tableNamed(name string) (string, error) {
+	l, err := s.Tables()
+	for _, i := range l {
+		if err == nil && i.Name == name {
+			return i.Table, nil
+		}
+	}
+	return "", cmp.Or(err, fmt.Errorf("%w: %s", errNoSuchTable, name))
+}
+
+// handleIceberg serves the part of the REST catalog that engines need to find, create, read and change tables.
+func (srv *Server) handleIceberg(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, tableMaxBody)
+	if !ok {
+		return
+	}
+	code, reply, err := srv.store.iceberg(r.Context(), r.Method, strings.TrimPrefix(rawPath, zeros3IcebergPrefix), rawQuery, body)
+	switch {
+	case err != nil && r.Method == http.MethodHead:
+		w.WriteHeader(http.StatusNotFound)
+	case err != nil:
+		writeIceError(w, err)
+	case reply == nil:
+		w.WriteHeader(code)
+	default:
+		writeSyncJSON(w, code, reply)
+	}
+}
+
+type iceTableName struct {
+	Namespace []string `json:"namespace"`
+	Name      string   `json:"name"`
+}
+
+func (s *Store) iceberg(ctx context.Context, method, path, rawQuery string, body []byte) (code int, reply any, err error) {
+	q, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return 0, nil, iceErr("malformed query")
+	}
+	parts := strings.Split(path, "/")
+	for i := range parts {
+		if parts[i], err = url.PathUnescape(parts[i]); err != nil {
+			return 0, nil, iceErr("malformed path")
+		}
+	}
+	if method == "GET" && path == "config" {
+		b := q.Get("warehouse")
+		b = strings.Trim(strings.TrimPrefix(b, "s3://"), "/")
+		if b == "" || s.HeadBucket(b) != nil {
+			return 0, nil, iceErr("the warehouse is a bucket of the store, where writers put their files; %q is none", b)
+		}
+		return 200, map[string]any{"defaults": map[string]string{}, "overrides": map[string]string{"prefix": b}, "endpoints": []string{
+			"GET /v1/{prefix}/namespaces", "POST /v1/{prefix}/namespaces", "GET /v1/{prefix}/namespaces/{namespace}", "HEAD /v1/{prefix}/namespaces/{namespace}",
+			"GET /v1/{prefix}/namespaces/{namespace}/tables", "POST /v1/{prefix}/namespaces/{namespace}/tables", "GET /v1/{prefix}/namespaces/{namespace}/tables/{table}",
+			"HEAD /v1/{prefix}/namespaces/{namespace}/tables/{table}", "POST /v1/{prefix}/namespaces/{namespace}/tables/{table}", "DELETE /v1/{prefix}/namespaces/{namespace}/tables/{table}"}}, nil
+	}
+	if len(parts) < 2 || parts[1] != "namespaces" || s.HeadBucket(parts[0]) != nil {
+		return 0, nil, iceErr("%s %s is not served", method, path)
+	}
+	bucket, rest := parts[0], parts[2:]
+	stage := func(id string) string { return "s3://" + bucket + "/" + iceStage + id }
+	name := func(ns, table string) (string, error) {
+		if ns == "" || table == "" || strings.ContainsAny(ns, "\x1f") || strings.Contains(table, ".") {
+			return "", iceErr("a table is called NAMESPACE.TABLE, without dots in TABLE and levels in NAMESPACE")
+		}
+		return ns + "." + table, nil
+	}
+	loaded := func(id string) (int, any, error) {
+		v, err := s.tableOpen(id, 0)
+		if err != nil {
+			return 0, nil, err
+		}
+		defer v.close()
+		m := *v.meta
+		m.Location = stage(id) // where writers put what is new; everything that is there has its own address
+		return 200, map[string]any{"metadata-location": tableLocation(id) + "/" + tableMetaPath(v.version), "metadata": &m, "config": map[string]string{}}, nil
+	}
+	switch op := fmt.Sprint(method, " ", len(rest)); {
+	case op == "GET 0":
+		l, err := s.Tables()
+		if err != nil {
+			return 0, nil, err
+		}
+		out, seen := [][]string{}, map[string]bool{}
+		for _, i := range l {
+			if ns, _, ok := cutLast(i.Name, "."); ok && !seen[ns] && q.Get("parent") == "" {
+				seen[ns] = true
+				out = append(out, []string{ns})
+			}
+		}
+		return 200, map[string]any{"namespaces": out}, nil
+	case op == "POST 0":
+		var x struct {
+			Namespace []string `json:"namespace"`
+		}
+		if json.Unmarshal(body, &x) != nil || len(x.Namespace) != 1 || x.Namespace[0] == "" {
+			return 0, nil, iceErr("a namespace has one level")
+		}
+		return 200, map[string]any{"namespace": x.Namespace, "properties": map[string]string{}}, nil
+	case op == "GET 1":
+		return 200, map[string]any{"namespace": rest[:1], "properties": map[string]string{}}, nil
+	case op == "HEAD 1":
+		return 204, nil, nil
+	case len(rest) < 2 || rest[1] != "tables":
+	case op == "GET 2":
+		l, err := s.Tables()
+		if err != nil {
+			return 0, nil, err
+		}
+		out := []iceTableName{}
+		for _, i := range l {
+			if ns, t, ok := cutLast(i.Name, "."); ok && ns == rest[0] {
+				out = append(out, iceTableName{[]string{ns}, t})
+			}
+		}
+		return 200, map[string]any{"identifiers": out}, nil
+	case op == "POST 2":
+		var x struct {
+			Name       string            `json:"name"`
+			Location   string            `json:"location"`
+			Schema     json.RawMessage   `json:"schema"`
+			Spec       *iceSpec          `json:"partition-spec"`
+			Sort       json.RawMessage   `json:"write-order"`
+			Stage      bool              `json:"stage-create"`
+			Properties map[string]string `json:"properties"`
+		}
+		if err := json.Unmarshal(body, &x); err != nil {
+			return 0, nil, iceErr("%v", err)
+		}
+		n, err := name(rest[0], x.Name)
+		if err != nil {
+			return 0, nil, err
+		}
+		if x.Location != "" && !strings.HasPrefix(x.Location, "s3://"+bucket+"/") {
+			return 0, nil, iceErr("a table's place is its tree, not %s", x.Location)
+		}
+		defer s.tables.turn("name")() // two creations of one name
+		if _, err := s.tableNamed(n); err == nil {
+			return 0, nil, fmt.Errorf("%w: %s", errTableThere, n)
+		} else if !errors.Is(err, errNoSuchTable) {
+			return 0, nil, err
+		}
+		c := TableChange{Create: true, Schema: x.Schema, Properties: map[string]*string{tableNameProp: &n}}
+		for k, v := range x.Properties {
+			if k != tableNameProp {
+				c.Properties[k] = &v
+			}
+		}
+		var schema iceSchema
+		if err := json.Unmarshal(x.Schema, &schema); err != nil {
+			return 0, nil, iceErr("schema: %v", err)
+		}
+		if x.Spec != nil {
+			l := []TablePartition{}
+			for _, p := range x.Spec.Fields {
+				path, _ := schema.byID(p.Source)
+				if path == "" {
+					return 0, nil, iceErr("partition %s of no column", p.Name)
+				}
+				l = append(l, TablePartition{Column: path, Transform: p.Transform, Name: p.Name})
+			}
+			c.Partition = &l
+		}
+		if len(x.Sort) > 0 && string(x.Sort) != "null" {
+			c.ice = &iceCommit{sorts: []json.RawMessage{x.Sort}, sort: new(int)}
+			*c.ice.sort = -1
+		}
+		if x.Stage { // nothing is made: the commit that comes makes it, with its content
+			if err := c.check(); err != nil {
+				return 0, nil, err
+			}
+			v := &tableView{s: s, id: c.Table}
+			if _, _, err := v.plan(ctx, &c, nil); err != nil {
+				return 0, nil, err
+			}
+			m := *v.meta
+			m.Location = stage(c.Table)
+			return 200, map[string]any{"metadata": &m, "config": map[string]string{}}, nil
+		}
+		res, err := s.TableChange(ctx, c)
+		if err != nil {
+			return 0, nil, err
+		}
+		return loaded(res.Table)
+	case len(rest) == 3:
+		n, err := name(rest[0], rest[2])
+		if err != nil {
+			return 0, nil, err
+		}
+		id, err := s.tableNamed(n)
+		if err != nil && (method != "POST" || !errors.Is(err, errNoSuchTable)) {
+			return 0, nil, err
+		}
+		switch method {
+		case "HEAD":
+			return 204, nil, nil
+		case "GET":
+			return loaded(id)
+		case "DELETE": // only with purgeRequested the files go; without it the table loses its name, and goes on under its ID
+			if q.Get("purgeRequested") == "true" {
+				return 204, nil, s.FileTreeDelete(id)
+			}
+			_, err := s.TableChange(ctx, TableChange{Table: id, Properties: map[string]*string{tableNameProp: nil}})
+			return 204, nil, err
+		case "POST":
+			var x struct {
+				Requirements []iceRequirement `json:"requirements"`
+				Updates      []iceUpdate      `json:"updates"`
+			}
+			if err := json.Unmarshal(body, &x); err != nil {
+				if !errors.Is(err, errTable) {
+					err = iceErr("%v", err)
+				}
+				return 0, nil, err
+			}
+			create := slices.ContainsFunc(x.Requirements, func(r iceRequirement) bool { return r.Type == "assert-create" })
+			switch {
+			case create && err == nil:
+				return 0, nil, fmt.Errorf("%w: %s", errTableThere, n)
+			case !create && err != nil:
+				return 0, nil, err
+			case create:
+				defer s.tables.turn("name")()
+				if _, err := s.tableNamed(n); err == nil {
+					return 0, nil, fmt.Errorf("%w: %s", errTableThere, n)
+				}
+				i := slices.IndexFunc(x.Updates, func(u iceUpdate) bool { return u.Action == "assign-uuid" })
+				if i < 0 {
+					return 0, nil, iceErr("a staged table is made with the number it was given")
+				}
+				id = x.Updates[i].UUID
+			}
+			c, staged, err := s.iceChange(ctx, id, stage(id), x.Requirements, x.Updates)
+			if err != nil {
+				return 0, nil, err
+			}
+			if c.Create {
+				c.Properties[tableNameProp] = &n
+			}
+			if _, err := s.TableChange(ctx, c); err != nil {
+				return 0, nil, err
+			}
+			for _, o := range staged { // the table has them; what stays after a crash does no harm
+				s.DeleteObject(o.Bucket, o.Key)
+			}
+			return loaded(id)
+		}
+	}
+	return 0, nil, iceErr("%s %s is not served", method, path)
+}
+
+func cutLast(x, sep string) (before, after string, ok bool) {
+	if i := strings.LastIndex(x, sep); i >= 0 {
+		return x[:i], x[i+len(sep):], true
+	}
+	return x, "", false
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -278306,6 +285409,8 @@ func main() {
 		runSource(args)
 	case "dataset":
 		runDataset(args)
+	case "table":
+		runTable(args)
 	case "iceberg":
 		runIceberg(args)
 	case "compose":

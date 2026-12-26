@@ -71,6 +71,8 @@ deployment shape, and persistent-format versions. For usage, start with
   sending only what the server lacks; trees keep devices, FIFOs, extended attributes, ACLs and capabilities. Not below an owner's address, nor while mounted for writing.
 - **Branches of file trees:** `zeros3 tree merge`, `tree diff` (DF208) bring forks of a tree together by file identity, with a common generation found from the roots, conflicts listed and nothing
   published until they are settled. Whole files only: contents are never merged. `sync -track` follows renames in a working copy.
+- **Tables:** snapshots of immutable Parquet files with schema and partition evolution, branches and tags, stored as a file tree in Iceberg's format
+  version 2; plans by partitions and column bounds; a part of Iceberg's REST catalog for other writers (`zeros3 table`, DF212). No delete files.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
   that prove and keep what a host already has (`zeros3 checkpoint ... -endpoint`, DF178).
 - **Experimental, default off:** optional structured representations

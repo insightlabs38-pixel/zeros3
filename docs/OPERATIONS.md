@@ -2128,6 +2128,47 @@ zeros3 stage discard -endpoint "$URL" "$ID"                                    #
 - **Limits.** About 500,000 staged objects for one commit. Names up to 1024 bytes less the bucket's name (12 bytes more for deletions). Buckets with S3 versioning are refused, since transactions are. Not served
   below an owner's path. A limit on retained bytes needs room for the staged bytes once more while the commit runs.
 
+### Tables
+
+A table is a set of immutable Parquet files with snapshots, columns that keep their identity, and partitions. It is stored as a file tree that any Iceberg reader understands.
+
+```sh
+zeros3 table create -name sales.trips -partition "day(at)" s3://in/2024-05-01.parquet     # columns of the file; prints the ID
+zeros3 table add TABLE s3://in/2024-05/                       # every .parquet object below; bytes are not copied
+zeros3 table replace TABLE -where "at>=2024-05-05T00:00:00Z" -where "at<2024-05-06T00:00:00Z" s3://in/fixed.parquet
+zeros3 table files -where "at>=2024-05-09T00:00:00Z" TABLE    # which files a query has to read
+zeros3 table evolve TABLE add:note:string rename:fare:price widen:id:long
+zeros3 table tag TABLE month-end; zeros3 table branch TABLE audit; zeros3 table add -ref audit TABLE s3://in/new.parquet
+zeros3 table branch -fast-forward TABLE main SNAPSHOT         # publish what was audited
+zeros3 table expire -keep 10 -keep-generations 1 TABLE        # then gc and repack free the space
+zeros3 table import s3://lake/t/metadata/00012-….metadata.json
+```
+
+Every command works with `-endpoint URL` or on a stopped store (`-store DIR`). Reading elsewhere, with the server as S3 endpoint and path-style addresses:
+
+```sql
+SELECT count(*) FROM iceberg_scan('s3://tree-TABLE');         -- DuckDB
+ATTACH 'WAREHOUSE' AS z (TYPE iceberg, ENDPOINT 'http://HOST:9000/_zeros3/v1/iceberg',
+  AUTHORIZATION_TYPE 'sigv4', SIGV4_SERVICE 's3', SIGV4_REGION 'us-east-1');   -- to write: INSERT, CREATE TABLE [AS], ALTER
+```
+
+```python
+StaticTable.from_metadata(metadata, properties=s3)            # pyiceberg; the address that show and every change print
+RestCatalog("z", uri=URL + "/_zeros3/v1/iceberg", warehouse="BUCKET", **{"rest.sigv4-enabled": "true", "rest.signing-name": "s3", "rest.signing-region": "us-east-1"}, **s3)
+```
+
+- **What a file must show.** All rows in one partition, by the minimum and maximum in its footer: write one file per value. `-set at_day=2024-05-01 -trust` takes your word for it; a wrong one hides rows from
+  queries. Files without statistics can be added to tables without partitions, and are then read by every query.
+- **Field numbers.** Files of Iceberg writers have them. Others are matched by column names; the table then keeps a name mapping, and a name that a dropped or renamed column had cannot be used for a new one.
+- **Refused types**: time stamps in nanoseconds, times in milliseconds, unsigned integers, INT96, JSON, enumerations, half precision, lists of the old two-level form. `-allow-unmapped` adds the file without these columns; its bytes stay.
+- **Space.** Objects that were added can be deleted: the table holds their chunks. A file goes when the last snapshot that has it is expired and the older generations of the tree are deleted. `expire` without
+  `-keep-generations` frees nothing yet. A transaction that expires may leave up to 16 MiB of removed files in use until a later change.
+- **Concurrent changes** of one table wait for each other. Appends all succeed. A removal of a file that is gone already is a conflict; so is `-if-snapshot N` when the branch moved. Use `-operation-id` for changes that a script may repeat.
+- **Do not change the tree itself** (`tree batch`, a mount) below `data/` and `metadata/`. `table check -deep` compares everything that the metadata says with the files and their footers.
+- **Copies.** `transfer -tree`, captures, archives and bundles carry a table with all its snapshots, and it keeps its address. `table fork` makes another one that shares the files. After `tree fork` or
+  in a workspace the first change writes the metadata anew; until then its addresses are those of the first table.
+- **DuckDB's `DELETE` and `UPDATE`** write delete files, which are refused: replace files instead. pyiceberg's `delete` and `overwrite` write files anew and work.
+
 ### Views of datasets
 
 A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does

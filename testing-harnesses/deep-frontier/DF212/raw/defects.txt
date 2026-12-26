@@ -1,0 +1,87 @@
+Planted defects of section 16zz2 (code/defects.py): one edit each, the tests of zeros3_df212_test.go. 50 of 50 are caught.
+First run, against the first tests: 32 of 46 (four did not build). The tests were then made stronger; the second run had the 14 of these and four new ones, number 34 once more after another assertion.
+
+== second run
+ 3 all() ignores nulls: caught by Refused
+ 8 what was removed is not recorded: caught by Model
+11 leaves are never divided: caught by Model
+12 a joined leaf loses what was removed: caught by Model
+16 expire leaves the files: caught by Catalog, Crash, Model, Space
+19 a fork keeps the name: caught by Service
+20 a shared manifest is written once for each snapshot that has it: caught by Model
+24 a partition is the lower bound's: caught by Refused
+25 a bucket is taken from equal hashes: caught by Refused
+30 bounds are not widened with their column: caught by Refused
+35 files taken over are not compared in size: caught by Foreign
+36 a tag reads with today's columns: caught by Foreign
+45 tables of a transaction do not wait: caught by Conflicts
+46 one file's nulls decide for the table: caught by Refused
+47 names that differ in case are two columns: caught by Refused
+48 the next metadata shares a byte too many: caught by Model
+49 a full disk is not looked at: caught by Refused
+34 sequence numbers are not inherited: caught by Foreign
+
+== first run
+ 1 a removed file is kept: caught by Model
+ 2 remove_where takes files that match in part: caught by Refused
+ 3 all() ignores nulls: NOT CAUGHT
+ 4 a transformed bound is strict: caught by Model
+ 5 a manifest is pruned by its lower bound only: caught by Model, Service
+ 6 summaries leave out nulls: caught by Model
+ 7 summaries of a leaf keep the first upper bound: caught by Model
+ 8 what was removed is not recorded: NOT CAUGHT
+ 9 older removals are carried on as files: caught by Conflicts, Model
+10 a divided leaf loses its last entry: caught by Model
+11 leaves are never divided: NOT CAUGHT
+12 a joined leaf loses what was removed: NOT CAUGHT
+13 every leaf is written again: caught by Model
+14 expire forgets what a tag holds: caught by Model, Space
+15 expire deletes files that others have: caught by Catalog, Model
+16 expire leaves the files: DOES NOT BUILD FAIL	zeros3 [build failed]
+FAIL
+# zeros3 [zeros3.test]
+./zeros3.go:273199:6: declared and not used: p
+
+17 expire leaves older nodes in use: caught by Space
+18 a fork keeps the other table's addresses: caught by Foreign, Model, Service
+19 a fork keeps the name: NOT CAUGHT
+20 a shared manifest is written once for each snapshot that has it: NOT CAUGHT
+21 a change is not planned on the head it follows: caught by Conflicts, Crash, Foreign, Model, Refused, Transaction
+22 the operation ID is not looked for: caught by Conflicts, Crash
+23 if.snapshot is about main: caught by Conflicts
+24 a partition is the lower bound's: DOES NOT BUILD FAIL	zeros3 [build failed]
+FAIL
+# zeros3 [zeros3.test]
+./zeros3.go:272389:8: declared and not used: hi
+
+25 a bucket is taken from equal hashes: NOT CAUGHT
+26 names of columns are not remembered: caught by Names
+27 an old name may mean another column: caught by Names, Refused
+28 numbers of another table are taken: caught by Refused
+29 a required column may be missing: caught by Refused
+30 bounds are not widened with their column: NOT CAUGHT
+31 milliseconds are taken for microseconds: caught by Parquet
+32 an upper bound of text is only cut: caught by Values
+33 unsigned integers are integers: caught by Parquet
+34 sequence numbers are not inherited: DOES NOT BUILD FAIL	zeros3 [build failed]
+FAIL
+# zeros3 [zeros3.test]
+./zeros3.go:269974:13: declared and not used: seq
+
+35 files taken over are not compared in size: NOT CAUGHT
+36 a tag reads with today's columns: DOES NOT BUILD FAIL	zeros3 [build failed]
+FAIL
+# zeros3 [zeros3.test]
+./zeros3.go:273748:6: declared and not used: r
+
+37 the catalog believes counts: caught by Catalog
+38 the catalog believes partitions: caught by Catalog
+39 the catalog takes delete files for data: caught by Catalog
+40 the catalog does not look whom a snapshot follows: caught by Catalog
+41 a writer's files stay in the bucket: caught by Catalog
+42 requirements are not looked at: caught by Catalog
+43 a body's digest need not be right: caught by Catalog
+44 an owner sees all tables: caught by Service
+45 tables of a transaction do not wait: NOT CAUGHT
+46 a cached leaf is found by its row only: caught by Foreign, Model
+32 of 46

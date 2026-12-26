@@ -133,6 +133,7 @@ ents = [
  ("Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)", "// 16zx3. Stages"),
  ("Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)", "// 16zy. Disks kept at a generation"),
  ("Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)", "// 16zz. Patches"),
+ ("Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)", "// 16zz2. Tables"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]
