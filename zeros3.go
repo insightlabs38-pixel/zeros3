@@ -237423,6 +237423,2921 @@ func runWorkspace(args []string) {
 }
 
 // =============================================================================
+// 16zj4. Tables that move: Iceberg tables checked, copied, and carried as files (`zeros3 table`, DF215)
+//
+// A table of Apache Iceberg (format versions 1 to 3) is a set of immutable objects that name each other: a metadata file, for
+// each snapshot a list of manifests, manifests, data and delete files. Every name in them is absolute, "s3://BUCKET/...". So a
+// table that is copied, restored under another name or taken to another server is not a table any more: its metadata still leads to the
+// place it came from, or nowhere. (Relative names come with version 4 of the format, which is not adopted yet.) And nothing
+// that sees only a prefix knows which of its objects belong to the table.
+//
+// This section reads that graph, and nothing else of a table: no rows, no values, no query. All of it is a client of
+// routes that were there: objects, transactions (16zq), stages (16zx3), snapshots and archives (15n). No format, feature or
+// journal record of the store is new, and a table stays what other programs wrote.
+//
+//   - Closure. All that the table's snapshots can read: every file of theirs with its role, size and SHA-256, and what the lists and
+//     manifests say of it. Entries that a manifest keeps of files deleted before are no part of it. "state" is a digest over these rows.
+//   - Clone. A new table at another location with the same data files by reference, and metadata of its own that names only the new place.
+//     Neither can change or lose what the other has. It has a new table UUID, and all snapshots, or one.
+//   - Export. One archive (15n) with every object of the closure byte for byte below table/, and the index table/table.json. With a base,
+//     an earlier export, the files that this has are named with their digests, not sent. An archive tool alone gets all files out.
+//   - Import. At the same location the objects are the same, byte for byte, and so is their metadata. At another one the metadata is written
+//     anew, as for a clone, but the table keeps its UUID: it is the same table. An increment is taken only by a table that is
+//     exactly the state it was made against, with every base file there, by digest.
+//
+// Relocation. JSON is written again from its values. In Avro files only what is replaced changes: a record is cut into the encoded
+// values of its fields, and all fields that this code does not know go over as they were, whatever version wrote them. Lengths that
+// lists and manifests state of rewritten files are corrected, which fixes the order: delete files, manifests, lists, metadata.
+// A name outside the table's location (files that were added from elsewhere) becomes one below data/_from/, so the copy depends on nothing.
+//
+// Publication. Everything is staged beside the destination, then read through as a table under its future names, then moved by one transaction that
+// needs the destination's prefix unchanged since the start. metadata/version-hint.text comes with it, names the current metadata
+// file, and says which state it is. Where a catalog decides what is current, it has to be told (register_table).
+//
+// Deletes name data files, too. In a deletion vector's file (version 3) that is a property in the footer. A position delete file (version 2) has
+// a column of names: in Parquet its dictionary and its plain pages are written anew, all other pages and columns go over as they are.
+//
+// Refused: version 4, encrypted tables, names that are not S3 objects; and for another location position deletes in ORC, or in Parquet
+// with other encodings of that column.
+// =============================================================================
+
+const (
+	tableFormat    = "zeros3-table"
+	tableVersion   = 1
+	tableIndexKey  = "table/table.json"
+	tableHint      = "metadata/version-hint.text"
+	tableBlockMax  = 256 << 20 // of an Avro block, decoded
+	tableObjectMax = 1 << 30   // of a metadata file
+	tableBatch     = 20_000    // changes in one transaction while staging
+
+	iceDeletePath = 2147483546 // field of position deletes: the data file's name
+	iceReserved   = 2147483447 // field IDs above it are the format's own
+
+	roleMetadata  = "metadata"
+	roleOld       = "old-metadata" // of the metadata log
+	roleHint      = "hint"
+	roleList      = "manifest-list"
+	roleManifest  = "manifest"
+	roleData      = "data"
+	rolePositions = "position-deletes"
+	roleEquality  = "equality-deletes"
+	roleVectors   = "deletion-vectors"
+	roleStats     = "statistics"
+
+	hookTableStep = "table-step" // between two requests of a clone or an import
+)
+
+var (
+	errTable        = errors.New("table")
+	errTableDamaged = fmt.Errorf("%w: damaged", errTable)
+	errTableMissing = fmt.Errorf("%w: no such file", errTable)
+	errTableBase    = fmt.Errorf("%w: the base", errTable)
+)
+
+func tableErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTable}, a...)...)
+}
+
+// ---- Avro object container files ------------------------------------------------------
+
+// avroType is a schema, avroField a field of a record; id is Iceberg's field-id, -1 without one.
+type (
+	avroType struct {
+		kind   string
+		fields []avroField
+		item   *avroType   // of array and map
+		union  []*avroType // branches
+		size   int         // of fixed
+	}
+	avroField struct {
+		name string
+		id   int
+		t    *avroType
+	}
+	avroFile struct {
+		meta   map[string][]byte
+		sync   []byte
+		schema *avroType
+		codec  string
+		blocks []byte
+	}
+	// avroRecord is one record, cut into its fields as they are encoded.
+	avroRecord struct {
+		t     *avroType
+		parts [][]byte
+	}
+)
+
+func avroSchema(v any, names map[string]*avroType, space string, depth int) (*avroType, error) {
+	bad := fmt.Errorf("%w: Avro schema", errTableDamaged)
+	if depth > 64 {
+		return nil, bad
+	}
+	switch v := v.(type) {
+	case string:
+		if t := cmp.Or(names[v], names[space+"."+v]); t != nil {
+			return t, nil
+		}
+		switch v {
+		case "null", "boolean", "int", "long", "float", "double", "bytes", "string":
+			return &avroType{kind: v}, nil
+		}
+		return nil, bad
+	case []any:
+		t := &avroType{kind: "union"}
+		for _, x := range v {
+			b, err := avroSchema(x, names, space, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			t.union = append(t.union, b)
+		}
+		return t, nil
+	case map[string]any:
+		kind, ok := v["type"].(string)
+		if !ok { // {"type": {...}}
+			return avroSchema(v["type"], names, space, depth+1)
+		}
+		t := &avroType{kind: kind}
+		if name, _ := v["name"].(string); name != "" {
+			if s, ok := v["namespace"].(string); ok {
+				space = s
+			}
+			names[name], names[space+"."+name] = t, t
+		}
+		var err error
+		switch kind {
+		case "record":
+			l, ok := v["fields"].([]any)
+			if !ok {
+				return nil, bad
+			}
+			for _, x := range l {
+				m, _ := x.(map[string]any)
+				f := avroField{id: -1}
+				f.name, _ = m["name"].(string)
+				if id, ok := m["field-id"].(float64); ok {
+					f.id = int(id)
+				}
+				if f.t, err = avroSchema(m["type"], names, space, depth+1); err != nil {
+					return nil, err
+				}
+				t.fields = append(t.fields, f)
+			}
+		case "array", "map":
+			t.item, err = avroSchema(v[map[string]string{"array": "items", "map": "values"}[kind]], names, space, depth+1)
+		case "fixed":
+			n, ok := v["size"].(float64)
+			if t.size = int(n); !ok || n < 0 || n > 1<<20 {
+				return nil, bad
+			}
+		case "enum":
+		default:
+			return avroSchema(kind, names, space, depth+1)
+		}
+		return t, err
+	}
+	return nil, bad
+}
+
+// skip is the length of the value at the start of b, -1 if it is none.
+func (t *avroType) skip(b []byte, depth int) int {
+	if depth > 64 {
+		return -1
+	}
+	switch t.kind {
+	case "null":
+		return 0
+	case "boolean":
+		if len(b) == 0 {
+			return -1
+		}
+		return 1
+	case "int", "long", "enum":
+		if _, n := binary.Varint(b); n > 0 {
+			return n
+		}
+	case "float", "double", "fixed":
+		if n := cmp.Or(map[string]int{"float": 4, "double": 8}[t.kind], t.size); n <= len(b) {
+			return n
+		}
+	case "bytes", "string":
+		if v, n := binary.Varint(b); n > 0 && v >= 0 && v <= int64(len(b)-n) {
+			return n + int(v)
+		}
+	case "union":
+		v, n := binary.Varint(b)
+		if n <= 0 || v < 0 || v >= int64(len(t.union)) {
+			return -1
+		}
+		if m := t.union[v].skip(b[n:], depth+1); m >= 0 {
+			return n + m
+		}
+	case "record":
+		at := 0
+		for i := range t.fields {
+			n := t.fields[i].t.skip(b[at:], depth+1)
+			if n < 0 {
+				return -1
+			}
+			at += n
+		}
+		return at
+	case "array", "map":
+		n, ok := t.items(b, depth, nil)
+		if ok {
+			return n
+		}
+	}
+	return -1
+}
+
+// items walks an array or a map: fn gets each item as it is encoded, of a map with its key.
+func (t *avroType) items(b []byte, depth int, fn func(item []byte)) (int, bool) {
+	at := 0
+	for {
+		c, n := binary.Varint(b[at:])
+		if n <= 0 || c == math.MinInt64 {
+			return 0, false
+		}
+		if at += n; c == 0 {
+			return at, true
+		}
+		if c < 0 { // its bytes follow
+			if _, n = binary.Varint(b[at:]); n <= 0 {
+				return 0, false
+			}
+			at, c = at+n, -c
+		}
+		for ; c > 0; c-- {
+			from := at
+			if t.kind == "map" {
+				n := (&avroType{kind: "string"}).skip(b[at:], depth+1)
+				if n < 0 {
+					return 0, false
+				}
+				at += n
+			}
+			n := t.item.skip(b[at:], depth+1)
+			if n < 0 || n == 0 && t.kind == "array" && c > 1<<20 {
+				return 0, false
+			}
+			if at += n; fn != nil {
+				fn(b[from:at])
+			}
+		}
+	}
+}
+
+// cut splits the record b, which has to be all of b.
+func (t *avroType) cut(b []byte) (r avroRecord, err error) {
+	if r.t = t; t.kind != "record" {
+		return r, fmt.Errorf("%w: a value that is no record", errTableDamaged)
+	}
+	for i := range t.fields {
+		n := t.fields[i].t.skip(b, 0)
+		if n < 0 {
+			return r, fmt.Errorf("%w: a record ends early", errTableDamaged)
+		}
+		r.parts, b = append(r.parts, b[:n:n]), b[n:]
+	}
+	if len(b) > 0 {
+		return r, fmt.Errorf("%w: bytes after a record", errTableDamaged)
+	}
+	return r, nil
+}
+
+func (r *avroRecord) join() []byte { return bytes.Join(r.parts, nil) }
+
+// field finds a field by its ID, or in files without IDs by its name; -1: there is none.
+func (r *avroRecord) field(id int, name string) int {
+	at := slices.IndexFunc(r.t.fields, func(f avroField) bool { return f.id == id })
+	if at < 0 {
+		at = slices.IndexFunc(r.t.fields, func(f avroField) bool { return f.id < 0 && f.name == name })
+	}
+	return at
+}
+
+// value is a field without the union around it, and the bytes of that union's choice; nil if it is null or not there.
+func (r *avroRecord) value(id int, name string) (t *avroType, b, choice []byte) {
+	i := r.field(id, name)
+	if i < 0 {
+		return nil, nil, nil
+	}
+	t, b = r.t.fields[i].t, r.parts[i]
+	for t.kind == "union" {
+		v, n := binary.Varint(b)
+		choice, b, t = append(choice, b[:n]...), b[n:], t.union[v]
+	}
+	if t.kind == "null" {
+		return nil, nil, nil
+	}
+	return t, b, choice
+}
+
+func (r *avroRecord) long(id int, name string) (int64, bool) {
+	t, b, _ := r.value(id, name)
+	if t == nil || t.kind != "int" && t.kind != "long" {
+		return 0, false
+	}
+	v, _ := binary.Varint(b)
+	return v, true
+}
+
+func (r *avroRecord) text(id int, name string) (string, bool) {
+	t, b, _ := r.value(id, name)
+	if t == nil || t.kind != "string" && t.kind != "bytes" {
+		return "", false
+	}
+	_, n := binary.Varint(b)
+	return string(b[n:]), true
+}
+
+func (r *avroRecord) setLong(id int, name string, v int64) {
+	if t, _, choice := r.value(id, name); t != nil {
+		r.parts[r.field(id, name)] = binary.AppendVarint(choice, v)
+	}
+}
+
+func (r *avroRecord) setText(id int, name, v string) {
+	if t, _, choice := r.value(id, name); t != nil {
+		r.parts[r.field(id, name)] = append(binary.AppendVarint(choice, int64(len(v))), v...)
+	}
+}
+
+// setNull clears an optional field.
+func (r *avroRecord) setNull(id int, name string) {
+	if i := r.field(id, name); i >= 0 && r.t.fields[i].t.kind == "union" {
+		if k := slices.IndexFunc(r.t.fields[i].t.union, func(t *avroType) bool { return t.kind == "null" }); k >= 0 {
+			r.parts[i] = binary.AppendVarint(nil, int64(k))
+		}
+	}
+}
+
+func avroOpen(b []byte) (f *avroFile, err error) {
+	bad := func(what string) (*avroFile, error) { return nil, fmt.Errorf("%w: Avro %s", errTableDamaged, what) }
+	b, ok := bytes.CutPrefix(b, []byte("Obj\x01"))
+	if !ok {
+		return bad("magic")
+	}
+	f = &avroFile{meta: map[string][]byte{}, codec: "null"}
+	n, ok := (&avroType{kind: "map", item: &avroType{kind: "bytes"}}).items(b, 0, func(x []byte) {
+		k, n := binary.Varint(x)
+		name := string(x[n : n+int(k)])
+		x = x[n+int(k):]
+		_, n = binary.Varint(x)
+		f.meta[name] = x[n:]
+	})
+	if !ok || len(b)-n < 16 {
+		return bad("header")
+	}
+	f.sync, f.blocks = b[n:n+16], b[n+16:]
+	if c := string(f.meta["avro.codec"]); c != "" {
+		f.codec = c
+	}
+	var v any
+	if json.Unmarshal(f.meta["avro.schema"], &v) != nil {
+		return bad("schema")
+	}
+	if f.schema, err = avroSchema(v, map[string]*avroType{}, "", 0); err == nil && f.schema.kind != "record" {
+		return bad("schema")
+	}
+	return f, err
+}
+
+func avroDecode(codec string, b []byte) (out []byte, err error) {
+	switch codec {
+	case "null":
+		return b, nil
+	case "deflate":
+		out, err = readAllLimited(flate.NewReader(bytes.NewReader(b)), tableBlockMax)
+	case "snappy": // a CRC-32 of the content follows
+		if len(b) < 4 {
+			return nil, fmt.Errorf("%w: Avro block", errTableDamaged)
+		}
+		if out, _, err = repSNParse(b[:len(b)-4], repSNLimits{MaxDecoded: tableBlockMax}); err == nil && crc32.ChecksumIEEE(out) != binary.BigEndian.Uint32(b[len(b)-4:]) {
+			err = errors.New("checksum")
+		}
+	case "zstandard":
+		var w bytes.Buffer
+		_, err = repZSParse(bytes.NewReader(b), &w, io.Discard, repZSOptions{repZSLimits: repZSLimits{MaxTotalDecoded: tableBlockMax}})
+		out = w.Bytes()
+	default:
+		return nil, tableErr("Avro codec %q is not supported", codec)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%w: Avro block: %v", errTableDamaged, err)
+	}
+	return out, nil
+}
+
+// each gives every record to fn. With w it writes the file again with the records that fn returns.
+func (f *avroFile) each(w *bytes.Buffer, fn func(r *avroRecord) error) error {
+	codec := f.codec
+	if w != nil {
+		if codec != "null" {
+			codec = "deflate"
+		}
+		b := binary.AppendVarint([]byte("Obj\x01"), int64(len(f.meta)))
+		for _, k := range slices.Sorted(maps.Keys(f.meta)) {
+			v := f.meta[k]
+			if k == "avro.codec" {
+				v = []byte(codec)
+			}
+			b = append(binary.AppendVarint(b, int64(len(k))), k...)
+			b = append(binary.AppendVarint(b, int64(len(v))), v...)
+		}
+		w.Write(append(append(b, 0), f.sync...))
+	}
+	bad := fmt.Errorf("%w: Avro blocks", errTableDamaged)
+	for b := f.blocks; len(b) > 0; {
+		count, n := binary.Varint(b)
+		if n <= 0 || count < 0 {
+			return bad
+		}
+		b = b[n:]
+		size, n := binary.Varint(b)
+		if n <= 0 || size < 0 || size > int64(len(b)-n-16) || !bytes.Equal(b[n+int(size):n+int(size)+16], f.sync) {
+			return bad
+		}
+		data, err := avroDecode(f.codec, b[n:n+int(size)])
+		if err != nil {
+			return err
+		}
+		b = b[n+int(size)+16:]
+		var out []byte
+		for i := int64(0); i < count; i++ {
+			n := f.schema.skip(data, 0)
+			if n <= 0 {
+				return bad
+			}
+			r, err := f.schema.cut(data[:n])
+			if err != nil {
+				return err
+			}
+			if err := fn(&r); err != nil {
+				return err
+			}
+			if data = data[n:]; w != nil {
+				out = append(out, r.join()...)
+			}
+		}
+		if len(data) > 0 {
+			return bad
+		}
+		if w == nil {
+			continue
+		}
+		if codec == "deflate" {
+			var z bytes.Buffer
+			fw, _ := flate.NewWriter(&z, flate.DefaultCompression)
+			fw.Write(out)
+			fw.Close()
+			out = z.Bytes()
+		}
+		w.Write(binary.AppendVarint(binary.AppendVarint(nil, count), int64(len(out))))
+		w.Write(out)
+		w.Write(f.sync)
+	}
+	return nil
+}
+
+// ---- what Iceberg's files say -----------------------------------------------------------
+
+type iceSnapshot struct {
+	ID        int64             `json:"snapshot-id"`
+	Parent    *int64            `json:"parent-snapshot-id,omitempty"`
+	Sequence  int64             `json:"sequence-number,omitempty"`
+	Time      int64             `json:"timestamp-ms"`
+	List      string            `json:"manifest-list,omitempty"`
+	Manifests []string          `json:"manifests,omitempty"` // version 1, instead of a list
+	Summary   map[string]string `json:"summary,omitempty"`
+	Schema    *int              `json:"schema-id,omitempty"`
+}
+
+type iceStatistics struct {
+	Snapshot int64  `json:"snapshot-id"`
+	Path     string `json:"statistics-path"`
+	Size     int64  `json:"file-size-in-bytes"`
+}
+
+type iceSchema struct {
+	ID     int               `json:"schema-id"`
+	Fields []json.RawMessage `json:"fields"`
+}
+
+type iceRef struct {
+	Snapshot int64  `json:"snapshot-id"`
+	Type     string `json:"type"`
+}
+
+type iceMetadata struct {
+	Version       int             `json:"format-version"`
+	UUID          string          `json:"table-uuid"`
+	Location      string          `json:"location"`
+	Current       *int64          `json:"current-snapshot-id"`
+	CurrentSchema *int            `json:"current-schema-id"`
+	Schema        json.RawMessage `json:"schema"`
+	Schemas       []iceSchema     `json:"schemas"`
+	Specs         []struct {
+		ID     int             `json:"spec-id"`
+		Fields json.RawMessage `json:"fields"`
+	} `json:"partition-specs"`
+	DefaultSpec int               `json:"default-spec-id"`
+	Properties  map[string]string `json:"properties"`
+	Snapshots   []iceSnapshot     `json:"snapshots"`
+	Refs        map[string]iceRef `json:"refs"`
+	Log         []struct {
+		File string `json:"metadata-file"`
+	} `json:"metadata-log"`
+	Statistics []iceStatistics   `json:"statistics"`
+	Partitions []iceStatistics   `json:"partition-statistics"`
+	Keys       []json.RawMessage `json:"encryption-keys"`
+}
+
+// current is the current snapshot, nil in an empty table.
+func (m *iceMetadata) current() *iceSnapshot {
+	if m.Current == nil {
+		return nil
+	}
+	return m.snapshot(*m.Current)
+}
+
+func (m *iceMetadata) snapshot(id int64) *iceSnapshot {
+	for i := range m.Snapshots {
+		if m.Snapshots[i].ID == id {
+			return &m.Snapshots[i]
+		}
+	}
+	return nil
+}
+
+// iceName splits the name of a file: BUCKET and KEY.
+func iceName(p string) (bucket, key string, err error) {
+	scheme, rest, ok := strings.Cut(p, "://")
+	bucket, key, slash := strings.Cut(rest, "/")
+	if !ok || scheme != "s3" && scheme != "s3a" && scheme != "s3n" || bucket == "" || !slash || key == "" || !utf8.ValidString(key) {
+		return "", "", tableErr("%q is not the name of an S3 object", p)
+	}
+	return bucket, key, nil
+}
+
+func iceUngzip(name string, b []byte) ([]byte, error) {
+	if len(b) < 2 || b[0] != 0x1f || b[1] != 0x8b {
+		return b, nil
+	}
+	z, err := gzip.NewReader(bytes.NewReader(b))
+	if err == nil {
+		b, err = readAllLimited(z, tableObjectMax)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, name, err)
+	}
+	return b, nil
+}
+
+func iceParse(name string, b []byte) (m *iceMetadata, err error) {
+	if b, err = iceUngzip(name, b); err != nil {
+		return nil, err
+	}
+	m = &iceMetadata{}
+	if err := json.Unmarshal(b, m); err != nil {
+		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, name, err)
+	}
+	switch {
+	case m.Version < 1 || m.Version > 3:
+		return nil, tableErr("%s has format version %d; 1 to 3 are supported", name, m.Version)
+	case len(m.Keys) > 0:
+		return nil, tableErr("%s is of an encrypted table", name)
+	}
+	if m.Location = strings.TrimRight(m.Location, "/"); m.Location == "" {
+		return nil, fmt.Errorf("%w: %s has no location", errTableDamaged, name)
+	}
+	if _, _, err := iceName(m.Location + "/x"); err != nil {
+		return nil, err
+	}
+	if m.Current != nil && *m.Current == -1 {
+		m.Current = nil
+	}
+	if m.Current != nil && m.current() == nil {
+		return nil, fmt.Errorf("%w: %s has no snapshot %d, which is the current one", errTableDamaged, name, *m.Current)
+	}
+	return m, nil
+}
+
+// iceManifest is an entry of a manifest list; iceEntry one of a manifest.
+type (
+	iceManifest struct {
+		path    string
+		size    int64 // -1: not said
+		spec    int64
+		deletes bool
+	}
+	iceEntry struct {
+		path, format, of string
+		content          int64 // 0 data, 1 position deletes or a deletion vector, 2 equality deletes
+		records, size    int64
+	}
+)
+
+func (e *iceEntry) role() string {
+	switch {
+	case e.content == 2:
+		return roleEquality
+	case e.content == 1 && strings.EqualFold(e.format, "puffin"):
+		return roleVectors
+	case e.content == 1:
+		return rolePositions
+	}
+	return roleData
+}
+
+func iceList(b []byte, w *bytes.Buffer, fn func(m *iceManifest, r *avroRecord) error) error {
+	f, err := avroOpen(b)
+	if err != nil {
+		return err
+	}
+	return f.each(w, func(r *avroRecord) error {
+		m := &iceManifest{size: -1}
+		var ok bool
+		if m.path, ok = r.text(500, "manifest_path"); !ok {
+			return fmt.Errorf("%w: a manifest without a name", errTableDamaged)
+		}
+		if n, ok := r.long(501, "manifest_length"); ok {
+			m.size = n
+		}
+		if _, k, _ := r.value(519, "key_metadata"); k != nil {
+			return tableErr("%s is encrypted", m.path)
+		}
+		m.spec, _ = r.long(502, "partition_spec_id")
+		c, _ := r.long(517, "content")
+		m.deletes = c == 1
+		return fn(m, r)
+	})
+}
+
+// iceEntries reads a manifest. fn gets the entries of files that are in the table, and with w, which writes the manifest again,
+// all of them.
+func iceEntries(b []byte, w *bytes.Buffer, fn func(e *iceEntry, file *avroRecord) error) error {
+	f, err := avroOpen(b)
+	if err != nil {
+		return err
+	}
+	return f.each(w, func(r *avroRecord) error {
+		status, ok := r.long(0, "status")
+		t, raw, _ := r.value(2, "data_file")
+		if !ok || t == nil {
+			return fmt.Errorf("%w: an entry without a file", errTableDamaged)
+		}
+		if status == 2 && w == nil {
+			return nil
+		}
+		file, err := t.cut(raw)
+		if err != nil {
+			return err
+		}
+		e := &iceEntry{}
+		if e.path, ok = file.text(100, "file_path"); !ok {
+			return fmt.Errorf("%w: an entry without a name", errTableDamaged)
+		}
+		e.format, _ = file.text(101, "file_format")
+		e.of, _ = file.text(143, "referenced_data_file")
+		e.content, _ = file.long(134, "content")
+		e.records, _ = file.long(103, "record_count")
+		if e.size, ok = file.long(104, "file_size_in_bytes"); !ok {
+			e.size = -1
+		}
+		if _, k, _ := file.value(131, "key_metadata"); k != nil {
+			return tableErr("%s is encrypted", e.path)
+		}
+		if err := fn(e, &file); err != nil || w == nil {
+			return err
+		}
+		i := r.field(2, "data_file")
+		_, _, choice := r.value(2, "data_file")
+		r.parts[i] = append(choice, file.join()...)
+		return nil
+	})
+}
+
+// ---- the closure ------------------------------------------------------------------------
+
+// TableFile is one object of a table. In an export's index Path is its name where it came from.
+type TableFile struct {
+	Path   string `json:"path"`
+	Role   string `json:"role"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256,omitempty"`
+	Base   bool   `json:"in_base,omitempty"` // not in this export, but in the one it needs
+
+	etag     string
+	origin   string // the digest of what it was made from (tableOrigin)
+	modified time.Time
+	records  int64
+}
+
+// tablePlace reads the files of a table by their names.
+type tablePlace interface {
+	read(name string) ([]byte, error)
+	stat(name string, digest bool) (TableFile, error)
+}
+
+const tableOrigin = "zeros3-origin" // user metadata of an object that was rewritten: "sha256:..." of the original
+
+// tableAt reads names from a server; as says where, for names that are not there yet.
+type tableAt struct {
+	cfg syncClientConfig
+	as  func(bucket, key string) (string, string)
+}
+
+func (a tableAt) place(name string) (bucket, key string, err error) {
+	if bucket, key, err = iceName(name); err == nil && a.as != nil {
+		bucket, key = a.as(bucket, key)
+	}
+	return bucket, key, err
+}
+
+func (a tableAt) read(name string) ([]byte, error) {
+	bucket, key, err := a.place(name)
+	if err != nil {
+		return nil, err
+	}
+	resp, data, err := a.cfg.signAndDoLimit(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil, tableObjectMax)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, fmt.Errorf("%w: %s", errTableMissing, name)
+	} else if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%s: %w", name, nativeError(resp, data))
+	}
+	return data, nil
+}
+
+func (a tableAt) stat(name string, digest bool) (f TableFile, err error) {
+	bucket, key, err := a.place(name)
+	if err != nil {
+		return f, err
+	}
+	f.Path = name
+	if digest {
+		cfg := a.cfg
+		cfg.Bucket, cfg.Key = bucket, key
+		d, err := fetchSourceDescriptor(cfg)
+		if errors.Is(err, errSyncDescriptorMissing) {
+			err = fmt.Errorf("%w: %s", errTableMissing, name)
+		}
+		if err == nil && d.ObjectSHA256 == "" {
+			err = tableErr("the server has no digest of %s", name)
+		}
+		f.Size, f.SHA256, f.etag, f.origin = d.Size, d.ObjectSHA256, d.ETag, d.Metadata[tableOrigin]
+		return f, err
+	}
+	d, err := datasetOpen(a.cfg, bucket, key)
+	if err != nil {
+		var no *peerRefusal
+		if strings.Contains(err.Error(), "404") || errors.As(err, &no) && no.status == http.StatusNotFound {
+			err = fmt.Errorf("%w: %s", errTableMissing, name)
+		}
+		return f, err
+	}
+	f.Size, f.etag, f.origin = d.size, d.etag, d.metadata[tableOrigin]
+	return f, nil
+}
+
+// tableState is a table as one metadata file has it.
+type tableState struct {
+	path  string // of the metadata file
+	raw   []byte
+	md    *iceMetadata
+	files map[string]*TableFile
+	lists map[int64][]iceManifest        // by snapshot
+	count map[string]map[string][2]int64 // manifest, role: files and records
+	note  []string
+}
+
+func (t *tableState) names(roles ...string) (out []string) {
+	for p, f := range t.files {
+		if len(roles) == 0 || slices.Contains(roles, f.Role) {
+			out = append(out, p)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+func (t *tableState) bytes() (n int64) {
+	for _, f := range t.files {
+		n += f.Size
+	}
+	return n
+}
+
+// digest names the state: the metadata file and all that can be read from it, by name and content.
+func (t *tableState) digest() string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\n%q\n", tableFormat, t.path)
+	for _, p := range t.names() {
+		if f := t.files[p]; f.Role != roleHint && f.Role != roleOld {
+			fmt.Fprintf(h, "%q %s %d %s\n", p, f.Role, f.Size, f.SHA256)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// tableEach calls fn for 0 to n-1, several at once, and returns the first error by order.
+func tableEach(n int, fn func(i int) error) error {
+	errs := make([]error, n)
+	var stop atomic.Bool
+	parallelFor(n, 8, 1, func(i int) {
+		if !stop.Load() {
+			if errs[i] = fn(i); errs[i] != nil {
+				stop.Store(true)
+			}
+		}
+	})
+	return cmp.Or(errs...)
+}
+
+// tableWalk reads a table from its metadata file on, and looks at every file that its snapshots name.
+func tableWalk(at tablePlace, name string, digests bool) (*tableState, error) {
+	raw, err := at.read(name)
+	if err != nil {
+		return nil, err
+	}
+	t := &tableState{path: name, raw: raw, files: map[string]*TableFile{}, lists: map[int64][]iceManifest{}, count: map[string]map[string][2]int64{}}
+	if t.md, err = iceParse(name, raw); err != nil {
+		return nil, err
+	}
+	var mu sync.Mutex
+	add := func(f TableFile, named int64) error { // with mu held; Size: as the file that names it says
+		f.Size = named
+		if have := t.files[f.Path]; have == nil {
+			t.files[f.Path] = &f
+		} else if have.Role != f.Role || named >= 0 && have.Size >= 0 && have.Size != named {
+			return fmt.Errorf("%w: %s is %s of %d bytes, and %s of %d", errTableDamaged, f.Path, have.Role, have.Size, f.Role, named)
+		}
+		return nil
+	}
+	add(TableFile{Path: name, Role: roleMetadata}, int64(len(raw)))
+	manifests := map[string]bool{}
+	s := t.md.Snapshots
+	if err := tableEach(len(s), func(i int) error {
+		var l []iceManifest
+		if s[i].List == "" {
+			for _, p := range s[i].Manifests {
+				l = append(l, iceManifest{path: p, size: -1})
+			}
+		} else {
+			b, err := at.read(s[i].List)
+			if err == nil {
+				err = iceList(b, nil, func(m *iceManifest, _ *avroRecord) error { l = append(l, *m); return nil })
+			}
+			if err != nil {
+				return fmt.Errorf("snapshot %d: %s: %w", s[i].ID, s[i].List, err)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if err := add(TableFile{Path: s[i].List, Role: roleList}, int64(len(b))); err != nil {
+				return err
+			}
+			t.lists[s[i].ID] = l
+			for _, m := range l {
+				if err := add(TableFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
+					return err
+				}
+				manifests[m.path] = true
+			}
+			return nil
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		t.lists[s[i].ID] = l
+		for _, m := range l {
+			if err := add(TableFile{Path: m.path, Role: roleManifest}, m.size); err != nil {
+				return err
+			}
+			manifests[m.path] = true
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	l := slices.Sorted(maps.Keys(manifests))
+	if err := tableEach(len(l), func(i int) error {
+		b, err := at.read(l[i])
+		if err != nil {
+			return err
+		}
+		count := map[string][2]int64{}
+		var files []iceEntry
+		if err := iceEntries(b, nil, func(e *iceEntry, _ *avroRecord) error {
+			files = append(files, *e)
+			c := count[e.role()]
+			count[e.role()] = [2]int64{c[0] + 1, c[1] + e.records}
+			return nil
+		}); err != nil {
+			return fmt.Errorf("%s: %w", l[i], err)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		t.count[l[i]] = count
+		if m := t.files[l[i]]; m.Size < 0 {
+			m.Size = int64(len(b))
+		}
+		for _, e := range files {
+			if err := add(TableFile{Path: e.path, Role: e.role(), records: e.records}, e.size); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	for _, x := range slices.Concat(t.md.Statistics, t.md.Partitions) {
+		if err := add(TableFile{Path: x.Path, Role: roleStats}, x.Size); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range t.md.Log {
+		if t.files[x.File] == nil {
+			add(TableFile{Path: x.File, Role: roleOld}, -1)
+		}
+	}
+	names := t.names()
+	if err := tableEach(len(names), func(i int) error {
+		f := t.files[names[i]]
+		got, err := at.stat(f.Path, digests)
+		switch {
+		case err != nil && f.Role == roleOld && errors.Is(err, errTableMissing): // writers remove these
+			f.Role = ""
+			return nil
+		case err != nil:
+			return err
+		case f.Size >= 0 && got.Size != f.Size:
+			return fmt.Errorf("%w: %s has %d bytes, and the table says %d", errTableDamaged, f.Path, got.Size, f.Size)
+		}
+		f.Size, f.SHA256, f.etag, f.origin = got.Size, got.SHA256, got.etag, got.origin
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	maps.DeleteFunc(t.files, func(_ string, f *TableFile) bool { return f.Role == "" })
+	return t, nil
+}
+
+// tableListed are the objects below a prefix.
+func tableListed(cfg syncClientConfig, bucket, prefix string) ([]TableFile, error) {
+	cfg.Bucket = bucket
+	l, err := listSourceObjects(cfg, prefix)
+	out := make([]TableFile, len(l))
+	for i, x := range l {
+		out[i] = TableFile{Path: "s3://" + bucket + "/" + x.Key, Size: x.Size, etag: x.ETag}
+		out[i].modified, _ = time.Parse(time.RFC3339, x.LastModified)
+	}
+	return out, err
+}
+
+func isTableMetadata(name string) bool {
+	return strings.HasSuffix(name, ".metadata.json") || strings.HasSuffix(name, ".metadata.json.gz")
+}
+
+// tableGeneration is the number at the start of a metadata file's name, "00003-UUID.metadata.json" or "v3.metadata.json".
+func tableGeneration(name string) (uint64, bool) {
+	name = strings.TrimPrefix(path.Base(name), "v")
+	n, err := strconv.ParseUint(name[:len(name)-len(strings.TrimLeft(name, "0123456789"))], 10, 63)
+	return n, err == nil
+}
+
+// tableHintFile is the metadata file that a version-hint.text of a table at location means: "3" or "00003-UUID".
+func tableHintFile(location, hint string, have func(name string) bool) string {
+	hint = strings.TrimSpace(hint)
+	for _, s := range []string{hint, "v" + hint} {
+		for _, end := range []string{".metadata.json", ".gz.metadata.json", ".metadata.json.gz"} {
+			if name := location + "/metadata/" + s + end; have(name) {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// tableNewest finds the current metadata file of the table at location without asking a catalog: the one with the highest number, if
+// there is just one. A hint has to agree, or it is older than the last commit. No file at all: "".
+func tableNewest(cfg syncClientConfig, location string) (string, error) {
+	bucket, prefix, err := iceName(location + "/metadata/")
+	if err != nil {
+		return "", err
+	}
+	l, err := tableListed(cfg, bucket, prefix)
+	if err != nil {
+		return "", err
+	}
+	var found []string
+	var top uint64
+	for _, f := range l {
+		if n, ok := tableGeneration(f.Path); ok && isTableMetadata(f.Path) && !strings.Contains(f.Path[len("s3://"+bucket+"/"+prefix):], "/") {
+			if len(found) == 0 || n > top {
+				found, top = found[:0], n
+			}
+			if n == top {
+				found = append(found, f.Path)
+			}
+		}
+	}
+	if len(found) > 1 {
+		return "", tableErr("%d metadata files have the highest number, and only the table's catalog knows which one counts: name it\n  %s", len(found), strings.Join(found, "\n  "))
+	}
+	return strings.Join(found, ""), nil
+}
+
+// tableFind takes a table's location or its metadata file.
+func tableFind(cfg syncClientConfig, uri string) (string, error) {
+	if isTableMetadata(uri) {
+		_, _, err := iceName(uri)
+		return uri, err
+	}
+	name, err := tableNewest(cfg, strings.TrimRight(uri, "/"))
+	if err == nil && name == "" {
+		err = tableErr("%s/metadata/ has no metadata file", strings.TrimRight(uri, "/"))
+	}
+	return name, err
+}
+
+// ---- another location -------------------------------------------------------------------
+
+// tableMove writes the metadata of a table for another location.
+type tableMove struct {
+	from, to string // locations
+	uuid     string // the new table's; "": it stays the same table
+	only     *int64 // this snapshot alone
+	name     string // of the new metadata file; "": as it was
+	size     func(name string) (int64, bool)
+	put      func(name string, data []byte, of *TableFile) error // name: the new one
+
+	mu    sync.Mutex
+	sizes map[string]int64 // of rewritten files, by their old names
+	notes []string
+}
+
+// below is what follows the location in name.
+func tableBelow(location, name string) (string, bool) {
+	b, k, err := iceName(name)
+	lb, lk, _ := iceName(location + "/")
+	rest, ok := strings.CutPrefix(k, lk)
+	return rest, err == nil && b == lb && ok && rest != ""
+}
+
+func (m *tableMove) move(name string) string {
+	if m.from == m.to {
+		return name
+	}
+	if rest, ok := tableBelow(m.from, name); ok {
+		return m.to + "/" + rest
+	}
+	b, k, err := iceName(name)
+	if err != nil {
+		return name // refused before
+	}
+	return m.to + "/data/_from/" + b + "/" + k
+}
+
+// metadataName is where the table's metadata file goes.
+func (m *tableMove) metadataName(old string) string {
+	return m.to + "/metadata/" + cmp.Or(m.name, path.Base(old))
+}
+
+func (m *tableMove) stored(old string, data []byte, of *TableFile) error {
+	m.mu.Lock()
+	m.sizes[old] = int64(len(data))
+	m.mu.Unlock()
+	return m.put(m.move(old), data, of)
+}
+
+// known is the size of a file at the new place, if it was written again.
+func (m *tableMove) known(old string) (int64, bool) {
+	m.mu.Lock()
+	n, ok := m.sizes[old]
+	m.mu.Unlock()
+	if !ok && m.size != nil {
+		return m.size(old)
+	}
+	return n, ok
+}
+
+func (m *tableMove) vectors(b []byte) ([]byte, error) {
+	bad := fmt.Errorf("%w: Puffin file", errTableDamaged)
+	n := len(b)
+	if n < 16 || string(b[:4]) != "PFA1" || string(b[n-4:]) != "PFA1" {
+		return nil, bad
+	}
+	size := int64(binary.LittleEndian.Uint32(b[n-12:]))
+	at := int64(n) - 12 - size
+	if at < 8 || string(b[at-4:at]) != "PFA1" {
+		return nil, bad
+	}
+	if b[n-8]&1 != 0 {
+		return nil, tableErr("a Puffin file with a compressed footer")
+	}
+	var foot map[string]any
+	if err := tableJSON(b[at:at+size], &foot); err != nil {
+		return nil, bad
+	}
+	blobs, _ := foot["blobs"].([]any)
+	for _, x := range blobs {
+		x, _ := x.(map[string]any)
+		if p, ok := x["properties"].(map[string]any); ok {
+			if name, ok := p["referenced-data-file"].(string); ok {
+				p["referenced-data-file"] = m.move(name)
+			}
+		}
+	}
+	js, err := tableEncode(foot)
+	if err != nil {
+		return nil, err
+	}
+	out := append(slices.Clone(b[:at]), js...)
+	out = binary.LittleEndian.AppendUint32(out, uint32(len(js)))
+	return append(out, b[n-8:]...), nil
+}
+
+// positions writes a position delete file for the new names of data files.
+func (m *tableMove) positions(b []byte) ([]byte, error) {
+	if bytes.HasPrefix(b, []byte("Obj\x01")) {
+		f, err := avroOpen(b)
+		if err != nil {
+			return nil, err
+		}
+		var w bytes.Buffer
+		err = f.each(&w, func(r *avroRecord) error {
+			name, ok := r.text(iceDeletePath, "file_path")
+			if !ok {
+				return fmt.Errorf("%w: a position delete without a name", errTableDamaged)
+			}
+			r.setText(iceDeletePath, "file_path", m.move(name))
+			return nil
+		})
+		return w.Bytes(), err
+	}
+	if !bytes.HasPrefix(b, []byte("PAR1")) {
+		return nil, tableErr("position deletes are carried in Parquet and Avro only")
+	}
+	last := ""
+	return pqMapText(b, "file_path", func(name string) (string, error) {
+		return m.move(name), nil
+	}, func(name string) error { // the rows have to stay in order; a dictionary's do not
+		if name < last {
+			return tableErr("the names of its data files would not be in order at the new location")
+		}
+		last = name
+		return nil
+	})
+}
+
+// pqMapText writes a Parquet file again with every value of a required top-level text column replaced. Only its dictionary and plain pages are decoded.
+// ordered gets the new values of the column in the order of the rows, repeats left out where it is known.
+func pqMapText(b []byte, column string, fn func(string) (string, error), ordered func(string) error) ([]byte, error) {
+	bad := errors.New("parquet: damaged file")
+	refuse := func(why string) ([]byte, error) { return nil, tableErr("parquet: column %s %s", column, why) }
+	foot, err := pqFooter(int64(len(b)), func(off, n int64) ([]byte, error) { return b[off : off+n], nil })
+	if err != nil {
+		return nil, err
+	}
+	l, _ := tcGet[*tcList](foot, 2)
+	schema, ok := tcStructs(l)
+	if !ok {
+		return nil, bad
+	}
+	if !slices.ContainsFunc(schema, func(x *tcFields) bool {
+		name, _ := tcGet[[]byte](x, 4)
+		typ, _ := tcGet[int64](x, 1)
+		rep, _ := tcGet[int64](x, 3)
+		return string(name) == column && typ == 6 && rep == 0
+	}) {
+		return refuse("is not a required text")
+	}
+	l, _ = tcGet[*tcList](foot, 4)
+	groups, ok := tcStructs(l)
+	if !ok && l != nil {
+		return nil, bad
+	}
+	out := []byte("PAR1")
+	for _, g := range groups {
+		l, _ := tcGet[*tcList](g, 1)
+		chunks, ok := tcStructs(l)
+		if !ok {
+			return nil, bad
+		}
+		start, plain := int64(len(out)), int64(0)
+		for _, c := range chunks {
+			md, ok := tcGet[*tcFields](c, 3)
+			if _, other := tcGet[[]byte](c, 1); !ok || other {
+				return refuse("is in another file, or encrypted")
+			}
+			data, _ := tcGet[int64](md, 9)
+			dict, hasDict := tcGet[int64](md, 11)
+			n, _ := tcGet[int64](md, 7)
+			at := data
+			if hasDict && dict > 0 && dict < data {
+				at = dict
+			}
+			if at < 4 || n < 0 || at > int64(len(b)) || n > int64(len(b))-at {
+				return nil, bad
+			}
+			raw, to := b[at:at+n], int64(len(out))
+			names, _ := tcGet[*tcList](md, 3)
+			codec, _ := tcGet[int64](md, 4)
+			if names != nil && len(names.items) == 1 && string(names.items[0].([]byte)) == column {
+				pages, first, size, err := pqMapPages(raw, codec, fn, ordered)
+				if err != nil {
+					return nil, err
+				}
+				out = append(out, pages...)
+				md.set(6, tcI64, size)
+				md.set(7, tcI64, int64(len(pages)))
+				md.set(9, tcI64, to+first)
+				if hasDict {
+					md.set(11, tcI64, to)
+				}
+				for _, id := range []int16{12, 16} { // statistics: they hold names
+					md.drop(id)
+				}
+			} else {
+				out = append(out, raw...)
+				md.set(9, tcI64, to+data-at)
+				if hasDict {
+					md.set(11, tcI64, to+dict-at)
+				}
+			}
+			for _, id := range []int16{10, 14, 15} { // index pages and Bloom filters, which lie outside
+				md.drop(id)
+			}
+			for _, id := range []int16{4, 5, 6, 7} { // page indexes, too
+				c.drop(id)
+			}
+			c.set(2, tcI64, int64(0))
+			u, _ := tcGet[int64](md, 6)
+			plain += u
+		}
+		g.set(2, tcI64, plain)
+		if g.index(5) >= 0 {
+			g.set(5, tcI64, start)
+		}
+		if g.index(6) >= 0 {
+			g.set(6, tcI64, int64(len(out))-start)
+		}
+	}
+	js := tcAppendFields(nil, foot)
+	out = append(out, js...)
+	return append(binary.LittleEndian.AppendUint32(out, uint32(len(js))), "PAR1"...), nil
+}
+
+// pqMapPages maps the pages of a column chunk: the new chunk, where its first data page is, and its size without compression.
+func pqMapPages(b []byte, codec int64, fn func(string) (string, error), ordered func(string) error) (out []byte, first, size int64, err error) {
+	bad := errors.New("parquet: damaged page")
+	first = -1
+	values := func(p []byte, n int64) (out []byte, l []string, err error) {
+		for ; n > 0; n-- {
+			if len(p) < 4 || uint64(binary.LittleEndian.Uint32(p)) > uint64(len(p)-4) {
+				return nil, nil, bad
+			}
+			k := 4 + int(binary.LittleEndian.Uint32(p))
+			s, err := fn(string(p[4:k]))
+			if err != nil {
+				return nil, nil, err
+			}
+			out, l, p = append(binary.LittleEndian.AppendUint32(out, uint32(len(s))), s...), append(l, s), p[k:]
+		}
+		if len(p) > 0 {
+			return nil, nil, bad
+		}
+		return out, l, nil
+	}
+	var dict []string
+	for len(b) > 0 {
+		r := &tcReader{b: b}
+		h := r.fields(0)
+		typ, _ := tcGet[int64](h, 1)
+		raw, _ := tcGet[int64](h, 2)
+		n, ok := tcGet[int64](h, 3)
+		if r.err != nil || !ok || n < 0 || n > int64(len(r.b)) || raw < 0 || raw > tableBlockMax {
+			return nil, 0, 0, bad
+		}
+		page := r.b[:n:n]
+		b = r.b[n:]
+		which := map[int64]int16{0: 5, 2: 7, 3: 8}[typ]
+		x, ok := tcGet[*tcFields](h, which)
+		if !ok {
+			return nil, 0, 0, bad
+		}
+		count, _ := tcGet[int64](x, 1)
+		enc, _ := tcGet[int64](x, map[int64]int16{0: 2, 2: 2, 3: 4}[typ])
+		packed, isBool := tcGet[bool](x, 7)
+		if packed = packed || !isBool; typ != 3 {
+			packed = true
+		}
+		if typ == 3 { // no levels: the column is required and at the top
+			d, _ := tcGet[int64](x, 5)
+			l, _ := tcGet[int64](x, 6)
+			if d != 0 || l != 0 {
+				return nil, 0, 0, bad
+			}
+		}
+		if packed {
+			if page, err = pqUnpack(codec, page, raw); err != nil {
+				return nil, 0, 0, err
+			}
+		}
+		var l []string
+		switch {
+		case enc == 0 || typ == 2 && enc == 2: // plain
+			if page, l, err = values(page, count); err != nil {
+				return nil, 0, 0, err
+			}
+			if typ == 2 {
+				dict = l
+			}
+			raw = int64(len(page))
+			if packed {
+				if page, err = pqPack(codec, page); err != nil {
+					return nil, 0, 0, err
+				}
+			}
+			h.set(2, tcI32, raw)
+			h.set(3, tcI32, int64(len(page)))
+			h.drop(4) // the checksum
+		case typ != 2 && (enc == 2 || enc == 8): // numbers of the dictionary's entries
+			if l, err = pqPicked(page, count, dict); err != nil {
+				return nil, 0, 0, err
+			}
+			page = r.b[:n]
+		default:
+			return nil, 0, 0, tableErr("parquet: the names of data files have encoding %d", enc)
+		}
+		if typ != 2 {
+			for _, s := range l {
+				if err := ordered(s); err != nil {
+					return nil, 0, 0, err
+				}
+			}
+			if x.drop(map[int64]int16{0: 5, 3: 8}[typ]); first < 0 {
+				first = int64(len(out))
+			}
+		}
+		head := tcAppendFields(nil, h)
+		size += int64(len(head)) + raw
+		out = append(append(out, head...), page...)
+	}
+	if first < 0 {
+		return nil, 0, 0, bad
+	}
+	return out, first, size, nil
+}
+
+// pqPicked reads a page of dictionary numbers (runs and bit-packed groups); neighbours that are equal come once.
+func pqPicked(p []byte, count int64, dict []string) (out []string, err error) {
+	bad := errors.New("parquet: damaged page")
+	if len(p) == 0 {
+		if count == 0 {
+			return nil, nil
+		}
+		return nil, bad
+	}
+	width := int(p[0])
+	last := -1
+	take := func(v uint64) bool {
+		if v >= uint64(len(dict)) {
+			return false
+		}
+		if int(v) != last {
+			last = int(v)
+			out = append(out, dict[v])
+		}
+		return true
+	}
+	if p = p[1:]; width > 32 {
+		return nil, bad
+	}
+	for count > 0 {
+		h, n := binary.Uvarint(p)
+		if p = p[max(n, 0):]; n <= 0 || h>>1 == 0 {
+			return nil, bad
+		}
+		if h&1 == 0 {
+			k := (width + 7) / 8
+			if len(p) < k {
+				return nil, bad
+			}
+			v := uint64(0)
+			for i := range k {
+				v |= uint64(p[i]) << (8 * i)
+			}
+			if p = p[k:]; !take(v) {
+				return nil, bad
+			}
+			count -= int64(min(h>>1, uint64(count)))
+			continue
+		}
+		groups := h >> 1
+		if width > 0 && groups > uint64(len(p)/width) || groups > uint64(count)/8+1 {
+			return nil, bad
+		}
+		for i := 0; i < int(groups)*8 && count > 0; i++ {
+			v := uint64(0)
+			for j := range width {
+				at := i*width + j
+				v |= uint64(p[at/8]>>(at%8)&1) << j
+			}
+			if count--; !take(v) {
+				return nil, bad
+			}
+		}
+		p = p[int(groups)*width:]
+	}
+	return out, nil
+}
+
+func pqUnpack(codec int64, b []byte, size int64) (out []byte, err error) {
+	switch codec {
+	case 0:
+		out = b
+	case 1:
+		out, _, err = repSNParse(b, repSNLimits{MaxDecoded: tableBlockMax})
+	case 2:
+		var z *gzip.Reader
+		if z, err = gzip.NewReader(bytes.NewReader(b)); err == nil {
+			out, err = readAllLimited(z, size)
+		}
+	case 6:
+		out, err = avroDecode("zstandard", b)
+	default:
+		return nil, tableErr("parquet: position deletes with codec %d", codec)
+	}
+	if err == nil && int64(len(out)) != size {
+		err = errors.New("parquet: damaged page")
+	}
+	return out, err
+}
+
+func pqPack(codec int64, b []byte) ([]byte, error) {
+	switch codec {
+	case 0:
+		return b, nil
+	case 1:
+		return repSNEncodeRef(b), nil
+	case 2:
+		var z bytes.Buffer
+		w := gzip.NewWriter(&z)
+		w.Write(b)
+		err := w.Close()
+		return z.Bytes(), err
+	}
+	// A Zstandard frame (RFC 8878) of raw blocks: a dictionary of names is small.
+	out := binary.LittleEndian.AppendUint32(nil, 0xFD2FB528)
+	out = binary.LittleEndian.AppendUint32(append(out, 0xa0), uint32(len(b))) // single segment, content size in 4 bytes
+	for {
+		n := min(len(b), 128<<10)
+		h := uint32(n)<<3 | uint32(b2i(n == len(b)))
+		out = append(append(out, byte(h), byte(h>>8), byte(h>>16)), b[:n]...)
+		if b = b[n:]; len(b) == 0 {
+			return out, nil
+		}
+	}
+}
+
+func (m *tableMove) manifest(b []byte) ([]byte, error) {
+	var w bytes.Buffer
+	err := iceEntries(b, &w, func(e *iceEntry, f *avroRecord) error {
+		f.setText(100, "file_path", m.move(e.path))
+		if e.of != "" {
+			f.setText(143, "referenced_data_file", m.move(e.of))
+		}
+		if n, ok := m.known(e.path); ok {
+			f.setLong(104, "file_size_in_bytes", n)
+			f.setNull(132, "split_offsets")
+		}
+		if e.content == 1 { // the least and the greatest name of a data file in it: a bound may be left out
+			for _, x := range []struct {
+				id   int
+				name string
+			}{{125, "lower_bounds"}, {128, "upper_bounds"}} {
+				iceDropKey(f, x.id, x.name, iceDeletePath)
+			}
+		}
+		return nil
+	})
+	return w.Bytes(), err
+}
+
+// iceDropKey takes a key out of a map from field IDs, which Iceberg writes as an array of pairs.
+func iceDropKey(r *avroRecord, id int, name string, key int64) {
+	t, b, choice := r.value(id, name)
+	if t == nil || t.kind != "array" || t.item.kind != "record" {
+		return
+	}
+	var keep []byte
+	n, dropped := int64(0), false
+	t.items(b, 0, func(x []byte) {
+		if k, _ := binary.Varint(x); k == key {
+			dropped = true
+			return
+		}
+		keep, n = append(keep, x...), n+1
+	})
+	if !dropped {
+		return
+	}
+	if n > 0 {
+		choice = append(binary.AppendVarint(choice, n), keep...)
+	}
+	r.parts[r.field(id, name)] = append(choice, 0)
+}
+
+func (m *tableMove) list(b []byte) ([]byte, error) {
+	var w bytes.Buffer
+	err := iceList(b, &w, func(x *iceManifest, r *avroRecord) error {
+		n, ok := m.known(x.path)
+		if !ok {
+			return fmt.Errorf("%w: %s is in a list and not in the table", errTableDamaged, x.path)
+		}
+		r.setText(500, "manifest_path", m.move(x.path))
+		r.setLong(501, "manifest_length", n)
+		return nil
+	})
+	return w.Bytes(), err
+}
+
+// tableJSON keeps numbers as they are written: snapshot IDs do not fit a float.
+func tableJSON(b []byte, v any) error {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	return d.Decode(v)
+}
+
+func tableEncode(v any) ([]byte, error) {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	err := e.Encode(v)
+	return bytes.TrimSuffix(b.Bytes(), []byte("\n")), err
+}
+
+func (m *tableMove) metadata(old string, b []byte) ([]byte, error) {
+	b, err := iceUngzip(old, b)
+	if err != nil {
+		return nil, err
+	}
+	doc := map[string]any{}
+	if err := tableJSON(b, &doc); err != nil {
+		return nil, fmt.Errorf("%w: %s: %v", errTableDamaged, old, err)
+	}
+	same := func(v any) bool { n, ok := v.(json.Number); return ok && n.String() == strconv.FormatInt(*m.only, 10) }
+	rows := func(key string) (out []map[string]any) { // objects of the list key, of the kept snapshots
+		l, ok := doc[key].([]any)
+		if !ok {
+			return nil
+		}
+		kept := []any{}
+		for _, x := range l {
+			if x, ok := x.(map[string]any); ok && (m.only == nil || same(x["snapshot-id"])) {
+				out, kept = append(out, x), append(kept, x)
+			}
+		}
+		doc[key] = kept
+		return out
+	}
+	set := func(x map[string]any, key string) {
+		if s, ok := x[key].(string); ok {
+			x[key] = m.move(s)
+		}
+	}
+	doc["location"] = m.to
+	if m.uuid != "" {
+		doc["table-uuid"] = m.uuid
+	}
+	for _, x := range rows("snapshots") {
+		set(x, "manifest-list")
+		if l, ok := x["manifests"].([]any); ok {
+			for i := range l {
+				if s, ok := l[i].(string); ok {
+					l[i] = m.move(s)
+				}
+			}
+		}
+	}
+	rows("snapshot-log")
+	for _, key := range []string{"statistics", "partition-statistics"} {
+		for _, x := range rows(key) {
+			set(x, "statistics-path")
+		}
+	}
+	if m.only != nil {
+		id := json.Number(strconv.FormatInt(*m.only, 10))
+		doc["current-snapshot-id"], doc["refs"] = id, map[string]any{"main": map[string]any{"snapshot-id": id, "type": "branch"}}
+		if s, ok := doc["snapshots"].([]any)[0].(map[string]any); ok {
+			doc["snapshot-log"] = []any{map[string]any{"snapshot-id": id, "timestamp-ms": s["timestamp-ms"]}}
+		}
+	}
+	doc["metadata-log"] = []any{} // these files are of the other table
+	if p, ok := doc["properties"].(map[string]any); ok {
+		for _, key := range slices.Sorted(maps.Keys(p)) {
+			s, _ := p[key].(string)
+			switch key {
+			case "write.data.path", "write.metadata.path", "write.object-storage.path", "write.folder-storage.path":
+				if rest, ok := tableBelow(m.from, strings.TrimRight(s, "/")); ok {
+					p[key] = m.to + "/" + rest
+				} else if strings.Contains(s, "://") { // a writer would go on there
+					delete(p, key)
+					m.notes = append(m.notes, fmt.Sprintf("property %s was left out: %s is not below the table", key, s))
+				}
+			default:
+				if strings.Contains(s, m.from) {
+					m.notes = append(m.notes, fmt.Sprintf("property %s still names the old location", key))
+				}
+			}
+		}
+	}
+	out, err := tableEncode(doc)
+	if err == nil && strings.Contains(path.Base(m.metadataName(old)), ".gz") {
+		var z bytes.Buffer
+		w := gzip.NewWriter(&z)
+		w.Write(out)
+		err = w.Close()
+		out = z.Bytes()
+	}
+	return out, err
+}
+
+// tableRewritten says whether a file of this role is written anew for another location.
+func tableRewritten(role string) bool {
+	return role == roleMetadata || role == roleList || role == roleManifest || role == roleVectors || role == rolePositions
+}
+
+// check refuses what cannot be moved, before anything is stored.
+func (m *tableMove) check(t *tableState) error {
+	if m.from == m.to {
+		return nil
+	}
+	to := map[string]string{}
+	for _, p := range t.names() {
+		f := t.files[p]
+		n := m.move(p)
+		if f.Role == roleMetadata {
+			n = m.metadataName(p)
+		}
+		if _, _, err := iceName(n); err != nil {
+			return err
+		}
+		if to[n] != "" {
+			return tableErr("%s and %s would both become %s", to[n], p, n)
+		}
+		to[n] = p
+	}
+	return nil
+}
+
+// run writes every file of t that has to be written anew, each after those whose length it states. Files of the base are there already.
+func (m *tableMove) run(at tablePlace, t *tableState) error {
+	m.sizes = map[string]int64{}
+	for _, step := range []struct {
+		role string
+		fn   func([]byte) ([]byte, error)
+	}{{roleVectors, m.vectors}, {rolePositions, m.positions}, {roleManifest, m.manifest}, {roleList, m.list}} {
+		l := t.names(step.role)
+		if err := tableEach(len(l), func(i int) error {
+			f := t.files[l[i]]
+			if f.Base {
+				return nil
+			}
+			b, err := at.read(l[i])
+			if err == nil {
+				b, err = step.fn(b)
+			}
+			if err != nil {
+				return fmt.Errorf("%s: %w", l[i], err)
+			}
+			return m.stored(l[i], b, f)
+		}); err != nil {
+			return err
+		}
+	}
+	b, err := m.metadata(t.path, t.raw)
+	if err != nil {
+		return err
+	}
+	return m.put(m.metadataName(t.path), b, t.files[t.path])
+}
+
+// keep reduces t to one snapshot.
+func (t *tableState) keep(at tablePlace, id int64) error {
+	s := t.md.snapshot(id)
+	if s == nil {
+		return tableErr("no snapshot %d", id)
+	}
+	want := map[string]bool{t.path: true, s.List: true}
+	l := t.lists[id]
+	var mu sync.Mutex
+	if err := tableEach(len(l), func(i int) error {
+		b, err := at.read(l[i].path)
+		if err != nil {
+			return err
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		want[l[i].path] = true
+		return iceEntries(b, nil, func(e *iceEntry, _ *avroRecord) error { want[e.path] = true; return nil })
+	}); err != nil {
+		return err
+	}
+	for _, x := range slices.Concat(t.md.Statistics, t.md.Partitions) {
+		want[x.Path] = want[x.Path] || x.Snapshot == id
+	}
+	maps.DeleteFunc(t.files, func(p string, _ *TableFile) bool { return !want[p] })
+	return nil
+}
+
+// ---- staging and publishing ---------------------------------------------------------------
+
+// tableStage is a stage (section 16zx3) that is to become a table at location.
+type tableStage struct {
+	cfg             syncClientConfig
+	id              string
+	location        string
+	hintETag        string
+	mu              sync.Mutex
+	have            map[string]bool // names put
+	copies          []TransactionChange
+	written, copied int64
+	writtenN, copyN int
+}
+
+func tableStageOpen(cfg syncClientConfig, location, note string) (*tableStage, error) {
+	x := &tableStage{cfg: cfg, id: newStageID(), location: location, have: map[string]bool{}}
+	scopes := []string{location}
+	if location == "" {
+		scopes = nil
+	}
+	if _, err := stageCall(cfg, StageRequest{Op: "create", Stage: x.id, Scopes: scopes, Seconds: 24 * 3600, Note: note}); err != nil {
+		return nil, err
+	}
+	if location != "" { // whatever appears there meanwhile refuses the commit
+		if _, err := stageCall(cfg, StageRequest{Op: "edit", Stage: x.id, Whole: location}); err != nil {
+			x.discard()
+			return nil, err
+		}
+	}
+	return x, nil
+}
+
+func (x *tableStage) discard() error {
+	_, err := stageCall(x.cfg, StageRequest{Op: "discard", Stage: x.id})
+	return err
+}
+
+func (x *tableStage) bucket() string { return stagePrefix + x.id }
+
+func (x *tableStage) note(name string) {
+	x.mu.Lock()
+	x.have[name] = true
+	x.mu.Unlock()
+}
+
+// put stages an object for BUCKET/KEY.
+func (x *tableStage) put(bucket, key string, data []byte, meta map[string]string) error {
+	h := map[string]string{"Content-Type": "application/octet-stream"}
+	for k, v := range meta {
+		h["x-amz-meta-"+k] = v
+	}
+	resp, body, err := x.cfg.signAndDo(context.Background(), http.MethodPut, syncObjectPath(x.bucket(), bucket+"/"+key), data, h)
+	if err == nil && resp.StatusCode != http.StatusOK {
+		err = nativeError(resp, body)
+	}
+	if err != nil {
+		return fmt.Errorf("staging %s: %w", key, err)
+	}
+	x.note(bucket + "/" + key)
+	x.mu.Lock()
+	x.written, x.writtenN = x.written+int64(len(data)), x.writtenN+1
+	x.mu.Unlock()
+	return nil
+}
+
+// take stages an object that the server has, by reference.
+func (x *tableStage) take(f *TableFile, bucket, key string) error {
+	b, k, err := iceName(f.Path)
+	if err != nil {
+		return err
+	}
+	x.copies = append(x.copies, TransactionChange{Copy: "s3://" + b + "/" + k, To: "s3://" + x.bucket() + "/" + bucket + "/" + key, IfMatch: strings.Trim(f.etag, `"`)})
+	x.copied, x.copyN = x.copied+f.Size, x.copyN+1
+	x.note(bucket + "/" + key)
+	if len(x.copies) >= tableBatch {
+		return x.flush()
+	}
+	return nil
+}
+
+func (x *tableStage) flush() error {
+	if len(x.copies) == 0 {
+		return nil
+	}
+	_, err := postTransaction(x.cfg, &TransactionRequest{Do: x.copies}, "")
+	x.copies = nil
+	return err
+}
+
+// place reads the destination as it will be.
+func (x *tableStage) place() tableAt {
+	return tableAt{x.cfg, func(bucket, key string) (string, string) {
+		x.mu.Lock()
+		defer x.mu.Unlock()
+		if x.have[bucket+"/"+key] {
+			return x.bucket(), bucket + "/" + key
+		}
+		return bucket, key
+	}}
+}
+
+// commit makes the table with metadata file name visible. The table is read through first, under the names that it will have.
+func (x *tableStage) commit(name, state string) (*tableState, error) {
+	if err := x.flush(); err != nil {
+		return nil, err
+	}
+	b, k, err := iceName(x.location + "/" + tableHint)
+	if err != nil {
+		return nil, err
+	}
+	hint := strings.TrimSuffix(strings.TrimSuffix(path.Base(name), ".gz"), ".metadata.json")
+	meta := map[string]string{"zeros3-table": strings.TrimSuffix(path.Base(name), ".gz")}
+	if state != "" {
+		meta["zeros3-state"] = state
+	}
+	if err := x.put(b, k, []byte(hint), meta); err != nil {
+		return nil, err
+	}
+	fireTestHook(hookTableStep)
+	t, err := tableWalk(x.place(), name, false)
+	if err != nil {
+		return nil, fmt.Errorf("the staged table: %w", err)
+	}
+	if t.md.Location != x.location {
+		return nil, tableErr("the staged table is one of %s", t.md.Location)
+	}
+	for _, p := range t.names() {
+		if _, ok := tableBelow(x.location, p); !ok {
+			return nil, tableErr("%s is outside %s", p, x.location)
+		}
+	}
+	_, err = stageCall(x.cfg, StageRequest{Op: "commit", Stage: x.id})
+	return t, err
+}
+
+// TableResult is what a clone or an import did.
+type TableResult struct {
+	Table     string   `json:"table"`
+	Metadata  string   `json:"metadata_location"`
+	UUID      string   `json:"table_uuid"`
+	Snapshots int      `json:"snapshots"`
+	Current   *int64   `json:"current_snapshot_id,omitempty"`
+	Files     int      `json:"files"`
+	Bytes     int64    `json:"bytes"`
+	Shared    int      `json:"files_by_reference"` // no content was copied for them
+	Rewritten int      `json:"files_rewritten"`    // for the new location
+	Written   int64    `json:"bytes_rewritten"`
+	Sent      int64    `json:"bytes_sent,omitempty"` // of an import: content that the server lacked
+	State     string   `json:"state,omitempty"`
+	Present   bool     `json:"present,omitempty"` // it was there already
+	Notes     []string `json:"notes,omitempty"`
+}
+
+func (r *TableResult) of(t *tableState) {
+	r.Metadata, r.UUID, r.Snapshots, r.Current = t.path, t.md.UUID, len(t.md.Snapshots), t.md.Current
+	r.Files, r.Bytes = len(t.files), t.bytes()
+}
+
+// tableClone makes a table of its own at location to out of the one that uri names. pick: a snapshot's ID or a ref, "" for all.
+func tableClone(cfg syncClientConfig, uri, to, pick string) (res *TableResult, err error) {
+	if to = strings.TrimRight(to, "/"); !strings.HasPrefix(to, "s3://") {
+		return nil, tableErr("the destination is s3://BUCKET/PREFIX")
+	}
+	name, err := tableFind(cfg, uri)
+	if err != nil {
+		return nil, err
+	}
+	at := tableAt{cfg: cfg}
+	t, err := tableWalk(at, name, false)
+	if err != nil {
+		return nil, err
+	}
+	res = &TableResult{Table: to}
+	m := &tableMove{from: t.md.Location, to: to, uuid: newUUIDv7()}
+	m.name = "00000-" + m.uuid + ".metadata.json"
+	if m.from == m.to {
+		return nil, tableErr("the table is there")
+	}
+	if pick != "" {
+		id, err := strconv.ParseInt(pick, 10, 64)
+		if r, ok := t.md.Refs[pick]; ok {
+			id = r.Snapshot
+		} else if s := t.md.current(); pick == "main" && s != nil { // version 1 has no refs
+			id = s.ID
+		} else if err != nil {
+			return nil, tableErr("no branch, tag or snapshot %q", pick)
+		}
+		if err := t.keep(at, id); err != nil {
+			return nil, err
+		}
+		m.only = &id
+	}
+	if err := m.check(t); err != nil {
+		return nil, err
+	}
+	bucket, prefix, err := iceName(to + "/")
+	if err != nil {
+		return nil, err
+	}
+	if l, err := tableListed(cfg, bucket, prefix); err != nil {
+		return nil, err
+	} else if len(l) > 0 {
+		return nil, tableErr("%s/ is not empty", to)
+	}
+	x, err := tableStageOpen(cfg, to, "table clone of "+t.md.Location)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			x.discard()
+		}
+	}()
+	if l, err := tableListed(cfg, bucket, prefix); err != nil || len(l) > 0 { // the stage's base has to be the empty prefix
+		return nil, cmp.Or(err, tableErr("%s/ is not empty", to))
+	}
+	if err := x.fill(at, t, m); err != nil {
+		return nil, err
+	}
+	got, err := x.commit(m.metadataName(t.path), "")
+	if err != nil {
+		return nil, err
+	}
+	res.of(got)
+	res.Shared, res.Rewritten, res.Written, res.Notes = x.copyN, x.writtenN-1, x.written, m.notes
+	return res, nil
+}
+
+// fill stages all of t as m says. Files of the base are there already, and old metadata files stay with their table.
+func (x *tableStage) fill(at tablePlace, t *tableState, m *tableMove) error {
+	for _, p := range t.names() {
+		f := t.files[p]
+		if f.Base || tableRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
+			continue
+		}
+		b, k, err := iceName(m.move(p))
+		if err == nil {
+			err = x.take(f, b, k)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if err := x.flush(); err != nil {
+		return err
+	}
+	fireTestHook(hookTableStep)
+	m.put = func(name string, data []byte, of *TableFile) error {
+		b, k, err := iceName(name)
+		if err != nil {
+			return err
+		}
+		sum := of.SHA256
+		if sum == "" {
+			return x.put(b, k, data, nil)
+		}
+		return x.put(b, k, data, map[string]string{tableOrigin: "sha256:" + sum})
+	}
+	return m.run(at, t)
+}
+
+// ---- export and import ----------------------------------------------------------------
+
+// TableExport is table/table.json of an export, and what `table inspect` prints.
+type TableExport struct {
+	Format    string            `json:"format"`
+	Version   int               `json:"version"`
+	Created   time.Time         `json:"created"`
+	Table     string            `json:"table"` // location
+	UUID      string            `json:"table_uuid"`
+	Iceberg   int               `json:"iceberg_version"`
+	Metadata  string            `json:"metadata_location"`
+	State     string            `json:"state"`
+	Base      string            `json:"base,omitempty"` // the state that the destination must have
+	Snapshots []int64           `json:"snapshots"`
+	Refs      map[string]iceRef `json:"refs,omitempty"`
+	Files     []TableFile       `json:"files"`
+}
+
+// TableExported is what an export wrote.
+type TableExported struct {
+	File      string `json:"file"`
+	Table     string `json:"table"`
+	State     string `json:"state"`
+	Base      string `json:"base,omitempty"`
+	Snapshots int    `json:"snapshots"`
+	Files     int    `json:"files"` // of the table
+	Bytes     int64  `json:"bytes"`
+	Carried   int    `json:"files_in_export"`
+	Content   int64  `json:"bytes_in_export"` // before compression
+	Size      int64  `json:"file_bytes"`
+}
+
+// tableInner is the name of a file in an export, and which part of it that is: below the location, or from elsewhere.
+func tableInner(location string, f *TableFile) (string, error) {
+	part := "table/data/"
+	if tableRewritten(f.Role) || f.Role == roleOld || f.Role == roleHint {
+		part = "table/meta/"
+	}
+	if rest, ok := tableBelow(location, f.Path); ok {
+		return part + rest, nil
+	}
+	b, k, err := iceName(f.Path)
+	return "table/other/" + b + "/" + k, err
+}
+
+// readTableExport reads the index out of an export, or a file with the index alone.
+func readTableExport(file string) (x *TableExport, v *SnapshotView, done func() error, err error) {
+	defer func() {
+		if err != nil && done != nil {
+			done()
+		}
+	}()
+	var raw []byte
+	head := make([]byte, 1)
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	io.ReadFull(f, head)
+	if head[0] == '{' {
+		f.Seek(0, io.SeekStart)
+		raw, err = readAllLimited(f, tableObjectMax)
+	}
+	f.Close()
+	done = func() error { return nil }
+	if raw == nil && err == nil {
+		var from *Store
+		if from, err = openBundles([]string{file}, false); err != nil {
+			return nil, nil, nil, err
+		}
+		done = func() error { return closeBundles(from) }
+		roots, err := from.archiveRoots()
+		if err != nil {
+			return nil, nil, done, err
+		}
+		if len(roots) != 1 || roots[0].Kind != "snapshot" {
+			return nil, nil, done, tableErr("%s is not the export of a table", file)
+		}
+		if v, err = from.SnapshotOpenView(roots[0].ID); err != nil {
+			return nil, nil, done, err
+		}
+		if raw, err = v.object(tableIndexKey); err != nil {
+			return nil, nil, done, tableErr("%s is not the export of a table: %v", file, err)
+		}
+	}
+	x = &TableExport{}
+	if err == nil {
+		err = json.Unmarshal(raw, x)
+	}
+	if err == nil && (x.Format != tableFormat || x.Version != tableVersion) {
+		err = tableErr("%s has format %q, version %d", file, x.Format, x.Version)
+	}
+	return x, v, done, err
+}
+
+// object reads one object of a snapshot whole, and checks it.
+func (v *SnapshotView) object(key string) ([]byte, error) {
+	i, ok := slices.BinarySearchFunc(v.d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	if !ok {
+		return nil, fmt.Errorf("%w: %s", errTableMissing, key)
+	}
+	f, err := v.open(&v.d.Entries[i])
+	if err != nil {
+		return nil, err
+	}
+	if f.Size > tableObjectMax {
+		return nil, tableErr("%s has %d bytes", key, f.Size)
+	}
+	b := make([]byte, f.Size)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	return b, nil
+}
+
+// tableIn reads the files of a table out of an export.
+type tableIn struct {
+	x *TableExport
+	v *SnapshotView
+	f map[string]*TableFile
+}
+
+func (a *tableIn) read(name string) ([]byte, error) {
+	f := a.f[name]
+	if f == nil || f.Base {
+		return nil, fmt.Errorf("%w in the export: %s", errTableMissing, name)
+	}
+	key, err := tableInner(a.x.Table, f)
+	if err != nil {
+		return nil, err
+	}
+	b, err := a.v.object(key)
+	if sum := sha256.Sum256(b); err == nil && hex.EncodeToString(sum[:]) != f.SHA256 {
+		err = fmt.Errorf("%w: %s is not what the index says", errTableDamaged, name)
+	}
+	return b, err
+}
+
+func (a *tableIn) stat(name string, _ bool) (TableFile, error) {
+	if f := a.f[name]; f != nil {
+		return *f, nil
+	}
+	return TableFile{}, fmt.Errorf("%w in the export: %s", errTableMissing, name)
+}
+
+// table is the export as a table. The index is checked against what the metadata names and what the archive holds. Lists and manifests of the
+// base are not in it, so what those name is the index's word until the destination is read.
+func (a *tableIn) table() (*tableState, error) {
+	x := a.x
+	t := &tableState{path: x.Metadata, files: map[string]*TableFile{}}
+	a.f = t.files
+	inner := map[string]*TableFile{}
+	for i := range x.Files {
+		f := &x.Files[i]
+		if _, err := decodeHexSHA256(f.SHA256); err != nil || t.files[f.Path] != nil || f.Base && x.Base == "" {
+			return nil, fmt.Errorf("%w: the index, at %s", errTableDamaged, f.Path)
+		}
+		if t.files[f.Path] = f; !f.Base {
+			key, err := tableInner(x.Table, f)
+			if err != nil {
+				return nil, err
+			}
+			inner[key] = f
+		}
+	}
+	for i := range a.v.d.Entries {
+		e := &a.v.d.Entries[i]
+		if e.Key == tableIndexKey {
+			continue
+		}
+		f := inner[e.Key]
+		s, err := a.v.open(e)
+		if err != nil {
+			return nil, err
+		}
+		if f == nil || s.Size != f.Size || s.sm.man.ObjectSHA256 != f.SHA256 {
+			return nil, fmt.Errorf("%w: %s is not what the index says", errTableDamaged, e.Key)
+		}
+		delete(inner, e.Key)
+	}
+	for key := range inner {
+		return nil, fmt.Errorf("%w: the export lacks %s", errTableDamaged, key)
+	}
+	var err error
+	if t.raw, err = a.read(x.Metadata); err != nil {
+		return nil, err
+	}
+	if t.md, err = iceParse(x.Metadata, t.raw); err != nil {
+		return nil, err
+	}
+	if t.digest() != x.State || t.md.Location != x.Table || t.md.UUID != x.UUID {
+		return nil, fmt.Errorf("%w: the index is not that of its table", errTableDamaged)
+	}
+	return t, nil
+}
+
+// tableExport writes the table that uri names to the new file out, without what base, an earlier export of it, has.
+func tableExport(cfg syncClientConfig, uri, out, base, compression string) (res *TableExported, err error) {
+	if _, err := os.Lstat(out); err == nil {
+		return nil, fmt.Errorf("%s exists", out)
+	}
+	have := map[string]TableFile{}
+	var was *TableExport
+	if base != "" {
+		x, _, done, err := readTableExport(base)
+		if err != nil {
+			return nil, err
+		}
+		if was = x; done() == nil {
+			for _, f := range x.Files {
+				have[f.Path] = f
+			}
+		}
+	}
+	name, err := tableFind(cfg, uri)
+	if err != nil {
+		return nil, err
+	}
+	at := tableAt{cfg: cfg}
+	t, err := tableWalk(at, name, true)
+	if err != nil {
+		return nil, err
+	}
+	hint := TableFile{Path: t.md.Location + "/" + tableHint}
+	if f, err := at.stat(hint.Path, true); err == nil {
+		f.Role = roleHint
+		t.files[f.Path] = &f
+	} else if !errors.Is(err, errTableMissing) {
+		return nil, err
+	}
+	x := &TableExport{Format: tableFormat, Version: tableVersion, Created: time.Now().UTC().Truncate(time.Second), Table: t.md.Location, UUID: t.md.UUID,
+		Iceberg: t.md.Version, Metadata: name, State: t.digest(), Refs: t.md.Refs, Snapshots: []int64{}}
+	for _, s := range t.md.Snapshots {
+		x.Snapshots = append(x.Snapshots, s.ID)
+	}
+	if was != nil {
+		if was.UUID != x.UUID || was.Table != x.Table {
+			return nil, fmt.Errorf("%w is an export of table %s at %s", errTableBase, was.UUID, was.Table)
+		}
+		x.Base = was.State
+	}
+	stage, err := tableStageOpen(cfg, "", "table export of "+t.md.Location)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, stage.discard()) }()
+	res = &TableExported{File: out, Table: x.Table, State: x.State, Base: x.Base, Snapshots: len(x.Snapshots), Files: len(t.files), Bytes: t.bytes()}
+	for _, p := range t.names() {
+		f := *t.files[p]
+		if h, ok := have[p]; ok && h.Size == f.Size && h.SHA256 == f.SHA256 && f.Role != roleHint && p != name {
+			f.Base = true
+		} else {
+			key, err := tableInner(x.Table, &f)
+			if err != nil {
+				return nil, err
+			}
+			if err := stage.take(&f, "table", strings.TrimPrefix(key, "table/")); err != nil {
+				return nil, err
+			}
+			res.Carried, res.Content = res.Carried+1, res.Content+f.Size
+		}
+		x.Files = append(x.Files, f)
+	}
+	if err := stage.flush(); err != nil {
+		return nil, err
+	}
+	js, err := json.MarshalIndent(x, "", " ")
+	if err != nil {
+		return nil, err
+	}
+	if err := stage.put("table", strings.TrimPrefix(tableIndexKey, "table/"), js, nil); err != nil {
+		return nil, err
+	}
+	snap := newUUIDv7()
+	if _, err := createSnapshotRemoteID(cfg, stage.bucket(), "table", snap); err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, deleteSnapshotRemote(cfg, snap)) }()
+	if _, err := fetchArchive(cfg, url.Values{"snapshot": {snap}, "compression": {compression}}, out); err != nil {
+		return nil, err
+	}
+	fi, err := os.Stat(out)
+	if err == nil {
+		res.Size = fi.Size()
+	}
+	return res, err
+}
+
+// tableImport brings an export into a server, at location to, or where the table was.
+func tableImport(cfg rootTransferConfig, file, to string) (res *TableResult, err error) {
+	ex, v, done, err := readTableExport(file)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, done()) }()
+	if v == nil {
+		return nil, tableErr("%s has only the index", file)
+	}
+	defer v.Close()
+	in := &tableIn{x: ex, v: v}
+	t, err := in.table()
+	if err != nil {
+		return nil, err
+	}
+	m := &tableMove{from: ex.Table, to: cmp.Or(strings.TrimRight(to, "/"), ex.Table)}
+	if err := m.check(t); err != nil {
+		return nil, err
+	}
+	if m.from == m.to {
+		for p := range t.files {
+			if _, ok := tableBelow(ex.Table, p); !ok {
+				return nil, tableErr("the table names %s, outside its location: import it with -to, which gathers all files", p)
+			}
+		}
+	}
+	dest := cfg.Dest
+	at := tableAt{cfg: dest}
+	res = &TableResult{Table: m.to, State: ex.State}
+	hint := m.to + "/" + tableHint
+	hb, hk, err := iceName(hint)
+	if err != nil {
+		return nil, err
+	}
+	target := m.metadataName(t.path)
+	if m.from == m.to {
+		target = t.path
+	}
+	// What is there now.
+	x, err := tableStageOpen(dest, m.to, "table import of "+ex.Table)
+	if err != nil {
+		return nil, err
+	}
+	open := true
+	defer func() {
+		if open {
+			x.discard()
+		}
+	}()
+	newest, err := tableNewest(dest, m.to)
+	if err != nil {
+		return nil, err
+	}
+	state := ""
+	if h, err := datasetOpen(dest, hb, hk); err == nil {
+		if state = h.metadata["zeros3-state"]; state != "" && path.Base(newest) != h.metadata["zeros3-table"] {
+			return nil, tableErr("%s was changed after the last import: %s", m.to, newest)
+		}
+	}
+	switch {
+	case state == ex.State:
+		got, err := tableWalk(at, target, false)
+		if err != nil {
+			return nil, err
+		}
+		res.of(got)
+		res.Present = true
+		return res, nil
+	case newest == "" && ex.Base != "":
+		return nil, fmt.Errorf("%w is missing: %s has no table. Import the export with state %s first", errTableBase, m.to, ex.Base)
+	case newest != "" && (state == "" || state != ex.Base):
+		return nil, fmt.Errorf("%w: %s has a table in another state (%s)", errTableBase, m.to, cmp.Or(state, "not imported"))
+	}
+	// The files of the base, by content: of those that are written anew the digest of the original.
+	var base []string
+	sizes := map[string]int64{}
+	for _, p := range t.names() {
+		if t.files[p].Base {
+			base = append(base, p)
+		}
+	}
+	var mu sync.Mutex
+	if err := tableEach(len(base), func(i int) error {
+		f := t.files[base[i]]
+		if f.Role == roleOld && m.from != m.to {
+			return nil
+		}
+		got, err := at.stat(m.move(f.Path), true)
+		if err != nil {
+			return fmt.Errorf("%w: %w", errTableBase, err)
+		}
+		sum := got.SHA256
+		if m.from != m.to && tableRewritten(f.Role) {
+			sum = strings.TrimPrefix(got.origin, "sha256:")
+			mu.Lock()
+			sizes[f.Path] = got.Size
+			mu.Unlock()
+		}
+		if sum != f.SHA256 {
+			return fmt.Errorf("%w: %s has other content", errTableBase, got.Path)
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	m.size = func(name string) (int64, bool) { n, ok := sizes[name]; return n, ok }
+	fireTestHook(hookTableStep)
+	// Content by reference from the export's snapshot, which the stage takes with it when it ends.
+	roots, err := v.s.archiveRoots()
+	if err != nil {
+		return nil, err
+	}
+	edit := func(part, to string) error {
+		if !slices.ContainsFunc(v.d.Entries, func(e snapshotEntryV1) bool { return strings.HasPrefix(e.Key, part+"/") }) {
+			return nil
+		}
+		q := StageRequest{Op: "edit", Stage: x.id, From: roots[0].ID, FromPrefix: part, To: to}
+		r, err := stageCall(dest, q)
+		if err == nil && r.Missing {
+			var sent RestoreResult
+			if sent, err = restoreRoots(cfg, v.s, roots); err == nil {
+				res.Sent += sent.Bytes
+				r, err = stageCall(dest, q)
+			}
+			if err == nil && r.Missing {
+				err = tableErr("the server lost the snapshot again; run it once more")
+			}
+		}
+		return err
+	}
+	if err := edit("table/data", m.to); err != nil {
+		return nil, err
+	}
+	b, key, _ := iceName(m.to + "/")
+	for p, f := range t.files {
+		if rest, ok := tableBelow(ex.Table, p); ok && !f.Base && !tableRewritten(f.Role) {
+			x.have[b+"/"+key+rest] = true
+			x.copyN++
+		}
+	}
+	if m.from == m.to {
+		if err := edit("table/meta", m.to); err != nil {
+			return nil, err
+		}
+		for p, f := range t.files {
+			if rest, ok := tableBelow(ex.Table, p); ok && !f.Base && tableRewritten(f.Role) {
+				x.have[b+"/"+key+rest] = true
+				x.copyN++
+			}
+		}
+	} else {
+		if err := edit("table/other", m.to+"/data/_from"); err != nil {
+			return nil, err
+		}
+		for p, f := range t.files {
+			if _, ok := tableBelow(ex.Table, p); !ok && !f.Base && !tableRewritten(f.Role) {
+				b, k, _ := iceName(m.move(p))
+				x.have[b+"/"+k] = true
+				x.copyN++
+			}
+		}
+		m.put = func(name string, data []byte, of *TableFile) error {
+			b, k, err := iceName(name)
+			if err != nil {
+				return err
+			}
+			return x.put(b, k, data, map[string]string{tableOrigin: "sha256:" + of.SHA256})
+		}
+		if err := m.run(in, t); err != nil {
+			return nil, err
+		}
+	}
+	fireTestHook(hookTableStep)
+	got, err := x.commit(target, ex.State)
+	if err != nil {
+		return nil, err
+	}
+	open = false
+	res.of(got)
+	res.Shared, res.Rewritten, res.Written, res.Notes = x.copyN, x.writtenN-1, x.written, m.notes
+	return res, nil
+}
+
+// ---- checks -------------------------------------------------------------------------------
+
+// TableCheck is what `table verify` found.
+type TableCheck struct {
+	Table     string         `json:"table"`
+	Metadata  string         `json:"metadata_location"`
+	UUID      string         `json:"table_uuid"`
+	Iceberg   int            `json:"iceberg_version"`
+	State     string         `json:"state"`
+	Snapshots int            `json:"snapshots"`
+	Schemas   int            `json:"schemas"`
+	Specs     int            `json:"partition_specs"`
+	Files     map[string]int `json:"files"`
+	Bytes     int64          `json:"bytes"`
+	Records   int64          `json:"records"` // of the current snapshot, before deletes
+	Footers   int            `json:"parquet_footers"`
+	Read      int64          `json:"bytes_read,omitempty"` // and hashed
+	Outside   int            `json:"files_outside_location,omitempty"`
+	Problems  []string       `json:"problems"`
+}
+
+// iceFieldIDs collects the IDs of a schema's fields, nested ones too.
+func iceFieldIDs(v any, ids map[int64]bool) {
+	switch v := v.(type) {
+	case []any:
+		for _, x := range v {
+			iceFieldIDs(x, ids)
+		}
+	case map[string]any:
+		for k, x := range v {
+			if n, ok := x.(json.Number); ok && (k == "id" || k == "element-id" || k == "key-id" || k == "value-id") {
+				id, _ := n.Int64()
+				ids[id] = true
+			}
+			if k == "type" || k == "fields" || k == "element" || k == "key" || k == "value" {
+				iceFieldIDs(x, ids)
+			}
+		}
+	}
+}
+
+// pqFooter is the parsed footer of a Parquet file, of which read gives any range.
+func pqFooter(size int64, read func(off, n int64) ([]byte, error)) (*tcFields, error) {
+	if size < 12 {
+		return nil, errors.New("not a Parquet file")
+	}
+	n := min(size, 64<<10)
+	b, err := read(size-n, n)
+	if err != nil {
+		return nil, err
+	}
+	if string(b[n-4:]) != "PAR1" {
+		return nil, errors.New("not a Parquet file, or one with an encrypted footer")
+	}
+	m := int64(binary.LittleEndian.Uint32(b[n-8:]))
+	if m > size-12 || m > pqFooterMax {
+		return nil, errors.New("parquet: damaged footer")
+	}
+	if m+8 > n {
+		if b, err = read(size-8-m, m); err != nil {
+			return nil, err
+		}
+	} else {
+		b = b[n-8-m : n-8]
+	}
+	r := &tcReader{b: b}
+	f := r.fields(0)
+	return f, r.err
+}
+
+// tableVerify reads a table's metadata, asks for every file, and compares what the levels say of each other. deep: all content is read, too.
+func tableVerify(cfg syncClientConfig, uri string, deep bool) (*TableCheck, error) {
+	name, err := tableFind(cfg, uri)
+	if err != nil {
+		return nil, err
+	}
+	at := tableAt{cfg: cfg}
+	t, err := tableWalk(at, name, true)
+	if err != nil {
+		return nil, err
+	}
+	c := &TableCheck{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, State: t.digest(), Snapshots: len(t.md.Snapshots),
+		Schemas: len(t.md.Schemas), Specs: len(t.md.Specs), Files: map[string]int{}, Bytes: t.bytes(), Problems: []string{}}
+	var mu sync.Mutex
+	bad := func(format string, a ...any) {
+		mu.Lock()
+		c.Problems = append(c.Problems, fmt.Sprintf(format, a...))
+		mu.Unlock()
+	}
+	specs := map[int64]bool{}
+	for _, s := range t.md.Specs {
+		specs[int64(s.ID)] = true
+	}
+	for name, r := range t.md.Refs {
+		if t.md.snapshot(r.Snapshot) == nil {
+			bad("ref %s names snapshot %d, which is not there", name, r.Snapshot)
+		}
+	}
+	for _, s := range t.md.Snapshots {
+		var files, records int64
+		for _, m := range t.lists[s.ID] {
+			if !specs[m.spec] && s.List != "" {
+				bad("%s has partition spec %d, which the table has not", m.path, m.spec)
+			}
+			n := t.count[m.path][roleData]
+			files, records = files+n[0], records+n[1]
+		}
+		for key, n := range map[string]int64{"total-data-files": files, "total-records": records} {
+			if v, err := strconv.ParseInt(s.Summary[key], 10, 64); err == nil && v != n {
+				bad("snapshot %d says %s %d, its manifests have %d", s.ID, key, v, n)
+			}
+		}
+		if t.md.Current != nil && s.ID == *t.md.Current {
+			c.Records = records
+		}
+	}
+	ids := map[int64]bool{}
+	var doc struct{ Schema, Schemas any }
+	raw, err := iceUngzip(name, t.raw)
+	if err == nil {
+		err = tableJSON(raw, &doc)
+	}
+	if err != nil {
+		return nil, err
+	}
+	iceFieldIDs(doc.Schemas, ids)
+	iceFieldIDs(doc.Schema, ids)
+	if l, ok := doc.Schemas.([]any); ok {
+		for _, x := range l {
+			iceFieldIDs(x, ids)
+		}
+	}
+	mapped := t.md.Properties["schema.name-mapping.default"] != ""
+	names := t.names()
+	if err := tableEach(len(names), func(i int) error {
+		f := t.files[names[i]]
+		bucket, key, err := iceName(f.Path)
+		if err != nil {
+			return err
+		}
+		d := &datasetSource{cfg: cfg, bucket: bucket, key: key, etag: `"` + strings.Trim(f.etag, `"`) + `"`, size: f.Size}
+		mu.Lock()
+		c.Files[f.Role]++
+		if _, ok := tableBelow(t.md.Location, f.Path); !ok {
+			c.Outside++
+		}
+		mu.Unlock()
+		if deep {
+			resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, syncObjectPath(bucket, key), nil, nil)
+			if err != nil {
+				return err
+			}
+			h := sha256.New()
+			n, err := io.Copy(h, resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK || err != nil || n != f.Size || hex.EncodeToString(h.Sum(nil)) != f.SHA256 {
+				bad("%s: its content cannot be read, or is not what its digest says", f.Path)
+				return nil
+			}
+			mu.Lock()
+			c.Read += n
+			mu.Unlock()
+		}
+		if f.Role != roleData || !strings.HasSuffix(f.Path, ".parquet") {
+			return nil
+		}
+		foot, err := pqFooter(f.Size, d.read)
+		if err != nil {
+			bad("%s: %v", f.Path, err)
+			return nil
+		}
+		mu.Lock()
+		c.Footers++
+		mu.Unlock()
+		if n, _ := tcGet[int64](foot, 3); n != f.records {
+			bad("%s has %d rows, its manifest says %d", f.Path, n, f.records)
+		}
+		l, _ := tcGet[*tcList](foot, 2)
+		schema, _ := tcStructs(l)
+		for _, x := range schema {
+			if _, leaf := tcGet[int64](x, 1); !leaf {
+				continue
+			}
+			col, _ := tcGet[[]byte](x, 4)
+			if id, ok := tcGet[int64](x, 9); !ok && !mapped {
+				bad("%s: column %s has no field ID, and the table no name mapping", f.Path, col)
+			} else if ok && !ids[id] && id <= iceReserved {
+				bad("%s: column %s has field ID %d, which no schema of the table has", f.Path, col, id)
+			}
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	slices.Sort(c.Problems)
+	return c, nil
+}
+
+// TableShown is what `table show` prints.
+type TableShown struct {
+	Table      string            `json:"table"`
+	Metadata   string            `json:"metadata_location"`
+	UUID       string            `json:"table_uuid"`
+	Iceberg    int               `json:"iceberg_version"`
+	Schema     json.RawMessage   `json:"schema,omitempty"`
+	Specs      any               `json:"partition_specs"`
+	Properties map[string]string `json:"properties,omitempty"`
+	Refs       map[string]iceRef `json:"refs,omitempty"`
+	Snapshots  []TableSnapshot   `json:"snapshots"`
+	Files      int               `json:"files"`
+	Bytes      int64             `json:"bytes"`
+}
+
+type TableSnapshot struct {
+	ID        int64     `json:"snapshot_id"`
+	Parent    *int64    `json:"parent_snapshot_id,omitempty"`
+	Time      time.Time `json:"time"`
+	Operation string    `json:"operation,omitempty"`
+	Schema    *int      `json:"schema_id,omitempty"`
+	Current   bool      `json:"current,omitempty"`
+	Files     int64     `json:"data_files"`
+	Records   int64     `json:"records"` // before deletes
+}
+
+func tableShow(cfg syncClientConfig, uri string) (*TableShown, error) {
+	name, err := tableFind(cfg, uri)
+	if err != nil {
+		return nil, err
+	}
+	t, err := tableWalk(tableAt{cfg: cfg}, name, false)
+	if err != nil {
+		return nil, err
+	}
+	r := &TableShown{Table: t.md.Location, Metadata: name, UUID: t.md.UUID, Iceberg: t.md.Version, Schema: t.md.Schema, Specs: t.md.Specs, Properties: t.md.Properties,
+		Refs: t.md.Refs, Files: len(t.files), Bytes: t.bytes(), Snapshots: []TableSnapshot{}}
+	for _, s := range t.md.Schemas {
+		if t.md.CurrentSchema != nil && s.ID == *t.md.CurrentSchema {
+			r.Schema, _ = json.Marshal(s)
+		}
+	}
+	for _, s := range t.md.Snapshots {
+		x := TableSnapshot{ID: s.ID, Parent: s.Parent, Time: time.UnixMilli(s.Time).UTC(), Operation: s.Summary["operation"], Schema: s.Schema, Current: t.md.Current != nil && *t.md.Current == s.ID}
+		for _, m := range t.lists[s.ID] {
+			n := t.count[m.path][roleData]
+			x.Files, x.Records = x.Files+n[0], x.Records+n[1]
+		}
+		r.Snapshots = append(r.Snapshots, x)
+	}
+	return r, nil
+}
+
+// TableCleaned is what `table clean` found and did.
+type TableCleaned struct {
+	Table   string      `json:"table"`
+	Files   int         `json:"files"` // of the table
+	Unnamed []TableFile `json:"unnamed"`
+	Bytes   int64       `json:"unnamed_bytes"`
+	Young   int         `json:"younger"` // unnamed, too, and left alone
+	Removed int64       `json:"removed"`
+}
+
+// tableClean finds the objects below a table's location that the metadata file, which the caller has from the table's catalog, does not lead
+// to, and removes them as one transaction. A writer puts files before it names them, so young ones are left.
+func tableClean(cfg syncClientConfig, uri string, older time.Duration, apply bool) (*TableCleaned, error) {
+	if !isTableMetadata(uri) {
+		return nil, tableErr("name the metadata file that the table's catalog has: what is current decides what is removed")
+	}
+	at := tableAt{cfg: cfg}
+	now := time.Now()
+	md, err := at.read(uri)
+	if err != nil {
+		return nil, err
+	}
+	m, err := iceParse(uri, md)
+	if err != nil {
+		return nil, err
+	}
+	bucket, prefix, err := iceName(m.Location + "/")
+	if err != nil {
+		return nil, err
+	}
+	l, err := tableListed(cfg, bucket, prefix) // before the table is read
+	if err != nil {
+		return nil, err
+	}
+	t, err := tableWalk(at, uri, false)
+	if err != nil {
+		return nil, err
+	}
+	named := map[string]bool{"s3://" + bucket + "/" + prefix + tableHint: true}
+	for p := range t.files {
+		b, k, _ := iceName(p)
+		named["s3://"+b+"/"+k] = true
+	}
+	n, _ := tableGeneration(uri)
+	r := &TableCleaned{Table: m.Location, Files: len(t.files), Unnamed: []TableFile{}}
+	q := &TransactionRequest{}
+	for _, f := range l {
+		if named[f.Path] {
+			continue
+		}
+		if g, ok := tableGeneration(f.Path); ok && isTableMetadata(f.Path) && g > n {
+			return nil, tableErr("%s is newer than %s", f.Path, uri)
+		}
+		if f.modified.IsZero() || now.Sub(f.modified) < older {
+			r.Young++
+			continue
+		}
+		r.Unnamed, r.Bytes = append(r.Unnamed, f), r.Bytes+f.Size
+		q.Do = append(q.Do, TransactionChange{Delete: f.Path, IfMatch: strings.Trim(f.etag, `"`)})
+	}
+	if apply && len(q.Do) > 0 {
+		done, err := postTransaction(cfg, q, "")
+		if err != nil {
+			return nil, err
+		}
+		r.Removed = done.Removed
+	}
+	return r, nil
+}
+
+// ---- the command --------------------------------------------------------------------------
+
+const tableUsage = `usage: zeros3 table COMMAND {-endpoint URL | -store DIR} [flags] ...
+Apache Iceberg tables (versions 1 to 3) as other programs write them: checked, copied and carried whole. TABLE is a table's location,
+s3://BUCKET/PREFIX, or its metadata file, s3://.../metadata/N-UUID.metadata.json, as the table's catalog has it.
+  show TABLE                      schema, partitions, snapshots, branches and tags
+  files TABLE                     every object that its snapshots can read, with role, size and SHA-256
+  verify [-deep] TABLE            are all there, and do metadata, manifests and Parquet footers agree? -deep: read all content. Exit 3: no
+  clone [-ref NAME|SNAPSHOT] TABLE s3://BUCKET/PREFIX     a table of its own there; data files are shared, not copied
+  export [-base FILE] -out FILE TABLE    the table as one file; without what an earlier export has
+  inspect FILE                    the index of an export; saved, it can be a -base
+  import [-to s3://BUCKET/PREFIX] FILE...   exports in their order, where the table was, or elsewhere
+  clean [-older-than 72h] [-apply] METADATA-FILE   objects below the location that the table does not name
+Then tell the catalog the metadata_location that was printed (register_table), or open the location with metadata/version-hint.text.
+flags of export: -compression lzma|gzip|off; of import: -workers N, -wire-link-mbit N`
+
+func runTable(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, tableUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("table "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), tableUsage) }
+	dir := f.String("store", "", "")
+	online := restoreFlags(f)
+	var ref, out, base, to, compression string
+	var deep, apply bool
+	var older time.Duration
+	files := 1
+	switch cmd {
+	case "show", "files", "inspect":
+	case "verify":
+		f.BoolVar(&deep, "deep", false, "")
+	case "clone":
+		f.StringVar(&ref, "ref", "", "")
+		files = 2
+	case "export":
+		f.StringVar(&out, "out", "", "")
+		f.StringVar(&base, "base", "", "")
+		f.StringVar(&compression, "compression", "gzip", "")
+	case "import":
+		f.StringVar(&to, "to", "", "")
+	case "clean":
+		f.DurationVar(&older, "older-than", 72*time.Hour, "")
+		f.BoolVar(&apply, "apply", false, "")
+	default:
+		usage()
+	}
+	f.Parse(args[1:])
+	if f.NArg() < files || f.NArg() > files && cmd != "import" || cmd == "export" && out == "" {
+		usage()
+	}
+	cfg, remote := online()
+	code := 0
+	res, err := func() (res any, err error) {
+		if cmd == "inspect" {
+			x, _, done, err := readTableExport(f.Arg(0))
+			if err != nil {
+				return nil, err
+			}
+			return x, done()
+		}
+		if archiveSources(*dir != "", remote) != 1 {
+			return nil, errors.New("give one of -store and -endpoint (see zeros3 table)")
+		}
+		if err := validateWorkers(cfg.Workers); err != nil {
+			return nil, err
+		}
+		if !remote { // the same requests, answered here
+			s, done, err := captureOpen(*dir, nil, true)
+			if err != nil {
+				return nil, err
+			}
+			defer func() { err = errors.Join(err, done()) }()
+			cfg.Dest = s.viewClient()
+		}
+		at := f.Arg(0)
+		switch cmd {
+		case "show":
+			return tableShow(cfg.Dest, at)
+		case "files":
+			name, err := tableFind(cfg.Dest, at)
+			if err != nil {
+				return nil, err
+			}
+			t, err := tableWalk(tableAt{cfg: cfg.Dest}, name, true)
+			if err != nil {
+				return nil, err
+			}
+			l := []*TableFile{}
+			for _, p := range t.names() {
+				l = append(l, t.files[p])
+			}
+			return l, nil
+		case "verify":
+			c, err := tableVerify(cfg.Dest, at, deep)
+			if err == nil && len(c.Problems) > 0 {
+				code = 3
+			}
+			return c, err
+		case "clone":
+			return tableClone(cfg.Dest, at, f.Arg(1), ref)
+		case "export":
+			return tableExport(cfg.Dest, at, out, base, compression)
+		case "import":
+			l := []*TableResult{}
+			for _, file := range f.Args() {
+				r, err := tableImport(cfg, file, to)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", file, err)
+				}
+				l = append(l, r)
+			}
+			return l, nil
+		}
+		return tableClean(cfg.Dest, at, older, apply)
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %s\n", "table: "+strings.TrimPrefix(err.Error(), "table: "))
+		os.Exit(1)
+	}
+	volPrint(res)
+	os.Exit(code)
+}
+
+// =============================================================================
 // 16zk. Pools: which of several stores keeps which generations (`zeros3 pool`, DF180)
 //
 // A snapshot, volume generation, tree generation or capture has an identity that no store gives it: an ID and a commitment
@@ -268672,6 +271587,8 @@ func main() {
 		runSource(args)
 	case "dataset":
 		runDataset(args)
+	case "table":
+		runTable(args)
 	case "compose":
 		runCompose(args)
 	case "patch":
