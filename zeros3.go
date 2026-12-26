@@ -104291,10 +104291,11 @@ func extractTar(r io.Reader, dest string) (res SnapshotExportResult, err error) 
 // snapshot's bundle takes base, changes_only and compression=off, its tar prefix, catalog and portable. A volume or
 // a tree takes gen (absent: the head), its bundle base (a generation), a tree's tar path. Format archive (section 15n)
 // takes any number of snapshot, volume and tree, each ID or ID@GENERATION or ID@all, or all=1, and compression.
+// Format changes (section 16zj3) takes changes (a series), generation, since or full=1, and compression.
 const zeros3ExportPath = "/_zeros3/v1/export"
 
 // exportKinds are the roots zeros3ExportPath serves, as discovery lists them.
-var exportKinds = []string{"snapshot", "volume", "tree", "archive"}
+var exportKinds = []string{"snapshot", "volume", "tree", "archive", "changes"}
 
 // firstWrite calls start before the first byte.
 type firstWrite struct {
@@ -104327,8 +104328,13 @@ func (srv *Server) handleExport(w http.ResponseWriter, r *http.Request, release 
 	}}
 	bw := bufio.NewWriterSize(out, 256<<10)
 	var err error
-	if format == "archive" {
-		if err = s.exportArchive(q, bw, release); err == nil {
+	if format == "archive" || format == "changes" {
+		if format == "archive" {
+			err = s.exportArchive(q, bw, release)
+		} else if err = errNoSuchFileTree; ownScope(r) == nil { // not served for one owner (section 16zj3)
+			err = s.exportChanges(q, bw, release)
+		}
+		if err == nil {
 			err = bw.Flush()
 		}
 		if err != nil && out.begun {
@@ -106643,7 +106649,9 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 		return bad("archive.json is missing or not an archive's")
 	case h.Version != archiveVersion:
 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
-	case slices.ContainsFunc(h.Features, func(f string) bool { return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta }):
+	case slices.ContainsFunc(h.Features, func(f string) bool {
+		return f != archiveWoven && f != archiveHistory && f != archiveTreeMeta && f != changesFeature
+	}):
 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
 		return bad("the record list does not have its length")
@@ -106706,6 +106714,9 @@ func (v *bundleView) addArchive(b *bundleFile) (root any, err error) {
 	a, err := openArchive(b.f, fi.Size(), b.name)
 	if err != nil {
 		return nil, err
+	}
+	if slices.Contains(a.hdr.Features, changesFeature) {
+		return nil, archErr("%s holds changes, which only a store that has what they change can take: zeros3 workspace import", b.name)
 	}
 	for _, id := range a.hdr.Bases {
 		if !slices.ContainsFunc(v.archives, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == id }) {
@@ -107584,6 +107595,11 @@ var archiveCodecs = map[string]uint8{"lzma": archLZMA, "gzip": archGzip, "off": 
 // the index.
 func fetchArchive(cfg syncClientConfig, q url.Values, out string) (st ArchiveStats, err error) {
 	q.Set("format", "archive")
+	return fetchArchiveAs(cfg, q, out)
+}
+
+// fetchArchiveAs saves what has an archive's container.
+func fetchArchiveAs(cfg syncClientConfig, q url.Values, out string) (st ArchiveStats, err error) {
 	body, err := openExport(cfg, q)
 	if err != nil {
 		return st, err
@@ -201212,7 +201228,20 @@ func (v *volView) nodeAt(level int, base uint64) (volRef, error) {
 // volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and what their
 // rows map, sorted by digest without repeats. It reads only nodes the two generations do not share.
 func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
+	out, err := s.volNeedsOf(r, base, map[[32]byte]bool{})
+	if err != nil {
+		return nil, err
+	}
+	return planBundleChunks(out)
+}
+
+// volNeedsOf is volNeeds in the order of the volume's blocks, with repeats. The map nodes among them are noted in nodes.
+func (s *Store) volNeedsOf(r, base *VolumeRoot, nodes map[[32]byte]bool) ([]bundleChunkDesc, error) {
 	var out []bundleChunkDesc
+	node := func(ref volRef) {
+		nodes[ref.sum] = true
+		out = append(out, bundleChunkDesc{ref.sum, ref.n})
+	}
 	bv := volView{s: s, geo: r.geo}
 	if base != nil {
 		if base.geo != r.geo {
@@ -201252,7 +201281,7 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 		if err != nil {
 			return err
 		}
-		out = append(out, bundleChunkDesc{ref.sum, ref.n})
+		node(ref)
 		if n.base.n > 0 && n.base != have {
 			var h *volNode
 			if have.n > 0 {
@@ -201261,7 +201290,7 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 				}
 			}
 			if h == nil || h.base != n.base {
-				out = append(out, bundleChunkDesc{n.base.sum, n.base.n})
+				node(n.base)
 			}
 		}
 		for _, k := range n.kids {
@@ -201284,12 +201313,12 @@ func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, bundleChunkDesc{ref.sum, ref.n})
+		node(ref)
 		if err := need(rows, 0); err != nil {
 			return nil, err
 		}
 	}
-	return planBundleChunks(out)
+	return out, nil
 }
 
 // VolumeBundleResult reports one volume bundle export or import.
@@ -211112,6 +211141,15 @@ const ftBundleMagic = "ZS3BFTR1" // the layout of a volume bundle, with a file t
 // ftNeeds lists the chunks of r that a store holding base (nil: nothing) may lack: the nodes base does not have and
 // the chunks they name, without those named by the nodes of base that r replaced. Sorted by digest without repeats.
 func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
+	out, err := s.ftNeedsOf(r, base, map[[32]byte]bool{})
+	if err != nil {
+		return nil, err
+	}
+	return planBundleChunks(out)
+}
+
+// ftNeedsOf is ftNeeds in the order of the map's keys, by file and offset, with repeats. The map nodes among them are noted in inner.
+func (s *Store) ftNeedsOf(r, base *FileTreeRoot, inner map[[32]byte]bool) ([]bundleChunkDesc, error) {
 	p := s.newRemotePlanner(s.vols.cached)
 	defer p.close()
 	s.newMapAhead(p, volGeo{}, r.tree, false) // reads the inner levels
@@ -211195,13 +211233,35 @@ func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
 			}
 		}
 	}
-	var out []bundleChunkDesc
+	type place struct {
+		ref volRef
+		key string
+	}
+	var order []place
 	for sum, ref := range mine {
 		if _, ok := theirs[sum]; ok {
 			continue
 		}
-		out = append(out, bundleChunkDesc{sum, ref.n})
-		if err := chunks(ref, func(sum [32]byte, n uint32) {
+		x := place{ref: ref}
+		if ref.level == 0 || ref.level == volRunLevel {
+			n, err := s.ftNode(ref)
+			if err != nil {
+				return nil, err
+			}
+			if len(n.keys) > 0 {
+				x.key = n.keys[0]
+			}
+		}
+		order = append(order, x)
+	}
+	slices.SortFunc(order, func(a, b place) int {
+		return cmp.Or(strings.Compare(a.key, b.key), bytes.Compare(a.ref.sum[:], b.ref.sum[:]))
+	})
+	var out []bundleChunkDesc
+	for _, x := range order {
+		inner[x.ref.sum] = true
+		out = append(out, bundleChunkDesc{x.ref.sum, x.ref.n})
+		if err := chunks(x.ref, func(sum [32]byte, n uint32) {
 			if !have[sum] {
 				out = append(out, bundleChunkDesc{sum, n})
 			}
@@ -211209,7 +211269,7 @@ func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
 			return nil, err
 		}
 	}
-	return planBundleChunks(out)
+	return out, nil
 }
 
 // FileTreeBundleResult reports one bundle export or import.
@@ -217959,6 +218019,9 @@ type rootHold struct {
 
 // hold opens a reader on the generation under token, or renews the one the token has.
 func (s *Store) holdRoot(r *bundleRoot, token string) error {
+	if s.bundles != nil {
+		return nil // files do not change, and one of changes cannot open every map it has a root of (section 16zj3)
+	}
 	return s.holdUnder(volKey(r.id, r.gen), token, func() (func() error, error) {
 		if r.vol != nil {
 			rd, err := s.VolumeOpenReader(r.id, r.gen)
@@ -222655,11 +222718,16 @@ func (s *Store) VolumeChanges(vol string, from, gen uint64, off int64, limit int
 		return nil, 0, err
 	}
 	defer b.Close()
-	defer s.beginRead()()
-	out = []VolumeRange{}
 	if from == 0 || off < 0 {
 		return nil, 0, fmt.Errorf("%w: changes are asked from a generation and an offset", errVolumeArgument)
 	}
+	return s.volumeChanges(a, b, off, limit)
+}
+
+// volumeChanges is VolumeChanges of two generations, which may be of a volume and its fork.
+func (s *Store) volumeChanges(a, b *VolumeReader, off int64, limit int) (out []VolumeRange, next int64, err error) {
+	defer s.beginRead()()
+	out = []VolumeRange{}
 	if a.root.commit == b.root.commit {
 		return out, 0, nil
 	}
@@ -229029,7 +229097,7 @@ const (
 
 	captureFormat  = "zeros3-capture"
 	captureVersion = 1 // of requests and records
-	captureAPI     = 2 // 1: neither with, of, revert nor DELETE (section 16zj2)
+	captureAPI     = 3 // 1: neither with, of, revert nor DELETE (section 16zj2); 2: neither fork nor apply (16zj3)
 	captureFile    = "capture.json"
 	captureMax     = 8 << 20 // bytes of a record or a request
 	captureMembers = 256
@@ -229092,6 +229160,9 @@ type CaptureRecord struct {
 	Of string `json:"of,omitempty"`
 	// Restores is the capture whose state the members got again in the transaction that made this one (section 16zj2).
 	Restores string `json:"restores,omitempty"`
+	// Fork is what the members of a workspace were made from, Applied what the transaction that made this capture brought in (section 16zj3).
+	Fork    *CaptureFork `json:"fork,omitempty"`
+	Applied *CaptureFork `json:"applied,omitempty"`
 }
 
 // CaptureRequest asks for a capture. A new series needs a name and members and takes the caller's ID; further captures
@@ -229106,6 +229177,9 @@ type CaptureRequest struct {
 	Members   []CaptureMember `json:"members,omitempty"`
 	Of        string          `json:"of,omitempty"`     // of a new series: name the members of this capture, SERIES@N, as they are
 	Revert    *CaptureRevert  `json:"revert,omitempty"` // go back to a capture of the series
+
+	Fork  *CaptureForkRequest `json:"fork,omitempty"`  // of a new series: its members are forks (section 16zj3)
+	Apply *CaptureApply       `json:"apply,omitempty"` // bring what another series has into this one
 }
 
 // CaptureResult is a record with what only the server knows.
@@ -229628,7 +229702,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 	case err == nil && req.New:
 		return nil, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series)
 	case err == nil:
-		rec.Name = cmp.Or(rec.Name, head.Name)
+		rec.Name, rec.Fork = cmp.Or(rec.Name, head.Name), head.Fork
 		if rec.Generation = head.Generation + 1; len(rec.Members) == 0 {
 			rec.Members = slices.Clone(head.Members)
 		}
@@ -230820,8 +230894,10 @@ func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any
 	switch later := method == http.MethodDelete || q.Has("with") || x.Of != "" || x.Revert != nil; {
 	case d.Capture < 1:
 		return errors.New("the server does not take captures")
-	case d.Capture < captureAPI && later:
+	case d.Capture < 2 && later:
 		return errors.New("the server takes captures, but does not compare, keep, delete or go back to them")
+	case d.Capture < 3 && (x.Fork != nil || x.Apply != nil || q.Has("workspace") || q.Get("with") == captureOrigin):
+		return errors.New("the server does not know workspaces")
 	}
 	var body []byte
 	if req != nil {
@@ -230855,7 +230931,7 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune", "generations", "with", "limit")
+	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune", "generations", "with", "limit", "workspace")
 	gen, keep, look, all := uint64(q.num("generation", false)), q.num("prune", false), q.flag("check"), q.flag("generations")
 	series, err := q.q.Get("series"), q.err
 	var res any
@@ -230879,6 +230955,8 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		}
 	case r.Method == http.MethodGet:
 		res, err = s.CaptureAt(series, gen, look)
+	case r.Method == http.MethodDelete && series != "" && q.flag("workspace") && ownScope(r) == nil:
+		res, err = s.WorkspaceDelete(series)
 	case r.Method == http.MethodDelete && series != "":
 		res, err = s.CaptureDelete(series)
 	case r.Method == http.MethodPost && series != "":
@@ -230891,7 +230969,17 @@ func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuer
 		if err = volJSON(body, &req); err == nil {
 			err = s.ownCapture(ownScope(r), &req)
 		}
-		if err == nil && req.Revert != nil {
+		if err == nil && (req.Fork != nil || req.Apply != nil) {
+			limit := int(min(q.num("limit", false), captureMaxListed))
+			if err = q.err; err != nil {
+			} else if ownScope(r) != nil || req.Revert != nil || req.Fork != nil && req.Apply != nil {
+				err = capErr("fork and apply are requests of their own, and are not served for one owner")
+			} else if req.Fork != nil {
+				res, err = s.captureFork(r.Context(), &req)
+			} else {
+				res, err = s.CaptureApply(r.Context(), req, limit)
+			}
+		} else if err == nil && req.Revert != nil {
 			limit := int(min(q.num("limit", false), captureMaxListed))
 			if err = q.err; err == nil {
 				err = cmp.Or(s.ownMembers(ownScope(r), req.Series, 0), s.ownMembers(ownScope(r), req.Series, req.Revert.Generation))
@@ -231484,6 +231572,7 @@ type CaptureChange struct {
 
 const (
 	captureNow       = "now"
+	captureOrigin    = "base"
 	captureMaxListed = 10_000 // changes or ranges of a member in one answer
 )
 
@@ -231494,6 +231583,7 @@ type captureSide struct {
 	entries [][]snapshotEntryV1 // by member: a snapshot's
 	open    []bool
 	hold    *archivePinned
+	origin  bool // its members are what those of the other side were forked from (section 16zj3)
 }
 
 // captureSideAt opens a capture; every member must be there as recorded.
@@ -231506,7 +231596,12 @@ func (s *Store) captureSideAt(series string, gen uint64) (*captureSide, error) {
 	if len(c.Missing) > 0 {
 		return nil, fmt.Errorf("%w: not all of capture %s is there: %s", errVolumeConflict, name, strings.Join(c.Missing, "; "))
 	}
-	x := &captureSide{name: name, members: c.Members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(c.Members)), open: make([]bool, len(c.Members))}
+	return s.captureSideOf(name, c.Members)
+}
+
+// captureSideOf opens the members that a record names.
+func (s *Store) captureSideOf(name string, members []CaptureMember) (_ *captureSide, err error) {
+	x := &captureSide{name: name, members: members, hold: newArchivePinned(), entries: make([][]snapshotEntryV1, len(members)), open: make([]bool, len(members))}
 	for i := range x.members {
 		m := &x.members[i]
 		root := m.root()
@@ -231622,7 +231717,9 @@ func (s *Store) CaptureDiff(series string, gen uint64, with string, limit int) (
 	}
 	defer a.hold.close()
 	var b *captureSide
-	if with == captureNow {
+	if with == captureOrigin { // from what the workspace was forked from or last updated to, to what it has now
+		return s.workspaceDiff(series, gen, a, limit)
+	} else if with == captureNow {
 		b, err = s.captureSideNow(a.members)
 	} else {
 		if !strings.Contains(with, "@") {
@@ -231665,7 +231762,9 @@ func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, erro
 		if i >= 0 {
 			was = &a.members[i]
 			x.From, x.Bytes, x.Status, x.Open = a.root(i), a.size(i), "changed", x.Open || a.open[i]
-			if was.Kind != m.Kind || m.Kind == "snapshot" && (was.Bucket != m.Bucket || was.Prefix != m.Prefix) || m.Kind != "snapshot" && was.ID != m.ID {
+			if was.Kind == m.Kind && a.origin {
+				// compared as the same member under another identity
+			} else if was.Kind != m.Kind || m.Kind == "snapshot" && (was.Bucket != m.Bucket || was.Prefix != m.Prefix) || m.Kind != "snapshot" && was.ID != m.ID {
 				was, x.Status = nil, "replaced"
 			}
 		}
@@ -231675,13 +231774,13 @@ func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, erro
 			now := b.hold.vols[volKey(m.ID, m.Generation)].root
 			var old *VolumeRoot
 			if was != nil {
-				old = a.hold.vols[volKey(m.ID, was.Generation)].root
+				old = a.hold.vols[volKey(was.ID, was.Generation)].root
 				if x.Resized = old.Size != now.Size; old.commit == now.commit {
 					x.Status = "equal"
 					break
 				}
 				var l []VolumeRange
-				if l, _, err = s.VolumeChanges(m.ID, was.Generation, m.Generation, 0, 0); err != nil {
+				if l, _, err = s.volumeChanges(a.hold.vols[volKey(was.ID, was.Generation)], b.hold.vols[volKey(m.ID, m.Generation)], 0, 0); err != nil {
 					break
 				}
 				for _, r := range l {
@@ -231700,7 +231799,7 @@ func (s *Store) captureCompare(a, b *captureSide, limit int) (*CaptureDiff, erro
 			var old *FileTreeReader
 			var root *FileTreeRoot
 			if was != nil {
-				if old = a.hold.trees[volKey(m.ID, was.Generation)]; slices.Equal(old.root.refs(), now.root.refs()) {
+				if old = a.hold.trees[volKey(was.ID, was.Generation)]; slices.Equal(old.root.refs(), now.root.refs()) {
 					x.Status = "equal"
 					break
 				}
@@ -232344,6 +232443,28 @@ func (s *Store) CaptureRevert(ctx context.Context, req CaptureRequest, limit int
 	}
 }
 
+// captureLeft opens the capture whose state is about to be left: number expect, or the newest, head, if the members are still as in it,
+// or one taken now. now is what they have. It returns the newest capture of the series, too.
+func (s *Store) captureLeft(head *CaptureResult, now *captureSide, expect uint64, why string) (was *captureSide, _ *CaptureResult, err error) {
+	if expect != 0 {
+		if was, err = s.captureSideAt(head.Series, expect); err == nil && !slices.EqualFunc(was.members, now.members, func(a, b CaptureMember) bool { return a.Name == b.Name && a.plan() == b.plan() }) {
+			was.hold.close()
+			err = fmt.Errorf("%w: the series has other members now than in capture %d", errVolumeConflict, expect)
+		}
+		return was, head, err
+	}
+	if was, err = s.captureSideAt(head.Series, head.Generation); err == nil && was.same(now) {
+		return was, head, nil
+	} else if err == nil {
+		was.hold.close()
+	}
+	if head, err = s.CaptureTake(CaptureRequest{Version: captureVersion, Series: head.Series, Operation: newUUIDv7(), Declared: why}, nil); err != nil {
+		return nil, nil, err
+	}
+	was, err = s.captureSideAt(head.Series, head.Generation)
+	return was, head, err
+}
+
 func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit int) (*CaptureReverted, error) {
 	v := req.Revert
 	head, err := s.CaptureAt(req.Series, 0, false)
@@ -232388,36 +232509,16 @@ func (s *Store) captureRevert(ctx context.Context, req *CaptureRequest, limit in
 	}
 	was := now
 	if !v.DryRun {
-		if v.Expect != 0 {
-			if was, err = s.captureSideAt(req.Series, v.Expect); err == nil && !slices.EqualFunc(was.members, now.members, func(a, b CaptureMember) bool { return a.Name == b.Name && a.plan() == b.plan() }) {
-				was.hold.close()
-				err = fmt.Errorf("%w: the series has other members now than in capture %d", errVolumeConflict, v.Expect)
-			}
-		} else {
-			was, err = s.captureSideAt(req.Series, head.Generation)
-			if err != nil || !was.same(now) {
-				if err == nil {
-					was.hold.close()
-				}
-				before, terr := s.CaptureTake(CaptureRequest{Version: captureVersion, Series: req.Series, Operation: newUUIDv7(), Declared: "before going back to " + to.name}, nil)
-				if terr != nil {
-					return nil, terr
-				}
-				head = before
-				was, err = s.captureSideAt(req.Series, head.Generation)
-			}
-		}
-		if err != nil {
+		if was, head, err = s.captureLeft(head, now, v.Expect, "before going back to "+to.name); err != nil {
 			return nil, err
 		}
-		if was != now {
-			defer was.hold.close()
-		}
+		defer was.hold.close()
 		out.Before = was.name
 	}
 
 	rec := head.CaptureRecord
 	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", to.name
+	rec.Applied = nil
 	rec.Members = slices.Clone(was.members)
 	q := TransactionRequest{Version: 2, DryRun: v.DryRun}
 	made := map[int]int{} // a member's place in q.Roots
@@ -232556,6 +232657,7 @@ func (s *Store) captureKeep(req *CaptureRequest, none error) (*CaptureResult, er
 	}
 	rec := c.CaptureRecord
 	rec.Name, rec.Series, rec.Generation, rec.Operation, rec.Of = req.Name, req.Series, 1, req.Operation, req.Of
+	rec.Fork, rec.Applied = nil, nil // its generations are numbered anew
 	rec.Declared = cmp.Or(req.Declared, rec.Declared)
 	t, err := s.fileTreeNewOnly(req.Series)
 	if err != nil {
@@ -232665,6 +232767,1835 @@ func (s *Store) retainRoots(k *rootKind, id string, gens []uint64) (n int, err e
 		i++
 	}
 	return n, nil
+}
+
+// =============================================================================
+// 16zj3. Workspaces: an application forked as a whole, its changes as a file, and back again (`zeros3 workspace`, DF211)
+//
+// A tree or a volume can be forked alone, objects can be copied, and a capture names a state of all of them. What was
+// missing is the fork of that state as one thing, a way to take what was done in it to a store that no wire reaches, and a way to
+// bring it back into an application that went on meanwhile.
+//
+// Workspace. It is a series of captures (section 16zj) whose members are forks: a new tree or volume with the maps of the old one, and
+// for objects a bucket of its own, work-SERIES, where member NAME has its keys below NAME/. All appear by one transaction, which
+// copies no content. Nothing that can change is shared: every name, generation, inode number and version from here on is
+// the workspace's own. The record says what the members were made from (fork). That is the lineage; the roots say the same of
+// themselves (origin). There is no new kind of root and no store feature.
+//
+// Names. An S3 key is not a path: "a", "a/" and "a//b" are three keys. The member's place is a prefix that is taken off and
+// put on again (listPrefix), and nothing else about a key is looked at. So every key comes back as it was.
+//
+// Changes as a file. `workspace export` writes what one capture has and its base has not: chunks, map nodes and manifests by digest, the
+// roots as they are, and a snapshot as its edits. The container is an archive's (section 15n) with the feature "changes", so index, digests,
+// `archive protect` and `archive repair` are those of archives. Older builds and zs3archive.py refuse it by the feature. The file names what
+// the receiving store must have by commitments, of the application's roots or of the fork's, never by a file or a server.
+//
+// Import. The file is opened as a store that has only this, and serves as the source of an ordinary `capture send` (16zd, 16zj). The
+// destination asks for what it lacks, proves each root complete from its own content, and publishes the record last. So a file
+// that lacks something cannot make a root, whatever it says about its base. What the store must have is looked at before
+// anything is sent:
+//   - a base that is not there, and one that is there under the same name with another commitment (another history), are refused;
+//   - so is a copy of the workspace that was changed there since: two copies of one workspace are one line. For two, fork twice.
+//
+// Back again. `workspace apply` compares three states of each member: the last one that both sides have (base), the application's
+// present (ours), the workspace's (theirs). What only one side changed is taken as it is. Objects are compared key by key. What
+// both changed otherwise is a conflict; with one, nothing changes and all are listed, unless the caller says which side counts.
+// A tree or volume that both sides changed is a conflict as a whole: blocks of a disk image that do not overlap can still
+// contradict each other, since only the file system on it knows what belongs together.
+//
+// The result is one transaction: next generations of the application's own trees and volumes, versions of its own keys, and the
+// next capture of its series, which says what was applied. It is conditional on every member being what one capture has,
+// as going back is (16zj2), so `capture revert` to that one undoes it. The workspace is not changed and can go on.
+//
+// The base. A record that says "applied B@k" makes a common state: whoever has it has all of B@k. So has a fork of what it was forked
+// from. Among these the newest is the base. `workspace update` is the same with the sides exchanged. If applications in both directions
+// crossed, no common state is newer than all others, and the request is refused rather than decided by a guess.
+//
+// Prior art: Btrfs' send and receive name a parent by UUID and need the receiver's copy unchanged; git bundles name prerequisites
+// by hash. The base here is per member and checked by commitment, and the receiver's own later history stands beside it.
+// =============================================================================
+
+const (
+	workBucket      = "work-"
+	changesFeature  = "changes" // of an archive's container
+	changesFormat   = "zeros3-changes"
+	changesVersion  = 1
+	changesRootsMax = 8 << 20 // bytes of older generations' roots in a file
+
+	hookWorkspaceForked  = "workspace-snapshots-stored" // no name is there yet
+	hookWorkspaceApplied = "workspace-merged"           // decided what to do, nothing done
+)
+
+var errWorkspaceBase = fmt.Errorf("%w: the base", errVolumeConflict)
+
+// CaptureFork names a capture whose state a series has: the one it was forked from, or one that was applied to it.
+type CaptureFork struct {
+	Of         string          `json:"of"` // SERIES@N
+	Commitment string          `json:"commitment"`
+	Members    []CaptureMember `json:"members"` // of that capture
+}
+
+// CaptureForkRequest asks for a workspace: a new series whose members are forks of those of Of, SERIES@N, or SERIES for its state now.
+type CaptureForkRequest struct {
+	Of   string   `json:"of"`
+	Only []string `json:"only,omitempty"` // these members
+}
+
+// CaptureApply asks to bring what series Of has since the last common state into the series of the request.
+type CaptureApply struct {
+	Of     string            `json:"of"`               // SERIES@N, or SERIES for its state now
+	Expect uint64            `json:"expect,omitempty"` // the capture that the members must be as now
+	Take   map[string]string `json:"take,omitempty"`   // member: ours or theirs, where both sides changed the same thing
+	DryRun bool              `json:"dry_run,omitempty"`
+}
+
+// CaptureApplied is the answer. With Refused nothing was changed.
+type CaptureApplied struct {
+	Capture     *CaptureResult `json:"capture,omitempty"` // the new one; none if nothing had to change
+	Applied     string         `json:"applied"`
+	Base        string         `json:"base"`
+	Before      string         `json:"before,omitempty"`
+	Transaction string         `json:"transaction,omitempty"`
+	Written     int64          `json:"written"`
+	Removed     int64          `json:"removed"`
+	Members     []MemberMerge  `json:"members"`
+	Conflicts   int            `json:"conflicts"`
+	Refused     string         `json:"refused,omitempty"`
+}
+
+// MemberMerge says what became of a member.
+type MemberMerge struct {
+	Name   string `json:"name"`
+	Kind   string `json:"kind"`
+	Status string `json:"status"` // kept, taken, merged or conflict
+	// Of a snapshot, keys: taken from the other side, and changed on this side only.
+	Taken     int             `json:"taken,omitempty"`
+	Own       int             `json:"own,omitempty"`
+	Conflicts []MergeConflict `json:"conflicts,omitempty"`
+	More      bool            `json:"more,omitempty"`
+}
+
+// MergeConflict is something that both sides changed, and not in the same way.
+type MergeConflict struct {
+	Path   string `json:"path,omitempty"` // of a snapshot the key below the member's prefix; none: the member as a whole
+	Ours   string `json:"ours"`           // added, removed, changed, or how
+	Theirs string `json:"theirs"`
+}
+
+// ---- forking -------------------------------------------------------------------------
+
+func workspaceErr(format string, a ...any) error { return capErr("workspace: "+format, a...) }
+
+// captureNowOrAt opens a capture named SERIES@N, or for SERIES the newest if it is the present state, else one taken now.
+func (s *Store) captureNowOrAt(of, why string) (x *captureSide, c *CaptureResult, err error) {
+	id, gen, err := captureArg(of)
+	if err != nil {
+		return nil, nil, workspaceErr("%v", err)
+	}
+	if gen == 0 {
+		if c, err = s.CaptureAt(id, 0, false); err != nil {
+			return nil, nil, err
+		}
+		now, err := s.captureSideNow(c.Members)
+		if err != nil {
+			return nil, nil, err
+		}
+		defer now.hold.close()
+		return s.captureLeft(c, now, 0, why)
+	}
+	if x, err = s.captureSideAt(id, gen); err != nil {
+		return nil, nil, err
+	}
+	if c, err = s.CaptureAt(id, gen, false); err != nil {
+		x.hold.close()
+	}
+	return x, c, err
+}
+
+// captureStore writes the entries of a snapshot, given without their prefix, as a new snapshot for a member.
+func (s *Store) captureStore(m *CaptureMember, rows []snapshotEntryV1) error {
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(),
+		SourceBucket: m.Bucket, SourcePrefix: m.Prefix, Entries: rekey(rows, "", m.listPrefix())}
+	frame, err := encodeSnapshotDescriptor(d)
+	if err != nil {
+		return err
+	}
+	if err := s.ownDerived("bucket", m.Bucket, "snapshot", d.SnapshotID); err != nil {
+		return err
+	}
+	if err := s.publishSnapshot(d); err != nil {
+		return err
+	}
+	sum := sha256.Sum256(frame)
+	m.ID, m.Commitment, m.Made = d.SnapshotID, hex.EncodeToString(sum[:]), true
+	m.Files, m.Bytes = int64(len(rows)), summarizeSnapshot(d).LogicalBytes
+	return nil
+}
+
+// rekey returns the entries with prefix from of every key replaced by to; their order stays.
+func rekey(l []snapshotEntryV1, from, to string) []snapshotEntryV1 {
+	out := slices.Clone(l)
+	for i := range out {
+		out[i].Key = to + out[i].Key[len(from):]
+	}
+	return out
+}
+
+// captureFork makes a workspace (req.Fork), or returns the one that the same operation made.
+func (s *Store) captureFork(ctx context.Context, req *CaptureRequest) (res *CaptureResult, err error) {
+	q := req.Fork
+	if req.Version != captureVersion || !req.New || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || isOwnerID(req.Series) ||
+		req.Of != "" || len(req.Members) > 0 || req.Name != "" && !validBuildJob(req.Name) || len(req.Declared) > 4096 {
+		return nil, workspaceErr("a fork needs version %d, new, the series' and the operation's UUIDs", captureVersion)
+	}
+	if s.sharedOpen {
+		return nil, errors.New("capture: the store is open read-only")
+	}
+	if have, err := s.CaptureAt(req.Series, 0, false); err == nil && have.Operation == req.Operation {
+		have.Present = true
+		return have, nil
+	} else if !errors.Is(err, errNoSuchFileTree) {
+		return nil, cmp.Or(err, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series))
+	}
+	from, c, err := s.captureNowOrAt(q.Of, "before forking")
+	if err != nil {
+		return nil, err
+	}
+	defer from.hold.close()
+	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: cmp.Or(req.Name, c.Name), Series: req.Series, Generation: 1,
+		Operation: req.Operation, Created: time.Now().UTC(), Declared: req.Declared, Fork: &CaptureFork{Of: from.name, Commitment: c.Commitment}}
+	t := TransactionRequest{Version: 2}
+	made := map[string]int{} // a root's place in t.Roots
+	at := []int{}            // the same by member; -1: objects
+	bucket := workBucket + req.Series
+	var snaps []CaptureMember
+	defer func() {
+		if err != nil {
+			s.captureUndo(snaps)
+		}
+	}()
+	for i := range from.members {
+		m := from.members[i]
+		if len(q.Only) > 0 && !slices.Contains(q.Only, m.Name) {
+			continue
+		}
+		rec.Fork.Members = append(rec.Fork.Members, m)
+		if m.Kind == "snapshot" {
+			src := m.Bucket
+			m.Bucket, m.Prefix = bucket, m.Name
+			if err := s.ownDerived("bucket", src, "bucket", bucket); err != nil {
+				return nil, err
+			}
+			if err := s.captureStore(&m, rekey(from.entries[i], from.members[i].listPrefix(), "")); err != nil {
+				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+			}
+			snaps = append(snaps, m)
+			place := "s3://" + bucket + "/" + m.listPrefix()
+			t.If, t.Do = append(t.If, TransactionCondition{Empty: place}), append(t.Do, TransactionChange{RestorePrefix: place, Snapshot: m.ID})
+			rec.Members, at = append(rec.Members, m), append(at, -1)
+			continue
+		}
+		k, ok := made[m.ID]
+		if !ok {
+			k = len(t.Roots)
+			made[m.ID] = k
+			r := TransactionRoot{Create: true, From: &TransactionFrom{ID: m.ID, Generation: m.Generation, Commitment: m.Commitment}}
+			if m.Kind == "volume" {
+				r.Volume = newUUIDv7()
+			} else {
+				r.Tree = newUUIDv7()
+			}
+			t.Roots = append(t.Roots, r)
+		}
+		rec.Members, at = append(rec.Members, m), append(at, k)
+	}
+	for _, n := range q.Only {
+		if !slices.ContainsFunc(rec.Members, func(m CaptureMember) bool { return m.Name == n }) {
+			return nil, workspaceErr("capture %s has no member %q", from.name, n)
+		}
+	}
+	if len(t.Roots) >= rootTxnMax {
+		return nil, workspaceErr("more than %d trees and volumes", rootTxnMax-1)
+	}
+	if err := s.ownDerived("tree", c.Series, "tree", req.Series); err != nil {
+		return nil, err
+	}
+	t.Roots = append(t.Roots, TransactionRoot{Tree: req.Series, Create: true, last: func(next []TransactionRooted) ([]FileTreeOp, error) {
+		for i, k := range at {
+			if k >= 0 {
+				m := &rec.Members[i]
+				m.ID, m.Generation, m.Commitment, m.Made = next[k].Tree+next[k].Volume, next[k].Generation, next[k].Commitment, true
+			}
+		}
+		return rec.put()
+	}})
+	if len(snaps) > 0 {
+		if err := s.CreateBucket(bucket); err != nil {
+			return nil, err
+		}
+	}
+	fireTestHook(hookWorkspaceForked)
+	done, err := s.Transact(ctx, t)
+	if err != nil {
+		if len(snaps) > 0 {
+			s.DeleteBucket(bucket) // refuses one that got objects
+		}
+		return nil, err
+	}
+	return &CaptureResult{CaptureRecord: *rec, Commitment: done.Roots[len(done.Roots)-1].Commitment}, nil
+}
+
+// put is the record as an operation on its tree.
+func (c *CaptureRecord) put() ([]FileTreeOp, error) {
+	b, err := c.encode()
+	text := string(b)
+	return []FileTreeOp{{Op: "put", Path: captureFile, Text: &text}}, err
+}
+
+// WorkspaceDropped reports what the deletion of a workspace removed.
+type WorkspaceDropped struct {
+	Roots    int      `json:"trees_and_volumes"`
+	Bucket   bool     `json:"bucket"`
+	Captures int      `json:"captures"`
+	Kept     []string `json:"kept,omitempty"` // roots that a capture of another series names
+}
+
+// WorkspaceDelete removes a workspace: its trees and volumes, its bucket and its captures. What was applied stays, and so does what another
+// series names. The record goes last, so the same request finishes what was cut off.
+func (s *Store) WorkspaceDelete(series string) (res WorkspaceDropped, err error) {
+	c, err := s.CaptureAt(series, 0, false)
+	if err != nil {
+		return res, err
+	}
+	if c.Fork == nil {
+		return res, workspaceErr("%s is no workspace: its members were not made for it (see capture delete)", series)
+	}
+	others, err := s.namedElsewhere(series)
+	if err != nil {
+		return res, err
+	}
+	for i := range c.Members {
+		m := &c.Members[i]
+		k := m.rootKind()
+		if k == nil || slices.ContainsFunc(c.Fork.Members, func(o CaptureMember) bool { return o.Kind == m.Kind && o.ID == m.ID }) {
+			continue
+		}
+		if others[m.ID] {
+			res.Kept = append(res.Kept, m.Kind+":"+m.ID)
+			continue
+		}
+		if k == volumeKind {
+			err = s.VolumeDelete(m.ID)
+		} else {
+			err = s.FileTreeDelete(m.ID)
+		}
+		if err == nil {
+			res.Roots++
+		} else if !errors.Is(err, k.none) {
+			return res, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	if b := workBucket + series; s.HeadBucket(b) == nil {
+		if err := s.ownEmpty(b, nil); err != nil {
+			return res, err
+		}
+		res.Bucket = true
+	}
+	p, err := s.CaptureDelete(series)
+	res.Captures = p.Captures
+	return res, err
+}
+
+// namedElsewhere returns the trees and volumes that captures of other series name.
+func (s *Store) namedElsewhere(series string) (map[string]bool, error) {
+	out := map[string]bool{}
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range ids {
+		if id == series {
+			continue
+		}
+		gens, err := s.FileTreeGenerations(id)
+		if errors.Is(err, errNoSuchFileTree) {
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		for _, g := range slices.Backward(gens) {
+			c, err := s.CaptureAt(id, g, false)
+			if errors.Is(err, errVolumeArgument) {
+				break // no series
+			} else if errors.Is(err, errNoSuchFileTree) {
+				continue
+			} else if err != nil {
+				return nil, err
+			}
+			for i := range c.Members {
+				if c.Members[i].Kind != "snapshot" {
+					out[c.Members[i].ID] = true
+				}
+			}
+		}
+	}
+	return out, nil
+}
+
+// ---- the common state -------------------------------------------------------------------
+
+// captureStep is a state that series a has at generation at and series b at generation of.
+type captureStep struct {
+	at, of uint64
+	state  *CaptureFork // that state, by the roots of the series it came from
+	alt    string       // the capture that has the same as roots of its own, if there is one
+}
+
+// captureSteps lists what the history that leads to generation gen of series a took from series b. History goes from a capture to the
+// one that it restores, else to the one before.
+func (s *Store) captureSteps(a string, gen uint64, b string) (out []captureStep, err error) {
+	gens, err := s.FileTreeGenerations(a)
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(gens)
+	var fork *CaptureFork // the same in all captures of a workspace
+	of := func(f *CaptureFork) (uint64, bool) {
+		if f == nil {
+			return 0, false
+		}
+		id, n, err := captureArg(f.Of)
+		return n, err == nil && id == b
+	}
+	for i := len(gens) - 1; i >= 0; {
+		if gens[i] > gen {
+			i--
+			continue
+		}
+		c, err := s.CaptureAt(a, gens[i], false)
+		if err != nil {
+			return nil, err
+		}
+		if n, ok := of(c.Applied); ok {
+			out = append(out, captureStep{at: gens[i], of: n, state: c.Applied})
+		}
+		fork = c.Fork
+		gen = gens[i] - 1
+		if id, n, err := captureArg(c.Restores); err == nil && id == a && n < gens[i] {
+			gen = n
+		}
+		i--
+	}
+	if n, ok := of(fork); ok {
+		out = append(out, captureStep{at: 1, of: n, state: fork, alt: a + "@1"})
+	}
+	return out, nil
+}
+
+// captureBase finds the newest state that generation g of series a and generation h of series b have in common.
+func (s *Store) captureBase(a string, g uint64, b string, h uint64) (*captureStep, error) {
+	mine, err := s.captureSteps(a, g, b)
+	if err != nil {
+		return nil, err
+	}
+	theirs, err := s.captureSteps(b, h, a)
+	if err != nil {
+		return nil, err
+	}
+	for i := range theirs {
+		theirs[i].at, theirs[i].of = theirs[i].of, theirs[i].at
+	}
+	var best *captureStep
+	all := append(mine, theirs...)
+	all = slices.DeleteFunc(all, func(x captureStep) bool { return x.at > g || x.of > h })
+	for i := range all {
+		if x := &all[i]; best == nil || x.at >= best.at && x.of >= best.of {
+			best = x
+		}
+	}
+	if best == nil {
+		return nil, fmt.Errorf("%w: series %s and %s have no state in common: neither was forked from the other", errWorkspaceBase, a, b)
+	}
+	for i := range all {
+		if x := &all[i]; x.at > best.at || x.of > best.of {
+			return nil, fmt.Errorf("%w is not clear: %s@%d has %s@%d, and %s@%d has %s@%d. Fork anew from the side that is right", errWorkspaceBase, a, x.at, b, x.of, a, best.at, b, best.of)
+		}
+	}
+	return best, nil
+}
+
+// open opens the state by its own roots, or by those of the capture that has the same.
+func (x *captureStep) open(s *Store) (*captureSide, error) {
+	side, err := s.captureSideOf(x.state.Of, x.state.Members)
+	if err != nil && x.alt != "" {
+		id, gen, _ := captureArg(x.alt)
+		if alt, aerr := s.captureSideAt(id, gen); aerr == nil {
+			alt.name = x.state.Of
+			return alt, nil
+		}
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%w, %s, is not in this store any more: %w", errWorkspaceBase, x.state.Of, err)
+	}
+	return side, nil
+}
+
+func (x *captureSide) at(name string) int {
+	return slices.IndexFunc(x.members, func(m CaptureMember) bool { return m.Name == name })
+}
+
+// rows returns the entries of a member with keys below its prefix.
+func (x *captureSide) rows(i int) []snapshotEntryV1 {
+	return rekey(x.entries[i], x.members[i].listPrefix(), "")
+}
+
+// asOrigin is the side with its objects under the names that they have in other, to be compared with that.
+func (x *captureSide) asOrigin(other *captureSide) *captureSide {
+	y := *x
+	y.origin, y.entries = true, slices.Clone(x.entries)
+	for i := range y.entries {
+		if j := other.at(x.members[i].Name); j >= 0 && x.members[i].Kind == "snapshot" && other.members[j].Kind == "snapshot" {
+			y.entries[i] = rekey(x.entries[i], x.members[i].listPrefix(), other.members[j].listPrefix())
+		}
+	}
+	return &y
+}
+
+// workspaceDiff compares capture gen of a workspace (0: what it has now) with the newest state that came from the application.
+func (s *Store) workspaceDiff(series string, gen uint64, at *captureSide, limit int) (*CaptureDiff, error) {
+	c, err := s.CaptureAt(series, gen, false)
+	if err != nil {
+		return nil, err
+	}
+	base, _, err := s.changesBase(c, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer base.hold.close()
+	if gen == 0 {
+		if at, err = s.captureSideNow(c.Members); err != nil {
+			return nil, err
+		}
+		defer at.hold.close()
+	}
+	return s.captureCompare(base.asOrigin(at), at, limit)
+}
+
+// ---- bringing changes back ----------------------------------------------------------------
+
+func sameVersion(a, b *snapshotEntryV1) bool {
+	return a == b || a != nil && b != nil && a.ManifestUUID == b.ManifestUUID && a.ManifestSHA256 == b.ManifestSHA256
+}
+
+// sameObject reports whether two versions have the same content, type and metadata.
+func (s *Store) sameObject(a, b *snapshotEntryV1) (bool, error) {
+	if a.Size != b.Size || a.ContentType != b.ContentType {
+		return false, nil
+	}
+	var m [2]manifestV1
+	for i, e := range []*snapshotEntryV1{a, b} {
+		sha, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil {
+			return false, err
+		}
+		if _, m[i], err = s.readBundleManifest(bundleManifestRef{e.ManifestUUID, sha}); err != nil {
+			return false, err
+		}
+	}
+	same, known := manifestIdentity(&m[0]).match(manifestIdentity(&m[1]))
+	return same && known && a.ETag == b.ETag, nil
+}
+
+// mergeRows brings what theirs has and base has not into ours. All are in the order of keys.
+func (s *Store) mergeRows(base, ours, theirs []snapshotEntryV1, take string, x *MemberMerge) (out []snapshotEntryV1, err error) {
+	head := func(l []snapshotEntryV1, key string) *snapshotEntryV1 {
+		if len(l) > 0 && l[0].Key == key {
+			return &l[0]
+		}
+		return nil
+	}
+	how := func(was, is *snapshotEntryV1) string {
+		switch {
+		case is == nil:
+			return "removed"
+		case was == nil:
+			return "added"
+		}
+		return "changed"
+	}
+	for len(base)+len(ours)+len(theirs) > 0 {
+		key, any := "", false
+		for _, l := range [][]snapshotEntryV1{base, ours, theirs} {
+			if len(l) > 0 && (!any || l[0].Key < key) {
+				key, any = l[0].Key, true
+			}
+		}
+		b, o, t := head(base, key), head(ours, key), head(theirs, key)
+		if b != nil {
+			base = base[1:]
+		}
+		if o != nil {
+			ours = ours[1:]
+		}
+		if t != nil {
+			theirs = theirs[1:]
+		}
+		use := o
+		switch {
+		case sameVersion(o, t) || sameVersion(t, b):
+			if !sameVersion(o, b) && !sameVersion(o, t) {
+				x.Own++
+			}
+		case sameVersion(o, b):
+			use = t
+			x.Taken++
+		default:
+			if o != nil && t != nil {
+				same, err := s.sameObject(o, t)
+				if err != nil {
+					return nil, fmt.Errorf("%q: %w", key, err)
+				}
+				if same {
+					break
+				}
+			}
+			switch take {
+			case "ours":
+				x.Own++
+			case "theirs":
+				use = t
+				x.Taken++
+			default:
+				x.conflict(MergeConflict{Path: key, Ours: how(b, o), Theirs: how(b, t)})
+			}
+		}
+		if use != nil {
+			out = append(out, *use)
+		}
+	}
+	return out, nil
+}
+
+func (x *MemberMerge) conflict(c MergeConflict) {
+	x.Status = "conflict"
+	x.Conflicts = append(x.Conflicts, c)
+}
+
+// mergedMember says what the state after an application has of one member.
+type mergedMember struct {
+	MemberMerge
+	rows []snapshotEntryV1 // of objects that differ from ours
+	from *CaptureMember    // a tree or volume: the generation to take
+}
+
+// mergeMember compares member j of theirs with what base and ours have under its name.
+func (s *Store) mergeMember(base, ours, theirs *captureSide, j int, take string) (*mergedMember, error) {
+	m := &theirs.members[j]
+	x := &mergedMember{MemberMerge: MemberMerge{Name: m.Name, Kind: m.Kind, Status: "kept"}}
+	b, o := base.at(m.Name), ours.at(m.Name)
+	switch {
+	case b < 0:
+		return x, nil // it came to the workspace later, and is nobody else's
+	case base.members[b].Kind != m.Kind:
+		return nil, workspaceErr("member %s is another kind of root now", m.Name)
+	case o < 0 || ours.members[o].Kind != m.Kind:
+		return nil, fmt.Errorf("%w: %s has no %s %s any more", errVolumeConflict, ours.name, m.Kind, m.Name)
+	}
+	if m.Kind == "snapshot" {
+		rows := ours.rows(o)
+		merged, err := s.mergeRows(base.rows(b), rows, theirs.rows(j), take, &x.MemberMerge)
+		if err != nil || x.Status == "conflict" || x.Taken == 0 {
+			return x, err
+		}
+		if x.Status = "taken"; x.Own > 0 {
+			x.Status = "merged"
+		}
+		x.rows = merged
+		if x.rows == nil {
+			x.rows = []snapshotEntryV1{}
+		}
+		return x, nil
+	}
+	was, now, next := base.state(b), ours.state(o), theirs.state(j)
+	switch {
+	case next == was || next == now:
+	case now == was || take == "theirs":
+		x.Status, x.from = "taken", m
+	case take == "ours":
+	default:
+		x.conflict(MergeConflict{Ours: "changed", Theirs: "changed"})
+	}
+	return x, nil
+}
+
+// CaptureApply carries out req.Apply (comment of this section). Conflicts are no error: the answer lists them.
+func (s *Store) CaptureApply(ctx context.Context, req CaptureRequest, limit int) (*CaptureApplied, error) {
+	q := req.Apply
+	if req.Version != captureVersion || req.New || req.Of != "" || len(req.Members) > 0 || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 {
+		return nil, workspaceErr("applying needs version %d, the series' and the operation's UUIDs", captureVersion)
+	}
+	for m, t := range q.Take {
+		if t != "ours" && t != "theirs" {
+			return nil, workspaceErr("member %s: take ours or theirs, not %q", m, t)
+		}
+	}
+	if s.sharedOpen {
+		return nil, errors.New("capture: the store is open read-only")
+	}
+	for try := 1; ; try++ {
+		res, err := s.captureApply(ctx, &req, limit)
+		if err == nil || q.Expect != 0 || try == captureRevertTries || errors.Is(err, errWorkspaceBase) || !errors.Is(err, errVolumeConflict) && !errors.Is(err, errTransactionCond) {
+			return res, err
+		}
+	}
+}
+
+func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int) (_ *CaptureApplied, err error) {
+	q := req.Apply
+	head, err := s.CaptureAt(req.Series, 0, false)
+	if err != nil {
+		return nil, err
+	}
+	if head.Operation == req.Operation && head.Applied != nil {
+		head.Present = true
+		return &CaptureApplied{Capture: head, Applied: head.Applied.Of, Members: []MemberMerge{}}, nil
+	}
+	if id, _, err := captureArg(q.Of); err != nil || id == req.Series {
+		return nil, workspaceErr("%q is not another series", q.Of)
+	}
+	theirs, tc, err := s.captureNowOrAt(q.Of, "before it is applied to "+req.Series)
+	if err != nil {
+		return nil, err
+	}
+	defer theirs.hold.close()
+	step, err := s.captureBase(req.Series, head.Generation, tc.Series, tc.Generation)
+	if err != nil {
+		return nil, err
+	}
+	base, err := step.open(s)
+	if err != nil {
+		return nil, err
+	}
+	defer base.hold.close()
+	out := &CaptureApplied{Applied: theirs.name, Base: step.state.Of, Members: []MemberMerge{}}
+
+	now, err := s.captureSideNow(head.Members)
+	if err != nil {
+		return nil, err
+	}
+	defer now.hold.close()
+	// First against the present as it is; a capture of it is made only if something will change.
+	plan := func(ours *captureSide) (l []*mergedMember, change bool, err error) {
+		out.Members, out.Conflicts = out.Members[:0], 0
+		for j := range theirs.members {
+			x, err := s.mergeMember(base, ours, theirs, j, q.Take[theirs.members[j].Name])
+			if err != nil {
+				return nil, false, err
+			}
+			out.Conflicts += len(x.Conflicts)
+			change = change || x.rows != nil || x.from != nil
+			if y := x.MemberMerge; true {
+				if len(y.Conflicts) > limit {
+					y.Conflicts, y.More = y.Conflicts[:limit], true
+				}
+				out.Members = append(out.Members, y)
+			}
+			if o := ours.at(x.Name); x.from != nil && now.open[now.at(x.Name)] {
+				return nil, false, fmt.Errorf("%w: member %s, %s %s, is in use: unmount or detach it first", errVolumeBusy, x.Name, x.Kind, ours.members[o].ID)
+			}
+			l = append(l, x)
+		}
+		return l, change, nil
+	}
+	merged, change, err := plan(now)
+	if err != nil {
+		return nil, err
+	}
+	if out.Conflicts > 0 {
+		out.Refused = fmt.Sprintf("%d conflicts: both sides changed the same since %s", out.Conflicts, out.Base)
+		return out, nil
+	}
+	if !change || q.DryRun {
+		return out, nil
+	}
+	ours, head, err := s.captureLeft(head, now, q.Expect, "before "+theirs.name+" is applied")
+	if err != nil {
+		return nil, err
+	}
+	defer ours.hold.close()
+	if merged, change, err = plan(ours); err != nil {
+		return nil, err
+	} else if out.Conflicts > 0 || !change {
+		return nil, fmt.Errorf("%w: the members changed meanwhile", errVolumeConflict)
+	}
+	out.Before = ours.name
+	fireTestHook(hookWorkspaceApplied)
+
+	rec := head.CaptureRecord
+	rec.Generation, rec.Operation, rec.Created, rec.Declared, rec.Of, rec.Restores = head.Generation+1, req.Operation, time.Now().UTC(), req.Declared, "", ""
+	rec.Applied = &CaptureFork{Of: theirs.name, Commitment: tc.Commitment, Members: theirs.members}
+	rec.Members = slices.Clone(ours.members)
+	t := TransactionRequest{Version: 2}
+	var snaps []CaptureMember
+	defer func() {
+		if err != nil {
+			s.captureUndo(snaps)
+		}
+	}()
+	next := map[int]int{} // a member's place in t.Roots
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		var x *mergedMember
+		if j := slices.IndexFunc(merged, func(x *mergedMember) bool { return x.Name == m.Name }); j >= 0 {
+			x = merged[j]
+		}
+		if m.Kind == "snapshot" {
+			at := "s3://" + m.Bucket + "/" + m.listPrefix()
+			t.If = append(t.If, TransactionCondition{Prefix: at, Snapshot: m.ID})
+			if x != nil && x.rows != nil {
+				if err := s.captureStore(m, x.rows); err != nil {
+					return nil, fmt.Errorf("member %s: %w", m.Name, err)
+				}
+				snaps = append(snaps, *m)
+				t.Do = append(t.Do, TransactionChange{RestorePrefix: at, Snapshot: m.ID})
+			}
+			continue
+		}
+		if x == nil || x.from == nil {
+			c := TransactionCondition{Generation: m.Generation, Commitment: m.Commitment}
+			if m.Kind == "volume" {
+				c.Volume = m.ID
+			} else {
+				c.Tree = m.ID
+			}
+			t.If = append(t.If, c)
+			continue
+		}
+		r := TransactionRoot{Expect: m.Generation, Commitment: m.Commitment, From: &TransactionFrom{ID: x.from.ID, Generation: x.from.Generation, Commitment: x.from.Commitment}}
+		if m.Kind == "volume" {
+			r.Volume = m.ID
+		} else {
+			r.Tree = m.ID
+		}
+		next[i] = len(t.Roots)
+		t.Roots = append(t.Roots, r)
+		m.Files, m.Bytes, m.Expected = x.from.Files, x.from.Bytes, nil
+	}
+	t.Roots = append(t.Roots, TransactionRoot{Tree: req.Series, Expect: head.Generation, Commitment: head.Commitment, last: func(made []TransactionRooted) ([]FileTreeOp, error) {
+		for i, k := range next {
+			m := &rec.Members[i]
+			m.Generation, m.Commitment, m.Made = made[k].Generation, made[k].Commitment, true
+		}
+		return rec.put()
+	}})
+	res, err := s.Transact(ctx, t)
+	if err != nil {
+		return nil, err
+	}
+	out.Transaction, out.Written, out.Removed = res.Transaction, res.Written, res.Removed
+	out.Capture = &CaptureResult{CaptureRecord: rec, Commitment: res.Roots[len(res.Roots)-1].Commitment}
+	return out, nil
+}
+
+// ---- changes as a file ---------------------------------------------------------------------
+
+// changesNeed is what the receiving store must have of a member: one of these roots.
+type changesNeed struct {
+	Member string          `json:"member"`
+	Any    []CaptureMember `json:"any"`
+}
+
+// changesSnapshot is a snapshot as edits of its base, whose keys and those of the edits are without the members' prefixes.
+type changesSnapshot struct {
+	Member string               `json:"member"`
+	Head   snapshotDescriptorV1 `json:"head"` // without entries
+	SHA    string               `json:"descriptor_sha256"`
+	Based  bool                 `json:"based"` // on what Needs has for the member
+	Edits  []snapshotEdit       `json:"edits"`
+}
+
+// changesDoc is the catalog of a file of changes.
+type changesDoc struct {
+	Format    string            `json:"format"`
+	Version   int               `json:"version"`
+	Record    CaptureRecord     `json:"record"`
+	Commit    string            `json:"commitment"`
+	Base      string            `json:"base,omitempty"` // SERIES@N; none: the file has everything
+	Needs     []changesNeed     `json:"needs"`
+	Snapshots []changesSnapshot `json:"snapshots"`
+	Changes   *CaptureDiff      `json:"changes,omitempty"`
+}
+
+// ChangesStats describes a file of changes.
+type ChangesStats struct {
+	File       string        `json:"file,omitempty"`
+	ID         string        `json:"archive,omitempty"`
+	Name       string        `json:"name"`
+	Capture    string        `json:"capture"`
+	Base       string        `json:"base,omitempty"`
+	Needs      []changesNeed `json:"needs"`
+	Chunks     int           `json:"chunks"` // of content
+	Content    int64         `json:"content_bytes"`
+	Records    int           `json:"metadata_records"`
+	Metadata   int64         `json:"metadata_bytes"`
+	FileBytes  int64         `json:"file_bytes,omitempty"`
+	Changes    *CaptureDiff  `json:"changes,omitempty"`
+	Compressed string        `json:"compression,omitempty"`
+}
+
+const changesReadme = `ZEROS3 CHANGES
+
+This file has what one state of an application (a capture) has and an older state has not. It is made by "zeros3 workspace export" and read by
+"zeros3 workspace import", which needs a store that has the older state. It is no archive: nothing can be read from it alone.
+
+The container is that of ZeroS3 archives, format version 1, with the feature "changes": archive.json, records.bin (40 bytes per record: SHA-256,
+length, kind; content first), catalog/*, blocks/* with the records one after the other, index.bin and end.json. The catalog is one JSON document:
+"record" is the capture, "needs" names by commitment what the store must have for each member, "snapshots" are lists of objects as edits
+of the older ones, "changes" says what differs. The other records are chunks, map nodes, manifests and roots in their native form.
+`
+
+// changesPlan is what a file of changes will have.
+type changesPlan struct {
+	doc        changesDoc
+	data, meta []archiveRec
+	raw        map[[32]byte][]byte // manifests and roots
+	seen       map[[32]byte]bool
+}
+
+func (p *changesPlan) chunk(sum [32]byte, n uint32) {
+	if !p.seen[sum] {
+		p.seen[sum] = true
+		p.data = append(p.data, archiveRec{sum: sum, n: n, kind: archChunk})
+	}
+}
+
+func (p *changesPlan) record(kind uint8, sum [32]byte, b []byte) {
+	if !p.seen[sum] {
+		p.seen[sum], p.raw[sum] = true, b
+		p.meta = append(p.meta, archiveRec{sum: sum, n: uint32(len(b)), kind: kind})
+	}
+}
+
+// changesBase opens the state that a file of changes for capture c is against. fork: its members' roots are known to the receiver by
+// other names, too.
+func (s *Store) changesBase(c *CaptureResult, since uint64) (base *captureSide, needs []changesNeed, err error) {
+	if since > 0 {
+		if since >= c.Generation {
+			return nil, nil, workspaceErr("capture %d is not older than %d", since, c.Generation)
+		}
+		if base, err = s.captureSideAt(c.Series, since); err != nil {
+			return nil, nil, err
+		}
+		for _, m := range base.members {
+			needs = append(needs, changesNeed{m.Name, []CaptureMember{m}})
+		}
+		return base, needs, nil
+	}
+	if c.Fork == nil {
+		return nil, nil, workspaceErr("%s is no workspace: name an older capture to leave out what it has (-since), or -full", volKey(c.Series, c.Generation))
+	}
+	// The newest state that came from the application: the fork, or what an update brought.
+	of, _, err := captureArg(c.Fork.Of)
+	if err != nil {
+		return nil, nil, err
+	}
+	steps, err := s.captureSteps(c.Series, c.Generation, of)
+	if err != nil {
+		return nil, nil, err
+	}
+	step := &steps[0]
+	if base, err = step.open(s); err != nil {
+		return nil, nil, fmt.Errorf("%w; -full writes a file that needs none", err)
+	}
+	var own *CaptureResult
+	if step.alt != "" {
+		own, _ = s.CaptureAt(c.Series, 1, false)
+	}
+	for i := range step.state.Members {
+		m := step.state.Members[i]
+		n := changesNeed{m.Name, []CaptureMember{m}}
+		if own != nil {
+			if k := slices.IndexFunc(own.Members, func(x CaptureMember) bool { return x.Name == m.Name && x.Kind == m.Kind }); k >= 0 {
+				n.Any = append(n.Any, own.Members[k])
+			}
+		}
+		needs = append(needs, n)
+	}
+	return base, needs, nil
+}
+
+// planChanges finds what capture now has that base (nil: nothing) has not.
+func (s *Store) planChanges(c *CaptureResult, now, base *captureSide, needs []changesNeed) (*changesPlan, error) {
+	p := &changesPlan{raw: map[[32]byte][]byte{}, seen: map[[32]byte]bool{}, doc: changesDoc{Format: changesFormat, Version: changesVersion, Record: c.CaptureRecord,
+		Commit: c.Commitment, Needs: []changesNeed{}, Snapshots: []changesSnapshot{}}}
+	if base != nil {
+		p.doc.Base = base.name
+	}
+	add := func(l []bundleChunkDesc, nodes map[[32]byte]bool) {
+		for _, x := range l {
+			if nodes[x.sha] {
+				if !p.seen[x.sha] {
+					p.seen[x.sha] = true
+					p.meta = append(p.meta, archiveRec{sum: x.sha, n: x.length, kind: archNode})
+				}
+			} else {
+				p.chunk(x.sha, x.length)
+			}
+		}
+	}
+	for i := range now.members {
+		m := &now.members[i]
+		b := -1
+		if base != nil {
+			if b = base.at(m.Name); b >= 0 && base.members[b].Kind != m.Kind {
+				b = -1
+			}
+		}
+		if b >= 0 {
+			k := slices.IndexFunc(needs, func(n changesNeed) bool { return n.Member == m.Name })
+			p.doc.Needs = append(p.doc.Needs, needs[k])
+		}
+		var err error
+		switch m.Kind {
+		case "volume":
+			var old *VolumeRoot
+			if b >= 0 {
+				old = base.hold.vols[volKey(base.members[b].ID, base.members[b].Generation)].root
+			}
+			var l []bundleChunkDesc
+			nodes := map[[32]byte]bool{}
+			if l, err = s.volNeedsOf(now.hold.vols[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
+				add(l, nodes)
+			}
+		case "tree":
+			var old *FileTreeRoot
+			if b >= 0 {
+				old = base.hold.trees[volKey(base.members[b].ID, base.members[b].Generation)].root
+			}
+			var l []bundleChunkDesc
+			nodes := map[[32]byte]bool{}
+			if l, err = s.ftNeedsOf(now.hold.trees[volKey(m.ID, m.Generation)].root, old, nodes); err == nil {
+				add(l, nodes)
+			}
+		default:
+			var old []snapshotEntryV1
+			if b >= 0 {
+				old = base.rows(b)
+			}
+			err = p.snapshot(s, m, old, now.rows(i), b >= 0)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	// The record, whole, and the roots with their history.
+	rec, err := s.FileTreeRootAt(c.Series, c.Generation)
+	if err != nil {
+		return nil, err
+	}
+	nodes := map[[32]byte]bool{}
+	l, err := s.ftNeedsOf(rec, nil, nodes)
+	if err != nil {
+		return nil, err
+	}
+	add(l, nodes)
+	left := changesRootsMax
+	roots := append(slices.Clone(now.members), CaptureMember{Kind: "tree", ID: c.Series, Generation: c.Generation})
+	for i := range roots {
+		k := roots[i].rootKind()
+		if k == nil {
+			continue
+		}
+		gens, err := s.rootGenerations(k, roots[i].ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, g := range slices.Backward(gens) {
+			if g > roots[i].Generation || g < roots[i].Generation && left <= 0 {
+				continue
+			}
+			r, err := s.typedRoot(k, roots[i].ID, g)
+			if errors.Is(err, k.none) && g < roots[i].Generation {
+				continue
+			} else if err != nil {
+				return nil, err
+			}
+			p.record(map[*rootKind]uint8{volumeKind: archVolumeRoot, fileTreeKind: archTreeRoot}[k], sha256.Sum256(r.raw()), r.raw())
+			left -= len(r.raw())
+		}
+	}
+	return p, nil
+}
+
+// snapshot adds a list of objects as edits of old, with the manifests and chunks these need.
+func (p *changesPlan) snapshot(s *Store, m *CaptureMember, old, now []snapshotEntryV1, based bool) error {
+	d, err := s.readSnapshot(m.ID)
+	if err != nil {
+		return err
+	}
+	x := changesSnapshot{Member: m.Name, Head: d, SHA: m.Commitment, Based: based, Edits: snapshotEdits(old, now)}
+	x.Head.Entries = nil
+	manifest := func(e *snapshotEntryV1) ([]byte, []segRecord, manifestV1, error) {
+		sha, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil {
+			return nil, nil, manifestV1{}, err
+		}
+		data, man, err := s.readBundleManifest(bundleManifestRef{e.ManifestUUID, sha})
+		if err != nil {
+			return nil, nil, man, err
+		}
+		b, nodes, err := openListImage(data)
+		return b, nodes, man, err
+	}
+	was := map[string]*snapshotEntryV1{}
+	for i := range old {
+		was[old[i].Key] = &old[i]
+	}
+	for i := range x.Edits {
+		e := x.Edits[i].Entry
+		if e == nil {
+			continue
+		}
+		have := map[string]bool{}
+		if o := was[e.Key]; o != nil {
+			if sameVersion(o, e) {
+				continue
+			}
+			_, _, man, err := manifest(o)
+			if err != nil {
+				return fmt.Errorf("%q: %w", o.Key, err)
+			}
+			for j := range man.Chunks {
+				have[man.Chunks[j].SHA256] = true
+			}
+		}
+		b, nodes, man, err := manifest(e)
+		if err != nil {
+			return fmt.Errorf("%q: %w", e.Key, err)
+		}
+		p.record(archManifest, sha256.Sum256(b), b)
+		for j := range nodes {
+			p.record(archNode, nodes[j].sum, nodes[j].data)
+		}
+		for j := range man.Chunks {
+			if c := &man.Chunks[j]; !have[c.SHA256] {
+				sum, err := decodeHexSHA256(c.SHA256)
+				if err != nil {
+					return err
+				}
+				p.chunk(sum, uint32(c.Length))
+			}
+		}
+	}
+	p.doc.Snapshots = append(p.doc.Snapshots, x)
+	return nil
+}
+
+// ExportChanges writes what capture gen of a series (0: the newest) has and its base has not: for a workspace what it was forked from or last
+// updated to, with since an older capture of the series, with full nothing. release is called once the roots are held.
+func (s *Store) ExportChanges(series string, gen, since uint64, full bool, codec uint8, workers int, w io.Writer, release func()) (st ChangesStats, err error) {
+	c, err := s.CaptureAt(series, gen, false)
+	if err != nil {
+		return st, err
+	}
+	now, err := s.captureSideAt(series, c.Generation)
+	if err != nil {
+		return st, err
+	}
+	defer now.hold.close()
+	var base *captureSide
+	var needs []changesNeed
+	if !full {
+		if base, needs, err = s.changesBase(c, since); err != nil {
+			return st, err
+		}
+		defer base.hold.close()
+	}
+	root := archiveRoot{Kind: "tree", ID: c.Series, Generation: c.Generation}
+	if _, err := now.hold.open(s, &root); err != nil {
+		return st, err
+	}
+	if release != nil {
+		release()
+	}
+	done := s.beginRead()
+	p, err := s.planChanges(c, now, base, needs)
+	if err == nil && base != nil {
+		p.doc.Changes, err = s.captureCompare(base.asOrigin(now), now, 100)
+	}
+	done()
+	if err != nil {
+		return st, err
+	}
+	text, err := json.Marshal(p.doc)
+	if err != nil {
+		return st, err
+	}
+	hdr := archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{changesFeature}, Hash: "sha256", Bases: []string{}, Roots: []archiveRoot{},
+		Records: uint64(len(p.data) + len(p.meta))}
+	st = p.doc.stats()
+	for i := range p.data {
+		st.Content += int64(p.data[i].n)
+	}
+	for i := range p.meta {
+		st.Metadata += int64(p.meta[i].n)
+	}
+	st.Chunks, st.Records, hdr.Bytes = len(p.data), len(p.meta), st.Content+st.Metadata
+	for i := range now.members {
+		hdr.Roots = append(hdr.Roots, now.members[i].root())
+	}
+	hdr.Roots = append(hdr.Roots, root)
+	head, err := json.MarshalIndent(hdr, "", " ")
+	if err != nil {
+		return st, err
+	}
+	aw := newArchiveWriter(w)
+	for _, m := range []struct {
+		typ  uint8
+		data []byte
+	}{{archMemberText, []byte(changesReadme)}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, (&archivePlanner{data: p.data, meta: p.meta}).recordList()}} {
+		n := int64(len(m.data))
+		if err := aw.member(archiveRow{typ: m.typ, stored: n, raw: n, sha: sha256.Sum256(m.data)}, m.data); err != nil {
+			return st, err
+		}
+	}
+	for part := range slices.Chunk(text, archiveBlockBytes) {
+		b := encodeArchiveBlock(part, codec)
+		b.typ, b.count = archMemberCatalog, 1
+		if err := aw.member(b.archiveRow, b.data); err != nil {
+			return st, err
+		}
+	}
+	all := append(slices.Clone(p.data), p.meta...)
+	var cuts []int
+	for i, size := 0, 0; i < len(all); i++ {
+		if n := int(all[i].n); len(cuts) == 0 || size+n > archiveBlockBytes || i == len(p.data) {
+			cuts, size = append(cuts, i), n
+		} else {
+			size += n
+		}
+	}
+	cuts = append(cuts, len(all))
+	workers = max(1, workers)
+	handles := make([]packHandles, workers)
+	defer func() {
+		for i := range handles {
+			handles[i].close()
+		}
+	}()
+	if err := archiveOrdered(len(cuts)-1, workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+		defer s.beginRead()()
+		var raw []byte
+		for _, r := range all[cuts[i]:cuts[i+1]] {
+			data, ok := p.raw[r.sum]
+			if !ok {
+				var err error
+				if data, _, err = s.casReadOrVirtualH(r.sum, &handles[w]); err != nil {
+					return nil, fmt.Errorf("changes: chunk %x: %w", r.sum, err)
+				}
+			}
+			if len(data) != int(r.n) || sha256.Sum256(data) != r.sum {
+				return nil, archErr("chunk %x is not what its root says", r.sum)
+			}
+			raw = append(raw, data...)
+		}
+		b := encodeArchiveBlock(raw, codec)
+		b.typ, b.first, b.count = archMemberBlock, uint64(cuts[i]), uint32(cuts[i+1]-cuts[i])
+		return &b, nil
+	}, func(_ int, b *archiveBlock) error { return aw.member(b.archiveRow, b.data) }); err != nil {
+		return st, err
+	}
+	id, err := aw.finish()
+	st.ID, st.FileBytes = hex.EncodeToString(id[:]), aw.cw.n
+	return st, err
+}
+
+func (d *changesDoc) stats() ChangesStats {
+	return ChangesStats{Name: d.Record.Name, Capture: fmt.Sprintf("%s@%d", d.Record.Series, d.Record.Generation), Base: d.Base, Needs: d.Needs, Changes: d.Changes}
+}
+
+// openChanges opens a file of changes as a store that has nothing else. Its snapshots are there once restore has built them.
+func openChanges(name string) (s *Store, doc *changesDoc, err error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return nil, nil, err
+	}
+	v := newBundleView()
+	v.files = []*bundleFile{{f: f, name: name}}
+	defer func() {
+		if err != nil {
+			v.close()
+		}
+	}()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, nil, err
+	}
+	a, err := openArchive(f, fi.Size(), name)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !slices.Contains(a.hdr.Features, changesFeature) {
+		return nil, nil, archErr("%s is an archive, not a file of changes: use zeros3 archive import", name)
+	}
+	v.archives = []*archiveFile{a}
+	var text []byte
+	for i := range a.rows {
+		if a.rows[i].typ != archMemberCatalog {
+			continue
+		}
+		b, err := a.member(&a.rows[i])
+		if err == nil {
+			b, err = decodeArchiveBlock(&a.rows[i], b)
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		text = append(text, b...)
+	}
+	doc = &changesDoc{}
+	if err := json.Unmarshal(text, doc); err != nil || doc.Format != changesFormat {
+		return nil, nil, archErr("%s: its catalog is not one of changes", name)
+	}
+	if doc.Version != changesVersion {
+		return nil, nil, archErr("%s: changes of version %d are not supported (this build reads %d)", name, doc.Version, changesVersion)
+	}
+	for i := a.content; i < int(a.hdr.Records); i++ {
+		k := map[byte]*rootKind{archVolumeRoot: volumeKind, archTreeRoot: fileTreeKind}[a.rec(i)[36]]
+		if k == nil {
+			continue
+		}
+		b, err := a.record(i)
+		if err != nil {
+			return nil, nil, err
+		}
+		r, err := parseBundleRoot(k, b)
+		if err == nil {
+			_, err = v.addGeneration(r)
+		}
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	if v.scratch, err = os.MkdirTemp("", "zeros3-changes-*"); err != nil {
+		return nil, nil, err
+	}
+	if s, err = OpenStore(v.scratch); err != nil {
+		return nil, nil, err
+	}
+	s.bundles, s.sharedOpen = v, true
+	return s, doc, nil
+}
+
+// restore builds a snapshot from the base's descriptor and the edits, and adds it to the view.
+func (x *changesSnapshot) restore(v *bundleView, base []snapshotEntryV1) error {
+	d := x.Head
+	d.Entries = []snapshotEntryV1{}
+	at := (&CaptureMember{Prefix: d.SourcePrefix}).listPrefix()
+	edits := x.Edits
+	for len(base)+len(edits) > 0 {
+		if len(edits) == 0 || len(base) > 0 && base[0].Key < edits[0].Key {
+			d.Entries = append(d.Entries, base[0])
+			base = base[1:]
+			continue
+		}
+		if len(base) > 0 && base[0].Key == edits[0].Key {
+			base = base[1:]
+		}
+		if e := edits[0].Entry; e != nil {
+			d.Entries = append(d.Entries, *e)
+		}
+		edits = edits[1:]
+	}
+	for i := range d.Entries {
+		d.Entries[i].Key = at + d.Entries[i].Key
+	}
+	want, err := decodeHexSHA256(x.SHA)
+	if err != nil {
+		return archErr("member %s: %v", x.Member, err)
+	}
+	frame, err := encodeSnapshotDescriptor(d)
+	if err == nil && sha256.Sum256(frame) != want && len(d.Entries) == 0 {
+		d.Entries = nil // written as null
+		frame, err = encodeSnapshotDescriptor(d)
+	}
+	if err == nil && sha256.Sum256(frame) != want {
+		err = errors.New("the edits do not give the snapshot they are of")
+	}
+	if err == nil {
+		_, err = decodeSnapshotDescriptor(frame)
+	}
+	if err != nil {
+		return archErr("member %s: %v", x.Member, err)
+	}
+	_, err = v.addSnap(&bundleSnap{d: d, frame: frame, sum: summarizeSnapshot(d), sha: want})
+	return err
+}
+
+// ChangesImported reports an import.
+type ChangesImported struct {
+	CaptureSent
+	Name    string            `json:"name"`
+	Base    string            `json:"base,omitempty"`
+	Objects map[string]string `json:"objects,omitempty"` // by member, where its objects can be changed now
+}
+
+// importChanges brings the capture in a file of changes to the store that cfg.Dest serves (comment of this section).
+func importChanges(cfg rootTransferConfig, name string) (out ChangesImported, err error) {
+	from, doc, err := openChanges(name)
+	if err != nil {
+		return out, err
+	}
+	defer closeBundles(from)
+	rec := &doc.Record
+	out.Name, out.Base = rec.Name, doc.Base
+	cfg.Source = from.viewClient()
+	if err := errors.Join(cfg.Source.find(), cfg.Dest.find()); err != nil {
+		return out, err
+	}
+	d, err := discoverZeroS3(cfg.Dest)
+	if err != nil {
+		return out, err
+	}
+	if d.Capture < 3 {
+		return out, errors.New("the server does not know workspaces")
+	}
+	var no *peerRefusal
+	gone := func(err error) bool { return errors.As(err, &no) && no.status == http.StatusNotFound }
+
+	// The copy of the workspace that is there: the same line, and as it was left.
+	have, err := captureGet(cfg.Dest, rec.Series, 0, false)
+	if gone(err) {
+		have, err = nil, nil
+	}
+	if err != nil {
+		return out, fmt.Errorf("destination: %w", err)
+	}
+	var before *CaptureResult
+	if have != nil && have.Generation >= rec.Generation {
+		same, err := have, error(nil)
+		if have.Generation > rec.Generation {
+			same, err = captureGet(cfg.Dest, rec.Series, rec.Generation, false)
+		}
+		if err != nil || same.Commitment != doc.Commit {
+			return out, fmt.Errorf("%w: the store has %s of this workspace, which went another way", errVolumeConflict, volKey(have.Series, have.Generation))
+		}
+	} else if have != nil {
+		var x CaptureDiff
+		if err := captureCall(cfg.Dest, http.MethodGet, url.Values{"series": {rec.Series}, "generation": {fmt.Sprint(have.Generation)}, "with": {captureNow}, "limit": {"0"}}, nil, &x); err != nil && !gone(err) {
+			return out, fmt.Errorf("destination: %w", err)
+		} else if err == nil && !x.Equal {
+			return out, fmt.Errorf("%w: this copy of the workspace was changed here since %s: save it, and apply one of the two to the application first", errVolumeConflict, volKey(have.Series, have.Generation))
+		}
+		before = have
+	}
+
+	// What the file is against.
+	base := map[string][]snapshotEntryV1{}
+	for _, n := range doc.Needs {
+		if have != nil && have.Generation >= rec.Generation {
+			break
+		}
+		var why []string
+		found := false
+		for i := range n.Any {
+			m := &n.Any[i]
+			var b []byte
+			var is [32]byte
+			at := ""
+			if m.Kind == "snapshot" {
+				at = "snapshot " + m.ID
+				if b, err = rootSnapCall(cfg.Dest, http.MethodGet, url.Values{"snapshot": {m.ID}}, nil, nil); err == nil {
+					is = sha256.Sum256(b)
+				}
+			} else {
+				at = m.Kind + " " + volKey(m.ID, m.Generation)
+				if b, err = rootCall(cfg.Dest, http.MethodGet, url.Values{m.Kind: {m.ID}, "generation": {fmt.Sprint(m.Generation)}}, nil, nil); err == nil {
+					var r *bundleRoot
+					if r, err = parseTypedRoot(b); err == nil {
+						is = r.commit
+					}
+				}
+			}
+			if gone(err) {
+				why = append(why, at+" is not there")
+				continue
+			} else if err != nil {
+				return out, fmt.Errorf("destination: %w", err)
+			}
+			if hex.EncodeToString(is[:]) != m.Commitment {
+				why = append(why, at+" is there with another content: that is another history")
+				continue
+			}
+			if found = true; m.Kind == "snapshot" {
+				d, err := decodeSnapshotDescriptor(b)
+				if err != nil {
+					return out, err
+				}
+				base[n.Member] = rekey(d.Entries, m.listPrefix(), "")
+			}
+			break
+		}
+		if !found {
+			return out, fmt.Errorf("%w of member %s: %s. Bring capture %s there first (capture send, archive import), or export with -full", errWorkspaceBase, n.Member, strings.Join(why, "; "), doc.Base)
+		}
+	}
+	if have == nil || have.Generation < rec.Generation {
+		for i := range doc.Snapshots {
+			if x := &doc.Snapshots[i]; true {
+				if err := x.restore(from.bundles, base[x.Member]); err != nil {
+					return out, err
+				}
+			}
+		}
+		token := newUUIDv7()
+		keep := func() error { _, err := rootHistCall(cfg.Dest, url.Values{"hold": {token}}, nil); return err }
+		if err := keep(); err != nil {
+			return out, fmt.Errorf("destination: %w", err)
+		}
+		defer keepHeld(cfg.Dest, token, func() { keep() })()
+		a := from.bundles.archives[0]
+		cfg.order = make(map[[32]byte]int, a.hdr.Records)
+		for i := range int(a.hdr.Records) {
+			cfg.order[[32]byte(a.rec(i))] = i
+		}
+		cfg.ID, cfg.Generation = rec.Series, rec.Generation
+		if out.CaptureSent, err = sendCapture(cfg); err != nil {
+			return out, err
+		}
+	} else {
+		out.CaptureSent = CaptureSent{Series: rec.Series, Generation: rec.Generation, Status: "present", Members: []RootTransferResult{}}
+		if have.Generation > rec.Generation {
+			return out, nil
+		}
+		// An import that was cut off here has everything but the objects under their names.
+		if h, err := captureGenerations(cfg.Dest, rec.Series); err == nil {
+			for _, g := range h {
+				if g < rec.Generation && (before == nil || g > before.Generation) {
+					if c, err := captureGet(cfg.Dest, rec.Series, g, false); err == nil {
+						before = c
+					}
+				}
+			}
+		}
+	}
+	out.Objects, err = workspaceObjects(cfg.Dest, rec, before)
+	return out, err
+}
+
+func captureGenerations(cfg syncClientConfig, series string) (gens []uint64, err error) {
+	h, err := captureHistoryOf(&cfg, series)
+	if err == nil {
+		for i := range h.Generations {
+			gens = append(gens, h.Generations[i].Generation)
+		}
+	}
+	return gens, err
+}
+
+// workspaceObjects gives the objects of a capture their names in the workspace's bucket, where nothing is or what the capture before had.
+func workspaceObjects(cfg syncClientConfig, rec *CaptureRecord, before *CaptureResult) (map[string]string, error) {
+	var out map[string]string
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		if m.Kind != "snapshot" || m.Bucket != workBucket+rec.Series {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+			resp, data, err := cfg.signAndDo(context.Background(), http.MethodPut, "/"+m.Bucket, nil, nil)
+			if err != nil {
+				return nil, err
+			}
+			if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusConflict {
+				return nil, nativeError(resp, data)
+			}
+		}
+		at := "s3://" + m.Bucket + "/" + m.listPrefix()
+		conds := []TransactionCondition{{Prefix: at, Snapshot: m.ID}, {Empty: at}}
+		if before != nil {
+			for k := range before.Members {
+				if o := &before.Members[k]; o.Name == m.Name && o.Kind == m.Kind {
+					conds = append([]TransactionCondition{{Prefix: at, Snapshot: o.ID}}, conds...)
+				}
+			}
+		}
+		var err error
+		for _, c := range conds {
+			if _, err = postTransaction(cfg, &TransactionRequest{If: []TransactionCondition{c}, Do: []TransactionChange{{RestorePrefix: at, Snapshot: m.ID}}}, ""); err == nil {
+				break
+			}
+			var no *peerRefusal
+			if !errors.As(err, &no) || no.status != http.StatusPreconditionFailed && no.status != http.StatusNotFound && no.status != http.StatusConflict {
+				return out, err
+			}
+		}
+		if err != nil {
+			return out, fmt.Errorf("%w: the capture is there, but %s has other objects than the one before, and stays as it is: %w", errVolumeConflict, at, err)
+		}
+		out[m.Name] = at
+	}
+	return out, nil
+}
+
+// exportChanges is ExportChanges as zeros3ExportPath has it.
+func (s *Store) exportChanges(q url.Values, w io.Writer, release func()) error {
+	var n [2]uint64
+	for i, k := range []string{"generation", "since"} {
+		if v := q.Get(k); v != "" {
+			x, err := strconv.ParseUint(v, 10, 64)
+			if err != nil {
+				return fmt.Errorf("%w: %s=%q", errVolumeArgument, k, v)
+			}
+			n[i] = x
+		}
+	}
+	codec, ok := archiveCodecs[cmp.Or(q.Get("compression"), "lzma")]
+	full := q.Get("full") == "1"
+	if !ok || full && n[1] > 0 || !validSnapshotUUID(q.Get("changes")) {
+		return fmt.Errorf("%w: changes takes a series, generation, since or full=1, and compression lzma, gzip or off", errVolumeArgument)
+	}
+	workers, _ := strconv.Atoi(q.Get("workers"))
+	_, err := s.ExportChanges(q.Get("changes"), n[0], n[1], full, codec, min(max(workers, 1), runtime.GOMAXPROCS(0)), w, release)
+	return err
+}
+
+// inspectChanges reads a file of changes, every member against the index and every record against its digest.
+func inspectChanges(name string) (st ChangesStats, err error) {
+	s, doc, err := openChanges(name)
+	if err != nil {
+		return st, err
+	}
+	defer closeBundles(s)
+	a := s.bundles.archives[0]
+	for i := range a.blocks {
+		data, offs, err := a.decode(i)
+		for k := 0; err == nil && k < int(a.blocks[i].count); k++ {
+			if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(a.blocks[i].first)+k)) {
+				err = archErr("%s: record %d does not match its digest", name, int(a.blocks[i].first)+k)
+			}
+		}
+		if err != nil {
+			return st, err
+		}
+	}
+	for i := range a.rows {
+		if _, err := a.member(&a.rows[i]); err != nil {
+			return st, err
+		}
+	}
+	st = doc.stats()
+	st.File, st.ID, st.FileBytes, st.Chunks, st.Records = name, hex.EncodeToString(a.id[:]), a.size, a.content, int(a.hdr.Records)-a.content
+	for i := range a.blocks {
+		if int(a.blocks[i].first) < a.content {
+			st.Content += a.blocks[i].raw
+		} else {
+			st.Metadata += a.blocks[i].raw
+		}
+	}
+	return st, nil
+}
+
+// ---- CLI ----------------------------------------------------------------------------
+
+const workspaceUsage = `usage: zeros3 workspace COMMAND [flags] ...
+A copy of an application's captured state (zeros3 capture) to work in: trees, volumes and objects of its own that share the content.
+  create [-name NAME] [-member M]... SERIES[@N]   fork a capture, or the state now; prints where each member is
+  list                           all workspaces
+  show W[@N]                     where its members are, and what they were made from
+  save [-declare TEXT] W         capture what is in it now
+  diff [-limit N] W              what changed since it was forked or last updated
+  export -out FILE [-since N | -full] [-compression lzma|gzip|off] W[@N]
+                                 what W has and its application had not when it was forked, as one file (without @N it is saved first)
+  inspect FILE                   what a file changes and what it needs; every byte is checked
+  import FILE                    into a store that has what the file needs; W continues there
+  apply [-plan] [-take M=ours|theirs]... [-expect-generation N] W[@N]   into the application it came from, all at once
+  update [-plan] [-take M=ours|theirs]... W   bring what changed in the application since into W
+  delete W                       its trees, volumes, bucket and captures; what was applied stays
+A conflict is what both sides changed since the last state they had in common. Then nothing changes, all are listed, and the command exits with 3.
+Where: -endpoint URL (a running server) or -store DIR (stopped).`
+
+type workspaceShown struct {
+	*CaptureResult
+	Members map[string]string `json:"at"`
+}
+
+func workspacePlaces(c *CaptureResult) *workspaceShown {
+	x := &workspaceShown{c, map[string]string{}}
+	for i := range c.Members {
+		m := &c.Members[i]
+		if x.Members[m.Name] = m.Kind + ":" + m.ID; m.Kind == "snapshot" {
+			x.Members[m.Name] = "s3://" + m.Bucket + "/" + m.listPrefix()
+		}
+	}
+	return x
+}
+
+// captureSaved returns the newest capture of a series if it is the present state, else one taken now.
+func captureSaved(cfg syncClientConfig, series, declared string) (*CaptureResult, error) {
+	c, err := captureGet(cfg, series, 0, false)
+	if err != nil {
+		return nil, err
+	}
+	var x CaptureDiff
+	if err := captureCall(cfg, http.MethodGet, url.Values{"series": {series}, "generation": {fmt.Sprint(c.Generation)}, "with": {captureNow}, "limit": {"0"}}, nil, &x); err != nil {
+		return nil, err
+	}
+	if x.Equal && !slices.ContainsFunc(x.Members, func(m CaptureMemberDiff) bool { return m.Open }) {
+		return c, nil
+	}
+	r := &CaptureResult{}
+	return r, captureCall(cfg, http.MethodPost, url.Values{}, CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Declared: declared}, r)
+}
+
+func runWorkspace(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, workspaceUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("workspace "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), workspaceUsage) }
+	dir, name, declared, out := f.String("store", "", ""), f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
+	var only, take stringsFlag
+	f.Var(&only, "member", "")
+	f.Var(&take, "take", "")
+	since, expect := f.Uint64("since", 0, ""), f.Uint64("expect-generation", 0, "")
+	full, plan, compression := f.Bool("full", false, ""), f.Bool("plan", false, ""), f.String("compression", "lzma", "")
+	limit, workers, link := f.Int("limit", 100, ""), f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	code := 0
+	res, err := func() (res any, err error) {
+		if cmd == "inspect" {
+			if f.NArg() != 1 {
+				usage()
+			}
+			return inspectChanges(f.Arg(0))
+		}
+		if archiveSources(*dir != "", remote) != 1 {
+			return nil, errors.New("give one of -store and -endpoint (see zeros3 workspace)")
+		}
+		if err := validateWorkers(*workers); err != nil {
+			return nil, err
+		}
+		if *limit < 0 || *limit > captureMaxListed {
+			return nil, fmt.Errorf("-limit: 0 to %d", captureMaxListed)
+		}
+		if !remote { // the same requests, answered here
+			s, done, err := captureOpen(*dir, nil, true)
+			if err != nil {
+				return nil, err
+			}
+			defer func() { err = errors.Join(err, done()) }()
+			cfg = s.viewClient()
+		}
+		post := func(req CaptureRequest, to any) error {
+			req.Version, req.Operation, req.Declared = captureVersion, newUUIDv7(), *declared
+			return captureCall(cfg, http.MethodPost, url.Values{"limit": {fmt.Sprint(*limit)}}, req, to)
+		}
+		if cmd == "list" {
+			if f.NArg() != 0 {
+				usage()
+			}
+			l := []*CaptureResult{}
+			err := captureCall(cfg, http.MethodGet, url.Values{}, nil, &l)
+			return slices.DeleteFunc(l, func(c *CaptureResult) bool { return c.Fork == nil }), err
+		}
+		if f.NArg() != 1 {
+			usage()
+		}
+		if cmd == "import" {
+			return importChanges(rootTransferConfig{Dest: cfg, Workers: *workers, WireMbit: *link}, f.Arg(0))
+		}
+		series, gen, err := captureArg(f.Arg(0))
+		if err != nil {
+			return nil, err
+		}
+		if cmd == "create" {
+			c := &CaptureResult{}
+			err := post(CaptureRequest{Series: newUUIDv7(), New: true, Name: *name, Fork: &CaptureForkRequest{Of: f.Arg(0), Only: only}}, c)
+			return workspacePlaces(c), err
+		}
+		c, err := captureGet(cfg, series, gen, cmd == "show")
+		if err != nil {
+			return nil, err
+		}
+		if c.Fork == nil && cmd != "export" {
+			return nil, fmt.Errorf("%s is a series of captures, not a workspace", series)
+		}
+		of := ""
+		if c.Fork != nil {
+			of, _, _ = strings.Cut(c.Fork.Of, "@")
+		}
+		takes := map[string]string{}
+		for _, x := range take {
+			m, side, _ := strings.Cut(x, "=")
+			takes[m] = side
+		}
+		if gen != 0 && cmd != "show" && cmd != "export" && cmd != "apply" {
+			usage()
+		}
+		switch cmd {
+		case "show":
+			return workspacePlaces(c), nil
+		case "save":
+			return captureSaved(cfg, series, *declared)
+		case "diff":
+			r := &CaptureDiff{}
+			return r, captureCall(cfg, http.MethodGet, url.Values{"series": {series}, "generation": {"0"}, "with": {"base"}, "limit": {fmt.Sprint(*limit)}}, nil, r)
+		case "export":
+			if *out == "" {
+				usage()
+			}
+			if gen == 0 {
+				if c, err = captureSaved(cfg, series, *declared); err != nil {
+					return nil, err
+				}
+			}
+			q := url.Values{"format": {"changes"}, "changes": {series}, "generation": {fmt.Sprint(c.Generation)}, "compression": {*compression}}
+			if *since > 0 {
+				q.Set("since", fmt.Sprint(*since))
+			}
+			if *full {
+				q.Set("full", "1")
+			}
+			if !remote {
+				q.Set("workers", fmt.Sprint(runtime.GOMAXPROCS(0)))
+			}
+			if _, err := fetchArchiveAs(cfg, q, *out); err != nil {
+				return nil, err
+			}
+			st, err := inspectChanges(*out)
+			return st, err
+		case "apply", "update":
+			req := CaptureRequest{Series: of, Apply: &CaptureApply{Of: f.Arg(0), Expect: *expect, Take: takes, DryRun: *plan}}
+			if cmd == "update" {
+				req.Series, req.Apply.Of = series, of
+			}
+			r := &CaptureApplied{}
+			if err := post(req, r); err != nil {
+				return nil, err
+			}
+			if r.Refused != "" {
+				code = 3
+			}
+			return r, nil
+		case "delete":
+			r := WorkspaceDropped{}
+			err := captureCall(cfg, http.MethodDelete, url.Values{"series": {series}, "workspace": {"1"}}, nil, &r)
+			return r, err
+		}
+		usage()
+		return nil, nil
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: workspace: %v\n", strings.TrimPrefix(err.Error(), "volume: "))
+		os.Exit(1)
+	}
+	volPrint(res)
+	os.Exit(code)
 }
 
 // =============================================================================
@@ -240262,7 +242193,7 @@ func (s *Store) ownMembers(o *owner, series string, gen uint64) error {
 func (d *syncDiscoveryResponse) ownDiscovery(name string) {
 	*d = syncDiscoveryResponse{Protocol: d.Protocol, CDC: d.CDC, Hash: d.Hash, Implementation: d.Implementation, CoreS3Profile: d.CoreS3Profile,
 		AppendWriteOffset: d.AppendWriteOffset, AppendWindow: d.AppendWindow, OperationWindow: d.OperationWindow, SnapshotCreateID: d.SnapshotCreateID,
-		Export: d.Export, Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
+		Export: slices.DeleteFunc(slices.Clone(d.Export), func(k string) bool { return k == "changes" }), Volumes: d.Volumes, Compose: d.Compose, Transaction: d.Transaction, Capture: d.Capture, Ranges: d.Ranges, TreeObjects: d.TreeObjects, Views: d.Views, Owners: d.Owners, Owner: name}
 }
 
 // handleOwner serves zeros3OwnerPath for the store.
@@ -259949,6 +261880,8 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
+	case "workspace":
+		runWorkspace(args)
 	case "view":
 		runView(args)
 	case "pool":
