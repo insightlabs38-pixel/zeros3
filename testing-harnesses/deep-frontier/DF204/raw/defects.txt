@@ -1,0 +1,34 @@
+code/defects.py on engine blob 9298c616: one defect at a time, the DF204 tests must fail
+condition-ignored: caught by TestDF204Meaning, TestDF204Model, TestDF204Readers, TestDF204Requests
+publication-does-not-wait: caught by TestDF204Waits
+listing-beside-the-names: caught by TestDF204Waits
+roots-before-objects: caught by TestDF204Readers
+no-intent: caught by TestDF204Meaning, TestDF204Model, TestDF204Killed, TestDF204Recovery, TestDF204Readers, TestDF204Requests, TestDF204Failures, TestDF204Metadata, TestDF204Folded, TestDF204CheckpointCutOff
+undecided-is-completed: caught by TestDF204Killed, TestDF204Recovery, TestDF204Failures
+never-decided: caught by TestDF204Killed, TestDF204Recovery, TestDF204Readers, TestDF204Failures, TestDF204Folded
+part-of-an-intent: caught by TestDF204Recovery
+removed-generation-is-back: caught by TestDF204Recovery
+removed-volume-is-back: caught by TestDF204Recovery
+torn-root-kept: caught by TestDF204Recovery
+logs-gone-before-the-decision: caught by TestDF204Meaning   (first run: missed; tests made stronger)
+logs-stay: caught by TestDF204Meaning   (first run: missed; tests made stronger)
+folded-beside-an-intent: caught by TestDF204Folded
+copy-of-two-moments: caught by TestDF204Metadata   (first run: the defect did not compile)
+doubt-forgotten: caught by TestDF204Failures
+collected-in-doubt: caught by TestDF204Failures
+names-not-taken-back: caught by TestDF204Failures
+flushed-edits-lost: caught by TestDF204Meaning
+completed-checkpoint-unseen: caught by TestDF204CheckpointCutOff
+unchanged-has-no-generation: caught by TestDF204Meaning
+read-only-open-says-nothing: caught by TestDF204Killed, TestDF204Recovery, TestDF204Readers
+parent-of-the-source: caught by TestDF204Meaning, TestDF204Model
+commitment-of-from-unasked: caught by TestDF204Meaning
+commitment-of-head-unasked: caught by TestDF204Meaning
+owner-reads-others: caught by TestDF204Requests
+owner-takes-others: caught by TestDF204Requests
+roots-in-version-1: caught by TestDF204Requests
+reservation-kept: caught by TestDF204Meaning
+source-not-held: caught by TestDF204Meaning   (first run: missed; tests made stronger)
+staged-files-left: caught by TestDF204Meaning   (first run: missed; tests made stronger)
+empty-directories-left: caught by TestDF204Meaning   (first run: missed; tests made stronger)
+exists-unnoticed: caught by TestDF204Meaning   (first run: missed; tests made stronger)

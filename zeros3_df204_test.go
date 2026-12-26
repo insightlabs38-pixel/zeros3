@@ -396,9 +396,13 @@ func TestDF204Meaning(t *testing.T) {
 		change(func(q *TransactionRequest) { q.Roots[1].Expect = 6 }),
 		change(func(q *TransactionRequest) { q.If = []TransactionCondition{{Volume: again, Generation: 2}} }),
 		change(func(q *TransactionRequest) { q.If = []TransactionCondition{{Object: "s3://b/none", Exists: &yes}} }),
-		change(func(q *TransactionRequest) { q.Roots = append(q.Roots, TransactionRoot{Volume: again, Create: true, Size: 1}) }),
+		change(func(q *TransactionRequest) {
+			q.Roots = append(q.Roots, TransactionRoot{Volume: again, Create: true, Size: 1})
+		}),
 		change(func(q *TransactionRequest) { q.Roots = append(q.Roots, TransactionRoot{Tree: newUUIDv7(), Expect: 1}) }),
-		change(func(q *TransactionRequest) { q.Roots[0].Do = append(q.Roots[0].Do, FileTreeOp{Op: "remove", Path: "none"}) }),
+		change(func(q *TransactionRequest) {
+			q.Roots[0].Do = append(q.Roots[0].Do, FileTreeOp{Op: "remove", Path: "none"})
+		}),
 		change(func(q *TransactionRequest) {
 			q.Roots = append(q.Roots, TransactionRoot{Tree: newUUIDv7(), Create: true, From: &TransactionFrom{ID: tree, Generation: 9}})
 		}),
@@ -424,13 +428,17 @@ func TestDF204Meaning(t *testing.T) {
 		func(q *TransactionRequest) { q.Roots[0].Size = 5 },
 		func(q *TransactionRequest) { q.Roots[1].Do = []FileTreeOp{{}} },
 		func(q *TransactionRequest) { q.Roots[0].From = &TransactionFrom{ID: tree, Generation: 1} },
-		func(q *TransactionRequest) { q.Roots[0].Do = []FileTreeOp{{Op: "write", Path: "x", File: "/etc/passwd"}} },
+		func(q *TransactionRequest) {
+			q.Roots[0].Do = []FileTreeOp{{Op: "write", Path: "x", File: "/etc/passwd"}}
+		},
 		func(q *TransactionRequest) { q.Roots[0].Commitment = "beef" },
 		func(q *TransactionRequest) { q.Roots[1].Write[0].Offset = -1 },
 		func(q *TransactionRequest) { q.Roots[0].Tree = newOwnerID() },
 		func(q *TransactionRequest) { q.If = []TransactionCondition{{Tree: tree}} },
 		func(q *TransactionRequest) { q.If = []TransactionCondition{{Tree: tree, Generation: 4, Exists: &yes}} },
-		func(q *TransactionRequest) { q.If = []TransactionCondition{{Object: "s3://b/now", Exists: &yes, Generation: 4}} },
+		func(q *TransactionRequest) {
+			q.If = []TransactionCondition{{Object: "s3://b/now", Exists: &yes, Generation: 4}}
+		},
 		func(q *TransactionRequest) { q.Roots = make([]TransactionRoot, rootTxnMax+1) },
 	} {
 		q := change(func(q *TransactionRequest) { q.Roots[1].Write = slices.Clone(q.Roots[1].Write) })
@@ -806,7 +814,9 @@ func TestDF204Recovery(t *testing.T) {
 		fn(c)
 		return c
 	}
-	root := func(c string, k *rootKind, id string, gen uint64) string { return (&Store{root: c}).rootPath(k, id, gen) }
+	root := func(c string, k *rootKind, id string, gen uint64) string {
+		return (&Store{root: c}).rootPath(k, id, gen)
+	}
 	// Any of the files missing or torn: all three come back, and a read-only open does not show less.
 	for i := range 8 {
 		c := image(func(c string) {

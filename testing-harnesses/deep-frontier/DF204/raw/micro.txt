@@ -1,0 +1,46 @@
+ 1 roots  separate n=150 p50=763 p95=1256 p99=1484 max=2152 us, 15646 B
+          together n=150 p50=1427 p95=1852 p99=2071 max=3027 us, 18104 B
+            staged    n=150 p50=912 p95=1274 p99=1492 max=1613 us
+            decided   n=150 p50=156 p95=265 p99=336 max=633 us
+            installed n=150 p50=12 p95=22 p99=43 max=56 us
+            synced    n=150 p50=125 p95=195 p99=357 max=711 us
+ 2 roots  separate n=150 p50=1591 p95=2101 p99=2383 max=2460 us, 22391 B
+          together n=150 p50=2012 p95=3178 p99=3914 max=4025 us, 26460 B
+            staged    n=150 p50=1339 p95=2088 p99=2723 max=3380 us
+            decided   n=150 p50=167 p95=356 p99=528 max=643 us
+            installed n=150 p50=19 p95=33 p99=51 max=91 us
+            synced    n=150 p50=192 p95=318 p99=462 max=840 us
+ 4 roots  separate n=150 p50=3419 p95=5048 p99=8267 max=11897 us, 37137 B
+          together n=150 p50=2770 p95=3705 p99=4614 max=6914 us, 36099 B
+            staged    n=150 p50=2068 p95=2859 p99=3469 max=5417 us
+            decided   n=150 p50=194 p95=357 p99=461 max=1346 us
+            installed n=150 p50=34 p95=60 p99=71 max=116 us
+            synced    n=150 p50=255 p95=407 p99=491 max=748 us
+ 8 roots  separate n=150 p50=6418 p95=9568 p99=10788 max=11713 us, 63624 B
+          together n=150 p50=4363 p95=6681 p99=7628 max=10010 us, 62395 B
+            staged    n=150 p50=3437 p95=5538 p99=6037 max=8847 us
+            decided   n=150 p50=227 p95=381 p99=534 max=811 us
+            installed n=150 p50=59 p95=117 p99=171 max=228 us
+            synced    n=150 p50=358 p95=567 p99=642 max=944 us
+16 roots  separate n=150 p50=13268 p95=17086 p99=18428 max=26890 us, 118292 B
+          together n=150 p50=7696 p95=11587 p99=13147 max=14542 us, 117227 B
+            staged    n=150 p50=6376 p95=10060 p99=11428 max=12896 us
+            decided   n=150 p50=312 p95=537 p99=723 max=1596 us
+            installed n=150 p50=129 p95=197 p99=227 max=286 us
+            synced    n=150 p50=531 p95=849 p99=1111 max=1279 us
+32 roots  separate n=150 p50=25618 p95=32906 p99=47293 max=68252 us, 224733 B
+          together n=150 p50=13707 p95=18190 p99=22527 max=50547 us, 221812 B
+            staged    n=150 p50=11701 p95=16180 p99=20596 max=48247 us
+            decided   n=150 p50=436 p95=747 p99=1306 max=2913 us
+            installed n=150 p50=232 p95=364 p99=396 max=544 us
+            synced    n=150 p50=897 p95=1272 p99=1712 max=1968 us
+PUTs 0 alone n=10075 p50=125 p95=275 p99=449 max=4938 us groups 147
+PUTs 0 beside separate n=9055 p50=136 p95=299 p99=509 max=3824 us groups 149
+PUTs 0 beside together n=7686 p50=134 p95=413 p99=883 max=22607 us groups 157
+PUTs 1 alone n=11041 p50=116 p95=242 p99=377 max=2682 us groups 147
+PUTs 1 beside separate n=9468 p50=132 p95=283 p99=433 max=3471 us groups 141
+PUTs 1 beside together n=8473 p50=142 p95=366 p99=668 max=3929 us groups 159
+PUTs 2 alone n=9639 p50=139 p95=254 p99=346 max=4890 us groups 149
+PUTs 2 beside separate n=8838 p50=142 p95=295 p99=475 max=9915 us groups 111
+PUTs 2 beside together n=9108 p50=126 p95=325 p99=727 max=5147 us groups 136
+PASS
