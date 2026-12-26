@@ -1,0 +1,81 @@
+selftest: 6 measured cohorts, algebraic reproduction and monotonicity PASS
+
+ cheap-remote
+sympy/tree 7 favorable arms 0 /5 ratio range 3.853 25.063 break-even read count optimistic 0
+sympy/tree 30 favorable arms 0 /5 ratio range 1.288 6.238 break-even read count optimistic 0
+sympy/tree 90 favorable arms 3 /5 ratio range 0.768 2.418 break-even read count optimistic 12.738
+sympy/volume 7 favorable arms 0 /5 ratio range 3.648 30.489 break-even read count optimistic 0
+sympy/volume 30 favorable arms 0 /5 ratio range 1.288 7.551 break-even read count optimistic 0
+sympy/volume 90 favorable arms 3 /5 ratio range 0.809 2.897 break-even read count optimistic 8.127
+botocore/tree 7 favorable arms 0 /5 ratio range 1.847 29.706 break-even read count optimistic 0
+botocore/tree 30 favorable arms 2 /5 ratio range 0.643 7.143 break-even read count optimistic 5.331
+botocore/tree 90 favorable arms 4 /5 ratio range 0.399 2.565 break-even read count optimistic 26.93
+botocore/volume 7 favorable arms 0 /5 ratio range 2.111 29.941 break-even read count optimistic 0
+botocore/volume 30 favorable arms 2 /5 ratio range 0.704 7.197 break-even read count optimistic 4.598
+botocore/volume 90 favorable arms 4 /5 ratio range 0.418 2.583 break-even read count optimistic 27.095
+pandas/tree 7 favorable arms 0 /5 ratio range 4.483 26.621 break-even read count optimistic 0
+pandas/tree 30 favorable arms 0 /5 ratio range 1.411 6.576 break-even read count optimistic 0
+pandas/tree 90 favorable arms 3 /5 ratio range 0.788 2.509 break-even read count optimistic 5.398
+pandas/volume 7 favorable arms 0 /5 ratio range 3.536 25.674 break-even read count optimistic 0
+pandas/volume 30 favorable arms 0 /5 ratio range 1.183 6.348 break-even read count optimistic 0
+pandas/volume 90 favorable arms 4 /5 ratio range 0.705 2.427 break-even read count optimistic 7.425
+
+ owned-disk
+sympy/tree 7 favorable arms 0 /5 ratio range 18.349 131.471 break-even read count optimistic 0
+sympy/tree 30 favorable arms 0 /5 ratio range 4.671 31.066 break-even read count optimistic 0
+sympy/tree 90 favorable arms 0 /5 ratio range 1.896 10.694 break-even read count optimistic 0
+sympy/volume 7 favorable arms 0 /5 ratio range 16.989 160.14 break-even read count optimistic 0
+sympy/volume 30 favorable arms 0 /5 ratio range 4.401 37.803 break-even read count optimistic 0
+sympy/volume 90 favorable arms 0 /5 ratio range 1.847 12.981 break-even read count optimistic 0
+botocore/tree 7 favorable arms 0 /5 ratio range 8.652 157.237 break-even read count optimistic 0
+botocore/tree 30 favorable arms 0 /5 ratio range 2.231 36.9 break-even read count optimistic 0
+botocore/tree 90 favorable arms 1 /5 ratio range 0.928 12.484 break-even read count optimistic 0.606
+botocore/volume 7 favorable arms 0 /5 ratio range 10.068 158.491 break-even read count optimistic 0
+botocore/volume 30 favorable arms 0 /5 ratio range 2.56 37.192 break-even read count optimistic 0
+botocore/volume 90 favorable arms 0 /5 ratio range 1.037 12.581 break-even read count optimistic 0
+pandas/tree 7 favorable arms 0 /5 ratio range 21.847 139.916 break-even read count optimistic 0
+pandas/tree 30 favorable arms 0 /5 ratio range 5.463 33.012 break-even read count optimistic 0
+pandas/tree 90 favorable arms 0 /5 ratio range 2.138 11.321 break-even read count optimistic 0
+pandas/volume 7 favorable arms 0 /5 ratio range 16.835 134.908 break-even read count optimistic 0
+pandas/volume 30 favorable arms 0 /5 ratio range 4.286 31.836 break-even read count optimistic 0
+pandas/volume 90 favorable arms 0 /5 ratio range 1.74 10.923 break-even read count optimistic 0
+
+ fixed-capacity
+sympy/tree 7 favorable arms 0 /5 ratio range 4.345 25.556 break-even read count optimistic 0
+sympy/tree 30 favorable arms 0 /5 ratio range 1.781 6.73 break-even read count optimistic 0
+sympy/tree 90 favorable arms 0 /5 ratio range 1.26 2.91 break-even read count optimistic 0
+sympy/volume 7 favorable arms 0 /5 ratio range 4.079 30.919 break-even read count optimistic 0
+sympy/volume 30 favorable arms 0 /5 ratio range 1.718 7.981 break-even read count optimistic 0
+sympy/volume 90 favorable arms 0 /5 ratio range 1.239 3.327 break-even read count optimistic 0
+botocore/tree 7 favorable arms 0 /5 ratio range 2.57 30.43 break-even read count optimistic 0
+botocore/tree 30 favorable arms 0 /5 ratio range 1.366 7.867 break-even read count optimistic 0
+botocore/tree 90 favorable arms 0 /5 ratio range 1.122 3.289 break-even read count optimistic 0
+botocore/volume 7 favorable arms 0 /5 ratio range 2.836 30.665 break-even read count optimistic 0
+botocore/volume 30 favorable arms 0 /5 ratio range 1.428 7.922 break-even read count optimistic 0
+botocore/volume 90 favorable arms 0 /5 ratio range 1.143 3.307 break-even read count optimistic 0
+pandas/tree 7 favorable arms 0 /5 ratio range 5.007 27.145 break-even read count optimistic 0
+pandas/tree 30 favorable arms 0 /5 ratio range 1.935 7.101 break-even read count optimistic 0
+pandas/tree 90 favorable arms 0 /5 ratio range 1.312 3.034 break-even read count optimistic 0
+pandas/volume 7 favorable arms 0 /5 ratio range 4.069 26.208 break-even read count optimistic 0
+pandas/volume 30 favorable arms 0 /5 ratio range 1.716 6.882 break-even read count optimistic 0
+pandas/volume 90 favorable arms 0 /5 ratio range 1.239 2.961 break-even read count optimistic 0
+
+ short-retention
+sympy/tree 7 favorable arms 0 /5 ratio range 4.101 5.448 break-even read count optimistic 0
+sympy/tree 30 favorable arms 0 /5 ratio range 1.346 1.661 break-even read count optimistic 0
+sympy/tree 90 favorable arms 4 /5 ratio range 0.903 1.008 break-even read count optimistic 21.93
+sympy/volume 7 favorable arms 0 /5 ratio range 3.962 5.712 break-even read count optimistic 0
+sympy/volume 30 favorable arms 0 /5 ratio range 1.361 1.77 break-even read count optimistic 0
+sympy/volume 90 favorable arms 2 /5 ratio range 0.98 1.116 break-even read count optimistic 3.317
+botocore/tree 7 favorable arms 0 /5 ratio range 2.184 3.056 break-even read count optimistic 0
+botocore/tree 30 favorable arms 5 /5 ratio range 0.721 0.925 break-even read count optimistic 25.828
+botocore/tree 90 favorable arms 5 /5 ratio range 0.582 0.65 break-even read count optimistic 116.251
+botocore/volume 7 favorable arms 0 /5 ratio range 2.451 3.117 break-even read count optimistic 0
+botocore/volume 30 favorable arms 5 /5 ratio range 0.783 0.939 break-even read count optimistic 27.725
+botocore/volume 90 favorable arms 5 /5 ratio range 0.603 0.655 break-even read count optimistic 152.175
+pandas/tree 7 favorable arms 0 /5 ratio range 4.74 6.307 break-even read count optimistic 0
+pandas/tree 30 favorable arms 0 /5 ratio range 1.471 1.837 break-even read count optimistic 0
+pandas/tree 90 favorable arms 3 /5 ratio range 0.928 1.05 break-even read count optimistic 12.056
+pandas/volume 7 favorable arms 0 /5 ratio range 3.792 5.394 break-even read count optimistic 0
+pandas/volume 30 favorable arms 0 /5 ratio range 1.242 1.616 break-even read count optimistic 0
+pandas/volume 90 favorable arms 5 /5 ratio range 0.845 0.97 break-even read count optimistic 24.112
