@@ -4541,3 +4541,7 @@ Current 232 individually accepted/81 published/151 separately archived; 1208 exa
 2026-12-26 19:37 UTC: 1879 all focused gates0 and exact independent reconstitution; #394 accepted based on 31–52% allocation benefit, normal CPU near parity; race timing caveat explicitly documented. 1902 new reference queued in group1900. Count394 accepted/393 published; user last updated19:33. No cumulative.
 
 2026-12-26 19:40 UTC: #394 remotely verified2cf5233132b009b2afb4907c7c67cc74b32f250e, count394 entirely published. 1902 reference source likewise verified. 1903 anchor backing-budget reference added to group1900 before build. Native1880 normal PASS and race build. No cumulative.
+
+2026-12-26 19:41 UTC: 1903 source and group receipts remotely verifieda15a3067cbeb8d2a1532fd6ab19467456378a4ed. Owner ref checked unchanged b1a0a294. Count394 published. No cumulative.
+
+2026-12-26 19:44 UTC: 1904 original-extracted replica history merge reference PASS and large CPU gain, 1905 exact original native candidate actual capture lifecycle queued. Source/evidence publication pending. Count394 published. No cumulative.
